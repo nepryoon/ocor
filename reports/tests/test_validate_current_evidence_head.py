@@ -6,10 +6,11 @@ library only and does not import production code. The production subject is
 ``scripts/validate_current_evidence_head.py``, which this RED commit does not add.
 Tests that invoke it fail while the script is absent. Cell count is 3 entries by
 17 classes (51). No cell outcome is a silent skip. OCOR-DEV-REM-0068-REDESIGN
-(2026-11-28) option 1 adds 18 cells. Those cells call production directly and do
-not alter the 51-cell oracle. OCOR-DEV-REM-0068-REDESIGN-NO-GO (2026-11-28)
-option 1 adds ``ClosureOption1Tests``. That class is the RED for the six blocking
-findings. It does not change the 51-cell oracle or the redesign tests.
+(2026-11-28) option 1 adds 18 cells. OCOR-DEV-REM-0068-REDESIGN-NO-GO
+(2026-11-28) option 1 compares this oracle with production on all 69 declared
+cells, on the forms of the two previous verdicts, and on the six blocking
+findings, including the paths E3 actually reads. The oracle stays on the
+standard library and does not import production.
 
 Contract: reports/assurance/OCOR-DEV-REM-0068-RCCAD/README.md, including
 OCOR-DEV-REM-0068-PIN-INVENTORY (2026-11-27).
@@ -28,7 +29,7 @@ import tempfile
 import unittest
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -214,40 +215,225 @@ def _referenced(value: str, record: Record) -> bool:
     return record.commit is not None and value == record.commit
 
 
-def _text_fields(record: Record) -> tuple[str, ...]:
-    values = [record.path, TASK]
+def _text_fields(record: Record, task_id: str = TASK) -> tuple[str, ...]:
+    values = [record.path, task_id]
     for value in (record.record_id, record.supersedes, record.commit):
         if isinstance(value, str):
             values.append(value)
     return tuple(values)
 
 
-def _canonical(record: Record, reconciles: Mapping[str, str]) -> str | None:
-    if isinstance(record.record_id, str) and record.record_id:
-        return record.record_id
+def _long_prefix(key: str) -> str | None:
+    """Prefix ``path@sha256:digest`` of the exact long historical form, or None.
+
+    The short digest key has no trailing space, so it is not this form.
+    """
+    head, space, tail = key.partition(" ")
+    if not space or not tail.startswith("(sigillato in ") or not tail.endswith("nessun record_id)"):
+        return None
+    path, found, digest = head.partition("@sha256:")
+    if not found or not path or len(digest) != 64 or any(char not in "0123456789abcdef" for char in digest):
+        return None
+    return f"{path}@sha256:{digest} "
+
+
+def _historical_keys(record: Record) -> list[str]:
     keys = [record.path, f"{record.path}@sha256:{_sha256(record_bytes(record))}"]
     if record.commit is not None:
         keys.append(record.commit)
-    for key in keys:
+    return keys
+
+
+def _ambiguous_keys(readable: Sequence[Record], reconciles: Mapping[str, str]) -> set[str]:
+    """Historical keys that more than one record without ``record_id`` receives."""
+    receivers: dict[str, set[str]] = {}
+    for record in readable:
+        if isinstance(record.record_id, str) and record.record_id:
+            continue
+        for key in _historical_keys(record):
+            mapped = reconciles.get(key)
+            if isinstance(mapped, str) and mapped:
+                receivers.setdefault(key, set()).add(record.path)
+    for key, mapped in reconciles.items():
+        prefix = _long_prefix(key)
+        if prefix is None or not isinstance(mapped, str) or not mapped:
+            continue
+        for record in readable:
+            if isinstance(record.record_id, str) and record.record_id:
+                continue
+            if f"{record.path}@sha256:{_sha256(record_bytes(record))} " == prefix:
+                receivers.setdefault(key, set()).add(record.path)
+    return {key for key, paths in receivers.items() if len(paths) > 1}
+
+
+def _canonical(record: Record, reconciles: Mapping[str, str], ambiguous: set[str] | None = None) -> str | None:
+    if isinstance(record.record_id, str) and record.record_id:
+        return record.record_id
+    blocked = ambiguous or set()
+    for key in _historical_keys(record):
+        if key in blocked:
+            continue
         mapped = reconciles.get(key)
         if isinstance(mapped, str) and mapped:
             return mapped
+    prefix = f"{record.path}@sha256:{_sha256(record_bytes(record))} "
+    for key, mapped in reconciles.items():
+        if key in blocked or _long_prefix(key) != prefix or not isinstance(mapped, str) or not mapped:
+            continue
+        return mapped
     return None
 
 
-def _graph(world: World, entry: str, focus: str | None) -> Outcome:
+def _is_evidence_path(relative: str) -> bool:
+    """A descendant of ``reports/evidence``. ``reports/evidence-archive`` is outside."""
+    parts = PurePosixPath(relative).parts
+    return len(parts) >= 3 and parts[0] == "reports" and parts[1] == "evidence"
+
+
+def _container_depth(raw: bytes) -> int:
+    """Container nesting. Strings do not count. A document past 11 is unreadable."""
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeError:
+        return 0
+    maximum = 0
+    depth = 0
+    in_string = False
+    escape = False
+    for char in text:
+        if in_string:
+            if escape:
+                escape = False
+                continue
+            if char == "\\":
+                escape = True
+                continue
+            if char == '"':
+                in_string = False
+            continue
+        if char == '"':
+            in_string = True
+            continue
+        if char in "{[":
+            depth += 1
+            if depth > maximum:
+                maximum = depth
+            continue
+        if char in "}]" and depth:
+            depth -= 1
+    return maximum
+
+
+def _root_task(raw: bytes) -> str | None:
+    """Task named at the root of a document the depth limit still rejects."""
+    try:
+        data = json.loads(raw.decode("utf-8"))
+    except (UnicodeError, json.JSONDecodeError, ValueError):
+        return None
+    if not isinstance(data, dict):
+        return None
+    task = data.get("task_id")
+    if isinstance(task, str) and task and not _lone_surrogate(task):
+        return task
+    return None
+
+
+def _prepare(record: Record) -> tuple[Record, str]:
+    """Identity fields carried only in literal bytes, and a depth rejection.
+
+    Records built by the matrix keep their dataclass fields. A literal fills a
+    field only when that field was left unset. Depth above 11 stays unreadable
+    and keeps the root task name.
+    """
+    if record.literal is None or _rejected(record):
+        return record, TASK
+    raw = record.literal
+    if _container_depth(raw) > 11:
+        rejected = Record(
+            record.path,
+            record.record_id,
+            record.supersedes,
+            record.commit,
+            True,
+            record.non_utf8,
+            record.nan_literal,
+            record.broken,
+            record.literal,
+        )
+        return rejected, _root_task(raw) or TASK
+    try:
+        data = json.loads(raw.decode("utf-8"))
+    except (UnicodeError, json.JSONDecodeError, ValueError):
+        return record, TASK
+    if not isinstance(data, dict):
+        return record, TASK
+    task_id = TASK
+    task = data.get("task_id")
+    if isinstance(task, str) and task and not _lone_surrogate(task):
+        task_id = task
+    record_id = record.record_id
+    supersedes = record.supersedes
+    commit = record.commit
+    if record_id is None and isinstance(data.get("record_id"), str):
+        record_id = data["record_id"] or None
+    if supersedes is None and isinstance(data.get("supersedes"), str):
+        supersedes = data["supersedes"]
+    if commit is None and isinstance(data.get("commit"), str):
+        commit = data["commit"] or None
+    return (
+        Record(
+            record.path,
+            record_id,
+            supersedes,
+            commit,
+            record.unreadable,
+            record.non_utf8,
+            record.nan_literal,
+            record.broken,
+            record.literal,
+        ),
+        task_id,
+    )
+
+
+def _with_records(world: World, records: tuple[Record, ...]) -> World:
+    return World(
+        world.completed,
+        records,
+        world.reconciliations,
+        world.manifests,
+        world.state_bytes,
+        world.state_unreadable,
+        world.state_missing,
+    )
+
+
+def _e3_reads(world: World, manifest_path: str) -> frozenset[str]:
+    """Paths E3 may open: the requested manifest and the JSON files in its directory."""
+    directory = str(Path(manifest_path).parent)
+    reads = {manifest_path}
+    for record in world.records:
+        if str(Path(record.path).parent) != directory:
+            continue
+        if Path(record.path).name == "MANIFEST.json" or not record.path.endswith(".json"):
+            continue
+        reads.add(record.path)
+    return frozenset(reads)
+
+
+def _graph(world: World, entry: str, focus: str | None, task_id: str = TASK) -> Outcome:
     findings: set[Finding] = set()
     records = [record for record in world.records if record.path.startswith("reports/evidence/")]
     if focus is not None:
         named = [record for record in records if record.path == focus]
         if not named or _rejected(named[0]):
-            findings.add(Finding(TASK, "UNREADABLE_JSON", entry))
+            findings.add(Finding(task_id, "UNREADABLE_JSON", entry))
             return Outcome("FAIL", tuple(sorted(findings, key=_finding_key)), ())
     for record in records:
-        if _rejected(record) or any(_lone_surrogate(value) for value in _text_fields(record)):
-            findings.add(Finding(TASK, "UNREADABLE_JSON", entry))
+        if _rejected(record) or any(_lone_surrogate(value) for value in _text_fields(record, task_id)):
+            findings.add(Finding(task_id, "UNREADABLE_JSON", entry))
     readable = [record for record in records if not _rejected(record)]
-    recon = next((item for item in world.reconciliations if item.task_id == TASK), None)
+    recon = next((item for item in world.reconciliations if item.task_id == task_id), None)
     recon_unusable = (
         recon is None
         or recon.missing
@@ -260,9 +446,12 @@ def _graph(world: World, entry: str, focus: str | None) -> Outcome:
     if recon is not None and not recon_unusable:
         reconciles = dict(recon.reconciles)
         if not recon.selected_path or any(_lone_surrogate(value) for value in [recon.remaining_head, recon.selected_path, *recon.supersedes]):
-            findings.add(Finding(TASK, "RECONCILIATION_ABSENT", entry))
+            findings.add(Finding(task_id, "RECONCILIATION_ABSENT", entry))
             recon_unusable = True
-    identities = {record.path: _canonical(record, reconciles) for record in readable}
+    ambiguous = _ambiguous_keys(readable, reconciles) if reconciles else set()
+    if ambiguous:
+        findings.add(Finding(task_id, "AMBIGUOUS_IDENTITY", entry))
+    identities = {record.path: _canonical(record, reconciles, ambiguous) for record in readable}
     listed_ids = {value for value in identities.values() if value}
     needs_recon = any(identities[record.path] is None for record in readable)
     resolved: dict[str, str | None] = {}
@@ -278,7 +467,7 @@ def _graph(world: World, entry: str, focus: str | None) -> Outcome:
         mapped_listed = isinstance(mapped, str) and bool(mapped) and mapped in listed_ids
         if identity is not None and raw == identity:
             resolved[record.path] = raw
-            findings.add(Finding(TASK, "SELF_SUPERSEDES", entry))
+            findings.add(Finding(task_id, "SELF_SUPERSEDES", entry))
             continue
         if raw in listed_ids:
             resolved[record.path] = raw
@@ -287,10 +476,10 @@ def _graph(world: World, entry: str, focus: str | None) -> Outcome:
             if mapped_listed:
                 resolved[record.path] = mapped
                 if mapped == identity:
-                    findings.add(Finding(TASK, "SELF_SUPERSEDES", entry))
+                    findings.add(Finding(task_id, "SELF_SUPERSEDES", entry))
             elif isinstance(mapped, str) and mapped:
                 resolved[record.path] = None
-                findings.add(Finding(TASK, "SUPERSEDES_UNRESOLVED", entry))
+                findings.add(Finding(task_id, "SUPERSEDES_UNRESOLVED", entry))
             else:
                 needs_recon = True
                 resolved[record.path] = None
@@ -298,23 +487,23 @@ def _graph(world: World, entry: str, focus: str | None) -> Outcome:
         if mapped_listed:
             resolved[record.path] = mapped
             if mapped == identity:
-                findings.add(Finding(TASK, "SELF_SUPERSEDES", entry))
+                findings.add(Finding(task_id, "SELF_SUPERSEDES", entry))
             continue
         resolved[record.path] = None
-        findings.add(Finding(TASK, "SUPERSEDES_UNRESOLVED", entry))
+        findings.add(Finding(task_id, "SUPERSEDES_UNRESOLVED", entry))
     if needs_recon:
-        findings.add(Finding(TASK, "RECONCILIATION_ABSENT", entry))
+        findings.add(Finding(task_id, "RECONCILIATION_ABSENT", entry))
     if recon is not None and (recon.unreadable or recon.reject or recon.under_evidence or bool(recon.embedded_task_id)):
-        findings.add(Finding(TASK, "RECONCILIATION_ABSENT", entry))
+        findings.add(Finding(task_id, "RECONCILIATION_ABSENT", entry))
     listed = listed_ids
     if recon is not None and not recon_unusable:
         listed_ok = recon.remaining_head in listed and recon.selected_path in identities and identities.get(recon.selected_path) == recon.remaining_head
         if recon.remaining_head in recon.supersedes or any(item not in listed for item in recon.supersedes) or not listed_ok:
-            findings.add(Finding(TASK, "RECONCILIATION_UNLISTED", entry))
+            findings.add(Finding(task_id, "RECONCILIATION_UNLISTED", entry))
     unresolved_targets: set[str] = set()
     for record in readable:
         raw = record.supersedes
-        if not isinstance(raw, str) or not _historical(raw, readable) or reconciles.get(raw):
+        if not isinstance(raw, str) or not _historical(raw, readable) or reconciles.get(raw) or raw in listed_ids:
             continue
         for other in readable:
             if other.path != record.path and _referenced(raw, other):
@@ -332,7 +521,7 @@ def _graph(world: World, entry: str, focus: str | None) -> Outcome:
             if item in listed and item != recon.remaining_head:
                 retired.add(item)
     if _cyclic(edges):
-        findings.add(Finding(TASK, "CYCLE", entry))
+        findings.add(Finding(task_id, "CYCLE", entry))
     current = [
         record
         for record in readable
@@ -345,11 +534,11 @@ def _graph(world: World, entry: str, focus: str | None) -> Outcome:
             groups.setdefault(target, []).append(record)
     fork = any(len(group) >= 2 for group in groups.values())
     if fork:
-        findings.add(Finding(TASK, "TWO_SUCCESSORS", entry))
+        findings.add(Finding(task_id, "TWO_SUCCESSORS", entry))
     if len(current) >= 2 and not (fork and len(current) == sum(len(group) for group in groups.values() if len(group) >= 2)):
-        findings.add(Finding(TASK, "MULTIPLE_HEADS", entry))
+        findings.add(Finding(task_id, "MULTIPLE_HEADS", entry))
     if len(current) == 0 and not findings:
-        findings.add(Finding(TASK, "RECONCILIATION_ABSENT", entry))
+        findings.add(Finding(task_id, "RECONCILIATION_ABSENT", entry))
     if recon is not None and not recon_unusable and not findings:
         chain = {recon.remaining_head}
         growing = True
@@ -362,17 +551,17 @@ def _graph(world: World, entry: str, focus: str | None) -> Outcome:
                     chain.add(source)
                     growing = True
         if any(identities[record.path] not in chain for record in current):
-            findings.add(Finding(TASK, "MULTIPLE_HEADS", entry))
+            findings.add(Finding(task_id, "MULTIPLE_HEADS", entry))
     validated: tuple[tuple[str, str], ...] = ()
     if not findings and len(current) == 1:
         head = identities[current[0].path]
         if head is not None:
-            validated = ((TASK, head),)
+            validated = ((task_id, head),)
     if focus is not None and not any(item.code == "UNREADABLE_JSON" for item in findings):
         named_id = identities.get(focus)
         heads = {head for _, head in validated}
         if not findings and named_id not in heads:
-            findings.add(Finding(TASK, "NOT_CURRENT_HEAD", entry))
+            findings.add(Finding(task_id, "NOT_CURRENT_HEAD", entry))
             validated = ()
         elif findings and named_id and validated and named_id not in {head for _, head in validated}:
             validated = ()
@@ -422,7 +611,8 @@ def _manifest_outcome(world: World, entry: str, manifest_path: str | None) -> Ou
             assert isinstance(item.path, str)
             listed.add(item.path)
             full = str(Path(directory) / item.path)
-            present = any(record.path == full and not record.unreadable for record in world.records)
+            # A file on disk is present even when its JSON is rejected. Absence is a path with no record.
+            present = any(record.path == full for record in world.records)
             if not present:
                 findings.add(Finding(str(item.task_id), "MANIFEST_MISSING", entry))
         for record in world.records:
@@ -433,7 +623,8 @@ def _manifest_outcome(world: World, entry: str, manifest_path: str | None) -> Ou
                 continue
             if Path(record.path).name not in listed:
                 findings.add(Finding(TASK, "MANIFEST_UNLISTED", entry))
-    if manifest_path is None or manifests:
+    # A named manifest is one directory. E3 does not visit another gate.
+    if manifest_path is None:
         covered = {str(Path(manifest.relative_path).parent) for manifest in manifests}
         for record in world.records:
             if not record.path.startswith("reports/evidence/") or _rejected(record):
@@ -452,14 +643,45 @@ def evaluate(world: World, entry: str, focus: str | None = None, manifest_path: 
     """Return the reference outcome for one entry point. Never skips."""
     if entry not in ENTRIES:
         raise ValueError(entry)
-    if world.state_unreadable or world.state_missing or _state_document_rejected(world.state_bytes):
+    state_rejected = world.state_unreadable or world.state_missing or _state_document_rejected(world.state_bytes)
+    # E3 does not open the execution state. An absent state is not UNREADABLE_JSON there.
+    if state_rejected and entry != "E3":
         return Outcome("FAIL", (Finding("UNSCOPED", "UNREADABLE_JSON", entry),), ())
+    if entry == "E2" and focus is not None and not _is_evidence_path(focus):
+        named = next((record for record in world.records if record.path == focus), None)
+        task_id = _prepare(named)[1] if named is not None else TASK
+        return Outcome("FAIL", (Finding(task_id, "OUTSIDE_EVIDENCE", entry),), ())
+    prepared = [_prepare(record) for record in world.records]
+    prepared_world = _with_records(world, tuple(record for record, _task in prepared))
     if entry == "E3":
-        return _manifest_outcome(world, entry, manifest_path)
-    graph = _graph(world, entry, focus)
+        return _manifest_outcome(prepared_world, entry, manifest_path)
+    groups: dict[str, list[Record]] = {}
+    for record, task_id in prepared:
+        groups.setdefault(task_id, []).append(record)
+    # No records still names the one completed task, so the absent head stays a finding.
+    single = world.completed == (TASK,) and (list(groups) == [TASK] or not groups)
+    if single:
+        graph = _graph(prepared_world, entry, focus, TASK)
+    else:
+        selected = groups
+        if entry == "E2" and focus is not None:
+            owner = next((task for task, records in groups.items() if any(record.path == focus for record in records)), TASK)
+            selected = {owner: groups.get(owner, [])}
+        findings_set: set[Finding] = set()
+        heads: list[tuple[str, str]] = []
+        for task_id, records in selected.items():
+            outcome = _graph(_with_records(world, tuple(records)), entry, focus if entry == "E2" else None, task_id)
+            findings_set.update(outcome.findings)
+            if not findings_set:
+                heads.extend(outcome.validated_heads)
+        graph = Outcome(
+            "PASS" if not findings_set else "FAIL",
+            tuple(sorted(findings_set, key=_finding_key)),
+            tuple(sorted(heads)) if not findings_set else (),
+        )
     if entry == "E2":
         return graph
-    manifest = _manifest_outcome(world, entry, None)
+    manifest = _manifest_outcome(prepared_world, entry, None)
     findings = tuple(sorted(set(graph.findings) | set(manifest.findings), key=_finding_key))
     validated = () if findings else graph.validated_heads
     return Outcome("PASS" if not findings else "FAIL", findings, validated)
@@ -2050,6 +2272,150 @@ class ClosureOption1Tests(unittest.TestCase):
                 self.assertEqual({task_id: successor_id}, payload["validated_heads"])
                 self.assertNotIn("RECONCILIATION_ABSENT", set(self._codes(payload)))
                 self.assertNotIn("SUPERSEDES_UNRESOLVED", set(self._codes(payload)))
+
+    def _agree(self, world: World, entry: str, focus: str | None = None, manifest: str | None = None) -> Outcome:
+        """The standard-library oracle and the production CLI on the same world."""
+        expected = evaluate(world, entry, focus, manifest)
+        produced = _production(world, entry, focus)
+        self.assertEqual(expected, produced)
+        return expected
+
+    def _production_e3_reads(self, world: World, manifest_path: str) -> list[str]:
+        module = self._module()
+
+        class Audited(module.Store):  # type: ignore[name-defined, misc]
+            def __init__(self, root: Path) -> None:
+                super().__init__(root, None)
+                self.reads: list[str] = []
+
+            def read(self, relative: str) -> bytes | None:
+                self.reads.append(relative)
+                return super().read(relative)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            materialise(root, world)
+            store = Audited(root)
+            module.evaluate(store, "E3", None, manifest_path)
+            return list(store.reads)
+
+    def test_oracle_matches_production_on_the_sixty_nine_cells_and_six_findings(self) -> None:
+        """Option 1: the oracle meets production on the 69 cells and the six findings.
+
+        The 51 matrix cells are already compared by ``ProductionTests``. The 18
+        redesign cells are the forms carried from the previous verdict. The six
+        findings of ``OCOR-DEV-REM-0068-bb9986ce1b32-redesign`` are compared here,
+        including the paths E3 reads.
+        """
+        redesign = RedesignOption1Tests()
+        archive, inside, outside = redesign._archive_world()
+        self._agree(archive, "E1")
+        self._agree(archive, "E2", inside)
+        self._agree(archive, "E2", outside)
+        suffix, suffix_focus = redesign._suffix_world()
+        self._agree(suffix, "E1")
+        self._agree(suffix, "E2", suffix_focus)
+        held, _held_focus = redesign._collision_world(False)
+        self._agree(held, "E1")
+        collision, collision_focus = redesign._collision_world(True)
+        self._agree(collision, "E1")
+        self._agree(collision, "E2", collision_focus)
+        ambiguous, ambiguous_focus = redesign._ambiguous_world()
+        self._agree(ambiguous, "E1")
+        self._agree(ambiguous, "E2", ambiguous_focus)
+        deep = _path("deep.json")
+        accepted = redesign._depth_world(document_at_depth(11))
+        manifest = accepted.manifests[0].relative_path
+        self._agree(accepted, "E1")
+        self._agree(accepted, "E2", deep)
+        self._agree(accepted, "E3", manifest=manifest)
+        rejected = redesign._depth_world(document_at_depth(12))
+        rejected_manifest = rejected.manifests[0].relative_path
+        self._agree(rejected, "E1")
+        self._agree(rejected, "E2", deep)
+        self._agree(rejected, "E3", manifest=rejected_manifest)
+        present = redesign._two_gates(state_missing=False)
+        gate = present.manifests[0].relative_path
+        self._agree(present, "E1")
+        self._agree(present, "E3", manifest=gate)
+        absent = redesign._two_gates(state_missing=True)
+        self._agree(absent, "E3", manifest=absent.manifests[0].relative_path)
+        for state_missing in (False, True):
+            world = self._gates_with_unlisted(state_missing=state_missing)
+            manifest_path = world.manifests[0].relative_path
+            self._agree(world, "E3", manifest=manifest_path)
+            reads = self._production_e3_reads(world, manifest_path)
+            self.assertEqual(_e3_reads(world, manifest_path), frozenset(reads))
+            self.assertNotIn("reports/development/EXECUTION_STATE.json", reads)
+            self.assertFalse(any(path.startswith("reports/evidence/G1/") for path in reads), reads)
+        for collide in (True, False):
+            world, successor, second = self._record_id_commit_world(collide)
+            self._agree(world, "E1")
+            self._agree(world, "E2", successor)
+            self._agree(world, "E2", second)
+        bounded, deep_path, readable = self._depth_pair(document_at_depth(12), sibling=True)
+        assert readable is not None
+        self._agree(bounded, "E1")
+        self._agree(bounded, "E2", readable)
+        self._agree(bounded, "E2", deep_path)
+        loaded, _focus, _readable = self._depth_pair(document_at_depth(11), sibling=False)
+        self._agree(loaded, "E2", _focus)
+        blob = "reports/evidence/G4/OCOR-DEV-0049.json"
+        raw = (ROOT / blob).read_bytes()
+        digest = _sha256(raw)
+        long_form = (
+            f"{blob}@sha256:{digest} "
+            "(sigillato in df444af855e884d7783612b302e008b90105fe13, "
+            "GO OCOR-DEV-0049-b14e4bf; nessun record_id)"
+        )
+        task_id = "OCOR-DEV-0049"
+        recon = Reconciliation(task_id, "OCOR-DEV-0049-sealed", (), ((long_form, "OCOR-DEV-0049-sealed"),), blob)
+        historical = Record(blob, literal=raw)
+        successor_record = Record(
+            "reports/evidence/G4/next.json",
+            literal=_document(task_id, "OCOR-DEV-0049-next", long_form),
+        )
+        long_manifest = Manifest(
+            "reports/evidence/G4/MANIFEST.json",
+            (ManifestEntry("OCOR-DEV-0049.json", task_id), ManifestEntry("next.json", task_id)),
+        )
+        long_world = World((task_id,), (historical, successor_record), (recon,), (long_manifest,))
+        self._agree(long_world, "E1")
+        self._agree(long_world, "E2", successor_record.path)
+        empty_state = (json.dumps({"completed_evidence_tasks": {}}) + "\n").encode("utf-8")
+        empty_world = World((), (), (), (), state_bytes=empty_state)
+        empty = self._agree(empty_world, "E1")
+        self.assertEqual(frozenset({"UNREADABLE_JSON"}), {item.code for item in empty.findings})
+        pure = self._e1(self._select({"completed": {}, "manifests": [], "reconciliations": [], "records": []}))
+        self.assertEqual(empty.status, pure["status"])
+        self.assertEqual(["UNREADABLE_JSON"], self._codes(pure))
+
+    def test_lone_surrogate_task_id_stays_out_of_the_emitted_json(self) -> None:
+        """A rejected document whose root task_id is a lone surrogate still emits JSON.
+
+        ``_loads`` refuses the document. The delimited read must not put that
+        surrogate into the finding: ``json.dumps`` would then raise and the CLI
+        would not return the contract object.
+        """
+        raw = b'{"task_id": "OCOR-DEV-0099\\uD800", "record_id": "x"}\n'
+        world = _world((Record(_path("bad.json"), broken=True, literal=raw),))
+        produced = self._agree(world, "E1")
+        self.assertEqual(frozenset({("OCOR-DEV-0099", "UNREADABLE_JSON")}), {(item.task_id, item.code) for item in produced.findings})
+        for item in produced.findings:
+            self.assertFalse(_lone_surrogate(item.task_id))
+        decision = self._select(
+            {
+                "completed": [TASK],
+                "manifests": [],
+                "reconciliations": [],
+                "records": [{"path": _path("bad.json"), "raw": raw}],
+            }
+        )
+        encoded = json.dumps(decision, ensure_ascii=False).encode("utf-8")
+        self.assertTrue(encoded)
+        entry = self._e1(decision)
+        self.assertEqual(["UNREADABLE_JSON"], self._codes(entry))
+        self.assertEqual({TASK}, self._unreadable_tasks(entry))
 
     def test_declared_cell_count_stays_69(self) -> None:
         """51 matrix cells plus 18 redesign cells. The six findings are not extra cells."""
