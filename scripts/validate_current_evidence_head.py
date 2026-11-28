@@ -163,6 +163,127 @@ def _loads(raw: bytes) -> object:
     return data
 
 
+def _json_string_at(text: str, index: int) -> tuple[str | None, int]:
+    """Decode one JSON string. ``index`` points at the opening quote."""
+    if index >= len(text) or text[index] != '"':
+        return None, index
+    index += 1
+    chars: list[str] = []
+    escapes = {'"': '"', "\\": "\\", "/": "/", "b": "\b", "f": "\f", "n": "\n", "r": "\r", "t": "\t"}
+    while index < len(text):
+        char = text[index]
+        if char == '"':
+            return "".join(chars), index + 1
+        if char == "\\":
+            if index + 1 >= len(text):
+                return None, index
+            escaped = text[index + 1]
+            if escaped in escapes:
+                chars.append(escapes[escaped])
+                index += 2
+                continue
+            if escaped == "u" and index + 6 <= len(text):
+                hex_digits = text[index + 2 : index + 6]
+                try:
+                    chars.append(chr(int(hex_digits, 16)))
+                except ValueError:
+                    return None, index
+                index += 6
+                continue
+            return None, index
+        if ord(char) < 0x20:
+            return None, index
+        chars.append(char)
+        index += 1
+    return None, index
+
+
+def _skip_json_value(text: str, index: int) -> int:
+    """Advance past one JSON value. Nested containers use an explicit depth, not the call stack."""
+    length = len(text)
+    while index < length and text[index] in " \t\r\n":
+        index += 1
+    if index >= length:
+        return index
+    if text[index] == '"':
+        _value, index = _json_string_at(text, index)
+        return index
+    if text[index] not in "{[":
+        while index < length and text[index] not in ",}] \t\r\n":
+            index += 1
+        return index
+    depth = 1
+    index += 1
+    in_string = False
+    escape = False
+    while index < length and depth:
+        char = text[index]
+        if in_string:
+            if escape:
+                escape = False
+            elif char == "\\":
+                escape = True
+            elif char == '"':
+                in_string = False
+            index += 1
+            continue
+        if char == '"':
+            in_string = True
+        elif char in "{[":
+            depth += 1
+        elif char in "}]":
+            depth -= 1
+        index += 1
+    return index
+
+
+def _top_level_task_id(raw: bytes) -> str | None:
+    """Top-level ``task_id`` string, or None. Does not accept the document.
+
+    A document past the depth limit is still unreadable, but the rejection keeps
+    the task named at the root. Nested ``task_id`` strings are not read.
+    """
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeError:
+        return None
+    length = len(text)
+    index = 0
+    while index < length and text[index] in " \t\r\n":
+        index += 1
+    if index >= length or text[index] != "{":
+        return None
+    index += 1
+    found: str | None = None
+    while index < length:
+        while index < length and text[index] in " \t\r\n":
+            index += 1
+        if index >= length or text[index] == "}":
+            break
+        if text[index] == ",":
+            index += 1
+            continue
+        if text[index] != '"':
+            break
+        key, index = _json_string_at(text, index)
+        if key is None:
+            break
+        while index < length and text[index] in " \t\r\n":
+            index += 1
+        if index >= length or text[index] != ":":
+            break
+        index += 1
+        while index < length and text[index] in " \t\r\n":
+            index += 1
+        if key == "task_id" and index < length and text[index] == '"':
+            value, index = _json_string_at(text, index)
+            if value:
+                found = value
+            continue
+        index = _skip_json_value(text, index)
+    return found
+
+
 def _unreadable_record(relative: str, raw: bytes, fallback_task: str) -> Rec:
     return Rec(relative, fallback_task, None, None, None, raw, True)
 
@@ -201,11 +322,42 @@ def _historical_keys(record: Rec) -> list[str]:
     return keys
 
 
+def _long_form(key: str) -> str | None:
+    """Prefix ``path@sha256:digest`` plus the trailing space, or None.
+
+    The exact long historical form is that prefix, then ``(sigillato in ``, and it
+    ends with ``nessun record_id)``. The short digest key has no trailing space, so
+    it is not this form and needs no second alias.
+    """
+    head, space, tail = key.partition(" ")
+    if not space or not tail.startswith("(sigillato in ") or not tail.endswith("nessun record_id)"):
+        return None
+    path, found, digest = head.partition("@sha256:")
+    if not found or not path or len(digest) != 64 or any(char not in "0123456789abcdef" for char in digest):
+        return None
+    return f"{path}@sha256:{digest} "
+
+
+def _long_owners(key: str, readable: Sequence[Rec]) -> list[Rec]:
+    """Records without ``record_id`` whose own digest key is the long form's prefix."""
+    prefix = _long_form(key)
+    if prefix is None:
+        return []
+    owners: list[Rec] = []
+    for record in readable:
+        if isinstance(record.record_id, str) and record.record_id:
+            continue
+        if f"{record.path}@sha256:{_sha256(record.raw)} " == prefix:
+            owners.append(record)
+    return owners
+
+
 def _ambiguous_keys(readable: Sequence[Rec], reconciles: Mapping[str, str]) -> set[str]:
     """Historical keys that more than one record without ``record_id`` receives.
 
     The execution commit is a key only when reconciliation names it. A shared commit is
-    not an identity: the key is ambiguous and neither record takes it.
+    not an identity: the key is ambiguous and neither record takes it. A long historical
+    key is ambiguous when it names more than one such record.
     """
     receivers: dict[str, set[str]] = {}
     for record in readable:
@@ -215,6 +367,11 @@ def _ambiguous_keys(readable: Sequence[Rec], reconciles: Mapping[str, str]) -> s
             mapped = reconciles.get(key)
             if isinstance(mapped, str) and mapped:
                 receivers.setdefault(key, set()).add(record.path)
+    for key, mapped in reconciles.items():
+        if not isinstance(mapped, str) or not mapped or _long_form(key) is None:
+            continue
+        for record in _long_owners(key, readable):
+            receivers.setdefault(key, set()).add(record.path)
     return {key for key, paths in receivers.items() if len(paths) > 1}
 
 
@@ -222,6 +379,7 @@ def _canonical(
     record: Rec,
     reconciles: Mapping[str, str],
     ambiguous: set[str] | None = None,
+    readable: Sequence[Rec] = (),
 ) -> str | None:
     if isinstance(record.record_id, str) and record.record_id:
         return record.record_id
@@ -231,6 +389,12 @@ def _canonical(
             continue
         mapped = reconciles.get(key)
         if isinstance(mapped, str) and mapped:
+            return mapped
+    for key, mapped in reconciles.items():
+        if key in blocked or not isinstance(mapped, str) or not mapped:
+            continue
+        owners = _long_owners(key, readable)
+        if len(owners) == 1 and owners[0].path == record.path:
             return mapped
     return None
 
@@ -712,11 +876,23 @@ def _retired(
     return retired, unresolved
 
 
-def _unresolved_targets(readable: Sequence[Rec], reconciles: Mapping[str, str]) -> set[str]:
+def _unresolved_targets(
+    readable: Sequence[Rec],
+    reconciles: Mapping[str, str],
+    identities: Mapping[str, str | None],
+) -> set[str]:
+    """Historical targets that a supersedes string names without a reconciliation entry.
+
+    An arc already resolved on a listed canonical ``record_id`` is not historical, even
+    when that identity is 40 hex digits and equals another record's execution commit.
+    """
+    listed = {value for value in identities.values() if value}
     targets: set[str] = set()
     for record in readable:
         raw = record.supersedes
         if not isinstance(raw, str) or not _historical(raw, readable) or reconciles.get(raw):
+            continue
+        if raw in listed:
             continue
         for other in readable:
             if other.path != record.path and _referenced(raw, other):
@@ -738,9 +914,9 @@ def _graph_findings(records: Sequence[Rec], recon: Recon | None, entry: str, foc
             recon_unusable = True
             reconciles = {}
     ambiguous = _ambiguous_keys(readable, reconciles)
-    identities = {record.path: _canonical(record, reconciles, ambiguous) for record in readable}
+    identities = {record.path: _canonical(record, reconciles, ambiguous, readable) for record in readable}
     resolved = _resolve(readable, identities, reconciles)
-    unresolved = _unresolved_targets(readable, reconciles)
+    unresolved = _unresolved_targets(readable, reconciles, identities)
     findings: list[dict[str, str]] = list(unread)
     findings.extend(check_ambiguous_identity(readable, reconciles, entry, task_id))
     findings.extend(check_self_supersedes(readable, identities, reconciles, entry))
@@ -947,7 +1123,10 @@ def _load_record(relative: str, raw: bytes, fallback_task: str) -> Rec:
     try:
         data = _loads(raw)
     except (UnicodeError, json.JSONDecodeError, ValueError):
-        return _unreadable_record(relative, raw, fallback_task)
+        # A document past the depth limit is still unreadable. The rejection keeps
+        # the task named at the root, including when another completed task exists.
+        named = _top_level_task_id(raw)
+        return _unreadable_record(relative, raw, named or fallback_task)
     if not isinstance(data, dict):
         return _unreadable_record(relative, raw, fallback_task)
     if "task_id" not in data:
@@ -1042,10 +1221,7 @@ def _parse_recon(task_id: str, raw: bytes, *, under_evidence: bool, unreadable: 
     return Recon(task_id, remaining, supersedes, tuple(pairs), selected, embedded_task, False, under_evidence, False)
 
 
-def _load_manifest(relative: str, store: Store) -> Manifest:
-    raw = store.read(relative)
-    if raw is None:
-        return Manifest(relative, (), True)
+def _manifest_from_bytes(relative: str, raw: bytes) -> Manifest:
     try:
         data = _loads(raw)
     except (UnicodeError, json.JSONDecodeError, ValueError):
@@ -1059,6 +1235,13 @@ def _load_manifest(relative: str, store: Store) -> Manifest:
             continue
         entries.append(ManifestEntry(item.get("path"), item.get("task_id")))
     return Manifest(relative, tuple(entries), False)
+
+
+def _load_manifest(relative: str, store: Store) -> Manifest:
+    raw = store.read(relative)
+    if raw is None:
+        return Manifest(relative, (), True)
+    return _manifest_from_bytes(relative, raw)
 
 
 def _completed(store: Store) -> list[str] | None:
@@ -1140,67 +1323,188 @@ def _task_records(records: Sequence[Rec], task_id: str) -> list[Rec]:
     return [record for record in records if record.task_id == task_id or (record.unreadable and record.task_id == task_id)]
 
 
-def evaluate(store: Store, entry: str, focus: str | None, manifest_path: str | None) -> tuple[str, list[dict[str, str]], dict[str, str]]:
+@dataclass
+class Snapshot:
+    """One acquisition. Projections read this object and do not call ``Store.read``."""
+
+    completed: list[str] | None
+    records: list[Rec]
+    manifests: list[Manifest]
+    recons: dict[str, Recon]
+    files: set[str]
+    extras: dict[str, bytes | None]
+
+
+def _missing_recon(task_id: str) -> Recon:
+    return Recon(task_id, "", (), (), "", None, False, False, True)
+
+
+def _e3_task(records: Sequence[Rec]) -> str:
+    """The task E3 names when it does not read the execution state.
+
+    A single real ``task_id`` among the records of the requested directory is that
+    task. Several tasks, or none, stay ``UNSCOPED``.
+    """
+    named = sorted({record.task_id for record in records if record.task_id and record.task_id != "UNSCOPED"})
+    if len(named) == 1:
+        return named[0]
+    return "UNSCOPED"
+
+
+def _directory_records(store: Store, directory: str, fallback_task: str) -> tuple[list[Rec], set[str]]:
+    """JSON records in one directory. The listing is that directory and nothing above it."""
+    listing = store.files(directory)
+    records: list[Rec] = []
+    for relative in listing:
+        if not relative.endswith(".json"):
+            continue
+        if Path(relative).name == "MANIFEST.json":
+            continue
+        if EXCLUDED_PARTS & set(Path(relative).parts):
+            continue
+        raw = store.read(relative)
+        if raw is None:
+            records.append(_unreadable_record(relative, b"", fallback_task))
+            continue
+        records.append(_load_record(relative, raw, fallback_task))
+    return records, set(listing)
+
+
+def _acquire_e3(store: Store, manifest_path: str) -> Snapshot:
+    """E3 opens the requested manifest and the JSON records in its directory.
+
+    It does not open ``EXECUTION_STATE.json`` and it does not list another gate.
+    """
+    directory = str(Path(manifest_path).parent) if manifest_path else "reports/evidence"
+    records, files = _directory_records(store, directory, "UNSCOPED")
+    raw = store.read(manifest_path) if manifest_path else None
+    if raw is None:
+        manifests = [Manifest(manifest_path, (), True)]
+    else:
+        manifests = [_manifest_from_bytes(manifest_path, raw)]
+    return Snapshot([], records, manifests, {}, files, {})
+
+
+def _acquire_full(store: Store, extra_paths: Sequence[str] = ()) -> Snapshot:
+    """Read the state, every evidence JSON, every manifest, and each reconciliation once."""
     completed = _completed(store)
+    # Readable records without a task_id stay on the lone completed task. A rejected
+    # document keeps a task_id extracted from its root, and that value wins inside
+    # ``_load_record``.
+    fallback = completed[0] if completed is not None and len(completed) == 1 else "UNSCOPED"
+    records = _evidence_records(store, fallback)
+    manifests = _manifests(store)
+    files = set(store.files("reports/evidence"))
+    task_ids = set(completed or [])
+    for record in records:
+        if record.task_id and record.task_id != "UNSCOPED":
+            task_ids.add(record.task_id)
+    recons = {task_id: _load_recon(task_id, store) for task_id in sorted(task_ids)}
+    loaded = {record.path for record in records}
+    extras: dict[str, bytes | None] = {}
+    for path in extra_paths:
+        if path in loaded or path in extras:
+            continue
+        extras[path] = store.read(path)
+    return Snapshot(completed, records, manifests, recons, files, extras)
+
+
+def _narrow_e3(snapshot: Snapshot, manifest_path: str) -> Snapshot:
+    """The E3 projection: one manifest directory, already acquired. No further reads."""
+    directory = str(Path(manifest_path).parent)
+    records = [record for record in snapshot.records if str(Path(record.path).parent) == directory]
+    manifests = [item for item in snapshot.manifests if item.relative_path == manifest_path]
+    if not manifests:
+        manifests = [Manifest(manifest_path, (), True)]
+    files = {path for path in snapshot.files if path == manifest_path or str(Path(path).parent) == directory}
+    return Snapshot([], records, manifests, {}, files, {})
+
+
+def _decide(
+    snapshot: Snapshot,
+    entry: str,
+    focus: str | None,
+    manifest_path: str | None,
+) -> tuple[str, list[dict[str, str]], dict[str, str]]:
+    """Project one entry from a snapshot. This function does not call ``Store.read``."""
+    completed = snapshot.completed
     # E3 admits one manifest. A missing state file is not a record and is not UNREADABLE_JSON.
     if completed is None and entry != "E3":
         return "FAIL", [_finding("UNSCOPED", "UNREADABLE_JSON", entry)], {}
     if completed is None:
         completed = []
     fallback = completed[0] if len(completed) == 1 else "UNSCOPED"
-    if entry == "E2" and focus is not None:
-        outside = check_outside_evidence(focus, store.read(focus), entry, fallback)
+    records = list(snapshot.records)
+    # A lone completed task owns unreadable files that carry no task of their own.
+    # A task already extracted from the rejected document is kept.
+    if len(completed) == 1:
+        records = [
+            _retag(record, completed[0])
+            if record.unreadable and (not record.task_id or record.task_id == "UNSCOPED")
+            else record
+            for record in records
+        ]
+    if entry == "E2" and focus is not None and not _is_evidence_path(focus):
+        outside = check_outside_evidence(focus, snapshot.extras.get(focus), entry, fallback)
         if outside:
             return "FAIL", _dedupe(outside), {}
-    records = _evidence_records(store, fallback)
-    # A lone completed task owns unreadable files that carry no task_id of their own.
-    if len(completed) == 1:
-        records = [_retag(record, completed[0]) if record.unreadable and record.task_id == fallback else record for record in records]
     findings: list[dict[str, str]] = []
     heads: dict[str, str] = {}
     if entry in {"E1", "E2"}:
-        tasks = completed
+        tasks = list(completed)
         if entry == "E2" and focus is not None:
             named = next((record for record in records if record.path == focus), None)
-            task_id = named.task_id if named is not None and not named.unreadable else fallback
-            if named is not None and named.unreadable and len(completed) == 1:
+            if named is not None and named.task_id and named.task_id != "UNSCOPED":
+                task_id = named.task_id
+            elif named is not None and named.unreadable and len(completed) == 1:
                 task_id = completed[0]
+            else:
+                task_id = named.task_id if named is not None and not named.unreadable else fallback
             tasks = [task_id]
         for task_id in tasks:
             group = _task_records(records, task_id)
             if entry == "E2" and focus is not None and not any(record.path == focus for record in group):
-                raw = store.read(focus)
-                if raw is None or _load_record(focus, raw, task_id).unreadable:
-                    group = [Rec(focus, task_id, None, None, None, raw or b"", True), *group]
-            recon = _load_recon(task_id, store)
+                named = next((record for record in records if record.path == focus), None)
+                if named is not None and (named.unreadable or named.task_id != task_id):
+                    group = [named, *group]
+                elif named is None:
+                    group = [Rec(focus, task_id, None, None, None, b"", True), *group]
+            recon = snapshot.recons.get(task_id)
+            if recon is None:
+                recon = _missing_recon(task_id)
             task_findings, head = _graph_findings(group, recon, entry, focus if entry == "E2" else None, task_id)
             findings.extend(task_findings)
             if head is not None:
                 heads[task_id] = head
     manifest_findings: list[dict[str, str]] = []
     if entry in {"E1", "E3"}:
-        manifests = _manifests(store)
+        manifests = list(snapshot.manifests)
+        manifest_records = records
+        manifest_fallback = fallback
+        present = set(snapshot.files)
         if manifest_path is not None:
             manifests = [item for item in manifests if item.relative_path == manifest_path]
             if not manifests:
-                manifest_findings.append(_finding(fallback, "UNREADABLE_JSON", entry))
-        # A named manifest that is absent is UNREADABLE_JSON only. Do not also
-        # mark every canonical record MANIFEST_UNLISTED for that missing file.
-        # E3 does not scan another gate: class 16 stays inside the requested directory.
-        scan_uncovered = manifest_path is None
-        manifest_records = records
+                manifests = [Manifest(manifest_path, (), True)]
         if entry == "E3":
             directories = {str(Path(item.relative_path).parent) for item in manifests}
-            manifest_records = [
-                record for record in records if str(Path(record.path).parent) in directories
-            ]
+            manifest_records = [record for record in records if str(Path(record.path).parent) in directories]
+            manifest_fallback = _e3_task(manifest_records)
+            present = {
+                path
+                for path in snapshot.files
+                if any(path == item.relative_path or str(Path(path).parent) == str(Path(item.relative_path).parent) for item in manifests)
+            }
+        # A named manifest that is absent is one UNREADABLE_JSON, carried by the
+        # manifest object above. E3 does not scan another gate.
+        scan_uncovered = manifest_path is None and entry != "E3"
         manifest_findings.extend(
             _manifest_findings(
                 manifests,
                 manifest_records,
                 entry,
-                fallback,
-                set(store.files("reports/evidence")),
+                manifest_fallback,
+                present,
                 scan_uncovered,
             )
         )
@@ -1214,6 +1518,28 @@ def evaluate(store: Store, entry: str, focus: str | None, manifest_path: str | N
         heads = {}
     status = "PASS" if not findings else "FAIL"
     return status, findings, heads
+
+
+def evaluate(store: Store, entry: str, focus: str | None, manifest_path: str | None) -> tuple[str, list[dict[str, str]], dict[str, str]]:
+    if entry == "E3":
+        return _decide(_acquire_e3(store, manifest_path or ""), "E3", None, manifest_path)
+    if entry == "E2" and focus is not None and not _is_evidence_path(focus):
+        completed = _completed(store)
+        if completed is None:
+            return "FAIL", [_finding("UNSCOPED", "UNREADABLE_JSON", entry)], {}
+        fallback = completed[0] if len(completed) == 1 else "UNSCOPED"
+        outside = check_outside_evidence(focus, store.read(focus), entry, fallback)
+        if outside:
+            return "FAIL", _dedupe(outside), {}
+    snapshot = _acquire_full(store)
+    if entry == "E2" and focus is not None and not any(record.path == focus for record in snapshot.records):
+        raw = store.read(focus)
+        fallback = snapshot.completed[0] if snapshot.completed is not None and len(snapshot.completed) == 1 else "UNSCOPED"
+        if raw is None:
+            snapshot.records.append(_unreadable_record(focus, b"", fallback))
+        else:
+            snapshot.records.append(_load_record(focus, raw, fallback))
+    return _decide(snapshot, entry, focus, manifest_path)
 
 
 def _retag(record: Rec, task_id: str) -> Rec:
@@ -1263,6 +1589,14 @@ def _state_bytes(tasks: list[object]) -> bytes:
     return (encoded + "\n").encode("utf-8")
 
 
+def _graph_state_bytes(graph: Mapping[str, Any]) -> bytes:
+    """Bytes of the completed set. A missing key or a non-list is not an empty list."""
+    completed = graph.get("completed")
+    if "completed" not in graph or not isinstance(completed, list):
+        return b"\xff"
+    return _state_bytes(list(completed))
+
+
 def _graph_list(value: object) -> list[Any]:
     """A graph field is used only when it is a list. Anything else is absent."""
     if isinstance(value, list):
@@ -1270,42 +1604,52 @@ def _graph_list(value: object) -> list[Any]:
     return []
 
 
-def select_graph(graph: Mapping[str, Any]) -> dict[str, Any]:
+def select_graph(graph: object) -> dict[str, Any]:
     """One pure decision on an explicit graph. E1, E2, and E3 are projections of it.
 
     The graph carries bytes. This function does not read the worktree or a git commit.
-    A graph that is not an object, or a completed set JSON cannot encode, is unreadable.
+    One acquisition builds the snapshot. Projections do not rescan it. A graph that is
+    not an object, or a completed set JSON cannot encode, is unreadable. An absent
+    completed set and a non-list value stay distinct from ``[]``.
     """
     if not isinstance(graph, Mapping):
-        graph = {}
-        state_bytes = b"\xff"
-    else:
-        state_bytes = None
-    completed = graph.get("completed")
-    tasks = [item for item in completed] if isinstance(completed, list) else []
+        fail = _pack("FAIL", [_finding("UNSCOPED", "UNREADABLE_JSON", "E1")], {})
+        return {"entries": {"E1": fail, "E2": {}, "E3": {}}}
     files: dict[str, bytes] = {}
     records = _graph_list(graph.get("records"))
     manifests = _graph_list(graph.get("manifests"))
     reconciliations = _graph_list(graph.get("reconciliations"))
-    for item in [*records, *manifests, *reconciliations]:
-        if isinstance(item, Mapping) and isinstance(item.get("path"), str) and isinstance(item.get("raw"), bytes):
-            files[item["path"]] = item["raw"]
-    files["reports/development/EXECUTION_STATE.json"] = state_bytes if state_bytes is not None else _state_bytes(tasks)
-    store = Store(Path("."), None, files)
-    root_status, root_findings, root_heads = evaluate(store, "E1", None, None)
-    by_record: dict[str, dict[str, object]] = {}
+    record_paths: list[str] = []
+    manifest_paths: list[str] = []
+    extra_paths: list[str] = []
     for item in records:
         if not isinstance(item, Mapping) or not isinstance(item.get("path"), str):
             continue
         path = item["path"]
-        status, findings, heads = evaluate(store, "E2", path, None)
+        record_paths.append(path)
+        if isinstance(item.get("raw"), bytes):
+            files[path] = item["raw"]
+        if not _is_evidence_path(path):
+            extra_paths.append(path)
+    for item in [*manifests, *reconciliations]:
+        if isinstance(item, Mapping) and isinstance(item.get("path"), str) and isinstance(item.get("raw"), bytes):
+            files[item["path"]] = item["raw"]
+    for item in manifests:
+        if isinstance(item, Mapping) and isinstance(item.get("path"), str):
+            manifest_paths.append(item["path"])
+    files["reports/development/EXECUTION_STATE.json"] = _graph_state_bytes(graph)
+    store = Store(Path("."), None, files)
+    snapshot = _acquire_full(store, extra_paths)
+    # A record path whose raw is not bytes is absent from the acquisition. E1 does
+    # not invent it. The E2 projection names that path as unreadable without a second read.
+    root_status, root_findings, root_heads = _decide(snapshot, "E1", None, None)
+    by_record: dict[str, dict[str, object]] = {}
+    for path in record_paths:
+        status, findings, heads = _decide(snapshot, "E2", path, None)
         by_record[path] = _pack(status, findings, heads)
     by_manifest: dict[str, dict[str, object]] = {}
-    for item in manifests:
-        if not isinstance(item, Mapping) or not isinstance(item.get("path"), str):
-            continue
-        path = item["path"]
-        status, findings, heads = evaluate(store, "E3", None, path)
+    for path in manifest_paths:
+        status, findings, heads = _decide(_narrow_e3(snapshot, path), "E3", None, path)
         by_manifest[path] = _pack(status, findings, heads)
     return {
         "entries": {
