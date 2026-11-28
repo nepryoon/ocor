@@ -1,6 +1,8 @@
 # OCOR-DEV-REM-0068-CLOSURE-NO-GO
 
-Stato: `OPEN_PO_DECISION_REQUIRED`.
+Stato: `DECIDED_BY_PO`.
+Disposition: opzione 1 di `OCOR-DEV-REM-0068-CLOSURE-NO-GO (2026-11-28)`, registrata nella sezione Disposition. La pubblicazione `f2adb7ee3b1ac7d2eccbab33175be58ad7d735a9` non applicava alcuna opzione. Questo commit registra la decisione. Il RED è `2f90abf9a0f4f2195ad89e90be4596df936445bc`. Claim invariati.
+
 Livello: normativo. La questione chiude il solo ciclo ulteriore già autorizzato da `OCOR-DEV-REM-0068-REDESIGN-NO-GO (2026-11-28)`, opzione 1, dopo il suo `NO_GO`. Nessun nuovo `DEC-*`.
 Head di `origin/main` alla pubblicazione: `98a411f1d6ecb44891b45ebb176382d46cabda88`.
 Candidato: branch `governed/ocor-dev-rem-0068-current-head`, HEAD `8ed01d00ecd3b31bd3f17fd337ee882e4d574484`, merge-base con `origin/main` `23e6b62c36627de91cb85329b9a1164f3219cd53`. Nessun commit è aggiunto sopra quell'HEAD da questa pubblicazione. Il candidato non si modifica e non si mergia. Non si apre la sua pull request.
@@ -104,3 +106,13 @@ Opzione 1. È la sola che attua le frasi già scritte alle righe 71 e 72, chiude
 Unità bloccata da questa richiesta finché è aperta: `OCOR-DEV-REM-0068`. Finché la richiesta è aperta non si modifica né si mergia `8ed01d00ecd3b31bd3f17fd337ee882e4d574484`, non si apre la sua pull request e non si avvia il ciclo descritto dall'opzione 1. `OCOR-DEV-REM-0060` non si avvia. Il ciclo 4 di `OCOR-DEV-REM-0066` non parte. `EVIDENCE-INPUTS-AND-RETENTION` non si apre prima che `OCOR-DEV-REM-0068` sia su `origin/main`. VF-001, VF-002, VF-003, VF-004 e VF-005 non si segnano `PASS` in questa pubblicazione. Il VF-007 del verdetto di riprogettazione non si segna `PASS` e non entra in nessuna opzione.
 
 Nessun nuovo `DEC-*`. Nessuna modifica a `inputs/`, ai record sigillati, ai gate, alle soglie o ai claim da questa pubblicazione. Claim invariati: `E1=0`, `E2=0`, `Verified=0`, runtime `NOT_ESTABLISHED`, PoC e Production `NO-GO`. L'estensione dell'allowlist per il percorso di questa richiesta è un change set a parte e non fa parte di questa pubblicazione: il validatore del piano non si modifica qui.
+
+## Disposition
+
+`OCOR-DEV-REM-0068-CLOSURE-NO-GO (2026-11-28)`. Decisa per conto del PO, modello `claude-fable-5-2`, effort `max`. Opzione adottata: 1. Vale come decisione del PO a ogni effetto. Nota: decisa per conto del PO, modello claude-fable-5-2, effort max.
+
+Il file della richiesta al commit `f2adb7ee3b1ac7d2eccbab33175be58ad7d735a9` ha sha256 `4efa8735ad19f4a36c3c29d8e67654556f2f9c76477371d855efc515e2e4454a`. Le frasi di questo file che dicono che la richiesta è aperta e che nessuna opzione è applicata descrivono quella pubblicazione. Da questo commit non valgono più come blocco.
+
+L'opzione 1 si attua sul branch `governed/ocor-dev-rem-0068-current-head`, sopra `8ed01d00ecd3b31bd3f17fd337ee882e4d574484`, senza rebase, reset o force-push. Il RED è il commit `2f90abf9a0f4f2195ad89e90be4596df936445bc`: cambia solo `reports/tests/test_validate_current_evidence_head.py`. Il passo successivo è GREEN, solo in `scripts/validate_current_evidence_head.py`. Poi un commit che cambia soltanto `reports/traceability/OCOR_TEST_REVERSE_TRACEABILITY_INDEX.json`, dopo la rimisura dei pin. Non si apre la pull request del codice, non si avvia la revisione preventiva, non si avvia la campagna e non si scrive `verify_request.json` in questo commit. `OCOR-DEV-REM-0060` non parte. `EVIDENCE-INPUTS-AND-RETENTION` non si apre prima che `OCOR-DEV-REM-0068` sia su `origin/main`. Il ciclo 4 di `OCOR-DEV-REM-0066` e ogni unità che cambia `scripts/validate_ocor_development_plan.py` o `reports/tests/test_kind_teardown_observation.py` restano fermi. `vf004_schema_conformance` resta `NOT_CORRECTED` e non è `PASS`. Il VF-007 del verdetto di riprogettazione non è `PASS` e non entra nell'opzione. Con un `NO_GO` della verifica non c'è un altro ciclo: una sola richiesta nuova.
+
+Nessun nuovo `DEC-*`. Nessuna modifica a `inputs/`, ai record sigillati, ai gate, alle soglie o ai claim. Claim invariati: `E1=0`, `E2=0`, `Verified=0`, runtime `NOT_ESTABLISHED`, PoC e Production `NO-GO`.
