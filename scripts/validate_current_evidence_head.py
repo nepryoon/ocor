@@ -799,9 +799,11 @@ def check_manifest_unlisted(
     entry: str,
     fallback_task: str,
     scan_uncovered: bool = False,
+    seen: set[str] | None = None,
 ) -> list[dict[str, str]]:
 # CHECK MANIFEST_UNLISTED
     findings: list[dict[str, str]] = []
+    recorded = {record.path for record in records}
     for manifest in manifests:
         if manifest.unreadable:
             continue
@@ -815,6 +817,18 @@ def check_manifest_unlisted(
                 continue
             if Path(record.path).name not in listed:
                 findings.append(_finding(record.task_id or fallback_task, "MANIFEST_UNLISTED", entry))
+        # A JSON name the listing saw and nobody read is still class 16. The body stays closed.
+        if seen is None:
+            continue
+        for path in seen:
+            if not path.endswith(".json") or Path(path).name == "MANIFEST.json":
+                continue
+            if EXCLUDED_PARTS & set(Path(path).parts):
+                continue
+            if str(Path(path).parent) != directory or path in recorded:
+                continue
+            if Path(path).name not in listed:
+                findings.append(_finding(fallback_task, "MANIFEST_UNLISTED", entry))
     if scan_uncovered:
         covered = {str(Path(manifest.relative_path).parent) for manifest in manifests}
         for record in records:
@@ -1144,21 +1158,22 @@ def _load_record(relative: str, raw: bytes, fallback_task: str) -> Rec:
     else:
         raw_id = data["record_id"]
         if not isinstance(raw_id, str):
-            return _unreadable_record(relative, raw, fallback_task)
+            # The root task_id is already a non-empty string. A later type rejection keeps it.
+            return _unreadable_record(relative, raw, task_id)
         record_id = raw_id or None
     if "supersedes" not in data:
         supersedes: str | None = None
     else:
         raw_sup = data["supersedes"]
         if not isinstance(raw_sup, str):
-            return _unreadable_record(relative, raw, fallback_task)
+            return _unreadable_record(relative, raw, task_id)
         supersedes = raw_sup
     if "commit" not in data:
         commit: str | None = None
     else:
         raw_commit = data["commit"]
         if not isinstance(raw_commit, str):
-            return _unreadable_record(relative, raw, fallback_task)
+            return _unreadable_record(relative, raw, task_id)
         commit = raw_commit or None
     record = Rec(relative, task_id, record_id, supersedes, commit, raw, False)
     if _text_broken(record):
@@ -1317,7 +1332,7 @@ def _manifest_findings(
     present = set(files) | _present_paths(records)
     findings.extend(check_manifest_field(manifests, entry, fallback_task))
     findings.extend(check_manifest_missing(manifests, present, entry))
-    findings.extend(check_manifest_unlisted(manifests, records, entry, fallback_task, scan_uncovered))
+    findings.extend(check_manifest_unlisted(manifests, records, entry, fallback_task, scan_uncovered, files))
     findings.extend(check_unreadable_json(records, fallback_task, entry, None, manifests))
     return findings
 
@@ -1354,8 +1369,31 @@ def _e3_task(records: Sequence[Rec]) -> str:
     return "UNSCOPED"
 
 
-def _directory_records(store: Store, directory: str, fallback_task: str) -> tuple[list[Rec], set[str]]:
-    """JSON records in one directory. The listing is that directory and nothing above it."""
+def _listed_member_paths(manifest: Manifest) -> set[str]:
+    """Full paths named by one readable manifest. An unreadable manifest names none."""
+    if manifest.unreadable:
+        return set()
+    directory = str(Path(manifest.relative_path).parent)
+    listed: set[str] = set()
+    for item in manifest.entries:
+        if isinstance(item.path, str) and item.path:
+            listed.add(str(Path(directory) / item.path))
+    return listed
+
+
+def _directory_records(
+    store: Store,
+    directory: str,
+    fallback_task: str,
+    allowed: set[str] | None = None,
+) -> tuple[list[Rec], set[str]]:
+    """JSON records in one directory. The listing is that directory and nothing above it.
+
+    ``store.read`` opens a JSON body only when ``allowed`` is None or contains the
+    path. None keeps the directory for an unreadable manifest, which names no
+    members. A readable manifest passes the paths it lists, so an unlisted JSON
+    name stays visible and its body stays closed.
+    """
     listing = store.files(directory)
     records: list[Rec] = []
     for relative in listing:
@@ -1364,6 +1402,8 @@ def _directory_records(store: Store, directory: str, fallback_task: str) -> tupl
         if Path(relative).name == "MANIFEST.json":
             continue
         if EXCLUDED_PARTS & set(Path(relative).parts):
+            continue
+        if allowed is not None and relative not in allowed:
             continue
         raw = store.read(relative)
         if raw is None:
@@ -1374,17 +1414,25 @@ def _directory_records(store: Store, directory: str, fallback_task: str) -> tupl
 
 
 def _acquire_e3(store: Store, manifest_path: str) -> Snapshot:
-    """E3 opens the requested manifest and the JSON records in its directory.
+    """E3 opens the requested manifest and the members it lists.
 
     It does not open ``EXECUTION_STATE.json`` and it does not list another gate.
+    The directory listing may see an unlisted JSON name. That name is not read.
+    An unreadable manifest names no members, so the directory JSON stays loaded
+    and the unreadable finding keeps the task those records name.
     """
     directory = str(Path(manifest_path).parent) if manifest_path else "reports/evidence"
-    records, files = _directory_records(store, directory, "UNSCOPED")
     raw = store.read(manifest_path) if manifest_path else None
     if raw is None:
         manifests = [Manifest(manifest_path, (), True)]
     else:
         manifests = [_manifest_from_bytes(manifest_path, raw)]
+    allowed: set[str] | None = None
+    if manifests and all(not item.unreadable for item in manifests):
+        allowed = set()
+        for manifest in manifests:
+            allowed.update(_listed_member_paths(manifest))
+    records, files = _directory_records(store, directory, "UNSCOPED", allowed)
     return Snapshot([], records, manifests, {}, files, {})
 
 
@@ -1578,8 +1626,38 @@ def _pack(status: str, findings: Sequence[Mapping[str, str]], heads: Mapping[str
     }
 
 
+def _container_depth(value: object) -> int:
+    """Nesting of lists and objects. Strings do not count. An explicit stack, no call recursion."""
+    maximum = 0
+    stack: list[tuple[object, int]] = [(value, 0)]
+    while stack:
+        current, depth = stack.pop()
+        if isinstance(current, dict):
+            items = list(current.keys()) + list(current.values())
+        elif isinstance(current, list):
+            items = list(current)
+        else:
+            continue
+        nxt = depth + 1
+        if nxt > maximum:
+            maximum = nxt
+        if maximum > JSON_DEPTH_LIMIT:
+            return maximum
+        for item in items:
+            stack.append((item, nxt))
+    return maximum
+
+
 def _state_bytes(tasks: list[object]) -> bytes:
-    """Encode the completed set. A value JSON cannot encode is an unreadable state."""
+    """Encode the completed set. Depth above 11, or a value JSON cannot encode, is unreadable.
+
+    The state document wraps the list in one object. That depth is measured before
+    ``json.dumps``. A document past the limit, and ``RecursionError`` from the
+    encoder, use the same marker as a completed value that is not a list.
+    """
+    # The wrapper object adds one container. The walk itself does not recurse.
+    if _container_depth(tasks) + 1 > JSON_DEPTH_LIMIT:
+        return b"\xff"
     try:
         encoded = json.dumps(
             {"completed_evidence_tasks": tasks},
@@ -1587,7 +1665,7 @@ def _state_bytes(tasks: list[object]) -> bytes:
             indent=2,
             sort_keys=True,
         )
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, RecursionError):
         return b"\xff"
     return (encoded + "\n").encode("utf-8")
 
