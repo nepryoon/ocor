@@ -7,7 +7,9 @@ library only and does not import production code. The production subject is
 Tests that invoke it fail while the script is absent. Cell count is 3 entries by
 17 classes (51). No cell outcome is a silent skip. OCOR-DEV-REM-0068-REDESIGN
 (2026-11-28) option 1 adds 18 cells. Those cells call production directly and do
-not alter the 51-cell oracle.
+not alter the 51-cell oracle. OCOR-DEV-REM-0068-REDESIGN-NO-GO (2026-11-28)
+option 1 adds ``ClosureOption1Tests``. That class is the RED for the six blocking
+findings. It does not change the 51-cell oracle or the redesign tests.
 
 Contract: reports/assurance/OCOR-DEV-REM-0068-RCCAD/README.md, including
 OCOR-DEV-REM-0068-PIN-INVENTORY (2026-11-27).
@@ -1712,6 +1714,371 @@ class RedesignOption1Tests(unittest.TestCase):
                     self.assertIn(name, {item["code"] for item in expected["findings"]})
                     produced = _production(world, entry, focus, script)
                 self.assertNotIn(name, {item.code for item in produced.findings})
+
+
+class ClosureOption1Tests(unittest.TestCase):
+    """RED for OCOR-DEV-REM-0068-REDESIGN-NO-GO (2026-11-28) option 1.
+
+    The six blocking findings are oracle comparisons. They are not cells 70–75.
+    This class does not subclass the redesign tests: unittest would collect them twice.
+    """
+
+    _module = RedesignOption1Tests._module
+    _completed = RedesignOption1Tests._completed
+    _payload = RedesignOption1Tests._payload
+    _assert_codes = RedesignOption1Tests._assert_codes
+    _two_gates = RedesignOption1Tests._two_gates
+
+    def _select(self, graph: object) -> dict[str, object]:
+        module = self._module()
+        select = getattr(module, "select_graph", None)
+        self.assertTrue(callable(select), "production must expose select_graph")
+        with tempfile.TemporaryDirectory() as tmp:
+            previous = os.getcwd()
+            os.chdir(tmp)
+            try:
+                decision = select(graph)  # type: ignore[misc]
+            finally:
+                os.chdir(previous)
+        self.assertIsInstance(decision, dict)
+        return decision
+
+    def _graph(self, world: World) -> dict[str, object]:
+        """The explicit graph ``select_graph`` consumes. Bytes match ``materialise``."""
+        self.assertIsNone(world.state_bytes)
+        manifests: list[dict[str, object]] = []
+        for manifest in world.manifests:
+            body = {"artifacts": [{"path": item.path, "task_id": item.task_id} for item in manifest.entries]}
+            manifests.append(
+                {
+                    "path": manifest.relative_path,
+                    "raw": (json.dumps(body, indent=2, sort_keys=True) + "\n").encode("utf-8"),
+                }
+            )
+        return {
+            "completed": list(world.completed),
+            "manifests": manifests,
+            "reconciliations": [],
+            "records": [{"path": record.path, "raw": record_bytes(record)} for record in world.records],
+        }
+
+    def _e1(self, decision: Mapping[str, object]) -> Mapping[str, object]:
+        entries = decision["entries"]
+        self.assertIsInstance(entries, dict)
+        entry = entries["E1"]  # type: ignore[index]
+        self.assertIsInstance(entry, dict)
+        return entry
+
+    def _codes(self, payload: Mapping[str, object]) -> list[str]:
+        findings = payload["findings"]
+        self.assertIsInstance(findings, list)
+        return sorted(str(item["code"]) for item in findings)  # type: ignore[index]
+
+    def _unreadable_tasks(self, payload: Mapping[str, object]) -> set[str]:
+        findings = payload["findings"]
+        self.assertIsInstance(findings, list)
+        return {str(item["task_id"]) for item in findings if item["code"] == "UNREADABLE_JSON"}  # type: ignore[index]
+
+    def test_one_acquisition_reads_each_input_once(self) -> None:
+        """One acquisition. Each path is read at most once. Projections do not rescan."""
+        module = self._module()
+        select = getattr(module, "select_graph", None)
+        self.assertTrue(callable(select), "production must expose select_graph")
+        old = _record("old.json", f"{TASK}-old")
+        nxt = _record("next.json", f"{TASK}-next", old.record_id)
+        manifest = _manifest_for(("old.json", "next.json"))
+        world = _world((old, nxt), manifest=manifest)
+        graph = self._graph(world)
+        reads: list[str] = []
+        original = module.Store.read
+
+        def counted(store: object, relative: str) -> bytes | None:
+            reads.append(relative)
+            return original(store, relative)  # type: ignore[misc]
+
+        module.Store.read = counted  # type: ignore[method-assign]
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                previous = os.getcwd()
+                os.chdir(tmp)
+                try:
+                    decision = select(graph)  # type: ignore[misc]
+                finally:
+                    os.chdir(previous)
+        finally:
+            module.Store.read = original  # type: ignore[method-assign]
+        seen: dict[str, int] = {}
+        for path in reads:
+            seen[path] = seen.get(path, 0) + 1
+        repeated = {path: count for path, count in seen.items() if count > 1}
+        with self.subTest(check="status"):
+            self.assertEqual("PASS", self._e1(decision)["status"])
+        with self.subTest(check="acquired"):
+            self.assertTrue(reads)
+        with self.subTest(check="once"):
+            self.assertEqual({}, repeated)
+
+    def test_empty_object_completed_set_does_not_pass_on_the_pure_entry(self) -> None:
+        """``{}`` does not become ``[]`` and does not PASS on the pure entry."""
+        with self.subTest(completed="object"):
+            decision = self._select({"completed": {}, "manifests": [], "reconciliations": [], "records": []})
+            entry = self._e1(decision)
+            self.assertNotEqual("PASS", entry["status"])
+            self.assertEqual(["UNREADABLE_JSON"], self._codes(entry))
+        with self.subTest(completed="empty-list"):
+            decision = self._select({"completed": [], "manifests": [], "reconciliations": [], "records": []})
+            self.assertEqual("PASS", self._e1(decision)["status"])
+
+    def test_absent_completed_set_does_not_pass_on_the_pure_entry(self) -> None:
+        """A graph with no completed key is unreadable on the pure entry."""
+        graph = {"manifests": [], "reconciliations": [], "records": []}
+        self.assertNotIn("completed", graph)
+        entry = self._e1(self._select(graph))
+        self.assertNotEqual("PASS", entry["status"])
+        self.assertEqual(["UNREADABLE_JSON"], self._codes(entry))
+
+    def test_cli_and_pure_entry_agree_on_the_rejected_completed_object(self) -> None:
+        """CLI and the pure entry share status and codes. The rejected object is not PASS."""
+        with self.subTest(graph="valid"):
+            old = _record("old.json", f"{TASK}-old")
+            nxt = _record("next.json", f"{TASK}-next", old.record_id)
+            world = _world((old, nxt), manifest=_manifest_for(("old.json", "next.json")))
+            cli = self._payload(self._completed(world, "E1"))
+            pure = self._e1(self._select(self._graph(world)))
+            self.assertEqual("PASS", cli["status"])
+            self.assertEqual(cli["status"], pure["status"])
+            self.assertEqual(self._codes(cli), self._codes(pure))
+            self.assertEqual(cli["validated_heads"], pure["validated_heads"])
+        with self.subTest(graph="completed-object"):
+            raw = (json.dumps({"completed_evidence_tasks": {}}) + "\n").encode("utf-8")
+            world = World((), (), (), (), state_bytes=raw)
+            cli = self._payload(self._completed(world, "E1"))
+            pure = self._e1(self._select({"completed": {}, "manifests": [], "reconciliations": [], "records": []}))
+            self.assertEqual("FAIL", cli["status"])
+            self.assertEqual(["UNREADABLE_JSON"], self._codes(cli))
+            self.assertNotEqual("PASS", pure["status"])
+            self.assertEqual(cli["status"], pure["status"])
+            self.assertEqual(self._codes(cli), self._codes(pure))
+
+    def _gates_with_unlisted(self, *, state_missing: bool) -> World:
+        base = self._two_gates(state_missing=state_missing)
+        extra = Record(
+            "reports/evidence/G1/extra.json",
+            literal=_document("OCOR-DEV-0098", "OCOR-DEV-0098-Y"),
+        )
+        return World(
+            base.completed,
+            (*base.records, extra),
+            base.reconciliations,
+            base.manifests,
+            base.state_bytes,
+            base.state_unreadable,
+            state_missing,
+        )
+
+    def _e3_audit(self, *, state_missing: bool) -> tuple[str, list[dict[str, str]], list[str], list[str]]:
+        module = self._module()
+        world = self._gates_with_unlisted(state_missing=state_missing)
+
+        class Audited(module.Store):  # type: ignore[name-defined, misc]
+            def __init__(self, root: Path) -> None:
+                super().__init__(root, None)
+                self.reads: list[str] = []
+                self.listings: list[str] = []
+
+            def read(self, relative: str) -> bytes | None:
+                self.reads.append(relative)
+                return super().read(relative)
+
+            def files(self, prefix: str) -> list[str]:
+                self.listings.append(prefix)
+                return super().files(prefix)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            materialise(root, world)
+            store = Audited(root)
+            status, findings, _heads = module.evaluate(store, "E3", None, "reports/evidence/G0/MANIFEST.json")
+            return status, findings, list(store.reads), list(store.listings)
+
+    def test_e3_read_audit_uses_two_gates(self) -> None:
+        """E3 opens neither the state file nor the other gate, present or absent."""
+        allowed = {
+            "reports/evidence/G0/a.json",
+            "reports/evidence/G0/b.json",
+            "reports/evidence/G0/MANIFEST.json",
+        }
+        state = "reports/development/EXECUTION_STATE.json"
+        for state_missing in (False, True):
+            with self.subTest(state_missing=state_missing):
+                status, findings, reads, listings = self._e3_audit(state_missing=state_missing)
+                self.assertEqual("PASS", status, findings)
+                self.assertEqual([], findings)
+                self.assertIn("reports/evidence/G0/MANIFEST.json", reads)
+                self.assertNotIn(state, reads)
+                self.assertFalse(any(path.startswith("reports/evidence/G1/") for path in reads), reads)
+                self.assertNotIn("reports/evidence", listings)
+                self.assertFalse(
+                    any(prefix == "reports/evidence/G1" or prefix.startswith("reports/evidence/G1/") for prefix in listings),
+                    listings,
+                )
+                self.assertTrue(set(reads) <= allowed, reads)
+
+    def test_class_16_presence_stays_inside_the_requested_manifest_directory(self) -> None:
+        """An unlisted file of the other gate is not read and that directory is not listed."""
+        for state_missing in (False, True):
+            with self.subTest(state_missing=state_missing):
+                status, findings, reads, listings = self._e3_audit(state_missing=state_missing)
+                self.assertEqual("PASS", status, findings)
+                self.assertNotIn("MANIFEST_UNLISTED", {item["code"] for item in findings})
+                self.assertNotIn("reports/evidence/G1/extra.json", reads)
+                self.assertFalse(any(path.startswith("reports/evidence/G1/") for path in reads), reads)
+                self.assertFalse(
+                    any(prefix == "reports/evidence/G1" or prefix.startswith("reports/evidence/G1/") for prefix in listings),
+                    listings,
+                )
+
+    def _depth_pair(self, raw: bytes, *, sibling: bool) -> tuple[World, str, str | None]:
+        other = "OCOR-DEV-0098"
+        deep = Record(_path("b.json"), literal=raw)
+        other_record = Record("reports/evidence/G1/x.json", literal=_document(other, f"{other}-X"))
+        records: list[Record] = [deep, other_record]
+        listed = [ManifestEntry("b.json", TASK)]
+        readable: str | None = None
+        if sibling:
+            head = Record(_path("a.json"), literal=_document(TASK, f"{TASK}-A"))
+            records.insert(0, head)
+            listed.insert(0, ManifestEntry("a.json", TASK))
+            readable = head.path
+        manifests = (
+            Manifest("reports/evidence/G0/MANIFEST.json", tuple(listed)),
+            Manifest("reports/evidence/G1/MANIFEST.json", (ManifestEntry("x.json", other),)),
+        )
+        world = World((TASK, other), tuple(records), (), manifests)
+        return world, deep.path, readable
+
+    def test_depth_rejection_keeps_the_task_with_a_second_completed_task(self) -> None:
+        """Depth 11 still loads. Depth 12 names the task, and the readable sibling does not PASS."""
+        with self.subTest(document="depth-11"):
+            world, focus, _readable = self._depth_pair(document_at_depth(11), sibling=False)
+            payload = self._payload(self._completed(world, "E2", focus))
+            self.assertEqual("PASS", payload["status"], payload)
+            self.assertEqual({TASK: f"{TASK}-deep"}, payload["validated_heads"])
+        world, deep, readable = self._depth_pair(document_at_depth(12), sibling=True)
+        assert readable is not None
+        with self.subTest(document="depth-12", entry="E2", focus="readable"):
+            payload = self._payload(self._completed(world, "E2", readable))
+            self.assertNotEqual("PASS", payload["status"])
+            self.assertEqual({TASK}, self._unreadable_tasks(payload), payload)
+        with self.subTest(document="depth-12", entry="E2", focus="rejected"):
+            payload = self._payload(self._completed(world, "E2", deep))
+            self.assertNotEqual("PASS", payload["status"])
+            self.assertEqual({TASK}, self._unreadable_tasks(payload), payload)
+        with self.subTest(document="depth-12", entry="E1"):
+            payload = self._payload(self._completed(world, "E1"))
+            self.assertNotEqual("PASS", payload["status"])
+            self.assertEqual({TASK}, self._unreadable_tasks(payload), payload)
+        with self.subTest(document="depth-12", entry="select"):
+            entries = self._select(self._graph(world))["entries"]
+            self.assertIsInstance(entries, dict)
+            projected_records = entries["E2"]  # type: ignore[index]
+            self.assertIn(deep, projected_records)
+            projected = projected_records[deep]
+            self.assertNotEqual("PASS", projected["status"])
+            self.assertEqual({TASK}, self._unreadable_tasks(projected), projected)
+
+    def _record_id_commit_world(self, collide: bool) -> tuple[World, str, str]:
+        """The second head's commit is the predecessor ``record_id`` only when ``collide`` is set."""
+        predecessor = _record("a.json", "a" * 40)
+        successor = _record("b.json", f"{TASK}-S", predecessor.record_id)
+        commit = predecessor.record_id if collide else "b" * 40
+        second = _record("c.json", f"{TASK}-H", commit=commit)
+        return _world((predecessor, successor, second)), successor.path, second.path
+
+    def test_canonical_record_id_arc_prevails_over_the_commit(self) -> None:
+        """An arc already resolved on ``record_id`` prevails over historical reconciliation by commit."""
+        for collide in (True, False):
+            world, successor, second = self._record_id_commit_world(collide)
+            with self.subTest(collide=collide, entry="E1"):
+                self._assert_codes(world, "E1", None, frozenset({"MULTIPLE_HEADS"}), passed=False)
+            for focus in (second, successor):
+                with self.subTest(collide=collide, entry="E2", focus=Path(focus).name):
+                    self._assert_codes(world, "E2", focus, frozenset({"MULTIPLE_HEADS"}), passed=False)
+
+    def test_exact_long_historical_form_needs_no_second_alias(self) -> None:
+        """The long form alone names the reference blob. The test adds no second alias."""
+        blob = "reports/evidence/G4/OCOR-DEV-0049.json"
+        digest = "c2355d6d25714fb21b03f473c330d997e3ba4749bfc123ae490c4938c6c2683f"
+        raw = (ROOT / blob).read_bytes()
+        self.assertEqual(digest, _sha256(raw))
+        document = json.loads(raw.decode("utf-8"))
+        self.assertEqual("OCOR-DEV-0049", document["task_id"])
+        self.assertNotIn("record_id", document)
+        long_form = (
+            f"{blob}@sha256:{digest} "
+            "(sigillato in df444af855e884d7783612b302e008b90105fe13, "
+            "GO OCOR-DEV-0049-b14e4bf; nessun record_id)"
+        )
+        task_id = "OCOR-DEV-0049"
+        sealed = "OCOR-DEV-0049-sealed"
+        successor_id = "OCOR-DEV-0049-next"
+        recon = Reconciliation(task_id, sealed, (), ((long_form, sealed),), blob)
+        keys = {key for key, _value in recon.reconciles}
+        banned = {blob, f"{blob}@sha256:{digest}"}
+        commit = document.get("commit")
+        if isinstance(commit, str):
+            banned.add(commit)
+        self.assertEqual({long_form}, keys)
+        self.assertTrue(keys.isdisjoint(banned))
+        historical = Record(blob, literal=raw)
+        successor = Record(
+            "reports/evidence/G4/next.json",
+            literal=_document(task_id, successor_id, long_form),
+        )
+        manifest = Manifest(
+            "reports/evidence/G4/MANIFEST.json",
+            (
+                ManifestEntry("OCOR-DEV-0049.json", task_id),
+                ManifestEntry("next.json", task_id),
+            ),
+        )
+        world = World((task_id,), (historical, successor), (recon,), (manifest,))
+        for entry, focus in (("E1", None), ("E2", successor.path)):
+            with self.subTest(entry=entry):
+                payload = self._payload(self._completed(world, entry, focus))
+                self.assertEqual("PASS", payload["status"], payload)
+                self.assertEqual({task_id: successor_id}, payload["validated_heads"])
+                self.assertNotIn("RECONCILIATION_ABSENT", set(self._codes(payload)))
+                self.assertNotIn("SUPERSEDES_UNRESOLVED", set(self._codes(payload)))
+
+    def test_declared_cell_count_stays_69(self) -> None:
+        """51 matrix cells plus 18 redesign cells. The six findings are not extra cells."""
+        added = (
+            "the pure-function projection",
+            "reports/evidence-archive on E1",
+            "reports/evidence-archive on E2",
+            "E2 OUTSIDE_EVIDENCE",
+            "second.reconciliation.json under evidence on E1",
+            "second.reconciliation.json under evidence on E2",
+            "the execution-commit collision on E1",
+            "the execution-commit collision on E2",
+            "AMBIGUOUS_IDENTITY on E1",
+            "AMBIGUOUS_IDENTITY on E2",
+            "depth 11 accepted on E1",
+            "depth 11 accepted on E2",
+            "depth 11 accepted on E3",
+            "depth 12 rejected on E1",
+            "depth 12 rejected on E2",
+            "depth 12 rejected on E3",
+            "the foreign-record E3 case",
+            "E3 without the state file",
+        )
+        blocking = ("VF-001", "VF-002", "VF-003", "VF-004", "VF-005", "VF-006")
+        self.assertEqual(18, len(added))
+        self.assertEqual(69, 51 + len(added))
+        self.assertEqual(6, len(blocking))
+        self.assertNotIn("VF-007", blocking)
+        self.assertTrue(set(blocking).isdisjoint(added))
 
 
 if __name__ == "__main__":
