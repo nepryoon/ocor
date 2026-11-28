@@ -11,6 +11,8 @@ Tests that invoke it fail while the script is absent. Cell count is 3 entries by
 cells, on the forms of the two previous verdicts, and on the six blocking
 findings, including the paths E3 actually reads. The oracle stays on the
 standard library and does not import production.
+OCOR-DEV-REM-0068-CLOSURE-NO-GO (2026-11-28) option 1 keeps those tests and
+limits ``_e3_reads`` to the requested manifest and the members it lists.
 
 Contract: reports/assurance/OCOR-DEV-REM-0068-RCCAD/README.md, including
 OCOR-DEV-REM-0068-PIN-INVENTORY (2026-11-27).
@@ -23,6 +25,7 @@ import hashlib
 import json
 import os
 import random
+import re
 import subprocess
 import sys
 import tempfile
@@ -409,15 +412,19 @@ def _with_records(world: World, records: tuple[Record, ...]) -> World:
 
 
 def _e3_reads(world: World, manifest_path: str) -> frozenset[str]:
-    """Paths E3 may open: the requested manifest and the JSON files in its directory."""
+    """Paths E3 may open: the requested manifest and the members it lists.
+
+    A JSON name in the same directory that the manifest does not list is not a
+    read. A file of another gate is not a member of this manifest.
+    """
     directory = str(Path(manifest_path).parent)
     reads = {manifest_path}
-    for record in world.records:
-        if str(Path(record.path).parent) != directory:
-            continue
-        if Path(record.path).name == "MANIFEST.json" or not record.path.endswith(".json"):
-            continue
-        reads.add(record.path)
+    manifest = next((item for item in world.manifests if item.relative_path == manifest_path), None)
+    if manifest is None:
+        return frozenset(reads)
+    for item in manifest.entries:
+        if isinstance(item.path, str) and item.path:
+            reads.add(str(Path(directory) / item.path))
     return frozenset(reads)
 
 
@@ -2445,6 +2452,213 @@ class ClosureOption1Tests(unittest.TestCase):
         self.assertEqual(6, len(blocking))
         self.assertNotIn("VF-007", blocking)
         self.assertTrue(set(blocking).isdisjoint(added))
+
+
+def _nested_completed(depth: int) -> list[object]:
+    """Completed set whose contract depth is ``depth``. ``[]`` is depth 1. No recursion."""
+    if depth < 1:
+        raise ValueError(depth)
+    value: list[object] = []
+    for _ in range(depth - 1):
+        value = [value]
+    return value
+
+
+def _completed_state_bytes(depth: int) -> bytes:
+    """State document whose ``completed_evidence_tasks`` value has contract depth ``depth``.
+
+    The bytes are built with a loop. ``json.dumps`` is not used: a depth past the
+    interpreter limit must not raise ``RecursionError`` in the test.
+    """
+    body = "[]"
+    for _ in range(depth - 1):
+        body = f"[{body}]"
+    return f'{{"completed_evidence_tasks": {body}}}\n'.encode("utf-8")
+
+
+class ClosureNoGoOption1Tests(unittest.TestCase):
+    """RED for OCOR-DEV-REM-0068-CLOSURE-NO-GO (2026-11-28) option 1.
+
+    BR-003: the link is the reverse traceability of the current-head gate required
+    by LLD v1.1 section 8 and is not a product qualifying case.
+
+    The five findings of verdict OCOR-DEV-REM-0068-8ed01d00ecd3-0 are not cells of
+    the 69. This class does not subclass the closure tests: unittest would collect
+    them twice. Tests this verdict already records as green stay in their classes.
+    """
+
+    _module = RedesignOption1Tests._module
+    _completed = RedesignOption1Tests._completed
+    _payload = RedesignOption1Tests._payload
+    _select = ClosureOption1Tests._select
+
+    def test_reverse_traceability_names_only_br_003(self) -> None:
+        """The module names BR-003 and no other requirement. The link is not a product case."""
+        source = Path(__file__).read_text(encoding="utf-8")
+        found = set(re.findall(r"\b(?:BR|FR|NFR)-\d{3}\b", source))
+        self.assertEqual({"BR-003"}, found)
+        self.assertIn(
+            "the link is the reverse traceability of the current-head gate required by LLD v1.1 section 8 and is not a product qualifying case",
+            source,
+        )
+
+    def _same_directory_unlisted(self, *, state_missing: bool) -> World:
+        """G0 lists only ``a.json``. ``unlisted.json`` sits beside it. G1 is another task."""
+        listed = Record("reports/evidence/G0/a.json", literal=_document("OCOR-DEV-0096", "OCOR-DEV-0096-A"))
+        hidden = Record("reports/evidence/G0/unlisted.json", literal=_document("OCOR-DEV-0096", "OCOR-DEV-0096-U"))
+        other = Record("reports/evidence/G1/x.json", literal=_document("OCOR-DEV-0097", "OCOR-DEV-0097-X"))
+        manifests = (
+            Manifest("reports/evidence/G0/MANIFEST.json", (ManifestEntry("a.json", "OCOR-DEV-0096"),)),
+            Manifest("reports/evidence/G1/MANIFEST.json", (ManifestEntry("x.json", "OCOR-DEV-0097"),)),
+        )
+        return World(
+            ("OCOR-DEV-0096", "OCOR-DEV-0097"),
+            (listed, hidden, other),
+            (),
+            manifests,
+            state_missing=state_missing,
+        )
+
+    def _e3_perimeter(self, world: World) -> tuple[str, list[dict[str, str]], list[str], list[str]]:
+        module = self._module()
+        manifest_path = "reports/evidence/G0/MANIFEST.json"
+
+        class Audited(module.Store):  # type: ignore[name-defined, misc]
+            def __init__(self, root: Path) -> None:
+                super().__init__(root, None)
+                self.reads: list[str] = []
+                self.listings: list[str] = []
+
+            def read(self, relative: str) -> bytes | None:
+                self.reads.append(relative)
+                return super().read(relative)
+
+            def files(self, prefix: str) -> list[str]:
+                self.listings.append(prefix)
+                return super().files(prefix)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            materialise(root, world)
+            store = Audited(root)
+            status, findings, _heads = module.evaluate(store, "E3", None, manifest_path)
+            return status, findings, list(store.reads), list(store.listings)
+
+    def test_e3_does_not_read_an_unlisted_json_in_the_requested_directory(self) -> None:
+        """E3 emits MANIFEST_UNLISTED for ``unlisted.json`` and does not read its bytes.
+
+        State present and state absent share that perimeter. Another gate is not
+        visited. The oracle lists the manifest and the members it names.
+        """
+        unlisted = "reports/evidence/G0/unlisted.json"
+        state = "reports/development/EXECUTION_STATE.json"
+        other_gate = "reports/evidence/G1/"
+        perimeters: list[tuple[list[str], list[str]]] = []
+        for state_missing in (False, True):
+            world = self._same_directory_unlisted(state_missing=state_missing)
+            manifest_path = "reports/evidence/G0/MANIFEST.json"
+            allowed = _e3_reads(world, manifest_path)
+            self.assertNotIn(unlisted, allowed)
+            self.assertIn(manifest_path, allowed)
+            self.assertIn("reports/evidence/G0/a.json", allowed)
+            status, findings, reads, listings = self._e3_perimeter(world)
+            codes = {item["code"] for item in findings}
+            with self.subTest(state_missing=state_missing, check="class-16"):
+                self.assertIn("MANIFEST_UNLISTED", codes)
+                self.assertNotEqual("PASS", status)
+            with self.subTest(state_missing=state_missing, check="unread"):
+                self.assertNotIn(unlisted, reads)
+                self.assertEqual(allowed, frozenset(reads))
+            with self.subTest(state_missing=state_missing, check="state"):
+                self.assertNotIn(state, reads)
+            with self.subTest(state_missing=state_missing, check="other-gate"):
+                self.assertFalse(any(path.startswith(other_gate) for path in reads), reads)
+                self.assertFalse(
+                    any(prefix == "reports/evidence/G1" or prefix.startswith(other_gate) for prefix in listings),
+                    listings,
+                )
+            with self.subTest(state_missing=state_missing, check="name-visible"):
+                self.assertIn("reports/evidence/G0", listings)
+            perimeters.append((reads, listings))
+        self.assertEqual(perimeters[0], perimeters[1])
+
+    def _type_rejection_world(self, rejected: bytes) -> tuple[World, str, str]:
+        """Two completed tasks. The rejected record keeps root task ``OCOR-DEV-0096``."""
+        focus_task = "OCOR-DEV-0096"
+        other = "OCOR-DEV-0097"
+        rejected_path = "reports/evidence/G0/b.json"
+        readable_path = "reports/evidence/G1/a.json"
+        records = (
+            Record(rejected_path, literal=rejected),
+            Record(readable_path, literal=_document(other, f"{other}-A")),
+        )
+        manifests = (
+            Manifest("reports/evidence/G0/MANIFEST.json", (ManifestEntry("b.json", focus_task),)),
+            Manifest("reports/evidence/G1/MANIFEST.json", (ManifestEntry("a.json", other),)),
+        )
+        world = World((focus_task, other), records, (), manifests)
+        return world, rejected_path, readable_path
+
+    def test_type_rejection_keeps_the_root_task_when_another_task_is_completed(self) -> None:
+        """A later type rejection names OCOR-DEV-0096. The other completed task stays PASS."""
+        focus_task = "OCOR-DEV-0096"
+        other = "OCOR-DEV-0097"
+        cases = (
+            ("supersedes-list", {"record_id": f"{focus_task}-B", "supersedes": ["B"], "task_id": focus_task}),
+            ("record-id-not-string", {"record_id": 1, "task_id": focus_task}),
+            ("commit-not-string", {"commit": 1, "record_id": f"{focus_task}-B", "task_id": focus_task}),
+        )
+        for name, payload in cases:
+            raw = (json.dumps(payload, sort_keys=True) + "\n").encode("utf-8")
+            world, rejected_path, readable_path = self._type_rejection_world(raw)
+            with self.subTest(case=name, record="rejected"):
+                completed = self._completed(world, "E2", rejected_path)
+                self.assertEqual(1, completed.returncode, completed.stdout)
+                produced = self._payload(completed)
+                self.assertEqual("FAIL", produced["status"])
+                unreadable = {
+                    str(item["task_id"])
+                    for item in produced["findings"]  # type: ignore[index]
+                    if item["code"] == "UNREADABLE_JSON"
+                }
+                self.assertEqual({focus_task}, unreadable, produced)
+                self.assertNotIn("UNSCOPED", unreadable)
+            with self.subTest(case=name, record="other-task"):
+                completed = self._completed(world, "E2", readable_path)
+                self.assertEqual(0, completed.returncode, completed.stdout)
+                produced = self._payload(completed)
+                self.assertEqual("PASS", produced["status"], produced)
+                self.assertEqual({other: f"{other}-A"}, produced["validated_heads"])
+
+    def test_cli_and_select_graph_reject_a_deep_completed_set_without_recursion_error(self) -> None:
+        """Depth 12 and depth 1200 are FAIL UNREADABLE_JSON on the CLI and on select_graph."""
+        for depth in (12, 1200):
+            with self.subTest(depth=depth, entry="CLI"):
+                world = World((), (), (), (), state_bytes=_completed_state_bytes(depth))
+                completed = self._completed(world, "E1")
+                self.assertEqual(1, completed.returncode, completed.stderr[-800:])
+                self.assertNotIn("Traceback", completed.stderr)
+                self.assertNotIn("RecursionError", completed.stderr)
+                produced = self._payload(completed)
+                self.assertEqual("FAIL", produced["status"])
+                self.assertEqual(["UNREADABLE_JSON"], [item["code"] for item in produced["findings"]])  # type: ignore[index]
+            with self.subTest(depth=depth, entry="select_graph"):
+                graph = {
+                    "completed": _nested_completed(depth),
+                    "manifests": [],
+                    "reconciliations": [],
+                    "records": [],
+                }
+                try:
+                    decision = self._select(graph)
+                except RecursionError as exc:
+                    self.fail(f"select_graph propagated RecursionError at depth {depth}: {exc}")
+                entries = decision["entries"]
+                self.assertIsInstance(entries, dict)
+                entry = entries["E1"]  # type: ignore[index]
+                self.assertEqual("FAIL", entry["status"])
+                self.assertEqual(["UNREADABLE_JSON"], [item["code"] for item in entry["findings"]])
+                self.assertNotIn("RecursionError", json.dumps(decision))
 
 
 if __name__ == "__main__":
