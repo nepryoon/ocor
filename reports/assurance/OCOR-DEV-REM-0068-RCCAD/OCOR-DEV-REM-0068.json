@@ -839,14 +839,14 @@
           "UnicodeDecodeError": "FIXED. non_utf8 fixture and matrix class 17.",
           "bytes": "N/A. JSON has no bytes type; non-UTF-8 is UnicodeDecodeError.",
           "duplicate_keys": "N/A. Not in the corrected class. The last key still wins.",
-          "lone_surrogate": "FIXED in values and keys, including nested values. A valid surrogate pair stays accepted.",
+          "lone_surrogate": "FIXED in values and keys, including nested values. A valid surrogate pair stays accepted. A lone surrogate in the root task_id of a document _loads rejects is not kept by _top_level_task_id; the finding uses the fallback task. Negative test: ClosureOption1Tests.test_lone_surrogate_task_id_stays_out_of_the_emitted_json.",
           "non_finite": "FIXED for NaN, Infinity and nested -Infinity via parse_constant.",
           "wrong_type": "FIXED for a present number, bool, null, list, or empty task_id. Absent task_id keeps the fallback. Empty supersedes stays a string."
         },
         "class_name": "UNREADABLE_JSON",
         "file": "scripts/validate_current_evidence_head.py",
         "function": "_load_record",
-        "line": 946,
+        "line": 1125,
         "negative_test": "ProductionTests.test_strict_documents_match_the_oracle",
         "outcome_at_review": "ABSENT",
         "outcome_now": "FIXED",
@@ -1012,58 +1012,58 @@
         "file": "scripts/validate_current_evidence_head.py",
         "function": "_load_record",
         "kind": "evidence JSON",
-        "line": 946
+        "line": 1125
       },
       {
         "file": "scripts/validate_current_evidence_head.py",
         "function": "_parse_recon",
         "kind": "reconciliation JSON",
-        "line": 996
+        "line": 1178
       },
       {
         "file": "scripts/validate_current_evidence_head.py",
         "function": "_load_manifest",
         "kind": "manifest JSON",
-        "line": 1045
+        "line": 1243
       },
       {
         "file": "scripts/validate_current_evidence_head.py",
         "function": "_completed",
         "kind": "EXECUTION_STATE.json",
-        "line": 1064
+        "line": 1250
       },
       {
         "consumers": [
-          "_evidence_records line 1095",
-          "_manifests line 1113",
-          "evaluate line 1203"
+          "_evidence_records line 1279",
+          "_manifests line 1298",
+          "evaluate line 1526"
         ],
         "file": "scripts/validate_current_evidence_head.py",
         "function": "Store.files",
         "kind": "git commit listing",
-        "line": 914
+        "line": 1093
       },
       {
         "consumers": [
-          "_graph_findings line 764"
+          "_graph_findings line 906"
         ],
         "file": "scripts/validate_current_evidence_head.py",
         "function": "_off_chain_multiple_heads",
         "kind": "reconciliation chain",
-        "line": 823
+        "line": 1002
       },
       {
         "file": "scripts/validate_current_evidence_head.py",
         "function": "_state_bytes",
         "kind": "completed set encoded as EXECUTION_STATE.json bytes",
-        "line": 1252,
+        "line": 1581,
         "oracle": "json.dumps allow_nan=False, 20 cases in the oracle test"
       },
       {
         "file": "scripts/validate_current_evidence_head.py",
         "function": "_graph_list",
         "kind": "in-memory graph collection, not file bytes",
-        "line": 1266
+        "line": 1603
       },
       {
         "consumers": [
@@ -1075,8 +1075,33 @@
         "file": "scripts/validate_current_evidence_head.py",
         "function": "select_graph",
         "kind": "explicit evidence graph of bytes",
-        "line": 1273,
+        "line": 1610,
         "oracle": "json.dumps allow_nan=False for the completed set; isinstance(graph, Mapping) for the graph object"
+      },
+      {
+        "file": "scripts/validate_current_evidence_head.py",
+        "function": "_top_level_task_id",
+        "kind": "task name kept from a document _loads already rejected",
+        "line": 240,
+        "note": "A lone surrogate in that root task_id is not kept. The finding uses the fallback task, so the emitted JSON stays encodable."
+      },
+      {
+        "file": "scripts/validate_current_evidence_head.py",
+        "function": "_long_form",
+        "kind": "exact long historical reconciliation form",
+        "line": 328
+      },
+      {
+        "file": "scripts/validate_current_evidence_head.py",
+        "function": "_acquire_e3",
+        "kind": "E3 acquisition of one manifest directory",
+        "line": 1376
+      },
+      {
+        "file": "scripts/validate_current_evidence_head.py",
+        "function": "_narrow_e3",
+        "kind": "E3 projection of an already acquired snapshot",
+        "line": 1415
       }
     ],
     "pin_measurement": {
@@ -1222,6 +1247,24 @@
         "head": "05fd9b118de75d844dcd32d7a2721cba79d359ea",
         "status": "PASS",
         "stdout_sha256": "4769abedd1498a45858f90442405f9e569d7b3f659d8bd35ad65e30f4506ac9c"
+      },
+      "replay_at_fc914786": {
+        "command": "python3 scripts/check_execution_commit_inputs.py --root . --execution-commit 39785fe47ab1a858ad62fb86647979bd806d8d34 --record reports/assurance/OCOR-DEV-REM-0068-RCCAD/OCOR-DEV-REM-0068.json",
+        "exit_code": 1,
+        "findings": 2,
+        "head": "fc9147863f86e25bd1749b2c815498d7ce84b101",
+        "note": "Measured in the prereview iteration, before dd2abc27 and 00569aea. Both findings are on scripts/validate_current_evidence_head.py: changed between the execution commit and HEAD, and the working tree differed from the execution commit. The three input hashes of 39785fe47ab1 are not rewritten.",
+        "status": "FAIL",
+        "stdout_sha256": "c78e4552cb6c6233244d09982f6be95e58af648e104b0a1f19779e90b054db07"
+      },
+      "replay_at_00569aea": {
+        "command": "ocor-runtime/.venv/bin/python scripts/check_execution_commit_inputs.py --root . --execution-commit 39785fe47ab1a858ad62fb86647979bd806d8d34 --record reports/assurance/OCOR-DEV-REM-0068-RCCAD/OCOR-DEV-REM-0068.json",
+        "exit_code": 1,
+        "findings": 2,
+        "head": "00569aea275d2e7431456170eae66055ab6f1184",
+        "note": "Same two reasons, still only scripts/validate_current_evidence_head.py. Measured on the clean campaign head, before this registration commit. Input hashes of 39785fe47ab1 are unchanged.",
+        "status": "FAIL",
+        "stdout_sha256": "292646ab7189354263f71df967d8ae66c6d0cd4a2eec6685e76a60f48f851afd"
       }
     },
     "redesign_option1_cell_scan": {
@@ -1949,5 +1992,278 @@
       "status": "PASS",
       "stdout_sha256": "4769abedd1498a45858f90442405f9e569d7b3f659d8bd35ad65e30f4506ac9c"
     }
+  },
+  "nogo_option1": {
+    "advisory_dispositions": [
+      {
+        "disposition": "ACCEPTED in this registration. The path inventory and the _load_record cell now name _top_level_task_id and the line numbers at the campaign head. The unit record is the evidence of this campaign. The input hashes of 39785fe47ab1 are not rewritten. vf004_schema_conformance stays NOT_CORRECTED.",
+        "id": "P3"
+      }
+    ],
+    "blocking_dispositions": [
+      {
+        "commit": "dd2abc2781618649a58af821098987ce7128e553",
+        "disposition": "CORRECTED. The standard-library oracle is compared with production on the 69 declared cells, on the forms of the two previous verdicts, and on the six findings, including the paths E3 reads. The oracle does not import production.",
+        "id": "P1"
+      },
+      {
+        "commit": "00569aea275d2e7431456170eae66055ab6f1184",
+        "disposition": "CORRECTED. _top_level_task_id does not keep a lone surrogate, so the emitted finding stays encodable JSON. select_graph uses the same loader. The negative test fails if that refusal is removed.",
+        "id": "P2"
+      }
+    ],
+    "campaign_head": "00569aea275d2e7431456170eae66055ab6f1184",
+    "claims": {
+      "E1": 0,
+      "E2": 0,
+      "PoC_GO": "NO-GO",
+      "Production_readiness": "NO-GO",
+      "Verified": 0,
+      "runtime_conformance": "NOT_ESTABLISHED"
+    },
+    "contract": "4580f495c45dbf1268167a71977b764d8ed9be51",
+    "decision": "OCOR-DEV-REM-0068-REDESIGN-NO-GO (2026-11-28) option 1",
+    "green": "fc9147863f86e25bd1749b2c815498d7ce84b101",
+    "implementer": {
+      "model": "grok-4.7",
+      "process": "Grok Build",
+      "vendor": "xAI"
+    },
+    "oracle_comparison": "dd2abc2781618649a58af821098987ce7128e553",
+    "pre_campaign_gate": {
+      "base": "23e6b62c36627de91cb85329b9a1164f3219cd53",
+      "branch": "governed/ocor-dev-rem-0068-current-head",
+      "gates_json_bytes": 25345,
+      "gates_json_path": "/home/luca/.ocor-codex/ocor-dev-rem-0068/pregate-00569aea/gates.json",
+      "gates_json_sha256": "722853ac928d03d26a7f0701bfe841d3148c5a22020fdb6641be7b67635c005e",
+      "head": "00569aea275d2e7431456170eae66055ab6f1184",
+      "not_executed": [
+        {
+          "name": "integration-postgresql",
+          "reason": "The workflow job needs a postgres:16 service. The qualifying campaign runs the live PostgreSQL tests. This gate does not mark the job PASS."
+        },
+        {
+          "name": "qualifying-campaign-shards",
+          "reason": "Full-suite shards, aggregation, and uploads are the four-lane campaign after this gate."
+        },
+        {
+          "name": "actions-cache-and-artifacts",
+          "reason": "GitHub Actions cache and artifact upload or download have no local credential."
+        },
+        {
+          "name": "mandatory-gates-aggregator",
+          "reason": "The aggregator reads GitHub Actions needs.*.result. There is no local job graph."
+        },
+        {
+          "name": "auto-merge",
+          "reason": "GitHub auto-merge is not exercised from this gate."
+        },
+        {
+          "name": "conditional-0049-aggregator",
+          "reason": "The five full-suite parts are not produced by this gate."
+        }
+      ],
+      "result": "PASS",
+      "runner_bytes": 3338,
+      "runner_path": "/home/luca/.ocor-codex/ocor-dev-rem-0068/pregate-00569aea/runner.out",
+      "runner_sha256": "1a2fb64337a2e4d583f4f9f7f47d62733efcf83c3e42338e8f4cd64b41fdb22b",
+      "unexpected_failures": [],
+      "vf004_schema_conformance": "NOT_CORRECTED"
+    },
+    "preventive_review": {
+      "counts": {
+        "advisory": 1,
+        "blocking": 2
+      },
+      "created_at": "2026-11-28T20:23:29+01:00",
+      "independence_limit": "Reserve reviewer under LOOP-GROK-PRIMARY (2026-11-10) and GROK-50X (2026-11-10): same vendor (xAI) as the implementer (Grok Build, grok-4.7), different Grok generation (cursor-grok-4.6-xhigh). The loop excludes this reviewer from the final verification. The verifier is not xAI and is not started by the implementer. The verifier does not read the preventive-review outcome.",
+      "outcome_sha256": "acd36ff4377c130aa03cf89e16a7880b808a60f60ea06388ddb16a833e97157b",
+      "request_id": "OCOR-DEV-REM-0068-fc9147863f86-pre",
+      "reviewed_head": "fc9147863f86e25bd1749b2c815498d7ce84b101",
+      "reviewer": {
+        "model": "cursor-grok-4.6-xhigh",
+        "process": "Cursor CLI",
+        "vendor": "xAI"
+      },
+      "verdict": "BLOCKING_FINDINGS"
+    },
+    "production_fix": "00569aea275d2e7431456170eae66055ab6f1184",
+    "qualifying_campaign": {
+      "admission_level": "FOUR_LANE",
+      "campaign_id": "00569aea275d-1795895362",
+      "campaign_log_bytes": 10181,
+      "campaign_log_path": "/home/luca/.ocor-codex/ocor-dev-rem-0068/campaign-00569aea/campaign.log",
+      "campaign_log_sha256": "025eba9dcb7703b1d454cce7fe7fa431966d64417f44f41c4e68d54854a8aa07",
+      "campaign_result_bytes": 9056,
+      "campaign_result_path": "/home/luca/.ocor-codex/ocor-dev-rem-0068/campaign-00569aea/full/campaign_result.json",
+      "campaign_result_sha256": "b03b8d26329a5fe2f1e9b9730f67c45ea67a57ee2338ce08ba1058795ec61379",
+      "command": "python -u scripts/run_local_lane_campaign.py --execute /home/luca/.ocor-codex/ocor-dev-rem-0068/campaign-00569aea/full --expected-head 00569aea275d2e7431456170eae66055ab6f1184 --tool-bin /home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin --tool-bin /home/luca/.ocor-codex/impl-env/rem-0063/bin",
+      "counts": {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "tests": 5826
+      },
+      "docker_hub": {
+        "checked_at": "2026-11-28T19:49:22Z",
+        "limit": "100;w=3600",
+        "remaining": "100;w=3600",
+        "threshold": 95,
+        "wait_seconds": 0.595
+      },
+      "executed_on": "00569aea275d2e7431456170eae66055ab6f1184",
+      "exit_code": 0,
+      "fuseki_host_id_end": "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1",
+      "fuseki_host_id_start": "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1",
+      "fuseki_host_tag": "ocor/jena-fuseki:6.2.0",
+      "fuseki_retag": false,
+      "host_residue": {
+        "containers": [],
+        "networks": [],
+        "root_image": false,
+        "volumes": []
+      },
+      "lane_results": [
+        {
+          "counts": {
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0,
+            "tests": 1
+          },
+          "lane": 1,
+          "lane_duration_seconds": 652.555,
+          "selected_sha256": "45d04d158c5ed1a9f7ff05b17f4d15146c2467ae9d98e254a02c1d2f61bb083b",
+          "status": "PASS"
+        },
+        {
+          "counts": {
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0,
+            "tests": 1854
+          },
+          "lane": 2,
+          "lane_duration_seconds": 1419.466,
+          "selected_sha256": "292e8723d8a4d647b498c69a027f79a601f51da3b081f7797ec011fa79e2ad0e",
+          "status": "PASS"
+        },
+        {
+          "counts": {
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0,
+            "tests": 2436
+          },
+          "lane": 3,
+          "lane_duration_seconds": 1606.848,
+          "selected_sha256": "6fc9aae96e58467acece239c344a1027a0728771136b8517c2802dcf902809fe",
+          "status": "PASS"
+        },
+        {
+          "counts": {
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0,
+            "tests": 1535
+          },
+          "lane": 4,
+          "lane_duration_seconds": 1226.399,
+          "selected_sha256": "36971b157f11f2da2ce5596fe31733fa762345d564156aa1244a08e13974b5cb",
+          "status": "PASS"
+        }
+      ],
+      "lanes": [
+        1,
+        1854,
+        2436,
+        1535
+      ],
+      "limit_seconds": 5400,
+      "mem_available_kib": 52502276,
+      "mode": "FOUR_LANE",
+      "outcome": "PASS",
+      "po_decision_required": false,
+      "power_adp0_end": "1",
+      "power_adp0_start": "1",
+      "power_bat0_end": "Not charging",
+      "power_bat0_start": "Not charging",
+      "power_end": {
+        "read_at": "2026-11-28T20:20:35Z",
+        "source": "MAINS",
+        "supplies": {
+          "ADP0": {
+            "online": "1",
+            "type": "Mains"
+          },
+          "BAT0": {
+            "status": "Not charging",
+            "type": "Battery"
+          },
+          "ucsi-source-psy-USBC000:001": {
+            "online": "0",
+            "status": "Not charging",
+            "type": "USB"
+          },
+          "ucsi-source-psy-USBC000:002": {
+            "online": "0",
+            "status": "Not charging",
+            "type": "USB"
+          }
+        }
+      },
+      "power_start": {
+        "read_at": "2026-11-28T19:49:22Z",
+        "source": "MAINS",
+        "supplies": {
+          "ADP0": {
+            "online": "1",
+            "type": "Mains"
+          },
+          "BAT0": {
+            "status": "Not charging",
+            "type": "Battery"
+          },
+          "ucsi-source-psy-USBC000:001": {
+            "online": "0",
+            "status": "Not charging",
+            "type": "USB"
+          },
+          "ucsi-source-psy-USBC000:002": {
+            "online": "0",
+            "status": "Not charging",
+            "type": "USB"
+          }
+        }
+      },
+      "stdout_matches_result_file": true,
+      "stdout_sha256": "b03b8d26329a5fe2f1e9b9730f67c45ea67a57ee2338ce08ba1058795ec61379",
+      "qualifying_scope": true,
+      "selection_scope": "FULL_SUITE",
+      "threshold_seconds": 3600,
+      "total_duration_seconds": 1872.852,
+      "union": {
+        "collected": 5826,
+        "duplicated": [],
+        "executed": 5826,
+        "lanes": [
+          1,
+          1854,
+          2436,
+          1535
+        ],
+        "missing": [],
+        "unexpected": []
+      },
+      "vf004_schema_conformance": "NOT_CORRECTED",
+      "registration_name_status": {
+        "command": "git diff --name-status 00569aea275d2e7431456170eae66055ab6f1184",
+        "stdout": "M\treports/assurance/OCOR-DEV-REM-0068-RCCAD/OCOR-DEV-REM-0068.json\n",
+        "stdout_sha256": "bc8453a8741744ac8784ae8f003aa936fe078b9dbfb1c18583decef633d53920"
+      }
+    },
+    "red": "360feae0ef57628f49c728e1d292cdac5e030b00",
+    "second_prereview": false,
+    "vf004_schema_conformance": "NOT_CORRECTED"
   }
 }
