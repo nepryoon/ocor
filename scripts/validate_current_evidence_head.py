@@ -277,6 +277,9 @@ def _top_level_task_id(raw: bytes) -> str | None:
             index += 1
         if key == "task_id" and index < length and text[index] == '"':
             value, index = _json_string_at(text, index)
+            # A lone surrogate cannot be emitted as UTF-8. Drop it and keep the fallback task.
+            if value and _lone(value):
+                return None
             if value:
                 found = value
             continue
