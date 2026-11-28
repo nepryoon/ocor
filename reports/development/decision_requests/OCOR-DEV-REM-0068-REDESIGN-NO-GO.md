@@ -1,7 +1,7 @@
 # OCOR-DEV-REM-0068-REDESIGN-NO-GO
 
-Stato: `OPEN_PO_DECISION_REQUIRED`.
-Disposition: nessuna. Nessuna opzione è applicata da questa pubblicazione. Il candidato non si modifica e non si mergia. Non è un ciclo ulteriore. Questa pubblicazione non si integra. Claim invariati.
+Stato: `DECIDED_BY_PO`.
+Disposition: opzione 1 di `OCOR-DEV-REM-0068-REDESIGN-NO-GO (2026-11-28)`, registrata nella sezione Disposition. La pubblicazione `2a3e913aabce336fa611789f2e0ed05341ea2682` non applicava alcuna opzione. Questo commit registra la decisione e non attua il codice. Claim invariati.
 
 Livello: normativo. La questione sceglie la proprietà di accettazione del gate della testa corrente dopo che la riprogettazione già adottata ha ricevuto un `NO_GO`. Nessun nuovo `DEC-*`.
 Chi decide: il programma delle decisioni per conto del PO, secondo `DECISIONI-A-FABLE (2026-11-17)`. Nessuna opzione è applicata da questa pubblicazione.
@@ -105,3 +105,14 @@ Opzione 1. È la sola che realizza per intero la proprietà già adottata ed eli
 Unità bloccata da questa richiesta finché è aperta: `OCOR-DEV-REM-0068`. Finché la richiesta è aperta non si modifica né si mergia `bb9986ce1b32bbad3c602650fd1a20a779a1f225`, non si apre la sua pull request e non si avvia il ciclo descritto dall'opzione 1. `OCOR-DEV-REM-0060` non si avvia. Il ciclo 4 di `OCOR-DEV-REM-0066` non parte. `EVIDENCE-INPUTS-AND-RETENTION` non si apre prima che `OCOR-DEV-REM-0068` sia su `origin/main`. VF-001, VF-002, VF-003, VF-004, VF-005 e VF-006 non si segnano `PASS` in questa pubblicazione. VF-007 non si segna `PASS` e non entra in nessuna opzione.
 
 Nessun nuovo `DEC-*`. Nessuna modifica a `inputs/`, ai record sigillati, ai gate, alle soglie o ai claim da questa pubblicazione. Claim invariati: `E1=0`, `E2=0`, `Verified=0`, runtime `NOT_ESTABLISHED`, PoC e Production `NO-GO`. L'estensione dell'allowlist per il percorso di questa richiesta è un change set a parte e non fa parte di questa pubblicazione: il validatore del piano non si modifica qui.
+
+## Disposition
+
+`OCOR-DEV-REM-0068-REDESIGN-NO-GO (2026-11-28)`. Decisa per conto del PO, modello `claude-fable-5-2`, effort `max`. Opzione adottata: 1. Vale come decisione del PO a ogni effetto. Nota: decisa per conto del PO, modello claude-fable-5-2, effort max.
+
+Il file della richiesta al commit `2a3e913aabce336fa611789f2e0ed05341ea2682` ha sha256 `88b8d91cac58877e16978992a9d0605b06b927ddfe59f74312216374ef24e1c8`. Le frasi di questo file che dicono che la richiesta è aperta e che nessuna opzione è applicata descrivono quella pubblicazione. Da questo commit non valgono più come blocco.
+
+L'opzione 1 si attua sul branch `governed/ocor-dev-rem-0068-current-head`, sopra `bb9986ce1b32bbad3c602650fd1a20a779a1f225`, senza rebase, reset o force-push. Il commit di contratto è `4580f495c45dbf1268167a71977b764d8ed9be51`: cambia solo `reports/assurance/OCOR-DEV-REM-0068-RCCAD/README.md`. È il solo ciclo ulteriore che questa decisione autorizza. Il passo successivo è RED, solo in `reports/tests/test_validate_current_evidence_head.py`, prima di ogni modifica di `scripts/validate_current_evidence_head.py`. Non si apre la pull request del codice, non si avvia la revisione preventiva, non si avvia la campagna e non si scrive `verify_request.json` in questo commit. `OCOR-DEV-REM-0060` non parte. `EVIDENCE-INPUTS-AND-RETENTION` non si apre prima che `OCOR-DEV-REM-0068` sia su `origin/main`. Il ciclo 4 di `OCOR-DEV-REM-0066` e ogni unità che cambia `scripts/validate_ocor_development_plan.py` o `reports/tests/test_kind_teardown_observation.py` restano fermi. `vf004_schema_conformance` resta `NOT_CORRECTED` e non è `PASS`. VF-007 non è `PASS` e non entra nell'opzione. Con un nuovo `NO_GO` non c'è un altro ciclo: una sola richiesta nuova.
+
+Nessun nuovo `DEC-*`. Nessuna modifica a `inputs/`, ai record sigillati, ai gate, alle soglie o ai claim. Claim invariati: `E1=0`, `E2=0`, `Verified=0`, runtime `NOT_ESTABLISHED`, PoC e Production `NO-GO`.
+
