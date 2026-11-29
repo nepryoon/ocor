@@ -1488,8 +1488,10 @@ def _acquire_e3(store: Store, manifest_path: str) -> Snapshot:
         manifests = [_manifest_from_bytes(manifest_path, raw)]
     allowed: set[str] | None = set()
     if manifests and all(not item.unreadable for item in manifests):
+        listed: set[str] = set()
         for manifest in manifests:
-            allowed.update(_listed_member_paths(manifest))
+            listed.update(_listed_member_paths(manifest))
+        allowed = listed
     records, files = _directory_records(store, directory, "UNSCOPED", allowed)
     return Snapshot([], records, manifests, {}, files, {})
 
