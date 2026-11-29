@@ -100,6 +100,48 @@ def _lone(value: str) -> bool:
     return any(0xD800 <= ord(char) <= 0xDFFF for char in value)
 
 
+def _public_task(value: str | None, fallback: str) -> str:
+    """A task id strict UTF-8 JSON can carry. A lone surrogate is not a task id."""
+    if isinstance(value, str) and value and not _lone(value):
+        try:
+            value.encode("utf-8")
+        except UnicodeEncodeError:
+            value = ""
+        else:
+            return value
+    if fallback and not _lone(fallback):
+        try:
+            fallback.encode("utf-8")
+        except UnicodeEncodeError:
+            return "UNSCOPED"
+        return fallback
+    return "UNSCOPED"
+
+
+def _finding_task(record_task: str, fallback: str) -> str:
+    """Use the directory task when the record itself only says ``UNSCOPED``."""
+    if (not record_task or record_task == "UNSCOPED") and fallback and fallback != "UNSCOPED":
+        return fallback
+    return record_task or fallback or "UNSCOPED"
+
+
+def _json_ready(value: object) -> object:
+    """Drop lone surrogates so stdout stays one strict UTF-8 JSON object."""
+    if isinstance(value, str):
+        if not _lone(value):
+            return value
+        cleaned = "".join(char for char in value if not _lone(char))
+        return cleaned or "UNSCOPED"
+    if isinstance(value, list):
+        return [_json_ready(item) for item in value]
+    if isinstance(value, dict):
+        ready: dict[object, object] = {}
+        for key, item in value.items():
+            ready[_json_ready(key) if isinstance(key, str) else key] = _json_ready(item)
+        return ready
+    return value
+
+
 def _refuse_constant(value: str) -> Any:
     raise ValueError(value)
 
@@ -499,7 +541,12 @@ def check_outside_evidence(
 # CHECK OUTSIDE_EVIDENCE
     if _is_evidence_path(relative):
         return []
-    task_id = relative
+    task_id = relative if relative and not _lone(relative) else ""
+    try:
+        if task_id:
+            task_id.encode("utf-8")
+    except UnicodeEncodeError:
+        task_id = ""
     if raw:
         try:
             data = _loads(raw)
@@ -507,10 +554,15 @@ def check_outside_evidence(
             data = None
         if isinstance(data, dict):
             carried = data.get("task_id")
-            if isinstance(carried, str) and carried:
-                task_id = carried
+            if isinstance(carried, str) and carried and not _lone(carried):
+                try:
+                    carried.encode("utf-8")
+                except UnicodeEncodeError:
+                    carried = ""
+                if carried:
+                    task_id = carried
     if not task_id:
-        task_id = fallback_task or relative
+        task_id = _public_task(fallback_task, "UNSCOPED")
     return [_finding(task_id, "OUTSIDE_EVIDENCE", entry)]
 # END CHECK OUTSIDE_EVIDENCE
 
@@ -532,7 +584,20 @@ def check_ambiguous_identity(
         if prior is not None and prior != record.path:
             return [_finding(task_id, "AMBIGUOUS_IDENTITY", entry)]
         seen_record_ids[record_id] = record.path
-    if not _ambiguous_keys(readable, reconciles):
+    # Two listed records that receive one canonical identity are ambiguous whether
+    # the identity is an explicit record_id or a value the reconciles map assigned.
+    # Several alias keys of the same record stay one identity.
+    ambiguous = _ambiguous_keys(readable, reconciles)
+    seen_canonical: dict[str, str] = {}
+    for record in readable:
+        identity = _canonical(record, reconciles, ambiguous, readable)
+        if not isinstance(identity, str) or not identity:
+            continue
+        prior_path = seen_canonical.get(identity)
+        if prior_path is not None and prior_path != record.path:
+            return [_finding(task_id, "AMBIGUOUS_IDENTITY", entry)]
+        seen_canonical[identity] = record.path
+    if not ambiguous:
         return []
     return [_finding(task_id, "AMBIGUOUS_IDENTITY", entry)]
 # END CHECK AMBIGUOUS_IDENTITY
@@ -554,7 +619,7 @@ def check_unreadable_json(
             return findings
     for record in records:
         if record.unreadable or _text_broken(record):
-            findings.append(_finding(record.task_id or task_id, "UNREADABLE_JSON", entry))
+            findings.append(_finding(_finding_task(record.task_id, task_id), "UNREADABLE_JSON", entry))
     for manifest in manifests:
         if manifest.unreadable:
             findings.append(_finding(task_id, "UNREADABLE_JSON", entry))
@@ -563,7 +628,7 @@ def check_unreadable_json(
             if str(Path(record.path).parent) != directory:
                 continue
             if record.unreadable or _text_broken(record):
-                findings.append(_finding(record.task_id or task_id, "UNREADABLE_JSON", entry))
+                findings.append(_finding(_finding_task(record.task_id, task_id), "UNREADABLE_JSON", entry))
     return findings
 # END CHECK UNREADABLE_JSON
 
@@ -1156,9 +1221,8 @@ class Store:
         self.root = root
         self.commit = commit
         self._memory = None if files is None else dict(files)
-        # A directory under ``reports/evidence`` that cannot be listed. Empty for a
-        # memory graph and for the git listing, whose OSError stays a silent empty
-        # list and does not invent a second code.
+        # A directory under ``reports/evidence`` that cannot be listed or inspected.
+        # Empty for a memory graph. A git listing failure is the same error.
         self.enumeration_errors: list[str] = []
 
     def read(self, relative: str) -> bytes | None:
@@ -1202,10 +1266,9 @@ class Store:
                 filename = error.filename
                 self.enumeration_errors.append(filename if isinstance(filename, str) and filename else prefix)
 
-            # ``rglob`` omits a mode-000 directory and returns an empty success.
-            # ``os.walk`` reports that directory. A mode-000 file stays in the
-            # parent listing: ``is_file`` can stat it, and a later read is the
-            # unreadable record. An ``is_file`` error is not an enumeration error.
+            # ``os.walk`` reports a directory it cannot list. A name that is listed
+            # but cannot be inspected is the same failure: the scan must not PASS
+            # on the files that remain visible.
             try:
                 for dirpath, _dirnames, filenames in os.walk(base, onerror=on_error):
                     for name in filenames:
@@ -1213,6 +1276,7 @@ class Store:
                         try:
                             is_file = path.is_file()
                         except OSError:
+                            self.enumeration_errors.append(path.as_posix())
                             continue
                         if is_file:
                             found.append(path.relative_to(self.root).as_posix())
@@ -1228,8 +1292,10 @@ class Store:
                 check=False,
             )
         except OSError:
+            self.enumeration_errors.append("reports/evidence")
             return []
         if listing.returncode != 0:
+            self.enumeration_errors.append("reports/evidence")
             return []
         names: list[str] = []
         for raw_name in listing.stdout.split(b"\0"):
@@ -1240,6 +1306,37 @@ class Store:
             if _below(line, prefix):
                 names.append(line)
         return sorted(names)
+
+    def list_dir(self, prefix: str) -> list[str]:
+        """Direct children of one directory. E3 does not walk a nested manifest directory."""
+        parent = PurePosixPath(prefix).as_posix()
+        if self._memory is not None:
+            return sorted(path for path in self._memory if PurePosixPath(path).parent.as_posix() == parent)
+        if self.commit is None:
+            base = self.root / prefix
+            try:
+                if not base.exists():
+                    return []
+            except OSError:
+                self.enumeration_errors.append(prefix)
+                return []
+            found: list[str] = []
+            try:
+                with os.scandir(base) as scanned:
+                    for entry in scanned:
+                        try:
+                            is_file = entry.is_file()
+                        except OSError:
+                            self.enumeration_errors.append(prefix)
+                            continue
+                        if is_file:
+                            found.append(f"{prefix}/{entry.name}" if prefix else entry.name)
+            except OSError:
+                self.enumeration_errors.append(prefix)
+                return []
+            return sorted(found)
+        # Git already listed the commit. Keep only the names whose parent is this directory.
+        return sorted(line for line in self.files(prefix) if PurePosixPath(line).parent.as_posix() == parent)
 
 
 def _load_record(relative: str, raw: bytes, fallback_task: str) -> Rec:
@@ -1494,7 +1591,7 @@ def _directory_records(
     fallback_task: str,
     allowed: set[str] | None = None,
 ) -> tuple[list[Rec], set[str]]:
-    """JSON records in one directory. The listing is that directory and nothing above it.
+    """JSON records in one directory. The listing is that directory and nothing nested under it.
 
     ``store.read`` opens a JSON body only when ``allowed`` is None or contains the
     path. None loads every JSON body in the directory. An unreadable or absent
@@ -1502,7 +1599,7 @@ def _directory_records(
     manifest passes the paths it lists, so an unlisted JSON name stays visible
     and its body stays closed.
     """
-    listing = store.files(directory)
+    listing = store.list_dir(directory)
     records: list[Rec] = []
     for relative in listing:
         if not relative.endswith(".json"):
@@ -1544,6 +1641,11 @@ def _acquire_e3(store: Store, manifest_path: str) -> Snapshot:
         # directory or another gate. E3 does not open it.
         allowed = {path for path in listed if str(Path(path).parent) == directory}
     records, files = _directory_records(store, directory, "UNSCOPED", allowed)
+    # A direct child that cannot be inspected is not an empty directory.
+    if store.enumeration_errors:
+        marker = f"{directory}/.enumeration.json"
+        if not any(record.path == marker for record in records):
+            records.append(_unreadable_record(marker, b"", "UNSCOPED"))
     return Snapshot([], records, manifests, {}, files, {})
 
 
@@ -1733,7 +1835,8 @@ def _emit(status: str, entry: str, findings: Sequence[Mapping[str, str]], heads:
         "status": status,
         "validated_heads": dict(sorted(heads.items())),
     }
-    encoded = json.dumps(payload, allow_nan=False, ensure_ascii=False, indent=2, sort_keys=True).encode("utf-8") + b"\n"
+    safe = _json_ready(payload)
+    encoded = json.dumps(safe, allow_nan=False, ensure_ascii=False, indent=2, sort_keys=True).encode("utf-8") + b"\n"
     sys.stdout.buffer.write(encoded)
     return 0 if status == "PASS" and not findings else 1
 
@@ -1833,50 +1936,95 @@ def select_graph(graph: object) -> dict[str, Any]:
     manifest_paths: list[str] = []
     extra_paths: list[str] = []
     non_bytes: list[str] = []
-    path_counts: dict[str, int] = {}
-    for item in records:
+    record_counts: dict[str, int] = {}
+    manifest_counts: dict[str, int] = {}
+    recon_counts: dict[str, int] = {}
+    malformed = False
+
+    def admit(item: object) -> tuple[str, bytes | None] | None:
+        nonlocal malformed
         if not isinstance(item, Mapping) or not isinstance(item.get("path"), str):
+            malformed = True
+            return None
+        raw = item.get("raw")
+        return item["path"], raw if isinstance(raw, bytes) else None
+
+    for item in records:
+        admitted = admit(item)
+        if admitted is None:
             continue
-        path = item["path"]
+        path, body = admitted
         record_paths.append(path)
-        path_counts[path] = path_counts.get(path, 0) + 1
-        if isinstance(item.get("raw"), bytes):
-            files[path] = item["raw"]
-        else:
+        record_counts[path] = record_counts.get(path, 0) + 1
+        if record_counts[path] > 1:
+            continue
+        if body is not None:
+            files[path] = body
+        elif _is_evidence_path(path):
             non_bytes.append(path)
         if not _is_evidence_path(path):
             extra_paths.append(path)
-    for item in [*manifests, *reconciliations]:
-        if isinstance(item, Mapping) and isinstance(item.get("path"), str) and isinstance(item.get("raw"), bytes):
-            files[item["path"]] = item["raw"]
     for item in manifests:
-        if isinstance(item, Mapping) and isinstance(item.get("path"), str):
-            manifest_paths.append(item["path"])
+        admitted = admit(item)
+        if admitted is None:
+            continue
+        path, body = admitted
+        manifest_paths.append(path)
+        manifest_counts[path] = manifest_counts.get(path, 0) + 1
+        if manifest_counts[path] > 1 or path in files:
+            continue
+        if body is not None:
+            files[path] = body
+    for item in reconciliations:
+        admitted = admit(item)
+        if admitted is None:
+            continue
+        path, body = admitted
+        recon_counts[path] = recon_counts.get(path, 0) + 1
+        if recon_counts[path] > 1 or path in files:
+            continue
+        # A body that is not bytes is the same rejection as an unreadable reconciliation.
+        files[path] = body if body is not None else b"{\n"
     files["reports/development/EXECUTION_STATE.json"] = _graph_state_bytes(graph)
     store = Store(Path("."), None, files)
     snapshot = _acquire_full(store, extra_paths)
     fallback = snapshot.completed[0] if isinstance(snapshot.completed, list) and len(snapshot.completed) == 1 else "UNSCOPED"
-    # A presented node whose raw is not bytes stays in the decision. It is one
-    # unreadable record, on E1 and on the E2 projection of that path.
+    # A presented evidence node whose raw is not bytes stays in the decision.
+    # The same node outside the perimeter is not an evidence record.
     present = {record.path for record in snapshot.records}
     for path in non_bytes:
-        if path in present:
+        if path in present or not _is_evidence_path(path):
             continue
         snapshot.records.append(_unreadable_record(path, b"", fallback))
         present.add(path)
-    colliding = {path for path, count in path_counts.items() if count > 1}
+    loaded_manifests = {item.relative_path for item in snapshot.manifests}
+    for path in manifest_paths:
+        if path in loaded_manifests:
+            continue
+        raw = files.get(path)
+        if isinstance(raw, bytes):
+            snapshot.manifests.append(_manifest_from_bytes(path, raw))
+        else:
+            snapshot.manifests.append(Manifest(path, (), True))
+        loaded_manifests.add(path)
+    colliding = {path for path, count in record_counts.items() if count > 1}
+    colliding_manifests = {path for path, count in manifest_counts.items() if count > 1}
+    colliding_recons = {path for path, count in recon_counts.items() if count > 1}
 
     def task_for(path: str) -> str:
         named = next((record for record in snapshot.records if record.path == path), None)
-        if named is not None and named.task_id:
+        if named is not None and named.task_id and named.task_id != "UNSCOPED":
             return named.task_id
         return fallback
 
     root_status, root_findings, root_heads = _decide(snapshot, "E1", None, None)
-    if colliding:
+    identity_paths = colliding | colliding_manifests | colliding_recons
+    if identity_paths or malformed:
         stamped = list(root_findings)
-        for path in sorted(colliding):
+        for path in sorted(identity_paths):
             stamped.append(_finding(task_for(path), "AMBIGUOUS_IDENTITY", "E1"))
+        if malformed:
+            stamped.append(_finding(fallback, "UNREADABLE_JSON", "E1"))
         root_status, root_findings, root_heads = "FAIL", _dedupe(stamped), {}
     by_record: dict[str, dict[str, object]] = {}
     for path in record_paths:
@@ -1887,16 +2035,13 @@ def select_graph(graph: object) -> dict[str, Any]:
             status, findings, heads = "FAIL", _dedupe(stamped), {}
         by_record[path] = _pack(status, findings, heads)
     by_manifest: dict[str, dict[str, object]] = {}
-    loaded_manifests = {item.relative_path for item in snapshot.manifests}
     for path in manifest_paths:
-        # A manifest already acquired under its ``MANIFEST.json`` name keeps the
-        # projection that drops unlisted bodies and retains their names. Any other
-        # explicit path, including one that does not end in that name, uses the
-        # same acquisition as the CLI.
-        if path in loaded_manifests:
-            status, findings, heads = _decide(_narrow_e3(snapshot, path), "E3", None, path)
-        else:
-            status, findings, heads = evaluate(store, "E3", None, path)
+        # Every explicit manifest is a projection of the one snapshot.
+        status, findings, heads = _decide(_narrow_e3(snapshot, path), "E3", None, path)
+        if path in colliding_manifests:
+            stamped = list(findings)
+            stamped.append(_finding(task_for(path), "AMBIGUOUS_IDENTITY", "E3"))
+            status, findings, heads = "FAIL", _dedupe(stamped), {}
         by_manifest[path] = _pack(status, findings, heads)
     return {
         "entries": {
