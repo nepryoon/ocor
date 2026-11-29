@@ -2849,7 +2849,6 @@ class ClosureNoGoOption1Tests(unittest.TestCase):
     def test_null_and_bool_type_rejection_keeps_the_root_task(self) -> None:
         """Null and bool are not strings. The root task stays. This does not loosen the int cases."""
         focus_task = "OCOR-DEV-0096"
-        other = "OCOR-DEV-0097"
         cases = (
             ("record-id-null", {"record_id": None, "task_id": focus_task}),
             ("record-id-bool", {"record_id": True, "task_id": focus_task}),
