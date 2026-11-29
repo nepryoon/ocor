@@ -16,7 +16,7 @@ import hashlib
 import json
 import subprocess
 import sys
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -163,8 +163,24 @@ def _loads(raw: bytes) -> object:
     return data
 
 
+def _json_hex4(text: str, index: int) -> int | None:
+    """Exactly four JSON hex digits, or None. ``+041`` and ``1_ab`` are not hex."""
+    if index < 0 or index + 4 > len(text):
+        return None
+    digits = text[index : index + 4]
+    for char in digits:
+        if char not in "0123456789abcdefABCDEF":
+            return None
+    return int(digits, 16)
+
+
 def _json_string_at(text: str, index: int) -> tuple[str | None, int]:
-    """Decode one JSON string. ``index`` points at the opening quote."""
+    """Decode one JSON string. ``index`` points at the opening quote.
+
+    A high surrogate immediately followed by a low surrogate is one code point.
+    A lone surrogate stays a lone surrogate. ``int(..., 16)`` is not used on the
+    raw four characters, so a sign or an underscore is not a hex digit.
+    """
     if index >= len(text) or text[index] != '"':
         return None, index
     index += 1
@@ -182,13 +198,22 @@ def _json_string_at(text: str, index: int) -> tuple[str | None, int]:
                 chars.append(escapes[escaped])
                 index += 2
                 continue
-            if escaped == "u" and index + 6 <= len(text):
-                hex_digits = text[index + 2 : index + 6]
-                try:
-                    chars.append(chr(int(hex_digits, 16)))
-                except ValueError:
+            if escaped == "u":
+                unit = _json_hex4(text, index + 2)
+                if unit is None:
                     return None, index
                 index += 6
+                if (
+                    0xD800 <= unit <= 0xDBFF
+                    and index + 1 < len(text)
+                    and text[index] == "\\"
+                    and text[index + 1] == "u"
+                ):
+                    low = _json_hex4(text, index + 2)
+                    if low is not None and 0xDC00 <= low <= 0xDFFF:
+                        unit = 0x10000 + ((unit - 0xD800) << 10) + (low - 0xDC00)
+                        index += 6
+                chars.append(chr(unit))
                 continue
             return None, index
         if ord(char) < 0x20:
@@ -414,23 +439,36 @@ def _below(path: str, prefix: str) -> bool:
 
 
 def _cyclic(edges: Mapping[str, set[str]]) -> bool:
-    visiting: set[str] = set()
-    visited: set[str] = set()
+    """True when a supersedes arc returns to an identity already on the path.
 
-    def walk(node: str) -> bool:
-        if node in visiting:
-            return True
-        if node in visited:
-            return False
-        visiting.add(node)
-        for target in edges.get(node, ()):
-            if walk(target):
+    The search uses an explicit stack. A chain longer than the interpreter
+    limit does not raise RecursionError. A neighbour on the stack is a cycle.
+    Starts are the keys of ``edges``.
+    """
+    white = 0
+    gray = 1
+    black = 2
+    color: dict[str, int] = {}
+    for start in list(edges):
+        if color.get(start, white) != white:
+            continue
+        pending: list[tuple[str, Iterator[str]]] = [(start, iter(edges.get(start, ())))]
+        color[start] = gray
+        while pending:
+            node, children = pending[-1]
+            try:
+                target = next(children)
+            except StopIteration:
+                color[node] = black
+                pending.pop()
+                continue
+            state = color.get(target, white)
+            if state == gray:
                 return True
-        visiting.remove(node)
-        visited.add(node)
-        return False
-
-    return any(walk(node) for node in list(edges))
+            if state == white:
+                color[target] = gray
+                pending.append((target, iter(edges.get(target, ()))))
+    return False
 
 
 def check_outside_evidence(
@@ -1091,15 +1129,21 @@ class Store:
             return self._memory.get(relative)
         if self.commit is None:
             path = self.root / relative
-            if not path.is_file():
+            try:
+                if not path.is_file():
+                    return None
+                return path.read_bytes()
+            except OSError:
                 return None
-            return path.read_bytes()
-        probe = subprocess.run(
-            ["git", "cat-file", "blob", f"{self.commit}:{relative}"],
-            cwd=self.root,
-            capture_output=True,
-            check=False,
-        )
+        try:
+            probe = subprocess.run(
+                ["git", "cat-file", "blob", f"{self.commit}:{relative}"],
+                cwd=self.root,
+                capture_output=True,
+                check=False,
+            )
+        except OSError:
+            return None
         if probe.returncode != 0:
             return None
         return probe.stdout
@@ -1109,20 +1153,34 @@ class Store:
             return sorted(path for path in self._memory if _below(path, prefix))
         if self.commit is None:
             base = self.root / prefix
-            if not base.exists():
+            try:
+                if not base.exists():
+                    return []
+            except OSError:
                 return []
             found: list[str] = []
-            for path in base.rglob("*"):
-                if path.is_file():
+            try:
+                paths = list(base.rglob("*"))
+            except OSError:
+                return []
+            for path in paths:
+                try:
+                    is_file = path.is_file()
+                except OSError:
+                    continue
+                if is_file:
                     found.append(path.relative_to(self.root).as_posix())
             return sorted(found)
         # Without -z, git quotes non-ASCII paths and the quoted line fails the prefix test.
-        listing = subprocess.run(
-            ["git", "ls-tree", "-r", "-z", "--name-only", self.commit],
-            cwd=self.root,
-            capture_output=True,
-            check=False,
-        )
+        try:
+            listing = subprocess.run(
+                ["git", "ls-tree", "-r", "-z", "--name-only", self.commit],
+                cwd=self.root,
+                capture_output=True,
+                check=False,
+            )
+        except OSError:
+            return []
         if listing.returncode != 0:
             return []
         names: list[str] = []
@@ -1461,13 +1519,23 @@ def _acquire_full(store: Store, extra_paths: Sequence[str] = ()) -> Snapshot:
 
 
 def _narrow_e3(snapshot: Snapshot, manifest_path: str) -> Snapshot:
-    """The E3 projection: one manifest directory, already acquired. No further reads."""
+    """The E3 projection: one manifest directory, already acquired. No further reads.
+
+    A readable manifest drops records it does not list. Their names stay in the
+    file set, so the unread name is MANIFEST_UNLISTED and the body is not a
+    finding. An unreadable manifest keeps the directory records.
+    """
     directory = str(Path(manifest_path).parent)
     records = [record for record in snapshot.records if str(Path(record.path).parent) == directory]
     manifests = [item for item in snapshot.manifests if item.relative_path == manifest_path]
     if not manifests:
         manifests = [Manifest(manifest_path, (), True)]
     files = {path for path in snapshot.files if path == manifest_path or str(Path(path).parent) == directory}
+    if manifests and all(not item.unreadable for item in manifests):
+        allowed: set[str] = set()
+        for manifest in manifests:
+            allowed.update(_listed_member_paths(manifest))
+        records = [record for record in records if record.path in allowed]
     return Snapshot([], records, manifests, {}, files, {})
 
 

@@ -30,7 +30,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
@@ -590,12 +590,12 @@ def _cyclic(edges: Mapping[str, set[str]]) -> bool:
     for start in list(edges):
         if color.get(start, white) != white:
             continue
-        pending: list[tuple[str, object]] = [(start, iter(edges.get(start, ())))]
+        pending: list[tuple[str, Iterator[str]]] = [(start, iter(edges.get(start, ())))]
         color[start] = gray
         while pending:
             node, children = pending[-1]
             try:
-                target = next(children)  # type: ignore[arg-type]
+                target = next(children)
             except StopIteration:
                 color[node] = black
                 pending.pop()
