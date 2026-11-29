@@ -182,7 +182,7 @@ This commit is that contract commit. Its parent is `bb9986ce1b32bbad3c602650fd1a
 | Drift byte-identical; sealed records not rewritten | `git diff` of the drift script is empty |
 | `vf004_schema_conformance` is not PASS | It stays `NOT_CORRECTED` |
 | One campaign on the final HEAD and one verification by a provider other than xAI | Verdict on the exact HEAD; the verifier is not started by the implementer |
-| No further cycle after a `NO_GO` | One new request only |
+| One repair cycle of VF-001-VF-008 of verdict `OCOR-DEV-REM-0068-0f436d27ecb2-0`; no further cycle after a `NO_GO` of that cycle | One new request only |
 
 ## Sequence
 
