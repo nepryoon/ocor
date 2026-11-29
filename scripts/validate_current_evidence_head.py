@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import subprocess
 import sys
 from collections.abc import Iterable, Iterator, Mapping, Sequence
@@ -22,6 +23,14 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 EXCLUDED_PARTS = {"blockers", "local-gates"}
+# The one authorized long historical key. A long-form alias counts only when the
+# whole key equals this string. The seal commit and the GO id are part of it.
+_AUTHORIZED_LONG_FORM = (
+    "reports/evidence/G4/OCOR-DEV-0049.json@sha256:"
+    "c2355d6d25714fb21b03f473c330d997e3ba4749bfc123ae490c4938c6c2683f "
+    "(sigillato in df444af855e884d7783612b302e008b90105fe13, "
+    "GO OCOR-DEV-0049-b14e4bf; nessun record_id)"
+)
 RECON_DIR = "reports/assurance/OCOR-DEV-REM-0068-RCCAD/reconciliation"
 JSON_DEPTH_LIMIT = 11
 CODES = (
@@ -353,17 +362,16 @@ def _historical_keys(record: Rec) -> list[str]:
 def _long_form(key: str) -> str | None:
     """Prefix ``path@sha256:digest`` plus the trailing space, or None.
 
-    The exact long historical form is that prefix, then ``(sigillato in ``, and it
-    ends with ``nessun record_id)``. The short digest key has no trailing space, so
-    it is not this form and needs no second alias.
+    The long form identifies the reference record only when ``key`` equals
+    ``_AUTHORIZED_LONG_FORM`` for its whole length. An altered seal commit or an
+    altered GO id is not that key. The short digest key has no trailing space.
     """
-    head, space, tail = key.partition(" ")
-    if not space or not tail.startswith("(sigillato in ") or not tail.endswith("nessun record_id)"):
+    if key != _AUTHORIZED_LONG_FORM:
         return None
-    path, found, digest = head.partition("@sha256:")
-    if not found or not path or len(digest) != 64 or any(char not in "0123456789abcdef" for char in digest):
+    head, space, _tail = key.partition(" ")
+    if not space:
         return None
-    return f"{path}@sha256:{digest} "
+    return f"{head} "
 
 
 def _long_owners(key: str, readable: Sequence[Rec]) -> list[Rec]:
@@ -425,6 +433,17 @@ def _canonical(
         if len(owners) == 1 and owners[0].path == record.path:
             return mapped
     return None
+
+
+def _skip_excluded(relative: str) -> bool:
+    """Excluded parts stay out of the decision, except a ``*.reconciliation.json`` record.
+
+    ``blockers`` and ``local-gates`` still drop every other name. The suffix is an
+    evidence record wherever it sits under ``reports/evidence``.
+    """
+    if relative.endswith(".reconciliation.json"):
+        return False
+    return bool(EXCLUDED_PARTS & set(Path(relative).parts))
 
 
 def _is_evidence_path(relative: str) -> bool:
@@ -503,6 +522,16 @@ def check_ambiguous_identity(
     task_id: str,
 ) -> list[dict[str, str]]:
 # CHECK AMBIGUOUS_IDENTITY
+    # A repeated explicit record_id is ambiguous before any successor retires the pair.
+    seen_record_ids: dict[str, str] = {}
+    for record in readable:
+        record_id = record.record_id
+        if not isinstance(record_id, str) or not record_id:
+            continue
+        prior = seen_record_ids.get(record_id)
+        if prior is not None and prior != record.path:
+            return [_finding(task_id, "AMBIGUOUS_IDENTITY", entry)]
+        seen_record_ids[record_id] = record.path
     if not _ambiguous_keys(readable, reconciles):
         return []
     return [_finding(task_id, "AMBIGUOUS_IDENTITY", entry)]
@@ -754,9 +783,13 @@ def check_multiple_heads(
         target = resolved.get(record.path)
         if target:
             groups.setdefault(target, []).append(record)
-    fork = any(len(group) >= 2 for group in groups.values())
-    fork_members = sum(len(group) for group in groups.values() if len(group) >= 2)
-    if len(current) >= 2 and not (fork and len(current) == fork_members):
+    fork_groups = [group for group in groups.values() if len(group) >= 2]
+    fork = bool(fork_groups)
+    fork_members = sum(len(group) for group in fork_groups)
+    # One fork whose members are every current head stays TWO_SUCCESSORS only.
+    # Two independent forks are also MULTIPLE_HEADS. An extra head outside the
+    # single fork stays MULTIPLE_HEADS, as before.
+    if len(current) >= 2 and (len(fork_groups) >= 2 or not (fork and len(current) == fork_members)):
         findings.append(_finding(task_id, "MULTIPLE_HEADS", entry))
     return findings
 # END CHECK MULTIPLE_HEADS
@@ -861,7 +894,7 @@ def check_manifest_unlisted(
         for path in seen:
             if not path.endswith(".json") or Path(path).name == "MANIFEST.json":
                 continue
-            if EXCLUDED_PARTS & set(Path(path).parts):
+            if _skip_excluded(path):
                 continue
             if str(Path(path).parent) != directory or path in recorded:
                 continue
@@ -1123,6 +1156,10 @@ class Store:
         self.root = root
         self.commit = commit
         self._memory = None if files is None else dict(files)
+        # A directory under ``reports/evidence`` that cannot be listed. Empty for a
+        # memory graph and for the git listing, whose OSError stays a silent empty
+        # list and does not invent a second code.
+        self.enumeration_errors: list[str] = []
 
     def read(self, relative: str) -> bytes | None:
         if self._memory is not None:
@@ -1157,19 +1194,30 @@ class Store:
                 if not base.exists():
                     return []
             except OSError:
+                self.enumeration_errors.append(prefix)
                 return []
             found: list[str] = []
+
+            def on_error(error: OSError) -> None:
+                filename = error.filename
+                self.enumeration_errors.append(filename if isinstance(filename, str) and filename else prefix)
+
+            # ``rglob`` omits a mode-000 directory and returns an empty success.
+            # ``os.walk`` reports that directory. A mode-000 file stays in the
+            # parent listing: ``is_file`` can stat it, and a later read is the
+            # unreadable record. An ``is_file`` error is not an enumeration error.
             try:
-                paths = list(base.rglob("*"))
+                for dirpath, _dirnames, filenames in os.walk(base, onerror=on_error):
+                    for name in filenames:
+                        path = Path(dirpath) / name
+                        try:
+                            is_file = path.is_file()
+                        except OSError:
+                            continue
+                        if is_file:
+                            found.append(path.relative_to(self.root).as_posix())
             except OSError:
-                return []
-            for path in paths:
-                try:
-                    is_file = path.is_file()
-                except OSError:
-                    continue
-                if is_file:
-                    found.append(path.relative_to(self.root).as_posix())
+                self.enumeration_errors.append(prefix)
             return sorted(found)
         # Without -z, git quotes non-ASCII paths and the quoted line fails the prefix test.
         try:
@@ -1355,10 +1403,11 @@ def _evidence_records(store: Store, fallback_task: str) -> list[Rec]:
         if not relative.endswith(".json"):
             continue
         name = Path(relative).name
-        # A name ending in ``.reconciliation.json`` under evidence is an evidence record.
+        # A name ending in ``.reconciliation.json`` under evidence is an evidence record,
+        # including when it sits under ``blockers`` or ``local-gates``.
         if name == "MANIFEST.json":
             continue
-        if EXCLUDED_PARTS & set(Path(relative).parts):
+        if _skip_excluded(relative):
             continue
         raw = store.read(relative)
         if raw is None:
@@ -1460,7 +1509,7 @@ def _directory_records(
             continue
         if Path(relative).name == "MANIFEST.json":
             continue
-        if EXCLUDED_PARTS & set(Path(relative).parts):
+        if _skip_excluded(relative):
             continue
         if allowed is not None and relative not in allowed:
             continue
@@ -1491,7 +1540,9 @@ def _acquire_e3(store: Store, manifest_path: str) -> Snapshot:
         listed: set[str] = set()
         for manifest in manifests:
             listed.update(_listed_member_paths(manifest))
-        allowed = listed
+        # A listed member whose parent is not this directory is a nested manifest
+        # directory or another gate. E3 does not open it.
+        allowed = {path for path in listed if str(Path(path).parent) == directory}
     records, files = _directory_records(store, directory, "UNSCOPED", allowed)
     return Snapshot([], records, manifests, {}, files, {})
 
@@ -1504,6 +1555,11 @@ def _acquire_full(store: Store, extra_paths: Sequence[str] = ()) -> Snapshot:
     # ``_load_record``.
     fallback = completed[0] if completed is not None and len(completed) == 1 else "UNSCOPED"
     records = _evidence_records(store, fallback)
+    # An unlistable directory is not an empty scan. One unreadable marker makes E1
+    # emit UNREADABLE_JSON. The path is not a descendant, so the uncovered-file
+    # scan does not also call it MANIFEST_UNLISTED.
+    if store.enumeration_errors and not any(record.path == "reports/evidence" for record in records):
+        records.append(_unreadable_record("reports/evidence", b"", fallback))
     manifests = _manifests(store)
     files = set(store.files("reports/evidence"))
     task_ids = set(completed or [])
@@ -1776,13 +1832,18 @@ def select_graph(graph: object) -> dict[str, Any]:
     record_paths: list[str] = []
     manifest_paths: list[str] = []
     extra_paths: list[str] = []
+    non_bytes: list[str] = []
+    path_counts: dict[str, int] = {}
     for item in records:
         if not isinstance(item, Mapping) or not isinstance(item.get("path"), str):
             continue
         path = item["path"]
         record_paths.append(path)
+        path_counts[path] = path_counts.get(path, 0) + 1
         if isinstance(item.get("raw"), bytes):
             files[path] = item["raw"]
+        else:
+            non_bytes.append(path)
         if not _is_evidence_path(path):
             extra_paths.append(path)
     for item in [*manifests, *reconciliations]:
@@ -1794,16 +1855,48 @@ def select_graph(graph: object) -> dict[str, Any]:
     files["reports/development/EXECUTION_STATE.json"] = _graph_state_bytes(graph)
     store = Store(Path("."), None, files)
     snapshot = _acquire_full(store, extra_paths)
-    # A record path whose raw is not bytes is absent from the acquisition. E1 does
-    # not invent it. The E2 projection names that path as unreadable without a second read.
+    fallback = snapshot.completed[0] if isinstance(snapshot.completed, list) and len(snapshot.completed) == 1 else "UNSCOPED"
+    # A presented node whose raw is not bytes stays in the decision. It is one
+    # unreadable record, on E1 and on the E2 projection of that path.
+    present = {record.path for record in snapshot.records}
+    for path in non_bytes:
+        if path in present:
+            continue
+        snapshot.records.append(_unreadable_record(path, b"", fallback))
+        present.add(path)
+    colliding = {path for path, count in path_counts.items() if count > 1}
+
+    def task_for(path: str) -> str:
+        named = next((record for record in snapshot.records if record.path == path), None)
+        if named is not None and named.task_id:
+            return named.task_id
+        return fallback
+
     root_status, root_findings, root_heads = _decide(snapshot, "E1", None, None)
+    if colliding:
+        stamped = list(root_findings)
+        for path in sorted(colliding):
+            stamped.append(_finding(task_for(path), "AMBIGUOUS_IDENTITY", "E1"))
+        root_status, root_findings, root_heads = "FAIL", _dedupe(stamped), {}
     by_record: dict[str, dict[str, object]] = {}
     for path in record_paths:
         status, findings, heads = _decide(snapshot, "E2", path, None)
+        if path in colliding:
+            stamped = list(findings)
+            stamped.append(_finding(task_for(path), "AMBIGUOUS_IDENTITY", "E2"))
+            status, findings, heads = "FAIL", _dedupe(stamped), {}
         by_record[path] = _pack(status, findings, heads)
     by_manifest: dict[str, dict[str, object]] = {}
+    loaded_manifests = {item.relative_path for item in snapshot.manifests}
     for path in manifest_paths:
-        status, findings, heads = _decide(_narrow_e3(snapshot, path), "E3", None, path)
+        # A manifest already acquired under its ``MANIFEST.json`` name keeps the
+        # projection that drops unlisted bodies and retains their names. Any other
+        # explicit path, including one that does not end in that name, uses the
+        # same acquisition as the CLI.
+        if path in loaded_manifests:
+            status, findings, heads = _decide(_narrow_e3(snapshot, path), "E3", None, path)
+        else:
+            status, findings, heads = evaluate(store, "E3", None, path)
         by_manifest[path] = _pack(status, findings, heads)
     return {
         "entries": {
