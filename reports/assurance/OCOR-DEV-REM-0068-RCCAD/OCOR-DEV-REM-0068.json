@@ -256,6 +256,16 @@
       "note": "stdout_sha256 was measured while HEAD was 8896668c09f11d6397f9873ba14e21298dc4ddb8, before the commit that stores this record, because the checker prints HEAD. The execution commit is the GREEN 5519c8219a9801c069a6a15fc569834544d8871f. The three inputs are unchanged from that commit through 8896668c.",
       "status": "PASS",
       "stdout_sha256": "abe04edf712079ed3fefd2eee458896aeca300ec4ac453a69c7f153bc4d7ed33"
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python scripts/check_execution_commit_inputs.py --root . --execution-commit c4376e15d59ec25efc300d7c947dad5f81b7b636 --record reports/assurance/OCOR-DEV-REM-0068-RCCAD/OCOR-DEV-REM-0068.json",
+      "exit_code": 0,
+      "findings": 0,
+      "measured_head": "b9c07e05943d171040e822bc00736bb59df3a538",
+      "name": "prereview-8a919277-execution-commit",
+      "note": "Measured while HEAD is b9c07e05, before the commit that stores this registration. The checker prints that HEAD. The declared execution commit stays c4376e15. The three input hashes are unchanged.",
+      "status": "PASS",
+      "stdout_sha256": "9d928f07f21c962327e4dec54abd19294a160e22501bdce93094843b3895f9bd"
     }
   ],
   "historical_qualifying_campaign": {
@@ -893,7 +903,7 @@
         "class_name": "UNREADABLE_JSON",
         "file": "scripts/validate_current_evidence_head.py",
         "function": "_load_record",
-        "line": 1125,
+        "line": 1342,
         "negative_test": "ProductionTests.test_strict_documents_match_the_oracle",
         "outcome_at_review": "ABSENT",
         "outcome_now": "FIXED",
@@ -913,7 +923,7 @@
         "class_name": "RECONCILIATION_ABSENT",
         "file": "scripts/validate_current_evidence_head.py",
         "function": "_parse_recon",
-        "line": 996,
+        "line": 1396,
         "negative_test": "ProductionTests.test_strict_documents_match_the_oracle recon cases",
         "outcome_at_review": "ABSENT",
         "outcome_now": "FIXED",
@@ -932,7 +942,7 @@
         "class_name": "UNREADABLE_JSON",
         "file": "scripts/validate_current_evidence_head.py",
         "function": "_load_manifest",
-        "line": 1045,
+        "line": 1461,
         "negative_test": "manifest-nan, manifest-nan-e3, manifest-surrogate, manifest-number, manifest-bool-task",
         "outcome_at_review": "ABSENT",
         "outcome_now": "FIXED",
@@ -953,7 +963,7 @@
         "class_name": "UNREADABLE_JSON",
         "file": "scripts/validate_current_evidence_head.py",
         "function": "_completed",
-        "line": 1064,
+        "line": 1468,
         "negative_test": "state-nan, state-infinity, state-number, state-bool, state-container, state-not-object, state-non-utf8",
         "outcome_at_review": "ABSENT",
         "outcome_now": "FIXED",
@@ -968,7 +978,7 @@
         "class_name": "MULTIPLE_HEADS",
         "file": "scripts/validate_current_evidence_head.py",
         "function": "Store.files",
-        "line": 914,
+        "line": 1252,
         "negative_test": "RepairCycle1Tests.test_non_utf8_git_path_second_head_is_examined",
         "outcome_at_review": "ABSENT",
         "outcome_now": "FIXED",
@@ -981,7 +991,7 @@
         "class_name": "MULTIPLE_HEADS",
         "file": "scripts/validate_current_evidence_head.py",
         "function": "_off_chain_multiple_heads",
-        "line": 823,
+        "line": 1152,
         "negative_test": "RepairCycle1Tests.test_reconciliation_rejects_an_extraneous_branch",
         "outcome_at_review": "PRESENT",
         "outcome_now": "UNCHANGED",
@@ -1001,7 +1011,7 @@
         "class_name": "UNREADABLE_JSON",
         "file": "scripts/validate_current_evidence_head.py",
         "function": "_state_bytes",
-        "line": 1252,
+        "line": 1883,
         "negative_test": "reports/tests/test_validate_current_evidence_head.py::RedesignOption1Tests::test_select_graph_completed_set_matches_the_json_oracle reports/tests/test_validate_current_evidence_head.py::RedesignOption1Tests::test_select_graph_refuses_each_non_json_completed_member",
         "outcome_at_review": "ABSENT",
         "outcome_now": "FIXED",
@@ -1020,7 +1030,7 @@
         "class_name": "UNREADABLE_JSON",
         "file": "scripts/validate_current_evidence_head.py",
         "function": "_graph_list",
-        "line": 1266,
+        "line": 1913,
         "negative_test": "reports/tests/test_validate_current_evidence_head.py::RedesignOption1Tests::test_select_graph_ignores_a_collection_that_is_not_a_list",
         "outcome_at_review": "ABSENT",
         "outcome_now": "FIXED",
@@ -1030,22 +1040,130 @@
         "checks": {
           "JSONDecodeError": "FIXED. Class UNREADABLE_JSON. The completed set is encoded by _state_bytes and decoded by _completed. A graph that is not an object never reaches the decoder and is already UNREADABLE_JSON.",
           "UnicodeDecodeError": "FIXED. Class UNREADABLE_JSON. The unreadable completed set is the single byte 0xFF. Record bytes that are not UTF-8 stay the existing _load_record refusal.",
-          "bytes": "FIXED. Class UNREADABLE_JSON. A bytes completed item is refused by _state_bytes. A record raw that is not bytes is not stored, and E2 still names that path as UNREADABLE_JSON.",
+          "bytes": "FIXED. Class UNREADABLE_JSON. A non-bytes raw under reports/evidence is an unreadable record, so E1 and E2 emit UNREADABLE_JSON. A non-bytes raw outside that perimeter is not an evidence record: E2 emits OUTSIDE_EVIDENCE for that path and E1 does not fail on it. A repeated path stamps AMBIGUOUS_IDENTITY. A non-bytes reconciliation is stored as the bytes of an empty object so the loader emits RECONCILIATION_ABSENT.",
           "duplicate_keys": "N/A. select_graph does not parse caller JSON text. Duplicate keys inside a stored document stay the existing loader behavior, where the last key wins.",
           "lone_surrogate": "FIXED. Class UNREADABLE_JSON. A lone surrogate in the completed set encodes and _loads rejects it. A valid surrogate pair stays a task id.",
           "non_finite": "FIXED. Class UNREADABLE_JSON. NaN, Infinity, and -Infinity in the completed set, including nested values, are refused by _state_bytes.",
           "non_object": "FIXED. Class UNREADABLE_JSON. A string, None, a bool, a number, and a list are not mappings. The result does not raise AttributeError.",
           "process_errors": "N/A. select_graph starts no process, pipe, connection, or file. It only reads the explicit graph.",
-          "wrong_type": "FIXED. Class UNREADABLE_JSON. A completed item that is not a non-empty string is refused by _completed. A collection that is not a list is absent."
+          "wrong_type": "FIXED. Class UNREADABLE_JSON. A completed item that is not a non-empty string is refused by _completed. A collection that is not a list is absent.",
+          "malformed_node": "FIXED. Class UNREADABLE_JSON. A node that is not a mapping, or whose path is not a string, sets malformed. E1 emits UNREADABLE_JSON on the fallback task.",
+          "one_e3_projection": "FIXED. Every explicit manifest is one _narrow_e3 projection of the acquired snapshot. select_graph does not call evaluate again for a name that does not end in MANIFEST.json."
         },
         "class_name": "UNREADABLE_JSON",
         "file": "scripts/validate_current_evidence_head.py",
         "function": "select_graph",
-        "line": 1273,
-        "negative_test": "reports/tests/test_validate_current_evidence_head.py::RedesignOption1Tests::test_select_graph_completed_set_matches_the_json_oracle reports/tests/test_validate_current_evidence_head.py::RedesignOption1Tests::test_select_graph_refuses_each_non_json_completed_member reports/tests/test_validate_current_evidence_head.py::RedesignOption1Tests::test_select_graph_refuses_a_non_object reports/tests/test_validate_current_evidence_head.py::RedesignOption1Tests::test_select_graph_refuses_each_non_object_graph reports/tests/test_validate_current_evidence_head.py::RedesignOption1Tests::test_select_graph_ignores_a_collection_that_is_not_a_list reports/tests/test_validate_current_evidence_head.py::RedesignOption1Tests::test_select_graph_presents_a_non_bytes_raw_as_unreadable",
+        "line": 1920,
+        "negative_test": "reports/tests/test_validate_current_evidence_head.py::RedesignOption1Tests::test_select_graph_completed_set_matches_the_json_oracle reports/tests/test_validate_current_evidence_head.py::RedesignOption1Tests::test_select_graph_refuses_each_non_json_completed_member reports/tests/test_validate_current_evidence_head.py::RedesignOption1Tests::test_select_graph_refuses_a_non_object reports/tests/test_validate_current_evidence_head.py::RedesignOption1Tests::test_select_graph_refuses_each_non_object_graph reports/tests/test_validate_current_evidence_head.py::RedesignOption1Tests::test_select_graph_ignores_a_collection_that_is_not_a_list reports/tests/test_validate_current_evidence_head.py::RedesignOption1Tests::test_select_graph_presents_a_non_bytes_raw_as_unreadable reports/tests/test_validate_current_evidence_head.py::PreReview8a919277RepairTests::test_vf002_every_collection_defect_reaches_a_finding reports/tests/test_validate_current_evidence_head.py::PreReview8a919277RepairTests::test_vf007_one_acquisition_and_one_task_name reports/tests/test_validate_current_evidence_head.py::PreReview8a919277RepairTests::test_non_bytes_outside_evidence_does_not_fail_e1",
         "outcome_at_review": "ABSENT",
         "outcome_now": "FIXED",
         "would_have_caught": "select_graph did not exist at the previous review, so this row was absent. The untyped AttributeError and TypeError are the class."
+      },
+      {
+        "checks": {
+          "JSONDecodeError": "N/A. This function does not decode JSON text. Stored documents are decoded by _loads through _load_record, _parse_recon, _load_manifest, and _completed.",
+          "OSError": "FIXED. Class UNREADABLE_JSON. is_file OSError and a git ls-tree failure are enumeration errors. They are not an empty list and they are not PASS.",
+          "UnicodeDecodeError": "N/A. Names from git use surrogateescape and are not dropped. A non-UTF-8 name stays a path, not document text.",
+          "modes": "FIXED. Class UNREADABLE_JSON. Modes 0o000, 0o100, 0o200, 0o300, 0o400, and 0o600 are unreadable. Modes 0o500 and 0o700 stay reachable and are not PASS.",
+          "non_finite": "N/A. A directory listing has no numeric document field.",
+          "wrong_type": "N/A. The listing returns paths. A body that is not bytes is admitted later by select_graph."
+        },
+        "class_name": "UNREADABLE_JSON",
+        "file": "scripts/validate_current_evidence_head.py",
+        "function": "Store.files",
+        "line": 1252,
+        "negative_test": "reports/tests/test_validate_current_evidence_head.py::PreReview8a919277RepairTests::test_vf001_permission_modes_do_not_pass",
+        "outcome_at_review": "ABSENT",
+        "outcome_now": "FIXED",
+        "would_have_caught": "P1"
+      },
+      {
+        "checks": {
+          "JSONDecodeError": "N/A. This function does not decode JSON text. Stored documents are decoded by _loads through _load_record, _parse_recon, _load_manifest, and _completed.",
+          "OSError": "FIXED. Class UNREADABLE_JSON. An is_file OSError on a direct child is an enumeration error of that directory.",
+          "UnicodeDecodeError": "N/A. The worktree listing uses directory entry names. Git names keep surrogateescape.",
+          "sibling": "FIXED. Class of an E3 listing that leaves the requested directory. list_dir returns only direct children.",
+          "non_finite": "N/A. A directory listing has no numeric document field.",
+          "wrong_type": "N/A. The result is a list of path strings."
+        },
+        "class_name": "UNREADABLE_JSON",
+        "file": "scripts/validate_current_evidence_head.py",
+        "function": "Store.list_dir",
+        "line": 1310,
+        "negative_test": "reports/tests/test_validate_current_evidence_head.py::PreReview8a919277RepairTests::test_vf003_e3_listing_does_not_open_the_sibling_directory",
+        "outcome_at_review": "ABSENT",
+        "outcome_now": "FIXED",
+        "would_have_caught": "P3"
+      },
+      {
+        "checks": {
+          "JSONDecodeError": "N/A. This function does not decode JSON text. Stored documents are decoded by _loads through _load_record, _parse_recon, _load_manifest, and _completed.",
+          "UnicodeDecodeError": "N/A. This function does not decode JSON text. Stored documents are decoded by _loads through _load_record, _parse_recon, _load_manifest, and _completed.",
+          "alias_keys": "FIXED. Class of one record with two keys. Alias keys of one record stay one identity and are not AMBIGUOUS_IDENTITY.",
+          "canonical_repeat": "FIXED. Class AMBIGUOUS_IDENTITY. Two listed records that share one canonical identity, explicit or reconciled, stay ambiguous after a successor would retire both.",
+          "non_finite": "N/A. Identity comparison does not accept a numeric document.",
+          "wrong_type": "N/A. A record that is not readable does not enter the canonical comparison. Unreadable records are UNREADABLE_JSON."
+        },
+        "class_name": "AMBIGUOUS_IDENTITY",
+        "file": "scripts/validate_current_evidence_head.py",
+        "function": "check_ambiguous_identity",
+        "line": 570,
+        "negative_test": "reports/tests/test_validate_current_evidence_head.py::PreReview8a919277RepairTests::test_vf006_reconciled_canonical_identity_is_ambiguous",
+        "outcome_at_review": "ABSENT",
+        "outcome_now": "FIXED",
+        "would_have_caught": "P4"
+      },
+      {
+        "checks": {
+          "JSONDecodeError": "N/A. This function does not decode JSON text. Stored documents are decoded by _loads through _load_record, _parse_recon, _load_manifest, and _completed.",
+          "UnicodeDecodeError": "FIXED. Class of a path that is not public task text. A lone surrogate or a path that cannot be encoded as UTF-8 falls through to the fallback task.",
+          "ascii_outside": "FIXED. An ASCII path outside the perimeter still names that path.",
+          "carried_task": "FIXED. A carried task_id is used only when it is clean text.",
+          "non_finite": "N/A. The path is text. A numeric task id in a stored document is refused by the loaders.",
+          "wrong_type": "N/A. The function receives the path string already selected by the caller."
+        },
+        "class_name": "OUTSIDE_EVIDENCE",
+        "file": "scripts/validate_current_evidence_head.py",
+        "function": "check_outside_evidence",
+        "line": 535,
+        "negative_test": "reports/tests/test_validate_current_evidence_head.py::PreReview8a919277RepairTests::test_outside_evidence_non_utf8_name_emits_json",
+        "outcome_at_review": "ABSENT",
+        "outcome_now": "FIXED",
+        "would_have_caught": "P6"
+      },
+      {
+        "checks": {
+          "JSONDecodeError": "N/A. _emit encodes the outcome. It does not decode a stored document.",
+          "UnicodeEncodeError": "FIXED. Class of stdout that is not UTF-8. _json_ready strips a lone surrogate before json.dumps encodes UTF-8.",
+          "lone_surrogate": "FIXED. Class of a lone surrogate in the emitted tree. A valid surrogate pair is not produced by these paths.",
+          "non_finite": "N/A. Findings are strings and codes. allow_nan stays false because the payload has no float.",
+          "wrong_type": "FIXED. A non-JSON value is reduced by _json_ready before dumps."
+        },
+        "class_name": "UNREADABLE_JSON",
+        "file": "scripts/validate_current_evidence_head.py",
+        "function": "_emit",
+        "line": 1831,
+        "negative_test": "reports/tests/test_validate_current_evidence_head.py::PreReview8a919277RepairTests::test_outside_evidence_non_utf8_name_emits_json",
+        "outcome_at_review": "ABSENT",
+        "outcome_now": "FIXED",
+        "would_have_caught": "P6"
+      },
+      {
+        "checks": {
+          "JSONDecodeError": "N/A. This function does not decode JSON text. Stored documents are decoded by _loads through _load_record, _parse_recon, _load_manifest, and _completed.",
+          "UnicodeDecodeError": "N/A. An unclean task id is rejected by _public_task before it is emitted.",
+          "empty_or_unscoped": "FIXED. An empty or UNSCOPED record task uses the real fallback task. An absent manifest still uses the passed UNSCOPED task because it loads no member record.",
+          "non_finite": "N/A. Task ids are strings.",
+          "wrong_type": "N/A. A non-string task id never reaches this function. The loaders already refused it."
+        },
+        "class_name": "UNREADABLE_JSON",
+        "file": "scripts/validate_current_evidence_head.py",
+        "function": "_finding_task",
+        "line": 121,
+        "negative_test": "reports/tests/test_validate_current_evidence_head.py::PreReview8a919277RepairTests::test_vf007_one_acquisition_and_one_task_name",
+        "outcome_at_review": "ABSENT",
+        "outcome_now": "FIXED",
+        "would_have_caught": "P5"
       }
     ],
     "path_inventory": [
@@ -1053,64 +1171,64 @@
         "file": "scripts/validate_current_evidence_head.py",
         "function": "_loads",
         "kind": "shared RFC 8259 loader",
-        "line": 149
+        "line": 200
       },
       {
         "file": "scripts/validate_current_evidence_head.py",
         "function": "_load_record",
         "kind": "evidence JSON",
-        "line": 1197
+        "line": 1342
       },
       {
         "file": "scripts/validate_current_evidence_head.py",
         "function": "_parse_recon",
         "kind": "reconciliation JSON",
-        "line": 1251
+        "line": 1396
       },
       {
         "file": "scripts/validate_current_evidence_head.py",
         "function": "_load_manifest",
         "kind": "manifest JSON",
-        "line": 1316
+        "line": 1461
       },
       {
         "file": "scripts/validate_current_evidence_head.py",
         "function": "_completed",
         "kind": "EXECUTION_STATE.json",
-        "line": 1323
+        "line": 1468
       },
       {
         "consumers": [
-          "_evidence_records line 1279",
-          "_manifests line 1298",
-          "evaluate line 1526"
+          "_evidence_records line 1497",
+          "_manifests line 1517",
+          "evaluate line 1805"
         ],
         "file": "scripts/validate_current_evidence_head.py",
         "function": "Store.files",
         "kind": "git commit listing",
-        "line": 1151
+        "line": 1252
       },
       {
         "consumers": [
-          "_graph_findings line 906"
+          "_graph_findings line 1056"
         ],
         "file": "scripts/validate_current_evidence_head.py",
         "function": "_off_chain_multiple_heads",
         "kind": "reconciliation chain",
-        "line": 1054
+        "line": 1152
       },
       {
         "file": "scripts/validate_current_evidence_head.py",
         "function": "_state_bytes",
         "kind": "completed set encoded as EXECUTION_STATE.json bytes",
-        "line": 1724,
+        "line": 1883,
         "oracle": "json.dumps allow_nan=False, 20 cases in the oracle test"
       },
       {
         "file": "scripts/validate_current_evidence_head.py",
         "function": "_graph_list",
         "kind": "in-memory graph collection, not file bytes",
-        "line": 1754
+        "line": 1913
       },
       {
         "consumers": [
@@ -1122,33 +1240,111 @@
         "file": "scripts/validate_current_evidence_head.py",
         "function": "select_graph",
         "kind": "explicit evidence graph of bytes",
-        "line": 1761,
+        "line": 1920,
         "oracle": "json.dumps allow_nan=False for the completed set; isinstance(graph, Mapping) for the graph object"
       },
       {
         "file": "scripts/validate_current_evidence_head.py",
         "function": "_top_level_task_id",
         "kind": "task name kept from a document _loads already rejected",
-        "line": 265,
+        "line": 316,
         "note": "A lone surrogate in that root task_id is not kept. The finding uses the fallback task, so the emitted JSON stays encodable."
       },
       {
         "file": "scripts/validate_current_evidence_head.py",
         "function": "_long_form",
         "kind": "exact long historical reconciliation form",
-        "line": 353
+        "line": 404
       },
       {
         "file": "scripts/validate_current_evidence_head.py",
         "function": "_acquire_e3",
         "kind": "E3 acquisition of one manifest directory",
-        "line": 1475
+        "line": 1621
       },
       {
         "file": "scripts/validate_current_evidence_head.py",
         "function": "_narrow_e3",
         "kind": "E3 projection of an already acquired snapshot",
-        "line": 1523
+        "line": 1681
+      },
+      {
+        "file": "scripts/validate_current_evidence_head.py",
+        "function": "_public_task",
+        "kind": "task text that can be emitted as UTF-8",
+        "line": 103
+      },
+      {
+        "file": "scripts/validate_current_evidence_head.py",
+        "function": "_finding_task",
+        "kind": "record task name, or the real fallback when the record task is empty or UNSCOPED",
+        "line": 121
+      },
+      {
+        "file": "scripts/validate_current_evidence_head.py",
+        "function": "_json_ready",
+        "kind": "emitted tree with lone surrogates removed before UTF-8 encoding",
+        "line": 128
+      },
+      {
+        "file": "scripts/validate_current_evidence_head.py",
+        "function": "check_outside_evidence",
+        "kind": "path outside the evidence perimeter",
+        "line": 535
+      },
+      {
+        "file": "scripts/validate_current_evidence_head.py",
+        "function": "check_ambiguous_identity",
+        "kind": "canonical identity shared by two listed records",
+        "line": 570
+      },
+      {
+        "file": "scripts/validate_current_evidence_head.py",
+        "function": "check_unreadable_json",
+        "kind": "unreadable record or manifest, with the finding task",
+        "line": 606
+      },
+      {
+        "file": "scripts/validate_current_evidence_head.py",
+        "function": "Store.read",
+        "kind": "bytes of one stored path",
+        "line": 1228
+      },
+      {
+        "file": "scripts/validate_current_evidence_head.py",
+        "function": "Store.list_dir",
+        "kind": "direct children of one directory",
+        "line": 1310
+      },
+      {
+        "file": "scripts/validate_current_evidence_head.py",
+        "function": "_evidence_records",
+        "kind": "evidence records from a recursive listing",
+        "line": 1497
+      },
+      {
+        "file": "scripts/validate_current_evidence_head.py",
+        "function": "_manifests",
+        "kind": "manifests from a recursive listing",
+        "line": 1517
+      },
+      {
+        "file": "scripts/validate_current_evidence_head.py",
+        "function": "_directory_records",
+        "kind": "E3 records from list_dir of the requested directory only",
+        "line": 1588
+      },
+      {
+        "file": "scripts/validate_current_evidence_head.py",
+        "function": "_acquire_full",
+        "kind": "one acquisition of the explicit graph",
+        "line": 1652
+      },
+      {
+        "file": "scripts/validate_current_evidence_head.py",
+        "function": "_emit",
+        "kind": "UTF-8 JSON on stdout",
+        "line": 1831
       }
     ],
     "pin_measurement": {
@@ -1358,6 +1554,74 @@
       "section": "SELF-CHECK-PATH-INVENTORY (2026-11-09)",
       "status": "PASS",
       "stdout_sha256": "b6b4e6a427eed6cfb6219c2909db26b150089a2dae3791de2afef4e34174edd5"
+    },
+    "prereview_8a919277_line_refresh": {
+      "command": "python3 /tmp/rem0068_register.py line-refresh",
+      "exit_code": 0,
+      "head": "b9c07e05943d171040e822bc00736bb59df3a538",
+      "lines": {
+        "_loads": 200,
+        "_load_record": 1342,
+        "_parse_recon": 1396,
+        "_load_manifest": 1461,
+        "_completed": 1468,
+        "Store.files": 1252,
+        "_off_chain_multiple_heads": 1152,
+        "_state_bytes": 1883,
+        "_graph_list": 1913,
+        "select_graph": 1920,
+        "_top_level_task_id": 316,
+        "_long_form": 404,
+        "_acquire_e3": 1621,
+        "_narrow_e3": 1681
+      },
+      "section": "SELF-CHECK-PATH-INVENTORY (2026-11-09)",
+      "status": "PASS",
+      "stdout_sha256": "7400cafd43d771942b9474c60fc31df0b2eae95a2ffbc2c78f026b3fb560d762"
+    },
+    "prereview_8a919277_role_coherence": {
+      "compared_request_id": "OCOR-DEV-REM-0068-8a919277b51b-pre",
+      "exit_code": 0,
+      "head": "b9c07e05943d171040e822bc00736bb59df3a538",
+      "implementer": {
+        "model": "grok-4.7",
+        "process": "Grok Build",
+        "vendor": "xAI"
+      },
+      "note": "This review is Claude Code, claude-fable-5-2, effort max, Anthropic, assigned by REVISORE-REM-0068 (2026-11-28). It is not the historical xAI reviewer stored in role_coherence. The final verifier is Codex, OpenAI, and is not started by the implementer. Reviewed head 8a919277, RED d664d0a2, GREEN c4376e15, gate and campaign head b9c07e05.",
+      "preventive_reviewer": {
+        "effort": "max",
+        "model": "claude-fable-5-2",
+        "process": "Claude Code",
+        "reserve": false,
+        "vendor": "Anthropic"
+      },
+      "section": "RECORD-ROLES-COHERENCE-SCAN (2026-11-09)",
+      "status": "PASS",
+      "compared": 19,
+      "errors_found": 0,
+      "stdout_sha256": "bdb967adc3ff13769b594a15f3165d72b7bcf1dcacdb4323d5a941c544b217f8"
+    },
+    "prereview_8a919277_cell_scan": {
+      "collected": 13,
+      "collect_command": "ocor-runtime/.venv/bin/python -m pytest -p no:cacheprovider --collect-only -q <node ids that contain ::>",
+      "collect_exit_code": 0,
+      "command": "python3 scan of self_check.cell_scan: file, function, line, class_name, negative_test, outcome_now, and each check cell",
+      "counts": {
+        "FIXED": 51,
+        "N/A": 42,
+        "OTHER": 2,
+        "PASS": 0
+      },
+      "errors_found": 0,
+      "exit_code": 0,
+      "head": "b9c07e05943d171040e822bc00736bb59df3a538",
+      "other_cells": "Two historical cells do not start with FIXED, N/A, or PASS. They stay as written. This scan does not rewrite them.",
+      "rows": 15,
+      "cells": 95,
+      "section": "SELF-CHECK-CELL-SCAN (2026-11-09)",
+      "status": "PASS",
+      "stdout_sha256": "865ccc9574243734c9bc769a1a1a9a5fa9f75612a0849295e700eb56dac8c7f8"
     }
   },
   "status": "CANDIDATE",
@@ -2886,5 +3150,399 @@
       "passed": 76,
       "seconds": 144.814
     }
+  },
+  "preventive_review_8a919277": {
+    "advisory_count": 3,
+    "advisory_dispositions": [
+      {
+        "disposition": "RECORDED before the verify request. Verdict OCOR-DEV-REM-0068-0f436d27ecb2-0, decision OCOR-DEV-REM-0068-VERIFICATION-NO-GO (2026-11-29) option 1, decision-request commit 0005d21e8cd0317a6cf7159d86217a5f8db4c91a, file sha256 94e95e122f854280080ec1172c8c6670ccdc3815f45c1ca72cc9420bfdb97c69. RED d664d0a2af465f6648d1c33cd884f22cd0f465b8. GREEN c4376e15d59ec25efc300d7c947dad5f81b7b636. PRE-CAMPAIGN-GATE and the four-lane campaign are on b9c07e05943d171040e822bc00736bb59df3a538. self_check.at_review_time stays ABSENT. The sealed preventive_review object is unchanged.",
+        "id": "P7"
+      },
+      {
+        "disposition": "CORRECTED at c4376e15d59ec25efc300d7c947dad5f81b7b636 in the same GREEN. A non-bytes body outside reports/evidence is an extra path and does not fail E1. Proof: PreReview8a919277RepairTests.test_non_bytes_outside_evidence_does_not_fail_e1.",
+        "id": "P8"
+      },
+      {
+        "disposition": "ACCEPTED. The class named before the production change is PreReview8a919277RepairTests in RED d664d0a2af465f6648d1c33cd884f22cd0f465b8. That class is the product of this advisory.",
+        "id": "P9"
+      }
+    ],
+    "assignment": "REVISORE-REM-0068 (2026-11-28)",
+    "blocking_count": 6,
+    "blocking_dispositions": [
+      {
+        "disposition": "CORRECTED at c4376e15d59ec25efc300d7c947dad5f81b7b636. RED d664d0a2af465f6648d1c33cd884f22cd0f465b8. An enumeration or inspection error under reports/evidence reaches E1 and E2 as UNREADABLE_JSON and is not PASS. Proof: test_vf001_permission_modes_do_not_pass and test_vf001_git_listing_failure_does_not_pass_e2.",
+        "id": "P1"
+      },
+      {
+        "disposition": "CORRECTED at c4376e15d59ec25efc300d7c947dad5f81b7b636. A presented node that is not a mapping, whose path is not a string, or whose evidence body is not bytes, and a repeated path, reach a finding on E1 and on the E3 projection. Proof: test_vf002_every_collection_defect_reaches_a_finding.",
+        "id": "P2"
+      },
+      {
+        "disposition": "CORRECTED at c4376e15d59ec25efc300d7c947dad5f81b7b636. E3 lists only the requested directory. A sibling directory is not opened. An enumeration error emits UNREADABLE_JSON inside that directory. Proof: test_vf003_e3_listing_does_not_open_the_sibling_directory.",
+        "id": "P3"
+      },
+      {
+        "disposition": "CORRECTED at c4376e15d59ec25efc300d7c947dad5f81b7b636. Two listed records that share one canonical identity stay AMBIGUOUS_IDENTITY in E1 and E2 after a successor would retire both. Proof: test_vf006_reconciled_canonical_identity_is_ambiguous.",
+        "id": "P4"
+      },
+      {
+        "disposition": "CORRECTED at c4376e15d59ec25efc300d7c947dad5f81b7b636. One acquired snapshot is the only E3 projection, including a manifest whose name does not end in MANIFEST.json, and the finding uses the real fallback task. Proof: test_vf007_one_acquisition_and_one_task_name.",
+        "id": "P5"
+      },
+      {
+        "disposition": "CORRECTED at c4376e15d59ec25efc300d7c947dad5f81b7b636. A lone surrogate or a non-UTF-8 path is not used as task_id, and the emitted JSON is UTF-8. An ASCII path outside the perimeter still names that path. Proof: test_outside_evidence_non_utf8_name_emits_json.",
+        "id": "P6"
+      }
+    ],
+    "campaign_head": "b9c07e05943d171040e822bc00736bb59df3a538",
+    "counts": {
+      "advisory": 3,
+      "blocking": 6
+    },
+    "created_at": "2026-11-29T19:02:19Z",
+    "decision": {
+      "commit": "0005d21e8cd0317a6cf7159d86217a5f8db4c91a",
+      "id": "OCOR-DEV-REM-0068-VERIFICATION-NO-GO (2026-11-29)",
+      "option": 1,
+      "sha256": "94e95e122f854280080ec1172c8c6670ccdc3815f45c1ca72cc9420bfdb97c69"
+    },
+    "defect_classes_named_before_production": [
+      {
+        "id": "P1",
+        "members": [
+          "worktree is_file OSError",
+          "git ls-tree OSError or non-zero status",
+          "modes 0o000, 0o100, 0o200, 0o300, 0o400, and 0o600 stay UNREADABLE_JSON",
+          "modes 0o500 and 0o700 stay reachable and are not PASS"
+        ],
+        "property": "An enumeration or inspection error under reports/evidence reaches E1 and is not PASS."
+      },
+      {
+        "id": "P2",
+        "members": [
+          "node that is not a mapping",
+          "path that is not a string",
+          "non-bytes evidence body",
+          "repeated evidence path",
+          "non-bytes manifest",
+          "repeated manifest path",
+          "non-bytes reconciliation",
+          "repeated reconciliation path"
+        ],
+        "property": "A presented node is kept and a defect reaches a finding. A collection that is not a list stays absent."
+      },
+      {
+        "id": "P3",
+        "members": [
+          "direct child of the requested directory",
+          "sibling directory is not opened",
+          "enumeration error of the requested directory"
+        ],
+        "property": "E3 listing and opening stay inside the requested manifest directory."
+      },
+      {
+        "id": "P4",
+        "members": [
+          "repeated explicit record_id",
+          "repeated reconciled canonical identity",
+          "alias keys of one record stay one identity"
+        ],
+        "property": "Two listed records with one canonical identity are AMBIGUOUS_IDENTITY before arcs retire them."
+      },
+      {
+        "id": "P5",
+        "members": [
+          "explicit manifest whose name does not end in MANIFEST.json",
+          "empty record task_id",
+          "UNSCOPED record task_id with a real fallback",
+          "absent manifest stays UNSCOPED"
+        ],
+        "property": "CLI and select_graph admit one explicit manifest once and name the same task."
+      },
+      {
+        "id": "P6",
+        "members": [
+          "lone surrogate path",
+          "path that cannot be encoded as UTF-8",
+          "carried task_id that is not clean text",
+          "ASCII path outside the perimeter still names that path"
+        ],
+        "property": "The emitted JSON is UTF-8. An unusable path does not become task_id."
+      }
+    ],
+    "full_module": {
+      "bytes": 199,
+      "path": "/tmp/rem0068-full-unit2.log",
+      "sha256": "d1fc2a64e40e09535f04a37e660a561f0a7f4c1e1ad95f1fc1e97a22f66a160e",
+      "command": "ocor-runtime/.venv/bin/python -m unittest reports.tests.test_validate_current_evidence_head",
+      "exit_code": 0,
+      "head": "c4376e15d59ec25efc300d7c947dad5f81b7b636",
+      "summary": "Ran 98 tests in 150.100s OK"
+    },
+    "gate_head": "b9c07e05943d171040e822bc00736bb59df3a538",
+    "green": "c4376e15d59ec25efc300d7c947dad5f81b7b636",
+    "green_class": {
+      "bytes": 106,
+      "path": "/tmp/rem0068-green-new.log",
+      "sha256": "c677f6280f26d91a26fb761b744c57107111bad5d09239da2a906aeb78a7f647",
+      "command": "ocor-runtime/.venv/bin/python -m unittest reports.tests.test_validate_current_evidence_head.PreReview8a919277RepairTests",
+      "exit_code": 0,
+      "head": "c4376e15d59ec25efc300d7c947dad5f81b7b636",
+      "summary": "Ran 8 tests in 1.123s OK"
+    },
+    "implementer": {
+      "model": "grok-4.7",
+      "process": "Grok Build",
+      "vendor": "xAI"
+    },
+    "outcome_sha256": "bb7e2629b9b1121474e1c7c50a91f2b5549bc8e623fea4a21422291b2201412a",
+    "pre_campaign_gate": {
+      "base": "23e6b62c36627de91cb85329b9a1164f3219cd53",
+      "branch": "governed/ocor-dev-rem-0068-current-head",
+      "gates_json_bytes": 25236,
+      "gates_json_path": "/home/luca/.ocor-codex/ocor-dev-rem-0068/pregate-b9c07e05/gates.json",
+      "gates_json_sha256": "a086c8db9ccd555513f880d11b4d5cfe15e2712bd039371af5340e11a3f2028f",
+      "head": "b9c07e05943d171040e822bc00736bb59df3a538",
+      "not_executed": [
+        {
+          "name": "integration-postgresql",
+          "reason": "The workflow job needs a postgres:16 service. The qualifying campaign runs the live PostgreSQL tests. This gate does not mark the job PASS."
+        },
+        {
+          "name": "qualifying-campaign-shards",
+          "reason": "Full-suite shards, aggregation, and uploads are the four-lane campaign after this gate."
+        },
+        {
+          "name": "actions-cache-and-artifacts",
+          "reason": "GitHub Actions cache and artifact upload or download have no local credential."
+        },
+        {
+          "name": "mandatory-gates-aggregator",
+          "reason": "The aggregator reads GitHub Actions needs.*.result. There is no local job graph."
+        },
+        {
+          "name": "auto-merge",
+          "reason": "GitHub auto-merge is not exercised from this gate."
+        },
+        {
+          "name": "conditional-0049-aggregator",
+          "reason": "The five full-suite parts are not produced by this gate."
+        }
+      ],
+      "result": "PASS",
+      "status_counts": {
+        "PASS": 55,
+        "NOT_CORRECTED": 1
+      },
+      "step_count": 56,
+      "unexpected_failures": [],
+      "vf004_schema_conformance": "NOT_CORRECTED"
+    },
+    "qualifying_campaign": {
+      "executed_on": "b9c07e05943d171040e822bc00736bb59df3a538",
+      "mode": "FOUR_LANE",
+      "outcome": "PASS",
+      "total_duration_seconds": 1862.394
+    },
+    "red": "d664d0a2af465f6648d1c33cd884f22cd0f465b8",
+    "red_fingerprint": {
+      "bytes": 7629,
+      "path": "/home/luca/.grok/sessions/%2Fhome%2Fluca%2Fprojects%2Focor-detailed-design/01a228b0-6e4b-7962-8465-a285fbe2e370/terminal/call-2ca9c078-08df-4965-9c37-785177fdd04d-39.log",
+      "sha256": "88dd74fcf9929c9601cb21eb96c29949fc56b15d395b9291e0d834a2ff4aed1c",
+      "errors": 0,
+      "failures": 25,
+      "note": "The captured terminal log begins at COMPILE_OK and ends with the unittest summary. It is the observed RED of PreReview8a919277RepairTests on the pre-fix script. It is not a reconstructed log.",
+      "summary": "Ran 8 tests in 1.065s FAILED (failures=25)",
+      "tests": 8
+    },
+    "request_id": "OCOR-DEV-REM-0068-8a919277b51b-pre",
+    "result": "BLOCKING_FINDINGS",
+    "reviewed_head": "8a919277b51bc85f6bc36b7aee7836ab4f4c936f",
+    "reviewer": {
+      "assignment": "REVISORE-REM-0068 (2026-11-28)",
+      "effort": "max",
+      "model": "claude-fable-5-2",
+      "process": "Claude Code",
+      "reserve": false,
+      "vendor": "Anthropic"
+    },
+    "second_prereview": false,
+    "sha256": "bb7e2629b9b1121474e1c7c50a91f2b5549bc8e623fea4a21422291b2201412a",
+    "verdict": "BLOCKING_FINDINGS",
+    "verdict_under_repair": "OCOR-DEV-REM-0068-0f436d27ecb2-0",
+    "vf004_schema_conformance": "NOT_CORRECTED"
+  },
+  "qualifying_campaign_prereview_8a919277": {
+    "admission_level": "FOUR_LANE",
+    "campaign_id": "b9c07e05943d-1795980871",
+    "campaign_log": {
+      "bytes": 10253,
+      "path": "/home/luca/.ocor-codex/ocor-dev-rem-0068/campaign-b9c07e05/campaign.log",
+      "sha256": "fd88e77093151572be2c0e4cbbdc07935c8308f966866062311c54ff88f05209"
+    },
+    "campaign_result": {
+      "bytes": 9053,
+      "path": "/home/luca/.ocor-codex/ocor-dev-rem-0068/campaign-b9c07e05/full/campaign_result.json",
+      "sha256": "5bb62a1373b40712b9fb96223a85252333d2c8a1cd7578f5d1b8262f6d8508ad"
+    },
+    "command": "python -u scripts/run_local_lane_campaign.py --execute /home/luca/.ocor-codex/ocor-dev-rem-0068/campaign-b9c07e05/full --expected-head b9c07e05943d171040e822bc00736bb59df3a538 --tool-bin /home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin --tool-bin /home/luca/.ocor-codex/impl-env/rem-0063/bin",
+    "counts": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 5826
+    },
+    "criterion": "Qualifying campaign on b9c07e05, four lanes, zero skips",
+    "docker_after": "DOCKER_PS_AFTER 0",
+    "docker_hub": {
+      "checked_at": "2026-11-29T19:34:31Z",
+      "date": "Sun, 29 Nov 2026 19:34:31 GMT",
+      "limit": "100;w=3600",
+      "remaining": "100;w=3600",
+      "wait_seconds": 0.754
+    },
+    "executed_on": "b9c07e05943d171040e822bc00736bb59df3a538",
+    "exit_line": "END 2026-11-29T20:05:34Z rc=0",
+    "fuseki_lines": [
+      "FUSEKI_GOVERNED sha256:efba4b89296acfa6ec6774ee9d9b0b51b42294162d042447291721a5a5255dab",
+      "FUSEKI_RETAG_REFUSED host tag is left unchanged; lanes build from the governed archive",
+      "FUSEKI_END sha256:efba4b89296acfa6ec6774ee9d9b0b51b42294162d042447291721a5a5255dab"
+    ],
+    "host_residue": {
+      "containers": [],
+      "networks": [],
+      "root_image": false,
+      "volumes": []
+    },
+    "lane_results": [
+      {
+        "counts": {
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0,
+          "tests": 1
+        },
+        "lane": 1,
+        "lane_duration_seconds": 625.213,
+        "selected_sha256": "45d04d158c5ed1a9f7ff05b17f4d15146c2467ae9d98e254a02c1d2f61bb083b",
+        "status": "PASS"
+      },
+      {
+        "counts": {
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0,
+          "tests": 1854
+        },
+        "lane": 2,
+        "lane_duration_seconds": 1398.745,
+        "selected_sha256": "292e8723d8a4d647b498c69a027f79a601f51da3b081f7797ec011fa79e2ad0e",
+        "status": "PASS"
+      },
+      {
+        "counts": {
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0,
+          "tests": 2436
+        },
+        "lane": 3,
+        "lane_duration_seconds": 1601.218,
+        "selected_sha256": "6fc9aae96e58467acece239c344a1027a0728771136b8517c2802dcf902809fe",
+        "status": "PASS"
+      },
+      {
+        "counts": {
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0,
+          "tests": 1535
+        },
+        "lane": 4,
+        "lane_duration_seconds": 1215.687,
+        "selected_sha256": "36971b157f11f2da2ce5596fe31733fa762345d564156aa1244a08e13974b5cb",
+        "status": "PASS"
+      }
+    ],
+    "lanes": [
+      1,
+      1854,
+      2436,
+      1535
+    ],
+    "limit_seconds": 5400,
+    "mem_available_kib": 49967028,
+    "mem_line": "MEM 49998640 kB",
+    "mode": "FOUR_LANE",
+    "outcome": "PASS",
+    "po_decision_required": false,
+    "power_adp0_end": "1",
+    "power_adp0_start": "1",
+    "power_bat0_end": "Not charging",
+    "power_bat0_start": "Not charging",
+    "power_end": "MAINS",
+    "power_start": "MAINS",
+    "qualifying_scope": true,
+    "selection_scope": "FULL_SUITE",
+    "started_at": "2026-11-29T19:34:31Z",
+    "finished_at": "2026-11-29T20:05:34Z",
+    "supervision": {
+      "first_failure": null,
+      "killed_after_grace": [],
+      "returncodes": {
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 0
+      },
+      "stop_reason": null
+    },
+    "teardown": [
+      {
+        "lane": 1,
+        "sandbox_found": true,
+        "status": "PASS"
+      },
+      {
+        "lane": 2,
+        "sandbox_found": true,
+        "status": "PASS"
+      },
+      {
+        "lane": 3,
+        "sandbox_found": true,
+        "status": "PASS"
+      },
+      {
+        "lane": 4,
+        "sandbox_found": true,
+        "status": "PASS"
+      }
+    ],
+    "threshold_seconds": 3600,
+    "total_duration_seconds": 1862.394,
+    "union": {
+      "collected": 5826,
+      "duplicated": [],
+      "executed": 5826,
+      "lanes": [
+        1,
+        1854,
+        2436,
+        1535
+      ],
+      "missing": [],
+      "unexpected": []
+    },
+    "vf004_schema_conformance": "NOT_CORRECTED",
+    "registration_name_status": {
+      "command": "git diff --name-status b9c07e05943d171040e822bc00736bb59df3a538",
+      "stdout": "M\treports/assurance/OCOR-DEV-REM-0068-RCCAD/OCOR-DEV-REM-0068.json\n",
+      "stdout_sha256": "bc8453a8741744ac8784ae8f003aa936fe078b9dbfb1c18583decef633d53920"
+    },
+    "fuseki_retag": false,
+    "fuseki_host_id_start": "sha256:efba4b89296acfa6ec6774ee9d9b0b51b42294162d042447291721a5a5255dab",
+    "fuseki_host_id_end": "sha256:efba4b89296acfa6ec6774ee9d9b0b51b42294162d042447291721a5a5255dab"
   }
 }
