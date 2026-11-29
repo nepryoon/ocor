@@ -496,6 +496,18 @@ def _graph(world: World, entry: str, focus: str | None, task_id: str = TASK) -> 
             findings.add(Finding(task_id, "AMBIGUOUS_IDENTITY", entry))
         else:
             seen_record_ids[record_id] = record.path
+    # The same canonical identity on two listed records is ambiguous, including
+    # when the reconciles map assigned it. Alias keys of one record stay one identity.
+    seen_canonical: dict[str, str] = {}
+    for record in readable:
+        identity = identities.get(record.path)
+        if not isinstance(identity, str) or not identity:
+            continue
+        prior_path = seen_canonical.get(identity)
+        if prior_path is not None and prior_path != record.path:
+            findings.add(Finding(task_id, "AMBIGUOUS_IDENTITY", entry))
+        else:
+            seen_canonical[identity] = record.path
     listed_ids = {value for value in identities.values() if value}
     needs_recon = any(identities[record.path] is None for record in readable)
     resolved: dict[str, str | None] = {}
@@ -2193,6 +2205,10 @@ class ClosureOption1Tests(unittest.TestCase):
                 self.listings.append(prefix)
                 return super().files(prefix)
 
+            def list_dir(self, prefix: str) -> list[str]:
+                self.listings.append(prefix)
+                return super().list_dir(prefix)
+
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             materialise(root, world)
@@ -2607,6 +2623,10 @@ class ClosureNoGoOption1Tests(unittest.TestCase):
             def files(self, prefix: str) -> list[str]:
                 self.listings.append(prefix)
                 return super().files(prefix)
+
+            def list_dir(self, prefix: str) -> list[str]:
+                self.listings.append(prefix)
+                return super().list_dir(prefix)
 
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -3509,6 +3529,510 @@ class VerificationNoGoOption1Tests(unittest.TestCase):
         self.assertNotEqual("PASS", expected.status, expected)
         self.assertTrue({"TWO_SUCCESSORS", "MULTIPLE_HEADS"} <= codes, expected)
         self.assertEqual(expected, _production(world, "E1"))
+
+
+_AUDIT_EVENTS: list[tuple[str, str]] = []
+_AUDIT_ON = False
+_AUDIT_HOOK = False
+
+
+def _audit_text(value: object) -> str:
+    if isinstance(value, bytes):
+        return os.fsdecode(value)
+    return str(value)
+
+
+def _audit_hook(event: str, args: tuple[object, ...]) -> None:
+    if not _AUDIT_ON or not args:
+        return
+    if event == "os.scandir":
+        _AUDIT_EVENTS.append(("scandir", _audit_text(args[0])))
+    elif event == "open" and not isinstance(args[0], int):
+        _AUDIT_EVENTS.append(("open", _audit_text(args[0])))
+
+
+def _arm_audit() -> None:
+    global _AUDIT_HOOK, _AUDIT_ON
+    if not _AUDIT_HOOK:
+        sys.addaudithook(_audit_hook)
+        _AUDIT_HOOK = True
+    _AUDIT_EVENTS.clear()
+    _AUDIT_ON = True
+
+
+def _disarm_audit() -> None:
+    global _AUDIT_ON
+    _AUDIT_ON = False
+
+
+class PreReview8a919277RepairTests(unittest.TestCase):
+    """RED for the preventive review of 8a919277. The production script stays unchanged.
+
+    The class is the product of the members: permission modes, graph-node defects,
+    identity source, and manifest name. A subtest that already fails closed stays.
+    """
+
+    _module = RedesignOption1Tests._module
+    _select = ClosureOption1Tests._select
+    _RECON = f"reports/assurance/OCOR-DEV-REM-0068-RCCAD/reconciliation/{TASK}.json"
+
+    def _e1(self, root: Path) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [sys.executable, str(SCRIPT), "--root", str(root)],
+            cwd=root,
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+
+    def _pairs(self, findings: object) -> set[tuple[str, str]]:
+        self.assertIsInstance(findings, list)
+        return {(str(item["task_id"]), str(item["code"])) for item in findings}  # type: ignore[index]
+
+    def _two_head_world(self) -> World:
+        head = Record("reports/evidence/G0/a.json", f"{TASK}-A")
+        hidden = Record("reports/evidence/G0/hidden/b.json", f"{TASK}-B")
+        manifests = (
+            Manifest("reports/evidence/G0/MANIFEST.json", (ManifestEntry("a.json", TASK),)),
+            Manifest("reports/evidence/G0/hidden/MANIFEST.json", (ManifestEntry("b.json", TASK),)),
+        )
+        return World((TASK,), (head, hidden), (), manifests)
+
+    def test_vf001_permission_modes_do_not_pass(self) -> None:
+        """Modes 000, 100, 200, 300, 400, 500, 600, and the 700 control.
+
+        A mode that still exposes the hidden head is MULTIPLE_HEADS. A mode that
+        does not is UNREADABLE_JSON. PASS is neither. Root cannot prove the modes.
+        """
+        if os.geteuid() == 0:
+            self.fail("permission modes are not proved as root")
+        world = self._two_head_world()
+        restrictive = {0o000, 0o100, 0o200, 0o300, 0o400, 0o600}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            materialise(root, world)
+            hidden_dir = root / "reports" / "evidence" / "G0" / "hidden"
+            hidden_file = hidden_dir / "b.json"
+            try:
+                for mode in (0o000, 0o100, 0o200, 0o300, 0o400, 0o500, 0o600, 0o700):
+                    with self.subTest(mode=oct(mode)):
+                        hidden_dir.chmod(mode)
+                        reachable = os.access(hidden_dir, os.R_OK | os.X_OK)
+                        try:
+                            exposed = reachable and hidden_file.is_file()
+                        except OSError:
+                            exposed = False
+                        if mode in restrictive and exposed:
+                            self.fail(f"mode {oct(mode)} stayed readable")
+                        completed = self._e1(root)
+                        self.assertTrue(completed.stdout, completed.stderr[-500:])
+                        payload = json.loads(completed.stdout)
+                        self.assertNotEqual(0, completed.returncode, payload)
+                        self.assertNotEqual("PASS", payload["status"], payload)
+                        codes = {item["code"] for item in payload["findings"]}
+                        if exposed:
+                            self.assertIn("MULTIPLE_HEADS", codes, payload)
+                        else:
+                            named = [
+                                item
+                                for item in payload["findings"]
+                                if item["task_id"] == TASK and item["code"] == "UNREADABLE_JSON"
+                            ]
+                            self.assertTrue(named, payload)
+            finally:
+                hidden_dir.chmod(0o755)
+
+    def test_vf001_git_listing_failure_does_not_pass_e2(self) -> None:
+        """E2 of the visible head is MULTIPLE_HEADS until the hidden tree object is gone.
+
+        After that object is removed, ``git ls-tree`` fails and the same E2 command
+        must not PASS.
+        """
+        world = self._two_head_world()
+        focus = "reports/evidence/G0/a.json"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            materialise(root, world)
+            _commit(root)
+            commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+
+            def invoke() -> dict[str, object]:
+                completed = subprocess.run(
+                    [sys.executable, str(SCRIPT), "--root", str(root), "--execution-commit", commit, "--record", focus],
+                    cwd=root,
+                    text=True,
+                    capture_output=True,
+                    check=False,
+                )
+                self.assertTrue(completed.stdout, completed.stderr[-500:])
+                payload = json.loads(completed.stdout)
+                self.assertIsInstance(payload, dict)
+                return payload
+
+            visible = invoke()
+            self.assertNotEqual("PASS", visible["status"], visible)
+            self.assertIn("MULTIPLE_HEADS", {item["code"] for item in visible["findings"]})  # type: ignore[index]
+            tree = subprocess.check_output(
+                ["git", "rev-parse", f"{commit}:reports/evidence/G0/hidden"],
+                cwd=root,
+                text=True,
+            ).strip()
+            object_path = root / ".git" / "objects" / tree[:2] / tree[2:]
+            self.assertTrue(object_path.is_file(), tree)
+            object_path.unlink()
+            listing = subprocess.run(
+                ["git", "ls-tree", "-r", "-z", "--name-only", commit],
+                cwd=root,
+                capture_output=True,
+                check=False,
+            )
+            self.assertNotEqual(0, listing.returncode, listing.stderr)
+            hidden = invoke()
+            self.assertNotEqual("PASS", hidden["status"], hidden)
+            self.assertTrue(
+                any(item["task_id"] == TASK and item["code"] == "UNREADABLE_JSON" for item in hidden["findings"]),  # type: ignore[index]
+                hidden,
+            )
+
+    def _head_graph(self) -> dict[str, object]:
+        path = "reports/evidence/G0/a.json"
+        manifest = _manifest_for(("a.json",))
+        body = {"artifacts": [{"path": item.path, "task_id": item.task_id} for item in manifest.entries]}
+        return {
+            "completed": [TASK],
+            "manifests": [
+                {"path": manifest.relative_path, "raw": (json.dumps(body, indent=2, sort_keys=True) + "\n").encode("utf-8")}
+            ],
+            "reconciliations": [],
+            "records": [{"path": path, "raw": _document(TASK, f"{TASK}-A")}],
+        }
+
+    def _codes(self, payload: object) -> set[str]:
+        self.assertIsInstance(payload, dict)
+        findings = payload["findings"]  # type: ignore[index]
+        self.assertIsInstance(findings, list)
+        return {str(item["code"]) for item in findings}  # type: ignore[index]
+
+    def test_vf002_every_collection_defect_reaches_a_finding(self) -> None:
+        """Record, manifest, and reconciliation, each with a node the admission must not drop."""
+        second = _document(TASK, f"{TASK}-B")
+        manifest_path = "reports/evidence/G1/MANIFEST.json"
+        listed = {"artifacts": [{"path": "a.json", "task_id": TASK}]}
+        valid_manifest = (json.dumps(listed, indent=2, sort_keys=True) + "\n").encode("utf-8")
+        valid_recon = (
+            json.dumps(
+                {
+                    "reconciles": {},
+                    "remaining_head": f"{TASK}-A",
+                    "selection_proof": {
+                        "base": "fixture",
+                        "selected_path": "reports/evidence/G0/a.json",
+                        "selector": "select_most_recent",
+                    },
+                    "supersedes": [],
+                },
+                indent=2,
+                sort_keys=True,
+            )
+            + "\n"
+        ).encode("utf-8")
+        defects: list[tuple[str, dict[str, object]]] = [
+            ("record-not-object", {"records": ["garbage", None, 7, []]}),
+            ("record-path", {"records": [{"path": None, "raw": second}]}),
+            ("record-raw", {"records": [{"path": "reports/evidence/G0/b.json", "raw": "not-bytes"}]}),
+            ("record-repeat", {"records": [
+                {"path": "reports/evidence/G0/a.json", "raw": _document(TASK, f"{TASK}-A")},
+                {"path": "reports/evidence/G0/a.json", "raw": second},
+            ]}),
+            ("manifest-not-object", {"manifests": ["garbage", None, 7, []]}),
+            ("manifest-path", {"manifests": [{"path": None, "raw": valid_manifest}]}),
+            ("manifest-raw", {"manifests": [{"path": manifest_path, "raw": "not-bytes"}]}),
+            ("manifest-repeat", {"manifests": [
+                {"path": "reports/evidence/G0/MANIFEST.json", "raw": b"{\n"},
+                {"path": "reports/evidence/G0/MANIFEST.json", "raw": valid_manifest},
+            ]}),
+            ("recon-not-object", {"reconciliations": ["garbage", None, 7, []]}),
+            ("recon-path", {"reconciliations": [{"path": None, "raw": b"{\n"}]}),
+            ("recon-raw", {"reconciliations": [{"path": self._RECON, "raw": "not-bytes"}]}),
+            ("recon-repeat", {"reconciliations": [
+                {"path": self._RECON, "raw": b"{\n"},
+                {"path": self._RECON, "raw": valid_recon},
+            ]}),
+        ]
+        for label, extra in defects:
+            with self.subTest(label=label):
+                graph = self._head_graph()
+                for key, nodes in extra.items():
+                    if label.endswith("-repeat") or label.endswith("-raw"):
+                        if key == "records" and label == "record-repeat":
+                            graph[key] = nodes
+                        elif key == "manifests" and label == "manifest-repeat":
+                            graph[key] = nodes
+                        else:
+                            current = list(graph[key])  # type: ignore[arg-type]
+                            current.extend(nodes)  # type: ignore[arg-type]
+                            graph[key] = current
+                    else:
+                        current = list(graph[key])  # type: ignore[arg-type]
+                        current.extend(nodes)  # type: ignore[arg-type]
+                        graph[key] = current
+                decision = self._select(graph)
+                e1 = decision["entries"]["E1"]
+                self.assertNotEqual("PASS", e1["status"], e1)
+                codes = self._codes(e1)
+                self.assertTrue(codes & {"UNREADABLE_JSON", "AMBIGUOUS_IDENTITY", "RECONCILIATION_ABSENT"}, e1)
+                if label == "record-raw":
+                    projected = decision["entries"]["E2"]["reports/evidence/G0/b.json"]
+                    self.assertIn("UNREADABLE_JSON", self._codes(projected), projected)
+                if label == "record-repeat":
+                    projected = decision["entries"]["E2"]["reports/evidence/G0/a.json"]
+                    self.assertIn("AMBIGUOUS_IDENTITY", self._codes(projected), projected)
+                if label == "manifest-raw":
+                    projected = decision["entries"]["E3"][manifest_path]
+                    self.assertNotEqual("PASS", projected["status"], projected)
+                    self.assertIn("UNREADABLE_JSON", self._codes(projected), projected)
+                if label == "manifest-repeat":
+                    projected = decision["entries"]["E3"]["reports/evidence/G0/MANIFEST.json"]
+                    self.assertNotEqual("PASS", projected["status"], projected)
+                if label == "recon-raw":
+                    self.assertIn("RECONCILIATION_ABSENT", codes, e1)
+                if label == "recon-repeat":
+                    self.assertTrue(codes & {"RECONCILIATION_ABSENT", "AMBIGUOUS_IDENTITY"}, e1)
+
+    def test_vf003_e3_listing_does_not_open_the_sibling_directory(self) -> None:
+        """E3 lists only the requested directory. The sibling manifest directory stays closed."""
+        task_foreign = "OCOR-DEV-0098"
+        records = (
+            Record("reports/evidence/G0/a.json", literal=_document(TASK, f"{TASK}-A")),
+            Record("reports/evidence/G0/sibling/foreign.json", literal=_document(task_foreign, f"{task_foreign}-F")),
+        )
+        manifest_path = "reports/evidence/G0/MANIFEST.json"
+        manifests = (
+            Manifest(manifest_path, (ManifestEntry("a.json", TASK), ManifestEntry("sibling/foreign.json", task_foreign))),
+            Manifest("reports/evidence/G0/sibling/MANIFEST.json", (ManifestEntry("foreign.json", task_foreign),)),
+        )
+        world = World((TASK, task_foreign), records, (), manifests)
+        module = self._module()
+
+        class Audited(module.Store):  # type: ignore[name-defined, misc]
+            def __init__(self, root: Path) -> None:
+                super().__init__(root, None)
+                self.reads: list[str] = []
+                self.file_calls: list[tuple[str, list[str]]] = []
+
+            def read(self, relative: str) -> bytes | None:
+                self.reads.append(relative)
+                return super().read(relative)
+
+            def files(self, prefix: str) -> list[str]:
+                found = super().files(prefix)
+                self.file_calls.append((prefix, list(found)))
+                return found
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            materialise(root, world)
+            store = Audited(root)
+            _arm_audit()
+            try:
+                status, findings, _heads = module.evaluate(store, "E3", None, manifest_path)
+            finally:
+                _disarm_audit()
+            scandir = [path for kind, path in _AUDIT_EVENTS if kind == "scandir" and str(root) in path]
+            opened = [path for kind, path in _AUDIT_EVENTS if kind == "open" and str(root) in path]
+        self.assertEqual("FAIL", status)
+        self.assertIn((task_foreign, "MANIFEST_MISSING"), self._pairs(findings))
+        self.assertEqual([manifest_path, "reports/evidence/G0/a.json"], store.reads)
+        self.assertFalse(any("sibling" in path for _prefix, found in store.file_calls for path in found), store.file_calls)
+        self.assertTrue(scandir, _AUDIT_EVENTS)
+        self.assertFalse(any(path.rstrip("/").endswith("reports/evidence/G0/sibling") for path in scandir), scandir)
+        relative_opens = [str(Path(path).relative_to(root)) for path in opened]
+        self.assertEqual([manifest_path, "reports/evidence/G0/a.json"], relative_opens)
+
+    def test_vf006_reconciled_canonical_identity_is_ambiguous(self) -> None:
+        """Two listed records that receive one canonical identity stay ambiguous after retirement."""
+        successor = _record("b.json", "B", "A")
+        explicit = _world((_record("a.json", "A"), _record("a2.json", "A"), successor))
+        for entry, focus in (("E1", None), ("E2", successor.path)):
+            with self.subTest(shape="explicit", entry=entry):
+                expected = evaluate(explicit, entry, focus)
+                self.assertIn("AMBIGUOUS_IDENTITY", {item.code for item in expected.findings})
+                self.assertEqual(expected, _production(explicit, entry, focus))
+        bare = Record(_path("h.json"), None)
+        recon = Reconciliation(TASK, "B", ("A",), ((bare.path, "A"),), successor.path)
+        reconciled = _world((_record("a.json", "A"), bare, successor), (recon,))
+        for entry, focus in (("E1", None), ("E2", successor.path)):
+            with self.subTest(shape="reconciled", entry=entry):
+                expected = evaluate(reconciled, entry, focus)
+                self.assertIn("AMBIGUOUS_IDENTITY", {item.code for item in expected.findings})
+                self.assertNotEqual("PASS", expected.status, expected)
+                self.assertEqual(expected, _production(reconciled, entry, focus))
+        left = Record(_path("h1.json"), None)
+        right = Record(_path("h2.json"), None)
+        head = _record("b.json", "B", "X")
+        both = Reconciliation(TASK, "B", ("X",), ((left.path, "X"), (right.path, "X")), head.path)
+        collapsed = _world((left, right, head), (both,))
+        bare_head = _record("b.json", "B")
+        listed = Reconciliation(TASK, "B", ("X",), ((left.path, "X"), (right.path, "X")), bare_head.path)
+        listed_only = _world((left, right, bare_head), (listed,))
+        for label, world, focus in (
+            ("two-keys", collapsed, head.path),
+            ("list-only", listed_only, bare_head.path),
+        ):
+            for entry, chosen in (("E1", None), ("E2", focus)):
+                with self.subTest(shape=label, entry=entry):
+                    expected = evaluate(world, entry, chosen)
+                    self.assertIn("AMBIGUOUS_IDENTITY", {item.code for item in expected.findings})
+                    self.assertEqual(expected, _production(world, entry, chosen))
+        alias = Record(_path("h.json"), None)
+        digest = f"{alias.path}@sha256:{_sha256(record_bytes(alias))}"
+        one = Reconciliation(TASK, "B", ("X",), ((alias.path, "X"), (digest, "X")), head.path)
+        single = _world((alias, head), (one,))
+        for entry, chosen in (("E1", None), ("E2", head.path)):
+            with self.subTest(shape="alias-keys", entry=entry):
+                expected = evaluate(single, entry, chosen)
+                self.assertEqual("PASS", expected.status, expected)
+                self.assertEqual(expected, _production(single, entry, chosen))
+
+    def _manifest_bytes(self, names: Sequence[str]) -> bytes:
+        body = {"artifacts": [{"path": name, "task_id": TASK} for name in names]}
+        return (json.dumps(body, indent=2, sort_keys=True) + "\n").encode("utf-8")
+
+    def test_vf007_one_acquisition_and_one_task_name(self) -> None:
+        """An explicit manifest is one projection. CLI, select_graph, and the oracle name the same task."""
+        module = self._module()
+        select = getattr(module, "select_graph", None)
+        self.assertTrue(callable(select))
+        old = _record("old.json", f"{TASK}-old")
+        nxt = _record("next.json", f"{TASK}-next", old.record_id)
+        for name in ("MANIFEST.json", "requested.manifest"):
+            with self.subTest(name=name, check="once"):
+                manifest_path = f"reports/evidence/G0/{name}"
+                graph = {
+                    "completed": [TASK],
+                    "manifests": [{"path": manifest_path, "raw": self._manifest_bytes(("old.json", "next.json"))}],
+                    "reconciliations": [],
+                    "records": [
+                        {"path": old.path, "raw": record_bytes(old)},
+                        {"path": nxt.path, "raw": record_bytes(nxt)},
+                    ],
+                }
+                reads: list[str] = []
+                original = module.Store.read
+
+                def counted(store: object, relative: str) -> bytes | None:
+                    reads.append(relative)
+                    return original(store, relative)  # type: ignore[misc]
+
+                module.Store.read = counted  # type: ignore[method-assign]
+                try:
+                    decision = select(graph)  # type: ignore[misc]
+                finally:
+                    module.Store.read = original  # type: ignore[method-assign]
+                repeated = {path: reads.count(path) for path in reads if reads.count(path) > 1}
+                self.assertEqual("PASS", decision["entries"]["E3"][manifest_path]["status"], decision)
+                self.assertEqual({}, repeated, reads)
+        record = Record("reports/evidence/G0/a.json", literal=_document(TASK, f"{TASK}-A"))
+        bad = Record("reports/evidence/G0/bad.json", unreadable=True, literal=b"{\n")
+        expected = frozenset({(TASK, "UNREADABLE_JSON")})
+        for name in ("MANIFEST.json", "requested.manifest"):
+            with self.subTest(name=name, check="task"):
+                manifest_path = f"reports/evidence/G0/{name}"
+                manifest = Manifest(manifest_path, (ManifestEntry("a.json", TASK), ManifestEntry("bad.json", TASK)))
+                world = World((TASK,), (record, bad), (), (manifest,))
+                oracle = evaluate(world, "E3", None, manifest_path)
+                self.assertEqual(expected, {(item.task_id, item.code) for item in oracle.findings})
+                with tempfile.TemporaryDirectory() as tmp:
+                    root = Path(tmp)
+                    materialise(root, world)
+                    completed = subprocess.run(
+                        [sys.executable, str(SCRIPT), "--root", str(root), "--manifest", manifest_path],
+                        cwd=root,
+                        text=True,
+                        capture_output=True,
+                        check=False,
+                    )
+                self.assertTrue(completed.stdout, completed.stderr[-500:])
+                payload = json.loads(completed.stdout)
+                self.assertEqual(expected, self._pairs(payload["findings"]))
+                graph = {
+                    "completed": [TASK],
+                    "manifests": [{"path": manifest_path, "raw": self._manifest_bytes(("a.json", "bad.json"))}],
+                    "reconciliations": [],
+                    "records": [
+                        {"path": record.path, "raw": record_bytes(record)},
+                        {"path": bad.path, "raw": record_bytes(bad)},
+                    ],
+                }
+                projected = self._select(graph)["entries"]["E3"][manifest_path]
+                self.assertEqual(expected, self._pairs(projected["findings"]))
+        missing = "reports/evidence/G0/absent.manifest"
+        absent = {
+            "completed": [TASK],
+            "manifests": [{"path": missing}],
+            "reconciliations": [],
+            "records": [{"path": record.path, "raw": record_bytes(record)}],
+        }
+        absent_world = World((TASK,), (record,), (), ())
+        oracle_absent = evaluate(absent_world, "E3", None, missing)
+        self.assertEqual(frozenset({("UNSCOPED", "UNREADABLE_JSON")}), {(item.task_id, item.code) for item in oracle_absent.findings})
+        projected_absent = self._select(absent)["entries"]["E3"][missing]
+        self.assertEqual({("UNSCOPED", "UNREADABLE_JSON")}, self._pairs(projected_absent["findings"]))
+
+    def test_outside_evidence_non_utf8_name_emits_json(self) -> None:
+        """A non-UTF-8 ``--record`` outside the perimeter is one UTF-8 JSON object."""
+        head = Record("reports/evidence/G0/a.json", literal=_document(TASK, f"{TASK}-A"))
+        world = World((TASK,), (head,), (), (Manifest("reports/evidence/G0/MANIFEST.json", (ManifestEntry("a.json", TASK),)),))
+        raw_name = bytes([0xFF]).decode("utf-8", "surrogateescape")
+        outside = f"reports/other/{raw_name}.json"
+        inside = f"reports/evidence/G0/{raw_name}.json"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            materialise(root, world)
+            _commit(root)
+            commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+
+            def invoke(record: str) -> subprocess.CompletedProcess[str]:
+                return subprocess.run(
+                    [sys.executable, str(SCRIPT), "--root", str(root), "--execution-commit", commit, "--record", record],
+                    cwd=root,
+                    text=True,
+                    capture_output=True,
+                    check=False,
+                )
+
+            control = invoke("reports/other/x.json")
+            payload = json.loads(control.stdout)
+            self.assertEqual(1, control.returncode)
+            self.assertEqual({("reports/other/x.json", "OUTSIDE_EVIDENCE")}, self._pairs(payload["findings"]))
+            broken = invoke(outside)
+            self.assertEqual(1, broken.returncode)
+            self.assertNotIn("Traceback", broken.stderr)
+            self.assertTrue(broken.stdout, broken.stderr[-500:])
+            broken.stdout.encode("utf-8")
+            emitted = json.loads(broken.stdout)
+            self.assertEqual("FAIL", emitted["status"])
+            self.assertIn("OUTSIDE_EVIDENCE", {item["code"] for item in emitted["findings"]})
+            self.assertNotIn("UNREADABLE_JSON", {item["code"] for item in emitted["findings"]})
+            held = invoke(inside)
+            held_payload = json.loads(held.stdout)
+            self.assertEqual(1, held.returncode)
+            self.assertEqual({(TASK, "UNREADABLE_JSON")}, self._pairs(held_payload["findings"]))
+
+    def test_non_bytes_outside_evidence_does_not_fail_e1(self) -> None:
+        """A non-bytes body outside ``reports/evidence`` is not an E1 evidence node."""
+        path = "reports/evidence-archive/x.json"
+        listed = self._head_graph()
+        records = list(listed["records"])  # type: ignore[arg-type]
+        records.append({"path": path, "raw": "not-bytes"})
+        listed["records"] = records
+        decision = self._select(listed)
+        e1 = decision["entries"]["E1"]
+        self.assertEqual("PASS", e1["status"], e1)
+        self.assertEqual({TASK: f"{TASK}-A"}, e1["validated_heads"])
+        projected = decision["entries"]["E2"][path]
+        self.assertEqual("FAIL", projected["status"])
+        self.assertEqual({(path, "OUTSIDE_EVIDENCE")}, self._pairs(projected["findings"]))
 
 
 if __name__ == "__main__":
