@@ -1,6 +1,7 @@
 # OCOR-DEV-REM-0068-VERIFICATION-NO-GO
 
-Stato: `OPEN_PO_DECISION_REQUIRED`.
+Stato: `DECIDED_BY_PO`.
+Disposition: opzione 1 di `OCOR-DEV-REM-0068-VERIFICATION-NO-GO (2026-11-29)`, decisa per conto del PO, modello `claude-fable-5-2`, effort max. La pubblicazione `0005d21e8cd0317a6cf7159d86217a5f8db4c91a` non applicava alcuna opzione. Questo commit registra la decisione. Il RED è `daba3ac48de98f349553980a6de8063088619f08`. Lo script di produzione non è ancora modificato. Claim invariati.
 Livello: normativo. La questione chiede di modificare frasi già adottate che vietano un altro ciclo dopo il `NO_GO` della verifica. Nessun nuovo `DEC-*`.
 Head di `origin/main` alla pubblicazione: `1c0a4be6ed83c5659f0e4392669e880830510be9`.
 Candidato: branch `governed/ocor-dev-rem-0068-current-head`, HEAD `0f436d27ecb29b00f2c14efb03e3421032c3e88d`, merge-base con `origin/main` `23e6b62c36627de91cb85329b9a1164f3219cd53`. Il commit di codice della campagna è `8cce7588101cd988101ffd1edbd9358eb2dd1710`. Fra i due commit cambia soltanto `reports/assurance/OCOR-DEV-REM-0068-RCCAD/OCOR-DEV-REM-0068.json`. Questa pubblicazione non aggiunge commit su quel branch, non lo mergia e non ne apre la pull request.
