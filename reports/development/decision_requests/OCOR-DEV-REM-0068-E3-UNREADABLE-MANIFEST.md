@@ -1,6 +1,7 @@
 # OCOR-DEV-REM-0068-E3-UNREADABLE-MANIFEST
 
-Stato: `OPEN_PO_DECISION_REQUIRED`.
+Stato: `CLOSED_WITHOUT_ADOPTED_OPTION`.
+Disposition: rinviata per riformulazione, modello gpt-6.2-astra, effort ultra. Nessuna opzione è adottata. Il file pubblicato a `f640c901c275322135e9e6faa6e174113838b5d0` resta sha256 `e83fbd80ad45e1789b33ca6b966f0ecc7f6afd1570d2745bfbed849a4b576129`. La richiesta successiva è `OCOR-DEV-REM-0068-E3-UNREADABLE-MANIFEST-REFORMULATION`, commit `86690dcf620dc3baba93a648b5e4c286feeb41f5`, sha256 `4552339c545edfe3aedc7dcd61dd7905135ef837b51085e33caafcca310078ee`, branch `governed/decision-request-ocor-dev-rem-0068-e3-unreadable-manifest-reformulation`, senza pull request. Nessuna sua opzione è applicata. Non si aggiunge un commit sul branch `governed/ocor-dev-rem-0068-current-head`. Non si avvia la campagna. Claim invariati. Questo branch non si integra.
 Livello: normativo. La questione tocca un criterio di accettazione del gate della testa corrente e una frase dell'opzione 1 già adottata di `OCOR-DEV-REM-0068-CLOSURE-NO-GO (2026-11-28)`. Nessun nuovo `DEC-*`.
 Head di `origin/main` alla pubblicazione: `b668d36e4a66da30b8411f88b6b66e2bd23cb2ea`.
 Candidato: branch `governed/ocor-dev-rem-0068-current-head`, base `23e6b62c36627de91cb85329b9a1164f3219cd53`. Il RED è `ada3d51679895cae7105f9cb194a0c60f08ae000`. Il GREEN è `c465bda69618409547f285dbc0f6d939d91ac566`. Il commit successivo, solo sul modulo di test, è `b2e3bc51e1f99b189aaef84c4e9c02b6df24b79c`. Questa pubblicazione non aggiunge commit su quel branch, non lo mergia e non ne apre la pull request.
