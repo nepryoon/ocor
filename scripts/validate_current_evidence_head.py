@@ -1448,9 +1448,10 @@ def _directory_records(
     """JSON records in one directory. The listing is that directory and nothing above it.
 
     ``store.read`` opens a JSON body only when ``allowed`` is None or contains the
-    path. None keeps the directory for an unreadable manifest, which names no
-    members. A readable manifest passes the paths it lists, so an unlisted JSON
-    name stays visible and its body stays closed.
+    path. None loads every JSON body in the directory. An unreadable or absent
+    manifest passes an empty set, so no directory body is opened. A readable
+    manifest passes the paths it lists, so an unlisted JSON name stays visible
+    and its body stays closed.
     """
     listing = store.files(directory)
     records: list[Rec] = []
@@ -1472,12 +1473,12 @@ def _directory_records(
 
 
 def _acquire_e3(store: Store, manifest_path: str) -> Snapshot:
-    """E3 opens the requested manifest and the members it lists.
+    """E3 opens the requested manifest and the members a readable manifest lists.
 
     It does not open ``EXECUTION_STATE.json`` and it does not list another gate.
     The directory listing may see an unlisted JSON name. That name is not read.
-    An unreadable manifest names no members, so the directory JSON stays loaded
-    and the unreadable finding keeps the task those records name.
+    An unreadable or absent manifest names no members and opens no directory JSON.
+    The finding is ``UNREADABLE_JSON`` on ``UNSCOPED``.
     """
     directory = str(Path(manifest_path).parent) if manifest_path else "reports/evidence"
     raw = store.read(manifest_path) if manifest_path else None
@@ -1485,9 +1486,8 @@ def _acquire_e3(store: Store, manifest_path: str) -> Snapshot:
         manifests = [Manifest(manifest_path, (), True)]
     else:
         manifests = [_manifest_from_bytes(manifest_path, raw)]
-    allowed: set[str] | None = None
+    allowed: set[str] | None = set()
     if manifests and all(not item.unreadable for item in manifests):
-        allowed = set()
         for manifest in manifests:
             allowed.update(_listed_member_paths(manifest))
     records, files = _directory_records(store, directory, "UNSCOPED", allowed)
@@ -1523,7 +1523,8 @@ def _narrow_e3(snapshot: Snapshot, manifest_path: str) -> Snapshot:
 
     A readable manifest drops records it does not list. Their names stay in the
     file set, so the unread name is MANIFEST_UNLISTED and the body is not a
-    finding. An unreadable manifest keeps the directory records.
+    finding. An unreadable or absent manifest names no members, so this
+    projection keeps no directory record and does not take that record's task.
     """
     directory = str(Path(manifest_path).parent)
     records = [record for record in snapshot.records if str(Path(record.path).parent) == directory]
@@ -1536,6 +1537,8 @@ def _narrow_e3(snapshot: Snapshot, manifest_path: str) -> Snapshot:
         for manifest in manifests:
             allowed.update(_listed_member_paths(manifest))
         records = [record for record in records if record.path in allowed]
+    else:
+        records = []
     return Snapshot([], records, manifests, {}, files, {})
 
 

@@ -13,6 +13,9 @@ findings, including the paths E3 actually reads. The oracle stays on the
 standard library and does not import production.
 OCOR-DEV-REM-0068-CLOSURE-NO-GO (2026-11-28) option 1 keeps those tests and
 limits ``_e3_reads`` to the requested manifest and the members it lists.
+OCOR-DEV-REM-0068-E3-UNREADABLE-MANIFEST-REFORMULATION (2026-11-29) option 1
+moves cell (17, E3) to ``UNREADABLE_JSON`` on ``UNSCOPED``: an unreadable or
+absent manifest opens no directory JSON.
 
 Contract: reports/assurance/OCOR-DEV-REM-0068-RCCAD/README.md, including
 OCOR-DEV-REM-0068-PIN-INVENTORY (2026-11-27).
@@ -412,15 +415,16 @@ def _with_records(world: World, records: tuple[Record, ...]) -> World:
 
 
 def _e3_reads(world: World, manifest_path: str) -> frozenset[str]:
-    """Paths E3 may open: the requested manifest and the members it lists.
+    """Paths E3 may open: the requested manifest and the members a readable manifest lists.
 
-    A JSON name in the same directory that the manifest does not list is not a
-    read. A file of another gate is not a member of this manifest.
+    An unreadable or absent manifest names no members, so E3 opens only that
+    manifest. A JSON name the manifest does not list is not a read. A file of
+    another gate is not a member of this manifest.
     """
     directory = str(Path(manifest_path).parent)
     reads = {manifest_path}
     manifest = next((item for item in world.manifests if item.relative_path == manifest_path), None)
-    if manifest is None:
+    if manifest is None or manifest.unreadable:
         return frozenset(reads)
     for item in manifest.entries:
         if isinstance(item.path, str) and item.path:
@@ -615,10 +619,10 @@ def _manifest_outcome(world: World, entry: str, manifest_path: str | None) -> Ou
     if manifest_path is not None:
         manifests = tuple(item for item in manifests if item.relative_path == manifest_path)
         if not manifests:
-            findings.add(Finding(TASK, "UNREADABLE_JSON", entry))
+            findings.add(Finding("UNSCOPED" if entry == "E3" else TASK, "UNREADABLE_JSON", entry))
     for manifest in manifests:
         if manifest.unreadable or manifest.reject:
-            findings.add(Finding(TASK, "UNREADABLE_JSON", entry))
+            findings.add(Finding("UNSCOPED" if entry == "E3" else TASK, "UNREADABLE_JSON", entry))
             continue
         listed: set[str] = set()
         directory = str(Path(manifest.relative_path).parent)
@@ -2972,6 +2976,129 @@ class ClosureNoGoOption1Tests(unittest.TestCase):
             produced = self._payload(completed)
             self.assertEqual("FAIL", produced["status"])
             self.assertEqual(["UNREADABLE_JSON"], sorted({item["code"] for item in produced["findings"]}))  # type: ignore[index]
+
+
+class E3UnreadableManifestReformulationTests(unittest.TestCase):
+    """Option 1 of OCOR-DEV-REM-0068-E3-UNREADABLE-MANIFEST-REFORMULATION (2026-11-29).
+
+    Cell (17, E3) is ``UNREADABLE_JSON`` on ``UNSCOPED``. Cell (17, E1) stays on
+    the task. An unreadable or absent manifest opens no directory JSON.
+    """
+
+    _module = RedesignOption1Tests._module
+    _select = ClosureOption1Tests._select
+
+    def _pairs(self, findings: object) -> set[tuple[str, str]]:
+        self.assertIsInstance(findings, list)
+        return {(str(item["task_id"]), str(item["code"])) for item in findings}  # type: ignore[index]
+
+    def _audit(self, world: World, manifest_path: str) -> tuple[str, list[dict[str, str]], list[str]]:
+        module = self._module()
+
+        class Audited(module.Store):  # type: ignore[name-defined, misc]
+            def __init__(self, root: Path) -> None:
+                super().__init__(root, None)
+                self.reads: list[str] = []
+
+            def read(self, relative: str) -> bytes | None:
+                self.reads.append(relative)
+                return super().read(relative)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            materialise(root, world)
+            store = Audited(root)
+            status, findings, _heads = module.evaluate(store, "E3", None, manifest_path)
+            return status, findings, list(store.reads)
+
+    def test_cell_17_e3_is_unreadable_json_on_unscoped(self) -> None:
+        """CLI, select_graph, and the oracle name UNSCOPED. The open audit skips head.json."""
+        world, _focus = world_for(17, "E3")
+        manifest_path = world.manifests[0].relative_path
+        head = _path("head.json")
+        state = "reports/development/EXECUTION_STATE.json"
+        oracle = evaluate(world, "E3", None, manifest_path)
+        expected = frozenset({("UNSCOPED", "UNREADABLE_JSON")})
+        self.assertEqual(expected, {(item.task_id, item.code) for item in oracle.findings})
+        self.assertEqual(oracle, _production(world, "E3"))
+        status, findings, reads = self._audit(world, manifest_path)
+        self.assertEqual("FAIL", status)
+        self.assertEqual(expected, self._pairs(findings))
+        self.assertEqual([manifest_path], reads)
+        self.assertNotIn(head, reads)
+        self.assertNotIn(state, reads)
+        self.assertEqual(_e3_reads(world, manifest_path), frozenset(reads))
+        graph = {
+            "completed": list(world.completed),
+            "manifests": [{"path": manifest_path, "raw": b"{\n"}],
+            "reconciliations": [],
+            "records": [{"path": record.path, "raw": record_bytes(record)} for record in world.records],
+        }
+        projected = self._select(graph)["entries"]["E3"][manifest_path]  # type: ignore[index]
+        self.assertEqual("FAIL", projected["status"])
+        self.assertEqual(expected, self._pairs(projected["findings"]))
+
+    def test_cell_17_e1_stays_unreadable_json_on_the_task(self) -> None:
+        """The unlisted unreadable JSON stays UNREADABLE_JSON on the task."""
+        world, focus = world_for(17, "E1")
+        self.assertTrue(any(record.unreadable and record.path == focus for record in world.records))
+        oracle = evaluate(world, "E1")
+        self.assertEqual(frozenset({(TASK, "UNREADABLE_JSON")}), {(item.task_id, item.code) for item in oracle.findings})
+        self.assertEqual(oracle, _production(world, "E1"))
+
+    def test_absent_manifest_opens_no_directory_json(self) -> None:
+        """An absent manifest is UNREADABLE_JSON on UNSCOPED and does not open head.json."""
+        head = _record("head.json", f"{TASK}-head")
+        world = _world((head,))
+        missing = "reports/evidence/G0/ABSENT.json"
+        state = "reports/development/EXECUTION_STATE.json"
+        oracle = evaluate(world, "E3", None, missing)
+        expected = frozenset({("UNSCOPED", "UNREADABLE_JSON")})
+        self.assertEqual(expected, {(item.task_id, item.code) for item in oracle.findings})
+        status, findings, reads = self._audit(world, missing)
+        self.assertEqual("FAIL", status)
+        self.assertEqual(expected, self._pairs(findings))
+        self.assertEqual([missing], reads)
+        self.assertNotIn(head.path, reads)
+        self.assertNotIn(state, reads)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            materialise(root, world)
+            completed = subprocess.run(
+                [sys.executable, str(SCRIPT), "--root", str(root), "--manifest", missing],
+                cwd=root,
+                text=True,
+                capture_output=True,
+                check=False,
+            )
+        self.assertEqual(1, completed.returncode, completed.stderr[-800:])
+        payload = json.loads(completed.stdout)
+        self.assertEqual(expected, self._pairs(payload["findings"]))
+        graph = {
+            "completed": list(world.completed),
+            "manifests": [{"path": missing}],
+            "reconciliations": [],
+            "records": [{"path": head.path, "raw": record_bytes(head)}],
+        }
+        projected = self._select(graph)["entries"]["E3"][missing]  # type: ignore[index]
+        self.assertEqual(expected, self._pairs(projected["findings"]))
+
+    def test_reading_the_directory_again_names_the_record_task(self) -> None:
+        """Restoring ``allowed is None`` names OCOR-DEV-0099 and disagrees with the oracle."""
+        world, _focus = world_for(17, "E3")
+        manifest_path = world.manifests[0].relative_path
+        oracle = evaluate(world, "E3", None, manifest_path)
+        source = SCRIPT.read_text(encoding="utf-8")
+        original = "    allowed: set[str] | None = set()\n"
+        restored = "    allowed: set[str] | None = None\n"
+        self.assertEqual(1, source.count(original))
+        mutated = source.replace(original, restored, 1)
+        with tempfile.TemporaryDirectory() as tmp:
+            script = Path(tmp) / "validate_current_evidence_head.py"
+            script.write_text(mutated, encoding="utf-8")
+            produced = _production(world, "E3", None, script)
+        self.assertEqual(frozenset({(TASK, "UNREADABLE_JSON")}), {(item.task_id, item.code) for item in produced.findings})
+        self.assertNotEqual(oracle, produced)
 
 
 if __name__ == "__main__":
