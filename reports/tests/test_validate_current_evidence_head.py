@@ -577,23 +577,36 @@ def _graph(world: World, entry: str, focus: str | None, task_id: str = TASK) -> 
 
 
 def _cyclic(edges: Mapping[str, set[str]]) -> bool:
-    visiting: set[str] = set()
-    visited: set[str] = set()
+    """True when a supersedes arc returns to an identity already on the path.
 
-    def walk(node: str) -> bool:
-        if node in visiting:
-            return True
-        if node in visited:
-            return False
-        visiting.add(node)
-        for target in edges.get(node, ()):
-            if walk(target):
+    The search uses an explicit stack. A chain longer than the interpreter
+    limit does not raise RecursionError. A neighbour on the stack is a cycle.
+    Starts are the keys of ``edges``, the same nodes the previous walk started.
+    """
+    white = 0
+    gray = 1
+    black = 2
+    color: dict[str, int] = {}
+    for start in list(edges):
+        if color.get(start, white) != white:
+            continue
+        pending: list[tuple[str, object]] = [(start, iter(edges.get(start, ())))]
+        color[start] = gray
+        while pending:
+            node, children = pending[-1]
+            try:
+                target = next(children)  # type: ignore[arg-type]
+            except StopIteration:
+                color[node] = black
+                pending.pop()
+                continue
+            state = color.get(target, white)
+            if state == gray:
                 return True
-        visiting.remove(node)
-        visited.add(node)
-        return False
-
-    return any(walk(node) for node in list(edges))
+            if state == white:
+                color[target] = gray
+                pending.append((target, iter(edges.get(target, ()))))
+    return False
 
 
 def _manifest_outcome(world: World, entry: str, manifest_path: str | None) -> Outcome:
@@ -624,6 +637,12 @@ def _manifest_outcome(world: World, entry: str, manifest_path: str | None) -> Ou
                 findings.add(Finding(str(item.task_id), "MANIFEST_MISSING", entry))
         for record in world.records:
             if str(Path(record.path).parent) != directory:
+                continue
+            # A readable manifest's E3 projection does not open an unlisted body.
+            # The name is MANIFEST_UNLISTED. E1 still inspects that body, so an
+            # unlisted rejected document stays UNREADABLE_JSON on E1.
+            if entry == "E3" and Path(record.path).name not in listed:
+                findings.add(Finding(TASK, "MANIFEST_UNLISTED", entry))
                 continue
             if _rejected(record):
                 findings.add(Finding(TASK, "UNREADABLE_JSON", entry))
@@ -2491,6 +2510,7 @@ class ClosureNoGoOption1Tests(unittest.TestCase):
     _completed = RedesignOption1Tests._completed
     _payload = RedesignOption1Tests._payload
     _select = ClosureOption1Tests._select
+    _graph = ClosureOption1Tests._graph
 
     def test_reverse_traceability_names_only_br_003(self) -> None:
         """The module names BR-003 and no other requirement. The link is not a product case."""
@@ -2659,6 +2679,300 @@ class ClosureNoGoOption1Tests(unittest.TestCase):
                 self.assertEqual("FAIL", entry["status"])
                 self.assertEqual(["UNREADABLE_JSON"], [item["code"] for item in entry["findings"]])
                 self.assertNotIn("RecursionError", json.dumps(decision))
+
+    def _finding_pairs(self, findings: object) -> set[tuple[str, str]]:
+        self.assertIsInstance(findings, list)
+        return {(str(item["task_id"]), str(item["code"])) for item in findings}  # type: ignore[index]
+
+    def _e3_pairs(self, world: World, manifest_path: str) -> tuple[set[tuple[str, str]], set[tuple[str, str]], set[tuple[str, str]]]:
+        """Oracle, CLI, and select_graph pairs for one readable E3 manifest."""
+        self.assertEqual(manifest_path, world.manifests[0].relative_path)
+        oracle = evaluate(world, "E3", None, manifest_path)
+        oracle_pairs = {(item.task_id, item.code) for item in oracle.findings}
+        produced = self._payload(self._completed(world, "E3"))
+        cli_pairs = self._finding_pairs(produced["findings"])
+        pure = self._select(self._graph(world))["entries"]["E3"][manifest_path]  # type: ignore[index]
+        pure_pairs = self._finding_pairs(pure["findings"])  # type: ignore[index]
+        return oracle_pairs, cli_pairs, pure_pairs
+
+    def test_readable_manifest_e3_ignores_unlisted_bodies(self) -> None:
+        """A readable manifest yields MANIFEST_UNLISTED from the name, not the body.
+
+        The unlisted file may be unreadable, readable and of this task, or readable
+        and of another task. State present and state absent share the E3 outcome.
+        CLI, select_graph, and the oracle name the listed task. This is not a new cell.
+        """
+        listed = _record("head.json", f"{TASK}-head")
+        manifest_path = f"reports/evidence/{GATE}/MANIFEST.json"
+        other = "OCOR-DEV-0097"
+        bodies = {
+            "unreadable": Record(_path("unlisted.json"), unreadable=True),
+            "same-task": _record("unlisted.json", f"{TASK}-extra"),
+            "other-task": Record(_path("unlisted.json"), literal=_document(other, f"{other}-A")),
+        }
+        for state_missing in (False, True):
+            for name, hidden in bodies.items():
+                world = _world((listed, hidden), manifest=_manifest_for(("head.json",)))
+                world = World(
+                    world.completed,
+                    world.records,
+                    world.reconciliations,
+                    world.manifests,
+                    state_missing=state_missing,
+                )
+                with self.subTest(state_missing=state_missing, body=name):
+                    oracle_pairs, cli_pairs, pure_pairs = self._e3_pairs(world, manifest_path)
+                    expected = {(TASK, "MANIFEST_UNLISTED")}
+                    self.assertEqual(expected, oracle_pairs)
+                    self.assertEqual(oracle_pairs, cli_pairs)
+                    self.assertEqual(oracle_pairs, pure_pairs)
+                    self.assertNotIn((TASK, "UNREADABLE_JSON"), pure_pairs)
+                    self.assertNotIn((other, "MANIFEST_UNLISTED"), pure_pairs)
+
+    def _linear_chain(self, count: int, *, head_first: bool) -> World:
+        """``count`` records. ``H0000`` supersedes ``H0001``. Every record has ``record_id``.
+
+        Head-first names sort the head first. Reverse names sort the head last.
+        """
+        records: list[Record] = []
+        names: list[str] = []
+        for index in range(count):
+            record_id = f"H{index:04d}"
+            supersedes = f"H{index + 1:04d}" if index + 1 < count else None
+            slot = index if head_first else count - 1 - index
+            name = f"r{slot:04d}.json"
+            records.append(_record(name, record_id, supersedes))
+            names.append(name)
+        return _world(records, manifest=_manifest_for(tuple(names)))
+
+    def test_linear_chain_past_the_interpreter_limit_has_one_head(self) -> None:
+        """A valid chain of 1200 records PASSes in both name orders.
+
+        The head-first order used to raise RecursionError from the cycle walk.
+        The oracle, select_graph, and the CLI each return one head, ``H0000``.
+        The completed-set depth test is a different document and is unchanged.
+        Mutating ``check_cycle`` to return nothing still disagrees with the oracle
+        on the two-record cycle; that proof stays in the existing mutation test.
+        """
+        count = 1200
+        for head_first in (True, False):
+            world = self._linear_chain(count, head_first=head_first)
+            with self.subTest(head_first=head_first, entry="oracle"):
+                outcome = evaluate(world, "E1")
+                self.assertEqual("PASS", outcome.status)
+                self.assertEqual(((TASK, "H0000"),), outcome.validated_heads)
+                self.assertFalse(any(item.code == "CYCLE" for item in outcome.findings))
+            with self.subTest(head_first=head_first, entry="select_graph"):
+                try:
+                    decision = self._select(self._graph(world))
+                except RecursionError as exc:
+                    self.fail(f"select_graph propagated RecursionError: {exc}")
+                entry = decision["entries"]["E1"]  # type: ignore[index]
+                self.assertEqual("PASS", entry["status"])
+                self.assertEqual({TASK: "H0000"}, entry["validated_heads"])
+                self.assertNotIn("RecursionError", json.dumps(decision))
+            with self.subTest(head_first=head_first, entry="CLI"):
+                completed = self._completed(world, "E1")
+                self.assertEqual(0, completed.returncode, completed.stderr[-800:])
+                self.assertNotIn("Traceback", completed.stderr)
+                self.assertNotIn("RecursionError", completed.stderr)
+                produced = self._payload(completed)
+                self.assertEqual("PASS", produced["status"])
+                self.assertEqual({TASK: "H0000"}, produced["validated_heads"])
+
+    def test_surrogate_pair_in_a_rejected_task_id_is_kept(self) -> None:
+        """A JSON surrogate pair is one task id. A non-JSON hex escape is not.
+
+        Depth 12 with the default ASCII escapes used to drop the root task.
+        E2 on the readable sibling and on the rejected record then failed closed
+        only for the UTF-8 spelling. Both spellings name the same task. The other
+        completed task stays PASS.
+        """
+        focus = "OCOR-DEV-0096\U0001F600"
+        other = "OCOR-DEV-0097"
+        rejected_path = "reports/evidence/G0/rejected.json"
+        sibling_path = "reports/evidence/G0/sibling.json"
+        other_path = "reports/evidence/G1/other.json"
+        sibling = (
+            json.dumps({"record_id": f"{focus}-ok", "task_id": focus}, ensure_ascii=False, sort_keys=True) + "\n"
+        ).encode("utf-8")
+        manifests = (
+            Manifest(
+                "reports/evidence/G0/MANIFEST.json",
+                (ManifestEntry("rejected.json", focus), ManifestEntry("sibling.json", focus)),
+            ),
+            Manifest("reports/evidence/G1/MANIFEST.json", (ManifestEntry("other.json", other),)),
+        )
+        for ensure_ascii in (True, False):
+            inner: object = "x"
+            for _ in range(11):
+                inner = {"k": inner}
+            payload = {"nest": inner, "record_id": f"{focus}-rejected", "task_id": focus}
+            self.assertEqual(12, json_depth(payload))
+            rejected = (json.dumps(payload, ensure_ascii=ensure_ascii, sort_keys=True) + "\n").encode("utf-8")
+            world = World(
+                (focus, other),
+                (
+                    Record(rejected_path, literal=rejected),
+                    Record(sibling_path, literal=sibling),
+                    Record(other_path, literal=_document(other, f"{other}-A")),
+                ),
+                (),
+                manifests,
+            )
+            for label, path in (("rejected", rejected_path), ("sibling", sibling_path)):
+                with self.subTest(ensure_ascii=ensure_ascii, record=label):
+                    completed = self._completed(world, "E2", path)
+                    self.assertEqual(1, completed.returncode, completed.stdout)
+                    produced = self._payload(completed)
+                    self.assertEqual("FAIL", produced["status"])
+                    unreadable = {
+                        str(item["task_id"])
+                        for item in produced["findings"]  # type: ignore[index]
+                        if item["code"] == "UNREADABLE_JSON"
+                    }
+                    self.assertEqual({focus}, unreadable, produced)
+                    self.assertNotIn("UNSCOPED", unreadable)
+                    self.assertNotEqual("PASS", produced["status"])
+            with self.subTest(ensure_ascii=ensure_ascii, record="other-task"):
+                completed = self._completed(world, "E2", other_path)
+                self.assertEqual(0, completed.returncode, completed.stdout)
+                produced = self._payload(completed)
+                self.assertEqual("PASS", produced["status"], produced)
+                self.assertEqual({other: f"{other}-A"}, produced["validated_heads"])
+        module = self._module()
+        kept = module._top_level_task_id(b'{"score": NaN, "task_id": "\\ud83d\\ude00"}\n')
+        self.assertEqual("\U0001F600", kept)
+        self.assertIsNone(module._top_level_task_id(b'{"score": NaN, "task_id": "\\u+041"}\n'))
+        self.assertIsNone(module._top_level_task_id(b'{"score": NaN, "task_id": "\\u1_ab"}\n'))
+
+    def test_null_and_bool_type_rejection_keeps_the_root_task(self) -> None:
+        """Null and bool are not strings. The root task stays. This does not loosen the int cases."""
+        focus_task = "OCOR-DEV-0096"
+        other = "OCOR-DEV-0097"
+        cases = (
+            ("record-id-null", {"record_id": None, "task_id": focus_task}),
+            ("record-id-bool", {"record_id": True, "task_id": focus_task}),
+            ("supersedes-null", {"record_id": f"{focus_task}-B", "supersedes": None, "task_id": focus_task}),
+            ("supersedes-bool", {"record_id": f"{focus_task}-B", "supersedes": False, "task_id": focus_task}),
+            ("commit-null", {"commit": None, "record_id": f"{focus_task}-B", "task_id": focus_task}),
+            ("commit-bool", {"commit": True, "record_id": f"{focus_task}-B", "task_id": focus_task}),
+        )
+        for name, payload in cases:
+            raw = (json.dumps(payload, sort_keys=True) + "\n").encode("utf-8")
+            world, rejected_path, readable_path = self._type_rejection_world(raw)
+            with self.subTest(case=name, record="rejected"):
+                completed = self._completed(world, "E2", rejected_path)
+                self.assertEqual(1, completed.returncode, completed.stdout)
+                produced = self._payload(completed)
+                self.assertEqual("FAIL", produced["status"])
+                unreadable = {
+                    str(item["task_id"])
+                    for item in produced["findings"]  # type: ignore[index]
+                    if item["code"] == "UNREADABLE_JSON"
+                }
+                self.assertEqual({focus_task}, unreadable, produced)
+            with self.subTest(case=name, record="other-task"):
+                completed = self._completed(world, "E2", readable_path)
+                self.assertEqual(0, completed.returncode, completed.stdout)
+                produced = self._payload(completed)
+                self.assertEqual("PASS", produced["status"], produced)
+
+    def test_oserror_on_read_or_list_emits_json(self) -> None:
+        """Permission errors and a missing git binary are absent reads, not tracebacks.
+
+        A mode-000 file that the directory listing still names stays an unreadable
+        record. The state file in that mode is UNREADABLE_JSON for UNSCOPED. E2 with
+        git absent from PATH returns JSON. Root ignores mode 000, so that part skips.
+        """
+        head = _record("head.json", f"{TASK}-head")
+        world = _world((head,), manifest=_manifest_for(("head.json",)))
+        manifest_path = world.manifests[0].relative_path
+        if os.geteuid() != 0:
+            module = self._module()
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                materialise(root, world)
+                record_path = root / head.path
+                record_path.chmod(0)
+                try:
+                    store = module.Store(root, None)
+                    self.assertIsNone(store.read(head.path))
+                    self.assertIn(head.path, store.files("reports/evidence"))
+                    for args in (
+                        ["--root", str(root)],
+                        ["--root", str(root), "--manifest", manifest_path],
+                    ):
+                        with self.subTest(mode="record", args=args[-1]):
+                            completed = subprocess.run(
+                                [sys.executable, str(SCRIPT), *args],
+                                cwd=root,
+                                text=True,
+                                capture_output=True,
+                                check=False,
+                            )
+                            self.assertNotIn("Traceback", completed.stderr)
+                            self.assertNotIn("PermissionError", completed.stderr)
+                            produced = self._payload(completed)
+                            self.assertEqual("FAIL", produced["status"])
+                            self.assertIn("UNREADABLE_JSON", {item["code"] for item in produced["findings"]})  # type: ignore[index]
+                            self.assertNotEqual("PASS", produced["status"])
+                finally:
+                    record_path.chmod(0o644)
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                materialise(root, world)
+                state = root / "reports" / "development" / "EXECUTION_STATE.json"
+                state.chmod(0)
+                try:
+                    completed = subprocess.run(
+                        [sys.executable, str(SCRIPT), "--root", str(root)],
+                        cwd=root,
+                        text=True,
+                        capture_output=True,
+                        check=False,
+                    )
+                    self.assertNotIn("Traceback", completed.stderr)
+                    self.assertNotIn("PermissionError", completed.stderr)
+                    produced = self._payload(completed)
+                    self.assertEqual("FAIL", produced["status"])
+                    unreadable = {
+                        str(item["task_id"])
+                        for item in produced["findings"]  # type: ignore[index]
+                        if item["code"] == "UNREADABLE_JSON"
+                    }
+                    self.assertEqual({"UNSCOPED"}, unreadable, produced)
+                finally:
+                    state.chmod(0o644)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            materialise(root, world)
+            _commit(root)
+            commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+            env = dict(os.environ)
+            env["PATH"] = "/nonexistent"
+            completed = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPT),
+                    "--root",
+                    str(root),
+                    "--execution-commit",
+                    commit,
+                    "--record",
+                    head.path,
+                ],
+                cwd=root,
+                text=True,
+                capture_output=True,
+                check=False,
+                env=env,
+            )
+            self.assertNotIn("Traceback", completed.stderr)
+            self.assertNotIn("FileNotFoundError", completed.stderr)
+            produced = self._payload(completed)
+            self.assertEqual("FAIL", produced["status"])
+            self.assertEqual(["UNREADABLE_JSON"], sorted({item["code"] for item in produced["findings"]}))  # type: ignore[index]
 
 
 if __name__ == "__main__":
