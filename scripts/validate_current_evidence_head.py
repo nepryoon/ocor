@@ -2259,21 +2259,21 @@ def select_graph(graph: object) -> dict[str, Any]:
     by_record: dict[str, dict[str, object]] = {}
     for path in record_paths:
         status, findings, heads = _decide(snapshot, "E2", path, None)
-        path_tasks: set[str] = set()
+        record_tasks: set[str] = set()
         own_unreadable = False
         for kind, node_path, body in presented:
             if node_path != path or kind == "manifest":
                 continue
-            path_tasks |= _tasks_of_body(kind, path, body)
+            record_tasks |= _tasks_of_body(kind, path, body)
             if _presented_unreadable(body):
                 own_unreadable = True
         task_id = task_for(path)
         # E2 is the head property of this record's task. A manifest collision
         # and a disjoint task do not add a code to this projection.
-        if path in e2_collision_paths or bool(path_tasks & e2_ambiguous_tasks) or task_id in e2_ambiguous_tasks:
+        if path in e2_collision_paths or bool(record_tasks & e2_ambiguous_tasks) or task_id in e2_ambiguous_tasks:
             stamped_findings = list(findings)
             stamped_findings.append(_finding(task_id, "AMBIGUOUS_IDENTITY", "E2"))
-            if own_unreadable or task_id in e2_unreadable_tasks or bool(path_tasks & e2_unreadable_tasks):
+            if own_unreadable or task_id in e2_unreadable_tasks or bool(record_tasks & e2_unreadable_tasks):
                 stamped_findings.append(_finding(task_id, "UNREADABLE_JSON", "E2"))
             status, findings, heads = "FAIL", _dedupe(stamped_findings), {}
         by_record[path] = _pack(status, findings, heads)
