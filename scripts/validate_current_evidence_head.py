@@ -542,6 +542,17 @@ def _is_evidence_path(relative: str) -> bool:
     return len(parts) >= 3 and parts[0] == "reports" and parts[1] == "evidence"
 
 
+def _e2_collision_admitted(path: str) -> bool:
+    """E2 receives a collision from an evidence record or the exact reconciliation directory.
+
+    A path outside both is not an input, even when the file stem names a task.
+    """
+    normalised = _posix_norm(path)
+    if _is_evidence_path(normalised):
+        return True
+    return _path_parent(normalised) == RECON_DIR
+
+
 def _posix_norm(path: str) -> str:
     """Lexical repository path. ``.``, ``..`` and repeated separators collapse.
 
@@ -998,17 +1009,20 @@ def check_manifest_field(manifests: Sequence[Manifest], entry: str, fallback_tas
 def check_manifest_missing(manifests: Sequence[Manifest], present: set[str], entry: str) -> list[dict[str, str]]:
 # CHECK MANIFEST_MISSING
     findings: list[dict[str, str]] = []
+    present_norm = {_posix_norm(path) for path in present}
     for manifest in manifests:
         if manifest.unreadable:
             continue
-        directory = str(Path(manifest.relative_path).parent)
+        directory = _path_parent(manifest.relative_path)
         for item in manifest.entries:
             if not isinstance(item.path, str) or not item.path:
                 continue
             if not isinstance(item.task_id, str) or not item.task_id:
                 continue
-            full = str(Path(directory) / item.path)
-            if full not in present:
+            # The same lexical join as acquisition. ``//`` and ``/./`` are not a
+            # second, absolute path.
+            joined = f"{directory}/{item.path}" if directory else item.path
+            if _posix_norm(joined) not in present_norm:
                 findings.append(_finding(item.task_id, "MANIFEST_MISSING", entry))
     return findings
 # END CHECK MANIFEST_MISSING
@@ -1029,17 +1043,16 @@ def check_manifest_unlisted(
         if manifest.unreadable:
             continue
         directory = _path_parent(manifest.relative_path)
-        listed: set[str] = set()
-        for item in manifest.entries:
-            if isinstance(item.path, str) and item.path:
-                listed.add(item.path)
+        # Class 16 uses the same normalised member paths as acquisition.
+        # ``./``, ``//`` and ``/./`` name the file they spell, not a second member.
+        listed = _listed_member_paths(manifest)
         for record in records:
             # The requested manifest is that normalised path, whatever its name is.
             if _same_path(record.path, manifest.relative_path):
                 continue
             if _path_parent(record.path) != directory or record.unreadable or _text_broken(record):
                 continue
-            if PurePosixPath(_posix_norm(record.path)).name not in listed:
+            if _posix_norm(record.path) not in listed:
                 findings.append(_finding(record.task_id or fallback_task, "MANIFEST_UNLISTED", entry))
         # A JSON name the listing saw and nobody read is still class 16. The body stays closed.
         # A different ``.json`` name in the same directory, including ``MANIFEST.json`` when
@@ -1054,7 +1067,7 @@ def check_manifest_unlisted(
                 continue
             if _path_parent(normalised) != directory or normalised in recorded:
                 continue
-            if PurePosixPath(normalised).name not in listed:
+            if normalised not in listed:
                 findings.append(_finding(fallback_task, "MANIFEST_UNLISTED", entry))
     if scan_uncovered:
         covered = {str(Path(manifest.relative_path).parent) for manifest in manifests}
@@ -1956,8 +1969,15 @@ def _decide(
 
 
 def evaluate(store: Store, entry: str, focus: str | None, manifest_path: str | None) -> tuple[str, list[dict[str, str]], dict[str, str]]:
+    # One lexical identity for every path this gate receives. ``./``, ``//`` and
+    # ``/./`` are the plain path. A literal backslash stays a name character.
+    # The filesystem is not consulted. E3 already normalises again in acquisition.
+    if isinstance(focus, str) and focus:
+        focus = _posix_norm(focus)
+    if isinstance(manifest_path, str) and manifest_path:
+        manifest_path = _posix_norm(manifest_path)
     if entry == "E3":
-        requested = _posix_norm(manifest_path) if manifest_path else ""
+        requested = manifest_path or ""
         return _decide(_acquire_e3(store, requested), "E3", None, requested or None)
     if entry == "E2" and focus is not None and not _is_evidence_path(focus):
         completed = _completed(store)
@@ -2123,6 +2143,10 @@ def select_graph(graph: object) -> dict[str, Any]:
     e2_unreadable_tasks: set[str] = set()
     for path, nodes in presented_by_path.items():
         if len(nodes) < 2:
+            continue
+        # Outside evidence and outside the exact reconciliation directory the
+        # collision stays on that node. It does not travel onto the valid record.
+        if not _e2_collision_admitted(path):
             continue
         feeding = [(kind, body) for kind, body in nodes if kind != "manifest"]
         if not feeding:
@@ -2321,9 +2345,14 @@ def select_graph(graph: object) -> dict[str, Any]:
                 manifest_tasks |= _tasks_of_body(kind, path, body)
         # E3 admits this manifest and the members it lists in its directory.
         # A body in another evidence directory does not change this projection.
-        # A collision outside evidence still reaches this manifest when it names
-        # one of the manifest's tasks: that graph must not be weaker than the
-        # same body placed on its own evidence path.
+        # A reconciliation-only collision is not an input. A path outside
+        # evidence and outside the exact reconciliation directory is not an
+        # input, even when its stem names a task of this manifest.
+        # Exception, written in the test module: a collision on that exact
+        # reconciliation directory that is not reconciliation-only still stamps
+        # E3 when it names a task of this manifest. Those are the sixteen cells
+        # of Repair1PrereviewTests.test_repeated_node_is_not_less_severe_than_its_own_path.
+        # Realigning them needs a decision this cycle does not contain.
         directory = _path_parent(path)
         relevant = {_posix_norm(path)}
         for member in member_paths:
@@ -2334,8 +2363,13 @@ def select_graph(graph: object) -> dict[str, Any]:
         for node_path, nodes in presented_by_path.items():
             if len(nodes) < 2:
                 continue
-            on_manifest = _posix_norm(node_path) in relevant
-            other_gate = _is_evidence_path(node_path) and _path_parent(node_path) != directory
+            if all(kind == "reconciliation" for kind, _body in nodes):
+                continue
+            normalised = _posix_norm(node_path)
+            if not _is_evidence_path(normalised) and _path_parent(normalised) != RECON_DIR:
+                continue
+            on_manifest = normalised in relevant
+            other_gate = _is_evidence_path(normalised) and _path_parent(normalised) != directory
             if other_gate:
                 continue
             if not on_manifest:
