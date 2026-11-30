@@ -92,7 +92,7 @@ Eighteen cells are added. The count in this commit is 51 + 18 = 69.
 | Drift byte-identical; sealed records not rewritten | `git diff` of the drift script is empty |
 | `vf004_schema_conformance` is not PASS | It stays `NOT_CORRECTED` |
 | One campaign on the final HEAD and one verification by a provider other than xAI | Verdict on the exact HEAD; the verifier is not started by the implementer |
-| No further cycle after a `NO_GO` | One new request only |
+| One further repair cycle of VF-001, VF-002 and VF-003 of verdict `OCOR-DEV-REM-0068-c48294df6100-1`; no further cycle after a `NO_GO` of that cycle | One new request only |
 
 The eighteen added cells are: the pure-function projection; `reports/evidence-archive` on E1; the same on E2; E2 `OUTSIDE_EVIDENCE`; `second.reconciliation.json` under evidence on E1; the same on E2; the execution-commit collision on E1; the same on E2; `AMBIGUOUS_IDENTITY` on E1; the same on E2; depth 11 accepted on E1, on E2, and on E3; depth 12 rejected on E1, on E2, and on E3; the foreign-record E3 case; E3 without the state file. That is eighteen. The cycle-1 VF-004 fixture proves class 12 and is not a nineteenth cell. Codes added to the closed set are `OUTSIDE_EVIDENCE` and `AMBIGUOUS_IDENTITY`. The other codes stay.
 
@@ -182,7 +182,7 @@ This commit is that contract commit. Its parent is `bb9986ce1b32bbad3c602650fd1a
 | Drift byte-identical; sealed records not rewritten | `git diff` of the drift script is empty |
 | `vf004_schema_conformance` is not PASS | It stays `NOT_CORRECTED` |
 | One campaign on the final HEAD and one verification by a provider other than xAI | Verdict on the exact HEAD; the verifier is not started by the implementer |
-| One repair cycle of VF-001-VF-008 of verdict `OCOR-DEV-REM-0068-0f436d27ecb2-0`; no further cycle after a `NO_GO` of that cycle | One new request only |
+| One further repair cycle of VF-001, VF-002 and VF-003 of verdict `OCOR-DEV-REM-0068-c48294df6100-1`; no further cycle after a `NO_GO` of that cycle | One new request only |
 
 ## Sequence
 
