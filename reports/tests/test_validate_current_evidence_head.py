@@ -25,6 +25,9 @@ VF-002, and VF-003 of verdict OCOR-DEV-REM-0068-c48294df6100-1. No green test
 expects PASS on a behaviour those findings already forbid, so
 ``REPAIR1_NO_GO_GREEN_EXPECTATIONS_REWRITTEN`` is empty and no green expectation
 is rewritten. The production script is not edited in this commit.
+The preventive review OCOR-DEV-REM-0068-a09cfc7222a5-pre left the same class
+open. ``Repair1PrereviewTests`` is the RED for findings P1 and P2. It does not
+rewrite a green expectation. P5 keeps the three acquisitions the option requires.
 
 Contract: reports/assurance/OCOR-DEV-REM-0068-RCCAD/README.md, including
 OCOR-DEV-REM-0068-PIN-INVENTORY (2026-11-27).
@@ -4276,6 +4279,429 @@ class Repair1NoGoOption1Tests(unittest.TestCase):
             sorted(item["code"] for item in refused["findings"]),
             sorted(item["code"] for item in refused_projected["findings"]),
         )
+
+
+class Repair1PrereviewTests(unittest.TestCase):
+    """RED for P1 and P2 of review OCOR-DEV-REM-0068-a09cfc7222a5-pre.
+
+    The production script is the subject and is not modified by this commit.
+    Collisions are the product of collection, collection, second-body class,
+    order, and projection. The graph that repeats a node is never less severe
+    than the same graph with that node on its own path, and an unreadable
+    byte string is not dropped. The requested manifest is one normalised path
+    during acquisition and in class 16. A ``MANIFEST.json`` that is not that
+    path is a member, with the same outcome as any other ``.json`` name.
+    """
+
+    _module = RedesignOption1Tests._module
+    _select = ClosureOption1Tests._select
+    _RECON = "reports/assurance/OCOR-DEV-REM-0068-RCCAD/reconciliation/OCOR-DEV-0099.json"
+
+    def _bytes(self, kind: str, body: str, task: str = TASK) -> object:
+        if body == "non-bytes":
+            return "not-bytes"
+        if body == "truncated":
+            return b"{\n"
+        if body == "non-utf8":
+            return b"\xff\xfe"
+        if body == "depth-12":
+            return document_at_depth(12)
+        if kind == "manifest":
+            payload = {"artifacts": [{"path": "missing.json", "task_id": task}]}
+            return (json.dumps(payload, sort_keys=True) + "\n").encode("utf-8")
+        if kind == "reconciliation":
+            payload = {
+                "reconciles": {},
+                "remaining_head": f"{task}-A",
+                "selection_proof": {"selected_path": "reports/evidence/G0/a.json"},
+                "supersedes": [f"{task}-B"],
+            }
+            return (json.dumps(payload, sort_keys=True) + "\n").encode("utf-8")
+        payload = {"record_id": f"{task}-B", "task_id": task}
+        return (json.dumps(payload, sort_keys=True) + "\n").encode("utf-8")
+
+    def _baseline_graph(self) -> dict[str, object]:
+        record = (json.dumps({"record_id": f"{TASK}-A", "task_id": TASK}, sort_keys=True) + "\n").encode("utf-8")
+        manifest = (
+            json.dumps({"artifacts": [{"path": "a.json", "task_id": TASK}]}, sort_keys=True) + "\n"
+        ).encode("utf-8")
+        return {
+            "completed": [TASK],
+            "manifests": [{"path": "reports/evidence/G0/MANIFEST.json", "raw": manifest}],
+            "reconciliations": [],
+            "records": [{"path": "reports/evidence/G0/a.json", "raw": record}],
+        }
+
+    def _shared_path(self, first: str, second: str) -> str:
+        if "reconciliation" in (first, second):
+            return self._RECON
+        return "reports/evidence/G0/b.json"
+
+    def _own_path(self, kind: str) -> str:
+        if kind == "reconciliation":
+            return "reports/assurance/OCOR-DEV-REM-0068-RCCAD/reconciliation/OCOR-DEV-0098.json"
+        if kind == "manifest":
+            return "reports/evidence/G0/other.json"
+        return "reports/evidence/G0/c.json"
+
+    def _place(self, graph: dict[str, object], kind: str, path: str, raw: object) -> None:
+        collection = {"record": "records", "manifest": "manifests", "reconciliation": "reconciliations"}[kind]
+        nodes = graph[collection]
+        self.assertIsInstance(nodes, list)
+        nodes.append({"path": path, "raw": raw})  # type: ignore[attr-defined]
+
+    def _project(self, decision: dict[str, object], entry: str, path: str | None = None) -> dict[str, object]:
+        entries = decision["entries"]
+        self.assertIsInstance(entries, dict)
+        chosen = entries[entry]  # type: ignore[index]
+        if path is None:
+            self.assertIsInstance(chosen, dict)
+            return chosen
+        self.assertIsInstance(chosen, dict)
+        projected = chosen[path]  # type: ignore[index]
+        self.assertIsInstance(projected, dict)
+        return projected
+
+    def _codes(self, payload: Mapping[str, object]) -> set[str]:
+        findings = payload["findings"]
+        self.assertIsInstance(findings, list)
+        return {str(item["code"]) for item in findings}  # type: ignore[index]
+
+    def _less_severe(self, collision: dict[str, object], own: dict[str, object]) -> str | None:
+        """FAIL when the repeated node is accepted more readily than its own path."""
+        for entry, path in (("E1", None),):
+            left = self._project(collision, entry, path)
+            right = self._project(own, entry, path)
+            if right["status"] != "PASS" and left["status"] == "PASS":
+                return f"{entry} PASS hides {right['status']}"
+            if "UNREADABLE_JSON" in self._codes(right) and "UNREADABLE_JSON" not in self._codes(left):
+                return f"{entry} dropped UNREADABLE_JSON"
+        for entry in ("E2", "E3"):
+            left_map = self._project(collision, entry)
+            right_map = self._project(own, entry)
+            for path in sorted(set(left_map) & set(right_map)):
+                left = left_map[path]
+                right = right_map[path]
+                self.assertIsInstance(left, dict)
+                self.assertIsInstance(right, dict)
+                if right["status"] != "PASS" and left["status"] == "PASS":
+                    return f"{entry} {path} PASS hides a failure"
+                if "UNREADABLE_JSON" in self._codes(right) and "UNREADABLE_JSON" not in self._codes(left):
+                    return f"{entry} {path} dropped UNREADABLE_JSON"
+        return None
+
+    def test_repeated_node_is_not_less_severe_than_its_own_path(self) -> None:
+        """Generated product for P1. A repeated node is never silently weaker."""
+        kinds = ("record", "manifest", "reconciliation")
+        bodies = ("valid", "non-bytes", "truncated", "non-utf8", "depth-12")
+        failures: list[str] = []
+        for first in kinds:
+            for second in kinds:
+                for body in bodies:
+                    for order in ("second-last", "second-first"):
+                        label = f"{first}/{second}/{body}/{order}"
+                        shared = self._shared_path(first, second)
+                        own = self._own_path(second)
+                        collision = self._baseline_graph()
+                        separated = self._baseline_graph()
+                        pair = (
+                            (first, shared, self._bytes(first, "valid")),
+                            (second, shared, self._bytes(second, body)),
+                        )
+                        separated_pair = (
+                            (first, shared, self._bytes(first, "valid")),
+                            (second, own, self._bytes(second, body)),
+                        )
+                        if order == "second-first":
+                            pair = (pair[1], pair[0])
+                            separated_pair = (separated_pair[1], separated_pair[0])
+                        for kind, path, raw in pair:
+                            self._place(collision, kind, path, raw)
+                        for kind, path, raw in separated_pair:
+                            self._place(separated, kind, path, raw)
+                        try:
+                            reason = self._less_severe(self._select(collision), self._select(separated))
+                        except Exception as exc:  # noqa: BLE001 - the product must not raise
+                            reason = f"raised {type(exc).__name__}: {exc}"
+                        if reason is not None:
+                            failures.append(f"{label}: {reason}")
+        self.assertEqual([], failures, failures[:12])
+
+    def test_cross_collection_collision_reaches_e1_and_e2(self) -> None:
+        """P1(a): a record and a reconciliation on one path are not a PASS head."""
+        record = (json.dumps({"record_id": f"{TASK}-A", "task_id": TASK}, sort_keys=True) + "\n").encode("utf-8")
+        other = (json.dumps({"record_id": f"{TASK}-B", "task_id": TASK}, sort_keys=True) + "\n").encode("utf-8")
+        kept = self._bytes("reconciliation", "valid")
+        manifest = (
+            json.dumps(
+                {
+                    "artifacts": [
+                        {"path": "a.json", "task_id": TASK},
+                        {"path": "b.json", "task_id": TASK},
+                    ]
+                },
+                sort_keys=True,
+            )
+            + "\n"
+        ).encode("utf-8")
+        graph = {
+            "completed": [TASK],
+            "manifests": [{"path": "reports/evidence/G0/MANIFEST.json", "raw": manifest}],
+            "reconciliations": [{"path": self._RECON, "raw": b"{\n"}],
+            "records": [
+                {"path": "reports/evidence/G0/a.json", "raw": record},
+                {"path": "reports/evidence/G0/b.json", "raw": other},
+                {"path": self._RECON, "raw": kept},
+            ],
+        }
+        decision = self._select(graph)
+        e1 = self._project(decision, "E1")
+        e2 = self._project(decision, "E2", "reports/evidence/G0/a.json")
+        self.assertNotEqual("PASS", e1["status"], e1)
+        self.assertNotEqual("PASS", e2["status"], e2)
+        self.assertIn("AMBIGUOUS_IDENTITY", self._codes(e1), e1)
+
+    def test_repeated_reconciliation_reaches_the_task_projection(self) -> None:
+        """P1(b): two reconciliations on one path do not leave E2 PASS."""
+        record = (json.dumps({"record_id": f"{TASK}-A", "task_id": TASK}, sort_keys=True) + "\n").encode("utf-8")
+        other = (json.dumps({"record_id": f"{TASK}-B", "task_id": TASK}, sort_keys=True) + "\n").encode("utf-8")
+        manifest = (
+            json.dumps(
+                {
+                    "artifacts": [
+                        {"path": "a.json", "task_id": TASK},
+                        {"path": "b.json", "task_id": TASK},
+                    ]
+                },
+                sort_keys=True,
+            )
+            + "\n"
+        ).encode("utf-8")
+        graph = {
+            "completed": [TASK],
+            "manifests": [{"path": "reports/evidence/G0/MANIFEST.json", "raw": manifest}],
+            "reconciliations": [
+                {"path": self._RECON, "raw": self._bytes("reconciliation", "valid")},
+                {"path": self._RECON, "raw": b"{\n"},
+            ],
+            "records": [
+                {"path": "reports/evidence/G0/a.json", "raw": record},
+                {"path": "reports/evidence/G0/b.json", "raw": other},
+            ],
+        }
+        decision = self._select(graph)
+        e1 = self._project(decision, "E1")
+        e2 = self._project(decision, "E2", "reports/evidence/G0/a.json")
+        self.assertNotEqual("PASS", e1["status"], e1)
+        self.assertIn("AMBIGUOUS_IDENTITY", self._codes(e1), e1)
+        self.assertNotEqual("PASS", e2["status"], e2)
+
+    def test_collision_reaches_a_distant_head_and_another_task(self) -> None:
+        """P1(c): a discarded body reaches a head two arcs away and the other task."""
+        other = "OCOR-DEV-0098"
+        manifest = (
+            json.dumps(
+                {
+                    "artifacts": [
+                        {"path": "a.json", "task_id": TASK},
+                        {"path": "b.json", "task_id": TASK},
+                        {"path": "c.json", "task_id": TASK},
+                    ]
+                },
+                sort_keys=True,
+            )
+            + "\n"
+        ).encode("utf-8")
+
+        def chain(second_path: str, second_task: str, second_id: str, supersedes: str | None) -> dict[str, object]:
+            def raw(task: str, record_id: str, previous: str | None = None) -> bytes:
+                payload: dict[str, str] = {"record_id": record_id, "task_id": task}
+                if previous is not None:
+                    payload["supersedes"] = previous
+                return (json.dumps(payload, sort_keys=True) + "\n").encode("utf-8")
+
+            second_payload: dict[str, str] = {"record_id": second_id, "task_id": second_task}
+            if supersedes is not None:
+                second_payload["supersedes"] = supersedes
+            records = [
+                {"path": "reports/evidence/G0/b.json", "raw": raw(TASK, f"{TASK}-B1")},
+                {"path": second_path, "raw": (json.dumps(second_payload, sort_keys=True) + "\n").encode("utf-8")},
+                {"path": "reports/evidence/G0/a.json", "raw": raw(TASK, f"{TASK}-A", f"{TASK}-B1")},
+                {"path": "reports/evidence/G0/c.json", "raw": raw(TASK, f"{TASK}-C", f"{TASK}-A")},
+            ]
+            return {
+                "completed": [TASK],
+                "manifests": [{"path": "reports/evidence/G0/MANIFEST.json", "raw": manifest}],
+                "reconciliations": [],
+                "records": records,
+            }
+
+        colliding = self._select(chain("reports/evidence/G0/b.json", TASK, f"{TASK}-B2", f"{TASK}-C"))
+        separated = self._select(chain("reports/evidence/G0/d.json", TASK, f"{TASK}-B2", f"{TASK}-C"))
+        distant = self._project(colliding, "E2", "reports/evidence/G0/c.json")
+        own_distant = self._project(separated, "E2", "reports/evidence/G0/c.json")
+        self.assertNotEqual("PASS", own_distant["status"], own_distant)
+        self.assertNotEqual("PASS", distant["status"], distant)
+        plain = self._select(chain("reports/evidence/G0/b.json", TASK, f"{TASK}-B2", None))
+        self.assertNotEqual("PASS", self._project(plain, "E2", "reports/evidence/G0/c.json")["status"])
+        foreign_manifest = (
+            json.dumps({"artifacts": [{"path": "y.json", "task_id": other}]}, sort_keys=True) + "\n"
+        ).encode("utf-8")
+        foreign = {
+            "completed": [TASK, other],
+            "manifests": [
+                {"path": "reports/evidence/G0/MANIFEST.json", "raw": manifest},
+                {"path": "reports/evidence/G1/MANIFEST.json", "raw": foreign_manifest},
+            ],
+            "reconciliations": [],
+            "records": [
+                {
+                    "path": "reports/evidence/G0/b.json",
+                    "raw": (json.dumps({"record_id": f"{TASK}-B1", "task_id": TASK}, sort_keys=True) + "\n").encode(),
+                },
+                {
+                    "path": "reports/evidence/G0/b.json",
+                    "raw": (json.dumps({"record_id": f"{other}-X", "task_id": other}, sort_keys=True) + "\n").encode(),
+                },
+                {
+                    "path": "reports/evidence/G1/y.json",
+                    "raw": (json.dumps({"record_id": f"{other}-Y", "task_id": other}, sort_keys=True) + "\n").encode(),
+                },
+            ],
+        }
+        projected = self._project(self._select(foreign), "E2", "reports/evidence/G1/y.json")
+        self.assertNotEqual("PASS", projected["status"], projected)
+
+    def test_unreadable_bytes_on_a_colliding_path_reach_e3(self) -> None:
+        """P1(d): a second body of unreadable bytes keeps UNREADABLE_JSON."""
+        first = (json.dumps({"record_id": f"{TASK}-B1", "task_id": TASK}, sort_keys=True) + "\n").encode("utf-8")
+        head = (json.dumps({"record_id": f"{TASK}-A", "task_id": TASK}, sort_keys=True) + "\n").encode("utf-8")
+        manifest = (
+            json.dumps(
+                {
+                    "artifacts": [
+                        {"path": "a.json", "task_id": TASK},
+                        {"path": "b.json", "task_id": TASK},
+                    ]
+                },
+                sort_keys=True,
+            )
+            + "\n"
+        ).encode("utf-8")
+        manifest_path = "reports/evidence/G0/MANIFEST.json"
+        for raw in (b"{\n", b"\xff\xfe", document_at_depth(12)):
+            graph = {
+                "completed": [TASK],
+                "manifests": [{"path": manifest_path, "raw": manifest}],
+                "reconciliations": [],
+                "records": [
+                    {"path": "reports/evidence/G0/b.json", "raw": first},
+                    {"path": "reports/evidence/G0/b.json", "raw": raw},
+                    {"path": "reports/evidence/G0/a.json", "raw": head},
+                ],
+            }
+            decision = self._select(graph)
+            with self.subTest(body=raw[:8]):
+                e1 = self._project(decision, "E1")
+                e3 = self._project(decision, "E3", manifest_path)
+                self.assertIn("UNREADABLE_JSON", self._codes(e1), e1)
+                self.assertIn("AMBIGUOUS_IDENTITY", self._codes(e1), e1)
+                self.assertIn("UNREADABLE_JSON", self._codes(e3), e3)
+                self.assertNotEqual("PASS", e3["status"], e3)
+
+    def _cli(self, world: World, manifest: str) -> dict[str, object]:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            materialise(root, world)
+            completed = subprocess.run(
+                [sys.executable, str(SCRIPT), "--root", str(root), "--manifest", manifest],
+                cwd=root,
+                text=True,
+                capture_output=True,
+                check=False,
+            )
+        self.assertNotIn("Traceback", completed.stderr)
+        self.assertTrue(completed.stdout, completed.stderr[-500:])
+        payload = json.loads(completed.stdout)
+        self.assertIsInstance(payload, dict)
+        return payload
+
+    def test_requested_manifest_spelling_is_the_same_path(self) -> None:
+        """P2(a): an equivalent spelling of the requested path is not MANIFEST_UNLISTED."""
+        for name in ("MANIFEST.json", "requested.json", "requested.manifest"):
+            record = Record("reports/evidence/G0/a.json", literal=_document(TASK, f"{TASK}-A"))
+            path = f"reports/evidence/G0/{name}"
+            world = World((TASK,), (record,), (), (Manifest(path, (ManifestEntry("a.json", TASK),)),))
+            spellings = (path, f"./{path}", path.replace("evidence/", "evidence//", 1))
+            for spelling in spellings:
+                with self.subTest(name=name, spelling=spelling):
+                    payload = self._cli(world, spelling)
+                    self.assertEqual("PASS", payload["status"], payload)
+                    self.assertNotIn("MANIFEST_UNLISTED", {item["code"] for item in payload["findings"]})  # type: ignore[index]
+
+    def test_conventional_manifest_name_is_an_ordinary_member(self) -> None:
+        """P2(b)(c): ``MANIFEST.json`` beside the requested manifest matches ``b.json``.
+
+        Listed and unreadable is ``UNREADABLE_JSON``. Present and unlisted is
+        ``MANIFEST_UNLISTED`` and the body stays closed. CLI and ``select_graph`` agree.
+        """
+        head = _document(TASK, f"{TASK}-A")
+        for mode in ("listed-unreadable", "unlisted"):
+            for member in ("b.json", "MANIFEST.json"):
+                records = [Record("reports/evidence/G0/a.json", literal=head)]
+                listed = ["a.json"]
+                if mode == "listed-unreadable":
+                    records.append(Record(f"reports/evidence/G0/{member}", literal=b"{\n"))
+                    listed.append(member)
+                else:
+                    records.append(Record(f"reports/evidence/G0/{member}", literal=b"{\n"))
+                path = "reports/evidence/G0/requested.json"
+                manifest = Manifest(path, tuple(ManifestEntry(item, TASK) for item in listed))
+                world = World((TASK,), tuple(records), (), (manifest,))
+                payload = self._cli(world, path)
+                raw_manifest = (
+                    json.dumps(
+                        {"artifacts": [{"path": item, "task_id": TASK} for item in listed]},
+                        sort_keys=True,
+                    )
+                    + "\n"
+                ).encode("utf-8")
+                graph = {
+                    "completed": [TASK],
+                    "manifests": [{"path": path, "raw": raw_manifest}],
+                    "reconciliations": [],
+                    "records": [
+                        {"path": item.path, "raw": record_bytes(item)}
+                        for item in records
+                    ],
+                }
+                projected = self._project(self._select(graph), "E3", path)
+                with self.subTest(mode=mode, member=member):
+                    self.assertEqual(payload["status"], projected["status"], (payload, projected))
+                    self.assertEqual(
+                        sorted(item["code"] for item in payload["findings"]),  # type: ignore[index]
+                        sorted(self._codes(projected)),
+                    )
+                    if mode == "listed-unreadable":
+                        self.assertIn("UNREADABLE_JSON", self._codes(projected), projected)
+                        self.assertNotEqual("PASS", projected["status"], projected)
+                    else:
+                        self.assertIn("MANIFEST_UNLISTED", self._codes(projected), projected)
+                        self.assertNotIn("UNREADABLE_JSON", self._codes(projected), projected)
+        listed_codes = {}
+        for member in ("b.json", "MANIFEST.json"):
+            records = [
+                Record("reports/evidence/G0/a.json", literal=head),
+                Record(f"reports/evidence/G0/{member}", literal=b"{\n"),
+            ]
+            path = "reports/evidence/G0/requested.json"
+            manifest = Manifest(
+                path,
+                (ManifestEntry("a.json", TASK), ManifestEntry(member, TASK)),
+            )
+            payload = self._cli(World((TASK,), tuple(records), (), (manifest,)), path)
+            listed_codes[member] = sorted(item["code"] for item in payload["findings"])  # type: ignore[index]
+        self.assertEqual(listed_codes["b.json"], listed_codes["MANIFEST.json"], listed_codes)
 
 
 if __name__ == "__main__":
