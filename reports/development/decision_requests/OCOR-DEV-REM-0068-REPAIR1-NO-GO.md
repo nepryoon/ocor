@@ -1,6 +1,7 @@
 # OCOR-DEV-REM-0068-REPAIR1-NO-GO
 
-Stato: `OPEN_PO_DECISION_REQUIRED`.
+Stato: `DECIDED_BY_PO`.
+Disposition: opzione 1 di `OCOR-DEV-REM-0068-REPAIR1-NO-GO (2026-11-30)`, decisa per conto del PO, modello `claude-fable-5-2`, effort max. La pubblicazione `1e9dd08a8a450b002a54244f194869009bb605a1` non applicava alcuna opzione. Questo commit registra la decisione. Il RED è `df67bcbb29e401f145981b3f3adc9cd56c403c91`. Lo script di produzione non è ancora modificato. Nessuna attesa verde è stata riscritta: `REPAIR1_NO_GO_GREEN_EXPECTATIONS_REWRITTEN` è vuoto. Claim invariati.
 Livello: normativo. La questione chiede di modificare frasi già adottate che vietano un altro ciclo dopo il `NO_GO` del ciclo di riparazione 1. Nessun nuovo `DEC-*`.
 Head di `origin/main` alla pubblicazione: `2d04ffcb25de92bf3e3c4b34a68f900b355cb6b7`.
 Candidato: branch `governed/ocor-dev-rem-0068-current-head`, HEAD `c48294df6100cf6153f121ec114aeca2c595d803`, merge-base con `origin/main` `23e6b62c36627de91cb85329b9a1164f3219cd53`. Il commit di codice è `c4376e15d59ec25efc300d7c947dad5f81b7b636`. Fra quel commit e l'HEAD del candidato cambia soltanto `reports/assurance/OCOR-DEV-REM-0068-RCCAD/OCOR-DEV-REM-0068.json`. Il campo `commit` del record resta `c4376e15d59ec25efc300d7c947dad5f81b7b636`. Questa pubblicazione non aggiunge commit su quel branch, non lo mergia e non ne apre la pull request.
