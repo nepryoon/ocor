@@ -1,6 +1,7 @@
 # OCOR-DEV-REM-0068-CYCLE2-NO-GO
 
-Stato: `OPEN_PO_DECISION_REQUIRED`.
+Stato: `DECIDED_BY_PO`.
+Disposition: opzione 1 di `OCOR-DEV-REM-0068-CYCLE2-NO-GO (2026-11-30)`, decisa per conto del PO, modello `claude-fable-5-2`, effort max. La pubblicazione `146d2a57582ccf0af4456016d2712a73e21aa1d8` non applicava alcuna opzione. Questo commit registra la decisione. Il RED è `d48d6d00e9ac9316ec8e73cb403e32d9467eee2f`, parent `b1919254fb6dfae1a1ff743747c666740aec2ba4`, solo in `reports/tests/test_validate_current_evidence_head.py`. Lo script di produzione non è ancora modificato. Nessuna attesa verde è stata riscritta: `CYCLE2_NO_GO_GREEN_EXPECTATIONS_REWRITTEN` è vuoto. Claim invariati.
 Livello: normativo. La questione chiede di modificare le frasi già adottate che vietano un altro ciclo dopo il `NO_GO` del ciclo ulteriore di `OCOR-DEV-REM-0068-REPAIR1-NO-GO (2026-11-30)` opzione 1. Nessun nuovo `DEC-*`.
 Head di `origin/main` alla pubblicazione: `38f8b850e60dc0f2d66c3af74a0a671d7064f199`.
 Candidato: branch `governed/ocor-dev-rem-0068-current-head`, HEAD `b1919254fb6dfae1a1ff743747c666740aec2ba4`, merge-base con `origin/main` `23e6b62c36627de91cb85329b9a1164f3219cd53`. Fra il commit di codice `a3b22f726b3128f9313505ea7dee6e9d455822ce` e questo HEAD cambia soltanto `reports/assurance/OCOR-DEV-REM-0068-RCCAD/OCOR-DEV-REM-0068.json`. Questa pubblicazione non aggiunge commit su quel branch, non lo mergia e non ne apre la pull request.
