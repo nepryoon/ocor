@@ -28,6 +28,12 @@ is rewritten. The production script is not edited in this commit.
 The preventive review OCOR-DEV-REM-0068-a09cfc7222a5-pre left the same class
 open. ``Repair1PrereviewTests`` is the RED for findings P1 and P2. It does not
 rewrite a green expectation. P5 keeps the three acquisitions the option requires.
+OCOR-DEV-REM-0068-CYCLE2-NO-GO (2026-11-30) option 1 is the RED for VF-001,
+VF-002, and VF-003 of verdict OCOR-DEV-REM-0068-b1919254fb6d-2. No green test
+expects PASS on a behaviour those findings already forbid, so
+``CYCLE2_NO_GO_GREEN_EXPECTATIONS_REWRITTEN`` is empty and no green expectation
+is rewritten. The production script is not edited in this commit. VF-004 is not
+a source test.
 
 Contract: reports/assurance/OCOR-DEV-REM-0068-RCCAD/README.md, including
 OCOR-DEV-REM-0068-PIN-INVENTORY (2026-11-27).
@@ -65,6 +71,11 @@ VERIFICATION_NO_GO_GREEN_EXPECTATIONS_REWRITTEN = (
 # Listed before any edit of scripts/validate_current_evidence_head.py.
 # No green test expects PASS on the behaviour VF-001, VF-002, or VF-003 forbid.
 REPAIR1_NO_GO_GREEN_EXPECTATIONS_REWRITTEN: tuple[str, ...] = ()
+
+# Listed before any edit of scripts/validate_current_evidence_head.py for the
+# further cycle of verdict OCOR-DEV-REM-0068-b1919254fb6d-2. No green expectation
+# is rewritten.
+CYCLE2_NO_GO_GREEN_EXPECTATIONS_REWRITTEN: tuple[str, ...] = ()
 
 CODES = frozenset(
     {
@@ -4702,6 +4713,326 @@ class Repair1PrereviewTests(unittest.TestCase):
             payload = self._cli(World((TASK,), tuple(records), (), (manifest,)), path)
             listed_codes[member] = sorted(item["code"] for item in payload["findings"])  # type: ignore[index]
         self.assertEqual(listed_codes["b.json"], listed_codes["MANIFEST.json"], listed_codes)
+
+
+class Cycle2NoGoOption1Tests(unittest.TestCase):
+    """RED for OCOR-DEV-REM-0068-CYCLE2-NO-GO (2026-11-30) option 1.
+
+    Verdict ``OCOR-DEV-REM-0068-b1919254fb6d-2``. The production script is the
+    subject and is not modified by this commit.
+    ``CYCLE2_NO_GO_GREEN_EXPECTATIONS_REWRITTEN`` is empty. VF-004 is not a
+    source test. A later listing that adds a second current record must not
+    leave E1 ``PASS``. A manifest and an unreadable body stay on the nodes that
+    produce them. A literal backslash is not a POSIX separator.
+    """
+
+    _module = RedesignOption1Tests._module
+    _select = ClosureOption1Tests._select
+
+    def _codes(self, payload: Mapping[str, object]) -> set[str]:
+        findings = payload["findings"]
+        self.assertIsInstance(findings, list)
+        return {str(item["code"]) for item in findings}  # type: ignore[index]
+
+    def _bytes(self, task: str, record_id: str) -> bytes:
+        return (json.dumps({"record_id": record_id, "task_id": task}, sort_keys=True) + "\n").encode("utf-8")
+
+    def _manifest_bytes(self, names: Sequence[str], task: str = TASK) -> bytes:
+        payload = {"artifacts": [{"path": name, "task_id": task} for name in names]}
+        return (json.dumps(payload, sort_keys=True) + "\n").encode("utf-8")
+
+    def _evaluate_listing(self, files: dict[str, bytes], hide_on_first: str | None) -> tuple[str, list[dict[str, str]], dict[str, str], int]:
+        module = self._module()
+
+        class View(module.Store):  # type: ignore[name-defined, misc]
+            def __init__(self) -> None:
+                super().__init__(Path("."), None, files)
+                self.calls = 0
+
+            def files(self, prefix: str) -> list[str]:
+                found = super().files(prefix)
+                if prefix == "reports/evidence":
+                    self.calls += 1
+                    if hide_on_first and self.calls == 1:
+                        return [path for path in found if path != hide_on_first]
+                return found
+
+        store = View()
+        status, findings, heads = module.evaluate(store, "E1", None, None)
+        return status, findings, heads, store.calls
+
+    def test_later_listing_of_a_second_current_record_is_not_pass(self) -> None:
+        """E1 is not exit 0 when ``b.json`` appears only after the first listing.
+
+        Both records are current heads of the same task. The manifest lists both.
+        The stable listing of the same bytes is ``MULTIPLE_HEADS``.
+        """
+        record_a = "reports/evidence/G0/a.json"
+        record_b = "reports/evidence/G0/b.json"
+        manifest = "reports/evidence/G0/MANIFEST.json"
+        state = (json.dumps({"completed_evidence_tasks": [TASK]}, sort_keys=True) + "\n").encode("utf-8")
+        files = {
+            record_a: self._bytes(TASK, "A"),
+            record_b: self._bytes(TASK, "B"),
+            manifest: self._manifest_bytes(("a.json", "b.json")),
+            "reports/development/EXECUTION_STATE.json": state,
+        }
+        status, findings, _heads, calls = self._evaluate_listing(files, record_b)
+        self.assertGreaterEqual(calls, 2)
+        self.assertNotEqual("PASS", status, findings)
+        self.assertIn("UNREADABLE_JSON", [item["code"] for item in findings], findings)
+
+    def test_stable_listing_with_one_current_head_stays_pass(self) -> None:
+        """The same acquisition with one current head and a constant listing stays PASS."""
+        record_a = "reports/evidence/G0/a.json"
+        manifest = "reports/evidence/G0/MANIFEST.json"
+        state = (json.dumps({"completed_evidence_tasks": [TASK]}, sort_keys=True) + "\n").encode("utf-8")
+        files = {
+            record_a: self._bytes(TASK, "A"),
+            manifest: self._manifest_bytes(("a.json",)),
+            "reports/development/EXECUTION_STATE.json": state,
+        }
+        status, findings, heads, _calls = self._evaluate_listing(files, None)
+        self.assertEqual("PASS", status, findings)
+        self.assertEqual({TASK: "A"}, heads)
+
+    def test_stable_listing_of_two_current_heads_is_multiple_heads(self) -> None:
+        """Every path visible on the first listing is ``MULTIPLE_HEADS``, not a partial PASS."""
+        record_a = "reports/evidence/G0/a.json"
+        record_b = "reports/evidence/G0/b.json"
+        manifest = "reports/evidence/G0/MANIFEST.json"
+        state = (json.dumps({"completed_evidence_tasks": [TASK]}, sort_keys=True) + "\n").encode("utf-8")
+        files = {
+            record_a: self._bytes(TASK, "A"),
+            record_b: self._bytes(TASK, "B"),
+            manifest: self._manifest_bytes(("a.json", "b.json")),
+            "reports/development/EXECUTION_STATE.json": state,
+        }
+        status, findings, _heads, _calls = self._evaluate_listing(files, None)
+        self.assertEqual("FAIL", status, findings)
+        self.assertEqual(["MULTIPLE_HEADS"], sorted(item["code"] for item in findings))
+
+    def test_duplicate_manifest_does_not_fail_e2_of_the_valid_record(self) -> None:
+        """A second manifest that names ``OCOR-DEV-0099`` is not an input of E2.
+
+        The control without that node is PASS. The collision stays off the valid record.
+        """
+        record = "reports/evidence/G0/a.json"
+        manifest = "reports/evidence/G0/MANIFEST.json"
+        body = self._bytes(TASK, "A")
+        control = {
+            "completed": [TASK],
+            "manifests": [{"path": manifest, "raw": self._manifest_bytes(("a.json",))}],
+            "reconciliations": [],
+            "records": [{"path": record, "raw": body}],
+        }
+        held = self._select(control)["entries"]["E2"][record]
+        self.assertEqual("PASS", held["status"], held)
+        colliding = {
+            "completed": [TASK],
+            "manifests": [
+                {"path": manifest, "raw": self._manifest_bytes(("a.json",))},
+                {"path": manifest, "raw": self._manifest_bytes(("a.json", "missing.json"))},
+            ],
+            "reconciliations": [],
+            "records": [{"path": record, "raw": body}],
+        }
+        projected = self._select(colliding)["entries"]["E2"][record]
+        self.assertEqual("PASS", projected["status"], projected)
+        self.assertNotIn("AMBIGUOUS_IDENTITY", self._codes(projected), projected)
+        self.assertNotIn("UNREADABLE_JSON", self._codes(projected), projected)
+
+    def test_other_gate_unreadable_body_does_not_fail_e3(self) -> None:
+        """Two presentations of ``G1/z.json``, one truncated, do not fail E3 of G0."""
+        g0 = "reports/evidence/G0/requested.json"
+        g1 = "reports/evidence/G1/MANIFEST.json"
+        head = {"path": "reports/evidence/G0/a.json", "raw": self._bytes(TASK, "HEAD")}
+        other = {"path": "reports/evidence/G1/z.json", "raw": self._bytes(TASK, "OTHER")}
+        manifests = [
+            {"path": g0, "raw": self._manifest_bytes(("a.json",))},
+            {"path": g1, "raw": self._manifest_bytes(("z.json",))},
+        ]
+        baseline = {"completed": [TASK], "records": [head, other], "manifests": manifests, "reconciliations": []}
+        control = self._select(baseline)["entries"]["E3"][g0]
+        self.assertEqual("PASS", control["status"], control)
+        duplicate = {
+            "completed": [TASK],
+            "records": [head, other, {"path": other["path"], "raw": b"{\n"}],
+            "manifests": manifests,
+            "reconciliations": [],
+        }
+        projected = self._select(duplicate)["entries"]["E3"][g0]
+        self.assertEqual("PASS", projected["status"], projected)
+        self.assertNotIn("AMBIGUOUS_IDENTITY", self._codes(projected), projected)
+        self.assertNotIn("UNREADABLE_JSON", self._codes(projected), projected)
+
+    def test_g0_cli_stays_pass_when_g1_is_unreadable(self) -> None:
+        """The filesystem boundary already keeps E3 of G0 PASS while G1 is truncated."""
+        head = Record("reports/evidence/G0/a.json", literal=self._bytes(TASK, "HEAD"))
+        other = Record("reports/evidence/G1/z.json", literal=b"{\n")
+        g0 = "reports/evidence/G0/requested.json"
+        world = World(
+            (TASK,),
+            (head, other),
+            (),
+            (
+                Manifest(g0, (ManifestEntry("a.json", TASK),)),
+                Manifest("reports/evidence/G1/MANIFEST.json", (ManifestEntry("z.json", TASK),)),
+            ),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            materialise(root, world)
+            completed = subprocess.run(
+                [sys.executable, str(SCRIPT), "--root", str(root), "--manifest", g0],
+                cwd=root,
+                text=True,
+                capture_output=True,
+                check=False,
+            )
+        self.assertNotIn("Traceback", completed.stderr)
+        self.assertEqual(0, completed.returncode, completed.stdout)
+        payload = json.loads(completed.stdout)
+        self.assertEqual("PASS", payload["status"], payload)
+
+    def test_disjoint_unreadable_duplicate_does_not_contaminate_e2(self) -> None:
+        """An unreadable duplicate of another task does not add ``UNREADABLE_JSON`` to E2."""
+        head_path = "reports/evidence/G0/a.json"
+        other_task = "OCOR-DEV-0098"
+        other_path = "reports/evidence/G1/y.json"
+        manifest = "reports/evidence/G0/requested.json"
+        head = {"path": head_path, "raw": self._bytes(TASK, "HEAD")}
+        collision = {"path": head_path, "raw": self._bytes(TASK, "HEAD-OTHER")}
+        manifests = [{"path": manifest, "raw": self._manifest_bytes(("a.json",))}]
+        control = self._select(
+            {
+                "completed": [TASK, other_task],
+                "records": [head, collision],
+                "manifests": manifests,
+                "reconciliations": [],
+            }
+        )["entries"]["E2"][head_path]
+        disjoint = self._select(
+            {
+                "completed": [TASK, other_task],
+                "records": [
+                    head,
+                    collision,
+                    {"path": other_path, "raw": self._bytes(other_task, "OTHER-Y")},
+                    {"path": other_path, "raw": b"{\n"},
+                ],
+                "manifests": manifests,
+                "reconciliations": [],
+            }
+        )["entries"]["E2"][head_path]
+        self.assertNotIn("UNREADABLE_JSON", self._codes(control), control)
+        self.assertNotIn("UNREADABLE_JSON", self._codes(disjoint), disjoint)
+        self.assertEqual(self._codes(control), self._codes(disjoint), (control, disjoint))
+
+    def test_literal_backslash_is_not_a_posix_separator(self) -> None:
+        """``requested\\variant.json`` stays one component and is not ``UNREADABLE_JSON``."""
+        module = self._module()
+        plain = "reports/evidence/G0/requested.json"
+        self.assertEqual(module._posix_norm("./" + plain), module._posix_norm(plain))
+        doubled = plain.replace("evidence/", "evidence//", 1)
+        self.assertEqual(module._posix_norm(doubled), module._posix_norm(plain))
+        backslash = "reports/evidence/G0/requested\\variant.json"
+        slash = "reports/evidence/G0/requested/variant.json"
+        self.assertNotEqual(module._posix_norm(backslash), module._posix_norm(slash))
+        self.assertIn("\\", module._posix_norm(backslash))
+
+    def test_backslash_manifest_is_recognised_by_its_preserved_path(self) -> None:
+        """Acquisition and class 16 keep the literal backslash. ``requested.json`` stays exit 0."""
+        backslash = "reports/evidence/G0/requested\\variant.json"
+        slash = "reports/evidence/G0/requested/variant.json"
+        record = Record("reports/evidence/G0/a.json", literal=self._bytes(TASK, "A"))
+        extra = Record(slash, literal=b"{\n")
+        world = World(
+            (TASK,),
+            (record, extra),
+            (),
+            (Manifest(backslash, (ManifestEntry("a.json", TASK),)),),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            materialise(root, world)
+            completed = subprocess.run(
+                [sys.executable, str(SCRIPT), "--root", str(root), "--manifest", backslash],
+                cwd=root,
+                text=True,
+                capture_output=True,
+                check=False,
+            )
+            other_name = subprocess.run(
+                [sys.executable, str(SCRIPT), "--root", str(root), "--manifest", slash],
+                cwd=root,
+                text=True,
+                capture_output=True,
+                check=False,
+            )
+        self.assertNotIn("Traceback", completed.stderr)
+        self.assertEqual(0, completed.returncode, completed.stdout)
+        payload = json.loads(completed.stdout)
+        self.assertEqual("PASS", payload["status"], payload)
+        self.assertEqual([], payload["findings"])
+        self.assertNotEqual(0, other_name.returncode, other_name.stdout)
+        graph = {
+            "completed": [TASK],
+            "manifests": [{"path": backslash, "raw": self._manifest_bytes(("a.json",))}],
+            "reconciliations": [],
+            "records": [{"path": "reports/evidence/G0/a.json", "raw": self._bytes(TASK, "A")}],
+        }
+        projected_map = self._select(graph)["entries"]["E3"]
+        self.assertIn(backslash, projected_map)
+        projected = projected_map[backslash]
+        self.assertEqual("PASS", projected["status"], projected)
+
+    def test_lexical_spellings_of_requested_json_stay_pass(self) -> None:
+        """``./`` and ``//`` are the same path. ``requested.json`` stays exit 0."""
+        plain = "reports/evidence/G0/requested.json"
+        world = World(
+            (TASK,),
+            (Record("reports/evidence/G0/a.json", literal=self._bytes(TASK, "A")),),
+            (),
+            (Manifest(plain, (ManifestEntry("a.json", TASK),)),),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            materialise(root, world)
+            for spelling in (plain, "./" + plain, plain.replace("evidence/", "evidence//", 1)):
+                with self.subTest(spelling=spelling):
+                    completed = subprocess.run(
+                        [sys.executable, str(SCRIPT), "--root", str(root), "--manifest", spelling],
+                        cwd=root,
+                        text=True,
+                        capture_output=True,
+                        check=False,
+                    )
+                    self.assertEqual(0, completed.returncode, completed.stdout)
+                    payload = json.loads(completed.stdout)
+                    self.assertEqual("PASS", payload["status"], payload)
+
+    def test_unlisted_member_stays_manifest_unlisted(self) -> None:
+        """A real unlisted member is ``MANIFEST_UNLISTED``. The requested name alone is not."""
+        plain = "reports/evidence/G0/requested.json"
+        records = (
+            Record("reports/evidence/G0/a.json", literal=self._bytes(TASK, "A")),
+            Record("reports/evidence/G0/extra.json", literal=self._bytes(TASK, "E")),
+        )
+        world = World((TASK,), records, (), (Manifest(plain, (ManifestEntry("a.json", TASK),)),))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            materialise(root, world)
+            completed = subprocess.run(
+                [sys.executable, str(SCRIPT), "--root", str(root), "--manifest", plain],
+                cwd=root,
+                text=True,
+                capture_output=True,
+                check=False,
+            )
+        payload = json.loads(completed.stdout)
+        self.assertEqual(["MANIFEST_UNLISTED"], sorted(item["code"] for item in payload["findings"]))
+        self.assertNotEqual("PASS", payload["status"], payload)
 
 
 if __name__ == "__main__":
