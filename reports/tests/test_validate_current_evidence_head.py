@@ -34,6 +34,11 @@ expects PASS on a behaviour those findings already forbid, so
 ``CYCLE2_NO_GO_GREEN_EXPECTATIONS_REWRITTEN`` is empty and no green expectation
 is rewritten. The production script is not edited in this commit. VF-004 is not
 a source test.
+The preventive review OCOR-DEV-REM-0068-8bd400a50032-pre left the same class
+open. ``Cycle2PrereviewRepairTests`` is the RED for findings P1, P2, and P4.
+It does not rewrite a green expectation. Sixteen cells of
+``Repair1PrereviewTests.test_repeated_node_is_not_less_severe_than_its_own_path``
+stay: realigning them needs a decision this option does not contain.
 
 Contract: reports/assurance/OCOR-DEV-REM-0068-RCCAD/README.md, including
 OCOR-DEV-REM-0068-PIN-INVENTORY (2026-11-27).
@@ -76,6 +81,19 @@ REPAIR1_NO_GO_GREEN_EXPECTATIONS_REWRITTEN: tuple[str, ...] = ()
 # further cycle of verdict OCOR-DEV-REM-0068-b1919254fb6d-2. No green expectation
 # is rewritten.
 CYCLE2_NO_GO_GREEN_EXPECTATIONS_REWRITTEN: tuple[str, ...] = ()
+
+# Cells of Repair1PrereviewTests.test_repeated_node_is_not_less_severe_than_its_own_path
+# that keep an E3 stamp for a collision on the exact reconciliation path.
+# Pairs are reconciliation/record and reconciliation/manifest. Bodies are
+# valid, truncated, non-utf8, and depth-12, in both orders. Sixteen cells.
+# A collision that is only reconciliations, or a path outside evidence and
+# outside that directory, is not one of these cells.
+CYCLE2_PREREVIEW_FIXED_RECON_CELLS: tuple[str, ...] = tuple(
+    f"{pair}/{body}/{order}"
+    for pair in ("reconciliation/record", "reconciliation/manifest")
+    for body in ("valid", "truncated", "non-utf8", "depth-12")
+    for order in ("second-last", "second-first")
+)
 
 CODES = frozenset(
     {
@@ -5033,6 +5051,359 @@ class Cycle2NoGoOption1Tests(unittest.TestCase):
         payload = json.loads(completed.stdout)
         self.assertEqual(["MANIFEST_UNLISTED"], sorted(item["code"] for item in payload["findings"]))
         self.assertNotEqual("PASS", payload["status"], payload)
+
+
+class Cycle2PrereviewRepairTests(Cycle2NoGoOption1Tests):
+    """RED for OCOR-DEV-REM-0068-8bd400a50032-pre findings P1, P2, and P4.
+
+    The production script is the subject and is not modified by the RED commit.
+    No green expectation is rewritten. The sixteen cells in
+    ``CYCLE2_PREREVIEW_FIXED_RECON_CELLS`` stay outside this product.
+    """
+
+    _RECON = "reports/assurance/OCOR-DEV-REM-0068-RCCAD/reconciliation/OCOR-DEV-0099.json"
+    _RECORD = "reports/evidence/G0/a.json"
+    _MANIFEST = "reports/evidence/G0/MANIFEST.json"
+
+    def _base_graph(self) -> dict[str, object]:
+        return {
+            "completed": [TASK],
+            "manifests": [{"path": self._MANIFEST, "raw": self._manifest_bytes(("a.json",))}],
+            "reconciliations": [],
+            "records": [{"path": self._RECORD, "raw": self._bytes(TASK, "A")}],
+        }
+
+    def _collection(self, kind: str) -> str:
+        return {"record": "records", "manifest": "manifests", "reconciliation": "reconciliations"}[kind]
+
+    def _place(self, graph: dict[str, object], kind: str, path: str, raw: object) -> None:
+        nodes = graph[self._collection(kind)]
+        self.assertIsInstance(nodes, list)
+        nodes.append({"path": path, "raw": raw})
+
+    def _kind_bytes(self, kind: str, body: str) -> object:
+        if body == "truncated":
+            return b"{\n"
+        if body == "non-bytes":
+            return "not-bytes"
+        if body == "non-utf8":
+            return b"\xff\xfe"
+        if kind == "manifest":
+            return self._manifest_bytes(("a.json", "missing.json"))
+        if kind == "reconciliation":
+            payload = {
+                "reconciles": {},
+                "remaining_head": f"{TASK}-A",
+                "selection_proof": {"selected_path": self._RECORD},
+                "supersedes": [f"{TASK}-B"],
+            }
+            return (json.dumps(payload, sort_keys=True) + "\n").encode("utf-8")
+        return self._bytes(TASK, "B")
+
+    def _projection(self, decision: dict[str, object], entry: str) -> dict[str, object]:
+        entries = decision["entries"]
+        self.assertIsInstance(entries, dict)
+        chosen = entries[entry]
+        self.assertIsInstance(chosen, dict)
+        key = self._RECORD if entry == "E2" else self._MANIFEST
+        projected = chosen[key]
+        self.assertIsInstance(projected, dict)
+        return projected
+
+    def _signature(self, payload: Mapping[str, object]) -> tuple[str, tuple[str, ...]]:
+        return str(payload["status"]), tuple(sorted(self._codes(payload)))
+
+    def test_fixed_recon_cells_are_sixteen_and_outside_this_product(self) -> None:
+        """The written exception is exactly those sixteen labels."""
+        self.assertEqual(16, len(CYCLE2_PREREVIEW_FIXED_RECON_CELLS))
+        self.assertEqual(len(set(CYCLE2_PREREVIEW_FIXED_RECON_CELLS)), 16)
+        for label in CYCLE2_PREREVIEW_FIXED_RECON_CELLS:
+            self.assertTrue(label.startswith("reconciliation/"), label)
+
+    def test_repeated_reconciliation_does_not_change_e3(self) -> None:
+        """P1(a): two reconciliations on the exact path leave E3 as the single one does."""
+        single = self._base_graph()
+        double = self._base_graph()
+        body = self._kind_bytes("reconciliation", "other")
+        self._place(single, "reconciliation", self._RECON, body)
+        self._place(double, "reconciliation", self._RECON, body)
+        self._place(double, "reconciliation", self._RECON, b"{\n")
+        one = self._projection(self._select(single), "E3")
+        two = self._projection(self._select(double), "E3")
+        self.assertEqual("PASS", one["status"], one)
+        self.assertEqual(self._signature(one), self._signature(two), (one, two))
+
+    def test_outside_record_collision_does_not_change_e2_or_e3(self) -> None:
+        """P1(b): a repeated record outside evidence and the reconciliation directory stays off."""
+        single = self._base_graph()
+        double = self._base_graph()
+        path = "reports/other/x.json"
+        body = self._bytes(TASK, "X")
+        self._place(single, "record", path, body)
+        self._place(double, "record", path, body)
+        self._place(double, "record", path, b"{\n")
+        for entry in ("E2", "E3"):
+            one = self._projection(self._select(single), entry)
+            two = self._projection(self._select(double), entry)
+            self.assertEqual("PASS", one["status"], (entry, one))
+            self.assertEqual(self._signature(one), self._signature(two), (entry, one, two))
+
+    def test_outside_reconciliation_name_does_not_change_e2_or_e3(self) -> None:
+        """P1(c): a repeated reconciliation file outside the exact directory stays off."""
+        single = self._base_graph()
+        double = self._base_graph()
+        path = "reports/elsewhere/OCOR-DEV-0099.json"
+        body = self._kind_bytes("reconciliation", "other")
+        self._place(single, "reconciliation", path, body)
+        self._place(double, "reconciliation", path, body)
+        self._place(double, "reconciliation", path, body)
+        for entry in ("E2", "E3"):
+            one = self._projection(self._select(single), entry)
+            two = self._projection(self._select(double), entry)
+            self.assertEqual("PASS", one["status"], (entry, one))
+            self.assertEqual(self._signature(one), self._signature(two), (entry, one, two))
+
+    def test_non_admitted_collision_keeps_the_same_projection(self) -> None:
+        """Generated isolation product: one presentation and two have the same projection.
+
+        A projection that does not admit the node is unchanged by a second body.
+        E2 admits an evidence record and the exact reconciliation directory.
+        E3 admits the requested manifest and the members it lists. The sixteen
+        fixed cells are not in this product.
+        """
+        placements = (
+            ("recon-exact", "reconciliation", self._RECON, frozenset({"E2"})),
+            ("outside-record", "record", "reports/other/x.json", frozenset()),
+            ("outside-manifest", "manifest", "reports/other/m.json", frozenset()),
+            ("outside-recon-name", "reconciliation", "reports/elsewhere/OCOR-DEV-0099.json", frozenset()),
+        )
+        bodies = ("equal", "other", "truncated", "non-bytes")
+        failures: list[str] = []
+        checked = 0
+        for label, kind, path, admitted in placements:
+            first = self._kind_bytes(kind, "other")
+            for body in bodies:
+                second: object = first if body == "equal" else self._kind_bytes(kind, body)
+                single = self._base_graph()
+                double = self._base_graph()
+                self._place(single, kind, path, first)
+                self._place(double, kind, path, first)
+                self._place(double, kind, path, second)
+                try:
+                    one_decision = self._select(single)
+                    two_decision = self._select(double)
+                except Exception as exc:  # noqa: BLE001 - the product must not raise
+                    failures.append(f"{label}/{kind}/{body}: raised {type(exc).__name__}: {exc}")
+                    continue
+                for entry in ("E2", "E3"):
+                    if entry in admitted:
+                        continue
+                    checked += 1
+                    one = self._projection(one_decision, entry)
+                    two = self._projection(two_decision, entry)
+                    if self._signature(one) != self._signature(two):
+                        failures.append(
+                            f"{label}/{kind}/{body}/{entry}: {self._signature(one)} != {self._signature(two)}"
+                        )
+        self.assertGreaterEqual(checked, 24)
+        self.assertEqual([], failures, failures[:12])
+
+    def _spellings(self, path: str) -> tuple[str, ...]:
+        dotted = "./" + path
+        if "/" in path:
+            doubled = path.replace("/", "//", 1)
+            head, tail = path.split("/", 1)
+            inside = f"{head}/./{tail}"
+        else:
+            doubled = "//" + path
+            inside = "/./" + path
+        return (path, dotted, doubled, inside)
+
+    def test_record_spellings_match_the_plain_path(self) -> None:
+        """P2: ``--record`` spellings ``./``, ``//`` and ``/./`` are the plain path."""
+        plain = self._RECORD
+        world = World(
+            (TASK,),
+            (Record(plain, literal=self._bytes(TASK, "A")),),
+            (),
+            (Manifest(self._MANIFEST, (ManifestEntry("a.json", TASK),)),),
+        )
+        expected = _production(world, "E2", plain)
+        self.assertEqual("PASS", expected.status, expected)
+        for spelling in self._spellings(plain)[1:]:
+            with self.subTest(spelling=spelling):
+                outcome = _production(world, "E2", spelling)
+                self.assertEqual(expected, outcome, spelling)
+
+    def test_backslash_record_spellings_match_the_plain_path(self) -> None:
+        """P2: a literal backslash stays one name under the same spellings."""
+        plain = "reports/evidence/G0/b\\c.json"
+        world = World(
+            (TASK,),
+            (Record(plain, literal=self._bytes(TASK, "A")),),
+            (),
+            (Manifest(self._MANIFEST, (ManifestEntry("b\\c.json", TASK),)),),
+        )
+        expected = _production(world, "E2", plain)
+        self.assertEqual("PASS", expected.status, expected)
+        for spelling in self._spellings(plain)[1:]:
+            with self.subTest(spelling=spelling):
+                outcome = _production(world, "E2", spelling)
+                self.assertEqual(expected, outcome, spelling)
+
+    def test_manifest_entry_spellings_match_the_plain_entry(self) -> None:
+        """P2: class 16 treats ``./``, ``//`` and ``/./`` as the listed member."""
+        record = Record(self._RECORD, literal=self._bytes(TASK, "A"))
+        for entry in self._spellings("a.json"):
+            with self.subTest(entry=entry):
+                world = World(
+                    (TASK,),
+                    (record,),
+                    (),
+                    (Manifest(self._MANIFEST, (ManifestEntry(entry, TASK),)),),
+                )
+                outcome = _production(world, "E3")
+                self.assertEqual("PASS", outcome.status, outcome)
+                self.assertEqual((), outcome.findings, outcome)
+
+    def test_unlisted_member_stays_unlisted_beside_a_spelled_entry(self) -> None:
+        """A real extra file is still ``MANIFEST_UNLISTED`` when the entry uses ``./``."""
+        world = World(
+            (TASK,),
+            (
+                Record(self._RECORD, literal=self._bytes(TASK, "A")),
+                Record("reports/evidence/G0/extra.json", literal=self._bytes(TASK, "E")),
+            ),
+            (),
+            (Manifest(self._MANIFEST, (ManifestEntry("./a.json", TASK),)),),
+        )
+        outcome = _production(world, "E3")
+        self.assertEqual(frozenset({("MANIFEST_UNLISTED", "E3")}), frozenset((item.code, item.entry) for item in outcome.findings))
+        self.assertNotEqual("PASS", outcome.status, outcome)
+
+    def test_posix_norm_matches_posixpath_except_two_written_rules(self) -> None:
+        """P4: the oracle is ``posixpath.normpath``, plus the two written differences."""
+        import posixpath
+
+        module = self._module()
+        components = ("a", "b\\c", ".", "..", "", " ", "é", "MANIFEST.json", "x.json")
+        prefixes = ("", "/", "./", "//")
+        empty_for_dot = 0
+        leading_double_slash = 0
+        other: list[tuple[str, str, str]] = []
+        idempotent_breaks = 0
+        generated = 0
+
+        def consider(path: str) -> None:
+            nonlocal empty_for_dot, leading_double_slash, idempotent_breaks, generated
+            generated += 1
+            got = module._posix_norm(path)
+            if module._posix_norm(got) != got:
+                idempotent_breaks += 1
+            oracle = posixpath.normpath(path)
+            if got == oracle:
+                return
+            if got == "" and oracle == ".":
+                empty_for_dot += 1
+                return
+            if oracle.startswith("//") and got == oracle[1:]:
+                leading_double_slash += 1
+                return
+            if len(other) < 8:
+                other.append((path, got, oracle))
+
+        consider("")
+        for prefix in prefixes:
+            consider(prefix)
+        for length in range(1, 5):
+            seeds = [0] * length
+            while True:
+                body = "/".join(components[index] for index in seeds)
+                for prefix in prefixes:
+                    if prefix in ("", "./", "//"):
+                        consider(prefix + body)
+                    else:
+                        consider("/" + body)
+                cursor = length - 1
+                while cursor >= 0:
+                    seeds[cursor] += 1
+                    if seeds[cursor] < len(components):
+                        break
+                    seeds[cursor] = 0
+                    cursor -= 1
+                else:
+                    break
+        self.assertGreater(generated, 20000)
+        self.assertGreater(empty_for_dot, 0)
+        self.assertGreater(leading_double_slash, 0)
+        self.assertEqual(0, idempotent_breaks)
+        self.assertEqual([], other)
+
+    def test_coherent_files_change_never_passes_and_constant_matches(self) -> None:
+        """P4: a later listing that differs never PASSes. A constant listing matches ``files``."""
+        module = self._module()
+        record_a = self._RECORD
+        record_b = "reports/evidence/G0/b.json"
+        manifest = self._MANIFEST
+        note = "reports/evidence/note.txt"
+        other_manifest = "reports/evidence/G1/MANIFEST.json"
+        state = (json.dumps({"completed_evidence_tasks": [TASK]}, sort_keys=True) + "\n").encode("utf-8")
+        # The constant tree is one current head. Added names are injected by the view
+        # and are not part of that photograph.
+        files = {
+            record_a: self._bytes(TASK, "A"),
+            manifest: self._manifest_bytes(("a.json",)),
+            "reports/development/EXECUTION_STATE.json": state,
+        }
+        plain = module.Store(Path("."), None, files)
+        plain_status, plain_findings, _heads = module.evaluate(plain, "E1", None, None)
+        self.assertEqual("PASS", plain_status, plain_findings)
+
+        class View(module.Store):  # type: ignore[name-defined, misc]
+            def __init__(self, mutate_call: int, operation: str, extra: str) -> None:
+                super().__init__(Path("."), None, files)
+                self.calls = 0
+                self.mutate_call = mutate_call
+                self.operation = operation
+                self.extra = extra
+
+            def files(self, prefix: str) -> list[str]:
+                found = list(super().files(prefix))
+                if prefix != "reports/evidence":
+                    return found
+                self.calls += 1
+                if self.calls != self.mutate_call:
+                    return found
+                if self.operation == "add" and self.extra not in found:
+                    return sorted([*found, self.extra])
+                if self.operation == "drop":
+                    return [path for path in found if path != record_a]
+                return found
+
+        constant = View(0, "add", record_b)
+        constant_status, constant_findings, _heads = module.evaluate(constant, "E1", None, None)
+        self.assertEqual(plain_status, constant_status, constant_findings)
+        observed = 0
+        for entry in ("E1", "E2"):
+            focus = None if entry == "E1" else record_a
+            for mutate_call in (1, 2, 3):
+                for operation, extra in (
+                    ("add", record_b),
+                    ("add", other_manifest),
+                    ("add", note),
+                    ("drop", record_a),
+                ):
+                    store = View(mutate_call, operation, extra)
+                    status, findings, _heads = module.evaluate(store, entry, focus, None)
+                    if store.calls < mutate_call:
+                        continue
+                    observed += 1
+                    self.assertNotEqual(
+                        "PASS",
+                        status,
+                        (entry, mutate_call, operation, extra, findings),
+                    )
+        self.assertGreaterEqual(observed, 16)
 
 
 if __name__ == "__main__":
