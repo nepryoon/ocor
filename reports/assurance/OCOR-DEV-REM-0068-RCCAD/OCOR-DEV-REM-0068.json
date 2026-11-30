@@ -3995,7 +3995,7 @@
     "advisory_count": 1,
     "advisory_dispositions": [
       {
-        "disposition": "ACCEPTED in this object. The sealed top-level preventive_review stays OCOR-DEV-REM-0068-05fd9b118de7-pre and the sealed top-level pre_campaign_gate stays head 8a4020b1d04afe9d8549112d52094fd742da916f. self_check.at_review_time stays ABSENT. Historical cell text is not rewritten. The PRE-CAMPAIGN-GATE of the alignment head is pending measurement in this commit.",
+        "disposition": "ACCEPTED in this object. The sealed top-level preventive_review stays OCOR-DEV-REM-0068-05fd9b118de7-pre and the sealed top-level pre_campaign_gate stays head 8a4020b1d04afe9d8549112d52094fd742da916f. self_check.at_review_time stays ABSENT. Historical cell text is not rewritten. The PRE-CAMPAIGN-GATE of head 3bab1eddaa9573ae036ba3837db16ebfbed642f7 is registered in this object: result PASS, 56 PASS, 1 NOT_CORRECTED, vf004_schema_conformance NOT_CORRECTED, gates.json sha256 669140b1634efc710f0f0813457eca08a30fe4a370272c2487ca31c95ba0d613.",
         "id": "P5"
       }
     ],
@@ -4141,8 +4141,49 @@
       "stdout_sha256": "fe38c311b51654614fa0426a7f66dab2a821e141d236a3b0ae0905145ce7f8cb"
     },
     "pre_campaign_gate": {
-      "head": null,
-      "result": "PENDING_MEASUREMENT",
+      "base": "23e6b62c36627de91cb85329b9a1164f3219cd53",
+      "branch": "governed/ocor-dev-rem-0068-current-head",
+      "gates_json_bytes": 25581,
+      "gates_json_path": "/home/luca/.ocor-codex/ocor-dev-rem-0068/pregate-3bab1edd/gates.json",
+      "gates_json_sha256": "669140b1634efc710f0f0813457eca08a30fe4a370272c2487ca31c95ba0d613",
+      "head": "3bab1eddaa9573ae036ba3837db16ebfbed642f7",
+      "not_executed": [
+        {
+          "name": "integration-postgresql",
+          "reason": "The workflow job needs a postgres:16 service. The qualifying campaign runs the live PostgreSQL tests. This gate does not mark the job PASS."
+        },
+        {
+          "name": "qualifying-campaign-shards",
+          "reason": "Full-suite shards, aggregation, and uploads are the four-lane campaign after this gate."
+        },
+        {
+          "name": "actions-cache-and-artifacts",
+          "reason": "GitHub Actions cache and artifact upload or download have no local credential."
+        },
+        {
+          "name": "mandatory-gates-aggregator",
+          "reason": "The aggregator reads GitHub Actions needs.*.result. There is no local job graph."
+        },
+        {
+          "name": "auto-merge",
+          "reason": "GitHub auto-merge is not exercised from this gate."
+        },
+        {
+          "name": "conditional-0049-aggregator",
+          "reason": "The five full-suite parts are not produced by this gate."
+        }
+      ],
+      "result": "PASS",
+      "runner_bytes": 3331,
+      "runner_path": "/home/luca/.ocor-codex/ocor-dev-rem-0068/pregate-3bab1edd/runner.out",
+      "runner_sha256": "38c92e8e909a7d30119d8c8501b4253914cf31f57fc72c6d792298187ae5051a",
+      "status_counts": {
+        "NOT_CORRECTED": 1,
+        "PASS": 56
+      },
+      "step_count": 57,
+      "supply_scan_sha256": "d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e",
+      "unexpected_failures": [],
       "vf004_schema_conformance": "NOT_CORRECTED"
     },
     "red": "7e61f2c20abc67428077247da6d2960c0a1989e9",
@@ -4242,6 +4283,174 @@
       "measured_head": "b013320d4ab5975e5d3398b45fdd96372bc43ab4",
       "status": "PASS",
       "stdout_sha256": "85ddf06c93045cea3fbdfd91b9a7d44b0c1d1b317736963f84eaaaf35cb6afc6"
+    },
+    "qualifying_campaign": {
+      "admission_level": "FOUR_LANE",
+      "campaign_id": "3bab1eddaa95-1796055374",
+      "campaign_log": {
+        "bytes": 10274,
+        "path": "/home/luca/.ocor-codex/ocor-dev-rem-0068/campaign-3bab1edd/campaign.log",
+        "sha256": "d549daaee5e94c56a2cc790580e43d902d00545ac96f1508563fa7475691337f"
+      },
+      "campaign_result": {
+        "bytes": 9054,
+        "path": "/home/luca/.ocor-codex/ocor-dev-rem-0068/campaign-3bab1edd/full/campaign_result.json",
+        "sha256": "3210b324a064b0b5da9f151671eb2aa9c8e5bd30e87c1949df4bb99b48272604"
+      },
+      "command": "python -u scripts/run_local_lane_campaign.py --execute /home/luca/.ocor-codex/ocor-dev-rem-0068/campaign-3bab1edd/full --expected-head 3bab1eddaa9573ae036ba3837db16ebfbed642f7 --tool-bin /home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin --tool-bin /home/luca/.ocor-codex/impl-env/rem-0063/bin",
+      "counts": {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "tests": 5826
+      },
+      "criterion": "Qualifying campaign on 3bab1edd, four lanes, exact union, zero skips",
+      "docker_hub": {
+        "checked_at": "2026-11-30T16:16:13Z",
+        "date": "Mon, 30 Nov 2026 16:16:13 GMT",
+        "limit": "100;w=3600",
+        "remaining": "100;w=3600",
+        "wait_seconds": 0.694
+      },
+      "executed_on": "3bab1eddaa9573ae036ba3837db16ebfbed642f7",
+      "execution_commit": "b013320d4ab5975e5d3398b45fdd96372bc43ab4",
+      "exit_line": "END 2026-11-30T16:47:04Z rc=0",
+      "finished_at": "2026-11-30T16:47:04Z",
+      "fuseki_host_id_end": "sha256:4338063bae8a2b55fbccea971ce320cb5265e54bbe93d5b5af85dbcc81355562",
+      "fuseki_host_id_start": "sha256:4338063bae8a2b55fbccea971ce320cb5265e54bbe93d5b5af85dbcc81355562",
+      "fuseki_retag": false,
+      "historical_campaigns_not_transferred": [
+        "f51b6c1ad64c-1796019150",
+        "b9c07e05943d-1795980871",
+        "8cce7588101cd988101ffd1edbd9358eb2dd1710"
+      ],
+      "host_residue": {
+        "containers": [],
+        "networks": [],
+        "root_image": false,
+        "volumes": []
+      },
+      "lane_results": [
+        {
+          "counts": {
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0,
+            "tests": 1
+          },
+          "lane": 1,
+          "lane_duration_seconds": 848.2,
+          "selected_sha256": "45d04d158c5ed1a9f7ff05b17f4d15146c2467ae9d98e254a02c1d2f61bb083b",
+          "status": "PASS"
+        },
+        {
+          "counts": {
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0,
+            "tests": 1854
+          },
+          "lane": 2,
+          "lane_duration_seconds": 1384.165,
+          "selected_sha256": "292e8723d8a4d647b498c69a027f79a601f51da3b081f7797ec011fa79e2ad0e",
+          "status": "PASS"
+        },
+        {
+          "counts": {
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0,
+            "tests": 2436
+          },
+          "lane": 3,
+          "lane_duration_seconds": 1607.621,
+          "selected_sha256": "6fc9aae96e58467acece239c344a1027a0728771136b8517c2802dcf902809fe",
+          "status": "PASS"
+        },
+        {
+          "counts": {
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0,
+            "tests": 1535
+          },
+          "lane": 4,
+          "lane_duration_seconds": 1227.197,
+          "selected_sha256": "36971b157f11f2da2ce5596fe31733fa762345d564156aa1244a08e13974b5cb",
+          "status": "PASS"
+        }
+      ],
+      "lanes": [
+        1,
+        1854,
+        2436,
+        1535
+      ],
+      "limit_seconds": 5400,
+      "mem_available_kib": 48103992,
+      "mode": "FOUR_LANE",
+      "outcome": "PASS",
+      "po_decision_required": false,
+      "power_end": "MAINS",
+      "power_start": "MAINS",
+      "qualifying_scope": true,
+      "selection_scope": "FULL_SUITE",
+      "started_at": "2026-11-30T16:16:14Z",
+      "supervision": {
+        "first_failure": null,
+        "killed_after_grace": [],
+        "returncodes": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0
+        },
+        "stop_reason": null
+      },
+      "teardown": [
+        {
+          "lane": 1,
+          "sandbox_found": true,
+          "status": "PASS"
+        },
+        {
+          "lane": 2,
+          "sandbox_found": true,
+          "status": "PASS"
+        },
+        {
+          "lane": 3,
+          "sandbox_found": true,
+          "status": "PASS"
+        },
+        {
+          "lane": 4,
+          "sandbox_found": true,
+          "status": "PASS"
+        }
+      ],
+      "threshold_seconds": 3600,
+      "total_duration_seconds": 1850.376,
+      "transferred_from": null,
+      "union": {
+        "collected": 5826,
+        "duplicated": [],
+        "executed": 5826,
+        "lanes": [
+          1,
+          1854,
+          2436,
+          1535
+        ],
+        "missing": [],
+        "unexpected": []
+      },
+      "vf004_schema_conformance": "NOT_CORRECTED",
+      "registration_name_status": {
+        "command": "git diff --name-status 3bab1eddaa9573ae036ba3837db16ebfbed642f7",
+        "stdout": "M\treports/assurance/OCOR-DEV-REM-0068-RCCAD/OCOR-DEV-REM-0068.json\n",
+        "stdout_sha256": "bc8453a8741744ac8784ae8f003aa936fe078b9dbfb1c18583decef633d53920"
+      }
     }
   }
 }
