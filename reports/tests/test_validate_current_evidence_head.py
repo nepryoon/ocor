@@ -20,6 +20,11 @@ OCOR-DEV-REM-0068-VERIFICATION-NO-GO (2026-11-29) option 1 is the RED for
 VF-001 through VF-008 of verdict OCOR-DEV-REM-0068-0f436d27ecb2-0. The one
 green expectation rewritten before any edit of the production script is
 ``VERIFICATION_NO_GO_GREEN_EXPECTATIONS_REWRITTEN``. VF-009 is not a source test.
+OCOR-DEV-REM-0068-REPAIR1-NO-GO (2026-11-30) option 1 is the RED for VF-001,
+VF-002, and VF-003 of verdict OCOR-DEV-REM-0068-c48294df6100-1. No green test
+expects PASS on a behaviour those findings already forbid, so
+``REPAIR1_NO_GO_GREEN_EXPECTATIONS_REWRITTEN`` is empty and no green expectation
+is rewritten. The production script is not edited in this commit.
 
 Contract: reports/assurance/OCOR-DEV-REM-0068-RCCAD/README.md, including
 OCOR-DEV-REM-0068-PIN-INVENTORY (2026-11-27).
@@ -53,6 +58,10 @@ CREATED = "2026-11-27T00:00:00Z"
 VERIFICATION_NO_GO_GREEN_EXPECTATIONS_REWRITTEN = (
     "RedesignOption1Tests.test_select_graph_presents_a_non_bytes_raw_as_unreadable",
 )
+
+# Listed before any edit of scripts/validate_current_evidence_head.py.
+# No green test expects PASS on the behaviour VF-001, VF-002, or VF-003 forbid.
+REPAIR1_NO_GO_GREEN_EXPECTATIONS_REWRITTEN: tuple[str, ...] = ()
 
 CODES = frozenset(
     {
@@ -4033,6 +4042,240 @@ class PreReview8a919277RepairTests(unittest.TestCase):
         projected = decision["entries"]["E2"][path]
         self.assertEqual("FAIL", projected["status"])
         self.assertEqual({(path, "OUTSIDE_EVIDENCE")}, self._pairs(projected["findings"]))
+
+
+class Repair1NoGoOption1Tests(unittest.TestCase):
+    """RED for OCOR-DEV-REM-0068-REPAIR1-NO-GO (2026-11-30) option 1.
+
+    Verdict ``OCOR-DEV-REM-0068-c48294df6100-1``. The production script is the
+    subject and is not modified by this commit. ``REPAIR1_NO_GO_GREEN_EXPECTATIONS_REWRITTEN``
+    is empty: no green test expected PASS on a behaviour VF-001, VF-002, or VF-003
+    already forbid. VF-004 is not a source test.
+    """
+
+    _module = RedesignOption1Tests._module
+    _select = ClosureOption1Tests._select
+
+    def _evaluate(self, world: World, entry: str, focus: str | None, fail_on: int) -> tuple[str, list[str], int]:
+        """``fail_on`` is the 1-based ``Store.files`` call that records an enumeration error.
+
+        The listing itself still succeeds. Status ``PASS`` is exit 0.
+        """
+        module = self._module()
+
+        class LateEnumeration(module.Store):  # type: ignore[name-defined, misc]
+            def __init__(self, root: Path) -> None:
+                super().__init__(root, None)
+                self.calls = 0
+
+            def files(self, prefix: str) -> list[str]:
+                found = super().files(prefix)
+                if prefix == "reports/evidence":
+                    self.calls += 1
+                    if fail_on and self.calls == fail_on:
+                        self.enumeration_errors.append(prefix)
+                return found
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            materialise(root, world)
+            store = LateEnumeration(root)
+            status, findings, _heads = module.evaluate(store, entry, focus, None)
+        codes = [item["code"] for item in findings]
+        return status, codes, store.calls
+
+    def _two_task_world(self) -> tuple[World, str]:
+        other = "OCOR-DEV-0098"
+        focus = "reports/evidence/G0/a.json"
+        records = (
+            Record(focus, literal=_document(TASK, f"{TASK}-A")),
+            Record("reports/evidence/G1/x.json", literal=_document(other, f"{other}-X")),
+        )
+        manifests = (
+            Manifest("reports/evidence/G0/MANIFEST.json", (ManifestEntry("a.json", TASK),)),
+            Manifest("reports/evidence/G1/MANIFEST.json", (ManifestEntry("x.json", other),)),
+        )
+        return World((TASK, other), records, (), manifests), focus
+
+    def test_enumeration_error_after_the_first_acquisition_is_not_pass(self) -> None:
+        """E1 is not exit 0 when the second or third acquisition records the error.
+
+        The first acquisition remains the positive control. A point read is not
+        PASS while the UNSCOPED marker exists, including when two tasks are completed.
+        """
+        world, focus = self._two_task_world()
+        status, codes, calls = self._evaluate(world, "E1", None, 0)
+        self.assertEqual(3, calls)
+        self.assertEqual("PASS", status, codes)
+        status, codes, _calls = self._evaluate(world, "E1", None, 1)
+        self.assertNotEqual("PASS", status, codes)
+        self.assertIn("UNREADABLE_JSON", codes)
+        for call in (2, 3):
+            with self.subTest(acquisition=call, entry="E1"):
+                status, codes, calls = self._evaluate(world, "E1", None, call)
+                self.assertEqual(3, calls)
+                self.assertNotEqual("PASS", status, codes)
+        for call in (1, 2, 3):
+            with self.subTest(acquisition=call, entry="E2"):
+                status, codes, _calls = self._evaluate(world, "E2", focus, call)
+                self.assertNotEqual("PASS", status, codes)
+
+    def test_duplicate_manifest_node_is_not_discarded(self) -> None:
+        """A manifest node that lists a missing file is not dropped for a same path.
+
+        The record collection holds a valid ``MANIFEST.json``. The manifest
+        collection holds the same path and lists ``missing.json``. E1 and E3 are
+        not PASS. Two manifest nodes on that path keep ``MANIFEST_MISSING``.
+        """
+        listed = (
+            json.dumps({"artifacts": [{"path": "a.json", "task_id": TASK}]}, sort_keys=True) + "\n"
+        ).encode("utf-8")
+        missing = (
+            json.dumps({"artifacts": [{"path": "missing.json", "task_id": TASK}]}, sort_keys=True) + "\n"
+        ).encode("utf-8")
+        record = _document(TASK, f"{TASK}-A")
+        path = "reports/evidence/G0/MANIFEST.json"
+        graph = {
+            "completed": [TASK],
+            "manifests": [{"path": path, "raw": missing}],
+            "reconciliations": [],
+            "records": [
+                {"path": "reports/evidence/G0/a.json", "raw": record},
+                {"path": path, "raw": listed},
+            ],
+        }
+        decision = self._select(graph)
+        e1 = decision["entries"]["E1"]
+        e3 = decision["entries"]["E3"][path]
+        self.assertNotEqual("PASS", e1["status"], e1)
+        self.assertNotEqual("PASS", e3["status"], e3)
+        duplicate = {
+            "completed": [TASK],
+            "manifests": [{"path": path, "raw": listed}, {"path": path, "raw": missing}],
+            "reconciliations": [],
+            "records": [{"path": "reports/evidence/G0/a.json", "raw": record}],
+        }
+        again = self._select(duplicate)
+        codes = [item["code"] for item in again["entries"]["E1"]["findings"]]
+        self.assertIn("MANIFEST_MISSING", codes, again["entries"]["E1"])
+        projected = again["entries"]["E3"][path]
+        self.assertIn("MANIFEST_MISSING", [item["code"] for item in projected["findings"]], projected)
+
+    def test_second_identity_and_non_bytes_body_stay_in_the_decision(self) -> None:
+        """Two identities on one path do not leave E2 PASS, and a non-bytes body stays."""
+        first = record_bytes(_record("b.json", "B1"))
+        second = record_bytes(_record("b.json", "B2"))
+        head = record_bytes(_record("a.json", "A", "B1"))
+        manifest = (
+            json.dumps(
+                {
+                    "artifacts": [
+                        {"path": "a.json", "task_id": TASK},
+                        {"path": "b.json", "task_id": TASK},
+                    ]
+                },
+                sort_keys=True,
+            )
+            + "\n"
+        ).encode("utf-8")
+        path_b = "reports/evidence/G0/b.json"
+        path_a = "reports/evidence/G0/a.json"
+        graph = {
+            "completed": [TASK],
+            "manifests": [{"path": "reports/evidence/G0/MANIFEST.json", "raw": manifest}],
+            "reconciliations": [],
+            "records": [
+                {"path": path_b, "raw": first},
+                {"path": path_b, "raw": second},
+                {"path": path_a, "raw": head},
+            ],
+        }
+        decision = self._select(graph)
+        self.assertNotEqual("PASS", decision["entries"]["E1"]["status"], decision["entries"]["E1"])
+        projected = decision["entries"]["E2"][path_a]
+        self.assertNotEqual("PASS", projected["status"], projected)
+        collision = {
+            "completed": [TASK],
+            "manifests": [
+                {
+                    "path": "reports/evidence/G0/MANIFEST.json",
+                    "raw": (
+                        json.dumps({"artifacts": [{"path": "b.json", "task_id": TASK}]}, sort_keys=True) + "\n"
+                    ).encode("utf-8"),
+                }
+            ],
+            "reconciliations": [],
+            "records": [
+                {"path": path_b, "raw": first},
+                {"path": path_b, "raw": "not-bytes"},
+            ],
+        }
+        held = self._select(collision)
+        e1_codes = [item["code"] for item in held["entries"]["E1"]["findings"]]
+        e2_codes = [item["code"] for item in held["entries"]["E2"][path_b]["findings"]]
+        self.assertIn("UNREADABLE_JSON", e1_codes, held["entries"]["E1"])
+        self.assertIn("AMBIGUOUS_IDENTITY", e1_codes, held["entries"]["E1"])
+        self.assertIn("UNREADABLE_JSON", e2_codes, held["entries"]["E2"][path_b])
+
+    def _manifest_projection(self, name: str, extra: bool) -> tuple[dict[str, object], dict[str, object]]:
+        record = Record("reports/evidence/G0/a.json", literal=_document(TASK, f"{TASK}-A"))
+        records = [record]
+        if extra:
+            records.append(Record("reports/evidence/G0/extra.json", literal=_document(TASK, f"{TASK}-E")))
+        path = f"reports/evidence/G0/{name}"
+        listed = ["a.json"]
+        manifest = Manifest(path, tuple(ManifestEntry(item, TASK) for item in listed))
+        world = World((TASK,), tuple(records), (), (manifest,))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            materialise(root, world)
+            completed = subprocess.run(
+                [sys.executable, str(SCRIPT), "--root", str(root), "--manifest", path],
+                cwd=root,
+                text=True,
+                capture_output=True,
+                check=False,
+            )
+        self.assertTrue(completed.stdout, completed.stderr[-500:])
+        self.assertNotIn("Traceback", completed.stderr)
+        payload = json.loads(completed.stdout)
+        raw = (
+            json.dumps({"artifacts": [{"path": "a.json", "task_id": TASK}]}, sort_keys=True) + "\n"
+        ).encode("utf-8")
+        graph = {
+            "completed": [TASK],
+            "manifests": [{"path": path, "raw": raw}],
+            "reconciliations": [],
+            "records": [{"path": item.path, "raw": record_bytes(item)} for item in records],
+        }
+        projected = self._select(graph)["entries"]["E3"][path]
+        return payload, projected
+
+    def test_requested_manifest_is_identified_by_path(self) -> None:
+        """Class 16 uses the requested path. An alternate ``.json`` name is not unlisted by itself.
+
+        ``MANIFEST.json`` and the admitted suffix stay PASS. ``requested.json`` with
+        only the listed member is PASS. The same name plus a real unlisted member
+        is ``MANIFEST_UNLISTED``. CLI and ``select_graph`` agree.
+        """
+        for name in ("MANIFEST.json", "requested.manifest"):
+            with self.subTest(name=name):
+                payload, projected = self._manifest_projection(name, extra=False)
+                self.assertEqual("PASS", payload["status"], payload)
+                self.assertEqual(payload["status"], projected["status"], projected)
+                self.assertEqual([], payload["findings"])
+        payload, projected = self._manifest_projection("requested.json", extra=False)
+        self.assertEqual("PASS", payload["status"], payload)
+        self.assertEqual(payload["status"], projected["status"], projected)
+        self.assertNotIn("MANIFEST_UNLISTED", {item["code"] for item in payload["findings"]})
+        refused, refused_projected = self._manifest_projection("requested.json", extra=True)
+        self.assertNotEqual("PASS", refused["status"], refused)
+        self.assertEqual(["MANIFEST_UNLISTED"], sorted(item["code"] for item in refused["findings"]))
+        self.assertEqual(refused["status"], refused_projected["status"], refused_projected)
+        self.assertEqual(
+            sorted(item["code"] for item in refused["findings"]),
+            sorted(item["code"] for item in refused_projected["findings"]),
+        )
 
 
 if __name__ == "__main__":
