@@ -39,6 +39,12 @@ open. ``Cycle2PrereviewRepairTests`` is the RED for findings P1, P2, and P4.
 It does not rewrite a green expectation. Sixteen cells of
 ``Repair1PrereviewTests.test_repeated_node_is_not_less_severe_than_its_own_path``
 stay: realigning them needs a decision this option does not contain.
+OCOR-DEV-REM-0068-CYCLE3-NO-GO (2026-11-30) option 1 is the RED for VF-001,
+VF-002, and VF-003 of verdict OCOR-DEV-REM-0068-1d1c987122cb-3. No green test
+expects PASS on a behaviour those findings already forbid, so
+``CYCLE3_NO_GO_GREEN_EXPECTATIONS_REWRITTEN`` is empty and no green expectation
+is rewritten. The production script is not edited in this commit. VF-004 is not
+a source test. The sixteen cells stay.
 
 Contract: reports/assurance/OCOR-DEV-REM-0068-RCCAD/README.md, including
 OCOR-DEV-REM-0068-PIN-INVENTORY (2026-11-27).
@@ -81,6 +87,11 @@ REPAIR1_NO_GO_GREEN_EXPECTATIONS_REWRITTEN: tuple[str, ...] = ()
 # further cycle of verdict OCOR-DEV-REM-0068-b1919254fb6d-2. No green expectation
 # is rewritten.
 CYCLE2_NO_GO_GREEN_EXPECTATIONS_REWRITTEN: tuple[str, ...] = ()
+
+# Listed before any edit of scripts/validate_current_evidence_head.py for the
+# further cycle of verdict OCOR-DEV-REM-0068-1d1c987122cb-3. No green expectation
+# is rewritten.
+CYCLE3_NO_GO_GREEN_EXPECTATIONS_REWRITTEN: tuple[str, ...] = ()
 
 # Cells of Repair1PrereviewTests.test_repeated_node_is_not_less_severe_than_its_own_path
 # that keep an E3 stamp for a collision on the exact reconciliation path.
@@ -5404,6 +5415,233 @@ class Cycle2PrereviewRepairTests(Cycle2NoGoOption1Tests):
                         (entry, mutate_call, operation, extra, findings),
                     )
         self.assertGreaterEqual(observed, 16)
+
+
+class Cycle3NoGoOption1Tests(unittest.TestCase):
+    """RED for OCOR-DEV-REM-0068-CYCLE3-NO-GO (2026-11-30) option 1.
+
+    Verdict ``OCOR-DEV-REM-0068-1d1c987122cb-3``. The production script is the
+    subject and is not modified by this commit.
+    ``CYCLE3_NO_GO_GREEN_EXPECTATIONS_REWRITTEN`` is empty. VF-004 is not a
+    source test. The sixteen cells of
+    ``Repair1PrereviewTests.test_repeated_node_is_not_less_severe_than_its_own_path``
+    stay. A manifest of any name is not an input of E2. Two copies of the
+    dependency a direct arc names, a truncated body of another task, and an
+    out-of-perimeter homonym do not change E2 of the valid record. An unlisted
+    file in the requested directory counts only as ``MANIFEST_UNLISTED``.
+    """
+
+    _module = RedesignOption1Tests._module
+    _select = ClosureOption1Tests._select
+    _RECORD = "reports/evidence/G0/a.json"
+    _HEAD = "reports/evidence/G0/head.json"
+    _PRIOR = "reports/evidence/G0/prior.json"
+    _OTHER = "OCOR-DEV-0098"
+
+    def test_green_expectations_are_not_rewritten(self) -> None:
+        """No green expectation is rewritten before the production edit."""
+        self.assertEqual((), CYCLE3_NO_GO_GREEN_EXPECTATIONS_REWRITTEN)
+        self.assertEqual(16, len(CYCLE2_PREREVIEW_FIXED_RECON_CELLS))
+
+    def _codes(self, payload: Mapping[str, object]) -> set[str]:
+        findings = payload["findings"]
+        self.assertIsInstance(findings, list)
+        return {str(item["code"]) for item in findings}  # type: ignore[index]
+
+    def _signature(self, payload: Mapping[str, object]) -> tuple[str, tuple[str, ...]]:
+        return str(payload["status"]), tuple(sorted(self._codes(payload)))
+
+    def _bytes(self, task: str, record_id: str, supersedes: str | None = None) -> bytes:
+        payload: dict[str, str] = {"record_id": record_id, "task_id": task}
+        if supersedes is not None:
+            payload["supersedes"] = supersedes
+        return (json.dumps(payload, sort_keys=True) + "\n").encode("utf-8")
+
+    def _manifest_bytes(self, names: Sequence[str], task: str = TASK) -> bytes:
+        body = {"artifacts": [{"path": name, "task_id": task} for name in names]}
+        return (json.dumps(body, sort_keys=True) + "\n").encode("utf-8")
+
+    def _e2(self, graph: dict[str, object], path: str) -> dict[str, object]:
+        projected = self._select(graph)["entries"]["E2"][path]
+        self.assertIsInstance(projected, dict)
+        return projected
+
+    def _e3(self, graph: dict[str, object], path: str) -> dict[str, object]:
+        projected = self._select(graph)["entries"]["E3"][path]
+        self.assertIsInstance(projected, dict)
+        return projected
+
+    def _record_graph(self, manifests: list[dict[str, object]] | None = None) -> dict[str, object]:
+        return {
+            "completed": [TASK],
+            "manifests": [] if manifests is None else manifests,
+            "reconciliations": [],
+            "records": [{"path": self._RECORD, "raw": self._bytes(TASK, "A")}],
+        }
+
+    def test_record_without_a_manifest_stays_pass(self) -> None:
+        """The valid record alone is E2 ``PASS``. That is the control."""
+        projected = self._e2(self._record_graph(), self._RECORD)
+        self.assertEqual(("PASS", ()), self._signature(projected), projected)
+
+    def test_arbitrary_manifest_name_does_not_change_e2(self) -> None:
+        """A manifest is not an E2 input, whatever its file name.
+
+        The readable manifest that lists ``a.json`` does not yield
+        ``RECONCILIATION_ABSENT``. The same manifest truncated does not yield
+        ``UNREADABLE_JSON``. The name is not only ``requested.json``.
+        """
+        control = self._signature(self._e2(self._record_graph(), self._RECORD))
+        names = ("requested.json", "notes.json", "gate-index.json")
+        for name in names:
+            path = f"reports/evidence/G0/{name}"
+            readable = self._record_graph([{"path": path, "raw": self._manifest_bytes(("a.json",))}])
+            truncated = self._record_graph([{"path": path, "raw": b"{\n"}])
+            for label, graph in (("readable", readable), ("truncated", truncated)):
+                with self.subTest(name=name, body=label):
+                    projected = self._e2(graph, self._RECORD)
+                    self.assertEqual(control, self._signature(projected), projected)
+                    self.assertNotIn("RECONCILIATION_ABSENT", self._codes(projected), projected)
+                    self.assertNotIn("UNREADABLE_JSON", self._codes(projected), projected)
+
+    def test_conventional_manifest_name_stays_a_manifest(self) -> None:
+        """``MANIFEST.json`` stays a manifest projection and is not an E2 record."""
+        path = "reports/evidence/G0/MANIFEST.json"
+        graph = self._record_graph([{"path": path, "raw": self._manifest_bytes(("a.json",))}])
+        decision = self._select(graph)
+        self.assertIn(path, decision["entries"]["E3"])
+        self.assertNotIn(path, decision["entries"]["E2"])
+        projected = decision["entries"]["E2"][self._RECORD]
+        self.assertEqual(("PASS", ()), self._signature(projected), projected)
+        truncated = self._record_graph([{"path": path, "raw": b"{\n"}])
+        held = self._e2(truncated, self._RECORD)
+        self.assertNotIn("UNREADABLE_JSON", self._codes(held), held)
+        self.assertNotIn("RECONCILIATION_ABSENT", self._codes(held), held)
+
+    def _chain(self, extras: list[dict[str, object]], tasks: Sequence[str] = (TASK,)) -> dict[str, object]:
+        records: list[dict[str, object]] = [
+            {"path": self._PRIOR, "raw": self._bytes(TASK, "P")},
+            {"path": self._HEAD, "raw": self._bytes(TASK, "A", "P")},
+        ]
+        records.extend(extras)
+        return {
+            "completed": list(tasks),
+            "manifests": [],
+            "reconciliations": [],
+            "records": records,
+        }
+
+    def test_unique_predecessor_and_successor_stay_pass(self) -> None:
+        """``P`` and ``A`` unique and valid stay E2 ``PASS`` on the successor."""
+        projected = self._e2(self._chain([]), self._HEAD)
+        self.assertEqual(("PASS", ()), self._signature(projected), projected)
+
+    def test_direct_arc_deviations_do_not_change_e2_of_the_valid_record(self) -> None:
+        """The three verdict deviations, and the same class on another path.
+
+        Two readable copies of the dependency, a truncated presentation of
+        another task, and an out-of-perimeter record with the same id do not
+        add ``AMBIGUOUS_IDENTITY`` or ``UNREADABLE_JSON`` to E2 of ``A``.
+        """
+        control = self._signature(self._e2(self._chain([]), self._HEAD))
+        other = "reports/evidence/G1/OCOR-DEV-0098.b.json"
+        other_class = "reports/evidence/G2/OCOR-DEV-0097.c.json"
+        outside = "reports/local/disjoint.json"
+        outside_class = "reports/staging/homonym.json"
+        deviations: dict[str, dict[str, object]] = {
+            "two-readable-copies": self._chain(
+                [{"path": self._PRIOR, "raw": self._bytes(TASK, "P")}]
+            ),
+            "truncated-other-task": self._chain(
+                [
+                    {"path": self._PRIOR, "raw": self._bytes(TASK, "P")},
+                    {"path": other, "raw": self._bytes(self._OTHER, "X")},
+                    {"path": other, "raw": b"{\n"},
+                ],
+                (TASK, self._OTHER),
+            ),
+            "truncated-other-task-alone": self._chain(
+                [
+                    {"path": other_class, "raw": self._bytes("OCOR-DEV-0097", "Y")},
+                    {"path": other_class, "raw": b"{\n"},
+                ],
+                (TASK, "OCOR-DEV-0097"),
+            ),
+            "outside-homonym": self._chain(
+                [
+                    {"path": outside, "raw": self._bytes(self._OTHER, "P")},
+                    {"path": outside, "raw": self._bytes(self._OTHER, "P")},
+                ],
+                (TASK, self._OTHER),
+            ),
+            "outside-homonym-other-path": self._chain(
+                [
+                    {"path": outside_class, "raw": self._bytes(self._OTHER, "P")},
+                    {"path": outside_class, "raw": b"{\n"},
+                ],
+                (TASK, self._OTHER),
+            ),
+        }
+        for label, graph in deviations.items():
+            with self.subTest(label=label):
+                projected = self._e2(graph, self._HEAD)
+                self.assertEqual(control, self._signature(projected), projected)
+                self.assertNotIn("AMBIGUOUS_IDENTITY", self._codes(projected), projected)
+                self.assertNotIn("UNREADABLE_JSON", self._codes(projected), projected)
+
+    def _admission(self, extras: list[dict[str, object]], tasks: Sequence[str] = (TASK,)) -> tuple[str, dict[str, object]]:
+        path = "reports/evidence/G0/requested.json"
+        records: list[dict[str, object]] = [{"path": self._RECORD, "raw": self._bytes(TASK, "A")}]
+        records.extend(extras)
+        graph = {
+            "completed": list(tasks),
+            "manifests": [{"path": path, "raw": self._manifest_bytes(("a.json",))}],
+            "reconciliations": [],
+            "records": records,
+        }
+        return path, graph
+
+    def test_unlisted_file_counts_only_as_presence(self) -> None:
+        """E3 admits the requested manifest and the members it lists.
+
+        ``loose.json`` of the same task is ``MANIFEST_UNLISTED``. A second
+        truncated copy, another unlisted name, and another task do not add
+        ``AMBIGUOUS_IDENTITY`` or ``UNREADABLE_JSON``. The manifest that lists
+        only ``a.json`` stays ``PASS``.
+        """
+        path, listed = self._admission([])
+        control = self._e3(listed, path)
+        self.assertEqual(("PASS", ()), self._signature(control), control)
+        loose = "reports/evidence/G0/loose.json"
+        stray = "reports/evidence/G0/stray.json"
+        cases = {
+            "loose-valid": self._admission([{"path": loose, "raw": self._bytes(TASK, "L")}]),
+            "loose-second-truncated": self._admission(
+                [
+                    {"path": loose, "raw": self._bytes(TASK, "L")},
+                    {"path": loose, "raw": b"{\n"},
+                ]
+            ),
+            "stray-second-truncated": self._admission(
+                [
+                    {"path": stray, "raw": self._bytes(TASK, "S")},
+                    {"path": stray, "raw": b"{\n"},
+                ]
+            ),
+            "loose-other-task-truncated": self._admission(
+                [
+                    {"path": loose, "raw": self._bytes(self._OTHER, "L")},
+                    {"path": loose, "raw": b"{\n"},
+                ],
+                (TASK, self._OTHER),
+            ),
+        }
+        for label, (manifest, graph) in cases.items():
+            with self.subTest(label=label):
+                projected = self._e3(graph, manifest)
+                self.assertEqual(("FAIL", ("MANIFEST_UNLISTED",)), self._signature(projected), projected)
+                self.assertNotIn("AMBIGUOUS_IDENTITY", self._codes(projected), projected)
+                self.assertNotIn("UNREADABLE_JSON", self._codes(projected), projected)
 
 
 if __name__ == "__main__":
