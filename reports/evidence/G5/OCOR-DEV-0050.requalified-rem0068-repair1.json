@@ -63,7 +63,7 @@
   "previous_record": {
     "record_id": "OCOR-DEV-0050-requalified-rem0068-guard-d6f72ad42534",
     "record_path": "reports/evidence/G5/OCOR-DEV-0050.requalified-rem0068-guard.json",
-    "record_sha256": "0bcf091ba378083b29abd7cdc73af950219c9caa718f3f1ba7fcbafd9b6a69fc",
+    "record_sha256": "a1f7160624f10aa7b4f7071521ba14350ea9c63984617d92ea3a7242e807bfe9",
     "status": "CANDIDATE"
   },
   "qualifies_requirements": false,
@@ -75,7 +75,184 @@
   "requalification_kind": "regression",
   "result": "PASS",
   "schema_version": "1.0",
-  "status": "CANDIDATE",
+  "historical_status_before_seal": "CANDIDATE",
+  "independent_verification": {
+    "candidate_json_sha256": "0bb7e646c0d411366fab39fe91edbf29683df44254ddddb1feddfce8e8203cc4",
+    "classification": "SAME_VENDOR_FALLBACK",
+    "classification_ref": "CICLO-REM-0068 (2026-11-30) point 2",
+    "commands": [
+      {
+        "command": "sha256sum -c inputs/normative/SHA256SUMS",
+        "exit_code": 0,
+        "summary": "Integrita inputs/normative confermata."
+      },
+      {
+        "command": "git diff --exit-code 23e6b62c36627de91cb85329b9a1164f3219cd53 -- scripts/validate_evidence_input_drift.py inputs/",
+        "exit_code": 0,
+        "summary": "Lo script di drift e inputs/ sono identici alla base."
+      },
+      {
+        "command": "git diff --name-only 23e6b62c36627de91cb85329b9a1164f3219cd53 HEAD -- reports/development/NORMATIVE_CONFORMANCE_REGISTER.json ocor-runtime/src ocor-runtime/tests ocor-runtime/schemas",
+        "exit_code": 0,
+        "summary": "Punto 8: nessun file del registro di conformita, della slice di runtime o degli schemi nel diff. I test toccati sono il modulo nuovo del gate e il normalizzatore del guard; asseriscono i reason code dell'opzione 1 adottata, non un enum chiuso di ADD/LLD."
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python scripts/validate_current_evidence_head.py --root .",
+        "exit_code": 0,
+        "summary": "E1 PASS, 75 teste validate, zero finding."
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python scripts/validate_current_evidence_head.py --level E2 --record reports/evidence/G4/OCOR-DEV-0049.json",
+        "exit_code": 1,
+        "summary": "Negativo atteso: FAIL NOT_CURRENT_HEAD su OCOR-DEV-0049."
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python scripts/validate_current_evidence_head.py --level E2 --record reports/evidence/G4/OCOR-DEV-0049.requalified-rem0032.json",
+        "exit_code": 0,
+        "summary": "E2 PASS sulla testa corrente OCOR-DEV-0049-requalified-rem0032-04b9dcb8cc77."
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python scripts/validate_current_evidence_head.py --level E3 --manifest reports/evidence/G0/MANIFEST.json",
+        "exit_code": 0,
+        "summary": "E3 PASS sul manifest G0."
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python scripts/validate_evidence_input_drift.py --root .",
+        "exit_code": 0,
+        "summary": "PASS, 241 input, 75 task, zero drift."
+      },
+      {
+        "command": "ruff check .",
+        "exit_code": 0,
+        "summary": "All checks passed."
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python -m mypy",
+        "exit_code": 0,
+        "summary": "Success, 154 source file."
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python scripts/validate_rccad.py",
+        "exit_code": 0,
+        "summary": "PASS_LOCAL_PRECHECK."
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python scripts/validate_language_policy.py",
+        "exit_code": 0,
+        "summary": "PASS."
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python scripts/validate_ocor_change_scope.py",
+        "exit_code": 0,
+        "summary": "PASS, 186 percorsi, superfici immutabili intatte."
+      },
+      {
+        "command": "env -i HOME USER LOGNAME LANG=C.UTF-8 bash --noprofile --norc; umask 022; source env.sh; unset OCOR_VERIFIER_WORKTREE; ocor-runtime/.venv/bin/python -m unittest reports.tests.test_validate_current_evidence_head",
+        "exit_code": 0,
+        "summary": "219 test, 375.438s, OK. Una esecuzione precedente nello shell dell'agente falliva RepairCycle1Tests.test_non_utf8_git_path_second_head_is_examined perche GIT_CONFIG_KEY_0=core.quotePath e GIT_CONFIG_VALUE_0=false erano iniettati dalla riga di comando; rieseguita senza quelle variabili e scartata come ambiente."
+      },
+      {
+        "command": "inventory command of the assurance record, commit 23e6b62c36627de91cb85329b9a1164f3219cd53",
+        "exit_code": 0,
+        "summary": "13 pin identici al record, filtro completed_evidence_tasks false, drift sha256 945f80d712c0abfc83bd2333bf48487844e051727809ace61749368c2bef7b8f, 8 manifest. Lo sha256 dell'intero stdout differisce solo per il campo repository (worktree del verifier). Il log committato ha sha256 4e02244b3595b3b5433adbb05832b078597fee4a647d21199b9df8a5d3593fe1."
+      },
+      {
+        "command": "select_most_recent on git archive 23e6b62c36627de91cb85329b9a1164f3219cd53 reports/evidence versus reconciliation/*.json",
+        "exit_code": 0,
+        "summary": "75 record di riconciliazione, zero task_id, selected_path e file_sha256 uguali al selettore sulla base; remaining_head e il record_id selezionato oppure l'identita canonica assegnata quando il record non ha record_id."
+      },
+      {
+        "command": "manifest additivity G0 G1 G2 G4 G5 versus 23e6b62c36627de91cb85329b9a1164f3219cd53",
+        "exit_code": 0,
+        "summary": "Solo aggiunte. Nessuno sha256 di un path gia presente e cambiato. G1 e G4: 8 aggiunte ciascuno, 0 rimozioni."
+      },
+      {
+        "command": "scripts/validate_runtime_evidence.py --non-skipped on the nine new requalification records via manifest temporanei fuori dal repository",
+        "exit_code": 0,
+        "summary": "PASS per OCOR-DEV-0005, OCOR-DEV-0050 e OCOR-DEV-0082, varianti plain, guard e repair1. La scansione del primo artefatto di ogni manifest storico da 73 PASS e 10 FAIL (result.skipped=5 o result.failed=2) su record il cui path e sha256 sono identici alla base: il validatore legge il primo artefatto, non la testa corrente. Non e un effetto del diff."
+      },
+      {
+        "command": "sha256 of /home/luca/.ocor-codex/ocor-dev-rem-0068/pregate-d598ad12/gates.json and runner.out",
+        "exit_code": 0,
+        "summary": "gates.json 26788 byte sha256 47723f81927319fb92649c64e73976626b13c3d8419c4f3b14b94434357359ea; runner.out sha256 3962823c12576191f9ee40eb012bc4792c225655a84945c071bd95927d48505d. 60 passi: 59 PASS, vf004_schema_conformance NOT_CORRECTED. Head del gate d598ad1251b4c21c28d42ca6eb2d6d486be3e0c8, antenato di HEAD; il solo commit successivo e il record."
+      },
+      {
+        "command": "HEAD to registry.docker.io/ratelimitpreview at 2026-12-01T22:36:32Z",
+        "exit_code": 0,
+        "summary": "limit 100;w=3600, remaining 100;w=3600, wait 0. Soglia 95. Nessun docker login. Nessun 429."
+      },
+      {
+        "command": "env -i HOME USER LOGNAME LANG=C.UTF-8 bash --noprofile --norc; umask 022; source env.sh; unset OCOR_VERIFIER_WORKTREE; python -u scripts/run_local_lane_campaign.py --execute /var/tmp/ocor-verify-OCOR-DEV-REM-0068-d20daec89eb4-6/campaign-work --expected-head d20daec89eb4e1171add0ae689371f31483bbc11 --tool-bin /home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin --tool-bin /home/luca/.ocor-codex/verify-env/OCOR-DEV-REM-0068-d20daec89eb4-6/bin",
+        "exit_code": 0,
+        "summary": "Campaign d20daec89eb4-1796164619 FOUR_LANE status PASS. 5826 test, 0 failure, 0 error, 0 skip. Union collected=executed=5826, missing [], duplicated [], unexpected [], lanes [1,1854,2436,1535]. collection sha256 f382c46eadf64628aeece441309a87d632ef1094c4f8ab8df8cfb8f9adbceb5a, partition sha256 da2d8a2a4f9ec13f127a633a1a51ffbb37f189f4923f0e23115319075eac2225. Head d20daec89eb4e1171add0ae689371f31483bbc11. Durata 1828.872s, limite 5400s, margine 3571.128s, sotto 3600s, po_decision_required false. Teardown PASS sulle quattro corsie, host_residue vuoto. result sha256 e95ee65608def261bb0a2e02009346bbda577bf09d191ba40a8c6b6677ac1902. Bootstrap corsia 1: fuseki_max_heap_bytes 1073741824, control-plane SVID exit 0, cache Fuseki MISS con SHA512 ufficiale verificato. Nessun OOM. Power start 2026-12-01T22:36:59Z MAINS e power end 2026-12-01T23:07:28Z MAINS; riletto a fine verifica MAINS (ADP0 online 1, BAT0 Full). Directory su ext4 /dev/nvme0n1p5. umask 022. Variabili esportate dal shell pulito: HOME, USER, LOGNAME, LANG, PATH da env.sh; OCOR_VERIFIER_WORKTREE rimosso. Nessuno strumento dell'implementatore eseguito."
+      },
+      {
+        "command": "docker ps -a; docker volume ls; docker network ls; diff volumes-before volumes-after",
+        "exit_code": 0,
+        "summary": "Nessun container. Nessun volume o rete con label ocor-lane. L'elenco dei volumi e identico a quello precedente alla campagna. La rete kind era gia presente. Host Intel Core Ultra 9 275HX, 24 thread, 1 socket, circa 61 GiB, Linux 7.0.0-44-generic x86_64. environment.json sha256 1788d566975c2acc9560cdec26cd7d0302602b5aa060d39cfc072b1248f0f108. Preflight PASS."
+      },
+      {
+        "command": "G15 pre_verify_gate.json",
+        "exit_code": 0,
+        "summary": "pre_verify_gate status PASS, findings vuoti, not_executed G15 perche il validatore degli invarianti e assente da origin/main. Non considerato superato e non e un controllo 1-8 di questo verifier."
+      }
+    ],
+    "findings": [
+      {
+        "blocking": false,
+        "evidence": "reports/assurance/OCOR-DEV-REM-0068-RCCAD/OCOR-DEV-REM-0068.json assigned_cycle_2.qualifying_campaign.campaign_log dichiara bytes 10459 e sha256 f9c8f5ab4b2489e02bb033f605a84ca761ae50ccb901723e69191e2ed324e4c4. Il file /home/luca/.ocor-codex/ocor-dev-rem-0068/campaign-d598ad12/campaign.log e lungo 10567 byte, sha256 intero 9150317173cf56e895cd15b50fb0cb304c6949b83732ff74d5c16be1b580569d. I primi 10459 byte hanno lo sha256 dichiarato e contengono END 2026-12-01T21:30:43Z rc=0. Il suffisso e la riga DISK_PEAK_BYTES 7568441344, valore gia presente in work_directory.peak_bytes_of_the_work_directory. campaign_result.json e 9037 byte e sha256 adc18321deb2c01c6ba182acfe80339b4057c196b1eee500129b28d2d7ae691e, uguale al record. La campagna rieseguita da questo verifier e PASS e non usa quel log come prova.",
+        "id": "VF-001",
+        "path": "reports/assurance/OCOR-DEV-REM-0068-RCCAD/OCOR-DEV-REM-0068.json:9137",
+        "required_fix": "Allineare il file campaign.log ai 10459 byte registrati, oppure registrare bytes e sha256 dell'intero file includendo la riga DISK_PEAK_BYTES.",
+        "severity": "low"
+      }
+    ],
+    "findings_disposition": "GO_FOR_EVIDENCE_SEAL with one non-blocking low finding, VF-001. The registered campaign.log prefix of 10459 bytes has sha256 f9c8f5ab4b2489e02bb033f605a84ca761ae50ccb901723e69191e2ed324e4c4 and ends at END 2026-12-01T21:30:43Z rc=0. The file on disk is 10567 bytes, sha256 9150317173cf56e895cd15b50fb0cb304c6949b83732ff74d5c16be1b580569d; the suffix is the line DISK_PEAK_BYTES 7568441344, the same value already stored in assigned_cycle_2.qualifying_campaign.work_directory.peak_bytes_of_the_work_directory. campaign_result.json is 9037 bytes, sha256 adc18321deb2c01c6ba182acfe80339b4057c196b1eee500129b28d2d7ae691e, equal to the record. The seal does not rewrite that verified measurement. The verifier's own four-lane campaign is the qualifying proof and does not use the implementer log. No blocking finding is open. vf004_schema_conformance stays NOT_CORRECTED and is not PASS.",
+    "head_sha": "d20daec89eb4e1171add0ae689371f31483bbc11",
+    "implementers": [
+      "Grok Build grok-4.7 (xAI), before the assigned cycle and as the loop implementer of this seal",
+      "Cursor CLI (xAI), before the assigned cycle",
+      "Claude Code claude-fable-5-2 effort xhigh (Anthropic), assigned cycle 2 code commits"
+    ],
+    "not_executed": [
+      "G15: validatore degli invarianti assente da origin/main (pre_verify_gate.json not_executed, 2026-12-01T22:26:16Z). Non considerato superato. Non e un controllo obbligatorio 1-8 di questo verifier e non e un difetto del candidato."
+    ],
+    "observations": [
+      "Verdict OCOR-DEV-REM-0068-d20daec89eb4-6 is GO_FOR_EVIDENCE_SEAL. The verifier is the xAI reserve of CICLO-REM-0068 (2026-11-30): Cursor CLI, grok-4.7-xhigh, because Antigravity (Google) had no quota. The verdict states the independence limit. The implementer did not start the verifier.",
+      "G15 is NOT_EXECUTED in pre_verify_gate because scripts/validate_alignment_invariants.py is absent from origin/main. It is not a pass and it is not a defect of the candidate.",
+      "The seal changes status and records the verdict. Inputs, raw logs, execution commits, reconciliation records, the production script, the tests and the contract are unchanged.",
+      "Claims stay E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC NO-GO, Production NO-GO."
+    ],
+    "repair_cycle": 6,
+    "request_id": "OCOR-DEV-REM-0068-d20daec89eb4-6",
+    "review_type": "REMEDIATION",
+    "seal_implementer": {
+      "model": "grok-4.7",
+      "process": "Grok Build",
+      "role": "Loop implementer of the integration iteration. The iteration instruction assigns this implementer where CICLO-REM-0068 names Claude Code. The code commits of assigned cycle 2 remain those of Claude Code.",
+      "vendor": "xAI"
+    },
+    "status": "GO_FOR_EVIDENCE_SEAL",
+    "verdict_created_at": "2026-12-01T23:12:14Z",
+    "verdict_file_sha256": "597478c3c44c666731fcaa2d5e8d2b7eacc4d39caad9950f8d61488a1ba09622",
+    "verdict_head_sha": "d20daec89eb4e1171add0ae689371f31483bbc11",
+    "verdict_request_id": "OCOR-DEV-REM-0068-d20daec89eb4-6",
+    "verdict_status": "GO_FOR_EVIDENCE_SEAL",
+    "verifier": {
+      "independence_limits": "Verifier di riserva Cursor CLI, modello grok-4.7-xhigh, fornitore xAI. Il fornitore xAI ha scritto il codice dell'unita prima del ciclo assegnato (implementatori dal GO precedente: anthropic[.impl_actual:claude;loop.log:claude;trailer:claude] e xai[.impl_actual:grok;loop.log:grok]; nel record Grok Build e Cursor CLI di xAI, e Claude Code di Anthropic). Dal GO precedente xAI ha anche svolto una revisione preventiva dell'unita. Il testo di CICLO-REM-0068 e stato preparato da Claude (Anthropic), fornitore dell'implementatore del ciclo assegnato (Claude Code, claude-fable-5-2, effort xhigh). Analisi e revisione preventiva di questo ciclo: Codex, gpt-6.2-astra, OpenAI. Il PO ha assegnato questo verifier di riserva perche Antigravity (Gemini, Google) non aveva quota; CICLO-REM-0068 e VERIFIER-ASSIGNMENT-PREFLIGHT autorizzano la verifica di merito. Il verifier non e il fornitore dell'elenco iniziale del programma di conformita normativa (Anthropic). Contesto separato: i riassunti dell'implementatore non sono prova e la campagna e stata rieseguita.",
+      "model": "grok-4.7-xhigh",
+      "process": "Cursor CLI, contesto pulito; non codex exec"
+    },
+    "verifier_configuration": {
+      "effort": "xhigh",
+      "independence_limits": "Verifier di riserva Cursor CLI, modello grok-4.7-xhigh, fornitore xAI. Il fornitore xAI ha scritto il codice dell'unita prima del ciclo assegnato (implementatori dal GO precedente: anthropic[.impl_actual:claude;loop.log:claude;trailer:claude] e xai[.impl_actual:grok;loop.log:grok]; nel record Grok Build e Cursor CLI di xAI, e Claude Code di Anthropic). Dal GO precedente xAI ha anche svolto una revisione preventiva dell'unita. Il testo di CICLO-REM-0068 e stato preparato da Claude (Anthropic), fornitore dell'implementatore del ciclo assegnato (Claude Code, claude-fable-5-2, effort xhigh). Analisi e revisione preventiva di questo ciclo: Codex, gpt-6.2-astra, OpenAI. Il PO ha assegnato questo verifier di riserva perche Antigravity (Gemini, Google) non aveva quota; CICLO-REM-0068 e VERIFIER-ASSIGNMENT-PREFLIGHT autorizzano la verifica di merito. Il verifier non e il fornitore dell'elenco iniziale del programma di conformita normativa (Anthropic). Contesto separato: i riassunti dell'implementatore non sono prova e la campagna e stata rieseguita.",
+      "model": "grok-4.7-xhigh",
+      "process": "Cursor CLI, contesto pulito; non codex exec",
+      "started_by_implementer": false,
+      "vendor": "xAI"
+    }
+  },
+  "status": "SEALED",
   "supersedes": "OCOR-DEV-0050-requalified-rem0068-guard-d6f72ad42534",
   "task_id": "OCOR-DEV-0050",
   "tests_unchanged_from_base": true
