@@ -7684,7 +7684,19 @@
       },
       "disposition": "CLOSED_IN_THIS_CYCLE. The class of finding P1 on the listing is the same dependence: the adapter now inspects names with os.stat and the two absence errors. test_inspection_does_not_depend_on_the_pathlib_predicates runs the scan with predicates that swallow every OSError and the property holds.",
       "status": "CLOSED_BY_THE_CORRECTION_OF_P1",
-      "historical_status": "RECORDED_LIMIT_OUTSIDE_THE_LOCKED_TOOLCHAIN"
+      "historical_status": "RECORDED_LIMIT_OUTSIDE_THE_LOCKED_TOOLCHAIN",
+      "after_the_correction": {
+        "interpreter": "Python 3.14.4, the system interpreter of the workstation; not the locked interpreter",
+        "command": "env -i HOME=/home/luca PATH=/usr/bin:/bin LANG=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest reports.tests.test_validate_current_evidence_head reports.tests.test_kind_teardown_observation",
+        "head": "9fe849e25dc2d3746419df8251df4b72de3c1a2e",
+        "outcome": "279 tests, OK. The two subcases of test_vf001_permission_modes_do_not_pass that failed before this cycle pass.",
+        "log": {
+          "bytes": 386,
+          "path": "/home/luca/.ocor-codex/rem-0068-ciclo2/iter2/final/py314_modules.log",
+          "sha256": "2ec302ff587d6d124bef603eda768b98f3c2bf28afb737722d6fc2d3c2279355"
+        },
+        "status": "OBSERVATION_ONLY. The locked interpreter is Python 3.12.11 and every qualifying run uses it."
+      }
     },
     "self_check": {
       "table": "The table of assigned cycle 1 carried to the execution commit of this cycle, with the rows this review changes and seven rows added. Lines are the definition lines at the execution commit.",
@@ -9094,7 +9106,7 @@
       "model": "Gemini Neon",
       "process": "Antigravity",
       "vendor": "Google",
-      "status": "NOT_REQUESTED: the gate on the final HEAD and the campaign come first",
+      "status": "REQUEST_FOLLOWS_THE_COMMIT_THAT_STORES_THIS_RECORD",
       "reserve": {
         "model": "Grok",
         "process": "Cursor CLI",
@@ -9111,8 +9123,173 @@
       "not_started_by_the_implementer": true
     },
     "qualifying_campaign": {
-      "status": "NOT_STARTED",
-      "note": "One campaign on the final HEAD of this cycle, after the corrections of the preventive review. The campaigns of the earlier cycles and the diagnostic attempt of the verifier are not transferred.",
+      "status": "PASS",
+      "outcome": "PASS",
+      "criterion": "Qualifying campaign on d598ad12, four lanes, exact union, zero skips",
+      "campaign_id": "d598ad1251b4-1796158809",
+      "executed_on": "d598ad1251b4c21c28d42ca6eb2d6d486be3e0c8",
+      "execution_commit": "9fe849e25dc2d3746419df8251df4b72de3c1a2e",
+      "command": "python -u scripts/run_local_lane_campaign.py --execute /home/luca/.ocor-codex/ocor-dev-rem-0068/campaign-d598ad12/full --expected-head d598ad1251b4c21c28d42ca6eb2d6d486be3e0c8 --tool-bin /home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin --tool-bin /home/luca/.ocor-codex/impl-env/rem-0063/bin",
+      "exit_code": 0,
+      "exit_line": "END 2026-12-01T21:30:43Z rc=0",
+      "started_at": "2026-12-01T21:00:09Z",
+      "finished_at": "2026-12-01T21:30:43Z",
+      "campaign_log": {
+        "bytes": 10459,
+        "path": "/home/luca/.ocor-codex/ocor-dev-rem-0068/campaign-d598ad12/campaign.log",
+        "sha256": "f9c8f5ab4b2489e02bb033f605a84ca761ae50ccb901723e69191e2ed324e4c4"
+      },
+      "campaign_result": {
+        "bytes": 9037,
+        "path": "/home/luca/.ocor-codex/ocor-dev-rem-0068/campaign-d598ad12/full/campaign_result.json",
+        "sha256": "adc18321deb2c01c6ba182acfe80339b4057c196b1eee500129b28d2d7ae691e"
+      },
+      "admission_level": "FOUR_LANE",
+      "mode": "FOUR_LANE",
+      "lanes": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "lanes_admitted": 4,
+      "lanes_run": 4,
+      "mem_available_kib": 48365116,
+      "collection": {
+        "collected": 5826,
+        "collected_sha256": "f382c46eadf64628aeece441309a87d632ef1094c4f8ab8df8cfb8f9adbceb5a",
+        "partition_sha256": "da2d8a2a4f9ec13f127a633a1a51ffbb37f189f4923f0e23115319075eac2225"
+      },
+      "counts": {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "tests": 5826
+      },
+      "union": {
+        "collected": 5826,
+        "duplicated": [],
+        "executed": 5826,
+        "lanes": [
+          1,
+          1854,
+          2436,
+          1535
+        ],
+        "missing": [],
+        "unexpected": []
+      },
+      "lane_results": [
+        {
+          "counts": {
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0,
+            "tests": 1
+          },
+          "lane": 1,
+          "lane_duration_seconds": 926.0,
+          "selected_sha256": "45d04d158c5ed1a9f7ff05b17f4d15146c2467ae9d98e254a02c1d2f61bb083b",
+          "status": "PASS"
+        },
+        {
+          "counts": {
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0,
+            "tests": 1854
+          },
+          "lane": 2,
+          "lane_duration_seconds": 1388.233,
+          "selected_sha256": "292e8723d8a4d647b498c69a027f79a601f51da3b081f7797ec011fa79e2ad0e",
+          "status": "PASS"
+        },
+        {
+          "counts": {
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0,
+            "tests": 2436
+          },
+          "lane": 3,
+          "lane_duration_seconds": 1602.023,
+          "selected_sha256": "6fc9aae96e58467acece239c344a1027a0728771136b8517c2802dcf902809fe",
+          "status": "PASS"
+        },
+        {
+          "counts": {
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0,
+            "tests": 1535
+          },
+          "lane": 4,
+          "lane_duration_seconds": 1231.146,
+          "selected_sha256": "36971b157f11f2da2ce5596fe31733fa762345d564156aa1244a08e13974b5cb",
+          "status": "PASS"
+        }
+      ],
+      "supervision": {
+        "first_failure": null,
+        "killed_after_grace": [],
+        "returncodes": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0
+        },
+        "stop_reason": null
+      },
+      "teardown": [
+        {
+          "lane": 1,
+          "sandbox_found": true,
+          "status": "PASS"
+        },
+        {
+          "lane": 2,
+          "sandbox_found": true,
+          "status": "PASS"
+        },
+        {
+          "lane": 3,
+          "sandbox_found": true,
+          "status": "PASS"
+        },
+        {
+          "lane": 4,
+          "sandbox_found": true,
+          "status": "PASS"
+        }
+      ],
+      "host_residue": {
+        "containers": [],
+        "networks": [],
+        "root_image": false,
+        "volumes": []
+      },
+      "total_duration_seconds": 1833.99,
+      "threshold_seconds": 3600,
+      "limit_seconds": 5400,
+      "po_decision_required": false,
+      "qualifying_scope": true,
+      "selection_scope": "FULL_SUITE",
+      "docker_hub": {
+        "checked_at": "2026-12-01T21:00:09Z",
+        "date": "Tue, 01 Dec 2026 21:00:09 GMT",
+        "limit": "100;w=3600",
+        "remaining": "100;w=3600",
+        "wait_seconds": 0.617
+      },
+      "docker_hub_threshold": 95,
+      "power_start": "MAINS",
+      "power_end": "MAINS",
+      "fuseki_host_id_start": "sha256:4338063bae8a2b55fbccea971ce320cb5265e54bbe93d5b5af85dbcc81355562",
+      "fuseki_host_id_end": "sha256:4338063bae8a2b55fbccea971ce320cb5265e54bbe93d5b5af85dbcc81355562",
+      "fuseki_retag": false,
+      "umask": "0022",
+      "runs": 1,
+      "infrastructure_reruns": 0,
       "historical_campaigns_not_transferred": [
         "99857881ceea-1796139120",
         "9ed27e5fd77c-1796097002",
@@ -9120,7 +9297,21 @@
         "f51b6c1ad64c-1796019150",
         "b9c07e05943d-1795980871",
         "8cce7588101cd988101ffd1edbd9358eb2dd1710"
-      ]
+      ],
+      "work_directory": {
+        "path": "/home/luca/.ocor-codex/ocor-dev-rem-0068/campaign-d598ad12/full",
+        "mount": "/ /dev/nvme0n1p5 ext4 rw,relatime,stripe=64",
+        "space_at_start": "size=576614989824 available=164285808640",
+        "inodes_at_start": "inodes=35831808 free=34256291",
+        "disk_samples": {
+          "bytes": 1424,
+          "path": "/home/luca/.ocor-codex/ocor-dev-rem-0068/campaign-d598ad12/disk_samples.tsv",
+          "sha256": "3b34086d0813a30b9f59bafbcab909cc0dd57e9b1578372c23f26927eb8043c9"
+        },
+        "peak_bytes_of_the_work_directory": 7568441344,
+        "peak_note": "One-minute samples of du on the work directory: a lower bound of the true peak. An observation for whoever runs the campaign again, not a threshold."
+      },
+      "note": "One campaign on the final code HEAD of assigned cycle 2, after the corrections of the preventive review. The record commit after it changes only this record: the three inputs and the test module are those of the campaign HEAD. The campaigns of the earlier cycles and the diagnostic attempt of the verifier are not transferred."
     },
     "vf004_schema_conformance": "NOT_CORRECTED",
     "sections": [
@@ -9645,6 +9836,134 @@
         "errors_corrected": 0,
         "status": "PASS",
         "stdout_sha256": "3561ab34f524f39944cd6522d15f534e5a9413bf123fdf9f458bd413c63664f2",
+        "rows": 25,
+        "function_and_class_count": 117
+      }
+    },
+    "pre_campaign_gate": {
+      "section": "PRE-CAMPAIGN-GATE (2026-10-26)",
+      "base": "23e6b62c36627de91cb85329b9a1164f3219cd53",
+      "branch": "governed/ocor-dev-rem-0068-current-head",
+      "head": "d598ad1251b4c21c28d42ca6eb2d6d486be3e0c8",
+      "execution_commit": "9fe849e25dc2d3746419df8251df4b72de3c1a2e",
+      "gates_json_bytes": 26788,
+      "gates_json_path": "/home/luca/.ocor-codex/ocor-dev-rem-0068/pregate-d598ad12/gates.json",
+      "gates_json_sha256": "47723f81927319fb92649c64e73976626b13c3d8419c4f3b14b94434357359ea",
+      "runner_bytes": 3466,
+      "runner_path": "/home/luca/.ocor-codex/ocor-dev-rem-0068/pregate-d598ad12/runner.out",
+      "runner_sha256": "3962823c12576191f9ee40eb012bc4792c225655a84945c071bd95927d48505d",
+      "result": "PASS",
+      "status_counts": {
+        "NOT_CORRECTED": 1,
+        "PASS": 59
+      },
+      "step_count": 60,
+      "steps_derivation": "Every run step of the workflows at this HEAD was listed again and compared with the commands of the gate; a step the gate does not replay is in not_executed with its reason.",
+      "not_executed": [
+        {
+          "name": "integration-postgresql",
+          "reason": "The workflow job needs a postgres:16 service. The qualifying campaign runs the live PostgreSQL tests. This gate does not mark the job PASS."
+        },
+        {
+          "name": "qualifying-campaign-shards",
+          "reason": "Full-suite shards, aggregation, and uploads are the four-lane campaign after this gate."
+        },
+        {
+          "name": "stack-provisioning",
+          "reason": "scripts/bootstrap_ci_environment.py --execute provisions the pinned stack for the suite jobs. The four-lane campaign provisions one private stack for each lane after this gate. The teardown and absence check of the same script is replayed here."
+        },
+        {
+          "name": "actions-cache-and-artifacts",
+          "reason": "GitHub Actions cache and artifact upload or download have no local credential."
+        },
+        {
+          "name": "mandatory-gates-aggregator",
+          "reason": "The aggregator reads GitHub Actions needs.*.result. There is no local job graph."
+        },
+        {
+          "name": "auto-merge",
+          "reason": "GitHub auto-merge is not exercised from this gate."
+        },
+        {
+          "name": "conditional-0049-aggregator",
+          "reason": "The five full-suite parts are not produced by this gate."
+        }
+      ],
+      "supply_scan_sha256": "d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e",
+      "unexpected_failures": [],
+      "vf004_schema_conformance": "NOT_CORRECTED"
+    },
+    "allowlist_precheck": {
+      "section": "EVIDENCE-PATHS-ALLOWLIST-PRECHECK (2026-11-09)",
+      "head": "d598ad1251b4c21c28d42ca6eb2d6d486be3e0c8",
+      "base": "23e6b62c36627de91cb85329b9a1164f3219cd53",
+      "paths": [
+        "reports/assurance/OCOR-DEV-REM-0068-RCCAD/OCOR-DEV-REM-0068.json"
+      ],
+      "derivation": "This cycle adds no requalification record, manifest or decision request file to the unit branch: the decision request lives on its own branch. Gate and campaign artifacts stay outside the repository. The evidence assembly after the code commit modifies only the unit record.",
+      "command": "ocor-runtime/.venv/bin/python -B scripts/validate_ocor_development_plan.py --base-ref 23e6b62c36627de91cb85329b9a1164f3219cd53 --authorized-extension",
+      "exit_code": 0,
+      "verdict": "PASS",
+      "unauthorized_paths": [],
+      "validator_log_sha256": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
+      "placeholder": "A disposable worktree at this head appended one ALLOWLIST_PLACEHOLDER line to the unit record, then the plan validator ran. The worktree was removed."
+    },
+    "checks_before_the_verification_request": {
+      "head": "d598ad1251b4c21c28d42ca6eb2d6d486be3e0c8",
+      "note": "Measured on the working tree that becomes the commit storing this record: HEAD is its parent and only this record differs from it. The self-check table is the one of assigned cycle 2, at the execution commit.",
+      "execution_input_check": {
+        "section": "AUTOCONTROLLO-DIGEST-COMMIT (2026-11-11)",
+        "command": "ocor-runtime/.venv/bin/python scripts/check_execution_commit_inputs.py --root . --execution-commit 9fe849e25dc2d3746419df8251df4b72de3c1a2e --record reports/assurance/OCOR-DEV-REM-0068-RCCAD/OCOR-DEV-REM-0068.json",
+        "exit_code": 0,
+        "status": "PASS",
+        "checked_inputs": 3,
+        "checked_records": 1,
+        "findings": [],
+        "execution_commit": "9fe849e25dc2d3746419df8251df4b72de3c1a2e",
+        "stdout_sha256": "c9f50fe5a5c00822f66f4a5ad9c22fffa127fd009134dbe3787de1452d237c56"
+      },
+      "cells": {
+        "section": "SELF-CHECK-CELL-SCAN (2026-11-09)",
+        "command": "python3 scans4.py cells . (kept outside the repository; reads assigned_cycle_2.self_check, the table at the execution commit; pytest --collect-only -q on every cited test id; every function of the table must have an oracle row)",
+        "exit_code": 0,
+        "head": "d598ad1251b4c21c28d42ca6eb2d6d486be3e0c8",
+        "errors_found": 0,
+        "errors_corrected": 0,
+        "status": "PASS",
+        "stdout_sha256": "d330176405540bd6ad0c6552b14f0b97e7cf5b3179df5791bfa5c431d3e68f51",
+        "rows": 25,
+        "cells": 250,
+        "counts": {
+          "FIXED": 32,
+          "N/A": 125,
+          "PASS": 93
+        },
+        "oracle_rows": 52,
+        "tests_cited": 68,
+        "collected": 68,
+        "collect_exit_code": 0
+      },
+      "roles": {
+        "section": "RECORD-ROLES-COHERENCE-SCAN (2026-11-09)",
+        "command": "python3 scans4.py roles . (kept outside the repository; the comparisons of cycle 1 on the values the record had before this repair, then the section of cycle 2 against the verdict file, the analysis file, the outcome of the preventive review, the decided request, the commits and the working tree)",
+        "exit_code": 0,
+        "head": "d598ad1251b4c21c28d42ca6eb2d6d486be3e0c8",
+        "errors_found": 0,
+        "errors_corrected": 0,
+        "status": "PASS",
+        "stdout_sha256": "d936a97435c7d784fd71a47a8f06a177013e3fada361521fc868cfe8bdd75031",
+        "compared": 193,
+        "compared_of_cycle_1": 49
+      },
+      "paths": {
+        "section": "SELF-CHECK-PATH-INVENTORY (2026-11-09)",
+        "command": "python3 scans4.py paths . (kept outside the repository; ast comparison of the script at the execution commit, at the reviewed HEAD of cycle 2 and at the HEAD rejected before cycle 1)",
+        "exit_code": 0,
+        "head": "d598ad1251b4c21c28d42ca6eb2d6d486be3e0c8",
+        "errors_found": 0,
+        "errors_corrected": 0,
+        "status": "PASS",
+        "stdout_sha256": "431c8e9c57d679c388d308fc7873b6364f4859a6bb98910aaf8845b90432ea20",
         "rows": 25,
         "function_and_class_count": 117
       }
