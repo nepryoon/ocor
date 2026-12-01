@@ -75,6 +75,16 @@ adds class 17. Cell (17, E1) moves from ``UNREADABLE_JSON`` on the task to
 expectations that option names are rewritten and listed in
 ``E1_UNLISTED_UNREADABLE_GREEN_EXPECTATIONS_REWRITTEN`` before any edit of the
 production script on that point. ``E1UnlistedUnreadableTests`` is the RED.
+The preventive review OCOR-DEV-REM-0068-1dc956b71ccd-pre of assigned cycle 2
+returned six blocking findings on the script that cycle had left unchanged.
+``AssignedCycle2PrereviewTests`` is the RED for the five that do not depend on
+a decision. No green expectation of an earlier cycle is rewritten, so
+``ASSIGNED_CYCLE2_PREREVIEW_GREEN_EXPECTATIONS_REWRITTEN`` is empty. The
+reference selector judges every pair of the reconciles map: a pair that
+designates no listed record is ``RECONCILIATION_UNLISTED``. The production
+script is not edited in this commit. What E1 admits when the state cannot name
+the completed set is the open request OCOR-DEV-REM-0068-E1-UNREADABLE-STATE and
+is not a subject of those tests.
 
 Contract: reports/assurance/OCOR-DEV-REM-0068-RCCAD/README.md, including
 OCOR-DEV-REM-0068-PIN-INVENTORY (2026-11-27).
@@ -176,6 +186,28 @@ E1_UNLISTED_UNREADABLE_GREEN_EXPECTATIONS_REWRITTEN: tuple[str, ...] = (
     "OracleTests.test_nan_and_lone_surrogate_are_unreadable",
     "ClosureOption1Tests.test_lone_surrogate_task_id_stays_out_of_the_emitted_json",
     "RedesignOption1Tests.test_select_graph_presents_a_non_bytes_raw_as_unreadable",
+)
+
+# Listed before any edit of scripts/validate_current_evidence_head.py after the
+# preventive review OCOR-DEV-REM-0068-1dc956b71ccd-pre of assigned cycle 2.
+# No green expectation of an earlier cycle is rewritten by
+# ``AssignedCycle2PrereviewTests``.
+ASSIGNED_CYCLE2_PREREVIEW_GREEN_EXPECTATIONS_REWRITTEN: tuple[str, ...] = ()
+
+# One mutation probe of assigned cycle 1 names three lines of the script. The
+# middle one was the guard for a marker record, which the script no longer
+# builds. The probe keeps its property and follows the new text.
+ASSIGNED_CYCLE2_PREREVIEW_PROBE_ANCHORS_REALIGNED = (
+    "E1UnlistedUnreadableTests.test_rule_of_the_decided_option_is_observable",
+)
+
+# The reference selector now judges every pair of the reconciles map. In the
+# third world of this cycle-0 repair test an arc walks a pair to an unlisted
+# identity: the reference outcome, and production, gain
+# ``RECONCILIATION_UNLISTED`` beside ``SUPERSEDES_UNRESOLVED``. The assertions
+# written in the test stay as they are and still hold.
+ASSIGNED_CYCLE2_PREREVIEW_REFERENCE_OUTCOMES_EXTENDED = (
+    "RepairCycle1Tests.test_alias_must_name_a_listed_distinct_record",
 )
 
 # Cells of Repair1PrereviewTests.test_repeated_node_is_not_less_severe_than_its_own_path
@@ -638,7 +670,8 @@ def _graph(world: World, entry: str, focus: str | None, task_id: str = TASK) -> 
     )
     reconciles: dict[str, str] = {}
     if recon is not None and not recon_unusable:
-        reconciles = dict(recon.reconciles)
+        # A pair with an empty key or an empty value maps nothing.
+        reconciles = {key: value for key, value in dict(recon.reconciles).items() if key and value}
         if not recon.selected_path or any(_lone_surrogate(value) for value in [recon.remaining_head, recon.selected_path, *recon.supersedes]):
             findings.add(Finding(task_id, "RECONCILIATION_ABSENT", entry))
             recon_unusable = True
@@ -715,7 +748,13 @@ def _graph(world: World, entry: str, focus: str | None, task_id: str = TASK) -> 
     listed = listed_ids
     if recon is not None and not recon_unusable:
         listed_ok = recon.remaining_head in listed and recon.selected_path in identities and identities.get(recon.selected_path) == recon.remaining_head
-        if recon.remaining_head in recon.supersedes or any(item not in listed for item in recon.supersedes) or not listed_ok:
+        # Every pair of ``reconciles`` designates a listed record: its value is
+        # the canonical identity of one. A pair with an empty key or an empty
+        # value designates none.
+        unlisted_pair = any(not key or not value for key, value in dict(recon.reconciles).items()) or any(
+            value not in listed for value in reconciles.values()
+        )
+        if recon.remaining_head in recon.supersedes or any(item not in listed for item in recon.supersedes) or not listed_ok or unlisted_pair:
             findings.add(Finding(task_id, "RECONCILIATION_UNLISTED", entry))
     unresolved_targets: set[str] = set()
     for record in readable:
@@ -8718,8 +8757,8 @@ class E1UnlistedUnreadableTests(unittest.TestCase):
 
         probes = {
             "class-16-skips-an-unreadable-record": (
-                "            if _path_parent(record.path) != directory:\n                continue\n            # A marker of a failed listing is not a name of the directory.\n",
-                "            if _path_parent(record.path) != directory or record.unreadable or _text_broken(record):\n                continue\n            # A marker of a failed listing is not a name of the directory.\n",
+                "            if _path_parent(record.path) != directory:\n                continue\n            if _posix_norm(record.path) not in listed:\n",
+                "            if _path_parent(record.path) != directory or record.unreadable or _text_broken(record):\n                continue\n            if _posix_norm(record.path) not in listed:\n",
                 unlisted,
             ),
             "uncovered-directory-skips-an-unreadable-record": (
@@ -8745,6 +8784,758 @@ class E1UnlistedUnreadableTests(unittest.TestCase):
                     finally:
                         sys.modules.pop(label, None)
         self.assertEqual(2, seen)
+
+
+class AssignedCycle2PrereviewTests(unittest.TestCase):
+    """RED for preventive review ``OCOR-DEV-REM-0068-1dc956b71ccd-pre`` of assigned cycle 2.
+
+    The review returned six blocking findings on HEAD
+    ``1dc956b71ccdb01342a513bd2747bf61a405e828``, all on the production script,
+    which assigned cycle 2 had left unchanged. This class closes by class the
+    five that do not depend on a decision. The production script is the
+    subject and is not modified by this commit.
+    ``ASSIGNED_CYCLE2_PREREVIEW_GREEN_EXPECTATIONS_REWRITTEN`` is empty: no
+    green expectation of an earlier cycle changes. One mutation probe of
+    assigned cycle 1 follows the new text of the script, and the reference
+    outcome of one world of a cycle-0 repair test gains one code: both are
+    named in the constants of this module.
+
+    What E1 admits when the state cannot name the completed set is the open
+    request OCOR-DEV-REM-0068-E1-UNREADABLE-STATE. No test of this class
+    depends on it: every world here has a readable completed set.
+
+    Each test is a generated product, a comparison with the reference
+    selector or with the pure entry, or a property, with a positive and a
+    negative control.
+    """
+
+    _module = RedesignOption1Tests._module
+    _select = ClosureOption1Tests._select
+    _codes = AssignedCycle1ClassTests._codes
+    _signature = AssignedCycle1ClassTests._signature
+    _bytes = AssignedCycle1ClassTests._bytes
+    _manifest_bytes = AssignedCycle1ClassTests._manifest_bytes
+    _recon_bytes = AssignedCycle1ClassTests._recon_bytes
+    _graph = AssignedCycle1ClassTests._graph
+    _entries = AssignedCycle1ClassTests._entries
+    _load_script = AssignedCycle1ClassTests._load_script
+    _tree_graph = AssignedCycle1PrereviewTests._tree_graph
+    _pure_outcome = AssignedCycle1PrereviewTests._pure_outcome
+    _G0 = "reports/evidence/G0"
+    _HEAD = "reports/evidence/G0/a.json"
+    _CONVENTIONAL = "reports/evidence/G0/MANIFEST.json"
+    _RECON_DIR = "reports/assurance/OCOR-DEV-REM-0068-RCCAD/reconciliation"
+    _RECON = "reports/assurance/OCOR-DEV-REM-0068-RCCAD/reconciliation/OCOR-DEV-0099.json"
+    _STATE = "reports/development/EXECUTION_STATE.json"
+
+    def test_constants_of_this_red_are_named_before_the_production_edit(self) -> None:
+        """No green expectation is rewritten. The realigned probe and the extended reference outcome are named."""
+        self.assertEqual((), ASSIGNED_CYCLE2_PREREVIEW_GREEN_EXPECTATIONS_REWRITTEN)
+        self.assertEqual(
+            ("E1UnlistedUnreadableTests.test_rule_of_the_decided_option_is_observable",),
+            ASSIGNED_CYCLE2_PREREVIEW_PROBE_ANCHORS_REALIGNED,
+        )
+        self.assertEqual(
+            ("RepairCycle1Tests.test_alias_must_name_a_listed_distinct_record",),
+            ASSIGNED_CYCLE2_PREREVIEW_REFERENCE_OUTCOMES_EXTENDED,
+        )
+        self.assertEqual(16, len(CYCLE2_PREREVIEW_FIXED_RECON_CELLS))
+        source = Path(__file__).read_text(encoding="utf-8")
+        body = source.split("def test_alias_must_name_a_listed_distinct_record", 1)[1].split(
+            "def test_reconciliation_rejects_an_extraneous_branch", 1
+        )[0]
+        # The assertions written in that test stay as cycle 0 left them.
+        self.assertIn('self.assertIn("SUPERSEDES_UNRESOLVED", {item.code for item in rejected.findings})', body)
+        self.assertIn('self.assertNotEqual("PASS", rejected.status)', body)
+
+    # P1. A read that fails on a name the tree has is not absence.
+
+    def _write_tree(self, root: Path, recon: bytes | None) -> None:
+        _write(root / self._STATE, (json.dumps({"completed_evidence_tasks": [TASK]}) + "\n").encode("utf-8"))
+        _write(root / self._HEAD, self._bytes(TASK, "A"))
+        _write(root / self._CONVENTIONAL, self._manifest_bytes(("a.json",)))
+        if recon is not None:
+            _write(root / self._RECON, recon)
+
+    def _cli(self, root: Path, *args: str) -> tuple[int, Outcome]:
+        completed = _run(root, ["--root", str(root), *args])
+        self.assertTrue(completed.stdout, completed.stderr[-500:])
+        return completed.returncode, self._pure_outcome(json.loads(completed.stdout))
+
+    def _reference_without_a_body(self) -> tuple[Outcome, Outcome]:
+        """The pure entry on the same graph, with the reconciliation presented without bytes."""
+        graph = self._graph(
+            [(self._HEAD, self._bytes(TASK, "A"))],
+            manifests=[(self._CONVENTIONAL, self._manifest_bytes(("a.json",)))],
+            reconciliations=[(self._RECON, "not-bytes")],
+        )
+        entries = self._entries(graph)
+        return self._pure_outcome(entries["E1"]), self._pure_outcome(entries["E2"][self._HEAD])  # type: ignore[arg-type,index]
+
+    def _unreadable_reconciliations(self) -> dict[str, object]:
+        """Each entry turns the reconciliation name of a tree into one that is there and gives no bytes."""
+
+        def mode_000(path: Path) -> None:
+            path.chmod(0o000)
+
+        def directory(path: Path) -> None:
+            path.unlink()
+            path.mkdir()
+
+        def dangling_link(path: Path) -> None:
+            path.unlink()
+            os.symlink("nowhere", path)
+
+        def link_loop(path: Path) -> None:
+            path.unlink()
+            os.symlink(path.name, path)
+
+        def fifo(path: Path) -> None:
+            path.unlink()
+            os.mkfifo(path)
+
+        return {
+            "mode-000": mode_000,
+            "directory": directory,
+            "dangling-link": dangling_link,
+            "link-loop": link_loop,
+            "fifo": fifo,
+        }
+
+    def test_reconciliation_that_is_there_and_gives_no_bytes_is_not_absent(self) -> None:
+        """The worktree scan and the pure entry agree on a reconciliation without bytes.
+
+        The head is canonical and needs no alias, so an absent reconciliation
+        is ``PASS`` and a valid one is ``PASS``: the two controls. A name that
+        is there and cannot be read as a regular file is class 12,
+        ``RECONCILIATION_ABSENT``, as a node the explicit graph presents
+        without a body. A read error is never absence. Root cannot prove the
+        mode.
+        """
+        if os.geteuid() == 0:
+            self.fail("permission modes are not proved as root")
+        valid = self._recon_bytes("A", self._HEAD)
+        wanted_e1, _wanted_e2 = self._reference_without_a_body()
+        self.assertEqual("FAIL", wanted_e1.status)
+        self.assertEqual({(TASK, "RECONCILIATION_ABSENT")}, {(item.task_id, item.code) for item in wanted_e1.findings})
+        for label, recon in (("absent", None), ("valid", valid)):
+            with self.subTest(control=label), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                self._write_tree(root, recon)
+                code, outcome = self._cli(root)
+                self.assertEqual((0, "PASS", ((TASK, "A"),)), (code, outcome.status, outcome.validated_heads), outcome)
+        seen = 0
+        for label, spoil in self._unreadable_reconciliations().items():
+            seen += 1
+            with self.subTest(reconciliation=label), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                self._write_tree(root, valid)
+                target = root / self._RECON
+                spoil(target)  # type: ignore[operator]
+                try:
+                    code, outcome = self._cli(root)
+                finally:
+                    if not target.is_symlink() and target.is_file():
+                        target.chmod(0o644)
+                self.assertEqual(1, code, outcome)
+                self.assertEqual(wanted_e1, outcome)
+        self.assertEqual(5, seen)
+
+    def test_git_tree_entry_that_gives_no_blob_is_not_an_absent_reconciliation(self) -> None:
+        """E2 on a commit: the reconciliation name is in the tree and no blob can be read.
+
+        A tree at that name, and a read of the blob that fails, are class 12.
+        A listing of that name that fails is not absence either. The absent
+        name and the valid blob stay ``PASS``.
+        """
+        module = self._module()
+        valid = self._recon_bytes("A", self._HEAD)
+        _wanted_e1, wanted_e2 = self._reference_without_a_body()
+        self.assertEqual({(TASK, "RECONCILIATION_ABSENT")}, {(item.task_id, item.code) for item in wanted_e2.findings})
+
+        def e2(root: Path) -> tuple[int, Outcome]:
+            commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+            return self._cli(root, "--execution-commit", commit, "--record", self._HEAD)
+
+        for label, recon in (("absent", None), ("valid", valid)):
+            with self.subTest(control=label), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                self._write_tree(root, recon)
+                _commit(root)
+                code, outcome = e2(root)
+                self.assertEqual((0, "PASS", ((TASK, "A"),)), (code, outcome.status, outcome.validated_heads), outcome)
+        with self.subTest(reconciliation="tree-at-the-name"), tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._write_tree(root, None)
+            _write(root / self._RECON / "inner.json", valid)
+            _commit(root)
+            code, outcome = e2(root)
+            self.assertEqual(1, code, outcome)
+            self.assertEqual(wanted_e2, outcome)
+        real_run = subprocess.run
+        for label, failing in (("blob-read-fails", "cat-file"), ("name-listing-fails", "ls-tree")):
+            with self.subTest(reconciliation=label), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                self._write_tree(root, valid)
+                _commit(root)
+                commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+                calls: list[list[str]] = []
+
+                def run(command, *args, _failing=failing, _calls=calls, **kwargs):  # type: ignore[no-untyped-def]
+                    words = [str(item) for item in command]
+                    names_the_file = any(item.endswith(self._RECON) for item in words)
+                    if names_the_file and _failing in words and "-r" not in words:
+                        _calls.append(words)
+                        return subprocess.CompletedProcess(command, 128, b"", b"fatal: injected")
+                    return real_run(command, *args, **kwargs)
+
+                module.subprocess.run = run
+                try:
+                    status, findings, heads = module.evaluate(module.Store(root, commit), "E2", self._HEAD, None)
+                finally:
+                    module.subprocess.run = real_run
+                self.assertTrue(calls, "the injected failure was never reached")
+                self.assertEqual("FAIL", status, findings)
+                self.assertEqual({(TASK, "RECONCILIATION_ABSENT")}, {(item["task_id"], item["code"]) for item in findings})
+                self.assertEqual({}, heads)
+
+    def test_presence_in_a_memory_tree_is_the_key(self) -> None:
+        """``read_present`` on an explicit tree: a key is present with its bytes, any other name is absent."""
+        module = self._module()
+        store = module.Store(Path("."), None, {self._RECON: b"{}", "a//b.json": b"x"})
+        self.assertEqual((True, b"{}"), store.read_present(self._RECON))
+        self.assertEqual((True, b"x"), store.read_present("a/b.json"))
+        self.assertEqual((False, None), store.read_present(self._RECON + ".missing"))
+
+    def test_name_the_system_cannot_express_is_absent_and_never_raises(self) -> None:
+        """A name with an embedded NUL, or with a surrogate no encoding carries, is in no tree.
+
+        Every method of the store answers without raising, on the worktree and
+        on a commit. E3 of such a manifest path is ``UNREADABLE_JSON`` on
+        ``UNSCOPED``, as for any manifest that is not there.
+        """
+        module = self._module()
+        names = ("reports/evidence/G0/MANI\x00FEST.json", "reports/evi\x00dence/G0/MANIFEST.json", "reports/evidence/G0/\ud800.json")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._write_tree(root, None)
+            _commit(root)
+            commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+            seen = 0
+            for name, transport in itertools.product(names, ("worktree", "commit")):
+                seen += 1
+                with self.subTest(name=ascii(name), transport=transport):
+                    store = module.Store(root, commit if transport == "commit" else None)
+                    self.assertIsNone(store.read(name))
+                    present, body = store.read_present(name)
+                    self.assertIsNone(body)
+                    if transport == "worktree":
+                        self.assertFalse(present)
+                    directory = str(PurePosixPath(name).parent)
+                    self.assertNotIn(name, store.files(directory))
+                    self.assertNotIn(name, store.list_dir(directory))
+                    if transport == "worktree":
+                        status, findings, heads = module.evaluate(module.Store(root, None), "E3", None, name)
+                        self.assertEqual("FAIL", status)
+                        self.assertEqual({("UNSCOPED", "UNREADABLE_JSON")}, {(item["task_id"], item["code"]) for item in findings})
+                        self.assertEqual({}, heads)
+            self.assertEqual(6, seen)
+
+    # P1, the same class on the listing: an inspection that fails is not an empty tree.
+
+    def _lenient_predicates(self):  # type: ignore[no-untyped-def]
+        """``Path.is_file`` and ``Path.exists`` as a later interpreter writes them: every ``OSError`` is ``False``."""
+        from unittest import mock
+
+        def is_file(path: Path) -> bool:
+            try:
+                return os.path.isfile(path)
+            except OSError:
+                return False
+
+        def exists(path: Path) -> bool:
+            try:
+                os.stat(path)
+            except (OSError, ValueError):
+                return False
+            return True
+
+        return mock.patch.multiple(Path, is_file=is_file, exists=exists)
+
+    def test_inspection_does_not_depend_on_the_pathlib_predicates(self) -> None:
+        """A directory whose names are listed and cannot be inspected is not ``PASS``.
+
+        ``pathlib`` predicates differ between interpreter versions on which
+        errors they swallow. With the predicates that swallow every
+        ``OSError``, the scan still records the failed inspection: modes 400
+        and 600 of the directory of the second head are ``UNREADABLE_JSON`` on
+        the task, and mode 700, the control, exposes both heads. Root cannot
+        prove the modes.
+        """
+        if os.geteuid() == 0:
+            self.fail("permission modes are not proved as root")
+        module = self._module()
+        head = Record("reports/evidence/G0/a.json", f"{TASK}-A")
+        hidden = Record("reports/evidence/G0/hidden/b.json", f"{TASK}-B")
+        manifests = (
+            Manifest("reports/evidence/G0/MANIFEST.json", (ManifestEntry("a.json", TASK),)),
+            Manifest("reports/evidence/G0/hidden/MANIFEST.json", (ManifestEntry("b.json", TASK),)),
+        )
+        world = World((TASK,), (head, hidden), (), manifests)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            materialise(root, world)
+            hidden_dir = root / "reports" / "evidence" / "G0" / "hidden"
+            try:
+                for mode, exposed in ((0o700, True), (0o400, False), (0o600, False)):
+                    for predicates in ("interpreter", "lenient"):
+                        with self.subTest(mode=oct(mode), predicates=predicates):
+                            hidden_dir.chmod(mode)
+                            if predicates == "lenient":
+                                with self._lenient_predicates():
+                                    status, findings, heads = module.evaluate(module.Store(root, None), "E1", None, None)
+                            else:
+                                status, findings, heads = module.evaluate(module.Store(root, None), "E1", None, None)
+                            self.assertEqual("FAIL", status, findings)
+                            self.assertEqual({}, heads)
+                            pairs = {(item["task_id"], item["code"]) for item in findings}
+                            if exposed:
+                                self.assertIn((TASK, "MULTIPLE_HEADS"), pairs)
+                            else:
+                                self.assertIn((TASK, "UNREADABLE_JSON"), pairs)
+            finally:
+                hidden_dir.chmod(0o755)
+
+    def test_name_that_cannot_be_inspected_is_on_e1_as_on_e3(self) -> None:
+        """A link that loops in a gate directory: E3 of the manifest and E1 both refuse.
+
+        The inspection of that name fails with an error that is not absence.
+        E3 gives ``UNREADABLE_JSON``, and E1 carries it. Without the link the
+        same tree is ``PASS`` on both. A link that leads nowhere is a name
+        without a file and stays ``PASS``.
+        """
+        seen = 0
+        for label, target, refused in (("none", None, False), ("dangling", "nowhere", False), ("loop", "loop", True)):
+            seen += 1
+            with self.subTest(link=label), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                self._write_tree(root, None)
+                if target is not None:
+                    os.symlink(target, root / self._G0 / "loop")
+                e3_code, e3 = self._cli(root, "--manifest", self._CONVENTIONAL)
+                e1_code, e1 = self._cli(root)
+                if refused:
+                    self.assertEqual((1, "FAIL"), (e3_code, e3.status), e3)
+                    self.assertEqual({"UNREADABLE_JSON"}, {item.code for item in e3.findings})
+                    self.assertEqual((1, "FAIL"), (e1_code, e1.status), e1)
+                    self.assertEqual({(TASK, "UNREADABLE_JSON")}, {(item.task_id, item.code) for item in e1.findings})
+                    self.assertEqual((), e1.validated_heads)
+                else:
+                    self.assertEqual((0, "PASS"), (e3_code, e3.status), e3)
+                    self.assertEqual((0, "PASS", ((TASK, "A"),)), (e1_code, e1.status, e1.validated_heads), e1)
+        self.assertEqual(3, seen)
+
+    # P2. An error of the acquisition is a field of the snapshot, never a record under a name.
+
+    def test_enumeration_error_does_not_depend_on_a_member_name(self) -> None:
+        """E3 with a failed inspection, for every name the listed member can have.
+
+        The member is a readable record the manifest lists. Whatever its name
+        is, a failed inspection of the directory is ``UNREADABLE_JSON`` and the
+        outcome is the same as with any other name. The error comes from a
+        link that loops, on the command line, and from the store, in the
+        process. Without an error every name is ``PASS``.
+        """
+        module = self._module()
+        names = ("record.json", ".enumeration.json", "enumeration.json", "MANIFEST.copy.json")
+        outcomes: dict[tuple[str, str], set[tuple[str, tuple[tuple[str, str], ...]]]] = {}
+        seen = 0
+        for name, listed in itertools.product(names, (True, False)):
+            seen += 1
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                _write(root / self._G0 / name, self._bytes(TASK, "A"))
+                _write(root / self._CONVENTIONAL, self._manifest_bytes((name,) if listed else ()))
+                with self.subTest(name=name, listed=listed, error="none"):
+                    code, clean = self._cli(root, "--manifest", self._CONVENTIONAL)
+                    wanted = set() if listed else {"MANIFEST_UNLISTED"}
+                    self.assertEqual(wanted, {item.code for item in clean.findings}, clean)
+                    self.assertEqual(0 if listed else 1, code)
+                store = module.Store(root, None)
+                store.enumeration_errors.append(self._G0)
+                status, findings, heads = module.evaluate(store, "E3", None, self._CONVENTIONAL)
+                with self.subTest(name=name, listed=listed, error="store"):
+                    self.assertEqual("FAIL", status, findings)
+                    self.assertIn("UNREADABLE_JSON", {item["code"] for item in findings})
+                    self.assertEqual({}, heads)
+                outcomes.setdefault(("store", str(listed)), set()).add(
+                    (status, tuple(sorted((item["task_id"], item["code"]) for item in findings)))
+                )
+                os.symlink("loop", root / self._G0 / "loop")
+                code, looped = self._cli(root, "--manifest", self._CONVENTIONAL)
+                with self.subTest(name=name, listed=listed, error="link-loop"):
+                    self.assertEqual(1, code, looped)
+                    self.assertIn("UNREADABLE_JSON", {item.code for item in looped.findings}, looped)
+                outcomes.setdefault(("link-loop", str(listed)), set()).add(
+                    (looped.status, tuple(sorted((item.task_id, item.code) for item in looped.findings)))
+                )
+        self.assertEqual(len(names) * 2, seen)
+        for key, found in outcomes.items():
+            with self.subTest(same_outcome_for_every_name=key):
+                self.assertEqual(1, len(found), found)
+
+    def test_acquisition_presents_only_names_of_the_tree(self) -> None:
+        """No record of a snapshot is a name the tree does not have, with or without an error.
+
+        The error of a listing is the field ``enumeration_error``. The records
+        of an acquisition are a subset of the names the listing gave.
+        """
+        module = self._module()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._write_tree(root, None)
+            for failed in (False, True):
+                with self.subTest(acquisition="E3", failed=failed):
+                    store = module.Store(root, None)
+                    if failed:
+                        store.enumeration_errors.append(self._G0)
+                    snapshot = module._acquire_e3(store, self._CONVENTIONAL)
+                    self.assertIs(failed, getattr(snapshot, "enumeration_error", None))
+                    self.assertLessEqual({record.path for record in snapshot.records}, set(store.list_dir(self._G0)))
+                with self.subTest(acquisition="full", failed=failed):
+                    store = module.Store(root, None)
+                    if failed:
+                        store.enumeration_errors.append("reports/evidence")
+                    snapshot = module._acquire_full(store)
+                    self.assertIs(failed, getattr(snapshot, "enumeration_error", None))
+                    self.assertLessEqual({record.path for record in snapshot.records}, set(snapshot.files))
+                    status, findings, heads = module._decide(snapshot, "E1", None, None)
+                    if failed:
+                        self.assertEqual("FAIL", status)
+                        self.assertEqual({(TASK, "UNREADABLE_JSON")}, {(item["task_id"], item["code"]) for item in findings})
+                        self.assertEqual({}, heads)
+                    else:
+                        self.assertEqual(("PASS", [], {TASK: "A"}), (status, findings, heads))
+
+    # P3. Every pair of the reconciles map designates a listed record.
+
+    def _pair_worlds(self) -> Iterator[tuple[str, World, str, bool]]:
+        """Worlds with one chain and one reconciliation. The flag says whether a pair designates no listed record."""
+        old = _record("a.json", f"{TASK}-a")
+        head = _record("b.json", f"{TASK}-b", f"{TASK}-a")
+        digest = _sha256(record_bytes(old))
+        pairs: dict[str, tuple[tuple[tuple[str, str], ...], bool]] = {
+            "no-pair": ((), False),
+            "path-to-its-identity": (((old.path, f"{TASK}-a"),), False),
+            "head-path-to-its-identity": (((head.path, f"{TASK}-b"),), False),
+            "digest-to-its-identity": (((f"{old.path}@sha256:{digest}", f"{TASK}-a"),), False),
+            "free-string-to-a-listed-identity": ((("old-string", f"{TASK}-a"),), False),
+            "path-to-an-unlisted-identity": (((old.path, "ghost"),), True),
+            "free-string-to-an-unlisted-identity": ((("old-string", "ghost"),), True),
+            "commit-to-an-unlisted-identity": ((("c" * 40, "ghost"),), True),
+            "empty-value": (((old.path, ""),), True),
+            "empty-key": ((("", f"{TASK}-a"),), True),
+            "one-listed-one-unlisted": (((old.path, f"{TASK}-a"), ("old-string", "ghost")), True),
+        }
+        for label, (reconciles, bad) in pairs.items():
+            recon = Reconciliation(TASK, f"{TASK}-b", (), reconciles, head.path)
+            yield f"chain/{label}", _world((old, head), (recon,)), head.path, bad
+        walked = _record("b.json", f"{TASK}-b", "old-string")
+        for label, value, bad in (("listed", f"{TASK}-a", False), ("unlisted", "ghost", True)):
+            recon = Reconciliation(TASK, f"{TASK}-b", (f"{TASK}-a",), (("old-string", value),), walked.path)
+            yield f"walked/{label}", _world((old, walked), (recon,)), walked.path, bad
+        bare = Record(old.path, None, None, "a" * 40)
+        linked = _record("next.json", f"{TASK}-next", bare.path)
+        recon = Reconciliation(TASK, f"{TASK}-next", (f"{TASK}-old",), ((bare.path, f"{TASK}-old"),), linked.path)
+        yield "assigned-identity/listed-by-the-pair", _world((bare, linked), (recon,)), linked.path, False
+
+    def test_every_pair_of_reconciles_designates_a_listed_record(self) -> None:
+        """The product of pairs, on the reference selector, on the pure entry, and on the command line.
+
+        The value of a pair is the canonical identity of a listed record of
+        the task, the one a record carries or the one the pair itself assigns
+        to a record without ``record_id``. A pair whose value is not one, and
+        a pair with an empty key or an empty value, is
+        ``RECONCILIATION_UNLISTED``, whether or not an arc walks it. The key
+        may be any string. A pair an arc walks to an unlisted identity keeps
+        ``SUPERSEDES_UNRESOLVED`` too.
+        """
+        seen = 0
+        for label, world, focus, bad in self._pair_worlds():
+            seen += 1
+            expected = evaluate(world, "E1")
+            with self.subTest(world=label, entry="oracle"):
+                codes = {item.code for item in expected.findings}
+                if bad:
+                    self.assertIn("RECONCILIATION_UNLISTED", codes, expected)
+                    self.assertEqual((), expected.validated_heads)
+                    walked_unlisted = label == "walked/unlisted"
+                    self.assertEqual(
+                        {"RECONCILIATION_UNLISTED", "SUPERSEDES_UNRESOLVED"} if walked_unlisted else {"RECONCILIATION_UNLISTED"},
+                        codes,
+                    )
+                else:
+                    self.assertEqual(("PASS", ()), (expected.status, expected.findings), expected)
+                    self.assertEqual(1, len(expected.validated_heads))
+            with self.subTest(world=label, entry="E1"):
+                self.assertEqual(expected, _production(world, "E1"))
+            with self.subTest(world=label, entry="E2"):
+                self.assertEqual(evaluate(world, "E2", focus), _production(world, "E2", focus))
+            entries = self._entries(self._tree_graph(world))
+            with self.subTest(world=label, entry="pure"):
+                self.assertEqual(expected, self._pure_outcome(entries["E1"]))  # type: ignore[arg-type]
+                self.assertEqual(evaluate(world, "E2", focus), self._pure_outcome(entries["E2"][focus]))  # type: ignore[index]
+        self.assertEqual(11 + 2 + 1, seen)
+
+    def test_value_of_a_key_two_records_receive_is_judged_as_the_others(self) -> None:
+        """A key that two records without ``record_id`` receive assigns nothing, and its value is still judged.
+
+        The head is canonical and the reconciliation is otherwise sufficient.
+        The key is ``AMBIGUOUS_IDENTITY``, the two records left without
+        identity are ``RECONCILIATION_ABSENT``, and the value, which is the
+        identity of no listed record, is ``RECONCILIATION_UNLISTED``: the rule
+        of the pairs has no exception.
+        """
+        head = _record("head.json", f"{TASK}-head")
+        first = Record(_path("x.json"), None, None, "b" * 40)
+        second = Record(_path("y.json"), None, None, "b" * 40)
+        recon = Reconciliation(TASK, f"{TASK}-head", (), (("b" * 40, f"{TASK}-shared"),), head.path)
+        world = _world((head, first, second), (recon,))
+        expected = evaluate(world, "E1")
+        self.assertEqual(
+            {"AMBIGUOUS_IDENTITY", "RECONCILIATION_ABSENT", "RECONCILIATION_UNLISTED"},
+            {item.code for item in expected.findings},
+            expected,
+        )
+        self.assertEqual(expected, _production(world, "E1"))
+        self.assertEqual(expected, self._pure_outcome(self._entries(self._tree_graph(world))["E1"]))  # type: ignore[arg-type]
+
+    # P4. A collision on the requested manifest, or on a member it lists, counts wherever the manifest is.
+
+    def _placed(self, directory: str, subject: str) -> tuple[str, dict[str, object]]:
+        requested = f"{directory}/index.json" if directory else "index.json"
+        member = f"{directory}/m.json" if directory else "m.json"
+        listing = self._manifest_bytes(("m.json",))
+        revised = (json.dumps({"artifacts": [{"path": "m.json", "task_id": TASK}], "revision": 2}, sort_keys=True) + "\n").encode("utf-8")
+        manifests: list[tuple[str, object]] = [(requested, listing)]
+        records: list[tuple[str, object]] = [(member, self._bytes(TASK, "M"))]
+        if subject == "manifest-two-bodies":
+            manifests.append((requested, revised))
+        elif subject == "manifest-twice":
+            manifests.append((requested, listing))
+        elif subject == "manifest-and-non-bytes":
+            manifests.append((requested, "not-bytes"))
+        elif subject == "member-two-bodies":
+            records.append((member, self._bytes(TASK, "N")))
+        elif subject == "member-twice":
+            records.append((member, self._bytes(TASK, "M")))
+        elif subject == "member-and-truncated":
+            records.append((member, b"{\n"))
+        elif subject != "single":
+            raise ValueError(subject)
+        return requested, self._graph(records, manifests=manifests, completed=())
+
+    def test_collision_on_the_requested_manifest_counts_wherever_it_is(self) -> None:
+        """E3 of one manifest, for every place the manifest can be and every repeated presentation.
+
+        The requested manifest, or the member it lists in its directory, is
+        presented once, twice with the same bytes, with two bodies, or with a
+        body that cannot be read. The projection does not depend on the
+        directory: under ``reports/evidence``, outside it, in the
+        reconciliation directory, in the root of the tree. One presentation
+        is ``PASS`` everywhere. A repeated one is ``AMBIGUOUS_IDENTITY``
+        everywhere, and an unreadable body adds ``UNREADABLE_JSON``.
+        """
+        directories = (self._G0, "reports/local", "reports", self._RECON_DIR, "")
+        subjects = (
+            "single",
+            "manifest-two-bodies",
+            "manifest-twice",
+            "manifest-and-non-bytes",
+            "member-two-bodies",
+            "member-twice",
+            "member-and-truncated",
+        )
+        seen = 0
+        for subject in subjects:
+            signatures: dict[str, tuple[str, tuple[str, ...]]] = {}
+            for directory in directories:
+                seen += 1
+                requested, graph = self._placed(directory, subject)
+                signatures[directory] = self._signature(self._entries(graph)["E3"][requested])  # type: ignore[index]
+            reference = signatures[self._G0]
+            with self.subTest(subject=subject, check="reference"):
+                if subject == "single":
+                    self.assertEqual(("PASS", ()), reference)
+                else:
+                    self.assertEqual("FAIL", reference[0])
+                    self.assertIn("AMBIGUOUS_IDENTITY", reference[1])
+                    unreadable = subject in {"manifest-and-non-bytes", "member-and-truncated"}
+                    self.assertEqual(unreadable, "UNREADABLE_JSON" in reference[1], reference)
+            for directory in directories:
+                with self.subTest(subject=subject, directory=directory or "root"):
+                    self.assertEqual(reference, signatures[directory])
+        self.assertEqual(len(directories) * len(subjects), seen)
+
+    # P5. The same bytes are read once for each role that reads them.
+
+    def test_second_presentation_never_removes_a_code_of_the_first(self) -> None:
+        """A listed member presented in one collection, and then also in another one.
+
+        The product of the body, the collections and the order. A node
+        presented as a manifest is read as a manifest, and a node presented as
+        a record is read as a record, also when the bytes are the same. So the
+        codes E3 gives to the manifest with both presentations contain the
+        codes it gives with each one alone, and the repeated path is
+        ``AMBIGUOUS_IDENTITY``. E1 carries every code E3 gives.
+        """
+        member = f"{self._G0}/member.json"
+        bodies: dict[str, bytes] = {
+            "record-shaped": self._bytes(TASK, "A"),
+            "manifest-shaped": self._manifest_bytes(()),
+            "truncated": b"{\n",
+        }
+        seen = 0
+        for (label, body), first, second in itertools.product(bodies.items(), ("records", "manifests"), ("records", "manifests")):
+            if first == second:
+                continue
+            seen += 1
+
+            def graph_of(collections: Sequence[str], _body: bytes = body) -> dict[str, object]:
+                graph = self._graph([], manifests=[(self._CONVENTIONAL, self._manifest_bytes(("member.json",)))])
+                for collection in collections:
+                    graph[collection].append({"path": member, "raw": _body})  # type: ignore[attr-defined]
+                return graph
+
+            alone = {name: self._codes(self._entries(graph_of((name,)))["E3"][self._CONVENTIONAL]) for name in (first, second)}  # type: ignore[index]
+            both_entries = self._entries(graph_of((first, second)))
+            both = self._codes(both_entries["E3"][self._CONVENTIONAL])  # type: ignore[index]
+            with self.subTest(body=label, order=(first, second), check="single-role-model"):
+                self.assertEqual(label == "truncated", "UNREADABLE_JSON" in alone["records"], alone)
+                self.assertEqual(label != "manifest-shaped", "UNREADABLE_JSON" in alone["manifests"], alone)
+            with self.subTest(body=label, order=(first, second), check="both"):
+                self.assertIn("AMBIGUOUS_IDENTITY", both)
+                self.assertLessEqual(alone[first] | alone[second], both, both_entries["E3"])
+                self.assertLessEqual(both, self._codes(both_entries["E1"]), both_entries["E1"])  # type: ignore[arg-type]
+        self.assertEqual(3 * 2, seen)
+
+    # Mutation probes of the rules this RED adds.
+
+    def _cycle2_probes(self) -> dict[str, tuple[str, str, object]]:
+        """Each entry is one rule: the text removed, its replacement, the property it gives."""
+        valid = self._recon_bytes("A", self._HEAD)
+
+        def worktree_codes(module, entry: str, prepare) -> set[str]:  # type: ignore[no-untyped-def]
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                self._write_tree(root, valid)
+                target = root / self._RECON
+                prepare(root)
+                try:
+                    manifest = self._CONVENTIONAL if entry == "E3" else None
+                    _status, findings, _heads = module.evaluate(module.Store(root, None), entry, None, manifest)
+                finally:
+                    if not target.is_symlink() and target.is_file():
+                        target.chmod(0o644)
+            return {item["code"] for item in findings}
+
+        def spoil_recon(root: Path) -> None:
+            (root / self._RECON).chmod(0o000)
+
+        def loop_in_gate(root: Path) -> None:
+            os.symlink("loop", root / self._G0 / "loop")
+
+        def e1_codes(module, graph: dict[str, object]) -> set[str]:  # type: ignore[no-untyped-def]
+            return {item["code"] for item in module.select_graph(graph)["entries"]["E1"]["findings"]}
+
+        def e3_codes(module, graph: dict[str, object], manifest: str) -> set[str]:  # type: ignore[no-untyped-def]
+            return {item["code"] for item in module.select_graph(graph)["entries"]["E3"][manifest]["findings"]}
+
+        def pair_graph(key: str, value: str) -> dict[str, object]:
+            body = {"reconciles": {key: value}, "remaining_head": "A", "selection_proof": {"selected_path": self._HEAD}, "supersedes": []}
+            return self._graph(
+                [(self._HEAD, self._bytes(TASK, "A"))],
+                manifests=[(self._CONVENTIONAL, self._manifest_bytes(("a.json",)))],
+                reconciliations=[(self._RECON, (json.dumps(body, sort_keys=True) + "\n").encode("utf-8"))],
+            )
+
+        outside_requested, outside = self._placed("reports/local", "manifest-two-bodies")
+        member = f"{self._G0}/member.json"
+        two_roles = self._graph(
+            [(member, self._bytes(TASK, "A"))],
+            manifests=[(self._CONVENTIONAL, self._manifest_bytes(("member.json",))), (member, self._bytes(TASK, "A"))],
+        )
+        return {
+            "unreadable-reconciliation-read-as-absent": (
+                "    if not isinstance(raw, bytes):\n        return _bad_recon(task_id, False)\n",
+                "    if not isinstance(raw, bytes):\n        return _missing_recon(task_id)\n",
+                lambda module: "RECONCILIATION_ABSENT" in worktree_codes(module, "E1", spoil_recon),
+            ),
+            "failed-inspection-read-as-no-file": (
+                "        if error.errno in _ABSENT_ERRNOS:\n            return False\n        raise\n    return stat.S_ISREG(info.st_mode)\n",
+                "        return False\n    return stat.S_ISREG(info.st_mode)\n",
+                lambda module: "UNREADABLE_JSON" in worktree_codes(module, "E1", loop_in_gate),
+            ),
+            "e3-enumeration-error-dropped": (
+                "    return Snapshot([], records, manifests, {}, files, {}, bool(store.enumeration_errors))\n",
+                "    return Snapshot([], records, manifests, {}, files, {}, False)\n",
+                lambda module: "UNREADABLE_JSON" in worktree_codes(module, "E3", loop_in_gate),
+            ),
+            "full-enumeration-error-dropped": (
+                "    return Snapshot(completed, records, manifests, recons, files, extras, bool(store.enumeration_errors))\n",
+                "    return Snapshot(completed, records, manifests, recons, files, extras, False)\n",
+                lambda module: "UNREADABLE_JSON" in worktree_codes(module, "E1", loop_in_gate),
+            ),
+            "unlisted-value-of-a-pair-accepted": (
+                "    if bad_list or bad_map or not selected_ok:\n",
+                "    if bad_list or not selected_ok:\n",
+                lambda module: "RECONCILIATION_UNLISTED" in e1_codes(module, pair_graph("old-string", "ghost")),
+            ),
+            "empty-pair-dropped": (
+                "        else:\n            empty_pair = True\n",
+                "",
+                lambda module: "RECONCILIATION_UNLISTED" in e1_codes(module, pair_graph(self._HEAD, "")),
+            ),
+            "collision-outside-evidence-skipped-before-the-requested-path": (
+                "            if node_path not in relevant:\n                in_evidence = _is_evidence_path(node_path)\n                if not in_evidence and _path_parent(node_path) != RECON_DIR:\n                    continue\n",
+                "            in_evidence = _is_evidence_path(node_path)\n            if not in_evidence and _path_parent(node_path) != RECON_DIR:\n                continue\n            if node_path not in relevant:\n",
+                lambda module: "AMBIGUOUS_IDENTITY" in e3_codes(module, outside, outside_requested),
+            ),
+            "same-bytes-read-in-one-role-only": (
+                "        key = (declared_manifest, node.path, body)\n",
+                "        key = (False, node.path, body)\n",
+                lambda module: "UNREADABLE_JSON" in e3_codes(module, two_roles, self._CONVENTIONAL),
+            ),
+        }
+
+    def test_mutations_of_the_cycle2_rules_are_detected(self) -> None:
+        """Removing one rule this RED adds breaks the property that rule gives.
+
+        Each mutation is one replacement in the source of the production
+        script. The property holds on the script and fails on the mutated
+        copy. The replaced text must exist exactly once. Root cannot prove
+        the mode of the first probe.
+        """
+        if os.geteuid() == 0:
+            self.fail("permission modes are not proved as root")
+        source = SCRIPT.read_text(encoding="utf-8")
+        subject = self._module()
+        seen = 0
+        for name, (removed, replacement, holds) in self._cycle2_probes().items():
+            seen += 1
+            with self.subTest(mutation=name):
+                self.assertEqual(1, source.count(removed), name)
+                self.assertTrue(holds(subject), name)  # type: ignore[operator]
+                with tempfile.TemporaryDirectory() as tmp:
+                    script = Path(tmp) / "validate_current_evidence_head.py"
+                    script.write_text(source.replace(removed, replacement), encoding="utf-8")
+                    label = "validate_current_evidence_head_cycle2_" + name.replace("-", "_")
+                    mutated = self._load_script(script, label)
+                    try:
+                        self.assertFalse(holds(mutated), name)  # type: ignore[operator]
+                    finally:
+                        sys.modules.pop(label, None)
+        self.assertEqual(8, seen)
 
 
 if __name__ == "__main__":
