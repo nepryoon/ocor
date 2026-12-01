@@ -12,10 +12,12 @@ findings are empty. A presented input is never skipped.
 from __future__ import annotations
 
 import argparse
+import errno
 import hashlib
 import json
 import math
 import os
+import stat
 import subprocess
 import sys
 from collections.abc import Iterable, Iterator, Mapping, Sequence
@@ -78,6 +80,9 @@ class Recon:
     unreadable: bool
     under_evidence: bool
     missing: bool
+    # A pair of ``reconciles`` with an empty key or an empty value. Such a
+    # pair maps nothing and stays out of ``reconciles``. It is not dropped.
+    empty_pair: bool = False
 
 
 @dataclass(frozen=True)
@@ -945,7 +950,10 @@ def check_reconciliation_unlisted(
         and identities.get(recon.selected_path) == recon.remaining_head
     )
     bad_list = recon.remaining_head in recon.supersedes or any(item not in listed for item in recon.supersedes)
-    if bad_list or not selected_ok:
+    # Every pair of ``reconciles`` designates a listed record: its value is the
+    # canonical identity of one. A pair no arc walks is judged as the others.
+    bad_map = recon.empty_pair or any(value not in listed for _key, value in recon.reconciles)
+    if bad_list or bad_map or not selected_ok:
         task_id = readable[0].task_id if readable else recon.task_id
         findings.append(_finding(task_id, "RECONCILIATION_UNLISTED", entry))
     return findings
@@ -1124,7 +1132,6 @@ def check_manifest_unlisted(
 # CHECK MANIFEST_UNLISTED
     findings: list[dict[str, str]] = []
     recorded = {_posix_norm(record.path) for record in records}
-    named = {_posix_norm(path) for path in seen} if seen is not None else set()
     for manifest in manifests:
         if manifest.unreadable:
             continue
@@ -1140,9 +1147,6 @@ def check_manifest_unlisted(
             # does not decide it: an unreadable body adds class 17, it does not
             # replace class 16.
             if _path_parent(record.path) != directory:
-                continue
-            # A marker of a failed listing is not a name of the directory.
-            if seen is not None and _posix_norm(record.path) not in named:
                 continue
             if _posix_norm(record.path) not in listed:
                 findings.append(
@@ -1268,9 +1272,19 @@ def _proof_unusable(recon: Recon) -> bool:
     return not recon.selected_path or any(_lone(value) for value in values)
 
 
-def _graph_findings(records: Sequence[Rec], recon: Recon | None, entry: str, focus: str | None, task_id: str) -> tuple[list[dict[str, str]], str | None]:
+def _graph_findings(
+    records: Sequence[Rec],
+    recon: Recon | None,
+    entry: str,
+    focus: str | None,
+    task_id: str,
+    enumeration_error: bool = False,
+) -> tuple[list[dict[str, str]], str | None]:
     readable = [record for record in records if not record.unreadable and not _text_broken(record)]
     unread = check_unreadable_json(records, task_id, entry, focus, ())
+    # A failed listing this task owns counts as one unreadable file of the task.
+    if enumeration_error:
+        unread = [*unread, _finding(task_id, "UNREADABLE_JSON", entry)]
     if focus is not None and any(item["code"] == "UNREADABLE_JSON" for item in unread):
         return _dedupe(unread), None
     recon_unusable = _recon_unusable(recon)
@@ -1431,6 +1445,44 @@ def _dedupe(findings: Iterable[Mapping[str, str]]) -> list[dict[str, str]]:
     return chosen
 
 
+# The two errors that say a name is not in the tree. Every other error of an
+# inspection is a failure of the inspection, never an absence.
+_ABSENT_ERRNOS = (errno.ENOENT, errno.ENOTDIR)
+
+
+def _exists(path: Path) -> bool:
+    """True when the name leads to something. ``ENOENT`` and ``ENOTDIR`` are absence.
+
+    A name the system cannot express, for example one with an embedded NUL, is
+    in no tree. Any other error is raised and the caller records it.
+    ``pathlib`` predicates are not used here: which errors they swallow differs
+    between interpreter versions, and an inspection that fails must not read
+    as an empty tree.
+    """
+    try:
+        os.stat(path)
+    except ValueError:
+        return False
+    except OSError as error:
+        if error.errno in _ABSENT_ERRNOS:
+            return False
+        raise
+    return True
+
+
+def _regular_file(path: Path) -> bool:
+    """True when the name leads to a regular file. The rule of ``_exists`` for errors."""
+    try:
+        info = os.stat(path)
+    except ValueError:
+        return False
+    except OSError as error:
+        if error.errno in _ABSENT_ERRNOS:
+            return False
+        raise
+    return stat.S_ISREG(info.st_mode)
+
+
 class Store:
     """Bytes of one tree: the worktree, one git commit, or an explicit graph."""
 
@@ -1456,10 +1508,10 @@ class Store:
         if self.commit is None:
             path = self.root / relative
             try:
-                if not path.is_file():
+                if not _regular_file(path):
                     return None
                 return path.read_bytes()
-            except OSError:
+            except (OSError, ValueError):
                 return None
         try:
             probe = subprocess.run(
@@ -1468,11 +1520,52 @@ class Store:
                 capture_output=True,
                 check=False,
             )
-        except OSError:
+        except (OSError, ValueError):
             return None
         if probe.returncode != 0:
             return None
         return probe.stdout
+
+    def read_present(self, relative: str) -> tuple[bool, bytes | None]:
+        """Whether the tree has the name ``relative``, and the bytes it gives.
+
+        ``(False, None)`` is a name the tree does not have. ``(True, None)`` is
+        a name that is there and gives no bytes: a failed read, a directory, a
+        link that leads nowhere, a parent that cannot be searched. When the
+        tree cannot tell the two apart the answer is the second: a read error
+        is never absence.
+        """
+        if self._memory is not None:
+            if relative in self._memory:
+                return True, self._memory[relative]
+            wanted = _posix_norm(relative)
+            for key, value in self._memory.items():
+                if _posix_norm(key) == wanted:
+                    return True, value
+            return False, None
+        if self.commit is None:
+            path = self.root / relative
+            try:
+                os.lstat(path)
+            except ValueError:
+                return False, None
+            except OSError as error:
+                return error.errno not in _ABSENT_ERRNOS, None
+            return True, self.read(relative)
+        try:
+            listing = subprocess.run(
+                ["git", "ls-tree", "-z", self.commit, "--", relative],
+                cwd=self.root,
+                capture_output=True,
+                check=False,
+            )
+        except (OSError, ValueError):
+            return True, None
+        if listing.returncode != 0:
+            return True, None
+        if not listing.stdout:
+            return False, None
+        return True, self.read(relative)
 
     def files(self, prefix: str) -> list[str]:
         if self._memory is not None:
@@ -1480,7 +1573,7 @@ class Store:
         if self.commit is None:
             base = self.root / prefix
             try:
-                if not base.exists():
+                if not _exists(base):
                     return []
             except OSError:
                 self.enumeration_errors.append(prefix)
@@ -1499,7 +1592,7 @@ class Store:
                     for name in filenames:
                         path = Path(dirpath) / name
                         try:
-                            is_file = path.is_file()
+                            is_file = _regular_file(path)
                         except OSError:
                             self.enumeration_errors.append(path.as_posix())
                             continue
@@ -1558,7 +1651,7 @@ class Store:
         if self.commit is None:
             base = self.root / prefix
             try:
-                if not base.exists():
+                if not _exists(base):
                     return []
             except OSError:
                 self.enumeration_errors.append(prefix)
@@ -1632,9 +1725,13 @@ def _load_recon(task_id: str, store: Store) -> Recon:
     if not _recon_task(task_id):
         return _missing_recon(task_id)
     relative = f"{RECON_DIR}/{task_id}.json"
-    raw = store.read(relative)
-    if raw is None:
-        return Recon(task_id, "", (), (), "", None, False, False, True)
+    present, raw = store.read_present(relative)
+    if not present:
+        return _missing_recon(task_id)
+    # A file that is there and gives no bytes is an unreadable reconciliation,
+    # as a node the explicit graph presents without a body. It is not absent.
+    if not isinstance(raw, bytes):
+        return _bad_recon(task_id, False)
     return _parse_recon(task_id, raw, under_evidence=False, unreadable=False)
 
 
@@ -1679,12 +1776,17 @@ def _parse_recon(task_id: str, raw: bytes, *, under_evidence: bool, unreadable: 
     if not isinstance(reconciles_raw, dict):
         return _bad_recon(task_id, under_evidence)
     pairs: list[tuple[str, str]] = []
+    empty_pair = False
     for key, value in reconciles_raw.items():
         if not isinstance(key, str) or not isinstance(value, str):
             return _bad_recon(task_id, under_evidence)
         if key and value:
             pairs.append((key, value))
-    return Recon(task_id, remaining, supersedes, tuple(pairs), selected, embedded_task, False, under_evidence, False)
+        else:
+            empty_pair = True
+    return Recon(
+        task_id, remaining, supersedes, tuple(pairs), selected, embedded_task, False, under_evidence, False, empty_pair
+    )
 
 
 def _manifest_from_bytes(relative: str, raw: bytes) -> Manifest:
@@ -1809,6 +1911,9 @@ class Snapshot:
     recons: dict[str, Recon]
     files: set[str]
     extras: dict[str, bytes | None]
+    # A listing or an inspection of the acquisition failed. The error is a
+    # field of the snapshot and never a record: no name of the tree carries it.
+    enumeration_error: bool = False
 
 
 def _missing_recon(task_id: str) -> Recon:
@@ -1910,11 +2015,7 @@ def _acquire_e3(store: Store, manifest_path: str) -> Snapshot:
         allowed = {path for path in listed if _path_parent(path) == directory}
     records, files = _directory_records(store, directory, "UNSCOPED", allowed, manifest_path or None)
     # A direct child that cannot be inspected is not an empty directory.
-    if store.enumeration_errors:
-        marker = f"{directory}/.enumeration.json"
-        if not any(record.path == marker for record in records):
-            records.append(_unreadable_record(marker, b"", "UNSCOPED"))
-    return Snapshot([], records, manifests, {}, files, {})
+    return Snapshot([], records, manifests, {}, files, {}, bool(store.enumeration_errors))
 
 
 def _acquire_full(store: Store, extra_paths: Sequence[str] = ()) -> Snapshot:
@@ -1927,13 +2028,6 @@ def _acquire_full(store: Store, extra_paths: Sequence[str] = ()) -> Snapshot:
     records = _evidence_records(store, fallback)
     manifests = _manifests(store)
     files = set(store.coherent_files("reports/evidence"))
-    # One snapshot of paths and errors. An unlistable directory is not an empty
-    # scan, including when the error is recorded on the second or third listing.
-    # One unreadable marker makes the decision emit UNREADABLE_JSON. The path is
-    # not a descendant, so the uncovered-file scan does not also call it
-    # MANIFEST_UNLISTED.
-    if store.enumeration_errors and not any(record.path == "reports/evidence" for record in records):
-        records.append(_unreadable_record("reports/evidence", b"", fallback))
     task_ids = set(completed or [])
     for record in records:
         if record.task_id and record.task_id != "UNSCOPED":
@@ -1945,7 +2039,10 @@ def _acquire_full(store: Store, extra_paths: Sequence[str] = ()) -> Snapshot:
         if path in loaded or path in extras:
             continue
         extras[path] = store.read(path)
-    return Snapshot(completed, records, manifests, recons, files, extras)
+    # One snapshot of paths and errors. An unlistable directory is not an empty
+    # scan, including when the error is recorded on the second or third listing
+    # or while a reconciliation is looked up.
+    return Snapshot(completed, records, manifests, recons, files, extras, bool(store.enumeration_errors))
 
 
 def _decide(
@@ -1979,12 +2076,11 @@ def _decide(
     findings: list[dict[str, str]] = []
     heads: dict[str, str] = {}
     # Project an enumeration error before head validation, even when it is not
-    # attributable to a task. A point read must not PASS while that marker exists.
-    if entry in {"E1", "E2"}:
-        for record in records:
-            if record.path != "reports/evidence" or not (record.unreadable or _text_broken(record)):
-                continue
-            findings.append(_finding(_finding_task(record.task_id, "UNSCOPED"), "UNREADABLE_JSON", entry))
+    # attributable to a task. A point read must not PASS while the error stands.
+    # The lone completed task owns it, as it owns an unreadable file that names
+    # no task: otherwise it is ``UNSCOPED``.
+    if entry in {"E1", "E2"} and snapshot.enumeration_error:
+        findings.append(_finding(fallback, "UNREADABLE_JSON", entry))
     if entry in {"E1", "E2"}:
         tasks = list(completed)
         if entry == "E2" and focus is not None:
@@ -2007,7 +2103,14 @@ def _decide(
             recon = snapshot.recons.get(task_id)
             if recon is None:
                 recon = _missing_recon(task_id)
-            task_findings, head = _graph_findings(group, recon, entry, focus if entry == "E2" else None, task_id)
+            task_findings, head = _graph_findings(
+                group,
+                recon,
+                entry,
+                focus if entry == "E2" else None,
+                task_id,
+                snapshot.enumeration_error and task_id == fallback,
+            )
             findings.extend(task_findings)
             if head is not None:
                 heads[task_id] = head
@@ -2046,6 +2149,9 @@ def _decide(
                 scan_uncovered,
             )
         )
+        # E3 names the task of its members, or ``UNSCOPED``.
+        if entry == "E3" and snapshot.enumeration_error:
+            manifest_findings.append(_finding(manifest_fallback, "UNREADABLE_JSON", entry))
     if entry == "E3":
         findings = manifest_findings
         heads = {}
@@ -2267,7 +2373,7 @@ def _graph_records(
     """
     grouped = _by_path(nodes)
     records: list[Rec] = []
-    seen: set[tuple[str, bytes]] = set()
+    seen: set[tuple[bool, str, bytes]] = set()
     placeholders: list[str] = []
     for node in nodes:
         declared_manifest = members and node.role == "manifest"
@@ -2287,7 +2393,9 @@ def _graph_records(
             if node.path not in placeholders:
                 placeholders.append(node.path)
             continue
-        key = (node.path, body)
+        # The same bytes are read once for each role that reads them: a
+        # document a record admits is not thereby a manifest.
+        key = (declared_manifest, node.path, body)
         if key in seen:
             continue
         seen.add(key)
@@ -2706,10 +2814,10 @@ def _project_e3(nodes: Sequence[Presented]) -> dict[str, dict[str, object]]:
         for node_path, group in grouped.items():
             if len(group) < 2 or all(node.role == "reconciliation" for node in group):
                 continue
-            in_evidence = _is_evidence_path(node_path)
-            if not in_evidence and _path_parent(node_path) != RECON_DIR:
-                continue
             if node_path not in relevant:
+                in_evidence = _is_evidence_path(node_path)
+                if not in_evidence and _path_parent(node_path) != RECON_DIR:
+                    continue
                 if in_evidence:
                     # Another gate, or an unlisted name of this directory:
                     # class 16 counts presence, and the body is not an input.
