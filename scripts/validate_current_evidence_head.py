@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 import subprocess
 import sys
@@ -146,6 +147,18 @@ def _refuse_constant(value: str) -> Any:
     raise ValueError(value)
 
 
+def _finite_float(text: str) -> float:
+    """One JSON number with a fraction or an exponent. The decoded value is finite.
+
+    ``parse_constant`` only sees the literals ``NaN`` and ``Infinity``. A number
+    such as ``1e9999`` is valid JSON text and decodes to an infinite float.
+    """
+    value = float(text)
+    if not math.isfinite(value):
+        raise ValueError("non-finite number")
+    return value
+
+
 def _lone_tree(value: object) -> bool:
     """Walk a decoded JSON value on an explicit stack. Depth 11 never recurses."""
     stack: list[object] = [value]
@@ -198,7 +211,8 @@ def _json_container_depth(raw: bytes) -> int:
 
 
 def _loads(raw: bytes) -> object:
-    """RFC 8259 document. NaN, Infinity, a lone surrogate, or depth above 11 raise ValueError.
+    """RFC 8259 document. NaN, Infinity, a number that decodes to a non-finite float,
+    a lone surrogate, or depth above 11 raise ValueError.
 
     The depth walk uses an explicit index. ``json.loads`` runs only at or below the limit,
     so a document of several hundred containers cannot raise ``RecursionError``.
@@ -206,7 +220,11 @@ def _loads(raw: bytes) -> object:
     if _json_container_depth(raw) > JSON_DEPTH_LIMIT:
         raise ValueError("json depth")
     try:
-        data = json.loads(raw.decode("utf-8"), parse_constant=_refuse_constant)
+        data = json.loads(
+            raw.decode("utf-8"),
+            parse_constant=_refuse_constant,
+            parse_float=_finite_float,
+        )
     except RecursionError as exc:
         raise ValueError("json depth") from exc
     if _lone_tree(data):
@@ -418,95 +436,38 @@ def _presented_task_id(body: bytes | None) -> str | None:
     return None
 
 
-def _presented_supersedes_id(body: bytes | None) -> str | None:
-    """``supersedes`` when it is a non-empty string. Other shapes name no arc."""
-    parsed = _presented_mapping(body)
-    if parsed is None:
+def _recon_task(task_id: str) -> bool:
+    """``OCOR-DEV-NNNN``: the only task ids that name a reconciliation file.
+
+    Four ASCII digits. Any other task id has no reconciliation file, whatever
+    file ``<task_id>.json`` would spell in the reconciliation directory.
+    """
+    return (
+        len(task_id) == len("OCOR-DEV-0000")
+        and task_id.startswith("OCOR-DEV-")
+        and all(char in "0123456789" for char in task_id[len("OCOR-DEV-") :])
+    )
+
+
+def _recon_path_task(path: str) -> str | None:
+    """The task whose reconciliation file ``path`` is, or None."""
+    normalised = _posix_norm(path)
+    if _path_parent(normalised) != RECON_DIR:
         return None
-    value = parsed.get("supersedes")
-    if isinstance(value, str) and value:
-        return value
-    return None
-
-
-def _arc_identity_collisions(
-    presented_by_path: Mapping[str, list[tuple[str, bytes | None]]],
-) -> tuple[dict[tuple[str, str], bool], dict[tuple[str, str], str]]:
-    """Dependency collisions keyed by ``(task_id, record_id)``.
-
-    Identical byte copies of one identity are one identity. A different body on
-    a path that presents that identity is a collision of that identity only.
-    A disjoint task keeps its own key, so its ``record_id`` does not collide
-    with another task. The boolean is true when a record body on that path is
-    unreadable. The second map records one ``supersedes`` link of the identity.
-    """
-    collisions: dict[tuple[str, str], bool] = {}
-    supersedes_of: dict[tuple[str, str], str] = {}
-    for path, nodes in presented_by_path.items():
-        if not _e2_collision_admitted(path):
-            continue
-        recordish = [
-            (kind, body) for kind, body in nodes if kind not in {"manifest", "reconciliation"}
-        ]
-        for _kind, body in recordish:
-            identity = _presented_record_id(body)
-            task_id = _presented_task_id(body)
-            link = _presented_supersedes_id(body)
-            if identity is not None and task_id is not None and link is not None:
-                supersedes_of.setdefault((task_id, identity), link)
-        if len(recordish) < 2:
-            continue
-        bodies = [body if isinstance(body, bytes) else None for _kind, body in recordish]
-        if all(isinstance(body, bytes) for body in bodies) and len(set(bodies)) == 1:
-            continue
-        unread = any(_presented_unreadable(body) for _kind, body in recordish)
-        for _kind, body in recordish:
-            identity = _presented_record_id(body)
-            task_id = _presented_task_id(body)
-            if identity is None or task_id is None:
-                continue
-            key = (task_id, identity)
-            collisions[key] = collisions.get(key, False) or unread
-    return collisions, supersedes_of
-
-
-def _arc_chain_hits(
-    task_id: str,
-    supersedes: str,
-    collisions: Mapping[tuple[str, str], bool],
-    supersedes_of: Mapping[tuple[str, str], str],
-) -> tuple[bool, bool]:
-    """Whether ``supersedes`` or an ancestor of the same task is a collision.
-
-    The walk stays inside one task and stops on a repeated id. The boolean pair
-    is ``(ambiguous, unreadable)``.
-    """
-    seen: set[str] = set()
-    current = supersedes
-    ambiguous = False
-    unreadable = False
-    while current not in seen:
-        seen.add(current)
-        found = collisions.get((task_id, current))
-        if found is not None:
-            ambiguous = True
-            unreadable = unreadable or found
-        nxt = supersedes_of.get((task_id, current))
-        if not isinstance(nxt, str) or not nxt:
-            break
-        current = nxt
-    return ambiguous, unreadable
+    name = PurePosixPath(normalised).name
+    if not name.endswith(".json"):
+        return None
+    stem = name[: -len(".json")]
+    return stem if _recon_task(stem) else None
 
 
 def _tasks_of_body(kind: str, path: str, body: bytes | None) -> set[str]:
     """Tasks named by one presented node. A reconciliation also contributes its file stem."""
     found: set[str] = set()
     if kind == "reconciliation":
-        name = PurePosixPath(_posix_norm(path)).name
-        if name.endswith(".json"):
-            stem = name[: -len(".json")]
-            if stem.startswith("OCOR-DEV-"):
-                found.add(stem)
+        owner = _recon_path_task(path)
+        if owner is not None:
+            found.add(owner)
     if not isinstance(body, bytes):
         return found
     try:
@@ -839,9 +800,9 @@ def check_unreadable_json(
     for manifest in manifests:
         if manifest.unreadable:
             findings.append(_finding(task_id, "UNREADABLE_JSON", entry))
-        directory = str(Path(manifest.relative_path).parent)
+        directory = _path_parent(manifest.relative_path)
         for record in records:
-            if str(Path(record.path).parent) != directory:
+            if _path_parent(record.path) != directory:
                 continue
             if record.unreadable or _text_broken(record):
                 findings.append(_finding(_finding_task(record.task_id, task_id), "UNREADABLE_JSON", entry))
@@ -928,6 +889,7 @@ def check_reconciliation_absent(
     other_findings: Sequence[Mapping[str, str]],
     entry: str,
     task_id: str,
+    proof_unusable: bool = False,
 ) -> list[dict[str, str]]:
 # CHECK RECONCILIATION_ABSENT
     findings: list[dict[str, str]] = []
@@ -948,10 +910,10 @@ def check_reconciliation_absent(
         findings.append(_finding(task_id, "RECONCILIATION_ABSENT", entry))
     if recon is not None and (recon.unreadable or recon.under_evidence or bool(recon.embedded_task_id)):
         findings.append(_finding(task_id, "RECONCILIATION_ABSENT", entry))
-    if recon is not None and not recon.missing and not recon_unusable:
-        values = [recon.remaining_head, recon.selected_path, *recon.supersedes]
-        if not recon.selected_path or any(_lone(value) for value in values if isinstance(value, str)):
-            findings.append(_finding(task_id, "RECONCILIATION_ABSENT", entry))
+    # A reconciliation that is present and gives no usable proof of the selection
+    # is not a reconciliation the gate can apply. It is not ignored.
+    if proof_unusable:
+        findings.append(_finding(task_id, "RECONCILIATION_ABSENT", entry))
     retired, unresolved = _retired(readable, identities, resolved, reconciles, recon, recon_unusable)
     current = [
         record
@@ -1142,7 +1104,10 @@ def check_manifest_missing(manifests: Sequence[Manifest], present: set[str], ent
             # The same lexical join as acquisition. ``//`` and ``/./`` are not a
             # second, absolute path.
             joined = f"{directory}/{item.path}" if directory else item.path
-            if _posix_norm(joined) not in present_norm:
+            member = _posix_norm(joined)
+            # A manifest admits the files of its own directory. A listed path
+            # that names a file of another directory is not a member of it.
+            if member not in present_norm or _path_parent(member) != directory:
                 findings.append(_finding(item.task_id, "MANIFEST_MISSING", entry))
     return findings
 # END CHECK MANIFEST_MISSING
@@ -1190,13 +1155,13 @@ def check_manifest_unlisted(
             if normalised not in listed:
                 findings.append(_finding(fallback_task, "MANIFEST_UNLISTED", entry))
     if scan_uncovered:
-        covered = {str(Path(manifest.relative_path).parent) for manifest in manifests}
+        covered = {_path_parent(manifest.relative_path) for manifest in manifests}
         for record in records:
             if not record.path.startswith("reports/evidence/"):
                 continue
             if record.unreadable or _text_broken(record):
                 continue
-            if str(Path(record.path).parent) not in covered:
+            if _path_parent(record.path) not in covered:
                 findings.append(_finding(record.task_id or fallback_task, "MANIFEST_UNLISTED", entry))
     return findings
 # END CHECK MANIFEST_UNLISTED
@@ -1277,17 +1242,35 @@ def _unresolved_targets(
     return targets
 
 
+def _recon_unusable(recon: Recon | None) -> bool:
+    """True when no reconciliation document can be applied: absent, unreadable, or misplaced."""
+    return (
+        recon is None
+        or recon.missing
+        or recon.unreadable
+        or recon.under_evidence
+        or bool(recon.embedded_task_id)
+    )
+
+
+def _proof_unusable(recon: Recon) -> bool:
+    """True when a readable reconciliation names no selected path, or carries a lone surrogate."""
+    values = [recon.remaining_head, recon.selected_path, *recon.supersedes]
+    return not recon.selected_path or any(_lone(value) for value in values)
+
+
 def _graph_findings(records: Sequence[Rec], recon: Recon | None, entry: str, focus: str | None, task_id: str) -> tuple[list[dict[str, str]], str | None]:
     readable = [record for record in records if not record.unreadable and not _text_broken(record)]
     unread = check_unreadable_json(records, task_id, entry, focus, ())
     if focus is not None and any(item["code"] == "UNREADABLE_JSON" for item in unread):
         return _dedupe(unread), None
-    recon_unusable = recon is None or recon.missing or recon.unreadable or recon.under_evidence or bool(recon.embedded_task_id)
+    recon_unusable = _recon_unusable(recon)
     reconciles: dict[str, str] = {}
+    proof_unusable = False
     if recon is not None and not recon_unusable:
         reconciles = dict(recon.reconciles)
-        values = [recon.remaining_head, recon.selected_path, *recon.supersedes]
-        if not recon.selected_path or any(_lone(value) for value in values):
+        if _proof_unusable(recon):
+            proof_unusable = True
             recon_unusable = True
             reconciles = {}
     ambiguous = _ambiguous_keys(readable, reconciles)
@@ -1309,6 +1292,7 @@ def _graph_findings(records: Sequence[Rec], recon: Recon | None, entry: str, foc
     findings = _apply_unresolved(findings, readable, identities, resolved, reconciles, recon, recon_unusable, unresolved, entry, task_id)
     absent = check_reconciliation_absent(
         readable, identities, resolved, reconciles, recon, recon_unusable, findings, entry, task_id,
+        proof_unusable,
     )
     findings.extend(absent)
     blocked = _dedupe(findings)
@@ -1636,6 +1620,8 @@ def _load_record(relative: str, raw: bytes, fallback_task: str) -> Rec:
 
 def _load_recon(task_id: str, store: Store) -> Recon:
     """Reconciliation is only the exact directory and the exact ``<task>.json`` name."""
+    if not _recon_task(task_id):
+        return _missing_recon(task_id)
     relative = f"{RECON_DIR}/{task_id}.json"
     raw = store.read(relative)
     if raw is None:
@@ -1912,7 +1898,7 @@ def _acquire_e3(store: Store, manifest_path: str) -> Snapshot:
             listed.update(_listed_member_paths(manifest))
         # A listed member whose parent is not this directory is a nested manifest
         # directory or another gate. E3 does not open it.
-        allowed = {path for path in listed if str(Path(path).parent) == directory}
+        allowed = {path for path in listed if _path_parent(path) == directory}
     records, files = _directory_records(store, directory, "UNSCOPED", allowed, manifest_path or None)
     # A direct child that cannot be inspected is not an empty directory.
     if store.enumeration_errors:
@@ -2258,9 +2244,14 @@ def _graph_records(
     of that path leaves no readable survivor.
 
     With ``members``, the nodes are the listed members of one requested
-    manifest: every JSON name outside an excluded part is read, whatever
-    collection presented it. ``named`` is the path E2 names: it is read as a
-    record whatever its name is, as the scan reads the named blob.
+    manifest, and each is read in the role its collection declares. A node
+    presented as a manifest is read as a manifest, whatever its name is: it
+    is a record of this list only when that document is unreadable, and the
+    fields of a record are not applied to it. Any other node is read with the
+    rule of the scan: every JSON name outside an excluded part is a record,
+    and a name that is not JSON is a presence. ``named`` is the path E2 names:
+    it is read as a record whatever its name is, as the scan reads the named
+    blob.
 
     Each distinct body of a path is its own record. A node whose raw is not
     bytes is one unreadable record of that path.
@@ -2270,7 +2261,10 @@ def _graph_records(
     seen: set[tuple[str, bytes]] = set()
     placeholders: list[str] = []
     for node in nodes:
-        if members:
+        declared_manifest = members and node.role == "manifest"
+        if declared_manifest:
+            pass
+        elif members:
             if not node.path.endswith(".json") or _skip_excluded(node.path):
                 continue
         elif node.role == "manifest":
@@ -2288,6 +2282,10 @@ def _graph_records(
         if key in seen:
             continue
         seen.add(key)
+        if declared_manifest:
+            if _manifest_from_bytes(node.path, body).unreadable:
+                records.append(_unreadable_record(node.path, body, fallback))
+            continue
         records.append(_load_record(node.path, body, fallback))
     for path in placeholders:
         if any(record.path == path and record.unreadable for record in records):
@@ -2343,6 +2341,8 @@ def _graph_recon(task_id: str, nodes: Sequence[Presented]) -> Recon:
     presentation of the path, or a raw that is not bytes, leaves no readable
     survivor.
     """
+    if not _recon_task(task_id):
+        return _missing_recon(task_id)
     relative = f"{RECON_DIR}/{task_id}.json"
     found = [node for node in nodes if node.path == relative]
     if not any(node.role != "manifest" for node in found):
@@ -2357,12 +2357,13 @@ def _graph_snapshot(completed: list[str] | None, nodes: Sequence[Presented]) -> 
 
     Records, manifests, reconciliations and present names are taken from the
     nodes with their roles. A name is present when a node presents it,
-    whatever the body is.
+    whatever the body is and wherever the path is: a manifest declared outside
+    ``reports/evidence`` is admitted against the names of its own directory.
     """
     fallback = completed[0] if completed is not None and len(completed) == 1 else "UNSCOPED"
     records = _graph_records(nodes, fallback)
     manifests = _graph_manifests(nodes)
-    names = {node.path for node in nodes if _below(node.path, "reports/evidence")}
+    names = {node.path for node in nodes}
     task_ids = set(completed or [])
     for record in records:
         if record.task_id and record.task_id != "UNSCOPED":
@@ -2385,6 +2386,77 @@ def _graph_snapshot(completed: list[str] | None, nodes: Sequence[Presented]) -> 
         else:
             extras[node.path] = None
     return Snapshot(completed, records, manifests, recons, names, extras)
+
+
+def _dependency_collision(snapshot: Snapshot, focus: str, task_id: str) -> tuple[bool, bool]:
+    """Whether a record the focus depends on is presented with more than one body.
+
+    The walk starts at the records of the focus path and follows the arcs the
+    head selection resolves inside that task: a canonical ``record_id``, a
+    historical form the reconciliation maps, and, from the remaining head, each
+    identity the reconciliation list retires. It uses the task and the
+    identities the selection uses, not the strings written in the bytes, so an
+    alias and a task inherited from the lone completed task reach the same
+    dependency. It does not stop at a distance. A path is a collision when the
+    admitted nodes present it with more than one body: identical copies are one
+    body. The pair is ``(ambiguous, unreadable)``.
+    """
+    completed = snapshot.completed or []
+    records = list(snapshot.records)
+    if len(completed) == 1:
+        records = [
+            _retag(record, completed[0])
+            if record.unreadable and (not record.task_id or record.task_id == "UNSCOPED")
+            else record
+            for record in records
+        ]
+    readable = [
+        record
+        for record in _task_records(records, task_id)
+        if not record.unreadable and not _text_broken(record)
+    ]
+    recon = snapshot.recons.get(task_id)
+    reconciles: dict[str, str] = {}
+    retires: tuple[str, ...] = ()
+    remaining = ""
+    if recon is not None and not _recon_unusable(recon) and not _proof_unusable(recon):
+        reconciles = dict(recon.reconciles)
+        retires = recon.supersedes
+        remaining = recon.remaining_head
+    blocked = _ambiguous_keys(readable, reconciles)
+    identified = [(record, _canonical(record, reconciles, blocked, readable)) for record in readable]
+    listed = {identity for _record, identity in identified if identity}
+    pending = [(record, identity) for record, identity in identified if record.path == focus]
+    visited: set[str] = set()
+    dependencies: set[str] = set()
+    while pending:
+        record, identity = pending.pop()
+        targets: list[str] = []
+        raw = record.supersedes
+        if isinstance(raw, str) and raw and not _lone(raw) and raw != identity:
+            if raw in listed:
+                targets.append(raw)
+            else:
+                mapped = reconciles.get(raw)
+                if isinstance(mapped, str) and mapped in listed and mapped != identity:
+                    targets.append(mapped)
+        if identity and identity == remaining:
+            targets.extend(item for item in retires if item in listed and item != identity)
+        for target in targets:
+            if target in visited:
+                continue
+            visited.add(target)
+            for other, other_identity in identified:
+                if other_identity == target:
+                    dependencies.add(other.path)
+                    pending.append((other, other_identity))
+    dependencies.discard(focus)
+    presented: dict[str, list[Rec]] = {}
+    for record in records:
+        presented.setdefault(record.path, []).append(record)
+    collided = [path for path in sorted(dependencies) if len(presented.get(path, [])) > 1]
+    unreadable = any(record.unreadable or _text_broken(record) for path in collided for record in presented[path])
+    return bool(collided), unreadable
 
 
 def _snapshot_task(snapshot: Snapshot, path: str, fallback: str) -> str:
@@ -2420,6 +2492,32 @@ def _project_e1(
     snapshot = _graph_snapshot(completed, nodes)
     fallback = completed[0] if completed is not None and len(completed) == 1 else "UNSCOPED"
     status, findings, heads = _decide(snapshot, "E1", None, None)
+    # E1 admits every manifest with the rule E3 applies to it. A listed member
+    # the head graph does not read, for example a file of the directory of a
+    # manifest declared outside ``reports/evidence``, is still read here.
+    read = {record.path for record in snapshot.records}
+    unread_members: list[dict[str, str]] = []
+    if completed is not None:
+        for manifest in snapshot.manifests:
+            if manifest.unreadable:
+                continue
+            directory = _path_parent(manifest.relative_path)
+            listed_paths = _listed_member_paths(manifest)
+            listed_nodes = [
+                node
+                for node in nodes
+                if node.path != manifest.relative_path
+                and node.path in listed_paths
+                and node.path not in read
+                and _path_parent(node.path) == directory
+            ]
+            for record in _graph_records(listed_nodes, fallback, members=True):
+                if record.unreadable or _text_broken(record):
+                    unread_members.append(
+                        _finding(_finding_task(record.task_id, fallback), "UNREADABLE_JSON", "E1")
+                    )
+    if unread_members:
+        status, findings, heads = "FAIL", _dedupe([*findings, *unread_members]), {}
     collisions = {path: group for path, group in _by_path(nodes).items() if len(group) > 1}
     if collisions or malformed:
         stamped = list(findings)
@@ -2459,33 +2557,56 @@ def _project_e2(completed: list[str] | None, nodes: Sequence[Presented]) -> dict
         if len(group) < 2 or not _e2_collision_admitted(path):
             continue
         collision_paths.add(path)
+        # The collision travels onto the other records of a task only from a
+        # path E2 reads for that task: the reconciliation file of that task,
+        # or a name the scan reads as an evidence record. A file under an
+        # excluded part, a name that is not JSON, the conventional manifest
+        # name, and any other file of the reconciliation directory stay on
+        # their own node.
+        owner = _recon_path_task(path)
         path_tasks: set[str] = set()
-        for node in group:
-            path_tasks.update(_tasks_of_body(node.role, path, node.body))
+        if owner is not None:
+            path_tasks.add(owner)
+        elif _record_name(path):
+            # The task is the one the selection gives each body of this path:
+            # the one written in the bytes, or the lone completed task.
+            for record in snapshot.records:
+                if record.path == path and record.task_id and record.task_id != "UNSCOPED":
+                    path_tasks.add(record.task_id)
+            for node in group:
+                path_tasks.update(_tasks_of_body(node.role, path, node.body))
+        else:
+            continue
         path_unreadable = any(_presented_unreadable(node.body) for node in group)
-        # Two readable copies of one record_id are one identity. The collision
-        # stays on this path. It does not travel onto another record of the task.
-        # A disagreement, an unreadable body, or a reconciliation still does.
+        # Byte-identical copies of a record are one body, with or without a
+        # record_id. Two readable copies of one record_id are one identity.
+        # In both cases the collision stays on this path: it does not travel
+        # onto another record of the task. A disagreement, an unreadable body,
+        # or a reconciliation still does.
         record_nodes = [node for node in group if node.role != "reconciliation"]
         readable_ids = [
             identity for node in record_nodes if (identity := _presented_record_id(node.body)) is not None
         ]
-        agreed = (
-            len(record_nodes) >= 2
-            and len(readable_ids) == len(record_nodes)
-            and len(set(readable_ids)) == 1
+        identical = (
+            len(record_nodes) == len(group)
+            and all(node.body is not None for node in group)
+            and len({node.body for node in group}) == 1
             and not path_unreadable
+        )
+        agreed = owner is None and (
+            identical
+            or (
+                len(record_nodes) >= 2
+                and len(readable_ids) == len(record_nodes)
+                and len(set(readable_ids)) == 1
+                and not path_unreadable
+            )
         )
         if agreed:
             continue
         ambiguous_tasks.update(path_tasks)
         if path_unreadable:
             unreadable_tasks.update(path_tasks)
-    # A direct arc uses only the admitted presentations of the identity it
-    # names, and the same rule follows every ancestor inside that task.
-    arc_collisions, arc_supersedes = _arc_identity_collisions(
-        {path: [(node.role, node.body) for node in group] for path, group in grouped.items()}
-    )
     by_record: dict[str, dict[str, object]] = {}
     for path in record_paths:
         own = grouped.get(path, [])
@@ -2496,7 +2617,11 @@ def _project_e2(completed: list[str] | None, nodes: Sequence[Presented]) -> dict
             merged = sorted([*snapshot.records, *extra], key=lambda record: (record.path, record.unreadable, record.raw))
             view = Snapshot(completed, merged, snapshot.manifests, snapshot.recons, snapshot.files, snapshot.extras)
         status, findings, heads = _decide(view, "E2", path, None)
-        record_tasks: set[str] = set()
+        record_tasks: set[str] = {
+            record.task_id
+            for record in view.records
+            if record.path == path and record.task_id and record.task_id != "UNSCOPED"
+        }
         for node in own:
             record_tasks |= _tasks_of_body(node.role, path, node.body)
         own_unreadable = any(_presented_unreadable(node.body) for node in own)
@@ -2508,15 +2633,14 @@ def _project_e2(completed: list[str] | None, nodes: Sequence[Presented]) -> dict
             stamped.append(_finding(task_id, "AMBIGUOUS_IDENTITY", "E2"))
             if own_unreadable or task_id in unreadable_tasks or bool(record_tasks & unreadable_tasks):
                 stamped.append(_finding(task_id, "UNREADABLE_JSON", "E2"))
-        if arc_collisions and len(own) == 1:
-            supersedes = _presented_supersedes_id(own[0].body)
-            if supersedes is not None:
-                ambiguous, unreadable = _arc_chain_hits(task_id, supersedes, arc_collisions, arc_supersedes)
-                if ambiguous:
-                    hit = True
-                    stamped.append(_finding(task_id, "AMBIGUOUS_IDENTITY", "E2"))
-                    if unreadable:
-                        stamped.append(_finding(task_id, "UNREADABLE_JSON", "E2"))
+        # A dependency of the named record uses only the admitted
+        # presentations of the path that holds it, at every distance.
+        ambiguous, unreadable = _dependency_collision(view, path, task_id)
+        if ambiguous:
+            hit = True
+            stamped.append(_finding(task_id, "AMBIGUOUS_IDENTITY", "E2"))
+            if unreadable:
+                stamped.append(_finding(task_id, "UNREADABLE_JSON", "E2"))
         if hit:
             status, findings, heads = "FAIL", _dedupe(stamped), {}
         by_record[path] = _pack(status, findings, heads)
@@ -2563,9 +2687,9 @@ def _project_e3(nodes: Sequence[Presented]) -> dict[str, dict[str, object]]:
         # A reconciliation-only collision is not an input. A path outside
         # evidence and outside the exact reconciliation directory is not an
         # input, even when its stem names a task of this manifest.
-        # Exception, written in the test module: a collision on that exact
-        # reconciliation directory that is not reconciliation-only still stamps
-        # E3 when it names a task of this manifest. Those are the cells of
+        # Exception, written in the test module: a collision on the exact
+        # reconciliation file of a task this manifest names, that is not
+        # reconciliation-only, still stamps E3. Those are the cells of
         # Repair1PrereviewTests.test_repeated_node_is_not_less_severe_than_its_own_path.
         relevant = {path} | {member for member in members if _path_parent(member) == directory}
         ambiguous = False
@@ -2580,6 +2704,11 @@ def _project_e3(nodes: Sequence[Presented]) -> dict[str, dict[str, object]]:
                 if in_evidence:
                     # Another gate, or an unlisted name of this directory:
                     # class 16 counts presence, and the body is not an input.
+                    continue
+                # Only the reconciliation file of a task this manifest names.
+                # Any other file of that directory is not an input.
+                owner = _recon_path_task(node_path)
+                if owner is None or owner not in manifest_tasks:
                     continue
                 node_tasks: set[str] = set()
                 for node in group:
