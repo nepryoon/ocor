@@ -4457,7 +4457,7 @@
     "advisory_count": 1,
     "advisory_dispositions": [
       {
-        "disposition": "ACCEPTED in this object. The sealed top-level preventive_review stays OCOR-DEV-REM-0068-05fd9b118de7-pre and the sealed top-level pre_campaign_gate stays head 8a4020b1d04afe9d8549112d52094fd742da916f. self_check.at_review_time stays ABSENT. Historical cell text is not rewritten. The reviewer is recorded as the outcome file states. The PRE-CAMPAIGN-GATE and the qualifying campaign of this execution commit are registered after they run, in the commit that stores those results. No second preventive review is requested.",
+        "disposition": "ACCEPTED in this object. The sealed top-level preventive_review stays OCOR-DEV-REM-0068-05fd9b118de7-pre and the sealed top-level pre_campaign_gate stays head 8a4020b1d04afe9d8549112d52094fd742da916f. self_check.at_review_time stays ABSENT. Historical cell text is not rewritten. The reviewer is recorded as the outcome file states. The PRE-CAMPAIGN-GATE and the qualifying campaign ran on head 9ed27e5fd77c837abafe92786194e19b6da6ba4b and are registered in pre_campaign_gate and qualifying_campaign of this object. No second preventive review is requested.",
         "id": "P5"
       }
     ],
@@ -4688,6 +4688,240 @@
       "id": "OCOR-DEV-REM-0068-1d1c987122cb-3",
       "redesign_vf007": "not PASS and not a finding of this verdict"
     },
-    "vf004_schema_conformance": "NOT_CORRECTED"
+    "vf004_schema_conformance": "NOT_CORRECTED",
+    "pre_campaign_gate": {
+      "base": "23e6b62c36627de91cb85329b9a1164f3219cd53",
+      "branch": "governed/ocor-dev-rem-0068-current-head",
+      "gates_json_bytes": 25583,
+      "gates_json_path": "/home/luca/.ocor-codex/ocor-dev-rem-0068/pregate-9ed27e5f/gates.json",
+      "gates_json_sha256": "23f02b80fe1ad283015ad22883019035a5e0b5af02323dfbfb05e2bc65358005",
+      "head": "9ed27e5fd77c837abafe92786194e19b6da6ba4b",
+      "not_executed": [
+        {
+          "name": "integration-postgresql",
+          "reason": "The workflow job needs a postgres:16 service. The qualifying campaign runs the live PostgreSQL tests. This gate does not mark the job PASS."
+        },
+        {
+          "name": "qualifying-campaign-shards",
+          "reason": "Full-suite shards, aggregation, and uploads are the four-lane campaign after this gate."
+        },
+        {
+          "name": "actions-cache-and-artifacts",
+          "reason": "GitHub Actions cache and artifact upload or download have no local credential."
+        },
+        {
+          "name": "mandatory-gates-aggregator",
+          "reason": "The aggregator reads GitHub Actions needs.*.result. There is no local job graph."
+        },
+        {
+          "name": "auto-merge",
+          "reason": "GitHub auto-merge is not exercised from this gate."
+        },
+        {
+          "name": "conditional-0049-aggregator",
+          "reason": "The five full-suite parts are not produced by this gate."
+        }
+      ],
+      "result": "PASS",
+      "runner_bytes": 3333,
+      "runner_path": "/home/luca/.ocor-codex/ocor-dev-rem-0068/pregate-9ed27e5f/runner.out",
+      "runner_sha256": "601f2b29c4a28d81fb3d6edd9c5e81b88f66914b60e2fa2eb054acdbc10de9d7",
+      "status_counts": {
+        "PASS": 56,
+        "NOT_CORRECTED": 1
+      },
+      "step_count": 57,
+      "supply_scan_sha256": "d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e",
+      "unexpected_failures": [],
+      "vf004_schema_conformance": "NOT_CORRECTED"
+    },
+    "qualifying_campaign": {
+      "admission_level": "FOUR_LANE",
+      "campaign_id": "9ed27e5fd77c-1796097002",
+      "campaign_log": {
+        "bytes": 10230,
+        "path": "/home/luca/.ocor-codex/ocor-dev-rem-0068/campaign-9ed27e5f/campaign.log",
+        "sha256": "af1a40b124eff06336d8f30ab3e49f8e01f8831e152980603fa1c5c689e56322"
+      },
+      "campaign_result": {
+        "bytes": 9038,
+        "path": "/home/luca/.ocor-codex/ocor-dev-rem-0068/campaign-9ed27e5f/full/campaign_result.json",
+        "sha256": "1fb9e93f1d7f4141c56e7b2c0d0fe8303128dc305bf435cec3abb88d80a4763d"
+      },
+      "command": "python -u scripts/run_local_lane_campaign.py --execute /home/luca/.ocor-codex/ocor-dev-rem-0068/campaign-9ed27e5f/full --expected-head 9ed27e5fd77c837abafe92786194e19b6da6ba4b --tool-bin /home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin --tool-bin /home/luca/.ocor-codex/impl-env/rem-0063/bin",
+      "counts": {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "tests": 5826
+      },
+      "criterion": "Qualifying campaign on 9ed27e5f, four lanes, exact union, zero skips",
+      "docker_hub": {
+        "checked_at": "2026-12-01T03:50:02Z",
+        "date": "Tue, 01 Dec 2026 03:50:02 GMT",
+        "limit": "100;w=3600",
+        "remaining": "100;w=3600",
+        "wait_seconds": 0.702
+      },
+      "executed_on": "9ed27e5fd77c837abafe92786194e19b6da6ba4b",
+      "execution_commit": "ad333bef27c7b1b7a65b6c716aa429d547b3cdea",
+      "exit_line": "END 2026-12-01T04:21:01Z rc=0",
+      "finished_at": "2026-12-01T04:21:01Z",
+      "fuseki_host_id_end": "sha256:4338063bae8a2b55fbccea971ce320cb5265e54bbe93d5b5af85dbcc81355562",
+      "fuseki_host_id_start": "sha256:4338063bae8a2b55fbccea971ce320cb5265e54bbe93d5b5af85dbcc81355562",
+      "fuseki_retag": false,
+      "historical_campaigns_not_transferred": [
+        "3bab1eddaa95-1796055374",
+        "f51b6c1ad64c-1796019150",
+        "b9c07e05943d-1795980871",
+        "8cce7588101cd988101ffd1edbd9358eb2dd1710"
+      ],
+      "host_residue": {
+        "containers": [],
+        "networks": [],
+        "root_image": false,
+        "volumes": []
+      },
+      "lane_results": [
+        {
+          "counts": {
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0,
+            "tests": 1
+          },
+          "lane": 1,
+          "lane_duration_seconds": 614.269,
+          "selected_sha256": "45d04d158c5ed1a9f7ff05b17f4d15146c2467ae9d98e254a02c1d2f61bb083b",
+          "status": "PASS"
+        },
+        {
+          "counts": {
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0,
+            "tests": 1854
+          },
+          "lane": 2,
+          "lane_duration_seconds": 1374.074,
+          "selected_sha256": "292e8723d8a4d647b498c69a027f79a601f51da3b081f7797ec011fa79e2ad0e",
+          "status": "PASS"
+        },
+        {
+          "counts": {
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0,
+            "tests": 2436
+          },
+          "lane": 3,
+          "lane_duration_seconds": 1601.85,
+          "selected_sha256": "6fc9aae96e58467acece239c344a1027a0728771136b8517c2802dcf902809fe",
+          "status": "PASS"
+        },
+        {
+          "counts": {
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0,
+            "tests": 1535
+          },
+          "lane": 4,
+          "lane_duration_seconds": 1221.126,
+          "selected_sha256": "36971b157f11f2da2ce5596fe31733fa762345d564156aa1244a08e13974b5cb",
+          "status": "PASS"
+        }
+      ],
+      "lanes": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "limit_seconds": 5400,
+      "mem_available_kib": 48027452,
+      "mode": "FOUR_LANE",
+      "outcome": "PASS",
+      "po_decision_required": false,
+      "power_end": "MAINS",
+      "power_start": "MAINS",
+      "qualifying_scope": true,
+      "selection_scope": "FULL_SUITE",
+      "started_at": "2026-12-01T03:50:01Z",
+      "supervision": {
+        "first_failure": null,
+        "killed_after_grace": [],
+        "returncodes": {
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0
+        },
+        "stop_reason": null
+      },
+      "teardown": [
+        {
+          "lane": 1,
+          "sandbox_found": true,
+          "status": "PASS"
+        },
+        {
+          "lane": 2,
+          "sandbox_found": true,
+          "status": "PASS"
+        },
+        {
+          "lane": 3,
+          "sandbox_found": true,
+          "status": "PASS"
+        },
+        {
+          "lane": 4,
+          "sandbox_found": true,
+          "status": "PASS"
+        }
+      ],
+      "threshold_seconds": 3600,
+      "total_duration_seconds": 1858.294,
+      "transferred_from": null,
+      "umask": "0022",
+      "union": {
+        "collected": 5826,
+        "duplicated": [],
+        "executed": 5826,
+        "lanes": [
+          1,
+          1854,
+          2436,
+          1535
+        ],
+        "missing": [],
+        "unexpected": []
+      },
+      "vf004_schema_conformance": "NOT_CORRECTED",
+      "registration_name_status": {
+        "command": "git diff --name-status 9ed27e5fd77c837abafe92786194e19b6da6ba4b",
+        "stdout": "M\treports/assurance/OCOR-DEV-REM-0068-RCCAD/OCOR-DEV-REM-0068.json\n",
+        "stdout_sha256": "bc8453a8741744ac8784ae8f003aa936fe078b9dbfb1c18583decef633d53920"
+      }
+    },
+    "allowlist_precheck": {
+      "section": "EVIDENCE-PATHS-ALLOWLIST-PRECHECK (2026-11-09)",
+      "head": "9ed27e5fd77c837abafe92786194e19b6da6ba4b",
+      "base": "23e6b62c36627de91cb85329b9a1164f3219cd53",
+      "paths": [
+        "reports/assurance/OCOR-DEV-REM-0068-RCCAD/OCOR-DEV-REM-0068.json"
+      ],
+      "derivation": "regression_requalifications names six historical records already stored. This cycle adds no requalification record, manifest, or decision request. Gate and campaign artifacts stay outside the repository. The evidence assembly after the code commit modifies only the unit record.",
+      "command": "ocor-runtime/.venv/bin/python -B scripts/validate_ocor_development_plan.py --base-ref 23e6b62c36627de91cb85329b9a1164f3219cd53 --authorized-extension",
+      "exit_code": 0,
+      "authorized_planning_only_diff": "PASS",
+      "unauthorized_paths": [],
+      "other_placeholder_errors": [],
+      "validator_log_path": "/home/luca/.ocor-codex/ocor-dev-rem-0068/allowlist-9ed27e5f/validator.log",
+      "validator_log_sha256": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
+      "placeholder": "A disposable clone at this head appended one ALLOWLIST_PLACEHOLDER line to the unit record, then the plan validator ran. The clone was removed.",
+      "timing": "The placeholder run happened while the qualifying campaign on this head was already running, in a separate clone. The campaign worktree was not modified."
+    }
   }
 }
