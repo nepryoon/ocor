@@ -2054,8 +2054,13 @@ def _decide(
     """Project one entry from a snapshot. This function does not call ``Store.read``."""
     completed = snapshot.completed
     # E3 admits one manifest. A missing state file is not a record and is not UNREADABLE_JSON.
-    if completed is None and entry != "E3":
+    # E2 has no task to select without the state. E1 has no head to validate
+    # either, and still runs its whole manifest admission, the scan of the
+    # directories no manifest covers included: what E3 gives to a manifest of
+    # the graph is on E1 whatever the state is.
+    if completed is None and entry == "E2":
         return "FAIL", [_finding("UNSCOPED", "UNREADABLE_JSON", entry)], {}
+    state_unreadable = completed is None and entry == "E1"
     if completed is None:
         completed = []
     fallback = completed[0] if len(completed) == 1 else "UNSCOPED"
@@ -2075,6 +2080,8 @@ def _decide(
             return "FAIL", _dedupe(outside), {}
     findings: list[dict[str, str]] = []
     heads: dict[str, str] = {}
+    if state_unreadable:
+        findings.append(_finding("UNSCOPED", "UNREADABLE_JSON", entry))
     # Project an enumeration error before head validation, even when it is not
     # attributable to a task. A point read must not PASS while the error stands.
     # The lone completed task owns it, as it owns an unreadable file that names
@@ -2368,8 +2375,9 @@ def _graph_records(
     it is read as a record whatever its name is, as the scan reads the named
     blob.
 
-    Each distinct body of a path is its own record. A node whose raw is not
-    bytes is one unreadable record of that path.
+    Each distinct body of a path is its own record, once for each role that
+    reads it. A node whose raw is not bytes is one unreadable record of that
+    path.
     """
     grouped = _by_path(nodes)
     records: list[Rec] = []
@@ -2614,25 +2622,24 @@ def _project_e1(
     # manifest declared outside ``reports/evidence``, is still read here.
     read = {record.path for record in snapshot.records}
     unread_members: list[dict[str, str]] = []
-    if completed is not None:
-        for manifest in snapshot.manifests:
-            if manifest.unreadable:
-                continue
-            directory = _path_parent(manifest.relative_path)
-            listed_paths = _listed_member_paths(manifest)
-            listed_nodes = [
-                node
-                for node in nodes
-                if node.path != manifest.relative_path
-                and node.path in listed_paths
-                and node.path not in read
-                and _path_parent(node.path) == directory
-            ]
-            for record in _graph_records(listed_nodes, fallback, members=True):
-                if record.unreadable or _text_broken(record):
-                    unread_members.append(
-                        _finding(_finding_task(record.task_id, fallback), "UNREADABLE_JSON", "E1")
-                    )
+    for manifest in snapshot.manifests:
+        if manifest.unreadable:
+            continue
+        directory = _path_parent(manifest.relative_path)
+        listed_paths = _listed_member_paths(manifest)
+        listed_nodes = [
+            node
+            for node in nodes
+            if node.path != manifest.relative_path
+            and node.path in listed_paths
+            and node.path not in read
+            and _path_parent(node.path) == directory
+        ]
+        for record in _graph_records(listed_nodes, fallback, members=True):
+            if record.unreadable or _text_broken(record):
+                unread_members.append(
+                    _finding(_finding_task(record.task_id, fallback), "UNREADABLE_JSON", "E1")
+                )
     if unread_members:
         status, findings, heads = "FAIL", _dedupe([*findings, *unread_members]), {}
     collisions = {path: group for path, group in _by_path(nodes).items() if len(group) > 1}
@@ -2800,10 +2807,11 @@ def _project_e3(nodes: Sequence[Presented]) -> dict[str, dict[str, object]]:
             if node.role == "manifest":
                 manifest_tasks |= _tasks_of_body(node.role, path, node.body)
         # E3 admits this manifest and the members it lists in its directory.
+        # A collision on one of those paths counts wherever the manifest is.
         # A body in another evidence directory does not change this projection.
-        # A reconciliation-only collision is not an input. A path outside
-        # evidence and outside the exact reconciliation directory is not an
-        # input, even when its stem names a task of this manifest.
+        # A reconciliation-only collision is not an input. Any other path
+        # outside evidence and outside the exact reconciliation directory is
+        # not an input, even when its stem names a task of this manifest.
         # Exception, written in the test module: a collision on the exact
         # reconciliation file of a task this manifest names, that is not
         # reconciliation-only, still stamps E3. Those are the cells of
