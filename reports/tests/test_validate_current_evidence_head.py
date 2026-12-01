@@ -7029,5 +7029,223 @@ class AssignedCycle1ClassTests(unittest.TestCase):
         self.assertEqual(4, seen)
 
 
+    # Mutation probes of the projections, and two characterisations.
+
+    def _load_script(self, script: Path, name: str):  # type: ignore[no-untyped-def]
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location(name, script)
+        if spec is None or spec.loader is None:
+            self.fail(f"cannot load {script}")
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[name] = module
+        try:
+            spec.loader.exec_module(module)
+        except Exception:
+            sys.modules.pop(name, None)
+            raise
+        return module
+
+    def _probes(self) -> dict[str, tuple[str, str, object]]:
+        """Each entry is one rule of the projections: the text removed, its replacement, the property."""
+        head_chain = self._graph(
+            [(self._PRIOR, self._bytes(TASK, "P")), (self._HEAD, self._bytes(TASK, "A", "P"))],
+            manifests=[(self._HEAD, b"{\n")],
+        )
+        alone = self._graph([], manifests=[(self._REQUESTED, (json.dumps({"artifacts": [], "record_id": "M", "task_id": TASK}, sort_keys=True) + "\n").encode("utf-8"))])
+        unlisted = self._graph(
+            [(self._HEAD, self._bytes(TASK, "A")), ("reports/evidence/G0/extra.json", "not-bytes")],
+            manifests=[(self._REQUESTED, self._manifest_bytes(("a.json",)))],
+        )
+        member = self._graph(
+            [(self._HEAD, self._bytes(TASK, "A"))],
+            manifests=[
+                (self._REQUESTED, self._manifest_bytes(("a.json", "nested.json"))),
+                ("reports/evidence/G0/nested.json", b"{\n"),
+            ],
+        )
+        far_head, far = self._long_chain(17, self._bytes(TASK, "R0", note="other"))
+        listed = self._graph(
+            [(self._HEAD, self._bytes(TASK, "A")), ("reports/evidence/G0/extra.json", "not-bytes")],
+            manifests=[(self._CONVENTIONAL, self._manifest_bytes(("a.json", "extra.json")))],
+        )
+        order = self._order_graphs()["two-tasks-on-one-path"]
+        reverse = dict(order)
+        reverse["records"] = list(reversed(order["records"]))  # type: ignore[call-overload]
+
+        def e2_ignores_a_manifest(select) -> bool:  # type: ignore[no-untyped-def]
+            projected = select(head_chain)["entries"]["E2"][self._HEAD]
+            return (projected["status"], projected["findings"]) == ("PASS", [])
+
+        def manifest_is_not_a_head(select) -> bool:  # type: ignore[no-untyped-def]
+            projected = select(alone)["entries"]["E1"]
+            return projected["status"] == "FAIL" and projected["validated_heads"] == {}
+
+        def presence_is_not_the_body(select) -> bool:  # type: ignore[no-untyped-def]
+            projected = select(unlisted)["entries"]["E3"][self._REQUESTED]
+            return [item["code"] for item in projected["findings"]] == ["MANIFEST_UNLISTED"]
+
+        def member_is_read_in_any_collection(select) -> bool:  # type: ignore[no-untyped-def]
+            projected = select(member)["entries"]["E3"][self._REQUESTED]
+            return "UNREADABLE_JSON" in {item["code"] for item in projected["findings"]}
+
+        def far_ancestor_reaches_the_head(select) -> bool:  # type: ignore[no-untyped-def]
+            projected = select(far)["entries"]["E2"][far_head]
+            return "AMBIGUOUS_IDENTITY" in {item["code"] for item in projected["findings"]}
+
+        def e1_presence_is_not_the_body(select) -> bool:  # type: ignore[no-untyped-def]
+            codes = {item["code"] for item in select(listed)["entries"]["E1"]["findings"]}
+            return "UNREADABLE_JSON" in codes and "MANIFEST_MISSING" not in codes
+
+        def order_is_not_an_input(select) -> bool:  # type: ignore[no-untyped-def]
+            return bool(select(order) == select(reverse))
+
+        return {
+            "e2-admits-a-manifest": (
+                '    admitted = [node for node in nodes if node.role != "manifest"]\n',
+                "    admitted = list(nodes)\n",
+                e2_ignores_a_manifest,
+            ),
+            "manifest-read-as-a-record": (
+                '        elif node.role == "manifest":\n            continue\n        elif node.path != named and not _record_name(node.path):\n',
+                "        elif node.path != named and not _record_name(node.path):\n",
+                manifest_is_not_a_head,
+            ),
+            "e3-presence-from-the-body": (
+                "        names = {node.path for node in nodes if node.path == path or _path_parent(node.path) == directory}\n",
+                "        names = {\n"
+                "            node.path\n"
+                "            for node in nodes\n"
+                "            if node.body is not None and (node.path == path or _path_parent(node.path) == directory)\n"
+                "        }\n",
+                presence_is_not_the_body,
+            ),
+            "member-read-only-from-records": (
+                '        if members:\n            if not node.path.endswith(".json") or _skip_excluded(node.path):\n',
+                '        if members:\n            if node.role != "record" or not node.path.endswith(".json") or _skip_excluded(node.path):\n',
+                member_is_read_in_any_collection,
+            ),
+            "ancestor-walk-capped": (
+                "    while current not in seen:\n",
+                "    while current not in seen and len(seen) < 16:\n",
+                far_ancestor_reaches_the_head,
+            ),
+            "e1-presence-from-the-body": (
+                '    names = {node.path for node in nodes if _below(node.path, "reports/evidence")}\n',
+                '    names = {node.path for node in nodes if node.body is not None and _below(node.path, "reports/evidence")}\n',
+                e1_presence_is_not_the_body,
+            ),
+            "first-presented-body-wins": (
+                "    records.sort(key=lambda record: (record.path, record.unreadable, record.raw))\n    return records\n",
+                "    return records\n",
+                order_is_not_an_input,
+            ),
+        }
+
+    def test_mutations_of_the_projections_are_detected(self) -> None:
+        """Removing one rule of the projections breaks the property that rule gives.
+
+        Each mutation is one replacement in the source of the production
+        script. The property holds on the script and fails on the mutated
+        copy. The replaced text must exist exactly once.
+        """
+        source = SCRIPT.read_text(encoding="utf-8")
+        subject = self._module()
+        seen = 0
+        for name, (removed, replacement, holds) in self._probes().items():
+            seen += 1
+            with self.subTest(mutation=name):
+                self.assertEqual(1, source.count(removed), name)
+                self.assertTrue(holds(subject.select_graph), name)  # type: ignore[operator]
+                with tempfile.TemporaryDirectory() as tmp:
+                    script = Path(tmp) / "validate_current_evidence_head.py"
+                    script.write_text(source.replace(removed, replacement), encoding="utf-8")
+                    label = "validate_current_evidence_head_mutation_" + name.replace("-", "_")
+                    mutated = self._load_script(script, label)
+                    try:
+                        self.assertFalse(holds(mutated.select_graph), name)  # type: ignore[operator]
+                    finally:
+                        sys.modules.pop(label, None)
+        self.assertEqual(7, seen)
+
+    def test_identical_predecessor_is_one_identity_for_the_successor(self) -> None:
+        """Two identical copies of the predecessor: the two focuses are asserted apart.
+
+        With the focus on the successor the copies are one identity and E2 is
+        ``PASS``. With the focus on the predecessor the collision stays on
+        that path: ``AMBIGUOUS_IDENTITY``, and no ``UNREADABLE_JSON``.
+        """
+        graph = self._graph(
+            [
+                (self._PRIOR, self._bytes(TASK, "P")),
+                (self._PRIOR, self._bytes(TASK, "P")),
+                (self._HEAD, self._bytes(TASK, "A", "P")),
+            ]
+        )
+        entries = self._entries(graph)["E2"]
+        successor = entries[self._HEAD]  # type: ignore[index]
+        self.assertEqual(("PASS", ()), self._signature(successor), successor)
+        self.assertEqual({TASK: "A"}, successor["validated_heads"], successor)
+        predecessor = entries[self._PRIOR]  # type: ignore[index]
+        self.assertEqual("FAIL", predecessor["status"], predecessor)
+        self.assertIn("AMBIGUOUS_IDENTITY", self._codes(predecessor), predecessor)
+        self.assertNotIn("UNREADABLE_JSON", self._codes(predecessor), predecessor)
+
+    def test_foreign_nodes_are_not_inputs_of_e2_or_e3(self) -> None:
+        """Nodes of another gate, a nested directory, an excluded part or another task change nothing.
+
+        The E3 payload of the manifest and the E2 payload of the two records
+        of the chain stay the same for every foreign node, alone or twice on
+        one path, in each collection.
+        """
+        other = self._OTHER
+
+        def base() -> dict[str, object]:
+            return self._graph(
+                [(self._PRIOR, self._bytes(TASK, "P")), (self._HEAD, self._bytes(TASK, "A", "P"))],
+                manifests=[(self._CONVENTIONAL, self._manifest_bytes(("a.json", "p.json")))],
+                completed=(TASK, other),
+            )
+
+        control = self._entries(base())
+        paths = (
+            "reports/evidence/G1/y.json",
+            "reports/evidence/G0/sub/n.json",
+            "reports/evidence/G0/blockers/z.json",
+            "reports/local/n.json",
+            "reports/evidence-archive/x.json",
+            "reports/assurance/OCOR-DEV-REM-0068-RCCAD/reconciliation/OCOR-DEV-0098.json",
+            "reports/assurance/other/OCOR-DEV-0099.json",
+        )
+        bodies: dict[str, object] = {
+            "other-record": self._bytes(other, "Y"),
+            "other-record-again": self._bytes(other, "Y", note="2"),
+            "truncated": b"{\n",
+            "non-bytes": "not-bytes",
+            "listing": self._manifest_bytes(("y.json",), other),
+        }
+        seconds: tuple[str | None, ...] = (None, *bodies)
+        seen = 0
+        failures: list[str] = []
+        for path, collection, first, second in itertools.product(
+            paths, ("records", "manifests", "reconciliations"), bodies, seconds
+        ):
+            seen += 1
+            graph = base()
+            nodes = graph[collection]
+            self.assertIsInstance(nodes, list)
+            nodes.append({"path": path, "raw": bodies[first]})  # type: ignore[attr-defined]
+            if second is not None:
+                nodes.append({"path": path, "raw": bodies[second]})  # type: ignore[attr-defined]
+            entries = self._entries(graph)
+            same = entries["E3"][self._CONVENTIONAL] == control["E3"][self._CONVENTIONAL]  # type: ignore[index]
+            for record in (self._HEAD, self._PRIOR):
+                same = same and entries["E2"][record] == control["E2"][record]  # type: ignore[index]
+            if not same:
+                failures.append(f"{path}/{collection}/{first}/{second}")
+        self.assertEqual(len(paths) * 3 * len(bodies) * len(seconds), seen)
+        self.assertEqual([], failures, failures[:12])
+
+
 if __name__ == "__main__":
     unittest.main()
