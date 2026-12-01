@@ -1124,6 +1124,7 @@ def check_manifest_unlisted(
 # CHECK MANIFEST_UNLISTED
     findings: list[dict[str, str]] = []
     recorded = {_posix_norm(record.path) for record in records}
+    named = {_posix_norm(path) for path in seen} if seen is not None else set()
     for manifest in manifests:
         if manifest.unreadable:
             continue
@@ -1135,10 +1136,18 @@ def check_manifest_unlisted(
             # The requested manifest is that normalised path, whatever its name is.
             if _same_path(record.path, manifest.relative_path):
                 continue
-            if _path_parent(record.path) != directory or record.unreadable or _text_broken(record):
+            # Class 16 is a property of the name. The body of an unlisted file
+            # does not decide it: an unreadable body adds class 17, it does not
+            # replace class 16.
+            if _path_parent(record.path) != directory:
+                continue
+            # A marker of a failed listing is not a name of the directory.
+            if seen is not None and _posix_norm(record.path) not in named:
                 continue
             if _posix_norm(record.path) not in listed:
-                findings.append(_finding(record.task_id or fallback_task, "MANIFEST_UNLISTED", entry))
+                findings.append(
+                    _finding(_finding_task(record.task_id, fallback_task), "MANIFEST_UNLISTED", entry)
+                )
         # A JSON name the listing saw and nobody read is still class 16. The body stays closed.
         # A different ``.json`` name in the same directory, including ``MANIFEST.json`` when
         # that file is not the requested path, stays unlisted when the manifest does not name it.
@@ -1159,10 +1168,10 @@ def check_manifest_unlisted(
         for record in records:
             if not record.path.startswith("reports/evidence/"):
                 continue
-            if record.unreadable or _text_broken(record):
-                continue
             if _path_parent(record.path) not in covered:
-                findings.append(_finding(record.task_id or fallback_task, "MANIFEST_UNLISTED", entry))
+                findings.append(
+                    _finding(_finding_task(record.task_id, fallback_task), "MANIFEST_UNLISTED", entry)
+                )
     return findings
 # END CHECK MANIFEST_UNLISTED
 
