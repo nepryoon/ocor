@@ -54,6 +54,7 @@ from __future__ import annotations
 
 import ast
 import hashlib
+import itertools
 import json
 import os
 import random
@@ -5642,6 +5643,291 @@ class Cycle3NoGoOption1Tests(unittest.TestCase):
                 self.assertEqual(("FAIL", ("MANIFEST_UNLISTED",)), self._signature(projected), projected)
                 self.assertNotIn("AMBIGUOUS_IDENTITY", self._codes(projected), projected)
                 self.assertNotIn("UNREADABLE_JSON", self._codes(projected), projected)
+
+
+class Cycle3PrereviewClassTests(unittest.TestCase):
+    """Class members left open by the cycle-3 preventive review.
+
+    Option 1 removes manifest nodes from the E2 projection only. E3 still reads
+    a listed member. Identical byte copies of a dependency stay one identity.
+    A different body of that same dependency stays a collision. A disjoint task
+    does not lend its ``record_id``. Generated products use the standard library.
+    No green expectation of ``Cycle3NoGoOption1Tests`` is rewritten.
+    """
+
+    _module = RedesignOption1Tests._module
+    _select = ClosureOption1Tests._select
+    _RECORD = "reports/evidence/G0/a.json"
+    _HEAD = "reports/evidence/G0/head.json"
+    _PRIOR = "reports/evidence/G0/prior.json"
+    _GRAND = "reports/evidence/G0/grand.json"
+    _OTHER = "OCOR-DEV-0098"
+    _RECON = (
+        "reports/assurance/OCOR-DEV-REM-0068-RCCAD/reconciliation/OCOR-DEV-0099.json"
+    )
+
+    def _codes(self, payload: Mapping[str, object]) -> set[str]:
+        findings = payload["findings"]
+        self.assertIsInstance(findings, list)
+        return {str(item["code"]) for item in findings}  # type: ignore[index]
+
+    def _signature(self, payload: Mapping[str, object]) -> tuple[str, tuple[str, ...]]:
+        return str(payload["status"]), tuple(sorted(self._codes(payload)))
+
+    def _bytes(self, task: str, record_id: str, supersedes: str | None = None, **extra: str) -> bytes:
+        payload: dict[str, str] = {"record_id": record_id, "task_id": task}
+        if supersedes is not None:
+            payload["supersedes"] = supersedes
+        payload.update(extra)
+        return (json.dumps(payload, sort_keys=True) + "\n").encode("utf-8")
+
+    def _manifest_bytes(self, names: Sequence[str], task: str = TASK) -> bytes:
+        body = {"artifacts": [{"path": name, "task_id": task} for name in names]}
+        return (json.dumps(body, sort_keys=True) + "\n").encode("utf-8")
+
+    def _e1(self, graph: dict[str, object]) -> dict[str, object]:
+        projected = self._select(graph)["entries"]["E1"]
+        self.assertIsInstance(projected, dict)
+        return projected
+
+    def _e2(self, graph: dict[str, object], path: str) -> dict[str, object]:
+        projected = self._select(graph)["entries"]["E2"][path]
+        self.assertIsInstance(projected, dict)
+        return projected
+
+    def _e3(self, graph: dict[str, object], path: str) -> dict[str, object]:
+        projected = self._select(graph)["entries"]["E3"][path]
+        self.assertIsInstance(projected, dict)
+        return projected
+
+    def _record_graph(self, manifests: list[dict[str, object]] | None = None) -> dict[str, object]:
+        return {
+            "completed": [TASK],
+            "manifests": [] if manifests is None else manifests,
+            "reconciliations": [],
+            "records": [{"path": self._RECORD, "raw": self._bytes(TASK, "A")}],
+        }
+
+    def _chain(self, records: list[dict[str, object]], tasks: Sequence[str] = (TASK,)) -> dict[str, object]:
+        base = [
+            {"path": self._PRIOR, "raw": self._bytes(TASK, "P")},
+            {"path": self._HEAD, "raw": self._bytes(TASK, "A", "P")},
+        ]
+        return {
+            "completed": list(tasks),
+            "manifests": [],
+            "reconciliations": [],
+            "records": [*base, *records],
+        }
+
+    def test_listed_member_presented_as_manifest_stays_unreadable_on_e3(self) -> None:
+        """E3 still reads a listed member whose declared type is manifest.
+
+        The same node does not change E2 of the valid record. Presented as a
+        record, the unreadable body was already ``UNREADABLE_JSON``.
+        """
+        requested = "reports/evidence/G0/requested.json"
+        nested = "reports/evidence/G0/nested.json"
+        control = self._signature(self._e2(self._record_graph(), self._RECORD))
+        bodies = (b"{\n", b"\xff", b"", b"[]")
+        for body in bodies:
+            graph = {
+                "completed": [TASK],
+                "reconciliations": [],
+                "records": [{"path": self._RECORD, "raw": self._bytes(TASK, "A")}],
+                "manifests": [
+                    {"path": requested, "raw": self._manifest_bytes(("a.json", "nested.json"))},
+                    {"path": nested, "raw": body},
+                ],
+            }
+            with self.subTest(body=body):
+                projected = self._e3(graph, requested)
+                self.assertIn("UNREADABLE_JSON", self._codes(projected), projected)
+                self.assertEqual("FAIL", projected["status"], projected)
+                held = self._e2(graph, self._RECORD)
+                self.assertEqual(control, self._signature(held), held)
+
+    def test_manifest_on_any_path_does_not_change_e2(self) -> None:
+        """E2 of the valid record is unchanged for every manifest path and body.
+
+        The product includes the exact reconciliation path. ``itertools.product``
+        is the generator. E1 of a manifest that lists the record stays the
+        rejected outcome ``RECONCILIATION_ABSENT``.
+        """
+        control = self._signature(self._e2(self._record_graph(), self._RECORD))
+        listing = self._manifest_bytes(("a.json",))
+        nested = {"artifacts": [{"path": "a.json", "task_id": TASK}]}
+        deep: object = nested
+        for _depth in range(12):
+            deep = {"wrap": deep}
+        bodies = (
+            listing,
+            b"{\n",
+            b"",
+            b"\xff",
+            b"[]",
+            b"1\n",
+            (json.dumps(deep) + "\n").encode("utf-8"),
+            self._bytes(TASK, "M"),
+        )
+        paths = (
+            "reports/evidence/G0/requested.json",
+            "reports/evidence/G0/notes.json",
+            "reports/evidence/G1/gate.json",
+            "reports/evidence/G0/MANIFEST.json",
+            self._RECON,
+            "reports/local/note.json",
+        )
+        seen = 0
+        for path, body in itertools.product(paths, bodies):
+            seen += 1
+            graph = self._record_graph([{"path": path, "raw": body}])
+            with self.subTest(path=path, body=body[:12]):
+                projected = self._e2(graph, self._RECORD)
+                self.assertEqual(control, self._signature(projected), projected)
+        self.assertEqual(len(paths) * len(bodies), seen)
+        listed = self._record_graph(
+            [{"path": "reports/evidence/G0/requested.json", "raw": listing}]
+        )
+        root = self._e1(listed)
+        self.assertEqual("FAIL", root["status"], root)
+        self.assertIn("RECONCILIATION_ABSENT", self._codes(root), root)
+
+    def test_disjoint_homonym_inside_evidence_does_not_change_e2(self) -> None:
+        """A collision of another task, even with the same id, is not the dependency.
+
+        The product places that collision in several evidence directories and
+        varies the second body. ``itertools.product`` is the generator.
+        """
+        control = self._signature(self._e2(self._chain([]), self._HEAD))
+        paths = (
+            "reports/evidence/G1/OCOR-DEV-0098.b.json",
+            "reports/evidence/G2/OCOR-DEV-0097.c.json",
+            "reports/evidence/G3/note.json",
+        )
+        seconds = (
+            b"{\n",
+            b"",
+            b"\xff",
+            self._bytes(self._OTHER, "Q"),
+            self._bytes(self._OTHER, "P"),
+            b"[]",
+        )
+        seen = 0
+        for path, second in itertools.product(paths, seconds):
+            seen += 1
+            graph = self._chain(
+                [
+                    {"path": path, "raw": self._bytes(self._OTHER, "P")},
+                    {"path": path, "raw": second},
+                ],
+                (TASK, self._OTHER),
+            )
+            with self.subTest(path=path, second=second[:16]):
+                projected = self._e2(graph, self._HEAD)
+                self.assertEqual(control, self._signature(projected), projected)
+                self.assertNotIn("AMBIGUOUS_IDENTITY", self._codes(projected), projected)
+                self.assertNotIn("UNREADABLE_JSON", self._codes(projected), projected)
+        self.assertEqual(len(paths) * len(seconds), seen)
+
+    def test_different_body_of_the_dependency_stays_a_collision(self) -> None:
+        """Identical copies stay ``PASS``. A different body does not.
+
+        The adopted example leaves two copies of the dependency on ``PASS``.
+        The same ``record_id`` with another task, no task, or an extra field is
+        not a copy. An ancestor disagreement of the same task reaches the head.
+        Two identical copies of that ancestor do not.
+        """
+        copies = self._chain([{"path": self._PRIOR, "raw": self._bytes(TASK, "P")}])
+        held = self._e2(copies, self._HEAD)
+        self.assertEqual(("PASS", ()), self._signature(held), held)
+        disagreements = {
+            "other-task": self._bytes(self._OTHER, "P"),
+            "no-task": (json.dumps({"record_id": "P"}, sort_keys=True) + "\n").encode("utf-8"),
+            "extra-field": self._bytes(TASK, "P", execution_commit="abc"),
+        }
+        for label, body in disagreements.items():
+            graph = self._chain([{"path": self._PRIOR, "raw": body}], (TASK, self._OTHER))
+            with self.subTest(label=label):
+                projected = self._e2(graph, self._HEAD)
+                self.assertIn("AMBIGUOUS_IDENTITY", self._codes(projected), projected)
+                self.assertNotIn("UNREADABLE_JSON", self._codes(projected), projected)
+                self.assertEqual("FAIL", projected["status"], projected)
+        ancestor = {
+            "completed": [TASK, self._OTHER],
+            "manifests": [],
+            "reconciliations": [],
+            "records": [
+                {"path": self._GRAND, "raw": self._bytes(TASK, "G")},
+                {"path": self._GRAND, "raw": self._bytes(self._OTHER, "G")},
+                {"path": self._PRIOR, "raw": self._bytes(TASK, "P", "G")},
+                {"path": self._HEAD, "raw": self._bytes(TASK, "A", "P")},
+            ],
+        }
+        projected = self._e2(ancestor, self._HEAD)
+        self.assertIn("AMBIGUOUS_IDENTITY", self._codes(projected), projected)
+        self.assertNotIn("UNREADABLE_JSON", self._codes(projected), projected)
+        ancestor_copies = {
+            "completed": [TASK],
+            "manifests": [],
+            "reconciliations": [],
+            "records": [
+                {"path": self._GRAND, "raw": self._bytes(TASK, "G")},
+                {"path": self._GRAND, "raw": self._bytes(TASK, "G")},
+                {"path": self._PRIOR, "raw": self._bytes(TASK, "P", "G")},
+                {"path": self._HEAD, "raw": self._bytes(TASK, "A", "P")},
+            ],
+        }
+        held = self._e2(ancestor_copies, self._HEAD)
+        self.assertEqual(("PASS", ()), self._signature(held), held)
+
+    def test_unlisted_file_outcome_does_not_depend_on_the_body(self) -> None:
+        """E3 of an unlisted file in the requested directory is presence only.
+
+        ``itertools.product`` varies the body, the collection and a second
+        presentation. The signature stays ``MANIFEST_UNLISTED`` alone.
+        """
+        requested = "reports/evidence/G0/requested.json"
+        loose = "reports/evidence/G0/loose.json"
+        bodies = (
+            self._bytes(TASK, "L"),
+            self._bytes(self._OTHER, "L"),
+            b"{\n",
+            b"",
+            b"\xff",
+            b"[]",
+            self._manifest_bytes(("a.json",)),
+            (json.dumps({"record_id": "L"}) + "\n").encode("utf-8"),
+        )
+        collections = ("records", "manifests")
+        repeats = (False, True)
+        seen = 0
+        for body, collection, repeat in itertools.product(bodies, collections, repeats):
+            seen += 1
+            records: list[dict[str, object]] = [{"path": self._RECORD, "raw": self._bytes(TASK, "A")}]
+            manifests: list[dict[str, object]] = [
+                {"path": requested, "raw": self._manifest_bytes(("a.json",))}
+            ]
+            node = {"path": loose, "raw": body}
+            second = {"path": loose, "raw": b"{\n"}
+            if collection == "records":
+                records.append(node)
+                if repeat:
+                    records.append(second)
+            else:
+                manifests.append(node)
+                if repeat:
+                    manifests.append(second)
+            graph = {
+                "completed": [TASK, self._OTHER],
+                "manifests": manifests,
+                "reconciliations": [],
+                "records": records,
+            }
+            with self.subTest(collection=collection, repeat=repeat, body=body[:12]):
+                projected = self._e3(graph, requested)
+                self.assertEqual(("FAIL", ("MANIFEST_UNLISTED",)), self._signature(projected), projected)
+        self.assertEqual(len(bodies) * len(collections) * len(repeats), seen)
 
 
 if __name__ == "__main__":
