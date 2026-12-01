@@ -378,6 +378,22 @@ def _presented_unreadable(body: bytes | None) -> bool:
     return False
 
 
+def _presented_record_id(body: bytes | None) -> str | None:
+    """The record_id of one readable record body. Anything else names no identity."""
+    if _presented_unreadable(body) or not isinstance(body, bytes):
+        return None
+    try:
+        parsed = _loads(body)
+    except (UnicodeError, json.JSONDecodeError, ValueError):
+        return None
+    if not isinstance(parsed, dict):
+        return None
+    identity = parsed.get("record_id")
+    if isinstance(identity, str) and identity:
+        return identity
+    return None
+
+
 def _tasks_of_body(kind: str, path: str, body: bytes | None) -> set[str]:
     """Tasks named by one presented node. A reconciliation also contributes its file stem."""
     found: set[str] = set()
@@ -2158,6 +2174,19 @@ def select_graph(graph: object) -> dict[str, Any]:
         # An unreadable manifest on the same path names no E2 task of its own.
         # The tasks already named by the record or reconciliation still carry it.
         path_unreadable = any(_presented_unreadable(body) for _kind, body in nodes)
+        # Two readable copies of one record_id are one identity. The collision
+        # stays on this path. It does not travel onto another record of the task.
+        # A disagreement, an unreadable body, or a reconciliation still does.
+        record_nodes_here = [(kind, body) for kind, body in feeding if kind != "reconciliation"]
+        readable_ids = [identity for _kind, body in record_nodes_here if (identity := _presented_record_id(body)) is not None]
+        agreed_record = (
+            len(record_nodes_here) >= 2
+            and len(readable_ids) == len(record_nodes_here)
+            and len(set(readable_ids)) == 1
+            and not path_unreadable
+        )
+        if agreed_record:
+            continue
         e2_ambiguous_tasks.update(path_tasks)
         if path_unreadable:
             e2_unreadable_tasks.update(path_tasks)
@@ -2244,7 +2273,11 @@ def select_graph(graph: object) -> dict[str, Any]:
     # Acquisition reads every evidence JSON that is not the conventional
     # manifest name as a record. A colliding manifest body must not hide that
     # diagnosis when the map kept another collection's bytes.
-    for _kind, path, body in presented:
+    for kind, path, body in presented:
+        # A manifest keeps the type declared at acquisition, whatever its name.
+        # It does not become a record because the name is not MANIFEST.json.
+        if kind == "manifest":
+            continue
         if not _presented_unreadable(body) or not path.endswith(".json"):
             continue
         if not _is_evidence_path(path) or _skip_excluded(path):
@@ -2254,6 +2287,9 @@ def select_graph(graph: object) -> dict[str, Any]:
         if any(record.path == path and record.unreadable for record in snapshot.records):
             continue
         snapshot.records.append(_unreadable_record(path, b"", fallback))
+    manifest_only = {path for path in manifest_paths if path not in set(record_paths)}
+    if manifest_only:
+        snapshot.records = [record for record in snapshot.records if record.path not in manifest_only]
 
     def task_for(path: str) -> str:
         named = next((record for record in snapshot.records if record.path == path), None)
@@ -2264,13 +2300,6 @@ def select_graph(graph: object) -> dict[str, Any]:
     unreadable_identity = any(
         path in identity_paths and _presented_unreadable(body) for _kind, path, body in presented
     )
-
-    def stamp(findings: list[dict[str, str]], entry: str, task_id: str) -> tuple[str, list[dict[str, str]], dict[str, str]]:
-        stamped = list(findings)
-        stamped.append(_finding(task_id, "AMBIGUOUS_IDENTITY", entry))
-        if unreadable_identity:
-            stamped.append(_finding(task_id, "UNREADABLE_JSON", entry))
-        return "FAIL", _dedupe(stamped), {}
 
     root_status, root_findings, root_heads = _decide(snapshot, "E1", None, None)
     if identity_paths or malformed:
@@ -2301,21 +2330,30 @@ def select_graph(graph: object) -> dict[str, Any]:
                 stamped_findings.append(_finding(task_id, "UNREADABLE_JSON", "E2"))
             status, findings, heads = "FAIL", _dedupe(stamped_findings), {}
         by_record[path] = _pack(status, findings, heads)
-    # A direct supersedes arc names a colliding record_id even when that
-    # record's task was not written on the discarded body.
-    colliding_identities: set[str] = set()
-    for path, body in record_nodes:
-        if path not in identity_paths or not isinstance(body, bytes):
+    # A direct arc uses only the admitted presentations of the identity it
+    # names. Two readable copies of that identity are not a collision of the
+    # arc. Unreadability stays on that same collision, not on a global flag.
+    # An outside path and a disjoint task do not lend their identity.
+    arc_unreadable: dict[str, bool] = {}
+    for path, nodes in presented_by_path.items():
+        if len(nodes) < 2 or not _e2_collision_admitted(path):
             continue
-        try:
-            parsed = _loads(body)
-        except (UnicodeError, json.JSONDecodeError, ValueError):
+        recordish = [(kind, body) for kind, body in nodes if kind not in {"manifest", "reconciliation"}]
+        if len(recordish) < 2:
             continue
-        if isinstance(parsed, dict):
-            identity = parsed.get("record_id")
-            if isinstance(identity, str) and identity:
-                colliding_identities.add(identity)
-    if colliding_identities:
+        identities = [_presented_record_id(body) for _kind, body in recordish]
+        if any(identity is None for identity in identities):
+            readable = {identity for identity in identities if isinstance(identity, str)}
+            unread = any(_presented_unreadable(body) for _kind, body in nodes)
+            for identity in readable:
+                arc_unreadable[identity] = arc_unreadable.get(identity, False) or unread
+            continue
+        if len(set(identities)) == 1:
+            continue
+        for identity in set(identities):
+            if isinstance(identity, str):
+                arc_unreadable.setdefault(identity, False)
+    if arc_unreadable:
         for path, packed in list(by_record.items()):
             if path in identity_paths:
                 continue
@@ -2327,10 +2365,13 @@ def select_graph(graph: object) -> dict[str, Any]:
             except (UnicodeError, json.JSONDecodeError, ValueError):
                 continue
             supersedes = parsed.get("supersedes") if isinstance(parsed, dict) else None
-            if not isinstance(supersedes, str) or supersedes not in colliding_identities:
+            if not isinstance(supersedes, str) or supersedes not in arc_unreadable:
                 continue
-            status, findings, _heads = stamp(cast(list[dict[str, str]], packed["findings"]), "E2", task_for(path))
-            by_record[path] = _pack(status, findings, {})
+            stamped_findings = list(cast(list[dict[str, str]], packed["findings"]))
+            stamped_findings.append(_finding(task_for(path), "AMBIGUOUS_IDENTITY", "E2"))
+            if arc_unreadable[supersedes]:
+                stamped_findings.append(_finding(task_for(path), "UNREADABLE_JSON", "E2"))
+            by_record[path] = _pack("FAIL", _dedupe(stamped_findings), {})
     by_manifest: dict[str, dict[str, object]] = {}
     for path in manifest_paths:
         # Every explicit manifest is a projection of the one snapshot.
@@ -2371,6 +2412,10 @@ def select_graph(graph: object) -> dict[str, Any]:
             on_manifest = normalised in relevant
             other_gate = _is_evidence_path(normalised) and _path_parent(normalised) != directory
             if other_gate:
+                continue
+            if not on_manifest and _is_evidence_path(normalised) and _path_parent(normalised) == directory:
+                # Class 16 counts an unlisted file in this directory by presence.
+                # The body, readable or truncated, is not an input of E3.
                 continue
             if not on_manifest:
                 node_tasks: set[str] = set()
