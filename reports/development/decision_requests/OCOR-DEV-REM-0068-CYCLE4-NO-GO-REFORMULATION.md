@@ -1,6 +1,7 @@
 # OCOR-DEV-REM-0068-CYCLE4-NO-GO-REFORMULATION
 
-Stato: `OPEN_PO_DECISION_REQUIRED`.
+Stato: `DECIDED_BY_PO`.
+Disposition: opzione 1 di `OCOR-DEV-REM-0068-CYCLE4-NO-GO-REFORMULATION (2026-12-01)`, decisa per conto del PO, modello `claude-fable-5-2`, effort max. La pubblicazione `f1a4bdbf11e26b8f3917bcb6dbbaa4445a40afdf` non applicava alcuna opzione. Questo commit registra la decisione. Il RED è `a8d458e480a085b68a14f0b6a146d318767f77cd`, parent `450ea022100faf4aa87d04867e6cb2516650ef25`, solo in `reports/tests/test_validate_current_evidence_head.py`. Lo script di produzione non è ancora modificato. Nessuna attesa verde è stata riscritta: `CYCLE4_NO_GO_GREEN_EXPECTATIONS_REWRITTEN` è vuoto. Claim invariati.
 Livello: normativo. La questione è la stessa di `OCOR-DEV-REM-0068-CYCLE4-NO-GO`. Ogni opzione che cambierebbe una frase già adottata ne chiede qui la modifica, nel testo dell'opzione. Nessun nuovo `DEC-*`.
 Head di `origin/main` alla pubblicazione: `1245450ce1333c1e9cfb0ca2c8520716c346a739`.
 Richiesta precedente: `OCOR-DEV-REM-0068-CYCLE4-NO-GO`, branch `governed/decision-request-ocor-dev-rem-0068-cycle4-nogo`, commit `f226e50db534c2447ffb33aa9667b5fbc629d577`, file `reports/development/decision_requests/OCOR-DEV-REM-0068-CYCLE4-NO-GO.md`, sha256 `228c3b79210f1992edf5204f1bd45e8eb641cf9e13011caf4220f2261c12c2a4`, senza pull request. Nessuna sua opzione è adottata e nessuna è applicata.
