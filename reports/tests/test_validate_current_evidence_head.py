@@ -68,6 +68,13 @@ to a non-finite float, and admits a manifest against the files of its own
 directory. The production script is not edited in this commit. The code E1
 gives to an unlisted JSON name whose body is unreadable is the open request
 OCOR-DEV-REM-0068-E1-UNLISTED-UNREADABLE and is not a subject of those tests.
+OCOR-DEV-REM-0068-E1-UNLISTED-UNREADABLE (2026-12-01) option 1 decides that
+point: on E1 class 16 is decided by the name, as on E3, and an unreadable body
+adds class 17. Cell (17, E1) moves from ``UNREADABLE_JSON`` on the task to
+``MANIFEST_UNLISTED`` and ``UNREADABLE_JSON`` on the task. The four green
+expectations that option names are rewritten and listed in
+``E1_UNLISTED_UNREADABLE_GREEN_EXPECTATIONS_REWRITTEN`` before any edit of the
+production script on that point. ``E1UnlistedUnreadableTests`` is the RED.
 
 Contract: reports/assurance/OCOR-DEV-REM-0068-RCCAD/README.md, including
 OCOR-DEV-REM-0068-PIN-INVENTORY (2026-11-27).
@@ -153,6 +160,22 @@ ASSIGNED_CYCLE1_PREREVIEW_GREEN_EXPECTATIONS_REWRITTEN: tuple[str, ...] = ()
 # record on E1, E2, and E3.
 ASSIGNED_CYCLE1_PREREVIEW_OWN_CYCLE_EXPECTATIONS_TIGHTENED = (
     "AssignedCycle1ClassTests.test_e3_presence_and_member_reading_match_the_model",
+)
+
+# OCOR-DEV-REM-0068-E1-UNLISTED-UNREADABLE (2026-12-01), adopted option.
+E1_UNLISTED_UNREADABLE_OPTION = 1
+
+# Listed before any edit of scripts/validate_current_evidence_head.py on this
+# point. Option 1: on E1 class 16 is decided by the name, as on E3, and an
+# unreadable body adds class 17. The four green expectations that fixed
+# ``UNREADABLE_JSON`` alone for an unlisted name whose body is unreadable move
+# to ``MANIFEST_UNLISTED`` and ``UNREADABLE_JSON``, with the same task. The
+# tests keep their names. The declared cell count stays 69.
+E1_UNLISTED_UNREADABLE_GREEN_EXPECTATIONS_REWRITTEN: tuple[str, ...] = (
+    "E3UnreadableManifestReformulationTests.test_cell_17_e1_stays_unreadable_json_on_the_task",
+    "OracleTests.test_nan_and_lone_surrogate_are_unreadable",
+    "ClosureOption1Tests.test_lone_surrogate_task_id_stays_out_of_the_emitted_json",
+    "RedesignOption1Tests.test_select_graph_presents_a_non_bytes_raw_as_unreadable",
 )
 
 # Cells of Repair1PrereviewTests.test_repeated_node_is_not_less_severe_than_its_own_path
@@ -833,21 +856,21 @@ def _manifest_outcome(world: World, entry: str, manifest_path: str | None) -> Ou
             if str(Path(record.path).parent) != directory:
                 continue
             # A readable manifest's E3 projection does not open an unlisted body.
-            # The name is MANIFEST_UNLISTED. E1 still inspects that body, so an
-            # unlisted rejected document stays UNREADABLE_JSON on E1.
+            # The name is MANIFEST_UNLISTED. E1 decides class 16 by the name too
+            # and still inspects that body: an unlisted rejected document is
+            # MANIFEST_UNLISTED and UNREADABLE_JSON on E1.
             if entry == "E3" and Path(record.path).name not in listed:
                 findings.add(Finding(TASK, "MANIFEST_UNLISTED", entry))
                 continue
-            if _rejected(record):
-                findings.add(Finding(TASK, "UNREADABLE_JSON", entry))
-                continue
             if Path(record.path).name not in listed:
                 findings.add(Finding(TASK, "MANIFEST_UNLISTED", entry))
+            if _rejected(record):
+                findings.add(Finding(TASK, "UNREADABLE_JSON", entry))
     # A named manifest is one directory. E3 does not visit another gate.
     if manifest_path is None:
         covered = {str(Path(manifest.relative_path).parent) for manifest in manifests}
         for record in world.records:
-            if not record.path.startswith("reports/evidence/") or _rejected(record):
+            if not record.path.startswith("reports/evidence/"):
                 continue
             if str(Path(record.path).parent) not in covered:
                 findings.add(Finding(TASK, "MANIFEST_UNLISTED", entry))
@@ -1024,6 +1047,9 @@ def expected_codes(class_id: int, entry: str) -> frozenset[str]:
         return frozenset()
     if class_id == 17 and entry == "E2":
         return frozenset({"UNREADABLE_JSON"})
+    if class_id == 17 and entry == "E1":
+        # The unreadable file of the fixture is not listed: class 16 by the name, class 17 by the body.
+        return frozenset({"MANIFEST_UNLISTED", "UNREADABLE_JSON"})
     return frozenset({manifest[class_id]})
 
 
@@ -1332,7 +1358,10 @@ class OracleTests(unittest.TestCase):
         surrogate = Record(_path("bad.json"), f"{TASK}-bad\ud800")
         for record in (nan, surrogate):
             outcome = evaluate(_world((record,)), "E1")
-            self.assertEqual(frozenset({"UNREADABLE_JSON"}), {item.code for item in outcome.findings})
+            # The fixture does not list the NaN record: class 16 by the name and class 17 by the
+            # body. It lists the record whose identity carries a lone surrogate: class 17 alone.
+            expected = {"UNREADABLE_JSON"} if record is surrogate else {"MANIFEST_UNLISTED", "UNREADABLE_JSON"}
+            self.assertEqual(frozenset(expected), {item.code for item in outcome.findings})
 
     def test_non_ascii_record_id_is_a_canonical_identity(self) -> None:
         record = _record("head.json", f"{TASK}-t\u00eate")
@@ -2039,7 +2068,7 @@ class RedesignOption1Tests(unittest.TestCase):
         )
         e1 = decision["entries"]["E1"]
         self.assertEqual("FAIL", e1["status"])
-        self.assertEqual(["UNREADABLE_JSON"], [item["code"] for item in e1["findings"]])
+        self.assertEqual(["MANIFEST_UNLISTED", "UNREADABLE_JSON"], [item["code"] for item in e1["findings"]])
         self.assertEqual({}, decision["entries"]["E3"])
         projected = decision["entries"]["E2"][path]
         self.assertEqual("FAIL", projected["status"])
@@ -2637,7 +2666,10 @@ class ClosureOption1Tests(unittest.TestCase):
         raw = b'{"task_id": "OCOR-DEV-0099\\uD800", "record_id": "x"}\n'
         world = _world((Record(_path("bad.json"), broken=True, literal=raw),))
         produced = self._agree(world, "E1")
-        self.assertEqual(frozenset({("OCOR-DEV-0099", "UNREADABLE_JSON")}), {(item.task_id, item.code) for item in produced.findings})
+        self.assertEqual(
+            frozenset({("OCOR-DEV-0099", "MANIFEST_UNLISTED"), ("OCOR-DEV-0099", "UNREADABLE_JSON")}),
+            {(item.task_id, item.code) for item in produced.findings},
+        )
         for item in produced.findings:
             self.assertFalse(_lone_surrogate(item.task_id))
         decision = self._select(
@@ -2651,7 +2683,7 @@ class ClosureOption1Tests(unittest.TestCase):
         encoded = json.dumps(decision, ensure_ascii=False).encode("utf-8")
         self.assertTrue(encoded)
         entry = self._e1(decision)
-        self.assertEqual(["UNREADABLE_JSON"], self._codes(entry))
+        self.assertEqual(["MANIFEST_UNLISTED", "UNREADABLE_JSON"], self._codes(entry))
         self.assertEqual({TASK}, self._unreadable_tasks(entry))
 
     def test_declared_cell_count_stays_69(self) -> None:
@@ -3250,11 +3282,18 @@ class E3UnreadableManifestReformulationTests(unittest.TestCase):
         self.assertEqual(expected, self._pairs(projected["findings"]))
 
     def test_cell_17_e1_stays_unreadable_json_on_the_task(self) -> None:
-        """The unlisted unreadable JSON stays UNREADABLE_JSON on the task."""
+        """The unlisted unreadable JSON stays UNREADABLE_JSON on the task, with MANIFEST_UNLISTED for its name.
+
+        OCOR-DEV-REM-0068-E1-UNLISTED-UNREADABLE (2026-12-01) option 1 moves
+        cell (17, E1): class 16 is decided by the name on E1 as on E3.
+        """
         world, focus = world_for(17, "E1")
         self.assertTrue(any(record.unreadable and record.path == focus for record in world.records))
         oracle = evaluate(world, "E1")
-        self.assertEqual(frozenset({(TASK, "UNREADABLE_JSON")}), {(item.task_id, item.code) for item in oracle.findings})
+        self.assertEqual(
+            frozenset({(TASK, "MANIFEST_UNLISTED"), (TASK, "UNREADABLE_JSON")}),
+            {(item.task_id, item.code) for item in oracle.findings},
+        )
         self.assertEqual(oracle, _production(world, "E1"))
 
     def test_absent_manifest_opens_no_directory_json(self) -> None:
@@ -7552,6 +7591,7 @@ class AssignedCycle1PrereviewTests(unittest.TestCase):
             f"{self._RECON_DIR}/notes.json",
             f"{self._RECON_DIR}/OCOR-DEV-0098.json",
             f"{self._RECON_DIR}/OCOR-DEV-0099.json.bak",
+            f"{self._RECON_DIR}/.json",
             f"{self._RECON_DIR}/sub/OCOR-DEV-0099.json",
             "reports/assurance/OCOR-DEV-REM-0068-RCCAD/OCOR-DEV-0099.json",
         )
@@ -8180,6 +8220,97 @@ class AssignedCycle1PrereviewTests(unittest.TestCase):
                 entries = self._entries(self._tree_graph(world))
                 self.assertEqual(expected, self._pure_outcome(entries["E1"]))  # type: ignore[arg-type]
 
+    # P11. The two acquisition helpers have their own properties.
+
+    def test_presented_nodes_conserve_every_presentation(self) -> None:
+        """Acquisition keeps every well-formed node, in its role, and merges nothing.
+
+        The product is three collections by seven item shapes, alone and in
+        pairs on one path. Every item that is a mapping with a string path
+        gives exactly one node with the role of its collection, the normalised
+        path and the body, which is the raw when it is bytes and nothing
+        otherwise. An item of another shape gives no node and sets the flag.
+        A collection that is not a list gives no node and no flag.
+        """
+        subject = self._module()
+        path = f"{self._G0}/x.json"
+        shapes: dict[str, object] = {
+            "bytes": {"path": path, "raw": b"{}"},
+            "other-bytes": {"path": path, "raw": b"[]"},
+            "non-bytes": {"path": path, "raw": "not-bytes"},
+            "no-raw": {"path": path},
+            "dotted-path": {"path": f"{self._G0}/./x.json", "raw": b"{}"},
+            "path-not-text": {"path": 7, "raw": b"{}"},
+            "not-a-mapping": ["x"],
+        }
+        roles = {"records": "record", "manifests": "manifest", "reconciliations": "reconciliation"}
+        seen = 0
+        for collection, role in roles.items():
+            for first, second in itertools.product(shapes, (None, *shapes)):
+                seen += 1
+                items = [shapes[first]] if second is None else [shapes[first], shapes[second]]
+                graph: dict[str, object] = {"completed": [TASK], "manifests": [], "reconciliations": [], "records": []}
+                graph[collection] = list(items)
+                nodes, malformed = subject._presented_nodes(graph)
+                wanted = []
+                for item in items:
+                    if isinstance(item, dict) and isinstance(item.get("path"), str):
+                        raw = item.get("raw")
+                        wanted.append((role, path, raw if isinstance(raw, bytes) else None))
+                with self.subTest(collection=collection, first=first, second=second):
+                    self.assertEqual(wanted, [(node.role, node.path, node.body) for node in nodes])
+                    self.assertEqual(len(wanted) != len(items), malformed)
+        self.assertEqual(3 * len(shapes) * (len(shapes) + 1), seen)
+        for value in (None, {}, "x", 7):
+            with self.subTest(collection_value=repr(value)):
+                nodes, malformed = subject._presented_nodes({"completed": [TASK], "records": value})
+                self.assertEqual(([], False), (nodes, malformed))
+
+    def test_graph_manifests_keep_one_object_for_each_distinct_body(self) -> None:
+        """Identical bodies of one manifest path are one manifest; each distinct body is its own.
+
+        The product is the multiset of bodies presented on one path: readable
+        listings, a truncated body and a raw that is not bytes, each once or
+        twice. The result has one object for each distinct bytes body, and one
+        unreadable object for the path when a raw is not bytes and no bytes
+        body of that path is unreadable. Appending an identical copy of every
+        node changes nothing. A record node under another name gives no
+        manifest, and the conventional name does, whatever collection
+        presented it.
+        """
+        subject = self._module()
+        first = self._manifest_bytes(("a.json",))
+        second = self._manifest_bytes(("a.json", "b.json"))
+        bodies: dict[str, object] = {"first": first, "second": second, "truncated": b"{\n", "non-bytes": "not-bytes"}
+        seen = 0
+        for size in (1, 2, 3):
+            for labels in itertools.combinations_with_replacement(sorted(bodies), size):
+                seen += 1
+                graph = self._graph([], manifests=[(self._CONVENTIONAL, bodies[label]) for label in labels])
+                nodes, _malformed = subject._presented_nodes(graph)
+                found = subject._graph_manifests(nodes)
+                distinct = {bodies[label] for label in labels if isinstance(bodies[label], bytes)}
+                expected = len(distinct)
+                if "non-bytes" in labels and "truncated" not in labels:
+                    expected += 1
+                with self.subTest(bodies=labels):
+                    self.assertEqual(expected, len(found), found)
+                    self.assertEqual({self._CONVENTIONAL}, {item.relative_path for item in found})
+                    unreadable = sum(1 for item in found if item.unreadable)
+                    self.assertEqual(1 if {"truncated", "non-bytes"} & set(labels) else 0, unreadable, found)
+                    doubled = subject._graph_manifests([*nodes, *nodes])
+                    self.assertEqual(
+                        sorted((item.relative_path, item.unreadable, item.entries) for item in found),
+                        sorted((item.relative_path, item.unreadable, item.entries) for item in doubled),
+                    )
+        self.assertEqual(4 + 10 + 20, seen)
+        graph = self._graph(
+            [(f"{self._G0}/extra.json", first), (self._CONVENTIONAL, first)],
+            reconciliations=[(f"{self._G0}/G1-MANIFEST.json", first)],
+        )
+        nodes, _malformed = subject._presented_nodes(graph)
+        self.assertEqual([self._CONVENTIONAL], [item.relative_path for item in subject._graph_manifests(nodes)])
+
     # Mutation probes of the rules this RED adds.
 
     def _prereview_probes(self) -> dict[str, tuple[str, str, object]]:
@@ -8377,6 +8508,243 @@ class AssignedCycle1PrereviewTests(unittest.TestCase):
                     finally:
                         sys.modules.pop(label, None)
         self.assertEqual(15, seen)
+
+
+class E1UnlistedUnreadableTests(unittest.TestCase):
+    """RED for OCOR-DEV-REM-0068-E1-UNLISTED-UNREADABLE (2026-12-01) option 1.
+
+    Finding P5 of preventive review ``OCOR-DEV-REM-0068-8671263facba-pre``.
+    On E1 class 16 is decided by the name, as on E3: a JSON name of the
+    directory of a manifest that the manifest does not list, and an evidence
+    JSON name in a directory no manifest covers, is ``MANIFEST_UNLISTED``
+    whatever its body is, and an unreadable body adds ``UNREADABLE_JSON``.
+    The production script is the subject and is not modified by this commit.
+    The four rewritten green expectations are listed in
+    ``E1_UNLISTED_UNREADABLE_GREEN_EXPECTATIONS_REWRITTEN``."""
+
+    _module = RedesignOption1Tests._module
+    _select = ClosureOption1Tests._select
+    _codes = AssignedCycle1ClassTests._codes
+    _signature = AssignedCycle1ClassTests._signature
+    _bytes = AssignedCycle1ClassTests._bytes
+    _manifest_bytes = AssignedCycle1ClassTests._manifest_bytes
+    _graph = AssignedCycle1ClassTests._graph
+    _entries = AssignedCycle1ClassTests._entries
+    _load_script = AssignedCycle1ClassTests._load_script
+    _tree_graph = AssignedCycle1PrereviewTests._tree_graph
+    _pure_outcome = AssignedCycle1PrereviewTests._pure_outcome
+    _RECON_DIR = AssignedCycle1PrereviewTests._RECON_DIR
+    _G0 = "reports/evidence/G0"
+    _HEAD = "reports/evidence/G0/a.json"
+    _CONVENTIONAL = "reports/evidence/G0/MANIFEST.json"
+    # Option of OCOR-DEV-REM-0068-E1-UNLISTED-UNREADABLE this module implements.
+    _OPTION = 1
+
+    def test_decided_option_and_rewritten_expectations_are_listed(self) -> None:
+        """The decided option names the green expectations it rewrites, before the production edit."""
+        self.assertEqual(self._OPTION, E1_UNLISTED_UNREADABLE_OPTION)
+        if self._OPTION == 1:
+            self.assertEqual(
+                (
+                    "E3UnreadableManifestReformulationTests.test_cell_17_e1_stays_unreadable_json_on_the_task",
+                    "OracleTests.test_nan_and_lone_surrogate_are_unreadable",
+                    "ClosureOption1Tests.test_lone_surrogate_task_id_stays_out_of_the_emitted_json",
+                    "RedesignOption1Tests.test_select_graph_presents_a_non_bytes_raw_as_unreadable",
+                ),
+                E1_UNLISTED_UNREADABLE_GREEN_EXPECTATIONS_REWRITTEN,
+            )
+            self.assertEqual(frozenset({"MANIFEST_UNLISTED", "UNREADABLE_JSON"}), expected_codes(17, "E1"))
+        else:
+            self.assertEqual((), E1_UNLISTED_UNREADABLE_GREEN_EXPECTATIONS_REWRITTEN)
+            self.assertEqual(frozenset({"UNREADABLE_JSON"}), expected_codes(17, "E1"))
+        self.assertEqual(51, len([(entry, class_id) for entry in ENTRIES for class_id in range(1, 18)]))
+
+    def _extra_record(self, directory: str, body: str) -> Record:
+        path = f"{directory}/extra.json"
+        if body == "valid":
+            return Record(path, literal=_document(TASK, f"{TASK}-extra", f"{TASK}-head"))
+        if body == "truncated":
+            return Record(path, None, unreadable=True)
+        if body == "non-utf8":
+            return Record(path, None, non_utf8=True)
+        if body == "nan":
+            return Record(path, None, nan_literal=True)
+        return Record(path, literal=document_at_depth(12))
+
+    def _name_model(self, covered: bool, listed: bool, body: str) -> set[str]:
+        """Expected E1 codes for one more evidence JSON name. Standard library only."""
+        codes: set[str] = set()
+        unlisted = not covered or not listed
+        if body != "valid":
+            codes.add("UNREADABLE_JSON")
+        if unlisted and (body == "valid" or self._OPTION == 1):
+            codes.add("MANIFEST_UNLISTED")
+        return codes
+
+    def test_class_16_on_e1_for_an_unlisted_name(self) -> None:
+        """The product of directory, listing and body for one more evidence JSON name.
+
+        The name sits beside the listed head, in the directory of the
+        manifest, listed or not, or in a directory no manifest covers. Its
+        body is a valid successor of the head, truncated, not UTF-8, a NaN
+        literal, or past depth 11. The reference selector follows the model
+        of the decided option, and the CLI and the pure entry equal the
+        reference selector: status, triples and heads. E3 of the manifest
+        does not change with the option: an unlisted name is
+        ``MANIFEST_UNLISTED`` whatever its body is, and a listed unreadable
+        member is ``UNREADABLE_JSON``.
+        """
+        head = Record(_path("head.json"), literal=_document(TASK, f"{TASK}-head"))
+        bodies = ("valid", "truncated", "non-utf8", "nan", "depth-12")
+        placements = (("covered", True), ("covered", False), ("uncovered", False))
+        seen = 0
+        for (placement, listed), body in itertools.product(placements, bodies):
+            seen += 1
+            covered = placement == "covered"
+            directory = self._G0 if covered else "reports/evidence/G1"
+            extra = self._extra_record(directory, body)
+            names = ("head.json", "extra.json") if listed else ("head.json",)
+            world = World((TASK,), (head, extra), (), (_manifest_for(names),))
+            manifest_path = world.manifests[0].relative_path
+            expected = evaluate(world, "E1")
+            with self.subTest(placement=placement, listed=listed, body=body, entry="oracle"):
+                self.assertEqual(self._name_model(covered, listed, body), {item.code for item in expected.findings}, expected)
+                self.assertEqual({TASK}, {item.task_id for item in expected.findings} or {TASK})
+                if not expected.findings:
+                    self.assertEqual(((TASK, f"{TASK}-extra"),), expected.validated_heads)
+            with self.subTest(placement=placement, listed=listed, body=body, entry="E1"):
+                self.assertEqual(expected, _production(world, "E1"))
+            entries = self._entries(self._tree_graph(world))
+            with self.subTest(placement=placement, listed=listed, body=body, entry="pure"):
+                self.assertEqual(expected, self._pure_outcome(entries["E1"]))  # type: ignore[arg-type]
+            with self.subTest(placement=placement, listed=listed, body=body, entry="E3"):
+                e3 = evaluate(world, "E3", None, manifest_path)
+                wanted: set[str] = set()
+                if covered and not listed:
+                    wanted.add("MANIFEST_UNLISTED")
+                if covered and listed and body != "valid":
+                    wanted.add("UNREADABLE_JSON")
+                self.assertEqual(wanted, {item.code for item in e3.findings}, e3)
+                self.assertEqual(e3, _production(world, "E3"))
+                self.assertEqual(e3, self._pure_outcome(entries["E3"][manifest_path]))  # type: ignore[index]
+        self.assertEqual(len(placements) * len(bodies), seen)
+        # A raw that is not bytes has no file: the pure entry alone.
+        for placement, listed in placements:
+            covered = placement == "covered"
+            directory = self._G0 if covered else "reports/evidence/G1"
+            names = ("a.json", "extra.json") if listed else ("a.json",)
+            graph = self._graph(
+                [(self._HEAD, self._bytes(TASK, "A")), (f"{directory}/extra.json", "not-bytes")],
+                manifests=[(self._CONVENTIONAL, self._manifest_bytes(names))],
+            )
+            with self.subTest(placement=placement, listed=listed, body="non-bytes"):
+                projected = self._entries(graph)["E1"]
+                self.assertEqual(self._name_model(covered, listed, "non-bytes"), self._codes(projected), projected)  # type: ignore[arg-type]
+                self.assertEqual({}, projected["validated_heads"])  # type: ignore[index]
+
+    def _relation_graphs(self) -> Iterator[tuple[str, dict[str, object]]]:
+        """Graphs with one or two manifests of one directory and one more name in any state."""
+        states: dict[str, object | None] = {
+            "absent": None,
+            "valid": self._bytes(TASK, "B", "A"),
+            "listing": self._manifest_bytes(("a.json",)),
+            "truncated": b"{\n",
+            "non-bytes": "not-bytes",
+        }
+        directories = (self._G0, "reports/local", self._RECON_DIR)
+        for directory, (state, body), collection, listed, second in itertools.product(
+            directories, states.items(), ("records", "manifests", "reconciliations"), (False, True), (False, True)
+        ):
+            requested = f"{directory}/MANIFEST.json" if directory == self._G0 else f"{directory}/index.json"
+            names = ["a.json"] if directory == self._G0 else []
+            if listed:
+                names.append("b.json")
+            if second:
+                names.append("notes.json")
+            manifests: list[tuple[str, object]] = [(requested, self._manifest_bytes(names))]
+            if directory != self._G0:
+                manifests.append((self._CONVENTIONAL, self._manifest_bytes(("a.json",))))
+            if second:
+                manifests.append((f"{directory}/notes.json", self._manifest_bytes(())))
+            graph = self._graph([(self._HEAD, self._bytes(TASK, "A"))], manifests=manifests)
+            if body is not None:
+                graph[collection].append({"path": f"{directory}/b.json", "raw": body})  # type: ignore[attr-defined]
+            yield f"{directory}/{state}/{collection}/listed={listed}/second={second}", graph
+
+    def test_e1_carries_what_e3_gives_to_a_manifest(self) -> None:
+        """E1 and E3 of one graph, for every manifest the graph presents.
+
+        E1 is never ``PASS`` when E3 of a manifest is ``FAIL``. With option 1
+        every code E3 gives to a manifest is also on E1, so the sentence of
+        the contract that E1 already admits every manifest holds for the
+        codes. With option 2 the one written difference stays: E1 reads the
+        body of an unlisted name, so where E3 says ``MANIFEST_UNLISTED`` for
+        a name whose body is unreadable E1 says ``UNREADABLE_JSON``.
+        """
+        seen = 0
+        failures: list[str] = []
+        for label, graph in self._relation_graphs():
+            seen += 1
+            entries = self._entries(graph)
+            e1 = self._codes(entries["E1"])  # type: ignore[arg-type]
+            for manifest, payload in entries["E3"].items():  # type: ignore[union-attr]
+                e3 = self._codes(payload)
+                if e3 and entries["E1"]["status"] == "PASS":  # type: ignore[index]
+                    failures.append(f"{label}: E1 PASS hides E3 of {manifest}: {sorted(e3)}")
+                missing = e3 - e1
+                if self._OPTION == 2 and missing == {"MANIFEST_UNLISTED"} and "UNREADABLE_JSON" in e1:
+                    missing = set()
+                if missing:
+                    failures.append(f"{label}: E1 lacks {sorted(missing)} of {manifest}")
+        self.assertEqual(3 * 5 * 3 * 2 * 2, seen)
+        self.assertEqual([], failures, failures[:8])
+
+    def test_rule_of_the_decided_option_is_observable(self) -> None:
+        """A mutation of the rule the decided option fixes breaks the property that rule gives."""
+        source = SCRIPT.read_text(encoding="utf-8")
+        unlisted = self._graph(
+            [(self._HEAD, self._bytes(TASK, "A")), (f"{self._G0}/extra.json", b"{\n")],
+            manifests=[(self._CONVENTIONAL, self._manifest_bytes(("a.json",)))],
+        )
+        uncovered = self._graph(
+            [(self._HEAD, self._bytes(TASK, "A")), ("reports/evidence/G1/extra.json", b"{\n")],
+            manifests=[(self._CONVENTIONAL, self._manifest_bytes(("a.json",)))],
+        )
+        wanted = ["MANIFEST_UNLISTED", "UNREADABLE_JSON"] if self._OPTION == 1 else ["UNREADABLE_JSON"]
+
+        def holds(module, graph: dict[str, object]) -> bool:  # type: ignore[no-untyped-def]
+            findings = module.select_graph(graph)["entries"]["E1"]["findings"]
+            return sorted(item["code"] for item in findings) == wanted
+
+        probes = {
+            "class-16-skips-an-unreadable-record": (
+                "            if _path_parent(record.path) != directory:\n                continue\n            # A marker of a failed listing is not a name of the directory.\n",
+                "            if _path_parent(record.path) != directory or record.unreadable or _text_broken(record):\n                continue\n            # A marker of a failed listing is not a name of the directory.\n",
+                unlisted,
+            ),
+            "uncovered-directory-skips-an-unreadable-record": (
+                '            if not record.path.startswith("reports/evidence/"):\n                continue\n            if _path_parent(record.path) not in covered:\n',
+                '            if not record.path.startswith("reports/evidence/"):\n                continue\n            if record.unreadable or _text_broken(record):\n                continue\n            if _path_parent(record.path) not in covered:\n',
+                uncovered,
+            ),
+        }
+        subject = self._module()
+        seen = 0
+        for name, (removed, replacement, graph) in probes.items():
+            seen += 1
+            with self.subTest(mutation=name):
+                self.assertEqual(1, source.count(removed), name)
+                self.assertTrue(holds(subject, graph), name)
+                with tempfile.TemporaryDirectory() as tmp:
+                    script = Path(tmp) / "validate_current_evidence_head.py"
+                    script.write_text(source.replace(removed, replacement), encoding="utf-8")
+                    label = "validate_current_evidence_head_option_" + name.replace("-", "_")
+                    mutated = self._load_script(script, label)
+                    try:
+                        self.assertFalse(holds(mutated, graph), name)
+                    finally:
+                        sys.modules.pop(label, None)
+        self.assertEqual(2, seen)
 
 
 if __name__ == "__main__":
