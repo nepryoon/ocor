@@ -394,6 +394,110 @@ def _presented_record_id(body: bytes | None) -> str | None:
     return None
 
 
+def _presented_mapping(body: bytes | None) -> dict[str, Any] | None:
+    """One readable JSON object, or none. A manifest is not read here."""
+    if not isinstance(body, bytes) or _presented_unreadable(body):
+        return None
+    try:
+        parsed = _loads(body)
+    except (UnicodeError, json.JSONDecodeError, ValueError):
+        return None
+    if isinstance(parsed, dict):
+        return parsed
+    return None
+
+
+def _presented_task_id(body: bytes | None) -> str | None:
+    """``task_id`` of one readable record body. Anything else names no task."""
+    parsed = _presented_mapping(body)
+    if parsed is None:
+        return None
+    task_id = parsed.get("task_id")
+    if isinstance(task_id, str) and task_id:
+        return task_id
+    return None
+
+
+def _presented_supersedes_id(body: bytes | None) -> str | None:
+    """``supersedes`` when it is a non-empty string. Other shapes name no arc."""
+    parsed = _presented_mapping(body)
+    if parsed is None:
+        return None
+    value = parsed.get("supersedes")
+    if isinstance(value, str) and value:
+        return value
+    return None
+
+
+def _arc_identity_collisions(
+    presented_by_path: Mapping[str, list[tuple[str, bytes | None]]],
+) -> tuple[dict[tuple[str, str], bool], dict[tuple[str, str], str]]:
+    """Dependency collisions keyed by ``(task_id, record_id)``.
+
+    Identical byte copies of one identity are one identity. A different body on
+    a path that presents that identity is a collision of that identity only.
+    A disjoint task keeps its own key, so its ``record_id`` does not collide
+    with another task. The boolean is true when a record body on that path is
+    unreadable. The second map records one ``supersedes`` link of the identity.
+    """
+    collisions: dict[tuple[str, str], bool] = {}
+    supersedes_of: dict[tuple[str, str], str] = {}
+    for path, nodes in presented_by_path.items():
+        if not _e2_collision_admitted(path):
+            continue
+        recordish = [
+            (kind, body) for kind, body in nodes if kind not in {"manifest", "reconciliation"}
+        ]
+        for _kind, body in recordish:
+            identity = _presented_record_id(body)
+            task_id = _presented_task_id(body)
+            link = _presented_supersedes_id(body)
+            if identity is not None and task_id is not None and link is not None:
+                supersedes_of.setdefault((task_id, identity), link)
+        if len(recordish) < 2:
+            continue
+        bodies = [body if isinstance(body, bytes) else None for _kind, body in recordish]
+        if all(isinstance(body, bytes) for body in bodies) and len(set(bodies)) == 1:
+            continue
+        unread = any(_presented_unreadable(body) for _kind, body in recordish)
+        for _kind, body in recordish:
+            identity = _presented_record_id(body)
+            task_id = _presented_task_id(body)
+            if identity is None or task_id is None:
+                continue
+            key = (task_id, identity)
+            collisions[key] = collisions.get(key, False) or unread
+    return collisions, supersedes_of
+
+
+def _arc_chain_hits(
+    task_id: str,
+    supersedes: str,
+    collisions: Mapping[tuple[str, str], bool],
+    supersedes_of: Mapping[tuple[str, str], str],
+) -> tuple[bool, bool]:
+    """Whether ``supersedes`` or an ancestor of the same task is a collision.
+
+    The walk stays inside one task and stops on a repeated id. The boolean pair
+    is ``(ambiguous, unreadable)``.
+    """
+    seen: set[str] = set()
+    current = supersedes
+    ambiguous = False
+    unreadable = False
+    while current not in seen and len(seen) < 16:
+        seen.add(current)
+        found = collisions.get((task_id, current))
+        if found is not None:
+            ambiguous = True
+            unreadable = unreadable or found
+        nxt = supersedes_of.get((task_id, current))
+        if not isinstance(nxt, str) or not nxt:
+            break
+        current = nxt
+    return ambiguous, unreadable
+
+
 def _tasks_of_body(kind: str, path: str, body: bytes | None) -> set[str]:
     """Tasks named by one presented node. A reconciliation also contributes its file stem."""
     found: set[str] = set()
@@ -2287,9 +2391,30 @@ def select_graph(graph: object) -> dict[str, Any]:
         if any(record.path == path and record.unreadable for record in snapshot.records):
             continue
         snapshot.records.append(_unreadable_record(path, b"", fallback))
-    manifest_only = {path for path in manifest_paths if path not in set(record_paths)}
-    if manifest_only:
-        snapshot.records = [record for record in snapshot.records if record.path not in manifest_only]
+    # A manifest keeps the type declared at acquisition on E1 and on E3.
+    # Only the E2 projection drops a path that was presented solely as a manifest.
+    # A reconciliation presented on that path stays. The shared snapshot is not rewritten.
+    record_path_set = set(record_paths)
+    manifest_only = {
+        path
+        for path in set(manifest_paths)
+        if path not in record_path_set and path not in recon_bodies
+    }
+    if not manifest_only:
+        e2_snapshot = snapshot
+    else:
+        e2_recons = {
+            task_id: _missing_recon(task_id) if f"{RECON_DIR}/{task_id}.json" in manifest_only else recon
+            for task_id, recon in snapshot.recons.items()
+        }
+        e2_snapshot = Snapshot(
+            snapshot.completed,
+            [record for record in snapshot.records if record.path not in manifest_only],
+            list(snapshot.manifests),
+            e2_recons,
+            {path for path in snapshot.files if path not in manifest_only},
+            dict(snapshot.extras),
+        )
 
     def task_for(path: str) -> str:
         named = next((record for record in snapshot.records if record.path == path), None)
@@ -2311,7 +2436,7 @@ def select_graph(graph: object) -> dict[str, Any]:
         root_status, root_findings, root_heads = "FAIL", _dedupe(stamped), {}
     by_record: dict[str, dict[str, object]] = {}
     for path in record_paths:
-        status, findings, heads = _decide(snapshot, "E2", path, None)
+        status, findings, heads = _decide(e2_snapshot, "E2", path, None)
         record_tasks: set[str] = set()
         own_unreadable = False
         for kind, node_path, body in presented:
@@ -2331,29 +2456,12 @@ def select_graph(graph: object) -> dict[str, Any]:
             status, findings, heads = "FAIL", _dedupe(stamped_findings), {}
         by_record[path] = _pack(status, findings, heads)
     # A direct arc uses only the admitted presentations of the identity it
-    # names. Two readable copies of that identity are not a collision of the
-    # arc. Unreadability stays on that same collision, not on a global flag.
-    # An outside path and a disjoint task do not lend their identity.
-    arc_unreadable: dict[str, bool] = {}
-    for path, nodes in presented_by_path.items():
-        if len(nodes) < 2 or not _e2_collision_admitted(path):
-            continue
-        recordish = [(kind, body) for kind, body in nodes if kind not in {"manifest", "reconciliation"}]
-        if len(recordish) < 2:
-            continue
-        identities = [_presented_record_id(body) for _kind, body in recordish]
-        if any(identity is None for identity in identities):
-            readable = {identity for identity in identities if isinstance(identity, str)}
-            unread = any(_presented_unreadable(body) for _kind, body in nodes)
-            for identity in readable:
-                arc_unreadable[identity] = arc_unreadable.get(identity, False) or unread
-            continue
-        if len(set(identities)) == 1:
-            continue
-        for identity in set(identities):
-            if isinstance(identity, str):
-                arc_unreadable.setdefault(identity, False)
-    if arc_unreadable:
+    # names, and the same rule follows an ancestor inside that task. Identical
+    # byte copies are one identity. A different body is a collision of that
+    # task's identity only. Unreadability stays on that collision. An outside
+    # path and another task's record_id do not lend their identity.
+    arc_collisions, arc_supersedes = _arc_identity_collisions(presented_by_path)
+    if arc_collisions:
         for path, packed in list(by_record.items()):
             if path in identity_paths:
                 continue
@@ -2365,11 +2473,16 @@ def select_graph(graph: object) -> dict[str, Any]:
             except (UnicodeError, json.JSONDecodeError, ValueError):
                 continue
             supersedes = parsed.get("supersedes") if isinstance(parsed, dict) else None
-            if not isinstance(supersedes, str) or supersedes not in arc_unreadable:
+            if not isinstance(supersedes, str) or not supersedes:
+                continue
+            ambiguous, unreadable = _arc_chain_hits(
+                task_for(path), supersedes, arc_collisions, arc_supersedes
+            )
+            if not ambiguous:
                 continue
             stamped_findings = list(cast(list[dict[str, str]], packed["findings"]))
             stamped_findings.append(_finding(task_for(path), "AMBIGUOUS_IDENTITY", "E2"))
-            if arc_unreadable[supersedes]:
+            if unreadable:
                 stamped_findings.append(_finding(task_for(path), "UNREADABLE_JSON", "E2"))
             by_record[path] = _pack("FAIL", _dedupe(stamped_findings), {})
     by_manifest: dict[str, dict[str, object]] = {}
