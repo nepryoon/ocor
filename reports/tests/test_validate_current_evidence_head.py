@@ -6708,6 +6708,101 @@ class AssignedCycle1ClassTests(unittest.TestCase):
         self.assertEqual("FAIL", produced.status, produced)
         self.assertIn("UNREADABLE_JSON", {item.code for item in produced.findings}, produced)
 
+    # One rule for the scan and for the explicit graph.
+
+    def _tree_payloads(self, files: Mapping[str, bytes], records: Sequence[str], manifest: str) -> dict[str, object]:
+        """CLI payloads of one tree: E1, E2 of each named record, and E3 of one manifest.
+
+        The tree is committed once. E2 reads that commit.
+        """
+        state = (json.dumps({"completed_evidence_tasks": [TASK]}, indent=2, sort_keys=True) + "\n").encode("utf-8")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _write(root / "reports" / "development" / "EXECUTION_STATE.json", state)
+            for path, raw in files.items():
+                _write(root / path, raw)
+            _commit(root)
+            commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+
+            def run(args: list[str]) -> dict[str, object]:
+                completed = _run(root, ["--root", str(root), *args])
+                self.assertNotIn("Traceback", completed.stderr)
+                payload = json.loads(completed.stdout)
+                self.assertIsInstance(payload, dict)
+                return {key: payload[key] for key in ("findings", "status", "validated_heads")}
+
+            return {
+                "E1": run([]),
+                "E2": {path: run(["--execution-commit", commit, "--record", path]) for path in records},
+                "E3": run(["--manifest", manifest]),
+            }
+
+    def test_cli_and_pure_entry_agree_on_representable_trees(self) -> None:
+        """The scan and the explicit graph read one tree with one rule.
+
+        The graph presents every file of the tree once, in the record
+        collection. The pure E1 and every pure E2 equal the CLI payload:
+        status, triples and heads. For E3 the requested manifest moves to the
+        manifest collection. The trees add, one at a time, a file the scan
+        does not read as a record: a JSON under an excluded part, a log, a
+        text file, the reconciliation suffix under an excluded part, the
+        conventional name in another directory holding a record body, a
+        truncated record, the reconciliation file, and a path outside the
+        evidence directory.
+        """
+        manifest = self._CONVENTIONAL
+        other_head = self._bytes(TASK, "Z")
+        recon = self._recon_bytes("A", self._HEAD)
+        additions: dict[str, tuple[dict[str, bytes], tuple[str, ...]]] = {
+            "none": ({}, ("a.json",)),
+            "excluded-blockers": ({"reports/evidence/G0/blockers/z.json": other_head}, ("a.json",)),
+            "excluded-local-gates": ({"reports/evidence/G0/local-gates/z.json": other_head}, ("a.json",)),
+            "suffix-under-excluded": (
+                {"reports/evidence/G0/blockers/second.reconciliation.json": other_head},
+                ("a.json",),
+            ),
+            "listed-log": ({"reports/evidence/G0/a.log": b"plain text\n"}, ("a.json", "a.log")),
+            "unlisted-log": ({"reports/evidence/G0/a.log": b"plain text\n"}, ("a.json",)),
+            "unlisted-text": ({"reports/evidence/G0/notes.txt": b"note\n"}, ("a.json",)),
+            "conventional-name-elsewhere": ({"reports/evidence/G1/MANIFEST.json": other_head}, ("a.json",)),
+            "listed-truncated": ({"reports/evidence/G0/b.json": b"{\n"}, ("a.json", "b.json")),
+            "unlisted-truncated": ({"reports/evidence/G0/b.json": b"{\n"}, ("a.json",)),
+            "second-head": ({"reports/evidence/G0/b.json": other_head}, ("a.json", "b.json")),
+            "reconciliation-file": ({self._RECON: recon}, ("a.json",)),
+            "truncated-reconciliation-file": ({self._RECON: b"{\n"}, ("a.json",)),
+            "outside-evidence": ({"reports/evidence-archive/x.json": other_head}, ("a.json",)),
+        }
+        seen = 0
+        for label, (extra, listing) in additions.items():
+            files: dict[str, bytes] = {
+                self._HEAD: self._bytes(TASK, "A"),
+                manifest: self._manifest_bytes(listing),
+                **extra,
+            }
+            named = [path for path in files if path != manifest]
+            cli = self._tree_payloads(files, named, manifest)
+            whole = self._entries(self._graph([(path, raw) for path, raw in files.items()]))
+            with self.subTest(tree=label, entry="E1"):
+                seen += 1
+                self.assertEqual(cli["E1"], whole["E1"])
+            for path in named:
+                with self.subTest(tree=label, entry="E2", record=path):
+                    seen += 1
+                    self.assertEqual(cli["E2"][path], whole["E2"][path])  # type: ignore[index]
+            requested = self._entries(
+                self._graph(
+                    [(path, raw) for path, raw in files.items() if path != manifest],
+                    manifests=[(manifest, files[manifest])],
+                )
+            )
+            with self.subTest(tree=label, entry="E3"):
+                seen += 1
+                self.assertEqual(cli["E3"], requested["E3"][manifest])  # type: ignore[index]
+            with self.subTest(tree=label, entry="E1-with-declared-manifest"):
+                seen += 1
+                self.assertEqual(cli["E1"], requested["E1"])
+        self.assertEqual(sum(3 + len(extra) + 1 for extra, _listing in additions.values()), seen)
+
     # The order of presentation is not an input.
 
     def _order_graphs(self) -> dict[str, dict[str, object]]:
