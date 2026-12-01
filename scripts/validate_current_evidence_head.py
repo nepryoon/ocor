@@ -20,7 +20,7 @@ import sys
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
-from typing import Any, cast
+from typing import Any
 
 EXCLUDED_PARTS = {"blockers", "local-gates"}
 # The one authorized long historical key. A long-form alias counts only when the
@@ -485,7 +485,7 @@ def _arc_chain_hits(
     current = supersedes
     ambiguous = False
     unreadable = False
-    while current not in seen and len(seen) < 16:
+    while current not in seen:
         seen.add(current)
         found = collisions.get((task_id, current))
         if found is not None:
@@ -1770,7 +1770,11 @@ def _manifests(store: Store) -> list[Manifest]:
     E3 identifies the requested manifest by its normalised path instead. A
     ``MANIFEST.json`` that is not that path is a member of the directory.
     """
-    return [_load_manifest(relative, store) for relative in store.coherent_files("reports/evidence") if relative.endswith("/MANIFEST.json") or relative.endswith("MANIFEST.json")]
+    return [
+        _load_manifest(relative, store)
+        for relative in store.coherent_files("reports/evidence")
+        if PurePosixPath(relative).name == "MANIFEST.json"
+    ]
 
 
 def _present_paths(records: Sequence[Rec]) -> set[str]:
@@ -1947,35 +1951,6 @@ def _acquire_full(store: Store, extra_paths: Sequence[str] = ()) -> Snapshot:
             continue
         extras[path] = store.read(path)
     return Snapshot(completed, records, manifests, recons, files, extras)
-
-
-def _narrow_e3(snapshot: Snapshot, manifest_path: str) -> Snapshot:
-    """The E3 projection: one manifest directory, already acquired. No further reads.
-
-    A readable manifest drops records it does not list. Their names stay in the
-    file set, so the unread name is MANIFEST_UNLISTED and the body is not a
-    finding. An unreadable or absent manifest names no members, so this
-    projection keeps no directory record and does not take that record's task.
-    """
-    directory = _path_parent(manifest_path) if manifest_path else "reports/evidence"
-    records = [record for record in snapshot.records if _path_parent(record.path) == directory]
-    manifests = [item for item in snapshot.manifests if _same_path(item.relative_path, manifest_path)]
-    if not manifests:
-        manifests = [Manifest(_posix_norm(manifest_path) if manifest_path else manifest_path, (), True)]
-    files = {
-        path
-        for path in snapshot.files
-        if _same_path(path, manifest_path) or _path_parent(path) == directory
-    }
-    if manifests and all(not item.unreadable for item in manifests):
-        allowed: set[str] = set()
-        for manifest in manifests:
-            allowed.update(_listed_member_paths(manifest))
-        allowed_norm = {_posix_norm(path) for path in allowed}
-        records = [record for record in records if _posix_norm(record.path) in allowed_norm]
-    else:
-        records = []
-    return Snapshot([], records, manifests, {}, files, {})
 
 
 def _decide(
@@ -2211,292 +2186,378 @@ def _graph_list(value: object) -> list[Any]:
     return []
 
 
-def select_graph(graph: object) -> dict[str, Any]:
-    """One pure decision on an explicit graph. E1, E2, and E3 are projections of it.
+@dataclass(frozen=True)
+class Presented:
+    """One node of the explicit graph: who presented a path, in which role, with which body.
 
-    The graph carries bytes. This function does not read the worktree or a git commit.
-    One acquisition builds the snapshot. Projections do not rescan it. A graph that is
-    not an object, or a completed set JSON cannot encode, is unreadable. An absent
-    completed set and a non-list value stay distinct from ``[]``.
+    ``role`` is the collection that presented the node. ``body`` is None when
+    the raw is not bytes. The node stays presented either way: presence does
+    not depend on the body.
     """
-    if not isinstance(graph, Mapping):
-        fail = _pack("FAIL", [_finding("UNSCOPED", "UNREADABLE_JSON", "E1")], {})
-        return {"entries": {"E1": fail, "E2": {}, "E3": {}}}
-    files: dict[str, bytes] = {}
-    records = _graph_list(graph.get("records"))
-    manifests = _graph_list(graph.get("manifests"))
-    reconciliations = _graph_list(graph.get("reconciliations"))
-    presented: list[tuple[str, str, bytes | None]] = []
-    extra_paths: list[str] = []
-    non_bytes: list[str] = []
+
+    role: str
+    path: str
+    body: bytes | None
+
+
+def _presented_nodes(graph: Mapping[str, Any]) -> tuple[list[Presented], bool]:
+    """Every node of the three collections, in order. The flag reports a malformed item.
+
+    Nothing is merged here. Two nodes on one path stay two nodes, whatever
+    their roles and bodies are.
+    """
+    nodes: list[Presented] = []
     malformed = False
-
-    def admit(item: object) -> tuple[str, bytes | None] | None:
-        nonlocal malformed
-        if not isinstance(item, Mapping) or not isinstance(item.get("path"), str):
-            malformed = True
-            return None
-        raw_path = item["path"]
-        path = _posix_norm(raw_path) if raw_path else raw_path
-        raw = item.get("raw")
-        return path, raw if isinstance(raw, bytes) else None
-
-    for kind, collection in (
-        ("record", records),
-        ("manifest", manifests),
-        ("reconciliation", reconciliations),
-    ):
-        for item in collection:
-            admitted = admit(item)
-            if admitted is None:
+    for role, key in (("record", "records"), ("manifest", "manifests"), ("reconciliation", "reconciliations")):
+        for item in _graph_list(graph.get(key)):
+            if not isinstance(item, Mapping) or not isinstance(item.get("path"), str):
+                malformed = True
                 continue
-            presented.append((kind, admitted[0], admitted[1]))
-    # Collisions and unreadable bodies stay on the nodes that produce them.
-    # The sets are taken from every presented body, before the map keeps one.
-    # A manifest is not an input of E2. A record or reconciliation collision
-    # names the tasks of those bodies, including a reconciliation file stem.
-    presented_by_path: dict[str, list[tuple[str, bytes | None]]] = {}
-    for kind, path, body in presented:
-        presented_by_path.setdefault(path, []).append((kind, body))
-    e2_collision_paths: set[str] = set()
-    e2_ambiguous_tasks: set[str] = set()
-    e2_unreadable_tasks: set[str] = set()
-    for path, nodes in presented_by_path.items():
-        if len(nodes) < 2:
+            raw_path = item["path"]
+            path = _posix_norm(raw_path) if raw_path else raw_path
+            raw = item.get("raw")
+            nodes.append(Presented(role, path, raw if isinstance(raw, bytes) else None))
+    return nodes, malformed
+
+
+def _conventional_manifest(path: str) -> bool:
+    """The whole conventional name under ``reports/evidence``. A longer name is not it."""
+    return _is_evidence_path(path) and PurePosixPath(path).name == "MANIFEST.json"
+
+
+def _record_name(path: str) -> bool:
+    """A name the scan reads as an evidence record."""
+    if not _is_evidence_path(path) or not path.endswith(".json"):
+        return False
+    if PurePosixPath(path).name == "MANIFEST.json":
+        return False
+    return not _skip_excluded(path)
+
+
+def _by_path(nodes: Sequence[Presented]) -> dict[str, list[Presented]]:
+    grouped: dict[str, list[Presented]] = {}
+    for node in nodes:
+        grouped.setdefault(node.path, []).append(node)
+    return grouped
+
+
+def _graph_records(
+    nodes: Sequence[Presented],
+    fallback: str,
+    members: bool = False,
+    named: str | None = None,
+) -> list[Rec]:
+    """Evidence records among the nodes a projection admits.
+
+    The scan and the explicit graph read a path with one rule. A node is an
+    evidence record when its name is one the scan reads as a record: a JSON
+    name under ``reports/evidence`` that is not the conventional manifest name
+    and not under an excluded part. A node presented as a manifest is never a
+    record of the head graph. A reconciliation presented on a record name is a
+    record: alone on its path it keeps its bytes, and any other presentation
+    of that path leaves no readable survivor.
+
+    With ``members``, the nodes are the listed members of one requested
+    manifest: every JSON name outside an excluded part is read, whatever
+    collection presented it. ``named`` is the path E2 names: it is read as a
+    record whatever its name is, as the scan reads the named blob.
+
+    Each distinct body of a path is its own record. A node whose raw is not
+    bytes is one unreadable record of that path.
+    """
+    grouped = _by_path(nodes)
+    records: list[Rec] = []
+    seen: set[tuple[str, bytes]] = set()
+    placeholders: list[str] = []
+    for node in nodes:
+        if members:
+            if not node.path.endswith(".json") or _skip_excluded(node.path):
+                continue
+        elif node.role == "manifest":
             continue
+        elif node.path != named and not _record_name(node.path):
+            continue
+        body = node.body
+        if node.role == "reconciliation" and len(grouped[node.path]) > 1:
+            body = None
+        if body is None:
+            if node.path not in placeholders:
+                placeholders.append(node.path)
+            continue
+        key = (node.path, body)
+        if key in seen:
+            continue
+        seen.add(key)
+        records.append(_load_record(node.path, body, fallback))
+    for path in placeholders:
+        if any(record.path == path and record.unreadable for record in records):
+            continue
+        # The rejection keeps the task a readable body of the same path names.
+        tasks = sorted(
+            record.task_id
+            for record in records
+            if record.path == path and record.task_id and record.task_id != "UNSCOPED"
+        )
+        records.append(_unreadable_record(path, b"", tasks[0] if tasks else fallback))
+    # The order of presentation is not an input: one order for every permutation.
+    records.sort(key=lambda record: (record.path, record.unreadable, record.raw))
+    return records
+
+
+def _graph_manifests(nodes: Sequence[Presented]) -> list[Manifest]:
+    """Manifests among the nodes: the declared ones, and the conventional name.
+
+    Each distinct body is its own manifest object. A raw that is not bytes is
+    one unreadable manifest of that path.
+    """
+    grouped = _by_path(nodes)
+    manifests: list[Manifest] = []
+    seen: set[tuple[str, bytes]] = set()
+    placeholders: list[str] = []
+    for node in nodes:
+        if node.role != "manifest" and not _conventional_manifest(node.path):
+            continue
+        body = node.body
+        if node.role == "reconciliation" and len(grouped[node.path]) > 1:
+            body = None
+        if body is None:
+            if node.path not in placeholders:
+                placeholders.append(node.path)
+            continue
+        key = (node.path, body)
+        if key in seen:
+            continue
+        seen.add(key)
+        manifests.append(_manifest_from_bytes(node.path, body))
+    for path in placeholders:
+        if any(item.relative_path == path and item.unreadable for item in manifests):
+            continue
+        manifests.append(Manifest(path, (), True))
+    return manifests
+
+
+def _graph_recon(task_id: str, nodes: Sequence[Presented]) -> Recon:
+    """The reconciliation of one task: the exact directory and the exact name.
+
+    A manifest on that path is not a reconciliation. More than one admitted
+    presentation of the path, or a raw that is not bytes, leaves no readable
+    survivor.
+    """
+    relative = f"{RECON_DIR}/{task_id}.json"
+    found = [node for node in nodes if node.path == relative]
+    if not any(node.role != "manifest" for node in found):
+        return _missing_recon(task_id)
+    if len(found) == 1 and found[0].body is not None:
+        return _parse_recon(task_id, found[0].body, under_evidence=False, unreadable=False)
+    return _bad_recon(task_id, False)
+
+
+def _graph_snapshot(completed: list[str] | None, nodes: Sequence[Presented]) -> Snapshot:
+    """One typed view of the nodes a projection admits. Nothing is read twice.
+
+    Records, manifests, reconciliations and present names are taken from the
+    nodes with their roles. A name is present when a node presents it,
+    whatever the body is.
+    """
+    fallback = completed[0] if completed is not None and len(completed) == 1 else "UNSCOPED"
+    records = _graph_records(nodes, fallback)
+    manifests = _graph_manifests(nodes)
+    names = {node.path for node in nodes if _below(node.path, "reports/evidence")}
+    task_ids = set(completed or [])
+    for record in records:
+        if record.task_id and record.task_id != "UNSCOPED":
+            task_ids.add(record.task_id)
+    recons = {task_id: _graph_recon(task_id, nodes) for task_id in sorted(task_ids)}
+    grouped = _by_path(nodes)
+    extras: dict[str, bytes | None] = {}
+    for node in nodes:
+        if node.role != "record" or _is_evidence_path(node.path) or node.path in extras:
+            continue
+        group = grouped[node.path]
+        bodies = sorted({other.body for other in group if other.role == "record" and other.body is not None})
+        named = {_presented_task_id(body) for body in bodies}
+        if any(other.role == "reconciliation" for other in group):
+            # A reconciliation presented on the same path leaves no readable survivor.
+            extras[node.path] = None
+        elif len(bodies) == 1 or (bodies and len(named) == 1 and None not in named):
+            # Several bodies name the task only when they all name the same one.
+            extras[node.path] = bodies[0]
+        else:
+            extras[node.path] = None
+    return Snapshot(completed, records, manifests, recons, names, extras)
+
+
+def _snapshot_task(snapshot: Snapshot, path: str, fallback: str) -> str:
+    named = next((record for record in snapshot.records if record.path == path), None)
+    if named is not None and named.task_id and named.task_id != "UNSCOPED":
+        return named.task_id
+    return fallback
+
+
+def _snapshot_tasks(snapshot: Snapshot, path: str, fallback: str) -> list[str]:
+    """Every task the records of one path name, or the fallback when none does."""
+    named = sorted(
+        {
+            record.task_id
+            for record in snapshot.records
+            if record.path == path and record.task_id and record.task_id != "UNSCOPED"
+        }
+    )
+    return named or [fallback]
+
+
+def _project_e1(
+    completed: list[str] | None,
+    nodes: Sequence[Presented],
+    malformed: bool,
+) -> dict[str, object]:
+    """E1 of the explicit graph: every node, each in its role.
+
+    A path presented more than once, in one collection or across collections,
+    is a collision of the whole graph. A malformed node or an unreadable body
+    on a colliding path is ``UNREADABLE_JSON``.
+    """
+    snapshot = _graph_snapshot(completed, nodes)
+    fallback = completed[0] if completed is not None and len(completed) == 1 else "UNSCOPED"
+    status, findings, heads = _decide(snapshot, "E1", None, None)
+    collisions = {path: group for path, group in _by_path(nodes).items() if len(group) > 1}
+    if collisions or malformed:
+        stamped = list(findings)
+        for path in sorted(collisions):
+            for task_id in _snapshot_tasks(snapshot, path, fallback):
+                stamped.append(_finding(task_id, "AMBIGUOUS_IDENTITY", "E1"))
+        unreadable = any(
+            _presented_unreadable(node.body) for group in collisions.values() for node in group
+        )
+        if malformed or unreadable:
+            stamped.append(_finding(fallback, "UNREADABLE_JSON", "E1"))
+        status, findings, heads = "FAIL", _dedupe(stamped), {}
+    return _pack(status, findings, heads)
+
+
+def _project_e2(completed: list[str] | None, nodes: Sequence[Presented]) -> dict[str, dict[str, object]]:
+    """E2 of every presented record path. A manifest is not an input.
+
+    The projection keeps the admitted presentations first. Collisions,
+    unreadable bodies and the reconciliation are then counted on those nodes
+    only. A manifest on the path of the head or of a predecessor adds no code.
+    """
+    admitted = [node for node in nodes if node.role != "manifest"]
+    record_paths: list[str] = []
+    for node in nodes:
+        if node.role == "record" and node.path not in record_paths:
+            record_paths.append(node.path)
+    snapshot = _graph_snapshot(completed, admitted)
+    fallback = completed[0] if completed is not None and len(completed) == 1 else "UNSCOPED"
+    grouped = _by_path(admitted)
+    collision_paths: set[str] = set()
+    ambiguous_tasks: set[str] = set()
+    unreadable_tasks: set[str] = set()
+    for path, group in grouped.items():
         # Outside evidence and outside the exact reconciliation directory the
         # collision stays on that node. It does not travel onto the valid record.
-        if not _e2_collision_admitted(path):
+        if len(group) < 2 or not _e2_collision_admitted(path):
             continue
-        feeding = [(kind, body) for kind, body in nodes if kind != "manifest"]
-        if not feeding:
-            continue
-        e2_collision_paths.add(path)
+        collision_paths.add(path)
         path_tasks: set[str] = set()
-        for kind, body in feeding:
-            path_tasks.update(_tasks_of_body(kind, path, body))
-        # An unreadable manifest on the same path names no E2 task of its own.
-        # The tasks already named by the record or reconciliation still carry it.
-        path_unreadable = any(_presented_unreadable(body) for _kind, body in nodes)
+        for node in group:
+            path_tasks.update(_tasks_of_body(node.role, path, node.body))
+        path_unreadable = any(_presented_unreadable(node.body) for node in group)
         # Two readable copies of one record_id are one identity. The collision
         # stays on this path. It does not travel onto another record of the task.
         # A disagreement, an unreadable body, or a reconciliation still does.
-        record_nodes_here = [(kind, body) for kind, body in feeding if kind != "reconciliation"]
-        readable_ids = [identity for _kind, body in record_nodes_here if (identity := _presented_record_id(body)) is not None]
-        agreed_record = (
-            len(record_nodes_here) >= 2
-            and len(readable_ids) == len(record_nodes_here)
+        record_nodes = [node for node in group if node.role != "reconciliation"]
+        readable_ids = [
+            identity for node in record_nodes if (identity := _presented_record_id(node.body)) is not None
+        ]
+        agreed = (
+            len(record_nodes) >= 2
+            and len(readable_ids) == len(record_nodes)
             and len(set(readable_ids)) == 1
             and not path_unreadable
         )
-        if agreed_record:
+        if agreed:
             continue
-        e2_ambiguous_tasks.update(path_tasks)
+        ambiguous_tasks.update(path_tasks)
         if path_unreadable:
-            e2_unreadable_tasks.update(path_tasks)
-    # One rule for every collection, applied before the map keeps one body.
-    # A path presented twice, including across collections, is a collision.
-    record_paths = [path for kind, path, _body in presented if kind == "record"]
-    record_nodes = [(path, body) for kind, path, body in presented if kind == "record"]
-    manifest_paths = [path for kind, path, _body in presented if kind == "manifest"]
-    manifest_bodies = [(path, body) for kind, path, body in presented if kind == "manifest"]
-    counts: dict[str, int] = {}
-    for kind, path, body in presented:
-        counts[path] = counts.get(path, 0) + 1
-        if kind == "reconciliation":
-            continue
-        if kind == "record" and body is None and _is_evidence_path(path):
-            non_bytes.append(path)
-        elif body is not None and path not in files:
-            files[path] = body
-        if kind == "record" and not _is_evidence_path(path):
-            extra_paths.append(path)
-    recon_bodies: dict[str, list[bytes | None]] = {}
-    for kind, path, body in presented:
-        if kind == "reconciliation":
-            recon_bodies.setdefault(path, []).append(body)
-    for path, bodies in recon_bodies.items():
-        others = any(kind != "reconciliation" and node_path == path for kind, node_path, _body in presented)
-        # A single reconciliation keeps its own bytes. Any other presentation
-        # of that path must not leave one readable survivor.
-        if len(bodies) == 1 and not others and isinstance(bodies[0], bytes):
-            files[path] = bodies[0]
-        else:
-            files[path] = b"{\n"
-    files["reports/development/EXECUTION_STATE.json"] = _graph_state_bytes(graph)
-    store = Store(Path("."), None, files)
-    snapshot = _acquire_full(store, extra_paths)
-    fallback = snapshot.completed[0] if isinstance(snapshot.completed, list) and len(snapshot.completed) == 1 else "UNSCOPED"
-    # Every evidence record body enters the snapshot. The map kept one byte
-    # string; a second body, including unreadable bytes, is its own node.
-    for path, body in record_nodes:
-        if not isinstance(body, bytes) or not _is_evidence_path(path):
-            continue
-        if any(record.path == path and record.raw == body for record in snapshot.records):
-            continue
-        snapshot.records.append(_load_record(path, body, fallback))
-    # A presented evidence node whose raw is not bytes stays in the decision.
-    # The same node outside the perimeter is not an evidence record.
-    # ``counts`` is the one collision rule: every collection, before the map.
-    present = {record.path for record in snapshot.records}
-    identity_paths = {path for path, count in counts.items() if count > 1}
-    seen_unreadable: set[str] = set()
-    for path in non_bytes:
-        if path in seen_unreadable or not _is_evidence_path(path):
-            continue
-        seen_unreadable.add(path)
-        if any(record.path == path and record.unreadable for record in snapshot.records):
-            continue
-        # A bytes sibling must not hide the unreadable body. A lone non-bytes
-        # node is still attached when the map has no record at that path.
-        if path in present and path not in identity_paths:
-            continue
-        snapshot.records.append(_unreadable_record(path, b"", fallback))
-        present.add(path)
-    loaded_manifests = {item.relative_path for item in snapshot.manifests}
-    for path in manifest_paths:
-        if path in loaded_manifests:
-            continue
-        raw = files.get(path)
-        if isinstance(raw, bytes):
-            snapshot.manifests.append(_manifest_from_bytes(path, raw))
-        else:
-            snapshot.manifests.append(Manifest(path, (), True))
-        loaded_manifests.add(path)
-    # A presented manifest body that is not the byte string kept by the map
-    # stays in the decision. Same bytes are already one manifest.
-    for path, body in manifest_bodies:
-        if isinstance(body, bytes):
-            if files.get(path) == body:
-                continue
-            snapshot.manifests.append(_manifest_from_bytes(path, body))
-            continue
-        if any(item.relative_path == path and item.unreadable for item in snapshot.manifests):
-            continue
-        snapshot.manifests.append(Manifest(path, (), True))
-    # Acquisition reads every evidence JSON that is not the conventional
-    # manifest name as a record. A colliding manifest body must not hide that
-    # diagnosis when the map kept another collection's bytes.
-    for kind, path, body in presented:
-        # A manifest keeps the type declared at acquisition, whatever its name.
-        # It does not become a record because the name is not MANIFEST.json.
-        if kind == "manifest":
-            continue
-        if not _presented_unreadable(body) or not path.endswith(".json"):
-            continue
-        if not _is_evidence_path(path) or _skip_excluded(path):
-            continue
-        if PurePosixPath(path).name == "MANIFEST.json":
-            continue
-        if any(record.path == path and record.unreadable for record in snapshot.records):
-            continue
-        snapshot.records.append(_unreadable_record(path, b"", fallback))
-    # A manifest keeps the type declared at acquisition on E1 and on E3.
-    # Only the E2 projection drops a path that was presented solely as a manifest.
-    # A reconciliation presented on that path stays. The shared snapshot is not rewritten.
-    record_path_set = set(record_paths)
-    manifest_only = {
-        path
-        for path in set(manifest_paths)
-        if path not in record_path_set and path not in recon_bodies
-    }
-    if not manifest_only:
-        e2_snapshot = snapshot
-    else:
-        e2_recons = {
-            task_id: _missing_recon(task_id) if f"{RECON_DIR}/{task_id}.json" in manifest_only else recon
-            for task_id, recon in snapshot.recons.items()
-        }
-        e2_snapshot = Snapshot(
-            snapshot.completed,
-            [record for record in snapshot.records if record.path not in manifest_only],
-            list(snapshot.manifests),
-            e2_recons,
-            {path for path in snapshot.files if path not in manifest_only},
-            dict(snapshot.extras),
-        )
-
-    def task_for(path: str) -> str:
-        named = next((record for record in snapshot.records if record.path == path), None)
-        if named is not None and named.task_id and named.task_id != "UNSCOPED":
-            return named.task_id
-        return fallback
-
-    unreadable_identity = any(
-        path in identity_paths and _presented_unreadable(body) for _kind, path, body in presented
+            unreadable_tasks.update(path_tasks)
+    # A direct arc uses only the admitted presentations of the identity it
+    # names, and the same rule follows every ancestor inside that task.
+    arc_collisions, arc_supersedes = _arc_identity_collisions(
+        {path: [(node.role, node.body) for node in group] for path, group in grouped.items()}
     )
-
-    root_status, root_findings, root_heads = _decide(snapshot, "E1", None, None)
-    if identity_paths or malformed:
-        stamped = list(root_findings)
-        for path in sorted(identity_paths):
-            stamped.append(_finding(task_for(path), "AMBIGUOUS_IDENTITY", "E1"))
-        if malformed or unreadable_identity:
-            stamped.append(_finding(fallback, "UNREADABLE_JSON", "E1"))
-        root_status, root_findings, root_heads = "FAIL", _dedupe(stamped), {}
     by_record: dict[str, dict[str, object]] = {}
     for path in record_paths:
-        status, findings, heads = _decide(e2_snapshot, "E2", path, None)
+        own = grouped.get(path, [])
+        view = snapshot
+        if _is_evidence_path(path) and not any(record.path == path for record in snapshot.records):
+            # The scan reads the named blob as a record whatever its name is.
+            extra = _graph_records(own, fallback, named=path)
+            merged = sorted([*snapshot.records, *extra], key=lambda record: (record.path, record.unreadable, record.raw))
+            view = Snapshot(completed, merged, snapshot.manifests, snapshot.recons, snapshot.files, snapshot.extras)
+        status, findings, heads = _decide(view, "E2", path, None)
         record_tasks: set[str] = set()
-        own_unreadable = False
-        for kind, node_path, body in presented:
-            if node_path != path or kind == "manifest":
-                continue
-            record_tasks |= _tasks_of_body(kind, path, body)
-            if _presented_unreadable(body):
-                own_unreadable = True
-        task_id = task_for(path)
-        # E2 is the head property of this record's task. A manifest collision
-        # and a disjoint task do not add a code to this projection.
-        if path in e2_collision_paths or bool(record_tasks & e2_ambiguous_tasks) or task_id in e2_ambiguous_tasks:
-            stamped_findings = list(findings)
-            stamped_findings.append(_finding(task_id, "AMBIGUOUS_IDENTITY", "E2"))
-            if own_unreadable or task_id in e2_unreadable_tasks or bool(record_tasks & e2_unreadable_tasks):
-                stamped_findings.append(_finding(task_id, "UNREADABLE_JSON", "E2"))
-            status, findings, heads = "FAIL", _dedupe(stamped_findings), {}
+        for node in own:
+            record_tasks |= _tasks_of_body(node.role, path, node.body)
+        own_unreadable = any(_presented_unreadable(node.body) for node in own)
+        task_id = _snapshot_task(view, path, fallback)
+        stamped = list(findings)
+        hit = False
+        if path in collision_paths or bool(record_tasks & ambiguous_tasks) or task_id in ambiguous_tasks:
+            hit = True
+            stamped.append(_finding(task_id, "AMBIGUOUS_IDENTITY", "E2"))
+            if own_unreadable or task_id in unreadable_tasks or bool(record_tasks & unreadable_tasks):
+                stamped.append(_finding(task_id, "UNREADABLE_JSON", "E2"))
+        if arc_collisions and len(own) == 1:
+            supersedes = _presented_supersedes_id(own[0].body)
+            if supersedes is not None:
+                ambiguous, unreadable = _arc_chain_hits(task_id, supersedes, arc_collisions, arc_supersedes)
+                if ambiguous:
+                    hit = True
+                    stamped.append(_finding(task_id, "AMBIGUOUS_IDENTITY", "E2"))
+                    if unreadable:
+                        stamped.append(_finding(task_id, "UNREADABLE_JSON", "E2"))
+        if hit:
+            status, findings, heads = "FAIL", _dedupe(stamped), {}
         by_record[path] = _pack(status, findings, heads)
-    # A direct arc uses only the admitted presentations of the identity it
-    # names, and the same rule follows an ancestor inside that task. Identical
-    # byte copies are one identity. A different body is a collision of that
-    # task's identity only. Unreadability stays on that collision. An outside
-    # path and another task's record_id do not lend their identity.
-    arc_collisions, arc_supersedes = _arc_identity_collisions(presented_by_path)
-    if arc_collisions:
-        for path, packed in list(by_record.items()):
-            if path in identity_paths:
-                continue
-            raw = files.get(path)
-            if not isinstance(raw, bytes):
-                continue
-            try:
-                parsed = _loads(raw)
-            except (UnicodeError, json.JSONDecodeError, ValueError):
-                continue
-            supersedes = parsed.get("supersedes") if isinstance(parsed, dict) else None
-            if not isinstance(supersedes, str) or not supersedes:
-                continue
-            ambiguous, unreadable = _arc_chain_hits(
-                task_for(path), supersedes, arc_collisions, arc_supersedes
-            )
-            if not ambiguous:
-                continue
-            stamped_findings = list(cast(list[dict[str, str]], packed["findings"]))
-            stamped_findings.append(_finding(task_for(path), "AMBIGUOUS_IDENTITY", "E2"))
-            if unreadable:
-                stamped_findings.append(_finding(task_for(path), "UNREADABLE_JSON", "E2"))
-            by_record[path] = _pack("FAIL", _dedupe(stamped_findings), {})
+    return by_record
+
+
+def _project_e3(nodes: Sequence[Presented]) -> dict[str, dict[str, object]]:
+    """E3 of every presented manifest path: that manifest and the members it lists.
+
+    A name is present when a node of the same directory presents it. The body
+    of a listed member is read, whatever collection presented it. The body of
+    an unlisted name stays closed: it is ``MANIFEST_UNLISTED`` and nothing else.
+    The completed set is not an input: E3 does not read the state.
+    """
+    grouped = _by_path(nodes)
+    declared = _graph_manifests(nodes)
+    manifest_paths: list[str] = []
+    for node in nodes:
+        if node.role == "manifest" and node.path not in manifest_paths:
+            manifest_paths.append(node.path)
     by_manifest: dict[str, dict[str, object]] = {}
     for path in manifest_paths:
-        # Every explicit manifest is a projection of the one snapshot.
-        status, findings, heads = _decide(_narrow_e3(snapshot, path), "E3", None, path)
-        member_paths: set[str] = set()
+        directory = _path_parent(path)
+        manifests = [item for item in declared if item.relative_path == path]
+        names = {node.path for node in nodes if node.path == path or _path_parent(node.path) == directory}
+        members: set[str] = set()
+        records: list[Rec] = []
+        if manifests and all(not item.unreadable for item in manifests):
+            for manifest in manifests:
+                members |= _listed_member_paths(manifest)
+            listed = [
+                node
+                for node in nodes
+                if node.path != path and node.path in members and _path_parent(node.path) == directory
+            ]
+            records = _graph_records(listed, "UNSCOPED", members=True)
+        status, findings, heads = _decide(Snapshot([], records, manifests, {}, names, {}), "E3", None, path)
         manifest_tasks: set[str] = set()
-        for manifest in snapshot.manifests:
-            if _same_path(manifest.relative_path, path):
-                member_paths |= _listed_member_paths(manifest)
-        for kind, node_path, body in presented:
-            if kind == "manifest" and _same_path(node_path, path):
-                manifest_tasks |= _tasks_of_body(kind, path, body)
+        for node in grouped.get(path, []):
+            if node.role == "manifest":
+                manifest_tasks |= _tasks_of_body(node.role, path, node.body)
         # E3 admits this manifest and the members it lists in its directory.
         # A body in another evidence directory does not change this projection.
         # A reconciliation-only collision is not an input. A path outside
@@ -2504,54 +2565,62 @@ def select_graph(graph: object) -> dict[str, Any]:
         # input, even when its stem names a task of this manifest.
         # Exception, written in the test module: a collision on that exact
         # reconciliation directory that is not reconciliation-only still stamps
-        # E3 when it names a task of this manifest. Those are the sixteen cells
-        # of Repair1PrereviewTests.test_repeated_node_is_not_less_severe_than_its_own_path.
-        # Realigning them needs a decision this cycle does not contain.
-        directory = _path_parent(path)
-        relevant = {_posix_norm(path)}
-        for member in member_paths:
-            if _path_parent(member) == directory:
-                relevant.add(_posix_norm(member))
-        e3_ambiguous = False
-        e3_unreadable = False
-        for node_path, nodes in presented_by_path.items():
-            if len(nodes) < 2:
+        # E3 when it names a task of this manifest. Those are the cells of
+        # Repair1PrereviewTests.test_repeated_node_is_not_less_severe_than_its_own_path.
+        relevant = {path} | {member for member in members if _path_parent(member) == directory}
+        ambiguous = False
+        unreadable = False
+        for node_path, group in grouped.items():
+            if len(group) < 2 or all(node.role == "reconciliation" for node in group):
                 continue
-            if all(kind == "reconciliation" for kind, _body in nodes):
+            in_evidence = _is_evidence_path(node_path)
+            if not in_evidence and _path_parent(node_path) != RECON_DIR:
                 continue
-            normalised = _posix_norm(node_path)
-            if not _is_evidence_path(normalised) and _path_parent(normalised) != RECON_DIR:
-                continue
-            on_manifest = normalised in relevant
-            other_gate = _is_evidence_path(normalised) and _path_parent(normalised) != directory
-            if other_gate:
-                continue
-            if not on_manifest and _is_evidence_path(normalised) and _path_parent(normalised) == directory:
-                # Class 16 counts an unlisted file in this directory by presence.
-                # The body, readable or truncated, is not an input of E3.
-                continue
-            if not on_manifest:
+            if node_path not in relevant:
+                if in_evidence:
+                    # Another gate, or an unlisted name of this directory:
+                    # class 16 counts presence, and the body is not an input.
+                    continue
                 node_tasks: set[str] = set()
-                for kind, body in nodes:
-                    node_tasks.update(_tasks_of_body(kind, node_path, body))
+                for node in group:
+                    node_tasks.update(_tasks_of_body(node.role, node_path, node.body))
                 if not (node_tasks & manifest_tasks):
                     continue
-            e3_ambiguous = True
-            if any(_presented_unreadable(body) for _kind, body in nodes):
-                e3_unreadable = True
-        if e3_ambiguous:
-            task_id = task_for(path)
-            stamped_findings = list(findings)
-            stamped_findings.append(_finding(task_id, "AMBIGUOUS_IDENTITY", "E3"))
-            if e3_unreadable:
-                stamped_findings.append(_finding(task_id, "UNREADABLE_JSON", "E3"))
-            status, findings, heads = "FAIL", _dedupe(stamped_findings), {}
+            ambiguous = True
+            if any(_presented_unreadable(node.body) for node in group):
+                unreadable = True
+        if ambiguous:
+            task_id = _e3_task(records)
+            stamped = list(findings)
+            stamped.append(_finding(task_id, "AMBIGUOUS_IDENTITY", "E3"))
+            if unreadable:
+                stamped.append(_finding(task_id, "UNREADABLE_JSON", "E3"))
+            status, findings, heads = "FAIL", _dedupe(stamped), {}
         by_manifest[path] = _pack(status, findings, heads)
+    return by_manifest
+
+
+def select_graph(graph: object) -> dict[str, Any]:
+    """One pure decision on an explicit graph. E1, E2, and E3 are projections of it.
+
+    The graph carries bytes. This function does not read the worktree or a git commit.
+    Every node keeps the role of the collection that presented it until the
+    projection that judges it. Each projection first keeps the nodes it admits
+    and only then counts collisions, unreadable bodies and presences. A graph
+    that is not an object, or a completed set JSON cannot encode, is unreadable.
+    An absent completed set and a non-list value stay distinct from ``[]``.
+    """
+    if not isinstance(graph, Mapping):
+        fail = _pack("FAIL", [_finding("UNSCOPED", "UNREADABLE_JSON", "E1")], {})
+        return {"entries": {"E1": fail, "E2": {}, "E3": {}}}
+    nodes, malformed = _presented_nodes(graph)
+    state = Store(Path("."), None, {"reports/development/EXECUTION_STATE.json": _graph_state_bytes(graph)})
+    completed = _completed(state)
     return {
         "entries": {
-            "E1": _pack(root_status, root_findings, root_heads),
-            "E2": by_record,
-            "E3": by_manifest,
+            "E1": _project_e1(completed, nodes, malformed),
+            "E2": _project_e2(completed, nodes),
+            "E3": _project_e3(nodes),
         }
     }
 
