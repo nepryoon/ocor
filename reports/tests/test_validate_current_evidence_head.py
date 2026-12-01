@@ -112,6 +112,15 @@ CYCLE3_NO_GO_GREEN_EXPECTATIONS_REWRITTEN: tuple[str, ...] = ()
 # is rewritten.
 CYCLE4_NO_GO_GREEN_EXPECTATIONS_REWRITTEN: tuple[str, ...] = ()
 
+# Listed before any edit of scripts/validate_current_evidence_head.py.
+# OCOR-DEV-REM-0068-E1-MANIFEST-ROLE option 1: a node presented only as a
+# manifest is a manifest on E1, whatever its file name is. The one green
+# expectation that fixed ``RECONCILIATION_ABSENT`` for a valid record and a
+# manifest of an arbitrary name that lists it is rewritten to ``PASS``.
+E1_MANIFEST_ROLE_GREEN_EXPECTATIONS_REWRITTEN = (
+    "Cycle3PrereviewClassTests.test_manifest_on_any_path_does_not_change_e2",
+)
+
 # Listed before any edit of scripts/validate_current_evidence_head.py in assigned
 # cycle 1 of CICLO-REM-0068 (2026-11-30). No green expectation is rewritten by
 # ``AssignedCycle1ClassTests``. The E1 role of a node presented only as a
@@ -5776,8 +5785,10 @@ class Cycle3PrereviewClassTests(unittest.TestCase):
         """E2 of the valid record is unchanged for every manifest path and body.
 
         The product includes the exact reconciliation path. ``itertools.product``
-        is the generator. E1 of a manifest that lists the record stays the
-        rejected outcome ``RECONCILIATION_ABSENT``.
+        is the generator. E1 of a manifest that lists the record is ``PASS``
+        with the record as the validated head: the manifest is not a record,
+        whatever its name is. That expectation is the one listed in
+        ``E1_MANIFEST_ROLE_GREEN_EXPECTATIONS_REWRITTEN``.
         """
         control = self._signature(self._e2(self._record_graph(), self._RECORD))
         listing = self._manifest_bytes(("a.json",))
@@ -5815,8 +5826,12 @@ class Cycle3PrereviewClassTests(unittest.TestCase):
             [{"path": "reports/evidence/G0/requested.json", "raw": listing}]
         )
         root = self._e1(listed)
-        self.assertEqual("FAIL", root["status"], root)
-        self.assertIn("RECONCILIATION_ABSENT", self._codes(root), root)
+        self.assertEqual(("PASS", ()), self._signature(root), root)
+        self.assertEqual({TASK: "A"}, root["validated_heads"], root)
+        renamed = self._record_graph(
+            [{"path": "reports/evidence/G0/requested.manifest", "raw": listing}]
+        )
+        self.assertEqual(root, self._e1(renamed))
 
     def test_disjoint_homonym_inside_evidence_does_not_change_e2(self) -> None:
         """A collision of another task, even with the same id, is not the dependency.
@@ -6087,6 +6102,10 @@ class Cycle4NoGoOption1Tests(unittest.TestCase):
         The graph the contract already accepts stays ``PASS`` with head ``M``.
         A manifest of an arbitrary name that lists that record, and the same
         JSON presented again only as a manifest, do not become a second head.
+        E1 admits that second manifest with the rule E3 applies to it: the
+        conventional manifest does not list it, so the outcome is
+        ``MANIFEST_UNLISTED`` alone and no head is validated. Two manifests
+        that list each other stay ``PASS`` with head ``M``.
         """
         accepted = self._e1(self._accepted())
         self.assertEqual(("PASS", ()), self._signature(accepted), accepted)
@@ -6100,9 +6119,27 @@ class Cycle4NoGoOption1Tests(unittest.TestCase):
             for label, graph in (("listing", listing), ("same-json", same)):
                 with self.subTest(name=name, body=label):
                     projected = self._e1(graph)
-                    self.assertEqual(("PASS", ()), self._signature(projected), projected)
-                    self.assertEqual({TASK: "M"}, self._heads(projected), projected)
+                    self.assertEqual(("FAIL", ("MANIFEST_UNLISTED",)), self._signature(projected), projected)
+                    self.assertEqual({}, self._heads(projected), projected)
                     self.assertNotIn(path, self._e2_paths(graph), graph)
+                    for requested in (self._CONVENTIONAL, path):
+                        admitted = self._e3(graph, requested)
+                        self.assertEqual(("FAIL", ("MANIFEST_UNLISTED",)), self._signature(admitted), admitted)
+            mutual = {
+                "completed": [TASK],
+                "manifests": [
+                    {"path": self._CONVENTIONAL, "raw": self._manifest_bytes(("m.json", name))},
+                    {"path": path, "raw": self._manifest_bytes(("m.json", "MANIFEST.json"))},
+                ],
+                "reconciliations": [],
+                "records": [{"path": self._ACCEPTED, "raw": self._head_json()}],
+            }
+            with self.subTest(name=name, body="mutual"):
+                projected = self._e1(mutual)
+                self.assertEqual(("PASS", ()), self._signature(projected), projected)
+                self.assertEqual({TASK: "M"}, self._heads(projected), projected)
+                self.assertEqual(("PASS", ()), self._signature(self._e3(mutual, self._CONVENTIONAL)))
+                self.assertEqual(("PASS", ()), self._signature(self._e3(mutual, path)))
 
     def _rejected(self, extra: list[dict[str, object]] | None = None) -> dict[str, object]:
         raw = (json.dumps({"note": "x", "task_id": TASK}, sort_keys=True) + "\n").encode("utf-8")
@@ -6141,6 +6178,40 @@ class Cycle4NoGoOption1Tests(unittest.TestCase):
                     self.assertIn("RECONCILIATION_ABSENT", self._codes(projected), projected)
                     self.assertNotEqual("PASS", projected["status"], projected)
                     self.assertNotIn("M", self._heads(projected).values(), projected)
+
+    def test_manifest_on_the_reconciliation_path_is_not_the_reconciliation(self) -> None:
+        """A node presented only as a manifest is not a reconciliation record.
+
+        OCOR-DEV-REM-0068-E1-MANIFEST-ROLE option 1. The valid record with its
+        conventional manifest is ``PASS`` with head ``A``. A manifest presented
+        on the exact reconciliation path of that task, readable or not as a
+        reconciliation, does not give ``RECONCILIATION_ABSENT``. The same
+        bytes presented in the reconciliation collection still do.
+        """
+        recon = "reports/assurance/OCOR-DEV-REM-0068-RCCAD/reconciliation/OCOR-DEV-0099.json"
+        records: list[dict[str, object]] = [{"path": self._RECORD, "raw": self._bytes(TASK, "A")}]
+        listing: dict[str, object] = {"path": self._CONVENTIONAL, "raw": self._manifest_bytes(("a.json",))}
+        empty = self._manifest_bytes(())
+        graph = {
+            "completed": [TASK],
+            "manifests": [listing, {"path": recon, "raw": empty}],
+            "reconciliations": [],
+            "records": records,
+        }
+        projected = self._e1(graph)
+        self.assertEqual(("PASS", ()), self._signature(projected), projected)
+        self.assertEqual({TASK: "A"}, self._heads(projected), projected)
+        held = self._e2(graph, self._RECORD)
+        self.assertEqual(("PASS", ()), self._signature(held), held)
+        declared = {
+            "completed": [TASK],
+            "manifests": [listing],
+            "reconciliations": [{"path": recon, "raw": empty}],
+            "records": records,
+        }
+        refused = self._e1(declared)
+        self.assertEqual("FAIL", refused["status"], refused)
+        self.assertIn("RECONCILIATION_ABSENT", self._codes(refused), refused)
 
     def _chain(self, manifests: list[dict[str, object]] | None = None) -> dict[str, object]:
         return {
@@ -6296,6 +6367,19 @@ class AssignedCycle1ClassTests(unittest.TestCase):
     _CONVENTIONAL = "reports/evidence/G0/MANIFEST.json"
     _REQUESTED = "reports/evidence/G0/index.json"
     _RECON = "reports/assurance/OCOR-DEV-REM-0068-RCCAD/reconciliation/OCOR-DEV-0099.json"
+
+    def test_e1_manifest_role_rewrites_one_listed_green_expectation(self) -> None:
+        """OCOR-DEV-REM-0068-E1-MANIFEST-ROLE option 1 rewrites one green expectation, listed here."""
+        self.assertEqual(
+            ("Cycle3PrereviewClassTests.test_manifest_on_any_path_does_not_change_e2",),
+            E1_MANIFEST_ROLE_GREEN_EXPECTATIONS_REWRITTEN,
+        )
+        source = Path(__file__).read_text(encoding="utf-8")
+        body = source.split("def test_manifest_on_any_path_does_not_change_e2", 1)[1].split(
+            "def test_disjoint_homonym_inside_evidence_does_not_change_e2", 1
+        )[0]
+        self.assertNotIn('self.assertIn("RECONCILIATION_ABSENT"', body)
+        self.assertIn('self.assertEqual({TASK: "A"}', body)
 
     def test_green_expectations_are_not_rewritten(self) -> None:
         """No green expectation is rewritten by this RED."""
