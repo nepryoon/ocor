@@ -1,6 +1,7 @@
 # OCOR-DEV-REM-0068-CYCLE4-NO-GO
 
-Stato: `OPEN_PO_DECISION_REQUIRED`.
+Stato: `CLOSED_WITHOUT_ADOPTED_OPTION`.
+Disposition: rinviata per riformulazione, modello gpt-6.2-astra, effort ultra. Nessuna opzione è adottata. Il file pubblicato a `f226e50db534c2447ffb33aa9667b5fbc629d577` resta sha256 `228c3b79210f1992edf5204f1bd45e8eb641cf9e13011caf4220f2261c12c2a4`. La richiesta successiva è `OCOR-DEV-REM-0068-CYCLE4-NO-GO-REFORMULATION`, commit `f1a4bdbf11e26b8f3917bcb6dbbaa4445a40afdf`, sha256 `903942b73814bcae9001730ff2bf1b2dc01ecc6b6b672dc9847fafe75be36e1b`, branch `governed/decision-request-ocor-dev-rem-0068-cycle4-nogo-reformulation`, senza pull request. Nessuna sua opzione è applicata. Non si aggiunge un commit sul branch `governed/ocor-dev-rem-0068-current-head`. Non si avvia la campagna. Claim invariati. Questo branch non si integra.
 Livello: normativo. La questione chiede di modificare le frasi già adottate che vietano un altro ciclo dopo il `NO_GO` del ciclo ulteriore di `OCOR-DEV-REM-0068-CYCLE3-NO-GO (2026-11-30)` opzione 1. Nessun nuovo `DEC-*`.
 Head di `origin/main` alla pubblicazione: `f47c76450ae4407a3a79202b207cc7abcccd4e25`.
 Candidato: branch `governed/ocor-dev-rem-0068-current-head`, HEAD `450ea022100faf4aa87d04867e6cb2516650ef25`, merge-base con `origin/main` `23e6b62c36627de91cb85329b9a1164f3219cd53`. Il parent è `9ed27e5fd77c837abafe92786194e19b6da6ba4b`. Fra il commit di codice `ad333bef27c7b1b7a65b6c716aa429d547b3cdea` e questo HEAD, e fra `9ed27e5fd77c837abafe92786194e19b6da6ba4b` e questo HEAD, cambia soltanto `reports/assurance/OCOR-DEV-REM-0068-RCCAD/OCOR-DEV-REM-0068.json`. Questa pubblicazione non aggiunge commit su quel branch, non lo mergia e non ne apre la pull request.
