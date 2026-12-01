@@ -51,6 +51,13 @@ No green test expects PASS on a behaviour those findings already forbid, so
 ``CYCLE4_NO_GO_GREEN_EXPECTATIONS_REWRITTEN`` is empty and no green expectation
 is rewritten. The production script is not edited in this commit. The sixteen
 cells stay.
+CICLO-REM-0068 (2026-11-30) assigned cycle 1 adds ``AssignedCycle1ClassTests``:
+generated products and properties for the class members the cycle-4 RED leaves
+open on E2, on E3 and on the shared acquisition. No green expectation is
+rewritten, so ``ASSIGNED_CYCLE1_GREEN_EXPECTATIONS_REWRITTEN`` is empty. The
+production script is not edited in this commit. The E1 role of a node
+presented only as a manifest is the open request
+OCOR-DEV-REM-0068-E1-MANIFEST-ROLE and is not a subject of those tests.
 
 Contract: reports/assurance/OCOR-DEV-REM-0068-RCCAD/README.md, including
 OCOR-DEV-REM-0068-PIN-INVENTORY (2026-11-27).
@@ -104,6 +111,13 @@ CYCLE3_NO_GO_GREEN_EXPECTATIONS_REWRITTEN: tuple[str, ...] = ()
 # further cycle of verdict OCOR-DEV-REM-0068-450ea022100f-4. No green expectation
 # is rewritten.
 CYCLE4_NO_GO_GREEN_EXPECTATIONS_REWRITTEN: tuple[str, ...] = ()
+
+# Listed before any edit of scripts/validate_current_evidence_head.py in assigned
+# cycle 1 of CICLO-REM-0068 (2026-11-30). No green expectation is rewritten by
+# ``AssignedCycle1ClassTests``. The E1 role of a node presented only as a
+# manifest is the open request OCOR-DEV-REM-0068-E1-MANIFEST-ROLE: its fixtures
+# are not touched here.
+ASSIGNED_CYCLE1_GREEN_EXPECTATIONS_REWRITTEN: tuple[str, ...] = ()
 
 # Cells of Repair1PrereviewTests.test_repeated_node_is_not_less_severe_than_its_own_path
 # that keep an E3 stamp for a collision on the exact reconciliation path.
@@ -6247,6 +6261,593 @@ class Cycle4NoGoOption1Tests(unittest.TestCase):
                     projected = self._e3(graph, "reports/evidence/G0/index.json")
                     self.assertEqual(("FAIL", ("UNREADABLE_JSON",)), self._signature(projected), projected)
                     self.assertNotIn("MANIFEST_MISSING", self._codes(projected), projected)
+
+
+class AssignedCycle1ClassTests(unittest.TestCase):
+    """RED of assigned cycle 1 under CICLO-REM-0068 (2026-11-30).
+
+    Verdict ``OCOR-DEV-REM-0068-450ea022100f-4``. The production script is the
+    subject and is not modified by this commit.
+    ``ASSIGNED_CYCLE1_GREEN_EXPECTATIONS_REWRITTEN`` is empty. No test here
+    depends on the E1 role of a node presented only as a manifest: that is the
+    open request OCOR-DEV-REM-0068-E1-MANIFEST-ROLE, and the fixtures it names
+    stay as the cycle-4 RED left them.
+
+    Each test is a generated product or a property, with a positive and a
+    negative control. E2 is one projection whatever manifests the graph
+    presents: the whole payload is compared, tasks and heads included. E3
+    follows a model written here on the standard library: presence comes from
+    the node, the body of a listed member is read whatever collection
+    presented it, and the body of an unlisted name stays closed. E3 does not
+    depend on the completed set. The reconciliation file is present whatever
+    its body is. A collision of an ancestor reaches the head at every distance
+    inside the task. The conventional manifest is the whole name. The order of
+    presentation is not an input. The sixteen cells stay, and the four
+    non-bytes cells of the same pairs keep the severity relation.
+    """
+
+    _module = RedesignOption1Tests._module
+    _select = ClosureOption1Tests._select
+    _OTHER = "OCOR-DEV-0098"
+    _HEAD = "reports/evidence/G0/a.json"
+    _PRIOR = "reports/evidence/G0/p.json"
+    _GRAND = "reports/evidence/G0/g.json"
+    _SECOND = "reports/evidence/G0/b.json"
+    _CONVENTIONAL = "reports/evidence/G0/MANIFEST.json"
+    _REQUESTED = "reports/evidence/G0/index.json"
+    _RECON = "reports/assurance/OCOR-DEV-REM-0068-RCCAD/reconciliation/OCOR-DEV-0099.json"
+
+    def test_green_expectations_are_not_rewritten(self) -> None:
+        """No green expectation is rewritten by this RED."""
+        self.assertEqual((), ASSIGNED_CYCLE1_GREEN_EXPECTATIONS_REWRITTEN)
+        self.assertEqual((), CYCLE4_NO_GO_GREEN_EXPECTATIONS_REWRITTEN)
+        self.assertEqual(16, len(CYCLE2_PREREVIEW_FIXED_RECON_CELLS))
+
+    def _codes(self, payload: Mapping[str, object]) -> set[str]:
+        findings = payload["findings"]
+        self.assertIsInstance(findings, list)
+        return {str(item["code"]) for item in findings}  # type: ignore[index]
+
+    def _signature(self, payload: Mapping[str, object]) -> tuple[str, tuple[str, ...]]:
+        return str(payload["status"]), tuple(sorted(self._codes(payload)))
+
+    def _bytes(self, task: str, record_id: str, supersedes: str | None = None, **extra: str) -> bytes:
+        payload: dict[str, str] = {"record_id": record_id, "task_id": task}
+        if supersedes is not None:
+            payload["supersedes"] = supersedes
+        payload.update(extra)
+        return (json.dumps(payload, sort_keys=True) + "\n").encode("utf-8")
+
+    def _manifest_bytes(self, names: Sequence[str], task: str = TASK) -> bytes:
+        body = {"artifacts": [{"path": name, "task_id": task} for name in names]}
+        return (json.dumps(body, sort_keys=True) + "\n").encode("utf-8")
+
+    def _recon_bytes(self, remaining: str, selected: str, supersedes: Sequence[str] = ()) -> bytes:
+        body = {
+            "reconciles": {},
+            "remaining_head": remaining,
+            "selection_proof": {"selected_path": selected},
+            "supersedes": list(supersedes),
+        }
+        return (json.dumps(body, sort_keys=True) + "\n").encode("utf-8")
+
+    def _graph(
+        self,
+        records: Sequence[tuple[str, object]],
+        manifests: Sequence[tuple[str, object]] = (),
+        reconciliations: Sequence[tuple[str, object]] = (),
+        completed: object = (TASK,),
+    ) -> dict[str, object]:
+        graph: dict[str, object] = {
+            "manifests": [{"path": path, "raw": raw} for path, raw in manifests],
+            "reconciliations": [{"path": path, "raw": raw} for path, raw in reconciliations],
+            "records": [{"path": path, "raw": raw} for path, raw in records],
+        }
+        if completed is not None:
+            graph["completed"] = list(completed) if isinstance(completed, tuple) else completed
+        return graph
+
+    def _entries(self, graph: dict[str, object]) -> dict[str, object]:
+        entries = self._select(graph)["entries"]
+        self.assertIsInstance(entries, dict)
+        return entries  # type: ignore[return-value]
+
+    # E2: one projection whatever manifests the graph presents.
+
+    def _e2_bases(self) -> dict[str, dict[str, object]]:
+        chain: list[tuple[str, object]] = [
+            (self._GRAND, self._bytes(TASK, "G")),
+            (self._PRIOR, self._bytes(TASK, "P", "G")),
+            (self._HEAD, self._bytes(TASK, "A", "P")),
+        ]
+        return {
+            "chain": self._graph(chain),
+            "two-tasks": self._graph(
+                [*chain, ("reports/evidence/G1/x.json", self._bytes(self._OTHER, "X"))],
+                completed=(TASK, self._OTHER),
+            ),
+            "fork": self._graph(
+                [
+                    (self._PRIOR, self._bytes(TASK, "P")),
+                    (self._HEAD, self._bytes(TASK, "A", "P")),
+                    (self._SECOND, self._bytes(TASK, "B", "P")),
+                ]
+            ),
+            "reconciled": self._graph(
+                [(self._HEAD, self._bytes(TASK, "A")), (self._SECOND, self._bytes(TASK, "B"))],
+                reconciliations=[(self._RECON, self._recon_bytes("A", self._HEAD, ("B",)))],
+            ),
+            "duplicate-dependency": self._graph([*chain, (self._PRIOR, self._bytes(TASK, "P", "G", note="other"))]),
+        }
+
+    def _manifest_presentations(self) -> list[tuple[str, list[tuple[str, object]]]]:
+        paths = (
+            self._HEAD,
+            self._PRIOR,
+            self._GRAND,
+            "reports/evidence/G0/ledger.json",
+            self._CONVENTIONAL,
+            "reports/evidence/G1/roster.json",
+            self._RECON,
+            "reports/local/note.json",
+        )
+        bodies: dict[str, object] = {
+            "listing": self._manifest_bytes(("a.json",)),
+            "record-shaped": self._bytes(TASK, "A", "P"),
+            "truncated": b"{\n",
+            "non-bytes": "not-bytes",
+            "empty": b"",
+            "array": b"[]",
+        }
+        cases: list[tuple[str, list[tuple[str, object]]]] = []
+        for path, (label, body) in itertools.product(paths, bodies.items()):
+            cases.append((f"one/{path}/{label}", [(path, body)]))
+        twice = (("listing", "truncated"), ("truncated", "non-bytes"), ("record-shaped", "listing"))
+        for path, (first, second) in itertools.product(paths, twice):
+            cases.append((f"two/{path}/{first}+{second}", [(path, bodies[first]), (path, bodies[second])]))
+        across = (("listing", "listing"), ("truncated", "truncated"), ("non-bytes", "record-shaped"))
+        for first, second in across:
+            cases.append(
+                (f"head-and-predecessor/{first}+{second}", [(self._HEAD, bodies[first]), (self._PRIOR, bodies[second])])
+            )
+        return cases
+
+    def test_e2_is_one_projection_for_every_manifest_presentation(self) -> None:
+        """Adding, changing or repeating a manifest leaves the whole E2 projection unchanged.
+
+        The comparison is the complete payload of every E2 key: status, the
+        triples of task, code and entry, and the validated heads. The product
+        covers the head, the predecessor, an ancestor, other evidence paths,
+        the conventional name, the exact reconciliation path and a path
+        outside evidence, with readable, record-shaped, truncated, non-bytes,
+        empty and array bodies, alone, twice on one path, and on two paths.
+        """
+        bases = self._e2_bases()
+        positive = self._entries(bases["chain"])["E2"]
+        self.assertEqual(("PASS", ()), self._signature(positive[self._HEAD]), positive)  # type: ignore[index]
+        reconciled = self._entries(bases["reconciled"])["E2"]
+        self.assertEqual(("PASS", ()), self._signature(reconciled[self._HEAD]), reconciled)  # type: ignore[index]
+        presentations = self._manifest_presentations()
+        self.assertEqual(75, len(presentations))
+        seen = 0
+        failures: list[str] = []
+        for name, base in bases.items():
+            control = self._entries(base)["E2"]
+            for label, nodes in presentations:
+                seen += 1
+                graph = {key: list(value) if isinstance(value, list) else value for key, value in base.items()}
+                graph["manifests"] = [{"path": path, "raw": raw} for path, raw in nodes]
+                projected = self._entries(graph)["E2"]
+                if projected != control:
+                    failures.append(f"{name}:{label}")
+        self.assertEqual(len(bases) * len(presentations), seen)
+        self.assertEqual([], failures, failures[:12])
+        # Negative control: the same body presented as a record is an input of E2.
+        changed = self._graph(
+            [
+                (self._GRAND, self._bytes(TASK, "G")),
+                (self._PRIOR, self._bytes(TASK, "P", "G")),
+                (self._HEAD, self._bytes(TASK, "A", "P")),
+                (self._PRIOR, b"{\n"),
+            ]
+        )
+        self.assertNotEqual(self._entries(bases["chain"])["E2"], self._entries(changed)["E2"])
+
+    # E3: presence comes from the node, the body of a listed member is read.
+
+    def _e3_model(self, listed: bool, collection: str, labels: Sequence[str]) -> tuple[str, tuple[str, ...]]:
+        """Expected E3 signature of the requested manifest. Standard library only.
+
+        ``labels`` are the body classes of the presentations of one name, none
+        when the name is absent. ``valid`` and ``listing`` are the readable
+        ones. A listed member presented twice is a collision of that member,
+        except when every presentation is a reconciliation: that collision is
+        not an input of E3 and leaves no readable survivor.
+        """
+        codes: set[str] = set()
+        readable = {"valid", "listing"}
+        if listed:
+            if not labels:
+                codes.add("MANIFEST_MISSING")
+            else:
+                if len(labels) > 1 or any(label not in readable for label in labels):
+                    codes.add("UNREADABLE_JSON")
+                if len(labels) > 1 and collection != "reconciliations":
+                    codes.add("AMBIGUOUS_IDENTITY")
+        elif labels:
+            codes.add("MANIFEST_UNLISTED")
+        return ("FAIL" if codes else "PASS"), tuple(sorted(codes))
+
+    def test_e3_presence_and_member_reading_match_the_model(self) -> None:
+        """The product of collection, name, listing, body and repetition against the model.
+
+        A listed name that no node presents is ``MANIFEST_MISSING``. A listed
+        member whose body cannot be read is ``UNREADABLE_JSON`` and never
+        ``MANIFEST_MISSING``, whatever collection presented it and whatever its
+        name is, the conventional manifest name included. An unlisted JSON
+        name is ``MANIFEST_UNLISTED`` alone: neither its body nor a second
+        presentation adds a code. Names that are not JSON are outside this
+        product: the explicit graph has no collection for a file that is not
+        a record, a manifest or a reconciliation.
+        """
+        bodies: dict[str, object] = {
+            "valid": self._bytes(TASK, "E"),
+            "listing": self._manifest_bytes(("a.json",)),
+            "truncated": b"{\n",
+            "empty": b"",
+            "non-utf8": b"\xff\xfe",
+            "array": b"[]",
+            "depth-12": document_at_depth(12),
+            "non-bytes": "not-bytes",
+        }
+        names = ("extra.json", "MANIFEST.json", "second.reconciliation.json")
+        collections = ("records", "manifests", "reconciliations")
+        seen = 0
+        failures: list[str] = []
+        for collection, name, listed, label, repeat in itertools.product(
+            collections, names, (True, False), bodies, (False, True)
+        ):
+            seen += 1
+            path = f"reports/evidence/G0/{name}"
+            listing = ("a.json", name) if listed else ("a.json",)
+            graph = self._graph(
+                [(self._HEAD, self._bytes(TASK, "A"))],
+                manifests=[(self._REQUESTED, self._manifest_bytes(listing))],
+            )
+            labels = [label, "truncated"] if repeat else [label]
+            nodes = graph[collection]
+            self.assertIsInstance(nodes, list)
+            for item in labels:
+                nodes.append({"path": path, "raw": bodies[item]})  # type: ignore[attr-defined]
+            expected = self._e3_model(listed, collection, labels)
+            projected = self._entries(graph)["E3"][self._REQUESTED]  # type: ignore[index]
+            if self._signature(projected) != expected:
+                failures.append(f"{collection}/{name}/listed={listed}/{label}/repeat={repeat}: {self._signature(projected)} != {expected}")
+        self.assertEqual(len(collections) * len(names) * 2 * len(bodies) * 2, seen)
+        self.assertEqual([], failures, failures[:12])
+        # Controls: the name really absent, and the manifest with no extra name.
+        for name in names:
+            with self.subTest(absent=name):
+                graph = self._graph(
+                    [(self._HEAD, self._bytes(TASK, "A"))],
+                    manifests=[(self._REQUESTED, self._manifest_bytes(("a.json", name)))],
+                )
+                projected = self._entries(graph)["E3"][self._REQUESTED]  # type: ignore[index]
+                self.assertEqual(("FAIL", ("MANIFEST_MISSING",)), self._signature(projected), projected)
+        plain = self._graph(
+            [(self._HEAD, self._bytes(TASK, "A"))],
+            manifests=[(self._REQUESTED, self._manifest_bytes(("a.json",)))],
+        )
+        projected = self._entries(plain)["E3"][self._REQUESTED]  # type: ignore[index]
+        self.assertEqual(("PASS", ()), self._signature(projected), projected)
+
+    def test_e3_does_not_depend_on_the_completed_set(self) -> None:
+        """E3 does not read the state: every completed set gives the same E3 payload.
+
+        The comparison is the complete payload, task names included. An
+        unreadable member that names no task is ``UNSCOPED`` whatever the
+        completed set says.
+        """
+        head = (self._HEAD, self._bytes(TASK, "A"))
+        graphs: dict[str, tuple[list[tuple[str, object]], list[tuple[str, object]], list[tuple[str, object]]]] = {
+            "pass": ([head], [(self._REQUESTED, self._manifest_bytes(("a.json",)))], []),
+            "unreadable-member-alone": (
+                [("reports/evidence/G0/m.json", b"{\n")],
+                [(self._REQUESTED, self._manifest_bytes(("m.json",)))],
+                [],
+            ),
+            "unreadable-member-beside-a-record": (
+                [head, ("reports/evidence/G0/m.json", b"{\n")],
+                [(self._REQUESTED, self._manifest_bytes(("a.json", "m.json")))],
+                [],
+            ),
+            "unlisted": (
+                [head, ("reports/evidence/G0/extra.json", self._bytes(TASK, "E"))],
+                [(self._REQUESTED, self._manifest_bytes(("a.json",)))],
+                [],
+            ),
+            "missing": ([head], [(self._REQUESTED, self._manifest_bytes(("a.json", "gone.json")))], []),
+            "member-collision": (
+                [head, (self._HEAD, self._bytes(TASK, "A", note="other"))],
+                [(self._REQUESTED, self._manifest_bytes(("a.json",)))],
+                [],
+            ),
+            "reconciliation-collision": (
+                [head, (self._RECON, self._bytes(TASK, "B"))],
+                [(self._REQUESTED, self._manifest_bytes(("a.json",)))],
+                [(self._RECON, self._recon_bytes("A", self._HEAD))],
+            ),
+            "unreadable-manifest": ([head], [(self._REQUESTED, b"{\n")], []),
+        }
+        completed_sets: tuple[object, ...] = (
+            (TASK,),
+            (),
+            (TASK, self._OTHER),
+            (self._OTHER,),
+            {},
+            "not-a-list",
+            None,
+        )
+        seen = 0
+        for label, (records, manifests, reconciliations) in graphs.items():
+            control = self._entries(self._graph(records, manifests, reconciliations))["E3"]
+            for completed in completed_sets:
+                seen += 1
+                with self.subTest(graph=label, completed=repr(completed)):
+                    projected = self._entries(self._graph(records, manifests, reconciliations, completed))["E3"]
+                    self.assertEqual(control, projected)
+        self.assertEqual(len(graphs) * len(completed_sets), seen)
+        alone = self._entries(self._graph(*graphs["unreadable-member-alone"]))["E3"][self._REQUESTED]  # type: ignore[index]
+        self.assertEqual(
+            [{"code": "UNREADABLE_JSON", "entry": "E3", "task_id": "UNSCOPED"}],
+            alone["findings"],  # type: ignore[index]
+            alone,
+        )
+
+    def test_reconciliation_file_presence_does_not_depend_on_the_body(self) -> None:
+        """A reconciliation file that is present and cannot be read is class 12.
+
+        The file may be presented in the record collection or in the
+        reconciliation collection. A raw that is not bytes does not make it
+        absent. Absent, the valid record stays ``PASS``.
+        """
+        records: list[tuple[str, object]] = [(self._HEAD, self._bytes(TASK, "A"))]
+        manifests: list[tuple[str, object]] = [(self._CONVENTIONAL, self._manifest_bytes(("a.json",)))]
+        absent = self._entries(self._graph(records, manifests))
+        self.assertEqual(("PASS", ()), self._signature(absent["E1"]), absent["E1"])  # type: ignore[arg-type]
+        self.assertEqual(("PASS", ()), self._signature(absent["E2"][self._HEAD]), absent["E2"])  # type: ignore[index]
+        valid = self._recon_bytes("A", self._HEAD)
+        bodies: dict[str, object] = {"non-bytes": "not-bytes", "truncated": b"{\n", "empty": b"", "array": b"[]"}
+        seen = 0
+        for collection, (label, body) in itertools.product(("records", "reconciliations"), bodies.items()):
+            seen += 1
+            with self.subTest(collection=collection, body=label):
+                if collection == "records":
+                    graph = self._graph([*records, (self._RECON, body)], manifests)
+                    control = self._graph([*records, (self._RECON, valid)], manifests)
+                else:
+                    graph = self._graph(records, manifests, [(self._RECON, body)])
+                    control = self._graph(records, manifests, [(self._RECON, valid)])
+                accepted = self._entries(control)
+                self.assertEqual(("PASS", ()), self._signature(accepted["E1"]), accepted["E1"])  # type: ignore[arg-type]
+                self.assertEqual(("PASS", ()), self._signature(accepted["E2"][self._HEAD]), accepted["E2"])  # type: ignore[index]
+                projected = self._entries(graph)
+                self.assertEqual("FAIL", projected["E1"]["status"], projected["E1"])  # type: ignore[index]
+                self.assertIn("RECONCILIATION_ABSENT", self._codes(projected["E1"]), projected["E1"])  # type: ignore[arg-type]
+                held = projected["E2"][self._HEAD]  # type: ignore[index]
+                self.assertEqual("FAIL", held["status"], held)
+                self.assertIn("RECONCILIATION_ABSENT", self._codes(held), held)
+        self.assertEqual(2 * len(bodies), seen)
+
+    # E2: a collision of an ancestor reaches the head at every distance.
+
+    def _long_chain(self, length: int, second: object | None) -> tuple[str, dict[str, object]]:
+        records: list[tuple[str, object]] = []
+        previous: str | None = None
+        for index in range(length + 1):
+            identity = f"R{index}"
+            records.append((f"reports/evidence/G0/r{index}.json", self._bytes(TASK, identity, previous)))
+            previous = identity
+        if second is not None:
+            records.append(("reports/evidence/G0/r0.json", second))
+        return f"reports/evidence/G0/r{length}.json", self._graph(records)
+
+    def test_ancestor_collision_reaches_the_head_at_every_distance(self) -> None:
+        """A different body of an ancestor is a collision of the head, near or far.
+
+        The distance is the number of arcs between the head and the ancestor.
+        Identical copies of that ancestor stay one identity at every distance,
+        and the chain without a second body stays ``PASS``.
+        """
+        distances = (1, 2, 8, 15, 16, 17, 18, 24, 40)
+        for distance in distances:
+            with self.subTest(distance=distance):
+                head, plain = self._long_chain(distance, None)
+                control = self._entries(plain)["E2"][head]  # type: ignore[index]
+                self.assertEqual(("PASS", ()), self._signature(control), control)
+                _, copies = self._long_chain(distance, self._bytes(TASK, "R0"))
+                held = self._entries(copies)["E2"][head]  # type: ignore[index]
+                self.assertEqual(("PASS", ()), self._signature(held), held)
+                _, other = self._long_chain(distance, self._bytes(TASK, "R0", note="other"))
+                projected = self._entries(other)["E2"][head]  # type: ignore[index]
+                self.assertEqual("FAIL", projected["status"], projected)
+                self.assertIn("AMBIGUOUS_IDENTITY", self._codes(projected), projected)
+                self.assertNotIn("UNREADABLE_JSON", self._codes(projected), projected)
+
+    # The conventional manifest is the whole name.
+
+    def test_longer_name_is_not_the_conventional_manifest(self) -> None:
+        """A record whose name only ends with ``MANIFEST.json`` is a record, not a manifest.
+
+        The CLI and the pure entry agree. The record is listed, supersedes the
+        first one and is the validated head. The exact name in another
+        directory stays a manifest: a record body there is unreadable.
+        """
+        for name in ("OLD-MANIFEST.json", "XMANIFEST.json"):
+            first = Record(_path("a.json"), literal=_document(TASK, f"{TASK}-A"))
+            second = Record(_path(name), literal=_document(TASK, f"{TASK}-B", f"{TASK}-A"))
+            manifest = _manifest_for(("a.json", name))
+            world = _world((first, second), manifest=manifest)
+            with self.subTest(name=name, entry="E1"):
+                produced = _production(world, "E1")
+                self.assertEqual("PASS", produced.status, produced)
+                self.assertEqual(((TASK, f"{TASK}-B"),), produced.validated_heads, produced)
+            with self.subTest(name=name, entry="E2"):
+                produced = _production(world, "E2", _path(name))
+                self.assertEqual("PASS", produced.status, produced)
+            with self.subTest(name=name, entry="pure"):
+                entries = self._entries(ClosureOption1Tests._graph(self, world))  # type: ignore[arg-type]
+                self.assertEqual(("PASS", ()), self._signature(entries["E1"]), entries["E1"])  # type: ignore[arg-type]
+                self.assertEqual({TASK: f"{TASK}-B"}, entries["E1"]["validated_heads"])  # type: ignore[index]
+                self.assertEqual(("PASS", ()), self._signature(entries["E2"][_path(name)]), entries["E2"])  # type: ignore[index]
+        # Negative control: the exact name is a manifest wherever it sits under evidence.
+        stray = Record("reports/evidence/G1/MANIFEST.json", literal=_document(TASK, f"{TASK}-C"))
+        base = Record(_path("a.json"), literal=_document(TASK, f"{TASK}-A"))
+        world = _world((base, stray), manifest=_manifest_for(("a.json",)))
+        produced = _production(world, "E1")
+        self.assertEqual("FAIL", produced.status, produced)
+        self.assertIn("UNREADABLE_JSON", {item.code for item in produced.findings}, produced)
+
+    # The order of presentation is not an input.
+
+    def _order_graphs(self) -> dict[str, dict[str, object]]:
+        listing_both = self._manifest_bytes(("a.json", "b.json"))
+        return {
+            "two-tasks-on-one-path": self._graph(
+                [
+                    (self._SECOND, self._bytes(TASK, "B1")),
+                    (self._SECOND, self._bytes(self._OTHER, "X")),
+                    (self._HEAD, self._bytes(TASK, "A", "B1")),
+                    ("reports/evidence/G1/y.json", self._bytes(self._OTHER, "Y")),
+                ],
+                manifests=[
+                    (self._CONVENTIONAL, listing_both),
+                    ("reports/evidence/G1/MANIFEST.json", self._manifest_bytes(("y.json",), self._OTHER)),
+                ],
+                completed=(TASK, self._OTHER),
+            ),
+            "conventional-name-in-records": self._graph(
+                [
+                    (self._CONVENTIONAL, self._manifest_bytes(("a.json",))),
+                    (self._CONVENTIONAL, self._bytes(TASK, "M")),
+                    (self._HEAD, self._bytes(TASK, "A")),
+                ]
+            ),
+            "outside-evidence": self._graph(
+                [
+                    ("reports/local/n.json", self._bytes(TASK, "N")),
+                    ("reports/local/n.json", self._bytes(self._OTHER, "N")),
+                    ("reports/local/n.json", "not-bytes"),
+                    (self._HEAD, self._bytes(TASK, "A")),
+                ],
+                manifests=[(self._CONVENTIONAL, self._manifest_bytes(("a.json",)))],
+                completed=(TASK, self._OTHER),
+            ),
+            "reconciliation-path-in-records": self._graph(
+                [
+                    (self._RECON, self._recon_bytes("A", self._HEAD, ("B",))),
+                    (self._RECON, self._recon_bytes("B", self._SECOND, ("A",))),
+                    (self._HEAD, self._bytes(TASK, "A")),
+                    (self._SECOND, self._bytes(TASK, "B")),
+                ],
+                manifests=[(self._CONVENTIONAL, listing_both)],
+            ),
+            "bodies-of-one-record": self._graph(
+                [
+                    (self._SECOND, self._bytes(TASK, "B")),
+                    (self._SECOND, "not-bytes"),
+                    (self._SECOND, b"{\n"),
+                    (self._HEAD, self._bytes(TASK, "A", "B")),
+                ],
+                manifests=[(self._CONVENTIONAL, listing_both), (self._CONVENTIONAL, self._manifest_bytes(("a.json",)))],
+            ),
+            "two-reconciliations": self._graph(
+                [(self._HEAD, self._bytes(TASK, "A")), (self._SECOND, self._bytes(TASK, "B"))],
+                manifests=[(self._CONVENTIONAL, listing_both)],
+                reconciliations=[
+                    (self._RECON, self._recon_bytes("A", self._HEAD, ("B",))),
+                    (self._RECON, b"{\n"),
+                ],
+            ),
+        }
+
+    def test_order_of_presentation_is_not_an_input(self) -> None:
+        """Every permutation of the nodes of each collection gives the same decision.
+
+        The graphs repeat a path with different bodies, tasks and collections.
+        The comparison is the whole decision: E1, every E2 key and every E3 key.
+        """
+        seen = 0
+        for label, graph in self._order_graphs().items():
+            control = self._entries(graph)
+            records = graph["records"]
+            manifests = graph["manifests"]
+            reconciliations = graph["reconciliations"]
+            self.assertIsInstance(records, list)
+            self.assertIsInstance(manifests, list)
+            self.assertIsInstance(reconciliations, list)
+            failures: list[str] = []
+            for first, second, third in itertools.product(
+                itertools.permutations(records),  # type: ignore[arg-type]
+                itertools.permutations(manifests),  # type: ignore[arg-type]
+                itertools.permutations(reconciliations),  # type: ignore[arg-type]
+            ):
+                seen += 1
+                permuted = dict(graph)
+                permuted["records"] = list(first)
+                permuted["manifests"] = list(second)
+                permuted["reconciliations"] = list(third)
+                if self._entries(permuted) != control:
+                    failures.append(
+                        "/".join(str(records.index(item)) for item in first)  # type: ignore[attr-defined]
+                    )
+            with self.subTest(graph=label):
+                self.assertEqual([], failures[:6], label)
+        self.assertEqual(24 * 2 + 6 + 24 + 24 * 1 + 24 * 2 + 2 * 2, seen)
+
+    # The sixteen cells stay; the non-bytes cells of the same pairs keep the relation.
+
+    def test_non_bytes_cells_keep_the_severity_relation(self) -> None:
+        """Presence kept on the separated graph does not make the repeated node weaker.
+
+        For the pairs reconciliation/record and reconciliation/manifest with a
+        second body that is not bytes, the separated graph presents an
+        unlisted name in the manifest directory: E3 is ``MANIFEST_UNLISTED``.
+        The graph that repeats the node on the reconciliation path is not
+        ``PASS`` on E3 either. Both orders are covered.
+        """
+        helper = Repair1PrereviewTests
+        manifest_path = "reports/evidence/G0/MANIFEST.json"
+        seen = 0
+        for second in ("record", "manifest"):
+            for order in ("second-last", "second-first"):
+                seen += 1
+                shared = helper._shared_path(self, "reconciliation", second)  # type: ignore[arg-type]
+                own = helper._own_path(self, second)  # type: ignore[arg-type]
+                collision = helper._baseline_graph(self)  # type: ignore[arg-type]
+                separated = helper._baseline_graph(self)  # type: ignore[arg-type]
+                pair = [
+                    ("reconciliation", shared, helper._bytes(self, "reconciliation", "valid")),  # type: ignore[arg-type]
+                    (second, shared, "not-bytes"),
+                ]
+                apart = [
+                    ("reconciliation", shared, helper._bytes(self, "reconciliation", "valid")),  # type: ignore[arg-type]
+                    (second, own, "not-bytes"),
+                ]
+                if order == "second-first":
+                    pair.reverse()
+                    apart.reverse()
+                for kind, path, raw in pair:
+                    helper._place(self, collision, kind, path, raw)  # type: ignore[arg-type]
+                for kind, path, raw in apart:
+                    helper._place(self, separated, kind, path, raw)  # type: ignore[arg-type]
+                with self.subTest(second=second, order=order):
+                    alone = self._entries(separated)["E3"][manifest_path]  # type: ignore[index]
+                    self.assertIn("MANIFEST_UNLISTED", self._codes(alone), alone)
+                    self.assertEqual("FAIL", alone["status"], alone)
+                    repeated = self._entries(collision)["E3"][manifest_path]  # type: ignore[index]
+                    self.assertEqual("FAIL", repeated["status"], repeated)
+        self.assertEqual(4, seen)
 
 
 if __name__ == "__main__":
