@@ -91,8 +91,8 @@ Eighteen cells are added. The count in this commit is 51 + 18 = 69.
 | Cycle-0 tests that cycle 1 records as green stay | Same expectation; no test removed or loosened |
 | Drift byte-identical; sealed records not rewritten | `git diff` of the drift script is empty |
 | `vf004_schema_conformance` is not PASS | It stays `NOT_CORRECTED` |
-| One campaign on the final HEAD and one verification by a provider other than xAI | Verdict on the exact HEAD; the verifier is not started by the implementer |
-| One further repair cycle of VF-001, VF-002 and VF-003 of verdict `OCOR-DEV-REM-0068-1d1c987122cb-3`; no further cycle after a `NO_GO` of that cycle | One new request only |
+| One campaign on the final HEAD and one verification by Antigravity (Google) or, when Antigravity is unavailable, by the xAI reserve of CICLO-REM-0068 (2026-11-30), which declares its independence limit | Verdict on the exact HEAD; the verifier is not started by the implementer |
+| Repair cycles repeat until `GO` under CICLO-REM-0068 (2026-11-30); each cycle starts from the read-only analysis | No request on the number of cycles |
 
 The eighteen added cells are: the pure-function projection; `reports/evidence-archive` on E1; the same on E2; E2 `OUTSIDE_EVIDENCE`; `second.reconciliation.json` under evidence on E1; the same on E2; the execution-commit collision on E1; the same on E2; `AMBIGUOUS_IDENTITY` on E1; the same on E2; depth 11 accepted on E1, on E2, and on E3; depth 12 rejected on E1, on E2, and on E3; the foreign-record E3 case; E3 without the state file. That is eighteen. The cycle-1 VF-004 fixture proves class 12 and is not a nineteenth cell. Codes added to the closed set are `OUTSIDE_EVIDENCE` and `AMBIGUOUS_IDENTITY`. The other codes stay.
 
@@ -181,8 +181,8 @@ This commit is that contract commit. Its parent is `bb9986ce1b32bbad3c602650fd1a
 | The admission proof fails when the block is absent | The same proof as `OCOR-DEV-REM-0068-GUARD-ADMISSION (2026-11-27)` |
 | Drift byte-identical; sealed records not rewritten | `git diff` of the drift script is empty |
 | `vf004_schema_conformance` is not PASS | It stays `NOT_CORRECTED` |
-| One campaign on the final HEAD and one verification by a provider other than xAI | Verdict on the exact HEAD; the verifier is not started by the implementer |
-| One further repair cycle of VF-001, VF-002 and VF-003 of verdict `OCOR-DEV-REM-0068-1d1c987122cb-3`; no further cycle after a `NO_GO` of that cycle | One new request only |
+| One campaign on the final HEAD and one verification by Antigravity (Google) or, when Antigravity is unavailable, by the xAI reserve of CICLO-REM-0068 (2026-11-30), which declares its independence limit | Verdict on the exact HEAD; the verifier is not started by the implementer |
+| Repair cycles repeat until `GO` under CICLO-REM-0068 (2026-11-30); each cycle starts from the read-only analysis | No request on the number of cycles |
 
 ## Sequence
 
