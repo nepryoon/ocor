@@ -1133,7 +1133,7 @@
     "stdout_sha256": "6dcec10739bd73c80b0584c4d70813c4dc1e2e1d5c1dfc85cb4b39342e75730f",
     "tests": 2
   },
-  "repair_cycle": 3,
+  "repair_cycle": 4,
   "repair_cycle_1_campaign_input_digest_check": {
     "checked_inputs": 9,
     "checked_records": 1,
@@ -1181,7 +1181,10 @@
     "reports/evidence/G5/OCOR-DEV-0050.requalified-rem0066-repair1.json",
     "reports/evidence/G0/OCOR-DEV-0005.requalified-rem0066-repair2.json",
     "reports/evidence/G2/OCOR-DEV-0082.requalified-rem0066-repair2.json",
-    "reports/evidence/G5/OCOR-DEV-0050.requalified-rem0066-repair2.json"
+    "reports/evidence/G5/OCOR-DEV-0050.requalified-rem0066-repair2.json",
+    "reports/evidence/G0/OCOR-DEV-0005.requalified-rem0066-repair4.json",
+    "reports/evidence/G2/OCOR-DEV-0082.requalified-rem0066-repair4.json",
+    "reports/evidence/G5/OCOR-DEV-0050.requalified-rem0066-repair4.json"
   ],
   "residual_risks": [
     "The classifier and the fast-path subprocess runners do not catch OSError from a missing executable. The process then exits without selecting the state-only route. The reviewed tests lock the non-zero git status path and the command-status path.",
@@ -2463,7 +2466,7 @@
       }
     ]
   },
-  "status": "REPAIR_CYCLE_3_AWAITING_INDEPENDENT_VERIFICATION",
+  "status": "REPAIR_CYCLE_4_AWAITING_INDEPENDENT_VERIFICATION",
   "task_id": "OCOR-DEV-REM-0066",
   "historical_repair_cycle_before_cycle3": 2,
   "historical_status_before_cycle3": "REPAIR_CYCLE_2_AWAITING_INDEPENDENT_VERIFICATION",
@@ -2789,5 +2792,230 @@
     "stdout_path": "/home/luca/.ocor-codex/rem-0066/scans/digest-before-rebind-commit.out",
     "stdout_sha256": "86b04e922b482d8b83d775d4e2b43ec7a207ef94eb005535598f467d30d50bdf",
     "note": "Run while HEAD was the pre-campaign evidence commit. The payload names that HEAD. This commit cannot name itself. A re-run after this commit stays PASS and puts the new HEAD in the payload, so the stdout hash differs. The two rebound inputs are the fence validator and its route tests; their blobs are identical at ceae874 and at 77f6389a."
+  },
+  "historical_repair_cycle_before_cycle4": 3,
+  "historical_status_before_cycle4": "REPAIR_CYCLE_3_AWAITING_INDEPENDENT_VERIFICATION",
+  "cycle4_implementer": {
+    "agent": "Grok Build",
+    "model": "grok-4.7",
+    "provider": "xAI",
+    "scope": "OCOR-DEV-REM-0066 repair cycle 4, option 1 of REM-0066-CYCLE3-NO-GO, read with points 4a-4d"
+  },
+  "preventive_review_b359b603efe8": {
+    "advisory_findings": 1,
+    "blocking_findings": 1,
+    "created_at": "2026-11-22T20:52:46Z",
+    "decision": "REM-0066-CYCLE3-NO-GO (2026-11-24) option 1",
+    "finding_ids": [
+      {
+        "id": "P1",
+        "severity": "blocking"
+      },
+      {
+        "id": "P2",
+        "severity": "advisory"
+      }
+    ],
+    "note": "Cited, not replaced. preventive_review stays the repair1 review OCOR-DEV-REM-0066-b5526837cbc8-pre. No second preventive review of the parser change. This review is not an input of independent verification. Finding text is not copied.",
+    "outcome_path": "/home/luca/.ocor-codex/prereviews/OCOR-DEV-REM-0066-b359b603efe8-pre.json",
+    "outcome_sha256": "d672dcbbbea84f0f12463b02397378373bd1c4c1f3456c4a4f8f5bb22af20429",
+    "request_id": "OCOR-DEV-REM-0066-b359b603efe8-pre",
+    "result": "BLOCKING_FINDINGS",
+    "reviewed_head": "b359b603efe8174a78a18c9e332898200c7ec2f2",
+    "reviewer": {
+      "agent": "Cursor",
+      "model": "cursor-grok-4.6-xhigh",
+      "provider": "xAI"
+    }
+  },
+  "cycle4_pre_campaign_gate": {
+    "base": "08962c3c7eaa353f76bd452d8aecaa25a962878f",
+    "decision": "PRE-CAMPAIGN-GATE (2026-10-26)",
+    "failed_steps": 0,
+    "gates_path": "/home/luca/.ocor-codex/rem-0066/gate/gates-749f14613569/gates.json",
+    "gates_sha256": "597797fc4f81213224c512d32a26cc9ea5879fc75461947ed9d8f74ec9543dd4",
+    "head": "749f14613569f38f51702f7a660d6839778ce15b",
+    "log_path": "/home/luca/.ocor-codex/rem-0066/gate/pregate-749f14613569.log",
+    "log_sha256": "8b2e3e0e8875fb338d08b622b778795a59ba497fe57c8017749742906deb8f57",
+    "not_executed": [
+      "mandatory-gates",
+      "integration-postgresql",
+      "qualifying-campaign-shards",
+      "fuseki-actions-cache",
+      "conditional-0049-aggregator",
+      "auto-merge"
+    ],
+    "pregate_exit": 0,
+    "started_at": "2026-12-02T12:43:59Z",
+    "status": "PASS",
+    "steps": 53,
+    "steps_duration_seconds": 423.107,
+    "steps_failed": 0
+  },
+  "cycle4_p2_scans": {
+    "binding": "These scans are the VF-002 binding for the campaign SHA. Historical cell_scan, path_inventory and roles_scan that cite ceae874eb2d0ca4076becb11b2e7abb265e9e29d are unchanged.",
+    "cell": {
+      "command": "python3 /home/luca/.ocor-codex/rem-0066/scans/scan_cell.py",
+      "exit_code": 0,
+      "status": "PASS",
+      "stdout_path": "/home/luca/.ocor-codex/rem-0066/gate/scan-749f14613569f38f51702f7a660d6839778ce15b/cell.stdout",
+      "stdout_sha256": "d41b9efd7502895149f527fe81b92bfb6da80a899190f84e8158ca4e899d5bf6"
+    },
+    "directory": "/home/luca/.ocor-codex/rem-0066/gate/scan-749f14613569f38f51702f7a660d6839778ce15b",
+    "meta_path": "/home/luca/.ocor-codex/rem-0066/gate/scan-749f14613569f38f51702f7a660d6839778ce15b/meta.txt",
+    "meta_sha256": "130d8a74e613a0e1e9e000ea1a64a852902d713c9bbe368907668bb664b83e4f",
+    "note": "The scanner stdout does not print scanned_head. scanned_head is the checkout HEAD recorded in meta.txt. The stdout bytes of this run match the historical scan hashes because the assurance record and the scanned code were unchanged; the binding directory and scanned_head are this run.",
+    "path": {
+      "command": "python3 /home/luca/.ocor-codex/rem-0066/scans/scan_path.py",
+      "exit_code": 0,
+      "status": "PASS",
+      "stdout_path": "/home/luca/.ocor-codex/rem-0066/gate/scan-749f14613569f38f51702f7a660d6839778ce15b/path.stdout",
+      "stdout_sha256": "e1ddce86c00d17ce522ca6c906910846ec2c6b56ae443ad09000c2e2eed096df"
+    },
+    "roles": {
+      "command": "python3 /home/luca/.ocor-codex/rem-0066/scans/scan_roles.py",
+      "exit_code": 0,
+      "status": "PASS",
+      "stdout_path": "/home/luca/.ocor-codex/rem-0066/gate/scan-749f14613569f38f51702f7a660d6839778ce15b/roles.stdout",
+      "stdout_sha256": "9686e512f44d42e5b9e642855e985d5f96b76c266835188a742971d1868016e0"
+    },
+    "scanned_head": "749f14613569f38f51702f7a660d6839778ce15b",
+    "started_at": "2026-12-02T12:51:49Z",
+    "stdout_matches_historical_citation": {
+      "cell": true,
+      "path": true,
+      "roles": true
+    }
+  },
+  "pull_budget_cycle4": {
+    "campaign_checked_at": "2026-12-02T12:51:49Z",
+    "campaign_note_path": "/home/luca/.ocor-codex/rem-0066/campaign-749f14613569/pull-budget-before-full.txt",
+    "campaign_note_sha256": "0be94c13461bf6d48d2666f74515759c738e047ba6a626b4dda388003b99a322",
+    "campaign_remaining": "100;w=3600",
+    "campaign_threshold": 95,
+    "decision": "PULL-BUDGET-CORSIE-SOGLIE (2026-11-15)",
+    "distinct_checked_at": "2026-12-02T13:23:26Z",
+    "distinct_note_path": "/home/luca/.ocor-codex/rem-0066/campaign-749f14613569/pull-budget-before-distinct.txt",
+    "distinct_note_sha256": "5473b407d43922044c7ce35c6f36ffed6aba5955cf6233b43b381c4b7f4b253c",
+    "distinct_remaining": "100;w=3600",
+    "distinct_threshold": 50,
+    "method": "Anonymous token from https://auth.docker.io/token?service=registry.docker.io&scope=repository:ratelimitpreview/test:pull, then HEAD https://registry-1.docker.io/v2/ratelimitpreview/test/manifests/latest. No login.",
+    "ratelimit_limit": "100;w=3600",
+    "wait": "none"
+  },
+  "full_campaign_cycle4": {
+    "admission_level": "FOUR_LANE",
+    "campaign_id": "749f14613569-1796215928",
+    "collection_sha256": "f382c46eadf64628aeece441309a87d632ef1094c4f8ab8df8cfb8f9adbceb5a",
+    "command": "ocor-runtime/.venv/bin/python -u scripts/run_local_lane_campaign.py --execute /home/luca/.ocor-codex/rem-0066/campaign-749f14613569/full --expected-head 749f14613569f38f51702f7a660d6839778ce15b --tool-bin /home/luca/.ocor-codex/impl-env/rem-0063/bin",
+    "counts": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 5826
+    },
+    "duration_seconds": 1862.551,
+    "head": "749f14613569f38f51702f7a660d6839778ce15b",
+    "host_residue": {
+      "containers": [],
+      "networks": [],
+      "root_image": false,
+      "volumes": []
+    },
+    "lanes": [
+      1,
+      1854,
+      2436,
+      1535
+    ],
+    "lanes_run": 4,
+    "lane_status": [
+      "PASS",
+      "PASS",
+      "PASS",
+      "PASS"
+    ],
+    "memory_mode": "FOUR_LANE",
+    "mode": "FOUR_LANE",
+    "power_end": "MAINS 2026-12-02T13:23:11Z",
+    "power_start": "MAINS 2026-12-02T12:52:09Z",
+    "qualifying_scope": true,
+    "result_path": "/home/luca/.ocor-codex/rem-0066/campaign-749f14613569/full/campaign_result.json",
+    "result_sha256": "82eb13e4458cfc0bed9f7f050ee9e3e7596fbc591150228f63bd380e48388439",
+    "selection_scope": "FULL_SUITE",
+    "started_at": "2026-12-02T12:52:08Z",
+    "status": "PASS",
+    "teardown": "four lanes PASS",
+    "union_executed": 5826
+  },
+  "distinct_check_cycle4": {
+    "campaign_id": "749f14613569-1796217820",
+    "collection_sha256": "bfc1bc48d740d67ea9bdc43d0aed518ffa6cf6e7e6d92ad65322ed03e28196a5",
+    "command": "ocor-runtime/.venv/bin/python -u scripts/run_local_lane_campaign.py --execute /home/luca/.ocor-codex/rem-0066/campaign-749f14613569/distinct --expected-head 749f14613569f38f51702f7a660d6839778ce15b --tool-bin /home/luca/.ocor-codex/impl-env/rem-0063/bin --select tests/tasks/test_ocor_dev_0048.py --select tests/tasks/test_ocor_dev_0005.py --select tests/tasks/test_ocor_dev_0050.py --select tests/tasks/test_ocor_dev_0082.py",
+    "counts": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 410
+    },
+    "duration_seconds": 370.777,
+    "head": "749f14613569f38f51702f7a660d6839778ce15b",
+    "host_residue": {
+      "containers": [],
+      "networks": [],
+      "root_image": false,
+      "volumes": []
+    },
+    "lanes": [
+      196,
+      198,
+      10,
+      6
+    ],
+    "lanes_run": 4,
+    "lane_status": [
+      "PASS",
+      "PASS",
+      "PASS",
+      "PASS"
+    ],
+    "mode": "FOUR_LANE",
+    "power_end": "MAINS 2026-12-02T13:29:50Z",
+    "power_start": "MAINS 2026-12-02T13:23:40Z",
+    "qualifying_scope": false,
+    "result_path": "/home/luca/.ocor-codex/rem-0066/campaign-749f14613569/distinct/campaign_result.json",
+    "result_sha256": "f3622bc9a9d0664a299b8142cbe9a1737cb579fbd1e8214331e9904669991021",
+    "selection": [
+      "tests/tasks/test_ocor_dev_0048.py",
+      "tests/tasks/test_ocor_dev_0005.py",
+      "tests/tasks/test_ocor_dev_0050.py",
+      "tests/tasks/test_ocor_dev_0082.py"
+    ],
+    "selection_scope": "EXPLICIT_NON_QUALIFYING",
+    "started_at": "2026-12-02T13:23:39Z",
+    "status": "PASS",
+    "teardown": "four lanes PASS"
+  },
+  "cycle4_repair4_input_digest_check": {
+    "captured_head": "749f14613569f38f51702f7a660d6839778ce15b",
+    "checked_inputs": 408,
+    "checked_records": 3,
+    "command": "ocor-runtime/.venv/bin/python scripts/check_execution_commit_inputs.py --root . --execution-commit 87f25f30ecfce37ee6406d49d0cd2951d045893d --record reports/evidence/G0/OCOR-DEV-0005.requalified-rem0066-repair4.json --record reports/evidence/G5/OCOR-DEV-0050.requalified-rem0066-repair4.json --record reports/evidence/G2/OCOR-DEV-0082.requalified-rem0066-repair4.json",
+    "execution_commit": "87f25f30ecfce37ee6406d49d0cd2951d045893d",
+    "exit_code": 0,
+    "findings": [],
+    "note": "Captured while HEAD was 749f14613569f38f51702f7a660d6839778ce15b, before this registration field existed. The payload names that head. A re-run after this commit stays PASS when the input bytes are unchanged and includes the new HEAD, so the stdout hash differs. This check does not transfer the four-lane campaign.",
+    "result": "PASS",
+    "stdout_path": "/home/luca/.ocor-codex/rem-0066/campaign-749f14613569/digest-repair4-749f1461.out",
+    "stdout_sha256": "d00a2b5fec16972b10826dfcadc06128527c59996acf07f076dd6e57ac78a20d"
+  },
+  "cycle4_limits": {
+    "claims": "E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC and Production NO-GO",
+    "cycle3_vf003": "CITED, not PASS",
+    "merge_before_go_for_evidence_seal": false,
+    "no_cycle_5_after_cycle4_no_go": true,
+    "no_second_preventive_review": true,
+    "rem_0060_not_started": true,
+    "vf004_schema_conformance": "NOT_CORRECTED"
   }
 }
