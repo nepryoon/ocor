@@ -3,11 +3,13 @@
   "baseline_commit": "e7679d6fecdfb14785807c56d6a876855485f82a",
   "blocker_manifest": {
     "path": "reports/development/EXECUTION_STATE.json",
-    "sha256": "ec5e27836dfefb502235358f5d287c593ca5a5a5c46a07358249dbee9d2c542c",
-    "sha256_before_gate_insertion": "131adb9b9be0851e84109560d7ba66198f2385f7820ac26f97a09431802b8c6b"
+    "sha256": "6bc93014e72b8e93ddf93b1fe08059753f18f0d0126f07ae5e00827d4ba3ec0f",
+    "sha256_before_gate_insertion": "9e35c3846401af1e83388a1a8efa70748ee1ccdba73e1725a6f5449e531f44ae"
   },
   "blocking_tasks": [
-    "OCOR-DEV-REM-0068"
+    "ciclo 4 di OCOR-DEV-REM-0066",
+    "unita che cambia scripts/validate_ocor_development_plan.py",
+    "unita che cambia reports/tests/test_kind_teardown_observation.py"
   ],
   "claims": {
     "E1": 0,
@@ -223,6 +225,9 @@
   ],
   "historical_blocking_tasks_before_rem0068_guard_admission": [
     "OCOR-DEV-REM-0066"
+  ],
+  "historical_blocking_tasks_before_rem0068_seal_integration": [
+    "OCOR-DEV-REM-0068"
   ],
   "historical_blocking_tasks_before_terminal_blocked_20261123": [
     "OCOR-DEV-REM-0063",
@@ -480,6 +485,16 @@
     "note": "Contratto pubblicato. Revisione preventiva OCOR-DEV-REM-0068-6c52de0657a6-pre richiesta. Nessun branch di codice finche FUSEKI-ARCHIVE-COPY-20261123 non e su origin/main.",
     "phase": "DESIGN_REVIEW_REQUESTED",
     "status": "READY",
+    "task_id": "OCOR-DEV-REM-0068"
+  },
+  "historical_in_progress_unit_before_rem0068_seal_integration": {
+    "branch": "governed/ocor-dev-rem-0068-current-head",
+    "head": "d20daec89eb4e1171add0ae689371f31483bbc11",
+    "note": "Ciclo assegnato 2 di CICLO-REM-0068 (2026-11-30). Opzione 1 di OCOR-DEV-REM-0068-E1-UNREADABLE-STATE applicata. In attesa del verdetto.",
+    "phase": "REM0068_ASSIGNED_CYCLE2_VERIFICATION_REQUESTED",
+    "repair_cycle": 6,
+    "request_id": "OCOR-DEV-REM-0068-d20daec89eb4-6",
+    "status": "VERIFICATION_REQUESTED",
     "task_id": "OCOR-DEV-REM-0068"
   },
   "historical_in_progress_unit_before_rem0069_contract": {
@@ -899,6 +914,7 @@
   "historical_minimal_unblock_action_before_rem0068_repair1_option1_readme": "Nessun blocco esterno. Il passo eseguibile sono le righe 95 e 185 del README di OCOR-DEV-REM-0068, se registrano ancora il limite precedente.",
   "historical_minimal_unblock_action_before_rem0068_repair1_option1_verify": "Nessun blocco esterno. La revisione preventiva OCOR-DEV-REM-0068-a09cfc7222a5-pre e richiesta e non la avvia l'implementatore.",
   "historical_minimal_unblock_action_before_rem0068_review_disposition": "Riprendere OCOR-DEV-REM-0068 dopo la revisione preventiva OCOR-DEV-REM-0068-6c52de0657a6-pre. Il PO decide ancora FUSEKI-ARCHIVE-COPY-20261123-CYCLE3-NO-GO. Nessun branch di codice finche quel change set non e su origin/main.",
+  "historical_minimal_unblock_action_before_rem0068_seal_integration": "Nessuna azione di sblocco: il lavoro prosegue con il verdetto della richiesta OCOR-DEV-REM-0068-d20daec89eb4-6.",
   "historical_minimal_unblock_action_before_rem0069_contract": "Registrare la disposition di FUSEKI-ARCHIVE-COPY-20261123-CYCLE3-NO-GO (2026-11-24), opzione 1, e scrivere il contratto dell'unita nuova prima di ogni codice. Nessun commit sopra 24633cc9d4c49749bd33a386020fe0d9f6cf5174.",
   "historical_minimal_unblock_action_before_rem0069_cycle1": "Una sezione del preambolo che adotta un'opzione di OCOR-DEV-REM-0068-CURRENT-HEAD-READING (branch governed/decision-request-ocor-dev-rem-0068-current-head-reading, commit 287c6a9f29b5123320185f579439b1dc95684b75, sha256 17e9c2e73dc44f516d95fd8f55b5294419ea58c48cbdba8541092872e56202f6) oppure di OCOR-DEV-REM-0069-NO-GO (branch governed/decision-request-ocor-dev-rem-0069-nogo, commit a0d180df67d99175e522949089b9d507b9e2a1a8, sha256 3275ead78b56ae10677350368227efe1a510c3f443e69863a43f6ec65b0041a9). Senza quella sezione non si applica alcuna opzione.",
   "historical_minimal_unblock_action_before_rem0069_cycle1_nogo": "La verifica indipendente del ciclo 1 la lancia il loop, non l'implementatore, sull'HEAD 86a8a2b5a6c14334a773fdd139ae986c373ef308. OCOR-DEV-REM-0068-CURRENT-HEAD-READING resta riservata al PO: branch governed/decision-request-ocor-dev-rem-0068-current-head-reading, commit 287c6a9f29b5123320185f579439b1dc95684b75, sha256 17e9c2e73dc44f516d95fd8f55b5294419ea58c48cbdba8541092872e56202f6.",
@@ -975,6 +991,7 @@
   "historical_next_executable_action_before_rem0068_repair1_option1_readme": "Opzione 1 di OCOR-DEV-REM-0068-REPAIR1-NO-GO (2026-11-30) adottata. Decisa per conto del PO, modello claude-fable-5-2, effort max. Il GREEN e 859094d80fb0346c826b13e10b573565342a9963 sopra df67bcbb29e401f145981b3f3adc9cd56c403c91, solo in scripts/validate_current_evidence_head.py. Nessuna attesa verde e stata riscritta. Il passo successivo, se le righe lo richiedono ancora, e un commit separato che cambia solo le righe 95 e 185 di reports/assurance/OCOR-DEV-REM-0068-RCCAD/README.md, cosi che registrino lo stesso limite: un solo ulteriore ciclo di VF-001, VF-002 e VF-003 del verdetto OCOR-DEV-REM-0068-c48294df6100-1; dopo un NO_GO di quel ciclo non c'e un altro ciclo e si apre una sola nuova richiesta. Non si avvia la revisione preventiva. Non si scrive verify_request.json. Non si apre la pull request del candidato. Non si avvia OCOR-DEV-REM-0060. Non si apre EVIDENCE-INPUTS-AND-RETENTION. Il ciclo 4 di OCOR-DEV-REM-0066 resta fermo. vf004_schema_conformance resta NOT_CORRECTED e non e PASS. Il VF-007 del verdetto di riprogettazione non e PASS e non e un finding del verdetto OCOR-DEV-REM-0068-c48294df6100-1. La campagna b9c07e05943d-1795980871 non si trasferisce. La campagna 8cce7588101cd988101ffd1edbd9358eb2dd1710 non si trasferisce. I modi 0o400 e 0o600 di test_vf001_permission_modes_do_not_pass non sono una regressione del GREEN: falliscono anche su df67bcbb nel kernel 7.0.0-44-generic, perche os.walk elenca la directory senza errore. Non si correggono in questa opzione. Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
   "historical_next_executable_action_before_rem0068_repair1_option1_verify": "Riprendere OCOR-DEV-REM-0068 dopo la revisione preventiva OCOR-DEV-REM-0068-a09cfc7222a5-pre. Leggere ~/.ocor-codex/prereviews/OCOR-DEV-REM-0068-a09cfc7222a5-pre.json. Con BLOCKING_FINDINGS correggere ogni finding bloccante con un commit nuovo, RED prima del GREEN, oppure contestarlo con una prova riproducibile. I finding consultivi si valutano e si registrano. Con SKIPPED si prosegue e si registra il motivo. La revisione preventiva non si ripete. Poi PRE-CAMPAIGN-GATE sull'HEAD finale, la campagna a quattro corsie e il controllo distinto, quindi verify_request.json. L'implementatore non avvia il revisore. Non si apre la pull request del candidato e non lo si mergia prima di quella campagna. Non si avvia OCOR-DEV-REM-0060. Non si apre EVIDENCE-INPUTS-AND-RETENTION. Il ciclo 4 di OCOR-DEV-REM-0066 resta fermo. vf004_schema_conformance resta NOT_CORRECTED e non e PASS. Il VF-007 del verdetto di riprogettazione non e PASS e non e un finding del verdetto OCOR-DEV-REM-0068-c48294df6100-1. Le campagne b9c07e05943d-1795980871 e 8cce7588101cd988101ffd1edbd9358eb2dd1710 non si trasferiscono. Questo e il solo ciclo ulteriore di VF-001, VF-002 e VF-003 autorizzato da OCOR-DEV-REM-0068-REPAIR1-NO-GO (2026-11-30) opzione 1. Dopo un NO_GO di quel ciclo non c'e un altro ciclo e si apre una sola richiesta nuova. Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
   "historical_next_executable_action_before_rem0068_review_disposition": "Il confronto del contratto OCOR-DEV-REM-0067 a 1ac9d2846624b55b5472d4d91d10104098ef3f99 con i punti 2a e 2b di REM-0066-CYCLE3-NO-GO (2026-11-24) e con il finding bloccante della revisione su 88d526421d77cbe8db4f1a1546b41dcb929a7156 e chiuso. I punti 2a e 2b appartengono all'unita del punto 4 di CONFINE-G6 (2026-11-20), non a OCOR-DEV-REM-0067. Il finding bloccante E4-absent e chiuso in 1ac9d2846624b55b5472d4d91d10104098ef3f99, che non chiede una seconda revisione. Il contratto OCOR-DEV-REM-0068 e pubblicato su governed/ocor-dev-rem-0068-current-head-contract all'HEAD 6c52de0657a62b5dd0053a7fd88b6e20fe1400ca, base 618e72c00f994e8ea8899914548cc38743aa4569. prereview_request.json e OCOR-DEV-REM-0068-6c52de0657a6-pre. La prossima unita riprende OCOR-DEV-REM-0068 dopo la revisione preventiva OCOR-DEV-REM-0068-6c52de0657a6-pre. Nessun branch di codice di OCOR-DEV-REM-0068 e di OCOR-DEV-REM-0067 finche FUSEKI-ARCHIVE-COPY-20261123 non e su origin/main. Nessuna campagna qualificante. Il verdetto FUSEKI-ARCHIVE-COPY-20261123-24633cc9d4c4-3 resta NO_GO su 24633cc9d4c49749bd33a386020fe0d9f6cf5174. Non c'e un ciclo 4. La richiesta FUSEKI-ARCHIVE-COPY-20261123-CYCLE3-NO-GO resta aperta su f68d7493607c977c1598abd682ef498dd33a050b e la decide il PO di persona. REM-0066-CYCLE3-NO-GO (2026-11-24) resta decisa: opzione 3 e, dopo l'integrazione di OCOR-DEV-REM-0068, opzione 1. Il candidato 3b2ee600ee5d9e3055e3d916628d958635fefff3 non si modifica e non si mergia. Non si rilanciano i run 45139159711, 45139159581, 45139159701, 45116784337 e 45147805219. Non si tocca la PR #722 ne 7b0b90ee79bdae51b22365faca2a54159502a44f. Non si apre un repair_cycle 14. Non si avvia OCOR-DEV-REM-0060. Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
+  "historical_next_executable_action_before_rem0068_seal_integration": "Attendere il verdetto della richiesta di verifica OCOR-DEV-REM-0068-d20daec89eb4-6 (repair_cycle 6, HEAD d20daec89eb4e1171add0ae689371f31483bbc11, base 23e6b62c36627de91cb85329b9a1164f3219cd53, branch governed/ocor-dev-rem-0068-current-head). La richiesta e in /home/luca/.ocor-codex/verify_request.json; il verifier lo avvia il loop, mai l'implementatore: Antigravity (Google) oppure, alle condizioni di CICLO-REM-0068 (2026-11-30), la riserva xAI che dichiara il limite d'indipendenza. Per la campagna del verifier la richiesta nomina una directory nuova sotto /var/tmp, su ext4, con le misure della quota di /tmp. Con GO_FOR_EVIDENCE_SEAL: sigillo, pull request del candidato, check obbligatori sull'HEAD esatto, merge e state sync, con la rimisura su origin/main che il contratto chiede. Con NO_GO: registrare il verdetto e chiudere l'iterazione; il loop avvia una nuova analisi, senza richiesta sul numero dei cicli. In questa iterazione: esito OCOR-DEV-REM-0068-1dc956b71ccd-pre BLOCKING_FINDINGS con sei bloccanti, tutti con disposizione; opzione 1 di OCOR-DEV-REM-0068-E1-UNREADABLE-STATE (2026-12-01) applicata; commit di esecuzione 9fe849e25dc2d3746419df8251df4b72de3c1a2e; record allineato d598ad1251b4c21c28d42ca6eb2d6d486be3e0c8; PRE-CAMPAIGN-GATE e una campagna a quattro corsie su quell'HEAD; registrazione d20daec89eb4e1171add0ae689371f31483bbc11. La revisione preventiva non si ripete. Non si apre la pull request del candidato prima di GO_FOR_EVIDENCE_SEAL. Non si avvia OCOR-DEV-REM-0060. Non si apre EVIDENCE-INPUTS-AND-RETENTION. Il ciclo 4 di OCOR-DEV-REM-0066 resta fermo. vf004_schema_conformance resta NOT_CORRECTED e non e PASS. Il VF-007 del verdetto di riprogettazione non e PASS. Le campagne precedenti e il tentativo diagnostico del verifier non si trasferiscono. Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
   "historical_next_executable_action_before_rem0069_contract": "La revisione preventiva OCOR-DEV-REM-0068-6c52de0657a6-pre e BLOCKING_FINDINGS, sha256 e959a0de2fb2ab1297d2bd16218b51ceb91c33d5af163f8611df4020664c4b95, due finding bloccanti e zero consultivi. Revisore Cursor CLI, cursor-grok-4.6-xhigh, xAI, di riserva. Implementatore del contratto: Grok Build, grok-4.7, xAI. Stesso fornitore, generazione Grok diversa. I due finding sono chiusi nel commit 67dbe992441d4bacf7d0c769977cc04ce47a0f60 sul branch governed/ocor-dev-rem-0068-current-head-contract. Non si chiede una seconda revisione: PRE-CAMPAIGN-REVIEW (2026-10-26) punto 3 e CONFINE-G6 (2026-11-20) punto 4. La testa che resta non e nominata in supersedes. I file di riconciliazione non hanno task_id e stanno fuori da reports/evidence. Nessun branch di codice di OCOR-DEV-REM-0068 finche l'unita che sostituisce FUSEKI-ARCHIVE-COPY-20261123 non e su origin/main. Nessuna campagna qualificante di OCOR-DEV-REM-0068. FUSEKI-ARCHIVE-COPY-20261123-CYCLE3-NO-GO (2026-11-24) e nel preambolo con l'opzione 1, file sha256 0cc2971920a204c130c5e8be6a09f04362202b03d5ce845fda4c15084dbfb9f5 al commit f68d7493607c977c1598abd682ef498dd33a050b. Questa iterazione non registra la disposition e non applica l'opzione. La prossima unita registra la disposition e scrive il contratto dell'unita nuova prima di ogni codice. Il candidato 24633cc9d4c49749bd33a386020fe0d9f6cf5174 non si modifica e non si mergia. Non c'e un ciclo 4. VF-004 non e PASS. Il candidato 3b2ee600ee5d9e3055e3d916628d958635fefff3 non si modifica e non si mergia. Non si rilanciano i run 45139159711, 45139159581, 45139159701, 45116784337 e 45147805219. Non si tocca la PR #722 ne 7b0b90ee79bdae51b22365faca2a54159502a44f. Non si apre un repair_cycle 14. Non si avvia OCOR-DEV-REM-0060. Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
   "historical_next_executable_action_before_rem0069_cycle1": "Seconda rilettura di PREAMBLE-RECHECK-BEFORE-STOP (2026-11-08) il 2026-11-24T18:03:26Z. Preambolo /home/luca/.ocor-codex/openhands_preamble.md sha256 4ed08744950df748a7de844df8645f393709a554b8a1f68c68a66e8c06eeb178, 623962 byte, 3896 newline, 241 sezioni. Ultima sezione FUSEKI-ARCHIVE-COPY-20261123-CYCLE3-NO-GO (2026-11-24). Esito SECTION_ABSENT per OCOR-DEV-REM-0068-CURRENT-HEAD-READING (commit 287c6a9f29b5123320185f579439b1dc95684b75, sha256 17e9c2e73dc44f516d95fd8f55b5294419ea58c48cbdba8541092872e56202f6) e per OCOR-DEV-REM-0069-NO-GO (commit a0d180df67d99175e522949089b9d507b9e2a1a8, sha256 3275ead78b56ae10677350368227efe1a510c3f443e69863a43f6ec65b0041a9). File di iterazione /home/luca/.ocor-codex/logs/20261124T185200-implementer-task-grok.md sha256 dbf2c9c5ed6b0b5eff266d3bc7fef3597845b57cf93390a48fe544642870cd42. Nessuna opzione e applicata. La conferma di TERMINAL_BLOCKED del 2026-11-24T15:40:45Z e la rilettura del 2026-11-24T17:49:47Z restano. Non resta lavoro eseguibile. Non si modifica e non si mergia 38e15d2cb3379aecd62e2a7e4c20b5888e4ecae5, ne 24633cc9d4c49749bd33a386020fe0d9f6cf5174, ne 3b2ee600ee5d9e3055e3d916628d958635fefff3. Nessun branch di codice di OCOR-DEV-REM-0068. Nessuna campagna qualificante. Non si avvia OCOR-DEV-REM-0060. Non si apre un repair_cycle 14. Non si rilanciano i run 45139159711, 45139159581, 45139159701, 45116784337 e 45147805219. Non si tocca la PR #722 ne 7b0b90ee79bdae51b22365faca2a54159502a44f. Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
   "historical_next_executable_action_before_rem0069_cycle1_nogo": "Verifica indipendente di OCOR-DEV-REM-0069, ciclo di riparazione 1, HEAD 86a8a2b5a6c14334a773fdd139ae986c373ef308, branch governed/ocor-dev-rem-0069-fuseki-archive-copy, richiesta OCOR-DEV-REM-0069-86a8a2b5a6c1-1. Il verifier non e xAI e non lo avvia l'implementatore. Nessuna pull request del candidato prima di GO_FOR_EVIDENCE_SEAL. OCOR-DEV-REM-0068-CURRENT-HEAD-READING resta aperta e non ha branch di codice finche OCOR-DEV-REM-0069 non e su origin/main. Non si modifica ne si mergia 24633cc9d4c49749bd33a386020fe0d9f6cf5174 ne 3b2ee600ee5d9e3055e3d916628d958635fefff3. Non si avvia OCOR-DEV-REM-0060. Non si apre un repair_cycle 14. Non si rilanciano i run 45139159711, 45139159581, 45139159701, 45116784337 e 45147805219. Non si tocca la PR #722 ne 7b0b90ee79bdae51b22365faca2a54159502a44f. Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
@@ -1065,6 +1082,7 @@
   "historical_next_task_before_rem0068_repair1_option1_prereview": "Scrivere prereview_request.json per OCOR-DEV-REM-0068-a09cfc7222a5-pre dopo PRE-CAMPAIGN-GATE sull'HEAD a09cfc7222a59758a80ec332a9a658321f736088. L'implementatore non avvia il revisore.",
   "historical_next_task_before_rem0068_repair1_option1_readme": "Se servono, le sole righe 95 e 185 di reports/assurance/OCOR-DEV-REM-0068-RCCAD/README.md, in un commit separato sopra 859094d80fb0346c826b13e10b573565342a9963.",
   "historical_next_task_before_rem0068_repair1_option1_verify": "Riprendere OCOR-DEV-REM-0068 dopo la revisione preventiva OCOR-DEV-REM-0068-a09cfc7222a5-pre. L'implementatore non avvia il revisore.",
+  "historical_next_task_before_rem0068_seal_integration": "Verdetto di OCOR-DEV-REM-0068-d20daec89eb4-6. Non si apre la pull request del candidato prima di GO_FOR_EVIDENCE_SEAL. Nessuna altra unita puo partire.",
   "historical_next_task_before_rem0069_seal": "OCOR-DEV-REM-0069-INVENTORY-NO-GO (2026-11-26) opzione 2 \u00e8 applicata, decisa dal PO di persona, sezione scritta a mano. Due commit sul branch governed/ocor-dev-rem-0069-fuseki-archive-copy: 7976e39148bae5f41461a834b0f117a9e6a3563f, parent acac33abc2be6be9af419b61e9216d18fe14563e, solo il README; 64f3b41f4e1a6fd4424707ecb2072708d00fce7b, parent il primo, solo il record dell'unit\u00e0. Disposition 2c0d44283ac0b9b2a51e117e88eedc30571b69f4, sha256 b1fa82c66cb4d7c7ec7600e7caa9ef3da4397d507747bbc215e47e39a44a2d27. Il testo sopra ## Disposition, esclusa la riga di stato, resta il commit 3ff7e77b46d09838213b82936b961e501443f34c, sha256 074a16ce03384f9eae39594605736684b2350d9de56aaf290df0a90085f6a213. Nessuna campagna nuova: la prova di comportamento resta eaae5f0de47c-1795613672, campaign_result.json sha256 9ba50b61daffc27fe28e12d44ee12e89ab1d4d41c8b8e47fd71e3eb4713d321a. VF-004 resta NOT_CORRECTED e non \u00e8 PASS. I blob restano debf96c90a7ea6ffd89b0c10c92c93ed985d6ded e dee2ca8813565043b20798a634743edcf0fd5f20. Il loop avvia la verifica indipendente OCOR-DEV-REM-0069-64f3b41f4e1a-1 sull'HEAD esatto 64f3b41f4e1a6fd4424707ecb2072708d00fce7b. Il verifier \u00e8 di un fornitore diverso da xAI e non lo avvia l'implementatore. Nessuna pull request del candidato e nessun merge prima di GO_FOR_EVIDENCE_SEAL. Con un nuovo NO_GO non c'\u00e8 un altro ciclo: una sola richiesta nuova. Non si tocca la PR #722 n\u00e9 il commit 7b0b90ee79bdae51b22365faca2a54159502a44f. Non si apre un repair_cycle 14. Non si avvia OCOR-DEV-REM-0060. I candidati 24633cc9d4c49749bd33a386020fe0d9f6cf5174 e 3b2ee600ee5d9e3055e3d916628d958635fefff3 non si modificano e non si mergiano. Non si rilanciano i run 45139159711, 45139159581, 45139159701, 45116784337 e 45147805219. Il launcher resta 69c3877caf58f82ebf4ea9e6e39df6560ad1ff8b. Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
   "historical_open_decision_request_before_rem0068_ciclo1_prereview_request": {
     "commit": "3e30f225f54d8b207550ec02c5a175fa79598302",
@@ -1146,6 +1164,14 @@
     "sha256": "f2c6593a6bfb7951ff2476680613264fde2b1d07b536a2c2e074ecb36c18d84b",
     "status": "DECIDED_BY_PO"
   },
+  "historical_open_decision_request_before_rem0068_seal_integration": {
+    "commit": "885b12882b7658029fb8ff99d0402a6d8c3438aa",
+    "id": "OCOR-DEV-REM-0068-E1-UNREADABLE-STATE",
+    "path": "reports/development/decision_requests/OCOR-DEV-REM-0068-E1-UNREADABLE-STATE.md",
+    "pr": null,
+    "sha256": "2ae6667e4420e47fb86888c5065cf921a9c2a88fccc74b6dbf8a3f26fc3b255c",
+    "status": "DECIDED_BY_PO"
+  },
   "historical_phase_before_rem0068_ciclo1_prereview_request": "REM0068_E1_MANIFEST_ROLE_REQUEST_OPEN_RED_PUBLISHED",
   "historical_phase_before_rem0068_ciclo1_red": "REM0068_E1_MANIFEST_ROLE_REQUEST_OPEN",
   "historical_phase_before_rem0068_ciclo1_verification_request": "REM0068_E1_UNLISTED_UNREADABLE_REQUEST_OPEN",
@@ -1178,6 +1204,7 @@
   "historical_phase_before_rem0068_repair1_option1_prereview": "REM0068_REPAIR1_OPTION1_README",
   "historical_phase_before_rem0068_repair1_option1_readme": "REM0068_REPAIR1_OPTION1_GREEN",
   "historical_phase_before_rem0068_repair1_option1_verify": "REM0068_REPAIR1_OPTION1_PREREVIEW_REQUEST",
+  "historical_phase_before_rem0068_seal_integration": "REM0068_ASSIGNED_CYCLE2_VERIFICATION_REQUESTED",
   "historical_preamble_recheck_argv_section_absent": {
     "checked_request": "REM-0063-CYCLE10-LANE-ARGV-LIMIT",
     "decisions_found": [],
@@ -2619,6 +2646,11 @@
     "path": "reports/development/TERMINAL_BLOCKED_REPORT.json",
     "sha256": "37b6800cec351f48900eea09f87e41b993c347e2b332361552d6ec93c55a0e21"
   },
+  "historical_previous_report_before_rem0068_seal_integration": {
+    "commit": "e7140e7e5ee6afe96053f736a31be7d6709d8ef5",
+    "path": "reports/development/TERMINAL_BLOCKED_REPORT.json",
+    "sha256": "f4054adb60fe42cdf5a1b620d638a771d2e3b1b319d94a1b1be4dfe20163cd54"
+  },
   "historical_previous_report_before_rem0069_redesign_nogo": {
     "commit": "95177bc2eda112db1a6a123a41997e7e7bb9e868",
     "path": "reports/development/TERMINAL_BLOCKED_REPORT.json",
@@ -2633,6 +2665,7 @@
   "historical_previous_status_before_rem0068_e1_unlisted_unreadable": "TERMINAL_BLOCKED",
   "historical_previous_status_before_rem0068_e1_unreadable_state": "TERMINAL_BLOCKED",
   "historical_previous_status_before_rem0068_redesign": "OCOR_DEV_REM_0069_REDESIGN_OPTION1_IN_PROGRESS",
+  "historical_previous_status_before_rem0068_seal_integration": "TERMINAL_BLOCKED",
   "historical_previous_status_before_rem0069_cycle1": "TERMINAL_BLOCKED_AWAITING_CONFIRMATION",
   "historical_previous_status_before_rem0069_cycle1_nogo": "TERMINAL_BLOCKED_CONFIRMED_TWO_OPEN_DECISIONS",
   "historical_previous_status_before_rem0069_redesign_nogo": "NOT_TERMINAL_ARGV_DISPOSITION_RECORDED",
@@ -2679,6 +2712,7 @@
   "historical_reason_before_rem0068_repair1_option1_readme": "OCOR-DEV-REM-0068-REPAIR1-NO-GO (2026-11-30) adotta l'opzione 1. Il GREEN 859094d80fb0346c826b13e10b573565342a9963 e pubblicato. Il lavoro eseguibile residuo di questa opzione sono le righe 95 e 185 del README, se servono ancora.",
   "historical_reason_before_rem0068_repair1_option1_verify": "PRE-CAMPAIGN-GATE sull'HEAD a09cfc7222a59758a80ec332a9a658321f736088 e concluso senza fallimenti inattesi. La richiesta di revisione preventiva e scritta. Il candidato non si mergia.",
   "historical_reason_before_rem0068_review_disposition": "Il confronto richiesto e chiuso: i punti 2a e 2b stanno nel contratto OCOR-DEV-REM-0068, pubblicato a 6c52de0657a62b5dd0053a7fd88b6e20fe1400ca. La revisione preventiva OCOR-DEV-REM-0068-6c52de0657a6-pre e richiesta. FUSEKI-ARCHIVE-COPY-20261123-CYCLE3-NO-GO resta aperta e la decide il PO di persona. Il programma non e in stop.",
+  "historical_reason_before_rem0068_seal_integration": "OCOR-DEV-REM-0068-E1-UNREADABLE-STATE (2026-12-01) adotta l'opzione 1. I sei bloccanti della revisione preventiva OCOR-DEV-REM-0068-1dc956b71ccd-pre hanno una disposizione. Il record e allineato, il gate e la campagna sono registrati e la richiesta di verifica OCOR-DEV-REM-0068-d20daec89eb4-6 e scritta. Lo stato non e terminale.",
   "historical_reason_before_rem0069_contract": "I due finding bloccanti di OCOR-DEV-REM-0068-6c52de0657a6-pre sono chiusi in 67dbe992441d4bacf7d0c769977cc04ce47a0f60. Non si chiede una seconda revisione. FUSEKI-ARCHIVE-COPY-20261123-CYCLE3-NO-GO e decisa nel preambolo, opzione 1, e la disposition non e ancora registrata.",
   "historical_reason_before_rem0069_cycle1": "Seconda rilettura di PREAMBLE-RECHECK-BEFORE-STOP il 2026-11-24T18:03:26Z: SECTION_ABSENT per OCOR-DEV-REM-0068-CURRENT-HEAD-READING e OCOR-DEV-REM-0069-NO-GO. Nessuna opzione e applicata. La conferma di TERMINAL_BLOCKED del 2026-11-24T15:40:45Z e la rilettura del 2026-11-24T17:49:47Z restano. Il ricontrollo di CONTINUITA-OPERATIVA non ha trovato un'altra unita eseguibile.",
   "historical_reason_before_rem0069_cycle1_nogo": "OCOR-DEV-REM-0069-NO-GO (2026-11-24) e decisa dal PO di persona, sezione scritta a mano: opzione 1, punti 1-5. Il ciclo 1 di sola registrazione e pubblicato su 86a8a2b5a6c14334a773fdd139ae986c373ef308 e attende la verifica indipendente OCOR-DEV-REM-0069-86a8a2b5a6c1-1. OCOR-DEV-REM-0068-CURRENT-HEAD-READING resta aperta e la sua sezione e assente. Il programma non e in stop.",
@@ -2800,6 +2834,7 @@
   "historical_resolution_before_rem0068_repair1_option1_readme": "OPTION1_GREEN_PUBLISHED",
   "historical_resolution_before_rem0068_repair1_option1_verify": "OPTION1_PREREVIEW_REQUESTED",
   "historical_resolution_before_rem0068_review_disposition": "PREREVIEW_REQUESTED",
+  "historical_resolution_before_rem0068_seal_integration": "OPTION1_ADOPTED_REVIEW_FINDINGS_DISPOSED_VERIFICATION_REQUESTED",
   "historical_resolution_before_rem0069_contract": "DESIGN_REVIEW_FINDINGS_CLOSED_NO_SECOND_REVIEW",
   "historical_resolution_before_rem0069_cycle1": "OPEN_PO_DECISION_REQUIRED",
   "historical_resolution_before_rem0069_cycle1_nogo": "VERIFICATION_PENDING",
@@ -2835,6 +2870,7 @@
   "historical_session_resources_created_before_rem0068_repair1_option1_prereview": "Nessun container, volume o rete nuovi. Stack non avviato. Suite completa NOT_EXECUTED. Nessuna campagna nuova. La pull request del candidato non si apre. Il branch di codice governed/ocor-dev-rem-0068-current-head e pubblicato a a09cfc7222a59758a80ec332a9a658321f736088.",
   "historical_session_resources_created_before_rem0068_repair1_option1_readme": "Nessun container, volume o rete nuovi. Stack non avviato. Suite completa NOT_EXECUTED. Nessuna campagna nuova. La pull request del candidato non si apre. Il branch di codice governed/ocor-dev-rem-0068-current-head e pubblicato a 859094d80fb0346c826b13e10b573565342a9963.",
   "historical_session_resources_created_before_rem0068_repair1_option1_verify": "Nessun container, volume o rete nuovi. Stack non avviato. Suite completa NOT_EXECUTED. Il processo del PRE-CAMPAIGN-GATE e terminato. La pull request del candidato non si apre. Il branch di codice governed/ocor-dev-rem-0068-current-head resta pubblicato a a09cfc7222a59758a80ec332a9a658321f736088.",
+  "historical_session_resources_created_before_rem0068_seal_integration": "Nessun container, volume o rete nuovi restano. Il gate ha eseguito il teardown dello stack di CI e ne ha verificato l'assenza; la campagna ha smontato le quattro corsie senza residui. La pull request del candidato non si apre.",
   "historical_session_resources_created_before_rem0069_contract": "Nessun container, volume o rete nuovi. Stack non avviato. Suite completa NOT_EXECUTED: il ciclo 3 registra evidenza gia misurata. Nessuna pull request nuova. Il verifier non e stato avviato.",
   "historical_session_resources_created_before_rem0069_cycle1": "Nessun container, volume o rete nuovi. Stack non avviato. Suite completa NOT_EXECUTED. Nessuna pull request. Nessuna campagna. Il verifier non e stato avviato.",
   "historical_session_resources_created_before_rem0069_cycle1_nogo": "Nessun container, volume o rete nuovi. Stack non avviato. Suite completa NOT_EXECUTED: change set di solo stato. Nessuna pull request. Nessuna campagna. Il verifier non e stato avviato.",
@@ -2960,6 +2996,7 @@
   "historical_updated_at_before_rem0068_repair1_option1_readme": "2026-11-30T01:37:49Z",
   "historical_updated_at_before_rem0068_repair1_option1_verify": "2026-11-30T04:18:42Z",
   "historical_updated_at_before_rem0068_review_disposition": "2026-11-24T11:18:07Z",
+  "historical_updated_at_before_rem0068_seal_integration": "2026-12-01T21:38:13Z",
   "historical_updated_at_before_rem0069_contract": "2026-11-24T11:44:42Z",
   "historical_updated_at_before_rem0069_cycle1": "2026-11-24T18:03:26Z",
   "historical_updated_at_before_rem0069_cycle1_nogo": "2026-11-24T19:10:08Z",
@@ -3038,14 +3075,15 @@
   "historical_worktree_before_rem0068_repair1_option1_prereview": ".ocor/worktrees/state-sync-rem0068-repair1-option1-readme-20261130",
   "historical_worktree_before_rem0068_repair1_option1_readme": ".ocor/worktrees/state-sync-rem0068-repair1-option1-green-20261130",
   "historical_worktree_before_rem0068_repair1_option1_verify": ".ocor/worktrees/state-sync-rem0068-repair1-option1-prereview-20261130",
+  "historical_worktree_before_rem0068_seal_integration": ".ocor/worktrees/state-sync-rem0068-ciclo2-verification-request-20261201",
   "in_progress_unit": {
     "branch": "governed/ocor-dev-rem-0068-current-head",
-    "head": "d20daec89eb4e1171add0ae689371f31483bbc11",
-    "note": "Ciclo assegnato 2 di CICLO-REM-0068 (2026-11-30). Opzione 1 di OCOR-DEV-REM-0068-E1-UNREADABLE-STATE applicata. In attesa del verdetto.",
-    "phase": "REM0068_ASSIGNED_CYCLE2_VERIFICATION_REQUESTED",
-    "repair_cycle": 6,
-    "request_id": "OCOR-DEV-REM-0068-d20daec89eb4-6",
-    "status": "VERIFICATION_REQUESTED",
+    "head": "16345eae7ed5134b35ee1112fc9b960feebe9e7b",
+    "merge_commit": "ed2bd1f3f0c7af4b958fa3c69d5184e6cb42a620",
+    "note": "Unita integrata. Nessuna modifica ulteriore sul branch del sigillo.",
+    "phase": "REM0068_SEALED_INTEGRATED_EVIDENCE_INPUTS_REQUEST_OPEN",
+    "pull_request": 839,
+    "status": "SEALED_MERGED",
     "task_id": "OCOR-DEV-REM-0068"
   },
   "independent_reachable_tasks_after_excluding_blocked_roots": [],
@@ -3208,18 +3246,19 @@
       "summary": "14 PASS, 0 FAIL, 0 NOT_EXECUTED"
     }
   },
-  "minimal_unblock_action": "Nessuna azione di sblocco: il lavoro prosegue con il verdetto della richiesta OCOR-DEV-REM-0068-d20daec89eb4-6.",
-  "next_executable_action": "Attendere il verdetto della richiesta di verifica OCOR-DEV-REM-0068-d20daec89eb4-6 (repair_cycle 6, HEAD d20daec89eb4e1171add0ae689371f31483bbc11, base 23e6b62c36627de91cb85329b9a1164f3219cd53, branch governed/ocor-dev-rem-0068-current-head). La richiesta e in /home/luca/.ocor-codex/verify_request.json; il verifier lo avvia il loop, mai l'implementatore: Antigravity (Google) oppure, alle condizioni di CICLO-REM-0068 (2026-11-30), la riserva xAI che dichiara il limite d'indipendenza. Per la campagna del verifier la richiesta nomina una directory nuova sotto /var/tmp, su ext4, con le misure della quota di /tmp. Con GO_FOR_EVIDENCE_SEAL: sigillo, pull request del candidato, check obbligatori sull'HEAD esatto, merge e state sync, con la rimisura su origin/main che il contratto chiede. Con NO_GO: registrare il verdetto e chiudere l'iterazione; il loop avvia una nuova analisi, senza richiesta sul numero dei cicli. In questa iterazione: esito OCOR-DEV-REM-0068-1dc956b71ccd-pre BLOCKING_FINDINGS con sei bloccanti, tutti con disposizione; opzione 1 di OCOR-DEV-REM-0068-E1-UNREADABLE-STATE (2026-12-01) applicata; commit di esecuzione 9fe849e25dc2d3746419df8251df4b72de3c1a2e; record allineato d598ad1251b4c21c28d42ca6eb2d6d486be3e0c8; PRE-CAMPAIGN-GATE e una campagna a quattro corsie su quell'HEAD; registrazione d20daec89eb4e1171add0ae689371f31483bbc11. La revisione preventiva non si ripete. Non si apre la pull request del candidato prima di GO_FOR_EVIDENCE_SEAL. Non si avvia OCOR-DEV-REM-0060. Non si apre EVIDENCE-INPUTS-AND-RETENTION. Il ciclo 4 di OCOR-DEV-REM-0066 resta fermo. vf004_schema_conformance resta NOT_CORRECTED e non e PASS. Il VF-007 del verdetto di riprogettazione non e PASS. Le campagne precedenti e il tentativo diagnostico del verifier non si trasferiscono. Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
-  "next_task": "Verdetto di OCOR-DEV-REM-0068-d20daec89eb4-6. Non si apre la pull request del candidato prima di GO_FOR_EVIDENCE_SEAL. Nessuna altra unita puo partire.",
+  "minimal_unblock_action": "Nessuna azione di sblocco sull'unita integrata. La richiesta EVIDENCE-INPUTS-AND-RETENTION resta aperta fino alla decisione del programma.",
+  "next_executable_action": "OCOR-DEV-REM-0068 e integrata su origin/main: merge ed2bd1f3f0c7af4b958fa3c69d5184e6cb42a620 della pull request #839, sigillo 16345eae7ed5134b35ee1112fc9b960feebe9e7b, verdetto GO_FOR_EVIDENCE_SEAL della richiesta OCOR-DEV-REM-0068-d20daec89eb4-6. La decision request normativa EVIDENCE-INPUTS-AND-RETENTION e aperta: branch governed/decision-request-evidence-inputs-and-retention, commit ad7b6566521d5b4c138b26a996cb550520f410e8, sha256 23ff29c78b3607d8382a6f04964fe279205054c507463fdc3ccbc1feb3b62352, senza pull request. Nessuna opzione e attuata. La decide il programma delle decisioni secondo DECISIONI-ASTRA-FABLE (2026-11-28); il testo e lo stato OPEN_PO_NORMATIVE_DECISION_REQUIRED restano quelli fissati da APERTURA-EVIDENCE-INPUTS-AND-RETENTION (2026-11-27). Fino alla decisione non partono il ciclo 4 di OCOR-DEV-REM-0066 ne un'unita che cambia scripts/validate_ocor_development_plan.py o reports/tests/test_kind_teardown_observation.py. Non si avvia OCOR-DEV-REM-0060. Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO. vf004_schema_conformance resta NOT_CORRECTED e non e PASS. G15 NOT_EXECUTED non e un PASS.",
+  "next_task": "Decisione di EVIDENCE-INPUTS-AND-RETENTION. Il ciclo 4 di OCOR-DEV-REM-0066 non parte prima. OCOR-DEV-REM-0060 non si avvia.",
   "open_decision_request": {
-    "commit": "885b12882b7658029fb8ff99d0402a6d8c3438aa",
-    "id": "OCOR-DEV-REM-0068-E1-UNREADABLE-STATE",
-    "path": "reports/development/decision_requests/OCOR-DEV-REM-0068-E1-UNREADABLE-STATE.md",
+    "branch": "governed/decision-request-evidence-inputs-and-retention",
+    "commit": "ad7b6566521d5b4c138b26a996cb550520f410e8",
+    "id": "EVIDENCE-INPUTS-AND-RETENTION",
+    "path": "reports/development/decision_requests/EVIDENCE-INPUTS-AND-RETENTION.md",
     "pr": null,
-    "sha256": "2ae6667e4420e47fb86888c5065cf921a9c2a88fccc74b6dbf8a3f26fc3b255c",
-    "status": "DECIDED_BY_PO"
+    "sha256": "23ff29c78b3607d8382a6f04964fe279205054c507463fdc3ccbc1feb3b62352",
+    "status": "OPEN_PO_NORMATIVE_DECISION_REQUIRED"
   },
-  "phase": "REM0068_ASSIGNED_CYCLE2_VERIFICATION_REQUESTED",
+  "phase": "REM0068_SEALED_INTEGRATED_EVIDENCE_INPUTS_REQUEST_OPEN",
   "preamble_recheck": {
     "bytes": 723564,
     "checked_request": "OCOR-DEV-REM-0068-E1-UNREADABLE-STATE",
@@ -3234,17 +3273,17 @@
     "sha256": "5b5ebf206d7004f1a582f8bf6fcf6a92150b322c3c850b6059f34f6b1e5aa411"
   },
   "previous_report": {
-    "commit": "e7140e7e5ee6afe96053f736a31be7d6709d8ef5",
+    "commit": "ed2bd1f3f0c7af4b958fa3c69d5184e6cb42a620",
     "path": "reports/development/TERMINAL_BLOCKED_REPORT.json",
-    "sha256": "f4054adb60fe42cdf5a1b620d638a771d2e3b1b319d94a1b1be4dfe20163cd54"
+    "sha256": "d48d91750a2f51424233783bae1d62390816925c7f2002f4df7ada05f7fc8523"
   },
-  "previous_status": "TERMINAL_BLOCKED",
-  "reason": "OCOR-DEV-REM-0068-E1-UNREADABLE-STATE (2026-12-01) adotta l'opzione 1. I sei bloccanti della revisione preventiva OCOR-DEV-REM-0068-1dc956b71ccd-pre hanno una disposizione. Il record e allineato, il gate e la campagna sono registrati e la richiesta di verifica OCOR-DEV-REM-0068-d20daec89eb4-6 e scritta. Lo stato non e terminale.",
+  "previous_status": "CONTINUE",
+  "reason": "OCOR-DEV-REM-0068 e sigillata e integrata su origin/main. La richiesta normativa EVIDENCE-INPUTS-AND-RETENTION e aperta e la decide il programma delle decisioni. Nessuna opzione e attuata. Lo stato non e terminale.",
   "recorded_at": "2026-11-28T04:53:30Z",
   "remaining_backlog_tasks": 9,
-  "resolution": "OPTION1_ADOPTED_REVIEW_FINDINGS_DISPOSED_VERIFICATION_REQUESTED",
+  "resolution": "REM0068_SEALED_INTEGRATED_EVIDENCE_INPUTS_REQUEST_OPEN",
   "schema_version": "1.0",
-  "session_resources_created": "Nessun container, volume o rete nuovi restano. Il gate ha eseguito il teardown dello stack di CI e ne ha verificato l'assenza; la campagna ha smontato le quattro corsie senza residui. La pull request del candidato non si apre.",
+  "session_resources_created": "Nessun container, volume o rete nuovi. La campagna del verifier resta fuori dal repository. La richiesta di decisione non ha pull request.",
   "status": "CONTINUE",
   "suspended_by_programme": [
     "OCOR-DEV-0060",
@@ -3256,7 +3295,7 @@
     "OCOR-DEV-REM-0043"
   ],
   "terminal_state": "NOT_TERMINAL",
-  "updated_at": "2026-12-01T21:38:13Z",
+  "updated_at": "2026-12-02T00:23:26Z",
   "verify_request_id": "OCOR-DEV-REM-0068-450ea022100f-4",
-  "worktree": ".ocor/worktrees/state-sync-rem0068-ciclo2-verification-request-20261201"
+  "worktree": ".ocor/worktrees/state-sync-rem0068-sealed-integrated-20261202"
 }
