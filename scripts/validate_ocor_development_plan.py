@@ -2090,6 +2090,10 @@ def main() -> int:
         "reports/evidence/G2/OCOR-DEV-0082.requalified-evidence-inputs-a1.json",
         "reports/evidence/G2/OCOR-DEV-0082.requalified-evidence-inputs-a1.log",
         "reports/evidence/G2/OCOR-DEV-0082.requalified-evidence-inputs-a1.trace",
+        # EVIDENCE-INPUTS-B2-SIZE-CEILING (2026-12-02) option 1. The cited
+        # campaign result only. The measured tests do not read this path, so
+        # this line does not require another requalification.
+        "reports/assurance/EVIDENCE-INPUTS-A1/artefacts/3eca5630f9d0d598a06ee68123ee77a1d97aa5d304c56fb0e6ee751d047b28ba.json",
     }
     planning_paths = {
         "docs/development_plan/OCOR_AGENT_CONTEXT_MANIFEST.json",

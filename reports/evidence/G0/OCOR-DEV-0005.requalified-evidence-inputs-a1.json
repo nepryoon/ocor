@@ -1,6 +1,6 @@
 {
   "campaign": {
-    "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python -u scripts/run_local_lane_campaign.py --execute /home/luca/.ocor-codex/evidence-inputs-a1-repair1/campaign-0caeb6ee --expected-head 0caeb6ee957566204f92e21be70202e4c37deda5 --tool-bin /home/luca/.ocor-codex/evidence-inputs-a1-repair1/tool-bin --tool-bin /home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin --tool-bin /home/luca/.ocor-codex/impl-env/rem-0063/bin",
+    "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python -u scripts/run_local_lane_campaign.py --execute /home/luca/.ocor-codex/evidence-inputs-a1-repair2/campaign-8b959298 --expected-head 8b959298ba52a8fd06d8c1de6a12e844237e68c3 --tool-bin /home/luca/.ocor-codex/evidence-inputs-a1-repair1/tool-bin --tool-bin /home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin --tool-bin /home/luca/.ocor-codex/impl-env/rem-0063/bin",
     "counts": {
       "errors": 0,
       "failures": 0,
@@ -9,12 +9,12 @@
     },
     "cwd": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/evidence-inputs-a1",
     "exit_code": 0,
-    "expected_head": "0caeb6ee957566204f92e21be70202e4c37deda5",
+    "expected_head": "8b959298ba52a8fd06d8c1de6a12e844237e68c3",
     "lanes_run": 4,
     "mode": "FOUR_LANE",
     "po_decision_required": false,
     "power_end": {
-      "read_at": "2026-12-02T05:13:37Z",
+      "read_at": "2026-12-02T08:17:52Z",
       "source": "MAINS",
       "supplies": {
         "ADP0": {
@@ -38,7 +38,7 @@
       }
     },
     "power_start": {
-      "read_at": "2026-12-02T04:42:47Z",
+      "read_at": "2026-12-02T07:47:39Z",
       "source": "MAINS",
       "supplies": {
         "ADP0": {
@@ -61,10 +61,10 @@
         }
       }
     },
-    "result_sha256": "3e8ab0426de59626d35d5acf1aa07c96786e8e43990ce97c5042bac252fa5de1",
+    "result_sha256": "3eca5630f9d0d598a06ee68123ee77a1d97aa5d304c56fb0e6ee751d047b28ba",
     "status": "PASS",
     "stdout_matches_result_file": true,
-    "total_duration_seconds": 1849.917,
+    "total_duration_seconds": 1812.341,
     "union": {
       "collected": 5826,
       "duplicated": [],
@@ -78,7 +78,9 @@
       "missing": [],
       "unexpected": []
     },
-    "work_dir": "/home/luca/.ocor-codex/evidence-inputs-a1-repair1/campaign-0caeb6ee"
+    "work_dir": "/home/luca/.ocor-codex/evidence-inputs-a1-repair2/campaign-8b959298",
+    "result_path": "reports/assurance/EVIDENCE-INPUTS-A1/artefacts/3eca5630f9d0d598a06ee68123ee77a1d97aa5d304c56fb0e6ee751d047b28ba.json",
+    "work_dir_retention": "not_retained_proof"
   },
   "change_set": {
     "decision": "EVIDENCE-INPUTS-AND-RETENTION (2026-12-02) option A1",
@@ -532,7 +534,30 @@
         "command": "scripts/verify.py --json",
         "exit_code": 0
       }
-    ]
+    ],
+    "cycle_2_preventive_review": {
+      "decision": "PRE-CAMPAIGN-REVIEW (2026-10-26) point 7",
+      "reason": "SKIPPED. No outcome file exists under the prereviews directory for EVIDENCE-INPUTS-A1. Point 7 forbids a retroactive review because the candidate was already produced at 8b959298ba52a8fd06d8c1de6a12e844237e68c3 and independently verified as EVIDENCE-INPUTS-A1-8b959298ba52-1. This repair does not request a second review.",
+      "status": "SKIPPED"
+    },
+    "cycle_2_allowlist_precheck": {
+      "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python scripts/validate_ocor_development_plan.py --base-ref origin/main --authorized-extension",
+      "decision": "EVIDENCE-PATHS-ALLOWLIST-PRECHECK (2026-11-09)",
+      "exit_code": 0,
+      "head": "8b959298ba52a8fd06d8c1de6a12e844237e68c3",
+      "log_sha256": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
+      "note": "Second run, after the validator wrote the new script hash into reports/planning/OCOR_PLAN_RUN_STATE.json. The first run exited 1 on artifact hashes for scripts/validate_ocor_development_plan.py only. Logs, traces and manifests of the three records are unchanged. The proof file is the only new evidence path. Manifest sha256 entries for the three JSON records were updated to the bytes of this registration.",
+      "outcome": "PASS",
+      "paths": [
+        "reports/assurance/EVIDENCE-INPUTS-A1/artefacts/3eca5630f9d0d598a06ee68123ee77a1d97aa5d304c56fb0e6ee751d047b28ba.json",
+        "reports/evidence/G0/OCOR-DEV-0005.requalified-evidence-inputs-a1.json",
+        "reports/evidence/G5/OCOR-DEV-0050.requalified-evidence-inputs-a1.json",
+        "reports/evidence/G2/OCOR-DEV-0082.requalified-evidence-inputs-a1.json",
+        "reports/evidence/G0/MANIFEST.json",
+        "reports/evidence/G5/MANIFEST.json",
+        "reports/evidence/G2/MANIFEST.json"
+      ]
+    }
   },
   "previous_record": {
     "record_id": "OCOR-DEV-0005-requalified-rem0068-repair1-043e7039e891",
@@ -551,15 +576,16 @@
       "VF-002"
     ],
     "addressed_in_registration_commit": [
+      "VF-001",
+      "VF-002",
       "VF-003",
-      "VF-004",
-      "VF-005"
+      "VF-004"
     ],
-    "cycle": 1,
+    "cycle": 2,
     "pending": [],
-    "prior_head": "7e85f568d6fbeda6ddb9abff7761d443d6197848",
-    "registered_at": "2026-12-02T05:14:07Z",
-    "verdict_request_id": "EVIDENCE-INPUTS-A1-7e85f568d6fb-0"
+    "prior_head": "8b959298ba52a8fd06d8c1de6a12e844237e68c3",
+    "registered_at": "2026-12-02T08:23:15Z",
+    "verdict_request_id": "EVIDENCE-INPUTS-A1-8b959298ba52-1"
   },
   "repaired_at": "2026-12-02T04:40:16Z",
   "requalification_class": "REM-0046-REGRESSION-REQUALIFICATION-RECORDS (2026-10-30) point 1: declared non-qualifying class; no case bound to a requirement",
@@ -584,16 +610,17 @@
     "errors_corrected": 0,
     "errors_found": 0,
     "fields_compared": 33,
-    "note": "The scan reads commit, execution commit, command head, repair cycle, prior head, verdict request, trace sha256, pinned git and python sha256, and roles. It ignores role_coherence and requalification_digest_check, so embedding them does not change the stdout. scanned_head is 0caeb6ee957566204f92e21be70202e4c37deda5.",
+    "note": "The scan reads commit, execution commit, command head, repair cycle, prior head, verdict request, trace sha256, pinned git and python sha256, and roles. It ignores role_coherence and requalification_digest_check, so embedding them does not change the stdout. scanned_head is 0caeb6ee957566204f92e21be70202e4c37deda5. Cycle 2 re-ran the same command at 8b959298ba52a8fd06d8c1de6a12e844237e68c3 after the repair fields changed. The stdout sha256 is unchanged.",
     "records": 3,
-    "scanned_head": "0caeb6ee957566204f92e21be70202e4c37deda5",
+    "scanned_head": "8b959298ba52a8fd06d8c1de6a12e844237e68c3",
     "status": "PASS",
     "stdout_sha256": "f51dd196e236fc0a5aa2724d101d7585206e0d836df9276180bc916097da92c2"
   },
   "roles": {
     "implementers": [
       "Grok Build (xAI), grok-4.7, candidate 7e85f568",
-      "Grok Build (xAI), grok-4.7, repair cycle 1"
+      "Grok Build (xAI), grok-4.7, repair cycle 1",
+      "Grok Build (xAI), grok-4.7, repair cycle 2"
     ],
     "verifier_excluded_providers": [
       "xAI"
