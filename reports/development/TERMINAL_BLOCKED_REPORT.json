@@ -2,11 +2,13 @@
   "background_activities_remaining": false,
   "baseline_commit": "e7679d6fecdfb14785807c56d6a876855485f82a",
   "blocker_manifest": {
+    "historical_sha256_before_b2_section_absent_recheck": "ff57d78b77a378c7d4e1671797f7af727fc55d9bb182012054593d195a13a497",
     "historical_sha256_before_evidence_inputs_b2_size_ceiling": "5ba91af50c1e62fa9a9a22a5332997ade17100c142ff6fd110f9b1c1a1a33046",
+    "historical_sha256_before_gate_insertion_before_b2_section_absent_recheck": "c3cef9dfecd765b71440b8a2aaa88fe48ef6c791a8e223e2491b8b5114673e93",
     "historical_sha256_before_gate_insertion_before_evidence_inputs_b2_size_ceiling": "ef5194309d9faaa3e308ffbdef6b997004d552f742c84420ddcd9831e9dd3a64",
     "path": "reports/development/EXECUTION_STATE.json",
-    "sha256": "ff57d78b77a378c7d4e1671797f7af727fc55d9bb182012054593d195a13a497",
-    "sha256_before_gate_insertion": "c3cef9dfecd765b71440b8a2aaa88fe48ef6c791a8e223e2491b8b5114673e93"
+    "sha256": "b5d67233a2a5d48e0971f3620c612586bdef0dce661f5e2b8d32572ceef4d74c",
+    "sha256_before_gate_insertion": "6e790dff39bf7a066ac31fc979837d94f48c70b1c496f2f2e5febefbfd34a8e3"
   },
   "blocking_tasks": [
     "ciclo di riparazione 2 di EVIDENCE-INPUTS-A1",
@@ -2737,6 +2739,7 @@
   "historical_reason_before_archive_copy_cycle3": "CI-FUSEKI-ARCHIVE-TIMEOUT-20261123 \u00e8 decisa dal PO di persona: quesito A copia governata dei punti 1-8, quesito B opzione B1. Il verdetto del ciclo 2 di FUSEKI-ARCHIVE-COPY-20261123 \u00e8 NO_GO e il budget di due cicli di riparazione \u00e8 esaurito. FUSEKI-ARCHIVE-COPY-20261123-CYCLE2-NO-GO e REM-0066-CYCLE3-NO-GO sono OPEN_PO_DECISION_REQUIRED. Nessuna opzione di quelle due richieste \u00e8 applicata. Non resta lavoro eseguibile.",
   "historical_reason_before_archive_copy_cycle3_nogo": "FUSEKI-ARCHIVE-COPY-20261123-CYCLE2-NO-GO (2026-11-24) e decisa dal PO di persona, sezione scritta a mano: opzione 2. Il ciclo 3 di evidenza e committato su 24633cc9d4c49749bd33a386020fe0d9f6cf5174 e la verifica e richiesta. Il programma non e in stop. REM-0066-CYCLE3-NO-GO resta OPEN_PO_DECISION_REQUIRED e blocca ancora OCOR-DEV-REM-0066. Questo non ferma la verifica del ciclo 3.",
   "historical_reason_before_argv_current_heads_disposition": "Il contratto di OCOR-DEV-REM-0068 e allineato. OCOR-DEV-REM-0069-REDESIGN e aperta e nessuna opzione e applicata. Non c'e un ciclo 2. La disposition di REM-0063-ARGV-LAUNCHER-CURRENT-HEADS non e ancora registrata ed e la prossima unita. Il programma non e in stop.",
+  "historical_reason_before_b2_section_absent_recheck": "EVIDENCE-INPUTS-A1-8b959298ba52-1 e NO_GO. VF-001 attende il tetto di dimensione di B2. La richiesta EVIDENCE-INPUTS-B2-SIZE-CEILING e aperta e nessuna opzione e attuata. Lo stato non e terminale.",
   "historical_reason_before_evidence_inputs_b2_size_ceiling": "EVIDENCE-INPUTS-AND-RETENTION (2026-12-02) adotta A1, B2 e C1. Rilettura del preambolo il 2026-12-02T01:40:57Z: SECTION_PRESENT. C1 e registrata. L'unita dedicata di A1 non e ancora eseguita. Lo stato non e terminale.",
   "historical_reason_before_evidence_inputs_decision_20261202": "OCOR-DEV-REM-0068 e sigillata e integrata su origin/main. La richiesta normativa EVIDENCE-INPUTS-AND-RETENTION e aperta e la decide il programma delle decisioni. Nessuna opzione e attuata. Lo stato non e terminale.",
   "historical_reason_before_rem0066_cycle2_deferral": "REM-0066-CYCLE2-NO-GO e FUSEKI-REBUILD-IDENTITY-20261121-CYCLE6-NO-GO restano OPEN_PO_DECISION_REQUIRED. La rilettura del preambolo non trova una sezione che le decide. Non resta lavoro eseguibile.",
@@ -2947,6 +2950,7 @@
   "historical_status_before_archive_copy_cycle3": "TERMINAL_BLOCKED",
   "historical_status_before_archive_copy_cycle3_nogo": "NOT_TERMINAL_VERIFICATION_PENDING",
   "historical_status_before_argv_current_heads_disposition": "NOT_TERMINAL_CONTRACT_ALIGNED",
+  "historical_status_before_b2_section_absent_recheck": "CONTINUE",
   "historical_status_before_rem0068_ciclo1_prereview_request": "TERMINAL_BLOCKED",
   "historical_status_before_rem0068_ciclo1_verification_request": "TERMINAL_BLOCKED",
   "historical_status_before_rem0068_ciclo2_verification_request": "TERMINAL_BLOCKED",
@@ -3002,6 +3006,7 @@
   "historical_status_before_terminal_blocked_20261122": "RESOLVED",
   "historical_status_before_terminal_blocked_confirm_rem0068_0069_20261124": "TERMINAL_BLOCKED_AWAITING_CONFIRMATION",
   "historical_terminal_state_before_archive_copy_cycle3": "TERMINAL_BLOCKED",
+  "historical_terminal_state_before_b2_section_absent_recheck": "NOT_TERMINAL",
   "historical_terminal_state_before_rem0068_ciclo1_prereview_request": "TERMINAL_BLOCKED",
   "historical_terminal_state_before_rem0068_ciclo1_verification_request": "TERMINAL_BLOCKED",
   "historical_terminal_state_before_rem0068_ciclo2_verification_request": "TERMINAL_BLOCKED",
@@ -3315,7 +3320,7 @@
     }
   },
   "minimal_unblock_action": "Rileggere il preambolo. Se compare la sezione che adotta un'opzione di EVIDENCE-INPUTS-B2-SIZE-CEILING, applicare solo quell'opzione sul candidato, al commit e allo sha256 citati. Se la sezione e assente, non modificare 8b959298ba52a8fd06d8c1de6a12e844237e68c3 e non scrivere una richiesta di verifica.",
-  "next_executable_action": "Rilettura del preambolo il 2026-12-02T05:54:32Z: sha256 51cc843372f1e2bc5a7adb627748d9b7a6b717ccbbc0e0a59baa6312fccb4286, 726628 byte, 278 sezioni. Ultima sezione EVIDENCE-INPUTS-AND-RETENTION (2026-12-02). Esito SECTION_ABSENT per EVIDENCE-INPUTS-B2-SIZE-CEILING: nessuna sezione fissa il tetto di dimensione di B2. Il verdetto EVIDENCE-INPUTS-A1-8b959298ba52-1 e NO_GO sull'HEAD 8b959298ba52a8fd06d8c1de6a12e844237e68c3, creato 2026-12-02T05:32:57Z, sha256 196dc473ec506dcd717680c55804420fe77582c3e504aaa695fd8aa4ab717769. VF-001 chiede la disposition sul tetto prima di conservare il risultato citato. La richiesta EVIDENCE-INPUTS-B2-SIZE-CEILING e aperta: branch governed/decision-request-evidence-inputs-b2-size-ceiling, commit 690ea2e246cf490485f74c83e24ccff370c61675, file reports/development/decision_requests/EVIDENCE-INPUTS-B2-SIZE-CEILING.md, sha256 aceba9f8a1c9cb9ec6e7b5fb7b2c5451639513eae1f0c0c2e93f486ebf768860, senza pull request perche il validatore del piano non ammette il percorso. Nessuna opzione e attuata. Il candidato governed/evidence-inputs-a1 resta a 8b959298ba52a8fd06d8c1de6a12e844237e68c3 e non si modifica. Non si scrive una richiesta di verifica. Il ciclo di riparazione 2 non parte in questa iterazione. Non parte il ciclo 4 di OCOR-DEV-REM-0066. Non si avvia OCOR-DEV-REM-0060. Non si modifica scripts/validate_ocor_development_plan.py ne reports/tests/test_kind_teardown_observation.py. baseline_commit resta f55ce3377a091ddf621ae475ae1116cfa1d7157e. Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO. vf004_schema_conformance resta NOT_CORRECTED e non e PASS.",
+  "next_executable_action": "Conferma di TERMINAL_BLOCKED dopo PREAMBLE-RECHECK-BEFORE-STOP (2026-11-08) e il ricontrollo di CONTINUITA-OPERATIVA (2026-11-13). Rilettura di /home/luca/.ocor-codex/openhands_preamble.md il 2026-12-02T06:46:01Z: sha256 51cc843372f1e2bc5a7adb627748d9b7a6b717ccbbc0e0a59baa6312fccb4286, 726628 byte, 4342 newline, 278 sezioni, identico alla rilettura del 2026-12-02T05:54:32Z. Ultima sezione EVIDENCE-INPUTS-AND-RETENTION (2026-12-02). Esito SECTION_ABSENT per EVIDENCE-INPUTS-B2-SIZE-CEILING: nessuna sezione fissa il tetto di dimensione di B2. Nessuna opzione e attuata. Il candidato governed/evidence-inputs-a1 resta a 8b959298ba52a8fd06d8c1de6a12e844237e68c3 e non si modifica. Non si scrive una richiesta di verifica. Il ciclo di riparazione 2 non parte. Non parte il ciclo 4 di OCOR-DEV-REM-0066. Non si avvia OCOR-DEV-REM-0060. Non si modifica scripts/validate_ocor_development_plan.py ne reports/tests/test_kind_teardown_observation.py. executable_now e vuoto. Dipendenza: EVIDENCE-INPUTS-B2-SIZE-CEILING, branch governed/decision-request-evidence-inputs-b2-size-ceiling, commit 690ea2e246cf490485f74c83e24ccff370c61675, sha256 aceba9f8a1c9cb9ec6e7b5fb7b2c5451639513eae1f0c0c2e93f486ebf768860. baseline_commit resta f55ce3377a091ddf621ae475ae1116cfa1d7157e. Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO. vf004_schema_conformance resta NOT_CORRECTED e non e PASS.",
   "next_task": "Decisione di EVIDENCE-INPUTS-B2-SIZE-CEILING. Il ciclo di riparazione 2 di EVIDENCE-INPUTS-A1 non parte prima. Il ciclo 4 di OCOR-DEV-REM-0066 non parte. OCOR-DEV-REM-0060 non si avvia.",
   "open_decision_request": {
     "branch": "governed/decision-request-evidence-inputs-b2-size-ceiling",
@@ -3326,33 +3331,39 @@
     "sha256": "aceba9f8a1c9cb9ec6e7b5fb7b2c5451639513eae1f0c0c2e93f486ebf768860",
     "status": "OPEN_PO_DECISION_REQUIRED"
   },
-  "phase": "EVIDENCE_INPUTS_A1_CYCLE1_NO_GO_B2_SIZE_CEILING_OPEN",
+  "phase": "EVIDENCE_INPUTS_B2_SECTION_ABSENT_TERMINAL_BLOCKED_CONFIRMED",
   "preamble_recheck": {
     "bytes": 726628,
     "checked_request": "EVIDENCE-INPUTS-B2-SIZE-CEILING",
+    "identical_to_observed_at": "2026-12-02T05:54:32Z",
     "last_section": "## EVIDENCE-INPUTS-AND-RETENTION (2026-12-02) \u2014 decisione del PO, su delega completa",
-    "observed_at": "2026-12-02T05:54:32Z",
+    "newlines": 4342,
+    "observed_at": "2026-12-02T06:46:01Z",
     "option_applied": null,
     "path": "/home/luca/.ocor-codex/openhands_preamble.md",
     "previous_bytes_sha256": "51cc843372f1e2bc5a7adb627748d9b7a6b717ccbbc0e0a59baa6312fccb4286",
-    "previous_same_bytes_observed_at": "2026-12-02T01:40:57Z",
+    "previous_same_bytes_observed_at": "2026-12-02T05:54:32Z",
     "result": "SECTION_ABSENT",
     "sections": 278,
-    "sha256": "51cc843372f1e2bc5a7adb627748d9b7a6b717ccbbc0e0a59baa6312fccb4286"
+    "sha256": "51cc843372f1e2bc5a7adb627748d9b7a6b717ccbbc0e0a59baa6312fccb4286",
+    "task_file": "/home/luca/.ocor-codex/logs/20261202T073831-implementer-task-grok.md",
+    "task_file_bytes": 746751,
+    "task_file_newlines": 4681,
+    "task_file_sha256": "77b18f4c79672f5986e0672ee87507b7dd63c9b8ba50625556cd330484cd1c03"
   },
   "previous_report": {
-    "commit": "ed2bd1f3f0c7af4b958fa3c69d5184e6cb42a620",
+    "commit": "23a1fce0afdd792f494372ad1810f2fb561206f1",
     "path": "reports/development/TERMINAL_BLOCKED_REPORT.json",
-    "sha256": "d48d91750a2f51424233783bae1d62390816925c7f2002f4df7ada05f7fc8523"
+    "sha256": "b31764f3f519749a4a13da8c61772598f7f26efca11a1f602aec7f5dcc17826a"
   },
   "previous_status": "CONTINUE",
-  "reason": "EVIDENCE-INPUTS-A1-8b959298ba52-1 e NO_GO. VF-001 attende il tetto di dimensione di B2. La richiesta EVIDENCE-INPUTS-B2-SIZE-CEILING e aperta e nessuna opzione e attuata. Lo stato non e terminale.",
+  "reason": "EVIDENCE-INPUTS-B2-SIZE-CEILING resta aperta. La rilettura del preambolo e SECTION_ABSENT e identica a quella del 2026-12-02T05:54:32Z. Nessun'altra unita e eseguibile. Il candidato non si modifica.",
   "recorded_at": "2026-11-28T04:53:30Z",
   "remaining_backlog_tasks": 9,
-  "resolution": "EVIDENCE_INPUTS_A1_CYCLE1_NO_GO_B2_SIZE_CEILING_OPEN",
+  "resolution": "EVIDENCE_INPUTS_B2_SECTION_ABSENT_TERMINAL_BLOCKED_CONFIRMED",
   "schema_version": "1.0",
   "session_resources_created": "Nessun container, volume o rete nuovi. La campagna del verifier resta fuori dal repository. La richiesta di decisione non ha pull request.",
-  "status": "CONTINUE",
+  "status": "TERMINAL_BLOCKED",
   "suspended_by_programme": [
     "OCOR-DEV-0060",
     "OCOR-DEV-0062",
@@ -3362,8 +3373,8 @@
     "OCOR-DEV-0066",
     "OCOR-DEV-REM-0043"
   ],
-  "terminal_state": "NOT_TERMINAL",
-  "updated_at": "2026-12-02T05:54:32Z",
+  "terminal_state": "TERMINAL_BLOCKED",
+  "updated_at": "2026-12-02T06:46:01Z",
   "verify_request_id": "OCOR-DEV-REM-0068-450ea022100f-4",
-  "worktree": ".ocor/worktrees/state-sync-evidence-inputs-a1-cycle1-nogo-20261202"
+  "worktree": ".ocor/worktrees/state-sync-evidence-inputs-b2-recheck-20261202"
 }
