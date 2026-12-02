@@ -2078,6 +2078,18 @@ def main() -> int:
         "reports/assurance/OCOR-DEV-REM-0068-RCCAD/OCOR-DEV-REM-0068.json",
         "reports/assurance/OCOR-DEV-REM-0068-RCCAD/OCOR-DEV-REM-0068.log",
         "reports/assurance/OCOR-DEV-REM-0068-RCCAD/pre-campaign.log",
+        # EVIDENCE-INPUTS-AND-RETENTION (2026-12-02) option A1. One
+        # regression requalification. The measured command does not read
+        # this file, so these allowlist lines do not require another one.
+        "reports/evidence/G0/OCOR-DEV-0005.requalified-evidence-inputs-a1.json",
+        "reports/evidence/G0/OCOR-DEV-0005.requalified-evidence-inputs-a1.log",
+        "reports/evidence/G0/OCOR-DEV-0005.requalified-evidence-inputs-a1.trace",
+        "reports/evidence/G5/OCOR-DEV-0050.requalified-evidence-inputs-a1.json",
+        "reports/evidence/G5/OCOR-DEV-0050.requalified-evidence-inputs-a1.log",
+        "reports/evidence/G5/OCOR-DEV-0050.requalified-evidence-inputs-a1.trace",
+        "reports/evidence/G2/OCOR-DEV-0082.requalified-evidence-inputs-a1.json",
+        "reports/evidence/G2/OCOR-DEV-0082.requalified-evidence-inputs-a1.log",
+        "reports/evidence/G2/OCOR-DEV-0082.requalified-evidence-inputs-a1.trace",
     }
     planning_paths = {
         "docs/development_plan/OCOR_AGENT_CONTEXT_MANIFEST.json",
