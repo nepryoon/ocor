@@ -14,18 +14,21 @@
   },
   "commands": [
     {
-      "command": "env -i HOME USER LOGNAME LANG=C.UTF-8 PATH=/usr/bin:/bin PYTHONPATH=ocor-runtime/src strace -f -y -qq -s 400 -e trace=open,openat,openat2,stat,lstat,newfstatat,statx,getdents,getdents64,execve,execveat -o <trace-outside-repository> <CPython 3.12.11> -m pytest -p no:cacheprovider -q -rfEs --tb=line ocor-runtime/tests/tasks/test_ocor_dev_0005.py ocor-runtime/tests/tasks/test_ocor_dev_0050.py ocor-runtime/tests/tasks/test_ocor_dev_0082.py",
-      "cwd": ".",
-      "duration_seconds": 5.39,
+      "command": "cd /home/luca/.ocor-codex/evidence-inputs-a1-repair1/exec && find . -type d -name __pycache__ -prune -exec rm -rf {} + && env -i HOME=/home/luca USER=luca LOGNAME=luca LANG=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PATH=/home/luca/.ocor-codex/rem0019-escalation-20261020/isolated-git/usr/lib/git-core:/usr/bin:/bin PYTHONPATH=ocor-runtime/src strace -f -y -qq -s 400 -e trace=open,openat,openat2,stat,lstat,newfstatat,statx,getdents,getdents64,execve,execveat -o /home/luca/.ocor-codex/evidence-inputs-a1-repair1/measurement-record.strace /home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python -m pytest -p no:cacheprovider -q -rfEs --tb=line ocor-runtime/tests/tasks/test_ocor_dev_0005.py ocor-runtime/tests/tasks/test_ocor_dev_0050.py ocor-runtime/tests/tasks/test_ocor_dev_0082.py",
+      "cwd": "/home/luca/.ocor-codex/evidence-inputs-a1-repair1/exec",
+      "duration_resolution": "bash SECONDS, 1 second",
+      "duration_seconds": 6,
+      "ended_at": "2026-12-02T04:36:43Z",
       "exit_code": 0,
       "failed": 0,
       "head_sha": "c3d0bd1f7deb7d1ba2f7f0f3a30fc8c611ea4562",
-      "label": "evidence-inputs-a1",
+      "label": "evidence-inputs-a1-repair1",
       "not_executed": 0,
       "passed": 214,
-      "raw_sha256": "2a9dcda8103e8d7f94d3e7450ed51a8ca084e413dadff854bc143bd5a2bfe5de",
+      "pytest_reported_seconds": 5.27,
+      "raw_sha256": "1b856763b1fb6a5f7f73bb4fbbc3b3b547c0bc9d92e952776cbaf2d2588a7145",
       "skipped": 0,
-      "started_at": "2026-12-02T02:33:21Z",
+      "started_at": "2026-12-02T04:36:37Z",
       "status": "PASS",
       "xfailed": 0
     }
@@ -195,15 +198,20 @@
     "scripts/reset_test_environment.py": "063e66ae0841fec992b62b21315e54da4b8b77ee3418e80646459988909a786c"
   },
   "measurement": {
-    "command": "env -i HOME USER LOGNAME LANG=C.UTF-8 PATH=/usr/bin:/bin PYTHONPATH=ocor-runtime/src strace -f -y -qq -s 400 -e trace=open,openat,openat2,stat,lstat,newfstatat,statx,getdents,getdents64,execve,execveat -o <trace-outside-repository> <CPython 3.12.11> -m pytest -p no:cacheprovider -q -rfEs --tb=line ocor-runtime/tests/tasks/test_ocor_dev_0005.py ocor-runtime/tests/tasks/test_ocor_dev_0050.py ocor-runtime/tests/tasks/test_ocor_dev_0082.py",
+    "bytecode_observation": "PYTHONDONTWRITEBYTECODE=1 was set. A probe of this interpreter printed sys.dont_write_bytecode True. After the measured command, 16 untracked .pyc files had modification times during the run. Those paths are not in git ls-files and are not inputs.",
+    "command": "cd /home/luca/.ocor-codex/evidence-inputs-a1-repair1/exec && find . -type d -name __pycache__ -prune -exec rm -rf {} + && env -i HOME=/home/luca USER=luca LOGNAME=luca LANG=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PATH=/home/luca/.ocor-codex/rem0019-escalation-20261020/isolated-git/usr/lib/git-core:/usr/bin:/bin PYTHONPATH=ocor-runtime/src strace -f -y -qq -s 400 -e trace=open,openat,openat2,stat,lstat,newfstatat,statx,getdents,getdents64,execve,execveat -o /home/luca/.ocor-codex/evidence-inputs-a1-repair1/measurement-record.strace /home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python -m pytest -p no:cacheprovider -q -rfEs --tb=line ocor-runtime/tests/tasks/test_ocor_dev_0005.py ocor-runtime/tests/tasks/test_ocor_dev_0050.py ocor-runtime/tests/tasks/test_ocor_dev_0082.py",
     "event_counts": {
       "EXEC": 0,
       "LIST": 9,
-      "OPEN": 7,
+      "OPEN": 26,
       "STAT": 132
     },
     "execution_commit": "c3d0bd1f7deb7d1ba2f7f0f3a30fc8c611ea4562",
     "exit_code": 0,
+    "git_exec_observations": {
+      "pinned_git_path_occurrences_in_raw_strace": 1,
+      "usr_bin_git_occurrences_in_raw_strace": 0
+    },
     "reduction": [
       "Reassemble strace -f unfinished and resumed lines per pid.",
       "Keep open, openat, openat2, stat, lstat, newfstatat, statx, getdents, getdents64, execve and execveat calls whose integer result is >= 0.",
@@ -214,10 +222,28 @@
       "The canonical trace is the unique CLASS<TAB>path lines, sorted, with one trailing newline.",
       "Inputs are the tracked regular files named by OPEN, STAT or EXEC. LIST names directories and is not an input: the drift gate requires a regular file at HEAD.",
       "Untracked paths, including bytecode caches, and paths outside the repository are omitted.",
-      "The static check parses the three test modules with ast and follows import and import-from names that resolve to a tracked Python file under ocor-runtime/src, ocor-runtime or the repository root. Every file in that closure is already in the dynamic set."
+      "The static check parses the three test modules with ast and follows import and import-from. When a resolved name is a package, the package __init__.py is followed, and its imports are followed. Search directories are ocor-runtime/src, ocor-runtime and the repository root. Only tracked files are queued. Every file in that closure is already in the dynamic set."
     ],
+    "static_dynamic_comparison": {
+      "dynamic_input_count": 136,
+      "note": "Dynamic inputs are the tracked regular files named by OPEN, STAT or EXEC. The static closure is a subset: static_absent_from_dynamic is empty. Package initializer ocor-runtime/src/ocor_runtime/__init__.py is in both sets.",
+      "package_initializers_followed": [
+        "ocor-runtime/src/ocor_runtime/__init__.py"
+      ],
+      "static_absent_from_dynamic": [],
+      "static_count": 18,
+      "status": "PASS"
+    },
     "static_import_files": [
+      "ocor-runtime/src/ocor_runtime/__init__.py",
+      "ocor-runtime/src/ocor_runtime/c1_compiler.py",
+      "ocor-runtime/src/ocor_runtime/c2_identity.py",
+      "ocor-runtime/src/ocor_runtime/c3_store.py",
       "ocor-runtime/src/ocor_runtime/c4_marking.py",
+      "ocor-runtime/src/ocor_runtime/c5_actions.py",
+      "ocor-runtime/src/ocor_runtime/c6_capabilities.py",
+      "ocor-runtime/src/ocor_runtime/c7_emission.py",
+      "ocor-runtime/src/ocor_runtime/c8_agent.py",
       "ocor-runtime/src/ocor_runtime/canonical.py",
       "ocor-runtime/src/ocor_runtime/errors.py",
       "ocor-runtime/src/ocor_runtime/kernel/canonical.py",
@@ -228,10 +254,46 @@
       "ocor-runtime/tests/tasks/test_ocor_dev_0050.py",
       "ocor-runtime/tests/tasks/test_ocor_dev_0082.py"
     ],
+    "tools": {
+      "git": {
+        "lock": "infra/toolchain.lock.json tools id git",
+        "path": "/home/luca/.ocor-codex/rem0019-escalation-20261020/isolated-git/usr/lib/git-core/git",
+        "path_resolution": "The published PATH lists this binary's directory before /usr/bin and /bin.",
+        "sha256": "5516c9f362c29376ab9a499a33082f9f611941d8c75930c880e30ad109e39c9a",
+        "version": "2.53.0"
+      },
+      "python": {
+        "lock": "infra/toolchain.lock.json tools id python",
+        "path": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+        "resolved_path": "/home/luca/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/bin/python3.12",
+        "sha256": "ccc93c55c24bb92866cc2f9eff61b124abf5d1ee6c8da0ef9b5eed4d78a21f07",
+        "version": "3.12.11"
+      },
+      "strace": {
+        "lock": "Not listed in infra/toolchain.lock.json. Host observation tool used only to trace the measured command.",
+        "path": "/usr/bin/strace",
+        "sha256": "f47342683309e807bca57d6d89b82f94a9b39aa614e9c28c2b67cefbc35eee58",
+        "version": "6.19"
+      }
+    },
+    "trace_delta": {
+      "added_open_events": 19,
+      "cause": "The repair run removed untracked __pycache__ directories, then executed pytest under strace with the pinned git first on PATH. Python opened the tracked sources. The cycle-0 trace was a warm-cache run: the same paths were STAT without OPEN. The input path set is unchanged. Two earlier cold runs of these tests produced this same canonical trace sha256.",
+      "input_path_set_unchanged": true,
+      "previous_event_counts": {
+        "EXEC": 0,
+        "LIST": 9,
+        "OPEN": 7,
+        "STAT": 132
+      },
+      "previous_trace_sha256": "b7cfc61011d4ac8b776463d3b70e67b1a9d9fb9e396c456b814b746e8bed30aa",
+      "removed_events": 0
+    },
     "trace_path": "reports/evidence/G2/OCOR-DEV-0082.requalified-evidence-inputs-a1.trace",
-    "trace_sha256": "b7cfc61011d4ac8b776463d3b70e67b1a9d9fb9e396c456b814b746e8bed30aa"
+    "trace_sha256": "e53ce72ee76c9731f6058f43b077875e59e280fe4d18afe39c06e1d3f8ad22ce"
   },
   "pre_campaign": {
+    "applies_to_head": "7e85f568d6fbeda6ddb9abff7761d443d6197848",
     "execution_commit": "c3d0bd1f7deb7d1ba2f7f0f3a30fc8c611ea4562",
     "interpreter": "CPython 3.12.11, infra/toolchain.lock.json tools id python",
     "not_executed": [
@@ -257,6 +319,7 @@
       }
     ],
     "note": "Static steps of the required workflows that do not execute the runtime suite, run on this worktree before the evidence commit. The measured command is commands[0] and was not repeated. scripts/validate_runtime_evidence.py --task reads the first manifest artifact of that task_id. The new records were checked with a manifest that lists only the new JSON record and its log. The committed manifests keep the historical first artifact and append the new entries. The first plan-validator run exited 1 because the allowlist edit changed the script hash; the validator then wrote the new hash into reports/planning/OCOR_PLAN_RUN_STATE.json and the next run exited 0.",
+    "repair_note": "steps[] are the cycle-0 run at prior_head 7e85f568d6fbeda6ddb9abff7761d443d6197848. They are not re-executed in the measurement commit. Repair cycle 1 records the digest stdout sha256, the role scan and the four-lane campaign in the registration commit. VF-004 of OCOR-DEV-REM-0066 and OCOR-DEV-REM-0069 stays NOT_CORRECTED and is not PASS.",
     "steps": [
       {
         "command": "scripts/validate_runtime_evidence.py --non-skipped on a manifest that lists only the new record, for OCOR-DEV-0005, OCOR-DEV-0050 and OCOR-DEV-0082",
@@ -295,8 +358,10 @@
         "exit_code": 0
       },
       {
+        "applies_to_head": "7e85f568d6fbeda6ddb9abff7761d443d6197848",
         "command": "scripts/check_execution_commit_inputs.py --root . --execution-commit c3d0bd1f7deb7d1ba2f7f0f3a30fc8c611ea4562 --record reports/evidence/G0/OCOR-DEV-0005.requalified-evidence-inputs-a1.json --record reports/evidence/G5/OCOR-DEV-0050.requalified-evidence-inputs-a1.json --record reports/evidence/G2/OCOR-DEV-0082.requalified-evidence-inputs-a1.json",
-        "exit_code": 0
+        "note": "Cycle-0 recorded exit_code 0 and no stdout sha256. The repair registration commit records command, measured_head, exit_code and stdout_sha256 for the repaired records.",
+        "status": "CYCLE0_ONLY"
       },
       {
         "command": "scripts/validate_ocor_development_plan.py --base-ref origin/main --authorized-extension",
@@ -397,13 +462,39 @@
     "status": "SEALED"
   },
   "qualifies_requirements": false,
-  "raw_output_format": "The section evidence-inputs-a1 begins with a header line, then the pytest stdout, then EXIT:0 and DURATION. command.raw_sha256 is the sha256 of the pytest stdout alone. raw_output_sha256 is the sha256 of the whole log file.",
+  "raw_output_format": "The section evidence-inputs-a1-repair1 begins with a header line, then the pytest stdout, then EXIT:0 and DURATION. command.raw_sha256 is the sha256 of the pytest stdout alone. raw_output_sha256 is the sha256 of the whole log file.",
   "raw_output_path": "reports/evidence/G2/OCOR-DEV-0082.requalified-evidence-inputs-a1.log",
-  "raw_output_sha256": "5d0fe5b2e7be18f25a79d85cdfc7e77cb6eec6c9d5a11d724e29508af061e5ae",
+  "raw_output_sha256": "7b3fe838094908771e7121192dad2c3a52485f17e618556b29f78842fa576725",
   "record_id": "OCOR-DEV-0082-requalified-evidence-inputs-a1-c3d0bd1f7deb",
+  "repair": {
+    "addressed_in_measurement_commit": [
+      "VF-001",
+      "VF-002"
+    ],
+    "cycle": 1,
+    "pending": [
+      "VF-003",
+      "VF-004",
+      "VF-005"
+    ],
+    "prior_head": "7e85f568d6fbeda6ddb9abff7761d443d6197848",
+    "verdict_request_id": "EVIDENCE-INPUTS-A1-7e85f568d6fb-0"
+  },
+  "repaired_at": "2026-12-02T04:40:16Z",
   "requalification_class": "REM-0046-REGRESSION-REQUALIFICATION-RECORDS (2026-10-30) point 1: declared non-qualifying class; no case bound to a requirement",
   "requalification_kind": "regression",
   "result": "PASS",
+  "roles": {
+    "implementers": [
+      "Grok Build (xAI), grok-4.7, candidate 7e85f568",
+      "Grok Build (xAI), grok-4.7, repair cycle 1"
+    ],
+    "verifier_excluded_providers": [
+      "xAI"
+    ],
+    "verifier_started_by_implementer": false,
+    "verifier_status": "PENDING_INDEPENDENT_VERIFICATION"
+  },
   "schema_version": "1.0",
   "status": "CANDIDATE",
   "supersedes": "OCOR-DEV-0082-requalified-rem0068-repair1-043e7039e891",
