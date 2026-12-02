@@ -1,8 +1,16 @@
 # EVIDENCE-INPUTS-AND-RETENTION
 
-Status: `OPEN_PO_NORMATIVE_DECISION_REQUIRED`.
+Stato: `RESOLVED_PO_NORMATIVE_DECISION_REGISTERED_EXECUTION_QUEUED`.
+Disposition: opzioni A1, B2 e C1 di `EVIDENCE-INPUTS-AND-RETENTION (2026-12-02)`, decisa per conto del PO, modello `claude-fable-5-2`, effort max. La pubblicazione `ad7b6566521d5b4c138b26a996cb550520f410e8` non applicava alcuna opzione e resta sha256 `23ff29c78b3607d8382a6f04964fe279205054c507463fdc3ccbc1feb3b62352`. Questo commit registra la decisione. Il testo delle opzioni non cambia. Nessun nuovo `DEC-*`: la decisione non ne stabilisce uno.
 
-Richiesta aperta per istruzione del PO. Tre quesiti collegati, di livello normativo, su che cosa significa un record di evidenza sigillato: quali file dichiara come ingressi (quesito A), dove stanno le prove che cita (quesito B) e come si trattano tre prove già perse (quesito C). Claim invariati: `E1=0`, `E2=0`, `Verified=0`, runtime `NOT_ESTABLISHED`, PoC e Production `NO-GO`. Se serve un nuovo `DEC-*` lo stabilisce il PO.
+Nota C1, senza cambiare stato né claim. I tre `environment.json` del fatto 6 non sono disponibili. Causa: ambienti di verifica cancellati dopo tre giorni; contenuto unico, non recuperato. Il verifier di una riqualifica futura di `OCOR-DEV-0059` o `OCOR-DEV-0061` li tratta come storici, non come prova corrente.
+- Citato da `reports/evidence/G5/OCOR-DEV-0059.json`, percorso `/home/luca/.ocor-codex/verify-env/OCOR-DEV-0059-28173a069bee-1-env-recheck/environment.json`, sha256 `773d57322e96a0493eb8a1057bd89e98adf09ecf34abd4a809fe1b4fc1193ac5`.
+- Citato da `reports/evidence/G6/OCOR-DEV-0061.json`, percorso `/home/luca/.ocor-codex/verify-env/OCOR-DEV-0061-42992d6713db-0/environment.json`, sha256 `6d8097b19948ad6e74ecb43f5d5621f03792d39893509da67ea574868ac9ace1`.
+- Citato dallo stato per `OCOR-DEV-0058` in `reports/development/EXECUTION_STATE.json`, percorso `/home/luca/.ocor-codex/verify-env/OCOR-DEV-0058-353ef892ff6e-1/environment.json`, sha256 `f904b98e881e1cdfc58b99bede675e575995b32fe07ba1d2517262ccebab4a78`.
+
+L'opzione A1 si attua nell'unità dedicata successiva, prima del ciclo 4 di `OCOR-DEV-REM-0066`. L'opzione B2 è adottata; il tetto di dimensione non è un numero nel testo, quindi non si inventa: l'unità che deve copiare gli artefatti si ferma e apre una decision request. La protezione provvisoria del fatto 7 resta finché la regola è in vigore e la storia è coperta.
+
+Testo della pubblicazione, invariato da qui in poi. Richiesta aperta per istruzione del PO. Tre quesiti collegati, di livello normativo, su che cosa significa un record di evidenza sigillato: quali file dichiara come ingressi (quesito A), dove stanno le prove che cita (quesito B) e come si trattano tre prove già perse (quesito C). Claim invariati: `E1=0`, `E2=0`, `Verified=0`, runtime `NOT_ESTABLISHED`, PoC e Production `NO-GO`. Se serve un nuovo `DEC-*` lo stabilisce il PO.
 
 ## Contesto
 
