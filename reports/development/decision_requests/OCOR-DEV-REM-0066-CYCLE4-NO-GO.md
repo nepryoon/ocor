@@ -1,6 +1,7 @@
 # OCOR-DEV-REM-0066-CYCLE4-NO-GO
 
-Stato: `OPEN_PO_DECISION_REQUIRED`.
+Stato: `CLOSED_WITHOUT_ADOPTED_OPTION`.
+Disposition: rinviata per riformulazione, modello claude-fable-5-2, effort max. Nessuna opzione è adottata. Il file pubblicato a `20031f16848954945409f781b7a40803936f29fa` resta sha256 `c35d08562745b6f23add6808bb392d380cd104903521ef464677ebf029e5aec9`. La richiesta successiva è `OCOR-DEV-REM-0066-CYCLE4-NO-GO-REFORMULATION`, commit `9aad11702094befa371de4cfed28ae0b4a62d0f7`, sha256 `e2e6789988a6609309c701529a1462f0e102b0fe7a6a922c89213efe14317348`, branch `governed/decision-request-ocor-dev-rem-0066-cycle4-nogo-reformulation`, senza pull request. Nessuna sua opzione è applicata. Non si aggiunge un commit sul branch `governed/ocor-dev-rem-0066-state-only-ci`. Non si avvia la campagna. Claim invariati. Questo branch non si integra.
 
 Livello: normativo. Tre quesiti, uno per ciascun finding del verdetto di ciclo 4. Il quesito A sceglie quale regola già adottata governa le teste di `OCOR-DEV-0005`, `OCOR-DEV-0050` e `OCOR-DEV-0082`. Il quesito B sceglie quali byte citati entrano nel repository sotto il tetto già adottato. Il quesito C sceglie come si corregge una frase falsa del record. Nessuna opzione si attua in questa pubblicazione. Nessun nuovo `DEC-*`. Non c'è un ciclo 5.
 
