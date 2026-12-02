@@ -1,6 +1,10 @@
 # EVIDENCE-INPUTS-B2-SIZE-CEILING
 
-Stato: `OPEN_PO_DECISION_REQUIRED`.
+Stato: `RESOLVED_PO_NORMATIVE_DECISION_REGISTERED_EXECUTION_QUEUED`.
+Disposition: opzione 1 di `EVIDENCE-INPUTS-B2-SIZE-CEILING (2026-12-02)`, decisa per conto del PO, modello `claude-fable-5-2`, effort max. La pubblicazione `690ea2e246cf490485f74c83e24ccff370c61675` non applicava alcuna opzione e resta sha256 `aceba9f8a1c9cb9ec6e7b5fb7b2c5451639513eae1f0c0c2e93f486ebf768860`. Questo commit registra la decisione. Il testo delle opzioni non cambia. Nessun nuovo `DEC-*`.
+
+L'opzione 1 e attuata sul branch `governed/evidence-inputs-a1`, commit `9ba7709fb911a03992c57e88ec0148cf1b352c33`. Il risultato citato e `reports/assurance/EVIDENCE-INPUTS-A1/artefacts/3eca5630f9d0d598a06ee68123ee77a1d97aa5d304c56fb0e6ee751d047b28ba.json`, 9634 byte, sotto il tetto di 2097152 byte. Il candidato non e su `origin/main` e non ha pull request.
+
 
 Livello: normativo. Un solo quesito: quale tetto di dimensione, in byte, completa l'opzione B2 già adottata da `EVIDENCE-INPUTS-AND-RETENTION (2026-12-02)`, e quale file di questa unità entra nel repository sotto quel tetto. Nessuna opzione si attua in questa pubblicazione. Nessun nuovo `DEC-*`.
 
