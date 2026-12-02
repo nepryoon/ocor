@@ -1,6 +1,7 @@
 # OCOR-DEV-REM-0066-CYCLE4-NO-GO-REFORMULATION
 
-Stato: `OPEN_PO_DECISION_REQUIRED`.
+Stato: `CLOSED_WITHOUT_ADOPTED_OPTION`.
+Disposition: rinviata per riformulazione, modello claude-fable-5-2, effort max. Nessuna opzione è adottata. Il file pubblicato a `9aad11702094befa371de4cfed28ae0b4a62d0f7` resta sha256 `e2e6789988a6609309c701529a1462f0e102b0fe7a6a922c89213efe14317348`. La richiesta successiva è `OCOR-DEV-REM-0066-CYCLE4-NO-GO-REFORMULATION-2`, commit `21dca91cff2de5c167e83a43d79b703f4f6b55b8`, sha256 `687689bedf1ddcf0901adf0e8ef57a803ff35c1c107760b6fcd77476f87ee953`, branch `governed/decision-request-ocor-dev-rem-0066-cycle4-nogo-reformulation-2`, senza pull request. Nessuna sua opzione è applicata. Non si aggiunge un commit sul branch `governed/ocor-dev-rem-0066-state-only-ci`. Non si avvia la campagna. Claim invariati. Questo branch non si integra.
 
 Livello: normativo. Gli stessi tre quesiti di `OCOR-DEV-REM-0066-CYCLE4-NO-GO`. Ogni quesito ha una soluzione completa, attuabile e verificabile, che realizza per intero il requisito ed elimina la causa. Nessuna opzione si attua in questa pubblicazione. Nessun nuovo `DEC-*`. Non c'è un ciclo 5.
 
