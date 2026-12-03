@@ -1,6 +1,7 @@
 # OCOR-DEV-REM-0066-CYCLE5-SCAN-BINDING
 
-Stato: `OPEN_PO_DECISION_REQUIRED`.
+Stato: `DECIDED_BY_PO`.
+Disposition: A1 di `OCOR-DEV-REM-0066-CYCLE5-SCAN-BINDING (2026-12-03)`, decisa per conto del PO, modello gpt-6.2-astra, effort ultra. La pubblicazione `1f79d3c828e4dd2b614a357ec86b368dc95ebb83` non applicava alcuna opzione e resta sha256 `7b7e9f7055964b35714af3969378071343db7a49787ab89502a1bed7e0ea1302`. A1 è applicata sul branch `governed/ocor-dev-rem-0066-state-only-ci`: rosso `b6979d82771185e900fceb22c2618290d9b82f65`, parent `0eb87bb9e3af7d3c143b5e7f6a7317019b94e53f`; verde `35c697591b7dc1a99aa6a7fb2885b1a1d4d482be`. File aggiunti: `scripts/rem0066_scan_cell.py`, `scripts/rem0066_scan_path.py`, `scripts/rem0066_scan_roles.py` e la prova in `reports/tests/test_evidence_input_drift.py`. I tre programmi fuori dal repository restano agli sha256 misurati. Il commit S reale non è in questa fetta. Non è scritta una richiesta di verifica. Non è aperta la pull request del candidato. Claim invariati. Questo branch non si integra.
 
 Livello: normativo. Un quesito. La soluzione completa realizza per intero la prova di A1 ed elimina la causa. Nessuna opzione si attua in questa pubblicazione. Nessun nuovo `DEC-*`. Non si torna indietro sui commit di B1 già presenti sul candidato.
 
