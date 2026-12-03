@@ -13,12 +13,12 @@
       "status": "MERGED"
     },
     "background_processes_remaining": [],
-    "baseline_commit": "45784f3b0426a98be697e9aed1a3748d4a02bb91",
+    "baseline_commit": "2bc550515b756bedb56c9491786d41a64561a28f",
     "blocking_decision_request": "OCOR-DEV-REM-0063-CI-PART-WALL",
     "blocking_decision_request_scope": "solo l'integrazione della PR #722 al commit ff8561a962b7f24c68d220981b9590e438fd9131",
-    "branch": "governed/state-sync-rem0063-ci-part-wall-20261203",
+    "branch": "governed/state-sync-rem0066-deposit-gate-po-20261203",
     "candidate_branch": "governed/ocor-dev-rem-0066-state-only-ci",
-    "candidate_head": "61b953fdc272f6ecdc4fee336697a701ab3acc7c",
+    "candidate_head": "3de1803bf21390a1f010da8fcbd403e14c34babb",
     "canonical_r1_disposition": {
       "adopted_option": "2",
       "applied": false,
@@ -1160,6 +1160,14 @@
       "vf003_commit": "e5e09b329818bd18aab5aa59f558e1c45969dcaa"
     },
     "decision": "REM-0063-RITORNO-AL-PROGETTO (2026-11-20)",
+    "deposit_gate_po_decision": {
+      "applied": true,
+      "disposition_commit": "de43e3545cdb3f67592df2ba5c2e7ce2306a690b",
+      "disposition_sha256": "602ee44ba0fa070d1df4189fcbd9d56623299fdd90eeafb17c0d01b1a0485cb8",
+      "note": "decisa dal PO di persona; sostituisce la chiusura senza opzione adottata",
+      "po_decision": "REM-0066-DEPOSIT-GATE (2026-12-03) \u2014 decisione del PO",
+      "registration_commit": "3de1803bf21390a1f010da8fcbd403e14c34babb"
+    },
     "design_review": {
       "advisory": 5,
       "agent": "Claude Code",
@@ -1728,6 +1736,7 @@
     "historical_baseline_commit_before_rem0066_cycle4_nogo": "f3577baf5505552e1ffa80aff90537599584876b",
     "historical_baseline_commit_before_rem0066_cycle4_nogo_deferral": "af5fc7aaa7a7e2b7b2a6247337350862a587bb64",
     "historical_baseline_commit_before_rem0066_cycle4_nogo_recheck": "08962c3c7eaa353f76bd452d8aecaa25a962878f",
+    "historical_baseline_commit_before_rem0066_deposit_gate_po": "45784f3b0426a98be697e9aed1a3748d4a02bb91",
     "historical_blocking_decision_request_before_archive_copy_cycle2_nogo": "CI-FUSEKI-ARCHIVE-TIMEOUT-20261123",
     "historical_blocking_decision_request_before_archive_copy_cycle3": "FUSEKI-ARCHIVE-COPY-20261123-CYCLE2-NO-GO",
     "historical_blocking_decision_request_before_archive_copy_cycle3_nogo": "REM-0066-CYCLE3-NO-GO",
@@ -1819,6 +1828,7 @@
     "historical_branch_before_rem0066_cycle4_nogo": "governed/state-sync-evidence-inputs-a1-seal-20261202",
     "historical_branch_before_rem0066_cycle4_nogo_deferral": "governed/state-sync-rem0066-cycle4-nogo-recheck-20261202",
     "historical_branch_before_rem0066_cycle4_nogo_recheck": "governed/state-sync-rem0066-cycle4-nogo-20261202",
+    "historical_branch_before_rem0066_deposit_gate_po": "governed/state-sync-rem0063-ci-part-wall-20261203",
     "historical_branch_before_rem0068_ciclo1_prereview_request": "governed/state-sync-rem0068-ciclo1-red-20261201",
     "historical_branch_before_rem0068_ciclo1_red": "governed/state-sync-rem0068-e1-manifest-role-20261201",
     "historical_branch_before_rem0068_ciclo1_verification_request": "governed/state-sync-rem0068-e1-unlisted-unreadable-20261201",
@@ -1893,6 +1903,7 @@
     "historical_candidate_head_before_evidence_inputs_a1_seal": "8b959298ba52a8fd06d8c1de6a12e844237e68c3",
     "historical_candidate_head_before_evidence_inputs_b2_size_ceiling": "16345eae7ed5134b35ee1112fc9b960feebe9e7b",
     "historical_candidate_head_before_rem0066_cycle4_nogo": "3b2ee600ee5d9e3055e3d916628d958635fefff3",
+    "historical_candidate_head_before_rem0066_deposit_gate_po": "61b953fdc272f6ecdc4fee336697a701ab3acc7c",
     "historical_candidate_head_before_rem0068_ciclo1_prereview_request": "11c22559a0189effd1162afcb60a2700bb15fe69",
     "historical_candidate_head_before_rem0068_ciclo1_red": "dae831fb0f2441838c90a78558c126a769274bb6",
     "historical_candidate_head_before_rem0068_ciclo1_verification_request": "8671263facbacb592fabc8f461ffc1d7b298dbcb",
@@ -9620,7 +9631,7 @@
       "terminal_disposition": "BLOCKED_NO_CYCLE_5"
     }
   },
-  "baseline_commit": "45784f3b0426a98be697e9aed1a3748d4a02bb91",
+  "baseline_commit": "2bc550515b756bedb56c9491786d41a64561a28f",
   "blockers": [
     {
       "id": "GITHUB-BRANCH-PROTECTION-001",
@@ -21309,7 +21320,7 @@
       "updated_at": "2026-12-02T22:35:22Z"
     },
     {
-      "blocked_scope": "Decisa. A1, B1 e C1 non sono applicate: l'attuazione si e fermata prima del commit di registrazione. Il seguito e OCOR-DEV-REM-0066-CYCLE4-DEPOSIT-GATE-CONFLICT, non applicata.",
+      "blocked_scope": "Decisa. A1, B1 e C1 sono applicate nel commit di registrazione 3de1803bf21390a1f010da8fcbd403e14c34babb insieme alle opzioni omonime di OCOR-DEV-REM-0066-CYCLE4-DEPOSIT-GATE-CONFLICT.",
       "blocked_tasks": [
         "OCOR-DEV-REM-0066",
         "unita che cambia scripts/validate_ocor_development_plan.py",
@@ -21329,12 +21340,15 @@
         "sha256": "687689bedf1ddcf0901adf0e8ef57a803ff35c1c107760b6fcd77476f87ee953"
       },
       "historical_blocked_scope_before_rem0066_cycle4_deposit_gate_conflict": "Finche la richiesta e aperta non si modifica il candidato governed/ocor-dev-rem-0066-state-only-ci all'HEAD 61b953fdc272f6ecdc4fee336697a701ab3acc7c, non si apre un ciclo 5, non si scrive una richiesta di verifica e non si apre la pull request del candidato. Non si avvia OCOR-DEV-REM-0060.",
+      "historical_blocked_scope_before_rem0066_deposit_gate_po": "Decisa. A1, B1 e C1 non sono applicate: l'attuazione si e fermata prima del commit di registrazione. Il seguito e OCOR-DEV-REM-0066-CYCLE4-DEPOSIT-GATE-CONFLICT, non applicata.",
       "historical_latest_observation_before_rem0066_cycle4_deposit_gate_conflict": "2026-12-02T22:35:22Z Request published at 21dca91cff2de5c167e83a43d79b703f4f6b55b8, sha256 687689bedf1ddcf0901adf0e8ef57a803ff35c1c107760b6fcd77476f87ee953. No option applied. Candidate 61b953fdc272f6ecdc4fee336697a701ab3acc7c not modified. Format check validate_text = ok. Options A1 A2 A3 A4 A5 B1 B2 B3 B4 C1 C2 C3 C4.",
+      "historical_latest_observation_before_rem0066_deposit_gate_po": "2026-12-03T00:17:10Z Adottate A1, B1 e C1. decisa per conto del PO, modello gpt-6.2-astra, effort ultra. Disposition 2b63fa984764b73c7ba424354f772cddaa8db581, sha256 f95160de1f5257e48d10c72c6263847966fb46a9eede003924c959858d8c73da. Il file pubblicato a 21dca91cff2de5c167e83a43d79b703f4f6b55b8 resta sha256 687689bedf1ddcf0901adf0e8ef57a803ff35c1c107760b6fcd77476f87ee953. Nessun commit sopra 61b953fdc272f6ecdc4fee336697a701ab3acc7c. Successore b0e89ba367ba10d2f5641e4e6e400481894afe8d, sha256 4627a43929b43f77a4c2625a6c4655f48249f9ad6b04d279242af16983fd7691, senza pull request. Nessuna opzione del successore applicata.",
       "historical_status_before_rem0066_cycle4_deposit_gate_conflict": "OPEN_PO_DECISION_REQUIRED",
       "historical_summary_before_rem0066_cycle4_deposit_gate_conflict": "Seconda riformulazione dopo il rinvio della riformulazione del ciclo 4. Tre soluzioni complete. Nessuna opzione e attuata. Il candidato non si modifica.",
       "historical_updated_at_before_rem0066_cycle4_deposit_gate_conflict": "2026-12-02T22:35:22Z",
+      "historical_updated_at_before_rem0066_deposit_gate_po": "2026-12-03T00:17:10Z",
       "id": "OCOR-DEV-REM-0066-CYCLE4-NO-GO-REFORMULATION-2",
-      "latest_observation": "2026-12-03T00:17:10Z Adottate A1, B1 e C1. decisa per conto del PO, modello gpt-6.2-astra, effort ultra. Disposition 2b63fa984764b73c7ba424354f772cddaa8db581, sha256 f95160de1f5257e48d10c72c6263847966fb46a9eede003924c959858d8c73da. Il file pubblicato a 21dca91cff2de5c167e83a43d79b703f4f6b55b8 resta sha256 687689bedf1ddcf0901adf0e8ef57a803ff35c1c107760b6fcd77476f87ee953. Nessun commit sopra 61b953fdc272f6ecdc4fee336697a701ab3acc7c. Successore b0e89ba367ba10d2f5641e4e6e400481894afe8d, sha256 4627a43929b43f77a4c2625a6c4655f48249f9ad6b04d279242af16983fd7691, senza pull request. Nessuna opzione del successore applicata.",
+      "latest_observation": "2026-12-03T12:56:31Z Le opzioni A1, B1 e C1, gia adottate, sono applicate in 3de1803bf21390a1f010da8fcbd403e14c34babb insieme a REM-0066-DEPOSIT-GATE (2026-12-03). Disposition di quella richiesta: de43e3545cdb3f67592df2ba5c2e7ce2306a690b.",
       "options": [
         "A1",
         "A2",
@@ -21376,20 +21390,18 @@
       ],
       "summary": "A1, B1 e C1 adottate e non applicate. Il commit di registrazione non e stato creato. La richiesta successiva e OCOR-DEV-REM-0066-CYCLE4-DEPOSIT-GATE-CONFLICT, ancora aperta.",
       "title": "Seconda riformulazione del NO_GO del ciclo 4 di OCOR-DEV-REM-0066",
-      "updated_at": "2026-12-03T00:17:10Z"
+      "updated_at": "2026-12-03T12:56:31Z"
     },
     {
-      "blocked_scope": "Chiusa senza opzione adottata. Non si attua nessuna opzione di questa richiesta. Il lavoro che ne dipende resta fermo. Non si crea il commit di registrazione sul candidato 61b953fdc272f6ecdc4fee336697a701ab3acc7c.",
+      "blocked_scope": "Decisa dal PO. A1, B1 e C1 sono applicate nel commit di registrazione 3de1803bf21390a1f010da8fcbd403e14c34babb. Il lavoro non e piu fermo per questa richiesta. Il candidato non si mergia prima di GO_FOR_EVIDENCE_SEAL. Non c'e un ciclo 5.",
       "blocked_tasks": [
         "OCOR-DEV-REM-0066",
         "unita che cambia scripts/validate_ocor_development_plan.py",
         "OCOR-DEV-REM-0060"
       ],
-      "blocked_tasks_after_decision": [
-        "OCOR-DEV-REM-0066"
-      ],
+      "blocked_tasks_after_decision": [],
       "created_at": "2026-12-03T00:17:10Z",
-      "decided_option": "nessuna",
+      "decided_option": "A1+B1+C1",
       "decision_level": "NORMATIVE",
       "evidence": {
         "branch": "governed/decision-request-ocor-dev-rem-0066-cycle4-deposit-gate-conflict",
@@ -21401,12 +21413,32 @@
         "sha256": "4627a43929b43f77a4c2625a6c4655f48249f9ad6b04d279242af16983fd7691"
       },
       "historical_blocked_scope_before_rem0066_cycle4_deposit_gate_shelved": "Finche la richiesta e aperta non si crea il commit di registrazione e non si modifica il candidato governed/ocor-dev-rem-0066-state-only-ci all'HEAD 61b953fdc272f6ecdc4fee336697a701ab3acc7c, non si apre un ciclo 5, non si scrive una richiesta di verifica e non si apre la pull request del candidato. Non si avvia OCOR-DEV-REM-0060.",
+      "historical_blocked_scope_before_rem0066_deposit_gate_po": "Chiusa senza opzione adottata. Non si attua nessuna opzione di questa richiesta. Il lavoro che ne dipende resta fermo. Non si crea il commit di registrazione sul candidato 61b953fdc272f6ecdc4fee336697a701ab3acc7c.",
+      "historical_blocked_tasks_after_decision_before_rem0066_deposit_gate_po": [
+        "OCOR-DEV-REM-0066"
+      ],
+      "historical_decided_option_before_rem0066_deposit_gate_po": "nessuna",
       "historical_latest_observation_before_rem0066_cycle4_deposit_gate_shelved": "2026-12-03T00:17:10Z Request published at b0e89ba367ba10d2f5641e4e6e400481894afe8d, sha256 4627a43929b43f77a4c2625a6c4655f48249f9ad6b04d279242af16983fd7691. No option applied. Candidate 61b953fdc272f6ecdc4fee336697a701ab3acc7c not modified. Format check validate_text = ok. Options A1 A2 A3 A4 A5 B1 B2 B3 B4 C1 C2 C3.",
+      "historical_latest_observation_before_rem0066_deposit_gate_po": "2026-12-03T01:29:38Z Accantonamento, nessuna opzione ammissibile. Disposition 33707e8951916e6a4345adab8a4416a86f0507f6, sha256 da8917e7030ad79daebabe6675d35e1310bd6db3f874da7ee9a42a2a74fba373. Il file pubblicato a b0e89ba367ba10d2f5641e4e6e400481894afe8d resta sha256 4627a43929b43f77a4c2625a6c4655f48249f9ad6b04d279242af16983fd7691. Nessuna opzione applicata. Nessun commit sopra 61b953fdc272f6ecdc4fee336697a701ab3acc7c. Nessuna richiesta successiva.",
+      "historical_po_decision_before_rem0066_deposit_gate_po": "OCOR-DEV-REM-0066-CYCLE4-DEPOSIT-GATE-CONFLICT (2026-12-03) \u2014 decisione del PO, su delega completa",
+      "historical_po_decision_note_before_rem0066_deposit_gate_po": "accantonata: nessuna opzione ammissibile",
+      "historical_po_decision_ref_before_rem0066_deposit_gate_po": {
+        "branch": "governed/decision-request-ocor-dev-rem-0066-cycle4-deposit-gate-conflict",
+        "commit": "33707e8951916e6a4345adab8a4416a86f0507f6",
+        "path": "reports/development/decision_requests/OCOR-DEV-REM-0066-CYCLE4-DEPOSIT-GATE-CONFLICT.md",
+        "pr": null,
+        "pr_state": "NO_PULL_REQUEST_PLAN_VALIDATOR_DOES_NOT_ADMIT_THE_PATH",
+        "sha256": "da8917e7030ad79daebabe6675d35e1310bd6db3f874da7ee9a42a2a74fba373"
+      },
+      "historical_resolved_at_before_rem0066_deposit_gate_po": "2026-12-03T01:29:38Z",
       "historical_status_before_rem0066_cycle4_deposit_gate_shelved": "OPEN_PO_DECISION_REQUIRED",
+      "historical_status_before_rem0066_deposit_gate_po": "CLOSED_WITHOUT_ADOPTED_OPTION",
       "historical_summary_before_rem0066_cycle4_deposit_gate_shelved": "Conflitto fra il deposito dei sette JSON e il gate dei prefissi. Nessuna opzione e attuata. Il candidato non si modifica.",
+      "historical_summary_before_rem0066_deposit_gate_po": "Nessuna opzione adottata. Accantonata: nessuna opzione ammissibile. Il lavoro che dipende dalla richiesta resta fermo. Nessuna richiesta successiva.",
       "historical_updated_at_before_rem0066_cycle4_deposit_gate_shelved": "2026-12-03T00:17:10Z",
+      "historical_updated_at_before_rem0066_deposit_gate_po": "2026-12-03T01:29:38Z",
       "id": "OCOR-DEV-REM-0066-CYCLE4-DEPOSIT-GATE-CONFLICT",
-      "latest_observation": "2026-12-03T01:29:38Z Accantonamento, nessuna opzione ammissibile. Disposition 33707e8951916e6a4345adab8a4416a86f0507f6, sha256 da8917e7030ad79daebabe6675d35e1310bd6db3f874da7ee9a42a2a74fba373. Il file pubblicato a b0e89ba367ba10d2f5641e4e6e400481894afe8d resta sha256 4627a43929b43f77a4c2625a6c4655f48249f9ad6b04d279242af16983fd7691. Nessuna opzione applicata. Nessun commit sopra 61b953fdc272f6ecdc4fee336697a701ab3acc7c. Nessuna richiesta successiva.",
+      "latest_observation": "2026-12-03T12:56:31Z Decisa dal PO di persona. Disposition de43e3545cdb3f67592df2ba5c2e7ce2306a690b, sha256 602ee44ba0fa070d1df4189fcbd9d56623299fdd90eeafb17c0d01b1a0485cb8. Il file pubblicato a b0e89ba367ba10d2f5641e4e6e400481894afe8d resta sha256 4627a43929b43f77a4c2625a6c4655f48249f9ad6b04d279242af16983fd7691. A1, B1 e C1 applicate in 3de1803bf21390a1f010da8fcbd403e14c34babb, parent 61b953fdc272f6ecdc4fee336697a701ab3acc7c. Nessuna richiesta di verifica. Nessun ciclo 5.",
       "options": [
         "A1",
         "A2",
@@ -21421,20 +21453,20 @@
         "C2",
         "C3"
       ],
-      "po_decision": "OCOR-DEV-REM-0066-CYCLE4-DEPOSIT-GATE-CONFLICT (2026-12-03) \u2014 decisione del PO, su delega completa",
-      "po_decision_note": "accantonata: nessuna opzione ammissibile",
+      "po_decision": "REM-0066-DEPOSIT-GATE (2026-12-03) \u2014 decisione del PO",
+      "po_decision_note": "decisa dal PO di persona; sostituisce la chiusura senza opzione adottata",
       "po_decision_ref": {
         "branch": "governed/decision-request-ocor-dev-rem-0066-cycle4-deposit-gate-conflict",
-        "commit": "33707e8951916e6a4345adab8a4416a86f0507f6",
+        "commit": "de43e3545cdb3f67592df2ba5c2e7ce2306a690b",
         "path": "reports/development/decision_requests/OCOR-DEV-REM-0066-CYCLE4-DEPOSIT-GATE-CONFLICT.md",
         "pr": null,
         "pr_state": "NO_PULL_REQUEST_PLAN_VALIDATOR_DOES_NOT_ADMIT_THE_PATH",
-        "sha256": "da8917e7030ad79daebabe6675d35e1310bd6db3f874da7ee9a42a2a74fba373"
+        "sha256": "602ee44ba0fa070d1df4189fcbd9d56623299fdd90eeafb17c0d01b1a0485cb8"
       },
       "question": "Come si depositano i sette JSON citati senza far fallire il gate dei prefissi, con quale stringa si sostituiscono i token non citati, e con quale testo si corregge il campo fuseki che ripete la negazione?",
       "recommendation": "A1+B1+C1",
-      "resolved_at": "2026-12-03T01:29:38Z",
-      "status": "CLOSED_WITHOUT_ADOPTED_OPTION",
+      "resolved_at": "2026-12-03T12:56:31Z",
+      "status": "DECIDED_BY_PO",
       "status_history": [
         {
           "at": "2026-12-03T00:17:10Z",
@@ -21443,11 +21475,15 @@
         {
           "at": "2026-12-03T01:29:38Z",
           "status": "CLOSED_WITHOUT_ADOPTED_OPTION"
+        },
+        {
+          "at": "2026-12-03T12:56:31Z",
+          "status": "DECIDED_BY_PO"
         }
       ],
-      "summary": "Nessuna opzione adottata. Accantonata: nessuna opzione ammissibile. Il lavoro che dipende dalla richiesta resta fermo. Nessuna richiesta successiva.",
+      "summary": "A1, B1 e C1 adottate dal PO di persona e applicate nel commit di registrazione 3de1803bf21390a1f010da8fcbd403e14c34babb. La chiusura senza opzione adottata e sostituita. Il lavoro non e piu fermo per questa richiesta.",
       "title": "Conflitto fra deposito e gate dei prefissi nel ciclo 4 di OCOR-DEV-REM-0066",
-      "updated_at": "2026-12-03T01:29:38Z"
+      "updated_at": "2026-12-03T12:56:31Z"
     },
     {
       "blocked_scope": "Integrazione della PR #722 al commit ff8561a962b7f24c68d220981b9590e438fd9131. Nessuna opzione e applicata. Non si alzano PART_LIMIT_SECONDS 2700 ne PART_REBALANCE_SECONDS 1800.",
@@ -22389,6 +22425,7 @@
   "historical_baseline_commit_before_rem0066_cycle4_nogo_recheck": "08962c3c7eaa353f76bd452d8aecaa25a962878f",
   "historical_baseline_commit_before_rem0066_cycle4_nogo_reformulation_2": "6aae915682ec925e4590870cc568645c9e43aff8",
   "historical_baseline_commit_before_rem0066_cycle4_nogo_reformulation_recheck": "bd6d4ef91d1f42076b1891f748e8415596f25388",
+  "historical_baseline_commit_before_rem0066_deposit_gate_po": "45784f3b0426a98be697e9aed1a3748d4a02bb91",
   "historical_evidence_inputs_b2_size_ceiling_20261202_before_a1_seal": {
     "candidate_branch": "governed/evidence-inputs-a1",
     "candidate_head": "8b959298ba52a8fd06d8c1de6a12e844237e68c3",
@@ -22590,6 +22627,7 @@
   "historical_next_executable_action_before_rem0066_cycle4_nogo_recheck": "Verdetto OCOR-DEV-REM-0066-61b953fdc272-4 esito NO_GO, creato 2026-12-02T15:11:54Z, sha256 da1652c9eb909d90e726bf35cf16c9b8a0916a7a06ee02adb999aedf02b8ddce, head 61b953fdc272f6ecdc4fee336697a701ab3acc7c sul branch governed/ocor-dev-rem-0066-state-only-ci. VF-001 e VF-002 sono alti e bloccanti. VF-003 e basso e non bloccante. REM-0066-CYCLE3-NO-GO (2026-11-24) punto 4: dopo un NO_GO del ciclo 4 non c'e un ciclo 5 e si apre una sola richiesta. La richiesta OCOR-DEV-REM-0066-CYCLE4-NO-GO e aperta: branch governed/decision-request-ocor-dev-rem-0066-cycle4-nogo, commit 20031f16848954945409f781b7a40803936f29fa, file reports/development/decision_requests/OCOR-DEV-REM-0066-CYCLE4-NO-GO.md, sha256 c35d08562745b6f23add6808bb392d380cd104903521ef464677ebf029e5aec9, senza pull request perche il validatore del piano non ammette il percorso. Nessuna opzione e attuata. Il candidato non si modifica. Non si scrive una richiesta di verifica. Non si mergia il candidato. Non si avvia OCOR-DEV-REM-0060. I task OCOR-DEV-0060, OCOR-DEV-0062, OCOR-DEV-0063 e OCOR-DEV-0064 restano sospesi. Rilettura delle decisioni vigenti il 2026-12-02T15:36:23Z: sha256 44f719eb7853f9a7492c79c9075baf646b1a38001ac5d83f0340c50055f53ac0, 728108 byte, 279 sezioni. Ultima sezione EVIDENCE-INPUTS-B2-SIZE-CEILING (2026-12-02). Esito SECTION_ABSENT per OCOR-DEV-REM-0066-CYCLE4-NO-GO. Se compare la sezione che adotta un'opzione, si applica solo quell'opzione al commit 20031f16848954945409f781b7a40803936f29fa e allo sha256 c35d08562745b6f23add6808bb392d380cd104903521ef464677ebf029e5aec9. Se il file a quel commit non ha quello sha256, non si applica e si apre una richiesta. Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
   "historical_next_executable_action_before_rem0066_cycle4_nogo_reformulation_2": "Rilettura del preambolo immediatamente prima di questo state sync, 2026-12-02T21:30:18Z, file /home/luca/.ocor-codex/openhands_preamble.md, sha256 dc9c205c059e1a5fb5adb5266e660900c3b0af7f761d81e50b7b9439f7fa55a7, 729614 byte, 280 sezioni, 4360 newline. Ultima sezione: ## OCOR-DEV-REM-0066-CYCLE4-NO-GO (2026-12-02) \u2014 decisione del PO, su delega completa. Esito SECTION_ABSENT: nessuna sezione adotta un'opzione di OCOR-DEV-REM-0066-CYCLE4-NO-GO-REFORMULATION al commit 9aad11702094befa371de4cfed28ae0b4a62d0f7 e allo sha256 e2e6789988a6609309c701529a1462f0e102b0fe7a6a922c89213efe14317348. Nessuna opzione e applicata. Il candidato governed/ocor-dev-rem-0066-state-only-ci resta 61b953fdc272f6ecdc4fee336697a701ab3acc7c. Non si scrive una richiesta di verifica. Non c'e un ciclo 5. Non si avvia OCOR-DEV-REM-0060. La richiesta OCOR-DEV-REM-0066-CYCLE4-NO-GO resta chiusa senza opzione adottata. po_decision uguale a OCOR-DEV-REM-0066-CYCLE4-NO-GO (2026-12-02) \u2014 decisione del PO, su delega completa. Nota: rinviata per riformulazione, modello claude-fable-5-2, effort max. La richiesta successiva resta aperta: branch governed/decision-request-ocor-dev-rem-0066-cycle4-nogo-reformulation, commit 9aad11702094befa371de4cfed28ae0b4a62d0f7, sha256 e2e6789988a6609309c701529a1462f0e102b0fe7a6a922c89213efe14317348, senza pull request. CONTINUITA-OPERATIVA: executable_now vuoto; OCOR-DEV-0060, OCOR-DEV-0062, OCOR-DEV-0063, OCOR-DEV-0064, OCOR-DEV-0065 e OCOR-DEV-0066 restano sospesi; nessun altro lavoro ammesso e eseguibile. Dopo il merge di questo state sync, rileggere le decisioni vigenti. Se una sezione adotta un'opzione di OCOR-DEV-REM-0066-CYCLE4-NO-GO-REFORMULATION a quel commit e a quello sha256, si applica solo quell'opzione. Se la sezione non c'e, non si applica nessuna opzione, non si modifica il candidato, non si scrive una richiesta di verifica, non si apre un ciclo 5 e non si avvia OCOR-DEV-REM-0060. Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
   "historical_next_executable_action_before_rem0066_cycle4_nogo_reformulation_recheck": "Dopo il merge di questo state sync, rileggere le decisioni vigenti. Se una sezione adotta un'opzione di OCOR-DEV-REM-0066-CYCLE4-NO-GO-REFORMULATION al commit 9aad11702094befa371de4cfed28ae0b4a62d0f7 e allo sha256 e2e6789988a6609309c701529a1462f0e102b0fe7a6a922c89213efe14317348, si applica solo quell'opzione. Se la sezione non c'e, non si applica nessuna opzione, non si modifica il candidato 61b953fdc272f6ecdc4fee336697a701ab3acc7c, non si scrive una richiesta di verifica, non si apre un ciclo 5 e non si avvia OCOR-DEV-REM-0060. La richiesta OCOR-DEV-REM-0066-CYCLE4-NO-GO e chiusa senza opzione adottata. po_decision uguale a OCOR-DEV-REM-0066-CYCLE4-NO-GO (2026-12-02) \u2014 decisione del PO, su delega completa. Nota: rinviata per riformulazione, modello claude-fable-5-2, effort max. Disposition 2677dd6640aa01e84e2bc99ec7b80932c0fe543e, sha256 82ac94054c365fa0fcfeff65f2a7305c7eebf24068e14e3a9770e5d6c1a9f2dc. Il file pubblicato a 20031f16848954945409f781b7a40803936f29fa resta sha256 c35d08562745b6f23add6808bb392d380cd104903521ef464677ebf029e5aec9. La richiesta successiva e aperta: branch governed/decision-request-ocor-dev-rem-0066-cycle4-nogo-reformulation, commit 9aad11702094befa371de4cfed28ae0b4a62d0f7, sha256 e2e6789988a6609309c701529a1462f0e102b0fe7a6a922c89213efe14317348, senza pull request. Nessuna sua opzione e applicata. I task OCOR-DEV-0060, OCOR-DEV-0062, OCOR-DEV-0063 e OCOR-DEV-0064 restano sospesi. Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
+  "historical_next_executable_action_before_rem0066_deposit_gate_po": "Rilettura immediatamente prima di questo state sync, 2026-12-03T11:52:38Z, del file /home/luca/.ocor-codex/logs/20261203T123002-implementer-task-grok.md, sha256 49b044d7966cb21e09015a1624a2b86daceadcb334d32e0178c9fec52aefa1e8, 757984 byte, 4741 newline, 284 sezioni. Ultima sezione: ## REM-0066-DEPOSIT-GATE (2026-12-03) \u2014 decisione del PO. Adotta A1, B1 e C1 di OCOR-DEV-REM-0066-CYCLE4-DEPOSIT-GATE-CONFLICT al commit b0e89ba367ba10d2f5641e4e6e400481894afe8d, sha256 4627a43929b43f77a4c2625a6c4655f48249f9ad6b04d279242af16983fd7691, insieme ad A1, B1 e C1 di OCOR-DEV-REM-0066-CYCLE4-NO-GO-REFORMULATION-2 al commit 21dca91cff2de5c167e83a43d79b703f4f6b55b8, sha256 687689bedf1ddcf0901adf0e8ef57a803ff35c1c107760b6fcd77476f87ee953, in un solo commit di registrazione sul branch governed/ocor-dev-rem-0066-state-only-ci, parent 61b953fdc272f6ecdc4fee336697a701ab3acc7c. repair_cycle resta 4. Non c'e un ciclo 5. Non si avvia OCOR-DEV-REM-0060. Non si scrive una richiesta di verifica. Questa registrazione non applica quelle opzioni: e l'unita successiva. La richiesta OCOR-DEV-REM-0063-CI-PART-WALL e aperta, nessuna opzione applicata. Branch governed/decision-request-ocor-dev-rem-0063-ci-part-wall, commit 30533c62a9f0ed5ffd19fad6759cff7ada999e7d, sha256 8758edf49c9679849fae72e037d12563defacd8ec4f77859f398f0b36ed7dfbd, senza pull request. Blocca solo l'integrazione della PR #722 al commit ff8561a962b7f24c68d220981b9590e438fd9131. Non si mergia la PR #722. Non si rilancia il run 47087639938. Non si cambiano PART_LIMIT_SECONDS 2700, PART_REBALANCE_SECONDS 1800, il numero di parti, la partizione, i workflow, il sigillo 7b0b90ee79bdae51b22365faca2a54159502a44f ne scripts/run_local_lane_campaign.py. Prossima azione: applicare REM-0066-DEPOSIT-GATE (2026-12-03) nel solo commit di registrazione descritto sopra. La PR di questo state sync si mergia solo quando i 13 check obbligatori sono verdi sul suo HEAD esatto, senza --admin; non si attende quel verde prima dell'unita successiva se i check non sono ancora conclusi. Non confermare TERMINAL_BLOCKED. Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO. baseline_commit di questo state sync: 45784f3b0426a98be697e9aed1a3748d4a02bb91.",
   "historical_next_executable_action_before_rem0066_fence_and_fuseki_cycle6_live": "REM-0066-CYCLE2-NO-GO-REFORMULATION (2026-11-22) adotta l'opzione 1, decisa per conto del PO, modello claude-fable-5-2, effort max. Disposition 0ebdc4967261d149aa5ce8c455b25bcc3b4127f4, sha256 81de139e402d8e3e9d81032692ea0145fef54261058dc88867f132d81915b2b8. Il file pubblicato a 40d5e5f86c7ad38ed034e835c237326c41f90e06 resta sha256 b65f4afdc7c56e5b9c9a96dc4bc06b962a08fe3687511cd9932d2b08c5a7f783. Bozza PR #760 non si integra. Il ciclo 3 e pubblicato sul branch governed/ocor-dev-rem-0066-state-only-ci, HEAD b359b603efe8174a78a18c9e332898200c7ec2f2. RED cc0219f4d0a3, GREEN 3b4ddca1c43b. Revisione preventiva OCOR-DEV-REM-0066-b359b603efe8-pre. L'iterazione successiva applica l'esito, poi PRE-CAMPAIGN-GATE sul commit precedente alla campagna, con il controllo di allowlist del ciclo 3. La campagna a quattro corsie non parte nella stessa iterazione della revisione. Non si scrive verify_request.json in questa iterazione. Dopo un NO_GO del ciclo 3 non c'e un ciclo 4: una sola richiesta nuova. FUSEKI-REBUILD-IDENTITY-20261121-CYCLE6-NO-GO resta OPEN_PO_DECISION_REQUIRED. Non si apre il ciclo 7. Non si mergia a24756e0c90d82c0f5585e84868824b992d43d3b. Non si tocca la PR #722 ne il commit 7b0b90ee79bdae51b22365faca2a54159502a44f. Non si apre un repair_cycle 14. Bozza PR #755 resta aperta e non si integra. OCOR-DEV-REM-0060 non si avvia. OCOR-DEV-REM-0065 resta differito. Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO. Rilettura di ~/.ocor-codex/openhands_preamble.md il 2026-11-22T19:58:14Z, sha256 0ba160599124a855c3b8b53873f77d180e8c6b6bc126f08e9bfd523b0e410893, 601537 byte, 3794 newline, 3794 righe, 235 sezioni. L'ultima sezione e FUSEKI-REBUILD-IDENTITY-20261121-CYCLE6-NO-GO (2026-11-22). Esito SECTION_PRESENT per REM-0066-CYCLE2-NO-GO-REFORMULATION, opzione 1, applicata in questa iterazione. Esito SECTION_PRESENT per FUSEKI-REBUILD-IDENTITY-20261121-CYCLE6-NO-GO, opzione 1, decisa dal PO di persona. Il file a e9caaed0f42dc188e41987ac9961ead97fa81bb4 resta sha256 5991625976dbe81f3cbb1f25bb88ec13e98d350adbdd8db890134c903ab6a7a6. Questa iterazione non applica quell'opzione: unita distinta, nessun verify_request.json, nessun docker tag, nessun bootstrap. La registra e la applica l'iterazione successiva al passo di revisione di OCOR-DEV-REM-0066. La lettura delle 19:53:41Z, sha256 b309c29afb8f2545e6854993d3c4b8d245c586d5f44d0ba20cf46031d894d25f, aveva SECTION_ABSENT per quella richiesta.",
   "historical_next_executable_action_before_rem0066_fence_green": "La prossima unita eseguibile e il RED e poi il GREEN dell'opzione 1 di REM-0066-CYCLE3-FENCE-INFO (2026-11-22), decisa per conto del PO, modello claude-fable-5-2, effort max. Disposition 5d1b628bc1baa9529f26de70d6827c2b89ced798, sha256 99508d090299bee472a8ee51d371d69038eed2d4badeff242129454d8ef3d324. Il file pubblicato a dc7f6452d7ede36227074ef2736422b88c7da492 resta sha256 7604560e3445b363aef869de692fe8e0024ea306fccc1549a99653810f04f898. PR #763 chiusa senza merge il 2026-11-22T22:37:04Z. Il testo delle opzioni non cambia. Il codice non e ancora modificato: governed/ocor-dev-rem-0066-state-only-ci resta b359b603efe8174a78a18c9e332898200c7ec2f2. Non e un ciclo 4. I negativi nuovi dell'info string attaccata devono fallire sul codice di b359b603 e passare sul codice nuovo. Non si chiede una seconda revisione preventiva. P2 e il controllo di allowlist del ciclo 3 non stanno nel primo commit RED/GREEN: stanno nel commit immediatamente precedente alla campagna. Non si esegue PRE-CAMPAIGN-GATE, non parte la campagna a quattro corsie e non si scrive verify_request.json per OCOR-DEV-REM-0066 in questo state sync. FUSEKI-REBUILD-IDENTITY-20261121-CYCLE6-LIVE-NO-GO e OPEN_PO_DECISION_REQUIRED. Nessuna sua opzione e applicata. Commit d2738ddd4c717e8219cc01d269aa3e9558b2e1ed, sha256 6f1af3e29788b05a74e681247aa8fa5d61f06364e471f4ffda0fdce3dbf96677, bozza PR #765, non si integra. Il verdetto FUSEKI-REBUILD-IDENTITY-20261121-a24756e0c90d-6-live e NO_GO, sha256 91bf93ce083acfc2e461ba2363f00f64466948f5ab872407f2aa56fb55886af5, creato 2026-11-22T22:19:26.232804Z, verifier Codex, OpenAI. Non e un ciclo 7. Non si modifica ne si mergia a24756e0c90d82c0f5585e84868824b992d43d3b. Non si scrive verify_request.json per Fuseki. Non si tocca la PR #722 ne il commit 7b0b90ee79bdae51b22365faca2a54159502a44f. Non si apre un repair_cycle 14. Non si avvia FUSEKI-ETICHETTA-CI. OCOR-DEV-REM-0060 non si avvia. OCOR-DEV-REM-0065 resta differito. Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO. Rilettura di ~/.ocor-codex/openhands_preamble.md il 2026-11-22T22:28:37Z, sha256 77066b4f2a3879444333ad0dfb78894d81cdb077986d53abf902fa4b02880f8b, 602992 byte, 3803 newline, 3803 righe, 236 sezioni. L'ultima sezione e ## REM-0066-CYCLE3-FENCE-INFO (2026-11-22) \u2014 decisione del PO, su delega completa. Esito SECTION_PRESENT per REM-0066-CYCLE3-FENCE-INFO, opzione 1, registrata in questo commit di stato e non ancora applicata al codice. Esito SECTION_ABSENT per FUSEKI-REBUILD-IDENTITY-20261121-CYCLE6-LIVE-NO-GO: nessuna sezione ne adotta un'opzione. Esito SECTION_PRESENT per FUSEKI-REBUILD-IDENTITY-20261121-CYCLE6-NO-GO, opzione 1 gia applicata, non riapplicata. Esito SECTION_PRESENT per FUSEKI-RIPRISTINO-ETICHETTA (2026-11-22), gia applicata, non riapplicata.",
   "historical_next_executable_action_before_rem0066_guard_disposition": "Verdetto OCOR-DEV-REM-0063-3b4894d181b7-10: NO_GO, sha256 f1d509cbcc61a0857b43014287ad9acd0eccc889012c140a730b4944cd9dbdf3, head 3b4894d181b7dfbfbc929f54a83ae320bcf73666, commit di esecuzione 3ae284727c9829902e72bea25c2f07373e60d969. Nessun ciclo 11. OCOR-DEV-REM-0063 \u00e8 bloccato da REM-0063-CYCLE10-NO-GO, stato OPEN_PO_DECISION_REQUIRED, commit e8db497fe45df05b44569c50757751837fa3a2eb, sha256 c1106610cd737b1458f7440d52370497aabdd8bef550169492879dae58ca7c96, PR #673 bozza, non si integra. Il branch di produzione resta 5ffc19bddca6bf0176575191e6bc3f0d4ea717d8. Non rilanciare le campagne diagnostiche 5a1a8aaff6af-1794907944, 8037040f14cc-1794928763 e 3ae284727c98-1794931254. Prossima unit\u00e0 eseguibile: registrare la disposition e applicare l'opzione 1 di REM-0066-GUARD-ADMISSION (2026-11-15). Il file al commit d57732f5345636ff9ca2e819e037f345af26679c ha sha256 56f50622954689e1913c73fc0d3bac5c111cb9d19b740b67799bef96c2a1d476, PR #647 bozza. Verificare lo sha256 prima di applicare. Se coincide, registrare la disposition e applicare l'opzione come descritta, senza suite completa nella stessa iterazione del nuovo PRE-CAMPAIGN-GATE. Se non coincide, non applicare e aprire una sola richiesta nuova. Poi OCOR-DEV-REM-0065 all'HEAD 583ea0024f18ebe0f63f4c5eaa8da8bc9a246f6c. AGENTIC-RISK-MAP-PARTIAL-GAPS resta aperta e non blocca alcun task. Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
@@ -24734,6 +24772,196 @@
       "exit_code": 0,
       "raw_sha256": "c0eaa256f2b8fa36cd85132519f7338efef00777531d293295320398310ae87f",
       "seconds": 5.073,
+      "status": "PASS"
+    }
+  ],
+  "historical_state_sync_commands_before_rem0066_deposit_gate_po": [
+    {
+      "command": [
+        "sha256sum",
+        "-c",
+        "inputs/normative/SHA256SUMS"
+      ],
+      "exit_code": 0,
+      "raw_sha256": "0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34",
+      "seconds": 0.004,
+      "status": "PASS"
+    },
+    {
+      "command": [
+        "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+        "scripts/verify.py",
+        "--json"
+      ],
+      "exit_code": 0,
+      "raw_sha256": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413",
+      "seconds": 0.308,
+      "status": "PASS"
+    },
+    {
+      "command": [
+        "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+        "scripts/validate_evidence_input_drift.py",
+        "--root",
+        "."
+      ],
+      "exit_code": 0,
+      "raw_sha256": "7fc6dc3febfcae6475ecf71201fed6e92edcba6083d458d6aacdc1a1bd370b3e",
+      "seconds": 0.161,
+      "status": "PASS"
+    },
+    {
+      "command": [
+        "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+        "scripts/validate_language_policy.py"
+      ],
+      "exit_code": 0,
+      "raw_sha256": "ca6cb78dcbe21415365ecd6578a2eb0bf3d22bdcd7ddbae94e31fe19f67cd29d",
+      "seconds": 0.028,
+      "status": "PASS"
+    },
+    {
+      "command": [
+        "/home/luca/.local/bin/ruff",
+        "check",
+        "."
+      ],
+      "exit_code": 0,
+      "raw_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "seconds": 0.046,
+      "status": "PASS"
+    },
+    {
+      "command": [
+        "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+        "scripts/validate_ocor_development_plan.py",
+        "--authorized-extension",
+        "--base-ref",
+        "origin/main"
+      ],
+      "exit_code": 0,
+      "raw_sha256": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
+      "seconds": 0.1,
+      "status": "PASS"
+    },
+    {
+      "command": [
+        "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+        "scripts/validate_rccad.py",
+        "--base-ref",
+        "origin/main"
+      ],
+      "exit_code": 0,
+      "raw_sha256": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
+      "seconds": 0.965,
+      "status": "PASS"
+    },
+    {
+      "command": [
+        "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+        "scripts/validate_runtime_evidence.py",
+        "--task",
+        "OCOR-DEV-0005",
+        "--non-skipped",
+        "--manifest",
+        "reports/evidence/G0/MANIFEST.json"
+      ],
+      "exit_code": 0,
+      "raw_sha256": "47aeb48f50f25f9c6088c580998f0d19d85521a72a5fb9ddd37c7780d7dbbcb2",
+      "seconds": 0.031,
+      "status": "PASS"
+    },
+    {
+      "command": [
+        "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+        "scripts/validate_runtime_evidence.py",
+        "--task",
+        "OCOR-DEV-0049",
+        "--non-skipped",
+        "--manifest",
+        "reports/evidence/G4/MANIFEST.json"
+      ],
+      "exit_code": 0,
+      "raw_sha256": "d06a9f22b0b62d127c29af0cc773886401dee8e350445660ad10950b9a4d6b25",
+      "seconds": 0.031,
+      "status": "PASS"
+    },
+    {
+      "command": [
+        "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+        "scripts/validate_runtime_evidence.py",
+        "--task",
+        "OCOR-DEV-0050",
+        "--non-skipped",
+        "--manifest",
+        "reports/evidence/G5/MANIFEST.json"
+      ],
+      "exit_code": 0,
+      "raw_sha256": "dde4a43ea3edc587884118bb0e7be21cb3e9b72048bb67d246cddb5fd8d5d4be",
+      "seconds": 0.032,
+      "status": "PASS"
+    },
+    {
+      "command": [
+        "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+        "scripts/validate_runtime_evidence.py",
+        "--task",
+        "OCOR-DEV-0072",
+        "--non-skipped",
+        "--manifest",
+        "reports/evidence/G2/MANIFEST.json"
+      ],
+      "exit_code": 0,
+      "raw_sha256": "dc02de336b090d616cc4f87d4b6bb69885d731a292e64c3ed2ea838a0807edb7",
+      "seconds": 0.031,
+      "status": "PASS"
+    },
+    {
+      "command": [
+        "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+        "scripts/validate_runtime_evidence.py",
+        "--task",
+        "OCOR-DEV-0082",
+        "--non-skipped",
+        "--manifest",
+        "reports/evidence/G2/MANIFEST.json"
+      ],
+      "exit_code": 0,
+      "raw_sha256": "66ee0274e8d57f72510495dc9c4a71ac1334a886c6fbea7ddd7e135395909b83",
+      "seconds": 0.031,
+      "status": "PASS"
+    },
+    {
+      "command": [
+        "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+        "-m",
+        "mypy"
+      ],
+      "exit_code": 0,
+      "raw_sha256": "c0eaa256f2b8fa36cd85132519f7338efef00777531d293295320398310ae87f",
+      "seconds": 4.913,
+      "status": "PASS"
+    },
+    {
+      "command": [
+        "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+        "/home/luca/.ocor-codex/rem-0063/cycle13-review-fix-20261120/registry-check.py"
+      ],
+      "exit_code": 0,
+      "raw_sha256": "53a6aa2d3b51ab5ed7d70934e7c97f8cd70a5324c6f632ed18245a233cc8dabb",
+      "seconds": 1.776,
+      "status": "PASS"
+    },
+    {
+      "command": [
+        "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+        "scripts/validate_current_evidence_head.py",
+        "--root",
+        "."
+      ],
+      "exit_code": 0,
+      "raw_sha256": "f98ea14038c1062a2f7f8dc9c6d1d53fdc73008f989f0ea6d015e48f1bdfe5e7",
+      "seconds": 1.326,
       "status": "PASS"
     }
   ],
@@ -35094,6 +35322,127 @@
         "status": "PASS"
       }
     ]
+  },
+  "historical_state_sync_local_gates_before_rem0066_deposit_gate_po": {
+    "claims_unchanged": true,
+    "commands": [
+      {
+        "command": "sha256sum -c inputs/normative/SHA256SUMS",
+        "exit_code": 0,
+        "raw_sha256": "0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34",
+        "seconds": 0.004,
+        "status": "PASS"
+      },
+      {
+        "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python scripts/verify.py --json",
+        "exit_code": 0,
+        "raw_sha256": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413",
+        "seconds": 0.308,
+        "status": "PASS"
+      },
+      {
+        "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python scripts/validate_evidence_input_drift.py --root .",
+        "exit_code": 0,
+        "raw_sha256": "7fc6dc3febfcae6475ecf71201fed6e92edcba6083d458d6aacdc1a1bd370b3e",
+        "seconds": 0.161,
+        "status": "PASS"
+      },
+      {
+        "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python scripts/validate_language_policy.py",
+        "exit_code": 0,
+        "raw_sha256": "ca6cb78dcbe21415365ecd6578a2eb0bf3d22bdcd7ddbae94e31fe19f67cd29d",
+        "seconds": 0.028,
+        "status": "PASS"
+      },
+      {
+        "command": "/home/luca/.local/bin/ruff check .",
+        "exit_code": 0,
+        "raw_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+        "seconds": 0.046,
+        "status": "PASS"
+      },
+      {
+        "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python scripts/validate_ocor_development_plan.py --authorized-extension --base-ref origin/main",
+        "exit_code": 0,
+        "raw_sha256": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
+        "seconds": 0.1,
+        "status": "PASS"
+      },
+      {
+        "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python scripts/validate_rccad.py --base-ref origin/main",
+        "exit_code": 0,
+        "raw_sha256": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
+        "seconds": 0.965,
+        "status": "PASS"
+      },
+      {
+        "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python scripts/validate_runtime_evidence.py --task OCOR-DEV-0005 --non-skipped --manifest reports/evidence/G0/MANIFEST.json",
+        "exit_code": 0,
+        "raw_sha256": "47aeb48f50f25f9c6088c580998f0d19d85521a72a5fb9ddd37c7780d7dbbcb2",
+        "seconds": 0.031,
+        "status": "PASS"
+      },
+      {
+        "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python scripts/validate_runtime_evidence.py --task OCOR-DEV-0049 --non-skipped --manifest reports/evidence/G4/MANIFEST.json",
+        "exit_code": 0,
+        "raw_sha256": "d06a9f22b0b62d127c29af0cc773886401dee8e350445660ad10950b9a4d6b25",
+        "seconds": 0.031,
+        "status": "PASS"
+      },
+      {
+        "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python scripts/validate_runtime_evidence.py --task OCOR-DEV-0050 --non-skipped --manifest reports/evidence/G5/MANIFEST.json",
+        "exit_code": 0,
+        "raw_sha256": "dde4a43ea3edc587884118bb0e7be21cb3e9b72048bb67d246cddb5fd8d5d4be",
+        "seconds": 0.032,
+        "status": "PASS"
+      },
+      {
+        "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python scripts/validate_runtime_evidence.py --task OCOR-DEV-0072 --non-skipped --manifest reports/evidence/G2/MANIFEST.json",
+        "exit_code": 0,
+        "raw_sha256": "dc02de336b090d616cc4f87d4b6bb69885d731a292e64c3ed2ea838a0807edb7",
+        "seconds": 0.031,
+        "status": "PASS"
+      },
+      {
+        "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python scripts/validate_runtime_evidence.py --task OCOR-DEV-0082 --non-skipped --manifest reports/evidence/G2/MANIFEST.json",
+        "exit_code": 0,
+        "raw_sha256": "66ee0274e8d57f72510495dc9c4a71ac1334a886c6fbea7ddd7e135395909b83",
+        "seconds": 0.031,
+        "status": "PASS"
+      },
+      {
+        "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python -m mypy",
+        "exit_code": 0,
+        "raw_sha256": "c0eaa256f2b8fa36cd85132519f7338efef00777531d293295320398310ae87f",
+        "seconds": 4.913,
+        "status": "PASS"
+      },
+      {
+        "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python /home/luca/.ocor-codex/rem-0063/cycle13-review-fix-20261120/registry-check.py",
+        "exit_code": 0,
+        "raw_sha256": "53a6aa2d3b51ab5ed7d70934e7c97f8cd70a5324c6f632ed18245a233cc8dabb",
+        "seconds": 1.776,
+        "status": "PASS"
+      },
+      {
+        "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python scripts/validate_current_evidence_head.py --root .",
+        "exit_code": 0,
+        "raw_sha256": "f98ea14038c1062a2f7f8dc9c6d1d53fdc73008f989f0ea6d015e48f1bdfe5e7",
+        "seconds": 1.326,
+        "status": "PASS"
+      },
+      {
+        "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python scripts/validate_ocor_change_scope.py --base origin/main --head HEAD --branch governed/state-sync-rem0063-ci-part-wall-20261203",
+        "exit_code": 0,
+        "raw_sha256": "008238e162643a7731ce850a1bdb9c0ff1dc787fb1a592a4fa1ca7550a503d32",
+        "seconds": 0.038,
+        "status": "PASS"
+      }
+    ],
+    "failed": 0,
+    "full_suite": "NOT_EXECUTED",
+    "full_suite_reason": "change set di solo stato",
+    "passed": 16
   },
   "historical_state_sync_local_gates_before_rem0066_import_exit_20261121": {
     "claims_unchanged": true,
@@ -56935,6 +57284,7 @@
   "historical_status_before_rem0066_cycle4_nogo_recheck": "REM0066_CYCLE4_NO_GO_DECISION_OPEN",
   "historical_status_before_rem0066_cycle4_nogo_reformulation_2": "TERMINAL_BLOCKED_REM0066_CYCLE4_REFORMULATION_SECTION_ABSENT",
   "historical_status_before_rem0066_cycle4_nogo_reformulation_recheck": "REM0066_CYCLE4_NO_GO_DEFERRED_REFORMULATION_OPEN",
+  "historical_status_before_rem0066_deposit_gate_po": "REM0063_CI_PART_WALL_OPEN",
   "historical_status_before_rem0066_fence_and_fuseki_cycle6_live": "TERMINAL_BLOCKED_PREAMBLE_RECHECK",
   "historical_status_before_rem0066_fence_green": "REM0066_CYCLE3_FENCE_INFO_OPEN_FUSEKI_CYCLE6_LIVE_REQUESTED",
   "historical_status_before_rem0066_module_level_option1": "FUSEKI_CYCLE5_NO_GO_REQUEST_OPEN",
@@ -59016,7 +59366,7 @@
     "verifier_for_reserve_implementer_tasks": "First eligible provider in the verifier order; all implementers and providers declared in evidence/request; actual process/model/provider in the verdict"
   },
   "mandate_phase_status": "NORMATIVE_CONFORMANCE_PLAN_APPROVED_REMEDIATION_UNITS_IN_ORDER_G6_BEHIND_POINT_11",
-  "next_executable_action": "Rilettura immediatamente prima di questo state sync, 2026-12-03T11:52:38Z, del file /home/luca/.ocor-codex/logs/20261203T123002-implementer-task-grok.md, sha256 49b044d7966cb21e09015a1624a2b86daceadcb334d32e0178c9fec52aefa1e8, 757984 byte, 4741 newline, 284 sezioni. Ultima sezione: ## REM-0066-DEPOSIT-GATE (2026-12-03) \u2014 decisione del PO. Adotta A1, B1 e C1 di OCOR-DEV-REM-0066-CYCLE4-DEPOSIT-GATE-CONFLICT al commit b0e89ba367ba10d2f5641e4e6e400481894afe8d, sha256 4627a43929b43f77a4c2625a6c4655f48249f9ad6b04d279242af16983fd7691, insieme ad A1, B1 e C1 di OCOR-DEV-REM-0066-CYCLE4-NO-GO-REFORMULATION-2 al commit 21dca91cff2de5c167e83a43d79b703f4f6b55b8, sha256 687689bedf1ddcf0901adf0e8ef57a803ff35c1c107760b6fcd77476f87ee953, in un solo commit di registrazione sul branch governed/ocor-dev-rem-0066-state-only-ci, parent 61b953fdc272f6ecdc4fee336697a701ab3acc7c. repair_cycle resta 4. Non c'e un ciclo 5. Non si avvia OCOR-DEV-REM-0060. Non si scrive una richiesta di verifica. Questa registrazione non applica quelle opzioni: e l'unita successiva. La richiesta OCOR-DEV-REM-0063-CI-PART-WALL e aperta, nessuna opzione applicata. Branch governed/decision-request-ocor-dev-rem-0063-ci-part-wall, commit 30533c62a9f0ed5ffd19fad6759cff7ada999e7d, sha256 8758edf49c9679849fae72e037d12563defacd8ec4f77859f398f0b36ed7dfbd, senza pull request. Blocca solo l'integrazione della PR #722 al commit ff8561a962b7f24c68d220981b9590e438fd9131. Non si mergia la PR #722. Non si rilancia il run 47087639938. Non si cambiano PART_LIMIT_SECONDS 2700, PART_REBALANCE_SECONDS 1800, il numero di parti, la partizione, i workflow, il sigillo 7b0b90ee79bdae51b22365faca2a54159502a44f ne scripts/run_local_lane_campaign.py. Prossima azione: applicare REM-0066-DEPOSIT-GATE (2026-12-03) nel solo commit di registrazione descritto sopra. La PR di questo state sync si mergia solo quando i 13 check obbligatori sono verdi sul suo HEAD esatto, senza --admin; non si attende quel verde prima dell'unita successiva se i check non sono ancora conclusi. Non confermare TERMINAL_BLOCKED. Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO. baseline_commit di questo state sync: 45784f3b0426a98be697e9aed1a3748d4a02bb91.",
+  "next_executable_action": "Rilettura immediatamente prima di questo state sync, 2026-12-03T12:53:37Z, del file /home/luca/.ocor-codex/logs/20261203T134648-implementer-task-grok.md, sha256 49b044d7966cb21e09015a1624a2b86daceadcb334d32e0178c9fec52aefa1e8, 757984 byte, 4741 newline, 284 sezioni del preambolo. Ultima sezione del preambolo: ## REM-0066-DEPOSIT-GATE (2026-12-03) \u2014 decisione del PO. Il file e identico a quello letto il 2026-12-03T11:52:38Z. PR #858 e integrata: merge 2bc550515b756bedb56c9491786d41a64561a28f. Disposition sul branch governed/decision-request-ocor-dev-rem-0066-cycle4-deposit-gate-conflict, commit de43e3545cdb3f67592df2ba5c2e7ce2306a690b, sha256 602ee44ba0fa070d1df4189fcbd9d56623299fdd90eeafb17c0d01b1a0485cb8. Il file pubblicato a b0e89ba367ba10d2f5641e4e6e400481894afe8d resta sha256 4627a43929b43f77a4c2625a6c4655f48249f9ad6b04d279242af16983fd7691. po_decision e REM-0066-DEPOSIT-GATE (2026-12-03) \u2014 decisione del PO. Nota: decisa dal PO di persona; sostituisce la chiusura senza opzione adottata. A1, B1 e C1 sono applicate nel commit di registrazione 3de1803bf21390a1f010da8fcbd403e14c34babb, parent 61b953fdc272f6ecdc4fee336697a701ab3acc7c, insieme ad A1, B1 e C1 di OCOR-DEV-REM-0066-CYCLE4-NO-GO-REFORMULATION-2 (2026-12-03). repair_cycle resta 4. Non c'e un ciclo 5. Non si scrive una richiesta di verifica. Non si mergia il candidato prima di GO_FOR_EVIDENCE_SEAL. Non si apre la pull request del candidato. OCOR-DEV-REM-0063-CI-PART-WALL resta aperta e blocca solo la PR #722 al commit ff8561a962b7f24c68d220981b9590e438fd9131. Non si mergia la PR #722. Non si rilancia il run 47087639938. Non si cambiano PART_LIMIT_SECONDS 2700, PART_REBALANCE_SECONDS 1800, il numero di parti, la partizione, i workflow, il sigillo 7b0b90ee79bdae51b22365faca2a54159502a44f ne scripts/run_local_lane_campaign.py. Non si avvia OCOR-DEV-REM-0060. Non confermare TERMINAL_BLOCKED. Prossima azione: eseguire PRE-CAMPAIGN-GATE sull'HEAD 3de1803bf21390a1f010da8fcbd403e14c34babb e poi scrivere la richiesta di revisione preventiva, non una riesecuzione di 61b953fdc272f6ecdc4fee336697a701ab3acc7c. L'implementatore non avvia il revisore. La PR di questo state sync si mergia solo quando i 13 check obbligatori sono verdi sul suo HEAD esatto, senza --admin; non si attende quel verde prima dell'unita successiva se i check non sono ancora conclusi. Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO. baseline_commit di questo state sync: 2bc550515b756bedb56c9491786d41a64561a28f.",
   "ocor_dev_0055_status": {
     "branch": "task/OCOR-DEV-0055-retention-expiry-revocation-forgetting-legal-hold",
     "candidate_head": "48705277f453d8574eb6fe66c1b035e2f8a506f1",
@@ -60718,6 +61068,153 @@
       "OCOR-DEV-0066"
     ],
     "verify_request_written": false
+  },
+  "rem0066_deposit_gate_po_20261203": {
+    "applied_options": [
+      "A1",
+      "B1",
+      "C1"
+    ],
+    "candidate_branch": "governed/ocor-dev-rem-0066-state-only-ci",
+    "decision_request_branch": "governed/decision-request-ocor-dev-rem-0066-cycle4-deposit-gate-conflict",
+    "decision_request_published_commit": "b0e89ba367ba10d2f5641e4e6e400481894afe8d",
+    "decision_request_published_sha256": "4627a43929b43f77a4c2625a6c4655f48249f9ad6b04d279242af16983fd7691",
+    "disposition_commit": "de43e3545cdb3f67592df2ba5c2e7ce2306a690b",
+    "disposition_sha256": "602ee44ba0fa070d1df4189fcbd9d56623299fdd90eeafb17c0d01b1a0485cb8",
+    "full_suite": "NOT_EXECUTED",
+    "implementer": "Grok Build grok-4.7 xAI",
+    "local_gates": [
+      {
+        "command": "sha256sum -c inputs/normative/SHA256SUMS",
+        "exit_code": 0,
+        "raw_sha256": "0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34",
+        "seconds": 0.002,
+        "status": "PASS"
+      },
+      {
+        "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python scripts/verify.py --json",
+        "exit_code": 0,
+        "raw_sha256": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413",
+        "seconds": 0.31,
+        "status": "PASS"
+      },
+      {
+        "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python scripts/validate_evidence_input_drift.py --root .",
+        "exit_code": 0,
+        "raw_sha256": "7fc6dc3febfcae6475ecf71201fed6e92edcba6083d458d6aacdc1a1bd370b3e",
+        "seconds": 0.156,
+        "status": "PASS"
+      },
+      {
+        "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python scripts/validate_language_policy.py",
+        "exit_code": 0,
+        "raw_sha256": "ca6cb78dcbe21415365ecd6578a2eb0bf3d22bdcd7ddbae94e31fe19f67cd29d",
+        "seconds": 0.029,
+        "status": "PASS"
+      },
+      {
+        "command": "/home/luca/.local/bin/ruff check .",
+        "exit_code": 0,
+        "raw_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+        "seconds": 0.043,
+        "status": "PASS"
+      },
+      {
+        "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python scripts/validate_ocor_development_plan.py --authorized-extension --base-ref origin/main",
+        "exit_code": 0,
+        "raw_sha256": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
+        "seconds": 0.192,
+        "status": "PASS"
+      },
+      {
+        "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python scripts/validate_rccad.py --base-ref origin/main",
+        "exit_code": 0,
+        "raw_sha256": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
+        "seconds": 0.972,
+        "status": "PASS"
+      },
+      {
+        "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python scripts/validate_runtime_evidence.py --task OCOR-DEV-0005 --non-skipped --manifest reports/evidence/G0/MANIFEST.json",
+        "exit_code": 0,
+        "raw_sha256": "47aeb48f50f25f9c6088c580998f0d19d85521a72a5fb9ddd37c7780d7dbbcb2",
+        "seconds": 0.03,
+        "status": "PASS"
+      },
+      {
+        "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python scripts/validate_runtime_evidence.py --task OCOR-DEV-0049 --non-skipped --manifest reports/evidence/G4/MANIFEST.json",
+        "exit_code": 0,
+        "raw_sha256": "d06a9f22b0b62d127c29af0cc773886401dee8e350445660ad10950b9a4d6b25",
+        "seconds": 0.03,
+        "status": "PASS"
+      },
+      {
+        "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python scripts/validate_runtime_evidence.py --task OCOR-DEV-0050 --non-skipped --manifest reports/evidence/G5/MANIFEST.json",
+        "exit_code": 0,
+        "raw_sha256": "dde4a43ea3edc587884118bb0e7be21cb3e9b72048bb67d246cddb5fd8d5d4be",
+        "seconds": 0.03,
+        "status": "PASS"
+      },
+      {
+        "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python scripts/validate_runtime_evidence.py --task OCOR-DEV-0072 --non-skipped --manifest reports/evidence/G2/MANIFEST.json",
+        "exit_code": 0,
+        "raw_sha256": "dc02de336b090d616cc4f87d4b6bb69885d731a292e64c3ed2ea838a0807edb7",
+        "seconds": 0.029,
+        "status": "PASS"
+      },
+      {
+        "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python scripts/validate_runtime_evidence.py --task OCOR-DEV-0082 --non-skipped --manifest reports/evidence/G2/MANIFEST.json",
+        "exit_code": 0,
+        "raw_sha256": "66ee0274e8d57f72510495dc9c4a71ac1334a886c6fbea7ddd7e135395909b83",
+        "seconds": 0.029,
+        "status": "PASS"
+      },
+      {
+        "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python -m mypy",
+        "exit_code": 0,
+        "raw_sha256": "c0eaa256f2b8fa36cd85132519f7338efef00777531d293295320398310ae87f",
+        "seconds": 4.685,
+        "status": "PASS"
+      },
+      {
+        "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python /home/luca/.ocor-codex/rem-0063/cycle13-review-fix-20261120/registry-check.py",
+        "exit_code": 0,
+        "raw_sha256": "53a6aa2d3b51ab5ed7d70934e7c97f8cd70a5324c6f632ed18245a233cc8dabb",
+        "seconds": 1.775,
+        "status": "PASS"
+      },
+      {
+        "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python scripts/validate_current_evidence_head.py --root .",
+        "exit_code": 0,
+        "raw_sha256": "f98ea14038c1062a2f7f8dc9c6d1d53fdc73008f989f0ea6d015e48f1bdfe5e7",
+        "seconds": 1.19,
+        "status": "PASS"
+      }
+    ],
+    "local_gates_failed": 0,
+    "local_gates_passed": 15,
+    "parent": "61b953fdc272f6ecdc4fee336697a701ab3acc7c",
+    "po_decision": "REM-0066-DEPOSIT-GATE (2026-12-03) \u2014 decisione del PO",
+    "po_decision_note": "decisa dal PO di persona; sostituisce la chiusura senza opzione adottata",
+    "registration_commit": "3de1803bf21390a1f010da8fcbd403e14c34babb",
+    "repair_cycle": 4,
+    "scope_gate": {
+      "command": [
+        "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+        "scripts/validate_ocor_change_scope.py",
+        "--base",
+        "origin/main",
+        "--head",
+        "HEAD",
+        "--branch",
+        "governed/state-sync-rem0066-deposit-gate-po-20261203"
+      ],
+      "commit": "3db75015ed6b527cdccf6e0890b1512f67f4e729",
+      "exit_code": 0,
+      "raw_sha256": "008238e162643a7731ce850a1bdb9c0ff1dc787fb1a592a4fa1ca7550a503d32",
+      "seconds": 0.035,
+      "status": "PASS"
+    },
+    "together_with": "OCOR-DEV-REM-0066-CYCLE4-NO-GO-REFORMULATION-2 (2026-12-03) A1 B1 C1"
   },
   "rem0068_cycle3_nogo_terminal_reconfirm": {
     "checked_request": "OCOR-DEV-REM-0068-CYCLE3-NO-GO",
@@ -91481,7 +91978,7 @@
       ],
       "exit_code": 0,
       "raw_sha256": "0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34",
-      "seconds": 0.004,
+      "seconds": 0.002,
       "status": "PASS"
     },
     {
@@ -91492,7 +91989,7 @@
       ],
       "exit_code": 0,
       "raw_sha256": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413",
-      "seconds": 0.308,
+      "seconds": 0.31,
       "status": "PASS"
     },
     {
@@ -91504,7 +92001,7 @@
       ],
       "exit_code": 0,
       "raw_sha256": "7fc6dc3febfcae6475ecf71201fed6e92edcba6083d458d6aacdc1a1bd370b3e",
-      "seconds": 0.161,
+      "seconds": 0.156,
       "status": "PASS"
     },
     {
@@ -91514,7 +92011,7 @@
       ],
       "exit_code": 0,
       "raw_sha256": "ca6cb78dcbe21415365ecd6578a2eb0bf3d22bdcd7ddbae94e31fe19f67cd29d",
-      "seconds": 0.028,
+      "seconds": 0.029,
       "status": "PASS"
     },
     {
@@ -91525,7 +92022,7 @@
       ],
       "exit_code": 0,
       "raw_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
-      "seconds": 0.046,
+      "seconds": 0.043,
       "status": "PASS"
     },
     {
@@ -91538,7 +92035,7 @@
       ],
       "exit_code": 0,
       "raw_sha256": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
-      "seconds": 0.1,
+      "seconds": 0.192,
       "status": "PASS"
     },
     {
@@ -91550,7 +92047,7 @@
       ],
       "exit_code": 0,
       "raw_sha256": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
-      "seconds": 0.965,
+      "seconds": 0.972,
       "status": "PASS"
     },
     {
@@ -91565,7 +92062,7 @@
       ],
       "exit_code": 0,
       "raw_sha256": "47aeb48f50f25f9c6088c580998f0d19d85521a72a5fb9ddd37c7780d7dbbcb2",
-      "seconds": 0.031,
+      "seconds": 0.03,
       "status": "PASS"
     },
     {
@@ -91580,7 +92077,7 @@
       ],
       "exit_code": 0,
       "raw_sha256": "d06a9f22b0b62d127c29af0cc773886401dee8e350445660ad10950b9a4d6b25",
-      "seconds": 0.031,
+      "seconds": 0.03,
       "status": "PASS"
     },
     {
@@ -91595,7 +92092,7 @@
       ],
       "exit_code": 0,
       "raw_sha256": "dde4a43ea3edc587884118bb0e7be21cb3e9b72048bb67d246cddb5fd8d5d4be",
-      "seconds": 0.032,
+      "seconds": 0.03,
       "status": "PASS"
     },
     {
@@ -91610,7 +92107,7 @@
       ],
       "exit_code": 0,
       "raw_sha256": "dc02de336b090d616cc4f87d4b6bb69885d731a292e64c3ed2ea838a0807edb7",
-      "seconds": 0.031,
+      "seconds": 0.029,
       "status": "PASS"
     },
     {
@@ -91625,7 +92122,7 @@
       ],
       "exit_code": 0,
       "raw_sha256": "66ee0274e8d57f72510495dc9c4a71ac1334a886c6fbea7ddd7e135395909b83",
-      "seconds": 0.031,
+      "seconds": 0.029,
       "status": "PASS"
     },
     {
@@ -91636,7 +92133,7 @@
       ],
       "exit_code": 0,
       "raw_sha256": "c0eaa256f2b8fa36cd85132519f7338efef00777531d293295320398310ae87f",
-      "seconds": 4.913,
+      "seconds": 4.685,
       "status": "PASS"
     },
     {
@@ -91646,7 +92143,7 @@
       ],
       "exit_code": 0,
       "raw_sha256": "53a6aa2d3b51ab5ed7d70934e7c97f8cd70a5324c6f632ed18245a233cc8dabb",
-      "seconds": 1.776,
+      "seconds": 1.775,
       "status": "PASS"
     },
     {
@@ -91658,7 +92155,24 @@
       ],
       "exit_code": 0,
       "raw_sha256": "f98ea14038c1062a2f7f8dc9c6d1d53fdc73008f989f0ea6d015e48f1bdfe5e7",
-      "seconds": 1.326,
+      "seconds": 1.19,
+      "status": "PASS"
+    },
+    {
+      "command": [
+        "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+        "scripts/validate_ocor_change_scope.py",
+        "--base",
+        "origin/main",
+        "--head",
+        "HEAD",
+        "--branch",
+        "governed/state-sync-rem0066-deposit-gate-po-20261203"
+      ],
+      "commit": "3db75015ed6b527cdccf6e0890b1512f67f4e729",
+      "exit_code": 0,
+      "raw_sha256": "008238e162643a7731ce850a1bdb9c0ff1dc787fb1a592a4fa1ca7550a503d32",
+      "seconds": 0.035,
       "status": "PASS"
     }
   ],
@@ -91669,121 +92183,114 @@
         "command": "sha256sum -c inputs/normative/SHA256SUMS",
         "exit_code": 0,
         "raw_sha256": "0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34",
-        "seconds": 0.004,
+        "seconds": 0.002,
         "status": "PASS"
       },
       {
         "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python scripts/verify.py --json",
         "exit_code": 0,
         "raw_sha256": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413",
-        "seconds": 0.308,
+        "seconds": 0.31,
         "status": "PASS"
       },
       {
         "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python scripts/validate_evidence_input_drift.py --root .",
         "exit_code": 0,
         "raw_sha256": "7fc6dc3febfcae6475ecf71201fed6e92edcba6083d458d6aacdc1a1bd370b3e",
-        "seconds": 0.161,
+        "seconds": 0.156,
         "status": "PASS"
       },
       {
         "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python scripts/validate_language_policy.py",
         "exit_code": 0,
         "raw_sha256": "ca6cb78dcbe21415365ecd6578a2eb0bf3d22bdcd7ddbae94e31fe19f67cd29d",
-        "seconds": 0.028,
+        "seconds": 0.029,
         "status": "PASS"
       },
       {
         "command": "/home/luca/.local/bin/ruff check .",
         "exit_code": 0,
         "raw_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
-        "seconds": 0.046,
+        "seconds": 0.043,
         "status": "PASS"
       },
       {
         "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python scripts/validate_ocor_development_plan.py --authorized-extension --base-ref origin/main",
         "exit_code": 0,
         "raw_sha256": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
-        "seconds": 0.1,
+        "seconds": 0.192,
         "status": "PASS"
       },
       {
         "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python scripts/validate_rccad.py --base-ref origin/main",
         "exit_code": 0,
         "raw_sha256": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
-        "seconds": 0.965,
+        "seconds": 0.972,
         "status": "PASS"
       },
       {
         "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python scripts/validate_runtime_evidence.py --task OCOR-DEV-0005 --non-skipped --manifest reports/evidence/G0/MANIFEST.json",
         "exit_code": 0,
         "raw_sha256": "47aeb48f50f25f9c6088c580998f0d19d85521a72a5fb9ddd37c7780d7dbbcb2",
-        "seconds": 0.031,
+        "seconds": 0.03,
         "status": "PASS"
       },
       {
         "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python scripts/validate_runtime_evidence.py --task OCOR-DEV-0049 --non-skipped --manifest reports/evidence/G4/MANIFEST.json",
         "exit_code": 0,
         "raw_sha256": "d06a9f22b0b62d127c29af0cc773886401dee8e350445660ad10950b9a4d6b25",
-        "seconds": 0.031,
+        "seconds": 0.03,
         "status": "PASS"
       },
       {
         "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python scripts/validate_runtime_evidence.py --task OCOR-DEV-0050 --non-skipped --manifest reports/evidence/G5/MANIFEST.json",
         "exit_code": 0,
         "raw_sha256": "dde4a43ea3edc587884118bb0e7be21cb3e9b72048bb67d246cddb5fd8d5d4be",
-        "seconds": 0.032,
+        "seconds": 0.03,
         "status": "PASS"
       },
       {
         "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python scripts/validate_runtime_evidence.py --task OCOR-DEV-0072 --non-skipped --manifest reports/evidence/G2/MANIFEST.json",
         "exit_code": 0,
         "raw_sha256": "dc02de336b090d616cc4f87d4b6bb69885d731a292e64c3ed2ea838a0807edb7",
-        "seconds": 0.031,
+        "seconds": 0.029,
         "status": "PASS"
       },
       {
         "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python scripts/validate_runtime_evidence.py --task OCOR-DEV-0082 --non-skipped --manifest reports/evidence/G2/MANIFEST.json",
         "exit_code": 0,
         "raw_sha256": "66ee0274e8d57f72510495dc9c4a71ac1334a886c6fbea7ddd7e135395909b83",
-        "seconds": 0.031,
+        "seconds": 0.029,
         "status": "PASS"
       },
       {
         "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python -m mypy",
         "exit_code": 0,
         "raw_sha256": "c0eaa256f2b8fa36cd85132519f7338efef00777531d293295320398310ae87f",
-        "seconds": 4.913,
+        "seconds": 4.685,
         "status": "PASS"
       },
       {
         "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python /home/luca/.ocor-codex/rem-0063/cycle13-review-fix-20261120/registry-check.py",
         "exit_code": 0,
         "raw_sha256": "53a6aa2d3b51ab5ed7d70934e7c97f8cd70a5324c6f632ed18245a233cc8dabb",
-        "seconds": 1.776,
+        "seconds": 1.775,
         "status": "PASS"
       },
       {
         "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python scripts/validate_current_evidence_head.py --root .",
         "exit_code": 0,
         "raw_sha256": "f98ea14038c1062a2f7f8dc9c6d1d53fdc73008f989f0ea6d015e48f1bdfe5e7",
-        "seconds": 1.326,
-        "status": "PASS"
-      },
-      {
-        "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python scripts/validate_ocor_change_scope.py --base origin/main --head HEAD --branch governed/state-sync-rem0063-ci-part-wall-20261203",
-        "exit_code": 0,
-        "raw_sha256": "008238e162643a7731ce850a1bdb9c0ff1dc787fb1a592a4fa1ca7550a503d32",
-        "seconds": 0.038,
+        "seconds": 1.19,
         "status": "PASS"
       }
     ],
     "failed": 0,
     "full_suite": "NOT_EXECUTED",
-    "full_suite_reason": "change set di solo stato",
-    "passed": 16
+    "full_suite_reason": "change set di solo stato. Lo stack non e stato avviato.",
+    "passed": 15
   },
-  "status": "REM0063_CI_PART_WALL_OPEN",
+  "status": "REM0066_DEPOSIT_GATE_PO_APPLIED",
   "terminal_loop_disposition": {
     "claims_unchanged": true,
     "cycle12_nogo_preamble_recheck": {
