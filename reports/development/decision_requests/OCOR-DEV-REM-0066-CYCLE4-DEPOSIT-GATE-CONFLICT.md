@@ -1,6 +1,7 @@
 # OCOR-DEV-REM-0066-CYCLE4-DEPOSIT-GATE-CONFLICT
 
-Stato: `OPEN_PO_DECISION_REQUIRED`.
+Stato: `CLOSED_WITHOUT_ADOPTED_OPTION`.
+Disposition: accantonata: nessuna opzione ammissibile. Decisa per conto del PO secondo `DECISIONI-ASTRA-FABLE (2026-11-28)`. Nessuna opzione di questa richiesta è autorizzata e nessuna è applicata. Il file pubblicato a `b0e89ba367ba10d2f5641e4e6e400481894afe8d` resta sha256 `4627a43929b43f77a4c2625a6c4655f48249f9ad6b04d279242af16983fd7691`. Il lavoro che dipende da questa richiesta resta fermo. Il candidato `governed/ocor-dev-rem-0066-state-only-ci` resta `61b953fdc272f6ecdc4fee336697a701ab3acc7c`. Non si crea il commit di registrazione. Non c'è un ciclo 5. Non si avvia `OCOR-DEV-REM-0060`. Non si riapre la questione senza un'opzione nuova e ammissibile, assente dalle richieste precedenti. A1, B1 e C1 di `OCOR-DEV-REM-0066-CYCLE4-NO-GO-REFORMULATION-2` restano adottate e non applicate. Claim invariati. Questo branch non si integra.
 
 Livello: normativo. Tre quesiti, aperti perché l'attuazione di A1, B1 e C1 già adottate non può chiudersi senza andare oltre il testo adottato. Ogni quesito ha una soluzione completa, attuabile e verificabile. Nessuna opzione si attua in questa pubblicazione. Nessun nuovo `DEC-*`. Non c'è un ciclo 5.
 
