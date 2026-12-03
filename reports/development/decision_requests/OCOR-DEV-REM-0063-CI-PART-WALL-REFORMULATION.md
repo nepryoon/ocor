@@ -1,6 +1,7 @@
 # OCOR-DEV-REM-0063-CI-PART-WALL-REFORMULATION
 
-Stato: `OPEN_PO_DECISION_REQUIRED`.
+Stato: `CLOSED_WITHOUT_ADOPTED_OPTION`.
+Disposition: rinviata per riformulazione, modello gpt-6.2-astra, effort ultra. Nessuna opzione è adottata. Il file pubblicato a `2076766f2e83cc3879584220e33376ec0adee2b5` resta sha256 `851dfafaaa647395228a63f5b4efa32f35168963fcf811442235112fa5b48431`. La richiesta successiva è `OCOR-DEV-REM-0063-CI-PART-WALL-REFORMULATION-2`, commit `67b1c57a0ca95c07940a2cc950bff8bf60a6ba5c`, sha256 `025d9188434beb1f189fdfe2e39ae0e211958a2f867cbcc3ccbacd9da774f835`, branch `governed/decision-request-ocor-dev-rem-0063-ci-part-wall-reformulation-2`, senza pull request. Nessuna sua opzione è applicata. Non si aggiunge un commit sul branch `governed/ocor-dev-rem-0066-state-only-ci`. Non si modifica il candidato `2efbe2bbe1ce6d4598c22f58e49edd9586792fda`. Non si mergia la PR #722. Non si rilancia il run `47087639938`. Claim invariati. Questo branch non si integra.
 
 Livello: operativo. Gli stessi due quesiti di `OCOR-DEV-REM-0063-CI-PART-WALL (2026-12-03)`. Ogni quesito ha una soluzione completa, attuabile e verificabile. Nessuna opzione si attua in questa pubblicazione. Nessun nuovo `DEC-*`. Non si alza alcun tetto. Non si rilancia il run `47087639938`. Non si mergia la PR #722.
 
