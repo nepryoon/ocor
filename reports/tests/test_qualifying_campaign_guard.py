@@ -1121,7 +1121,8 @@ def test_selection_past_arg_max_is_collected_and_executed_with_the_same_identifi
     real_popen = subprocess.Popen
     root = Path(__file__).resolve().parents[2]
     lane = root / 'scripts/run_local_lane_campaign.py'
-    recorded = subprocess.check_output(['git', '-C', str(root), 'show', 'origin/main:scripts/run_local_lane_campaign.py'])
+    # The seal commit keeps the lane argv fix. This alignment does not rewrite that file.
+    recorded = subprocess.check_output(['git', '-C', str(root), 'show', '7b0b90ee79bdae51b22365faca2a54159502a44f:scripts/run_local_lane_campaign.py'])
     assert lane.read_bytes() == recorded
 
     output, _json = stub_completed_campaign(tmp_path, monkeypatch, seconds=10)
@@ -1224,7 +1225,13 @@ def test_selection_past_arg_max_is_collected_and_executed_with_the_same_identifi
     monkeypatch.setattr(GUARD.subprocess, 'Popen', real_popen)
     completed = subprocess.run(command, cwd=suite, env=GUARD.pytest_environment(suite), capture_output=True, text=True, timeout=180, check=False)
     assert completed.returncode == 0, completed.stderr
-    assert json.loads(observed.read_text(encoding='utf-8')) == _direct_pytest_command(long_output, chosen)
+    direct = _direct_pytest_command(long_output, chosen)
+    # ``python -m pytest`` consumes ``-m`` and ``pytest``. The overflow launcher
+    # must hand pytest that same tail. Leaving ``-m`` in sys.argv is a marker
+    # expression and deselects the part.
+    observed_argv = json.loads(observed.read_text(encoding='utf-8'))
+    assert observed_argv == ['pytest', *direct[3:]]
+    assert '-m' not in observed_argv
     assert marker.read_text(encoding='utf-8') == 'ran'
 
 

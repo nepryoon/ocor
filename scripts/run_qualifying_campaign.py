@@ -468,13 +468,16 @@ def command_vector_fits(argv: list[str], env: Mapping[str, str]) -> bool:
 
 
 # Same delivery as the lane launchers. The lane module imports this supervisor,
-# so these copies stay here and that module stays byte-identical.
+# so the programs are copied here and that module stays byte-identical.
+# A short process assigns the argv pytest would see after ``python -m pytest``.
+# The interpreter consumes ``-m`` and ``pytest``; copying that execve vector
+# into sys.argv makes ``-m`` a marker expression and deselects the part.
 _PART_PYTEST_LAUNCHER = """\
 import json, runpy, sys
 from pathlib import Path
 spec_path, output = Path(sys.argv[1]), Path(sys.argv[2])
 selection = json.loads(spec_path.read_text(encoding="utf-8"))["selection"]
-sys.argv = [sys.executable, "-m", "pytest", "-v", "--cov=src", "--cov-report=term-missing",
+sys.argv = ["pytest", "-v", "--cov=src", "--cov-report=term-missing",
             "--cov-report=json:" + str(output / "runtime_coverage_post_approval.json"),
             "--junitxml=" + str(output / "runtime_junit_post_approval.xml"), *selection]
 runpy.run_module("pytest", run_name="__main__")
@@ -484,7 +487,7 @@ _PART_COLLECT_LAUNCHER = """\
 import json, runpy, sys
 from pathlib import Path
 selection = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))["selection"]
-sys.argv = [sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider", *selection]
+sys.argv = ["pytest", "--collect-only", "-q", "-p", "no:cacheprovider", *selection]
 runpy.run_module("pytest", run_name="__main__")
 """
 
