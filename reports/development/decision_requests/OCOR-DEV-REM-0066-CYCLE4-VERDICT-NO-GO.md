@@ -1,6 +1,7 @@
 # OCOR-DEV-REM-0066-CYCLE4-VERDICT-NO-GO
 
-Stato: `OPEN_PO_DECISION_REQUIRED`.
+Stato: `DECIDED_BY_PO`.
+Disposition: A1 e B1 di `OCOR-DEV-REM-0066-CYCLE4-VERDICT-NO-GO (2026-12-03)`, decisa per conto del PO, modello claude-fable-5-2, effort max. La pubblicazione `da72868e47dd961abc1637939300e5b4e8719bee` non applicava alcuna opzione e resta sha256 `5a1c4cb63da71922c9bf0fdb6e64ba87c16e033233cfc9170ac5e0374e883854`. B1 è applicata sul branch `governed/ocor-dev-rem-0066-state-only-ci`: rosso `a6afd65ca9122fe79f6e50cdf5127d38de249c5c`, parent `2efbe2bbe1ce6d4598c22f58e49edd9586792fda`; verde `0eb87bb9e3af7d3c143b5e7f6a7317019b94e53f`. Solo `reports/tests/test_evidence_input_drift.py`. Il validatore non è modificato. La prova di A1 che esegue le tre scansioni non è applicata: i programmi misurati fissano un checkout fuori dal repository e il job `type-and-lint-gate` esegue l'intero modulo. La richiesta successiva è `OCOR-DEV-REM-0066-CYCLE5-SCAN-BINDING`, commit `1f79d3c828e4dd2b614a357ec86b368dc95ebb83`, sha256 `7b7e9f7055964b35714af3969378071343db7a49787ab89502a1bed7e0ea1302`, branch `governed/decision-request-ocor-dev-rem-0066-cycle5-scan-binding`, senza pull request. Nessuna sua opzione è applicata. Non esiste il commit S. Non è scritta una richiesta di verifica. Non è aperta la pull request del candidato. Claim invariati. Questo branch non si integra.
 
 Livello: normativo. Due quesiti, uno per ciascun finding bloccante del verdetto di ciclo 4. Ogni quesito ha una soluzione completa, attuabile e verificabile, che realizza per intero il requisito ed elimina la causa. Nessuna opzione si attua in questa pubblicazione. Nessun nuovo `DEC-*`. Il candidato non si modifica.
 
