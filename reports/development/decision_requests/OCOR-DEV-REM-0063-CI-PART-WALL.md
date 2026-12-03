@@ -1,6 +1,7 @@
 # OCOR-DEV-REM-0063-CI-PART-WALL
 
-Stato: `OPEN_PO_DECISION_REQUIRED`.
+Stato: `CLOSED_WITHOUT_ADOPTED_OPTION`.
+Disposition: rinviata per riformulazione, modello gpt-6.2-astra, effort ultra. Nessuna opzione è adottata. Il file pubblicato a `30533c62a9f0ed5ffd19fad6759cff7ada999e7d` resta sha256 `8758edf49c9679849fae72e037d12563defacd8ec4f77859f398f0b36ed7dfbd`. La richiesta successiva è `OCOR-DEV-REM-0063-CI-PART-WALL-REFORMULATION`, commit `2076766f2e83cc3879584220e33376ec0adee2b5`, sha256 `851dfafaaa647395228a63f5b4efa32f35168963fcf811442235112fa5b48431`, branch `governed/decision-request-ocor-dev-rem-0063-ci-part-wall-reformulation`, senza pull request. Nessuna sua opzione è applicata. Non si aggiunge un commit sul branch `governed/ocor-dev-rem-0066-state-only-ci`. Non si modifica il candidato `2efbe2bbe1ce6d4598c22f58e49edd9586792fda`. Non si mergia la PR #722. Non si rilancia il run `47087639938`. Claim invariati. Questo branch non si integra.
 
 Livello: operativo. Due quesiti, aperti perché la campagna CI sull'HEAD `ff8561a962b7f24c68d220981b9590e438fd9131` della PR #722 ha raggiunto il muro di 2700 s. Il quesito A riguarda la parte che contiene per intero `tests/tasks/test_ocor_dev_rem_0063.py`. Il quesito B riguarda la parte 3 dei workflow a quattro parti, il cui peso stimato restava sotto 1800 s e che è passata sugli altri due workflow. Ogni quesito ha una soluzione completa, attuabile e verificabile. Nessuna opzione si attua in questa pubblicazione. Nessun nuovo `DEC-*`. Non si alza alcun tetto. Non si rilancia il run `47087639938`. Non si mergia la PR #722.
 
