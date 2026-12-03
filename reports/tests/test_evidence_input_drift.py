@@ -979,5 +979,274 @@ class RegistrationControlTests(unittest.TestCase):
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
         self.assertEqual("PASS", json.loads(result.stdout)["status"])
 
+
+_SCAN_RECORD = "reports/assurance/OCOR-DEV-REM-0066-RCCAD/OCOR-DEV-REM-0066.json"
+_SCAN_CITATION_KEY = "cycle5_p2_scans"
+_SCAN_CHECK_KEYS = (
+    "boundary_digests",
+    "complete_normative_records",
+    "finite_numbers",
+    "processes_and_resources",
+    "strict_decoding",
+    "types_before_conversions",
+)
+_SCAN_SOURCES = {
+    "scripts/classify_pull_request_ci_route.py": "def route() -> None:\n    return None\n",
+    "scripts/run_state_only_ci_path.py": "def run() -> None:\n    return None\n",
+    "scripts/validate_decision_request_format.py": "def validate() -> None:\n    return None\n",
+    "scripts/validate_evidence_input_drift.py": "def validate_drift() -> None:\n    return None\n",
+    "reports/tests/conftest.py": "def helper() -> None:\n    return None\n",
+}
+
+
+def _git_text(repo: Path, *args: str) -> str:
+    return _git(repo, *args).stdout.decode()
+
+
+def _head(repo: Path) -> str:
+    return _git_text(repo, "rev-parse", "HEAD").strip()
+
+
+def _commit_paths(repo: Path, message: str) -> str:
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", message)
+    return _head(repo)
+
+
+def _show_bytes(repo: Path, spec: str) -> bytes:
+    return _git(repo, "show", spec).stdout
+
+
+def _scan_table_counts(document: dict[str, object]) -> tuple[int, int]:
+    self_check = document["self_check"]
+    if not isinstance(self_check, dict):
+        raise AssertionError("self_check is not an object")
+    table = self_check["table"]
+    if not isinstance(table, list):
+        raise AssertionError("self_check.table is not a list")
+    cells = 0
+    for row in table:
+        if not isinstance(row, dict):
+            raise AssertionError("table row is not an object")
+        checks = row["checks"]
+        if not isinstance(checks, dict):
+            raise AssertionError("checks is not an object")
+        cells += len(checks)
+    return len(table), cells
+
+
+def scan_binding_citation_errors(repo: Path, scanned: str, later: str) -> list[str]:
+    """Read the commit after S and compare it with git show of S."""
+
+    errors: list[str] = []
+    scanned_doc = json.loads(_show_bytes(repo, f"{scanned}:{_SCAN_RECORD}"))
+    later_doc = json.loads(_show_bytes(repo, f"{later}:{_SCAN_RECORD}"))
+    if not isinstance(scanned_doc, dict) or not isinstance(later_doc, dict):
+        return ["record is not an object"]
+    if _SCAN_CITATION_KEY in scanned_doc:
+        errors.append("citation is inside S")
+    citation = later_doc.get(_SCAN_CITATION_KEY)
+    if not isinstance(citation, dict):
+        errors.append("citation missing")
+        return errors
+    rows, cells = _scan_table_counts(scanned_doc)
+    if later_doc.get("self_check") != scanned_doc.get("self_check"):
+        errors.append("later commit changes rows or cells relative to git show of S")
+    if citation.get("rows") != rows or citation.get("cells") != cells:
+        errors.append("cited row or cell count differs from git show of S")
+    names = {
+        "cell_scan": "scans/cell.stdout",
+        "path_inventory": "scans/path.stdout",
+        "roles_scan": "scans/roles.stdout",
+    }
+    for name, rel in names.items():
+        item = citation.get(name)
+        if not isinstance(item, dict):
+            errors.append(f"{name} citation missing")
+            continue
+        if item.get("scanned_head") != scanned:
+            errors.append(f"{name} scanned_head differs from S")
+        deposited = _show_bytes(repo, f"{later}:{rel}")
+        if _sha256(deposited) != item.get("stdout_sha256"):
+            errors.append(f"{name} deposited stdout hash differs")
+    return errors
+
+
+class ScanBindingProofTests(unittest.TestCase):
+    def test_temporary_commit_s_binds_scans_before_the_citation(self) -> None:
+        scripts = (
+            ROOT / "scripts" / "rem0066_scan_cell.py",
+            ROOT / "scripts" / "rem0066_scan_path.py",
+            ROOT / "scripts" / "rem0066_scan_roles.py",
+        )
+        for script in scripts:
+            self.assertTrue(script.is_file(), str(script))
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            _git(repo, "init", "-q")
+            _git(repo, "config", "user.email", "ocor-test@example.com")
+            _git(repo, "config", "user.name", "ocor test")
+            for rel, body in _SCAN_SOURCES.items():
+                path = repo / rel
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(body, encoding="utf-8")
+            fixture = repo / "tests" / "test_fixture.py"
+            fixture.parent.mkdir(parents=True, exist_ok=True)
+            fixture.write_text("def test_ok() -> None:\n    assert True\n", encoding="utf-8")
+            base = _commit_paths(repo, "base")
+            (repo / "notes.txt").write_text("noted\n", encoding="utf-8")
+            execution = _commit_paths(repo, "execution")
+            record = _binding_record(base, execution)
+            record_path = repo / _SCAN_RECORD
+            record_path.parent.mkdir(parents=True, exist_ok=True)
+            record_path.write_text(
+                json.dumps(record, indent=2, sort_keys=True) + "\n",
+                encoding="utf-8",
+            )
+            scanned = _commit_paths(repo, "S")
+            shown = json.loads(_show_bytes(repo, f"{scanned}:{_SCAN_RECORD}"))
+            self.assertNotIn(_SCAN_CITATION_KEY, shown)
+            outcome = repo / "outcome.json"
+            outcome.write_text(
+                json.dumps(_binding_outcome(), indent=2, sort_keys=True) + "\n",
+                encoding="utf-8",
+            )
+            stdout = {
+                "cell_scan": _run_scan(scripts[0], repo),
+                "path_inventory": _run_scan(scripts[1], repo),
+                "roles_scan": _run_scan(scripts[2], repo, "--outcome", str(outcome)),
+            }
+            for name, payload in stdout.items():
+                self.assertEqual("PASS", json.loads(payload)["status"], name)
+            rows, cells = _scan_table_counts(shown)
+            citation = {
+                "cells": cells,
+                "rows": rows,
+                "cell_scan": {
+                    "scanned_head": scanned,
+                    "stdout_sha256": _sha256(stdout["cell_scan"]),
+                },
+                "path_inventory": {
+                    "scanned_head": scanned,
+                    "stdout_sha256": _sha256(stdout["path_inventory"]),
+                },
+                "roles_scan": {
+                    "scanned_head": scanned,
+                    "stdout_sha256": _sha256(stdout["roles_scan"]),
+                },
+            }
+            record[_SCAN_CITATION_KEY] = citation
+            record_path.write_text(
+                json.dumps(record, indent=2, sort_keys=True) + "\n",
+                encoding="utf-8",
+            )
+            deposit = repo / "scans"
+            deposit.mkdir()
+            (deposit / "cell.stdout").write_bytes(stdout["cell_scan"])
+            (deposit / "path.stdout").write_bytes(stdout["path_inventory"])
+            (deposit / "roles.stdout").write_bytes(stdout["roles_scan"])
+            later = _commit_paths(repo, "citation")
+            self.assertNotEqual(later, scanned)
+            self.assertEqual([], scan_binding_citation_errors(repo, scanned, later))
+            self.assertTrue(scan_binding_citation_errors(repo, later, later))
+            broken = json.loads(record_path.read_text(encoding="utf-8"))
+            broken[_SCAN_CITATION_KEY]["cell_scan"]["scanned_head"] = base
+            record_path.write_text(
+                json.dumps(broken, indent=2, sort_keys=True) + "\n",
+                encoding="utf-8",
+            )
+            moved = _commit_paths(repo, "moved head")
+            self.assertTrue(scan_binding_citation_errors(repo, scanned, moved))
+            broken[_SCAN_CITATION_KEY]["cell_scan"]["scanned_head"] = scanned
+            broken["self_check"]["table"].append(broken["self_check"]["table"][0])
+            record_path.write_text(
+                json.dumps(broken, indent=2, sort_keys=True) + "\n",
+                encoding="utf-8",
+            )
+            resized = _commit_paths(repo, "resized table")
+            self.assertTrue(scan_binding_citation_errors(repo, scanned, resized))
+
+
+def _binding_outcome() -> dict[str, object]:
+    return {
+        "head_sha": "fixture-head",
+        "reviewer": {
+            "independence_limits": "Revisore di riserva per questo fixture.",
+            "model": "m",
+            "process": "Reviewer",
+            "vendor": "other",
+        },
+        "verdict": "GO",
+    }
+
+
+def _fn_name(body: str) -> str:
+    for line in body.splitlines():
+        if line.startswith("def "):
+            return line.split("def ", 1)[1].split("(", 1)[0]
+    raise AssertionError("fixture source has no function")
+
+
+def _binding_record(base: str, execution: str) -> dict[str, object]:
+    checks = {key: "PASS:checked in the fixture." for key in _SCAN_CHECK_KEYS}
+    row = {
+        "checks": checks,
+        "file": "tests/test_fixture.py",
+        "function": "test_ok",
+        "paths": ["tests/test_fixture.py"],
+        "rereads_stored_data": False,
+        "tests": ["tests/test_fixture.py::test_ok"],
+    }
+    reviewer = {
+        "agent": "Reviewer",
+        "independence_limits": "Revisore di riserva per questo fixture.",
+        "independence_limits_citation": "Quoted from the outcome file.",
+        "model": "m",
+        "provider": "other",
+        "request_id": "req-1",
+        "reserve": True,
+        "result": "GO",
+    }
+    implementer = {"agent": "Grok Build", "model": "grok-4.7", "provider": "xAI"}
+    functions = {rel: [_fn_name(body)] for rel, body in _SCAN_SOURCES.items()}
+    return {
+        "full_campaign": {"head": "fixture-head"},
+        "implementers": [implementer],
+        "path_inventory": {
+            "base": base,
+            "change_set": ["notes.txt"],
+            "execution_commit": execution,
+            "files_without_rows": ["notes.txt"],
+            "functions_by_file": functions,
+            "functions_examined": len(_SCAN_SOURCES),
+            "rows_by_file": {"tests/test_fixture.py": 1},
+        },
+        "pre_campaign_gate": {"head": "fixture-head"},
+        "preventive_review": {
+            "request_id": "req-1",
+            "result": "GO",
+            "reviewed_head": "fixture-head",
+            "reviewer": reviewer,
+        },
+        "roles": {
+            "implementers": [implementer],
+            "preventive_reviewer": reviewer,
+            "verifier_excluded_providers": ["other", "xAI"],
+        },
+        "self_check": {"table": [row]},
+    }
+
+
+def _run_scan(script: Path, repo: Path, *extra: str) -> bytes:
+    proc = subprocess.run(
+        [sys.executable, str(script), "--root", str(repo), *extra],
+        capture_output=True,
+        check=False,
+    )
+    if proc.returncode != 0:
+        raise AssertionError(proc.stderr.decode() + proc.stdout.decode())
+    return proc.stdout
+
+
 if __name__ == "__main__":
     unittest.main()
