@@ -492,6 +492,10 @@ def assurance_tree_control_failures(root: Path) -> list[str]:
             continue
         if isinstance(document, dict):
             failures.extend(document_control_failures(root, document))
+        elif isinstance(document, list) or isinstance(document, str):
+            failures.extend(negation_failures_in_value(document, active))
+        else:
+            failures.append("root type")
     return failures
 
 
