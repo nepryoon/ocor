@@ -257,6 +257,40 @@ def _point_origin_main(base: Path) -> None:
     _git(base, "update-ref", "refs/remotes/origin/main", "HEAD")
 
 
+def _bind_registration_range(repo: Path) -> None:
+    _git(repo, "init", "-q")
+    _git(repo, "config", "user.email", "ocor-test@example.com")
+    _git(repo, "config", "user.name", "ocor test")
+    for sha in (
+        "08962c3c7eaa353f76bd452d8aecaa25a962878f",
+        "2efbe2bbe1ce6d4598c22f58e49edd9586792fda",
+    ):
+        fetch = _git(
+            repo,
+            "fetch",
+            "--depth=1",
+            "--no-tags",
+            str(ROOT),
+            sha,
+            check=False,
+        )
+        if fetch.returncode != 0:
+            raise RuntimeError(fetch.stderr.decode())
+    _git(repo, "update-ref", "HEAD", "2efbe2bbe1ce6d4598c22f58e49edd9586792fda")
+    _git(
+        repo,
+        "update-ref",
+        "refs/remotes/origin/main",
+        "2efbe2bbe1ce6d4598c22f58e49edd9586792fda",
+    )
+
+
+def _write_assurance_shape(repo: Path, payload: object) -> None:
+    path = repo / "reports" / "assurance" / "shape.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload), encoding="utf-8")
+
+
 def _write_record(
     path: Path,
     *,
@@ -830,6 +864,34 @@ class RegistrationControlTests(unittest.TestCase):
             self.assertEqual([], assurance_tree_control_failures(repo))
             _git(repo, "update-ref", "-d", "refs/remotes/origin/main")
             self.assertTrue(assurance_tree_control_failures(repo))
+
+    def test_non_object_assurance_roots_scan_or_fail_closed(self) -> None:
+        note = "The unit DOES NOT MODIFY iteration_log.md."
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            _bind_registration_range(repo)
+            paths = git_registration_paths(repo)
+            self.assertIsNotNone(paths)
+            self.assertIn("reports/development/ITERATION_LOG.md", paths)
+            cases: tuple[tuple[object, str], ...] = (
+                ({"note": note}, "negation"),
+                ([note], "negation"),
+                (note, "negation"),
+                (1, "root type"),
+                (True, "root type"),
+                (False, "root type"),
+                (None, "root type"),
+            )
+            for payload, fragment in cases:
+                _write_assurance_shape(repo, payload)
+                failures = assurance_tree_control_failures(repo)
+                self.assertTrue(
+                    any(fragment in item for item in failures),
+                    (type(payload).__name__, failures),
+                )
+                if not isinstance(payload, dict):
+                    self.assertNotIn("registration is not an object", failures)
+                    self.assertFalse(any(item == "keys" for item in failures))
 
     def test_unresolved_range_fails_closed(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
