@@ -1,0 +1,140 @@
+{
+  "request_id": "OCOR-DEV-REM-0066-ccb7d1ed8cc5-pre",
+  "head_sha": "ccb7d1ed8cc59f261a7cfa816aa34da0a5f007cd",
+  "base_sha": "eaed84dad757ce8a9fdbfda624a719d6d7917a37",
+  "reviewer": {
+    "process": "Cursor",
+    "model": "cursor-grok-4.6-xhigh",
+    "vendor": "xAI",
+    "independence_limits": "Revisore di riserva LOOP-GROK-PRIMARY (2026-11-10) e GROK-50X (2026-11-10): stesso fornitore (xAI) di un implementatore del task (Grok Build, grok-4.7), con un modello Grok di generazione diversa (revisore cursor-grok-4.6-xhigh, implementatori grok (xai), modello Grok Build grok-4.7)."
+  },
+  "verdict": "BLOCKING_FINDINGS",
+  "findings": [
+    {
+      "id": "P1",
+      "severity": "blocking",
+      "file": "reports/assurance/OCOR-DEV-REM-0066-RCCAD/OCOR-DEV-REM-0066.json",
+      "line": 0,
+      "clause": "PRE-VERIFY-GATE (2026-11-11)",
+      "description": "L'HEAD in revisione ccb7d1ed8cc59f261a7cfa816aa34da0a5f007cd non è pubblicato su origin. Il branch remoto governed/ocor-dev-rem-0066-state-only-ci è fermo a 2ab8577d5b0ac576f7f122bc10214f79fd3c8580 (verdetto NO_GO precedente). I quattro commit del ciclo 2 (RED a24199254c1b, GREEN 69a0924d1bd3, esecuzione 9739090aa042, evidenza ccb7d1ed8cc5) non sono contenuti in nessun branch di origin. Un verifier non potrebbe ricevere questo change set.",
+      "evidence": "git ls-remote --heads origin governed/ocor-dev-rem-0066-state-only-ci → 2ab8577d5b0ac576f7f122bc10214f79fd3c8580\trefs/heads/governed/ocor-dev-rem-0066-state-only-ci. git rev-parse origin/governed/ocor-dev-rem-0066-state-only-ci → 2ab8577d5b0ac576f7f122bc10214f79fd3c8580. git branch -r --contains ccb7d1ed8cc59f261a7cfa816aa34da0a5f007cd → 0 remote branches. Stesso esito per a24199254c1b, 69a0924d1bd3 e 9739090aa042."
+    },
+    {
+      "id": "P2",
+      "severity": "blocking",
+      "file": "scripts/validate_decision_request_format.py",
+      "line": 256,
+      "clause": "PRE-REVIEW-INPUT-ROBUSTNESS (2026-10-29) punto 4; SELF-CHECK-PATH-INVENTORY (2026-11-09); TEXT-FORM-AND-PORT-ANSWER-CLASSES (2026-11-09)",
+      "description": "Il validatore nuovo, collegato al percorso rapido per VF-002, legge output git e blob di file (dati fuori processo). Il codice rifiuta UTF-8 illeggibile (not_utf8) e SHA/merge-base inutilizzabili (git_error), ma DecisionRequestFormatTests non ha un negativo su corpo non UTF-8 né su errore di protocollo git: i sei casi coprono comando di gate, file valido, markdown senza ## Opzioni, corpus storico, path assente e la classe delle opzioni. Senza quei test un regresso che accetta bytes non UTF-8 o un diff git malformato non sarebbe rosso. L'inventario del record non elenca questo file né i suoi percorsi di parsing, quindi manca anche il riscontro richiesto da SELF-CHECK-PATH-INVENTORY.",
+      "evidence": "python3 -m unittest ...DecisionRequestFormatTests elenca solo test_gate_command_checks_the_diff_between_base_and_head, test_valid_pull_request_file_passes_and_malformed_stays_classified, test_malformed_pull_request_file_fails_without_reclassification, test_state_only_diff_does_not_scan_the_historical_corpus, test_missing_path_fails_closed, test_option_class_fails_closed_and_the_two_valid_forms_pass. rg -n not_utf8 reports/tests/test_classify_pull_request_ci_route.py → nessuna riga. Sonda CLI: --path su file con byte 0xff → exit 1 reason=not_utf8; --base/--head SHA inesistenti → exit 1 reason=git_error. path_inventory.change_set (42 voci, scanned_head b5526837cbc8) non contiene scripts/validate_decision_request_format.py."
+    },
+    {
+      "id": "P3",
+      "severity": "advisory",
+      "file": "reports/assurance/OCOR-DEV-REM-0066-RCCAD/OCOR-DEV-REM-0066.json",
+      "line": 16,
+      "clause": "SELF-CHECK-CELL-SCAN (2026-11-09); RECORD-ROLES-COHERENCE-SCAN (2026-11-09); SELF-CHECK-PATH-INVENTORY (2026-11-09)",
+      "description": "Le scansioni di celle, ruoli e inventario restano sull'HEAD di repair1 b5526837cbc8, non su ccb7d1ed8cc5. repair_cycle e status restano 1 / REPAIR_CYCLE_1_AWAITING_INDEPENDENT_VERIFICATION mentre questo è il ciclo 2. functions_by_file del classificatore non elenca _rev_parse, _unique_merge_base, _entries_between. Il campo inputs del record di unità non coincide con i blob di questo HEAD (classificatore, runner, test della route, validatore del piano, PLAN_RUN_STATE). Le tre riqualifiche repair2 e il loro digest check sono presenti; le campagne e i probe CI restano storici e non trasferiti.",
+      "evidence": "cell_scan.scanned_head, path_inventory.scan.scanned_head e roles_scan.scanned_head = b5526837cbc8b288afb1d040208b71b6d8547423; repair_cycle=1; status=REPAIR_CYCLE_1_AWAITING_INDEPENDENT_VERIFICATION; execution_commit=b5526837cbc8. sha256 a HEAD di scripts/classify_pull_request_ci_route.py = 03e09d0f910e… contro inputs del record 461ad60062a8…; test_classify_pull_request_ci_route.py HEAD 40eded6f858e… contro 52b75331e34c…."
+    }
+  ],
+  "not_executed": [
+    "pytest della suite reports/tests: nel worktree non c'è ocor-runtime/.venv e python3 di sistema non ha il modulo pytest. Eseguiti unittest in sola lettura: RepairCycle2Tests e DecisionRequestFormatTests 13/13 OK; l'intero modulo 46 test con 1 FAIL (LiveStackMarkerTests.test_reports_tests_marker_selects_only_the_live_relay_cases: No module named pytest), non un difetto del candidato.",
+    "PRE-CAMPAIGN-GATE completo e campagna a quattro corsie: vietati da questa revisione. Il record conserva il gate e la campagna di b5526837; la richiesta dichiara gate e20e9683925d e nessuna campagna su questo HEAD.",
+    "Osservazione GitHub delle PR di prova di CI-STATO-RAPIDA punto 4 su questo HEAD: i probe restano quelli storici contro il classificatore di b5526837; questo HEAD non è su origin.",
+    "scripts/validate_ocor_development_plan.py --authorized-extension: scrive reports/planning e non è eseguibile in sola lettura. Perimetro verificato per enumerazione delle extension_paths e con validate_ocor_change_scope.py (PASS, 48 percorsi, inputs/ intatto).",
+    "markdownlint e Mermaid opzionali."
+  ],
+  "created_at": "2026-11-22T12:20:57Z",
+  "normative_review": {
+    "programme_unit": false,
+    "ncp_register_changed": false,
+    "runtime_src_changed": false,
+    "runtime_tests_changed": false,
+    "files": {
+      "scripts/classify_pull_request_ci_route.py": [
+        "CI-STATO-RAPIDA punto 2: tre viste sul merge-base unico dei commit pinnati, fail-closed su 0 o N merge-base; elenco chiuso e reason code di route invariati. Sonda locale CASE A (README adottato in indipendenza sulla base) → route=full outside_closed_list; CASE B (README solo sulla base) → route=state_only. Questa PR contro eaed84dad757 → route=full."
+      ],
+      "scripts/run_state_only_ci_path.py": [
+        "CI-STATO-RAPIDA punto 3 e VF-002: gate_commands include validate_decision_request_format.py --base <base-ref> --head HEAD. Catalogo schema e pin python:3.11 non toccati nel ciclo 2."
+      ],
+      "scripts/validate_decision_request_format.py": [
+        "DR-FORMATO-OPZIONI e CI-STATO-RAPIDA punto 3: controllo versionato sul file di decision request del diff a tre punti. Classificazione invariata (path-only). Nessun enum o reason code normativo chiuso introdotto."
+      ],
+      "scripts/validate_ocor_development_plan.py": [
+        "Allowlist: aggiunti scripts/validate_decision_request_format.py e le tre coppie repair2; planning_paths invariati."
+      ],
+      "reports/tests/test_classify_pull_request_ci_route.py": [
+        "RED a24199254c1b poi GREEN 69a0924d1bd3; nessun xfail/skip/asserzione rimossa. RepairCycle2Tests copre entrambi i versi di VF-001, 0 e 2 merge-base, empty/missing. DecisionRequestFormatTests copre positivo e negativo di VF-002 sulla forma delle opzioni, non UTF-8 né git_error."
+      ],
+      "reports/tests/conftest.py": [
+        "Invariato nel ciclo 2; marcatore requires_live_stack già ammesso da CI-STATO-RAPIDA punto 3."
+      ],
+      "reports/tests/test_kind_teardown_observation.py": [
+        "Invariato nel ciclo 2; delta REM-0066-GUARD-ADMISSION opzione 1."
+      ],
+      "reports/tests/test_rem0031_consumer_registry_scope.py": [
+        "Invariato nel ciclo 2."
+      ],
+      "reports/tests/test_fuseki_archive_acquisition.py": [
+        "Invariato nel ciclo 2."
+      ],
+      "reports/evidence/G0/OCOR-DEV-0005.requalified-rem0066-repair2.json": [
+        "REM-0046-REGRESSION-REQUALIFICATION-RECORDS: requalification_kind=regression, qualifies_requirements=false, supersedes repair1-639054125620, 214 passed 0 skip, digest input coincidono con git show 9739090aa042."
+      ],
+      "reports/evidence/G2/OCOR-DEV-0082.requalified-rem0066-repair2.json": [
+        "stessa classe; supersedes OCOR-DEV-0082-requalified-rem0066-repair1-639054125620"
+      ],
+      "reports/evidence/G5/OCOR-DEV-0050.requalified-rem0066-repair2.json": [
+        "stessa classe; supersedes OCOR-DEV-0050-requalified-rem0066-repair1-639054125620"
+      ]
+    }
+  },
+  "input_robustness": {
+    "adapters_touched": [
+      {
+        "file": "scripts/classify_pull_request_ci_route.py",
+        "paths": [
+          "_decode",
+          "_rev_parse",
+          "_unique_merge_base",
+          "_entries_between",
+          "entries_from_git",
+          "decide"
+        ],
+        "form": "PASS: SHA con fullmatch [0-9a-f]{40}; merge-base unico o None; campi git restano bytes/str; niente int/float/bool sul payload.",
+        "translated_errors": "PASS sul percorso di route: UTF-8 illeggibile, 0 o N merge-base, viste disallineate → git_error e route=full. OSError se git manca resta residuale, già nel record.",
+        "integrity": "PASS: tre viste allineate sul merge-base; path .. o assoluti → full.",
+        "negative_tests": "PASS: RepairCycle2Tests copre unrelated histories, multiple merge-base, missing head, empty diff, entrambi i versi two-dot vs three-dot del verdetto VF-001.",
+        "class_not_cases": "PASS: la proprietà è il range della PR (merge-base unico), non il solo caso README condiviso."
+      },
+      {
+        "file": "scripts/validate_decision_request_format.py",
+        "paths": [
+          "_decode",
+          "_changed_decision_requests",
+          "_check_bytes",
+          "validate_text",
+          "check_path",
+          "check_diff"
+        ],
+        "form": "PARZIALE: UTF-8 stretto in _decode; opzioni via regex prima di int() sul numero [0-9]{1,2}. int('01') accetta 01. **Titolo.** come ok (sonda validate_text). Non JSON, quindi null/dict vuoto/tipo sbagliato non applicano.",
+        "translated_errors": "PASS sul CLI: UnicodeDecodeError → not_utf8; git != 0 o parse name-status rotto → git_error exit 1; OSError su --path → missing_file. OSError di subprocess git non è catturato nel modulo (stesso residuo del classificatore).",
+        "integrity": "PASS: blob non UTF-8 rifiutato; file assente rifiutato; markdown senza heading o opzioni malformate rifiutato. Nessun reason code di manomissione di contratto: il gate è uno script CI.",
+        "negative_tests": "FAIL: mancano i negativi su corpo non UTF-8 e su errore di protocollo git (PRE-REVIEW-INPUT-ROBUSTNESS punto 4). Presenti: missing_file, no_options_heading, plain_list, numbering_gap, empty_options, wrong_letter, option_outside_heading.",
+        "class_not_cases": "PARZIALE: test_option_class copre la classe di forma delle opzioni; non copre la classe di decodifica e di risposta git del nuovo parser."
+      },
+      {
+        "file": "scripts/run_state_only_ci_path.py",
+        "paths": [
+          "gate_commands"
+        ],
+        "form": "N/A sul ciclo 2: solo aggiunta argv del validatore; nessun parsing nuovo.",
+        "translated_errors": "N/A",
+        "integrity": "N/A",
+        "negative_tests": "test_gate_command_checks_the_diff_between_base_and_head asserisce la presenza del comando.",
+        "class_not_cases": "N/A"
+      }
+    ]
+  }
+}

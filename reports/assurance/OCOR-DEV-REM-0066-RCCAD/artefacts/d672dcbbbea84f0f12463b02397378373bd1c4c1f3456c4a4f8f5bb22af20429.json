@@ -1,0 +1,131 @@
+{
+  "request_id": "OCOR-DEV-REM-0066-b359b603efe8-pre",
+  "head_sha": "b359b603efe8174a78a18c9e332898200c7ec2f2",
+  "base_sha": "eaed84dad757ce8a9fdbfda624a719d6d7917a37",
+  "reviewer": {
+    "process": "Cursor",
+    "model": "cursor-grok-4.6-xhigh",
+    "vendor": "xAI",
+    "independence_limits": "Revisore di riserva LOOP-GROK-PRIMARY (2026-11-10) e GROK-50X (2026-11-10): stesso fornitore (xAI) di un implementatore del task (Grok Build, grok-4.7), con un modello Grok di generazione diversa (revisore cursor-grok-4.6-xhigh, implementatori grok (xai), modello Grok Build grok-4.7)."
+  },
+  "verdict": "BLOCKING_FINDINGS",
+  "findings": [
+    {
+      "id": "P1",
+      "severity": "blocking",
+      "file": "scripts/validate_decision_request_format.py",
+      "line": 161,
+      "clause": "CONTINUITA-OPERATIVA (2026-11-13); SELF-CHECK-CLASS-COVERAGE (2026-11-08) punto 1; REM-0066-CYCLE2-NO-GO-REFORMULATION (2026-11-22) opzione 1; PRE-REVIEW-INPUT-ROBUSTNESS (2026-10-29) punti 4 e 5; TEXT-FORM-AND-PORT-ANSWER-CLASSES (2026-11-09). Quesito secondo NORMATIVE-QUESTIONS-EARLY-DR (2026-11-09) e NORMATIVE-QUESTIONS-EARLY-DR-PO-CONSTRAINTS (2026-11-09).",
+      "description": "Il ciclo 3 chiude il caso VF-001 del fence nudo (` ``` `) ma non la classe: un'opzione che sta solo in un recinto CommonMark con info string attaccato (` ```markdown`, ` ```python`, ` ````json`) rende ancora il file valido (exit 0, reason=ok). `_opening_fence` accetta l'apertura solo se la prima serie non-spazio è composta unicamente di backtick o tilde; ` ``` markdown` (spazio prima dell'info) è nascosto, ` ```markdown` no, e la riga-opzione viene accettata da `validate_text`. Quesito: l'opzione 1 tratta come fence (a) solo le righe la cui prima serie non-spazio è puramente backtick/tilde, lettura attuata, con «senza altro testo» riservato alla chiusura, oppure (b) anche le aperture con info string attaccato, perché quella riserva non vale per l'apertura? Lettura che ritengo corretta: (b), perché VF-001 e l'opzione 1 dicono che un'opzione solo dentro un fence non rende il file valido, e il percorso riceve i recinti con linguaggio usati nelle decision request. Se prevale (a), l'attuazione è fedele alla grammatica stretta ma CONTINUITA-OPERATIVA resta violata finché quei membri non sono coperti; allargarli senza precisazione urterebbe la lettura stretta dell'opzione 1. Il negativo elencato (fence nudo) e i ripetuti quesito/identificativo sono coperti via CLI; VF-002 (contatori e status illeggibili, binario `full`) è fail-closed.",
+      "evidence": "Sonda in-process su scripts/validate_decision_request_format.py::validate_text e _opening_fence. Corpo con ## Opzioni e sola riga `1. **Titolo.** testo` dentro ` ``` ` → option_only_in_fence; dentro ` ``` markdown` (spazio) → option_only_in_fence; dentro ` ```markdown` → ok; dentro ` ```python` → ok. _opening_fence('```markdown') is None; _opening_fence('``` python') == ('`', 3); _opening_fence('```') == ('`', 3). RepairCycle3Tests.test_option_only_inside_a_fence_fails usa solo il fence nudo. git log: RED cc0219f4d0a3bda035bab0177545526fe3f0d885 poi GREEN 3b4ddca1c43b2644d9c83631ad1f2a5533b5ab7a."
+    },
+    {
+      "id": "P2",
+      "severity": "advisory",
+      "file": "reports/assurance/OCOR-DEV-REM-0066-RCCAD/OCOR-DEV-REM-0066.json",
+      "line": 16,
+      "clause": "SELF-CHECK-CELL-SCAN (2026-11-09); SELF-CHECK-PATH-INVENTORY (2026-11-09); RECORD-ROLES-COHERENCE-SCAN (2026-11-09); TEXT-FORM-AND-PORT-ANSWER-CLASSES (2026-11-09)",
+      "description": "Le scansioni di celle, inventario e ruoli restano sull'HEAD del ciclo 2 `0356cac5e3de58913936fc6cdbe4ddf8ad70eae2`, non su `b359b603efe8174a78a18c9e332898200c7ec2f2`. functions_by_file non elenca `_numstat_class`, `_opening_fence`, `_closing_fence`, `_fence_hidden`, `_first_nonspace_run`, `_line_is_option`. Il record non indica i casi TEXT-FORM delle righe di fence scritte in questo ciclo (tilde, recinto non chiuso, info string). VF-003 è citato sulla voce origin/main `2026-11-22T14:08:05Z`; cycle3_allowlist_control NOT_EXECUTED è l'omissione autorizzata fino al commit pre-campagna.",
+      "evidence": "cell_scan.scanned_head, path_inventory.scan.scanned_head e roles_scan.scanned_head = 0356cac5e3de58913936fc6cdbe4ddf8ad70eae2. path_inventory.functions_by_file['scripts/validate_decision_request_format.py'] termina a validate_text/_check_bytes senza i helper di fence; classify elenca _parse_numstat ma non _numstat_class. cycle3_vf003.status=CITED; git show origin/main:reports/development/ITERATION_LOG.md contiene `## 2026-11-22T14:08:05Z — FUSEKI ciclo 6 opzione 1 applicata` con `2026-11-22T13:54:16Z`, `docker tag ocor/jena-fuseki:preserve-f5a11814 ocor/jena-fuseki:6.2.0` e id `sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1`."
+    }
+  ],
+  "not_executed": [
+    "pytest della suite reports/tests e campagna a quattro corsie: vietati da questa revisione preventiva. Unittest in-process e sonde sui parser eseguiti senza scrivere nel worktree.",
+    "PRE-CAMPAIGN-GATE e controllo allowlist del ciclo 3: la richiesta dichiara NOT_EXECUTED fino al commit pre-campagna, come autorizza l'opzione 1.",
+    "scripts/validate_ocor_development_plan.py --authorized-extension: scrive reports/planning. Perimetro verificato per enumerazione delle extension_paths e con git diff --name-only (48 file, inputs/ intatto).",
+    "Esecuzione live di git missing (FileNotFoundError di subprocess) e di docker tag: non rilanciati. OSError se git manca resta il residuo già noto del modulo.",
+    "Osservazione GitHub delle PR di prova di CI-STATO-RAPIDA punto 4 su questo HEAD: i probe restano storici."
+  ],
+  "created_at": "2026-11-22T20:52:46Z",
+  "normative_review": {
+    "programme_unit": false,
+    "ncp_register_changed": false,
+    "runtime_src_changed": false,
+    "runtime_tests_changed": false,
+    "files": {
+      "scripts/classify_pull_request_ci_route.py": [
+        "CI-STATO-RAPIDA punto 2: numstat entrambi ^[0-9]+$ (non binario) o entrambi `-` (binario); altrimenti None → full/git_error. Status name-status ^(?:[AMDTUXB]|[RC][0-9]{1,3})$. Binario resta full/binary. Reason code di route invariati. Sonda: 1\\t1 → parse ok; -\\t- → binary; vuoto/xx/-\\t1/-1 → None; MM/Z/R1000 → None; R100/A/M → ok."
+      ],
+      "scripts/validate_decision_request_format.py": [
+        "DR-FORMATO-OPZIONI precisato dall'opzione 1: fence nudo, lettera quesito unica, identificativo non ripetuto. Reason code nuovi option_only_in_fence, repeated_question, repeated_identifier autorizzati. Grep ^[A-Z]?[0-9]{1,2}\\. \\*\\* invariato. Divergenza: recinto con info string attaccato accettato (P1)."
+      ],
+      "scripts/run_state_only_ci_path.py": [
+        "Invariato nel ciclo 3. CI-STATO-RAPIDA punto 3: gate locali e suite senza stack; marcatore meccanico."
+      ],
+      "reports/tests/test_classify_pull_request_ci_route.py": [
+        "Solo aggiunte RepairCycle3Tests (8 test, CLI). test_status_mode_symlink_binary_and_mixtures_are_full invariato. Nessun xfail/skip. RED cc0219f4 poi GREEN 3b4ddca1."
+      ],
+      "reports/tests/test_kind_teardown_observation.py": [
+        "Invariato nel ciclo 3; delta precedenti REM-0066-GUARD-ADMISSION."
+      ],
+      "reports/tests/test_rem0031_consumer_registry_scope.py": [
+        "Invariato nel ciclo 3; freeze su albero pubblicato da REM-0066-STATE-ONLY-REM0031-GUARD-MODULE-LEVEL opzione 1."
+      ],
+      "reports/tests/test_fuseki_archive_acquisition.py": [
+        "Invariato nel ciclo 3."
+      ],
+      "scripts/validate_ocor_development_plan.py": [
+        "Invariato nel ciclo 3. Allowlist già estesa ai file di questa unità. Nessun file fuori da planning_paths ∪ extension_paths nel diff eaed84da..b359b603."
+      ],
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/OCOR-DEV-REM-0066.json": [
+        "Record non sigillato. repair_cycle=3. Claim E1=0 E2=0 Verified=0. Digest 10 input PASS dichiarato; sha256 dei tre parser a HEAD coincidono con inputs e con 3b4ddca1. Nessun requisito Verified."
+      ],
+      "reports/evidence/G0/OCOR-DEV-0005.requalified-rem0066-repair2.json": [
+        "REM-0046: requalification_kind=regression, qualifies_requirements=false, supersedes repair1. Ciclo 3 non aggiunge riqualifiche: i file toccati non sono input delle teste 0005/0050/0082."
+      ]
+    }
+  },
+  "input_robustness": {
+    "adapters_touched": [
+      {
+        "file": "scripts/classify_pull_request_ci_route.py",
+        "paths": [
+          "_decode",
+          "_parse_raw",
+          "_parse_name_status",
+          "_numstat_class",
+          "_parse_numstat",
+          "_align",
+          "_rev_parse",
+          "_unique_merge_base",
+          "decide"
+        ],
+        "form": "PASS sul ciclo 3: contatori numstat solo ^[0-9]+$ o esattamente `-`, classi diverse → None; status solo il token chiuso. SHA [0-9a-f]{40}. Niente int/float/bool sul payload git. _RAW_METADATA resta più largo ([A-Z][0-9]*); il disallineamento con name-status dà git_error (fail-closed), non state_only.",
+        "translated_errors": "PASS sulla route: UnicodeDecodeError e parse None → git_error e full. OSError se git manca non è catturato (residuo già noto).",
+        "integrity": "PASS: tre viste allineate; path .. o assoluti → full; binario → full/binary.",
+        "negative_tests": "PASS per VF-002: RepairCycle3Tests.test_empty_non_numeric_and_single_dash_counters_select_full e test_unreadable_status_selects_full_and_is_not_ok chiamano il CLI. Binario -\\t- resta full/binary.",
+        "class_not_cases": "PASS per i membri illeggibili di numstat/status che il percorso può ricevere (vuoto, non numerico, un trattino, segno, MM, Z, R senza score, R1000). Il caso ritirato due-trattini=state_only non è attuato."
+      },
+      {
+        "file": "scripts/validate_decision_request_format.py",
+        "paths": [
+          "_decode",
+          "_changed_decision_requests",
+          "_show",
+          "_opening_fence",
+          "_fence_hidden",
+          "_take_options",
+          "validate_text",
+          "check_path",
+          "check_diff"
+        ],
+        "form": "FAIL sulla classe dei recinti: info string attaccato non è verificato come fence prima di usare la riga-opzione. UTF-8 stretto; opzioni via regex prima di int() su [0-9]{1,2}; status git come nel classificatore.",
+        "translated_errors": "PASS sul CLI: non UTF-8 → not_utf8; git illeggibile → git_error exit 1, non ok. test_non_utf8_body_fails_closed e test_git_protocol_error_fails_closed presenti dal ciclo 2. OSError di git mancante non catturato.",
+        "integrity": "N/A reason code di manomissione di contratto: è un gate di formato CI. Blob non UTF-8 e file assente rifiutati.",
+        "negative_tests": "FAIL per recinto con linguaggio (nessun test; sonda → ok). PASS per fence nudo, quesito ripetuto, identificativo ripetuto, MM/Z nel name-status, corpo non UTF-8, protocollo git.",
+        "class_not_cases": "FAIL: correzione di VF-001 sul solo fence nudo; ` ```markdown` / ` ```python` restano membri della classe che il percorso riceve."
+      },
+      {
+        "file": "scripts/run_state_only_ci_path.py",
+        "paths": [
+          "gate_commands"
+        ],
+        "form": "N/A sul ciclo 3: file invariato.",
+        "translated_errors": "N/A",
+        "integrity": "N/A",
+        "negative_tests": "N/A",
+        "class_not_cases": "N/A"
+      }
+    ]
+  }
+}

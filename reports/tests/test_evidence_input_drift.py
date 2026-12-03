@@ -115,5 +115,803 @@ class EvidenceInputDriftValidatorTests(unittest.TestCase):
             self.assertEqual("PASS", json.loads(result.stdout)["status"])
 
 
+
+PARENT_SHA = "61b953fdc272f6ecdc4fee336697a701ab3acc7c"
+SELECTION_BASE_COMMIT = "05dea9786fecce11d984c613c8f736562bc03c69"
+REGISTRATION_RANGE = "08962c3c7eaa353f76bd452d8aecaa25a962878f..HEAD"
+HISTORICAL_SENTENCE = (
+    "Deferred to the post-verify state sync. This unit does not edit "
+    "EXECUTION_STATE.json, MODEL_HANDOFF.json, or ITERATION_LOG.md."
+)
+HISTORICAL_STATUS = "HISTORICAL_AND_FALSE_AT_THIS_HEAD"
+FUSEKI_SENTENCE = (
+    "The hour, command and both ids are in this record and in loop_status.json. "
+    "Transcription into the iteration log waits for the post-verify state sync."
+)
+REGISTRATION_KEYS = (
+    "historical_sentence",
+    "historical_sentence_status",
+    "range",
+    "paths",
+    "commits",
+)
+NEGATION_PHRASES = (
+    "does not edit",
+    "does not modify",
+    "does not change",
+    "non modifica",
+    "non cambia",
+)
+DEV_FILE_NAMES = (
+    "EXECUTION_STATE.json",
+    "MODEL_HANDOFF.json",
+    "ITERATION_LOG.md",
+)
+DEV_PATHS = (
+    "reports/development/EXECUTION_STATE.json",
+    "reports/development/ITERATION_LOG.md",
+    "reports/development/MODEL_HANDOFF.json",
+)
+RECORD_REL = "reports/assurance/OCOR-DEV-REM-0066-RCCAD/OCOR-DEV-REM-0066.json"
+ARTEFACT_REL = "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts"
+A1_HEADS = {
+    "OCOR-DEV-0005": "OCOR-DEV-0005-requalified-evidence-inputs-a1-c3d0bd1f7deb",
+    "OCOR-DEV-0050": "OCOR-DEV-0050-requalified-evidence-inputs-a1-c3d0bd1f7deb",
+    "OCOR-DEV-0082": "OCOR-DEV-0082-requalified-evidence-inputs-a1-c3d0bd1f7deb",
+}
+PIN_CREATED = "2026-12-02T02:47:10Z"
+UNSEALED_PATHS = (
+    "reports/evidence/G0/OCOR-DEV-0005.requalified-rem0066.json",
+    "reports/evidence/G5/OCOR-DEV-0050.requalified-rem0066.json",
+    "reports/evidence/G2/OCOR-DEV-0082.requalified-rem0066.json",
+    "reports/evidence/G0/OCOR-DEV-0005.requalified-rem0066-repair4.json",
+    "reports/evidence/G0/OCOR-DEV-0005.requalified-rem0066-repair4.log",
+    "reports/evidence/G0/OCOR-DEV-0005.requalified-rem0066-repair4.trace",
+    "reports/evidence/G5/OCOR-DEV-0050.requalified-rem0066-repair4.json",
+    "reports/evidence/G5/OCOR-DEV-0050.requalified-rem0066-repair4.log",
+    "reports/evidence/G5/OCOR-DEV-0050.requalified-rem0066-repair4.trace",
+    "reports/evidence/G2/OCOR-DEV-0082.requalified-rem0066-repair4.json",
+    "reports/evidence/G2/OCOR-DEV-0082.requalified-rem0066-repair4.log",
+    "reports/evidence/G2/OCOR-DEV-0082.requalified-rem0066-repair4.trace",
+)
+PUBLISHED_JSON_BLOBS = {
+    "7c1a75f3f2d7ae78e1ebd5fd10fe3c7624d1ddb3b77fae5a51cf9f783c3cb83a": 9145,
+    "8b377c40d4755e89b1699fd6a66a1887af04f2260e1b83418488403d74db554a": 9034,
+    "33c2ee680865b09fa2e190f800b91303ec34834ac90f73fb992e66dd128610f4": 9027,
+    "814b7aad13192b906a8a857e1357e0f1c7aaa26a148eb75089c6b759d3455552": 9038,
+    "4f1adbdde6b95b477ef027c6f889441f932173626bab83a50b1816c7660f040b": 9113,
+    "82eb13e4458cfc0bed9f7f050ee9e3e7596fbc591150228f63bd380e48388439": 9020,
+    "f3622bc9a9d0664a299b8142cbe9a1737cb579fbd1e8214331e9904669991021": 9097,
+}
+INDEX_KEYS = (
+    "campo",
+    "tipo",
+    "percorso_del_blob",
+    "estensione_originale",
+    "dimensione",
+    "sha256",
+)
+CHANGED_INPUTS = {
+    "scripts/validate_evidence_input_drift.py",
+    "reports/tests/test_evidence_input_drift.py",
+    "scripts/validate_ocor_development_plan.py",
+    "reports/planning/OCOR_PLAN_RUN_STATE.json",
+    RECORD_REL,
+}
+
+
+def _load_validator() -> object:
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "validate_evidence_input_drift_under_test", VALIDATOR
+    )
+    if spec is None or spec.loader is None:
+        raise RuntimeError("validator module spec missing")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _git(
+    cwd: Path,
+    *args: str,
+    check: bool = True,
+    input_bytes: bytes | None = None,
+) -> subprocess.CompletedProcess[bytes]:
+    return subprocess.run(
+        ["git", *args],
+        cwd=cwd,
+        input=input_bytes,
+        capture_output=True,
+        check=check,
+    )
+
+
+def _git_env() -> dict[str, str]:
+    import os
+
+    env = os.environ.copy()
+    env["GIT_AUTHOR_NAME"] = "ocor test"
+    env["GIT_AUTHOR_EMAIL"] = "ocor-test@example.com"
+    env["GIT_COMMITTER_NAME"] = "ocor test"
+    env["GIT_COMMITTER_EMAIL"] = "ocor-test@example.com"
+    return env
+
+
+def _init_repo(base: Path) -> None:
+    _git(base, "init", "-q")
+    _git(base, "config", "user.email", "ocor-test@example.com")
+    _git(base, "config", "user.name", "ocor test")
+    dev = base / "reports" / "development"
+    dev.mkdir(parents=True)
+    (dev / "EXECUTION_STATE.json").write_text(
+        json.dumps({"completed_evidence_tasks": []}, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+    _git(base, "add", ".")
+    _git(base, "commit", "-q", "-m", "state")
+
+
+def _point_origin_main(base: Path) -> None:
+    _git(base, "update-ref", "refs/remotes/origin/main", "HEAD")
+
+
+def _write_record(
+    path: Path,
+    *,
+    task: str,
+    ident: str,
+    created: str,
+    supersedes: str | None,
+) -> None:
+    payload: dict[str, str] = {
+        "created_at": created,
+        "record_id": ident,
+        "task_id": task,
+    }
+    if supersedes is not None:
+        payload["supersedes"] = supersedes
+    path.write_text(json.dumps(payload), encoding="utf-8")
+
+
+def _require_pin(test: unittest.TestCase, module: object) -> None:
+    if not hasattr(module, "SELECTION_BASE_HEADS"):
+        test.fail("SELECTION_BASE_HEADS missing")
+
+
+def git_registration_paths(root: Path) -> list[str] | None:
+    result = subprocess.run(
+        ["git", "diff", "--name-only", REGISTRATION_RANGE, "--", *DEV_PATHS],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if result.returncode != 0:
+        return None
+    return [line for line in result.stdout.splitlines() if line]
+
+
+def git_registration_commits(root: Path) -> list[str] | None:
+    result = subprocess.run(
+        ["git", "log", "--format=%H", REGISTRATION_RANGE, "--", *DEV_PATHS],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if result.returncode != 0:
+        return None
+    return [line for line in result.stdout.splitlines() if line]
+
+
+def _origin_main_resolves(root: Path) -> bool:
+    result = subprocess.run(
+        ["git", "rev-parse", "--verify", "--quiet", "origin/main"],
+        cwd=root,
+        capture_output=True,
+        check=False,
+    )
+    return result.returncode == 0
+
+
+def _blob_matches(root: Path, rel: str, raw: bytes) -> bool:
+    result = subprocess.run(
+        ["git", "cat-file", "blob", f"origin/main:{rel}"],
+        cwd=root,
+        capture_output=True,
+        check=False,
+    )
+    return result.returncode == 0 and result.stdout == raw
+
+
+def _walk_strings(value: object) -> list[str]:
+    found: list[str] = []
+    if isinstance(value, str):
+        found.append(value)
+    elif isinstance(value, dict):
+        for item in value.values():
+            found.extend(_walk_strings(item))
+    elif isinstance(value, list):
+        for item in value:
+            found.extend(_walk_strings(item))
+    return found
+
+
+def _is_free_sentence(value: str) -> bool:
+    if value == HISTORICAL_SENTENCE:
+        return False
+    if value == HISTORICAL_STATUS or value == REGISTRATION_RANGE:
+        return False
+    return any(character.isspace() for character in value)
+
+
+def registration_object_failures(root: Path, registration: object) -> list[str]:
+    """Return failures for one ``execution_state_registration`` value."""
+    if not _origin_main_resolves(root):
+        return ["origin/main unresolved"]
+    paths = git_registration_paths(root)
+    commits = git_registration_commits(root)
+    if paths is None or commits is None:
+        return ["range unresolved"]
+    if not isinstance(registration, dict):
+        return ["registration is not an object"]
+    failures: list[str] = []
+    if set(registration) != set(REGISTRATION_KEYS):
+        failures.append("keys")
+    if registration.get("historical_sentence") != HISTORICAL_SENTENCE:
+        failures.append("historical_sentence")
+    if registration.get("historical_sentence_status") != HISTORICAL_STATUS:
+        failures.append("historical_sentence_status")
+    if registration.get("range") != REGISTRATION_RANGE:
+        failures.append("range")
+    for key, value in registration.items():
+        if key == "historical_sentence":
+            continue
+        if value == HISTORICAL_SENTENCE:
+            failures.append("historical sentence outside its field")
+        if isinstance(value, str) and _is_free_sentence(value):
+            failures.append(f"free sentence:{key}")
+        if isinstance(value, list):
+            for item in value:
+                if isinstance(item, str) and _is_free_sentence(item):
+                    failures.append(f"free sentence:{key}")
+    if not paths:
+        failures.append("paths empty")
+    elif registration.get("paths") != paths:
+        failures.append("paths")
+    if not commits:
+        failures.append("commits empty")
+    elif registration.get("commits") != commits:
+        failures.append("commits")
+    return failures
+
+
+def _active_dev_names(root: Path) -> list[str] | None:
+    diff = subprocess.run(
+        ["git", "diff", "--name-only", REGISTRATION_RANGE],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if diff.returncode != 0:
+        return None
+    changed = set(diff.stdout.splitlines())
+    return [name for name, rel in zip(DEV_FILE_NAMES, DEV_PATHS, strict=True) if rel in changed]
+
+
+def negation_failures_in_value(value: object, active_names: list[str]) -> list[str]:
+    failures: list[str] = []
+    for text in _walk_strings(value):
+        if text == HISTORICAL_SENTENCE:
+            continue
+        folded = text.casefold()
+        if not any(phrase.casefold() in folded for phrase in NEGATION_PHRASES):
+            continue
+        for name in active_names:
+            if name.casefold() in folded:
+                failures.append("negation")
+                return failures
+    return failures
+
+
+def document_control_failures(root: Path, document: dict[str, object]) -> list[str]:
+    """Control one assurance document against git at ``root``."""
+    if not _origin_main_resolves(root):
+        return ["origin/main unresolved"]
+    active = _active_dev_names(root)
+    if active is None:
+        return ["range unresolved"]
+    failures: list[str] = []
+    if "execution_state_registration" in document:
+        failures.extend(
+            registration_object_failures(root, document["execution_state_registration"])
+        )
+    failures.extend(negation_failures_in_value(document, active))
+    return failures
+
+
+def assurance_tree_control_failures(root: Path) -> list[str]:
+    """Recalculate the registration lists and scan differing assurance JSON."""
+    if not _origin_main_resolves(root):
+        return ["origin/main unresolved"]
+    active = _active_dev_names(root)
+    if active is None:
+        return ["range unresolved"]
+    assurance = root / "reports" / "assurance"
+    if not assurance.is_dir():
+        return []
+    failures: list[str] = []
+    for path in sorted(assurance.rglob("*.json")):
+        if not path.is_file():
+            continue
+        rel = path.relative_to(root).as_posix()
+        raw = path.read_bytes()
+        if _blob_matches(root, rel, raw):
+            continue
+        try:
+            document = json.loads(raw.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            failures.append(f"unreadable:{rel}")
+            continue
+        if isinstance(document, dict):
+            failures.extend(document_control_failures(root, document))
+    return failures
+
+
+def _matching_registration(root: Path) -> dict[str, object]:
+    paths = git_registration_paths(root)
+    commits = git_registration_commits(root)
+    if paths is None or commits is None:
+        raise RuntimeError("range unresolved")
+    return {
+        "historical_sentence": HISTORICAL_SENTENCE,
+        "historical_sentence_status": HISTORICAL_STATUS,
+        "range": REGISTRATION_RANGE,
+        "paths": paths,
+        "commits": commits,
+    }
+
+
+def _finding_paths(stdout: str) -> set[str]:
+    payload = json.loads(stdout)
+    return {str(item.get("path")) for item in payload.get("findings", [])}
+
+
+class SelectionPinTests(unittest.TestCase):
+    def test_unfiltered_selects_newest_non_superseded(self) -> None:
+        module = _load_validator()
+        function = getattr(module, "select_most_recent_unfiltered", None)
+        if function is None:
+            self.fail("select_most_recent_unfiltered missing")
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            older = base / "older.json"
+            newer = base / "newer.json"
+            _write_record(
+                older,
+                task="OCOR-DEV-0005",
+                ident="OLDER",
+                created="2026-11-15T07:51:15Z",
+                supersedes=None,
+            )
+            _write_record(
+                newer,
+                task="OCOR-DEV-0005",
+                ident="NEWER",
+                created="2026-12-02T12:06:50Z",
+                supersedes="OLDER",
+            )
+            self.assertEqual(newer, function([older, newer]))
+
+    def test_lateral_chain_does_not_move_pinned_head(self) -> None:
+        module = _load_validator()
+        _require_pin(self, module)
+        module.SELECTION_BASE_HEADS = {"OCOR-DEV-0005": "PIN-ID"}  # type: ignore[attr-defined]
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            pin = base / "pin.json"
+            lateral = base / "lateral.json"
+            _write_record(
+                pin,
+                task="OCOR-DEV-0005",
+                ident="PIN-ID",
+                created=PIN_CREATED,
+                supersedes="OLDER",
+            )
+            self.assertEqual(pin, module.select_most_recent([pin]))  # type: ignore[attr-defined]
+            _write_record(
+                lateral,
+                task="OCOR-DEV-0005",
+                ident="LATERAL",
+                created="2026-12-03T00:00:00Z",
+                supersedes="SOME-OTHER-ID",
+            )
+            chosen = module.select_most_recent([pin, lateral])  # type: ignore[attr-defined]
+            self.assertEqual(pin, chosen)
+
+    def test_older_supersede_does_not_move_pinned_head(self) -> None:
+        module = _load_validator()
+        _require_pin(self, module)
+        module.SELECTION_BASE_HEADS = {"OCOR-DEV-0005": "PIN-ID"}  # type: ignore[attr-defined]
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            pin = base / "pin.json"
+            older = base / "older.json"
+            _write_record(
+                pin,
+                task="OCOR-DEV-0005",
+                ident="PIN-ID",
+                created=PIN_CREATED,
+                supersedes="BASE",
+            )
+            _write_record(
+                older,
+                task="OCOR-DEV-0005",
+                ident="OLDER",
+                created="2026-11-15T07:51:15Z",
+                supersedes="PIN-ID",
+            )
+            chosen = module.select_most_recent([pin, older])  # type: ignore[attr-defined]
+            self.assertEqual(pin, chosen)
+
+    def test_strict_successor_moves_pinned_head(self) -> None:
+        module = _load_validator()
+        _require_pin(self, module)
+        module.SELECTION_BASE_HEADS = {"OCOR-DEV-0005": "PIN-ID"}  # type: ignore[attr-defined]
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            pin = base / "pin.json"
+            successor = base / "successor.json"
+            lateral = base / "lateral.json"
+            _write_record(
+                pin,
+                task="OCOR-DEV-0005",
+                ident="PIN-ID",
+                created=PIN_CREATED,
+                supersedes="BASE",
+            )
+            _write_record(
+                successor,
+                task="OCOR-DEV-0005",
+                ident="SUCCESSOR",
+                created="2026-12-02T12:06:50Z",
+                supersedes="PIN-ID",
+            )
+            _write_record(
+                lateral,
+                task="OCOR-DEV-0005",
+                ident="LATERAL",
+                created="2026-12-03T00:00:00Z",
+                supersedes="SOME-OTHER-ID",
+            )
+            chosen = module.select_most_recent([pin, successor, lateral])  # type: ignore[attr-defined]
+            self.assertEqual(successor, chosen)
+
+    def test_two_valid_successors_raise(self) -> None:
+        module = _load_validator()
+        _require_pin(self, module)
+        module.SELECTION_BASE_HEADS = {"OCOR-DEV-0005": "PIN-ID"}  # type: ignore[attr-defined]
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            pin = base / "pin.json"
+            first = base / "first.json"
+            second = base / "second.json"
+            _write_record(
+                pin,
+                task="OCOR-DEV-0005",
+                ident="PIN-ID",
+                created=PIN_CREATED,
+                supersedes="BASE",
+            )
+            _write_record(
+                first,
+                task="OCOR-DEV-0005",
+                ident="FIRST",
+                created="2026-12-02T12:06:50Z",
+                supersedes="PIN-ID",
+            )
+            _write_record(
+                second,
+                task="OCOR-DEV-0005",
+                ident="SECOND",
+                created="2026-12-03T00:00:00Z",
+                supersedes="PIN-ID",
+            )
+            with self.assertRaises(ValueError) as caught:
+                module.select_most_recent([pin, first, second])  # type: ignore[attr-defined]
+            self.assertEqual("more than one valid successor", str(caught.exception))
+
+    def test_task_absent_from_pin_raises_selection_base_missing(self) -> None:
+        module = _load_validator()
+        _require_pin(self, module)
+        module.SELECTION_BASE_HEADS = {}  # type: ignore[attr-defined]
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            first = base / "first.json"
+            second = base / "second.json"
+            _write_record(
+                first,
+                task="OCOR-DEV-0005",
+                ident="FIRST",
+                created=PIN_CREATED,
+                supersedes=None,
+            )
+            _write_record(
+                second,
+                task="OCOR-DEV-0005",
+                ident="SECOND",
+                created="2026-12-03T00:00:00Z",
+                supersedes="FIRST",
+            )
+            with self.assertRaises(ValueError) as caught:
+                module.select_most_recent([first, second])  # type: ignore[attr-defined]
+            self.assertIn("selection base missing", str(caught.exception))
+
+    def test_absent_pin_record_raises(self) -> None:
+        module = _load_validator()
+        _require_pin(self, module)
+        module.SELECTION_BASE_HEADS = {"OCOR-DEV-0005": "PIN-ID"}  # type: ignore[attr-defined]
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            first = base / "first.json"
+            second = base / "second.json"
+            _write_record(
+                first,
+                task="OCOR-DEV-0005",
+                ident="FIRST",
+                created=PIN_CREATED,
+                supersedes=None,
+            )
+            _write_record(
+                second,
+                task="OCOR-DEV-0005",
+                ident="SECOND",
+                created="2026-12-03T00:00:00Z",
+                supersedes="FIRST",
+            )
+            with self.assertRaises(ValueError) as caught:
+                module.select_most_recent([first, second])  # type: ignore[attr-defined]
+            self.assertEqual("selection base record absent", str(caught.exception))
+
+    def test_candidate_heads_are_a1_and_do_not_read_changed_paths(self) -> None:
+        module = _load_validator()
+        _require_pin(self, module)
+        records = module.discover_records(ROOT / "reports" / "evidence")  # type: ignore[attr-defined]
+        for task, ident in A1_HEADS.items():
+            chosen = module.select_most_recent(records[task])  # type: ignore[attr-defined]
+            data = json.loads(chosen.read_text(encoding="utf-8"))
+            self.assertEqual(ident, data.get("record_id"))
+            self.assertFalse(set(data.get("inputs", {})) & CHANGED_INPUTS)
+
+
+class AssurancePrefixGateTests(unittest.TestCase):
+    def test_exempt_sha_json_passes_and_index_with_home_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            _init_repo(base)
+            _point_origin_main(base)
+            artefacts = base / ARTEFACT_REL
+            artefacts.mkdir(parents=True)
+            payload = json.dumps({"note": "/home/example"}).encode()
+            digest = hashlib.sha256(payload).hexdigest()
+            (artefacts / f"{digest}.json").write_bytes(payload)
+            index = artefacts / "index.json"
+            index.write_text(json.dumps({"citazioni": ["/home/example"]}), encoding="utf-8")
+            result = _run_validator(base)
+            self.assertNotEqual(0, result.returncode, result.stdout + result.stderr)
+            paths = _finding_paths(result.stdout)
+            self.assertIn(f"{ARTEFACT_REL}/index.json", paths)
+            self.assertNotIn(f"{ARTEFACT_REL}/{digest}.json", paths)
+
+    def test_hex_name_that_is_not_content_sha256_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            _init_repo(base)
+            _point_origin_main(base)
+            artefacts = base / ARTEFACT_REL
+            artefacts.mkdir(parents=True)
+            payload = json.dumps({"note": "/tmp/example"}).encode()
+            fake = "ab" * 32
+            self.assertNotEqual(fake, hashlib.sha256(payload).hexdigest())
+            rel = f"{ARTEFACT_REL}/{fake}.json"
+            (base / rel).write_bytes(payload)
+            result = _run_validator(base)
+            self.assertNotEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertIn(rel, _finding_paths(result.stdout))
+
+    def test_published_home_path_stays_green_and_new_file_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            _init_repo(base)
+            published = base / "reports" / "assurance" / "published.json"
+            published.parent.mkdir(parents=True)
+            published.write_text(json.dumps({"note": "/home/published"}), encoding="utf-8")
+            _git(base, "add", ".")
+            _git(base, "commit", "-q", "-m", "publish")
+            _point_origin_main(base)
+            fresh = base / "reports" / "assurance" / "fresh.json"
+            fresh.write_text(json.dumps({"note": "/home/fresh"}), encoding="utf-8")
+            result = _run_validator(base)
+            self.assertNotEqual(0, result.returncode, result.stdout + result.stderr)
+            paths = _finding_paths(result.stdout)
+            self.assertIn("reports/assurance/fresh.json", paths)
+            self.assertNotIn("reports/assurance/published.json", paths)
+
+    def test_unresolved_origin_main_reports_assurance_base_unavailable(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            _init_repo(base)
+            note = base / "reports" / "assurance" / "note.json"
+            note.parent.mkdir(parents=True)
+            note.write_text(json.dumps({"note": "no workstation prefix"}), encoding="utf-8")
+            result = _run_validator(base)
+            self.assertNotEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertIn("assurance base unavailable", result.stdout)
+
+
+class RegistrationControlTests(unittest.TestCase):
+    def test_parent_record_fails_control(self) -> None:
+        raw = subprocess.check_output(
+            ["git", "show", f"{PARENT_SHA}:{RECORD_REL}"],
+            cwd=ROOT,
+        )
+        document = json.loads(raw.decode("utf-8"))
+        failures = document_control_failures(ROOT, document)
+        self.assertTrue(failures)
+
+    def test_lists_follow_git_and_later_commit_is_stale_until_recalculated(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            _git(repo, "init", "-q")
+            _git(repo, "config", "user.email", "ocor-test@example.com")
+            _git(repo, "config", "user.name", "ocor test")
+            fetch = _git(
+                repo,
+                "fetch",
+                "--depth=50",
+                "--no-tags",
+                str(ROOT),
+                PARENT_SHA,
+                check=False,
+            )
+            self.assertEqual(0, fetch.returncode, fetch.stderr.decode())
+            _git(repo, "update-ref", "HEAD", PARENT_SHA)
+            _git(repo, "update-ref", "refs/remotes/origin/main", PARENT_SHA)
+            registration = _matching_registration(repo)
+            self.assertEqual([], registration_object_failures(repo, registration))
+            stale = dict(registration)
+            stale["commits"] = list(registration["commits"])[1:]  # type: ignore[index]
+            self.assertIn("commits", registration_object_failures(repo, stale))
+            prose = dict(registration)
+            prose["note"] = "this unit does not edit ITERATION_LOG.md"
+            self.assertTrue(registration_object_failures(repo, prose))
+            raw = _git(
+                repo,
+                "cat-file",
+                "blob",
+                f"{PARENT_SHA}:reports/development/EXECUTION_STATE.json",
+            ).stdout
+            blob = subprocess.check_output(
+                ["git", "hash-object", "-w", "--stdin"],
+                cwd=repo,
+                input=raw + b"\n",
+            ).decode().strip()
+            _git(repo, "read-tree", PARENT_SHA)
+            _git(
+                repo,
+                "update-index",
+                "--cacheinfo",
+                f"100644,{blob},reports/development/EXECUTION_STATE.json",
+            )
+            tree = _git(repo, "write-tree").stdout.decode().strip()
+            commit = subprocess.check_output(
+                ["git", "commit-tree", tree, "-p", PARENT_SHA, "-m", "touch state"],
+                cwd=repo,
+                env=_git_env(),
+            ).decode().strip()
+            _git(repo, "update-ref", "HEAD", commit)
+            self.assertIn("commits", registration_object_failures(repo, registration))
+            refreshed = _matching_registration(repo)
+            self.assertEqual(refreshed["commits"][0], commit)  # type: ignore[index]
+            self.assertEqual([], registration_object_failures(repo, refreshed))
+            assurance = repo / "reports" / "assurance"
+            assurance.mkdir(parents=True)
+            bad = {
+                "execution_state_registration": refreshed,
+                "note": "this unit does not edit ITERATION_LOG.md",
+            }
+            (assurance / "extra.json").write_text(json.dumps(bad), encoding="utf-8")
+            self.assertTrue(assurance_tree_control_failures(repo))
+            bad["note"] = "transcription waits for the post-verify state sync"
+            (assurance / "extra.json").write_text(json.dumps(bad), encoding="utf-8")
+            self.assertEqual([], assurance_tree_control_failures(repo))
+            _git(repo, "update-ref", "-d", "refs/remotes/origin/main")
+            self.assertTrue(assurance_tree_control_failures(repo))
+
+    def test_unresolved_range_fails_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            _init_repo(base)
+            _point_origin_main(base)
+            registration = {
+                "historical_sentence": HISTORICAL_SENTENCE,
+                "historical_sentence_status": HISTORICAL_STATUS,
+                "range": REGISTRATION_RANGE,
+                "paths": list(DEV_PATHS),
+                "commits": [PARENT_SHA],
+            }
+            failures = registration_object_failures(base, registration)
+            self.assertIn("range unresolved", failures)
+
+    def test_working_tree_record_passes_control(self) -> None:
+        document = json.loads((ROOT / RECORD_REL).read_text(encoding="utf-8"))
+        self.assertEqual([], assurance_tree_control_failures(ROOT))
+        self.assertEqual([], document_control_failures(ROOT, document))
+        self.assertEqual(FUSEKI_SENTENCE, document["fuseki_label_restore"]["iteration_log"])
+        sentence = document["fuseki_label_restore"]["iteration_log"]
+        for name in DEV_FILE_NAMES:
+            self.assertNotIn(name, sentence)
+        for phrase in NEGATION_PHRASES:
+            self.assertNotIn(phrase, sentence.casefold())
+        text = (ROOT / RECORD_REL).read_text(encoding="utf-8")
+        self.assertNotIn("/home/", text)
+        self.assertNotIn("/tmp/", text)
+
+    def test_deposit_index_and_drift_are_green(self) -> None:
+        module = _load_validator()
+        _require_pin(self, module)
+        self.assertEqual(
+            SELECTION_BASE_COMMIT,
+            getattr(module, "SELECTION_BASE_COMMIT", None),
+        )
+        import re
+
+        artefacts = ROOT / ARTEFACT_REL
+        self.assertTrue(artefacts.is_dir(), ARTEFACT_REL)
+        blobs = [
+            path
+            for path in artefacts.iterdir()
+            if re.fullmatch(r"[0-9a-f]{64}\..+", path.name)
+        ]
+        self.assertEqual(39, len(blobs))
+        self.assertEqual(168382, sum(path.stat().st_size for path in blobs))
+        for path in blobs:
+            stem = path.name.split(".", 1)[0]
+            self.assertEqual(stem, hashlib.sha256(path.read_bytes()).hexdigest())
+        for digest, size in PUBLISHED_JSON_BLOBS.items():
+            blob = artefacts / f"{digest}.json"
+            self.assertEqual(size, blob.stat().st_size)
+            self.assertIn(b"/home/", blob.read_bytes())
+        index = json.loads((artefacts / "index.json").read_text(encoding="utf-8"))
+        self.assertEqual(["citazioni"], list(index))
+        citations = index["citazioni"]
+        self.assertEqual(45, len(citations))
+        for item in citations:
+            self.assertEqual(list(INDEX_KEYS), list(item))
+        unavailable = json.loads((artefacts / "unavailable.json").read_text(encoding="utf-8"))
+        self.assertEqual({"rows": []}, unavailable)
+        index_text = (artefacts / "index.json").read_text(encoding="utf-8")
+        self.assertNotIn("/home/", index_text)
+        self.assertNotIn("/tmp/", index_text)
+        record = json.loads((ROOT / RECORD_REL).read_text(encoding="utf-8"))
+        rows = record["unsealed_candidate_disposition"]
+        self.assertEqual(list(UNSEALED_PATHS), [row["path"] for row in rows])
+        for row in rows:
+            self.assertEqual("NOT_CURRENT_HEAD", row["effect"])
+            self.assertEqual("UNCHANGED", row["bytes"])
+            self.assertEqual("NOT_REWRITTEN", row["supersedes_field"])
+            self.assertIs(False, row["files_removed"])
+            self.assertIs(True, row["remains_after_merge"])
+            self.assertEqual(
+                subprocess.check_output(["git", "show", f"{PARENT_SHA}:{row['path']}"], cwd=ROOT),
+                (ROOT / row["path"]).read_bytes(),
+            )
+        result = _run_validator(ROOT)
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertEqual("PASS", json.loads(result.stdout)["status"])
+
 if __name__ == "__main__":
     unittest.main()

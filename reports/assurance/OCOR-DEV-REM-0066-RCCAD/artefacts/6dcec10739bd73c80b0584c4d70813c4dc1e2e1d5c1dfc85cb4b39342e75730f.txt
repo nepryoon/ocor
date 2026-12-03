@@ -1,0 +1,25 @@
+FF
+======================================================================
+FAIL: test_non_utf8_body_fails_closed (reports.tests.test_classify_pull_request_ci_route.DecisionRequestFormatTests.test_non_utf8_body_fails_closed)
+A body that is not UTF-8 is not_utf8 on both entry points.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem-0066/reports/tests/test_classify_pull_request_ci_route.py", line 739, in test_non_utf8_body_fails_closed
+    self.assertNotEqual(proc.returncode, 0)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 == 0
+
+======================================================================
+FAIL: test_git_protocol_error_fails_closed (reports.tests.test_classify_pull_request_ci_route.DecisionRequestFormatTests.test_git_protocol_error_fails_closed)
+Missing objects and a truncated name-status stream are git_error.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem-0066/reports/tests/test_classify_pull_request_ci_route.py", line 765, in test_git_protocol_error_fails_closed
+    self.assertNotEqual(absent.returncode, 0)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 == 0
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.074s
+
+FAILED (failures=2)

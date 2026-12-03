@@ -1,0 +1,110 @@
+{
+  "request_id": "OCOR-DEV-REM-0066-e737df83f1c8-pre",
+  "head_sha": "e737df83f1c855ee93bccefa603193c1ff6ef02c",
+  "base_sha": "eaed84dad757ce8a9fdbfda624a719d6d7917a37",
+  "reviewer": {
+    "process": "Cursor",
+    "model": "cursor-grok-4.6-xhigh",
+    "vendor": "xAI",
+    "independence_limits": "Revisore di riserva LOOP-GROK-PRIMARY (2026-11-10) e GROK-50X (2026-11-10): stesso fornitore (xAI) di un implementatore del task (Grok Build, grok-4.7), con un modello Grok di generazione diversa (cursor-grok-4.6-xhigh)."
+  },
+  "verdict": "NO_BLOCKING_FINDINGS",
+  "findings": [
+    {
+      "id": "P1",
+      "severity": "advisory",
+      "file": "reports/assurance/OCOR-DEV-REM-0066-RCCAD/OCOR-DEV-REM-0066.json",
+      "line": 0,
+      "clause": "SELF-CHECK-PATH-INVENTORY (2026-11-09); SELF-CHECK-CELL-SCAN (2026-11-09); RECORD-ROLES-COHERENCE-SCAN (2026-11-09); AUTOCONTROLLO-DIGEST-COMMIT (2026-11-11) punto 3",
+      "description": "All'HEAD manca il record dell'unità. I sei record di riqualifica lo citano in remediation_record, ma il percorso non esiste. Mancano quindi l'inventario dei percorsi, la scansione delle celle, il controllo di coerenza dei ruoli e la traccia del controllo meccanico delle impronte. Non è bloccante: validate_evidence_input_drift.py dà PASS (0 drifted_inputs) e le impronte dichiarate nei record di riqualifica coincidono con git show <commit>:<percorso>.",
+      "evidence": "test ! -e reports/assurance/OCOR-DEV-REM-0066-RCCAD/OCOR-DEV-REM-0066.json && echo MISSING → MISSING. python3 scripts/validate_evidence_input_drift.py --root . → {\"checked_inputs\": 241, \"checked_tasks\": 75, \"drifted_inputs\": 0, \"status\": \"PASS\"}. jq -r .remediation_record reports/evidence/G0/OCOR-DEV-0005.requalified-rem0066-guard.json → reports/assurance/OCOR-DEV-REM-0066-RCCAD/OCOR-DEV-REM-0066.json."
+    }
+  ],
+  "not_executed": [
+    "Campagna completa, stack live, kind e container: vietati da questa revisione preventiva.",
+    "PRE-CAMPAIGN-GATE completo (52 passi dichiarati dall'implementatore): alcuni validatori scrivono nel repository.",
+    "scripts/validate_ocor_development_plan.py: scrive OCOR_PLANNING_VALIDATION_REPORT.md e OCOR_PLAN_RUN_STATE.json.",
+    "Interprete ocor-runtime/.venv/bin/python (3.12.11) assente nel worktree; i digest freeze sono stati ricalcolati con ast.dump(..., include_attributes=False, show_empty=True) su Python 3.14.4, formato equivalente a 3.12, e coincidono.",
+    "pytest della suite reports/tests: rischio di scrivere cache; verificati per sonda in memoria il pin vivo, i tre freeze, le mutazioni del guard REM-0031 e la normalizzazione dei tre workflow."
+  ],
+  "created_at": "2026-11-21T20:46:44Z",
+  "normative_review": {
+    "programme_unit": false,
+    "ocor_runtime_src_changed": false,
+    "files": [
+      {
+        "file": "reports/tests/test_rem0031_consumer_registry_scope.py",
+        "elements": [
+          "REM-0066-STATE-ONLY-REM0031-GUARD-MODULE-LEVEL (2026-11-21) opzione 1: pin vivo a0fb4e77…, freeze protected/functions/module, IdentityRecord e register() invariati rispetto al baseline, costante storica non asserita, un solo commit da 6b5a5a2a, sei consumer invariati",
+          "PO REM-0031-REGISTRY-CONSUMER-SCOPE: IdentityRecord e REMAINING_REGISTER restano confrontati con il baseline",
+          "NORMATIVE-CONFORMANCE-PROGRAMME punto 4: modifica di test esistente giustificata dalla decisione citata, non da NCP"
+        ]
+      },
+      {
+        "file": "reports/tests/test_classify_pull_request_ci_route.py",
+        "elements": [
+          "CI-STATO-RAPIDA (2026-11-14) punti 2–4: elenco chiuso, test positivi e negativi, marcatore not requires_live_stack",
+          "REM-0066-STATE-ONLY-IMPORT-EXIT (2026-11-21) opzione 1: cinque --ignore e referto schema noto",
+          "REM-0066-CANONICAL-R1-HUMAN-GATE (2026-11-18) opzione 2: REJECT di inputs/ e riga 417 di test_schema_conformance.py non toccati",
+          "REM-0066-ROUTE-TEST-TRACEABILITY (2026-11-18) opzione 1: voce BR-003 / OCOR-DEV-0003"
+        ]
+      },
+      {
+        "file": "reports/tests/test_kind_teardown_observation.py",
+        "elements": [
+          "REM-0066-GUARD-ADMISSION (2026-11-15) opzione 1: normalizzazione esatta dei tre workflow verso 82b71d0, conteggi verificati, test negativi su ogni altro byte"
+        ]
+      },
+      {
+        "file": "reports/tests/test_fuseki_archive_acquisition.py",
+        "elements": [
+          "REM-0066-GUARD-ADMISSION (2026-11-15) opzione 1: classify-ci-route ammesso fra i job non-provisioning, senza cache né provisioning"
+        ]
+      },
+      {
+        "file": "reports/tests/conftest.py",
+        "elements": [
+          "CI-STATO-RAPIDA (2026-11-14) punto 3: marcatore meccanico requires_live_stack da _require_docker( o «the real stack is mandatory», senza elenco scritto a mano"
+        ]
+      }
+    ]
+  },
+  "input_robustness": {
+    "applies": true,
+    "adapters": [
+      {
+        "file": "scripts/classify_pull_request_ci_route.py",
+        "parsing_paths": [
+          "_decode",
+          "_parse_raw",
+          "_parse_name_status",
+          "_parse_numstat",
+          "_align",
+          "entries_from_git",
+          "decide",
+          "_path_bucket",
+          "_structural_failure"
+        ],
+        "1_form": "PASS: nessun int()/float()/str()/bool() su dati git; UTF-8 verificato da _decode; metadati da regex fullmatch; allineamento delle tre viste o None.",
+        "2_translated_errors": "PASS: UnicodeDecodeError, blob troncato, metadati non conformi, viste discordi e git nonzero diventano route=full con reason git_error o missing_base_or_head; decide() non lascia uscire l'eccezione. I workflow forzano route=full se lo script esce diverso da 0.",
+        "3_integrity": "PASS: un diff malformato o disallineato non è accettato dopo conversione; empty_diff, rename, deletion, mode_change, symlink, binary e path fuori elenco restano full.",
+        "4_negative_tests": "PASS sui casi di CI-STATO-RAPIDA punto 4 e sul responder git locale (vuoto, SHA assente, rename, delete, mode, symlink, binary, fuori elenco, Unicode confondibile, .., assoluto). Assenti test byte-level su corpo non UTF-8 e metadati rotti; le sonde in memoria danno None/full (advisory, codice presente).",
+        "5_class": "PASS: classify_entries rifiuta ogni entry non A/M sull'elenco chiuso; una entry disallowed in un insieme state_only resta full."
+      },
+      {
+        "file": "scripts/run_state_only_ci_path.py",
+        "parsing_paths": [
+          "_stdout_text",
+          "schema_report_accepted",
+          "run_tracked_scripts",
+          "restore_tracked_json"
+        ],
+        "1_form": "PASS: stdout dello schema confrontato per uguaglianza di righe; UTF-8 verificato; returncode del subprocess non è usato come accettazione dello schema.",
+        "2_translated_errors": "PASS: UnicodeDecodeError → None → codice diverso da 0; OSError di snapshot/restore → codice diverso da 0.",
+        "3_integrity": "PASS: FAIL extra, caso mancante, osservazione diversa e JSON non ripristinato rifiutati.",
+        "4_negative_tests": "PASS: test_extra_fail_is_rejected, test_missing_case_is_rejected, test_different_observation_is_rejected, test_invalid_script_stdout_fails_closed (b\"\\xff\"), test_restore_mismatch_fails_closed, test_snapshot_oserror_does_not_run_scripts.",
+        "5_class": "PASS: il referto schema è accettato solo se TOTAL/PASS/FAIL coincidono esattamente con il caso noto."
+      }
+    ]
+  }
+}

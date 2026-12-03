@@ -1,0 +1,131 @@
+{
+  "request_id": "OCOR-DEV-REM-0066-b5526837cbc8-pre",
+  "head_sha": "b5526837cbc8b288afb1d040208b71b6d8547423",
+  "base_sha": "eaed84dad757ce8a9fdbfda624a719d6d7917a37",
+  "reviewer": {
+    "process": "Cursor",
+    "model": "cursor-grok-4.6-xhigh",
+    "vendor": "xAI",
+    "independence_limits": "Revisore di riserva LOOP-GROK-PRIMARY (2026-11-10) e GROK-50X (2026-11-10): stesso fornitore (xAI) di un implementatore del task (Grok Build, grok-4.7), con un modello Grok di generazione diversa (cursor-grok-4.6-xhigh)."
+  },
+  "verdict": "NO_BLOCKING_FINDINGS",
+  "findings": [
+    {
+      "id": "P1",
+      "severity": "advisory",
+      "file": "reports/assurance/OCOR-DEV-REM-0066-RCCAD/OCOR-DEV-REM-0066.json",
+      "line": 16,
+      "clause": "SELF-CHECK-PATH-INVENTORY (2026-11-09); SELF-CHECK-CELL-SCAN (2026-11-09); RECORD-ROLES-COHERENCE-SCAN (2026-11-09); TEXT-FORM-AND-PORT-ANSWER-CLASSES (2026-11-09)",
+      "description": "Il record di unità a questo HEAD aggiunge solo repair_cycle_1_execution_commit_digest_check. Restano cell_scan.scanned_head, path_inventory.execution_commit, roles_scan.scanned_head e self_check su f95a7baba880b89987c04744f5de05745d5785ac; full_campaign e pre_campaign_gate su e737df83f1c855ee93bccefa603193c1ff6ef02c; requalification_records senza le tre riqualifiche repair1. functions_by_file di run_state_only_ci_path.py non elenca ref_is_data, aggiunto dal GREEN. Il codice di VF-001, VF-002, VF-003 e VF-007 è presente; la campagna precedente non è dichiarata trasferita. Le scansioni e l'inventario non coprono le righe scritte dopo f95a7bab.",
+      "evidence": "git diff 3d6b2fd72bb7bbfe6739d36b62c6fbcb34eaf457..HEAD -- reports/assurance/OCOR-DEV-REM-0066-RCCAD/OCOR-DEV-REM-0066.json mostra solo l'inserimento di repair_cycle_1_execution_commit_digest_check. cell_scan.scanned_head e path_inventory.searches restano f95a7bab; full_campaign.head resta e737df83; scripts/run_state_only_ci_path.py a HEAD definisce ref_is_data (riga 278) assente da path_inventory.functions_by_file."
+    },
+    {
+      "id": "P2",
+      "severity": "advisory",
+      "file": ".github/workflows/ocor-rccad.yml",
+      "line": 13,
+      "clause": "CI-STATO-RAPIDA (2026-11-14) punto 2; VF-002 required_fix di OCOR-DEV-REM-0066-3d6b2fd72bb7-0",
+      "description": "Il classificatore è estratto dal blob di base e un classificatore sostituito sull'HEAD non ottiene più state_only, come chiesto da VF-002 per lo script. Il job classify-ci-route resta nel workflow pull_request, quindi GitHub esegue il YAML dell'HEAD della PR. Una PR che riscrive quel job può ancora emettere route=state_only senza invocare il blob di base. I test coprono la sostituzione dello script, non la sostituzione del passo YAML. Non è dimostrato qui che i check obbligatori del ruleset resterebbero verdi in quel caso.",
+      "evidence": "on: pull_request in .github/workflows/ocor-rccad.yml:3-6; il passo Classify pull request CI route (riga 22) vive nello stesso file. reports/tests/test_classify_pull_request_ci_route.py::RepairCycle1Tests::test_a_modified_classifier_cannot_force_state_only sostituisce solo scripts/classify_pull_request_ci_route.py: con il blob di base osservato=route=full, con lo script bugiardo diretto=route=state_only. Nessun caso analogo riscrive il testo run: del job."
+    }
+  ],
+  "not_executed": [
+    "Suite pytest reports/tests e ocor-runtime/tests: nel worktree non c'è .venv né pytest sul python3 di sistema (3.14.4). Eseguiti solo unittest in sola lettura con cpython-3.12.11 e python3 di sistema, esclusi i casi che lanciano reports/tests/test_schema_conformance.py perché riscrivono reports/tests/conformance_results.json.",
+    "Replay di PRE-CAMPAIGN-GATE e della campagna a quattro corsie: vietati da questa revisione; il record di unità conserva ancora il gate e la campagna di e737df83.",
+    "Due PR di prova di CI-STATO-RAPIDA punto 4 e osservazione del ruleset GitHub: assenti come dichiarato nella richiesta.",
+    "Confronto del catalogo EXPECTED_SCHEMA_PASS_LINES con lo stdout autentico dello script schema: richiederebbe l'esecuzione che riscrive JSON tracciati. Verificato in memoria che il catalogo ha 97 identità distinte, che il duplicato della riga digest malformato è rifiutato, e che il report canonico è accettato.",
+    "Strumenti opzionali markdownlint e Mermaid."
+  ],
+  "created_at": "2026-11-21T23:27:09Z",
+  "normative_review": {
+    "programme_unit": false,
+    "ncp_register_changed": false,
+    "runtime_src_changed": false,
+    "runtime_tests_changed": false,
+    "files": {
+      ".github/workflows/ocor-rccad.yml": [
+        "CI-STATO-RAPIDA punti 2-3: classificazione dal blob di base, job names e timeout delle parti invariati, Node 20.20.2 e npm ci/build sul percorso state_only, ref passati come dati"
+      ],
+      ".github/workflows/ocor-delivery-activation.yml": [
+        "stesso delta ammesso da REM-0066-GUARD-ADMISSION opzione 1; normalizzazione verso 82b71d0 verificata uguale al baseline"
+      ],
+      ".github/workflows/ocor-validation-closure.yml": [
+        "stesso delta; conteggi FULL_STEP_IF=25, ALWAYS_IF=3, PART_PREAMBLE=2 coincidono"
+      ],
+      "scripts/classify_pull_request_ci_route.py": [
+        "CI-STATO-RAPIDA punto 2: elenco chiuso, fail-closed su rename/delete/mode/symlink/binary/empty/git_error; invariato nel ciclo di riparazione"
+      ],
+      "scripts/run_state_only_ci_path.py": [
+        "VF-003: identità e unicità delle 97 righe PASS; VF-007: BRANCH_PATTERN allineato a valid_change_branch; REM-0066-CANONICAL-R1-HUMAN-GATE opzione 2: unico FAIL noto conservato"
+      ],
+      "reports/tests/test_classify_pull_request_ci_route.py": [
+        "RED a08f9a25 poi GREEN cf94d8b4; nessun xfail/skip; riallineamento delle asserzioni schema dal stdout sintetico al catalogo congelato (più severo)"
+      ],
+      "reports/tests/test_kind_teardown_observation.py": [
+        "REM-0066-GUARD-ADMISSION: frammenti e conteggi aggiornati; normalize_rem0066_workflow sui tre YAML è byte-uguale a 82b71d0db410bcdb8124e8ec8a8235631ecfa1fa"
+      ],
+      "reports/tests/test_rem0031_consumer_registry_scope.py": [
+        "REM-0066-STATE-ONLY-REM0031-GUARD-MODULE-LEVEL opzione 1: pin vivo a0fb4e77, digest 6fbd9981/cb88d870/361dd3a4 verificati con python 3.12.11"
+      ],
+      "reports/tests/test_fuseki_archive_acquisition.py": [
+        "REM-0066-GUARD-ADMISSION: classify-ci-route unico job non provisioning oltre 0049"
+      ],
+      "reports/tests/conftest.py": [
+        "CI-STATO-RAPIDA punto 3: marcatore meccanico requires_live_stack, non elenco scritto a mano"
+      ],
+      "scripts/validate_ocor_development_plan.py": [
+        "allowlist: aggiunte solo le tre coppie repair1; planning_paths invariati"
+      ],
+      "reports/evidence/G0/OCOR-DEV-0005.requalified-rem0066-repair1.json": [
+        "REM-0046-REGRESSION-REQUALIFICATION-RECORDS: requalification_kind=regression, qualifies_requirements=false, supersedes evidence f95a7bab, python 3.12.11 digest ccc93c55"
+      ],
+      "reports/evidence/G2/OCOR-DEV-0082.requalified-rem0066-repair1.json": [
+        "stessa classe; supersedes OCOR-DEV-0082-requalified-rem0066-evidence-f95a7baba880"
+      ],
+      "reports/evidence/G5/OCOR-DEV-0050.requalified-rem0066-repair1.json": [
+        "stessa classe; supersedes OCOR-DEV-0050-requalified-rem0066-evidence-f95a7baba880"
+      ],
+      "reports/traceability/OCOR_TEST_REVERSE_TRACEABILITY_INDEX.json": [
+        "REM-0066-ROUTE-TEST-TRACEABILITY opzione 1: modulo legato a OCOR-DEV-0003/BR-003, nessun requisito G6/G7"
+      ]
+    }
+  },
+  "input_robustness": {
+    "adapters_touched": [
+      {
+        "file": "scripts/classify_pull_request_ci_route.py",
+        "paths": [
+          "_decode",
+          "_read_field",
+          "_parse_raw",
+          "_parse_name_status",
+          "_parse_numstat",
+          "_align",
+          "_git_bytes",
+          "entries_from_git",
+          "decide"
+        ],
+        "form": "PASS: campi restano bytes o str UTF-8; niente int/float/bool su payload git; modi e status confrontati come stringhe; binary da b'-' b'-'",
+        "translated_errors": "PASS sul percorso di route: blob illeggibile, viste disallineate o git != 0 producono None e route=full. OSError se git manca non è catturato nel modulo; il passo workflow con status != 0 reimposta route=full (rischio già nel residual_risks del record).",
+        "integrity": "PASS: tre viste git devono coincidere; path con .. o assoluti restano full.",
+        "negative_tests": "PASS: ClassifierTests e GitClassifierTests coprono unicode, escape, rename, delete, mode, symlink, binary, empty, git_error, due decision request.",
+        "class_not_cases": "PASS: test_pair_combinations_of_full_reasons_stay_full e test_adding_a_disallowed_entry_stays_full sulla classe, non sul solo caso VF-002."
+      },
+      {
+        "file": "scripts/run_state_only_ci_path.py",
+        "paths": [
+          "schema_report_accepted",
+          "_stdout_text",
+          "ref_is_data",
+          "main",
+          "run_tracked_scripts"
+        ],
+        "form": "PASS: stdout schema confrontato riga per riga col catalogo congelato; ref con fullmatch; UTF-8 stretto in _stdout_text; niente int/float su testo esterno (int solo su returncode).",
+        "translated_errors": "PASS: UnicodeDecodeError -> None -> codice 1; OSError su snapshot/restore -> 1; ref fuori forma -> 1. Non è un adapter verso un backend tipizzato.",
+        "integrity": "PASS: duplicato al posto di un caso, riga forgiata, vuoto, riga non catalogata e TOTAL/RESULTS mancanti sono rifiutati.",
+        "negative_tests": "PASS: RepairCycle1Tests.test_duplicate_pass_line_replacing_a_missing_case_is_rejected, test_unique_forged_pass_line_is_rejected, test_branch_metacharacters_fail_the_fast_path_as_data; sonda in memoria: duplicate rejected True, empty rejected True, UTF-8 illeggibile -> None.",
+        "class_not_cases": "PASS: uguaglianza della lista completa delle identità, non il solo conteggio 97 PASS che VF-003 ha dimostrato insufficiente."
+      }
+    ]
+  }
+}
