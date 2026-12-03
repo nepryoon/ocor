@@ -1,6 +1,7 @@
 # OCOR-DEV-REM-0066-CYCLE4-NO-GO-REFORMULATION-2
 
-Stato: `OPEN_PO_DECISION_REQUIRED`.
+Stato: `DECIDED_BY_PO`.
+Disposition: decisa per conto del PO, modello gpt-6.2-astra, effort ultra. Adottate A1, B1 e C1. Il file pubblicato a `21dca91cff2de5c167e83a43d79b703f4f6b55b8` resta sha256 `687689bedf1ddcf0901adf0e8ef57a803ff35c1c107760b6fcd77476f87ee953`. L'attuazione si è fermata prima del commit di registrazione: il punto 2 della decisione apre la richiesta successiva perché sette JSON dell'inventario contengono `/home/` e il gate nuovo li rifiuterebbe. La richiesta successiva è `OCOR-DEV-REM-0066-CYCLE4-DEPOSIT-GATE-CONFLICT`, commit `b0e89ba367ba10d2f5641e4e6e400481894afe8d`, sha256 `4627a43929b43f77a4c2625a6c4655f48249f9ad6b04d279242af16983fd7691`, branch `governed/decision-request-ocor-dev-rem-0066-cycle4-deposit-gate-conflict`, senza pull request. Nessuna sua opzione è applicata. Nessun commit sopra `61b953fdc272f6ecdc4fee336697a701ab3acc7c`. Non si avvia la campagna. Claim invariati. Questo branch non si integra.
 
 Livello: normativo. Gli stessi tre quesiti di `OCOR-DEV-REM-0066-CYCLE4-NO-GO` e di `OCOR-DEV-REM-0066-CYCLE4-NO-GO-REFORMULATION`. Ogni quesito ha una soluzione completa, attuabile e verificabile, che realizza per intero il requisito ed elimina la causa rimasta aperta nella riformulazione precedente. Nessuna opzione si attua in questa pubblicazione. Nessun nuovo `DEC-*`. Non c'è un ciclo 5.
 
