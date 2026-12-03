@@ -8,22 +8,22 @@
     "stdout_sha256": "ada0889ceddbbb2e7fc679e04fc69f967bb69906cf1be57be3d2592687a9abe5"
   },
   "cell_scan": {
-    "cells": 336,
-    "cited_tests": 26,
+    "cells": 408,
+    "cited_tests": 40,
     "collect_exit": 0,
     "command": "python3 scan_cell.py",
     "counts": {
       "FIXED": 0,
-      "N/A": 162,
-      "PASS": 174
+      "N/A": 189,
+      "PASS": 219
     },
     "decision": "SELF-CHECK-CELL-SCAN (2026-11-09)",
     "errors_corrected": 0,
     "errors_found": 0,
-    "rows": 56,
-    "scanned_head": "ceae874eb2d0ca4076becb11b2e7abb265e9e29d",
+    "rows": 68,
+    "scanned_head": "61611896af6078982070b10cef5338ad26aee8d8",
     "status": "PASS",
-    "stdout_sha256": "d41b9efd7502895149f527fe81b92bfb6da80a899190f84e8158ca4e899d5bf6"
+    "stdout_sha256": "f564c7aba0519601bee9e2a82b8c1e3e12999221ce238c8e332798fd75bf3ecc"
   },
   "changed_path_reading_proof": {
     "command": "python3 -c \"\\nimport importlib.util\\nimport json\\nimport subprocess\\nfrom pathlib import Path\\n\\nspec = importlib.util.spec_from_file_location(\\n    \\\"drift_read\\\", \\\"scripts/validate_evidence_input_drift.py\\\"\\n)\\nmodule = importlib.util.module_from_spec(spec)\\nif spec.loader is None:\\n    raise SystemExit(\\\"loader missing\\\")\\nspec.loader.exec_module(module)\\nchanged = set(\\n    subprocess.check_output([\\\"git\\\", \\\"diff\\\", \\\"--name-only\\\", \\\"HEAD\\\"], text=True).splitlines()\\n)\\nchanged.update(\\n    subprocess.check_output(\\n        [\\\"git\\\", \\\"ls-files\\\", \\\"--others\\\", \\\"--exclude-standard\\\"], text=True\\n    ).splitlines()\\n)\\nrecords = module.discover_records(Path(\\\"reports/evidence\\\"))\\nlines = [\\\"watched %s\\\" % len(changed)]\\nempty = True\\nfor task in (\\\"OCOR-DEV-0005\\\", \\\"OCOR-DEV-0050\\\", \\\"OCOR-DEV-0082\\\"):\\n    chosen = module.select_most_recent(records[task])\\n    data = json.loads(chosen.read_text(encoding=\\\"utf-8\\\"))\\n    overlap = sorted(set(data.get(\\\"inputs\\\", {})) & changed)\\n    if overlap:\\n        empty = False\\n        lines.append(task + \\\" \\\" + \\\",\\\".join(overlap))\\n    else:\\n        lines.append(\\\"%s 0\\\" % task)\\nlines.append(\\\"intersection_empty\\\" if empty else \\\"intersection_nonempty\\\")\\nprint(\\\"\\\\n\\\".join(lines))\\nif not empty:\\n    raise SystemExit(1)\\n\"",
@@ -596,6 +596,7 @@
     "stdout_sha256": "d00a2b5fec16972b10826dfcadc06128527c59996acf07f076dd6e57ac78a20d"
   },
   "decision": "CI-STATO-RAPIDA (2026-11-14)",
+  "deposit_registration_evidence_note": "The commit that contains this note changes only this record. Its parent is the campaigned head 61611896af6078982070b10cef5338ad26aee8d8. Product scripts and tests stay byte-identical to that head. Historical cell_scan, path_inventory and roles_scan that cite ceae874eb2d0ca4076becb11b2e7abb265e9e29d are kept under the historical_ keys.",
   "deposit_registration_pre_campaign_gate": {
     "base": "08962c3c7eaa353f76bd452d8aecaa25a962878f",
     "ci_route": "full",
@@ -1044,6 +1045,142 @@
     "status": "PASS",
     "teardown": "four lanes PASS"
   },
+  "distinct_check_deposit_registration": {
+    "admission_level": "FOUR_LANE",
+    "campaign_id": "61611896af60-1796307089",
+    "collection_sha256": "bfc1bc48d740d67ea9bdc43d0aed518ffa6cf6e7e6d92ad65322ed03e28196a5",
+    "command": "ocor-runtime/.venv/bin/python -u scripts/run_local_lane_campaign.py --execute rem-0066/campaign-61611896af60/distinct --expected-head 61611896af6078982070b10cef5338ad26aee8d8 --tool-bin impl-env/rem-0063/bin --select tests/tasks/test_ocor_dev_0048.py --select tests/tasks/test_ocor_dev_0005.py --select tests/tasks/test_ocor_dev_0050.py --select tests/tasks/test_ocor_dev_0082.py",
+    "command_note": "The process ran in the rem-0066 worktree with the locked rem-0063 tool directory on PATH. The stored command uses repository-relative arguments.",
+    "counts": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 410
+    },
+    "duration_seconds": 362.863,
+    "head": "61611896af6078982070b10cef5338ad26aee8d8",
+    "host_residue": {
+      "containers": 0,
+      "networks": 0,
+      "root_image": false,
+      "volumes": 0
+    },
+    "implementer": {
+      "agent": "Grok Build",
+      "model": "grok-4.7",
+      "provider": "xAI"
+    },
+    "lane_cases": [
+      196,
+      198,
+      10,
+      6
+    ],
+    "lanes": [
+      {
+        "counts": {
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0,
+          "tests": 196
+        },
+        "lane": 1,
+        "lane_duration_seconds": 136.995,
+        "provisioning_seconds": 6.323,
+        "status": "PASS"
+      },
+      {
+        "counts": {
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0,
+          "tests": 198
+        },
+        "lane": 2,
+        "lane_duration_seconds": 10.248,
+        "provisioning_seconds": 5.645,
+        "status": "PASS"
+      },
+      {
+        "counts": {
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0,
+          "tests": 10
+        },
+        "lane": 3,
+        "lane_duration_seconds": 5.146,
+        "provisioning_seconds": 5.034,
+        "status": "PASS"
+      },
+      {
+        "counts": {
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0,
+          "tests": 6
+        },
+        "lane": 4,
+        "lane_duration_seconds": 5.171,
+        "provisioning_seconds": 5.251,
+        "status": "PASS"
+      }
+    ],
+    "lanes_run": 4,
+    "lower_bound_seconds": 17.996,
+    "memory_mode": "FOUR_LANE",
+    "mode": "FOUR_LANE",
+    "partition_sha256": "23365cba02f7c3340733e1534a1bb4ea5e182e96bfdf8a7b183876d5aa9fe1c5",
+    "power_end": "MAINS 2026-12-03T14:17:32Z",
+    "power_start": "MAINS 2026-12-03T14:11:29Z",
+    "qualifying_scope": false,
+    "result_retention": "sha256 only. The raw result contains workstation prefixes, and the deposit test pins the artefact count, so the bytes stay outside the tree.",
+    "result_sha256": "e71e9e9c93cee93d5d6d08a87553590136f524018a649f7db548040cf43c3680",
+    "selection": [
+      "tests/tasks/test_ocor_dev_0048.py",
+      "tests/tasks/test_ocor_dev_0005.py",
+      "tests/tasks/test_ocor_dev_0050.py",
+      "tests/tasks/test_ocor_dev_0082.py"
+    ],
+    "selection_scope": "EXPLICIT_NON_QUALIFYING",
+    "started_at": "2026-12-03T14:11:29Z",
+    "status": "PASS",
+    "supervision_returncodes": {
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0
+    },
+    "teardown": [
+      {
+        "lane": 1,
+        "sandbox_found": true,
+        "status": "PASS"
+      },
+      {
+        "lane": 2,
+        "sandbox_found": true,
+        "status": "PASS"
+      },
+      {
+        "lane": 3,
+        "sandbox_found": true,
+        "status": "PASS"
+      },
+      {
+        "lane": 4,
+        "sandbox_found": true,
+        "status": "PASS"
+      }
+    ],
+    "union_executed": 410,
+    "union_lanes": [
+      196,
+      198,
+      10,
+      6
+    ]
+  },
   "evidence_record_digest_control": {
     "command": "git diff --name-only 61b953fdc272f6ecdc4fee336697a701ab3acc7c HEAD -- reports/evidence",
     "exit_code": 0,
@@ -1240,6 +1377,136 @@
     "status": "PASS",
     "teardown": "four lanes PASS",
     "union_executed": 5826
+  },
+  "full_campaign_deposit_registration": {
+    "admission_level": "FOUR_LANE",
+    "campaign_id": "61611896af60-1796305145",
+    "collection_sha256": "f382c46eadf64628aeece441309a87d632ef1094c4f8ab8df8cfb8f9adbceb5a",
+    "command": "ocor-runtime/.venv/bin/python -u scripts/run_local_lane_campaign.py --execute rem-0066/campaign-61611896af60/full --expected-head 61611896af6078982070b10cef5338ad26aee8d8 --tool-bin impl-env/rem-0063/bin",
+    "command_note": "The process ran in the rem-0066 worktree with the locked rem-0063 tool directory on PATH. The stored command uses repository-relative arguments.",
+    "counts": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 5826
+    },
+    "duration_seconds": 1856.738,
+    "head": "61611896af6078982070b10cef5338ad26aee8d8",
+    "host_residue": {
+      "containers": 0,
+      "networks": 0,
+      "root_image": false,
+      "volumes": 0
+    },
+    "implementer": {
+      "agent": "Grok Build",
+      "model": "grok-4.7",
+      "provider": "xAI"
+    },
+    "lane_cases": [
+      1,
+      1854,
+      2436,
+      1535
+    ],
+    "lanes": [
+      {
+        "counts": {
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0,
+          "tests": 1
+        },
+        "lane": 1,
+        "lane_duration_seconds": 1278.138,
+        "provisioning_seconds": 6.046,
+        "status": "PASS"
+      },
+      {
+        "counts": {
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0,
+          "tests": 1854
+        },
+        "lane": 2,
+        "lane_duration_seconds": 1408.415,
+        "provisioning_seconds": 4.149,
+        "status": "PASS"
+      },
+      {
+        "counts": {
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0,
+          "tests": 2436
+        },
+        "lane": 3,
+        "lane_duration_seconds": 1606.306,
+        "provisioning_seconds": 2.952,
+        "status": "PASS"
+      },
+      {
+        "counts": {
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0,
+          "tests": 1535
+        },
+        "lane": 4,
+        "lane_duration_seconds": 1246.359,
+        "provisioning_seconds": 4.627,
+        "status": "PASS"
+      }
+    ],
+    "lanes_run": 4,
+    "lower_bound_seconds": 1329.129,
+    "memory_mode": "FOUR_LANE",
+    "mode": "FOUR_LANE",
+    "partition_sha256": "da2d8a2a4f9ec13f127a633a1a51ffbb37f189f4923f0e23115319075eac2225",
+    "power_end": "MAINS 2026-12-03T14:10:02Z",
+    "power_start": "MAINS 2026-12-03T13:39:05Z",
+    "qualifying_scope": true,
+    "result_retention": "sha256 only. The raw result contains workstation prefixes, and the deposit test pins the artefact count, so the bytes stay outside the tree.",
+    "result_sha256": "34bf2e5acbe231a6b634a25ec5319bb154543cb4e00ef857e5d33db674ecbe76",
+    "selection_scope": "FULL_SUITE",
+    "started_at": "2026-12-03T13:39:05Z",
+    "status": "PASS",
+    "supervision_returncodes": {
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0
+    },
+    "teardown": [
+      {
+        "lane": 1,
+        "sandbox_found": true,
+        "status": "PASS"
+      },
+      {
+        "lane": 2,
+        "sandbox_found": true,
+        "status": "PASS"
+      },
+      {
+        "lane": 3,
+        "sandbox_found": true,
+        "status": "PASS"
+      },
+      {
+        "lane": 4,
+        "sandbox_found": true,
+        "status": "PASS"
+      }
+    ],
+    "union_executed": 5826,
+    "union_lanes": [
+      1,
+      1854,
+      2436,
+      1535
+    ]
   },
   "full_campaign_repair2": {
     "admission_level": "FOUR_LANE",
@@ -1467,6 +1734,24 @@
     },
     "status": "PASS"
   },
+  "historical_cell_scan_ceae874": {
+    "cells": 336,
+    "cited_tests": 26,
+    "collect_exit": 0,
+    "command": "python3 scan_cell.py",
+    "counts": {
+      "FIXED": 0,
+      "N/A": 162,
+      "PASS": 174
+    },
+    "decision": "SELF-CHECK-CELL-SCAN (2026-11-09)",
+    "errors_corrected": 0,
+    "errors_found": 0,
+    "rows": 56,
+    "scanned_head": "ceae874eb2d0ca4076becb11b2e7abb265e9e29d",
+    "status": "PASS",
+    "stdout_sha256": "d41b9efd7502895149f527fe81b92bfb6da80a899190f84e8158ca4e899d5bf6"
+  },
   "historical_commit_before_fence_rebind": "3b4ddca1c43b2644d9c83631ad1f2a5533b5ab7a",
   "historical_commit_before_repair2_correction": "b5526837cbc8b288afb1d040208b71b6d8547423",
   "historical_commit_role_before_cycle3": "execution_commit is the repair-cycle-2 correction 0356cac5e3de58913936fc6cdbe4ddf8ad70eae2. It adds the non-UTF-8 and git-protocol negatives. The four-lane campaign in full_campaign remains the historical repair1 campaign on b5526837cbc8b288afb1d040208b71b6d8547423 and is not transferred.",
@@ -1577,81 +1862,7 @@
     "scripts/run_state_only_ci_path.py": "90202b330a94e05a77c593581c21ff0fec53ea6dfba8c7a9791c9097f3374fef",
     "scripts/validate_ocor_development_plan.py": "1d48d889b37ae032de7f8d334317090ec79e19618a485ea6055a4414664a43cf"
   },
-  "historical_pre_campaign_gate_before_repair1": {
-    "base": "eaed84dad757ce8a9fdbfda624a719d6d7917a37",
-    "gates_path": "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/15aa83b306970085089bba2800583c4d00c7325417901f06a37d7d98a8328810.json",
-    "gates_sha256": "15aa83b306970085089bba2800583c4d00c7325417901f06a37d7d98a8328810",
-    "head": "e737df83f1c855ee93bccefa603193c1ff6ef02c",
-    "not_executed": [
-      "mandatory-gates",
-      "integration-postgresql",
-      "qualifying-campaign-shards",
-      "fuseki-actions-cache",
-      "conditional-0049-aggregator",
-      "auto-merge"
-    ],
-    "status": "PASS",
-    "steps": 52,
-    "steps_failed": 0
-  },
-  "historical_preventive_review_before_repair1": {
-    "advisory_findings": 1,
-    "blocking_findings": 0,
-    "disposition": "Accepted. The advisory expected this unit record after the qualifying campaign. This record is that candidate. The finding is not contested and its text is not copied.",
-    "outcome_path": "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/9fa407fce0d9606eb28990264494ddb506d3b36ec145685d326f3f19216a9f9c.json",
-    "outcome_sha256": "9fa407fce0d9606eb28990264494ddb506d3b36ec145685d326f3f19216a9f9c",
-    "request_id": "OCOR-DEV-REM-0066-e737df83f1c8-pre",
-    "result": "NO_BLOCKING_FINDINGS",
-    "reviewed_head": "e737df83f1c855ee93bccefa603193c1ff6ef02c",
-    "reviewer": {
-      "agent": "Cursor",
-      "independence_limits": "Revisore di riserva LOOP-GROK-PRIMARY (2026-11-10) e GROK-50X (2026-11-10): stesso fornitore (xAI) di un implementatore del task (Grok Build, grok-4.7), con un modello Grok di generazione diversa (cursor-grok-4.6-xhigh).",
-      "independence_limits_citation": "Quoted from ~/.ocor-codex/prereviews/OCOR-DEV-REM-0066-e737df83f1c8-pre.json reviewer.independence_limits.",
-      "model": "cursor-grok-4.6-xhigh",
-      "provider": "xAI",
-      "reserve": true
-    }
-  },
-  "historical_repair_cycle_before_cycle3": 2,
-  "historical_repair_cycle_before_cycle4": 3,
-  "historical_status_before_cycle3": "REPAIR_CYCLE_2_AWAITING_INDEPENDENT_VERIFICATION",
-  "historical_status_before_cycle4": "REPAIR_CYCLE_3_AWAITING_INDEPENDENT_VERIFICATION",
-  "historical_status_before_fence_rebind": "REPAIR_CYCLE_3_AWAITING_QUALIFYING_CAMPAIGN",
-  "implementers": [
-    {
-      "agent": "Grok Build",
-      "model": "grok-4.7",
-      "provider": "xAI",
-      "scope": "OCOR-DEV-REM-0066 implementation, guard requalification, qualifying campaign, and candidate evidence"
-    },
-    {
-      "agent": "Grok Build",
-      "model": "grok-4.7",
-      "provider": "xAI",
-      "scope": "OCOR-DEV-REM-0066 repair cycle 3, option 1 of REM-0066-CYCLE2-NO-GO-REFORMULATION"
-    }
-  ],
-  "inputs": {
-    "inputs_tree": "60a73de8e47b38e94aeb0e2b8dedc689fab6eb35",
-    "reports/planning/OCOR_PLAN_RUN_STATE.json": "a676d4c27cb884db57627963b6f85d512f637bb0ae802ebb139b74870f7e19fb",
-    "reports/tests/conftest.py": "aa70b60467004f7bb899106c2a62112a657a2dbe5cdb91e3d96fdf4d2ba24b94",
-    "reports/tests/test_classify_pull_request_ci_route.py": "45387ff768834ef26dd6d2b149fff9ecfade8430ea5e86f9fdcda3d260081be7",
-    "reports/tests/test_fuseki_archive_acquisition.py": "057f566329a62ed025eebe3279c672aaef1c1f4b7756ac07cbba12a36b0aef8f",
-    "reports/tests/test_kind_teardown_observation.py": "6dc3b833d2a9225a7b85f78c3150efb36f404bb92881b2c313289ddbf6aa6cc6",
-    "reports/tests/test_rem0031_consumer_registry_scope.py": "1c5fec43a734910dfc932a2663a672b286338991fab4e888d9bfb9c9cd4aeee6",
-    "scripts/classify_pull_request_ci_route.py": "f9e464dd81288b086ee8838113193343a712ece857c206fdafb4fece4cc9b9b6",
-    "scripts/run_state_only_ci_path.py": "aeea0cf3ce8383899c0dd125400d70e1be4cafe4d95bf5dd3affa6fdf1f26d99",
-    "scripts/validate_decision_request_format.py": "5567690304112b1fead670a705c5ca22b525a36220f572a86c9576a5df5fe86b",
-    "scripts/validate_ocor_development_plan.py": "c3f4b8e3217f3d559f89ad977a70ff31140b41b6a19a526a9372ffce88e16110"
-  },
-  "inputs_tree_definition": "git rev-parse <commit>:inputs (immutable inputs/ tree)",
-  "new_tests_red": {
-    "command": "python3 reports/tests/test_evidence_input_drift.py",
-    "exit_code": 1,
-    "stdout_sha256": "ab3edb5ba0ff5b55c0c24c9323c0f6425a3d0e0192791b89db13aff0ddf710c4",
-    "stdout_sha256_after_validator_before_record": "4dd0ed70de076d952e38d754b4151b9609ab875722221ca87ab03c6236ff8d22"
-  },
-  "path_inventory": {
+  "historical_path_inventory_ceae874": {
     "base": "eaed84dad757ce8a9fdbfda624a719d6d7917a37",
     "change_set": [
       ".github/workflows/ocor-delivery-activation.yml",
@@ -1840,6 +2051,300 @@
       "git diff --name-only eaed84dad757ce8a9fdbfda624a719d6d7917a37 0356cac5e3de58913936fc6cdbe4ddf8ad70eae2"
     ]
   },
+  "historical_pre_campaign_gate_before_repair1": {
+    "base": "eaed84dad757ce8a9fdbfda624a719d6d7917a37",
+    "gates_path": "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/15aa83b306970085089bba2800583c4d00c7325417901f06a37d7d98a8328810.json",
+    "gates_sha256": "15aa83b306970085089bba2800583c4d00c7325417901f06a37d7d98a8328810",
+    "head": "e737df83f1c855ee93bccefa603193c1ff6ef02c",
+    "not_executed": [
+      "mandatory-gates",
+      "integration-postgresql",
+      "qualifying-campaign-shards",
+      "fuseki-actions-cache",
+      "conditional-0049-aggregator",
+      "auto-merge"
+    ],
+    "status": "PASS",
+    "steps": 52,
+    "steps_failed": 0
+  },
+  "historical_preventive_review_before_repair1": {
+    "advisory_findings": 1,
+    "blocking_findings": 0,
+    "disposition": "Accepted. The advisory expected this unit record after the qualifying campaign. This record is that candidate. The finding is not contested and its text is not copied.",
+    "outcome_path": "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/9fa407fce0d9606eb28990264494ddb506d3b36ec145685d326f3f19216a9f9c.json",
+    "outcome_sha256": "9fa407fce0d9606eb28990264494ddb506d3b36ec145685d326f3f19216a9f9c",
+    "request_id": "OCOR-DEV-REM-0066-e737df83f1c8-pre",
+    "result": "NO_BLOCKING_FINDINGS",
+    "reviewed_head": "e737df83f1c855ee93bccefa603193c1ff6ef02c",
+    "reviewer": {
+      "agent": "Cursor",
+      "independence_limits": "Revisore di riserva LOOP-GROK-PRIMARY (2026-11-10) e GROK-50X (2026-11-10): stesso fornitore (xAI) di un implementatore del task (Grok Build, grok-4.7), con un modello Grok di generazione diversa (cursor-grok-4.6-xhigh).",
+      "independence_limits_citation": "Quoted from ~/.ocor-codex/prereviews/OCOR-DEV-REM-0066-e737df83f1c8-pre.json reviewer.independence_limits.",
+      "model": "cursor-grok-4.6-xhigh",
+      "provider": "xAI",
+      "reserve": true
+    }
+  },
+  "historical_repair_cycle_before_cycle3": 2,
+  "historical_repair_cycle_before_cycle4": 3,
+  "historical_roles_scan_ceae874": {
+    "command": "python3 scan_roles.py",
+    "compared_fields": 28,
+    "decision": "RECORD-ROLES-COHERENCE-SCAN (2026-11-09)",
+    "errors": [],
+    "errors_corrected": 0,
+    "errors_found": 0,
+    "note": "The scan compares the repair1 preventive review, gate and campaign, which share head b5526837cbc8b288afb1d040208b71b6d8547423. The repair2 review is preventive_review_repair2 and is a different request, so a different head is not an error. This re-scan cites ceae874eb2d0ca4076becb11b2e7abb265e9e29d, the cycle-3 code HEAD whose tree was read. The evidence commit that contains this citation cannot name itself. Cycle 3 does not request a second preventive review: OCOR-DEV-REM-0066-b359b603efe8-pre stays BLOCKING_FINDINGS.",
+    "scanned_head": "ceae874eb2d0ca4076becb11b2e7abb265e9e29d",
+    "status": "PASS",
+    "stdout_sha256": "9686e512f44d42e5b9e642855e985d5f96b76c266835188a742971d1868016e0"
+  },
+  "historical_status_before_cycle3": "REPAIR_CYCLE_2_AWAITING_INDEPENDENT_VERIFICATION",
+  "historical_status_before_cycle4": "REPAIR_CYCLE_3_AWAITING_INDEPENDENT_VERIFICATION",
+  "historical_status_before_fence_rebind": "REPAIR_CYCLE_3_AWAITING_QUALIFYING_CAMPAIGN",
+  "implementers": [
+    {
+      "agent": "Grok Build",
+      "model": "grok-4.7",
+      "provider": "xAI",
+      "scope": "OCOR-DEV-REM-0066 implementation, guard requalification, qualifying campaign, and candidate evidence"
+    },
+    {
+      "agent": "Grok Build",
+      "model": "grok-4.7",
+      "provider": "xAI",
+      "scope": "OCOR-DEV-REM-0066 repair cycle 3, option 1 of REM-0066-CYCLE2-NO-GO-REFORMULATION"
+    }
+  ],
+  "inputs": {
+    "inputs_tree": "60a73de8e47b38e94aeb0e2b8dedc689fab6eb35",
+    "reports/planning/OCOR_PLAN_RUN_STATE.json": "a676d4c27cb884db57627963b6f85d512f637bb0ae802ebb139b74870f7e19fb",
+    "reports/tests/conftest.py": "aa70b60467004f7bb899106c2a62112a657a2dbe5cdb91e3d96fdf4d2ba24b94",
+    "reports/tests/test_classify_pull_request_ci_route.py": "45387ff768834ef26dd6d2b149fff9ecfade8430ea5e86f9fdcda3d260081be7",
+    "reports/tests/test_fuseki_archive_acquisition.py": "057f566329a62ed025eebe3279c672aaef1c1f4b7756ac07cbba12a36b0aef8f",
+    "reports/tests/test_kind_teardown_observation.py": "6dc3b833d2a9225a7b85f78c3150efb36f404bb92881b2c313289ddbf6aa6cc6",
+    "reports/tests/test_rem0031_consumer_registry_scope.py": "1c5fec43a734910dfc932a2663a672b286338991fab4e888d9bfb9c9cd4aeee6",
+    "scripts/classify_pull_request_ci_route.py": "f9e464dd81288b086ee8838113193343a712ece857c206fdafb4fece4cc9b9b6",
+    "scripts/run_state_only_ci_path.py": "aeea0cf3ce8383899c0dd125400d70e1be4cafe4d95bf5dd3affa6fdf1f26d99",
+    "scripts/validate_decision_request_format.py": "5567690304112b1fead670a705c5ca22b525a36220f572a86c9576a5df5fe86b",
+    "scripts/validate_ocor_development_plan.py": "c3f4b8e3217f3d559f89ad977a70ff31140b41b6a19a526a9372ffce88e16110"
+  },
+  "inputs_tree_definition": "git rev-parse <commit>:inputs (immutable inputs/ tree)",
+  "new_tests_red": {
+    "command": "python3 reports/tests/test_evidence_input_drift.py",
+    "exit_code": 1,
+    "stdout_sha256": "ab3edb5ba0ff5b55c0c24c9323c0f6425a3d0e0192791b89db13aff0ddf710c4",
+    "stdout_sha256_after_validator_before_record": "4dd0ed70de076d952e38d754b4151b9609ab875722221ca87ab03c6236ff8d22"
+  },
+  "path_inventory": {
+    "base": "749f14613569f38f51702f7a660d6839778ce15b",
+    "change_set": [
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/OCOR-DEV-REM-0066.json",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/0608f3d08a2ee367d2594d4161a965076b49915170b2c6c3d90519c9fc9d723d.txt",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/0be94c13461bf6d48d2666f74515759c738e047ba6a626b4dda388003b99a322.txt",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/0ce312c0335db84d15e2e6054f1c9dad3eb38b737b1e54159721dea648ce1b47.json",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/130d8a74e613a0e1e9e000ea1a64a852902d713c9bbe368907668bb664b83e4f.txt",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/15aa83b306970085089bba2800583c4d00c7325417901f06a37d7d98a8328810.json",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/167cde95193ddbb007019d0e55775cb91a699baf3cb8be536d02218411d11f70.out",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/1c414d6f6d38561bb05648ddd42e9a8ec865c0a36ae975e95667d745bd1cdba7.out",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/266e3883d374f888226e40144d2339268564708ec26d9b29a63ce2998922ab62.json",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/33c2ee680865b09fa2e190f800b91303ec34834ac90f73fb992e66dd128610f4.json",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/48c37939f985645e2c6a4eaf2ca7c5ee3f7d8213641c9b36b466cfd0d765f078.txt",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/4ef7ae7a0c878cdb9cffe6fef0ffc2ae7665b2c75d212bfc224d217cefcbb0f4.out",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/4f1adbdde6b95b477ef027c6f889441f932173626bab83a50b1816c7660f040b.json",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/5473b407d43922044c7ce35c6f36ffed6aba5955cf6233b43b381c4b7f4b253c.txt",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/597797fc4f81213224c512d32a26cc9ea5879fc75461947ed9d8f74ec9543dd4.json",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/5c5e08181a50370d7f004a509ed546069e831f29b7859efeb155abf8ee23bbed.out",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/66c7ea6cc53bc83074970e244fde7e1d0d53dbab36e03516f3ade87e51e03e1c.log",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/6dcec10739bd73c80b0584c4d70813c4dc1e2e1d5c1dfc85cb4b39342e75730f.txt",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/7c1a75f3f2d7ae78e1ebd5fd10fe3c7624d1ddb3b77fae5a51cf9f783c3cb83a.json",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/8093bff07d1d2481f56b9d5aab724265d1e4230245fa2295c8cf0db49c9235b3.out",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/814b7aad13192b906a8a857e1357e0f1c7aaa26a148eb75089c6b759d3455552.json",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/82eb13e4458cfc0bed9f7f050ee9e3e7596fbc591150228f63bd380e48388439.json",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/86b04e922b482d8b83d775d4e2b43ec7a207ef94eb005535598f467d30d50bdf.out",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/8b2e3e0e8875fb338d08b622b778795a59ba497fe57c8017749742906deb8f57.log",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/8b377c40d4755e89b1699fd6a66a1887af04f2260e1b83418488403d74db554a.json",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/931b118c922b5222ad8d1bbcbd2c37ed623ca8c7d59490956fcc954056254f3a.txt",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/9686e512f44d42e5b9e642855e985d5f96b76c266835188a742971d1868016e0.stdout",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/9fa407fce0d9606eb28990264494ddb506d3b36ec145685d326f3f19216a9f9c.json",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/b224eff7807a688eba6e88fd28995617e0867a78980e43ded15ec0fd9550a4e0.out",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/bcdb68f1d71ece43f9ddc3b6c846da5b5a4d1223fe31abec308068d1524b61e3.out",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/be0d0fe481cb67d33bac1f044f4a7fe0ce3a1593e3f52a300be309f448125c54.json",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba.log",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/c5acfefaa6dacbfb286efc925aa4b67a7356d517fb5398fae86365acba7ab0e1.json",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/d00a2b5fec16972b10826dfcadc06128527c59996acf07f076dd6e57ac78a20d.out",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/d2cd1b743eda79a8e1b45e71475f10a074da66ffc830698719b7cad130157e98.out",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/d41b9efd7502895149f527fe81b92bfb6da80a899190f84e8158ca4e899d5bf6.stdout",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/d672dcbbbea84f0f12463b02397378373bd1c4c1f3456c4a4f8f5bb22af20429.json",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/e1ddce86c00d17ce522ca6c906910846ec2c6b56ae443ad09000c2e2eed096df.stdout",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/e638baf84fcd3748fdaba59823be6e45a787e16e01b7b548a5bb20069a08331c.json",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/f3622bc9a9d0664a299b8142cbe9a1737cb579fbd1e8214331e9904669991021.json",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/index.json",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/unavailable.json",
+      "reports/development/EXECUTION_STATE.json",
+      "reports/development/ITERATION_LOG.md",
+      "reports/development/MODEL_HANDOFF.json",
+      "reports/planning/OCOR_PLAN_RUN_STATE.json",
+      "reports/tests/test_evidence_input_drift.py",
+      "scripts/validate_evidence_input_drift.py",
+      "scripts/validate_ocor_development_plan.py"
+    ],
+    "decision": "SELF-CHECK-PATH-INVENTORY (2026-11-09)",
+    "execution_commit": "61611896af6078982070b10cef5338ad26aee8d8",
+    "files_without_rows": {
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/OCOR-DEV-REM-0066.json": "Unit record. It stores the self-check table and is not a parser.",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/0608f3d08a2ee367d2594d4161a965076b49915170b2c6c3d90519c9fc9d723d.txt": "Content-addressed deposit blob. A hex JSON name is exempt only when the hex digits are the sha256 of the bytes.",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/0be94c13461bf6d48d2666f74515759c738e047ba6a626b4dda388003b99a322.txt": "Content-addressed deposit blob. A hex JSON name is exempt only when the hex digits are the sha256 of the bytes.",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/0ce312c0335db84d15e2e6054f1c9dad3eb38b737b1e54159721dea648ce1b47.json": "Content-addressed deposit blob. A hex JSON name is exempt only when the hex digits are the sha256 of the bytes.",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/130d8a74e613a0e1e9e000ea1a64a852902d713c9bbe368907668bb664b83e4f.txt": "Content-addressed deposit blob. A hex JSON name is exempt only when the hex digits are the sha256 of the bytes.",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/15aa83b306970085089bba2800583c4d00c7325417901f06a37d7d98a8328810.json": "Content-addressed deposit blob. A hex JSON name is exempt only when the hex digits are the sha256 of the bytes.",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/167cde95193ddbb007019d0e55775cb91a699baf3cb8be536d02218411d11f70.out": "Content-addressed deposit blob. A hex JSON name is exempt only when the hex digits are the sha256 of the bytes.",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/1c414d6f6d38561bb05648ddd42e9a8ec865c0a36ae975e95667d745bd1cdba7.out": "Content-addressed deposit blob. A hex JSON name is exempt only when the hex digits are the sha256 of the bytes.",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/266e3883d374f888226e40144d2339268564708ec26d9b29a63ce2998922ab62.json": "Content-addressed deposit blob. A hex JSON name is exempt only when the hex digits are the sha256 of the bytes.",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/33c2ee680865b09fa2e190f800b91303ec34834ac90f73fb992e66dd128610f4.json": "Content-addressed deposit blob. A hex JSON name is exempt only when the hex digits are the sha256 of the bytes.",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/48c37939f985645e2c6a4eaf2ca7c5ee3f7d8213641c9b36b466cfd0d765f078.txt": "Content-addressed deposit blob. A hex JSON name is exempt only when the hex digits are the sha256 of the bytes.",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/4ef7ae7a0c878cdb9cffe6fef0ffc2ae7665b2c75d212bfc224d217cefcbb0f4.out": "Content-addressed deposit blob. A hex JSON name is exempt only when the hex digits are the sha256 of the bytes.",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/4f1adbdde6b95b477ef027c6f889441f932173626bab83a50b1816c7660f040b.json": "Content-addressed deposit blob. A hex JSON name is exempt only when the hex digits are the sha256 of the bytes.",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/5473b407d43922044c7ce35c6f36ffed6aba5955cf6233b43b381c4b7f4b253c.txt": "Content-addressed deposit blob. A hex JSON name is exempt only when the hex digits are the sha256 of the bytes.",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/597797fc4f81213224c512d32a26cc9ea5879fc75461947ed9d8f74ec9543dd4.json": "Content-addressed deposit blob. A hex JSON name is exempt only when the hex digits are the sha256 of the bytes.",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/5c5e08181a50370d7f004a509ed546069e831f29b7859efeb155abf8ee23bbed.out": "Content-addressed deposit blob. A hex JSON name is exempt only when the hex digits are the sha256 of the bytes.",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/66c7ea6cc53bc83074970e244fde7e1d0d53dbab36e03516f3ade87e51e03e1c.log": "Content-addressed deposit blob. A hex JSON name is exempt only when the hex digits are the sha256 of the bytes.",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/6dcec10739bd73c80b0584c4d70813c4dc1e2e1d5c1dfc85cb4b39342e75730f.txt": "Content-addressed deposit blob. A hex JSON name is exempt only when the hex digits are the sha256 of the bytes.",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/7c1a75f3f2d7ae78e1ebd5fd10fe3c7624d1ddb3b77fae5a51cf9f783c3cb83a.json": "Content-addressed deposit blob. A hex JSON name is exempt only when the hex digits are the sha256 of the bytes.",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/8093bff07d1d2481f56b9d5aab724265d1e4230245fa2295c8cf0db49c9235b3.out": "Content-addressed deposit blob. A hex JSON name is exempt only when the hex digits are the sha256 of the bytes.",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/814b7aad13192b906a8a857e1357e0f1c7aaa26a148eb75089c6b759d3455552.json": "Content-addressed deposit blob. A hex JSON name is exempt only when the hex digits are the sha256 of the bytes.",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/82eb13e4458cfc0bed9f7f050ee9e3e7596fbc591150228f63bd380e48388439.json": "Content-addressed deposit blob. A hex JSON name is exempt only when the hex digits are the sha256 of the bytes.",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/86b04e922b482d8b83d775d4e2b43ec7a207ef94eb005535598f467d30d50bdf.out": "Content-addressed deposit blob. A hex JSON name is exempt only when the hex digits are the sha256 of the bytes.",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/8b2e3e0e8875fb338d08b622b778795a59ba497fe57c8017749742906deb8f57.log": "Content-addressed deposit blob. A hex JSON name is exempt only when the hex digits are the sha256 of the bytes.",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/8b377c40d4755e89b1699fd6a66a1887af04f2260e1b83418488403d74db554a.json": "Content-addressed deposit blob. A hex JSON name is exempt only when the hex digits are the sha256 of the bytes.",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/931b118c922b5222ad8d1bbcbd2c37ed623ca8c7d59490956fcc954056254f3a.txt": "Content-addressed deposit blob. A hex JSON name is exempt only when the hex digits are the sha256 of the bytes.",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/9686e512f44d42e5b9e642855e985d5f96b76c266835188a742971d1868016e0.stdout": "Content-addressed deposit blob. A hex JSON name is exempt only when the hex digits are the sha256 of the bytes.",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/9fa407fce0d9606eb28990264494ddb506d3b36ec145685d326f3f19216a9f9c.json": "Content-addressed deposit blob. A hex JSON name is exempt only when the hex digits are the sha256 of the bytes.",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/b224eff7807a688eba6e88fd28995617e0867a78980e43ded15ec0fd9550a4e0.out": "Content-addressed deposit blob. A hex JSON name is exempt only when the hex digits are the sha256 of the bytes.",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/bcdb68f1d71ece43f9ddc3b6c846da5b5a4d1223fe31abec308068d1524b61e3.out": "Content-addressed deposit blob. A hex JSON name is exempt only when the hex digits are the sha256 of the bytes.",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/be0d0fe481cb67d33bac1f044f4a7fe0ce3a1593e3f52a300be309f448125c54.json": "Content-addressed deposit blob. A hex JSON name is exempt only when the hex digits are the sha256 of the bytes.",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba.log": "Content-addressed deposit blob. A hex JSON name is exempt only when the hex digits are the sha256 of the bytes.",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/c5acfefaa6dacbfb286efc925aa4b67a7356d517fb5398fae86365acba7ab0e1.json": "Content-addressed deposit blob. A hex JSON name is exempt only when the hex digits are the sha256 of the bytes.",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/d00a2b5fec16972b10826dfcadc06128527c59996acf07f076dd6e57ac78a20d.out": "Content-addressed deposit blob. A hex JSON name is exempt only when the hex digits are the sha256 of the bytes.",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/d2cd1b743eda79a8e1b45e71475f10a074da66ffc830698719b7cad130157e98.out": "Content-addressed deposit blob. A hex JSON name is exempt only when the hex digits are the sha256 of the bytes.",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/d41b9efd7502895149f527fe81b92bfb6da80a899190f84e8158ca4e899d5bf6.stdout": "Content-addressed deposit blob. A hex JSON name is exempt only when the hex digits are the sha256 of the bytes.",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/d672dcbbbea84f0f12463b02397378373bd1c4c1f3456c4a4f8f5bb22af20429.json": "Content-addressed deposit blob. A hex JSON name is exempt only when the hex digits are the sha256 of the bytes.",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/e1ddce86c00d17ce522ca6c906910846ec2c6b56ae443ad09000c2e2eed096df.stdout": "Content-addressed deposit blob. A hex JSON name is exempt only when the hex digits are the sha256 of the bytes.",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/e638baf84fcd3748fdaba59823be6e45a787e16e01b7b548a5bb20069a08331c.json": "Content-addressed deposit blob. A hex JSON name is exempt only when the hex digits are the sha256 of the bytes.",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/f3622bc9a9d0664a299b8142cbe9a1737cb579fbd1e8214331e9904669991021.json": "Content-addressed deposit blob. A hex JSON name is exempt only when the hex digits are the sha256 of the bytes.",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/index.json": "Citation index of the cycle-4 artefact deposit. It is data, not a parser.",
+      "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/unavailable.json": "Empty unavailable-row document of the cycle-4 artefact deposit.",
+      "reports/development/EXECUTION_STATE.json": "Development state file already present at the campaigned head. This evidence commit leaves the file byte-identical.",
+      "reports/development/ITERATION_LOG.md": "Development state file already present at the campaigned head. This evidence commit leaves the file byte-identical.",
+      "reports/development/MODEL_HANDOFF.json": "Development state file already present at the campaigned head. This evidence commit leaves the file byte-identical.",
+      "reports/planning/OCOR_PLAN_RUN_STATE.json": "Planning run state already present at the campaigned head. This evidence commit leaves the file byte-identical.",
+      "reports/tests/test_evidence_input_drift.py": "Test module for the drift validator. The production parsers are the self-check rows of scripts/validate_evidence_input_drift.py.",
+      "scripts/validate_ocor_development_plan.py": "Allowlist extension already present at the campaigned head. This evidence commit leaves the file byte-identical."
+    },
+    "functions_by_file": {
+      "reports/tests/conftest.py": [
+        "pytest_configure",
+        "pytest_collection_modifyitems"
+      ],
+      "scripts/classify_pull_request_ci_route.py": [
+        "DiffEntry.__init__",
+        "_path_bucket",
+        "_structural_failure",
+        "classify_entries",
+        "_decode",
+        "_read_field",
+        "_parse_raw",
+        "_parse_name_status",
+        "_numstat_class",
+        "_parse_numstat",
+        "_align",
+        "_git_bytes",
+        "_rev_parse",
+        "_unique_merge_base",
+        "_entries_between",
+        "entries_from_git",
+        "_full_payload",
+        "decide",
+        "main"
+      ],
+      "scripts/run_state_only_ci_path.py": [
+        "gate_commands",
+        "ref_is_data",
+        "schema_report_accepted",
+        "snapshot_tracked_json",
+        "restore_tracked_json",
+        "_stdout_text",
+        "run_tracked_scripts",
+        "execute_commands",
+        "_subprocess_runner",
+        "_capturing_runner",
+        "main"
+      ],
+      "scripts/validate_decision_request_format.py": [
+        "_decode",
+        "_git_bytes",
+        "_rev_parse",
+        "_unique_merge_base",
+        "_read_field",
+        "_is_direct_decision_request",
+        "_changed_decision_requests",
+        "_show",
+        "_first_nonspace_run",
+        "_opening_fence",
+        "_closing_fence",
+        "_fence_hidden",
+        "_line_is_option",
+        "_next_heading",
+        "_gap_has_option",
+        "_take_options",
+        "validate_text",
+        "_payload",
+        "_emit",
+        "_check_bytes",
+        "_path_under_root",
+        "check_path",
+        "check_diff",
+        "main"
+      ],
+      "scripts/validate_evidence_input_drift.py": [
+        "sha256_of",
+        "discover_records",
+        "select_most_recent_unfiltered",
+        "_load_entries",
+        "select_most_recent",
+        "drift_for_record",
+        "_origin_main_resolves",
+        "_origin_blob",
+        "_exempt_artefact",
+        "_strings_have_workstation_prefix",
+        "assurance_prefix_gate",
+        "main"
+      ]
+    },
+    "functions_examined": 68,
+    "rows_by_file": {
+      "reports/tests/conftest.py": 2,
+      "scripts/classify_pull_request_ci_route.py": 19,
+      "scripts/run_state_only_ci_path.py": 11,
+      "scripts/validate_decision_request_format.py": 24,
+      "scripts/validate_evidence_input_drift.py": 12
+    },
+    "scan": {
+      "change_set_files": 49,
+      "command": "python3 scan_path.py",
+      "errors": [],
+      "errors_found": 0,
+      "functions_examined": 68,
+      "scanned_head": "61611896af6078982070b10cef5338ad26aee8d8",
+      "status": "PASS",
+      "stdout_sha256": "ecc4290dc3fc03a254b7162bbf5b0245834df3bfa27d1125de002d6afc7744c8"
+    },
+    "searches": [
+      "ast walk of scripts/classify_pull_request_ci_route.py, scripts/run_state_only_ci_path.py, scripts/validate_decision_request_format.py, scripts/validate_evidence_input_drift.py, and reports/tests/conftest.py",
+      "git diff --name-only 749f14613569f38f51702f7a660d6839778ce15b 61611896af6078982070b10cef5338ad26aee8d8"
+    ]
+  },
   "pre_campaign_gate": {
     "base": "eaed84dad757ce8a9fdbfda624a719d6d7917a37",
     "duration_seconds": 199.69,
@@ -1921,6 +2426,23 @@
       "provider": "xAI"
     }
   },
+  "preventive_review_deposit_registration": {
+    "advisory_findings": 1,
+    "blocking_findings": 0,
+    "disposition": "Accepted the one advisory finding as a trace gap. The qualifying campaign stayed on the reviewed head. This commit adds the drift-validator self-check rows and refreshes the path inventory and the cell scan.",
+    "outcome_sha256": "3425979dc92967355768b76db1861ba8e13de91fda2183be1bdeff3fc70bfbc7",
+    "request_id": "OCOR-DEV-REM-0066-61611896af60-pre",
+    "result": "NO_BLOCKING_FINDINGS",
+    "reviewed_head": "61611896af6078982070b10cef5338ad26aee8d8",
+    "reviewer": {
+      "agent": "Cursor",
+      "independence_limits": "Revisore di riserva LOOP-GROK-PRIMARY (2026-11-10) e GROK-50X (2026-11-10): stesso fornitore (xAI) di un implementatore del task (Grok Build, grok-4.7), con un modello Grok di generazione diversa (cursor-grok-4.6-xhigh).",
+      "independence_limits_citation": "Quoted from the preventive outcome OCOR-DEV-REM-0066-61611896af60-pre reviewer.independence_limits.",
+      "model": "cursor-grok-4.6-xhigh",
+      "provider": "xAI",
+      "reserve": true
+    }
+  },
   "preventive_review_repair2": {
     "advisory_findings": 1,
     "blocking_findings": 2,
@@ -1984,6 +2506,27 @@
     "method": "Anonymous token from https://auth.docker.io/token?service=registry.docker.io&scope=repository:ratelimitpreview/test:pull, then HEAD https://registry-1.docker.io/v2/ratelimitpreview/test/manifests/latest. No login.",
     "ratelimit_limit": "100;w=3600",
     "wait": "none"
+  },
+  "pull_budget_deposit_registration": {
+    "decision": "PULL-BUDGET-CORSIE (2026-11-15)",
+    "distinct": {
+      "checked_at": "2026-12-03T14:11:05Z",
+      "http": 200,
+      "limit": "100;w=3600",
+      "remaining": 100,
+      "source": "79.41.252.79",
+      "threshold": 50,
+      "wait": "none"
+    },
+    "full": {
+      "checked_at": "2026-12-03T13:38:38Z",
+      "http": 200,
+      "limit": "100;w=3600",
+      "remaining": 100,
+      "source": "79.41.252.79",
+      "threshold": 95,
+      "wait": "none"
+    }
   },
   "pull_budget_repair2": {
     "checked_at": "2026-11-22T12:35:37Z",
@@ -2176,8 +2719,8 @@
     "errors": [],
     "errors_corrected": 0,
     "errors_found": 0,
-    "note": "The scan compares the repair1 preventive review, gate and campaign, which share head b5526837cbc8b288afb1d040208b71b6d8547423. The repair2 review is preventive_review_repair2 and is a different request, so a different head is not an error. This re-scan cites ceae874eb2d0ca4076becb11b2e7abb265e9e29d, the cycle-3 code HEAD whose tree was read. The evidence commit that contains this citation cannot name itself. Cycle 3 does not request a second preventive review: OCOR-DEV-REM-0066-b359b603efe8-pre stays BLOCKING_FINDINGS.",
-    "scanned_head": "ceae874eb2d0ca4076becb11b2e7abb265e9e29d",
+    "note": "This re-scan cites the campaigned head. It still compares the repair1 preventive review, pre-campaign gate and full_campaign, which share head b5526837cbc8b288afb1d040208b71b6d8547423. The deposit review and the deposit campaign are separate objects, so their head is not an error. The evidence commit that contains this citation cannot name itself.",
+    "scanned_head": "61611896af6078982070b10cef5338ad26aee8d8",
     "status": "PASS",
     "stdout_sha256": "9686e512f44d42e5b9e642855e985d5f96b76c266835188a742971d1868016e0"
   },
@@ -3419,6 +3962,276 @@
           "reports/tests/test_classify_pull_request_ci_route.py::DecisionRequestFormatTests::test_malformed_pull_request_file_fails_without_reclassification"
         ],
         "text_form": "TEXT-FORM-AND-PORT-ANSWER-CLASSES (2026-11-09): SHA fields are forty hexadecimal characters or they are refused. The route and the format gate do not decode JSON. A non-UTF-8 process output or file body is refused by the strict decode."
+      },
+      {
+        "checks": {
+          "boundary_digests": "PASS: the emitted digest is hashlib.sha256 hex, always sixty-four hexadecimal characters.",
+          "complete_normative_records": "N/A: this path does not build or validate an ADD governance record.",
+          "finite_numbers": "PASS: this path does not parse a number, so NaN and Infinity are not accepted as values.",
+          "processes_and_resources": "N/A: this path does not start, wait, kill, or release a process.",
+          "strict_decoding": "PASS: the function reads raw bytes and does not decode them, so invalid UTF-8 cannot be rewritten as text.",
+          "types_before_conversions": "PASS: the only input is a path. No JSON field is coerced with int, float, or str."
+        },
+        "file": "scripts/validate_evidence_input_drift.py",
+        "function": "sha256_of",
+        "paths": [
+          "sha256_of"
+        ],
+        "rereads_stored_data": true,
+        "tests": [
+          "reports/tests/test_evidence_input_drift.py::EvidenceInputDriftValidatorTests::test_accepts_matching_inputs",
+          "reports/tests/test_evidence_input_drift.py::EvidenceInputDriftValidatorTests::test_rejects_drifted_input",
+          "reports/tests/test_evidence_input_drift.py::EvidenceInputDriftValidatorTests::test_rejects_missing_input_file",
+          "reports/tests/test_evidence_input_drift.py::EvidenceInputDriftValidatorTests::test_rejects_task_without_record"
+        ],
+        "text_form": "TEXT-FORM-AND-PORT-ANSWER-CLASSES (2026-11-09): recorded hashes are compared as strings. A non-string hash is not a digest. JSON is decoded with json.loads. The deposit tests cover the selection pin, the sha256 name exemption, workstation prefixes, and the registration control."
+      },
+      {
+        "checks": {
+          "boundary_digests": "N/A: this path does not compare or emit a digest.",
+          "complete_normative_records": "N/A: this path does not build or validate an ADD governance record.",
+          "finite_numbers": "PASS: this path does not parse a number, so NaN and Infinity are not accepted as values.",
+          "processes_and_resources": "N/A: this path does not start, wait, kill, or release a process.",
+          "strict_decoding": "PASS: read_text uses strict UTF-8, so invalid bytes raise UnicodeDecodeError and are not replaced. Invalid JSON is skipped because the file is not a record.",
+          "types_before_conversions": "PASS: task_id is accepted only when it is a non-empty string. Other JSON types are ignored."
+        },
+        "file": "scripts/validate_evidence_input_drift.py",
+        "function": "discover_records",
+        "paths": [
+          "discover_records"
+        ],
+        "rereads_stored_data": true,
+        "tests": [
+          "reports/tests/test_evidence_input_drift.py::EvidenceInputDriftValidatorTests::test_accepts_matching_inputs",
+          "reports/tests/test_evidence_input_drift.py::EvidenceInputDriftValidatorTests::test_rejects_drifted_input",
+          "reports/tests/test_evidence_input_drift.py::EvidenceInputDriftValidatorTests::test_rejects_missing_input_file",
+          "reports/tests/test_evidence_input_drift.py::EvidenceInputDriftValidatorTests::test_rejects_task_without_record"
+        ],
+        "text_form": "TEXT-FORM-AND-PORT-ANSWER-CLASSES (2026-11-09): recorded hashes are compared as strings. A non-string hash is not a digest. JSON is decoded with json.loads. The deposit tests cover the selection pin, the sha256 name exemption, workstation prefixes, and the registration control."
+      },
+      {
+        "checks": {
+          "boundary_digests": "N/A: this path does not compare or emit a digest.",
+          "complete_normative_records": "N/A: this path does not build or validate an ADD governance record.",
+          "finite_numbers": "PASS: created_at is ordered as text. NaN and Infinity are not used as magnitudes.",
+          "processes_and_resources": "N/A: this path does not start, wait, kill, or release a process.",
+          "strict_decoding": "PASS: read_text uses strict UTF-8, so invalid bytes raise and are not replaced. Invalid JSON becomes an empty object and supplies no record identifier.",
+          "types_before_conversions": "PASS: supersedes is used only when it is a string. A boolean is not treated as an identifier or as an integer."
+        },
+        "file": "scripts/validate_evidence_input_drift.py",
+        "function": "select_most_recent_unfiltered",
+        "paths": [
+          "select_most_recent_unfiltered"
+        ],
+        "rereads_stored_data": true,
+        "tests": [
+          "reports/tests/test_evidence_input_drift.py::SelectionPinTests::test_unfiltered_selects_newest_non_superseded"
+        ],
+        "text_form": "TEXT-FORM-AND-PORT-ANSWER-CLASSES (2026-11-09): recorded hashes are compared as strings. A non-string hash is not a digest. JSON is decoded with json.loads. The deposit tests cover the selection pin, the sha256 name exemption, workstation prefixes, and the registration control."
+      },
+      {
+        "checks": {
+          "boundary_digests": "N/A: this path does not compare or emit a digest.",
+          "complete_normative_records": "N/A: this path does not build or validate an ADD governance record.",
+          "finite_numbers": "PASS: created_at is ordered as text. NaN and Infinity are not used as magnitudes.",
+          "processes_and_resources": "N/A: this path does not start, wait, kill, or release a process.",
+          "strict_decoding": "PASS: read_text uses strict UTF-8, so invalid bytes raise and are not replaced. Invalid JSON becomes an empty object and supplies no record identifier.",
+          "types_before_conversions": "PASS: supersedes is used only when it is a string. A boolean is not treated as an identifier or as an integer."
+        },
+        "file": "scripts/validate_evidence_input_drift.py",
+        "function": "_load_entries",
+        "paths": [
+          "_load_entries"
+        ],
+        "rereads_stored_data": true,
+        "tests": [
+          "reports/tests/test_evidence_input_drift.py::SelectionPinTests::test_unfiltered_selects_newest_non_superseded",
+          "reports/tests/test_evidence_input_drift.py::SelectionPinTests::test_strict_successor_moves_pinned_head",
+          "reports/tests/test_evidence_input_drift.py::SelectionPinTests::test_two_valid_successors_raise",
+          "reports/tests/test_evidence_input_drift.py::SelectionPinTests::test_absent_pin_record_raises",
+          "reports/tests/test_evidence_input_drift.py::SelectionPinTests::test_task_absent_from_pin_raises_selection_base_missing"
+        ],
+        "text_form": "TEXT-FORM-AND-PORT-ANSWER-CLASSES (2026-11-09): recorded hashes are compared as strings. A non-string hash is not a digest. JSON is decoded with json.loads. The deposit tests cover the selection pin, the sha256 name exemption, workstation prefixes, and the registration control."
+      },
+      {
+        "checks": {
+          "boundary_digests": "N/A: this path does not compare or emit a digest.",
+          "complete_normative_records": "N/A: this path does not build or validate an ADD governance record.",
+          "finite_numbers": "PASS: created_at is compared as text, which is the contract. NaN and Infinity are not used as magnitudes.",
+          "processes_and_resources": "N/A: this path does not start, wait, kill, or release a process.",
+          "strict_decoding": "PASS: entries come from _load_entries. Invalid UTF-8 raises. Invalid JSON becomes an empty object and cannot be a pin.",
+          "types_before_conversions": "PASS: task_id and supersedes are accepted only as strings. A missing pin raises ValueError instead of coercing a boolean into an identifier."
+        },
+        "file": "scripts/validate_evidence_input_drift.py",
+        "function": "select_most_recent",
+        "paths": [
+          "select_most_recent"
+        ],
+        "rereads_stored_data": true,
+        "tests": [
+          "reports/tests/test_evidence_input_drift.py::SelectionPinTests::test_unfiltered_selects_newest_non_superseded",
+          "reports/tests/test_evidence_input_drift.py::SelectionPinTests::test_strict_successor_moves_pinned_head",
+          "reports/tests/test_evidence_input_drift.py::SelectionPinTests::test_two_valid_successors_raise",
+          "reports/tests/test_evidence_input_drift.py::SelectionPinTests::test_absent_pin_record_raises",
+          "reports/tests/test_evidence_input_drift.py::SelectionPinTests::test_task_absent_from_pin_raises_selection_base_missing"
+        ],
+        "text_form": "TEXT-FORM-AND-PORT-ANSWER-CLASSES (2026-11-09): recorded hashes are compared as strings. A non-string hash is not a digest. JSON is decoded with json.loads. The deposit tests cover the selection pin, the sha256 name exemption, workstation prefixes, and the registration control."
+      },
+      {
+        "checks": {
+          "boundary_digests": "PASS: a recorded input hash is compared only as a string to the sha256 hex of the file bytes. A non-string value is not treated as equal.",
+          "complete_normative_records": "N/A: this path does not build or validate an ADD governance record.",
+          "finite_numbers": "PASS: this path does not parse a number, so NaN and Infinity are not accepted as values.",
+          "processes_and_resources": "N/A: this path does not start, wait, kill, or release a process.",
+          "strict_decoding": "PASS: the record is read as strict UTF-8 and json.loads. Invalid UTF-8 or invalid JSON raises and is not replaced.",
+          "types_before_conversions": "PASS: a recorded hash is compared only when it is a string. A non-string hash is skipped and is not coerced."
+        },
+        "file": "scripts/validate_evidence_input_drift.py",
+        "function": "drift_for_record",
+        "paths": [
+          "drift_for_record"
+        ],
+        "rereads_stored_data": true,
+        "tests": [
+          "reports/tests/test_evidence_input_drift.py::EvidenceInputDriftValidatorTests::test_accepts_matching_inputs",
+          "reports/tests/test_evidence_input_drift.py::EvidenceInputDriftValidatorTests::test_rejects_drifted_input",
+          "reports/tests/test_evidence_input_drift.py::EvidenceInputDriftValidatorTests::test_rejects_missing_input_file",
+          "reports/tests/test_evidence_input_drift.py::EvidenceInputDriftValidatorTests::test_rejects_task_without_record"
+        ],
+        "text_form": "TEXT-FORM-AND-PORT-ANSWER-CLASSES (2026-11-09): recorded hashes are compared as strings. A non-string hash is not a digest. JSON is decoded with json.loads. The deposit tests cover the selection pin, the sha256 name exemption, workstation prefixes, and the registration control."
+      },
+      {
+        "checks": {
+          "boundary_digests": "N/A: this path does not compare or emit a digest.",
+          "complete_normative_records": "N/A: this path does not build or validate an ADD governance record.",
+          "finite_numbers": "PASS: this path does not parse a number, so NaN and Infinity are not accepted as values.",
+          "processes_and_resources": "PASS: git is started with check false. A non-zero status becomes false, and the call returns only after the process exits.",
+          "strict_decoding": "PASS: the function reads only the process status. It does not decode stdout and cannot replace invalid UTF-8.",
+          "types_before_conversions": "PASS: the path is a string argument. No JSON field is coerced with int, float, or str."
+        },
+        "file": "scripts/validate_evidence_input_drift.py",
+        "function": "_origin_main_resolves",
+        "paths": [
+          "_origin_main_resolves"
+        ],
+        "rereads_stored_data": true,
+        "tests": [
+          "reports/tests/test_evidence_input_drift.py::AssurancePrefixGateTests::test_published_home_path_stays_green_and_new_file_fails",
+          "reports/tests/test_evidence_input_drift.py::AssurancePrefixGateTests::test_unresolved_origin_main_reports_assurance_base_unavailable"
+        ],
+        "text_form": "TEXT-FORM-AND-PORT-ANSWER-CLASSES (2026-11-09): recorded hashes are compared as strings. A non-string hash is not a digest. JSON is decoded with json.loads. The deposit tests cover the selection pin, the sha256 name exemption, workstation prefixes, and the registration control."
+      },
+      {
+        "checks": {
+          "boundary_digests": "N/A: this path does not compare or emit a digest.",
+          "complete_normative_records": "N/A: this path does not build or validate an ADD governance record.",
+          "finite_numbers": "PASS: this path does not parse a number, so NaN and Infinity are not accepted as values.",
+          "processes_and_resources": "PASS: git is started with check false. A non-zero status becomes None, and the call returns only after the process exits.",
+          "strict_decoding": "PASS: the function returns git stdout bytes. It does not decode them and does not replace invalid UTF-8.",
+          "types_before_conversions": "PASS: the relative path is a string argument. No JSON field is coerced with int, float, or str."
+        },
+        "file": "scripts/validate_evidence_input_drift.py",
+        "function": "_origin_blob",
+        "paths": [
+          "_origin_blob"
+        ],
+        "rereads_stored_data": true,
+        "tests": [
+          "reports/tests/test_evidence_input_drift.py::AssurancePrefixGateTests::test_published_home_path_stays_green_and_new_file_fails",
+          "reports/tests/test_evidence_input_drift.py::AssurancePrefixGateTests::test_unresolved_origin_main_reports_assurance_base_unavailable"
+        ],
+        "text_form": "TEXT-FORM-AND-PORT-ANSWER-CLASSES (2026-11-09): recorded hashes are compared as strings. A non-string hash is not a digest. JSON is decoded with json.loads. The deposit tests cover the selection pin, the sha256 name exemption, workstation prefixes, and the registration control."
+      },
+      {
+        "checks": {
+          "boundary_digests": "PASS: the exemption holds only when those sixty-four hex digits equal the sha256 of the raw bytes.",
+          "complete_normative_records": "N/A: this path does not build or validate an ADD governance record.",
+          "finite_numbers": "PASS: this path does not parse a number, so NaN and Infinity are not accepted as values.",
+          "processes_and_resources": "N/A: this path does not start, wait, kill, or release a process.",
+          "strict_decoding": "PASS: the function compares a relative path and raw bytes. It does not decode the bytes, so invalid UTF-8 cannot be rewritten.",
+          "types_before_conversions": "PASS: the name must full-match sixty-four hex digits. A shorter or non-hex name is not exempt."
+        },
+        "file": "scripts/validate_evidence_input_drift.py",
+        "function": "_exempt_artefact",
+        "paths": [
+          "_exempt_artefact"
+        ],
+        "rereads_stored_data": true,
+        "tests": [
+          "reports/tests/test_evidence_input_drift.py::AssurancePrefixGateTests::test_exempt_sha_json_passes_and_index_with_home_fails",
+          "reports/tests/test_evidence_input_drift.py::AssurancePrefixGateTests::test_hex_name_that_is_not_content_sha256_fails"
+        ],
+        "text_form": "TEXT-FORM-AND-PORT-ANSWER-CLASSES (2026-11-09): recorded hashes are compared as strings. A non-string hash is not a digest. JSON is decoded with json.loads. The deposit tests cover the selection pin, the sha256 name exemption, workstation prefixes, and the registration control."
+      },
+      {
+        "checks": {
+          "boundary_digests": "N/A: this path does not compare or emit a digest.",
+          "complete_normative_records": "N/A: this path does not build or validate an ADD governance record.",
+          "finite_numbers": "PASS: a JSON number is not parsed as a magnitude. NaN and Infinity cannot become a prefix finding.",
+          "processes_and_resources": "N/A: this path does not start, wait, kill, or release a process.",
+          "strict_decoding": "PASS: the function walks an already parsed JSON value. It does not decode bytes and does not replace characters.",
+          "types_before_conversions": "PASS: only strings are tested for a workstation prefix. Numbers, booleans, and null are ignored."
+        },
+        "file": "scripts/validate_evidence_input_drift.py",
+        "function": "_strings_have_workstation_prefix",
+        "paths": [
+          "_strings_have_workstation_prefix"
+        ],
+        "rereads_stored_data": true,
+        "tests": [
+          "reports/tests/test_evidence_input_drift.py::AssurancePrefixGateTests::test_exempt_sha_json_passes_and_index_with_home_fails",
+          "reports/tests/test_evidence_input_drift.py::AssurancePrefixGateTests::test_hex_name_that_is_not_content_sha256_fails",
+          "reports/tests/test_evidence_input_drift.py::AssurancePrefixGateTests::test_published_home_path_stays_green_and_new_file_fails"
+        ],
+        "text_form": "TEXT-FORM-AND-PORT-ANSWER-CLASSES (2026-11-09): recorded hashes are compared as strings. A non-string hash is not a digest. JSON is decoded with json.loads. The deposit tests cover the selection pin, the sha256 name exemption, workstation prefixes, and the registration control."
+      },
+      {
+        "checks": {
+          "boundary_digests": "PASS: a content-addressed JSON artefact is exempt only when its hex name equals the sha256 of its raw bytes.",
+          "complete_normative_records": "N/A: this path does not build or validate an ADD governance record.",
+          "finite_numbers": "PASS: this path does not accept a parsed number as a quantity. NaN and Infinity are not used as magnitudes.",
+          "processes_and_resources": "PASS: git is called through _origin_main_resolves and _origin_blob. A missing origin/main becomes the typed error assurance base unavailable when assurance JSON exists.",
+          "strict_decoding": "PASS: a body that is not strict UTF-8 or not JSON is left unparsed, so it cannot contribute a string. Identical published bytes are skipped before decoding.",
+          "types_before_conversions": "PASS: only parsed JSON strings are scanned. A boolean or a number is not treated as a path."
+        },
+        "file": "scripts/validate_evidence_input_drift.py",
+        "function": "assurance_prefix_gate",
+        "paths": [
+          "assurance_prefix_gate"
+        ],
+        "rereads_stored_data": true,
+        "tests": [
+          "reports/tests/test_evidence_input_drift.py::AssurancePrefixGateTests::test_exempt_sha_json_passes_and_index_with_home_fails",
+          "reports/tests/test_evidence_input_drift.py::AssurancePrefixGateTests::test_hex_name_that_is_not_content_sha256_fails",
+          "reports/tests/test_evidence_input_drift.py::AssurancePrefixGateTests::test_published_home_path_stays_green_and_new_file_fails",
+          "reports/tests/test_evidence_input_drift.py::AssurancePrefixGateTests::test_unresolved_origin_main_reports_assurance_base_unavailable"
+        ],
+        "text_form": "TEXT-FORM-AND-PORT-ANSWER-CLASSES (2026-11-09): recorded hashes are compared as strings. A non-string hash is not a digest. JSON is decoded with json.loads. The deposit tests cover the selection pin, the sha256 name exemption, workstation prefixes, and the registration control."
+      },
+      {
+        "checks": {
+          "boundary_digests": "PASS: input hashes are compared by drift_for_record as strings. This function does not coerce a non-string hash into a digest.",
+          "complete_normative_records": "N/A: this path does not build or validate an ADD governance record.",
+          "finite_numbers": "PASS: counts are lengths of lists produced by this process. A non-string input hash is not counted.",
+          "processes_and_resources": "PASS: the prefix gate returns before this function prints its JSON status. A gate error becomes a typed FAIL.",
+          "strict_decoding": "PASS: the state file is read as strict UTF-8. Invalid UTF-8 or invalid JSON becomes a typed FAIL and a non-zero status.",
+          "types_before_conversions": "PASS: a recorded input hash is used only by drift_for_record when it is a string."
+        },
+        "file": "scripts/validate_evidence_input_drift.py",
+        "function": "main",
+        "paths": [
+          "main"
+        ],
+        "rereads_stored_data": true,
+        "tests": [
+          "reports/tests/test_evidence_input_drift.py::EvidenceInputDriftValidatorTests::test_accepts_matching_inputs",
+          "reports/tests/test_evidence_input_drift.py::EvidenceInputDriftValidatorTests::test_rejects_drifted_input",
+          "reports/tests/test_evidence_input_drift.py::EvidenceInputDriftValidatorTests::test_rejects_missing_input_file",
+          "reports/tests/test_evidence_input_drift.py::EvidenceInputDriftValidatorTests::test_rejects_task_without_record",
+          "reports/tests/test_evidence_input_drift.py::RegistrationControlTests::test_deposit_index_and_drift_are_green",
+          "reports/tests/test_evidence_input_drift.py::AssurancePrefixGateTests::test_unresolved_origin_main_reports_assurance_base_unavailable"
+        ],
+        "text_form": "TEXT-FORM-AND-PORT-ANSWER-CLASSES (2026-11-09): recorded hashes are compared as strings. A non-string hash is not a digest. JSON is decoded with json.loads. The deposit tests cover the selection pin, the sha256 name exemption, workstation prefixes, and the registration control."
       }
     ]
   },
