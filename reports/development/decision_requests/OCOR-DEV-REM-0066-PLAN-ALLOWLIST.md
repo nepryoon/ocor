@@ -1,6 +1,7 @@
 # OCOR-DEV-REM-0066-PLAN-ALLOWLIST
 
-Stato: `OPEN_PO_DECISION_REQUIRED`.
+Stato: `CLOSED_WITHOUT_ADOPTED_OPTION`.
+Disposition: accantonata: nessuna opzione ammissibile. Decisa per conto del PO secondo `DECISIONI-ASTRA-FABLE (2026-11-28)`. Nessuna opzione di questa richiesta è autorizzata e nessuna è applicata. Il file pubblicato a `18e915b298a6006c589e9241c8891c3b1c9c1ecd` resta sha256 `8ae392b7461f56039c21c8b5dc70e01a1fb2cd803e674d61b3c045485c712ed3`. Il lavoro che dipende da questa richiesta resta fermo. Il commit S `7e93b29cd8afc05aea95c0a0912b0bed5134a67d` non si emenda e non si pusha. Non si attua nessuna opzione. Non si riapre la questione senza un'opzione nuova e ammissibile, assente dalle richieste precedenti. Claim invariati. Questo branch non si integra.
 
 Livello: operativo. Un solo quesito. La soluzione completa è l'opzione 1. Nessuna opzione si attua in questa pubblicazione. Nessun nuovo `DEC-*`. Non si indebolisce il controllo `authorized planning-only diff`. Non si pusha `governed/ocor-dev-rem-0066-state-only-ci`. Non si apre una pull request di questa richiesta. Non si modifica `scripts/validate_ocor_development_plan.py` in questa pubblicazione.
 
