@@ -1,6 +1,7 @@
 # OCOR-DEV-REM-0063-CI-PART-WALL-PLAN-ALLOWLIST
 
-Stato: `OPEN_PO_DECISION_REQUIRED`.
+Stato: `CLOSED_WITHOUT_ADOPTED_OPTION`.
+Disposition: accantonata: nessuna opzione ammissibile. Decisa per conto del PO secondo `DECISIONI-ASTRA-FABLE (2026-11-28)`. Nessuna opzione di questa richiesta è autorizzata e nessuna è applicata. Il file pubblicato a `7a1d9061fa1264bb8962c25444a4b693ae85871c` resta sha256 `dec800033dd42a448673602676a6b07efb4a53ba7ae7c98fda328eb4cb34b73c`. Il lavoro che dipende da questa richiesta resta fermo. Il branch `governed/ocor-dev-rem-0063-ci-part-wall` resta non pushato a `60509de132db03f1302466b3322d57e4e9d0f520`. Non si attua nessuna opzione. Non si riapre la questione senza un'opzione nuova e ammissibile, assente dalle richieste precedenti. Claim invariati. Questo branch non si integra.
 
 Livello: operativo. Un solo quesito. La soluzione completa è l'opzione 1. Nessuna opzione si attua in questa pubblicazione. Nessun nuovo `DEC-*`. Non si alza alcun tetto. Non si indebolisce il controllo `authorized planning-only diff`. Non si pusha `governed/ocor-dev-rem-0063-ci-part-wall`. Non si apre una pull request di questa richiesta.
 
