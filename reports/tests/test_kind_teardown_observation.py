@@ -833,8 +833,8 @@ class ExecutionInvariants(unittest.TestCase):
             self.assertIn('ocor-runtime/.venv/bin/python scripts/run_qualifying_campaign.py', command)
             self.assertIn('--repository . --expected-head "${{ github.sha }}"', command)
             self.assertNotIn('.ocor/candidate-0049', command)
-            self.assertIn('--shard-count 5', command)
-        self.assertEqual(jobs['conditional-infrastructure-0049-part']['strategy']['matrix']['part'], [1, 2, 3, 4, 5])
+            self.assertIn('--shard-count 6', command)
+        self.assertEqual(jobs['conditional-infrastructure-0049-part']['strategy']['matrix']['part'], [1, 2, 3, 4, 5, 6])
         self.assertEqual(jobs['conditional-infrastructure-0049']['needs'], 'conditional-infrastructure-0049-part')
         self.assertIn('conditional-infrastructure-0049', jobs['validation-closure']['needs'])
 
@@ -1149,6 +1149,48 @@ REM0068_DRIFT_LINE = (
 )
 
 
+REM0063_PART_COUNT_WORKFLOWS = (
+    '.github/workflows/ocor-rccad.yml',
+    '.github/workflows/ocor-delivery-activation.yml',
+    '.github/workflows/ocor-validation-closure.yml',
+)
+REM0063_0049_JOB = '  conditional-infrastructure-0049-part:'
+
+
+def _reverse_exact_six_part_job(text, name_to, matrix_to, shard_to):
+    """Reverse one job only when the six-part name, matrix and shard arguments occur 1, 1 and 2 times."""
+    name_from = 'matrix.part }}/6'
+    matrix_from = 'part: [1, 2, 3, 4, 5, 6]'
+    shard_from = '--shard-count 6'
+    if text.count(name_from) != 1 or text.count(matrix_from) != 1 or text.count(shard_from) != 2:
+        return text
+    reversed_job = text.replace(name_from, name_to, 1).replace(matrix_from, matrix_to, 1)
+    return reversed_job.replace(shard_from, shard_to, 2)
+
+
+def normalize_rem0063_part_count(path, text):
+    """OCOR-DEV-REM-0063-CI-PART-WALL-REFORMULATION-2 (2026-12-03), option A1.
+
+    Only the exact six-part rebalance returns to the bytes of 82b71d0. rccad,
+    delivery-activation and the validation-closure prefix reverse one
+    ``matrix.part }}/6`` name, one six-element matrix and two ``--shard-count 6``
+    arguments to four parts. The conditional-infrastructure-0049 suffix reverses
+    the same counted markers to five parts. A missing, duplicated or altered
+    marker is left unchanged, so the current byte proof fails. No other workflow
+    is rewritten. ``assert_governed_workflow`` does not call this function.
+    """
+    if path not in REM0063_PART_COUNT_WORKFLOWS:
+        return text
+    if path != '.github/workflows/ocor-validation-closure.yml':
+        return _reverse_exact_six_part_job(text, 'matrix.part }}/4', 'part: [1, 2, 3, 4]', '--shard-count 4')
+    if text.count(REM0063_0049_JOB) != 1:
+        return text
+    prefix, suffix = text.split(REM0063_0049_JOB, 1)
+    prefix = _reverse_exact_six_part_job(prefix, 'matrix.part }}/4', 'part: [1, 2, 3, 4]', '--shard-count 4')
+    suffix = _reverse_exact_six_part_job(suffix, 'matrix.part }}/5', 'part: [1, 2, 3, 4, 5]', '--shard-count 5')
+    return prefix + REM0063_0049_JOB + suffix
+
+
 def normalize_rem0068_workflow(path, text):
     """OCOR-DEV-REM-0068-GUARD-ADMISSION (2026-11-27), option 1.
 
@@ -1176,10 +1218,14 @@ def current_baseline_proof(overrides=None):
     observer keeps the window, cadence, sampler and kind binary of 82b71d0 and ten-second probe
     timeouts. The campaign supervisor may differ from 82b71d0 only by the counted launcher
     fragments of REM-0063-CI-ARGV-LAUNCHER (2026-11-20) option 1, each present once and restored
-    before this comparison. The only other normalisation is OCOR-DEV-REM-0068-GUARD-ADMISSION
-    (2026-11-27) option 1: the exact tooling drift-step block, and only when that block and the
-    head-validation command each occur once. Restoring the 82b71d0 workflow fails this
-    proof. Any other difference fails.
+    before this comparison. Two further normalisations are admitted. OCOR-DEV-REM-0068-GUARD-ADMISSION
+    (2026-11-27) option 1 restores the exact tooling drift-step block, and only when that block and the
+    head-validation command each occur once; restoring the 82b71d0 tooling workflow fails this
+    proof. OCOR-DEV-REM-0063-CI-PART-WALL-REFORMULATION-2 (2026-12-03) option A1 restores the exact
+    six-part rebalance in rccad, delivery-activation and validation-closure, and only when each job
+    has one ``matrix.part }}/6`` name, one six-element matrix and two ``--shard-count 6`` arguments.
+    The 0049 suffix returns to five parts and the other jobs return to four. The 82b71d0 bytes, which
+    lack those six-part markers, are left unchanged. Any other difference fails.
     ``overrides`` replaces file text (``None`` removes the file) for the negative cases.
     """
     root = Path(__file__).resolve().parents[2]
@@ -1207,6 +1253,8 @@ def current_baseline_proof(overrides=None):
             if text.count(REM0068_DRIFT_BLOCK) != 1 or text.count(REM0068_HEAD_COMMAND) != 1:
                 raise AssertionError('REM-0068 tooling block is not the single authorised drift step: ' + path)
             data = normalize_rem0068_workflow(path, text).encode()
+        if path in REM0063_PART_COUNT_WORKFLOWS and data is not None:
+            data = normalize_rem0063_part_count(path, data.decode()).encode()
         if data != baseline_bytes(path):
             raise AssertionError('Byte drift from 82b71d0: ' + path)
         digests[path] = hashlib.sha256(data).hexdigest()
@@ -1459,6 +1507,37 @@ class Rem0068GuardAdmission(unittest.TestCase):
         self.assertEqual(restored.count(REM0068_DRIFT_BLOCK), 0)
         self.assertEqual(restored.count(REM0068_HEAD_COMMAND), 0)
         self.assertEqual(current_guard_failures({self.TOOLING: restored}), {CURRENT_PROOF})
+
+
+class Rem0063PartCountGuardAdmission(unittest.TestCase):
+    """OCOR-DEV-REM-0063-CI-PART-WALL-REFORMULATION-2 (2026-12-03), option A1: the exact
+    six-part rebalance is admitted in the current proof and normalised to the 82b71d0
+    four-part and five-part bytes. Every other difference still fails."""
+
+    def test_the_exact_delta_normalises_to_the_baseline_literal(self):
+        root = Path(__file__).resolve().parents[2]
+        for path in REM0063_PART_COUNT_WORKFLOWS:
+            current = (root / path).read_text()
+            normalised = normalize_rem0063_part_count(path, current)
+            self.assertEqual(normalised.encode(), baseline_bytes(path), path)
+            self.assertEqual(normalize_rem0063_part_count(path, baseline_text(path)), baseline_text(path))
+            self.assertNotEqual(current, baseline_text(path))
+        self.assertEqual(current_guard_failures({}), set())
+
+    def test_every_other_difference_still_fails(self):
+        root = Path(__file__).resolve().parents[2]
+        path = '.github/workflows/ocor-rccad.yml'
+        current = (root / path).read_text()
+        cases = [
+            ('shard marker duplicated', current.replace('--shard-count 6', '--shard-count 6\n# --shard-count 6', 1)),
+            ('timeout changed', current.replace('timeout-minutes: 75', 'timeout-minutes: 76', 1)),
+            ('matrix reordered', current.replace('part: [1, 2, 3, 4, 5, 6]', 'part: [6, 5, 4, 3, 2, 1]', 1)),
+        ]
+        for label, text in cases:
+            with self.subTest(change=label):
+                self.assertNotEqual(text, baseline_text(path))
+                self.assertNotEqual(normalize_rem0063_part_count(path, text).encode(), baseline_bytes(path))
+                self.assertEqual(current_guard_failures({path: text}), {CURRENT_PROOF})
 
 if __name__ == '__main__':
     unittest.main()

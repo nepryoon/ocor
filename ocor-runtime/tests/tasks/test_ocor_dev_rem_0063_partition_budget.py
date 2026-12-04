@@ -85,3 +85,18 @@ def test_rem0063_modules_stay_within_the_part_rebalance_ceiling() -> None:
                     "nodes": len(group),
                     "selected_weight_seconds": weight,
                 }
+
+
+def test_full_suite_rebalances_at_six_parts() -> None:
+    """Four parts still exceed 1800 seconds. Six parts do not. Ceilings stay put."""
+
+    campaign = _campaign()
+    nodes = campaign.collect_nodeids(_RUNTIME, ["tests/"])
+    observed: dict[int, float] = {}
+    for count in (4, 6):
+        parts = campaign.partition(nodes, count)
+        union = [node for part in parts for node in part]
+        assert sorted(union) == sorted(nodes)
+        observed[count] = max(sum(campaign.node_weight(node) for node in part) for part in parts)
+    assert observed[4] > _CEILING_SECONDS
+    assert observed[6] <= _CEILING_SECONDS
