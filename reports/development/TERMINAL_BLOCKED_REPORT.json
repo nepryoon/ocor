@@ -13,6 +13,7 @@
     "historical_sha256_before_gate_insertion_before_rem0063_ci_part_wall": "b571a5af7899fd695645a429db74f4761a9b43022fc106f7ac8df1b9ae8a082a",
     "historical_sha256_before_gate_insertion_before_rem0063_ci_part_wall_a1_20261204": "c40fa1ca7c20ead57d2f7084b89857f46b8e100a09429183d4e9669c06ad41d3",
     "historical_sha256_before_gate_insertion_before_rem0063_ci_part_wall_deferral_20261203": "7f4fe66749a773a3defe39b6a3a2cab492a2941becd578f5bfb7d4e14c597815",
+    "historical_sha256_before_gate_insertion_before_rem0063_ci_part_wall_plan_allowlist_20261204": "579b7a8b60866ddf66ddda1676ca61476300b0572f6a51e4b778ebb7766b43a5",
     "historical_sha256_before_gate_insertion_before_rem0066_cycle4_deposit_gate_shelved": "8fc9592cd29f7dabcb8db327e17bfb3c67a4317f913ba6c9378fe6fd69360000",
     "historical_sha256_before_gate_insertion_before_rem0066_cycle4_deposit_gate_shelved_confirm": "7cc4bc5c6d7249aa5addf90f797310ec2cbfe8cafe8dcd700d5154ac86f99704",
     "historical_sha256_before_gate_insertion_before_rem0066_cycle4_nogo": "07ee42c8a809b7edec189e47af096110a534f25c2361832639eb1510405560d7",
@@ -31,6 +32,7 @@
     "historical_sha256_before_rem0063_ci_part_wall": "54a05ff3f1a4b88a4cb47817eae9075cf04e998a1e01d08b22b2501d57f95e18",
     "historical_sha256_before_rem0063_ci_part_wall_a1_20261204": "12829a1d85a4e8ed459c6c61db608aa1fc54e1c65a4e27a6e7d631181d766973",
     "historical_sha256_before_rem0063_ci_part_wall_deferral_20261203": "80c3cb158fe9f1e1a443253b7238d06d00d315b5d63a1b7640ee2c8852c9dd75",
+    "historical_sha256_before_rem0063_ci_part_wall_plan_allowlist_20261204": "edaa7a78a72c392aa32e8e76e28d730042ad060ba4dc03e725580c47513d8a37",
     "historical_sha256_before_rem0066_cycle4_deposit_gate_conflict": "1b9d08ccf101b3397e1c898b2750870d00ab9641c21e9e4e53c8c0c93728ba1a",
     "historical_sha256_before_rem0066_cycle4_deposit_gate_shelved": "d4312f97de084263d5767e065100a43d8a6c3a990544d0c42c3af159e6b94e7a",
     "historical_sha256_before_rem0066_cycle4_deposit_gate_shelved_confirm": "beb6a4a34cbc88bf0d3db2e81911097835b9d1522086562e3c8a653402a8c553",
@@ -55,12 +57,13 @@
     "historical_sha256_before_scope_gate_record_before_rem0066_cycle5_scan_binding_a1_20261203": "58164fb4c1a36a984641a6ff1edf118c9e9b2085fa53c02f2eaf096fc9c5b088",
     "historical_sha256_before_scope_gate_record_before_rem0066_deposit_gate_po": "81a2df4bdfaf82fe2fdd4faed476faf24f95ae95d046b6f0e402d6029a48df0f",
     "path": "reports/development/EXECUTION_STATE.json",
-    "sha256": "edaa7a78a72c392aa32e8e76e28d730042ad060ba4dc03e725580c47513d8a37",
-    "sha256_before_gate_insertion": "579b7a8b60866ddf66ddda1676ca61476300b0572f6a51e4b778ebb7766b43a5"
+    "sha256": "768d6eb48b8f0c83be84d24d6e5056e224c3ef467ccea7b98ecaf7f137aff4e3",
+    "sha256_before_gate_insertion": "eb411710d6c300ddaf878d8fc9957ebbebc7ac11161456bb6191babe3b354dab"
   },
   "blocking_tasks": [
     "OCOR-DEV-REM-0063-CI-PART-WALL-REFORMULATION-2",
-    "integrazione della PR #722 al commit ff8561a962b7f24c68d220981b9590e438fd9131"
+    "integrazione della PR #722 al commit ff8561a962b7f24c68d220981b9590e438fd9131",
+    "OCOR-DEV-REM-0063-CI-PART-WALL-PLAN-ALLOWLIST"
   ],
   "claims": {
     "E1": 0,
@@ -281,9 +284,18 @@
       "pr": null,
       "status": "OPEN_PO_DECISION_REQUIRED",
       "summary": "NO_GO del ciclo 4. Nessuna opzione e applicata. Commit da72868e47dd961abc1637939300e5b4e8719bee, sha256 5a1c4cb63da71922c9bf0fdb6e64ba87c16e033233cfc9170ac5e0374e883854, senza pull request."
+    },
+    {
+      "blocked_tasks": [
+        "push di governed/ocor-dev-rem-0063-ci-part-wall a 60509de132db03f1302466b3322d57e4e9d0f520"
+      ],
+      "id": "OCOR-DEV-REM-0063-CI-PART-WALL-PLAN-ALLOWLIST",
+      "pr": null,
+      "status": "OPEN_PO_DECISION_REQUIRED",
+      "summary": "Gate plan FAIL. Commit 7a1d9061fa1264bb8962c25444a4b693ae85871c, sha256 dec800033dd42a448673602676a6b07efb4a53ba7ae7c98fda328eb4cb34b73c, senza pull request. Nessuna opzione applicata."
     }
   ],
-  "direct_ready_disposition": "A1 e B1 applicate su governed/ocor-dev-rem-0063-ci-part-wall a 60509de132db03f1302466b3322d57e4e9d0f520, non pushato. La prossima fetta e PRE-CAMPAIGN-GATE. La PR #722, la PR #860 e la PR #861 non si mergiano.",
+  "direct_ready_disposition": "PRE-CAMPAIGN-GATE FAIL su 60509de132db03f1302466b3322d57e4e9d0f520. OCOR-DEV-REM-0063-CI-PART-WALL-PLAN-ALLOWLIST aperta a 7a1d9061fa1264bb8962c25444a4b693ae85871c. Nessuna opzione applicata. Il candidato non e pushato. La PR #722, la PR #860 e la PR #861 non si mergiano. OCOR-DEV-REM-0060 non si avvia.",
   "direct_ready_tasks": [
     "OCOR-DEV-0060",
     "OCOR-DEV-0062",
@@ -399,6 +411,7 @@
   "historical_direct_ready_disposition_before_rem0063_ci_part_wall": "PR #855 e su origin/main da0a85ed13f592eb0c3e6f55d74a56bfacc57e26. option_applied di REM-0063-CI-ARGV-LAUNCHER e true. Prossima azione: allineare la PR #722. OCOR-DEV-REM-0066-CYCLE4-DEPOSIT-GATE-CONFLICT resta chiusa senza opzione adottata e blocca solo il lavoro che ne dipende. Non c'e un ciclo 5. OCOR-DEV-REM-0060 non si avvia.",
   "historical_direct_ready_disposition_before_rem0063_ci_part_wall_a1_20261204": "Commit S 7e93b29cd8afc05aea95c0a0912b0bed5134a67d pubblicato su governed/ocor-dev-rem-0066-state-only-ci. L'iterazione seguente applica A1 e B1 di OCOR-DEV-REM-0063-CI-PART-WALL-REFORMULATION-2. La PR #722, la PR #860 e la PR #861 non si mergiano.",
   "historical_direct_ready_disposition_before_rem0063_ci_part_wall_deferral_20261203": "OCOR-DEV-REM-0063-CI-PART-WALL e aperta e blocca solo la PR #722. REM-0066-DEPOSIT-GATE (2026-12-03) e applicata. Non c'e un ciclo 5. OCOR-DEV-REM-0060 non si avvia.",
+  "historical_direct_ready_disposition_before_rem0063_ci_part_wall_plan_allowlist_20261204": "A1 e B1 applicate su governed/ocor-dev-rem-0063-ci-part-wall a 60509de132db03f1302466b3322d57e4e9d0f520, non pushato. La prossima fetta e PRE-CAMPAIGN-GATE. La PR #722, la PR #860 e la PR #861 non si mergiano.",
   "historical_direct_ready_disposition_before_rem0066_cycle2_deferral": "I quattro task pronti nel solo DAG restano sospesi dal programma. CONFINE-G6 (2026-11-20) e FUSEKI-ETICHETTA-CI-ORDINE (2026-11-21) subordinano il resto della chiusura di OCOR-DEV-REM-0063 e i punti successivi all'integrazione di FUSEKI-REBUILD-IDENTITY-20261121, bloccata da FUSEKI-REBUILD-IDENTITY-20261121-CYCLE6-NO-GO. OCOR-DEV-REM-0066 e bloccato da REM-0066-CYCLE2-NO-GO. OCOR-DEV-REM-0060 non ha la sezione di attivazione. executable_now e vuoto.",
   "historical_direct_ready_disposition_before_rem0066_cycle4_deposit_gate_conflict": "OCOR-DEV-REM-0066-CYCLE4-NO-GO-REFORMULATION-2 e aperta e blocca OCOR-DEV-REM-0066. OCOR-DEV-REM-0066-CYCLE4-NO-GO-REFORMULATION e chiusa senza opzione adottata. Rilettura 2026-12-02T22:35:22Z esito DEFERRED_NO_OPTION_ADOPTED. Non c'e un ciclo 5. OCOR-DEV-REM-0060 non e il prossimo lavoro. OCOR-DEV-0060, OCOR-DEV-0062, OCOR-DEV-0063 e OCOR-DEV-0064 restano sospesi da NORMATIVE-CONFORMANCE-PROGRAMME.",
   "historical_direct_ready_disposition_before_rem0066_cycle4_deposit_gate_shelved": "OCOR-DEV-REM-0066-CYCLE4-DEPOSIT-GATE-CONFLICT e aperta e blocca OCOR-DEV-REM-0066. OCOR-DEV-REM-0066-CYCLE4-NO-GO-REFORMULATION-2 e decisa, A1 B1 e C1 non applicate. Rilettura 2026-12-03T00:17:10Z esito ADOPTED_NOT_APPLIED. Non c'e un ciclo 5. OCOR-DEV-REM-0060 non e il prossimo lavoro. OCOR-DEV-0060, OCOR-DEV-0062, OCOR-DEV-0063 e OCOR-DEV-0064 restano sospesi da NORMATIVE-CONFORMANCE-PROGRAMME.",
