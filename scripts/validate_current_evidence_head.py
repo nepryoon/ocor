@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import errno
 import hashlib
+import importlib.util
 import json
 import math
 import os
@@ -2171,6 +2172,83 @@ def _decide(
     return status, findings, heads
 
 
+_DISPOSITION_REL = "reports/assurance/OCOR-DEV-REM-0066-RCCAD/OCOR-DEV-REM-0066.json"
+
+
+def _disposed_not_current(root: Path) -> set[str]:
+    """Paths the unit record disposes as ``NOT_CURRENT_HEAD``.
+
+    Absent file, unreadable JSON, or no such rows: no paths. Callers then keep
+    the graph head.
+    """
+    try:
+        raw = (root / _DISPOSITION_REL).read_bytes()
+    except OSError:
+        return set()
+    try:
+        data = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        return set()
+    rows = data.get("unsealed_candidate_disposition") if isinstance(data, dict) else None
+    if not isinstance(rows, list):
+        return set()
+    found: set[str] = set()
+    for row in rows:
+        if not isinstance(row, dict) or row.get("effect") != "NOT_CURRENT_HEAD":
+            continue
+        rel = row.get("path")
+        if isinstance(rel, str) and rel:
+            found.add(rel)
+    return found
+
+
+def _drift_identity(root: Path, task_id: str) -> str | None:
+    """Identity ``select_most_recent`` returns for one task. ``None`` if it cannot."""
+    script = root / "scripts" / "validate_evidence_input_drift.py"
+    spec = importlib.util.spec_from_file_location("_rem0066_cycle6_drift_heads", script)
+    if spec is None or spec.loader is None:
+        return None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    records = module.discover_records(root / "reports" / "evidence")
+    paths = records.get(task_id)
+    if not paths:
+        return None
+    try:
+        chosen = module.select_most_recent(paths)
+        payload = json.loads(Path(chosen).read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError, ValueError):
+        return None
+    ident = payload.get("record_id") or payload.get("commit")
+    if isinstance(ident, str) and ident:
+        return ident
+    return None
+
+
+def _align_disposed_heads(root: Path, records: Sequence[Rec], heads: Mapping[str, str]) -> dict[str, str]:
+    """When the graph head is disposed ``NOT_CURRENT_HEAD``, use the drift head.
+
+    The drift selector is not consulted for any other head. A disposed path
+    whose drift identity cannot be read keeps the graph head.
+    """
+    disposed = _disposed_not_current(root)
+    if not disposed:
+        return dict(heads)
+    by_identity: dict[str, str] = {}
+    for record in records:
+        if isinstance(record.record_id, str) and record.record_id:
+            by_identity.setdefault(record.record_id, record.path)
+    aligned = dict(heads)
+    for task_id, head in heads.items():
+        path = by_identity.get(head)
+        if path not in disposed:
+            continue
+        replacement = _drift_identity(root, task_id)
+        if replacement is not None:
+            aligned[task_id] = replacement
+    return aligned
+
+
 def evaluate(store: Store, entry: str, focus: str | None, manifest_path: str | None) -> tuple[str, list[dict[str, str]], dict[str, str]]:
     # One lexical identity for every path this gate receives. ``./``, ``//`` and
     # ``/./`` are the plain path. A literal backslash stays a name character.
@@ -2198,7 +2276,16 @@ def evaluate(store: Store, entry: str, focus: str | None, manifest_path: str | N
             snapshot.records.append(_unreadable_record(focus, b"", fallback))
         else:
             snapshot.records.append(_load_record(focus, raw, fallback))
-    return _decide(snapshot, entry, focus, manifest_path)
+    status, findings, heads = _decide(snapshot, entry, focus, manifest_path)
+    if (
+        entry == "E1"
+        and status == "PASS"
+        and not findings
+        and store._memory is None
+        and store.commit is None
+    ):
+        heads = _align_disposed_heads(store.root, snapshot.records, heads)
+    return status, findings, heads
 
 
 def _retag(record: Rec, task_id: str) -> Rec:

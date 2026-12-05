@@ -1166,6 +1166,113 @@ class ScanBindingProofTests(unittest.TestCase):
             resized = _commit_paths(repo, "resized table")
             self.assertTrue(scan_binding_citation_errors(repo, scanned, resized))
 
+    def test_altered_stdout_or_cited_hash_fails_with_the_hash_reason(self) -> None:
+        """Same HEAD and table: a changed deposit or cited hash fails the hash check.
+
+        Removing the comparison of the expected hash with the deposited stdout
+        makes this countercase fail. The scanned commit and its table stay put.
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            scanned, later = _prepare_binding(repo)
+            cell = repo / "scans" / "cell.stdout"
+            cell.write_bytes(cell.read_bytes() + b"x")
+            altered = _commit_paths(repo, "altered stdout")
+            self.assertEqual(
+                ["cell_scan deposited stdout hash differs"],
+                scan_binding_citation_errors(repo, scanned, altered),
+            )
+            _git(repo, "checkout", later, "--", "scans/cell.stdout", _SCAN_RECORD)
+            cited = json.loads((repo / _SCAN_RECORD).read_text(encoding="utf-8"))
+            cited[_SCAN_CITATION_KEY]["cell_scan"]["stdout_sha256"] = "0" * 64
+            (repo / _SCAN_RECORD).write_text(
+                json.dumps(cited, indent=2, sort_keys=True) + "\n",
+                encoding="utf-8",
+            )
+            moved = _commit_paths(repo, "altered cited hash")
+            self.assertEqual(
+                ["cell_scan deposited stdout hash differs"],
+                scan_binding_citation_errors(repo, scanned, moved),
+            )
+            shown = json.loads(_show_bytes(repo, f"{scanned}:{_SCAN_RECORD}"))
+            self.assertNotIn(_SCAN_CITATION_KEY, shown)
+            self.assertEqual(
+                shown.get("self_check"),
+                json.loads(_show_bytes(repo, f"{moved}:{_SCAN_RECORD}")).get("self_check"),
+            )
+
+
+def _prepare_binding(repo: Path) -> tuple[str, str]:
+    """Commit S, then a later citation whose deposited stdout matches the citation."""
+    scripts = (
+        ROOT / "scripts" / "rem0066_scan_cell.py",
+        ROOT / "scripts" / "rem0066_scan_path.py",
+        ROOT / "scripts" / "rem0066_scan_roles.py",
+    )
+    for script in scripts:
+        if not script.is_file():
+            raise AssertionError(str(script))
+    _git(repo, "init", "-q")
+    _git(repo, "config", "user.email", "ocor-test@example.com")
+    _git(repo, "config", "user.name", "ocor test")
+    for rel, body in _SCAN_SOURCES.items():
+        path = repo / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(body, encoding="utf-8")
+    fixture = repo / "tests" / "test_fixture.py"
+    fixture.parent.mkdir(parents=True, exist_ok=True)
+    fixture.write_text("def test_ok() -> None:\n    assert True\n", encoding="utf-8")
+    base = _commit_paths(repo, "base")
+    (repo / "notes.txt").write_text("noted\n", encoding="utf-8")
+    execution = _commit_paths(repo, "execution")
+    record = _binding_record(base, execution)
+    record_path = repo / _SCAN_RECORD
+    record_path.parent.mkdir(parents=True, exist_ok=True)
+    record_path.write_text(
+        json.dumps(record, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+    scanned = _commit_paths(repo, "S")
+    shown = json.loads(_show_bytes(repo, f"{scanned}:{_SCAN_RECORD}"))
+    outcome = repo / "outcome.json"
+    outcome.write_text(
+        json.dumps(_binding_outcome(), indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+    stdout = {
+        "cell_scan": _run_scan(scripts[0], repo),
+        "path_inventory": _run_scan(scripts[1], repo),
+        "roles_scan": _run_scan(scripts[2], repo, "--outcome", str(outcome)),
+    }
+    rows, cells = _scan_table_counts(shown)
+    record[_SCAN_CITATION_KEY] = {
+        "cells": cells,
+        "rows": rows,
+        "cell_scan": {
+            "scanned_head": scanned,
+            "stdout_sha256": _sha256(stdout["cell_scan"]),
+        },
+        "path_inventory": {
+            "scanned_head": scanned,
+            "stdout_sha256": _sha256(stdout["path_inventory"]),
+        },
+        "roles_scan": {
+            "scanned_head": scanned,
+            "stdout_sha256": _sha256(stdout["roles_scan"]),
+        },
+    }
+    record_path.write_text(
+        json.dumps(record, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+    deposit = repo / "scans"
+    deposit.mkdir()
+    (deposit / "cell.stdout").write_bytes(stdout["cell_scan"])
+    (deposit / "path.stdout").write_bytes(stdout["path_inventory"])
+    (deposit / "roles.stdout").write_bytes(stdout["roles_scan"])
+    later = _commit_paths(repo, "citation")
+    return scanned, later
+
 
 def _binding_outcome() -> dict[str, object]:
     return {
@@ -1246,6 +1353,56 @@ def _run_scan(script: Path, repo: Path, *extra: str) -> bytes:
     if proc.returncode != 0:
         raise AssertionError(proc.stderr.decode() + proc.stdout.decode())
     return proc.stdout
+
+
+class Repair4HeadAlignmentTests(unittest.TestCase):
+    def test_not_current_repair4_records_match_the_drift_head(self) -> None:
+        """Repair4 records disposed NOT_CURRENT_HEAD do not stay the selected head.
+
+        The current-head gate and the drift selector name the same record for
+        OCOR-DEV-0005, OCOR-DEV-0050 and OCOR-DEV-0082. The repair4 bytes stay
+        disposed as NOT_CURRENT_HEAD.
+        """
+        document = json.loads((ROOT / RECORD_REL).read_text(encoding="utf-8"))
+        rows = [
+            row
+            for row in document["unsealed_candidate_disposition"]
+            if str(row["path"]).endswith(".requalified-rem0066-repair4.json")
+        ]
+        self.assertEqual(
+            [
+                "reports/evidence/G0/OCOR-DEV-0005.requalified-rem0066-repair4.json",
+                "reports/evidence/G5/OCOR-DEV-0050.requalified-rem0066-repair4.json",
+                "reports/evidence/G2/OCOR-DEV-0082.requalified-rem0066-repair4.json",
+            ],
+            [row["path"] for row in rows],
+        )
+        for row in rows:
+            self.assertEqual("NOT_CURRENT_HEAD", row["effect"])
+        drift = _load_validator()
+        records = drift.discover_records(ROOT / "reports" / "evidence")
+        proc = subprocess.run(
+            [
+                sys.executable,
+                str(ROOT / "scripts" / "validate_current_evidence_head.py"),
+                "--root",
+                str(ROOT),
+            ],
+            cwd=ROOT,
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+        self.assertEqual(0, proc.returncode, proc.stderr)
+        payload = json.loads(proc.stdout)
+        self.assertEqual("PASS", payload["status"])
+        self.assertEqual([], payload["findings"])
+        heads = payload["validated_heads"]
+        for task, ident in A1_HEADS.items():
+            chosen = drift.select_most_recent(records[task])
+            data = json.loads(chosen.read_text(encoding="utf-8"))
+            self.assertEqual(ident, data.get("record_id"))
+            self.assertEqual(data.get("record_id"), heads[task])
 
 
 if __name__ == "__main__":
