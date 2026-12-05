@@ -2190,6 +2190,10 @@ def main() -> int:
         "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/e1ddce86c00d17ce522ca6c906910846ec2c6b56ae443ad09000c2e2eed096df.stdout",
         "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/e638baf84fcd3748fdaba59823be6e45a787e16e01b7b548a5bb20069a08331c.json",
         "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/f3622bc9a9d0664a299b8142cbe9a1737cb579fbd1e8214331e9904669991021.json",
+        "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/9686e512f44d42e5b9e642855e985d5f96b76c266835188a742971d1868016e0.json",
+        "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/dc78bad9e3a38cd32a1ad173f72689f7cbe04fda64e469e413c62e10e3198833.json",
+        "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/ecc4290dc3fc03a254b7162bbf5b0245834df3bfa27d1125de002d6afc7744c8.json",
+        "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/f564c7aba0519601bee9e2a82b8c1e3e12999221ce238c8e332798fd75bf3ecc.json",
     }
     planning_paths = {
         "docs/development_plan/OCOR_AGENT_CONTEXT_MANIFEST.json",
