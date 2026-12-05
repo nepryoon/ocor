@@ -1,6 +1,7 @@
 # OCOR-DEV-REM-0066-CYCLE6-ARTEFACT-ALLOWLIST
 
-Stato: `OPEN_PO_DECISION_REQUIRED`.
+Stato: `DECIDED_BY_PO`.
+Disposition: `OCOR-DEV-REM-0066-CYCLE6-ARTEFACT-ALLOWLIST (2026-12-05) — decisione del PO, su delega completa`. Decisa per conto del PO, modello gpt-6.2-astra, effort ultra. Opzione 1 adottata. Il file pubblicato a `417c21561d3970dec7d72c131444cfdafeb8d476` resta sha256 `1d99b713c98a8a8ce2d86137c1d709c37bf91f95ff30f7fb4ddae9cf98c1ecac`. Il commit di allowlist è `0425b40e57761b2af562f2da1ef9d44fa559009e`, parent `9fcddede2706a05eac6b7a27024ae148bf7a451f`, push fast-forward su `governed/ocor-dev-rem-0066-state-only-ci`. I commit `7e93b29cd8afc05aea95c0a0912b0bed5134a67d`, `331bfdb3d9a754dd7f838b0a82ec9c4610589023`, `066eb294c8c500d84f29ee178c27eb85dca18910`, `f692b73b3800037367b21a89973d58328c1b3d1b`, `a8b771970d9ab82a484d0d43b302389728777fcc`, `7fdf0cad0cdb7986fb0ebf5ed174400b866523d0` e `9fcddede2706a05eac6b7a27024ae148bf7a451f` non si emendano. La prossima iterazione scrive la revisione preventiva sull'HEAD di codice S `a8b771970d9ab82a484d0d43b302389728777fcc` e non avvia la campagna. Questo branch non si integra. Claim invariati.
 
 Livello: operativo. Un solo quesito. La soluzione completa è l'opzione 1. Nessuna opzione si attua in questa pubblicazione. Nessun nuovo `DEC-*`. Non si indebolisce il controllo `authorized planning-only diff`. Non si modifica `scripts/validate_ocor_development_plan.py` in questa pubblicazione. Non si apre una pull request di questa richiesta. Non si scrive `prereview_request.json` né `verify_request.json`. Non si avvia la campagna.
 
