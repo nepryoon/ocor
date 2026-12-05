@@ -1,4 +1,431 @@
 {
+  "allowlist_331bfdb3_declared_input_reread": {
+    "checked_inputs": 10,
+    "command": "ocor-runtime/.venv/bin/python scripts/check_execution_commit_inputs.py --root . --execution-commit ceae874eb2d0ca4076becb11b2e7abb265e9e29d --record reports/assurance/OCOR-DEV-REM-0066-RCCAD/OCOR-DEV-REM-0066.json",
+    "declared_commit": "ceae874eb2d0ca4076becb11b2e7abb265e9e29d",
+    "execution_commit": "ceae874eb2d0ca4076becb11b2e7abb265e9e29d",
+    "exit_code": 1,
+    "findings": 8,
+    "hash_mismatches": 0,
+    "head": "331bfdb3d9a754dd7f838b0a82ec9c4610589023",
+    "inputs_tree": "60a73de8e47b38e94aeb0e2b8dedc689fab6eb35",
+    "note": "Captured while HEAD was 331bfdb3d9a754dd7f838b0a82ec9c4610589023, before this field existed. Recorded input hashes still match ceae874eb2d0ca4076becb11b2e7abb265e9e29d. They stay on that declared commit. A re-run after this commit keeps the same four paths and includes the new HEAD, so the stdout hash differs.",
+    "paths_different_at_head": [
+      "reports/planning/OCOR_PLAN_RUN_STATE.json",
+      "reports/tests/test_fuseki_archive_acquisition.py",
+      "reports/tests/test_kind_teardown_observation.py",
+      "scripts/validate_ocor_development_plan.py"
+    ],
+    "reasons": [
+      "changed between the execution commit and HEAD",
+      "working tree differs from the execution commit"
+    ],
+    "result": "FAIL",
+    "result_retention": "sha256 only. The checker stdout stays outside the tree.",
+    "stdout_sha256": "3d5741bedea74dd18072509b0223ec80f01ed011094c5686570fec50a3677aa1"
+  },
+  "allowlist_331bfdb3_drift_check": {
+    "checked_inputs": 627,
+    "checked_tasks": 75,
+    "command": "ocor-runtime/.venv/bin/python scripts/validate_evidence_input_drift.py --root .",
+    "drifted_inputs": 0,
+    "drifted_tasks": [],
+    "exit_code": 0,
+    "head": "331bfdb3d9a754dd7f838b0a82ec9c4610589023",
+    "result": "PASS",
+    "result_retention": "sha256 only. The validator stdout stays outside the tree.",
+    "stdout_sha256": "7fc6dc3febfcae6475ecf71201fed6e92edcba6083d458d6aacdc1a1bd370b3e"
+  },
+  "allowlist_331bfdb3_evidence_note": "The commit that contains this note changes only this record. Its parent is the campaigned head 331bfdb3d9a754dd7f838b0a82ec9c4610589023. Product scripts and tests stay byte-identical to that head. The qualifying four-lane campaign, the drift check and the three scans ran on that parent. repair_cycle stays 4. cell_scan, path_inventory, roles_scan, commit and inputs keep their stored values.",
+  "allowlist_331bfdb3_pre_campaign_gate": {
+    "base": "08962c3c7eaa353f76bd452d8aecaa25a962878f",
+    "branch": "governed/ocor-dev-rem-0066-state-only-ci",
+    "decision": "PRE-CAMPAIGN-GATE (2026-10-26)",
+    "failed_steps": [],
+    "gates_file_parent": "61b953fdc272f6ecdc4fee336697a701ab3acc7c",
+    "gates_sha256": "590c8e57f21116b04e227a15da678f650557810350fd16b92a7cd5f0aa092dcd",
+    "head": "331bfdb3d9a754dd7f838b0a82ec9c4610589023",
+    "not_executed": [
+      "mandatory-gates",
+      "integration-postgresql",
+      "qualifying-campaign-shards",
+      "fuseki-actions-cache",
+      "conditional-0049-aggregator",
+      "auto-merge",
+      "stack-provisioning",
+      "actions-cache-and-artifacts",
+      "state-only-ci-path"
+    ],
+    "origin_main_at_gate": "7da3ed0d41edae662c1895188286d8c8226d44b6",
+    "pregate_exit": 0,
+    "result_retention": "sha256 only. The raw gates file contains workstation prefixes, so the bytes stay outside the tree.",
+    "started_at": "2026-12-05T09:45:17Z",
+    "status": "PASS",
+    "steps": [
+      {
+        "duration_seconds": 0.937,
+        "exit_code": 0,
+        "name": "restore-env",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 0.01,
+        "exit_code": 0,
+        "name": "prove-head",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 0.008,
+        "exit_code": 0,
+        "name": "evidence-records-unchanged",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 0.007,
+        "exit_code": 0,
+        "name": "inputs-checksum",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 0.007,
+        "exit_code": 0,
+        "name": "report-checksum",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 0.007,
+        "exit_code": 0,
+        "name": "inputs-immutable",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 4.865,
+        "exit_code": 0,
+        "name": "mypy",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 0.045,
+        "exit_code": 0,
+        "name": "ruff",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 0.436,
+        "exit_code": 0,
+        "name": "tsc",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 2.902,
+        "exit_code": 0,
+        "name": "contract-generator",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 1.036,
+        "exit_code": 0,
+        "name": "nfr-022",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 0.518,
+        "exit_code": 0,
+        "name": "backlog-parity",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 3.308,
+        "exit_code": 0,
+        "name": "runtime-evidence-validator-tests",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 9.267,
+        "exit_code": 0,
+        "name": "drift-validator-tests",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 1.144,
+        "exit_code": 0,
+        "name": "benchmark-harness",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 0.098,
+        "exit_code": 0,
+        "name": "lock-schemas",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 0.404,
+        "exit_code": 0,
+        "name": "tooling-acceptance",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 0.227,
+        "exit_code": 0,
+        "name": "tooling-compose",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 0.139,
+        "exit_code": 0,
+        "name": "plan",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 1.018,
+        "exit_code": 0,
+        "name": "rccad",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 0.065,
+        "exit_code": 0,
+        "name": "language-tests",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 0.031,
+        "exit_code": 0,
+        "name": "language",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 0.712,
+        "exit_code": 0,
+        "name": "drift",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 1.332,
+        "exit_code": 0,
+        "name": "current-evidence-head",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 0.044,
+        "exit_code": 0,
+        "name": "scope",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 0.228,
+        "exit_code": 0,
+        "name": "delivery-validate",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 0.629,
+        "exit_code": 0,
+        "name": "repo-protection-0001",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 0.795,
+        "exit_code": 0,
+        "name": "markdownlint",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 2.374,
+        "exit_code": 0,
+        "name": "mermaid",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 0.03,
+        "exit_code": 0,
+        "name": "lld-add-alignment",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 0.761,
+        "exit_code": 0,
+        "name": "poc-contract",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 0.581,
+        "exit_code": 0,
+        "name": "poc-unit",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 0.561,
+        "exit_code": 0,
+        "name": "poc-backend-compatibility",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 0.12,
+        "exit_code": 0,
+        "name": "poc-fgm",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 0.249,
+        "exit_code": 0,
+        "name": "evidence-g0",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 0.094,
+        "exit_code": 0,
+        "name": "methodology-schema",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 3.055,
+        "exit_code": 0,
+        "name": "rccad-acceptance",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 3.527,
+        "exit_code": 0,
+        "name": "fitness-portfolio",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 0.762,
+        "exit_code": 0,
+        "name": "document-harness",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 0.376,
+        "exit_code": 0,
+        "name": "openapi",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 45.089,
+        "exit_code": 0,
+        "name": "validation-closure-guards",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 0.039,
+        "exit_code": 0,
+        "name": "closure-report",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 0.619,
+        "exit_code": 0,
+        "name": "dec208",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 1.465,
+        "exit_code": 0,
+        "name": "rem0034-registry-guard",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 0.034,
+        "exit_code": 0,
+        "name": "runtime-0005",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 0.033,
+        "exit_code": 0,
+        "name": "runtime-0050",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 0.033,
+        "exit_code": 0,
+        "name": "runtime-0082",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 14.171,
+        "exit_code": 0,
+        "name": "rem0046-unit",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 0.034,
+        "exit_code": 0,
+        "name": "rem0064-probe",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 2.905,
+        "exit_code": 0,
+        "name": "register-integrity",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 0.139,
+        "exit_code": 0,
+        "name": "reverse-traceability",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 0.46,
+        "exit_code": 0,
+        "name": "post-poc-readme-markdown",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 5.169,
+        "exit_code": 0,
+        "name": "ci-route-classifier",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 2.502,
+        "exit_code": 0,
+        "name": "supply-chain-scanner",
+        "status": "PASS"
+      },
+      {
+        "duration_seconds": 0.096,
+        "exit_code": 0,
+        "name": "teardown-absent",
+        "status": "PASS"
+      }
+    ],
+    "steps_count": 55,
+    "steps_duration_seconds": 115.497,
+    "steps_failed": 0,
+    "supply_scan_sha256": "d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e"
+  },
+  "allowlist_331bfdb3_scans": {
+    "cell_scan": {
+      "cells": 408,
+      "command": "ocor-runtime/.venv/bin/python scripts/rem0066_scan_cell.py --root .",
+      "exit_code": 0,
+      "rows": 68,
+      "scanned_head": "331bfdb3d9a754dd7f838b0a82ec9c4610589023",
+      "status": "PASS",
+      "stdout_sha256": "f564c7aba0519601bee9e2a82b8c1e3e12999221ce238c8e332798fd75bf3ecc"
+    },
+    "note": "Run on the campaigned head before this commit. The three stdout hashes equal cell_scan.stdout_sha256, path_inventory.scan.stdout_sha256 and roles_scan.stdout_sha256 already stored. self_check is unchanged. The roles scan still compares preventive_review, pre_campaign_gate and full_campaign, which share head b5526837cbc8b288afb1d040208b71b6d8547423. A re-run after this record edit and before the commit produced the same three stdout hashes.",
+    "path_inventory": {
+      "command": "ocor-runtime/.venv/bin/python scripts/rem0066_scan_path.py --root .",
+      "exit_code": 0,
+      "scanned_head": "331bfdb3d9a754dd7f838b0a82ec9c4610589023",
+      "status": "PASS",
+      "stdout_sha256": "ecc4290dc3fc03a254b7162bbf5b0245834df3bfa27d1125de002d6afc7744c8"
+    },
+    "roles_outcome": "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/0ce312c0335db84d15e2e6054f1c9dad3eb38b737b1e54159721dea648ce1b47.json",
+    "roles_scan": {
+      "command": "ocor-runtime/.venv/bin/python scripts/rem0066_scan_roles.py --root . --outcome reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/0ce312c0335db84d15e2e6054f1c9dad3eb38b737b1e54159721dea648ce1b47.json",
+      "exit_code": 0,
+      "scanned_head": "331bfdb3d9a754dd7f838b0a82ec9c4610589023",
+      "status": "PASS",
+      "stdout_sha256": "9686e512f44d42e5b9e642855e985d5f96b76c266835188a742971d1868016e0"
+    },
+    "stdout_retention": "sha256 only. The stdout bytes stay outside the tree."
+  },
   "candidate_head_selection": {
     "OCOR-DEV-0005": "OCOR-DEV-0005-requalified-evidence-inputs-a1-c3d0bd1f7deb",
     "OCOR-DEV-0050": "OCOR-DEV-0050-requalified-evidence-inputs-a1-c3d0bd1f7deb",
@@ -956,6 +1383,18 @@
     "steps_duration_seconds": 112.297,
     "steps_failed": 0
   },
+  "distinct_check_allowlist_331bfdb3": {
+    "head": "331bfdb3d9a754dd7f838b0a82ec9c4610589023",
+    "note": "No separate explicit selection ran on this head. The qualifying evidence is the full suite in full_campaign_allowlist_331bfdb3.",
+    "qualifying_scope": false,
+    "selection": [
+      "tests/tasks/test_ocor_dev_0048.py",
+      "tests/tasks/test_ocor_dev_0005.py",
+      "tests/tasks/test_ocor_dev_0050.py",
+      "tests/tasks/test_ocor_dev_0082.py"
+    ],
+    "status": "NOT_EXECUTED"
+  },
   "distinct_check_cycle3": {
     "campaign_id": "77f6389a9d1b-1795410135",
     "command": "ocor-runtime/.venv/bin/python -u scripts/run_local_lane_campaign.py --execute rem-0066/campaign-77f6389a9d1b/distinct --expected-head 77f6389a9d1b0b2af112e2818e81a485a2f8e831 --tool-bin impl-env/rem-0063/bin --select tests/tasks/test_ocor_dev_0048.py --select tests/tasks/test_ocor_dev_0005.py --select tests/tasks/test_ocor_dev_0050.py --select tests/tasks/test_ocor_dev_0082.py",
@@ -1296,6 +1735,159 @@
       "missing": [],
       "unexpected": []
     }
+  },
+  "full_campaign_allowlist_331bfdb3": {
+    "admission_level": "FOUR_LANE",
+    "campaign_id": "331bfdb3d9a7-1796468140",
+    "collection_sha256": "f382c46eadf64628aeece441309a87d632ef1094c4f8ab8df8cfb8f9adbceb5a",
+    "command": "ocor-runtime/.venv/bin/python -u scripts/run_local_lane_campaign.py --execute rem-0066/campaign-331bfdb3d9a7/full --expected-head 331bfdb3d9a754dd7f838b0a82ec9c4610589023 --tool-bin impl-env/rem-0063/bin",
+    "command_note": "The process ran in the rem-0066 worktree with the locked rem-0063 tool directory on PATH. The stored command uses repository-relative arguments.",
+    "counts": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 5826
+    },
+    "duration_seconds": 1872.114,
+    "head": "331bfdb3d9a754dd7f838b0a82ec9c4610589023",
+    "host_residue": {
+      "containers": 0,
+      "networks": 0,
+      "root_image": false,
+      "volumes": 0
+    },
+    "implementer": {
+      "agent": "Grok Build",
+      "model": "grok-4.7",
+      "provider": "xAI"
+    },
+    "lane_cases": [
+      1,
+      1854,
+      2436,
+      1535
+    ],
+    "lanes": [
+      {
+        "counts": {
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0,
+          "tests": 1
+        },
+        "lane": 1,
+        "lane_duration_seconds": 1165.114,
+        "provisioning_seconds": 4.042,
+        "status": "PASS"
+      },
+      {
+        "counts": {
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0,
+          "tests": 1854
+        },
+        "lane": 2,
+        "lane_duration_seconds": 1394.419,
+        "provisioning_seconds": 4.053,
+        "status": "PASS"
+      },
+      {
+        "counts": {
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0,
+          "tests": 2436
+        },
+        "lane": 3,
+        "lane_duration_seconds": 1627.398,
+        "provisioning_seconds": 4.191,
+        "status": "PASS"
+      },
+      {
+        "counts": {
+          "errors": 0,
+          "failures": 0,
+          "skipped": 0,
+          "tests": 1535
+        },
+        "lane": 4,
+        "lane_duration_seconds": 1247.183,
+        "provisioning_seconds": 4.743,
+        "status": "PASS"
+      }
+    ],
+    "lanes_run": 4,
+    "limit_seconds": 5400,
+    "lower_bound_seconds": 1329.129,
+    "memory": {
+      "guard_mib": 3000,
+      "lanes": 4,
+      "mem_available_kib": 58676936,
+      "mem_total_kib": 64199672,
+      "mode": "FOUR_LANE",
+      "reason": "MemAvailable at or above the measured threshold",
+      "threshold_mib": 25681.2,
+      "thresholds_mib": {
+        "FOUR_LANE": 25681.2,
+        "TWO_LANE": 14340.6
+      }
+    },
+    "memory_mode": "FOUR_LANE",
+    "mode": "FOUR_LANE",
+    "partition_sha256": "da2d8a2a4f9ec13f127a633a1a51ffbb37f189f4923f0e23115319075eac2225",
+    "po_decision_required": false,
+    "power_end": "MAINS 2026-12-05T11:26:52Z",
+    "power_start": "MAINS 2026-12-05T10:55:40Z",
+    "qualifying_scope": true,
+    "required_modules": [
+      "test_ocor_dev_0048",
+      "test_ocor_dev_0049"
+    ],
+    "result_retention": "sha256 only. The raw result contains workstation prefixes, and the deposit test pins the artefact count, so the bytes stay outside the tree.",
+    "result_sha256": "b761227fdb25f81fbc5f2d670471ad86ede4f4f7b0e792505439b989fdfe04b9",
+    "selection_scope": "FULL_SUITE",
+    "started_at": "2026-12-05T10:55:40Z",
+    "status": "PASS",
+    "supervision_returncodes": {
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0
+    },
+    "teardown": [
+      {
+        "lane": 1,
+        "sandbox_found": true,
+        "status": "PASS"
+      },
+      {
+        "lane": 2,
+        "sandbox_found": true,
+        "status": "PASS"
+      },
+      {
+        "lane": 3,
+        "sandbox_found": true,
+        "status": "PASS"
+      },
+      {
+        "lane": 4,
+        "sandbox_found": true,
+        "status": "PASS"
+      }
+    ],
+    "threshold_seconds": 3600,
+    "union_duplicated": [],
+    "union_executed": 5826,
+    "union_lanes": [
+      1,
+      1854,
+      2436,
+      1535
+    ],
+    "union_missing": [],
+    "union_unexpected": []
   },
   "full_campaign_cycle3": {
     "campaign_id": "77f6389a9d1b-1795406938",
@@ -2399,6 +2991,24 @@
       "reserve": true
     }
   },
+  "preventive_review_allowlist_331bfdb3": {
+    "advisory_findings": 0,
+    "blocking_findings": 0,
+    "created_at": "2026-12-05T10:51:02Z",
+    "disposition": "Zero findings. The qualifying campaign stayed on the reviewed head. This commit records the review and the campaign. PRE-CAMPAIGN-REVIEW (2026-10-26) point 3: no second preventive review.",
+    "outcome_sha256": "deceb7110d163bb334b1dccb1991ac5b0afd7fa090661615b85bc8dd7aaa2b3b",
+    "request_id": "OCOR-DEV-REM-0066-331bfdb3d9a7-pre",
+    "result": "NO_BLOCKING_FINDINGS",
+    "reviewed_head": "331bfdb3d9a754dd7f838b0a82ec9c4610589023",
+    "reviewer": {
+      "agent": "Cursor",
+      "independence_limits": "Revisore di riserva LOOP-GROK-PRIMARY (2026-11-10) e GROK-50X (2026-11-10): stesso fornitore (xAI) di un implementatore del task (Grok Build, grok-4.7), con un modello Grok di generazione diversa (revisore cursor-grok-4.6-xhigh, implementatori grok (xai), modello Grok Build grok-4.7).",
+      "independence_limits_citation": "Quoted from the preventive outcome OCOR-DEV-REM-0066-331bfdb3d9a7-pre reviewer.independence_limits.",
+      "model": "cursor-grok-4.6-xhigh",
+      "provider": "xAI",
+      "reserve": true
+    }
+  },
   "preventive_review_b359b603efe8": {
     "advisory_findings": 1,
     "blocking_findings": 1,
@@ -2468,6 +3078,18 @@
     "TEXT-FORM-AND-PORT-ANSWER-CLASSES (2026-11-09)",
     "AUTOCONTROLLO-DIGEST-COMMIT (2026-11-11)"
   ],
+  "pull_budget_allowlist_331bfdb3": {
+    "decision": "PULL-BUDGET-CORSIE (2026-11-15)",
+    "full": {
+      "checked_at": "2026-12-05T10:55:40Z",
+      "http": 200,
+      "limit": "100;w=3600",
+      "remaining": 100,
+      "source": "79.41.252.79",
+      "threshold": 95,
+      "wait": "none"
+    }
+  },
   "pull_budget_cycle3": {
     "campaign_checked_at": "2026-11-23T04:08:39Z",
     "campaign_remaining": "100;w=3600",
