@@ -1,7 +1,7 @@
 # OCOR-DEV-REM-0066-PLAN-ALLOWLIST
 
-Stato: `CLOSED_WITHOUT_ADOPTED_OPTION`.
-Disposition: accantonata: nessuna opzione ammissibile. Decisa per conto del PO secondo `DECISIONI-ASTRA-FABLE (2026-11-28)`. Nessuna opzione di questa richiesta è autorizzata e nessuna è applicata. Il file pubblicato a `18e915b298a6006c589e9241c8891c3b1c9c1ecd` resta sha256 `8ae392b7461f56039c21c8b5dc70e01a1fb2cd803e674d61b3c045485c712ed3`. Il lavoro che dipende da questa richiesta resta fermo. Il commit S `7e93b29cd8afc05aea95c0a0912b0bed5134a67d` non si emenda e non si pusha. Non si attua nessuna opzione. Non si riapre la questione senza un'opzione nuova e ammissibile, assente dalle richieste precedenti. Claim invariati. Questo branch non si integra.
+Stato: `DECIDED_BY_PO`.
+Disposition: `REM-0066-AMMISSIONE-SCAN (2026-12-05)`, decisione del PO presa di persona. Opzione 1 adottata. Supera, della chiusura del 2026-12-04, soltanto il divieto di attuare l'opzione 1 e il fermo del lavoro che ne dipende. Il file pubblicato a `18e915b298a6006c589e9241c8891c3b1c9c1ecd` resta sha256 `8ae392b7461f56039c21c8b5dc70e01a1fb2cd803e674d61b3c045485c712ed3`. La disposition di accantonamento a `8cc0ffc86d5dfba4cc8324ac97c5077fda99542b` resta storica. Il commit S `7e93b29cd8afc05aea95c0a0912b0bed5134a67d` non si emenda. Il commit di allowlist è `331bfdb3d9a754dd7f838b0a82ec9c4610589023`, pushato dopo il passo `plan` PASS. Questo branch non si integra. Claim invariati.
 
 Livello: operativo. Un solo quesito. La soluzione completa è l'opzione 1. Nessuna opzione si attua in questa pubblicazione. Nessun nuovo `DEC-*`. Non si indebolisce il controllo `authorized planning-only diff`. Non si pusha `governed/ocor-dev-rem-0066-state-only-ci`. Non si apre una pull request di questa richiesta. Non si modifica `scripts/validate_ocor_development_plan.py` in questa pubblicazione.
 
