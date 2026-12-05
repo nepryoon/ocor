@@ -1022,6 +1022,37 @@
     "stdout_path": "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/d00a2b5fec16972b10826dfcadc06128527c59996acf07f076dd6e57ac78a20d.out",
     "stdout_sha256": "d00a2b5fec16972b10826dfcadc06128527c59996acf07f076dd6e57ac78a20d"
   },
+  "cycle6_scans": {
+    "cell_scan": {
+      "command": "ocor-runtime/.venv/bin/python scripts/rem0066_scan_cell.py --root .",
+      "exit_code": 0,
+      "scanned_head": "a8b771970d9ab82a484d0d43b302389728777fcc",
+      "status": "PASS",
+      "stdout_path": "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/f564c7aba0519601bee9e2a82b8c1e3e12999221ce238c8e332798fd75bf3ecc.json",
+      "stdout_sha256": "f564c7aba0519601bee9e2a82b8c1e3e12999221ce238c8e332798fd75bf3ecc"
+    },
+    "cells": 408,
+    "note": "Run on the checkout of commit S before this commit. git show of S shows self_check.table with 68 rows and 408 cells and does not contain this citation. Each stdout file name is the sha256 of its bytes. The roles scan compares the role blocks stored in S. The blocks that cite b5526837cbc8b288afb1d040208b71b6d8547423 remain historical and are not rewritten. The scanned_head of each scan is S. The pre-campaign gate, the campaign and the distinct check are not in this commit.",
+    "path_inventory": {
+      "command": "ocor-runtime/.venv/bin/python scripts/rem0066_scan_path.py --root .",
+      "exit_code": 0,
+      "scanned_head": "a8b771970d9ab82a484d0d43b302389728777fcc",
+      "status": "PASS",
+      "stdout_path": "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/ecc4290dc3fc03a254b7162bbf5b0245834df3bfa27d1125de002d6afc7744c8.json",
+      "stdout_sha256": "ecc4290dc3fc03a254b7162bbf5b0245834df3bfa27d1125de002d6afc7744c8"
+    },
+    "repair_cycle": 6,
+    "roles_outcome": "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/0ce312c0335db84d15e2e6054f1c9dad3eb38b737b1e54159721dea648ce1b47.json",
+    "roles_scan": {
+      "command": "ocor-runtime/.venv/bin/python scripts/rem0066_scan_roles.py --root . --outcome reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/0ce312c0335db84d15e2e6054f1c9dad3eb38b737b1e54159721dea648ce1b47.json",
+      "exit_code": 0,
+      "scanned_head": "a8b771970d9ab82a484d0d43b302389728777fcc",
+      "status": "PASS",
+      "stdout_path": "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/9686e512f44d42e5b9e642855e985d5f96b76c266835188a742971d1868016e0.json",
+      "stdout_sha256": "9686e512f44d42e5b9e642855e985d5f96b76c266835188a742971d1868016e0"
+    },
+    "rows": 68
+  },
   "decision": "CI-STATO-RAPIDA (2026-11-14)",
   "deposit_registration_evidence_note": "The commit that contains this note changes only this record. Its parent is the campaigned head 61611896af6078982070b10cef5338ad26aee8d8. Product scripts and tests stay byte-identical to that head. Historical cell_scan, path_inventory and roles_scan that cite ceae874eb2d0ca4076becb11b2e7abb265e9e29d are kept under the historical_ keys.",
   "deposit_registration_pre_campaign_gate": {
