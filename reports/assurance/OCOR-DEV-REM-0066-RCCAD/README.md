@@ -48,10 +48,34 @@ of SHA. Stdout is one deterministic JSON object: `kind` (`cell_scan` or
 It holds no time and no workstation path. Two runs on the same checkout give
 the same bytes.
 
+Stdout is the JSON text with an indent of 2, sorted keys and a final newline.
+`errors` is sorted and holds each error once. The keys are fixed.
+
+| Kind | Keys of the report |
+| --- | --- |
+| `cell` | `cells`, `cited_tests`, `collect_exit`, `counts` (`PASS`, `FIXED`, `N/A`), `decision`, `errors`, `kind`, `rows`, `scanned_head`, `status` |
+| `path` | `change_set_files`, `commit`, `decision`, `errors`, `files_with_rows`, `files_without_rows`, `functions_examined`, `inputs`, `kind`, `rows`, `scanned_head`, `status` |
+
+A source that is unreadable, or that has other keys than the four, a `base`
+that is not 40 hexadecimal characters, an empty `table`, a `files_without_rows`
+that is not an object of strings or an empty `searches`, is one error and stops
+the scan. A row has the keys `file`, `function`, `paths`, `tests`, `checks` and
+`rereads_stored_data` (a boolean). It may also have `text_form` and `oracle`.
+Any other key is an error. A sentence has at least 40 characters and a full
+stop. The functions of a file are its top-level functions and the methods of
+its top-level classes, `async` included. The collection runs only when the
+table has no error, and it writes nothing in ROOT.
+
 | Kind | Rules |
 | --- | --- |
 | `cell` | Six checks per row. An N/A cell gives one sentence. A FIXED cell names the class. A row that rereads stored data has no N/A for strict decoding, types before conversions or finite numbers. Every cited test is `path::function` and is collected by `pytest --collect-only` in ROOT. |
 | `path` | The change set is `git diff --name-only base SHA`. In every file that has rows, each function has a row and each row a function. Every file of the change set has rows or a sentence. The change set holds none of the three state files nor `TERMINAL_BLOCKED_REPORT.json`. The report also carries `commit` (SHA), `inputs` (sha256 at SHA of every file of the change set present at SHA, except the manifest and the archive) and `inputs_tree`. |
+
+The change set is read with `--no-renames -z`: a rename is a deletion and an
+addition, and a name is never quoted. A file with rows has no sentence. A
+sentence names a path of the change set. `inputs_tree` is the entry
+`inputs_tree` of `inputs`: the Git tree of `inputs/` at SHA. This is the form
+the input check reads.
 
 The `path` report is the input record of Q for
 `scripts/check_execution_commit_inputs.py --execution-commit Q --record <blob>`.
@@ -72,14 +96,31 @@ One JSON object. A missing step is `null`. A failed step is not cited.
 | `roles_scan` | `null` or `{scanned_head, stdout_sha256}`. The roles scanner does not read this field. |
 | `verification` | `null` or `{verified_head, verdict_sha256, receipt_sha256}`. Written by S only. The roles scanner does not read this field. |
 
+A step that is not `null` is an object with exactly the keys of its row. A
+head is the string of 40 characters of `qualifying_commit`. A digest is a
+string of 64 lowercase hexadecimal characters.
+
 A blob is `artefacts/<sha256>.<extension>` in the checkout passed as `--root`.
 The extension is `json`, `xml` or `log`. No file exceeds 2097152 bytes. A file
-above that size stops the step. It is not truncated and not omitted.
+above that size stops the step. It is not truncated and not omitted. The blob
+of a step is a `json` file. The file of an attachment has the extension of its
+`name`.
 
 Attachments of a campaign, named as `scripts/run_local_lane_campaign.py` of Q
 names them: for each lane the JUnit file, the lane selection, the bootstrap
 log, the service log and the teardown observations; and the campaign JUnit
 file. Coverage data and coverage reports are not deposited.
+
+| File | Name | Lane |
+| --- | --- | --- |
+| JUnit of a lane | `runtime_junit_post_approval.xml` | 1, 2, 3, 4 |
+| Lane selection | `lane_spec.json` | 1, 2, 3, 4 |
+| Bootstrap log | `bootstrap.log` | 1, 2, 3, 4 |
+| Service log | `kubernetes-runtime.log` | 1, 2, 3, 4 |
+| Teardown observations | `kind-teardown-observations.json` | 1, 2, 3, 4 |
+| Campaign JUnit | `runtime_junit_post_approval.xml` | 0 |
+
+`attachments` holds these 21 entries, each once, and no other.
 
 ## Transitions and projection
 
@@ -118,6 +159,29 @@ The check fails on its own when `current` differs from the manifest, when the
 photograph changed, when a transition is not legal, and with `--parent` when
 the history prefix differs from the parent commit.
 
+The check reads the working tree of the current directory. Stdout is one JSON
+object with `failures` and `status`. Exit 0 is `PASS` only.
+
+| Failure | Rule |
+| --- | --- |
+| `manifest unreadable`, `archive unreadable` | The file is absent or is not strict JSON. Nothing else is checked. |
+| `root type` | The manifest or the archive is not an object. Nothing else is checked. |
+| `archive keys` | The archive has other keys than `current` and `history`. |
+| `current differs from the manifest` | |
+| `history missing` | `history` is not a list of at least two elements. |
+| `history item` | An element of `history`, or `current`, is not an object. |
+| `photograph` | The canonical sha256 of one of the first two elements changed. |
+| `manifest shape` | A manifest from the second element on has an unknown key, lacks a key of the manifest of `63ec8cdbb195dd3be38639ff612351f787aa829f`, or has a step that is not `null` and not of the form of the table above. |
+| `transition` | Two consecutive manifests, from the second element to `current`, are equal or are neither a rebind nor an advance. |
+| `parent unreadable` | The archive of the parent commit cannot be read from Git. |
+| `history prefix differs from the parent` | |
+| `superseded manifest not appended` | `current` changed and the element after the history of the parent is not the `current` of the parent. |
+| `history changed without a new manifest` | `current` is the `current` of the parent and `history` is not its `history`. |
+
+The projection check fixes the two history elements of the photograph. The
+files of the artefact directory are fixed by
+`reports/tests/test_evidence_input_drift.py`.
+
 ## Consumers
 
 `python scripts/rem0066_scan_cell.py --root ROOT --manifest REL`
@@ -130,6 +194,12 @@ Exit 0 is `PASS` only. `NOT_READY` exits 2. `FAIL` exits 1. Stdout of the cell
 and path scanners is one JSON object with `status` and `code`. Stdout of the
 roles scanner also carries `kind` (`roles_scan`), `scanned_head`, `missing`
 and `checked`.
+
+Strict JSON is UTF-8 text with finite numbers, no repeated key, no lone
+surrogate and at most 32 nested containers. A manifest that is not a regular
+file inside ROOT, or is not a strict JSON object, is `FAIL` `CYCLE_ID_ABSENT`.
+A `qualifying_commit` that is not 40 lowercase hexadecimal characters is `FAIL`
+`ARTEFACT_SUBJECT_MISMATCH`.
 
 For every cited digest a scanner reads the bytes once and checks, in this
 order, on those bytes:
@@ -148,6 +218,24 @@ The subject is the native field of the kind: `scanned_head` for a scan
 report, `head` for the gate raw, a campaign result and the route proofs,
 `head_sha` for a receipt.
 
+A cited digest that is not 64 lowercase hexadecimal characters names no file:
+`ARTEFACT_ABSENT`. A link, a directory and a file above the ceiling are not
+the file: `ARTEFACT_ABSENT`. A blob that is not a strict JSON object is not of
+the kind: `ARTEFACT_KIND_MISMATCH`.
+
+| Kind | Required form | `ARTEFACT_RESULT_NOT_PASS` when |
+| --- | --- | --- |
+| Scan report | Exactly the keys of the producer report, with their types. `kind` and `decision` are those of the step. | `status` is not `PASS`, `errors` is not empty, `collect_exit` is not 0, or `inputs` lacks `inputs_tree` or a file. |
+| Gate raw | `head`, `status`, `failed_steps` (a list), `steps` (a non-empty list of objects with `name` and `status`). | `status` is not `PASS`, `failed_steps` is not empty, or a step is not `PASS`. |
+| Review receipt | Exactly the keys of the receipt, with their types. | The reviewer provider is an implementer provider, or the excluded providers lack an implementer provider. Providers are compared without case and outer spaces. |
+| Route proofs | Exactly the keys of the descriptor, with their types. | There are not two pull requests of different numbers, one observed on `state_only` and one on `full`, or a run did not conclude with `success`. |
+| Campaign result | `head`, `status`, `mode`, `lanes_admitted`, `lanes_run`, `selection_scope`, `qualifying_scope`, `counts` (`tests`, `skipped`, `errors`, `failures`), `union` (`collected`, `executed`, `missing`, `duplicated`, `unexpected`), `teardown` (objects with `lane` and `status`). `full_campaign` asks `FULL_SUITE` and `true`. `distinct_check` asks `EXPLICIT_NON_QUALIFYING` and `false`. | `status` is not `PASS`, `mode` is not `FOUR_LANE` with four lanes admitted and run, a test is skipped, in error or failed, no test ran, the union has a missing, duplicated or unexpected test or does not equal the collection, or the teardown is not `PASS` for lanes 1 to 4. |
+
+A scan report of another commit in `scanned_head` or in `commit` is
+`ARTEFACT_SUBJECT_MISMATCH`. A receipt with another `head_sha`, or with a
+`request_id` that lacks the first twelve characters of `qualifying_commit`, is
+`ARTEFACT_SUBJECT_MISMATCH`.
+
 Cell and path: a `null` step is `NOT_READY`. A `scanned_head` other than
 `qualifying_commit` is `FAIL` `ARTEFACT_SUBJECT_MISMATCH`.
 
@@ -156,7 +244,9 @@ Roles. The steps are checked in the order `cell_scan`, `path_scan`,
 `distinct_check`. Every non-null step is checked first and the first error
 decides: `ARTEFACT_SUBJECT_MISMATCH` for a scan head, `REVIEWED_HEAD_MISMATCH`
 for any other step head that differs from `qualifying_commit`, then the byte
-checks. Only when no present step is in error, a `null` step among the seven
+checks. For each step the head comes first, then the byte checks of the same
+step. A step that is not an object with exactly its keys is read as a step
+whose head differs. Only when no present step is in error, a `null` step among the seven
 gives `NOT_READY`. Otherwise `PASS`. A missing step never hides an error that
 can already be checked. `NOT_READY` is the result until the review of
 `qualifying_commit` exists. A match against an older review is not `PASS`.
@@ -164,6 +254,23 @@ can already be checked. `NOT_READY` is the result until the review of
 `--outcome` is required when `review` is not `null`. It names the receipt blob
 cited by `review.receipt_sha256`. Another path or other bytes are `FAIL`
 `OUTCOME_MISMATCH`.
+
+The checks of `review`, in order: the head; the form of `outcome_sha256` and of
+`receipt_sha256` (`ARTEFACT_ABSENT`); `--outcome` equal to
+`reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/<receipt_sha256>.json`
+(`OUTCOME_MISMATCH`); the file (`ARTEFACT_ABSENT`); the sha256 of its bytes
+(`OUTCOME_MISMATCH`); the kind; the subject; `outcome_sha256` of the receipt
+equal to the one of the manifest (`OUTCOME_MISMATCH`); the providers.
+
+The checks of a campaign step, in order: the head; the result; then each
+attachment in the order of the list. An entry that is not an object with
+`lane`, `name` and `sha256`, an entry that is not one of the 21, and an entry
+listed twice are `ARTEFACT_KIND_MISMATCH`. Each file is checked for presence,
+ceiling and digest. A required entry that is not listed is `ARTEFACT_ABSENT`.
+
+`missing` lists the steps of the seven that are `null`, in order. `checked`
+lists the steps verified before the result, in order. When the manifest itself
+is refused, `scanned_head` is `null` and both lists are empty.
 
 The roles scan has two moments. Before the campaign, on the checkout of the
 review citation, it must exit 2 with `missing` equal to `full_campaign` and
@@ -179,7 +286,13 @@ reading it: `kind` `review_receipt`, `head_sha`, `request_id`,
 `outcome_sha256`, `verdict`, the number of findings by severity, one short
 disposition for each blocking finding without its text, `reviewer`,
 `implementers`, `verifier_excluded_providers`, the decision that assigns the
-roles and the exception it declares. The roles scanner checks that `head_sha`
+roles and the exception it declares. The keys are `kind`, `head_sha`,
+`request_id`, `outcome_sha256`, `verdict` (`NO_BLOCKING_FINDINGS` or
+`BLOCKING_FINDINGS`), `findings` (`blocking` and `advisory`),
+`blocking_dispositions` (one string for each blocking finding), `reviewer`
+(`agent`, `model`, `effort`, `provider`), `implementers` (objects with `agent`,
+`model`, `provider`), `verifier_excluded_providers`, `roles_decision` and
+`declared_exception`. The roles scanner checks that `head_sha`
 is `qualifying_commit`, that `outcome_sha256` is the one in the manifest, that
 `request_id` holds the first twelve characters of `qualifying_commit`, that
 the reviewer provider is not an implementer provider and that the excluded
@@ -194,11 +307,17 @@ of the three workflows and the matching line of the workflow guard test. One
 changes a file of the closed state-only list. One changes a code file. The
 descriptor has `kind` `route_proofs`, `head` (Q), the probe base commit, the
 files that distinguish it from Q, and for each pull request its number, head,
-runs, jobs, conclusions, durations and the observed route.
+runs, jobs, conclusions, durations and the observed route. The keys are
+`kind`, `head`, `probe_base`, `probe_base_files` and `pull_requests`. A pull
+request has `number`, `head`, `changed_files`, `observed_route` and `runs`. A
+run has `id`, `workflow`, `conclusion`, `duration_seconds` and `jobs`. A job
+has `name` and `conclusion`.
 
 The verification receipt has `kind` `verification_receipt`, `head_sha` (the
 verified head), the verdict id and sha256, the verifier agent, model and
-provider, the result and the number of findings by severity.
+provider, the result and the number of findings by severity. The keys are
+`kind`, `head_sha`, `verdict_id`, `verdict_sha256`, `verifier`, `result` and
+`findings`.
 
 ## Plan admission
 
@@ -212,6 +331,16 @@ the digest is cited by the manifest or by a manifest of the history after its
 first two elements, directly or as a listed attachment. A hexadecimal-named
 file that is not cited is not authorised. No path is admitted by directory.
 After Q the validator and the two plan files do not change.
+
+The rule is `artefact_refusal` of `scripts/rem0066_cycle_projection.py`. The
+validator calls it through `rem0066_extension_allowed` for a path that is not
+a literal entry. The refusal is the first of: `name` (the path is not this
+directory, 64 lowercase hexadecimal characters, a full stop and an
+alphanumeric extension), `extension`, `absent` (no regular file), `size`,
+`digest`, `not cited`. A step cites `<digest>.json`. An attachment cites
+`<sha256>` with the extension of its `name`. The sha256 of the original review
+outcome and of the verdict cite no file. Nothing is cited when the manifest or
+the archive is not strict JSON.
 
 ## Perimeter between Q and V
 
@@ -253,3 +382,22 @@ The archived `execution_state_registration` is checked on the closed range
 The value `08962c3c7eaa353f76bd452d8aecaa25a962878f..HEAD` written in the
 archived object names that range. From the import commit on the candidate
 carries no state: the producer refuses a change set that holds a state file.
+
+## Readings fixed before the red tests
+
+The adopted options do not name a code or a form for every malformed input.
+Where they are silent this contract takes the most restrictive reading. No
+result that was `FAIL` becomes `PASS`.
+
+| Subject | Reading |
+| --- | --- |
+| Malformed step object | The code of the head of that step. |
+| File above the ceiling, link, directory, file outside ROOT | `ARTEFACT_ABSENT`. |
+| JSON nesting | More than 32 nested containers is unreadable. The files of the unit have at most 9. |
+| Bytes of the receipt that differ from `receipt_sha256` | `OUTCOME_MISMATCH`, the code the acceptance matrix gives to an outcome with other bytes. |
+| Campaign result of the other scope | `ARTEFACT_KIND_MISMATCH`: the full campaign and the distinct check are two kinds. |
+| Attachments | The list is exactly the 21 entries. The service log is `kubernetes-runtime.log`, the only log of the services a passing lane writes with an admitted extension. |
+| Provider conflict in the receipt | `ARTEFACT_RESULT_NOT_PASS`. |
+| Route proofs that do not show both routes | `ARTEFACT_RESULT_NOT_PASS`. |
+| Renames in the change set | Listed as a deletion and an addition, so the change set does not depend on the Git configuration. |
+| Equal consecutive manifests | Not a transition. |
