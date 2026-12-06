@@ -3,42 +3,310 @@
 
 This is not a scanner. The scanners do not import it and do not open the
 historical record. The check fails when the archive is not the manifest plus
-the appended history.
+the appended history, when the photographed elements changed, when a
+transition is not legal, and with a parent commit when the history does not
+start with the history of that commit.
+
+The module also holds the admission rule of the plan validator for the files
+the cycle cites.
 """
 
 from __future__ import annotations
 
+import argparse
+import hashlib
 import json
+import os
+import re
+import stat
+import subprocess
+import sys
 from pathlib import Path
+from types import ModuleType
+from typing import Any
 
 MANIFEST_REL = "reports/assurance/OCOR-DEV-REM-0066-RCCAD/current_cycle.json"
 ARCHIVE_REL = "reports/assurance/OCOR-DEV-REM-0066-RCCAD/OCOR-DEV-REM-0066.json"
+ARTEFACT_DIR = "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts"
+CEILING = 2097152
+ADMITTED_EXTENSIONS = ("json", "xml", "log")
+# Canonical sha256 of the first two history elements: indent 2, sorted keys,
+# final newline.
+PHOTOGRAPH = (
+    "c6d3d8e1a7ac6b92a5a2d4ec22d492d409f8a78a0c49b75327cb35a3b4aae53b",
+    "4c5a9b17e9add4dacaa30404b691ed42ef69f699d54bb45f858f05f2dbf7f756",
+)
+# Step name: the key of its head and the key of the digest of its file.
+STEP_FORM: dict[str, tuple[frozenset[str], str, str]] = {
+    "cell_scan": (frozenset({"scanned_head", "stdout_sha256"}), "scanned_head", "stdout_sha256"),
+    "path_scan": (frozenset({"scanned_head", "stdout_sha256"}), "scanned_head", "stdout_sha256"),
+    "pre_campaign_gate": (frozenset({"head", "raw_sha256"}), "head", "raw_sha256"),
+    "review": (
+        frozenset({"reviewed_head", "outcome_sha256", "receipt_sha256"}),
+        "reviewed_head",
+        "receipt_sha256",
+    ),
+    "route_proofs": (frozenset({"head", "proof_sha256"}), "head", "proof_sha256"),
+    "full_campaign": (frozenset({"head", "result_sha256", "attachments"}), "head", "result_sha256"),
+    "distinct_check": (frozenset({"head", "result_sha256", "attachments"}), "head", "result_sha256"),
+    "roles_scan": (frozenset({"scanned_head", "stdout_sha256"}), "scanned_head", "stdout_sha256"),
+    "verification": (
+        frozenset({"verified_head", "verdict_sha256", "receipt_sha256"}),
+        "verified_head",
+        "receipt_sha256",
+    ),
+}
+# A manifest written before the route proofs and the verification existed has
+# the first set of keys. No other key is known.
+CORE_KEYS = frozenset(
+    {
+        "qualifying_commit",
+        "cycle_id",
+        "cell_scan",
+        "path_scan",
+        "pre_campaign_gate",
+        "review",
+        "full_campaign",
+        "distinct_check",
+        "roles_scan",
+    }
+)
+KNOWN_KEYS = CORE_KEYS | {"route_proofs", "verification"}
+_ARTEFACT_NAME = re.compile(re.escape(ARTEFACT_DIR) + r"/([0-9a-f]{64})\.([0-9A-Za-z]+)")
 
 
-def projection_failures(root: Path) -> list[str]:
-    """Return reasons the archive is not the manifest plus appended history."""
+def _helper() -> ModuleType:
+    """The module the scanners use. It decodes JSON strictly and checks forms."""
+    scripts = Path(__file__).resolve().parent
+    if str(scripts) not in sys.path:
+        sys.path.insert(0, str(scripts))
+    import rem0066_current_cycle
+
+    return rem0066_current_cycle
+
+
+def _read_object(path: Path) -> dict[str, Any] | str:
+    """A strictly decoded JSON object, or the reason it is not one."""
     try:
-        manifest = json.loads((root / MANIFEST_REL).read_text(encoding="utf-8"))
-        archive = json.loads((root / ARCHIVE_REL).read_text(encoding="utf-8"))
-    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
-        return [f"unreadable:{exc.__class__.__name__}"]
-    if not isinstance(manifest, dict) or not isinstance(archive, dict):
+        raw = path.read_bytes()
+    except OSError:
+        return "unreadable"
+    return _decode_object(raw)
+
+
+def _decode_object(raw: bytes) -> dict[str, Any] | str:
+    try:
+        value = _helper().strict_json(raw)
+    except ValueError:
+        return "unreadable"
+    if not isinstance(value, dict):
+        return "root type"
+    return value
+
+
+def manifest_shape(document: Any) -> bool:
+    """True when the manifest has the keys, the forms and the heads of the contract."""
+    helper = _helper()
+    if not isinstance(document, dict) or not CORE_KEYS <= set(document) <= KNOWN_KEYS:
+        return False
+    commit = document["qualifying_commit"]
+    if not helper.is_commit(commit) or not helper.is_text(document["cycle_id"]):
+        return False
+    for name, (keys, head_key, _) in STEP_FORM.items():
+        step = document.get(name)
+        if step is None:
+            continue
+        if not isinstance(step, dict) or set(step) != keys:
+            return False
+        head = step[head_key]
+        # The verification names the verified citation, not the qualifying commit.
+        if not helper.is_commit(head) or (name != "verification" and head != commit):
+            return False
+        if any(key.endswith("_sha256") and not helper.is_digest(value) for key, value in step.items()):
+            return False
+        entries = step.get("attachments", [])
+        if not isinstance(entries, list):
+            return False
+        for entry in entries:
+            if not (
+                isinstance(entry, dict)
+                and set(entry) == {"lane", "name", "sha256"}
+                and helper.is_count(entry["lane"])
+                and helper.is_text(entry["name"])
+                and helper.is_digest(entry["sha256"])
+            ):
+                return False
+    return True
+
+
+def legal_transition(previous: dict[str, Any], current: dict[str, Any]) -> bool:
+    """Rebind: every step null. Advance: same commit and cycle, steps only gained."""
+    if previous == current:
+        return False
+    if all(current.get(name) is None for name in STEP_FORM):
+        return True
+    if previous.get("qualifying_commit") != current.get("qualifying_commit"):
+        return False
+    if previous.get("cycle_id") != current.get("cycle_id"):
+        return False
+    gained = False
+    for name in STEP_FORM:
+        before, after = previous.get(name), current.get(name)
+        if before is not None:
+            if after != before:
+                return False
+        elif after is not None:
+            gained = True
+    return gained
+
+
+def _parent_failures(
+    root: Path,
+    parent: str,
+    history: list[Any],
+    current: dict[str, Any],
+) -> list[str]:
+    """The history starts with the history of the parent and appends its manifest."""
+    try:
+        shown = subprocess.run(
+            ["git", "-C", str(root), "show", f"{parent}:{ARCHIVE_REL}"],
+            check=False,
+            capture_output=True,
+            timeout=120,
+        )
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return ["parent unreadable"]
+    before = _decode_object(shown.stdout) if shown.returncode == 0 else "unreadable"
+    if isinstance(before, str) or not isinstance(before.get("history"), list) or "current" not in before:
+        return ["parent unreadable"]
+    earlier = before["history"]
+    if history[: len(earlier)] != earlier:
+        return ["history prefix differs from the parent"]
+    if current == before["current"]:
+        if len(history) != len(earlier):
+            return ["history changed without a new manifest"]
+        return []
+    if len(history) <= len(earlier) or history[len(earlier)] != before["current"]:
+        return ["superseded manifest not appended"]
+    return []
+
+
+def projection_failures(root: Path, parent: str | None = None) -> list[str]:
+    """Return reasons the archive is not the manifest plus appended history."""
+    manifest = _read_object(root / MANIFEST_REL)
+    if manifest == "unreadable":
+        return ["manifest unreadable"]
+    archive = _read_object(root / ARCHIVE_REL)
+    if archive == "unreadable":
+        return ["archive unreadable"]
+    if isinstance(manifest, str) or isinstance(archive, str):
         return ["root type"]
     failures: list[str] = []
     if set(archive) != {"current", "history"}:
         failures.append("archive keys")
-    if archive.get("current") != manifest:
+    current = archive.get("current")
+    if current != manifest:
         failures.append("current differs from the manifest")
     history = archive.get("history")
-    if not isinstance(history, list) or not history:
+    if not isinstance(history, list) or len(history) < 2:
         failures.append("history missing")
-    elif any(not isinstance(item, dict) for item in history):
+        return failures
+    if any(not isinstance(item, dict) for item in history) or not isinstance(current, dict):
         failures.append("history item")
+        return failures
+    photographed = tuple(
+        hashlib.sha256(
+            (json.dumps(item, indent=2, sort_keys=True) + "\n").encode("utf-8")
+        ).hexdigest()
+        for item in history[:2]
+    )
+    if photographed != PHOTOGRAPH:
+        failures.append("photograph")
+    sequence = [*history[1:], current]
+    if any(not manifest_shape(item) for item in sequence):
+        failures.append("manifest shape")
+    if any(
+        not legal_transition(one, two) for one, two in zip(sequence, sequence[1:], strict=False)
+    ):
+        failures.append("transition")
+    if parent is not None:
+        failures.extend(_parent_failures(root, parent, history, current))
     return failures
 
 
-def main() -> int:
-    failures = projection_failures(Path("."))
+def cited_names(root: Path) -> set[str]:
+    """File names the cycle cites.
+
+    The cycle is the manifest and the manifests of the history after its
+    first two elements. A step cites a JSON file. An attachment cites a file
+    with the extension of its name. Nothing is cited when a file is unreadable.
+    """
+    helper = _helper()
+    manifest = _read_object(root / MANIFEST_REL)
+    archive = _read_object(root / ARCHIVE_REL)
+    if isinstance(manifest, str) or isinstance(archive, str):
+        return set()
+    history = archive.get("history")
+    if not isinstance(history, list):
+        return set()
+    names: set[str] = set()
+    for document in (manifest, *history[2:]):
+        if not isinstance(document, dict):
+            continue
+        for name, (_, _, digest_key) in STEP_FORM.items():
+            step = document.get(name)
+            if not isinstance(step, dict):
+                continue
+            cited = step.get(digest_key)
+            if helper.is_digest(cited):
+                names.add(f"{cited}.json")
+            attachments = step.get("attachments")
+            for entry in attachments if isinstance(attachments, list) else []:
+                if not isinstance(entry, dict):
+                    continue
+                attached, label = entry.get("sha256"), entry.get("name")
+                if helper.is_digest(attached) and isinstance(label, str) and "." in label:
+                    names.add(f"{attached}.{label.rsplit('.', 1)[-1]}")
+    return names
+
+
+def artefact_refusal(root: Path, relative: str) -> str | None:
+    """None when the path is an admitted file of the cycle, else the reason.
+
+    The file is admitted only when its extension is in the list, its size is
+    within the ceiling, its name is the sha256 of its bytes and the cycle
+    cites that name.
+    """
+    match = _ARTEFACT_NAME.fullmatch(relative) if isinstance(relative, str) else None
+    if match is None:
+        return "name"
+    if match.group(2) not in ADMITTED_EXTENSIONS:
+        return "extension"
+    path = root / relative
+    try:
+        info = os.lstat(path)
+        if not stat.S_ISREG(info.st_mode):
+            return "absent"
+        if info.st_size > CEILING:
+            return "size"
+        with open(path, "rb") as handle:
+            raw = handle.read(CEILING + 1)
+    except (OSError, ValueError):
+        return "absent"
+    if len(raw) > CEILING:
+        return "size"
+    if hashlib.sha256(raw).hexdigest() != match.group(1):
+        return "digest"
+    if relative.rsplit("/", 1)[-1] not in cited_names(root):
+        return "not cited"
+    return None
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--parent", default=None, help="commit whose history is the prefix")
+    args = parser.parse_args(argv)
+    failures = projection_failures(Path("."), args.parent)
     print(json.dumps({"failures": failures, "status": "PASS" if not failures else "FAIL"}, sort_keys=True))
     return 0 if not failures else 1
 
