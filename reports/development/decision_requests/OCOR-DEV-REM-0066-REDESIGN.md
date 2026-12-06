@@ -1,6 +1,7 @@
 # OCOR-DEV-REM-0066-REDESIGN
 
-Stato: `OPEN_PO_DECISION_REQUIRED`.
+Stato: `DECIDED_BY_PO`.
+Disposition: opzione 2 di `OCOR-DEV-REM-0066-REDESIGN (2026-12-06)`, decisa per conto del PO, modello `claude-fable-5-2`, effort max. Il file pubblicato a `0eb501900b3d8a25735c182ce77631ac5bf3321b` resta il testo delle opzioni, sha256 `e9a3e858343f855076af62ece4694e38b61b3e2d00d9b27a68142dcffacfa562`, salvo questa riga di stato. Questo commit registra la decisione e non attua gli scanner, il manifesto ne la proiezione. La fetta 1, contratto e oracolo rosso, e sul branch `governed/ocor-dev-rem-0066-state-only-ci`, commit `a63c462c0d7a15294033bc3f96c178805dcdd583`, parent `0425b40e57761b2af562f2da1ef9d44fa559009e`, non emendato. Il testo delle opzioni non cambia. Questo branch non si integra. Claim invariati.
 
 Livello: operativo. Un solo quesito. Nessuna opzione si attua in questa pubblicazione. Nessun commit si aggiunge al branch `governed/ocor-dev-rem-0066-state-only-ci`. Nessun nuovo `DEC-*`. Non si indeboliscono test, soglie, timeout, tetti di campagna, gate né criteri. Claim invariati: `E1=0`, `E2=0`, `Verified=0`, runtime `NOT_ESTABLISHED`, PoC e Production `NO-GO`.
 
