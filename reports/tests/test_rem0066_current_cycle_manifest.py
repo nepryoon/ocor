@@ -1626,6 +1626,10 @@ def content_classes() -> Iterator[tuple[str, Callable[[], World]]]:
         yield f"{name}-serial-fallback", _blob(name, status="SERIAL_FALLBACK", mode="SERIAL")
         yield f"{name}-two-lanes", _blob(name, mode="TWO_LANE", lanes_admitted=2, lanes_run=2)
         yield f"{name}-three-lanes-run", _blob(name, lanes_run=3)
+        yield f"{name}-mode-of-two-lanes-only", _blob(name, mode="TWO_LANE")
+        yield f"{name}-mode-in-lower-case", _blob(name, mode="four_lane")
+        yield f"{name}-two-lanes-admitted-only", _blob(name, lanes_admitted=2)
+        yield f"{name}-five-lanes-admitted", _blob(name, lanes_admitted=5)
         yield f"{name}-lanes-run-boolean", _blob(name, lanes_run=True)
         yield f"{name}-qualifying-scope-number", _blob(name, qualifying_scope=1 if full else 0)
         for key in ("skipped", "errors", "failures"):
@@ -2304,6 +2308,9 @@ class ProducerRepository:
 
 
 def _produce(root: Path, kind: str, expected_head: str) -> subprocess.CompletedProcess[bytes]:
+    # The producer itself must keep the checkout clean: the variable that stops
+    # bytecode files is taken out of the environment it starts with.
+    environment = {key: value for key, value in os.environ.items() if key != "PYTHONDONTWRITEBYTECODE"}
     return subprocess.run(
         [
             sys.executable,
@@ -2317,6 +2324,7 @@ def _produce(root: Path, kind: str, expected_head: str) -> subprocess.CompletedP
         ],
         check=False,
         cwd=ROOT,
+        env=environment,
         capture_output=True,
     )
 
@@ -3097,6 +3105,7 @@ class ProjectionTests(unittest.TestCase):
             ("element written twice", ["transition"], {"tail": tail(6, lambda items: items.insert(3, json.loads(json.dumps(items[3]))))}),
             ("step returns to null", ["transition"], {"tail": tail(5, lambda items: items[-1].update(cell_scan=None))}),
             ("cited step rewritten", ["transition"], {"tail": tail(5, lambda items: items[-1]["path_scan"].update(stdout_sha256="4" * 64))}),
+            ("keys added without a step", ["transition"], {"tail": tail(1, lambda items: items.append(dict(items[0], route_proofs=None, verification=None)))}),
             ("cycle id changes on an advance", ["transition"], {"tail": tail(5, lambda items: items[-1].update(cycle_id="assigned-cycle-2"))}),
             ("commit changes with steps", ["manifest shape", "transition"], {"tail": tail(5, lambda items: items[-1].update(qualifying_commit=OLD))}),
             ("two elements swapped", ["transition"], {"tail": tail(6, lambda items: items.__setitem__(slice(3, 5), [items[4], items[3]]))}),
