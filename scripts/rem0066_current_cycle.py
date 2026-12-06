@@ -3,19 +3,124 @@
 
 The three scanners call this module. It never opens the historical assurance
 record. A path other than the manifest is rejected before any read.
+
+Every cited digest names one file of the artefact directory. The bytes are
+read once and checked in this order: presence, digest, kind, subject, result.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
+import os
+import stat
 from pathlib import Path
 from typing import Any, TypeGuard
 
 MANIFEST_REL = "reports/assurance/OCOR-DEV-REM-0066-RCCAD/current_cycle.json"
 ARTEFACT_DIR = "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts"
+CEILING = 2097152
+JSON_DEPTH_LIMIT = 32
+ROLE_STEPS = (
+    "cell_scan",
+    "path_scan",
+    "pre_campaign_gate",
+    "review",
+    "route_proofs",
+    "full_campaign",
+    "distinct_check",
+)
+# Step name: the keys of the step, the key of its head, the key of its digest.
+STEP_FORM: dict[str, tuple[frozenset[str], str, str]] = {
+    "cell_scan": (frozenset({"scanned_head", "stdout_sha256"}), "scanned_head", "stdout_sha256"),
+    "path_scan": (frozenset({"scanned_head", "stdout_sha256"}), "scanned_head", "stdout_sha256"),
+    "pre_campaign_gate": (frozenset({"head", "raw_sha256"}), "head", "raw_sha256"),
+    "review": (
+        frozenset({"reviewed_head", "outcome_sha256", "receipt_sha256"}),
+        "reviewed_head",
+        "receipt_sha256",
+    ),
+    "route_proofs": (frozenset({"head", "proof_sha256"}), "head", "proof_sha256"),
+    "full_campaign": (frozenset({"head", "result_sha256", "attachments"}), "head", "result_sha256"),
+    "distinct_check": (frozenset({"head", "result_sha256", "attachments"}), "head", "result_sha256"),
+}
+# Names the campaign launcher gives the files of a lane, and the campaign JUnit.
+CAMPAIGN_JUNIT = "runtime_junit_post_approval.xml"
+LANE_FILES = (
+    CAMPAIGN_JUNIT,
+    "lane_spec.json",
+    "bootstrap.log",
+    "kubernetes-runtime.log",
+    "kind-teardown-observations.json",
+)
+REQUIRED_ATTACHMENTS = frozenset(
+    {(lane, name) for lane in (1, 2, 3, 4) for name in LANE_FILES} | {(0, CAMPAIGN_JUNIT)}
+)
+SCAN_DECISIONS = {
+    "cell_scan": "SELF-CHECK-CELL-SCAN (2026-11-09)",
+    "path_scan": "SELF-CHECK-PATH-INVENTORY (2026-11-09)",
+}
+CELL_REPORT_KEYS = frozenset(
+    {
+        "cells",
+        "cited_tests",
+        "collect_exit",
+        "counts",
+        "decision",
+        "errors",
+        "kind",
+        "rows",
+        "scanned_head",
+        "status",
+    }
+)
+PATH_REPORT_KEYS = frozenset(
+    {
+        "change_set_files",
+        "commit",
+        "decision",
+        "errors",
+        "files_with_rows",
+        "files_without_rows",
+        "functions_examined",
+        "inputs",
+        "kind",
+        "rows",
+        "scanned_head",
+        "status",
+    }
+)
+RECEIPT_KEYS = frozenset(
+    {
+        "kind",
+        "head_sha",
+        "request_id",
+        "outcome_sha256",
+        "verdict",
+        "findings",
+        "blocking_dispositions",
+        "reviewer",
+        "implementers",
+        "verifier_excluded_providers",
+        "roles_decision",
+        "declared_exception",
+    }
+)
+ROUTE_KEYS = frozenset({"kind", "head", "probe_base", "probe_base_files", "pull_requests"})
+PULL_KEYS = frozenset({"number", "head", "changed_files", "observed_route", "runs"})
+RUN_KEYS = frozenset({"id", "workflow", "conclusion", "duration_seconds", "jobs"})
+JOB_KEYS = frozenset({"name", "conclusion"})
 _HEX = "0123456789abcdef"
 PASS = {"code": None, "status": "PASS"}
 NOT_READY = {"code": None, "status": "NOT_READY"}
+
+
+class Refusal(Exception):
+    """One typed refusal. The code is the scanner code."""
+
+    def __init__(self, code: str) -> None:
+        super().__init__(code)
+        self.code = code
 
 
 def fail(code: str) -> dict[str, Any]:
@@ -30,85 +135,503 @@ def exit_code(result: dict[str, Any]) -> int:
     return 1
 
 
-def evaluate(kind: str, manifest_rel: str, root: Path) -> dict[str, Any]:
+def evaluate(
+    kind: str,
+    manifest_rel: str,
+    root: Path,
+    outcome: str | None = None,
+) -> dict[str, Any]:
     """Return the scanner result for one manifest path. Do not read other paths."""
-    if manifest_rel != MANIFEST_REL:
-        return fail("HISTORICAL_CYCLE_REJECTED")
     try:
-        document = json.loads((root / manifest_rel).read_text(encoding="utf-8"))
-    except (OSError, UnicodeError, json.JSONDecodeError):
-        return fail("CYCLE_ID_ABSENT")
-    if not isinstance(document, dict):
-        return fail("CYCLE_ID_ABSENT")
-    cycle_id = document.get("cycle_id")
-    if not isinstance(cycle_id, str) or not cycle_id.strip():
-        return fail("CYCLE_ID_ABSENT")
-    commit = document.get("qualifying_commit")
-    if not _is_commit(commit):
-        return fail("ARTEFACT_SUBJECT_MISMATCH")
+        document, commit = _manifest(manifest_rel, root)
+    except Refusal as refusal:
+        return _result(kind, fail(refusal.code), None, [], [])
     if kind in ("cell", "path"):
-        return _scan(kind, document, commit, root)
-    if kind == "roles":
-        return _roles(document, commit, root)
-    return fail("HISTORICAL_CYCLE_REJECTED")
-
-
-def _is_commit(value: Any) -> TypeGuard[str]:
-    return (
-        isinstance(value, str)
-        and len(value) == 40
-        and all(character in _HEX for character in value)
-    )
-
-
-def _is_digest(value: Any) -> bool:
-    return (
-        isinstance(value, str)
-        and len(value) == 64
-        and all(character in _HEX for character in value)
-    )
-
-
-def _blob(digest: Any, commit: str, root: Path) -> dict[str, Any]:
-    if isinstance(digest, str) and ("/home/" in digest or "/tmp/" in digest):
-        return fail("ARTEFACT_ABSENT")
-    if not _is_digest(digest):
-        return fail("ARTEFACT_ABSENT")
-    path = root / ARTEFACT_DIR / f"{digest}.json"
-    try:
-        blob = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeError, json.JSONDecodeError):
-        return fail("ARTEFACT_ABSENT")
-    if isinstance(blob, str) and ("/home/" in blob or "/tmp/" in blob):
-        return fail("ARTEFACT_ABSENT")
-    subject = blob.get("scanned_head") if isinstance(blob, dict) else None
-    if subject != commit:
-        return fail("ARTEFACT_SUBJECT_MISMATCH")
-    return dict(PASS)
-
-
-def _scan(kind: str, document: dict[str, Any], commit: str, root: Path) -> dict[str, Any]:
-    key = "cell_scan" if kind == "cell" else "path_scan"
-    scan = document.get(key)
-    if scan is None:
-        return dict(NOT_READY)
-    if not isinstance(scan, dict) or scan.get("scanned_head") != commit:
-        return fail("ARTEFACT_SUBJECT_MISMATCH")
-    return _blob(scan.get("stdout_sha256"), commit, root)
-
-
-def _roles(document: dict[str, Any], commit: str, root: Path) -> dict[str, Any]:
-    review = document.get("review")
-    if review is None:
-        return dict(NOT_READY)
-    if not isinstance(review, dict):
-        return fail("REVIEWED_HEAD_MISMATCH")
-    if review.get("reviewed_head") != commit:
-        return fail("REVIEWED_HEAD_MISMATCH")
-    for key in ("pre_campaign_gate", "full_campaign", "distinct_check"):
-        step = document.get(key)
+        name = f"{kind}_scan"
+        step = document.get(name)
         if step is None:
             return dict(NOT_READY)
-        if not isinstance(step, dict) or step.get("head") != commit:
-            return fail("REVIEWED_HEAD_MISMATCH")
-    return _blob(review.get("outcome_sha256"), commit, root)
+        try:
+            _step(name, step, commit, root, None)
+        except Refusal as refusal:
+            return fail(refusal.code)
+        return dict(PASS)
+    if kind != "roles":
+        return fail("HISTORICAL_CYCLE_REJECTED")
+    # Every present step is checked before a missing step is reported.
+    missing = [name for name in ROLE_STEPS if document.get(name) is None]
+    checked: list[str] = []
+    for name in ROLE_STEPS:
+        step = document.get(name)
+        if step is None:
+            continue
+        try:
+            _step(name, step, commit, root, outcome)
+        except Refusal as refusal:
+            return _result(kind, fail(refusal.code), commit, missing, checked)
+        checked.append(name)
+    return _result(kind, NOT_READY if missing else PASS, commit, missing, checked)
+
+
+def _result(
+    kind: str,
+    base: dict[str, Any],
+    commit: str | None,
+    missing: list[str],
+    checked: list[str],
+) -> dict[str, Any]:
+    """The roles result also names its kind, its subject and the steps it saw."""
+    result = dict(base)
+    if kind == "roles":
+        result.update(
+            checked=list(checked), kind="roles_scan", missing=list(missing), scanned_head=commit
+        )
+    return result
+
+
+def _manifest(manifest_rel: str, root: Path) -> tuple[dict[str, Any], str]:
+    if manifest_rel != MANIFEST_REL:
+        raise Refusal("HISTORICAL_CYCLE_REJECTED")
+    raw = regular_bytes(root, manifest_rel)
+    document = strict_object(raw) if raw is not None else None
+    if document is None or not is_text(document.get("cycle_id")):
+        raise Refusal("CYCLE_ID_ABSENT")
+    commit = document.get("qualifying_commit")
+    if not is_commit(commit):
+        raise Refusal("ARTEFACT_SUBJECT_MISMATCH")
+    return document, commit
+
+
+def is_hex(value: Any, length: int) -> TypeGuard[str]:
+    return (
+        isinstance(value, str)
+        and len(value) == length
+        and all(character in _HEX for character in value)
+    )
+
+
+def is_commit(value: Any) -> TypeGuard[str]:
+    return is_hex(value, 40)
+
+
+def is_digest(value: Any) -> TypeGuard[str]:
+    return is_hex(value, 64)
+
+
+def is_int(value: Any) -> TypeGuard[int]:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def is_count(value: Any) -> TypeGuard[int]:
+    return is_int(value) and value >= 0
+
+
+def is_text(value: Any) -> TypeGuard[str]:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _refuse_constant(token: str) -> Any:
+    raise ValueError(f"constant {token}")
+
+
+def _finite_float(token: str) -> float:
+    value = float(token)
+    if value != value or value in (float("inf"), float("-inf")):
+        raise ValueError(f"number {token}")
+    return value
+
+
+def _unique_pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"repeated key {key!r}")
+        result[key] = value
+    return result
+
+
+def strict_json(raw: bytes) -> Any:
+    """Decode one JSON text strictly, or raise ValueError.
+
+    UTF-8 only, finite numbers only, no repeated key, no lone surrogate and at
+    most JSON_DEPTH_LIMIT nested containers. The walk keeps its own stack, so
+    a deep document is refused and never exhausts the call stack.
+    """
+    try:
+        value = json.loads(
+            raw.decode("utf-8"),
+            parse_constant=_refuse_constant,
+            parse_float=_finite_float,
+            object_pairs_hook=_unique_pairs,
+        )
+    except RecursionError as error:
+        raise ValueError("nesting") from error
+    stack: list[tuple[Any, int]] = [(value, 0)]
+    while stack:
+        current, depth = stack.pop()
+        if isinstance(current, str):
+            try:
+                current.encode("utf-8")
+            except UnicodeEncodeError as error:
+                raise ValueError("lone surrogate") from error
+        elif isinstance(current, (dict, list)):
+            if depth >= JSON_DEPTH_LIMIT:
+                raise ValueError("nesting")
+            if isinstance(current, dict):
+                stack.extend((key, depth + 1) for key in current)
+                stack.extend((item, depth + 1) for item in current.values())
+            else:
+                stack.extend((item, depth + 1) for item in current)
+    return value
+
+
+def strict_object(raw: bytes) -> dict[str, Any] | None:
+    """A JSON object decoded strictly, or None."""
+    try:
+        value = strict_json(raw)
+    except ValueError:
+        return None
+    return value if isinstance(value, dict) else None
+
+
+def regular_bytes(root: Path, relative: str) -> bytes | None:
+    """Bytes of a regular file inside root and within the ceiling, else None."""
+    path = root / relative
+    try:
+        info = os.lstat(path)
+        if not stat.S_ISREG(info.st_mode) or info.st_size > CEILING:
+            return None
+        if not os.path.realpath(path).startswith(os.path.realpath(root) + os.sep):
+            return None
+        with open(path, "rb") as handle:
+            raw = handle.read(CEILING + 1)
+    except (OSError, ValueError):
+        return None
+    return raw if len(raw) <= CEILING else None
+
+
+def _cited_bytes(root: Path, cited: Any, extension: str) -> bytes:
+    """The bytes a digest cites. Presence first, then the digest of the bytes."""
+    if not is_digest(cited):
+        # A workstation path, another type or another form names no artefact.
+        raise Refusal("ARTEFACT_ABSENT")
+    raw = regular_bytes(root, f"{ARTEFACT_DIR}/{cited}.{extension}")
+    if raw is None:
+        raise Refusal("ARTEFACT_ABSENT")
+    if hashlib.sha256(raw).hexdigest() != cited:
+        raise Refusal("ARTEFACT_DIGEST_MISMATCH")
+    return raw
+
+
+def _kind(raw: bytes) -> dict[str, Any]:
+    blob = strict_object(raw)
+    if blob is None:
+        raise Refusal("ARTEFACT_KIND_MISMATCH")
+    return blob
+
+
+def _scan_report(kind: str, raw: bytes, commit: str) -> None:
+    blob = _kind(raw)
+    keys = CELL_REPORT_KEYS if kind == "cell_scan" else PATH_REPORT_KEYS
+    if set(blob) != keys or blob["kind"] != kind:
+        raise Refusal("ARTEFACT_KIND_MISMATCH")
+    errors = blob["errors"]
+    typed = (
+        isinstance(blob["scanned_head"], str)
+        and isinstance(blob["status"], str)
+        and blob["decision"] == SCAN_DECISIONS[kind]
+        and isinstance(errors, list)
+        and all(isinstance(item, str) for item in errors)
+        and is_count(blob["rows"])
+    )
+    if typed and kind == "cell_scan":
+        counts = blob["counts"]
+        typed = (
+            is_count(blob["cells"])
+            and is_count(blob["cited_tests"])
+            and (blob["collect_exit"] is None or is_int(blob["collect_exit"]))
+            and isinstance(counts, dict)
+            and set(counts) == {"PASS", "FIXED", "N/A"}
+            and all(is_count(item) for item in counts.values())
+        )
+    elif typed:
+        inputs = blob["inputs"]
+        typed = (
+            isinstance(blob["commit"], str)
+            and is_count(blob["change_set_files"])
+            and is_count(blob["files_with_rows"])
+            and is_count(blob["files_without_rows"])
+            and is_count(blob["functions_examined"])
+            and isinstance(inputs, dict)
+            and all(
+                is_hex(value, 40 if key == "inputs_tree" else 64)
+                for key, value in inputs.items()
+            )
+        )
+    if not typed:
+        raise Refusal("ARTEFACT_KIND_MISMATCH")
+    if blob["scanned_head"] != commit:
+        raise Refusal("ARTEFACT_SUBJECT_MISMATCH")
+    if kind == "path_scan" and blob["commit"] != commit:
+        raise Refusal("ARTEFACT_SUBJECT_MISMATCH")
+    if blob["status"] != "PASS" or errors:
+        raise Refusal("ARTEFACT_RESULT_NOT_PASS")
+    if kind == "cell_scan" and blob["collect_exit"] != 0:
+        raise Refusal("ARTEFACT_RESULT_NOT_PASS")
+    if kind == "path_scan" and ("inputs_tree" not in blob["inputs"] or len(blob["inputs"]) < 2):
+        # The input record of the qualifying commit names the tree and a file.
+        raise Refusal("ARTEFACT_RESULT_NOT_PASS")
+
+
+def _gate(raw: bytes, commit: str) -> None:
+    blob = _kind(raw)
+    steps = blob.get("steps")
+    failed = blob.get("failed_steps")
+    if not (
+        isinstance(blob.get("head"), str)
+        and isinstance(blob.get("status"), str)
+        and isinstance(failed, list)
+        and isinstance(steps, list)
+        and steps
+        and all(
+            isinstance(step, dict)
+            and is_text(step.get("name"))
+            and isinstance(step.get("status"), str)
+            for step in steps
+        )
+    ):
+        raise Refusal("ARTEFACT_KIND_MISMATCH")
+    if blob["head"] != commit:
+        raise Refusal("ARTEFACT_SUBJECT_MISMATCH")
+    if blob["status"] != "PASS" or failed or any(step["status"] != "PASS" for step in steps):
+        raise Refusal("ARTEFACT_RESULT_NOT_PASS")
+
+
+def _is_agent(value: Any, keys: frozenset[str]) -> bool:
+    return (
+        isinstance(value, dict)
+        and set(value) == keys
+        and all(is_text(item) for item in value.values())
+    )
+
+
+def _receipt(raw: bytes, commit: str, outcome_sha256: str) -> None:
+    blob = _kind(raw)
+    if set(blob) != RECEIPT_KEYS or blob["kind"] != "review_receipt":
+        raise Refusal("ARTEFACT_KIND_MISMATCH")
+    findings = blob["findings"]
+    dispositions = blob["blocking_dispositions"]
+    implementers = blob["implementers"]
+    excluded = blob["verifier_excluded_providers"]
+    if not (
+        isinstance(blob["head_sha"], str)
+        and is_text(blob["request_id"])
+        and is_digest(blob["outcome_sha256"])
+        and blob["verdict"] in ("NO_BLOCKING_FINDINGS", "BLOCKING_FINDINGS")
+        and isinstance(findings, dict)
+        and set(findings) == {"blocking", "advisory"}
+        and all(is_count(item) for item in findings.values())
+        and isinstance(dispositions, list)
+        and all(is_text(item) for item in dispositions)
+        and len(dispositions) == findings["blocking"]
+        and (blob["verdict"] == "BLOCKING_FINDINGS") == (findings["blocking"] > 0)
+        and _is_agent(blob["reviewer"], frozenset({"agent", "model", "effort", "provider"}))
+        and isinstance(implementers, list)
+        and implementers
+        and all(_is_agent(item, frozenset({"agent", "model", "provider"})) for item in implementers)
+        and isinstance(excluded, list)
+        and all(is_text(item) for item in excluded)
+        and is_text(blob["roles_decision"])
+        and is_text(blob["declared_exception"])
+    ):
+        raise Refusal("ARTEFACT_KIND_MISMATCH")
+    if blob["head_sha"] != commit or commit[:12] not in blob["request_id"]:
+        raise Refusal("ARTEFACT_SUBJECT_MISMATCH")
+    if blob["outcome_sha256"] != outcome_sha256:
+        raise Refusal("OUTCOME_MISMATCH")
+    providers = {item["provider"].strip().casefold() for item in implementers}
+    barred = {item.strip().casefold() for item in excluded}
+    if blob["reviewer"]["provider"].strip().casefold() in providers or not providers <= barred:
+        raise Refusal("ARTEFACT_RESULT_NOT_PASS")
+
+
+def _is_run(run: Any) -> bool:
+    if not isinstance(run, dict) or set(run) != RUN_KEYS:
+        return False
+    jobs = run["jobs"]
+    duration = run["duration_seconds"]
+    return (
+        is_int(run["id"])
+        and run["id"] > 0
+        and is_text(run["workflow"])
+        and isinstance(run["conclusion"], str)
+        and isinstance(duration, (int, float))
+        and not isinstance(duration, bool)
+        and duration >= 0
+        and isinstance(jobs, list)
+        and bool(jobs)
+        and all(
+            isinstance(job, dict)
+            and set(job) == JOB_KEYS
+            and is_text(job["name"])
+            and isinstance(job["conclusion"], str)
+            for job in jobs
+        )
+    )
+
+
+def _is_pull(pull: Any) -> bool:
+    if not isinstance(pull, dict) or set(pull) != PULL_KEYS:
+        return False
+    changed = pull["changed_files"]
+    runs = pull["runs"]
+    return (
+        is_int(pull["number"])
+        and pull["number"] > 0
+        and is_commit(pull["head"])
+        and isinstance(changed, list)
+        and bool(changed)
+        and all(is_text(item) for item in changed)
+        and isinstance(pull["observed_route"], str)
+        and isinstance(runs, list)
+        and bool(runs)
+        and all(_is_run(run) for run in runs)
+    )
+
+
+def _routes(raw: bytes, commit: str) -> None:
+    blob = _kind(raw)
+    if set(blob) != ROUTE_KEYS or blob["kind"] != "route_proofs":
+        raise Refusal("ARTEFACT_KIND_MISMATCH")
+    files = blob["probe_base_files"]
+    pulls = blob["pull_requests"]
+    if not (
+        isinstance(blob["head"], str)
+        and is_commit(blob["probe_base"])
+        and isinstance(files, list)
+        and files
+        and all(is_text(item) for item in files)
+        and isinstance(pulls, list)
+        and all(_is_pull(pull) for pull in pulls)
+    ):
+        raise Refusal("ARTEFACT_KIND_MISMATCH")
+    if blob["head"] != commit:
+        raise Refusal("ARTEFACT_SUBJECT_MISMATCH")
+    # One pull request on each route, each run concluded with success.
+    routes = sorted(pull["observed_route"] for pull in pulls)
+    numbers = {pull["number"] for pull in pulls}
+    succeeded = all(run["conclusion"] == "success" for pull in pulls for run in pull["runs"])
+    if routes != ["full", "state_only"] or len(numbers) != 2 or not succeeded:
+        raise Refusal("ARTEFACT_RESULT_NOT_PASS")
+
+
+def _campaign(name: str, raw: bytes, commit: str) -> None:
+    blob = _kind(raw)
+    counts = blob.get("counts")
+    union = blob.get("union")
+    teardown = blob.get("teardown")
+    if not (
+        isinstance(blob.get("head"), str)
+        and isinstance(blob.get("status"), str)
+        and isinstance(blob.get("mode"), str)
+        and is_int(blob.get("lanes_admitted"))
+        and is_int(blob.get("lanes_run"))
+        and isinstance(blob.get("selection_scope"), str)
+        and isinstance(blob.get("qualifying_scope"), bool)
+        and isinstance(counts, dict)
+        and all(is_count(counts.get(key)) for key in ("tests", "skipped", "errors", "failures"))
+        and isinstance(union, dict)
+        and is_count(union.get("collected"))
+        and is_count(union.get("executed"))
+        and all(isinstance(union.get(key), list) for key in ("missing", "duplicated", "unexpected"))
+        and isinstance(teardown, list)
+        and all(
+            isinstance(item, dict)
+            and is_int(item.get("lane"))
+            and isinstance(item.get("status"), str)
+            for item in teardown
+        )
+    ):
+        raise Refusal("ARTEFACT_KIND_MISMATCH")
+    # The campaign is the full suite. The distinct check is an explicit selection.
+    scope = ("FULL_SUITE", True) if name == "full_campaign" else ("EXPLICIT_NON_QUALIFYING", False)
+    if (blob["selection_scope"], blob["qualifying_scope"]) != scope:
+        raise Refusal("ARTEFACT_KIND_MISMATCH")
+    if blob["head"] != commit:
+        raise Refusal("ARTEFACT_SUBJECT_MISMATCH")
+    if not (
+        blob["status"] == "PASS"
+        and blob["mode"] == "FOUR_LANE"
+        and blob["lanes_admitted"] == 4
+        and blob["lanes_run"] == 4
+        and counts["tests"] > 0
+        and counts["skipped"] == 0
+        and counts["errors"] == 0
+        and counts["failures"] == 0
+        and not union["missing"]
+        and not union["duplicated"]
+        and not union["unexpected"]
+        and union["collected"] == union["executed"] == counts["tests"]
+        and sorted(item["lane"] for item in teardown) == [1, 2, 3, 4]
+        and all(item["status"] == "PASS" for item in teardown)
+    ):
+        raise Refusal("ARTEFACT_RESULT_NOT_PASS")
+
+
+def _attachments(entries: list[Any], root: Path) -> None:
+    """Every listed attachment is a required one, present, intact and within the ceiling."""
+    seen: set[tuple[int, str]] = set()
+    for entry in entries:
+        if not isinstance(entry, dict) or set(entry) != {"lane", "name", "sha256"}:
+            raise Refusal("ARTEFACT_KIND_MISMATCH")
+        lane, name = entry["lane"], entry["name"]
+        if not is_int(lane) or not isinstance(name, str):
+            raise Refusal("ARTEFACT_KIND_MISMATCH")
+        if (lane, name) not in REQUIRED_ATTACHMENTS or (lane, name) in seen:
+            raise Refusal("ARTEFACT_KIND_MISMATCH")
+        seen.add((lane, name))
+        _cited_bytes(root, entry["sha256"], name.rsplit(".", 1)[-1])
+    if seen != REQUIRED_ATTACHMENTS:
+        raise Refusal("ARTEFACT_ABSENT")
+
+
+def _step(name: str, step: Any, commit: str, root: Path, outcome: str | None) -> None:
+    """One cited step: its head first, then the byte checks of its files."""
+    keys, head_key, digest_key = STEP_FORM[name]
+    head_code = (
+        "ARTEFACT_SUBJECT_MISMATCH" if name in ("cell_scan", "path_scan") else "REVIEWED_HEAD_MISMATCH"
+    )
+    if not isinstance(step, dict) or set(step) != keys or step[head_key] != commit:
+        raise Refusal(head_code)
+    cited = step[digest_key]
+    if name == "review":
+        _review(step, cited, commit, root, outcome)
+        return
+    if name in ("full_campaign", "distinct_check") and not isinstance(step["attachments"], list):
+        raise Refusal(head_code)
+    raw = _cited_bytes(root, cited, "json")
+    if name in ("cell_scan", "path_scan"):
+        _scan_report(name, raw, commit)
+    elif name == "pre_campaign_gate":
+        _gate(raw, commit)
+    elif name == "route_proofs":
+        _routes(raw, commit)
+    else:
+        _campaign(name, raw, commit)
+        _attachments(step["attachments"], root)
+
+
+def _review(step: dict[str, Any], cited: Any, commit: str, root: Path, outcome: str | None) -> None:
+    """The receipt of the review. The outcome argument must name the cited receipt."""
+    original = step["outcome_sha256"]
+    if not is_digest(original) or not is_digest(cited):
+        raise Refusal("ARTEFACT_ABSENT")
+    relative = f"{ARTEFACT_DIR}/{cited}.json"
+    if outcome != relative:
+        raise Refusal("OUTCOME_MISMATCH")
+    raw = regular_bytes(root, relative)
+    if raw is None:
+        raise Refusal("ARTEFACT_ABSENT")
+    if hashlib.sha256(raw).hexdigest() != cited:
+        raise Refusal("OUTCOME_MISMATCH")
+    _receipt(raw, commit, original)

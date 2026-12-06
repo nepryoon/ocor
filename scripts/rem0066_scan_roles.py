@@ -15,13 +15,12 @@ def main() -> int:
     parser.add_argument("--manifest", required=True)
     parser.add_argument("--outcome", default=None)
     args = parser.parse_args()
-    _ = args.outcome
     scripts = Path(__file__).resolve().parent
     if str(scripts) not in sys.path:
         sys.path.insert(0, str(scripts))
     from rem0066_current_cycle import evaluate, exit_code
 
-    result = evaluate("roles", args.manifest, Path(args.root))
+    result = evaluate("roles", args.manifest, Path(args.root), args.outcome)
     print(json.dumps(result, sort_keys=True))
     return exit_code(result)
 
