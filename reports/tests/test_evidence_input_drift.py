@@ -118,7 +118,14 @@ class EvidenceInputDriftValidatorTests(unittest.TestCase):
 
 PARENT_SHA = "61b953fdc272f6ecdc4fee336697a701ab3acc7c"
 SELECTION_BASE_COMMIT = "05dea9786fecce11d984c613c8f736562bc03c69"
-REGISTRATION_RANGE = "08962c3c7eaa353f76bd452d8aecaa25a962878f..HEAD"
+# The registration is read on the range of its own epoch. The archived object
+# names that range with the value that ends at HEAD; that value is a name and
+# is never evaluated on the repository under control.
+REGISTRATION_RANGE = (
+    "08962c3c7eaa353f76bd452d8aecaa25a962878f.."
+    "63ec8cdbb195dd3be38639ff612351f787aa829f"
+)
+REGISTRATION_RANGE_NAME = "08962c3c7eaa353f76bd452d8aecaa25a962878f..HEAD"
 HISTORICAL_SENTENCE = (
     "Deferred to the post-verify state sync. This unit does not edit "
     "EXECUTION_STATE.json, MODEL_HANDOFF.json, or ITERATION_LOG.md."
@@ -325,9 +332,11 @@ def _require_pin(test: unittest.TestCase, module: object) -> None:
         test.fail("SELECTION_BASE_HEADS missing")
 
 
-def git_registration_paths(root: Path) -> list[str] | None:
+def git_registration_paths(
+    root: Path, revision_range: str = REGISTRATION_RANGE
+) -> list[str] | None:
     result = subprocess.run(
-        ["git", "diff", "--name-only", REGISTRATION_RANGE, "--", *DEV_PATHS],
+        ["git", "diff", "--name-only", revision_range, "--", *DEV_PATHS],
         cwd=root,
         capture_output=True,
         text=True,
@@ -338,9 +347,11 @@ def git_registration_paths(root: Path) -> list[str] | None:
     return [line for line in result.stdout.splitlines() if line]
 
 
-def git_registration_commits(root: Path) -> list[str] | None:
+def git_registration_commits(
+    root: Path, revision_range: str = REGISTRATION_RANGE
+) -> list[str] | None:
     result = subprocess.run(
-        ["git", "log", "--format=%H", REGISTRATION_RANGE, "--", *DEV_PATHS],
+        ["git", "log", "--format=%H", revision_range, "--", *DEV_PATHS],
         cwd=root,
         capture_output=True,
         text=True,
@@ -387,17 +398,23 @@ def _walk_strings(value: object) -> list[str]:
 def _is_free_sentence(value: str) -> bool:
     if value == HISTORICAL_SENTENCE:
         return False
-    if value == HISTORICAL_STATUS or value == REGISTRATION_RANGE:
+    if value == HISTORICAL_STATUS or value in (REGISTRATION_RANGE, REGISTRATION_RANGE_NAME):
         return False
     return any(character.isspace() for character in value)
 
 
-def registration_object_failures(root: Path, registration: object) -> list[str]:
-    """Return failures for one ``execution_state_registration`` value."""
+def registration_object_failures(
+    root: Path, registration: object, revision_range: str = REGISTRATION_RANGE
+) -> list[str]:
+    """Return failures for one ``execution_state_registration`` value.
+
+    ``revision_range`` is the range the lists are read on. The object always
+    carries the name of the range, never the range that is evaluated.
+    """
     if not _origin_main_resolves(root):
         return ["origin/main unresolved"]
-    paths = git_registration_paths(root)
-    commits = git_registration_commits(root)
+    paths = git_registration_paths(root, revision_range)
+    commits = git_registration_commits(root, revision_range)
     if paths is None or commits is None:
         return ["range unresolved"]
     if not isinstance(registration, dict):
@@ -409,7 +426,7 @@ def registration_object_failures(root: Path, registration: object) -> list[str]:
         failures.append("historical_sentence")
     if registration.get("historical_sentence_status") != HISTORICAL_STATUS:
         failures.append("historical_sentence_status")
-    if registration.get("range") != REGISTRATION_RANGE:
+    if registration.get("range") != REGISTRATION_RANGE_NAME:
         failures.append("range")
     for key, value in registration.items():
         if key == "historical_sentence":
@@ -433,9 +450,11 @@ def registration_object_failures(root: Path, registration: object) -> list[str]:
     return failures
 
 
-def _active_dev_names(root: Path) -> list[str] | None:
+def _active_dev_names(
+    root: Path, revision_range: str = REGISTRATION_RANGE
+) -> list[str] | None:
     diff = subprocess.run(
-        ["git", "diff", "--name-only", REGISTRATION_RANGE],
+        ["git", "diff", "--name-only", revision_range],
         cwd=root,
         capture_output=True,
         text=True,
@@ -462,11 +481,13 @@ def negation_failures_in_value(value: object, active_names: list[str]) -> list[s
     return failures
 
 
-def document_control_failures(root: Path, document: dict[str, object]) -> list[str]:
+def document_control_failures(
+    root: Path, document: dict[str, object], revision_range: str = REGISTRATION_RANGE
+) -> list[str]:
     """Control one assurance document against git at ``root``."""
     if not _origin_main_resolves(root):
         return ["origin/main unresolved"]
-    active = _active_dev_names(root)
+    active = _active_dev_names(root, revision_range)
     if active is None:
         return ["range unresolved"]
     failures: list[str] = []
@@ -483,16 +504,18 @@ def document_control_failures(root: Path, document: dict[str, object]) -> list[s
         if identity in seen:
             continue
         seen.add(identity)
-        failures.extend(registration_object_failures(root, registration))
+        failures.extend(registration_object_failures(root, registration, revision_range))
     failures.extend(negation_failures_in_value(document, active))
     return failures
 
 
-def assurance_tree_control_failures(root: Path) -> list[str]:
+def assurance_tree_control_failures(
+    root: Path, revision_range: str = REGISTRATION_RANGE
+) -> list[str]:
     """Recalculate the registration lists and scan differing assurance JSON."""
     if not _origin_main_resolves(root):
         return ["origin/main unresolved"]
-    active = _active_dev_names(root)
+    active = _active_dev_names(root, revision_range)
     if active is None:
         return ["range unresolved"]
     assurance = root / "reports" / "assurance"
@@ -512,7 +535,7 @@ def assurance_tree_control_failures(root: Path) -> list[str]:
             failures.append(f"unreadable:{rel}")
             continue
         if isinstance(document, dict):
-            failures.extend(document_control_failures(root, document))
+            failures.extend(document_control_failures(root, document, revision_range))
         elif isinstance(document, list) or isinstance(document, str):
             failures.extend(negation_failures_in_value(document, active))
         else:
@@ -520,15 +543,17 @@ def assurance_tree_control_failures(root: Path) -> list[str]:
     return failures
 
 
-def _matching_registration(root: Path) -> dict[str, object]:
-    paths = git_registration_paths(root)
-    commits = git_registration_commits(root)
+def _matching_registration(
+    root: Path, revision_range: str = REGISTRATION_RANGE
+) -> dict[str, object]:
+    paths = git_registration_paths(root, revision_range)
+    commits = git_registration_commits(root, revision_range)
     if paths is None or commits is None:
         raise RuntimeError("range unresolved")
     return {
         "historical_sentence": HISTORICAL_SENTENCE,
         "historical_sentence_status": HISTORICAL_STATUS,
-        "range": REGISTRATION_RANGE,
+        "range": REGISTRATION_RANGE_NAME,
         "paths": paths,
         "commits": commits,
     }
@@ -839,14 +864,17 @@ class RegistrationControlTests(unittest.TestCase):
             self.assertEqual(0, fetch.returncode, fetch.stderr.decode())
             _git(repo, "update-ref", "HEAD", PARENT_SHA)
             _git(repo, "update-ref", "refs/remotes/origin/main", PARENT_SHA)
-            registration = _matching_registration(repo)
-            self.assertEqual([], registration_object_failures(repo, registration))
+            # This fixture has no commit of the registration epoch: the mechanism is
+            # exercised on the range that ends at the fixture head.
+            fixture_range = REGISTRATION_RANGE_NAME
+            registration = _matching_registration(repo, fixture_range)
+            self.assertEqual([], registration_object_failures(repo, registration, fixture_range))
             stale = dict(registration)
             stale["commits"] = list(registration["commits"])[1:]  # type: ignore[index]
-            self.assertIn("commits", registration_object_failures(repo, stale))
+            self.assertIn("commits", registration_object_failures(repo, stale, fixture_range))
             prose = dict(registration)
             prose["note"] = "this unit does not edit ITERATION_LOG.md"
-            self.assertTrue(registration_object_failures(repo, prose))
+            self.assertTrue(registration_object_failures(repo, prose, fixture_range))
             raw = _git(
                 repo,
                 "cat-file",
@@ -872,10 +900,10 @@ class RegistrationControlTests(unittest.TestCase):
                 env=_git_env(),
             ).decode().strip()
             _git(repo, "update-ref", "HEAD", commit)
-            self.assertIn("commits", registration_object_failures(repo, registration))
-            refreshed = _matching_registration(repo)
+            self.assertIn("commits", registration_object_failures(repo, registration, fixture_range))
+            refreshed = _matching_registration(repo, fixture_range)
             self.assertEqual(refreshed["commits"][0], commit)  # type: ignore[index]
-            self.assertEqual([], registration_object_failures(repo, refreshed))
+            self.assertEqual([], registration_object_failures(repo, refreshed, fixture_range))
             assurance = repo / "reports" / "assurance"
             assurance.mkdir(parents=True)
             bad = {
@@ -883,19 +911,20 @@ class RegistrationControlTests(unittest.TestCase):
                 "note": "this unit does not edit ITERATION_LOG.md",
             }
             (assurance / "extra.json").write_text(json.dumps(bad), encoding="utf-8")
-            self.assertTrue(assurance_tree_control_failures(repo))
+            self.assertTrue(assurance_tree_control_failures(repo, fixture_range))
             bad["note"] = "transcription waits for the post-verify state sync"
             (assurance / "extra.json").write_text(json.dumps(bad), encoding="utf-8")
-            self.assertEqual([], assurance_tree_control_failures(repo))
+            self.assertEqual([], assurance_tree_control_failures(repo, fixture_range))
             _git(repo, "update-ref", "-d", "refs/remotes/origin/main")
-            self.assertTrue(assurance_tree_control_failures(repo))
+            self.assertTrue(assurance_tree_control_failures(repo, fixture_range))
 
     def test_non_object_assurance_roots_scan_or_fail_closed(self) -> None:
         note = "The unit DOES NOT MODIFY iteration_log.md."
         with tempfile.TemporaryDirectory() as tmp:
             repo = Path(tmp)
             _bind_registration_range(repo)
-            paths = git_registration_paths(repo)
+            fixture_range = REGISTRATION_RANGE_NAME
+            paths = git_registration_paths(repo, fixture_range)
             self.assertIsNotNone(paths)
             self.assertIn("reports/development/ITERATION_LOG.md", paths)
             cases: tuple[tuple[object, str], ...] = (
@@ -909,7 +938,7 @@ class RegistrationControlTests(unittest.TestCase):
             )
             for payload, fragment in cases:
                 _write_assurance_shape(repo, payload)
-                failures = assurance_tree_control_failures(repo)
+                failures = assurance_tree_control_failures(repo, fixture_range)
                 self.assertTrue(
                     any(fragment in item for item in failures),
                     (type(payload).__name__, failures),
@@ -926,7 +955,7 @@ class RegistrationControlTests(unittest.TestCase):
             registration = {
                 "historical_sentence": HISTORICAL_SENTENCE,
                 "historical_sentence_status": HISTORICAL_STATUS,
-                "range": REGISTRATION_RANGE,
+                "range": REGISTRATION_RANGE_NAME,
                 "paths": list(DEV_PATHS),
                 "commits": [PARENT_SHA],
             }
