@@ -964,8 +964,8 @@ class RegistrationControlTests(unittest.TestCase):
             for path in artefacts.iterdir()
             if re.fullmatch(r"[0-9a-f]{64}\..+", path.name)
         ]
-        self.assertEqual(39, len(blobs))
-        self.assertEqual(168382, sum(path.stat().st_size for path in blobs))
+        self.assertEqual(45, len(blobs))
+        self.assertEqual(196990, sum(path.stat().st_size for path in blobs))
         for path in blobs:
             stem = path.name.split(".", 1)[0]
             self.assertEqual(stem, hashlib.sha256(path.read_bytes()).hexdigest())
