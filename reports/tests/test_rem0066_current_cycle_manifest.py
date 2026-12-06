@@ -2915,7 +2915,10 @@ def projection_oracle(
     if transitions and any(not legal_transition(one, two) for one, two in zip(sequence, sequence[1:], strict=False)):
         failures.add("transition")
     if parent is not None:
-        raw = _git_bytes(root, "show", f"{parent}:{HISTORICAL_REL}")
+        # The parent is a commit. A tree, a path of the index or a text Git reads otherwise is not.
+        named = _git_bytes(root, "rev-parse", "--verify", "--quiet", "--end-of-options", f"{parent}^{{commit}}")
+        commit = named.decode("ascii", "replace").strip() if named is not None else ""
+        raw = _git_bytes(root, "show", f"{commit}:{HISTORICAL_REL}") if _is_hex(commit, 40) else None
         try:
             before = strict_json(raw) if raw is not None else None
         except ValueError:
@@ -3229,6 +3232,15 @@ class ProjectionTests(unittest.TestCase):
             fixture.write(root, fixture.tail(4))
             expect("unknown parent", "9" * 40, ["parent unreadable"])
             expect("parent without the archive", _empty_commit(root), ["parent unreadable"])
+            # The parent is a commit. The empty text would name the index, where the staged archive is.
+            expect("abbreviated parent", scans[:12], [])
+            expect("parent by another name of the commit", "HEAD~0", [])
+            expect("empty parent", "", ["parent unreadable"])
+            expect("blank parent", " ", ["parent unreadable"])
+            expect("parent that is a tree", "HEAD^{tree}", ["parent unreadable"])
+            expect("parent that is a file of a commit", f"HEAD:{MANIFEST_REL}", ["parent unreadable"])
+            expect("parent in non-ASCII letters", "\uff28\uff25\uff21\uff24", ["parent unreadable"])
+            expect("parent in upper case digits, which Git reads as the commit", scans.upper(), [])
             self.assertEqual(scans, _git(root, "rev-parse", "HEAD").stdout.strip())
 
     def test_parent_that_reads_as_an_option_is_never_an_option_of_git(self) -> None:
