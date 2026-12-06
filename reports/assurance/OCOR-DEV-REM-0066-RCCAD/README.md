@@ -173,7 +173,7 @@ object with `failures` and `status`. Exit 0 is `PASS` only.
 | `photograph` | The canonical sha256 of one of the first two elements changed. |
 | `manifest shape` | A manifest from the second element on has an unknown key, lacks a key of the manifest of `63ec8cdbb195dd3be38639ff612351f787aa829f`, or has a step that is not `null` and not of the form of the table above. |
 | `transition` | Two consecutive manifests, from the second element to `current`, are equal or are neither a rebind nor an advance. |
-| `parent unreadable` | The archive of the parent commit cannot be read from Git. |
+| `parent unreadable` | The archive of the parent commit cannot be read from Git. The text of `--parent` is a revision: a text that begins with a dash is never an option of Git and names no commit. |
 | `history prefix differs from the parent` | |
 | `superseded manifest not appended` | `current` changed and the element after the history of the parent is not the `current` of the parent. |
 | `history changed without a new manifest` | `current` is the `current` of the parent and `history` is not its `history`. |
