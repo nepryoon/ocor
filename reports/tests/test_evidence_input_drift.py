@@ -2793,5 +2793,52 @@ class DisposedHeadAlignmentTests(unittest.TestCase):
                 heads = {ALIGN_TASK: pinned, ALIGN_OTHER_TASK: ALIGN_OTHER_HEAD} if code == 0 else {}
                 self.assertEqual(heads, payload["validated_heads"])
 
+class LoneCompletedTaskTests(unittest.TestCase):
+    """The row of ``_retag`` in the self-check source: the function runs and what it does."""
+
+    def test_retag_keeps_every_field_and_changes_the_task(self) -> None:
+        gate = _load_gate()
+        record = gate.Rec(ALIGN_GRAPH_REL, "UNSCOPED", "ID", "OLD", ALIGN_COMMIT, b"{}", True)  # type: ignore[attr-defined]
+        moved = gate._retag(record, ALIGN_TASK)  # type: ignore[attr-defined]
+        self.assertEqual(ALIGN_TASK, moved.task_id)
+        for field in ("path", "record_id", "supersedes", "commit", "raw", "unreadable"):
+            self.assertEqual(getattr(record, field), getattr(moved, field), field)
+        self.assertEqual("UNSCOPED", record.task_id)
+
+    def test_lone_completed_task_owns_an_unreadable_record_that_names_no_task(self) -> None:
+        """One completed task, and a record the loader refuses whose root says UNSCOPED."""
+        gate = _load_gate()
+        calls: list[str] = []
+        original = gate._retag  # type: ignore[attr-defined]
+
+        def counted(record: object, task_id: str) -> object:
+            calls.append(task_id)
+            return original(record, task_id)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            development = root / "reports" / "development"
+            development.mkdir(parents=True)
+            (development / "EXECUTION_STATE.json").write_text(
+                json.dumps({"completed_evidence_tasks": [ALIGN_TASK]}), encoding="utf-8"
+            )
+            gate_directory = root / "reports" / "evidence" / "G0"
+            gate_directory.mkdir(parents=True)
+            head = {"created_at": "2026-12-02T12:06:50Z", "record_id": ALIGN_GRAPH_HEAD, "task_id": ALIGN_TASK}
+            (gate_directory / "head.json").write_text(json.dumps(head), encoding="utf-8")
+            (gate_directory / "refused.json").write_bytes(b'{"task_id": "UNSCOPED", "value": NaN}')
+            artifacts = [{"path": name, "task_id": ALIGN_TASK} for name in ("head.json", "refused.json")]
+            (gate_directory / "MANIFEST.json").write_text(json.dumps({"artifacts": artifacts}), encoding="utf-8")
+            gate._retag = counted  # type: ignore[attr-defined]
+            try:
+                status, findings, heads = _alignment_result(root)
+            finally:
+                gate._retag = original  # type: ignore[attr-defined]
+        self.assertEqual([ALIGN_TASK], calls)
+        self.assertEqual("FAIL", status)
+        self.assertEqual([{"code": "UNREADABLE_JSON", "entry": "E1", "task_id": ALIGN_TASK}], findings)
+        self.assertEqual({}, heads)
+
+
 if __name__ == "__main__":
     unittest.main()
