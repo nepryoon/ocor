@@ -2122,5 +2122,648 @@ class PlanAdmissionTests(unittest.TestCase):
         self.assertEqual({"index.json", "unavailable.json"}, {p.name for p in artefacts.iterdir()} - names)
 
 
+
+CURRENT_HEAD_GATE = ROOT / "scripts" / "validate_current_evidence_head.py"
+ALIGN_TASK = "OCOR-DEV-0005"
+ALIGN_OTHER_TASK = "OCOR-DEV-0050"
+ALIGN_OTHER_HEAD = "OCOR-DEV-0050-only-record"
+ALIGN_GRAPH_HEAD = "OCOR-DEV-0005-graph-head"
+ALIGN_PINNED_REL = "reports/evidence/G0/OCOR-DEV-0005.pinned.json"
+ALIGN_GRAPH_REL = "reports/evidence/G0/OCOR-DEV-0005.graph-head.json"
+ALIGN_OTHER_REL = "reports/evidence/G5/OCOR-DEV-0050.json"
+ALIGN_STRAY_REL = "reports/evidence/G0/OCOR-DEV-0005.stray.txt"
+ALIGN_DEPTH_LIMIT = 11
+ALIGN_COMMIT = "c" * 40
+UNREADABLE_ARCHIVE = [{"code": "UNREADABLE_JSON", "entry": "E1", "task_id": "UNSCOPED"}]
+NO_CURRENT_HEAD = [{"code": "NOT_CURRENT_HEAD", "entry": "E1", "task_id": ALIGN_TASK}]
+
+
+def _alignment_pin() -> str:
+    """The identity the drift selector pins for the task of the fixture."""
+    pins = getattr(_load_validator(), "SELECTION_BASE_HEADS")
+    return str(pins[ALIGN_TASK])
+
+
+def _disposition_archive(rows: object, *, top: object = None) -> bytes:
+    """An archive of the unit with its rows inside the first history element."""
+    document: dict[str, object] = {
+        "current": {"cycle_id": "assigned-cycle-1"},
+        "history": [{"unsealed_candidate_disposition": rows}, {"cycle_id": "redesign-1"}],
+    }
+    if top is not None:
+        document["unsealed_candidate_disposition"] = top
+    return json.dumps(document).encode("utf-8")
+
+
+def _disposing(path: object = ALIGN_GRAPH_REL, effect: object = "NOT_CURRENT_HEAD") -> dict[str, object]:
+    return {"bytes": "kept", "effect": effect, "path": path}
+
+
+def _nested_json(depth: int) -> bytes:
+    """A JSON object whose value nests ``depth`` containers in all."""
+    return b'{"history": [], "deep": ' + b"[" * (depth - 1) + b"]" * (depth - 1) + b"}"
+
+
+def _alignment_strict(raw: bytes) -> object:
+    """The strict reading of the gate, with the standard library only.
+
+    UTF-8, finite numbers, no lone surrogate and at most eleven nested
+    containers. ``ValueError`` for anything else. A repeated key keeps the
+    last value, as the gate documents.
+    """
+    try:
+        value = json.loads(raw.decode("utf-8"), parse_constant=_refuse_constant, parse_float=_finite)
+    except RecursionError as error:
+        raise ValueError("depth") from error
+    pending: list[tuple[object, int]] = [(value, 1)]
+    while pending:
+        item, containers = pending.pop()
+        if isinstance(item, str):
+            item.encode("utf-8")
+            continue
+        if not isinstance(item, (dict, list)):
+            continue
+        if containers > ALIGN_DEPTH_LIMIT:
+            raise ValueError("depth")
+        children = [*item.keys(), *item.values()] if isinstance(item, dict) else item
+        pending.extend((child, containers + 1) for child in children)
+    return value
+
+
+def disposed_paths_oracle(present: bool, raw: bytes | None) -> set[str] | None:
+    """Paths the archive disposes as ``NOT_CURRENT_HEAD``.
+
+    An absent archive disposes nothing. ``None`` is an archive that is there
+    and is not the archive: no bytes, not strict JSON, not an object, a place
+    of rows of another type, a row that is not an object, an effect that is
+    not a string, or a disposing row without a path.
+    """
+    import posixpath
+
+    if not present:
+        return set()
+    if raw is None:
+        return None
+    try:
+        document = _alignment_strict(raw)
+    except ValueError:
+        return None
+    if not isinstance(document, dict):
+        return None
+    holders: list[object] = [document]
+    if "history" in document:
+        if not isinstance(document["history"], list):
+            return None
+        holders.extend(document["history"])
+    found: set[str] = set()
+    for holder in holders:
+        if not isinstance(holder, dict):
+            return None
+        if "unsealed_candidate_disposition" not in holder:
+            continue
+        rows = holder["unsealed_candidate_disposition"]
+        if not isinstance(rows, list):
+            return None
+        for row in rows:
+            if not isinstance(row, dict) or not isinstance(row.get("effect"), str):
+                return None
+            if row["effect"] != "NOT_CURRENT_HEAD":
+                continue
+            path = row.get("path")
+            if not isinstance(path, str) or not path:
+                return None
+            found.add(posixpath.normpath(path))
+    return found
+
+
+def alignment_oracle(
+    disposed: set[str] | None,
+    graph_heads: dict[str, str],
+    path_of: dict[str, str],
+    drift: dict[str, str | None],
+) -> tuple[str, list[dict[str, str]], dict[str, str]]:
+    """Status, findings and heads of the E1 entry after the disposition.
+
+    ``path_of`` gives the record path of an identity. ``drift`` gives the
+    identity the drift selector names for a task, or ``None``.
+    """
+    if disposed is None:
+        return "FAIL", list(UNREADABLE_ARCHIVE), {}
+    heads = dict(graph_heads)
+    findings: list[dict[str, str]] = []
+    for task in sorted(graph_heads):
+        if path_of.get(graph_heads[task]) not in disposed:
+            continue
+        replacement = drift.get(task)
+        if replacement is None or path_of.get(replacement) in disposed:
+            findings.append({"code": "NOT_CURRENT_HEAD", "entry": "E1", "task_id": task})
+        else:
+            heads[task] = replacement
+    if findings:
+        return "FAIL", findings, {}
+    return "PASS", [], heads
+
+
+def _selector_stub(discover: str, select: str, prelude: str = "") -> str:
+    """Source of a selector that answers as the two bodies say."""
+    return (
+        "from pathlib import Path\n"
+        f"{prelude}\n"
+        "def discover_records(evidence_dir):\n"
+        f"    {discover}\n"
+        "def select_most_recent(paths):\n"
+        f"    {select}\n"
+    )
+
+
+_STUB_DISCOVER = (
+    "return {'OCOR-DEV-0005': [evidence_dir / 'G0' / 'OCOR-DEV-0005.pinned.json',"
+    " evidence_dir / 'G0' / 'OCOR-DEV-0005.graph-head.json'],"
+    " 'OCOR-DEV-0050': [evidence_dir / 'G5' / 'OCOR-DEV-0050.json']}"
+)
+_STUB_PINNED = "return [p for p in paths if p.name.endswith('.pinned.json') or p.name == 'OCOR-DEV-0050.json'][0]"
+_STUB_STRAY = "return paths[0].parent / 'OCOR-DEV-0005.stray.txt'"
+
+# Selector programs that name no identity for the task. Each is one way the
+# program, or the record it chooses, can fail.
+SELECTORS_WITHOUT_IDENTITY: dict[str, str | None] = {
+    "no selector script": None,
+    "selector with a syntax error": "def discover_records(:\n",
+    "selector that raises at import": "raise RuntimeError('stopped')\n",
+    "selector that exits at import": "raise SystemExit(3)\n",
+    "selector that is not UTF-8": "\udcff",
+    "selector without the two functions": "VALUE = 1\n",
+    "discover raises": _selector_stub("raise KeyError('task')", _STUB_PINNED),
+    "discover returns a list": _selector_stub("return [1, 2]", _STUB_PINNED),
+    "discover returns no task": _selector_stub("return {}", _STUB_PINNED),
+    "discover returns an empty list": _selector_stub("return {'OCOR-DEV-0005': []}", _STUB_PINNED),
+    "discover returns a string for the task": _selector_stub("return {'OCOR-DEV-0005': 'x.json'}", _STUB_PINNED),
+    "select raises ValueError": _selector_stub(_STUB_DISCOVER, "raise ValueError('selection base missing')"),
+    "select raises TypeError": _selector_stub(_STUB_DISCOVER, "raise TypeError('unorderable')"),
+    "select returns None": _selector_stub(_STUB_DISCOVER, "return None"),
+    "select returns a string": _selector_stub(_STUB_DISCOVER, "return str(paths[0])"),
+    "select returns a boolean": _selector_stub(_STUB_DISCOVER, "return True"),
+    "select returns an absent file": _selector_stub(_STUB_DISCOVER, "return paths[0].parent / 'absent.json'"),
+    "select returns a directory": _selector_stub(_STUB_DISCOVER, "return paths[0].parent"),
+    "select returns the disposed record": _selector_stub(
+        _STUB_DISCOVER, "return [p for p in paths if p.name.endswith('.graph-head.json')][0]"
+    ),
+}
+
+# Bodies of the record the selector chooses that name no identity.
+CHOSEN_WITHOUT_IDENTITY: dict[str, bytes] = {
+    "not UTF-8": b'{"record_id": "\xff"}',
+    "truncated": b'{"record_id": "ID"',
+    "empty": b"",
+    "NaN": b'{"record_id": "ID", "value": NaN}',
+    "Infinity": b'{"record_id": "ID", "value": [Infinity]}',
+    "negative Infinity": b'{"record_id": "ID", "value": {"deep": -Infinity}}',
+    "number that decodes to infinity": b'{"record_id": "ID", "value": 1e999}',
+    "lone surrogate in a value": b'{"record_id": "ID", "value": "\\ud800"}',
+    "lone surrogate in the identity": b'{"record_id": "ID\\udfff"}',
+    "lone surrogate in a nested key": b'{"record_id": "ID", "value": [{"\\udc00": 1}]}',
+    "too deep": b'{"record_id": "ID", "deep": ' + b"[" * 11 + b"]" * 11 + b"}",
+    "far too deep": b"[" * 5000 + b"]" * 5000,
+    "list root": b'["ID"]',
+    "string root": b'"ID"',
+    "null root": b"null",
+    "number root": b"7",
+    "identity is a number": b'{"record_id": 7, "commit": "' + ALIGN_COMMIT.encode() + b'"}',
+    "identity is true": b'{"record_id": true, "commit": "' + ALIGN_COMMIT.encode() + b'"}',
+    "identity is null": b'{"record_id": null, "commit": "' + ALIGN_COMMIT.encode() + b'"}',
+    "identity is a list": b'{"record_id": ["ID"]}',
+    "identity is an object": b'{"record_id": {"id": "ID"}}',
+    "no identity and no commit": b'{"task_id": "OCOR-DEV-0005"}',
+    "empty identity and empty commit": b'{"record_id": "", "commit": ""}',
+    "empty identity and commit is a number": b'{"record_id": "", "commit": 7}',
+    "no identity and commit is false": b'{"commit": false}',
+    "no identity and commit is a list": b'{"commit": ["' + ALIGN_COMMIT.encode() + b'"]}',
+}
+
+# Bodies of the chosen record that name an identity.
+CHOSEN_WITH_IDENTITY: dict[str, tuple[bytes, str]] = {
+    "identity": (b'{"record_id": "STRAY-ID"}', "STRAY-ID"),
+    "identity wins over the commit": (
+        b'{"record_id": "STRAY-ID", "commit": "' + ALIGN_COMMIT.encode() + b'"}',
+        "STRAY-ID",
+    ),
+    "commit when there is no identity": (b'{"commit": "' + ALIGN_COMMIT.encode() + b'"}', ALIGN_COMMIT),
+    "commit when the identity is empty": (
+        b'{"record_id": "", "commit": "' + ALIGN_COMMIT.encode() + b'"}',
+        ALIGN_COMMIT,
+    ),
+    "valid surrogate pair": (b'{"record_id": "ID-\\ud83d\\ude00"}', "ID-\U0001f600"),
+    "non-ASCII identity": ('{"record_id": "ID-è"}'.encode(), "ID-è"),
+    "ten nested containers": (b'{"record_id": "ID", "deep": ' + b"[" * 10 + b"]" * 10 + b"}", "ID"),
+    "repeated key keeps the last": (b'{"record_id": "FIRST", "record_id": "LAST"}', "LAST"),
+}
+
+# Archives that are there and are not the archive.
+ARCHIVES_UNREADABLE: dict[str, bytes] = {
+    "not UTF-8": b'{"history": []}\xff',
+    "truncated": b'{"history": [',
+    "empty": b"",
+    "NaN": b'{"history": [], "value": NaN}',
+    "Infinity in a row": _disposition_archive([_disposing()]).replace(b'"kept"', b"Infinity"),
+    "negative Infinity nested": b'{"history": [{"value": [-Infinity]}]}',
+    "number that decodes to infinity": b'{"history": [], "value": 1e999}',
+    "lone surrogate in a value": b'{"history": [], "value": "\\ud800"}',
+    "lone surrogate in a key": b'{"history": [{"\\udfff": 1}]}',
+    "lone surrogate in the path": _disposition_archive([_disposing()]).replace(b"graph-head", b"graph\\ud800head"),
+    "twelve nested containers": _nested_json(12),
+    "five thousand nested containers": b"[" * 5000 + b"]" * 5000,
+    "list root": b"[]",
+    "string root": b'"history"',
+    "null root": b"null",
+    "number root": b"0",
+    "true root": b"true",
+    "history is an object": b'{"history": {}}',
+    "history is a string": b'{"history": "none"}',
+    "history is null": b'{"history": null}',
+    "history is a number": b'{"history": 0}',
+    "history is false": b'{"history": false}',
+    "history item is null": b'{"history": [null]}',
+    "history item is a list": b'{"history": [[]]}',
+    "history item is a string": b'{"history": [{}, "manifest"]}',
+    "history item is a number": b'{"history": [{}, 1]}',
+    "rows are an object": _disposition_archive({"effect": "NOT_CURRENT_HEAD", "path": ALIGN_GRAPH_REL}),
+    "rows are a string": _disposition_archive("NOT_CURRENT_HEAD"),
+    "rows are null": b'{"history": [{"unsealed_candidate_disposition": null}]}',
+    "rows are true": _disposition_archive(True),
+    "top rows are an object": _disposition_archive([], top={}),
+    "top rows are a number": _disposition_archive([], top=3),
+    "row is null": _disposition_archive([None]),
+    "row is a string": _disposition_archive([ALIGN_GRAPH_REL]),
+    "row is a list": _disposition_archive([["NOT_CURRENT_HEAD", ALIGN_GRAPH_REL]]),
+    "row is a number": _disposition_archive([_disposing(), 4]),
+    "row without an effect": _disposition_archive([{"path": ALIGN_GRAPH_REL}]),
+    "effect is null": _disposition_archive([_disposing(effect=None)]),
+    "effect is true": _disposition_archive([_disposing(effect=True)]),
+    "effect is a number": _disposition_archive([_disposing(effect=1)]),
+    "effect is a list": _disposition_archive([_disposing(effect=["NOT_CURRENT_HEAD"])]),
+    "effect is an object": _disposition_archive([_disposing(effect={})]),
+    "disposing row without a path": _disposition_archive([{"effect": "NOT_CURRENT_HEAD"}]),
+    "disposing row with an empty path": _disposition_archive([_disposing(path="")]),
+    "disposing row with a null path": _disposition_archive([_disposing(path=None)]),
+    "disposing row with a true path": _disposition_archive([_disposing(path=True)]),
+    "disposing row with a number path": _disposition_archive([_disposing(path=5)]),
+    "disposing row with a list path": _disposition_archive([_disposing(path=[ALIGN_GRAPH_REL])]),
+    "disposing row with an object path": _disposition_archive([_disposing(path={"path": ALIGN_GRAPH_REL})]),
+    "second disposing row without a path": _disposition_archive([_disposing(), {"effect": "NOT_CURRENT_HEAD"}]),
+    "malformed row in the top place": _disposition_archive([_disposing()], top=[7]),
+}
+
+# Archives that are the archive and dispose the graph head of the task.
+ARCHIVES_DISPOSING: dict[str, bytes] = {
+    "row in the history": _disposition_archive([_disposing()]),
+    "row in the top place": _disposition_archive([], top=[_disposing()]),
+    "row among other rows": _disposition_archive(
+        [_disposing(path="reports/evidence/G0/OCOR-DEV-0005.absent.log"), _disposing(), _disposing(effect="KEPT")]
+    ),
+    "path with a leading dot": _disposition_archive([_disposing(path="./" + ALIGN_GRAPH_REL)]),
+    "path with a doubled separator": _disposition_archive(
+        [_disposing(path=ALIGN_GRAPH_REL.replace("evidence/", "evidence//"))]
+    ),
+    "eleven nested containers": _disposition_archive([_disposing()]).replace(
+        b'"kept"', b"[" * 6 + b"]" * 6
+    ),
+    "valid surrogate pair in a value": _disposition_archive([_disposing()]).replace(b"kept", b"\\ud83d\\ude00"),
+    "repeated key keeps the last": b'{"history": [], ' + _disposition_archive([_disposing()])[1:],
+}
+
+# Archives that are the archive and do not dispose the graph head of the task.
+ARCHIVES_SILENT: dict[str, bytes] = {
+    "no rows": b"{}",
+    "empty history": b'{"current": {}, "history": []}',
+    "empty rows": _disposition_archive([]),
+    "another effect": _disposition_archive([_disposing(effect="KEPT")]),
+    "empty effect": _disposition_archive([_disposing(effect="")]),
+    "effect in another case": _disposition_archive([_disposing(effect="not_current_head")]),
+    "another effect with a path that is not text": _disposition_archive([_disposing(path=None, effect="KEPT")]),
+    "another record": _disposition_archive([_disposing(path=ALIGN_PINNED_REL.replace("pinned", "absent"))]),
+    "a log of the same record": _disposition_archive([_disposing(path=ALIGN_GRAPH_REL[: -len("json")] + "log")]),
+    "non-ASCII path": _disposition_archive([_disposing(path="reports/evidence/G0/OCOR-DEV-0005.gràph-head.json")]),
+    "absolute path": _disposition_archive([_disposing(path="/" + ALIGN_GRAPH_REL)]),
+    "path that leaves the tree": _disposition_archive([_disposing(path="../" + ALIGN_GRAPH_REL)]),
+    "path with a trailing space": _disposition_archive([_disposing(path=ALIGN_GRAPH_REL + " ")]),
+    "path in another case": _disposition_archive([_disposing(path=ALIGN_GRAPH_REL.upper())]),
+}
+
+
+def _alignment_tree(
+    root: Path,
+    *,
+    archive: bytes | None,
+    selector: str | None | bool = True,
+    stray: bytes | None = None,
+) -> str:
+    """A tree with one task whose graph head and drift head differ.
+
+    The pinned record is the one the drift selector names. A later record
+    supersedes it with an earlier date: the graph follows it and the drift
+    selector does not. A second task has one record. ``selector`` is True for
+    the script of the repository, None for no script, or the source of a
+    stub. Returns the pinned identity.
+    """
+    pinned = _alignment_pin()
+    development = root / "reports" / "development"
+    development.mkdir(parents=True)
+    (development / "EXECUTION_STATE.json").write_text(
+        json.dumps({"completed_evidence_tasks": [ALIGN_TASK, ALIGN_OTHER_TASK]}), encoding="utf-8"
+    )
+    records = {
+        ALIGN_PINNED_REL: {"created_at": "2026-12-02T12:06:50Z", "record_id": pinned, "task_id": ALIGN_TASK},
+        ALIGN_GRAPH_REL: {
+            "created_at": "2026-12-02T02:47:10Z",
+            "record_id": ALIGN_GRAPH_HEAD,
+            "supersedes": pinned,
+            "task_id": ALIGN_TASK,
+        },
+        ALIGN_OTHER_REL: {
+            "created_at": "2026-12-02T12:06:50Z",
+            "record_id": ALIGN_OTHER_HEAD,
+            "task_id": ALIGN_OTHER_TASK,
+        },
+    }
+    listed: dict[str, list[dict[str, str]]] = {}
+    for rel, body in records.items():
+        path = root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(body, sort_keys=True), encoding="utf-8")
+        listed.setdefault(path.parent.as_posix(), []).append({"path": path.name, "task_id": str(body["task_id"])})
+    for directory, artifacts in listed.items():
+        Path(directory, "MANIFEST.json").write_text(json.dumps({"artifacts": artifacts}), encoding="utf-8")
+    if stray is not None:
+        (root / ALIGN_STRAY_REL).write_bytes(stray)
+    scripts = root / "scripts"
+    scripts.mkdir()
+    if selector is True:
+        (scripts / VALIDATOR.name).write_bytes(VALIDATOR.read_bytes())
+    elif isinstance(selector, str):
+        (scripts / VALIDATOR.name).write_bytes(selector.encode("utf-8", "surrogateescape"))
+    if archive is not None:
+        target = root / RECORD_REL
+        target.parent.mkdir(parents=True)
+        target.write_bytes(archive)
+    return pinned
+
+
+def _load_gate() -> object:
+    """The current-head gate as a module, loaded once.
+
+    Its dataclasses look the module up by name while it loads, so the name is
+    registered before the body runs.
+    """
+    import importlib.util
+
+    name = "validate_current_evidence_head_alignment_under_test"
+    loaded = sys.modules.get(name)
+    if loaded is not None:
+        return loaded
+    spec = importlib.util.spec_from_file_location(name, CURRENT_HEAD_GATE)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"{CURRENT_HEAD_GATE} cannot be loaded")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    try:
+        spec.loader.exec_module(module)
+    except BaseException:
+        del sys.modules[name]
+        raise
+    return module
+
+
+def _alignment_result(root: Path) -> tuple[str, list[dict[str, str]], dict[str, str]]:
+    """The E1 decision of the gate on the working tree ``root``, in this process."""
+    gate = _load_gate()
+    store = gate.Store(root, None)  # type: ignore[attr-defined]
+    status, findings, heads = gate.evaluate(store, "E1", None, None)  # type: ignore[attr-defined]
+    return status, [dict(item) for item in findings], dict(heads)
+
+
+def _alignment_cli(root: Path) -> tuple[int, dict[str, object]]:
+    proc = subprocess.run(
+        [sys.executable, str(CURRENT_HEAD_GATE), "--root", str(root)],
+        cwd=ROOT,
+        capture_output=True,
+        check=False,
+    )
+    payload = json.loads(proc.stdout.decode("utf-8"))
+    assert isinstance(payload, dict), proc.stderr
+    return proc.returncode, payload
+
+
+class DisposedHeadAlignmentTests(unittest.TestCase):
+    """The disposition of the unit record on the heads of the current-head gate.
+
+    An archive that is there is a presented input of the gate: it is read
+    strictly and it is never skipped. A head it disposes as
+    ``NOT_CURRENT_HEAD`` is replaced by the head the drift selector names, or
+    the task has no current head.
+    """
+
+    def _graph(self, pinned: str) -> tuple[dict[str, str], dict[str, str]]:
+        heads = {ALIGN_TASK: ALIGN_GRAPH_HEAD, ALIGN_OTHER_TASK: ALIGN_OTHER_HEAD}
+        path_of = {pinned: ALIGN_PINNED_REL, ALIGN_GRAPH_HEAD: ALIGN_GRAPH_REL, ALIGN_OTHER_HEAD: ALIGN_OTHER_REL}
+        return heads, path_of
+
+    def _check(
+        self,
+        archive: bytes | None,
+        selector: str | None | bool,
+        drift: dict[str, str | None] | None,
+        stray: bytes | None = None,
+    ) -> tuple[str, list[dict[str, str]], dict[str, str]]:
+        """Run the gate on one tree and compare it with the oracle."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pinned = _alignment_tree(root, archive=archive, selector=selector, stray=stray)
+            heads, path_of = self._graph(pinned)
+            if drift is None:
+                drift = {ALIGN_TASK: pinned, ALIGN_OTHER_TASK: ALIGN_OTHER_HEAD}
+            expected = alignment_oracle(
+                disposed_paths_oracle(archive is not None, archive), heads, path_of, drift
+            )
+            observed = _alignment_result(root)
+        self.assertEqual(expected, observed)
+        return observed
+
+    def test_disposed_graph_head_becomes_the_drift_head(self) -> None:
+        pinned = _alignment_pin()
+        for name, archive in ARCHIVES_DISPOSING.items():
+            with self.subTest(archive=name):
+                status, findings, heads = self._check(archive, True, None)
+                self.assertEqual("PASS", status)
+                self.assertEqual([], findings)
+                self.assertEqual({ALIGN_TASK: pinned, ALIGN_OTHER_TASK: ALIGN_OTHER_HEAD}, heads)
+
+    def test_absent_or_silent_archive_keeps_the_graph_head(self) -> None:
+        cases: dict[str, bytes | None] = {"absent": None, **ARCHIVES_SILENT}
+        for name, archive in cases.items():
+            for selector in (True, None):
+                with self.subTest(archive=name, selector=selector):
+                    status, findings, heads = self._check(archive, selector, {})
+                    self.assertEqual("PASS", status)
+                    self.assertEqual([], findings)
+                    self.assertEqual({ALIGN_TASK: ALIGN_GRAPH_HEAD, ALIGN_OTHER_TASK: ALIGN_OTHER_HEAD}, heads)
+
+    def test_archive_that_is_not_the_archive_is_unreadable(self) -> None:
+        for name, archive in ARCHIVES_UNREADABLE.items():
+            with self.subTest(archive=name):
+                self.assertIsNone(disposed_paths_oracle(True, archive))
+                status, findings, heads = self._check(archive, True, None)
+                self.assertEqual("FAIL", status)
+                self.assertEqual(UNREADABLE_ARCHIVE, findings)
+                self.assertEqual({}, heads)
+
+    def test_archive_name_that_gives_no_bytes_is_unreadable(self) -> None:
+        def directory(target: Path) -> None:
+            target.mkdir(parents=True)
+
+        def dangling(target: Path) -> None:
+            target.parent.mkdir(parents=True)
+            target.symlink_to(target.parent / "absent.json")
+
+        def looping(target: Path) -> None:
+            target.parent.mkdir(parents=True)
+            target.symlink_to(target)
+
+        for name, make in (("directory", directory), ("dangling link", dangling), ("link to itself", looping)):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                _alignment_tree(root, archive=None)
+                make(root / RECORD_REL)
+                self.assertEqual(("FAIL", UNREADABLE_ARCHIVE, {}), _alignment_result(root))
+
+    def test_parent_of_the_archive_that_is_a_file_is_absence(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _alignment_tree(root, archive=None)
+            parent = (root / RECORD_REL).parent
+            parent.parent.mkdir(parents=True)
+            parent.write_bytes(b"not a directory\n")
+            status, findings, heads = _alignment_result(root)
+        self.assertEqual(("PASS", []), (status, findings))
+        self.assertEqual(ALIGN_GRAPH_HEAD, heads[ALIGN_TASK])
+
+    def test_disposed_head_without_a_drift_identity_has_no_current_head(self) -> None:
+        archive = ARCHIVES_DISPOSING["row in the history"]
+        for name, selector in SELECTORS_WITHOUT_IDENTITY.items():
+            with self.subTest(selector=name):
+                status, findings, heads = self._check(archive, selector, {})
+                self.assertEqual("FAIL", status)
+                self.assertEqual(NO_CURRENT_HEAD, findings)
+                self.assertEqual({}, heads)
+        stray = _selector_stub(_STUB_DISCOVER, _STUB_STRAY)
+        for name, body in CHOSEN_WITHOUT_IDENTITY.items():
+            with self.subTest(chosen=name):
+                status, findings, heads = self._check(archive, stray, {}, stray=body)
+                self.assertEqual("FAIL", status)
+                self.assertEqual(NO_CURRENT_HEAD, findings)
+                self.assertEqual({}, heads)
+
+    def test_drift_identity_is_the_record_id_or_the_commit(self) -> None:
+        archive = ARCHIVES_DISPOSING["row in the history"]
+        stray = _selector_stub(_STUB_DISCOVER, _STUB_STRAY)
+        for name, (body, identity) in CHOSEN_WITH_IDENTITY.items():
+            with self.subTest(chosen=name):
+                status, findings, heads = self._check(archive, stray, {ALIGN_TASK: identity}, stray=body)
+                self.assertEqual("PASS", status)
+                self.assertEqual([], findings)
+                self.assertEqual({ALIGN_TASK: identity, ALIGN_OTHER_TASK: ALIGN_OTHER_HEAD}, heads)
+
+    def test_selector_is_consulted_only_for_a_disposed_head(self) -> None:
+        marker = "CONSULTED"
+        prelude = "import os\n"
+        discover = (
+            "open(os.path.join(os.path.dirname(os.path.dirname(evidence_dir)), 'scripts', '"
+            + marker
+            + "'), 'a').write('x'); "
+            + _STUB_DISCOVER
+        )
+        selector = _selector_stub(discover, _STUB_PINNED, prelude)
+        for name, archive, expected in (
+            ("silent", ARCHIVES_SILENT["another effect"], 0),
+            ("absent", None, 0),
+            ("disposing", ARCHIVES_DISPOSING["row in the history"], 1),
+        ):
+            with self.subTest(archive=name), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                pinned = _alignment_tree(root, archive=archive, selector=selector)
+                status, findings, heads = _alignment_result(root)
+                self.assertEqual(("PASS", []), (status, findings))
+                self.assertEqual(ALIGN_OTHER_HEAD, heads[ALIGN_OTHER_TASK])
+                self.assertEqual(pinned if expected else ALIGN_GRAPH_HEAD, heads[ALIGN_TASK])
+                consulted = root / "scripts" / marker
+                self.assertEqual(expected, len(consulted.read_text()) if consulted.exists() else 0)
+
+    def test_generated_product_matches_the_oracle(self) -> None:
+        """Archive classes against selector classes. The oracle decides every case.
+
+        The selector is consulted only for a disposed head. An archive that
+        disposes the head meets every selector class. Every other archive
+        meets three: the selector of the repository, no selector, and the one
+        that exits while it loads.
+        """
+        pinned = _alignment_pin()
+        stray = _selector_stub(_STUB_DISCOVER, _STUB_STRAY)
+        selectors: list[tuple[str, str | None | bool, dict[str, str | None], bytes | None]] = [
+            ("repository selector", True, {ALIGN_TASK: pinned}, None)
+        ]
+        selectors.extend((name, source, {}, None) for name, source in SELECTORS_WITHOUT_IDENTITY.items())
+        selectors.extend(
+            (f"chosen: {name}", stray, {}, body) for name, body in CHOSEN_WITHOUT_IDENTITY.items()
+        )
+        selectors.extend(
+            (f"chosen: {name}", stray, {ALIGN_TASK: identity}, body)
+            for name, (body, identity) in CHOSEN_WITH_IDENTITY.items()
+        )
+        few = [
+            item
+            for item in selectors
+            if item[0] in ("repository selector", "no selector script", "selector that exits at import")
+        ]
+        self.assertEqual(3, len(few))
+        archives: list[tuple[str, bytes | None, list[tuple[str, str | None | bool, dict[str, str | None], bytes | None]]]] = [
+            ("absent", None, few)
+        ]
+        archives.extend((f"unreadable: {name}", raw, few) for name, raw in ARCHIVES_UNREADABLE.items())
+        archives.extend((f"silent: {name}", raw, few) for name, raw in ARCHIVES_SILENT.items())
+        archives.extend((f"disposing: {name}", raw, selectors) for name, raw in ARCHIVES_DISPOSING.items())
+        cases = 0
+        outcomes: dict[str, int] = {}
+        for archive_name, archive, against in archives:
+            for selector_name, selector, drift, body in against:
+                with self.subTest(archive=archive_name, selector=selector_name):
+                    status, findings, _heads = self._check(archive, selector, drift, stray=body)
+                    key = status if not findings else findings[0]["code"]
+                    outcomes[key] = outcomes.get(key, 0) + 1
+                    cases += 1
+        self.assertEqual(
+            3 * (1 + len(ARCHIVES_UNREADABLE) + len(ARCHIVES_SILENT)) + len(ARCHIVES_DISPOSING) * len(selectors),
+            cases,
+        )
+        self.assertEqual({"NOT_CURRENT_HEAD", "PASS", "UNREADABLE_JSON"}, set(outcomes))
+
+    def test_command_line_reports_the_typed_finding_and_exits_one(self) -> None:
+        cases: tuple[tuple[str, bytes | None, str | None | bool, int, str, list[dict[str, str]]], ...] = (
+            ("aligned", ARCHIVES_DISPOSING["row in the history"], True, 0, "PASS", []),
+            ("unreadable archive", ARCHIVES_UNREADABLE["NaN"], True, 1, "FAIL", UNREADABLE_ARCHIVE),
+            ("no drift identity", ARCHIVES_DISPOSING["row in the history"], None, 1, "FAIL", NO_CURRENT_HEAD),
+        )
+        for name, archive, selector, code, status, findings in cases:
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                pinned = _alignment_tree(root, archive=archive, selector=selector)
+                observed_code, payload = _alignment_cli(root)
+                self.assertEqual(code, observed_code)
+                self.assertEqual(
+                    {"entry", "findings", "status", "validated_heads"}, set(payload)
+                )
+                self.assertEqual(status, payload["status"])
+                self.assertEqual(findings, payload["findings"])
+                heads = {ALIGN_TASK: pinned, ALIGN_OTHER_TASK: ALIGN_OTHER_HEAD} if code == 0 else {}
+                self.assertEqual(heads, payload["validated_heads"])
+
 if __name__ == "__main__":
     unittest.main()
