@@ -169,7 +169,8 @@ def _parent_failures(
     """The history starts with the history of the parent and appends its manifest."""
     try:
         shown = subprocess.run(
-            ["git", "-C", str(root), "show", f"{parent}:{ARCHIVE_REL}"],
+            # The parent is a revision, never an option, whatever it spells.
+            ["git", "-C", str(root), "show", "--end-of-options", f"{parent}:{ARCHIVE_REL}"],
             check=False,
             capture_output=True,
             timeout=120,
