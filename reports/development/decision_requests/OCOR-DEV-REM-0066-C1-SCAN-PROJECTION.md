@@ -1,6 +1,7 @@
 # OCOR-DEV-REM-0066-C1-SCAN-PROJECTION
 
-Stato: `OPEN_PO_DECISION_REQUIRED`.
+Stato: `CLOSED_WITHOUT_ADOPTED_OPTION`.
+Disposition: accantonata: nessuna opzione ammissibile. Decisa per conto del PO secondo `DECISIONI-ASTRA-FABLE (2026-11-28)`, sezione `OCOR-DEV-REM-0066-C1-SCAN-PROJECTION (2026-12-06)`. Nessuna opzione di questa richiesta è autorizzata e nessuna è applicata. Il file pubblicato a `6205effec43766ac8cfdfe4a5145f092eaf79e12` resta sha256 `1ad3dc204a0bfc0a634c10df75fb479ec6f85fd2a62cb9757b6b024369a5b2db`. Il lavoro che dipende da questa richiesta resta fermo. `qualifying_commit` resta `65cdb6e3e085645609c669c5b3780321fde28ec3`. L'HEAD `63ec8cdbb195dd3be38639ff612351f787aa829f` non si emenda. Non si riapre la questione senza un'opzione nuova e ammissibile, assente dalle richieste precedenti. Claim invariati. Questo branch non si integra.
 
 Livello: operativo. Un solo quesito. La soluzione completa è l'opzione 1. Nessuna opzione si attua in questa pubblicazione. Nessun nuovo `DEC-*`. Non si indebolisce il controllo `authorized planning-only diff`. Non si modifica `scripts/validate_ocor_development_plan.py` in questa pubblicazione. Non si apre una pull request di questa richiesta. Non si scrive `prereview_request.json` né `verify_request.json`. Non si avvia la campagna. Non si imposta `pre_campaign_gate`. Non si rilega `current_cycle.json`. Non si cita alcun blob.
 
