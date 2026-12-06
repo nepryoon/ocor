@@ -1,6 +1,7 @@
 # OCOR-DEV-REM-0066-REDESIGN-PLAN-ALLOWLIST
 
-Stato: `OPEN_PO_DECISION_REQUIRED`.
+Stato: `DECIDED_BY_PO`.
+Disposition: opzione 1 di `OCOR-DEV-REM-0066-REDESIGN-PLAN-ALLOWLIST (2026-12-06)`, decisa per conto del PO, modello `claude-fable-5-2`, effort max. Il file pubblicato a `89e70ea65226bf9be9138c114e304288a745f689` resta il testo delle opzioni, sha256 `6a6a5aa938f55bcef5d401ec3bfebe4ce395d1c05ff15ab4cf8f253eba8ffcff`, salvo questa riga di stato. Questo commit registra la decisione. Il commit C1 `63ec8cdbb195dd3be38639ff612351f787aa829f`, parent `26687027284feae836224016f50b81fdf7c33438`, ammette i dieci percorsi sul branch `governed/ocor-dev-rem-0066-state-only-ci`. Il testo delle opzioni non cambia. Questo branch non si integra. Claim invariati.
 
 Livello: operativo. Un solo quesito. La soluzione completa è l'opzione 1. Nessuna opzione si attua in questa pubblicazione. Nessun nuovo `DEC-*`. Non si indebolisce il controllo `authorized planning-only diff`. Non si modifica `scripts/validate_ocor_development_plan.py` in questa pubblicazione. Non si apre una pull request di questa richiesta. Non si scrive `prereview_request.json` né `verify_request.json`. Non si avvia la campagna. Non si imposta `pre_campaign_gate`.
 
