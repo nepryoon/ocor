@@ -1997,6 +1997,10 @@ class PlanAdmissionTests(unittest.TestCase):
             ("another unit", "name", lambda r, n: f"reports/assurance/OCOR-DEV-REM-0068-RCCAD/artefacts/{n['scan']}"),
             ("an absolute path", "name", lambda r, n: f"/{ARTEFACT_REL}/{n['scan']}"),
             ("a trailing newline", "name", lambda r, n: f"{ARTEFACT_REL}/{n['scan']}\n"),
+            ("name with non-ASCII digits", "name", lambda r, n: f"{ARTEFACT_REL}/{'\uff11' * 64}.json"),
+            ("extension with a non-ASCII letter", "name", lambda r, n: f"{ARTEFACT_REL}/{n['scan'].split('.')[0]}.js\u00f6n"),
+            ("empty path", "name", lambda r, n: ""),
+            ("the deposit directory itself", "name", lambda r, n: ARTEFACT_REL),
             ("manifest that is not UTF-8", "not cited", lambda r, n: spoil(r, n, MANIFEST_REL, b"\xff\xfe")),
             ("manifest that is not an object", "not cited", lambda r, n: spoil(r, n, MANIFEST_REL, b"[]")),
             ("manifest with a non-finite number", "not cited", lambda r, n: spoil(r, n, MANIFEST_REL, b'{"cell_scan": NaN}')),
@@ -2015,6 +2019,15 @@ class PlanAdmissionTests(unittest.TestCase):
                 names = _admission_fixture(root, "refusals")
                 relative = change(root, names)  # type: ignore[operator]
                 self._both(root, relative, reason)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            names = _admission_fixture(root, "types")
+            cited = f"{ARTEFACT_REL}/{names['scan']}"
+            self._both(root, cited, None)
+            # A path that is not text names no file, whatever it holds.
+            for value in (None, 7, True, cited.encode(), [cited], {"path": cited}):
+                with self.subTest(value=repr(value)[:40]):
+                    self.assertEqual("name", self._refusal(root, value))  # type: ignore[arg-type]
 
     def test_two_swapped_files_fail_with_the_total_size_unchanged(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

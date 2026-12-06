@@ -2661,6 +2661,22 @@ class ProducerTests(unittest.TestCase):
         for kind in ("cell", "path"):
             report = self._check(kind, head, expected_head=repository.base)
             self.assertEqual(["head is not the expected head"], report["errors"])
+        # The expected head is compared as text with the head Git prints: 40 lowercase hexadecimal characters.
+        for label, text in (
+            ("empty", ""),
+            ("abbreviated", head[:12]),
+            ("upper case", head.upper()),
+            ("non-ASCII digits", "\uff11" * 40),
+            ("symbolic name", "HEAD"),
+            ("padded", f" {head}"),
+        ):
+            for kind in ("cell", "path"):
+                with self.subTest(expected=label, kind=kind):
+                    wanted = producer_oracle(root, kind, text)
+                    self.assertEqual(["head is not the expected head"], wanted["errors"])
+                    done = _produce(root, kind, text)
+                    self.assertEqual(canonical(wanted), done.stdout)
+                    self.assertEqual(1, done.returncode)
         (root / "docs" / "note.md").write_bytes(b"changed\n")
         self.assertEqual(["tree has changes or untracked files"], self._check("path", head)["errors"])
         _git(root, "checkout", "-q", "--", "docs/note.md")
@@ -2688,6 +2704,11 @@ class ProducerTests(unittest.TestCase):
             ("source keys", {"source": _changed(repository.base, lambda d: d.pop("searches"))}),
             ("source base", {"source": _changed(repository.base, lambda d: d.update(base="HEAD"))}),
             ("source base", {"source": _changed(repository.base, lambda d: d.update(base=7))}),
+            ("source base", {"source": _changed(repository.base, lambda d: d.update(base=""))}),
+            ("source base", {"source": _changed(repository.base, lambda d: d.update(base=repository.base[:39]))}),
+            ("source base", {"source": _changed(repository.base, lambda d: d.update(base=repository.base.upper()))}),
+            ("source base", {"source": _changed(repository.base, lambda d: d.update(base="\uff11" * 40))}),
+            ("source base", {"source": _changed(repository.base, lambda d: d.update(base=None))}),
             ("source table", {"source": _changed(repository.base, lambda d: d.update(table=[]))}),
             ("source table", {"source": _changed(repository.base, lambda d: d.update(table={}))}),
             ("source files_without_rows", {"source": _changed(repository.base, lambda d: d.update(files_without_rows=[]))}),
