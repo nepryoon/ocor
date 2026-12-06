@@ -166,11 +166,24 @@ def _parent_failures(
     history: list[Any],
     current: dict[str, Any],
 ) -> list[str]:
-    """The history starts with the history of the parent and appends its manifest."""
+    """The history starts with the history of the parent and appends its manifest.
+
+    The parent is resolved as a commit first. An empty text, a tree, a file of
+    a commit and a text Git would read as an option name no commit.
+    """
+    helper = _helper()
     try:
+        named = subprocess.run(
+            ["git", "-C", str(root), "rev-parse", "--verify", "--quiet", "--end-of-options", f"{parent}^{{commit}}"],
+            check=False,
+            capture_output=True,
+            timeout=120,
+        )
+        commit = named.stdout.decode("ascii", "replace").strip() if named.returncode == 0 else ""
+        if not helper.is_commit(commit):
+            return ["parent unreadable"]
         shown = subprocess.run(
-            # The parent is a revision, never an option, whatever it spells.
-            ["git", "-C", str(root), "show", "--end-of-options", f"{parent}:{ARCHIVE_REL}"],
+            ["git", "-C", str(root), "show", "--end-of-options", f"{commit}:{ARCHIVE_REL}"],
             check=False,
             capture_output=True,
             timeout=120,
