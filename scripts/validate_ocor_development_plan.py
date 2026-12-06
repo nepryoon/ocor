@@ -2194,6 +2194,17 @@ def main() -> int:
         "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/dc78bad9e3a38cd32a1ad173f72689f7cbe04fda64e469e413c62e10e3198833.json",
         "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/ecc4290dc3fc03a254b7162bbf5b0245834df3bfa27d1125de002d6afc7744c8.json",
         "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/f564c7aba0519601bee9e2a82b8c1e3e12999221ce238c8e332798fd75bf3ecc.json",
+        # REM-0066 redesign plan allowlist. These ten paths only.
+        "reports/assurance/OCOR-DEV-REM-0066-RCCAD/README.md",
+        "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/6423327b76b8325fc7333c2c4178849bb70b69e0c64438d4f8b92e01ca7e99d1.json",
+        "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/f1201c3e3942263d94062b50a92460a9fa8e6c4ae6e7401844aa171197250310.json",
+        "reports/assurance/OCOR-DEV-REM-0066-RCCAD/current_cycle.json",
+        "reports/tests/test_rem0066_current_cycle_manifest.py",
+        "scripts/rem0066_current_cycle.py",
+        "scripts/rem0066_cycle_projection.py",
+        "scripts/rem0066_legacy_scan_cell.py",
+        "scripts/rem0066_legacy_scan_path.py",
+        "scripts/rem0066_legacy_scan_roles.py",
     }
     planning_paths = {
         "docs/development_plan/OCOR_AGENT_CONTEXT_MANIFEST.json",
