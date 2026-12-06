@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, TypeGuard
 
 MANIFEST_REL = "reports/assurance/OCOR-DEV-REM-0066-RCCAD/current_cycle.json"
 ARTEFACT_DIR = "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts"
@@ -53,7 +53,7 @@ def evaluate(kind: str, manifest_rel: str, root: Path) -> dict[str, Any]:
     return fail("HISTORICAL_CYCLE_REJECTED")
 
 
-def _is_commit(value: Any) -> bool:
+def _is_commit(value: Any) -> TypeGuard[str]:
     return (
         isinstance(value, str)
         and len(value) == 40
