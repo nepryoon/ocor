@@ -1002,6 +1002,151 @@ class RegistrationControlTests(unittest.TestCase):
         self.assertEqual("PASS", json.loads(result.stdout)["status"])
 
 
+REGISTRATION_EPOCH_RANGE = (
+    "08962c3c7eaa353f76bd452d8aecaa25a962878f.."
+    "63ec8cdbb195dd3be38639ff612351f787aa829f"
+)
+ARCHIVED_RANGE_NAME = "08962c3c7eaa353f76bd452d8aecaa25a962878f..HEAD"
+REGISTERED_COMMITS = (
+    "61b953fdc272f6ecdc4fee336697a701ab3acc7c",
+    "670656274cbb85fe72759fb8a308676f21772060",
+    "31068902fbc75ba1347ff441646b1651ef0c3518",
+)
+
+
+def _archived_registration() -> dict[str, object]:
+    document = json.loads((ROOT / RECORD_REL).read_text(encoding="utf-8"))
+    registration = _historical_body(document)["execution_state_registration"]
+    assert isinstance(registration, dict)
+    return json.loads(json.dumps(registration))
+
+
+def _oracle_range_lists(repo: Path) -> tuple[list[str], list[str]]:
+    """Paths and commits of the closed registration range, read from Git here."""
+    paths = subprocess.check_output(
+        ["git", "diff", "--name-only", REGISTRATION_EPOCH_RANGE, "--", *DEV_PATHS],
+        cwd=repo,
+        text=True,
+    ).splitlines()
+    commits = subprocess.check_output(
+        ["git", "log", "--format=%H", REGISTRATION_EPOCH_RANGE, "--", *DEV_PATHS],
+        cwd=repo,
+        text=True,
+    ).splitlines()
+    return paths, commits
+
+
+def _repo_with_a_later_state_commit(repo: Path) -> str:
+    """A repository that sees every object of ROOT and has one more state commit.
+
+    The new commit is a child of the current head of ROOT and changes one of
+    the three state files. Nothing is written in ROOT.
+    """
+    common = subprocess.check_output(
+        ["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
+        cwd=ROOT,
+        text=True,
+    ).strip()
+    parent = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
+    ).strip()
+    _git(repo, "init", "-q")
+    _git(repo, "config", "user.email", "ocor-test@example.com")
+    _git(repo, "config", "user.name", "ocor test")
+    alternates = repo / ".git" / "objects" / "info" / "alternates"
+    alternates.write_text(str(Path(common) / "objects") + "\n", encoding="utf-8")
+    raw = _git(
+        repo,
+        "cat-file",
+        "blob",
+        f"{parent}:reports/development/EXECUTION_STATE.json",
+    ).stdout
+    blob = subprocess.check_output(
+        ["git", "hash-object", "-w", "--stdin"],
+        cwd=repo,
+        input=raw + b"\n",
+    ).decode().strip()
+    _git(repo, "read-tree", parent)
+    _git(
+        repo,
+        "update-index",
+        "--cacheinfo",
+        f"100644,{blob},reports/development/EXECUTION_STATE.json",
+    )
+    tree = _git(repo, "write-tree").stdout.decode().strip()
+    commit = subprocess.check_output(
+        ["git", "commit-tree", tree, "-p", parent, "-m", "later state commit"],
+        cwd=repo,
+        env=_git_env(),
+    ).decode().strip()
+    _git(repo, "update-ref", "HEAD", commit)
+    _git(repo, "update-ref", "refs/remotes/origin/main", commit)
+    return commit
+
+
+class RegistrationEpochTests(unittest.TestCase):
+    """Option G1 of OCOR-DEV-REM-0066-QUALIFYING-PROTOCOL (2026-12-06).
+
+    The archived registration is read on the range of its own epoch. The
+    value written in the archived object, which ends at HEAD, is the name
+    of that range. A later commit on a state file does not move the lists.
+    """
+
+    def test_registration_lists_are_those_of_the_closed_range(self) -> None:
+        paths, commits = _oracle_range_lists(ROOT)
+        self.assertEqual(list(DEV_PATHS), paths)
+        self.assertEqual(list(REGISTERED_COMMITS), commits)
+        self.assertEqual(paths, git_registration_paths(ROOT))
+        self.assertEqual(commits, git_registration_commits(ROOT))
+
+    def test_archived_registration_passes_at_this_head(self) -> None:
+        registration = _archived_registration()
+        self.assertEqual(ARCHIVED_RANGE_NAME, registration["range"])
+        self.assertEqual(list(REGISTERED_COMMITS), registration["commits"])
+        self.assertEqual(list(DEV_PATHS), registration["paths"])
+        self.assertEqual([], registration_object_failures(ROOT, registration))
+
+    def test_altered_archived_lists_fail_with_their_own_reason(self) -> None:
+        cases: tuple[tuple[str, object, list[str]], ...] = (
+            ("commits", list(REGISTERED_COMMITS[1:]), ["commits"]),
+            ("commits", list(reversed(REGISTERED_COMMITS)), ["commits"]),
+            ("commits", [*REGISTERED_COMMITS, REGISTERED_COMMITS[0]], ["commits"]),
+            ("paths", list(DEV_PATHS[:2]), ["paths"]),
+            ("paths", list(reversed(DEV_PATHS)), ["paths"]),
+            ("range", REGISTRATION_EPOCH_RANGE, ["range"]),
+            ("range", "08962c3c7eaa353f76bd452d8aecaa25a962878f..origin/main", ["range"]),
+        )
+        for key, value, expected in cases:
+            with self.subTest(key=key, value=value):
+                registration = _archived_registration()
+                registration[key] = value
+                self.assertEqual(
+                    expected, registration_object_failures(ROOT, registration)
+                )
+
+    def test_a_later_state_commit_does_not_move_the_registration(self) -> None:
+        registration = _archived_registration()
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            later = _repo_with_a_later_state_commit(repo)
+            newest = subprocess.check_output(
+                ["git", "log", "-1", "--format=%H", "--", *DEV_PATHS],
+                cwd=repo,
+                text=True,
+            ).strip()
+            self.assertEqual(later, newest)
+            self.assertEqual(
+                (list(DEV_PATHS), list(REGISTERED_COMMITS)),
+                _oracle_range_lists(repo),
+            )
+            self.assertEqual([], registration_object_failures(repo, registration))
+            stale = dict(registration)
+            stale["commits"] = [later, *REGISTERED_COMMITS]
+            self.assertEqual(
+                ["commits"], registration_object_failures(repo, stale)
+            )
+
+
 _SCAN_RECORD = "reports/assurance/OCOR-DEV-REM-0066-RCCAD/OCOR-DEV-REM-0066.json"
 _SCAN_CITATION_KEY = "cycle5_p2_scans"
 _SCAN_CHECK_KEYS = (
