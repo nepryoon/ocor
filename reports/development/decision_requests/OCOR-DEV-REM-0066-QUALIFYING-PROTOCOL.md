@@ -1,6 +1,7 @@
 # OCOR-DEV-REM-0066-QUALIFYING-PROTOCOL
 
-Stato: `OPEN_PO_DECISION_REQUIRED`.
+Stato: `DECIDED_BY_PO`.
+Disposition: opzioni A1, B1, C1, D1, E1, F1 e G1 di `OCOR-DEV-REM-0066-QUALIFYING-PROTOCOL (2026-12-06)`, decise per conto del PO, modello `claude-fable-5-2`, effort max. Il file pubblicato a `5e304713bd1577ef594a214dc62b8110d7394a82` resta il testo delle opzioni, sha256 `dd61059e4aeb3ceede47f60039ca4199f0a1acb750c32ce3d2ee2985f62f29e7`, salvo questa riga di stato. Questo commit registra la decisione. Il testo delle opzioni non cambia. Questo branch non si integra. Claim invariati.
 
 Livello: normativo, perché l'opzione B1 cambia, per questa sola unità, una frase dell'opzione 1 di `EVIDENCE-INPUTS-B2-SIZE-CEILING (2026-12-02)`. Sette quesiti collegati, da A a G. Nessuna opzione si attua in questa pubblicazione. Nessun commit si aggiunge al branch `governed/ocor-dev-rem-0066-state-only-ci` prima della decisione. Non si rilega il manifesto, non si cita alcun blob, non si esegue il gate pre-campagna, non si chiede la revisione preventiva, non si avvia la campagna e non si chiede la verifica. Nessun nuovo `DEC-*`. Claim invariati: `E1=0`, `E2=0`, `Verified=0`, runtime `NOT_ESTABLISHED`, PoC e Production `NO-GO`.
 
