@@ -2175,102 +2175,150 @@ def _decide(
 _DISPOSITION_REL = "reports/assurance/OCOR-DEV-REM-0066-RCCAD/OCOR-DEV-REM-0066.json"
 
 
-def _disposition_rows(data: object) -> list[object]:
-    """Disposition rows at the top level or inside projection history.
+def _disposition_rows(data: object) -> list[object] | None:
+    """Disposition rows at the top level and inside the projection history.
 
     The current-cycle projection keeps the archived record under ``history``.
-    Reading both places keeps a ``NOT_CURRENT_HEAD`` row in force. It does not
-    drop rows and it does not add a new effect.
+    Reading both places keeps a ``NOT_CURRENT_HEAD`` row in force. ``None``
+    when the document is not an object, when ``history`` is not a list of
+    objects, or when a place of rows holds anything else than a list.
     """
     if not isinstance(data, dict):
-        return []
+        return None
+    holders: list[object] = [data]
+    if "history" in data:
+        history = data["history"]
+        if not isinstance(history, list):
+            return None
+        holders.extend(history)
     found: list[object] = []
-    top = data.get("unsealed_candidate_disposition")
-    if isinstance(top, list):
-        found.extend(top)
-    history = data.get("history")
-    if isinstance(history, list):
-        for item in history:
-            if not isinstance(item, dict):
-                continue
-            nested = item.get("unsealed_candidate_disposition")
-            if isinstance(nested, list):
-                found.extend(nested)
+    for holder in holders:
+        if not isinstance(holder, dict):
+            return None
+        if "unsealed_candidate_disposition" not in holder:
+            continue
+        rows = holder["unsealed_candidate_disposition"]
+        if not isinstance(rows, list):
+            return None
+        found.extend(rows)
     return found
 
 
-def _disposed_not_current(root: Path) -> set[str]:
+def _disposed_not_current(store: Store) -> set[str] | None:
     """Paths the unit record disposes as ``NOT_CURRENT_HEAD``.
 
-    Absent file, unreadable JSON, or no such rows: no paths. Callers then keep
-    the graph head.
+    A tree without the record disposes nothing. ``None`` is a record that is
+    there and cannot be read as the record: no bytes, a document ``_loads``
+    refuses, a root or a place of rows of another type, a row that is not an
+    object, an effect that is not a string, or a disposing row whose path is
+    not a non-empty string. The record is a presented input: it is not skipped.
     """
-    try:
-        raw = (root / _DISPOSITION_REL).read_bytes()
-    except OSError:
+    present, raw = store.read_present(_DISPOSITION_REL)
+    if not present:
         return set()
+    if not isinstance(raw, bytes):
+        return None
     try:
-        data = json.loads(raw.decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError):
-        return set()
+        data = _loads(raw)
+    except (UnicodeError, json.JSONDecodeError, ValueError):
+        return None
     rows = _disposition_rows(data)
-    if not rows:
-        return set()
+    if rows is None:
+        return None
     found: set[str] = set()
     for row in rows:
-        if not isinstance(row, dict) or row.get("effect") != "NOT_CURRENT_HEAD":
+        if not isinstance(row, dict):
+            return None
+        effect = row.get("effect")
+        if not isinstance(effect, str):
+            return None
+        if effect != "NOT_CURRENT_HEAD":
             continue
         rel = row.get("path")
-        if isinstance(rel, str) and rel:
-            found.add(rel)
+        if not isinstance(rel, str) or not rel:
+            return None
+        found.add(_posix_norm(rel))
     return found
 
 
 def _drift_identity(root: Path, task_id: str) -> str | None:
-    """Identity ``select_most_recent`` returns for one task. ``None`` if it cannot."""
+    """Identity of the record the drift selector names for one task, or ``None``.
+
+    The selector is the script of the same tree, run in this process. Whatever
+    stops it while it loads or answers names no identity, and so does an
+    answer of another type. The chosen record is read with ``_loads``: its
+    ``record_id`` when that is a non-empty string, else its ``commit``. A
+    field of another type names no identity.
+    """
     script = root / "scripts" / "validate_evidence_input_drift.py"
-    spec = importlib.util.spec_from_file_location("_rem0066_cycle6_drift_heads", script)
-    if spec is None or spec.loader is None:
-        return None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    records = module.discover_records(root / "reports" / "evidence")
-    paths = records.get(task_id)
-    if not paths:
+    try:
+        spec = importlib.util.spec_from_file_location("_rem0066_drift_selector", script)
+        if spec is None or spec.loader is None:
+            return None
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        records = module.discover_records(root / "reports" / "evidence")
+        paths = records.get(task_id) if isinstance(records, dict) else None
+        if not isinstance(paths, list) or not paths:
+            return None
+        chosen = module.select_most_recent(paths)
+        if not isinstance(chosen, Path):
+            return None
+        raw = chosen.read_bytes()
+    except (Exception, SystemExit):
+        # The selector is another program. Any way it stops is the same answer.
         return None
     try:
-        chosen = module.select_most_recent(paths)
-        payload = json.loads(Path(chosen).read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError, ValueError):
+        payload = _loads(raw)
+    except (UnicodeError, json.JSONDecodeError, ValueError):
         return None
-    ident = payload.get("record_id") or payload.get("commit")
-    if isinstance(ident, str) and ident:
-        return ident
+    if not isinstance(payload, dict):
+        return None
+    for key in ("record_id", "commit"):
+        if key not in payload:
+            continue
+        value = payload[key]
+        if not isinstance(value, str):
+            return None
+        if value:
+            return value
     return None
 
 
-def _align_disposed_heads(root: Path, records: Sequence[Rec], heads: Mapping[str, str]) -> dict[str, str]:
-    """When the graph head is disposed ``NOT_CURRENT_HEAD``, use the drift head.
+def _align_disposed_heads(
+    store: Store, records: Sequence[Rec], heads: Mapping[str, str]
+) -> tuple[dict[str, str], list[dict[str, str]]]:
+    """Heads after the disposition of the unit record, and the findings of that reading.
 
-    The drift selector is not consulted for any other head. A disposed path
-    whose drift identity cannot be read keeps the graph head.
+    A head the record disposes as ``NOT_CURRENT_HEAD`` gives way to the head
+    the drift selector names. The selector is not consulted for any other
+    head. A record that cannot be read is ``UNREADABLE_JSON`` on ``UNSCOPED``.
+    A disposed head whose task has no drift identity, or whose drift identity
+    is disposed too, is ``NOT_CURRENT_HEAD`` on that task. With a finding
+    there are no heads.
     """
-    disposed = _disposed_not_current(root)
+    disposed = _disposed_not_current(store)
+    if disposed is None:
+        return {}, [_finding("UNSCOPED", "UNREADABLE_JSON", "E1")]
     if not disposed:
-        return dict(heads)
+        return dict(heads), []
     by_identity: dict[str, str] = {}
     for record in records:
         if isinstance(record.record_id, str) and record.record_id:
             by_identity.setdefault(record.record_id, record.path)
     aligned = dict(heads)
-    for task_id, head in heads.items():
-        path = by_identity.get(head)
-        if path not in disposed:
+    findings: list[dict[str, str]] = []
+    for task_id in sorted(heads):
+        if by_identity.get(heads[task_id]) not in disposed:
             continue
-        replacement = _drift_identity(root, task_id)
-        if replacement is not None:
-            aligned[task_id] = replacement
-    return aligned
+        replacement = _drift_identity(store.root, task_id)
+        if replacement is None or by_identity.get(replacement) in disposed:
+            findings.append(_finding(task_id, "NOT_CURRENT_HEAD", "E1"))
+            continue
+        aligned[task_id] = replacement
+    if findings:
+        return {}, _dedupe(findings)
+    return aligned, []
 
 
 def evaluate(store: Store, entry: str, focus: str | None, manifest_path: str | None) -> tuple[str, list[dict[str, str]], dict[str, str]]:
@@ -2308,7 +2356,9 @@ def evaluate(store: Store, entry: str, focus: str | None, manifest_path: str | N
         and store._memory is None
         and store.commit is None
     ):
-        heads = _align_disposed_heads(store.root, snapshot.records, heads)
+        heads, findings = _align_disposed_heads(store, snapshot.records, heads)
+        if findings:
+            status = "FAIL"
     return status, findings, heads
 
 
