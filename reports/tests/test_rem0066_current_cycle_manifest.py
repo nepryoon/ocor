@@ -478,13 +478,55 @@ class ProjectionTests(unittest.TestCase):
         spec.loader.exec_module(module)
         self.assertEqual([], module.projection_failures(ROOT))
         manifest = json.loads((ROOT / MANIFEST_REL).read_text(encoding="utf-8"))
-        self.assertIsNone(manifest["cell_scan"])
-        self.assertIsNone(manifest["path_scan"])
-        self.assertIsNone(manifest["review"])
-        self.assertIsNone(manifest["pre_campaign_gate"])
-        self.assertIsNone(manifest["full_campaign"])
-        self.assertIsNone(manifest["distinct_check"])
-        self.assertIsNone(manifest["roles_scan"])
+        archive = json.loads((ROOT / HISTORICAL_REL).read_text(encoding="utf-8"))
+        self.assertEqual(manifest, archive["current"])
+        self.assertEqual(2, len(archive["history"]))
+        previous = archive["history"][-1]
+        self.assertEqual(manifest["qualifying_commit"], previous["qualifying_commit"])
+        self.assertEqual(manifest["cycle_id"], previous["cycle_id"])
+        for key in (
+            "cell_scan",
+            "path_scan",
+            "review",
+            "roles_scan",
+            "pre_campaign_gate",
+            "full_campaign",
+            "distinct_check",
+        ):
+            self.assertIsNone(previous[key])
+        decisions = {
+            "cell_scan": "SELF-CHECK-CELL-SCAN (2026-11-09)",
+            "path_scan": "SELF-CHECK-PATH-INVENTORY (2026-11-09)",
+        }
+        for key, decision in decisions.items():
+            scan = manifest[key]
+            self.assertIsInstance(scan, dict)
+            self.assertEqual(manifest["qualifying_commit"], scan["scanned_head"])
+            digest = scan["stdout_sha256"]
+            raw = (ROOT / ARTEFACT_DIR / f"{digest}.json").read_bytes()
+            self.assertEqual(digest, hashlib.sha256(raw).hexdigest())
+            blob = json.loads(raw)
+            self.assertEqual(manifest["qualifying_commit"], blob["scanned_head"])
+            self.assertEqual("PASS", blob["status"])
+            self.assertEqual([], blob["errors"])
+            self.assertEqual(decision, blob["decision"])
+        for key in (
+            "review",
+            "roles_scan",
+            "pre_campaign_gate",
+            "full_campaign",
+            "distinct_check",
+        ):
+            self.assertIsNone(manifest[key])
+        cell = _run_scanner(ROOT, "cell", MANIFEST_REL, None)
+        path = _run_scanner(ROOT, "path", MANIFEST_REL, None)
+        roles = _run_scanner(ROOT, "roles", MANIFEST_REL, None)
+        self.assertEqual({"code": None, "status": "PASS"}, {"code": cell["code"], "status": cell["status"]})
+        self.assertEqual(0, cell["exit"])
+        self.assertEqual({"code": None, "status": "PASS"}, {"code": path["code"], "status": path["status"]})
+        self.assertEqual(0, path["exit"])
+        self.assertEqual({"code": None, "status": "NOT_READY"}, {"code": roles["code"], "status": roles["status"]})
+        self.assertEqual(2, roles["exit"])
 
     def test_projection_fails_when_the_manifest_differs(self) -> None:
         import importlib.util
