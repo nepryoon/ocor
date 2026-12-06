@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import sys
 from collections import Counter, defaultdict, deque
+from collections.abc import Collection
 from pathlib import Path
 from typing import Any
 
@@ -127,6 +128,23 @@ def markdown_fallback(paths: list[Path]) -> tuple[bool, str]:
         if "\t" in text:
             problems.append(f"{path.name}: tab character")
     return not problems, "; ".join(problems) or "H1, whitespace, tab and fence checks"
+
+
+def rem0066_extension_allowed(path: str, extension_paths: Collection[str], root: Path = ROOT) -> bool:
+    """A literal entry, or a file the OCOR-DEV-REM-0066 cycle cites.
+
+    Option B1 of OCOR-DEV-REM-0066-QUALIFYING-PROTOCOL (2026-12-06). The typed
+    rule admits no path by directory: the file must be cited, intact and
+    within the ceiling. The reads are in scripts/rem0066_cycle_projection.py.
+    """
+    if path in extension_paths:
+        return True
+    scripts = Path(__file__).resolve().parent
+    if str(scripts) not in sys.path:
+        sys.path.insert(0, str(scripts))
+    from rem0066_cycle_projection import artefact_refusal
+
+    return artefact_refusal(root, path) is None
 
 
 def main() -> int:
@@ -2205,6 +2223,11 @@ def main() -> int:
         "scripts/rem0066_legacy_scan_cell.py",
         "scripts/rem0066_legacy_scan_path.py",
         "scripts/rem0066_legacy_scan_roles.py",
+        # OCOR-DEV-REM-0066-QUALIFYING-PROTOCOL (2026-12-06), options A1 and
+        # B1. These two fixed paths only. A new file of the artefact directory
+        # is admitted by rem0066_extension_allowed, never by a literal entry.
+        "reports/assurance/OCOR-DEV-REM-0066-RCCAD/scan_source.json",
+        "scripts/rem0066_scan_produce.py",
         # REM-0063-CI-ARGV-LAUNCHER (2026-11-20) option 1: regression-only
         # requalification after the counted campaign launcher. OCOR-DEV-0005,
         # 0050 and 0082 are the standing allowlist amendment.
@@ -2231,7 +2254,9 @@ def main() -> int:
     }
     def allowed(path: str) -> bool:
         planning = path in planning_paths
-        return planning or (args.authorized_extension and path in extension_paths)
+        return planning or (
+            args.authorized_extension and rem0066_extension_allowed(path, extension_paths)
+        )
     unauthorized = sorted(path for path in set(changed + untracked) if not allowed(path))
     v.check("authorized planning-only diff", not unauthorized, unauthorized)
 
