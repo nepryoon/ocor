@@ -1,18 +1,27 @@
-"""Oracle and red probes for the REM-0066 current-cycle manifest.
+"""Oracle and probes for the OCOR-DEV-REM-0066 current cycle.
 
-The oracle uses the standard library and does not import the scanners.
-Scanner probes are red until the scanners implement this contract.
+The oracle uses the standard library. It imports neither the producer, the
+scanners, the projection check nor the plan validator. It reads the bytes of
+a fixture directory or of Git and computes digests, kinds, subjects and
+transitions itself. The scripts are exercised through their command lines
+and, for the generated product, through the helper the scanners import.
 """
 
 from __future__ import annotations
 
+import ast
 import hashlib
+import importlib.util
 import json
+import os
 import re
+import stat
 import subprocess
 import sys
 import tempfile
 import unittest
+from collections.abc import Callable, Iterator
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -20,15 +29,290 @@ ROOT = Path(__file__).resolve().parents[2]
 MANIFEST_REL = "reports/assurance/OCOR-DEV-REM-0066-RCCAD/current_cycle.json"
 HISTORICAL_REL = "reports/assurance/OCOR-DEV-REM-0066-RCCAD/OCOR-DEV-REM-0066.json"
 ARTEFACT_DIR = "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts"
+SOURCE_REL = "reports/assurance/OCOR-DEV-REM-0066-RCCAD/scan_source.json"
 SCANNERS = {
     "cell": "scripts/rem0066_scan_cell.py",
     "path": "scripts/rem0066_scan_path.py",
     "roles": "scripts/rem0066_scan_roles.py",
 }
+HELPER = "scripts/rem0066_current_cycle.py"
+PRODUCER = "scripts/rem0066_scan_produce.py"
+PROJECTION = "scripts/rem0066_cycle_projection.py"
+INPUT_CHECK = "scripts/check_execution_commit_inputs.py"
+LAUNCHER = "scripts/run_local_lane_campaign.py"
 SHA40 = re.compile(r"(?<![0-9a-fA-F])[0-9a-fA-F]{40}(?![0-9a-fA-F])")
+HEX = "0123456789abcdef"
+CEILING = 2097152
+DEPTH_LIMIT = 32
 Q = "a" * 40
 OLD = "b" * 40
-BLOB = "c" * 64
+SECOND_Q = "0123456789abcdef0123456789abcdef01234567"
+ROLE_STEPS = (
+    "cell_scan",
+    "path_scan",
+    "pre_campaign_gate",
+    "review",
+    "route_proofs",
+    "full_campaign",
+    "distinct_check",
+)
+STEP_KEYS: dict[str, frozenset[str]] = {
+    "cell_scan": frozenset({"scanned_head", "stdout_sha256"}),
+    "path_scan": frozenset({"scanned_head", "stdout_sha256"}),
+    "pre_campaign_gate": frozenset({"head", "raw_sha256"}),
+    "review": frozenset({"reviewed_head", "outcome_sha256", "receipt_sha256"}),
+    "route_proofs": frozenset({"head", "proof_sha256"}),
+    "full_campaign": frozenset({"head", "result_sha256", "attachments"}),
+    "distinct_check": frozenset({"head", "result_sha256", "attachments"}),
+    "roles_scan": frozenset({"scanned_head", "stdout_sha256"}),
+    "verification": frozenset({"verified_head", "verdict_sha256", "receipt_sha256"}),
+}
+STEP_HEAD = {
+    "cell_scan": "scanned_head",
+    "path_scan": "scanned_head",
+    "pre_campaign_gate": "head",
+    "review": "reviewed_head",
+    "route_proofs": "head",
+    "full_campaign": "head",
+    "distinct_check": "head",
+    "roles_scan": "scanned_head",
+    "verification": "verified_head",
+}
+STEP_DIGEST = {
+    "cell_scan": "stdout_sha256",
+    "path_scan": "stdout_sha256",
+    "pre_campaign_gate": "raw_sha256",
+    "review": "receipt_sha256",
+    "route_proofs": "proof_sha256",
+    "full_campaign": "result_sha256",
+    "distinct_check": "result_sha256",
+    "roles_scan": "stdout_sha256",
+    "verification": "receipt_sha256",
+}
+HEAD_CODE = {
+    "cell_scan": "ARTEFACT_SUBJECT_MISMATCH",
+    "path_scan": "ARTEFACT_SUBJECT_MISMATCH",
+    "pre_campaign_gate": "REVIEWED_HEAD_MISMATCH",
+    "review": "REVIEWED_HEAD_MISMATCH",
+    "route_proofs": "REVIEWED_HEAD_MISMATCH",
+    "full_campaign": "REVIEWED_HEAD_MISMATCH",
+    "distinct_check": "REVIEWED_HEAD_MISMATCH",
+}
+CORE_KEYS = frozenset(
+    {
+        "qualifying_commit",
+        "cycle_id",
+        "cell_scan",
+        "path_scan",
+        "pre_campaign_gate",
+        "review",
+        "full_campaign",
+        "distinct_check",
+        "roles_scan",
+    }
+)
+KNOWN_KEYS = CORE_KEYS | {"route_proofs", "verification"}
+CAMPAIGN_JUNIT = "runtime_junit_post_approval.xml"
+LANE_FILES = (
+    CAMPAIGN_JUNIT,
+    "lane_spec.json",
+    "bootstrap.log",
+    "kubernetes-runtime.log",
+    "kind-teardown-observations.json",
+)
+REQUIRED_ATTACHMENTS = frozenset(
+    {(lane, name) for lane in (1, 2, 3, 4) for name in LANE_FILES} | {(0, CAMPAIGN_JUNIT)}
+)
+DECISIONS = {
+    "cell_scan": "SELF-CHECK-CELL-SCAN (2026-11-09)",
+    "path_scan": "SELF-CHECK-PATH-INVENTORY (2026-11-09)",
+}
+CELL_KEYS = frozenset(
+    {
+        "cells",
+        "cited_tests",
+        "collect_exit",
+        "counts",
+        "decision",
+        "errors",
+        "kind",
+        "rows",
+        "scanned_head",
+        "status",
+    }
+)
+PATH_KEYS = frozenset(
+    {
+        "change_set_files",
+        "commit",
+        "decision",
+        "errors",
+        "files_with_rows",
+        "files_without_rows",
+        "functions_examined",
+        "inputs",
+        "kind",
+        "rows",
+        "scanned_head",
+        "status",
+    }
+)
+RECEIPT_KEYS = frozenset(
+    {
+        "kind",
+        "head_sha",
+        "request_id",
+        "outcome_sha256",
+        "verdict",
+        "findings",
+        "blocking_dispositions",
+        "reviewer",
+        "implementers",
+        "verifier_excluded_providers",
+        "roles_decision",
+        "declared_exception",
+    }
+)
+VERIFICATION_KEYS = frozenset(
+    {"kind", "head_sha", "verdict_id", "verdict_sha256", "verifier", "result", "findings"}
+)
+ROUTE_KEYS = frozenset({"kind", "head", "probe_base", "probe_base_files", "pull_requests"})
+PULL_KEYS = frozenset({"number", "head", "changed_files", "observed_route", "runs"})
+RUN_KEYS = frozenset({"id", "workflow", "conclusion", "duration_seconds", "jobs"})
+JOB_KEYS = frozenset({"name", "conclusion"})
+CHECK_KEYS = frozenset(
+    {
+        "boundary_digests",
+        "complete_normative_records",
+        "finite_numbers",
+        "processes_and_resources",
+        "strict_decoding",
+        "types_before_conversions",
+    }
+)
+REREAD_KEYS = ("strict_decoding", "types_before_conversions", "finite_numbers")
+ROW_KEYS = ("file", "function", "paths", "tests", "checks", "rereads_stored_data")
+ROW_OPTIONAL = frozenset({"text_form", "oracle"})
+STATE_FILES = (
+    "reports/development/EXECUTION_STATE.json",
+    "reports/development/ITERATION_LOG.md",
+    "reports/development/MODEL_HANDOFF.json",
+    "reports/development/TERMINAL_BLOCKED_REPORT.json",
+)
+PHOTOGRAPH = (
+    "c6d3d8e1a7ac6b92a5a2d4ec22d492d409f8a78a0c49b75327cb35a3b4aae53b",
+    "4c5a9b17e9add4dacaa30404b691ed42ef69f699d54bb45f858f05f2dbf7f756",
+)
+
+
+# --- small standard-library helpers of the oracle ---------------------------
+
+
+def canonical(value: Any) -> bytes:
+    return (json.dumps(value, indent=2, sort_keys=True) + "\n").encode("utf-8")
+
+
+def sha256(raw: bytes) -> str:
+    return hashlib.sha256(raw).hexdigest()
+
+
+def _is_hex(value: Any, length: int) -> bool:
+    return isinstance(value, str) and len(value) == length and all(c in HEX for c in value)
+
+
+def _is_int(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _count(value: Any) -> bool:
+    return _is_int(value) and value >= 0
+
+
+def _text(value: Any) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _refuse_constant(token: str) -> Any:
+    raise ValueError(f"constant {token}")
+
+
+def _finite_float(token: str) -> float:
+    value = float(token)
+    if value != value or value in (float("inf"), float("-inf")):
+        raise ValueError(f"number {token}")
+    return value
+
+
+def _unique_pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate key {key!r}")
+        result[key] = value
+    return result
+
+
+def strict_json(raw: bytes) -> Any:
+    """Strict UTF-8 JSON: finite numbers, unique keys, no lone surrogate, bounded nesting."""
+    try:
+        value = json.loads(
+            raw.decode("utf-8"),
+            parse_constant=_refuse_constant,
+            parse_float=_finite_float,
+            object_pairs_hook=_unique_pairs,
+        )
+    except RecursionError as exc:
+        raise ValueError("nesting") from exc
+    pending: list[tuple[Any, int]] = [(value, 1)]
+    while pending:
+        item, containers = pending.pop()
+        if isinstance(item, str):
+            try:
+                item.encode("utf-8")
+            except UnicodeEncodeError as exc:
+                raise ValueError("lone surrogate") from exc
+            continue
+        if not isinstance(item, (dict, list)):
+            continue
+        if containers > DEPTH_LIMIT:
+            raise ValueError("nesting")
+        children = [*item.keys(), *item.values()] if isinstance(item, dict) else item
+        pending.extend((child, containers + 1) for child in children)
+    return value
+
+
+def _regular_bytes(root: Path, relative: str) -> bytes | None:
+    """Bytes of a regular file inside root and within the ceiling, else None."""
+    path = root / relative
+    try:
+        info = os.lstat(path)
+    except OSError:
+        return None
+    if not stat.S_ISREG(info.st_mode) or info.st_size > CEILING:
+        return None
+    if not os.path.realpath(path).startswith(os.path.realpath(root) + os.sep):
+        return None
+    try:
+        return path.read_bytes()
+    except OSError:
+        return None
+
+
+# --- oracle of the three scanners ---------------------------------------------
+
+
+@dataclass(frozen=True)
+class Probe:
+    """One switch for each property a mutation probe removes."""
+
+    digest: bool = True
+    subject: bool = True
+    outcome: bool = True
+    path: bool = True
+    precedence: bool = True
+
+
+FULL = Probe()
 PASS = {"status": "PASS", "code": None}
 NOT_READY = {"status": "NOT_READY", "code": None}
 
@@ -45,227 +329,1453 @@ def expected_exit(result: dict[str, Any]) -> int:
     return 1
 
 
-def manifest(**overrides: Any) -> dict[str, Any]:
-    base: dict[str, Any] = {
-        "cell_scan": {"scanned_head": Q, "stdout_sha256": BLOB},
-        "cycle_id": "redesign-1",
-        "distinct_check": {"head": Q},
-        "full_campaign": {"head": Q},
-        "path_scan": {"scanned_head": Q, "stdout_sha256": BLOB},
-        "pre_campaign_gate": {"head": Q},
-        "qualifying_commit": Q,
-        "review": {"outcome_sha256": BLOB, "reviewed_head": Q},
-        "roles_scan": None,
-    }
-    base.update(overrides)
-    return base
+def _cited_bytes(root: Path, cited: Any, extension: str, probe: Probe) -> tuple[str | None, bytes]:
+    if isinstance(cited, str) and ("/home/" in cited or "/tmp/" in cited):
+        return "ARTEFACT_ABSENT", b""
+    if not _is_hex(cited, 64):
+        return "ARTEFACT_ABSENT", b""
+    raw = _regular_bytes(root, f"{ARTEFACT_DIR}/{cited}.{extension}")
+    if raw is None:
+        return "ARTEFACT_ABSENT", b""
+    if probe.digest and sha256(raw) != cited:
+        return "ARTEFACT_DIGEST_MISMATCH", b""
+    return None, raw
+
+
+def _object(raw: bytes) -> dict[str, Any] | None:
+    try:
+        value = strict_json(raw)
+    except ValueError:
+        return None
+    return value if isinstance(value, dict) else None
+
+
+def _scan_report_code(kind: str, raw: bytes, commit: str, probe: Probe) -> str | None:
+    blob = _object(raw)
+    keys = CELL_KEYS if kind == "cell_scan" else PATH_KEYS
+    if blob is None or set(blob) != keys or blob["kind"] != kind:
+        return "ARTEFACT_KIND_MISMATCH"
+    errors = blob["errors"]
+    typed = (
+        isinstance(blob["scanned_head"], str)
+        and isinstance(blob["status"], str)
+        and blob["decision"] == DECISIONS[kind]
+        and isinstance(errors, list)
+        and all(isinstance(item, str) for item in errors)
+        and _count(blob["rows"])
+    )
+    if typed and kind == "cell_scan":
+        counts = blob["counts"]
+        typed = (
+            _count(blob["cells"])
+            and _count(blob["cited_tests"])
+            and (blob["collect_exit"] is None or _is_int(blob["collect_exit"]))
+            and isinstance(counts, dict)
+            and set(counts) == {"PASS", "FIXED", "N/A"}
+            and all(_count(item) for item in counts.values())
+        )
+    elif typed:
+        inputs = blob["inputs"]
+        typed = (
+            isinstance(blob["commit"], str)
+            and all(
+                _count(blob[key])
+                for key in (
+                    "change_set_files",
+                    "files_with_rows",
+                    "files_without_rows",
+                    "functions_examined",
+                )
+            )
+            and isinstance(inputs, dict)
+            and all(
+                _is_hex(value, 40 if key == "inputs_tree" else 64)
+                for key, value in inputs.items()
+            )
+        )
+    if not typed:
+        return "ARTEFACT_KIND_MISMATCH"
+    if probe.subject and blob["scanned_head"] != commit:
+        return "ARTEFACT_SUBJECT_MISMATCH"
+    if probe.subject and kind == "path_scan" and blob["commit"] != commit:
+        return "ARTEFACT_SUBJECT_MISMATCH"
+    if blob["status"] != "PASS" or errors:
+        return "ARTEFACT_RESULT_NOT_PASS"
+    if kind == "cell_scan" and blob["collect_exit"] != 0:
+        return "ARTEFACT_RESULT_NOT_PASS"
+    if kind == "path_scan":
+        inputs = blob["inputs"]
+        if "inputs_tree" not in inputs or len(inputs) < 2:
+            return "ARTEFACT_RESULT_NOT_PASS"
+    return None
+
+
+def _gate_code(raw: bytes, commit: str, probe: Probe) -> str | None:
+    blob = _object(raw)
+    if blob is None:
+        return "ARTEFACT_KIND_MISMATCH"
+    steps = blob.get("steps")
+    failed = blob.get("failed_steps")
+    typed = (
+        isinstance(blob.get("head"), str)
+        and isinstance(blob.get("status"), str)
+        and isinstance(failed, list)
+        and isinstance(steps, list)
+        and bool(steps)
+        and all(
+            isinstance(step, dict) and _text(step.get("name")) and isinstance(step.get("status"), str)
+            for step in steps
+        )
+    )
+    if not typed:
+        return "ARTEFACT_KIND_MISMATCH"
+    assert isinstance(steps, list)
+    if probe.subject and blob["head"] != commit:
+        return "ARTEFACT_SUBJECT_MISMATCH"
+    if blob["status"] != "PASS" or failed or any(step["status"] != "PASS" for step in steps):
+        return "ARTEFACT_RESULT_NOT_PASS"
+    return None
+
+
+def _agent(value: Any, keys: set[str]) -> bool:
+    return isinstance(value, dict) and set(value) == keys and all(_text(item) for item in value.values())
+
+
+def _receipt_typed(blob: dict[str, Any]) -> bool:
+    if set(blob) != RECEIPT_KEYS or blob["kind"] != "review_receipt":
+        return False
+    findings = blob["findings"]
+    dispositions = blob["blocking_dispositions"]
+    implementers = blob["implementers"]
+    excluded = blob["verifier_excluded_providers"]
+    if not (
+        isinstance(blob["head_sha"], str)
+        and _text(blob["request_id"])
+        and _is_hex(blob["outcome_sha256"], 64)
+        and blob["verdict"] in ("NO_BLOCKING_FINDINGS", "BLOCKING_FINDINGS")
+        and isinstance(findings, dict)
+        and set(findings) == {"blocking", "advisory"}
+        and all(_count(item) for item in findings.values())
+        and isinstance(dispositions, list)
+        and all(_text(item) for item in dispositions)
+        and _agent(blob["reviewer"], {"agent", "model", "effort", "provider"})
+        and isinstance(implementers, list)
+        and bool(implementers)
+        and all(_agent(item, {"agent", "model", "provider"}) for item in implementers)
+        and isinstance(excluded, list)
+        and all(_text(item) for item in excluded)
+        and _text(blob["roles_decision"])
+        and _text(blob["declared_exception"])
+    ):
+        return False
+    if len(dispositions) != findings["blocking"]:
+        return False
+    return (blob["verdict"] == "BLOCKING_FINDINGS") == (findings["blocking"] > 0)
+
+
+def _provider(value: str) -> str:
+    return value.strip().casefold()
+
+
+def _receipt_code(raw: bytes, commit: str, review: dict[str, Any], probe: Probe) -> str | None:
+    blob = _object(raw)
+    if blob is None or not _receipt_typed(blob):
+        return "ARTEFACT_KIND_MISMATCH"
+    if probe.subject and (blob["head_sha"] != commit or commit[:12] not in blob["request_id"]):
+        return "ARTEFACT_SUBJECT_MISMATCH"
+    if probe.outcome and blob["outcome_sha256"] != review["outcome_sha256"]:
+        return "OUTCOME_MISMATCH"
+    implementers = {_provider(item["provider"]) for item in blob["implementers"]}
+    excluded = {_provider(item) for item in blob["verifier_excluded_providers"]}
+    if _provider(blob["reviewer"]["provider"]) in implementers or not implementers <= excluded:
+        return "ARTEFACT_RESULT_NOT_PASS"
+    return None
+
+
+def _routes_typed(blob: dict[str, Any]) -> bool:
+    if set(blob) != ROUTE_KEYS or blob["kind"] != "route_proofs":
+        return False
+    files = blob["probe_base_files"]
+    pulls = blob["pull_requests"]
+    if not (
+        isinstance(blob["head"], str)
+        and _is_hex(blob["probe_base"], 40)
+        and isinstance(files, list)
+        and bool(files)
+        and all(_text(item) for item in files)
+        and isinstance(pulls, list)
+    ):
+        return False
+    for pull in pulls:
+        if not isinstance(pull, dict) or set(pull) != PULL_KEYS:
+            return False
+        changed = pull["changed_files"]
+        runs = pull["runs"]
+        if not (
+            _is_int(pull["number"])
+            and pull["number"] > 0
+            and _is_hex(pull["head"], 40)
+            and isinstance(changed, list)
+            and bool(changed)
+            and all(_text(item) for item in changed)
+            and isinstance(pull["observed_route"], str)
+            and isinstance(runs, list)
+            and bool(runs)
+        ):
+            return False
+        for run in runs:
+            if not isinstance(run, dict) or set(run) != RUN_KEYS:
+                return False
+            jobs = run["jobs"]
+            duration = run["duration_seconds"]
+            if not (
+                _is_int(run["id"])
+                and run["id"] > 0
+                and _text(run["workflow"])
+                and isinstance(run["conclusion"], str)
+                and isinstance(duration, (int, float))
+                and not isinstance(duration, bool)
+                and duration >= 0
+                and isinstance(jobs, list)
+                and bool(jobs)
+                and all(
+                    isinstance(job, dict)
+                    and set(job) == JOB_KEYS
+                    and _text(job["name"])
+                    and isinstance(job["conclusion"], str)
+                    for job in jobs
+                )
+            ):
+                return False
+    return True
+
+
+def _routes_code(raw: bytes, commit: str, probe: Probe) -> str | None:
+    blob = _object(raw)
+    if blob is None or not _routes_typed(blob):
+        return "ARTEFACT_KIND_MISMATCH"
+    if probe.subject and blob["head"] != commit:
+        return "ARTEFACT_SUBJECT_MISMATCH"
+    pulls = blob["pull_requests"]
+    routes = sorted(pull["observed_route"] for pull in pulls)
+    numbers = {pull["number"] for pull in pulls}
+    succeeded = all(run["conclusion"] == "success" for pull in pulls for run in pull["runs"])
+    if routes != ["full", "state_only"] or len(numbers) != 2 or not succeeded:
+        return "ARTEFACT_RESULT_NOT_PASS"
+    return None
+
+
+def _campaign_typed(blob: dict[str, Any], full: bool) -> bool:
+    counts = blob.get("counts")
+    union = blob.get("union")
+    teardown = blob.get("teardown")
+    if not (
+        isinstance(blob.get("head"), str)
+        and isinstance(blob.get("status"), str)
+        and isinstance(blob.get("mode"), str)
+        and _is_int(blob.get("lanes_admitted"))
+        and _is_int(blob.get("lanes_run"))
+        and isinstance(blob.get("selection_scope"), str)
+        and isinstance(blob.get("qualifying_scope"), bool)
+        and isinstance(counts, dict)
+        and all(_count(counts.get(key)) for key in ("tests", "skipped", "errors", "failures"))
+        and isinstance(union, dict)
+        and _count(union.get("collected"))
+        and _count(union.get("executed"))
+        and all(isinstance(union.get(key), list) for key in ("missing", "duplicated", "unexpected"))
+        and isinstance(teardown, list)
+        and all(
+            isinstance(item, dict) and _is_int(item.get("lane")) and isinstance(item.get("status"), str)
+            for item in teardown
+        )
+    ):
+        return False
+    scope = ("FULL_SUITE", True) if full else ("EXPLICIT_NON_QUALIFYING", False)
+    return (blob["selection_scope"], blob["qualifying_scope"]) == scope
+
+
+def _campaign_code(name: str, raw: bytes, commit: str, probe: Probe) -> str | None:
+    blob = _object(raw)
+    if blob is None or not _campaign_typed(blob, name == "full_campaign"):
+        return "ARTEFACT_KIND_MISMATCH"
+    if probe.subject and blob["head"] != commit:
+        return "ARTEFACT_SUBJECT_MISMATCH"
+    counts, union, teardown = blob["counts"], blob["union"], blob["teardown"]
+    passed = (
+        blob["status"] == "PASS"
+        and blob["mode"] == "FOUR_LANE"
+        and blob["lanes_admitted"] == 4
+        and blob["lanes_run"] == 4
+        and counts["tests"] > 0
+        and counts["skipped"] == 0
+        and counts["errors"] == 0
+        and counts["failures"] == 0
+        and not union["missing"]
+        and not union["duplicated"]
+        and not union["unexpected"]
+        and union["collected"] == union["executed"] == counts["tests"]
+        and sorted(item["lane"] for item in teardown) == [1, 2, 3, 4]
+        and all(item["status"] == "PASS" for item in teardown)
+    )
+    return None if passed else "ARTEFACT_RESULT_NOT_PASS"
+
+
+def _attachments_code(entries: list[Any], root: Path, probe: Probe) -> str | None:
+    seen: set[tuple[int, str]] = set()
+    for entry in entries:
+        if not isinstance(entry, dict) or set(entry) != {"lane", "name", "sha256"}:
+            return "ARTEFACT_KIND_MISMATCH"
+        lane, name = entry["lane"], entry["name"]
+        if not _is_int(lane) or not isinstance(name, str):
+            return "ARTEFACT_KIND_MISMATCH"
+        if (lane, name) not in REQUIRED_ATTACHMENTS or (lane, name) in seen:
+            return "ARTEFACT_KIND_MISMATCH"
+        seen.add((lane, name))
+        code, _ = _cited_bytes(root, entry["sha256"], name.rsplit(".", 1)[-1], probe)
+        if code is not None:
+            return code
+    return None if seen == REQUIRED_ATTACHMENTS else "ARTEFACT_ABSENT"
+
+
+def _step_code(
+    name: str,
+    step: Any,
+    commit: str,
+    root: Path,
+    outcome: str | None,
+    probe: Probe,
+) -> str | None:
+    """Head first, then the byte checks of the same step."""
+    if not isinstance(step, dict) or set(step) != STEP_KEYS[name]:
+        return HEAD_CODE[name]
+    if step[STEP_HEAD[name]] != commit:
+        return HEAD_CODE[name]
+    cited = step[STEP_DIGEST[name]]
+    if name == "review":
+        if not _is_hex(step["outcome_sha256"], 64) or not _is_hex(cited, 64):
+            return "ARTEFACT_ABSENT"
+        if probe.outcome and outcome != f"{ARTEFACT_DIR}/{cited}.json":
+            return "OUTCOME_MISMATCH"
+        raw = _regular_bytes(root, f"{ARTEFACT_DIR}/{cited}.json")
+        if raw is None:
+            return "ARTEFACT_ABSENT"
+        if probe.digest and sha256(raw) != cited:
+            return "OUTCOME_MISMATCH"
+        return _receipt_code(raw, commit, step, probe)
+    if name in ("full_campaign", "distinct_check") and not isinstance(step["attachments"], list):
+        return HEAD_CODE[name]
+    code, raw = _cited_bytes(root, cited, "json", probe)
+    if code is not None:
+        return code
+    if name in ("cell_scan", "path_scan"):
+        return _scan_report_code(name, raw, commit, probe)
+    if name == "pre_campaign_gate":
+        return _gate_code(raw, commit, probe)
+    if name == "route_proofs":
+        return _routes_code(raw, commit, probe)
+    code = _campaign_code(name, raw, commit, probe)
+    if code is not None:
+        return code
+    return _attachments_code(step["attachments"], root, probe)
 
 
 def oracle(
     kind: str,
-    manifest_path: str,
-    document: dict[str, Any] | None,
-    blobs: dict[str, Any],
-    *,
-    refuse_path: bool = True,
-    check_reviewed_head: bool = True,
-    check_blob_subject: bool = True,
+    root: Path,
+    manifest_rel: str,
+    outcome: str | None = None,
+    probe: Probe = FULL,
 ) -> dict[str, Any]:
-    """Reference selection for one scanner invocation."""
-    if refuse_path and manifest_path != MANIFEST_REL:
-        return fail("HISTORICAL_CYCLE_REJECTED")
-    if not isinstance(document, dict):
-        return fail("CYCLE_ID_ABSENT")
-    cycle_id = document.get("cycle_id")
-    if not isinstance(cycle_id, str) or not cycle_id.strip():
-        return fail("CYCLE_ID_ABSENT")
+    """Reference result of one scanner invocation on a directory."""
+
+    def result(base: dict[str, Any], commit: str | None, missing: list[str], checked: list[str]) -> dict[str, Any]:
+        payload = dict(base)
+        if kind == "roles":
+            payload.update(kind="roles_scan", scanned_head=commit, missing=missing, checked=checked)
+        return payload
+
+    if probe.path and manifest_rel != MANIFEST_REL:
+        return result(fail("HISTORICAL_CYCLE_REJECTED"), None, [], [])
+    raw = _regular_bytes(root, manifest_rel)
+    document = _object(raw) if raw is not None else None
+    if document is None or not _text(document.get("cycle_id")):
+        return result(fail("CYCLE_ID_ABSENT"), None, [], [])
     commit = document.get("qualifying_commit")
-    if (
-        not isinstance(commit, str)
-        or len(commit) != 40
-        or any(character not in "0123456789abcdef" for character in commit)
-    ):
-        return fail("ARTEFACT_SUBJECT_MISMATCH")
+    if not _is_hex(commit, 40):
+        return result(fail("ARTEFACT_SUBJECT_MISMATCH"), None, [], [])
+    assert isinstance(commit, str)
     if kind in ("cell", "path"):
-        return _scan(kind, document, commit, blobs, check_blob_subject)
-    if kind == "roles":
-        return _roles(
-            document,
-            commit,
-            blobs,
-            check_reviewed_head,
-            check_blob_subject,
-        )
-    return fail("HISTORICAL_CYCLE_REJECTED")
-
-
-def _blob(
-    digest: Any,
-    commit: str,
-    blobs: dict[str, Any],
-    check_blob_subject: bool,
-) -> dict[str, Any]:
-    if isinstance(digest, str) and ("/home/" in digest or "/tmp/" in digest):
-        return fail("ARTEFACT_ABSENT")
-    if not isinstance(digest, str) or len(digest) != 64:
-        return fail("ARTEFACT_ABSENT")
-    if any(character not in "0123456789abcdef" for character in digest):
-        return fail("ARTEFACT_ABSENT")
-    if digest not in blobs:
-        return fail("ARTEFACT_ABSENT")
-    blob = blobs[digest]
-    if isinstance(blob, str) and ("/home/" in blob or "/tmp/" in blob):
-        return fail("ARTEFACT_ABSENT")
-    subject = blob.get("scanned_head") if isinstance(blob, dict) else None
-    if check_blob_subject and subject != commit:
-        return fail("ARTEFACT_SUBJECT_MISMATCH")
-    return dict(PASS)
-
-
-def _scan(
-    kind: str,
-    document: dict[str, Any],
-    commit: str,
-    blobs: dict[str, Any],
-    check_blob_subject: bool,
-) -> dict[str, Any]:
-    key = "cell_scan" if kind == "cell" else "path_scan"
-    scan = document.get(key)
-    if scan is None:
-        return dict(NOT_READY)
-    if not isinstance(scan, dict) or scan.get("scanned_head") != commit:
-        return fail("ARTEFACT_SUBJECT_MISMATCH")
-    return _blob(scan.get("stdout_sha256"), commit, blobs, check_blob_subject)
-
-
-def _roles(
-    document: dict[str, Any],
-    commit: str,
-    blobs: dict[str, Any],
-    check_reviewed_head: bool,
-    check_blob_subject: bool,
-) -> dict[str, Any]:
-    review = document.get("review")
-    if review is None:
-        return dict(NOT_READY)
-    if not isinstance(review, dict):
-        return fail("REVIEWED_HEAD_MISMATCH")
-    if check_reviewed_head and review.get("reviewed_head") != commit:
-        return fail("REVIEWED_HEAD_MISMATCH")
-    for key in ("pre_campaign_gate", "full_campaign", "distinct_check"):
-        step = document.get(key)
+        name = f"{kind}_scan"
+        step = document.get(name)
         if step is None:
             return dict(NOT_READY)
-        if not isinstance(step, dict) or step.get("head") != commit:
-            return fail("REVIEWED_HEAD_MISMATCH")
-    return _blob(review.get("outcome_sha256"), commit, blobs, check_blob_subject)
+        code = _step_code(name, step, commit, root, None, probe)
+        return dict(PASS) if code is None else fail(code)
+    missing = [name for name in ROLE_STEPS if document.get(name) is None]
+    if missing and not probe.precedence:
+        return result(NOT_READY, commit, missing, [])
+    checked: list[str] = []
+    for name in ROLE_STEPS:
+        step = document.get(name)
+        if step is None:
+            continue
+        code = _step_code(name, step, commit, root, outcome, probe)
+        if code is not None:
+            return result(fail(code), commit, missing, checked)
+        checked.append(name)
+    return result(NOT_READY if missing else PASS, commit, missing, checked)
 
 
-def _cases() -> list[dict[str, Any]]:
-    good = {BLOB: {"scanned_head": Q}}
-    historical_blob = {BLOB: {"scanned_head": OLD}}
+# --- fixture worlds ---------------------------------------------------------------
+
+
+def cell_report(commit: str, **changes: Any) -> dict[str, Any]:
+    report: dict[str, Any] = {
+        "cells": 12,
+        "cited_tests": 2,
+        "collect_exit": 0,
+        "counts": {"FIXED": 1, "N/A": 4, "PASS": 7},
+        "decision": DECISIONS["cell_scan"],
+        "errors": [],
+        "kind": "cell_scan",
+        "rows": 2,
+        "scanned_head": commit,
+        "status": "PASS",
+    }
+    report.update(changes)
+    return report
+
+
+def path_report(commit: str, **changes: Any) -> dict[str, Any]:
+    report: dict[str, Any] = {
+        "change_set_files": 3,
+        "commit": commit,
+        "decision": DECISIONS["path_scan"],
+        "errors": [],
+        "files_with_rows": 1,
+        "files_without_rows": 2,
+        "functions_examined": 2,
+        "inputs": {"inputs_tree": "c" * 40, "scripts/sample_parser.py": "d" * 64},
+        "kind": "path_scan",
+        "rows": 2,
+        "scanned_head": commit,
+        "status": "PASS",
+    }
+    report.update(changes)
+    return report
+
+
+def gate_raw(commit: str, **changes: Any) -> dict[str, Any]:
+    raw: dict[str, Any] = {
+        "base": OLD,
+        "branch": "governed/unit",
+        "failed_steps": [],
+        "head": commit,
+        "not_executed": [{"name": "mandatory-gates", "reason": "No local job graph."}],
+        "status": "PASS",
+        "steps": [
+            {"command": "git rev-parse HEAD", "exit_code": 0, "name": "prove-head", "status": "PASS"},
+            {"command": "ruff check .", "exit_code": 0, "name": "ruff", "status": "PASS"},
+        ],
+        "steps_failed": 0,
+    }
+    raw.update(changes)
+    return raw
+
+
+def review_receipt(commit: str, outcome_sha256: str, **changes: Any) -> dict[str, Any]:
+    receipt: dict[str, Any] = {
+        "blocking_dispositions": [],
+        "declared_exception": "Reviewer and verifier are of the same provider, point 2.",
+        "findings": {"advisory": 1, "blocking": 0},
+        "head_sha": commit,
+        "implementers": [
+            {"agent": "Grok Build", "model": "grok-4.7", "provider": "xAI"},
+            {"agent": "Claude Code", "model": "claude-fable-5-2", "provider": "Anthropic"},
+        ],
+        "kind": "review_receipt",
+        "outcome_sha256": outcome_sha256,
+        "request_id": f"OCOR-DEV-REM-0066-{commit[:12]}-pre",
+        "reviewer": {
+            "agent": "Codex",
+            "effort": "ultra",
+            "model": "gpt-6.2-astra",
+            "provider": "OpenAI",
+        },
+        "roles_decision": "CICLO-REM-0066 (2026-12-06)",
+        "verdict": "NO_BLOCKING_FINDINGS",
+        "verifier_excluded_providers": ["xAI", "Anthropic"],
+    }
+    receipt.update(changes)
+    return receipt
+
+
+def verification_receipt(head: str, **changes: Any) -> dict[str, Any]:
+    receipt: dict[str, Any] = {
+        "findings": {"critical": 0, "high": 0, "low": 0, "medium": 0},
+        "head_sha": head,
+        "kind": "verification_receipt",
+        "result": "GO_FOR_EVIDENCE_SEAL",
+        "verdict_id": f"OCOR-DEV-REM-0066-{head[:12]}-0",
+        "verdict_sha256": "9" * 64,
+        "verifier": {"agent": "Codex", "model": "default", "provider": "OpenAI"},
+    }
+    receipt.update(changes)
+    return receipt
+
+
+def _run(identifier: int, workflow: str, conclusion: str = "success") -> dict[str, Any]:
+    return {
+        "conclusion": conclusion,
+        "duration_seconds": 258,
+        "id": identifier,
+        "jobs": [
+            {"conclusion": "success", "name": "classify-ci-route"},
+            {"conclusion": "skipped", "name": f"{workflow} part 1/4"},
+        ],
+        "workflow": workflow,
+    }
+
+
+def route_proofs(commit: str, **changes: Any) -> dict[str, Any]:
+    descriptor: dict[str, Any] = {
+        "head": commit,
+        "kind": "route_proofs",
+        "probe_base": "e" * 40,
+        "probe_base_files": [
+            ".github/workflows/ocor-rccad.yml",
+            "reports/tests/test_kind_teardown_observation.py",
+        ],
+        "pull_requests": [
+            {
+                "changed_files": ["reports/development/ITERATION_LOG.md"],
+                "head": "f" * 40,
+                "number": 901,
+                "observed_route": "state_only",
+                "runs": [_run(1001, "rccad-methodology"), _run(1002, "delivery-activation")],
+            },
+            {
+                "changed_files": ["scripts/run_state_only_ci_path.py"],
+                "head": "1" * 40,
+                "number": 902,
+                "observed_route": "full",
+                "runs": [_run(1003, "rccad-methodology"), _run(1004, "validation-closure")],
+            },
+        ],
+    }
+    descriptor.update(changes)
+    return descriptor
+
+
+def campaign_result(commit: str, full: bool, **changes: Any) -> dict[str, Any]:
+    tests = 5826 if full else 410
+    result: dict[str, Any] = {
+        "admission_level": "FOUR_LANE",
+        "counts": {"errors": 0, "failures": 0, "skipped": 0, "tests": tests},
+        "head": commit,
+        "lanes": [{"lane": lane, "mounts": ["/home/example/tools"]} for lane in (1, 2, 3, 4)],
+        "lanes_admitted": 4,
+        "lanes_run": 4,
+        "mode": "FOUR_LANE",
+        "qualifying_scope": full,
+        "selection": ["tests/"] if full else ["tests/tasks/test_ocor_dev_0048.py"],
+        "selection_scope": "FULL_SUITE" if full else "EXPLICIT_NON_QUALIFYING",
+        "status": "PASS",
+        "teardown": [{"lane": lane, "sandbox_found": True, "status": "PASS"} for lane in (1, 2, 3, 4)],
+        "total_duration_seconds": 1889.696,
+        "union": {
+            "collected": tests,
+            "duplicated": [],
+            "executed": tests,
+            "lanes": [1, 2, 3, 4],
+            "missing": [],
+            "unexpected": [],
+        },
+    }
+    result.update(changes)
+    return result
+
+
+class World:
+    """One manifest and its artefact files, built with real digests."""
+
+    def __init__(self, commit: str = Q) -> None:
+        self.commit = commit
+        self.files: dict[str, bytes] = {}
+        self.special: dict[str, str] = {}
+        self.manifest: dict[str, Any] = {name: None for name in STEP_KEYS}
+        self.manifest["cycle_id"] = "assigned-cycle-1"
+        self.manifest["qualifying_commit"] = commit
+        self.manifest_rel = MANIFEST_REL
+        self.raw_manifest: bytes | None = None
+        self.outcome: str | None = None
+        self.relocated = False
+
+    def put(self, raw: bytes, extension: str = "json") -> str:
+        cited = sha256(raw)
+        self.files[f"{cited}.{extension}"] = raw
+        return cited
+
+    def attachments(self, tag: str) -> list[dict[str, Any]]:
+        entries: list[dict[str, Any]] = []
+        for lane, name in sorted(REQUIRED_ATTACHMENTS):
+            raw = f"{tag} {self.commit} lane {lane} {name}\n".encode()
+            cited = self.put(raw, name.rsplit(".", 1)[-1])
+            entries.append({"lane": lane, "name": name, "sha256": cited})
+        return entries
+
+    def default_blob(self, name: str, commit: str | None = None) -> dict[str, Any]:
+        subject = commit or self.commit
+        if name == "cell_scan":
+            return cell_report(subject)
+        if name == "path_scan":
+            return path_report(subject)
+        if name == "pre_campaign_gate":
+            return gate_raw(subject)
+        if name == "review":
+            return review_receipt(subject, "7" * 64)
+        if name == "route_proofs":
+            return route_proofs(subject)
+        return campaign_result(subject, name == "full_campaign")
+
+    def cite(self, name: str, blob: Any = None, raw: bytes | None = None) -> World:
+        """Cite a step with the true digest of its bytes. The head stays the commit."""
+        if raw is None:
+            raw = canonical(self.default_blob(name) if blob is None else blob)
+        cited = self.put(raw)
+        previous = self.manifest.get(name)
+        step: dict[str, Any] = {STEP_HEAD[name]: self.commit, STEP_DIGEST[name]: cited}
+        if name == "review":
+            step["outcome_sha256"] = "7" * 64
+            self.outcome = f"{ARTEFACT_DIR}/{cited}.json"
+        if name in ("full_campaign", "distinct_check"):
+            step["attachments"] = (
+                previous["attachments"] if isinstance(previous, dict) else self.attachments(name)
+            )
+        self.manifest[name] = step
+        return self
+
+    def through(self, last: str | None) -> World:
+        """Cite every step of the roles order up to and including ``last``."""
+        if last is None:
+            return self
+        for name in ROLE_STEPS:
+            self.cite(name)
+            if name == last:
+                break
+        return self
+
+    def cited_name(self, name: str) -> str:
+        return f"{self.manifest[name][STEP_DIGEST[name]]}.json"
+
+
+def complete(commit: str = Q) -> World:
+    return World(commit).through("distinct_check")
+
+
+def materialise(world: World, root: Path) -> None:
+    target = root / world.manifest_rel
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(canonical(world.manifest) if world.raw_manifest is None else world.raw_manifest)
+    artefacts = root / ARTEFACT_DIR
+    artefacts.mkdir(parents=True, exist_ok=True)
+    for name, raw in world.files.items():
+        (artefacts / name).write_bytes(raw)
+    for name, how in world.special.items():
+        path = artefacts / name
+        if path.exists() or path.is_symlink():
+            path.unlink()
+        if how == "absent":
+            continue
+        if how == "directory":
+            path.mkdir()
+        elif how.startswith("symlink:"):
+            path.symlink_to(how.split(":", 1)[1])
+    if world.relocated:
+        outside = root.parent / f"{root.name}-outside"
+        artefacts.rename(outside)
+        artefacts.symlink_to(outside, target_is_directory=True)
+
+
+# --- defects: one function for each class of the acceptance matrix ---------------
+
+
+def _recite(world: World, name: str, raw: bytes) -> None:
+    """Replace the bytes of a step and cite their true digest."""
+    world.cite(name, raw=raw)
+
+
+def defect(world: World, name: str, what: str) -> None:
+    step = world.manifest[name]
+    if what == "absent":
+        del world.files[world.cited_name(name)]
+    elif what == "digest":
+        world.files[world.cited_name(name)] += b" "
+    elif what == "unreadable":
+        _recite(world, name, b"\xff\xfe not json")
+    elif what == "kind":
+        other = "path_scan" if name != "path_scan" else "cell_scan"
+        _recite(world, name, canonical(world.default_blob(other)))
+    elif what == "subject":
+        _recite(world, name, canonical(world.default_blob(name, OLD)))
+    elif what == "result":
+        _recite(world, name, canonical(_failing(world, name)))
+    elif what == "head":
+        step[STEP_HEAD[name]] = OLD
+    elif what == "shape":
+        step["note"] = "extra"
+    elif what == "workstation":
+        step[STEP_DIGEST[name]] = "/home/example/blob.json"
+    else:
+        raise AssertionError(what)
+
+
+def _failing(world: World, name: str) -> dict[str, Any]:
+    if name == "cell_scan":
+        return cell_report(
+            world.commit, status="FAIL", errors=["row 0 strict_decoding empty"], collect_exit=None
+        )
+    if name == "path_scan":
+        return path_report(world.commit, status="FAIL", errors=["function without a row: a.py::f"])
+    if name == "pre_campaign_gate":
+        return gate_raw(world.commit, status="FAIL", failed_steps=["ruff"])
+    if name == "review":
+        return review_receipt(
+            world.commit,
+            "7" * 64,
+            reviewer={"agent": "Cursor", "effort": "xhigh", "model": "grok", "provider": "xai"},
+        )
+    if name == "route_proofs":
+        descriptor = route_proofs(world.commit)
+        descriptor["pull_requests"][0]["observed_route"] = "full"
+        return descriptor
+    result = campaign_result(world.commit, name == "full_campaign")
+    result["counts"]["skipped"] = 1
+    return result
+
+
+DEFECT_CODE = {
+    "absent": "ARTEFACT_ABSENT",
+    "digest": "ARTEFACT_DIGEST_MISMATCH",
+    "unreadable": "ARTEFACT_KIND_MISMATCH",
+    "kind": "ARTEFACT_KIND_MISMATCH",
+    "subject": "ARTEFACT_SUBJECT_MISMATCH",
+    "result": "ARTEFACT_RESULT_NOT_PASS",
+    "workstation": "ARTEFACT_ABSENT",
+}
+
+
+def defect_code(name: str, what: str) -> str:
+    """The literal code of the acceptance matrix for one defect of one step."""
+    if what in ("head", "shape"):
+        return HEAD_CODE[name]
+    if name == "review" and what == "digest":
+        return "OUTCOME_MISMATCH"
+    return DEFECT_CODE[what]
+
+
+@dataclass(frozen=True)
+class Case:
+    name: str
+    kind: str
+    build: Callable[[], World]
+    expected: dict[str, Any] | None = None
+    outcome: str | None = "cited"
+
+
+def _with(world: World, change: Callable[[World], Any]) -> World:
+    change(world)
+    return world
+
+
+def _set(world: World, name: str, value: Any) -> None:
+    world.manifest[name] = value
+
+
+def _field(world: World, name: str, key: str, value: Any) -> None:
+    world.manifest[name][key] = value
+
+
+def _historical(world: World) -> None:
+    world.manifest_rel = HISTORICAL_REL
+
+
+def named_cases() -> list[Case]:
+    """The rows of the acceptance matrix, each with its literal result."""
     return [
-        {
-            "blobs": good,
-            "document": manifest(),
-            "kind": "cell",
-            "name": "cell-pass",
-            "path": MANIFEST_REL,
-        },
-        {
-            "blobs": good,
-            "document": manifest(),
-            "kind": "path",
-            "name": "path-pass",
-            "path": MANIFEST_REL,
-        },
-        {
-            "blobs": good,
-            "document": manifest(),
-            "kind": "cell",
-            "name": "historical-path",
-            "path": HISTORICAL_REL,
-        },
-        {
-            "blobs": good,
-            "document": manifest(cell_scan=None),
-            "kind": "cell",
-            "name": "cell-not-ready",
-            "path": MANIFEST_REL,
-        },
-        {
-            "blobs": good,
-            "document": manifest(cell_scan={"scanned_head": OLD, "stdout_sha256": BLOB}),
-            "kind": "cell",
-            "name": "cell-subject-mismatch",
-            "path": MANIFEST_REL,
-        },
-        {
-            "blobs": historical_blob,
-            "document": manifest(),
-            "kind": "path",
-            "name": "blob-subject-mismatch",
-            "path": MANIFEST_REL,
-        },
-        {
-            "blobs": {},
-            "document": manifest(),
-            "kind": "cell",
-            "name": "blob-absent",
-            "path": MANIFEST_REL,
-        },
-        {
-            "blobs": good,
-            "document": manifest(cycle_id=""),
-            "kind": "roles",
-            "name": "cycle-id-absent",
-            "path": MANIFEST_REL,
-        },
-        {
-            "blobs": good,
-            "document": manifest(review=None),
-            "kind": "roles",
-            "name": "review-absent",
-            "path": MANIFEST_REL,
-        },
-        {
-            "blobs": good,
-            "document": manifest(review={"outcome_sha256": BLOB, "reviewed_head": OLD}),
-            "kind": "roles",
-            "name": "reviewed-head-mismatch",
-            "path": MANIFEST_REL,
-        },
-        {
-            "blobs": good,
-            "document": manifest(distinct_check=None),
-            "kind": "roles",
-            "name": "distinct-not-ready",
-            "path": MANIFEST_REL,
-        },
-        {
-            "blobs": good,
-            "document": manifest(pre_campaign_gate={"head": OLD}),
-            "kind": "roles",
-            "name": "gate-head-mismatch",
-            "path": MANIFEST_REL,
-        },
-        {
-            "blobs": good,
-            "document": manifest(
-                review={"outcome_sha256": "/home/example/outcome.json", "reviewed_head": Q}
+        Case("cell-pass", "cell", complete, dict(PASS)),
+        Case("path-pass", "path", complete, dict(PASS)),
+        Case("historical-path", "cell", lambda: _with(complete(), _historical), fail("HISTORICAL_CYCLE_REJECTED")),
+        Case("cell-not-ready", "cell", lambda: _with(complete(), lambda w: _set(w, "cell_scan", None)), dict(NOT_READY)),
+        Case(
+            "cell-subject-mismatch",
+            "cell",
+            lambda: _with(complete(), lambda w: defect(w, "cell_scan", "head")),
+            fail("ARTEFACT_SUBJECT_MISMATCH"),
+        ),
+        Case(
+            "blob-subject-mismatch",
+            "path",
+            lambda: _with(complete(), lambda w: defect(w, "path_scan", "subject")),
+            fail("ARTEFACT_SUBJECT_MISMATCH"),
+        ),
+        Case(
+            "blob-absent",
+            "cell",
+            lambda: _with(complete(), lambda w: defect(w, "cell_scan", "absent")),
+            fail("ARTEFACT_ABSENT"),
+        ),
+        Case(
+            "cycle-id-absent",
+            "roles",
+            lambda: _with(complete(), lambda w: _set(w, "cycle_id", "")),
+            fail("CYCLE_ID_ABSENT"),
+        ),
+        Case("review-absent", "roles", lambda: _with(complete(), lambda w: _set(w, "review", None)), dict(NOT_READY)),
+        Case(
+            "reviewed-head-mismatch",
+            "roles",
+            lambda: _with(complete(), lambda w: defect(w, "review", "head")),
+            fail("REVIEWED_HEAD_MISMATCH"),
+        ),
+        Case(
+            "distinct-not-ready",
+            "roles",
+            lambda: _with(complete(), lambda w: _set(w, "distinct_check", None)),
+            dict(NOT_READY),
+        ),
+        Case(
+            "gate-head-mismatch",
+            "roles",
+            lambda: _with(complete(), lambda w: defect(w, "pre_campaign_gate", "head")),
+            fail("REVIEWED_HEAD_MISMATCH"),
+        ),
+        Case(
+            "workstation-path",
+            "roles",
+            lambda: _with(complete(), lambda w: defect(w, "review", "workstation")),
+            fail("ARTEFACT_ABSENT"),
+        ),
+        Case("roles-pass", "roles", complete, dict(PASS)),
+        Case("second-commit-cell-pass", "cell", lambda: complete(SECOND_Q), dict(PASS)),
+        Case("second-commit-path-pass", "path", lambda: complete(SECOND_Q), dict(PASS)),
+        Case("second-commit-roles-pass", "roles", lambda: complete(SECOND_Q), dict(PASS)),
+        Case("path-not-ready", "path", lambda: _with(complete(), lambda w: _set(w, "path_scan", None)), dict(NOT_READY)),
+        Case("historical-path-path", "path", lambda: _with(complete(), _historical), fail("HISTORICAL_CYCLE_REJECTED")),
+        Case("historical-path-roles", "roles", lambda: _with(complete(), _historical), fail("HISTORICAL_CYCLE_REJECTED")),
+        Case(
+            "cell-digest-mismatch",
+            "cell",
+            lambda: _with(complete(), lambda w: defect(w, "cell_scan", "digest")),
+            fail("ARTEFACT_DIGEST_MISMATCH"),
+        ),
+        Case(
+            "path-digest-mismatch",
+            "path",
+            lambda: _with(complete(), lambda w: defect(w, "path_scan", "digest")),
+            fail("ARTEFACT_DIGEST_MISMATCH"),
+        ),
+        Case(
+            "roles-gate-digest-mismatch",
+            "roles",
+            lambda: _with(complete(), lambda w: defect(w, "pre_campaign_gate", "digest")),
+            fail("ARTEFACT_DIGEST_MISMATCH"),
+        ),
+        Case(
+            "cell-cites-the-path-report",
+            "cell",
+            lambda: _with(complete(), lambda w: defect(w, "cell_scan", "kind")),
+            fail("ARTEFACT_KIND_MISMATCH"),
+        ),
+        Case(
+            "path-cites-the-cell-report",
+            "path",
+            lambda: _with(complete(), lambda w: defect(w, "path_scan", "kind")),
+            fail("ARTEFACT_KIND_MISMATCH"),
+        ),
+        Case(
+            "cell-report-fail",
+            "cell",
+            lambda: _with(complete(), lambda w: defect(w, "cell_scan", "result")),
+            fail("ARTEFACT_RESULT_NOT_PASS"),
+        ),
+        Case(
+            "path-report-pass-with-errors",
+            "path",
+            lambda: _with(
+                complete(),
+                lambda w: _recite(w, "path_scan", canonical(path_report(w.commit, errors=["row without a function: a.py::f"]))),
             ),
-            "kind": "roles",
-            "name": "workstation-path",
-            "path": MANIFEST_REL,
-        },
-        {
-            "blobs": good,
-            "document": manifest(),
-            "kind": "roles",
-            "name": "roles-pass",
-            "path": MANIFEST_REL,
-        },
+            fail("ARTEFACT_RESULT_NOT_PASS"),
+        ),
+        Case(
+            "path-report-without-inputs",
+            "path",
+            lambda: _with(
+                complete(),
+                lambda w: _recite(w, "path_scan", canonical(path_report(w.commit, inputs={"inputs_tree": "c" * 40}))),
+            ),
+            fail("ARTEFACT_RESULT_NOT_PASS"),
+        ),
+        Case(
+            "roles-first-moment",
+            "roles",
+            lambda: World().through("review"),
+            dict(NOT_READY),
+        ),
+        Case(
+            "roles-first-moment-with-route-proofs",
+            "roles",
+            lambda: World().through("route_proofs"),
+            dict(NOT_READY),
+        ),
+        Case(
+            "missing-campaign-does-not-hide-the-gate-head",
+            "roles",
+            lambda: _with(World().through("review"), lambda w: defect(w, "pre_campaign_gate", "head")),
+            fail("REVIEWED_HEAD_MISMATCH"),
+        ),
+        Case(
+            "missing-campaign-does-not-hide-the-absent-receipt",
+            "roles",
+            lambda: _with(
+                complete(),
+                lambda w: (
+                    defect(w, "review", "absent"),
+                    defect(w, "distinct_check", "head"),
+                    _set(w, "full_campaign", None),
+                ),
+            ),
+            fail("ARTEFACT_ABSENT"),
+        ),
+        Case("outcome-argument-absent", "roles", complete, fail("OUTCOME_MISMATCH"), outcome=None),
+        Case(
+            "outcome-argument-of-another-path",
+            "roles",
+            complete,
+            fail("OUTCOME_MISMATCH"),
+            outcome="copy",
+        ),
+        Case(
+            "outcome-with-other-bytes",
+            "roles",
+            lambda: _with(complete(), lambda w: defect(w, "review", "digest")),
+            fail("OUTCOME_MISMATCH"),
+        ),
+        Case(
+            "receipt-of-another-commit",
+            "roles",
+            lambda: _with(complete(), lambda w: defect(w, "review", "subject")),
+            fail("ARTEFACT_SUBJECT_MISMATCH"),
+        ),
+        Case(
+            "review-and-receipt-of-another-commit",
+            "roles",
+            lambda: _with(
+                complete(), lambda w: (defect(w, "review", "subject"), defect(w, "review", "head"))
+            ),
+            fail("REVIEWED_HEAD_MISMATCH"),
+        ),
+        Case(
+            "route-proofs-head-mismatch",
+            "roles",
+            lambda: _with(complete(), lambda w: defect(w, "route_proofs", "head")),
+            fail("REVIEWED_HEAD_MISMATCH"),
+        ),
+        Case(
+            "full-campaign-head-mismatch",
+            "roles",
+            lambda: _with(complete(), lambda w: defect(w, "full_campaign", "head")),
+            fail("REVIEWED_HEAD_MISMATCH"),
+        ),
+        Case(
+            "distinct-check-head-mismatch",
+            "roles",
+            lambda: _with(complete(), lambda w: defect(w, "distinct_check", "head")),
+            fail("REVIEWED_HEAD_MISMATCH"),
+        ),
+        Case(
+            "roles-scan-and-verification-are-not-read",
+            "roles",
+            lambda: _with(
+                complete(),
+                lambda w: (_set(w, "roles_scan", "not read"), _set(w, "verification", ["not read"])),
+            ),
+            dict(PASS),
+        ),
     ]
+
+
+ROLES_MISSING = {
+    "review-absent": ["review"],
+    "distinct-not-ready": ["distinct_check"],
+    "roles-first-moment": ["route_proofs", "full_campaign", "distinct_check"],
+    "roles-first-moment-with-route-proofs": ["full_campaign", "distinct_check"],
+    "missing-campaign-does-not-hide-the-gate-head": [
+        "route_proofs",
+        "full_campaign",
+        "distinct_check",
+    ],
+    "missing-campaign-does-not-hide-the-absent-receipt": ["full_campaign"],
+}
+ROLES_CHECKED = {
+    "roles-pass": list(ROLE_STEPS),
+    "roles-first-moment": ["cell_scan", "path_scan", "pre_campaign_gate", "review"],
+    "roles-first-moment-with-route-proofs": [
+        "cell_scan",
+        "path_scan",
+        "pre_campaign_gate",
+        "review",
+        "route_proofs",
+    ],
+    "missing-campaign-does-not-hide-the-gate-head": ["cell_scan", "path_scan"],
+    "gate-head-mismatch": ["cell_scan", "path_scan"],
+    "reviewed-head-mismatch": ["cell_scan", "path_scan", "pre_campaign_gate"],
+}
+
+
+def _mutated(change: Callable[[World], Any]) -> Callable[[], World]:
+    return lambda: _with(complete(), change)
+
+
+def _manifest_bytes(raw: bytes) -> Callable[[], World]:
+    def build() -> World:
+        world = complete()
+        world.raw_manifest = raw
+        return world
+
+    return build
+
+
+def _blob_bytes(name: str, raw: bytes) -> Callable[[], World]:
+    return _mutated(lambda world: _recite(world, name, raw))
+
+
+def _blob(name: str, **changes: Any) -> Callable[[], World]:
+    def change(world: World) -> None:
+        blob = world.default_blob(name)
+        for key, value in changes.items():
+            if value is _DROP:
+                del blob[key]
+            else:
+                blob[key] = value
+        _recite(world, name, canonical(blob))
+
+    return _mutated(change)
+
+
+_DROP = object()
+_NESTED = b"[" * 200000 + b"]" * 200000
+
+
+def _nested(containers: int) -> str:
+    """A JSON text of that many nested lists."""
+    return "[" * containers + "]" * containers
+
+
+def manifest_classes() -> Iterator[tuple[str, Callable[[], World]]]:
+    """Malformed manifests. Every kind of scanner reads each of them."""
+    text = canonical(complete().manifest).decode()
+    yield "manifest-not-utf8", _manifest_bytes(b"\xff\xfe" + text.encode())
+    yield "manifest-not-json", _manifest_bytes(b"{")
+    yield "manifest-empty", _manifest_bytes(b"")
+    yield "manifest-nan", _manifest_bytes(text.replace('"roles_scan": null', '"roles_scan": NaN').encode())
+    yield "manifest-infinity", _manifest_bytes(text.replace('"roles_scan": null', '"roles_scan": [-Infinity]').encode())
+    yield "manifest-overflowing-number", _manifest_bytes(text.replace('"roles_scan": null', '"roles_scan": 1e999').encode())
+    yield "manifest-duplicate-key", _manifest_bytes(text.replace('"cycle_id":', '"cycle_id": "x", "cycle_id":', 1).encode())
+    yield "manifest-lone-surrogate", _manifest_bytes(text.replace('"roles_scan": null', '"roles_scan": "\\ud800"').encode())
+    yield "manifest-lone-surrogate-key", _manifest_bytes(text.replace('"roles_scan": null', '"roles_scan": {"\\udfff": 1}').encode())
+    yield "manifest-list", _manifest_bytes(b"[]\n")
+    yield "manifest-string", _manifest_bytes(b'"manifest"\n')
+    yield "manifest-deep-nesting", _manifest_bytes(_NESTED)
+    yield "manifest-nesting-of-600", _manifest_bytes(text.replace('"roles_scan": null', '"roles_scan": ' + _nested(600)).encode())
+    yield "manifest-nesting-above-the-limit", _manifest_bytes(text.replace('"roles_scan": null', '"roles_scan": ' + _nested(DEPTH_LIMIT)).encode())
+    yield "manifest-nesting-at-the-limit", _manifest_bytes(text.replace('"roles_scan": null', '"roles_scan": ' + _nested(DEPTH_LIMIT - 1)).encode())
+    for label, value in (
+        ("none", None),
+        ("number", 5),
+        ("boolean", True),
+        ("list", ["assigned-cycle-1"]),
+        ("object", {"id": "assigned-cycle-1"}),
+        ("blank", " \t"),
+    ):
+        yield f"cycle-id-{label}", _mutated(lambda world, value=value: _set(world, "cycle_id", value))
+    for label, value in (
+        ("none", None),
+        ("number", 0),
+        ("boolean", True),
+        ("short", "a" * 39),
+        ("long", "a" * 41),
+        ("uppercase", "A" * 40),
+        ("not-hexadecimal", "g" * 40),
+        ("not-ascii", "１" * 40),
+        ("empty", ""),
+        ("list", [Q]),
+    ):
+        yield f"commit-{label}", _mutated(lambda world, value=value: _set(world, "qualifying_commit", value))
+
+
+def _manifest_file(how: str) -> Callable[[], World]:
+    def build() -> World:
+        world = complete()
+        world.special["../current_cycle.json"] = how
+        return world
+
+    return build
+
+
+def _relocated() -> World:
+    world = complete()
+    world.relocated = True
+    return world
+
+
+def step_classes(name: str) -> Iterator[tuple[str, Callable[[], World]]]:
+    """Malformed step objects and cited digests of one step."""
+    for label, value in (
+        ("string", "PASS"),
+        ("list", []),
+        ("number", 1),
+        ("boolean", True),
+        ("empty-object", {}),
+    ):
+        yield f"{name}-step-{label}", _mutated(lambda world, value=value: _set(world, name, value))
+    head = STEP_HEAD[name]
+    for label, value in (("none", None), ("number", 1), ("list", [Q]), ("uppercase", Q.upper())):
+        yield f"{name}-head-{label}", _mutated(lambda world, value=value: _field(world, name, head, value))
+    yield f"{name}-head-key-missing", _mutated(lambda world: world.manifest[name].pop(head))
+    yield f"{name}-extra-key", _mutated(lambda world: defect(world, name, "shape"))
+    cited = STEP_DIGEST[name]
+    yield f"{name}-digest-key-missing", _mutated(lambda world: world.manifest[name].pop(cited))
+    for label, value in (
+        ("none", None),
+        ("number", 7),
+        ("boolean", False),
+        ("list", ["7" * 64]),
+        ("empty", ""),
+        ("short", "7" * 63),
+        ("long", "7" * 65),
+        ("uppercase", "A" * 64),
+        ("not-ascii", "７" * 64),
+        ("tmp-path", "/tmp/blob.json"),
+        ("traversal", "../" * 21 + "x"),
+    ):
+        yield f"{name}-digest-{label}", _mutated(lambda world, value=value: _field(world, name, cited, value))
+    if name == "review":
+        for label, value in (
+            ("none", None),
+            ("number", 7),
+            ("short", "7" * 63),
+            ("uppercase", "F" * 64),
+            ("home-path", "/home/example/outcome.json"),
+        ):
+            yield f"review-outcome-digest-{label}", _mutated(
+                lambda world, value=value: _field(world, "review", "outcome_sha256", value)
+            )
+        yield "review-outcome-digest-key-missing", _mutated(lambda world: world.manifest["review"].pop("outcome_sha256"))
+
+
+def _special(name: str, how: str) -> Callable[[], World]:
+    def change(world: World) -> None:
+        cited = world.cited_name(name)
+        del world.files[cited]
+        world.special[cited] = how
+
+    return _mutated(change)
+
+
+def _padded(name: str, size: int) -> Callable[[], World]:
+    def change(world: World) -> None:
+        raw = canonical(world.default_blob(name))
+        _recite(world, name, raw + b" " * (size - len(raw)))
+
+    return _mutated(change)
+
+
+def blob_classes(name: str) -> Iterator[tuple[str, Callable[[], World]]]:
+    """Unreadable, mistyped and out-of-contract bytes under a true digest."""
+    yield f"{name}-file-is-a-directory", _special(name, "directory")
+    yield f"{name}-file-is-a-link-outside", _special(name, "symlink:/etc/hostname")
+    yield f"{name}-file-is-a-link-inside", _special(name, "symlink:../current_cycle.json")
+    yield f"{name}-at-the-ceiling", _padded(name, CEILING)
+    yield f"{name}-above-the-ceiling", _padded(name, CEILING + 1)
+    yield f"{name}-not-utf8", _blob_bytes(name, b"\xff\xfe{}")
+    yield f"{name}-not-json", _blob_bytes(name, b"{")
+    yield f"{name}-empty", _blob_bytes(name, b"")
+    yield f"{name}-list", _blob_bytes(name, b"[]\n")
+    yield f"{name}-nan", _blob_bytes(name, b'{"kind": NaN}')
+    yield f"{name}-nested-infinity", _blob_bytes(name, b'{"kind": [{"n": -Infinity}]}')
+    yield f"{name}-lone-surrogate", _blob_bytes(name, b'{"kind": "\\udc00"}')
+    yield f"{name}-duplicate-key", _blob_bytes(name, b'{"kind": 1, "kind": 2}')
+    yield f"{name}-deep-nesting", _blob_bytes(name, _NESTED)
+    yield f"{name}-nesting-of-600", _blob_bytes(name, ('{"kind": ' + _nested(600) + "}").encode())
+
+
+def content_classes() -> Iterator[tuple[str, Callable[[], World]]]:
+    """Blobs of the right kind whose fields break the contract of their kind."""
+    for name in ("cell_scan", "path_scan"):
+        yield f"{name}-kind-missing", _blob(name, kind=_DROP)
+        yield f"{name}-extra-field", _blob(name, note="extra")
+        yield f"{name}-status-number", _blob(name, status=1)
+        yield f"{name}-status-lowercase", _blob(name, status="pass")
+        yield f"{name}-errors-string", _blob(name, errors="none")
+        yield f"{name}-errors-of-numbers", _blob(name, errors=[1])
+        yield f"{name}-rows-boolean", _blob(name, rows=True)
+        yield f"{name}-rows-negative", _blob(name, rows=-1)
+        yield f"{name}-rows-real", _blob(name, rows=2.0)
+        yield f"{name}-decision-of-the-other-scan", _blob(name, decision="SELF-CHECK")
+        yield f"{name}-scanned-head-none", _blob(name, scanned_head=None)
+    yield "cell-counts-keys", _blob("cell_scan", counts={"PASS": 1})
+    yield "cell-counts-boolean", _blob("cell_scan", counts={"FIXED": 0, "N/A": 0, "PASS": True})
+    yield "cell-collect-exit-nonzero", _blob("cell_scan", collect_exit=4)
+    yield "cell-collect-exit-none", _blob("cell_scan", collect_exit=None)
+    yield "cell-collect-exit-string", _blob("cell_scan", collect_exit="0")
+    yield "path-commit-of-another-head", _blob("path_scan", commit=OLD)
+    yield "path-commit-none", _blob("path_scan", commit=None)
+    yield "path-inputs-list", _blob("path_scan", inputs=[])
+    yield "path-inputs-empty", _blob("path_scan", inputs={})
+    yield "path-inputs-value-short", _blob("path_scan", inputs={"inputs_tree": "c" * 40, "a.py": "d" * 63})
+    yield "path-inputs-value-number", _blob("path_scan", inputs={"inputs_tree": "c" * 40, "a.py": 5})
+    yield "path-inputs-tree-as-a-digest", _blob("path_scan", inputs={"inputs_tree": "c" * 64, "a.py": "d" * 64})
+    yield "path-inputs-without-the-tree", _blob("path_scan", inputs={"a.py": "d" * 64})
+    gate = "pre_campaign_gate"
+    yield "gate-head-missing", _blob(gate, head=_DROP)
+    yield "gate-status-missing", _blob(gate, status=_DROP)
+    yield "gate-status-none", _blob(gate, status=None)
+    yield "gate-steps-empty", _blob(gate, steps=[])
+    yield "gate-steps-object", _blob(gate, steps={})
+    yield "gate-step-without-a-name", _blob(gate, steps=[{"status": "PASS"}])
+    yield "gate-step-not-an-object", _blob(gate, steps=["prove-head"])
+    yield "gate-failed-steps-missing", _blob(gate, failed_steps=_DROP)
+    yield "gate-failed-steps-named", _blob(gate, failed_steps=["ruff"])
+    yield "gate-step-failed", _blob(gate, steps=[{"name": "ruff", "status": "FAIL"}])
+    yield "gate-step-not-executed", _blob(gate, steps=[{"name": "ruff", "status": "NOT_EXECUTED"}])
+    yield "gate-status-fail", _blob(gate, status="FAIL")
+    yield "gate-nesting-above-the-limit", _blob(gate, note=json.loads(_nested(DEPTH_LIMIT)))
+    yield "gate-nesting-at-the-limit", _blob(gate, note=json.loads(_nested(DEPTH_LIMIT - 1)))
+    yield "full-campaign-nesting-above-the-limit", _blob("full_campaign", note=json.loads(_nested(DEPTH_LIMIT)))
+    yield "full-campaign-nesting-at-the-limit", _blob("full_campaign", note=json.loads(_nested(DEPTH_LIMIT - 1)))
+    for key in sorted(RECEIPT_KEYS - {"kind"}):
+        yield f"receipt-{key}-missing", _blob("review", **{key: _DROP})
+    yield "receipt-extra-field", _blob("review", finding_text="copied text")
+    yield "receipt-verdict-unknown", _blob("review", verdict="GO")
+    yield "receipt-blocking-without-disposition", _blob(
+        "review", verdict="BLOCKING_FINDINGS", findings={"advisory": 0, "blocking": 2}, blocking_dispositions=["fixed"]
+    )
+    yield "receipt-blocking-with-dispositions", _blob(
+        "review",
+        verdict="BLOCKING_FINDINGS",
+        findings={"advisory": 0, "blocking": 2},
+        blocking_dispositions=["Corrected before the campaign.", "Contested with a reproducible proof."],
+    )
+    yield "receipt-no-blocking-verdict-with-blocking-count", _blob(
+        "review", findings={"advisory": 0, "blocking": 1}, blocking_dispositions=["fixed"]
+    )
+    yield "receipt-findings-boolean", _blob("review", findings={"advisory": True, "blocking": 0})
+    yield "receipt-findings-extra-severity", _blob("review", findings={"advisory": 0, "blocking": 0, "high": 0})
+    yield "receipt-request-of-another-commit", _blob("review", request_id=f"OCOR-DEV-REM-0066-{OLD[:12]}-pre")
+    yield "receipt-request-empty", _blob("review", request_id="")
+    yield "receipt-outcome-of-another-file", _blob("review", outcome_sha256="8" * 64)
+    yield "receipt-outcome-not-a-digest", _blob("review", outcome_sha256="8" * 63)
+    yield "receipt-reviewer-is-an-implementer", _blob(
+        "review", reviewer={"agent": "Claude Code", "effort": "max", "model": "claude", "provider": "Anthropic"}
+    )
+    yield "receipt-reviewer-is-an-implementer-in-another-case", _blob(
+        "review", reviewer={"agent": "Cursor", "effort": "xhigh", "model": "grok", "provider": " XAI "}
+    )
+    yield "receipt-reviewer-without-provider", _blob(
+        "review", reviewer={"agent": "Codex", "effort": "ultra", "model": "gpt-6.2-astra"}
+    )
+    yield "receipt-reviewer-provider-blank", _blob(
+        "review", reviewer={"agent": "Codex", "effort": "ultra", "model": "gpt-6.2-astra", "provider": " "}
+    )
+    yield "receipt-excluded-providers-miss-an-implementer", _blob("review", verifier_excluded_providers=["xAI"])
+    yield "receipt-excluded-providers-empty", _blob("review", verifier_excluded_providers=[])
+    yield "receipt-excluded-providers-string", _blob("review", verifier_excluded_providers="xAI, Anthropic")
+    yield "receipt-implementers-empty", _blob("review", implementers=[])
+    yield "receipt-implementer-with-extra-field", _blob(
+        "review", implementers=[{"agent": "a", "model": "m", "provider": "xAI", "scope": "all"}]
+    )
+    for key in sorted(ROUTE_KEYS - {"kind"}):
+        yield f"routes-{key}-missing", _blob("route_proofs", **{key: _DROP})
+    yield "routes-probe-base-short", _blob("route_proofs", probe_base="e" * 39)
+    yield "routes-probe-base-files-empty", _blob("route_proofs", probe_base_files=[])
+    yield "routes-pull-requests-object", _blob("route_proofs", pull_requests={})
+    yield "routes-one-pull-request", _mutated(lambda w: _routes(w, lambda d: d["pull_requests"].pop()))
+    yield "routes-three-pull-requests", _mutated(lambda w: _routes(w, lambda d: d["pull_requests"].append(dict(d["pull_requests"][0], number=903))))
+    yield "routes-two-full-routes", _mutated(lambda w: _routes(w, lambda d: d["pull_requests"][0].update(observed_route="full")))
+    yield "routes-two-state-only-routes", _mutated(lambda w: _routes(w, lambda d: d["pull_requests"][1].update(observed_route="state_only")))
+    yield "routes-same-pull-request-twice", _mutated(lambda w: _routes(w, lambda d: d["pull_requests"][1].update(number=901)))
+    yield "routes-run-failed", _mutated(lambda w: _routes(w, lambda d: d["pull_requests"][1]["runs"][0].update(conclusion="failure")))
+    yield "routes-run-without-jobs", _mutated(lambda w: _routes(w, lambda d: d["pull_requests"][1]["runs"][0].update(jobs=[])))
+    yield "routes-run-duration-boolean", _mutated(lambda w: _routes(w, lambda d: d["pull_requests"][0]["runs"][0].update(duration_seconds=True)))
+    yield "routes-run-duration-negative", _mutated(lambda w: _routes(w, lambda d: d["pull_requests"][0]["runs"][0].update(duration_seconds=-1)))
+    yield "routes-run-duration-real", _mutated(lambda w: _routes(w, lambda d: d["pull_requests"][0]["runs"][0].update(duration_seconds=258.5)))
+    yield "routes-pull-number-boolean", _mutated(lambda w: _routes(w, lambda d: d["pull_requests"][0].update(number=True)))
+    yield "routes-pull-head-short", _mutated(lambda w: _routes(w, lambda d: d["pull_requests"][0].update(head="f" * 39)))
+    yield "routes-pull-without-changed-files", _mutated(lambda w: _routes(w, lambda d: d["pull_requests"][0].update(changed_files=[])))
+    yield "routes-job-with-extra-field", _mutated(lambda w: _routes(w, lambda d: d["pull_requests"][0]["runs"][0]["jobs"][0].update(url="x")))
+    for name in ("full_campaign", "distinct_check"):
+        full = name == "full_campaign"
+        yield f"{name}-cites-the-other-scope", _mutated(
+            lambda w, name=name, full=full: _recite(w, name, canonical(campaign_result(w.commit, not full)))
+        )
+        for key in ("head", "status", "mode", "lanes_admitted", "lanes_run", "selection_scope", "qualifying_scope", "counts", "union", "teardown"):
+            yield f"{name}-without-{key}", _blob(name, **{key: _DROP})
+        yield f"{name}-status-fail", _blob(name, status="FAIL")
+        yield f"{name}-serial-fallback", _blob(name, status="SERIAL_FALLBACK", mode="SERIAL")
+        yield f"{name}-two-lanes", _blob(name, mode="TWO_LANE", lanes_admitted=2, lanes_run=2)
+        yield f"{name}-three-lanes-run", _blob(name, lanes_run=3)
+        yield f"{name}-lanes-run-boolean", _blob(name, lanes_run=True)
+        yield f"{name}-qualifying-scope-number", _blob(name, qualifying_scope=1 if full else 0)
+        for key in ("skipped", "errors", "failures"):
+            yield f"{name}-one-{key}", _mutated(lambda w, name=name, key=key: _campaign(w, name, lambda r: r["counts"].update({key: 1})))
+        yield f"{name}-no-tests", _mutated(lambda w, name=name: _campaign(w, name, lambda r: (r["counts"].update(tests=0), r["union"].update(collected=0, executed=0))))
+        yield f"{name}-count-boolean", _mutated(lambda w, name=name: _campaign(w, name, lambda r: r["counts"].update(skipped=False)))
+        yield f"{name}-count-missing", _mutated(lambda w, name=name: _campaign(w, name, lambda r: r["counts"].pop("errors")))
+        for key in ("missing", "duplicated", "unexpected"):
+            yield f"{name}-union-{key}", _mutated(lambda w, name=name, key=key: _campaign(w, name, lambda r: r["union"].update({key: ["tests.a::test_b"]})))
+        yield f"{name}-union-executed-fewer", _mutated(lambda w, name=name: _campaign(w, name, lambda r: r["union"].update(executed=r["union"]["executed"] - 1)))
+        yield f"{name}-union-collected-other", _mutated(lambda w, name=name: _campaign(w, name, lambda r: r["union"].update(collected=1, executed=1)))
+        yield f"{name}-union-missing-not-a-list", _mutated(lambda w, name=name: _campaign(w, name, lambda r: r["union"].update(missing=0)))
+        yield f"{name}-teardown-one-fail", _mutated(lambda w, name=name: _campaign(w, name, lambda r: r["teardown"][2].update(status="FAIL")))
+        yield f"{name}-teardown-three-lanes", _mutated(lambda w, name=name: _campaign(w, name, lambda r: r["teardown"].pop()))
+        yield f"{name}-teardown-lane-twice", _mutated(lambda w, name=name: _campaign(w, name, lambda r: r["teardown"][3].update(lane=1)))
+        yield f"{name}-teardown-entry-not-an-object", _mutated(lambda w, name=name: _campaign(w, name, lambda r: r["teardown"].append("lane 5")))
+        yield f"{name}-attachments-object", _mutated(lambda w, name=name: _field(w, name, "attachments", {}))
+        yield f"{name}-attachments-empty", _mutated(lambda w, name=name: _field(w, name, "attachments", []))
+        yield f"{name}-attachment-missing", _mutated(lambda w, name=name: w.manifest[name]["attachments"].pop(3))
+        yield f"{name}-attachment-twice", _mutated(lambda w, name=name: w.manifest[name]["attachments"].append(dict(w.manifest[name]["attachments"][0])))
+        yield f"{name}-attachment-unknown-name", _mutated(lambda w, name=name: w.manifest[name]["attachments"][1].update(name="runtime_coverage_post_approval.json"))
+        yield f"{name}-attachment-unknown-lane", _mutated(lambda w, name=name: w.manifest[name]["attachments"][1].update(lane=5))
+        yield f"{name}-attachment-lane-boolean", _mutated(lambda w, name=name: w.manifest[name]["attachments"][5].update(lane=True))
+        yield f"{name}-attachment-lane-string", _mutated(lambda w, name=name: w.manifest[name]["attachments"][5].update(lane="1"))
+        yield f"{name}-attachment-name-number", _mutated(lambda w, name=name: w.manifest[name]["attachments"][5].update(name=1))
+        yield f"{name}-attachment-not-an-object", _mutated(lambda w, name=name: w.manifest[name]["attachments"].__setitem__(2, "bootstrap.log"))
+        yield f"{name}-attachment-extra-field", _mutated(lambda w, name=name: w.manifest[name]["attachments"][2].update(size=10))
+        yield f"{name}-attachment-digest-short", _mutated(lambda w, name=name: w.manifest[name]["attachments"][2].update(sha256="1" * 63))
+        yield f"{name}-attachment-digest-number", _mutated(lambda w, name=name: w.manifest[name]["attachments"][2].update(sha256=1))
+        yield f"{name}-attachment-workstation-path", _mutated(lambda w, name=name: w.manifest[name]["attachments"][2].update(sha256="/home/example/bootstrap.log"))
+        yield f"{name}-attachment-file-absent", _mutated(lambda w, name=name: _attachment_file(w, name, 4, None))
+        yield f"{name}-attachment-bytes-changed", _mutated(lambda w, name=name: _attachment_file(w, name, 4, b"changed"))
+        yield f"{name}-attachment-above-the-ceiling", _mutated(lambda w, name=name: _attachment_big(w, name, 6, CEILING + 1))
+        yield f"{name}-attachment-at-the-ceiling", _mutated(lambda w, name=name: _attachment_big(w, name, 6, CEILING))
+        yield f"{name}-attachments-swapped", _mutated(lambda w, name=name: _attachment_swap(w, name, 7, 8))
+        yield f"{name}-attachment-under-another-extension", _mutated(lambda w, name=name: _attachment_extension(w, name, 0))
+
+
+def _routes(world: World, change: Callable[[dict[str, Any]], Any]) -> None:
+    descriptor = route_proofs(world.commit)
+    change(descriptor)
+    _recite(world, "route_proofs", canonical(descriptor))
+
+
+def _campaign(world: World, name: str, change: Callable[[dict[str, Any]], Any]) -> None:
+    result = campaign_result(world.commit, name == "full_campaign")
+    change(result)
+    _recite(world, name, canonical(result))
+
+
+def _attachment_name(entry: dict[str, Any]) -> str:
+    return f"{entry['sha256']}.{entry['name'].rsplit('.', 1)[-1]}"
+
+
+def _attachment_file(world: World, name: str, index: int, raw: bytes | None) -> None:
+    file_name = _attachment_name(world.manifest[name]["attachments"][index])
+    if raw is None:
+        del world.files[file_name]
+    else:
+        world.files[file_name] = raw
+
+
+def _attachment_big(world: World, name: str, index: int, size: int) -> None:
+    entry = world.manifest[name]["attachments"][index]
+    entry["sha256"] = world.put(b"x" * size, entry["name"].rsplit(".", 1)[-1])
+
+
+def _attachment_swap(world: World, name: str, first: int, second: int) -> None:
+    entries = world.manifest[name]["attachments"]
+    one, two = _attachment_name(entries[first]), _attachment_name(entries[second])
+    size = max(len(world.files[one]), len(world.files[two]))
+    world.files[one], world.files[two] = world.files[two].ljust(size), world.files[one].ljust(size)
+
+
+def _attachment_extension(world: World, name: str, index: int) -> None:
+    entry = world.manifest[name]["attachments"][index]
+    old = _attachment_name(entry)
+    world.files[f"{entry['sha256']}.txt"] = world.files.pop(old)
+
+
+def class_cases() -> list[Case]:
+    """Every class of input, with the result the oracle computes."""
+    cases: list[Case] = []
+    for label, build in manifest_classes():
+        cases.extend(Case(f"{kind}-{label}", kind, build) for kind in SCANNERS)
+    for kind in SCANNERS:
+        cases.append(Case(f"{kind}-manifest-absent", kind, _manifest_file("absent")))
+        cases.append(Case(f"{kind}-manifest-is-a-directory", kind, _manifest_file("directory")))
+        cases.append(Case(f"{kind}-manifest-is-a-link", kind, _manifest_file("symlink:artefacts")))
+        cases.append(Case(f"{kind}-artefact-directory-is-a-link-outside", kind, _relocated))
+    for name in ROLE_STEPS:
+        for label, build in (*step_classes(name), *blob_classes(name)):
+            cases.append(Case(f"roles-{label}", "roles", build))
+            if name in ("cell_scan", "path_scan"):
+                cases.append(Case(f"{name[:4]}-{label}", name[:4], build))
+    for label, build in content_classes():
+        cases.append(Case(f"roles-{label}", "roles", build))
+        for kind in ("cell", "path"):
+            if label.startswith(f"{kind}_scan") or label.startswith(f"{kind}-"):
+                cases.append(Case(f"{kind}-{label}", kind, build))
+    return cases
+
+
+def product_cases() -> list[tuple[Case, str]]:
+    """Step, defect, phase and second defect. The literal code comes with each case."""
+    cases: list[tuple[Case, str]] = []
+    defects = ("absent", "digest", "unreadable", "kind", "subject", "result", "head", "shape", "workstation")
+    for index, name in enumerate(ROLE_STEPS):
+        for what in defects:
+            code = defect_code(name, what)
+            for phase in ("alone", "complete"):
+
+                def build(name: str = name, what: str = what, phase: str = phase) -> World:
+                    world = World().through(name) if phase == "alone" else complete()
+                    defect(world, name, what)
+                    return world
+
+                cases.append((Case(f"roles-{name}-{what}-{phase}", "roles", build), code))
+            if name in ("cell_scan", "path_scan"):
+                cases.append((Case(f"{name[:4]}-{name}-{what}", name[:4], _mutated(lambda w, name=name, what=what: defect(w, name, what))), code))
+            for later in ROLE_STEPS[index + 1 :]:
+                for other in ("head", "digest"):
+
+                    def both(name: str = name, what: str = what, later: str = later, other: str = other) -> World:
+                        world = complete()
+                        defect(world, later, other)
+                        defect(world, name, what)
+                        return world
+
+                    cases.append((Case(f"roles-{name}-{what}-before-{later}-{other}", "roles", both), code))
+    return cases
+
+
+def _outcome_argument(case: Case, world: World, root: Path) -> str | None:
+    if case.kind != "roles" or case.outcome is None:
+        return None
+    if case.outcome == "copy" and world.outcome is not None:
+        copy = root / ARTEFACT_DIR / "copy-of-the-receipt.json"
+        copy.write_bytes((root / world.outcome).read_bytes())
+        return f"{ARTEFACT_DIR}/copy-of-the-receipt.json"
+    return world.outcome
+
+
+def _load(name: str, relative: str) -> Any:
+    spec = importlib.util.spec_from_file_location(name, ROOT / relative)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"{relative} cannot be loaded")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def _run_scanner(root: Path, kind: str, manifest_path: str, outcome: str | None) -> dict[str, Any]:
@@ -284,37 +1794,37 @@ def _run_scanner(root: Path, kind: str, manifest_path: str, outcome: str | None)
         check=False,
         cwd=ROOT,
         capture_output=True,
-        text=True,
     )
     try:
-        payload = json.loads(completed.stdout)
-    except json.JSONDecodeError:
+        payload = json.loads(completed.stdout.decode("utf-8"))
+    except ValueError:
+        payload = None
+    if not isinstance(payload, dict):
         payload = {
             "code": None,
             "status": "UNPARSEABLE",
-            "stderr": completed.stderr[-400:],
+            "stderr": completed.stderr[-400:].decode("utf-8", "replace"),
         }
     payload["exit"] = completed.returncode
+    payload["stdout"] = completed.stdout
     return payload
 
 
-def _materialise(root: Path, document: dict[str, Any], blobs: dict[str, Any]) -> str | None:
-    target = root / MANIFEST_REL
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(document, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    artefact_dir = root / ARTEFACT_DIR
-    artefact_dir.mkdir(parents=True, exist_ok=True)
-    outcome_rel = None
-    for digest, blob in blobs.items():
-        path = artefact_dir / f"{digest}.json"
-        path.write_text(json.dumps(blob, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-        outcome_rel = f"{ARTEFACT_DIR}/{digest}.json"
-    review = document.get("review")
-    if isinstance(review, dict) and isinstance(review.get("outcome_sha256"), str):
-        cited = review["outcome_sha256"]
-        if len(cited) == 64 and cited in blobs:
-            outcome_rel = f"{ARTEFACT_DIR}/{cited}.json"
-    return outcome_rel
+def _helper_result(module: Any, kind: str, manifest_rel: str, root: Path, outcome: str | None) -> dict[str, Any]:
+    try:
+        result = module.evaluate(kind, manifest_rel, root, outcome)
+    except (TypeError, ValueError, KeyError, AttributeError, IndexError, OSError, RecursionError) as exc:
+        return {"code": f"{exc.__class__.__name__}: {exc}"[:160], "status": "RAISED"}
+    return result if isinstance(result, dict) else {"code": repr(result)[:160], "status": "NOT_A_RESULT"}
+
+
+def _git(root: Path, *args: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        ["git", "-C", str(root), *args],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
 
 
 class OracleTests(unittest.TestCase):
@@ -335,48 +1845,129 @@ class OracleTests(unittest.TestCase):
             "roles-pass": dict(PASS),
             "workstation-path": fail("ARTEFACT_ABSENT"),
         }
-        for case in _cases():
-            actual = oracle(case["kind"], case["path"], case["document"], case["blobs"])
-            self.assertEqual(expected[case["name"]], actual, case["name"])
+        cases = named_cases()
+        self.assertEqual(sorted(expected), sorted(case.name for case in cases[:14]))
+        with tempfile.TemporaryDirectory() as tmp:
+            for index, case in enumerate(cases):
+                root = Path(tmp) / str(index)
+                world = case.build()
+                materialise(world, root)
+                actual = oracle(case.kind, root, world.manifest_rel, _outcome_argument(case, world, root))
+                literal = expected.get(case.name, case.expected)
+                self.assertEqual(case.expected, literal, case.name)
+                self.assertEqual(literal, {"status": actual["status"], "code": actual["code"]}, case.name)
+                if case.kind != "roles":
+                    self.assertEqual({"status", "code"}, set(actual), case.name)
+                    continue
+                self.assertEqual("roles_scan", actual["kind"], case.name)
+                if actual["code"] in ("HISTORICAL_CYCLE_REJECTED", "CYCLE_ID_ABSENT"):
+                    self.assertIsNone(actual["scanned_head"], case.name)
+                    self.assertEqual(([], []), (actual["missing"], actual["checked"]), case.name)
+                    continue
+                self.assertEqual(world.commit, actual["scanned_head"], case.name)
+                self.assertEqual(ROLES_MISSING.get(case.name, []), actual["missing"], case.name)
+                if case.name in ROLES_CHECKED:
+                    self.assertEqual(ROLES_CHECKED[case.name], actual["checked"], case.name)
 
-    def test_removing_reviewed_head_comparison_changes_the_result(self) -> None:
-        case = next(item for item in _cases() if item["name"] == "reviewed-head-mismatch")
-        actual = oracle(case["kind"], case["path"], case["document"], case["blobs"])
-        mutant = oracle(
-            case["kind"],
-            case["path"],
-            case["document"],
-            case["blobs"],
-            check_reviewed_head=False,
-        )
-        self.assertEqual(fail("REVIEWED_HEAD_MISMATCH"), actual)
-        self.assertNotEqual(actual, mutant)
+    def test_every_defect_of_every_step_has_its_literal_code(self) -> None:
+        cases = product_cases()
+        self.assertEqual(7 * 9 * 2 + 2 * 9 + 21 * 2 * 9, len(cases))
+        with tempfile.TemporaryDirectory() as tmp:
+            for index, (case, code) in enumerate(cases):
+                root = Path(tmp) / str(index)
+                world = case.build()
+                materialise(world, root)
+                actual = oracle(case.kind, root, world.manifest_rel, world.outcome)
+                self.assertEqual(fail(code), {"status": actual["status"], "code": actual["code"]}, case.name)
 
-    def test_removing_path_refusal_changes_the_result(self) -> None:
-        case = next(item for item in _cases() if item["name"] == "historical-path")
-        actual = oracle(case["kind"], case["path"], case["document"], case["blobs"])
-        mutant = oracle(
-            case["kind"],
-            case["path"],
-            case["document"],
-            case["blobs"],
-            refuse_path=False,
+    def test_class_results_are_never_a_pass_unless_named(self) -> None:
+        passing = (
+            "at-the-ceiling",
+            "at-the-limit",
+            "receipt-blocking-with-dispositions",
+            "routes-run-duration-real",
         )
-        self.assertEqual(fail("HISTORICAL_CYCLE_REJECTED"), actual)
-        self.assertEqual(dict(PASS), mutant)
+        cases = class_cases()
+        self.assertEqual(len(cases), len({case.name for case in cases}))
+        with tempfile.TemporaryDirectory() as tmp:
+            for index, case in enumerate(cases):
+                root = Path(tmp) / str(index)
+                world = case.build()
+                materialise(world, root)
+                actual = oracle(case.kind, root, world.manifest_rel, world.outcome)
+                wanted = "PASS" if case.name.endswith(passing) else "FAIL"
+                self.assertEqual(wanted, actual["status"], (case.name, actual))
 
-    def test_removing_blob_subject_comparison_changes_the_result(self) -> None:
-        case = next(item for item in _cases() if item["name"] == "blob-subject-mismatch")
-        actual = oracle(case["kind"], case["path"], case["document"], case["blobs"])
-        mutant = oracle(
-            case["kind"],
-            case["path"],
-            case["document"],
-            case["blobs"],
-            check_blob_subject=False,
+
+class MutationProbeTests(unittest.TestCase):
+    """Each property has a case of the command-line matrix that only it decides."""
+
+    def _killed(self, probe: Probe) -> dict[str, tuple[Any, Any]]:
+        killed: dict[str, tuple[Any, Any]] = {}
+        with tempfile.TemporaryDirectory() as tmp:
+            for index, case in enumerate(named_cases()):
+                root = Path(tmp) / str(index)
+                world = case.build()
+                materialise(world, root)
+                outcome = _outcome_argument(case, world, root)
+                actual = oracle(case.kind, root, world.manifest_rel, outcome)
+                mutant = oracle(case.kind, root, world.manifest_rel, outcome, probe)
+                if (actual["status"], actual["code"]) != (mutant["status"], mutant["code"]):
+                    killed[case.name] = (actual["code"], mutant["status"])
+        return killed
+
+    def test_removing_the_digest_comparison_changes_the_result(self) -> None:
+        killed = self._killed(Probe(digest=False))
+        self.assertEqual(
+            {
+                "cell-digest-mismatch": ("ARTEFACT_DIGEST_MISMATCH", "PASS"),
+                "path-digest-mismatch": ("ARTEFACT_DIGEST_MISMATCH", "PASS"),
+                "roles-gate-digest-mismatch": ("ARTEFACT_DIGEST_MISMATCH", "PASS"),
+                "outcome-with-other-bytes": ("OUTCOME_MISMATCH", "PASS"),
+            },
+            killed,
         )
-        self.assertEqual(fail("ARTEFACT_SUBJECT_MISMATCH"), actual)
-        self.assertEqual(dict(PASS), mutant)
+
+    def test_removing_the_subject_comparison_changes_the_result(self) -> None:
+        killed = self._killed(Probe(subject=False))
+        self.assertEqual(
+            {
+                "blob-subject-mismatch": ("ARTEFACT_SUBJECT_MISMATCH", "PASS"),
+                "receipt-of-another-commit": ("ARTEFACT_SUBJECT_MISMATCH", "PASS"),
+            },
+            killed,
+        )
+
+    def test_removing_the_outcome_check_changes_the_result(self) -> None:
+        killed = self._killed(Probe(outcome=False))
+        self.assertEqual(
+            {
+                "outcome-argument-absent": ("OUTCOME_MISMATCH", "PASS"),
+                "outcome-argument-of-another-path": ("OUTCOME_MISMATCH", "PASS"),
+            },
+            killed,
+        )
+
+    def test_removing_the_path_refusal_changes_the_result(self) -> None:
+        killed = self._killed(Probe(path=False))
+        self.assertEqual(
+            {
+                "historical-path": ("HISTORICAL_CYCLE_REJECTED", "PASS"),
+                "historical-path-path": ("HISTORICAL_CYCLE_REJECTED", "PASS"),
+                "historical-path-roles": ("HISTORICAL_CYCLE_REJECTED", "PASS"),
+            },
+            killed,
+        )
+
+    def test_removing_the_precedence_of_errors_changes_the_result(self) -> None:
+        killed = self._killed(Probe(precedence=False))
+        self.assertEqual(
+            {
+                "missing-campaign-does-not-hide-the-gate-head": ("REVIEWED_HEAD_MISMATCH", "NOT_READY"),
+                "missing-campaign-does-not-hide-the-absent-receipt": ("ARTEFACT_ABSENT", "NOT_READY"),
+            },
+            killed,
+        )
 
 
 class DriftVisibilityTests(unittest.TestCase):
@@ -396,12 +1987,13 @@ class DriftVisibilityTests(unittest.TestCase):
             _git(root, "add", ".")
             _git(root, "commit", "-q", "-m", "base")
             _git(root, "update-ref", "refs/remotes/origin/main", "HEAD")
-            manifest_path = root / MANIFEST_REL
-            manifest_path.parent.mkdir(parents=True)
-            manifest_path.write_text(
-                json.dumps({"note": "/home/example"}, indent=2, sort_keys=True) + "\n",
-                encoding="utf-8",
-            )
+            for relative in (MANIFEST_REL, SOURCE_REL):
+                target = root / relative
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(
+                    json.dumps({"note": "/home/example"}, indent=2, sort_keys=True) + "\n",
+                    encoding="utf-8",
+                )
             result = subprocess.run(
                 [sys.executable, str(ROOT / "scripts" / "validate_evidence_input_drift.py"), "--root", str(root)],
                 check=False,
@@ -412,12 +2004,13 @@ class DriftVisibilityTests(unittest.TestCase):
             payload = json.loads(result.stdout)
             paths = {item.get("path") for item in payload.get("findings", [])}
             self.assertIn(MANIFEST_REL, paths)
+            self.assertIn(SOURCE_REL, paths)
 
 
 class ScannerSourceTests(unittest.TestCase):
     def test_scanner_sources_reject_the_historical_record_name(self) -> None:
         violations: list[str] = []
-        for relative in SCANNERS.values():
+        for relative in (*SCANNERS.values(), HELPER):
             text = (ROOT / relative).read_text(encoding="utf-8")
             if "OCOR-DEV-REM-0066.json" in text:
                 violations.append(f"{relative} names the historical record")
@@ -427,118 +2020,1034 @@ class ScannerSourceTests(unittest.TestCase):
                 violations.append(f"{relative} reads preventive_review")
         self.assertEqual([], violations)
 
+    def test_scanners_import_only_the_helper_and_the_standard_library(self) -> None:
+        allowed = set(sys.stdlib_module_names) | {"rem0066_current_cycle", "__future__"}
+        violations: list[str] = []
+        for relative in (*SCANNERS.values(), HELPER):
+            tree = ast.parse((ROOT / relative).read_text(encoding="utf-8"))
+            for node in ast.walk(tree):
+                names: list[str] = []
+                if isinstance(node, ast.Import):
+                    names = [alias.name for alias in node.names]
+                elif isinstance(node, ast.ImportFrom):
+                    names = [node.module or ""]
+                for name in names:
+                    if name.split(".")[0] not in allowed:
+                        violations.append(f"{relative} imports {name}")
+        self.assertEqual([], violations)
+
+    def test_attachment_names_are_those_of_the_campaign_launcher(self) -> None:
+        text = (ROOT / LAUNCHER).read_text(encoding="utf-8")
+        for name in LANE_FILES:
+            self.assertIn(f'"{name}"', text, name)
+        self.assertIn(f'LANE_JUNIT = "{CAMPAIGN_JUNIT}"', text)
+
+
+def _compare(case_name: str, expected: dict[str, Any], actual: dict[str, Any], kind: str) -> str | None:
+    keys = ("status", "code", "kind", "scanned_head", "missing", "checked") if kind == "roles" else ("status", "code")
+    observed = {key: actual.get(key) for key in keys}
+    wanted = {key: expected.get(key) for key in keys}
+    if observed != wanted:
+        return f"{case_name}: expected {wanted} got {observed}"
+    return None
+
 
 class ScannerBehaviourTests(unittest.TestCase):
     def test_scanners_match_the_oracle(self) -> None:
+        """Every row of the acceptance matrix through the three command lines."""
         mismatches: list[str] = []
-        for case in _cases():
-            with tempfile.TemporaryDirectory() as tmp:
-                root = Path(tmp)
-                outcome = _materialise(root, case["document"], case["blobs"])
-                if case["path"] != MANIFEST_REL:
-                    historical = root / case["path"]
-                    historical.parent.mkdir(parents=True, exist_ok=True)
-                    historical.write_text("{}\n", encoding="utf-8")
-                actual = _run_scanner(
-                    root,
-                    case["kind"],
-                    case["path"],
-                    outcome if case["kind"] == "roles" else None,
-                )
-            expected = oracle(case["kind"], case["path"], case["document"], case["blobs"])
-            observed = {"code": actual.get("code"), "status": actual.get("status")}
-            if observed != expected or actual.get("exit") != expected_exit(expected):
-                mismatches.append(
-                    f"{case['name']}: expected {expected} exit {expected_exit(expected)} "
-                    f"got {observed} exit {actual.get('exit')}"
-                )
+        with tempfile.TemporaryDirectory() as tmp:
+            for index, case in enumerate(named_cases()):
+                root = Path(tmp) / str(index)
+                world = case.build()
+                materialise(world, root)
+                outcome = _outcome_argument(case, world, root)
+                expected = oracle(case.kind, root, world.manifest_rel, outcome)
+                actual = _run_scanner(root, case.kind, world.manifest_rel, outcome)
+                problem = _compare(case.name, expected, actual, case.kind)
+                if problem is None and actual["exit"] != expected_exit(expected):
+                    problem = f"{case.name}: exit {actual['exit']} for {expected['status']}"
+                if problem is None and set(actual) - {"exit", "stdout"} != set(expected):
+                    problem = f"{case.name}: stdout keys {sorted(set(actual) - {'exit', 'stdout'})}"
+                if problem is not None:
+                    mismatches.append(problem)
         self.assertEqual([], mismatches)
 
+    def test_command_lines_match_the_oracle_on_every_class(self) -> None:
+        """One run of each command line for each class of input."""
+        selected = [
+            case
+            for index, case in enumerate(class_cases())
+            if case.kind != "roles" or "-manifest" in case.name or index % 5 == 0
+        ]
+        self.assertGreaterEqual(len(selected), 250)
+        mismatches: list[str] = []
+        with tempfile.TemporaryDirectory() as tmp:
+            for index, case in enumerate(selected):
+                root = Path(tmp) / str(index)
+                world = case.build()
+                materialise(world, root)
+                expected = oracle(case.kind, root, world.manifest_rel, world.outcome)
+                actual = _run_scanner(root, case.kind, world.manifest_rel, world.outcome)
+                problem = _compare(case.name, expected, actual, case.kind)
+                if problem is None and actual["exit"] != expected_exit(expected):
+                    problem = f"{case.name}: exit {actual['exit']} for {expected['status']}"
+                if problem is not None:
+                    mismatches.append(problem)
+        self.assertEqual([], mismatches[:40], f"{len(mismatches)} of {len(selected)} cases differ")
 
-def _git(root: Path, *args: str) -> subprocess.CompletedProcess[str]:
+    def test_helper_matches_the_oracle_on_the_generated_product(self) -> None:
+        """Generated cases: every class and the product of step, defect and phase."""
+        module = _load("rem0066_current_cycle_under_test", HELPER)
+        cases = [case for case, _ in product_cases()] + class_cases() + named_cases()
+        mismatches: list[str] = []
+        with tempfile.TemporaryDirectory() as tmp:
+            for index, case in enumerate(cases):
+                root = Path(tmp) / str(index)
+                world = case.build()
+                materialise(world, root)
+                outcome = _outcome_argument(case, world, root)
+                expected = oracle(case.kind, root, world.manifest_rel, outcome)
+                actual = _helper_result(module, case.kind, world.manifest_rel, root, outcome)
+                problem = _compare(case.name, expected, actual, case.kind)
+                if problem is None and set(actual) != set(expected):
+                    problem = f"{case.name}: result keys {sorted(actual)}"
+                if problem is None and module.exit_code(actual) != expected_exit(expected):
+                    problem = f"{case.name}: exit code {module.exit_code(actual)}"
+                if problem is not None:
+                    mismatches.append(problem)
+        self.assertEqual([], mismatches[:40], f"{len(mismatches)} of {len(cases)} cases differ")
+
+    def test_roles_stdout_is_reproducible_and_does_not_read_its_own_citation(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            world = complete()
+            materialise(world, root)
+            first = _run_scanner(root, "roles", MANIFEST_REL, world.outcome)
+            self.assertEqual(0, first["exit"], first)
+            self.assertEqual(
+                canonical_line(oracle("roles", root, MANIFEST_REL, world.outcome)), first["stdout"]
+            )
+            world.manifest["roles_scan"] = {
+                "scanned_head": world.commit,
+                "stdout_sha256": world.put(first["stdout"]),
+            }
+            materialise(world, root)
+            second = _run_scanner(root, "roles", MANIFEST_REL, world.outcome)
+            self.assertEqual(first["stdout"], second["stdout"])
+            self.assertEqual(world.manifest["roles_scan"]["stdout_sha256"], sha256(second["stdout"]))
+
+    def test_deposited_campaign_and_gate_raws_have_the_native_form(self) -> None:
+        """Real files of earlier runs, read from the deposit of this repository."""
+        samples = {
+            "full_campaign": "7c1a75f3f2d7ae78e1ebd5fd10fe3c7624d1ddb3b77fae5a51cf9f783c3cb83a",
+            "distinct_check": "f3622bc9a9d0664a299b8142cbe9a1737cb579fbd1e8214331e9904669991021",
+            "pre_campaign_gate": "dc78bad9e3a38cd32a1ad173f72689f7cbe04fda64e469e413c62e10e3198833",
+        }
+        raws = {name: (ROOT / ARTEFACT_DIR / f"{cited}.json").read_bytes() for name, cited in samples.items()}
+        for name, cited in samples.items():
+            self.assertEqual(cited, sha256(raws[name]), name)
+        heads = {name: json.loads(raw)["head"] for name, raw in raws.items()}
+        module = _load("rem0066_current_cycle_samples", HELPER)
+        with tempfile.TemporaryDirectory() as tmp:
+            for index, name in enumerate(samples):
+                root = Path(tmp) / str(index)
+                world = World(heads[name]).through("distinct_check")
+                world.cite(name, raw=raws[name])
+                materialise(world, root)
+                expected = oracle("roles", root, MANIFEST_REL, world.outcome)
+                self.assertEqual("PASS", expected["status"], (name, expected))
+                actual = _helper_result(module, "roles", MANIFEST_REL, root, world.outcome)
+                self.assertIsNone(_compare(name, expected, actual, "roles"))
+            root = Path(tmp) / "swapped"
+            world = World(heads["full_campaign"]).through("distinct_check")
+            world.cite("full_campaign", raw=raws["distinct_check"])
+            materialise(world, root)
+            expected = oracle("roles", root, MANIFEST_REL, world.outcome)
+            self.assertEqual("FAIL", expected["status"])
+            actual = _helper_result(module, "roles", MANIFEST_REL, root, world.outcome)
+            self.assertIsNone(_compare("swapped", expected, actual, "roles"))
+
+
+def canonical_line(value: dict[str, Any]) -> bytes:
+    """The one line a scanner prints: sorted keys and a final newline."""
+    return (json.dumps(value, sort_keys=True) + "\n").encode("utf-8")
+
+
+# --- producer of the cell and path scans ---------------------------------------------
+
+SENTENCE = "This file holds no parser. It does not receive external data."
+PARSER = '''"""Sample parser of the producer fixture."""
+
+
+def load(path):
+    return open(path, encoding="utf-8").read()
+
+
+class Reader:
+    def read(self):
+        return None
+
+    async def poll(self):
+        return None
+'''
+TESTS = '''import unittest
+
+
+def test_load():
+    assert True
+
+
+class SampleTests(unittest.TestCase):
+    def test_read(self):
+        assert True
+'''
+CHECKS_REREAD = {
+    "boundary_digests": "N/A: this path does not compare or emit a digest of any kind.",
+    "complete_normative_records": "N/A: this path does not build a normative governance record.",
+    "finite_numbers": "PASS: no numeric token is parsed on this path.",
+    "processes_and_resources": "N/A: this path does not start, wait or release a process.",
+    "strict_decoding": "FIXED: strict decoding (every decoding and parsing error of the reader).",
+    "types_before_conversions": "PASS: the type of each field is checked before any conversion.",
+}
+CHECKS_PLAIN = dict(
+    CHECKS_REREAD,
+    finite_numbers="N/A: this path receives no number, neither as input nor reread.",
+)
+
+
+def source_document(base: str) -> dict[str, Any]:
+    def row(function: str, checks: dict[str, str], rereads: bool, tests: list[str]) -> dict[str, Any]:
+        return {
+            "checks": dict(checks),
+            "file": "scripts/sample_parser.py",
+            "function": function,
+            "paths": [function],
+            "rereads_stored_data": rereads,
+            "tests": tests,
+        }
+
+    return {
+        "base": base,
+        "files_without_rows": {
+            "docs/note.md": SENTENCE,
+            "reports/tests/test_sample_parser.py": SENTENCE,
+            MANIFEST_REL: SENTENCE,
+            HISTORICAL_REL: SENTENCE,
+            SOURCE_REL: SENTENCE,
+        },
+        "searches": ["ast walk of scripts/sample_parser.py", "git diff --name-only base head"],
+        "table": [
+            row("load", CHECKS_REREAD, True, ["reports/tests/test_sample_parser.py::test_load"]),
+            dict(
+                row("Reader.read", CHECKS_PLAIN, False, ["reports/tests/test_sample_parser.py::SampleTests::test_read"]),
+                text_form="No text of a fixed form is received.",
+            ),
+            dict(
+                row("Reader.poll", CHECKS_PLAIN, False, ["reports/tests/test_sample_parser.py::test_load"]),
+                oracle="No oracle exists for this path.",
+            ),
+        ],
+    }
+
+
+class ProducerRepository:
+    """A temporary repository: a base commit and one head commit for each variant."""
+
+    def __init__(self, root: Path) -> None:
+        self.root = root
+        root.mkdir(parents=True, exist_ok=True)
+        _git(root, "init", "-q")
+        _git(root, "config", "user.email", "ocor-test@example.com")
+        _git(root, "config", "user.name", "ocor test")
+        self.write({"inputs/normative/a.md": b"normative\n", "README.md": b"base\n"})
+        self.base = self.commit("base")
+        _git(root, "checkout", "-q", "--orphan", "unrelated")
+        self.unrelated = self.commit("unrelated")
+        _git(root, "checkout", "-q", "--detach", self.base)
+
+    def write(self, files: dict[str, bytes | None]) -> None:
+        for relative, raw in files.items():
+            path = self.root / relative
+            if raw is None:
+                path.unlink(missing_ok=True)
+                continue
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(raw)
+
+    def commit(self, message: str) -> str:
+        _git(self.root, "add", "-A")
+        _git(self.root, "commit", "-q", "--allow-empty", "-m", message)
+        return _git(self.root, "rev-parse", "HEAD").stdout.strip()
+
+    def head(
+        self,
+        source: Any = None,
+        files: dict[str, bytes | None] | None = None,
+        raw_source: bytes | None = None,
+    ) -> str:
+        """A fresh child of the base commit with the fixture files."""
+        _git(self.root, "checkout", "-q", "--detach", self.base)
+        _git(self.root, "clean", "-q", "-f", "-d", "-x")
+        document = source_document(self.base) if source is None else source
+        content: dict[str, bytes | None] = {
+            "scripts/sample_parser.py": PARSER.encode(),
+            "reports/tests/test_sample_parser.py": TESTS.encode(),
+            "docs/note.md": b"note\n",
+            MANIFEST_REL: canonical({"cycle_id": "fixture"}),
+            HISTORICAL_REL: canonical({"current": {}, "history": []}),
+            SOURCE_REL: canonical(document) if raw_source is None else raw_source,
+        }
+        content.update(files or {})
+        self.write(content)
+        return self.commit("head")
+
+
+def _produce(root: Path, kind: str, expected_head: str) -> subprocess.CompletedProcess[bytes]:
     return subprocess.run(
-        ["git", "-C", str(root), *args],
-        check=True,
+        [
+            sys.executable,
+            str(ROOT / PRODUCER),
+            "--kind",
+            kind,
+            "--root",
+            str(root),
+            "--expected-head",
+            expected_head,
+        ],
+        check=False,
+        cwd=ROOT,
         capture_output=True,
-        text=True,
     )
+
+
+def _functions(raw: bytes) -> list[str] | None:
+    try:
+        tree = ast.parse(raw.decode("utf-8"))
+    except (SyntaxError, ValueError):
+        return None
+    found: list[str] = []
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            found.append(node.name)
+        elif isinstance(node, ast.ClassDef):
+            found.extend(
+                f"{node.name}.{item.name}"
+                for item in node.body
+                if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef))
+            )
+    return found
+
+
+def _git_bytes(root: Path, *args: str) -> bytes | None:
+    done = subprocess.run(["git", "-C", str(root), *args], check=False, capture_output=True)
+    return done.stdout if done.returncode == 0 else None
+
+
+def _test_exists(root: Path, identifier: str) -> bool:
+    parts = identifier.split("::")
+    try:
+        tree = ast.parse((root / parts[0]).read_text(encoding="utf-8"))
+    except (OSError, SyntaxError, ValueError):
+        return False
+    body: list[ast.stmt] = tree.body
+    for name in parts[1:-1]:
+        classes = [node for node in body if isinstance(node, ast.ClassDef) and node.name == name]
+        if not classes:
+            return False
+        body = classes[0].body
+    return any(
+        isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == parts[-1]
+        for node in body
+    )
+
+
+def _is_sentence(value: Any) -> bool:
+    return isinstance(value, str) and len(value) >= 40 and "." in value
+
+
+def _source_error(document: Any) -> str | None:
+    if not isinstance(document, dict):
+        return "source unreadable"
+    if set(document) != {"base", "table", "files_without_rows", "searches"}:
+        return "source keys"
+    if not _is_hex(document["base"], 40):
+        return "source base"
+    table = document["table"]
+    if not isinstance(table, list) or not table:
+        return "source table"
+    sentences = document["files_without_rows"]
+    if not isinstance(sentences, dict) or any(not isinstance(item, str) for item in sentences.values()):
+        return "source files_without_rows"
+    searches = document["searches"]
+    if not isinstance(searches, list) or not searches or any(not _text(item) for item in searches):
+        return "source searches"
+    return None
+
+
+def _cell_table(table: list[Any]) -> tuple[set[str], dict[str, int], int, list[str]]:
+    errors: set[str] = set()
+    counts = {"PASS": 0, "FIXED": 0, "N/A": 0}
+    cells = 0
+    cited: list[str] = []
+    for index, row in enumerate(table):
+        if not isinstance(row, dict):
+            errors.add(f"row {index} is not an object")
+            continue
+        for key in ROW_KEYS:
+            if key not in row or row[key] in ("", None, [], {}):
+                errors.add(f"row {index} missing {key}")
+        for key in sorted(set(row) - set(ROW_KEYS) - ROW_OPTIONAL):
+            errors.add(f"row {index} unknown key {key}")
+        for key in ("file", "function"):
+            if key in row and not isinstance(row[key], str):
+                errors.add(f"row {index} {key} is not a string")
+        if "rereads_stored_data" in row and not isinstance(row["rereads_stored_data"], bool):
+            errors.add(f"row {index} rereads_stored_data is not a boolean")
+        paths = row.get("paths")
+        if paths is not None and (not isinstance(paths, list) or any(not _text(item) for item in paths)):
+            errors.add(f"row {index} paths is not a list of strings")
+        tests = row.get("tests")
+        if not isinstance(tests, list) or not tests:
+            errors.add(f"row {index} has no tests")
+            tests = []
+        for test in tests:
+            if not isinstance(test, str) or "::" not in test:
+                errors.add(f"row {index} test is not path::function: {test!r}")
+            else:
+                cited.append(test)
+        checks = row.get("checks")
+        if not isinstance(checks, dict):
+            errors.add(f"row {index} checks is not an object")
+            continue
+        if set(checks) != CHECK_KEYS:
+            errors.add(f"row {index} check keys {sorted(checks)}")
+        for name, value in checks.items():
+            cells += 1
+            if not isinstance(value, str) or not value:
+                errors.add(f"row {index} {name} empty")
+                continue
+            kind = value.split(":", 1)[0]
+            if kind not in counts:
+                errors.add(f"row {index} {name} kind {kind!r}")
+                continue
+            counts[kind] += 1
+            if kind == "N/A" and not _is_sentence(value):
+                errors.add(f"row {index} {name} N/A without a sentence")
+            if kind == "FIXED" and "(" not in value:
+                errors.add(f"row {index} {name} FIXED does not name a class")
+            if row.get("rereads_stored_data") is True and name in REREAD_KEYS and kind == "N/A":
+                errors.add(f"row {index} {name} is N/A on a reread path")
+    return errors, counts, cells, sorted(set(cited))
+
+
+def producer_oracle(root: Path, kind: str, expected_head: str) -> dict[str, Any]:
+    """The report the contract asks, computed here from Git and the syntax trees."""
+    head_raw = _git_bytes(root, "rev-parse", "HEAD")
+    head = head_raw.decode().strip() if head_raw is not None else None
+    errors: set[str] = set()
+    if head != expected_head:
+        errors.add("head is not the expected head")
+    status = _git_bytes(root, "status", "--porcelain", "--untracked-files=normal")
+    if status is None or status.strip():
+        errors.add("tree has changes or untracked files")
+    document: Any = None
+    raw = _regular_bytes(root, SOURCE_REL)
+    try:
+        document = strict_json(raw) if raw is not None else None
+    except ValueError:
+        document = None
+    problem = _source_error(document)
+    if problem is not None:
+        errors.add(problem)
+    elif head is None or subprocess.run(
+        ["git", "-C", str(root), "merge-base", "--is-ancestor", document["base"], head],
+        check=False,
+        capture_output=True,
+    ).returncode != 0:
+        errors.add("base is not an ancestor of the scanned head")
+    if kind == "cell":
+        report: dict[str, Any] = {
+            "cells": 0,
+            "cited_tests": 0,
+            "collect_exit": None,
+            "counts": {"FIXED": 0, "N/A": 0, "PASS": 0},
+            "decision": DECISIONS["cell_scan"],
+            "kind": "cell_scan",
+            "rows": 0,
+            "scanned_head": head,
+        }
+        if not errors:
+            table_errors, counts, cells, cited = _cell_table(document["table"])
+            errors |= table_errors
+            report.update(cells=cells, cited_tests=len(cited), counts=counts, rows=len(document["table"]))
+            if not table_errors:
+                collected = all(_test_exists(root, identifier) for identifier in cited)
+                report["collect_exit"] = 0 if collected else 4
+                if not collected:
+                    errors.add("pytest collect failed with exit 4")
+    else:
+        report = {
+            "change_set_files": 0,
+            "commit": head,
+            "decision": DECISIONS["path_scan"],
+            "files_with_rows": 0,
+            "files_without_rows": 0,
+            "functions_examined": 0,
+            "inputs": {},
+            "kind": "path_scan",
+            "rows": 0,
+            "scanned_head": head,
+        }
+        if not errors:
+            assert head is not None
+            errors |= _path_report(root, document, head, report)
+    report["errors"] = sorted(errors)
+    report["status"] = "PASS" if not errors else "FAIL"
+    return report
+
+
+def _path_report(root: Path, document: dict[str, Any], head: str, report: dict[str, Any]) -> set[str]:
+    errors: set[str] = set()
+    listed = _git_bytes(root, "diff", "--name-only", "--no-renames", "-z", document["base"], head)
+    assert listed is not None
+    change_set = [name for name in listed.decode("utf-8").split("\0") if name]
+    table = document["table"]
+    sentences = document["files_without_rows"]
+    rows: dict[str, set[str]] = {}
+    for index, row in enumerate(table):
+        if not isinstance(row, dict) or not _text(row.get("file")) or not _text(row.get("function")):
+            errors.add(f"row {index} has no file or function")
+            continue
+        rows.setdefault(row["file"], set()).add(row["function"])
+    examined = 0
+    for file, named in sorted(rows.items()):
+        raw = _git_bytes(root, "show", f"{head}:{file}")
+        if raw is None:
+            errors.add(f"row file is absent at the scanned head: {file}")
+            continue
+        found = _functions(raw)
+        if found is None:
+            errors.add(f"row file does not parse: {file}")
+            continue
+        examined += len(found)
+        errors |= {f"function without a row: {file}::{name}" for name in set(found) - named}
+        errors |= {f"row without a function: {file}::{name}" for name in named - set(found)}
+        if file in sentences:
+            errors.add(f"file has rows and a sentence: {file}")
+    for path in change_set:
+        if path in STATE_FILES:
+            errors.add(f"change set holds a state file: {path}")
+        if path not in rows and path not in sentences:
+            errors.add(f"file without a row or a sentence: {path}")
+    for path, sentence in sentences.items():
+        if path not in change_set:
+            errors.add(f"sentence for a path outside the change set: {path}")
+        if not _is_sentence(sentence):
+            errors.add(f"sentence is not a sentence: {path}")
+    inputs: dict[str, str] = {}
+    for path in change_set:
+        if path in (MANIFEST_REL, HISTORICAL_REL):
+            continue
+        raw = _git_bytes(root, "show", f"{head}:{path}")
+        if raw is not None:
+            inputs[path] = sha256(raw)
+    tree = _git_bytes(root, "rev-parse", "--verify", f"{head}:inputs")
+    if tree is None:
+        errors.add("inputs tree unresolved")
+    else:
+        inputs["inputs_tree"] = tree.decode().strip()
+    report.update(
+        change_set_files=len(change_set),
+        files_with_rows=len(rows),
+        files_without_rows=len(sentences),
+        functions_examined=examined,
+        inputs=inputs,
+        rows=len(table),
+    )
+    return errors
+
+
+def _changed(base: str, change: Callable[[dict[str, Any]], Any]) -> dict[str, Any]:
+    document = source_document(base)
+    change(document)
+    return document
+
+
+class ProducerTests(unittest.TestCase):
+    """Option A1: the producer runs on a temporary qualifying commit."""
+
+    repository: ProducerRepository
+    _directory: tempfile.TemporaryDirectory[str]
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls._directory = tempfile.TemporaryDirectory()
+        cls.repository = ProducerRepository(Path(cls._directory.name) / "repository")
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        cls._directory.cleanup()
+
+    def _check(self, kind: str, head: str, expected_head: str | None = None) -> dict[str, Any]:
+        """Run the producer and compare its stdout, byte for byte, with the oracle."""
+        root = self.repository.root
+        wanted = producer_oracle(root, kind, expected_head or head)
+        done = _produce(root, kind, expected_head or head)
+        self.assertEqual(canonical(wanted), done.stdout, done.stderr.decode("utf-8", "replace")[-600:])
+        self.assertEqual(0 if wanted["status"] == "PASS" else 1, done.returncode)
+        return wanted
+
+    def test_valid_source_gives_a_pass_report_of_the_head(self) -> None:
+        repository = self.repository
+        head = repository.head()
+        root = repository.root
+        for kind, name in (("cell", "cell_scan"), ("path", "path_scan")):
+            report = self._check(kind, head)
+            self.assertEqual(("PASS", [], head, name), (report["status"], report["errors"], report["scanned_head"], report["kind"]))
+            first = _produce(root, kind, head)
+            second = _produce(root, kind, head)
+            self.assertEqual(first.stdout, second.stdout)
+            self.assertEqual(b"", _git_bytes(root, "status", "--porcelain", "--untracked-files=normal"))
+            text = first.stdout.decode("utf-8")
+            self.assertNotIn(str(root), text)
+            self.assertNotIn("/tmp/", text)
+            self.assertNotIn("/home/", text)
+        cell = producer_oracle(root, "cell", head)
+        self.assertEqual((3, 18, 2, 0), (cell["rows"], cell["cells"], cell["cited_tests"], cell["collect_exit"]))
+        self.assertEqual({"FIXED": 3, "N/A": 11, "PASS": 4}, cell["counts"])
+        path = producer_oracle(root, "path", head)
+        self.assertEqual(head, path["commit"])
+        self.assertEqual((6, 1, 5, 3, 3), (path["change_set_files"], path["files_with_rows"], path["files_without_rows"], path["functions_examined"], path["rows"]))
+        self.assertEqual(
+            {"docs/note.md", "inputs_tree", "reports/tests/test_sample_parser.py", "scripts/sample_parser.py", SOURCE_REL},
+            set(path["inputs"]),
+        )
+        self.assertEqual(sha256(PARSER.encode()), path["inputs"]["scripts/sample_parser.py"])
+        self.assertEqual(_git(root, "rev-parse", f"{head}:inputs").stdout.strip(), path["inputs"]["inputs_tree"])
+
+    def test_reports_are_accepted_by_their_consumers(self) -> None:
+        """Producer to consumer: the stdout is the blob the scanner checks."""
+        repository = self.repository
+        head = repository.head()
+        with tempfile.TemporaryDirectory() as tmp:
+            citation = Path(tmp)
+            world = World(head)
+            for kind, name in (("cell", "cell_scan"), ("path", "path_scan")):
+                world.cite(name, raw=_produce(repository.root, kind, head).stdout)
+            materialise(world, citation)
+            for kind in ("cell", "path"):
+                self.assertEqual("PASS", oracle(kind, citation, MANIFEST_REL)["status"], kind)
+                actual = _run_scanner(citation, kind, MANIFEST_REL, None)
+                self.assertEqual(("PASS", None, 0), (actual["status"], actual["code"], actual["exit"]), kind)
+            swapped = World(head)
+            swapped.cite("cell_scan", raw=world.files[world.cited_name("path_scan")])
+            materialise(swapped, citation / "swapped")
+            actual = _run_scanner(citation / "swapped", "cell", MANIFEST_REL, None)
+            self.assertEqual(("FAIL", "ARTEFACT_KIND_MISMATCH", 1), (actual["status"], actual["code"], actual["exit"]))
+
+    def test_preconditions_stop_the_producer_without_a_pass_report(self) -> None:
+        repository = self.repository
+        root = repository.root
+        head = repository.head()
+        for kind in ("cell", "path"):
+            report = self._check(kind, head, expected_head=repository.base)
+            self.assertEqual(["head is not the expected head"], report["errors"])
+        (root / "docs" / "note.md").write_bytes(b"changed\n")
+        self.assertEqual(["tree has changes or untracked files"], self._check("path", head)["errors"])
+        _git(root, "checkout", "-q", "--", "docs/note.md")
+        (root / "untracked.txt").write_bytes(b"new\n")
+        self.assertEqual(["tree has changes or untracked files"], self._check("cell", head)["errors"])
+        (root / "untracked.txt").unlink()
+        for label, base in (("unrelated", repository.unrelated), ("unknown", "9" * 40)):
+            other = repository.head(source=source_document(base))
+            for kind in ("cell", "path"):
+                report = self._check(kind, other)
+                self.assertEqual(["base is not an ancestor of the scanned head"], report["errors"], label)
+
+    def test_unreadable_or_malformed_source_is_a_typed_failure(self) -> None:
+        repository = self.repository
+        text = canonical(source_document(repository.base)).decode()
+        variants: list[tuple[str, dict[str, Any]]] = [
+            ("source unreadable", {"raw_source": b"\xff\xfe"}),
+            ("source unreadable", {"raw_source": b"{"}),
+            ("source unreadable", {"raw_source": b"[]"}),
+            ("source unreadable", {"raw_source": text.replace('"searches": [', '"searches": [NaN, ').encode()}),
+            ("source unreadable", {"raw_source": text.replace('"base":', '"base": "x", "base":', 1).encode()}),
+            ("source unreadable", {"raw_source": text.replace('"base"', '"\\ud800"', 1).encode()}),
+            ("source unreadable", {"files": {SOURCE_REL: None}}),
+            ("source keys", {"source": _changed(repository.base, lambda d: d.update(note="x"))}),
+            ("source keys", {"source": _changed(repository.base, lambda d: d.pop("searches"))}),
+            ("source base", {"source": _changed(repository.base, lambda d: d.update(base="HEAD"))}),
+            ("source base", {"source": _changed(repository.base, lambda d: d.update(base=7))}),
+            ("source table", {"source": _changed(repository.base, lambda d: d.update(table=[]))}),
+            ("source table", {"source": _changed(repository.base, lambda d: d.update(table={}))}),
+            ("source files_without_rows", {"source": _changed(repository.base, lambda d: d.update(files_without_rows=[]))}),
+            ("source files_without_rows", {"source": _changed(repository.base, lambda d: d["files_without_rows"].update({"docs/note.md": 1}))}),
+            ("source searches", {"source": _changed(repository.base, lambda d: d.update(searches=[]))}),
+            ("source searches", {"source": _changed(repository.base, lambda d: d.update(searches=[""]))}),
+        ]
+        for error, arguments in variants:
+            head = repository.head(**arguments)
+            for kind in ("cell", "path"):
+                with self.subTest(error=error, kind=kind, arguments=sorted(arguments)):
+                    self.assertEqual([error], self._check(kind, head)["errors"])
+
+    def test_each_cell_rule_has_its_own_error(self) -> None:
+        repository = self.repository
+
+        def checks(row: int, name: str, value: Any) -> Callable[[dict[str, Any]], Any]:
+            return lambda d: d["table"][row]["checks"].update({name: value})
+
+        cases: list[tuple[list[str], Callable[[dict[str, Any]], Any]]] = [
+            (["row 1 boundary_digests N/A without a sentence"], checks(1, "boundary_digests", "N/A")),
+            (["row 1 boundary_digests N/A without a sentence"], checks(1, "boundary_digests", "N/A: no digest on this path, none at all here")),
+            (["row 0 strict_decoding FIXED does not name a class"], checks(0, "strict_decoding", "FIXED: the decoding error is now typed.")),
+            (["row 0 finite_numbers is N/A on a reread path"], checks(0, "finite_numbers", CHECKS_PLAIN["finite_numbers"])),
+            (["row 0 strict_decoding is N/A on a reread path"], checks(0, "strict_decoding", CHECKS_PLAIN["finite_numbers"])),
+            (["row 0 types_before_conversions is N/A on a reread path"], checks(0, "types_before_conversions", CHECKS_PLAIN["finite_numbers"])),
+            (["row 2 finite_numbers kind 'TODO'"], checks(2, "finite_numbers", "TODO: later")),
+            (["row 2 finite_numbers empty"], checks(2, "finite_numbers", "")),
+            (["row 2 finite_numbers empty"], checks(2, "finite_numbers", None)),
+            (
+                ["row 1 check keys ['boundary_digests', 'complete_normative_records', 'finite_numbers', 'processes_and_resources', 'strict_decoding']"],
+                lambda d: d["table"][1]["checks"].pop("types_before_conversions"),
+            ),
+            (["row 1 checks is not an object", "row 1 missing checks"], lambda d: d["table"][1].update(checks=[])),
+            (["row 0 has no tests", "row 0 missing tests"], lambda d: d["table"][0].update(tests=[])),
+            (["row 0 test is not path::function: 'reports/tests/test_sample_parser.py'"], lambda d: d["table"][0].update(tests=["reports/tests/test_sample_parser.py"])),
+            (["row 0 test is not path::function: 5"], lambda d: d["table"][0].update(tests=[5])),
+            (["pytest collect failed with exit 4"], lambda d: d["table"][0].update(tests=["reports/tests/test_sample_parser.py::test_absent"])),
+            (["pytest collect failed with exit 4"], lambda d: d["table"][1].update(tests=["reports/tests/test_absent.py::test_load"])),
+            (["row 2 missing function"], lambda d: d["table"][2].pop("function")),
+            (["row 2 missing paths"], lambda d: d["table"][2].update(paths=[])),
+            (["row 2 paths is not a list of strings"], lambda d: d["table"][2].update(paths=[1])),
+            (["row 2 file is not a string"], lambda d: d["table"][2].update(file=5)),
+            (["row 1 missing rereads_stored_data"], lambda d: d["table"][1].pop("rereads_stored_data")),
+            (["row 1 rereads_stored_data is not a boolean"], lambda d: d["table"][1].update(rereads_stored_data=0)),
+            (["row 1 rereads_stored_data is not a boolean"], lambda d: d["table"][1].update(rereads_stored_data="false")),
+            (["row 1 unknown key note"], lambda d: d["table"][1].update(note="x")),
+            (["row 1 is not an object"], lambda d: d["table"].__setitem__(1, "row")),
+        ]
+        for errors, change in cases:
+            head = repository.head(source=_changed(repository.base, change))
+            with self.subTest(errors=errors):
+                report = self._check("cell", head)
+                self.assertEqual(errors, report["errors"])
+                self.assertEqual("FAIL", report["status"])
+
+    def test_each_path_rule_has_its_own_error(self) -> None:
+        repository = self.repository
+        base = repository.base
+        extra_function = PARSER.encode() + b"\n\ndef added():\n    return 1\n"
+        state = {"reports/development/EXECUTION_STATE.json": b"{}\n"}
+        cases: list[tuple[list[str], dict[str, Any]]] = [
+            (["function without a row: scripts/sample_parser.py::added"], {"files": {"scripts/sample_parser.py": extra_function}}),
+            (["row without a function: scripts/sample_parser.py::Reader.poll"], {"files": {"scripts/sample_parser.py": PARSER.replace("async def poll", "async def wait").encode()}, "source": _changed(base, lambda d: d["table"].append(dict(d["table"][2], function="Reader.wait")))}),
+            (["row file does not parse: scripts/sample_parser.py"], {"files": {"scripts/sample_parser.py": b"def broken(:\n"}}),
+            (["row file does not parse: scripts/sample_parser.py"], {"files": {"scripts/sample_parser.py": b"\xff\xfe"}}),
+            (["row file is absent at the scanned head: scripts/absent.py"], {"source": _changed(base, lambda d: d["table"].append(dict(d["table"][0], file="scripts/absent.py")))}),
+            (["file without a row or a sentence: docs/extra.md"], {"files": {"docs/extra.md": b"extra\n"}}),
+            (["file without a row or a sentence: docs/note.md"], {"source": _changed(base, lambda d: d["files_without_rows"].pop("docs/note.md"))}),
+            (["file without a row or a sentence: README.md"], {"files": {"README.md": None}}),
+            (
+                ["change set holds a state file: reports/development/EXECUTION_STATE.json"],
+                {"files": state, "source": _changed(base, lambda d: d["files_without_rows"].update({"reports/development/EXECUTION_STATE.json": SENTENCE}))},
+            ),
+            (
+                ["change set holds a state file: reports/development/TERMINAL_BLOCKED_REPORT.json"],
+                {"files": {"reports/development/TERMINAL_BLOCKED_REPORT.json": b"{}\n"}, "source": _changed(base, lambda d: d["files_without_rows"].update({"reports/development/TERMINAL_BLOCKED_REPORT.json": SENTENCE}))},
+            ),
+            (["file has rows and a sentence: scripts/sample_parser.py"], {"source": _changed(base, lambda d: d["files_without_rows"].update({"scripts/sample_parser.py": SENTENCE}))}),
+            (["sentence for a path outside the change set: docs/absent.md"], {"source": _changed(base, lambda d: d["files_without_rows"].update({"docs/absent.md": SENTENCE}))}),
+            (["sentence is not a sentence: docs/note.md"], {"source": _changed(base, lambda d: d["files_without_rows"].update({"docs/note.md": "No parser"}))}),
+            (["sentence is not a sentence: docs/note.md"], {"source": _changed(base, lambda d: d["files_without_rows"].update({"docs/note.md": ""}))}),
+            (["row 1 has no file or function"], {"source": _changed(base, lambda d: (d["table"][1].pop("function"), d["table"].append(dict(d["table"][0], function="Reader.read"))))}),
+            (["inputs tree unresolved"], {"files": {"inputs/normative/a.md": None}, "source": _changed(base, lambda d: d["files_without_rows"].update({"inputs/normative/a.md": SENTENCE}))}),
+        ]
+        for errors, arguments in cases:
+            head = repository.head(**arguments)
+            with self.subTest(errors=errors):
+                report = self._check("path", head)
+                self.assertEqual(errors, report["errors"])
+                self.assertEqual("FAIL", report["status"])
+
+    def test_path_report_is_the_input_record_of_the_qualifying_commit(self) -> None:
+        """Q, a citation and V: the input check passes, then fails on a changed input."""
+        repository = self.repository
+        root = repository.root
+        head = repository.head()
+        report = _produce(root, "path", head).stdout
+        wanted = producer_oracle(root, "path", head)
+        self.assertEqual(canonical(wanted), report)
+        record = f"{ARTEFACT_DIR}/{sha256(report)}.json"
+        repository.write({record: report, MANIFEST_REL: canonical({"cycle_id": "fixture", "cited": True})})
+        repository.commit("citation")
+
+        def check() -> dict[str, Any]:
+            done = subprocess.run(
+                [sys.executable, str(ROOT / INPUT_CHECK), "--root", str(root), "--execution-commit", head, "--record", str(root / record)],
+                check=False,
+                capture_output=True,
+            )
+            payload = json.loads(done.stdout)
+            self.assertEqual(0 if payload["status"] == "PASS" else 1, done.returncode)
+            return dict(payload)
+
+        payload = check()
+        self.assertEqual("PASS", payload["status"], payload)
+        self.assertEqual(len(wanted["inputs"]) - 1, payload["checked_inputs"])
+        self.assertEqual(4, payload["checked_inputs"])
+        repository.write({"scripts/sample_parser.py": PARSER.encode() + b"# changed after the qualifying commit\n"})
+        repository.commit("a code change after the qualifying commit")
+        payload = check()
+        self.assertEqual("FAIL", payload["status"])
+        self.assertIn(
+            ("scripts/sample_parser.py", "changed between the execution commit and HEAD"),
+            {(item.get("input_path"), item["reason"]) for item in payload["findings"]},
+        )
+
+
+# --- projection: photograph, transitions and the parent commit ---------------------
+
+
+def manifest_shape(document: Any) -> bool:
+    if not isinstance(document, dict) or not CORE_KEYS <= set(document) <= KNOWN_KEYS:
+        return False
+    commit = document["qualifying_commit"]
+    if not _is_hex(commit, 40) or not _text(document["cycle_id"]):
+        return False
+    for name, keys in STEP_KEYS.items():
+        step = document.get(name)
+        if step is None:
+            continue
+        if not isinstance(step, dict) or set(step) != keys:
+            return False
+        head = step[STEP_HEAD[name]]
+        if not _is_hex(head, 40) or (name != "verification" and head != commit):
+            return False
+        if any(key.endswith("_sha256") and not _is_hex(value, 64) for key, value in step.items()):
+            return False
+        entries = step.get("attachments", [])
+        if not isinstance(entries, list):
+            return False
+        for entry in entries:
+            if not (
+                isinstance(entry, dict)
+                and set(entry) == {"lane", "name", "sha256"}
+                and _count(entry["lane"])
+                and _text(entry["name"])
+                and _is_hex(entry["sha256"], 64)
+            ):
+                return False
+    return True
+
+
+def legal_transition(previous: dict[str, Any], current: dict[str, Any]) -> bool:
+    if previous == current:
+        return False
+    if all(current.get(name) is None for name in STEP_KEYS):
+        return True
+    if any(previous.get(key) != current.get(key) for key in ("qualifying_commit", "cycle_id")):
+        return False
+    gained = False
+    for name in STEP_KEYS:
+        before, after = previous.get(name), current.get(name)
+        if before is not None:
+            if after != before:
+                return False
+        elif after is not None:
+            gained = True
+    return gained
+
+
+def _plain(root: Path, relative: str) -> Any:
+    try:
+        return strict_json((root / relative).read_bytes())
+    except (OSError, ValueError):
+        return _UNREADABLE
+
+
+_UNREADABLE = object()
+
+
+def projection_oracle(
+    root: Path,
+    parent: str | None = None,
+    *,
+    photograph: bool = True,
+    transitions: bool = True,
+) -> list[str]:
+    manifest = _plain(root, MANIFEST_REL)
+    if manifest is _UNREADABLE:
+        return ["manifest unreadable"]
+    archive = _plain(root, HISTORICAL_REL)
+    if archive is _UNREADABLE:
+        return ["archive unreadable"]
+    if not isinstance(manifest, dict) or not isinstance(archive, dict):
+        return ["root type"]
+    failures: set[str] = set()
+    if set(archive) != {"current", "history"}:
+        failures.add("archive keys")
+    current = archive.get("current")
+    if current != manifest:
+        failures.add("current differs from the manifest")
+    history = archive.get("history")
+    if not isinstance(history, list) or len(history) < 2:
+        failures.add("history missing")
+        return sorted(failures)
+    if any(not isinstance(item, dict) for item in history) or not isinstance(current, dict):
+        failures.add("history item")
+        return sorted(failures)
+    if photograph and tuple(sha256(canonical(item)) for item in history[:2]) != PHOTOGRAPH:
+        failures.add("photograph")
+    sequence = [*history[1:], current]
+    if any(not manifest_shape(item) for item in sequence):
+        failures.add("manifest shape")
+    if transitions and any(not legal_transition(one, two) for one, two in zip(sequence, sequence[1:], strict=False)):
+        failures.add("transition")
+    if parent is not None:
+        raw = _git_bytes(root, "show", f"{parent}:{HISTORICAL_REL}")
+        try:
+            before = strict_json(raw) if raw is not None else None
+        except ValueError:
+            before = None
+        if not isinstance(before, dict) or not isinstance(before.get("history"), list) or "current" not in before:
+            failures.add("parent unreadable")
+            return sorted(failures)
+        earlier = before["history"]
+        if history[: len(earlier)] != earlier:
+            failures.add("history prefix differs from the parent")
+        elif current == before["current"]:
+            if len(history) != len(earlier):
+                failures.add("history changed without a new manifest")
+        elif len(history) <= len(earlier) or history[len(earlier)] != before["current"]:
+            failures.add("superseded manifest not appended")
+    return sorted(failures)
+
+
+def cycle_chain(commit: str) -> list[dict[str, Any]]:
+    """The manifests of one qualifying commit, from the rebind to the seal."""
+    world = World(commit)
+    chain = [json.loads(canonical(world.manifest))]
+    for names in (("cell_scan", "path_scan"), ("pre_campaign_gate",), ("review",), ("route_proofs",), ("full_campaign",), ("distinct_check",)):
+        for name in names:
+            world.cite(name)
+        chain.append(json.loads(canonical(world.manifest)))
+    world.manifest["roles_scan"] = {"scanned_head": commit, "stdout_sha256": "5" * 64}
+    chain.append(json.loads(canonical(world.manifest)))
+    world.manifest["verification"] = {
+        "receipt_sha256": "6" * 64,
+        "verdict_sha256": "9" * 64,
+        "verified_head": "4" * 40,
+    }
+    chain.append(json.loads(canonical(world.manifest)))
+    return chain
+
+
+class ProjectionFixture:
+    """Archives built on the two photographed elements of this repository."""
+
+    def __init__(self) -> None:
+        archive = json.loads((ROOT / HISTORICAL_REL).read_text(encoding="utf-8"))
+        self.photograph: list[dict[str, Any]] = archive["history"][:2]
+        first = self.photograph[1]
+        commit = first["qualifying_commit"]
+        self.migrated = dict(
+            first,
+            cell_scan={"scanned_head": commit, "stdout_sha256": "2" * 64},
+            path_scan={"scanned_head": commit, "stdout_sha256": "3" * 64},
+        )
+        self.chain = cycle_chain(Q)
+        self.second = cycle_chain(SECOND_Q)
+
+    def tail(self, length: int) -> list[dict[str, Any]]:
+        """The first ``length`` manifests after the photograph, across two commits."""
+        return json.loads(json.dumps([self.migrated, *self.chain[:7], *self.second][:length]))
+
+    def write(self, root: Path, tail: list[Any], manifest: Any = None, history: list[Any] | None = None) -> None:
+        body = [*self.photograph, *tail[:-1]] if history is None else history
+        archive = {"current": tail[-1], "history": body}
+        (root / MANIFEST_REL).parent.mkdir(parents=True, exist_ok=True)
+        (root / MANIFEST_REL).write_bytes(canonical(tail[-1] if manifest is None else manifest))
+        (root / HISTORICAL_REL).write_bytes(canonical(archive))
+
+
+def _projection_cli(root: Path, parent: str | None = None) -> tuple[int, Any]:
+    command = [sys.executable, str(ROOT / PROJECTION)]
+    if parent is not None:
+        command.extend(["--parent", parent])
+    done = subprocess.run(command, check=False, cwd=root, capture_output=True)
+    try:
+        payload = json.loads(done.stdout.decode("utf-8"))
+    except ValueError:
+        payload = {"failures": [f"unparseable: {done.stderr[-300:]!r}"], "status": "UNPARSEABLE"}
+    return done.returncode, payload
+
+
+def _projection_helper(module: Any, root: Path, parent: str | None = None) -> list[str]:
+    try:
+        failures = module.projection_failures(root, parent)
+    except (TypeError, ValueError, KeyError, AttributeError, IndexError, OSError, RecursionError) as exc:
+        return [f"raised {exc.__class__.__name__}: {exc}"[:160]]
+    return sorted(set(failures))
 
 
 class ProjectionTests(unittest.TestCase):
     def test_archive_matches_the_manifest_plus_history(self) -> None:
-        import importlib.util
-
-        spec = importlib.util.spec_from_file_location(
-            "rem0066_cycle_projection_under_test",
-            ROOT / "scripts" / "rem0066_cycle_projection.py",
-        )
-        if spec is None or spec.loader is None:
-            self.fail("projection module missing")
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        self.assertEqual([], module.projection_failures(ROOT))
+        module = _load("rem0066_cycle_projection_under_test", PROJECTION)
+        self.assertEqual([], projection_oracle(ROOT))
+        self.assertEqual([], _projection_helper(module, ROOT))
+        self.assertEqual((0, {"failures": [], "status": "PASS"}), _projection_cli(ROOT))
+        self.assertEqual([], projection_oracle(ROOT, "HEAD"))
+        self.assertEqual([], _projection_helper(module, ROOT, "HEAD"))
         manifest = json.loads((ROOT / MANIFEST_REL).read_text(encoding="utf-8"))
         archive = json.loads((ROOT / HISTORICAL_REL).read_text(encoding="utf-8"))
         self.assertEqual(manifest, archive["current"])
-        self.assertEqual(2, len(archive["history"]))
-        previous = archive["history"][-1]
-        self.assertEqual(manifest["qualifying_commit"], previous["qualifying_commit"])
-        self.assertEqual(manifest["cycle_id"], previous["cycle_id"])
-        for key in (
-            "cell_scan",
-            "path_scan",
-            "review",
-            "roles_scan",
-            "pre_campaign_gate",
-            "full_campaign",
-            "distinct_check",
-        ):
-            self.assertIsNone(previous[key])
-        decisions = {
-            "cell_scan": "SELF-CHECK-CELL-SCAN (2026-11-09)",
-            "path_scan": "SELF-CHECK-PATH-INVENTORY (2026-11-09)",
+        history = archive["history"]
+        self.assertEqual(PHOTOGRAPH, tuple(sha256(canonical(item)) for item in history[:2]))
+        sequence = [*history[1:], manifest]
+        for index, (one, two) in enumerate(zip(sequence, sequence[1:], strict=False)):
+            self.assertTrue(legal_transition(one, two), f"transition {index}")
+        commit = manifest["qualifying_commit"]
+        subjects = {
+            "cell_scan": "scanned_head",
+            "path_scan": "scanned_head",
+            "pre_campaign_gate": "head",
+            "review": "head_sha",
+            "route_proofs": "head",
+            "full_campaign": "head",
+            "distinct_check": "head",
+            "roles_scan": "scanned_head",
+            "verification": "head_sha",
         }
-        for key, decision in decisions.items():
-            scan = manifest[key]
-            self.assertIsInstance(scan, dict)
-            self.assertEqual(manifest["qualifying_commit"], scan["scanned_head"])
-            digest = scan["stdout_sha256"]
-            raw = (ROOT / ARTEFACT_DIR / f"{digest}.json").read_bytes()
-            self.assertEqual(digest, hashlib.sha256(raw).hexdigest())
-            blob = json.loads(raw)
-            self.assertEqual(manifest["qualifying_commit"], blob["scanned_head"])
-            self.assertEqual("PASS", blob["status"])
-            self.assertEqual([], blob["errors"])
-            self.assertEqual(decision, blob["decision"])
-        for key in (
-            "review",
-            "roles_scan",
-            "pre_campaign_gate",
-            "full_campaign",
-            "distinct_check",
-        ):
-            self.assertIsNone(manifest[key])
-        cell = _run_scanner(ROOT, "cell", MANIFEST_REL, None)
-        path = _run_scanner(ROOT, "path", MANIFEST_REL, None)
-        roles = _run_scanner(ROOT, "roles", MANIFEST_REL, None)
-        self.assertEqual({"code": None, "status": "PASS"}, {"code": cell["code"], "status": cell["status"]})
-        self.assertEqual(0, cell["exit"])
-        self.assertEqual({"code": None, "status": "PASS"}, {"code": path["code"], "status": path["status"]})
-        self.assertEqual(0, path["exit"])
-        self.assertEqual({"code": None, "status": "NOT_READY"}, {"code": roles["code"], "status": roles["status"]})
-        self.assertEqual(2, roles["exit"])
+        for name, field in subjects.items():
+            step = manifest.get(name)
+            if step is None:
+                continue
+            cited = step[STEP_DIGEST[name]]
+            raw = (ROOT / ARTEFACT_DIR / f"{cited}.json").read_bytes()
+            self.assertEqual(cited, sha256(raw), name)
+            subject = step["verified_head"] if name == "verification" else commit
+            self.assertEqual(subject, strict_json(raw)[field], name)
+            for entry in step.get("attachments", []):
+                extension = entry["name"].rsplit(".", 1)[-1]
+                attached = (ROOT / ARTEFACT_DIR / f"{entry['sha256']}.{extension}").read_bytes()
+                self.assertEqual(entry["sha256"], sha256(attached), (name, entry["lane"], entry["name"]))
+                self.assertLessEqual(len(attached), CEILING)
+        review = manifest.get("review")
+        outcome = f"{ARTEFACT_DIR}/{review['receipt_sha256']}.json" if isinstance(review, dict) else None
+        for kind in SCANNERS:
+            expected = oracle(kind, ROOT, MANIFEST_REL, outcome)
+            actual = _run_scanner(ROOT, kind, MANIFEST_REL, outcome)
+            self.assertIsNone(_compare(kind, expected, actual, kind))
+            self.assertEqual(expected_exit(expected), actual["exit"], kind)
+            if kind == "roles" and manifest.get("roles_scan") is not None:
+                self.assertEqual(0, actual["exit"])
+                self.assertEqual(manifest["roles_scan"]["stdout_sha256"], sha256(actual["stdout"]))
 
     def test_projection_fails_when_the_manifest_differs(self) -> None:
-        import importlib.util
-
-        spec = importlib.util.spec_from_file_location(
-            "rem0066_cycle_projection_mutant",
-            ROOT / "scripts" / "rem0066_cycle_projection.py",
-        )
-        if spec is None or spec.loader is None:
-            self.fail("projection module missing")
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
+        module = _load("rem0066_cycle_projection_mutant", PROJECTION)
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             target = root / MANIFEST_REL
@@ -550,12 +3059,195 @@ class ProjectionTests(unittest.TestCase):
             archive.write_text((ROOT / HISTORICAL_REL).read_text(encoding="utf-8"), encoding="utf-8")
             self.assertIn("current differs from the manifest", module.projection_failures(root))
 
+    def test_every_stage_of_two_qualifying_commits_is_a_legal_projection(self) -> None:
+        fixture = ProjectionFixture()
+        module = _load("rem0066_cycle_projection_stages", PROJECTION)
+        stages = 1 + 7 + len(fixture.second)
+        self.assertEqual(17, stages)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for length in range(1, stages + 1):
+                fixture.write(root, fixture.tail(length))
+                self.assertEqual([], projection_oracle(root), length)
+                self.assertEqual([], _projection_helper(module, root), length)
+            self.assertEqual((0, {"failures": [], "status": "PASS"}), _projection_cli(root))
+
+    def test_each_projection_rule_has_its_own_failure(self) -> None:
+        fixture = ProjectionFixture()
+        module = _load("rem0066_cycle_projection_rules", PROJECTION)
+
+        def tail(length: int, change: Callable[[list[Any]], Any]) -> list[Any]:
+            items = fixture.tail(length)
+            change(items)
+            return items
+
+        altered = json.loads(json.dumps(fixture.photograph))
+        altered[0]["status"] = "ALTERED"
+        second = json.loads(json.dumps(fixture.photograph))
+        second[1]["cycle_id"] = "redesign-2"
+        cases: list[tuple[str, list[str], dict[str, Any]]] = [
+            ("manifest differs", ["current differs from the manifest"], {"tail": fixture.tail(4), "manifest": fixture.tail(3)[-1]}),
+            ("first element altered", ["photograph"], {"tail": fixture.tail(4), "history": [*altered, *fixture.tail(4)[:-1]]}),
+            ("second element altered", ["photograph", "transition"], {"tail": fixture.tail(1), "history": second}),
+            ("first element removed", ["photograph"], {"tail": fixture.tail(4), "history": [fixture.photograph[1], *fixture.tail(4)[:-1]]}),
+            ("history of one element", ["history missing"], {"tail": fixture.tail(1), "history": fixture.photograph[:1]}),
+            ("history not a list", ["history missing"], {"tail": fixture.tail(1), "history": {}}),
+            ("history element not an object", ["history item"], {"tail": fixture.tail(2), "history": [*fixture.photograph, "manifest"]}),
+            ("rebind removed from the middle", ["transition"], {"tail": tail(6, lambda items: items.pop(1))}),
+            ("element written twice", ["transition"], {"tail": tail(6, lambda items: items.insert(3, json.loads(json.dumps(items[3]))))}),
+            ("step returns to null", ["transition"], {"tail": tail(5, lambda items: items[-1].update(cell_scan=None))}),
+            ("cited step rewritten", ["transition"], {"tail": tail(5, lambda items: items[-1]["path_scan"].update(stdout_sha256="4" * 64))}),
+            ("cycle id changes on an advance", ["transition"], {"tail": tail(5, lambda items: items[-1].update(cycle_id="assigned-cycle-2"))}),
+            ("commit changes with steps", ["manifest shape", "transition"], {"tail": tail(5, lambda items: items[-1].update(qualifying_commit=OLD))}),
+            ("two elements swapped", ["transition"], {"tail": tail(6, lambda items: items.__setitem__(slice(3, 5), [items[4], items[3]]))}),
+            ("unknown manifest key", ["manifest shape"], {"tail": tail(4, lambda items: [item.update(note="x") for item in items[2:]])}),
+            ("step with an extra key", ["manifest shape"], {"tail": tail(4, lambda items: [item["cell_scan"].update(note="x") for item in items[2:]])}),
+            ("step of another commit", ["manifest shape"], {"tail": tail(4, lambda items: [item["cell_scan"].update(scanned_head=OLD) for item in items[2:]])}),
+            ("digest not hexadecimal", ["manifest shape"], {"tail": tail(4, lambda items: [item["cell_scan"].update(stdout_sha256="/home/example/x") for item in items[2:]])}),
+            ("attachment not an object", ["manifest shape"], {"tail": tail(8, lambda items: [item["full_campaign"]["attachments"].__setitem__(0, "junit") for item in items[6:]])}),
+            ("attachment lane boolean", ["manifest shape"], {"tail": tail(8, lambda items: [item["full_campaign"]["attachments"][0].update(lane=True) for item in items[6:]])}),
+            ("step that is not an object", ["manifest shape"], {"tail": tail(4, lambda items: [item.update(cell_scan="PASS") for item in items[2:]])}),
+            ("commit not hexadecimal", ["manifest shape", "transition"], {"tail": tail(4, lambda items: items[-1].update(qualifying_commit="HEAD"))}),
+            ("cycle id blank", ["manifest shape", "transition"], {"tail": tail(4, lambda items: items[-1].update(cycle_id=" "))}),
+            ("step key missing", ["manifest shape"], {"tail": tail(4, lambda items: [item.pop("review") for item in items[2:]])}),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            for index, (label, failures, arguments) in enumerate(cases):
+                root = Path(tmp) / str(index)
+                fixture.write(root, arguments["tail"], arguments.get("manifest"), arguments.get("history"))
+                with self.subTest(label=label):
+                    self.assertEqual(failures, projection_oracle(root))
+                    self.assertEqual(failures, _projection_helper(module, root))
+                    code, payload = _projection_cli(root)
+                    self.assertEqual((1, "FAIL", failures), (code, payload["status"], sorted(set(payload["failures"]))))
+
+    def test_unreadable_projection_inputs_are_typed_failures(self) -> None:
+        fixture = ProjectionFixture()
+        module = _load("rem0066_cycle_projection_unreadable", PROJECTION)
+        text = canonical(fixture.tail(4)[-1]).decode()
+        variants: list[tuple[str, bytes | None, list[str]]] = [
+            (MANIFEST_REL, None, ["manifest unreadable"]),
+            (MANIFEST_REL, b"\xff\xfe", ["manifest unreadable"]),
+            (MANIFEST_REL, b"{", ["manifest unreadable"]),
+            (MANIFEST_REL, text.replace("null", "NaN", 1).encode(), ["manifest unreadable"]),
+            (MANIFEST_REL, text.replace('"cycle_id":', '"cycle_id": "x", "cycle_id":', 1).encode(), ["manifest unreadable"]),
+            (MANIFEST_REL, text.replace("assigned-cycle-1", "\\ud800").encode(), ["manifest unreadable"]),
+            (MANIFEST_REL, _NESTED, ["manifest unreadable"]),
+            (MANIFEST_REL, text.replace("null", _nested(600), 1).encode(), ["manifest unreadable"]),
+            (MANIFEST_REL, text.replace("null", _nested(DEPTH_LIMIT), 1).encode(), ["manifest unreadable"]),
+            (HISTORICAL_REL, ('{"current": {}, "history": ' + _nested(DEPTH_LIMIT) + "}").encode(), ["archive unreadable"]),
+            (MANIFEST_REL, b"[]", ["root type"]),
+            (HISTORICAL_REL, None, ["archive unreadable"]),
+            (HISTORICAL_REL, b"\xff", ["archive unreadable"]),
+            (HISTORICAL_REL, b'{"current": Infinity, "history": []}', ["archive unreadable"]),
+            (HISTORICAL_REL, b'"archive"', ["root type"]),
+            (HISTORICAL_REL, canonical({"current": fixture.tail(4)[-1]}), ["archive keys", "history missing"]),
+            (HISTORICAL_REL, canonical({"current": [], "history": [*fixture.photograph, "x"], "note": 1}), ["archive keys", "current differs from the manifest", "history item"]),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            for index, (relative, raw, failures) in enumerate(variants):
+                root = Path(tmp) / str(index)
+                fixture.write(root, fixture.tail(4))
+                if raw is None:
+                    (root / relative).unlink()
+                else:
+                    (root / relative).write_bytes(raw)
+                with self.subTest(relative=relative, index=index):
+                    self.assertEqual(failures, projection_oracle(root))
+                    self.assertEqual(failures, _projection_helper(module, root))
+
+    def test_removing_the_photograph_or_the_transition_rule_changes_the_result(self) -> None:
+        fixture = ProjectionFixture()
+        altered = json.loads(json.dumps(fixture.photograph))
+        altered[0]["status"] = "ALTERED"
+        returned = fixture.tail(5)
+        returned[-1]["cell_scan"] = None
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            fixture.write(root, fixture.tail(4), history=[*altered, *fixture.tail(4)[:-1]])
+            self.assertEqual(["photograph"], projection_oracle(root))
+            self.assertEqual([], projection_oracle(root, photograph=False))
+            fixture.write(root, returned)
+            self.assertEqual(["transition"], projection_oracle(root))
+            self.assertEqual([], projection_oracle(root, transitions=False))
+
+    def test_parent_commit_fixes_the_history_prefix(self) -> None:
+        fixture = ProjectionFixture()
+        module = _load("rem0066_cycle_projection_parent", PROJECTION)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _git(root, "init", "-q")
+            _git(root, "config", "user.email", "ocor-test@example.com")
+            _git(root, "config", "user.name", "ocor test")
+            fixture.write(root, fixture.tail(1))
+            _git(root, "add", "-A")
+            _git(root, "commit", "-q", "-m", "migrated")
+            migrated = _git(root, "rev-parse", "HEAD").stdout.strip()
+            fixture.write(root, fixture.tail(3))
+            _git(root, "add", "-A")
+            _git(root, "commit", "-q", "-m", "rebind and scans")
+            scans = _git(root, "rev-parse", "HEAD").stdout.strip()
+
+            def expect(label: str, parent: str, failures: list[str]) -> None:
+                with self.subTest(label=label):
+                    self.assertEqual(failures, projection_oracle(root, parent))
+                    self.assertEqual(failures, _projection_helper(module, root, parent))
+                    code, payload = _projection_cli(root, parent)
+                    self.assertEqual(failures, sorted(set(payload["failures"])))
+                    self.assertEqual(0 if not failures else 1, code)
+
+            expect("replay of the committed citation", "HEAD", [])
+            expect("rebind citation against its parent", migrated, [])
+            fixture.write(root, fixture.tail(4))
+            expect("gate citation in the working tree", "HEAD", [])
+            expect("two citations against the grandparent", migrated, [])
+            skipped = fixture.tail(4)
+            fixture.write(root, skipped, history=[*fixture.photograph, *skipped[:2]])
+            expect("superseded manifest not appended", "HEAD", ["superseded manifest not appended"])
+            rewritten = fixture.tail(4)
+            rewritten[0]["cell_scan"]["stdout_sha256"] = "8" * 64
+            fixture.write(root, rewritten)
+            expect("history element rewritten", "HEAD", ["history prefix differs from the parent"])
+            shorter = fixture.tail(3)
+            fixture.write(root, shorter, history=[*fixture.photograph, shorter[0]])
+            expect("history element removed", "HEAD", ["history prefix differs from the parent", "transition"])
+            same = fixture.tail(3)
+            fixture.write(root, same, history=[*fixture.photograph, *same[:2], fixture.chain[0]])
+            expect("history grows without a new manifest", "HEAD", ["history changed without a new manifest", "transition"])
+            fixture.write(root, fixture.tail(4))
+            expect("unknown parent", "9" * 40, ["parent unreadable"])
+            expect("parent without the archive", _empty_commit(root), ["parent unreadable"])
+            self.assertEqual(scans, _git(root, "rev-parse", "HEAD").stdout.strip())
+
+
+def _empty_commit(root: Path) -> str:
+    tree = _git(root, "hash-object", "-t", "tree", "-w", "/dev/null").stdout.strip()
+    return _git(root, "commit-tree", tree, "-m", "empty").stdout.strip()
+
 
 class OracleDigestTests(unittest.TestCase):
     def test_cited_digest_is_the_blob_bytes(self) -> None:
-        blob = {"scanned_head": Q}
-        raw = (json.dumps(blob, indent=2, sort_keys=True) + "\n").encode()
-        self.assertEqual(64, len(hashlib.sha256(raw).hexdigest()))
+        for commit in (Q, SECOND_Q):
+            world = complete(commit)
+            self.assertEqual(49, len(world.files))
+            for name, raw in world.files.items():
+                self.assertEqual(name.split(".", 1)[0], sha256(raw))
+            for name in ROLE_STEPS:
+                cited = world.manifest[name][STEP_DIGEST[name]]
+                self.assertEqual(cited, sha256(world.files[f"{cited}.json"]))
+        self.assertNotEqual(set(complete(Q).files), set(complete(SECOND_Q).files))
+        self.assertEqual(21, len(REQUIRED_ATTACHMENTS))
+
+    def test_strict_json_refuses_what_the_contract_refuses(self) -> None:
+        for raw in (b"\xff", b"{", b"NaN", b"[Infinity]", b"[-Infinity]", b"1e999", b'{"a": 1, "a": 1}', b'"\\ud800"', b'{"\\udfff": 1}', _NESTED):
+            with self.subTest(raw=raw[:20]), self.assertRaises(ValueError):
+                strict_json(raw)
+        self.assertEqual({"a": [1.5, "\U0001f600"]}, strict_json(b'{"a": [1.5, "\\ud83d\\ude00"]}'))
+        for containers in (DEPTH_LIMIT + 1, 600, 5000):
+            with self.subTest(containers=containers), self.assertRaises(ValueError):
+                strict_json(_nested(containers).encode())
+        strict_json(_nested(DEPTH_LIMIT).encode())
+        strict_json(('{"a": ' + _nested(DEPTH_LIMIT - 1) + "}").encode())
 
 
 if __name__ == "__main__":

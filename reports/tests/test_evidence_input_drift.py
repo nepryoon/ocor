@@ -207,6 +207,199 @@ CHANGED_INPUTS = {
 }
 
 
+PHOTOGRAPH_NAMES = (
+    "0608f3d08a2ee367d2594d4161a965076b49915170b2c6c3d90519c9fc9d723d.txt",
+    "0be94c13461bf6d48d2666f74515759c738e047ba6a626b4dda388003b99a322.txt",
+    "0ce312c0335db84d15e2e6054f1c9dad3eb38b737b1e54159721dea648ce1b47.json",
+    "130d8a74e613a0e1e9e000ea1a64a852902d713c9bbe368907668bb664b83e4f.txt",
+    "15aa83b306970085089bba2800583c4d00c7325417901f06a37d7d98a8328810.json",
+    "167cde95193ddbb007019d0e55775cb91a699baf3cb8be536d02218411d11f70.out",
+    "1c414d6f6d38561bb05648ddd42e9a8ec865c0a36ae975e95667d745bd1cdba7.out",
+    "266e3883d374f888226e40144d2339268564708ec26d9b29a63ce2998922ab62.json",
+    "33c2ee680865b09fa2e190f800b91303ec34834ac90f73fb992e66dd128610f4.json",
+    "48c37939f985645e2c6a4eaf2ca7c5ee3f7d8213641c9b36b466cfd0d765f078.txt",
+    "4ef7ae7a0c878cdb9cffe6fef0ffc2ae7665b2c75d212bfc224d217cefcbb0f4.out",
+    "4f1adbdde6b95b477ef027c6f889441f932173626bab83a50b1816c7660f040b.json",
+    "5473b407d43922044c7ce35c6f36ffed6aba5955cf6233b43b381c4b7f4b253c.txt",
+    "597797fc4f81213224c512d32a26cc9ea5879fc75461947ed9d8f74ec9543dd4.json",
+    "5c5e08181a50370d7f004a509ed546069e831f29b7859efeb155abf8ee23bbed.out",
+    "6423327b76b8325fc7333c2c4178849bb70b69e0c64438d4f8b92e01ca7e99d1.json",
+    "66c7ea6cc53bc83074970e244fde7e1d0d53dbab36e03516f3ade87e51e03e1c.log",
+    "6dcec10739bd73c80b0584c4d70813c4dc1e2e1d5c1dfc85cb4b39342e75730f.txt",
+    "7c1a75f3f2d7ae78e1ebd5fd10fe3c7624d1ddb3b77fae5a51cf9f783c3cb83a.json",
+    "8093bff07d1d2481f56b9d5aab724265d1e4230245fa2295c8cf0db49c9235b3.out",
+    "814b7aad13192b906a8a857e1357e0f1c7aaa26a148eb75089c6b759d3455552.json",
+    "82eb13e4458cfc0bed9f7f050ee9e3e7596fbc591150228f63bd380e48388439.json",
+    "86b04e922b482d8b83d775d4e2b43ec7a207ef94eb005535598f467d30d50bdf.out",
+    "8b2e3e0e8875fb338d08b622b778795a59ba497fe57c8017749742906deb8f57.log",
+    "8b377c40d4755e89b1699fd6a66a1887af04f2260e1b83418488403d74db554a.json",
+    "931b118c922b5222ad8d1bbcbd2c37ed623ca8c7d59490956fcc954056254f3a.txt",
+    "9686e512f44d42e5b9e642855e985d5f96b76c266835188a742971d1868016e0.json",
+    "9686e512f44d42e5b9e642855e985d5f96b76c266835188a742971d1868016e0.stdout",
+    "9fa407fce0d9606eb28990264494ddb506d3b36ec145685d326f3f19216a9f9c.json",
+    "b224eff7807a688eba6e88fd28995617e0867a78980e43ded15ec0fd9550a4e0.out",
+    "bcdb68f1d71ece43f9ddc3b6c846da5b5a4d1223fe31abec308068d1524b61e3.out",
+    "be0d0fe481cb67d33bac1f044f4a7fe0ce3a1593e3f52a300be309f448125c54.json",
+    "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba.log",
+    "c5acfefaa6dacbfb286efc925aa4b67a7356d517fb5398fae86365acba7ab0e1.json",
+    "d00a2b5fec16972b10826dfcadc06128527c59996acf07f076dd6e57ac78a20d.out",
+    "d2cd1b743eda79a8e1b45e71475f10a074da66ffc830698719b7cad130157e98.out",
+    "d41b9efd7502895149f527fe81b92bfb6da80a899190f84e8158ca4e899d5bf6.stdout",
+    "d672dcbbbea84f0f12463b02397378373bd1c4c1f3456c4a4f8f5bb22af20429.json",
+    "dc78bad9e3a38cd32a1ad173f72689f7cbe04fda64e469e413c62e10e3198833.json",
+    "e1ddce86c00d17ce522ca6c906910846ec2c6b56ae443ad09000c2e2eed096df.stdout",
+    "e638baf84fcd3748fdaba59823be6e45a787e16e01b7b548a5bb20069a08331c.json",
+    "ecc4290dc3fc03a254b7162bbf5b0245834df3bfa27d1125de002d6afc7744c8.json",
+    "f1201c3e3942263d94062b50a92460a9fa8e6c4ae6e7401844aa171197250310.json",
+    "f3622bc9a9d0664a299b8142cbe9a1737cb579fbd1e8214331e9904669991021.json",
+    "f564c7aba0519601bee9e2a82b8c1e3e12999221ce238c8e332798fd75bf3ecc.json",
+)
+PHOTOGRAPH_NAMES_SHA256 = "631ce15a7da5fd975a4b9a73f37e664fa9b4717ff9fc58c8ac65fa9662cbb05f"
+INDEX_SHA256 = "d76855b36bd0b06e18dea8bec2c1249befa23d8fa82bcb0a7fb90159ef95a1e9"
+UNAVAILABLE_SHA256 = "fb2989323b717f2e869a06272d8ee4b35b4e516d6a555f4ce3d19f9ee3606ff0"
+MANIFEST_REL = "reports/assurance/OCOR-DEV-REM-0066-RCCAD/current_cycle.json"
+ARTEFACT_CEILING = 2097152
+ADMITTED_EXTENSIONS = ("json", "xml", "log")
+CITED_DIGEST_KEYS = {
+    "cell_scan": "stdout_sha256",
+    "path_scan": "stdout_sha256",
+    "pre_campaign_gate": "raw_sha256",
+    "review": "receipt_sha256",
+    "route_proofs": "proof_sha256",
+    "full_campaign": "result_sha256",
+    "distinct_check": "result_sha256",
+    "roles_scan": "stdout_sha256",
+    "verification": "receipt_sha256",
+}
+_HEX64 = "0123456789abcdef"
+
+
+def _is_digest(value: object) -> bool:
+    return isinstance(value, str) and len(value) == 64 and all(c in _HEX64 for c in value)
+
+
+def _refuse_constant(token: str) -> object:
+    raise ValueError(token)
+
+
+def _unique_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(key)
+        result[key] = value
+    return result
+
+
+def _finite(token: str) -> float:
+    value = float(token)
+    if value != value or value in (float("inf"), float("-inf")):
+        raise ValueError(token)
+    return value
+
+
+def _strict_object(path: Path) -> dict[str, object] | None:
+    """A strictly decoded JSON object, or None. Standard library only.
+
+    UTF-8, finite numbers, unique keys, no lone surrogate and at most 32
+    nested containers.
+    """
+    try:
+        value = json.loads(
+            path.read_bytes().decode("utf-8"),
+            parse_constant=_refuse_constant,
+            parse_float=_finite,
+            object_pairs_hook=_unique_keys,
+        )
+    except (OSError, ValueError, RecursionError):
+        return None
+    pending: list[tuple[object, int]] = [(value, 1)]
+    while pending:
+        item, containers = pending.pop()
+        if isinstance(item, str):
+            try:
+                item.encode("utf-8")
+            except UnicodeEncodeError:
+                return None
+            continue
+        if not isinstance(item, (dict, list)):
+            continue
+        if containers > 32:
+            return None
+        children = [*item.keys(), *item.values()] if isinstance(item, dict) else item
+        pending.extend((child, containers + 1) for child in children)
+    return value if isinstance(value, dict) else None
+
+
+def cited_artefact_names(root: Path) -> set[str]:
+    """File names the cycle cites, computed here from the two files.
+
+    The cycle is the manifest and the manifests of the history after its
+    first two elements. A step cites a JSON file; an attachment cites a file
+    with the extension of its name. The original review outcome and the
+    verdict stay outside the repository and are not files of the deposit.
+    """
+    manifest = _strict_object(root / MANIFEST_REL)
+    archive = _strict_object(root / RECORD_REL)
+    if manifest is None or archive is None:
+        return set()
+    history = archive.get("history")
+    if not isinstance(history, list):
+        return set()
+    names: set[str] = set()
+    for document in (manifest, *history[2:]):
+        if not isinstance(document, dict):
+            continue
+        for step_name, digest_key in CITED_DIGEST_KEYS.items():
+            step = document.get(step_name)
+            if not isinstance(step, dict):
+                continue
+            if _is_digest(step.get(digest_key)):
+                names.add(f"{step[digest_key]}.json")
+            attachments = step.get("attachments")
+            for entry in attachments if isinstance(attachments, list) else []:
+                if (
+                    isinstance(entry, dict)
+                    and isinstance(entry.get("name"), str)
+                    and "." in entry["name"]
+                    and _is_digest(entry.get("sha256"))
+                ):
+                    names.add(f"{entry['sha256']}.{entry['name'].rsplit('.', 1)[-1]}")
+    return names
+
+
+def admission_oracle(
+    root: Path,
+    relative: str,
+    *,
+    citation: bool = True,
+    digest: bool = True,
+) -> str | None:
+    """None when the typed rule of the plan admits the path, else the reason."""
+    import os
+    import re
+    import stat
+
+    match = re.fullmatch(re.escape(ARTEFACT_REL) + r"/([0-9a-f]{64})\.([0-9A-Za-z]+)", relative)
+    if match is None:
+        return "name"
+    if match.group(2) not in ADMITTED_EXTENSIONS:
+        return "extension"
+    try:
+        info = os.lstat(root / relative)
+    except OSError:
+        return "absent"
+    if not stat.S_ISREG(info.st_mode):
+        return "absent"
+    if info.st_size > ARTEFACT_CEILING:
+        return "size"
+    if digest and hashlib.sha256((root / relative).read_bytes()).hexdigest() != match.group(1):
+        return "digest"
+    if citation and relative.rsplit("/", 1)[-1] not in cited_artefact_names(root):
+        return "not cited"
+    return None
+
+
 def _historical_body(document: dict[str, object]) -> dict[str, object]:
     """Return the archived record when the file is the current-cycle projection."""
     current = document.get("current")
@@ -988,20 +1181,46 @@ class RegistrationControlTests(unittest.TestCase):
 
         artefacts = ROOT / ARTEFACT_REL
         self.assertTrue(artefacts.is_dir(), ARTEFACT_REL)
-        blobs = [
-            path
+        names = {
+            path.name
             for path in artefacts.iterdir()
             if re.fullmatch(r"[0-9a-f]{64}\..+", path.name)
-        ]
-        self.assertEqual(45, len(blobs))
-        self.assertEqual(196990, sum(path.stat().st_size for path in blobs))
-        for path in blobs:
-            stem = path.name.split(".", 1)[0]
-            self.assertEqual(stem, hashlib.sha256(path.read_bytes()).hexdigest())
+        }
+        # The photograph of 63ec8cdb: its 45 files, byte for byte.
+        self.assertEqual(45, len(PHOTOGRAPH_NAMES))
+        self.assertEqual(
+            PHOTOGRAPH_NAMES_SHA256,
+            hashlib.sha256(("\n".join(sorted(PHOTOGRAPH_NAMES)) + "\n").encode()).hexdigest(),
+        )
+        self.assertEqual(set(), set(PHOTOGRAPH_NAMES) - names)
+        self.assertEqual(
+            196990, sum((artefacts / name).stat().st_size for name in PHOTOGRAPH_NAMES)
+        )
+        for name in sorted(names):
+            stem = name.split(".", 1)[0]
+            self.assertEqual(stem, hashlib.sha256((artefacts / name).read_bytes()).hexdigest())
+        # Every other file is cited by the cycle, and every citation has its file.
+        cited = cited_artefact_names(ROOT)
+        self.assertEqual(set(PHOTOGRAPH_NAMES) | cited, names)
+        added = cited - set(PHOTOGRAPH_NAMES)
+        self.assertEqual(45 + len(added), len(names))
+        self.assertEqual(
+            196990 + sum((artefacts / name).stat().st_size for name in added),
+            sum((artefacts / name).stat().st_size for name in names),
+        )
+        for name in sorted(added):
+            self.assertIsNone(admission_oracle(ROOT, f"{ARTEFACT_REL}/{name}"), name)
         for digest, size in PUBLISHED_JSON_BLOBS.items():
             blob = artefacts / f"{digest}.json"
             self.assertEqual(size, blob.stat().st_size)
             self.assertIn(b"/home/", blob.read_bytes())
+        self.assertEqual(
+            INDEX_SHA256, hashlib.sha256((artefacts / "index.json").read_bytes()).hexdigest()
+        )
+        self.assertEqual(
+            UNAVAILABLE_SHA256,
+            hashlib.sha256((artefacts / "unavailable.json").read_bytes()).hexdigest(),
+        )
         index = json.loads((artefacts / "index.json").read_text(encoding="utf-8"))
         self.assertEqual(["citazioni"], list(index))
         citations = index["citazioni"]
@@ -1599,6 +1818,308 @@ class Repair4HeadAlignmentTests(unittest.TestCase):
             data = json.loads(chosen.read_text(encoding="utf-8"))
             self.assertEqual(ident, data.get("record_id"))
             self.assertEqual(data.get("record_id"), heads[task])
+
+
+PROJECTION = ROOT / "scripts" / "rem0066_cycle_projection.py"
+PLAN_VALIDATOR = ROOT / "scripts" / "validate_ocor_development_plan.py"
+SOURCE_REL = "reports/assurance/OCOR-DEV-REM-0066-RCCAD/scan_source.json"
+PRODUCER_REL = "scripts/rem0066_scan_produce.py"
+ADMITTED_KEYS = ("scan", "result", "junit", "log_one", "log_two", "superseded")
+
+
+def _load_script(name: str, path: Path) -> object:
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"{path} cannot be loaded")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _admission_fixture(root: Path, tag: str) -> dict[str, str]:
+    """A deposit with cited, superseded, photographed-only and orphan files."""
+    artefacts = root / ARTEFACT_REL
+    artefacts.mkdir(parents=True)
+    names: dict[str, str] = {}
+
+    def put(key: str, extension: str) -> str:
+        raw = f"{tag} {key:<12}\n".encode()
+        digest = hashlib.sha256(raw).hexdigest()
+        names[key] = f"{digest}.{extension}"
+        (artefacts / names[key]).write_bytes(raw)
+        return digest
+
+    commit = "a" * 40
+    manifest = {
+        "cell_scan": {"scanned_head": commit, "stdout_sha256": put("scan", "json")},
+        "cycle_id": "assigned-cycle-1",
+        "full_campaign": {
+            "attachments": [
+                {"lane": 0, "name": "runtime_junit_post_approval.xml", "sha256": put("junit", "xml")},
+                {"lane": 1, "name": "bootstrap.log", "sha256": put("log_one", "log")},
+                {"lane": 2, "name": "bootstrap.log", "sha256": put("log_two", "log")},
+            ],
+            "head": commit,
+            "result_sha256": put("result", "json"),
+        },
+        "qualifying_commit": commit,
+        "review": {
+            "outcome_sha256": put("outcome", "json"),
+            "receipt_sha256": None,
+            "reviewed_head": commit,
+        },
+    }
+    superseded = {
+        "cell_scan": {"scanned_head": "b" * 40, "stdout_sha256": put("superseded", "json")},
+        "cycle_id": "redesign-1",
+        "qualifying_commit": "b" * 40,
+    }
+    photographed = {
+        "cell_scan": {"scanned_head": "c" * 40, "stdout_sha256": put("photographed", "json")},
+    }
+    put("orphan", "json")
+    put("orphan_xml", "xml")
+    (root / MANIFEST_REL).write_text(
+        json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    archive = {"current": manifest, "history": [photographed, photographed, superseded]}
+    (root / RECORD_REL).write_text(
+        json.dumps(archive, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+    )
+    return names
+
+
+class PlanAdmissionTests(unittest.TestCase):
+    """Option B1 of OCOR-DEV-REM-0066-QUALIFYING-PROTOCOL (2026-12-06).
+
+    A file of the artefact directory that is not a literal entry of the plan
+    is admitted only when its extension is in the list, its size is within
+    the ceiling, its name is the sha256 of its bytes and the cycle cites it.
+    """
+
+    def _refusal(self, root: Path, relative: str) -> object:
+        module = _load_script("rem0066_cycle_projection_admission", PROJECTION)
+        rule = getattr(module, "artefact_refusal", None)
+        if rule is None:
+            return "the projection module has no artefact_refusal"
+        return rule(root, relative)
+
+    def _both(self, root: Path, relative: str, reason: str | None) -> None:
+        self.assertEqual(reason, admission_oracle(root, relative), relative)
+        self.assertEqual(reason, self._refusal(root, relative), relative)
+
+    def test_admitted_files_are_exactly_the_cited_files(self) -> None:
+        seen: list[set[str]] = []
+        for tag in ("first qualifying commit", "second qualifying commit"):
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                names = _admission_fixture(root, tag)
+                cited = {names[key] for key in ADMITTED_KEYS}
+                self.assertEqual(cited, cited_artefact_names(root))
+                present = {path.name for path in (root / ARTEFACT_REL).iterdir()}
+                admitted = {
+                    name
+                    for name in present
+                    if admission_oracle(root, f"{ARTEFACT_REL}/{name}") is None
+                }
+                self.assertEqual(cited, admitted)
+                for name in sorted(present):
+                    reason = None if name in cited else "not cited"
+                    self._both(root, f"{ARTEFACT_REL}/{name}", reason)
+                seen.append(cited)
+        self.assertEqual(set(), seen[0] & seen[1])
+
+    def test_each_refusal_has_its_own_reason(self) -> None:
+        def rename(root: Path, names: dict[str, str], key: str, new: str) -> str:
+            (root / ARTEFACT_REL / names[key]).rename(root / ARTEFACT_REL / new)
+            return f"{ARTEFACT_REL}/{new}"
+
+        def rewrite(root: Path, names: dict[str, str], key: str, raw: bytes) -> str:
+            (root / ARTEFACT_REL / names[key]).write_bytes(raw)
+            return f"{ARTEFACT_REL}/{names[key]}"
+
+        def cite_big(root: Path, size: int) -> str:
+            raw = b"x" * size
+            digest = hashlib.sha256(raw).hexdigest()
+            (root / ARTEFACT_REL / f"{digest}.log").write_bytes(raw)
+            for relative in (MANIFEST_REL, RECORD_REL):
+                document = json.loads((root / relative).read_text(encoding="utf-8"))
+                target = document if relative == MANIFEST_REL else document["history"][2]
+                target["distinct_check"] = {
+                    "attachments": [{"lane": 1, "name": "bootstrap.log", "sha256": digest}],
+                    "head": "a" * 40,
+                    "result_sha256": None,
+                }
+                (root / relative).write_text(json.dumps(document), encoding="utf-8")
+            return f"{ARTEFACT_REL}/{digest}.log"
+
+        def replace(root: Path, names: dict[str, str], key: str, how: str) -> str:
+            path = root / ARTEFACT_REL / names[key]
+            path.unlink()
+            if how == "directory":
+                path.mkdir()
+            elif how == "link":
+                path.symlink_to(names["result"])
+            return f"{ARTEFACT_REL}/{names[key]}"
+
+        def spoil(root: Path, names: dict[str, str], relative: str, raw: bytes) -> str:
+            (root / relative).write_bytes(raw)
+            return f"{ARTEFACT_REL}/{names['scan']}"
+
+        stem = "0" * 64
+        cases: list[tuple[str, str | None, object]] = [
+            ("orphan file", "not cited", lambda r, n: f"{ARTEFACT_REL}/{n['orphan']}"),
+            ("orphan of another extension", "not cited", lambda r, n: f"{ARTEFACT_REL}/{n['orphan_xml']}"),
+            ("cited by the photographed elements only", "not cited", lambda r, n: f"{ARTEFACT_REL}/{n['photographed']}"),
+            ("the original review outcome", "not cited", lambda r, n: f"{ARTEFACT_REL}/{n['outcome']}"),
+            ("cited as an attachment, stored as a step", "not cited", lambda r, n: rename(r, n, "junit", n["junit"].replace(".xml", ".json"))),
+            ("cited as a step, stored as a log", "not cited", lambda r, n: rename(r, n, "scan", n["scan"].replace(".json", ".log"))),
+            ("bytes changed under the same name", "digest", lambda r, n: rewrite(r, n, "scan", b"changed\n")),
+            ("one byte appended", "digest", lambda r, n: rewrite(r, n, "junit", (r / ARTEFACT_REL / n["junit"]).read_bytes() + b" ")),
+            ("extension outside the list", "extension", lambda r, n: rename(r, n, "log_one", n["log_one"].replace(".log", ".txt"))),
+            ("extension in upper case", "extension", lambda r, n: rename(r, n, "scan", n["scan"].replace(".json", ".JSON"))),
+            ("two extensions", "name", lambda r, n: rename(r, n, "scan", n["scan"] + ".json")),
+            ("no extension", "name", lambda r, n: rename(r, n, "scan", n["scan"].split(".")[0])),
+            ("file above the ceiling", "size", lambda r, n: cite_big(r, ARTEFACT_CEILING + 1)),
+            ("file at the ceiling", None, lambda r, n: cite_big(r, ARTEFACT_CEILING)),
+            ("citation without a file", "absent", lambda r, n: replace(r, n, "result", "absent")),
+            ("a directory under the cited name", "absent", lambda r, n: replace(r, n, "scan", "directory")),
+            ("a link under the cited name", "absent", lambda r, n: replace(r, n, "scan", "link")),
+            ("name of 63 digits", "name", lambda r, n: rename(r, n, "scan", n["scan"][1:])),
+            ("name of 65 digits", "name", lambda r, n: rename(r, n, "scan", "0" + n["scan"])),
+            ("name in upper case", "name", lambda r, n: rename(r, n, "scan", n["scan"].split(".")[0].upper() + ".json")),
+            ("name that is not hexadecimal", "name", lambda r, n: f"{ARTEFACT_REL}/{'g' * 64}.json"),
+            ("a subdirectory of the deposit", "name", lambda r, n: f"{ARTEFACT_REL}/sub/{stem}.json"),
+            ("a parent segment", "name", lambda r, n: f"{ARTEFACT_REL}/../artefacts/{n['scan']}"),
+            ("the unit directory", "name", lambda r, n: f"reports/assurance/OCOR-DEV-REM-0066-RCCAD/{n['scan']}"),
+            ("another unit", "name", lambda r, n: f"reports/assurance/OCOR-DEV-REM-0068-RCCAD/artefacts/{n['scan']}"),
+            ("an absolute path", "name", lambda r, n: f"/{ARTEFACT_REL}/{n['scan']}"),
+            ("a trailing newline", "name", lambda r, n: f"{ARTEFACT_REL}/{n['scan']}\n"),
+            ("manifest that is not UTF-8", "not cited", lambda r, n: spoil(r, n, MANIFEST_REL, b"\xff\xfe")),
+            ("manifest that is not an object", "not cited", lambda r, n: spoil(r, n, MANIFEST_REL, b"[]")),
+            ("manifest with a non-finite number", "not cited", lambda r, n: spoil(r, n, MANIFEST_REL, b'{"cell_scan": NaN}')),
+            ("manifest with a repeated key", "not cited", lambda r, n: spoil(r, n, MANIFEST_REL, b'{"a": 1, "a": 2}')),
+            ("manifest with an overflowing number", "not cited", lambda r, n: spoil(r, n, MANIFEST_REL, b'{"cell_scan": 1e999}')),
+            ("manifest with a lone surrogate", "not cited", lambda r, n: spoil(r, n, MANIFEST_REL, b'{"cycle_id": "\\ud800"}')),
+            ("manifest nested above the limit", "not cited", lambda r, n: spoil(r, n, MANIFEST_REL, b'{"a": ' + b"[" * 32 + b"]" * 32 + b"}")),
+            ("archive nested far above the limit", "not cited", lambda r, n: spoil(r, n, RECORD_REL, b'{"history": ' + b"[" * 600 + b"]" * 600 + b"}")),
+            ("archive that is not JSON", "not cited", lambda r, n: spoil(r, n, RECORD_REL, b"{")),
+            ("archive without a history", "not cited", lambda r, n: spoil(r, n, RECORD_REL, b'{"current": {}}')),
+            ("archive with a history that is not a list", "not cited", lambda r, n: spoil(r, n, RECORD_REL, b'{"current": {}, "history": {}}')),
+        ]
+        for label, reason, change in cases:
+            with self.subTest(label=label), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                names = _admission_fixture(root, "refusals")
+                relative = change(root, names)  # type: ignore[operator]
+                self._both(root, relative, reason)
+
+    def test_two_swapped_files_fail_with_the_total_size_unchanged(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            names = _admission_fixture(root, "swap")
+            one = root / ARTEFACT_REL / names["log_one"]
+            two = root / ARTEFACT_REL / names["log_two"]
+            before = one.stat().st_size + two.stat().st_size
+            first, second = one.read_bytes(), two.read_bytes()
+            self.assertEqual(len(first), len(second))
+            one.write_bytes(second)
+            two.write_bytes(first)
+            self.assertEqual(before, one.stat().st_size + two.stat().st_size)
+            for key in ("log_one", "log_two"):
+                self._both(root, f"{ARTEFACT_REL}/{names[key]}", "digest")
+            self._both(root, f"{ARTEFACT_REL}/{names['junit']}", None)
+
+    def test_removing_the_citation_or_the_digest_condition_changes_the_result(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            names = _admission_fixture(root, "probes")
+            orphan = f"{ARTEFACT_REL}/{names['orphan']}"
+            self.assertEqual("not cited", admission_oracle(root, orphan))
+            self.assertIsNone(admission_oracle(root, orphan, citation=False))
+            scan = f"{ARTEFACT_REL}/{names['scan']}"
+            (root / scan).write_bytes(b"changed\n")
+            self.assertEqual("digest", admission_oracle(root, scan))
+            self.assertIsNone(admission_oracle(root, scan, digest=False))
+            self.assertEqual("digest", self._refusal(root, scan))
+            self.assertEqual("not cited", self._refusal(root, orphan))
+
+    def test_validator_rule_keeps_the_literal_entries_and_adds_the_typed_rule(self) -> None:
+        module = _load_script("validate_ocor_development_plan_admission", PLAN_VALIDATOR)
+        rule = getattr(module, "rem0066_extension_allowed", None)
+        self.assertIsNotNone(rule, "the plan validator has no rem0066_extension_allowed")
+        assert rule is not None
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            names = _admission_fixture(root, "validator")
+            literal = frozenset({f"{ARTEFACT_REL}/{names['orphan']}", "scripts/example.py"})
+            self.assertIs(True, rule(f"{ARTEFACT_REL}/{names['orphan']}", literal, root))
+            self.assertIs(True, rule("scripts/example.py", literal, root))
+            self.assertIs(False, rule("scripts/other.py", literal, root))
+            for key in ADMITTED_KEYS:
+                self.assertIs(True, rule(f"{ARTEFACT_REL}/{names[key]}", literal, root), key)
+            for key in ("orphan_xml", "photographed", "outcome"):
+                self.assertIs(False, rule(f"{ARTEFACT_REL}/{names[key]}", literal, root), key)
+            self.assertIs(False, rule(f"{ARTEFACT_REL}/", literal, root))
+            self.assertIs(False, rule(ARTEFACT_REL, literal, root))
+            (root / ARTEFACT_REL / names["scan"]).write_bytes(b"changed\n")
+            self.assertIs(False, rule(f"{ARTEFACT_REL}/{names['scan']}", literal, root))
+
+    def test_validator_calls_the_rule_and_lists_the_two_fixed_paths(self) -> None:
+        import ast
+
+        text = PLAN_VALIDATOR.read_text(encoding="utf-8")
+        tree = ast.parse(text)
+        main = next(
+            node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "main"
+        )
+        allowed = [
+            node
+            for node in ast.walk(main)
+            if isinstance(node, ast.FunctionDef) and node.name == "allowed"
+        ]
+        self.assertEqual(1, len(allowed))
+        calls = {
+            node.func.id
+            for node in ast.walk(allowed[0])
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+        }
+        self.assertIn("rem0066_extension_allowed", calls)
+        literals = {
+            node.value
+            for node in ast.walk(main)
+            if isinstance(node, ast.Constant) and isinstance(node.value, str)
+        }
+        self.assertIn(SOURCE_REL, literals)
+        self.assertIn(PRODUCER_REL, literals)
+        for name in PHOTOGRAPH_NAMES:
+            self.assertIn(f"{ARTEFACT_REL}/{name}", literals)
+        typed = [
+            value
+            for value in literals
+            if value.startswith(ARTEFACT_REL) and value.rsplit("/", 1)[-1] not in PHOTOGRAPH_NAMES
+        ]
+        self.assertEqual(
+            [f"{ARTEFACT_REL}/index.json", f"{ARTEFACT_REL}/unavailable.json"], sorted(typed)
+        )
+
+    def test_repository_deposit_is_the_photograph_plus_the_cited_files(self) -> None:
+        import re
+
+        artefacts = ROOT / ARTEFACT_REL
+        names = {
+            path.name
+            for path in artefacts.iterdir()
+            if re.fullmatch(r"[0-9a-f]{64}\..+", path.name)
+        }
+        added = names - set(PHOTOGRAPH_NAMES)
+        self.assertEqual(cited_artefact_names(ROOT) - set(PHOTOGRAPH_NAMES), added)
+        for name in sorted(added):
+            self._both(ROOT, f"{ARTEFACT_REL}/{name}", None)
+        self._both(ROOT, f"{ARTEFACT_REL}/{'0' * 64}.json", "absent")
+        self.assertEqual({"index.json", "unavailable.json"}, {p.name for p in artefacts.iterdir()} - names)
 
 
 if __name__ == "__main__":
