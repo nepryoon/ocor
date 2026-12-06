@@ -383,6 +383,29 @@ The value `08962c3c7eaa353f76bd452d8aecaa25a962878f..HEAD` written in the
 archived object names that range. From the import commit on the candidate
 carries no state: the producer refuses a change set that holds a state file.
 
+## Current-head gate
+
+`scripts/validate_current_evidence_head.py` reads the rows
+`unsealed_candidate_disposition` of the archive, at the top level and in every
+element of `history`, when it validates the heads of the working tree (entry
+E1). A head whose record a row disposes as `NOT_CURRENT_HEAD` gives way to the
+head `scripts/validate_evidence_input_drift.py` of the same tree names for
+that task, so the two gates name one head. The archive is a presented input of
+the gate and is never skipped.
+
+| Input | Result |
+| --- | --- |
+| No archive in the tree | The heads of the graph. |
+| Archive that is there and gives no bytes, or is not strict JSON as the gate reads it (UTF-8, finite numbers, no lone surrogate, at most 11 nested containers), or is not an object | `FAIL`, `UNREADABLE_JSON` on `UNSCOPED`, no heads. |
+| `history` that is not a list of objects, a place of rows that is not a list, a row that is not an object, an `effect` that is not a string, a disposing row whose `path` is not a non-empty string | `FAIL`, `UNREADABLE_JSON` on `UNSCOPED`, no heads. |
+| Disposed head whose task has no drift identity: the selector does not load, stops, answers with another type, or chooses a record that is not a strict JSON object with a string `record_id` or `commit` | `FAIL`, `NOT_CURRENT_HEAD` on the task, no heads. |
+| Disposed head whose drift identity is disposed too | `FAIL`, `NOT_CURRENT_HEAD` on the task, no heads. |
+
+The path of a row is compared after the lexical normalisation the gate
+applies to every path it receives. The selector is consulted only for a
+disposed head. The drift identity is the `record_id` of the chosen record
+when it is a non-empty string, else its `commit`.
+
 ## Readings fixed before the red tests
 
 The adopted options do not name a code or a form for every malformed input.
@@ -401,3 +424,4 @@ result that was `FAIL` becomes `PASS`.
 | Route proofs that do not show both routes | `ARTEFACT_RESULT_NOT_PASS`. |
 | Renames in the change set | Listed as a deletion and an addition, so the change set does not depend on the Git configuration. |
 | Equal consecutive manifests | Not a transition. |
+| Archive in the current-head gate | The adopted text asks that both gates name one head and is silent on an archive or a drift answer that cannot be read. Each is a finding of the gate. It is never read as the head of the graph. |
