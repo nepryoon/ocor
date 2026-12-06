@@ -2,10 +2,13 @@
 
 Contract for option 2 of `OCOR-DEV-REM-0066-REDESIGN (2026-12-06)`.
 The verdict count restarts at this contract. Repair cycle 6 stays closed.
-This file is the contract. The scanners in this commit are unchanged, so the
-new tests are red on purpose. The next commit makes the scanners match this
-contract and migrates the record. It does not amend any commit named in the
-decision request.
+This file is the contract. The red tests were published before the scanners
+changed. The scanner commit binds the three scanners to this contract. The
+migration commit stores the manifest and the projection. Neither commit amends
+a commit named in the decision request. The historical binding scanners remain as
+`scripts/rem0066_legacy_scan_cell.py`, `scripts/rem0066_legacy_scan_path.py`
+and `scripts/rem0066_legacy_scan_roles.py`. They are not an entry of the
+current cycle. The three current scanners do not call them.
 
 ## Sole entry
 
@@ -122,8 +125,11 @@ field, or dropping the `reviewed_head` comparison fails a test.
 green commit does not remove files from that walk and does not weaken the
 prefix rule. The new test shows that a manifest containing `/home/` is reported.
 
-## Boundary of this commit
+## Boundary of the migration commit
 
-This commit adds this contract and the red tests. It does not change the three
-scanners, the historical record, the drift validator or the plan allowlist.
-Commits already on this branch stay as they are.
+The migration commit adds `current_cycle.json` and turns
+`OCOR-DEV-REM-0066.json` into the projection: `current` is the manifest and
+`history` holds the previous record. `qualifying_commit` is the parent scanner
+commit. Steps in the first manifest are `null`. Cell and path scans, the gate,
+the review, the campaign and the distinct check are later commits. The plan
+allowlist is not modified. Commits already on this branch stay as they are.

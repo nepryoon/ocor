@@ -464,6 +464,51 @@ def _git(root: Path, *args: str) -> subprocess.CompletedProcess[str]:
     )
 
 
+class ProjectionTests(unittest.TestCase):
+    def test_archive_matches_the_manifest_plus_history(self) -> None:
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location(
+            "rem0066_cycle_projection_under_test",
+            ROOT / "scripts" / "rem0066_cycle_projection.py",
+        )
+        if spec is None or spec.loader is None:
+            self.fail("projection module missing")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        self.assertEqual([], module.projection_failures(ROOT))
+        manifest = json.loads((ROOT / MANIFEST_REL).read_text(encoding="utf-8"))
+        self.assertIsNone(manifest["cell_scan"])
+        self.assertIsNone(manifest["path_scan"])
+        self.assertIsNone(manifest["review"])
+        self.assertIsNone(manifest["pre_campaign_gate"])
+        self.assertIsNone(manifest["full_campaign"])
+        self.assertIsNone(manifest["distinct_check"])
+        self.assertIsNone(manifest["roles_scan"])
+
+    def test_projection_fails_when_the_manifest_differs(self) -> None:
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location(
+            "rem0066_cycle_projection_mutant",
+            ROOT / "scripts" / "rem0066_cycle_projection.py",
+        )
+        if spec is None or spec.loader is None:
+            self.fail("projection module missing")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target = root / MANIFEST_REL
+            target.parent.mkdir(parents=True)
+            manifest = json.loads((ROOT / MANIFEST_REL).read_text(encoding="utf-8"))
+            manifest["cycle_id"] = "mutant"
+            target.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+            archive = root / HISTORICAL_REL
+            archive.write_text((ROOT / HISTORICAL_REL).read_text(encoding="utf-8"), encoding="utf-8")
+            self.assertIn("current differs from the manifest", module.projection_failures(root))
+
+
 class OracleDigestTests(unittest.TestCase):
     def test_cited_digest_is_the_blob_bytes(self) -> None:
         blob = {"scanned_head": Q}

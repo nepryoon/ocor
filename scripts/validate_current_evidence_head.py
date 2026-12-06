@@ -2175,6 +2175,30 @@ def _decide(
 _DISPOSITION_REL = "reports/assurance/OCOR-DEV-REM-0066-RCCAD/OCOR-DEV-REM-0066.json"
 
 
+def _disposition_rows(data: object) -> list[object]:
+    """Disposition rows at the top level or inside projection history.
+
+    The current-cycle projection keeps the archived record under ``history``.
+    Reading both places keeps a ``NOT_CURRENT_HEAD`` row in force. It does not
+    drop rows and it does not add a new effect.
+    """
+    if not isinstance(data, dict):
+        return []
+    found: list[object] = []
+    top = data.get("unsealed_candidate_disposition")
+    if isinstance(top, list):
+        found.extend(top)
+    history = data.get("history")
+    if isinstance(history, list):
+        for item in history:
+            if not isinstance(item, dict):
+                continue
+            nested = item.get("unsealed_candidate_disposition")
+            if isinstance(nested, list):
+                found.extend(nested)
+    return found
+
+
 def _disposed_not_current(root: Path) -> set[str]:
     """Paths the unit record disposes as ``NOT_CURRENT_HEAD``.
 
@@ -2189,8 +2213,8 @@ def _disposed_not_current(root: Path) -> set[str]:
         data = json.loads(raw.decode("utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError):
         return set()
-    rows = data.get("unsealed_candidate_disposition") if isinstance(data, dict) else None
-    if not isinstance(rows, list):
+    rows = _disposition_rows(data)
+    if not rows:
         return set()
     found: set[str] = set()
     for row in rows:

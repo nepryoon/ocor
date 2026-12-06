@@ -200,6 +200,17 @@ CHANGED_INPUTS = {
 }
 
 
+def _historical_body(document: dict[str, object]) -> dict[str, object]:
+    """Return the archived record when the file is the current-cycle projection."""
+    current = document.get("current")
+    history = document.get("history")
+    if isinstance(current, dict) and isinstance(history, list) and history:
+        archived = history[0]
+        if isinstance(archived, dict):
+            return archived
+    return document
+
+
 def _load_validator() -> object:
     import importlib.util
 
@@ -459,10 +470,20 @@ def document_control_failures(root: Path, document: dict[str, object]) -> list[s
     if active is None:
         return ["range unresolved"]
     failures: list[str] = []
-    if "execution_state_registration" in document:
-        failures.extend(
-            registration_object_failures(root, document["execution_state_registration"])
-        )
+    targets: list[dict[str, object]] = [document]
+    history = document.get("history")
+    if isinstance(history, list):
+        targets.extend(item for item in history if isinstance(item, dict))
+    seen: set[int] = set()
+    for item in targets:
+        registration = item.get("execution_state_registration")
+        if not isinstance(registration, dict):
+            continue
+        identity = id(registration)
+        if identity in seen:
+            continue
+        seen.add(identity)
+        failures.extend(registration_object_failures(root, registration))
     failures.extend(negation_failures_in_value(document, active))
     return failures
 
@@ -914,10 +935,11 @@ class RegistrationControlTests(unittest.TestCase):
 
     def test_working_tree_record_passes_control(self) -> None:
         document = json.loads((ROOT / RECORD_REL).read_text(encoding="utf-8"))
+        archived = _historical_body(document)
         self.assertEqual([], assurance_tree_control_failures(ROOT))
         self.assertEqual([], document_control_failures(ROOT, document))
-        self.assertEqual(FUSEKI_SENTENCE, document["fuseki_label_restore"]["iteration_log"])
-        sentence = document["fuseki_label_restore"]["iteration_log"]
+        self.assertEqual(FUSEKI_SENTENCE, archived["fuseki_label_restore"]["iteration_log"])
+        sentence = archived["fuseki_label_restore"]["iteration_log"]
         for name in DEV_FILE_NAMES:
             self.assertNotIn(name, sentence)
         for phrase in NEGATION_PHRASES:
@@ -962,7 +984,7 @@ class RegistrationControlTests(unittest.TestCase):
         index_text = (artefacts / "index.json").read_text(encoding="utf-8")
         self.assertNotIn("/home/", index_text)
         self.assertNotIn("/tmp/", index_text)
-        record = json.loads((ROOT / RECORD_REL).read_text(encoding="utf-8"))
+        record = _historical_body(json.loads((ROOT / RECORD_REL).read_text(encoding="utf-8")))
         rows = record["unsealed_candidate_disposition"]
         self.assertEqual(list(UNSEALED_PATHS), [row["path"] for row in rows])
         for row in rows:
@@ -1363,7 +1385,7 @@ class Repair4HeadAlignmentTests(unittest.TestCase):
         OCOR-DEV-0005, OCOR-DEV-0050 and OCOR-DEV-0082. The repair4 bytes stay
         disposed as NOT_CURRENT_HEAD.
         """
-        document = json.loads((ROOT / RECORD_REL).read_text(encoding="utf-8"))
+        document = _historical_body(json.loads((ROOT / RECORD_REL).read_text(encoding="utf-8")))
         rows = [
             row
             for row in document["unsealed_candidate_disposition"]
