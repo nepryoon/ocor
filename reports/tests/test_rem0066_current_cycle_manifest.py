@@ -2981,9 +2981,12 @@ class ProjectionFixture:
         (root / HISTORICAL_REL).write_bytes(canonical(archive))
 
 
-def _projection_cli(root: Path, parent: str | None = None) -> tuple[int, Any]:
+def _projection_cli(root: Path, parent: str | None = None, *, joined: bool = False) -> tuple[int, Any]:
+    """Run the projection check. With ``joined`` the text is one argument, ``--parent=VALUE``."""
     command = [sys.executable, str(ROOT / PROJECTION)]
-    if parent is not None:
+    if parent is not None and joined:
+        command.append(parent)
+    elif parent is not None:
         command.extend(["--parent", parent])
     done = subprocess.run(command, check=False, cwd=root, capture_output=True)
     try:
@@ -3227,6 +3230,32 @@ class ProjectionTests(unittest.TestCase):
             expect("unknown parent", "9" * 40, ["parent unreadable"])
             expect("parent without the archive", _empty_commit(root), ["parent unreadable"])
             self.assertEqual(scans, _git(root, "rev-parse", "HEAD").stdout.strip())
+
+    def test_parent_that_reads_as_an_option_is_never_an_option_of_git(self) -> None:
+        """The parent is a revision. A text that begins with a dash stays a revision that does not exist."""
+        fixture = ProjectionFixture()
+        module = _load("rem0066_cycle_projection_option", PROJECTION)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "repository"
+            root.mkdir()
+            _git(root, "init", "-q")
+            _git(root, "config", "user.email", "ocor-test@example.com")
+            _git(root, "config", "user.name", "ocor test")
+            fixture.write(root, fixture.tail(1))
+            _git(root, "add", "-A")
+            _git(root, "commit", "-q", "-m", "migrated")
+            for index, option in enumerate(("--output=", "--no-patch", "-p", "--", "-", "--end-of-options")):
+                # Git would write its output here if the text were read as the option it spells.
+                leak = Path(tmp) / f"leak-{index}"
+                written = Path(f"{leak}:{HISTORICAL_REL}")
+                written.parent.mkdir(parents=True)
+                parent = f"{option}{leak}" if option.endswith("=") else option
+                with self.subTest(parent=option):
+                    self.assertEqual(["parent unreadable"], _projection_helper(module, root, parent))
+                    code, payload = _projection_cli(root, f"--parent={parent}", joined=True)
+                    self.assertEqual((1, ["parent unreadable"]), (code, payload["failures"]))
+                    self.assertEqual([], sorted(path.name for path in written.parent.iterdir()))
+            self.assertEqual("", _git(root, "status", "--porcelain").stdout)
 
 
 def _empty_commit(root: Path) -> str:
