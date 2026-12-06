@@ -2308,6 +2308,21 @@ SELECTORS_WITHOUT_IDENTITY: dict[str, str | None] = {
     "select returns the disposed record": _selector_stub(
         _STUB_DISCOVER, "return [p for p in paths if p.name.endswith('.graph-head.json')][0]"
     ),
+    # Answers of another type that would work if the type were not checked.
+    "discover returns a mapping that is not a dict": _selector_stub(
+        "import types; return types.MappingProxyType("
+        "{'OCOR-DEV-0005': [evidence_dir / 'G0' / 'OCOR-DEV-0005.pinned.json']})",
+        "return paths[0]",
+    ),
+    "discover returns a tuple for the task": _selector_stub(
+        "return {'OCOR-DEV-0005': (evidence_dir / 'G0' / 'OCOR-DEV-0005.pinned.json',)}",
+        "return paths[0]",
+    ),
+    "select returns an object that is not a path": _selector_stub(
+        _STUB_DISCOVER,
+        "return Readable()",
+        "class Readable:\n    def read_bytes(self):\n        return b'{\"record_id\": \"READABLE\"}'\n",
+    ),
 }
 
 # Bodies of the record the selector chooses that name no identity.
