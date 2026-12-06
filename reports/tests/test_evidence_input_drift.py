@@ -1075,9 +1075,9 @@ def scan_binding_citation_errors(repo: Path, scanned: str, later: str) -> list[s
 class ScanBindingProofTests(unittest.TestCase):
     def test_temporary_commit_s_binds_scans_before_the_citation(self) -> None:
         scripts = (
-            ROOT / "scripts" / "rem0066_scan_cell.py",
-            ROOT / "scripts" / "rem0066_scan_path.py",
-            ROOT / "scripts" / "rem0066_scan_roles.py",
+            ROOT / "scripts" / "rem0066_legacy_scan_cell.py",
+            ROOT / "scripts" / "rem0066_legacy_scan_path.py",
+            ROOT / "scripts" / "rem0066_legacy_scan_roles.py",
         )
         for script in scripts:
             self.assertTrue(script.is_file(), str(script))
@@ -1205,9 +1205,9 @@ class ScanBindingProofTests(unittest.TestCase):
 def _prepare_binding(repo: Path) -> tuple[str, str]:
     """Commit S, then a later citation whose deposited stdout matches the citation."""
     scripts = (
-        ROOT / "scripts" / "rem0066_scan_cell.py",
-        ROOT / "scripts" / "rem0066_scan_path.py",
-        ROOT / "scripts" / "rem0066_scan_roles.py",
+        ROOT / "scripts" / "rem0066_legacy_scan_cell.py",
+        ROOT / "scripts" / "rem0066_legacy_scan_path.py",
+        ROOT / "scripts" / "rem0066_legacy_scan_roles.py",
     )
     for script in scripts:
         if not script.is_file():
