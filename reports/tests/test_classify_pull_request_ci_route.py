@@ -1426,6 +1426,53 @@ print('{"route": "state_only"}')
 """
 
 
+# The text of the three workflows before the unit: the baseline of the workflow guard.
+# The comparison never moves with a branch.
+WORKFLOW_REFERENCE = "82b71d0db410bcdb8124e8ec8a8235631ecfa1fa"
+
+
+def _integrated_git_dir(directory: Path) -> Path:
+    """A Git directory in which ``origin/main`` holds the workflows of this checkout.
+
+    This is what a pull request finds after the integration of the unit:
+    the base already carries the route. The objects of the repository are
+    reached through an alternate, so every other revision resolves too.
+    """
+    git_dir = directory / "integrated.git"
+    subprocess.run(["git", "init", "-q", "--bare", str(git_dir)], check=True, capture_output=True)
+    objects = subprocess.run(
+        ["git", "rev-parse", "--path-format=absolute", "--git-path", "objects"],
+        check=True,
+        capture_output=True,
+        text=True,
+        cwd=ROOT,
+    ).stdout.strip()
+    (git_dir / "objects" / "info" / "alternates").write_text(objects + "\n", encoding="utf-8")
+    environment = {
+        **os.environ,
+        "GIT_DIR": str(git_dir),
+        "GIT_AUTHOR_NAME": "ocor test",
+        "GIT_AUTHOR_EMAIL": "ocor-test@example.com",
+        "GIT_COMMITTER_NAME": "ocor test",
+        "GIT_COMMITTER_EMAIL": "ocor-test@example.com",
+    }
+
+    def git(*args: str, data: bytes | None = None) -> str:
+        done = subprocess.run(["git", *args], check=True, capture_output=True, input=data, env=environment)
+        return done.stdout.decode("utf-8").strip()
+
+    entries = "".join(
+        f"100644 blob {git('hash-object', '-w', '--stdin', data=path.read_bytes())}\t{path.name}\n"
+        for path in sorted(WORKFLOWS)
+    )
+    workflows = git("mktree", data=entries.encode("utf-8"))
+    github = git("mktree", data=f"040000 tree {workflows}\tworkflows\n".encode())
+    tree = git("mktree", data=f"040000 tree {github}\t.github\n".encode())
+    commit = git("commit-tree", tree, "-m", "main after the integration")
+    git("update-ref", "refs/remotes/origin/main", commit)
+    return git_dir
+
+
 class WorkflowInvariantTests(unittest.TestCase):
     def test_original_run_blocks_remain_and_the_fast_path_is_gated(self) -> None:
         for path in WORKFLOWS:
@@ -1452,6 +1499,39 @@ class WorkflowInvariantTests(unittest.TestCase):
             )
             self.assertEqual(old.count("run_qualifying_campaign.py"), new.count("run_qualifying_campaign.py"))
             self.assertEqual(old.count("timeout-minutes:"), new.count("timeout-minutes:") - 1)
+
+    def test_the_invariant_holds_when_main_already_carries_the_route(self) -> None:
+        """After the integration ``origin/main`` holds these workflows. The reference does not move with it."""
+        with tempfile.TemporaryDirectory() as temporary:
+            git_dir = _integrated_git_dir(Path(temporary))
+            with mock.patch.dict(os.environ, {"GIT_DIR": str(git_dir)}):
+                for path in WORKFLOWS:
+                    on_main = subprocess.run(
+                        ["git", "show", f"origin/main:{path.relative_to(ROOT).as_posix()}"],
+                        check=True,
+                        capture_output=True,
+                        cwd=ROOT,
+                    ).stdout
+                    self.assertEqual(path.read_bytes(), on_main, path.name)
+                # A pull request that changes no workflow: the test of the invariant still passes.
+                self.test_original_run_blocks_remain_and_the_fast_path_is_gated()
+        guard = (ROOT / "reports/tests/test_kind_teardown_observation.py").read_text(encoding="utf-8")
+        self.assertEqual(1, guard.count(f"GUARD_BASELINE = '{WORKFLOW_REFERENCE}'\n"))
+
+    def test_the_reference_holds_none_of_the_route_and_differs_by_one_timer(self) -> None:
+        for path in WORKFLOWS:
+            reference = subprocess.run(
+                ["git", "show", f"{WORKFLOW_REFERENCE}:{path.relative_to(ROOT).as_posix()}"],
+                check=True,
+                capture_output=True,
+                text=True,
+                cwd=ROOT,
+            ).stdout
+            current = path.read_text(encoding="utf-8")
+            self.assertNotIn("classify-ci-route", reference, path.name)
+            self.assertNotIn("state_only", reference, path.name)
+            self.assertGreater(len(_run_blocks(reference)), 0, path.name)
+            self.assertEqual(reference.count("timeout-minutes:") + 1, current.count("timeout-minutes:"), path.name)
 
     def test_required_aggregator_names_stay(self) -> None:
         text = "\n".join(path.read_text(encoding="utf-8") for path in WORKFLOWS)
