@@ -38,6 +38,7 @@ _PRIORITY = (
     "numbering_gap",
     "option_outside_heading",
     "option_only_in_fence",
+    "option_in_fence",
     "repeated_question",
     "repeated_identifier",
 )
@@ -319,14 +320,17 @@ def _is_title(lines: Sequence[str], index: int, hidden: Sequence[bool]) -> bool:
 
 
 def validate_text(text: str) -> str:
-    """Return ``ok`` or the first violated option-format property."""
+    """Return ``ok`` or the first violated option-format property.
+
+    ``ok`` means that the lines the prescribed grep counts, on the whole
+    file, are exactly the accepted options. The grep does not know a
+    fence: a line it counts inside one is not an option, so the count
+    differs from the number of options and the file is refused.
+    """
     lines = physical_lines(text)
     hidden = _fence_hidden(lines)
-    grep_hits = [
-        index
-        for index, line in enumerate(lines)
-        if not hidden[index] and _GREP.match(line)
-    ]
+    counted = [index for index, line in enumerate(lines) if _GREP.match(line)]
+    grep_hits = [index for index in counted if not hidden[index]]
     h2_at = [
         index
         for index, line in enumerate(lines)
@@ -378,6 +382,8 @@ def validate_text(text: str) -> str:
         _take_options(lines, index + 1, end, letter, problems, accepted, hidden, seen)
     if len(accepted) != len(grep_hits) or any(index not in accepted for index in grep_hits):
         problems.append("option_outside_heading")
+    if len(counted) != len(grep_hits):
+        problems.append("option_in_fence")
     for reason in _PRIORITY:
         if reason in problems:
             return reason
