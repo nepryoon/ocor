@@ -3468,21 +3468,25 @@ def same_json(one: Any, two: Any) -> bool:
 
 
 def legal_transition(previous: dict[str, Any], current: dict[str, Any]) -> bool:
+    """Reference of the two transitions. A key that is not there is never read as ``null``."""
     if same_json(previous, current):
+        return False
+    if [key for key in previous if key not in current]:
         return False
     if all(current.get(name) is None for name in STEP_KEYS):
         return True
-    if any(not same_json(previous.get(key), current.get(key)) for key in ("qualifying_commit", "cycle_id")):
+    if [key for key in current if key not in previous]:
         return False
-    gained = False
-    for name in STEP_KEYS:
-        before, after = previous.get(name), current.get(name)
-        if before is not None:
-            if not same_json(after, before):
-                return False
-        elif after is not None:
-            gained = True
-    return gained
+    if any(not same_json(previous[key], current[key]) for key in ("qualifying_commit", "cycle_id") if key in previous):
+        return False
+    held = [name for name in STEP_KEYS if previous.get(name) is not None]
+    gained = [name for name in STEP_KEYS if previous.get(name) is None and current.get(name) is not None]
+    if not gained or any(not same_json(current.get(name), previous[name]) for name in held):
+        return False
+    # The seal writes the verification alone, on a manifest that has every other step.
+    if "verification" in gained:
+        return gained == ["verification"] and all(current.get(name) is not None for name in STEP_KEYS)
+    return True
 
 
 def _plain(root: Path, relative: str) -> Any:
@@ -3604,6 +3608,11 @@ def sealed(manifest: dict[str, Any], head: str, raw: bytes | None = None, **chan
         "verified_head": head,
     }
     return document
+
+
+PROJECTION_RULE_CASES = 48
+TRANSITION_POOL = 137
+TRANSITION_LEGAL = 1748
 
 
 class ProjectionFixture:
@@ -3852,7 +3861,7 @@ class ProjectionTests(unittest.TestCase):
             ("cycle id changes on an advance", ["transition"], {"tail": tail(5, lambda items: items[-1].update(cycle_id="assigned-cycle-2"))}),
             ("commit changes with steps", ["manifest shape", "transition"], {"tail": tail(5, lambda items: items[-1].update(qualifying_commit=OLD))}),
             ("two elements swapped", ["transition"], {"tail": tail(6, lambda items: items.__setitem__(slice(3, 5), [items[4], items[3]]))}),
-            ("unknown manifest key", ["manifest shape"], {"tail": tail(4, lambda items: [item.update(note="x") for item in items[2:]])}),
+            ("unknown manifest key", ["manifest shape", "transition"], {"tail": tail(4, lambda items: [item.update(note="x") for item in items[2:]])}),
             ("step with an extra key", ["manifest shape"], {"tail": tail(4, lambda items: [item["cell_scan"].update(note="x") for item in items[2:]])}),
             ("step of another commit", ["manifest shape"], {"tail": tail(4, lambda items: [item["cell_scan"].update(scanned_head=OLD) for item in items[2:]])}),
             ("digest not hexadecimal", ["manifest shape"], {"tail": tail(4, lambda items: [item["cell_scan"].update(stdout_sha256="/home/example/x") for item in items[2:]])}),
@@ -3885,8 +3894,42 @@ class ProjectionTests(unittest.TestCase):
             ("step that is not an object", ["manifest shape"], {"tail": tail(4, lambda items: [item.update(cell_scan="PASS") for item in items[2:]])}),
             ("commit not hexadecimal", ["manifest shape", "transition"], {"tail": tail(4, lambda items: items[-1].update(qualifying_commit="HEAD"))}),
             ("cycle id blank", ["manifest shape", "transition"], {"tail": tail(4, lambda items: items[-1].update(cycle_id=" "))}),
-            ("step key missing", ["manifest shape"], {"tail": tail(4, lambda items: [item.pop("review") for item in items[2:]])}),
+            ("step key missing", ["manifest shape", "transition"], {"tail": tail(4, lambda items: [item.pop("review") for item in items[2:]])}),
+            # A key that was there is never left out: it is not a step that is null.
+            ("verification key lost on an advance", ["transition"], {"tail": tail(4, lambda items: items[-1].pop("verification"))}),
+            ("route proofs key lost on an advance", ["transition"], {"tail": tail(4, lambda items: items[-1].pop("route_proofs"))}),
+            ("both keys lost on an advance", ["transition"], {"tail": tail(4, lambda items: [items[-1].pop(key) for key in ("route_proofs", "verification")])}),
+            ("verification key lost on a rebind", ["transition"], {"tail": tail(9, lambda items: items[-1].pop("verification"))}),
+            ("route proofs key lost on a rebind", ["transition"], {"tail": tail(9, lambda items: items[-1].pop("route_proofs"))}),
+            ("key lost and never written again", ["transition"], {"tail": tail(5, lambda items: [item.pop("verification") for item in items[3:]])}),
+            ("key lost and written again", ["transition"], {"tail": tail(5, lambda items: items[3].pop("verification"))}),
+            (
+                "manifest file that lost a key",
+                ["current differs from the manifest"],
+                {"tail": fixture.tail(4), "manifest": {key: value for key, value in fixture.tail(4)[-1].items() if key != "verification"}},
+            ),
+            (
+                "keys added on an advance",
+                ["transition"],
+                {
+                    "tail": tail(
+                        1,
+                        lambda items: items.append(
+                            dict(
+                                items[0],
+                                route_proofs=None,
+                                verification=None,
+                                pre_campaign_gate={"head": items[0]["qualifying_commit"], "raw_sha256": "6" * 64},
+                            )
+                        ),
+                    )
+                },
+            ),
+            # The seal writes the verification alone: V already cites the roles scan.
+            ("seal written with the roles scan", ["transition"], {"tail": tail(15, lambda items: items.append(sealed(fixture.tail(16)[-1], VERIFIED)))}),
+            ("seal written with the distinct check and the roles scan", ["transition"], {"tail": tail(14, lambda items: items.append(sealed(fixture.tail(16)[-1], VERIFIED)))}),
         ]
+        self.assertEqual(PROJECTION_RULE_CASES, len(cases))
         with tempfile.TemporaryDirectory() as tmp:
             for index, (label, failures, arguments) in enumerate(cases):
                 root = Path(tmp) / str(index)
@@ -3896,6 +3939,43 @@ class ProjectionTests(unittest.TestCase):
                     self.assertEqual(failures, _projection_helper(module, root))
                     code, payload = _projection_cli(root)
                     self.assertEqual((1, "FAIL", failures), (code, payload["status"], sorted(set(payload["failures"]))))
+
+    def test_the_transition_rule_is_the_reference_on_every_pair_of_manifests(self) -> None:
+        """SELF-CHECK-ORACOLO (2026-11-14): every ordered pair of a generated set against the reference."""
+        fixture = ProjectionFixture()
+        module = _load("rem0066_cycle_projection_pairs", PROJECTION)
+        stages = [fixture.photograph[1], *fixture.tail(17)]
+        pool: list[dict[str, Any]] = []
+        for stage in stages:
+            pool.append(stage)
+            for lost in (("verification",), ("route_proofs",), ("route_proofs", "verification"), ("review",)):
+                if all(key in stage for key in lost):
+                    pool.append({key: value for key, value in stage.items() if key not in lost})
+            if "verification" not in stage:
+                pool.append(dict(stage, route_proofs=None, verification=None))
+            elif stage["verification"] is None:
+                pool.append(sealed(stage, VERIFIED))
+            pool.append(dict(stage, cycle_id="assigned-cycle-2"))
+            pool.append(dict(stage, cell_scan=None))
+        self.assertEqual(TRANSITION_POOL, len(pool))
+        legal = 0
+        for previous in pool:
+            for current in pool:
+                wanted = legal_transition(previous, current)
+                self.assertEqual(wanted, module.legal_transition(previous, current), (previous, current))
+                legal += wanted
+        self.assertEqual(TRANSITION_LEGAL, legal)
+        # The chain of the fixture is legal step by step, and no stage follows itself.
+        for one, two in zip(stages, stages[1:], strict=False):
+            self.assertTrue(module.legal_transition(one, two))
+            self.assertFalse(module.legal_transition(one, one))
+        # A seal is legal only from the manifest that has every other step.
+        last = fixture.tail(16)[-1]
+        self.assertTrue(module.legal_transition(last, sealed(last, VERIFIED)))
+        for length in range(9, 16):
+            early = fixture.tail(length)[-1]
+            self.assertFalse(module.legal_transition(early, sealed(early, VERIFIED)), length)
+            self.assertFalse(module.legal_transition(early, sealed(last, VERIFIED)), length)
 
     def test_unreadable_projection_inputs_are_typed_failures(self) -> None:
         fixture = ProjectionFixture()
@@ -4166,8 +4246,10 @@ class ProjectionTests(unittest.TestCase):
                 fixture.write(root, [*early, sealed(early[-1], VERIFIED)])
                 with self.subTest(seal_without=missing):
                     self.assertIsNone(early[-1][missing])
-                    self.assertEqual(["manifest shape"], projection_oracle(root))
-                    self.assertEqual(["manifest shape"], _projection_helper(module, root))
+                    # The form refuses the manifest, and the seal is not a transition from an incomplete one.
+                    self.assertEqual(["manifest shape", "transition"], projection_oracle(root))
+                    self.assertEqual(["manifest shape", "transition"], _projection_helper(module, root))
+                    self.assertEqual(["manifest shape"], projection_oracle(root, transitions=False))
             # Without the rule the receipt of another verdict passes.
             root = Path(tmp) / "probe"
             fixture.write(root, [*complete, sealed(complete[-1], VERIFIED, result="NO_GO")])
@@ -4203,6 +4285,13 @@ class ProjectionTests(unittest.TestCase):
 
             fixture.write(root, [*complete, sealed(complete[-1], verified)])
             expect("seal on the verified citation", "HEAD", [])
+            # A seal on a parent that does not cite the roles scan: the parent is not V.
+            before_roles = fixture.tail(15)
+            fixture.write(root, [*before_roles, sealed(complete[-1], earlier)])
+            self.assertIsNone(before_roles[-1]["roles_scan"])
+            expect("seal that also writes the roles scan, checked against that parent", earlier, ["transition"])
+            expect("seal that also writes the roles scan, checked against the later commit", "HEAD", ["superseded manifest not appended", "transition", "verified head is not the parent"])
+            fixture.write(root, [*complete, sealed(complete[-1], verified)])
             expect("seal on the verified citation by its id", verified, [])
             expect("seal checked against the grandparent", earlier, ["verified head is not the parent"])
             fixture.write(root, [*complete, sealed(complete[-1], earlier)])
