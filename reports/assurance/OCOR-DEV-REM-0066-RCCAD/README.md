@@ -458,6 +458,16 @@ the citation condition of the plan admission.
 The test of the repository data keeps what it asserted on a cited scan report:
 `status` is `PASS`, `errors` is empty and `decision` is the one of the step.
 
+The readers written after the second preventive review have their own
+references, in the two modules above and in
+`reports/tests/test_classify_pull_request_ci_route.py`: `named_record_oracle`
+and `replacement_oracle` for the current-head gate on its two entries,
+`seal_receipt_code` for the verification receipt, `_jobs_show_the_route` for
+the jobs of a route proof, `nul_list_reference` and `name_status_reference`
+for the lists and the records of Git, and `_text_names_a_workstation`, the
+flat JSON text, for the walk of the assurance files. Each is compared with
+its reader on a generated set of inputs.
+
 ## Drift and state registration
 
 `scripts/validate_evidence_input_drift.py` walks every `*.json` file under
