@@ -24,6 +24,7 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST_REL = "reports/assurance/OCOR-DEV-REM-0066-RCCAD/current_cycle.json"
@@ -143,8 +144,10 @@ CELL_KEYS = frozenset(
 )
 PATH_KEYS = frozenset(
     {
+        "absent_paths",
         "change_set_files",
         "commit",
+        "cycle_data_files",
         "decision",
         "errors",
         "files_with_rows",
@@ -180,6 +183,20 @@ ROUTE_KEYS = frozenset({"kind", "head", "probe_base", "probe_base_files", "pull_
 PULL_KEYS = frozenset({"number", "head", "changed_files", "observed_route", "runs"})
 RUN_KEYS = frozenset({"id", "workflow", "conclusion", "duration_seconds", "jobs"})
 JOB_KEYS = frozenset({"name", "conclusion"})
+# The files that distinguish the probe base from the qualifying commit, the
+# workflows that select the route and the job that classifies it.
+PROBE_BASE_FILES = (
+    ".github/workflows/ocor-delivery-activation.yml",
+    ".github/workflows/ocor-rccad.yml",
+    ".github/workflows/ocor-validation-closure.yml",
+    "reports/tests/test_kind_teardown_observation.py",
+)
+ROUTE_WORKFLOWS = (
+    "OCOR RCCAD methodology gates",
+    "OCOR autonomous delivery controls",
+    "OCOR governance and validation closure",
+)
+ROUTE_JOB = "classify-ci-route"
 CHECK_KEYS = frozenset(
     {
         "boundary_digests",
@@ -310,6 +327,7 @@ class Probe:
     outcome: bool = True
     path: bool = True
     precedence: bool = True
+    reviewed_head: bool = True
 
 
 FULL = Probe()
@@ -348,6 +366,13 @@ def _object(raw: bytes) -> dict[str, Any] | None:
     except ValueError:
         return None
     return value if isinstance(value, dict) else None
+
+
+def _sorted_texts(value: Any) -> bool:
+    """A list of texts in ascending order, each once."""
+    if not isinstance(value, list) or not all(_text(item) for item in value):
+        return False
+    return all(one < two for one, two in zip(value, value[1:], strict=False))
 
 
 def _scan_report_code(kind: str, raw: bytes, commit: str, probe: Probe) -> str | None:
@@ -392,6 +417,8 @@ def _scan_report_code(kind: str, raw: bytes, commit: str, probe: Probe) -> str |
                 _is_hex(value, 40 if key == "inputs_tree" else 64)
                 for key, value in inputs.items()
             )
+            and _sorted_texts(blob["absent_paths"])
+            and _count(blob["cycle_data_files"])
         )
     if not typed:
         return "ARTEFACT_KIND_MISMATCH"
@@ -406,6 +433,17 @@ def _scan_report_code(kind: str, raw: bytes, commit: str, probe: Probe) -> str |
     if kind == "path_scan":
         inputs = blob["inputs"]
         if "inputs_tree" not in inputs or len(inputs) < 2:
+            return "ARTEFACT_RESULT_NOT_PASS"
+        # Every path of the change set is an input, an absent path or cycle data.
+        files = set(inputs) - {"inputs_tree"}
+        absent = set(blob["absent_paths"])
+        cycle = blob["cycle_data_files"]
+        if (
+            cycle > 2
+            or MANIFEST_REL in files
+            or files & absent
+            or blob["change_set_files"] != len(files) + len(absent) + cycle
+        ):
             return "ARTEFACT_RESULT_NOT_PASS"
     return None
 
@@ -556,13 +594,43 @@ def _routes_code(raw: bytes, commit: str, probe: Probe) -> str | None:
         return "ARTEFACT_KIND_MISMATCH"
     if probe.subject and blob["head"] != commit:
         return "ARTEFACT_SUBJECT_MISMATCH"
+    return None if _routes_shown(blob, commit) else "ARTEFACT_RESULT_NOT_PASS"
+
+
+def _routes_shown(blob: dict[str, Any], commit: str) -> bool:
+    """Option F1: a state-only and a code pull request on the probe base of Q."""
     pulls = blob["pull_requests"]
-    routes = sorted(pull["observed_route"] for pull in pulls)
-    numbers = {pull["number"] for pull in pulls}
-    succeeded = all(run["conclusion"] == "success" for pull in pulls for run in pull["runs"])
-    if routes != ["full", "state_only"] or len(numbers) != 2 or not succeeded:
-        return "ARTEFACT_RESULT_NOT_PASS"
-    return None
+    if sorted(blob["probe_base_files"]) != sorted(PROBE_BASE_FILES):
+        return False
+    if len(pulls) != 2 or pulls[0]["number"] == pulls[1]["number"]:
+        return False
+    heads = [pull["head"] for pull in pulls]
+    if len({commit, blob["probe_base"], *heads}) != 4:
+        return False
+    by_route = {pull["observed_route"]: pull for pull in pulls}
+    if set(by_route) != {"state_only", "full"}:
+        return False
+    fast, complete_route = by_route["state_only"]["changed_files"], by_route["full"]["changed_files"]
+    if len(fast) != 1 or fast[0] not in STATE_FILES:
+        return False
+    if len(complete_route) != 1 or not complete_route[0].endswith(".py") or complete_route[0] in STATE_FILES:
+        return False
+    identifiers = [run["id"] for pull in pulls for run in pull["runs"]]
+    if len(identifiers) != len(set(identifiers)):
+        return False
+    for pull in pulls:
+        names = [run["workflow"] for run in pull["runs"]]
+        if len(names) != len(set(names)) or not set(ROUTE_WORKFLOWS) <= set(names):
+            return False
+        for run in pull["runs"]:
+            conclusions = [job["conclusion"] for job in run["jobs"]]
+            if run["conclusion"] != "success" or "success" not in conclusions:
+                return False
+            if any(item not in ("success", "skipped") for item in conclusions):
+                return False
+            if run["workflow"] in ROUTE_WORKFLOWS and {"conclusion": "success", "name": ROUTE_JOB} not in run["jobs"]:
+                return False
+    return True
 
 
 def _campaign_typed(blob: dict[str, Any], full: bool) -> bool:
@@ -648,7 +716,8 @@ def _step_code(
     """Head first, then the byte checks of the same step."""
     if not isinstance(step, dict) or set(step) != STEP_KEYS[name]:
         return HEAD_CODE[name]
-    if step[STEP_HEAD[name]] != commit:
+    compared = probe.reviewed_head or name != "review"
+    if compared and step[STEP_HEAD[name]] != commit:
         return HEAD_CODE[name]
     cited = step[STEP_DIGEST[name]]
     if name == "review":
@@ -748,8 +817,10 @@ def cell_report(commit: str, **changes: Any) -> dict[str, Any]:
 
 def path_report(commit: str, **changes: Any) -> dict[str, Any]:
     report: dict[str, Any] = {
+        "absent_paths": [],
         "change_set_files": 3,
         "commit": commit,
+        "cycle_data_files": 2,
         "decision": DECISIONS["path_scan"],
         "errors": [],
         "files_with_rows": 1,
@@ -830,7 +901,7 @@ def _run(identifier: int, workflow: str, conclusion: str = "success") -> dict[st
         "duration_seconds": 258,
         "id": identifier,
         "jobs": [
-            {"conclusion": "success", "name": "classify-ci-route"},
+            {"conclusion": "success", "name": ROUTE_JOB},
             {"conclusion": "skipped", "name": f"{workflow} part 1/4"},
         ],
         "workflow": workflow,
@@ -842,24 +913,21 @@ def route_proofs(commit: str, **changes: Any) -> dict[str, Any]:
         "head": commit,
         "kind": "route_proofs",
         "probe_base": "e" * 40,
-        "probe_base_files": [
-            ".github/workflows/ocor-rccad.yml",
-            "reports/tests/test_kind_teardown_observation.py",
-        ],
+        "probe_base_files": list(PROBE_BASE_FILES),
         "pull_requests": [
             {
                 "changed_files": ["reports/development/ITERATION_LOG.md"],
                 "head": "f" * 40,
                 "number": 901,
                 "observed_route": "state_only",
-                "runs": [_run(1001, "rccad-methodology"), _run(1002, "delivery-activation")],
+                "runs": [_run(1001 + index, workflow) for index, workflow in enumerate(ROUTE_WORKFLOWS)],
             },
             {
                 "changed_files": ["scripts/run_state_only_ci_path.py"],
                 "head": "1" * 40,
                 "number": 902,
                 "observed_route": "full",
-                "runs": [_run(1003, "rccad-methodology"), _run(1004, "validation-closure")],
+                "runs": [_run(1011 + index, workflow) for index, workflow in enumerate(ROUTE_WORKFLOWS)],
             },
         ],
     }
@@ -1511,6 +1579,106 @@ def blob_classes(name: str) -> Iterator[tuple[str, Callable[[], World]]]:
     yield f"{name}-nesting-of-600", _blob_bytes(name, ('{"kind": ' + _nested(600) + "}").encode())
 
 
+_STATE_LOG = "reports/development/ITERATION_LOG.md"
+_SAMPLE = "scripts/sample_parser.py"
+# Path reports: the change of the report and the literal code. None is PASS.
+PATH_RECORD_CASES: dict[str, dict[str, Any]] = {
+    "path-absent-paths-missing": {"absent_paths": _DROP},
+    "path-cycle-data-files-missing": {"cycle_data_files": _DROP},
+    "path-absent-paths-string": {"absent_paths": "README.md"},
+    "path-absent-paths-of-numbers": {"absent_paths": [1]},
+    "path-absent-paths-unsorted": {"absent_paths": ["b.md", "a.md"], "change_set_files": 5},
+    "path-absent-paths-twice": {"absent_paths": ["a.md", "a.md"], "change_set_files": 5},
+    "path-absent-paths-blank-name": {"absent_paths": [" "], "change_set_files": 4},
+    "path-cycle-data-files-list": {"cycle_data_files": [MANIFEST_REL, HISTORICAL_REL]},
+    "path-cycle-data-files-boolean": {"cycle_data_files": True, "change_set_files": 2},
+    "path-cycle-data-files-negative": {"cycle_data_files": -1, "change_set_files": 0},
+    "path-cycle-data-files-real": {"cycle_data_files": 2.0},
+    "path-three-cycle-data-files": {"cycle_data_files": 3, "change_set_files": 4},
+    "path-input-omitted": {"change_set_files": 4},
+    "path-more-inputs-than-the-change-set": {"change_set_files": 2},
+    "path-input-listed-as-absent-too": {"absent_paths": [_SAMPLE], "change_set_files": 4},
+    "path-manifest-among-the-inputs": {
+        "inputs": {"inputs_tree": "c" * 40, MANIFEST_REL: "d" * 64, _SAMPLE: "d" * 64},
+        "cycle_data_files": 1,
+    },
+    "path-one-absent-path-is-a-valid-record": {"absent_paths": ["README.md"], "change_set_files": 4},
+    "path-without-cycle-data-is-a-valid-record": {"cycle_data_files": 0, "change_set_files": 1},
+}
+PATH_RECORD_CODES: dict[str, str | None] = {
+    "path-absent-paths-missing": "ARTEFACT_KIND_MISMATCH",
+    "path-cycle-data-files-missing": "ARTEFACT_KIND_MISMATCH",
+    "path-absent-paths-string": "ARTEFACT_KIND_MISMATCH",
+    "path-absent-paths-of-numbers": "ARTEFACT_KIND_MISMATCH",
+    "path-absent-paths-unsorted": "ARTEFACT_KIND_MISMATCH",
+    "path-absent-paths-twice": "ARTEFACT_KIND_MISMATCH",
+    "path-absent-paths-blank-name": "ARTEFACT_KIND_MISMATCH",
+    "path-cycle-data-files-list": "ARTEFACT_KIND_MISMATCH",
+    "path-cycle-data-files-boolean": "ARTEFACT_KIND_MISMATCH",
+    "path-cycle-data-files-negative": "ARTEFACT_KIND_MISMATCH",
+    "path-cycle-data-files-real": "ARTEFACT_KIND_MISMATCH",
+    "path-three-cycle-data-files": "ARTEFACT_RESULT_NOT_PASS",
+    "path-input-omitted": "ARTEFACT_RESULT_NOT_PASS",
+    "path-more-inputs-than-the-change-set": "ARTEFACT_RESULT_NOT_PASS",
+    "path-input-listed-as-absent-too": "ARTEFACT_RESULT_NOT_PASS",
+    "path-manifest-among-the-inputs": "ARTEFACT_RESULT_NOT_PASS",
+    "path-one-absent-path-is-a-valid-record": None,
+    "path-without-cycle-data-is-a-valid-record": None,
+}
+
+
+def _jobs(descriptor: dict[str, Any], conclusion: str, pulls: tuple[int, ...] = (0, 1), runs: tuple[int, ...] = (0, 1, 2)) -> None:
+    for pull in pulls:
+        for run in runs:
+            for job in descriptor["pull_requests"][pull]["runs"][run]["jobs"]:
+                job["conclusion"] = conclusion
+
+
+# Route proofs: the change of the descriptor. The literal codes are in ROUTE_PROOF_CODES.
+ROUTE_PROOF_CASES: dict[str, Callable[[dict[str, Any]], Any]] = {
+    "routes-probe-base-files-of-another-change": lambda d: d.update(probe_base_files=["README.md"]),
+    "routes-probe-base-files-without-the-guard": lambda d: d.update(probe_base_files=list(PROBE_BASE_FILES[:3])),
+    "routes-probe-base-files-without-a-workflow": lambda d: d.update(probe_base_files=list(PROBE_BASE_FILES[1:])),
+    "routes-probe-base-files-with-a-code-file": lambda d: d.update(probe_base_files=[*PROBE_BASE_FILES, "scripts/run_state_only_ci_path.py"]),
+    "routes-probe-base-file-listed-twice": lambda d: d.update(probe_base_files=[*PROBE_BASE_FILES, PROBE_BASE_FILES[0]]),
+    "routes-probe-base-files-with-another-fourth-file": lambda d: d.update(probe_base_files=[*PROBE_BASE_FILES[:3], "scripts/run_state_only_ci_path.py"]),
+    "routes-probe-base-file-twice-in-place-of-another": lambda d: d.update(probe_base_files=[PROBE_BASE_FILES[0], *PROBE_BASE_FILES[:3]]),
+    "routes-probe-base-is-the-qualifying-commit": lambda d: d.update(probe_base=d["head"]),
+    "routes-pull-head-is-the-qualifying-commit": lambda d: d["pull_requests"][0].update(head=d["head"]),
+    "routes-pull-head-is-the-probe-base": lambda d: d["pull_requests"][1].update(head=d["probe_base"]),
+    "routes-both-pulls-on-one-head": lambda d: d["pull_requests"][1].update(head=d["pull_requests"][0]["head"]),
+    "routes-both-pulls-change-the-same-state-file": lambda d: d["pull_requests"][1].update(changed_files=[_STATE_LOG]),
+    "routes-state-only-pull-changes-a-code-file": lambda d: d["pull_requests"][0].update(changed_files=["scripts/run_state_only_ci_path.py"]),
+    "routes-state-only-pull-changes-two-state-files": lambda d: d["pull_requests"][0].update(changed_files=[_STATE_LOG, "reports/development/MODEL_HANDOFF.json"]),
+    "routes-state-only-pull-changes-a-decision-request": lambda d: d["pull_requests"][0].update(changed_files=["reports/development/decision_requests/EXAMPLE.md"]),
+    "routes-state-only-pull-changes-a-similar-name": lambda d: d["pull_requests"][0].update(changed_files=[_STATE_LOG + " "]),
+    "routes-full-pull-changes-two-files": lambda d: d["pull_requests"][1].update(changed_files=["scripts/a.py", "scripts/b.py"]),
+    "routes-full-pull-changes-a-document": lambda d: d["pull_requests"][1].update(changed_files=["docs/note.md"]),
+    "routes-full-pull-changes-a-state-file-and-code": lambda d: d["pull_requests"][1].update(changed_files=[_STATE_LOG, "scripts/a.py"]),
+    "routes-all-jobs-skipped": lambda d: _jobs(d, "skipped"),
+    "routes-one-run-with-all-jobs-skipped": lambda d: _jobs(d, "skipped", (1,), (2,)),
+    "routes-a-fourth-workflow-with-all-jobs-skipped": lambda d: d["pull_requests"][1]["runs"].append(
+        dict(_run(1099, "OCOR tooling bootstrap"), jobs=[{"conclusion": "skipped", "name": "tooling-policy"}])
+    ),
+    "routes-a-job-failed-in-a-successful-run": lambda d: d["pull_requests"][1]["runs"][1]["jobs"][1].update(conclusion="failure"),
+    "routes-a-job-cancelled": lambda d: d["pull_requests"][0]["runs"][0]["jobs"][1].update(conclusion="cancelled"),
+    "routes-a-job-conclusion-in-upper-case": lambda d: d["pull_requests"][0]["runs"][0]["jobs"][0].update(conclusion="SUCCESS"),
+    "routes-classify-job-skipped": lambda d: d["pull_requests"][0]["runs"][0].update(jobs=[{"conclusion": "skipped", "name": ROUTE_JOB}, {"conclusion": "success", "name": "aggregate"}]),
+    "routes-classify-job-absent-from-a-route-workflow": lambda d: d["pull_requests"][1]["runs"][2].update(jobs=[{"conclusion": "success", "name": "aggregate"}]),
+    "routes-a-route-workflow-is-missing": lambda d: d["pull_requests"][0]["runs"].pop(1),
+    "routes-a-route-workflow-of-another-name": lambda d: d["pull_requests"][0]["runs"][1].update(workflow="OCOR tooling bootstrap"),
+    "routes-a-workflow-listed-twice": lambda d: d["pull_requests"][0]["runs"].append(dict(d["pull_requests"][0]["runs"][0], id=1099)),
+    "routes-run-id-shared-by-the-two-pulls": lambda d: d["pull_requests"][1]["runs"][0].update(id=1001),
+    "routes-with-a-fourth-workflow-is-a-valid-proof": lambda d: d["pull_requests"][1]["runs"].append(_run(1099, "OCOR tooling bootstrap")),
+    "routes-on-another-state-file-is-a-valid-proof": lambda d: d["pull_requests"][0].update(changed_files=["reports/development/EXECUTION_STATE.json"]),
+    "routes-probe-base-files-in-another-order-is-a-valid-proof": lambda d: d.update(probe_base_files=list(reversed(PROBE_BASE_FILES))),
+    "routes-pulls-in-the-other-order-is-a-valid-proof": lambda d: d["pull_requests"].reverse(),
+}
+ROUTE_PROOF_CODES: dict[str, str | None] = {
+    label: None if label.endswith("-is-a-valid-proof") else "ARTEFACT_RESULT_NOT_PASS" for label in ROUTE_PROOF_CASES
+}
+
+
 def content_classes() -> Iterator[tuple[str, Callable[[], World]]]:
     """Blobs of the right kind whose fields break the contract of their kind."""
     for name in ("cell_scan", "path_scan"):
@@ -1538,6 +1706,8 @@ def content_classes() -> Iterator[tuple[str, Callable[[], World]]]:
     yield "path-inputs-value-number", _blob("path_scan", inputs={"inputs_tree": "c" * 40, "a.py": 5})
     yield "path-inputs-tree-as-a-digest", _blob("path_scan", inputs={"inputs_tree": "c" * 64, "a.py": "d" * 64})
     yield "path-inputs-without-the-tree", _blob("path_scan", inputs={"a.py": "d" * 64})
+    for label, changes in PATH_RECORD_CASES.items():
+        yield label, _blob("path_scan", **changes)
     gate = "pre_campaign_gate"
     yield "gate-head-missing", _blob(gate, head=_DROP)
     yield "gate-status-missing", _blob(gate, status=_DROP)
@@ -1615,6 +1785,8 @@ def content_classes() -> Iterator[tuple[str, Callable[[], World]]]:
     yield "routes-pull-head-short", _mutated(lambda w: _routes(w, lambda d: d["pull_requests"][0].update(head="f" * 39)))
     yield "routes-pull-without-changed-files", _mutated(lambda w: _routes(w, lambda d: d["pull_requests"][0].update(changed_files=[])))
     yield "routes-job-with-extra-field", _mutated(lambda w: _routes(w, lambda d: d["pull_requests"][0]["runs"][0]["jobs"][0].update(url="x")))
+    for label, change in ROUTE_PROOF_CASES.items():
+        yield label, _mutated(lambda w, change=change: _routes(w, change))
     for name in ("full_campaign", "distinct_check"):
         full = name == "full_campaign"
         yield f"{name}-cites-the-other-scope", _mutated(
@@ -1873,6 +2045,39 @@ class OracleTests(unittest.TestCase):
                 if case.name in ROLES_CHECKED:
                     self.assertEqual(ROLES_CHECKED[case.name], actual["checked"], case.name)
 
+    def test_removing_reviewed_head_comparison_changes_the_result(self) -> None:
+        case = next(item for item in named_cases() if item.name == "reviewed-head-mismatch")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            world = case.build()
+            materialise(world, root)
+            outcome = _outcome_argument(case, world, root)
+            actual = oracle(case.kind, root, world.manifest_rel, outcome)
+            mutant = oracle(case.kind, root, world.manifest_rel, outcome, Probe(reviewed_head=False))
+        self.assertEqual(fail("REVIEWED_HEAD_MISMATCH"), {"status": actual["status"], "code": actual["code"]})
+        self.assertNotEqual(actual, mutant)
+        self.assertEqual(dict(PASS), {"status": mutant["status"], "code": mutant["code"]})
+
+    def test_path_records_and_route_proofs_have_their_literal_code(self) -> None:
+        """Options A1 and F1: the literal result of each class, written here and not computed."""
+        literal = {**PATH_RECORD_CODES, **ROUTE_PROOF_CODES}
+        self.assertEqual(set(PATH_RECORD_CASES), set(PATH_RECORD_CODES))
+        self.assertEqual(4, sum(1 for code in ROUTE_PROOF_CODES.values() if code is None))
+        seen: set[str] = set()
+        with tempfile.TemporaryDirectory() as tmp:
+            for index, case in enumerate(class_cases()):
+                label = case.name.split("-", 1)[1]
+                if label not in literal:
+                    continue
+                seen.add(label)
+                root = Path(tmp) / str(index)
+                world = case.build()
+                materialise(world, root)
+                actual = oracle(case.kind, root, world.manifest_rel, world.outcome)
+                wanted = dict(PASS) if literal[label] is None else fail(str(literal[label]))
+                self.assertEqual(wanted, {"status": actual["status"], "code": actual["code"]}, case.name)
+        self.assertEqual(set(literal), seen)
+
     def test_every_defect_of_every_step_has_its_literal_code(self) -> None:
         cases = product_cases()
         self.assertEqual(7 * 9 * 2 + 2 * 9 + 21 * 2 * 9, len(cases))
@@ -1890,6 +2095,8 @@ class OracleTests(unittest.TestCase):
             "at-the-limit",
             "receipt-blocking-with-dispositions",
             "routes-run-duration-real",
+            "-is-a-valid-proof",
+            "-is-a-valid-record",
         )
         cases = class_cases()
         self.assertEqual(len(cases), len({case.name for case in cases}))
@@ -2045,6 +2252,26 @@ class ScannerSourceTests(unittest.TestCase):
         for name in LANE_FILES:
             self.assertIn(f'"{name}"', text, name)
         self.assertIn(f'LANE_JUNIT = "{CAMPAIGN_JUNIT}"', text)
+
+    def test_route_proof_names_are_those_of_the_workflows_and_of_the_classifier(self) -> None:
+        """The scanner knows the probe by the names the repository gives them."""
+        helper = _load("rem0066_current_cycle_names", HELPER)
+        self.assertEqual(PROBE_BASE_FILES, helper.PROBE_BASE_FILES)
+        self.assertEqual(ROUTE_WORKFLOWS, helper.ROUTE_WORKFLOWS)
+        self.assertEqual(ROUTE_JOB, helper.ROUTE_JOB)
+        self.assertEqual(frozenset(STATE_FILES), helper.STATE_ONLY_FILES)
+        names: list[str] = []
+        for relative in PROBE_BASE_FILES[:3]:
+            lines = (ROOT / relative).read_text(encoding="utf-8").split("\n")
+            self.assertEqual("name: ", lines[0][:6], relative)
+            names.append(lines[0][6:])
+            self.assertEqual(1, lines.count(f"  {ROUTE_JOB}:"), relative)
+        self.assertEqual(sorted(ROUTE_WORKFLOWS), sorted(names))
+        guard = (ROOT / PROBE_BASE_FILES[3]).read_text(encoding="utf-8")
+        for relative in PROBE_BASE_FILES[:3]:
+            self.assertIn(f"'{relative}'", guard, relative)
+        classifier = _load("classify_route_names", "scripts/classify_pull_request_ci_route.py")
+        self.assertEqual(frozenset(STATE_FILES), classifier.STATE_FILES)
 
 
 def _compare(case_name: str, expected: dict[str, Any], actual: dict[str, Any], kind: str) -> str | None:
@@ -2352,22 +2579,48 @@ def _git_bytes(root: Path, *args: str) -> bytes | None:
     return done.stdout if done.returncode == 0 else None
 
 
-def _test_exists(root: Path, identifier: str) -> bool:
+def _test_kind(root: Path, identifier: str) -> str:
+    """``test`` for one test function, ``container`` for a class, else ``absent``."""
     parts = identifier.split("::")
     try:
         tree = ast.parse((root / parts[0]).read_text(encoding="utf-8"))
     except (OSError, SyntaxError, ValueError):
-        return False
+        return "absent"
     body: list[ast.stmt] = tree.body
     for name in parts[1:-1]:
         classes = [node for node in body if isinstance(node, ast.ClassDef) and node.name == name]
         if not classes:
-            return False
+            return "absent"
         body = classes[0].body
-    return any(
-        isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == parts[-1]
-        for node in body
+    for node in body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == parts[-1]:
+            return "test"
+        if isinstance(node, ast.ClassDef) and node.name == parts[-1]:
+            return "container"
+    return "absent"
+
+
+def _is_test_id(value: Any) -> bool:
+    """``path.py::function`` or ``path.py::Class::function``, without blanks."""
+    if not isinstance(value, str):
+        return False
+    parts = value.split("::")
+    return (
+        len(parts) in (2, 3)
+        and all(part != "" and part == part.strip() for part in parts)
+        and parts[0].endswith(".py")
     )
+
+
+def _names_a_class(value: str) -> bool:
+    """``FIXED: <class> (<members>)``: the class and its members hold a letter or a digit."""
+    body = value[len("FIXED:") :]
+    opening = body.find("(")
+    closing = body.find(")", opening + 1)
+    if opening < 0 or closing < 0:
+        return False
+    named = any(character.isalnum() for character in body[:opening])
+    return named and any(character.isalnum() for character in body[opening + 1 : closing])
 
 
 def _is_sentence(value: Any) -> bool:
@@ -2420,7 +2673,7 @@ def _cell_table(table: list[Any]) -> tuple[set[str], dict[str, int], int, list[s
             errors.add(f"row {index} has no tests")
             tests = []
         for test in tests:
-            if not isinstance(test, str) or "::" not in test:
+            if not _is_test_id(test):
                 errors.add(f"row {index} test is not path::function: {test!r}")
             else:
                 cited.append(test)
@@ -2442,7 +2695,7 @@ def _cell_table(table: list[Any]) -> tuple[set[str], dict[str, int], int, list[s
             counts[kind] += 1
             if kind == "N/A" and not _is_sentence(value):
                 errors.add(f"row {index} {name} N/A without a sentence")
-            if kind == "FIXED" and "(" not in value:
+            if kind == "FIXED" and not _names_a_class(value):
                 errors.add(f"row {index} {name} FIXED does not name a class")
             if row.get("rereads_stored_data") is True and name in REREAD_KEYS and kind == "N/A":
                 errors.add(f"row {index} {name} is N/A on a reread path")
@@ -2490,14 +2743,23 @@ def producer_oracle(root: Path, kind: str, expected_head: str) -> dict[str, Any]
             errors |= table_errors
             report.update(cells=cells, cited_tests=len(cited), counts=counts, rows=len(document["table"]))
             if not table_errors:
-                collected = all(_test_exists(root, identifier) for identifier in cited)
+                kinds = {identifier: _test_kind(root, identifier) for identifier in cited}
+                collected = "absent" not in kinds.values()
                 report["collect_exit"] = 0 if collected else 4
                 if not collected:
                     errors.add("pytest collect failed with exit 4")
+                # A class is collected, but it is not one test.
+                errors |= {
+                    f"cited test is not one collected test: {identifier}"
+                    for identifier, found in kinds.items()
+                    if collected and found != "test"
+                }
     else:
         report = {
+            "absent_paths": [],
             "change_set_files": 0,
             "commit": head,
+            "cycle_data_files": 0,
             "decision": DECISIONS["path_scan"],
             "files_with_rows": 0,
             "files_without_rows": 0,
@@ -2513,6 +2775,32 @@ def producer_oracle(root: Path, kind: str, expected_head: str) -> dict[str, Any]
     report["errors"] = sorted(errors)
     report["status"] = "PASS" if not errors else "FAIL"
     return report
+
+
+def input_record(root: Path, head: str, change_set: list[str], errors: set[str]) -> tuple[dict[str, str], list[str], list[str]]:
+    """Digest of every file of the change set the tree of ``head`` lists.
+
+    A path the tree does not list is absent. The manifest and the archive are
+    cycle data. A listed file whose bytes Git cannot give is an error.
+    """
+    listed = _git_bytes(root, "ls-tree", "-r", "-z", "--name-only", head)
+    assert listed is not None
+    present = set(listed.decode("utf-8").split("\0"))
+    inputs: dict[str, str] = {}
+    absent: list[str] = []
+    cycle: list[str] = []
+    for path in change_set:
+        if path not in present:
+            absent.append(path)
+        elif path in (MANIFEST_REL, HISTORICAL_REL):
+            cycle.append(path)
+        else:
+            raw = _git_bytes(root, "show", f"{head}:{path}")
+            if raw is None:
+                errors.add(f"input unreadable at the scanned head: {path}")
+            else:
+                inputs[path] = sha256(raw)
+    return inputs, sorted(absent), sorted(cycle)
 
 
 def _path_report(root: Path, document: dict[str, Any], head: str, report: dict[str, Any]) -> set[str]:
@@ -2553,19 +2841,15 @@ def _path_report(root: Path, document: dict[str, Any], head: str, report: dict[s
             errors.add(f"sentence for a path outside the change set: {path}")
         if not _is_sentence(sentence):
             errors.add(f"sentence is not a sentence: {path}")
-    inputs: dict[str, str] = {}
-    for path in change_set:
-        if path in (MANIFEST_REL, HISTORICAL_REL):
-            continue
-        raw = _git_bytes(root, "show", f"{head}:{path}")
-        if raw is not None:
-            inputs[path] = sha256(raw)
+    inputs, absent, cycle = input_record(root, head, change_set, errors)
     tree = _git_bytes(root, "rev-parse", "--verify", f"{head}:inputs")
     if tree is None:
         errors.add("inputs tree unresolved")
     else:
         inputs["inputs_tree"] = tree.decode().strip()
     report.update(
+        absent_paths=absent,
+        cycle_data_files=len(cycle),
         change_set_files=len(change_set),
         files_with_rows=len(rows),
         files_without_rows=len(sentences),
@@ -2633,6 +2917,73 @@ class ProducerTests(unittest.TestCase):
         )
         self.assertEqual(sha256(PARSER.encode()), path["inputs"]["scripts/sample_parser.py"])
         self.assertEqual(_git(root, "rev-parse", f"{head}:inputs").stdout.strip(), path["inputs"]["inputs_tree"])
+        self.assertEqual(([], 2), (path["absent_paths"], path["cycle_data_files"]))
+
+    def test_removed_file_is_listed_and_an_unreadable_input_is_an_error(self) -> None:
+        """Matrix row «Controllo degli input»: an input that is omitted is a failure."""
+        with tempfile.TemporaryDirectory() as tmp:
+            repository = ProducerRepository(Path(tmp) / "repository")
+            root = repository.root
+            removed = _changed(repository.base, lambda d: d["files_without_rows"].update({"README.md": SENTENCE}))
+            head = repository.head(source=removed, files={"README.md": None})
+            wanted = producer_oracle(root, "path", head)
+            done = _produce(root, "path", head)
+            self.assertEqual(canonical(wanted), done.stdout, done.stderr.decode("utf-8", "replace")[-600:])
+            self.assertEqual(("PASS", ["README.md"]), (wanted["status"], wanted["absent_paths"]))
+            self.assertNotIn("README.md", wanted["inputs"])
+            self.assertEqual(
+                wanted["change_set_files"],
+                len(wanted["inputs"]) - 1 + len(wanted["absent_paths"]) + wanted["cycle_data_files"],
+            )
+            self.assertEqual(7, wanted["change_set_files"])
+            # The tree of the head lists the file and its bytes cannot be read.
+            blob = _git(root, "rev-parse", f"{head}:docs/note.md").stdout.strip()
+            self.assertTrue(_is_hex(blob, 40))
+            (root / ".git" / "objects" / blob[:2] / blob[2:]).unlink()
+            self.assertIsNone(_git_bytes(root, "cat-file", "blob", f"{head}:docs/note.md"))
+            wanted = producer_oracle(root, "path", head)
+            done = _produce(root, "path", head)
+            self.assertEqual(canonical(wanted), done.stdout, done.stderr.decode("utf-8", "replace")[-600:])
+            self.assertEqual(1, done.returncode)
+            self.assertEqual(
+                ("FAIL", ["input unreadable at the scanned head: docs/note.md"]),
+                (wanted["status"], wanted["errors"]),
+            )
+            self.assertNotIn("docs/note.md", wanted["inputs"])
+
+    def test_git_answers_that_are_missing_or_disagree_stop_the_path_scan(self) -> None:
+        """The list of the removed paths is a second answer of Git: it must be read and be part of the first."""
+        module = _load("rem0066_scan_produce_under_test", PRODUCER)
+        repository = self.repository
+        head = repository.head()
+        real = module._git
+        self.assertEqual("PASS", module.produce("path", repository.root, head)["status"])
+        answers: dict[str, Callable[[tuple[str, ...]], bool]] = {
+            "no list of the change set": lambda args: args[:2] == ("diff", "--name-only") and "--diff-filter=D" not in args,
+            "no list of the removed paths": lambda args: "--diff-filter=D" in args,
+        }
+        for label, selected in answers.items():
+
+            def unanswered(root: Path, *args: str, selected: Callable[[tuple[str, ...]], bool] = selected) -> bytes | None:
+                return None if selected(args) else real(root, *args)
+
+            with self.subTest(label=label), mock.patch.object(module, "_git", unanswered):
+                report = module.produce("path", repository.root, head)
+                self.assertEqual(("FAIL", ["change set unreadable"]), (report["status"], report["errors"]))
+
+        def stranger(root: Path, *args: str) -> bytes | None:
+            return b"docs/never.md\0" if "--diff-filter=D" in args else real(root, *args)
+
+        with mock.patch.object(module, "_git", stranger):
+            report = module.produce("path", repository.root, head)
+        self.assertEqual(("FAIL", ["change set unreadable"]), (report["status"], report["errors"]))
+
+        def undecodable(root: Path, *args: str) -> bytes | None:
+            return b"docs/\xff.md\0" if "--diff-filter=D" in args else real(root, *args)
+
+        with mock.patch.object(module, "_git", undecodable):
+            report = module.produce("path", repository.root, head)
+        self.assertEqual(("FAIL", ["change set unreadable"]), (report["status"], report["errors"]))
 
     def test_reports_are_accepted_by_their_consumers(self) -> None:
         """Producer to consumer: the stdout is the blob the scanner checks."""
@@ -2732,6 +3083,14 @@ class ProducerTests(unittest.TestCase):
             (["row 1 boundary_digests N/A without a sentence"], checks(1, "boundary_digests", "N/A")),
             (["row 1 boundary_digests N/A without a sentence"], checks(1, "boundary_digests", "N/A: no digest on this path, none at all here")),
             (["row 0 strict_decoding FIXED does not name a class"], checks(0, "strict_decoding", "FIXED: the decoding error is now typed.")),
+            (["row 0 strict_decoding FIXED does not name a class"], checks(0, "strict_decoding", "FIXED: ()")),
+            (["row 0 strict_decoding FIXED does not name a class"], checks(0, "strict_decoding", "FIXED: (")),
+            (["row 0 strict_decoding FIXED does not name a class"], checks(0, "strict_decoding", "FIXED: (every decoding error)")),
+            (["row 0 strict_decoding FIXED does not name a class"], checks(0, "strict_decoding", "FIXED: strict decoding ()")),
+            (["row 0 strict_decoding FIXED does not name a class"], checks(0, "strict_decoding", "FIXED: strict decoding ( . )")),
+            (["row 0 strict_decoding FIXED does not name a class"], checks(0, "strict_decoding", "FIXED: strict decoding (every decoding error")),
+            (["row 0 strict_decoding FIXED does not name a class"], checks(0, "strict_decoding", "FIXED: - (every decoding error)")),
+            (["row 0 strict_decoding FIXED does not name a class"], checks(0, "strict_decoding", "FIXED: strict decoding )every decoding error(")),
             (["row 0 finite_numbers is N/A on a reread path"], checks(0, "finite_numbers", CHECKS_PLAIN["finite_numbers"])),
             (["row 0 strict_decoding is N/A on a reread path"], checks(0, "strict_decoding", CHECKS_PLAIN["finite_numbers"])),
             (["row 0 types_before_conversions is N/A on a reread path"], checks(0, "types_before_conversions", CHECKS_PLAIN["finite_numbers"])),
@@ -2746,6 +3105,16 @@ class ProducerTests(unittest.TestCase):
             (["row 0 has no tests", "row 0 missing tests"], lambda d: d["table"][0].update(tests=[])),
             (["row 0 test is not path::function: 'reports/tests/test_sample_parser.py'"], lambda d: d["table"][0].update(tests=["reports/tests/test_sample_parser.py"])),
             (["row 0 test is not path::function: 5"], lambda d: d["table"][0].update(tests=[5])),
+            (["row 0 test is not path::function: 'reports/tests/test_sample_parser.py::'"], lambda d: d["table"][0].update(tests=["reports/tests/test_sample_parser.py::"])),
+            (["row 0 test is not path::function: '::test_load'"], lambda d: d["table"][0].update(tests=["::test_load"])),
+            (["row 0 test is not path::function: 'reports/tests/test_sample_parser.py::test_load '"], lambda d: d["table"][0].update(tests=["reports/tests/test_sample_parser.py::test_load "])),
+            (["row 0 test is not path::function: 'reports/tests/test_sample_parser::test_load'"], lambda d: d["table"][0].update(tests=["reports/tests/test_sample_parser::test_load"])),
+            (["row 0 test is not path::function: 'reports/tests/test_sample_parser.py::SampleTests::test_read::extra'"], lambda d: d["table"][0].update(tests=["reports/tests/test_sample_parser.py::SampleTests::test_read::extra"])),
+            (["cited test is not one collected test: reports/tests/test_sample_parser.py::SampleTests"], lambda d: d["table"][0].update(tests=["reports/tests/test_sample_parser.py::SampleTests"])),
+            (
+                ["cited test is not one collected test: reports/tests/test_sample_parser.py::SampleTests"],
+                lambda d: d["table"][1].update(tests=["reports/tests/test_sample_parser.py::SampleTests", "reports/tests/test_sample_parser.py::test_load"]),
+            ),
             (["pytest collect failed with exit 4"], lambda d: d["table"][0].update(tests=["reports/tests/test_sample_parser.py::test_absent"])),
             (["pytest collect failed with exit 4"], lambda d: d["table"][1].update(tests=["reports/tests/test_absent.py::test_load"])),
             (["row 2 missing function"], lambda d: d["table"][2].pop("function")),
@@ -2857,9 +3226,12 @@ def manifest_shape(document: Any) -> bool:
             return False
         if any(key.endswith("_sha256") and not _is_hex(value, 64) for key, value in step.items()):
             return False
-        entries = step.get("attachments", [])
+        if "attachments" not in step:
+            continue
+        entries = step["attachments"]
         if not isinstance(entries, list):
             return False
+        listed: list[tuple[int, str]] = []
         for entry in entries:
             if not (
                 isinstance(entry, dict)
@@ -2869,21 +3241,42 @@ def manifest_shape(document: Any) -> bool:
                 and _is_hex(entry["sha256"], 64)
             ):
                 return False
+            listed.append((entry["lane"], entry["name"]))
+        # The 21 files of a campaign, each once, and no other.
+        if len(listed) != len(REQUIRED_ATTACHMENTS) or set(listed) != REQUIRED_ATTACHMENTS:
+            return False
     return True
 
 
+def same_json(one: Any, two: Any) -> bool:
+    """Equality of two decoded JSON values that keeps the types apart.
+
+    Python reads ``True == 1`` and ``1 == 1.0`` as equal. Here a boolean, an
+    integer and a real are three different values.
+    """
+    if type(one) is not type(two):
+        return False
+    if isinstance(one, dict):
+        return set(one) == set(two) and all(same_json(one[key], two[key]) for key in one)
+    if isinstance(one, list):
+        return len(one) == len(two) and all(same_json(a, b) for a, b in zip(one, two, strict=True))
+    if isinstance(one, float):
+        return repr(one) == repr(two)
+    return bool(one == two)
+
+
 def legal_transition(previous: dict[str, Any], current: dict[str, Any]) -> bool:
-    if previous == current:
+    if same_json(previous, current):
         return False
     if all(current.get(name) is None for name in STEP_KEYS):
         return True
-    if any(previous.get(key) != current.get(key) for key in ("qualifying_commit", "cycle_id")):
+    if any(not same_json(previous.get(key), current.get(key)) for key in ("qualifying_commit", "cycle_id")):
         return False
     gained = False
     for name in STEP_KEYS:
         before, after = previous.get(name), current.get(name)
         if before is not None:
-            if after != before:
+            if not same_json(after, before):
                 return False
         elif after is not None:
             gained = True
@@ -2919,7 +3312,7 @@ def projection_oracle(
     if set(archive) != {"current", "history"}:
         failures.add("archive keys")
     current = archive.get("current")
-    if current != manifest:
+    if not same_json(current, manifest):
         failures.add("current differs from the manifest")
     history = archive.get("history")
     if not isinstance(history, list) or len(history) < 2:
@@ -2931,7 +3324,8 @@ def projection_oracle(
     if photograph and tuple(sha256(canonical(item)) for item in history[:2]) != PHOTOGRAPH:
         failures.add("photograph")
     sequence = [*history[1:], current]
-    if any(not manifest_shape(item) for item in sequence):
+    # The form is checked on the manifest too, not only on its copy in the archive.
+    if any(not manifest_shape(item) for item in (*sequence, manifest)):
         failures.add("manifest shape")
     if transitions and any(not legal_transition(one, two) for one, two in zip(sequence, sequence[1:], strict=False)):
         failures.add("transition")
@@ -2948,12 +3342,12 @@ def projection_oracle(
             failures.add("parent unreadable")
             return sorted(failures)
         earlier = before["history"]
-        if history[: len(earlier)] != earlier:
+        if not same_json(history[: len(earlier)], earlier):
             failures.add("history prefix differs from the parent")
-        elif current == before["current"]:
+        elif same_json(current, before["current"]):
             if len(history) != len(earlier):
                 failures.add("history changed without a new manifest")
-        elif len(history) <= len(earlier) or history[len(earlier)] != before["current"]:
+        elif len(history) <= len(earlier) or not same_json(history[len(earlier)], before["current"]):
             failures.add("superseded manifest not appended")
     return sorted(failures)
 
@@ -3065,6 +3459,11 @@ class ProjectionTests(unittest.TestCase):
             self.assertEqual(cited, sha256(raw), name)
             subject = step["verified_head"] if name == "verification" else commit
             self.assertEqual(subject, strict_json(raw)[field], name)
+            if name in DECISIONS:
+                blob = strict_json(raw)
+                self.assertEqual("PASS", blob["status"], name)
+                self.assertEqual([], blob["errors"], name)
+                self.assertEqual(DECISIONS[name], blob["decision"], name)
             for entry in step.get("attachments", []):
                 extension = entry["name"].rsplit(".", 1)[-1]
                 attached = (ROOT / ARTEFACT_DIR / f"{entry['sha256']}.{extension}").read_bytes()
@@ -3080,6 +3479,38 @@ class ProjectionTests(unittest.TestCase):
             if kind == "roles" and manifest.get("roles_scan") is not None:
                 self.assertEqual(0, actual["exit"])
                 self.assertEqual(manifest["roles_scan"]["stdout_sha256"], sha256(actual["stdout"]))
+
+    def test_cited_path_report_is_the_complete_input_record_of_its_commit(self) -> None:
+        """Matrix row «Controllo degli input»: the record equals what Git holds at the commit."""
+        manifest = strict_json((ROOT / MANIFEST_REL).read_bytes())
+        step = manifest["path_scan"]
+        if step is None:
+            return
+        commit = manifest["qualifying_commit"]
+        blob = strict_json((ROOT / ARTEFACT_DIR / f"{step['stdout_sha256']}.json").read_bytes())
+        source = _git_bytes(ROOT, "show", f"{commit}:{SOURCE_REL}")
+        if source is None:
+            # A commit qualified before the self-check source existed has no input record.
+            self.assertNotIn("inputs", blob)
+            return
+        base = strict_json(source)["base"]
+        self.assertTrue(_is_hex(base, 40))
+        listed = _git_bytes(ROOT, "diff", "--name-only", "--no-renames", "-z", base, commit)
+        self.assertIsNotNone(listed)
+        assert listed is not None
+        change_set = [name for name in listed.decode("utf-8").split("\0") if name]
+        errors: set[str] = set()
+        inputs, absent, cycle = input_record(ROOT, commit, change_set, errors)
+        self.assertEqual(set(), errors)
+        tree = _git_bytes(ROOT, "rev-parse", "--verify", f"{commit}:inputs")
+        assert tree is not None
+        inputs["inputs_tree"] = tree.decode().strip()
+        self.assertGreater(len(inputs), 1)
+        self.assertEqual(inputs, blob["inputs"])
+        self.assertEqual(len(change_set), blob["change_set_files"])
+        self.assertEqual(len(change_set), len(inputs) - 1 + len(absent) + len(cycle))
+        if "absent_paths" in blob:
+            self.assertEqual((absent, len(cycle)), (blob["absent_paths"], blob["cycle_data_files"]))
 
     def test_projection_fails_when_the_manifest_differs(self) -> None:
         module = _load("rem0066_cycle_projection_mutant", PROJECTION)
@@ -3142,6 +3573,30 @@ class ProjectionTests(unittest.TestCase):
             ("digest not hexadecimal", ["manifest shape"], {"tail": tail(4, lambda items: [item["cell_scan"].update(stdout_sha256="/home/example/x") for item in items[2:]])}),
             ("attachment not an object", ["manifest shape"], {"tail": tail(8, lambda items: [item["full_campaign"]["attachments"].__setitem__(0, "junit") for item in items[6:]])}),
             ("attachment lane boolean", ["manifest shape"], {"tail": tail(8, lambda items: [item["full_campaign"]["attachments"][0].update(lane=True) for item in items[6:]])}),
+            ("attachment of another lane and name", ["manifest shape"], {"tail": tail(8, lambda items: [item["full_campaign"]["attachments"].append({"lane": 9, "name": "other.log", "sha256": "1" * 64}) for item in items[6:]])}),
+            ("attachment in place of a required one", ["manifest shape"], {"tail": tail(8, lambda items: [item["full_campaign"]["attachments"][2].update(lane=9, name="other.log") for item in items[6:]])}),
+            ("attachment under another name", ["manifest shape"], {"tail": tail(8, lambda items: [item["full_campaign"]["attachments"][2].update(name="runtime_coverage_post_approval.xml") for item in items[6:]])}),
+            ("attachment missing", ["manifest shape"], {"tail": tail(8, lambda items: [item["full_campaign"]["attachments"].pop() for item in items[6:]])}),
+            ("attachment listed twice", ["manifest shape"], {"tail": tail(8, lambda items: [item["full_campaign"]["attachments"].append(dict(item["full_campaign"]["attachments"][0])) for item in items[6:]])}),
+            ("attachment listed twice in place of another", ["manifest shape"], {"tail": tail(8, lambda items: [item["full_campaign"]["attachments"].__setitem__(2, dict(item["full_campaign"]["attachments"][0])) for item in items[6:]])}),
+            ("no attachment at all", ["manifest shape"], {"tail": tail(8, lambda items: [item["full_campaign"].update(attachments=[]) for item in items[6:]])}),
+            ("cited step changes a number into a boolean", ["manifest shape", "transition"], {"tail": tail(8, lambda items: items[-1]["full_campaign"]["attachments"][1].update(lane=True))}),
+            ("cited step changes a number into a real", ["manifest shape", "transition"], {"tail": tail(8, lambda items: items[-1]["full_campaign"]["attachments"][1].update(lane=1.0))}),
+            (
+                "manifest with a boolean for a number",
+                ["current differs from the manifest", "manifest shape"],
+                {"tail": fixture.tail(8), "manifest": tail(8, lambda items: items[-1]["full_campaign"]["attachments"][1].update(lane=True))[-1]},
+            ),
+            (
+                "manifest with a real for a number",
+                ["current differs from the manifest", "manifest shape"],
+                {"tail": fixture.tail(8), "manifest": tail(8, lambda items: items[-1]["distinct_check"]["attachments"][1].update(lane=1.0))[-1]},
+            ),
+            (
+                "manifest with a text for a number",
+                ["current differs from the manifest", "manifest shape"],
+                {"tail": fixture.tail(8), "manifest": tail(8, lambda items: items[-1]["full_campaign"]["attachments"][1].update(lane="1"))[-1]},
+            ),
             ("step that is not an object", ["manifest shape"], {"tail": tail(4, lambda items: [item.update(cell_scan="PASS") for item in items[2:]])}),
             ("commit not hexadecimal", ["manifest shape", "transition"], {"tail": tail(4, lambda items: items[-1].update(qualifying_commit="HEAD"))}),
             ("cycle id blank", ["manifest shape", "transition"], {"tail": tail(4, lambda items: items[-1].update(cycle_id=" "))}),
@@ -3263,6 +3718,20 @@ class ProjectionTests(unittest.TestCase):
             expect("parent in non-ASCII letters", "\uff28\uff25\uff21\uff24", ["parent unreadable"])
             expect("parent in upper case digits, which Git reads as the commit", scans.upper(), [])
             self.assertEqual(scans, _git(root, "rev-parse", "HEAD").stdout.strip())
+            # The prefix is compared with the types kept apart: true is not 1.
+            fixture.write(root, fixture.tail(8))
+            _git(root, "add", "-A")
+            _git(root, "commit", "-q", "-m", "campaign")
+            expect("campaign citation replayed", "HEAD", [])
+            typed = fixture.tail(8)
+            self.assertEqual(1, typed[6]["full_campaign"]["attachments"][1]["lane"])
+            typed[6]["full_campaign"]["attachments"][1]["lane"] = True
+            fixture.write(root, typed)
+            expect(
+                "history element with a boolean for a number",
+                "HEAD",
+                ["history prefix differs from the parent", "manifest shape", "transition"],
+            )
 
     def test_parent_that_reads_as_an_option_is_never_an_option_of_git(self) -> None:
         """The parent is a revision. A text that begins with a dash stays a revision that does not exist."""
