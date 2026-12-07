@@ -171,11 +171,24 @@ def _canonical_text(value: Any) -> str:
 
 
 def legal_transition(previous: dict[str, Any], current: dict[str, Any]) -> bool:
-    """Rebind: every step null. Advance: same commit and cycle, steps only gained."""
+    """Rebind: every step null. Advance: same commit, cycle and keys, steps only gained.
+
+    No transition loses a key: a key that is left out is not a step that is
+    null. A rebind may add keys, an advance has the keys of the manifest
+    before it. The seal writes the verification alone: the manifest before it
+    has every other step.
+    """
     if same_json(previous, current):
+        return False
+    if not set(previous) <= set(current):
         return False
     if all(current.get(name) is None for name in STEP_FORM):
         return True
+    if set(previous) != set(current):
+        return False
+    if previous.get("verification") is None and current.get("verification") is not None:
+        if any(previous.get(name) is None for name in STEP_FORM if name != "verification"):
+            return False
     if not same_json(previous.get("qualifying_commit"), current.get("qualifying_commit")):
         return False
     if not same_json(previous.get("cycle_id"), current.get("cycle_id")):
