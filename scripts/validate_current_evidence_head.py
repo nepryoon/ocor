@@ -1622,10 +1622,15 @@ class Store:
         if listing.returncode != 0:
             self.enumeration_errors.append("reports/evidence")
             return []
+        # The listing is empty, or every name ends with NUL and none is empty. A
+        # listing that is cut is a listing Git did not give.
+        listed = listing.stdout
+        raw_names = listed[:-1].split(b"\0") if listed.endswith(b"\0") else [b""] if listed else []
+        if any(not raw_name for raw_name in raw_names):
+            self.enumeration_errors.append("reports/evidence")
+            return []
         names: list[str] = []
-        for raw_name in listing.stdout.split(b"\0"):
-            if not raw_name:
-                continue
+        for raw_name in raw_names:
             # Git blob names are raw bytes. surrogateescape keeps a non-UTF-8 name until read.
             line = raw_name.decode("utf-8", "surrogateescape")
             if _below(line, prefix):
