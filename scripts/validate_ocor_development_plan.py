@@ -147,6 +147,20 @@ def rem0066_extension_allowed(path: str, extension_paths: Collection[str], root:
     return artefact_refusal(root, path) is None
 
 
+def rem0066_listed_paths(base_ref: str, root: Path = ROOT) -> list[str] | None:
+    """The paths of the check ``authorized planning-only diff``, or None.
+
+    The two lists of Git are read in scripts/rem0066_cycle_projection.py:
+    separated by NUL, decoded as strict UTF-8, the base resolved as a commit.
+    """
+    scripts = Path(__file__).resolve().parent
+    if str(scripts) not in sys.path:
+        sys.path.insert(0, str(scripts))
+    from rem0066_cycle_projection import listed_paths
+
+    return listed_paths(root, base_ref)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base-ref", default=BASE_COMMIT)
@@ -287,8 +301,7 @@ def main() -> int:
     actual_inputs = subprocess.run(["git", "rev-parse", "HEAD:inputs"], cwd=ROOT, check=True, text=True, capture_output=True).stdout.strip()
     base_inputs = subprocess.run(["git", "rev-parse", f"{BASE_COMMIT}:inputs"], cwd=ROOT, check=True, text=True, capture_output=True).stdout.strip()
     v.check("inputs immutability", actual_inputs == base_inputs == state["inputs_tree"], actual_inputs)
-    changed = subprocess.run(["git", "diff", "--name-only", args.base_ref, "--"], cwd=ROOT, check=True, text=True, capture_output=True).stdout.splitlines()
-    untracked = subprocess.run(["git", "ls-files", "--others", "--exclude-standard"], cwd=ROOT, check=True, text=True, capture_output=True).stdout.splitlines()
+    listed = rem0066_listed_paths(args.base_ref)
     extension_paths = {
         # CC-OCOR-DELIVERY-COMPLETION: exact REM-0018 teardown and requalification outputs.
         "spikes/vector_partition/oracle.py",
@@ -2257,7 +2270,7 @@ def main() -> int:
         return planning or (
             args.authorized_extension and rem0066_extension_allowed(path, extension_paths)
         )
-    unauthorized = sorted(path for path in set(changed + untracked) if not allowed(path))
+    unauthorized = ["path lists unreadable"] if listed is None else sorted(path for path in listed if not allowed(path))
     v.check("authorized planning-only diff", not unauthorized, unauthorized)
 
     counts = Counter(record["status"] for record in v.records)

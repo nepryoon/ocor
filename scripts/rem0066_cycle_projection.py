@@ -72,6 +72,8 @@ CORE_KEYS = frozenset(
     }
 )
 KNOWN_KEYS = CORE_KEYS | {"route_proofs", "verification"}
+CAMPAIGN_STEPS = ("full_campaign", "distinct_check")
+GIT_TIMEOUT_SECONDS = 120
 _ARTEFACT_NAME = re.compile(re.escape(ARTEFACT_DIR) + r"/([0-9a-f]{64})\.([0-9A-Za-z]+)")
 
 
@@ -298,14 +300,75 @@ def cited_names(root: Path) -> set[str]:
             cited = step.get(digest_key)
             if helper.is_digest(cited):
                 names.add(f"{cited}.json")
-            attachments = step.get("attachments")
-            for entry in attachments if isinstance(attachments, list) else []:
-                if not isinstance(entry, dict):
-                    continue
-                attached, label = entry.get("sha256"), entry.get("name")
-                if helper.is_digest(attached) and isinstance(label, str) and "." in label:
-                    names.add(f"{attached}.{label.rsplit('.', 1)[-1]}")
+            if name in CAMPAIGN_STEPS:
+                names.update(_attached_names(step.get("attachments")))
     return names
+
+
+def _attached_names(attachments: Any) -> set[str]:
+    """File names the attachments of a campaign step cite.
+
+    An entry cites a file only when it is an object with exactly its three
+    keys and its lane and name are one of the 21 files of a campaign. Another
+    lane, another name or another form cites nothing.
+    """
+    helper = _helper()
+    names: set[str] = set()
+    for entry in attachments if isinstance(attachments, list) else []:
+        if not isinstance(entry, dict) or set(entry) != {"lane", "name", "sha256"}:
+            continue
+        lane, label, attached = entry["lane"], entry["name"], entry["sha256"]
+        if not helper.is_int(lane) or not isinstance(label, str) or not helper.is_digest(attached):
+            continue
+        if (lane, label) in helper.REQUIRED_ATTACHMENTS:
+            names.add(f"{attached}.{label.rsplit('.', 1)[-1]}")
+    return names
+
+
+def _git_stdout(root: Path, *args: str) -> bytes | None:
+    """Stdout of one Git command in root, or None when it fails or does not start."""
+    try:
+        done = subprocess.run(
+            ["git", "-C", str(root), *args],
+            check=False,
+            capture_output=True,
+            timeout=GIT_TIMEOUT_SECONDS,
+        )
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+    return done.stdout if done.returncode == 0 else None
+
+
+def listed_paths(root: Path, base_ref: str) -> list[str] | None:
+    """Paths that differ from the base commit and untracked paths, as Git names them.
+
+    These are the paths the plan validator checks in ``authorized
+    planning-only diff``. None when Git does not give both lists. The base is
+    resolved as a commit first: a text Git would read as an option, a tree
+    and a file of a commit name no commit. The lists are separated by NUL and
+    decoded as strict UTF-8, so a name is never quoted and never split.
+    """
+    helper = _helper()
+    named = _git_stdout(
+        root, "rev-parse", "--verify", "--quiet", "--end-of-options", f"{base_ref}^{{commit}}"
+    )
+    commit = named.decode("ascii", "replace").strip() if named is not None else ""
+    if not helper.is_commit(commit):
+        return None
+    names: set[str] = set()
+    for arguments in (
+        ("diff", "--name-only", "-z", commit, "--"),
+        ("ls-files", "--others", "--exclude-standard", "-z"),
+    ):
+        listed = _git_stdout(root, *arguments)
+        if listed is None:
+            return None
+        try:
+            text = listed.decode("utf-8")
+        except UnicodeDecodeError:
+            return None
+        names.update(name for name in text.split("\0") if name)
+    return sorted(names)
 
 
 def artefact_refusal(root: Path, relative: str) -> str | None:
