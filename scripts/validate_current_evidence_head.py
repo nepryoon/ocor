@@ -38,6 +38,8 @@ _AUTHORIZED_LONG_FORM = (
 )
 RECON_DIR = "reports/assurance/OCOR-DEV-REM-0068-RCCAD/reconciliation"
 JSON_DEPTH_LIMIT = 11
+# Seconds one Git command may take. A Git that does not answer gives no bytes.
+GIT_TIMEOUT_SECONDS = 120
 CODES = (
     "AMBIGUOUS_IDENTITY",
     "CYCLE",
@@ -1521,8 +1523,9 @@ class Store:
                 cwd=self.root,
                 capture_output=True,
                 check=False,
+                timeout=GIT_TIMEOUT_SECONDS,
             )
-        except (OSError, ValueError):
+        except (OSError, ValueError, subprocess.SubprocessError):
             return None
         if probe.returncode != 0:
             return None
@@ -1560,8 +1563,9 @@ class Store:
                 cwd=self.root,
                 capture_output=True,
                 check=False,
+                timeout=GIT_TIMEOUT_SECONDS,
             )
-        except (OSError, ValueError):
+        except (OSError, ValueError, subprocess.SubprocessError):
             return True, None
         if listing.returncode != 0:
             return True, None
@@ -1610,8 +1614,9 @@ class Store:
                 cwd=self.root,
                 capture_output=True,
                 check=False,
+                timeout=GIT_TIMEOUT_SECONDS,
             )
-        except OSError:
+        except (OSError, ValueError, subprocess.SubprocessError):
             self.enumeration_errors.append("reports/evidence")
             return []
         if listing.returncode != 0:
