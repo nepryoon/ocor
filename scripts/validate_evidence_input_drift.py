@@ -11,8 +11,12 @@ code it was produced from is no longer a faithful witness.
 The current record is the pinned head in ``SELECTION_BASE_HEADS``, or the single
 strictly newer record that names that head. JSON under ``reports/assurance/`` whose
 bytes differ from ``origin/main`` must not contain ``/home/`` or ``/tmp/`` in a
-string value. A content-addressed artefact is exempt only when its 64-hex name is
-the SHA-256 of its bytes.
+string, key or value, and must be strict JSON. A content-addressed artefact is
+exempt only when its 64-hex name is the SHA-256 of its bytes.
+
+Every record is read strictly: UTF-8, finite numbers, no repeated key, no lone
+surrogate and a JSON object at the root. No field is converted: a field of
+another type than the one the selection reads is an error, never a value.
 
 This validator never modifies a record and never converts a mismatch into PASS.
 """
@@ -122,22 +126,133 @@ def sha256_of(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def _refuse_constant(token: str) -> Any:
+    raise ValueError(f"constant {token}")
+
+
+def _finite_float(token: str) -> float:
+    value = float(token)
+    if value != value or value in (float("inf"), float("-inf")):
+        raise ValueError(f"number {token}")
+    return value
+
+
+def _unique_pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"repeated key {key!r}")
+        result[key] = value
+    return result
+
+
+def strict_json(raw: bytes) -> Any:
+    """Decode one JSON text strictly, or raise ValueError.
+
+    UTF-8 only, finite numbers only, no repeated key and no lone surrogate, in
+    a key or in a value. A text the decoder cannot nest is refused too.
+    """
+    try:
+        value = json.loads(
+            raw.decode("utf-8"),
+            parse_constant=_refuse_constant,
+            parse_float=_finite_float,
+            object_pairs_hook=_unique_pairs,
+        )
+    except RecursionError as error:
+        raise ValueError("nesting") from error
+    pending: list[Any] = [value]
+    while pending:
+        item = pending.pop()
+        if isinstance(item, str):
+            try:
+                item.encode("utf-8")
+            except UnicodeEncodeError as error:
+                raise ValueError("lone surrogate") from error
+        elif isinstance(item, dict):
+            pending.extend(item)
+            pending.extend(item.values())
+        elif isinstance(item, list):
+            pending.extend(item)
+    return value
+
+
+def read_record(path: Path) -> dict[str, Any] | None:
+    """The strict JSON object a file holds, or None when it holds none."""
+    try:
+        value = strict_json(path.read_bytes())
+    except (OSError, ValueError):
+        return None
+    return value if isinstance(value, dict) else None
+
+
+def _candidate_files(evidence_dir: Path) -> list[Path]:
+    """Every JSON file of the evidence directory that is read as a record."""
+    return [
+        path
+        for path in sorted(evidence_dir.rglob("*.json"))
+        if path.name != "MANIFEST.json" and not _EXCLUDED_PARTS & set(path.parts)
+    ]
+
+
 def discover_records(evidence_dir: Path) -> dict[str, list[Path]]:
-    """Index every canonical evidence record by ``task_id``."""
+    """Index every canonical evidence record by ``task_id``.
+
+    A file that is not a strict JSON object names no task. It is listed by
+    ``unreadable_records`` and is a finding of the validator.
+    """
     records: dict[str, list[Path]] = {}
-    for path in sorted(evidence_dir.rglob("*.json")):
-        if path.name == "MANIFEST.json":
-            continue
-        if _EXCLUDED_PARTS & set(path.parts):
-            continue
-        try:
-            data = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
+    for path in _candidate_files(evidence_dir):
+        data = read_record(path)
+        if data is None:
             continue
         task_id = data.get("task_id")
         if isinstance(task_id, str) and task_id:
             records.setdefault(task_id, []).append(path)
     return records
+
+
+def unreadable_records(evidence_dir: Path) -> list[Path]:
+    """The JSON files of the evidence directory that are not a strict JSON object."""
+    return [path for path in _candidate_files(evidence_dir) if read_record(path) is None]
+
+
+def _text_field(data: dict[str, Any], key: str) -> str | None:
+    """A field that is a text or is absent. Any other type is an error."""
+    value = data.get(key)
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise ValueError("record field is not text")
+    return value
+
+
+def _created_at(data: dict[str, Any]) -> str:
+    """The date the selection compares. It is a text and it is never converted."""
+    value = _text_field(data, "created_at")
+    if not value:
+        raise ValueError("record field is not text")
+    return value
+
+
+def _identifier(data: dict[str, Any], path: Path) -> str:
+    """``record_id``, else ``commit``, else the path. An empty text names nothing."""
+    record_id = _text_field(data, "record_id")
+    commit = _text_field(data, "commit")
+    if record_id == "" or commit == "":
+        raise ValueError("record field is not text")
+    return record_id or commit or str(path)
+
+
+def _load_entries(paths: Sequence[Path]) -> list[tuple[str, dict[str, Any], Path]]:
+    """Identifier, object and path of every record. One unreadable record stops the selection."""
+    entries: list[tuple[str, dict[str, Any], Path]] = []
+    for path in paths:
+        data = read_record(path)
+        if data is None:
+            raise ValueError("record unreadable")
+        entries.append((_identifier(data, path), data, path))
+    return entries
 
 
 def select_most_recent_unfiltered(paths: Sequence[Path]) -> Path:
@@ -148,36 +263,13 @@ def select_most_recent_unfiltered(paths: Sequence[Path]) -> Path:
     """
     if len(paths) == 1:
         return paths[0]
-    entries: list[tuple[str, dict[str, Any], Path]] = []
-    for path in paths:
-        try:
-            data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
-            data = {}
-        ident = data.get("record_id") or data.get("commit") or str(path)
-        entries.append((str(ident), data, path))
-    superseded = {
-        str(data.get("supersedes"))
-        for _, data, _ in entries
-        if isinstance(data.get("supersedes"), str)
-    }
+    entries = _load_entries(paths)
+    superseded = {_text_field(data, "supersedes") for _, data, _ in entries}
     current = [entry for entry in entries if entry[0] not in superseded]
     if not current:
         raise ValueError("no non-superseded evidence record remains")
-    current.sort(key=lambda entry: str(entry[1].get("created_at", "")))
+    current.sort(key=lambda entry: _text_field(entry[1], "created_at") or "")
     return current[-1][2]
-
-
-def _load_entries(paths: Sequence[Path]) -> list[tuple[str, dict[str, Any], Path]]:
-    entries: list[tuple[str, dict[str, Any], Path]] = []
-    for path in paths:
-        try:
-            data: dict[str, Any] = json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
-            data = {}
-        ident = data.get("record_id") or data.get("commit") or str(path)
-        entries.append((str(ident), data, path))
-    return entries
 
 
 def select_most_recent(paths: Sequence[Path]) -> Path:
@@ -185,8 +277,9 @@ def select_most_recent(paths: Sequence[Path]) -> Path:
 
     A single record is returned before any pin lookup. With two or more records
     the head starts at ``SELECTION_BASE_HEADS``. Another record is a successor
-    only when ``supersedes`` is that head's identifier and ``created_at``,
-    compared as a string, is strictly greater. Two successors is an error.
+    only when ``supersedes`` is that head's identifier and ``created_at``, a
+    text, is strictly greater. Two successors is an error, and so are two files
+    with one identifier: the choice never depends on the order of the paths.
     """
     if len(paths) == 1:
         return paths[0]
@@ -202,94 +295,91 @@ def select_most_recent(paths: Sequence[Path]) -> Path:
     if task_id not in SELECTION_BASE_HEADS:
         raise ValueError("selection base missing")
     by_ident: dict[str, tuple[str, dict[str, Any], Path]] = {}
+    naming: dict[str, list[str]] = {}
     for entry in entries:
-        if entry[0] not in by_ident:
-            by_ident[entry[0]] = entry
+        if entry[0] in by_ident:
+            raise ValueError("repeated record identifier")
+        by_ident[entry[0]] = entry
+        named = _text_field(entry[1], "supersedes")
+        if named is not None:
+            naming.setdefault(named, []).append(entry[0])
     current_ident = SELECTION_BASE_HEADS[task_id]
     if current_ident not in by_ident:
         raise ValueError("selection base record absent")
     while True:
         current = by_ident[current_ident]
-        current_created = str(current[1].get("created_at", ""))
-        successors: list[tuple[str, dict[str, Any], Path]] = []
-        seen: set[str] = set()
-        for ident, data, path in entries:
-            if ident == current_ident or ident in seen:
-                continue
-            seen.add(ident)
-            supersedes = data.get("supersedes")
-            if (
-                isinstance(supersedes, str)
-                and supersedes == current_ident
-                and str(data.get("created_at", "")) > current_created
-            ):
-                successors.append((ident, data, path))
+        current_created = _created_at(current[1])
+        successors = [
+            ident
+            for ident in naming.get(current_ident, [])
+            if ident != current_ident and _created_at(by_ident[ident][1]) > current_created
+        ]
         if not successors:
             return current[2]
         if len(successors) > 1:
             raise ValueError("more than one valid successor")
-        current_ident = successors[0][0]
-        if current_ident not in by_ident:
-            by_ident[current_ident] = successors[0]
+        current_ident = successors[0]
+
+
+def _finding(task_id: str, path: str | None, reason: str, **extra: Any) -> dict[str, Any]:
+    return {"task_id": task_id, "path": path, "reason": reason, **extra}
 
 
 def drift_for_record(root: Path, record_path: Path) -> list[dict[str, Any]]:
     """Return drift findings for the ``inputs`` hashes of one evidence record."""
-    record: dict[str, Any] = json.loads(record_path.read_text(encoding="utf-8"))
-    task_id = str(record.get("task_id", ""))
+    record = read_record(record_path)
+    if record is None:
+        return [_finding("", str(record_path), "evidence record unreadable")]
+    named = record.get("task_id")
+    task_id = named if isinstance(named, str) else ""
+    inputs = record.get("inputs", {})
+    if not isinstance(inputs, dict):
+        return [_finding(task_id, None, "inputs is not an object")]
     findings: list[dict[str, Any]] = []
-    for path_str, recorded in record.get("inputs", {}).items():
+    for path_str, recorded in inputs.items():
         if path_str == "inputs_tree":
             # Tree-level digest, not a per-file hash; per-file hashes are checked below.
             continue
         if not isinstance(recorded, str):
+            findings.append(_finding(task_id, path_str, "recorded input hash is not a string"))
             continue
         file_path = root / path_str
         if not file_path.is_file():
             findings.append(
-                {
-                    "task_id": task_id,
-                    "path": path_str,
-                    "recorded_sha256": recorded,
-                    "head_sha256": None,
-                    "reason": "file missing at HEAD",
-                }
+                _finding(task_id, path_str, "file missing at HEAD", recorded_sha256=recorded, head_sha256=None)
             )
             continue
-        head_hash = sha256_of(file_path)
+        try:
+            head_hash = sha256_of(file_path)
+        except OSError:
+            findings.append(
+                _finding(task_id, path_str, "file unreadable at HEAD", recorded_sha256=recorded, head_sha256=None)
+            )
+            continue
         if head_hash != recorded:
             findings.append(
-                {
-                    "task_id": task_id,
-                    "path": path_str,
-                    "recorded_sha256": recorded,
-                    "head_sha256": head_hash,
-                    "reason": "input hash mismatch",
-                }
+                _finding(
+                    task_id, path_str, "input hash mismatch", recorded_sha256=recorded, head_sha256=head_hash
+                )
             )
     return findings
 
 
+def _git(root: Path, *args: str) -> bytes | None:
+    """Stdout of one Git command in root, or None when it fails or does not start."""
+    try:
+        result = subprocess.run(["git", *args], cwd=root, capture_output=True, check=False)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+    return result.stdout if result.returncode == 0 else None
+
+
 def _origin_main_resolves(root: Path) -> bool:
-    result = subprocess.run(
-        ["git", "rev-parse", "--verify", "--quiet", "origin/main"],
-        cwd=root,
-        capture_output=True,
-        check=False,
-    )
-    return result.returncode == 0
+    return _git(root, "rev-parse", "--verify", "--quiet", "origin/main") is not None
 
 
 def _origin_blob(root: Path, rel: str) -> bytes | None:
-    result = subprocess.run(
-        ["git", "cat-file", "blob", f"origin/main:{rel}"],
-        cwd=root,
-        capture_output=True,
-        check=False,
-    )
-    if result.returncode != 0:
-        return None
-    return result.stdout
+    return _git(root, "cat-file", "blob", f"origin/main:{rel}")
 
 
 def _exempt_artefact(rel: str, raw: bytes) -> bool:
@@ -300,12 +390,18 @@ def _exempt_artefact(rel: str, raw: bytes) -> bool:
 
 
 def _strings_have_workstation_prefix(value: Any) -> bool:
-    if isinstance(value, str):
-        return any(prefix in value for prefix in _WORKSTATION_PREFIXES)
-    if isinstance(value, dict):
-        return any(_strings_have_workstation_prefix(item) for item in value.values())
-    if isinstance(value, list):
-        return any(_strings_have_workstation_prefix(item) for item in value)
+    """True when a string of the document, a key or a value, holds a workstation prefix."""
+    pending: list[Any] = [value]
+    while pending:
+        item = pending.pop()
+        if isinstance(item, str):
+            if any(prefix in item for prefix in _WORKSTATION_PREFIXES):
+                return True
+        elif isinstance(item, dict):
+            pending.extend(item)
+            pending.extend(item.values())
+        elif isinstance(item, list):
+            pending.extend(item)
     return False
 
 
@@ -326,25 +422,48 @@ def assurance_prefix_gate(root: Path) -> tuple[str | None, list[dict[str, Any]]]
     findings: list[dict[str, Any]] = []
     for path in files:
         rel = path.relative_to(root).as_posix()
-        raw = path.read_bytes()
+        try:
+            raw = path.read_bytes()
+        except OSError:
+            findings.append(_finding("", rel, "unreadable assurance json"))
+            continue
         published = _origin_blob(root, rel)
         if published is not None and published == raw:
             continue
         if _exempt_artefact(rel, raw):
             continue
+        # A file that cannot be decoded cannot be shown free of the prefixes.
         try:
-            data = json.loads(raw.decode("utf-8"))
-        except (UnicodeDecodeError, json.JSONDecodeError):
-            data = None
-        if data is not None and _strings_have_workstation_prefix(data):
-            findings.append(
-                {
-                    "task_id": "",
-                    "path": rel,
-                    "reason": "absolute workstation path in assurance json",
-                }
-            )
+            data = strict_json(raw)
+        except ValueError:
+            findings.append(_finding("", rel, "unreadable assurance json"))
+            continue
+        if _strings_have_workstation_prefix(data):
+            findings.append(_finding("", rel, "absolute workstation path in assurance json"))
     return None, findings
+
+
+def completed_tasks(state_path: Path) -> list[str] | None:
+    """The completed tasks the state names, or None when the state cannot be read.
+
+    The state is a strict JSON object. The list is a list of task names: a
+    list that holds another type, or an empty name, is not read.
+    """
+    state = read_record(state_path)
+    if state is None:
+        return None
+    completed = state.get("completed_evidence_tasks", [])
+    if not isinstance(completed, list) or any(not isinstance(item, str) or not item for item in completed):
+        return None
+    return completed
+
+
+def _relative(path: Path, root: Path) -> str:
+    """The path as the repository names it, when it is inside the repository."""
+    try:
+        return path.resolve().relative_to(root).as_posix()
+    except (OSError, ValueError):
+        return path.as_posix()
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -372,13 +491,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     state_path = args.state or root / "reports/development/EXECUTION_STATE.json"
     evidence_dir = args.evidence_dir or root / "reports/evidence"
 
-    try:
-        state = json.loads(state_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
-        print(json.dumps({"status": "FAIL", "error": f"cannot read state: {exc}"}, indent=2, sort_keys=True))
+    completed = completed_tasks(state_path)
+    if completed is None:
+        print(json.dumps({"status": "FAIL", "error": "cannot read state"}, indent=2, sort_keys=True))
         return 1
-
-    completed = state.get("completed_evidence_tasks", [])
     records = discover_records(evidence_dir)
 
     findings: list[dict[str, Any]] = []
@@ -389,15 +505,22 @@ def main(argv: Sequence[str] | None = None) -> int:
         if task_id not in records:
             missing_record_tasks.append(task_id)
             continue
-        record_path = select_most_recent(records[task_id])
-        record = json.loads(record_path.read_text(encoding="utf-8"))
-        inputs = record.get("inputs", {})
-        checked_inputs += sum(1 for k, v in inputs.items() if k != "inputs_tree" and isinstance(v, str))
+        try:
+            record_path = select_most_recent(records[task_id])
+        except ValueError as error:
+            findings.append(_finding(task_id, None, f"selection error: {error}"))
+            continue
+        record = read_record(record_path)
+        inputs = record.get("inputs", {}) if record is not None else {}
+        if isinstance(inputs, dict):
+            checked_inputs += sum(1 for k, v in inputs.items() if k != "inputs_tree" and isinstance(v, str))
         findings.extend(drift_for_record(root, record_path))
         checked_tasks += 1
 
     for task_id in missing_record_tasks:
         findings.append({"task_id": task_id, "path": None, "reason": "no evidence record found"})
+    for path in unreadable_records(evidence_dir):
+        findings.append(_finding("", _relative(path, root), "evidence record unreadable"))
 
     gate_error, gate_findings = assurance_prefix_gate(root)
     if gate_error is not None:
