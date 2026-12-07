@@ -2855,25 +2855,52 @@ def _git_bytes(root: Path, *args: str) -> bytes | None:
     return done.stdout if done.returncode == 0 else None
 
 
-def _test_kind(root: Path, identifier: str) -> str:
-    """``test`` for one test function, ``container`` for a class, else ``absent``."""
-    parts = identifier.split("::")
-    try:
-        tree = ast.parse((root / parts[0]).read_text(encoding="utf-8"))
-    except (OSError, SyntaxError, ValueError):
-        return "absent"
-    body: list[ast.stmt] = tree.body
-    for name in parts[1:-1]:
-        classes = [node for node in body if isinstance(node, ast.ClassDef) and node.name == name]
-        if not classes:
-            return "absent"
-        body = classes[0].body
-    for node in body:
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == parts[-1]:
-            return "test"
-        if isinstance(node, ast.ClassDef) and node.name == parts[-1]:
-            return "container"
-    return "absent"
+_COLLECTED_ALONE: dict[tuple[str, str, str], tuple[int, frozenset[str]]] = {}
+
+
+def collected_alone(root: Path, identifier: str) -> tuple[int, frozenset[str]]:
+    """Exit code and lines of ``pytest --collect-only -q`` asked for one identifier in ROOT.
+
+    The answer is kept for the bytes of the file the identifier names.
+    """
+    raw = _regular_bytes(root, identifier.split("::")[0])
+    key = (str(root), identifier, "" if raw is None else sha256(raw))
+    if key not in _COLLECTED_ALONE:
+        # The checkout stays clean: no bytecode and no cache directory is written.
+        environment = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
+        done = subprocess.run(
+            [sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider", "--", identifier],
+            check=False,
+            cwd=root,
+            env=environment,
+            capture_output=True,
+        )
+        _COLLECTED_ALONE[key] = (done.returncode, frozenset(done.stdout.decode("utf-8", "replace").split("\n")))
+    return _COLLECTED_ALONE[key]
+
+
+def collection_reference(root: Path, cited: list[str]) -> tuple[int, set[str]]:
+    """Exit code and errors of the collection of the cited tests: what pytest collects.
+
+    pytest is asked for one identifier at a time, never for the list the
+    producer gives it. An identifier it does not find stops the collection
+    of all (exit 4). When no identifier collects a test, nothing is collected
+    (exit 5). A collected identifier that is not a line of its own list is a
+    class or a parametrized function, not one test.
+    """
+    alone = {identifier: collected_alone(root, identifier) for identifier in cited}
+    codes = {code for code, _ in alone.values()}
+    if not codes <= {0, 4, 5}:
+        raise AssertionError(f"collection outside the reference: exit codes {sorted(codes)}")
+    if 4 in codes:
+        return 4, {"pytest collect failed with exit 4"}
+    if codes == {5}:
+        return 5, {"pytest collect failed with exit 5"}
+    return 0, {
+        f"cited test is not one collected test: {identifier}"
+        for identifier, (_, lines) in alone.items()
+        if identifier not in lines
+    }
 
 
 def _is_test_id(value: Any) -> bool:
@@ -3019,17 +3046,8 @@ def producer_oracle(root: Path, kind: str, expected_head: str) -> dict[str, Any]
             errors |= table_errors
             report.update(cells=cells, cited_tests=len(cited), counts=counts, rows=len(document["table"]))
             if not table_errors:
-                kinds = {identifier: _test_kind(root, identifier) for identifier in cited}
-                collected = "absent" not in kinds.values()
-                report["collect_exit"] = 0 if collected else 4
-                if not collected:
-                    errors.add("pytest collect failed with exit 4")
-                # A class is collected, but it is not one test.
-                errors |= {
-                    f"cited test is not one collected test: {identifier}"
-                    for identifier, found in kinds.items()
-                    if collected and found != "test"
-                }
+                report["collect_exit"], collection_errors = collection_reference(root, cited)
+                errors |= collection_errors
     else:
         report = {
             "absent_paths": [],
