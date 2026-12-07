@@ -22,7 +22,7 @@ import stat
 import subprocess
 import sys
 import tempfile
-from collections.abc import Iterable, Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -2215,16 +2215,17 @@ def _disposition_rows(data: object) -> list[object] | None:
     return found
 
 
-def _disposed_not_current(store: Store) -> set[str] | None:
+def _disposed_paths(present: bool, raw: bytes | None) -> set[str] | None:
     """Paths the unit record disposes as ``NOT_CURRENT_HEAD``.
 
-    A tree without the record disposes nothing. ``None`` is a record that is
-    there and cannot be read as the record: no bytes, a document ``_loads``
-    refuses, a root or a place of rows of another type, a row that is not an
-    object, an effect that is not a string, or a disposing row whose path is
-    not a non-empty string. The record is a presented input: it is not skipped.
+    ``present`` tells whether the tree has the record and ``raw`` the bytes
+    it gives. A tree without the record disposes nothing. ``None`` is a
+    record that is there and cannot be read as the record: no bytes, a
+    document ``_loads`` refuses, a root or a place of rows of another type, a
+    row that is not an object, an effect that is not a string, or a disposing
+    row whose path is not a non-empty string. The record is a presented
+    input: it is not skipped.
     """
-    present, raw = store.read_present(_DISPOSITION_REL)
     if not present:
         return set()
     if not isinstance(raw, bytes):
@@ -2305,33 +2306,120 @@ def _replacement_head(
     return None
 
 
+def _identity_paths(group: Sequence[Rec], recon: Recon | None, identity: str) -> set[str]:
+    """Paths of the records of one task that carry a canonical identity.
+
+    The identity is the one the graph of that task gives: the ``record_id``,
+    or the identity its reconciliation assigns to a record without one. A
+    record of another task with the same local identity is not in ``group``.
+    """
+    readable = [record for record in group if not record.unreadable and not _text_broken(record)]
+    reconciles: dict[str, str] = {}
+    if recon is not None and not _recon_unusable(recon) and not _proof_unusable(recon):
+        reconciles = dict(recon.reconciles)
+    ambiguous = _ambiguous_keys(readable, reconciles)
+    return {
+        record.path
+        for record in readable
+        if _canonical(record, reconciles, ambiguous, readable) == identity
+    }
+
+
+def _head_paths(snapshot: Snapshot, task_id: str, identity: str) -> set[str]:
+    """Paths of the head of one task in the graph of the snapshot."""
+    recon = snapshot.recons.get(task_id)
+    if recon is None:
+        recon = _missing_recon(task_id)
+    return _identity_paths(_task_records(snapshot.records, task_id), recon, identity)
+
+
+class Disposition:
+    """The archive and the drift selector as one tree, or one graph, presents them.
+
+    ``archive`` tells whether the archive is there and the bytes it gives.
+    ``selector`` gives the bytes of the drift selector, or ``None``. Both are
+    read only when the decision of the graph needs them, and the selector
+    answers once for each task on one list of records.
+    """
+
+    def __init__(
+        self,
+        archive: Callable[[], tuple[bool, bytes | None]],
+        selector: Callable[[], bytes | None],
+    ) -> None:
+        self._archive = archive
+        self._selector = selector
+        self._answers: list[tuple[Sequence[Rec], dict[str, str | None]]] = []
+
+    def disposed(self) -> set[str] | None:
+        """Paths the archive disposes, or ``None`` when it cannot be read as the archive."""
+        present, raw = self._archive()
+        return _disposed_paths(present, raw)
+
+    def choice(self, records: Sequence[Rec], task_id: str) -> str | None:
+        """Path the drift selector names for one task on these records, or ``None``."""
+        for seen, known in self._answers:
+            if seen is records:
+                answers = known
+                break
+        else:
+            answers = {}
+            self._answers.append((records, answers))
+        if task_id not in answers:
+            answers[task_id] = _selector_choice(self._selector(), records, task_id)
+        return answers[task_id]
+
+
+def _store_disposition(store: Store) -> Disposition:
+    """The archive and the selector of the tree a store reads: a working tree, a commit or bytes in memory."""
+    return Disposition(
+        lambda: store.read_present(_DISPOSITION_REL),
+        lambda: store.read(_DRIFT_SCRIPT_REL),
+    )
+
+
+def _graph_disposition(graph: Mapping[str, Any]) -> Disposition:
+    """The archive and the selector an explicit graph presents under ``archive`` and ``selector``.
+
+    A graph without ``archive`` is a tree without the archive. A value that
+    is presented and is not bytes is an archive that gives no bytes. A
+    selector that is not presented as bytes names no record.
+    """
+    archive: tuple[bool, bytes | None] = (False, None)
+    if "archive" in graph:
+        presented = graph["archive"]
+        archive = (True, presented if isinstance(presented, bytes) else None)
+    script = graph.get("selector")
+    selector = script if isinstance(script, bytes) else None
+    return Disposition(lambda: archive, lambda: selector)
+
+
 def _align_disposed_heads(
-    store: Store, records: Sequence[Rec], heads: Mapping[str, str]
+    snapshot: Snapshot, disposition: Disposition, heads: Mapping[str, str]
 ) -> tuple[dict[str, str], list[dict[str, str]]]:
     """Heads after the disposition of the unit record, and the findings of that reading.
 
-    A head the record disposes as ``NOT_CURRENT_HEAD`` gives way to the record
-    of the graph the drift selector names. The selector is not consulted for
-    any other head. A record that cannot be read is ``UNREADABLE_JSON`` on
-    ``UNSCOPED``. A disposed head for which the selector names no record of
-    that task in the graph, or names a disposed one, is ``NOT_CURRENT_HEAD``
-    on that task. With a finding there are no heads.
+    A head whose record the archive disposes as ``NOT_CURRENT_HEAD`` gives
+    way to the record of the graph the drift selector names. The head is
+    looked up among the records of its own task: an identity is local to a
+    task. The selector is not consulted for any other head. A record that
+    cannot be read is ``UNREADABLE_JSON`` on ``UNSCOPED``. A disposed head for
+    which the selector names no record of that task in the graph, or names a
+    disposed one, is ``NOT_CURRENT_HEAD`` on that task. With a finding there
+    are no heads.
     """
-    disposed = _disposed_not_current(store)
+    disposed = disposition.disposed()
     if disposed is None:
         return {}, [_finding("UNSCOPED", "UNREADABLE_JSON", "E1")]
     if not disposed:
         return dict(heads), []
-    by_identity: dict[str, str] = {}
-    for record in records:
-        if isinstance(record.record_id, str) and record.record_id:
-            by_identity.setdefault(record.record_id, record.path)
     aligned = dict(heads)
     findings: list[dict[str, str]] = []
     for task_id in sorted(heads):
-        if by_identity.get(heads[task_id]) not in disposed:
+        if not _head_paths(snapshot, task_id, heads[task_id]) & disposed:
             continue
-        replacement = _replacement_head(records, task_id, _drift_choice(store.root, task_id), disposed)
+        chosen = disposition.choice(snapshot.records, task_id)
+        replacement = _replacement_head(snapshot.records, task_id, chosen, disposed)
         if replacement is None:
             findings.append(_finding(task_id, "NOT_CURRENT_HEAD", "E1"))
             continue
@@ -2352,21 +2440,22 @@ def _write_under(root: Path, relative: str, raw: bytes) -> bool:
     return True
 
 
-def _commit_drift_choice(store: Store, records: Sequence[Rec], task_id: str) -> str | None:
-    """Path of the record the drift selector of the commit names for one task, or ``None``.
+def _selector_choice(selector: bytes | None, records: Sequence[Rec], task_id: str) -> str | None:
+    """Path of the record the drift selector of one tree names for one task, or ``None``.
 
-    The selector script is read from the commit. It runs on a temporary copy
-    of the evidence records the gate already read from that commit, so the
-    working tree is never consulted. A script Git does not give, a path that
-    would leave the copy and a copy that cannot be written name no record.
+    The selector is the script the tree presents. It runs on a temporary
+    copy of the evidence records the gate already read from that tree, so
+    nothing else is consulted: the working tree, a commit, bytes in memory
+    and an explicit graph are read the same way. A script that is not
+    presented as bytes, a path that would leave the copy and a copy that
+    cannot be written name no record.
     """
-    script = store.read(_DRIFT_SCRIPT_REL)
-    if script is None:
+    if not isinstance(selector, bytes):
         return None
     try:
         with tempfile.TemporaryDirectory() as scratch:
             root = Path(scratch)
-            if not _write_under(root, _DRIFT_SCRIPT_REL, script):
+            if not _write_under(root, _DRIFT_SCRIPT_REL, selector):
                 return None
             for record in records:
                 if not _write_under(root, record.path, record.raw):
@@ -2377,21 +2466,22 @@ def _commit_drift_choice(store: Store, records: Sequence[Rec], task_id: str) -> 
 
 
 def _align_named_record(
-    store: Store,
     snapshot: Snapshot,
+    disposition: Disposition,
     focus: str,
     status: str,
     findings: list[dict[str, str]],
     heads: dict[str, str],
 ) -> tuple[str, list[dict[str, str]], dict[str, str]]:
-    """The E2 decision after the disposition of the archive of the commit.
+    """The E2 decision after the disposition of the archive of the same tree.
 
     The archive is read only when the graph passed the named record or
     refused it as ``NOT_CURRENT_HEAD`` alone. An archive that cannot be read
-    is ``UNREADABLE_JSON`` on ``UNSCOPED``. A named record the archive
-    disposes is ``NOT_CURRENT_HEAD``. A named record the graph refused is the
-    head when the head of the graph is disposed and the drift selector of the
-    commit names this record. Every other result of the graph stays.
+    is ``UNREADABLE_JSON`` on ``UNSCOPED``. A named record the graph passed is
+    refused when the archive disposes a path of the head of its task. A named
+    record the graph refused is the head when the head of the graph is
+    disposed and the drift selector of the tree names this record. Every
+    other result of the graph stays.
     """
     unchanged = (status, findings, heads)
     named = next((record for record in snapshot.records if record.path == focus), None)
@@ -2403,13 +2493,14 @@ def _align_named_record(
     refused = [dict(item) for item in findings] == [refusal]
     if not passing and not refused:
         return unchanged
-    disposed = _disposed_not_current(store)
+    disposed = disposition.disposed()
     if disposed is None:
         return "FAIL", [_finding("UNSCOPED", "UNREADABLE_JSON", "E2")], {}
     if not disposed:
         return unchanged
     if passing:
-        if focus in disposed:
+        head = heads.get(task_id)
+        if focus in disposed or (head is not None and _head_paths(snapshot, task_id, head) & disposed):
             return "FAIL", [refusal], {}
         return unchanged
     if focus in disposed:
@@ -2421,16 +2512,36 @@ def _align_named_record(
     graph_findings, graph_head = _graph_findings(group, recon, "E1", None, task_id)
     if graph_findings or graph_head is None:
         return unchanged
-    head_paths = {
-        record.path for record in group if not record.unreadable and record.record_id == graph_head
-    }
-    if not head_paths or not head_paths <= disposed:
+    if not _identity_paths(group, recon, graph_head) & disposed:
         return unchanged
-    chosen = _commit_drift_choice(store, snapshot.records, task_id)
+    chosen = disposition.choice(snapshot.records, task_id)
     replacement = _replacement_head(snapshot.records, task_id, chosen, disposed)
     if chosen != focus or replacement is None:
         return unchanged
     return "PASS", [], {task_id: replacement}
+
+
+def _with_disposition(
+    snapshot: Snapshot,
+    disposition: Disposition,
+    entry: str,
+    focus: str | None,
+    status: str,
+    findings: list[dict[str, str]],
+    heads: dict[str, str],
+) -> tuple[str, list[dict[str, str]], dict[str, str]]:
+    """The decision of the graph after the disposition of the archive.
+
+    One rule for every store and for the explicit graph. E1 aligns the heads
+    of a graph that passed. E2 reads the same archive for the named record.
+    E3 selects no head and stays as it is.
+    """
+    if entry == "E1" and status == "PASS" and not findings:
+        aligned, refusals = _align_disposed_heads(snapshot, disposition, heads)
+        return ("FAIL" if refusals else status), refusals, aligned
+    if entry == "E2" and focus is not None:
+        return _align_named_record(snapshot, disposition, focus, status, findings, heads)
+    return status, findings, heads
 
 
 def evaluate(store: Store, entry: str, focus: str | None, manifest_path: str | None) -> tuple[str, list[dict[str, str]], dict[str, str]]:
@@ -2461,20 +2572,9 @@ def evaluate(store: Store, entry: str, focus: str | None, manifest_path: str | N
         else:
             snapshot.records.append(_load_record(focus, raw, fallback))
     status, findings, heads = _decide(snapshot, entry, focus, manifest_path)
-    if (
-        entry == "E1"
-        and status == "PASS"
-        and not findings
-        and store._memory is None
-        and store.commit is None
-    ):
-        heads, findings = _align_disposed_heads(store, snapshot.records, heads)
-        if findings:
-            status = "FAIL"
-    # The same disposition on the tree of a commit: E1 and E2 name one head.
-    if entry == "E2" and focus is not None and store._memory is None and store.commit is not None:
-        status, findings, heads = _align_named_record(store, snapshot, focus, status, findings, heads)
-    return status, findings, heads
+    # The disposition of the archive is part of the decision on every store:
+    # a working tree, a commit and bytes in memory name one head on E1 and E2.
+    return _with_disposition(snapshot, _store_disposition(store), entry, focus, status, findings, heads)
 
 
 def _retag(record: Rec, task_id: str) -> Rec:
@@ -2883,6 +2983,7 @@ def _project_e1(
     completed: list[str] | None,
     nodes: Sequence[Presented],
     malformed: bool,
+    disposition: Disposition,
 ) -> dict[str, object]:
     """E1 of the explicit graph: every node, each in its role.
 
@@ -2893,6 +2994,7 @@ def _project_e1(
     snapshot = _graph_snapshot(completed, nodes)
     fallback = completed[0] if completed is not None and len(completed) == 1 else "UNSCOPED"
     status, findings, heads = _decide(snapshot, "E1", None, None)
+    status, findings, heads = _with_disposition(snapshot, disposition, "E1", None, status, findings, heads)
     # E1 admits every manifest with the rule E3 applies to it. A listed member
     # the head graph does not read, for example a file of the directory of a
     # manifest declared outside ``reports/evidence``, is still read here.
@@ -2933,7 +3035,9 @@ def _project_e1(
     return _pack(status, findings, heads)
 
 
-def _project_e2(completed: list[str] | None, nodes: Sequence[Presented]) -> dict[str, dict[str, object]]:
+def _project_e2(
+    completed: list[str] | None, nodes: Sequence[Presented], disposition: Disposition
+) -> dict[str, dict[str, object]]:
     """E2 of every presented record path. A manifest is not an input.
 
     The projection keeps the admitted presentations first. Collisions,
@@ -3017,6 +3121,7 @@ def _project_e2(completed: list[str] | None, nodes: Sequence[Presented]) -> dict
             merged = sorted([*snapshot.records, *extra], key=lambda record: (record.path, record.unreadable, record.raw))
             view = Snapshot(completed, merged, snapshot.manifests, snapshot.recons, snapshot.files, snapshot.extras)
         status, findings, heads = _decide(view, "E2", path, None)
+        status, findings, heads = _with_disposition(view, disposition, "E2", path, status, findings, heads)
         record_tasks: set[str] = {
             record.task_id
             for record in view.records
@@ -3134,6 +3239,10 @@ def select_graph(graph: object) -> dict[str, Any]:
     """One pure decision on an explicit graph. E1, E2, and E3 are projections of it.
 
     The graph carries bytes. This function does not read the worktree or a git commit.
+    The archive that disposes heads and the drift selector are inputs of the
+    graph too, under ``archive`` and ``selector``: E1 and E2 apply the same
+    disposition as on a tree, so no reader of the graph receives a disposed
+    record as the current head. A graph without ``archive`` is a tree without it.
     Every node keeps the role of the collection that presented it until the
     projection that judges it. Each projection first keeps the nodes it admits
     and only then counts collisions, unreadable bodies and presences. A graph
@@ -3146,10 +3255,11 @@ def select_graph(graph: object) -> dict[str, Any]:
     nodes, malformed = _presented_nodes(graph)
     state = Store(Path("."), None, {"reports/development/EXECUTION_STATE.json": _graph_state_bytes(graph)})
     completed = _completed(state)
+    disposition = _graph_disposition(graph)
     return {
         "entries": {
-            "E1": _project_e1(completed, nodes, malformed),
-            "E2": _project_e2(completed, nodes),
+            "E1": _project_e1(completed, nodes, malformed, disposition),
+            "E2": _project_e2(completed, nodes, disposition),
             "E3": _project_e3(nodes),
         }
     }
