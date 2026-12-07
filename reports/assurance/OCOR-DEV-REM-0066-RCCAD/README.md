@@ -437,8 +437,9 @@ object are strings of the file and are read like its values. A file that
 differs from `origin/main`, is not exempt and is not strict JSON is `FAIL`
 with the reason `unreadable assurance json`.
 
-The validator reads every record strictly: UTF-8, finite numbers, no lone
-surrogate, a JSON object at the root. It converts no field.
+The validator reads every record strictly: UTF-8, finite numbers, no repeated
+key, no lone surrogate, a JSON object at the root. It converts no field. A new
+assurance file is read the same way, with any JSON value at its root.
 
 | Input | Result |
 | --- | --- |
@@ -492,6 +493,8 @@ the code of the unit applies. Each is the more restrictive one.
 | Gates of the fast path | `scripts/run_state_only_ci_path.py` runs every command of `state_sync_local_gates.commands` of `reports/development/EXECUTION_STATE.json` that names a script of `scripts/`, with the interpreter and the base of the pull request. A test compares the two lists. A command of the workstation outside the repository is not run in CI. |
 | Raw diff of the classifier | A record of `git diff --raw -z --no-abbrev` has two modes among `000000`, `100644`, `100755`, `120000` and `160000`, two object ids of 40 lowercase hexadecimal characters and a status. An addition has the mode `000000` and the null id on the left and none of them on the right. A modification has neither on either side, and its two ids or its two modes differ. Any other record gives `full` with `git_error`. |
 | Git of the classifier and of the format check | A Git that does not start is read as a Git that fails: `full` with `git_error`, exit 1 with `git_error`. |
+| Commands of the fast path | A gate command that does not start is a failed gate: the runner answers 1. The five scripts that end while they are imported are stopped the same way and their JSON files are restored. |
+| Report of the schema script | Its lines end at a line feed. The known report is its 97 `PASS` lines, the one known `FAIL` line, the total and the results line, each a line of its own; another boundary between two of them is not the known report. |
 | Lines of a decision request | A line ends at a line feed, as for the `grep` the decision prescribes. A carriage return before the line feed is not part of the line. No other character ends a line. |
 | End of the options section | `## Opzioni` ends at the next title of level 1 or 2: a line that begins, after at most three spaces, with one or two `#` not followed by a third, or a line of `=` or of `-` under a line of text. An option after that title is outside the section. |
 | Position of the admitted delta | Each fragment the workflow guard removes stands at a fixed offset of its workflow. A fragment that moved is a difference of bytes and fails the guard. |
