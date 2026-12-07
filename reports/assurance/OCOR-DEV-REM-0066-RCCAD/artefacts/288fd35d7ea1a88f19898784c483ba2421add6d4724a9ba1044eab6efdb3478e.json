@@ -1,0 +1,569 @@
+{
+  "base": "c69e6a49ebcb324cc833ee0ef8b631127366dbd6",
+  "branch": "governed/ocor-dev-rem-0066-state-only-ci",
+  "failed_steps": [],
+  "head": "0b02f285386dc47643db33e905bf15dcaa7a5cb5",
+  "imported_main_merge": "3df7411d060d938688f3c3d8cdaff2f2b1457a81",
+  "not_executed": [
+    {
+      "name": "mandatory-gates",
+      "reason": "The job aggregates GitHub Actions needs.*.result. There is no local job graph."
+    },
+    {
+      "name": "integration-postgresql",
+      "reason": "The live PostgreSQL integration job belongs to the qualifying campaign after this gate."
+    },
+    {
+      "name": "qualifying-campaign-shards",
+      "reason": "Full-suite shards, aggregation and uploads are the four-lane campaign after this gate."
+    },
+    {
+      "name": "fuseki-actions-cache",
+      "reason": "GitHub Actions cache restore and save have no local credential."
+    },
+    {
+      "name": "conditional-0049-aggregator",
+      "reason": "The five full-suite parts are not produced by this gate."
+    },
+    {
+      "name": "auto-merge",
+      "reason": "GitHub auto-merge is not exercised from this gate."
+    },
+    {
+      "name": "stack-provisioning",
+      "reason": "scripts/bootstrap_ci_environment.py --execute provisions the pinned stack for the suite jobs. This gate replays the teardown and absence check only."
+    },
+    {
+      "name": "actions-cache-and-artifacts",
+      "reason": "GitHub Actions cache and artifact upload or download have no local credential."
+    }
+  ],
+  "origin_main": "100352c6b4a6ef4e2b21c3c0c22cc4cf69155f71",
+  "started_at": "2026-12-07T02:26:35Z",
+  "status": "PASS",
+  "steps": [
+    {
+      "command": "uv sync --project ocor-runtime --frozen --extra test --extra lint",
+      "duration_seconds": 1.907,
+      "exit_code": 0,
+      "name": "restore-env",
+      "status": "PASS",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = \"0b02f285386dc47643db33e905bf15dcaa7a5cb5\"",
+      "duration_seconds": 0.01,
+      "exit_code": 0,
+      "name": "prove-head",
+      "status": "PASS",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "git diff --exit-code 65cdb6e3e085645609c669c5b3780321fde28ec3 HEAD -- .github/",
+      "duration_seconds": 0.007,
+      "exit_code": 0,
+      "name": "workflows-identical-to-the-reference",
+      "status": "PASS",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "set -euo pipefail; out=$(git diff --name-only 3df7411d060d938688f3c3d8cdaff2f2b1457a81 HEAD -- reports/evidence); printf '%s' \"$out\"; test -z \"$out\"",
+      "duration_seconds": 0.008,
+      "exit_code": 0,
+      "name": "evidence-records-unchanged-since-the-import",
+      "status": "PASS",
+      "stdout_bytes": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "sha256sum -c inputs/normative/SHA256SUMS",
+      "duration_seconds": 0.006,
+      "exit_code": 0,
+      "name": "inputs-checksum",
+      "status": "PASS",
+      "stdout_sha256": "0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "sha256sum -c reports/OCOR_ADD_v1.2_SHA256SUMS",
+      "duration_seconds": 0.008,
+      "exit_code": 0,
+      "name": "report-checksum",
+      "status": "PASS",
+      "stdout_sha256": "df21ddc1f9d3566524d70f1ac5aa99f87e6ba80c18ea5a5f15862c62075cdd74",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "git diff --exit-code c69e6a49ebcb324cc833ee0ef8b631127366dbd6 -- inputs/",
+      "duration_seconds": 0.007,
+      "exit_code": 0,
+      "name": "inputs-immutable",
+      "status": "PASS",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python -m mypy",
+      "duration_seconds": 5.007,
+      "exit_code": 0,
+      "name": "mypy",
+      "status": "PASS",
+      "stdout_sha256": "1d912ad9a40019f54ac8367f16d41aba6b15eb6127b2941995717ddcb8606bbe",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "ruff check .",
+      "duration_seconds": 0.047,
+      "exit_code": 0,
+      "name": "ruff",
+      "status": "PASS",
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "npm install --no-audit --no-fund && npm run build",
+      "duration_seconds": 0.422,
+      "exit_code": 0,
+      "name": "tsc",
+      "status": "PASS",
+      "stdout_sha256": "dd8df0c6c45b4b93324671704887a62944120f748487d4438b12ba03d8df99b7",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_generate_contracts_reference_resolution.py",
+      "duration_seconds": 2.859,
+      "exit_code": 0,
+      "name": "contract-generator",
+      "status": "PASS",
+      "stdout_sha256": "9a8fe7a857593b52961d5ef3d6f2c4f255b26baec56ec8fbab7734e4963cbce0",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider ocor-runtime/tests/sdk/test_typescript_sdk_conformance.py",
+      "duration_seconds": 1.074,
+      "exit_code": 0,
+      "name": "nfr-022",
+      "status": "PASS",
+      "stdout_sha256": "bc0bb7302197eeeb699b3438e0af6a605a6bbcf9c700c00c7ec911f4a3eb1144",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_backlog_generator_reality_parity.py",
+      "duration_seconds": 0.54,
+      "exit_code": 0,
+      "name": "backlog-parity",
+      "status": "PASS",
+      "stdout_sha256": "5044517877b3e85f1d28d4fa91ebbb8994e826fa17241b35147c3aa67411b920",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_runtime_evidence_validator.py",
+      "duration_seconds": 3.286,
+      "exit_code": 0,
+      "name": "runtime-evidence-validator-tests",
+      "status": "PASS",
+      "stdout_sha256": "6f1ffa0f329751386f4a5b1549910cf8c86b73e3411345d906be54ce9fcb3485",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_evidence_input_drift.py",
+      "duration_seconds": 18.362,
+      "exit_code": 0,
+      "name": "drift-validator-tests",
+      "status": "PASS",
+      "stdout_sha256": "470cb3f391f0a48c9c6a4543f57c2aa70f5ea48bac1ea24207ac365b31ac9ed5",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_language_migration_benchmark_harness.py",
+      "duration_seconds": 1.152,
+      "exit_code": 0,
+      "name": "benchmark-harness",
+      "status": "PASS",
+      "stdout_sha256": "86c6776e897b9ae6d8f8e4143b31c080321602e5af086a1369613dc22d74305c",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python - <<'PY'\nimport json\nfrom pathlib import Path\nfrom jsonschema import Draft202012Validator, FormatChecker\nfor name in (\"toolchain\", \"services\"):\n    schema = json.loads(Path(f\"infra/{name}.lock.schema.json\").read_text())\n    data = json.loads(Path(f\"infra/{name}.lock.json\").read_text())\n    Draft202012Validator.check_schema(schema)\n    Draft202012Validator(schema, format_checker=FormatChecker()).validate(data)\nprint(\"lock schemas PASS\")\nPY",
+      "duration_seconds": 0.097,
+      "exit_code": 0,
+      "name": "lock-schemas",
+      "status": "PASS",
+      "stdout_sha256": "ac7ad5465a15e718837d59f01c4cfb147f8cf432c3b07cfb95fdf50ec5682e21",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python -m unittest -v reports.tests.test_autonomous_tooling_policy reports.tests.test_bootstrap_lock_validation",
+      "duration_seconds": 0.409,
+      "exit_code": 0,
+      "name": "tooling-acceptance",
+      "status": "PASS",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "python3 scripts/preflight_environment.py --contract-only && ruff check reports/tests/test_autonomous_tooling_policy.py reports/tests/test_bootstrap_lock_validation.py scripts/ocor_bootstrap_lib.py scripts/preflight_environment.py && python3 scripts/bootstrap_development_environment.py --check && python3 scripts/verify_external_services.py --manifest-only && python3 scripts/reset_test_environment.py && OCOR_LOCAL_TERMINUSDB_PASSWORD=x OCOR_LOCAL_KEYCLOAK_PASSWORD=x OCOR_LOCAL_OPENBAO_TOKEN=x OCOR_LOCAL_POSTGRES_PASSWORD=x OCOR_LOCAL_SEAWEEDFS_PASSWORD=x OCOR_LOCAL_TEMPORAL_POSTGRES_PASSWORD=x OCOR_SPIRE_BOOTSTRAP_DIR=\"$OCOR_GATE_OUT/spire\" OCOR_SPIRE_JOIN_TOKEN=x docker compose -f deploy/bootstrap/compose.yaml config --quiet",
+      "duration_seconds": 0.242,
+      "exit_code": 0,
+      "name": "tooling-compose",
+      "status": "PASS",
+      "stdout_sha256": "3bff1933d8560c31dceb47c569c46c50739d9dc8eca29dd4001f43b2c44f9fed",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python scripts/validate_ocor_development_plan.py --base-ref c69e6a49ebcb324cc833ee0ef8b631127366dbd6 --authorized-extension; rc=$?; git checkout -- reports/planning/OCOR_PLAN_RUN_STATE.json; exit $rc",
+      "duration_seconds": 0.153,
+      "exit_code": 0,
+      "name": "plan",
+      "status": "PASS",
+      "stdout_sha256": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python scripts/validate_rccad.py --base-ref c69e6a49ebcb324cc833ee0ef8b631127366dbd6",
+      "duration_seconds": 0.964,
+      "exit_code": 0,
+      "name": "rccad",
+      "status": "PASS",
+      "stdout_sha256": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python -m unittest -v reports.tests.test_validate_language_policy",
+      "duration_seconds": 0.066,
+      "exit_code": 0,
+      "name": "language-tests",
+      "status": "PASS",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python scripts/validate_language_policy.py",
+      "duration_seconds": 0.031,
+      "exit_code": 0,
+      "name": "language",
+      "status": "PASS",
+      "stdout_sha256": "ca6cb78dcbe21415365ecd6578a2eb0bf3d22bdcd7ddbae94e31fe19f67cd29d",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python scripts/validate_evidence_input_drift.py --root .",
+      "drift_status": "PASS",
+      "drifted_tasks": [],
+      "duration_seconds": 0.952,
+      "exit_code": 0,
+      "name": "drift",
+      "status": "PASS",
+      "stdout_sha256": "7fc6dc3febfcae6475ecf71201fed6e92edcba6083d458d6aacdc1a1bd370b3e",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python scripts/validate_current_evidence_head.py --root .",
+      "duration_seconds": 1.697,
+      "exit_code": 0,
+      "name": "current-evidence-head",
+      "status": "PASS",
+      "stdout_sha256": "f98ea14038c1062a2f7f8dc9c6d1d53fdc73008f989f0ea6d015e48f1bdfe5e7",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python scripts/validate_ocor_change_scope.py --base c69e6a49ebcb324cc833ee0ef8b631127366dbd6 --head 0b02f285386dc47643db33e905bf15dcaa7a5cb5 --branch governed/ocor-dev-rem-0066-state-only-ci",
+      "duration_seconds": 0.047,
+      "exit_code": 0,
+      "name": "scope",
+      "status": "PASS",
+      "stdout_sha256": "6eb71030ce24383e63daab9ac1af85fc4d7c1200d80293fee726d0c9e8ff2b24",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python scripts/ocor_autonomous_delivery.py --validate && ocor-runtime/.venv/bin/python scripts/ocor_autonomous_delivery.py --dry-run",
+      "duration_seconds": 0.231,
+      "exit_code": 0,
+      "name": "delivery-validate",
+      "status": "PASS",
+      "stdout_sha256": "5c1c9a18beaf6cae2dc7e57ce072e69f0fae9d4a487ff6773b137ffe575d8441",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider ocor-runtime/tests/tasks/test_ocor_dev_0001.py",
+      "duration_seconds": 0.635,
+      "exit_code": 0,
+      "name": "repo-protection-0001",
+      "status": "PASS",
+      "stdout_sha256": "d27b72b6b8ba0374193e7469bfc014a0bb9784af3b1faef03d9710ef6f614831",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "npx --yes markdownlint-cli2@0.18.1 'docs/development_plan/*.md' 'reports/planning/*.md'",
+      "duration_seconds": 0.78,
+      "exit_code": 0,
+      "name": "markdownlint",
+      "status": "PASS",
+      "stdout_sha256": "48b6461f4f3204e5374922a79032eee59c529a5a33047648ebbb0be362eb79f9",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "npx --yes @mermaid-js/mermaid-cli@11.12.0 --input docs/development_plan/OCOR_DEPENDENCY_DAG.mmd --output \"$OCOR_GATE_OUT/ocor-dependency-dag.svg\" --puppeteerConfigFile .github/mermaid-puppeteer.json --quiet",
+      "duration_seconds": 2.369,
+      "exit_code": 0,
+      "name": "mermaid",
+      "status": "PASS",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python reports/tests/test_lld_add_alignment.py --output \"$OCOR_GATE_OUT/lld_add_alignment_results.json\"",
+      "duration_seconds": 0.03,
+      "exit_code": 0,
+      "name": "lld-add-alignment",
+      "status": "PASS",
+      "stdout_sha256": "d88a5a1eeaaa1d597b1b791caa36166f52da6bf710764f1da712c76b64de7966",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider ocor-runtime/tests/schemas/",
+      "duration_seconds": 0.799,
+      "exit_code": 0,
+      "name": "poc-contract",
+      "status": "PASS",
+      "stdout_sha256": "a073d88c1b947ec34432fbe034bdc858d9ae3a3e36e10925ba62442f94fc64c7",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider ocor-runtime/tests/runtime/",
+      "duration_seconds": 0.529,
+      "exit_code": 0,
+      "name": "poc-unit",
+      "status": "PASS",
+      "stdout_sha256": "1d27a19d7a90c6ab4a4e471426b6a5f0d5e152ea9845d479d1ab2acc06b4ff7e",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider ocor-runtime/tests/backend_assumptions/",
+      "duration_seconds": 0.575,
+      "exit_code": 0,
+      "name": "poc-backend-compatibility",
+      "status": "PASS",
+      "stdout_sha256": "c4930b306fcbaedb9dbe5999bd702863c7098eabbd479229b91fd39560ae22fa",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python reports/tests/test_authoritative_contract_conformance.py",
+      "duration_seconds": 0.118,
+      "exit_code": 0,
+      "name": "poc-fgm",
+      "status": "PASS",
+      "stdout_sha256": "baaf234d6e1634b6a6f9429d7acf4375be15b4b5fbd1053b7e51c63a9f10fb71",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python - <<'PY'\nimport json\nimport subprocess\nfrom pathlib import Path\nmanifest = json.loads(Path(\"reports/evidence/G0/MANIFEST.json\").read_text())\ntasks = sorted({item[\"task_id\"] for item in manifest[\"artifacts\"] if __import__(\"re\").fullmatch(r\"OCOR-DEV-[0-9]{4}\", item[\"task_id\"])})\nif not tasks:\n    raise SystemExit(\"no G0 tasks\")\nprint(\"tasks\", len(tasks))\nfor task in tasks:\n    subprocess.run([\"ocor-runtime/.venv/bin/python\", \"scripts/validate_runtime_evidence.py\", \"--task\", task, \"--non-skipped\", \"--manifest\", \"reports/evidence/G0/MANIFEST.json\"], check=True)\nsubprocess.run([\"ocor-runtime/.venv/bin/python\", \"ocor-runtime/tools/evidence_manifest.py\", \"validate\", \"--task\", \"OCOR-DEV-0004\", \"--non-skipped\", \"--manifest\", \"reports/evidence/G0/MANIFEST.json\"], check=True)\nPY",
+      "duration_seconds": 0.25,
+      "exit_code": 0,
+      "name": "evidence-g0",
+      "status": "PASS",
+      "stdout_sha256": "6a155f564a989d023d9d447b94694293190e7a98b1d37d11065b009f894980dc",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python - <<'PY'\nimport json\nfrom pathlib import Path\nfrom jsonschema import Draft202012Validator\nroot = Path.cwd()\nschema = json.loads((root / \"docs/development_methodology/methodology.schema.json\").read_text())\ninstance = json.loads((root / \"docs/development_methodology/methodology.json\").read_text())\nDraft202012Validator.check_schema(schema)\nDraft202012Validator(schema).validate(instance)\nprint(\"methodology schema PASS\")\nPY",
+      "duration_seconds": 0.128,
+      "exit_code": 0,
+      "name": "methodology-schema",
+      "status": "PASS",
+      "stdout_sha256": "6ee6d13a5ff78dcfa0089126bd4823e93f7a6be9a5be217fc41e0cac43d95430",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python -m unittest -v reports.tests.test_rccad_methodology",
+      "duration_seconds": 3.086,
+      "exit_code": 0,
+      "name": "rccad-acceptance",
+      "status": "PASS",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider ocor-runtime/tests/tasks/test_ocor_dev_0004.py ocor-runtime/tests/tasks/test_ocor_dev_0007.py ocor-runtime/tests/tasks/test_ocor_dev_0008.py ocor-runtime/tests/tasks/test_ocor_dev_0009.py ocor-runtime/tests/tasks/test_ocor_dev_0010.py ocor-runtime/tests/tasks/test_ocor_dev_0011.py ocor-runtime/tests/tasks/test_ocor_dev_0012.py ocor-runtime/tests/tasks/test_ocor_dev_0013.py ocor-runtime/tests/tasks/test_ocor_dev_0014.py",
+      "duration_seconds": 3.465,
+      "exit_code": 0,
+      "name": "fitness-portfolio",
+      "status": "PASS",
+      "stdout_sha256": "149af9098ec5d1fd7c7d0b07deaec803909c3c6b4abcc6e5fb8ea2583891f006",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "set -euo pipefail; ocor-runtime/.venv/bin/python scripts/verify.py --add reports/OCOR_Architectural_Design_Document_v1.2_Candidate.md --json; ocor-runtime/.venv/bin/python reports/tests/test_v12_candidate.py; ocor-runtime/.venv/bin/python reports/tests/test_v12_semantics.py; ocor-runtime/.venv/bin/python reports/tests/test_v12_release_gate.py; ocor-runtime/.venv/bin/python reports/tests/test_v12_approval_readiness.py; git checkout -- reports/verify_report.json",
+      "duration_seconds": 0.764,
+      "exit_code": 0,
+      "name": "document-harness",
+      "status": "PASS",
+      "stdout_sha256": "abf173105c169b364e331941cc67d8cc0d536d0f3be6929c6263c0723a9d4866",
+      "tracked_dirt_restored": true
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python reports/tests/validate_openapi_governed.py",
+      "duration_seconds": 0.377,
+      "exit_code": 0,
+      "name": "openapi",
+      "status": "PASS",
+      "stdout_sha256": "ea6c5eca432eef64c81bf3a2c7f6df5e41347fd50f65dba5f93a6924806d5d85",
+      "tracked_dirt_restored": true
+    },
+    {
+      "command": "set -euo pipefail; ocor-runtime/.venv/bin/python -m pytest -v -p no:cacheprovider --junitxml=reports/tests/guards_junit.xml reports/tests/test_generate_contracts_reference_resolution.py reports/tests/test_language_migration_benchmark_harness.py reports/tests/test_qualifying_campaign_guard.py reports/tests/test_fuseki_archive_acquisition.py reports/tests/test_kind_teardown_observation.py reports/tests/test_ci_fuseki_archive.py reports/tests/test_local_lane_campaign.py; ocor-runtime/.venv/bin/python - <<'PY'\nimport sys\nfrom pathlib import Path\nsys.path.insert(0, 'scripts')\nfrom run_qualifying_campaign import check_junit\nprint(check_junit(Path('reports/tests/guards_junit.xml')))\nPY",
+      "duration_seconds": 49.164,
+      "exit_code": 0,
+      "name": "validation-closure-guards",
+      "status": "PASS",
+      "stdout_sha256": "77e52210701744b23968355895ca81cb70b2f7d51df7634fd910c1f32e093e67",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python reports/tests/build_validation_closure_report.py",
+      "duration_seconds": 0.039,
+      "exit_code": 0,
+      "name": "closure-report",
+      "status": "PASS",
+      "stdout_sha256": "5bf74c1452710b51ffa475fb17d1287b6da2c37c06b26638fd3606f184aa86db",
+      "tracked_dirt_restored": true
+    },
+    {
+      "command": "python reports/tests/build_dec208_approval_manifest.py && python reports/tests/verify_dec208_authoritative_promotion.py && ocor-runtime/.venv/bin/python reports/tests/validate_openapi_remediation_c.py",
+      "duration_seconds": 0.667,
+      "exit_code": 0,
+      "name": "dec208",
+      "status": "PASS",
+      "stdout_sha256": "2cde1c9e0de57103c4bf81e0b1c3a76a88b6a2773c994c4e9e4a4782fde0865a",
+      "tracked_dirt_restored": true
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0034_secret_registry.py",
+      "duration_seconds": 1.503,
+      "exit_code": 0,
+      "name": "rem0034-registry-guard",
+      "status": "PASS",
+      "stdout_sha256": "e1d04e45f2aa572b4be5e2a61236eca264fda0d9466c064ddbd2e010182eccd9",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python scripts/validate_runtime_evidence.py --task OCOR-DEV-0005 --manifest reports/evidence/G0/MANIFEST.json --non-skipped",
+      "duration_seconds": 0.034,
+      "exit_code": 0,
+      "name": "runtime-0005",
+      "status": "PASS",
+      "stdout_sha256": "47aeb48f50f25f9c6088c580998f0d19d85521a72a5fb9ddd37c7780d7dbbcb2",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python scripts/validate_runtime_evidence.py --task OCOR-DEV-0050 --manifest reports/evidence/G5/MANIFEST.json --non-skipped",
+      "duration_seconds": 0.033,
+      "exit_code": 0,
+      "name": "runtime-0050",
+      "status": "PASS",
+      "stdout_sha256": "dde4a43ea3edc587884118bb0e7be21cb3e9b72048bb67d246cddb5fd8d5d4be",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python scripts/validate_runtime_evidence.py --task OCOR-DEV-0082 --manifest reports/evidence/G2/MANIFEST.json --non-skipped",
+      "duration_seconds": 0.033,
+      "exit_code": 0,
+      "name": "runtime-0082",
+      "status": "PASS",
+      "stdout_sha256": "66ee0274e8d57f72510495dc9c4a71ac1334a886c6fbea7ddd7e135395909b83",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_ocor_dev_rem_0046.py",
+      "duration_seconds": 11.965,
+      "exit_code": 0,
+      "name": "rem0046-unit",
+      "status": "PASS",
+      "stdout_sha256": "e41c794c60dc360ce4ae19e6bd8196ae1d81f2af4e5debc118dafe27833bfbb1",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python scripts/probe_ncr_claim_identity_mission.py",
+      "duration_seconds": 0.033,
+      "exit_code": 0,
+      "name": "rem0064-probe",
+      "status": "PASS",
+      "stdout_sha256": "0ca7b299a506bd4c88c9fac54f6d0a6204a1c17f5d884779439c7c17fc0a9b93",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_normative_conformance_register.py",
+      "duration_seconds": 2.924,
+      "exit_code": 0,
+      "name": "register-integrity",
+      "status": "PASS",
+      "stdout_sha256": "52937ae8dc7c143a9acdbbf1c8e75ec5db80fdc62705255408dce30bcd22e6db",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python scripts/validate_test_reverse_traceability.py",
+      "duration_seconds": 0.138,
+      "exit_code": 0,
+      "name": "reverse-traceability",
+      "status": "PASS",
+      "stdout_sha256": "0fcf3d3a35d3a28b2b1c7284da5f3679a39fee96062d921911d7494767681bd3",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "npx --yes markdownlint-cli2@0.18.1 docs/development_plan/post_poc/README.md",
+      "duration_seconds": 0.634,
+      "exit_code": 0,
+      "name": "post-poc-readme-markdown",
+      "status": "PASS",
+      "stdout_sha256": "2d6cf54ef9cbafe6eb3f0e5b23b473c6697239cba781452ed692be56efde4462",
+      "tracked_dirt_restored": false
+    },
+    {
+      "ci_route": "full",
+      "command": "ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_classify_pull_request_ci_route.py && python3 scripts/classify_pull_request_ci_route.py --base 100352c6b4a6ef4e2b21c3c0c22cc4cf69155f71 --head 0b02f285386dc47643db33e905bf15dcaa7a5cb5 --github-output \"$OCOR_GATE_OUT/ci-route.env\" && cat \"$OCOR_GATE_OUT/ci-route.env\"",
+      "duration_seconds": 9.088,
+      "exit_code": 0,
+      "name": "ci-route-classifier",
+      "status": "PASS",
+      "stdout_sha256": "d145d7aec20df26c9f435cb44f6f157efe75117f05281aa0aac56bf1e645bb21",
+      "tracked_dirt_restored": false
+    },
+    {
+      "ci_route": "full",
+      "command": "ocor-runtime/.venv/bin/python scripts/run_state_only_ci_path.py --base-ref c69e6a49ebcb324cc833ee0ef8b631127366dbd6 --branch governed/ocor-dev-rem-0066-state-only-ci",
+      "duration_seconds": 436.95,
+      "exit_code": 0,
+      "inclusion": "The change set of the qualifying commit holds scripts/run_state_only_ci_path.py, so this gate also runs the fast path. The workflow runs that job only when the route is state_only; the recorded route is full.",
+      "name": "state-only-ci-path",
+      "status": "PASS",
+      "stdout_sha256": "747b445cf1ba8d03753068e96460ef527d2b98e5d115ab17f658e233a8dd61ec",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "set -euo pipefail; rm -rf .gate-archive .gate-scan; mkdir -p .gate-archive .gate-scan; cleanup() { rm -rf .gate-archive .gate-scan; }; trap cleanup EXIT; git archive HEAD | tar -x -C .gate-archive && OCOR_SCAN_ROOT=\"$PWD/.gate-archive\" OCOR_SCAN_OUTPUT=\"$PWD/.gate-scan\" OCOR_SCANNER_VERSION=1.1.0 python3 \"$OCOR_GATE_OUT/supply_scan.py\" && mkdir -p \"$OCOR_GATE_OUT/scan\" && cp -a .gate-scan/. \"$OCOR_GATE_OUT/scan/\"",
+      "duration_seconds": 2.706,
+      "exit_code": 0,
+      "name": "supply-chain-scanner",
+      "status": "PASS",
+      "stdout_sha256": "8de31aecc5be33dca62ae794d61cb575cf47a8120f3620974f46b389bc1434b3",
+      "tracked_dirt_restored": false
+    },
+    {
+      "command": "python3 scripts/bootstrap_ci_environment.py --teardown --execute && test -z \"$(docker ps -aq --filter label=com.docker.compose.project=ocor-bootstrap)\" && test -z \"$(docker volume ls -q --filter label=com.docker.compose.project=ocor-bootstrap)\"",
+      "duration_seconds": 0.084,
+      "exit_code": 0,
+      "name": "teardown-absent",
+      "status": "PASS",
+      "stdout_sha256": "9ce61139d09e0de97312cc91861802962073cf86bea24a708b0afda6ac314af2",
+      "tracked_dirt_restored": false
+    }
+  ],
+  "steps_duration_seconds": 569.491,
+  "steps_failed": 0,
+  "supply_scan_sha256": "d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e",
+  "workflow_reference": "65cdb6e3e085645609c669c5b3780321fde28ec3"
+}
