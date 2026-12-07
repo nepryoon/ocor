@@ -17,6 +17,7 @@ import ast
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -892,6 +893,38 @@ REM0066_WORKFLOWS = (
     '.github/workflows/ocor-validation-closure.yml',
 )
 
+# The base of the route proofs of OCOR-DEV-REM-0066 is the qualifying commit plus one commit
+# that adds the probe branch to the pull_request triggers of the three workflows and the
+# matching line of this guard. The next line is that line: None here, the name of the probe
+# branch on the probe base. No other line of this file changes there.
+REM0066_PROBE_BRANCH = None
+REM0066_PROBE_NAME = re.compile(r'governed/rem0066-ci-probe-[0-9a-z-]+')
+REM0066_PULL_REQUEST_TRIGGER = '  pull_request:\n    branches:\n      - main\n'
+
+
+def rem0066_without_probe_trigger(path, text):
+    """The workflow without the trigger line of the probe branch this guard names.
+
+    With no name the text is returned as it is, so a trigger line of any branch stays a
+    difference of bytes. A name is a probe branch of the unit and nothing else. With a name
+    the line of that branch stands once in the workflow, right after the line of main in the
+    pull_request triggers. It is removed before the place of the admitted delta is checked:
+    the offsets of REM0066_OFFSETS are those of the qualifying commit on the probe base too.
+    """
+    branch = REM0066_PROBE_BRANCH
+    if branch is None:
+        return text
+    if not isinstance(branch, str) or REM0066_PROBE_NAME.fullmatch(branch) is None:
+        raise AssertionError('REM-0066 probe branch is not a probe branch of the unit: ' + repr(branch))
+    line = '      - ' + branch + '\n'
+    if text.count(REM0066_PULL_REQUEST_TRIGGER) != 1 or text.count(line) != 1:
+        raise AssertionError('REM-0066 probe trigger count in ' + path)
+    place = text.index(REM0066_PULL_REQUEST_TRIGGER) + len(REM0066_PULL_REQUEST_TRIGGER)
+    if not text.startswith(line, place):
+        raise AssertionError('REM-0066 probe trigger moved in ' + path)
+    return text[:place] + text[place + len(line):]
+
+
 # The place of every admitted fragment: the character offsets at which it
 # stands in the workflow, one tuple for each substitution, in the order of
 # REM0066_SUBSTITUTIONS. The exact delta is its bytes and its position.
@@ -947,11 +980,13 @@ def normalize_rem0066_workflow(path, text):
     part and aggregator jobs that wire it. Each fragment must occur the declared
     number of times, at its declared offsets. Any other byte still fails the
     current proof, and so does a fragment that moved. Baselines do not move and
-    no other normalisation is added.
+    no other normalisation is added. On the base of the route proofs this guard
+    names the probe branch, and the trigger line of that branch is removed first.
     """
     substitutions = REM0066_SUBSTITUTIONS.get(path)
     if substitutions is None:
         return text
+    text = rem0066_without_probe_trigger(path, text)
     for old, _new, count in substitutions:
         found = text.count(old)
         if found != count:
@@ -1707,6 +1742,7 @@ class Rem0066GuardAdmission(unittest.TestCase):
 
 def _count_only_normalisation(path, text):
     """The normalisation by counts alone. A moved fragment does not change its result."""
+    text = rem0066_without_probe_trigger(path, text)
     for old, _new, count in REM0066_SUBSTITUTIONS[path]:
         assert text.count(old) == count, path
     for old, new, count in REM0066_SUBSTITUTIONS[path]:
@@ -1776,7 +1812,8 @@ class Rem0066GuardPosition(unittest.TestCase):
         self.assertEqual(sorted(REM0066_OFFSETS), sorted(REM0066_SUBSTITUTIONS))
         total = 0
         for path, substitutions in REM0066_SUBSTITUTIONS.items():
-            text = (root / path).read_text()
+            # The offsets are those of the qualifying commit: without the trigger line of a named probe branch.
+            text = rem0066_without_probe_trigger(path, (root / path).read_text())
             self.assertEqual(len(substitutions), len(REM0066_OFFSETS[path]), path)
             for (old, _new, count), places in zip(substitutions, REM0066_OFFSETS[path], strict=True):
                 self.assertEqual(count, len(places), path)
