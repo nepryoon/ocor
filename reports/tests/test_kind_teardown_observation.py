@@ -1454,8 +1454,12 @@ def current_baseline_proof(overrides=None):
     this comparison; and the OCOR-DEV-REM-0068 tooling drift-step block
     (OCOR-DEV-REM-0068-GUARD-ADMISSION, 2026-11-27, option 1), and only when that block
     and the head-validation command each occur once. Restoring the 82b71d0 tooling
-    workflow fails this proof. Any other difference needs a new exact normalisation on
-    82b71d0 authorised by a PO decision, or a new consolidation decided by the PO.
+    workflow fails this proof. On the base of the route proofs of OCOR-DEV-REM-0066, and
+    only there, this guard names the probe branch and normalize_rem0066_workflow removes
+    the trigger line of that branch first (OCOR-DEV-REM-0066-QUALIFYING-PROTOCOL
+    (2026-12-06), option F1); the qualifying commit names no branch. Any other difference
+    needs a new exact normalisation on 82b71d0 authorised by a PO decision, or a new
+    consolidation decided by the PO.
     ``overrides`` replaces file text (``None`` removes the file) for the negative cases.
     """
     root = Path(__file__).resolve().parents[2]
