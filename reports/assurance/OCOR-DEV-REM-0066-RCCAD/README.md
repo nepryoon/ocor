@@ -147,6 +147,14 @@ step of the new manifest is `null`; `qualifying_commit` may change. Advance:
 `qualifying_commit` and `cycle_id` stay, every non-null step stays identical
 and at least one `null` step receives a value. Nothing else is legal.
 
+No transition loses a key. A key the manifest before has, the manifest after
+has: a key that is left out is not a step that is `null`. A rebind may add
+keys of the table above, as the first rebind of the assigned cycle added
+`route_proofs` and `verification`. An advance has exactly the keys of the
+manifest before it. The advance that writes `verification` writes nothing
+else: the manifest before it already has every other step, so the seal S
+adds the verdict to the manifest of V and to no other.
+
 `OCOR-DEV-REM-0066.json` has the keys `current` and `history`. `current` is
 the manifest. Every citation appends the manifests it supersedes, in order.
 The history of a citation starts with the history of its parent.
@@ -191,7 +199,7 @@ object with `failures` and `status`. Exit 0 is `PASS` only.
 | `photograph` | The canonical sha256 of one of the first two elements changed. |
 | `manifest shape` | A manifest from the second element on has an unknown key, lacks a key of the manifest of `63ec8cdbb195dd3be38639ff612351f787aa829f`, has a step that is not `null` and not of the form of the table above, or has `verification` while another step is `null`. |
 | `verification receipt` | The manifest has `verification` and the file its `receipt_sha256` cites is not the receipt of that verdict: see «Receipts and proofs». |
-| `transition` | Two consecutive manifests, from the second element to `current`, are equal or are neither a rebind nor an advance. |
+| `transition` | Two consecutive manifests, from the second element to `current`, are equal or are neither a rebind nor an advance. A manifest that lacks a key of the manifest before it, an advance that adds a key, and a `verification` written together with another step are not a transition. |
 | `parent unreadable` | The archive of the parent commit cannot be read from Git. The text of `--parent` is resolved as a commit first: the empty text, a tree, a file of a commit and a text that begins with a dash name no commit, and such a text is never an option of Git. |
 | `history prefix differs from the parent` | |
 | `superseded manifest not appended` | `current` changed and the element after the history of the parent is not the `current` of the parent. |
@@ -602,6 +610,8 @@ result that was `FAIL` becomes `PASS`.
 | Route proofs that do not show both routes | `ARTEFACT_RESULT_NOT_PASS`. |
 | Renames in the change set | Listed as a deletion and an addition, so the change set does not depend on the Git configuration. |
 | Equal consecutive manifests | Not a transition. |
+| Key left out of a manifest | The adopted text writes a missing step as `null` and names two transitions. A manifest that drops a key it had is neither: the comparison never reads a key that is not there as `null`. The two manifests of `65cdb6e3e085645609c669c5b3780321fde28ec3`, written before `route_proofs` and `verification` existed, keep their nine keys, and the rebind after them adds the two. |
+| Seal and the last step | The adopted text has S write `verification` when every other step has a value, and has V cite the final stdout of the roles scan. So the manifest before the seal has every other step, and a seal that also writes the roles scan is not a transition. |
 | Route proofs | The state-only proof changes one of the four state files, the code proof one `.py` file. The descriptor is read against the three workflows and the guard test by name. |
 | Input record | Every path of the change set is an input, an absent path or cycle data. The scanner refuses a record that does not add up. The scanner does not name the archive: that the two cycle data files are not inputs is checked by the oracle of the input record. |
 | FIXED cell | The class is named before the parenthesis and its members inside it. |
