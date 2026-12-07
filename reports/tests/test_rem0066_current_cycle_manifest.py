@@ -4055,6 +4055,9 @@ class ProjectionTests(unittest.TestCase):
             ("head of another commit", {"head_sha": OLD}, "ARTEFACT_SUBJECT_MISMATCH"),
             ("head of the qualifying commit", {"head_sha": SECOND_Q}, "ARTEFACT_SUBJECT_MISMATCH"),
             ("head in upper case", {"head_sha": VERIFIED[:39] + "A"}, "ARTEFACT_SUBJECT_MISMATCH"),
+            ("head with a digit that is not ASCII", {"head_sha": VERIFIED[:39] + "\uff14"}, "ARTEFACT_SUBJECT_MISMATCH"),
+            ("verdict digest with a digit that is not ASCII", {"verdict_sha256": "9" * 63 + "\uff19"}, "ARTEFACT_KIND_MISMATCH"),
+            ("empty verdict digest", {"verdict_sha256": ""}, "ARTEFACT_KIND_MISMATCH"),
             ("empty head", {"head_sha": ""}, "ARTEFACT_SUBJECT_MISMATCH"),
             ("verdict id of another head", {"verdict_id": f"OCOR-DEV-REM-0066-{OLD[:12]}-0"}, "ARTEFACT_SUBJECT_MISMATCH"),
             ("verdict id with eleven characters of the head", {"verdict_id": f"OCOR-DEV-REM-0066-{VERIFIED[:11]}-0"}, "ARTEFACT_SUBJECT_MISMATCH"),
@@ -4070,6 +4073,10 @@ class ProjectionTests(unittest.TestCase):
             ("receipt with NaN", canonical(good).replace(b'"low": 0', b'"low": NaN'), "ARTEFACT_KIND_MISMATCH"),
             ("receipt with a repeated key", canonical(good).replace(b'"kind"', b'"kind": "verification_receipt", "kind"', 1), "ARTEFACT_KIND_MISMATCH"),
             ("receipt that is not UTF-8", b"\xff", "ARTEFACT_KIND_MISMATCH"),
+            ("receipt with a lone surrogate in a value", canonical(good).replace(b'"default"', b'"\\ud800"'), "ARTEFACT_KIND_MISMATCH"),
+            ("receipt with a lone surrogate in a nested key", canonical(good).replace(b'"low"', b'"\\udfff"'), "ARTEFACT_KIND_MISMATCH"),
+            ("receipt nested too deep", canonical(good).replace(b'"default"', b"[" * 40 + b"]" * 40), "ARTEFACT_KIND_MISMATCH"),
+            ("receipt with a negative infinity", canonical(good).replace(b'"low": 0', b'"low": -Infinity'), "ARTEFACT_KIND_MISMATCH"),
             ("empty receipt", b"", "ARTEFACT_KIND_MISMATCH"),
         ]
         cases: list[tuple[str, dict[str, Any], str | None]] = []
@@ -4094,7 +4101,7 @@ class ProjectionTests(unittest.TestCase):
                     self.assertEqual(code, helper.verification_refusal(root, step))
                     seen[code] = seen.get(code, 0) + 1
             self.assertEqual(
-                {None: 2, "ARTEFACT_KIND_MISMATCH": 28, "ARTEFACT_SUBJECT_MISMATCH": 6, "OUTCOME_MISMATCH": 1, "ARTEFACT_RESULT_NOT_PASS": 4},
+                {None: 2, "ARTEFACT_KIND_MISMATCH": 34, "ARTEFACT_SUBJECT_MISMATCH": 7, "OUTCOME_MISMATCH": 1, "ARTEFACT_RESULT_NOT_PASS": 4},
                 seen,
             )
             # The file of the receipt: absent, of other bytes, a link, a directory, above the ceiling.

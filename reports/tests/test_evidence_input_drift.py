@@ -2865,6 +2865,40 @@ class DisposedHeadAlignmentTests(unittest.TestCase):
                 consulted = root / "scripts" / marker
                 self.assertEqual(expected, len(consulted.read_text()) if consulted.exists() else 0)
 
+    def test_replacement_is_the_record_id_of_a_readable_record_of_the_task(self) -> None:
+        """The rule on its own: the gate takes the identity from a record of its graph."""
+        gate = _load_gate()
+
+        def record(path: str, task: str, identity: str | None, unreadable: bool = False) -> object:
+            return gate.Rec(path, task, identity, None, ALIGN_COMMIT, b"{}", unreadable)  # type: ignore[attr-defined]
+
+        graph = [
+            record(ALIGN_PINNED_REL, ALIGN_TASK, "PINNED"),
+            record(ALIGN_GRAPH_REL, ALIGN_TASK, ALIGN_GRAPH_HEAD),
+            record(ALIGN_OTHER_REL, ALIGN_OTHER_TASK, ALIGN_OTHER_HEAD),
+            record("reports/evidence/G0/OCOR-DEV-0005.commit-only.json", ALIGN_TASK, None),
+            record("reports/evidence/G0/OCOR-DEV-0005.empty-identity.json", ALIGN_TASK, ""),
+            record("reports/evidence/G0/OCOR-DEV-0005.unreadable.json", ALIGN_TASK, "UNREADABLE", True),
+        ]
+        disposed = {ALIGN_GRAPH_REL}
+        cases: tuple[tuple[str, str | None, str | None], ...] = (
+            ("a record of the task", ALIGN_PINNED_REL, "PINNED"),
+            ("no choice", None, None),
+            ("the disposed record", ALIGN_GRAPH_REL, None),
+            ("a record of another task", ALIGN_OTHER_REL, None),
+            ("a record with a commit and no identity", "reports/evidence/G0/OCOR-DEV-0005.commit-only.json", None),
+            ("a record with an empty identity", "reports/evidence/G0/OCOR-DEV-0005.empty-identity.json", None),
+            ("an unreadable record", "reports/evidence/G0/OCOR-DEV-0005.unreadable.json", None),
+            ("a file outside the graph", ALIGN_STRAY_REL, None),
+            ("the same path in another case", ALIGN_PINNED_REL.upper(), None),
+        )
+        record_at = {ALIGN_PINNED_REL: (ALIGN_TASK, "PINNED"), ALIGN_GRAPH_REL: (ALIGN_TASK, ALIGN_GRAPH_HEAD), ALIGN_OTHER_REL: (ALIGN_OTHER_TASK, ALIGN_OTHER_HEAD)}
+        for label, chosen, wanted in cases:
+            with self.subTest(chosen=label):
+                self.assertEqual(wanted, gate._replacement_head(graph, ALIGN_TASK, chosen, disposed))  # type: ignore[attr-defined]
+                self.assertEqual(wanted, replacement_oracle(ALIGN_TASK, chosen, disposed, record_at))
+        self.assertEqual(ALIGN_GRAPH_HEAD, gate._replacement_head(graph, ALIGN_TASK, ALIGN_GRAPH_REL, set()))  # type: ignore[attr-defined]
+
     def test_generated_product_matches_the_oracle(self) -> None:
         """Archive classes against selector classes. The oracle decides every case.
 
