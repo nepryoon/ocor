@@ -4,7 +4,10 @@
 The producer runs on a clean checkout of the commit it scans. It reads the
 self-check source of that commit, compares it with Git and with the syntax
 trees, and prints one deterministic JSON report. The report holds no time and
-no workstation path. A report other than PASS exits 1.
+no workstation path: an error never copies a value of the source. It names a
+row, a cited test and a sentence by their position, a path only when Git
+lists it and a function only when the syntax tree of such a file gives it.
+A report other than PASS exits 1.
 
     python scripts/rem0066_scan_produce.py --kind cell|path --root ROOT --expected-head SHA
 """
@@ -52,6 +55,9 @@ STATE_FILES = (
 )
 GIT_TIMEOUT_SECONDS = 120
 COLLECT_TIMEOUT_SECONDS = 900
+# Modes of the entries Git lists in a tree. A regular file has one of the first two.
+REGULAR_MODES = ("100644", "100755")
+TREE_MODES = (*REGULAR_MODES, "120000", "160000")
 
 
 def _helper() -> ModuleType:
@@ -82,14 +88,51 @@ def _is_sentence(value: Any) -> bool:
     return isinstance(value, str) and len(value) >= 40 and "." in value
 
 
+def _is_name(value: str) -> bool:
+    """A name of ASCII letters, digits and underscores that does not begin with a digit."""
+    return value.isascii() and value.isidentifier()
+
+
 def _is_test_id(value: Any) -> bool:
-    """``path.py::function`` or ``path.py::Class::function``, without blanks."""
+    """``path.py::function`` or ``path.py::Class::function``.
+
+    The path has no outer blank. The class and the function are names.
+    """
     if not isinstance(value, str):
         return False
-    parts = value.split("::")
-    if len(parts) not in (2, 3) or not parts[0].endswith(".py"):
+    path, *names = value.split("::")
+    if len(names) not in (1, 2) or not path.endswith(".py") or path.strip() != path:
         return False
-    return all(part and part.strip() == part for part in parts)
+    return all(_is_name(name) for name in names)
+
+
+def _regular_files(root: Path, head: str) -> set[str] | None:
+    """The regular files of the tree of head under the names Git lists, or None.
+
+    None when Git gives no list, or a list that is not its records: a mode,
+    a type, an object id, a tab and a name, each record ended by NUL. A link
+    and a submodule are entries of the tree and are not regular files.
+    """
+    helper = _helper()
+    records: list[str] | None = helper.nul_names(_git(root, "ls-tree", "-r", "-z", "--full-tree", head))
+    if records is None:
+        return None
+    files: set[str] = set()
+    for record in records:
+        described, tab, name = record.partition("\t")
+        fields = described.split(" ")
+        if (
+            not tab
+            or not name
+            or len(fields) != 3
+            or fields[0] not in TREE_MODES
+            or fields[1] not in ("blob", "commit")
+            or not helper.is_commit(fields[2])
+        ):
+            return None
+        if fields[0] in REGULAR_MODES and fields[1] == "blob":
+            files.add(name)
+    return files
 
 
 def _names_a_class(value: str) -> bool:
@@ -151,8 +194,13 @@ def _preconditions(root: Path, expected_head: str) -> tuple[str | None, dict[str
     return head, document, errors
 
 
-def _cell_table(table: list[Any]) -> tuple[set[str], dict[str, int], int, list[str]]:
-    """The six checks of every row. Returns errors, counts, cells and the cited tests."""
+def _cell_table(table: list[Any], files: set[str]) -> tuple[set[str], dict[str, int], int, list[str]]:
+    """The six checks of every row. Returns errors, counts, cells and the cited tests.
+
+    ``files`` are the regular files of the scanned head: a cited test names
+    one of them. No error holds a text of the table: a key that is not known
+    and a cell that is not of a kind are named by their row.
+    """
     helper = _helper()
     errors: set[str] = set()
     counts = {"PASS": 0, "FIXED": 0, "N/A": 0}
@@ -165,8 +213,8 @@ def _cell_table(table: list[Any]) -> tuple[set[str], dict[str, int], int, list[s
         for key in ROW_KEYS:
             if key not in row or row[key] in ("", None, [], {}):
                 errors.add(f"row {index} missing {key}")
-        for key in sorted(set(row) - set(ROW_KEYS) - ROW_OPTIONAL):
-            errors.add(f"row {index} unknown key {key}")
+        if set(row) - set(ROW_KEYS) - ROW_OPTIONAL:
+            errors.add(f"row {index} has an unknown key")
         for key in ("file", "function"):
             if key in row and not isinstance(row[key], str):
                 errors.add(f"row {index} {key} is not a string")
@@ -181,9 +229,11 @@ def _cell_table(table: list[Any]) -> tuple[set[str], dict[str, int], int, list[s
         if not isinstance(tests, list) or not tests:
             errors.add(f"row {index} has no tests")
             tests = []
-        for test in tests:
+        for position, test in enumerate(tests):
             if not _is_test_id(test):
-                errors.add(f"row {index} test is not path::function: {test!r}")
+                errors.add(f"row {index} test {position} is not path::function")
+            elif test.split("::")[0] not in files:
+                errors.add(f"row {index} test {position} is not a file of the scanned head")
             else:
                 cited.add(test)
         checks = row.get("checks")
@@ -191,37 +241,42 @@ def _cell_table(table: list[Any]) -> tuple[set[str], dict[str, int], int, list[s
             errors.add(f"row {index} checks is not an object")
             continue
         if set(checks) != CHECK_KEYS:
-            errors.add(f"row {index} check keys {sorted(checks)}")
+            errors.add(f"row {index} check keys are not the six")
         for name, value in checks.items():
             cells += 1
+            # A key that is not one of the six is the error above: its cell adds no other.
+            found: set[str] = set()
             if not isinstance(value, str) or not value:
-                errors.add(f"row {index} {name} empty")
-                continue
-            kind = value.split(":", 1)[0]
-            if kind not in counts:
-                errors.add(f"row {index} {name} kind {kind!r}")
-                continue
-            counts[kind] += 1
-            if kind == "N/A" and not _is_sentence(value):
-                errors.add(f"row {index} {name} N/A without a sentence")
-            if kind == "FIXED" and not _names_a_class(value):
-                errors.add(f"row {index} {name} FIXED does not name a class")
-            if row.get("rereads_stored_data") is True and name in REREAD_KEYS and kind == "N/A":
-                errors.add(f"row {index} {name} is N/A on a reread path")
+                found.add(f"row {index} {name} empty")
+            else:
+                kind = value.split(":", 1)[0]
+                if kind not in counts:
+                    found.add(f"row {index} {name} is not PASS, FIXED or N/A")
+                else:
+                    counts[kind] += 1
+                    if kind == "N/A" and not _is_sentence(value):
+                        found.add(f"row {index} {name} N/A without a sentence")
+                    if kind == "FIXED" and not _names_a_class(value):
+                        found.add(f"row {index} {name} FIXED does not name a class")
+                    if row.get("rereads_stored_data") is True and name in REREAD_KEYS and kind == "N/A":
+                        found.add(f"row {index} {name} is N/A on a reread path")
+            if name in CHECK_KEYS:
+                errors |= found
     return errors, counts, cells, sorted(cited)
 
 
 def _collect(root: Path, cited: list[str]) -> tuple[int, bytes] | None:
     """Exit code and stdout of pytest --collect-only on the cited tests.
 
-    None when the collection did not finish.
+    The cited tests follow ``--``: none of them is read as an option of
+    pytest. None when the collection did not finish.
     """
     environment = dict(os.environ)
     # The checkout stays clean: no bytecode and no cache directory is written.
     environment["PYTHONDONTWRITEBYTECODE"] = "1"
     try:
         done = subprocess.run(
-            [sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider", *cited],
+            [sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider", "--", *cited],
             check=False,
             cwd=root,
             env=environment,
@@ -233,8 +288,11 @@ def _collect(root: Path, cited: list[str]) -> tuple[int, bytes] | None:
     return done.returncode, done.stdout
 
 
-def _cell(root: Path, document: dict[str, Any], report: dict[str, Any]) -> set[str]:
-    errors, counts, cells, cited = _cell_table(document["table"])
+def _cell(root: Path, head: str, document: dict[str, Any], report: dict[str, Any]) -> set[str]:
+    files = _regular_files(root, head)
+    if files is None:
+        return {"tree of the scanned head unreadable"}
+    errors, counts, cells, cited = _cell_table(document["table"], files)
     report.update(cells=cells, cited_tests=len(cited), counts=counts, rows=len(document["table"]))
     if errors:
         return errors
@@ -298,9 +356,15 @@ def _path(root: Path, document: dict[str, Any], head: str, report: dict[str, Any
     removed = _change_set(root, document["base"], head, "--diff-filter=D")
     if change_set is None or removed is None or not set(removed) <= set(change_set):
         return {"change set unreadable"}
+    files = _regular_files(root, head)
+    if files is None:
+        return {"tree of the scanned head unreadable"}
     table = document["table"]
     sentences = document["files_without_rows"]
-    rows: dict[str, set[str]] = {}
+    # For each file its functions, each with the first row that names it. A file
+    # and a function of the table are texts of the source: an error names them
+    # by that row unless Git gives the file.
+    rows: dict[str, dict[str, int]] = {}
     for index, row in enumerate(table):
         if (
             not isinstance(row, dict)
@@ -309,20 +373,23 @@ def _path(root: Path, document: dict[str, Any], head: str, report: dict[str, Any
         ):
             errors.add(f"row {index} has no file or function")
             continue
-        rows.setdefault(row["file"], set()).add(row["function"])
+        rows.setdefault(row["file"], {}).setdefault(row["function"], index)
     examined = 0
     for file, named in sorted(rows.items()):
+        if file not in files:
+            errors.add(f"row {min(named.values())} file is absent at the scanned head")
+            continue
         raw = _git(root, "cat-file", "blob", f"{head}:{file}")
         if raw is None:
-            errors.add(f"row file is absent at the scanned head: {file}")
+            errors.add(f"row file unreadable at the scanned head: {file}")
             continue
         found = _functions(raw)
         if found is None:
             errors.add(f"row file does not parse: {file}")
             continue
         examined += len(found)
-        errors |= {f"function without a row: {file}::{name}" for name in set(found) - named}
-        errors |= {f"row without a function: {file}::{name}" for name in named - set(found)}
+        errors |= {f"function without a row: {file}::{name}" for name in set(found) - set(named)}
+        errors |= {f"row {index} function is not in its file" for name, index in named.items() if name not in found}
         if file in sentences:
             errors.add(f"file has rows and a sentence: {file}")
     for path in change_set:
@@ -330,11 +397,11 @@ def _path(root: Path, document: dict[str, Any], head: str, report: dict[str, Any
             errors.add(f"change set holds a state file: {path}")
         if path not in rows and path not in sentences:
             errors.add(f"file without a row or a sentence: {path}")
-    for path, sentence in sentences.items():
+    for position, (path, sentence) in enumerate(sentences.items()):
         if path not in change_set:
-            errors.add(f"sentence for a path outside the change set: {path}")
+            errors.add(f"sentence {position} is for a path outside the change set")
         if not _is_sentence(sentence):
-            errors.add(f"sentence is not a sentence: {path}")
+            errors.add(f"sentence {position} is not a sentence")
     # The input record of the scanned commit: every file of the change set
     # present at that commit, except the manifest and the archive, and the
     # tree of the normative inputs. Every path is counted once: an input, an
@@ -398,7 +465,7 @@ def produce(kind: str, root: Path, expected_head: str) -> dict[str, Any]:
     report["decision"] = DECISIONS[kind]
     report["scanned_head"] = head
     if not errors and document is not None and head is not None:
-        errors |= _cell(root, document, report) if kind == "cell" else _path(root, document, head, report)
+        errors |= _cell(root, head, document, report) if kind == "cell" else _path(root, document, head, report)
     report["errors"] = sorted(errors)
     report["status"] = "PASS" if not errors else "FAIL"
     return report
