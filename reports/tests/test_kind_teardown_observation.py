@@ -1655,6 +1655,114 @@ class Rem0066GuardAdmission(unittest.TestCase):
                 self.assertEqual(current_guard_failures(overrides), {CURRENT_PROOF})
 
 
+def _count_only_normalisation(path, text):
+    """The normalisation by counts alone. A moved fragment does not change its result."""
+    for old, _new, count in REM0066_SUBSTITUTIONS[path]:
+        assert text.count(old) == count, path
+    for old, new, count in REM0066_SUBSTITUTIONS[path]:
+        text = text.replace(old, new, count)
+    return text
+
+
+def _line_starts(text, excluded):
+    """Offsets of the line starts that lie in none of the excluded spans."""
+    starts = [0] + [index + 1 for index, character in enumerate(text) if character == '\n']
+    return [start for start in starts if start < len(text) and all(not first <= start < last for first, last in excluded)]
+
+
+def rem0066_relocations(path, text):
+    """Every admitted fragment moved elsewhere, with the bytes of the baseline unchanged.
+
+    An inserted fragment is cut and put back at another line start. A rewritten
+    line is exchanged with a line that still has the baseline text. Each result
+    normalises by counts to the bytes of the baseline: only its place differs.
+    """
+    spans = []
+    for old, _new, _count in REM0066_SUBSTITUTIONS[path]:
+        start = text.find(old)
+        while start >= 0:
+            spans.append((start, start + len(old)))
+            start = text.find(old, start + len(old))
+    moved = []
+    for index, (old, new, _count) in enumerate(REM0066_SUBSTITUTIONS[path]):
+        first = text.find(old)
+        if new == '':
+            without = text[:first] + text[first + len(old):]
+            shift = len(old)
+            free = [(a - shift if a > first else a, b - shift if b > first else b) for a, b in spans if a != first]
+            candidates = [start for start in _line_starts(without, free) if start != first]
+            for label, target in (('to the start', candidates[1]), ('to the end', candidates[-1])):
+                moved.append(('fragment %d %s' % (index, label), without[:target] + old + without[target:]))
+            continue
+        other = text.find(new)
+        while other >= 0 and any(a <= other < b or a < other + len(new) <= b for a, b in spans):
+            other = text.find(new, other + 1)
+        if other < 0:
+            continue
+        low, high = sorted(((first, old, new), (other, new, old)))
+        moved.append(('fragment %d exchanged' % index, text[:low[0]] + low[2] + text[low[0] + len(low[1]):high[0]] + high[2] + text[high[0] + len(high[1]):]))
+    return moved
+
+
+class Rem0066GuardPosition(unittest.TestCase):
+    """REM-0066-GUARD-ADMISSION (2026-11-15), option 1: every other difference of bytes fails.
+
+    A fragment of the admitted delta that moves inside its workflow changes the
+    bytes of the file. The counts stay the same and the normalised text is still
+    the baseline, so the place of each fragment is part of the proof.
+    """
+
+    def test_every_fragment_stands_at_its_declared_offsets(self):
+        root = Path(__file__).resolve().parents[2]
+        self.assertEqual(sorted(REM0066_OFFSETS), sorted(REM0066_SUBSTITUTIONS))
+        total = 0
+        for path, substitutions in REM0066_SUBSTITUTIONS.items():
+            text = (root / path).read_text()
+            self.assertEqual(len(substitutions), len(REM0066_OFFSETS[path]), path)
+            for (old, _new, count), places in zip(substitutions, REM0066_OFFSETS[path], strict=True):
+                self.assertEqual(count, len(places), path)
+                self.assertEqual(places, fragment_offsets(text, old), path)
+                self.assertEqual(sorted(set(places)), list(places), path)
+                total += len(places)
+        self.assertEqual(27 + 28 + 35, total)
+
+    def test_a_moved_fragment_fails_the_guard(self):
+        root = Path(__file__).resolve().parents[2]
+        cases = 0
+        for path in REM0066_WORKFLOWS:
+            text = (root / path).read_text()
+            relocations = rem0066_relocations(path, text)
+            self.assertGreaterEqual(len(relocations), 8, path)
+            for label, moved in relocations:
+                with self.subTest(path=path, change=label):
+                    cases += 1
+                    self.assertNotEqual(moved, text)
+                    self.assertEqual(len(moved), len(text))
+                    # The counts and the normalised bytes do not see the move.
+                    self.assertEqual(baseline_text(path), _count_only_normalisation(path, moved))
+                    self.assertEqual(current_guard_failures({path: moved}), {CURRENT_PROOF})
+        self.assertEqual(REM0066_RELOCATIONS, cases)
+
+    def test_the_classify_job_moved_before_the_aggregator_fails_the_guard(self):
+        root = Path(__file__).resolve().parents[2]
+        for path, job in (
+            ('.github/workflows/ocor-rccad.yml', '  rccad-methodology:\n'),
+            ('.github/workflows/ocor-delivery-activation.yml', '  delivery-activation:\n'),
+            ('.github/workflows/ocor-validation-closure.yml', '  validation-closure:\n'),
+        ):
+            with self.subTest(path=path):
+                text = (root / path).read_text()
+                self.assertEqual(1, text.count(job), path)
+                moved = text.replace(REM0066_CLASSIFY_JOB, '', 1).replace(job, REM0066_CLASSIFY_JOB + job, 1)
+                self.assertNotEqual(moved, text)
+                self.assertEqual(baseline_text(path), _count_only_normalisation(path, moved))
+                self.assertEqual(current_guard_failures({path: moved}), {CURRENT_PROOF})
+        self.assertEqual(current_guard_failures({}), set())
+
+
+REM0066_RELOCATIONS = 30
+
+
 class Rem0068GuardAdmission(unittest.TestCase):
     """OCOR-DEV-REM-0068-GUARD-ADMISSION (2026-11-27), option 1: the exact tooling drift-step
     block is admitted in the current proof and normalised to the single baseline line. The
