@@ -76,8 +76,10 @@ CELL_REPORT_KEYS = frozenset(
 )
 PATH_REPORT_KEYS = frozenset(
     {
+        "absent_paths",
         "change_set_files",
         "commit",
+        "cycle_data_files",
         "decision",
         "errors",
         "files_with_rows",
@@ -110,6 +112,30 @@ ROUTE_KEYS = frozenset({"kind", "head", "probe_base", "probe_base_files", "pull_
 PULL_KEYS = frozenset({"number", "head", "changed_files", "observed_route", "runs"})
 RUN_KEYS = frozenset({"id", "workflow", "conclusion", "duration_seconds", "jobs"})
 JOB_KEYS = frozenset({"name", "conclusion"})
+# The route proofs. The probe base differs from the qualifying commit in the
+# three workflows that select the route and in the workflow guard test. One
+# pull request changes a file of the closed state-only list, one a code file.
+PROBE_BASE_FILES = (
+    ".github/workflows/ocor-delivery-activation.yml",
+    ".github/workflows/ocor-rccad.yml",
+    ".github/workflows/ocor-validation-closure.yml",
+    "reports/tests/test_kind_teardown_observation.py",
+)
+ROUTE_WORKFLOWS = (
+    "OCOR RCCAD methodology gates",
+    "OCOR autonomous delivery controls",
+    "OCOR governance and validation closure",
+)
+ROUTE_JOB = "classify-ci-route"
+STATE_ONLY_FILES = frozenset(
+    {
+        "reports/development/EXECUTION_STATE.json",
+        "reports/development/ITERATION_LOG.md",
+        "reports/development/MODEL_HANDOFF.json",
+        "reports/development/TERMINAL_BLOCKED_REPORT.json",
+    }
+)
+JOB_CONCLUSIONS = ("success", "skipped")
 _HEX = "0123456789abcdef"
 PASS = {"code": None, "status": "PASS"}
 NOT_READY = {"code": None, "status": "NOT_READY"}
@@ -228,6 +254,13 @@ def is_count(value: Any) -> TypeGuard[int]:
 
 def is_text(value: Any) -> TypeGuard[str]:
     return isinstance(value, str) and bool(value.strip())
+
+
+def is_ascending_texts(value: Any) -> TypeGuard[list[str]]:
+    """A list of texts in ascending order, each once."""
+    if not isinstance(value, list) or not all(is_text(item) for item in value):
+        return False
+    return all(value[index] < value[index + 1] for index in range(len(value) - 1))
 
 
 def _refuse_constant(token: str) -> Any:
@@ -367,6 +400,8 @@ def _scan_report(kind: str, raw: bytes, commit: str) -> None:
                 is_hex(value, 40 if key == "inputs_tree" else 64)
                 for key, value in inputs.items()
             )
+            and is_ascending_texts(blob["absent_paths"])
+            and is_count(blob["cycle_data_files"])
         )
     if not typed:
         raise Refusal("ARTEFACT_KIND_MISMATCH")
@@ -378,9 +413,25 @@ def _scan_report(kind: str, raw: bytes, commit: str) -> None:
         raise Refusal("ARTEFACT_RESULT_NOT_PASS")
     if kind == "cell_scan" and blob["collect_exit"] != 0:
         raise Refusal("ARTEFACT_RESULT_NOT_PASS")
-    if kind == "path_scan" and ("inputs_tree" not in blob["inputs"] or len(blob["inputs"]) < 2):
-        # The input record of the qualifying commit names the tree and a file.
+    if kind == "path_scan" and not _record_adds_up(blob):
         raise Refusal("ARTEFACT_RESULT_NOT_PASS")
+
+
+def _record_adds_up(blob: dict[str, Any]) -> bool:
+    """The input record names the tree and a file, and it counts every path once.
+
+    A path of the change set is an input, an absent path or one of the two
+    cycle data files. The manifest is never an input.
+    """
+    inputs = blob["inputs"]
+    if "inputs_tree" not in inputs or len(inputs) < 2:
+        return False
+    files = len(inputs) - 1
+    absent = blob["absent_paths"]
+    cycle = blob["cycle_data_files"]
+    if cycle > 2 or MANIFEST_REL in inputs or any(path in inputs for path in absent):
+        return False
+    return bool(blob["change_set_files"] == files + len(absent) + cycle)
 
 
 def _gate(raw: bytes, commit: str) -> None:
@@ -517,12 +568,52 @@ def _routes(raw: bytes, commit: str) -> None:
         raise Refusal("ARTEFACT_KIND_MISMATCH")
     if blob["head"] != commit:
         raise Refusal("ARTEFACT_SUBJECT_MISMATCH")
-    # One pull request on each route, each run concluded with success.
-    routes = sorted(pull["observed_route"] for pull in pulls)
-    numbers = {pull["number"] for pull in pulls}
-    succeeded = all(run["conclusion"] == "success" for pull in pulls for run in pull["runs"])
-    if routes != ["full", "state_only"] or len(numbers) != 2 or not succeeded:
+    if not (_probe_is_shown(blob, commit) and all(_runs_are_shown(pull["runs"]) for pull in pulls)):
         raise Refusal("ARTEFACT_RESULT_NOT_PASS")
+
+
+def _probe_is_shown(blob: dict[str, Any], commit: str) -> bool:
+    """Two pull requests on the probe base: one state-only file, one code file."""
+    pulls = blob["pull_requests"]
+    files = blob["probe_base_files"]
+    if len(files) != len(PROBE_BASE_FILES) or set(files) != set(PROBE_BASE_FILES):
+        return False
+    if len(pulls) != 2 or pulls[0]["number"] == pulls[1]["number"]:
+        return False
+    # Four different commits: the qualifying one, the probe base and the two heads.
+    if len({commit, blob["probe_base"], pulls[0]["head"], pulls[1]["head"]}) != 4:
+        return False
+    changed: dict[str, list[str]] = {}
+    for pull in pulls:
+        changed[pull["observed_route"]] = pull["changed_files"]
+    if set(changed) != {"state_only", "full"}:
+        return False
+    fast, complete = changed["state_only"], changed["full"]
+    if len(fast) != 1 or fast[0] not in STATE_ONLY_FILES:
+        return False
+    if len(complete) != 1 or not complete[0].endswith(".py"):
+        return False
+    identifiers = [run["id"] for pull in pulls for run in pull["runs"]]
+    return len(identifiers) == len(set(identifiers))
+
+
+def _runs_are_shown(runs: list[dict[str, Any]]) -> bool:
+    """A run of each route workflow, each run a success with a job that ran."""
+    workflows = [run["workflow"] for run in runs]
+    if len(workflows) != len(set(workflows)) or any(name not in workflows for name in ROUTE_WORKFLOWS):
+        return False
+    for run in runs:
+        conclusions = [job["conclusion"] for job in run["jobs"]]
+        if run["conclusion"] != "success" or "success" not in conclusions:
+            return False
+        if any(conclusion not in JOB_CONCLUSIONS for conclusion in conclusions):
+            return False
+        classified = any(
+            job["name"] == ROUTE_JOB and job["conclusion"] == "success" for job in run["jobs"]
+        )
+        if run["workflow"] in ROUTE_WORKFLOWS and not classified:
+            return False
+    return True
 
 
 def _campaign(name: str, raw: bytes, commit: str) -> None:

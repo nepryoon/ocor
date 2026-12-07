@@ -82,6 +82,25 @@ def _is_sentence(value: Any) -> bool:
     return isinstance(value, str) and len(value) >= 40 and "." in value
 
 
+def _is_test_id(value: Any) -> bool:
+    """``path.py::function`` or ``path.py::Class::function``, without blanks."""
+    if not isinstance(value, str):
+        return False
+    parts = value.split("::")
+    if len(parts) not in (2, 3) or not parts[0].endswith(".py"):
+        return False
+    return all(part and part.strip() == part for part in parts)
+
+
+def _names_a_class(value: str) -> bool:
+    """``FIXED: <class> (<members>)``: the class and its members hold a letter or a digit."""
+    named, opened, rest = value[len("FIXED:") :].partition("(")
+    members, closed, _ = rest.partition(")")
+    if not opened or not closed:
+        return False
+    return any(map(str.isalnum, named)) and any(map(str.isalnum, members))
+
+
 def _source_error(document: dict[str, Any] | None) -> str | None:
     """The reason the self-check source cannot be used, or None."""
     helper = _helper()
@@ -169,7 +188,7 @@ def _cell_table(table: list[Any]) -> tuple[set[str], dict[str, int], int, list[s
             errors.add(f"row {index} has no tests")
             tests = []
         for test in tests:
-            if not isinstance(test, str) or "::" not in test:
+            if not _is_test_id(test):
                 errors.add(f"row {index} test is not path::function: {test!r}")
             else:
                 cited.add(test)
@@ -191,15 +210,18 @@ def _cell_table(table: list[Any]) -> tuple[set[str], dict[str, int], int, list[s
             counts[kind] += 1
             if kind == "N/A" and not _is_sentence(value):
                 errors.add(f"row {index} {name} N/A without a sentence")
-            if kind == "FIXED" and "(" not in value:
+            if kind == "FIXED" and not _names_a_class(value):
                 errors.add(f"row {index} {name} FIXED does not name a class")
             if row.get("rereads_stored_data") is True and name in REREAD_KEYS and kind == "N/A":
                 errors.add(f"row {index} {name} is N/A on a reread path")
     return errors, counts, cells, sorted(cited)
 
 
-def _collect(root: Path, cited: list[str]) -> int | None:
-    """Exit code of pytest --collect-only on the cited tests, or None when it did not finish."""
+def _collect(root: Path, cited: list[str]) -> tuple[int, bytes] | None:
+    """Exit code and stdout of pytest --collect-only on the cited tests.
+
+    None when the collection did not finish.
+    """
     environment = dict(os.environ)
     # The checkout stays clean: no bytecode and no cache directory is written.
     environment["PYTHONDONTWRITEBYTECODE"] = "1"
@@ -214,7 +236,7 @@ def _collect(root: Path, cited: list[str]) -> int | None:
         )
     except (OSError, ValueError, subprocess.SubprocessError):
         return None
-    return done.returncode
+    return done.returncode, done.stdout
 
 
 def _cell(root: Path, document: dict[str, Any], report: dict[str, Any]) -> set[str]:
@@ -222,12 +244,23 @@ def _cell(root: Path, document: dict[str, Any], report: dict[str, Any]) -> set[s
     report.update(cells=cells, cited_tests=len(cited), counts=counts, rows=len(document["table"]))
     if errors:
         return errors
-    code = _collect(root, cited)
-    report["collect_exit"] = code
-    if code is None:
+    collected = _collect(root, cited)
+    if collected is None:
         errors.add("pytest collect did not complete")
-    elif code != 0:
+        return errors
+    code, listed = collected
+    report["collect_exit"] = code
+    if code != 0:
         errors.add(f"pytest collect failed with exit {code}")
+        return errors
+    # A class and a module are collected, and they are not one test: every
+    # cited id must be a line of the list pytest prints.
+    try:
+        lines = set(listed.decode("utf-8").split("\n"))
+    except UnicodeDecodeError:
+        errors.add("pytest collect output unreadable")
+        return errors
+    errors |= {f"cited test is not one collected test: {test}" for test in cited if test not in lines}
     return errors
 
 
@@ -250,9 +283,12 @@ def _functions(raw: bytes) -> list[str] | None:
     return found
 
 
-def _change_set(root: Path, base: str, head: str) -> list[str] | None:
-    """Paths that differ between base and head. A rename is a deletion and an addition."""
-    listed = _git(root, "diff", "--name-only", "--no-renames", "-z", base, head)
+def _change_set(root: Path, base: str, head: str, *selection: str) -> list[str] | None:
+    """Paths that differ between base and head. A rename is a deletion and an addition.
+
+    With ``--diff-filter=D`` as the selection, only the paths head does not hold.
+    """
+    listed = _git(root, "diff", "--name-only", "--no-renames", "-z", *selection, base, head)
     if listed is None:
         return None
     try:
@@ -265,7 +301,8 @@ def _path(root: Path, document: dict[str, Any], head: str, report: dict[str, Any
     helper = _helper()
     errors: set[str] = set()
     change_set = _change_set(root, document["base"], head)
-    if change_set is None:
+    removed = _change_set(root, document["base"], head, "--diff-filter=D")
+    if change_set is None or removed is None or not set(removed) <= set(change_set):
         return {"change set unreadable"}
     table = document["table"]
     sentences = document["files_without_rows"]
@@ -306,13 +343,20 @@ def _path(root: Path, document: dict[str, Any], head: str, report: dict[str, Any
             errors.add(f"sentence is not a sentence: {path}")
     # The input record of the scanned commit: every file of the change set
     # present at that commit, except the manifest and the archive, and the
-    # tree of the normative inputs.
+    # tree of the normative inputs. Every path is counted once: an input, an
+    # absent path or cycle data. A file the commit holds is never left out.
     inputs: dict[str, str] = {}
+    cycle_data = 0
     for path in change_set:
+        if path in removed:
+            continue
         if path in (MANIFEST_REL, ARCHIVE_REL):
+            cycle_data += 1
             continue
         raw = _git(root, "cat-file", "blob", f"{head}:{path}")
-        if raw is not None:
+        if raw is None:
+            errors.add(f"input unreadable at the scanned head: {path}")
+        else:
             inputs[path] = hashlib.sha256(raw).hexdigest()
     tree = _git(root, "rev-parse", "--verify", f"{head}:inputs")
     tree_text = tree.decode("ascii", "replace").strip() if tree is not None else ""
@@ -321,7 +365,9 @@ def _path(root: Path, document: dict[str, Any], head: str, report: dict[str, Any
     else:
         errors.add("inputs tree unresolved")
     report.update(
+        absent_paths=sorted(removed),
         change_set_files=len(change_set),
+        cycle_data_files=cycle_data,
         files_with_rows=len(rows),
         files_without_rows=len(sentences),
         functions_examined=examined,
@@ -345,8 +391,10 @@ def produce(kind: str, root: Path, expected_head: str) -> dict[str, Any]:
         }
     else:
         report = {
+            "absent_paths": [],
             "change_set_files": 0,
             "commit": head,
+            "cycle_data_files": 0,
             "files_with_rows": 0,
             "files_without_rows": 0,
             "functions_examined": 0,

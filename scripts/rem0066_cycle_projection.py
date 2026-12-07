@@ -124,36 +124,59 @@ def manifest_shape(document: Any) -> bool:
             return False
         if any(key.endswith("_sha256") and not helper.is_digest(value) for key, value in step.items()):
             return False
-        entries = step.get("attachments", [])
-        if not isinstance(entries, list):
+        if "attachments" in step and not _campaign_attachments(step["attachments"]):
             return False
-        for entry in entries:
-            if not (
-                isinstance(entry, dict)
-                and set(entry) == {"lane", "name", "sha256"}
-                and helper.is_count(entry["lane"])
-                and helper.is_text(entry["name"])
-                and helper.is_digest(entry["sha256"])
-            ):
-                return False
     return True
+
+
+def _campaign_attachments(entries: Any) -> bool:
+    """True when the list is the 21 files of a campaign, each once, and no other."""
+    helper = _helper()
+    if not isinstance(entries, list) or len(entries) != len(helper.REQUIRED_ATTACHMENTS):
+        return False
+    listed: set[tuple[int, str]] = set()
+    for entry in entries:
+        if not (
+            isinstance(entry, dict)
+            and set(entry) == {"lane", "name", "sha256"}
+            and helper.is_count(entry["lane"])
+            and helper.is_text(entry["name"])
+            and helper.is_digest(entry["sha256"])
+        ):
+            return False
+        listed.add((entry["lane"], entry["name"]))
+    return listed == helper.REQUIRED_ATTACHMENTS
+
+
+def same_json(one: Any, two: Any) -> bool:
+    """Equality of two decoded JSON values that keeps the types apart.
+
+    Python reads ``True == 1`` and ``1 == 1.0`` as equal. The canonical text
+    writes them as ``true``, ``1`` and ``1.0``, so the three stay different.
+    The values come from the strict decoder: no number is NaN or infinite.
+    """
+    return _canonical_text(one) == _canonical_text(two)
+
+
+def _canonical_text(value: Any) -> str:
+    return json.dumps(value, sort_keys=True, ensure_ascii=True, allow_nan=False)
 
 
 def legal_transition(previous: dict[str, Any], current: dict[str, Any]) -> bool:
     """Rebind: every step null. Advance: same commit and cycle, steps only gained."""
-    if previous == current:
+    if same_json(previous, current):
         return False
     if all(current.get(name) is None for name in STEP_FORM):
         return True
-    if previous.get("qualifying_commit") != current.get("qualifying_commit"):
+    if not same_json(previous.get("qualifying_commit"), current.get("qualifying_commit")):
         return False
-    if previous.get("cycle_id") != current.get("cycle_id"):
+    if not same_json(previous.get("cycle_id"), current.get("cycle_id")):
         return False
     gained = False
     for name in STEP_FORM:
         before, after = previous.get(name), current.get(name)
         if before is not None:
-            if after != before:
+            if not same_json(after, before):
                 return False
         elif after is not None:
             gained = True
@@ -194,13 +217,13 @@ def _parent_failures(
     if isinstance(before, str) or not isinstance(before.get("history"), list) or "current" not in before:
         return ["parent unreadable"]
     earlier = before["history"]
-    if history[: len(earlier)] != earlier:
+    if not same_json(history[: len(earlier)], earlier):
         return ["history prefix differs from the parent"]
-    if current == before["current"]:
+    if same_json(current, before["current"]):
         if len(history) != len(earlier):
             return ["history changed without a new manifest"]
         return []
-    if len(history) <= len(earlier) or history[len(earlier)] != before["current"]:
+    if len(history) <= len(earlier) or not same_json(history[len(earlier)], before["current"]):
         return ["superseded manifest not appended"]
     return []
 
@@ -219,7 +242,7 @@ def projection_failures(root: Path, parent: str | None = None) -> list[str]:
     if set(archive) != {"current", "history"}:
         failures.append("archive keys")
     current = archive.get("current")
-    if current != manifest:
+    if not same_json(current, manifest):
         failures.append("current differs from the manifest")
     history = archive.get("history")
     if not isinstance(history, list) or len(history) < 2:
@@ -237,7 +260,8 @@ def projection_failures(root: Path, parent: str | None = None) -> list[str]:
     if photographed != PHOTOGRAPH:
         failures.append("photograph")
     sequence = [*history[1:], current]
-    if any(not manifest_shape(item) for item in sequence):
+    # The form is checked on the manifest file too, not only on its copy.
+    if any(not manifest_shape(item) for item in (*sequence, manifest)):
         failures.append("manifest shape")
     if any(
         not legal_transition(one, two) for one, two in zip(sequence, sequence[1:], strict=False)
