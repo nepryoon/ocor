@@ -3199,6 +3199,49 @@ class NamedRecordAlignmentTests(unittest.TestCase):
                     self.assertEqual(("FAIL", {}), (status, heads))
                     self.assertEqual({"UNREADABLE_JSON"}, {item["code"] for item in findings})
 
+    def test_a_listing_of_git_that_is_cut_or_holds_an_empty_name_is_an_enumeration_error(self) -> None:
+        """The listing of a commit is a list of Git separated by NUL: it is read whole or not at all."""
+        gate = _load_gate()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _alignment_tree(root, archive=None, selector=True)
+            commit = _committed(root)
+            real = subprocess.run
+            listed = real(["git", "ls-tree", "-r", "-z", "--name-only", commit], cwd=root, capture_output=True, check=True).stdout
+            self.assertTrue(listed.endswith(b"\0"))
+            wanted = sorted(name.decode() for name in listed[:-1].split(b"\0") if name.startswith(b"reports/evidence/"))
+            self.assertEqual(5, len(wanted))
+
+            def answering(stdout: bytes) -> object:
+                def run(command: list[str], **options: object) -> object:
+                    if command[:2] == ["git", "ls-tree"] and "-r" in command:
+                        return subprocess.CompletedProcess(command, 0, stdout=stdout, stderr=b"")
+                    return real(command, **options)  # type: ignore[call-overload]
+
+                return run
+
+            store = gate.Store(root, commit)  # type: ignore[attr-defined]
+            self.assertEqual((wanted, []), (store.files("reports/evidence"), store.enumeration_errors))
+            with mock.patch.object(subprocess, "run", answering(b"")):
+                empty = gate.Store(root, commit)  # type: ignore[attr-defined]
+                self.assertEqual(([], []), (empty.files("reports/evidence"), empty.enumeration_errors))
+            refused = {
+                "without the final NUL": listed[:-1],
+                "one more NUL at the end": listed + b"\0",
+                "a NUL at the start": b"\0" + listed,
+                "an empty name in the middle": listed.replace(b"\0", b"\0\0", 1),
+                "a lone NUL": b"\0",
+                "one name without NUL": b"reports/evidence/G0/OCOR-DEV-0005.pinned.json",
+            }
+            for label, stdout in refused.items():
+                with self.subTest(listing=label), mock.patch.object(subprocess, "run", answering(stdout)):
+                    cut = gate.Store(root, commit)  # type: ignore[attr-defined]
+                    self.assertEqual([], cut.files("reports/evidence"))
+                    self.assertEqual(["reports/evidence"], cut.enumeration_errors)
+                    status, findings, heads = gate.evaluate(gate.Store(root, commit), "E2", ALIGN_GRAPH_REL, None)  # type: ignore[attr-defined]
+                    self.assertEqual(("FAIL", {}), (status, heads))
+                    self.assertIn("UNREADABLE_JSON", {item["code"] for item in findings})
+
     def test_a_git_that_does_not_answer_never_passes_a_record(self) -> None:
         gate = _load_gate()
         with tempfile.TemporaryDirectory() as tmp:
