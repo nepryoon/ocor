@@ -2460,13 +2460,8 @@ class ScannerBehaviourTests(unittest.TestCase):
         self.assertEqual([], mismatches)
 
     def test_command_lines_match_the_oracle_on_every_class(self) -> None:
-        """One run of each command line for each class of input."""
-        selected = [
-            case
-            for index, case in enumerate(class_cases())
-            if case.kind != "roles" or "-manifest" in case.name or index % 5 == 0
-        ]
-        self.assertGreaterEqual(len(selected), 250)
+        """One run of each command line for each class of input: every class, none left out."""
+        selected = class_cases()
         mismatches: list[str] = []
         with tempfile.TemporaryDirectory() as tmp:
             for index, case in enumerate(selected):
@@ -3767,6 +3762,16 @@ def _projection_cli(root: Path, parent: str | None = None, *, joined: bool = Fal
     return done.returncode, payload
 
 
+def _projection_command(root: Path, parent: str | None = None) -> list[str]:
+    """The failures the command reports. Its exit code and its status are those the failures ask."""
+    code, payload = _projection_cli(root, parent)
+    failures = sorted(set(payload["failures"]))
+    wanted = (0, "PASS") if not failures else (1, "FAIL")
+    if (code, payload["status"]) != wanted:
+        return [f"exit {code} and status {payload['status']} with the failures {failures}"]
+    return failures
+
+
 def _projection_helper(module: Any, root: Path, parent: str | None = None) -> list[str]:
     try:
         failures = module.projection_failures(root, parent)
@@ -4123,6 +4128,7 @@ class ProjectionTests(unittest.TestCase):
                 fixture.write(root, fixture.tail(length))
                 self.assertEqual([], projection_oracle(root), length)
                 self.assertEqual([], _projection_helper(module, root), length)
+                self.assertEqual([], _projection_command(root), length)
             self.assertEqual((0, {"failures": [], "status": "PASS"}), _projection_cli(root))
 
     def test_each_projection_rule_has_its_own_failure(self) -> None:
@@ -4304,6 +4310,7 @@ class ProjectionTests(unittest.TestCase):
                 with self.subTest(relative=relative, index=index):
                     self.assertEqual(failures, projection_oracle(root))
                     self.assertEqual(failures, _projection_helper(module, root))
+                    self.assertEqual(failures, _projection_command(root))
 
     def test_removing_the_photograph_or_the_transition_rule_changes_the_result(self) -> None:
         fixture = ProjectionFixture()
@@ -4527,6 +4534,7 @@ class ProjectionTests(unittest.TestCase):
                     self.assertEqual(code, seal_receipt_code(root, step, manifest["review"]))
                     self.assertEqual(["verification receipt"], projection_oracle(root))
                     self.assertEqual(["verification receipt"], _projection_helper(module, root))
+                    self.assertEqual(["verification receipt"], _projection_command(root))
             # The review receipt the same manifest cites: the seal reads the barred providers from it.
             review = manifest["review"]
             reviewed = Path(ARTEFACT_DIR) / f"{review['receipt_sha256']}.json"
@@ -4592,6 +4600,7 @@ class ProjectionTests(unittest.TestCase):
                     failures = ["transition"] if code is None else ["transition", "verification receipt"]
                     self.assertEqual(failures, projection_oracle(root))
                     self.assertEqual(failures, _projection_helper(module, root))
+                    self.assertEqual(failures, _projection_command(root))
             # The review step itself: of another form it names no receipt.
             for index, (label, other_step) in enumerate(
                 (
@@ -4611,6 +4620,7 @@ class ProjectionTests(unittest.TestCase):
                     failures = projection_oracle(root)
                     self.assertIn("verification receipt", failures)
                     self.assertEqual(failures, _projection_helper(module, root))
+                    self.assertEqual(failures, _projection_command(root))
             # The step itself: a digest that names no file, another verdict digest, a step of another form.
             steps = (
                 ("receipt digest that names no file", dict(step, receipt_sha256="/home/example/receipt.json"), ["manifest shape", "verification receipt"]),
@@ -4626,6 +4636,7 @@ class ProjectionTests(unittest.TestCase):
                 with self.subTest(step=label):
                     self.assertEqual(failures, projection_oracle(root))
                     self.assertEqual(failures, _projection_helper(module, root))
+                    self.assertEqual(failures, _projection_command(root))
             # The seal comes last: no verification on a manifest that lacks another step.
             for length, missing, reviewed_already in (
                 (15, "roles_scan", True),
@@ -4644,6 +4655,7 @@ class ProjectionTests(unittest.TestCase):
                     unread = [] if reviewed_already else ["verification receipt"]
                     self.assertEqual(["manifest shape", "transition", *unread], projection_oracle(root))
                     self.assertEqual(["manifest shape", "transition", *unread], _projection_helper(module, root))
+                    self.assertEqual(["manifest shape", "transition", *unread], _projection_command(root))
                     self.assertEqual(["manifest shape", *unread], projection_oracle(root, transitions=False))
             # Without the rule the receipt of another verdict passes.
             root = Path(tmp) / "probe"
