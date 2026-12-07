@@ -3389,7 +3389,65 @@ def manifest_shape(document: Any) -> bool:
         # The 21 files of a campaign, each once, and no other.
         if len(listed) != len(REQUIRED_ATTACHMENTS) or set(listed) != REQUIRED_ATTACHMENTS:
             return False
+    # The seal comes last: a verification stands only on a manifest with every other step.
+    if document.get("verification") is not None and any(
+        document.get(name) is None for name in STEP_KEYS if name != "verification"
+    ):
+        return False
     return True
+
+
+SEVERITIES = frozenset({"critical", "high", "medium", "low"})
+
+
+def seal_receipt_code(root: Path, step: Any) -> str | None:
+    """The code that refuses the receipt a verification step cites, or None.
+
+    Option F1: the receipt has ``kind`` ``verification_receipt``, ``head_sha``
+    equal to ``verified_head``, the id and the sha256 of the verdict, the
+    verifier, the result and the findings by severity. The order is the one
+    of every cited file: presence, digest, kind, subject, result.
+    """
+    if not isinstance(step, dict) or set(step) != STEP_KEYS["verification"]:
+        return "ARTEFACT_ABSENT"
+    cited, head = step["receipt_sha256"], step["verified_head"]
+    if not _is_hex(cited, 64):
+        return "ARTEFACT_ABSENT"
+    path = root / ARTEFACT_DIR / f"{cited}.json"
+    try:
+        info = os.lstat(path)
+        if not stat.S_ISREG(info.st_mode) or info.st_size > CEILING:
+            return "ARTEFACT_ABSENT"
+        raw = path.read_bytes()
+    except OSError:
+        return "ARTEFACT_ABSENT"
+    if sha256(raw) != cited:
+        return "ARTEFACT_DIGEST_MISMATCH"
+    blob = _object(raw)
+    if blob is None or set(blob) != VERIFICATION_KEYS or blob["kind"] != "verification_receipt":
+        return "ARTEFACT_KIND_MISMATCH"
+    verifier, findings = blob["verifier"], blob["findings"]
+    typed = (
+        isinstance(blob["head_sha"], str)
+        and _text(blob["verdict_id"])
+        and _is_hex(blob["verdict_sha256"], 64)
+        and isinstance(verifier, dict)
+        and set(verifier) == {"agent", "model", "provider"}
+        and all(_text(item) for item in verifier.values())
+        and isinstance(blob["result"], str)
+        and isinstance(findings, dict)
+        and set(findings) == SEVERITIES
+        and all(_count(item) for item in findings.values())
+    )
+    if not typed:
+        return "ARTEFACT_KIND_MISMATCH"
+    if not _is_hex(head, 40) or blob["head_sha"] != head or head[:12] not in blob["verdict_id"]:
+        return "ARTEFACT_SUBJECT_MISMATCH"
+    if blob["verdict_sha256"] != step["verdict_sha256"]:
+        return "OUTCOME_MISMATCH"
+    if blob["result"] != "GO_FOR_EVIDENCE_SEAL":
+        return "ARTEFACT_RESULT_NOT_PASS"
+    return None
 
 
 def same_json(one: Any, two: Any) -> bool:
@@ -3443,6 +3501,7 @@ def projection_oracle(
     *,
     photograph: bool = True,
     transitions: bool = True,
+    seal: bool = True,
 ) -> list[str]:
     manifest = _plain(root, MANIFEST_REL)
     if manifest is _UNREADABLE:
@@ -3473,6 +3532,10 @@ def projection_oracle(
         failures.add("manifest shape")
     if transitions and any(not legal_transition(one, two) for one, two in zip(sequence, sequence[1:], strict=False)):
         failures.add("transition")
+    # The seal: the receipt the verification cites is the receipt of that verdict.
+    sealed = manifest.get("verification")
+    if seal and isinstance(sealed, dict) and seal_receipt_code(root, sealed) is not None:
+        failures.add("verification receipt")
     if parent is not None:
         # The parent is a commit. A tree, a path of the index or a text Git reads otherwise is not.
         named = _git_bytes(root, "rev-parse", "--verify", "--quiet", "--end-of-options", f"{parent}^{{commit}}")
@@ -3493,6 +3556,13 @@ def projection_oracle(
                 failures.add("history changed without a new manifest")
         elif len(history) <= len(earlier) or not same_json(history[len(earlier)], before["current"]):
             failures.add("superseded manifest not appended")
+        # S is the child of V: a verification that is new here names the parent commit.
+        previous = before["current"]
+        was_sealed = isinstance(previous, dict) and previous.get("verification") is not None
+        now = current.get("verification")
+        if seal and now is not None and not was_sealed:
+            if not isinstance(now, dict) or now.get("verified_head") != commit:
+                failures.add("verified head is not the parent")
     return sorted(failures)
 
 
@@ -3506,13 +3576,34 @@ def cycle_chain(commit: str) -> list[dict[str, Any]]:
         chain.append(json.loads(canonical(world.manifest)))
     world.manifest["roles_scan"] = {"scanned_head": commit, "stdout_sha256": "5" * 64}
     chain.append(json.loads(canonical(world.manifest)))
-    world.manifest["verification"] = {
-        "receipt_sha256": "6" * 64,
-        "verdict_sha256": "9" * 64,
-        "verified_head": "4" * 40,
-    }
-    chain.append(json.loads(canonical(world.manifest)))
+    chain.append(sealed(chain[-1], VERIFIED))
     return chain
+
+
+# The verified citation of the fixtures that have no repository, and the
+# receipts the fixtures cite, by their sha256.
+VERIFIED = "4" * 40
+SEAL_RECEIPTS: dict[str, bytes] = {}
+
+
+def sealed(manifest: dict[str, Any], head: str, raw: bytes | None = None, **changes: Any) -> dict[str, Any]:
+    """The manifest with the verification of ``head``. Its receipt is kept in SEAL_RECEIPTS.
+
+    ``changes`` alter the receipt before it is written. ``raw`` gives the
+    bytes of the receipt as they are.
+    """
+    receipt = verification_receipt(head, **changes)
+    for key in [name for name, value in receipt.items() if value is _DROP]:
+        del receipt[key]
+    body = canonical(receipt) if raw is None else raw
+    SEAL_RECEIPTS[sha256(body)] = body
+    document: dict[str, Any] = json.loads(canonical(manifest))
+    document["verification"] = {
+        "receipt_sha256": sha256(body),
+        "verdict_sha256": "9" * 64,
+        "verified_head": head,
+    }
+    return document
 
 
 class ProjectionFixture:
@@ -3541,6 +3632,10 @@ class ProjectionFixture:
         (root / MANIFEST_REL).parent.mkdir(parents=True, exist_ok=True)
         (root / MANIFEST_REL).write_bytes(canonical(tail[-1] if manifest is None else manifest))
         (root / HISTORICAL_REL).write_bytes(canonical(archive))
+        # The receipt of every seal of the fixtures is deposited. A test removes or alters it.
+        (root / ARTEFACT_DIR).mkdir(parents=True, exist_ok=True)
+        for digest, body in SEAL_RECEIPTS.items():
+            (root / ARTEFACT_DIR / f"{digest}.json").write_bytes(body)
 
 
 def _projection_cli(root: Path, parent: str | None = None, *, joined: bool = False) -> tuple[int, Any]:
@@ -3642,6 +3737,10 @@ class ProjectionTests(unittest.TestCase):
             self.assertEqual(cited, sha256(raw), name)
             subject = step["verified_head"] if name == "verification" else commit
             self.assertEqual(subject, strict_json(raw)[field], name)
+            if name == "verification":
+                # The seal: kind, subject, verdict and result of the receipt, not only its digest.
+                self.assertIsNone(seal_receipt_code(ROOT, step))
+                self.assertTrue(all(manifest.get(other) is not None for other in STEP_KEYS))
             if name in DECISIONS:
                 blob = strict_json(raw)
                 self.assertEqual("PASS", blob["status"], name)
@@ -3919,6 +4018,202 @@ class ProjectionTests(unittest.TestCase):
                 ["history prefix differs from the parent", "manifest shape", "transition"],
             )
 
+    def test_the_seal_cites_the_receipt_of_its_verdict(self) -> None:
+        """Option F1, paragraph ``verification``: the receipt is read, not only named."""
+        fixture = ProjectionFixture()
+        module = _load("rem0066_cycle_projection_seal", PROJECTION)
+        helper = _load("rem0066_current_cycle_seal", HELPER)
+        complete = fixture.tail(16)
+        self.assertTrue(all(complete[-1][name] is not None for name in STEP_KEYS if name != "verification"))
+        self.assertIsNone(complete[-1].get("verification"))
+        good = verification_receipt(VERIFIED)
+        receipts: list[tuple[str, dict[str, Any], str | None]] = [
+            ("the receipt of the verdict", {}, None),
+            ("findings of every severity", {"findings": {"critical": 0, "high": 0, "low": 4, "medium": 2}}, None),
+            ("kind of a review receipt", {"kind": "review_receipt"}, "ARTEFACT_KIND_MISMATCH"),
+            ("kind in another case", {"kind": "Verification_Receipt"}, "ARTEFACT_KIND_MISMATCH"),
+            ("no kind", {"kind": _DROP}, "ARTEFACT_KIND_MISMATCH"),
+            ("one more key", {"note": "x"}, "ARTEFACT_KIND_MISMATCH"),
+            ("no result", {"result": _DROP}, "ARTEFACT_KIND_MISMATCH"),
+            ("result that is a boolean", {"result": True}, "ARTEFACT_KIND_MISMATCH"),
+            ("head that is a number", {"head_sha": 4}, "ARTEFACT_KIND_MISMATCH"),
+            ("verdict id blank", {"verdict_id": " "}, "ARTEFACT_KIND_MISMATCH"),
+            ("verdict id that is a number", {"verdict_id": 7}, "ARTEFACT_KIND_MISMATCH"),
+            ("verdict digest too short", {"verdict_sha256": "9" * 63}, "ARTEFACT_KIND_MISMATCH"),
+            ("verdict digest in upper case", {"verdict_sha256": "A" * 64}, "ARTEFACT_KIND_MISMATCH"),
+            ("verdict digest that is null", {"verdict_sha256": None}, "ARTEFACT_KIND_MISMATCH"),
+            ("verifier without a provider", {"verifier": {"agent": "Codex", "model": "default"}}, "ARTEFACT_KIND_MISMATCH"),
+            ("verifier with a blank model", {"verifier": {"agent": "Codex", "model": " ", "provider": "OpenAI"}}, "ARTEFACT_KIND_MISMATCH"),
+            ("verifier that is a text", {"verifier": "Codex"}, "ARTEFACT_KIND_MISMATCH"),
+            ("verifier with one more key", {"verifier": dict(good["verifier"], effort="xhigh")}, "ARTEFACT_KIND_MISMATCH"),
+            ("findings by another scale", {"findings": {"advisory": 0, "blocking": 0}}, "ARTEFACT_KIND_MISMATCH"),
+            ("findings without a severity", {"findings": {"critical": 0, "high": 0, "medium": 0}}, "ARTEFACT_KIND_MISMATCH"),
+            ("findings with a negative count", {"findings": dict(good["findings"], low=-1)}, "ARTEFACT_KIND_MISMATCH"),
+            ("findings with a boolean count", {"findings": dict(good["findings"], high=False)}, "ARTEFACT_KIND_MISMATCH"),
+            ("findings with a real count", {"findings": dict(good["findings"], medium=1.0)}, "ARTEFACT_KIND_MISMATCH"),
+            ("findings that are a list", {"findings": []}, "ARTEFACT_KIND_MISMATCH"),
+            ("head of another commit", {"head_sha": OLD}, "ARTEFACT_SUBJECT_MISMATCH"),
+            ("head of the qualifying commit", {"head_sha": SECOND_Q}, "ARTEFACT_SUBJECT_MISMATCH"),
+            ("head in upper case", {"head_sha": VERIFIED[:39] + "A"}, "ARTEFACT_SUBJECT_MISMATCH"),
+            ("empty head", {"head_sha": ""}, "ARTEFACT_SUBJECT_MISMATCH"),
+            ("verdict id of another head", {"verdict_id": f"OCOR-DEV-REM-0066-{OLD[:12]}-0"}, "ARTEFACT_SUBJECT_MISMATCH"),
+            ("verdict id with eleven characters of the head", {"verdict_id": f"OCOR-DEV-REM-0066-{VERIFIED[:11]}-0"}, "ARTEFACT_SUBJECT_MISMATCH"),
+            ("digest of another verdict", {"verdict_sha256": "8" * 64}, "OUTCOME_MISMATCH"),
+            ("result NO_GO", {"result": "NO_GO"}, "ARTEFACT_RESULT_NOT_PASS"),
+            ("result of a verifier that did not conclude", {"result": "VERIFIER_ERROR"}, "ARTEFACT_RESULT_NOT_PASS"),
+            ("result in lower case", {"result": "go_for_evidence_seal"}, "ARTEFACT_RESULT_NOT_PASS"),
+            ("empty result", {"result": ""}, "ARTEFACT_RESULT_NOT_PASS"),
+        ]
+        bodies: list[tuple[str, bytes, str]] = [
+            ("receipt that is not JSON", b"{", "ARTEFACT_KIND_MISMATCH"),
+            ("receipt that is a list", b"[]", "ARTEFACT_KIND_MISMATCH"),
+            ("receipt with NaN", canonical(good).replace(b'"low": 0', b'"low": NaN'), "ARTEFACT_KIND_MISMATCH"),
+            ("receipt with a repeated key", canonical(good).replace(b'"kind"', b'"kind": "verification_receipt", "kind"', 1), "ARTEFACT_KIND_MISMATCH"),
+            ("receipt that is not UTF-8", b"\xff", "ARTEFACT_KIND_MISMATCH"),
+            ("empty receipt", b"", "ARTEFACT_KIND_MISMATCH"),
+        ]
+        cases: list[tuple[str, dict[str, Any], str | None]] = []
+        for label, changes, code in receipts:
+            cases.append((label, sealed(complete[-1], VERIFIED, **changes), code))
+        for label, body, code in bodies:
+            cases.append((label, sealed(complete[-1], VERIFIED, raw=body), code))
+        seen: dict[str | None, int] = {}
+        with tempfile.TemporaryDirectory() as tmp:
+            for index, (label, manifest, code) in enumerate(cases):
+                root = Path(tmp) / str(index)
+                fixture.write(root, [*complete, manifest])
+                with self.subTest(receipt=label):
+                    step = manifest["verification"]
+                    self.assertEqual(code, seal_receipt_code(root, step))
+                    failures = [] if code is None else ["verification receipt"]
+                    self.assertEqual(failures, projection_oracle(root))
+                    self.assertEqual(failures, _projection_helper(module, root))
+                    code_of_the_command, payload = _projection_cli(root)
+                    self.assertEqual((0 if code is None else 1, failures), (code_of_the_command, payload["failures"]))
+                    # The reader the projection check calls gives the code of the oracle.
+                    self.assertEqual(code, helper.verification_refusal(root, step))
+                    seen[code] = seen.get(code, 0) + 1
+            self.assertEqual(
+                {None: 2, "ARTEFACT_KIND_MISMATCH": 28, "ARTEFACT_SUBJECT_MISMATCH": 6, "OUTCOME_MISMATCH": 1, "ARTEFACT_RESULT_NOT_PASS": 4},
+                seen,
+            )
+            # The file of the receipt: absent, of other bytes, a link, a directory, above the ceiling.
+            manifest = sealed(complete[-1], VERIFIED)
+            step = manifest["verification"]
+            target = Path(ARTEFACT_DIR) / f"{step['receipt_sha256']}.json"
+
+            def absent(root: Path) -> None:
+                (root / target).unlink()
+
+            def other_bytes(root: Path) -> None:
+                (root / target).write_bytes(canonical(verification_receipt(VERIFIED, result="NO_GO")))
+
+            def link(root: Path) -> None:
+                copy = root / "copy.json"
+                copy.write_bytes((root / target).read_bytes())
+                (root / target).unlink()
+                (root / target).symlink_to(copy)
+
+            def directory(root: Path) -> None:
+                (root / target).unlink()
+                (root / target).mkdir()
+
+            def too_large(root: Path) -> None:
+                (root / target).write_bytes(b" " * (CEILING + 1))
+
+            files = (
+                ("absent", absent, "ARTEFACT_ABSENT"),
+                ("other bytes", other_bytes, "ARTEFACT_DIGEST_MISMATCH"),
+                ("a link", link, "ARTEFACT_ABSENT"),
+                ("a directory", directory, "ARTEFACT_ABSENT"),
+                ("above the ceiling", too_large, "ARTEFACT_ABSENT"),
+            )
+            for label, change, code in files:
+                root = Path(tmp) / f"file-{label}"
+                fixture.write(root, [*complete, manifest])
+                change(root)
+                with self.subTest(file=label):
+                    self.assertEqual(code, seal_receipt_code(root, step))
+                    self.assertEqual(["verification receipt"], projection_oracle(root))
+                    self.assertEqual(["verification receipt"], _projection_helper(module, root))
+                    self.assertEqual(code, helper.verification_refusal(root, step))
+            # The step itself: a digest that names no file, another verdict digest, a step of another form.
+            steps = (
+                ("receipt digest that names no file", dict(step, receipt_sha256="/home/example/receipt.json"), ["manifest shape", "verification receipt"]),
+                ("verdict digest other than the receipt", dict(step, verdict_sha256="8" * 64), ["verification receipt"]),
+                ("verified head other than the receipt", dict(step, verified_head=OLD), ["verification receipt"]),
+                ("verified head that is not a commit", dict(step, verified_head="HEAD"), ["manifest shape", "verification receipt"]),
+                ("step with one more key", dict(step, note="x"), ["manifest shape", "verification receipt"]),
+                ("step that is a text", "sealed", ["manifest shape"]),
+            )
+            for label, changed, failures in steps:
+                root = Path(tmp) / f"step-{label}"
+                fixture.write(root, [*complete, dict(manifest, verification=changed)])
+                with self.subTest(step=label):
+                    self.assertEqual(failures, projection_oracle(root))
+                    self.assertEqual(failures, _projection_helper(module, root))
+            # The seal comes last: no verification on a manifest that lacks another step.
+            for length, missing in ((15, "roles_scan"), (14, "distinct_check"), (10, "pre_campaign_gate"), (9, "cell_scan")):
+                early = fixture.tail(length)
+                root = Path(tmp) / f"early-{length}"
+                fixture.write(root, [*early, sealed(early[-1], VERIFIED)])
+                with self.subTest(seal_without=missing):
+                    self.assertIsNone(early[-1][missing])
+                    self.assertEqual(["manifest shape"], projection_oracle(root))
+                    self.assertEqual(["manifest shape"], _projection_helper(module, root))
+            # Without the rule the receipt of another verdict passes.
+            root = Path(tmp) / "probe"
+            fixture.write(root, [*complete, sealed(complete[-1], VERIFIED, result="NO_GO")])
+            self.assertEqual(["verification receipt"], projection_oracle(root))
+            self.assertEqual([], projection_oracle(root, seal=False))
+
+    def test_the_seal_names_its_parent(self) -> None:
+        """Order V then S: the verified head of a new verification is the parent commit."""
+        fixture = ProjectionFixture()
+        module = _load("rem0066_cycle_projection_seal_parent", PROJECTION)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _git(root, "init", "-q")
+            _git(root, "config", "user.email", "ocor-test@example.com")
+            _git(root, "config", "user.name", "ocor test")
+            fixture.write(root, fixture.tail(15))
+            _git(root, "add", "-A")
+            _git(root, "commit", "-q", "-m", "distinct check")
+            earlier = _git(root, "rev-parse", "HEAD").stdout.strip()
+            complete = fixture.tail(16)
+            fixture.write(root, complete)
+            _git(root, "add", "-A")
+            _git(root, "commit", "-q", "-m", "roles scan: the verified citation")
+            verified = _git(root, "rev-parse", "HEAD").stdout.strip()
+
+            def expect(label: str, parent: str, failures: list[str]) -> None:
+                with self.subTest(label=label):
+                    self.assertEqual(failures, projection_oracle(root, parent))
+                    self.assertEqual(failures, _projection_helper(module, root, parent))
+                    code, payload = _projection_cli(root, parent)
+                    self.assertEqual(failures, sorted(set(payload["failures"])))
+                    self.assertEqual(0 if not failures else 1, code)
+
+            fixture.write(root, [*complete, sealed(complete[-1], verified)])
+            expect("seal on the verified citation", "HEAD", [])
+            expect("seal on the verified citation by its id", verified, [])
+            expect("seal checked against the grandparent", earlier, ["verified head is not the parent"])
+            fixture.write(root, [*complete, sealed(complete[-1], earlier)])
+            expect("seal that names the grandparent", "HEAD", ["verified head is not the parent"])
+            fixture.write(root, [*complete, sealed(complete[-1], VERIFIED)])
+            expect("seal that names a commit of another history", "HEAD", ["verified head is not the parent"])
+            fixture.write(root, [*complete, sealed(complete[-1], verified, result="NO_GO")])
+            expect("seal on the parent with the receipt of a NO_GO", "HEAD", ["verification receipt"])
+            # Without the rule a seal that names another commit passes.
+            fixture.write(root, [*complete, sealed(complete[-1], earlier)])
+            self.assertEqual([], projection_oracle(root, "HEAD", seal=False))
+            # After S the verification is in the parent too: nothing is new, nothing is asked again.
+            fixture.write(root, [*complete, sealed(complete[-1], verified)])
+            _git(root, "add", "-A")
+            _git(root, "commit", "-q", "-m", "seal")
+            expect("replay of the seal", "HEAD", [])
+            expect("seal against its parent after the commit", verified, [])
+
     def test_parent_that_reads_as_an_option_is_never_an_option_of_git(self) -> None:
         """The parent is a revision. A text that begins with a dash stays a revision that does not exist."""
         fixture = ProjectionFixture()
@@ -3951,15 +4246,12 @@ def _empty_commit(root: Path) -> str:
     return _git(root, "commit-tree", tree, "-m", "empty").stdout.strip()
 
 
-ARCHIVE_REL = "reports/assurance/OCOR-DEV-REM-0066-RCCAD/OCOR-DEV-REM-0066.json"
-
-
 class ArchivedRouteProofTests(unittest.TestCase):
     """The jobs of the two archived proofs show the route each was observed on."""
 
     def test_archived_jobs_show_their_route_and_not_the_other(self) -> None:
         helper = _load("rem0066_current_cycle_archived_proofs", HELPER)
-        archive = json.loads((ROOT / ARCHIVE_REL).read_text(encoding="utf-8"))
+        archive = json.loads((ROOT / HISTORICAL_REL).read_text(encoding="utf-8"))
         proofs = archive["history"][0]["ci_state_fast_proofs"]
         commit = "a" * 40
         recorded: dict[str, dict[str, list[dict[str, Any]]]] = {}
