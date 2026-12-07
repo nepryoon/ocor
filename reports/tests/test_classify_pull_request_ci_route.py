@@ -2435,6 +2435,46 @@ def _physical_count(raw: bytes) -> int:
     return sum(1 for line in raw.split(b"\n") if pattern.match(line))
 
 
+def _numbered_entry(line: str) -> tuple[str, str, str, str] | None:
+    """Letter, digits, closing mark and rest of a numbered entry at the start of a line, read character by character."""
+    position = 1 if line[:1] in "ABCDEFGHIJKLMNOPQRSTUVWXYZ" and line[:1] != "" else 0
+    end = position
+    while end < len(line) and line[end] in "0123456789":
+        end += 1
+    if end == position or end >= len(line) or line[end] not in ".)":
+        return None
+    rest = line[end + 1 :]
+    if rest and rest[0] not in " \t":
+        return None
+    return line[:position], line[position:end], line[end], rest
+
+
+def section_reference(lines: list[str]) -> bool:
+    """True when the lines of one options section are the options 1 to n and no other numbered entry.
+
+    An option is ``<n>. **<title>** <text>`` with one or two digits and a
+    title that holds a letter or a digit. The title runs to the last ``**``.
+    """
+    numbers: list[int] = []
+    for line in lines:
+        entry = _numbered_entry(line)
+        if entry is None:
+            continue
+        letter, digits, mark, rest = entry
+        if letter or len(digits) > 2 or mark != "." or not rest.startswith(" **"):
+            return False
+        inside = rest[3:]
+        closing = inside.rfind("**")
+        if closing <= 0 or not any(character.isalnum() for character in inside[:closing]):
+            return False
+        numbers.append(int(digits))
+    return bool(numbers) and numbers == list(range(1, len(numbers) + 1))
+
+
+FORMAT_SECTIONS = 13 + 13**2 + 13**3 + 13**4
+FORMAT_SECTIONS_ACCEPTED = 219
+
+
 class DecisionRequestLineTests(unittest.TestCase):
     """DR-FORMATO-OPZIONI point 2: the options are the lines the prescribed grep counts."""
 
@@ -2531,6 +2571,116 @@ class DecisionRequestLineTests(unittest.TestCase):
                 self.assertEqual(counted, len(section), body)
                 with_fence += "```\n" in chosen
         self.assertEqual((7371, 137, 34), (documents, accepted, with_fence))
+
+    def test_the_title_of_an_option_holds_a_letter_or_a_digit(self) -> None:
+        """DR-FORMATO-OPZIONI points 1 and 2: ``1. **Titolo.** testo``. Blanks are no title."""
+        blank_titles = {
+            "three spaces": "   ",
+            "one space": " ",
+            "tab": "\t",
+            "no-break space": " ",
+            "ideographic space": "　",
+            "zero width space": "​",
+            "full stop": ".",
+            "dash": "—",
+            "asterisk": "*",
+            "punctuation and spaces": " . - ",
+        }
+        titles = {"word": "Titolo.", "digit": "7.", "letter that is not ASCII": "è.", "one letter": "a"}
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for label, title in titles.items():
+                with self.subTest(title=label):
+                    body = _VALID_DIRECT.replace("**Titolo.**", f"**{title}**")
+                    self.assertEqual(("ok", 1), self._reason(root, body))
+            for label, title in blank_titles.items():
+                with self.subTest(blank_title=label, place="the only option"):
+                    body = _VALID_DIRECT.replace("**Titolo.**", f"**{title}**")
+                    self.assertEqual(("plain_list", 1), self._reason(root, body))
+                with self.subTest(blank_title=label, place="after an option"):
+                    body = _VALID_DIRECT.replace("1. **Titolo.** testo\n", f"1. **Titolo.** testo\n2. **{title}** testo\n")
+                    self.assertEqual(("plain_list", 2), self._reason(root, body))
+                with self.subTest(blank_title=label, place="before an option"):
+                    body = _VALID_DIRECT.replace("1. **Titolo.** testo\n", f"1. **{title}** testo\n2. **Titolo.** testo\n")
+                    self.assertEqual(("plain_list", 2), self._reason(root, body))
+                with self.subTest(blank_title=label, place="under a question"):
+                    body = f"# Decision\n\n### Opzioni del quesito A\n\nA1. **{title}** testo\n\n## Raccomandazione\n"
+                    self.assertEqual(("plain_list", 1), self._reason(root, body))
+
+    def test_no_other_numbered_list_stands_in_the_options_section(self) -> None:
+        """A numbered entry of the section that is not an option, with any number of digits."""
+        entries = {
+            "three digits": "100. Voce semplice",
+            "three digits and a title": "100. **Titolo.** testo",
+            "four digits": "1000. Voce",
+            "nine digits": "123456789. Voce",
+            "leading zeros": "007. Voce",
+            "letter and three digits": "A100. Voce",
+            "closing parenthesis": "2) Voce",
+            "parenthesis and three digits": "100) Voce",
+            "tab after the label": "2.\tVoce",
+            "label alone": "2.",
+            "label and one space": "2. ",
+            "one digit, plain": "2. Voce semplice",
+            "two digits, plain": "10. Voce semplice",
+        }
+        texts = {
+            "decimal number": "1.5 metri",
+            "no blank after the label": "2.Voce",
+            "label after a letter that is not capital": "v2. Voce",
+            "indented entry": "   100. Voce di un elenco interno",
+            "minus sign": "-1. Voce",
+            "digit that is not ASCII": "１. Voce",
+            "label inside the line": "vedi 100. Voce",
+        }
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for label, line in entries.items():
+                counted = 1 + bool(re.match(_GREP_PATTERN, line))
+                with self.subTest(entry=label, place="after the option"):
+                    body = _VALID_DIRECT.replace("1. **Titolo.** testo\n", f"1. **Titolo.** testo\n{line}\n")
+                    self.assertEqual(("plain_list", counted), self._reason(root, body))
+                with self.subTest(entry=label, place="before the option"):
+                    body = _VALID_DIRECT.replace("1. **Titolo.** testo\n", f"{line}\n1. **Titolo.** testo\n")
+                    self.assertEqual(("plain_list", counted), self._reason(root, body))
+                with self.subTest(entry=label, place="outside the section"):
+                    # Before the heading and after the next title the entry is text, unless the grep counts it.
+                    body = _VALID_DIRECT.replace("# Decision\n", f"# Decision\n\n{line}\n") + f"\n{line}\n"
+                    wanted = "ok" if counted == 1 else "option_outside_heading"
+                    self.assertEqual((wanted, 1 + 2 * (counted - 1)), self._reason(root, body))
+            for label, line in texts.items():
+                with self.subTest(text=label):
+                    body = _VALID_DIRECT.replace("1. **Titolo.** testo\n", f"1. **Titolo.** testo\n{line}\n")
+                    self.assertEqual(("ok", 1), self._reason(root, body))
+
+    def test_ok_is_the_reference_on_generated_sections(self) -> None:
+        """SELF-CHECK-ORACOLO (2026-11-14): every sequence of the line classes against a reference written on the characters."""
+        module = _load(FORMAT, "validate_decision_request_format_sections")
+        pieces = (
+            "1. **Uno.** testo",
+            "2. **Due.** testo",
+            "3. **Tre.** testo",
+            "1. **   ** testo",
+            "2. **.** testo",
+            "100. Voce",
+            "100. **Cento.** testo",
+            "2) Voce",
+            "2. Voce",
+            "2.",
+            "1.5 metri",
+            "testo",
+            "",
+        )
+        documents = 0
+        accepted = 0
+        for size in (1, 2, 3, 4):
+            for chosen in itertools.product(pieces, repeat=size):
+                documents += 1
+                body = "# Decision\n\n## Opzioni\n\n" + "\n".join(chosen) + "\n\n## Raccomandazione\n"
+                wanted = section_reference(list(chosen))
+                self.assertEqual(wanted, module.validate_text(body) == "ok", body)
+                accepted += wanted
+        self.assertEqual((FORMAT_SECTIONS, FORMAT_SECTIONS_ACCEPTED), (documents, accepted))
 
     def test_a_counted_line_inside_a_fence_is_not_an_option(self) -> None:
         """The prescribed grep counts every line of the file. A line inside a fence is not an option."""
