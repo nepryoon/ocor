@@ -54,7 +54,7 @@ Stdout is the JSON text with an indent of 2, sorted keys and a final newline.
 | Kind | Keys of the report |
 | --- | --- |
 | `cell` | `cells`, `cited_tests`, `collect_exit`, `counts` (`PASS`, `FIXED`, `N/A`), `decision`, `errors`, `kind`, `rows`, `scanned_head`, `status` |
-| `path` | `change_set_files`, `commit`, `decision`, `errors`, `files_with_rows`, `files_without_rows`, `functions_examined`, `inputs`, `kind`, `rows`, `scanned_head`, `status` |
+| `path` | `absent_paths`, `change_set_files`, `commit`, `cycle_data_files`, `decision`, `errors`, `files_with_rows`, `files_without_rows`, `functions_examined`, `inputs`, `kind`, `rows`, `scanned_head`, `status` |
 
 A source that is unreadable, or that has other keys than the four, a `base`
 that is not 40 hexadecimal characters, an empty `table`, a `files_without_rows`
@@ -70,6 +70,20 @@ table has no error, and it writes nothing in ROOT.
 | --- | --- |
 | `cell` | Six checks per row. An N/A cell gives one sentence. A FIXED cell names the class. A row that rereads stored data has no N/A for strict decoding, types before conversions or finite numbers. Every cited test is `path::function` and is collected by `pytest --collect-only` in ROOT. |
 | `path` | The change set is `git diff --name-only base SHA`. In every file that has rows, each function has a row and each row a function. Every file of the change set has rows or a sentence. The change set holds none of the three state files nor `TERMINAL_BLOCKED_REPORT.json`. The report also carries `commit` (SHA), `inputs` (sha256 at SHA of every file of the change set present at SHA, except the manifest and the archive) and `inputs_tree`. |
+
+A FIXED cell has the form `FIXED: <class> (<members>)`. The class and the
+members each hold a letter or a digit. A cited test is `path.py::function` or
+`path.py::Class::function`, without blanks, and is one of the tests
+`pytest --collect-only -q` lists in ROOT. A class and a module are collected
+and are not a test: `cited test is not one collected test`.
+
+Every path of the change set is counted once in the `path` report. `inputs`
+holds the files SHA holds. `absent_paths` lists, in ascending order, the paths
+SHA does not hold: the files removed since `base`. `cycle_data_files` is the
+number, from 0 to 2, of the manifest and the archive that are in the change
+set and that SHA holds. A file SHA holds whose bytes Git does not give is the
+error `input unreadable at the scanned head`. It is never left out of the
+record.
 
 The change set is read with `--no-renames -z`: a rename is a deletion and an
 addition, and a name is never quoted. A file with rows has no sentence. A
@@ -182,6 +196,14 @@ The projection check fixes the two history elements of the photograph. The
 files of the artefact directory are fixed by
 `reports/tests/test_evidence_input_drift.py`.
 
+Two JSON values are equal when their canonical texts are equal. A boolean, an
+integer and a real are three different values: `true` is not `1` and `1.0` is
+not `1`. This holds for `current` against the manifest, for two consecutive
+manifests and for the history against the parent. The form is checked on the
+manifest file too, not only on its copy in the archive. In a campaign step
+`attachments` is exactly the 21 entries of the table above: another lane,
+another name, a missing entry and an entry listed twice are `manifest shape`.
+
 ## Consumers
 
 `python scripts/rem0066_scan_cell.py --root ROOT --manifest REL`
@@ -225,10 +247,10 @@ the kind: `ARTEFACT_KIND_MISMATCH`.
 
 | Kind | Required form | `ARTEFACT_RESULT_NOT_PASS` when |
 | --- | --- | --- |
-| Scan report | Exactly the keys of the producer report, with their types. `kind` and `decision` are those of the step. | `status` is not `PASS`, `errors` is not empty, `collect_exit` is not 0, or `inputs` lacks `inputs_tree` or a file. |
+| Scan report | Exactly the keys of the producer report, with their types. `kind` and `decision` are those of the step. `absent_paths` is a list of texts in ascending order, each once. `cycle_data_files` is a count. | `status` is not `PASS`, `errors` is not empty, `collect_exit` is not 0, `inputs` lacks `inputs_tree` or a file, or the record does not add up to the change set: `cycle_data_files` is above 2, the manifest is among the `inputs`, a path is both an input and absent, or the files of `inputs`, the `absent_paths` and `cycle_data_files` together are not `change_set_files`. |
 | Gate raw | `head`, `status`, `failed_steps` (a list), `steps` (a non-empty list of objects with `name` and `status`). | `status` is not `PASS`, `failed_steps` is not empty, or a step is not `PASS`. |
 | Review receipt | Exactly the keys of the receipt, with their types. | The reviewer provider is an implementer provider, or the excluded providers lack an implementer provider. Providers are compared without case and outer spaces. |
-| Route proofs | Exactly the keys of the descriptor, with their types. | There are not two pull requests of different numbers, one observed on `state_only` and one on `full`, or a run did not conclude with `success`. |
+| Route proofs | Exactly the keys of the descriptor, with their types. | There are not two pull requests of different numbers, one observed on `state_only` and one on `full`, or a run did not conclude with `success`, or one of the rules of «Receipts and proofs» on the probe base, the changed files, the heads, the workflows and the jobs does not hold. |
 | Campaign result | `head`, `status`, `mode`, `lanes_admitted`, `lanes_run`, `selection_scope`, `qualifying_scope`, `counts` (`tests`, `skipped`, `errors`, `failures`), `union` (`collected`, `executed`, `missing`, `duplicated`, `unexpected`), `teardown` (objects with `lane` and `status`). `full_campaign` asks `FULL_SUITE` and `true`. `distinct_check` asks `EXPLICIT_NON_QUALIFYING` and `false`. | `status` is not `PASS`, `mode` is not `FOUR_LANE` with four lanes admitted and run, a test is skipped, in error or failed, no test ran, the union has a missing, duplicated or unexpected test or does not equal the collection, or the teardown is not `PASS` for lanes 1 to 4. |
 
 A scan report of another commit in `scanned_head` or in `commit` is
@@ -313,6 +335,18 @@ request has `number`, `head`, `changed_files`, `observed_route` and `runs`. A
 run has `id`, `workflow`, `conclusion`, `duration_seconds` and `jobs`. A job
 has `name` and `conclusion`.
 
+The roles scanner checks the descriptor against the proof it describes. Each
+rule that does not hold is `ARTEFACT_RESULT_NOT_PASS`.
+
+| Subject | Rule |
+| --- | --- |
+| Probe base | `probe_base_files` is the three workflows `ocor-delivery-activation.yml`, `ocor-rccad.yml` and `ocor-validation-closure.yml` of `.github/workflows` and `reports/tests/test_kind_teardown_observation.py`, each once, in any order, and no other file. `probe_base` is not Q. |
+| Heads | The heads of the two pull requests differ from each other, from Q and from `probe_base`. |
+| State-only pull request | Observed on `state_only`. `changed_files` is one file, and it is one of the three state files or `TERMINAL_BLOCKED_REPORT.json`. A decision request is not used for the proof. |
+| Code pull request | Observed on `full`. `changed_files` is one file whose name ends with `.py`. |
+| Runs | No run id is listed twice. A pull request lists a workflow once. Each pull request has a run of each of the workflows `OCOR RCCAD methodology gates`, `OCOR autonomous delivery controls` and `OCOR governance and validation closure`. It may list runs of other workflows. |
+| Jobs | Every job concluded with `success` or `skipped`, and every run has a job that concluded with `success`. In the three workflows above the job `classify-ci-route` concluded with `success`. |
+
 The verification receipt has `kind` `verification_receipt`, `head_sha` (the
 verified head), the verdict id and sha256, the verifier agent, model and
 provider, the result and the number of findings by severity. The keys are
@@ -342,12 +376,31 @@ alphanumeric extension), `extension`, `absent` (no regular file), `size`,
 outcome and of the verdict cite no file. Nothing is cited when the manifest or
 the archive is not strict JSON.
 
+An attachment cites a file only in `full_campaign` and `distinct_check`, and
+only when it is an object with exactly `lane`, `name` and `sha256` whose lane
+and name are one of the 21 entries. An entry of another lane or name cites
+nothing, so its file is `not cited`.
+
+The validator takes the paths of its check `authorized planning-only diff`
+from `listed_paths` of `scripts/rem0066_cycle_projection.py`: the paths that
+differ from the base and the untracked paths, read from Git separated by NUL
+and decoded as strict UTF-8. The base is resolved as a commit first and is
+never an option of Git. When Git does not give one of the two lists the check
+is `FAIL` with the detail `path lists unreadable`.
+
 ## Perimeter between Q and V
 
 `git diff --name-status Q V` holds the manifest and the archive as modified
 and files added under `artefacts/`, and nothing else. The input check on the
 `path` report passes with a positive number of inputs equal to the oracle's.
 Each citation passes the projection check against its parent.
+
+The oracle of the input record is
+`ProjectionTests.test_cited_path_report_is_the_complete_input_record_of_its_commit`
+of `reports/tests/test_rem0066_current_cycle_manifest.py`. It reads the base
+from the self-check source of the qualifying commit, lists the tree of that
+commit and recomputes every digest from Git. The cited report must hold
+exactly that record: an input left out is a failure of the test.
 
 ## Order
 
@@ -365,9 +418,13 @@ Verification. Seal S, integration.
 uses the standard library and imports neither the producer, the scanners, the
 projection check nor the plan validator. It computes digests, cited sets and
 transitions itself. Mutation probes fail when one of these is removed: the
-digest comparison, the subject comparison, the `--outcome` check, the path
-refusal, the precedence of errors over missing steps, the photograph, the
-transition rule, the citation condition of the plan admission.
+digest comparison, the subject comparison, the comparison of the reviewed head
+with the qualifying commit, the `--outcome` check, the path refusal, the
+precedence of errors over missing steps, the photograph, the transition rule,
+the citation condition of the plan admission.
+
+The test of the repository data keeps what it asserted on a cited scan report:
+`status` is `PASS`, `errors` is empty and `decision` is the one of the step.
 
 ## Drift and state registration
 
@@ -375,7 +432,25 @@ transition rule, the citation condition of the plan admission.
 `reports/assurance/`. A string that contains `/home/` or `/tmp/` in a file
 that differs from `origin/main` is `FAIL`, except in a file of the artefact
 directory whose 64-character name is the sha256 of its bytes. The manifest,
-the archive and the self-check source hold no such string.
+the archive and the self-check source hold no such string. The keys of an
+object are strings of the file and are read like its values. A file that
+differs from `origin/main`, is not exempt and is not strict JSON is `FAIL`
+with the reason `unreadable assurance json`.
+
+The validator reads every record strictly: UTF-8, finite numbers, no lone
+surrogate, a JSON object at the root. It converts no field.
+
+| Input | Result |
+| --- | --- |
+| A record of the task that is not a strict JSON object | The selector raises `ValueError` `record unreadable`. The validator reports the finding `selection error` on the task. |
+| `record_id`, `commit`, `supersedes` or `created_at` of another type than text, or an empty `record_id` or `commit` | `ValueError` `record field is not text`. |
+| The head, or a record that names it in `supersedes`, without a `created_at` text | `ValueError` `record field is not text`. A boolean is never read as a date. |
+| Two files of the task with one identifier | `ValueError` `repeated record identifier`. The choice never depends on the order of the paths. |
+| Two files that both supersede the head with a later date | `ValueError` `more than one valid successor`. |
+| A JSON file of `reports/evidence` that is not a strict JSON object | Finding `evidence record unreadable`. |
+| A recorded hash that is not text, or `inputs` that is not an object | Finding `recorded input hash is not a string` or `inputs is not an object`. |
+| A state file that is not a strict JSON object with a list of task names | `FAIL` with `cannot read state`. |
+| Git that does not start or does not answer in time | `origin/main` does not resolve: `assurance base unavailable`. |
 
 The archived `execution_state_registration` is checked on the closed range
 `08962c3c7eaa353f76bd452d8aecaa25a962878f..63ec8cdbb195dd3be38639ff612351f787aa829f`.
@@ -406,6 +481,21 @@ applies to every path it receives. The selector is consulted only for a
 disposed head. The drift identity is the `record_id` of the chosen record
 when it is a non-empty string, else its `commit`.
 
+## Fast path and workflow guard
+
+Readings of `CI-STATO-RAPIDA (2026-11-14)`, of `DR-FORMATO-OPZIONI
+(2026-11-12)` and of option 1 of `REM-0066-GUARD-ADMISSION (2026-11-15)` that
+the code of the unit applies. Each is the more restrictive one.
+
+| Subject | Reading |
+| --- | --- |
+| Gates of the fast path | `scripts/run_state_only_ci_path.py` runs every command of `state_sync_local_gates.commands` of `reports/development/EXECUTION_STATE.json` that names a script of `scripts/`, with the interpreter and the base of the pull request. A test compares the two lists. A command of the workstation outside the repository is not run in CI. |
+| Raw diff of the classifier | A record of `git diff --raw -z --no-abbrev` has two modes among `000000`, `100644`, `100755`, `120000` and `160000`, two object ids of 40 lowercase hexadecimal characters and a status. An addition has the mode `000000` and the null id on the left and none of them on the right. A modification has neither on either side, and its two ids or its two modes differ. Any other record gives `full` with `git_error`. |
+| Git of the classifier and of the format check | A Git that does not start is read as a Git that fails: `full` with `git_error`, exit 1 with `git_error`. |
+| Lines of a decision request | A line ends at a line feed, as for the `grep` the decision prescribes. A carriage return before the line feed is not part of the line. No other character ends a line. |
+| End of the options section | `## Opzioni` ends at the next title of level 1 or 2: a line that begins, after at most three spaces, with one or two `#` not followed by a third, or a line of `=` or of `-` under a line of text. An option after that title is outside the section. |
+| Position of the admitted delta | Each fragment the workflow guard removes stands at a fixed offset of its workflow. A fragment that moved is a difference of bytes and fails the guard. |
+
 ## Readings fixed before the red tests
 
 The adopted options do not name a code or a form for every malformed input.
@@ -424,4 +514,7 @@ result that was `FAIL` becomes `PASS`.
 | Route proofs that do not show both routes | `ARTEFACT_RESULT_NOT_PASS`. |
 | Renames in the change set | Listed as a deletion and an addition, so the change set does not depend on the Git configuration. |
 | Equal consecutive manifests | Not a transition. |
+| Route proofs | The state-only proof changes one of the four state files, the code proof one `.py` file. The descriptor is read against the three workflows and the guard test by name. |
+| Input record | Every path of the change set is an input, an absent path or cycle data. The scanner refuses a record that does not add up. The scanner does not name the archive: that the two cycle data files are not inputs is checked by the oracle of the input record. |
+| FIXED cell | The class is named before the parenthesis and its members inside it. |
 | Archive in the current-head gate | The adopted text asks that both gates name one head and is silent on an archive or a drift answer that cannot be read. Each is a finding of the gate. It is never read as the head of the graph. |
