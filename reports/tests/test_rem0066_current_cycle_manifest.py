@@ -3488,11 +3488,14 @@ class ProjectionTests(unittest.TestCase):
             return
         commit = manifest["qualifying_commit"]
         blob = strict_json((ROOT / ARTEFACT_DIR / f"{step['stdout_sha256']}.json").read_bytes())
+        # The record is recomputed from the objects of the qualifying commit: they must be here.
+        self.assertIsNotNone(
+            _git_bytes(ROOT, "cat-file", "-e", f"{commit}^{{commit}}"),
+            "the qualifying commit is not in this repository",
+        )
         source = _git_bytes(ROOT, "show", f"{commit}:{SOURCE_REL}")
-        if source is None:
-            # A commit qualified before the self-check source existed has no input record.
-            self.assertNotIn("inputs", blob)
-            return
+        self.assertIsNotNone(source, "the qualifying commit holds no self-check source")
+        assert source is not None
         base = strict_json(source)["base"]
         self.assertTrue(_is_hex(base, 40))
         listed = _git_bytes(ROOT, "diff", "--name-only", "--no-renames", "-z", base, commit)
