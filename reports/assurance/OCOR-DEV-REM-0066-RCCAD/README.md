@@ -500,16 +500,18 @@ The same reading holds on entry E2, `--execution-commit SHA --record PATH`:
 the archive, the records and the drift validator are those of the tree of SHA,
 read from Git. A record the archive of SHA disposes is not the current head.
 The record the drift validator of SHA names for a disposed head is. So on one
-tree E1 and E2 name one head, and no other record passes E2.
+tree E1 and E2 name one head, and no other record passes E2. The drift
+validator of SHA runs on a temporary copy of the records the gate read from
+SHA. The working tree is not consulted.
 
 | Input | Result |
 | --- | --- |
 | No archive in the tree | The heads of the graph. |
 | Archive that is there and gives no bytes, or is not strict JSON as the gate reads it (UTF-8, finite numbers, no lone surrogate, at most 11 nested containers), or is not an object | `FAIL`, `UNREADABLE_JSON` on `UNSCOPED`, no heads. |
 | `history` that is not a list of objects, a place of rows that is not a list, a row that is not an object, an `effect` that is not a string, a disposing row whose `path` is not a non-empty string | `FAIL`, `UNREADABLE_JSON` on `UNSCOPED`, no heads. |
-| Disposed head whose task has no drift identity: the selector does not load, stops, answers with another type, or chooses a record that is not a strict JSON object with a string `record_id` or `commit` | `FAIL`, `NOT_CURRENT_HEAD` on the task, no heads. |
-| Disposed head whose drift identity is disposed too | `FAIL`, `NOT_CURRENT_HEAD` on the task, no heads. |
-| Disposed head for which the selector chooses a file that is not a record of that task the gate read from the tree, or a record whose `record_id` is not the drift identity | `FAIL`, `NOT_CURRENT_HEAD` on the task, no heads. An identity the graph does not hold is never published. |
+| Disposed head whose task has no drift head: the selector does not load, stops, answers with another type or names a path outside the tree | `FAIL`, `NOT_CURRENT_HEAD` on the task, no heads. |
+| Disposed head whose drift head is disposed too | `FAIL`, `NOT_CURRENT_HEAD` on the task, no heads. |
+| Disposed head for which the selector chooses a file that is not a record of that task the gate read from the tree, or a record without a `record_id` | `FAIL`, `NOT_CURRENT_HEAD` on the task, no heads. An identity the graph does not hold is never published. |
 | E2 on a record the archive of the commit disposes | `FAIL`, `NOT_CURRENT_HEAD` on the task. |
 | E2 on the record the drift validator of the commit names for a disposed head | `PASS`, with that record as the head. |
 | E2 with an archive of the commit that cannot be read as the archive | `FAIL`, `UNREADABLE_JSON` on `UNSCOPED`. |
@@ -517,11 +519,11 @@ tree E1 and E2 name one head, and no other record passes E2.
 
 The path of a row is compared after the lexical normalisation the gate
 applies to every path it receives. The selector is consulted only for a
-disposed head. The drift identity is the `record_id` of the chosen record
-when it is a non-empty string, else its `commit`. It replaces the disposed
-head only when the chosen file is a record of that task in the graph of the
-gate and that record has the same `record_id`: a commit alone names no head
-of the graph.
+disposed head. The drift head is the file the selector chooses. It replaces
+the disposed head only when it is a record of that task in the graph of the
+gate, it is not disposed and it has a `record_id`: that `record_id` is the
+head. The gate takes the identity from its own graph and never from the
+chosen file, so a file outside the graph and a commit alone name no head.
 
 ## Fast path and workflow guard
 
