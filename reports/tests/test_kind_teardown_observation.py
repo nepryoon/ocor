@@ -1863,11 +1863,15 @@ REM0066_PROBE_EXAMPLE = 'governed/rem0066-ci-probe-example'
 REM0066_MAIN_TRIGGER = '  pull_request:\n    branches:\n      - main\n'
 
 
+# The branch this file names when it is loaded, before any test names another one.
+REM0066_NAMED_HERE = globals().get('REM0066_PROBE_BRANCH')
+
+
 def _rem0066_candidate(path):
-    """The workflow of the qualifying commit: the file without the trigger line of a named probe branch."""
+    """The workflow of the qualifying commit: the file without the trigger line of the probe branch named here."""
     root = Path(__file__).resolve().parents[2]
     text = (root / path).read_text()
-    branch = globals().get('REM0066_PROBE_BRANCH')
+    branch = REM0066_NAMED_HERE
     if branch is not None:
         text = text.replace('      - ' + branch + '\n', '', 1)
     return text
@@ -1973,7 +1977,8 @@ class Rem0066ProbeBranch(unittest.TestCase):
 
     def test_the_workflows_carry_the_trigger_line_exactly_when_this_guard_names_a_branch(self):
         root = Path(__file__).resolve().parents[2]
-        branch = globals().get('REM0066_PROBE_BRANCH')
+        branch = REM0066_NAMED_HERE
+        self.assertIs(branch, REM0066_PROBE_BRANCH)
         for path in REM0066_WORKFLOWS:
             text = (root / path).read_text()
             self.assertEqual(0 if branch is None else 1, text.count('rem0066-ci-probe'), path)
