@@ -2603,6 +2603,112 @@ class SampleTests(unittest.TestCase):
     def test_read(self):
         assert True
 '''
+# Every class of identifier of a module: what a syntax tree shows and what pytest collects differ.
+COLLECTION_MODULE = "reports/tests/test_collection_classes.py"
+COLLECTION_CLASSES = '''import unittest
+
+import pytest
+
+
+def test_function():
+    assert True
+
+
+def helper():
+    return None
+
+
+async def test_async():
+    assert True
+
+
+@pytest.mark.parametrize("value", [1, 2])
+def test_parametrized(value):
+    assert value
+
+
+class TestPlain:
+    def test_method(self):
+        assert True
+
+    def helper(self):
+        return None
+
+
+class TestWithInit:
+    def __init__(self):
+        self.value = 1
+
+    def test_method(self):
+        assert True
+
+
+class Helper:
+    def test_method(self):
+        assert True
+
+
+class CaseTests(unittest.TestCase):
+    def test_method(self):
+        assert True
+
+    def helper(self):
+        return None
+
+
+class Mixin:
+    def test_inherited(self):
+        assert True
+
+
+class InheritingTests(Mixin, unittest.TestCase):
+    pass
+
+
+test_alias = test_function
+'''
+BROKEN_MODULE = "reports/tests/test_broken.py"
+# The literal result of each identifier cited alone: the exit code of the collection and, with
+# exit 0, whether the identifier is one collected test. None stands for a PASS report.
+COLLECTION_CASES: dict[str, tuple[int, bool | None]] = {
+    f"{COLLECTION_MODULE}::test_function": (0, True),
+    f"{COLLECTION_MODULE}::test_async": (0, True),
+    f"{COLLECTION_MODULE}::test_alias": (0, True),
+    f"{COLLECTION_MODULE}::TestPlain::test_method": (0, True),
+    f"{COLLECTION_MODULE}::CaseTests::test_method": (0, True),
+    f"{COLLECTION_MODULE}::InheritingTests::test_inherited": (0, True),
+    f"{COLLECTION_MODULE}::test_parametrized": (0, False),
+    f"{COLLECTION_MODULE}::TestPlain": (0, False),
+    f"{COLLECTION_MODULE}::CaseTests": (0, False),
+    f"{COLLECTION_MODULE}::InheritingTests": (0, False),
+    f"{COLLECTION_MODULE}::helper": (4, None),
+    f"{COLLECTION_MODULE}::test_missing": (4, None),
+    f"{COLLECTION_MODULE}::TestPlain::helper": (4, None),
+    f"{COLLECTION_MODULE}::TestPlain::test_missing": (4, None),
+    f"{COLLECTION_MODULE}::TestWithInit::test_method": (4, None),
+    f"{COLLECTION_MODULE}::Helper": (4, None),
+    f"{COLLECTION_MODULE}::Helper::test_method": (4, None),
+    f"{COLLECTION_MODULE}::CaseTests::helper": (4, None),
+    f"{COLLECTION_MODULE}::Mixin": (4, None),
+    f"{COLLECTION_MODULE}::Mixin::test_inherited": (4, None),
+    f"{COLLECTION_MODULE}::Missing::test_method": (4, None),
+    f"{COLLECTION_MODULE}::TestWithInit": (5, None),
+    f"{BROKEN_MODULE}::test_function": (4, None),
+    "scripts/sample_parser.py::load": (4, None),
+    "scripts/sample_parser.py::Reader::read": (4, None),
+}
+# Mixtures of two identifiers that change the exit code or the errors of the collection.
+COLLECTION_MIXTURES: tuple[tuple[tuple[str, str], int, tuple[str, ...]], ...] = (
+    (("test_function", "TestPlain::test_method"), 0, ()),
+    (("test_function", "test_function"), 0, ()),
+    (("test_function", "TestWithInit"), 0, ("TestWithInit",)),
+    (("TestWithInit", "test_function"), 0, ("TestWithInit",)),
+    (("test_parametrized", "CaseTests"), 0, ("CaseTests", "test_parametrized")),
+    (("test_function", "helper"), 4, ()),
+    (("helper", "test_function"), 4, ()),
+    (("TestWithInit", "helper"), 4, ()),
+    (("TestWithInit", "TestWithInit"), 5, ()),
+)
 CHECKS_REREAD = {
     "boundary_digests": "N/A: this path does not compare or emit a digest of any kind.",
     "complete_normative_records": "N/A: this path does not build a normative governance record.",
@@ -3334,6 +3440,46 @@ class ProducerTests(unittest.TestCase):
                 report = self._check("cell", head)
                 self.assertEqual(errors, report["errors"])
                 self.assertEqual("FAIL", report["status"])
+
+    def test_a_cited_test_is_what_pytest_collects_and_not_what_the_syntax_tree_shows(self) -> None:
+        """Option A1: a cited test is one test ``pytest --collect-only`` lists in ROOT."""
+        repository = self.repository
+        files = {COLLECTION_MODULE: COLLECTION_CLASSES.encode(), BROKEN_MODULE: b"def broken(:\n"}
+
+        def citing(*cited: str) -> str:
+            def change(document: dict[str, Any]) -> None:
+                # Every row cites the same tests: no other cited test is collected with them.
+                for row in document["table"]:
+                    row.update(tests=list(cited))
+                document["files_without_rows"].update({COLLECTION_MODULE: SENTENCE, BROKEN_MODULE: SENTENCE})
+
+            return repository.head(source=_changed(repository.base, change), files=files)
+
+        def wanted(code: int, others: list[str]) -> tuple[str, int, list[str]]:
+            if code != 0:
+                return "FAIL", code, [f"pytest collect failed with exit {code}"]
+            errors = [f"cited test is not one collected test: {identifier}" for identifier in sorted(others)]
+            return ("FAIL" if errors else "PASS"), 0, errors
+
+        self.assertEqual(25, len(COLLECTION_CASES))
+        self.assertEqual({(0, True): 6, (0, False): 4, (4, None): 14, (5, None): 1}, {key: list(COLLECTION_CASES.values()).count(key) for key in set(COLLECTION_CASES.values())})
+        for identifier, (code, one_test) in COLLECTION_CASES.items():
+            head = citing(identifier)
+            with self.subTest(cited=identifier):
+                report = self._check("cell", head)
+                self.assertEqual(
+                    wanted(code, [] if one_test is not False else [identifier]),
+                    (report["status"], report["collect_exit"], report["errors"]),
+                )
+        for names, code, others in COLLECTION_MIXTURES:
+            cited = [f"{COLLECTION_MODULE}::{name}" for name in names]
+            head = citing(*cited)
+            with self.subTest(mixture=names):
+                report = self._check("cell", head)
+                self.assertEqual(
+                    wanted(code, [f"{COLLECTION_MODULE}::{name}" for name in others]),
+                    (report["status"], report["collect_exit"], report["errors"]),
+                )
 
     def test_each_path_rule_has_its_own_error(self) -> None:
         repository = self.repository
