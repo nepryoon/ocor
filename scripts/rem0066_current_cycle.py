@@ -108,6 +108,13 @@ RECEIPT_KEYS = frozenset(
         "declared_exception",
     }
 )
+# The receipt of the verdict the seal cites, and the step that cites it.
+VERIFICATION_KEYS = frozenset(
+    {"kind", "head_sha", "verdict_id", "verdict_sha256", "verifier", "result", "findings"}
+)
+VERIFICATION_STEP_KEYS = frozenset({"verified_head", "verdict_sha256", "receipt_sha256"})
+SEVERITIES = frozenset({"critical", "high", "medium", "low"})
+SEAL_RESULT = "GO_FOR_EVIDENCE_SEAL"
 ROUTE_KEYS = frozenset({"kind", "head", "probe_base", "probe_base_files", "pull_requests"})
 PULL_KEYS = frozenset({"number", "head", "changed_files", "observed_route", "runs"})
 RUN_KEYS = frozenset({"id", "workflow", "conclusion", "duration_seconds", "jobs"})
@@ -536,6 +543,44 @@ def _receipt(raw: bytes, commit: str, outcome_sha256: str) -> None:
     barred = {item.strip().casefold() for item in excluded}
     if blob["reviewer"]["provider"].strip().casefold() in providers or not providers <= barred:
         raise Refusal("ARTEFACT_RESULT_NOT_PASS")
+
+
+def verification_refusal(root: Path, step: Any) -> str | None:
+    """None when the receipt a verification step cites is the receipt of that verdict.
+
+    Else the code of the first check that fails, in the order of every cited
+    file: presence, digest, kind, subject, the digest of the verdict, the
+    result. The roles scanner does not call this function: the projection
+    check does, when the manifest has a verification.
+    """
+    if not isinstance(step, dict) or set(step) != VERIFICATION_STEP_KEYS:
+        return "ARTEFACT_ABSENT"
+    try:
+        blob = _kind(_cited_bytes(root, step["receipt_sha256"], "json"))
+        if set(blob) != VERIFICATION_KEYS or blob["kind"] != "verification_receipt":
+            raise Refusal("ARTEFACT_KIND_MISMATCH")
+        findings = blob["findings"]
+        if not (
+            isinstance(blob["head_sha"], str)
+            and is_text(blob["verdict_id"])
+            and is_digest(blob["verdict_sha256"])
+            and _is_agent(blob["verifier"], frozenset({"agent", "model", "provider"}))
+            and isinstance(blob["result"], str)
+            and isinstance(findings, dict)
+            and set(findings) == SEVERITIES
+            and all(is_count(item) for item in findings.values())
+        ):
+            raise Refusal("ARTEFACT_KIND_MISMATCH")
+        head = step["verified_head"]
+        if not is_commit(head) or blob["head_sha"] != head or head[:12] not in blob["verdict_id"]:
+            raise Refusal("ARTEFACT_SUBJECT_MISMATCH")
+        if blob["verdict_sha256"] != step["verdict_sha256"]:
+            raise Refusal("OUTCOME_MISMATCH")
+        if blob["result"] != SEAL_RESULT:
+            raise Refusal("ARTEFACT_RESULT_NOT_PASS")
+    except Refusal as refusal:
+        return refusal.code
+    return None
 
 
 def _is_run(run: Any) -> bool:

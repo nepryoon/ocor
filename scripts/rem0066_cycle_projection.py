@@ -4,8 +4,9 @@
 This is not a scanner. The scanners do not import it and do not open the
 historical record. The check fails when the archive is not the manifest plus
 the appended history, when the photographed elements changed, when a
-transition is not legal, and with a parent commit when the history does not
-start with the history of that commit.
+transition is not legal, when a verification does not cite the receipt of
+its verdict, and with a parent commit when the history does not start with
+the history of that commit or a new verification does not name it.
 
 The module also holds the admission rule of the plan validator for the files
 the cycle cites.
@@ -128,6 +129,11 @@ def manifest_shape(document: Any) -> bool:
             return False
         if "attachments" in step and not _campaign_attachments(step["attachments"]):
             return False
+    # The seal comes last: a verification stands only on a manifest with every other step.
+    if document.get("verification") is not None and any(
+        document.get(name) is None for name in STEP_FORM if name != "verification"
+    ):
+        return False
     return True
 
 
@@ -194,7 +200,9 @@ def _parent_failures(
     """The history starts with the history of the parent and appends its manifest.
 
     The parent is resolved as a commit first. An empty text, a tree, a file of
-    a commit and a text Git would read as an option name no commit.
+    a commit and a text Git would read as an option name no commit. A
+    verification the manifest of the parent does not have names that commit
+    as its verified head: the seal is the child of the verified citation.
     """
     helper = _helper()
     try:
@@ -219,15 +227,22 @@ def _parent_failures(
     if isinstance(before, str) or not isinstance(before.get("history"), list) or "current" not in before:
         return ["parent unreadable"]
     earlier = before["history"]
+    previous = before["current"]
+    failures: list[str] = []
     if not same_json(history[: len(earlier)], earlier):
-        return ["history prefix differs from the parent"]
-    if same_json(current, before["current"]):
+        failures.append("history prefix differs from the parent")
+    elif same_json(current, previous):
         if len(history) != len(earlier):
-            return ["history changed without a new manifest"]
-        return []
-    if len(history) <= len(earlier) or not same_json(history[len(earlier)], before["current"]):
-        return ["superseded manifest not appended"]
-    return []
+            failures.append("history changed without a new manifest")
+    elif len(history) <= len(earlier) or not same_json(history[len(earlier)], previous):
+        failures.append("superseded manifest not appended")
+    # S is the child of V: a verification that is new here names the parent commit.
+    sealed = current.get("verification")
+    was_sealed = isinstance(previous, dict) and previous.get("verification") is not None
+    if sealed is not None and not was_sealed:
+        if not isinstance(sealed, dict) or sealed.get("verified_head") != commit:
+            failures.append("verified head is not the parent")
+    return failures
 
 
 def projection_failures(root: Path, parent: str | None = None) -> list[str]:
@@ -269,6 +284,10 @@ def projection_failures(root: Path, parent: str | None = None) -> list[str]:
         not legal_transition(one, two) for one, two in zip(sequence, sequence[1:], strict=False)
     ):
         failures.append("transition")
+    # The seal: the receipt the verification cites is the receipt of that verdict.
+    sealed = manifest.get("verification")
+    if isinstance(sealed, dict) and _helper().verification_refusal(root, sealed) is not None:
+        failures.append("verification receipt")
     if parent is not None:
         failures.extend(_parent_failures(root, parent, history, current))
     return failures
