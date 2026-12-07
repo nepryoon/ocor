@@ -452,6 +452,18 @@ def _scan_report_code(kind: str, raw: bytes, commit: str, probe: Probe) -> str |
             or blob["change_set_files"] != len(files) + len(absent) + cycle
         ):
             return "ARTEFACT_RESULT_NOT_PASS"
+    # The totals of a passing scan: what the producer writes with PASS.
+    rows = blob["rows"]
+    if kind == "cell_scan":
+        counted = blob["counts"]["PASS"] + blob["counts"]["FIXED"] + blob["counts"]["N/A"]
+        if rows < 1 or blob["cells"] != rows * 6 or counted != blob["cells"] or blob["cited_tests"] < 1:
+            return "ARTEFACT_RESULT_NOT_PASS"
+    else:
+        with_rows, sentences, functions = blob["files_with_rows"], blob["files_without_rows"], blob["functions_examined"]
+        if with_rows < 1 or functions < with_rows or rows < functions:
+            return "ARTEFACT_RESULT_NOT_PASS"
+        if sentences > blob["change_set_files"] or with_rows + sentences < blob["change_set_files"]:
+            return "ARTEFACT_RESULT_NOT_PASS"
     return None
 
 
@@ -1662,8 +1674,34 @@ PATH_RECORD_CASES: dict[str, dict[str, Any]] = {
         "inputs": {"inputs_tree": "c" * 40, MANIFEST_REL: "d" * 64, _SAMPLE: "d" * 64},
         "cycle_data_files": 1,
     },
-    "path-one-absent-path-is-a-valid-record": {"absent_paths": ["README.md"], "change_set_files": 4},
-    "path-without-cycle-data-is-a-valid-record": {"cycle_data_files": 0, "change_set_files": 1},
+    "path-one-absent-path-is-a-valid-record": {"absent_paths": ["README.md"], "change_set_files": 4, "files_without_rows": 3},
+    "path-without-cycle-data-is-a-valid-record": {"cycle_data_files": 0, "change_set_files": 1, "files_without_rows": 0},
+}
+# Totals of a scan report: the step, the change of the report and, below, the literal code. None is PASS.
+_NO_COUNTS = {"FIXED": 0, "N/A": 0, "PASS": 0}
+SCAN_TOTAL_CASES: dict[str, tuple[str, dict[str, Any]]] = {
+    "cell-totals-a-row-without-cells": ("cell_scan", {"rows": 1, "cells": 0, "cited_tests": 0, "counts": dict(_NO_COUNTS)}),
+    "cell-totals-no-rows": ("cell_scan", {"rows": 0, "cells": 0, "cited_tests": 0, "counts": dict(_NO_COUNTS)}),
+    "cell-totals-no-rows-and-cells": ("cell_scan", {"rows": 0}),
+    "cell-totals-five-cells-for-each-row": ("cell_scan", {"cells": 10, "counts": {"FIXED": 1, "N/A": 4, "PASS": 5}}),
+    "cell-totals-seven-cells-for-each-row": ("cell_scan", {"cells": 14, "counts": {"FIXED": 1, "N/A": 4, "PASS": 9}}),
+    "cell-totals-counts-below-the-cells": ("cell_scan", {"counts": {"FIXED": 1, "N/A": 4, "PASS": 6}}),
+    "cell-totals-counts-above-the-cells": ("cell_scan", {"counts": {"FIXED": 1, "N/A": 4, "PASS": 8}}),
+    "cell-totals-no-count": ("cell_scan", {"counts": dict(_NO_COUNTS)}),
+    "cell-totals-no-cited-test": ("cell_scan", {"cited_tests": 0}),
+    "cell-totals-three-rows-is-a-valid-record": ("cell_scan", {"rows": 3, "cells": 18, "cited_tests": 1, "counts": {"FIXED": 0, "N/A": 0, "PASS": 18}}),
+    "path-totals-no-rows": ("path_scan", {"rows": 0}),
+    "path-totals-fewer-rows-than-functions": ("path_scan", {"functions_examined": 3}),
+    "path-totals-no-function": ("path_scan", {"functions_examined": 0}),
+    "path-totals-no-file-with-rows": ("path_scan", {"files_with_rows": 0, "files_without_rows": 3}),
+    "path-totals-more-files-than-functions": ("path_scan", {"files_with_rows": 3}),
+    "path-totals-a-file-of-the-change-set-is-not-covered": ("path_scan", {"files_without_rows": 1}),
+    "path-totals-more-sentences-than-files": ("path_scan", {"files_without_rows": 4}),
+    "path-totals-rows-of-a-file-outside-the-change-set-is-a-valid-record": ("path_scan", {"files_with_rows": 2}),
+    "path-totals-two-rows-of-one-function-is-a-valid-record": ("path_scan", {"rows": 3}),
+}
+SCAN_TOTAL_CODES: dict[str, str | None] = {
+    label: None if label.endswith("-is-a-valid-record") else "ARTEFACT_RESULT_NOT_PASS" for label in SCAN_TOTAL_CASES
 }
 PATH_RECORD_CODES: dict[str, str | None] = {
     "path-absent-paths-missing": "ARTEFACT_KIND_MISMATCH",
@@ -1820,6 +1858,8 @@ def content_classes() -> Iterator[tuple[str, Callable[[], World]]]:
     yield "path-inputs-without-the-tree", _blob("path_scan", inputs={"a.py": "d" * 64})
     for label, changes in PATH_RECORD_CASES.items():
         yield label, _blob("path_scan", **changes)
+    for label, (name, changes) in SCAN_TOTAL_CASES.items():
+        yield label, _blob(name, **changes)
     gate = "pre_campaign_gate"
     yield "gate-head-missing", _blob(gate, head=_DROP)
     yield "gate-status-missing", _blob(gate, status=_DROP)
@@ -2172,8 +2212,10 @@ class OracleTests(unittest.TestCase):
 
     def test_path_records_and_route_proofs_have_their_literal_code(self) -> None:
         """Options A1 and F1: the literal result of each class, written here and not computed."""
-        literal = {**PATH_RECORD_CODES, **ROUTE_PROOF_CODES}
+        literal = {**PATH_RECORD_CODES, **ROUTE_PROOF_CODES, **SCAN_TOTAL_CODES}
         self.assertEqual(set(PATH_RECORD_CASES), set(PATH_RECORD_CODES))
+        # The totals of a scan report: three valid records and sixteen that the producer cannot write with PASS.
+        self.assertEqual((19, 3), (len(SCAN_TOTAL_CODES), sum(1 for code in SCAN_TOTAL_CODES.values() if code is None)))
         self.assertEqual(8, sum(1 for code in ROUTE_PROOF_CODES.values() if code is None))
         self.assertEqual(63, len(ROUTE_PROOF_CODES))
         seen: set[str] = set()
@@ -3400,13 +3442,45 @@ def manifest_shape(document: Any) -> bool:
 SEVERITIES = frozenset({"critical", "high", "medium", "low"})
 
 
-def seal_receipt_code(root: Path, step: Any) -> str | None:
+def _cited_json(root: Path, cited: Any) -> tuple[str | None, bytes]:
+    """The bytes of a cited JSON file, or the code that refuses the file."""
+    if not _is_hex(cited, 64):
+        return "ARTEFACT_ABSENT", b""
+    path = root / ARTEFACT_DIR / f"{cited}.json"
+    try:
+        info = os.lstat(path)
+        if not stat.S_ISREG(info.st_mode) or info.st_size > CEILING:
+            return "ARTEFACT_ABSENT", b""
+        raw = path.read_bytes()
+    except OSError:
+        return "ARTEFACT_ABSENT", b""
+    if sha256(raw) != cited:
+        return "ARTEFACT_DIGEST_MISMATCH", b""
+    return None, raw
+
+
+def barred_providers_reference(root: Path, review: Any) -> tuple[str | None, set[str]]:
+    """The providers the review receipt of a manifest bars from the verification, or the code that refuses it."""
+    if not isinstance(review, dict) or set(review) != STEP_KEYS["review"]:
+        return "ARTEFACT_ABSENT", set()
+    code, raw = _cited_json(root, review["receipt_sha256"])
+    if code is not None:
+        return code, set()
+    blob = _object(raw)
+    if blob is None or not _receipt_typed(blob):
+        return "ARTEFACT_KIND_MISMATCH", set()
+    barred = {_provider(item["provider"]) for item in blob["implementers"]}
+    return None, barred | {_provider(item) for item in blob["verifier_excluded_providers"]}
+
+
+def seal_receipt_code(root: Path, step: Any, review: Any) -> str | None:
     """The code that refuses the receipt a verification step cites, or None.
 
     Option F1: the receipt has ``kind`` ``verification_receipt``, ``head_sha``
     equal to ``verified_head``, the id and the sha256 of the verdict, the
     verifier, the result and the findings by severity. The order is the one
-    of every cited file: presence, digest, kind, subject, result.
+    of every cited file: presence, digest, kind, subject, result. Then the
+    provider of the verifier against the review receipt of the same manifest.
     """
     if not isinstance(step, dict) or set(step) != STEP_KEYS["verification"]:
         return "ARTEFACT_ABSENT"
@@ -3446,6 +3520,11 @@ def seal_receipt_code(root: Path, step: Any) -> str | None:
     if blob["verdict_sha256"] != step["verdict_sha256"]:
         return "OUTCOME_MISMATCH"
     if blob["result"] != "GO_FOR_EVIDENCE_SEAL":
+        return "ARTEFACT_RESULT_NOT_PASS"
+    code, barred = barred_providers_reference(root, review)
+    if code is not None:
+        return code
+    if _provider(verifier["provider"]) in barred:
         return "ARTEFACT_RESULT_NOT_PASS"
     return None
 
@@ -3538,7 +3617,7 @@ def projection_oracle(
         failures.add("transition")
     # The seal: the receipt the verification cites is the receipt of that verdict.
     sealed = manifest.get("verification")
-    if seal and isinstance(sealed, dict) and seal_receipt_code(root, sealed) is not None:
+    if seal and isinstance(sealed, dict) and seal_receipt_code(root, sealed, manifest.get("review")) is not None:
         failures.add("verification receipt")
     if parent is not None:
         # The parent is a commit. A tree, a path of the index or a text Git reads otherwise is not.
@@ -3579,6 +3658,8 @@ def cycle_chain(commit: str) -> list[dict[str, Any]]:
         for name in names:
             world.cite(name)
         chain.append(json.loads(canonical(world.manifest)))
+    # The review receipt of the chain is deposited with every fixture: the seal reads it.
+    REVIEW_RECEIPTS[world.cited_name("review")] = world.files[world.cited_name("review")]
     world.manifest["roles_scan"] = {"scanned_head": commit, "stdout_sha256": "5" * 64}
     chain.append(json.loads(canonical(world.manifest)))
     chain.append(sealed(chain[-1], VERIFIED))
@@ -3589,6 +3670,7 @@ def cycle_chain(commit: str) -> list[dict[str, Any]]:
 # receipts the fixtures cite, by their sha256.
 VERIFIED = "4" * 40
 SEAL_RECEIPTS: dict[str, bytes] = {}
+REVIEW_RECEIPTS: dict[str, bytes] = {}
 
 
 def sealed(manifest: dict[str, Any], head: str, raw: bytes | None = None, **changes: Any) -> dict[str, Any]:
@@ -3646,6 +3728,8 @@ class ProjectionFixture:
         (root / ARTEFACT_DIR).mkdir(parents=True, exist_ok=True)
         for digest, body in SEAL_RECEIPTS.items():
             (root / ARTEFACT_DIR / f"{digest}.json").write_bytes(body)
+        for name, body in REVIEW_RECEIPTS.items():
+            (root / ARTEFACT_DIR / name).write_bytes(body)
 
 
 def _projection_cli(root: Path, parent: str | None = None, *, joined: bool = False) -> tuple[int, Any]:
@@ -3937,7 +4021,7 @@ class ProjectionTests(unittest.TestCase):
             self.assertEqual(subject, strict_json(raw)[field], name)
             if name == "verification":
                 # The seal: kind, subject, verdict and result of the receipt, not only its digest.
-                self.assertIsNone(seal_receipt_code(ROOT, step))
+                self.assertIsNone(seal_receipt_code(ROOT, step, manifest.get("review")))
                 self.assertTrue(all(manifest.get(other) is not None for other in STEP_KEYS))
             if name in DECISIONS:
                 blob = strict_json(raw)
@@ -4335,6 +4419,14 @@ class ProjectionTests(unittest.TestCase):
             ("result of a verifier that did not conclude", {"result": "VERIFIER_ERROR"}, "ARTEFACT_RESULT_NOT_PASS"),
             ("result in lower case", {"result": "go_for_evidence_seal"}, "ARTEFACT_RESULT_NOT_PASS"),
             ("empty result", {"result": ""}, "ARTEFACT_RESULT_NOT_PASS"),
+            # The provider of the verifier against the review receipt of the same manifest.
+            ("verifier of the provider of the reviewer", {"verifier": dict(good["verifier"], provider="OpenAI")}, None),
+            ("verifier of a provider the receipt does not name", {"verifier": dict(good["verifier"], provider="Mistral")}, None),
+            ("verifier of the provider of an implementer", {"verifier": dict(good["verifier"], provider="Anthropic")}, "ARTEFACT_RESULT_NOT_PASS"),
+            ("verifier of the provider of the other implementer", {"verifier": dict(good["verifier"], provider="xAI")}, "ARTEFACT_RESULT_NOT_PASS"),
+            ("verifier of an implementer provider in another case", {"verifier": dict(good["verifier"], provider="ANTHROPIC")}, "ARTEFACT_RESULT_NOT_PASS"),
+            ("verifier of an implementer provider with outer spaces", {"verifier": dict(good["verifier"], provider=" xai\t")}, "ARTEFACT_RESULT_NOT_PASS"),
+            ("verifier of an implementer provider with a no-break space", {"verifier": dict(good["verifier"], provider="\u00a0Anthropic")}, "ARTEFACT_RESULT_NOT_PASS"),
         ]
         bodies: list[tuple[str, bytes, str]] = [
             ("receipt that is not JSON", b"{", "ARTEFACT_KIND_MISMATCH"),
@@ -4354,25 +4446,27 @@ class ProjectionTests(unittest.TestCase):
         for label, body, code in bodies:
             cases.append((label, sealed(complete[-1], VERIFIED, raw=body), code))
         seen: dict[str | None, int] = {}
+        for _, _, code in cases:
+            seen[code] = seen.get(code, 0) + 1
+        self.assertEqual(
+            {None: 4, "ARTEFACT_KIND_MISMATCH": 34, "ARTEFACT_SUBJECT_MISMATCH": 7, "OUTCOME_MISMATCH": 1, "ARTEFACT_RESULT_NOT_PASS": 9},
+            seen,
+        )
+        # What the reader of the seal is asked, case by case. It is compared last, in one place.
+        asked: list[tuple[str, Path, Any, Any, str | None]] = []
         with tempfile.TemporaryDirectory() as tmp:
             for index, (label, manifest, code) in enumerate(cases):
                 root = Path(tmp) / str(index)
                 fixture.write(root, [*complete, manifest])
+                step = manifest["verification"]
+                asked.append((label, root, step, manifest["review"], code))
                 with self.subTest(receipt=label):
-                    step = manifest["verification"]
-                    self.assertEqual(code, seal_receipt_code(root, step))
+                    self.assertEqual(code, seal_receipt_code(root, step, manifest["review"]))
                     failures = [] if code is None else ["verification receipt"]
                     self.assertEqual(failures, projection_oracle(root))
                     self.assertEqual(failures, _projection_helper(module, root))
                     code_of_the_command, payload = _projection_cli(root)
                     self.assertEqual((0 if code is None else 1, failures), (code_of_the_command, payload["failures"]))
-                    # The reader the projection check calls gives the code of the oracle.
-                    self.assertEqual(code, helper.verification_refusal(root, step))
-                    seen[code] = seen.get(code, 0) + 1
-            self.assertEqual(
-                {None: 2, "ARTEFACT_KIND_MISMATCH": 34, "ARTEFACT_SUBJECT_MISMATCH": 7, "OUTCOME_MISMATCH": 1, "ARTEFACT_RESULT_NOT_PASS": 4},
-                seen,
-            )
             # The file of the receipt: absent, of other bytes, a link, a directory, above the ceiling.
             manifest = sealed(complete[-1], VERIFIED)
             step = manifest["verification"]
@@ -4408,11 +4502,95 @@ class ProjectionTests(unittest.TestCase):
                 root = Path(tmp) / f"file-{label}"
                 fixture.write(root, [*complete, manifest])
                 change(root)
+                asked.append((f"file {label}", root, step, manifest["review"], code))
                 with self.subTest(file=label):
-                    self.assertEqual(code, seal_receipt_code(root, step))
+                    self.assertEqual(code, seal_receipt_code(root, step, manifest["review"]))
                     self.assertEqual(["verification receipt"], projection_oracle(root))
                     self.assertEqual(["verification receipt"], _projection_helper(module, root))
-                    self.assertEqual(code, helper.verification_refusal(root, step))
+            # The review receipt the same manifest cites: the seal reads the barred providers from it.
+            review = manifest["review"]
+            reviewed = Path(ARTEFACT_DIR) / f"{review['receipt_sha256']}.json"
+            receipt = json.loads(REVIEW_RECEIPTS[reviewed.name])
+
+            def rewritten(**changes: Any) -> Callable[[Path], None]:
+                def change(root: Path) -> None:
+                    (root / reviewed).write_bytes(canonical({**receipt, **changes}))
+
+                return change
+
+            def removed(root: Path) -> None:
+                (root / reviewed).unlink()
+
+            def emptied(root: Path) -> None:
+                (root / reviewed).write_bytes(b"")
+
+            def moved(root: Path) -> None:
+                copy = root / "review-copy.json"
+                copy.write_bytes((root / reviewed).read_bytes())
+                (root / reviewed).unlink()
+                (root / reviewed).symlink_to(copy)
+
+            review_files = (
+                ("review receipt absent", removed, "ARTEFACT_ABSENT"),
+                ("review receipt that is a link", moved, "ARTEFACT_ABSENT"),
+                ("review receipt of other bytes", rewritten(roles_decision="another decision"), "ARTEFACT_DIGEST_MISMATCH"),
+                ("empty review receipt", emptied, "ARTEFACT_DIGEST_MISMATCH"),
+            )
+            for label, change, code in review_files:
+                root = Path(tmp) / f"review-{label}"
+                fixture.write(root, [*complete, manifest])
+                change(root)
+                asked.append((label, root, step, review, code))
+                with self.subTest(review_file=label):
+                    self.assertEqual(code, seal_receipt_code(root, step, review))
+                    self.assertEqual(["verification receipt"], projection_oracle(root))
+                    self.assertEqual(["verification receipt"], _projection_helper(module, root))
+                    code_of_the_command, payload = _projection_cli(root)
+                    self.assertEqual((1, ["verification receipt"]), (code_of_the_command, payload["failures"]))
+            # A review receipt with other providers: its true digest is cited, so the receipt is read.
+            recited: tuple[tuple[str, dict[str, Any], str, str | None], ...] = (
+                ("the verifier among the excluded providers", {"verifier_excluded_providers": ["xAI", "Anthropic", "OpenAI"]}, "OpenAI", "ARTEFACT_RESULT_NOT_PASS"),
+                ("an excluded provider that is no implementer", {"verifier_excluded_providers": ["xAI", "Anthropic", "Mistral"]}, "mistral ", "ARTEFACT_RESULT_NOT_PASS"),
+                ("an excluded provider that is no implementer, another verifier", {"verifier_excluded_providers": ["xAI", "Anthropic", "Mistral"]}, "OpenAI", None),
+                ("a third implementer", {"implementers": [*receipt["implementers"], {"agent": "Codex", "model": "gpt", "provider": "OpenAI"}], "verifier_excluded_providers": ["xAI", "Anthropic", "OpenAI"], "reviewer": dict(receipt["reviewer"], provider="Google")}, "openai", "ARTEFACT_RESULT_NOT_PASS"),
+                ("a receipt of another kind", {"kind": "verification_receipt"}, "OpenAI", "ARTEFACT_KIND_MISMATCH"),
+                ("a receipt without the excluded providers", {"verifier_excluded_providers": _DROP}, "OpenAI", "ARTEFACT_KIND_MISMATCH"),
+                ("a receipt whose excluded providers are a text", {"verifier_excluded_providers": "xAI"}, "OpenAI", "ARTEFACT_KIND_MISMATCH"),
+                ("a receipt with an implementer without a provider", {"implementers": [{"agent": "Grok Build", "model": "grok-4.7"}]}, "OpenAI", "ARTEFACT_KIND_MISMATCH"),
+            )
+            for label, changes, provider, code in recited:
+                root = Path(tmp) / f"recited-{label}"
+                body = canonical({key: value for key, value in {**receipt, **changes}.items() if value is not _DROP})
+                other = dict(review, receipt_sha256=sha256(body))
+                document = sealed(dict(complete[-1], review=other), VERIFIED, verifier=dict(good["verifier"], provider=provider))
+                fixture.write(root, [*complete[:-1], dict(complete[-1], review=other), document])
+                (root / ARTEFACT_DIR / f"{sha256(body)}.json").write_bytes(body)
+                asked.append((f"review receipt with {label}", root, document["verification"], other, code))
+                with self.subTest(review_receipt=label):
+                    self.assertEqual(code, seal_receipt_code(root, document["verification"], other))
+                    # The review step changed after it was cited, so the chain is not a transition either.
+                    failures = ["transition"] if code is None else ["transition", "verification receipt"]
+                    self.assertEqual(failures, projection_oracle(root))
+                    self.assertEqual(failures, _projection_helper(module, root))
+            # The review step itself: of another form it names no receipt.
+            for index, (label, other_step) in enumerate(
+                (
+                    ("null", None),
+                    ("a text", "reviewed"),
+                    ("without the receipt digest", {key: value for key, value in review.items() if key != "receipt_sha256"}),
+                    ("with one more key", dict(review, note="x")),
+                    ("with a digest that names no file", dict(review, receipt_sha256="/home/example/receipt.json")),
+                    ("with a digest in upper case", dict(review, receipt_sha256=review["receipt_sha256"].upper())),
+                )
+            ):
+                root = Path(tmp) / f"review-step-{index}"
+                fixture.write(root, [*complete, dict(manifest, review=other_step)])
+                asked.append((f"review step {label}", root, step, other_step, "ARTEFACT_ABSENT"))
+                with self.subTest(review_step=label):
+                    self.assertEqual("ARTEFACT_ABSENT", seal_receipt_code(root, step, other_step))
+                    failures = projection_oracle(root)
+                    self.assertIn("verification receipt", failures)
+                    self.assertEqual(failures, _projection_helper(module, root))
             # The step itself: a digest that names no file, another verdict digest, a step of another form.
             steps = (
                 ("receipt digest that names no file", dict(step, receipt_sha256="/home/example/receipt.json"), ["manifest shape", "verification receipt"]),
@@ -4429,21 +4607,34 @@ class ProjectionTests(unittest.TestCase):
                     self.assertEqual(failures, projection_oracle(root))
                     self.assertEqual(failures, _projection_helper(module, root))
             # The seal comes last: no verification on a manifest that lacks another step.
-            for length, missing in ((15, "roles_scan"), (14, "distinct_check"), (10, "pre_campaign_gate"), (9, "cell_scan")):
+            for length, missing, reviewed_already in (
+                (15, "roles_scan", True),
+                (14, "distinct_check", True),
+                (10, "pre_campaign_gate", False),
+                (9, "cell_scan", False),
+            ):
                 early = fixture.tail(length)
                 root = Path(tmp) / f"early-{length}"
                 fixture.write(root, [*early, sealed(early[-1], VERIFIED)])
                 with self.subTest(seal_without=missing):
                     self.assertIsNone(early[-1][missing])
+                    self.assertEqual(reviewed_already, early[-1]["review"] is not None)
                     # The form refuses the manifest, and the seal is not a transition from an incomplete one.
-                    self.assertEqual(["manifest shape", "transition"], projection_oracle(root))
-                    self.assertEqual(["manifest shape", "transition"], _projection_helper(module, root))
-                    self.assertEqual(["manifest shape"], projection_oracle(root, transitions=False))
+                    # A manifest that has no review yet names no receipt to read the barred providers from.
+                    unread = [] if reviewed_already else ["verification receipt"]
+                    self.assertEqual(["manifest shape", "transition", *unread], projection_oracle(root))
+                    self.assertEqual(["manifest shape", "transition", *unread], _projection_helper(module, root))
+                    self.assertEqual(["manifest shape", *unread], projection_oracle(root, transitions=False))
             # Without the rule the receipt of another verdict passes.
             root = Path(tmp) / "probe"
             fixture.write(root, [*complete, sealed(complete[-1], VERIFIED, result="NO_GO")])
             self.assertEqual(["verification receipt"], projection_oracle(root))
             self.assertEqual([], projection_oracle(root, seal=False))
+            # The reader the projection check calls gives the code of the oracle on every case above.
+            # It receives the review step of the same manifest.
+            self.assertEqual(78, len(asked))
+            answers = [(label, helper.verification_refusal(where, cited, reviewed)) for label, where, cited, reviewed, _ in asked]
+            self.assertEqual([(label, code) for label, _, _, _, code in asked], answers)
 
     def test_the_seal_names_its_parent(self) -> None:
         """Order V then S: the verified head of a new verification is the parent commit."""
