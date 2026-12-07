@@ -521,6 +521,7 @@ SHA. The working tree is not consulted.
 | E2 on the record the drift validator of the commit names for a disposed head | `PASS`, with that record as the head. |
 | E2 with an archive of the commit that cannot be read as the archive | `FAIL`, `UNREADABLE_JSON` on `UNSCOPED`. |
 | E2 when the drift validator of the commit cannot be read from Git or names no such record | The result of the graph stays: `FAIL`, `NOT_CURRENT_HEAD` on the task. |
+| Git that does not start, fails or does not answer within 120 seconds when the gate reads a commit | The read gives no bytes and the listing is an enumeration error: the record, the archive or the directory is unreadable and the result is a finding, never `PASS`. |
 
 The path of a row is compared after the lexical normalisation the gate
 applies to every path it receives. The selector is consulted only for a
