@@ -261,11 +261,20 @@ the kind: `ARTEFACT_KIND_MISMATCH`.
 
 | Kind | Required form | `ARTEFACT_RESULT_NOT_PASS` when |
 | --- | --- | --- |
-| Scan report | Exactly the keys of the producer report, with their types. `kind` and `decision` are those of the step. `absent_paths` is a list of texts in ascending order, each once. `cycle_data_files` is a count. | `status` is not `PASS`, `errors` is not empty, `collect_exit` is not 0, `inputs` lacks `inputs_tree` or a file, or the record does not add up to the change set: `cycle_data_files` is above 2, the manifest is among the `inputs`, a path is both an input and absent, or the files of `inputs`, the `absent_paths` and `cycle_data_files` together are not `change_set_files`. |
+| Scan report | Exactly the keys of the producer report, with their types. `kind` and `decision` are those of the step. `absent_paths` is a list of texts in ascending order, each once. `cycle_data_files` is a count. | `status` is not `PASS`, `errors` is not empty, `collect_exit` is not 0, `inputs` lacks `inputs_tree` or a file, or the record does not add up to the change set: `cycle_data_files` is above 2, the manifest is among the `inputs`, a path is both an input and absent, or the files of `inputs`, the `absent_paths` and `cycle_data_files` together are not `change_set_files`. Also when the totals are not those of a passing scan: see below. |
 | Gate raw | `head`, `status`, `failed_steps` (a list), `steps` (a non-empty list of objects with `name` and `status`). | `status` is not `PASS`, `failed_steps` is not empty, or a step is not `PASS`. |
 | Review receipt | Exactly the keys of the receipt, with their types. | The reviewer provider is an implementer provider, or the excluded providers lack an implementer provider. Providers are compared without case and outer spaces. |
 | Route proofs | Exactly the keys of the descriptor, with their types. | There are not two pull requests of different numbers, one observed on `state_only` and one on `full`, or a run did not conclude with `success`, or one of the rules of «Receipts and proofs» on the probe base, the changed files, the heads, the workflows and the jobs does not hold. |
 | Campaign result | `head`, `status`, `mode`, `lanes_admitted`, `lanes_run`, `selection_scope`, `qualifying_scope`, `counts` (`tests`, `skipped`, `errors`, `failures`), `union` (`collected`, `executed`, `missing`, `duplicated`, `unexpected`), `teardown` (objects with `lane` and `status`). `full_campaign` asks `FULL_SUITE` and `true`. `distinct_check` asks `EXPLICIT_NON_QUALIFYING` and `false`. | `status` is not `PASS`, `mode` is not `FOUR_LANE` with four lanes admitted and run, a test is skipped, in error or failed, no test ran, the union has a missing, duplicated or unexpected test or does not equal the collection, or the teardown is not `PASS` for lanes 1 to 4. |
+
+The totals of a passing scan. A `cell` report has at least one row, six
+cells for each row, counts of `PASS`, `FIXED` and `N/A` that add up to the
+cells, and at least one cited test. A `path` report has at least one file
+with rows, at least as many functions as files with rows and at least as
+many rows as functions; its sentences are no more than the files of the
+change set, and the files with rows and the sentences together are no fewer
+than those files. A report with other totals is not one the producer writes
+with `PASS`: `ARTEFACT_RESULT_NOT_PASS`.
 
 A scan report of another commit in `scanned_head` or in `commit` is
 `ARTEFACT_SUBJECT_MISMATCH`. A receipt with another `head_sha`, or with a
@@ -384,7 +393,16 @@ above and their types, and `kind` is `verification_receipt`
 (`ARTEFACT_KIND_MISMATCH`); `head_sha` is `verified_head` and `verdict_id`
 holds its first twelve characters (`ARTEFACT_SUBJECT_MISMATCH`);
 `verdict_sha256` is the one of the manifest (`OUTCOME_MISMATCH`); `result` is
-`GO_FOR_EVIDENCE_SEAL` (`ARTEFACT_RESULT_NOT_PASS`). The code is the answer of
+`GO_FOR_EVIDENCE_SEAL` (`ARTEFACT_RESULT_NOT_PASS`). Then the independence of
+the verifier, read from the review receipt the same manifest cites in
+`review`: that step has exactly its three keys and its receipt is there,
+within the ceiling (`ARTEFACT_ABSENT`), with the cited sha256
+(`ARTEFACT_DIGEST_MISMATCH`) and the form of a review receipt
+(`ARTEFACT_KIND_MISMATCH`); the provider of the verifier is neither a
+provider of an implementer nor one of `verifier_excluded_providers`
+(`ARTEFACT_RESULT_NOT_PASS`), compared without case and outer spaces. The
+provider of the reviewer is not barred by this rule: the decision that
+assigns the roles says whether it may verify. The code is the answer of
 `verification_refusal`; the projection check reports the one failure. The
 verdict stays outside the repository, as the review outcome does. With
 `--parent` the check also asks that `verified_head` is the parent commit when
@@ -627,4 +645,6 @@ result that was `FAIL` becomes `PASS`.
 | One decision on every store | The adopted text asks that the two gates name one head and that E1, E2 and E3 are projections of one decision on the graph. The disposition is read inside that decision, so bytes in memory and an explicit graph give the result of the working tree. On those two the record E1 names passes E2 as it does on a commit: the same result as the row above, on the same head. |
 | Jobs of a route proof | The adopted text asks for the jobs that ran. A descriptor shows a route only when its jobs do: the parts ran on `full` and were skipped on `state_only`, and the aggregator passed on both. |
 | Verification receipt | The adopted text gives its fields. The projection check reads them against the manifest and asks for the result `GO_FOR_EVIDENCE_SEAL`. |
+| Provider of the verifier | The adopted text names the excluded providers in the review receipt and the verifier in the verification receipt. The seal is refused when the two disagree: a verifier of a provider the review receipt bars does not seal. |
+| Totals of a scan report | The adopted text asks six cells for each row and a cited test for each row, and lets the consumer check type, subject and result. A report whose totals the producer cannot write with `PASS` is read as a result that is not `PASS`. |
 | Matching line of the guard test | One line names the probe branch. The offsets of the admitted delta are measured after the guard removed the trigger line of that branch, so they are those of Q. |
