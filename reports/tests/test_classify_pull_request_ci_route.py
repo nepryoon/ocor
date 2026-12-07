@@ -2179,5 +2179,56 @@ class DecisionRequestLineTests(unittest.TestCase):
                     self.assertEqual(("ok", 2), (reason, counted))
 
 
+class FastPathRunnerStrictTests(unittest.TestCase):
+    """The runner of the fast path: a report read by physical lines, a command that does not start."""
+
+    def test_schema_report_is_read_line_feed_by_line_feed(self) -> None:
+        module = _load(RUNNER, "run_state_only_physical_lines")
+        report = _canonical_schema_stdout(module)
+        self.assertTrue(module.schema_report_accepted(report))
+        self.assertTrue(module.schema_report_accepted(report[:-1]))
+        self.assertFalse(module.schema_report_accepted(report + "\n"))
+        lines = report.split("\n")
+        self.assertEqual(101, len(lines))
+        cases = 0
+        for boundary in (*_OTHER_BOUNDARIES, "\r\n"):
+            for index in (0, 50, 96, 97, 98, 99):
+                with self.subTest(boundary=repr(boundary), after_line=index):
+                    cases += 1
+                    broken = "\n".join(lines[: index + 1]) + boundary + "\n".join(lines[index + 1 :])
+                    self.assertEqual(report.replace("\n", ""), broken.replace(boundary, "").replace("\n", ""))
+                    self.assertFalse(module.schema_report_accepted(broken))
+        self.assertEqual(60, cases)
+
+    def test_a_command_that_does_not_start_is_a_failed_gate(self) -> None:
+        module = _load(RUNNER, "run_state_only_not_started")
+        self.assertEqual(0, module._subprocess_runner(["true"]))
+        self.assertEqual(1, module._subprocess_runner(["false"]))
+        self.assertEqual(1, module._subprocess_runner(["/nonexistent/ocor-gate-command"]))
+        self.assertEqual(1, module._subprocess_runner(["true\0"]))
+        for failure in GitProcessFailureTests.FAILURES:
+            with self.subTest(failure=repr(failure)), mock.patch.object(subprocess, "run", side_effect=failure):
+                self.assertEqual(1, module._subprocess_runner(["true"]))
+                self.assertEqual(1, module.execute_commands([["true"], ["true"]], module._subprocess_runner))
+        photos = {"reports/tests/conformance_results.json": b"photo"}
+        for failure in GitProcessFailureTests.FAILURES:
+            restored: list[dict[str, bytes]] = []
+
+            def runner(command: list[str], failure: BaseException = failure) -> subprocess.CompletedProcess[bytes]:
+                raise failure
+
+            def restore(given: dict[str, bytes], restored: list[dict[str, bytes]] = restored) -> bool:
+                restored.append(given)
+                return True
+
+            with self.subTest(script_runner=repr(failure)):
+                code = module.run_tracked_scripts("/opt/venv/bin/python", runner, lambda: dict(photos), restore)
+                self.assertEqual((1, [photos]), (code, restored))
+        code = module.main(
+            ["--base-ref", "origin/main", "--branch", "governed/state-sync-example", "--python", "/nonexistent/ocor-python"]
+        )
+        self.assertEqual(1, code)
+
+
 if __name__ == "__main__":
     unittest.main()
