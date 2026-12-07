@@ -2903,16 +2903,49 @@ def collection_reference(root: Path, cited: list[str]) -> tuple[int, set[str]]:
     }
 
 
+_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+_TREE_RECORD = rb"(?:100644|100755|120000|160000) (?:blob|commit) [0-9a-f]{40}\t[^\0]+\0"
+
+
 def _is_test_id(value: Any) -> bool:
-    """``path.py::function`` or ``path.py::Class::function``, without blanks."""
+    """``path.py::function`` or ``path.py::Class::function``: a path without outer blanks, then names."""
     if not isinstance(value, str):
         return False
     parts = value.split("::")
     return (
         len(parts) in (2, 3)
-        and all(part != "" and part == part.strip() for part in parts)
+        and parts[0] == parts[0].strip()
         and parts[0].endswith(".py")
+        and all(_NAME.fullmatch(part) is not None for part in parts[1:])
     )
+
+
+def tree_listing_reference(raw: bytes | None) -> set[str] | None:
+    """The regular files of one answer of ``git ls-tree -r -z``, or None when it is not that answer.
+
+    The answer is zero or more records, and nothing else: a mode, a type, an
+    object id, a tab, a name and NUL. A regular file is a blob with the mode
+    of a file. Every name is UTF-8.
+    """
+    if raw is None or re.fullmatch(rb"(?:" + _TREE_RECORD + rb")*", raw, re.DOTALL) is None:
+        return None
+    files: set[str] = set()
+    for record in re.findall(_TREE_RECORD, raw, re.DOTALL):
+        described, name = record[:-1].split(b"\t", 1)
+        try:
+            text = name.decode("utf-8")
+        except UnicodeDecodeError:
+            return None
+        if described[:6] in (b"100644", b"100755") and described[7:11] == b"blob":
+            files.add(text)
+    return files
+
+
+def regular_files_reference(root: Path, head: str) -> set[str]:
+    """The regular files of a commit, from the listing of its tree."""
+    files = tree_listing_reference(_git_bytes(root, "ls-tree", "-r", "-z", "--full-tree", head))
+    assert files is not None
+    return files
 
 
 def _names_a_class(value: str) -> bool:
@@ -2949,7 +2982,8 @@ def _source_error(document: Any) -> str | None:
     return None
 
 
-def _cell_table(table: list[Any]) -> tuple[set[str], dict[str, int], int, list[str]]:
+def _cell_table(table: list[Any], files: set[str]) -> tuple[set[str], dict[str, int], int, list[str]]:
+    """The errors of the table. No error holds a text of the table: rows and tests are named by position."""
     errors: set[str] = set()
     counts = {"PASS": 0, "FIXED": 0, "N/A": 0}
     cells = 0
@@ -2961,8 +2995,8 @@ def _cell_table(table: list[Any]) -> tuple[set[str], dict[str, int], int, list[s
         for key in ROW_KEYS:
             if key not in row or row[key] in ("", None, [], {}):
                 errors.add(f"row {index} missing {key}")
-        for key in sorted(set(row) - set(ROW_KEYS) - ROW_OPTIONAL):
-            errors.add(f"row {index} unknown key {key}")
+        if any(key not in ROW_KEYS and key not in ROW_OPTIONAL for key in row):
+            errors.add(f"row {index} has an unknown key")
         for key in ("file", "function"):
             if key in row and not isinstance(row[key], str):
                 errors.add(f"row {index} {key} is not a string")
@@ -2975,9 +3009,11 @@ def _cell_table(table: list[Any]) -> tuple[set[str], dict[str, int], int, list[s
         if not isinstance(tests, list) or not tests:
             errors.add(f"row {index} has no tests")
             tests = []
-        for test in tests:
+        for position, test in enumerate(tests):
             if not _is_test_id(test):
-                errors.add(f"row {index} test is not path::function: {test!r}")
+                errors.add(f"row {index} test {position} is not path::function")
+            elif test.split("::")[0] not in files:
+                errors.add(f"row {index} test {position} is not a file of the scanned head")
             else:
                 cited.append(test)
         checks = row.get("checks")
@@ -2985,23 +3021,26 @@ def _cell_table(table: list[Any]) -> tuple[set[str], dict[str, int], int, list[s
             errors.add(f"row {index} checks is not an object")
             continue
         if set(checks) != CHECK_KEYS:
-            errors.add(f"row {index} check keys {sorted(checks)}")
+            errors.add(f"row {index} check keys are not the six")
         for name, value in checks.items():
             cells += 1
-            if not isinstance(value, str) or not value:
+            kind = value.split(":", 1)[0] if isinstance(value, str) and value else None
+            if kind in counts:
+                counts[kind] += 1
+            if name not in CHECK_KEYS:
+                # Reported once, by the row: a key that is not one of the six is never copied.
+                continue
+            if kind is None:
                 errors.add(f"row {index} {name} empty")
-                continue
-            kind = value.split(":", 1)[0]
-            if kind not in counts:
-                errors.add(f"row {index} {name} kind {kind!r}")
-                continue
-            counts[kind] += 1
-            if kind == "N/A" and not _is_sentence(value):
-                errors.add(f"row {index} {name} N/A without a sentence")
-            if kind == "FIXED" and not _names_a_class(value):
-                errors.add(f"row {index} {name} FIXED does not name a class")
-            if row.get("rereads_stored_data") is True and name in REREAD_KEYS and kind == "N/A":
-                errors.add(f"row {index} {name} is N/A on a reread path")
+            elif kind not in counts:
+                errors.add(f"row {index} {name} is not PASS, FIXED or N/A")
+            else:
+                if kind == "N/A" and not _is_sentence(value):
+                    errors.add(f"row {index} {name} N/A without a sentence")
+                if kind == "FIXED" and not _names_a_class(value):
+                    errors.add(f"row {index} {name} FIXED does not name a class")
+                if row.get("rereads_stored_data") is True and name in REREAD_KEYS and kind == "N/A":
+                    errors.add(f"row {index} {name} is N/A on a reread path")
     return errors, counts, cells, sorted(set(cited))
 
 
@@ -3042,7 +3081,8 @@ def producer_oracle(root: Path, kind: str, expected_head: str) -> dict[str, Any]
             "scanned_head": head,
         }
         if not errors:
-            table_errors, counts, cells, cited = _cell_table(document["table"])
+            assert head is not None
+            table_errors, counts, cells, cited = _cell_table(document["table"], regular_files_reference(root, head))
             errors |= table_errors
             report.update(cells=cells, cited_tests=len(cited), counts=counts, rows=len(document["table"]))
             if not table_errors:
@@ -3104,25 +3144,31 @@ def _path_report(root: Path, document: dict[str, Any], head: str, report: dict[s
     change_set = [name for name in listed.decode("utf-8").split("\0") if name]
     table = document["table"]
     sentences = document["files_without_rows"]
-    rows: dict[str, set[str]] = {}
+    # A file and a function of the table are texts of the source: an error names
+    # them by the first row that holds them, unless Git lists the file.
+    files = regular_files_reference(root, head)
+    rows: dict[str, dict[str, int]] = {}
     for index, row in enumerate(table):
         if not isinstance(row, dict) or not _text(row.get("file")) or not _text(row.get("function")):
             errors.add(f"row {index} has no file or function")
             continue
-        rows.setdefault(row["file"], set()).add(row["function"])
+        rows.setdefault(row["file"], {}).setdefault(row["function"], index)
     examined = 0
     for file, named in sorted(rows.items()):
+        if file not in files:
+            errors.add(f"row {min(named.values())} file is absent at the scanned head")
+            continue
         raw = _git_bytes(root, "show", f"{head}:{file}")
         if raw is None:
-            errors.add(f"row file is absent at the scanned head: {file}")
+            errors.add(f"row file unreadable at the scanned head: {file}")
             continue
         found = _functions(raw)
         if found is None:
             errors.add(f"row file does not parse: {file}")
             continue
         examined += len(found)
-        errors |= {f"function without a row: {file}::{name}" for name in set(found) - named}
-        errors |= {f"row without a function: {file}::{name}" for name in named - set(found)}
+        errors |= {f"function without a row: {file}::{name}" for name in set(found) - set(named)}
+        errors |= {f"row {index} function is not in its file" for name, index in named.items() if name not in found}
         if file in sentences:
             errors.add(f"file has rows and a sentence: {file}")
     for path in change_set:
@@ -3130,11 +3176,11 @@ def _path_report(root: Path, document: dict[str, Any], head: str, report: dict[s
             errors.add(f"change set holds a state file: {path}")
         if path not in rows and path not in sentences:
             errors.add(f"file without a row or a sentence: {path}")
-    for path, sentence in sentences.items():
+    for position, (path, sentence) in enumerate(sentences.items()):
         if path not in change_set:
-            errors.add(f"sentence for a path outside the change set: {path}")
+            errors.add(f"sentence {position} is for a path outside the change set")
         if not _is_sentence(sentence):
-            errors.add(f"sentence is not a sentence: {path}")
+            errors.add(f"sentence {position} is not a sentence")
     inputs, absent, cycle = input_record(root, head, change_set, errors)
     tree = _git_bytes(root, "rev-parse", "--verify", f"{head}:inputs")
     if tree is None:
@@ -3419,29 +3465,34 @@ class ProducerTests(unittest.TestCase):
             (["row 0 finite_numbers is N/A on a reread path"], checks(0, "finite_numbers", CHECKS_PLAIN["finite_numbers"])),
             (["row 0 strict_decoding is N/A on a reread path"], checks(0, "strict_decoding", CHECKS_PLAIN["finite_numbers"])),
             (["row 0 types_before_conversions is N/A on a reread path"], checks(0, "types_before_conversions", CHECKS_PLAIN["finite_numbers"])),
-            (["row 2 finite_numbers kind 'TODO'"], checks(2, "finite_numbers", "TODO: later")),
+            (["row 2 finite_numbers is not PASS, FIXED or N/A"], checks(2, "finite_numbers", "TODO: later")),
+            (["row 2 finite_numbers is not PASS, FIXED or N/A"], checks(2, "finite_numbers", "/home/example/cell: later")),
             (["row 2 finite_numbers empty"], checks(2, "finite_numbers", "")),
             (["row 2 finite_numbers empty"], checks(2, "finite_numbers", None)),
             (
-                ["row 1 check keys ['boundary_digests', 'complete_normative_records', 'finite_numbers', 'processes_and_resources', 'strict_decoding']"],
+                ["row 1 check keys are not the six"],
                 lambda d: d["table"][1]["checks"].pop("types_before_conversions"),
             ),
             (["row 1 checks is not an object", "row 1 missing checks"], lambda d: d["table"][1].update(checks=[])),
             (["row 0 has no tests", "row 0 missing tests"], lambda d: d["table"][0].update(tests=[])),
-            (["row 0 test is not path::function: 'reports/tests/test_sample_parser.py'"], lambda d: d["table"][0].update(tests=["reports/tests/test_sample_parser.py"])),
-            (["row 0 test is not path::function: 5"], lambda d: d["table"][0].update(tests=[5])),
-            (["row 0 test is not path::function: 'reports/tests/test_sample_parser.py::'"], lambda d: d["table"][0].update(tests=["reports/tests/test_sample_parser.py::"])),
-            (["row 0 test is not path::function: '::test_load'"], lambda d: d["table"][0].update(tests=["::test_load"])),
-            (["row 0 test is not path::function: 'reports/tests/test_sample_parser.py::test_load '"], lambda d: d["table"][0].update(tests=["reports/tests/test_sample_parser.py::test_load "])),
-            (["row 0 test is not path::function: 'reports/tests/test_sample_parser::test_load'"], lambda d: d["table"][0].update(tests=["reports/tests/test_sample_parser::test_load"])),
-            (["row 0 test is not path::function: 'reports/tests/test_sample_parser.py::SampleTests::test_read::extra'"], lambda d: d["table"][0].update(tests=["reports/tests/test_sample_parser.py::SampleTests::test_read::extra"])),
+            (["row 0 test 0 is not path::function"], lambda d: d["table"][0].update(tests=["reports/tests/test_sample_parser.py"])),
+            (["row 0 test 0 is not path::function"], lambda d: d["table"][0].update(tests=[5])),
+            (["row 0 test 0 is not path::function"], lambda d: d["table"][0].update(tests=["reports/tests/test_sample_parser.py::"])),
+            (["row 0 test 0 is not path::function"], lambda d: d["table"][0].update(tests=["::test_load"])),
+            (["row 0 test 0 is not path::function"], lambda d: d["table"][0].update(tests=["reports/tests/test_sample_parser.py::test_load "])),
+            (["row 0 test 0 is not path::function"], lambda d: d["table"][0].update(tests=["reports/tests/test_sample_parser::test_load"])),
+            (["row 0 test 0 is not path::function"], lambda d: d["table"][0].update(tests=["reports/tests/test_sample_parser.py::SampleTests::test_read::extra"])),
             (["cited test is not one collected test: reports/tests/test_sample_parser.py::SampleTests"], lambda d: d["table"][0].update(tests=["reports/tests/test_sample_parser.py::SampleTests"])),
             (
                 ["cited test is not one collected test: reports/tests/test_sample_parser.py::SampleTests"],
                 lambda d: d["table"][1].update(tests=["reports/tests/test_sample_parser.py::SampleTests", "reports/tests/test_sample_parser.py::test_load"]),
             ),
             (["pytest collect failed with exit 4"], lambda d: d["table"][0].update(tests=["reports/tests/test_sample_parser.py::test_absent"])),
-            (["pytest collect failed with exit 4"], lambda d: d["table"][1].update(tests=["reports/tests/test_absent.py::test_load"])),
+            (["row 1 test 0 is not a file of the scanned head"], lambda d: d["table"][1].update(tests=["reports/tests/test_absent.py::test_load"])),
+            (["row 1 test 1 is not a file of the scanned head"], lambda d: d["table"][1].update(tests=["reports/tests/test_sample_parser.py::test_load", "reports/tests/test_absent.py::test_load"])),
+            (["row 2 test 1 is not path::function"], lambda d: d["table"][2].update(tests=["reports/tests/test_sample_parser.py::test_load", "/tmp/static-probe.py"])),
+            (["row 1 check keys are not the six"], lambda d: d["table"][1]["checks"].update({"/home/example/check": ""})),
+            (["row 1 check keys are not the six"], lambda d: d["table"][1]["checks"].update({"extra": "TODO: later"})),
             (["row 2 missing function"], lambda d: d["table"][2].pop("function")),
             (["row 2 missing paths"], lambda d: d["table"][2].update(paths=[])),
             (["row 2 paths is not a list of strings"], lambda d: d["table"][2].update(paths=[1])),
@@ -3449,7 +3500,8 @@ class ProducerTests(unittest.TestCase):
             (["row 1 missing rereads_stored_data"], lambda d: d["table"][1].pop("rereads_stored_data")),
             (["row 1 rereads_stored_data is not a boolean"], lambda d: d["table"][1].update(rereads_stored_data=0)),
             (["row 1 rereads_stored_data is not a boolean"], lambda d: d["table"][1].update(rereads_stored_data="false")),
-            (["row 1 unknown key note"], lambda d: d["table"][1].update(note="x")),
+            (["row 1 has an unknown key"], lambda d: d["table"][1].update(note="x")),
+            (["row 1 has an unknown key"], lambda d: d["table"][1].update({"note": "x", "/home/example/key": "y"})),
             (["row 1 is not an object"], lambda d: d["table"].__setitem__(1, "row")),
         ]
         for errors, change in cases:
@@ -3499,6 +3551,202 @@ class ProducerTests(unittest.TestCase):
                     (report["status"], report["collect_exit"], report["errors"]),
                 )
 
+    def test_a_cited_test_names_a_regular_file_of_the_scanned_head(self) -> None:
+        """A cited test that names no regular file of the head is refused by its position: pytest never reads it."""
+        repository = self.repository
+        sample = "reports/tests/test_sample_parser.py"
+        not_a_file = ["row 0 test 0 is not a file of the scanned head"]
+        not_an_id = ["row 0 test 0 is not path::function"]
+        with tempfile.TemporaryDirectory() as tmp:
+            outside = Path(tmp) / "test_outside.py"
+            collected = Path(tmp) / "collected"
+            outside.write_text(
+                f"from pathlib import Path\n\nPath({str(collected)!r}).write_text('x')\n\n\ndef test_outside():\n    assert True\n",
+                encoding="utf-8",
+            )
+            cases: list[tuple[str, str, list[str]]] = [
+                ("a file the head does not hold", "reports/tests/test_absent.py::test_load", not_a_file),
+                ("a file outside the checkout", f"{outside}::test_outside", not_a_file),
+                ("a path above the checkout", f"../{sample}::test_load", not_a_file),
+                ("a path that begins with a dot", f"./{sample}::test_load", not_a_file),
+                ("a path with a doubled separator", sample.replace("tests/", "tests//") + "::test_load", not_a_file),
+                ("a path in another case", sample.replace("reports", "Reports") + "::test_load", not_a_file),
+                ("a link to a test file", "reports/tests/test_link.py::test_load", not_a_file),
+                ("a directory", "reports/tests/directory.py::test_load", not_a_file),
+                ("an option of pytest", "--rootdir=reports/tests/test_sample_parser.py::test_load", not_a_file),
+                ("a path with a line feed at its end", f"{sample}\n::test_load", not_an_id),
+                ("a case of a parametrized test", f"{sample}::test_load[1]", not_an_id),
+                ("a function with a blank inside", f"{sample}::test load", not_an_id),
+                ("a function with a letter that is not ASCII", f"{sample}::test_lo\u00e0d", not_an_id),
+                ("a function with a digit that is not ASCII", f"{sample}::test_load\uff11", not_an_id),
+                ("a function that begins with a digit", f"{sample}::1test", not_an_id),
+                ("a function with a dash", f"{sample}::test-load", not_an_id),
+                ("a function that is an option", f"{sample}::--collect-only", not_an_id),
+                ("a function with a final line feed", f"{sample}::test_load\n", not_an_id),
+                ("a class with a blank inside", f"{sample}::Sample Tests::test_read", not_an_id),
+                ("a class with a full stop", f"{sample}::Sample.Tests::test_read", not_an_id),
+                ("an empty class", f"{sample}::::test_read", not_an_id),
+                ("a workstation path without a function", "/tmp/static-probe.py", not_an_id),
+            ]
+            for label, identifier, errors in cases:
+                repository.head(
+                    source=_changed(repository.base, lambda d, identifier=identifier: d["table"][0].update(tests=[identifier])),
+                    files={"reports/tests/directory.py/test_inside.py": TESTS.encode()},
+                )
+                (repository.root / "reports/tests/test_link.py").symlink_to("test_sample_parser.py")
+                head = repository.commit("a link to a test file")
+                with self.subTest(cited=label):
+                    report = self._check("cell", head)
+                    self.assertEqual(("FAIL", None, errors), (report["status"], report["collect_exit"], report["errors"]))
+                    # The file outside the checkout was never imported.
+                    self.assertFalse(collected.exists())
+            # The link and the directory are entries of the tree, and neither is a regular file.
+            files = regular_files_reference(repository.root, head)
+            self.assertIn(sample, files)
+            self.assertNotIn("reports/tests/test_link.py", files)
+            self.assertIn("reports/tests/directory.py/test_inside.py", files)
+
+    def test_a_cited_test_is_never_an_option_of_pytest(self) -> None:
+        """A file whose name begins with a dash is a file: the cited tests follow ``--``."""
+        repository = self.repository
+        for name in ("-k.py", "--collect-only.py"):
+
+            def change(document: dict[str, Any], name: str = name) -> None:
+                for row in document["table"]:
+                    row.update(tests=[f"{name}::test_dash"])
+
+            head = repository.head(source=_changed(repository.base, change), files={name: b"def test_dash():\n    assert True\n"})
+            with self.subTest(file=name):
+                report = self._check("cell", head)
+                self.assertEqual(("PASS", 0, []), (report["status"], report["collect_exit"], report["errors"]))
+
+    def test_no_text_of_the_source_reaches_the_report(self) -> None:
+        """The report holds no workstation path: a text of the source is never copied, also when it is FAIL."""
+        repository = self.repository
+        sample = "reports/tests/test_sample_parser.py"
+
+        def slots(marker: str) -> dict[str, Callable[[dict[str, Any]], Any]]:
+            return {
+                "cited test": lambda d: d["table"][0].update(tests=[marker]),
+                "second cited test": lambda d: d["table"][1].update(tests=[f"{sample}::test_load", marker]),
+                "path of a cited test": lambda d: d["table"][0].update(tests=[f"{marker}.py::test_load"]),
+                "class of a cited test": lambda d: d["table"][0].update(tests=[f"{sample}::{marker}::test_read"]),
+                "function of a cited test": lambda d: d["table"][0].update(tests=[f"{sample}::{marker}"]),
+                "key of a row": lambda d: d["table"][1].update({marker: "x"}),
+                "key of the checks": lambda d: d["table"][1]["checks"].update({marker: "PASS: x"}),
+                "key of the checks with an empty cell": lambda d: d["table"][1]["checks"].update({marker: ""}),
+                "kind of a cell": lambda d: d["table"][2]["checks"].update(finite_numbers=f"{marker}: later"),
+                "file of a row": lambda d: d["table"].append(dict(d["table"][0], file=marker)),
+                "function of a row": lambda d: d["table"].append(dict(d["table"][0], function=marker)),
+                "path of a sentence": lambda d: d["files_without_rows"].update({marker: SENTENCE}),
+                "sentence": lambda d: d["files_without_rows"].update({"docs/note.md": marker}),
+                "texts the scans do not check": lambda d: (d["table"][0].update(paths=[marker], text_form=marker, oracle=marker), d["searches"].append(marker)),
+                "base": lambda d: d.update(base=marker),
+                "key of the source": lambda d: d.update({marker: 1}),
+            }
+
+        runs = 0
+        failed = 0
+        for marker in ("/home/ocor-marker/probe.py", "/tmp/ocor-marker/probe.py::test_probe"):
+            for slot, change in slots(marker).items():
+                head = repository.head(source=_changed(repository.base, change))
+                for kind in ("cell", "path"):
+                    done = _produce(repository.root, kind, head)
+                    runs += 1
+                    failed += done.returncode == 1
+                    with self.subTest(marker=marker, slot=slot, kind=kind):
+                        self.assertNotIn(b"ocor-marker", done.stdout)
+                        self.assertNotIn(str(repository.root).encode(), done.stdout)
+                        self.assertEqual(canonical(producer_oracle(repository.root, kind, head)), done.stdout)
+        self.assertEqual(2 * 16 * 2, runs)
+        # For each marker: nine texts only the cell scan reads, four only the path scan reads, two both read.
+        self.assertEqual(2 * (9 + 4 + 2 * 2), failed)
+
+    def test_the_tree_of_the_scanned_head_is_read_in_the_exact_form(self) -> None:
+        """The listing of the tree is an answer of Git: its records, each ended by NUL, or no list at all."""
+        module = _load("rem0066_scan_produce_tree_under_test", PRODUCER)
+        repository = self.repository
+        head = repository.head()
+        real = module._git
+        listed = real(repository.root, "ls-tree", "-r", "-z", "--full-tree", head)
+        assert listed is not None
+        self.assertEqual(8, len(regular_files_reference(repository.root, head)))
+        # No list, and a list that is not the listing, stop both scans.
+        answers: dict[str, bytes | None] = {
+            "no answer": None,
+            "a cut listing": listed[:-1],
+            "an empty record": listed + b"\0",
+            "another mode": listed.replace(b"100644", b"100600", 1),
+            "a text that is not the listing": b"fatal: not a tree object\n",
+        }
+        for label, answer in answers.items():
+
+            def given(root: Path, *args: str, answer: bytes | None = answer) -> bytes | None:
+                return answer if args[0] == "ls-tree" else real(root, *args)
+
+            with self.subTest(answer=label), mock.patch.object(module, "_git", given):
+                for kind in ("cell", "path"):
+                    report = module.produce(kind, repository.root, head)
+                    self.assertEqual(("FAIL", ["tree of the scanned head unreadable"]), (report["status"], report["errors"]))
+        self.assertEqual("PASS", module.produce("path", repository.root, head)["status"])
+        # The reader itself, on every answer built from two records at most, against the reference.
+        self.assertEqual(regular_files_reference(repository.root, head), module._regular_files(repository.root, head))
+        oid = b"a" * 40
+        pieces = {
+            "a file": b"100644 blob " + oid + b"\ta.py\0",
+            "an executable file": b"100755 blob " + oid + b"\tb.py\0",
+            "a link": b"120000 blob " + oid + b"\tlink.py\0",
+            "a submodule": b"160000 commit " + oid + b"\tmodule\0",
+            "a name with a tab and a line feed": b"100644 blob " + oid + b"\ta\tb\nc.py\0",
+            "a record without the final NUL": b"100644 blob " + oid + b"\tc.py",
+            "an empty record": b"\0",
+            "a record without a tab": b"100644 blob " + oid + b" d.py\0",
+            "a record without a name": b"100644 blob " + oid + b"\t\0",
+            "another mode": b"100600 blob " + oid + b"\te.py\0",
+            "a tree": b"040000 tree " + oid + b"\tdirectory\0",
+            "an object id of 39 characters": b"100644 blob " + oid[:39] + b"\tf.py\0",
+            "an object id in upper case": b"100644 blob " + oid.upper() + b"\tg.py\0",
+            "a name that is not UTF-8": b"100644 blob " + oid + b"\t\xff.py\0",
+            "a mode with one more blank": b"100644  blob " + oid + b"\th.py\0",
+            "a line feed after the record": b"100644 blob " + oid + b"\ti.py\0\n",
+        }
+        cases = 0
+        read = 0
+        for size in (0, 1, 2):
+            for chosen in itertools.product(pieces.values(), repeat=size):
+                raw = b"".join(chosen)
+
+                def answered(root: Path, *args: str, raw: bytes = raw) -> bytes | None:
+                    return raw if args[0] == "ls-tree" else real(root, *args)
+
+                with mock.patch.object(module, "_git", answered):
+                    self.assertEqual(tree_listing_reference(raw), module._regular_files(repository.root, head), raw)
+                cases += 1
+                read += tree_listing_reference(raw) is not None
+        self.assertEqual((1 + 16 + 256, 1 + 5 + 38), (cases, read))
+        self.assertEqual({"a.py", "b.py"}, tree_listing_reference(b"".join(list(pieces.values())[:4])))
+        self.assertIsNone(module._regular_files(repository.root, "0" * 40))
+        for label, answer in answers.items():
+
+            def given_again(root: Path, *args: str, answer: bytes | None = answer) -> bytes | None:
+                return answer if args[0] == "ls-tree" else real(root, *args)
+
+            with self.subTest(reader=label), mock.patch.object(module, "_git", given_again):
+                self.assertIsNone(module._regular_files(repository.root, head))
+
+    def test_a_row_file_the_tree_lists_and_git_does_not_give_is_unreadable(self) -> None:
+        repository = self.repository
+        root = repository.root
+        head = repository.head()
+        blob = _git(root, "rev-parse", f"{head}:scripts/sample_parser.py").stdout.strip()
+        self.assertTrue(_is_hex(blob, 40))
+        (root / ".git" / "objects" / blob[:2] / blob[2:]).unlink()
+        report = self._check("path", head)
+        self.assertEqual(
+            ("FAIL", ["input unreadable at the scanned head: scripts/sample_parser.py", "row file unreadable at the scanned head: scripts/sample_parser.py"]),
+            (report["status"], report["errors"]),
+        )
+
     def test_each_path_rule_has_its_own_error(self) -> None:
         repository = self.repository
         base = repository.base
@@ -3506,10 +3754,10 @@ class ProducerTests(unittest.TestCase):
         state = {"reports/development/EXECUTION_STATE.json": b"{}\n"}
         cases: list[tuple[list[str], dict[str, Any]]] = [
             (["function without a row: scripts/sample_parser.py::added"], {"files": {"scripts/sample_parser.py": extra_function}}),
-            (["row without a function: scripts/sample_parser.py::Reader.poll"], {"files": {"scripts/sample_parser.py": PARSER.replace("async def poll", "async def wait").encode()}, "source": _changed(base, lambda d: d["table"].append(dict(d["table"][2], function="Reader.wait")))}),
+            (["row 2 function is not in its file"], {"files": {"scripts/sample_parser.py": PARSER.replace("async def poll", "async def wait").encode()}, "source": _changed(base, lambda d: d["table"].append(dict(d["table"][2], function="Reader.wait")))}),
             (["row file does not parse: scripts/sample_parser.py"], {"files": {"scripts/sample_parser.py": b"def broken(:\n"}}),
             (["row file does not parse: scripts/sample_parser.py"], {"files": {"scripts/sample_parser.py": b"\xff\xfe"}}),
-            (["row file is absent at the scanned head: scripts/absent.py"], {"source": _changed(base, lambda d: d["table"].append(dict(d["table"][0], file="scripts/absent.py")))}),
+            (["row 3 file is absent at the scanned head"], {"source": _changed(base, lambda d: d["table"].append(dict(d["table"][0], file="scripts/absent.py")))}),
             (["file without a row or a sentence: docs/extra.md"], {"files": {"docs/extra.md": b"extra\n"}}),
             (["file without a row or a sentence: docs/note.md"], {"source": _changed(base, lambda d: d["files_without_rows"].pop("docs/note.md"))}),
             (["file without a row or a sentence: README.md"], {"files": {"README.md": None}}),
@@ -3522,9 +3770,13 @@ class ProducerTests(unittest.TestCase):
                 {"files": {"reports/development/TERMINAL_BLOCKED_REPORT.json": b"{}\n"}, "source": _changed(base, lambda d: d["files_without_rows"].update({"reports/development/TERMINAL_BLOCKED_REPORT.json": SENTENCE}))},
             ),
             (["file has rows and a sentence: scripts/sample_parser.py"], {"source": _changed(base, lambda d: d["files_without_rows"].update({"scripts/sample_parser.py": SENTENCE}))}),
-            (["sentence for a path outside the change set: docs/absent.md"], {"source": _changed(base, lambda d: d["files_without_rows"].update({"docs/absent.md": SENTENCE}))}),
-            (["sentence is not a sentence: docs/note.md"], {"source": _changed(base, lambda d: d["files_without_rows"].update({"docs/note.md": "No parser"}))}),
-            (["sentence is not a sentence: docs/note.md"], {"source": _changed(base, lambda d: d["files_without_rows"].update({"docs/note.md": ""}))}),
+            (["sentence 0 is for a path outside the change set"], {"source": _changed(base, lambda d: d["files_without_rows"].update({"docs/absent.md": SENTENCE}))}),
+            (["sentence 0 is not a sentence"], {"source": _changed(base, lambda d: d["files_without_rows"].update({"docs/note.md": "No parser"}))}),
+            (["sentence 0 is not a sentence"], {"source": _changed(base, lambda d: d["files_without_rows"].update({"docs/note.md": ""}))}),
+            (["sentence 4 is not a sentence"], {"source": _changed(base, lambda d: d["files_without_rows"].update({"reports/tests/test_sample_parser.py": "/home/example/sentence"}))}),
+            (["sentence 0 is for a path outside the change set", "sentence 0 is not a sentence"], {"source": _changed(base, lambda d: d["files_without_rows"].update({"/home/example/absent.md": "short"}))}),
+            (["row 3 file is absent at the scanned head"], {"source": _changed(base, lambda d: d["table"].append(dict(d["table"][0], file="./scripts/sample_parser.py")))}),
+            (["row 3 function is not in its file", "row 4 function is not in its file"], {"source": _changed(base, lambda d: d["table"].extend([dict(d["table"][0], function="/home/example/function"), dict(d["table"][0], function="absent"), dict(d["table"][0], function="absent")]))}),
             (["row 1 has no file or function"], {"source": _changed(base, lambda d: (d["table"][1].pop("function"), d["table"].append(dict(d["table"][0], function="Reader.read"))))}),
             (["inputs tree unresolved"], {"files": {"inputs/normative/a.md": None}, "source": _changed(base, lambda d: d["files_without_rows"].update({"inputs/normative/a.md": SENTENCE}))}),
         ]
