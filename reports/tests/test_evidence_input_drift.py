@@ -9,6 +9,7 @@ files) without depending on the drift state of the real repository.
 from __future__ import annotations
 
 import contextlib
+import errno
 import hashlib
 import io
 import itertools
@@ -4314,6 +4315,210 @@ class StrictAssuranceGateTests(unittest.TestCase):
             elapsed = time.monotonic() - started
         self.assertEqual(("assurance base unavailable", []), result)
         self.assertLess(elapsed, 3.0)
+
+
+def _scandir_refusing(refused: set[str], error: OSError) -> object:
+    """A responder for ``os.scandir`` that refuses the named directories and lists every other one."""
+    real = os.scandir
+
+    def responder(path: object = ".") -> object:
+        if os.fspath(path) in refused:  # type: ignore[call-overload]
+            raise type(error)(error.errno, os.strerror(error.errno or errno.EIO), os.fspath(path))  # type: ignore[call-overload]
+        return real(path)  # type: ignore[call-overload]
+
+    return responder
+
+
+ENUMERATION_ERRORS: tuple[OSError, ...] = (
+    PermissionError(errno.EACCES, "denied"),
+    OSError(errno.EIO, "input/output error"),
+    FileNotFoundError(errno.ENOENT, "gone while listing"),
+    NotADirectoryError(errno.ENOTDIR, "not a directory"),
+    OSError(errno.ELOOP, "too many links"),
+    OSError(errno.ENAMETOOLONG, "name too long"),
+)
+
+
+class EnumerationTests(unittest.TestCase):
+    """A directory that cannot be listed is a finding of the drift validator.
+
+    It is never read as an empty directory: not in the assurance walk, not in
+    the selection of the evidence records.
+    """
+
+    def _assurance_tree(self, base: Path) -> None:
+        _init_repo(base)
+        _point_origin_main(base)
+        for relative, document in (
+            ("reports/assurance/top.json", {"note": "clean"}),
+            ("reports/assurance/UNIT-A/record.json", {"note": "/home/example/a"}),
+            ("reports/assurance/UNIT-A/deep/more.json", {"note": "clean"}),
+            ("reports/assurance/UNIT-B/record.json", {"note": "/tmp/example/b"}),
+        ):
+            path = base / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(document), encoding="utf-8")
+
+    def _gate(self, base: Path) -> tuple[object, list[tuple[object, object, object]]]:
+        module = _load_validator()
+        error, findings = module.assurance_prefix_gate(base)  # type: ignore[attr-defined]
+        return error, sorted((item["task_id"], item["path"], item["reason"]) for item in findings)
+
+    def test_an_assurance_directory_that_cannot_be_listed_is_a_finding(self) -> None:
+        prefix_a = ("", "reports/assurance/UNIT-A/record.json", "absolute workstation path in assurance json")
+        prefix_b = ("", "reports/assurance/UNIT-B/record.json", "absolute workstation path in assurance json")
+        places: tuple[tuple[str, list[tuple[object, object, object]]], ...] = (
+            ("reports/assurance", []),
+            ("reports/assurance/UNIT-A", [prefix_b]),
+            ("reports/assurance/UNIT-A/deep", [prefix_a, prefix_b]),
+            ("reports/assurance/UNIT-B", [prefix_a]),
+        )
+        cases = 0
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            self._assurance_tree(base)
+            self.assertEqual((None, [prefix_a, prefix_b]), self._gate(base))
+            for place, visible in places:
+                for error in ENUMERATION_ERRORS:
+                    with self.subTest(place=place, error=type(error).__name__, errno=error.errno):
+                        refusing = _scandir_refusing({str(base / place)}, error)
+                        with mock.patch.object(os, "scandir", refusing):
+                            observed = self._gate(base)
+                        unreadable = ("", place, "assurance directory unreadable")
+                        self.assertEqual((None, sorted([unreadable, *visible])), observed)
+                        cases += 1
+            # Two places at once: each is named.
+            both = {str(base / "reports/assurance/UNIT-A"), str(base / "reports/assurance/UNIT-B")}
+            with mock.patch.object(os, "scandir", _scandir_refusing(both, ENUMERATION_ERRORS[0])):
+                self.assertEqual(
+                    (None, [("", "reports/assurance/UNIT-A", "assurance directory unreadable"), ("", "reports/assurance/UNIT-B", "assurance directory unreadable")]),
+                    self._gate(base),
+                )
+        self.assertEqual(len(places) * len(ENUMERATION_ERRORS), cases)
+
+    def test_the_command_fails_when_an_assurance_directory_cannot_be_listed(self) -> None:
+        module = _load_validator()
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            _init_repo(base)
+            _point_origin_main(base)
+            _drift_tree(base, {"completed_evidence_tasks": []}, {})
+            clean = base / "reports" / "assurance" / "UNIT" / "record.json"
+            clean.parent.mkdir(parents=True)
+            clean.write_text(json.dumps({"note": "clean"}), encoding="utf-8")
+
+            def run() -> tuple[int, dict[str, object]]:
+                output = io.StringIO()
+                with contextlib.redirect_stdout(output):
+                    code = module.main(["--root", str(base)])  # type: ignore[attr-defined]
+                return code, json.loads(output.getvalue())
+
+            code, payload = run()
+            self.assertEqual((0, "PASS"), (code, payload["status"]))
+            for place in ("reports/assurance", "reports/assurance/UNIT"):
+                with self.subTest(place=place), mock.patch.object(
+                    os, "scandir", _scandir_refusing({str(base / place)}, ENUMERATION_ERRORS[0])
+                ):
+                    code, payload = run()
+                    self.assertEqual((1, "FAIL"), (code, payload["status"]))
+                    self.assertEqual([("", place, "assurance directory unreadable")], _reasons(payload))
+
+    def test_a_directory_that_is_not_there_has_no_names(self) -> None:
+        module = _load_validator()
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            self.assertEqual((None, []), module.assurance_prefix_gate(base))  # type: ignore[attr-defined]
+            (base / "reports").mkdir()
+            self.assertEqual((None, []), module.assurance_prefix_gate(base))  # type: ignore[attr-defined]
+            (base / "reports" / "assurance").write_text("a file, not a directory\n", encoding="utf-8")
+            self.assertEqual((None, []), module.assurance_prefix_gate(base))  # type: ignore[attr-defined]
+            self.assertEqual([], module.unlisted_directories(base / "reports" / "evidence"))  # type: ignore[attr-defined]
+
+    def test_a_name_that_is_not_a_regular_file_is_a_finding(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            self._assurance_tree(base)
+            unit = base / "reports" / "assurance" / "UNIT-C"
+            unit.mkdir()
+            (unit / "dangling.json").symlink_to(unit / "absent.json")
+            (unit / "looping.json").symlink_to(unit / "looping.json")
+            (unit / "linked.json").symlink_to(base / "reports" / "assurance" / "top.json")
+            (unit / "directory.json").mkdir()
+            (unit / "directory.json" / "inside.json").write_text(json.dumps({"note": "/home/example/c"}), encoding="utf-8")
+            (base / "reports" / "assurance" / "LINKED-UNIT").symlink_to(unit, target_is_directory=True)
+            error, findings = self._gate(base)
+            self.assertIsNone(error)
+            self.assertEqual(
+                [
+                    ("", "reports/assurance/LINKED-UNIT", "assurance directory unreadable"),
+                    ("", "reports/assurance/UNIT-A/record.json", "absolute workstation path in assurance json"),
+                    ("", "reports/assurance/UNIT-B/record.json", "absolute workstation path in assurance json"),
+                    ("", "reports/assurance/UNIT-C/dangling.json", "unreadable assurance json"),
+                    ("", "reports/assurance/UNIT-C/directory.json", "unreadable assurance json"),
+                    ("", "reports/assurance/UNIT-C/directory.json/inside.json", "absolute workstation path in assurance json"),
+                    ("", "reports/assurance/UNIT-C/linked.json", "unreadable assurance json"),
+                    ("", "reports/assurance/UNIT-C/looping.json", "unreadable assurance json"),
+                ],
+                findings,
+            )
+
+    def test_an_evidence_directory_that_cannot_be_listed_is_a_finding(self) -> None:
+        """The record that would be the head is in the directory that is not listed."""
+        module = _pinned_module()
+        older = {"created_at": "2026-01-01T00:00:00Z", "inputs": {}, "record_id": STRICT_PIN, "task_id": STRICT_TASK}
+        newer = {"created_at": "2027-01-01T00:00:00Z", "inputs": {"absent.txt": "0" * 64}, "record_id": "NEWER", "supersedes": STRICT_PIN, "task_id": STRICT_TASK}
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            _drift_tree(base, {"completed_evidence_tasks": [STRICT_TASK]}, {"G0/older.json": older, "G1/newer.json": newer})
+
+            def run() -> tuple[int, dict[str, object]]:
+                output = io.StringIO()
+                with contextlib.redirect_stdout(output):
+                    code = module.main(["--root", str(base)])  # type: ignore[attr-defined]
+                return code, json.loads(output.getvalue())
+
+            code, payload = run()
+            self.assertEqual((1, [(STRICT_TASK, "absent.txt", "file missing at HEAD")]), (code, _reasons(payload)))
+            cases = 0
+            for place, also in (
+                ("reports/evidence/G1", []),
+                ("reports/evidence/G0", [(STRICT_TASK, "absent.txt", "file missing at HEAD")]),
+                ("reports/evidence", [(STRICT_TASK, None, "no evidence record found")]),
+            ):
+                for error in ENUMERATION_ERRORS:
+                    with self.subTest(place=place, error=type(error).__name__, errno=error.errno), mock.patch.object(
+                        os, "scandir", _scandir_refusing({str(base / place)}, error)
+                    ):
+                        code, payload = run()
+                        self.assertEqual((1, "FAIL"), (code, payload["status"]))
+                        self.assertEqual(sorted([("", place, "evidence directory unreadable"), *also], key=repr), sorted(_reasons(payload), key=repr))
+                        self.assertEqual([base / place], module.unlisted_directories(base / "reports" / "evidence"))  # type: ignore[attr-defined]
+                        cases += 1
+            self.assertEqual(3 * len(ENUMERATION_ERRORS), cases)
+            # A directory of the evidence that is a link is not walked and is named.
+            (base / "reports" / "evidence" / "LINKED").symlink_to(base / "reports" / "evidence" / "G1", target_is_directory=True)
+            code, payload = run()
+            self.assertIn(("", "reports/evidence/LINKED", "evidence directory unreadable"), _reasons(payload))
+
+    def test_an_input_whose_presence_cannot_be_inspected_is_a_finding(self) -> None:
+        module = _load_validator()
+        record = {"created_at": "2027-01-01T00:00:00Z", "inputs": {"scripts/input.py": "0" * 64}, "record_id": "ONLY", "task_id": STRICT_TASK}
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            _drift_tree(base, {"completed_evidence_tasks": [STRICT_TASK]}, {"G0/only.json": record})
+            path = base / "reports" / "evidence" / "G0" / "only.json"
+            real = Path.is_file
+
+            def refusing(self: Path) -> bool:
+                if self.name == "input.py":
+                    raise PermissionError(errno.EACCES, "denied", str(self))
+                return real(self)
+
+            with mock.patch.object(Path, "is_file", refusing):
+                findings = module.drift_for_record(base, path)  # type: ignore[attr-defined]
+            self.assertEqual([(STRICT_TASK, "scripts/input.py", "file unreadable at HEAD")], [(item["task_id"], item["path"], item["reason"]) for item in findings])
+            findings = module.drift_for_record(base, path)  # type: ignore[attr-defined]
+            self.assertEqual(["file missing at HEAD"], [item["reason"] for item in findings])
 
 
 WALK_TOKENS: tuple[str, ...] = (
