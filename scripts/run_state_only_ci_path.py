@@ -303,7 +303,11 @@ def schema_report_accepted(stdout: str) -> bool:
     fails: list[str] = []
     totals: list[str] = []
     results: list[str] = []
-    for line in stdout.splitlines():
+    # A line ends at a line feed. No other character ends a line of the report.
+    lines = stdout.split("\n")
+    if lines and lines[-1] == "":
+        lines.pop()
+    for line in lines:
         if line.startswith("PASS "):
             passes.append(line)
         elif line.startswith("FAIL"):
@@ -384,7 +388,7 @@ def run_tracked_scripts(
                     if status != 0:
                         code = status
                         break
-        except OSError:
+        except (OSError, ValueError, subprocess.SubprocessError):
             code = 1
     finally:
         try:
@@ -409,7 +413,11 @@ def execute_commands(
 
 
 def _subprocess_runner(command: list[str]) -> int:
-    completed = subprocess.run(command, check=False)
+    """Exit status of one gate command. A command that does not start is a failed gate."""
+    try:
+        completed = subprocess.run(command, check=False)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return 1
     return int(completed.returncode)
 
 
