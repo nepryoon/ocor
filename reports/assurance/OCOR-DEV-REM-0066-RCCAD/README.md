@@ -75,7 +75,14 @@ A FIXED cell has the form `FIXED: <class> (<members>)`. The class and the
 members each hold a letter or a digit. A cited test is `path.py::function` or
 `path.py::Class::function`, without blanks, and is one of the tests
 `pytest --collect-only -q` lists in ROOT. A class and a module are collected
-and are not a test: `cited test is not one collected test`.
+and are not a test: `cited test is not one collected test`. A parametrized
+function is collected as its cases and is not one test either. An identifier
+pytest does not find stops the collection of all: `pytest collect failed with
+exit 4`. Identifiers that collect no test at all give `pytest collect failed
+with exit 5`. What pytest collects decides, not what the syntax tree of the
+file shows: a function or a method whose name it does not collect, and a
+method of a class it does not collect, are not found; a test a class inherits
+and a test bound by an assignment are tests.
 
 Every path of the change set is counted once in the `path` report. `inputs`
 holds the files SHA holds. `absent_paths` lists, in ascending order, the paths
@@ -480,6 +487,12 @@ digest comparison, the subject comparison, the comparison of the reviewed head
 with the qualifying commit, the `--outcome` check, the path refusal, the
 precedence of errors over missing steps, the photograph, the transition rule,
 the citation condition of the plan admission.
+
+The reference of the collection is pytest itself, the one fixed in the lock
+of the project: `collection_reference` asks it for one cited test at a time,
+never for the list the producer gives it, and composes the answers. The
+producer is compared with it on every class of identifier of a generated
+module, each cited alone, and on the mixtures that change the exit code.
 
 Each command line is run on every class. The three scanners are run as
 commands on every case of `class_cases`, with none left out, and a test
