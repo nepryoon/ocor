@@ -225,8 +225,8 @@ def _parent_failures(
             capture_output=True,
             timeout=120,
         )
-        commit = named.stdout.decode("ascii", "replace").strip() if named.returncode == 0 else ""
-        if not helper.is_commit(commit):
+        commit = helper.git_object_id(named.stdout) if named.returncode == 0 else None
+        if commit is None:
             return ["parent unreadable"]
         shown = subprocess.run(
             ["git", "-C", str(root), "show", "--end-of-options", f"{commit}:{ARCHIVE_REL}"],
@@ -387,8 +387,8 @@ def listed_paths(root: Path, base_ref: str) -> list[str] | None:
     named = _git_stdout(
         root, "rev-parse", "--verify", "--quiet", "--end-of-options", f"{base_ref}^{{commit}}"
     )
-    commit = named.decode("ascii", "replace").strip() if named is not None else ""
-    if not helper.is_commit(commit):
+    commit = helper.git_object_id(named)
+    if commit is None:
         return None
     names: set[str] = set()
     for arguments in (

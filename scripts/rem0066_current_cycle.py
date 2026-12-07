@@ -279,6 +279,22 @@ def is_ascending_texts(value: Any) -> TypeGuard[list[str]]:
     return all(value[index] < value[index + 1] for index in range(len(value) - 1))
 
 
+def git_object_id(raw: Any) -> str | None:
+    """The object id one answer of Git names, or None when the answer is not one id.
+
+    The answer is 40 lowercase hexadecimal characters and one line feed, and
+    nothing else. It is never trimmed: a blank of any kind, another line end,
+    a second line and a character that is not ASCII are not that answer.
+    """
+    if not isinstance(raw, bytes) or len(raw) != 41 or raw[40:] != b"\n":
+        return None
+    try:
+        text = raw[:40].decode("ascii")
+    except UnicodeDecodeError:
+        return None
+    return text if is_hex(text, 40) else None
+
+
 def nul_names(raw: Any) -> list[str] | None:
     """The names of a list Git separates by NUL, or None when it is not such a list.
 

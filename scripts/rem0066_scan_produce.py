@@ -132,18 +132,12 @@ def _preconditions(root: Path, expected_head: str) -> tuple[str | None, dict[str
     """Head, clean tree, readable source and base. Returns head, source and errors."""
     helper = _helper()
     errors: set[str] = set()
-    shown = _git(root, "rev-parse", "HEAD")
-    head: str | None = None
-    if shown is not None:
-        try:
-            text = shown.decode("ascii").strip()
-        except UnicodeDecodeError:
-            text = ""
-        head = text if helper.is_commit(text) else None
+    head: str | None = helper.git_object_id(_git(root, "rev-parse", "HEAD"))
     if head is None or head != expected_head:
         errors.add("head is not the expected head")
+    # A clean tree is the empty answer. An answer of blanks is not that answer.
     status = _git(root, "status", "--porcelain", "--untracked-files=normal")
-    if status is None or status.strip():
+    if status != b"":
         errors.add("tree has changes or untracked files")
     raw = helper.regular_bytes(root, SOURCE_REL)
     document = helper.strict_object(raw) if raw is not None else None
@@ -358,10 +352,9 @@ def _path(root: Path, document: dict[str, Any], head: str, report: dict[str, Any
             errors.add(f"input unreadable at the scanned head: {path}")
         else:
             inputs[path] = hashlib.sha256(raw).hexdigest()
-    tree = _git(root, "rev-parse", "--verify", f"{head}:inputs")
-    tree_text = tree.decode("ascii", "replace").strip() if tree is not None else ""
-    if helper.is_hex(tree_text, 40):
-        inputs["inputs_tree"] = tree_text
+    tree_id = helper.git_object_id(_git(root, "rev-parse", "--verify", f"{head}:inputs"))
+    if tree_id is not None:
+        inputs["inputs_tree"] = tree_id
     else:
         errors.add("inputs tree unresolved")
     report.update(

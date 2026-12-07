@@ -123,6 +123,7 @@ SELECTION_BASE_HEADS: dict[str, str] = {
 _WORKSTATION_PREFIXES = ("/home/", "/tmp/")
 # Seconds one Git command may take. A Git that does not answer is a Git that fails.
 GIT_TIMEOUT_SECONDS = 120
+_OBJECT_ID_LINE = re.compile(rb"[0-9a-f]{40}\n")
 _EXEMPT_ARTEFACT = re.compile(
     r"^reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/([0-9a-f]{64})\.json$"
 )
@@ -478,7 +479,9 @@ def _git(root: Path, *args: str) -> bytes | None:
 
 
 def _origin_main_resolves(root: Path) -> bool:
-    return _git(root, "rev-parse", "--verify", "--quiet", "origin/main") is not None
+    """True when Git names the commit of ``origin/main``: one id of 40 characters and a line feed."""
+    named = _git(root, "rev-parse", "--verify", "--quiet", "origin/main")
+    return named is not None and _OBJECT_ID_LINE.fullmatch(named) is not None
 
 
 def _origin_blob(root: Path, rel: str) -> bytes | None:

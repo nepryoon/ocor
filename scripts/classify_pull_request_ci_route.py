@@ -45,7 +45,7 @@ DECISION_PREFIX = "reports/development/decision_requests/"
 GIT_TIMEOUT_SECONDS = 120
 ROUTE_STATE_ONLY = "state_only"
 ROUTE_FULL = "full"
-_SHA = re.compile(r"^[0-9a-f]{40}$")
+_COMMIT_LINE = re.compile(rb"[0-9a-f]{40}\n")
 # One record of ``git diff --raw --no-abbrev``: two modes Git writes, two
 # complete object ids and a status. Anything else is not Git data.
 _RAW_MODE = "000000|100644|100755|120000|160000"
@@ -366,30 +366,29 @@ def _git_bytes(root: Path, args: Sequence[str]) -> bytes | None:
     return completed.stdout
 
 
+def _commit_line(blob: bytes | None) -> str | None:
+    """The commit one answer of Git names, or None when the answer is not one commit id.
+
+    The answer is 40 lowercase hexadecimal characters and one line feed, and
+    nothing else. It is never trimmed: a blank of any kind, another line end
+    and a second line are not that answer.
+    """
+    if blob is None or _COMMIT_LINE.fullmatch(blob) is None:
+        return None
+    return blob[:40].decode("ascii")
+
+
 def _rev_parse(root: Path, rev: str) -> str | None:
-    blob = _git_bytes(root, ["rev-parse", "--verify", "--end-of-options", f"{rev}^{{commit}}"])
-    if blob is None:
-        return None
-    text = _decode(blob)
-    if text is None:
-        return None
-    sha = text.strip()
-    if _SHA.fullmatch(sha) is None:
-        return None
-    return sha
+    return _commit_line(
+        _git_bytes(root, ["rev-parse", "--verify", "--end-of-options", f"{rev}^{{commit}}"])
+    )
 
 
 def _unique_merge_base(root: Path, base_sha: str, head_sha: str) -> str | None:
-    blob = _git_bytes(root, ["merge-base", "--all", "--end-of-options", base_sha, head_sha])
-    if blob is None:
-        return None
-    text = _decode(blob)
-    if text is None:
-        return None
-    lines = [line.strip() for line in text.splitlines() if line.strip()]
-    if len(lines) != 1 or _SHA.fullmatch(lines[0]) is None:
-        return None
-    return lines[0]
+    """The one merge-base. No answer, or more than one line, is no unique merge-base."""
+    return _commit_line(
+        _git_bytes(root, ["merge-base", "--all", "--end-of-options", base_sha, head_sha])
+    )
 
 
 def _entries_between(root: Path, merge_base: str, head_sha: str) -> list[DiffEntry] | None:
