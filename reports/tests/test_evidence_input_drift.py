@@ -2303,32 +2303,74 @@ def disposed_paths_oracle(present: bool, raw: bytes | None) -> set[str] | None:
     return found
 
 
+def replacement_oracle(
+    task: str, chosen: str | None, disposed: set[str], record_at: dict[str, tuple[str, str]]
+) -> str | None:
+    """Identity that replaces a disposed head of the task, or ``None``.
+
+    ``chosen`` is the path the drift selector names. ``record_at`` gives the
+    task and the identity of every record of the graph by its path. The
+    chosen file counts only when it is a record of that task in the graph
+    and is not disposed.
+    """
+    if chosen is None or chosen in disposed or chosen not in record_at:
+        return None
+    owner, identity = record_at[chosen]
+    return identity if owner == task else None
+
+
 def alignment_oracle(
     disposed: set[str] | None,
     graph_heads: dict[str, str],
-    path_of: dict[str, str],
+    record_at: dict[str, tuple[str, str]],
     drift: dict[str, str | None],
 ) -> tuple[str, list[dict[str, str]], dict[str, str]]:
     """Status, findings and heads of the E1 entry after the disposition.
 
-    ``path_of`` gives the record path of an identity. ``drift`` gives the
-    identity the drift selector names for a task, or ``None``.
+    ``record_at`` gives the task and the identity of a record by its path.
+    ``drift`` gives the path the drift selector names for a task, or ``None``.
     """
     if disposed is None:
         return "FAIL", list(UNREADABLE_ARCHIVE), {}
+    path_of = {identity: path for path, (_task, identity) in record_at.items()}
     heads = dict(graph_heads)
     findings: list[dict[str, str]] = []
     for task in sorted(graph_heads):
         if path_of.get(graph_heads[task]) not in disposed:
             continue
-        replacement = drift.get(task)
-        if replacement is None or path_of.get(replacement) in disposed:
+        replacement = replacement_oracle(task, drift.get(task), disposed, record_at)
+        if replacement is None:
             findings.append({"code": "NOT_CURRENT_HEAD", "entry": "E1", "task_id": task})
         else:
             heads[task] = replacement
     if findings:
         return "FAIL", findings, {}
     return "PASS", [], heads
+
+
+def named_record_oracle(
+    disposed: set[str] | None,
+    graph_heads: dict[str, str],
+    record_at: dict[str, tuple[str, str]],
+    drift: dict[str, str | None],
+    focus: str,
+) -> tuple[str, list[dict[str, str]], dict[str, str]]:
+    """Status, findings and heads of the E2 entry on one record of the graph.
+
+    The record passes only when it is the head E1 names for its task on the
+    same tree: the head of the graph, or its replacement when the archive
+    disposes that head.
+    """
+    if disposed is None:
+        return "FAIL", [{"code": "UNREADABLE_JSON", "entry": "E2", "task_id": "UNSCOPED"}], {}
+    task, identity = record_at[focus]
+    path_of = {name: path for path, (_task, name) in record_at.items()}
+    current: str | None = graph_heads[task]
+    if path_of[graph_heads[task]] in disposed:
+        current = replacement_oracle(task, drift.get(task), disposed, record_at)
+    if current == identity:
+        return "PASS", [], {task: identity}
+    return "FAIL", [{"code": "NOT_CURRENT_HEAD", "entry": "E2", "task_id": task}], {}
 
 
 def _selector_stub(discover: str, select: str, prelude: str = "") -> str:
@@ -2350,6 +2392,8 @@ _STUB_DISCOVER = (
 )
 _STUB_PINNED = "return [p for p in paths if p.name.endswith('.pinned.json') or p.name == 'OCOR-DEV-0050.json'][0]"
 _STUB_STRAY = "return paths[0].parent / 'OCOR-DEV-0005.stray.txt'"
+_STUB_DISPOSED = "return [p for p in paths if p.name.endswith('.graph-head.json')][0]"
+_STUB_OTHER_TASK = "return paths[0].parent.parent / 'G5' / 'OCOR-DEV-0050.json'"
 
 # Selector programs that name no identity for the task. Each is one way the
 # program, or the record it chooses, can fail.
@@ -2422,7 +2466,8 @@ CHOSEN_WITHOUT_IDENTITY: dict[str, bytes] = {
     "no identity and commit is a list": b'{"commit": ["' + ALIGN_COMMIT.encode() + b'"]}',
 }
 
-# Bodies of the chosen record that name an identity.
+# Bodies of a chosen file that name an identity. The file is not a record of
+# the graph, so none of them names a head.
 CHOSEN_WITH_IDENTITY: dict[str, tuple[bytes, str]] = {
     "identity": (b'{"record_id": "STRAY-ID"}', "STRAY-ID"),
     "identity wins over the commit": (
@@ -2635,6 +2680,24 @@ def _alignment_cli(root: Path) -> tuple[int, dict[str, object]]:
     return proc.returncode, payload
 
 
+# The path the selector of the repository names for each task of the fixture.
+REPOSITORY_SELECTOR_CHOICE: dict[str, str | None] = {
+    ALIGN_TASK: ALIGN_PINNED_REL,
+    ALIGN_OTHER_TASK: ALIGN_OTHER_REL,
+}
+
+
+def _alignment_graph(pinned: str) -> tuple[dict[str, str], dict[str, tuple[str, str]]]:
+    """Heads of the graph of the fixture, and task and identity of each record by path."""
+    heads = {ALIGN_TASK: ALIGN_GRAPH_HEAD, ALIGN_OTHER_TASK: ALIGN_OTHER_HEAD}
+    record_at = {
+        ALIGN_PINNED_REL: (ALIGN_TASK, pinned),
+        ALIGN_GRAPH_REL: (ALIGN_TASK, ALIGN_GRAPH_HEAD),
+        ALIGN_OTHER_REL: (ALIGN_OTHER_TASK, ALIGN_OTHER_HEAD),
+    }
+    return heads, record_at
+
+
 class DisposedHeadAlignmentTests(unittest.TestCase):
     """The disposition of the unit record on the heads of the current-head gate.
 
@@ -2644,10 +2707,8 @@ class DisposedHeadAlignmentTests(unittest.TestCase):
     the task has no current head.
     """
 
-    def _graph(self, pinned: str) -> tuple[dict[str, str], dict[str, str]]:
-        heads = {ALIGN_TASK: ALIGN_GRAPH_HEAD, ALIGN_OTHER_TASK: ALIGN_OTHER_HEAD}
-        path_of = {pinned: ALIGN_PINNED_REL, ALIGN_GRAPH_HEAD: ALIGN_GRAPH_REL, ALIGN_OTHER_HEAD: ALIGN_OTHER_REL}
-        return heads, path_of
+    def _graph(self, pinned: str) -> tuple[dict[str, str], dict[str, tuple[str, str]]]:
+        return _alignment_graph(pinned)
 
     def _check(
         self,
@@ -2660,11 +2721,11 @@ class DisposedHeadAlignmentTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             pinned = _alignment_tree(root, archive=archive, selector=selector, stray=stray)
-            heads, path_of = self._graph(pinned)
+            heads, record_at = self._graph(pinned)
             if drift is None:
-                drift = {ALIGN_TASK: pinned, ALIGN_OTHER_TASK: ALIGN_OTHER_HEAD}
+                drift = dict(REPOSITORY_SELECTOR_CHOICE)
             expected = alignment_oracle(
-                disposed_paths_oracle(archive is not None, archive), heads, path_of, drift
+                disposed_paths_oracle(archive is not None, archive), heads, record_at, drift
             )
             observed = _alignment_result(root)
         self.assertEqual(expected, observed)
@@ -2744,15 +2805,40 @@ class DisposedHeadAlignmentTests(unittest.TestCase):
                 self.assertEqual(NO_CURRENT_HEAD, findings)
                 self.assertEqual({}, heads)
 
-    def test_drift_identity_is_the_record_id_or_the_commit(self) -> None:
+    def test_a_chosen_file_outside_the_graph_names_no_head(self) -> None:
+        """An identity the graph does not hold is never published as a head."""
         archive = ARCHIVES_DISPOSING["row in the history"]
         stray = _selector_stub(_STUB_DISCOVER, _STUB_STRAY)
-        for name, (body, identity) in CHOSEN_WITH_IDENTITY.items():
+        pinned = _alignment_pin()
+        bodies = dict(CHOSEN_WITH_IDENTITY)
+        # The stray file may even repeat the identity of a record of the graph.
+        bodies["identity of the pinned record"] = (json.dumps({"record_id": pinned}).encode(), pinned)
+        bodies["identity of the disposed record"] = (json.dumps({"record_id": ALIGN_GRAPH_HEAD}).encode(), ALIGN_GRAPH_HEAD)
+        for name, (body, identity) in bodies.items():
             with self.subTest(chosen=name):
-                status, findings, heads = self._check(archive, stray, {ALIGN_TASK: identity}, stray=body)
-                self.assertEqual("PASS", status)
-                self.assertEqual([], findings)
-                self.assertEqual({ALIGN_TASK: identity, ALIGN_OTHER_TASK: ALIGN_OTHER_HEAD}, heads)
+                status, findings, heads = self._check(archive, stray, {ALIGN_TASK: ALIGN_STRAY_REL}, stray=body)
+                self.assertEqual("FAIL", status)
+                self.assertEqual(NO_CURRENT_HEAD, findings)
+                self.assertEqual({}, heads)
+                self.assertNotIn(identity, heads.values())
+
+    def test_only_a_record_of_the_task_in_the_graph_replaces_a_disposed_head(self) -> None:
+        archive = ARCHIVES_DISPOSING["row in the history"]
+        pinned = _alignment_pin()
+        chosen_pinned = _selector_stub(_STUB_DISCOVER, _STUB_PINNED)
+        status, findings, heads = self._check(archive, chosen_pinned, {ALIGN_TASK: ALIGN_PINNED_REL})
+        self.assertEqual(("PASS", [], pinned), (status, findings, heads[ALIGN_TASK]))
+        for name, body, chosen in (
+            ("the record of another task", _STUB_OTHER_TASK, ALIGN_OTHER_REL),
+            ("the disposed record", _STUB_DISPOSED, ALIGN_GRAPH_REL),
+            ("a manifest of the directory", "return paths[0].parent / 'MANIFEST.json'", "reports/evidence/G0/MANIFEST.json"),
+            ("a path outside the tree", "return Path('/') / 'OCOR-DEV-0005.pinned.json'", None),
+            ("the same name in another directory", "return paths[0].parent.parent / 'OCOR-DEV-0005.pinned.json'", "reports/evidence/OCOR-DEV-0005.pinned.json"),
+        ):
+            with self.subTest(chosen=name):
+                selector = _selector_stub(_STUB_DISCOVER, body)
+                status, findings, heads = self._check(archive, selector, {ALIGN_TASK: chosen})
+                self.assertEqual(("FAIL", NO_CURRENT_HEAD, {}), (status, findings, heads))
 
     def test_selector_is_consulted_only_for_a_disposed_head(self) -> None:
         marker = "CONSULTED"
@@ -2789,16 +2875,19 @@ class DisposedHeadAlignmentTests(unittest.TestCase):
         """
         pinned = _alignment_pin()
         stray = _selector_stub(_STUB_DISCOVER, _STUB_STRAY)
+        self.assertTrue(pinned)
         selectors: list[tuple[str, str | None | bool, dict[str, str | None], bytes | None]] = [
-            ("repository selector", True, {ALIGN_TASK: pinned}, None)
+            ("repository selector", True, {ALIGN_TASK: ALIGN_PINNED_REL}, None),
+            ("stub that chooses the pinned record", _selector_stub(_STUB_DISCOVER, _STUB_PINNED), {ALIGN_TASK: ALIGN_PINNED_REL}, None),
+            ("stub that chooses the record of another task", _selector_stub(_STUB_DISCOVER, _STUB_OTHER_TASK), {ALIGN_TASK: ALIGN_OTHER_REL}, None),
         ]
         selectors.extend((name, source, {}, None) for name, source in SELECTORS_WITHOUT_IDENTITY.items())
         selectors.extend(
-            (f"chosen: {name}", stray, {}, body) for name, body in CHOSEN_WITHOUT_IDENTITY.items()
+            (f"chosen: {name}", stray, {ALIGN_TASK: ALIGN_STRAY_REL}, body) for name, body in CHOSEN_WITHOUT_IDENTITY.items()
         )
         selectors.extend(
-            (f"chosen: {name}", stray, {ALIGN_TASK: identity}, body)
-            for name, (body, identity) in CHOSEN_WITH_IDENTITY.items()
+            (f"chosen: {name}", stray, {ALIGN_TASK: ALIGN_STRAY_REL}, body)
+            for name, (body, _identity) in CHOSEN_WITH_IDENTITY.items()
         )
         few = [
             item
@@ -2846,6 +2935,186 @@ class DisposedHeadAlignmentTests(unittest.TestCase):
                 self.assertEqual(findings, payload["findings"])
                 heads = {ALIGN_TASK: pinned, ALIGN_OTHER_TASK: ALIGN_OTHER_HEAD} if code == 0 else {}
                 self.assertEqual(heads, payload["validated_heads"])
+
+def _committed(root: Path) -> str:
+    """Commit every file of the tree and return the commit."""
+    _git(root, "init", "-q")
+    _git(root, "config", "user.email", "ocor-test@example.com")
+    _git(root, "config", "user.name", "ocor test")
+    return _committed_again(root)
+
+
+def _named_result(root: Path, commit: str, focus: str) -> tuple[str, list[dict[str, str]], dict[str, str]]:
+    """The E2 decision of the gate on one record of the tree of a commit, in this process."""
+    gate = _load_gate()
+    store = gate.Store(root, commit)  # type: ignore[attr-defined]
+    status, findings, heads = gate.evaluate(store, "E2", focus, None)  # type: ignore[attr-defined]
+    return status, [dict(item) for item in findings], dict(heads)
+
+
+NAMED_RECORDS = (ALIGN_PINNED_REL, ALIGN_GRAPH_REL, ALIGN_OTHER_REL)
+
+
+class NamedRecordAlignmentTests(unittest.TestCase):
+    """The disposition of the archive on entry E2: one head on both entries.
+
+    On the tree of one commit the record E1 names for a task is the only
+    record of that task that passes E2. The archive, the records and the
+    drift selector are those of the commit.
+    """
+
+    def _selectors(self) -> list[tuple[str, str | None | bool, dict[str, str | None]]]:
+        return [
+            ("repository selector", True, dict(REPOSITORY_SELECTOR_CHOICE)),
+            ("no selector script", None, {}),
+            ("stub that chooses the pinned record", _selector_stub(_STUB_DISCOVER, _STUB_PINNED), {ALIGN_TASK: ALIGN_PINNED_REL}),
+            ("stub that chooses the disposed record", _selector_stub(_STUB_DISCOVER, _STUB_DISPOSED), {ALIGN_TASK: ALIGN_GRAPH_REL}),
+            ("stub that chooses the record of another task", _selector_stub(_STUB_DISCOVER, _STUB_OTHER_TASK), {ALIGN_TASK: ALIGN_OTHER_REL}),
+            ("stub that chooses a file outside the graph", _selector_stub(_STUB_DISCOVER, _STUB_STRAY), {ALIGN_TASK: ALIGN_STRAY_REL}),
+            ("selector that exits at import", "raise SystemExit(3)\n", {}),
+        ]
+
+    def test_generated_product_matches_the_oracle_and_the_other_entry(self) -> None:
+        selectors = self._selectors()
+        few = selectors[:2]
+        archives: list[tuple[str, bytes | None, list[tuple[str, str | None | bool, dict[str, str | None]]]]] = [
+            ("absent", None, few)
+        ]
+        archives.extend((f"unreadable: {name}", ARCHIVES_UNREADABLE[name], few) for name in ("NaN", "list root", "row is null", "disposing row without a path"))
+        archives.extend((f"silent: {name}", ARCHIVES_SILENT[name], few) for name in ("no rows", "another effect", "another record"))
+        archives.extend((f"disposing: {name}", raw, selectors) for name, raw in ARCHIVES_DISPOSING.items())
+        cases = 0
+        outcomes: dict[str, int] = {}
+        for archive_name, archive, against in archives:
+            for selector_name, selector, drift in against:
+                with tempfile.TemporaryDirectory() as tmp:
+                    root = Path(tmp)
+                    stray = b'{"record_id": "STRAY-ID"}' if selector_name.endswith("outside the graph") else None
+                    pinned = _alignment_tree(root, archive=archive, selector=selector, stray=stray)
+                    commit = _committed(root)
+                    heads, record_at = _alignment_graph(pinned)
+                    disposed = disposed_paths_oracle(archive is not None, archive)
+                    first = alignment_oracle(disposed, heads, record_at, drift)
+                    passing: dict[str, list[str]] = {}
+                    for focus in NAMED_RECORDS:
+                        with self.subTest(archive=archive_name, selector=selector_name, record=focus):
+                            expected = named_record_oracle(disposed, heads, record_at, drift, focus)
+                            observed = _named_result(root, commit, focus)
+                            self.assertEqual(expected, observed)
+                            cases += 1
+                            key = observed[0] if not observed[1] else observed[1][0]["code"]
+                            outcomes[key] = outcomes.get(key, 0) + 1
+                            for task, identity in observed[2].items():
+                                passing.setdefault(task, []).append(identity)
+                    with self.subTest(archive=archive_name, selector=selector_name, entries="one head"):
+                        # What E1 names on the same tree is the only record that passes E2.
+                        self.assertEqual(first, _alignment_result(root))
+                        if first[0] == "PASS":
+                            self.assertEqual({task: [identity] for task, identity in first[2].items()}, passing)
+                        self.assertTrue(all(len(found) == 1 for found in passing.values()), passing)
+        self.assertEqual(3 * (2 * 8 + len(ARCHIVES_DISPOSING) * len(selectors)), cases)
+        self.assertEqual({"NOT_CURRENT_HEAD", "PASS", "UNREADABLE_JSON"}, set(outcomes))
+
+    def test_the_commit_decides_and_the_working_tree_does_not(self) -> None:
+        archive = ARCHIVES_DISPOSING["row in the history"]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pinned = _alignment_tree(root, archive=archive, selector=True)
+            commit = _committed(root)
+            disposed_record = ("FAIL", [{"code": "NOT_CURRENT_HEAD", "entry": "E2", "task_id": ALIGN_TASK}], {})
+            named_record = ("PASS", [], {ALIGN_TASK: pinned})
+            self.assertEqual(disposed_record, _named_result(root, commit, ALIGN_GRAPH_REL))
+            self.assertEqual(named_record, _named_result(root, commit, ALIGN_PINNED_REL))
+            # The working tree loses the archive, the selector and the records.
+            (root / RECORD_REL).unlink()
+            (root / "scripts" / VALIDATOR.name).write_text("raise SystemExit(3)\n", encoding="utf-8")
+            (root / ALIGN_PINNED_REL).write_bytes(b"{")
+            (root / ALIGN_GRAPH_REL).unlink()
+            self.assertEqual(disposed_record, _named_result(root, commit, ALIGN_GRAPH_REL))
+            self.assertEqual(named_record, _named_result(root, commit, ALIGN_PINNED_REL))
+            # A later commit without the archive names the head of the graph again.
+            later = _committed_again(root)
+            self.assertEqual("FAIL", _named_result(root, later, ALIGN_PINNED_REL)[0])
+
+    def test_other_results_of_the_graph_stay(self) -> None:
+        archive = ARCHIVES_DISPOSING["row in the history"]
+        unreadable = ARCHIVES_UNREADABLE["NaN"]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _alignment_tree(root, archive=archive, selector=True)
+            (root / "reports/evidence/G0/OCOR-DEV-0005.broken.json").write_bytes(b'{"task_id": "OCOR-DEV-0005", ')
+            (root / "notes.json").write_text("{}", encoding="utf-8")
+            commit = _committed(root)
+            gate = _load_gate()
+            for focus, code in (
+                ("reports/evidence/G0/OCOR-DEV-0005.absent.json", "UNREADABLE_JSON"),
+                ("reports/evidence/G0/OCOR-DEV-0005.broken.json", "UNREADABLE_JSON"),
+                ("notes.json", "OUTSIDE_EVIDENCE"),
+            ):
+                with self.subTest(record=focus):
+                    status, findings, heads = _named_result(root, commit, focus)
+                    self.assertEqual(("FAIL", {}), (status, heads))
+                    self.assertEqual({code}, {item["code"] for item in findings})
+            # The same records with an archive that cannot be read: the result of the graph stays.
+            (root / RECORD_REL).write_bytes(unreadable)
+            later = _committed_again(root)
+            for focus, code in (
+                ("reports/evidence/G0/OCOR-DEV-0005.absent.json", "UNREADABLE_JSON"),
+                ("notes.json", "OUTSIDE_EVIDENCE"),
+            ):
+                with self.subTest(record=focus, archive="unreadable"):
+                    status, findings, heads = _named_result(root, later, focus)
+                    self.assertEqual({code}, {item["code"] for item in findings})
+            self.assertTrue(callable(gate.evaluate))  # type: ignore[attr-defined]
+
+    def test_command_line_names_one_head_on_both_entries(self) -> None:
+        archive = ARCHIVES_DISPOSING["row in the history"]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pinned = _alignment_tree(root, archive=archive, selector=True)
+            commit = _committed(root)
+            code, payload = _alignment_cli(root)
+            self.assertEqual((0, pinned), (code, payload["validated_heads"][ALIGN_TASK]))  # type: ignore[index]
+            for focus, wanted_code, wanted_heads in (
+                (ALIGN_PINNED_REL, 0, {ALIGN_TASK: pinned}),
+                (ALIGN_GRAPH_REL, 1, {}),
+                (ALIGN_OTHER_REL, 0, {ALIGN_OTHER_TASK: ALIGN_OTHER_HEAD}),
+            ):
+                with self.subTest(record=focus):
+                    proc = subprocess.run(
+                        [sys.executable, str(CURRENT_HEAD_GATE), "--root", str(root), "--execution-commit", commit, "--record", focus],
+                        cwd=ROOT,
+                        capture_output=True,
+                        check=False,
+                    )
+                    named = json.loads(proc.stdout.decode("utf-8"))
+                    self.assertEqual((wanted_code, "E2", wanted_heads), (proc.returncode, named["entry"], named["validated_heads"]))
+                    if wanted_code:
+                        self.assertEqual([{"code": "NOT_CURRENT_HEAD", "entry": "E2", "task_id": ALIGN_TASK}], named["findings"])
+
+    def test_repository_records_have_one_head_on_both_entries(self) -> None:
+        """The three disposed records of the repository at its head commit."""
+        commit = _git(ROOT, "rev-parse", "HEAD").stdout.decode("ascii").strip()
+        gate = _load_gate()
+        for task, identity in A1_HEADS.items():
+            group = {"OCOR-DEV-0005": "G0", "OCOR-DEV-0050": "G5", "OCOR-DEV-0082": "G2"}[task]
+            disposed = f"reports/evidence/{group}/{task}.requalified-rem0066-repair4.json"
+            with self.subTest(task=task, record="disposed"):
+                status, findings, heads = gate.evaluate(gate.Store(ROOT, commit), "E2", disposed, None)  # type: ignore[attr-defined]
+                self.assertEqual(("FAIL", [{"code": "NOT_CURRENT_HEAD", "entry": "E2", "task_id": task}], {}), (status, [dict(item) for item in findings], dict(heads)))
+            if task != "OCOR-DEV-0005":
+                continue
+            named = f"reports/evidence/{group}/{task}.requalified-evidence-inputs-a1.json"
+            with self.subTest(task=task, record="named by the drift validator"):
+                status, findings, heads = gate.evaluate(gate.Store(ROOT, commit), "E2", named, None)  # type: ignore[attr-defined]
+                self.assertEqual(("PASS", [], {task: identity}), (status, [dict(item) for item in findings], dict(heads)))
+
+
+def _committed_again(root: Path) -> str:
+    _git(root, "add", "-A")
+    _git(root, "commit", "-q", "-m", "later tree of the fixture")
+    return _git(root, "rev-parse", "HEAD").stdout.decode("ascii").strip()
+
 
 class LoneCompletedTaskTests(unittest.TestCase):
     """The row of ``_retag`` in the self-check source: the function runs and what it does."""
