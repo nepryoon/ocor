@@ -25,7 +25,9 @@ GIT_TIMEOUT_SECONDS = 120
 _COMMIT_LINE = re.compile(rb"[0-9a-f]{40}\n")
 _STATUS_TOKEN = re.compile(r"^(?:[AMDTUXB]|[RC][0-9]{1,3})$")
 _OPTION = re.compile(r"^([A-Z])?([0-9]{1,2})\. \*\*(.+)\*\*(.*)$")
-_LOOSE = re.compile(r"^[A-Z]?[0-9]{1,2}\. ")
+# Any other numbered entry at the start of a line: a label of any number of
+# digits, closed by ``.`` or ``)``, before a blank or the end of the line.
+_LOOSE = re.compile(r"^[A-Z]?[0-9]+[.)](?:[ \t]|$)")
 _GREP = re.compile(r"^[A-Z]?[0-9]{1,2}\. \*\*")
 _QUESITO = re.compile(r"^### Opzioni del quesito ([A-Z])$")
 # A title of level 1 or 2: one or two ``#`` after at most three spaces, not
@@ -268,11 +270,12 @@ def _take_options(
         if line.startswith("#"):
             continue
         matched = _OPTION.fullmatch(line)
-        if matched is not None:
+        # A title holds a letter or a digit: blanks or punctuation alone are no title.
+        if matched is not None and any(map(str.isalnum, matched.group(3))):
             found.append((matched.group(1), int(matched.group(2))))
             accepted.append(index)
             continue
-        if _LOOSE.match(line) or _GREP.match(line):
+        if matched is not None or _LOOSE.match(line) or _GREP.match(line):
             malformed = True
             problems.append("plain_list")
     if not found:
