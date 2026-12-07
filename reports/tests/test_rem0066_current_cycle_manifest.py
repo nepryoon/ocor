@@ -198,6 +198,12 @@ ROUTE_WORKFLOWS = (
     "OCOR governance and validation closure",
 )
 ROUTE_JOB = "classify-ci-route"
+# The required aggregator of each route workflow, and the job of the closure
+# workflow that provisions the conditional infrastructure.
+ROUTE_AGGREGATORS = dict(
+    zip(ROUTE_WORKFLOWS, ("rccad-methodology", "delivery-activation", "validation-closure"), strict=True)
+)
+CONDITIONAL_JOB = "conditional-infrastructure-0049"
 CHECK_KEYS = frozenset(
     {
         "boundary_digests",
@@ -631,7 +637,37 @@ def _routes_shown(blob: dict[str, Any], commit: str) -> bool:
                 return False
             if run["workflow"] in ROUTE_WORKFLOWS and {"conclusion": "success", "name": ROUTE_JOB} not in run["jobs"]:
                 return False
+            if run["workflow"] in ROUTE_WORKFLOWS and not _jobs_show_the_route(
+                run["workflow"], run["jobs"], pull["observed_route"]
+            ):
+                return False
     return True
+
+
+def _jobs_show_the_route(workflow: str, jobs: list[dict[str, Any]], route: str) -> bool:
+    """CI-STATO-RAPIDA points 3 and 4: which jobs ran tells which route started.
+
+    The required aggregator passed on both routes. On the full route every
+    regression part ran and passed. On the state-only route no part ran: at
+    least one is listed and every one was skipped.
+    """
+    aggregator = ROUTE_AGGREGATORS[workflow]
+    listed = [(job["name"], job["conclusion"]) for job in jobs]
+    if [conclusion for name, conclusion in listed if name == aggregator] != ["success"]:
+        return False
+    regression = [
+        (name, conclusion)
+        for name, conclusion in listed
+        if name.startswith(aggregator + " part ") or name.startswith(CONDITIONAL_JOB)
+    ]
+    if route == "state_only":
+        parts = [name for name, _ in regression if name.startswith(aggregator + " part ")]
+        return bool(parts) and all(conclusion == "skipped" for _, conclusion in regression)
+    wanted = [(f"{aggregator} part {number}/4", "success") for number in (1, 2, 3, 4)]
+    if workflow == ROUTE_WORKFLOWS[2]:
+        wanted += [(f"{CONDITIONAL_JOB} part {number}/5", "success") for number in (1, 2, 3, 4, 5)]
+        wanted.append((CONDITIONAL_JOB, "success"))
+    return sorted(regression) == sorted(wanted)
 
 
 def _campaign_typed(blob: dict[str, Any], full: bool) -> bool:
@@ -896,15 +932,38 @@ def verification_receipt(head: str, **changes: Any) -> dict[str, Any]:
     return receipt
 
 
-def _run(identifier: int, workflow: str, conclusion: str = "success") -> dict[str, Any]:
+def route_jobs(workflow: str, route: str) -> list[dict[str, Any]]:
+    """The jobs GitHub lists for a run of a workflow on a route.
+
+    The names are those the archived proofs of pull requests 750 and 751
+    recorded: a matrix job that is skipped as a whole keeps its template name.
+    """
+    aggregator = ROUTE_AGGREGATORS.get(workflow)
+    if aggregator is None:
+        return [{"conclusion": "success", "name": "tooling-policy"}]
+    closure = workflow == ROUTE_WORKFLOWS[2]
+    jobs: list[dict[str, Any]] = [{"conclusion": "success", "name": ROUTE_JOB}]
+    if route == "full":
+        if closure:
+            jobs.extend({"conclusion": "success", "name": f"{CONDITIONAL_JOB} part {number}/5"} for number in range(1, 6))
+            jobs.append({"conclusion": "success", "name": CONDITIONAL_JOB})
+        jobs.extend({"conclusion": "success", "name": f"{aggregator} part {number}/4"} for number in range(1, 5))
+        jobs.append({"conclusion": "success", "name": aggregator})
+        return jobs
+    jobs.append({"conclusion": "success", "name": aggregator})
+    jobs.append({"conclusion": "skipped", "name": aggregator + " part ${{ matrix.part }}/4"})
+    if closure:
+        jobs.append({"conclusion": "skipped", "name": CONDITIONAL_JOB + " part ${{ matrix.part }}/5"})
+        jobs.append({"conclusion": "skipped", "name": CONDITIONAL_JOB})
+    return jobs
+
+
+def _run(identifier: int, workflow: str, conclusion: str = "success", route: str = "state_only") -> dict[str, Any]:
     return {
         "conclusion": conclusion,
         "duration_seconds": 258,
         "id": identifier,
-        "jobs": [
-            {"conclusion": "success", "name": ROUTE_JOB},
-            {"conclusion": "skipped", "name": f"{workflow} part 1/4"},
-        ],
+        "jobs": route_jobs(workflow, route),
         "workflow": workflow,
     }
 
@@ -928,7 +987,7 @@ def route_proofs(commit: str, **changes: Any) -> dict[str, Any]:
                 "head": "1" * 40,
                 "number": 902,
                 "observed_route": "full",
-                "runs": [_run(1011 + index, workflow) for index, workflow in enumerate(ROUTE_WORKFLOWS)],
+                "runs": [_run(1011 + index, workflow, route="full") for index, workflow in enumerate(ROUTE_WORKFLOWS)],
             },
         ],
     }
@@ -1635,6 +1694,18 @@ def _jobs(descriptor: dict[str, Any], conclusion: str, pulls: tuple[int, ...] = 
                 job["conclusion"] = conclusion
 
 
+def _job(descriptor: dict[str, Any], pull: int, run: int, name: str) -> dict[str, Any]:
+    """The one job of that name in a run of the descriptor."""
+    found = [job for job in descriptor["pull_requests"][pull]["runs"][run]["jobs"] if job["name"] == name]
+    assert len(found) == 1, (pull, run, name)
+    job: dict[str, Any] = found[0]
+    return job
+
+
+def _drop_job(descriptor: dict[str, Any], pull: int, run: int, name: str) -> None:
+    descriptor["pull_requests"][pull]["runs"][run]["jobs"].remove(_job(descriptor, pull, run, name))
+
+
 # Route proofs: the change of the descriptor. The literal codes are in ROUTE_PROOF_CODES.
 ROUTE_PROOF_CASES: dict[str, Callable[[dict[str, Any]], Any]] = {
     "routes-probe-base-files-of-another-change": lambda d: d.update(probe_base_files=["README.md"]),
@@ -1671,6 +1742,46 @@ ROUTE_PROOF_CASES: dict[str, Callable[[dict[str, Any]], Any]] = {
     "routes-a-workflow-listed-twice": lambda d: d["pull_requests"][0]["runs"].append(dict(d["pull_requests"][0]["runs"][0], id=1099)),
     "routes-run-id-shared-by-the-two-pulls": lambda d: d["pull_requests"][1]["runs"][0].update(id=1001),
     "routes-with-a-fourth-workflow-is-a-valid-proof": lambda d: d["pull_requests"][1]["runs"].append(_run(1099, "OCOR tooling bootstrap")),
+    # The jobs show the route: the pull requests are 0 (state only) and 1 (full), the runs 0, 1 and 2 (closure).
+    "routes-full-pull-with-the-jobs-of-the-state-only-route": lambda d: [run.update(jobs=route_jobs(run["workflow"], "state_only")) for run in d["pull_requests"][1]["runs"]],
+    "routes-full-pull-with-one-run-of-the-state-only-route": lambda d: d["pull_requests"][1]["runs"][0].update(jobs=route_jobs(ROUTE_WORKFLOWS[0], "state_only")),
+    "routes-state-only-pull-with-the-jobs-of-the-full-route": lambda d: [run.update(jobs=route_jobs(run["workflow"], "full")) for run in d["pull_requests"][0]["runs"]],
+    "routes-state-only-pull-with-one-run-of-the-full-route": lambda d: d["pull_requests"][0]["runs"][2].update(jobs=route_jobs(ROUTE_WORKFLOWS[2], "full")),
+    "routes-full-pull-with-only-the-classifier-and-a-skipped-part": lambda d: d["pull_requests"][1]["runs"][1].update(
+        jobs=[{"conclusion": "success", "name": ROUTE_JOB}, {"conclusion": "skipped", "name": "delivery-activation part 1/4"}]
+    ),
+    "routes-full-pull-without-one-part": lambda d: _drop_job(d, 1, 0, "rccad-methodology part 3/4"),
+    "routes-full-pull-with-one-part-skipped": lambda d: _job(d, 1, 1, "delivery-activation part 2/4").update(conclusion="skipped"),
+    "routes-full-pull-with-one-part-listed-twice": lambda d: d["pull_requests"][1]["runs"][0]["jobs"].append({"conclusion": "success", "name": "rccad-methodology part 4/4"}),
+    "routes-full-pull-with-a-fifth-part": lambda d: d["pull_requests"][1]["runs"][0]["jobs"].append({"conclusion": "success", "name": "rccad-methodology part 5/4"}),
+    "routes-full-pull-with-the-template-part-skipped-too": lambda d: d["pull_requests"][1]["runs"][0]["jobs"].append({"conclusion": "skipped", "name": "rccad-methodology part ${{ matrix.part }}/4"}),
+    "routes-full-pull-without-the-aggregator": lambda d: _drop_job(d, 1, 0, "rccad-methodology"),
+    "routes-full-pull-with-the-aggregator-skipped": lambda d: _job(d, 1, 2, "validation-closure").update(conclusion="skipped"),
+    "routes-full-pull-with-the-aggregator-listed-twice": lambda d: d["pull_requests"][1]["runs"][1]["jobs"].append({"conclusion": "success", "name": "delivery-activation"}),
+    "routes-full-pull-with-the-aggregator-of-another-workflow": lambda d: _job(d, 1, 0, "rccad-methodology").update(name="delivery-activation"),
+    "routes-full-closure-without-one-conditional-part": lambda d: _drop_job(d, 1, 2, CONDITIONAL_JOB + " part 5/5"),
+    "routes-full-closure-without-the-conditional-aggregator": lambda d: _drop_job(d, 1, 2, CONDITIONAL_JOB),
+    "routes-full-closure-with-the-conditional-aggregator-skipped": lambda d: _job(d, 1, 2, CONDITIONAL_JOB).update(conclusion="skipped"),
+    "routes-full-rccad-with-a-conditional-job": lambda d: d["pull_requests"][1]["runs"][0]["jobs"].append({"conclusion": "success", "name": CONDITIONAL_JOB}),
+    "routes-state-only-pull-without-the-aggregator": lambda d: _drop_job(d, 0, 1, "delivery-activation"),
+    "routes-state-only-pull-with-the-aggregator-skipped": lambda d: _job(d, 0, 0, "rccad-methodology").update(conclusion="skipped"),
+    "routes-state-only-pull-without-a-listed-part": lambda d: _drop_job(d, 0, 0, "rccad-methodology part ${{ matrix.part }}/4"),
+    "routes-state-only-pull-with-a-part-that-ran": lambda d: d["pull_requests"][0]["runs"][0]["jobs"].append({"conclusion": "success", "name": "rccad-methodology part 1/4"}),
+    "routes-state-only-closure-with-a-conditional-part-that-ran": lambda d: d["pull_requests"][0]["runs"][2]["jobs"].append({"conclusion": "success", "name": CONDITIONAL_JOB + " part 1/5"}),
+    "routes-state-only-closure-with-the-conditional-aggregator-that-ran": lambda d: _job(d, 0, 2, CONDITIONAL_JOB).update(conclusion="success"),
+    "routes-state-only-with-the-four-parts-skipped-is-a-valid-proof": lambda d: d["pull_requests"][0]["runs"][0].update(
+        jobs=[
+            {"conclusion": "success", "name": ROUTE_JOB},
+            {"conclusion": "success", "name": "rccad-methodology"},
+            *({"conclusion": "skipped", "name": f"rccad-methodology part {number}/4"} for number in (1, 2, 3, 4)),
+        ]
+    ),
+    "routes-state-only-closure-without-the-conditional-jobs-is-a-valid-proof": lambda d: (
+        _drop_job(d, 0, 2, CONDITIONAL_JOB),
+        _drop_job(d, 0, 2, CONDITIONAL_JOB + " part ${{ matrix.part }}/5"),
+    ),
+    "routes-full-pull-with-the-jobs-in-another-order-is-a-valid-proof": lambda d: d["pull_requests"][1]["runs"][2]["jobs"].reverse(),
+    "routes-full-pull-with-another-job-of-the-workflow-is-a-valid-proof": lambda d: d["pull_requests"][1]["runs"][0]["jobs"].append({"conclusion": "success", "name": "upload summary"}),
     "routes-on-another-state-file-is-a-valid-proof": lambda d: d["pull_requests"][0].update(changed_files=["reports/development/EXECUTION_STATE.json"]),
     "routes-probe-base-files-in-another-order-is-a-valid-proof": lambda d: d.update(probe_base_files=list(reversed(PROBE_BASE_FILES))),
     "routes-pulls-in-the-other-order-is-a-valid-proof": lambda d: d["pull_requests"].reverse(),
@@ -2063,7 +2174,8 @@ class OracleTests(unittest.TestCase):
         """Options A1 and F1: the literal result of each class, written here and not computed."""
         literal = {**PATH_RECORD_CODES, **ROUTE_PROOF_CODES}
         self.assertEqual(set(PATH_RECORD_CASES), set(PATH_RECORD_CODES))
-        self.assertEqual(4, sum(1 for code in ROUTE_PROOF_CODES.values() if code is None))
+        self.assertEqual(8, sum(1 for code in ROUTE_PROOF_CODES.values() if code is None))
+        self.assertEqual(63, len(ROUTE_PROOF_CODES))
         seen: set[str] = set()
         with tempfile.TemporaryDirectory() as tmp:
             for index, case in enumerate(class_cases()):
@@ -3837,6 +3949,54 @@ class ProjectionTests(unittest.TestCase):
 def _empty_commit(root: Path) -> str:
     tree = _git(root, "hash-object", "-t", "tree", "-w", "/dev/null").stdout.strip()
     return _git(root, "commit-tree", tree, "-m", "empty").stdout.strip()
+
+
+ARCHIVE_REL = "reports/assurance/OCOR-DEV-REM-0066-RCCAD/OCOR-DEV-REM-0066.json"
+
+
+class ArchivedRouteProofTests(unittest.TestCase):
+    """The jobs of the two archived proofs show the route each was observed on."""
+
+    def test_archived_jobs_show_their_route_and_not_the_other(self) -> None:
+        helper = _load("rem0066_current_cycle_archived_proofs", HELPER)
+        archive = json.loads((ROOT / ARCHIVE_REL).read_text(encoding="utf-8"))
+        proofs = archive["history"][0]["ci_state_fast_proofs"]
+        commit = "a" * 40
+        recorded: dict[str, dict[str, list[dict[str, Any]]]] = {}
+        seen = 0
+        for key, route, other in (("state_only", "state_only", "full"), ("code_file", "full", "state_only")):
+            self.assertEqual(route, proofs[key]["observed_route"])
+            recorded[route] = {
+                workflow["name"]: [{"conclusion": job["conclusion"], "name": job["name"]} for job in workflow["jobs"]]
+                for workflow in proofs[key]["workflows"]
+                if workflow["name"] in ROUTE_WORKFLOWS
+            }
+            self.assertEqual(sorted(ROUTE_WORKFLOWS), sorted(recorded[route]))
+            for workflow, jobs in recorded[route].items():
+                with self.subTest(pull=key, workflow=workflow):
+                    seen += 1
+                    # The fixture of this module lists the jobs the archive recorded.
+                    listed = sorted((job["name"], job["conclusion"]) for job in jobs)
+                    self.assertEqual(listed, sorted((job["name"], job["conclusion"]) for job in route_jobs(workflow, route)))
+                    self.assertTrue(_jobs_show_the_route(workflow, jobs, route))
+                    self.assertFalse(_jobs_show_the_route(workflow, jobs, other))
+        self.assertEqual(6, seen)
+
+        def descriptor(first: str, second: str) -> bytes:
+            """The fixture with the archived jobs of ``first`` on the state-only pull request and of ``second`` on the other."""
+            document = route_proofs(commit)
+            for pull, source in zip(document["pull_requests"], (first, second), strict=True):
+                for run in pull["runs"]:
+                    run["jobs"] = [dict(job) for job in recorded[source][run["workflow"]]]
+            return canonical(document)
+
+        helper._routes(descriptor("state_only", "full"), commit)
+        for first, second in (("full", "full"), ("state_only", "state_only"), ("full", "state_only")):
+            with self.subTest(state_only_pull=first, full_pull=second):
+                self.assertEqual("ARTEFACT_RESULT_NOT_PASS", _routes_code(descriptor(first, second), commit, Probe()))
+                with self.assertRaises(helper.Refusal) as refused:
+                    helper._routes(descriptor(first, second), commit)
+                self.assertEqual("ARTEFACT_RESULT_NOT_PASS", refused.exception.code)
 
 
 class OracleDigestTests(unittest.TestCase):
