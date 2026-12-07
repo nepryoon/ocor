@@ -28,7 +28,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
+import stat
 import subprocess
 from collections.abc import Sequence
 from pathlib import Path
@@ -190,13 +192,54 @@ def read_record(path: Path) -> dict[str, Any] | None:
     return value if isinstance(value, dict) else None
 
 
+def _json_names(directory: Path) -> tuple[list[Path], list[Path]]:
+    """Names below a directory that end with ``.json``, and the places that cannot be listed.
+
+    A directory that is not there has no names. A directory that cannot be
+    listed or inspected, and a directory that is a link, is a place of the
+    second list: it is never read as an empty directory. The walk does not
+    follow links.
+    """
+    names: list[Path] = []
+    unlisted: list[Path] = []
+
+    def refused(error: OSError) -> None:
+        filename = error.filename
+        unlisted.append(Path(filename) if isinstance(filename, str) and filename else directory)
+
+    try:
+        mode = os.lstat(directory).st_mode
+    except FileNotFoundError:
+        return [], []
+    except (OSError, ValueError):
+        return [], [directory]
+    if not stat.S_ISDIR(mode):
+        return [], [directory] if stat.S_ISLNK(mode) else []
+    for current, directories, files in os.walk(directory, onerror=refused):
+        here = Path(current)
+        for name in directories:
+            try:
+                linked = stat.S_ISLNK(os.lstat(here / name).st_mode)
+            except (OSError, ValueError):
+                linked = True
+            if linked:
+                unlisted.append(here / name)
+        names.extend(here / name for name in [*files, *directories] if name.endswith(".json"))
+    return sorted(names), sorted(set(unlisted))
+
+
 def _candidate_files(evidence_dir: Path) -> list[Path]:
     """Every JSON file of the evidence directory that is read as a record."""
     return [
         path
-        for path in sorted(evidence_dir.rglob("*.json"))
+        for path in _json_names(evidence_dir)[0]
         if path.name != "MANIFEST.json" and not _EXCLUDED_PARTS & set(path.parts)
     ]
+
+
+def unlisted_directories(evidence_dir: Path) -> list[Path]:
+    """The places of the evidence directory that cannot be listed: each is a finding."""
+    return _json_names(evidence_dir)[1]
 
 
 def _task_name(data: dict[str, Any]) -> str | None:
@@ -388,7 +431,14 @@ def drift_for_record(root: Path, record_path: Path) -> list[dict[str, Any]]:
             findings.append(_finding(task_id, path_str, "recorded input hash is not a string"))
             continue
         file_path = root / path_str
-        if not file_path.is_file():
+        try:
+            present = file_path.is_file()
+        except (OSError, ValueError):
+            findings.append(
+                _finding(task_id, path_str, "file unreadable at HEAD", recorded_sha256=recorded, head_sha256=None)
+            )
+            continue
+        if not present:
             findings.append(
                 _finding(task_id, path_str, "file missing at HEAD", recorded_sha256=recorded, head_sha256=None)
             )
@@ -463,21 +513,26 @@ def assurance_prefix_gate(root: Path) -> tuple[str | None, list[dict[str, Any]]]
 
     Returns ``("assurance base unavailable", [])`` when ``origin/main`` does not
     resolve and at least one assurance JSON exists. No assurance JSON adds nothing.
+    A directory that cannot be listed is a finding: it is never read as an
+    empty directory. A name that ends with ``.json`` and is not a regular
+    file is a finding too.
     """
     assurance = root / "reports" / "assurance"
-    if not assurance.is_dir():
-        return None, []
-    files = sorted(path for path in assurance.rglob("*.json") if path.is_file())
+    files, unlisted = _json_names(assurance)
+    findings: list[dict[str, Any]] = [
+        _finding("", _below(path, root), "assurance directory unreadable") for path in unlisted
+    ]
     if not files:
-        return None, []
+        return None, findings
     if not _origin_main_resolves(root):
         return "assurance base unavailable", []
-    findings: list[dict[str, Any]] = []
     for path in files:
-        rel = path.relative_to(root).as_posix()
+        rel = _below(path, root)
         try:
+            if not stat.S_ISREG(os.lstat(path).st_mode):
+                raise OSError("not a regular file")
             raw = path.read_bytes()
-        except OSError:
+        except (OSError, ValueError):
             findings.append(_finding("", rel, "unreadable assurance json"))
             continue
         published = _origin_blob(root, rel)
@@ -494,6 +549,14 @@ def assurance_prefix_gate(root: Path) -> tuple[str | None, list[dict[str, Any]]]
         if _strings_have_workstation_prefix(data):
             findings.append(_finding("", rel, "absolute workstation path in assurance json"))
     return None, findings
+
+
+def _below(path: Path, root: Path) -> str:
+    """The path as the repository names it. The file system is not consulted."""
+    try:
+        return path.relative_to(root).as_posix()
+    except ValueError:
+        return path.as_posix()
 
 
 def completed_tasks(state_path: Path) -> list[str] | None:
@@ -575,6 +638,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         findings.append({"task_id": task_id, "path": None, "reason": "no evidence record found"})
     for path in unreadable_records(evidence_dir):
         findings.append(_finding("", _relative(path, root), "evidence record unreadable"))
+    for path in unlisted_directories(evidence_dir):
+        findings.append(_finding("", _below(path, root), "evidence directory unreadable"))
 
     gate_error, gate_findings = assurance_prefix_gate(root)
     if gate_error is not None:
