@@ -3597,6 +3597,41 @@ class OneDecisionOnEveryStoreTests(unittest.TestCase):
                 with self.subTest(store=store, entry="E2"):
                     self.assertEqual(("FAIL", [{"code": "NOT_CURRENT_HEAD", "entry": "E2", "task_id": ALIGN_TASK}], {}), observed)
 
+    def test_the_selector_answers_for_the_list_of_records_it_is_asked_on(self) -> None:
+        """One disposition, two lists of records: the answer for one list is never given for the other."""
+        gate = _load_gate()
+        selector = _selector_stub(
+            "return {'OCOR-DEV-0005': sorted((evidence_dir / 'G0').glob('*.json'))}",
+            "return paths[-1]",
+        ).encode()
+
+        def record(name: str) -> object:
+            return gate.Rec(f"reports/evidence/G0/{name}", ALIGN_TASK, name, None, ALIGN_COMMIT, b"{}", False)  # type: ignore[attr-defined]
+
+        first = "reports/evidence/G0/OCOR-DEV-0005.a.json"
+        second = "reports/evidence/G0/OCOR-DEV-0005.b.json"
+        one = [record("OCOR-DEV-0005.a.json")]
+        two = [record("OCOR-DEV-0005.a.json"), record("OCOR-DEV-0005.b.json")]
+        asked: list[str] = []
+
+        def presented() -> bytes:
+            asked.append("selector")
+            return selector
+
+        disposition = gate.Disposition(lambda: (False, None), presented)  # type: ignore[attr-defined]
+        self.assertEqual(first, disposition.choice(one, ALIGN_TASK))
+        self.assertEqual(second, disposition.choice(two, ALIGN_TASK))
+        # The same list is asked once for a task, also after another list was asked.
+        self.assertEqual(first, disposition.choice(one, ALIGN_TASK))
+        self.assertEqual(second, disposition.choice(two, ALIGN_TASK))
+        self.assertEqual(2, len(asked))
+        # An equal list that is another list is asked on its own: the answer is kept for the list.
+        self.assertEqual(first, disposition.choice(list(one), ALIGN_TASK))
+        self.assertEqual(3, len(asked))
+        # Another task on the same list has its own answer.
+        self.assertIsNone(disposition.choice(one, ALIGN_OTHER_TASK))
+        self.assertEqual(4, len(asked))
+
     def test_the_repository_names_the_same_heads_on_every_store(self) -> None:
         """The records of this repository: the working tree, the same bytes in memory and their graph."""
         gate = _load_gate()
@@ -4480,6 +4515,54 @@ class EnumerationTests(unittest.TestCase):
             (base / "reports" / "assurance").write_text("a file, not a directory\n", encoding="utf-8")
             self.assertEqual((None, []), module.assurance_prefix_gate(base))  # type: ignore[attr-defined]
             self.assertEqual([], module.unlisted_directories(base / "reports" / "evidence"))  # type: ignore[attr-defined]
+
+    def test_a_tree_that_is_a_link_or_cannot_be_inspected_is_a_finding(self) -> None:
+        """The tree itself: a link in its place, or a name that cannot be inspected, is never an empty tree."""
+        module = _load_validator()
+        unreadable = [("", "reports/assurance", "assurance directory unreadable")]
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            self._assurance_tree(base)
+            assurance = base / "reports" / "assurance"
+            evidence = base / "reports" / "evidence"
+            assurance.rename(base / "elsewhere")
+            for label, target in (("a link to a directory", base / "elsewhere"), ("a link that leads nowhere", base / "absent")):
+                assurance.symlink_to(target, target_is_directory=True)
+                evidence.symlink_to(target, target_is_directory=True)
+                with self.subTest(tree=label):
+                    self.assertEqual(([], [assurance]), module._json_names(assurance))  # type: ignore[attr-defined]
+                    self.assertEqual((None, unreadable), self._gate(base))
+                    self.assertEqual([evidence], module.unlisted_directories(evidence))  # type: ignore[attr-defined]
+                assurance.unlink()
+                evidence.unlink()
+        refusals: tuple[Exception, ...] = (
+            PermissionError(errno.EACCES, "denied"),
+            OSError(errno.ELOOP, "too many links"),
+            OSError(errno.ENAMETOOLONG, "name too long"),
+            OSError(errno.EIO, "input/output error"),
+            ValueError("embedded null byte"),
+        )
+        for refusal in refusals:
+            with tempfile.TemporaryDirectory() as tmp:
+                base = Path(tmp)
+                self._assurance_tree(base)
+                assurance = base / "reports" / "assurance"
+                evidence = base / "reports" / "evidence"
+                evidence.mkdir()
+                real = os.lstat
+
+                def refusing(path: object, *args: object, refusal: Exception = refusal, places: tuple[str, ...] = (os.fspath(assurance), os.fspath(evidence)), **kwargs: object) -> object:
+                    if os.fspath(path) in places:  # type: ignore[call-overload]
+                        raise refusal
+                    return real(path, *args, **kwargs)  # type: ignore[arg-type,call-overload]
+
+                with self.subTest(refusal=repr(refusal)), mock.patch.object(os, "lstat", refusing):
+                    self.assertEqual(([], [assurance]), module._json_names(assurance))  # type: ignore[attr-defined]
+                    self.assertEqual((None, unreadable), self._gate(base))
+                    self.assertEqual([evidence], module.unlisted_directories(evidence))  # type: ignore[attr-defined]
+        # A tree that is not there, for the same reader, has no names and no place.
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(([], []), module._json_names(Path(tmp) / "reports" / "assurance"))  # type: ignore[attr-defined]
 
     def test_a_name_that_is_not_a_regular_file_is_a_finding(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

@@ -1683,6 +1683,7 @@ SCAN_TOTAL_CASES: dict[str, tuple[str, dict[str, Any]]] = {
     "cell-totals-a-row-without-cells": ("cell_scan", {"rows": 1, "cells": 0, "cited_tests": 0, "counts": dict(_NO_COUNTS)}),
     "cell-totals-no-rows": ("cell_scan", {"rows": 0, "cells": 0, "cited_tests": 0, "counts": dict(_NO_COUNTS)}),
     "cell-totals-no-rows-and-cells": ("cell_scan", {"rows": 0}),
+    "cell-totals-no-rows-with-a-cited-test": ("cell_scan", {"rows": 0, "cells": 0, "counts": dict(_NO_COUNTS)}),
     "cell-totals-five-cells-for-each-row": ("cell_scan", {"cells": 10, "counts": {"FIXED": 1, "N/A": 4, "PASS": 5}}),
     "cell-totals-seven-cells-for-each-row": ("cell_scan", {"cells": 14, "counts": {"FIXED": 1, "N/A": 4, "PASS": 9}}),
     "cell-totals-counts-below-the-cells": ("cell_scan", {"counts": {"FIXED": 1, "N/A": 4, "PASS": 6}}),
@@ -2214,8 +2215,8 @@ class OracleTests(unittest.TestCase):
         """Options A1 and F1: the literal result of each class, written here and not computed."""
         literal = {**PATH_RECORD_CODES, **ROUTE_PROOF_CODES, **SCAN_TOTAL_CODES}
         self.assertEqual(set(PATH_RECORD_CASES), set(PATH_RECORD_CODES))
-        # The totals of a scan report: three valid records and sixteen that the producer cannot write with PASS.
-        self.assertEqual((19, 3), (len(SCAN_TOTAL_CODES), sum(1 for code in SCAN_TOTAL_CODES.values() if code is None)))
+        # The totals of a scan report: three valid records and seventeen that the producer cannot write with PASS.
+        self.assertEqual((20, 3), (len(SCAN_TOTAL_CODES), sum(1 for code in SCAN_TOTAL_CODES.values() if code is None)))
         self.assertEqual(8, sum(1 for code in ROUTE_PROOF_CODES.values() if code is None))
         self.assertEqual(63, len(ROUTE_PROOF_CODES))
         seen: set[str] = set()
@@ -3704,6 +3705,8 @@ class ProducerTests(unittest.TestCase):
             "a record without a name": b"100644 blob " + oid + b"\t\0",
             "another mode": b"100600 blob " + oid + b"\te.py\0",
             "a tree": b"040000 tree " + oid + b"\tdirectory\0",
+            "the mode of a file with the type of a tree": b"100644 tree " + oid + b"\tj.py\0",
+            "a type in upper case": b"100644 BLOB " + oid + b"\tk.py\0",
             "an object id of 39 characters": b"100644 blob " + oid[:39] + b"\tf.py\0",
             "an object id in upper case": b"100644 blob " + oid.upper() + b"\tg.py\0",
             "a name that is not UTF-8": b"100644 blob " + oid + b"\t\xff.py\0",
@@ -3723,7 +3726,7 @@ class ProducerTests(unittest.TestCase):
                     self.assertEqual(tree_listing_reference(raw), module._regular_files(repository.root, head), raw)
                 cases += 1
                 read += tree_listing_reference(raw) is not None
-        self.assertEqual((1 + 16 + 256, 1 + 5 + 38), (cases, read))
+        self.assertEqual((1 + 18 + 324, 1 + 5 + 40), (cases, read))
         self.assertEqual({"a.py", "b.py"}, tree_listing_reference(b"".join(list(pieces.values())[:4])))
         self.assertIsNone(module._regular_files(repository.root, "0" * 40))
         for label, answer in answers.items():
@@ -4996,6 +4999,8 @@ class ProjectionTests(unittest.TestCase):
                 ("the verifier among the excluded providers", {"verifier_excluded_providers": ["xAI", "Anthropic", "OpenAI"]}, "OpenAI", "ARTEFACT_RESULT_NOT_PASS"),
                 ("an excluded provider that is no implementer", {"verifier_excluded_providers": ["xAI", "Anthropic", "Mistral"]}, "mistral ", "ARTEFACT_RESULT_NOT_PASS"),
                 ("an excluded provider that is no implementer, another verifier", {"verifier_excluded_providers": ["xAI", "Anthropic", "Mistral"]}, "OpenAI", None),
+                ("an implementer the excluded providers do not name", {"verifier_excluded_providers": ["xAI"]}, "Anthropic", "ARTEFACT_RESULT_NOT_PASS"),
+                ("an implementer the excluded providers do not name, another verifier", {"verifier_excluded_providers": ["xAI"]}, "OpenAI", None),
                 ("a third implementer", {"implementers": [*receipt["implementers"], {"agent": "Codex", "model": "gpt", "provider": "OpenAI"}], "verifier_excluded_providers": ["xAI", "Anthropic", "OpenAI"], "reviewer": dict(receipt["reviewer"], provider="Google")}, "openai", "ARTEFACT_RESULT_NOT_PASS"),
                 ("a receipt of another kind", {"kind": "verification_receipt"}, "OpenAI", "ARTEFACT_KIND_MISMATCH"),
                 ("a receipt without the excluded providers", {"verifier_excluded_providers": _DROP}, "OpenAI", "ARTEFACT_KIND_MISMATCH"),
@@ -5080,7 +5085,7 @@ class ProjectionTests(unittest.TestCase):
             self.assertEqual([], projection_oracle(root, seal=False))
             # The reader the projection check calls gives the code of the oracle on every case above.
             # It receives the review step of the same manifest.
-            self.assertEqual(78, len(asked))
+            self.assertEqual(80, len(asked))
             answers = [(label, helper.verification_refusal(where, cited, reviewed)) for label, where, cited, reviewed, _ in asked]
             self.assertEqual([(label, code) for label, _, _, _, code in asked], answers)
 

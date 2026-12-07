@@ -1950,6 +1950,7 @@ class RouteAnswerTests(unittest.TestCase):
         base: str = "BASE",
         head: str = "BASE",
         seen: dict[str, str] | None = None,
+        left: bytes | None = None,
     ) -> bytes:
         with tempfile.TemporaryDirectory() as temporary:
             repo = Path(temporary)
@@ -1973,6 +1974,9 @@ class RouteAnswerTests(unittest.TestCase):
             output = repo / "github-output.txt"
             temp = repo / "runner-temp"
             temp.mkdir()
+            if left is not None:
+                # A file of the route that was there before the step ran.
+                (temp / "ci-route.env").write_bytes(left)
             env = os.environ.copy()
             env.update(
                 {
@@ -2013,6 +2017,16 @@ class RouteAnswerTests(unittest.TestCase):
                     self.assertEqual(expected, self._published(answer, status))
                     fast += expected == _STATE_ONLY_ANSWER
         self.assertEqual(1, fast)
+
+    def test_a_file_left_before_the_classifier_ran_is_not_its_answer(self) -> None:
+        """The step removes the file of the route before the classifier runs: it reads only what that run wrote."""
+        for status in (0, 1):
+            with self.subTest(left="state-only", status=status):
+                self.assertEqual(_FULL_ANSWER, self._published(None, status, left=_STATE_ONLY_ANSWER))
+        with self.subTest(left="full", written="state-only"):
+            self.assertEqual(_STATE_ONLY_ANSWER, self._published(_STATE_ONLY_ANSWER, 0, left=_FULL_ANSWER))
+        with self.subTest(left="state-only", written="full"):
+            self.assertEqual(_FULL_ANSWER, self._published(_FULL_ANSWER, 0, left=_STATE_ONLY_ANSWER))
 
     def test_a_commit_id_is_the_whole_value(self) -> None:
         self.assertEqual(_STATE_ONLY_ANSWER, self._published(_STATE_ONLY_ANSWER, 0))
