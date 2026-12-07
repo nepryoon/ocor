@@ -127,6 +127,15 @@ ROUTE_WORKFLOWS = (
     "OCOR governance and validation closure",
 )
 ROUTE_JOB = "classify-ci-route"
+# The required aggregator of each route workflow. Its regression parts are
+# named after it. The closure workflow also runs the conditional job.
+ROUTE_AGGREGATORS = {
+    "OCOR RCCAD methodology gates": "rccad-methodology",
+    "OCOR autonomous delivery controls": "delivery-activation",
+    "OCOR governance and validation closure": "validation-closure",
+}
+CONDITIONAL_JOB = "conditional-infrastructure-0049"
+CONDITIONAL_WORKFLOW = "OCOR governance and validation closure"
 STATE_ONLY_FILES = frozenset(
     {
         "reports/development/EXECUTION_STATE.json",
@@ -591,7 +600,10 @@ def _routes(raw: bytes, commit: str) -> None:
         raise Refusal("ARTEFACT_KIND_MISMATCH")
     if blob["head"] != commit:
         raise Refusal("ARTEFACT_SUBJECT_MISMATCH")
-    if not (_probe_is_shown(blob, commit) and all(_runs_are_shown(pull["runs"]) for pull in pulls)):
+    if not (
+        _probe_is_shown(blob, commit)
+        and all(_runs_are_shown(pull["runs"], pull["observed_route"]) for pull in pulls)
+    ):
         raise Refusal("ARTEFACT_RESULT_NOT_PASS")
 
 
@@ -620,8 +632,8 @@ def _probe_is_shown(blob: dict[str, Any], commit: str) -> bool:
     return len(identifiers) == len(set(identifiers))
 
 
-def _runs_are_shown(runs: list[dict[str, Any]]) -> bool:
-    """A run of each route workflow, each run a success with a job that ran."""
+def _runs_are_shown(runs: list[dict[str, Any]], route: str) -> bool:
+    """A run of each route workflow, each a success whose jobs show the route."""
     workflows = [run["workflow"] for run in runs]
     if len(workflows) != len(set(workflows)) or any(name not in workflows for name in ROUTE_WORKFLOWS):
         return False
@@ -636,7 +648,37 @@ def _runs_are_shown(runs: list[dict[str, Any]]) -> bool:
         )
         if run["workflow"] in ROUTE_WORKFLOWS and not classified:
             return False
+        if run["workflow"] in ROUTE_WORKFLOWS and not _route_is_shown(run["workflow"], run["jobs"], route):
+            return False
     return True
+
+
+def _route_is_shown(workflow: str, jobs: list[dict[str, Any]], route: str) -> bool:
+    """The jobs of one route workflow show the route the pull request took.
+
+    The required aggregator is listed once and passed, on both routes. On
+    ``full`` the four regression parts, and in the closure workflow the five
+    conditional parts and their job, are listed once each and passed, and no
+    other job of those names is listed. On ``state_only`` a regression part
+    is listed and every regression job was skipped: none ran.
+    """
+    aggregator = ROUTE_AGGREGATORS[workflow]
+    concluded: dict[str, list[str]] = {}
+    for job in jobs:
+        concluded.setdefault(job["name"], []).append(job["conclusion"])
+    if concluded.get(aggregator) != ["success"]:
+        return False
+    parts = {name for name in concluded if name.startswith(f"{aggregator} part ")}
+    conditional = {name for name in concluded if name.startswith(CONDITIONAL_JOB)}
+    if route == "full":
+        wanted = {f"{aggregator} part {number}/4" for number in (1, 2, 3, 4)}
+        if workflow == CONDITIONAL_WORKFLOW:
+            wanted |= {f"{CONDITIONAL_JOB} part {number}/5" for number in (1, 2, 3, 4, 5)}
+            wanted.add(CONDITIONAL_JOB)
+        return parts | conditional == wanted and all(concluded[name] == ["success"] for name in wanted)
+    if route != "state_only" or not parts:
+        return False
+    return all(conclusion == "skipped" for name in parts | conditional for conclusion in concluded[name])
 
 
 def _campaign(name: str, raw: bytes, commit: str) -> None:
