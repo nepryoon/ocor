@@ -41,6 +41,8 @@ STATE_FILES = frozenset(
     }
 )
 DECISION_PREFIX = "reports/development/decision_requests/"
+# Seconds one Git command may take. A Git that does not answer is a Git that fails.
+GIT_TIMEOUT_SECONDS = 120
 ROUTE_STATE_ONLY = "state_only"
 ROUTE_FULL = "full"
 _SHA = re.compile(r"^[0-9a-f]{40}$")
@@ -346,12 +348,16 @@ def _align(
 
 
 def _git_bytes(root: Path, args: Sequence[str]) -> bytes | None:
-    """Stdout of one Git command, or None when it fails or does not start."""
+    """Stdout of one Git command, or None.
+
+    None when Git fails, does not start or does not answer within the limit.
+    """
     try:
         completed = subprocess.run(
             ["git", "-C", str(root), *args],
             check=False,
             capture_output=True,
+            timeout=GIT_TIMEOUT_SECONDS,
         )
     except (OSError, ValueError, subprocess.SubprocessError):
         return None

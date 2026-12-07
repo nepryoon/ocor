@@ -20,6 +20,8 @@ from collections.abc import Sequence
 from pathlib import Path
 
 DECISION_PREFIX = "reports/development/decision_requests/"
+# Seconds one Git command may take. A Git that does not answer is a Git that fails.
+GIT_TIMEOUT_SECONDS = 120
 _SHA = re.compile(r"^[0-9a-f]{40}$")
 _STATUS_TOKEN = re.compile(r"^(?:[AMDTUXB]|[RC][0-9]{1,3})$")
 _OPTION = re.compile(r"^([A-Z])?([0-9]{1,2})\. \*\*(.+)\*\*(.*)$")
@@ -52,12 +54,16 @@ def _decode(blob: bytes) -> str | None:
 
 
 def _git_bytes(root: Path, args: Sequence[str]) -> bytes | None:
-    """Stdout of one Git command, or None when it fails or does not start."""
+    """Stdout of one Git command, or None.
+
+    None when Git fails, does not start or does not answer within the limit.
+    """
     try:
         completed = subprocess.run(
             ["git", "-C", str(root), *args],
             check=False,
             capture_output=True,
+            timeout=GIT_TIMEOUT_SECONDS,
         )
     except (OSError, ValueError, subprocess.SubprocessError):
         return None
