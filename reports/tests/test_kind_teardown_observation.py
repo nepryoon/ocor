@@ -1735,22 +1735,31 @@ def rem0066_relocations(path, text):
             start = text.find(old, start + len(old))
     moved = []
     for index, (old, new, _count) in enumerate(REM0066_SUBSTITUTIONS[path]):
-        first = text.find(old)
-        if new == '':
-            without = text[:first] + text[first + len(old):]
-            shift = len(old)
-            free = [(a - shift if a > first else a, b - shift if b > first else b) for a, b in spans if a != first]
-            candidates = [start for start in _line_starts(without, free) if start != first]
-            for label, target in (('to the start', candidates[1]), ('to the end', candidates[-1])):
-                moved.append(('fragment %d %s' % (index, label), without[:target] + old + without[target:]))
-            continue
-        other = text.find(new)
-        while other >= 0 and any(a <= other < b or a < other + len(new) <= b for a, b in spans):
-            other = text.find(new, other + 1)
-        if other < 0:
-            continue
-        low, high = sorted(((first, old, new), (other, new, old)))
-        moved.append(('fragment %d exchanged' % index, text[:low[0]] + low[2] + text[low[0] + len(low[1]):high[0]] + high[2] + text[high[0] + len(high[1]):]))
+        for number, first in enumerate(fragment_offsets(text, old)):
+            label = 'fragment %d occurrence %d' % (index, number)
+            if new == '':
+                without = text[:first] + text[first + len(old):]
+                shift = len(old)
+                free = [(a - shift if a > first else a, b - shift if b > first else b) for a, b in spans if a != first]
+                candidates = [start for start in _line_starts(without, free) if start != first]
+                targets = [('to the end', candidates[-1])] + ([('to the start', candidates[1])] if number == 0 else [])
+                # The shortest move: one line down, where no other fragment changes place.
+                targets += [('one line down', start) for start in candidates if start > first][:1]
+                for where, target in targets:
+                    moved.append((label + ' ' + where, without[:target] + old + without[target:]))
+                continue
+            # The nearest line that still has the baseline text.
+            others = []
+            other = text.find(new)
+            while other >= 0:
+                if not any(a <= other < b or a < other + len(new) <= b for a, b in spans):
+                    others.append(other)
+                other = text.find(new, other + 1)
+            if not others:
+                continue
+            other = min(others, key=lambda offset: abs(offset - first))
+            low, high = sorted(((first, old, new), (other, new, old)))
+            moved.append((label + ' exchanged', text[:low[0]] + low[2] + text[low[0] + len(low[1]):high[0]] + high[2] + text[high[0] + len(high[1]):]))
     return moved
 
 
@@ -1782,7 +1791,7 @@ class Rem0066GuardPosition(unittest.TestCase):
         for path in REM0066_WORKFLOWS:
             text = (root / path).read_text()
             relocations = rem0066_relocations(path, text)
-            self.assertGreaterEqual(len(relocations), 8, path)
+            self.assertGreaterEqual(len(relocations), 52, path)
             for label, moved in relocations:
                 with self.subTest(path=path, change=label):
                     cases += 1
@@ -1810,7 +1819,7 @@ class Rem0066GuardPosition(unittest.TestCase):
         self.assertEqual(current_guard_failures({}), set())
 
 
-REM0066_RELOCATIONS = 30
+REM0066_RELOCATIONS = 172
 
 
 class Rem0068GuardAdmission(unittest.TestCase):
