@@ -21,6 +21,7 @@ RUNTIME_EVIDENCE = (
     ("OCOR-DEV-0005", "reports/evidence/G0/MANIFEST.json"),
     ("OCOR-DEV-0049", "reports/evidence/G4/MANIFEST.json"),
     ("OCOR-DEV-0050", "reports/evidence/G5/MANIFEST.json"),
+    ("OCOR-DEV-0072", "reports/evidence/G2/MANIFEST.json"),
     ("OCOR-DEV-0082", "reports/evidence/G2/MANIFEST.json"),
 )
 SCRIPT_PATHS = (
@@ -222,6 +223,7 @@ def gate_commands(python: str, base_ref: str, branch: str) -> list[list[str]]:
     """Return the fast-path commands in state-sync gate order."""
     commands = [
         [python, "scripts/validate_evidence_input_drift.py"],
+        [python, "scripts/validate_current_evidence_head.py", "--root", "."],
         [python, "scripts/verify.py", "--json"],
         ["sha256sum", "-c", "inputs/normative/SHA256SUMS"],
         [python, "scripts/validate_language_policy.py"],

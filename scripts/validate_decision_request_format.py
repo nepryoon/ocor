@@ -26,6 +26,10 @@ _OPTION = re.compile(r"^([A-Z])?([0-9]{1,2})\. \*\*(.+)\*\*(.*)$")
 _LOOSE = re.compile(r"^[A-Z]?[0-9]{1,2}\. ")
 _GREP = re.compile(r"^[A-Z]?[0-9]{1,2}\. \*\*")
 _QUESITO = re.compile(r"^### Opzioni del quesito ([A-Z])$")
+# A title of level 1 or 2: one or two ``#`` after at most three spaces, not
+# followed by a third; or a line of ``=`` or of ``-`` under a line of text.
+_TITLE = re.compile(r" {0,3}#{1,2}(?!#)")
+_UNDERLINE = re.compile(r" {0,3}(?:=+|-+)[ \t]*")
 _PRIORITY = (
     "empty_options",
     "plain_list",
@@ -46,11 +50,15 @@ def _decode(blob: bytes) -> str | None:
 
 
 def _git_bytes(root: Path, args: Sequence[str]) -> bytes | None:
-    completed = subprocess.run(
-        ["git", "-C", str(root), *args],
-        check=False,
-        capture_output=True,
-    )
+    """Stdout of one Git command, or None when it fails or does not start."""
+    try:
+        completed = subprocess.run(
+            ["git", "-C", str(root), *args],
+            check=False,
+            capture_output=True,
+        )
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
     if completed.returncode != 0:
         return None
     return completed.stdout
@@ -278,9 +286,32 @@ def _take_options(
         problems.append("numbering_gap")
 
 
+def physical_lines(text: str) -> list[str]:
+    """The lines the prescribed grep counts: a line ends at a line feed.
+
+    A carriage return before the line feed is not part of the line. No other
+    character ends a line, so a text after a line separator of Unicode is
+    never read as a line of its own.
+    """
+    lines = text.split("\n")
+    if lines and lines[-1] == "":
+        lines.pop()
+    return [line[:-1] if line.endswith("\r") else line for line in lines]
+
+
+def _ends_section(lines: Sequence[str], index: int, hidden: Sequence[bool]) -> bool:
+    """True when the line is a title of level 1 or 2, which ends ``## Opzioni``."""
+    line = lines[index]
+    if _TITLE.match(line) is not None:
+        return True
+    if index == 0 or hidden[index - 1] or _UNDERLINE.fullmatch(line) is None:
+        return False
+    return lines[index - 1].strip(" \t") != ""
+
+
 def validate_text(text: str) -> str:
     """Return ``ok`` or the first violated option-format property."""
-    lines = text.splitlines()
+    lines = physical_lines(text)
     hidden = _fence_hidden(lines)
     grep_hits = [
         index
@@ -311,7 +342,7 @@ def validate_text(text: str) -> str:
         for index in range(start + 1, len(lines)):
             if hidden[index]:
                 continue
-            if lines[index].startswith("## ") and not lines[index].startswith("### "):
+            if _ends_section(lines, index, hidden):
                 end = index
                 break
         children = [(index, letter) for index, letter in quesiti if start < index < end]

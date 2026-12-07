@@ -44,7 +44,14 @@ DECISION_PREFIX = "reports/development/decision_requests/"
 ROUTE_STATE_ONLY = "state_only"
 ROUTE_FULL = "full"
 _SHA = re.compile(r"^[0-9a-f]{40}$")
-_RAW_METADATA = re.compile(r"^:(\d{6}) (\d{6}) ([0-9a-f]+) ([0-9a-f]+) ([A-Z][0-9]*)$")
+# One record of ``git diff --raw --no-abbrev``: two modes Git writes, two
+# complete object ids and a status. Anything else is not Git data.
+_RAW_MODE = "000000|100644|100755|120000|160000"
+_RAW_METADATA = re.compile(
+    rf":({_RAW_MODE}) ({_RAW_MODE}) ([0-9a-f]{{40}}) ([0-9a-f]{{40}}) ([AMDTUXB]|[RC][0-9]{{1,3}})"
+)
+_NULL_MODE = "000000"
+_NULL_OID = "0" * 40
 _STATUS_TOKEN = re.compile(r"^(?:[AMDTUXB]|[RC][0-9]{1,3})$")
 _NUMSTAT_NUMBER = re.compile(rb"^[0-9]+$")
 
@@ -167,6 +174,21 @@ def _read_field(blob: bytes, pos: int) -> tuple[bytes, int] | None:
     return blob[pos:end], end + 1
 
 
+def _sides_agree(status: str, old: tuple[str, str], new: tuple[str, str]) -> bool:
+    """True when the two sides of a raw record are those of its status.
+
+    An addition has the null mode and the null id on the left and neither on
+    the right. A modification has neither on either side, and the two sides
+    differ. The other statuses never select the state-only route.
+    """
+    if status == "A":
+        return old == (_NULL_MODE, _NULL_OID) and _NULL_MODE != new[0] and _NULL_OID != new[1]
+    if status == "M":
+        present = _NULL_MODE not in (old[0], new[0]) and _NULL_OID not in (old[1], new[1])
+        return present and old != new
+    return True
+
+
 def _parse_raw(blob: bytes) -> list[DiffEntry] | None:
     entries: list[DiffEntry] = []
     pos = 0
@@ -181,7 +203,9 @@ def _parse_raw(blob: bytes) -> list[DiffEntry] | None:
         matched = _RAW_METADATA.fullmatch(meta)
         if matched is None:
             return None
-        old_mode, new_mode, _old_sha, _new_sha, status = matched.groups()
+        old_mode, new_mode, old_oid, new_oid, status = matched.groups()
+        if not _sides_agree(status, (old_mode, old_oid), (new_mode, new_oid)):
+            return None
         path_field = _read_field(blob, pos)
         if path_field is None:
             return None
@@ -322,11 +346,15 @@ def _align(
 
 
 def _git_bytes(root: Path, args: Sequence[str]) -> bytes | None:
-    completed = subprocess.run(
-        ["git", "-C", str(root), *args],
-        check=False,
-        capture_output=True,
-    )
+    """Stdout of one Git command, or None when it fails or does not start."""
+    try:
+        completed = subprocess.run(
+            ["git", "-C", str(root), *args],
+            check=False,
+            capture_output=True,
+        )
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
     if completed.returncode != 0:
         return None
     return completed.stdout
