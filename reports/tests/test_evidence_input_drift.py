@@ -3166,6 +3166,63 @@ class NamedRecordAlignmentTests(unittest.TestCase):
                     self.assertEqual(b"{}", (root / written).read_bytes())
             self.assertEqual(["copy"], sorted(path.name for path in Path(tmp).iterdir()))
 
+    def test_every_git_command_of_the_gate_has_a_limit_of_time(self) -> None:
+        gate = _load_gate()
+        archive = ARCHIVES_DISPOSING["row in the history"]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _alignment_tree(root, archive=archive, selector=True)
+            commit = _committed(root)
+            limits: list[object] = []
+            real = subprocess.run
+
+            def recording(command: list[str], **options: object) -> object:
+                limits.append(options.get("timeout"))
+                return real(command, **options)  # type: ignore[call-overload]
+
+            store = gate.Store(root, commit)  # type: ignore[attr-defined]
+            with mock.patch.object(subprocess, "run", recording):
+                self.assertIsNotNone(store.read(ALIGN_PINNED_REL))
+                self.assertEqual(True, store.read_present(RECORD_REL)[0])
+                self.assertIn(ALIGN_PINNED_REL, store.files("reports/evidence"))
+            # One command reads a blob, two tell presence and read, one lists the tree.
+            self.assertEqual([120, 120, 120, 120], limits)
+            self.assertEqual(120, gate.GIT_TIMEOUT_SECONDS)  # type: ignore[attr-defined]
+            for failure in (subprocess.TimeoutExpired(["git"], 120), subprocess.SubprocessError("git"), FileNotFoundError("git")):
+                with self.subTest(failure=repr(failure)), mock.patch.object(subprocess, "run", side_effect=failure):
+                    silent = gate.Store(root, commit)  # type: ignore[attr-defined]
+                    self.assertIsNone(silent.read(ALIGN_PINNED_REL))
+                    self.assertEqual((True, None), silent.read_present(RECORD_REL))
+                    self.assertEqual([], silent.files("reports/evidence"))
+                    self.assertEqual(["reports/evidence"], silent.enumeration_errors)
+                    status, findings, heads = gate.evaluate(gate.Store(root, commit), "E2", ALIGN_PINNED_REL, None)  # type: ignore[attr-defined]
+                    self.assertEqual(("FAIL", {}), (status, heads))
+                    self.assertEqual({"UNREADABLE_JSON"}, {item["code"] for item in findings})
+
+    def test_a_git_that_does_not_answer_never_passes_a_record(self) -> None:
+        gate = _load_gate()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "repository"
+            root.mkdir()
+            _alignment_tree(root, archive=None, selector=True)
+            commit = _committed(root)
+            self.assertEqual("PASS", _named_result(root, commit, ALIGN_GRAPH_REL)[0])
+            silent = Path(tmp) / "bin"
+            silent.mkdir()
+            fake = silent / "git"
+            fake.write_text("#!/bin/sh\nsleep 3\nexit 0\n", encoding="utf-8")
+            fake.chmod(0o755)
+            started = time.monotonic()
+            with (
+                mock.patch.dict(os.environ, {"PATH": f"{silent}{os.pathsep}{os.environ['PATH']}"}),
+                mock.patch.object(gate, "GIT_TIMEOUT_SECONDS", 0.2, create=True),
+            ):
+                status, findings, heads = _named_result(root, commit, ALIGN_GRAPH_REL)
+            elapsed = time.monotonic() - started
+        self.assertEqual(("FAIL", {}), (status, heads))
+        self.assertEqual({"UNREADABLE_JSON"}, {item["code"] for item in findings})
+        self.assertLess(elapsed, 6.0)
+
     def test_repository_records_have_one_head_on_both_entries(self) -> None:
         """The three disposed records of the repository at its head commit."""
         commit = _git(ROOT, "rev-parse", "HEAD").stdout.decode("ascii").strip()
