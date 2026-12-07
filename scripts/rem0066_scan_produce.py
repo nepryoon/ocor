@@ -119,11 +119,11 @@ def _regular_files(root: Path, head: str) -> set[str] | None:
         return None
     files: set[str] = set()
     for record in records:
-        described, tab, name = record.partition("\t")
+        # A record without a tab has no name: the name is all that follows the first tab.
+        described, _, name = record.partition("\t")
         fields = described.split(" ")
         if (
-            not tab
-            or not name
+            not name
             or len(fields) != 3
             or fields[0] not in TREE_MODES
             or fields[1] not in ("blob", "commit")
