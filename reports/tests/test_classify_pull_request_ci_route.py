@@ -7,15 +7,20 @@ regression parts. These tests do not start that stack.
 
 from __future__ import annotations
 
+import contextlib
 import importlib.util
+import io
+import itertools
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 from typing import Any
+from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -819,6 +824,28 @@ class DecisionRequestFormatTests(unittest.TestCase):
                 os.environ.pop("OCOR_FAKE_GIT", None)
 
 
+def _gate_kind(command: list[str]) -> tuple[str, ...] | None:
+    """What a gate command runs, without the interpreter and the arguments of one run.
+
+    A script of ``scripts/`` is its path; the runtime evidence check also keeps
+    its task and its manifest. None is a program outside the repository.
+    """
+    for token in command:
+        if token.startswith("scripts/") and token.endswith(".py"):
+            if token == "scripts/validate_runtime_evidence.py":
+                return (token, command[command.index("--task") + 1], command[command.index("--manifest") + 1])
+            return (token,)
+    if command[1:3] == ["-m", "mypy"]:
+        return ("mypy",)
+    if Path(command[0]).name == "ruff":
+        return ("ruff", *command[1:])
+    if command[0] == "sha256sum":
+        return tuple(command)
+    if command[1:3] == ["-m", "pytest"] or command[-1].startswith("reports/tests/"):
+        return ("tests", *command[1:])
+    return None
+
+
 class FastPathCommandTests(unittest.TestCase):
     def test_commands_use_the_folder_marker_and_not_a_hand_written_list(self) -> None:
         module = _load(RUNNER, "run_state_only_ci_path")
@@ -855,12 +882,15 @@ class FastPathCommandTests(unittest.TestCase):
             ("OCOR-DEV-0005", "reports/evidence/G0/MANIFEST.json"),
             ("OCOR-DEV-0049", "reports/evidence/G4/MANIFEST.json"),
             ("OCOR-DEV-0050", "reports/evidence/G5/MANIFEST.json"),
+            ("OCOR-DEV-0072", "reports/evidence/G2/MANIFEST.json"),
             ("OCOR-DEV-0082", "reports/evidence/G2/MANIFEST.json"),
         ):
             self.assertIn(
                 f"/opt/venv/bin/python scripts/validate_runtime_evidence.py --task {task} --non-skipped --manifest {manifest}",
                 rendered,
             )
+        self.assertIn("/opt/venv/bin/python scripts/validate_current_evidence_head.py --root .", rendered)
+        self.assertEqual(len(rendered), len(set(rendered)))
         pytest_commands = [command for command in commands if "pytest" in command]
         self.assertEqual(len(pytest_commands), 1)
         self.assertEqual(
@@ -887,6 +917,31 @@ class FastPathCommandTests(unittest.TestCase):
             self.assertEqual(residual.count(path), 2)
             residual = residual.replace(path, "")
         self.assertNotRegex(residual, r"reports/tests/test_[A-Za-z0-9_]+\.py")
+
+    def test_every_recorded_state_sync_gate_of_the_repository_is_on_the_fast_path(self) -> None:
+        """CI-STATO-RAPIDA point 3: the fast path runs the recorded local gates of a state sync."""
+        module = _load(RUNNER, "run_state_only_ci_path_recorded")
+        state = json.loads((ROOT / STATE_FILES[0]).read_text(encoding="utf-8"))
+        recorded = [entry["command"] for entry in state["state_sync_local_gates"]["commands"]]
+        self.assertGreaterEqual(len(recorded), 16)
+        fast = {_gate_kind(command) for command in module.gate_commands("python", "origin/main", "governed/state-sync")}
+        self.assertNotIn(None, fast)
+        outside: list[list[str]] = []
+        for command in recorded:
+            kind = _gate_kind(command)
+            if kind is None:
+                outside.append(command)
+                continue
+            self.assertIn(kind, fast, command)
+        # What the fast path does not run is a program of the workstation, outside the repository.
+        for command in outside:
+            self.assertTrue(any(Path(token).is_absolute() and token.endswith(".py") for token in command[1:]), command)
+        for kind in (
+            ("scripts/validate_runtime_evidence.py", "OCOR-DEV-0072", "reports/evidence/G2/MANIFEST.json"),
+            ("scripts/validate_current_evidence_head.py",),
+        ):
+            self.assertIn(kind, {_gate_kind(command) for command in recorded})
+            self.assertIn(kind, fast)
 
     def test_known_schema_report_is_accepted(self) -> None:
         module = _load(RUNNER, "run_state_only_schema_report")
@@ -1460,14 +1515,9 @@ path = os.environ.get(
 status = os.environ.get("OCOR_FAKE_STATUS", "M").encode()
 raw_status = os.environ.get("OCOR_FAKE_RAW_STATUS", "M").encode()
 if "--raw" in argv:
-    meta = (
-        b":100644 100644 "
-        + b"a" * 40
-        + b" "
-        + b"b" * 40
-        + b" "
-        + raw_status
-    )
+    meta = os.environ.get(
+        "OCOR_FAKE_RAW_META", ":100644 100644 " + "a" * 40 + " " + "b" * 40
+    ).encode() + b" " + raw_status
     sys.stdout.buffer.write(meta + b"\\0" + path + b"\\0")
     raise SystemExit(0)
 if "--name-status" in argv:
@@ -1736,6 +1786,372 @@ class RepairCycle3Tests(unittest.TestCase):
             proc, payload = _format_payload("--root", str(root), "--path", "REQUEST.md")
         self.assertNotEqual(proc.returncode, 0)
         self.assertEqual(payload["reason"], "repeated_identifier")
+
+
+# --- raw records of git diff: the grammar the classifier reads ------------------------------
+
+_GIT_MODES = ("000000", "100644", "100755", "120000", "160000")
+_NULL_OID = "0" * 40
+_MODE_CLASS = (
+    *_GIT_MODES,
+    "777777",
+    "040000",
+    "100600",
+    "10064",
+    "1006444",
+    "\uff11\uff10\uff10\uff16\uff14\uff14",
+    "10064a",
+    "",
+)
+_OID_CLASS = (
+    "a" * 40,
+    "b" * 40,
+    _NULL_OID,
+    "a",
+    "a" * 39,
+    "a" * 41,
+    "a" * 64,
+    "A" * 40,
+    "g" * 40,
+    "",
+    "\uff41" * 40,
+    "a" * 39 + "\u0661",
+)
+_STATE_LOG = "reports/development/ITERATION_LOG.md"
+
+
+def _raw_reference(old_mode: str, new_mode: str, old_oid: str, new_oid: str, status: str) -> str | None:
+    """The reason the contract gives one raw record of a state file. None is ``state_only``.
+
+    Written from the format of ``git diff --raw --no-abbrev``: two modes of the
+    closed list, two object ids of 40 lowercase hexadecimal characters and a
+    status. An addition has nothing on the left. A modification has something
+    on both sides, and the two sides differ.
+    """
+    hexadecimal = set("0123456789abcdef")
+    if old_mode not in _GIT_MODES or new_mode not in _GIT_MODES:
+        return "git_error"
+    for oid in (old_oid, new_oid):
+        if len(oid) != 40 or not set(oid) <= hexadecimal:
+            return "git_error"
+    if status == "A":
+        if (old_mode, old_oid) != ("000000", _NULL_OID) or new_mode == "000000" or new_oid == _NULL_OID:
+            return "git_error"
+    else:
+        if "000000" in (old_mode, new_mode) or _NULL_OID in (old_oid, new_oid):
+            return "git_error"
+        if (old_mode, old_oid) == (new_mode, new_oid):
+            return "git_error"
+    if "160000" in (old_mode, new_mode):
+        return "submodule"
+    if "120000" in (old_mode, new_mode):
+        return "symlink"
+    if status == "M" and old_mode != new_mode:
+        return "mode_change"
+    return None
+
+
+def _responder(meta: str, status: str = "M", raw_status: str | None = None) -> Any:
+    """A Git that answers the three views of one changed state file."""
+
+    def answer(_root: Path, args: Any) -> bytes | None:
+        arguments = list(args)
+        path = _STATE_LOG.encode()
+        if arguments[0] == "rev-parse":
+            return b"b" * 40 + b"\n"
+        if arguments[0] == "merge-base":
+            return b"a" * 40 + b"\n"
+        if "--raw" in arguments:
+            return f"{meta} {status if raw_status is None else raw_status}".encode() + b"\0" + path + b"\0"
+        if "--name-status" in arguments:
+            return status.encode() + b"\0" + path + b"\0"
+        if "--numstat" in arguments:
+            return b"1\t1\t" + path + b"\0"
+        return None
+
+    return answer
+
+
+class RawDiffGrammarTests(unittest.TestCase):
+    """CI-STATO-RAPIDA point 2: missing or malformed Git data select the full CI."""
+
+    def setUp(self) -> None:
+        self.module = _load(CLASSIFIER, "classify_pull_request_ci_route_raw")
+
+    def _decide(self, meta: str, status: str = "M", raw_status: str | None = None) -> tuple[str, str]:
+        with mock.patch.object(self.module, "_git_bytes", _responder(meta, status, raw_status)):
+            payload = self.module.decide(Path("."), "BASE", "HEAD")
+        return payload["route"], payload["reason"]
+
+    def test_the_route_of_every_raw_record_is_the_one_of_the_reference(self) -> None:
+        """SELF-CHECK-ORACOLO: the product of modes, object ids and status against the reference."""
+        mismatches: list[str] = []
+        cases = 0
+        state_only = 0
+        for old_mode, new_mode, old_oid, new_oid, status in itertools.product(
+            _MODE_CLASS, _MODE_CLASS, _OID_CLASS, _OID_CLASS, ("A", "M")
+        ):
+            cases += 1
+            reason = _raw_reference(old_mode, new_mode, old_oid, new_oid, status)
+            wanted = ("state_only", "state_files") if reason is None else ("full", reason)
+            state_only += reason is None
+            actual = self._decide(f":{old_mode} {new_mode} {old_oid} {new_oid}", status)
+            if actual != wanted and len(mismatches) < 20:
+                mismatches.append(f"{old_mode!r} {new_mode!r} {old_oid!r} {new_oid!r} {status}: {actual} for {wanted}")
+        self.assertEqual([], mismatches)
+        self.assertEqual(len(_MODE_CLASS) ** 2 * len(_OID_CLASS) ** 2 * 2, cases)
+        self.assertEqual(48672, cases)
+        # A: two modes and one id. M: two equal modes, the two ordered pairs of different ids.
+        self.assertEqual(2 * 2 + 2 * 2, state_only)
+
+    def test_truncated_object_ids_and_impossible_modes_select_the_full_ci(self) -> None:
+        good = ":100644 100644 " + "a" * 40 + " " + "b" * 40
+        self.assertEqual(("state_only", "state_files"), self._decide(good))
+        self.assertEqual(("state_only", "state_files"), self._decide(":000000 100644 " + _NULL_OID + " " + "b" * 40, "A"))
+        cases = {
+            "object ids of one character": ":100644 100644 a b",
+            "left object id of 39 characters": ":100644 100644 " + "a" * 39 + " " + "b" * 40,
+            "right object id of 41 characters": ":100644 100644 " + "a" * 40 + " " + "b" * 41,
+            "object ids of another hash": ":100644 100644 " + "a" * 64 + " " + "b" * 64,
+            "object id in upper case": ":100644 100644 " + "A" * 40 + " " + "b" * 40,
+            "modes that Git does not write": ":777777 777777 " + "a" * 40 + " " + "b" * 40,
+            "mode of a tree": ":040000 040000 " + "a" * 40 + " " + "b" * 40,
+            "mode in other digits": ":\uff11\uff10\uff10\uff16\uff14\uff14 100644 " + "a" * 40 + " " + "b" * 40,
+            "modification from nothing": ":000000 100644 " + _NULL_OID + " " + "b" * 40,
+            "modification to nothing": ":100644 000000 " + "a" * 40 + " " + _NULL_OID,
+            "modification that changes nothing": ":100644 100644 " + "a" * 40 + " " + "a" * 40,
+            "two spaces between the modes": ":100644  100644 " + "a" * 40 + " " + "b" * 40,
+            "no colon": "100644 100644 " + "a" * 40 + " " + "b" * 40,
+            "a field too many": ":100644 100644 " + "a" * 40 + " " + "b" * 40 + " " + "c" * 40,
+        }
+        for label, meta in cases.items():
+            with self.subTest(label=label):
+                self.assertEqual(("full", "git_error"), self._decide(meta))
+        with self.subTest(label="addition over an existing file"):
+            self.assertEqual(("full", "git_error"), self._decide(":100644 100644 " + "a" * 40 + " " + "b" * 40, "A"))
+        for raw_status in ("m", "MM", "M100", "A5", "", "\u039c", "R", "R1000", "C"):
+            with self.subTest(raw_status=raw_status):
+                self.assertEqual(("full", "git_error"), self._decide(good, "M", raw_status))
+        # The status of the raw view is read alone too, before the views are compared.
+        record = good.encode() + b" %s\0" + _STATE_LOG.encode() + b"\0"
+        self.assertEqual(1, len(self.module._parse_raw(record % b"M")))
+        for token in (b"M100", b"A5", b"Z", b"MM", b"m", b"M ", b"R1000", b""):
+            with self.subTest(token=token):
+                self.assertIsNone(self.module._parse_raw(record % token))
+
+    def test_the_command_line_reads_the_same_grammar(self) -> None:
+        """The two probes of the review on the entry point the workflows call."""
+        helper = RepairCycle3Tests()
+        good = helper._classified()
+        self.assertEqual(("state_only", "state_files"), (good["route"], good["reason"]))
+        for label, meta in (
+            ("object ids of one character", ":100644 100644 a b"),
+            ("modes that Git does not write", ":777777 777777 " + "a" * 40 + " " + "b" * 40),
+        ):
+            with self.subTest(label=label):
+                result = helper._classified(OCOR_FAKE_RAW_META=meta)
+                self.assertEqual(("full", "git_error"), (result["route"], result["reason"]))
+
+    def test_real_git_records_are_read(self) -> None:
+        """Positive control on the real Git: an addition, a modification and a mode change."""
+        with tempfile.TemporaryDirectory() as temporary:
+            repo = Path(temporary)
+            base = _init_repo(repo)
+            (repo / STATE_FILES[0]).write_text("changed\n", encoding="utf-8")
+            (repo / STATE_FILES[3]).unlink()
+            removed = _commit_all(repo, "one state file removed, one changed")
+            self.assertEqual("deletion", _classify(repo, base, removed)["reason"])
+            (repo / STATE_FILES[3]).write_text("again\n", encoding="utf-8")
+            added = _commit_all(repo, "state file added again")
+            result = _classify(repo, removed, added)
+            self.assertEqual(("state_only", "state_files"), (result["route"], result["reason"]))
+            (repo / STATE_FILES[1]).chmod(0o755)
+            mode = _commit_all(repo, "mode")
+            self.assertEqual("mode_change", _classify(repo, added, mode)["reason"])
+
+
+class GitProcessFailureTests(unittest.TestCase):
+    """A Git that does not start is a Git that fails: the full CI, a failed format check."""
+
+    FAILURES = (FileNotFoundError("git"), PermissionError("git"), OSError("git"), ValueError("embedded null byte"), subprocess.SubprocessError("git"))
+
+    def test_classifier_selects_the_full_ci(self) -> None:
+        module = _load(CLASSIFIER, "classify_pull_request_ci_route_process")
+        for failure in self.FAILURES:
+            with self.subTest(failure=repr(failure)), mock.patch.object(subprocess, "run", side_effect=failure):
+                payload = module.decide(Path("."), "BASE", "HEAD")
+                self.assertEqual(("full", "git_error"), (payload["route"], payload["reason"]))
+                self.assertIsNone(module.entries_from_git(Path("."), "BASE", "HEAD"))
+        payload = module.decide(Path("."), "BASE\0", "HEAD")
+        self.assertEqual(("full", "git_error"), (payload["route"], payload["reason"]))
+
+    def test_format_check_fails_with_git_error(self) -> None:
+        module = _load(FORMAT, "validate_decision_request_format_process")
+        for failure in self.FAILURES:
+            with self.subTest(failure=repr(failure)), mock.patch.object(subprocess, "run", side_effect=failure):
+                output = io.StringIO()
+                with contextlib.redirect_stdout(output):
+                    code = module.check_diff(Path("."), "BASE", "HEAD")
+                self.assertEqual((1, "git_error"), (code, json.loads(output.getvalue())["reason"]))
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            code = module.check_diff(Path("."), "BASE\0", "HEAD")
+        self.assertEqual((1, "git_error"), (code, json.loads(output.getvalue())["reason"]))
+
+
+# --- decision requests: physical lines and the end of the options section -------------------
+
+_GREP_PATTERN = r"^[A-Z]?[0-9]{1,2}\. \*\*"
+# Every character Python reads as a line boundary and grep does not.
+_OTHER_BOUNDARIES = ("\r", "\x0b", "\x0c", "\x1c", "\x1d", "\x1e", "\x85", "\u2028", "\u2029")
+
+
+def _grep_count(path: Path) -> int:
+    """The count of the command DR-FORMATO-OPZIONI (2026-11-12) prescribes."""
+    done = subprocess.run(
+        ["grep", "-cE", _GREP_PATTERN, str(path)],
+        check=False,
+        capture_output=True,
+        text=True,
+        env={**os.environ, "LC_ALL": "C"},
+    )
+    if done.returncode not in (0, 1):
+        raise AssertionError(done.stderr)
+    return int(done.stdout.strip())
+
+
+def _physical_count(raw: bytes) -> int:
+    """The same count on the bytes, line feed by line feed, without grep."""
+    pattern = re.compile(_GREP_PATTERN.encode())
+    return sum(1 for line in raw.split(b"\n") if pattern.match(line))
+
+
+class DecisionRequestLineTests(unittest.TestCase):
+    """DR-FORMATO-OPZIONI point 2: the options are the lines the prescribed grep counts."""
+
+    def _reason(self, root: Path, body: str) -> tuple[str, int]:
+        target = root / "REQUEST.md"
+        raw = body.encode("utf-8")
+        target.write_bytes(raw)
+        proc, payload = _format_payload("--root", str(root), "--path", "REQUEST.md")
+        self.assertEqual(proc.returncode == 0, payload["reason"] == "ok")
+        counted = _grep_count(target)
+        self.assertEqual(_physical_count(raw), counted, body)
+        return str(payload["reason"]), counted
+
+    def test_a_line_ends_at_a_line_feed_as_for_the_prescribed_grep(self) -> None:
+        template = "# Decision{0}{0}## Opzioni{0}{0}1. **Prima.** testo{0}2. **Seconda.** testo{0}{0}## Raccomandazione{0}{0}Nessuna.{0}"
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for boundary in ("\n", "\r\n"):
+                with self.subTest(document=repr(boundary)):
+                    self.assertEqual(("ok", 2), self._reason(root, template.format(boundary)))
+            for boundary in _OTHER_BOUNDARIES:
+                with self.subTest(document=repr(boundary)):
+                    reason, counted = self._reason(root, template.format(boundary))
+                    self.assertEqual(0, counted)
+                    self.assertEqual("no_options_heading", reason)
+                with self.subTest(heading_and_option_on_one_line=repr(boundary)):
+                    reason, counted = self._reason(root, f"# Decision\n\n## Opzioni{boundary}1. **Schema.** testo\n")
+                    self.assertEqual(0, counted)
+                    self.assertEqual("no_options_heading", reason)
+                with self.subTest(text_after_the_boundary_is_not_an_option=repr(boundary)):
+                    body = _VALID_DIRECT.replace("1. **Titolo.** testo\n", f"1. **Titolo.** testo\nnota{boundary}3. **Terza.** testo\n")
+                    self.assertEqual(("ok", 1), self._reason(root, body))
+                with self.subTest(two_options_on_one_line=repr(boundary)):
+                    body = _VALID_DIRECT.replace("1. **Titolo.** testo\n", f"1. **Titolo.** testo{boundary}2. **Seconda.** testo\n")
+                    self.assertEqual(("ok", 1), self._reason(root, body))
+                with self.subTest(option_hidden_before_the_heading=repr(boundary)):
+                    body = _VALID_DIRECT.replace("# Decision\n", f"# Decision{boundary}9. **Fuori.** testo\n")
+                    self.assertEqual(("ok", 1), self._reason(root, body))
+                with self.subTest(heading_broken_by=repr(boundary)):
+                    body = _VALID_DIRECT.replace("## Opzioni\n", f"## Opz{boundary}ioni\n")
+                    self.assertEqual(("no_options_heading", 1), self._reason(root, body))
+                with self.subTest(option_number_broken_by=repr(boundary)):
+                    body = _VALID_DIRECT.replace("1. **Titolo.** testo\n", f"1{boundary}. **Titolo.** testo\n")
+                    self.assertEqual(("empty_options", 0), self._reason(root, body))
+
+    def test_ok_means_the_count_of_the_prescribed_grep(self) -> None:
+        """Property over generated documents without fences: ok only when every counted line is an accepted option."""
+        blocks = (
+            "## Opzioni\n",
+            "### Opzioni del quesito A\n",
+            "1. **Uno.** testo\n",
+            "2. **Due.** testo\n",
+            "A1. **Uno.** testo\n",
+            "# Altro documento\n",
+            "## Raccomandazione\n",
+            "testo\n",
+        )
+        module = _load(FORMAT, "validate_decision_request_format_property")
+        pattern = re.compile(_GREP_PATTERN)
+        accepted = 0
+        documents = 0
+        for size in (2, 3, 4):
+            for chosen in itertools.product(blocks, repeat=size):
+                documents += 1
+                body = "# Decision\n" + "".join(chosen)
+                lines = body.split("\n")
+                counted = sum(1 for line in lines if pattern.match(line))
+                reason = module.validate_text(body)
+                if reason != "ok":
+                    continue
+                accepted += 1
+                # Reference: the options stand in one section, numbered from 1, before the next title of level 1 or 2.
+                self.assertGreater(counted, 0, body)
+                section: list[str] = []
+                inside = False
+                for line in lines:
+                    if line in ("## Opzioni", "### Opzioni del quesito A"):
+                        inside = True
+                    elif line.startswith("# ") or line.startswith("## "):
+                        inside = False
+                    elif pattern.match(line):
+                        self.assertTrue(inside, body)
+                        section.append(line)
+                self.assertEqual(counted, len(section), body)
+        self.assertEqual((4672, 103), (documents, accepted))
+
+    def test_a_title_of_level_one_or_two_ends_the_options_section(self) -> None:
+        endings = {
+            "title of level one": "# Documento successivo\n",
+            "title of level one without a space": "#Documento\n",
+            "empty title of level one": "#\n",
+            "title of level one after one space": " # Documento successivo\n",
+            "title of level one after three spaces": "   # Documento successivo\n",
+            "title of level two after two spaces": "  ## Altra sezione\n",
+            "empty title of level two": "##\n",
+            "title of level one with a tab": "#\tDocumento\n",
+            "underlined title of level one": "Documento successivo\n====\n",
+            "underlined title of level two": "Altra sezione\n---\n",
+            "underlined title after three spaces": "Altra sezione\n   -\n",
+        }
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for label, ending in endings.items():
+                with self.subTest(only_option_after=label):
+                    reason, counted = self._reason(root, f"# Decision\n\n## Opzioni\n{ending}1. **Schema.** testo\n")
+                    self.assertEqual(1, counted)
+                    self.assertEqual("empty_options", reason)
+                with self.subTest(second_option_after=label):
+                    reason, counted = self._reason(
+                        root, f"# Decision\n\n## Opzioni\n\n1. **Prima.** testo\n{ending}2. **Seconda.** testo\n"
+                    )
+                    self.assertEqual(2, counted)
+                    self.assertEqual("option_outside_heading", reason)
+            inside = {
+                "title of level three": "### Nota\n",
+                "four spaces are not a title": "    # codice\n",
+                "rule after an empty line": "\n---\n",
+                "list entry": "- voce\n",
+                "table rule": "| a | b |\n| --- | --- |\n",
+            }
+            for label, text in inside.items():
+                with self.subTest(still_inside=label):
+                    reason, counted = self._reason(
+                        root, f"# Decision\n\n## Opzioni\n\n1. **Prima.** testo\n{text}2. **Seconda.** testo\n"
+                    )
+                    self.assertEqual(("ok", 2), (reason, counted))
 
 
 if __name__ == "__main__":
