@@ -2482,6 +2482,26 @@ class ScannerBehaviourTests(unittest.TestCase):
                     mismatches.append(problem)
         self.assertEqual([], mismatches[:40], f"{len(mismatches)} of {len(selected)} cases differ")
 
+    def test_the_command_lines_run_on_every_class_and_not_on_a_sample(self) -> None:
+        """Option «Oracolo»: each command line is exercised on every class."""
+        runs: list[str] = []
+
+        def answered(root: Path, kind: str, manifest_path: str, outcome: str | None) -> dict[str, Any]:
+            # The answer of the reference in the place of the process: the runs are counted, not paid.
+            runs.append(kind)
+            expected = oracle(kind, root, manifest_path, outcome)
+            return {**expected, "exit": expected_exit(expected), "stdout": b""}
+
+        with mock.patch.object(sys.modules[__name__], "_run_scanner", answered):
+            ScannerBehaviourTests("test_command_lines_match_the_oracle_on_every_class").test_command_lines_match_the_oracle_on_every_class()
+        classes = class_cases()
+        self.assertEqual(len(classes), len({case.name for case in classes}))
+        self.assertEqual(
+            {kind: sum(1 for case in classes if case.kind == kind) for kind in SCANNERS},
+            {kind: runs.count(kind) for kind in SCANNERS},
+        )
+        self.assertEqual(len(classes), len(runs))
+
     def test_helper_matches_the_oracle_on_the_generated_product(self) -> None:
         """Generated cases: every class and the product of step, defect and phase."""
         module = _load("rem0066_current_cycle_under_test", HELPER)
