@@ -16,7 +16,9 @@ exempt only when its 64-hex name is the SHA-256 of its bytes.
 
 Every record is read strictly: UTF-8, finite numbers, no repeated key, no lone
 surrogate and a JSON object at the root. No field is converted: a field of
-another type than the one the selection reads is an error, never a value.
+another type than the one the selection reads is an error, never a value. A
+field that is there with ``null`` is of another type: only a field that is not
+there is absent. Every Git command has a limit of time.
 
 This validator never modifies a record and never converts a mismatch into PASS.
 """
@@ -117,6 +119,8 @@ SELECTION_BASE_HEADS: dict[str, str] = {
 }
 
 _WORKSTATION_PREFIXES = ("/home/", "/tmp/")
+# Seconds one Git command may take. A Git that does not answer is a Git that fails.
+GIT_TIMEOUT_SECONDS = 120
 _EXEMPT_ARTEFACT = re.compile(
     r"^reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/([0-9a-f]{64})\.json$"
 )
@@ -195,33 +199,71 @@ def _candidate_files(evidence_dir: Path) -> list[Path]:
     ]
 
 
+def _task_name(data: dict[str, Any]) -> str | None:
+    """The task a record names, or None when it has no ``task_id``.
+
+    A ``task_id`` that is there is a non-empty text. Any other value is an
+    error: it is never read as a record that names no task.
+    """
+    if "task_id" not in data:
+        return None
+    task_id = data["task_id"]
+    if not isinstance(task_id, str) or not task_id:
+        raise ValueError("record field is not text")
+    return task_id
+
+
+def _names_no_task(path: Path) -> bool:
+    """True when the file is not a strict JSON object or its task name is not a text."""
+    data = read_record(path)
+    if data is None:
+        return True
+    try:
+        _task_name(data)
+    except ValueError:
+        return True
+    return False
+
+
 def discover_records(evidence_dir: Path) -> dict[str, list[Path]]:
     """Index every canonical evidence record by ``task_id``.
 
-    A file that is not a strict JSON object names no task. It is listed by
-    ``unreadable_records`` and is a finding of the validator.
+    A file that is not a strict JSON object, or whose ``task_id`` is there
+    and is not a non-empty text, names no task. It is listed by
+    ``unreadable_records`` and is a finding of the validator. A file without
+    ``task_id`` is not a record.
     """
     records: dict[str, list[Path]] = {}
     for path in _candidate_files(evidence_dir):
         data = read_record(path)
         if data is None:
             continue
-        task_id = data.get("task_id")
-        if isinstance(task_id, str) and task_id:
+        try:
+            task_id = _task_name(data)
+        except ValueError:
+            continue
+        if task_id is not None:
             records.setdefault(task_id, []).append(path)
     return records
 
 
 def unreadable_records(evidence_dir: Path) -> list[Path]:
-    """The JSON files of the evidence directory that are not a strict JSON object."""
-    return [path for path in _candidate_files(evidence_dir) if read_record(path) is None]
+    """The JSON files of the evidence directory that cannot be read as a record.
+
+    Not a strict JSON object, or a ``task_id`` that is not a non-empty text.
+    """
+    return [path for path in _candidate_files(evidence_dir) if _names_no_task(path)]
 
 
 def _text_field(data: dict[str, Any], key: str) -> str | None:
-    """A field that is a text or is absent. Any other type is an error."""
-    value = data.get(key)
-    if value is None:
+    """A field that is a text, or None when the record does not have it.
+
+    Any other type is an error, ``null`` included: a field that is there with
+    ``null`` is not an absent field.
+    """
+    if key not in data:
         return None
+    value = data[key]
     if not isinstance(value, str):
         raise ValueError("record field is not text")
     return value
@@ -286,9 +328,9 @@ def select_most_recent(paths: Sequence[Path]) -> Path:
     entries = _load_entries(paths)
     task_ids: set[str] = set()
     for _, data, _ in entries:
-        task_id = data.get("task_id")
-        if isinstance(task_id, str) and task_id:
-            task_ids.add(task_id)
+        named = _task_name(data)
+        if named is not None:
+            task_ids.add(named)
     if len(task_ids) != 1:
         raise ValueError("selection base missing")
     task_id = next(iter(task_ids))
@@ -330,8 +372,10 @@ def drift_for_record(root: Path, record_path: Path) -> list[dict[str, Any]]:
     record = read_record(record_path)
     if record is None:
         return [_finding("", str(record_path), "evidence record unreadable")]
-    named = record.get("task_id")
-    task_id = named if isinstance(named, str) else ""
+    try:
+        task_id = _task_name(record) or ""
+    except ValueError:
+        return [_finding("", str(record_path), "evidence record unreadable")]
     inputs = record.get("inputs", {})
     if not isinstance(inputs, dict):
         return [_finding(task_id, None, "inputs is not an object")]
@@ -366,9 +410,18 @@ def drift_for_record(root: Path, record_path: Path) -> list[dict[str, Any]]:
 
 
 def _git(root: Path, *args: str) -> bytes | None:
-    """Stdout of one Git command in root, or None when it fails or does not start."""
+    """Stdout of one Git command in root, or None.
+
+    None when Git fails, does not start or does not answer within the limit.
+    """
     try:
-        result = subprocess.run(["git", *args], cwd=root, capture_output=True, check=False)
+        result = subprocess.run(
+            ["git", *args],
+            cwd=root,
+            capture_output=True,
+            check=False,
+            timeout=GIT_TIMEOUT_SECONDS,
+        )
     except (OSError, ValueError, subprocess.SubprocessError):
         return None
     return result.stdout if result.returncode == 0 else None
@@ -447,12 +500,13 @@ def completed_tasks(state_path: Path) -> list[str] | None:
     """The completed tasks the state names, or None when the state cannot be read.
 
     The state is a strict JSON object. The list is a list of task names: a
-    list that holds another type, or an empty name, is not read.
+    list that holds another type, or an empty name, is not read. A state
+    without the list has no list: it is not the empty list.
     """
     state = read_record(state_path)
-    if state is None:
+    if state is None or "completed_evidence_tasks" not in state:
         return None
-    completed = state.get("completed_evidence_tasks", [])
+    completed = state["completed_evidence_tasks"]
     if not isinstance(completed, list) or any(not isinstance(item, str) or not item for item in completed):
         return None
     return completed
