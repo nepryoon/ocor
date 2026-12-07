@@ -1703,6 +1703,156 @@ class GitAnswerFormTests(unittest.TestCase):
 GIT_ID_ANSWERS = 56
 
 
+ViewRecord = tuple[str, str, str | None]
+_VIEW_OID = ("1" * 40, "2" * 40)
+
+
+def _raw_view(records: list[ViewRecord]) -> bytes:
+    """The ``--raw -z --no-abbrev`` view of the records, with the sides each status asks."""
+    blob = b""
+    for status, path, old_path in records:
+        left = ("000000", "0" * 40) if status == "A" else ("100644", _VIEW_OID[0])
+        blob += f":{left[0]} 100644 {left[1]} {_VIEW_OID[1]} {status}".encode() + b"\0"
+        if old_path is not None:
+            blob += old_path.encode() + b"\0"
+        blob += path.encode() + b"\0"
+    return blob
+
+
+def _name_status_view(records: list[ViewRecord]) -> bytes:
+    blob = b""
+    for status, path, old_path in records:
+        blob += status.encode() + b"\0"
+        if old_path is not None:
+            blob += old_path.encode() + b"\0"
+        blob += path.encode() + b"\0"
+    return blob
+
+
+def _numstat_view(records: list[ViewRecord]) -> bytes:
+    blob = b""
+    for _status, path, old_path in records:
+        if old_path is None:
+            blob += b"1\t1\t" + path.encode() + b"\0"
+        else:
+            blob += b"1\t1\t\0" + old_path.encode() + b"\0" + path.encode() + b"\0"
+    return blob
+
+
+def views_agree(raw: list[ViewRecord], named: list[ViewRecord], counted: list[ViewRecord]) -> bool:
+    """Reference: the three views are one diff when they hold the same records in the same order.
+
+    The numstat view has no status: it agrees on the paths.
+    """
+    paths = [(path, old_path) for _status, path, old_path in counted]
+    return raw == named and [(path, old_path) for _status, path, old_path in raw] == paths
+
+
+def _state_only(records: list[ViewRecord]) -> bool:
+    return bool(records) and all(
+        status in ("A", "M") and old_path is None and path in STATE_FILES for status, path, old_path in records
+    )
+
+
+class DiffViewAgreementTests(unittest.TestCase):
+    """SELF-CHECK-ORACOLO (2026-11-14): the three views of one diff agree on length, order, status and names.
+
+    ``_align`` joins the raw, the name-status and the numstat view. Every
+    triple of generated views is compared with a reference: a triple that
+    does not agree is no diff, and the classifier selects the complete CI.
+    """
+
+    POOL: tuple[ViewRecord, ...] = (
+        ("M", STATE_FILES[0], None),
+        ("M", STATE_FILES[1], None),
+        ("A", STATE_FILES[0], None),
+        ("M", "scripts/tool.py", None),
+        ("R100", STATE_FILES[1], STATE_FILES[0]),
+        ("R100", STATE_FILES[1], STATE_FILES[2]),
+    )
+
+    def _views(self) -> list[list[ViewRecord]]:
+        views: list[list[ViewRecord]] = [[]]
+        views.extend([record] for record in self.POOL)
+        views.extend([one, two] for one in self.POOL for two in self.POOL)
+        return views
+
+    def test_align_is_the_reference_on_every_triple_of_views(self) -> None:
+        module = _load(CLASSIFIER, "classify_pull_request_ci_route_views")
+        views = self._views()
+        self.assertEqual(1 + 6 + 36, len(views))
+        triples = 0
+        agreeing = 0
+        for raw in views:
+            raw_entries = module._parse_raw(_raw_view(raw))
+            self.assertIsNotNone(raw_entries, raw)
+            for named in views:
+                named_records = module._parse_name_status(_name_status_view(named))
+                self.assertEqual([(status, path, old) for status, path, old in named], named_records)
+                for counted in views:
+                    counted_records = module._parse_numstat(_numstat_view(counted))
+                    self.assertEqual([(path, old, False) for _status, path, old in counted], counted_records)
+                    aligned = module._align(raw_entries, named_records, counted_records)
+                    wanted = views_agree(raw, named, counted)
+                    triples += 1
+                    agreeing += wanted
+                    if not wanted:
+                        self.assertIsNone(aligned, (raw, named, counted))
+                        continue
+                    self.assertIsNotNone(aligned, (raw, named, counted))
+                    self.assertEqual(raw, [(entry.status, entry.path, entry.old_path) for entry in aligned])
+                    route, _reason = module.classify_entries(aligned)
+                    self.assertEqual(_state_only(raw), route == "state_only", raw)
+                    self.assertEqual([False] * len(raw), [entry.binary for entry in aligned])
+                    if raw:
+                        # The binary fact comes from the numstat view, record by record.
+                        binary = module._parse_numstat(_numstat_view(counted).replace(b"1\t1\t", b"-\t-\t", 1))
+                        flagged = module._align(raw_entries, named_records, binary)
+                        self.assertEqual([True, *[False] * (len(raw) - 1)], [entry.binary for entry in flagged])
+                        self.assertNotEqual("state_only", module.classify_entries(flagged)[0])
+        self.assertEqual((DIFF_VIEW_TRIPLES, DIFF_VIEW_AGREEING), (triples, agreeing))
+
+    def test_views_that_do_not_agree_select_the_complete_ci(self) -> None:
+        """The same triples through the Git reading of the command: a responder gives each view."""
+        module = _load(CLASSIFIER, "classify_pull_request_ci_route_view_answers")
+        views = [view for view in self._views() if len(view) < 2 or view[0] != view[1]]
+        subset = views[:7] + [view for view in views[7:] if _state_only(view)]
+        real = subprocess.run
+        cases = 0
+        fast = 0
+        with tempfile.TemporaryDirectory() as temporary:
+            repo = Path(temporary)
+            base = _init_repo(repo)
+            (repo / STATE_FILES[0]).write_text("changed\n", encoding="utf-8")
+            head = _commit_all(repo, "state")
+            for raw in subset:
+                for named in subset:
+                    for counted in subset:
+                        answers = {"--raw": _raw_view(raw), "--name-status": _name_status_view(named), "--numstat": _numstat_view(counted)}
+
+                        def responder(command: Any, answers: dict[str, bytes] = answers, **options: Any) -> Any:
+                            view = next((part for part in command if part in answers), None) if "diff" in command else None
+                            if view is None:
+                                return real(command, **options)
+                            return subprocess.CompletedProcess(command, 0, stdout=answers[view], stderr=b"")
+
+                        with mock.patch.object(subprocess, "run", responder):
+                            payload = module.decide(repo, base, head)
+                        cases += 1
+                        if not views_agree(raw, named, counted):
+                            self.assertEqual(("full", "git_error"), (payload["route"], payload["reason"]), (raw, named, counted))
+                        else:
+                            self.assertEqual(_state_only(raw), payload["route"] == "state_only", raw)
+                            fast += payload["route"] == "state_only"
+        self.assertEqual((DIFF_VIEW_COMMANDS, DIFF_VIEW_FAST), (cases, fast))
+
+
+DIFF_VIEW_TRIPLES = 43**3
+DIFF_VIEW_AGREEING = 73
+DIFF_VIEW_COMMANDS = 2197
+DIFF_VIEW_FAST = 17
+
+
 class LiveStackMarkerTests(unittest.TestCase):
     def test_reports_tests_marker_selects_only_the_live_relay_cases(self) -> None:
         proc = subprocess.run(
