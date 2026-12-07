@@ -1822,6 +1822,128 @@ class Rem0066GuardPosition(unittest.TestCase):
 REM0066_RELOCATIONS = 172
 
 
+REM0066_PROBE_EXAMPLE = 'governed/rem0066-ci-probe-example'
+REM0066_MAIN_TRIGGER = '  pull_request:\n    branches:\n      - main\n'
+
+
+def _rem0066_candidate(path):
+    """The workflow of the qualifying commit: the file without the trigger line of a named probe branch."""
+    root = Path(__file__).resolve().parents[2]
+    text = (root / path).read_text()
+    branch = globals().get('REM0066_PROBE_BRANCH')
+    if branch is not None:
+        text = text.replace('      - ' + branch + '\n', '', 1)
+    return text
+
+
+def _rem0066_probed(path, branch=REM0066_PROBE_EXAMPLE):
+    """The candidate workflow with the trigger line of a probe branch after the line of main."""
+    text = _rem0066_candidate(path)
+    assert text.count(REM0066_MAIN_TRIGGER) == 1, path
+    return text.replace(REM0066_MAIN_TRIGGER, REM0066_MAIN_TRIGGER + '      - ' + str(branch) + '\n', 1)
+
+
+class Rem0066ProbeBranch(unittest.TestCase):
+    """OCOR-DEV-REM-0066-QUALIFYING-PROTOCOL (2026-12-06), option F1: the base of the route proofs.
+
+    The probe base is the qualifying commit plus one commit that adds the probe branch to the
+    pull_request triggers of the three workflows and the matching line of this guard. That line
+    is REM0066_PROBE_BRANCH. With a name the guard removes the trigger line of that branch before
+    it checks the place of the admitted delta, so no offset and no count of this file changes.
+    Without a name, and for any other line, the workflows still fail the current proof.
+    """
+
+    def _named(self, branch):
+        return patch.object(sys.modules[__name__], 'REM0066_PROBE_BRANCH', branch, create=True)
+
+    def test_one_line_of_this_guard_admits_the_probe_base(self):
+        candidate = {path: _rem0066_candidate(path) for path in REM0066_WORKFLOWS}
+        probed = {path: _rem0066_probed(path) for path in REM0066_WORKFLOWS}
+        for path in REM0066_WORKFLOWS:
+            self.assertEqual(len(candidate[path]) + len('      - ' + REM0066_PROBE_EXAMPLE + '\n'), len(probed[path]))
+        with self._named(None):
+            self.assertEqual(current_guard_failures(candidate), set())
+            self.assertEqual(current_guard_failures(probed), {CURRENT_PROOF})
+            for path in REM0066_WORKFLOWS:
+                with self.subTest(no_name_and_a_trigger_line_in=path):
+                    self.assertEqual(current_guard_failures({**candidate, path: probed[path]}), {CURRENT_PROOF})
+        with self._named(REM0066_PROBE_EXAMPLE):
+            self.assertEqual(current_guard_failures(probed), set())
+            self.assertEqual(current_guard_failures(candidate), {CURRENT_PROOF})
+            for path in REM0066_WORKFLOWS:
+                with self.subTest(name_and_no_trigger_line_in=path):
+                    self.assertEqual(normalize_rem0066_workflow(path, probed[path]), baseline_text(path))
+                    self.assertEqual(current_guard_failures({**probed, path: candidate[path]}), {CURRENT_PROOF})
+        for name in ('governed/rem0066-ci-probe-base', 'governed/rem0066-ci-probe-0b02f285386d', 'governed/rem0066-ci-probe-a-1'):
+            with self.subTest(name=name), self._named(name):
+                self.assertEqual(current_guard_failures({path: _rem0066_probed(path, name) for path in REM0066_WORKFLOWS}), set())
+
+    def test_the_trigger_line_stands_only_after_the_line_of_main(self):
+        line = '      - ' + REM0066_PROBE_EXAMPLE + '\n'
+        cases = 0
+        with self._named(REM0066_PROBE_EXAMPLE):
+            others = {path: _rem0066_probed(path) for path in REM0066_WORKFLOWS}
+            self.assertEqual(current_guard_failures(others), set())
+            for path in REM0066_WORKFLOWS:
+                candidate = _rem0066_candidate(path)
+                good = others[path]
+                places = {
+                    'twice': good.replace(line, line + line, 1),
+                    'before the line of main': candidate.replace('      - main\n', line + '      - main\n', 1),
+                    'at the end of the file': candidate + line,
+                    'at the start of the file': line + candidate,
+                    'after workflow_dispatch': candidate.replace('  workflow_dispatch:\n', '  workflow_dispatch:\n' + line, 1),
+                    'after the line of main and at the end': good + line,
+                    'with another indentation': good.replace(line, '        - ' + REM0066_PROBE_EXAMPLE + '\n', 1),
+                    'of another probe branch': good.replace(line, '      - governed/rem0066-ci-probe-other\n', 1),
+                    'with the line of another branch too': good.replace(line, line + '      - governed/rem0066-ci-probe-other\n', 1),
+                    'in place of the line of main': good.replace('      - main\n' + line, line, 1),
+                    'with a comment on the line': good.replace(line, line[:-1] + ' # probe\n', 1),
+                }
+                for label, text in places.items():
+                    with self.subTest(path=path, line=label):
+                        cases += 1
+                        self.assertNotEqual(text, good)
+                        self.assertEqual(current_guard_failures({**others, path: text}), {CURRENT_PROOF})
+        self.assertEqual(33, cases)
+
+    def test_only_a_probe_branch_of_the_unit_can_be_named(self):
+        refused = ('main', '**', '', 'governed/other', 'governed/rem0066-ci-probe-', 'governed/rem0066-ci-probe-A',
+                   'governed/rem0066-ci-probe-a b', 'governed/rem0066-ci-probe-a\n', 'refs/heads/governed/rem0066-ci-probe-a',
+                   'governed/rem0066-ci-probe-a/b', 'governed/rem0066-ci-probe-\u00e8', ' governed/rem0066-ci-probe-a',
+                   7, True, ('governed/rem0066-ci-probe-a',), b'governed/rem0066-ci-probe-a')
+        for name in refused:
+            written = name.decode() if isinstance(name, bytes) else name
+            probed = {path: _rem0066_probed(path, written) for path in REM0066_WORKFLOWS}
+            with self.subTest(name=repr(name)), self._named(name):
+                self.assertEqual(current_guard_failures(probed), {CURRENT_PROOF})
+
+    def test_a_moved_fragment_still_fails_on_the_probe_base(self):
+        cases = 0
+        with self._named(REM0066_PROBE_EXAMPLE):
+            others = {path: _rem0066_probed(path) for path in REM0066_WORKFLOWS}
+            for path in REM0066_WORKFLOWS:
+                relocations = rem0066_relocations(path, others[path])
+                self.assertGreaterEqual(len(relocations), 52, path)
+                for label, moved in relocations:
+                    with self.subTest(path=path, change=label):
+                        cases += 1
+                        self.assertNotEqual(moved, others[path])
+                        self.assertEqual(len(moved), len(others[path]))
+                        self.assertEqual(current_guard_failures({**others, path: moved}), {CURRENT_PROOF})
+            self.assertEqual(current_guard_failures(others), set())
+        self.assertEqual(REM0066_RELOCATIONS, cases)
+
+    def test_the_workflows_carry_the_trigger_line_exactly_when_this_guard_names_a_branch(self):
+        root = Path(__file__).resolve().parents[2]
+        branch = globals().get('REM0066_PROBE_BRANCH')
+        for path in REM0066_WORKFLOWS:
+            text = (root / path).read_text()
+            self.assertEqual(0 if branch is None else 1, text.count('rem0066-ci-probe'), path)
+            self.assertEqual(1, text.count(REM0066_MAIN_TRIGGER), path)
+        self.assertEqual(current_guard_failures({}), set())
+
+
 class Rem0068GuardAdmission(unittest.TestCase):
     """OCOR-DEV-REM-0068-GUARD-ADMISSION (2026-11-27), option 1: the exact tooling drift-step
     block is admitted in the current proof and normalised to the single baseline line. The
