@@ -1853,6 +1853,208 @@ DIFF_VIEW_COMMANDS = 2197
 DIFF_VIEW_FAST = 17
 
 
+_ANSWERING = """#!/usr/bin/env python3
+import argparse
+import sys
+from pathlib import Path
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--base", required=True)
+parser.add_argument("--head", required=True)
+parser.add_argument("--root", default=".")
+parser.add_argument("--github-output", default=None)
+args = parser.parse_args()
+answer = {answer!r}
+if answer is not None:
+    Path(args.github_output).write_bytes(bytes.fromhex(answer))
+sys.exit({status})
+"""
+_STATE_ONLY_ANSWER = b"route=state_only\n"
+_FULL_ANSWER = b"route=full\n"
+
+
+def route_answers() -> list[tuple[str, bytes | None]]:
+    """Answers a classifier can leave in its file: the two it writes and every other form.
+
+    The members are built from the two valid answers by one change each: a
+    second line before or after, a missing or doubled line end, another line
+    end, a blank or another character around a part, another case, a byte
+    that is not text, and the file left empty or not written.
+    """
+    valid = {"state-only": _STATE_ONLY_ANSWER, "full": _FULL_ANSWER}
+    answers: list[tuple[str, bytes | None]] = [("not-written", None), ("empty", b""), ("line-end-only", b"\n")]
+    extras = {
+        "full-line": b"route=full\n",
+        "state-only-line": b"route=state_only\n",
+        "other-field": b"extra=1\n",
+        "empty-line": b"\n",
+        "heredoc": b"route<<EOF\nstate_only\nEOF\n",
+        "comment": b"# route=state_only\n",
+    }
+    for name, answer in valid.items():
+        answers.append((name, answer))
+        body = answer[:-1]
+        for label, extra in extras.items():
+            answers.append((f"{name}-then-{label}", answer + extra))
+            answers.append((f"{label}-then-{name}", extra + answer))
+        answers.append((f"{name}-without-line-end", body))
+        answers.append((f"{name}-carriage-return", body + b"\r\n"))
+        answers.append((f"{name}-carriage-return-only", body + b"\r"))
+        for label, mark in (
+            ("space", b" "),
+            ("tab", b"\t"),
+            ("no-break-space", "\u00a0".encode()),
+            ("line-separator", "\u2028".encode()),
+            ("zero-width-space", "\u200b".encode()),
+            ("nul", b"\x00"),
+            ("byte-order-mark", b"\xef\xbb\xbf"),
+            ("invalid-utf8", b"\xff"),
+            ("form-feed", b"\x0c"),
+            ("vertical-tab", b"\x0b"),
+        ):
+            answers.append((f"{name}-{label}-before", mark + answer))
+            answers.append((f"{name}-{label}-after-value", body + mark + b"\n"))
+            answers.append((f"{name}-{label}-after-line", answer + mark))
+            answers.append((f"{name}-{label}-around-equals", body.replace(b"=", mark + b"=" + mark) + b"\n"))
+        answers.append((f"{name}-upper-key", body.replace(b"route", b"ROUTE") + b"\n"))
+        answers.append((f"{name}-upper-value", b"route=" + body[6:].upper() + b"\n"))
+        answers.append((f"{name}-quoted", b'route="' + body[6:] + b'"\n'))
+        answers.append((f"{name}-twice-on-one-line", body + body + b"\n"))
+        answers.append((f"{name}-long", answer * 4096))
+    answers.append(("state-only-dash", b"route=state-only\n"))
+    answers.append(("state-only-prefix", b"route=state_only_and_more\n"))
+    answers.append(("value-only", b"state_only\n"))
+    answers.append(("json", b'{"route": "state_only"}\n'))
+    return answers
+
+
+def published_route(answer: bytes | None, status: int) -> bytes:
+    """Reference of the step: the fast route only for the one whole answer of a classifier that ended well."""
+    if status == 0 and answer == _STATE_ONLY_ANSWER:
+        return _STATE_ONLY_ANSWER
+    return _FULL_ANSWER
+
+
+class RouteAnswerTests(unittest.TestCase):
+    """The classify step of the three workflows reads the whole answer of the classifier.
+
+    CI-STATO-RAPIDA (2026-11-14) point 2: every error of the script and
+    every missing datum give the complete CI. The step publishes one line it
+    writes itself. It never copies the file of the classifier.
+    """
+
+    def _published(
+        self,
+        answer: bytes | None,
+        status: int,
+        base: str = "BASE",
+        head: str = "BASE",
+        seen: dict[str, str] | None = None,
+    ) -> bytes:
+        with tempfile.TemporaryDirectory() as temporary:
+            repo = Path(temporary)
+            _git(repo, "init", "-q")
+            _git(repo, "config", "user.email", "ocor-test@example.com")
+            _git(repo, "config", "user.name", "OCOR Test")
+            script = repo / "scripts/classify_pull_request_ci_route.py"
+            script.parent.mkdir(parents=True)
+            script.write_text(
+                _ANSWERING.format(answer=None if answer is None else answer.hex(), status=status),
+                encoding="utf-8",
+            )
+            commit = _commit_all(repo, "base")
+            presented = {
+                side: value.replace("BASE", commit).replace("UPPER", commit.upper()).replace("ABBREVIATED", commit[:12])
+                for side, value in (("base", base), ("head", head))
+            }
+            if seen is not None:
+                seen.update(presented)
+            body = _step_run_body(WORKFLOWS[0].read_text(encoding="utf-8"), "Classify pull request CI route")
+            output = repo / "github-output.txt"
+            temp = repo / "runner-temp"
+            temp.mkdir()
+            env = os.environ.copy()
+            env.update(
+                {
+                    "GITHUB_OUTPUT": str(output),
+                    "GIT_PAGER": "cat",
+                    "OCOR_CI_BASE_SHA": presented["base"],
+                    "OCOR_CI_HEAD_SHA": presented["head"],
+                    "PAGER": "cat",
+                    "RUNNER_TEMP": str(temp),
+                }
+            )
+            proc = subprocess.run(["bash", "-c", body], check=False, capture_output=True, cwd=repo, env=env)
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            return output.read_bytes()
+
+    def test_the_step_is_the_same_in_the_three_workflows_and_never_copies_the_answer(self) -> None:
+        bodies = {
+            _step_run_body(path.read_text(encoding="utf-8"), "Classify pull request CI route") for path in WORKFLOWS
+        }
+        self.assertEqual(1, len(bodies))
+        body = bodies.pop()
+        writes = [line.strip() for line in body.splitlines() if "GITHUB_OUTPUT" in line]
+        self.assertEqual(["printf 'route=%s\\n' \"$route\" >> \"$GITHUB_OUTPUT\""], writes)
+        assigned = sorted(line.strip() for line in body.splitlines() if line.strip().startswith("route="))
+        self.assertEqual(["route=full", "route=state_only"], assigned)
+        self.assertNotIn("cat ", body)
+        self.assertNotIn("grep", body)
+
+    def test_every_answer_but_the_one_whole_line_publishes_the_complete_ci(self) -> None:
+        answers = route_answers()
+        self.assertEqual(len(answers), len({name for name, _ in answers}))
+        self.assertEqual(ROUTE_ANSWERS, len(answers))
+        fast = 0
+        for name, answer in answers:
+            for status in (0, 1, 2):
+                with self.subTest(answer=name, status=status):
+                    expected = published_route(answer, status)
+                    self.assertEqual(expected, self._published(answer, status))
+                    fast += expected == _STATE_ONLY_ANSWER
+        self.assertEqual(1, fast)
+
+    def test_a_commit_id_is_the_whole_value(self) -> None:
+        self.assertEqual(_STATE_ONLY_ANSWER, self._published(_STATE_ONLY_ANSWER, 0))
+        values = (
+            ("the-commit", "BASE"),
+            ("line-after", "BASE\nx"),
+            ("line-before", "x\nBASE"),
+            ("final-line-end", "BASE\n"),
+            ("space-after", "BASE "),
+            ("space-before", " BASE"),
+            ("tab-after", "BASE\t"),
+            ("no-break-space", "BASE\u00a0"),
+            ("upper-case", "UPPER"),
+            ("short", "a" * 39),
+            ("long", "a" * 41),
+            ("empty", ""),
+            ("branch", "main"),
+            ("option", "--all"),
+            ("fullwidth-digits", "\uff11" * 40),
+            ("abbreviated", "ABBREVIATED"),
+        )
+        self.assertEqual(COMMIT_ID_VALUES, len(values))
+        for label, value in values:
+            for side in ("base", "head"):
+                with self.subTest(value=label, side=side):
+                    observed, presented = self._published_for(_STATE_ONLY_ANSWER, 0, **{side: value})
+                    whole = len(presented) == 40 and all(character in "0123456789abcdef" for character in presented)
+                    self.assertEqual(_STATE_ONLY_ANSWER if whole else _FULL_ANSWER, observed)
+                    self.assertEqual(label == "the-commit" or (label == "upper-case" and whole), whole)
+
+    def _published_for(self, answer: bytes, status: int, **sides: str) -> tuple[bytes, str]:
+        """The published line and the value the step received for the named side."""
+        seen: dict[str, str] = {}
+        observed = self._published(answer, status, seen=seen, **sides)
+        (side,) = sides
+        return observed, seen[side]
+
+
+ROUTE_ANSWERS = 129
+COMMIT_ID_VALUES = 16
+
+
 class LiveStackMarkerTests(unittest.TestCase):
     def test_reports_tests_marker_selects_only_the_live_relay_cases(self) -> None:
         proc = subprocess.run(
