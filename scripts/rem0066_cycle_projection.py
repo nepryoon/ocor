@@ -147,7 +147,7 @@ def _campaign_attachments(entries: Any) -> bool:
         ):
             return False
         listed.add((entry["lane"], entry["name"]))
-    return listed == helper.REQUIRED_ATTACHMENTS
+    return bool(listed == helper.REQUIRED_ATTACHMENTS)
 
 
 def same_json(one: Any, two: Any) -> bool:
