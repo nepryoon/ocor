@@ -51,6 +51,16 @@ the same bytes.
 Stdout is the JSON text with an indent of 2, sorted keys and a final newline.
 `errors` is sorted and holds each error once. The keys are fixed.
 
+An error never copies a text of the self-check source into the report, also
+when the status is `FAIL`. A row and a sentence are named by their position,
+counted from 0, and a cited test by its position in its row: `row 3 test 1
+is not path::function`, `sentence 4 is not a sentence`. A key that is not
+known and a cell that is not of a kind are named by their row. A path is
+named only when Git lists it, as a path of the change set or a regular file
+of the tree of SHA, and a function only when the syntax tree of such a file
+gives it. So a text of the source that is not a path of the repository, a
+workstation path among them, never reaches stdout.
+
 | Kind | Keys of the report |
 | --- | --- |
 | `cell` | `cells`, `cited_tests`, `collect_exit`, `counts` (`PASS`, `FIXED`, `N/A`), `decision`, `errors`, `kind`, `rows`, `scanned_head`, `status` |
@@ -73,7 +83,17 @@ table has no error, and it writes nothing in ROOT.
 
 A FIXED cell has the form `FIXED: <class> (<members>)`. The class and the
 members each hold a letter or a digit. A cited test is `path.py::function` or
-`path.py::Class::function`, without blanks, and is one of the tests
+`path.py::Class::function`. The class and the function are names: ASCII
+letters, digits and underscores, not beginning with a digit. The case of a
+parametrized test, a name with a blank and any other form are `row <n> test
+<m> is not path::function`. The path is a regular file of the tree of SHA,
+under the name Git lists: an absent file, a link, a directory, a path
+outside ROOT and a path written another way are `row <n> test <m> is not a
+file of the scanned head`, and pytest is never run on such a path. When Git
+does not give the listing of the tree, in its records ended by NUL, both
+scans stop with `tree of the scanned head unreadable`. pytest receives the
+cited tests after `--`, so a path is never read as one of its options. A
+cited test is one of the tests
 `pytest --collect-only -q` lists in ROOT. A class and a module are collected
 and are not a test: `cited test is not one collected test`. A parametrized
 function is collected as its cases and is not one test either. An identifier
@@ -90,7 +110,10 @@ SHA does not hold: the files removed since `base`. `cycle_data_files` is the
 number, from 0 to 2, of the manifest and the archive that are in the change
 set and that SHA holds. A file SHA holds whose bytes Git does not give is the
 error `input unreadable at the scanned head`. It is never left out of the
-record.
+record. A file with rows is a regular file of the tree of SHA: a row whose
+file is not is `row <n> file is absent at the scanned head`, and a file the
+tree lists whose bytes Git does not give is `row file unreadable at the
+scanned head`.
 
 The change set is read with `--no-renames -z`: a rename is a deletion and an
 addition, and a name is never quoted. A list of Git separated by NUL is read
