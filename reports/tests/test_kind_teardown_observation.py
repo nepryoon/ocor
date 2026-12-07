@@ -892,6 +892,50 @@ REM0066_WORKFLOWS = (
     '.github/workflows/ocor-validation-closure.yml',
 )
 
+# The place of every admitted fragment: the character offsets at which it
+# stands in the workflow, one tuple for each substitution, in the order of
+# REM0066_SUBSTITUTIONS. The exact delta is its bytes and its position.
+REM0066_OFFSETS = {
+    '.github/workflows/ocor-delivery-activation.yml': [
+        (17441,),
+        (147,),
+        (1672,),
+        (13740,),
+        (16526, 17050),
+        (8279, 8502, 8753, 8985, 9271, 10214, 10767, 11220, 11534, 11884, 12096, 12350, 12716, 14121, 14451, 14881, 15184, 15574, 15890, 16140),
+        (7882,),
+    ],
+    '.github/workflows/ocor-rccad.yml': [
+        (18047,),
+        (142,),
+        (1665,),
+        (13193,),
+        (17142, 17666),
+        (8173, 8394, 8645, 8877, 9163, 10106, 10673, 10987, 11337, 11549, 11803, 12169, 13594, 14286, 14592, 14815, 15138, 15466, 16224, 16604, 16911),
+        (7817,),
+    ],
+    '.github/workflows/ocor-validation-closure.yml': [
+        (19807,),
+        (212,),
+        (1736, 22827),
+        (13094,),
+        (18103, 18613, 32227),
+        (8333, 8634, 8885, 9117, 9403, 10346, 10888, 11238, 11450, 11704, 12070, 13485, 13891, 14792, 15112, 15489, 16506, 17445, 17710, 30295, 30530, 30766, 31049, 31290, 31706),
+        (7801,),
+        (29729,),
+    ],
+}
+
+
+def fragment_offsets(text, fragment):
+    """Offsets of the occurrences of a fragment, counted as str.count counts them."""
+    found = []
+    start = text.find(fragment)
+    while start >= 0:
+        found.append(start)
+        start = text.find(fragment, start + len(fragment))
+    return tuple(found)
+
 
 def normalize_rem0066_workflow(path, text):
     """REM-0066-GUARD-ADMISSION (2026-11-15), option 1: exact delta of OCOR-DEV-REM-0066.
@@ -901,8 +945,9 @@ def normalize_rem0066_workflow(path, text):
     the state_only route or keep the full route, and the classify-ci-route entry in
     needs of conditional-infrastructure-0049 together with the same job edge on the
     part and aggregator jobs that wire it. Each fragment must occur the declared
-    number of times. Any other byte still fails the current proof. Baselines do not
-    move and no other normalisation is added.
+    number of times, at its declared offsets. Any other byte still fails the
+    current proof, and so does a fragment that moved. Baselines do not move and
+    no other normalisation is added.
     """
     substitutions = REM0066_SUBSTITUTIONS.get(path)
     if substitutions is None:
@@ -912,6 +957,11 @@ def normalize_rem0066_workflow(path, text):
         if found != count:
             raise AssertionError(
                 "REM-0066 substitution count %s != %s in %s" % (found, count, path))
+    # A fragment that moved leaves the count and the normalised bytes as they
+    # were. Its place is part of the admitted delta, so it is checked here.
+    for (old, _new, _count), places in zip(substitutions, REM0066_OFFSETS[path], strict=True):
+        if fragment_offsets(text, old) != places:
+            raise AssertionError("REM-0066 fragment moved in " + path)
     for old, new, count in substitutions:
         text = text.replace(old, new, count)
     if "classify-ci-route" in text or "state_only" in text:
