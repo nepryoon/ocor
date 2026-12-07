@@ -502,6 +502,10 @@ assurance file is read the same way, with any JSON value at its root.
 | A recorded hash that is not text, or `inputs` that is not an object | Finding `recorded input hash is not a string` or `inputs is not an object`. |
 | A state file that is not a strict JSON object with a list of task names | `FAIL` with `cannot read state`. A state without `completed_evidence_tasks` has no list: it is not the empty list. |
 | Git that does not start or does not answer in time | `origin/main` does not resolve: `assurance base unavailable`. Every Git command of the validator has a limit of 120 seconds. |
+| A directory under `reports/assurance/` that cannot be listed, the directory itself included, or a directory there that is a link | Finding `assurance directory unreadable` on that path. It is never read as an empty directory. The files that stay visible are read as always. |
+| A name under `reports/assurance/` that ends with `.json` and is not a regular file: a link, a directory, a name that cannot be inspected | Finding `unreadable assurance json`. |
+| A directory under the evidence directory that cannot be listed, the directory itself included, or a directory there that is a link | Finding `evidence directory unreadable` on that path: a record that cannot be listed is never left out of the selection in silence. |
+| An input file of a record whose presence cannot be inspected | Finding `file unreadable at HEAD`. |
 
 The archived `execution_state_registration` is checked on the closed range
 `08962c3c7eaa353f76bd452d8aecaa25a962878f..63ec8cdbb195dd3be38639ff612351f787aa829f`.
