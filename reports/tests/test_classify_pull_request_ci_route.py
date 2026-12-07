@@ -2187,6 +2187,7 @@ class DecisionRequestLineTests(unittest.TestCase):
                 "title of level three": "### Nota\n",
                 "four spaces are not a title": "    # codice\n",
                 "rule after an empty line": "\n---\n",
+                "rule after a closed fence": "```\ncodice\n```\n---\n",
                 "list entry": "- voce\n",
                 "table rule": "| a | b |\n| --- | --- |\n",
             }
