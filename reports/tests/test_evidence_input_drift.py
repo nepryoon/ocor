@@ -3453,6 +3453,24 @@ class PlanPathListTests(unittest.TestCase):
                     self.assertIsNone(self.module.listed_paths(root, text))
             self.assertFalse(target.exists())
             self.assertEqual(["tracked.md"], self.module.listed_paths(root, base.upper()))
+            # The three commands of Git, as they are started: the base is after the option terminator.
+            real = self.module._git_stdout
+            started: list[tuple[str, ...]] = []
+
+            def recorded(where: Path, *args: str) -> bytes | None:
+                started.append(args)
+                return real(where, *args)
+
+            with mock.patch.object(self.module, "_git_stdout", recorded):
+                self.assertEqual(["tracked.md"], self.module.listed_paths(root, "HEAD"))
+            self.assertEqual(
+                [
+                    ("rev-parse", "--verify", "--quiet", "--end-of-options", "HEAD^{commit}"),
+                    ("diff", "--name-only", "-z", base, "--"),
+                    ("ls-files", "--others", "--exclude-standard", "-z"),
+                ],
+                started,
+            )
 
     def test_git_that_fails_or_gives_other_bytes_gives_no_list(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
