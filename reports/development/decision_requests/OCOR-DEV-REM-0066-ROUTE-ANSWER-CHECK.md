@@ -1,6 +1,7 @@
 # OCOR-DEV-REM-0066-ROUTE-ANSWER-CHECK
 
-Stato: `OPEN_PO_DECISION_REQUIRED`.
+Stato: `DECIDED_BY_PO`.
+Disposition: opzione 1 di `OCOR-DEV-REM-0066-ROUTE-ANSWER-CHECK (2026-12-07)`, decisa per conto del PO, modello `gpt-6.2-astra`, effort ultra. Il file pubblicato a `9775a5c553c2badd1c2e651f21a830580ce28cc4` resta il testo delle opzioni, sha256 `b6dd667bc67263fee8b80190b785a458457bfa18ea88fa8d82a4197fdb291d29`, salvo questa riga di stato. Questo commit registra la decisione. Il testo delle opzioni non cambia. Questo branch non si integra. Claim invariati.
 
 Livello: normativo, perché riguarda che cosa il punto 2 di `CI-STATO-RAPIDA (2026-11-14)` chiede al passo dei workflow che legge la risposta del classificatore, e perché l'attuazione cambia un frammento che il guard dei workflow ammette byte per byte secondo l'opzione 1 di `REM-0066-GUARD-ADMISSION (2026-11-15)`. Un solo quesito. Nessuna opzione si attua in questa pubblicazione. Nessun nuovo `DEC-*`. Claim invariati: `E1=0`, `E2=0`, `Verified=0`, runtime `NOT_ESTABLISHED`, PoC e Production `NO-GO`.
 
