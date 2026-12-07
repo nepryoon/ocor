@@ -2187,7 +2187,7 @@ class DecisionRequestLineTests(unittest.TestCase):
                     self.assertEqual(("empty_options", 0), self._reason(root, body))
 
     def test_ok_means_the_count_of_the_prescribed_grep(self) -> None:
-        """Property over generated documents without fences: ok only when every counted line is an accepted option."""
+        """Property over generated documents, fences included: ok only when every counted line is an accepted option."""
         blocks = (
             "## Opzioni\n",
             "### Opzioni del quesito A\n",
@@ -2197,11 +2197,13 @@ class DecisionRequestLineTests(unittest.TestCase):
             "# Altro documento\n",
             "## Raccomandazione\n",
             "testo\n",
+            "```\n",
         )
         module = _load(FORMAT, "validate_decision_request_format_property")
         pattern = re.compile(_GREP_PATTERN)
         accepted = 0
         documents = 0
+        with_fence = 0
         for size in (2, 3, 4):
             for chosen in itertools.product(blocks, repeat=size):
                 documents += 1
@@ -2213,19 +2215,60 @@ class DecisionRequestLineTests(unittest.TestCase):
                     continue
                 accepted += 1
                 # Reference: the options stand in one section, numbered from 1, before the next title of level 1 or 2.
+                # A fence hides its lines up to its closer or to the end: a title there is no title,
+                # and a line the grep counts there is not an option, so the document is not ok.
                 self.assertGreater(counted, 0, body)
                 section: list[str] = []
                 inside = False
+                fenced = False
                 for line in lines:
-                    if line in ("## Opzioni", "### Opzioni del quesito A"):
+                    if line == "```":
+                        fenced = not fenced
+                    elif pattern.match(line):
+                        self.assertFalse(fenced, body)
+                        self.assertTrue(inside, body)
+                        section.append(line)
+                    elif fenced:
+                        continue
+                    elif line in ("## Opzioni", "### Opzioni del quesito A"):
                         inside = True
                     elif line.startswith("# ") or line.startswith("## "):
                         inside = False
-                    elif pattern.match(line):
-                        self.assertTrue(inside, body)
-                        section.append(line)
                 self.assertEqual(counted, len(section), body)
-        self.assertEqual((4672, 103), (documents, accepted))
+                with_fence += "```\n" in chosen
+        self.assertEqual((7371, 137, 34), (documents, accepted, with_fence))
+
+    def test_a_counted_line_inside_a_fence_is_not_an_option(self) -> None:
+        """The prescribed grep counts every line of the file. A line inside a fence is not an option."""
+        example = "```\n2. **Esempio.** testo\n```\n"
+        refused = {
+            "example after the option": ("# Decision\n\n## Opzioni\n\n1. **Titolo.** testo\n\n" + example + "\n## Raccomandazione\n\nNessuna.\n", 2),
+            "example before the option": ("# Decision\n\n## Opzioni\n\n" + example + "\n1. **Titolo.** testo\n", 2),
+            "example before the options title": ("# Decision\n\n" + example + "\n## Opzioni\n\n1. **Titolo.** testo\n", 2),
+            "example in a later section": (_VALID_DIRECT + "\n## Formato\n\n" + example, 2),
+            "example with a letter": (_VALID_DIRECT + "\n" + example.replace("2. ", "B7. "), 2),
+            "example in a tilde fence": (_VALID_DIRECT + "\n~~~\n1. **Esempio.** testo\n~~~\n", 2),
+            "example in a fence with an info string": (_VALID_DIRECT + "\n```markdown\n1. **Esempio.** testo\n```\n", 2),
+            "example in a fence that is not closed": (_VALID_DIRECT + "\n```\n1. **Esempio.** testo\n", 2),
+            "two examples in one fence": (_VALID_DIRECT + "\n```\n1. **Uno.** testo\n2. **Due.** testo\n```\n", 3),
+            "example among the options of a question": ("# Decision\n\n### Opzioni del quesito A\n\nA1. **Prima.** testo\n" + example.replace("2. ", "A2. ") + "A2. **Seconda.** testo\n", 3),
+        }
+        accepted = {
+            "fence without a counted line": (_VALID_DIRECT + "\n```\n1. Esempio senza grassetto\nnota\n```\n", 1),
+            "fence with an indented example": (_VALID_DIRECT + "\n```\n  2. **Esempio.** testo\n```\n", 1),
+            "two markers are not a fence": ("# Decision\n\n## Opzioni\n\n``\n1. **Titolo.** testo\n``\n", 1),
+        }
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for label, (body, lines) in refused.items():
+                with self.subTest(refused=label):
+                    self.assertEqual(("option_in_fence", lines), self._reason(root, body))
+            for label, (body, lines) in accepted.items():
+                with self.subTest(accepted=label):
+                    self.assertEqual(("ok", lines), self._reason(root, body))
+            # A section whose only option stands in a fence keeps its own reason.
+            only = "# Decision\n\n## Opzioni\n\n```\n1. **Titolo.** testo\n```\n"
+            self.assertEqual(("option_only_in_fence", 1), self._reason(root, only))
 
     def test_a_title_of_level_one_or_two_ends_the_options_section(self) -> None:
         endings = {
