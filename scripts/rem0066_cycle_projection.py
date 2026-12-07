@@ -299,7 +299,7 @@ def projection_failures(root: Path, parent: str | None = None) -> list[str]:
         failures.append("transition")
     # The seal: the receipt the verification cites is the receipt of that verdict.
     sealed = manifest.get("verification")
-    if isinstance(sealed, dict) and _helper().verification_refusal(root, sealed) is not None:
+    if isinstance(sealed, dict) and _helper().verification_refusal(root, sealed, manifest.get("review")) is not None:
         failures.append("verification receipt")
     if parent is not None:
         failures.extend(_parent_failures(root, parent, history, current))

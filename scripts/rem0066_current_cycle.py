@@ -470,6 +470,32 @@ def _scan_report(kind: str, raw: bytes, commit: str) -> None:
         raise Refusal("ARTEFACT_RESULT_NOT_PASS")
     if kind == "path_scan" and not _record_adds_up(blob):
         raise Refusal("ARTEFACT_RESULT_NOT_PASS")
+    if not _totals_of_a_passing_scan(kind, blob):
+        raise Refusal("ARTEFACT_RESULT_NOT_PASS")
+
+
+def _totals_of_a_passing_scan(kind: str, blob: dict[str, Any]) -> bool:
+    """True when the totals are those the producer writes with ``PASS``.
+
+    Cell: a row at least, six cells for each row, counts that add up to the
+    cells, a cited test at least. Path: a file with rows at least, no fewer
+    functions than files with rows, no fewer rows than functions; the
+    sentences are no more than the files of the change set, and the files
+    with rows and the sentences together are no fewer than those files.
+    """
+    rows = blob["rows"]
+    if kind == "cell_scan":
+        return bool(
+            rows >= 1
+            and blob["cells"] == 6 * rows
+            and sum(blob["counts"].values()) == blob["cells"]
+            and blob["cited_tests"] >= 1
+        )
+    with_rows, sentences = blob["files_with_rows"], blob["files_without_rows"]
+    return bool(
+        1 <= with_rows <= blob["functions_examined"] <= rows
+        and sentences <= blob["change_set_files"] <= with_rows + sentences
+    )
 
 
 def _record_adds_up(blob: dict[str, Any]) -> bool:
@@ -521,7 +547,8 @@ def _is_agent(value: Any, keys: frozenset[str]) -> bool:
     )
 
 
-def _receipt(raw: bytes, commit: str, outcome_sha256: str) -> None:
+def _review_receipt(raw: bytes) -> dict[str, Any]:
+    """The review receipt the bytes hold, with its keys and their types, or ``ARTEFACT_KIND_MISMATCH``."""
     blob = _kind(raw)
     if set(blob) != RECEIPT_KEYS or blob["kind"] != "review_receipt":
         raise Refusal("ARTEFACT_KIND_MISMATCH")
@@ -551,23 +578,50 @@ def _receipt(raw: bytes, commit: str, outcome_sha256: str) -> None:
         and is_text(blob["declared_exception"])
     ):
         raise Refusal("ARTEFACT_KIND_MISMATCH")
+    return blob
+
+
+def _provider(name: str) -> str:
+    """A provider as it is compared: without case and outer spaces."""
+    return name.strip().casefold()
+
+
+def _receipt(raw: bytes, commit: str, outcome_sha256: str) -> None:
+    blob = _review_receipt(raw)
     if blob["head_sha"] != commit or commit[:12] not in blob["request_id"]:
         raise Refusal("ARTEFACT_SUBJECT_MISMATCH")
     if blob["outcome_sha256"] != outcome_sha256:
         raise Refusal("OUTCOME_MISMATCH")
-    providers = {item["provider"].strip().casefold() for item in implementers}
-    barred = {item.strip().casefold() for item in excluded}
-    if blob["reviewer"]["provider"].strip().casefold() in providers or not providers <= barred:
+    providers = {_provider(item["provider"]) for item in blob["implementers"]}
+    barred = {_provider(item) for item in blob["verifier_excluded_providers"]}
+    if _provider(blob["reviewer"]["provider"]) in providers or not providers <= barred:
         raise Refusal("ARTEFACT_RESULT_NOT_PASS")
 
 
-def verification_refusal(root: Path, step: Any) -> str | None:
+def _barred_providers(root: Path, review: Any) -> set[str]:
+    """Providers the review receipt of a manifest bars from the verification.
+
+    The providers of the implementers and the excluded providers of the
+    receipt the ``review`` step cites. A step of another form names no file,
+    and the receipt is read as every cited file: presence, digest, kind.
+    """
+    keys = frozenset({"reviewed_head", "outcome_sha256", "receipt_sha256"})
+    if not isinstance(review, dict) or set(review) != keys:
+        raise Refusal("ARTEFACT_ABSENT")
+    blob = _review_receipt(_cited_bytes(root, review["receipt_sha256"], "json"))
+    providers = {_provider(item["provider"]) for item in blob["implementers"]}
+    return providers | {_provider(item) for item in blob["verifier_excluded_providers"]}
+
+
+def verification_refusal(root: Path, step: Any, review: Any) -> str | None:
     """None when the receipt a verification step cites is the receipt of that verdict.
 
     Else the code of the first check that fails, in the order of every cited
     file: presence, digest, kind, subject, the digest of the verdict, the
-    result. The roles scanner does not call this function: the projection
-    check does, when the manifest has a verification.
+    result. Then the independence of the verifier: its provider is none of
+    the providers the review receipt of the same manifest bars, the receipt
+    ``review`` cites. The roles scanner does not call this function: the
+    projection check does, when the manifest has a verification.
     """
     if not isinstance(step, dict) or set(step) != VERIFICATION_STEP_KEYS:
         return "ARTEFACT_ABSENT"
@@ -593,6 +647,8 @@ def verification_refusal(root: Path, step: Any) -> str | None:
         if blob["verdict_sha256"] != step["verdict_sha256"]:
             raise Refusal("OUTCOME_MISMATCH")
         if blob["result"] != SEAL_RESULT:
+            raise Refusal("ARTEFACT_RESULT_NOT_PASS")
+        if _provider(blob["verifier"]["provider"]) in _barred_providers(root, review):
             raise Refusal("ARTEFACT_RESULT_NOT_PASS")
     except Refusal as refusal:
         return refusal.code
