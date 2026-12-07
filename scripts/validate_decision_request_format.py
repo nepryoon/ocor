@@ -29,6 +29,7 @@ _QUESITO = re.compile(r"^### Opzioni del quesito ([A-Z])$")
 # A title of level 1 or 2: one or two ``#`` after at most three spaces, not
 # followed by a third; or a line of ``=`` or of ``-`` under a line of text.
 _TITLE = re.compile(r" {0,3}#{1,2}(?!#)")
+_ANY_TITLE = re.compile(r" {0,3}#")
 _UNDERLINE = re.compile(r" {0,3}(?:=+|-+)[ \t]*")
 _PRIORITY = (
     "empty_options",
@@ -222,7 +223,7 @@ def _next_heading(lines: Sequence[str], start: int, limit: int, hidden: Sequence
     for index in range(start, limit):
         if hidden[index]:
             continue
-        if lines[index].startswith("#"):
+        if _is_title(lines, index, hidden):
             return index
     return limit
 
@@ -299,14 +300,21 @@ def physical_lines(text: str) -> list[str]:
     return [line[:-1] if line.endswith("\r") else line for line in lines]
 
 
-def _ends_section(lines: Sequence[str], index: int, hidden: Sequence[bool]) -> bool:
-    """True when the line is a title of level 1 or 2, which ends ``## Opzioni``."""
-    line = lines[index]
-    if _TITLE.match(line) is not None:
-        return True
-    if index == 0 or hidden[index - 1] or _UNDERLINE.fullmatch(line) is None:
+def _underlines(lines: Sequence[str], index: int, hidden: Sequence[bool]) -> bool:
+    """True when the line is a run of ``=`` or of ``-`` under a line of text: a title."""
+    if index == 0 or hidden[index - 1] or _UNDERLINE.fullmatch(lines[index]) is None:
         return False
     return lines[index - 1].strip(" \t") != ""
+
+
+def _ends_section(lines: Sequence[str], index: int, hidden: Sequence[bool]) -> bool:
+    """True when the line is a title of level 1 or 2, which ends ``## Opzioni``."""
+    return _TITLE.match(lines[index]) is not None or _underlines(lines, index, hidden)
+
+
+def _is_title(lines: Sequence[str], index: int, hidden: Sequence[bool]) -> bool:
+    """True when the line is a title of any level, which ends the options of one question."""
+    return _ANY_TITLE.match(lines[index]) is not None or _underlines(lines, index, hidden)
 
 
 def validate_text(text: str) -> str:
