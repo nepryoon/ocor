@@ -3092,6 +3092,46 @@ class NamedRecordAlignmentTests(unittest.TestCase):
                     if wanted_code:
                         self.assertEqual([{"code": "NOT_CURRENT_HEAD", "entry": "E2", "task_id": ALIGN_TASK}], named["findings"])
 
+    def test_a_superseded_record_the_selector_does_not_name_stays_refused(self) -> None:
+        """Only the record the drift selector names passes: not every record that is not disposed."""
+        archive = ARCHIVES_DISPOSING["row in the history"]
+        original_rel = "reports/evidence/G0/OCOR-DEV-0005.json"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pinned = _alignment_tree(root, archive=archive, selector=True)
+            # A third record of the task: the original the pinned record supersedes.
+            original = {"created_at": "2026-10-01T00:00:00Z", "record_id": "OCOR-DEV-0005-original", "task_id": ALIGN_TASK}
+            (root / original_rel).write_text(json.dumps(original, sort_keys=True), encoding="utf-8")
+            body = json.loads((root / ALIGN_PINNED_REL).read_text(encoding="utf-8"))
+            body["supersedes"] = "OCOR-DEV-0005-original"
+            (root / ALIGN_PINNED_REL).write_text(json.dumps(body, sort_keys=True), encoding="utf-8")
+            manifest = root / "reports/evidence/G0/MANIFEST.json"
+            listed = json.loads(manifest.read_text(encoding="utf-8"))
+            listed["artifacts"].append({"path": "OCOR-DEV-0005.json", "task_id": ALIGN_TASK})
+            manifest.write_text(json.dumps(listed), encoding="utf-8")
+            commit = _committed(root)
+            refused = ("FAIL", [{"code": "NOT_CURRENT_HEAD", "entry": "E2", "task_id": ALIGN_TASK}], {})
+            self.assertEqual(("PASS", [], pinned), (*_alignment_result(root)[:2], _alignment_result(root)[2][ALIGN_TASK]))
+            self.assertEqual(("PASS", [], {ALIGN_TASK: pinned}), _named_result(root, commit, ALIGN_PINNED_REL))
+            self.assertEqual(refused, _named_result(root, commit, original_rel))
+            self.assertEqual(refused, _named_result(root, commit, ALIGN_GRAPH_REL))
+
+    def test_the_copy_of_the_commit_never_leaves_its_directory(self) -> None:
+        gate = _load_gate()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "copy"
+            root.mkdir()
+            for relative in ("../outside.json", "a/../../outside.json", "a/../b.json", "/absolute.json", "", ".", ".."):
+                with self.subTest(refused=relative):
+                    self.assertFalse(gate._write_under(root, relative, b"{}"))  # type: ignore[attr-defined]
+            self.assertEqual([], sorted(path.name for path in root.rglob("*")))
+            self.assertEqual(["copy"], sorted(path.name for path in Path(tmp).iterdir()))
+            for relative, written in (("a/b.json", "a/b.json"), ("a/./c.json", "a/c.json"), ("d.json", "d.json")):
+                with self.subTest(written=relative):
+                    self.assertTrue(gate._write_under(root, relative, b"{}"))  # type: ignore[attr-defined]
+                    self.assertEqual(b"{}", (root / written).read_bytes())
+            self.assertEqual(["copy"], sorted(path.name for path in Path(tmp).iterdir()))
+
     def test_repository_records_have_one_head_on_both_entries(self) -> None:
         """The three disposed records of the repository at its head commit."""
         commit = _git(ROOT, "rev-parse", "HEAD").stdout.decode("ascii").strip()
@@ -3573,6 +3613,27 @@ class StrictDriftCommandTests(unittest.TestCase):
             self.assertEqual((0, "PASS"), (_drift_output(base)[0], _drift_output(base)[1]["status"]))
             _drift_tree(base, {"completed_evidence_tasks": [_TASK]}, {"local-gates/stray.json": b"{", "G9/MANIFEST.json": b"{"})
             self.assertEqual(0, _drift_output(base)[0])
+
+    def test_reader_of_one_record_refuses_a_task_name_that_is_not_a_text(self) -> None:
+        module = _load_validator()
+        content = b"governed evidence input\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            (base / "a.txt").write_bytes(content)
+            record = base / "record.json"
+            _put(record, {"inputs": {"a.txt": _sha256(content)}, "task_id": _TASK})
+            self.assertEqual([], module.drift_for_record(base, record))  # type: ignore[attr-defined]
+            _put(record, {"inputs": {"a.txt": "0" * 64}, "task_id": _TASK})
+            self.assertEqual([_TASK], [item["task_id"] for item in module.drift_for_record(base, record)])  # type: ignore[attr-defined]
+            _put(record, {"inputs": {"a.txt": "0" * 64}})
+            self.assertEqual([("", "a.txt", "input hash mismatch")], [(item["task_id"], item["path"], item["reason"]) for item in module.drift_for_record(base, record)])  # type: ignore[attr-defined]
+            for value in (*NOT_TEXT, ""):
+                with self.subTest(task_id=repr(value)):
+                    _put(record, {"inputs": {"a.txt": "0" * 64}, "task_id": value})
+                    self.assertEqual(
+                        [{"path": str(record), "reason": "evidence record unreadable", "task_id": ""}],
+                        module.drift_for_record(base, record),  # type: ignore[attr-defined]
+                    )
 
     def test_inputs_of_another_form_are_findings(self) -> None:
         content = b"governed evidence input\n"

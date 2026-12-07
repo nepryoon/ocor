@@ -2334,7 +2334,7 @@ def _align_disposed_heads(
 def _write_under(root: Path, relative: str, raw: bytes) -> bool:
     """Write the bytes at a relative path below ``root``. False for a path that would leave it."""
     parts = PurePosixPath(relative).parts
-    if not parts or relative.startswith("/") or any(part in ("", ".", "..") for part in parts):
+    if not parts or relative.startswith("/") or ".." in parts:
         return False
     target = root.joinpath(*parts)
     target.parent.mkdir(parents=True, exist_ok=True)
