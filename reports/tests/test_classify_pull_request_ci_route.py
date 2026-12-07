@@ -17,6 +17,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from typing import Any
@@ -2194,6 +2195,57 @@ class NameStatusRecordTests(unittest.TestCase):
                 ):
                     code = module.check_diff(Path("."), "BASE", "HEAD")
                 self.assertEqual((1, {"checked": [], "path": "", "reason": "git_error"}), (code, json.loads(output.getvalue())))
+
+
+class GitTimeLimitTests(unittest.TestCase):
+    """A Git that starts and says nothing is a Git that fails: the limit of every command."""
+
+    MODULES = ((CLASSIFIER, "classify_pull_request_ci_route_limit"), (FORMAT, "validate_decision_request_format_limit"))
+
+    def test_every_git_command_has_a_limit_of_time(self) -> None:
+        for path, name in self.MODULES:
+            module = _load(path, name)
+            limits: list[object] = []
+            real = subprocess.run
+
+            def recording(command: list[str], limits: list[object] = limits, **options: Any) -> Any:
+                limits.append(options.get("timeout"))
+                return real(command, **options)
+
+            with self.subTest(module=name):
+                with mock.patch.object(subprocess, "run", recording):
+                    self.assertIsNotNone(module._git_bytes(ROOT, ["rev-parse", "--verify", "HEAD"]))
+                self.assertEqual([120], limits)
+                self.assertEqual(120, module.GIT_TIMEOUT_SECONDS)
+                expired = subprocess.TimeoutExpired(["git"], 120)
+                with mock.patch.object(subprocess, "run", side_effect=expired):
+                    self.assertIsNone(module._git_bytes(ROOT, ["rev-parse", "--verify", "HEAD"]))
+
+    def test_a_git_that_does_not_answer_is_a_git_that_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            silent = Path(temporary) / "bin"
+            silent.mkdir()
+            fake = silent / "git"
+            fake.write_text("#!/bin/sh\nsleep 4\nexit 0\n", encoding="utf-8")
+            fake.chmod(0o755)
+            path = f"{silent}{os.pathsep}{os.environ['PATH']}"
+            classifier = _load(CLASSIFIER, "classify_pull_request_ci_route_silent")
+            started = time.monotonic()
+            with mock.patch.dict(os.environ, {"PATH": path}), mock.patch.object(classifier, "GIT_TIMEOUT_SECONDS", 0.5, create=True):
+                payload = classifier.decide(Path("."), "BASE", "HEAD")
+            self.assertEqual(("full", "git_error"), (payload["route"], payload["reason"]))
+            self.assertLess(time.monotonic() - started, 3.0)
+            checker = _load(FORMAT, "validate_decision_request_format_silent")
+            output = io.StringIO()
+            started = time.monotonic()
+            with (
+                mock.patch.dict(os.environ, {"PATH": path}),
+                mock.patch.object(checker, "GIT_TIMEOUT_SECONDS", 0.5, create=True),
+                contextlib.redirect_stdout(output),
+            ):
+                code = checker.check_diff(Path("."), "BASE", "HEAD")
+            self.assertEqual((1, "git_error"), (code, json.loads(output.getvalue())["reason"]))
+            self.assertLess(time.monotonic() - started, 3.0)
 
 
 # --- decision requests: physical lines and the end of the options section -------------------
