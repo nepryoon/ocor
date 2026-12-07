@@ -481,6 +481,14 @@ with the qualifying commit, the `--outcome` check, the path refusal, the
 precedence of errors over missing steps, the photograph, the transition rule,
 the citation condition of the plan admission.
 
+Each command line is run on every class. The three scanners are run as
+commands on every case of `class_cases`, with none left out, and a test
+counts those runs against the classes: a sample of the classes fails it. The
+projection check is run as a command wherever a test compares its failures
+on files, with the exit code and the `status` its failures ask. Only the
+answers of Git that a test replaces in memory are read through the function
+and not through the command.
+
 The test of the repository data keeps what it asserted on a cited scan report:
 `status` is `PASS`, `errors` is empty and `decision` is the one of the step.
 
