@@ -515,9 +515,25 @@ The same reading holds on entry E2, `--execution-commit SHA --record PATH`:
 the archive, the records and the drift validator are those of the tree of SHA,
 read from Git. A record the archive of SHA disposes is not the current head.
 The record the drift validator of SHA names for a disposed head is. So on one
-tree E1 and E2 name one head, and no other record passes E2. The drift
-validator of SHA runs on a temporary copy of the records the gate read from
-SHA. The working tree is not consulted.
+tree E1 and E2 name one head, and no other record passes E2.
+
+The disposition is part of the decision on the graph, not a step after it.
+The gate applies one rule to every tree it can read: the working tree, the
+tree of a commit, the same bytes held in memory and the explicit graph of
+`select_graph`. The archive and the drift validator are inputs the tree
+presents. The validator always runs on a temporary copy of the records the
+gate read from that tree, and nothing else is consulted. An explicit graph
+presents the two inputs as bytes under `archive` and `selector`. A graph
+without `archive` is a tree without the archive. An `archive` that is not
+bytes is an archive that gives no bytes. A `selector` that is not bytes names
+no record. So the same bytes give the same heads on E1 and on E2 whatever
+holds them, and no reader of the graph receives a disposed record as the
+current head.
+
+A head is looked up among the records of its own task. An identity is local
+to a task: a record of another task with the same `record_id` is not a path
+of that head. The identity of a head without a `record_id` is the one its
+reconciliation assigns, and its path is disposed like any other.
 
 | Input | Result |
 | --- | --- |
@@ -527,6 +543,11 @@ SHA. The working tree is not consulted.
 | Disposed head whose task has no drift head: the selector does not load, stops, answers with another type or names a path outside the tree | `FAIL`, `NOT_CURRENT_HEAD` on the task, no heads. |
 | Disposed head whose drift head is disposed too | `FAIL`, `NOT_CURRENT_HEAD` on the task, no heads. |
 | Disposed head for which the selector chooses a file that is not a record of that task the gate read from the tree, or a record without a `record_id` | `FAIL`, `NOT_CURRENT_HEAD` on the task, no heads. An identity the graph does not hold is never published. |
+| Disposed record whose `record_id` is also the identity of the head of another task | `FAIL`, `NOT_CURRENT_HEAD` on the task of the disposed record only. The other task keeps its result, whatever the order of the records is. |
+| Disposed head whose identity comes from its reconciliation and not from a `record_id` | Read as every disposed head: the head of the drift validator, or `FAIL`, `NOT_CURRENT_HEAD` on the task. |
+| Bytes in memory or an explicit graph that present the archive | The result of the working tree with the same bytes, on E1 and on E2. |
+| Explicit graph with an `archive` that is not bytes | `FAIL`, `UNREADABLE_JSON` on `UNSCOPED`, no heads. |
+| Explicit graph that disposes a head and presents no `selector`, or one that is not bytes | `FAIL`, `NOT_CURRENT_HEAD` on the task, no heads. |
 | E2 on a record the archive of the commit disposes | `FAIL`, `NOT_CURRENT_HEAD` on the task. |
 | E2 on the record the drift validator of the commit names for a disposed head | `PASS`, with that record as the head. |
 | E2 with an archive of the commit that cannot be read as the archive | `FAIL`, `UNREADABLE_JSON` on `UNSCOPED`. |
@@ -586,6 +607,7 @@ result that was `FAIL` becomes `PASS`.
 | FIXED cell | The class is named before the parenthesis and its members inside it. |
 | Archive in the current-head gate | The adopted text asks that both gates name one head and is silent on an archive or a drift answer that cannot be read. Each is a finding of the gate. It is never read as the head of the graph. |
 | One head on E1 and E2 | The adopted text names the heads of the working tree. Entry E2 reads the same archive at its commit: the record E1 names is the only one that passes E2. This is the one result that was `FAIL` and is now `PASS`, and it is the head the adopted text already names. |
+| One decision on every store | The adopted text asks that the two gates name one head and that E1, E2 and E3 are projections of one decision on the graph. The disposition is read inside that decision, so bytes in memory and an explicit graph give the result of the working tree. On those two the record E1 names passes E2 as it does on a commit: the same result as the row above, on the same head. |
 | Jobs of a route proof | The adopted text asks for the jobs that ran. A descriptor shows a route only when its jobs do: the parts ran on `full` and were skipped on `state_only`, and the aggregator passed on both. |
 | Verification receipt | The adopted text gives its fields. The projection check reads them against the manifest and asks for the result `GO_FOR_EVIDENCE_SEAL`. |
 | Matching line of the guard test | One line names the probe branch. The offsets of the admitted delta are measured after the guard removed the trigger line of that branch, so they are those of Q. |
