@@ -2164,6 +2164,25 @@ class DecisionRequestLineTests(unittest.TestCase):
                     )
                     self.assertEqual(2, counted)
                     self.assertEqual("option_outside_heading", reason)
+            # The options of one question end at the next title of any level, written in any of these ways.
+            for label, ending in {**endings, "title of level three": "### Nota\n", "title of level three after two spaces": "  ### Nota\n"}.items():
+                with self.subTest(only_option_of_a_question_after=label):
+                    reason, counted = self._reason(root, f"# Decision\n\n### Opzioni del quesito A\n{ending}A1. **Schema.** testo\n")
+                    self.assertEqual(1, counted)
+                    self.assertEqual("empty_options", reason)
+                with self.subTest(second_option_of_a_question_after=label):
+                    reason, counted = self._reason(
+                        root, f"# Decision\n\n### Opzioni del quesito A\n\nA1. **Prima.** testo\n{ending}A2. **Seconda.** testo\n"
+                    )
+                    self.assertEqual(2, counted)
+                    self.assertEqual("option_outside_heading", reason)
+                with self.subTest(question_under_the_options_title_ends_at=label):
+                    reason, counted = self._reason(
+                        root,
+                        f"# Decision\n\n## Opzioni\n\n### Opzioni del quesito A\n\nA1. **Prima.** testo\n{ending}A2. **Seconda.** testo\n",
+                    )
+                    self.assertEqual(2, counted)
+                    self.assertEqual("option_outside_heading", reason)
             inside = {
                 "title of level three": "### Nota\n",
                 "four spaces are not a title": "    # codice\n",
@@ -2175,6 +2194,13 @@ class DecisionRequestLineTests(unittest.TestCase):
                 with self.subTest(still_inside=label):
                     reason, counted = self._reason(
                         root, f"# Decision\n\n## Opzioni\n\n1. **Prima.** testo\n{text}2. **Seconda.** testo\n"
+                    )
+                    self.assertEqual(("ok", 2), (reason, counted))
+                if label == "title of level three":
+                    continue
+                with self.subTest(still_inside_a_question=label):
+                    reason, counted = self._reason(
+                        root, f"# Decision\n\n### Opzioni del quesito A\n\nA1. **Prima.** testo\n{text}A2. **Seconda.** testo\n"
                     )
                     self.assertEqual(("ok", 2), (reason, counted))
 
