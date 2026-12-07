@@ -8,13 +8,18 @@ files) without depending on the drift state of the real repository.
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
+import io
+import itertools
 import json
+import os
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -272,6 +277,19 @@ CITED_DIGEST_KEYS = {
     "verification": "receipt_sha256",
 }
 _HEX64 = "0123456789abcdef"
+CAMPAIGN_STEPS = ("full_campaign", "distinct_check")
+LANE_FILE_NAMES = (
+    "runtime_junit_post_approval.xml",
+    "lane_spec.json",
+    "bootstrap.log",
+    "kubernetes-runtime.log",
+    "kind-teardown-observations.json",
+)
+# The 21 files of a campaign: five for each of the four lanes and the campaign JUnit file.
+CAMPAIGN_ATTACHMENTS = frozenset(
+    {(lane, name) for lane in (1, 2, 3, 4) for name in LANE_FILE_NAMES}
+    | {(0, "runtime_junit_post_approval.xml")}
+)
 
 
 def _is_digest(value: object) -> bool:
@@ -357,14 +375,17 @@ def cited_artefact_names(root: Path) -> set[str]:
             if _is_digest(step.get(digest_key)):
                 names.add(f"{step[digest_key]}.json")
             attachments = step.get("attachments")
-            for entry in attachments if isinstance(attachments, list) else []:
-                if (
-                    isinstance(entry, dict)
-                    and isinstance(entry.get("name"), str)
-                    and "." in entry["name"]
-                    and _is_digest(entry.get("sha256"))
-                ):
-                    names.add(f"{entry['sha256']}.{entry['name'].rsplit('.', 1)[-1]}")
+            if step_name not in CAMPAIGN_STEPS or not isinstance(attachments, list):
+                continue
+            for entry in attachments:
+                # An entry of another form, lane or name cites nothing.
+                if not isinstance(entry, dict) or sorted(entry) != ["lane", "name", "sha256"]:
+                    continue
+                lane, name = entry["lane"], entry["name"]
+                if type(lane) is not int or not isinstance(name, str) or not _is_digest(entry["sha256"]):
+                    continue
+                if (lane, name) in CAMPAIGN_ATTACHMENTS:
+                    names.add(f"{entry['sha256']}.{name.rsplit('.', 1)[-1]}")
     return names
 
 
@@ -1824,7 +1845,20 @@ PROJECTION = ROOT / "scripts" / "rem0066_cycle_projection.py"
 PLAN_VALIDATOR = ROOT / "scripts" / "validate_ocor_development_plan.py"
 SOURCE_REL = "reports/assurance/OCOR-DEV-REM-0066-RCCAD/scan_source.json"
 PRODUCER_REL = "scripts/rem0066_scan_produce.py"
-ADMITTED_KEYS = ("scan", "result", "junit", "log_one", "log_two", "superseded")
+ADMITTED_KEYS = ("scan", "result", "junit", "log_one", "log_two", "superseded", "proof")
+# Files an attachment of another form, lane, name or step names: they are not cited.
+UNCITED_ATTACHMENT_KEYS = (
+    "other_lane_and_name",
+    "other_lane",
+    "other_name",
+    "campaign_level_log",
+    "lane_boolean",
+    "lane_real",
+    "lane_text",
+    "extra_key",
+    "name_list",
+    "other_step",
+)
 
 
 def _load_script(name: str, path: Path) -> object:
@@ -1860,9 +1894,24 @@ def _admission_fixture(root: Path, tag: str) -> dict[str, str]:
                 {"lane": 0, "name": "runtime_junit_post_approval.xml", "sha256": put("junit", "xml")},
                 {"lane": 1, "name": "bootstrap.log", "sha256": put("log_one", "log")},
                 {"lane": 2, "name": "bootstrap.log", "sha256": put("log_two", "log")},
+                # Entries that are not one of the 21 files of a campaign cite nothing.
+                {"lane": 9, "name": "other.log", "sha256": put("other_lane_and_name", "log")},
+                {"lane": 5, "name": "bootstrap.log", "sha256": put("other_lane", "log")},
+                {"lane": 1, "name": "other.log", "sha256": put("other_name", "log")},
+                {"lane": 0, "name": "bootstrap.log", "sha256": put("campaign_level_log", "log")},
+                {"lane": True, "name": "kind-teardown-observations.json", "sha256": put("lane_boolean", "json")},
+                {"lane": 1.0, "name": "kubernetes-runtime.log", "sha256": put("lane_real", "log")},
+                {"lane": "2", "name": "lane_spec.json", "sha256": put("lane_text", "json")},
+                {"lane": 3, "name": "bootstrap.log", "sha256": put("extra_key", "log"), "note": "x"},
+                {"lane": 4, "name": ["bootstrap.log"], "sha256": put("name_list", "log")},
             ],
             "head": commit,
             "result_sha256": put("result", "json"),
+        },
+        "route_proofs": {
+            "attachments": [{"lane": 4, "name": "bootstrap.log", "sha256": put("other_step", "log")}],
+            "head": commit,
+            "proof_sha256": put("proof", "json"),
         },
         "qualifying_commit": commit,
         "review": {
@@ -1928,6 +1977,10 @@ class PlanAdmissionTests(unittest.TestCase):
                 for name in sorted(present):
                     reason = None if name in cited else "not cited"
                     self._both(root, f"{ARTEFACT_REL}/{name}", reason)
+                for key in UNCITED_ATTACHMENT_KEYS:
+                    self.assertIn(names[key], present, key)
+                    self.assertNotIn(names[key], cited, key)
+                    self._both(root, f"{ARTEFACT_REL}/{names[key]}", "not cited")
                 seen.append(cited)
         self.assertEqual(set(), seen[0] & seen[1])
 
@@ -2838,6 +2891,609 @@ class LoneCompletedTaskTests(unittest.TestCase):
         self.assertEqual("FAIL", status)
         self.assertEqual([{"code": "UNREADABLE_JSON", "entry": "E1", "task_id": ALIGN_TASK}], findings)
         self.assertEqual({}, heads)
+
+
+# --- strict reading of the records, of the state and of the assurance files -----------------
+
+STRICT_TASK = "OCOR-DEV-0005"
+STRICT_PIN = "PIN-ID"
+_DEEP = b'{"task_id": "OCOR-DEV-0005", "record_id": "X", "deep": ' + b"[" * 200000 + b"]" * 200000 + b"}"
+# Bytes that are not a strict JSON object. None is a file that is not there.
+UNREADABLE_RECORDS: dict[str, bytes | None] = {
+    "bytes that are not UTF-8": b'{"task_id": "OCOR-DEV-0005", "record_id": "\xff"}',
+    "truncated object": b'{"task_id": "OCOR-DEV-0005", "record_id": "X"',
+    "empty file": b"",
+    "blank file": b" \n",
+    "array at the root": b"[]",
+    "text at the root": b'"OCOR-DEV-0005"',
+    "number at the root": b"7",
+    "boolean at the root": b"true",
+    "null at the root": b"null",
+    "NaN": b'{"task_id": "OCOR-DEV-0005", "record_id": "X", "weight": NaN}',
+    "Infinity": b'{"task_id": "OCOR-DEV-0005", "record_id": "X", "weight": Infinity}',
+    "negative Infinity in a list": b'{"task_id": "OCOR-DEV-0005", "record_id": "X", "weights": [0, [-Infinity]]}',
+    "number that decodes to infinity": b'{"task_id": "OCOR-DEV-0005", "record_id": "X", "weight": 1e999}',
+    "lone surrogate in a value": b'{"task_id": "OCOR-DEV-0005", "record_id": "X", "note": "\\ud800"}',
+    "lone surrogate in a nested key": b'{"task_id": "OCOR-DEV-0005", "record_id": "X", "notes": [{"\\udfff": 1}]}',
+    "repeated key": b'{"task_id": "OCOR-DEV-0005", "record_id": "X", "record_id": "Y"}',
+    "nesting the decoder refuses": _DEEP,
+    "two documents": b'{"task_id": "OCOR-DEV-0005"} {"record_id": "X"}',
+    "absent file": None,
+}
+NOT_TEXT: tuple[object, ...] = (5, 0, 1.5, True, False, ["PIN-ID"], {"id": "PIN-ID"})
+
+
+def _record(ident: object = "OTHER", **fields: object) -> dict[str, object]:
+    record: dict[str, object] = {
+        "created_at": "2027-01-01T00:00:00Z",
+        "record_id": ident,
+        "task_id": STRICT_TASK,
+    }
+    for key, value in fields.items():
+        if value is _ABSENT:
+            record.pop(key, None)
+        else:
+            record[key] = value
+    return record
+
+
+_ABSENT = object()
+_PIN_RECORD = _record(STRICT_PIN, created_at=PIN_CREATED)
+
+
+def _put(path: Path, content: object) -> Path:
+    """Write a record. Bytes are written as they are, None removes the file."""
+    if content is None:
+        path.unlink(missing_ok=True)
+    elif isinstance(content, bytes):
+        path.write_bytes(content)
+    else:
+        path.write_bytes(json.dumps(content).encode("utf-8"))
+    return path
+
+
+def _pinned_module() -> object:
+    module = _load_validator()
+    module.SELECTION_BASE_HEADS = {STRICT_TASK: STRICT_PIN}  # type: ignore[attr-defined]
+    return module
+
+
+def _selected(module: object, paths: list[Path]) -> str:
+    """The name of the chosen file, or the text of the ValueError. Nothing else may be raised."""
+    try:
+        chosen = module.select_most_recent(paths)  # type: ignore[attr-defined]
+    except ValueError as error:
+        return f"error: {error}"
+    return str(Path(chosen).name)
+
+
+def selection_reference(records: list[dict[str, object] | None]) -> int | None:
+    """Index of the head the contract chooses among the records, or None for an error.
+
+    Written from the table of the contract, without the validator: every record
+    is an object; record_id, commit and supersedes are texts when present; an
+    identifier is in one file only; the head starts at the pin and moves to
+    the one record that names it with a later date, which is a text.
+    """
+    if any(record is None for record in records):
+        return None
+    documents = [record for record in records if record is not None]
+    identifiers: list[object] = []
+    for record in documents:
+        for key in ("record_id", "commit", "supersedes"):
+            if record.get(key) is not None and not isinstance(record[key], str):
+                return None
+        if record.get("record_id") == "":
+            return None
+        identifiers.append(record.get("record_id"))
+    if len(set(map(str, identifiers))) != len(identifiers) or STRICT_PIN not in identifiers:
+        return None
+    head = identifiers.index(STRICT_PIN)
+    while True:
+        created = documents[head].get("created_at")
+        if not isinstance(created, str) or not created:
+            return None
+        later: list[int] = []
+        for index, record in enumerate(documents):
+            if index == head or record.get("supersedes") != identifiers[head]:
+                continue
+            date = record.get("created_at")
+            if not isinstance(date, str) or not date:
+                return None
+            if date > created:
+                later.append(index)
+        if not later:
+            return head
+        if len(later) > 1:
+            return None
+        head = later[0]
+
+
+class StrictSelectionTests(unittest.TestCase):
+    """OCOR-DEV-REM-0066-CYCLE4-NO-GO-REFORMULATION-2 option A1: one head, chosen from readable records."""
+
+    def test_an_unreadable_record_stops_the_selection(self) -> None:
+        module = _pinned_module()
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            pin, other = base / "pin.json", base / "other.json"
+            _put(pin, _PIN_RECORD)
+            _put(other, _record("LATERAL", supersedes="ELSEWHERE"))
+            self.assertEqual("pin.json", _selected(module, [pin, other]))
+            self.assertEqual("pin.json", _selected(module, [other, pin]))
+            _put(other, json.dumps(_record("PAIR", note="\ud83d\ude00")).encode())
+            self.assertEqual("pin.json", _selected(module, [pin, other]))
+            for label, raw in UNREADABLE_RECORDS.items():
+                with self.subTest(second_record=label):
+                    _put(other, raw)
+                    self.assertEqual("error: record unreadable", _selected(module, [pin, other]))
+                    self.assertEqual("error: record unreadable", _selected(module, [other, pin]))
+                    with self.assertRaises(ValueError) as caught:
+                        module.select_most_recent_unfiltered([pin, other])  # type: ignore[attr-defined]
+                    self.assertEqual("record unreadable", str(caught.exception))
+            _put(other, _record("SUCCESSOR", supersedes=STRICT_PIN))
+            for label, raw in UNREADABLE_RECORDS.items():
+                with self.subTest(pinned_record=label):
+                    _put(pin, raw)
+                    self.assertEqual("error: record unreadable", _selected(module, [pin, other]))
+            _put(pin, _PIN_RECORD)
+            other.unlink()
+            other.mkdir()
+            with self.subTest(second_record="a directory"):
+                self.assertEqual("error: record unreadable", _selected(module, [pin, other]))
+
+    def test_a_field_of_another_type_is_never_converted(self) -> None:
+        module = _pinned_module()
+        refused = "error: record field is not text"
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            pin, other = base / "pin.json", base / "other.json"
+            _put(pin, _PIN_RECORD)
+            _put(other, _record("SUCCESSOR", supersedes=STRICT_PIN))
+            self.assertEqual("other.json", _selected(module, [pin, other]))
+            _put(other, _record("SUCCESSOR", supersedes=None))
+            self.assertEqual("pin.json", _selected(module, [pin, other]))
+            cases: list[tuple[str, dict[str, object]]] = []
+            for value in (*NOT_TEXT, ""):
+                cases.append((f"record_id {value!r}", _record(value, supersedes=STRICT_PIN)))
+                cases.append((f"commit {value!r}", _record(_ABSENT, record_id=_ABSENT, commit=value)))
+            for value in NOT_TEXT:
+                cases.append((f"supersedes {value!r}", _record("SUCCESSOR", supersedes=value)))
+            for value in (*NOT_TEXT, "", None, _ABSENT):
+                cases.append((f"created_at of the successor {value!r}", _record("SUCCESSOR", supersedes=STRICT_PIN, created_at=value)))
+            for label, record in cases:
+                with self.subTest(second_record=label):
+                    _put(other, record)
+                    self.assertEqual(refused, _selected(module, [pin, other]))
+                    self.assertEqual(refused, _selected(module, [other, pin]))
+            _put(other, _record("LATERAL", supersedes="ELSEWHERE"))
+            for value in (*NOT_TEXT, "", None, _ABSENT):
+                with self.subTest(created_at_of_the_head=repr(value)):
+                    _put(pin, _record(STRICT_PIN, created_at=value))
+                    self.assertEqual(refused, _selected(module, [pin, other]))
+            # A boolean date of the record that names the head never selects it.
+            _put(pin, _PIN_RECORD)
+            _put(other, _record("SUCCESSOR", supersedes=STRICT_PIN, created_at=False))
+            self.assertEqual(refused, _selected(module, [pin, other]))
+            # The date of a record that does not name the head is not compared.
+            _put(other, _record("LATERAL", supersedes="ELSEWHERE", created_at=False))
+            self.assertEqual("pin.json", _selected(module, [pin, other]))
+
+    def test_two_files_with_one_identifier_stop_the_selection_in_any_order(self) -> None:
+        module = _pinned_module()
+        repeated = "error: repeated record identifier"
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            pin, first, second = base / "pin.json", base / "first.json", base / "second.json"
+            _put(pin, _PIN_RECORD)
+            _put(first, _record("S", supersedes=STRICT_PIN, created_at="2027-02-01T00:00:00Z"))
+            _put(second, _record("S", supersedes=STRICT_PIN, created_at="2027-03-01T00:00:00Z"))
+            for order in itertools.permutations((pin, first, second)):
+                with self.subTest(order=[path.name for path in order]):
+                    self.assertEqual(repeated, _selected(module, list(order)))
+            _put(second, _record("T", supersedes=STRICT_PIN, created_at="2027-03-01T00:00:00Z"))
+            for order in itertools.permutations((pin, first, second)):
+                with self.subTest(two_successors=[path.name for path in order]):
+                    self.assertEqual("error: more than one valid successor", _selected(module, list(order)))
+            second.write_bytes(first.read_bytes())
+            self.assertEqual(repeated, _selected(module, [pin, first, second]))
+            _put(first, _record("S", supersedes="ELSEWHERE"))
+            _put(second, _record("S", supersedes="ELSEWHERE", created_at="2027-03-01T00:00:00Z"))
+            self.assertEqual(repeated, _selected(module, [pin, first, second]))
+            _put(first, _record(STRICT_PIN, created_at="2027-02-01T00:00:00Z"))
+            _put(second, _record("LATERAL", supersedes="ELSEWHERE"))
+            self.assertEqual(repeated, _selected(module, [pin, first, second]))
+            self.assertEqual(repeated, _selected(module, [first, second, pin]))
+
+    def test_selection_is_the_one_of_the_reference_on_the_generated_product(self) -> None:
+        """SELF-CHECK-ORACOLO: every pair of records of the classes, in both orders, against the reference."""
+        module = _pinned_module()
+        dates = {"before": "2026-01-01T00:00:00Z", "after": "2027-01-01T00:00:00Z", "later": "2028-01-01T00:00:00Z", "boolean": False, "absent": _ABSENT}
+        named = {"absent": _ABSENT, "pin": STRICT_PIN, "first": "FIRST", "boolean": True}
+        identifiers = {"own": None, "pin": STRICT_PIN, "twin": "TWIN"}
+        shapes = list(itertools.product(named, dates, identifiers, (True, False)))
+        self.assertEqual(120, len(shapes))
+        cases = 0
+        chosen: dict[str, int] = {"pin.json": 0, "first.json": 0, "second.json": 0, "error": 0}
+        mismatches: list[str] = []
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            pin, first, second = base / "pin.json", base / "first.json", base / "second.json"
+            _put(pin, _PIN_RECORD)
+            paths = [pin, first, second]
+            for one, two in itertools.product(shapes, repeat=2):
+                records: list[dict[str, object] | None] = [dict(_PIN_RECORD)]
+                for own, (names, date, identifier, readable) in (("FIRST", one), ("SECOND", two)):
+                    record = _record(identifiers[identifier] or own, supersedes=named[names], created_at=dates[date])
+                    records.append(record if readable else None)
+                _put(first, records[1] if records[1] is not None else b"{")
+                _put(second, records[2] if records[2] is not None else b"{")
+                index = selection_reference(records)
+                wanted = "error" if index is None else paths[index].name
+                for order in ((0, 1, 2), (2, 1, 0)):
+                    cases += 1
+                    actual = _selected(module, [paths[position] for position in order])
+                    actual = "error" if actual.startswith("error: ") else actual
+                    if actual != wanted and len(mismatches) < 10:
+                        mismatches.append(f"{one} {two} {order}: {actual} for {wanted}")
+                chosen[wanted] += 1
+        self.assertEqual([], mismatches)
+        self.assertEqual(120 * 120 * 2, cases)
+        self.assertEqual(14400, sum(chosen.values()))
+        self.assertTrue(all(count > 0 for count in chosen.values()), chosen)
+
+    def test_unfiltered_selection_reads_the_same_fields_strictly(self) -> None:
+        module = _load_validator()
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            older, newer = base / "older.json", base / "newer.json"
+            _put(older, _record("OLDER", created_at="2026-11-15T07:51:15Z"))
+            _put(newer, _record("NEWER", supersedes="OLDER"))
+            self.assertEqual(newer, module.select_most_recent_unfiltered([older, newer]))  # type: ignore[attr-defined]
+            for label, record in (
+                ("supersedes that is a boolean", _record("NEWER", supersedes=True)),
+                ("record_id that is a number", _record(7, supersedes="OLDER")),
+                ("created_at that is a boolean", _record("NEWER", created_at=False)),
+                ("commit that is a list", _record(_ABSENT, record_id=_ABSENT, commit=["a"])),
+            ):
+                with self.subTest(label=label):
+                    _put(newer, record)
+                    with self.assertRaises(ValueError) as caught:
+                        module.select_most_recent_unfiltered([older, newer])  # type: ignore[attr-defined]
+                    self.assertEqual("record field is not text", str(caught.exception))
+
+
+def _drift_tree(base: Path, state: object, records: dict[str, object]) -> None:
+    """A tree the command line reads: the state and the files of the evidence directory."""
+    development = base / "reports" / "development"
+    development.mkdir(parents=True, exist_ok=True)
+    _put(development / "EXECUTION_STATE.json", state)
+    for relative, content in records.items():
+        path = base / "reports" / "evidence" / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        _put(path, content)
+
+
+def _drift_output(base: Path) -> tuple[int, dict[str, object]]:
+    done = _run_validator(base)
+    return done.returncode, json.loads(done.stdout)
+
+
+def _reasons(payload: dict[str, object]) -> list[tuple[object, object, object]]:
+    findings = payload["findings"]
+    assert isinstance(findings, list)
+    return sorted((item["task_id"], item["path"], item["reason"]) for item in findings)
+
+
+class StrictDriftCommandTests(unittest.TestCase):
+    """Every input the command line reads is a typed result: a finding or a refused state."""
+
+    def test_state_that_cannot_be_read_is_a_typed_failure(self) -> None:
+        states: dict[str, object] = {
+            **{label: raw for label, raw in UNREADABLE_RECORDS.items()},
+            "list of tasks that is a text": {"completed_evidence_tasks": "OCOR-DEV-0005"},
+            "list of tasks that is an object": {"completed_evidence_tasks": {"OCOR-DEV-0005": True}},
+            "task that is a number": {"completed_evidence_tasks": [5]},
+            "task that is a boolean": {"completed_evidence_tasks": [True]},
+            "task that is a list": {"completed_evidence_tasks": [["OCOR-DEV-0005"]]},
+            "task with an empty name": {"completed_evidence_tasks": [""]},
+            "task that is null": {"completed_evidence_tasks": [None]},
+        }
+        for label, state in states.items():
+            with self.subTest(state=label), tempfile.TemporaryDirectory() as tmp:
+                base = Path(tmp)
+                _drift_tree(base, state, {})
+                self.assertEqual((1, {"error": "cannot read state", "status": "FAIL"}), _drift_output(base))
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            _drift_tree(base, {"completed_evidence_tasks": []}, {})
+            code, payload = _drift_output(base)
+            self.assertEqual((0, "PASS", 0), (code, payload["status"], payload["checked_tasks"]))
+
+    def test_evidence_file_that_is_not_a_record_is_a_finding(self) -> None:
+        content = b"governed evidence input\n"
+        good = {"commit": "0" * 40, "created_at": "2026-10-01T00:00:00Z", "inputs": {"a.txt": _sha256(content)}, "task_id": _TASK}
+        for label, raw in UNREADABLE_RECORDS.items():
+            if raw is None:
+                continue
+            with self.subTest(record=label), tempfile.TemporaryDirectory() as tmp:
+                base = Path(tmp)
+                _drift_tree(base, {"completed_evidence_tasks": [_TASK]}, {f"G9/{_TASK}.json": good, "G9/stray.json": raw})
+                (base / "a.txt").write_bytes(content)
+                code, payload = _drift_output(base)
+                self.assertEqual((1, "FAIL", 1), (code, payload["status"], payload["checked_tasks"]))
+                self.assertEqual([("", "reports/evidence/G9/stray.json", "evidence record unreadable")], _reasons(payload))
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            _drift_tree(base, {"completed_evidence_tasks": [_TASK]}, {f"G9/{_TASK}.json": good, "G9/note.json": {"note": "an object that names no task"}})
+            (base / "a.txt").write_bytes(content)
+            self.assertEqual((0, "PASS"), (_drift_output(base)[0], _drift_output(base)[1]["status"]))
+            _drift_tree(base, {"completed_evidence_tasks": [_TASK]}, {"local-gates/stray.json": b"{", "G9/MANIFEST.json": b"{"})
+            self.assertEqual(0, _drift_output(base)[0])
+
+    def test_inputs_of_another_form_are_findings(self) -> None:
+        content = b"governed evidence input\n"
+        cases: tuple[tuple[str, object, list[tuple[object, object, object]]], ...] = (
+            ("inputs that is a list", ["a.txt"], [(_TASK, None, "inputs is not an object")]),
+            ("inputs that is a text", "a.txt", [(_TASK, None, "inputs is not an object")]),
+            ("inputs that is null", None, [(_TASK, None, "inputs is not an object")]),
+            ("hash that is a number", {"a.txt": 5}, [(_TASK, "a.txt", "recorded input hash is not a string")]),
+            ("hash that is a boolean", {"a.txt": True}, [(_TASK, "a.txt", "recorded input hash is not a string")]),
+            ("hash that is null", {"a.txt": None}, [(_TASK, "a.txt", "recorded input hash is not a string")]),
+            ("hash that is a list", {"a.txt": [_sha256(content)]}, [(_TASK, "a.txt", "recorded input hash is not a string")]),
+            ("input that is a directory", {"reports": _sha256(content)}, [(_TASK, "reports", "file missing at HEAD")]),
+        )
+        for label, inputs, wanted in cases:
+            with self.subTest(inputs=label), tempfile.TemporaryDirectory() as tmp:
+                base = Path(tmp)
+                record = {"commit": "0" * 40, "created_at": "2026-10-01T00:00:00Z", "inputs": inputs, "task_id": _TASK}
+                _drift_tree(base, {"completed_evidence_tasks": [_TASK]}, {f"G9/{_TASK}.json": record})
+                (base / "a.txt").write_bytes(content)
+                code, payload = _drift_output(base)
+                self.assertEqual((1, "FAIL", wanted), (code, payload["status"], _reasons(payload)))
+
+    def test_selection_error_is_a_finding_of_its_task(self) -> None:
+        module = _load_validator()
+        pin_id = module.SELECTION_BASE_HEADS[STRICT_TASK]  # type: ignore[attr-defined]
+        pin = _record(pin_id, created_at=PIN_CREATED, inputs={})
+        successor = _record("SUCCESSOR", supersedes=pin_id, inputs={})
+        cases: tuple[tuple[str, dict[str, object], str], ...] = (
+            ("two successors", {"G0/a.json": successor, "G0/b.json": _record("OTHER", supersedes=pin_id, inputs={})}, "more than one valid successor"),
+            ("one identifier in two files", {"G0/a.json": successor, "G0/b.json": dict(successor, created_at="2028-01-01T00:00:00Z")}, "repeated record identifier"),
+            ("boolean date of the successor", {"G0/a.json": dict(successor, created_at=False)}, "record field is not text"),
+            ("boolean supersedes", {"G0/a.json": dict(successor, supersedes=True)}, "record field is not text"),
+            ("pin absent", {"G0/a.json": successor, "G0/pin.json": _record("ANOTHER", inputs={})}, "selection base record absent"),
+        )
+        for label, extra, reason in cases:
+            with self.subTest(case=label), tempfile.TemporaryDirectory() as tmp:
+                base = Path(tmp)
+                _drift_tree(base, {"completed_evidence_tasks": [STRICT_TASK]}, {"G0/pin.json": pin, **extra})
+                code, payload = _drift_output(base)
+                self.assertEqual((1, "FAIL", 0), (code, payload["status"], payload["checked_tasks"]))
+                self.assertEqual([(STRICT_TASK, None, f"selection error: {reason}")], _reasons(payload))
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            _drift_tree(base, {"completed_evidence_tasks": [STRICT_TASK]}, {"G0/pin.json": pin, "G0/a.json": successor})
+            code, payload = _drift_output(base)
+            self.assertEqual((0, "PASS", 1), (code, payload["status"], payload["checked_tasks"]))
+
+
+class StrictAssuranceGateTests(unittest.TestCase):
+    """REM-0066-DEPOSIT-GATE (2026-12-03) point 3b: a new assurance file is read, or it is a finding."""
+
+    def _findings(self, base: Path) -> list[tuple[object, object, object]]:
+        code, payload = _drift_output(base)
+        self.assertEqual(0 if payload["status"] == "PASS" else 1, code)
+        return _reasons(payload)
+
+    def test_new_file_that_is_not_strict_json_is_a_finding(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            _init_repo(base)
+            legacy = base / "reports" / "assurance" / "legacy.json"
+            legacy.parent.mkdir(parents=True)
+            legacy.write_bytes(b'{"published before the gate": ')
+            _git(base, "add", ".")
+            _git(base, "commit", "-q", "-m", "publish")
+            _point_origin_main(base)
+            fresh = base / "reports" / "assurance" / "fresh.json"
+            fresh.write_bytes(b'{"note": "clean"}')
+            self.assertEqual([], self._findings(base))
+            for label, raw in UNREADABLE_RECORDS.items():
+                if raw is None or label.endswith("at the root"):
+                    continue
+                with self.subTest(new_file=label):
+                    fresh.write_bytes(raw)
+                    self.assertEqual([("", "reports/assurance/fresh.json", "unreadable assurance json")], self._findings(base))
+            for label, raw in ((key, value) for key, value in UNREADABLE_RECORDS.items() if key.endswith("at the root")):
+                with self.subTest(root_that_is_not_an_object=label):
+                    assert raw is not None
+                    fresh.write_bytes(raw)
+                    self.assertEqual([], self._findings(base))
+            fresh.write_bytes(b'["/home/example/in a list at the root"]')
+            self.assertEqual([("", "reports/assurance/fresh.json", "absolute workstation path in assurance json")], self._findings(base))
+            fresh.write_bytes(b'{"note": "clean"}')
+            legacy.write_bytes(b'{"changed and still unreadable": ')
+            self.assertEqual([("", "reports/assurance/legacy.json", "unreadable assurance json")], self._findings(base))
+
+    def test_workstation_prefix_in_a_key_is_a_finding(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            _init_repo(base)
+            _point_origin_main(base)
+            fresh = base / "reports" / "assurance" / "fresh.json"
+            fresh.parent.mkdir(parents=True)
+            documents: tuple[object, ...] = (
+                {"/home/example/key": 1},
+                {"/tmp/key": None},
+                {"a": {"b": {"/home/example/nested": []}}},
+                {"a": [0, {"deep": [{"/tmp/in a list": True}]}]},
+                [{"/home/example/under a list root": 1}],
+                {"prefix inside /home/ a key": 1},
+                {"value": "/tmp/still read"},
+            )
+            for document in documents:
+                with self.subTest(document=json.dumps(document)):
+                    fresh.write_text(json.dumps(document), encoding="utf-8")
+                    self.assertEqual([("", "reports/assurance/fresh.json", "absolute workstation path in assurance json")], self._findings(base))
+            for document in ({"home": "tmp"}, {"/hom": "e/"}, {"a": ["/ho", "me/"]}, {"home/": "/tmp"}):
+                with self.subTest(clean=json.dumps(document)):
+                    fresh.write_text(json.dumps(document), encoding="utf-8")
+                    self.assertEqual([], self._findings(base))
+            artefacts = base / ARTEFACT_REL
+            artefacts.mkdir(parents=True)
+            raw = b'{"/home/example/key of a deposited raw": '
+            (artefacts / f"{hashlib.sha256(raw).hexdigest()}.json").write_bytes(raw)
+            self.assertEqual([], self._findings(base))
+
+    def test_git_that_does_not_start_leaves_no_base(self) -> None:
+        module = _load_validator()
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            _init_repo(base)
+            _point_origin_main(base)
+            note = base / "reports" / "assurance" / "note.json"
+            note.parent.mkdir(parents=True)
+            note.write_text(json.dumps({"note": "/home/example"}), encoding="utf-8")
+            self.assertEqual((None, 1), (module.assurance_prefix_gate(base)[0], len(module.assurance_prefix_gate(base)[1])))  # type: ignore[attr-defined]
+            for failure in (FileNotFoundError("git"), PermissionError("git"), OSError("git"), ValueError("embedded null byte"), subprocess.SubprocessError("git")):
+                with self.subTest(failure=repr(failure)), mock.patch.object(subprocess, "run", side_effect=failure):
+                    self.assertEqual(("assurance base unavailable", []), module.assurance_prefix_gate(base))  # type: ignore[attr-defined]
+                    output = io.StringIO()
+                    with contextlib.redirect_stdout(output):
+                        code = module.main(["--root", str(base)])  # type: ignore[attr-defined]
+                    self.assertEqual((1, {"error": "assurance base unavailable", "status": "FAIL"}), (code, json.loads(output.getvalue())))
+
+
+# --- the paths the plan validator checks -------------------------------------------------------
+
+
+def _plan_repository(root: Path) -> str:
+    """A repository with a base commit, a tracked change, untracked files and an ignored file."""
+    _git(root, "init", "-q")
+    _git(root, "config", "user.email", "ocor-test@example.com")
+    _git(root, "config", "user.name", "ocor test")
+    _git(root, "config", "core.quotePath", "true")
+    (root / "tracked.md").write_text("base\n", encoding="utf-8")
+    (root / "stays.md").write_text("base\n", encoding="utf-8")
+    (root / ".gitignore").write_text("ignored.md\n", encoding="utf-8")
+    _git(root, "add", ".")
+    _git(root, "commit", "-q", "-m", "base")
+    base = _git(root, "rev-parse", "HEAD").stdout.decode().strip()
+    (root / "tracked.md").write_text("changed\n", encoding="utf-8")
+    (root / "ignored.md").write_text("ignored\n", encoding="utf-8")
+    return base
+
+
+# Names Git quotes, or Python would split, when the list is read as lines of text.
+ODD_NAMES = (
+    "caf\u00e9.md",
+    "two words.md",
+    "line\u2028separator.md",
+    "line\nfeed.md",
+    "tab\tstop.md",
+    'quo"te.md',
+    "back\\slash.md",
+    "next\x85line.md",
+)
+
+
+class PlanPathListTests(unittest.TestCase):
+    """The plan validator checks the paths Git names, read once and read whole."""
+
+    def setUp(self) -> None:
+        self.module = _load_script("rem0066_cycle_projection_paths", PROJECTION)
+
+    def test_lists_are_the_names_git_gives_separated_by_nul(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            base = _plan_repository(root)
+            for name in ODD_NAMES:
+                (root / name).write_text("untracked\n", encoding="utf-8")
+            (root / "directory").mkdir()
+            (root / "directory" / "inner.md").write_text("untracked\n", encoding="utf-8")
+            wanted = sorted(["tracked.md", "directory/inner.md", *ODD_NAMES])
+            self.assertEqual(wanted, self.module.listed_paths(root, base))
+            self.assertEqual(wanted, self.module.listed_paths(root, "HEAD"))
+            self.assertEqual(wanted, self.module.listed_paths(root, base[:12]))
+            # Oracle: the two lists of Git, read here as bytes.
+            changed = _git(root, "diff", "--name-only", "-z", base, "--").stdout.split(b"\0")
+            others = _git(root, "ls-files", "--others", "--exclude-standard", "-z").stdout.split(b"\0")
+            self.assertEqual(wanted, sorted({name.decode("utf-8") for name in (*changed, *others) if name}))
+            # The reading it replaces: lines of text. It quotes one name and splits another.
+            lines = _git(root, "ls-files", "--others", "--exclude-standard").stdout.decode("utf-8").splitlines()
+            self.assertNotEqual(sorted(ODD_NAMES), sorted(set(lines) - {"directory/inner.md"}))
+            _git(root, "add", "-A")
+            _git(root, "commit", "-q", "-m", "all")
+            self.assertEqual([], self.module.listed_paths(root, "HEAD"))
+            self.assertEqual(wanted, self.module.listed_paths(root, base))
+
+    def test_base_that_is_not_a_commit_gives_no_list(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            base = _plan_repository(root)
+            self.assertEqual(["tracked.md"], self.module.listed_paths(root, base))
+            target = root / "written-by-an-option.txt"
+            refused = (
+                "9" * 40,
+                "",
+                " ",
+                "HEAD^{tree}",
+                "HEAD:tracked.md",
+                f"--output={target}",
+                "--no-index",
+                "-p",
+                "\uff28\uff25\uff21\uff24",
+                "HEAD\0",
+                "HEAD\n",
+                "refs/heads/absent",
+            )
+            for text in refused:
+                with self.subTest(base=text):
+                    self.assertIsNone(self.module.listed_paths(root, text))
+            self.assertFalse(target.exists())
+            self.assertEqual(["tracked.md"], self.module.listed_paths(root, base.upper()))
+
+    def test_git_that_fails_or_gives_other_bytes_gives_no_list(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertIsNone(self.module.listed_paths(Path(tmp), "HEAD"))
+            self.assertIsNone(self.module.listed_paths(Path(tmp) / "absent", "HEAD"))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            base = _plan_repository(root)
+            for failure in (FileNotFoundError("git"), OSError("git"), ValueError("embedded null byte"), subprocess.TimeoutExpired("git", 120), subprocess.SubprocessError("git")):
+                with self.subTest(failure=repr(failure)), mock.patch.object(subprocess, "run", side_effect=failure):
+                    self.assertIsNone(self.module.listed_paths(root, base))
+            real = self.module._git_stdout
+            for unanswered in ("diff", "ls-files"):
+
+                def answer(root: Path, *args: str, unanswered: str = unanswered) -> bytes | None:
+                    return None if args[0] == unanswered else real(root, *args)
+
+                with self.subTest(unanswered=unanswered), mock.patch.object(self.module, "_git_stdout", answer):
+                    self.assertIsNone(self.module.listed_paths(root, base))
+            # A name that is not UTF-8: Git gives its bytes, and the list is not read.
+            with open(os.path.join(os.fsencode(root), b"bad\xff.md"), "wb") as handle:
+                handle.write(b"untracked\n")
+            self.assertIsNone(self.module.listed_paths(root, base))
+
+    def test_validator_takes_its_paths_from_the_list_and_fails_without_it(self) -> None:
+        import ast
+
+        validator = _load_script("validate_ocor_development_plan_paths", PLAN_VALIDATOR)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            base = _plan_repository(root)
+            self.assertEqual(["tracked.md"], validator.rem0066_listed_paths(base, root))  # type: ignore[attr-defined]
+            self.assertIsNone(validator.rem0066_listed_paths("--output=x", root))  # type: ignore[attr-defined]
+        tree = ast.parse(PLAN_VALIDATOR.read_text(encoding="utf-8"))
+        main = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "main")
+        source = ast.unparse(main)
+        self.assertEqual(1, source.count("rem0066_listed_paths(args.base_ref)"))
+        self.assertIn("unauthorized = ['path lists unreadable'] if listed is None else", source)
+        literals = {node.value for node in ast.walk(main) if isinstance(node, ast.Constant) and isinstance(node.value, str)}
+        self.assertNotIn("ls-files", literals)
+        self.assertNotIn("--name-only", literals)
 
 
 if __name__ == "__main__":
