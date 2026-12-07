@@ -2319,6 +2319,15 @@ def replacement_oracle(
     return identity if owner == task else None
 
 
+def head_paths_oracle(task: str, identity: str, record_at: dict[str, tuple[str, str]]) -> set[str]:
+    """Paths of the records of one task that carry an identity.
+
+    The identity is local to the task: a record of another task with the
+    same identity is not a path of this head.
+    """
+    return {path for path, (owner, name) in record_at.items() if owner == task and name == identity}
+
+
 def alignment_oracle(
     disposed: set[str] | None,
     graph_heads: dict[str, str],
@@ -2332,11 +2341,10 @@ def alignment_oracle(
     """
     if disposed is None:
         return "FAIL", list(UNREADABLE_ARCHIVE), {}
-    path_of = {identity: path for path, (_task, identity) in record_at.items()}
     heads = dict(graph_heads)
     findings: list[dict[str, str]] = []
     for task in sorted(graph_heads):
-        if path_of.get(graph_heads[task]) not in disposed:
+        if not head_paths_oracle(task, graph_heads[task], record_at) & disposed:
             continue
         replacement = replacement_oracle(task, drift.get(task), disposed, record_at)
         if replacement is None:
@@ -2364,9 +2372,8 @@ def named_record_oracle(
     if disposed is None:
         return "FAIL", [{"code": "UNREADABLE_JSON", "entry": "E2", "task_id": "UNSCOPED"}], {}
     task, identity = record_at[focus]
-    path_of = {name: path for path, (_task, name) in record_at.items()}
     current: str | None = graph_heads[task]
-    if path_of[graph_heads[task]] in disposed:
+    if head_paths_oracle(task, graph_heads[task], record_at) & disposed:
         current = replacement_oracle(task, drift.get(task), disposed, record_at)
     if current == identity:
         return "PASS", [], {task: identity}
@@ -2841,29 +2848,39 @@ class DisposedHeadAlignmentTests(unittest.TestCase):
                 self.assertEqual(("FAIL", NO_CURRENT_HEAD, {}), (status, findings, heads))
 
     def test_selector_is_consulted_only_for_a_disposed_head(self) -> None:
-        marker = "CONSULTED"
-        prelude = "import os\n"
-        discover = (
-            "open(os.path.join(os.path.dirname(os.path.dirname(evidence_dir)), 'scripts', '"
-            + marker
-            + "'), 'a').write('x'); "
-            + _STUB_DISCOVER
-        )
-        selector = _selector_stub(discover, _STUB_PINNED, prelude)
+        # The selector runs on a copy of the records, so it leaves its mark in a
+        # directory the test names, outside every tree. One mark for each consultation.
         for name, archive, expected in (
             ("silent", ARCHIVES_SILENT["another effect"], 0),
             ("absent", None, 0),
             ("disposing", ARCHIVES_DISPOSING["row in the history"], 1),
         ):
-            with self.subTest(archive=name), tempfile.TemporaryDirectory() as tmp:
+            with self.subTest(archive=name), tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as outside:
                 root = Path(tmp)
+                consulted = Path(outside) / "CONSULTED"
+                discover = f"open({str(consulted)!r}, 'a').write('x'); " + _STUB_DISCOVER
+                selector = _selector_stub(discover, _STUB_PINNED)
                 pinned = _alignment_tree(root, archive=archive, selector=selector)
                 status, findings, heads = _alignment_result(root)
                 self.assertEqual(("PASS", []), (status, findings))
                 self.assertEqual(ALIGN_OTHER_HEAD, heads[ALIGN_OTHER_TASK])
                 self.assertEqual(pinned if expected else ALIGN_GRAPH_HEAD, heads[ALIGN_TASK])
-                consulted = root / "scripts" / marker
                 self.assertEqual(expected, len(consulted.read_text()) if consulted.exists() else 0)
+                self.assertEqual([VALIDATOR.name], sorted(path.name for path in (root / "scripts").iterdir()))
+                # The same count on the bytes in memory and on their graph: one consultation for each decision.
+                gate = _load_gate()
+                files = _tree_files(root)
+                for store in ("memory", "graph"):
+                    consulted.unlink(missing_ok=True)
+                    if store == "memory":
+                        again = gate.evaluate(gate.Store(NOWHERE, None, files), "E1", None, None)  # type: ignore[attr-defined]
+                        observed = (again[0], [dict(item) for item in again[1]], dict(again[2]))
+                    else:
+                        observed = _unpacked(gate.select_graph(_graph_of(files))["entries"]["E1"])  # type: ignore[attr-defined]
+                    with self.subTest(archive=name, store=store):
+                        self.assertEqual((status, findings, heads), observed)
+                        if store == "memory":
+                            self.assertEqual(expected, len(consulted.read_text()) if consulted.exists() else 0)
 
     def test_replacement_is_the_record_id_of_a_readable_record_of_the_task(self) -> None:
         """The rule on its own: the gate takes the identity from a record of its graph."""
@@ -3288,6 +3305,351 @@ def _committed_again(root: Path) -> str:
     _git(root, "add", "-A")
     _git(root, "commit", "-q", "-m", "later tree of the fixture")
     return _git(root, "rev-parse", "HEAD").stdout.decode("ascii").strip()
+
+
+RECONCILIATION_DIR_REL = "reports/assurance/OCOR-DEV-REM-0068-RCCAD/reconciliation"
+SELECTOR_REL = "scripts/validate_evidence_input_drift.py"
+STATE_REL = "reports/development/EXECUTION_STATE.json"
+NOWHERE = Path("/nonexistent-root-of-a-store-in-memory")
+
+
+def _tree_files(root: Path, bodies: bool = True) -> dict[str, bytes]:
+    """Every regular file of a tree the gate reads, by its relative path.
+
+    The state, the evidence directory, the reconciliations, the archive and
+    the drift selector. Without ``bodies`` a file of the evidence directory
+    that is not JSON is presented with no bytes: the gate reads its name only.
+    """
+    files: dict[str, bytes] = {}
+    for relative in (STATE_REL, RECORD_REL, SELECTOR_REL):
+        path = root / relative
+        if path.is_file() and not path.is_symlink():
+            files[relative] = path.read_bytes()
+    for prefix in ("reports/evidence", RECONCILIATION_DIR_REL):
+        for path in sorted((root / prefix).rglob("*")):
+            if path.is_file() and not path.is_symlink():
+                relative = path.relative_to(root).as_posix()
+                files[relative] = path.read_bytes() if bodies or relative.endswith(".json") else b""
+    return files
+
+
+def _graph_of(files: dict[str, bytes]) -> dict[str, object]:
+    """The explicit graph of the same files, each node in the collection its path gives it."""
+    state = json.loads(files[STATE_REL].decode("utf-8"))
+    records: list[dict[str, object]] = []
+    manifests: list[dict[str, object]] = []
+    reconciliations: list[dict[str, object]] = []
+    for relative, raw in files.items():
+        node: dict[str, object] = {"path": relative, "raw": raw}
+        if relative.startswith("reports/evidence/"):
+            (manifests if relative.endswith("/MANIFEST.json") else records).append(node)
+        elif relative.startswith(RECONCILIATION_DIR_REL + "/"):
+            reconciliations.append(node)
+    graph: dict[str, object] = {
+        "completed": state["completed_evidence_tasks"],
+        "records": records,
+        "manifests": manifests,
+        "reconciliations": reconciliations,
+    }
+    if RECORD_REL in files:
+        graph["archive"] = files[RECORD_REL]
+    if SELECTOR_REL in files:
+        graph["selector"] = files[SELECTOR_REL]
+    return graph
+
+
+Decision = tuple[str, list[dict[str, str]], dict[str, str]]
+
+
+def _unpacked(packed: object) -> Decision:
+    assert isinstance(packed, dict), packed
+    return str(packed["status"]), [dict(item) for item in packed["findings"]], dict(packed["validated_heads"])
+
+
+def _every_store(root: Path, focus: str | None) -> dict[str, Decision]:
+    """The decision of one entry on the working tree, on the same files in memory and on their graph."""
+    gate = _load_gate()
+    files = _tree_files(root)
+    entry = "E1" if focus is None else "E2"
+    decisions: dict[str, Decision] = {}
+    for name, store in (
+        ("working tree", gate.Store(root, None)),  # type: ignore[attr-defined]
+        ("memory", gate.Store(NOWHERE, None, files)),  # type: ignore[attr-defined]
+    ):
+        status, findings, heads = gate.evaluate(store, entry, focus, None)  # type: ignore[attr-defined]
+        decisions[name] = (status, [dict(item) for item in findings], dict(heads))
+    entries = gate.select_graph(_graph_of(files))["entries"]  # type: ignore[attr-defined]
+    decisions["graph"] = _unpacked(entries["E1"] if focus is None else entries["E2"][focus])
+    return decisions
+
+
+class OneDecisionOnEveryStoreTests(unittest.TestCase):
+    """The disposition of the archive is part of the decision on the graph.
+
+    The working tree, the same bytes held in memory and the explicit graph of
+    those bytes give one decision on each entry. No reader of the graph
+    receives as the current head a record the archive disposes.
+    """
+
+    def _selectors(self) -> list[tuple[str, str | None | bool, dict[str, str | None]]]:
+        return [
+            ("repository selector", True, dict(REPOSITORY_SELECTOR_CHOICE)),
+            ("no selector script", None, {}),
+            ("stub that chooses the pinned record", _selector_stub(_STUB_DISCOVER, _STUB_PINNED), {ALIGN_TASK: ALIGN_PINNED_REL}),
+            ("stub that chooses the disposed record", _selector_stub(_STUB_DISCOVER, _STUB_DISPOSED), {ALIGN_TASK: ALIGN_GRAPH_REL}),
+            ("stub that chooses the record of another task", _selector_stub(_STUB_DISCOVER, _STUB_OTHER_TASK), {ALIGN_TASK: ALIGN_OTHER_REL}),
+            ("stub that chooses a file outside the graph", _selector_stub(_STUB_DISCOVER, _STUB_STRAY), {ALIGN_TASK: ALIGN_STRAY_REL}),
+            ("selector that exits at import", "raise SystemExit(3)\n", {}),
+            ("selector that is not UTF-8", "\udcff", {}),
+        ]
+
+    def test_generated_product_gives_one_decision_on_every_store(self) -> None:
+        selectors = self._selectors()
+        few = selectors[:2]
+        archives: list[tuple[str, bytes | None, list[tuple[str, str | None | bool, dict[str, str | None]]]]] = [
+            ("absent", None, few)
+        ]
+        archives.extend((f"unreadable: {name}", raw, few) for name, raw in ARCHIVES_UNREADABLE.items())
+        archives.extend((f"silent: {name}", raw, few) for name, raw in ARCHIVES_SILENT.items())
+        archives.extend((f"disposing: {name}", raw, selectors) for name, raw in ARCHIVES_DISPOSING.items())
+        cases = 0
+        outcomes: dict[str, int] = {}
+        for archive_name, archive, against in archives:
+            for selector_name, selector, drift in against:
+                with tempfile.TemporaryDirectory() as tmp:
+                    root = Path(tmp)
+                    stray = b'{"record_id": "STRAY-ID"}' if selector_name.endswith("outside the graph") else None
+                    pinned = _alignment_tree(root, archive=archive, selector=selector, stray=stray)
+                    heads, record_at = _alignment_graph(pinned)
+                    disposed = disposed_paths_oracle(archive is not None, archive)
+                    for focus in (None, *NAMED_RECORDS):
+                        if focus is None:
+                            expected = alignment_oracle(disposed, heads, record_at, drift)
+                        else:
+                            expected = named_record_oracle(disposed, heads, record_at, drift, focus)
+                        for store, observed in _every_store(root, focus).items():
+                            with self.subTest(archive=archive_name, selector=selector_name, record=focus, store=store):
+                                self.assertEqual(expected, observed)
+                                cases += 1
+                                key = observed[0] if not observed[1] else observed[1][0]["code"]
+                                outcomes[key] = outcomes.get(key, 0) + 1
+        trees = 2 * (1 + len(ARCHIVES_UNREADABLE) + len(ARCHIVES_SILENT)) + len(ARCHIVES_DISPOSING) * len(selectors)
+        self.assertEqual(EVERY_STORE_TREES, trees)
+        self.assertEqual(trees * 4 * 3, cases)
+        self.assertEqual({"NOT_CURRENT_HEAD", "PASS", "UNREADABLE_JSON"}, set(outcomes))
+
+    def test_a_graph_presents_the_archive_and_the_selector_as_bytes(self) -> None:
+        gate = _load_gate()
+        archive = ARCHIVES_DISPOSING["row in the history"]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pinned = _alignment_tree(root, archive=archive, selector=True)
+            graph = _graph_of(_tree_files(root))
+        aligned = ("PASS", [], {ALIGN_TASK: pinned, ALIGN_OTHER_TASK: ALIGN_OTHER_HEAD})
+        graph_heads = ("PASS", [], {ALIGN_TASK: ALIGN_GRAPH_HEAD, ALIGN_OTHER_TASK: ALIGN_OTHER_HEAD})
+        no_head = ("FAIL", list(NO_CURRENT_HEAD), {})
+        unreadable = ("FAIL", list(UNREADABLE_ARCHIVE), {})
+        self.assertEqual(aligned, _unpacked(gate.select_graph(graph)["entries"]["E1"]))  # type: ignore[attr-defined]
+        # A graph that does not present the archive is a tree without the archive.
+        without = {key: value for key, value in graph.items() if key != "archive"}
+        self.assertEqual(graph_heads, _unpacked(gate.select_graph(without)["entries"]["E1"]))  # type: ignore[attr-defined]
+        # An archive that is presented and is not bytes is there and gives no bytes.
+        for name, value in (("null", None), ("text", archive.decode("utf-8")), ("number", 7), ("list", [archive]), ("object", {"raw": archive}), ("true", True), ("bytearray", bytearray(archive))):
+            with self.subTest(archive=name):
+                self.assertEqual(unreadable, _unpacked(gate.select_graph({**graph, "archive": value})["entries"]["E1"]))  # type: ignore[attr-defined]
+                named = _unpacked(gate.select_graph({**graph, "archive": value})["entries"]["E2"][ALIGN_PINNED_REL])  # type: ignore[attr-defined]
+                self.assertEqual(("FAIL", [{"code": "UNREADABLE_JSON", "entry": "E2", "task_id": "UNSCOPED"}], {}), named)
+        # A selector that is not presented as bytes names no record: the disposed head has no successor.
+        absent = {key: value for key, value in graph.items() if key != "selector"}
+        selectors: list[tuple[str, dict[str, object]]] = [("absent", absent)]
+        selectors.extend(
+            (name, {**graph, "selector": value})
+            for name, value in (("null", None), ("text", "x = 1"), ("number", 7), ("list", []), ("true", True), ("empty", b""))
+        )
+        for name, presented in selectors:
+            with self.subTest(selector=name):
+                entries = gate.select_graph(presented)["entries"]  # type: ignore[attr-defined]
+                self.assertEqual(no_head, _unpacked(entries["E1"]))
+                for focus in (ALIGN_PINNED_REL, ALIGN_GRAPH_REL):
+                    self.assertEqual(
+                        ("FAIL", [{"code": "NOT_CURRENT_HEAD", "entry": "E2", "task_id": ALIGN_TASK}], {}),
+                        _unpacked(entries["E2"][focus]),
+                    )
+                self.assertEqual(("PASS", [], {ALIGN_OTHER_TASK: ALIGN_OTHER_HEAD}), _unpacked(entries["E2"][ALIGN_OTHER_REL]))
+
+    def test_the_graph_decision_does_not_read_the_working_tree(self) -> None:
+        gate = _load_gate()
+        archive = ARCHIVES_DISPOSING["row in the history"]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pinned = _alignment_tree(root, archive=archive, selector=True)
+            files = _tree_files(root)
+        # The tree is gone. The bytes in memory and their graph still decide.
+        self.assertFalse(root.exists())
+        aligned = ("PASS", [], {ALIGN_TASK: pinned, ALIGN_OTHER_TASK: ALIGN_OTHER_HEAD})
+        status, findings, heads = gate.evaluate(gate.Store(NOWHERE, None, files), "E1", None, None)  # type: ignore[attr-defined]
+        self.assertEqual(aligned, (status, [dict(item) for item in findings], dict(heads)))
+        self.assertEqual(aligned, _unpacked(gate.select_graph(_graph_of(files))["entries"]["E1"]))  # type: ignore[attr-defined]
+
+    def _shared_identity_tree(self, root: Path, disposed_rel: str) -> None:
+        """Two tasks, one record each, and both records carry the same local identity."""
+        development = root / "reports" / "development"
+        development.mkdir(parents=True)
+        (development / "EXECUTION_STATE.json").write_text(
+            json.dumps({"completed_evidence_tasks": [ALIGN_TASK, ALIGN_OTHER_TASK]}), encoding="utf-8"
+        )
+        for rel, task in ((SHARED_FIRST_REL, ALIGN_TASK), (SHARED_SECOND_REL, ALIGN_OTHER_TASK)):
+            path = root / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            body = {"created_at": "2026-12-02T12:06:50Z", "record_id": SHARED_IDENTITY, "task_id": task}
+            path.write_text(json.dumps(body, sort_keys=True), encoding="utf-8")
+            (path.parent / "MANIFEST.json").write_text(
+                json.dumps({"artifacts": [{"path": path.name, "task_id": task}]}), encoding="utf-8"
+            )
+        scripts = root / "scripts"
+        scripts.mkdir()
+        (scripts / VALIDATOR.name).write_bytes(VALIDATOR.read_bytes())
+        target = root / RECORD_REL
+        target.parent.mkdir(parents=True)
+        target.write_bytes(_disposition_archive([_disposing(path=disposed_rel)]))
+
+    def test_a_disposition_reaches_only_the_task_of_the_disposed_record(self) -> None:
+        record_at = {SHARED_FIRST_REL: (ALIGN_TASK, SHARED_IDENTITY), SHARED_SECOND_REL: (ALIGN_OTHER_TASK, SHARED_IDENTITY)}
+        heads = {ALIGN_TASK: SHARED_IDENTITY, ALIGN_OTHER_TASK: SHARED_IDENTITY}
+        drift: dict[str, str | None] = {ALIGN_TASK: SHARED_FIRST_REL, ALIGN_OTHER_TASK: SHARED_SECOND_REL}
+        for disposed_rel, task in ((SHARED_FIRST_REL, ALIGN_TASK), (SHARED_SECOND_REL, ALIGN_OTHER_TASK)):
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                self._shared_identity_tree(root, disposed_rel)
+                refused = ("FAIL", [{"code": "NOT_CURRENT_HEAD", "entry": "E1", "task_id": task}], {})
+                self.assertEqual(refused, alignment_oracle({disposed_rel}, heads, record_at, drift))
+                for store, observed in _every_store(root, None).items():
+                    with self.subTest(disposed=disposed_rel, store=store, entry="E1"):
+                        self.assertEqual(refused, observed)
+                for focus, (owner, identity) in record_at.items():
+                    expected = named_record_oracle({disposed_rel}, heads, record_at, drift, focus)
+                    self.assertEqual("FAIL" if focus == disposed_rel else "PASS", expected[0])
+                    for store, observed in _every_store(root, focus).items():
+                        with self.subTest(disposed=disposed_rel, store=store, record=focus):
+                            self.assertEqual(expected, observed)
+                            if focus != disposed_rel:
+                                self.assertEqual({owner: identity}, observed[2])
+
+    def test_the_order_of_the_records_does_not_choose_the_task(self) -> None:
+        gate = _load_gate()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self._shared_identity_tree(root, SHARED_SECOND_REL)
+            graph = _graph_of(_tree_files(root))
+        refused = ("FAIL", [{"code": "NOT_CURRENT_HEAD", "entry": "E1", "task_id": ALIGN_OTHER_TASK}], {})
+        records = list(graph["records"])  # type: ignore[call-overload]
+        self.assertEqual(2, len(records))
+        for order in (records, records[::-1]):
+            with self.subTest(first=order[0]["path"]):
+                self.assertEqual(refused, _unpacked(gate.select_graph({**graph, "records": order})["entries"]["E1"]))  # type: ignore[attr-defined]
+
+    def test_a_disposed_head_without_a_record_identifier_is_disposed(self) -> None:
+        """The identity of a head can come from its reconciliation. Its path is disposed all the same."""
+        reconciled = "OCOR-DEV-0005-reconciled"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            development = root / "reports" / "development"
+            development.mkdir(parents=True)
+            (development / "EXECUTION_STATE.json").write_text(
+                json.dumps({"completed_evidence_tasks": [ALIGN_TASK]}), encoding="utf-8"
+            )
+            record = root / SHARED_FIRST_REL
+            record.parent.mkdir(parents=True)
+            record.write_text(
+                json.dumps({"commit": ALIGN_COMMIT, "created_at": "2026-12-02T12:06:50Z", "task_id": ALIGN_TASK}, sort_keys=True),
+                encoding="utf-8",
+            )
+            (record.parent / "MANIFEST.json").write_text(
+                json.dumps({"artifacts": [{"path": record.name, "task_id": ALIGN_TASK}]}), encoding="utf-8"
+            )
+            reconciliation = root / RECONCILIATION_DIR_REL / f"{ALIGN_TASK}.json"
+            reconciliation.parent.mkdir(parents=True)
+            reconciliation.write_text(
+                json.dumps(
+                    {
+                        "reconciles": {SHARED_FIRST_REL: reconciled},
+                        "remaining_head": reconciled,
+                        "selection_proof": {"selected_path": SHARED_FIRST_REL},
+                        "supersedes": [],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            scripts = root / "scripts"
+            scripts.mkdir()
+            (scripts / VALIDATOR.name).write_bytes(VALIDATOR.read_bytes())
+            # Without the archive the reconciled identity is the head, on every store.
+            for store, observed in _every_store(root, None).items():
+                with self.subTest(store=store, archive="absent"):
+                    self.assertEqual(("PASS", [], {ALIGN_TASK: reconciled}), observed)
+            (root / RECORD_REL).parent.mkdir(parents=True)
+            (root / RECORD_REL).write_bytes(_disposition_archive([_disposing(path=SHARED_FIRST_REL)]))
+            for store, observed in _every_store(root, None).items():
+                with self.subTest(store=store, entry="E1"):
+                    self.assertEqual(("FAIL", [{"code": "NOT_CURRENT_HEAD", "entry": "E1", "task_id": ALIGN_TASK}], {}), observed)
+            for store, observed in _every_store(root, SHARED_FIRST_REL).items():
+                with self.subTest(store=store, entry="E2"):
+                    self.assertEqual(("FAIL", [{"code": "NOT_CURRENT_HEAD", "entry": "E2", "task_id": ALIGN_TASK}], {}), observed)
+
+    def test_the_repository_names_the_same_heads_on_every_store(self) -> None:
+        """The records of this repository: the working tree, the same bytes in memory and their graph."""
+        gate = _load_gate()
+        files = _tree_files(ROOT, bodies=False)
+        self.assertIn(RECORD_REL, files)
+        self.assertIn(SELECTOR_REL, files)
+        disposed = disposed_paths_oracle(True, files[RECORD_REL])
+        assert disposed is not None
+        # The archive disposes the records of three tasks, with their logs and traces.
+        self.assertEqual(REPOSITORY_DISPOSED_PATHS, len(disposed))
+        on_disk = gate.evaluate(gate.Store(ROOT, None), "E1", None, None)  # type: ignore[attr-defined]
+        in_memory = gate.evaluate(gate.Store(NOWHERE, None, files), "E1", None, None)  # type: ignore[attr-defined]
+        entries = gate.select_graph(_graph_of(files))["entries"]  # type: ignore[attr-defined]
+        expected = (on_disk[0], [dict(item) for item in on_disk[1]], dict(on_disk[2]))
+        self.assertEqual(("PASS", []), expected[:2])
+        self.assertEqual(expected, (in_memory[0], [dict(item) for item in in_memory[1]], dict(in_memory[2])))
+        self.assertEqual(expected, _unpacked(entries["E1"]))
+        # No store publishes a record the archive disposes, and each disposed record fails on its own.
+        identity_at = {
+            relative: json.loads(raw.decode("utf-8")).get("record_id")
+            for relative, raw in files.items()
+            if relative in disposed and relative.endswith(".json")
+        }
+        self.assertEqual(REPOSITORY_DISPOSED_RECORDS, len(identity_at))
+        for relative, identity in identity_at.items():
+            with self.subTest(disposed=relative):
+                self.assertNotIn(identity, expected[2].values())
+                named = _unpacked(entries["E2"][relative])
+                self.assertEqual("FAIL", named[0])
+                self.assertEqual({"NOT_CURRENT_HEAD"}, {item["code"] for item in named[1]})
+                status, findings, _heads = gate.evaluate(gate.Store(NOWHERE, None, files), "E2", relative, None)  # type: ignore[attr-defined]
+                self.assertEqual(("FAIL", {"NOT_CURRENT_HEAD"}), (status, {item["code"] for item in findings}))
+        # The head each store names for a disposed task passes the other entry of the graph.
+        path_of = {
+            (json.loads(raw.decode("utf-8")).get("task_id"), json.loads(raw.decode("utf-8")).get("record_id")): relative
+            for relative, raw in files.items()
+            if relative.startswith("reports/evidence/") and relative.endswith(".json") and not relative.endswith("/MANIFEST.json")
+            and "/blockers/" not in relative and "/local-gates/" not in relative
+        }
+        tasks = sorted({json.loads(files[relative].decode("utf-8"))["task_id"] for relative in identity_at})
+        self.assertEqual(3, len(tasks))
+        for task in tasks:
+            with self.subTest(task=task):
+                head = path_of[(task, expected[2][task])]
+                self.assertNotIn(head, disposed)
+                self.assertEqual(("PASS", [], {task: expected[2][task]}), _unpacked(entries["E2"][head]))
+
+
+SHARED_IDENTITY = "LOCAL-IDENTITY"
+SHARED_FIRST_REL = "reports/evidence/G0/OCOR-DEV-0005.json"
+SHARED_SECOND_REL = "reports/evidence/G5/OCOR-DEV-0050.json"
+EVERY_STORE_TREES = 196
+REPOSITORY_DISPOSED_PATHS = 12
+REPOSITORY_DISPOSED_RECORDS = 6
 
 
 class LoneCompletedTaskTests(unittest.TestCase):
