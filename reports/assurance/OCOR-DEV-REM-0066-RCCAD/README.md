@@ -363,19 +363,24 @@ The verification receipt has `kind` `verification_receipt`, `head_sha` (the
 verified head), the verdict id and sha256, the verifier agent, model and
 provider, the result and the number of findings by severity. The keys are
 `kind`, `head_sha`, `verdict_id`, `verdict_sha256`, `verifier` (`agent`,
-`model`, `provider`), `result` and `findings` (`blocking` and `advisory`).
+`model`, `provider`), `result` and `findings` (`critical`, `high`, `medium`
+and `low`, each a count).
 
 The projection check reads the receipt `verification` cites, with
 `verification_refusal` of `scripts/rem0066_current_cycle.py`, and fails with
 `verification receipt` when one of these does not hold, in this order: the
-file is there, within the ceiling, and its sha256 is `receipt_sha256`; it is a
-strict JSON object with exactly the keys above and their types, and `kind` is
-`verification_receipt`; `head_sha` is `verified_head` and `verdict_id` holds
-its first twelve characters; `verdict_sha256` is the one of the manifest;
-`result` is `GO_FOR_EVIDENCE_SEAL` and `findings.blocking` is 0. The verdict
-stays outside the repository, as the review outcome does. With `--parent` the
-check also asks that `verified_head` is the parent commit when the
-verification is new in that citation.
+step has exactly its three keys and the file is there, within the ceiling
+(`ARTEFACT_ABSENT`); its sha256 is `receipt_sha256`
+(`ARTEFACT_DIGEST_MISMATCH`); it is a strict JSON object with exactly the keys
+above and their types, and `kind` is `verification_receipt`
+(`ARTEFACT_KIND_MISMATCH`); `head_sha` is `verified_head` and `verdict_id`
+holds its first twelve characters (`ARTEFACT_SUBJECT_MISMATCH`);
+`verdict_sha256` is the one of the manifest (`OUTCOME_MISMATCH`); `result` is
+`GO_FOR_EVIDENCE_SEAL` (`ARTEFACT_RESULT_NOT_PASS`). The code is the answer of
+`verification_refusal`; the projection check reports the one failure. The
+verdict stays outside the repository, as the review outcome does. With
+`--parent` the check also asks that `verified_head` is the parent commit when
+the verification is new in that citation.
 
 ## Plan admission
 
