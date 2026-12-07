@@ -822,11 +822,12 @@ REM0066_CLASSIFY_JOB = r"""  classify-ci-route:
           set -euo pipefail
           route_file="$RUNNER_TEMP/ci-route.env"
           classifier="$RUNNER_TEMP/classify_pull_request_ci_route.py"
-          echo "route=full" > "$route_file"
-          if printf '%s' "$OCOR_CI_BASE_SHA" | grep -Eq '^[0-9a-f]{40}$' \
-            && printf '%s' "$OCOR_CI_HEAD_SHA" | grep -Eq '^[0-9a-f]{40}$' \
+          route=full
+          if [[ "$OCOR_CI_BASE_SHA" =~ ^[0123456789abcdef]{40}$ ]] \
+            && [[ "$OCOR_CI_HEAD_SHA" =~ ^[0123456789abcdef]{40}$ ]] \
             && git cat-file -e "${OCOR_CI_BASE_SHA}:scripts/classify_pull_request_ci_route.py"; then
             git --no-pager show "${OCOR_CI_BASE_SHA}:scripts/classify_pull_request_ci_route.py" > "$classifier"
+            rm -f "$route_file"
             set +e
             python3 "$classifier" \
               --base "$OCOR_CI_BASE_SHA" \
@@ -834,11 +835,11 @@ REM0066_CLASSIFY_JOB = r"""  classify-ci-route:
               --github-output "$route_file"
             status=$?
             set -e
-            if [ "$status" -ne 0 ] || ! grep -Eq '^route=(full|state_only)$' "$route_file"; then
-              echo "route=full" > "$route_file"
+            if [ "$status" -eq 0 ] && printf 'route=state_only\n' | cmp -s - "$route_file"; then
+              route=state_only
             fi
           fi
-          cat "$route_file" >> "$GITHUB_OUTPUT"
+          printf 'route=%s\n' "$route" >> "$GITHUB_OUTPUT"
 
 """
 REM0066_PART_PREAMBLE = "    needs: classify-ci-route\n    if: always() && needs.classify-ci-route.outputs.route != 'state_only'\n"
@@ -930,32 +931,32 @@ def rem0066_without_probe_trigger(path, text):
 # REM0066_SUBSTITUTIONS. The exact delta is its bytes and its position.
 REM0066_OFFSETS = {
     '.github/workflows/ocor-delivery-activation.yml': [
-        (17441,),
+        (17432,),
         (147,),
-        (1672,),
-        (13740,),
-        (16526, 17050),
-        (8279, 8502, 8753, 8985, 9271, 10214, 10767, 11220, 11534, 11884, 12096, 12350, 12716, 14121, 14451, 14881, 15184, 15574, 15890, 16140),
-        (7882,),
+        (1663,),
+        (13731,),
+        (16517, 17041),
+        (8270, 8493, 8744, 8976, 9262, 10205, 10758, 11211, 11525, 11875, 12087, 12341, 12707, 14112, 14442, 14872, 15175, 15565, 15881, 16131),
+        (7873,),
     ],
     '.github/workflows/ocor-rccad.yml': [
-        (18047,),
+        (18038,),
         (142,),
-        (1665,),
-        (13193,),
-        (17142, 17666),
-        (8173, 8394, 8645, 8877, 9163, 10106, 10673, 10987, 11337, 11549, 11803, 12169, 13594, 14286, 14592, 14815, 15138, 15466, 16224, 16604, 16911),
-        (7817,),
+        (1656,),
+        (13184,),
+        (17133, 17657),
+        (8164, 8385, 8636, 8868, 9154, 10097, 10664, 10978, 11328, 11540, 11794, 12160, 13585, 14277, 14583, 14806, 15129, 15457, 16215, 16595, 16902),
+        (7808,),
     ],
     '.github/workflows/ocor-validation-closure.yml': [
-        (19807,),
+        (19798,),
         (212,),
-        (1736, 22827),
-        (13094,),
-        (18103, 18613, 32227),
-        (8333, 8634, 8885, 9117, 9403, 10346, 10888, 11238, 11450, 11704, 12070, 13485, 13891, 14792, 15112, 15489, 16506, 17445, 17710, 30295, 30530, 30766, 31049, 31290, 31706),
-        (7801,),
-        (29729,),
+        (1727, 22818),
+        (13085,),
+        (18094, 18604, 32218),
+        (8324, 8625, 8876, 9108, 9394, 10337, 10879, 11229, 11441, 11695, 12061, 13476, 13882, 14783, 15103, 15480, 16497, 17436, 17701, 30286, 30521, 30757, 31040, 31281, 31697),
+        (7792,),
+        (29720,),
     ],
 }
 
