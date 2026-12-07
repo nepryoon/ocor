@@ -496,7 +496,7 @@ the code of the unit applies. Each is the more restrictive one.
 | Commands of the fast path | A gate command that does not start is a failed gate: the runner answers 1. The five scripts that end while they are imported are stopped the same way and their JSON files are restored. |
 | Report of the schema script | Its lines end at a line feed. The known report is its 97 `PASS` lines, the one known `FAIL` line, the total and the results line, each a line of its own; another boundary between two of them is not the known report. |
 | Lines of a decision request | A line ends at a line feed, as for the `grep` the decision prescribes. A carriage return before the line feed is not part of the line. No other character ends a line. |
-| End of the options section | `## Opzioni` ends at the next title of level 1 or 2: a line that begins, after at most three spaces, with one or two `#` not followed by a third, or a line of `=` or of `-` under a line of text. An option after that title is outside the section. |
+| End of the options section | `## Opzioni` ends at the next title of level 1 or 2: a line that begins, after at most three spaces, with one or two `#` not followed by a third, or a line of `=` or of `-` under a line of text. An option after that title is outside the section. The options of one question, under `### Opzioni del quesito X`, end at the next title of any level, written in the same ways. A run of `=` or of `-` under an empty line or under a fenced block is not a title. |
 | Position of the admitted delta | Each fragment the workflow guard removes stands at a fixed offset of its workflow. A fragment that moved is a difference of bytes and fails the guard. |
 
 ## Readings fixed before the red tests
