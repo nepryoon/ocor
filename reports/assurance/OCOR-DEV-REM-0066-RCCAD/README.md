@@ -605,7 +605,9 @@ chosen file, so a file outside the graph and a commit alone name no head.
 
 Readings of `CI-STATO-RAPIDA (2026-11-14)`, of `DR-FORMATO-OPZIONI
 (2026-11-12)` and of option 1 of `REM-0066-GUARD-ADMISSION (2026-11-15)` that
-the code of the unit applies. Each is the more restrictive one.
+the code of the unit applies. Each is the more restrictive one. The row on
+the answer of the classifier is option 1 of
+`OCOR-DEV-REM-0066-ROUTE-ANSWER-CHECK (2026-12-07)`.
 
 | Subject | Reading |
 | --- | --- |
@@ -617,6 +619,7 @@ the code of the unit applies. Each is the more restrictive one.
 | Report of the schema script | Its lines end at a line feed. The known report is its 97 `PASS` lines, the one known `FAIL` line, the total and the results line, each a line of its own; another boundary between two of them is not the known report. |
 | Lines of a decision request | A line ends at a line feed, as for the `grep` the decision prescribes. A carriage return before the line feed is not part of the line. No other character ends a line. |
 | End of the options section | `## Opzioni` ends at the next title of level 1 or 2: a line that begins, after at most three spaces, with one or two `#` not followed by a third, or a line of `=` or of `-` under a line of text. An option after that title is outside the section. The options of one question, under `### Opzioni del quesito X`, end at the next title of any level, written in the same ways. A run of `=` or of `-` under an empty line or under a fenced block is not a title. |
+| Answer of the classifier in the workflows | The step `Classify pull request CI route` has one text in the three workflows. It publishes `route=state_only` only when the classifier of the base commit ended with status 0 and `cmp -s` finds its file equal to the line `route=state_only` with its line feed. In every other case it publishes `route=full`: `cmp` is missing, the file was not written, is empty, has a second line, another line end or one more byte. The step writes the published line itself with `printf` and never copies the file of the classifier. The file is removed before the classifier runs. Each of the two commit ids is checked as the whole value, 40 characters of the sixteen digits `0123456789abcdef` listed one by one, so the check does not depend on the locale. The classifier does not change: it writes one line. |
 | Position of the admitted delta | Each fragment the workflow guard removes stands at a fixed offset of its workflow. A fragment that moved is a difference of bytes and fails the guard. |
 | Count of a decision request | The count is the one of the prescribed `grep`: every line of the file, also inside a fenced block. A line inside a fenced block is not an option, so a counted line there makes the count differ from the number of options: exit 1 with `option_in_fence`, or with `option_only_in_fence` when the section has no other option. |
 | Git record of the format check | A record of `git diff --name-status -z` with an empty name is not a record: exit 1 with `git_error`. |
