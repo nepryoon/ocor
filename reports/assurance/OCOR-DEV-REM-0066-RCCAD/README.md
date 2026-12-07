@@ -86,7 +86,11 @@ error `input unreadable at the scanned head`. It is never left out of the
 record.
 
 The change set is read with `--no-renames -z`: a rename is a deletion and an
-addition, and a name is never quoted. A file with rows has no sentence. A
+addition, and a name is never quoted. A list of Git separated by NUL is read
+by `nul_names` of `scripts/rem0066_current_cycle.py`: the list is empty, or
+every name ends with NUL and no name is empty. An output without the final
+NUL, with an empty name or that is not UTF-8 is not the list: `change set
+unreadable`. A file with rows has no sentence. A
 sentence names a path of the change set. `inputs_tree` is the entry
 `inputs_tree` of `inputs`: the Git tree of `inputs/` at SHA. This is the form
 the input check reads.
@@ -108,7 +112,7 @@ One JSON object. A missing step is `null`. A failed step is not cited.
 | `route_proofs` | `null` or `{head, proof_sha256}`. |
 | `full_campaign`, `distinct_check` | `null` or `{head, result_sha256, attachments}`. `attachments` is a list of `{lane, name, sha256}`; `lane` is 0 for a campaign-level file. |
 | `roles_scan` | `null` or `{scanned_head, stdout_sha256}`. The roles scanner does not read this field. |
-| `verification` | `null` or `{verified_head, verdict_sha256, receipt_sha256}`. Written by S only. The roles scanner does not read this field. |
+| `verification` | `null` or `{verified_head, verdict_sha256, receipt_sha256}`. Written by S only, when every other step has a value. The roles scanner does not read this field. |
 
 A step that is not `null` is an object with exactly the keys of its row. A
 head is the string of 40 characters of `qualifying_commit`. A digest is a
@@ -185,12 +189,14 @@ object with `failures` and `status`. Exit 0 is `PASS` only.
 | `history missing` | `history` is not a list of at least two elements. |
 | `history item` | An element of `history`, or `current`, is not an object. |
 | `photograph` | The canonical sha256 of one of the first two elements changed. |
-| `manifest shape` | A manifest from the second element on has an unknown key, lacks a key of the manifest of `63ec8cdbb195dd3be38639ff612351f787aa829f`, or has a step that is not `null` and not of the form of the table above. |
+| `manifest shape` | A manifest from the second element on has an unknown key, lacks a key of the manifest of `63ec8cdbb195dd3be38639ff612351f787aa829f`, has a step that is not `null` and not of the form of the table above, or has `verification` while another step is `null`. |
+| `verification receipt` | The manifest has `verification` and the file its `receipt_sha256` cites is not the receipt of that verdict: see «Receipts and proofs». |
 | `transition` | Two consecutive manifests, from the second element to `current`, are equal or are neither a rebind nor an advance. |
 | `parent unreadable` | The archive of the parent commit cannot be read from Git. The text of `--parent` is resolved as a commit first: the empty text, a tree, a file of a commit and a text that begins with a dash name no commit, and such a text is never an option of Git. |
 | `history prefix differs from the parent` | |
 | `superseded manifest not appended` | `current` changed and the element after the history of the parent is not the `current` of the parent. |
 | `history changed without a new manifest` | `current` is the `current` of the parent and `history` is not its `history`. |
+| `verified head is not the parent` | The manifest has `verification`, the manifest of the parent has none, and `verified_head` is not the parent commit. S is the child of V. |
 
 The projection check fixes the two history elements of the photograph. The
 files of the artefact directory are fixed by
@@ -325,7 +331,10 @@ the iteration log.
 
 The route proofs are two draft pull requests that are never merged. Their base
 is Q plus one commit that adds the probe branch to the `pull_request` triggers
-of the three workflows and the matching line of the workflow guard test. One
+of the three workflows and the matching line of the workflow guard test. The
+matching line is the one line `REM0066_PROBE_BRANCH` of
+`reports/tests/test_kind_teardown_observation.py`: in Q it is `None`, on the
+probe base it names the probe branch. No other line of that file changes. One
 changes a file of the closed state-only list. One changes a code file. The
 descriptor has `kind` `route_proofs`, `head` (Q), the probe base commit, the
 files that distinguish it from Q, and for each pull request its number, head,
@@ -346,12 +355,27 @@ rule that does not hold is `ARTEFACT_RESULT_NOT_PASS`.
 | Code pull request | Observed on `full`. `changed_files` is one file whose name ends with `.py`. |
 | Runs | No run id is listed twice. A pull request lists a workflow once. Each pull request has a run of each of the workflows `OCOR RCCAD methodology gates`, `OCOR autonomous delivery controls` and `OCOR governance and validation closure`. It may list runs of other workflows. |
 | Jobs | Every job concluded with `success` or `skipped`, and every run has a job that concluded with `success`. In the three workflows above the job `classify-ci-route` concluded with `success`. |
+| Aggregators | In each of the three workflows the required aggregator is listed once and concluded with `success`, on both routes: `rccad-methodology`, `delivery-activation` and `validation-closure`, in the order of the workflows above. |
+| Jobs of the `full` route | In each of the three workflows the four regression parts `<aggregator> part 1/4` to `<aggregator> part 4/4` are listed, each once, and concluded with `success`. The closure workflow also lists `conditional-infrastructure-0049 part 1/5` to `5/5` and `conditional-infrastructure-0049`, each once, with `success`. No job whose name begins with `<aggregator> part ` or with `conditional-infrastructure-0049` was skipped. |
+| Jobs of the `state_only` route | In each of the three workflows at least one job whose name begins with `<aggregator> part ` is listed, and every such job, and every job whose name begins with `conditional-infrastructure-0049`, was skipped: no regression part ran. |
 
 The verification receipt has `kind` `verification_receipt`, `head_sha` (the
 verified head), the verdict id and sha256, the verifier agent, model and
 provider, the result and the number of findings by severity. The keys are
-`kind`, `head_sha`, `verdict_id`, `verdict_sha256`, `verifier`, `result` and
-`findings`.
+`kind`, `head_sha`, `verdict_id`, `verdict_sha256`, `verifier` (`agent`,
+`model`, `provider`), `result` and `findings` (`blocking` and `advisory`).
+
+The projection check reads the receipt `verification` cites, with
+`verification_refusal` of `scripts/rem0066_current_cycle.py`, and fails with
+`verification receipt` when one of these does not hold, in this order: the
+file is there, within the ceiling, and its sha256 is `receipt_sha256`; it is a
+strict JSON object with exactly the keys above and their types, and `kind` is
+`verification_receipt`; `head_sha` is `verified_head` and `verdict_id` holds
+its first twelve characters; `verdict_sha256` is the one of the manifest;
+`result` is `GO_FOR_EVIDENCE_SEAL` and `findings.blocking` is 0. The verdict
+stays outside the repository, as the review outcome does. With `--parent` the
+check also asks that `verified_head` is the parent commit when the
+verification is new in that citation.
 
 ## Plan admission
 
@@ -384,8 +408,11 @@ nothing, so its file is `not cited`.
 The validator takes the paths of its check `authorized planning-only diff`
 from `listed_paths` of `scripts/rem0066_cycle_projection.py`: the paths that
 differ from the base and the untracked paths, read from Git separated by NUL
-and decoded as strict UTF-8. The base is resolved as a commit first and is
-never an option of Git. When Git does not give one of the two lists the check
+and decoded as strict UTF-8. The difference is read with `--no-renames`: a
+renamed file is its old path and its new path, so the path that left is
+checked too and the list does not depend on the Git configuration. The base
+is resolved as a commit first and is never an option of Git. When Git does
+not give one of the two lists, or gives a list `nul_names` refuses, the check
 is `FAIL` with the detail `path lists unreadable`.
 
 ## Perimeter between Q and V
@@ -444,14 +471,14 @@ assurance file is read the same way, with any JSON value at its root.
 | Input | Result |
 | --- | --- |
 | A record of the task that is not a strict JSON object | The selector raises `ValueError` `record unreadable`. The validator reports the finding `selection error` on the task. |
-| `record_id`, `commit`, `supersedes` or `created_at` of another type than text, or an empty `record_id` or `commit` | `ValueError` `record field is not text`. |
+| `record_id`, `commit`, `supersedes` or `created_at` of another type than text, or an empty `record_id` or `commit` | `ValueError` `record field is not text`. A field that is there with the value `null` is of another type: only a field that is not there is absent. |
 | The head, or a record that names it in `supersedes`, without a `created_at` text | `ValueError` `record field is not text`. A boolean is never read as a date. |
 | Two files of the task with one identifier | `ValueError` `repeated record identifier`. The choice never depends on the order of the paths. |
 | Two files that both supersede the head with a later date | `ValueError` `more than one valid successor`. |
-| A JSON file of `reports/evidence` that is not a strict JSON object | Finding `evidence record unreadable`. |
+| A JSON file of `reports/evidence` that is not a strict JSON object, or whose `task_id` is there and is not a non-empty text | Finding `evidence record unreadable`. The file names no task. A file without `task_id` is not a record and is not a finding. |
 | A recorded hash that is not text, or `inputs` that is not an object | Finding `recorded input hash is not a string` or `inputs is not an object`. |
-| A state file that is not a strict JSON object with a list of task names | `FAIL` with `cannot read state`. |
-| Git that does not start or does not answer in time | `origin/main` does not resolve: `assurance base unavailable`. |
+| A state file that is not a strict JSON object with a list of task names | `FAIL` with `cannot read state`. A state without `completed_evidence_tasks` has no list: it is not the empty list. |
+| Git that does not start or does not answer in time | `origin/main` does not resolve: `assurance base unavailable`. Every Git command of the validator has a limit of 120 seconds. |
 
 The archived `execution_state_registration` is checked on the closed range
 `08962c3c7eaa353f76bd452d8aecaa25a962878f..63ec8cdbb195dd3be38639ff612351f787aa829f`.
@@ -469,6 +496,12 @@ head `scripts/validate_evidence_input_drift.py` of the same tree names for
 that task, so the two gates name one head. The archive is a presented input of
 the gate and is never skipped.
 
+The same reading holds on entry E2, `--execution-commit SHA --record PATH`:
+the archive, the records and the drift validator are those of the tree of SHA,
+read from Git. A record the archive of SHA disposes is not the current head.
+The record the drift validator of SHA names for a disposed head is. So on one
+tree E1 and E2 name one head, and no other record passes E2.
+
 | Input | Result |
 | --- | --- |
 | No archive in the tree | The heads of the graph. |
@@ -476,11 +509,19 @@ the gate and is never skipped.
 | `history` that is not a list of objects, a place of rows that is not a list, a row that is not an object, an `effect` that is not a string, a disposing row whose `path` is not a non-empty string | `FAIL`, `UNREADABLE_JSON` on `UNSCOPED`, no heads. |
 | Disposed head whose task has no drift identity: the selector does not load, stops, answers with another type, or chooses a record that is not a strict JSON object with a string `record_id` or `commit` | `FAIL`, `NOT_CURRENT_HEAD` on the task, no heads. |
 | Disposed head whose drift identity is disposed too | `FAIL`, `NOT_CURRENT_HEAD` on the task, no heads. |
+| Disposed head for which the selector chooses a file that is not a record of that task the gate read from the tree, or a record whose `record_id` is not the drift identity | `FAIL`, `NOT_CURRENT_HEAD` on the task, no heads. An identity the graph does not hold is never published. |
+| E2 on a record the archive of the commit disposes | `FAIL`, `NOT_CURRENT_HEAD` on the task. |
+| E2 on the record the drift validator of the commit names for a disposed head | `PASS`, with that record as the head. |
+| E2 with an archive of the commit that cannot be read as the archive | `FAIL`, `UNREADABLE_JSON` on `UNSCOPED`. |
+| E2 when the drift validator of the commit cannot be read from Git or names no such record | The result of the graph stays: `FAIL`, `NOT_CURRENT_HEAD` on the task. |
 
 The path of a row is compared after the lexical normalisation the gate
 applies to every path it receives. The selector is consulted only for a
 disposed head. The drift identity is the `record_id` of the chosen record
-when it is a non-empty string, else its `commit`.
+when it is a non-empty string, else its `commit`. It replaces the disposed
+head only when the chosen file is a record of that task in the graph of the
+gate and that record has the same `record_id`: a commit alone names no head
+of the graph.
 
 ## Fast path and workflow guard
 
@@ -498,6 +539,10 @@ the code of the unit applies. Each is the more restrictive one.
 | Lines of a decision request | A line ends at a line feed, as for the `grep` the decision prescribes. A carriage return before the line feed is not part of the line. No other character ends a line. |
 | End of the options section | `## Opzioni` ends at the next title of level 1 or 2: a line that begins, after at most three spaces, with one or two `#` not followed by a third, or a line of `=` or of `-` under a line of text. An option after that title is outside the section. The options of one question, under `### Opzioni del quesito X`, end at the next title of any level, written in the same ways. A run of `=` or of `-` under an empty line or under a fenced block is not a title. |
 | Position of the admitted delta | Each fragment the workflow guard removes stands at a fixed offset of its workflow. A fragment that moved is a difference of bytes and fails the guard. |
+| Count of a decision request | The count is the one of the prescribed `grep`: every line of the file, also inside a fenced block. A line inside a fenced block is not an option, so a counted line there makes the count differ from the number of options: exit 1 with `option_in_fence`, or with `option_only_in_fence` when the section has no other option. |
+| Git record of the format check | A record of `git diff --name-status -z` with an empty name is not a record: exit 1 with `git_error`. |
+| Reference of the workflow test | `WorkflowInvariantTests` of `reports/tests/test_classify_pull_request_ci_route.py` compares the three workflows with their text at the baseline of the workflow guard, `82b71d0db410bcdb8124e8ec8a8235631ecfa1fa`. It never reads `origin/main`, which holds the route after the integration. |
+| Probe branch of the route proofs | `REM0066_PROBE_BRANCH` of the workflow guard test is `None` in Q. On the probe base it is `governed/rem0066-ci-probe-` followed by lowercase letters, digits and dashes. With a name the guard removes the line `      - <name>` that follows `      - main` in the `pull_request` triggers of each of the three workflows, once, before it checks the offsets, which stay those of Q. Without a name, or with the line elsewhere, twice or missing, the guard fails. |
 
 ## Readings fixed before the red tests
 
@@ -521,3 +566,7 @@ result that was `FAIL` becomes `PASS`.
 | Input record | Every path of the change set is an input, an absent path or cycle data. The scanner refuses a record that does not add up. The scanner does not name the archive: that the two cycle data files are not inputs is checked by the oracle of the input record. |
 | FIXED cell | The class is named before the parenthesis and its members inside it. |
 | Archive in the current-head gate | The adopted text asks that both gates name one head and is silent on an archive or a drift answer that cannot be read. Each is a finding of the gate. It is never read as the head of the graph. |
+| One head on E1 and E2 | The adopted text names the heads of the working tree. Entry E2 reads the same archive at its commit: the record E1 names is the only one that passes E2. This is the one result that was `FAIL` and is now `PASS`, and it is the head the adopted text already names. |
+| Jobs of a route proof | The adopted text asks for the jobs that ran. A descriptor shows a route only when its jobs do: the parts ran on `full` and were skipped on `state_only`, and the aggregator passed on both. |
+| Verification receipt | The adopted text gives its fields. The projection check reads them against the manifest and asks for the result `GO_FOR_EVIDENCE_SEAL`. |
+| Matching line of the guard test | One line names the probe branch. The offsets of the admitted delta are measured after the guard removed the trigger line of that branch, so they are those of Q. |
