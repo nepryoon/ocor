@@ -21,6 +21,7 @@ import os
 import stat
 import subprocess
 import sys
+import tempfile
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
@@ -2241,16 +2242,18 @@ def _disposed_not_current(store: Store) -> set[str] | None:
     return found
 
 
-def _drift_identity(root: Path, task_id: str) -> str | None:
-    """Identity of the record the drift selector names for one task, or ``None``.
+_DRIFT_SCRIPT_REL = "scripts/validate_evidence_input_drift.py"
+
+
+def _drift_choice(root: Path, task_id: str) -> str | None:
+    """Path of the record the drift selector of ``root`` names for one task, or ``None``.
 
     The selector is the script of the same tree, run in this process. Whatever
-    stops it while it loads or answers names no identity, and so does an
-    answer of another type. The chosen record is read with ``_loads``: its
-    ``record_id`` when that is a non-empty string, else its ``commit``. A
-    field of another type names no identity.
+    stops it while it loads or answers names no record, and so does an answer
+    of another type or a path outside ``root``. The path is relative to
+    ``root`` and normalised as every path of the gate.
     """
-    script = root / "scripts" / "validate_evidence_input_drift.py"
+    script = root / _DRIFT_SCRIPT_REL
     try:
         spec = importlib.util.spec_from_file_location("_rem0066_drift_selector", script)
         if spec is None or spec.loader is None:
@@ -2264,24 +2267,31 @@ def _drift_identity(root: Path, task_id: str) -> str | None:
         chosen = module.select_most_recent(paths)
         if not isinstance(chosen, Path):
             return None
-        raw = chosen.read_bytes()
+        relative = chosen.relative_to(root).as_posix()
     except (Exception, SystemExit):
         # The selector is another program. Any way it stops is the same answer.
         return None
-    try:
-        payload = _loads(raw)
-    except (UnicodeError, json.JSONDecodeError, ValueError):
+    return _posix_norm(relative)
+
+
+def _replacement_head(
+    records: Sequence[Rec], task_id: str, chosen: str | None, disposed: set[str]
+) -> str | None:
+    """Identity of the record of the graph the drift selector chose, or ``None``.
+
+    The chosen file replaces a disposed head only when it is a record of that
+    task the gate read from the tree, it is not disposed itself and it has a
+    ``record_id``. A file outside the graph names no head: an identity the
+    graph does not hold is never published.
+    """
+    if chosen is None or chosen in disposed:
         return None
-    if not isinstance(payload, dict):
-        return None
-    for key in ("record_id", "commit"):
-        if key not in payload:
+    for record in records:
+        if record.path != chosen or record.task_id != task_id or record.unreadable:
             continue
-        value = payload[key]
-        if not isinstance(value, str):
-            return None
-        if value:
-            return value
+        if isinstance(record.record_id, str) and record.record_id:
+            return record.record_id
+        return None
     return None
 
 
@@ -2290,12 +2300,12 @@ def _align_disposed_heads(
 ) -> tuple[dict[str, str], list[dict[str, str]]]:
     """Heads after the disposition of the unit record, and the findings of that reading.
 
-    A head the record disposes as ``NOT_CURRENT_HEAD`` gives way to the head
-    the drift selector names. The selector is not consulted for any other
-    head. A record that cannot be read is ``UNREADABLE_JSON`` on ``UNSCOPED``.
-    A disposed head whose task has no drift identity, or whose drift identity
-    is disposed too, is ``NOT_CURRENT_HEAD`` on that task. With a finding
-    there are no heads.
+    A head the record disposes as ``NOT_CURRENT_HEAD`` gives way to the record
+    of the graph the drift selector names. The selector is not consulted for
+    any other head. A record that cannot be read is ``UNREADABLE_JSON`` on
+    ``UNSCOPED``. A disposed head for which the selector names no record of
+    that task in the graph, or names a disposed one, is ``NOT_CURRENT_HEAD``
+    on that task. With a finding there are no heads.
     """
     disposed = _disposed_not_current(store)
     if disposed is None:
@@ -2311,14 +2321,106 @@ def _align_disposed_heads(
     for task_id in sorted(heads):
         if by_identity.get(heads[task_id]) not in disposed:
             continue
-        replacement = _drift_identity(store.root, task_id)
-        if replacement is None or by_identity.get(replacement) in disposed:
+        replacement = _replacement_head(records, task_id, _drift_choice(store.root, task_id), disposed)
+        if replacement is None:
             findings.append(_finding(task_id, "NOT_CURRENT_HEAD", "E1"))
             continue
         aligned[task_id] = replacement
     if findings:
         return {}, _dedupe(findings)
     return aligned, []
+
+
+def _write_under(root: Path, relative: str, raw: bytes) -> bool:
+    """Write the bytes at a relative path below ``root``. False for a path that would leave it."""
+    parts = PurePosixPath(relative).parts
+    if not parts or relative.startswith("/") or any(part in ("", ".", "..") for part in parts):
+        return False
+    target = root.joinpath(*parts)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(raw)
+    return True
+
+
+def _commit_drift_choice(store: Store, records: Sequence[Rec], task_id: str) -> str | None:
+    """Path of the record the drift selector of the commit names for one task, or ``None``.
+
+    The selector script is read from the commit. It runs on a temporary copy
+    of the evidence records the gate already read from that commit, so the
+    working tree is never consulted. A script Git does not give, a path that
+    would leave the copy and a copy that cannot be written name no record.
+    """
+    script = store.read(_DRIFT_SCRIPT_REL)
+    if script is None:
+        return None
+    try:
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch)
+            if not _write_under(root, _DRIFT_SCRIPT_REL, script):
+                return None
+            for record in records:
+                if not _write_under(root, record.path, record.raw):
+                    return None
+            return _drift_choice(root, task_id)
+    except (OSError, ValueError):
+        return None
+
+
+def _align_named_record(
+    store: Store,
+    snapshot: Snapshot,
+    focus: str,
+    status: str,
+    findings: list[dict[str, str]],
+    heads: dict[str, str],
+) -> tuple[str, list[dict[str, str]], dict[str, str]]:
+    """The E2 decision after the disposition of the archive of the commit.
+
+    The archive is read only when the graph passed the named record or
+    refused it as ``NOT_CURRENT_HEAD`` alone. An archive that cannot be read
+    is ``UNREADABLE_JSON`` on ``UNSCOPED``. A named record the archive
+    disposes is ``NOT_CURRENT_HEAD``. A named record the graph refused is the
+    head when the head of the graph is disposed and the drift selector of the
+    commit names this record. Every other result of the graph stays.
+    """
+    unchanged = (status, findings, heads)
+    named = next((record for record in snapshot.records if record.path == focus), None)
+    if named is None or named.unreadable or not named.task_id or named.task_id == "UNSCOPED":
+        return unchanged
+    task_id = named.task_id
+    refusal = _finding(task_id, "NOT_CURRENT_HEAD", "E2")
+    passing = status == "PASS" and not findings
+    refused = [dict(item) for item in findings] == [refusal]
+    if not passing and not refused:
+        return unchanged
+    disposed = _disposed_not_current(store)
+    if disposed is None:
+        return "FAIL", [_finding("UNSCOPED", "UNREADABLE_JSON", "E2")], {}
+    if not disposed:
+        return unchanged
+    if passing:
+        if focus in disposed:
+            return "FAIL", [refusal], {}
+        return unchanged
+    if focus in disposed:
+        return unchanged
+    group = _task_records(snapshot.records, task_id)
+    recon = snapshot.recons.get(task_id)
+    if recon is None:
+        recon = _missing_recon(task_id)
+    graph_findings, graph_head = _graph_findings(group, recon, "E1", None, task_id)
+    if graph_findings or graph_head is None:
+        return unchanged
+    head_paths = {
+        record.path for record in group if not record.unreadable and record.record_id == graph_head
+    }
+    if not head_paths or not head_paths <= disposed:
+        return unchanged
+    chosen = _commit_drift_choice(store, snapshot.records, task_id)
+    replacement = _replacement_head(snapshot.records, task_id, chosen, disposed)
+    if chosen != focus or replacement is None:
+        return unchanged
+    return "PASS", [], {task_id: replacement}
 
 
 def evaluate(store: Store, entry: str, focus: str | None, manifest_path: str | None) -> tuple[str, list[dict[str, str]], dict[str, str]]:
@@ -2359,6 +2461,9 @@ def evaluate(store: Store, entry: str, focus: str | None, manifest_path: str | N
         heads, findings = _align_disposed_heads(store, snapshot.records, heads)
         if findings:
             status = "FAIL"
+    # The same disposition on the tree of a commit: E1 and E2 name one head.
+    if entry == "E2" and focus is not None and store._memory is None and store.commit is not None:
+        status, findings, heads = _align_named_record(store, snapshot, focus, status, findings, heads)
     return status, findings, heads
 
 
