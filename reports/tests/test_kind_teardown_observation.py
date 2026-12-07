@@ -1971,6 +1971,8 @@ class Rem0066ProbeBranch(unittest.TestCase):
                         cases += 1
                         self.assertNotEqual(moved, others[path])
                         self.assertEqual(len(moved), len(others[path]))
+                        # The counts and the normalised bytes do not see the move, on the probe base either.
+                        self.assertEqual(baseline_text(path), _count_only_normalisation(path, moved))
                         self.assertEqual(current_guard_failures({**others, path: moved}), {CURRENT_PROOF})
             self.assertEqual(current_guard_failures(others), set())
         self.assertEqual(REM0066_RELOCATIONS, cases)
