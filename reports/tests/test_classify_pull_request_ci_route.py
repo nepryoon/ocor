@@ -255,6 +255,31 @@ class ClassifierTests(unittest.TestCase):
             self.module.classify_entries(list(reversed(entries))),
         )
 
+    def test_no_permutation_of_the_entries_changes_the_route(self) -> None:
+        """SELF-CHECK-ORACOLO: the route is a property of the set of entries, not of their order."""
+        decision = "reports/development/decision_requests/REM-EXAMPLE.md"
+        state = [self._entry("M", path) for path in STATE_FILES]
+        groups: dict[str, tuple[str, list[Any]]] = {
+            "the four state files": ("state_only", state),
+            "three state files, one added": ("state_only", [*state[:3], self._entry("A", STATE_FILES[3])]),
+            "one decision request": ("state_only", [self._entry("A", decision)]),
+            "state files and a file outside the list": ("full", [*state[:3], self._entry("M", "README.md")]),
+            "state files and a decision request": ("full", [*state[:2], self._entry("M", decision)]),
+            "two decision requests": ("full", [self._entry("A", decision), self._entry("A", decision.replace("EXAMPLE", "OTHER"))]),
+            "a deletion among state files": ("full", [*state[:3], self._entry("D", STATE_FILES[3])]),
+            "a rename among state files": ("full", [*state[:2], self._entry("R100", STATE_FILES[2], old_path=STATE_FILES[3])]),
+            "a link and a binary file": ("full", [state[0], self._entry("M", STATE_FILES[1], old_mode="120000", new_mode="120000"), self._entry("M", STATE_FILES[2], binary=True)]),
+            "a mode change and a path that escapes": ("full", [state[0], self._entry("M", STATE_FILES[1], old_mode="100644", new_mode="100755"), self._entry("M", "reports/development/../x.md")]),
+        }
+        cases = 0
+        for label, (wanted, entries) in groups.items():
+            routes = set()
+            for order in itertools.permutations(entries):
+                cases += 1
+                routes.add(self.module.classify_entries(list(order))[0])
+            self.assertEqual({wanted}, routes, label)
+        self.assertEqual(24 + 24 + 1 + 24 + 6 + 2 + 24 + 6 + 6 + 6, cases)
+
     def test_adding_a_disallowed_entry_stays_full(self) -> None:
         base = [self._entry("M", STATE_FILES[0])]
         extra = self._entry("M", "README.md")
