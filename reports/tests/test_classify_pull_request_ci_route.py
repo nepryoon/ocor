@@ -1476,8 +1476,10 @@ def _integrated_git_dir(directory: Path) -> Path:
 class WorkflowInvariantTests(unittest.TestCase):
     def test_original_run_blocks_remain_and_the_fast_path_is_gated(self) -> None:
         for path in WORKFLOWS:
+            # The reference is a fixed commit. ``origin/main`` holds the route after the
+            # integration, and a comparison with it would then find no difference.
             old = subprocess.run(
-                ["git", "show", f"origin/main:{path.relative_to(ROOT).as_posix()}"],
+                ["git", "show", f"{WORKFLOW_REFERENCE}:{path.relative_to(ROOT).as_posix()}"],
                 check=True,
                 capture_output=True,
                 text=True,
