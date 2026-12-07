@@ -20,6 +20,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from collections.abc import Callable
 from typing import Any
 from unittest import mock
 
@@ -1541,6 +1542,165 @@ class WorkflowInvariantTests(unittest.TestCase):
         for name in ("rccad-methodology:", "delivery-activation:", "validation-closure:"):
             self.assertIn(f"\n  {name}\n", text)
         self.assertNotIn("name: rccad-methodology-renamed", text)
+
+
+def git_id_answers(line: bytes) -> list[tuple[str, bytes]]:
+    """Answers a Git command can give in place of one object id, built from the true answer.
+
+    The true answer is 40 lowercase hexadecimal characters and one line feed.
+    Every other member differs from it by one change: a blank or another
+    mark before the id, after it or after the line, another line end, a
+    missing or doubled line, another length, another case, a digit that is
+    not ASCII.
+    """
+    identifier = line[:-1]
+    answers: list[tuple[str, bytes]] = [("the answer", line)]
+    marks = (
+        ("space", b" "),
+        ("tab", b"\t"),
+        ("carriage return", b"\r"),
+        ("vertical tab", b"\x0b"),
+        ("form feed", b"\x0c"),
+        ("file separator", b"\x1c"),
+        ("next line", "\u0085".encode()),
+        ("no-break space", " ".encode()),
+        ("line separator", " ".encode()),
+        ("ideographic space", "　".encode()),
+        ("zero width space", "​".encode()),
+        ("byte order mark", "﻿".encode()),
+        ("nul", b"\x00"),
+        ("invalid utf-8", b"\xff"),
+    )
+    for name, mark in marks:
+        answers.append((f"{name} before", mark + line))
+        answers.append((f"{name} after the id", identifier + mark + b"\n"))
+        answers.append((f"{name} after the line", line + mark))
+    answers.extend(
+        [
+            ("no line end", identifier),
+            ("two line ends", line + b"\n"),
+            ("line end before", b"\n" + line),
+            ("the id twice on two lines", line + line),
+            ("the id twice on one line", identifier + identifier + b"\n"),
+            ("a second line", line + b"refs/heads/main\n"),
+            ("thirty-nine characters", identifier[:39] + b"\n"),
+            ("forty-one characters", identifier + b"0\n"),
+            ("a letter that is not hexadecimal", b"g" + identifier[1:] + b"\n"),
+            ("upper case", identifier.replace(b"a", b"A").replace(b"0", b"O") + b"\n"),
+            ("a digit that is not ASCII", "０".encode() + identifier[1:] + b"\n"),
+            ("empty", b""),
+            ("line end only", b"\n"),
+        ]
+    )
+    return answers
+
+
+def is_git_id_answer(raw: bytes) -> bool:
+    """Reference: forty-one bytes, the last a line feed, the others lowercase hexadecimal digits."""
+    return len(raw) == 41 and raw.endswith(b"\n") and all(byte in b"0123456789abcdef" for byte in raw[:40])
+
+
+def git_answering(target: tuple[str, int], answer: Callable[[bytes], bytes]) -> Callable[..., Any]:
+    """A responder for ``subprocess.run``: one answer of Git is replaced, every other command runs.
+
+    ``target`` names the Git verb and which of its calls, counted from 0.
+    """
+    real = subprocess.run
+    seen: dict[str, int] = {}
+
+    def responder(command: Any, **options: Any) -> Any:
+        done = real(command, **options)
+        verbs = ("rev-parse", "merge-base", "status")
+        verb = None
+        if isinstance(command, list) and command and command[0] == "git":
+            verb = next((part for part in command if part in verbs), None)
+        if verb is not None:
+            index = seen.get(verb, 0)
+            seen[verb] = index + 1
+            if (verb, index) == target and done.returncode == 0:
+                return subprocess.CompletedProcess(command, 0, stdout=answer(done.stdout), stderr=b"")
+        return done
+
+    return responder
+
+
+class GitAnswerFormTests(unittest.TestCase):
+    """An answer of Git that names a commit is read in its exact form.
+
+    TEXT-FORM-AND-PORT-ANSWER-CLASSES (2026-11-09), point 1: a text of a
+    fixed form is checked before any use, and it is never trimmed.
+    """
+
+    TARGETS = (("rev-parse", 0), ("rev-parse", 1), ("merge-base", 0))
+
+    def _repository(self, repo: Path) -> tuple[str, str]:
+        base = _init_repo(repo)
+        (repo / STATE_FILES[0]).write_text("changed\n", encoding="utf-8")
+        return base, _commit_all(repo, "state")
+
+    def test_the_generated_answers_have_one_member_of_the_exact_form(self) -> None:
+        line = b"0123456789abcdef0123456789abcdef01234567\n"
+        answers = git_id_answers(line)
+        self.assertEqual(GIT_ID_ANSWERS, len(answers))
+        self.assertEqual(len(answers), len({name for name, _ in answers}))
+        self.assertEqual(["the answer"], [name for name, raw in answers if is_git_id_answer(raw)])
+        classifier = _load(CLASSIFIER, "classify_pull_request_ci_route_answers")
+        checker = _load(FORMAT, "validate_decision_request_format_answers")
+        for name, raw in answers:
+            with self.subTest(answer=name):
+                wanted = line[:40].decode("ascii") if is_git_id_answer(raw) else None
+                self.assertEqual(wanted, classifier._commit_line(raw))
+                self.assertEqual(wanted, checker._commit_line(raw))
+        for module in (classifier, checker):
+            self.assertIsNone(module._commit_line(None))
+
+    def test_the_classifier_selects_the_full_ci_for_every_other_answer(self) -> None:
+        module = _load(CLASSIFIER, "classify_pull_request_ci_route_answer_form")
+        cases = 0
+        fast = 0
+        with tempfile.TemporaryDirectory() as temporary:
+            repo = Path(temporary)
+            base, head = self._repository(repo)
+            self.assertEqual(("state_only", "state_files"), (module.decide(repo, base, head)["route"], module.decide(repo, base, head)["reason"]))
+            for target in self.TARGETS:
+                true_line = (base if target == ("rev-parse", 0) else head if target == ("rev-parse", 1) else base).encode("ascii") + b"\n"
+                for name, raw in git_id_answers(true_line):
+                    with self.subTest(target=target, answer=name), mock.patch.object(
+                        subprocess, "run", git_answering(target, lambda _real, raw=raw: raw)
+                    ):
+                        payload = module.decide(repo, base, head)
+                        wanted = ("state_only", "state_files") if is_git_id_answer(raw) else ("full", "git_error")
+                        self.assertEqual(wanted, (payload["route"], payload["reason"]))
+                        cases += 1
+                        fast += wanted[0] == "state_only"
+        self.assertEqual(3 * GIT_ID_ANSWERS, cases)
+        self.assertEqual(3, fast)
+
+    def test_the_format_check_fails_for_every_other_answer(self) -> None:
+        module = _load(FORMAT, "validate_decision_request_format_answer_form")
+        cases = 0
+        passed = 0
+        with tempfile.TemporaryDirectory() as temporary:
+            repo = Path(temporary)
+            base, head = self._repository(repo)
+            for target in self.TARGETS:
+                true_line = (head if target == ("rev-parse", 1) else base).encode("ascii") + b"\n"
+                for name, raw in git_id_answers(true_line):
+                    with self.subTest(target=target, answer=name), mock.patch.object(
+                        subprocess, "run", git_answering(target, lambda _real, raw=raw: raw)
+                    ):
+                        output = io.StringIO()
+                        with contextlib.redirect_stdout(output):
+                            code = module.check_diff(repo, base, head)
+                        wanted = (0, "ok") if is_git_id_answer(raw) else (1, "git_error")
+                        self.assertEqual(wanted, (code, json.loads(output.getvalue())["reason"]))
+                        cases += 1
+                        passed += code == 0
+        self.assertEqual(3 * GIT_ID_ANSWERS, cases)
+        self.assertEqual(3, passed)
+
+
+GIT_ID_ANSWERS = 56
 
 
 class LiveStackMarkerTests(unittest.TestCase):

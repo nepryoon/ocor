@@ -4290,6 +4290,53 @@ class StrictAssuranceGateTests(unittest.TestCase):
             with mock.patch.object(subprocess, "run", side_effect=expired):
                 self.assertEqual(("assurance base unavailable", []), module.assurance_prefix_gate(base))  # type: ignore[attr-defined]
 
+    def test_an_answer_that_is_not_one_commit_id_leaves_no_base(self) -> None:
+        """The answer that resolves origin/main is one id of 40 characters and a line feed."""
+        module = _load_validator()
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            _init_repo(base)
+            _point_origin_main(base)
+            note = base / "reports" / "assurance" / "note.json"
+            note.parent.mkdir(parents=True)
+            note.write_text(json.dumps({"note": "clean"}), encoding="utf-8")
+            real = subprocess.run
+            true_line = real(["git", "rev-parse", "origin/main"], cwd=base, capture_output=True, check=True).stdout
+            self.assertEqual(41, len(true_line))
+            identifier = true_line[:-1]
+            answers = {
+                "the answer": true_line,
+                "space before": b" " + true_line,
+                "no-break space before": " ".encode() + true_line,
+                "no-break space after the id": identifier + " ".encode() + b"\n",
+                "space after the line": true_line + b" ",
+                "carriage return": identifier + b"\r\n",
+                "no line end": identifier,
+                "two lines": true_line + true_line,
+                "thirty-nine characters": identifier[:39] + b"\n",
+                "upper case": identifier.upper() + b"\n" if identifier.upper() != identifier else b"G" * 40 + b"\n",
+                "a digit that is not ASCII": "０".encode() + identifier[1:] + b"\n",
+                "empty": b"",
+                "nul after the line": true_line + b"\x00",
+                "invalid utf-8 before": b"\xff" + true_line,
+            }
+
+            def answering(raw: bytes) -> object:
+                def responder(command: list[str], **options: object) -> object:
+                    done = real(command, **options)  # type: ignore[call-overload]
+                    if "rev-parse" in command and done.returncode == 0:
+                        return subprocess.CompletedProcess(command, 0, stdout=raw, stderr=b"")
+                    return done
+
+                return responder
+
+            for name, raw in answers.items():
+                exact = len(raw) == 41 and raw.endswith(b"\n") and all(byte in b"0123456789abcdef" for byte in raw[:40])
+                self.assertEqual(name == "the answer", exact, name)
+                with self.subTest(answer=name), mock.patch.object(subprocess, "run", answering(raw)):
+                    wanted = (None, []) if exact else ("assurance base unavailable", [])
+                    self.assertEqual(wanted, module.assurance_prefix_gate(base))  # type: ignore[attr-defined]
+
     def test_git_that_does_not_answer_leaves_no_base(self) -> None:
         """A Git that starts and then says nothing is stopped at the limit."""
         module = _load_validator()

@@ -2818,12 +2818,12 @@ def _cell_table(table: list[Any]) -> tuple[set[str], dict[str, int], int, list[s
 def producer_oracle(root: Path, kind: str, expected_head: str) -> dict[str, Any]:
     """The report the contract asks, computed here from Git and the syntax trees."""
     head_raw = _git_bytes(root, "rev-parse", "HEAD")
-    head = head_raw.decode().strip() if head_raw is not None else None
+    head = head_raw[:40].decode("ascii") if head_raw is not None and is_git_id_answer(head_raw) else None
     errors: set[str] = set()
     if head != expected_head:
         errors.add("head is not the expected head")
     status = _git_bytes(root, "status", "--porcelain", "--untracked-files=normal")
-    if status is None or status.strip():
+    if status != b"":
         errors.add("tree has changes or untracked files")
     document: Any = None
     raw = _regular_bytes(root, SOURCE_REL)
@@ -3543,7 +3543,8 @@ def projection_oracle(
     if parent is not None:
         # The parent is a commit. A tree, a path of the index or a text Git reads otherwise is not.
         named = _git_bytes(root, "rev-parse", "--verify", "--quiet", "--end-of-options", f"{parent}^{{commit}}")
-        commit = named.decode("ascii", "replace").strip() if named is not None else ""
+        # One commit id and its line feed, and nothing else: the answer is never trimmed.
+        commit = named[:40].decode("ascii") if named is not None and is_git_id_answer(named) else ""
         raw = _git_bytes(root, "show", f"{commit}:{HISTORICAL_REL}") if _is_hex(commit, 40) else None
         try:
             before = strict_json(raw) if raw is not None else None
@@ -3682,6 +3683,194 @@ def nul_list_reference(raw: bytes) -> list[str] | None:
         return [name.decode("utf-8") for name in re.findall(rb"[^\x00]+", raw)]
     except UnicodeDecodeError:
         return None
+
+
+def git_id_answers(line: bytes) -> list[tuple[str, bytes]]:
+    """Answers a Git command can give in place of one object id, built from the true answer.
+
+    The true answer is 40 lowercase hexadecimal characters and one line feed.
+    Every other member differs from it by one change: a blank or another
+    mark before the id, after it or after the line, another line end, a
+    missing or doubled line, another length, another case, a digit that is
+    not ASCII.
+    """
+    identifier = line[:-1]
+    answers: list[tuple[str, bytes]] = [("the answer", line)]
+    marks = (
+        ("space", b" "),
+        ("tab", b"\t"),
+        ("carriage return", b"\r"),
+        ("vertical tab", b"\x0b"),
+        ("form feed", b"\x0c"),
+        ("file separator", b"\x1c"),
+        ("next line", "\u0085".encode()),
+        ("no-break space", " ".encode()),
+        ("line separator", " ".encode()),
+        ("ideographic space", "　".encode()),
+        ("zero width space", "​".encode()),
+        ("byte order mark", "﻿".encode()),
+        ("nul", b"\x00"),
+        ("invalid utf-8", b"\xff"),
+    )
+    for name, mark in marks:
+        answers.append((f"{name} before", mark + line))
+        answers.append((f"{name} after the id", identifier + mark + b"\n"))
+        answers.append((f"{name} after the line", line + mark))
+    answers.extend(
+        [
+            ("no line end", identifier),
+            ("two line ends", line + b"\n"),
+            ("line end before", b"\n" + line),
+            ("the id twice on two lines", line + line),
+            ("the id twice on one line", identifier + identifier + b"\n"),
+            ("a second line", line + b"refs/heads/main\n"),
+            ("thirty-nine characters", identifier[:39] + b"\n"),
+            ("forty-one characters", identifier + b"0\n"),
+            ("a letter that is not hexadecimal", b"g" + identifier[1:] + b"\n"),
+            ("upper case", identifier.replace(b"a", b"A").replace(b"0", b"O") + b"\n"),
+            ("a digit that is not ASCII", "０".encode() + identifier[1:] + b"\n"),
+            ("empty", b""),
+            ("line end only", b"\n"),
+        ]
+    )
+    return answers
+
+
+def is_git_id_answer(raw: bytes) -> bool:
+    """Reference: forty-one bytes, the last a line feed, the others lowercase hexadecimal digits."""
+    return len(raw) == 41 and raw.endswith(b"\n") and all(byte in b"0123456789abcdef" for byte in raw[:40])
+
+
+def git_answering(target: tuple[str, int], answer: Callable[[bytes], bytes]) -> Callable[..., Any]:
+    """A responder for ``subprocess.run``: one answer of Git is replaced, every other command runs.
+
+    ``target`` names the Git verb and which of its calls, counted from 0.
+    """
+    real = subprocess.run
+    seen: dict[str, int] = {}
+
+    def responder(command: Any, **options: Any) -> Any:
+        done = real(command, **options)
+        verbs = ("rev-parse", "merge-base", "status")
+        verb = None
+        if isinstance(command, list) and command and command[0] == "git":
+            verb = next((part for part in command if part in verbs), None)
+        if verb is not None:
+            index = seen.get(verb, 0)
+            seen[verb] = index + 1
+            if (verb, index) == target and done.returncode == 0:
+                return subprocess.CompletedProcess(command, 0, stdout=answer(done.stdout), stderr=b"")
+        return done
+
+    return responder
+
+
+class GitObjectIdTests(unittest.TestCase):
+    """An answer of Git that names one object is read in its exact form by every reader of the unit."""
+
+    LINE = b"0123456789abcdef0123456789abcdef01234567\n"
+
+    def test_reader_is_the_reference_on_the_generated_answers(self) -> None:
+        helper = _load("rem0066_current_cycle_object_id", HELPER)
+        answers = git_id_answers(self.LINE)
+        self.assertEqual(GIT_ID_ANSWERS, len(answers))
+        self.assertEqual(["the answer"], [name for name, raw in answers if is_git_id_answer(raw)])
+        for name, raw in answers:
+            with self.subTest(answer=name):
+                wanted = self.LINE[:40].decode("ascii") if is_git_id_answer(raw) else None
+                self.assertEqual(wanted, helper.git_object_id(raw))
+        # Every sequence of the pieces of an answer, against the reference.
+        pieces = (self.LINE[:40], self.LINE[:20], b"\n", b" ", b"\r", " ".encode(), b"\x00", b"G", b"")
+        cases = 0
+        read = 0
+        for size in (1, 2, 3):
+            for chosen in itertools.product(pieces, repeat=size):
+                raw = b"".join(chosen)
+                wanted = raw[:40].decode("ascii") if is_git_id_answer(raw) else None
+                self.assertEqual(wanted, helper.git_object_id(raw), raw)
+                cases += 1
+                read += wanted is not None
+        self.assertEqual(9 + 81 + 729, cases)
+        self.assertGreater(read, 0)
+        for other in (None, self.LINE.decode("ascii"), bytearray(self.LINE), [self.LINE], 0, True):
+            with self.subTest(other=repr(other)):
+                self.assertIsNone(helper.git_object_id(other))
+
+    def test_the_projection_check_reads_the_parent_and_the_base_in_the_exact_form(self) -> None:
+        fixture = ProjectionFixture()
+        module = _load("rem0066_cycle_projection_object_id", PROJECTION)
+        cases = 0
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _git(root, "init", "-q")
+            _git(root, "config", "user.email", "ocor-test@example.com")
+            _git(root, "config", "user.name", "ocor test")
+            fixture.write(root, fixture.tail(4))
+            _git(root, "add", "-A")
+            _git(root, "commit", "-q", "-m", "gate")
+            parent = _git(root, "rev-parse", "HEAD").stdout.strip()
+            fixture.write(root, fixture.tail(5))
+            self.assertEqual([], _projection_helper(module, root, "HEAD"))
+            self.assertEqual(sorted([MANIFEST_REL, HISTORICAL_REL]), module.listed_paths(root, "HEAD"))
+            for name, raw in git_id_answers(parent.encode("ascii") + b"\n"):
+                exact = is_git_id_answer(raw)
+                # One responder for each reading: it replaces the first answer it sees.
+                with self.subTest(answer=name, reader="reference"), mock.patch.object(
+                    subprocess, "run", git_answering(("rev-parse", 0), lambda _real, raw=raw: raw)
+                ):
+                    self.assertEqual([] if exact else ["parent unreadable"], projection_oracle(root, "HEAD"))
+                with self.subTest(answer=name, reader="projection check"), mock.patch.object(
+                    subprocess, "run", git_answering(("rev-parse", 0), lambda _real, raw=raw: raw)
+                ):
+                    self.assertEqual([] if exact else ["parent unreadable"], _projection_helper(module, root, "HEAD"))
+                    cases += 1
+                with self.subTest(answer=name, reader="listed_paths"), mock.patch.object(
+                    subprocess, "run", git_answering(("rev-parse", 0), lambda _real, raw=raw: raw)
+                ):
+                    listed = module.listed_paths(root, "HEAD")
+                    self.assertEqual(sorted([MANIFEST_REL, HISTORICAL_REL]) if is_git_id_answer(raw) else None, listed)
+        self.assertEqual(GIT_ID_ANSWERS, cases)
+
+    def test_the_producer_reads_the_head_the_tree_and_the_status_in_the_exact_form(self) -> None:
+        module = _load("rem0066_scan_produce_object_id", PRODUCER)
+        with tempfile.TemporaryDirectory() as tmp:
+            repository = ProducerRepository(Path(tmp) / "repo")
+            head = repository.head()
+            for kind in ("cell", "path"):
+                self.assertEqual("PASS", module.produce(kind, repository.root, head)["status"], kind)
+            tree = _git(repository.root, "rev-parse", f"{head}:inputs").stdout.strip()
+            checks = (
+                ("cell", ("rev-parse", 0), head, "head is not the expected head"),
+                ("path", ("rev-parse", 0), head, "head is not the expected head"),
+                ("path", ("rev-parse", 1), tree, "inputs tree unresolved"),
+            )
+            cases = 0
+            for kind, target, true_id, error in checks:
+                for name, raw in git_id_answers(true_id.encode("ascii") + b"\n"):
+                    with self.subTest(kind=kind, target=target, answer=name), mock.patch.object(
+                        subprocess, "run", git_answering(target, lambda _real, raw=raw: raw)
+                    ):
+                        report = module.produce(kind, repository.root, head)
+                        if is_git_id_answer(raw):
+                            self.assertEqual(("PASS", []), (report["status"], report["errors"]))
+                        else:
+                            self.assertEqual("FAIL", report["status"])
+                            self.assertIn(error, report["errors"])
+                            self.assertNotIn("inputs_tree", report.get("inputs", {}))
+                        cases += 1
+            self.assertEqual(3 * GIT_ID_ANSWERS, cases)
+            # A clean tree is the empty answer of the status. An answer of blanks is not it.
+            for name, raw in (("space", b" "), ("line end", b"\n"), ("blank line", b" \n"), ("tab", b"\t"), ("no-break space", " ".encode()), ("nul", b"\x00")):
+                with self.subTest(status=name), mock.patch.object(
+                    subprocess, "run", git_answering(("status", 0), lambda _real, raw=raw: raw)
+                ):
+                    report = module.produce("cell", repository.root, head)
+                    self.assertEqual(("FAIL", ["tree has changes or untracked files"]), (report["status"], report["errors"]))
+            with mock.patch.object(subprocess, "run", git_answering(("status", 0), lambda real: real)):
+                self.assertEqual("PASS", module.produce("cell", repository.root, head)["status"])
+
+
+GIT_ID_ANSWERS = 56
 
 
 class NulListTests(unittest.TestCase):
