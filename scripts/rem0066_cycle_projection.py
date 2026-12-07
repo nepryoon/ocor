@@ -346,7 +346,10 @@ def listed_paths(root: Path, base_ref: str) -> list[str] | None:
     planning-only diff``. None when Git does not give both lists. The base is
     resolved as a commit first: a text Git would read as an option, a tree
     and a file of a commit name no commit. The lists are separated by NUL and
-    decoded as strict UTF-8, so a name is never quoted and never split.
+    decoded as strict UTF-8, so a name is never quoted and never split. A
+    list that does not end with NUL, or holds an empty name, is not read. A
+    renamed file is listed with its old path and with its new path, whatever
+    the configuration of Git says about renames.
     """
     helper = _helper()
     named = _git_stdout(
@@ -357,17 +360,14 @@ def listed_paths(root: Path, base_ref: str) -> list[str] | None:
         return None
     names: set[str] = set()
     for arguments in (
-        ("diff", "--name-only", "-z", commit, "--"),
+        ("diff", "--name-only", "--no-renames", "-z", commit, "--"),
         ("ls-files", "--others", "--exclude-standard", "-z"),
     ):
         listed = _git_stdout(root, *arguments)
-        if listed is None:
+        found: list[str] | None = helper.nul_names(listed) if listed is not None else None
+        if found is None:
             return None
-        try:
-            text = listed.decode("utf-8")
-        except UnicodeDecodeError:
-            return None
-        names.update(name for name in text.split("\0") if name)
+        names.update(found)
     return sorted(names)
 
 

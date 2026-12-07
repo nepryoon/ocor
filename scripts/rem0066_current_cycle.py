@@ -263,6 +263,29 @@ def is_ascending_texts(value: Any) -> TypeGuard[list[str]]:
     return all(value[index] < value[index + 1] for index in range(len(value) - 1))
 
 
+def nul_names(raw: Any) -> list[str] | None:
+    """The names of a list Git separates by NUL, or None when it is not such a list.
+
+    The list is empty, or every name ends with NUL and no name is empty. The
+    names are strict UTF-8. An output without the final NUL may be a list
+    that was cut, and an empty name is no path: neither is read.
+    """
+    if not isinstance(raw, bytes):
+        return None
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return None
+    if not text:
+        return []
+    if not text.endswith("\0"):
+        return None
+    names = text[:-1].split("\0")
+    if any(not name for name in names):
+        return None
+    return names
+
+
 def _refuse_constant(token: str) -> Any:
     raise ValueError(f"constant {token}")
 

@@ -287,14 +287,14 @@ def _change_set(root: Path, base: str, head: str, *selection: str) -> list[str] 
     """Paths that differ between base and head. A rename is a deletion and an addition.
 
     With ``--diff-filter=D`` as the selection, only the paths head does not hold.
+    None when Git gives no list, or a list that does not end with NUL, holds
+    an empty name or is not UTF-8.
     """
     listed = _git(root, "diff", "--name-only", "--no-renames", "-z", *selection, base, head)
     if listed is None:
         return None
-    try:
-        return [name for name in listed.decode("utf-8").split("\0") if name]
-    except UnicodeDecodeError:
-        return None
+    names: list[str] | None = _helper().nul_names(listed)
+    return names
 
 
 def _path(root: Path, document: dict[str, Any], head: str, report: dict[str, Any]) -> set[str]:

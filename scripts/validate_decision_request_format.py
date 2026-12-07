@@ -139,7 +139,8 @@ def _changed_decision_requests(root: Path, merge_base: str, head_sha: str) -> li
             return None
         path_bytes, pos = path_field
         path = _decode(path_bytes)
-        if path is None:
+        # An empty name is no path: the record is not a record of Git.
+        if not path:
             return None
         if status[:1] in {"R", "C"}:
             new_field = _read_field(blob, pos)
@@ -147,7 +148,7 @@ def _changed_decision_requests(root: Path, merge_base: str, head_sha: str) -> li
                 return None
             new_bytes, pos = new_field
             new_path = _decode(new_bytes)
-            if new_path is None:
+            if not new_path:
                 return None
             path = new_path
         if status[:1] in {"A", "M", "R", "C", "T"} and _is_direct_decision_request(path):
