@@ -2024,6 +2024,96 @@ class GitProcessFailureTests(unittest.TestCase):
         self.assertEqual((1, "git_error"), (code, json.loads(output.getvalue())["reason"]))
 
 
+_STATUS_RECORD = re.compile(
+    rb"(?:[AMDTUXB]\x00[^\x00]+\x00|[RC][0-9]{1,3}\x00[^\x00]+\x00[^\x00]+\x00)"
+)
+_REQUESTS = "reports/development/decision_requests/"
+
+
+def name_status_reference(raw: bytes) -> list[str] | None:
+    """The decision requests a ``git diff --name-status -z`` output names, or None.
+
+    Written as one expression for a record: a status and one name, or a
+    rename or copy status and two names, every field followed by NUL and no
+    name empty. Anything else is not the output of Git.
+    """
+    found: set[str] = set()
+    position = 0
+    while position < len(raw):
+        record = _STATUS_RECORD.match(raw, position)
+        if record is None:
+            return None
+        position = record.end()
+        try:
+            fields = [field.decode("utf-8") for field in record.group(0)[:-1].split(b"\0")]
+        except UnicodeDecodeError:
+            return None
+        status, path = fields[0], fields[-1]
+        name = path[len(_REQUESTS):]
+        direct = path.startswith(_REQUESTS) and "/" not in name and name.endswith(".md") and name != ".md"
+        if status[0] in "AMRCT" and direct:
+            found.add(path)
+    return sorted(found)
+
+
+class NameStatusRecordTests(unittest.TestCase):
+    """A record of Git with an empty name is not a record: the format check answers ``git_error``."""
+
+    PIECES = (
+        b"M\0" + _REQUESTS.encode() + b"ONE.md\0",
+        b"A\0" + _REQUESTS.encode() + b"TWO.md\0",
+        b"D\0" + _REQUESTS.encode() + b"GONE.md\0",
+        b"M\0scripts/other.py\0",
+        b"R100\0old.md\0" + _REQUESTS.encode() + b"MOVED.md\0",
+        b"C75\0" + _REQUESTS.encode() + b"ONE.md\0copy.md\0",
+        b"M\0\0",
+        b"A\0\0",
+        b"R100\0x\0\0",
+        b"R100\0\0y\0",
+        b"M\0x",
+        b"\0",
+        b"M\0\xff.md\0",
+        b"Z\0x\0",
+    )
+
+    def _answer(self, module: Any, raw: bytes) -> list[str] | None:
+        with mock.patch.object(module, "_git_bytes", lambda root, args: raw):
+            answer = module._changed_decision_requests(Path("."), "a" * 40, "b" * 40)
+        return None if answer is None else list(answer)
+
+    def test_reader_is_the_reference_on_every_sequence_of_the_records(self) -> None:
+        module = _load(FORMAT, "validate_decision_request_format_records")
+        cases = 0
+        read = 0
+        for size in (1, 2, 3):
+            for chosen in itertools.product(self.PIECES, repeat=size):
+                raw = b"".join(chosen)
+                wanted = name_status_reference(raw)
+                self.assertEqual(wanted, self._answer(module, raw), raw)
+                cases += 1
+                read += wanted is not None
+        # Six pieces are one record. A cut record followed by a lone NUL is one record too:
+        # one more sequence of two pieces and twelve more of three.
+        self.assertEqual((14 + 196 + 2744, 6 + 37 + 228), (cases, read))
+        self.assertEqual([], self._answer(module, b""))
+
+    def test_an_empty_name_is_a_git_error_of_the_command(self) -> None:
+        module = _load(FORMAT, "validate_decision_request_format_empty_name")
+        sha = "a" * 40
+        for raw in (b"M\0\0", b"A\0\0", b"R100\0x\0\0", b"R100\0\0y\0", b"M\0x"):
+            with self.subTest(stdout=raw):
+                self.assertIsNone(self._answer(module, raw))
+                output = io.StringIO()
+                with (
+                    mock.patch.object(module, "_rev_parse", lambda root, rev: sha),
+                    mock.patch.object(module, "_unique_merge_base", lambda root, base, head: sha),
+                    mock.patch.object(module, "_git_bytes", lambda root, args, raw=raw: raw),
+                    contextlib.redirect_stdout(output),
+                ):
+                    code = module.check_diff(Path("."), "BASE", "HEAD")
+                self.assertEqual((1, {"checked": [], "path": "", "reason": "git_error"}), (code, json.loads(output.getvalue())))
+
+
 # --- decision requests: physical lines and the end of the options section -------------------
 
 _GREP_PATTERN = r"^[A-Z]?[0-9]{1,2}\. \*\*"

@@ -3948,7 +3948,7 @@ class PlanPathListTests(unittest.TestCase):
             self.assertEqual(wanted, self.module.listed_paths(root, "HEAD"))
             self.assertEqual(wanted, self.module.listed_paths(root, base[:12]))
             # Oracle: the two lists of Git, read here as bytes.
-            changed = _git(root, "diff", "--name-only", "-z", base, "--").stdout.split(b"\0")
+            changed = _git(root, "diff", "--name-only", "--no-renames", "-z", base, "--").stdout.split(b"\0")
             others = _git(root, "ls-files", "--others", "--exclude-standard", "-z").stdout.split(b"\0")
             self.assertEqual(wanted, sorted({name.decode("utf-8") for name in (*changed, *others) if name}))
             # The reading it replaces: lines of text. It quotes one name and splits another.
@@ -3997,7 +3997,7 @@ class PlanPathListTests(unittest.TestCase):
             self.assertEqual(
                 [
                     ("rev-parse", "--verify", "--quiet", "--end-of-options", "HEAD^{commit}"),
-                    ("diff", "--name-only", "-z", base, "--"),
+                    ("diff", "--name-only", "--no-renames", "-z", base, "--"),
                     ("ls-files", "--others", "--exclude-standard", "-z"),
                 ],
                 started,
@@ -4025,6 +4025,70 @@ class PlanPathListTests(unittest.TestCase):
             with open(os.path.join(os.fsencode(root), b"bad\xff.md"), "wb") as handle:
                 handle.write(b"untracked\n")
             self.assertIsNone(self.module.listed_paths(root, base))
+
+    def test_a_renamed_file_is_its_old_path_and_its_new_path(self) -> None:
+        """The path that left is checked too, whatever Git is told about renames."""
+        body = "".join(f"line {number} of a file long enough to be followed\n" for number in range(40))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            base = _plan_repository(root)
+            (root / "tracked.md").write_text("base\n", encoding="utf-8")
+            (root / "old").mkdir()
+            (root / "old" / "name.md").write_text(body, encoding="utf-8")
+            (root / "kept.md").write_text(body + "kept\n", encoding="utf-8")
+            _git(root, "add", "-A")
+            _git(root, "commit", "-q", "-m", "second base")
+            base = _git(root, "rev-parse", "HEAD").stdout.decode().strip()
+            (root / "new").mkdir()
+            _git(root, "mv", "old/name.md", "new/name.md")
+            wanted = ["new/name.md", "old/name.md"]
+            for renames in ("true", "false", "copies"):
+                with self.subTest(staged=renames):
+                    _git(root, "config", "diff.renames", renames)
+                    self.assertEqual(wanted, self.module.listed_paths(root, base))
+            # The reading it replaces follows the rename and loses the path that left.
+            _git(root, "config", "diff.renames", "true")
+            followed = _git(root, "diff", "--name-only", "-z", base, "--").stdout
+            self.assertEqual(b"new/name.md\0", followed)
+            # The oracle: the status of each path, without rename detection.
+            status = _git(root, "diff", "--name-status", "--no-renames", "-z", base, "--").stdout
+            self.assertEqual(b"A\0new/name.md\0D\0old/name.md\0", status)
+            _git(root, "commit", "-q", "-m", "renamed")
+            for renames in ("true", "false"):
+                with self.subTest(committed=renames):
+                    _git(root, "config", "diff.renames", renames)
+                    self.assertEqual(wanted, self.module.listed_paths(root, base))
+            # A copy is an addition: the path that stays is not listed.
+            (root / "copy.md").write_text(body + "kept\n", encoding="utf-8")
+            _git(root, "config", "diff.renames", "copies")
+            self.assertEqual(["copy.md"], self.module.listed_paths(root, "HEAD"))
+
+    def test_a_list_that_is_cut_or_holds_an_empty_name_is_not_read(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            base = _plan_repository(root)
+            real = self.module._git_stdout
+            refused = (b"manifest", b"one\0two", b"\0", b"\0one\0", b"one\0\0two\0", b"one\0\0", b"one\0two\0\0", b"one\xff\0")
+            read = ((b"", []), (b"one\0", ["one"]), (b"two\0one\0", ["one", "two"]), (b"one\0one\0", ["one"]), (" caf\u00e9 \0".encode(), [" caf\u00e9 "]))
+            for command in ("diff", "ls-files"):
+                for answer in refused:
+
+                    def given(where: Path, *args: str, command: str = command, answer: bytes = answer) -> bytes | None:
+                        if args[0] == command:
+                            return answer
+                        return b"" if args[0] in ("diff", "ls-files") else real(where, *args)
+
+                    with self.subTest(command=command, refused=answer), mock.patch.object(self.module, "_git_stdout", given):
+                        self.assertIsNone(self.module.listed_paths(root, base))
+                for answer, wanted in read:
+
+                    def listed(where: Path, *args: str, command: str = command, answer: bytes = answer) -> bytes | None:
+                        if args[0] == command:
+                            return answer
+                        return b"" if args[0] in ("diff", "ls-files") else real(where, *args)
+
+                    with self.subTest(command=command, read=answer), mock.patch.object(self.module, "_git_stdout", listed):
+                        self.assertEqual(wanted, self.module.listed_paths(root, base))
 
     def test_validator_takes_its_paths_from_the_list_and_fails_without_it(self) -> None:
         import ast

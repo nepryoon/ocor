@@ -12,6 +12,7 @@ from __future__ import annotations
 import ast
 import hashlib
 import importlib.util
+import itertools
 import json
 import os
 import re
@@ -2985,6 +2986,37 @@ class ProducerTests(unittest.TestCase):
             report = module.produce("path", repository.root, head)
         self.assertEqual(("FAIL", ["change set unreadable"]), (report["status"], report["errors"]))
 
+    def test_a_change_set_that_is_cut_or_holds_an_empty_name_is_not_read(self) -> None:
+        module = _load("rem0066_scan_produce_lists_under_test", PRODUCER)
+        repository = self.repository
+        head = repository.head()
+        real = module._git
+        listed = real(repository.root, "diff", "--name-only", "--no-renames", "-z", repository.base, head)
+        assert listed is not None
+        self.assertTrue(listed.endswith(b"\0") and listed.count(b"\0") == 6, listed)
+        answers = {
+            "without the final NUL": listed[:-1],
+            "one more NUL at the end": listed + b"\0",
+            "a NUL at the start": b"\0" + listed,
+            "an empty name in the middle": listed.replace(b"\0", b"\0\0", 1),
+            "a lone NUL": b"\0",
+            "a name without NUL": b"docs/note.md",
+        }
+        for selected in ("the change set", "the removed paths"):
+            for label, answer in answers.items():
+
+                def given(root: Path, *args: str, selected: str = selected, answer: bytes = answer) -> bytes | None:
+                    removed = "--diff-filter=D" in args
+                    if args[:2] == ("diff", "--name-only") and removed == (selected == "the removed paths"):
+                        return answer
+                    return real(root, *args)
+
+                with self.subTest(list=selected, answer=label), mock.patch.object(module, "_git", given):
+                    self.assertIsNone(module._change_set(repository.root, repository.base, head, *(["--diff-filter=D"] if selected == "the removed paths" else [])))
+                    report = module.produce("path", repository.root, head)
+                    self.assertEqual(("FAIL", ["change set unreadable"]), (report["status"], report["errors"]))
+        self.assertEqual("PASS", module.produce("path", repository.root, head)["status"])
+
     def test_reports_are_accepted_by_their_consumers(self) -> None:
         """Producer to consumer: the stdout is the blob the scanner checks."""
         repository = self.repository
@@ -3420,6 +3452,45 @@ def _projection_helper(module: Any, root: Path, parent: str | None = None) -> li
     except (TypeError, ValueError, KeyError, AttributeError, IndexError, OSError, RecursionError) as exc:
         return [f"raised {exc.__class__.__name__}: {exc}"[:160]]
     return sorted(set(failures))
+
+
+def nul_list_reference(raw: bytes) -> list[str] | None:
+    """The names of a NUL-separated list of Git, written as one expression on the bytes.
+
+    Zero or more names, each of one byte or more and each followed by NUL,
+    and nothing else; every name is UTF-8.
+    """
+    if re.fullmatch(rb"(?:[^\x00]+\x00)*", raw) is None:
+        return None
+    try:
+        return [name.decode("utf-8") for name in re.findall(rb"[^\x00]+", raw)]
+    except UnicodeDecodeError:
+        return None
+
+
+class NulListTests(unittest.TestCase):
+    """SELF-CHECK-ORACOLO (2026-11-14): the reader of the lists of Git against one expression."""
+
+    def test_reader_is_the_reference_on_every_sequence_of_the_pieces(self) -> None:
+        helper = _load("rem0066_current_cycle_lists_under_test", HELPER)
+        pieces = (b"", b"\0", b"a", b"a\0", b"dir/b.md\0", "caf\u00e9\0".encode(), b"\xff\0", b" \0", b"\n\0")
+        cases = 0
+        read = 0
+        for size in (1, 2, 3, 4):
+            for chosen in itertools.product(pieces, repeat=size):
+                raw = b"".join(chosen)
+                wanted = nul_list_reference(raw)
+                self.assertEqual(wanted, helper.nul_names(raw), raw)
+                cases += 1
+                read += wanted is not None
+        self.assertEqual(9 + 81 + 729 + 6561, cases)
+        self.assertGreater(read, 0)
+        self.assertGreater(cases - read, 0)
+        self.assertEqual([], helper.nul_names(b""))
+        self.assertEqual(["a", "a"], helper.nul_names(b"a\0a\0"))
+        for other in (None, "a\0", bytearray(b"a\0"), ["a"], 0, True):
+            with self.subTest(other=repr(other)):
+                self.assertIsNone(helper.nul_names(other))
 
 
 class ProjectionTests(unittest.TestCase):
