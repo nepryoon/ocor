@@ -17,6 +17,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -2920,7 +2921,8 @@ UNREADABLE_RECORDS: dict[str, bytes | None] = {
     "two documents": b'{"task_id": "OCOR-DEV-0005"} {"record_id": "X"}',
     "absent file": None,
 }
-NOT_TEXT: tuple[object, ...] = (5, 0, 1.5, True, False, ["PIN-ID"], {"id": "PIN-ID"})
+# Values of another type than text. None is the JSON null of a field that is there.
+NOT_TEXT: tuple[object, ...] = (5, 0, 1.5, True, False, None, ["PIN-ID"], {"id": "PIN-ID"})
 
 
 def _record(ident: object = "OTHER", **fields: object) -> dict[str, object]:
@@ -2981,7 +2983,8 @@ def selection_reference(records: list[dict[str, object] | None]) -> int | None:
     identifiers: list[object] = []
     for record in documents:
         for key in ("record_id", "commit", "supersedes"):
-            if record.get(key) is not None and not isinstance(record[key], str):
+            # A field that is there is a text. Only a field that is not there is absent.
+            if key in record and not isinstance(record[key], str):
                 return None
         if record.get("record_id") == "":
             return None
@@ -3051,7 +3054,7 @@ class StrictSelectionTests(unittest.TestCase):
             _put(pin, _PIN_RECORD)
             _put(other, _record("SUCCESSOR", supersedes=STRICT_PIN))
             self.assertEqual("other.json", _selected(module, [pin, other]))
-            _put(other, _record("SUCCESSOR", supersedes=None))
+            _put(other, _record("SUCCESSOR", supersedes=_ABSENT))
             self.assertEqual("pin.json", _selected(module, [pin, other]))
             cases: list[tuple[str, dict[str, object]]] = []
             for value in (*NOT_TEXT, ""):
@@ -3059,7 +3062,7 @@ class StrictSelectionTests(unittest.TestCase):
                 cases.append((f"commit {value!r}", _record(_ABSENT, record_id=_ABSENT, commit=value)))
             for value in NOT_TEXT:
                 cases.append((f"supersedes {value!r}", _record("SUCCESSOR", supersedes=value)))
-            for value in (*NOT_TEXT, "", None, _ABSENT):
+            for value in (*NOT_TEXT, "", _ABSENT):
                 cases.append((f"created_at of the successor {value!r}", _record("SUCCESSOR", supersedes=STRICT_PIN, created_at=value)))
             for label, record in cases:
                 with self.subTest(second_record=label):
@@ -3067,7 +3070,7 @@ class StrictSelectionTests(unittest.TestCase):
                     self.assertEqual(refused, _selected(module, [pin, other]))
                     self.assertEqual(refused, _selected(module, [other, pin]))
             _put(other, _record("LATERAL", supersedes="ELSEWHERE"))
-            for value in (*NOT_TEXT, "", None, _ABSENT):
+            for value in (*NOT_TEXT, "", _ABSENT):
                 with self.subTest(created_at_of_the_head=repr(value)):
                     _put(pin, _record(STRICT_PIN, created_at=value))
                     self.assertEqual(refused, _selected(module, [pin, other]))
@@ -3078,6 +3081,50 @@ class StrictSelectionTests(unittest.TestCase):
             # The date of a record that does not name the head is not compared.
             _put(other, _record("LATERAL", supersedes="ELSEWHERE", created_at=False))
             self.assertEqual("pin.json", _selected(module, [pin, other]))
+
+    def test_a_field_that_is_null_is_not_an_absent_field(self) -> None:
+        """A null changes neither the identity of a record nor the arcs of the graph."""
+        module = _pinned_module()
+        refused = "error: record field is not text"
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            pin, other = base / "pin.json", base / "other.json"
+            _put(pin, _PIN_RECORD)
+            absent = {
+                "supersedes": _record("LATERAL", supersedes=_ABSENT),
+                "commit": _record("LATERAL", commit=_ABSENT),
+                "record_id": _record(_ABSENT, record_id=_ABSENT, commit="c" * 40),
+            }
+            null = {
+                "supersedes": _record("LATERAL", supersedes=None),
+                "commit": _record("LATERAL", commit=None),
+                "record_id": _record(None, commit="c" * 40),
+            }
+            for key in absent:
+                with self.subTest(absent=key):
+                    _put(other, absent[key])
+                    self.assertEqual("pin.json", _selected(module, [pin, other]))
+                    self.assertEqual("pin.json", _selected(module, [other, pin]))
+                with self.subTest(null=key):
+                    _put(other, null[key])
+                    self.assertEqual(refused, _selected(module, [pin, other]))
+                    self.assertEqual(refused, _selected(module, [other, pin]))
+                    with self.assertRaises(ValueError) as caught:
+                        module.select_most_recent_unfiltered([pin, other])  # type: ignore[attr-defined]
+                    self.assertEqual("record field is not text", str(caught.exception))
+            # The null of the pinned record itself is refused too.
+            _put(other, _record("SUCCESSOR", supersedes=STRICT_PIN))
+            for key in ("supersedes", "commit"):
+                with self.subTest(null_in_the_pinned_record=key):
+                    _put(pin, dict(_PIN_RECORD, **{key: None}))
+                    self.assertEqual(refused, _selected(module, [pin, other]))
+            # A task name that is there and is not a text is refused, never skipped.
+            _put(pin, _PIN_RECORD)
+            for value in (*NOT_TEXT, ""):
+                with self.subTest(task_id=repr(value)):
+                    _put(other, _record("SUCCESSOR", supersedes=STRICT_PIN, task_id=value))
+                    self.assertEqual(refused, _selected(module, [pin, other]))
+                    self.assertEqual(refused, _selected(module, [other, pin]))
 
     def test_two_files_with_one_identifier_stop_the_selection_in_any_order(self) -> None:
         module = _pinned_module()
@@ -3109,10 +3156,10 @@ class StrictSelectionTests(unittest.TestCase):
         """SELF-CHECK-ORACOLO: every pair of records of the classes, in both orders, against the reference."""
         module = _pinned_module()
         dates = {"before": "2026-01-01T00:00:00Z", "after": "2027-01-01T00:00:00Z", "later": "2028-01-01T00:00:00Z", "boolean": False, "absent": _ABSENT}
-        named = {"absent": _ABSENT, "pin": STRICT_PIN, "first": "FIRST", "boolean": True}
+        named = {"absent": _ABSENT, "pin": STRICT_PIN, "first": "FIRST", "boolean": True, "null": None}
         identifiers = {"own": None, "pin": STRICT_PIN, "twin": "TWIN"}
         shapes = list(itertools.product(named, dates, identifiers, (True, False)))
-        self.assertEqual(120, len(shapes))
+        self.assertEqual(150, len(shapes))
         cases = 0
         chosen: dict[str, int] = {"pin.json": 0, "first.json": 0, "second.json": 0, "error": 0}
         mismatches: list[str] = []
@@ -3138,8 +3185,8 @@ class StrictSelectionTests(unittest.TestCase):
                         mismatches.append(f"{one} {two} {order}: {actual} for {wanted}")
                 chosen[wanted] += 1
         self.assertEqual([], mismatches)
-        self.assertEqual(120 * 120 * 2, cases)
-        self.assertEqual(14400, sum(chosen.values()))
+        self.assertEqual(150 * 150 * 2, cases)
+        self.assertEqual(22500, sum(chosen.values()))
         self.assertTrue(all(count > 0 for count in chosen.values()), chosen)
 
     def test_unfiltered_selection_reads_the_same_fields_strictly(self) -> None:
@@ -3198,6 +3245,11 @@ class StrictDriftCommandTests(unittest.TestCase):
             "task that is a list": {"completed_evidence_tasks": [["OCOR-DEV-0005"]]},
             "task with an empty name": {"completed_evidence_tasks": [""]},
             "task that is null": {"completed_evidence_tasks": [None]},
+            "object without the list": {},
+            "object with another key": {"completed_tasks": ["OCOR-DEV-0005"]},
+            "list that is null": {"completed_evidence_tasks": None},
+            "list that is a number": {"completed_evidence_tasks": 0},
+            "list that is false": {"completed_evidence_tasks": False},
         }
         for label, state in states.items():
             with self.subTest(state=label), tempfile.TemporaryDirectory() as tmp:
@@ -3209,6 +3261,19 @@ class StrictDriftCommandTests(unittest.TestCase):
             _drift_tree(base, {"completed_evidence_tasks": []}, {})
             code, payload = _drift_output(base)
             self.assertEqual((0, "PASS", 0), (code, payload["status"], payload["checked_tasks"]))
+        module = _load_validator()
+        with tempfile.TemporaryDirectory() as tmp:
+            state = Path(tmp) / "state.json"
+            for label, content, wanted in (
+                ("empty list", {"completed_evidence_tasks": []}, []),
+                ("one task", {"completed_evidence_tasks": ["OCOR-DEV-0005"]}, ["OCOR-DEV-0005"]),
+                ("no list", {}, None),
+                ("another key", {"completed": []}, None),
+                ("null list", {"completed_evidence_tasks": None}, None),
+            ):
+                with self.subTest(reader=label):
+                    _put(state, content)
+                    self.assertEqual(wanted, module.completed_tasks(state))  # type: ignore[attr-defined]
 
     def test_evidence_file_that_is_not_a_record_is_a_finding(self) -> None:
         content = b"governed evidence input\n"
@@ -3219,6 +3284,15 @@ class StrictDriftCommandTests(unittest.TestCase):
             with self.subTest(record=label), tempfile.TemporaryDirectory() as tmp:
                 base = Path(tmp)
                 _drift_tree(base, {"completed_evidence_tasks": [_TASK]}, {f"G9/{_TASK}.json": good, "G9/stray.json": raw})
+                (base / "a.txt").write_bytes(content)
+                code, payload = _drift_output(base)
+                self.assertEqual((1, "FAIL", 1), (code, payload["status"], payload["checked_tasks"]))
+                self.assertEqual([("", "reports/evidence/G9/stray.json", "evidence record unreadable")], _reasons(payload))
+        for value in (*NOT_TEXT, ""):
+            with self.subTest(task_id_of_another_file=repr(value)), tempfile.TemporaryDirectory() as tmp:
+                base = Path(tmp)
+                stray = {"created_at": "2027-01-01T00:00:00Z", "supersedes": "0" * 40, "task_id": value}
+                _drift_tree(base, {"completed_evidence_tasks": [_TASK]}, {f"G9/{_TASK}.json": good, "G9/stray.json": stray})
                 (base / "a.txt").write_bytes(content)
                 code, payload = _drift_output(base)
                 self.assertEqual((1, "FAIL", 1), (code, payload["status"], payload["checked_tasks"]))
@@ -3363,6 +3437,194 @@ class StrictAssuranceGateTests(unittest.TestCase):
                     with contextlib.redirect_stdout(output):
                         code = module.main(["--root", str(base)])  # type: ignore[attr-defined]
                     self.assertEqual((1, {"error": "assurance base unavailable", "status": "FAIL"}), (code, json.loads(output.getvalue())))
+
+    def test_every_git_command_has_a_limit_of_time(self) -> None:
+        module = _load_validator()
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            _init_repo(base)
+            _point_origin_main(base)
+            note = base / "reports" / "assurance" / "note.json"
+            note.parent.mkdir(parents=True)
+            note.write_text(json.dumps({"note": "clean"}), encoding="utf-8")
+            limits: list[object] = []
+            real = subprocess.run
+
+            def recording(command: list[str], **options: object) -> object:
+                limits.append(options.get("timeout"))
+                return real(command, **options)  # type: ignore[call-overload]
+
+            with mock.patch.object(subprocess, "run", recording):
+                self.assertEqual((None, []), module.assurance_prefix_gate(base))  # type: ignore[attr-defined]
+            # One command resolves the base and one reads the published file.
+            self.assertEqual([120, 120], limits)
+            self.assertEqual(120, module.GIT_TIMEOUT_SECONDS)  # type: ignore[attr-defined]
+            expired = subprocess.TimeoutExpired(["git"], 120)
+            with mock.patch.object(subprocess, "run", side_effect=expired):
+                self.assertEqual(("assurance base unavailable", []), module.assurance_prefix_gate(base))  # type: ignore[attr-defined]
+
+    def test_git_that_does_not_answer_leaves_no_base(self) -> None:
+        """A Git that starts and then says nothing is stopped at the limit."""
+        module = _load_validator()
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp) / "repository"
+            base.mkdir()
+            _init_repo(base)
+            _point_origin_main(base)
+            note = base / "reports" / "assurance" / "note.json"
+            note.parent.mkdir(parents=True)
+            note.write_text(json.dumps({"note": "clean"}), encoding="utf-8")
+            silent = Path(tmp) / "bin"
+            silent.mkdir()
+            fake = silent / "git"
+            fake.write_text("#!/bin/sh\nsleep 4\nexit 0\n", encoding="utf-8")
+            fake.chmod(0o755)
+            started = time.monotonic()
+            with (
+                mock.patch.dict(os.environ, {"PATH": f"{silent}{os.pathsep}{os.environ['PATH']}"}),
+                mock.patch.object(module, "GIT_TIMEOUT_SECONDS", 0.5),
+            ):
+                result = module.assurance_prefix_gate(base)  # type: ignore[attr-defined]
+            elapsed = time.monotonic() - started
+        self.assertEqual(("assurance base unavailable", []), result)
+        self.assertLess(elapsed, 3.0)
+
+
+WALK_TOKENS: tuple[str, ...] = (
+    "/home/example",
+    "text before /tmp/ and after",
+    "/home/",
+    "//tmp//",
+    "/hom",
+    "home/",
+    "/tmp",
+    "tmp/",
+    "/Home/",
+    "\\/home\\/",
+    "/ho\"me/",
+    "clean",
+)
+
+
+def _walk_skeletons(depth: int) -> list[object]:
+    """Every container up to the depth with one hole, written ``...``, as a key or as a value."""
+    found: list[object] = [...]
+    if depth == 0:
+        return found
+    for inner in _walk_skeletons(depth - 1):
+        found.append([inner])
+        found.append(["first", inner])
+        found.append([inner, {"other": 1}])
+        found.append({"value": inner})
+        found.append({"a": "first", "value": inner})
+        found.append({"value": inner, "z": ["last"]})
+        if inner is ...:
+            # The hole as the key of an object, alone and among other members.
+            found.append({...: 1})
+            found.append({"a": "first", ...: ["under the key"]})
+            found.append({...: {"nested": None}, "z": "last"})
+    return found
+
+
+def _walk_fill(skeleton: object, token: str) -> object:
+    if skeleton is ...:
+        return token
+    if isinstance(skeleton, list):
+        return [_walk_fill(item, token) for item in skeleton]
+    if isinstance(skeleton, dict):
+        return {(token if key is ... else key): _walk_fill(value, token) for key, value in skeleton.items()}
+    return skeleton
+
+
+def _walk_reversed(document: object) -> object:
+    """The same document with the members of every container in the opposite order."""
+    if isinstance(document, list):
+        return [_walk_reversed(item) for item in reversed(document)]
+    if isinstance(document, dict):
+        return {key: _walk_reversed(value) for key, value in reversed(list(document.items()))}
+    return document
+
+
+def _text_names_a_workstation(raw: bytes) -> bool:
+    """The oracle: the flat JSON text holds one of the two prefixes.
+
+    The text is written without escapes of ``/`` and of non-ASCII characters,
+    so a string of the document holds a prefix exactly when the text does: a
+    quote always stands between two strings.
+    """
+    return b"/home/" in raw or b"/tmp/" in raw
+
+
+class AssuranceWalkPropertyTests(unittest.TestCase):
+    """SELF-CHECK-ORACOLO (2026-11-14): the visit of every key and value against the flat text."""
+
+    def test_the_walk_finds_a_prefix_exactly_where_the_flat_text_holds_one(self) -> None:
+        module = _load_validator()
+        skeletons = _walk_skeletons(3)
+        cases = 0
+        found = 0
+        for skeleton in skeletons:
+            for token in WALK_TOKENS:
+                document = _walk_fill(skeleton, token)
+                raw = json.dumps(document, ensure_ascii=False).encode("utf-8")
+                decoded = module.strict_json(raw)  # type: ignore[attr-defined]
+                self.assertEqual(document, decoded)
+                wanted = _text_names_a_workstation(raw)
+                self.assertEqual(wanted, module._strings_have_workstation_prefix(decoded), raw)  # type: ignore[attr-defined]
+                # The order of the members and one more container change nothing.
+                turned = _walk_reversed(document)
+                self.assertEqual(wanted, module._strings_have_workstation_prefix(turned), raw)  # type: ignore[attr-defined]
+                self.assertEqual(wanted, module._strings_have_workstation_prefix([[document]]), raw)  # type: ignore[attr-defined]
+                self.assertEqual(wanted, module._strings_have_workstation_prefix({"wrapped": {"again": document}}), raw)  # type: ignore[attr-defined]
+                cases += 1
+                found += wanted
+        self.assertEqual((len(skeletons) * len(WALK_TOKENS), 4 * len(skeletons)), (cases, found))
+        self.assertEqual((388, 4656, 1552), (len(skeletons), cases, found))
+
+    def test_a_string_moved_between_key_and_value_is_still_found(self) -> None:
+        module = _load_validator()
+        pairs = 0
+        for token in WALK_TOKENS:
+            wanted = "/home/" in token or "/tmp/" in token
+            for as_key, as_value in (
+                ({token: "x"}, {"x": token}),
+                ({"a": {token: None}}, {"a": {"k": token}}),
+                ([{token: []}], [{"k": [token]}]),
+                ({"a": [0, {token: {"b": 1}}]}, {"a": [0, {"b": {"c": token}}]}),
+            ):
+                pairs += 1
+                self.assertEqual(wanted, module._strings_have_workstation_prefix(as_key), token)  # type: ignore[attr-defined]
+                self.assertEqual(wanted, module._strings_have_workstation_prefix(as_value), token)  # type: ignore[attr-defined]
+        self.assertEqual(4 * len(WALK_TOKENS), pairs)
+        # A prefix split between two strings is in neither of them.
+        for document in ({"/ho": "me/"}, ["/tm", "p/"], {"/home": "/"}, {"a": {"/": "tmp/"}}):
+            raw = json.dumps(document).encode("utf-8")
+            self.assertFalse(_text_names_a_workstation(raw), raw)
+            self.assertFalse(module._strings_have_workstation_prefix(document), raw)  # type: ignore[attr-defined]
+
+    def test_the_gate_reports_what_the_walk_finds(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            _init_repo(base)
+            _point_origin_main(base)
+            fresh = base / "reports" / "assurance" / "fresh.json"
+            fresh.parent.mkdir(parents=True)
+            module = _load_validator()
+            checked = 0
+            for skeleton in _walk_skeletons(1):
+                for token in ("/home/example", "/tmp", "clean"):
+                    raw = json.dumps(_walk_fill(skeleton, token), ensure_ascii=False).encode("utf-8")
+                    fresh.write_bytes(raw)
+                    error, findings = module.assurance_prefix_gate(base)  # type: ignore[attr-defined]
+                    wanted = (
+                        [("", "reports/assurance/fresh.json", "absolute workstation path in assurance json")]
+                        if _text_names_a_workstation(raw)
+                        else []
+                    )
+                    self.assertIsNone(error)
+                    self.assertEqual(wanted, [(item["task_id"], item["path"], item["reason"]) for item in findings], raw)
+                    checked += 1
+            self.assertEqual(30, checked)
 
 
 # --- the paths the plan validator checks -------------------------------------------------------
