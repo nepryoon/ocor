@@ -58,6 +58,7 @@
     "historical_sha256_before_rem0066_c1_scan_projection_20261206": "0993caecd01bd97d378edab809c145e86179651e6517c2746f3efd0ae2cd645f",
     "historical_sha256_before_rem0066_c1_scan_projection_shelved_20261206": "cc17b9b9b7fcbc120d1c13f825d3b18b4cc3c8daf9e5bd35629e8aa7969cc503",
     "historical_sha256_before_rem0066_cycle1_fourth_qualifying_commit_20261207": "c62eb54c32a198ecd29c03bfd20bac2f362587fd06924d04a52b6749ef2bb205",
+    "historical_sha256_before_rem0066_cycle1_fourth_review_disposition_20261208": "52c35315a4fc73dfe076ea02291a3e35c687d9d95b40d42c80f64bc905206869",
     "historical_sha256_before_rem0066_cycle1_prereview_request_20261206": "69d063f34eca599375e520a18880b11ecbca7f05b7674025c143979c2e990457",
     "historical_sha256_before_rem0066_cycle1_red_green_20261206": "6a94ef87da52995c719ca46cf2b5109a0a77633d5adc3cdfa2e4ca09f61048dd",
     "historical_sha256_before_rem0066_cycle1_route_answer_check_20261207": "1b0ce94327fcc350ff19bdf8b6624f1b1b27240d9669e9299e995431c0683461",
@@ -113,8 +114,8 @@
     "historical_sha256_before_terminal_blocked_confirm_20261204": "96e68007e1a8eff6cf92c8f44c98c474a5d13af55821a66203aa7514ec93a2de",
     "historical_sha256_before_terminal_blocked_confirm_20261206": "16eda2f80fcf7c89f007df11ce6debeb60f5a6c07ea6139c12e1f78c7e2684d2",
     "path": "reports/development/EXECUTION_STATE.json",
-    "sha256": "52c35315a4fc73dfe076ea02291a3e35c687d9d95b40d42c80f64bc905206869",
-    "sha256_before_gate_insertion": "69ef86b27e375b0d334e9373edab8a7865140b554f4ba4b49dcdf3880c264d69"
+    "sha256": "c48f3fcef5a98ddbc5b946075dc3f7da5a9c4cf955d077e2b0befb243bf510e1",
+    "sha256_before_gate_insertion": "863480b44021860634c4cdbdc6341d8e30e9522f0d245a5e596bcc0a63dddeb3"
   },
   "blocking_tasks": [],
   "claims": {
@@ -362,9 +363,41 @@
       "pr": null,
       "status": "CLOSED_WITHOUT_ADOPTED_OPTION",
       "summary": "Chiusa senza opzione adottata. Disposition 8cc0ffc86d5dfba4cc8324ac97c5077fda99542b, sha256 a4e98ba7b99d007f7cc0bc9f0864f80f9d7ccd94ed6bda0929c1eaa42c39f98b. Pubblicazione 18e915b298a6006c589e9241c8891c3b1c9c1ecd, sha256 8ae392b7461f56039c21c8b5dc70e01a1fb2cd803e674d61b3c045485c712ed3, senza pull request. Nessuna opzione applicata. S non e emendato."
+    },
+    {
+      "blocked_scope": "Soltanto P2 (selezione sul grafo), P4 (inventario e riqualifiche) e il profilo delle ricevute per i nuovi incarichi; impediscono la qualifica finale. P3 e P5\u2013P15 sono eseguibili.",
+      "blocked_tasks": [
+        "OCOR-DEV-REM-0066"
+      ],
+      "candidate_branch": "governed/ocor-dev-rem-0066-state-only-ci",
+      "candidate_head_at_publication": "d87a4165bedb5649d7690099e0ae3a2abd80d2c3",
+      "created_at": "2026-12-08T11:37:08Z",
+      "decision_level": "NORMATIVE",
+      "evidence": {
+        "branch": "governed/decision-request-ocor-dev-rem-0066-review-contract-closure",
+        "commit": "9cc13a6f5e6423391e4ff2d9b585498a5f85fb73",
+        "path": "reports/development/decision_requests/OCOR-DEV-REM-0066-REVIEW-CONTRACT-CLOSURE.md",
+        "sha256": "cef6585e1432af9e4e9279e76057e3dfd73d18b2a9ade29b3d42e9baef3e8c02"
+      },
+      "id": "OCOR-DEV-REM-0066-REVIEW-CONTRACT-CLOSURE",
+      "non_blocking": false,
+      "options": [
+        "A1",
+        "A2",
+        "B1",
+        "B2",
+        "C1",
+        "C2"
+      ],
+      "question": "Quali forme del grafo, della riqualifica con supersessione e della verifica delle ricevute deve adottare la stessa unit\u00e0?",
+      "recommendation": "A1, B1, C1",
+      "status": "OPEN_PO_DECISION_REQUIRED",
+      "summary": "Tre quesiti collegati sul protocollo del prossimo qualificante.",
+      "title": "Grafo delle teste, riqualifiche e ricevute della nuova assegnazione",
+      "updated_at": "2026-12-08T11:37:08Z"
     }
   ],
-  "direct_ready_disposition": "OCOR-DEV-REM-0066 e eseguibile nel ciclo assegnato 1 e attende l'esito della revisione preventiva. OCOR-DEV-0060, OCOR-DEV-0062, OCOR-DEV-0063 e OCOR-DEV-0064 restano dopo l'integrazione di OCOR-DEV-REM-0066.",
+  "direct_ready_disposition": "P1 corretto e provato. P3 e P5\u2013P15 eseguibili. P2, P4 e il profilo delle ricevute dipendono dalla richiesta OCOR-DEV-REM-0066-REVIEW-CONTRACT-CLOSURE.",
   "direct_ready_tasks": [],
   "historical_background_activities_remaining_before_rem0066_cycle4_nogo": false,
   "historical_baseline_commit_before_continuita_recheck_20261204": "fae219d63a09109a7e8b2639cdc0c274487de34b",
@@ -4895,14 +4928,15 @@
   "in_progress_unit": {
     "blocked_on": null,
     "branch": "governed/ocor-dev-rem-0066-state-only-ci",
-    "head": "d87a4165bedb5649d7690099e0ae3a2abd80d2c3",
+    "head": "e0846f851dd68af28880787a8a79a961fe0d20f9",
     "historical_blocked_on_before_rem0066_redesign_option2_20261206": "OCOR-DEV-REM-0066-REDESIGN",
     "historical_head_before_rem0066_option2_cell_path_scans_20261206": "1b91a3429b037cec00c45fcead5bf898306454c8",
     "historical_head_before_rem0066_option2_green_migration_20261206": "a63c462c0d7a15294033bc3f96c178805dcdd583",
     "historical_head_before_rem0066_redesign_option2_20261206": "0425b40e57761b2af562f2da1ef9d44fa559009e",
     "id": "OCOR-DEV-REM-0066",
-    "note": "Ciclo assegnato 1 di CICLO-REM-0066 (2026-12-06), iterazione 7. OCOR-DEV-REM-0066-ROUTE-ANSWER-CHECK (2026-12-07) decisa e attuata. Quarto commit qualificante eff7500001d6181f363ab12a9206cb2ced601d2a, gate pre-campagna PASS, revisione preventiva OCOR-DEV-REM-0066-eff7500001d6-pre richiesta.",
-    "phase": "REM0066_ASSIGNED_CYCLE1_FOURTH_PREREVIEW_REQUESTED",
+    "note": "P1 corretto e provato. P3 e P5\u2013P15 eseguibili. P2, P4 e il profilo delle ricevute dipendono dalla richiesta OCOR-DEV-REM-0066-REVIEW-CONTRACT-CLOSURE.",
+    "partial_block": "OCOR-DEV-REM-0066-REVIEW-CONTRACT-CLOSURE",
+    "phase": "REM0066_ASSIGNED_CYCLE1_FOURTH_REVIEW_P1_REPAIRED",
     "repair_cycle_6": "CLOSED_BY_REM-0066-RITORNO-AL-PROGETTO (2026-12-05)",
     "request_id": "OCOR-DEV-REM-0066-eff7500001d6-pre",
     "status": "IN_PROGRESS",
@@ -5068,11 +5102,11 @@
       "summary": "14 PASS, 0 FAIL, 0 NOT_EXECUTED"
     }
   },
-  "minimal_unblock_action": "Nessuna: non c'e un blocco. Il loop avvia il revisore preventivo; l'unita riprende dopo l'esito.",
-  "next_executable_action": "Ciclo assegnato 1 di CICLO-REM-0066 (2026-12-06) per OCOR-DEV-REM-0066: implementatore Claude Code, claude-fable-5-2, effort xhigh, Anthropic. OCOR-DEV-REM-0066-QUALIFYING-PROTOCOL (2026-12-06) e in attuazione. La revisione preventiva OCOR-DEV-REM-0066-26583d492fe9-pre del terzo commit qualificante 26583d492fe95748179dab10e6e2968cce304f22 ha dato 12 finding bloccanti e 2 consultivi: tutti corretti sul branch governed/ocor-dev-rem-0066-state-only-ci, uno secondo l'opzione 1 di OCOR-DEV-REM-0066-ROUTE-ANSWER-CHECK (2026-12-07), decisa per conto del PO, modello gpt-6.2-astra, effort ultra. Nessuna richiesta di decisione e aperta. Il commit qualificante e ora eff7500001d6181f363ab12a9206cb2ced601d2a, il quarto del ciclo. Lo seguono due citazioni di soli dati di ciclo: 4fa022c86d3c77c7882ac80a4e222360c2b395a6 (rilegatura e le due scansioni) e d87a4165bedb5649d7690099e0ae3a2abd80d2c3 (raw del gate pre-campagna, sha256 7cd9f8650701f28e1f4500db7752d138c077289b664bbaefdb492926f28cb480), che e l'HEAD pubblicato. La richiesta di revisione preventiva OCOR-DEV-REM-0066-eff7500001d6-pre e scritta: head_sha eff7500001d6181f363ab12a9206cb2ced601d2a, base_sha c69e6a49ebcb324cc833ee0ef8b631127366dbd6. Il revisore lo avvia il loop. La prossima azione e riprendere OCOR-DEV-REM-0066 dopo la revisione preventiva OCOR-DEV-REM-0066-eff7500001d6-pre: leggere l'esito, controllarne lo sha256 e head_sha, valutare ogni finding. Un finding bloccante si corregge con RED e GREEN oppure si contesta con una prova riproducibile; se tocca la norma o una decisione vigente si apre una sola richiesta. Se la correzione cambia un file diverso dai dati di ciclo nasce un commit qualificante nuovo: nuova fonte se servono righe, nuove scansioni, nuovo gate e nuova revisione per quel commit. Senza cambi al commit qualificante: citazione della revisione con la ricevuta (review: reviewed_head, outcome_sha256, receipt_sha256), primo momento dello scanner dei ruoli, che deve uscire 2 con missing uguale a full_campaign e distinct_check, con o senza route_proofs; prove di route con due pull request in bozza verso una base di prova, che e il commit qualificante piu un commit con le tre righe dei trigger e la riga del guard che nomina il ramo di prova; i job devono mostrare la route; prova dell'allowlist sull'albero dell'evidenza; campagna a quattro corsie e controllo distinto sul commit qualificante, ciascuno con la propria citazione e i 21 allegati; secondo momento dei ruoli e sua citazione; controllo del perimetro; richiesta di verifica. Dopo il commit qualificante cambiano soltanto il manifesto, l'archivio e i blob citati. Se origin/main riceve un cambiamento che non e di solo stato prima della richiesta di verifica, serve un nuovo import. Dopo un NO_GO non si apre una richiesta sul numero dei cicli. Non si apre un repair_cycle 7. Non si avvia OCOR-DEV-REM-0060. vf004_schema_conformance resta NOT_CORRECTED e non e PASS. Suite completa e campagna: NOT_EXECUTED. Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
-  "next_task": "Esito della revisione preventiva, citazione della revisione, primo momento dei ruoli, prove di route, campagna e controllo distinto. Non si apre la pull request del candidato prima di GO_FOR_EVIDENCE_SEAL.",
-  "open_decision_request": null,
-  "phase": "REM0066_ASSIGNED_CYCLE1_FOURTH_PREREVIEW_REQUESTED",
+  "minimal_unblock_action": "Proseguire P3; per P2, P4 e ricevute serve la disposition della richiesta.",
+  "next_executable_action": "Riprendere OCOR-DEV-REM-0066 da e0846f851dd68af28880787a8a79a961fe0d20f9 sul branch governed/ocor-dev-rem-0066-state-only-ci. Per P3 scrivere il RED con la prima enumerazione parziale e la successiva leggibile, quindi conservare il primo errore nella decisione del gate e provare positivo e negativo. Leggere la disposition di OCOR-DEV-REM-0066-REVIEW-CONTRACT-CLOSURE se pubblicata prima di intervenire su P2, P4 o ricevute.",
+  "next_task": "OCOR-DEV-REM-0066 P3",
+  "open_decision_request": "OCOR-DEV-REM-0066-REVIEW-CONTRACT-CLOSURE",
+  "phase": "REM0066_ASSIGNED_CYCLE1_FOURTH_REVIEW_P1_REPAIRED",
   "preamble_recheck": {
     "bytes": 782889,
     "checked_request": "OCOR-DEV-REM-0066-ROUTE-ANSWER-CHECK",
@@ -5093,8 +5127,8 @@
     "sha256": "016ae989977d0db75aad4fb8696944fa03cabfe4b8cf0785b76d661013249805"
   },
   "previous_status": "TERMINAL_BLOCKED",
-  "reason": "Non e uno stato terminale. Nessuna richiesta di decisione aperta: OCOR-DEV-REM-0066-ROUTE-ANSWER-CHECK (2026-12-07) e decisa e attuata. OCOR-DEV-REM-0066 e nel ciclo assegnato 1: i finding della revisione preventiva OCOR-DEV-REM-0066-26583d492fe9-pre sono corretti, il quarto commit qualificante e gated e la revisione preventiva OCOR-DEV-REM-0066-eff7500001d6-pre e richiesta.",
-  "recorded_at": "2026-12-07T09:01:58Z",
+  "reason": "Soltanto P2 (selezione sul grafo), P4 (inventario e riqualifiche) e il profilo delle ricevute per i nuovi incarichi; impediscono la qualifica finale. P3 e P5\u2013P15 sono eseguibili.",
+  "recorded_at": "2026-12-08T11:37:08Z",
   "remaining_backlog_tasks": 9,
   "resolution": "NOT_TERMINAL",
   "schema_version": "1.0",
@@ -5112,7 +5146,7 @@
     "OCOR-DEV-0069"
   ],
   "terminal_state": "NOT_TERMINAL",
-  "updated_at": "2026-12-07T09:01:58Z",
+  "updated_at": "2026-12-08T11:37:08Z",
   "verify_request_id": null,
   "worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-rem0066-cycle1-fourth-qualifying-commit-20261207"
 }

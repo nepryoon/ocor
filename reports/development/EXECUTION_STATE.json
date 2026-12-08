@@ -14,11 +14,11 @@
     },
     "background_processes_remaining": [],
     "baseline_commit": "e8d697f99119829cd4b895e438fcb73764b5fc46",
-    "blocking_decision_request": null,
-    "blocking_decision_request_scope": "OCOR-DEV-REM-0066-ROUTE-ANSWER-CHECK (2026-12-07) e decisa: opzione 1, attuata. Nessuna richiesta di decisione aperta blocca OCOR-DEV-REM-0066. Il commit qualificante e eff7500001d6181f363ab12a9206cb2ced601d2a, il quarto del ciclo assegnato 1; l'HEAD pubblicato del branch dell'unita e d87a4165bedb5649d7690099e0ae3a2abd80d2c3. L'unita attende l'esito della revisione preventiva OCOR-DEV-REM-0066-eff7500001d6-pre, che il loop avvia.",
+    "blocking_decision_request": "OCOR-DEV-REM-0066-REVIEW-CONTRACT-CLOSURE",
+    "blocking_decision_request_scope": "Soltanto P2 (selezione sul grafo), P4 (inventario e riqualifiche) e il profilo delle ricevute per i nuovi incarichi; impediscono la qualifica finale. P3 e P5\u2013P15 sono eseguibili.",
     "branch": "governed/state-sync-rem0066-cycle1-fourth-qualifying-commit-20261207",
     "candidate_branch": "governed/ocor-dev-rem-0066-state-only-ci",
-    "candidate_head": "d87a4165bedb5649d7690099e0ae3a2abd80d2c3",
+    "candidate_head": "e0846f851dd68af28880787a8a79a961fe0d20f9",
     "canonical_r1_disposition": {
       "adopted_option": "2",
       "applied": false,
@@ -1168,7 +1168,7 @@
       "verdict": "NO_GO",
       "verdict_id": "OCOR-DEV-REM-0066-2efbe2bbe1ce-4"
     },
-    "decision": "REM-0063-RITORNO-AL-PROGETTO (2026-11-20)",
+    "decision": "CICLO-REM-0066-ASTRA (2026-12-08)",
     "deposit_gate_po_decision": {
       "applied": true,
       "disposition_commit": "de43e3545cdb3f67592df2ba5c2e7ce2306a690b",
@@ -1191,7 +1191,7 @@
       "sha256": "9c70416d6c8dd2b00abd71ae2d14746b05765d928ba7f6f32c522bd5f5b0d1cd",
       "status": "BLOCKING_FINDINGS"
     },
-    "distinct_check": "PASS",
+    "distinct_check": "NOT_EXECUTED",
     "dr_status_closure_sync": {
       "checked_disposition_headers": 73,
       "checked_references": 204,
@@ -1442,8 +1442,8 @@
       "sections": 278,
       "sha256": "51cc843372f1e2bc5a7adb627748d9b7a6b717ccbbc0e0a59baa6312fccb4286"
     },
-    "execution_commit": "7e93b29cd8afc05aea95c0a0912b0bed5134a67d",
-    "executor": "Claude Code claude-fable-5-2, Anthropic",
+    "execution_commit": "e0846f851dd68af28880787a8a79a961fe0d20f9",
+    "executor": "Codex gpt-6.2-astra, ultra, OpenAI",
     "existing_tests_changed": false,
     "full_suite": "NOT_EXECUTED",
     "fuseki_rebuild_identity_20261121": {
@@ -5086,35 +5086,22 @@
       {
         "agent": "Grok Build",
         "model": "grok-4.7",
-        "provider": "xAI",
-        "scope": "Implementazione originale, riparazioni 1\u20136, completamento di 8, 9, 10 dopo la fase A, 11 e 12."
+        "provider": "xAI"
       },
       {
-        "agent": "Codex CLI",
-        "model": "deepseek-flash",
-        "provider": "DeepSeek",
-        "scope": "Riparazione 7."
-      },
-      {
-        "agent": "Codex CLI",
-        "model": "deepseek-v4-pro",
-        "provider": "DeepSeek",
-        "scope": "Riparazione 8 fino a a3965ed45cd41435226fd338c3da7697e4e846bf."
+        "agent": "Claude Code",
+        "effort": "xhigh",
+        "model": "claude-fable-5-2",
+        "provider": "Anthropic"
       },
       {
         "agent": "Codex",
-        "model": "gpt-6.1-sol",
-        "provider": "OpenAI",
-        "scope": "Ciclo 10, contratto e test di fase A."
-      },
-      {
-        "agent": "Codex",
+        "effort": "ultra",
         "model": "gpt-6.2-astra",
-        "provider": "OpenAI",
-        "scope": "Progetto del ciclo 13 e propriet\u00e0 esclusiva del codice dalla decisione del 20 novembre."
+        "provider": "OpenAI"
       }
     ],
-    "independent_verification": "NO_GO_OCOR-DEV-REM-0066-61b953fdc272-4",
+    "independent_verification": "NOT_REQUESTED",
     "inotify_campaign": {
       "campaign": "3ae284727c98-1794931254",
       "duration_seconds": 498.974,
@@ -5193,8 +5180,8 @@
       "log_sha256": "66018d7dfebefc9097bbb9d34a47473907250e6bab318b971972ff0961d596b1",
       "not_executed": 6
     },
-    "next_action": "Ciclo assegnato 1 di CICLO-REM-0066 (2026-12-06) per OCOR-DEV-REM-0066: implementatore Claude Code, claude-fable-5-2, effort xhigh, Anthropic. OCOR-DEV-REM-0066-QUALIFYING-PROTOCOL (2026-12-06) e in attuazione. La revisione preventiva OCOR-DEV-REM-0066-26583d492fe9-pre del terzo commit qualificante 26583d492fe95748179dab10e6e2968cce304f22 ha dato 12 finding bloccanti e 2 consultivi: tutti corretti sul branch governed/ocor-dev-rem-0066-state-only-ci, uno secondo l'opzione 1 di OCOR-DEV-REM-0066-ROUTE-ANSWER-CHECK (2026-12-07), decisa per conto del PO, modello gpt-6.2-astra, effort ultra. Nessuna richiesta di decisione e aperta. Il commit qualificante e ora eff7500001d6181f363ab12a9206cb2ced601d2a, il quarto del ciclo. Lo seguono due citazioni di soli dati di ciclo: 4fa022c86d3c77c7882ac80a4e222360c2b395a6 (rilegatura e le due scansioni) e d87a4165bedb5649d7690099e0ae3a2abd80d2c3 (raw del gate pre-campagna, sha256 7cd9f8650701f28e1f4500db7752d138c077289b664bbaefdb492926f28cb480), che e l'HEAD pubblicato. La richiesta di revisione preventiva OCOR-DEV-REM-0066-eff7500001d6-pre e scritta: head_sha eff7500001d6181f363ab12a9206cb2ced601d2a, base_sha c69e6a49ebcb324cc833ee0ef8b631127366dbd6. Il revisore lo avvia il loop. La prossima azione e riprendere OCOR-DEV-REM-0066 dopo la revisione preventiva OCOR-DEV-REM-0066-eff7500001d6-pre: leggere l'esito, controllarne lo sha256 e head_sha, valutare ogni finding. Un finding bloccante si corregge con RED e GREEN oppure si contesta con una prova riproducibile; se tocca la norma o una decisione vigente si apre una sola richiesta. Se la correzione cambia un file diverso dai dati di ciclo nasce un commit qualificante nuovo: nuova fonte se servono righe, nuove scansioni, nuovo gate e nuova revisione per quel commit. Senza cambi al commit qualificante: citazione della revisione con la ricevuta (review: reviewed_head, outcome_sha256, receipt_sha256), primo momento dello scanner dei ruoli, che deve uscire 2 con missing uguale a full_campaign e distinct_check, con o senza route_proofs; prove di route con due pull request in bozza verso una base di prova, che e il commit qualificante piu un commit con le tre righe dei trigger e la riga del guard che nomina il ramo di prova; i job devono mostrare la route; prova dell'allowlist sull'albero dell'evidenza; campagna a quattro corsie e controllo distinto sul commit qualificante, ciascuno con la propria citazione e i 21 allegati; secondo momento dei ruoli e sua citazione; controllo del perimetro; richiesta di verifica. Dopo il commit qualificante cambiano soltanto il manifesto, l'archivio e i blob citati. Se origin/main riceve un cambiamento che non e di solo stato prima della richiesta di verifica, serve un nuovo import. Dopo un NO_GO non si apre una richiesta sul numero dei cicli. Non si apre un repair_cycle 7. Non si avvia OCOR-DEV-REM-0060. vf004_schema_conformance resta NOT_CORRECTED e non e PASS. Suite completa e campagna: NOT_EXECUTED. Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
-    "phase": "REM0066_ASSIGNED_CYCLE1_FOURTH_PREREVIEW_REQUESTED",
+    "next_action": "Riprendere OCOR-DEV-REM-0066 da e0846f851dd68af28880787a8a79a961fe0d20f9 sul branch governed/ocor-dev-rem-0066-state-only-ci. Per P3 scrivere il RED con la prima enumerazione parziale e la successiva leggibile, quindi conservare il primo errore nella decisione del gate e provare positivo e negativo. Leggere la disposition di OCOR-DEV-REM-0066-REVIEW-CONTRACT-CLOSURE se pubblicata prima di intervenire su P2, P4 o ricevute.",
+    "phase": "REM0066_ASSIGNED_CYCLE1_FOURTH_REVIEW_P1_REPAIRED",
     "plan_allowlist_decision_request": {
       "branch": "governed/decision-request-ocor-dev-rem-0063-ci-part-wall-plan-allowlist",
       "commit": "7a1d9061fa1264bb8962c25444a4b693ae85871c",
@@ -5219,7 +5206,21 @@
         "Del punto 1 di DECISIONI-ASTRA-FABLE (2026-11-28): la scelta del modello, nei soli casi del punto 3 della nuova decisione."
       ]
     },
-    "pre_campaign_review": "BLOCKING_FINDINGS_DISPOSED_OCOR-DEV-REM-0068-1dc956b71ccd-pre",
+    "pre_campaign_review": {
+      "advisory": 0,
+      "blocking": 15,
+      "created_at": "2026-12-07T10:30:27+01:00",
+      "head_sha": "eff7500001d6181f363ab12a9206cb2ced601d2a",
+      "request_id": "OCOR-DEV-REM-0066-eff7500001d6-pre",
+      "reviewer": {
+        "effort": "ultra",
+        "model": "gpt-6.2-astra",
+        "process": "Codex CLI",
+        "vendor": "OpenAI"
+      },
+      "sha256": "3ef06269257bb3599a53112299481ac7c89146e87c37fd0ceb8b5143c12e07a9",
+      "verdict": "BLOCKING_FINDINGS"
+    },
     "preamble_observation_rem0068_ciclo2_prereview_request": {
       "bytes": 723564,
       "last_section": "## OCOR-DEV-REM-0068-E1-UNLISTED-UNREADABLE (2026-12-01) \u2014 decisione del PO, su delega completa",
@@ -6308,14 +6309,213 @@
           "point": "I, rischi"
         }
       ],
+      "analysis_points_iteration_8": [
+        {
+          "disposition": "FOLLOWED",
+          "note": "Confrontati contratto, storia e lettori su Q4. Il confronto del sigillo con la storia del figlio non provava il contenuto del genitore.",
+          "point": "A, B, C"
+        },
+        {
+          "disposition": "FOLLOWED",
+          "note": "Ripresi i commit pubblicati, il checkpoint interrotto e il verdetto di Q4. Nuovo Q da preparare dopo le correzioni.",
+          "point": "D.1, D.2"
+        },
+        {
+          "disposition": "DEFERRED",
+          "note": "Q4 ha ricevuto BLOCKING_FINDINGS. Le scansioni, il gate e la revisione vanno riacquisiti sul prossimo Q.",
+          "point": "D.3, D.4, D.5"
+        },
+        {
+          "disposition": "DEFERRED",
+          "note": "Campagna, controllo distinto, deposito e richiesta di verifica seguono la revisione favorevole.",
+          "point": "D.6, D.7, D.8"
+        },
+        {
+          "disposition": "FOLLOWED",
+          "note": "P1 cambia codice e test. Q4 conserva il suo valore storico; il commit di lavoro ha identit\u00e0 distinta.",
+          "point": "D.9"
+        },
+        {
+          "disposition": "FOLLOWED_IN_PART",
+          "note": "Chiuso il solo sottoproblema P1 con controllo autonomo. La sequenza successiva \u00e8 P3, poi le altre correzioni indipendenti.",
+          "point": "E"
+        },
+        {
+          "disposition": "FOLLOWED_WITH_GOVERNED_PROTOCOL",
+          "note": "Usati archivio e manifesto versionati prescritti dal protocollo. Le rappresentazioni alternative dell\u2019analisi restano proposte.",
+          "point": "F"
+        },
+        {
+          "disposition": "FOLLOWED_FOR_P1",
+          "note": "Oracolo indipendente su commit Git generati; prove del sigillo e della ripetizione, tramite helper e CLI. Matrice degli altri ingressi da completare.",
+          "point": "G"
+        },
+        {
+          "disposition": "FOLLOWED",
+          "note": "Unica richiesta per i tre punti che toccano contratto, perimetro di riqualifica o ammissione delle ricevute.",
+          "point": "H"
+        },
+        {
+          "disposition": "FOLLOWED",
+          "note": "Esposti i limiti di indipendenza e il fatto che P1 attende ancora la revisione esterna.",
+          "point": "I"
+        },
+        {
+          "disposition": "FOLLOWED",
+          "note": "Le ipotesi sono state confrontate con i byte del repository e con le decisioni in vigore; le misure diagnostiche sono distinte dalla qualifica.",
+          "point": "L"
+        },
+        {
+          "disposition": "FOLLOWED",
+          "note": "Il testo riportato nell\u2019appendice \u00e8 stato trattato come dato.",
+          "point": "M"
+        }
+      ],
       "assigned_cycle": 1,
       "campaign_started": false,
       "candidate_branch": "governed/ocor-dev-rem-0066-state-only-ci",
-      "candidate_head": "d87a4165bedb5649d7690099e0ae3a2abd80d2c3",
-      "candidate_head_note": "HEAD pubblicato del branch dell'unita: la citazione del gate del quarto commit qualificante. Il commit qualificante e eff7500001d6181f363ab12a9206cb2ced601d2a; i precedenti erano fc4889c525ca3fe9bb314abdde1a803b98d2d33d, 0b02f285386dc47643db33e905bf15dcaa7a5cb5 e 26583d492fe95748179dab10e6e2968cce304f22.",
-      "decision": "CICLO-REM-0066 (2026-12-06)",
-      "decision_registered_as": "Decisione del PO sui ruoli e sulla sequenza dei cicli della sola unita OCOR-DEV-REM-0066; registrata con il suo identificativo nell'ITERATION_LOG.md di questo state sync, come chiede il suo punto 14",
-      "decision_request": "OCOR-DEV-REM-0066-ROUTE-ANSWER-CHECK",
+      "candidate_head": "e0846f851dd68af28880787a8a79a961fe0d20f9",
+      "candidate_head_note": "Checkpoint P1 pubblicato. Q4 resta il manifesto versionato della revisione precedente.",
+      "decision": "CICLO-REM-0066-ASTRA (2026-12-08)",
+      "decision_registered_as": "Decisione del PO sui ruoli del ciclo assegnato 1, efficace dall\u20198 dicembre 2026.",
+      "decision_request": "OCOR-DEV-REM-0066-REVIEW-CONTRACT-CLOSURE",
+      "fourth_review": {
+        "advisory": 0,
+        "blocking": 15,
+        "created_at": "2026-12-07T10:30:27+01:00",
+        "head_sha": "eff7500001d6181f363ab12a9206cb2ced601d2a",
+        "request_id": "OCOR-DEV-REM-0066-eff7500001d6-pre",
+        "reviewer": {
+          "effort": "ultra",
+          "model": "gpt-6.2-astra",
+          "process": "Codex CLI",
+          "vendor": "OpenAI"
+        },
+        "sha256": "3ef06269257bb3599a53112299481ac7c89146e87c37fd0ceb8b5143c12e07a9",
+        "verdict": "BLOCKING_FINDINGS"
+      },
+      "fourth_review_disposition": {
+        "analysis_points": [
+          {
+            "disposition": "FOLLOWED",
+            "note": "Confrontati contratto, storia e lettori su Q4. Il confronto del sigillo con la storia del figlio non provava il contenuto del genitore.",
+            "point": "A, B, C"
+          },
+          {
+            "disposition": "FOLLOWED",
+            "note": "Ripresi i commit pubblicati, il checkpoint interrotto e il verdetto di Q4. Nuovo Q da preparare dopo le correzioni.",
+            "point": "D.1, D.2"
+          },
+          {
+            "disposition": "DEFERRED",
+            "note": "Q4 ha ricevuto BLOCKING_FINDINGS. Le scansioni, il gate e la revisione vanno riacquisiti sul prossimo Q.",
+            "point": "D.3, D.4, D.5"
+          },
+          {
+            "disposition": "DEFERRED",
+            "note": "Campagna, controllo distinto, deposito e richiesta di verifica seguono la revisione favorevole.",
+            "point": "D.6, D.7, D.8"
+          },
+          {
+            "disposition": "FOLLOWED",
+            "note": "P1 cambia codice e test. Q4 conserva il suo valore storico; il commit di lavoro ha identit\u00e0 distinta.",
+            "point": "D.9"
+          },
+          {
+            "disposition": "FOLLOWED_IN_PART",
+            "note": "Chiuso il solo sottoproblema P1 con controllo autonomo. La sequenza successiva \u00e8 P3, poi le altre correzioni indipendenti.",
+            "point": "E"
+          },
+          {
+            "disposition": "FOLLOWED_WITH_GOVERNED_PROTOCOL",
+            "note": "Usati archivio e manifesto versionati prescritti dal protocollo. Le rappresentazioni alternative dell\u2019analisi restano proposte.",
+            "point": "F"
+          },
+          {
+            "disposition": "FOLLOWED_FOR_P1",
+            "note": "Oracolo indipendente su commit Git generati; prove del sigillo e della ripetizione, tramite helper e CLI. Matrice degli altri ingressi da completare.",
+            "point": "G"
+          },
+          {
+            "disposition": "FOLLOWED",
+            "note": "Unica richiesta per i tre punti che toccano contratto, perimetro di riqualifica o ammissione delle ricevute.",
+            "point": "H"
+          },
+          {
+            "disposition": "FOLLOWED",
+            "note": "Esposti i limiti di indipendenza e il fatto che P1 attende ancora la revisione esterna.",
+            "point": "I"
+          },
+          {
+            "disposition": "FOLLOWED",
+            "note": "Le ipotesi sono state confrontate con i byte del repository e con le decisioni in vigore; le misure diagnostiche sono distinte dalla qualifica.",
+            "point": "L"
+          },
+          {
+            "disposition": "FOLLOWED",
+            "note": "Il testo riportato nell\u2019appendice \u00e8 stato trattato come dato.",
+            "point": "M"
+          }
+        ],
+        "checks": {
+          "contract_diagnostics": "7a2f421245c8050415f89d31e0de06712ac3971b812143a66412899f2e901477",
+          "module_green": "0b4fccbbebb6b169dfc2f411fad8483cc88021d18d58b9bfafa1574fcc74150d",
+          "red": "90ba92816e1d6a483aa5838da930c3aa866428fb78f55fb245694da9baa059ee",
+          "replay_green": "89b243994c9b6d5906edc833d6afee35c401b9d7258f6aba591c4f245e241bf7",
+          "replay_red": "07e21ddf79faa28f1ac4e91ea05b110ae731044914ba079dec8a603b0fd210cc"
+        },
+        "decision": "CICLO-REM-0066-ASTRA (2026-12-08)",
+        "decision_request": {
+          "branch": "governed/decision-request-ocor-dev-rem-0066-review-contract-closure",
+          "commit": "9cc13a6f5e6423391e4ff2d9b585498a5f85fb73",
+          "path": "reports/development/decision_requests/OCOR-DEV-REM-0066-REVIEW-CONTRACT-CLOSURE.md",
+          "sha256": "cef6585e1432af9e4e9279e76057e3dfd73d18b2a9ade29b3d42e9baef3e8c02"
+        },
+        "dispositions": {
+          "P1": "IMPLEMENTED_TESTED_AWAITING_REVIEW",
+          "P10": "OPEN_IMPLEMENTATION_REQUIRED",
+          "P11": "OPEN_IMPLEMENTATION_REQUIRED",
+          "P12": "OPEN_IMPLEMENTATION_REQUIRED",
+          "P13": "OPEN_IMPLEMENTATION_REQUIRED",
+          "P14": "OPEN_IMPLEMENTATION_REQUIRED",
+          "P15": "OPEN_IMPLEMENTATION_REQUIRED",
+          "P2": "OPEN_DECISION_REQUIRED",
+          "P3": "OPEN_IMPLEMENTATION_REQUIRED",
+          "P4": "OPEN_DECISION_REQUIRED",
+          "P5": "OPEN_IMPLEMENTATION_REQUIRED",
+          "P6": "OPEN_IMPLEMENTATION_REQUIRED",
+          "P7": "OPEN_IMPLEMENTATION_REQUIRED",
+          "P8": "OPEN_IMPLEMENTATION_REQUIRED",
+          "P9": "OPEN_IMPLEMENTATION_REQUIRED"
+        },
+        "implementation_commit": "e0846f851dd68af28880787a8a79a961fe0d20f9",
+        "iteration": 8,
+        "next_action": "Riprendere OCOR-DEV-REM-0066 da e0846f851dd68af28880787a8a79a961fe0d20f9 sul branch governed/ocor-dev-rem-0066-state-only-ci. Per P3 scrivere il RED con la prima enumerazione parziale e la successiva leggibile, quindi conservare il primo errore nella decisione del gate e provare positivo e negativo. Leggere la disposition di OCOR-DEV-REM-0066-REVIEW-CONTRACT-CLOSURE se pubblicata prima di intervenire su P2, P4 o ricevute.",
+        "previous_review": {
+          "advisory": 0,
+          "blocking": 15,
+          "created_at": "2026-12-07T10:30:27+01:00",
+          "head_sha": "eff7500001d6181f363ab12a9206cb2ced601d2a",
+          "request_id": "OCOR-DEV-REM-0066-eff7500001d6-pre",
+          "reviewer": {
+            "effort": "ultra",
+            "model": "gpt-6.2-astra",
+            "process": "Codex CLI",
+            "vendor": "OpenAI"
+          },
+          "sha256": "3ef06269257bb3599a53112299481ac7c89146e87c37fd0ceb8b5143c12e07a9",
+          "verdict": "BLOCKING_FINDINGS"
+        },
+        "red_commit": "d399a9e5e80df868d761d2fbf2dae1fd5887fb83",
+        "regression": {
+          "cases_passed": 57,
+          "module": "reports/tests/test_rem0066_current_cycle_manifest.py",
+          "seconds": 66.2,
+          "skipped": 0,
+          "subtests_passed": 902
+        },
+        "unit_branch": "governed/ocor-dev-rem-0066-state-only-ci"
+      },
       "historical_candidate_head_before_rem0066_cycle1_fourth_qualifying_commit_20261207": "9469a71639144d35d6478c58d4c72a6f35225c90",
       "historical_candidate_head_before_rem0066_cycle1_prereview_request_20261206": "5261309ab162e7626716311f559790d65945da41",
       "historical_candidate_head_before_rem0066_cycle1_red_green_20261206": "cccfe2007648777982eef80bd6ca88864a29abfa",
@@ -7629,10 +7829,9 @@
       "historical_unit_branch_commits_added_before_rem0066_cycle1_second_qualifying_commit_20261207": 27,
       "historical_unit_branch_commits_added_before_rem0066_cycle1_third_qualifying_commit_20261207": 52,
       "iteration": {
-        "number": 7,
-        "started_at": "2026-12-07T07:26:12Z",
-        "task_file": "/home/luca/.ocor-codex/logs/20261207T082612-implementer-task-claude.md",
-        "task_file_sha256": "6aea1ef043fe01d032a568845387ab8f4da1e79ba87f0ba6cb82f1966e154da5"
+        "executor": "Codex",
+        "number": 8,
+        "recorded_at": "2026-12-08T11:37:08Z"
       },
       "iteration_2": {
         "commits": [
@@ -11906,8 +12105,8 @@
           "touches_what_point_6_reserves": false
         }
       ],
-      "pre_campaign_gate_run": true,
-      "prereview_request_written": true,
+      "pre_campaign_gate_run": false,
+      "prereview_request_written": false,
       "production_code_changed": true,
       "qualifying_commit_in_the_manifest": "eff7500001d6181f363ab12a9206cb2ced601d2a",
       "raw_evidence_location": "/home/luca/.ocor-codex/rem-0066-ciclo1",
@@ -11922,107 +12121,48 @@
           "agent": "Codex",
           "effort": "ultra",
           "model": "gpt-6.2-astra",
-          "provider": "OpenAI",
-          "scope": "Analisi in sola lettura sull'HEAD 63ec8cdbb195dd3be38639ff612351f787aa829f del branch dell'unita; non avviata dall'implementatore"
+          "provider": "OpenAI"
         },
         "cycle": 1,
-        "decision": "CICLO-REM-0066 (2026-12-06)",
-        "declared_exception": "Punto 2 di CICLO-REM-0066 (2026-12-06): revisore preventivo e verifier sono dello stesso fornitore, OpenAI. Il verifier non e mai del fornitore di un implementatore dell'unita.",
+        "decision": "CICLO-REM-0066-ASTRA (2026-12-08)",
+        "declared_exception": "Il PO assegna la revisione a xAI e la verifica ad Anthropic, entrambi fornitori di precedenti implementatori. Il verifier usa un modello diverso. Analista e implementatore attuale sono dello stesso modello. Revisore e verifier giudicano sul contratto e sulle decisioni; nessuna riserva.",
         "implementer": {
-          "agent": "Claude Code",
-          "effort": "xhigh",
-          "model": "claude-fable-5-2",
-          "provider": "Anthropic",
-          "scope": "Unico implementatore dell'unita finche il ciclo assegnato e attivo; abbonamento, nessuna chiave API"
-        },
-        "implementer_providers": [
-          "xAI",
-          "Anthropic"
-        ],
-        "preventive_review_request_id": "OCOR-DEV-REM-0066-eff7500001d6-pre",
-        "preventive_review_status": "REQUESTED",
-        "preventive_reviewer": {
           "agent": "Codex",
           "effort": "ultra",
           "model": "gpt-6.2-astra",
-          "provider": "OpenAI",
-          "scope": "Revisione preventiva di ogni commit qualificante; stesso modello dell'analisi; non avviata dall'implementatore"
+          "provider": "OpenAI"
         },
-        "preventive_reviews": [
-          {
-            "created_at": "2026-12-07T00:31:38+00:00",
-            "disposition": "Ogni finding bloccante corretto; nasce un commit qualificante nuovo e la revisione si chiede per quello (punto 8 di CICLO-REM-0066 (2026-12-06)).",
-            "findings": {
-              "advisory": 0,
-              "blocking": 15
-            },
-            "outcome_sha256": "1c5da43e5db5e20b9b17d3c04fc96a58a57ab5dbddac187e10a524f158a1ea13",
-            "request_id": "OCOR-DEV-REM-0066-fc4889c525ca-pre",
-            "reviewed_head": "fc4889c525ca3fe9bb314abdde1a803b98d2d33d",
-            "reviewer": {
-              "agent": "Codex CLI",
-              "effort": "ultra",
-              "model": "gpt-6.2-astra",
-              "provider": "OpenAI"
-            },
-            "verdict": "BLOCKING_FINDINGS"
-          },
-          {
-            "created_at": "2026-12-07T03:51:22Z",
-            "disposition": "Ogni finding corretto; nasce un commit qualificante nuovo e la revisione si chiede per quello (punto 8 di CICLO-REM-0066 (2026-12-06)).",
-            "findings": {
-              "advisory": 1,
-              "blocking": 13
-            },
-            "outcome_sha256": "22f623b07a19296a7357640b9c514741cf60cc14d45c4088ea9a80228e7d8ba6",
-            "request_id": "OCOR-DEV-REM-0066-0b02f285386d-pre",
-            "reviewed_head": "0b02f285386dc47643db33e905bf15dcaa7a5cb5",
-            "reviewer": {
-              "agent": "Codex CLI",
-              "effort": "ultra",
-              "model": "gpt-6.2-astra",
-              "provider": "OpenAI"
-            },
-            "verdict": "BLOCKING_FINDINGS"
-          },
-          {
-            "created_at": "2026-12-07T06:20:10+00:00",
-            "disposition": "Ogni finding corretto, uno secondo l'opzione 1 di OCOR-DEV-REM-0066-ROUTE-ANSWER-CHECK (2026-12-07); nasce un commit qualificante nuovo e la revisione si chiede per quello (punto 8 di CICLO-REM-0066 (2026-12-06)).",
-            "findings": {
-              "advisory": 2,
-              "blocking": 12
-            },
-            "outcome_sha256": "7df4642e8a5ece14f8c7acbea67732d6acf7dbc0248d1daec2c095507f43a21a",
-            "request_id": "OCOR-DEV-REM-0066-26583d492fe9-pre",
-            "reviewed_head": "26583d492fe95748179dab10e6e2968cce304f22",
-            "reviewer": {
-              "agent": "Codex CLI",
-              "effort": "ultra",
-              "model": "gpt-6.2-astra",
-              "provider": "OpenAI"
-            },
-            "verdict": "BLOCKING_FINDINGS"
-          },
-          {
-            "request_id": "OCOR-DEV-REM-0066-eff7500001d6-pre",
-            "reviewed_head": "eff7500001d6181f363ab12a9206cb2ced601d2a",
-            "status": "REQUESTED"
-          }
+        "implementer_providers": [
+          "xAI",
+          "Anthropic",
+          "OpenAI"
         ],
+        "preventive_review_status": "NOT_REQUESTED_ON_NEW_WIP",
+        "preventive_reviewer": {
+          "agent": "Cursor",
+          "effort": "xhigh",
+          "model": "grok-4.7-xhigh",
+          "provider": "xAI"
+        },
         "previous_implementers": [
           {
             "agent": "Grok Build",
             "model": "grok-4.7",
             "provider": "xAI"
+          },
+          {
+            "agent": "Claude Code",
+            "effort": "xhigh",
+            "model": "claude-fable-5-2",
+            "provider": "Anthropic"
           }
         ],
         "verification_status": "NOT_REQUESTED",
         "verifier": {
-          "agent": "Codex",
-          "effort": "xhigh",
-          "model": "quello che Codex usa gia come verifier; si registra il modello effettivo quando la verifica avviene",
-          "provider": "OpenAI",
-          "scope": "Verifica; senza riserva; non legge l'analisi ne l'esito della revisione; non avviata dall'implementatore"
+          "agent": "Claude Code",
+          "effort": "max",
+          "model": "claude-opus-5-5",
+          "provider": "Anthropic"
         }
       },
       "route_answer_check_decision": {
@@ -15842,7 +15982,7 @@
       "tests": 53597
     },
     "unit": "OCOR-DEV-REM-0066",
-    "unit_head": "d87a4165bedb5649d7690099e0ae3a2abd80d2c3",
+    "unit_head": "e0846f851dd68af28880787a8a79a961fe0d20f9",
     "updated_at": "2026-12-07T09:01:58Z",
     "verdict_sha256": "9774452be3ebb06c1e4987e53ea677a9834537ef703df7ef474fe47382e9367a",
     "verify_request_id": "OCOR-DEV-REM-0068-d20daec89eb4-6",
@@ -30623,6 +30763,38 @@
       "summary": "Opzione 1 adottata, decisa per conto del PO, modello gpt-6.2-astra, effort ultra. Disposition 058719dbbf44984b588334324563c101930218fd. Attuata nel commit qualificante eff7500001d6181f363ab12a9206cb2ced601d2a: il passo dei tre workflow prende il testo adottato, il letterale e gli offset del guard dei workflow lo seguono, con i test rossi prima della modifica.",
       "title": "Lettura della risposta del classificatore nel passo dei tre workflow di OCOR-DEV-REM-0066 e delta del frammento ammesso dal guard",
       "updated_at": "2026-12-07T09:01:58Z"
+    },
+    {
+      "blocked_scope": "Soltanto P2 (selezione sul grafo), P4 (inventario e riqualifiche) e il profilo delle ricevute per i nuovi incarichi; impediscono la qualifica finale. P3 e P5\u2013P15 sono eseguibili.",
+      "blocked_tasks": [
+        "OCOR-DEV-REM-0066"
+      ],
+      "candidate_branch": "governed/ocor-dev-rem-0066-state-only-ci",
+      "candidate_head_at_publication": "d87a4165bedb5649d7690099e0ae3a2abd80d2c3",
+      "created_at": "2026-12-08T11:37:08Z",
+      "decision_level": "NORMATIVE",
+      "evidence": {
+        "branch": "governed/decision-request-ocor-dev-rem-0066-review-contract-closure",
+        "commit": "9cc13a6f5e6423391e4ff2d9b585498a5f85fb73",
+        "path": "reports/development/decision_requests/OCOR-DEV-REM-0066-REVIEW-CONTRACT-CLOSURE.md",
+        "sha256": "cef6585e1432af9e4e9279e76057e3dfd73d18b2a9ade29b3d42e9baef3e8c02"
+      },
+      "id": "OCOR-DEV-REM-0066-REVIEW-CONTRACT-CLOSURE",
+      "non_blocking": false,
+      "options": [
+        "A1",
+        "A2",
+        "B1",
+        "B2",
+        "C1",
+        "C2"
+      ],
+      "question": "Quali forme del grafo, della riqualifica con supersessione e della verifica delle ricevute deve adottare la stessa unit\u00e0?",
+      "recommendation": "A1, B1, C1",
+      "status": "OPEN_PO_DECISION_REQUIRED",
+      "summary": "Tre quesiti collegati sul protocollo del prossimo qualificante.",
+      "title": "Grafo delle teste, riqualifiche e ricevute della nuova assegnazione",
+      "updated_at": "2026-12-08T11:37:08Z"
     }
   ],
   "checkpoint_consolidation": {
@@ -72805,45 +72977,48 @@
         "agent": "Codex",
         "effort": "ultra",
         "model": "gpt-6.2-astra",
-        "provider": "OpenAI",
-        "scope": "Analisi in sola lettura sull'HEAD 63ec8cdbb195dd3be38639ff612351f787aa829f del branch dell'unita; non avviata dall'implementatore"
+        "provider": "OpenAI"
       },
       "cycle": 1,
-      "decision": "CICLO-REM-0066 (2026-12-06)",
-      "declared_exception": "Punto 2 di CICLO-REM-0066 (2026-12-06): revisore preventivo e verifier sono dello stesso fornitore, OpenAI. Il verifier non e mai del fornitore di un implementatore dell'unita.",
+      "decision": "CICLO-REM-0066-ASTRA (2026-12-08)",
+      "declared_exception": "Il PO assegna la revisione a xAI e la verifica ad Anthropic, entrambi fornitori di precedenti implementatori. Il verifier usa un modello diverso. Analista e implementatore attuale sono dello stesso modello. Revisore e verifier giudicano sul contratto e sulle decisioni; nessuna riserva.",
       "implementer": {
-        "agent": "Claude Code",
-        "effort": "xhigh",
-        "model": "claude-fable-5-2",
-        "provider": "Anthropic",
-        "scope": "Unico implementatore dell'unita finche il ciclo assegnato e attivo; abbonamento, nessuna chiave API"
-      },
-      "implementer_providers": [
-        "xAI",
-        "Anthropic"
-      ],
-      "preventive_review_status": "NOT_REQUESTED",
-      "preventive_reviewer": {
         "agent": "Codex",
         "effort": "ultra",
         "model": "gpt-6.2-astra",
-        "provider": "OpenAI",
-        "scope": "Revisione preventiva di ogni commit qualificante; stesso modello dell'analisi; non avviata dall'implementatore"
+        "provider": "OpenAI"
+      },
+      "implementer_providers": [
+        "xAI",
+        "Anthropic",
+        "OpenAI"
+      ],
+      "preventive_review_status": "NOT_REQUESTED_ON_NEW_WIP",
+      "preventive_reviewer": {
+        "agent": "Cursor",
+        "effort": "xhigh",
+        "model": "grok-4.7-xhigh",
+        "provider": "xAI"
       },
       "previous_implementers": [
         {
           "agent": "Grok Build",
           "model": "grok-4.7",
           "provider": "xAI"
+        },
+        {
+          "agent": "Claude Code",
+          "effort": "xhigh",
+          "model": "claude-fable-5-2",
+          "provider": "Anthropic"
         }
       ],
       "verification_status": "NOT_REQUESTED",
       "verifier": {
-        "agent": "Codex",
-        "effort": "xhigh",
-        "model": "quello che Codex usa gia come verifier; si registra il modello effettivo quando la verifica avviene",
-        "provider": "OpenAI",
-        "scope": "Verifica; senza riserva; non legge l'analisi ne l'esito della revisione; non avviata dall'implementatore"
+        "agent": "Claude Code",
+        "effort": "max",
+        "model": "claude-opus-5-5",
+        "provider": "Anthropic"
       }
     },
     "OCOR-DEV-REM-0068-assigned-cycle-1": {
@@ -73265,7 +73440,7 @@
     "verifier_for_reserve_implementer_tasks": "First eligible provider in the verifier order; all implementers and providers declared in evidence/request; actual process/model/provider in the verdict"
   },
   "mandate_phase_status": "NORMATIVE_CONFORMANCE_PLAN_APPROVED_REMEDIATION_UNITS_IN_ORDER_G6_BEHIND_POINT_11",
-  "next_executable_action": "Ciclo assegnato 1 di CICLO-REM-0066 (2026-12-06) per OCOR-DEV-REM-0066: implementatore Claude Code, claude-fable-5-2, effort xhigh, Anthropic. OCOR-DEV-REM-0066-QUALIFYING-PROTOCOL (2026-12-06) e in attuazione. La revisione preventiva OCOR-DEV-REM-0066-26583d492fe9-pre del terzo commit qualificante 26583d492fe95748179dab10e6e2968cce304f22 ha dato 12 finding bloccanti e 2 consultivi: tutti corretti sul branch governed/ocor-dev-rem-0066-state-only-ci, uno secondo l'opzione 1 di OCOR-DEV-REM-0066-ROUTE-ANSWER-CHECK (2026-12-07), decisa per conto del PO, modello gpt-6.2-astra, effort ultra. Nessuna richiesta di decisione e aperta. Il commit qualificante e ora eff7500001d6181f363ab12a9206cb2ced601d2a, il quarto del ciclo. Lo seguono due citazioni di soli dati di ciclo: 4fa022c86d3c77c7882ac80a4e222360c2b395a6 (rilegatura e le due scansioni) e d87a4165bedb5649d7690099e0ae3a2abd80d2c3 (raw del gate pre-campagna, sha256 7cd9f8650701f28e1f4500db7752d138c077289b664bbaefdb492926f28cb480), che e l'HEAD pubblicato. La richiesta di revisione preventiva OCOR-DEV-REM-0066-eff7500001d6-pre e scritta: head_sha eff7500001d6181f363ab12a9206cb2ced601d2a, base_sha c69e6a49ebcb324cc833ee0ef8b631127366dbd6. Il revisore lo avvia il loop. La prossima azione e riprendere OCOR-DEV-REM-0066 dopo la revisione preventiva OCOR-DEV-REM-0066-eff7500001d6-pre: leggere l'esito, controllarne lo sha256 e head_sha, valutare ogni finding. Un finding bloccante si corregge con RED e GREEN oppure si contesta con una prova riproducibile; se tocca la norma o una decisione vigente si apre una sola richiesta. Se la correzione cambia un file diverso dai dati di ciclo nasce un commit qualificante nuovo: nuova fonte se servono righe, nuove scansioni, nuovo gate e nuova revisione per quel commit. Senza cambi al commit qualificante: citazione della revisione con la ricevuta (review: reviewed_head, outcome_sha256, receipt_sha256), primo momento dello scanner dei ruoli, che deve uscire 2 con missing uguale a full_campaign e distinct_check, con o senza route_proofs; prove di route con due pull request in bozza verso una base di prova, che e il commit qualificante piu un commit con le tre righe dei trigger e la riga del guard che nomina il ramo di prova; i job devono mostrare la route; prova dell'allowlist sull'albero dell'evidenza; campagna a quattro corsie e controllo distinto sul commit qualificante, ciascuno con la propria citazione e i 21 allegati; secondo momento dei ruoli e sua citazione; controllo del perimetro; richiesta di verifica. Dopo il commit qualificante cambiano soltanto il manifesto, l'archivio e i blob citati. Se origin/main riceve un cambiamento che non e di solo stato prima della richiesta di verifica, serve un nuovo import. Dopo un NO_GO non si apre una richiesta sul numero dei cicli. Non si apre un repair_cycle 7. Non si avvia OCOR-DEV-REM-0060. vf004_schema_conformance resta NOT_CORRECTED e non e PASS. Suite completa e campagna: NOT_EXECUTED. Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
+  "next_executable_action": "Riprendere OCOR-DEV-REM-0066 da e0846f851dd68af28880787a8a79a961fe0d20f9 sul branch governed/ocor-dev-rem-0066-state-only-ci. Per P3 scrivere il RED con la prima enumerazione parziale e la successiva leggibile, quindi conservare il primo errore nella decisione del gate e provare positivo e negativo. Leggere la disposition di OCOR-DEV-REM-0066-REVIEW-CONTRACT-CLOSURE se pubblicata prima di intervenire su P2, P4 o ricevute.",
   "ocor_dev_0055_status": {
     "branch": "task/OCOR-DEV-0055-retention-expiry-revocation-forgetting-legal-hold",
     "candidate_head": "48705277f453d8574eb6fe66c1b035e2f8a506f1",
@@ -74668,6 +74843,7 @@
       "AGENTIC-RISK-MAP-PARTIAL-GAPS": "OPEN_PO_DECISION_REQUIRED; blocks no task; recommendation option 1; commit 583ea0024f18ebe0f63f4c5eaa8da8bc9a246f6c; sha256 1b327c2b6b1ed9462251a221e0b7d89d956f962bf568eb666999517cc2729c00"
     },
     "other_wip_frozen_by_current_exception": [],
+    "partial_block": "OCOR-DEV-REM-0066-REVIEW-CONTRACT-CLOSURE",
     "queue_before_g6": [
       "NCP-U12"
     ],
@@ -107188,7 +107364,7 @@
       "commit": null,
       "exit_code": 0,
       "raw_sha256": "0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34",
-      "seconds": 0.005,
+      "seconds": 0.003,
       "status": "PASS"
     },
     {
@@ -107200,7 +107376,7 @@
       "commit": null,
       "exit_code": 0,
       "raw_sha256": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413",
-      "seconds": 0.312,
+      "seconds": 0.311,
       "status": "PASS"
     },
     {
@@ -107211,7 +107387,7 @@
       "commit": null,
       "exit_code": 0,
       "raw_sha256": "7fc6dc3febfcae6475ecf71201fed6e92edcba6083d458d6aacdc1a1bd370b3e",
-      "seconds": 0.231,
+      "seconds": 0.161,
       "status": "PASS"
     },
     {
@@ -107234,7 +107410,7 @@
       "commit": null,
       "exit_code": 0,
       "raw_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
-      "seconds": 0.049,
+      "seconds": 0.012,
       "status": "PASS"
     },
     {
@@ -107248,7 +107424,7 @@
       "commit": null,
       "exit_code": 0,
       "raw_sha256": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
-      "seconds": 0.11,
+      "seconds": 0.1,
       "status": "PASS"
     },
     {
@@ -107261,7 +107437,7 @@
       "commit": null,
       "exit_code": 0,
       "raw_sha256": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
-      "seconds": 1.31,
+      "seconds": 1.04,
       "status": "PASS"
     },
     {
@@ -107293,7 +107469,7 @@
       "commit": null,
       "exit_code": 0,
       "raw_sha256": "d06a9f22b0b62d127c29af0cc773886401dee8e350445660ad10950b9a4d6b25",
-      "seconds": 0.031,
+      "seconds": 0.03,
       "status": "PASS"
     },
     {
@@ -107325,7 +107501,7 @@
       "commit": null,
       "exit_code": 0,
       "raw_sha256": "dc02de336b090d616cc4f87d4b6bb69885d731a292e64c3ed2ea838a0807edb7",
-      "seconds": 0.029,
+      "seconds": 0.028,
       "status": "PASS"
     },
     {
@@ -107353,7 +107529,7 @@
       "commit": null,
       "exit_code": 0,
       "raw_sha256": "467364859149a6d51b16354d7d71beef180cec376644e32fbdc65429522ad603",
-      "seconds": 4.663,
+      "seconds": 0.118,
       "status": "PASS"
     },
     {
@@ -107366,7 +107542,7 @@
       "commit": null,
       "exit_code": 0,
       "raw_sha256": "f98ea14038c1062a2f7f8dc9c6d1d53fdc73008f989f0ea6d015e48f1bdfe5e7",
-      "seconds": 1.391,
+      "seconds": 1.359,
       "status": "PASS"
     },
     {
@@ -107376,8 +107552,8 @@
       ],
       "commit": null,
       "exit_code": 0,
-      "raw_sha256": "064accab3b8f015861297ab1dd3627d8feccea0d0db5ce0092295c73efe78e2e",
-      "seconds": 2.084,
+      "raw_sha256": "5f2c2ebe2b1eedd9abc3c5ef9b30e995e2919d29dfd78b0c7edc10608706db1d",
+      "seconds": 2.059,
       "status": "PASS"
     },
     {
@@ -107414,7 +107590,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34",
-        "seconds": 0.005,
+        "seconds": 0.003,
         "status": "PASS"
       },
       {
@@ -107426,7 +107602,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413",
-        "seconds": 0.312,
+        "seconds": 0.311,
         "status": "PASS"
       },
       {
@@ -107437,7 +107613,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "7fc6dc3febfcae6475ecf71201fed6e92edcba6083d458d6aacdc1a1bd370b3e",
-        "seconds": 0.231,
+        "seconds": 0.161,
         "status": "PASS"
       },
       {
@@ -107460,7 +107636,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
-        "seconds": 0.049,
+        "seconds": 0.012,
         "status": "PASS"
       },
       {
@@ -107474,7 +107650,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
-        "seconds": 0.11,
+        "seconds": 0.1,
         "status": "PASS"
       },
       {
@@ -107487,7 +107663,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
-        "seconds": 1.31,
+        "seconds": 1.04,
         "status": "PASS"
       },
       {
@@ -107519,7 +107695,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "d06a9f22b0b62d127c29af0cc773886401dee8e350445660ad10950b9a4d6b25",
-        "seconds": 0.031,
+        "seconds": 0.03,
         "status": "PASS"
       },
       {
@@ -107551,7 +107727,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "dc02de336b090d616cc4f87d4b6bb69885d731a292e64c3ed2ea838a0807edb7",
-        "seconds": 0.029,
+        "seconds": 0.028,
         "status": "PASS"
       },
       {
@@ -107579,7 +107755,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "467364859149a6d51b16354d7d71beef180cec376644e32fbdc65429522ad603",
-        "seconds": 4.663,
+        "seconds": 0.118,
         "status": "PASS"
       },
       {
@@ -107592,7 +107768,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "f98ea14038c1062a2f7f8dc9c6d1d53fdc73008f989f0ea6d015e48f1bdfe5e7",
-        "seconds": 1.391,
+        "seconds": 1.359,
         "status": "PASS"
       },
       {
@@ -107602,8 +107778,8 @@
         ],
         "commit": null,
         "exit_code": 0,
-        "raw_sha256": "064accab3b8f015861297ab1dd3627d8feccea0d0db5ce0092295c73efe78e2e",
-        "seconds": 2.084,
+        "raw_sha256": "5f2c2ebe2b1eedd9abc3c5ef9b30e995e2919d29dfd78b0c7edc10608706db1d",
+        "seconds": 2.059,
         "status": "PASS"
       },
       {
@@ -108663,6 +108839,230 @@
           "scripts/validate_ocor_change_scope.py",
           "--branch",
           "governed/state-sync-rem0066-cycle1-route-answer-check-20261207",
+          "--path",
+          "reports/development/EXECUTION_STATE.json",
+          "--path",
+          "reports/development/ITERATION_LOG.md",
+          "--path",
+          "reports/development/MODEL_HANDOFF.json",
+          "--path",
+          "reports/development/TERMINAL_BLOCKED_REPORT.json"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "008238e162643a7731ce850a1bdb9c0ff1dc787fb1a592a4fa1ca7550a503d32",
+        "seconds": 0.025,
+        "status": "PASS"
+      }
+    ],
+    "historical_commands_before_rem0066_cycle1_fourth_review_disposition_20261208": [
+      {
+        "command": [
+          "sha256sum",
+          "-c",
+          "inputs/normative/SHA256SUMS"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34",
+        "seconds": 0.005,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "scripts/verify.py",
+          "--json"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413",
+        "seconds": 0.312,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "scripts/validate_evidence_input_drift.py"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "7fc6dc3febfcae6475ecf71201fed6e92edcba6083d458d6aacdc1a1bd370b3e",
+        "seconds": 0.231,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "scripts/validate_language_policy.py"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "ca6cb78dcbe21415365ecd6578a2eb0bf3d22bdcd7ddbae94e31fe19f67cd29d",
+        "seconds": 0.027,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "/home/luca/.local/bin/ruff",
+          "check",
+          "."
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+        "seconds": 0.049,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "scripts/validate_ocor_development_plan.py",
+          "--authorized-extension",
+          "--base-ref",
+          "origin/main"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
+        "seconds": 0.11,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "scripts/validate_rccad.py",
+          "--base-ref",
+          "origin/main"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
+        "seconds": 1.31,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "scripts/validate_runtime_evidence.py",
+          "--task",
+          "OCOR-DEV-0005",
+          "--non-skipped",
+          "--manifest",
+          "reports/evidence/G0/MANIFEST.json"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "47aeb48f50f25f9c6088c580998f0d19d85521a72a5fb9ddd37c7780d7dbbcb2",
+        "seconds": 0.03,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "scripts/validate_runtime_evidence.py",
+          "--task",
+          "OCOR-DEV-0049",
+          "--non-skipped",
+          "--manifest",
+          "reports/evidence/G4/MANIFEST.json"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "d06a9f22b0b62d127c29af0cc773886401dee8e350445660ad10950b9a4d6b25",
+        "seconds": 0.031,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "scripts/validate_runtime_evidence.py",
+          "--task",
+          "OCOR-DEV-0050",
+          "--non-skipped",
+          "--manifest",
+          "reports/evidence/G5/MANIFEST.json"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "dde4a43ea3edc587884118bb0e7be21cb3e9b72048bb67d246cddb5fd8d5d4be",
+        "seconds": 0.029,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "scripts/validate_runtime_evidence.py",
+          "--task",
+          "OCOR-DEV-0072",
+          "--non-skipped",
+          "--manifest",
+          "reports/evidence/G2/MANIFEST.json"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "dc02de336b090d616cc4f87d4b6bb69885d731a292e64c3ed2ea838a0807edb7",
+        "seconds": 0.029,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "scripts/validate_runtime_evidence.py",
+          "--task",
+          "OCOR-DEV-0082",
+          "--non-skipped",
+          "--manifest",
+          "reports/evidence/G2/MANIFEST.json"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "66ee0274e8d57f72510495dc9c4a71ac1334a886c6fbea7ddd7e135395909b83",
+        "seconds": 0.029,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "-m",
+          "mypy"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "467364859149a6d51b16354d7d71beef180cec376644e32fbdc65429522ad603",
+        "seconds": 4.663,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "scripts/validate_current_evidence_head.py",
+          "--root",
+          "."
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "f98ea14038c1062a2f7f8dc9c6d1d53fdc73008f989f0ea6d015e48f1bdfe5e7",
+        "seconds": 1.391,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "/home/luca/.ocor-codex/rem-0063/cycle13-review-fix-20261120/registry-check.py"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "064accab3b8f015861297ab1dd3627d8feccea0d0db5ce0092295c73efe78e2e",
+        "seconds": 2.084,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "scripts/validate_ocor_change_scope.py",
+          "--branch",
+          "governed/state-sync-rem0066-cycle1-fourth-qualifying-commit-20261207",
           "--path",
           "reports/development/EXECUTION_STATE.json",
           "--path",
@@ -113334,7 +113734,7 @@
     ],
     "passed": 16
   },
-  "status": "OCOR_DEV_REM_0066_ASSIGNED_CYCLE1_FOURTH_PREREVIEW_REQUESTED",
+  "status": "OCOR_DEV_REM0066_ASSIGNED_CYCLE1_FOURTH_REVIEW_P1_REPAIRED",
   "terminal_loop_disposition": {
     "claims_unchanged": true,
     "cycle12_nogo_preamble_recheck": {
@@ -113376,7 +113776,9 @@
       "result": "SECTION_ABSENT",
       "section_sought": "REM-0063-CYCLE12-UNIT-RECORD-INPUTS"
     },
-    "decision_requests": [],
+    "decision_requests": [
+      "OCOR-DEV-REM-0066-REVIEW-CONTRACT-CLOSURE"
+    ],
     "fuseki_preamble_recheck_20261121": {
       "checked_request": "FUSEKI-REBUILD-IDENTITY-20261121",
       "decisions_found": [],
@@ -113831,7 +114233,7 @@
       "previous_same_bytes_observed_at": "2026-11-22T18:14:22Z",
       "result": "SECTION_PRESENT_DEFERRAL_NO_OPTION"
     },
-    "reason": "OCOR-DEV-REM-0069-INVENTORY-NO-GO \u00e8 aperta. Nessuna opzione \u00e8 applicata. Il candidato acac33abc2be6be9af419b61e9216d18fe14563e non si modifica. Non \u00e8 un blocco terminale nuovo.",
+    "reason": "P1 corretto e provato. P3 e P5\u2013P15 eseguibili. P2, P4 e il profilo delle ricevute dipendono dalla richiesta OCOR-DEV-REM-0066-REVIEW-CONTRACT-CLOSURE.",
     "regression_drift_preamble_recheck": {
       "checked_request": "REM-0063-CYCLE12-REGRESSION-DRIFT",
       "decisions_found": [],
@@ -113912,7 +114314,7 @@
       "section_sought": "REM-0063-CYCLE12-VISIT-KEY"
     }
   },
-  "updated_at": "2026-12-07T09:01:58Z",
+  "updated_at": "2026-12-08T11:37:08Z",
   "verification_queue": [
     {
       "head_sha": "6abdaf37bd5a87fffdaf14652782cf813e7c93ad",
