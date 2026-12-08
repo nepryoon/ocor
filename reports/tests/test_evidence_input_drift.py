@@ -4630,6 +4630,41 @@ class EnumerationTests(unittest.TestCase):
             code, payload = run()
             self.assertIn(("", "reports/evidence/LINKED", "evidence directory unreadable"), _reasons(payload))
 
+    def test_first_listing_error_is_reported_even_if_the_successor_becomes_visible(self) -> None:
+        module = _pinned_module()
+        content = b"input of the newer head"
+        successor = _record("NEWER", supersedes=STRICT_PIN, inputs={"new.txt": _sha256(content)})
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            _drift_tree(base, {"completed_evidence_tasks": [STRICT_TASK]}, {
+                "G0/pin.json": _PIN_RECORD,
+                "G1/newer.json": successor,
+            })
+            hidden = base / "reports/evidence/G1"
+            real_scandir = os.scandir
+            unavailable = {str(hidden)}
+
+            def refuse_once(path: str) -> object:
+                if path in unavailable:
+                    unavailable.remove(path)
+                    raise OSError(errno.EIO, "transient listing failure", path)
+                return real_scandir(path)
+
+            def run() -> tuple[int, str, int, list[tuple[object, object, object]]]:
+                output = io.StringIO()
+                with contextlib.redirect_stdout(output):
+                    code = module.main(["--root", str(base)])  # type: ignore[attr-defined]
+                payload = json.loads(output.getvalue())
+                return code, payload["status"], payload["checked_inputs"], _reasons(payload)
+
+            with mock.patch.object(os, "scandir", refuse_once):
+                result = run()
+                self.assertFalse(unavailable)
+                self.assertEqual((1, "FAIL", 0, [("", "reports/evidence/G1", "evidence directory unreadable")]), result)
+                self.assertEqual((1, "FAIL", 1, [(STRICT_TASK, "new.txt", "file missing at HEAD")]), run())
+                (base / "new.txt").write_bytes(content)
+                self.assertEqual((0, "PASS", 1, []), run())
+
     def test_an_input_whose_presence_cannot_be_inspected_is_a_finding(self) -> None:
         module = _load_validator()
         record = {"created_at": "2027-01-01T00:00:00Z", "inputs": {"scripts/input.py": "0" * 64}, "record_id": "ONLY", "task_id": STRICT_TASK}
