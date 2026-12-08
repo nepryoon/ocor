@@ -229,11 +229,11 @@ def _json_names(directory: Path) -> tuple[list[Path], list[Path]]:
     return sorted(names), sorted(set(unlisted))
 
 
-def _candidate_files(evidence_dir: Path) -> list[Path]:
+def _candidate_files(names: Sequence[Path]) -> list[Path]:
     """Every JSON file of the evidence directory that is read as a record."""
     return [
         path
-        for path in _json_names(evidence_dir)[0]
+        for path in names
         if path.name != "MANIFEST.json" and not _EXCLUDED_PARTS & set(path.parts)
     ]
 
@@ -257,37 +257,29 @@ def _task_name(data: dict[str, Any]) -> str | None:
     return task_id
 
 
-def _names_no_task(path: Path) -> bool:
-    """True when the file is not a strict JSON object or its task name is not a text."""
-    data = read_record(path)
-    if data is None:
-        return True
-    try:
-        _task_name(data)
-    except ValueError:
-        return True
-    return False
-
-
-def discover_records(evidence_dir: Path) -> dict[str, list[Path]]:
-    """Index every canonical evidence record by ``task_id``.
-
-    A file that is not a strict JSON object, or whose ``task_id`` is there
-    and is not a non-empty text, names no task. It is listed by
-    ``unreadable_records`` and is a finding of the validator. A file without
-    ``task_id`` is not a record.
-    """
+def _evidence_inventory(evidence_dir: Path) -> tuple[dict[str, list[Path]], list[Path], list[Path]]:
+    """Index visible records and retain file and directory errors from the same walk."""
+    names, unlisted = _json_names(evidence_dir)
     records: dict[str, list[Path]] = {}
-    for path in _candidate_files(evidence_dir):
+    unreadable: list[Path] = []
+    for path in _candidate_files(names):
         data = read_record(path)
         if data is None:
+            unreadable.append(path)
             continue
         try:
             task_id = _task_name(data)
         except ValueError:
+            unreadable.append(path)
             continue
         if task_id is not None:
             records.setdefault(task_id, []).append(path)
+    return records, unreadable, unlisted
+
+
+def discover_records(evidence_dir: Path) -> dict[str, list[Path]]:
+    """Index every readable evidence record by its task name."""
+    records, _, _ = _evidence_inventory(evidence_dir)
     return records
 
 
@@ -296,7 +288,8 @@ def unreadable_records(evidence_dir: Path) -> list[Path]:
 
     Not a strict JSON object, or a ``task_id`` that is not a non-empty text.
     """
-    return [path for path in _candidate_files(evidence_dir) if _names_no_task(path)]
+    _, unreadable, _ = _evidence_inventory(evidence_dir)
+    return unreadable
 
 
 def _text_field(data: dict[str, Any], key: str) -> str | None:
@@ -615,7 +608,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if completed is None:
         print(json.dumps({"status": "FAIL", "error": "cannot read state"}, indent=2, sort_keys=True))
         return 1
-    records = discover_records(evidence_dir)
+    records, unreadable, unlisted = _evidence_inventory(evidence_dir)
 
     findings: list[dict[str, Any]] = []
     checked_tasks = 0
@@ -639,9 +632,9 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     for task_id in missing_record_tasks:
         findings.append({"task_id": task_id, "path": None, "reason": "no evidence record found"})
-    for path in unreadable_records(evidence_dir):
+    for path in unreadable:
         findings.append(_finding("", _relative(path, root), "evidence record unreadable"))
-    for path in unlisted_directories(evidence_dir):
+    for path in unlisted:
         findings.append(_finding("", _below(path, root), "evidence directory unreadable"))
 
     gate_error, gate_findings = assurance_prefix_gate(root)

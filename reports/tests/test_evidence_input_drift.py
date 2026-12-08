@@ -4665,6 +4665,15 @@ class EnumerationTests(unittest.TestCase):
                 (base / "new.txt").write_bytes(content)
                 self.assertEqual((0, "PASS", 1, []), run())
 
+            evidence = base / "reports/evidence"
+            stray = evidence / "G1/unreadable.json"
+            stray.write_bytes(b"{")
+            self.assertEqual(
+                {STRICT_TASK: [evidence / "G0/pin.json", hidden / "newer.json"]},
+                module.discover_records(evidence),  # type: ignore[attr-defined]
+            )
+            self.assertEqual([stray], module.unreadable_records(evidence))  # type: ignore[attr-defined]
+
     def test_an_input_whose_presence_cannot_be_inspected_is_a_finding(self) -> None:
         module = _load_validator()
         record = {"created_at": "2027-01-01T00:00:00Z", "inputs": {"scripts/input.py": "0" * 64}, "record_id": "ONLY", "task_id": STRICT_TASK}

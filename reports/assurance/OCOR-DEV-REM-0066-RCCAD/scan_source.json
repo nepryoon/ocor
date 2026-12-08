@@ -6326,9 +6326,9 @@
         "boundary_digests": "N/A: no digest is compared or emitted by this function. The hashes of the inputs are compared in `drift_for_record`.",
         "complete_normative_records": "N/A: no normative record of the ADD is built or validated here. The result is a finding of this validator.",
         "finite_numbers": "PASS: no number of a record is read here.",
-        "processes_and_resources": "PASS: the directory is listed by `_json_names`, which opens no file. A place it cannot list is reported by `unlisted_directories` and is never read as an empty directory.",
+        "processes_and_resources": "PASS: filters names already listed in memory. It does not open files or enumerate a directory.",
         "strict_decoding": "PASS: nothing is decoded here. The function lists paths.",
-        "types_before_conversions": "PASS: the argument is a Path. The names are compared as text with MANIFEST.json and with the two excluded directory names."
+        "types_before_conversions": "PASS: the input is a sequence of paths. Filtering compares each name and its directory components without converting them."
       },
       "file": "scripts/validate_evidence_input_drift.py",
       "function": "_candidate_files",
@@ -6339,7 +6339,8 @@
       "tests": [
         "reports/tests/test_evidence_input_drift.py::StrictDriftCommandTests::test_evidence_file_that_is_not_a_record_is_a_finding",
         "reports/tests/test_evidence_input_drift.py::EvidenceInputDriftValidatorTests::test_accepts_matching_inputs",
-        "reports/tests/test_evidence_input_drift.py::EnumerationTests::test_an_evidence_directory_that_cannot_be_listed_is_a_finding"
+        "reports/tests/test_evidence_input_drift.py::EnumerationTests::test_an_evidence_directory_that_cannot_be_listed_is_a_finding",
+        "reports/tests/test_evidence_input_drift.py::EnumerationTests::test_first_listing_error_is_reported_even_if_the_successor_becomes_visible"
       ]
     },
     {
@@ -6389,18 +6390,20 @@
         "boundary_digests": "N/A: no digest is compared or emitted by this function. The hashes of the inputs are compared in `drift_for_record`.",
         "complete_normative_records": "N/A: no normative record of the ADD is built or validated here. The result is a finding of this validator.",
         "finite_numbers": "PASS: `strict_json` refuses NaN, both infinities and a number that decodes to a non-finite float.",
-        "processes_and_resources": "PASS: the file is read by `read_record`. The function opens nothing itself.",
-        "strict_decoding": "PASS: the file is decoded by `read_record`: a file that is not a strict JSON object names no task.",
-        "types_before_conversions": "PASS: a file names no task when `read_record` gives None or `_task_name` raises ValueError. The answer is a bool and nothing is converted."
+        "processes_and_resources": "FIXED: transient listing errors (a directory unavailable on the first walk and readable afterwards). Visible records and unreadable directories come from the same walk.",
+        "strict_decoding": "PASS: read_record decodes each candidate for indexing. An invalid object or invalid task name is retained for the unreadable-record finding.",
+        "types_before_conversions": "PASS: only a strict JSON object with a non-empty task name is indexed. An absent task name excludes a readable non-record."
       },
       "file": "scripts/validate_evidence_input_drift.py",
-      "function": "_names_no_task",
+      "function": "_evidence_inventory",
+      "oracle": "The temporary tree has a pinned record and a newer successor. The directory fails once, the next invocation sees the missing input, and the final invocation checks its hash successfully.",
       "paths": [
-        "_names_no_task"
+        "_evidence_inventory"
       ],
       "rereads_stored_data": true,
       "tests": [
-        "reports/tests/test_evidence_input_drift.py::StrictDriftCommandTests::test_evidence_file_that_is_not_a_record_is_a_finding"
+        "reports/tests/test_evidence_input_drift.py::StrictDriftCommandTests::test_evidence_file_that_is_not_a_record_is_a_finding",
+        "reports/tests/test_evidence_input_drift.py::EnumerationTests::test_first_listing_error_is_reported_even_if_the_successor_becomes_visible"
       ]
     },
     {
@@ -6421,7 +6424,8 @@
       "tests": [
         "reports/tests/test_evidence_input_drift.py::StrictDriftCommandTests::test_evidence_file_that_is_not_a_record_is_a_finding",
         "reports/tests/test_evidence_input_drift.py::EvidenceInputDriftValidatorTests::test_accepts_matching_inputs",
-        "reports/tests/test_evidence_input_drift.py::EvidenceInputDriftValidatorTests::test_rejects_task_without_record"
+        "reports/tests/test_evidence_input_drift.py::EvidenceInputDriftValidatorTests::test_rejects_task_without_record",
+        "reports/tests/test_evidence_input_drift.py::EnumerationTests::test_first_listing_error_is_reported_even_if_the_successor_becomes_visible"
       ],
       "text_form": "TEXT-FORM-AND-PORT-ANSWER-CLASSES (2026-11-09): JSON text of a record and its fields. A lone surrogate from an escape is refused in a value and in a nested key and a valid pair is accepted; record_id, commit, supersedes and created_at are texts or the selection is an error. Cases: reports/tests/test_evidence_input_drift.py::StrictSelectionTests::test_an_unreadable_record_stops_the_selection (19 classes of bytes) and reports/tests/test_evidence_input_drift.py::StrictSelectionTests::test_a_field_of_another_type_is_never_converted."
     },
@@ -6432,7 +6436,7 @@
         "finite_numbers": "PASS: `strict_json` refuses NaN, both infinities and a number that decodes to a non-finite float.",
         "processes_and_resources": "PASS: the files are read by `read_record`. The function opens nothing itself.",
         "strict_decoding": "FIXED: evidence files that are not a record (bytes that are not UTF-8, a truncated or empty text, a root of another type, a non-finite number, a lone surrogate, a repeated key, a deep nesting). Each is listed and becomes the finding 'evidence record unreadable'; before, such a file was skipped or raised.",
-        "types_before_conversions": "FIXED: evidence files whose task name is not a text (a number, a real, a boolean, null, a list, an object and the empty text). A file is listed when `_names_no_task` finds no strict JSON object or a task_id that is there and is not a non-empty str; a file without task_id is not a record and is not listed. Before, a file with such a name was skipped without a finding."
+        "types_before_conversions": "PASS: returns the unreadable paths from the inventory. It includes a non-object or an invalid task name and excludes an object with no task name."
       },
       "file": "scripts/validate_evidence_input_drift.py",
       "function": "unreadable_records",
@@ -6441,7 +6445,8 @@
       ],
       "rereads_stored_data": true,
       "tests": [
-        "reports/tests/test_evidence_input_drift.py::StrictDriftCommandTests::test_evidence_file_that_is_not_a_record_is_a_finding"
+        "reports/tests/test_evidence_input_drift.py::StrictDriftCommandTests::test_evidence_file_that_is_not_a_record_is_a_finding",
+        "reports/tests/test_evidence_input_drift.py::EnumerationTests::test_first_listing_error_is_reported_even_if_the_successor_becomes_visible"
       ],
       "text_form": "TEXT-FORM-AND-PORT-ANSWER-CLASSES (2026-11-09): JSON text of a record and its fields. A lone surrogate from an escape is refused in a value and in a nested key and a valid pair is accepted; record_id, commit, supersedes and created_at are texts or the selection is an error. Cases: reports/tests/test_evidence_input_drift.py::StrictSelectionTests::test_an_unreadable_record_stops_the_selection (19 classes of bytes) and reports/tests/test_evidence_input_drift.py::StrictSelectionTests::test_a_field_of_another_type_is_never_converted."
     },
@@ -6846,7 +6851,7 @@
         "boundary_digests": "PASS: the hashes are compared by `drift_for_record`. A finding is never turned into PASS.",
         "complete_normative_records": "N/A: no normative record of the ADD is built or validated here. The result is a finding of this validator.",
         "finite_numbers": "PASS: the only numbers are the counts of tasks, inputs and findings, made by this function.",
-        "processes_and_resources": "FIXED: stops of the selection (two successors, a repeated identifier, a field of another type, an absent pin), and evidence directory that cannot be listed (a directory of the evidence tree that refuses to be listed or is a link, whose records were left out of the selection in silence). ValueError of `select_most_recent` is the finding 'selection error' of its task; every place `unlisted_directories` returns is the finding 'evidence directory unreadable'. The files are read by the functions it calls.",
+        "processes_and_resources": "FIXED: incomplete record discovery (unreadable directory, including one unavailable only on the first walk). The gate reports every directory error from the same inventory used for task selection. A selection error remains a finding for its task.",
         "strict_decoding": "PASS: the state and the records are read by `read_record`. An unreadable state is the typed failure 'cannot read state'.",
         "types_before_conversions": "PASS: the arguments are parsed by argparse into Path. The state gives a list of str through `completed_tasks`; inputs is counted only when it is a dict."
       },
@@ -6867,7 +6872,8 @@
         "reports/tests/test_evidence_input_drift.py::EvidenceInputDriftValidatorTests::test_rejects_task_without_record",
         "reports/tests/test_evidence_input_drift.py::RegistrationControlTests::test_deposit_index_and_drift_are_green",
         "reports/tests/test_evidence_input_drift.py::EnumerationTests::test_an_evidence_directory_that_cannot_be_listed_is_a_finding",
-        "reports/tests/test_evidence_input_drift.py::EnumerationTests::test_the_command_fails_when_an_assurance_directory_cannot_be_listed"
+        "reports/tests/test_evidence_input_drift.py::EnumerationTests::test_the_command_fails_when_an_assurance_directory_cannot_be_listed",
+        "reports/tests/test_evidence_input_drift.py::EnumerationTests::test_first_listing_error_is_reported_even_if_the_successor_becomes_visible"
       ],
       "text_form": "TEXT-FORM-AND-PORT-ANSWER-CLASSES (2026-11-09): JSON text of a record and its fields. A lone surrogate from an escape is refused in a value and in a nested key and a valid pair is accepted; record_id, commit, supersedes and created_at are texts or the selection is an error. Cases: reports/tests/test_evidence_input_drift.py::StrictSelectionTests::test_an_unreadable_record_stops_the_selection (19 classes of bytes) and reports/tests/test_evidence_input_drift.py::StrictSelectionTests::test_a_field_of_another_type_is_never_converted."
     }
