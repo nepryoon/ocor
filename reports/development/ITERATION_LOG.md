@@ -16772,3 +16772,34 @@ Preflight con 8 digest normativi, 14 verifiche del harness, 75 teste e 627 input
 SCOMPOSIZIONE-REM-0066 e CICLO-REM-0066-ASTRA (2026-12-08). Le disposition per tutti i punti dell’analisi sono nella voce del contratto e in `rem0066_assigned_cycle2.analysis_points`. Questo controllo applica D.1 (preflight), E.4 e H (dipendenza del contratto). Implementatori Grok Build grok-4.7 (xAI), Claude Code claude-fable-5-2 (Anthropic), Codex gpt-6.2-astra ultra (OpenAI). Revisore designato Cursor grok-4.7-xhigh (xAI). Verifier designato Claude Code claude-opus-5-5 max (Anthropic), con l’eccezione del PO sui precedenti implementatori. Analista e implementatore attuale usano lo stesso modello.
 
 State sync pre-push. 16 gate locali superati. Il confronto DR-STATUS-CLOSURE-SYNC (2026-11-09), eseguito con registry-check.py, ha verificato 237 riferimenti e 87 intestazioni, con zero errori di integrità. Le 21 discrepanze storiche del registro erano presenti sulla base e riguardano branch o contesti esterni a questa unità. La richiesta di preparazione resta aperta e conserva i quattro riferimenti pubblicati nella PR #898.
+
+## 2026-12-08T16:06:26Z — REM-0066, ciclo 2, opzione 2 e contratto definitivo prima dei RED
+
+Durante la CI della PR #900 è comparsa la sezione `OCOR-DEV-REM-0066-WORKFLOW-PREPARATION (2026-12-08)`. Rilettura del preambolo alle 2026-12-08T16:06:26Z, esito SECTION_PRESENT, SHA-256 `b5836d2cc675d7032f491cb64618daa756b7c43489dd1fb4de474452e54fff8b`. Decisione delegata, modello gpt-6.2-astra, effort ultra. Il testo al commit `37389f610107a6fe323cdaf1f92126a330da45ad` coincide con il digest prescritto `549ad5b15da257410cb99199fada70dcea578ac43a9d7f5d73cd69c47a906547`. La disposition è pubblicata a `513a28e586d606154fac63fd684fb0673d2cacfd` sul branch della richiesta. L’attesa registrata prima della decisione è conclusa.
+
+Contratto pre-RED di A a `1212745db3c8e458f7dee83b90c2484d9e9e2f03`, SHA-256 `20d58d70ee02c0cfe98358f7bda72a83bc200d8db6a0f6be56566f2a6dd0cc6e`, tre pagine A4. Il ramo del sottoprocesso ammette la route rapida solo sulla risposta fresca prevista. Il genitore mantiene la sola scrittura finale. Rispetto al guard del donatore, i tre offset iniziali sono 147, 142 e 212. Gli offset successivi aumentano di 14. Verificate 90 posizioni, la sintassi Bash e la normalizzazione ai tre blob della baseline. Digest degli array `ee23555b467e2e822ad5e6d8484ad959fc1f9f1d959eb17b2a3c76820a09850e`. Ricontrollati 442 record, 83 teste, 13 pin su sette teste residue, zero riqualifiche. Il commit del candidato è locale in attesa dei gate di pubblicazione.
+
+Disposition dell’analisi di ciclo, SHA-256 `cfa96d8f9e22e6b14509c1fb58de7c0a8b76d44ffdad23eb4848a795ce429a6e`.
+
+- A — Matrice dei quattro ingressi completata con mancato avvio e interruzione del sottoprocesso.
+- B — Usate le decisioni ammesse e le letture del contratto a e0846f85. Il donatore resta fermo.
+- C — Confermata la distinzione tra preparazione fallita e pubblicazione finale indisponibile.
+- D.1 — Ripetuti preflight, bootstrap CI e teardown.
+- D.2 — Contratto completo al commit 1212745db3c8e458f7dee83b90c2484d9e9e2f03 prima di qualunque test RED.
+- D.3 — Ricalcolate le 90 posizioni dei frammenti. Ripristino byte per byte dei tre workflow sulla base del guard e sulla base di A.
+- D.4 — Gate del qualificante e prereview in attesa di codice e test.
+- D.5 — Prescritte due campagne e due PR nuove. Individuati i due campaign_result.json originali con unione JUnit incorporata, senza duplicare i JUnit come allegati del record.
+- E — Chiuso il sottoproblema 4 del contratto. Il successivo è il RED di ammissione dei nomi nel piano.
+- F — Ruoli delle quattro interfacce e dei due gate comuni espliciti.
+- G — Prodotto cartesiano, vicini positivi e oracolo grep prescritti. Esecuzione successiva al contratto definitivo.
+- H — Applicata l’opzione 2 del PO. L’analisi raccomandava l’opzione 1; la disposition assegna la supervisione a un sottoprocesso Bash.
+- I — La misura degli offset e il controllo sintattico non costituiscono una prova del comportamento dei workflow.
+- N — Rimisurati 13 pin di 7 teste fuori dai 75 completed. Albero delle evidenze, file interessati, selettore e insieme completed uguali su main osservata.
+- L — Confrontate le ipotesi con inventario ripetuto e blob Git della base.
+- M — Appendice letta come contesto storico e informativo.
+
+Implementatori Grok Build grok-4.7 (xAI), Claude Code claude-fable-5-2 (Anthropic), Codex gpt-6.2-astra ultra (OpenAI). Revisore assegnato Cursor grok-4.7-xhigh (xAI), fornitore di un precedente implementatore. Verifier assegnato Claude Code claude-opus-5-5 max (Anthropic), modello diverso dal precedente implementatore dello stesso fornitore, come disposto dal PO. Analisi e implementazione corrente sono dello stesso modello. RED, GREEN, revisione, campagne, prove PR e verifica di A restano NOT_EXECUTED.
+
+Dal commit locale 1212745db3c8e458f7dee83b90c2484d9e9e2f03 su governed/ocor-dev-rem-0066-fast-path, eseguire il RED di ammissione dei percorsi di A con il validatore del piano sulla base c85ebaed9b34176fb373737463c1adc517168bfc. Conservare il fingerprint. Aggiungere soltanto i nomi esatti del contratto, verificare il negativo su un percorso adiacente e il GREEN con output di piano stabili.
+
+State sync pre-push. 16 gate locali superati. Il confronto DR-STATUS-CLOSURE-SYNC (2026-11-09), eseguito con registry-check.py, ha verificato 237 riferimenti e 87 intestazioni, con zero errori di integrità. Le 21 discrepanze storiche del registro erano presenti sulla base e riguardano branch o contesti esterni a questa unità. La richiesta di preparazione è DECIDED_BY_PO sul suo branch. Il registro conserva i quattro riferimenti della pubblicazione e il commit della disposition.
