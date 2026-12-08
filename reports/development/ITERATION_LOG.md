@@ -16725,3 +16725,36 @@ Analisi letta da `/home/luca/.ocor-codex/analisi/OCOR-DEV-REM-0066-ciclo-2.md`, 
 Sul branch governed/ocor-dev-rem-0066-fast-path alla base c85ebaed9b34176fb373737463c1adc517168bfc redigere il contratto pre-RED di A con i quattro ingressi, gli oracoli, i 13 pin inventariati, i guard rimisurati e i percorsi esatti dei raw. Rileggere la disposition di OCOR-DEV-REM-0066-WORKFLOW-PREPARATION prima di fissare il testo del passo e del guard. Nessun RED prima del contratto.
 
 State sync pre-push. 16 gate locali superati. Il confronto DR-STATUS-CLOSURE-SYNC (2026-11-09), eseguito con registry-check.py, ha verificato 237 riferimenti e 87 intestazioni, con zero errori di integrità. Le 21 discrepanze storiche del registro erano presenti sulla base e riguardano branch o contesti esterni a questa unità. Le intestazioni e le quattro chiavi dei riferimenti di entrambe le richieste di questa iterazione concordano con il registro.
+
+## 2026-12-08T15:00:10Z — OCOR-DEV-REM-0066, ciclo 2, contratto pre-RED di A
+
+Il commit locale `9261a6baa9e004443e2ca96f9871417413361ef1` sul branch `governed/ocor-dev-rem-0066-fast-path` contiene soltanto `reports/assurance/OCOR-DEV-REM-0066-RCCAD/README.md` (SHA-256 `b22e0c6cbb059f44637670d79b75a7d27b40dc47434ab835f8e0aa3f123b81b9`). Il contratto ha quattro ingressi, gli oracoli, due esempi end-to-end, 13 pin misurati su 83 teste e sei nomi esatti dei raw. Stampa di controllo in A4, tre pagine. Le letture comuni provengono dal README a `e0846f851dd68af28880787a8a79a961fe0d20f9`. Nessun file eseguibile copiato. Il riferimento remoto del candidato è ancora alla base `c85ebaed9b34176fb373737463c1adc517168bfc`.
+
+Il testo letterale e gli offset del passo dei tre workflow attendono la decisione WORKFLOW-PREPARATION. Il contratto va completato prima dei RED. La richiesta pubblicata a `37389f610107a6fe323cdaf1f92126a330da45ad` è aperta. RED, GREEN, autocontrollo del prodotto, gate pre-campagna, revisione, campagne, prove di percorso e verifica di A sono NOT_EXECUTED.
+
+Preflight con toolchain del lock, 8/8 checksum, 14/14 harness, 75 teste e 627 input senza deriva. Il primo interprete non aveva quattro dipendenze del harness. Il primo bootstrap sul worktree riutilizzato ha rifiutato il file di credenziali già presente. In un checkout nuovo della stessa base il bootstrap CI ha portato 11 servizi a READY e il teardown ha lasciato zero residui.
+
+Analisi di ciclo `/home/luca/.ocor-codex/analisi/OCOR-DEV-REM-0066-ciclo-2.md`, SHA-256 `cfa96d8f9e22e6b14509c1fb58de7c0a8b76d44ffdad23eb4848a795ce429a6e`. Disposition per punto
+
+- A — Definita la matrice dei quattro ingressi con esempi e oracoli. Il frammento di preparazione attende il PO.
+- B — Usate le decisioni ammesse e le letture del contratto a e0846f85. Il donatore resta fermo.
+- C — Conservata la distinzione tra errore di preparazione con sink scrivibile e mancata scrittura finale.
+- D.1 — Ripetuti preflight, bootstrap CI e teardown.
+- D.2 — Committate le sezioni indipendenti del contratto prima di RED. La disposition manca.
+- D.3 — Enumerati file, pin e valori dei guard. I test del formato useranno il modulo della route.
+- D.4 — Gate del qualificante e prereview in attesa di codice e test.
+- D.5 — Prescritte due campagne e due PR nuove. Individuati i due campaign_result.json originali con unione JUnit incorporata, senza duplicare i JUnit come allegati del record.
+- E — Chiusa la parte indipendente del sottoproblema 4. La parte sul letterale dipende dalla richiesta già pubblicata.
+- F — Ruoli delle quattro interfacce e dei due gate comuni espliciti.
+- G — Prodotto cartesiano, vicini positivi e oracolo grep prescritti. Esecuzione successiva al contratto definitivo.
+- H — La richiesta esistente copre tutti i quesiti di preparazione.
+- I — Distinti misure della base, checkpoint documentale e qualifiche future.
+- N — Riletti 442 record, 83 teste, 13 pin nelle sette teste residue, zero riqualifiche.
+- L — Confrontate le ipotesi con inventario ripetuto e blob Git della base.
+- M — Appendice letta come contesto storico e informativo.
+
+CICLO-REM-0066-ASTRA (2026-12-08). Implementatori Grok Build grok-4.7 (xAI), Claude Code claude-fable-5-2 (Anthropic), Codex gpt-6.2-astra (OpenAI, ultra). Il modello di Codex ha svolto anche l’analisi. Revisore assegnato Cursor grok-4.7-xhigh (xAI), fornitore di un precedente implementatore. Verifier assegnato Claude Code claude-opus-5-5 (Anthropic, max), modello diverso dal precedente implementatore Anthropic secondo l’eccezione del PO. E1=0, E2=0 e Verified=0. Runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+Leggere la disposition di OCOR-DEV-REM-0066-WORKFLOW-PREPARATION sul riferimento pubblicato. Dal commit locale 9261a6baa9e004443e2ca96f9871417413361ef1 di governed/ocor-dev-rem-0066-fast-path, completare il contratto con il frammento di preparazione ammesso e gli offset ricalcolati nei tre workflow. Verificare nuovamente matrice e pin, quindi iniziare il RED. Finché la richiesta è aperta, il contratto resta pre-RED.
+
+State sync pre-push. 16 gate locali superati. Il confronto DR-STATUS-CLOSURE-SYNC (2026-11-09), eseguito con registry-check.py, ha verificato 237 riferimenti e 87 intestazioni, con zero errori di integrità. Le 21 discrepanze storiche del registro erano presenti sulla base e riguardano branch o contesti esterni a questa unità. La richiesta di preparazione resta aperta e conserva i quattro riferimenti pubblicati nella PR #898.
