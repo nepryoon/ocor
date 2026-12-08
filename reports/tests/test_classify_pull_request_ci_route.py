@@ -366,10 +366,12 @@ def test_alignment_of_three_git_views(check_responses, view, shape):
 def test_repeated_destination_in_all_three_views(check_responses, path, first_status, second_status):
     answers = git_responses()
     modified = modified_records(path)
-    name = path.encode() + b"\\0"
-    added = {"--raw": b":000000 100644 " + b"0" * 40 + b" " + b"b" * 40 + b" A\\0" + name,
-             "--numstat": b"1\\t0\\t" + name, "--name-status": b"A\\0" + name}
+    name = path.encode() + b"\0"
+    added = {"--raw": b":000000 100644 " + b"0" * 40 + b" " + b"b" * 40 + b" A\0" + name,
+             "--numstat": b"1\t0\t" + name, "--name-status": b"A\0" + name}
     by_status = {"M": modified, "A": added}
+    for single in (added, modified):
+        check_responses({**answers, **single}, "state_files" if path in STATE else "single_decision_request", RESOLVED)
     for view in VIEWS:
         answers[view] = by_status[first_status][view] + by_status[second_status][view]
     # A two-tree diff has a single destination for each added or modified file.
