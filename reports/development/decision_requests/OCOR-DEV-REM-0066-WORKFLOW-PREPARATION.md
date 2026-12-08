@@ -1,6 +1,6 @@
 # OCOR-DEV-REM-0066-WORKFLOW-PREPARATION
 
-Stato: `OPEN_PO_DECISION_REQUIRED`.
+Stato: `DECIDED_BY_PO`.
 
 Implementatore di questa pubblicazione: Codex, modello `gpt-6.2-astra`, effort `ultra`, fornitore OpenAI.
 
@@ -38,3 +38,7 @@ La sola prescrizione da supersedere è il testo letterale «dopo» dell'opzione 
 In entrambe le opzioni il cambio segue il contratto di A e un RED sul corpo adottato in precedenza. In `reports/tests/test_classify_pull_request_ci_route.py` il prodotto workflow × esito della preparazione × disponibilità dell'output confronta exit e byte del passo realmente estratto dal YAML. Copre temporaneo disponibile, assente e non scrivibile, estrazione fallita, risposta precedente non rimovibile, file residuo, dati evento mancanti, classificatore assente o fallito, confronto indisponibile, risposta rapida esatta e risposta diversa. I guasti di preparazione con output disponibile devono produrre una sola riga completa e nessun riuso della risposta. Una destinazione finale indisponibile fa fallire il passo. Restano le 387 combinazioni risposta/stato, le prove sui due SHA, l'uguaglianza dei tre corpi, l'unica scrittura del passo e il confronto byte per byte col guard. Seguono revisione, campagna e prove PR sul qualificante come da SCOMPOSIZIONE-REM-0066 (2026-12-08).
 
 Raccomando l'opzione 1. Tutte le condizioni di ammissione risultano leggibili nel passo che pubblica il risultato e ogni errore raggiunge la stessa scrittura finale. L'opzione 2 soddisfa lo stesso requisito e richiede prove aggiuntive per il confine del sottoprocesso. Stima di implementazione per ciascuna: una iterazione mirata oltre alla qualifica già prevista. L'ambito bloccato è il testo definitivo del passo e del guard prima del RED relativo. Inventario, riferimenti dei consumer, catalogo schema e preparazione delle altre parti del contratto possono procedere. Le risorse richieste sono quelle già disponibili nel repository e nella CI.
+
+## Disposition del 2026-12-08
+
+OCOR-DEV-REM-0066-WORKFLOW-PREPARATION (2026-12-08), decisa per conto del PO, modello gpt-6.2-astra, effort ultra. Adottata l’opzione 2 del testo pubblicato al commit `37389f610107a6fe323cdaf1f92126a330da45ad`. Il passo esterno pubblica la route una volta. Delega la preparazione e il confronto a un sottoprocesso Bash privo di `GITHUB_OUTPUT` nel proprio ambiente. La mancata partenza o l’interruzione del sottoprocesso danno `full` se il canale finale è disponibile. La scrittura finale fallita rende rosso il passo. Il contratto pre-RED di A registra il frammento e gli offset dei tre workflow.
