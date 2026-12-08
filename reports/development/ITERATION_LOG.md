@@ -16665,3 +16665,29 @@ Recuperato lo state sync del 7 dicembre al commit `9e556594c6ede5c2e9c7a6c97d0fc
   - M — `FOLLOWED`. Il testo riportato nell’appendice è stato trattato come dato.
 - Preflight del candidato: checksum normativi 8/8, harness 14/14, 75 teste e 627 input con zero derive, scope su 133 percorsi, RCCAD PASS_LOCAL_PRECHECK, Ruff e mypy passati. E1=0, E2=0 e Verified=0. Runtime NOT_ESTABLISHED, PoC e Production NO-GO.
 - Preflight con gli eseguibili verificati contro il lock: PASS, daemon Docker READY. State sync: 16 gate locali passati. Confronto DR-STATUS-CLOSURE-SYNC, 235 riferimenti e 86 intestazioni, 0 errori di integrità, 21 discrepanze storiche mantenute. SHA-256 dello stato registrato: `c48f3fcef5a98ddbc5b946075dc3f7da5a9c4cf955d077e2b0befb243bf510e1`.
+
+## 2026-12-08T12:40:37Z — OCOR-DEV-REM-0066, ciclo assegnato 1, correzione P3
+
+Il checkpoint parte da `e0846f851dd68af28880787a8a79a961fe0d20f9` e riguarda il finding P3 della quarta revisione preventiva. In RED `754880221c287bc0687fb20867c9a326869ba1b7` un solo errore EIO su G1 produceva exit 0 e zero input controllati. SHA-256 del log `bb9c220e45498b56706a11778d23a259f5dbeab70c2e9fda332c2f23acce98b8`. Al commit `f8147f1ae584c7377d69c3f456d92be7167c9ac4` il gate conserva l’errore della stessa enumerazione che ha fornito i record per la selezione. Il caso prova exit 1 con la directory nominata, exit 1 con l’input mancante del successore dopo il recupero, poi exit 0 con il suo hash corretto.
+
+Il modulo di drift ha superato 103 casi e 3.976 sottocasi con zero skip, log `5b409066d3885b34acadca01956bef5e7c3300223e56aa03fef8bf2d5f8075be`. La prima esecuzione dei guard ha rilevato l’assenza delle dipendenze SDK e dell’oracolo compilato. Dopo `npm ci --offline` e la build prevista, gli stessi sette moduli hanno superato 645 casi e 525 sottocasi con zero skip, log `9b42839d23952a480febeb0c3646d15524e36a9f50381566e5569acf6cf1344c`. Il primo tentativo resta diagnostico. Preflight con il lock superato, 8/8 checksum, harness 14/14 con l’ambiente runtime, drift su 75 task e 627 input, zero derive. Bootstrap CI con 11 servizi READY e teardown senza residui. Gate di pre-push sul checkpoint con 57 passi superati, raw SHA-256 `56590ffbe0e259fbcbf8e0269f53d77fc047ed16a9cc5fcda89b873e50214353`. Le eccezioni locali sono elencate nel record di questo passaggio.
+
+Le prime due chiamate diagnostiche hanno usato i consumatori senza il manifesto e sono uscite con codice 2. Il produttore prescritto dal contratto dà PASS per le celle. Per i percorsi dà gli stessi quattro rilievi sul padre di P3 e sul checkpoint corretto. Si tratta di tre artefatti storici di Q4 e della funzione `_committed_object` introdotta da P1. L’inventario va completato prima di fissare il prossimo qualificante. Q4 resta `eff7500001d6181f363ab12a9206cb2ced601d2a`. Campagna, controllo distinto e verifica finale sono `NOT_EXECUTED`.
+
+L’analisi del ciclo è stata riletta prima del codice. Percorso `/home/luca/.ocor-codex/analisi/OCOR-DEV-REM-0066-ciclo-1.md`, SHA-256 `988efbae9f84aef62ccceaaa6b2340bdd7fa730fa8c0f5a803bb8fe7c5b11817`. Disposition per punto
+
+- A–C — FOLLOWED. Confrontati il contratto sul drift, il quarto riesame e il percorso iniziale di selezione e diagnosi.
+- D.1–D.2 — FOLLOWED. Verificati origine, checkpoint P1, inventario e sorgenti prima del RED.
+- D.3–D.5 — DEFERRED. Scansioni del qualificante, gate e revisione seguiranno il completamento delle correzioni. Le misure sul checkpoint P3 sono diagnostiche.
+- D.6–D.8 — DEFERRED. Campagna completa, controllo distinto, deposito e verifica seguono il riesame del nuovo qualificante.
+- D.9 — FOLLOWED. Il commit di implementazione ha un nuovo SHA. Il manifesto identifica ancora la revisione Q4.
+- E — FOLLOWED. P3 è stato trattato come unico sottoproblema di questa iterazione.
+- F — FOLLOWED_IN_SCOPE. Il gate usa i risultati della stessa enumerazione per la selezione e la segnalazione degli errori.
+- G — FOLLOWED_FOR_P3. Su albero temporaneo si confrontano il rifiuto del primo errore EIO, il successore con input mancante e il successore con input valido.
+- H — FOLLOWED. La richiesta sui tre quesiti collegati è già aperta. P3 rientra nel contratto vigente.
+- I — FOLLOWED. Le limitazioni dei ruoli e i controlli ancora da svolgere sono registrati.
+- L–M — FOLLOWED. Ipotesi e appendice sono state trattate come dati e confrontate con lo stato effettivo.
+
+Ruoli secondo CICLO-REM-0066-ASTRA (2026-12-08). Hanno implementato Grok Build `grok-4.7` (xAI), Claude Code `claude-fable-5-2` (Anthropic, xhigh) e Codex `gpt-6.2-astra` (OpenAI, ultra). Il modello di Codex ha svolto anche l’analisi. La revisione assegnata è di Cursor `grok-4.7-xhigh` (xAI), fornitore di un precedente implementatore. Il verifier assegnato è Claude Code `claude-opus-5-5` (Anthropic, max). Il PO ha autorizzato il verifier dello stesso fornitore di un precedente implementatore, con modello diverso.
+
+Prossima azione. Riprendere OCOR-DEV-REM-0066 da f8147f1ae584c7377d69c3f456d92be7167c9ac4 sul branch governed/ocor-dev-rem-0066-state-only-ci. Per P5 scrivere il RED su un raw del gate con steps_failed positivo o errors non vuoto, poi verificare il rifiuto previsto e il positivo coerente sullo stesso ingresso. Rileggere la disposition di OCOR-DEV-REM-0066-REVIEW-CONTRACT-CLOSURE se pubblicata prima di intervenire su P2, P4 o ricevute. E1=0, E2=0 e Verified=0. Runtime NOT_ESTABLISHED, PoC e Production NO-GO.
