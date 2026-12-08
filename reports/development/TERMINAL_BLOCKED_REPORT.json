@@ -1,6 +1,6 @@
 {
   "background_activities_remaining": false,
-  "baseline_commit": "c85ebaed9b34176fb373737463c1adc517168bfc",
+  "baseline_commit": "6d42e6aebd263ffcbecfc2a3dde284e1049e97bd",
   "blocker_manifest": {
     "historical_sha256_before_b2_section_absent_recheck": "ff57d78b77a378c7d4e1671797f7af727fc55d9bb182012054593d195a13a497",
     "historical_sha256_before_continuita_recheck_20261204": "eb7c6cf641ba58ead5d28727344eecb6065f6fe560d275325b040948f8d65bff",
@@ -115,8 +115,8 @@
     "historical_sha256_before_terminal_blocked_confirm_20261204": "96e68007e1a8eff6cf92c8f44c98c474a5d13af55821a66203aa7514ec93a2de",
     "historical_sha256_before_terminal_blocked_confirm_20261206": "16eda2f80fcf7c89f007df11ce6debeb60f5a6c07ea6139c12e1f78c7e2684d2",
     "path": "reports/development/EXECUTION_STATE.json",
-    "sha256": "8a530fa2add5f2869e543a354322cee5f3d0387e30d11427462e8b88b344c40f",
-    "sha256_before_gate_insertion": "e83bd9152d6a18381f24c49a0dd4a5855d0abf3ec05b899e6bfd1baf5f2a7b7c"
+    "sha256": "3b7fe4ef579efcbe8e56e31e4514a7d76dc9ec07022c2d4e394332f53379ee62",
+    "sha256_before_gate_insertion": "75892ecf35b06d239801e6521a85582fa7c03c5b744d733e5d6f65f159b2d589"
   },
   "blocking_tasks": [],
   "claims": {
@@ -434,7 +434,7 @@
       "updated_at": "2026-12-08T14:06:42Z"
     }
   ],
-  "direct_ready_disposition": "La preparazione del contratto di A \u00e8 eseguibile.",
+  "direct_ready_disposition": "Il testo letterale e gli offset del passo dei tre workflow attendono la decisione WORKFLOW-PREPARATION. Il contratto va completato prima dei RED.",
   "direct_ready_tasks": [],
   "historical_background_activities_remaining_before_rem0066_cycle4_nogo": false,
   "historical_baseline_commit_before_continuita_recheck_20261204": "fae219d63a09109a7e8b2639cdc0c274487de34b",
@@ -4963,15 +4963,15 @@
   "historical_worktree_before_terminal_blocked_confirm_20261204": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-continuita-recheck-20261204",
   "historical_worktree_before_terminal_blocked_confirm_20261206": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-rem0066-redesign-plan-allowlist-20261206",
   "in_progress_unit": {
-    "blocked_on": null,
+    "blocked_on": "OCOR-DEV-REM-0066-WORKFLOW-PREPARATION",
     "branch": "governed/ocor-dev-rem-0066-fast-path",
-    "head": "c85ebaed9b34176fb373737463c1adc517168bfc",
+    "head": "9261a6baa9e004443e2ca96f9871417413361ef1",
     "historical_blocked_on_before_rem0066_redesign_option2_20261206": "OCOR-DEV-REM-0066-REDESIGN",
     "historical_head_before_rem0066_option2_cell_path_scans_20261206": "1b91a3429b037cec00c45fcead5bf898306454c8",
     "historical_head_before_rem0066_option2_green_migration_20261206": "a63c462c0d7a15294033bc3f96c178805dcdd583",
     "historical_head_before_rem0066_redesign_option2_20261206": "0425b40e57761b2af562f2da1ef9d44fa559009e",
     "id": "OCOR-DEV-REM-0066",
-    "note": "Testo di preparazione del passo Classify pull request CI route e suo letterale nel guard. Il contratto pu\u00f2 essere preparato per gli ingressi indipendenti.",
+    "note": "Il testo letterale e gli offset del passo dei tre workflow attendono la decisione WORKFLOW-PREPARATION. Il contratto va completato prima dei RED.",
     "partial_block": "OCOR-DEV-REM-0066-WORKFLOW-PREPARATION",
     "phase": "REM0066_ASSIGNED_CYCLE1_FOURTH_REVIEW_P3_REPAIRED",
     "repair_cycle_6": "CLOSED_BY_REM-0066-RITORNO-AL-PROGETTO (2026-12-05)",
@@ -4984,13 +4984,19 @@
     "bootstrap_ready": 11,
     "checksums_passed": 8,
     "current_heads": 75,
+    "diagnostics": [
+      "Il primo interprete della radice ha riportato 8 PASS e 4 NOT_EXECUTED. L\u2019interprete del lock ha eseguito tutti i 14 controlli.",
+      "Il primo bootstrap sul worktree usato ha richiesto un file credenziali locale nuovo. Il bootstrap CI dal checkout nuovo alla stessa base e il teardown sono riusciti."
+    ],
     "drift_checked_inputs": 627,
     "log_sha256": {
-      "bootstrap.log": "7b4457e09f161c0ba00c094c9717c3601197bed0a3bcf3549fec7090eae60752",
+      "bootstrap-clean.log": "92cbed8dae89c67e8e1a650aeb05d51496fb311539031f867e0f6408d278cf3d",
+      "bootstrap.log": "9e0267b4e17ec03d77cd515fef730cd672f6df6ed4bb13e1cf3ef94db7f8d8f9",
+      "contract-check.json": "8b72d6d63582bc2d2650f8c2f976bc1932fe6badd83ba7da3251f5dd99ca6ca6",
       "drift.json": "7fc6dc3febfcae6475ecf71201fed6e92edcba6083d458d6aacdc1a1bd370b3e",
       "heads.json": "f98ea14038c1062a2f7f8dc9c6d1d53fdc73008f989f0ea6d015e48f1bdfe5e7",
       "normative.log": "0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34",
-      "preflight-ready.json": "f9d0a8e68c3c0b2790c272ebd76e495cd0b5dc7f65997d2801c1b3977d0cff99",
+      "preflight.json": "46a17864f7d599c640ffd1c587ea64ac55deeed634abaa04abd7e48c3e449657",
       "teardown.log": "ad016c68db4b29d6fcb3b5ed48d61165937639f5a25ceaa6a6c05bdcc295fb3a",
       "verify.log": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413"
     },
@@ -5002,11 +5008,11 @@
     "toolchain": "PASS",
     "verify_passed": 14
   },
-  "minimal_unblock_action": "Sul branch governed/ocor-dev-rem-0066-fast-path alla base c85ebaed9b34176fb373737463c1adc517168bfc redigere il contratto pre-RED di A con i quattro ingressi, gli oracoli, i 13 pin inventariati, i guard rimisurati e i percorsi esatti dei raw. Rileggere la disposition di OCOR-DEV-REM-0066-WORKFLOW-PREPARATION prima di fissare il testo del passo e del guard. Nessun RED prima del contratto.",
-  "next_executable_action": "Sul branch governed/ocor-dev-rem-0066-fast-path alla base c85ebaed9b34176fb373737463c1adc517168bfc redigere il contratto pre-RED di A con i quattro ingressi, gli oracoli, i 13 pin inventariati, i guard rimisurati e i percorsi esatti dei raw. Rileggere la disposition di OCOR-DEV-REM-0066-WORKFLOW-PREPARATION prima di fissare il testo del passo e del guard. Nessun RED prima del contratto.",
-  "next_task": "OCOR-DEV-REM-0066 contratto pre-RED",
+  "minimal_unblock_action": "Leggere la disposition di OCOR-DEV-REM-0066-WORKFLOW-PREPARATION sul riferimento pubblicato. Dal commit locale 9261a6baa9e004443e2ca96f9871417413361ef1 di governed/ocor-dev-rem-0066-fast-path, completare il contratto con il frammento di preparazione ammesso e gli offset ricalcolati nei tre workflow. Verificare nuovamente matrice e pin, quindi iniziare il RED. Finch\u00e9 la richiesta \u00e8 aperta, il contratto resta pre-RED.",
+  "next_executable_action": "Leggere la disposition di OCOR-DEV-REM-0066-WORKFLOW-PREPARATION sul riferimento pubblicato. Dal commit locale 9261a6baa9e004443e2ca96f9871417413361ef1 di governed/ocor-dev-rem-0066-fast-path, completare il contratto con il frammento di preparazione ammesso e gli offset ricalcolati nei tre workflow. Verificare nuovamente matrice e pin, quindi iniziare il RED. Finch\u00e9 la richiesta \u00e8 aperta, il contratto resta pre-RED.",
+  "next_task": "OCOR-DEV-REM-0066 disposition e finalizzazione del contratto",
   "open_decision_request": "OCOR-DEV-REM-0066-WORKFLOW-PREPARATION",
-  "phase": "REM0066_UNIT_A_CYCLE2_PRE_RED_INVENTORY",
+  "phase": "REM0066_UNIT_A_CYCLE2_PRE_RED_CONTRACT_DRAFT",
   "preamble_recheck": {
     "bytes": 782889,
     "checked_request": "OCOR-DEV-REM-0066-ROUTE-ANSWER-CHECK",
@@ -5027,12 +5033,12 @@
     "sha256": "016ae989977d0db75aad4fb8696944fa03cabfe4b8cf0785b76d661013249805"
   },
   "previous_status": "TERMINAL_BLOCKED",
-  "reason": "Testo di preparazione del passo Classify pull request CI route e suo letterale nel guard. Il contratto pu\u00f2 essere preparato per gli ingressi indipendenti.",
-  "recorded_at": "2026-12-08T14:06:42Z",
+  "reason": "Il testo letterale e gli offset del passo dei tre workflow attendono la decisione WORKFLOW-PREPARATION. Il contratto va completato prima dei RED.",
+  "recorded_at": "2026-12-08T15:00:10Z",
   "remaining_backlog_tasks": 9,
   "resolution": "NOT_TERMINAL",
   "schema_version": "1.0",
-  "session_resources_created": "Worktree di A pulito sulla base. Teardown con zero container, reti e volumi residui.",
+  "session_resources_created": "Teardown del bootstrap CI verificato con inventario residui vuoto.",
   "status": "NOT_TERMINAL",
   "suspended_by_programme": [
     "OCOR-DEV-0060",
@@ -5046,7 +5052,7 @@
     "OCOR-DEV-0069"
   ],
   "terminal_state": "NOT_TERMINAL",
-  "updated_at": "2026-12-08T14:06:42Z",
+  "updated_at": "2026-12-08T15:00:10Z",
   "verify_request_id": null,
   "worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path"
 }
