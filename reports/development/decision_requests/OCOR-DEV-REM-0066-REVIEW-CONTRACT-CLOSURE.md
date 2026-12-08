@@ -1,6 +1,6 @@
 # OCOR-DEV-REM-0066-REVIEW-CONTRACT-CLOSURE
 
-Stato: `OPEN_PO_DECISION_REQUIRED`.
+Stato: `CLOSED_WITHOUT_ADOPTED_OPTION`.
 
 Implementatore di questa pubblicazione: Codex, modello `gpt-6.2-astra`, effort `ultra`, fornitore OpenAI.
 
@@ -41,3 +41,9 @@ C2. **Descrittore di assegnazione nel manifesto del qualificante.** Far confluir
 A1, B1 e C1. A1 permette di dimostrare la parità su qualsiasi supporto con una sola funzione. B1 misura direttamente sull'albero che sosterrà la campagna e separa i predecessori dalle teste da riqualificare. C1 limita le due deroghe ai soli incarichi già assegnati. A2, B2 e C2 aggiungono rispettivamente una prova ridondante da controllare, un confronto fra alberi e una nuova citazione da manutenere.
 
 L'ordine proposto è contratto, criteri RED, correzioni e regressioni mirate, inventario completo e perimetro, nuovo Q, scansioni, gate e revisione del nuovo Q, campagna e controllo distinto, deposito e verifica. Le questioni A e B riguardano i punti P2 e P4 della quarta revisione. Il quesito C condiziona l'ammissione delle future ricevute. Le altre tredici correzioni possono avanzare sul candidato. L'unità resta in lavorazione. Questa pubblicazione è una proposta.
+
+## Disposition del Product Owner dell'8 dicembre 2026
+
+Il PO ha chiuso la richiesta con la decisione OCOR-DEV-REM-0066-REVIEW-CONTRACT-CLOSURE (2026-12-08). Le tre coppie di opzioni appartengono al protocollo del branch precedente. Nessuna opzione è stata adottata.
+
+Il quesito A passa alla richiesta iniziale di OCOR-DEV-REM-0070. Per il quesito B l'unità A applica l'inventario dei pin e dichiara le teste residue secondo SCOMPOSIZIONE-REM-0066 (2026-12-08), punto 6. Il quesito C riguarda ricevute estranee al nuovo contratto di A.
