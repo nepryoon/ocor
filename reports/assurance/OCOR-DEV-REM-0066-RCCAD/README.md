@@ -1,17 +1,17 @@
 # OCOR-DEV-REM-0066 · State-only pull request CI
 
-**Unit A · pre-RED contract.** Base `c85ebaed9b34176fb373737463c1adc517168bfc`, branch `governed/ocor-dev-rem-0066-fast-path`. Authority is SCOMPOSIZIONE-REM-0066 (2026-12-08) and CI-STATO-RAPIDA (2026-11-14), §§2–6. The preparation fragment and guard offsets await OCOR-DEV-REM-0066-WORKFLOW-PREPARATION, published at `37389f610107a6fe323cdaf1f92126a330da45ad`. Record its disposition here before RED.
+**Unit A · pre-RED contract.** Base `c85ebaed9b34176fb373737463c1adc517168bfc`, branch `governed/ocor-dev-rem-0066-fast-path`. Authority is SCOMPOSIZIONE-REM-0066 (2026-12-08) and CI-STATO-RAPIDA (2026-11-14), §§2–6. OCOR-DEV-REM-0066-WORKFLOW-PREPARATION (2026-12-08) adopts option 2 at `37389f610107a6fe323cdaf1f92126a330da45ad`.
 
 ## Acceptance matrix
 
-Generate each row’s applicable Cartesian product. Record unreachable combinations, prerequisites and the stopping point. Pair each rejection with an accepted neighbour. The state files in `reports/development/` are `EXECUTION_STATE.json`, `MODEL_HANDOFF.json`, `ITERATION_LOG.md` and `TERMINAL_BLOCKED_REPORT.json`.
+Generate the applicable Cartesian products. For unreachable cells record the prerequisite and stopping point. Pair rejections with accepted neighbours. The state files in `reports/development/` are `EXECUTION_STATE.json`, `MODEL_HANDOFF.json`, `ITERATION_LOG.md` and `TERMINAL_BLOCKED_REPORT.json`.
 
-| Entry point | Input dimensions | Observation and independent oracle |
-| --- | --- | --- |
-| `scripts/classify_pull_request_ci_route.py` | Base/head × linear, diverged, disjoint or ambiguous ancestry × status/modes/blobs × text/binary × name-status/raw/numstat agreement/completeness × Git fault × path set. Vary all state subsets, single/multiple/mixed requests, nesting, extension, code, tests, workflows, evidence, lookalikes, Unicode, absolute paths and traversal. | Use known trees and a unique merge-base. Only nonempty regular text A/M of state files or one such Markdown file directly in `reports/development/decision_requests/`, selects `state_only`. Compare CLI JSON and output at the PR head. Empty, malformed, contradictory or missing data, rename, copy, deletion, mode/type change, symlink, submodule or binary selects `full`. Permuting valid entries preserves the route. Adding any excluded entry forces full. |
-| `Classify pull request CI route` · RCCAD, delivery, closure | Workflow × event × both SHA forms × base blob availability/version × temporary extraction and stale-file removal × child exit × fresh answer bytes × comparator and final output availability. Include the 129 response variants × three statuses and the 16 SHA variants on either side from the 7 December decision. | Execute each actual YAML step with distinct base/head blobs. Observe exit and the entire newly written output. Only successful execution of the base classifier and the exact rapid line selects rapid. A writable final sink receives one full line on every other result, including preparation failure. A failed final write fails the step. Compare the three bodies, and normalise each complete workflow against its immutable guard baseline. |
-| `scripts/run_state_only_ci_path.py` | State or single request × PR head or synthetic merge checkout × base/branch validity × command position and outcome × mechanical test collection × five script reports × snapshot, write, restore or reread failure. | Compare argv, manifests and revisions with the recorded gates. Check SDK build, all non-stack tests under `reports/tests/` (also in mixed modules), and five import-exit programmes run separately. Compare complementary collections and restore all five original JSON files byte for byte on success and failure. Any required gate failure, missing command, unexpected schema report, v12 failure or failed restoration exits nonzero. |
-| `scripts/validate_decision_request_format.py` | Diff selection (none, one or several A/M, unrelated or unchanged history) × Git/blob readability × exact heading/boundary × family × numeric order × fence × byte content and line termination. | Run `LC_ALL=C grep -cE '^[A-Z]?[0-9]{1,2}\. \*\*' <file>` on the same bytes and compare counts, including rejected files, fences, non-UTF-8, NUL and missing final LF. Independently associate each counted prefix with its source position, matching heading and expected ordinal. A successful empty selection exits 0. For every selected PR-head blob require at least one match, either unlettered 1…n or uppercase-lettered 1…n per letter in encounter order. The exact heading is `## Opzioni` or `### Opzioni del quesito X` respectively. The first subsequent line beginning with `#` ends that section. Gaps, duplicates, mixed families, misplaced matches and Git/read failures exit 1 with a reason. |
+| Entry point and input dimensions | Observation and independent oracle |
+| --- | --- |
+| `scripts/classify_pull_request_ci_route.py` · Base/head × linear, diverged, disjoint or ambiguous ancestry × status/modes/blobs × text/binary × name-status/raw/numstat agreement/completeness × Git fault × path set. Vary all state subsets, single/multiple/mixed requests, nesting, extension, code, tests, workflows, evidence, lookalikes, Unicode, absolute paths and traversal. | Use known trees and a unique merge-base. Only nonempty regular text A/M of state files or one such Markdown file directly in `reports/development/decision_requests/`, selects `state_only`. Compare CLI JSON and output at the PR head. Empty, malformed, contradictory or missing data, rename, copy, deletion, mode/type change, symlink, submodule or binary selects `full`. Permuting valid entries preserves the route. Adding any excluded entry forces full. |
+| `Classify pull request CI route` · RCCAD, delivery, closure · Workflow × event × both SHA forms × base blob availability/version × temporary access, extraction and stale-file removal × supervisor child launch, interruption or exit × fresh answer bytes × comparator and final output availability. Include the 129 response variants × three statuses and the 16 SHA variants on either side from the 7 December decision. | Execute each actual YAML step with distinct base/head blobs. Observe exit and the entire newly written output. Only successful execution of the base classifier and the exact rapid line selects rapid. A writable final sink receives one full line on every other result, including preparation failure. A failed final write fails the step. Compare the three bodies, and normalise each complete workflow against its immutable guard baseline. |
+| `scripts/run_state_only_ci_path.py` · State or single request × PR head or synthetic merge checkout × base/branch validity × command position and outcome × mechanical test collection × five script reports × snapshot, write, restore or reread failure. | Compare argv, manifests and revisions with the recorded gates. Check SDK build, all non-stack tests under `reports/tests/` (also in mixed modules), and five import-exit programmes run separately. Compare complementary collections and restore all five original JSON files byte for byte on success and failure. Any required gate failure, missing command, unexpected schema report, v12 failure or failed restoration exits nonzero. |
+| `scripts/validate_decision_request_format.py` · Diff selection (none, one or several A/M, unrelated or unchanged history) × Git/blob readability × exact heading/boundary × family × numeric order × fence × byte content and line termination. | Run `LC_ALL=C grep -cE '^[A-Z]?[0-9]{1,2}\. \*\*' <file>` on the same bytes and compare counts, including rejected files, fences, non-UTF-8, NUL and missing final LF. Independently associate each counted prefix with its source position, matching heading and expected ordinal. A successful empty selection exits 0. For every selected PR-head blob require at least one match, either unlettered 1…n or uppercase-lettered 1…n per letter in encounter order. The exact heading is `## Opzioni` or `### Opzioni del quesito X` respectively. The first subsequent line beginning with `#` ends that section. Gaps, duplicates, mixed families, misplaced matches and Git/read failures exit 1 with a reason. |
 
 **End-to-end examples.** A text edit to `ITERATION_LOG.md` yields one rapid line. Three aggregators run the rapid gates and report success on green. In an admitted request, a sole `2. **Choice**` under `## Opzioni` also takes that route. Grep counts one, but the wrong first ordinal fails the validator, runner and check.
 
@@ -32,11 +32,40 @@ Applicable readings from “Fast path and workflow guard” at `e0846f851dd68af2
 | Reference of the workflow test | `WorkflowInvariantTests` of `reports/tests/test_classify_pull_request_ci_route.py` compares the three workflows with their text at the baseline of the workflow guard, `82b71d0db410bcdb8124e8ec8a8235631ecfa1fa`. It never reads `origin/main`, which holds the route after the integration. |
 | Probe branch of the route proofs | `REM0066_PROBE_BRANCH` of the workflow guard test is `None` in Q. On the probe base it is `governed/rem0066-ci-probe-` followed by lowercase letters, digits and dashes. With a name the guard removes the line `      - <name>` that follows `      - main` in the `pull_request` triggers of each of the three workflows, once, before it checks the offsets, which stay those of Q. Without a name, or with the line elsewhere, twice or missing, the guard fails. |
 
+**Option 2 · decoded YAML `run` (final LF included).** An unavailable or interrupted child yields full. Only the parent publishes to Actions.
+
+```bash
+set -euo pipefail
+route=full
+if env -u GITHUB_OUTPUT bash --noprofile --norc -s <<'CHECK_ROUTE'
+set -uo pipefail
+base=${OCOR_CI_BASE_SHA:-}
+head=${OCOR_CI_HEAD_SHA:-}
+temp=${RUNNER_TEMP:-}
+oid='^[0123456789abcdef]{40}$'
+[[ $base =~ $oid && $head =~ $oid && -d $temp ]] || exit 1
+source_blob="$base:scripts/classify_pull_request_ci_route.py"
+classifier="$temp/classify_pull_request_ci_route.py"
+answer="$temp/ci-route.env"
+git cat-file -e "$source_blob" || exit 1
+git --no-pager show "$source_blob" > "$classifier" || exit 1
+rm -f -- "$answer" || exit 1
+python3 "$classifier" --base "$base" --head "$head" --github-output "$answer" || exit 1
+printf 'route=state_only\n' | cmp -s - "$answer" || exit 1
+CHECK_ROUTE
+then
+  route=state_only
+fi
+printf 'route=%s\n' "$route" >> "$GITHUB_OUTPUT"
+```
+
+**Guard offsets.** After removing any authorised probe trigger, use `REM0066_OFFSETS` at `f8147f1ae584c7377d69c3f456d92be7167c9ac4` as the reference. Job offsets stay at 147 (delivery), 142 (RCCAD) and 212 (closure). Every later offset increases by 14. Counts are unchanged. SHA-256 of the three arrays keyed by path (sorted compact JSON plus LF): `ee23555b467e2e822ad5e6d8484ad959fc1f9f1d959eb17b2a3c76820a09850e`.
+
 REM-0066-GUARD-ADMISSION (2026-11-15) fixes the normalised baseline above. Its RCCAD, delivery and closure blobs on A's base are respectively `57409fe1d5cabfafa165df04861e0247371d4c02`, `363a473f7efc412d39b7fac8cb9a75cbf7f20580` and `8b14a9dd3c6fcc23cae34426753471ea0301c05f`. Preserve the seven provisioning jobs, pinned Fuseki cache and 0049 aggregation. REM-0066-CYCLE2-NO-GO-REFORMULATION (2026-11-22) governs the three Git views. OCOR-DEV-REM-0066-ROUTE-ANSWER-CHECK (2026-12-07) governs the byte comparison. All required checks keep their names. Only live regression parts yield to the rapid checks on an eligible PR.
 
 REM-0066-CANONICAL-R1-HUMAN-GATE (2026-11-18) and REM-0066-STATE-ONLY-IMPORT-EXIT (2026-11-21) specify the schema report (98 cases, sole historical failure `CANONICAL_COMMIT R1 senza Human Gate [ACCEPT]`) and the four v12 programmes (approval readiness, candidate, release gate, semantics). Baseline PASS counts for v12 are 18, 105, 12 and 29. REM-0066-ROUTE-TEST-TRACEABILITY (2026-11-18) adds the route and format tests together in `test_classify_pull_request_ci_route.py`, bringing the reverse index from 155 to 156 modules under `BR-003/subject_task/OCOR-DEV-0003`.
 
-The REM-0066-STATE-ONLY-REM0031-GUARD decisions REFORMULATION, RESTORE-STOP and MODULE-LEVEL (2026-11-21) protect the six consumers of 0043, 0044, 0058, REM-0024, REM-0027 and REM-0028 against `60afecfb0428350b552f77861455b695ebbd24f1`. Retain the identity-record checks, the two permitted registry calls in REM-0024 and the mutation tests. The measured SHA-256 values are:
+REM-0066-STATE-ONLY-REM0031-GUARD decisions REFORMULATION, RESTORE-STOP and MODULE-LEVEL (2026-11-21) protect 0043, 0044, 0058, REM-0024, REM-0027 and REM-0028 against `60afecfb0428350b552f77861455b695ebbd24f1`. Keep the identity-record checks, two permitted REM-0024 registry calls and mutation tests.
 
 | Seeding diff (historical) | Live diff |
 | --- | --- |
@@ -48,7 +77,7 @@ The REM-0066-STATE-ONLY-REM0031-GUARD decisions REFORMULATION, RESTORE-STOP and 
 
 ## Pins, qualification and record
 
-The base selector examined 442 `reports/evidence/` records, 83 selected heads and 75 completed tasks. All 13 pairs below are declared residuals outside the completed set. Zero heads require requalification. Remeasure on the integration result if main advances. For each newly affected completed head run one regression requalification superseding the head selected by main.
+Base inventory: 442 records, 83 heads, 75 completed tasks. All 13 pins below are residuals outside the completed set. No requalification is due. If main advances, repeat on the integration result and supersede each newly affected completed head with one regression record.
 
 The task ID is the prefix preceding `-requalified` in each record ID. Plan validator = `scripts/validate_ocor_development_plan.py` · Closure workflow = `.github/workflows/ocor-validation-closure.yml` · Plan state = `reports/planning/OCOR_PLAN_RUN_STATE.json` · Teardown guard = `reports/tests/test_kind_teardown_observation.py` · Reverse index = `reports/traceability/OCOR_TEST_REVERSE_TRACEABILITY_INDEX.json`.
 
@@ -70,6 +99,6 @@ The task ID is the prefix preceding `-requalified` in each record ID. Plan valid
 
 The other five existing files have zero selected pins: `.github/workflows/ocor-rccad.yml`, `.github/workflows/ocor-delivery-activation.yml`, `reports/tests/test_rem0031_consumer_registry_scope.py`, `reports/tests/test_fuseki_archive_acquisition.py` and `reports/planning/OCOR_PLANNING_VALIDATION_REPORT.md`. Historical assurance records keep their original pins.
 
-In `OCOR-DEV-REM-0066.json`, record cell counts, differential self-check, file provenance, execution commits, input hashes, lock references, roles and independence limits. Retain the original qualification outputs under the exact relative names `artefacts/red.log`, `artefacts/green.log`, `artefacts/self-check.log`, `artefacts/pre-campaign.log`, `artefacts/full/campaign_result.json` and `artefacts/distinct/campaign_result.json`. Record original size and SHA-256. Each campaign result records collection, lanes, JUnit union and teardown. Retention ceiling per raw: 2,097,152 bytes.
+In `OCOR-DEV-REM-0066.json` record matrix counts, differential self-check, source commits per file, execution commits, input hashes, locks, roles and independence limits. Preserve original raw bytes, size and SHA-256 (limit 2,097,152 bytes each): `artefacts/red.log`, `artefacts/green.log`, `artefacts/self-check.log`, `artefacts/pre-campaign.log`, `artefacts/full/campaign_result.json`, `artefacts/distinct/campaign_result.json`. Both campaign results include collection, lanes, JUnit union and teardown.
 
-On the final code/test HEAD run the gate, obtain preventive review, then run the full four-lane campaign and distinct four-lane 0048/0005/0050/0082 control. Two new PRs target its probe base (state/code). Record base/head, run URLs, jobs, outcomes and durations. Check inputs before verification. Measure the first five state PRs after integration.
+Final code/test HEAD: gate, preventive review, full four-lane campaign, then separate four-lane 0048/0005/0050/0082 control. Open two new probe PRs (state/code). Record base/head, runs, jobs, outcomes and durations. Recheck inputs before verification. Time the first five state PRs after integration.
