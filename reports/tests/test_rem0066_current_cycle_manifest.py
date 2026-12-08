@@ -4076,18 +4076,20 @@ def projection_oracle(
             failures.add("superseded manifest not appended")
         # S is the child of V: a verification that is new here names the parent commit.
         previous = before["current"]
-        was_sealed = isinstance(previous, dict) and previous.get("verification") is not None
         now = current.get("verification")
-        if seal and now is not None and not was_sealed:
-            if not isinstance(now, dict) or now.get("verified_head") != commit:
+        replay = same_json(current, previous)
+        if seal and now is not None:
+            if not replay and (not isinstance(now, dict) or now.get("verified_head") != commit):
                 failures.add("verified head is not the parent")
             else:
                 parent_bytes = _git_bytes(root, "show", f"{commit}:{MANIFEST_REL}")
                 committed = _object(parent_bytes) if parent_bytes is not None else None
                 if committed is None:
                     failures.add("parent unreadable")
-                elif not (
-                    same_json(committed, previous)
+                elif not same_json(committed, previous):
+                    failures.add("transition")
+                elif not replay and not (
+                    committed.get("verification") is None
                     and same_json(current, dict(committed, verification=now))
                     and same_json(history[len(earlier):], [committed])
                 ):
@@ -5176,6 +5178,7 @@ class ProjectionTests(unittest.TestCase):
                     self.assertEqual(expected, _projection_helper(module, root, parent))
                     self.assertEqual(expected, _projection_command(root, parent))
 
+            complete_parent = _git(root, "rev-parse", "HEAD").stdout.strip()
             # A complete archive in V is insufficient when V's manifest disagrees or is unreadable.
             for parent_body, failure in (
                 (canonical(complete[-2]), "transition"),
@@ -5196,6 +5199,16 @@ class ProjectionTests(unittest.TestCase):
                     self.assertEqual([failure], projection_oracle(root, parent))
                     self.assertEqual([failure], _projection_helper(module, root, parent))
                     self.assertEqual([failure], _projection_command(root, parent))
+
+            # Replaying an existing seal also requires a consistent parent projection.
+            candidate = [*complete, sealed(complete[-1], complete_parent)]
+            fixture.write(root, candidate, manifest=complete[-1])
+            _git(root, "add", "-A")
+            _git(root, "commit", "-q", "-m", "inconsistent sealed archive")
+            fixture.write(root, candidate)
+            self.assertEqual(["transition"], projection_oracle(root, "HEAD"))
+            self.assertEqual(["transition"], _projection_helper(module, root, "HEAD"))
+            self.assertEqual(["transition"], _projection_command(root, "HEAD"))
 
     def test_parent_that_reads_as_an_option_is_never_an_option_of_git(self) -> None:
         """The parent is a revision. A text that begins with a dash stays a revision that does not exist."""

@@ -204,6 +204,20 @@ def legal_transition(previous: dict[str, Any], current: dict[str, Any]) -> bool:
     return gained
 
 
+def _committed_object(root: Path, commit: str, relative: str) -> dict[str, Any] | str:
+    """Read the recorded object from the resolved commit, independently of the working tree."""
+    try:
+        shown = subprocess.run(
+            ["git", "-C", str(root), "show", "--end-of-options", f"{commit}:{relative}"],
+            check=False,
+            capture_output=True,
+            timeout=GIT_TIMEOUT_SECONDS,
+        )
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return "unreadable"
+    return _decode_object(shown.stdout) if shown.returncode == 0 else "unreadable"
+
+
 def _parent_failures(
     root: Path,
     parent: str,
@@ -228,15 +242,9 @@ def _parent_failures(
         commit = helper.git_object_id(named.stdout) if named.returncode == 0 else None
         if commit is None:
             return ["parent unreadable"]
-        shown = subprocess.run(
-            ["git", "-C", str(root), "show", "--end-of-options", f"{commit}:{ARCHIVE_REL}"],
-            check=False,
-            capture_output=True,
-            timeout=120,
-        )
     except (OSError, ValueError, subprocess.SubprocessError):
         return ["parent unreadable"]
-    before = _decode_object(shown.stdout) if shown.returncode == 0 else "unreadable"
+    before = _committed_object(root, commit, ARCHIVE_REL)
     if isinstance(before, str) or not isinstance(before.get("history"), list) or "current" not in before:
         return ["parent unreadable"]
     earlier = before["history"]
@@ -251,10 +259,21 @@ def _parent_failures(
         failures.append("superseded manifest not appended")
     # S is the child of V: a verification that is new here names the parent commit.
     sealed = current.get("verification")
-    was_sealed = isinstance(previous, dict) and previous.get("verification") is not None
-    if sealed is not None and not was_sealed:
-        if not isinstance(sealed, dict) or sealed.get("verified_head") != commit:
+    if sealed is not None:
+        replay = same_json(current, previous)
+        if not replay and (not isinstance(sealed, dict) or sealed.get("verified_head") != commit):
             failures.append("verified head is not the parent")
+        else:
+            verified_manifest = _committed_object(root, commit, MANIFEST_REL)
+            if isinstance(verified_manifest, str):
+                failures.append("parent unreadable")
+            elif not same_json(verified_manifest, previous):
+                failures.append("transition")
+            elif not replay and (
+                len(history) != len(earlier) + 1
+                or not same_json(verified_manifest, dict(current, verification=None))
+            ):
+                failures.append("transition")
     return failures
 
 
