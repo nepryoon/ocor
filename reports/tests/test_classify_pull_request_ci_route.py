@@ -96,13 +96,13 @@ def check_text_changes(repo, names, changes, reason):
     assert_route(repo, base, commit(repo, "head"), reason)
 
 
-@pytest.mark.parametrize("changes", itertools.product("-AM", repeat=4), ids="".join)
+@pytest.mark.parametrize("changes", tuple(itertools.product("-AM", repeat=4)), ids="".join)
 def test_all_state_subsets_at_cli(repo, changes):
     reason = "empty_diff" if changes == ("-",) * 4 else "state_files"
     check_text_changes(repo, STATE, changes, reason)
 
 
-@pytest.mark.parametrize("changes", itertools.product("-AM", repeat=3), ids="".join)
+@pytest.mark.parametrize("changes", tuple(itertools.product("-AM", repeat=3)), ids="".join)
 def test_state_and_request_mixtures_at_cli(repo, changes):
     state, *requests = changes
     count = sum(status != "-" for status in requests)
