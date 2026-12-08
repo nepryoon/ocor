@@ -4081,6 +4081,17 @@ def projection_oracle(
         if seal and now is not None and not was_sealed:
             if not isinstance(now, dict) or now.get("verified_head") != commit:
                 failures.add("verified head is not the parent")
+            else:
+                parent_bytes = _git_bytes(root, "show", f"{commit}:{MANIFEST_REL}")
+                committed = _object(parent_bytes) if parent_bytes is not None else None
+                if committed is None:
+                    failures.add("parent unreadable")
+                elif not (
+                    same_json(committed, previous)
+                    and same_json(current, dict(committed, verification=now))
+                    and same_json(history[len(earlier):], [committed])
+                ):
+                    failures.add("transition")
     return sorted(failures)
 
 
@@ -5142,6 +5153,49 @@ class ProjectionTests(unittest.TestCase):
             _git(root, "commit", "-q", "-m", "seal")
             expect("replay of the seal", "HEAD", [])
             expect("seal against its parent after the commit", verified, [])
+
+    def test_seal_advances_only_the_manifest_present_in_the_verified_commit(self) -> None:
+        fixture = ProjectionFixture()
+        module = _load("rem0066_projection_committed_seal", PROJECTION)
+        complete = fixture.tail(16)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _git(root, "init", "-q")
+            _git(root, "config", "user.email", "ocor-test@example.com")
+            _git(root, "config", "user.name", "ocor test")
+            # V ranges from the rebind up to the final roles scan of the same Q.
+            for length in range(9, 17):
+                fixture.write(root, complete[:length])
+                _git(root, "add", "-A")
+                _git(root, "commit", "-q", "-m", f"stage {length}")
+                parent = _git(root, "rev-parse", "HEAD").stdout.strip()
+                fixture.write(root, [*complete, sealed(complete[-1], parent)])
+                expected = [] if length == len(complete) else ["transition"]
+                with self.subTest(length=length):
+                    self.assertEqual(expected, projection_oracle(root, parent))
+                    self.assertEqual(expected, _projection_helper(module, root, parent))
+                    self.assertEqual(expected, _projection_command(root, parent))
+
+            # A complete archive in V is insufficient when V's manifest disagrees or is unreadable.
+            for parent_body, failure in (
+                (canonical(complete[-2]), "transition"),
+                (b"{", "parent unreadable"),
+                (None, "parent unreadable"),
+            ):
+                fixture.write(root, complete)
+                manifest = root / MANIFEST_REL
+                if parent_body is None:
+                    manifest.unlink()
+                else:
+                    manifest.write_bytes(parent_body)
+                _git(root, "add", "-A")
+                _git(root, "commit", "-q", "-m", failure)
+                parent = _git(root, "rev-parse", "HEAD").stdout.strip()
+                fixture.write(root, [*complete, sealed(complete[-1], parent)])
+                with self.subTest(parent_body=parent_body):
+                    self.assertEqual([failure], projection_oracle(root, parent))
+                    self.assertEqual([failure], _projection_helper(module, root, parent))
+                    self.assertEqual([failure], _projection_command(root, parent))
 
     def test_parent_that_reads_as_an_option_is_never_an_option_of_git(self) -> None:
         """The parent is a revision. A text that begins with a dash stays a revision that does not exist."""
