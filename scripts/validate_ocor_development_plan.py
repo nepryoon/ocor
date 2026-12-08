@@ -272,6 +272,19 @@ def main() -> int:
     changed = subprocess.run(["git", "diff", "--name-only", args.base_ref, "--"], cwd=ROOT, check=True, text=True, capture_output=True).stdout.splitlines()
     untracked = subprocess.run(["git", "ls-files", "--others", "--exclude-standard"], cwd=ROOT, check=True, text=True, capture_output=True).stdout.splitlines()
     extension_paths = {
+        "reports/assurance/OCOR-DEV-REM-0066-RCCAD/OCOR-DEV-REM-0066.json",
+        "reports/assurance/OCOR-DEV-REM-0066-RCCAD/README.md",
+        "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/distinct/campaign_result.json",
+        "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/full/campaign_result.json",
+        "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/green.log",
+        "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/pre-campaign.log",
+        "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/red.log",
+        "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/self-check.log",
+        "reports/tests/conftest.py",
+        "reports/tests/test_classify_pull_request_ci_route.py",
+        "scripts/classify_pull_request_ci_route.py",
+        "scripts/run_state_only_ci_path.py",
+        "scripts/validate_decision_request_format.py",
         # CC-OCOR-DELIVERY-COMPLETION: exact REM-0018 teardown and requalification outputs.
         "spikes/vector_partition/oracle.py",
         "ocor-runtime/tests/tasks/test_ocor_dev_rem_0018.py",
