@@ -327,6 +327,7 @@ def _align(
     if not (len(raw_entries) == len(named) == len(counted)):
         return None
     aligned: list[DiffEntry] = []
+    changed_files: set[str] = set()
     for raw, name, count in zip(raw_entries, named, counted, strict=True):
         status, path, old_path = name
         count_path, count_old, binary = count
@@ -334,6 +335,11 @@ def _align(
             return None
         if count_path != raw.path or count_old != raw.old_path:
             return None
+        # Between two trees each added or modified file has one destination.
+        if status in {"A", "M"}:
+            if path in changed_files:
+                return None
+            changed_files.add(path)
         aligned.append(
             DiffEntry(
                 status=raw.status,
