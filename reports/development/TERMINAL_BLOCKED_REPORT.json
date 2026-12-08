@@ -1,6 +1,6 @@
 {
   "background_activities_remaining": false,
-  "baseline_commit": "56c7f779518db7bb6951df22f49d2e2b2bb29a60",
+  "baseline_commit": "e12e10551f19be1d0de30d23b3c39ecbaede9ab4",
   "blocker_manifest": {
     "historical_sha256_before_b2_section_absent_recheck": "ff57d78b77a378c7d4e1671797f7af727fc55d9bb182012054593d195a13a497",
     "historical_sha256_before_continuita_recheck_20261204": "eb7c6cf641ba58ead5d28727344eecb6065f6fe560d275325b040948f8d65bff",
@@ -115,8 +115,8 @@
     "historical_sha256_before_terminal_blocked_confirm_20261204": "96e68007e1a8eff6cf92c8f44c98c474a5d13af55821a66203aa7514ec93a2de",
     "historical_sha256_before_terminal_blocked_confirm_20261206": "16eda2f80fcf7c89f007df11ce6debeb60f5a6c07ea6139c12e1f78c7e2684d2",
     "path": "reports/development/EXECUTION_STATE.json",
-    "sha256": "cae0a4de0e38b5910feb3b8c3f91a8dbd182667d58965018544e0ce827bd7026",
-    "sha256_before_gate_insertion": "d2a1d151f657029219efb0e4cb029412e8599cc35d5b5300f43118e6c1980be9"
+    "sha256": "334f69a7b7d3aa54fe495044dacda09a242fc87efa01e05dfb4bf5c812b777f9",
+    "sha256_before_gate_insertion": "e0492f1d92d46e4139c253001eb8412af51df85ef734ef1f02af7ee1289d9b88"
   },
   "blocking_tasks": [],
   "claims": {
@@ -434,7 +434,7 @@
       "updated_at": "2026-12-08T14:06:42Z"
     }
   ],
-  "direct_ready_disposition": "Matrice dei percorsi del classificatore superata. \u00c8 eseguibile il sottoproblema 7 sull\u2019acquisizione dei dati Git.",
+  "direct_ready_disposition": "Chiusa l\u2019acquisizione Git del classificatore. Il sottoproblema 8 sul formato delle richieste \u00e8 eseguibile.",
   "direct_ready_tasks": [],
   "historical_background_activities_remaining_before_rem0066_cycle4_nogo": false,
   "historical_baseline_commit_before_continuita_recheck_20261204": "fae219d63a09109a7e8b2639cdc0c274487de34b",
@@ -4966,15 +4966,15 @@
     "assigned_cycle": 2,
     "blocked_on": null,
     "branch": "governed/ocor-dev-rem-0066-fast-path",
-    "head": "a94a795a0ed5809deac915a7431a0ee033410f0e",
+    "head": "31c1be0cece77f84338f2b2497e22c4c0bf2dc98",
     "historical_blocked_on_before_rem0066_redesign_option2_20261206": "OCOR-DEV-REM-0066-REDESIGN",
     "historical_head_before_rem0066_option2_cell_path_scans_20261206": "1b91a3429b037cec00c45fcead5bf898306454c8",
     "historical_head_before_rem0066_option2_green_migration_20261206": "a63c462c0d7a15294033bc3f96c178805dcdd583",
     "historical_head_before_rem0066_redesign_option2_20261206": "0425b40e57761b2af562f2da1ef9d44fa559009e",
     "id": "OCOR-DEV-REM-0066",
-    "note": "Matrice dei percorsi del classificatore superata. \u00c8 eseguibile il sottoproblema 7 sull\u2019acquisizione dei dati Git.",
+    "note": "Chiusa l\u2019acquisizione Git del classificatore. Il sottoproblema 8 sul formato delle richieste \u00e8 eseguibile.",
     "partial_block": null,
-    "phase": "REM0066_UNIT_A_CYCLE2_CLASSIFIER_PATH_MATRIX_GREEN",
+    "phase": "REM0066_UNIT_A_CYCLE2_CLASSIFIER_GIT_ACQUISITION_GREEN",
     "repair_cycle_6": "CLOSED_BY_REM-0066-RITORNO-AL-PROGETTO (2026-12-05)",
     "request_id": null,
     "status": "IN_PROGRESS",
@@ -4988,25 +4988,26 @@
     "current_heads": 75,
     "drift_checked_inputs": 627,
     "fuseki_tag_observations": [
-      "2026-12-08T18:11:21Z",
-      "sha256:3b836999ce0543afeb00354bde8e5d29b119d35cb3f509074bf71c99b62d9976",
+      "2026-12-08T19:08:30Z prima del bootstrap",
       "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1",
       "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1",
+      "2026-12-08T19:10:57Z post-teardown",
+      "sha256:0a6b8b73a3626e7e478234e87a9c90e0596f5880c37f18ebc5c87d4288d2dd01",
       "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1",
-      "2026-12-08T18:15:55Z post-teardown",
-      "sha256:520bed06ee8b90b6cdf805204cb5612352df6adcf17b3834a65a7f566d32e012",
-      "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1",
+      "docker tag ocor/jena-fuseki:preserve-f5a11814 ocor/jena-fuseki:6.2.0",
       "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1",
       "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1"
     ],
+    "initial_preflight": "NEEDS_BOOTSTRAP: checkout isolato senza venv. Collegato il venv bloccato del medesimo candidato e ripetuto il controllo.",
     "logs_sha256": {
-      "bootstrap.log": "7aaaf5311aabbd4a24d017a684ecdb74aa7cc970e4ff0f23e74650ccbbc106ad",
+      "bootstrap.log": "7b90c4bb59b5d09786231774d281afbba4c382a10cbd0c8615b3cb5d8be35279",
+      "checksums.log": "0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34",
       "drift.json": "7fc6dc3febfcae6475ecf71201fed6e92edcba6083d458d6aacdc1a1bd370b3e",
-      "fuseki-tags.log": "f12879efd60971b79b252fdf50587e537fe6a723ed0e14eba32c3f533b687c20",
+      "fuseki-tags.log": "88989521c34dc9c77cc25fc9ba613a3101659f5e23ccb9e9eb0e510c071d1a53",
       "heads.json": "f98ea14038c1062a2f7f8dc9c6d1d53fdc73008f989f0ea6d015e48f1bdfe5e7",
-      "preflight.json": "98125ad761752424418e049f40b3e7f74e826c8df6b5e7079cad171b4ef637d6",
+      "preflight-initial.json": "cd2b13332e48df2dde1ef00885dccf293dacd4d6d2a94c8ed6268e7c4d481e4b",
+      "preflight.json": "98fcf8a3846a925a2cbc58c237972442dd7546b9c33d42f257a931e43528f29f",
       "teardown.log": "ad016c68db4b29d6fcb3b5ed48d61165937639f5a25ceaa6a6c05bdcc295fb3a",
-      "verify-first.log": "047b8d8031cb51a18afe465775e5964aaf51d06407d6ae832510448ecb4a5c17",
       "verify.log": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413"
     },
     "teardown": {
@@ -5015,15 +5016,13 @@
       "volumes": []
     },
     "toolchain": "PASS",
-    "verify_initial": "8  FAIL 0  NOT_EXECUTED 4",
-    "verify_initial_reason": "Il primo interprete non aveva tutte le dipendenze. Ripetuto con il venv bloccato del candidato.",
     "verify_passed": 14
   },
-  "minimal_unblock_action": "Dal commit locale a94a795a0ed5809deac915a7431a0ee033410f0e di governed/ocor-dev-rem-0066-fast-path, eseguire il sottoproblema 7. Verificare l\u2019acquisizione Git del classificatore con DAG divergenti, disgiunti e con pi\u00f9 merge-base, risposte Git mancanti o malformate e accordo delle tre viste. Caratterizzare i casi gi\u00e0 verdi e registrare RED/GREEN per ogni difetto effettivo, confrontando il JSON e i byte dell\u2019output della CLI.",
-  "next_executable_action": "Dal commit locale a94a795a0ed5809deac915a7431a0ee033410f0e di governed/ocor-dev-rem-0066-fast-path, eseguire il sottoproblema 7. Verificare l\u2019acquisizione Git del classificatore con DAG divergenti, disgiunti e con pi\u00f9 merge-base, risposte Git mancanti o malformate e accordo delle tre viste. Caratterizzare i casi gi\u00e0 verdi e registrare RED/GREEN per ogni difetto effettivo, confrontando il JSON e i byte dell\u2019output della CLI.",
-  "next_task": "OCOR-DEV-REM-0066 acquisizione e coerenza delle risposte Git",
+  "minimal_unblock_action": "Da 31c1be0cece77f84338f2b2497e22c4c0bf2dc98 sul branch governed/ocor-dev-rem-0066-fast-path, eseguire il sottoproblema 8. Misurare il RED del formato sui byte delle richieste, con il caso positivo nel fence. Verificare il conteggio con il grep del PO sugli stessi file generati, le intestazioni esatte e i contatori per famiglia. Lasciare l\u2019acquisizione del diff della CLI al sottoproblema 9.",
+  "next_executable_action": "Da 31c1be0cece77f84338f2b2497e22c4c0bf2dc98 sul branch governed/ocor-dev-rem-0066-fast-path, eseguire il sottoproblema 8. Misurare il RED del formato sui byte delle richieste, con il caso positivo nel fence. Verificare il conteggio con il grep del PO sugli stessi file generati, le intestazioni esatte e i contatori per famiglia. Lasciare l\u2019acquisizione del diff della CLI al sottoproblema 9.",
+  "next_task": "OCOR-DEV-REM-0066 formato delle richieste sui byte del file",
   "open_decision_request": null,
-  "phase": "REM0066_UNIT_A_CYCLE2_CLASSIFIER_PATH_MATRIX_GREEN",
+  "phase": "REM0066_UNIT_A_CYCLE2_CLASSIFIER_GIT_ACQUISITION_GREEN",
   "preamble_recheck": {
     "bytes": 804658,
     "checked_request": "OCOR-DEV-REM-0066-WORKFLOW-PREPARATION",
@@ -5040,8 +5039,8 @@
     "sha256": "b2cff15d80521be435d9256a43e5098209be0ac3c8ef1c6cec89b99a696acf46"
   },
   "previous_status": "TERMINAL_BLOCKED",
-  "reason": "Matrice dei percorsi del classificatore superata. \u00c8 eseguibile il sottoproblema 7 sull\u2019acquisizione dei dati Git.",
-  "recorded_at": "2026-12-08T18:17:19Z",
+  "reason": "Chiusa l\u2019acquisizione Git del classificatore. Il sottoproblema 8 sul formato delle richieste \u00e8 eseguibile.",
+  "recorded_at": "2026-12-08T19:14:59Z",
   "remaining_backlog_tasks": 9,
   "resolution": "NOT_TERMINAL",
   "schema_version": "1.0",
@@ -5059,7 +5058,7 @@
     "OCOR-DEV-0069"
   ],
   "terminal_state": "NOT_TERMINAL",
-  "updated_at": "2026-12-08T18:17:19Z",
+  "updated_at": "2026-12-08T19:14:59Z",
   "verify_request_id": null,
   "worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path"
 }
