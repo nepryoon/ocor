@@ -13,10 +13,10 @@
       "status": "MERGED"
     },
     "background_processes_remaining": false,
-    "baseline_commit": "6d42e6aebd263ffcbecfc2a3dde284e1049e97bd",
+    "baseline_commit": "076a39744d7365dbe399cdb3c1bae48d013a2d10",
     "blocking_decision_request": "OCOR-DEV-REM-0066-WORKFLOW-PREPARATION",
     "blocking_decision_request_scope": "Il testo letterale e gli offset del passo dei tre workflow attendono la decisione WORKFLOW-PREPARATION. Il contratto va completato prima dei RED.",
-    "branch": "governed/state-sync-rem0066-unit-a-contract",
+    "branch": "governed/state-sync-rem0066-unit-a-workflow-wait",
     "candidate_branch": "governed/ocor-dev-rem-0066-fast-path",
     "candidate_head": "9261a6baa9e004443e2ca96f9871417413361ef1",
     "canonical_r1_disposition": {
@@ -5181,7 +5181,7 @@
       "not_executed": 6
     },
     "next_action": "Leggere la disposition di OCOR-DEV-REM-0066-WORKFLOW-PREPARATION sul riferimento pubblicato. Dal commit locale 9261a6baa9e004443e2ca96f9871417413361ef1 di governed/ocor-dev-rem-0066-fast-path, completare il contratto con il frammento di preparazione ammesso e gli offset ricalcolati nei tre workflow. Verificare nuovamente matrice e pin, quindi iniziare il RED. Finch\u00e9 la richiesta \u00e8 aperta, il contratto resta pre-RED.",
-    "phase": "REM0066_UNIT_A_CYCLE2_PRE_RED_CONTRACT_DRAFT",
+    "phase": "REM0066_UNIT_A_CYCLE2_AWAITING_WORKFLOW_PREPARATION",
     "plan_allowlist_decision_request": {
       "branch": "governed/decision-request-ocor-dev-rem-0063-ci-part-wall-plan-allowlist",
       "commit": "7a1d9061fa1264bb8962c25444a4b693ae85871c",
@@ -5207,19 +5207,10 @@
       ]
     },
     "pre_campaign_review": {
-      "advisory": 0,
-      "blocking": 15,
-      "created_at": "2026-12-07T10:30:27+01:00",
-      "head_sha": "eff7500001d6181f363ab12a9206cb2ced601d2a",
-      "request_id": "OCOR-DEV-REM-0066-eff7500001d6-pre",
-      "reviewer": {
-        "effort": "ultra",
-        "model": "gpt-6.2-astra",
-        "process": "Codex CLI",
-        "vendor": "OpenAI"
-      },
-      "sha256": "3ef06269257bb3599a53112299481ac7c89146e87c37fd0ceb8b5143c12e07a9",
-      "verdict": "BLOCKING_FINDINGS"
+      "assigned_cycle": 2,
+      "reason": "Pre-RED; codice e test qualificanti non ancora presenti.",
+      "status": "NOT_REQUESTED",
+      "unit": "OCOR-DEV-REM-0066"
     },
     "preamble_observation_rem0068_ciclo2_prereview_request": {
       "bytes": 723564,
@@ -5232,16 +5223,14 @@
       "sha256": "5b5ebf206d7004f1a582f8bf6fcf6a92150b322c3c850b6059f34f6b1e5aa411"
     },
     "preamble_recheck": {
-      "checked_request": "REM-0063-CYCLE13-STATIC-LIBRARY-DIVERGENCE",
-      "decisions_found": [],
-      "effect": "No option applied. The candidate stays 2e4a3e51220a35bfec8bbfd93202f52bbaca7f19. The production branch stays 5ffc19bddca6bf0176575191e6bc3f0d4ea717d8. There is no cycle 14.",
-      "last_section": "## REM-0063-CYCLE12C-NO-GO (2026-11-20) \u2014 decisione del PO, su delega completa",
-      "observed_at": "2026-11-20T04:45:39.796407+00:00",
-      "preamble_path": "~/.ocor-codex/openhands_preamble.md",
-      "preamble_sha256": "4100cbd8afb0a93b72c755bc0235aa03da040e6e07c79aeb0120266b5d6ea02b",
-      "previous_same_bytes_observed_at": "2026-11-20T03:51:14.283476+00:00",
+      "bytes": 803162,
+      "checked_request": "OCOR-DEV-REM-0066-WORKFLOW-PREPARATION",
+      "last_section": "## OCOR-DEV-REM-0066-REVIEW-CONTRACT-CLOSURE (2026-12-08) \u2014 decisione del PO",
+      "observed_at": "2026-12-08T15:51:42Z",
+      "option_applied": null,
+      "path": "/home/luca/.ocor-codex/openhands_preamble.md",
       "result": "SECTION_ABSENT",
-      "section_sought": "REM-0063-CYCLE13-STATIC-LIBRARY-DIVERGENCE"
+      "sha256": "8f89628289fe3ef93a77938352801975525c9abf9cab5f51e50739f0a23a133a"
     },
     "preamble_recheck_cycle12_json_depth": {
       "adopted_option": "1",
@@ -13882,23 +13871,21 @@
         "scanned_tasks": 83
       },
       "local_preflight": {
+        "bootstrap_command": "scripts/bootstrap_ci_environment.py --execute --timeout 600",
         "bootstrap_ready": 11,
         "checksums_passed": 8,
         "current_heads": 75,
-        "diagnostics": [
-          "Il primo interprete della radice ha riportato 8 PASS e 4 NOT_EXECUTED. L\u2019interprete del lock ha eseguito tutti i 14 controlli.",
-          "Il primo bootstrap sul worktree usato ha richiesto un file credenziali locale nuovo. Il bootstrap CI dal checkout nuovo alla stessa base e il teardown sono riusciti."
-        ],
         "drift_checked_inputs": 627,
+        "initial_bootstrap": "FAIL: config.ttl del worktree di preflight aveva modo 0600 per umask 077; Fuseki ha segnalato file illeggibile. Secondo checkout dello stesso SHA con modo 0664.",
         "log_sha256": {
-          "bootstrap-clean.log": "92cbed8dae89c67e8e1a650aeb05d51496fb311539031f867e0f6408d278cf3d",
-          "bootstrap.log": "9e0267b4e17ec03d77cd515fef730cd672f6df6ed4bb13e1cf3ef94db7f8d8f9",
-          "contract-check.json": "8b72d6d63582bc2d2650f8c2f976bc1932fe6badd83ba7da3251f5dd99ca6ca6",
+          "bootstrap.log": "54bd866feb895b921d99788560c197ed95396f3ac7c65234a3a98bcb9b72fff0",
+          "bootstrap2.log": "5e49dc820c36ec4addbefc4069843100cac9365c3bb08e4e8376edf06d8d2e0d",
           "drift.json": "7fc6dc3febfcae6475ecf71201fed6e92edcba6083d458d6aacdc1a1bd370b3e",
           "heads.json": "f98ea14038c1062a2f7f8dc9c6d1d53fdc73008f989f0ea6d015e48f1bdfe5e7",
           "normative.log": "0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34",
-          "preflight.json": "46a17864f7d599c640ffd1c587ea64ac55deeed634abaa04abd7e48c3e449657",
+          "preflight.json": "69bd943de44d108e2441b47a4e624f9052e79e8a3810508076c99c16de786cd7",
           "teardown.log": "ad016c68db4b29d6fcb3b5ed48d61165937639f5a25ceaa6a6c05bdcc295fb3a",
+          "teardown2.log": "ad016c68db4b29d6fcb3b5ed48d61165937639f5a25ceaa6a6c05bdcc295fb3a",
           "verify.log": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413"
         },
         "teardown": {
@@ -13911,6 +13898,16 @@
       },
       "next_action": "Leggere la disposition di OCOR-DEV-REM-0066-WORKFLOW-PREPARATION sul riferimento pubblicato. Dal commit locale 9261a6baa9e004443e2ca96f9871417413361ef1 di governed/ocor-dev-rem-0066-fast-path, completare il contratto con il frammento di preparazione ammesso e gli offset ricalcolati nei tre workflow. Verificare nuovamente matrice e pin, quindi iniziare il RED. Finch\u00e9 la richiesta \u00e8 aperta, il contratto resta pre-RED.",
       "open_question": "OCOR-DEV-REM-0066-WORKFLOW-PREPARATION",
+      "preamble_recheck": {
+        "bytes": 803162,
+        "checked_request": "OCOR-DEV-REM-0066-WORKFLOW-PREPARATION",
+        "last_section": "## OCOR-DEV-REM-0066-REVIEW-CONTRACT-CLOSURE (2026-12-08) \u2014 decisione del PO",
+        "observed_at": "2026-12-08T15:51:42Z",
+        "option_applied": null,
+        "path": "/home/luca/.ocor-codex/openhands_preamble.md",
+        "result": "SECTION_ABSENT",
+        "sha256": "8f89628289fe3ef93a77938352801975525c9abf9cab5f51e50739f0a23a133a"
+      },
       "prior_cycle_apparatus": "In attesa di decisione del PO. Manifesto del ciclo, scanner, produttore delle celle, proiezione, sigillo, test e fonte dell\u2019autocontrollo restano sul donatore.",
       "proof_prs": [],
       "red": "NOT_EXECUTED",
@@ -16183,30 +16180,29 @@
     "terminal_blocked_rem0069_redesign_reconfirmed_third_at": "2026-11-25T01:29:57Z",
     "terminal_blocked_rem0069_redesign_reconfirmed_twelfth_at": "2026-11-25T11:07:43Z",
     "terminal_blocked_report": {
-      "observed_at": "2026-11-23T14:35:50Z",
+      "blocking_request": "OCOR-DEV-REM-0066-WORKFLOW-PREPARATION",
+      "observed_at": "2026-12-08T15:51:42Z",
       "path": "reports/development/TERMINAL_BLOCKED_REPORT.json",
-      "pull_request": "NOT_OPENED_PROVISIONING_ALREADY_EXHAUSTED"
+      "scope": "Ciclo assegnato 2, unit\u00e0 A"
     },
     "terminal_blocked_terminal_blocked_confirm_20261204_at": "2026-12-04T07:55:14Z",
     "terminal_blocked_terminal_blocked_confirm_20261206_at": "2026-12-06T12:03:04Z",
     "test_results": {
+      "bootstrap_command": "scripts/bootstrap_ci_environment.py --execute --timeout 600",
       "bootstrap_ready": 11,
       "checksums_passed": 8,
       "current_heads": 75,
-      "diagnostics": [
-        "Il primo interprete della radice ha riportato 8 PASS e 4 NOT_EXECUTED. L\u2019interprete del lock ha eseguito tutti i 14 controlli.",
-        "Il primo bootstrap sul worktree usato ha richiesto un file credenziali locale nuovo. Il bootstrap CI dal checkout nuovo alla stessa base e il teardown sono riusciti."
-      ],
       "drift_checked_inputs": 627,
+      "initial_bootstrap": "FAIL: config.ttl del worktree di preflight aveva modo 0600 per umask 077; Fuseki ha segnalato file illeggibile. Secondo checkout dello stesso SHA con modo 0664.",
       "log_sha256": {
-        "bootstrap-clean.log": "92cbed8dae89c67e8e1a650aeb05d51496fb311539031f867e0f6408d278cf3d",
-        "bootstrap.log": "9e0267b4e17ec03d77cd515fef730cd672f6df6ed4bb13e1cf3ef94db7f8d8f9",
-        "contract-check.json": "8b72d6d63582bc2d2650f8c2f976bc1932fe6badd83ba7da3251f5dd99ca6ca6",
+        "bootstrap.log": "54bd866feb895b921d99788560c197ed95396f3ac7c65234a3a98bcb9b72fff0",
+        "bootstrap2.log": "5e49dc820c36ec4addbefc4069843100cac9365c3bb08e4e8376edf06d8d2e0d",
         "drift.json": "7fc6dc3febfcae6475ecf71201fed6e92edcba6083d458d6aacdc1a1bd370b3e",
         "heads.json": "f98ea14038c1062a2f7f8dc9c6d1d53fdc73008f989f0ea6d015e48f1bdfe5e7",
         "normative.log": "0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34",
-        "preflight.json": "46a17864f7d599c640ffd1c587ea64ac55deeed634abaa04abd7e48c3e449657",
+        "preflight.json": "69bd943de44d108e2441b47a4e624f9052e79e8a3810508076c99c16de786cd7",
         "teardown.log": "ad016c68db4b29d6fcb3b5ed48d61165937639f5a25ceaa6a6c05bdcc295fb3a",
+        "teardown2.log": "ad016c68db4b29d6fcb3b5ed48d61165937639f5a25ceaa6a6c05bdcc295fb3a",
         "verify.log": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413"
       },
       "teardown": {
@@ -16219,7 +16215,7 @@
     },
     "unit": "OCOR-DEV-REM-0066",
     "unit_head": "9261a6baa9e004443e2ca96f9871417413361ef1",
-    "updated_at": "2026-12-08T15:00:10Z",
+    "updated_at": "2026-12-08T15:51:42Z",
     "verdict_sha256": null,
     "verify_request_id": null,
     "worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path"
@@ -17997,7 +17993,7 @@
       "terminal_disposition": "BLOCKED_NO_CYCLE_5"
     }
   },
-  "baseline_commit": "6d42e6aebd263ffcbecfc2a3dde284e1049e97bd",
+  "baseline_commit": "076a39744d7365dbe399cdb3c1bae48d013a2d10",
   "blockers": [
     {
       "id": "GITHUB-BRANCH-PROTECTION-001",
@@ -71905,10 +71901,10 @@
   "historical_updated_at_before_terminal_blocked_confirm_20261204": "2026-12-04T07:01:51Z",
   "historical_updated_at_before_terminal_blocked_confirm_20261206": "2026-12-06T10:58:08Z",
   "latest_ci_evidence": {
-    "head_sha": "eb2e61f61a506101fa592467334ec543829b726c",
-    "merge_commit": "6d42e6aebd263ffcbecfc2a3dde284e1049e97bd",
-    "merged_at": "2026-12-08T14:49:08Z",
-    "pr": 898,
+    "head_sha": "ead2b782564a96a6f78ff85195a506dc608db06e",
+    "merge_commit": "076a39744d7365dbe399cdb3c1bae48d013a2d10",
+    "merged_at": "2026-12-08T15:40:26Z",
+    "pr": 899,
     "required_checks": [
       "backend-compatibility-not-ba-evidence",
       "contract",
@@ -71926,12 +71922,12 @@
     ],
     "result": "13 required checks completed/success",
     "run_ids": [
-      48077926155,
-      48077926159,
-      48077926178,
-      48077926220,
-      48077926319,
-      48077926469
+      48088348219,
+      48088348349,
+      48088348474,
+      48088348577,
+      48088348629,
+      48088348657
     ]
   },
   "local_gate_results": [
@@ -74492,7 +74488,7 @@
     "pr": 343
   },
   "previous_checkpoint_for_unit_a": {
-    "commit": "6d42e6aebd263ffcbecfc2a3dde284e1049e97bd",
+    "commit": "076a39744d7365dbe399cdb3c1bae48d013a2d10",
     "path": "reports/development/EXECUTION_STATE.json"
   },
   "previous_exact_next_action": "Rilettura del preambolo immediatamente prima di questo state sync, 2026-12-03T22:36:16Z, file /home/luca/.ocor-codex/openhands_preamble.md, sha256 7f8ee7009eb80785574e47fc067e047f0700da39232e3f3f58360e18d0139fe5, 745561 byte, 4447 newline, 289 sezioni. Ultima sezione: ## OCOR-DEV-REM-0066-CYCLE5-SCAN-BINDING (2026-12-03) \u2014 decisione del PO, su delega completa. E identica alla registrazione del 2026-12-03T21:35:19Z. Adotta A1 di OCOR-DEV-REM-0066-CYCLE5-SCAN-BINDING. A1 non si rifa. Rosso b6979d82771185e900fceb22c2618290d9b82f65, parent 0eb87bb9e3af7d3c143b5e7f6a7317019b94e53f. Verde 35c697591b7dc1a99aa6a7fb2885b1a1d4d482be. Branch governed/ocor-dev-rem-0066-state-only-ci. Il commit S reale e 7e93b29cd8afc05aea95c0a0912b0bed5134a67d, parent 35c697591b7dc1a99aa6a7fb2885b1a1d4d482be. L'albero di S e identico all'albero del verde: contiene scripts/rem0066_scan_cell.py, scripts/rem0066_scan_path.py e scripts/rem0066_scan_roles.py, contiene self_check.table di 68 righe e 408 celle, e non contiene cycle5_p2_scans. Una lettura locale di scan_cell e scan_path su quell'albero e PASS; gli stdout non sono depositati e non sono la citazione. scan_roles non e la scansione ufficiale. Non rifare la prova. Non rifare S. Non aprire in questa registrazione il gate pre-campagna, la revisione preventiva, la campagna, verify_request.json ne la pull request del candidato. La sezione precedente adotta A1 e B1 di OCOR-DEV-REM-0063-CI-PART-WALL-REFORMULATION-2, commit 67b1c57a0ca95c07940a2cc950bff8bf60a6ba5c, sha256 025d9188434beb1f189fdfe2e39ae0e211958a2f867cbcc3ccbacd9da774f835. Non e applicata. S e registrato: l'iterazione seguente la applica, salvo una sezione piu nuova, e non la mescola a S. Non mergiare la PR #722. Non rilanciare il run 47087639938. Non cambiare PART_LIMIT_SECONDS 2700, PART_REBALANCE_SECONDS 1800, il numero di parti, la partizione, i workflow, il sigillo 7b0b90ee79bdae51b22365faca2a54159502a44f ne scripts/run_local_lane_campaign.py. Non avviare OCOR-DEV-REM-0060. Non mergiare la PR #860 ne la PR #861. Non confermare TERMINAL_BLOCKED. B1 resta applicata e non si rifa. Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO. baseline_commit: 9ec3eb99e3af5e0bc96a991efed6b5fddf098512. File di istruzioni /home/luca/.ocor-codex/logs/20261203T232446-implementer-task-grok.md, sha256 3eeae12adf3acb95f6367143e908bace35be0a9b8a32bbbef869c6557a71b9fe.",
@@ -75471,6 +75467,63 @@
       "provider": "xAI",
       "result": "NO_INDEPENDENT_EXECUTABLE_WORK",
       "terminal_blocked_declared": false
+    },
+    "rem0066_unit_a_workflow_wait": {
+      "checked_at": "2026-12-08T15:51:42Z",
+      "executable_candidate_steps": [],
+      "open_request": {
+        "branch": "governed/decision-request-rem0066-workflow-preparation",
+        "commit": "37389f610107a6fe323cdaf1f92126a330da45ad",
+        "path": "reports/development/decision_requests/OCOR-DEV-REM-0066-WORKFLOW-PREPARATION.md",
+        "sha256": "549ad5b15da257410cb99199fada70dcea578ac43a9d7f5d73cd69c47a906547"
+      },
+      "post_poc": {
+        "PLANNED_NOT_ACTIVE": 74
+      },
+      "programme_suspensions": [
+        "OCOR-DEV-0060",
+        "OCOR-DEV-0062",
+        "OCOR-DEV-0063",
+        "OCOR-DEV-0064",
+        "OCOR-DEV-0065",
+        "OCOR-DEV-0066",
+        "OCOR-DEV-REM-0043"
+      ],
+      "reason": "Le parti indipendenti del contratto sono al commit 9261a6baa9e0. Il testo del passo e gli offset del guard richiedono la disposition registrata. Il mandato del ciclo 2 ammette soltanto A e le sue sincronizzazioni.",
+      "rem0070": [
+        "Integrazione di A",
+        "Decisione del PO sui ruoli"
+      ],
+      "remaining_hard_dependencies": {
+        "OCOR-DEV-0060": [],
+        "OCOR-DEV-0062": [],
+        "OCOR-DEV-0063": [],
+        "OCOR-DEV-0064": [],
+        "OCOR-DEV-0065": [
+          "OCOR-DEV-0060",
+          "OCOR-DEV-0062",
+          "OCOR-DEV-0063",
+          "OCOR-DEV-0064"
+        ],
+        "OCOR-DEV-0066": [
+          "OCOR-DEV-0065"
+        ],
+        "OCOR-DEV-0067": [
+          "OCOR-DEV-0060",
+          "OCOR-DEV-0062",
+          "OCOR-DEV-0063",
+          "OCOR-DEV-0064",
+          "OCOR-DEV-0065",
+          "OCOR-DEV-0066"
+        ],
+        "OCOR-DEV-0068": [
+          "OCOR-DEV-0067"
+        ],
+        "OCOR-DEV-0069": [
+          "OCOR-DEV-0068"
+        ]
+      },
+      "scope": "Solo OCOR-DEV-REM-0066 e relativi state sync (mandato del ciclo assegnato 2)."
     },
     "sequenced_by_po_decision": {
       "B1-REMEDIATION-NCP-U08-LANE-TEMPORAL-READINESS": "executed as OCOR-DEV-REM-0055: PR #533 merged (a38d949b7929)",
@@ -106337,15 +106390,15 @@
   "repository": "nepryoon/ocor",
   "schema_version": "1.0",
   "state_sync_ci": {
-    "base_sha": "6d42e6aebd263ffcbecfc2a3dde284e1049e97bd",
-    "branch": "governed/state-sync-rem0066-unit-a-contract",
+    "base_sha": "076a39744d7365dbe399cdb3c1bae48d013a2d10",
+    "branch": "governed/state-sync-rem0066-unit-a-workflow-wait",
     "maximum_wait_seconds": 5400,
     "poll_seconds": 60,
     "previous_pull_request": {
-      "head_sha": "eb2e61f61a506101fa592467334ec543829b726c",
-      "merge_commit": "6d42e6aebd263ffcbecfc2a3dde284e1049e97bd",
-      "merged_at": "2026-12-08T14:49:08Z",
-      "pr": 898,
+      "head_sha": "ead2b782564a96a6f78ff85195a506dc608db06e",
+      "merge_commit": "076a39744d7365dbe399cdb3c1bae48d013a2d10",
+      "merged_at": "2026-12-08T15:40:26Z",
+      "pr": 899,
       "required_checks": [
         "backend-compatibility-not-ba-evidence",
         "contract",
@@ -106363,16 +106416,16 @@
       ],
       "result": "13 required checks completed/success",
       "run_ids": [
-        48077926155,
-        48077926159,
-        48077926178,
-        48077926220,
-        48077926319,
-        48077926469
+        48088348219,
+        48088348349,
+        48088348474,
+        48088348577,
+        48088348629,
+        48088348657
       ]
     },
     "required_checks_by_name": true,
-    "source_of_final_receipt": "GitHub e loop_status.json dopo la pubblicazione dello state sync.",
+    "source_of_final_receipt": "GitHub e loop_status.json dopo la pubblicazione.",
     "status": "PENDING_PUBLICATION"
   },
   "state_sync_ci_history": [
@@ -107781,7 +107834,7 @@
       "commit": null,
       "exit_code": 0,
       "raw_sha256": "0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34",
-      "seconds": 0.003,
+      "seconds": 0.002,
       "status": "PASS"
     },
     {
@@ -107793,7 +107846,7 @@
       "commit": null,
       "exit_code": 0,
       "raw_sha256": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413",
-      "seconds": 0.315,
+      "seconds": 0.297,
       "status": "PASS"
     },
     {
@@ -107804,7 +107857,7 @@
       "commit": null,
       "exit_code": 0,
       "raw_sha256": "7fc6dc3febfcae6475ecf71201fed6e92edcba6083d458d6aacdc1a1bd370b3e",
-      "seconds": 0.161,
+      "seconds": 0.159,
       "status": "PASS"
     },
     {
@@ -107815,7 +107868,7 @@
       "commit": null,
       "exit_code": 0,
       "raw_sha256": "ca6cb78dcbe21415365ecd6578a2eb0bf3d22bdcd7ddbae94e31fe19f67cd29d",
-      "seconds": 0.027,
+      "seconds": 0.026,
       "status": "PASS"
     },
     {
@@ -107827,7 +107880,7 @@
       "commit": null,
       "exit_code": 0,
       "raw_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
-      "seconds": 0.046,
+      "seconds": 0.052,
       "status": "PASS"
     },
     {
@@ -107841,7 +107894,7 @@
       "commit": null,
       "exit_code": 0,
       "raw_sha256": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
-      "seconds": 0.124,
+      "seconds": 0.098,
       "status": "PASS"
     },
     {
@@ -107854,7 +107907,7 @@
       "commit": null,
       "exit_code": 0,
       "raw_sha256": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
-      "seconds": 1.031,
+      "seconds": 0.989,
       "status": "PASS"
     },
     {
@@ -107870,7 +107923,7 @@
       "commit": null,
       "exit_code": 0,
       "raw_sha256": "47aeb48f50f25f9c6088c580998f0d19d85521a72a5fb9ddd37c7780d7dbbcb2",
-      "seconds": 0.031,
+      "seconds": 0.03,
       "status": "PASS"
     },
     {
@@ -107886,7 +107939,7 @@
       "commit": null,
       "exit_code": 0,
       "raw_sha256": "d06a9f22b0b62d127c29af0cc773886401dee8e350445660ad10950b9a4d6b25",
-      "seconds": 0.031,
+      "seconds": 0.03,
       "status": "PASS"
     },
     {
@@ -107902,7 +107955,7 @@
       "commit": null,
       "exit_code": 0,
       "raw_sha256": "dde4a43ea3edc587884118bb0e7be21cb3e9b72048bb67d246cddb5fd8d5d4be",
-      "seconds": 0.029,
+      "seconds": 0.028,
       "status": "PASS"
     },
     {
@@ -107946,7 +107999,7 @@
       "commit": null,
       "exit_code": 0,
       "raw_sha256": "467364859149a6d51b16354d7d71beef180cec376644e32fbdc65429522ad603",
-      "seconds": 4.703,
+      "seconds": 4.918,
       "status": "PASS"
     },
     {
@@ -107959,7 +108012,7 @@
       "commit": null,
       "exit_code": 0,
       "raw_sha256": "f98ea14038c1062a2f7f8dc9c6d1d53fdc73008f989f0ea6d015e48f1bdfe5e7",
-      "seconds": 1.41,
+      "seconds": 1.4,
       "status": "PASS"
     },
     {
@@ -107970,7 +108023,7 @@
       "commit": null,
       "exit_code": 0,
       "raw_sha256": "f3d229cdd52a96576c7499265426477f2ee8fc9c1b26d5fe86bf65aea1c504ca",
-      "seconds": 2.092,
+      "seconds": 2.049,
       "status": "PASS"
     },
     {
@@ -107978,7 +108031,7 @@
         "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
         "scripts/validate_ocor_change_scope.py",
         "--branch",
-        "governed/state-sync-rem0066-unit-a-contract",
+        "governed/state-sync-rem0066-unit-a-workflow-wait",
         "--path",
         "reports/development/EXECUTION_STATE.json",
         "--path",
@@ -108007,7 +108060,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34",
-        "seconds": 0.003,
+        "seconds": 0.002,
         "status": "PASS"
       },
       {
@@ -108019,7 +108072,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413",
-        "seconds": 0.315,
+        "seconds": 0.297,
         "status": "PASS"
       },
       {
@@ -108030,7 +108083,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "7fc6dc3febfcae6475ecf71201fed6e92edcba6083d458d6aacdc1a1bd370b3e",
-        "seconds": 0.161,
+        "seconds": 0.159,
         "status": "PASS"
       },
       {
@@ -108041,7 +108094,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "ca6cb78dcbe21415365ecd6578a2eb0bf3d22bdcd7ddbae94e31fe19f67cd29d",
-        "seconds": 0.027,
+        "seconds": 0.026,
         "status": "PASS"
       },
       {
@@ -108053,7 +108106,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
-        "seconds": 0.046,
+        "seconds": 0.052,
         "status": "PASS"
       },
       {
@@ -108067,7 +108120,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
-        "seconds": 0.124,
+        "seconds": 0.098,
         "status": "PASS"
       },
       {
@@ -108080,7 +108133,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
-        "seconds": 1.031,
+        "seconds": 0.989,
         "status": "PASS"
       },
       {
@@ -108096,7 +108149,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "47aeb48f50f25f9c6088c580998f0d19d85521a72a5fb9ddd37c7780d7dbbcb2",
-        "seconds": 0.031,
+        "seconds": 0.03,
         "status": "PASS"
       },
       {
@@ -108112,7 +108165,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "d06a9f22b0b62d127c29af0cc773886401dee8e350445660ad10950b9a4d6b25",
-        "seconds": 0.031,
+        "seconds": 0.03,
         "status": "PASS"
       },
       {
@@ -108128,7 +108181,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "dde4a43ea3edc587884118bb0e7be21cb3e9b72048bb67d246cddb5fd8d5d4be",
-        "seconds": 0.029,
+        "seconds": 0.028,
         "status": "PASS"
       },
       {
@@ -108172,7 +108225,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "467364859149a6d51b16354d7d71beef180cec376644e32fbdc65429522ad603",
-        "seconds": 4.703,
+        "seconds": 4.918,
         "status": "PASS"
       },
       {
@@ -108185,7 +108238,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "f98ea14038c1062a2f7f8dc9c6d1d53fdc73008f989f0ea6d015e48f1bdfe5e7",
-        "seconds": 1.41,
+        "seconds": 1.4,
         "status": "PASS"
       },
       {
@@ -108196,7 +108249,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "f3d229cdd52a96576c7499265426477f2ee8fc9c1b26d5fe86bf65aea1c504ca",
-        "seconds": 2.092,
+        "seconds": 2.049,
         "status": "PASS"
       },
       {
@@ -108204,7 +108257,7 @@
           "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
           "scripts/validate_ocor_change_scope.py",
           "--branch",
-          "governed/state-sync-rem0066-unit-a-contract",
+          "governed/state-sync-rem0066-unit-a-workflow-wait",
           "--path",
           "reports/development/EXECUTION_STATE.json",
           "--path",
@@ -108223,7 +108276,7 @@
     ],
     "failed": 0,
     "full_suite": "NOT_EXECUTED",
-    "full_suite_reason": "State sync pre-RED. Bootstrap e teardown eseguiti su un checkout nuovo della base di A.",
+    "full_suite_reason": "State sync pre-RED. Bootstrap e teardown eseguiti su un checkout nuovo del commit del contratto.",
     "historical_commands_before_continuita_recheck_20261204": [
       {
         "command": [
@@ -114821,9 +114874,14 @@
         "status": "PASS"
       }
     ],
-    "passed": 16
+    "passed": 16,
+    "previous_commands_ref": {
+      "commit": "076a39744d7365dbe399cdb3c1bae48d013a2d10",
+      "field": "state_sync_local_gates.commands",
+      "path": "reports/development/EXECUTION_STATE.json"
+    }
   },
-  "status": "REM0066_UNIT_A_CYCLE2_PRE_RED_CONTRACT_DRAFT",
+  "status": "REM0066_UNIT_A_CYCLE2_AWAITING_WORKFLOW_PREPARATION",
   "terminal_loop_disposition": {
     "claims_unchanged": true,
     "cycle12_nogo_preamble_recheck": {
@@ -115403,7 +115461,7 @@
       "section_sought": "REM-0063-CYCLE12-VISIT-KEY"
     }
   },
-  "updated_at": "2026-12-08T15:00:10Z",
+  "updated_at": "2026-12-08T15:51:42Z",
   "verification_queue": [
     {
       "head_sha": "6abdaf37bd5a87fffdaf14652782cf813e7c93ad",
