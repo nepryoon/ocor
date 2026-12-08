@@ -362,10 +362,17 @@ def test_alignment_of_three_git_views(check_responses, view, shape):
 
 
 @pytest.mark.parametrize("path", (STATE[0], REQUESTS[0]))
-def test_repeated_destination_in_all_three_views(check_responses, path):
+@pytest.mark.parametrize("first_status,second_status", tuple(itertools.product(("A", "M"), repeat=2)))
+def test_repeated_destination_in_all_three_views(check_responses, path, first_status, second_status):
     answers = git_responses()
-    # A two-tree diff cannot modify the same destination twice.
-    answers.update({view: entry * 2 for view, entry in modified_records(path).items()})
+    modified = modified_records(path)
+    name = path.encode() + b"\\0"
+    added = {"--raw": b":000000 100644 " + b"0" * 40 + b" " + b"b" * 40 + b" A\\0" + name,
+             "--numstat": b"1\\t0\\t" + name, "--name-status": b"A\\0" + name}
+    by_status = {"M": modified, "A": added}
+    for view in VIEWS:
+        answers[view] = by_status[first_status][view] + by_status[second_status][view]
+    # A two-tree diff has a single destination for each added or modified file.
     check_responses(answers, "git_error", RESOLVED)
 
 
