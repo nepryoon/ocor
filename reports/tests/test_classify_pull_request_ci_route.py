@@ -1,10 +1,14 @@
-"""Contract tests for the CI route, from known Git trees to both CLI outputs."""
+"""Contract tests for the CI route and the decision-request option bytes."""
 
+import functools
 import importlib.util
 import itertools
 import json
+import os
+import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -454,3 +458,371 @@ def test_two_path_records_match_in_every_view(check_responses, status, reason, v
                    "other_destination": source + b"elsewhere\0", "truncated": source}
     answers[view] = answers[view].removesuffix(names) + replacement[shape]
     check_responses(answers, reason if shape == "ok" else "git_error", RESOLVED)
+
+
+# Decision-request bytes. Diff selection from a pull-request range is later.
+FORMAT = Path(__file__).resolve().parents[2] / "scripts/validate_decision_request_format.py"
+_GREP_ARGUMENT = r"^[A-Z]?[0-9]{1,2}\. \*\*"
+_PLAIN_HEADING = b"## Opzioni"
+_QUESTION_HEADING = b"### Opzioni del quesito "
+_OPTION_PREFIX = re.compile(br"^([A-Z]?)([0-9]{1,2})\. \*\*")
+_HEADINGS = {
+    "plain": b"## Opzioni",
+    "question": b"### Opzioni del quesito A",
+    "spaced": b"## Opzioni ",
+}
+_PREFIXES = {"1": b"1. **A**", "A1": b"A1. **A**", "100": b"100. **A**"}
+_CONTEXTS = {
+    "immediate": b"\n",
+    "fence": b"\n```\n",
+    "other": b"\n# Altro\n",
+    "prose": b"\nTesto.\n",
+}
+_ENDINGS = {"lf": b"\n", "eof": b""}
+_ADMITTED = {
+    ("plain", "1", "immediate"),
+    ("plain", "1", "fence"),
+    ("plain", "1", "prose"),
+    ("question", "A1", "immediate"),
+    ("question", "A1", "fence"),
+    ("question", "A1", "prose"),
+}
+_CELLS = tuple(
+    (heading, prefix, context, ending)
+    for heading in _HEADINGS
+    for prefix in _PREFIXES
+    for context in _CONTEXTS
+    for ending in _ENDINGS
+)
+_SHAPES = {
+    "one": (b"1",),
+    "two": (b"1", b"2"),
+    "dup": (b"1", b"1"),
+    "hole": (b"1", b"3"),
+    "start": (b"2",),
+    "zero": (b"0",),
+    "double_zero": (b"00",),
+    "pad": (b"01",),
+    "pad_dup": (b"1", b"01"),
+    "nine": (b"9",),
+    "ten": tuple(str(number).encode() for number in range(1, 11)),
+    "jump": (b"1", b"10"),
+    "ninety_nine": (b"99",),
+    "hundred_ignored": (b"1", b"100", b"2"),
+    "only_hundred": (b"100",),
+}
+_OPTION_LINE = {"plain": b"1. **A**", "letter": b"A1. **A**"}
+_TITLES = (
+    ("exact_plain", b"## Opzioni", "plain", None),
+    ("cr", b"## Opzioni\r", "plain", "outside_heading"),
+    ("indent", b" ## Opzioni", "plain", "outside_heading"),
+    ("trailing_space", b"## Opzioni ", "plain", "outside_heading"),
+    ("foreign", b"## Options", "plain", "outside_heading"),
+    ("one_hash", b"# Opzioni", "plain", "outside_heading"),
+    ("three_hash", b"### Opzioni", "plain", "outside_heading"),
+    ("exact_question", b"### Opzioni del quesito A", "letter", None),
+    ("question_cr", b"### Opzioni del quesito A\r", "letter", "outside_heading"),
+    ("question_space", b"### Opzioni del quesito A ", "letter", "outside_heading"),
+    ("question_two_letters", b"### Opzioni del quesito AB", "letter", "outside_heading"),
+    ("question_lower", b"### Opzioni del quesito a", "letter", "outside_heading"),
+    ("question_empty", b"### Opzioni del quesito ", "letter", "outside_heading"),
+    ("question_punct", b"### Opzioni del quesito A.", "letter", "outside_heading"),
+    ("question_other_letter", b"### Opzioni del quesito B", "letter", "outside_heading"),
+    ("plain_rejects_letter", b"## Opzioni", "letter", "outside_heading"),
+    ("question_rejects_plain", b"### Opzioni del quesito A", "plain", "outside_heading"),
+)
+_BYTES = (
+    ("closed_fence", b"## Opzioni\n```\n1. **A**\n```\n", None),
+    ("crlf_title", b"## Opzioni\r\n1. **A**\n", "outside_heading"),
+    ("cr_on_option", b"## Opzioni\n1. **A**\r\n", None),
+    ("before_heading", b"1. **A**\n## Opzioni\n", "outside_heading"),
+    ("prose_then_heading", b"Testo.\n## Opzioni\n1. **A**\n", None),
+    ("hash_stops", b"## Opzioni\n1. **A**\n# nota\n2. **B**\n", "outside_heading"),
+    ("reopen_after_hash", b"## Opzioni\n1. **A**\n# nota\n## Opzioni\n2. **B**\n", None),
+    ("continue_heading", b"## Opzioni\n1. **A**\n## Opzioni\n2. **B**\n", None),
+    ("restart_heading", b"## Opzioni\n1. **A**\n## Opzioni\n1. **B**\n", "numbering"),
+    ("mixed", b"## Opzioni\n1. **A**\n### Opzioni del quesito A\nA1. **B**\n", "mixed_family"),
+    ("letter_under_plain", b"## Opzioni\n1. **A**\nA1. **B**\n", "outside_heading"),
+    ("three_digit_beside", b"## Opzioni\n100. **Z**\n1. **A**\n", None),
+    ("only_three_digit", b"## Opzioni\n100. **Z**\n", "no_counted_line"),
+    ("empty", b"", "no_counted_line"),
+    ("heading_only", b"## Opzioni\n", "no_counted_line"),
+    ("uncounted_text", b"## Opzioni\nnota\n- 1. **A**\n1) **A**\n1. **A**\n", None),
+    ("nul_split_option", b"## Opzioni\n\x001. **A**\n", None),
+    ("nul_two_without_heading", b"1. **A**\x00\x002. **B**\n", "outside_heading"),
+    ("nul_two_under_heading", b"## Opzioni\n1. **A**\x002. **B**\n", None),
+    ("question_switch", b"### Opzioni del quesito A\nA1. **A**\n### Opzioni del quesito B\nB1. **B**\n### Opzioni del quesito A\nA2. **C**\n", None),
+    ("question_repeat_number", b"### Opzioni del quesito A\nA1. **A**\n### Opzioni del quesito A\nA1. **B**\n", "numbering"),
+    ("question_hole_other_letter", b"### Opzioni del quesito A\nA1. **A**\n### Opzioni del quesito B\nB2. **B**\n", "numbering"),
+    ("letters_independent_order", b"### Opzioni del quesito B\nB1. **A**\n### Opzioni del quesito A\nA1. **B**\n", None),
+    ("body_empty", b"## Opzioni\n1. **\n", None),
+    ("body_punct", b"## Opzioni\n1. **...\n", None),
+    ("body_opaque", b"## Opzioni\n1. **\xff**\n", None),
+    ("tail_text", b"## Opzioni\n1. **A** resto\n", None),
+    ("option_then_prose", b"## Opzioni\n1. **A**\nfine\n", None),
+    ("first_is_two", b"## Opzioni\n2. **A**\n", "numbering"),
+    ("leading_zeros", b"## Opzioni\n01. **A**\n02. **B**\n", None),
+    ("zero_value", b"## Opzioni\n0. **A**\n", "numbering"),
+)
+
+
+def cell_bytes(heading, prefix, context, ending):
+    return _HEADINGS[heading] + _CONTEXTS[context] + _PREFIXES[prefix] + _ENDINGS[ending]
+
+
+def cell_reason(heading, prefix, context):
+    if (heading, prefix, context) in _ADMITTED:
+        return None
+    if prefix == "100":
+        return "no_counted_line"
+    return "outside_heading"
+
+
+def sequence_bytes(family, labels, ending):
+    heading = b"## Opzioni\n" if family == "plain" else b"### Opzioni del quesito A\n"
+    rows = []
+    for label in labels:
+        token = label if family == "plain" else b"A" + label
+        rows.append(token + b". **A**")
+    blob = heading + b"\n".join(rows)
+    if rows and ending == "lf":
+        blob += b"\n"
+    return blob
+
+
+def sequence_reason(labels):
+    numbers = [int(label) for label in labels if re.fullmatch(rb"[0-9]{1,2}", label)]
+    if not numbers:
+        return "no_counted_line"
+    if numbers != list(range(1, len(numbers) + 1)):
+        return "numbering"
+    return None
+
+
+def po_grep(data):
+    """The PO count command, on the same bytes the product receives."""
+    with tempfile.NamedTemporaryFile() as handle:
+        handle.write(data)
+        handle.flush()
+        result = subprocess.run(
+            ["grep", "-cE", _GREP_ARGUMENT, handle.name],
+            capture_output=True,
+            env={**os.environ, "LC_ALL": "C"},
+            timeout=15,
+        )
+    assert result.returncode in (0, 1), result.stderr
+    body = result.stdout[:-1]
+    assert result.stdout.endswith(b"\n") and body.isdigit()
+    assert len(body) == 1 or not body.startswith(b"0")
+    count = int(body)
+    assert (result.returncode == 0) is (count > 0)
+    return count, result.stdout
+
+
+def lf_only_count(data):
+    """A line split that GNU grep does not use when a NUL is present."""
+    parts = data.split(b"\n")
+    if parts[-1:] == [b""]:
+        parts = parts[:-1]
+    pattern = re.compile(br"^[A-Z]?[0-9]{1,2}\. \*\*")
+    return sum(pattern.match(part) is not None for part in parts)
+
+
+def _records(data):
+    found = []
+    start = 0
+    for index, byte in enumerate(data):
+        if byte in (0x0A, 0x00):
+            found.append((start, data[start:index]))
+            start = index + 1
+    if start < len(data) or not data:
+        found.append((start, data[start:]))
+    return found
+
+
+def _heading_name(record):
+    if record == _PLAIN_HEADING:
+        return "plain"
+    if len(record) == len(_QUESTION_HEADING) + 1 and record.startswith(_QUESTION_HEADING):
+        letter = record[-1:]
+        if b"A" <= letter <= b"Z":
+            return letter.decode("ascii")
+    return None
+
+
+def oracle(data):
+    """Labels, positions and the decision, without the product parser."""
+    count, _stdout = po_grep(data)
+    section = None
+    lines = []
+    for index, (offset, record) in enumerate(_records(data)):
+        heading = _heading_name(record)
+        if heading is not None:
+            section = heading
+            continue
+        if record.startswith(b"#"):
+            section = None
+            continue
+        matched = _OPTION_PREFIX.match(record)
+        if matched is None:
+            continue
+        letter = matched.group(1).decode("ascii") or None
+        lines.append(
+            (
+                offset,
+                index,
+                (matched.group(1) + matched.group(2)).decode("ascii"),
+                int(matched.group(2)),
+                letter,
+                section if _line_in_section(letter, section) else None,
+            )
+        )
+    assert len(lines) == count
+    return _decision(lines), count, lines
+
+
+def _line_in_section(letter, section):
+    if section == "plain":
+        return letter is None
+    return letter is not None and letter == section
+
+
+def _decision(lines):
+    if not lines:
+        return "no_counted_line"
+    if any(line[5] is None for line in lines):
+        return "outside_heading"
+    letters = {line[4] for line in lines}
+    if None in letters and len(letters) > 1:
+        return "mixed_family"
+    grouped = {}
+    for line in lines:
+        grouped.setdefault(line[4], []).append(line[3])
+    for numbers in grouped.values():
+        if numbers != list(range(1, len(numbers) + 1)):
+            return "numbering"
+    return None
+
+
+@functools.lru_cache(maxsize=1)
+def load_format():
+    spec = importlib.util.spec_from_file_location("decision_request_format", FORMAT)
+    if spec is None or spec.loader is None:
+        raise AssertionError(f"missing format module: {FORMAT}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _published(result):
+    return tuple(
+        (line.offset, line.index, line.label, line.number, line.letter, line.section)
+        for line in result.lines
+    )
+
+
+def assert_format(data, reason):
+    expected, count, lines = oracle(data)
+    assert expected == reason
+    result = load_format().assess_bytes(data)
+    assert result.count == count
+    assert result.ok is (reason is None)
+    assert result.reason == reason
+    assert _published(result) == tuple(lines)
+    return result
+
+
+@pytest.mark.parametrize(("heading", "prefix", "context", "ending"), _CELLS)
+def test_heading_prefix_context_and_ending(heading, prefix, context, ending):
+    assert_format(cell_bytes(heading, prefix, context, ending), cell_reason(heading, prefix, context))
+
+
+@pytest.mark.parametrize("family", ("plain", "letter"))
+@pytest.mark.parametrize("ending", ("lf", "eof"))
+@pytest.mark.parametrize(("shape", "labels"), tuple(_SHAPES.items()))
+def test_family_counters_and_numeric_values(family, ending, shape, labels):
+    assert_format(sequence_bytes(family, labels, ending), sequence_reason(labels))
+
+
+@pytest.mark.parametrize(("name", "title", "family", "reason"), _TITLES)
+def test_exact_heading_bytes(name, title, family, reason):
+    assert_format(title + b"\n" + _OPTION_LINE[family] + b"\n", reason)
+
+
+@pytest.mark.parametrize(("name", "data", "reason"), _BYTES, ids=[case[0] for case in _BYTES])
+def test_format_bytes_path_and_cli(name, data, reason, tmp_path):
+    result = assert_format(data, reason)
+    if name == "closed_fence":
+        assert _published(result) == ((15, 2, "1", 1, None, "plain"),)
+    if name == "leading_zeros":
+        assert [(line.label, line.number) for line in result.lines] == [("01", 1), ("02", 2)]
+    if name == "zero_value":
+        assert result.count == 1
+        assert (result.lines[0].label, result.lines[0].number) == ("0", 0)
+    if name == "three_digit_beside":
+        assert [line.label for line in result.lines] == ["1"]
+    if name == "question_switch":
+        assert [(line.letter, line.number, line.section) for line in result.lines] == [
+            ("A", 1, "A"),
+            ("B", 1, "B"),
+            ("A", 2, "A"),
+        ]
+    if name.startswith("nul_"):
+        assert lf_only_count(data) != result.count
+    path = tmp_path / "request.md"
+    path.write_bytes(data)
+    module = load_format()
+    via_path = module.assess_path(path)
+    assert (via_path.ok, via_path.reason, via_path.count, _published(via_path)) == (
+        result.ok,
+        result.reason,
+        result.count,
+        _published(result),
+    )
+    completed = subprocess.run(
+        [sys.executable, str(FORMAT), "--path", str(path)],
+        capture_output=True,
+        timeout=20,
+    )
+    assert completed.returncode == (0 if result.ok else 1)
+    payload = json.loads(completed.stdout)
+    assert payload["ok"] is result.ok
+    assert payload["reason"] == result.reason
+    assert payload["count"] == result.count
+    assert payload["lines"] == [
+        {
+            "index": line.index,
+            "label": line.label,
+            "letter": line.letter,
+            "number": line.number,
+            "offset": line.offset,
+            "section": line.section,
+        }
+        for line in result.lines
+    ]
+
+
+def test_missing_path_is_a_read_error(tmp_path):
+    missing = tmp_path / "missing.md"
+    result = load_format().assess_path(missing)
+    assert result.ok is False
+    assert result.reason == "read_error"
+    assert result.count is None
+    assert result.lines == ()
+    completed = subprocess.run(
+        [sys.executable, str(FORMAT), "--path", str(missing)],
+        capture_output=True,
+        timeout=20,
+    )
+    assert completed.returncode == 1
+    payload = json.loads(completed.stdout)
+    assert payload["reason"] == "read_error"
+    assert payload["count"] is None
+    assert payload["lines"] == []
+
+
+def test_directory_path_is_a_read_error(tmp_path):
+    result = load_format().assess_path(tmp_path)
+    assert result.ok is False
+    assert result.reason == "read_error"
+    assert result.count is None
