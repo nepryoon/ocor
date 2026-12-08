@@ -16691,3 +16691,37 @@ L’analisi del ciclo è stata riletta prima del codice. Percorso `/home/luca/.o
 Ruoli secondo CICLO-REM-0066-ASTRA (2026-12-08). Hanno implementato Grok Build `grok-4.7` (xAI), Claude Code `claude-fable-5-2` (Anthropic, xhigh) e Codex `gpt-6.2-astra` (OpenAI, ultra). Il modello di Codex ha svolto anche l’analisi. La revisione assegnata è di Cursor `grok-4.7-xhigh` (xAI), fornitore di un precedente implementatore. Il verifier assegnato è Claude Code `claude-opus-5-5` (Anthropic, max). Il PO ha autorizzato il verifier dello stesso fornitore di un precedente implementatore, con modello diverso.
 
 Prossima azione. Riprendere OCOR-DEV-REM-0066 da f8147f1ae584c7377d69c3f456d92be7167c9ac4 sul branch governed/ocor-dev-rem-0066-state-only-ci. Per P5 scrivere il RED su un raw del gate con steps_failed positivo o errors non vuoto, poi verificare il rifiuto previsto e il positivo coerente sullo stesso ingresso. Rileggere la disposition di OCOR-DEV-REM-0066-REVIEW-CONTRACT-CLOSURE se pubblicata prima di intervenire su P2, P4 o ricevute. E1=0, E2=0 e Verified=0. Runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-08T14:06:42Z — OCOR-DEV-REM-0066, ciclo assegnato 2, base e inventario dell'unità A
+
+Il PO ha disposto di persona e per iscritto SCOMPOSIZIONE-REM-0066 (2026-12-08). Il branch `governed/ocor-dev-rem-0066-fast-path` nasce da origin/main `c85ebaed9b34176fb373737463c1adc517168bfc`. Il branch precedente `governed/ocor-dev-rem-0066-state-only-ci` è fermo a `f8147f1ae584c7377d69c3f456d92be7167c9ac4`. L'apparato delle scansioni e delle ricevute attende una decisione separata. OCOR-DEV-REM-0070 è aperta, in attesa dell'integrazione di A e della decisione sui ruoli. Il primo passo sarà l'analisi per la richiesta unica sui due selettori.
+
+La decisione del PO OCOR-DEV-REM-0066-REVIEW-CONTRACT-CLOSURE (2026-12-08) chiude la richiesta senza adottare opzioni. Disposition pubblicata a `04ad968f5022f29c43f6c77a5dba0548f5c2b850`. Il quesito A passa a REM-0070, il quesito B all'inventario dei pin di A, il quesito C riguarda le ricevute del protocollo precedente.
+
+Sul checkout della base ho enumerato 442 record di reports/evidence e selezionato 83 teste con il selettore di main. Nei dieci file già presenti che A può modificare risultano 13 coppie testa/file, tutte di sette remediation esterne ai 75 completed. Residui REM-0018, REM-0022, REM-0023, REM-0036, REM-0037, REM-0038 e REM-0053. Il TSV ordinato ha SHA-256 `b71cb562de2c9cee9afe7a4f3f33015821a4d9cfe530563e9daffcf1f3a39520`. La tabella per file, pin e record è in `active_iteration.rem0066_assigned_cycle2.inventory`. Un primo calcolo diagnostico si è fermato sulla testa di OCOR-DEV-0001, che non dichiara inputs. La misura riportata comprende quella testa ed enumera tutti i pin dichiarati.
+
+I tre workflow normalizzati coincidono con la baseline di guardia e con i file di main. Il controllo finale REM-0031 accetta i sei consumer della base. L'indice conta 155 moduli. Il programma schema ha dato exit 1 con l'esatto referto storico 98/97/1, i quattro programmi v12 hanno dato exit 0 e i cinque JSON sono stati ripristinati. Sono misure del punto di partenza. Nel confronto locale dei tre passi su quattro condizioni, sei dei dodici casi terminano con exit 1 e zero byte su un output scrivibile. La richiesta `OCOR-DEV-REM-0066-WORKFLOW-PREPARATION` a `37389f610107a6fe323cdaf1f92126a330da45ad` propone due forme complete di gestione di questo guasto. Il testo letterale e gli offset dipendono dalla disposition.
+
+Preflight: checksum 8/8, harness 14/14, 75 teste e 627 input senza deriva. Il primo preflight del nuovo worktree ha segnalato l'interprete di repository assente. Dopo uv sync frozen offline con test e lint, la toolchain bloccata è PASS. Bootstrap CI da shell pulita, 11 servizi READY, teardown con zero container, reti e volumi residui. Campagna completa, controllo distinto, prove PR di A, revisione e verifica sono ancora da eseguire.
+
+CICLO-REM-0066-ASTRA (2026-12-08) assegna analisi e implementazione a Codex gpt-6.2-astra, ultra (OpenAI). Hanno implementato anche Grok Build grok-4.7 (xAI) e Claude Code claude-fable-5-2 (Anthropic). Il revisore assegnato è Cursor grok-4.7-xhigh (xAI), fornitore di un precedente implementatore. Il verifier è Claude Code claude-opus-5-5, max (Anthropic), del fornitore di un precedente implementatore con modello diverso per eccezione esplicita del PO. Revisore e verifier usano il contratto e le decisioni. Nessun file di prodotto copiato in questo passo.
+
+Analisi letta da `/home/luca/.ocor-codex/analisi/OCOR-DEV-REM-0066-ciclo-2.md`, SHA-256 `cfa96d8f9e22e6b14509c1fb58de7c0a8b76d44ffdad23eb4848a795ce429a6e`. Disposition per punto
+
+- A — Applicati i quattro ingressi come perimetro di progettazione. Contratto completo prima dei RED, ancora da scrivere.
+- B — Usata la storia per identificare il donatore e il conflitto del passo, senza trasferire campagne.
+- C — Confermati due errori di preparazione con output disponibile e controllo negativo sulla destinazione finale.
+- D.1–D.3 — Fissati base e donatore, rimisurati inventario, guard, indice e catalogo schema. Nessun file copiato.
+- D.4–D.5 — Rinviati al qualificante con codice e test. Nessuna revisione, campagna o prova PR di A eseguita.
+- E — Chiusa la preparazione pre-RED. Il riscontro sul passo è stato anticipato per pubblicare la richiesta unica prima di fissare il letterale.
+- F — Usati i gate correnti di main. Nessun apparato del protocollo precedente trasferito.
+- G — Eseguita la caratterizzazione su tre passi reali per quattro ingressi. I test generati del prodotto seguono il contratto.
+- H — Pubblicata una richiesta su estrazione, risposta precedente e disponibilità del canale finale.
+- I — Annotati base, ruoli e limiti. Nessuna misura di durata delle PR qualificanti.
+- N — Ricalcolato su tutte le 83 teste: 13 pin, sette teste residue, zero riqualifiche.
+- L — Confronto con dati misurati sul checkout e sul donatore.
+- M — Appendice letta come dato tecnico.
+
+Sul branch governed/ocor-dev-rem-0066-fast-path alla base c85ebaed9b34176fb373737463c1adc517168bfc redigere il contratto pre-RED di A con i quattro ingressi, gli oracoli, i 13 pin inventariati, i guard rimisurati e i percorsi esatti dei raw. Rileggere la disposition di OCOR-DEV-REM-0066-WORKFLOW-PREPARATION prima di fissare il testo del passo e del guard. Nessun RED prima del contratto.
+
+State sync pre-push. 16 gate locali superati. Il confronto DR-STATUS-CLOSURE-SYNC (2026-11-09), eseguito con registry-check.py, ha verificato 237 riferimenti e 87 intestazioni, con zero errori di integrità. Le 21 discrepanze storiche del registro erano presenti sulla base e riguardano branch o contesti esterni a questa unità. Le intestazioni e le quattro chiavi dei riferimenti di entrambe le richieste di questa iterazione concordano con il registro.
