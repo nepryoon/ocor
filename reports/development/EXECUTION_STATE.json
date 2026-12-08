@@ -13,12 +13,12 @@
       "status": "MERGED"
     },
     "background_processes_remaining": false,
-    "baseline_commit": "2553d937becdb7b9f934ef5be673c4c476dad364",
+    "baseline_commit": "56c7f779518db7bb6951df22f49d2e2b2bb29a60",
     "blocking_decision_request": null,
     "blocking_decision_request_scope": null,
-    "branch": "governed/state-sync-rem0066-unit-a-plan-admission",
+    "branch": "governed/state-sync-rem0066-unit-a-classifier",
     "candidate_branch": "governed/ocor-dev-rem-0066-fast-path",
-    "candidate_head": "89c09fc9a1bb35fc4306cc7c9d1a2d7d094b0ed9",
+    "candidate_head": "a94a795a0ed5809deac915a7431a0ee033410f0e",
     "canonical_r1_disposition": {
       "adopted_option": "2",
       "applied": false,
@@ -1442,7 +1442,7 @@
       "sections": 278,
       "sha256": "51cc843372f1e2bc5a7adb627748d9b7a6b717ccbbc0e0a59baa6312fccb4286"
     },
-    "execution_commit": "89c09fc9a1bb35fc4306cc7c9d1a2d7d094b0ed9",
+    "execution_commit": "a94a795a0ed5809deac915a7431a0ee033410f0e",
     "executor": "Codex gpt-6.2-astra, ultra, OpenAI",
     "existing_tests_changed": false,
     "full_suite": "NOT_EXECUTED",
@@ -5180,8 +5180,8 @@
       "log_sha256": "66018d7dfebefc9097bbb9d34a47473907250e6bab318b971972ff0961d596b1",
       "not_executed": 6
     },
-    "next_action": "Dal commit locale 89c09fc9a1bb35fc4306cc7c9d1a2d7d094b0ed9 su governed/ocor-dev-rem-0066-fast-path, eseguire il sottoproblema 6. Scrivere il RED della CLI del classificatore sul prodotto delle classi di percorso, includere la voce del modulo nell\u2019indice inverso, verificare e registrare il fingerprint. Portare il classificatore standalone al GREEN sui repository Git di prova e validare l\u2019indice.",
-    "phase": "REM0066_UNIT_A_CYCLE2_PLAN_PATHS_VALIDATED",
+    "next_action": "Dal commit locale a94a795a0ed5809deac915a7431a0ee033410f0e di governed/ocor-dev-rem-0066-fast-path, eseguire il sottoproblema 7. Verificare l\u2019acquisizione Git del classificatore con DAG divergenti, disgiunti e con pi\u00f9 merge-base, risposte Git mancanti o malformate e accordo delle tre viste. Caratterizzare i casi gi\u00e0 verdi e registrare RED/GREEN per ogni difetto effettivo, confrontando il JSON e i byte dell\u2019output della CLI.",
+    "phase": "REM0066_UNIT_A_CYCLE2_CLASSIFIER_PATH_MATRIX_GREEN",
     "plan_allowlist_decision_request": {
       "branch": "governed/decision-request-ocor-dev-rem-0063-ci-part-wall-plan-allowlist",
       "commit": "7a1d9061fa1264bb8962c25444a4b693ae85871c",
@@ -5208,7 +5208,7 @@
     },
     "pre_campaign_review": {
       "assigned_cycle": 2,
-      "reason": "I test del classificatore e gli altri sottoproblemi di prodotto precedono la revisione del codice finale.",
+      "reason": "I sottoproblemi 7 e seguenti precedono la revisione del codice finale.",
       "status": "NOT_REQUESTED",
       "unit": "OCOR-DEV-REM-0066"
     },
@@ -13440,14 +13440,14 @@
         "A": "Matrice dei quattro ingressi completata con mancato avvio e interruzione del sottoprocesso.",
         "B": "Usate le decisioni ammesse e le letture del contratto a e0846f85. Il donatore resta fermo.",
         "C": "Confermata la distinzione tra preparazione fallita e pubblicazione finale indisponibile.",
-        "D.1": "Preflight ripetuto a 1212745d su stack CI pulito; 11 servizi READY e teardown senza residui.",
+        "D.1": "Preflight ripetuto a 89c09fc9, 14 verifiche e 11 servizi READY. Teardown con zero residui.",
         "D.2": "Contratto pre-RED a 1212745db3c8e458f7dee83b90c2484d9e9e2f03. RED su 13 percorsi, GREEN e confronto byte per byte degli output del piano. Modificate solo le ammissioni esatte.",
-        "D.3": "Ricalcolate le 90 posizioni dei frammenti. Ripristino byte per byte dei tre workflow sulla base del guard e sulla base di A.",
+        "D.3": "Copiato il classificatore standalone e la sola voce di indice dal donatore f8147f1a. Modulo di test nuovo. Gli altri trasferimenti seguono i rispettivi sottoproblemi.",
         "D.4": "Gate del qualificante e prereview in attesa di codice e test.",
         "D.5": "Prescritte due campagne e due PR nuove. Individuati i due campaign_result.json originali con unione JUnit incorporata, senza duplicare i JUnit come allegati del record.",
-        "E": "Sottoproblema 5 chiuso. I 13 nomi del contratto sono ammessi individualmente; il quattordicesimo adiacente \u00e8 rifiutato. Segue il sottoproblema 6.",
+        "E": "Chiusi i sottoproblemi 5 e 6; segue il 7 sulle risposte e sulla topologia di Git.",
         "F": "Separazione del prodotto dall\u2019apparato storico confermata dal PO con REM-0066-APPARATO-CHIUSO (2026-12-08).",
-        "G": "Prodotto cartesiano, vicini positivi e oracolo grep prescritti. Esecuzione successiva al contratto definitivo.",
+        "G": "Eseguiti 324 casi CLI su alberi noti e la prova di ordine/esclusione su 729 insiemi. Il controllo negativo temporaneo distingue la negazione di una reale aggiunta di stato. Le altre dimensioni seguono i rispettivi sottoproblemi.",
         "H": "Applicata l\u2019opzione 2 del PO. L\u2019analisi raccomandava l\u2019opzione 1; la disposition assegna la supervisione a un sottoprocesso Bash.",
         "I": "La misura degli offset e il controllo sintattico non costituiscono una prova del comportamento dei workflow.",
         "L": "Confrontate le ipotesi con inventario ripetuto e blob Git della base.",
@@ -13685,8 +13685,63 @@
         }
       },
       "candidate_branch": "governed/ocor-dev-rem-0066-fast-path",
-      "candidate_head": "89c09fc9a1bb35fc4306cc7c9d1a2d7d094b0ed9",
+      "candidate_head": "a94a795a0ed5809deac915a7431a0ee033410f0e",
       "candidate_worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path",
+      "classifier_path_matrix": {
+        "cli_cases": 324,
+        "command": "ocor-runtime/.venv/bin/python -m pytest -q -x reports/tests/test_classify_pull_request_ci_route.py",
+        "copied_files": [
+          {
+            "git_blob": "9e1df81ac72de05a266c29413bf5112c19ac382b",
+            "path": "scripts/classify_pull_request_ci_route.py",
+            "scope": "complete file, byte-identical",
+            "source_commit": "f8147f1ae584c7377d69c3f456d92be7167c9ac4"
+          },
+          {
+            "path": "reports/traceability/OCOR_TEST_REVERSE_TRACEABILITY_INDEX.json",
+            "scope": "only the entry for reports/tests/test_classify_pull_request_ci_route.py; all original bytes preserved",
+            "source_commit": "f8147f1ae584c7377d69c3f456d92be7167c9ac4"
+          }
+        ],
+        "green_commit": "a94a795a0ed5809deac915a7431a0ee033410f0e",
+        "green_exit_code": 0,
+        "negative_control": "Temporary classifier with state-file admissions disabled: a state addition failed, empty diff passed.",
+        "new_test_module": "reports/tests/test_classify_pull_request_ci_route.py",
+        "parsed_entry_test": {
+          "exclusions": 7,
+          "properties": [
+            "permutation",
+            "excluded entry prepended and appended"
+          ],
+          "sets": 729
+        },
+        "passed": 325,
+        "path_families_times_operations": [
+          18,
+          12
+        ],
+        "publication": "LOCAL_CHECKPOINT_PENDING_CANDIDATE_PRE_PUSH_GATES",
+        "raw_directory": "/home/luca/.ocor-codex/rem0066-a2-classifier",
+        "raw_sha256": {
+          "candidate-plan.json": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
+          "candidate-rccad.json": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
+          "candidate-ruff.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+          "candidate-scope.json": "88c0d481a031f712a9e5d46006b51a9c4185b52316e0129926a9c7940cf5f433",
+          "collect.log": "756973e7aef0b022f0537eb64a2bcaf340f22db1d21dcce918a68f9f20401291",
+          "control.log": "2962f972674c9519c222492a17355b846b3d6a0d1d6c3df497de31efb42a425b",
+          "green-confirmed.log": "625f55e306fe532fa31ca00a8d8a5e7bc40410466840f0de3ac88ed1c8f640e1",
+          "red.log": "c14b4bb2417d0d7a45125e449837aa1a0ffe7b4a19869bbd3109aeab13415734",
+          "reverse-green.log": "2ffb88ab54ef36c2483abe7df2f3d39525c161649ea6cc4a8b456c20142719cc"
+        },
+        "red_commit": "9ee2258a902d70ca26f452d1aaede2b2f510d486",
+        "red_exit_code": 1,
+        "red_reason": "classifier CLI missing (errno 2)",
+        "skipped": 0,
+        "state_and_request_changes": 27,
+        "state_changes": 81,
+        "traceability_modules": 156,
+        "worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path"
+      },
       "closed_question": "OCOR-DEV-REM-0066-REVIEW-CONTRACT-CLOSURE",
       "contract": {
         "commit": "1212745db3c8e458f7dee83b90c2484d9e9e2f03",
@@ -13723,7 +13778,19 @@
         "sha256": "20d58d70ee02c0cfe98358f7bda72a83bc200d8db6a0f6be56566f2a6dd0cc6e",
         "status": "FINAL_BEFORE_RED"
       },
-      "copied_files": [],
+      "copied_files": [
+        {
+          "git_blob": "9e1df81ac72de05a266c29413bf5112c19ac382b",
+          "path": "scripts/classify_pull_request_ci_route.py",
+          "scope": "complete file, byte-identical",
+          "source_commit": "f8147f1ae584c7377d69c3f456d92be7167c9ac4"
+        },
+        {
+          "path": "reports/traceability/OCOR_TEST_REVERSE_TRACEABILITY_INDEX.json",
+          "scope": "only the entry for reports/tests/test_classify_pull_request_ci_route.py; all original bytes preserved",
+          "source_commit": "f8147f1ae584c7377d69c3f456d92be7167c9ac4"
+        }
+      ],
       "decision": "SCOMPOSIZIONE-REM-0066 (2026-12-08)",
       "distinct_control": "NOT_EXECUTED",
       "frozen_donor": {
@@ -13884,15 +13951,26 @@
         "checksums_passed": 8,
         "current_heads": 75,
         "drift_checked_inputs": 627,
-        "initial_bootstrap": "FAIL prima del provisioning: il worktree candidato conservava il file locale del bootstrap precedente. Eseguito il bootstrap in un checkout nuovo dello stesso HEAD.",
-        "log_sha256": {
-          "bootstrap.log": "9e0267b4e17ec03d77cd515fef730cd672f6df6ed4bb13e1cf3ef94db7f8d8f9",
-          "bootstrap2.log": "ab006d7052925272b4363069097de16c09deee7d2796fe6ada82df07f4a868e4",
-          "checksums.log": "0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34",
+        "fuseki_tag_observations": [
+          "2026-12-08T18:11:21Z",
+          "sha256:3b836999ce0543afeb00354bde8e5d29b119d35cb3f509074bf71c99b62d9976",
+          "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1",
+          "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1",
+          "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1",
+          "2026-12-08T18:15:55Z post-teardown",
+          "sha256:520bed06ee8b90b6cdf805204cb5612352df6adcf17b3834a65a7f566d32e012",
+          "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1",
+          "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1",
+          "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1"
+        ],
+        "logs_sha256": {
+          "bootstrap.log": "7aaaf5311aabbd4a24d017a684ecdb74aa7cc970e4ff0f23e74650ccbbc106ad",
           "drift.json": "7fc6dc3febfcae6475ecf71201fed6e92edcba6083d458d6aacdc1a1bd370b3e",
+          "fuseki-tags.log": "f12879efd60971b79b252fdf50587e537fe6a723ed0e14eba32c3f533b687c20",
           "heads.json": "f98ea14038c1062a2f7f8dc9c6d1d53fdc73008f989f0ea6d015e48f1bdfe5e7",
-          "preflight.json": "2a6a6caf5f35284797c06e1614ddaaf34d470f29785601077e4e1f3209ad1104",
+          "preflight.json": "98125ad761752424418e049f40b3e7f74e826c8df6b5e7079cad171b4ef637d6",
           "teardown.log": "ad016c68db4b29d6fcb3b5ed48d61165937639f5a25ceaa6a6c05bdcc295fb3a",
+          "verify-first.log": "047b8d8031cb51a18afe465775e5964aaf51d06407d6ae832510448ecb4a5c17",
           "verify.log": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413"
         },
         "teardown": {
@@ -13901,9 +13979,11 @@
           "volumes": []
         },
         "toolchain": "PASS",
+        "verify_initial": "8  FAIL 0  NOT_EXECUTED 4",
+        "verify_initial_reason": "Il primo interprete non aveva tutte le dipendenze. Ripetuto con il venv bloccato del candidato.",
         "verify_passed": 14
       },
-      "next_action": "Dal commit locale 89c09fc9a1bb35fc4306cc7c9d1a2d7d094b0ed9 su governed/ocor-dev-rem-0066-fast-path, eseguire il sottoproblema 6. Scrivere il RED della CLI del classificatore sul prodotto delle classi di percorso, includere la voce del modulo nell\u2019indice inverso, verificare e registrare il fingerprint. Portare il classificatore standalone al GREEN sui repository Git di prova e validare l\u2019indice.",
+      "next_action": "Dal commit locale a94a795a0ed5809deac915a7431a0ee033410f0e di governed/ocor-dev-rem-0066-fast-path, eseguire il sottoproblema 7. Verificare l\u2019acquisizione Git del classificatore con DAG divergenti, disgiunti e con pi\u00f9 merge-base, risposte Git mancanti o malformate e accordo delle tre viste. Caratterizzare i casi gi\u00e0 verdi e registrare RED/GREEN per ogni difetto effettivo, confrontando il JSON e i byte dell\u2019output della CLI.",
       "open_question": null,
       "plan_path_admission": {
         "ast_check": "13 literal entries added; all other AST nodes identical; all 15 artifact hashes match",
@@ -14012,7 +14092,7 @@
       },
       "prior_cycle_apparatus": "CLOSED_WITHOUT_INTEGRATION \u2014 REM-0066-APPARATO-CHIUSO (2026-12-08). Il branch precedente \u00e8 archivio in sola lettura.",
       "proof_prs": [],
-      "red": "REPRODUCED_PLAN_PATH_ADMISSION",
+      "red": "REPRODUCED_CLASSIFIER_CLI_ABSENT",
       "rem0070": {
         "first_action": "Analisi e unica richiesta sulla selezione di testa e sui rafforzamenti collegati",
         "hard_dependencies": [
@@ -16284,7 +16364,7 @@
     "terminal_blocked_rem0069_redesign_reconfirmed_twelfth_at": "2026-11-25T11:07:43Z",
     "terminal_blocked_report": {
       "blocking_request": null,
-      "observed_at": "2026-12-08T17:20:21Z",
+      "observed_at": "2026-12-08T18:17:19Z",
       "path": "reports/development/TERMINAL_BLOCKED_REPORT.json",
       "scope": "Ciclo assegnato 2, unit\u00e0 A",
       "status": "NOT_TERMINAL"
@@ -16292,33 +16372,103 @@
     "terminal_blocked_terminal_blocked_confirm_20261204_at": "2026-12-04T07:55:14Z",
     "terminal_blocked_terminal_blocked_confirm_20261206_at": "2026-12-06T12:03:04Z",
     "test_results": {
-      "bootstrap_command": "scripts/bootstrap_ci_environment.py --execute --timeout 600",
-      "bootstrap_ready": 11,
-      "checksums_passed": 8,
-      "current_heads": 75,
-      "drift_checked_inputs": 627,
-      "initial_bootstrap": "FAIL prima del provisioning: il worktree candidato conservava il file locale del bootstrap precedente. Eseguito il bootstrap in un checkout nuovo dello stesso HEAD.",
-      "log_sha256": {
-        "bootstrap.log": "9e0267b4e17ec03d77cd515fef730cd672f6df6ed4bb13e1cf3ef94db7f8d8f9",
-        "bootstrap2.log": "ab006d7052925272b4363069097de16c09deee7d2796fe6ada82df07f4a868e4",
-        "checksums.log": "0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34",
-        "drift.json": "7fc6dc3febfcae6475ecf71201fed6e92edcba6083d458d6aacdc1a1bd370b3e",
-        "heads.json": "f98ea14038c1062a2f7f8dc9c6d1d53fdc73008f989f0ea6d015e48f1bdfe5e7",
-        "preflight.json": "2a6a6caf5f35284797c06e1614ddaaf34d470f29785601077e4e1f3209ad1104",
-        "teardown.log": "ad016c68db4b29d6fcb3b5ed48d61165937639f5a25ceaa6a6c05bdcc295fb3a",
-        "verify.log": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413"
+      "classifier_path_matrix": {
+        "cli_cases": 324,
+        "command": "ocor-runtime/.venv/bin/python -m pytest -q -x reports/tests/test_classify_pull_request_ci_route.py",
+        "copied_files": [
+          {
+            "git_blob": "9e1df81ac72de05a266c29413bf5112c19ac382b",
+            "path": "scripts/classify_pull_request_ci_route.py",
+            "scope": "complete file, byte-identical",
+            "source_commit": "f8147f1ae584c7377d69c3f456d92be7167c9ac4"
+          },
+          {
+            "path": "reports/traceability/OCOR_TEST_REVERSE_TRACEABILITY_INDEX.json",
+            "scope": "only the entry for reports/tests/test_classify_pull_request_ci_route.py; all original bytes preserved",
+            "source_commit": "f8147f1ae584c7377d69c3f456d92be7167c9ac4"
+          }
+        ],
+        "green_commit": "a94a795a0ed5809deac915a7431a0ee033410f0e",
+        "green_exit_code": 0,
+        "negative_control": "Temporary classifier with state-file admissions disabled: a state addition failed, empty diff passed.",
+        "new_test_module": "reports/tests/test_classify_pull_request_ci_route.py",
+        "parsed_entry_test": {
+          "exclusions": 7,
+          "properties": [
+            "permutation",
+            "excluded entry prepended and appended"
+          ],
+          "sets": 729
+        },
+        "passed": 325,
+        "path_families_times_operations": [
+          18,
+          12
+        ],
+        "publication": "LOCAL_CHECKPOINT_PENDING_CANDIDATE_PRE_PUSH_GATES",
+        "raw_directory": "/home/luca/.ocor-codex/rem0066-a2-classifier",
+        "raw_sha256": {
+          "candidate-plan.json": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
+          "candidate-rccad.json": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
+          "candidate-ruff.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+          "candidate-scope.json": "88c0d481a031f712a9e5d46006b51a9c4185b52316e0129926a9c7940cf5f433",
+          "collect.log": "756973e7aef0b022f0537eb64a2bcaf340f22db1d21dcce918a68f9f20401291",
+          "control.log": "2962f972674c9519c222492a17355b846b3d6a0d1d6c3df497de31efb42a425b",
+          "green-confirmed.log": "625f55e306fe532fa31ca00a8d8a5e7bc40410466840f0de3ac88ed1c8f640e1",
+          "red.log": "c14b4bb2417d0d7a45125e449837aa1a0ffe7b4a19869bbd3109aeab13415734",
+          "reverse-green.log": "2ffb88ab54ef36c2483abe7df2f3d39525c161649ea6cc4a8b456c20142719cc"
+        },
+        "red_commit": "9ee2258a902d70ca26f452d1aaede2b2f510d486",
+        "red_exit_code": 1,
+        "red_reason": "classifier CLI missing (errno 2)",
+        "skipped": 0,
+        "state_and_request_changes": 27,
+        "state_changes": 81,
+        "traceability_modules": 156,
+        "worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path"
       },
-      "teardown": {
-        "containers": [],
-        "networks": [],
-        "volumes": []
-      },
-      "toolchain": "PASS",
-      "verify_passed": 14
+      "preflight": {
+        "bootstrap_command": "scripts/bootstrap_ci_environment.py --execute --timeout 600",
+        "bootstrap_ready": 11,
+        "checksums_passed": 8,
+        "current_heads": 75,
+        "drift_checked_inputs": 627,
+        "fuseki_tag_observations": [
+          "2026-12-08T18:11:21Z",
+          "sha256:3b836999ce0543afeb00354bde8e5d29b119d35cb3f509074bf71c99b62d9976",
+          "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1",
+          "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1",
+          "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1",
+          "2026-12-08T18:15:55Z post-teardown",
+          "sha256:520bed06ee8b90b6cdf805204cb5612352df6adcf17b3834a65a7f566d32e012",
+          "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1",
+          "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1",
+          "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1"
+        ],
+        "logs_sha256": {
+          "bootstrap.log": "7aaaf5311aabbd4a24d017a684ecdb74aa7cc970e4ff0f23e74650ccbbc106ad",
+          "drift.json": "7fc6dc3febfcae6475ecf71201fed6e92edcba6083d458d6aacdc1a1bd370b3e",
+          "fuseki-tags.log": "f12879efd60971b79b252fdf50587e537fe6a723ed0e14eba32c3f533b687c20",
+          "heads.json": "f98ea14038c1062a2f7f8dc9c6d1d53fdc73008f989f0ea6d015e48f1bdfe5e7",
+          "preflight.json": "98125ad761752424418e049f40b3e7f74e826c8df6b5e7079cad171b4ef637d6",
+          "teardown.log": "ad016c68db4b29d6fcb3b5ed48d61165937639f5a25ceaa6a6c05bdcc295fb3a",
+          "verify-first.log": "047b8d8031cb51a18afe465775e5964aaf51d06407d6ae832510448ecb4a5c17",
+          "verify.log": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413"
+        },
+        "teardown": {
+          "containers": [],
+          "networks": [],
+          "volumes": []
+        },
+        "toolchain": "PASS",
+        "verify_initial": "8  FAIL 0  NOT_EXECUTED 4",
+        "verify_initial_reason": "Il primo interprete non aveva tutte le dipendenze. Ripetuto con il venv bloccato del candidato.",
+        "verify_passed": 14
+      }
     },
     "unit": "OCOR-DEV-REM-0066",
-    "unit_head": "89c09fc9a1bb35fc4306cc7c9d1a2d7d094b0ed9",
-    "updated_at": "2026-12-08T17:20:21Z",
+    "unit_head": "a94a795a0ed5809deac915a7431a0ee033410f0e",
+    "updated_at": "2026-12-08T18:17:19Z",
     "verdict_sha256": null,
     "verify_request_id": null,
     "worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path"
@@ -18096,7 +18246,7 @@
       "terminal_disposition": "BLOCKED_NO_CYCLE_5"
     }
   },
-  "baseline_commit": "2553d937becdb7b9f934ef5be673c4c476dad364",
+  "baseline_commit": "56c7f779518db7bb6951df22f49d2e2b2bb29a60",
   "blockers": [
     {
       "id": "GITHUB-BRANCH-PROTECTION-001",
@@ -72009,10 +72159,10 @@
   "historical_updated_at_before_terminal_blocked_confirm_20261204": "2026-12-04T07:01:51Z",
   "historical_updated_at_before_terminal_blocked_confirm_20261206": "2026-12-06T10:58:08Z",
   "latest_ci_evidence": {
-    "head_sha": "6289806ca83f8285d90007fd5ac54b56076ae634",
-    "merge_commit": "2553d937becdb7b9f934ef5be673c4c476dad364",
-    "merged_at": "2026-12-08T17:12:10Z",
-    "pr": 900,
+    "head_sha": "fd64f399e461ead95d3ea3a38bf9458607be535e",
+    "merge_commit": "56c7f779518db7bb6951df22f49d2e2b2bb29a60",
+    "merged_at": "2026-12-08T18:07:36Z",
+    "pr": 901,
     "required_checks": [
       "backend-compatibility-not-ba-evidence",
       "contract",
@@ -72030,12 +72180,12 @@
     ],
     "result": "13 required checks completed/success",
     "run_ids": [
-      48102318372,
-      48102318621,
-      48102318706,
-      48102318782,
-      48102318784,
-      48102318951
+      48117277835,
+      48117277844,
+      48117277855,
+      48117277915,
+      48117277994,
+      48117278014
     ]
   },
   "local_gate_results": [
@@ -73901,7 +74051,7 @@
     "verifier_for_reserve_implementer_tasks": "First eligible provider in the verifier order; all implementers and providers declared in evidence/request; actual process/model/provider in the verdict"
   },
   "mandate_phase_status": "NORMATIVE_CONFORMANCE_PLAN_APPROVED_REMEDIATION_UNITS_IN_ORDER_G6_BEHIND_POINT_11",
-  "next_executable_action": "Dal commit locale 89c09fc9a1bb35fc4306cc7c9d1a2d7d094b0ed9 su governed/ocor-dev-rem-0066-fast-path, eseguire il sottoproblema 6. Scrivere il RED della CLI del classificatore sul prodotto delle classi di percorso, includere la voce del modulo nell\u2019indice inverso, verificare e registrare il fingerprint. Portare il classificatore standalone al GREEN sui repository Git di prova e validare l\u2019indice.",
+  "next_executable_action": "Dal commit locale a94a795a0ed5809deac915a7431a0ee033410f0e di governed/ocor-dev-rem-0066-fast-path, eseguire il sottoproblema 7. Verificare l\u2019acquisizione Git del classificatore con DAG divergenti, disgiunti e con pi\u00f9 merge-base, risposte Git mancanti o malformate e accordo delle tre viste. Caratterizzare i casi gi\u00e0 verdi e registrare RED/GREEN per ogni difetto effettivo, confrontando il JSON e i byte dell\u2019output della CLI.",
   "ocor_dev_0055_status": {
     "branch": "task/OCOR-DEV-0055-retention-expiry-revocation-forgetting-legal-hold",
     "candidate_head": "48705277f453d8574eb6fe66c1b035e2f8a506f1",
@@ -74596,7 +74746,7 @@
     "pr": 343
   },
   "previous_checkpoint_for_unit_a": {
-    "commit": "2553d937becdb7b9f934ef5be673c4c476dad364",
+    "commit": "56c7f779518db7bb6951df22f49d2e2b2bb29a60",
     "path": "reports/development/EXECUTION_STATE.json"
   },
   "previous_exact_next_action": "Rilettura del preambolo immediatamente prima di questo state sync, 2026-12-03T22:36:16Z, file /home/luca/.ocor-codex/openhands_preamble.md, sha256 7f8ee7009eb80785574e47fc067e047f0700da39232e3f3f58360e18d0139fe5, 745561 byte, 4447 newline, 289 sezioni. Ultima sezione: ## OCOR-DEV-REM-0066-CYCLE5-SCAN-BINDING (2026-12-03) \u2014 decisione del PO, su delega completa. E identica alla registrazione del 2026-12-03T21:35:19Z. Adotta A1 di OCOR-DEV-REM-0066-CYCLE5-SCAN-BINDING. A1 non si rifa. Rosso b6979d82771185e900fceb22c2618290d9b82f65, parent 0eb87bb9e3af7d3c143b5e7f6a7317019b94e53f. Verde 35c697591b7dc1a99aa6a7fb2885b1a1d4d482be. Branch governed/ocor-dev-rem-0066-state-only-ci. Il commit S reale e 7e93b29cd8afc05aea95c0a0912b0bed5134a67d, parent 35c697591b7dc1a99aa6a7fb2885b1a1d4d482be. L'albero di S e identico all'albero del verde: contiene scripts/rem0066_scan_cell.py, scripts/rem0066_scan_path.py e scripts/rem0066_scan_roles.py, contiene self_check.table di 68 righe e 408 celle, e non contiene cycle5_p2_scans. Una lettura locale di scan_cell e scan_path su quell'albero e PASS; gli stdout non sono depositati e non sono la citazione. scan_roles non e la scansione ufficiale. Non rifare la prova. Non rifare S. Non aprire in questa registrazione il gate pre-campagna, la revisione preventiva, la campagna, verify_request.json ne la pull request del candidato. La sezione precedente adotta A1 e B1 di OCOR-DEV-REM-0063-CI-PART-WALL-REFORMULATION-2, commit 67b1c57a0ca95c07940a2cc950bff8bf60a6ba5c, sha256 025d9188434beb1f189fdfe2e39ae0e211958a2f867cbcc3ccbacd9da774f835. Non e applicata. S e registrato: l'iterazione seguente la applica, salvo una sezione piu nuova, e non la mescola a S. Non mergiare la PR #722. Non rilanciare il run 47087639938. Non cambiare PART_LIMIT_SECONDS 2700, PART_REBALANCE_SECONDS 1800, il numero di parti, la partizione, i workflow, il sigillo 7b0b90ee79bdae51b22365faca2a54159502a44f ne scripts/run_local_lane_campaign.py. Non avviare OCOR-DEV-REM-0060. Non mergiare la PR #860 ne la PR #861. Non confermare TERMINAL_BLOCKED. B1 resta applicata e non si rifa. Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO. baseline_commit: 9ec3eb99e3af5e0bc96a991efed6b5fddf098512. File di istruzioni /home/luca/.ocor-codex/logs/20261203T232446-implementer-task-grok.md, sha256 3eeae12adf3acb95f6367143e908bace35be0a9b8a32bbbef869c6557a71b9fe.",
@@ -74899,7 +75049,7 @@
     ],
     "current_unit_only_due_to_po": true,
     "executable_now": [],
-    "executable_now_note": "Il piano accetta i 13 percorsi dell\u2019unit\u00e0 A e rifiuta il nome adiacente. I due file generati sono stabili. Il sottoproblema 6 del classificatore \u00e8 eseguibile.",
+    "executable_now_note": "Matrice dei percorsi del classificatore superata. \u00c8 eseguibile il sottoproblema 7 sull\u2019acquisizione dei dati Git.",
     "historical_blocked_by_po_decision_before_evidence_inputs_b2_size_ceiling": [],
     "historical_blocked_by_po_decision_before_evidence_inputs_decision_20261202": [
       "EVIDENCE-INPUTS-AND-RETENTION"
@@ -75314,7 +75464,7 @@
     ],
     "in_verification": [],
     "mandatory_remediations_prevent_g6_start": [],
-    "observed_at": "2026-12-08T17:20:21Z",
+    "observed_at": "2026-12-08T18:17:19Z",
     "open_po_decision_requests_non_blocking": {
       "AGENTIC-RISK-MAP-PARTIAL-GAPS": "OPEN_PO_DECISION_REQUIRED; blocks no task; recommendation option 1; commit 583ea0024f18ebe0f63f4c5eaa8da8bc9a246f6c; sha256 1b327c2b6b1ed9462251a221e0b7d89d956f962bf568eb666999517cc2729c00"
     },
@@ -106500,15 +106650,15 @@
   "repository": "nepryoon/ocor",
   "schema_version": "1.0",
   "state_sync_ci": {
-    "base_sha": "2553d937becdb7b9f934ef5be673c4c476dad364",
-    "branch": "governed/state-sync-rem0066-unit-a-plan-admission",
+    "base_sha": "56c7f779518db7bb6951df22f49d2e2b2bb29a60",
+    "branch": "governed/state-sync-rem0066-unit-a-classifier",
     "maximum_wait_seconds": 5400,
     "poll_seconds": 60,
     "previous_pull_request": {
-      "head_sha": "6289806ca83f8285d90007fd5ac54b56076ae634",
-      "merge_commit": "2553d937becdb7b9f934ef5be673c4c476dad364",
-      "merged_at": "2026-12-08T17:12:10Z",
-      "pr": 900,
+      "head_sha": "fd64f399e461ead95d3ea3a38bf9458607be535e",
+      "merge_commit": "56c7f779518db7bb6951df22f49d2e2b2bb29a60",
+      "merged_at": "2026-12-08T18:07:36Z",
+      "pr": 901,
       "required_checks": [
         "backend-compatibility-not-ba-evidence",
         "contract",
@@ -106526,12 +106676,12 @@
       ],
       "result": "13 required checks completed/success",
       "run_ids": [
-        48102318372,
-        48102318621,
-        48102318706,
-        48102318782,
-        48102318784,
-        48102318951
+        48117277835,
+        48117277844,
+        48117277855,
+        48117277915,
+        48117277994,
+        48117278014
       ]
     },
     "required_checks_by_name": true,
@@ -107956,7 +108106,7 @@
       "commit": null,
       "exit_code": 0,
       "raw_sha256": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413",
-      "seconds": 0.296,
+      "seconds": 0.301,
       "status": "PASS"
     },
     {
@@ -107990,7 +108140,7 @@
       "commit": null,
       "exit_code": 0,
       "raw_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
-      "seconds": 0.048,
+      "seconds": 0.043,
       "status": "PASS"
     },
     {
@@ -108004,7 +108154,7 @@
       "commit": null,
       "exit_code": 0,
       "raw_sha256": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
-      "seconds": 2.273,
+      "seconds": 0.297,
       "status": "PASS"
     },
     {
@@ -108017,7 +108167,7 @@
       "commit": null,
       "exit_code": 0,
       "raw_sha256": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
-      "seconds": 1.013,
+      "seconds": 0.992,
       "status": "PASS"
     },
     {
@@ -108033,7 +108183,7 @@
       "commit": null,
       "exit_code": 0,
       "raw_sha256": "47aeb48f50f25f9c6088c580998f0d19d85521a72a5fb9ddd37c7780d7dbbcb2",
-      "seconds": 0.031,
+      "seconds": 0.03,
       "status": "PASS"
     },
     {
@@ -108065,7 +108215,7 @@
       "commit": null,
       "exit_code": 0,
       "raw_sha256": "dde4a43ea3edc587884118bb0e7be21cb3e9b72048bb67d246cddb5fd8d5d4be",
-      "seconds": 0.029,
+      "seconds": 0.028,
       "status": "PASS"
     },
     {
@@ -108109,7 +108259,7 @@
       "commit": null,
       "exit_code": 0,
       "raw_sha256": "467364859149a6d51b16354d7d71beef180cec376644e32fbdc65429522ad603",
-      "seconds": 4.901,
+      "seconds": 4.543,
       "status": "PASS"
     },
     {
@@ -108122,7 +108272,7 @@
       "commit": null,
       "exit_code": 0,
       "raw_sha256": "f98ea14038c1062a2f7f8dc9c6d1d53fdc73008f989f0ea6d015e48f1bdfe5e7",
-      "seconds": 1.205,
+      "seconds": 1.385,
       "status": "PASS"
     },
     {
@@ -108133,7 +108283,7 @@
       "commit": null,
       "exit_code": 0,
       "raw_sha256": "f3d229cdd52a96576c7499265426477f2ee8fc9c1b26d5fe86bf65aea1c504ca",
-      "seconds": 2.116,
+      "seconds": 2.058,
       "status": "PASS"
     },
     {
@@ -108141,7 +108291,7 @@
         "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
         "scripts/validate_ocor_change_scope.py",
         "--branch",
-        "governed/state-sync-rem0066-unit-a-plan-admission",
+        "governed/state-sync-rem0066-unit-a-classifier",
         "--path",
         "reports/development/EXECUTION_STATE.json",
         "--path",
@@ -108182,7 +108332,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413",
-        "seconds": 0.296,
+        "seconds": 0.301,
         "status": "PASS"
       },
       {
@@ -108216,7 +108366,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
-        "seconds": 0.048,
+        "seconds": 0.043,
         "status": "PASS"
       },
       {
@@ -108230,7 +108380,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
-        "seconds": 2.273,
+        "seconds": 0.297,
         "status": "PASS"
       },
       {
@@ -108243,7 +108393,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
-        "seconds": 1.013,
+        "seconds": 0.992,
         "status": "PASS"
       },
       {
@@ -108259,7 +108409,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "47aeb48f50f25f9c6088c580998f0d19d85521a72a5fb9ddd37c7780d7dbbcb2",
-        "seconds": 0.031,
+        "seconds": 0.03,
         "status": "PASS"
       },
       {
@@ -108291,7 +108441,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "dde4a43ea3edc587884118bb0e7be21cb3e9b72048bb67d246cddb5fd8d5d4be",
-        "seconds": 0.029,
+        "seconds": 0.028,
         "status": "PASS"
       },
       {
@@ -108335,7 +108485,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "467364859149a6d51b16354d7d71beef180cec376644e32fbdc65429522ad603",
-        "seconds": 4.901,
+        "seconds": 4.543,
         "status": "PASS"
       },
       {
@@ -108348,7 +108498,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "f98ea14038c1062a2f7f8dc9c6d1d53fdc73008f989f0ea6d015e48f1bdfe5e7",
-        "seconds": 1.205,
+        "seconds": 1.385,
         "status": "PASS"
       },
       {
@@ -108359,7 +108509,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "f3d229cdd52a96576c7499265426477f2ee8fc9c1b26d5fe86bf65aea1c504ca",
-        "seconds": 2.116,
+        "seconds": 2.058,
         "status": "PASS"
       },
       {
@@ -108367,7 +108517,7 @@
           "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
           "scripts/validate_ocor_change_scope.py",
           "--branch",
-          "governed/state-sync-rem0066-unit-a-plan-admission",
+          "governed/state-sync-rem0066-unit-a-classifier",
           "--path",
           "reports/development/EXECUTION_STATE.json",
           "--path",
@@ -108386,7 +108536,7 @@
     ],
     "failed": 0,
     "full_suite": "NOT_EXECUTED",
-    "full_suite_reason": "Sincronizzazione del sottoproblema 5. La campagna del prodotto segue la revisione del codice finale.",
+    "full_suite_reason": "Sincronizzazione del sottoproblema 6. La campagna del prodotto segue la revisione del codice finale.",
     "historical_commands_before_continuita_recheck_20261204": [
       {
         "command": [
@@ -114986,12 +115136,12 @@
     ],
     "passed": 16,
     "previous_commands_ref": {
-      "commit": "2553d937becdb7b9f934ef5be673c4c476dad364",
+      "commit": "56c7f779518db7bb6951df22f49d2e2b2bb29a60",
       "field": "state_sync_local_gates.commands",
       "path": "reports/development/EXECUTION_STATE.json"
     }
   },
-  "status": "REM0066_UNIT_A_CYCLE2_PLAN_PATHS_VALIDATED",
+  "status": "REM0066_UNIT_A_CYCLE2_CLASSIFIER_PATH_MATRIX_GREEN",
   "terminal_loop_disposition": {
     "claims_unchanged": true,
     "cycle12_nogo_preamble_recheck": {
@@ -115571,7 +115721,7 @@
       "section_sought": "REM-0063-CYCLE12-VISIT-KEY"
     }
   },
-  "updated_at": "2026-12-08T17:20:21Z",
+  "updated_at": "2026-12-08T18:17:19Z",
   "verification_queue": [
     {
       "head_sha": "6abdaf37bd5a87fffdaf14652782cf813e7c93ad",

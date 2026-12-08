@@ -16819,3 +16819,30 @@ Analisi `cfa96d8f9e22e6b14509c1fb58de7c0a8b76d44ffdad23eb4848a795ce429a6e`. Le d
 Dal commit locale 89c09fc9a1bb35fc4306cc7c9d1a2d7d094b0ed9 su governed/ocor-dev-rem-0066-fast-path, eseguire il sottoproblema 6. Scrivere il RED della CLI del classificatore sul prodotto delle classi di percorso, includere la voce del modulo nell’indice inverso, verificare e registrare il fingerprint. Portare il classificatore standalone al GREEN sui repository Git di prova e validare l’indice.
 
 State sync pre-push. Superati i 16 gate locali. Il controllo DR-STATUS-CLOSURE-SYNC ha verificato 237 riferimenti e 87 intestazioni, con zero errori di integrità. Le 21 discrepanze storiche sono elencate nel log del controllo.
+
+## 2026-12-08T18:17:19Z — REM-0066, ciclo 2, classificatore dei percorsi
+
+Il RED a `9ee2258a902d70ca26f452d1aaede2b2f510d486` fallisce sulla CLI assente (exit 1, SHA-256 `c14b4bb2417d0d7a45125e449837aa1a0ffe7b4a19869bbd3109aeab13415734`). Il GREEN a `a94a795a0ed5809deac915a7431a0ee033410f0e` usa lo stesso comando e supera 325 test con zero skip (exit 0, SHA-256 `625f55e306fe532fa31ca00a8d8a5e7bc40410466840f0de3ac88ed1c8f640e1`). Su repository Git temporanei, 81 combinazioni dei quattro file di stato, 27 combinazioni di stato e richieste e 216 combinazioni di percorsi e operazioni hanno verificato il JSON e l’intero file di risposta. Una prova aggiuntiva verifica l’ordine degli elementi e l’aggiunta di una voce esclusa su 729 insiemi. Nella copia temporanea che rifiuta i file di stato, il vicino positivo fallisce e il diff vuoto resta verde. DAG e guasti nell’acquisizione Git sono oggetto del passo successivo.
+
+Il file `scripts/classify_pull_request_ci_route.py` proviene integralmente da `f8147f1ae584c7377d69c3f456d92be7167c9ac4`. Dallo stesso commit proviene soltanto la voce di `reports/traceability/OCOR_TEST_REVERSE_TRACEABILITY_INDEX.json` per il nuovo modulo. I test sono nuovi. Il primo salvataggio dell’indice aveva cambiato l’ordinamento e la codifica di voci esistenti. La correzione in avanti precede il RED registrato. Il confronto con la base del passo misura 16 righe aggiunte e zero rimosse. Indice inverso valido, 156 moduli. Piano 37 PASS e due NOT_EXECUTED (markdownlint e Mermaid esterni), RCCAD PASS_LOCAL_PRECHECK, scope di sette percorsi e ruff PASS.
+
+Preflight su `89c09fc9`. Otto checksum, 14 controlli del harness nell’ambiente bloccato, 75 teste, 627 input e zero derive. Il primo interprete aveva dipendenze mancanti. Il bootstrap CI da shell pulita in un worktree nuovo ha riportato 11 servizi READY. Il teardown ha riportato zero container, reti e volumi residui. FUSEKI-RIPRISTINO-ETICHETTA (2026-11-22), comando `docker tag ocor/jena-fuseki:preserve-f5a11814 ocor/jena-fuseki:6.2.0`. Osservazioni in ordine (ora, due ID prima, due ID dopo):
+
+```text
+2026-12-08T18:11:21Z
+sha256:3b836999ce0543afeb00354bde8e5d29b119d35cb3f509074bf71c99b62d9976
+sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1
+sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1
+sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1
+2026-12-08T18:15:55Z post-teardown
+sha256:520bed06ee8b90b6cdf805204cb5612352df6adcf17b3834a65a7f566d32e012
+sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1
+sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1
+sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1
+```
+
+Stato e handoff conservano le disposition di ogni punto dell’analisi `cfa96d8f9e22e6b14509c1fb58de7c0a8b76d44ffdad23eb4848a795ce429a6e`, gli hash dei raw e il riferimento alla PR #901 integrata. Implementatori Grok Build grok-4.7 (xAI), Claude Code claude-fable-5-2 (Anthropic), Codex gpt-6.2-astra ultra (OpenAI). Analisi e implementazione corrente usano lo stesso modello. Revisore assegnato Cursor grok-4.7-xhigh (xAI), fornitore di un precedente implementatore. Verifier assegnato Claude Code claude-opus-5-5 max (Anthropic), modello diverso dal precedente implementatore dello stesso fornitore. Eccezione CICLO-REM-0066-ASTRA (2026-12-08). Il candidato resta locale. Campagne e verifica di A NOT_EXECUTED.
+
+Dal commit locale a94a795a0ed5809deac915a7431a0ee033410f0e di governed/ocor-dev-rem-0066-fast-path, eseguire il sottoproblema 7. Verificare l’acquisizione Git del classificatore con DAG divergenti, disgiunti e con più merge-base, risposte Git mancanti o malformate e accordo delle tre viste. Caratterizzare i casi già verdi e registrare RED/GREEN per ogni difetto effettivo, confrontando il JSON e i byte dell’output della CLI.
+
+State sync pre-push. Superati i 16 gate locali. Il controllo DR-STATUS-CLOSURE-SYNC ha verificato 237 riferimenti e 87 intestazioni, con zero errori di integrità. Le 21 discrepanze storiche sono elencate nel log del controllo.
