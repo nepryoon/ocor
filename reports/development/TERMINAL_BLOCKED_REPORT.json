@@ -1,6 +1,6 @@
 {
   "background_activities_remaining": false,
-  "baseline_commit": "d5079a2a1f57bfba00cbcc7fe7c99cae89b55f35",
+  "baseline_commit": "e12e10551f19be1d0de30d23b3c39ecbaede9ab4",
   "blocker_manifest": {
     "historical_sha256_before_b2_section_absent_recheck": "ff57d78b77a378c7d4e1671797f7af727fc55d9bb182012054593d195a13a497",
     "historical_sha256_before_continuita_recheck_20261204": "eb7c6cf641ba58ead5d28727344eecb6065f6fe560d275325b040948f8d65bff",
@@ -115,8 +115,8 @@
     "historical_sha256_before_terminal_blocked_confirm_20261204": "96e68007e1a8eff6cf92c8f44c98c474a5d13af55821a66203aa7514ec93a2de",
     "historical_sha256_before_terminal_blocked_confirm_20261206": "16eda2f80fcf7c89f007df11ce6debeb60f5a6c07ea6139c12e1f78c7e2684d2",
     "path": "reports/development/EXECUTION_STATE.json",
-    "sha256": "566e20edaaadb2e6e4aab08665f0cb6a9944f68f4f3683749f2d284009a51dd1",
-    "sha256_before_gate_insertion": "9bbe42afe78b0af9a0317c149fa8767a88a6bc51f75237ec1ce60a91620a3d15"
+    "sha256": "334f69a7b7d3aa54fe495044dacda09a242fc87efa01e05dfb4bf5c812b777f9",
+    "sha256_before_gate_insertion": "e0492f1d92d46e4139c253001eb8412af51df85ef734ef1f02af7ee1289d9b88"
   },
   "blocking_tasks": [],
   "claims": {
@@ -366,10 +366,10 @@
       "summary": "Chiusa senza opzione adottata. Disposition 8cc0ffc86d5dfba4cc8324ac97c5077fda99542b, sha256 a4e98ba7b99d007f7cc0bc9f0864f80f9d7ccd94ed6bda0929c1eaa42c39f98b. Pubblicazione 18e915b298a6006c589e9241c8891c3b1c9c1ecd, sha256 8ae392b7461f56039c21c8b5dc70e01a1fb2cd803e674d61b3c045485c712ed3, senza pull request. Nessuna opzione applicata. S non e emendato."
     },
     {
-      "blocked_scope": "P2, P4 e il profilo delle ricevute dipendono dalla richiesta. P1 e P3 sono implementati e testati, in attesa di revisione. P5\u2013P15 sono eseguibili.",
-      "blocked_tasks": [
-        "OCOR-DEV-REM-0066"
-      ],
+      "adopted_options": [],
+      "blocked_scope": "Nessun blocco per A. Il quesito A passa a REM-0070, B all\u2019inventario dei pin di A, C al protocollo storico.",
+      "blocked_tasks": [],
+      "blocked_tasks_after_decision": [],
       "candidate_branch": "governed/ocor-dev-rem-0066-state-only-ci",
       "candidate_head_at_publication": "d87a4165bedb5649d7690099e0ae3a2abd80d2c3",
       "created_at": "2026-12-08T11:37:08Z",
@@ -381,7 +381,7 @@
         "sha256": "cef6585e1432af9e4e9279e76057e3dfd73d18b2a9ade29b3d42e9baef3e8c02"
       },
       "id": "OCOR-DEV-REM-0066-REVIEW-CONTRACT-CLOSURE",
-      "non_blocking": false,
+      "non_blocking": true,
       "options": [
         "A1",
         "A2",
@@ -390,15 +390,51 @@
         "C1",
         "C2"
       ],
+      "po_decision": "OCOR-DEV-REM-0066-REVIEW-CONTRACT-CLOSURE (2026-12-08)",
+      "po_decision_note": "decisa dal PO di persona; superata dalla scomposizione dell\u2019unit\u00e0",
+      "po_decision_ref": {
+        "branch": "governed/decision-request-ocor-dev-rem-0066-review-contract-closure",
+        "commit": "04ad968f5022f29c43f6c77a5dba0548f5c2b850",
+        "path": "reports/development/decision_requests/OCOR-DEV-REM-0066-REVIEW-CONTRACT-CLOSURE.md",
+        "sha256": "e8f7192be4d5dcd312f9cfdab8e943b6bbf56908d8498d9e5665f6906bb881d7"
+      },
+      "previous_status": "OPEN_PO_DECISION_REQUIRED",
       "question": "Quali forme del grafo, della riqualifica con supersessione e della verifica delle ricevute deve adottare la stessa unit\u00e0?",
       "recommendation": "A1, B1, C1",
-      "status": "OPEN_PO_DECISION_REQUIRED",
+      "status": "CLOSED_WITHOUT_ADOPTED_OPTION",
       "summary": "Tre quesiti collegati sul protocollo del prossimo qualificante.",
       "title": "Grafo delle teste, riqualifiche e ricevute della nuova assegnazione",
-      "updated_at": "2026-12-08T11:37:08Z"
+      "updated_at": "2026-12-08T14:06:42Z"
+    },
+    {
+      "blocked_scope": "Testo di preparazione del passo Classify pull request CI route e suo letterale nel guard. Il contratto pu\u00f2 essere preparato per gli ingressi indipendenti.",
+      "blocked_tasks": [
+        "OCOR-DEV-REM-0066"
+      ],
+      "candidate_branch": "governed/ocor-dev-rem-0066-fast-path",
+      "candidate_head_at_publication": "c85ebaed9b34176fb373737463c1adc517168bfc",
+      "created_at": "2026-12-08T14:06:42Z",
+      "decision_level": "NORMATIVE",
+      "evidence": {
+        "branch": "governed/decision-request-rem0066-workflow-preparation",
+        "commit": "37389f610107a6fe323cdaf1f92126a330da45ad",
+        "path": "reports/development/decision_requests/OCOR-DEV-REM-0066-WORKFLOW-PREPARATION.md",
+        "sha256": "549ad5b15da257410cb99199fada70dcea578ac43a9d7f5d73cd69c47a906547"
+      },
+      "id": "OCOR-DEV-REM-0066-WORKFLOW-PREPARATION",
+      "options": [
+        "1",
+        "2"
+      ],
+      "publication_implementer": "Codex gpt-6.2-astra (OpenAI), ultra",
+      "question": "Come pubblicare esplicitamente full se falliscono estrazione o rimozione e il canale finale \u00e8 disponibile?",
+      "recommendation": "1",
+      "status": "OPEN_PO_DECISION_REQUIRED",
+      "title": "Pubblicazione della route quando fallisce la preparazione del classificatore",
+      "updated_at": "2026-12-08T14:06:42Z"
     }
   ],
-  "direct_ready_disposition": "P1 corretto e provato. P3 e P5\u2013P15 eseguibili. P2, P4 e il profilo delle ricevute dipendono dalla richiesta OCOR-DEV-REM-0066-REVIEW-CONTRACT-CLOSURE.",
+  "direct_ready_disposition": "Chiusa l\u2019acquisizione Git del classificatore. Il sottoproblema 8 sul formato delle richieste \u00e8 eseguibile.",
   "direct_ready_tasks": [],
   "historical_background_activities_remaining_before_rem0066_cycle4_nogo": false,
   "historical_baseline_commit_before_continuita_recheck_20261204": "fae219d63a09109a7e8b2639cdc0c274487de34b",
@@ -4927,213 +4963,88 @@
   "historical_worktree_before_terminal_blocked_confirm_20261204": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-continuita-recheck-20261204",
   "historical_worktree_before_terminal_blocked_confirm_20261206": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-rem0066-redesign-plan-allowlist-20261206",
   "in_progress_unit": {
+    "assigned_cycle": 2,
     "blocked_on": null,
-    "branch": "governed/ocor-dev-rem-0066-state-only-ci",
-    "head": "f8147f1ae584c7377d69c3f456d92be7167c9ac4",
+    "branch": "governed/ocor-dev-rem-0066-fast-path",
+    "head": "31c1be0cece77f84338f2b2497e22c4c0bf2dc98",
     "historical_blocked_on_before_rem0066_redesign_option2_20261206": "OCOR-DEV-REM-0066-REDESIGN",
     "historical_head_before_rem0066_option2_cell_path_scans_20261206": "1b91a3429b037cec00c45fcead5bf898306454c8",
     "historical_head_before_rem0066_option2_green_migration_20261206": "a63c462c0d7a15294033bc3f96c178805dcdd583",
     "historical_head_before_rem0066_redesign_option2_20261206": "0425b40e57761b2af562f2da1ef9d44fa559009e",
     "id": "OCOR-DEV-REM-0066",
-    "note": "P2, P4 e il profilo delle ricevute dipendono dalla richiesta. P1 e P3 sono implementati e testati, in attesa di revisione. P5\u2013P15 sono eseguibili.",
-    "partial_block": "OCOR-DEV-REM-0066-REVIEW-CONTRACT-CLOSURE",
-    "phase": "REM0066_ASSIGNED_CYCLE1_FOURTH_REVIEW_P3_REPAIRED",
+    "note": "Chiusa l\u2019acquisizione Git del classificatore. Il sottoproblema 8 sul formato delle richieste \u00e8 eseguibile.",
+    "partial_block": null,
+    "phase": "REM0066_UNIT_A_CYCLE2_CLASSIFIER_GIT_ACQUISITION_GREEN",
     "repair_cycle_6": "CLOSED_BY_REM-0066-RITORNO-AL-PROGETTO (2026-12-05)",
-    "request_id": "OCOR-DEV-REM-0066-eff7500001d6-pre",
+    "request_id": null,
     "status": "IN_PROGRESS",
     "task_id": "OCOR-DEV-REM-0066"
   },
   "independent_reachable_tasks_after_excluding_blocked_roots": [],
   "local_controls": {
-    "aggregate_guards": {
-      "command": "Locked Python -m pytest on the seven report-guard modules read from ocor-validation-closure.yml at this head",
-      "junit_sha256": "7679c105d09ead21e22d9e896ce4aa26190fd36f6005b3a83351e59080189d9f",
-      "raw_sha256": "75b42b45fe7951d9a3f7054ebcd390be762f2359c610bada31985a2a97219572",
-      "skipped": 0,
-      "status": "PASS",
-      "subtests": 94,
-      "tests": 576
+    "bootstrap_command": "scripts/bootstrap_ci_environment.py --execute --timeout 600",
+    "bootstrap_ready": 11,
+    "checksums_passed": 8,
+    "current_heads": 75,
+    "drift_checked_inputs": 627,
+    "fuseki_tag_observations": [
+      "2026-12-08T19:08:30Z prima del bootstrap",
+      "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1",
+      "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1",
+      "2026-12-08T19:10:57Z post-teardown",
+      "sha256:0a6b8b73a3626e7e478234e87a9c90e0596f5880c37f18ebc5c87d4288d2dd01",
+      "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1",
+      "docker tag ocor/jena-fuseki:preserve-f5a11814 ocor/jena-fuseki:6.2.0",
+      "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1",
+      "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1"
+    ],
+    "initial_preflight": "NEEDS_BOOTSTRAP: checkout isolato senza venv. Collegato il venv bloccato del medesimo candidato e ripetuto il controllo.",
+    "logs_sha256": {
+      "bootstrap.log": "7b90c4bb59b5d09786231774d281afbba4c382a10cbd0c8615b3cb5d8be35279",
+      "checksums.log": "0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34",
+      "drift.json": "7fc6dc3febfcae6475ecf71201fed6e92edcba6083d458d6aacdc1a1bd370b3e",
+      "fuseki-tags.log": "88989521c34dc9c77cc25fc9ba613a3101659f5e23ccb9e9eb0e510c071d1a53",
+      "heads.json": "f98ea14038c1062a2f7f8dc9c6d1d53fdc73008f989f0ea6d015e48f1bdfe5e7",
+      "preflight-initial.json": "cd2b13332e48df2dde1ef00885dccf293dacd4d6d2a94c8ed6268e7c4d481e4b",
+      "preflight.json": "98fcf8a3846a925a2cbc58c237972442dd7546b9c33d42f257a931e43528f29f",
+      "teardown.log": "ad016c68db4b29d6fcb3b5ed48d61165937639f5a25ceaa6a6c05bdcc295fb3a",
+      "verify.log": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413"
     },
-    "cell_scan": {
-      "cells": 444,
-      "collected": 1030,
-      "command": [
-        "ocor-runtime/.venv/bin/python",
-        "/home/luca/.ocor-codex/rem-0063/cycle9/cell_scan_cycle9.py",
-        "reports/assurance/OCOR-DEV-REM-0063-RCCAD/OCOR-DEV-REM-0063.json",
-        "66c14f60e440f287a88c5e01a0ab30259e303a26",
-        "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem-0063"
-      ],
-      "counts": {
-        "FIXED": 78,
-        "N/A": 216,
-        "PASS": 150
-      },
-      "errors": 0,
-      "head": "66c14f60e440f287a88c5e01a0ab30259e303a26",
-      "rows": 74,
-      "scope": "Completeness of the unchanged historical production table only; no phase-B production audit or FIXED claim.",
-      "section": "SELF-CHECK-CELL-SCAN (2026-11-09)",
-      "sha256": "61fbe99cd98f7f0db8a66fb8cf30fdd8b6cda81dd71c6f77c1d6a42c47fe563a",
-      "status": "PASS_COMPLETENESS_ONLY",
-      "tests_cited": 106
+    "teardown": {
+      "containers": [],
+      "networks": [],
+      "volumes": []
     },
-    "execution_input_check": {
-      "artifacts": 5,
-      "command": [
-        "ocor-runtime/.venv/bin/python",
-        "scripts/check_execution_commit_inputs.py",
-        "--execution-commit",
-        "66c14f60e440f287a88c5e01a0ab30259e303a26",
-        "--record",
-        "reports/assurance/OCOR-DEV-REM-0063-RCCAD/OCOR-DEV-REM-0063.json"
-      ],
-      "head": "66c14f60e440f287a88c5e01a0ab30259e303a26",
-      "inputs": 17,
-      "section": "AUTOCONTROLLO-DIGEST-COMMIT (2026-11-11)",
-      "sha256": "9902994ad933305983a0a73ebbfd046aa123a6de7ff1a7c518f16f51fb54b748",
-      "status": "PASS"
-    },
-    "existing_evidence_drift": {
-      "sha256": "5c5e08181a50370d7f004a509ed546069e831f29b7859efeb155abf8ee23bbed",
-      "status": "PASS",
-      "summary": "75 tasks, 241 inputs, zero drift"
-    },
-    "external_artifact_check": {
-      "artifacts": {
-        "/home/luca/.ocor-codex/rem-0063/cycle10-contract-final/matrix.raw.log": "49981b6479ff1be674a7a63746641cb29abf6f2a9d7304e94934ed1b873586b1",
-        "/home/luca/.ocor-codex/rem-0063/cycle10-contract-final/matrix.xml": "10176c29da9026a4de3928e21e0dda1efb0df2ea51c5254eb1752dbb68d26f9b",
-        "/home/luca/.ocor-codex/rem-0063/cycle10-contract-final/question-probes.json": "9b65ff2a0492f2f2ac5226f71409e57f80c5870fbf004a83272d1b9e2a2a5a55",
-        "/home/luca/.ocor-codex/rem-0063/cycle10-contract-final/red-family-counts.json": "788f74bf111bbd2a7cf290dad6d20996faf51e140a91833097894d3892e8647f"
-      },
-      "checked_external_artifacts": 4,
-      "command": "Mechanical sha256 comparison of each recorded current RED/JUnit/family-count/probe artefact with its preserved file.",
-      "errors": [],
-      "execution_commit": "66c14f60e440f287a88c5e01a0ab30259e303a26",
-      "output_sha256": "969a3a556d95651793908a63b86f670109c3d77c7ae9a8f95d0217240755f2d2",
-      "status": "PASS"
-    },
-    "full_pre_campaign_gate": "NOT_EXECUTED_PHASE_A_RED; the recorded rapid subset is not declared a complete qualification gate",
-    "language": {
-      "sha256": "ca6cb78dcbe21415365ecd6578a2eb0bf3d22bdcd7ddbae94e31fe19f67cd29d",
-      "status": "PASS"
-    },
-    "mypy": {
-      "sha256": "aa3f3fffc890fbcbb1d545ae3b1643de0f1d19181264830ef57f9f7f6e5a2ce4",
-      "status": "PASS",
-      "summary": "155 source files"
-    },
-    "normative_checksums": {
-      "sha256": "0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34",
-      "status": "PASS",
-      "summary": "8/8"
-    },
-    "pinned_toolchain_preflight": {
-      "sha256": "d4a1f948b8175ab49e30de084defa75c78c82a19f1cfc3800c8c280a6305aa62",
-      "status": "PASS"
-    },
-    "presentation_check": {
-      "command": [
-        "git",
-        "diff",
-        "--check",
-        "4b277f76b743466f6f96245b5666d536d14a6a94..HEAD"
-      ],
-      "exception_decision": "REM-0063-PINNED-FIXTURE-DIFF-CHECK (2026-11-16), option 1",
-      "exit_code": 2,
-      "head": "66c14f60e440f287a88c5e01a0ab30259e303a26",
-      "scope": "Sole diagnostic is the byte-pinned fixture final blank line; all paths retained in the command.",
-      "sha256": "672486ad1e421b2e90cb5d7173d3c3432ffda0d7d17f919b08b13bd03d3f891c",
-      "status": "NOT_GREEN_EXCEPTION_RECORDED"
-    },
-    "rccad": {
-      "sha256": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
-      "status": "PASS_LOCAL_PRECHECK"
-    },
-    "role_coherence_scan": {
-      "assigned_verifier": {
-        "agent": "Claude Code",
-        "assignment": "VERIFIER-CLAUDE-REM0063 (2026-11-16)",
-        "effort": "max",
-        "independence_limits": "Same provider as the assigned preventive reviewer (claude-fable-5-2), different model; expressly authorised by the Product Owner. No Anthropic implementation. No fallback if this assigned model is unavailable.",
-        "model": "claude-opus-5-5",
-        "provider": "Anthropic",
-        "status": "NOT_REQUESTED_PHASE_A"
-      },
-      "command": [
-        "ocor-runtime/.venv/bin/python",
-        "/home/luca/.ocor-codex/rem-0063/cycle10-contract-final/scan_roles.py"
-      ],
-      "compared_fields": 43,
-      "errors": [],
-      "excluded_verifier_providers": [
-        "DeepSeek",
-        "OpenAI",
-        "xAI"
-      ],
-      "head": "66c14f60e440f287a88c5e01a0ab30259e303a26",
-      "implementer_providers": [
-        "DeepSeek",
-        "OpenAI",
-        "xAI"
-      ],
-      "phase": "A_COMPLETE_CONTRACT_ONLY",
-      "production_review_not_performed": true,
-      "section": "RECORD-ROLES-COHERENCE-SCAN (2026-11-09)",
-      "sha256": "6c9760312f1cc2823be6be3c538e23dd3324520a70861c2d9f35295cfea8f4c5",
-      "status": "PASS"
-    },
-    "ruff": {
-      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
-      "status": "PASS"
-    },
-    "scope_plan_phase_A": {
-      "base": "f485dc964e47bde83842ecd5ba2627d8342612f9",
-      "counts": {
-        "NOT_EXECUTED": 2,
-        "PASS": 37
-      },
-      "generated_outputs": "Preserved as generated-planning-output.patch and restored; no planning output committed.",
-      "sha256": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
-      "status": "PASS"
-    },
-    "verify_harness": {
-      "sha256": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413",
-      "status": "PASS",
-      "summary": "14 PASS, 0 FAIL, 0 NOT_EXECUTED"
-    }
+    "toolchain": "PASS",
+    "verify_passed": 14
   },
-  "minimal_unblock_action": "Proseguire P5. Per P2, P4 e ricevute rileggere la disposition della richiesta.",
-  "next_executable_action": "Riprendere OCOR-DEV-REM-0066 da f8147f1ae584c7377d69c3f456d92be7167c9ac4 sul branch governed/ocor-dev-rem-0066-state-only-ci. Per P5 scrivere il RED su un raw del gate con steps_failed positivo o errors non vuoto, poi verificare il rifiuto previsto e il positivo coerente sullo stesso ingresso. Rileggere la disposition di OCOR-DEV-REM-0066-REVIEW-CONTRACT-CLOSURE se pubblicata prima di intervenire su P2, P4 o ricevute.",
-  "next_task": "OCOR-DEV-REM-0066 P5",
-  "open_decision_request": "OCOR-DEV-REM-0066-REVIEW-CONTRACT-CLOSURE",
-  "phase": "REM0066_ASSIGNED_CYCLE1_FOURTH_REVIEW_P3_REPAIRED",
+  "minimal_unblock_action": "Da 31c1be0cece77f84338f2b2497e22c4c0bf2dc98 sul branch governed/ocor-dev-rem-0066-fast-path, eseguire il sottoproblema 8. Misurare il RED del formato sui byte delle richieste, con il caso positivo nel fence. Verificare il conteggio con il grep del PO sugli stessi file generati, le intestazioni esatte e i contatori per famiglia. Lasciare l\u2019acquisizione del diff della CLI al sottoproblema 9.",
+  "next_executable_action": "Da 31c1be0cece77f84338f2b2497e22c4c0bf2dc98 sul branch governed/ocor-dev-rem-0066-fast-path, eseguire il sottoproblema 8. Misurare il RED del formato sui byte delle richieste, con il caso positivo nel fence. Verificare il conteggio con il grep del PO sugli stessi file generati, le intestazioni esatte e i contatori per famiglia. Lasciare l\u2019acquisizione del diff della CLI al sottoproblema 9.",
+  "next_task": "OCOR-DEV-REM-0066 formato delle richieste sui byte del file",
+  "open_decision_request": null,
+  "phase": "REM0066_UNIT_A_CYCLE2_CLASSIFIER_GIT_ACQUISITION_GREEN",
   "preamble_recheck": {
-    "bytes": 782889,
-    "checked_request": "OCOR-DEV-REM-0066-ROUTE-ANSWER-CHECK",
-    "identical_to": null,
-    "last_section": "## OCOR-DEV-REM-0066-ROUTE-ANSWER-CHECK (2026-12-07) \u2014 decisione del PO, su delega completa",
-    "newlines": 4608,
-    "observed_at": "2026-12-07T09:01:58Z",
-    "option_applied": "1",
+    "bytes": 804658,
+    "checked_request": "OCOR-DEV-REM-0066-WORKFLOW-PREPARATION",
+    "last_section": "OCOR-DEV-REM-0066-WORKFLOW-PREPARATION (2026-12-08) \u2014 decisione del PO, su delega completa",
+    "observed_at": "2026-12-08T16:06:26Z",
+    "option_applied": "2",
     "path": "/home/luca/.ocor-codex/openhands_preamble.md",
     "result": "SECTION_PRESENT",
-    "section_sought": "## OCOR-DEV-REM-0066-ROUTE-ANSWER-CHECK (",
-    "sections": 302,
-    "sha256": "33a0b3392376dfd717f61f122daca606ea5208734c5b04a2923d617c2bb248c8"
+    "sha256": "b5836d2cc675d7032f491cb64618daa756b7c43489dd1fb4de474452e54fff8b"
   },
   "previous_report": {
-    "commit": "e8d697f99119829cd4b895e438fcb73764b5fc46",
+    "commit": "076a39744d7365dbe399cdb3c1bae48d013a2d10",
     "path": "reports/development/TERMINAL_BLOCKED_REPORT.json",
-    "sha256": "016ae989977d0db75aad4fb8696944fa03cabfe4b8cf0785b76d661013249805"
+    "sha256": "b2cff15d80521be435d9256a43e5098209be0ac3c8ef1c6cec89b99a696acf46"
   },
   "previous_status": "TERMINAL_BLOCKED",
-  "reason": "P2, P4 e il profilo delle ricevute dipendono dalla richiesta. P1 e P3 sono implementati e testati, in attesa di revisione. P5\u2013P15 sono eseguibili.",
-  "recorded_at": "2026-12-08T12:40:37Z",
+  "reason": "Chiusa l\u2019acquisizione Git del classificatore. Il sottoproblema 8 sul formato delle richieste \u00e8 eseguibile.",
+  "recorded_at": "2026-12-08T19:14:59Z",
   "remaining_backlog_tasks": 9,
   "resolution": "NOT_TERMINAL",
   "schema_version": "1.0",
-  "session_resources_created": "Nessun container, volume o rete lasciati. Il gate pre-campagna ha eseguito lo smontaggio dello stack ocor-bootstrap e ne ha verificato l'assenza. Suite completa NOT_EXECUTED. Worktree staccati di misura fuori dal repository, rimossi a fine iterazione.",
+  "session_resources_created": "Teardown del bootstrap CI verificato con inventario residui vuoto.",
   "status": "NOT_TERMINAL",
   "suspended_by_programme": [
     "OCOR-DEV-0060",
@@ -5147,7 +5058,7 @@
     "OCOR-DEV-0069"
   ],
   "terminal_state": "NOT_TERMINAL",
-  "updated_at": "2026-12-08T12:40:37Z",
+  "updated_at": "2026-12-08T19:14:59Z",
   "verify_request_id": null,
-  "worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-rem0066-cycle1-p3-20261208"
+  "worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path"
 }
