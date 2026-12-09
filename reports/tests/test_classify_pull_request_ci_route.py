@@ -1605,6 +1605,10 @@ def run_classify_body(body, repo, *, base, head, runner_temp, github_output, too
     if drop_output:
         env.pop("GITHUB_OUTPUT", None)
     else:
+        destination = Path(github_output)
+        if destination.is_file():
+            # The adopted shell appends. Each call measures one publication.
+            destination.write_bytes(b"")
         env["GITHUB_OUTPUT"] = str(github_output)
     if tool_path is not None:
         env["PATH"] = tool_path
