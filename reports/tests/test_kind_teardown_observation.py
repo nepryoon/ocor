@@ -1579,7 +1579,7 @@ REM0066_WORKFLOWS = (
 # that adds the probe branch to the pull_request triggers of the three workflows and the
 # matching line of this guard. The next line is that line: None here, the name of the probe
 # branch on the probe base. No other line of this file changes there.
-REM0066_PROBE_BRANCH = None
+REM0066_PROBE_BRANCH = 'governed/rem0066-ci-probe-a2-base-6f04dded52b1'
 REM0066_PROBE_NAME = re.compile(r'governed/rem0066-ci-probe-[0-9a-z-]+')
 REM0066_PULL_REQUEST_TRIGGER = '  pull_request:\n    branches:\n      - main\n'
 
