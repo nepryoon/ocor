@@ -4,13 +4,16 @@
 The head is the pull-request commit SHA, never the literal HEAD. A synthetic
 merge checkout hides the pull-request tree, so format and scope name that SHA.
 The command list is fixed in this module. A programme outside the repository
-is not run. Schema acceptance and JSON restore of the five import-exit
-programmes are the next subproblem and are not exit-code gates here.
+is not run. After the gates exit 0, the five import-exit programmes run. The
+schema programme is accepted only by its known report. The four v12 programmes
+are accepted only when they exit 0. The five JSON files they rewrite are
+restored after success and after every failure.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -26,8 +29,8 @@ RUNTIME_EVIDENCE = (
     ("OCOR-DEV-0072", "reports/evidence/G2/MANIFEST.json"),
     ("OCOR-DEV-0082", "reports/evidence/G2/MANIFEST.json"),
 )
-# Pytest ignores these programmes. Running them, and accepting the known
-# schema report, is the next subproblem; their historical exit is not a gate.
+# Pytest ignores these programmes. They run after the gates. The schema
+# programme is accepted by its known report, not by its historical exit 1.
 SCRIPT_PATHS = (
     "reports/tests/test_schema_conformance.py",
     "reports/tests/test_v12_approval_readiness.py",
@@ -35,6 +38,20 @@ SCRIPT_PATHS = (
     "reports/tests/test_v12_release_gate.py",
     "reports/tests/test_v12_semantics.py",
 )
+TRACKED_JSON = (
+    "reports/tests/conformance_results.json",
+    "reports/tests/v12_approval_readiness_results.json",
+    "reports/tests/v12_conformance_results.json",
+    "reports/tests/v12_release_gate_results.json",
+    "reports/tests/v12_semantic_results.json",
+)
+KNOWN_SCHEMA_TOTAL = "TOTAL 98 PASS 97 FAIL 1"
+KNOWN_SCHEMA_FAIL = (
+    "FAIL urn:ocor:schema:action-type-contract:1.0 \u2014 negativo semantico: "
+    "CANONICAL_COMMIT R1 senza Human Gate [ACCEPT]"
+)
+KNOWN_SCHEMA_RESULTS = "RESULTS reports/tests/conformance_results.json"
+CANONICAL_SCHEMA_SHA256 = "cadf3a414a3833681f45f7bd9007a9be05dc252de470af7e1de1a484e7c5a936"
 BASE_REF_PATTERN = re.compile(r"^(?:[0-9a-f]{40}|origin/main)$")
 BRANCH_PATTERN = re.compile(
     r"^(?:task/OCOR-DEV-[0-9]{4}-[a-z0-9][a-z0-9-]*|"
@@ -137,6 +154,140 @@ def _subprocess_runner(command: list[str]) -> int:
     except (OSError, ValueError, subprocess.SubprocessError):
         return 1
     return int(completed.returncode)
+
+
+def schema_report_accepted(stdout: str) -> bool:
+    """Accept only the measured schema report, not another text with its totals.
+
+    A line ends at a line feed. A missing final line feed, a carriage return,
+    a NUL, an empty line or any other line is not the known report. The report
+    has ninety-seven unique PASS lines, the one known FAIL line, the known
+    total and the known results path. Its UTF-8 bytes are the measured report.
+    The schema process status is not an acceptance signal.
+    """
+    if not isinstance(stdout, str) or "\x00" in stdout or "\r" in stdout:
+        return False
+    if not stdout.endswith("\n"):
+        return False
+    lines = stdout[:-1].split("\n")
+    if any(line == "" for line in lines):
+        return False
+    passes = [line for line in lines if line.startswith("PASS ")]
+    fails = [line for line in lines if line.startswith("FAIL")]
+    totals = [line for line in lines if line == KNOWN_SCHEMA_TOTAL]
+    results = [line for line in lines if line == KNOWN_SCHEMA_RESULTS]
+    classified = len(passes) + len(fails) + len(totals) + len(results)
+    if classified != len(lines):
+        return False
+    if len(passes) != 97 or len(set(passes)) != 97:
+        return False
+    if fails != [KNOWN_SCHEMA_FAIL]:
+        return False
+    if totals != [KNOWN_SCHEMA_TOTAL] or results != [KNOWN_SCHEMA_RESULTS]:
+        return False
+    digest = hashlib.sha256(stdout.encode("utf-8")).hexdigest()
+    return digest == CANONICAL_SCHEMA_SHA256
+
+
+def snapshot_tracked_json(root: Path | None = None) -> dict[str, bytes]:
+    """Read the bytes of the JSON files the import-exit scripts rewrite."""
+    base = Path.cwd() if root is None else root
+    return {relative: (base / relative).read_bytes() for relative in TRACKED_JSON}
+
+
+def restore_tracked_json(photos: dict[str, bytes], root: Path | None = None) -> bool:
+    """Write the photographed bytes back and read them again.
+
+    The keys are the five tracked JSON paths, in that order, and every value
+    is bytes. A write that does not read back as the same bytes has failed.
+    """
+    if tuple(photos) != TRACKED_JSON:
+        return False
+    if any(not isinstance(payload, bytes) for payload in photos.values()):
+        return False
+    base = Path.cwd() if root is None else root
+    try:
+        for relative, payload in photos.items():
+            (base / relative).write_bytes(payload)
+        for relative, payload in photos.items():
+            if (base / relative).read_bytes() != payload:
+                return False
+    except OSError:
+        return False
+    return True
+
+
+def _stdout_text(completed: subprocess.CompletedProcess[bytes]) -> str | None:
+    payload = completed.stdout
+    if isinstance(payload, str):
+        return payload
+    if not isinstance(payload, (bytes, bytearray)):
+        return None
+    try:
+        return bytes(payload).decode("utf-8")
+    except UnicodeDecodeError:
+        return None
+
+
+def _capturing_runner(command: list[str]) -> subprocess.CompletedProcess[bytes]:
+    """Run one import-exit programme and copy its output to this process."""
+    completed = subprocess.run(
+        command,
+        check=False,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    )
+    if isinstance(completed.stdout, bytes) and completed.stdout:
+        sys.stdout.buffer.write(completed.stdout)
+        sys.stdout.buffer.flush()
+    if isinstance(completed.stderr, bytes) and completed.stderr:
+        sys.stderr.buffer.write(completed.stderr)
+        sys.stderr.buffer.flush()
+    return completed
+
+
+def run_tracked_scripts(
+    python: str,
+    runner: Callable[[list[str]], subprocess.CompletedProcess[bytes]],
+    snapshot: Callable[[], dict[str, bytes]],
+    restore: Callable[[dict[str, bytes]], bool],
+) -> int:
+    """Run the five import-exit scripts and restore the JSON they rewrite.
+
+    The gates must already have exited 0. The schema script is accepted only
+    by its known report. Each v12 script is accepted only when it exits 0.
+    The photographed JSON is restored on every path, including a script that
+    does not start. A failed restore after success is exit 1. A failed restore
+    after a script failure keeps that script's status.
+    """
+    try:
+        photos = snapshot()
+    except OSError:
+        return 1
+    code = 0
+    try:
+        try:
+            completed = runner([python, SCRIPT_PATHS[0]])
+            stdout = _stdout_text(completed)
+            if stdout is None or not schema_report_accepted(stdout):
+                code = 1
+            else:
+                for path in SCRIPT_PATHS[1:]:
+                    completed = runner([python, path])
+                    status = int(completed.returncode)
+                    if status != 0:
+                        code = status
+                        break
+        except (OSError, ValueError, subprocess.SubprocessError):
+            code = 1
+    finally:
+        try:
+            restored = bool(restore(photos))
+        except OSError:
+            restored = False
+    if not restored:
+        return 1 if code == 0 else code
+    return code
 
 
 def _git_result(args: Sequence[str]) -> tuple[int, bytes] | None:
@@ -289,9 +440,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     resolved = resolve_pr_head(base_ref, head, event)
     if resolved is None:
         return 1
-    return execute_commands(
+    code = execute_commands(
         gate_commands(python, base_ref, branch, resolved),
         _subprocess_runner,
+    )
+    if code != 0:
+        return code
+    return run_tracked_scripts(
+        python,
+        _capturing_runner,
+        snapshot_tracked_json,
+        restore_tracked_json,
     )
 
 

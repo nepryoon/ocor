@@ -2047,9 +2047,9 @@ def test_five_ignores_partition_live_stack_from_the_reports_collection():
 
 
 # Subproblem 14. The runner binds recorded repository gates to the pull-request
-# head. The five import-exit programmes stay out of this command list: their
-# schema report and JSON restore are the next subproblem, and the schema
-# script's historical failure is not an exit-code failure.
+# head. The five import-exit programmes stay out of this command list. They run
+# afterwards: the schema report is accepted as text, the JSON they rewrite is
+# restored, and the schema script's historical failure is not a gate failure.
 RUNNER = Path(__file__).resolve().parents[2] / "scripts/run_state_only_ci_path.py"
 RUNNER_BRANCH = "governed/rem0066-runner"
 SHA_A = "a" * 40
@@ -2232,7 +2232,7 @@ def invoke_runner(monkeypatch, repo, args, run):
     return load_runner().main(args)
 
 
-def patched_run(real_format=False, plan_code=None, start_error=False):
+def patched_run(real_format=False, plan_code=None, start_error=False, schema_stdout=None):
     real = subprocess.run
     seen = []
 
@@ -2247,6 +2247,11 @@ def patched_run(real_format=False, plan_code=None, start_error=False):
             return real(command, **kwargs)
         if plan_code is not None and "scripts/validate_ocor_development_plan.py" in argv:
             return subprocess.CompletedProcess(command, plan_code)
+        script = next((path for path in IMPORT_EXIT_IGNORES if path in argv), None)
+        if script is not None and schema_stdout is not None:
+            if script == IMPORT_EXIT_IGNORES[0]:
+                return subprocess.CompletedProcess(command, 1, stdout=schema_stdout)
+            return subprocess.CompletedProcess(command, 0, stdout=b"")
         return subprocess.CompletedProcess(command, 0)
 
     return seen, run
@@ -2384,9 +2389,12 @@ def test_a_command_that_does_not_start_is_a_failed_gate(tmp_path, monkeypatch):
 
 def test_event_file_supplies_the_pr_head(tmp_path, monkeypatch):
     repo, base = repo_with_format(tmp_path)
+    payloads = plant_tracked_json(repo)
     event = tmp_path / "event.json"
     event.write_text(json.dumps({"pull_request": {"base": {"sha": base}, "head": {"sha": base}}}), encoding="utf-8")
-    seen, run = patched_run(real_format=True, plan_code=0)
+    seen, run = patched_run(
+        real_format=True, plan_code=0, schema_stdout=canonical_schema_report(),
+    )
     code = invoke_runner(
         monkeypatch, repo,
         ["--base-ref", base, "--branch", RUNNER_BRANCH, "--event", str(event), "--python", sys.executable],
@@ -2396,6 +2404,8 @@ def test_event_file_supplies_the_pr_head(tmp_path, monkeypatch):
     format_command = next(command for command in seen if mentions(command, "validate_decision_request_format.py"))
     assert format_command[format_command.index("--head") + 1] == base
     assert "HEAD" not in format_command
+    assert [command[1] for command in script_commands(seen)] == list(IMPORT_EXIT_IGNORES)
+    assert tracked_bytes(repo) == payloads
 
 
 # Subproblem 15. The five import-exit programmes run after the recorded gates.
