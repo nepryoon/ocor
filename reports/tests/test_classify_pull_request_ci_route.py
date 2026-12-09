@@ -2044,3 +2044,347 @@ def test_five_ignores_partition_live_stack_from_the_reports_collection():
     for path in IMPORT_EXIT_IGNORES:
         assert (root / path).is_file()
         assert not any(node.startswith(path + "::") for node in full)
+
+
+# Subproblem 14. The runner binds recorded repository gates to the pull-request
+# head. The five import-exit programmes stay out of this command list: their
+# schema report and JSON restore are the next subproblem, and the schema
+# script's historical failure is not an exit-code failure.
+RUNNER = Path(__file__).resolve().parents[2] / "scripts/run_state_only_ci_path.py"
+RUNNER_BRANCH = "governed/rem0066-runner"
+SHA_A = "a" * 40
+SHA_B = "b" * 40
+
+
+def load_runner():
+    spec = importlib.util.spec_from_file_location("state_only_ci_path", RUNNER)
+    if spec is None or spec.loader is None:
+        raise AssertionError(f"missing runner module: {RUNNER}")
+    module = importlib.util.module_from_spec(spec)
+    try:
+        spec.loader.exec_module(module)
+    except FileNotFoundError as error:
+        raise AssertionError(f"missing runner module: {RUNNER}") from error
+    return module
+
+
+def recorded_gate_commands():
+    state = json.loads((Path(__file__).resolve().parents[2] / "reports/development/EXECUTION_STATE.json").read_bytes())
+    return [list(entry["command"]) for entry in state["state_sync_local_gates"]["commands"]]
+
+
+def repository_script(command):
+    script = None
+    outside = False
+    for token in command:
+        if token.startswith("scripts/") and token.endswith(".py"):
+            script = token
+        elif token.startswith("/") and token.endswith(".py"):
+            outside = True
+    if outside and script is None:
+        return "OUTSIDE"
+    return script
+
+
+def expected_runner_commands(python, base, head, branch, recorded):
+    """Oracle for the fast-path argv, built from the recorded gates.
+
+    Interpreter, base and branch may change. The scope path list becomes the
+    pull-request diff. A programme outside the repository is dropped. The
+    format check is inserted before the plan and names the pull-request head.
+    """
+    by_script = {}
+    tools = []
+    outside = []
+    for command in recorded:
+        kind = repository_script(command)
+        if kind == "OUTSIDE":
+            outside.append(command)
+            continue
+        if kind is None:
+            tools.append(command)
+            continue
+        by_script.setdefault(kind, []).append(command)
+    assert len(outside) == 1
+
+    def adapted(script):
+        command = by_script[script].pop(0)
+        if script == "scripts/validate_ocor_change_scope.py":
+            assert "--path" in command
+            return [python, script, "--base", base, "--head", head, "--branch", branch]
+        expected = [python]
+        index = 1
+        while index < len(command):
+            token = command[index]
+            if token == "--base-ref" and command[index + 1] == "origin/main":
+                expected.extend(["--base-ref", base])
+                index += 2
+                continue
+            expected.append(token)
+            index += 1
+        return expected
+
+    def tool(name):
+        for command in tools:
+            if name == "sha256sum" and command[0] == "sha256sum":
+                return list(command)
+            if name == "ruff" and Path(command[0]).name == "ruff":
+                return ["ruff", *command[1:]]
+            if name == "mypy" and command[1:3] == ["-m", "mypy"]:
+                return [python, "-m", "mypy"]
+        raise AssertionError(name)
+
+    commands = [
+        adapted("scripts/validate_evidence_input_drift.py"),
+        adapted("scripts/validate_current_evidence_head.py"),
+        adapted("scripts/verify.py"),
+        tool("sha256sum"),
+        adapted("scripts/validate_language_policy.py"),
+        tool("mypy"),
+        [python, "scripts/validate_decision_request_format.py", "--base", base, "--head", head],
+        adapted("scripts/validate_ocor_development_plan.py"),
+        adapted("scripts/validate_rccad.py"),
+        tool("ruff"),
+        adapted("scripts/validate_ocor_change_scope.py"),
+        *[
+            adapted("scripts/validate_runtime_evidence.py")
+            for _ in range(5)
+        ],
+    ]
+    # adapted() pops one runtime command per call, in recorded order.
+    commands.append(
+        [
+            python, "-m", "pytest", "reports/tests", "-m", "not requires_live_stack",
+            *[f"--ignore={path}" for path in IMPORT_EXIT_IGNORES], "-q",
+        ]
+    )
+    assert by_script == {script: [] for script in by_script}
+    return commands, outside[0]
+
+
+def test_recorded_gates_keep_their_flags_and_the_pr_head():
+    module = load_runner()
+    recorded = recorded_gate_commands()
+    expected, outside = expected_runner_commands("/opt/venv/bin/python", SHA_A, SHA_B, RUNNER_BRANCH, recorded)
+    commands = module.gate_commands("/opt/venv/bin/python", SHA_A, RUNNER_BRANCH, SHA_B)
+    assert commands == expected
+    assert len(commands) == len({tuple(command) for command in commands})
+    format_at = next(index for index, command in enumerate(commands) if "validate_decision_request_format.py" in command)
+    plan_at = next(index for index, command in enumerate(commands) if "validate_ocor_development_plan.py" in command)
+    assert format_at < plan_at
+    assert all("HEAD" not in command for command in commands)
+    assert all(token != "HEAD" for command in commands for token in command)
+    outside_path = next(token for token in outside if token.startswith("/") and token.endswith(".py"))
+    assert all(outside_path not in command for command in commands)
+    for path in IMPORT_EXIT_IGNORES:
+        assert [command for command in commands if path in command] == []
+        assert sum(token == f"--ignore={path}" for command in commands for token in command) == 1
+
+
+def test_gate_commands_do_not_read_execution_state(monkeypatch):
+    module = load_runner()
+
+    def boom(*_args, **_kwargs):
+        raise AssertionError("the runner read a file to build its command list")
+
+    monkeypatch.setattr(Path, "read_bytes", boom)
+    monkeypatch.setattr(Path, "read_text", boom)
+    commands = module.gate_commands("/opt/venv/bin/python", SHA_A, RUNNER_BRANCH, SHA_B)
+    assert any("validate_decision_request_format.py" in command for command in commands)
+
+
+def test_execute_commands_stops_at_the_first_failure():
+    module = load_runner()
+    seen = []
+
+    def runner(command):
+        seen.append(list(command))
+        return 7 if len(seen) == 2 else 0
+
+    assert module.execute_commands([["one"], ["two"], ["three"]], runner) == 7
+    assert seen == [["one"], ["two"]]
+
+
+def repo_with_format(tmp_path):
+    root = tmp_path / "repo"
+    root.mkdir()
+    git(root, "init", "--quiet")
+    git(root, "config", "core.filemode", "true")
+    source = Path(__file__).resolve().parents[2] / "scripts/validate_decision_request_format.py"
+    write_file(root, "scripts/validate_decision_request_format.py", source.read_bytes())
+    git(root, "add", "-A")
+    base = commit(root, "base")
+    return root, base
+
+
+def invoke_runner(monkeypatch, repo, args, run):
+    monkeypatch.delenv("GITHUB_EVENT_PATH", raising=False)
+    monkeypatch.setattr(subprocess, "run", run)
+    monkeypatch.chdir(repo)
+    return load_runner().main(args)
+
+
+def patched_run(real_format=False, plan_code=None, start_error=False):
+    real = subprocess.run
+    seen = []
+
+    def run(command, **kwargs):
+        argv = [str(part) for part in command]
+        if argv and argv[0] == "git":
+            return real(command, **kwargs)
+        seen.append(argv)
+        if start_error:
+            raise FileNotFoundError(argv[0] if argv else "command")
+        if real_format and "scripts/validate_decision_request_format.py" in argv:
+            return real(command, **kwargs)
+        if plan_code is not None and "scripts/validate_ocor_development_plan.py" in argv:
+            return subprocess.CompletedProcess(command, plan_code)
+        return subprocess.CompletedProcess(command, 0)
+
+    return seen, run
+
+
+def test_a_missing_pr_head_runs_nothing(tmp_path, monkeypatch):
+    repo, base = repo_with_format(tmp_path)
+    seen, run = patched_run()
+    code = invoke_runner(
+        monkeypatch, repo,
+        ["--base-ref", base, "--branch", RUNNER_BRANCH, "--python", sys.executable],
+        run,
+    )
+    assert code == 1
+    assert seen == []
+
+
+def test_head_literal_is_not_a_commit(tmp_path, monkeypatch):
+    repo, base = repo_with_format(tmp_path)
+    seen, run = patched_run()
+    code = invoke_runner(
+        monkeypatch, repo,
+        ["--base-ref", base, "--head", "HEAD", "--branch", RUNNER_BRANCH],
+        run,
+    )
+    assert code == 1
+    assert seen == []
+
+
+def test_main_rejects_an_unusable_branch(tmp_path, monkeypatch):
+    repo, base = repo_with_format(tmp_path)
+    seen, run = patched_run()
+    code = invoke_runner(
+        monkeypatch, repo,
+        ["--base-ref", base, "--head", base, "--branch", "main"],
+        run,
+    )
+    assert code == 1
+    assert seen == []
+
+
+def test_event_head_disagreement_runs_nothing(tmp_path, monkeypatch):
+    repo, base = repo_with_format(tmp_path)
+    event = tmp_path / "event.json"
+    event.write_text(json.dumps({"pull_request": {"base": {"sha": base}, "head": {"sha": base}}}), encoding="utf-8")
+    seen, run = patched_run()
+    code = invoke_runner(
+        monkeypatch, repo,
+        ["--base-ref", base, "--head", SHA_B, "--branch", RUNNER_BRANCH, "--event", str(event)],
+        run,
+    )
+    assert code == 1
+    assert seen == []
+
+
+def test_unrelated_checkout_is_not_the_pr_head(tmp_path, monkeypatch):
+    repo, base = repo_with_format(tmp_path)
+    write_file(repo, "reports/development/decision_requests/NEW.md", b"## Opzioni\n1. **Kept**\n")
+    git(repo, "add", "-A")
+    head = commit(repo, "head")
+    git(repo, "checkout", "--detach", "--quiet", base)
+    write_file(repo, "other.txt", b"other\n")
+    git(repo, "add", "-A")
+    commit(repo, "other")
+    seen, run = patched_run()
+    code = invoke_runner(
+        monkeypatch, repo,
+        ["--base-ref", base, "--head", head, "--branch", RUNNER_BRANCH],
+        run,
+    )
+    assert code == 1
+    assert git(repo, "rev-parse", "HEAD") != head
+    assert seen == []
+
+
+def test_format_on_the_pr_head_rejects_what_the_checkout_hides(tmp_path, monkeypatch):
+    repo, base = repo_with_format(tmp_path)
+    write_file(repo, "reports/development/decision_requests/NEW.md", b"## Opzioni\n2. **Late**\n")
+    git(repo, "add", "-A")
+    head = commit(repo, "head")
+    merge = git(repo, "commit-tree", f"{base}^{{tree}}", "-p", base, "-p", head, "-m", "merge")
+    git(repo, "checkout", "--detach", "--quiet", merge)
+    assert git(repo, "rev-parse", "HEAD") == merge
+    assert merge != head
+    hidden = subprocess.run(
+        [sys.executable, "scripts/validate_decision_request_format.py", "--base", base, "--head", merge],
+        cwd=repo, capture_output=True, timeout=30,
+    )
+    revealed = subprocess.run(
+        [sys.executable, "scripts/validate_decision_request_format.py", "--base", base, "--head", head],
+        cwd=repo, capture_output=True, timeout=30,
+    )
+    assert hidden.returncode == 0
+    assert revealed.returncode != 0
+    seen, run = patched_run(real_format=True)
+    code = invoke_runner(
+        monkeypatch, repo,
+        ["--base-ref", base, "--head", head, "--branch", RUNNER_BRANCH, "--python", sys.executable],
+        run,
+    )
+    assert code == revealed.returncode
+    assert seen[-1][1:] == [
+        "scripts/validate_decision_request_format.py", "--base", base, "--head", head,
+    ]
+    assert all("validate_ocor_development_plan.py" not in command for command in seen)
+
+
+def test_a_plan_rejection_remains_blocking_after_format(tmp_path, monkeypatch):
+    repo, base = repo_with_format(tmp_path)
+    seen, run = patched_run(real_format=True, plan_code=4)
+    code = invoke_runner(
+        monkeypatch, repo,
+        ["--base-ref", base, "--head", base, "--branch", RUNNER_BRANCH, "--python", sys.executable],
+        run,
+    )
+    assert code == 4
+    format_at = next(index for index, command in enumerate(seen) if "validate_decision_request_format.py" in command)
+    plan_at = next(index for index, command in enumerate(seen) if "validate_ocor_development_plan.py" in command)
+    assert format_at < plan_at
+    assert seen[plan_at][seen[plan_at].index("--base-ref") + 1] == base
+    assert seen[plan_at + 1:] == []
+
+
+def test_a_command_that_does_not_start_is_a_failed_gate(tmp_path, monkeypatch):
+    repo, base = repo_with_format(tmp_path)
+    seen, run = patched_run(start_error=True)
+    code = invoke_runner(
+        monkeypatch, repo,
+        ["--base-ref", base, "--head", base, "--branch", RUNNER_BRANCH],
+        run,
+    )
+    assert code == 1
+    assert len(seen) == 1
+
+
+def test_event_file_supplies_the_pr_head(tmp_path, monkeypatch):
+    repo, base = repo_with_format(tmp_path)
+    event = tmp_path / "event.json"
+    event.write_text(json.dumps({"pull_request": {"base": {"sha": base}, "head": {"sha": base}}}), encoding="utf-8")
+    seen, run = patched_run(real_format=True, plan_code=0)
+    code = invoke_runner(
+        monkeypatch, repo,
+        ["--base-ref", base, "--branch", RUNNER_BRANCH, "--event", str(event), "--python", sys.executable],
+        run,
+    )
+    assert code == 0
+    format_command = next(command for command in seen if "validate_decision_request_format.py" in command)
+    assert format_command[format_command.index("--head") + 1] == base
+    assert "HEAD" not in format_command
