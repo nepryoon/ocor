@@ -1906,3 +1906,141 @@ def test_the_step_reads_the_classifier_of_the_base(tmp_path):
             github_output=tmp_path / "github-output",
         )
         assert (code, output) == (0, STATE_ONLY_LINE), path
+
+
+# The fast path collects reports/tests except five programmes that exit on import.
+IMPORT_EXIT_IGNORES = (
+    "reports/tests/test_schema_conformance.py",
+    "reports/tests/test_v12_approval_readiness.py",
+    "reports/tests/test_v12_candidate.py",
+    "reports/tests/test_v12_release_gate.py",
+    "reports/tests/test_v12_semantics.py",
+)
+_RELAY = "reports/tests/test_rem0032_relay_probe.py"
+LIVE_RELAY_NODE_IDS = (
+    _RELAY + "::test_dead_relay_after_start_period_turns_unhealthy_within_bound",
+    _RELAY + "::test_red_task_stage_probe_turns_relays_unhealthy_under_cpu_limit",
+    _RELAY + "::test_green_probe_keeps_every_relay_healthy_under_cpu_limit",
+)
+MIXED_MODULE_REMAINS = _RELAY + "::test_everything_else_is_identical_to_the_0049_task_stage"
+
+
+def _require_docker():
+    return None
+
+
+def _sample_live_call():
+    _require_docker()
+
+
+def _sample_plain():
+    return 1
+
+
+def _sample_sentence():
+    return "the real stack is mandatory"
+
+
+def _sentence_helper():
+    return "the real stack is mandatory"
+
+
+def _sample_indirect_sentence():
+    return _sentence_helper()
+
+
+class _CollectionItem:
+    def __init__(self, obj):
+        self.obj = obj
+        self.markers = []
+
+    def add_marker(self, marker):
+        self.markers.append(marker)
+
+
+def _marker_names(item):
+    names = []
+    for marker in item.markers:
+        mark = getattr(marker, "mark", None)
+        names.append(mark.name if mark is not None else marker.name)
+    return names
+
+
+def _load_reports_conftest():
+    path = Path(__file__).resolve().parent / "conftest.py"
+    spec = importlib.util.spec_from_file_location("rem0066_reports_conftest", path)
+    if spec is None or spec.loader is None:
+        raise FileNotFoundError(path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _reports_collection(marker):
+    root = Path(__file__).resolve().parents[2]
+    command = [sys.executable, "-m", "pytest", "reports/tests"]
+    if marker is not None:
+        command.extend(["-m", marker])
+    command.extend(f"--ignore={path}" for path in IMPORT_EXIT_IGNORES)
+    command.extend(["--collect-only", "-q", "-p", "no:cacheprovider"])
+    completed = subprocess.run(
+        command, cwd=root, check=False, capture_output=True, text=True, timeout=120,
+    )
+    nodes = [
+        line.strip() for line in completed.stdout.splitlines()
+        if line.startswith("reports/tests/") and "::" in line
+    ]
+    return completed.returncode, nodes, command
+
+
+def test_unreadable_source_stays_unmarked_beside_a_marked_neighbour():
+    module = _load_reports_conftest()
+    namespace = {}
+    exec("def orphan():\n    return 0\n", namespace)
+    plain = _CollectionItem(_sample_plain)
+    call = _CollectionItem(_sample_live_call)
+    sentence = _CollectionItem(_sample_sentence)
+    indirect = _CollectionItem(_sample_indirect_sentence)
+    missing = _CollectionItem(None)
+    builtin = _CollectionItem(len)
+    orphan = _CollectionItem(namespace["orphan"])
+    module.pytest_collection_modifyitems(
+        None, [plain, call, sentence, indirect, missing, builtin, orphan],
+    )
+    assert _marker_names(plain) == []
+    assert _marker_names(call) == ["requires_live_stack"]
+    assert _marker_names(sentence) == ["requires_live_stack"]
+    assert _marker_names(indirect) == []
+    assert _marker_names(missing) == []
+    assert _marker_names(builtin) == []
+    assert _marker_names(orphan) == []
+
+
+def test_five_ignores_partition_live_stack_from_the_reports_collection():
+    code, full, command = _reports_collection(None)
+    live_code, live, live_command = _reports_collection("requires_live_stack")
+    rest_code, rest, rest_command = _reports_collection("not requires_live_stack")
+    for observed in (command, live_command, rest_command):
+        ignores = tuple(
+            arg.removeprefix("--ignore=") for arg in observed if arg.startswith("--ignore=")
+        )
+        assert ignores == IMPORT_EXIT_IGNORES
+        assert observed[-3:] == ["-q", "-p", "no:cacheprovider"]
+        quiet = observed.index("-q")
+        assert all(
+            observed.index(arg) < quiet
+            for arg in observed
+            if arg.startswith("--ignore=")
+        )
+    assert (code, live_code, rest_code) == (0, 0, 0)
+    assert tuple(live) == LIVE_RELAY_NODE_IDS
+    assert MIXED_MODULE_REMAINS in rest
+    assert MIXED_MODULE_REMAINS not in live
+    assert set(LIVE_RELAY_NODE_IDS).isdisjoint(rest)
+    assert set(live).isdisjoint(rest)
+    assert set(live) | set(rest) == set(full)
+    assert len(live) + len(rest) == len(full) == len(set(full))
+    root = Path(__file__).resolve().parents[2]
+    for path in IMPORT_EXIT_IGNORES:
+        assert (root / path).is_file()
+        assert not any(node.startswith(path + "::") for node in full)
