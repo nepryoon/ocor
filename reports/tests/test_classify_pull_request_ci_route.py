@@ -7,6 +7,7 @@ import itertools
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -1404,3 +1405,500 @@ def test_format_diff_first_sorted_failure_is_the_reason(format_git):
         hashlib.sha256(INVALID_REQUEST).hexdigest(),
         hashlib.sha256(INVALID_REQUEST).hexdigest(),
     ]
+
+
+# The 7 December step. Fault H (missing work directory, or a directory named
+# ci-route.env) leaves set -e before the only printf, so a writable Actions
+# sink receives nothing. OCOR-DEV-REM-0066-WORKFLOW-PREPARATION (2026-12-08)
+# option 2 is the adopted reading: the three workflow steps must publish one
+# full line on that fault, and fail only when the sink itself cannot be written.
+ORIGINAL_CLASSIFY_RUN = """\
+set -euo pipefail
+route_file="$RUNNER_TEMP/ci-route.env"
+classifier="$RUNNER_TEMP/classify_pull_request_ci_route.py"
+route=full
+if [[ "$OCOR_CI_BASE_SHA" =~ ^[0123456789abcdef]{40}$ ]] \\
+  && [[ "$OCOR_CI_HEAD_SHA" =~ ^[0123456789abcdef]{40}$ ]] \\
+  && git cat-file -e "${OCOR_CI_BASE_SHA}:scripts/classify_pull_request_ci_route.py"; then
+  git --no-pager show "${OCOR_CI_BASE_SHA}:scripts/classify_pull_request_ci_route.py" > "$classifier"
+  rm -f "$route_file"
+  set +e
+  python3 "$classifier" \\
+    --base "$OCOR_CI_BASE_SHA" \\
+    --head "$OCOR_CI_HEAD_SHA" \\
+    --github-output "$route_file"
+  status=$?
+  set -e
+  if [ "$status" -eq 0 ] && printf 'route=state_only\\n' | cmp -s - "$route_file"; then
+    route=state_only
+  fi
+fi
+printf 'route=%s\\n' "$route" >> "$GITHUB_OUTPUT"
+"""
+CLASSIFY_STEP = "Classify pull request CI route"
+CLASSIFY_WORKFLOWS = (
+    ".github/workflows/ocor-delivery-activation.yml",
+    ".github/workflows/ocor-rccad.yml",
+    ".github/workflows/ocor-validation-closure.yml",
+)
+STATE_ONLY_LINE = b"route=state_only\n"
+FULL_LINE = b"route=full\n"
+ROUTE_ANSWER_COUNT = 129
+COMMIT_ID_COUNT = 16
+_ANSWERING = """\
+#!/usr/bin/env python3
+import argparse
+import sys
+from pathlib import Path
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--base", required=True)
+parser.add_argument("--head", required=True)
+parser.add_argument("--root", default=".")
+parser.add_argument("--github-output", default=None)
+args = parser.parse_args()
+answer = {answer!r}
+if answer is not None:
+    Path(args.github_output).write_bytes(bytes.fromhex(answer))
+sys.exit({status})
+"""
+_CHILD_SINK = """\
+#!/usr/bin/env python3
+import argparse
+import os
+import sys
+from pathlib import Path
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--base", required=True)
+parser.add_argument("--head", required=True)
+parser.add_argument("--root", default=".")
+parser.add_argument("--github-output", default=None)
+args = parser.parse_args()
+sink = os.environ.get("GITHUB_OUTPUT")
+if sink:
+    Path(sink).write_text("child=1\\n", encoding="utf-8")
+Path(args.github_output).write_bytes(b"route=state_only\\n")
+sys.exit(0)
+"""
+
+
+def step_run_body(workflow, step_name):
+    """Shell of one workflow step, without the ten-space YAML indentation."""
+    marker = f"      - name: {step_name}\n"
+    start = workflow.index(marker)
+    rest = workflow[start:]
+    run_at = rest.index("        run: |\n")
+    body = rest[run_at + len("        run: |\n"):]
+    lines = []
+    for line in body.splitlines():
+        if line.startswith("          "):
+            lines.append(line[10:])
+        elif line.strip() == "":
+            lines.append("")
+        else:
+            break
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def workflow_classify_bodies():
+    """The real Classify step of each of the three workflows."""
+    root = Path(__file__).resolve().parents[2]
+    found = {}
+    for path in CLASSIFY_WORKFLOWS:
+        text = (root / path).read_text(encoding="utf-8")
+        marker = f"      - name: {CLASSIFY_STEP}\n"
+        if marker not in text:
+            raise AssertionError(path + " has no step " + CLASSIFY_STEP)
+        found[path] = step_run_body(text, CLASSIFY_STEP)
+    return found
+
+
+def route_answers():
+    """The two lines a classifier writes, and one change away from each of them."""
+    valid = {"state-only": STATE_ONLY_LINE, "full": FULL_LINE}
+    answers = [("not-written", None), ("empty", b""), ("line-end-only", b"\n")]
+    extras = {
+        "full-line": b"route=full\n",
+        "state-only-line": b"route=state_only\n",
+        "other-field": b"extra=1\n",
+        "empty-line": b"\n",
+        "heredoc": b"route<<EOF\nstate_only\nEOF\n",
+        "comment": b"# route=state_only\n",
+    }
+    marks = (
+        ("space", b" "),
+        ("tab", b"\t"),
+        ("no-break-space", "\u00a0".encode()),
+        ("line-separator", "\u2028".encode()),
+        ("zero-width-space", "\u200b".encode()),
+        ("nul", b"\x00"),
+        ("byte-order-mark", b"\xef\xbb\xbf"),
+        ("invalid-utf8", b"\xff"),
+        ("form-feed", b"\x0c"),
+        ("vertical-tab", b"\x0b"),
+    )
+    for name, answer in valid.items():
+        answers.append((name, answer))
+        body = answer[:-1]
+        for label, extra in extras.items():
+            answers.append((f"{name}-then-{label}", answer + extra))
+            answers.append((f"{label}-then-{name}", extra + answer))
+        answers.append((f"{name}-without-line-end", body))
+        answers.append((f"{name}-carriage-return", body + b"\r\n"))
+        answers.append((f"{name}-carriage-return-only", body + b"\r"))
+        for label, mark in marks:
+            answers.append((f"{name}-{label}-before", mark + answer))
+            answers.append((f"{name}-{label}-after-value", body + mark + b"\n"))
+            answers.append((f"{name}-{label}-after-line", answer + mark))
+            answers.append((f"{name}-{label}-around-equals", body.replace(b"=", mark + b"=" + mark) + b"\n"))
+        answers.append((f"{name}-upper-key", body.replace(b"route", b"ROUTE") + b"\n"))
+        answers.append((f"{name}-upper-value", b"route=" + body[6:].upper() + b"\n"))
+        answers.append((f"{name}-quoted", b'route="' + body[6:] + b'"\n'))
+        answers.append((f"{name}-twice-on-one-line", body + body + b"\n"))
+        answers.append((f"{name}-long", answer * 4096))
+    answers.append(("state-only-dash", b"route=state-only\n"))
+    answers.append(("state-only-prefix", b"route=state_only_and_more\n"))
+    answers.append(("value-only", b"state_only\n"))
+    answers.append(("json", b'{"route": "state_only"}\n'))
+    return answers
+
+
+def published_route(answer, status):
+    """Rapid only for the one whole answer of a classifier that exited 0."""
+    if status == 0 and answer == STATE_ONLY_LINE:
+        return STATE_ONLY_LINE
+    return FULL_LINE
+
+
+def answering_script(answer, status):
+    encoded = None if answer is None else answer.hex()
+    return _ANSWERING.format(answer=encoded, status=status)
+
+
+def new_classifier_repo(tmp):
+    repo = tmp / "repo"
+    repo.mkdir()
+    git(repo, "init", "--quiet")
+    git(repo, "config", "core.filemode", "true")
+    return repo
+
+
+def commit_classifier(repo, source):
+    path = repo / "scripts/classify_pull_request_ci_route.py"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(source, encoding="utf-8")
+    git(repo, "add", "--", "scripts/classify_pull_request_ci_route.py")
+    return commit(repo, "classifier")
+
+
+def run_classify_body(body, repo, *, base, head, runner_temp, github_output, tool_path=None, drop_output=False):
+    """Execute one extracted step. The oracle is the exit and the sink bytes."""
+    env = os.environ.copy()
+    env.update({"GIT_PAGER": "cat", "PAGER": "cat", "LC_ALL": "C"})
+    env["OCOR_CI_BASE_SHA"] = base
+    env["OCOR_CI_HEAD_SHA"] = head
+    if runner_temp is None:
+        env.pop("RUNNER_TEMP", None)
+    else:
+        env["RUNNER_TEMP"] = str(runner_temp)
+    if drop_output:
+        env.pop("GITHUB_OUTPUT", None)
+    else:
+        env["GITHUB_OUTPUT"] = str(github_output)
+    if tool_path is not None:
+        env["PATH"] = tool_path
+    proc = subprocess.run(
+        ["bash", "-c", body], cwd=repo, env=env, capture_output=True, timeout=30, check=False,
+    )
+    if drop_output:
+        output = b""
+    else:
+        destination = Path(github_output)
+        output = destination.read_bytes() if destination.is_file() else b""
+    return proc.returncode, output
+
+
+def tools_without(directory, excluded):
+    directory.mkdir()
+    for name in ("bash", "git", "python3", "env", "rm", "cmp"):
+        if name in excluded:
+            continue
+        source = shutil.which(name)
+        assert source, name
+        (directory / name).symlink_to(source)
+    return str(directory)
+
+
+def test_answer_catalogue_matches_the_december_decision():
+    answers = route_answers()
+    assert len(answers) == ROUTE_ANSWER_COUNT
+    assert len({name for name, _answer in answers}) == ROUTE_ANSWER_COUNT
+    rapid = [name for name, answer in answers if published_route(answer, 0) == STATE_ONLY_LINE]
+    assert rapid == ["state-only"]
+
+
+def test_december_body_publishes_the_exact_rapid_line(tmp_path):
+    repo = new_classifier_repo(tmp_path)
+    sha = commit_classifier(repo, answering_script(STATE_ONLY_LINE, 0))
+    temp = tmp_path / "runner"
+    temp.mkdir()
+    code, output = run_classify_body(
+        ORIGINAL_CLASSIFY_RUN, repo, base=sha, head=sha, runner_temp=temp,
+        github_output=tmp_path / "github-output",
+    )
+    assert (code, output) == (0, STATE_ONLY_LINE)
+
+
+def test_december_body_publishes_full_for_an_unauthorised_byte(tmp_path):
+    repo = new_classifier_repo(tmp_path)
+    sha = commit_classifier(repo, answering_script(STATE_ONLY_LINE + b"X", 0))
+    temp = tmp_path / "runner"
+    temp.mkdir()
+    code, output = run_classify_body(
+        ORIGINAL_CLASSIFY_RUN, repo, base=sha, head=sha, runner_temp=temp,
+        github_output=tmp_path / "github-output",
+    )
+    assert (code, output) == (0, FULL_LINE)
+
+
+def test_december_body_fault_h_exits_before_publishing(tmp_path):
+    """Writable sink, preparation fault: the original step publishes zero bytes."""
+    repo = new_classifier_repo(tmp_path)
+    sha = commit_classifier(repo, answering_script(STATE_ONLY_LINE, 0))
+    present = tmp_path / "present"
+    present.mkdir()
+    (present / "ci-route.env").mkdir()
+    locked = tmp_path / "locked"
+    locked.mkdir()
+    locked.chmod(0o555)
+    missing = tmp_path / "missing"
+    try:
+        cases = {
+            "unset-temp": None,
+            "absent-temp": missing,
+            "answer-is-a-directory": present,
+            "unwritable-temp": locked,
+        }
+        for label, runner in cases.items():
+            code, output = run_classify_body(
+                ORIGINAL_CLASSIFY_RUN, repo, base=sha, head=sha, runner_temp=runner,
+                github_output=tmp_path / f"out-{label}",
+            )
+            assert code != 0, label
+            assert output == b"", label
+    finally:
+        locked.chmod(0o755)
+
+
+def test_three_workflows_share_the_adopted_classify_step():
+    bodies = workflow_classify_bodies()
+    assert len(set(bodies.values())) == 1
+    body = next(iter(bodies.values()))
+    assert body != ORIGINAL_CLASSIFY_RUN
+    assert "env -u GITHUB_OUTPUT" in body
+    assert "cmp -s" in body
+    writes = [
+        line.strip() for line in body.splitlines()
+        if "GITHUB_OUTPUT" in line and ">>" in line
+    ]
+    assert writes == ["printf 'route=%s\\n' \"$route\" >> \"$GITHUB_OUTPUT\""]
+    assigned = sorted(
+        line.strip() for line in body.splitlines() if line.strip().startswith("route=")
+    )
+    assert assigned == ["route=full", "route=state_only"]
+    assert "cat " not in body
+    assert "grep" not in body
+
+
+def test_fault_h_publishes_one_full_line_on_every_workflow(tmp_path):
+    repo = new_classifier_repo(tmp_path)
+    sha = commit_classifier(repo, answering_script(STATE_ONLY_LINE, 0))
+    present = tmp_path / "present"
+    present.mkdir()
+    (present / "ci-route.env").mkdir()
+    locked = tmp_path / "locked"
+    locked.mkdir()
+    locked.chmod(0o555)
+    faults = {
+        "unset-temp": None,
+        "absent-temp": tmp_path / "missing",
+        "answer-is-a-directory": present,
+        "unwritable-temp": locked,
+    }
+    try:
+        for path, body in workflow_classify_bodies().items():
+            for label, runner in faults.items():
+                code, output = run_classify_body(
+                    body, repo, base=sha, head=sha, runner_temp=runner,
+                    github_output=tmp_path / f"{label}.out",
+                )
+                assert (code, output) == (0, FULL_LINE), (path, label)
+    finally:
+        locked.chmod(0o755)
+
+
+def test_an_unavailable_sink_fails_every_workflow_step(tmp_path):
+    repo = new_classifier_repo(tmp_path)
+    sha = commit_classifier(repo, answering_script(STATE_ONLY_LINE, 0))
+    temp = tmp_path / "runner"
+    temp.mkdir()
+    blocked = tmp_path / "blocked"
+    blocked.mkdir()
+    for path, body in workflow_classify_bodies().items():
+        code, output = run_classify_body(
+            body, repo, base=sha, head=sha, runner_temp=temp, github_output=blocked,
+        )
+        assert code != 0, path
+        assert output != STATE_ONLY_LINE, path
+        code, output = run_classify_body(
+            body, repo, base=sha, head=sha, runner_temp=temp,
+            github_output=blocked, drop_output=True,
+        )
+        assert code != 0, path
+        assert output == b"", path
+        nested = tmp_path / "missing-parent" / "github-output"
+        code, output = run_classify_body(
+            body, repo, base=sha, head=sha, runner_temp=temp, github_output=nested,
+        )
+        assert code != 0, path
+        assert output != STATE_ONLY_LINE, path
+
+
+def test_every_answer_and_status_is_published_by_every_workflow(tmp_path):
+    bodies = workflow_classify_bodies()
+    assert len(set(bodies.values())) == 1
+    repo = new_classifier_repo(tmp_path)
+    temp = tmp_path / "runner"
+    temp.mkdir()
+    rapid = 0
+    for name, answer in route_answers():
+        for status in (0, 1, 2):
+            sha = commit_classifier(repo, answering_script(answer, status))
+            expected = published_route(answer, status)
+            for path, body in bodies.items():
+                code, output = run_classify_body(
+                    body, repo, base=sha, head=sha, runner_temp=temp,
+                    github_output=tmp_path / "github-output",
+                )
+                assert (code, output) == (0, expected), (path, name, status)
+                rapid += output == STATE_ONLY_LINE
+    assert rapid == len(bodies)
+
+
+def test_a_commit_id_is_the_whole_value_on_every_workflow(tmp_path):
+    bodies = workflow_classify_bodies()
+    repo = new_classifier_repo(tmp_path)
+    sha = commit_classifier(repo, answering_script(STATE_ONLY_LINE, 0))
+    temp = tmp_path / "runner"
+    temp.mkdir()
+    values = (
+        ("the-commit", sha),
+        ("line-after", sha + "\nx"),
+        ("line-before", "x\n" + sha),
+        ("final-line-end", sha + "\n"),
+        ("space-after", sha + " "),
+        ("space-before", " " + sha),
+        ("tab-after", sha + "\t"),
+        ("no-break-space", sha + "\u00a0"),
+        ("upper-case", sha.upper()),
+        ("short", "a" * 39),
+        ("long", "a" * 41),
+        ("empty", ""),
+        ("branch", "main"),
+        ("option", "--all"),
+        ("fullwidth-digits", "\uff11" * 40),
+        ("abbreviated", sha[:12]),
+    )
+    assert len(values) == COMMIT_ID_COUNT
+    for path, body in bodies.items():
+        for label, value in values:
+            for side in ("base", "head"):
+                presented = {"base": sha, "head": sha, side: value}
+                whole = len(presented[side]) == 40 and all(
+                    character in "0123456789abcdef" for character in presented[side]
+                )
+                code, output = run_classify_body(
+                    body, repo, base=presented["base"], head=presented["head"],
+                    runner_temp=temp, github_output=tmp_path / "github-output",
+                )
+                expected = STATE_ONLY_LINE if whole else FULL_LINE
+                assert (code, output) == (0, expected), (path, label, side)
+
+
+def test_preparation_faults_publish_full_and_do_not_reuse_an_answer(tmp_path):
+    repo = new_classifier_repo(tmp_path)
+    good = commit_classifier(repo, answering_script(STATE_ONLY_LINE, 0))
+    git(repo, "rm", "-q", "--", "scripts/classify_pull_request_ci_route.py")
+    empty = commit(repo, "no classifier")
+    listed = git(repo, "ls-tree", "-r", "--name-only", empty)
+    assert "scripts/classify_pull_request_ci_route.py" not in listed.splitlines()
+    temp = tmp_path / "runner"
+    temp.mkdir()
+    (temp / "ci-route.env").write_bytes(STATE_ONLY_LINE)
+    hidden = tools_without(tmp_path / "bin", {"cmp"})
+    cases = {
+        "missing-base": (good, "", good, temp, None),
+        "missing-head": (good, good, "", temp, None),
+        "missing-blob": (empty, empty, empty, temp, None),
+        "missing-cmp": (good, good, good, temp, hidden),
+    }
+    for path, body in workflow_classify_bodies().items():
+        for label, (tip, base, head, runner, tool_path) in cases.items():
+            if label == "missing-blob":
+                (temp / "ci-route.env").write_bytes(STATE_ONLY_LINE)
+            code, output = run_classify_body(
+                body, repo, base=base, head=head, runner_temp=runner,
+                github_output=tmp_path / "github-output", tool_path=tool_path,
+            )
+            assert (code, output) == (0, FULL_LINE), (path, label, tip)
+
+
+def test_a_leftover_file_is_not_the_classifier_answer(tmp_path):
+    bodies = workflow_classify_bodies()
+    repo = new_classifier_repo(tmp_path)
+    temp = tmp_path / "runner"
+    temp.mkdir()
+    for path, body in bodies.items():
+        sha = commit_classifier(repo, answering_script(None, 0))
+        (temp / "ci-route.env").write_bytes(STATE_ONLY_LINE)
+        code, output = run_classify_body(
+            body, repo, base=sha, head=sha, runner_temp=temp,
+            github_output=tmp_path / "github-output",
+        )
+        assert (code, output) == (0, FULL_LINE), path
+        sha = commit_classifier(repo, answering_script(STATE_ONLY_LINE, 0))
+        (temp / "ci-route.env").write_bytes(FULL_LINE)
+        code, output = run_classify_body(
+            body, repo, base=sha, head=sha, runner_temp=temp,
+            github_output=tmp_path / "github-output",
+        )
+        assert (code, output) == (0, STATE_ONLY_LINE), path
+
+
+def test_the_child_cannot_write_actions_output(tmp_path):
+    repo = new_classifier_repo(tmp_path)
+    sha = commit_classifier(repo, _CHILD_SINK)
+    temp = tmp_path / "runner"
+    temp.mkdir()
+    for path, body in workflow_classify_bodies().items():
+        assert "env -u GITHUB_OUTPUT" in body
+        code, output = run_classify_body(
+            body, repo, base=sha, head=sha, runner_temp=temp,
+            github_output=tmp_path / "github-output",
+        )
+        assert (code, output) == (0, STATE_ONLY_LINE), path
+
+
+def test_the_step_reads_the_classifier_of_the_base(tmp_path):
+    repo = new_classifier_repo(tmp_path)
+    base = commit_classifier(repo, answering_script(STATE_ONLY_LINE, 0))
+    head = commit_classifier(repo, answering_script(b"route=full\n", 0))
+    temp = tmp_path / "runner"
+    temp.mkdir()
+    for path, body in workflow_classify_bodies().items():
+        code, output = run_classify_body(
+            body, repo, base=base, head=head, runner_temp=temp,
+            github_output=tmp_path / "github-output",
+        )
+        assert (code, output) == (0, STATE_ONLY_LINE), path
