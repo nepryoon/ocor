@@ -2068,6 +2068,14 @@ def load_runner():
     return module
 
 
+def mentions(command, name):
+    """Whether one argv token contains name.
+
+    Membership on the command list misses ``scripts/<name>``.
+    """
+    return any(name in token for token in command)
+
+
 def recorded_gate_commands():
     state = json.loads((Path(__file__).resolve().parents[2] / "reports/development/EXECUTION_STATE.json").read_bytes())
     return [list(entry["command"]) for entry in state["state_sync_local_gates"]["commands"]]
@@ -2169,8 +2177,8 @@ def test_recorded_gates_keep_their_flags_and_the_pr_head():
     commands = module.gate_commands("/opt/venv/bin/python", SHA_A, RUNNER_BRANCH, SHA_B)
     assert commands == expected
     assert len(commands) == len({tuple(command) for command in commands})
-    format_at = next(index for index, command in enumerate(commands) if "validate_decision_request_format.py" in command)
-    plan_at = next(index for index, command in enumerate(commands) if "validate_ocor_development_plan.py" in command)
+    format_at = next(index for index, command in enumerate(commands) if mentions(command, "validate_decision_request_format.py"))
+    plan_at = next(index for index, command in enumerate(commands) if mentions(command, "validate_ocor_development_plan.py"))
     assert format_at < plan_at
     assert all("HEAD" not in command for command in commands)
     assert all(token != "HEAD" for command in commands for token in command)
@@ -2190,7 +2198,7 @@ def test_gate_commands_do_not_read_execution_state(monkeypatch):
     monkeypatch.setattr(Path, "read_bytes", boom)
     monkeypatch.setattr(Path, "read_text", boom)
     commands = module.gate_commands("/opt/venv/bin/python", SHA_A, RUNNER_BRANCH, SHA_B)
-    assert any("validate_decision_request_format.py" in command for command in commands)
+    assert any(mentions(command, "validate_decision_request_format.py") for command in commands)
 
 
 def test_execute_commands_stops_at_the_first_failure():
@@ -2343,7 +2351,7 @@ def test_format_on_the_pr_head_rejects_what_the_checkout_hides(tmp_path, monkeyp
     assert seen[-1][1:] == [
         "scripts/validate_decision_request_format.py", "--base", base, "--head", head,
     ]
-    assert all("validate_ocor_development_plan.py" not in command for command in seen)
+    assert all(not mentions(command, "validate_ocor_development_plan.py") for command in seen)
 
 
 def test_a_plan_rejection_remains_blocking_after_format(tmp_path, monkeypatch):
@@ -2355,8 +2363,8 @@ def test_a_plan_rejection_remains_blocking_after_format(tmp_path, monkeypatch):
         run,
     )
     assert code == 4
-    format_at = next(index for index, command in enumerate(seen) if "validate_decision_request_format.py" in command)
-    plan_at = next(index for index, command in enumerate(seen) if "validate_ocor_development_plan.py" in command)
+    format_at = next(index for index, command in enumerate(seen) if mentions(command, "validate_decision_request_format.py"))
+    plan_at = next(index for index, command in enumerate(seen) if mentions(command, "validate_ocor_development_plan.py"))
     assert format_at < plan_at
     assert seen[plan_at][seen[plan_at].index("--base-ref") + 1] == base
     assert seen[plan_at + 1:] == []
@@ -2385,6 +2393,6 @@ def test_event_file_supplies_the_pr_head(tmp_path, monkeypatch):
         run,
     )
     assert code == 0
-    format_command = next(command for command in seen if "validate_decision_request_format.py" in command)
+    format_command = next(command for command in seen if mentions(command, "validate_decision_request_format.py"))
     assert format_command[format_command.index("--head") + 1] == base
     assert "HEAD" not in format_command
