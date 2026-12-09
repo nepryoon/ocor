@@ -2646,3 +2646,93 @@ def test_import_exit_last_script_failure_restores_json(tmp_path, monkeypatch):
     assert [command[1] for command in script_commands(seen)] == list(IMPORT_EXIT_IGNORES)
     assert code == 4
     assert tracked_bytes(repo) == payloads
+
+
+def _completed(command, code, stdout):
+    return subprocess.CompletedProcess(command, code, stdout=stdout, stderr=b"")
+
+
+@pytest.mark.parametrize(("stdout", "code"), (
+    (None, 0),
+    ("1\n", 0),
+    (b"1\n", False),
+    (b"1\n", 0.0),
+))
+def test_prescribed_grep_rejects_a_mistyped_answer(stdout, code, monkeypatch):
+    module = load_format()
+
+    def run(command, **kwargs):
+        return _completed(command, code, stdout)
+
+    monkeypatch.setattr(module.subprocess, "run", run)
+    result = module.assess_bytes(b"## Opzioni\n1. **A**\n")
+    assert (result.ok, result.reason, result.count, result.lines) == (False, "grep_error", None, ())
+
+
+@pytest.mark.parametrize(("stdout", "code"), (
+    (b"1" * 40 + b"\n", False),
+    ("1" * 40 + "\n", 0),
+    (b"1" * 40 + b"\n", 0.0),
+))
+def test_classifier_git_bytes_reject_a_mistyped_answer(stdout, code, classifier, monkeypatch, tmp_path):
+    def run(command, **kwargs):
+        return _completed(command, code, stdout)
+
+    monkeypatch.setattr(classifier.subprocess, "run", run)
+    assert classifier._git_bytes(tmp_path, ["rev-parse", "--verify", "HEAD"]) is None
+
+
+@pytest.mark.parametrize(("stdout", "code"), (
+    (b"1" * 40 + b"\n", False),
+    ("1" * 40 + "\n", 0),
+    (b"1" * 40 + b"\n", 0.0),
+))
+def test_format_git_bytes_reject_a_mistyped_answer(stdout, code, monkeypatch, tmp_path):
+    module = load_format()
+
+    def run(command, **kwargs):
+        return _completed(command, code, stdout)
+
+    monkeypatch.setattr(module.subprocess, "run", run)
+    assert module._git_bytes(tmp_path, ["rev-parse", "--verify", "HEAD"]) is None
+
+
+@pytest.mark.parametrize("code", (False, 0.0))
+def test_runner_boolean_status_is_a_failed_gate(code, monkeypatch):
+    module = load_runner()
+
+    def run(command, **kwargs):
+        return _completed(command, code, None)
+
+    monkeypatch.setattr(module.subprocess, "run", run)
+    assert module._subprocess_runner(["ruff", "check", "."]) == 1
+
+
+@pytest.mark.parametrize(("stdout", "code"), (
+    (b"1" * 40 + b"\n", False),
+    (b"1" * 40 + b"\n", 0.0),
+))
+def test_runner_git_result_rejects_a_mistyped_answer(stdout, code, monkeypatch):
+    module = load_runner()
+
+    def run(command, **kwargs):
+        return _completed(command, code, stdout)
+
+    monkeypatch.setattr(module.subprocess, "run", run)
+    assert module._git_result(["rev-parse", "--verify", "HEAD"]) is None
+
+
+def test_import_exit_boolean_status_is_not_success(tmp_path, monkeypatch):
+    seen = []
+    repo, code, payloads = run_planted(
+        monkeypatch, tmp_path,
+        import_exit_run(
+            seen,
+            schema_stdout=canonical_schema_report(),
+            codes={IMPORT_EXIT_IGNORES[1]: False},
+            mutate=True,
+        ),
+    )
+    assert_gates_ran(seen)
+    assert code != 0
+    assert tracked_bytes(repo) == payloads
