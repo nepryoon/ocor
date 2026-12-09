@@ -2655,8 +2655,10 @@ def _completed(command, code, stdout):
 @pytest.mark.parametrize(("stdout", "code"), (
     (None, 0),
     ("1\n", 0),
+    (bytearray(b"1\n"), 0),
     (b"1\n", False),
     (b"1\n", 0.0),
+    (b"\xff\n", 0),
 ))
 def test_prescribed_grep_rejects_a_mistyped_answer(stdout, code, monkeypatch):
     module = load_format()
@@ -2672,6 +2674,7 @@ def test_prescribed_grep_rejects_a_mistyped_answer(stdout, code, monkeypatch):
 @pytest.mark.parametrize(("stdout", "code"), (
     (b"1" * 40 + b"\n", False),
     ("1" * 40 + "\n", 0),
+    (bytearray(b"1" * 40 + b"\n"), 0),
     (b"1" * 40 + b"\n", 0.0),
 ))
 def test_classifier_git_bytes_reject_a_mistyped_answer(stdout, code, classifier, monkeypatch, tmp_path):
@@ -2685,6 +2688,7 @@ def test_classifier_git_bytes_reject_a_mistyped_answer(stdout, code, classifier,
 @pytest.mark.parametrize(("stdout", "code"), (
     (b"1" * 40 + b"\n", False),
     ("1" * 40 + "\n", 0),
+    (bytearray(b"1" * 40 + b"\n"), 0),
     (b"1" * 40 + b"\n", 0.0),
 ))
 def test_format_git_bytes_reject_a_mistyped_answer(stdout, code, monkeypatch, tmp_path):
@@ -2710,6 +2714,8 @@ def test_runner_boolean_status_is_a_failed_gate(code, monkeypatch):
 
 @pytest.mark.parametrize(("stdout", "code"), (
     (b"1" * 40 + b"\n", False),
+    ("1" * 40 + "\n", 0),
+    (bytearray(b"1" * 40 + b"\n"), 0),
     (b"1" * 40 + b"\n", 0.0),
 ))
 def test_runner_git_result_rejects_a_mistyped_answer(stdout, code, monkeypatch):
@@ -2732,6 +2738,34 @@ def test_import_exit_boolean_status_is_not_success(tmp_path, monkeypatch):
             codes={IMPORT_EXIT_IGNORES[1]: False},
             mutate=True,
         ),
+    )
+    assert_gates_ran(seen)
+    assert code != 0
+    assert tracked_bytes(repo) == payloads
+
+
+@pytest.mark.parametrize("fault", (
+    subprocess.TimeoutExpired(["grep"], 30),
+    FileNotFoundError("grep"),
+    OSError("grep"),
+))
+def test_prescribed_grep_fault_is_grep_error(fault, monkeypatch):
+    module = load_format()
+
+    def run(command, **kwargs):
+        raise fault
+
+    monkeypatch.setattr(module.subprocess, "run", run)
+    result = module.assess_bytes(b"## Opzioni\n1. **A**\n")
+    assert (result.ok, result.reason, result.count, result.lines) == (False, "grep_error", None, ())
+
+
+@pytest.mark.parametrize("stdout", (b"\xff", bytearray(b"\xff"), None, True))
+def test_import_exit_unreadable_stdout_restores_json(stdout, tmp_path, monkeypatch):
+    seen = []
+    repo, code, payloads = run_planted(
+        monkeypatch, tmp_path,
+        import_exit_run(seen, schema_stdout=stdout, mutate=True),
     )
     assert_gates_ran(seen)
     assert code != 0

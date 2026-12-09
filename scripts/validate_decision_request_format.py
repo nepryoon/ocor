@@ -161,6 +161,13 @@ def _decision(lines: tuple[CountedLine, ...]) -> str | None:
     return None
 
 
+def _exit_status(code: object) -> int | None:
+    """An exit status is an int. A boolean is not one: False equals 0."""
+    if isinstance(code, bool) or not isinstance(code, int):
+        return None
+    return code
+
+
 def _prescribed_count(blob: bytes) -> int | None:
     try:
         with tempfile.NamedTemporaryFile() as handle:
@@ -174,15 +181,17 @@ def _prescribed_count(blob: bytes) -> int | None:
             )
     except (OSError, subprocess.SubprocessError):
         return None
-    if completed.returncode not in (0, 1) or not completed.stdout.endswith(b"\n"):
+    code = _exit_status(completed.returncode)
+    payload = completed.stdout
+    if code not in (0, 1) or not isinstance(payload, bytes) or not payload.endswith(b"\n"):
         return None
-    body = completed.stdout[:-1]
+    body = payload[:-1]
     if not body.isdigit() or (len(body) > 1 and body.startswith(b"0")):
         return None
     count = int(body)
-    if completed.returncode == 0 and count > 0:
+    if code == 0 and count > 0:
         return count
-    if completed.returncode == 1 and count == 0:
+    if code == 1 and count == 0:
         return count
     return None
 
@@ -239,7 +248,8 @@ def _payload(result: Assessment) -> dict[str, object]:
 def _git_bytes(root: Path, args: Sequence[str]) -> bytes | None:
     """Stdout of one Git command, or None.
 
-    None when Git fails, does not start or does not answer within the limit.
+    None when Git fails, does not start, does not answer within the limit,
+    or returns a status or a stdout of the wrong type.
     """
     try:
         completed = subprocess.run(
@@ -250,7 +260,9 @@ def _git_bytes(root: Path, args: Sequence[str]) -> bytes | None:
         )
     except (OSError, ValueError, subprocess.SubprocessError):
         return None
-    if completed.returncode != 0:
+    if _exit_status(completed.returncode) != 0:
+        return None
+    if not isinstance(completed.stdout, bytes):
         return None
     return completed.stdout
 

@@ -353,10 +353,18 @@ def _align(
     return aligned
 
 
+def _exit_status(code: object) -> int | None:
+    """An exit status is an int. A boolean is not one: False equals 0."""
+    if isinstance(code, bool) or not isinstance(code, int):
+        return None
+    return code
+
+
 def _git_bytes(root: Path, args: Sequence[str]) -> bytes | None:
     """Stdout of one Git command, or None.
 
-    None when Git fails, does not start or does not answer within the limit.
+    None when Git fails, does not start, does not answer within the limit,
+    or returns a status or a stdout of the wrong type.
     """
     try:
         completed = subprocess.run(
@@ -367,7 +375,9 @@ def _git_bytes(root: Path, args: Sequence[str]) -> bytes | None:
         )
     except (OSError, ValueError, subprocess.SubprocessError):
         return None
-    if completed.returncode != 0:
+    if _exit_status(completed.returncode) != 0:
+        return None
+    if not isinstance(completed.stdout, bytes):
         return None
     return completed.stdout
 

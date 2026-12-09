@@ -147,13 +147,23 @@ def execute_commands(
     return 0
 
 
+def _exit_status(code: object) -> int | None:
+    """An exit status is an int. A boolean is not one: False equals 0."""
+    if isinstance(code, bool) or not isinstance(code, int):
+        return None
+    return code
+
+
 def _subprocess_runner(command: list[str]) -> int:
     """Exit status of one gate. A command that does not start is a failed gate."""
     try:
         completed = subprocess.run(command, check=False)
     except (OSError, ValueError, subprocess.SubprocessError):
         return 1
-    return int(completed.returncode)
+    code = _exit_status(completed.returncode)
+    if code is None:
+        return 1
+    return code
 
 
 def schema_report_accepted(stdout: str) -> bool:
@@ -274,7 +284,10 @@ def run_tracked_scripts(
             else:
                 for path in SCRIPT_PATHS[1:]:
                     completed = runner([python, path])
-                    status = int(completed.returncode)
+                    status = _exit_status(completed.returncode)
+                    if status is None:
+                        code = 1
+                        break
                     if status != 0:
                         code = status
                         break
@@ -305,10 +318,11 @@ def _git_result(args: Sequence[str]) -> tuple[int, bytes] | None:
         )
     except (OSError, ValueError, subprocess.SubprocessError):
         return None
+    code = _exit_status(completed.returncode)
     payload = completed.stdout
-    if not isinstance(payload, bytes):
+    if code is None or not isinstance(payload, bytes):
         return None
-    return int(completed.returncode), payload
+    return code, payload
 
 
 def _one_commit(ref: str) -> str | None:
