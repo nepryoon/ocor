@@ -4,6 +4,7 @@ import ast
 import functools
 import hashlib
 import importlib.util
+import inspect
 import itertools
 import json
 import os
@@ -12,6 +13,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import types
 from pathlib import Path
 
 import pytest
@@ -2006,17 +2008,38 @@ def test_route_module_does_not_call_exec_or_eval():
     assert calls == []
 
 
+def _function_without_readable_source():
+    """Build a Python function whose source cannot be retrieved.
+
+    ``inspect.getsource`` raises ``OSError`` for a code object whose file name
+    has the form ``<...>``. The object is copied from a real function. This
+    does not call ``exec`` or ``eval``.
+    """
+
+    def orphan():
+        return 0
+
+    return types.FunctionType(
+        orphan.__code__.replace(co_filename="<unreadable>"),
+        orphan.__globals__,
+        orphan.__name__,
+        orphan.__defaults__,
+        orphan.__closure__,
+    )
+
+
 def test_unreadable_source_stays_unmarked_beside_a_marked_neighbour():
     module = _load_reports_conftest()
-    namespace = {}
-    exec("def orphan():\n    return 0\n", namespace)
+    function = _function_without_readable_source()
+    with pytest.raises(OSError, match="could not get source code"):
+        inspect.getsource(function)
     plain = _CollectionItem(_sample_plain)
     call = _CollectionItem(_sample_live_call)
     sentence = _CollectionItem(_sample_sentence)
     indirect = _CollectionItem(_sample_indirect_sentence)
     missing = _CollectionItem(None)
     builtin = _CollectionItem(len)
-    orphan = _CollectionItem(namespace["orphan"])
+    orphan = _CollectionItem(function)
     module.pytest_collection_modifyitems(
         None, [plain, call, sentence, indirect, missing, builtin, orphan],
     )
