@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check one decision-request file against the PO option-line count.
+"""Check decision-request bytes against the PO option-line count.
 
 SCOMPOSIZIONE-REM-0066 (2026-12-08) point 5. The counted lines are the
 lines of the file, read as bytes, that
@@ -12,12 +12,17 @@ ends the open section unless that line is the next exact heading. A read
 failure is a reason, never an empty pass.
 
 ``assess_bytes`` and ``assess_path`` are the same check. ``--path`` reads
-one local file. Selecting blobs from a pull-request diff is a later step.
+one local file. ``--base`` and ``--head`` select the direct decision-request
+files added or modified from the unique merge-base to the head, and read
+each head blob with ``git cat-file``. A Git failure is ``git_error``. Zero
+selected files is success. A selected blob that cannot be read is
+``read_error``, and the selected paths stay in the answer.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -28,6 +33,11 @@ from collections.abc import Sequence
 from pathlib import Path
 
 _GREP_ARGUMENT = r"^[A-Z]?[0-9]{1,2}\. \*\*"
+DECISION_PREFIX = "reports/development/decision_requests/"
+# Seconds one Git command may take. A Git that does not answer is a Git that fails.
+GIT_TIMEOUT_SECONDS = 120
+_COMMIT_LINE = re.compile(rb"[0-9a-f]{40}\n")
+_STATUS_TOKEN = re.compile(r"^(?:[AMDTUXB]|[RC][0-9]{1,3})$")
 _PLAIN_HEADING = b"## Opzioni"
 _QUESTION_HEADING = b"### Opzioni del quesito "
 _OPTION_PREFIX = re.compile(br"^([A-Z]?)([0-9]{1,2})\. \*\*")
@@ -198,32 +208,259 @@ def assess_path(path: Path) -> Assessment:
     return assess_bytes(blob)
 
 
+def _line_payload(line: CountedLine) -> dict[str, object]:
+    return {
+        "index": line.index,
+        "label": line.label,
+        "letter": line.letter,
+        "number": line.number,
+        "offset": line.offset,
+        "section": line.section,
+    }
+
+
 def _payload(result: Assessment) -> dict[str, object]:
     return {
         "count": result.count,
-        "lines": [
-            {
-                "index": line.index,
-                "label": line.label,
-                "letter": line.letter,
-                "number": line.number,
-                "offset": line.offset,
-                "section": line.section,
-            }
-            for line in result.lines
-        ],
+        "lines": [_line_payload(line) for line in result.lines],
         "ok": result.ok,
         "reason": result.reason,
     }
 
 
+# Partial adaptation of the Git acquisition in
+# f8147f1ae584c7377d69c3f456d92be7167c9ac4:scripts/validate_decision_request_format.py
+# (rev-parse, one merge-base, NUL name-status). Not a byte copy: only an exact
+# A or M of a direct decision-request is read, the blob is `git cat-file`, and
+# a repeated A/M destination is `git_error`. Editorial rules from that revision
+# are not used.
+
+
+def _git_bytes(root: Path, args: Sequence[str]) -> bytes | None:
+    """Stdout of one Git command, or None.
+
+    None when Git fails, does not start or does not answer within the limit.
+    """
+    try:
+        completed = subprocess.run(
+            ["git", "-C", str(root), *args],
+            check=False,
+            capture_output=True,
+            timeout=GIT_TIMEOUT_SECONDS,
+        )
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+    if completed.returncode != 0:
+        return None
+    return completed.stdout
+
+
+def _commit_line(blob: bytes | None) -> str | None:
+    """The commit one answer of Git names, or None when the answer is not one commit id.
+
+    The answer is 40 lowercase hexadecimal characters and one line feed, and
+    nothing else. It is never trimmed: a blank of any kind, another line end
+    and a second line are not that answer.
+    """
+    if blob is None or _COMMIT_LINE.fullmatch(blob) is None:
+        return None
+    return blob[:40].decode("ascii")
+
+
+def _rev_parse(root: Path, rev: str) -> str | None:
+    return _commit_line(
+        _git_bytes(root, ["rev-parse", "--verify", "--end-of-options", f"{rev}^{{commit}}"])
+    )
+
+
+def _unique_merge_base(root: Path, base_sha: str, head_sha: str) -> str | None:
+    """The one merge-base. No answer, or more than one line, is no unique merge-base."""
+    return _commit_line(
+        _git_bytes(root, ["merge-base", "--all", "--end-of-options", base_sha, head_sha])
+    )
+
+
+def _read_field(blob: bytes, pos: int) -> tuple[bytes, int] | None:
+    end = blob.find(b"\0", pos)
+    if end < 0:
+        return None
+    return blob[pos:end], end + 1
+
+
+def _decode_path(blob: bytes) -> str | None:
+    try:
+        return blob.decode("utf-8")
+    except UnicodeDecodeError:
+        return None
+
+
+def _is_direct_decision_request(path: str) -> bool:
+    if path.startswith("/") or path.startswith("\\") or ".." in path.split("/"):
+        return False
+    if not path.startswith(DECISION_PREFIX):
+        return False
+    name = path[len(DECISION_PREFIX):]
+    return bool(name) and "/" not in name and name.endswith(".md") and name != ".md"
+
+
+def _selected_decision_requests(blob: bytes) -> list[str] | None:
+    """Sorted direct A/M decision requests, or None when a record is not Git's.
+
+    Every record is checked before an empty selection is success. A repeated
+    added or modified destination is not a record of one change, whether or
+    not the path is a decision request. Rename, copy, deletion and the other
+    well-formed statuses are not selected and are not read.
+    """
+    selected: list[str] = []
+    seen: set[str] = set()
+    pos = 0
+    while pos < len(blob):
+        status_field = _read_field(blob, pos)
+        if status_field is None:
+            return None
+        status_bytes, pos = status_field
+        status = _decode_path(status_bytes)
+        if status is None or _STATUS_TOKEN.fullmatch(status) is None:
+            return None
+        path_field = _read_field(blob, pos)
+        if path_field is None:
+            return None
+        path_bytes, pos = path_field
+        path = _decode_path(path_bytes)
+        if path is None or path == "":
+            return None
+        if status[:1] in {"R", "C"}:
+            new_field = _read_field(blob, pos)
+            if new_field is None:
+                return None
+            new_bytes, pos = new_field
+            new_path = _decode_path(new_bytes)
+            if new_path is None or new_path == "":
+                return None
+        if status in {"A", "M"}:
+            if path in seen:
+                return None
+            seen.add(path)
+            if _is_direct_decision_request(path):
+                selected.append(path)
+    return sorted(selected)
+
+
+def _head_blob(root: Path, head_sha: str, path: str) -> bytes | None:
+    return _git_bytes(root, ["cat-file", "blob", "--end-of-options", f"{head_sha}:{path}"])
+
+
+def _diff_payload(
+    *,
+    ok: bool,
+    reason: str | None,
+    path: str,
+    files: list[str],
+    results: list[dict[str, object]],
+) -> dict[str, object]:
+    return {"files": files, "ok": ok, "path": path, "reason": reason, "results": results}
+
+
+def _git_error_payload() -> dict[str, object]:
+    return _diff_payload(ok=False, reason="git_error", path="", files=[], results=[])
+
+
+def _usage_payload() -> dict[str, object]:
+    return _diff_payload(ok=False, reason="usage", path="", files=[], results=[])
+
+
+def _file_payload(path: str, result: Assessment, digest: str | None) -> dict[str, object]:
+    body = _payload(result)
+    body["path"] = path
+    body["sha256"] = digest
+    return body
+
+
+def assess_diff(root: Path, base: str, head: str) -> dict[str, object]:
+    """Decide added and modified decision requests between ``base`` and ``head``.
+
+    The range is the unique merge-base. Blobs come from the head commit, not
+    from the worktree and not from the merge-base. An empty selection does not
+    read a blob. A later read failure keeps the selected paths.
+    """
+    if not base.strip() or not head.strip():
+        return _git_error_payload()
+    base_sha = _rev_parse(root, base)
+    head_sha = _rev_parse(root, head)
+    if base_sha is None or head_sha is None:
+        return _git_error_payload()
+    merge_base = _unique_merge_base(root, base_sha, head_sha)
+    if merge_base is None:
+        return _git_error_payload()
+    diff = _git_bytes(
+        root,
+        [
+            "diff",
+            "--no-ext-diff",
+            "--no-textconv",
+            "-M",
+            "--name-status",
+            "-z",
+            "--end-of-options",
+            merge_base,
+            head_sha,
+        ],
+    )
+    if diff is None:
+        return _git_error_payload()
+    paths = _selected_decision_requests(diff)
+    if paths is None:
+        return _git_error_payload()
+    results: list[dict[str, object]] = []
+    first_path = ""
+    first_reason: str | None = None
+    for path in paths:
+        blob = _head_blob(root, head_sha, path)
+        if blob is None:
+            result = Assessment(False, "read_error", None, ())
+            digest = None
+        else:
+            result = assess_bytes(blob)
+            digest = hashlib.sha256(blob).hexdigest()
+        results.append(_file_payload(path, result, digest))
+        if not result.ok and first_reason is None:
+            first_path = path
+            first_reason = result.reason if result.reason is not None else "read_error"
+    if first_reason is None:
+        return _diff_payload(ok=True, reason=None, path="", files=paths, results=results)
+    return _diff_payload(
+        ok=False,
+        reason=first_reason,
+        path=first_path,
+        files=paths,
+        results=results,
+    )
+
+
+def _emit(payload: dict[str, object]) -> int:
+    sys.stdout.write(json.dumps(payload, indent=2, sort_keys=True) + "\n")
+    return 0 if payload["ok"] is True else 1
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--path", required=True, help="one local file to read as bytes")
-    args = parser.parse_args(argv)
-    result = assess_path(Path(args.path))
-    sys.stdout.write(json.dumps(_payload(result), indent=2, sort_keys=True) + "\n")
-    return 0 if result.ok else 1
+    parser.add_argument("--path", default=None, help="one local file to read as bytes")
+    parser.add_argument("--base", default=None, help="base revision of the pull request")
+    parser.add_argument("--head", default=None, help="head revision of the pull request")
+    parser.add_argument("--root", default=".", help="repository root")
+    args = parser.parse_args(list(argv) if argv is not None else None)
+    raw_path = None if args.path is None else str(args.path)
+    base = None if args.base is None else str(args.base)
+    head = None if args.head is None else str(args.head)
+    if raw_path is not None and (base is not None or head is not None):
+        return _emit(_usage_payload())
+    if raw_path is not None:
+        result = assess_path(Path(raw_path))
+        sys.stdout.write(json.dumps(_payload(result), indent=2, sort_keys=True) + "\n")
+        return 0 if result.ok else 1
+    if base is None or head is None:
+        return _emit(_usage_payload())
+    return _emit(assess_diff(Path(str(args.root)), base, head))
 
 
 if __name__ == "__main__":
