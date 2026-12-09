@@ -2396,3 +2396,243 @@ def test_event_file_supplies_the_pr_head(tmp_path, monkeypatch):
     format_command = next(command for command in seen if mentions(command, "validate_decision_request_format.py"))
     assert format_command[format_command.index("--head") + 1] == base
     assert "HEAD" not in format_command
+
+
+# Subproblem 15. The five import-exit programmes run after the recorded gates.
+# The schema report is the measured text, not its totals. JSON written by those
+# programmes is restored after success and after every failure.
+TRACKED_JSON = (
+    "reports/tests/conformance_results.json",
+    "reports/tests/v12_approval_readiness_results.json",
+    "reports/tests/v12_conformance_results.json",
+    "reports/tests/v12_release_gate_results.json",
+    "reports/tests/v12_semantic_results.json",
+)
+CANONICAL_SCHEMA_SHA256 = (
+    "cadf3a414a3833681f45f7bd9007a9be05dc252de470af7e1de1a484e7c5a936"
+)
+SCHEMA_TOTAL = "TOTAL 98 PASS 97 FAIL 1"
+
+
+@functools.lru_cache(maxsize=1)
+def canonical_schema_report():
+    """Stdout of the real schema programme, restored so the tree stays clean."""
+    root = Path(__file__).resolve().parents[2]
+    target = root / TRACKED_JSON[0]
+    original = target.read_bytes()
+    try:
+        completed = subprocess.run(
+            [sys.executable, "reports/tests/test_schema_conformance.py"],
+            cwd=root,
+            check=False,
+            capture_output=True,
+            timeout=60,
+        )
+    finally:
+        target.write_bytes(original)
+    assert completed.returncode == 1
+    assert completed.stderr == b""
+    digest = hashlib.sha256(completed.stdout).hexdigest()
+    assert digest == CANONICAL_SCHEMA_SHA256
+    assert completed.stdout.endswith(b"\n")
+    return completed.stdout
+
+
+def mutate_schema_report(report, kind):
+    """A report that is not the known text. Totals stay where the kind allows."""
+    if kind == "crlf":
+        mutated = report.replace(b"\n", b"\r\n")
+        assert b"TOTAL 98 PASS 97 FAIL 1\r\n" in mutated
+        return mutated
+    if kind == "missing_lf":
+        assert report.endswith(b"\n")
+        return report[:-1]
+    lines = report.decode("utf-8")[:-1].split("\n")
+    assert lines.count(SCHEMA_TOTAL) == 1
+    if kind == "repeated":
+        indexes = [i for i, line in enumerate(lines) if line.startswith("PASS ")]
+        lines[indexes[1]] = lines[indexes[0]]
+    elif kind == "substituted":
+        indexes = [i for i, line in enumerate(lines) if line.startswith("PASS ")]
+        lines[indexes[0]] = "PASS substituted identity [ACCEPT]"
+    elif kind == "fail":
+        indexes = [i for i, line in enumerate(lines) if line.startswith("FAIL")]
+        assert len(indexes) == 1
+        lines[indexes[0]] = lines[indexes[0]].replace("[ACCEPT]", "[REJECT]")
+    else:
+        raise AssertionError(kind)
+    assert lines.count(SCHEMA_TOTAL) == 1
+    assert sum(line.startswith("PASS ") for line in lines) == 97
+    mutated = ("\n".join(lines) + "\n").encode("utf-8")
+    assert mutated != report
+    return mutated
+
+
+def plant_tracked_json(repo):
+    payloads = {}
+    for index, relative in enumerate(TRACKED_JSON):
+        payload = f"original-{index}\n".encode()
+        write_file(repo, relative, payload)
+        payloads[relative] = payload
+    return payloads
+
+
+def tracked_bytes(repo):
+    return {relative: (repo / relative).read_bytes() for relative in TRACKED_JSON}
+
+
+def import_exit_run(seen, *, schema_stdout, schema_code=1, codes=None, fail_at=None, mutate=False, on_script=None):
+    """Gate commands succeed. Import-exit programmes do what the test asks."""
+    real = subprocess.run
+    v12_codes = {path: 0 for path in IMPORT_EXIT_IGNORES[1:]}
+    if codes:
+        v12_codes.update(codes)
+
+    def run(command, **kwargs):
+        argv = [str(part) for part in command]
+        if argv[:1] == ["git"]:
+            return real(command, **kwargs)
+        seen.append(argv)
+        script = next((path for path in IMPORT_EXIT_IGNORES if path in argv), None)
+        if script is None:
+            return subprocess.CompletedProcess(command, 0, stdout=b"")
+        if fail_at == script:
+            raise FileNotFoundError(script)
+        if mutate:
+            for relative in TRACKED_JSON:
+                path = Path(relative)
+                if path.is_file():
+                    path.write_bytes(b"changed\n")
+        if on_script is not None:
+            on_script(script)
+        if script == IMPORT_EXIT_IGNORES[0]:
+            return subprocess.CompletedProcess(command, schema_code, stdout=schema_stdout)
+        return subprocess.CompletedProcess(command, v12_codes[script], stdout=b"")
+
+    return run
+
+
+def assert_gates_ran(seen):
+    assert any(mentions(command, "validate_evidence_input_drift.py") for command in seen)
+
+
+def script_commands(seen):
+    return [
+        command for command in seen
+        if any(path in command for path in IMPORT_EXIT_IGNORES)
+    ]
+
+
+def run_planted(monkeypatch, tmp_path, run):
+    repo, base = repo_with_format(tmp_path)
+    payloads = plant_tracked_json(repo)
+    code = invoke_runner(
+        monkeypatch, repo,
+        ["--base-ref", base, "--head", base, "--branch", RUNNER_BRANCH, "--python", sys.executable],
+        run,
+    )
+    return repo, code, payloads
+
+
+@pytest.mark.parametrize("kind", ["repeated", "substituted", "fail", "missing_lf", "crlf"])
+def test_import_exit_same_totals_do_not_accept_another_report(kind, tmp_path, monkeypatch):
+    report = mutate_schema_report(canonical_schema_report(), kind)
+    if kind in {"repeated", "substituted", "fail"}:
+        assert SCHEMA_TOTAL.encode() + b"\n" in report
+    seen = []
+    _repo, code, payloads = run_planted(
+        monkeypatch, tmp_path,
+        import_exit_run(seen, schema_stdout=report, mutate=True),
+    )
+    assert_gates_ran(seen)
+    assert [command[1] for command in script_commands(seen)] == [IMPORT_EXIT_IGNORES[0]]
+    assert code != 0
+    assert tracked_bytes(_repo) == payloads
+
+
+def test_import_exit_startup_exception_restores_json(tmp_path, monkeypatch):
+    seen = []
+    writes = []
+    armed = {"on": False}
+    original_write = Path.write_bytes
+
+    def recording_write(self, data):
+        if armed["on"] and self.name.endswith("results.json"):
+            writes.append((self.name, bytes(data)))
+        return original_write(self, data)
+
+    monkeypatch.setattr(Path, "write_bytes", recording_write)
+    repo, base = repo_with_format(tmp_path)
+    payloads = plant_tracked_json(repo)
+    armed["on"] = True
+    code = invoke_runner(
+        monkeypatch, repo,
+        ["--base-ref", base, "--head", base, "--branch", RUNNER_BRANCH, "--python", sys.executable],
+        import_exit_run(seen, schema_stdout=b"", fail_at=IMPORT_EXIT_IGNORES[0]),
+    )
+    assert_gates_ran(seen)
+    assert [command[1] for command in script_commands(seen)] == [IMPORT_EXIT_IGNORES[0]]
+    assert code == 1
+    assert tracked_bytes(repo) == payloads
+    assert writes == [(Path(relative).name, payloads[relative]) for relative in TRACKED_JSON]
+
+
+def test_import_exit_failed_restore_exits_nonzero(tmp_path, monkeypatch):
+    seen = []
+    attempts = []
+    phase = {"restore": False}
+    original_write = Path.write_bytes
+
+    def failing_restore(self, data):
+        if phase["restore"] and self.name.endswith("results.json"):
+            attempts.append(self.name)
+            raise OSError("restore failed")
+        return original_write(self, data)
+
+    def arm_restore(script):
+        if script == IMPORT_EXIT_IGNORES[-1]:
+            phase["restore"] = True
+
+    monkeypatch.setattr(Path, "write_bytes", failing_restore)
+    _repo, code, _payloads = run_planted(
+        monkeypatch, tmp_path,
+        import_exit_run(
+            seen,
+            schema_stdout=canonical_schema_report(),
+            mutate=True,
+            on_script=arm_restore,
+        ),
+    )
+    assert_gates_ran(seen)
+    assert [command[1] for command in script_commands(seen)] == list(IMPORT_EXIT_IGNORES)
+    assert attempts
+    assert code != 0
+
+
+def test_import_exit_exact_outcomes_restore_json(tmp_path, monkeypatch):
+    seen = []
+    repo, code, payloads = run_planted(
+        monkeypatch, tmp_path,
+        import_exit_run(seen, schema_stdout=canonical_schema_report(), schema_code=1, mutate=True),
+    )
+    assert_gates_ran(seen)
+    assert [command[1] for command in script_commands(seen)] == list(IMPORT_EXIT_IGNORES)
+    assert code == 0
+    assert tracked_bytes(repo) == payloads
+
+
+def test_import_exit_last_script_failure_restores_json(tmp_path, monkeypatch):
+    seen = []
+    repo, code, payloads = run_planted(
+        monkeypatch, tmp_path,
+        import_exit_run(
+            seen,
+            schema_stdout=canonical_schema_report(),
+            codes={IMPORT_EXIT_IGNORES[-1]: 4},
+            mutate=True,
+        ),
+    )
+    assert_gates_ran(seen)
+    assert [command[1] for command in script_commands(seen)] == list(IMPORT_EXIT_IGNORES)
+    assert code == 4
+    assert tracked_bytes(repo) == payloads
