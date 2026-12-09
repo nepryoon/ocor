@@ -10,6 +10,8 @@ are accepted only when they exit 0. The five JSON files they rewrite are
 restored after success and after every failure.
 """
 
+# Cycle-2 code probe. This comment does not change behaviour.
+
 from __future__ import annotations
 
 import argparse
