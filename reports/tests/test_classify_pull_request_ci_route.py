@@ -1,6 +1,7 @@
 """Contract tests for the CI route and the decision-request option bytes."""
 
 import functools
+import hashlib
 import importlib.util
 import itertools
 import json
@@ -460,7 +461,7 @@ def test_two_path_records_match_in_every_view(check_responses, status, reason, v
     check_responses(answers, reason if shape == "ok" else "git_error", RESOLVED)
 
 
-# Decision-request bytes. Diff selection from a pull-request range is later.
+# Decision-request bytes. The format CLI on a pull-request diff is below.
 FORMAT = Path(__file__).resolve().parents[2] / "scripts/validate_decision_request_format.py"
 _GREP_ARGUMENT = r"^[A-Z]?[0-9]{1,2}\. \*\*"
 _PLAIN_HEADING = b"## Opzioni"
@@ -826,3 +827,580 @@ def test_directory_path_is_a_read_error(tmp_path):
     assert result.ok is False
     assert result.reason == "read_error"
     assert result.count is None
+
+
+# Format CLI on a pull-request range. An empty selection is success. A Git or
+# blob failure is a reason, and it still names the files already selected.
+VALID_REQUEST = b"## Opzioni\n1. **A**\n"
+INVALID_REQUEST = b"## Opzioni\n2. **A**\n"
+NUL_REQUEST = b"## Opzioni\n1. **A**\x002. **B**\n"
+FORMAT_BASE, FORMAT_HEAD, FORMAT_ANCESTOR = ("1" * 40, "2" * 40, "3" * 40)
+EMPTY_DIFF = {"files": [], "ok": True, "path": "", "reason": None, "results": []}
+GIT_ERROR = {"files": [], "ok": False, "path": "", "reason": "git_error", "results": []}
+USAGE = {"files": [], "ok": False, "path": "", "reason": "usage", "results": []}
+
+
+def run_format(*args):
+    return subprocess.run(
+        [sys.executable, str(FORMAT), *args],
+        capture_output=True,
+        timeout=30,
+    )
+
+
+def format_range(repo, base, head):
+    completed = run_format("--root", str(repo), "--base", base, "--head", head)
+    payload = json.loads(completed.stdout)
+    assert set(payload) == {"files", "ok", "path", "reason", "results"}
+    return completed.returncode, payload
+
+
+def file_result(path, data):
+    """The diff row for one blob, from the byte oracle rather than the CLI."""
+    result = load_format().assess_bytes(data)
+    return {
+        "count": result.count,
+        "lines": [
+            {
+                "index": line.index,
+                "label": line.label,
+                "letter": line.letter,
+                "number": line.number,
+                "offset": line.offset,
+                "section": line.section,
+            }
+            for line in result.lines
+        ],
+        "ok": result.ok,
+        "path": path,
+        "reason": result.reason,
+        "sha256": hashlib.sha256(data).hexdigest(),
+    }
+
+
+def format_name_status(*records):
+    blob = b""
+    for record in records:
+        for part in record:
+            blob += (part.encode() if isinstance(part, str) else part) + b"\0"
+    return blob
+
+
+def resolved_format_answers(diff=b"", blobs=None):
+    answers = {
+        "base": (FORMAT_BASE + "\n").encode(),
+        "head": (FORMAT_HEAD + "\n").encode(),
+        "ancestor": (FORMAT_ANCESTOR + "\n").encode(),
+        "diff": diff,
+    }
+    for path, blob in (blobs or {}).items():
+        answers[("blob", path)] = blob
+    return answers
+
+
+@pytest.fixture
+def format_git(monkeypatch, capsys, tmp_path):
+    """Call the format CLI. Substitute only its Git process boundary."""
+    module = load_format()
+    real_run = subprocess.run
+    root = tmp_path / "repo"
+    root.mkdir()
+
+    def check(answers, *, base="base", head="head"):
+        calls = []
+        forwarded = []
+
+        def respond(cmd, *, timeout, **kwargs):
+            if cmd[0] != "git":
+                forwarded.append(list(cmd))
+                return real_run(cmd, timeout=timeout, **kwargs)
+            assert timeout == 120, timeout
+            assert cmd[1:3] == ["-C", str(root)]
+            spec = tuple(cmd[3:])
+            calls.append(spec)
+            if spec[0] == "rev-parse":
+                assert spec[1:3] == ("--verify", "--end-of-options")
+                key = {"base^{commit}": "base", "head^{commit}": "head"}[spec[3]]
+            elif spec[0] == "merge-base":
+                assert spec == (
+                    "merge-base", "--all", "--end-of-options", FORMAT_BASE, FORMAT_HEAD,
+                )
+                key = "ancestor"
+            elif spec[0] == "diff":
+                assert spec == (
+                    "diff", "--no-ext-diff", "--no-textconv", "-M", "--name-status", "-z",
+                    "--end-of-options", FORMAT_ANCESTOR, FORMAT_HEAD,
+                )
+                key = "diff"
+            else:
+                assert spec[:3] == ("cat-file", "blob", "--end-of-options"), spec
+                prefix = FORMAT_HEAD + ":"
+                assert spec[3].startswith(prefix)
+                key = ("blob", spec[3][len(prefix):])
+            reply = answers[key]
+            if isinstance(reply, BaseException):
+                raise reply
+            if reply is None:
+                return subprocess.CompletedProcess(cmd, 1, stdout=b"", stderr=b"fail")
+            return subprocess.CompletedProcess(cmd, 0, stdout=reply, stderr=b"")
+
+        monkeypatch.setattr(module.subprocess, "run", respond)
+        code = module.main(["--root", str(root), "--base", base, "--head", head])
+        payload = json.loads(capsys.readouterr().out)
+        return code, payload, calls, forwarded
+
+    return check
+
+
+@pytest.mark.parametrize("args", (
+    [],
+    ["--base", "x"],
+    ["--head", "x"],
+    ["--root", "."],
+    ["--path", "a", "--base", "x"],
+    ["--path", "a", "--head", "x"],
+    ["--path", "a", "--base", "x", "--head", "y"],
+    ["--base", "x", "--head", "y", "--path", "a"],
+))
+def test_format_cli_usage_is_json(args):
+    completed = run_format(*args)
+    assert completed.returncode == 1
+    assert json.loads(completed.stdout) == USAGE
+
+
+def test_format_cli_refuses_a_real_path_mixed_with_a_range(tmp_path):
+    path = tmp_path / "request.md"
+    path.write_bytes(VALID_REQUEST)
+    completed = run_format("--path", str(path), "--base", "base", "--head", "head")
+    assert completed.returncode == 1
+    assert json.loads(completed.stdout) == USAGE
+
+
+def test_format_diff_empty_range_is_success(repo):
+    base = commit(repo, "empty")
+    assert format_range(repo, base, base) == (0, EMPTY_DIFF)
+
+
+def test_format_diff_missing_object_is_git_error(repo):
+    head = commit(repo, "head")
+    assert format_range(repo, "0" * 40, head) == (1, GIT_ERROR)
+    assert format_range(repo, head, "missing-ref") == (1, GIT_ERROR)
+
+
+@pytest.mark.parametrize("base,head", ((" ", "head"), ("base", "\t"), ("", "head"), ("base", "")))
+def test_format_diff_blank_ref_is_git_error(repo, base, head):
+    commit(repo, "head")
+    assert format_range(repo, base, head) == (1, GIT_ERROR)
+
+
+@pytest.mark.parametrize("path", (
+    DR + "nested/A.md",
+    DR + "A.MD",
+    DR + "A.txt",
+    DR + ".md",
+    DR + "A.md.bak",
+    "scripts/note.py",
+    "reports/development/EXECUTION_STATE.json",
+))
+def test_format_diff_ignores_unselected_additions(repo, path):
+    base = commit(repo, "base")
+    write_file(repo, path, INVALID_REQUEST)
+    git(repo, "add", "-A")
+    assert format_range(repo, base, commit(repo, "head")) == (0, EMPTY_DIFF)
+
+
+def test_format_diff_ignores_delete_and_rename(repo):
+    source = DR + "A.md"
+    destination = DR + "B.md"
+    write_file(repo, source, INVALID_REQUEST)
+    git(repo, "add", "-A")
+    base = commit(repo, "base")
+    (repo / source).unlink()
+    git(repo, "add", "-A")
+    assert format_range(repo, base, commit(repo, "delete")) == (0, EMPTY_DIFF)
+
+    write_file(repo, source, INVALID_REQUEST)
+    git(repo, "add", "-A")
+    renamed_from = commit(repo, "restore")
+    git(repo, "mv", source, destination)
+    renamed = commit(repo, "rename")
+    status = subprocess.run(
+        ["git", "-C", str(repo), "diff", "-M", "--name-status", renamed_from, renamed],
+        check=True, capture_output=True, text=True, timeout=15,
+    ).stdout
+    assert status.split("\t", 1)[0].startswith("R")
+    assert format_range(repo, renamed_from, renamed) == (0, EMPTY_DIFF)
+
+
+def test_format_diff_reads_the_head_blob_not_the_base_or_worktree(repo):
+    path = DR + "A.md"
+    base_blob = b"## Opzioni\n1. **BASE**\n"
+    head_blob = b"## Opzioni\n1. **HEAD**\n"
+    dirty = b"## Opzioni\n2. **DIRTY**\n"
+    write_file(repo, path, base_blob)
+    git(repo, "add", "-A")
+    base = commit(repo, "base")
+    write_file(repo, path, head_blob)
+    git(repo, "add", "-A")
+    head = commit(repo, "head")
+    write_file(repo, path, dirty)
+    write_file(repo, DR + "UNTRACKED.md", INVALID_REQUEST)
+    git(repo, "update-ref", "refs/heads/base-side", base)
+    git(repo, "update-ref", "refs/heads/pr-side", head)
+    code, payload = format_range(repo, "base-side", "pr-side")
+    shown = subprocess.run(
+        ["git", "-C", str(repo), "cat-file", "blob", f"{head}:{path}"],
+        check=True, capture_output=True, timeout=15,
+    ).stdout
+    assert shown == head_blob
+    assert code == 0
+    assert payload["files"] == [path]
+    assert payload["path"] == ""
+    assert payload["reason"] is None
+    assert payload["results"] == [file_result(path, head_blob)]
+    digest = payload["results"][0]["sha256"]
+    assert digest == hashlib.sha256(shown).hexdigest()
+    assert digest != hashlib.sha256(base_blob).hexdigest()
+    assert digest != hashlib.sha256(dirty).hexdigest()
+    assert (repo / path).read_bytes() == dirty
+
+
+def test_format_diff_added_nul_blob_matches_cat_file(repo):
+    path = DR + "A.md"
+    base = commit(repo, "base")
+    write_file(repo, path, NUL_REQUEST)
+    git(repo, "add", "-A")
+    head = commit(repo, "add")
+    write_file(repo, path, b"worktree is not the blob")
+    code, payload = format_range(repo, base, head)
+    assert code == 0
+    assert payload["results"] == [file_result(path, NUL_REQUEST)]
+
+
+def test_format_diff_modify_to_invalid_reports_the_head(repo):
+    path = DR + "A.md"
+    write_file(repo, path, VALID_REQUEST)
+    git(repo, "add", "-A")
+    base = commit(repo, "base")
+    write_file(repo, path, INVALID_REQUEST)
+    git(repo, "add", "-A")
+    head = commit(repo, "head")
+    code, payload = format_range(repo, base, head)
+    assert code == 1
+    assert payload["files"] == [path]
+    assert payload["path"] == path
+    assert payload["reason"] == "numbering"
+    assert payload["results"] == [file_result(path, INVALID_REQUEST)]
+
+
+def test_format_diff_reports_every_file_and_the_first_failure(repo):
+    blobs = {
+        DR + "A.md": VALID_REQUEST,
+        DR + "B.md": INVALID_REQUEST,
+        DR + "C.md": NUL_REQUEST,
+    }
+    base = commit(repo, "base")
+    for path, data in blobs.items():
+        write_file(repo, path, data)
+    git(repo, "add", "-A")
+    code, payload = format_range(repo, base, commit(repo, "head"))
+    ordered = sorted(blobs)
+    assert code == 1
+    assert payload["ok"] is False
+    assert payload["files"] == ordered
+    assert payload["path"] == DR + "B.md"
+    assert payload["reason"] == "numbering"
+    assert payload["results"] == [file_result(path, blobs[path]) for path in ordered]
+
+
+def test_format_diff_skips_unchanged_history_and_untracked_files(repo):
+    old = DR + "OLD.md"
+    new = DR + "NEW.md"
+    write_file(repo, old, INVALID_REQUEST)
+    git(repo, "add", "-A")
+    base = commit(repo, "history")
+    write_file(repo, new, VALID_REQUEST)
+    git(repo, "add", "-A")
+    head = commit(repo, "add")
+    write_file(repo, old, b"dirty historical bytes\n")
+    write_file(repo, DR + "UNTRACKED.md", INVALID_REQUEST)
+    code, payload = format_range(repo, base, head)
+    assert code == 0
+    assert payload["files"] == [new]
+    assert payload["path"] == ""
+    assert payload["results"] == [file_result(new, VALID_REQUEST)]
+
+
+def test_format_diff_unicode_name(repo):
+    path = DR + "décision.md"
+    base = commit(repo, "base")
+    write_file(repo, path, VALID_REQUEST)
+    git(repo, "add", "-A")
+    code, payload = format_range(repo, base, commit(repo, "head"))
+    assert code == 0
+    assert payload["files"] == [path]
+    assert payload["results"] == [file_result(path, VALID_REQUEST)]
+
+
+def test_format_diff_uses_the_unique_merge_base(repo):
+    path = DR + "A.md"
+    write_file(repo, path, VALID_REQUEST)
+    git(repo, "add", "-A")
+    ancestor = commit(repo, "ancestor")
+    write_file(repo, path, INVALID_REQUEST)
+    git(repo, "add", "-A")
+    base_tree = git(repo, "write-tree")
+    write_file(repo, path, VALID_REQUEST)
+    git(repo, "add", "-A")
+    head_tree = git(repo, "write-tree")
+    base = tree_commit(repo, base_tree, "base", ancestor)
+    head = tree_commit(repo, head_tree, "head", ancestor)
+    assert format_range(repo, base, head) == (0, EMPTY_DIFF)
+
+
+def test_format_diff_diverged_history_reads_the_added_head_blob(repo):
+    ancestor = commit(repo, "ancestor")
+    write_file(repo, "base-only.py", b"base side\n")
+    git(repo, "add", "-A")
+    base_tree = git(repo, "write-tree")
+    (repo / "base-only.py").unlink()
+    path = DR + "A.md"
+    write_file(repo, path, VALID_REQUEST)
+    git(repo, "add", "-A")
+    head_tree = git(repo, "write-tree")
+    base = tree_commit(repo, base_tree, "base", ancestor)
+    head = tree_commit(repo, head_tree, "topic", ancestor)
+    code, payload = format_range(repo, base, head)
+    assert code == 0
+    assert payload["files"] == [path]
+    assert payload["results"] == [file_result(path, VALID_REQUEST)]
+
+
+@pytest.mark.parametrize("topology", ("disjoint", "criss-cross"))
+def test_format_diff_ambiguous_ancestry_is_git_error(repo, topology):
+    ancestor = commit(repo, "ancestor")
+    base_only = write_file(repo, "base-only.py", b"on the base branch\n")
+    git(repo, "add", "-A")
+    base_tree = git(repo, "write-tree")
+    base_only.unlink()
+    write_file(repo, DR + "A.md", VALID_REQUEST)
+    git(repo, "add", "-A")
+    head_tree = git(repo, "write-tree")
+    base = tree_commit(repo, base_tree, "base", ancestor)
+    head = tree_commit(repo, head_tree, "topic", ancestor)
+    if topology == "disjoint":
+        head = tree_commit(repo, head_tree, "independent root")
+        failed = subprocess.run(
+            ["git", "-C", str(repo), "merge-base", "--all", base, head],
+            capture_output=True, timeout=15,
+        )
+        assert failed.returncode != 0
+    else:
+        left, right = base, head
+        base = tree_commit(repo, base_tree, "first merge", left, right)
+        head = tree_commit(repo, head_tree, "second merge", right, left)
+        assert len(set(git(repo, "merge-base", "--all", base, head).splitlines())) == 2
+    assert format_range(repo, base, head) == (1, GIT_ERROR)
+
+
+def test_format_diff_commands_read_only_the_selected_head_blob(format_git):
+    path = DR + "A.md"
+    code, payload, calls, forwarded = format_git(resolved_format_answers(
+        format_name_status(("A", path)), {path: VALID_REQUEST},
+    ))
+    assert code == 0
+    assert calls == [
+        ("rev-parse", "--verify", "--end-of-options", "base^{commit}"),
+        ("rev-parse", "--verify", "--end-of-options", "head^{commit}"),
+        ("merge-base", "--all", "--end-of-options", FORMAT_BASE, FORMAT_HEAD),
+        (
+            "diff", "--no-ext-diff", "--no-textconv", "-M", "--name-status", "-z",
+            "--end-of-options", FORMAT_ANCESTOR, FORMAT_HEAD,
+        ),
+        ("cat-file", "blob", "--end-of-options", f"{FORMAT_HEAD}:{path}"),
+    ]
+    assert forwarded
+    assert all(cmd[:2] == ["grep", "-cE"] for cmd in forwarded)
+    assert all("decision_requests" not in cmd[-1] for cmd in forwarded)
+    assert payload["path"] == ""
+    assert payload["results"] == [file_result(path, VALID_REQUEST)]
+
+
+def test_format_diff_empty_selection_does_not_read_blobs(format_git):
+    code, payload, calls, forwarded = format_git(resolved_format_answers(b""))
+    assert (code, payload) == (0, EMPTY_DIFF)
+    assert calls[-1][0] == "diff"
+    assert all(call[0] != "cat-file" for call in calls)
+    assert forwarded == []
+
+
+@pytest.mark.parametrize("record", (
+    ("A", "scripts/a.py"),
+    ("M", "README.md"),
+    ("D", DR + "A.md"),
+    ("T", DR + "A.md"),
+    ("U", DR + "A.md"),
+    ("X", DR + "A.md"),
+    ("B", DR + "A.md"),
+    ("R100", DR + "A.md", DR + "B.md"),
+    ("C75", DR + "A.md", DR + "B.md"),
+    ("A", DR + "nested/A.md"),
+    ("A", DR + "A.MD"),
+    ("A", DR + "A.txt"),
+    ("A", DR + ".md"),
+    ("A", DR + "../decision_requests/A.md"),
+    ("A", "/tmp/A.md"),
+    ("M", DR + "A.md/extra.md"),
+))
+def test_format_diff_well_formed_non_targets_are_empty(format_git, record):
+    code, payload, calls, forwarded = format_git(resolved_format_answers(format_name_status(record)))
+    assert (code, payload) == (0, EMPTY_DIFF)
+    assert all(call[0] != "cat-file" for call in calls)
+    assert forwarded == []
+
+
+@pytest.mark.parametrize("diff", (
+    b"A\0file",
+    b"A\0file\0\0",
+    b"?\0file\0",
+    b"\0",
+    b"A\0\0",
+    b"A\0\xff\0",
+    b"MM\0file\0",
+    b"R100\0old\0",
+    b"R\0old\0new\0",
+    b"A\0src/a.py\0A\0src/a.py\0",
+    b"M\0" + (DR + "A.md").encode() + b"\0A\0" + (DR + "A.md").encode() + b"\0",
+    b" \0file\0",
+    b"A\n\0file\0",
+))
+def test_format_diff_malformed_record_is_git_error(format_git, diff):
+    code, payload, calls, forwarded = format_git(resolved_format_answers(diff))
+    assert (code, payload) == (1, GIT_ERROR)
+    assert all(call[0] != "cat-file" for call in calls)
+    assert forwarded == []
+
+
+def test_format_diff_malformed_tail_is_not_a_pass(format_git):
+    path = DR + "A.md"
+    diff = format_name_status(("A", path)) + b"\0"
+    code, payload, calls, _forwarded = format_git(resolved_format_answers(diff, {path: VALID_REQUEST}))
+    assert (code, payload) == (1, GIT_ERROR)
+    assert all(call[0] != "cat-file" for call in calls)
+
+
+@pytest.mark.parametrize("stage", ("base", "head", "ancestor", "diff"))
+@pytest.mark.parametrize("fault", ("exit", "launch", "timeout"))
+def test_format_diff_git_fault_is_not_an_empty_pass(format_git, stage, fault):
+    path = DR + "A.md"
+    answers = resolved_format_answers(format_name_status(("A", path)), {path: VALID_REQUEST})
+    answers[stage] = {
+        "exit": None,
+        "launch": FileNotFoundError("git"),
+        "timeout": subprocess.TimeoutExpired(["git"], 120),
+    }[fault]
+    code, payload, calls, forwarded = format_git(answers)
+    assert (code, payload) == (1, GIT_ERROR)
+    assert all(call[0] != "cat-file" for call in calls)
+    assert forwarded == []
+    if stage in {"base", "head"}:
+        assert all(call[0] not in {"merge-base", "diff"} for call in calls)
+    if stage == "ancestor":
+        assert all(call[0] != "diff" for call in calls)
+
+
+@pytest.mark.parametrize("blob", (
+    b"",
+    b"1" * 40,
+    b"1" * 40 + b"\n\n",
+    b" " + b"1" * 40 + b"\n",
+    b"1" * 39 + b"\n",
+    b"G" + b"1" * 39 + b"\n",
+    (b"1" * 40 + b"\n") * 2,
+    b"1" * 40 + b"\r\n",
+    b"1" * 40 + b"\n\0",
+))
+def test_format_diff_commit_answer_is_never_trimmed(format_git, blob):
+    answers = resolved_format_answers()
+    answers["base"] = blob
+    code, payload, calls, _forwarded = format_git(answers)
+    assert (code, payload) == (1, GIT_ERROR)
+    assert all(call[0] not in {"merge-base", "diff", "cat-file"} for call in calls)
+
+
+@pytest.mark.parametrize("base,head", ((" ", "head"), ("base", "\t"), ("", "")))
+def test_format_diff_blank_ref_does_not_call_git(format_git, base, head):
+    code, payload, calls, forwarded = format_git({}, base=base, head=head)
+    assert calls == []
+    assert forwarded == []
+    assert (code, payload) == (1, GIT_ERROR)
+
+
+def test_format_diff_read_error_keeps_every_selected_file(format_git):
+    first, second = DR + "A.md", DR + "B.md"
+    answers = resolved_format_answers(
+        format_name_status(("M", second), ("A", first)),
+        {first: VALID_REQUEST, second: INVALID_REQUEST},
+    )
+    answers[("blob", first)] = None
+    code, payload, calls, _forwarded = format_git(answers)
+    assert code == 1
+    assert payload["ok"] is False
+    assert payload["files"] == [first, second]
+    assert payload["path"] == first
+    assert payload["reason"] == "read_error"
+    assert payload["results"][0]["sha256"] is None
+    assert payload["results"][0]["reason"] == "read_error"
+    assert payload["results"][0]["count"] is None
+    assert payload["results"][1] == file_result(second, INVALID_REQUEST)
+    assert [call for call in calls if call[0] == "cat-file"] == [
+        ("cat-file", "blob", "--end-of-options", f"{FORMAT_HEAD}:{first}"),
+        ("cat-file", "blob", "--end-of-options", f"{FORMAT_HEAD}:{second}"),
+    ]
+
+
+def test_format_diff_blob_timeout_is_a_read_error(format_git):
+    path = DR + "A.md"
+    answers = resolved_format_answers(format_name_status(("A", path)), {path: VALID_REQUEST})
+    answers[("blob", path)] = subprocess.TimeoutExpired(["git"], 120)
+    code, payload, _calls, _forwarded = format_git(answers)
+    assert code == 1
+    assert payload["reason"] == "read_error"
+    assert payload["files"] == [path]
+    assert payload["results"][0]["sha256"] is None
+    assert payload["results"][0]["ok"] is False
+
+
+def test_format_diff_sorts_paths_and_keeps_both_results(format_git):
+    first, second = DR + "A.md", DR + "B.md"
+    code, payload, calls, _forwarded = format_git(resolved_format_answers(
+        format_name_status(("A", second), ("M", first)),
+        {first: VALID_REQUEST, second: NUL_REQUEST},
+    ))
+    assert code == 0
+    assert payload["files"] == [first, second]
+    assert payload["path"] == ""
+    assert payload["reason"] is None
+    assert payload["results"] == [
+        file_result(first, VALID_REQUEST), file_result(second, NUL_REQUEST),
+    ]
+    assert [call for call in calls if call[0] == "cat-file"] == [
+        ("cat-file", "blob", "--end-of-options", f"{FORMAT_HEAD}:{first}"),
+        ("cat-file", "blob", "--end-of-options", f"{FORMAT_HEAD}:{second}"),
+    ]
+
+
+def test_format_diff_first_sorted_failure_is_the_reason(format_git):
+    first, second = DR + "A.md", DR + "M.md"
+    code, payload, _calls, _forwarded = format_git(resolved_format_answers(
+        format_name_status(("A", second), ("A", first)),
+        {first: INVALID_REQUEST, second: INVALID_REQUEST},
+    ))
+    assert code == 1
+    assert payload["path"] == first
+    assert payload["reason"] == "numbering"
+    assert [item["ok"] for item in payload["results"]] == [False, False]
+    assert [item["sha256"] for item in payload["results"]] == [
+        hashlib.sha256(INVALID_REQUEST).hexdigest(),
+        hashlib.sha256(INVALID_REQUEST).hexdigest(),
+    ]
