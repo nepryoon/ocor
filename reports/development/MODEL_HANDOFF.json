@@ -4,10 +4,10 @@
   ],
   "base_sha": "c85ebaed9b34176fb373737463c1adc517168bfc",
   "baseline_commit": "e12e10551f19be1d0de30d23b3c39ecbaede9ab4",
-  "branch": "governed/state-sync-rem0066-ordinary-runner",
+  "branch": "governed/state-sync-rem0066-import-exit",
   "candidate_branch": "governed/ocor-dev-rem-0066-fast-path",
   "candidate_branch_evidence": "governed/ocor-dev-rem-0066-fast-path",
-  "candidate_head": "8d64ee41ffed2499885dcac483e70b3e994a15db",
+  "candidate_head": "21cfb8182830d04a5e760f4dd33fb38155bc1c6e",
   "canonical_r1_human_gate_disposition": {
     "adopted_option": "2",
     "applied": false,
@@ -191,7 +191,7 @@
     ]
   ],
   "context_manifest_sha256": "2ad43a733bb86b64de70ea15b9a34544d510c9ae57afe5958e349de4b21c5b77",
-  "current_task": "OCOR-DEV-REM-0066, runner ordinario",
+  "current_task": "OCOR-DEV-REM-0066, ripristino dei cinque JSON di import-exit",
   "cycle11_green": {
     "branch": "governed/ocor-dev-rem-0063-cycle10-campaign",
     "probe_output_sha256": "82a125c20365f2be60ceca9f99a8977211e435f0d3b9a9eae4717b3cfa0144ee",
@@ -1356,7 +1356,7 @@
   },
   "evidence_paths": [],
   "exact_next_action": "Da 8d64ee41ffed2499885dcac483e70b3e994a15db sul branch governed/ocor-dev-rem-0066-fast-path, eseguire il sottoproblema 15. Cinque script e cinque risultati originali \u2192 esecuzione e ripristino. RED su output schema non canonico con stessi totali, eccezione di avvio e ripristino fallito. GREEN su esiti esatti, ripristino verificato dopo successo e guasto.",
-  "execution_commit": "8d64ee41ffed2499885dcac483e70b3e994a15db",
+  "execution_commit": "21cfb8182830d04a5e760f4dd33fb38155bc1c6e",
   "full_campaign": "NOT_EXECUTED",
   "fuseki_preamble_recheck_20261121": {
     "checked_request": "FUSEKI-REBUILD-IDENTITY-20261121",
@@ -1686,7 +1686,7 @@
     "result": "TAG_OK",
     "section_present": true
   },
-  "head_sha": "8d64ee41ffed2499885dcac483e70b3e994a15db",
+  "head_sha": "21cfb8182830d04a5e760f4dd33fb38155bc1c6e",
   "head_sha_role": "Checkpoint locale del sottoproblema 13 del ciclo 2",
   "historical_assumptions_before_rem0066_ammissione_scan_20261205": [
     "La fase A resta valida: contratto e matrice al commit 66c14f60e440f287a88c5e01a0ab30259e303a26, checkpoint 76ba26712f10267c29664eadb58c9aaf959e161a.",
@@ -2173,6 +2173,7 @@
   "historical_candidate_head_before_rem0066_deposit_gate_po": "61b953fdc272f6ecdc4fee336697a701ab3acc7c",
   "historical_candidate_head_before_rem0066_format_bytes_20261208": "31c1be0cece77f84338f2b2497e22c4c0bf2dc98",
   "historical_candidate_head_before_rem0066_format_diff_20261209": "f3c7e33bbcad6f9377b30d601b622e36be700b27",
+  "historical_candidate_head_before_rem0066_import_exit_20261209": "8d64ee41ffed2499885dcac483e70b3e994a15db",
   "historical_candidate_head_before_rem0066_live_stack_marker_20261209": "ce289e37529c0450365bf240b14f7407de160487",
   "historical_candidate_head_before_rem0066_option2_cell_path_scans_20261206": "1b91a3429b037cec00c45fcead5bf898306454c8",
   "historical_candidate_head_before_rem0066_option2_green_migration_20261206": "a63c462c0d7a15294033bc3f96c178805dcdd583",
@@ -3247,6 +3248,7 @@
   "historical_exact_next_action_before_rem0066_format_diff_20261209": "Da f3c7e33bbcad6f9377b30d601b622e36be700b27 sul branch governed/ocor-dev-rem-0066-fast-path, eseguire il sottoproblema 9. Misurare il RED della CLI formato sul diff: un errore di I/O o di Git si distingue da zero file pertinenti. Al GREEN, A e M leggono il blob esatto della testa, pi\u00f9 file, errore su uno, nessun accesso al corpus storico.",
   "historical_exact_next_action_before_rem0066_guard_disposition": "Verdetto OCOR-DEV-REM-0063-3b4894d181b7-10: NO_GO, sha256 f1d509cbcc61a0857b43014287ad9acd0eccc889012c140a730b4944cd9dbdf3, head 3b4894d181b7dfbfbc929f54a83ae320bcf73666, commit di esecuzione 3ae284727c9829902e72bea25c2f07373e60d969. Nessun ciclo 11. OCOR-DEV-REM-0063 \u00e8 bloccato da REM-0063-CYCLE10-NO-GO, stato OPEN_PO_DECISION_REQUIRED, commit e8db497fe45df05b44569c50757751837fa3a2eb, sha256 c1106610cd737b1458f7440d52370497aabdd8bef550169492879dae58ca7c96, PR #673 bozza, non si integra. Il branch di produzione resta 5ffc19bddca6bf0176575191e6bc3f0d4ea717d8. Non rilanciare le campagne diagnostiche 5a1a8aaff6af-1794907944, 8037040f14cc-1794928763 e 3ae284727c98-1794931254. Prossima unit\u00e0 eseguibile: registrare la disposition e applicare l'opzione 1 di REM-0066-GUARD-ADMISSION (2026-11-15). Il file al commit d57732f5345636ff9ca2e819e037f345af26679c ha sha256 56f50622954689e1913c73fc0d3bac5c111cb9d19b740b67799bef96c2a1d476, PR #647 bozza. Verificare lo sha256 prima di applicare. Se coincide, registrare la disposition e applicare l'opzione come descritta, senza suite completa nella stessa iterazione del nuovo PRE-CAMPAIGN-GATE. Se non coincide, non applicare e aprire una sola richiesta nuova. Poi OCOR-DEV-REM-0065 all'HEAD 583ea0024f18ebe0f63f4c5eaa8da8bc9a246f6c. AGENTIC-RISK-MAP-PARTIAL-GAPS resta aperta e non blocca alcun task. Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
   "historical_exact_next_action_before_rem0066_import_exit_20261121": "FUSEKI-REBUILD-IDENTITY-20261121-CYCLE2-NO-GO e OPEN_PO_DECISION_REQUIRED. Il verdetto FUSEKI-REBUILD-IDENTITY-20261121-fe9ab6c09cd3-2 e NO_GO sull'HEAD fe9ab6c09cd3c7ed314e994a830d6d0c39e47237. Il budget ordinario di due riparazioni materialmente diverse e esaurito: ciclo 0 aee6ef0dcced NO_GO, ciclo 1 dd0467f18816 NO_GO, ciclo 2 fe9ab6c09cd3c7ed314e994a830d6d0c39e47237 NO_GO. Nessuna opzione e applicata. Non avviare il repair cycle 3. Non applicare alcuna opzione finche la sezione FUSEKI-REBUILD-IDENTITY-20261121-CYCLE2-NO-GO non e presente in ~/.ocor-codex/openhands_preamble.md e lo sha256 del file coincide con quello di questa sincronizzazione. Rilettura 2026-11-21T05:13:49Z, sha256 10f8d206a90ea08756f777fedf06fe6acd0fbb8921032a8f5ecfc3683f5bb00b, 573929 byte, 220 sezioni, esito SECTION_ABSENT. Ultima sezione ## FUSEKI-REBUILD-IDENTITY-20261121 (2026-11-21) \u2014 decisione del PO, su delega completa. Non modificare il branch governed/fuseki-rebuild-identity-20261121, che resta all'HEAD fe9ab6c09cd3c7ed314e994a830d6d0c39e47237. Non aggiornare il lock su origin/main: output_sha256 resta f03fa6e07fd125e38ddc637547413924d05390d94056b8f407a4e60e3f3cf875. Non cancellare, non ricostruire e non rietichettare l'immagine sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1. Non eseguire scripts/bootstrap_ci_environment.py --execute. Non scrivere i record di regressione del launcher. Non riprendere il launcher sul branch governed/rem-0063-ci-argv-launcher finche il change set Fuseki non e sigillato dopo un futuro GO_FOR_EVIDENCE_SEAL. Non applicare REM-0066-STATE-ONLY-IMPORT-EXIT: CONFINE-G6 (2026-11-20) la tiene dopo la chiusura di OCOR-DEV-REM-0063. Non toccare la PR 722 ne il commit 7b0b90ee79bdae51b22365faca2a54159502a44f. Non aprire un repair_cycle 14. La bozza PR #732 non si integra. Se la sezione compare e lo sha256 coincide, l'iterazione successiva applica l'opzione scelta esattamente come scritta; questa sincronizzazione non la anticipa. Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
+  "historical_exact_next_action_before_rem0066_import_exit_20261209": "Da 8d64ee41ffed2499885dcac483e70b3e994a15db sul branch governed/ocor-dev-rem-0066-fast-path, eseguire il sottoproblema 15. Cinque script e cinque risultati originali \u2192 esecuzione e ripristino. RED su output schema non canonico con stessi totali, eccezione di avvio e ripristino fallito. GREEN su esiti esatti, ripristino verificato dopo successo e guasto.",
   "historical_exact_next_action_before_rem0066_live_stack_marker_20261209": "Da ce289e37529c0450365bf240b14f7407de160487 sul branch governed/ocor-dev-rem-0066-fast-path, eseguire il sottoproblema 13. Collection reports/legacy \u2192 selezione meccanica non-stack. RED su assenza del marker/errata partizione; GREEN sulle due collection complementari e sui cinque soli ignore. Dimostrare sul modulo misto che i test non live rimangono.",
   "historical_exact_next_action_before_rem0066_module_level_option1": "Il verdetto FUSEKI-REBUILD-IDENTITY-20261121-aa718782eaef-5 e NO_GO, sha256 c86c997043f702d95f66306aeadd93f550442fcec6231e6fd4f222a466996922, head aa718782eaefeb9b516c798c1e4c1098a116dd15, creato 2026-11-21T18:33:47Z. VF-001: EXECUTION_STATE.json e MODEL_HANDOFF.json non sono canonici su quell'HEAD e lo sono sul parent f8e88420984f49666b6d156bbe665424e5f01c1a. VF-002 non e bloccante e non si corregge. L'opzione 1 di FUSEKI-REBUILD-IDENTITY-20261121-CYCLE4-NO-GO non autorizza un ciclo 6. Richiesta FUSEKI-REBUILD-IDENTITY-20261121-CYCLE5-NO-GO aperta, commit 6e79615e75b11ea39ef21d4ce5dac08c62120274, sha256 d89248d1bfde72e68972a7aae21b8a855c55ea4a895f56700997ccc157db7c00, bozza PR #747. Nessuna opzione e applicata. Non modificare ne mergiare il candidato. Non toccare la PR #722 ne il commit 7b0b90ee79bdae51b22365faca2a54159502a44f. Non aprire un repair_cycle 14. REM-0066-STATE-ONLY-REM0031-GUARD-MODULE-LEVEL resta OPEN_PO_DECISION_REQUIRED: la sezione del preambolo adotta l'opzione 1 e questo commit non la attua. Nessun commit sopra 6b5a5a2a3c8a5cfdb396c5f9eb4a8f7cb01b19c1 finche quella voce e aperta. Claim invariati.",
   "historical_exact_next_action_before_rem0066_option2_cell_path_scans_20261206": "Fetta 2 di OCOR-DEV-REM-0066-REDESIGN (2026-12-06) pubblicata sul branch governed/ocor-dev-rem-0066-state-only-ci. Il commit 65cdb6e3e085645609c669c5b3780321fde28ec3 lega i tre scanner a current_cycle.json. Il commit 1b91a3429b037cec00c45fcead5bf898306454c8 crea il manifesto con qualifying_commit uguale a quel commit, cycle_id redesign-1 e ogni passo null, e rende OCOR-DEV-REM-0066.json la proiezione del manifesto piu il record precedente. Gli scanner rifiutano il JSON storico. L'allowlist del piano non e stata modificata. La prossima fetta, sullo stesso branch, esegue solo le scansioni di cella e di inventario dei percorsi, che non leggono la revisione, sul qualifying_commit del manifesto. Il commit di citazione e un discendente in avanti: sostituisce current_cycle.json e accoda il manifesto precedente nella proiezione. Non si esegue il gate pre-campagna, la revisione preventiva, la scansione dei ruoli, la campagna, il controllo distinto ne verify_request.json. Non si apre un repair_cycle 7. Non si avvia OCOR-DEV-REM-0060. Il push di 60509de132db03f1302466b3322d57e4e9d0f520 resta fermo. Le pull request #722, #860 e #861 non si mergiano. Claim invariati.",
@@ -3397,6 +3399,7 @@
   "historical_execution_commit_before_rem0066_classify_20261209": "e783119307db4856b5cdd38be3a7ec53466f3aef",
   "historical_execution_commit_before_rem0066_format_bytes_20261208": "31c1be0cece77f84338f2b2497e22c4c0bf2dc98",
   "historical_execution_commit_before_rem0066_format_diff_20261209": "f3c7e33bbcad6f9377b30d601b622e36be700b27",
+  "historical_execution_commit_before_rem0066_import_exit_20261209": "8d64ee41ffed2499885dcac483e70b3e994a15db",
   "historical_execution_commit_before_rem0066_live_stack_marker_20261209": "ce289e37529c0450365bf240b14f7407de160487",
   "historical_execution_commit_before_rem0066_ordinary_runner_20261209": "9d85c026e14a451a46962334599d2750c4623c6b",
   "historical_execution_commit_before_rem0066_rem0031_20261209": "dfc4f7b54b4fa4d2d55a4f18e9820146936885d7",
@@ -3913,6 +3916,7 @@
   "historical_head_sha_before_rem0066_classify_20261209": "e783119307db4856b5cdd38be3a7ec53466f3aef",
   "historical_head_sha_before_rem0066_format_bytes_20261208": "31c1be0cece77f84338f2b2497e22c4c0bf2dc98",
   "historical_head_sha_before_rem0066_format_diff_20261209": "f3c7e33bbcad6f9377b30d601b622e36be700b27",
+  "historical_head_sha_before_rem0066_import_exit_20261209": "8d64ee41ffed2499885dcac483e70b3e994a15db",
   "historical_head_sha_before_rem0066_live_stack_marker_20261209": "ce289e37529c0450365bf240b14f7407de160487",
   "historical_head_sha_before_rem0066_ordinary_runner_20261209": "9d85c026e14a451a46962334599d2750c4623c6b",
   "historical_head_sha_before_rem0066_rem0031_20261209": "dfc4f7b54b4fa4d2d55a4f18e9820146936885d7",
@@ -7138,6 +7142,7 @@
   "historical_phase_before_rem0066_format_bytes_20261208": "REM0066_UNIT_A_CYCLE2_CLASSIFIER_GIT_ACQUISITION_GREEN",
   "historical_phase_before_rem0066_format_diff_20261209": "REM0066_UNIT_A_CYCLE2_FORMAT_BYTES_GREEN",
   "historical_phase_before_rem0066_import_exit_20261121": "FUSEKI_REBUILD_IDENTITY_20261121_CYCLE2_NO_GO_DECISION_REQUEST",
+  "historical_phase_before_rem0066_import_exit_20261209": "REM0066_UNIT_A_CYCLE2_ORDINARY_RUNNER_GREEN",
   "historical_phase_before_rem0066_live_stack_marker_20261209": "REM0066_UNIT_A_CYCLE2_REM0031_GUARD_GREEN",
   "historical_phase_before_rem0066_module_level_option1": "FUSEKI_CYCLE5_NO_GO_REQUEST_OPEN",
   "historical_phase_before_rem0066_option2_cell_path_scans_20261206": "REM0066_REDESIGN_OPTION2_GREEN_MIGRATION",
@@ -15543,9 +15548,9 @@
       "status": "PASS"
     }
   ],
-  "next_executable_action": "Da 8d64ee41ffed2499885dcac483e70b3e994a15db sul branch governed/ocor-dev-rem-0066-fast-path, eseguire il sottoproblema 15. Cinque script e cinque risultati originali \u2192 esecuzione e ripristino. RED su output schema non canonico con stessi totali, eccezione di avvio e ripristino fallito. GREEN su esiti esatti, ripristino verificato dopo successo e guasto.",
+  "next_executable_action": "Da 21cfb8182830d04a5e760f4dd33fb38155bc1c6e sul branch governed/ocor-dev-rem-0066-fast-path, eseguire il sottoproblema 16. Soluzione completa \u2192 autocontrollo e Q. Tutte le celle e i file modificati spiegati; propriet\u00e0, cardinalit\u00e0 ed esito per percorso; Ruff/mypy, indice, scope, piano, entrambi i gate; path e contatori del piano verificati prima del commit.",
   "next_task": "OCOR-DEV-REM-0066, runner ordinario",
-  "phase": "REM0066_UNIT_A_CYCLE2_ORDINARY_RUNNER_GREEN",
+  "phase": "REM0066_UNIT_A_CYCLE2_IMPORT_EXIT_GREEN",
   "po_decisions_pending": [],
   "pre_campaign_review": {
     "assigned_cycle": 2,
@@ -30218,7 +30223,7 @@
     }
   },
   "unresolved_blockers": [],
-  "updated_at": "2026-12-09T06:04:32Z",
+  "updated_at": "2026-12-09T07:11:14Z",
   "verify_request_id": null,
   "worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path"
 }
