@@ -16691,3 +16691,9 @@ L’analisi del ciclo è stata riletta prima del codice. Percorso `/home/luca/.o
 Ruoli secondo CICLO-REM-0066-ASTRA (2026-12-08). Hanno implementato Grok Build `grok-4.7` (xAI), Claude Code `claude-fable-5-2` (Anthropic, xhigh) e Codex `gpt-6.2-astra` (OpenAI, ultra). Il modello di Codex ha svolto anche l’analisi. La revisione assegnata è di Cursor `grok-4.7-xhigh` (xAI), fornitore di un precedente implementatore. Il verifier assegnato è Claude Code `claude-opus-5-5` (Anthropic, max). Il PO ha autorizzato il verifier dello stesso fornitore di un precedente implementatore, con modello diverso.
 
 Prossima azione. Riprendere OCOR-DEV-REM-0066 da f8147f1ae584c7377d69c3f456d92be7167c9ac4 sul branch governed/ocor-dev-rem-0066-state-only-ci. Per P5 scrivere il RED su un raw del gate con steps_failed positivo o errors non vuoto, poi verificare il rifiuto previsto e il positivo coerente sullo stesso ingresso. Rileggere la disposition di OCOR-DEV-REM-0066-REVIEW-CONTRACT-CLOSURE se pubblicata prima di intervenire su P2, P4 o ricevute. E1=0, E2=0 e Verified=0. Runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-09T16:29:37Z — sonda CI-STATO-RAPIDA, ciclo 2, solo stato
+
+- Unica differenza rispetto a `09bb94953b293b2872bb9d4cf7b7e11ffbf8bc83`: questa sezione.
+- Il commit serve a una pull request verso `governed/rem0066-ci-probe-a2-base-6f04dded52b1` con un solo file di stato dell'elenco chiuso. Non va integrata.
+- Nessun cambiamento di comportamento, di claim o di record sigillato.
