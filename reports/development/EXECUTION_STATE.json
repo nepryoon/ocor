@@ -16,7 +16,7 @@
     "baseline_commit": "e12e10551f19be1d0de30d23b3c39ecbaede9ab4",
     "blocking_decision_request": null,
     "blocking_decision_request_scope": null,
-    "branch": "governed/state-sync-rem0066-import-exit",
+    "branch": "governed/state-sync-rem0066-self-check",
     "candidate_branch": "governed/ocor-dev-rem-0066-fast-path",
     "candidate_head": "8d64ee41ffed2499885dcac483e70b3e994a15db",
     "canonical_r1_disposition": {
@@ -1985,6 +1985,7 @@
     "historical_branch_before_rem0066_redesign_option2_20261206": "governed/state-sync-rem0066-redesign-20261205",
     "historical_branch_before_rem0066_redesign_plan_allowlist_20261206": "governed/state-sync-rem0066-option2-cell-path-scans-20261206",
     "historical_branch_before_rem0066_rem0031_20261209": "governed/state-sync-rem0066-cache-guard",
+    "historical_branch_before_rem0066_self_check_20261209": "governed/state-sync-rem0066-import-exit",
     "historical_branch_before_rem0068_ciclo1_prereview_request": "governed/state-sync-rem0068-ciclo1-red-20261201",
     "historical_branch_before_rem0068_ciclo1_red": "governed/state-sync-rem0068-e1-manifest-role-20261201",
     "historical_branch_before_rem0068_ciclo1_verification_request": "governed/state-sync-rem0068-e1-unlisted-unreadable-20261201",
@@ -13494,16 +13495,16 @@
         "D.1": "Preflight ripetuto a 89c09fc9, 14 verifiche e 11 servizi READY. Teardown con zero residui.",
         "D.2": "Contratto pre-RED a 1212745db3c8e458f7dee83b90c2484d9e9e2f03. RED su 13 percorsi, GREEN e confronto byte per byte degli output del piano. Modificate solo le ammissioni esatte.",
         "D.3": "Provenienza iniziale del classificatore conservata. Solo il controllo locale di unicit\u00e0 A/M cambia in quel passo. Nel sottoproblema 8 il validatore dei byte \u00e8 nuovo: non \u00e8 copiato da f8147f1ae584c7377d69c3f456d92be7167c9ac4 e non ne riusa il parser editoriale n\u00e9 l\u2019acquisizione Git. Nel sottoproblema 9 l\u2019acquisizione Git del formato \u00e8 un adattamento parziale di f8147f1ae584c7377d69c3f456d92be7167c9ac4 (rev-parse, merge-base unico, name-status NUL), non una copia byte-identica: si selezionano solo A e M diretti, il blob \u00e8 git cat-file e una destinazione A/M ripetuta \u00e8 git_error. Le regole editoriali del donatore restano escluse. Nel sottoproblema 10 il guard \u00e8 il blocco del donatore f8147f1ae584c7377d69c3f456d92be7167c9ac4 con il solo delta dello step: lo shell \u00e8 l'opzione 2, il job cresce di 14 byte e ogni offset dopo l'inizio del job cresce di 14. La normalizzazione restituisce i byte di c85ebaed9b34176fb373737463c1adc517168bfc. REM0066_RELOCATIONS resta 172. Nel sottoproblema 11 il delta Fuseki \u00e8 applicato sul test di B, non copiato dal donatore. Si ammette il solo job classify-ci-route fra quelli senza provisioning, oltre all\u2019aggregatore conditional-infrastructure-0049. I tre classificatori sono letti ciascuno dal proprio workflow. I sette job di provisioning conservano restore e save al pin 0057852bfaa89a56745cba8c7296529d2fc39830, con la stessa chiave e lo stesso path, senza restore-keys, nell\u2019ordine restore, provisioning, save. L\u2019aggregatore 0049 conserva needs [classify-ci-route, conditional-infrastructure-0049-part], un checkout senza ref n\u00e9 path e cinque parti. I negativi rifiutano lo spostamento del restore, il frammento di cache ripetuto e la regressione del pin o della cache su un altro workflow. scripts/acquire_fuseki_archive.py non \u00e8 modificato. Nel sottoproblema 12 reports/tests/test_rem0031_consumer_registry_scope.py \u00e8 il blob del donatore f8147f1ae584c7377d69c3f456d92be7167c9ac4, git blob eaea6c23602fcf2fc57b3d5aae9423a7e064c299. Il file comprende le righe citate S:21\u201344 e S:93\u2013201 e anche la docstring S:1\u20138, perch\u00e9 quella descrive il congelamento adottato e il modulo \u00e8 byte-identico al donatore. I quattro digest di A coincidono con le costanti. I sei consumer restano i blob di c85ebaed9b34176fb373737463c1adc517168bfc. Nessun ripristino dei consumer. Nel sottoproblema 13 reports/tests/conftest.py \u00e8 la copia byte-identica di f8147f1ae584c7377d69c3f456d92be7167c9ac4, git blob 6cddddf7636c0eb68910af85a8851f0b6b04b0c1, righe S:1\u201333. Il marker requires_live_stack si applica solo se il sorgente della funzione di test contiene _require_docker( o la frase the real stack is mandatory. La collection al netto dei cinque import-exit si divide in due insiemi disgiunti la cui unione \u00e8 la collection. Le sole funzioni live sono le tre del relay citate dal donatore. Nel modulo misto test_everything_else_is_identical_to_the_0049_task_stage resta nel complemento: la frase nello helper _env_file non marca quella funzione. Sorgente non ispezionabile: OSError sull'orphan da exec e TypeError su len restano senza marker; obj assente \u00e8 saltato. La chiamata indiretta alla frase non marca. I test non copiano la classe unittest del donatore: il comportamento \u00e8 riscritto in pytest nel modulo gi\u00e0 indicizzato, perch\u00e9 la copia letterale trascinerebbe la suite editoriale esclusa. Il README del contratto non \u00e8 modificato. Nel sottoproblema 14 il runner ordinario non \u00e8 una copia byte di f8147f1ae584c7377d69c3f456d92be7167c9ac4. I cinque manifest, i cinque ignore di pytest, i pattern di base e di branch, l'arresto al primo esito non zero e il comando che non parte seguono il donatore. --head HEAD alla riga 255 del donatore non \u00e8 conservato: un checkout merge sintetico nasconde l'albero della PR, quindi formato e scope nominano lo SHA della testa. Il formato precede il piano e il piano resta bloccante. I cinque programmi di import-exit, il referto schema e il ripristino JSON sono il sottoproblema 15 e non sono comandi. I tre workflow non cambiano: la testa si legge da GITHUB_EVENT_PATH. Il README del contratto non \u00e8 modificato. Nel sottoproblema 15 i cinque programmi partono dopo i gate e restano fuori da gate_commands. Lo schema \u00e8 accettato solo dal referto misurato cadf3a414a3833681f45f7bd9007a9be05dc252de470af7e1de1a484e7c5a936: 100 righe, LF finale, nessun CR n\u00e9 NUL, 97 PASS unici, il solo FAIL noto, TOTAL 98 PASS 97 FAIL 1 e RESULTS reports/tests/conformance_results.json. Un PASS ripetuto o di identit\u00e0 diversa, un FAIL diverso, un confine non LF e una riga inattesa sono rifiutati anche con gli stessi totali. L'uscita storica 1 non \u00e8 un fallimento di gate. I quattro v12 sono accettati solo con uscita 0 e ci si ferma al primo diverso da zero. I cinque JSON sono fotografati e, dopo la scrittura, riletti: il ripristino vale dopo il successo, dopo il rifiuto dello schema, dopo il guasto dell'ultimo programma e dopo un'eccezione di avvio. La fotografia illeggibile esce 1 senza avviare gli script. Il ripristino fallito, su un esito altrimenti zero, esce 1; dopo un guasto di script conserva quello stato. Il README del contratto non \u00e8 modificato.",
-        "D.4": "Gate del qualificante e prereview in attesa di codice e test.",
+        "D.4": "Gate del qualificante e prereview in attesa di codice e test. Nel sottoproblema 16 l'autocontrollo ordinario \u00e8 eseguito e Q \u00e8 1a958ea7d088d5c16b1a77b61c8cfa2330d1b3c3. I diciassette gate del candidato sono verdi, la normalizzazione dei tre workflow torna ai blob di B, la sonda del piano ammette i sette percorsi di evidenza futuri e rifiuta artefacts/extra.log, il ripristino dei cinque JSON lascia l'albero pulito e l'inventario N su main 67d0ad93461e7e35d462c940d3bf6c393b7708e9 \u00e8 identico alla misura di B. L'inventario dei workflow di Q, il preflight dei nomi oltre la sonda gi\u00e0 fatta, la conferma delle dipendenze nell'ambiente del workflow, la prereview e la campagna non sono questo passo. prereview_request.json non \u00e8 scritto.",
         "D.5": "Prescritte due campagne e due PR nuove. Individuati i due campaign_result.json originali con unione JUnit incorporata, senza duplicare i JUnit come allegati del record.",
-        "E": "Completati 1\u201313. I punti 1\u20138 restano al GREEN f3c7e33bbcad6f9377b30d601b622e36be700b27: RED f408f8ccf2cb863b20a98bac79edcd9970d342d0, 182 falliti e 647 passati, 829 passati al GREEN; sui 72 file il donatore ammette 8 e rifiuta quattro positivi nel fence con option_only_in_fence, mentre grep conta 1. Il sottoproblema 9 ha RED 159c742da7b359851dc1709c0d39cfbd22f8f636, 93 falliti e 829 passati, stdout 0f64697781f127009f88aa3b2169d31ae0be68089e9e425dbb4312cd68363332, perch\u00e9 argparse non distingue un errore Git da zero file. GREEN e783119307db4856b5cdd38be3a7ec53466f3aef, 922 passati, stdout b807810442d7005b21e12455b914efb421d596e3dc5914e617513bceb968d99d. Il sottoproblema 10 ha RED ec9cf4c9f7ea61ffb738ec55e64b04bbbb772c09: lo step Classify pull request CI route \u00e8 assente, 9 falliti e 926 passati, stdout 06776f42bc1cfebec2f46f6712787fe10f448fefaca949ddb056df74f86c98f6. La misura del sink \u00e8 a243659de0ee732f48235e3ae5a1c734cabd324f. GREEN 9536743c36b55b92cc1a61a332032a181c3068a3, 935 passati, stdout 0865bd4ce86256eeaee7cfcbb4cc183686a3aef173877982babc1e5d12c9cf55. I tre workflow pubblicano la riga dell'opzione 2. Il guard normalizza al blob di c85ebaed e gli offset hanno digest ee23555b467e2e822ad5e6d8484ad959fc1f9f1d959eb17b2a3c76820a09850e. Il sottoproblema 11 riesegue a 9536743c36b55b92cc1a61a332032a181c3068a3 l\u2019asserzione di B test_ci_cache_actions_are_exact_key_pinned_in_every_stack_job: 1 fallito in 0,11 s, stdout c81fd3553932bdfd6ab0035f1353e5830c6690df262afde26d658e263ab818c7, perch\u00e9 i job senza provisioning includono classify-ci-route. Nessun nuovo commit RED: l\u2019asserzione era rimasta intatta. GREEN dfc4f7b54b4fa4d2d55a4f18e9820146936885d7. Il modulo reports/tests/test_fuseki_archive_acquisition.py passa 68 test in 0,33 s, stdout c68a80b78fa7c2d73da2b440331dfbb4e664c4975b63b7a4f82aa6dcbca0f51f. I quattro test del guard passano in 0,25 s, stdout b4e6716fbd6745e8531d806d530757d7b2e907a881718c8369d92405a53c4ebc. Prossimo sottoproblema 12. Il sottoproblema 12 riesegue a dfc4f7b54b4fa4d2d55a4f18e9820146936885d7 il test di B test_exact_seeding_only_diff: 1 fallito, 2 passati e 47 subtest in 0,42 s, stdout 9e71e50673385eba3d3446b8933636ba839d2da930276caac0be3a197ce4e885, perch\u00e9 protected(old) != protected(new) sul consumer 0043 (test/assert/pytest.raises/decorator changed). Nessun commit RED. GREEN ce289e37529c0450365bf240b14f7407de160487: 3 passati e 47 subtest in 11,63 s, stdout 40374a24335785960febe854d78cb2b4d8988ea98540f6ca7abe703cbf5fc93e. Il sottoproblema 13 ha RED b71fa0b5720f1885b4d882d6dd6cedfc1b2d69e1. Manca reports/tests/conftest.py: FileNotFoundError. La collection -m requires_live_stack, con i cinque ignore, esce 5 e deseleziona 2179 test. 2 falliti in 1,38 s, stdout f434d6fbc52a77df6ff005689722c78787d4933ec9dc305941fe287ac2a8f130. GREEN 9d85c026e14a451a46962334599d2750c4623c6b, 2 passati in 1,76 s, stdout 47584b90b98ce95d4cd8444ae958d8ade8527e6a2ebd5d046bc2c5a4ea16bf52. Le sole funzioni live sono le tre del relay. Il test non live del modulo misto resta nel complemento. Il sottoproblema 14 ha RED ba63501dd1a04b4f96e5303d1885bb4b7de72f1e, 12 falliti in 0,50 s perch\u00e9 il modulo \u00e8 assente, stdout e stderr 8a40d99446e2b710669e577331281f3112b507a5ed4c74c0dcd8c1b4729cbd8b. GREEN 8d64ee41ffed2499885dcac483e70b3e994a15db, 12 passati, stdout 4c6e2b5a3f4ed072c3f19a665b6512afdeccd0a6237dd921e7faea58dd8b69c7, stderr vuoto. La ricerca per appartenenza sulla lista di argv non vedeva il token scripts/: la correzione cerca dentro ogni token ed \u00e8 nel GREEN, senza riscrivere il RED. In questo passo sono seguiti la riga 14 di E, la riga del runner in A e in D.3 per l'argv ordinario, il formato prima del piano e il rifiuto di --head HEAD. Il referto schema e il ripristino di D.3 restano al sottoproblema 15. Le righe 15-25 non sono questo passo. N non \u00e8 rimisurato: il nuovo script non \u00e8 fra i file pinati e main \u00e8 avanzato solo con sincronizzazioni di stato. H resta l'opzione 2 gi\u00e0 applicata e i workflow non si toccano, cos\u00ec gli offset del guard restano fermi. G \u00e8 aggiornato con il runner. Il sottoproblema 15 ha RED 58c8c663265d28df7fc9f0d9ce7e4241f1eb8e59, 9 falliti in 0,44 s perch\u00e9 i cinque programmi non partono, stdout 0d3916c910b701cebb61ea68342183edc892e3692e3c03d2f6081e75db8d46f9, stderr vuoto. GREEN 21cfb8182830d04a5e760f4dd33fb38155bc1c6e, 9 passati in 0,38 s, stdout 0a551cec495eb55225b6c89f1cb2c4cdbf81bd2c5752e23b2d46428c7f5b9040, stderr vuoto. Il modulo intero passa 958 test in 60,78 s. In questo passo sono seguiti E riga 15 e D.3 sul referto schema, sui cinque programmi e sul ripristino. Le righe 16-25 non sono questo passo.",
+        "E": "Completati 1\u201313. I punti 1\u20138 restano al GREEN f3c7e33bbcad6f9377b30d601b622e36be700b27: RED f408f8ccf2cb863b20a98bac79edcd9970d342d0, 182 falliti e 647 passati, 829 passati al GREEN; sui 72 file il donatore ammette 8 e rifiuta quattro positivi nel fence con option_only_in_fence, mentre grep conta 1. Il sottoproblema 9 ha RED 159c742da7b359851dc1709c0d39cfbd22f8f636, 93 falliti e 829 passati, stdout 0f64697781f127009f88aa3b2169d31ae0be68089e9e425dbb4312cd68363332, perch\u00e9 argparse non distingue un errore Git da zero file. GREEN e783119307db4856b5cdd38be3a7ec53466f3aef, 922 passati, stdout b807810442d7005b21e12455b914efb421d596e3dc5914e617513bceb968d99d. Il sottoproblema 10 ha RED ec9cf4c9f7ea61ffb738ec55e64b04bbbb772c09: lo step Classify pull request CI route \u00e8 assente, 9 falliti e 926 passati, stdout 06776f42bc1cfebec2f46f6712787fe10f448fefaca949ddb056df74f86c98f6. La misura del sink \u00e8 a243659de0ee732f48235e3ae5a1c734cabd324f. GREEN 9536743c36b55b92cc1a61a332032a181c3068a3, 935 passati, stdout 0865bd4ce86256eeaee7cfcbb4cc183686a3aef173877982babc1e5d12c9cf55. I tre workflow pubblicano la riga dell'opzione 2. Il guard normalizza al blob di c85ebaed e gli offset hanno digest ee23555b467e2e822ad5e6d8484ad959fc1f9f1d959eb17b2a3c76820a09850e. Il sottoproblema 11 riesegue a 9536743c36b55b92cc1a61a332032a181c3068a3 l\u2019asserzione di B test_ci_cache_actions_are_exact_key_pinned_in_every_stack_job: 1 fallito in 0,11 s, stdout c81fd3553932bdfd6ab0035f1353e5830c6690df262afde26d658e263ab818c7, perch\u00e9 i job senza provisioning includono classify-ci-route. Nessun nuovo commit RED: l\u2019asserzione era rimasta intatta. GREEN dfc4f7b54b4fa4d2d55a4f18e9820146936885d7. Il modulo reports/tests/test_fuseki_archive_acquisition.py passa 68 test in 0,33 s, stdout c68a80b78fa7c2d73da2b440331dfbb4e664c4975b63b7a4f82aa6dcbca0f51f. I quattro test del guard passano in 0,25 s, stdout b4e6716fbd6745e8531d806d530757d7b2e907a881718c8369d92405a53c4ebc. Prossimo sottoproblema 12. Il sottoproblema 12 riesegue a dfc4f7b54b4fa4d2d55a4f18e9820146936885d7 il test di B test_exact_seeding_only_diff: 1 fallito, 2 passati e 47 subtest in 0,42 s, stdout 9e71e50673385eba3d3446b8933636ba839d2da930276caac0be3a197ce4e885, perch\u00e9 protected(old) != protected(new) sul consumer 0043 (test/assert/pytest.raises/decorator changed). Nessun commit RED. GREEN ce289e37529c0450365bf240b14f7407de160487: 3 passati e 47 subtest in 11,63 s, stdout 40374a24335785960febe854d78cb2b4d8988ea98540f6ca7abe703cbf5fc93e. Il sottoproblema 13 ha RED b71fa0b5720f1885b4d882d6dd6cedfc1b2d69e1. Manca reports/tests/conftest.py: FileNotFoundError. La collection -m requires_live_stack, con i cinque ignore, esce 5 e deseleziona 2179 test. 2 falliti in 1,38 s, stdout f434d6fbc52a77df6ff005689722c78787d4933ec9dc305941fe287ac2a8f130. GREEN 9d85c026e14a451a46962334599d2750c4623c6b, 2 passati in 1,76 s, stdout 47584b90b98ce95d4cd8444ae958d8ade8527e6a2ebd5d046bc2c5a4ea16bf52. Le sole funzioni live sono le tre del relay. Il test non live del modulo misto resta nel complemento. Il sottoproblema 14 ha RED ba63501dd1a04b4f96e5303d1885bb4b7de72f1e, 12 falliti in 0,50 s perch\u00e9 il modulo \u00e8 assente, stdout e stderr 8a40d99446e2b710669e577331281f3112b507a5ed4c74c0dcd8c1b4729cbd8b. GREEN 8d64ee41ffed2499885dcac483e70b3e994a15db, 12 passati, stdout 4c6e2b5a3f4ed072c3f19a665b6512afdeccd0a6237dd921e7faea58dd8b69c7, stderr vuoto. La ricerca per appartenenza sulla lista di argv non vedeva il token scripts/: la correzione cerca dentro ogni token ed \u00e8 nel GREEN, senza riscrivere il RED. In questo passo sono seguiti la riga 14 di E, la riga del runner in A e in D.3 per l'argv ordinario, il formato prima del piano e il rifiuto di --head HEAD. Il referto schema e il ripristino di D.3 restano al sottoproblema 15. Le righe 15-25 non sono questo passo. N non \u00e8 rimisurato: il nuovo script non \u00e8 fra i file pinati e main \u00e8 avanzato solo con sincronizzazioni di stato. H resta l'opzione 2 gi\u00e0 applicata e i workflow non si toccano, cos\u00ec gli offset del guard restano fermi. G \u00e8 aggiornato con il runner. Il sottoproblema 15 ha RED 58c8c663265d28df7fc9f0d9ce7e4241f1eb8e59, 9 falliti in 0,44 s perch\u00e9 i cinque programmi non partono, stdout 0d3916c910b701cebb61ea68342183edc892e3692e3c03d2f6081e75db8d46f9, stderr vuoto. GREEN 21cfb8182830d04a5e760f4dd33fb38155bc1c6e, 9 passati in 0,38 s, stdout 0a551cec495eb55225b6c89f1cb2c4cdbf81bd2c5752e23b2d46428c7f5b9040, stderr vuoto. Il modulo intero passa 958 test in 60,78 s. In questo passo sono seguiti E riga 15 e D.3 sul referto schema, sui cinque programmi e sul ripristino. Le righe 16-25 non sono questo passo. Il sottoproblema 16 ha RED 23d43f532240cdbd1b6c5be45cf0cd5ff0810686, 15 falliti in 0,36 s, stdout d91dd4843cd7add1544c570d91ff97b9b9e3455ba77054aa43ecdde6ee314448, perch\u00e9 i wrapper accettano uno stato bool o float oppure alzano AttributeError o TypeError su stdout None o str. GREEN e Q 1a958ea7d088d5c16b1a77b61c8cfa2330d1b3c3. Il modulo intero passa 986 test in 60,50 s. In questo passo sono seguiti E riga 16 e la parte ordinaria di D.4. Le righe 17-25 non sono questo passo. N \u00e8 rimisurato su origin/main 67d0ad93461e7e35d462c940d3bf6c393b7708e9 e lo stdout \u00e8 identico a quello di B.",
         "F": "Separazione del prodotto dall\u2019apparato storico confermata dal PO con REM-0066-APPARATO-CHIUSO (2026-12-08).",
-        "G": "Passate le prove della CLI del classificatore su storie e ref reali. Per il formato, 72 celle, contatori per famiglia, titoli esatti, NUL e uguaglianza fra path e blob. Il conteggio pubblicato \u00e8 il grep del PO. La CLI sul diff legge il blob esatto della testa per A e M, pi\u00f9 file, un errore su uno, senza il corpus storico: git_error \u00e8 distinto da una selezione vuota e read_error conserva l\u2019elenco dei file. I comandi sono rev-parse, merge-base, diff name-status e cat-file. Nel sottoproblema 10 i tre workflow eseguono lo stesso step dell'opzione 2. L'output reale, un byte o uno status non autorizzato e il guasto H su sink scrivibile pubblicano la riga decisa, una sola volta. Il sink indisponibile fa fallire lo step. Il figlio non riceve GITHUB_OUTPUT. Il classificatore \u00e8 il blob della base. Nel sottoproblema 11 i tre workflow tengono sette job di provisioning con cache appuntata e ammettono soltanto classify-ci-route e l\u2019aggregatore 0049 fra gli altri job. L\u2019aggregatore conserva i needs. Uno spostamento, un frammento ripetuto e una regressione su un altro workflow falliscono. scripts/acquire_fuseki_archive.py resta quello di B. Nel sottoproblema 12 IdentityRecord e le due chiamate register di REM-0024 restano confrontate con la base 60afecfb0428350b552f77861455b695ebbd24f1. La superficie protetta 6fbd9981811bb6ecef4f20aa0c71c67ca8bce3f0cf7822f9c75e2455e92bc229, i dump delle funzioni cb88d8700390a4b4d9ef3347ce70abfa7604d79f17fce60b4750a4372b92a56e e le istruzioni di modulo 361dd3a413a94fefda4fcbe9edb491e7c4d18aff5dbd00a7b9affcbccb7c49e6 sono congelati sull\u2019albero vivo. Il pin vivo \u00e8 a0fb4e77e6cf36d5ef4e184e1e803321e30e8981f1ad753a2fcbb6915208b203. Il pin storico di seeding resta nel modulo e il test vivo non lo asserisce. Ogni mutazione sui sei consumer \u00e8 rifiutata. I sei file dei consumer non cambiano. Nel sottoproblema 13 la selezione non-stack \u00e8 il marker requires_live_stack. I cinque ignore precedono -q e sono solo i cinque programmi che escono all'import. Le due collection complementari sono disgiunte e ricompongono la collection. Un sorgente illeggibile non viene marcato. Il runner ordinario confronta l'argv con i gate registrati, si ferma al primo errore, invoca davvero il formato sulla testa della PR anche se il checkout \u00e8 il merge sintetico, e lascia il rifiuto del piano bloccante. Un comando che non parte esce 1. Il letterale HEAD, un branch main e un evento in disaccordo non avviano gate. I cinque programmi non sono comandi e compaiono una sola volta come --ignore prima di -q. Nel sottoproblema 15, a gate verdi, il runner esegue i cinque programmi. Il referto schema \u00e8 il testo misurato: PASS duplicato, identit\u00e0 diversa, FAIL diverso, confine non LF e riga inattesa falliscono anche con gli stessi totali. L'eccezione di avvio esce 1 e ripristina i cinque JSON. Il ripristino fallito esce diverso da zero. Successo e guasto dell'ultimo programma rileggono i byte originali di tutti e cinque i file, compresi il primo e l'ultimo.",
+        "G": "Passate le prove della CLI del classificatore su storie e ref reali. Per il formato, 72 celle, contatori per famiglia, titoli esatti, NUL e uguaglianza fra path e blob. Il conteggio pubblicato \u00e8 il grep del PO. La CLI sul diff legge il blob esatto della testa per A e M, pi\u00f9 file, un errore su uno, senza il corpus storico: git_error \u00e8 distinto da una selezione vuota e read_error conserva l\u2019elenco dei file. I comandi sono rev-parse, merge-base, diff name-status e cat-file. Nel sottoproblema 10 i tre workflow eseguono lo stesso step dell'opzione 2. L'output reale, un byte o uno status non autorizzato e il guasto H su sink scrivibile pubblicano la riga decisa, una sola volta. Il sink indisponibile fa fallire lo step. Il figlio non riceve GITHUB_OUTPUT. Il classificatore \u00e8 il blob della base. Nel sottoproblema 11 i tre workflow tengono sette job di provisioning con cache appuntata e ammettono soltanto classify-ci-route e l\u2019aggregatore 0049 fra gli altri job. L\u2019aggregatore conserva i needs. Uno spostamento, un frammento ripetuto e una regressione su un altro workflow falliscono. scripts/acquire_fuseki_archive.py resta quello di B. Nel sottoproblema 12 IdentityRecord e le due chiamate register di REM-0024 restano confrontate con la base 60afecfb0428350b552f77861455b695ebbd24f1. La superficie protetta 6fbd9981811bb6ecef4f20aa0c71c67ca8bce3f0cf7822f9c75e2455e92bc229, i dump delle funzioni cb88d8700390a4b4d9ef3347ce70abfa7604d79f17fce60b4750a4372b92a56e e le istruzioni di modulo 361dd3a413a94fefda4fcbe9edb491e7c4d18aff5dbd00a7b9affcbccb7c49e6 sono congelati sull\u2019albero vivo. Il pin vivo \u00e8 a0fb4e77e6cf36d5ef4e184e1e803321e30e8981f1ad753a2fcbb6915208b203. Il pin storico di seeding resta nel modulo e il test vivo non lo asserisce. Ogni mutazione sui sei consumer \u00e8 rifiutata. I sei file dei consumer non cambiano. Nel sottoproblema 13 la selezione non-stack \u00e8 il marker requires_live_stack. I cinque ignore precedono -q e sono solo i cinque programmi che escono all'import. Le due collection complementari sono disgiunte e ricompongono la collection. Un sorgente illeggibile non viene marcato. Il runner ordinario confronta l'argv con i gate registrati, si ferma al primo errore, invoca davvero il formato sulla testa della PR anche se il checkout \u00e8 il merge sintetico, e lascia il rifiuto del piano bloccante. Un comando che non parte esce 1. Il letterale HEAD, un branch main e un evento in disaccordo non avviano gate. I cinque programmi non sono comandi e compaiono una sola volta come --ignore prima di -q. Nel sottoproblema 15, a gate verdi, il runner esegue i cinque programmi. Il referto schema \u00e8 il testo misurato: PASS duplicato, identit\u00e0 diversa, FAIL diverso, confine non LF e riga inattesa falliscono anche con gli stessi totali. L'eccezione di avvio esce 1 e ripristina i cinque JSON. Il ripristino fallito esce diverso da zero. Successo e guasto dell'ultimo programma rileggono i byte originali di tutti e cinque i file, compresi il primo e l'ultimo. Nel sottoproblema 16 la tabella di autocontrollo copre i tre script e i consumatori delle risposte di git, di processo e di file. Q \u00e8 1a958ea7d088d5c16b1a77b61c8cfa2330d1b3c3. Il dettaglio \u00e8 in self_check.",
         "H": "Applicata l\u2019opzione 2 del PO. L\u2019analisi raccomandava l\u2019opzione 1; la disposition assegna la supervisione a un sottoprocesso Bash.",
         "I": "La misura degli offset e il controllo sintattico non costituiscono una prova del comportamento dei workflow.",
         "L": "Confrontate le ipotesi con inventario ripetuto e blob Git della base.",
         "M": "Appendice letta come contesto storico e informativo.",
-        "N": "Rimisurati 13 pin di 7 teste fuori dai 75 completed. Albero delle evidenze, file interessati, selettore e insieme completed uguali su main osservata. Sul sottoproblema 14 l'inventario non \u00e8 rieseguito: scripts/run_state_only_ci_path.py \u00e8 nuovo e non \u00e8 fra i file pinati misurati, e origin/main \u00e8 avanzato solo per sincronizzazioni di stato.",
+        "N": "Rimisurati 13 pin di 7 teste fuori dai 75 completed. Albero delle evidenze, file interessati, selettore e insieme completed uguali su main osservata. Sul sottoproblema 14 l'inventario non \u00e8 rieseguito: scripts/run_state_only_ci_path.py \u00e8 nuovo e non \u00e8 fra i file pinati misurati, e origin/main \u00e8 avanzato solo per sincronizzazioni di stato. Nel sottoproblema 16 l'inventario \u00e8 rieseguito su origin/main 67d0ad93461e7e35d462c940d3bf6c393b7708e9. Stdout SHA-256 b71cb562de2c9cee9afe7a4f3f33015821a4d9cfe530563e9daffcf1f3a39520, identico alla misura di B. 442 record, 83 task, 75 completed, 13 coppie, 13 residui, zero riqualifiche. Il README del contratto non \u00e8 modificato.",
         "historical_A_before_rem0066_ordinary_runner_20261209": "Matrice dei quattro ingressi completata con mancato avvio e interruzione del sottoprocesso.",
         "historical_D.3_before_rem0066_cache_guard_20261209": "Provenienza iniziale del classificatore conservata. Solo il controllo locale di unicit\u00e0 A/M cambia in quel passo. Nel sottoproblema 8 il validatore dei byte \u00e8 nuovo: non \u00e8 copiato da f8147f1ae584c7377d69c3f456d92be7167c9ac4 e non ne riusa il parser editoriale n\u00e9 l\u2019acquisizione Git. Nel sottoproblema 9 l\u2019acquisizione Git del formato \u00e8 un adattamento parziale di f8147f1ae584c7377d69c3f456d92be7167c9ac4 (rev-parse, merge-base unico, name-status NUL), non una copia byte-identica: si selezionano solo A e M diretti, il blob \u00e8 git cat-file e una destinazione A/M ripetuta \u00e8 git_error. Le regole editoriali del donatore restano escluse. Nel sottoproblema 10 il guard \u00e8 il blocco del donatore f8147f1ae584c7377d69c3f456d92be7167c9ac4 con il solo delta dello step: lo shell \u00e8 l'opzione 2, il job cresce di 14 byte e ogni offset dopo l'inizio del job cresce di 14. La normalizzazione restituisce i byte di c85ebaed9b34176fb373737463c1adc517168bfc. REM0066_RELOCATIONS resta 172. Il delta Fuseki resta al sottoproblema 11.",
         "historical_D.3_before_rem0066_classify_20261209": "Provenienza iniziale del classificatore conservata. Solo il controllo locale di unicit\u00e0 A/M cambia in quel passo. Nel sottoproblema 8 il validatore dei byte \u00e8 nuovo: non \u00e8 copiato da f8147f1ae584c7377d69c3f456d92be7167c9ac4 e non ne riusa il parser editoriale n\u00e9 l\u2019acquisizione Git. Nel sottoproblema 9 l\u2019acquisizione Git del formato \u00e8 un adattamento parziale di f8147f1ae584c7377d69c3f456d92be7167c9ac4 (rev-parse, merge-base unico, name-status NUL), non una copia byte-identica: si selezionano solo A e M diretti, il blob \u00e8 git cat-file e una destinazione A/M ripetuta \u00e8 git_error. Le regole editoriali del donatore restano escluse.",
@@ -13511,19 +13512,23 @@
         "historical_D.3_before_rem0066_live_stack_marker_20261209": "Provenienza iniziale del classificatore conservata. Solo il controllo locale di unicit\u00e0 A/M cambia in quel passo. Nel sottoproblema 8 il validatore dei byte \u00e8 nuovo: non \u00e8 copiato da f8147f1ae584c7377d69c3f456d92be7167c9ac4 e non ne riusa il parser editoriale n\u00e9 l\u2019acquisizione Git. Nel sottoproblema 9 l\u2019acquisizione Git del formato \u00e8 un adattamento parziale di f8147f1ae584c7377d69c3f456d92be7167c9ac4 (rev-parse, merge-base unico, name-status NUL), non una copia byte-identica: si selezionano solo A e M diretti, il blob \u00e8 git cat-file e una destinazione A/M ripetuta \u00e8 git_error. Le regole editoriali del donatore restano escluse. Nel sottoproblema 10 il guard \u00e8 il blocco del donatore f8147f1ae584c7377d69c3f456d92be7167c9ac4 con il solo delta dello step: lo shell \u00e8 l'opzione 2, il job cresce di 14 byte e ogni offset dopo l'inizio del job cresce di 14. La normalizzazione restituisce i byte di c85ebaed9b34176fb373737463c1adc517168bfc. REM0066_RELOCATIONS resta 172. Nel sottoproblema 11 il delta Fuseki \u00e8 applicato sul test di B, non copiato dal donatore. Si ammette il solo job classify-ci-route fra quelli senza provisioning, oltre all\u2019aggregatore conditional-infrastructure-0049. I tre classificatori sono letti ciascuno dal proprio workflow. I sette job di provisioning conservano restore e save al pin 0057852bfaa89a56745cba8c7296529d2fc39830, con la stessa chiave e lo stesso path, senza restore-keys, nell\u2019ordine restore, provisioning, save. L\u2019aggregatore 0049 conserva needs [classify-ci-route, conditional-infrastructure-0049-part], un checkout senza ref n\u00e9 path e cinque parti. I negativi rifiutano lo spostamento del restore, il frammento di cache ripetuto e la regressione del pin o della cache su un altro workflow. scripts/acquire_fuseki_archive.py non \u00e8 modificato. Nel sottoproblema 12 reports/tests/test_rem0031_consumer_registry_scope.py \u00e8 il blob del donatore f8147f1ae584c7377d69c3f456d92be7167c9ac4, git blob eaea6c23602fcf2fc57b3d5aae9423a7e064c299. Il file comprende le righe citate S:21\u201344 e S:93\u2013201 e anche la docstring S:1\u20138, perch\u00e9 quella descrive il congelamento adottato e il modulo \u00e8 byte-identico al donatore. I quattro digest di A coincidono con le costanti. I sei consumer restano i blob di c85ebaed9b34176fb373737463c1adc517168bfc. Nessun ripristino dei consumer.",
         "historical_D.3_before_rem0066_ordinary_runner_20261209": "Provenienza iniziale del classificatore conservata. Solo il controllo locale di unicit\u00e0 A/M cambia in quel passo. Nel sottoproblema 8 il validatore dei byte \u00e8 nuovo: non \u00e8 copiato da f8147f1ae584c7377d69c3f456d92be7167c9ac4 e non ne riusa il parser editoriale n\u00e9 l\u2019acquisizione Git. Nel sottoproblema 9 l\u2019acquisizione Git del formato \u00e8 un adattamento parziale di f8147f1ae584c7377d69c3f456d92be7167c9ac4 (rev-parse, merge-base unico, name-status NUL), non una copia byte-identica: si selezionano solo A e M diretti, il blob \u00e8 git cat-file e una destinazione A/M ripetuta \u00e8 git_error. Le regole editoriali del donatore restano escluse. Nel sottoproblema 10 il guard \u00e8 il blocco del donatore f8147f1ae584c7377d69c3f456d92be7167c9ac4 con il solo delta dello step: lo shell \u00e8 l'opzione 2, il job cresce di 14 byte e ogni offset dopo l'inizio del job cresce di 14. La normalizzazione restituisce i byte di c85ebaed9b34176fb373737463c1adc517168bfc. REM0066_RELOCATIONS resta 172. Nel sottoproblema 11 il delta Fuseki \u00e8 applicato sul test di B, non copiato dal donatore. Si ammette il solo job classify-ci-route fra quelli senza provisioning, oltre all\u2019aggregatore conditional-infrastructure-0049. I tre classificatori sono letti ciascuno dal proprio workflow. I sette job di provisioning conservano restore e save al pin 0057852bfaa89a56745cba8c7296529d2fc39830, con la stessa chiave e lo stesso path, senza restore-keys, nell\u2019ordine restore, provisioning, save. L\u2019aggregatore 0049 conserva needs [classify-ci-route, conditional-infrastructure-0049-part], un checkout senza ref n\u00e9 path e cinque parti. I negativi rifiutano lo spostamento del restore, il frammento di cache ripetuto e la regressione del pin o della cache su un altro workflow. scripts/acquire_fuseki_archive.py non \u00e8 modificato. Nel sottoproblema 12 reports/tests/test_rem0031_consumer_registry_scope.py \u00e8 il blob del donatore f8147f1ae584c7377d69c3f456d92be7167c9ac4, git blob eaea6c23602fcf2fc57b3d5aae9423a7e064c299. Il file comprende le righe citate S:21\u201344 e S:93\u2013201 e anche la docstring S:1\u20138, perch\u00e9 quella descrive il congelamento adottato e il modulo \u00e8 byte-identico al donatore. I quattro digest di A coincidono con le costanti. I sei consumer restano i blob di c85ebaed9b34176fb373737463c1adc517168bfc. Nessun ripristino dei consumer. Nel sottoproblema 13 reports/tests/conftest.py \u00e8 la copia byte-identica di f8147f1ae584c7377d69c3f456d92be7167c9ac4, git blob 6cddddf7636c0eb68910af85a8851f0b6b04b0c1, righe S:1\u201333. Il marker requires_live_stack si applica solo se il sorgente della funzione di test contiene _require_docker( o la frase the real stack is mandatory. La collection al netto dei cinque import-exit si divide in due insiemi disgiunti la cui unione \u00e8 la collection. Le sole funzioni live sono le tre del relay citate dal donatore. Nel modulo misto test_everything_else_is_identical_to_the_0049_task_stage resta nel complemento: la frase nello helper _env_file non marca quella funzione. Sorgente non ispezionabile: OSError sull'orphan da exec e TypeError su len restano senza marker; obj assente \u00e8 saltato. La chiamata indiretta alla frase non marca. I test non copiano la classe unittest del donatore: il comportamento \u00e8 riscritto in pytest nel modulo gi\u00e0 indicizzato, perch\u00e9 la copia letterale trascinerebbe la suite editoriale esclusa. Il README del contratto non \u00e8 modificato.",
         "historical_D.3_before_rem0066_rem0031_20261209": "Provenienza iniziale del classificatore conservata. Solo il controllo locale di unicit\u00e0 A/M cambia in quel passo. Nel sottoproblema 8 il validatore dei byte \u00e8 nuovo: non \u00e8 copiato da f8147f1ae584c7377d69c3f456d92be7167c9ac4 e non ne riusa il parser editoriale n\u00e9 l\u2019acquisizione Git. Nel sottoproblema 9 l\u2019acquisizione Git del formato \u00e8 un adattamento parziale di f8147f1ae584c7377d69c3f456d92be7167c9ac4 (rev-parse, merge-base unico, name-status NUL), non una copia byte-identica: si selezionano solo A e M diretti, il blob \u00e8 git cat-file e una destinazione A/M ripetuta \u00e8 git_error. Le regole editoriali del donatore restano escluse. Nel sottoproblema 10 il guard \u00e8 il blocco del donatore f8147f1ae584c7377d69c3f456d92be7167c9ac4 con il solo delta dello step: lo shell \u00e8 l'opzione 2, il job cresce di 14 byte e ogni offset dopo l'inizio del job cresce di 14. La normalizzazione restituisce i byte di c85ebaed9b34176fb373737463c1adc517168bfc. REM0066_RELOCATIONS resta 172. Nel sottoproblema 11 il delta Fuseki \u00e8 applicato sul test di B, non copiato dal donatore. Si ammette il solo job classify-ci-route fra quelli senza provisioning, oltre all\u2019aggregatore conditional-infrastructure-0049. I tre classificatori sono letti ciascuno dal proprio workflow. I sette job di provisioning conservano restore e save al pin 0057852bfaa89a56745cba8c7296529d2fc39830, con la stessa chiave e lo stesso path, senza restore-keys, nell\u2019ordine restore, provisioning, save. L\u2019aggregatore 0049 conserva needs [classify-ci-route, conditional-infrastructure-0049-part], un checkout senza ref n\u00e9 path e cinque parti. I negativi rifiutano lo spostamento del restore, il frammento di cache ripetuto e la regressione del pin o della cache su un altro workflow. scripts/acquire_fuseki_archive.py non \u00e8 modificato.",
+        "historical_D.4_before_rem0066_self_check_20261209": "Gate del qualificante e prereview in attesa di codice e test.",
         "historical_E_before_rem0066_cache_guard_20261209": "Completati 1\u201310. I punti 1\u20138 restano al GREEN f3c7e33bbcad6f9377b30d601b622e36be700b27: RED f408f8ccf2cb863b20a98bac79edcd9970d342d0, 182 falliti e 647 passati, 829 passati al GREEN; sui 72 file il donatore ammette 8 e rifiuta quattro positivi nel fence con option_only_in_fence, mentre grep conta 1. Il sottoproblema 9 ha RED 159c742da7b359851dc1709c0d39cfbd22f8f636, 93 falliti e 829 passati, stdout 0f64697781f127009f88aa3b2169d31ae0be68089e9e425dbb4312cd68363332, perch\u00e9 argparse non distingue un errore Git da zero file. GREEN e783119307db4856b5cdd38be3a7ec53466f3aef, 922 passati, stdout b807810442d7005b21e12455b914efb421d596e3dc5914e617513bceb968d99d. Il sottoproblema 10 ha RED ec9cf4c9f7ea61ffb738ec55e64b04bbbb772c09: lo step Classify pull request CI route \u00e8 assente, 9 falliti e 926 passati, stdout 06776f42bc1cfebec2f46f6712787fe10f448fefaca949ddb056df74f86c98f6. La misura del sink \u00e8 a243659de0ee732f48235e3ae5a1c734cabd324f. GREEN 9536743c36b55b92cc1a61a332032a181c3068a3, 935 passati, stdout 0865bd4ce86256eeaee7cfcbb4cc183686a3aef173877982babc1e5d12c9cf55. I tre workflow pubblicano la riga dell'opzione 2. Il guard normalizza al blob di c85ebaed e gli offset hanno digest ee23555b467e2e822ad5e6d8484ad959fc1f9f1d959eb17b2a3c76820a09850e. Prossimo sottoproblema 11.",
         "historical_E_before_rem0066_classify_20261209": "Completati 1\u20139. I punti 1\u20138 restano al GREEN f3c7e33bbcad6f9377b30d601b622e36be700b27: RED f408f8ccf2cb863b20a98bac79edcd9970d342d0, 182 falliti e 647 passati, 829 passati al GREEN; sui 72 file il donatore ammette 8 e rifiuta quattro positivi nel fence con option_only_in_fence, mentre grep conta 1. Il sottoproblema 9 ha RED 159c742da7b359851dc1709c0d39cfbd22f8f636, 93 falliti e 829 passati, stdout 0f64697781f127009f88aa3b2169d31ae0be68089e9e425dbb4312cd68363332, perch\u00e9 argparse non distingue un errore Git da zero file. GREEN e783119307db4856b5cdd38be3a7ec53466f3aef, 922 passati, stdout b807810442d7005b21e12455b914efb421d596e3dc5914e617513bceb968d99d. Prossimo sottoproblema 10.",
         "historical_E_before_rem0066_import_exit_20261209": "Completati 1\u201313. I punti 1\u20138 restano al GREEN f3c7e33bbcad6f9377b30d601b622e36be700b27: RED f408f8ccf2cb863b20a98bac79edcd9970d342d0, 182 falliti e 647 passati, 829 passati al GREEN; sui 72 file il donatore ammette 8 e rifiuta quattro positivi nel fence con option_only_in_fence, mentre grep conta 1. Il sottoproblema 9 ha RED 159c742da7b359851dc1709c0d39cfbd22f8f636, 93 falliti e 829 passati, stdout 0f64697781f127009f88aa3b2169d31ae0be68089e9e425dbb4312cd68363332, perch\u00e9 argparse non distingue un errore Git da zero file. GREEN e783119307db4856b5cdd38be3a7ec53466f3aef, 922 passati, stdout b807810442d7005b21e12455b914efb421d596e3dc5914e617513bceb968d99d. Il sottoproblema 10 ha RED ec9cf4c9f7ea61ffb738ec55e64b04bbbb772c09: lo step Classify pull request CI route \u00e8 assente, 9 falliti e 926 passati, stdout 06776f42bc1cfebec2f46f6712787fe10f448fefaca949ddb056df74f86c98f6. La misura del sink \u00e8 a243659de0ee732f48235e3ae5a1c734cabd324f. GREEN 9536743c36b55b92cc1a61a332032a181c3068a3, 935 passati, stdout 0865bd4ce86256eeaee7cfcbb4cc183686a3aef173877982babc1e5d12c9cf55. I tre workflow pubblicano la riga dell'opzione 2. Il guard normalizza al blob di c85ebaed e gli offset hanno digest ee23555b467e2e822ad5e6d8484ad959fc1f9f1d959eb17b2a3c76820a09850e. Il sottoproblema 11 riesegue a 9536743c36b55b92cc1a61a332032a181c3068a3 l\u2019asserzione di B test_ci_cache_actions_are_exact_key_pinned_in_every_stack_job: 1 fallito in 0,11 s, stdout c81fd3553932bdfd6ab0035f1353e5830c6690df262afde26d658e263ab818c7, perch\u00e9 i job senza provisioning includono classify-ci-route. Nessun nuovo commit RED: l\u2019asserzione era rimasta intatta. GREEN dfc4f7b54b4fa4d2d55a4f18e9820146936885d7. Il modulo reports/tests/test_fuseki_archive_acquisition.py passa 68 test in 0,33 s, stdout c68a80b78fa7c2d73da2b440331dfbb4e664c4975b63b7a4f82aa6dcbca0f51f. I quattro test del guard passano in 0,25 s, stdout b4e6716fbd6745e8531d806d530757d7b2e907a881718c8369d92405a53c4ebc. Prossimo sottoproblema 12. Il sottoproblema 12 riesegue a dfc4f7b54b4fa4d2d55a4f18e9820146936885d7 il test di B test_exact_seeding_only_diff: 1 fallito, 2 passati e 47 subtest in 0,42 s, stdout 9e71e50673385eba3d3446b8933636ba839d2da930276caac0be3a197ce4e885, perch\u00e9 protected(old) != protected(new) sul consumer 0043 (test/assert/pytest.raises/decorator changed). Nessun commit RED. GREEN ce289e37529c0450365bf240b14f7407de160487: 3 passati e 47 subtest in 11,63 s, stdout 40374a24335785960febe854d78cb2b4d8988ea98540f6ca7abe703cbf5fc93e. Il sottoproblema 13 ha RED b71fa0b5720f1885b4d882d6dd6cedfc1b2d69e1. Manca reports/tests/conftest.py: FileNotFoundError. La collection -m requires_live_stack, con i cinque ignore, esce 5 e deseleziona 2179 test. 2 falliti in 1,38 s, stdout f434d6fbc52a77df6ff005689722c78787d4933ec9dc305941fe287ac2a8f130. GREEN 9d85c026e14a451a46962334599d2750c4623c6b, 2 passati in 1,76 s, stdout 47584b90b98ce95d4cd8444ae958d8ade8527e6a2ebd5d046bc2c5a4ea16bf52. Le sole funzioni live sono le tre del relay. Il test non live del modulo misto resta nel complemento. Il sottoproblema 14 ha RED ba63501dd1a04b4f96e5303d1885bb4b7de72f1e, 12 falliti in 0,50 s perch\u00e9 il modulo \u00e8 assente, stdout e stderr 8a40d99446e2b710669e577331281f3112b507a5ed4c74c0dcd8c1b4729cbd8b. GREEN 8d64ee41ffed2499885dcac483e70b3e994a15db, 12 passati, stdout 4c6e2b5a3f4ed072c3f19a665b6512afdeccd0a6237dd921e7faea58dd8b69c7, stderr vuoto. La ricerca per appartenenza sulla lista di argv non vedeva il token scripts/: la correzione cerca dentro ogni token ed \u00e8 nel GREEN, senza riscrivere il RED. In questo passo sono seguiti la riga 14 di E, la riga del runner in A e in D.3 per l'argv ordinario, il formato prima del piano e il rifiuto di --head HEAD. Il referto schema e il ripristino di D.3 restano al sottoproblema 15. Le righe 15-25 non sono questo passo. N non \u00e8 rimisurato: il nuovo script non \u00e8 fra i file pinati e main \u00e8 avanzato solo con sincronizzazioni di stato. H resta l'opzione 2 gi\u00e0 applicata e i workflow non si toccano, cos\u00ec gli offset del guard restano fermi. G \u00e8 aggiornato con il runner.",
         "historical_E_before_rem0066_live_stack_marker_20261209": "Completati 1\u201312. I punti 1\u20138 restano al GREEN f3c7e33bbcad6f9377b30d601b622e36be700b27: RED f408f8ccf2cb863b20a98bac79edcd9970d342d0, 182 falliti e 647 passati, 829 passati al GREEN; sui 72 file il donatore ammette 8 e rifiuta quattro positivi nel fence con option_only_in_fence, mentre grep conta 1. Il sottoproblema 9 ha RED 159c742da7b359851dc1709c0d39cfbd22f8f636, 93 falliti e 829 passati, stdout 0f64697781f127009f88aa3b2169d31ae0be68089e9e425dbb4312cd68363332, perch\u00e9 argparse non distingue un errore Git da zero file. GREEN e783119307db4856b5cdd38be3a7ec53466f3aef, 922 passati, stdout b807810442d7005b21e12455b914efb421d596e3dc5914e617513bceb968d99d. Il sottoproblema 10 ha RED ec9cf4c9f7ea61ffb738ec55e64b04bbbb772c09: lo step Classify pull request CI route \u00e8 assente, 9 falliti e 926 passati, stdout 06776f42bc1cfebec2f46f6712787fe10f448fefaca949ddb056df74f86c98f6. La misura del sink \u00e8 a243659de0ee732f48235e3ae5a1c734cabd324f. GREEN 9536743c36b55b92cc1a61a332032a181c3068a3, 935 passati, stdout 0865bd4ce86256eeaee7cfcbb4cc183686a3aef173877982babc1e5d12c9cf55. I tre workflow pubblicano la riga dell'opzione 2. Il guard normalizza al blob di c85ebaed e gli offset hanno digest ee23555b467e2e822ad5e6d8484ad959fc1f9f1d959eb17b2a3c76820a09850e. Il sottoproblema 11 riesegue a 9536743c36b55b92cc1a61a332032a181c3068a3 l\u2019asserzione di B test_ci_cache_actions_are_exact_key_pinned_in_every_stack_job: 1 fallito in 0,11 s, stdout c81fd3553932bdfd6ab0035f1353e5830c6690df262afde26d658e263ab818c7, perch\u00e9 i job senza provisioning includono classify-ci-route. Nessun nuovo commit RED: l\u2019asserzione era rimasta intatta. GREEN dfc4f7b54b4fa4d2d55a4f18e9820146936885d7. Il modulo reports/tests/test_fuseki_archive_acquisition.py passa 68 test in 0,33 s, stdout c68a80b78fa7c2d73da2b440331dfbb4e664c4975b63b7a4f82aa6dcbca0f51f. I quattro test del guard passano in 0,25 s, stdout b4e6716fbd6745e8531d806d530757d7b2e907a881718c8369d92405a53c4ebc. Prossimo sottoproblema 12. Il sottoproblema 12 riesegue a dfc4f7b54b4fa4d2d55a4f18e9820146936885d7 il test di B test_exact_seeding_only_diff: 1 fallito, 2 passati e 47 subtest in 0,42 s, stdout 9e71e50673385eba3d3446b8933636ba839d2da930276caac0be3a197ce4e885, perch\u00e9 protected(old) != protected(new) sul consumer 0043 (test/assert/pytest.raises/decorator changed). Nessun commit RED. GREEN ce289e37529c0450365bf240b14f7407de160487: 3 passati e 47 subtest in 11,63 s, stdout 40374a24335785960febe854d78cb2b4d8988ea98540f6ca7abe703cbf5fc93e.",
         "historical_E_before_rem0066_ordinary_runner_20261209": "Completati 1\u201313. I punti 1\u20138 restano al GREEN f3c7e33bbcad6f9377b30d601b622e36be700b27: RED f408f8ccf2cb863b20a98bac79edcd9970d342d0, 182 falliti e 647 passati, 829 passati al GREEN; sui 72 file il donatore ammette 8 e rifiuta quattro positivi nel fence con option_only_in_fence, mentre grep conta 1. Il sottoproblema 9 ha RED 159c742da7b359851dc1709c0d39cfbd22f8f636, 93 falliti e 829 passati, stdout 0f64697781f127009f88aa3b2169d31ae0be68089e9e425dbb4312cd68363332, perch\u00e9 argparse non distingue un errore Git da zero file. GREEN e783119307db4856b5cdd38be3a7ec53466f3aef, 922 passati, stdout b807810442d7005b21e12455b914efb421d596e3dc5914e617513bceb968d99d. Il sottoproblema 10 ha RED ec9cf4c9f7ea61ffb738ec55e64b04bbbb772c09: lo step Classify pull request CI route \u00e8 assente, 9 falliti e 926 passati, stdout 06776f42bc1cfebec2f46f6712787fe10f448fefaca949ddb056df74f86c98f6. La misura del sink \u00e8 a243659de0ee732f48235e3ae5a1c734cabd324f. GREEN 9536743c36b55b92cc1a61a332032a181c3068a3, 935 passati, stdout 0865bd4ce86256eeaee7cfcbb4cc183686a3aef173877982babc1e5d12c9cf55. I tre workflow pubblicano la riga dell'opzione 2. Il guard normalizza al blob di c85ebaed e gli offset hanno digest ee23555b467e2e822ad5e6d8484ad959fc1f9f1d959eb17b2a3c76820a09850e. Il sottoproblema 11 riesegue a 9536743c36b55b92cc1a61a332032a181c3068a3 l\u2019asserzione di B test_ci_cache_actions_are_exact_key_pinned_in_every_stack_job: 1 fallito in 0,11 s, stdout c81fd3553932bdfd6ab0035f1353e5830c6690df262afde26d658e263ab818c7, perch\u00e9 i job senza provisioning includono classify-ci-route. Nessun nuovo commit RED: l\u2019asserzione era rimasta intatta. GREEN dfc4f7b54b4fa4d2d55a4f18e9820146936885d7. Il modulo reports/tests/test_fuseki_archive_acquisition.py passa 68 test in 0,33 s, stdout c68a80b78fa7c2d73da2b440331dfbb4e664c4975b63b7a4f82aa6dcbca0f51f. I quattro test del guard passano in 0,25 s, stdout b4e6716fbd6745e8531d806d530757d7b2e907a881718c8369d92405a53c4ebc. Prossimo sottoproblema 12. Il sottoproblema 12 riesegue a dfc4f7b54b4fa4d2d55a4f18e9820146936885d7 il test di B test_exact_seeding_only_diff: 1 fallito, 2 passati e 47 subtest in 0,42 s, stdout 9e71e50673385eba3d3446b8933636ba839d2da930276caac0be3a197ce4e885, perch\u00e9 protected(old) != protected(new) sul consumer 0043 (test/assert/pytest.raises/decorator changed). Nessun commit RED. GREEN ce289e37529c0450365bf240b14f7407de160487: 3 passati e 47 subtest in 11,63 s, stdout 40374a24335785960febe854d78cb2b4d8988ea98540f6ca7abe703cbf5fc93e. Il sottoproblema 13 ha RED b71fa0b5720f1885b4d882d6dd6cedfc1b2d69e1. Manca reports/tests/conftest.py: FileNotFoundError. La collection -m requires_live_stack, con i cinque ignore, esce 5 e deseleziona 2179 test. 2 falliti in 1,38 s, stdout f434d6fbc52a77df6ff005689722c78787d4933ec9dc305941fe287ac2a8f130. GREEN 9d85c026e14a451a46962334599d2750c4623c6b, 2 passati in 1,76 s, stdout 47584b90b98ce95d4cd8444ae958d8ade8527e6a2ebd5d046bc2c5a4ea16bf52. Le sole funzioni live sono le tre del relay. Il test non live del modulo misto resta nel complemento.",
         "historical_E_before_rem0066_rem0031_20261209": "Completati 1\u201311. I punti 1\u20138 restano al GREEN f3c7e33bbcad6f9377b30d601b622e36be700b27: RED f408f8ccf2cb863b20a98bac79edcd9970d342d0, 182 falliti e 647 passati, 829 passati al GREEN; sui 72 file il donatore ammette 8 e rifiuta quattro positivi nel fence con option_only_in_fence, mentre grep conta 1. Il sottoproblema 9 ha RED 159c742da7b359851dc1709c0d39cfbd22f8f636, 93 falliti e 829 passati, stdout 0f64697781f127009f88aa3b2169d31ae0be68089e9e425dbb4312cd68363332, perch\u00e9 argparse non distingue un errore Git da zero file. GREEN e783119307db4856b5cdd38be3a7ec53466f3aef, 922 passati, stdout b807810442d7005b21e12455b914efb421d596e3dc5914e617513bceb968d99d. Il sottoproblema 10 ha RED ec9cf4c9f7ea61ffb738ec55e64b04bbbb772c09: lo step Classify pull request CI route \u00e8 assente, 9 falliti e 926 passati, stdout 06776f42bc1cfebec2f46f6712787fe10f448fefaca949ddb056df74f86c98f6. La misura del sink \u00e8 a243659de0ee732f48235e3ae5a1c734cabd324f. GREEN 9536743c36b55b92cc1a61a332032a181c3068a3, 935 passati, stdout 0865bd4ce86256eeaee7cfcbb4cc183686a3aef173877982babc1e5d12c9cf55. I tre workflow pubblicano la riga dell'opzione 2. Il guard normalizza al blob di c85ebaed e gli offset hanno digest ee23555b467e2e822ad5e6d8484ad959fc1f9f1d959eb17b2a3c76820a09850e. Il sottoproblema 11 riesegue a 9536743c36b55b92cc1a61a332032a181c3068a3 l\u2019asserzione di B test_ci_cache_actions_are_exact_key_pinned_in_every_stack_job: 1 fallito in 0,11 s, stdout c81fd3553932bdfd6ab0035f1353e5830c6690df262afde26d658e263ab818c7, perch\u00e9 i job senza provisioning includono classify-ci-route. Nessun nuovo commit RED: l\u2019asserzione era rimasta intatta. GREEN dfc4f7b54b4fa4d2d55a4f18e9820146936885d7. Il modulo reports/tests/test_fuseki_archive_acquisition.py passa 68 test in 0,33 s, stdout c68a80b78fa7c2d73da2b440331dfbb4e664c4975b63b7a4f82aa6dcbca0f51f. I quattro test del guard passano in 0,25 s, stdout b4e6716fbd6745e8531d806d530757d7b2e907a881718c8369d92405a53c4ebc. Prossimo sottoproblema 12.",
+        "historical_E_before_rem0066_self_check_20261209": "Completati 1\u201313. I punti 1\u20138 restano al GREEN f3c7e33bbcad6f9377b30d601b622e36be700b27: RED f408f8ccf2cb863b20a98bac79edcd9970d342d0, 182 falliti e 647 passati, 829 passati al GREEN; sui 72 file il donatore ammette 8 e rifiuta quattro positivi nel fence con option_only_in_fence, mentre grep conta 1. Il sottoproblema 9 ha RED 159c742da7b359851dc1709c0d39cfbd22f8f636, 93 falliti e 829 passati, stdout 0f64697781f127009f88aa3b2169d31ae0be68089e9e425dbb4312cd68363332, perch\u00e9 argparse non distingue un errore Git da zero file. GREEN e783119307db4856b5cdd38be3a7ec53466f3aef, 922 passati, stdout b807810442d7005b21e12455b914efb421d596e3dc5914e617513bceb968d99d. Il sottoproblema 10 ha RED ec9cf4c9f7ea61ffb738ec55e64b04bbbb772c09: lo step Classify pull request CI route \u00e8 assente, 9 falliti e 926 passati, stdout 06776f42bc1cfebec2f46f6712787fe10f448fefaca949ddb056df74f86c98f6. La misura del sink \u00e8 a243659de0ee732f48235e3ae5a1c734cabd324f. GREEN 9536743c36b55b92cc1a61a332032a181c3068a3, 935 passati, stdout 0865bd4ce86256eeaee7cfcbb4cc183686a3aef173877982babc1e5d12c9cf55. I tre workflow pubblicano la riga dell'opzione 2. Il guard normalizza al blob di c85ebaed e gli offset hanno digest ee23555b467e2e822ad5e6d8484ad959fc1f9f1d959eb17b2a3c76820a09850e. Il sottoproblema 11 riesegue a 9536743c36b55b92cc1a61a332032a181c3068a3 l\u2019asserzione di B test_ci_cache_actions_are_exact_key_pinned_in_every_stack_job: 1 fallito in 0,11 s, stdout c81fd3553932bdfd6ab0035f1353e5830c6690df262afde26d658e263ab818c7, perch\u00e9 i job senza provisioning includono classify-ci-route. Nessun nuovo commit RED: l\u2019asserzione era rimasta intatta. GREEN dfc4f7b54b4fa4d2d55a4f18e9820146936885d7. Il modulo reports/tests/test_fuseki_archive_acquisition.py passa 68 test in 0,33 s, stdout c68a80b78fa7c2d73da2b440331dfbb4e664c4975b63b7a4f82aa6dcbca0f51f. I quattro test del guard passano in 0,25 s, stdout b4e6716fbd6745e8531d806d530757d7b2e907a881718c8369d92405a53c4ebc. Prossimo sottoproblema 12. Il sottoproblema 12 riesegue a dfc4f7b54b4fa4d2d55a4f18e9820146936885d7 il test di B test_exact_seeding_only_diff: 1 fallito, 2 passati e 47 subtest in 0,42 s, stdout 9e71e50673385eba3d3446b8933636ba839d2da930276caac0be3a197ce4e885, perch\u00e9 protected(old) != protected(new) sul consumer 0043 (test/assert/pytest.raises/decorator changed). Nessun commit RED. GREEN ce289e37529c0450365bf240b14f7407de160487: 3 passati e 47 subtest in 11,63 s, stdout 40374a24335785960febe854d78cb2b4d8988ea98540f6ca7abe703cbf5fc93e. Il sottoproblema 13 ha RED b71fa0b5720f1885b4d882d6dd6cedfc1b2d69e1. Manca reports/tests/conftest.py: FileNotFoundError. La collection -m requires_live_stack, con i cinque ignore, esce 5 e deseleziona 2179 test. 2 falliti in 1,38 s, stdout f434d6fbc52a77df6ff005689722c78787d4933ec9dc305941fe287ac2a8f130. GREEN 9d85c026e14a451a46962334599d2750c4623c6b, 2 passati in 1,76 s, stdout 47584b90b98ce95d4cd8444ae958d8ade8527e6a2ebd5d046bc2c5a4ea16bf52. Le sole funzioni live sono le tre del relay. Il test non live del modulo misto resta nel complemento. Il sottoproblema 14 ha RED ba63501dd1a04b4f96e5303d1885bb4b7de72f1e, 12 falliti in 0,50 s perch\u00e9 il modulo \u00e8 assente, stdout e stderr 8a40d99446e2b710669e577331281f3112b507a5ed4c74c0dcd8c1b4729cbd8b. GREEN 8d64ee41ffed2499885dcac483e70b3e994a15db, 12 passati, stdout 4c6e2b5a3f4ed072c3f19a665b6512afdeccd0a6237dd921e7faea58dd8b69c7, stderr vuoto. La ricerca per appartenenza sulla lista di argv non vedeva il token scripts/: la correzione cerca dentro ogni token ed \u00e8 nel GREEN, senza riscrivere il RED. In questo passo sono seguiti la riga 14 di E, la riga del runner in A e in D.3 per l'argv ordinario, il formato prima del piano e il rifiuto di --head HEAD. Il referto schema e il ripristino di D.3 restano al sottoproblema 15. Le righe 15-25 non sono questo passo. N non \u00e8 rimisurato: il nuovo script non \u00e8 fra i file pinati e main \u00e8 avanzato solo con sincronizzazioni di stato. H resta l'opzione 2 gi\u00e0 applicata e i workflow non si toccano, cos\u00ec gli offset del guard restano fermi. G \u00e8 aggiornato con il runner. Il sottoproblema 15 ha RED 58c8c663265d28df7fc9f0d9ce7e4241f1eb8e59, 9 falliti in 0,44 s perch\u00e9 i cinque programmi non partono, stdout 0d3916c910b701cebb61ea68342183edc892e3692e3c03d2f6081e75db8d46f9, stderr vuoto. GREEN 21cfb8182830d04a5e760f4dd33fb38155bc1c6e, 9 passati in 0,38 s, stdout 0a551cec495eb55225b6c89f1cb2c4cdbf81bd2c5752e23b2d46428c7f5b9040, stderr vuoto. Il modulo intero passa 958 test in 60,78 s. In questo passo sono seguiti E riga 15 e D.3 sul referto schema, sui cinque programmi e sul ripristino. Le righe 16-25 non sono questo passo.",
         "historical_G_before_rem0066_cache_guard_20261209": "Passate le prove della CLI del classificatore su storie e ref reali. Per il formato, 72 celle, contatori per famiglia, titoli esatti, NUL e uguaglianza fra path e blob. Il conteggio pubblicato \u00e8 il grep del PO. La CLI sul diff legge il blob esatto della testa per A e M, pi\u00f9 file, un errore su uno, senza il corpus storico: git_error \u00e8 distinto da una selezione vuota e read_error conserva l\u2019elenco dei file. I comandi sono rev-parse, merge-base, diff name-status e cat-file. Nel sottoproblema 10 i tre workflow eseguono lo stesso step dell'opzione 2. L'output reale, un byte o uno status non autorizzato e il guasto H su sink scrivibile pubblicano la riga decisa, una sola volta. Il sink indisponibile fa fallire lo step. Il figlio non riceve GITHUB_OUTPUT. Il classificatore \u00e8 il blob della base.",
         "historical_G_before_rem0066_classify_20261209": "Passate le prove della CLI del classificatore su storie e ref reali. Per il formato, 72 celle, contatori per famiglia, titoli esatti, NUL e uguaglianza fra path e blob. Il conteggio pubblicato \u00e8 il grep del PO. La CLI sul diff legge il blob esatto della testa per A e M, pi\u00f9 file, un errore su uno, senza il corpus storico: git_error \u00e8 distinto da una selezione vuota e read_error conserva l\u2019elenco dei file. I comandi sono rev-parse, merge-base, diff name-status e cat-file.",
         "historical_G_before_rem0066_import_exit_20261209": "Passate le prove della CLI del classificatore su storie e ref reali. Per il formato, 72 celle, contatori per famiglia, titoli esatti, NUL e uguaglianza fra path e blob. Il conteggio pubblicato \u00e8 il grep del PO. La CLI sul diff legge il blob esatto della testa per A e M, pi\u00f9 file, un errore su uno, senza il corpus storico: git_error \u00e8 distinto da una selezione vuota e read_error conserva l\u2019elenco dei file. I comandi sono rev-parse, merge-base, diff name-status e cat-file. Nel sottoproblema 10 i tre workflow eseguono lo stesso step dell'opzione 2. L'output reale, un byte o uno status non autorizzato e il guasto H su sink scrivibile pubblicano la riga decisa, una sola volta. Il sink indisponibile fa fallire lo step. Il figlio non riceve GITHUB_OUTPUT. Il classificatore \u00e8 il blob della base. Nel sottoproblema 11 i tre workflow tengono sette job di provisioning con cache appuntata e ammettono soltanto classify-ci-route e l\u2019aggregatore 0049 fra gli altri job. L\u2019aggregatore conserva i needs. Uno spostamento, un frammento ripetuto e una regressione su un altro workflow falliscono. scripts/acquire_fuseki_archive.py resta quello di B. Nel sottoproblema 12 IdentityRecord e le due chiamate register di REM-0024 restano confrontate con la base 60afecfb0428350b552f77861455b695ebbd24f1. La superficie protetta 6fbd9981811bb6ecef4f20aa0c71c67ca8bce3f0cf7822f9c75e2455e92bc229, i dump delle funzioni cb88d8700390a4b4d9ef3347ce70abfa7604d79f17fce60b4750a4372b92a56e e le istruzioni di modulo 361dd3a413a94fefda4fcbe9edb491e7c4d18aff5dbd00a7b9affcbccb7c49e6 sono congelati sull\u2019albero vivo. Il pin vivo \u00e8 a0fb4e77e6cf36d5ef4e184e1e803321e30e8981f1ad753a2fcbb6915208b203. Il pin storico di seeding resta nel modulo e il test vivo non lo asserisce. Ogni mutazione sui sei consumer \u00e8 rifiutata. I sei file dei consumer non cambiano. Nel sottoproblema 13 la selezione non-stack \u00e8 il marker requires_live_stack. I cinque ignore precedono -q e sono solo i cinque programmi che escono all'import. Le due collection complementari sono disgiunte e ricompongono la collection. Un sorgente illeggibile non viene marcato. Il runner ordinario confronta l'argv con i gate registrati, si ferma al primo errore, invoca davvero il formato sulla testa della PR anche se il checkout \u00e8 il merge sintetico, e lascia il rifiuto del piano bloccante. Un comando che non parte esce 1. Il letterale HEAD, un branch main e un evento in disaccordo non avviano gate. I cinque programmi non sono comandi e compaiono una sola volta come --ignore prima di -q.",
         "historical_G_before_rem0066_live_stack_marker_20261209": "Passate le prove della CLI del classificatore su storie e ref reali. Per il formato, 72 celle, contatori per famiglia, titoli esatti, NUL e uguaglianza fra path e blob. Il conteggio pubblicato \u00e8 il grep del PO. La CLI sul diff legge il blob esatto della testa per A e M, pi\u00f9 file, un errore su uno, senza il corpus storico: git_error \u00e8 distinto da una selezione vuota e read_error conserva l\u2019elenco dei file. I comandi sono rev-parse, merge-base, diff name-status e cat-file. Nel sottoproblema 10 i tre workflow eseguono lo stesso step dell'opzione 2. L'output reale, un byte o uno status non autorizzato e il guasto H su sink scrivibile pubblicano la riga decisa, una sola volta. Il sink indisponibile fa fallire lo step. Il figlio non riceve GITHUB_OUTPUT. Il classificatore \u00e8 il blob della base. Nel sottoproblema 11 i tre workflow tengono sette job di provisioning con cache appuntata e ammettono soltanto classify-ci-route e l\u2019aggregatore 0049 fra gli altri job. L\u2019aggregatore conserva i needs. Uno spostamento, un frammento ripetuto e una regressione su un altro workflow falliscono. scripts/acquire_fuseki_archive.py resta quello di B. Nel sottoproblema 12 IdentityRecord e le due chiamate register di REM-0024 restano confrontate con la base 60afecfb0428350b552f77861455b695ebbd24f1. La superficie protetta 6fbd9981811bb6ecef4f20aa0c71c67ca8bce3f0cf7822f9c75e2455e92bc229, i dump delle funzioni cb88d8700390a4b4d9ef3347ce70abfa7604d79f17fce60b4750a4372b92a56e e le istruzioni di modulo 361dd3a413a94fefda4fcbe9edb491e7c4d18aff5dbd00a7b9affcbccb7c49e6 sono congelati sull\u2019albero vivo. Il pin vivo \u00e8 a0fb4e77e6cf36d5ef4e184e1e803321e30e8981f1ad753a2fcbb6915208b203. Il pin storico di seeding resta nel modulo e il test vivo non lo asserisce. Ogni mutazione sui sei consumer \u00e8 rifiutata. I sei file dei consumer non cambiano.",
         "historical_G_before_rem0066_ordinary_runner_20261209": "Passate le prove della CLI del classificatore su storie e ref reali. Per il formato, 72 celle, contatori per famiglia, titoli esatti, NUL e uguaglianza fra path e blob. Il conteggio pubblicato \u00e8 il grep del PO. La CLI sul diff legge il blob esatto della testa per A e M, pi\u00f9 file, un errore su uno, senza il corpus storico: git_error \u00e8 distinto da una selezione vuota e read_error conserva l\u2019elenco dei file. I comandi sono rev-parse, merge-base, diff name-status e cat-file. Nel sottoproblema 10 i tre workflow eseguono lo stesso step dell'opzione 2. L'output reale, un byte o uno status non autorizzato e il guasto H su sink scrivibile pubblicano la riga decisa, una sola volta. Il sink indisponibile fa fallire lo step. Il figlio non riceve GITHUB_OUTPUT. Il classificatore \u00e8 il blob della base. Nel sottoproblema 11 i tre workflow tengono sette job di provisioning con cache appuntata e ammettono soltanto classify-ci-route e l\u2019aggregatore 0049 fra gli altri job. L\u2019aggregatore conserva i needs. Uno spostamento, un frammento ripetuto e una regressione su un altro workflow falliscono. scripts/acquire_fuseki_archive.py resta quello di B. Nel sottoproblema 12 IdentityRecord e le due chiamate register di REM-0024 restano confrontate con la base 60afecfb0428350b552f77861455b695ebbd24f1. La superficie protetta 6fbd9981811bb6ecef4f20aa0c71c67ca8bce3f0cf7822f9c75e2455e92bc229, i dump delle funzioni cb88d8700390a4b4d9ef3347ce70abfa7604d79f17fce60b4750a4372b92a56e e le istruzioni di modulo 361dd3a413a94fefda4fcbe9edb491e7c4d18aff5dbd00a7b9affcbccb7c49e6 sono congelati sull\u2019albero vivo. Il pin vivo \u00e8 a0fb4e77e6cf36d5ef4e184e1e803321e30e8981f1ad753a2fcbb6915208b203. Il pin storico di seeding resta nel modulo e il test vivo non lo asserisce. Ogni mutazione sui sei consumer \u00e8 rifiutata. I sei file dei consumer non cambiano. Nel sottoproblema 13 la selezione non-stack \u00e8 il marker requires_live_stack. I cinque ignore precedono -q e sono solo i cinque programmi che escono all'import. Le due collection complementari sono disgiunte e ricompongono la collection. Un sorgente illeggibile non viene marcato.",
         "historical_G_before_rem0066_rem0031_20261209": "Passate le prove della CLI del classificatore su storie e ref reali. Per il formato, 72 celle, contatori per famiglia, titoli esatti, NUL e uguaglianza fra path e blob. Il conteggio pubblicato \u00e8 il grep del PO. La CLI sul diff legge il blob esatto della testa per A e M, pi\u00f9 file, un errore su uno, senza il corpus storico: git_error \u00e8 distinto da una selezione vuota e read_error conserva l\u2019elenco dei file. I comandi sono rev-parse, merge-base, diff name-status e cat-file. Nel sottoproblema 10 i tre workflow eseguono lo stesso step dell'opzione 2. L'output reale, un byte o uno status non autorizzato e il guasto H su sink scrivibile pubblicano la riga decisa, una sola volta. Il sink indisponibile fa fallire lo step. Il figlio non riceve GITHUB_OUTPUT. Il classificatore \u00e8 il blob della base. Nel sottoproblema 11 i tre workflow tengono sette job di provisioning con cache appuntata e ammettono soltanto classify-ci-route e l\u2019aggregatore 0049 fra gli altri job. L\u2019aggregatore conserva i needs. Uno spostamento, un frammento ripetuto e una regressione su un altro workflow falliscono. scripts/acquire_fuseki_archive.py resta quello di B.",
-        "historical_N_before_rem0066_ordinary_runner_20261209": "Rimisurati 13 pin di 7 teste fuori dai 75 completed. Albero delle evidenze, file interessati, selettore e insieme completed uguali su main osservata."
+        "historical_G_before_rem0066_self_check_20261209": "Passate le prove della CLI del classificatore su storie e ref reali. Per il formato, 72 celle, contatori per famiglia, titoli esatti, NUL e uguaglianza fra path e blob. Il conteggio pubblicato \u00e8 il grep del PO. La CLI sul diff legge il blob esatto della testa per A e M, pi\u00f9 file, un errore su uno, senza il corpus storico: git_error \u00e8 distinto da una selezione vuota e read_error conserva l\u2019elenco dei file. I comandi sono rev-parse, merge-base, diff name-status e cat-file. Nel sottoproblema 10 i tre workflow eseguono lo stesso step dell'opzione 2. L'output reale, un byte o uno status non autorizzato e il guasto H su sink scrivibile pubblicano la riga decisa, una sola volta. Il sink indisponibile fa fallire lo step. Il figlio non riceve GITHUB_OUTPUT. Il classificatore \u00e8 il blob della base. Nel sottoproblema 11 i tre workflow tengono sette job di provisioning con cache appuntata e ammettono soltanto classify-ci-route e l\u2019aggregatore 0049 fra gli altri job. L\u2019aggregatore conserva i needs. Uno spostamento, un frammento ripetuto e una regressione su un altro workflow falliscono. scripts/acquire_fuseki_archive.py resta quello di B. Nel sottoproblema 12 IdentityRecord e le due chiamate register di REM-0024 restano confrontate con la base 60afecfb0428350b552f77861455b695ebbd24f1. La superficie protetta 6fbd9981811bb6ecef4f20aa0c71c67ca8bce3f0cf7822f9c75e2455e92bc229, i dump delle funzioni cb88d8700390a4b4d9ef3347ce70abfa7604d79f17fce60b4750a4372b92a56e e le istruzioni di modulo 361dd3a413a94fefda4fcbe9edb491e7c4d18aff5dbd00a7b9affcbccb7c49e6 sono congelati sull\u2019albero vivo. Il pin vivo \u00e8 a0fb4e77e6cf36d5ef4e184e1e803321e30e8981f1ad753a2fcbb6915208b203. Il pin storico di seeding resta nel modulo e il test vivo non lo asserisce. Ogni mutazione sui sei consumer \u00e8 rifiutata. I sei file dei consumer non cambiano. Nel sottoproblema 13 la selezione non-stack \u00e8 il marker requires_live_stack. I cinque ignore precedono -q e sono solo i cinque programmi che escono all'import. Le due collection complementari sono disgiunte e ricompongono la collection. Un sorgente illeggibile non viene marcato. Il runner ordinario confronta l'argv con i gate registrati, si ferma al primo errore, invoca davvero il formato sulla testa della PR anche se il checkout \u00e8 il merge sintetico, e lascia il rifiuto del piano bloccante. Un comando che non parte esce 1. Il letterale HEAD, un branch main e un evento in disaccordo non avviano gate. I cinque programmi non sono comandi e compaiono una sola volta come --ignore prima di -q. Nel sottoproblema 15, a gate verdi, il runner esegue i cinque programmi. Il referto schema \u00e8 il testo misurato: PASS duplicato, identit\u00e0 diversa, FAIL diverso, confine non LF e riga inattesa falliscono anche con gli stessi totali. L'eccezione di avvio esce 1 e ripristina i cinque JSON. Il ripristino fallito esce diverso da zero. Successo e guasto dell'ultimo programma rileggono i byte originali di tutti e cinque i file, compresi il primo e l'ultimo.",
+        "historical_N_before_rem0066_ordinary_runner_20261209": "Rimisurati 13 pin di 7 teste fuori dai 75 completed. Albero delle evidenze, file interessati, selettore e insieme completed uguali su main osservata.",
+        "historical_N_before_rem0066_self_check_20261209": "Rimisurati 13 pin di 7 teste fuori dai 75 completed. Albero delle evidenze, file interessati, selettore e insieme completed uguali su main osservata. Sul sottoproblema 14 l'inventario non \u00e8 rieseguito: scripts/run_state_only_ci_path.py \u00e8 nuovo e non \u00e8 fra i file pinati misurati, e origin/main \u00e8 avanzato solo per sincronizzazioni di stato."
       },
       "analysis_points_before_contract": {
         "A": "Applicati i quattro ingressi come perimetro di progettazione. Contratto completo prima dei RED, ancora da scrivere.",
@@ -14000,7 +14005,7 @@
         "red_test": "reports/tests/test_fuseki_archive_acquisition.py::test_ci_cache_actions_are_exact_key_pinned_in_every_stack_job"
       },
       "candidate_branch": "governed/ocor-dev-rem-0066-fast-path",
-      "candidate_head": "21cfb8182830d04a5e760f4dd33fb38155bc1c6e",
+      "candidate_head": "1a958ea7d088d5c16b1a77b61c8cfa2330d1b3c3",
       "candidate_worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path",
       "classifier_path_matrix": {
         "cli_cases": 324,
@@ -14372,6 +14377,7 @@
       "historical_candidate_head_before_rem0066_live_stack_marker_20261209": "ce289e37529c0450365bf240b14f7407de160487",
       "historical_candidate_head_before_rem0066_ordinary_runner_20261209": "9d85c026e14a451a46962334599d2750c4623c6b",
       "historical_candidate_head_before_rem0066_rem0031_20261209": "dfc4f7b54b4fa4d2d55a4f18e9820146936885d7",
+      "historical_candidate_head_before_rem0066_self_check_20261209": "21cfb8182830d04a5e760f4dd33fb38155bc1c6e",
       "historical_next_action_before_rem0066_cache_guard_20261209": "Da 9536743c36b55b92cc1a61a332032a181c3068a3 sul branch governed/ocor-dev-rem-0066-fast-path, eseguire il sottoproblema 11. Job precedenti/nuovi \u2192 guard di integrazione e cache. RED delle asserzioni di B sui workflow con routing; GREEN su sette job di provisioning, i due altri job e i needs dell'aggregatore 0049. Eseguire anche i negativi per spostamento, frammento ripetuto e regressione su un altro workflow. Delta Fuseki autorizzato in A.",
       "historical_next_action_before_rem0066_classify_20261209": "Da e783119307db4856b5cdd38be3a7ec53466f3aef sul branch governed/ocor-dev-rem-0066-fast-path, eseguire il sottoproblema 10. Tre workflow di B e decisione sulla risposta \u2192 classificazione comune. RED sul corpo originario e sul guasto H; GREEN su output reale in tutti e tre, aggiunta di byte/status non autorizzato e fallback per guasti. Patch atomica con il letterale e gli offset del guard.",
       "historical_next_action_before_rem0066_format_bytes_20261208": "Da 31c1be0cece77f84338f2b2497e22c4c0bf2dc98 sul branch governed/ocor-dev-rem-0066-fast-path, eseguire il sottoproblema 8. Misurare il RED del formato sui byte delle richieste, con il caso positivo nel fence. Verificare il conteggio con il grep del PO sugli stessi file generati, le intestazioni esatte e i contatori per famiglia. Lasciare l\u2019acquisizione del diff della CLI al sottoproblema 9.",
@@ -14380,6 +14386,7 @@
       "historical_next_action_before_rem0066_live_stack_marker_20261209": "Da ce289e37529c0450365bf240b14f7407de160487 sul branch governed/ocor-dev-rem-0066-fast-path, eseguire il sottoproblema 13. Collection reports/legacy \u2192 selezione meccanica non-stack. RED su assenza del marker/errata partizione; GREEN sulle due collection complementari e sui cinque soli ignore. Dimostrare sul modulo misto che i test non live rimangono.",
       "historical_next_action_before_rem0066_ordinary_runner_20261209": "Da 9d85c026e14a451a46962334599d2750c4623c6b sul branch governed/ocor-dev-rem-0066-fast-path, eseguire il sottoproblema 14. Stato B, 5 manifest e CLI \u2192 runner ordinario. RED su gate, flag o commit della PR mancanti; GREEN con confronto argv, stop al primo errore; nella prova integrata il formato \u00e8 realmente invocato, un rifiuto del piano resta bloccante.",
       "historical_next_action_before_rem0066_rem0031_20261209": "Da dfc4f7b54b4fa4d2d55a4f18e9820146936885d7 sul branch governed/ocor-dev-rem-0066-fast-path, eseguire il sottoproblema 12. Sei blob consumer B e guard finale adottato \u2192 test REM0031 ripristinato. RED di D.1; GREEN col guard finale e prove di mutazione su ciascuna superficie. Non modificare i sei consumer.",
+      "historical_next_action_before_rem0066_self_check_20261209": "Da 21cfb8182830d04a5e760f4dd33fb38155bc1c6e sul branch governed/ocor-dev-rem-0066-fast-path, eseguire il sottoproblema 16. Soluzione completa \u2192 autocontrollo e Q. Tutte le celle e i file modificati spiegati; propriet\u00e0, cardinalit\u00e0 ed esito per percorso; Ruff/mypy, indice, scope, piano, entrambi i gate; path e contatori del piano verificati prima del commit.",
       "import_exit": {
         "candidate_local_gates": [
           {
@@ -15022,7 +15029,7 @@
         "toolchain": "PASS",
         "verify_passed": 14
       },
-      "next_action": "Da 21cfb8182830d04a5e760f4dd33fb38155bc1c6e sul branch governed/ocor-dev-rem-0066-fast-path, eseguire il sottoproblema 16. Soluzione completa \u2192 autocontrollo e Q. Tutte le celle e i file modificati spiegati; propriet\u00e0, cardinalit\u00e0 ed esito per percorso; Ruff/mypy, indice, scope, piano, entrambi i gate; path e contatori del piano verificati prima del commit.",
+      "next_action": "Da 1a958ea7d088d5c16b1a77b61c8cfa2330d1b3c3 sul branch governed/ocor-dev-rem-0066-fast-path, eseguire il sottoproblema 17. Q \u2192 gate pre-campagna. D.4 inventario dai workflow di Q, preflight dei nomi di evidenza, conferma delle dipendenze nell'ambiente del workflow; riproducibili tutti verdi, altri motivati. Non scrivere prereview_request.json in questo turno.",
       "open_question": null,
       "ordinary_runner": {
         "byte_identical_to_donor": false,
@@ -15627,7 +15634,7 @@
         },
         "cycle": 2,
         "decision": "CICLO-REM-0066-ASTRA (2026-12-08)",
-        "declared_exception": "Il PO assegna la revisione a xAI e la verifica ad Anthropic, entrambi fornitori di precedenti implementatori. Il verifier usa un modello diverso. Analista e implementatore assegnato sono dello stesso modello. Revisore e verifier giudicano sul contratto e sulle decisioni. Questa iterazione del sottoproblema 14 \u00e8 eseguita dalla riserva Grok Build, grok-4.7, effort xhigh, xAI, secondo IMPLEMENTATORE-DI-RISERVA (2026-12-08). L\u2019implementatore assegnato resta Codex gpt-6.2-astra ultra. Il revisore assegnato \u00e8 dello stesso fornitore della riserva. Il verifier resta Anthropic.",
+        "declared_exception": "Il PO assegna la revisione a xAI e la verifica ad Anthropic, entrambi fornitori di precedenti implementatori. Il verifier usa un modello diverso. Analista e implementatore assegnato sono dello stesso modello. Revisore e verifier giudicano sul contratto e sulle decisioni. Questa iterazione del sottoproblema 16 \u00e8 eseguita dalla riserva Grok Build, grok-4.7, effort xhigh, xAI, secondo IMPLEMENTATORE-DI-RISERVA (2026-12-08). L\u2019implementatore assegnato resta Codex gpt-6.2-astra ultra. Il revisore assegnato \u00e8 dello stesso fornitore della riserva. Il verifier resta Anthropic.",
         "historical_declared_exception_before_rem0066_cache_guard_20261209": "Il PO assegna la revisione a xAI e la verifica ad Anthropic, entrambi fornitori di precedenti implementatori. Il verifier usa un modello diverso. Analista e implementatore attuale sono dello stesso modello. Revisore e verifier giudicano sul contratto e sulle decisioni; nessuna riserva. Questa iterazione del sottoproblema 10 \u00e8 eseguita dalla riserva Grok Build, grok-4.7, effort xhigh, xAI, secondo IMPLEMENTATORE-DI-RISERVA (2026-12-08). L\u2019implementatore assegnato resta Codex gpt-6.2-astra ultra. Il revisore assegnato \u00e8 dello stesso fornitore della riserva. Il verifier resta Anthropic.",
         "historical_declared_exception_before_rem0066_classify_20261209": "Il PO assegna la revisione a xAI e la verifica ad Anthropic, entrambi fornitori di precedenti implementatori. Il verifier usa un modello diverso. Analista e implementatore attuale sono dello stesso modello. Revisore e verifier giudicano sul contratto e sulle decisioni; nessuna riserva. Questa iterazione del sottoproblema 9 \u00e8 eseguita dalla riserva Grok Build, grok-4.7, effort xhigh, xAI, secondo IMPLEMENTATORE-DI-RISERVA (2026-12-08). L\u2019implementatore assegnato resta Codex gpt-6.2-astra ultra. Il revisore assegnato \u00e8 dello stesso fornitore della riserva. Il verifier resta Anthropic.",
         "historical_declared_exception_before_rem0066_format_bytes_20261208": "Il PO assegna la revisione a xAI e la verifica ad Anthropic, entrambi fornitori di precedenti implementatori. Il verifier usa un modello diverso. Analista e implementatore attuale sono dello stesso modello. Revisore e verifier giudicano sul contratto e sulle decisioni; nessuna riserva.",
@@ -15635,6 +15642,7 @@
         "historical_declared_exception_before_rem0066_live_stack_marker_20261209": "Il PO assegna la revisione a xAI e la verifica ad Anthropic, entrambi fornitori di precedenti implementatori. Il verifier usa un modello diverso. Analista e implementatore assegnato sono dello stesso modello. Revisore e verifier giudicano sul contratto e sulle decisioni. Questa iterazione del sottoproblema 12 \u00e8 eseguita dalla riserva Grok Build, grok-4.7, effort xhigh, xAI, secondo IMPLEMENTATORE-DI-RISERVA (2026-12-08). L\u2019implementatore assegnato resta Codex gpt-6.2-astra ultra. Il revisore assegnato \u00e8 dello stesso fornitore della riserva. Il verifier resta Anthropic.",
         "historical_declared_exception_before_rem0066_ordinary_runner_20261209": "Il PO assegna la revisione a xAI e la verifica ad Anthropic, entrambi fornitori di precedenti implementatori. Il verifier usa un modello diverso. Analista e implementatore assegnato sono dello stesso modello. Revisore e verifier giudicano sul contratto e sulle decisioni. Questa iterazione del sottoproblema 13 \u00e8 eseguita dalla riserva Grok Build, grok-4.7, effort xhigh, xAI, secondo IMPLEMENTATORE-DI-RISERVA (2026-12-08). L\u2019implementatore assegnato resta Codex gpt-6.2-astra ultra. Il revisore assegnato \u00e8 dello stesso fornitore della riserva. Il verifier resta Anthropic.",
         "historical_declared_exception_before_rem0066_rem0031_20261209": "Il PO assegna la revisione a xAI e la verifica ad Anthropic, entrambi fornitori di precedenti implementatori. Il verifier usa un modello diverso. Analista e implementatore attuale sono dello stesso modello. Revisore e verifier giudicano sul contratto e sulle decisioni; nessuna riserva. Questa iterazione del sottoproblema 11 \u00e8 eseguita dalla riserva Grok Build, grok-4.7, effort xhigh, xAI, secondo IMPLEMENTATORE-DI-RISERVA (2026-12-08). L\u2019implementatore assegnato resta Codex gpt-6.2-astra ultra. Il revisore assegnato \u00e8 dello stesso fornitore della riserva. Il verifier resta Anthropic.",
+        "historical_declared_exception_before_rem0066_self_check_20261209": "Il PO assegna la revisione a xAI e la verifica ad Anthropic, entrambi fornitori di precedenti implementatori. Il verifier usa un modello diverso. Analista e implementatore assegnato sono dello stesso modello. Revisore e verifier giudicano sul contratto e sulle decisioni. Questa iterazione del sottoproblema 14 \u00e8 eseguita dalla riserva Grok Build, grok-4.7, effort xhigh, xAI, secondo IMPLEMENTATORE-DI-RISERVA (2026-12-08). L\u2019implementatore assegnato resta Codex gpt-6.2-astra ultra. Il revisore assegnato \u00e8 dello stesso fornitore della riserva. Il verifier resta Anthropic.",
         "historical_reserve_iteration_before_rem0066_cache_guard_20261209": {
           "agent": "Grok Build",
           "commits": [
@@ -15698,6 +15706,19 @@
           "step": "subproblem 11, integration and cache guard",
           "unit": "OCOR-DEV-REM-0066"
         },
+        "historical_reserve_iteration_before_rem0066_self_check_20261209": {
+          "agent": "Grok Build",
+          "commits": [
+            "ba63501dd1a04b4f96e5303d1885bb4b7de72f1e",
+            "8d64ee41ffed2499885dcac483e70b3e994a15db"
+          ],
+          "decision": "IMPLEMENTATORE-DI-RISERVA (2026-12-08)",
+          "effort": "xhigh",
+          "model": "grok-4.7",
+          "provider": "xAI",
+          "step": "subproblem 14, ordinary runner",
+          "unit": "OCOR-DEV-REM-0066"
+        },
         "implementer": {
           "agent": "Codex",
           "effort": "ultra",
@@ -15732,14 +15753,14 @@
         "reserve_iteration": {
           "agent": "Grok Build",
           "commits": [
-            "ba63501dd1a04b4f96e5303d1885bb4b7de72f1e",
-            "8d64ee41ffed2499885dcac483e70b3e994a15db"
+            "23d43f532240cdbd1b6c5be45cf0cd5ff0810686",
+            "1a958ea7d088d5c16b1a77b61c8cfa2330d1b3c3"
           ],
           "decision": "IMPLEMENTATORE-DI-RISERVA (2026-12-08)",
           "effort": "xhigh",
           "model": "grok-4.7",
           "provider": "xAI",
-          "step": "subproblem 14, ordinary runner",
+          "step": "subproblem 16, self-check and qualifying commit",
           "unit": "OCOR-DEV-REM-0066"
         },
         "verification_status": "NOT_REQUESTED",
@@ -15749,6 +15770,1085 @@
           "model": "claude-opus-5-5",
           "provider": "Anthropic"
         }
+      },
+      "self_check": {
+        "base_sha": "c85ebaed9b34176fb373737463c1adc517168bfc",
+        "candidate_local_gates": [
+          {
+            "command": [
+              "sha256sum",
+              "-c",
+              "inputs/normative/SHA256SUMS"
+            ],
+            "exit_code": 0,
+            "raw_sha256": "0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34",
+            "seconds": 0.002
+          },
+          {
+            "command": [
+              "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+              "scripts/verify.py",
+              "--json"
+            ],
+            "exit_code": 0,
+            "raw_sha256": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413",
+            "seconds": 0.313
+          },
+          {
+            "command": [
+              "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+              "scripts/validate_evidence_input_drift.py"
+            ],
+            "exit_code": 0,
+            "raw_sha256": "7fc6dc3febfcae6475ecf71201fed6e92edcba6083d458d6aacdc1a1bd370b3e",
+            "seconds": 0.16
+          },
+          {
+            "command": [
+              "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+              "scripts/validate_language_policy.py"
+            ],
+            "exit_code": 0,
+            "raw_sha256": "ca6cb78dcbe21415365ecd6578a2eb0bf3d22bdcd7ddbae94e31fe19f67cd29d",
+            "seconds": 0.025
+          },
+          {
+            "command": [
+              "/home/luca/.local/bin/ruff",
+              "check",
+              "."
+            ],
+            "exit_code": 0,
+            "raw_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+            "seconds": 0.012
+          },
+          {
+            "command": [
+              "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+              "scripts/validate_ocor_development_plan.py",
+              "--authorized-extension",
+              "--base-ref",
+              "c85ebaed9b34176fb373737463c1adc517168bfc"
+            ],
+            "exit_code": 0,
+            "raw_sha256": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
+            "seconds": 0.092
+          },
+          {
+            "command": [
+              "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+              "scripts/validate_rccad.py",
+              "--base-ref",
+              "c85ebaed9b34176fb373737463c1adc517168bfc"
+            ],
+            "exit_code": 0,
+            "raw_sha256": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
+            "seconds": 0.992
+          },
+          {
+            "command": [
+              "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+              "scripts/validate_runtime_evidence.py",
+              "--task",
+              "OCOR-DEV-0005",
+              "--non-skipped",
+              "--manifest",
+              "reports/evidence/G0/MANIFEST.json"
+            ],
+            "exit_code": 0,
+            "raw_sha256": "47aeb48f50f25f9c6088c580998f0d19d85521a72a5fb9ddd37c7780d7dbbcb2",
+            "seconds": 0.029
+          },
+          {
+            "command": [
+              "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+              "scripts/validate_runtime_evidence.py",
+              "--task",
+              "OCOR-DEV-0049",
+              "--non-skipped",
+              "--manifest",
+              "reports/evidence/G4/MANIFEST.json"
+            ],
+            "exit_code": 0,
+            "raw_sha256": "d06a9f22b0b62d127c29af0cc773886401dee8e350445660ad10950b9a4d6b25",
+            "seconds": 0.03
+          },
+          {
+            "command": [
+              "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+              "scripts/validate_runtime_evidence.py",
+              "--task",
+              "OCOR-DEV-0050",
+              "--non-skipped",
+              "--manifest",
+              "reports/evidence/G5/MANIFEST.json"
+            ],
+            "exit_code": 0,
+            "raw_sha256": "dde4a43ea3edc587884118bb0e7be21cb3e9b72048bb67d246cddb5fd8d5d4be",
+            "seconds": 0.028
+          },
+          {
+            "command": [
+              "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+              "scripts/validate_runtime_evidence.py",
+              "--task",
+              "OCOR-DEV-0072",
+              "--non-skipped",
+              "--manifest",
+              "reports/evidence/G2/MANIFEST.json"
+            ],
+            "exit_code": 0,
+            "raw_sha256": "dc02de336b090d616cc4f87d4b6bb69885d731a292e64c3ed2ea838a0807edb7",
+            "seconds": 0.029
+          },
+          {
+            "command": [
+              "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+              "scripts/validate_runtime_evidence.py",
+              "--task",
+              "OCOR-DEV-0082",
+              "--non-skipped",
+              "--manifest",
+              "reports/evidence/G2/MANIFEST.json"
+            ],
+            "exit_code": 0,
+            "raw_sha256": "66ee0274e8d57f72510495dc9c4a71ac1334a886c6fbea7ddd7e135395909b83",
+            "seconds": 0.027
+          },
+          {
+            "command": [
+              "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+              "-m",
+              "mypy"
+            ],
+            "exit_code": 0,
+            "raw_sha256": "e4a50b8a87e9aa8ad307f9a309d6b87af5ff26438a4d86d477fc19157d519903",
+            "seconds": 0.167
+          },
+          {
+            "command": [
+              "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+              "scripts/validate_current_evidence_head.py",
+              "--root",
+              "."
+            ],
+            "exit_code": 0,
+            "raw_sha256": "f98ea14038c1062a2f7f8dc9c6d1d53fdc73008f989f0ea6d015e48f1bdfe5e7",
+            "seconds": 1.388
+          },
+          {
+            "command": [
+              "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+              "/home/luca/.ocor-codex/rem-0063/cycle13-review-fix-20261120/registry-check.py"
+            ],
+            "exit_code": 0,
+            "raw_sha256": "5f2c2ebe2b1eedd9abc3c5ef9b30e995e2919d29dfd78b0c7edc10608706db1d",
+            "seconds": 2.068
+          },
+          {
+            "command": [
+              "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+              "scripts/validate_ocor_change_scope.py",
+              "--base",
+              "c85ebaed9b34176fb373737463c1adc517168bfc",
+              "--head",
+              "HEAD",
+              "--branch",
+              "governed/ocor-dev-rem-0066-fast-path"
+            ],
+            "exit_code": 0,
+            "raw_sha256": "75953c025fcd3815fa256c6bbfd98c027f30f021f8fdbad1cde653e06fc85a8a",
+            "seconds": 0.034
+          },
+          {
+            "command": [
+              "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+              "scripts/validate_test_reverse_traceability.py"
+            ],
+            "exit_code": 0,
+            "raw_sha256": "2ffb88ab54ef36c2483abe7df2f3d39525c161649ea6cc4a8b456c20142719cc",
+            "seconds": 0.132
+          }
+        ],
+        "candidate_local_gates_hygiene": "Ogni gate ha registrato restored [] e unexpected []. L'albero \u00e8 rimasto pulito.",
+        "contract_readme_unchanged": true,
+        "event_json_isolated_surrogate": "Nessun test raccolto pianta \\uD800 nell'evento. json.loads accetta quell'escape. I due SHA consumati sono rifiutati da ref_is_data se non sono ^[0-9a-f]{40}$. Un campo non letto resta ignorato. Non \u00e8 stato aggiunto un test solo passante: Q \u00e8 gi\u00e0 pubblicato.",
+        "fuseki_filter_note": "pytest -k classify su test_fuseki_archive_acquisition.py \u00e8 uscito 5 con 68 deselezionati, perch\u00e9 nessun nome contiene classify. Non \u00e8 un fallimento del prodotto. I quattro test del guard della cache sono stati eseguiti per node id: 4 passati in 0,22 s, exit 0.",
+        "green_commit": "1a958ea7d088d5c16b1a77b61c8cfa2330d1b3c3",
+        "green_focused_passed": 28,
+        "green_focused_seconds": 0.52,
+        "green_module_passed": 986,
+        "green_module_seconds": 60.5,
+        "green_module_sha256": "bbce4647692561ac477ec069d6bf641aadde52f95d83754046520f3c3a8ce6b6",
+        "guard_normalisation_exit_code": 0,
+        "guard_normalisation_seconds": 0.15,
+        "guard_normalisation_sha256": "f62856bf55710418544da7bb61bc3570a1a293c4053b2e85426b8068f0b37ac6",
+        "inputs_unchanged": true,
+        "inventory_n": {
+          "completed": 75,
+          "exit_code": 0,
+          "main_head": "67d0ad93461e7e35d462c940d3bf6c393b7708e9",
+          "pairs": 13,
+          "raw_sha256": "b71cb562de2c9cee9afe7a4f3f33015821a4d9cfe530563e9daffcf1f3a39520",
+          "records": 442,
+          "requalifications": 0,
+          "residuals": 13,
+          "scanned_tasks": 83,
+          "stderr": "# records 442 tasks 83 completed 75 pairs 13 requal 0 residual 13\n",
+          "unchanged_against_base_measurement": true
+        },
+        "inventory_search": "Cercate le funzioni dei tre script e i consumatori di una risposta di git, di processo o di file: il passo shell dei tre workflow \u00e8 dato, non una funzione Python; normalize_rem0066_workflow; route_cache_guard_failures; baseline e current del modulo REM-0031; pytest_collection_modifyitems in conftest.py. Il confronto git diff --name-status fra B e Q \u00e8 esattamente i 16 percorsi del perimetro. I nomi di evidenza futuri del README non sono nell'albero: la sonda del piano li ammette gi\u00e0.",
+        "json_restore": {
+          "files": 5,
+          "restored": true,
+          "status_after": ""
+        },
+        "name_status_vs_base": [
+          "M\t.github/workflows/ocor-delivery-activation.yml",
+          "M\t.github/workflows/ocor-rccad.yml",
+          "M\t.github/workflows/ocor-validation-closure.yml",
+          "A\treports/assurance/OCOR-DEV-REM-0066-RCCAD/README.md",
+          "M\treports/planning/OCOR_PLANNING_VALIDATION_REPORT.md",
+          "M\treports/planning/OCOR_PLAN_RUN_STATE.json",
+          "A\treports/tests/conftest.py",
+          "A\treports/tests/test_classify_pull_request_ci_route.py",
+          "M\treports/tests/test_fuseki_archive_acquisition.py",
+          "M\treports/tests/test_kind_teardown_observation.py",
+          "M\treports/tests/test_rem0031_consumer_registry_scope.py",
+          "M\treports/traceability/OCOR_TEST_REVERSE_TRACEABILITY_INDEX.json",
+          "A\tscripts/classify_pull_request_ci_route.py",
+          "A\tscripts/run_state_only_ci_path.py",
+          "A\tscripts/validate_decision_request_format.py",
+          "M\tscripts/validate_ocor_development_plan.py"
+        ],
+        "normalised_workflow_blobs": {
+          ".github/workflows/ocor-delivery-activation.yml": {
+            "base_blob": "363a473f7efc412d39b7fac8cb9a75cbf7f20580",
+            "git_blob": "363a473f7efc412d39b7fac8cb9a75cbf7f20580",
+            "matches_base_blob": true
+          },
+          ".github/workflows/ocor-rccad.yml": {
+            "base_blob": "57409fe1d5cabfafa165df04861e0247371d4c02",
+            "git_blob": "57409fe1d5cabfafa165df04861e0247371d4c02",
+            "matches_base_blob": true
+          },
+          ".github/workflows/ocor-validation-closure.yml": {
+            "base_blob": "8b14a9dd3c6fcc23cae34426753471ea0301c05f",
+            "git_blob": "8b14a9dd3c6fcc23cae34426753471ea0301c05f",
+            "matches_base_blob": true
+          }
+        },
+        "normative_kernel_records": "N/A. Questi moduli non costruiscono un record di contesto di governance ADD. Lo scan meccanico del JSON di record \u00e8 il sottoproblema 24: il record non esiste ancora.",
+        "old_protocol_scans_not_produced": "Il punto 7 di SCOMPOSIZIONE-REM-0066 non chiede il manifest del protocollo precedente, gli scan di cella, percorso e ruolo, la proiezione, il sigillo della ricevuta n\u00e9 il sorgente del vecchio autocontrollo. La loro assenza non \u00e8 un rilievo. La tabella ordinaria \u00e8 in rows.",
+        "plan_probe": {
+          "negative_exit": 1,
+          "negative_line": "| authorized planning-only diff | `FAIL` | [\"reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/extra.log\"] |",
+          "negative_sha256": "62660875554260de8deacf5e82edfe1c57a192fb189db6fca976672734042e90",
+          "negative_stdout": "{\"verdict\": \"FAIL\", \"counts\": {\"PASS\": 36, \"NOT_EXECUTED\": 2, \"FAIL\": 1}, \"tasks\": 84, \"requirements\": 285, \"waves\": 29, \"critical_days\": 161}\n",
+          "placeholders_not_committed": true,
+          "positive_exit": 0,
+          "positive_line": "| authorized planning-only diff | `PASS` | [] |",
+          "positive_sha256": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
+          "positive_stdout": "{\"verdict\": \"PASS\", \"counts\": {\"PASS\": 37, \"NOT_EXECUTED\": 2}, \"tasks\": 84, \"requirements\": 285, \"waves\": 29, \"critical_days\": 161}\n",
+          "worktree_removed": true
+        },
+        "product_pr": false,
+        "published_range": "21cfb818..1a958ea7",
+        "qualifying_commit": "1a958ea7d088d5c16b1a77b61c8cfa2330d1b3c3",
+        "red_commit": "23d43f532240cdbd1b6c5be45cf0cd5ff0810686",
+        "red_exit_code": 1,
+        "red_failed": 15,
+        "red_not_rewritten": true,
+        "red_parent": "21cfb8182830d04a5e760f4dd33fb38155bc1c6e",
+        "red_reason": "I wrapper trattavano bool e float come successo perch\u00e9 False \u00e8 uguale a 0 e 0.0 \u00e8 uguale a 0, e su stdout None o str alzavano AttributeError o TypeError invece di un esito tipizzato.",
+        "red_seconds": 0.36,
+        "red_sha256": "d91dd4843cd7add1544c570d91ff97b9b9e3455ba77054aa43ecdde6ee314448",
+        "rem0031_exit_code": 0,
+        "rem0031_seconds": 10.29,
+        "rem0031_sha256": "415de3368b8954a66ad276a22b3cbbd8ccaf3db1c68c59b5cd0f238d5430d2b8",
+        "rows": [
+          {
+            "file": "scripts/classify_pull_request_ci_route.py",
+            "finite_numbers": "N/A. Nessuna conversione numerica.",
+            "function": "_decode",
+            "oracle": "N/A. La decodifica non ha un conteggio indipendente. La propriet\u00e0 delle tre viste \u00e8 il test citato.",
+            "outcome": "PASS. Modulo intero su Q: 986 passati, exit 0, 60,50 s, stdout SHA-256 bbce4647692561ac477ec069d6bf641aadde52f95d83754046520f3c3a8ce6b6.",
+            "port": "byte del metadato git raw",
+            "process_or_resource_release": "N/A. Questa funzione non avvia un processo e non tiene un handle. Il processo che produce i byte \u00e8 rilasciato dal chiamante.",
+            "rigid_decode": "blob.decode('utf-8'); UnicodeDecodeError restituisce None. Il caso \\xff \u00e8 la forma unreadable.",
+            "test_ids": [
+              "reports/tests/test_classify_pull_request_ci_route.py::test_alignment_of_three_git_views",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_complete_status_and_agreement"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "L'argomento \u00e8 bytes, prodotto da _read_field, non un CompletedProcess."
+          },
+          {
+            "file": "scripts/classify_pull_request_ci_route.py",
+            "finite_numbers": "N/A. Nessuna conversione numerica.",
+            "function": "_read_field",
+            "oracle": "N/A. Split su NUL, senza oracolo di conteggio.",
+            "outcome": "PASS. Modulo intero su Q: 986 passati, exit 0, 60,50 s, stdout SHA-256 bbce4647692561ac477ec069d6bf641aadde52f95d83754046520f3c3a8ce6b6.",
+            "port": "record NUL di git diff",
+            "process_or_resource_release": "N/A. Questa funzione non avvia un processo e non tiene un handle. Il processo che produce i byte \u00e8 rilasciato dal chiamante.",
+            "rigid_decode": "N/A. Restituisce la fetta di byte fino al NUL e non decodifica. La decodifica \u00e8 la chiamata successiva, _decode.",
+            "test_ids": [
+              "reports/tests/test_classify_pull_request_ci_route.py::test_alignment_of_three_git_views"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "L'ingresso \u00e8 il blob gi\u00e0 accettato dal chiamante, non uno stato di processo."
+          },
+          {
+            "file": "scripts/classify_pull_request_ci_route.py",
+            "finite_numbers": "N/A. Modi e oid restano stringhe di token fissi; non c'\u00e8 int() n\u00e9 float().",
+            "function": "_parse_raw",
+            "oracle": "N/A. Parser strutturale. L'accordo delle tre viste \u00e8 la propriet\u00e0 del test citato.",
+            "outcome": "PASS. Modulo intero su Q: 986 passati, exit 0, 60,50 s, stdout SHA-256 bbce4647692561ac477ec069d6bf641aadde52f95d83754046520f3c3a8ce6b6.",
+            "port": "git diff --raw",
+            "process_or_resource_release": "N/A. Questa funzione non avvia un processo e non tiene un handle. Il processo che produce i byte \u00e8 rilasciato dal chiamante.",
+            "rigid_decode": "Ogni metadato passa da _decode. Un metadato illeggibile restituisce None.",
+            "test_ids": [
+              "reports/tests/test_classify_pull_request_ci_route.py::test_raw_mode_and_object_pairs",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_alignment_of_three_git_views",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_two_path_records_match_in_every_view"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "Campi confrontati come stringhe dopo il fullmatch della regex, prima di costruire DiffEntry."
+          },
+          {
+            "file": "scripts/classify_pull_request_ci_route.py",
+            "finite_numbers": "N/A. Nessuna conversione numerica.",
+            "function": "_parse_name_status",
+            "oracle": "N/A. Parser strutturale, coperto dalla stessa propriet\u00e0 delle tre viste.",
+            "outcome": "PASS. Modulo intero su Q: 986 passati, exit 0, 60,50 s, stdout SHA-256 bbce4647692561ac477ec069d6bf641aadde52f95d83754046520f3c3a8ce6b6.",
+            "port": "git diff --name-status",
+            "process_or_resource_release": "N/A. Questa funzione non avvia un processo e non tiene un handle. Il processo che produce i byte \u00e8 rilasciato dal chiamante.",
+            "rigid_decode": "La riga illeggibile fallisce con la forma unreadable, compreso il token \\xff.",
+            "test_ids": [
+              "reports/tests/test_classify_pull_request_ci_route.py::test_alignment_of_three_git_views",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_complete_status_and_agreement"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "Lo stato \u00e8 un token di testo, rifiutato se non \u00e8 uno status atteso, prima dell'uso nella classificazione."
+          },
+          {
+            "file": "scripts/classify_pull_request_ci_route.py",
+            "finite_numbers": "Solo il fullmatch di ^[0-9]+$ oppure il byte '-'. Nessun float(). I letterali nan, inf e -inf sono la stessa classe di fallimento del fullmatch di b'x' e non hanno un parametro separato.",
+            "function": "_numstat_class",
+            "oracle": "N/A. La classe \u00e8 il fullmatch sui byte cifra, non un formato contato. La cardinalit\u00e0 \u00e8 l'insieme dei parametri del test.",
+            "outcome": "PASS. Modulo intero su Q: 986 passati, exit 0, 60,50 s, stdout SHA-256 bbce4647692561ac477ec069d6bf641aadde52f95d83754046520f3c3a8ce6b6.",
+            "port": "contatore numstat in byte",
+            "process_or_resource_release": "N/A. Questa funzione non avvia un processo e non tiene un handle. Il processo che produce i byte \u00e8 rilasciato dal chiamante.",
+            "rigid_decode": "Il confronto \u00e8 su byte. \\xb2 non diventa un numero.",
+            "test_ids": [
+              "reports/tests/test_classify_pull_request_ci_route.py::test_numstat_counter_pair_at_cli"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "Il pezzo \u00e8 bytes. Non \u00e8 uno stato di processo."
+          },
+          {
+            "file": "scripts/classify_pull_request_ci_route.py",
+            "finite_numbers": "Stesso vincolo di _numstat_class: cifre oppure trattino, e i due contatori devono appartenere alla stessa classe.",
+            "function": "_parse_numstat",
+            "oracle": "N/A. Stesso test dei contatori, alla CLI.",
+            "outcome": "PASS. Modulo intero su Q: 986 passati, exit 0, 60,50 s, stdout SHA-256 bbce4647692561ac477ec069d6bf641aadde52f95d83754046520f3c3a8ce6b6.",
+            "port": "git diff --numstat",
+            "process_or_resource_release": "N/A. Questa funzione non avvia un processo e non tiene un handle. Il processo che produce i byte \u00e8 rilasciato dal chiamante.",
+            "rigid_decode": "L'intestazione \u00e8 letta come campo NUL e i contatori restano byte fino a _numstat_class.",
+            "test_ids": [
+              "reports/tests/test_classify_pull_request_ci_route.py::test_numstat_counter_pair_at_cli"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "Un contatore che non \u00e8 numero n\u00e9 trattino fa restituire None prima della riga classificata."
+          },
+          {
+            "file": "scripts/classify_pull_request_ci_route.py",
+            "finite_numbers": "Restituisce l'int gi\u00e0 ricevuto, senza conversione. 0.0 non diventa 0.",
+            "function": "_exit_status",
+            "oracle": "N/A. Non \u00e8 un oracolo di formato. Il rifiuto di False e 0.0 \u00e8 il test citato.",
+            "outcome": "PASS. Modulo intero su Q: 986 passati, exit 0, 60,50 s, stdout SHA-256 bbce4647692561ac477ec069d6bf641aadde52f95d83754046520f3c3a8ce6b6.",
+            "port": "returncode di git",
+            "process_or_resource_release": "N/A. Funzione pura sul valore gi\u00e0 restituito dal processo.",
+            "rigid_decode": "N/A. Nessuna decodifica di testo: il valore resta byte oppure \u00e8 gi\u00e0 testo controllato dal chiamante.",
+            "test_ids": [
+              "reports/tests/test_classify_pull_request_ci_route.py::test_classifier_git_bytes_reject_a_mistyped_answer"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "isinstance(code, bool) \u00e8 rifiutato prima di isinstance(code, int), perch\u00e9 bool \u00e8 sottoclasse di int e False \u00e8 uguale a 0. Un float \u00e8 rifiutato. Non si usa type(x) is int."
+          },
+          {
+            "file": "scripts/classify_pull_request_ci_route.py",
+            "finite_numbers": "Lo stato accettato \u00e8 l'int 0. Ogni altro int \u00e8 rifiuto del comando, non una conversione.",
+            "function": "_git_bytes",
+            "oracle": "N/A. Il contratto \u00e8 il tipo della risposta, non un conteggio.",
+            "outcome": "PASS. Modulo intero su Q: 986 passati, exit 0, 60,50 s, stdout SHA-256 bbce4647692561ac477ec069d6bf641aadde52f95d83754046520f3c3a8ce6b6.",
+            "port": "stdout e stato di un comando git",
+            "process_or_resource_release": "subprocess.run con timeout 120 s. OSError, ValueError e SubprocessError, TimeoutExpired compreso, restituiscono None. Nessun handle resta aperto.",
+            "rigid_decode": "N/A. Restituisce i byte grezzi dello stdout. La decodifica avviene nei parser. \\xff \u00e8 conservato.",
+            "test_ids": [
+              "reports/tests/test_classify_pull_request_ci_route.py::test_classifier_git_bytes_reject_a_mistyped_answer",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_git_command_outcomes",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_git_single_object_answer"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "Lo stato passa da _exit_status. Lo stdout \u00e8 accettato solo se \u00e8 bytes: str, bytearray, None, bool e float sono rifiutati e la funzione restituisce None."
+          },
+          {
+            "file": "scripts/classify_pull_request_ci_route.py",
+            "finite_numbers": "N/A. Nessuna conversione numerica.",
+            "function": "_commit_line",
+            "oracle": "N/A. Forma fissa del commit, non il conteggio grep.",
+            "outcome": "PASS. Modulo intero su Q: 986 passati, exit 0, 60,50 s, stdout SHA-256 bbce4647692561ac477ec069d6bf641aadde52f95d83754046520f3c3a8ce6b6.",
+            "port": "risposta rev-parse",
+            "process_or_resource_release": "N/A. Questa funzione non avvia un processo e non tiene un handle. Il processo che produce i byte \u00e8 rilasciato dal chiamante.",
+            "rigid_decode": "Il fullmatch \u00e8 sui byte ^[0-9a-f]{40}\\n$. Solo dopo il fullmatch i 40 caratteri sono decode('ascii'). Vuoto, LF mancante, spazio, CR, NUL, non esadecimale, \\xff e newline interna sono rifiutati. Il valore non \u00e8 mai trimmato.",
+            "test_ids": [
+              "reports/tests/test_classify_pull_request_ci_route.py::test_git_single_object_answer"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "None e un blob che non \u00e8 bytes-compatibile con il fullmatch restituiscono None prima della decodifica."
+          },
+          {
+            "file": "scripts/classify_pull_request_ci_route.py",
+            "finite_numbers": "N/A. Nessuna conversione numerica.",
+            "function": "_rev_parse",
+            "oracle": "N/A. Delega.",
+            "outcome": "PASS. Modulo intero su Q: 986 passati, exit 0, 60,50 s, stdout SHA-256 bbce4647692561ac477ec069d6bf641aadde52f95d83754046520f3c3a8ce6b6.",
+            "port": "git rev-parse",
+            "process_or_resource_release": "Il processo \u00e8 quello di _git_bytes.",
+            "rigid_decode": "Usa _commit_line su _git_bytes. Non decodifica una seconda volta.",
+            "test_ids": [
+              "reports/tests/test_classify_pull_request_ci_route.py::test_unresolved_range",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_acquisition_from_known_histories"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "Una risposta di tipo sbagliato \u00e8 gi\u00e0 None in _git_bytes, prima di _commit_line."
+          },
+          {
+            "file": "scripts/classify_pull_request_ci_route.py",
+            "finite_numbers": "N/A. Nessuna conversione numerica.",
+            "function": "_unique_merge_base",
+            "oracle": "N/A. Delega.",
+            "outcome": "PASS. Modulo intero su Q: 986 passati, exit 0, 60,50 s, stdout SHA-256 bbce4647692561ac477ec069d6bf641aadde52f95d83754046520f3c3a8ce6b6.",
+            "port": "git merge-base --all",
+            "process_or_resource_release": "Il processo \u00e8 quello di _git_bytes.",
+            "rigid_decode": "Pi\u00f9 di una riga, oppure una riga che non \u00e8 un commit, \u00e8 None via _commit_line. Nessun trim.",
+            "test_ids": [
+              "reports/tests/test_classify_pull_request_ci_route.py::test_unresolved_range",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_acquisition_from_known_histories"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "Stesso controllo di tipo di _git_bytes."
+          },
+          {
+            "file": "scripts/classify_pull_request_ci_route.py",
+            "finite_numbers": "I contatori restano quelli di _parse_numstat.",
+            "function": "_entries_between",
+            "oracle": "Propriet\u00e0 di allineamento delle tre viste, comprese le forme unreadable.",
+            "outcome": "PASS. Modulo intero su Q: 986 passati, exit 0, 60,50 s, stdout SHA-256 bbce4647692561ac477ec069d6bf641aadde52f95d83754046520f3c3a8ce6b6.",
+            "port": "tre viste git fra merge-base e head",
+            "process_or_resource_release": "I tre processi sono quelli di _git_bytes.",
+            "rigid_decode": "Non decodifica da s\u00e9: passa i tre blob ai parser, che rifiutano il testo illeggibile.",
+            "test_ids": [
+              "reports/tests/test_classify_pull_request_ci_route.py::test_alignment_of_three_git_views",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_acquisition_from_known_histories"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "Se una vista manca o non si allinea, il risultato \u00e8 None prima della classificazione."
+          },
+          {
+            "file": "scripts/classify_pull_request_ci_route.py",
+            "finite_numbers": "N/A. Nessuna conversione numerica.",
+            "function": "entries_from_git",
+            "oracle": "N/A. Composizione delle funzioni gi\u00e0 coperte.",
+            "outcome": "PASS. Modulo intero su Q: 986 passati, exit 0, 60,50 s, stdout SHA-256 bbce4647692561ac477ec069d6bf641aadde52f95d83754046520f3c3a8ce6b6.",
+            "port": "acquisizione git dell'intervallo",
+            "process_or_resource_release": "Processi rilasciati da _git_bytes.",
+            "rigid_decode": "Un rev-parse o un merge-base illeggibile diventa None prima del diff.",
+            "test_ids": [
+              "reports/tests/test_classify_pull_request_ci_route.py::test_acquisition_from_known_histories",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_unresolved_range",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_git_command_outcomes"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "Nessuna conversione dello stato oltre _exit_status dentro _git_bytes."
+          },
+          {
+            "file": "scripts/classify_pull_request_ci_route.py",
+            "finite_numbers": "N/A. Non converte numeri grezzi.",
+            "function": "classify_entries",
+            "oracle": "test_order_and_exclusion_from_path_sets. Prodotto di 6 stati ternari = 729. Invarianza di permutazione. Aggiungere una voce non ammessa non d\u00e0 mai state_only. Esito PASS nel modulo.",
+            "outcome": "PASS. Modulo intero su Q: 986 passati, exit 0, 60,50 s, stdout SHA-256 bbce4647692561ac477ec069d6bf641aadde52f95d83754046520f3c3a8ce6b6.",
+            "port": "voci DiffEntry gi\u00e0 decodificate",
+            "process_or_resource_release": "N/A. Nessun processo.",
+            "rigid_decode": "N/A. Non rilegge un processo n\u00e9 un file: legge solo i campi gi\u00e0 decodificati di DiffEntry.",
+            "test_ids": [
+              "reports/tests/test_classify_pull_request_ci_route.py::test_order_and_exclusion_from_path_sets"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "N/A. Non riceve una risposta di porta. I tipi sono quelli di DiffEntry costruiti dai parser."
+          },
+          {
+            "file": "scripts/validate_decision_request_format.py",
+            "finite_numbers": "Il numero \u00e8 un intero di una o due cifre gi\u00e0 matchate. Non c'\u00e8 float().",
+            "function": "_counted",
+            "oracle": "Oracolo indipendente: LC_ALL=C grep -cE sulla riga contata, invocato da oracle() tramite po_grep. test_heading_prefix_context_and_ending genera 3 titoli \u00d7 3 prefissi \u00d7 4 contesti \u00d7 2 terminazioni = 72 celle. test_family_counters_and_numeric_values genera 15 forme \u00d7 2 famiglie \u00d7 2 terminazioni = 60. assess_bytes \u00e8 confrontato con l'oracolo. Esito PASS.",
+            "outcome": "PASS. Modulo intero su Q: 986 passati, exit 0, 60,50 s, stdout SHA-256 bbce4647692561ac477ec069d6bf641aadde52f95d83754046520f3c3a8ce6b6.",
+            "port": "byte della richiesta di decisione",
+            "process_or_resource_release": "N/A. Questa funzione non avvia un processo e non tiene un handle. Il processo che produce i byte \u00e8 rilasciato dal chiamante.",
+            "rigid_decode": "Il gruppo catturato \u00e8 decode('ascii') solo dopo il match di [0-9]{1,2}. Un byte non ASCII nel prefisso non entra nel match.",
+            "test_ids": [
+              "reports/tests/test_classify_pull_request_ci_route.py::test_heading_prefix_context_and_ending",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_family_counters_and_numeric_values",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_exact_heading_bytes",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_format_bytes_path_and_cli"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "int() \u00e8 chiamato solo su matched.group(2), gi\u00e0 vincolato a cifre ASCII. Gli zeri iniziali sono accettati di proposito: 01 e 02 diventano 1 e 2, e leading_zeros ha reason None."
+          },
+          {
+            "file": "scripts/validate_decision_request_format.py",
+            "finite_numbers": "Confronta i numeri interi gi\u00e0 estratti con range(1, n+1), senza una nuova conversione dal testo.",
+            "function": "_decision",
+            "oracle": "La stessa coppia di test dell'oracolo copre numerazione, famiglie e buchi.",
+            "outcome": "PASS. Modulo intero su Q: 986 passati, exit 0, 60,50 s, stdout SHA-256 bbce4647692561ac477ec069d6bf641aadde52f95d83754046520f3c3a8ce6b6.",
+            "port": "linee gi\u00e0 contate",
+            "process_or_resource_release": "N/A. Questa funzione non avvia un processo e non tiene un handle. Il processo che produce i byte \u00e8 rilasciato dal chiamante.",
+            "rigid_decode": "N/A. Nessuna decodifica di testo: il valore resta byte oppure \u00e8 gi\u00e0 testo controllato dal chiamante.",
+            "test_ids": [
+              "reports/tests/test_classify_pull_request_ci_route.py::test_family_counters_and_numeric_values",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_heading_prefix_context_and_ending"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "Opera su CountedLine gi\u00e0 costruiti. Una famiglia mista o una numerazione con buchi restituisce la reason prima del confronto con grep."
+          },
+          {
+            "file": "scripts/validate_decision_request_format.py",
+            "finite_numbers": "Nessuna conversione: 0.0 \u00e8 rifiutato, non diventa 0.",
+            "function": "_exit_status",
+            "oracle": "N/A. Controllo di tipo.",
+            "outcome": "PASS. Modulo intero su Q: 986 passati, exit 0, 60,50 s, stdout SHA-256 bbce4647692561ac477ec069d6bf641aadde52f95d83754046520f3c3a8ce6b6.",
+            "port": "returncode di grep o di git",
+            "process_or_resource_release": "N/A. Funzione pura.",
+            "rigid_decode": "N/A. Nessuna decodifica di testo: il valore resta byte oppure \u00e8 gi\u00e0 testo controllato dal chiamante.",
+            "test_ids": [
+              "reports/tests/test_classify_pull_request_ci_route.py::test_prescribed_grep_rejects_a_mistyped_answer",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_format_git_bytes_reject_a_mistyped_answer"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "Rifiuta bool e ogni non-int prima dell'uso. False non \u00e8 successo."
+          },
+          {
+            "file": "scripts/validate_decision_request_format.py",
+            "finite_numbers": "Il conteggio \u00e8 un intero decimale senza zero iniziale. Il caso 0 con stato 1 \u00e8 lo zero lecito di grep. Uno stato 0 con conteggio 0 \u00e8 rifiutato.",
+            "function": "_prescribed_count",
+            "oracle": "Il conteggio \u00e8 l'oracolo grep. Il disaccordo con _counted \u00e8 grep_disagreement in assess_bytes.",
+            "outcome": "PASS. Modulo intero su Q: 986 passati, exit 0, 60,50 s, stdout SHA-256 bbce4647692561ac477ec069d6bf641aadde52f95d83754046520f3c3a8ce6b6.",
+            "port": "stdout di grep -cE",
+            "process_or_resource_release": "NamedTemporaryFile \u00e8 un context manager, chiuso anche se grep fallisce. OSError e SubprocessError, TimeoutExpired compreso, restituiscono None.",
+            "rigid_decode": "Lo stdout \u00e8 accettato solo se \u00e8 bytes e termina con LF. None alza niente: \u00e8 rifiutato. str alza niente: \u00e8 rifiutato. \\xff\\n \u00e8 rifiutato perch\u00e9 il corpo non \u00e8 tutto cifre.",
+            "test_ids": [
+              "reports/tests/test_classify_pull_request_ci_route.py::test_prescribed_grep_rejects_a_mistyped_answer",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_prescribed_grep_fault_is_grep_error",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_heading_prefix_context_and_ending"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "Lo stato deve essere l'int 0 o 1. bool e float sono rifiutati da _exit_status prima di int(). Il corpo \u00e8 int() solo dopo isdigit() e il rifiuto dello zero iniziale nel conteggio grep."
+          },
+          {
+            "file": "scripts/validate_decision_request_format.py",
+            "finite_numbers": "Il conteggio \u00e8 l'int gi\u00e0 validato, confrontato con len(lines).",
+            "function": "assess_bytes",
+            "oracle": "Uguaglianza con oracle() che chiama il grep prescritto. 72 celle di titolo e 60 di famiglia.",
+            "outcome": "PASS. Modulo intero su Q: 986 passati, exit 0, 60,50 s, stdout SHA-256 bbce4647692561ac477ec069d6bf641aadde52f95d83754046520f3c3a8ce6b6.",
+            "port": "blob della richiesta",
+            "process_or_resource_release": "Il processo grep \u00e8 dentro _prescribed_count.",
+            "rigid_decode": "Non decodifica il blob per conto proprio: il conteggio \u00e8 sui byte, le linee passano da _counted.",
+            "test_ids": [
+              "reports/tests/test_classify_pull_request_ci_route.py::test_heading_prefix_context_and_ending",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_format_bytes_path_and_cli",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_prescribed_grep_rejects_a_mistyped_answer"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "Se _prescribed_count restituisce None l'esito \u00e8 grep_error, prima di usare il conteggio."
+          },
+          {
+            "file": "scripts/validate_decision_request_format.py",
+            "finite_numbers": "N/A. Nessuna conversione numerica.",
+            "function": "assess_path",
+            "oracle": "Stesso oracolo di assess_bytes quando la lettura riesce.",
+            "outcome": "PASS. Modulo intero su Q: 986 passati, exit 0, 60,50 s, stdout SHA-256 bbce4647692561ac477ec069d6bf641aadde52f95d83754046520f3c3a8ce6b6.",
+            "port": "byte di un file locale",
+            "process_or_resource_release": "N/A. Nessun processo. Il file \u00e8 letto per intero nella chiamata.",
+            "rigid_decode": "Path.read_bytes(). OSError, compreso un file assente o una directory, \u00e8 read_error. Nessun decode del file: i byte vanno a assess_bytes.",
+            "test_ids": [
+              "reports/tests/test_classify_pull_request_ci_route.py::test_format_bytes_path_and_cli",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_missing_path_is_a_read_error",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_directory_path_is_a_read_error"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "Il risultato \u00e8 un Assessment, non l'eccezione del filesystem."
+          },
+          {
+            "file": "scripts/validate_decision_request_format.py",
+            "finite_numbers": "Stato accettato solo int 0.",
+            "function": "_git_bytes",
+            "oracle": "N/A. Gemello del classificatore: TEXT-FORM punto 4, stesso controllo.",
+            "outcome": "PASS. Modulo intero su Q: 986 passati, exit 0, 60,50 s, stdout SHA-256 bbce4647692561ac477ec069d6bf641aadde52f95d83754046520f3c3a8ce6b6.",
+            "port": "stdout e stato di git nel validatore di formato",
+            "process_or_resource_release": "Timeout 120 s e le stesse eccezioni del gemello, con esito None.",
+            "rigid_decode": "N/A. Restituisce i byte grezzi, come il gemello nel classificatore.",
+            "test_ids": [
+              "reports/tests/test_classify_pull_request_ci_route.py::test_format_git_bytes_reject_a_mistyped_answer",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_format_diff_git_fault_is_not_an_empty_pass"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "Stesso _exit_status e stesso isinstance(stdout, bytes). str, bytearray, bool e float restituiscono None."
+          },
+          {
+            "file": "scripts/validate_decision_request_format.py",
+            "finite_numbers": "N/A. Nessuna conversione numerica.",
+            "function": "_commit_line",
+            "oracle": "N/A. Forma fissa.",
+            "outcome": "PASS. Modulo intero su Q: 986 passati, exit 0, 60,50 s, stdout SHA-256 bbce4647692561ac477ec069d6bf641aadde52f95d83754046520f3c3a8ce6b6.",
+            "port": "risposta rev-parse del validatore di formato",
+            "process_or_resource_release": "N/A. Questa funzione non avvia un processo e non tiene un handle. Il processo che produce i byte \u00e8 rilasciato dal chiamante.",
+            "rigid_decode": "Stessa forma rigida del gemello: 40 esadecimali minuscoli e un LF, senza trim.",
+            "test_ids": [
+              "reports/tests/test_classify_pull_request_ci_route.py::test_format_diff_commit_answer_is_never_trimmed"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "None e il fullmatch fallito precedono decode('ascii')."
+          },
+          {
+            "file": "scripts/validate_decision_request_format.py",
+            "finite_numbers": "N/A. Nessuna conversione numerica.",
+            "function": "_decode_path",
+            "oracle": "N/A. Parser del record.",
+            "outcome": "PASS. Modulo intero su Q: 986 passati, exit 0, 60,50 s, stdout SHA-256 bbce4647692561ac477ec069d6bf641aadde52f95d83754046520f3c3a8ce6b6.",
+            "port": "percorso nel record name-status",
+            "process_or_resource_release": "N/A. Questa funzione non avvia un processo e non tiene un handle. Il processo che produce i byte \u00e8 rilasciato dal chiamante.",
+            "rigid_decode": "decode utf-8 del campo. Il byte \\xff nel record \u00e8 git_error.",
+            "test_ids": [
+              "reports/tests/test_classify_pull_request_ci_route.py::test_format_diff_malformed_record_is_git_error"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "Un campo assente o non decodificabile scarta il record prima dell'uso del percorso."
+          },
+          {
+            "file": "scripts/validate_decision_request_format.py",
+            "finite_numbers": "N/A. Nessuna conversione numerica.",
+            "function": "_read_field",
+            "oracle": "N/A. Split.",
+            "outcome": "PASS. Modulo intero su Q: 986 passati, exit 0, 60,50 s, stdout SHA-256 bbce4647692561ac477ec069d6bf641aadde52f95d83754046520f3c3a8ce6b6.",
+            "port": "campi NUL del diff di formato",
+            "process_or_resource_release": "N/A. Questa funzione non avvia un processo e non tiene un handle. Il processo che produce i byte \u00e8 rilasciato dal chiamante.",
+            "rigid_decode": "N/A. Restituisce byte, non testo. Il record A\\0\\xff\\0 \u00e8 rifiutato dal passo di decodifica successivo.",
+            "test_ids": [
+              "reports/tests/test_classify_pull_request_ci_route.py::test_format_diff_malformed_record_is_git_error"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "Ingresso bytes del diff, non uno stato di processo."
+          },
+          {
+            "file": "scripts/validate_decision_request_format.py",
+            "finite_numbers": "N/A. Nessuna conversione numerica.",
+            "function": "_selected_decision_requests",
+            "oracle": "N/A. Selezione dei percorsi, non un conteggio di opzioni.",
+            "outcome": "PASS. Modulo intero su Q: 986 passati, exit 0, 60,50 s, stdout SHA-256 bbce4647692561ac477ec069d6bf641aadde52f95d83754046520f3c3a8ce6b6.",
+            "port": "name-status del diff",
+            "process_or_resource_release": "I byte del diff arrivano da _git_bytes.",
+            "rigid_decode": "I percorsi passano da _decode_path. Un record malformato \u00e8 git_error, non una selezione vuota di successo.",
+            "test_ids": [
+              "reports/tests/test_classify_pull_request_ci_route.py::test_format_diff_malformed_record_is_git_error",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_format_diff_well_formed_non_targets_are_empty"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "La selezione avviene dopo il parse. Un record troncato non diventa una lista parziale accettata."
+          },
+          {
+            "file": "scripts/validate_decision_request_format.py",
+            "finite_numbers": "N/A. Nessuna conversione numerica.",
+            "function": "_head_blob",
+            "oracle": "N/A. Lettura del blob.",
+            "outcome": "PASS. Modulo intero su Q: 986 passati, exit 0, 60,50 s, stdout SHA-256 bbce4647692561ac477ec069d6bf641aadde52f95d83754046520f3c3a8ce6b6.",
+            "port": "git cat-file del blob in head",
+            "process_or_resource_release": "Il processo \u00e8 _git_bytes, timeout compreso.",
+            "rigid_decode": "I byte del blob non sono decodificati qui: vanno a assess_bytes.",
+            "test_ids": [
+              "reports/tests/test_classify_pull_request_ci_route.py::test_format_diff_blob_timeout_is_a_read_error",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_format_diff_reads_the_head_blob_not_the_base_or_worktree"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "Un timeout o un git che non risponde \u00e8 read_error, non un blob vuoto di successo."
+          },
+          {
+            "file": "scripts/run_state_only_ci_path.py",
+            "finite_numbers": "0.0 non \u00e8 convertito a 0.",
+            "function": "_exit_status",
+            "oracle": "N/A. Controllo di tipo, gemello degli altri due _exit_status.",
+            "outcome": "PASS. Modulo intero su Q: 986 passati, exit 0, 60,50 s, stdout SHA-256 bbce4647692561ac477ec069d6bf641aadde52f95d83754046520f3c3a8ce6b6.",
+            "port": "returncode di un gate, di un programma v12 o di git",
+            "process_or_resource_release": "N/A. Funzione pura.",
+            "rigid_decode": "N/A. Nessuna decodifica di testo: il valore resta byte oppure \u00e8 gi\u00e0 testo controllato dal chiamante.",
+            "test_ids": [
+              "reports/tests/test_classify_pull_request_ci_route.py::test_runner_boolean_status_is_a_failed_gate",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_runner_git_result_rejects_a_mistyped_answer",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_import_exit_boolean_status_is_not_success"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "bool e non-int sono None. False non \u00e8 0."
+          },
+          {
+            "file": "scripts/run_state_only_ci_path.py",
+            "finite_numbers": "L'int restituito \u00e8 lo stato gi\u00e0 validato. Nessun float().",
+            "function": "_subprocess_runner",
+            "oracle": "N/A. Stato di processo.",
+            "outcome": "PASS. Modulo intero su Q: 986 passati, exit 0, 60,50 s, stdout SHA-256 bbce4647692561ac477ec069d6bf641aadde52f95d83754046520f3c3a8ce6b6.",
+            "port": "stato di un gate",
+            "process_or_resource_release": "OSError, ValueError e SubprocessError fanno uscire 1. Un comando che non parte \u00e8 un gate fallito.",
+            "rigid_decode": "N/A. Non legge lo stdout del gate.",
+            "test_ids": [
+              "reports/tests/test_classify_pull_request_ci_route.py::test_runner_boolean_status_is_a_failed_gate",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_a_command_that_does_not_start_is_a_failed_gate"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "returncode passa da _exit_status. None, bool e float fanno uscire 1 prima di qualunque uso come successo."
+          },
+          {
+            "file": "scripts/run_state_only_ci_path.py",
+            "finite_numbers": "N/A. Nessuna conversione numerica.",
+            "function": "_stdout_text",
+            "oracle": "N/A. Decodifica, non un conteggio.",
+            "outcome": "PASS. Modulo intero su Q: 986 passati, exit 0, 60,50 s, stdout SHA-256 bbce4647692561ac477ec069d6bf641aadde52f95d83754046520f3c3a8ce6b6.",
+            "port": "stdout di uno script di import-exit",
+            "process_or_resource_release": "N/A. Questa funzione non avvia un processo e non tiene un handle. Il processo che produce i byte \u00e8 rilasciato dal chiamante.",
+            "rigid_decode": "bytes e bytearray sono decode('utf-8'). UnicodeDecodeError restituisce None. \\xff \u00e8 rifiutato.",
+            "test_ids": [
+              "reports/tests/test_classify_pull_request_ci_route.py::test_import_exit_unreadable_stdout_restores_json"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "str \u00e8 accettata e restituita. None, bool e ogni altro tipo restituiscono None prima dell'uso. Non si chiama .decode su None."
+          },
+          {
+            "file": "scripts/run_state_only_ci_path.py",
+            "finite_numbers": "I totali sono confrontati come righe intere, non convertiti con int() da un testo arbitrario.",
+            "function": "schema_report_accepted",
+            "oracle": "Uguaglianza SHA-256 con il referto misurato: 100 righe LF, 97 PASS unici, il FAIL noto, la riga TOTAL e la riga RESULTS.",
+            "outcome": "PASS. Modulo intero su Q: 986 passati, exit 0, 60,50 s, stdout SHA-256 bbce4647692561ac477ec069d6bf641aadde52f95d83754046520f3c3a8ce6b6.",
+            "port": "testo del referto schema",
+            "process_or_resource_release": "N/A. Questa funzione non avvia un processo e non tiene un handle. Il processo che produce i byte \u00e8 rilasciato dal chiamante.",
+            "rigid_decode": "Accetta solo str. Rifiuta NUL, CR e l'assenza dell'LF finale prima dell'hash. Il digest atteso \u00e8 cadf3a414a3833681f45f7bd9007a9be05dc252de470af7e1de1a484e7c5a936.",
+            "test_ids": [
+              "reports/tests/test_classify_pull_request_ci_route.py::test_import_exit_same_totals_do_not_accept_another_report",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_import_exit_exact_outcomes_restore_json"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "Un non-str \u00e8 False, prima di split e prima di encode."
+          },
+          {
+            "file": "scripts/run_state_only_ci_path.py",
+            "finite_numbers": "N/A. Nessuna conversione numerica.",
+            "function": "snapshot_tracked_json",
+            "oracle": "Uguaglianza di byte dopo il ripristino.",
+            "outcome": "PASS. Modulo intero su Q: 986 passati, exit 0, 60,50 s, stdout SHA-256 bbce4647692561ac477ec069d6bf641aadde52f95d83754046520f3c3a8ce6b6.",
+            "port": "cinque JSON tracciati",
+            "process_or_resource_release": "N/A. Lettura di file, senza processo.",
+            "rigid_decode": "read_bytes(). Nessuna decodifica: la fotografia \u00e8 opaca.",
+            "test_ids": [
+              "reports/tests/test_classify_pull_request_ci_route.py::test_import_exit_exact_outcomes_restore_json",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_import_exit_startup_exception_restores_json"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "Il valore fotografato \u00e8 bytes. OSError fa uscire 1 run_tracked_scripts senza avviare gli script."
+          },
+          {
+            "file": "scripts/run_state_only_ci_path.py",
+            "finite_numbers": "N/A. Nessuna conversione numerica.",
+            "function": "restore_tracked_json",
+            "oracle": "Uguaglianza di byte dei cinque file sul successo, sul rifiuto dello schema, sul guasto dell'ultimo programma e sull'eccezione di avvio.",
+            "outcome": "PASS. Modulo intero su Q: 986 passati, exit 0, 60,50 s, stdout SHA-256 bbce4647692561ac477ec069d6bf641aadde52f95d83754046520f3c3a8ce6b6.",
+            "port": "cinque JSON da riscrivere",
+            "process_or_resource_release": "OSError durante la scrittura restituisce False. run_tracked_scripts chiama il ripristino in finally.",
+            "rigid_decode": "write_bytes e rilettura con read_bytes. Il confronto \u00e8 l'uguaglianza dei byte, non un decode.",
+            "test_ids": [
+              "reports/tests/test_classify_pull_request_ci_route.py::test_import_exit_exact_outcomes_restore_json",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_import_exit_last_script_failure_restores_json",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_import_exit_failed_restore_exits_nonzero",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_import_exit_startup_exception_restores_json"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "Le chiavi devono essere esattamente i cinque percorsi, nell'ordine, e ogni valore deve essere bytes. Altrimenti False prima di ogni scrittura."
+          },
+          {
+            "file": "scripts/run_state_only_ci_path.py",
+            "finite_numbers": "Lo stato v12 diverso da zero \u00e8 restituito cos\u00ec com'\u00e8, se \u00e8 un int.",
+            "function": "run_tracked_scripts",
+            "oracle": "Uguaglianza di byte dei cinque JSON.",
+            "outcome": "PASS. Modulo intero su Q: 986 passati, exit 0, 60,50 s, stdout SHA-256 bbce4647692561ac477ec069d6bf641aadde52f95d83754046520f3c3a8ce6b6.",
+            "port": "cinque programmi di import-exit",
+            "process_or_resource_release": "L'eccezione di avvio \u00e8 catturata. Il ripristino \u00e8 in finally. Un ripristino fallito dopo successo esce 1; dopo un guasto conserva lo stato dello script.",
+            "rigid_decode": "Lo stdout dello schema passa da _stdout_text. None \u00e8 codice 1, e i JSON sono ripristinati.",
+            "test_ids": [
+              "reports/tests/test_classify_pull_request_ci_route.py::test_import_exit_boolean_status_is_not_success",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_import_exit_exact_outcomes_restore_json",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_import_exit_unreadable_stdout_restores_json",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_import_exit_startup_exception_restores_json"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "Lo stato v12 passa da _exit_status. False e 0.0 non sono successo: codice 1 e si interrompe. Lo stato dello schema non \u00e8 segnale di accettazione."
+          },
+          {
+            "file": "scripts/run_state_only_ci_path.py",
+            "finite_numbers": "La coppia restituita conserva l'int gi\u00e0 validato.",
+            "function": "_git_result",
+            "oracle": "N/A. Tipo della risposta.",
+            "outcome": "PASS. Modulo intero su Q: 986 passati, exit 0, 60,50 s, stdout SHA-256 bbce4647692561ac477ec069d6bf641aadde52f95d83754046520f3c3a8ce6b6.",
+            "port": "stdout e stato di git nel runner",
+            "process_or_resource_release": "Timeout 120 s. OSError, ValueError e SubprocessError restituiscono None.",
+            "rigid_decode": "stdout accettato solo se \u00e8 bytes. str e bytearray restituiscono None prima di ogni decode.",
+            "test_ids": [
+              "reports/tests/test_classify_pull_request_ci_route.py::test_runner_git_result_rejects_a_mistyped_answer"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "_exit_status rifiuta bool e float. None dello stato o dello stdout \u00e8 None della funzione."
+          },
+          {
+            "file": "scripts/run_state_only_ci_path.py",
+            "finite_numbers": "N/A. Nessuna conversione numerica.",
+            "function": "_one_commit",
+            "oracle": "N/A. Forma fissa dell'id.",
+            "outcome": "PASS. Modulo intero su Q: 986 passati, exit 0, 60,50 s, stdout SHA-256 bbce4647692561ac477ec069d6bf641aadde52f95d83754046520f3c3a8ce6b6.",
+            "port": "una riga rev-parse",
+            "process_or_resource_release": "Il processo \u00e8 _git_result.",
+            "rigid_decode": "fullmatch sui byte della riga di commit, poi decode ascii dei 40 caratteri. Nessun trim.",
+            "test_ids": [
+              "reports/tests/test_classify_pull_request_ci_route.py::test_head_literal_is_not_a_commit",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_unrelated_checkout_is_not_the_pr_head"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "Una risposta None di _git_result, uno stato diverso da 0 o una forma sbagliata sono None prima dell'uso dell'id."
+          },
+          {
+            "file": "scripts/run_state_only_ci_path.py",
+            "finite_numbers": "N/A. Nessuna conversione numerica.",
+            "function": "_checkout_matches",
+            "oracle": "N/A. Confronto di id gi\u00e0 validati.",
+            "outcome": "PASS. Modulo intero su Q: 986 passati, exit 0, 60,50 s, stdout SHA-256 bbce4647692561ac477ec069d6bf641aadde52f95d83754046520f3c3a8ce6b6.",
+            "port": "HEAD, base e merge a due genitori",
+            "process_or_resource_release": "I processi sono _git_result, timeout compreso.",
+            "rigid_decode": "Gli id passano da _one_commit. Una terza riga di merge-base non \u00e8 un fullmatch di una sola riga.",
+            "test_ids": [
+              "reports/tests/test_classify_pull_request_ci_route.py::test_unrelated_checkout_is_not_the_pr_head",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_a_missing_pr_head_runs_nothing"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "Git che non parte non \u00e8 un match."
+          },
+          {
+            "file": "scripts/run_state_only_ci_path.py",
+            "finite_numbers": "N/A. Nessuna conversione numerica.",
+            "function": "_event_shas",
+            "oracle": "N/A. Forma fissa dei due SHA, non il conteggio grep.",
+            "outcome": "PASS. Modulo intero su Q: 986 passati, exit 0, 60,50 s, stdout SHA-256 bbce4647692561ac477ec069d6bf641aadde52f95d83754046520f3c3a8ce6b6.",
+            "port": "JSON dell'evento pull request",
+            "process_or_resource_release": "N/A. Lettura di file. OSError \u00e8 None.",
+            "rigid_decode": "json.loads sui byte del file. UnicodeError, cio\u00e8 UTF-8 non valido, \u00e8 None. Un surrogato isolato nella forma \\uD800 \u00e8 JSON accettato da json.loads: non c'\u00e8 un test raccolto che lo pianta nell'evento. I due SHA consumati passano da ref_is_data e il pattern ^[0-9a-f]{40}$ rifiuta un surrogato, il vuoto e il non ASCII prima di git. Un campo non letto, anche con surrogato, \u00e8 ignorato dal contratto.",
+            "test_ids": [
+              "reports/tests/test_classify_pull_request_ci_route.py::test_event_head_disagreement_runs_nothing",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_event_file_supplies_the_pr_head",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_a_missing_pr_head_runs_nothing",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_head_literal_is_not_a_commit"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "Il documento deve essere un dict, pull_request un dict, base e head dict, e i due sha str. None, una lista, un bool o un float al posto di quei contenitori restituiscono None prima di git e prima di ogni scrittura."
+          },
+          {
+            "file": "scripts/run_state_only_ci_path.py",
+            "finite_numbers": "N/A. Nessuna conversione numerica.",
+            "function": "resolve_pr_head",
+            "oracle": "N/A. Composizione.",
+            "outcome": "PASS. Modulo intero su Q: 986 passati, exit 0, 60,50 s, stdout SHA-256 bbce4647692561ac477ec069d6bf641aadde52f95d83754046520f3c3a8ce6b6.",
+            "port": "evento, --head e checkout",
+            "process_or_resource_release": "Git parte solo dopo l'accordo fra evento e checkout, dentro _checkout_matches.",
+            "rigid_decode": "L'evento \u00e8 letto prima di ogni comando git. Un evento illeggibile non ricade su --head.",
+            "test_ids": [
+              "reports/tests/test_classify_pull_request_ci_route.py::test_event_head_disagreement_runs_nothing",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_event_file_supplies_the_pr_head",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_head_literal_is_not_a_commit",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_a_missing_pr_head_runs_nothing"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "Un head che non soddisfa ref_is_data \u00e8 None. Il letterale HEAD non \u00e8 un commit."
+          },
+          {
+            "file": "scripts/run_state_only_ci_path.py",
+            "finite_numbers": "N/A. Nessuna conversione numerica.",
+            "function": "ref_is_data",
+            "oracle": "N/A. Forma fissa.",
+            "outcome": "PASS. Modulo intero su Q: 986 passati, exit 0, 60,50 s, stdout SHA-256 bbce4647692561ac477ec069d6bf641aadde52f95d83754046520f3c3a8ce6b6.",
+            "port": "SHA, base ref e nome di branch",
+            "process_or_resource_release": "N/A. Questa funzione non avvia un processo e non tiene un handle. Il processo che produce i byte \u00e8 rilasciato dal chiamante.",
+            "rigid_decode": "Il fullmatch del pattern rifiuta il non ASCII, il vuoto e la forma sbagliata prima del confronto e prima di git.",
+            "test_ids": [
+              "reports/tests/test_classify_pull_request_ci_route.py::test_head_literal_is_not_a_commit",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_main_rejects_an_unusable_branch",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_unresolved_range"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "Il chiamante passa una str gi\u00e0 accettata da _text. Il pattern non converte un altro tipo."
+          },
+          {
+            "file": "scripts/run_state_only_ci_path.py",
+            "finite_numbers": "N/A. Nessuna conversione numerica.",
+            "function": "_text",
+            "oracle": "N/A. Filtro di tipo.",
+            "outcome": "PASS. Modulo intero su Q: 986 passati, exit 0, 60,50 s, stdout SHA-256 bbce4647692561ac477ec069d6bf641aadde52f95d83754046520f3c3a8ce6b6.",
+            "port": "argomenti di argparse",
+            "process_or_resource_release": "N/A. Questa funzione non avvia un processo e non tiene un handle. Il processo che produce i byte \u00e8 rilasciato dal chiamante.",
+            "rigid_decode": "N/A. Non decodifica byte: accetta solo str e restituisce None per ogni altro tipo.",
+            "test_ids": [
+              "reports/tests/test_classify_pull_request_ci_route.py::test_main_rejects_an_unusable_branch",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_head_literal_is_not_a_commit"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "argparse fornisce str. Un non-str fa uscire main con 1 prima di git. Non c'\u00e8 un test raccolto che inietta un bool in _text: i test del main passano stringhe. Il test vicino per la forma sbagliata \u00e8 test_main_rejects_an_unusable_branch."
+          },
+          {
+            "file": ".github/workflows/ocor-rccad.yml",
+            "finite_numbers": "N/A. Nessuna conversione numerica.",
+            "function": "passo shell classify-ci-route",
+            "oracle": "Uguaglianza di byte con cmp -s nel passo, e nel test la riga esatta route=state_only\\n.",
+            "outcome": "PASS. Modulo intero su Q: 986 passati, exit 0, 60,50 s, stdout SHA-256 bbce4647692561ac477ec069d6bf641aadde52f95d83754046520f3c3a8ce6b6.",
+            "port": "stdout del classificatore pubblicato nel file di route",
+            "process_or_resource_release": "Il passo \u00e8 il corpo run dell'opzione 2. Un sink non scrivibile esce prima di pubblicare, ed \u00e8 il caso H gi\u00e0 applicato.",
+            "rigid_decode": "Dato shell adottato, non una funzione Python. Il passo pubblica route=state_only\\n oppure route=full\\n. Il byte non autorizzato e lo stdout non UTF-8 del classificatore pubblicano full. Il caso invalid-utf8 \u00e8 b'\\xff' in route_answers().",
+            "test_ids": [
+              "reports/tests/test_classify_pull_request_ci_route.py::test_december_body_publishes_the_exact_rapid_line",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_december_body_publishes_full_for_an_unauthorised_byte",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_december_body_fault_h_exits_before_publishing",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_every_answer_and_status_is_published_by_every_workflow"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "N/A come decode Python. Lo stato del processo \u00e8 il test di pubblicazione di ogni risposta e di ogni stato."
+          },
+          {
+            "file": ".github/workflows/ocor-delivery-activation.yml",
+            "finite_numbers": "N/A. Nessuna conversione numerica.",
+            "function": "passo shell classify-ci-route",
+            "oracle": "Stessa uguaglianza di byte, eseguita su questo workflow dal test parametrizzato.",
+            "outcome": "PASS. Modulo intero su Q: 986 passati, exit 0, 60,50 s, stdout SHA-256 bbce4647692561ac477ec069d6bf641aadde52f95d83754046520f3c3a8ce6b6.",
+            "port": "stdout del classificatore pubblicato nel file di route",
+            "process_or_resource_release": "Stesso corpo run.",
+            "rigid_decode": "Stesso letterale dei tre workflow. Non \u00e8 una seconda implementazione.",
+            "test_ids": [
+              "reports/tests/test_classify_pull_request_ci_route.py::test_three_workflows_share_the_adopted_classify_step",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_every_answer_and_status_is_published_by_every_workflow"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "Stessi controlli del passo RCCAD. TEXT-FORM punto 4: il gemello ha lo stesso test, parametrizzato su ogni workflow."
+          },
+          {
+            "file": ".github/workflows/ocor-validation-closure.yml",
+            "finite_numbers": "N/A. Nessuna conversione numerica.",
+            "function": "passo shell classify-ci-route",
+            "oracle": "Stessa uguaglianza di byte.",
+            "outcome": "PASS. Modulo intero su Q: 986 passati, exit 0, 60,50 s, stdout SHA-256 bbce4647692561ac477ec069d6bf641aadde52f95d83754046520f3c3a8ce6b6.",
+            "port": "stdout del classificatore pubblicato nel file di route",
+            "process_or_resource_release": "Stesso corpo run.",
+            "rigid_decode": "Stesso letterale dei tre workflow.",
+            "test_ids": [
+              "reports/tests/test_classify_pull_request_ci_route.py::test_three_workflows_share_the_adopted_classify_step",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_every_answer_and_status_is_published_by_every_workflow"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "Stesso test parametrizzato."
+          },
+          {
+            "file": "reports/tests/test_kind_teardown_observation.py",
+            "finite_numbers": "I conteggi dei frammenti sono interi dichiarati in REM0066_OFFSETS, confrontati con count e con gli offset, non convertiti da stdout.",
+            "function": "normalize_rem0066_workflow",
+            "oracle": "I blob git normalizzati coincidono con i blob di B: delivery 363a473f7efc412d39b7fac8cb9a75cbf7f20580, rccad 57409fe1d5cabfafa165df04861e0247371d4c02, closure 8b14a9dd3c6fcc23cae34426753471ea0301c05f.",
+            "outcome": "PASS. 2 test, exit 0, 0,15 s, stdout SHA-256 f62856bf55710418544da7bb61bc3570a1a293c4053b2e85426b8068f0b37ac6.",
+            "port": "testo del workflow gi\u00e0 letto dal test",
+            "process_or_resource_release": "N/A. Nessun processo. La funzione non apre file.",
+            "rigid_decode": "Riceve testo gi\u00e0 letto. Non decodifica un processo. Il test legge il file con read_text() e confronta il normalizzato con baseline_text, cio\u00e8 i byte della baseline 82b71d0.",
+            "test_ids": [
+              "reports/tests/test_kind_teardown_observation.py::Rem0066GuardAdmission::test_the_exact_delta_is_admitted_and_normalised_to_the_baseline_bytes",
+              "reports/tests/test_kind_teardown_observation.py::Rem0066GuardPosition::test_every_fragment_stands_at_its_declared_offsets"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "Un conteggio o un offset diverso alza AssertionError prima di accettare la normalizzazione."
+          },
+          {
+            "file": "reports/tests/test_fuseki_archive_acquisition.py",
+            "finite_numbers": "N/A. Nessuna conversione numerica.",
+            "function": "route_cache_guard_failures",
+            "oracle": "N/A. Confronto del testo con il pin della cache, non un oracolo numerico.",
+            "outcome": "PASS. Quattro node id eseguiti dopo il filtro errato -k classify (exit 5, 68 deselezionati, nessun nome contiene classify): 4 passati, exit 0, 0,22 s. Collect-only di questa sessione li ha raccolti.",
+            "port": "testo dei workflow",
+            "process_or_resource_release": "N/A. Nessun processo avviato dalla funzione.",
+            "rigid_decode": "Legge il testo dei workflow gi\u00e0 fornito. Non decodifica uno stdout di processo.",
+            "test_ids": [
+              "reports/tests/test_fuseki_archive_acquisition.py::test_ci_cache_actions_are_exact_key_pinned_in_every_stack_job",
+              "reports/tests/test_fuseki_archive_acquisition.py::test_cache_guard_rejects_a_moved_restore_step",
+              "reports/tests/test_fuseki_archive_acquisition.py::test_cache_guard_rejects_a_repeated_cache_fragment",
+              "reports/tests/test_fuseki_archive_acquisition.py::test_cache_guard_rejects_a_regression_in_another_workflow"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "Un frammento spostato, ripetuto o presente in un altro workflow \u00e8 un fallimento del guard, prima di accettare il pin."
+          },
+          {
+            "file": "reports/tests/test_rem0031_consumer_registry_scope.py",
+            "finite_numbers": "N/A. Nessuna conversione numerica.",
+            "function": "baseline",
+            "oracle": "N/A. Il pin \u00e8 l'hash del testo, non un oracolo di formato di opzioni.",
+            "outcome": "PASS. 3 test e 47 subtest, exit 0, 10,29 s, stdout SHA-256 415de3368b8954a66ad276a22b3cbbd8ccaf3db1c68c59b5cd0f238d5430d2b8.",
+            "port": "stdout di git show",
+            "process_or_resource_release": "check_output ha timeout 15 s. L'eccezione di processo non \u00e8 catturata qui e fa fallire il test.",
+            "rigid_decode": "subprocess.check_output(..., text=True) decodifica con la codifica di locale. Un byte non decodificabile alza UnicodeDecodeError prima del digest: non c'\u00e8 un node id che pianta un blob non UTF-8 in git show. I tre test chiamano current(), che chiama baseline() sui sei consumer reali, e passano. Il modulo \u00e8 byte-identico al donatore e questo passo non lo modifica.",
+            "test_ids": [
+              "reports/tests/test_rem0031_consumer_registry_scope.py::ConsumerRegistryScope::test_exact_seeding_only_diff",
+              "reports/tests/test_rem0031_consumer_registry_scope.py::ConsumerRegistryScope::test_guard_rejects_any_protected_or_unrelated_change",
+              "reports/tests/test_rem0031_consumer_registry_scope.py::ConsumerRegistryScope::test_guard_rejects_a_reintroduced_post_construction_write"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "text=True restituisce str. L'eccezione di decodifica non \u00e8 convertita in un esito tipizzato: fallisce il test. Questa \u00e8 la frase verificabile, non un N/A della decodifica."
+          },
+          {
+            "file": "reports/tests/test_rem0031_consumer_registry_scope.py",
+            "finite_numbers": "N/A. Nessuna conversione numerica.",
+            "function": "current",
+            "oracle": "I digest congelati sono asseriti da check(): superficie, funzioni, modulo e diff vivo.",
+            "outcome": "PASS. 3 test e 47 subtest, exit 0, 10,29 s, stdout SHA-256 415de3368b8954a66ad276a22b3cbbd8ccaf3db1c68c59b5cd0f238d5430d2b8.",
+            "port": "file dei sei consumer",
+            "process_or_resource_release": "baseline() \u00e8 l'unico processo, gi\u00e0 descritto.",
+            "rigid_decode": "Il lato vivo \u00e8 Path.read_text(), UTF-8 di default. Un file non UTF-8 alza UnicodeDecodeError prima del confronto. I tre test leggono i sei consumer reali.",
+            "test_ids": [
+              "reports/tests/test_rem0031_consumer_registry_scope.py::ConsumerRegistryScope::test_exact_seeding_only_diff"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "La coppia \u00e8 (str, str) prima di check()."
+          },
+          {
+            "file": "reports/tests/conftest.py",
+            "finite_numbers": "N/A. Nessuna conversione numerica.",
+            "function": "pytest_collection_modifyitems",
+            "oracle": "N/A. Marcatura del sorgente, non un oracolo di formato.",
+            "outcome": "PASS. Modulo intero su Q: 986 passati, exit 0, 60,50 s, stdout SHA-256 bbce4647692561ac477ec069d6bf641aadde52f95d83754046520f3c3a8ce6b6.",
+            "port": "sorgente del test, non un processo",
+            "process_or_resource_release": "N/A. Nessun processo.",
+            "rigid_decode": "inspect.getsource legge il sorgente del test, non uno stdout di processo. OSError e TypeError lasciano il test senza marker.",
+            "test_ids": [
+              "reports/tests/test_classify_pull_request_ci_route.py::test_unreadable_source_stays_unmarked_beside_a_marked_neighbour",
+              "reports/tests/test_classify_pull_request_ci_route.py::test_five_ignores_partition_live_stack_from_the_reports_collection"
+            ],
+            "test_ids_collected": "Collect-only di questa sessione ha raccolto il node id.",
+            "types_before_conversion": "function assente \u00e8 saltata. La frase cercata \u00e8 nel sorgente della funzione, non in un helper raggiunto solo per nome."
+          }
+        ],
+        "scope_paths": 16,
+        "workflows_unchanged_in_this_step": true
       },
       "unit": "OCOR-DEV-REM-0066",
       "workflow_observations": [
@@ -73957,6 +75057,7 @@
   "historical_status_before_rem0066_redesign_20261205": "REM0063_CI_PART_WALL_A1_CODE_COMMITTED_CAMPAIGN_NOT_RUN",
   "historical_status_before_rem0066_redesign_option2_20261206": "TERMINAL_BLOCKED_REM0066_REDESIGN_OPEN",
   "historical_status_before_rem0066_redesign_plan_allowlist_20261206": "REM0066_REDESIGN_OPTION2_CELL_PATH_SCANS",
+  "historical_status_before_rem0066_self_check_20261209": "REM0066_UNIT_A_CYCLE2_CLASSIFIER_GIT_ACQUISITION_GREEN",
   "historical_status_before_rem0068_ciclo1_prereview_request": "OCOR_DEV_REM_0068_E1_MANIFEST_ROLE_REQUEST_OPEN_RED_PUBLISHED",
   "historical_status_before_rem0068_ciclo1_red": "OCOR_DEV_REM_0068_E1_MANIFEST_ROLE_REQUEST_OPEN",
   "historical_status_before_rem0068_ciclo1_verification_request": "OCOR_DEV_REM_0068_E1_UNLISTED_UNREADABLE_REQUEST_OPEN",
@@ -74163,6 +75264,7 @@
   "historical_updated_at_before_rem0066_redesign_20261205": "2026-12-05T18:55:22Z",
   "historical_updated_at_before_rem0066_redesign_option2_20261206": "2026-12-05T20:02:13Z",
   "historical_updated_at_before_rem0066_redesign_plan_allowlist_20261206": "2026-12-06T05:17:08Z",
+  "historical_updated_at_before_rem0066_self_check_20261209": "2026-12-09T00:33:25Z",
   "historical_updated_at_before_rem0068_ciclo1_prereview_request": "2026-12-01T11:59:45Z",
   "historical_updated_at_before_rem0068_ciclo1_red": "2026-12-01T11:13:40Z",
   "historical_updated_at_before_rem0068_ciclo1_verification_request": "2026-12-01T14:27:53Z",
@@ -76184,7 +77286,7 @@
     "verifier_for_reserve_implementer_tasks": "First eligible provider in the verifier order; all implementers and providers declared in evidence/request; actual process/model/provider in the verdict"
   },
   "mandate_phase_status": "NORMATIVE_CONFORMANCE_PLAN_APPROVED_REMEDIATION_UNITS_IN_ORDER_G6_BEHIND_POINT_11",
-  "next_executable_action": "Da 21cfb8182830d04a5e760f4dd33fb38155bc1c6e sul branch governed/ocor-dev-rem-0066-fast-path, eseguire il sottoproblema 16. Soluzione completa \u2192 autocontrollo e Q. Tutte le celle e i file modificati spiegati; propriet\u00e0, cardinalit\u00e0 ed esito per percorso; Ruff/mypy, indice, scope, piano, entrambi i gate; path e contatori del piano verificati prima del commit.",
+  "next_executable_action": "Da 1a958ea7d088d5c16b1a77b61c8cfa2330d1b3c3 sul branch governed/ocor-dev-rem-0066-fast-path, eseguire il sottoproblema 17. Q \u2192 gate pre-campagna. D.4 inventario dai workflow di Q, preflight dei nomi di evidenza, conferma delle dipendenze nell'ambiente del workflow; riproducibili tutti verdi, altri motivati. Non scrivere prereview_request.json in questo turno.",
   "ocor_dev_0055_status": {
     "branch": "task/OCOR-DEV-0055-retention-expiry-revocation-forgetting-legal-hold",
     "candidate_head": "48705277f453d8574eb6fe66c1b035e2f8a506f1",
@@ -110465,7 +111567,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413",
-        "seconds": 0.311,
+        "seconds": 0.318,
         "status": "PASS"
       },
       {
@@ -110476,7 +111578,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "7fc6dc3febfcae6475ecf71201fed6e92edcba6083d458d6aacdc1a1bd370b3e",
-        "seconds": 0.163,
+        "seconds": 0.162,
         "status": "PASS"
       },
       {
@@ -110487,7 +111589,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "ca6cb78dcbe21415365ecd6578a2eb0bf3d22bdcd7ddbae94e31fe19f67cd29d",
-        "seconds": 0.027,
+        "seconds": 0.025,
         "status": "PASS"
       },
       {
@@ -110499,7 +111601,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
-        "seconds": 0.049,
+        "seconds": 0.027,
         "status": "PASS"
       },
       {
@@ -110513,7 +111615,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
-        "seconds": 0.099,
+        "seconds": 0.094,
         "status": "PASS"
       },
       {
@@ -110526,7 +111628,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
-        "seconds": 0.979,
+        "seconds": 1.35,
         "status": "PASS"
       },
       {
@@ -110558,7 +111660,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "d06a9f22b0b62d127c29af0cc773886401dee8e350445660ad10950b9a4d6b25",
-        "seconds": 0.04,
+        "seconds": 0.03,
         "status": "PASS"
       },
       {
@@ -110574,7 +111676,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "dde4a43ea3edc587884118bb0e7be21cb3e9b72048bb67d246cddb5fd8d5d4be",
-        "seconds": 0.044,
+        "seconds": 0.029,
         "status": "PASS"
       },
       {
@@ -110590,7 +111692,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "dc02de336b090d616cc4f87d4b6bb69885d731a292e64c3ed2ea838a0807edb7",
-        "seconds": 0.043,
+        "seconds": 0.029,
         "status": "PASS"
       },
       {
@@ -110606,7 +111708,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "66ee0274e8d57f72510495dc9c4a71ac1334a886c6fbea7ddd7e135395909b83",
-        "seconds": 0.038,
+        "seconds": 0.029,
         "status": "PASS"
       },
       {
@@ -110618,7 +111720,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "c0eaa256f2b8fa36cd85132519f7338efef00777531d293295320398310ae87f",
-        "seconds": 4.901,
+        "seconds": 0.432,
         "status": "PASS"
       },
       {
@@ -110631,7 +111733,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "f98ea14038c1062a2f7f8dc9c6d1d53fdc73008f989f0ea6d015e48f1bdfe5e7",
-        "seconds": 1.207,
+        "seconds": 1.367,
         "status": "PASS"
       },
       {
@@ -110642,7 +111744,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "f3d229cdd52a96576c7499265426477f2ee8fc9c1b26d5fe86bf65aea1c504ca",
-        "seconds": 2.092,
+        "seconds": 2.035,
         "status": "PASS"
       },
       {
@@ -110650,7 +111752,7 @@
           "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
           "scripts/validate_ocor_change_scope.py",
           "--branch",
-          "governed/state-sync-rem0066-import-exit",
+          "governed/state-sync-rem0066-self-check",
           "--path",
           "reports/development/EXECUTION_STATE.json",
           "--path",
@@ -110661,13 +111763,13 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "8db888191e0ff3c25467ca9deb1eae00a8425020f94c1729a657b13251cc97e1",
-        "seconds": 0.025,
+        "seconds": 0.033,
         "status": "PASS"
       }
     ],
     "failed": 0,
     "full_suite": "NOT_EXECUTED",
-    "full_suite_reason": "Sincronizzazione del sottoproblema 15. La campagna del prodotto segue la revisione del codice finale.",
+    "full_suite_reason": "Sincronizzazione del sottoproblema 16. La campagna del prodotto segue la revisione del codice finale.",
     "historical_commands_before_continuita_recheck_20261204": [
       {
         "command": [
@@ -117737,6 +118839,228 @@
         "status": "PASS"
       }
     ],
+    "historical_commands_before_rem0066_self_check_20261209": [
+      {
+        "command": [
+          "sha256sum",
+          "-c",
+          "inputs/normative/SHA256SUMS"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34",
+        "seconds": 0.002,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "scripts/verify.py",
+          "--json"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413",
+        "seconds": 0.311,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "scripts/validate_evidence_input_drift.py"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "7fc6dc3febfcae6475ecf71201fed6e92edcba6083d458d6aacdc1a1bd370b3e",
+        "seconds": 0.163,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "scripts/validate_language_policy.py"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "ca6cb78dcbe21415365ecd6578a2eb0bf3d22bdcd7ddbae94e31fe19f67cd29d",
+        "seconds": 0.027,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "/home/luca/.local/bin/ruff",
+          "check",
+          "."
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+        "seconds": 0.049,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "scripts/validate_ocor_development_plan.py",
+          "--authorized-extension",
+          "--base-ref",
+          "origin/main"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
+        "seconds": 0.099,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "scripts/validate_rccad.py",
+          "--base-ref",
+          "origin/main"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
+        "seconds": 0.979,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "scripts/validate_runtime_evidence.py",
+          "--task",
+          "OCOR-DEV-0005",
+          "--non-skipped",
+          "--manifest",
+          "reports/evidence/G0/MANIFEST.json"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "47aeb48f50f25f9c6088c580998f0d19d85521a72a5fb9ddd37c7780d7dbbcb2",
+        "seconds": 0.029,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "scripts/validate_runtime_evidence.py",
+          "--task",
+          "OCOR-DEV-0049",
+          "--non-skipped",
+          "--manifest",
+          "reports/evidence/G4/MANIFEST.json"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "d06a9f22b0b62d127c29af0cc773886401dee8e350445660ad10950b9a4d6b25",
+        "seconds": 0.04,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "scripts/validate_runtime_evidence.py",
+          "--task",
+          "OCOR-DEV-0050",
+          "--non-skipped",
+          "--manifest",
+          "reports/evidence/G5/MANIFEST.json"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "dde4a43ea3edc587884118bb0e7be21cb3e9b72048bb67d246cddb5fd8d5d4be",
+        "seconds": 0.044,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "scripts/validate_runtime_evidence.py",
+          "--task",
+          "OCOR-DEV-0072",
+          "--non-skipped",
+          "--manifest",
+          "reports/evidence/G2/MANIFEST.json"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "dc02de336b090d616cc4f87d4b6bb69885d731a292e64c3ed2ea838a0807edb7",
+        "seconds": 0.043,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "scripts/validate_runtime_evidence.py",
+          "--task",
+          "OCOR-DEV-0082",
+          "--non-skipped",
+          "--manifest",
+          "reports/evidence/G2/MANIFEST.json"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "66ee0274e8d57f72510495dc9c4a71ac1334a886c6fbea7ddd7e135395909b83",
+        "seconds": 0.038,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "-m",
+          "mypy"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "c0eaa256f2b8fa36cd85132519f7338efef00777531d293295320398310ae87f",
+        "seconds": 4.901,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "scripts/validate_current_evidence_head.py",
+          "--root",
+          "."
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "f98ea14038c1062a2f7f8dc9c6d1d53fdc73008f989f0ea6d015e48f1bdfe5e7",
+        "seconds": 1.207,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "/home/luca/.ocor-codex/rem-0063/cycle13-review-fix-20261120/registry-check.py"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "f3d229cdd52a96576c7499265426477f2ee8fc9c1b26d5fe86bf65aea1c504ca",
+        "seconds": 2.092,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "scripts/validate_ocor_change_scope.py",
+          "--branch",
+          "governed/state-sync-rem0066-import-exit",
+          "--path",
+          "reports/development/EXECUTION_STATE.json",
+          "--path",
+          "reports/development/ITERATION_LOG.md",
+          "--path",
+          "reports/development/MODEL_HANDOFF.json"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "8db888191e0ff3c25467ca9deb1eae00a8425020f94c1729a657b13251cc97e1",
+        "seconds": 0.025,
+        "status": "PASS"
+      }
+    ],
     "historical_commands_before_rem0066_unit_a_contract_20261208": [
       {
         "command": [
@@ -118602,6 +119926,7 @@
     "historical_full_suite_reason_before_rem0066_live_stack_marker_20261209": "Sincronizzazione del sottoproblema 12. La campagna del prodotto segue la revisione del codice finale.",
     "historical_full_suite_reason_before_rem0066_ordinary_runner_20261209": "Sincronizzazione del sottoproblema 13. La campagna del prodotto segue la revisione del codice finale.",
     "historical_full_suite_reason_before_rem0066_rem0031_20261209": "Sincronizzazione del sottoproblema 11. La campagna del prodotto segue la revisione del codice finale.",
+    "historical_full_suite_reason_before_rem0066_self_check_20261209": "Sincronizzazione del sottoproblema 15. La campagna del prodotto segue la revisione del codice finale.",
     "passed": 16,
     "previous_commands_ref": {
       "commit": "e12e10551f19be1d0de30d23b3c39ecbaede9ab4",
@@ -118609,7 +119934,7 @@
       "path": "reports/development/EXECUTION_STATE.json"
     }
   },
-  "status": "REM0066_UNIT_A_CYCLE2_CLASSIFIER_GIT_ACQUISITION_GREEN",
+  "status": "REM0066_UNIT_A_CYCLE2_QUALIFYING_COMMIT",
   "terminal_loop_disposition": {
     "claims_unchanged": true,
     "cycle12_nogo_preamble_recheck": {
@@ -119189,7 +120514,7 @@
       "section_sought": "REM-0063-CYCLE12-VISIT-KEY"
     }
   },
-  "updated_at": "2026-12-09T00:33:25Z",
+  "updated_at": "2026-12-09T09:18:05Z",
   "verification_queue": [
     {
       "head_sha": "6abdaf37bd5a87fffdaf14652782cf813e7c93ad",
