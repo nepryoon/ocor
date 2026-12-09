@@ -1,5 +1,6 @@
 """Contract tests for the CI route and the decision-request option bytes."""
 
+import ast
 import functools
 import hashlib
 import importlib.util
@@ -1991,6 +1992,18 @@ def _reports_collection(marker):
         if line.startswith("reports/tests/") and "::" in line
     ]
     return completed.returncode, nodes, command
+
+
+def test_route_module_does_not_call_exec_or_eval():
+    tree = ast.parse(Path(__file__).read_text(encoding="utf-8"))
+    calls = [
+        (node.func.id, node.lineno)
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id in {"eval", "exec"}
+    ]
+    assert calls == []
 
 
 def test_unreadable_source_stays_unmarked_beside_a_marked_neighbour():
