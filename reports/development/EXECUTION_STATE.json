@@ -16,7 +16,7 @@
     "baseline_commit": "e12e10551f19be1d0de30d23b3c39ecbaede9ab4",
     "blocking_decision_request": null,
     "blocking_decision_request_scope": null,
-    "branch": "governed/state-sync-rem0066-verify-request-20261209",
+    "branch": "governed/state-sync-rem0066-seal-20261209",
     "candidate_branch": "governed/ocor-dev-rem-0066-fast-path",
     "candidate_head": "d991b424d786425a40208f5832c8073f468b2762",
     "canonical_r1_disposition": {
@@ -1991,6 +1991,7 @@
     "historical_branch_before_rem0066_redesign_option2_20261206": "governed/state-sync-rem0066-redesign-20261205",
     "historical_branch_before_rem0066_redesign_plan_allowlist_20261206": "governed/state-sync-rem0066-option2-cell-path-scans-20261206",
     "historical_branch_before_rem0066_rem0031_20261209": "governed/state-sync-rem0066-cache-guard",
+    "historical_branch_before_rem0066_seal_integration_20261209": "governed/state-sync-rem0066-verify-request-20261209",
     "historical_branch_before_rem0066_self_check_20261209": "governed/state-sync-rem0066-import-exit",
     "historical_branch_before_rem0066_state_probe_20261209": "governed/state-sync-rem0066-distinct-20261209",
     "historical_branch_before_rem0066_verify_request_20261209": "governed/state-sync-rem0066-evidence-20261209",
@@ -3024,6 +3025,7 @@
     "historical_independent_verification_before_cycle12_nogo": "NO_GO_OCOR-DEV-REM-0063-5defee743612-11",
     "historical_independent_verification_before_cycle12c_nogo": "NO_GO_OCOR-DEV-REM-0063-2beef60219ae-12",
     "historical_independent_verification_before_rem0066_cycle4_nogo": "NO_GO_OCOR-DEV-REM-0069-acac33abc2be-1",
+    "historical_independent_verification_before_rem0066_seal_integration_20261209": "NOT_REQUESTED",
     "historical_independent_verification_before_rem0069_inventory_nogo": "REQUESTED",
     "historical_latest_preamble_recheck_before_argv_current_heads_disposition": {
       "argv_launcher_current_heads": "SECTION_PRESENT_OPTION_1_DISPOSITION_NOT_THIS_COMMIT",
@@ -3866,6 +3868,7 @@
     "historical_next_action_before_rem0066_redesign_option2_20261206": "Nessun altro lavoro e eseguibile. OCOR-DEV-REM-0066 e bloccata sulla richiesta aperta OCOR-DEV-REM-0066-REDESIGN, commit 0eb501900b3d8a25735c182ce77631ac5bf3321b, branch governed/decision-request-ocor-dev-rem-0066-redesign. L'esame unita per unita e nel resoconto di questa iterazione. Non si usa la formula di attesa di OCOR-DEV-REM-0060: OCOR-DEV-REM-0066 non e integrata e OCOR-DEV-REM-0060 non e il prossimo lavoro. Dopo la decisione l'unita riparte solo secondo l'opzione adottata e il conteggio dei verdetti riparte. Il repair_cycle 6 e chiuso da REM-0066-RITORNO-AL-PROGETTO (2026-12-05). Non si apre un repair_cycle 7. Il push di 60509de132db03f1302466b3322d57e4e9d0f520 resta fermo. Le pull request #722, #860 e #861 non si mergiano. Claim invariati.",
     "historical_next_action_before_rem0066_redesign_plan_allowlist_20261206": "Fetta 3 di OCOR-DEV-REM-0066-REDESIGN (2026-12-06) pubblicata sul branch governed/ocor-dev-rem-0066-state-only-ci. Il commit 4c381223d1efb221c569cc44e3415dc0ac610c11 cita le scansioni di cella e di inventario dei percorsi del qualifying_commit 65cdb6e3e085645609c669c5b3780321fde28ec3. cell_scan stdout_sha256 6423327b76b8325fc7333c2c4178849bb70b69e0c64438d4f8b92e01ca7e99d1. path_scan stdout_sha256 f1201c3e3942263d94062b50a92460a9fa8e6c4ae6e7401844aa171197250310. Gli scanner di cella e di percorsi escono PASS. Lo scanner dei ruoli esce NOT_READY perche review e null. Il manifesto precedente, con i sette passi null, e accodato in history. L'allowlist del piano non e stata modificata. La prossima fetta, sullo stesso branch, esegue solo il gate pre-campagna sul qualifying_commit. pre_campaign_gate.head resta uguale a quel commit. Il commit di citazione e un discendente in avanti: sostituisce current_cycle.json e accoda il manifesto precedente nella proiezione. Non si esegue la revisione preventiva, la scansione dei ruoli, la campagna, il controllo distinto ne verify_request.json. Non si apre un repair_cycle 7. Non si avvia OCOR-DEV-REM-0060. Il push di 60509de132db03f1302466b3322d57e4e9d0f520 resta fermo. Le pull request #722, #860 e #861 non si mergiano. Claim invariati.",
     "historical_next_action_before_rem0066_rem0031_20261209": "Da dfc4f7b54b4fa4d2d55a4f18e9820146936885d7 sul branch governed/ocor-dev-rem-0066-fast-path, eseguire il sottoproblema 12. Sei blob consumer B e guard finale adottato \u2192 test REM0031 ripristinato. RED di D.1; GREEN col guard finale e prove di mutazione su ciascuna superficie. Non modificare i sei consumer.",
+    "historical_next_action_before_rem0066_seal_integration_20261209": "Eseguire il sottoproblema 25 di OCOR-DEV-REM-0066. Scrivere verify_request.json per la testa V d991b424d786425a40208f5832c8073f468b2762, non per Q. Q 6f04dded52b144b969fa160016e9ba4b8eaa86a3 resta il commit di esecuzione della campagna completa, del controllo distinto e della preventiva. base_sha e la base B c85ebaed9b34176fb373737463c1adc517168bfc. L'ID contiene i primi 12 caratteri di V. review_type ha prefisso REMEDIATION. Dichiarare i tre implementatori Grok Build grok-4.7 (xAI), Claude Code claude-fable-5-2 (Anthropic) e Codex gpt-6.2-astra (OpenAI), il revisore Cursor grok-4.7-xhigh (xAI) e il verifier Claude Code claude-opus-5-5, effort max (Anthropic). Non copiare l'analisi o la preventiva negli input del verifier. Non scrivere il verdetto. T 09bb94953b293b2872bb9d4cf7b7e11ffbf8bc83 e i due figli non entrano nella storia di A.",
     "historical_next_action_before_rem0066_state_probe_20261209": "Eseguire il sottoproblema 22 di OCOR-DEV-REM-0066. Dal Q 6f04dded52b144b969fa160016e9ba4b8eaa86a3 creare una base di prova discendente diretta di Q, nome fresco governed/rem0066-ci-probe-a2-base-6f04dded52b1. Su questa base un solo commit T aggiunge quel nome subito dopo main al trigger pull_request dei tre workflow .github/workflows/ocor-rccad.yml, .github/workflows/ocor-delivery-activation.yml e .github/workflows/ocor-validation-closure.yml e lo fissa nella costante REM0066_PROBE_BRANCH in reports/tests/test_kind_teardown_observation.py. git diff --name-status Q T deve essere esattamente quei quattro path. Normalizzare i trigger e confrontare i tre YAML con Q e i blob dei tre script e dei test interessati con Q, al netto della sola costante del guard. Da un figlio indipendente di T aprire verso T una PR draft con una sola modifica di stato valida, per esempio ITERATION_LOG.md. Non usare branch vecchi e non riutilizzare PR vecchie. Controllare prima la base e il diff reale, poi esito, log, route e job della run esatta. I tre aggregatori rccad-methodology, delivery-activation e validation-closure eseguono il ramo rapido, senza parti live. Conservare URL della PR e delle run, base, head, merge SHA, ID, attempt, evento, job con conclusione e stati skipped, inizio, fine e durata. I check che si attivano solo verso main, se assenti, si registrano per nome come NOT_EXECUTED. Chiudere la prova senza integrarla. T e il figlio non entrano nella storia di A. La seconda PR di codice \u00e8 il sottoproblema 23 e non fa parte di questa azione. Non scrivere il record ordinario n\u00e9 verify_request.json: sono i sottoproblemi 24 e 25.",
     "historical_next_action_before_rem0068_ciclo1_prereview_request": "La richiesta OCOR-DEV-REM-0068-E1-MANIFEST-ROLE e aperta, stato OPEN_PO_DECISION_REQUIRED, livello normativo, raccomandazione opzione 1, nessuna opzione applicata. Commit 3e30f225f54d8b207550ec02c5a175fa79598302, sha256 10823a8493a6a77eddc5f6916109c393fead7d6ecd0861108679766fcd3f3aa7, branch governed/decision-request-ocor-dev-rem-0068-e1-manifest-role, senza pull request. Il branch governed/ocor-dev-rem-0068-current-head e a 11c22559a0189effd1162afcb60a2700bb15fe69: dae831fb0f2441838c90a78558c126a769274bb6 righe del README, 1427df23856ddd82fa320c38bebaef707382bf80 e 11c22559a0189effd1162afcb60a2700bb15fe69 soli test RED. Lo script di produzione e quello dell'HEAD rifiutato, sha256 0835d1853a054b76f3034dadbfce9ca410acc9f45fdafc99b1bc3b37038d1f08. La prossima azione e rileggere il preambolo. Se la sezione che decide quella richiesta non c'e: non modificare lo script di produzione, non scrivere prereview_request.json, non scrivere verify_request.json, non avviare una campagna. Se la sezione c'e, nell'ordine: primo, riscrivere nel modulo dei test le sole attese che l'opzione adottata nomina, prima di ogni modifica dello script; per l'opzione 1 la riscrittura gia provata e /home/luca/.ocor-codex/rem-0068-ciclo1/options/apply_option1_tests.py. Secondo, il GREEN solo in scripts/validate_current_evidence_head.py, senza rebase, reset o force-push; il prototipo misurato e /home/luca/.ocor-codex/rem-0068-ciclo1/proto/final_typed.py, sha256 08cafc6be06bec16b611a4fee0e7f46331fad5c73e7b072149a514a7ababb1ee, per l'opzione 1; per l'opzione 2 e per l'opzione 3 le varianti sono /home/luca/.ocor-codex/rem-0068-ciclo1/proto/variant_union.py e /home/luca/.ocor-codex/rem-0068-ciclo1/proto/variant_convention.py. Un prototipo fuori dal repository non e evidenza: si rilegge e si riprova sul commit. Terzo, la sola frase in coda alla riga 70 del README che l'opzione nomina. Quarto, record dell'unita con la disposizione punto per punto dell'analisi, autocontrolli, controllo delle impronte sul commit di esecuzione, PRE-CAMPAIGN-GATE e prereview_request.json; la campagna non parte nella stessa iterazione della richiesta di revisione. Le note di lavoro sono in /home/luca/.ocor-codex/rem-0068-ciclo1/NOTES.md. Ciclo assegnato 1 di CICLO-REM-0068 (2026-11-30): implementatore Claude Code, claude-fable-5-2, effort xhigh, Anthropic. Non si avvia OCOR-DEV-REM-0060. Non si apre EVIDENCE-INPUTS-AND-RETENTION. Il ciclo 4 di OCOR-DEV-REM-0066 resta fermo. vf004_schema_conformance resta NOT_CORRECTED e non e PASS. Il VF-007 del verdetto di riprogettazione non e PASS. Le campagne 9ed27e5fd77c-1796097002, 3bab1eddaa95-1796055374, f51b6c1ad64c-1796019150, b9c07e05943d-1795980871 e 8cce7588101cd988101ffd1edbd9358eb2dd1710 non si trasferiscono. Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
     "historical_next_action_before_rem0068_ciclo1_red": "La richiesta OCOR-DEV-REM-0068-E1-MANIFEST-ROLE e aperta, stato OPEN_PO_DECISION_REQUIRED, livello normativo, raccomandazione opzione 1, nessuna opzione applicata. Commit 3e30f225f54d8b207550ec02c5a175fa79598302, sha256 10823a8493a6a77eddc5f6916109c393fead7d6ecd0861108679766fcd3f3aa7, branch governed/decision-request-ocor-dev-rem-0068-e1-manifest-role, senza pull request. La prossima azione e rileggere il preambolo. Se la sezione che decide quella richiesta e presente si applica solo l'opzione adottata: le attese nominate dall'opzione nel modulo dei test prima di ogni modifica dello script, poi il GREEN solo in scripts/validate_current_evidence_head.py sul branch governed/ocor-dev-rem-0068-current-head, senza rebase, reset o force-push. Se la sezione non c'e non si modifica lo script di produzione, non si scrive prereview_request.json, non si scrive verify_request.json e non si avvia una campagna. L'HEAD del branch dell'unita va riletto prima di lavorare: sopra dae831fb0f2441838c90a78558c126a769274bb6 possono esserci soltanto commit del modulo reports/tests/test_validate_current_evidence_head.py, RED che non dipendono dal quesito. Ciclo assegnato 1 di CICLO-REM-0068 (2026-11-30): implementatore Claude Code, claude-fable-5-2, effort xhigh, Anthropic. Il prototipo misurato sta fuori dal repository e non e un commit. Non si avvia OCOR-DEV-REM-0060. Non si apre EVIDENCE-INPUTS-AND-RETENTION. Il ciclo 4 di OCOR-DEV-REM-0066 resta fermo. vf004_schema_conformance resta NOT_CORRECTED e non e PASS. Il VF-007 del verdetto di riprogettazione non e PASS. Le campagne 9ed27e5fd77c-1796097002, 3bab1eddaa95-1796055374, f51b6c1ad64c-1796019150, b9c07e05943d-1795980871 e 8cce7588101cd988101ffd1edbd9358eb2dd1710 non si trasferiscono. Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
@@ -4086,6 +4089,7 @@
     "historical_phase_before_rem0066_redesign_option2_20261206": "TERMINAL_BLOCKED_REM0066_REDESIGN_OPEN",
     "historical_phase_before_rem0066_redesign_plan_allowlist_20261206": "REM0066_REDESIGN_OPTION2_CELL_PATH_SCANS",
     "historical_phase_before_rem0066_rem0031_20261209": "REM0066_UNIT_A_CYCLE2_CACHE_GUARD_GREEN",
+    "historical_phase_before_rem0066_seal_integration_20261209": "REM0066_UNIT_A_CYCLE2_EVIDENCE_DEPOSITED",
     "historical_phase_before_rem0066_state_probe_20261209": "REM0066_UNIT_A_CYCLE2_DISTINCT_PASS",
     "historical_phase_before_rem0068_ciclo1_prereview_request": "REM0068_E1_MANIFEST_ROLE_REQUEST_OPEN_RED_PUBLISHED",
     "historical_phase_before_rem0068_ciclo1_red": "REM0068_E1_MANIFEST_ROLE_REQUEST_OPEN",
@@ -4955,6 +4959,7 @@
     "historical_updated_at_before_rem0066_redesign_20261205": "2026-12-05T18:55:22Z",
     "historical_updated_at_before_rem0066_redesign_option2_20261206": "2026-12-05T20:02:13Z",
     "historical_updated_at_before_rem0066_redesign_plan_allowlist_20261206": "2026-12-06T05:17:08Z",
+    "historical_updated_at_before_rem0066_seal_integration_20261209": "2026-12-09T19:37:30Z",
     "historical_updated_at_before_rem0066_state_probe_20261209": "2026-12-09T15:36:07Z",
     "historical_updated_at_before_rem0068_ciclo1_prereview_request": "2026-12-01T11:59:45Z",
     "historical_updated_at_before_rem0068_ciclo1_red": "2026-12-01T11:13:40Z",
@@ -5031,9 +5036,11 @@
     "historical_verdict_sha256_before_cycle12_nogo": "525aa958f33c28544ce01d6fa83af955c2e126ac74245d593f097159b3040df4",
     "historical_verdict_sha256_before_cycle12c_nogo": "1ccbbc852f3a75227b473e4ea379641bb4f62e98939bc49d0f7771f63519bd04",
     "historical_verdict_sha256_before_fuseki_cycle4_nogo": null,
+    "historical_verdict_sha256_before_rem0066_seal_integration_20261209": null,
     "historical_verify_request_id_before_cycle11_campaign": "OCOR-DEV-REM-0063-3b4894d181b7-10",
     "historical_verify_request_id_before_cycle12_nogo": "OCOR-DEV-REM-0063-5defee743612-11",
     "historical_verify_request_id_before_cycle12c_nogo": "OCOR-DEV-REM-0063-2e4a3e51220a-12",
+    "historical_verify_request_id_before_rem0066_seal_integration_20261209": null,
     "historical_verify_request_id_before_rem0068_seal_integration": "OCOR-DEV-REM-0069-64f3b41f4e1a-1",
     "historical_worktree_before_b2_option1": ".ocor/worktrees/state-sync-evidence-inputs-b2-recheck-20261202",
     "historical_worktree_before_b2_section_absent_recheck": ".ocor/worktrees/state-sync-evidence-inputs-a1-cycle1-nogo-20261202",
@@ -5080,6 +5087,7 @@
     "historical_worktree_before_rem0066_redesign_20261205": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-rem0066-cycle6-artefact-allowlist-20261205",
     "historical_worktree_before_rem0066_redesign_option2_20261206": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-rem0066-redesign-20261205",
     "historical_worktree_before_rem0066_redesign_plan_allowlist_20261206": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-rem0066-option2-cell-path-scans-20261206",
+    "historical_worktree_before_rem0066_seal_integration_20261209": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path",
     "historical_worktree_before_rem0068_ciclo1_prereview_request": ".ocor/worktrees/state-sync-rem0068-ciclo1-red-20261201",
     "historical_worktree_before_rem0068_ciclo1_red": ".ocor/worktrees/state-sync-rem0068-e1-manifest-role-20261201",
     "historical_worktree_before_rem0068_ciclo1_verification_request": ".ocor/worktrees/state-sync-rem0068-e1-unlisted-unreadable-20261201",
@@ -5180,7 +5188,7 @@
         "provider": "OpenAI"
       }
     ],
-    "independent_verification": "NOT_REQUESTED",
+    "independent_verification": "GO_FOR_EVIDENCE_SEAL",
     "inotify_campaign": {
       "campaign": "3ae284727c98-1794931254",
       "duration_seconds": 498.974,
@@ -5259,8 +5267,8 @@
       "log_sha256": "66018d7dfebefc9097bbb9d34a47473907250e6bab318b971972ff0961d596b1",
       "not_executed": 6
     },
-    "next_action": "Eseguire il sottoproblema 25 di OCOR-DEV-REM-0066. Scrivere verify_request.json per la testa V d991b424d786425a40208f5832c8073f468b2762, non per Q. Q 6f04dded52b144b969fa160016e9ba4b8eaa86a3 resta il commit di esecuzione della campagna completa, del controllo distinto e della preventiva. base_sha e la base B c85ebaed9b34176fb373737463c1adc517168bfc. L'ID contiene i primi 12 caratteri di V. review_type ha prefisso REMEDIATION. Dichiarare i tre implementatori Grok Build grok-4.7 (xAI), Claude Code claude-fable-5-2 (Anthropic) e Codex gpt-6.2-astra (OpenAI), il revisore Cursor grok-4.7-xhigh (xAI) e il verifier Claude Code claude-opus-5-5, effort max (Anthropic). Non copiare l'analisi o la preventiva negli input del verifier. Non scrivere il verdetto. T 09bb94953b293b2872bb9d4cf7b7e11ffbf8bc83 e i due figli non entrano nella storia di A.",
-    "phase": "REM0066_UNIT_A_CYCLE2_EVIDENCE_DEPOSITED",
+    "next_action": "ATTESA-ATTIVAZIONE: OCOR-DEV-REM-0060",
+    "phase": "REM0066_UNIT_A_SEALED_ON_MAIN",
     "plan_allowlist_decision_request": {
       "branch": "governed/decision-request-ocor-dev-rem-0063-ci-part-wall-plan-allowlist",
       "commit": "7a1d9061fa1264bb8962c25444a4b693ae85871c",
@@ -14949,6 +14957,7 @@
       "historical_next_action_before_rem0066_pre_campaign_gate_20261209": "Da 1a958ea7d088d5c16b1a77b61c8cfa2330d1b3c3 sul branch governed/ocor-dev-rem-0066-fast-path, eseguire il sottoproblema 17. Q \u2192 gate pre-campagna. D.4 inventario dai workflow di Q, preflight dei nomi di evidenza, conferma delle dipendenze nell'ambiente del workflow; riproducibili tutti verdi, altri motivati. Non scrivere prereview_request.json in questo turno.",
       "historical_next_action_before_rem0066_prereview_disposition_20261209": "Riprendere OCOR-DEV-REM-0066 dopo la revisione preventiva OCOR-DEV-REM-0066-6f04dded52b1-pre. Il loop scrive l'esito in ~/.ocor-codex/prereviews/OCOR-DEV-REM-0066-6f04dded52b1-pre.json. Head 6f04dded52b144b969fa160016e9ba4b8eaa86a3 sul branch governed/ocor-dev-rem-0066-fast-path, base c85ebaed9b34176fb373737463c1adc517168bfc. Il gate pre-campagna \u00e8 PASS: 50 esecuzioni uniche, 0 fallimenti, albero pulito, scanner 1.1.0 con blocking_findings 0. Con BLOCKING_FINDINGS correggi ogni bloccante con un nuovo commit oppure contestalo con una prova riproducibile; valuta i finding consultivi; con SKIPPED prosegui e registra il motivo. Non avviare la suite completa nella stessa iterazione della richiesta: la campagna \u00e8 il sottoproblema 20, dopo l'esito. Non scrivere verify_request.json.",
       "historical_next_action_before_rem0066_rem0031_20261209": "Da dfc4f7b54b4fa4d2d55a4f18e9820146936885d7 sul branch governed/ocor-dev-rem-0066-fast-path, eseguire il sottoproblema 12. Sei blob consumer B e guard finale adottato \u2192 test REM0031 ripristinato. RED di D.1; GREEN col guard finale e prove di mutazione su ciascuna superficie. Non modificare i sei consumer.",
+      "historical_next_action_before_rem0066_seal_integration_20261209": "ATTESA-VERIFIER: OCOR-DEV-REM-0066-d991b424d786-2",
       "historical_next_action_before_rem0066_self_check_20261209": "Da 21cfb8182830d04a5e760f4dd33fb38155bc1c6e sul branch governed/ocor-dev-rem-0066-fast-path, eseguire il sottoproblema 16. Soluzione completa \u2192 autocontrollo e Q. Tutte le celle e i file modificati spiegati; propriet\u00e0, cardinalit\u00e0 ed esito per percorso; Ruff/mypy, indice, scope, piano, entrambi i gate; path e contatori del piano verificati prima del commit.",
       "historical_next_action_before_rem0066_state_probe_20261209": "Eseguire il sottoproblema 22 di OCOR-DEV-REM-0066. Dal Q 6f04dded52b144b969fa160016e9ba4b8eaa86a3 creare una base di prova discendente diretta di Q, nome fresco governed/rem0066-ci-probe-a2-base-6f04dded52b1. Su questa base un solo commit T aggiunge quel nome subito dopo main al trigger pull_request dei tre workflow .github/workflows/ocor-rccad.yml, .github/workflows/ocor-delivery-activation.yml e .github/workflows/ocor-validation-closure.yml e lo fissa nella costante REM0066_PROBE_BRANCH in reports/tests/test_kind_teardown_observation.py. git diff --name-status Q T deve essere esattamente quei quattro path. Normalizzare i trigger e confrontare i tre YAML con Q e i blob dei tre script e dei test interessati con Q, al netto della sola costante del guard. Da un figlio indipendente di T aprire verso T una PR draft con una sola modifica di stato valida, per esempio ITERATION_LOG.md. Non usare branch vecchi e non riutilizzare PR vecchie. Controllare prima la base e il diff reale, poi esito, log, route e job della run esatta. I tre aggregatori rccad-methodology, delivery-activation e validation-closure eseguono il ramo rapido, senza parti live. Conservare URL della PR e delle run, base, head, merge SHA, ID, attempt, evento, job con conclusione e stati skipped, inizio, fine e durata. I check che si attivano solo verso main, se assenti, si registrano per nome come NOT_EXECUTED. Chiudere la prova senza integrarla. T e il figlio non entrano nella storia di A. La seconda PR di codice \u00e8 il sottoproblema 23 e non fa parte di questa azione. Non scrivere il record ordinario n\u00e9 verify_request.json: sono i sottoproblemi 24 e 25.",
       "historical_next_action_before_rem0066_verify_request_20261209": "Eseguire il sottoproblema 24 di OCOR-DEV-REM-0066. Depositare il record ordinario e i soli raw iscritti nel contratto. Q 6f04dded52b144b969fa160016e9ba4b8eaa86a3 resta il commit di esecuzione per la campagna completa e per il controllo distinto, e il soggetto della preventiva. Le PR di prova #918 e #920 riportano i propri SHA e il legame con Q. Registrare gli esiti RED e GREEN con i loro commit veri, i prerequisiti ambientali, le deviazioni e le copie da S. Per ogni allegato nominato verificare byte originali, percorso, dimensione e digest. git diff Q V deve contenere solo evidenza. Il piano si controlla sul candidato. Nessun percorso fuori contratto. Non copiare nel candidato il testo dell'analisi o della preventiva. Non scrivere verify_request.json: \u00e8 il sottoproblema 25. T 09bb94953b293b2872bb9d4cf7b7e11ffbf8bc83 e i due figli non entrano nella storia di A. Il candidato resta su Q.",
@@ -15233,6 +15242,19 @@
         "path": "/home/luca/.ocor-codex/logs/20261209T184216-implementer-task-grok.md",
         "section_DECISIONI-CATENA-DI-RISERVA": "SECTION_PRESENT",
         "sha256": "458d536e80e09ec25e58f1524f5da68e34d1ee1bb043035d37d6297aa5ab95ff"
+      },
+      "historical_rem0070_before_rem0066_seal_integration_20261209": {
+        "first_action": "Analisi e unica richiesta sulla selezione di testa e sui rafforzamenti collegati",
+        "hard_dependencies": [
+          "OCOR-DEV-REM-0066"
+        ],
+        "id": "OCOR-DEV-REM-0070",
+        "start_conditions": [
+          "Integrazione di A",
+          "Decisione del PO sui ruoli"
+        ],
+        "status": "OPEN_NOT_STARTED",
+        "title": "Una sola regola di selezione della testa corrente nei due gate"
       },
       "historical_self_check_before_rem0066_exec_repair_prereview_20261209": {
         "base_sha": "c85ebaed9b34176fb373737463c1adc517168bfc",
@@ -16955,7 +16977,7 @@
         "toolchain": "PASS",
         "verify_passed": 14
       },
-      "next_action": "ATTESA-VERIFIER: OCOR-DEV-REM-0066-d991b424d786-2",
+      "next_action": "ATTESA-ATTIVAZIONE: OCOR-DEV-REM-0060",
       "open_question": null,
       "ordinary_runner": {
         "byte_identical_to_donor": false,
@@ -18412,11 +18434,14 @@
         "source_git_blob": "eaea6c23602fcf2fc57b3d5aae9423a7e064c299"
       },
       "rem0070": {
+        "a_integration_merge_commit": "1ddef1004b7a3b00182c1f86f550a58e73bfe939",
+        "a_integration_satisfied": true,
         "first_action": "Analisi e unica richiesta sulla selezione di testa e sui rafforzamenti collegati",
         "hard_dependencies": [
           "OCOR-DEV-REM-0066"
         ],
         "id": "OCOR-DEV-REM-0070",
+        "roles_decision": "ABSENT",
         "start_conditions": [
           "Integrazione di A",
           "Decisione del PO sui ruoli"
@@ -18646,6 +18671,73 @@
           "model": "claude-opus-5-5",
           "provider": "Anthropic"
         }
+      },
+      "seal_integration": {
+        "base_sha": "c85ebaed9b34176fb373737463c1adc517168bfc",
+        "branch": "governed/ocor-dev-rem-0066-fast-path",
+        "candidate_json_sha256_before_seal": "21538f6162183fb5ce970fd303cf3a64676e3b99f830a3299626fa2d808e2e4c",
+        "claims_unchanged": true,
+        "execution_commit": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+        "findings_disposition": "GO_FOR_EVIDENCE_SEAL with four non-blocking findings, VF-001, VF-002, VF-003 and VF-004. No blocking finding is open. The seal does not apply the required_fix of those findings: VF-001, VF-002 and VF-003 would rewrite verified fields of the record, and VF-004 would change scripts/classify_pull_request_ci_route.py or require a Product Owner decision. The qualified code, tests, contract, inputs and raw logs stay the bytes of d991b424d786425a40208f5832c8073f468b2762. verification_request inside that commit stays NOT_WRITTEN; the request OCOR-DEV-REM-0066-d991b424d786-2 was written outside the candidate and is recorded in the sealed record. VF-004 remains a registered residual, not a pass: a blob that contains a NUL only after the first 8000 bytes can still be classified state_only by Git numstat. G15 stays NOT_EXECUTED and is not a pass.",
+        "g15": "NOT_EXECUTED",
+        "implementers": [
+          "Grok Build grok-4.7 effort xhigh (xAI), reserve implementer and seal implementer",
+          "Codex gpt-6.2-astra effort ultra (OpenAI), assigned implementer and analyst",
+          "Claude Code claude-fable-5-2 (Anthropic), earlier implementation and copied donor files"
+        ],
+        "independence_exception": "CICLO-REM-0066-ASTRA (2026-12-08) point 2",
+        "merge_commit": "1ddef1004b7a3b00182c1f86f550a58e73bfe939",
+        "merged_at": "2026-12-09T22:49:02Z",
+        "metadata_merge": "452ed590e8e2381b19325fb4999941d262c7b135",
+        "non_blocking_findings": [
+          "VF-001",
+          "VF-002",
+          "VF-003",
+          "VF-004"
+        ],
+        "origin_main_before_merge": "6f0900364a4607569198e0544e4e999d9342a36a",
+        "pr": 924,
+        "qualified_head": "d991b424d786425a40208f5832c8073f468b2762",
+        "repair_cycle": 2,
+        "request_id": "OCOR-DEV-REM-0066-d991b424d786-2",
+        "required_check_result": "13 required checks completed/success on the seal head",
+        "required_checks": [
+          "backend-compatibility-not-ba-evidence",
+          "contract",
+          "delivery-activation",
+          "evidence",
+          "fgm-contract-readiness-not-runtime-evidence",
+          "integration-postgresql",
+          "mandatory-gates",
+          "rccad-methodology",
+          "supply-chain",
+          "tooling-policy",
+          "type-and-lint-gate",
+          "unit",
+          "validation-closure"
+        ],
+        "review_type": "REMEDIATION",
+        "reviewer": "Cursor grok-4.7-xhigh (xAI)",
+        "run_ids": [
+          48417116530,
+          48417116554,
+          48417116568,
+          48417116614,
+          48417116670,
+          48417116721,
+          48417116732
+        ],
+        "seal_commit": "e967911795fb4e180b02a2a1504395e3e0250f8b",
+        "seal_implementer": "Grok Build grok-4.7 effort xhigh (xAI)",
+        "sealed_record_path": "reports/assurance/OCOR-DEV-REM-0066-RCCAD/OCOR-DEV-REM-0066.json",
+        "sealed_record_sha256": "5919459771abd27b86d673dd5ca686e0862ead22f6e35c734fb222a88b8a9f50",
+        "status": "SEALED",
+        "verdict": "GO_FOR_EVIDENCE_SEAL",
+        "verdict_created_at": "2026-12-09T21:58:29Z",
+        "verdict_file_sha256": "0244186eae03b6c3caf99c2ef134b3b418a77827036f759a22e6b53df5e1933b",
+        "verifier": "Claude Code claude-opus-5-5 effort max (Anthropic)",
+        "verifier_started_by_implementer": false,
+        "vf004": "registered residual, not a pass; classifier code unchanged"
       },
       "self_check": {
         "base_sha": "c85ebaed9b34176fb373737463c1adc517168bfc",
@@ -22138,10 +22230,10 @@
     },
     "unit": "OCOR-DEV-REM-0066",
     "unit_head": "8d64ee41ffed2499885dcac483e70b3e994a15db",
-    "updated_at": "2026-12-09T19:37:30Z",
-    "verdict_sha256": null,
-    "verify_request_id": null,
-    "worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path"
+    "updated_at": "2026-12-09T22:55:05Z",
+    "verdict_sha256": "0244186eae03b6c3caf99c2ef134b3b418a77827036f759a22e6b53df5e1933b",
+    "verify_request_id": "OCOR-DEV-REM-0066-d991b424d786-2",
+    "worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-rem0066-seal-20261209"
   },
   "backlog_escalations": {
     "OCOR-DEV-0048": {
@@ -23916,7 +24008,7 @@
       "terminal_disposition": "BLOCKED_NO_CYCLE_5"
     }
   },
-  "baseline_commit": "e12e10551f19be1d0de30d23b3c39ecbaede9ab4",
+  "baseline_commit": "1ddef1004b7a3b00182c1f86f550a58e73bfe939",
   "blockers": [
     {
       "id": "GITHUB-BRANCH-PROTECTION-001",
@@ -37922,6 +38014,7 @@
   "historical_baseline_commit_before_rem0066_redesign_20261205": "63ebc63e1f894891c44df1c0612831fb20c60f53",
   "historical_baseline_commit_before_rem0066_redesign_option2_20261206": "62d0061a474716b2585cfcd579df53d51d5cb512",
   "historical_baseline_commit_before_rem0066_redesign_plan_allowlist_20261206": "ebe603feef715f829f03fb22514096b6c90f3d3a",
+  "historical_baseline_commit_before_rem0066_seal_integration_20261209": "e12e10551f19be1d0de30d23b3c39ecbaede9ab4",
   "historical_baseline_commit_before_terminal_blocked_confirm_20261204": "5bf4a27d49ae7fe1a4b2ab1c71083dac96b6b28d",
   "historical_baseline_commit_before_terminal_blocked_confirm_20261206": "8f757975c8e01bad76f3e3246dc0003fa5fcbbf0",
   "historical_evidence_inputs_b2_size_ceiling_20261202_before_a1_seal": {
@@ -38055,6 +38148,36 @@
     ],
     "scope": "Pull request #855, REM-0063 CI argv launcher, HEAD e2570bbbd1e503b6e840c0469cc4133ae710c5f3.",
     "url": "https://github.com/nepryoon/ocor/pull/855"
+  },
+  "historical_latest_ci_evidence_before_rem0066_seal_integration_20261209": {
+    "head_sha": "fbfa5801f5b402d88b707652da64951acdf72ae8",
+    "merge_commit": "e12e10551f19be1d0de30d23b3c39ecbaede9ab4",
+    "merged_at": "2026-12-08T19:05:36Z",
+    "pr": 902,
+    "required_checks": [
+      "backend-compatibility-not-ba-evidence",
+      "contract",
+      "delivery-activation",
+      "evidence",
+      "fgm-contract-readiness-not-runtime-evidence",
+      "integration-postgresql",
+      "mandatory-gates",
+      "rccad-methodology",
+      "supply-chain",
+      "tooling-policy",
+      "type-and-lint-gate",
+      "unit",
+      "validation-closure"
+    ],
+    "result": "13 required checks completed/success",
+    "run_ids": [
+      48128530183,
+      48128530219,
+      48128530474,
+      48128530503,
+      48128530716,
+      48128530853
+    ]
   },
   "historical_latest_ci_evidence_before_rem0068_seal_integration": {
     "head_sha": "9b9f657bbf8ba8732b3cf2c72fece1e4f40e0513",
@@ -38210,6 +38333,7 @@
   "historical_next_executable_action_before_rem0066_redesign_option2_20261206": "Nessun altro lavoro e eseguibile. OCOR-DEV-REM-0066 e bloccata sulla richiesta aperta OCOR-DEV-REM-0066-REDESIGN, commit 0eb501900b3d8a25735c182ce77631ac5bf3321b, branch governed/decision-request-ocor-dev-rem-0066-redesign. L'esame unita per unita e nel resoconto di questa iterazione. Non si usa la formula di attesa di OCOR-DEV-REM-0060: OCOR-DEV-REM-0066 non e integrata e OCOR-DEV-REM-0060 non e il prossimo lavoro. Dopo la decisione l'unita riparte solo secondo l'opzione adottata e il conteggio dei verdetti riparte. Il repair_cycle 6 e chiuso da REM-0066-RITORNO-AL-PROGETTO (2026-12-05). Non si apre un repair_cycle 7. Il push di 60509de132db03f1302466b3322d57e4e9d0f520 resta fermo. Le pull request #722, #860 e #861 non si mergiano. Claim invariati.",
   "historical_next_executable_action_before_rem0066_redesign_plan_allowlist_20261206": "Fetta 3 di OCOR-DEV-REM-0066-REDESIGN (2026-12-06) pubblicata sul branch governed/ocor-dev-rem-0066-state-only-ci. Il commit 4c381223d1efb221c569cc44e3415dc0ac610c11 cita le scansioni di cella e di inventario dei percorsi del qualifying_commit 65cdb6e3e085645609c669c5b3780321fde28ec3. cell_scan stdout_sha256 6423327b76b8325fc7333c2c4178849bb70b69e0c64438d4f8b92e01ca7e99d1. path_scan stdout_sha256 f1201c3e3942263d94062b50a92460a9fa8e6c4ae6e7401844aa171197250310. Gli scanner di cella e di percorsi escono PASS. Lo scanner dei ruoli esce NOT_READY perche review e null. Il manifesto precedente, con i sette passi null, e accodato in history. L'allowlist del piano non e stata modificata. La prossima fetta, sullo stesso branch, esegue solo il gate pre-campagna sul qualifying_commit. pre_campaign_gate.head resta uguale a quel commit. Il commit di citazione e un discendente in avanti: sostituisce current_cycle.json e accoda il manifesto precedente nella proiezione. Non si esegue la revisione preventiva, la scansione dei ruoli, la campagna, il controllo distinto ne verify_request.json. Non si apre un repair_cycle 7. Non si avvia OCOR-DEV-REM-0060. Il push di 60509de132db03f1302466b3322d57e4e9d0f520 resta fermo. Le pull request #722, #860 e #861 non si mergiano. Claim invariati.",
   "historical_next_executable_action_before_rem0066_rem0031_20261209": "Da dfc4f7b54b4fa4d2d55a4f18e9820146936885d7 sul branch governed/ocor-dev-rem-0066-fast-path, eseguire il sottoproblema 12. Sei blob consumer B e guard finale adottato \u2192 test REM0031 ripristinato. RED di D.1; GREEN col guard finale e prove di mutazione su ciascuna superficie. Non modificare i sei consumer.",
+  "historical_next_executable_action_before_rem0066_seal_integration_20261209": "ATTESA-VERIFIER: OCOR-DEV-REM-0066-d991b424d786-2",
   "historical_next_executable_action_before_rem0066_state_probe_20261209": "Eseguire il sottoproblema 22 di OCOR-DEV-REM-0066. Dal Q 6f04dded52b144b969fa160016e9ba4b8eaa86a3 creare una base di prova discendente diretta di Q, nome fresco governed/rem0066-ci-probe-a2-base-6f04dded52b1. Su questa base un solo commit T aggiunge quel nome subito dopo main al trigger pull_request dei tre workflow .github/workflows/ocor-rccad.yml, .github/workflows/ocor-delivery-activation.yml e .github/workflows/ocor-validation-closure.yml e lo fissa nella costante REM0066_PROBE_BRANCH in reports/tests/test_kind_teardown_observation.py. git diff --name-status Q T deve essere esattamente quei quattro path. Normalizzare i trigger e confrontare i tre YAML con Q e i blob dei tre script e dei test interessati con Q, al netto della sola costante del guard. Da un figlio indipendente di T aprire verso T una PR draft con una sola modifica di stato valida, per esempio ITERATION_LOG.md. Non usare branch vecchi e non riutilizzare PR vecchie. Controllare prima la base e il diff reale, poi esito, log, route e job della run esatta. I tre aggregatori rccad-methodology, delivery-activation e validation-closure eseguono il ramo rapido, senza parti live. Conservare URL della PR e delle run, base, head, merge SHA, ID, attempt, evento, job con conclusione e stati skipped, inizio, fine e durata. I check che si attivano solo verso main, se assenti, si registrano per nome come NOT_EXECUTED. Chiudere la prova senza integrarla. T e il figlio non entrano nella storia di A. La seconda PR di codice \u00e8 il sottoproblema 23 e non fa parte di questa azione. Non scrivere il record ordinario n\u00e9 verify_request.json: sono i sottoproblemi 24 e 25.",
   "historical_next_executable_action_before_rem0066_verify_request_20261209": "Eseguire il sottoproblema 25 di OCOR-DEV-REM-0066. Scrivere verify_request.json per la testa V d991b424d786425a40208f5832c8073f468b2762, non per Q. Q 6f04dded52b144b969fa160016e9ba4b8eaa86a3 resta il commit di esecuzione della campagna completa, del controllo distinto e della preventiva. base_sha e la base B c85ebaed9b34176fb373737463c1adc517168bfc. L'ID contiene i primi 12 caratteri di V. review_type ha prefisso REMEDIATION. Dichiarare i tre implementatori Grok Build grok-4.7 (xAI), Claude Code claude-fable-5-2 (Anthropic) e Codex gpt-6.2-astra (OpenAI), il revisore Cursor grok-4.7-xhigh (xAI) e il verifier Claude Code claude-opus-5-5, effort max (Anthropic). Non copiare l'analisi o la preventiva negli input del verifier. Non scrivere il verdetto. T 09bb94953b293b2872bb9d4cf7b7e11ffbf8bc83 e i due figli non entrano nella storia di A.",
   "historical_next_executable_action_before_rem0068_ciclo1_prereview_request": "La richiesta OCOR-DEV-REM-0068-E1-MANIFEST-ROLE e aperta, stato OPEN_PO_DECISION_REQUIRED, livello normativo, raccomandazione opzione 1, nessuna opzione applicata. Commit 3e30f225f54d8b207550ec02c5a175fa79598302, sha256 10823a8493a6a77eddc5f6916109c393fead7d6ecd0861108679766fcd3f3aa7, branch governed/decision-request-ocor-dev-rem-0068-e1-manifest-role, senza pull request. Il branch governed/ocor-dev-rem-0068-current-head e a 11c22559a0189effd1162afcb60a2700bb15fe69: dae831fb0f2441838c90a78558c126a769274bb6 righe del README, 1427df23856ddd82fa320c38bebaef707382bf80 e 11c22559a0189effd1162afcb60a2700bb15fe69 soli test RED. Lo script di produzione e quello dell'HEAD rifiutato, sha256 0835d1853a054b76f3034dadbfce9ca410acc9f45fdafc99b1bc3b37038d1f08. La prossima azione e rileggere il preambolo. Se la sezione che decide quella richiesta non c'e: non modificare lo script di produzione, non scrivere prereview_request.json, non scrivere verify_request.json, non avviare una campagna. Se la sezione c'e, nell'ordine: primo, riscrivere nel modulo dei test le sole attese che l'opzione adottata nomina, prima di ogni modifica dello script; per l'opzione 1 la riscrittura gia provata e /home/luca/.ocor-codex/rem-0068-ciclo1/options/apply_option1_tests.py. Secondo, il GREEN solo in scripts/validate_current_evidence_head.py, senza rebase, reset o force-push; il prototipo misurato e /home/luca/.ocor-codex/rem-0068-ciclo1/proto/final_typed.py, sha256 08cafc6be06bec16b611a4fee0e7f46331fad5c73e7b072149a514a7ababb1ee, per l'opzione 1; per l'opzione 2 e per l'opzione 3 le varianti sono /home/luca/.ocor-codex/rem-0068-ciclo1/proto/variant_union.py e /home/luca/.ocor-codex/rem-0068-ciclo1/proto/variant_convention.py. Un prototipo fuori dal repository non e evidenza: si rilegge e si riprova sul commit. Terzo, la sola frase in coda alla riga 70 del README che l'opzione nomina. Quarto, record dell'unita con la disposizione punto per punto dell'analisi, autocontrolli, controllo delle impronte sul commit di esecuzione, PRE-CAMPAIGN-GATE e prereview_request.json; la campagna non parte nella stessa iterazione della richiesta di revisione. Le note di lavoro sono in /home/luca/.ocor-codex/rem-0068-ciclo1/NOTES.md. Ciclo assegnato 1 di CICLO-REM-0068 (2026-11-30): implementatore Claude Code, claude-fable-5-2, effort xhigh, Anthropic. Non si avvia OCOR-DEV-REM-0060. Non si apre EVIDENCE-INPUTS-AND-RETENTION. Il ciclo 4 di OCOR-DEV-REM-0066 resta fermo. vf004_schema_conformance resta NOT_CORRECTED e non e PASS. Il VF-007 del verdetto di riprogettazione non e PASS. Le campagne 9ed27e5fd77c-1796097002, 3bab1eddaa95-1796055374, f51b6c1ad64c-1796019150, b9c07e05943d-1795980871 e 8cce7588101cd988101ffd1edbd9358eb2dd1710 non si trasferiscono. Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
@@ -78224,6 +78348,7 @@
   "historical_status_before_rem0066_redesign_20261205": "REM0063_CI_PART_WALL_A1_CODE_COMMITTED_CAMPAIGN_NOT_RUN",
   "historical_status_before_rem0066_redesign_option2_20261206": "TERMINAL_BLOCKED_REM0066_REDESIGN_OPEN",
   "historical_status_before_rem0066_redesign_plan_allowlist_20261206": "REM0066_REDESIGN_OPTION2_CELL_PATH_SCANS",
+  "historical_status_before_rem0066_seal_integration_20261209": "REM0066_UNIT_A_CYCLE2_VERIFICATION_REQUESTED",
   "historical_status_before_rem0066_self_check_20261209": "REM0066_UNIT_A_CYCLE2_CLASSIFIER_GIT_ACQUISITION_GREEN",
   "historical_status_before_rem0066_state_probe_20261209": "REM0066_UNIT_A_CYCLE2_DISTINCT_PASS",
   "historical_status_before_rem0066_verify_request_20261209": "REM0066_UNIT_A_CYCLE2_EVIDENCE_DEPOSITED",
@@ -78437,6 +78562,7 @@
   "historical_updated_at_before_rem0066_redesign_20261205": "2026-12-05T18:55:22Z",
   "historical_updated_at_before_rem0066_redesign_option2_20261206": "2026-12-05T20:02:13Z",
   "historical_updated_at_before_rem0066_redesign_plan_allowlist_20261206": "2026-12-06T05:17:08Z",
+  "historical_updated_at_before_rem0066_seal_integration_20261209": "2026-12-09T20:33:44Z",
   "historical_updated_at_before_rem0066_self_check_20261209": "2026-12-09T00:33:25Z",
   "historical_updated_at_before_rem0066_state_probe_20261209": "2026-12-09T15:36:07Z",
   "historical_updated_at_before_rem0068_ciclo1_prereview_request": "2026-12-01T11:59:45Z",
@@ -78568,10 +78694,10 @@
   "historical_updated_at_before_terminal_blocked_confirm_20261204": "2026-12-04T07:01:51Z",
   "historical_updated_at_before_terminal_blocked_confirm_20261206": "2026-12-06T10:58:08Z",
   "latest_ci_evidence": {
-    "head_sha": "fbfa5801f5b402d88b707652da64951acdf72ae8",
-    "merge_commit": "e12e10551f19be1d0de30d23b3c39ecbaede9ab4",
-    "merged_at": "2026-12-08T19:05:36Z",
-    "pr": 902,
+    "head_sha": "e967911795fb4e180b02a2a1504395e3e0250f8b",
+    "merge_commit": "1ddef1004b7a3b00182c1f86f550a58e73bfe939",
+    "merged_at": "2026-12-09T22:49:02Z",
+    "pr": 924,
     "required_checks": [
       "backend-compatibility-not-ba-evidence",
       "contract",
@@ -78589,12 +78715,13 @@
     ],
     "result": "13 required checks completed/success",
     "run_ids": [
-      48128530183,
-      48128530219,
-      48128530474,
-      48128530503,
-      48128530716,
-      48128530853
+      48417116530,
+      48417116554,
+      48417116568,
+      48417116614,
+      48417116670,
+      48417116721,
+      48417116732
     ]
   },
   "local_gate_results": [
@@ -80460,7 +80587,7 @@
     "verifier_for_reserve_implementer_tasks": "First eligible provider in the verifier order; all implementers and providers declared in evidence/request; actual process/model/provider in the verdict"
   },
   "mandate_phase_status": "NORMATIVE_CONFORMANCE_PLAN_APPROVED_REMEDIATION_UNITS_IN_ORDER_G6_BEHIND_POINT_11",
-  "next_executable_action": "ATTESA-VERIFIER: OCOR-DEV-REM-0066-d991b424d786-2",
+  "next_executable_action": "ATTESA-ATTIVAZIONE: OCOR-DEV-REM-0060",
   "ocor_dev_0055_status": {
     "branch": "task/OCOR-DEV-0055-retention-expiry-revocation-forgetting-legal-hold",
     "candidate_head": "48705277f453d8574eb6fe66c1b035e2f8a506f1",
@@ -114732,7 +114859,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413",
-        "seconds": 0.311,
+        "seconds": 0.317,
         "status": "PASS"
       },
       {
@@ -114743,7 +114870,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "7fc6dc3febfcae6475ecf71201fed6e92edcba6083d458d6aacdc1a1bd370b3e",
-        "seconds": 0.164,
+        "seconds": 0.16,
         "status": "PASS"
       },
       {
@@ -114754,7 +114881,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "ca6cb78dcbe21415365ecd6578a2eb0bf3d22bdcd7ddbae94e31fe19f67cd29d",
-        "seconds": 0.026,
+        "seconds": 0.025,
         "status": "PASS"
       },
       {
@@ -114766,7 +114893,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
-        "seconds": 0.047,
+        "seconds": 0.01,
         "status": "PASS"
       },
       {
@@ -114780,7 +114907,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
-        "seconds": 0.097,
+        "seconds": 0.092,
         "status": "PASS"
       },
       {
@@ -114793,7 +114920,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
-        "seconds": 0.998,
+        "seconds": 0.997,
         "status": "PASS"
       },
       {
@@ -114857,7 +114984,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "dc02de336b090d616cc4f87d4b6bb69885d731a292e64c3ed2ea838a0807edb7",
-        "seconds": 0.028,
+        "seconds": 0.029,
         "status": "PASS"
       },
       {
@@ -114884,8 +115011,8 @@
         ],
         "commit": null,
         "exit_code": 0,
-        "raw_sha256": "c0eaa256f2b8fa36cd85132519f7338efef00777531d293295320398310ae87f",
-        "seconds": 4.889,
+        "raw_sha256": "e4a50b8a87e9aa8ad307f9a309d6b87af5ff26438a4d86d477fc19157d519903",
+        "seconds": 0.117,
         "status": "PASS"
       },
       {
@@ -114898,7 +115025,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "f98ea14038c1062a2f7f8dc9c6d1d53fdc73008f989f0ea6d015e48f1bdfe5e7",
-        "seconds": 1.409,
+        "seconds": 1.291,
         "status": "PASS"
       },
       {
@@ -114909,7 +115036,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "f3d229cdd52a96576c7499265426477f2ee8fc9c1b26d5fe86bf65aea1c504ca",
-        "seconds": 2.093,
+        "seconds": 2.109,
         "status": "PASS"
       },
       {
@@ -114917,24 +115044,27 @@
           "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
           "scripts/validate_ocor_change_scope.py",
           "--branch",
-          "governed/state-sync-rem0066-verify-request-20261209",
+          "governed/state-sync-rem0066-seal-20261209",
           "--path",
           "reports/development/EXECUTION_STATE.json",
           "--path",
           "reports/development/ITERATION_LOG.md",
           "--path",
-          "reports/development/MODEL_HANDOFF.json"
+          "reports/development/MODEL_HANDOFF.json",
+          "--path",
+          "reports/development/TERMINAL_BLOCKED_REPORT.json"
         ],
         "commit": null,
         "exit_code": 0,
-        "raw_sha256": "8db888191e0ff3c25467ca9deb1eae00a8425020f94c1729a657b13251cc97e1",
+        "raw_sha256": "008238e162643a7731ce850a1bdb9c0ff1dc787fb1a592a4fa1ca7550a503d32",
         "seconds": 0.026,
         "status": "PASS"
       }
     ],
     "failed": 0,
     "full_suite": "NOT_EXECUTED",
-    "full_suite_reason": "Il sottoproblema 25 scrive solo la richiesta di verifica e questo state sync. La campagna completa del sottoproblema 20 \u00e8 gi\u00e0 PASS e il controllo distinto del sottoproblema 21 \u00e8 gi\u00e0 PASS. Questo turno non le riesegue.",
+    "full_suite_reason": "This state sync records the seal of OCOR-DEV-REM-0066 after GO_FOR_EVIDENCE_SEAL. The full campaign on Q 6f04dded52b144b969fa160016e9ba4b8eaa86a3 is already PASS and the distinct control is already PASS. The seal commit does not change code, tests, inputs or raw logs.",
+    "historical_claims_unchanged_before_rem0066_seal_integration_20261209": true,
     "historical_commands_before_continuita_recheck_20261204": [
       {
         "command": [
@@ -123566,6 +123696,228 @@
         "status": "PASS"
       }
     ],
+    "historical_commands_before_rem0066_seal_integration_20261209": [
+      {
+        "command": [
+          "sha256sum",
+          "-c",
+          "inputs/normative/SHA256SUMS"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34",
+        "seconds": 0.002,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "scripts/verify.py",
+          "--json"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413",
+        "seconds": 0.311,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "scripts/validate_evidence_input_drift.py"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "7fc6dc3febfcae6475ecf71201fed6e92edcba6083d458d6aacdc1a1bd370b3e",
+        "seconds": 0.164,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "scripts/validate_language_policy.py"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "ca6cb78dcbe21415365ecd6578a2eb0bf3d22bdcd7ddbae94e31fe19f67cd29d",
+        "seconds": 0.026,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "/home/luca/.local/bin/ruff",
+          "check",
+          "."
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+        "seconds": 0.047,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "scripts/validate_ocor_development_plan.py",
+          "--authorized-extension",
+          "--base-ref",
+          "origin/main"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
+        "seconds": 0.097,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "scripts/validate_rccad.py",
+          "--base-ref",
+          "origin/main"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
+        "seconds": 0.998,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "scripts/validate_runtime_evidence.py",
+          "--task",
+          "OCOR-DEV-0005",
+          "--non-skipped",
+          "--manifest",
+          "reports/evidence/G0/MANIFEST.json"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "47aeb48f50f25f9c6088c580998f0d19d85521a72a5fb9ddd37c7780d7dbbcb2",
+        "seconds": 0.029,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "scripts/validate_runtime_evidence.py",
+          "--task",
+          "OCOR-DEV-0049",
+          "--non-skipped",
+          "--manifest",
+          "reports/evidence/G4/MANIFEST.json"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "d06a9f22b0b62d127c29af0cc773886401dee8e350445660ad10950b9a4d6b25",
+        "seconds": 0.03,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "scripts/validate_runtime_evidence.py",
+          "--task",
+          "OCOR-DEV-0050",
+          "--non-skipped",
+          "--manifest",
+          "reports/evidence/G5/MANIFEST.json"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "dde4a43ea3edc587884118bb0e7be21cb3e9b72048bb67d246cddb5fd8d5d4be",
+        "seconds": 0.029,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "scripts/validate_runtime_evidence.py",
+          "--task",
+          "OCOR-DEV-0072",
+          "--non-skipped",
+          "--manifest",
+          "reports/evidence/G2/MANIFEST.json"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "dc02de336b090d616cc4f87d4b6bb69885d731a292e64c3ed2ea838a0807edb7",
+        "seconds": 0.028,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "scripts/validate_runtime_evidence.py",
+          "--task",
+          "OCOR-DEV-0082",
+          "--non-skipped",
+          "--manifest",
+          "reports/evidence/G2/MANIFEST.json"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "66ee0274e8d57f72510495dc9c4a71ac1334a886c6fbea7ddd7e135395909b83",
+        "seconds": 0.029,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "-m",
+          "mypy"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "c0eaa256f2b8fa36cd85132519f7338efef00777531d293295320398310ae87f",
+        "seconds": 4.889,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "scripts/validate_current_evidence_head.py",
+          "--root",
+          "."
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "f98ea14038c1062a2f7f8dc9c6d1d53fdc73008f989f0ea6d015e48f1bdfe5e7",
+        "seconds": 1.409,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "/home/luca/.ocor-codex/rem-0063/cycle13-review-fix-20261120/registry-check.py"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "f3d229cdd52a96576c7499265426477f2ee8fc9c1b26d5fe86bf65aea1c504ca",
+        "seconds": 2.093,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "scripts/validate_ocor_change_scope.py",
+          "--branch",
+          "governed/state-sync-rem0066-verify-request-20261209",
+          "--path",
+          "reports/development/EXECUTION_STATE.json",
+          "--path",
+          "reports/development/ITERATION_LOG.md",
+          "--path",
+          "reports/development/MODEL_HANDOFF.json"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "8db888191e0ff3c25467ca9deb1eae00a8425020f94c1729a657b13251cc97e1",
+        "seconds": 0.026,
+        "status": "PASS"
+      }
+    ],
     "historical_commands_before_rem0066_self_check_20261209": [
       {
         "command": [
@@ -125096,6 +125448,8 @@
         "status": "PASS"
       }
     ],
+    "historical_failed_before_rem0066_seal_integration_20261209": 0,
+    "historical_full_suite_before_rem0066_seal_integration_20261209": "NOT_EXECUTED",
     "historical_full_suite_reason_before_rem0066_cache_guard_20261209": "Sincronizzazione del sottoproblema 9. La campagna del prodotto segue la revisione del codice finale.",
     "historical_full_suite_reason_before_rem0066_code_probe_20261209": "La prova di route del sottoproblema 22 \u00e8 gi\u00e0 osservata sulla CI. La campagna completa del sottoproblema 20 e il controllo distinto del sottoproblema 21 restano PASS. Questo state sync non riesegue la suite completa.",
     "historical_full_suite_reason_before_rem0066_distinct_20261209": "La campagna completa del sottoproblema 20 \u00e8 gi\u00e0 eseguita ed \u00e8 PASS. Questo state sync non la riesegue. Il controllo distinto \u00e8 il sottoproblema 21.",
@@ -125108,6 +125462,7 @@
     "historical_full_suite_reason_before_rem0066_pre_campaign_gate_20261209": "Sincronizzazione del sottoproblema 16. La campagna del prodotto segue la revisione del codice finale.",
     "historical_full_suite_reason_before_rem0066_prereview_disposition_20261209": "La richiesta di revisione preventiva chiude l'iterazione. La campagna \u00e8 il sottoproblema 20 e non parte insieme alla richiesta.",
     "historical_full_suite_reason_before_rem0066_rem0031_20261209": "Sincronizzazione del sottoproblema 11. La campagna del prodotto segue la revisione del codice finale.",
+    "historical_full_suite_reason_before_rem0066_seal_integration_20261209": "Il sottoproblema 25 scrive solo la richiesta di verifica e questo state sync. La campagna completa del sottoproblema 20 \u00e8 gi\u00e0 PASS e il controllo distinto del sottoproblema 21 \u00e8 gi\u00e0 PASS. Questo turno non le riesegue.",
     "historical_full_suite_reason_before_rem0066_self_check_20261209": "Sincronizzazione del sottoproblema 15. La campagna del prodotto segue la revisione del codice finale.",
     "historical_full_suite_reason_before_rem0066_state_probe_20261209": "La campagna completa del sottoproblema 20 \u00e8 gi\u00e0 PASS. Il controllo distinto del sottoproblema 21 \u00e8 gi\u00e0 PASS. Questo state sync non riesegue n\u00e9 l'una n\u00e9 l'altro.",
     "historical_full_suite_reason_before_rem0066_verify_request_20261209": "Il sottoproblema 24 deposita solo il record e i raw sul candidato. La campagna completa del sottoproblema 20 \u00e8 gi\u00e0 PASS e il controllo distinto del sottoproblema 21 \u00e8 gi\u00e0 PASS. Questo state sync non le riesegue.",
@@ -125118,7 +125473,7 @@
       "path": "reports/development/EXECUTION_STATE.json"
     }
   },
-  "status": "REM0066_UNIT_A_CYCLE2_VERIFICATION_REQUESTED",
+  "status": "REM0066_UNIT_A_SEALED_ON_MAIN",
   "terminal_loop_disposition": {
     "claims_unchanged": true,
     "cycle12_nogo_preamble_recheck": {
@@ -125698,7 +126053,7 @@
       "section_sought": "REM-0063-CYCLE12-VISIT-KEY"
     }
   },
-  "updated_at": "2026-12-09T20:33:44Z",
+  "updated_at": "2026-12-09T22:55:05Z",
   "verification_queue": [
     {
       "head_sha": "6abdaf37bd5a87fffdaf14652782cf813e7c93ad",
