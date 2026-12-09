@@ -4,7 +4,7 @@
   ],
   "base_sha": "c85ebaed9b34176fb373737463c1adc517168bfc",
   "baseline_commit": "e12e10551f19be1d0de30d23b3c39ecbaede9ab4",
-  "branch": "governed/state-sync-rem0066-self-check",
+  "branch": "governed/state-sync-rem0066-pre-campaign-gate-20261209",
   "candidate_branch": "governed/ocor-dev-rem-0066-fast-path",
   "candidate_branch_evidence": "governed/ocor-dev-rem-0066-fast-path",
   "candidate_head": "1a958ea7d088d5c16b1a77b61c8cfa2330d1b3c3",
@@ -191,7 +191,7 @@
     ]
   ],
   "context_manifest_sha256": "2ad43a733bb86b64de70ea15b9a34544d510c9ae57afe5958e349de4b21c5b77",
-  "current_task": "OCOR-DEV-REM-0066, autocontrollo e commit di qualificazione Q",
+  "current_task": "OCOR-DEV-REM-0066, ciclo 2, gate pre-campagna su Q",
   "cycle11_green": {
     "branch": "governed/ocor-dev-rem-0063-cycle10-campaign",
     "probe_output_sha256": "82a125c20365f2be60ceca9f99a8977211e435f0d3b9a9eae4717b3cfa0144ee",
@@ -1355,7 +1355,7 @@
     }
   },
   "evidence_paths": [],
-  "exact_next_action": "Da 1a958ea7d088d5c16b1a77b61c8cfa2330d1b3c3 sul branch governed/ocor-dev-rem-0066-fast-path, eseguire il sottoproblema 17. Q \u2192 gate pre-campagna. D.4 inventario dai workflow di Q, preflight dei nomi di evidenza, conferma delle dipendenze nell'ambiente del workflow; riproducibili tutti verdi, altri motivati. Non scrivere prereview_request.json in questo turno.",
+  "exact_next_action": "Q 1a958ea7d088d5c16b1a77b61c8cfa2330d1b3c3 sul branch governed/ocor-dev-rem-0066-fast-path non supera il gate pre-campagna. Lo scanner di supply chain 1.1.0, passo di ocor-supply-chain.yml, esce 1: un solo finding bloccante DYNAMIC_CODE_EXECUTION, severit\u00e0 HIGH, in reports/tests/test_classify_pull_request_ci_route.py alla riga 1999, la chiamata exec che costruisce la funzione orphan. Non indebolire lo scanner e non scrivere prereview_request.json. Non avviare la campagna. Correggere quel test senza exec e senza eval, poi nuovo RED/GREEN e nuovo Q, e riaprire i sottoproblemi 16, 17 e 18 su quel Q.",
   "execution_commit": "1a958ea7d088d5c16b1a77b61c8cfa2330d1b3c3",
   "full_campaign": "NOT_EXECUTED",
   "fuseki_preamble_recheck_20261121": {
@@ -1687,7 +1687,7 @@
     "section_present": true
   },
   "head_sha": "1a958ea7d088d5c16b1a77b61c8cfa2330d1b3c3",
-  "head_sha_role": "Commit di qualificazione Q del sottoproblema 16 del ciclo 2",
+  "head_sha_role": "Q del sottoproblema 16, invariato; il gate pre-campagna del sottoproblema 17 non \u00e8 verde",
   "historical_assumptions_before_rem0066_ammissione_scan_20261205": [
     "La fase A resta valida: contratto e matrice al commit 66c14f60e440f287a88c5e01a0ab30259e303a26, checkpoint 76ba26712f10267c29664eadb58c9aaf959e161a.",
     "A1, B1 e C1 di REM-0063-CYCLE10-REMAINING-CONTRACT-QUESTIONS sono decise dal PO di persona il 2026-11-17. A1, B1 e C1 di REM-0063-CYCLE10-NESTED-RESOURCE-RESOLUTION sono decise dal PO di persona il 2026-11-17 e applicate.",
@@ -2072,6 +2072,7 @@
   "historical_branch_before_rem0066_plan_allowlist_20261204": "governed/state-sync-rem0063-plan-allowlist-shelved-20261204",
   "historical_branch_before_rem0066_plan_allowlist_option1_c1_20261206": "governed/state-sync-rem0066-redesign-plan-allowlist-20261206",
   "historical_branch_before_rem0066_plan_allowlist_shelved_20261204": "governed/state-sync-continuita-recheck-20261204",
+  "historical_branch_before_rem0066_pre_campaign_gate_20261209": "governed/state-sync-rem0066-self-check",
   "historical_branch_before_rem0066_qualifying_protocol_20261206": "governed/state-sync-terminal-blocked-confirm-20261206",
   "historical_branch_before_rem0066_qualifying_protocol_decided_20261206": "governed/state-sync-rem0066-qualifying-protocol-20261206",
   "historical_branch_before_rem0066_redesign_20261205": "governed/state-sync-rem0066-cycle6-artefact-allowlist-20261205",
@@ -3014,6 +3015,7 @@
   "historical_current_task_before_rem0066_plan_allowlist_20261204": "OCOR-DEV-REM-0063-CI-PART-WALL-PLAN-ALLOWLIST chiusa senza opzione adottata. Il candidato 60509de132db03f1302466b3322d57e4e9d0f520 non e pushato. Prossima fetta: PRE-CAMPAIGN-GATE su 7e93b29cd8afc05aea95c0a0912b0bed5134a67d.",
   "historical_current_task_before_rem0066_plan_allowlist_option1_c1_20261206": "OCOR-DEV-REM-0066, opzione 2 di OCOR-DEV-REM-0066-REDESIGN (2026-12-06). Gate pre-campagna fermo. OCOR-DEV-REM-0066-REDESIGN-PLAN-ALLOWLIST aperta a 89e70ea65226bf9be9138c114e304288a745f689. HEAD del branch 26687027284feae836224016f50b81fdf7c33438. pre_campaign_gate null.",
   "historical_current_task_before_rem0066_plan_allowlist_shelved_20261204": "Ricontrollo CONTINUITA senza lavoro di prodotto indipendente. OCOR-DEV-REM-0066-PLAN-ALLOWLIST aperta, nessuna opzione applicata. OCOR-DEV-REM-0063-CI-PART-WALL-PLAN-ALLOWLIST chiusa senza opzione adottata. TERMINAL_BLOCKED non dichiarato in questa fetta.",
+  "historical_current_task_before_rem0066_pre_campaign_gate_20261209": "OCOR-DEV-REM-0066, autocontrollo e commit di qualificazione Q",
   "historical_current_task_before_rem0066_qualifying_protocol_20261206": "TERMINAL_BLOCKED dichiarato. OCOR-DEV-REM-0066-C1-SCAN-PROJECTION resta chiusa senza opzione adottata. OCOR-DEV-REM-0066 resta fermo. Nessun lavoro di prodotto indipendente.",
   "historical_current_task_before_rem0066_qualifying_protocol_decided_20261206": "Ciclo assegnato 1 di OCOR-DEV-REM-0066 (CICLO-REM-0066 (2026-12-06)), iterazione 1. Analisi letta per intero. Sotto-problemi 1 (fotografia di C1) e 2 (una sola richiesta) chiusi. Richiesta OCOR-DEV-REM-0066-QUALIFYING-PROTOCOL aperta con sette quesiti. Nessun commit sul branch dell'unita.",
   "historical_current_task_before_rem0066_redesign_20261205": "OCOR-DEV-REM-0066 repair_cycle 6. Opzione 1 di OCOR-DEV-REM-0066-CYCLE6-ARTEFACT-ALLOWLIST adottata. Commit di allowlist 0425b40e57761b2af562f2da1ef9d44fa559009e. Prossima fetta: prereview_request.json su S a8b771970d9ab82a484d0d43b302389728777fcc, senza campagna.",
@@ -3258,6 +3260,7 @@
   "historical_exact_next_action_before_rem0066_plan_allowlist_20261204": "Rilettura del preambolo immediatamente prima di questo state sync, 2026-12-04T03:50:26Z, file /home/luca/.ocor-codex/openhands_preamble.md, sha256 179adea72613d78e26d377d89e8e9ffaf33d0ec733020314c9db7a68831a79ef, 746715 byte, 4457 newline, 290 sezioni. Ultima sezione: ## OCOR-DEV-REM-0063-CI-PART-WALL-PLAN-ALLOWLIST (2026-12-04) \u2014 decisione del PO, su delega completa. Esito: accantonamento, nessuna opzione adottata. La richiesta OCOR-DEV-REM-0063-CI-PART-WALL-PLAN-ALLOWLIST e chiusa senza opzione adottata. po_decision uguale a OCOR-DEV-REM-0063-CI-PART-WALL-PLAN-ALLOWLIST (2026-12-04) \u2014 decisione del PO, su delega completa. Nota: accantonata: nessuna opzione ammissibile. Disposition 8cafef7b09f0efadc153a8fae036c9613528daef, sha256 0b1b852297393cc04726f580f29ee804e33da7592544ad340b7174bf3a71af7e. Il file pubblicato a 7a1d9061fa1264bb8962c25444a4b693ae85871c resta sha256 dec800033dd42a448673602676a6b07efb4a53ba7ae7c98fda328eb4cb34b73c. Nessuna opzione e applicata. Il branch governed/ocor-dev-rem-0063-ci-part-wall non e pushato a 60509de132db03f1302466b3322d57e4e9d0f520. Non si ripete il PRE-CAMPAIGN-GATE su 60509de132db03f1302466b3322d57e4e9d0f520. Non si avvia la suite dei 53597 casi. Non si scrive prereview_request.json ne verify_request.json. Non si mergia la PR #722, la PR #860 o la PR #861. Non si rilancia il run 47087639938. Non si avvia OCOR-DEV-REM-0060. Non si rifa A1 di OCOR-DEV-REM-0066-CYCLE5-SCAN-BINDING, non si rifa il commit S 7e93b29cd8afc05aea95c0a0912b0bed5134a67d, non si rifanno A1 e B1 di OCOR-DEV-REM-0063-CI-PART-WALL-REFORMULATION-2, non si rifa B1 di OCOR-DEV-REM-0066-CYCLE4-VERDICT-NO-GO. Non si conferma TERMINAL_BLOCKED. La PR #868 non e integrata: registrava SECTION_ABSENT ed e stata chiusa prima del merge. Il lavoro che dipende dalla richiesta resta fermo. Prossima fetta, lavoro eseguibile che non dipende dalla richiesta: PRE-CAMPAIGN-GATE su OCOR-DEV-REM-0066 HEAD 7e93b29cd8afc05aea95c0a0912b0bed5134a67d, branch governed/ocor-dev-rem-0066-state-only-ci, leggendo i workflow di quell'HEAD. Non avviare la suite completa in quella fetta. Non depositare lo stdout ufficiale degli scan e non scrivere la citazione dentro S. Se il gate e verde, la fetta seguente esegue i tre scan reali con --root uguale al checkout di S e deposita lo stdout. Se il gate fallisce, si corregge prima di ogni campagna. Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO. baseline_commit: a93c72b34f84d7b741e4755d8dd1671e6b461799. File di istruzioni /home/luca/.ocor-codex/logs/20261204T034707-implementer-task-grok.md, sha256 3eeae12adf3acb95f6367143e908bace35be0a9b8a32bbbef869c6557a71b9fe.",
   "historical_exact_next_action_before_rem0066_plan_allowlist_option1_c1_20261206": "Rilettura del preambolo immediatamente prima di questo state sync, 2026-12-06T06:32:17Z, file /home/luca/.ocor-codex/openhands_preamble.md, sha256 5df2f95e06e78a051c5a1ea9baa377e645c80621a59689b291a5684cfe1b3048, 764563 byte, 4531 newline, 296 sezioni. Ultima sezione: ## OCOR-DEV-REM-0066-REDESIGN (2026-12-06) \u2014 decisione del PO, su delega completa. E identica alla registrazione del 2026-12-06T05:17:08Z. File di istruzioni /home/luca/.ocor-codex/logs/20261206T070025-implementer-task-grok.md, sha256 28866ca2f528a768ed804fb91c3a0103ea6fe558c5659154e7f773c869a0c46f, 784686 byte, 4870 newline, 307 sezioni. La sezione OCOR-DEV-REM-0066-REDESIGN (2026-12-06) e presente (SECTION_PRESENT). L'ultima sezione del file e ## 10. Divieti assoluti. Il gate pre-campagna sul qualifying_commit 65cdb6e3e085645609c669c5b3780321fde28ec3 e FAIL mypy, avvio 2026-12-06T06:05:36Z, gates.json sha256 ff5434cc66a32218513579801b0bbaf9040a4db70273683d4a6f2609c9ccac7f. Il discendente 4080a730efda7083e32ab08dc79757dcfd668a0e corregge il TypeGuard e fallisce drift-validator-tests perche il pin dice 39 e l'albero ha 45 blob. Il discendente 26687027284feae836224016f50b81fdf7c33438 aggiorna il pin a 45 blob e 196990 byte e fallisce authorized planning-only diff su dieci percorsi, avvio 2026-12-06T06:10:52Z, gates.json sha256 d61f797bcce4a73888086a82f03b4b87f1e4b5d8f9ab8d43d9c3a45badb6fefa. pre_campaign_gate resta null. La richiesta OCOR-DEV-REM-0066-REDESIGN-PLAN-ALLOWLIST e aperta al commit 89e70ea65226bf9be9138c114e304288a745f689, sha256 6a6a5aa938f55bcef5d401ec3bfebe4ce395d1c05ff15ab4cf8f253eba8ffcff, branch governed/decision-request-ocor-dev-rem-0066-redesign-plan-allowlist, senza pull request. Nessuna opzione e attuata. Non si imposta pre_campaign_gate, non si scrive prereview_request.json, non si avvia la campagna, non si scrive verify_request.json, non si apre un repair_cycle 7, non si avvia OCOR-DEV-REM-0060, non si mergiano le pull request #722, #860 e #861. Il push di 60509de132db03f1302466b3322d57e4e9d0f520 resta fermo. Non si emendano 65cdb6e3e085645609c669c5b3780321fde28ec3, 4c381223d1efb221c569cc44e3415dc0ac610c11, 4080a730efda7083e32ab08dc79757dcfd668a0e e 26687027284feae836224016f50b81fdf7c33438. Claim invariati. Se il preambolo non ha piu questo sha, si segue la sezione nuova e non si continua questa lista. Se una sezione adotta un'opzione di OCOR-DEV-REM-0066-REDESIGN-PLAN-ALLOWLIST al commit 89e70ea65226bf9be9138c114e304288a745f689 e allo sha256 6a6a5aa938f55bcef5d401ec3bfebe4ce395d1c05ff15ab4cf8f253eba8ffcff, si applica solo quell'opzione. Se la sezione non c'e, non si applica nessuna opzione.",
   "historical_exact_next_action_before_rem0066_plan_allowlist_shelved_20261204": "Rilettura del preambolo immediatamente prima di questo state sync, 2026-12-04T06:00:48Z, file /home/luca/.ocor-codex/openhands_preamble.md, sha256 179adea72613d78e26d377d89e8e9ffaf33d0ec733020314c9db7a68831a79ef, 746715 byte, 4457 newline, 290 sezioni. Ultima sezione: ## OCOR-DEV-REM-0063-CI-PART-WALL-PLAN-ALLOWLIST (2026-12-04) \u2014 decisione del PO, su delega completa. E identica alla registrazione del 2026-12-04T04:58:24Z. Esito di quella sezione: accantonamento, nessuna opzione adottata. Non adotta un'opzione di OCOR-DEV-REM-0066-PLAN-ALLOWLIST. Il file di istruzioni /home/luca/.ocor-codex/logs/20261204T064258-implementer-task-grok.md ha sha256 dfcd34ef40b1464a60a64dc22e36727a60a4eb0a8c781984823b70731c98fc07, uguale al file 20261204T053429 gia registrato. Ricontrollo CONTINUITA di questa fetta: nessun lavoro di prodotto indipendente da OCOR-DEV-REM-0066-PLAN-ALLOWLIST e da OCOR-DEV-REM-0063-CI-PART-WALL-PLAN-ALLOWLIST. ready_set_observation.executable_now non elenca piu OCOR-DEV-REM-0063-CI-PART-WALL-REFORMULATION-2: A1 e B1 sono gia applicate e il push di 60509de132db03f1302466b3322d57e4e9d0f520 resta fermo. I 74 task post-PoC sono PLANNED_NOT_ACTIVE. REM-0060 resta BLOCKED_UNTIL_REM_0061_MERGE. REM-0061 resta BLOCKED_CYCLE5_MERIT_NO_GO_NO_CYCLE_6. I task sospesi dal PO restano OCOR-DEV-0060, OCOR-DEV-0062, OCOR-DEV-0063, OCOR-DEV-0064, OCOR-DEV-0065, OCOR-DEV-0066 e OCOR-DEV-REM-0043. I worktree task/OCOR-DEV-0060-ba-campaign a 43d9616e54108a518c9a567dbbb68f1b70290bae e task/OCOR-DEV-0062-fgm-11-20-campaign a fb7117a07c650ff51f144b466e883f85f7bbdc31 sono puliti e gia pubblicati: non si integrano. La prossima fetta rilegge il preambolo da disco. Se una sezione nuova adotta un'opzione di OCOR-DEV-REM-0066-PLAN-ALLOWLIST, la attua esattamente, al commit e allo sha256 citati, e riesegue per intero il PRE-CAMPAIGN-GATE sull'HEAD corretto, leggendo i workflow di quell'HEAD. Non riusa il gate di 7e93b29cd8afc05aea95c0a0912b0bed5134a67d. Se nessuna opzione e adottata e il preambolo resta sha256 179adea72613d78e26d377d89e8e9ffaf33d0ec733020314c9db7a68831a79ef, non ripetere questo ricontrollo e non aprire un altro state sync degli stessi fatti. Non ripetere il gate, non avviare gli scan, non avviare la suite dei 53597 casi, non scrivere prereview_request.json ne verify_request.json, non mergiare la PR #722, la PR #860 o la PR #861, non rilanciare il run 47087639938, non avviare OCOR-DEV-REM-0060, non rifare A1 di OCOR-DEV-REM-0066-CYCLE5-SCAN-BINDING, non rifare il commit S 7e93b29cd8afc05aea95c0a0912b0bed5134a67d, non rifare A1 e B1 di OCOR-DEV-REM-0063-CI-PART-WALL-REFORMULATION-2, non rifare B1 di OCOR-DEV-REM-0066-CYCLE4-VERDICT-NO-GO. OCOR-DEV-REM-0063-CI-PART-WALL-PLAN-ALLOWLIST resta chiusa senza opzione adottata e il push di 60509de132db03f1302466b3322d57e4e9d0f520 resta fermo. Il lavoro che dipende da una delle due richieste resta fermo. Non resta lavoro eseguibile che non dipenda dalle due richieste: la prossima fetta aggiorna reports/development/TERMINAL_BLOCKED_REPORT.json a stato terminale con una PR governata, conservando gli sha256 storici, e poi scrive loop_status TERMINAL_BLOCKED. Non e la conferma di un terminale gia scritto: il loop_status precedente era CONTINUE e .tb_conferma era assente. Se nel frattempo il preambolo cambia senza adottare un'opzione di OCOR-DEV-REM-0066-PLAN-ALLOWLIST, segui la sezione nuova e non dichiarare il terminale. Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO. baseline_commit: 97945f3697713995180fe99b739738b9fb9df23e. Implementatore di questa fetta: Grok Build, grok-4.7, provider xAI.",
+  "historical_exact_next_action_before_rem0066_pre_campaign_gate_20261209": "Da 1a958ea7d088d5c16b1a77b61c8cfa2330d1b3c3 sul branch governed/ocor-dev-rem-0066-fast-path, eseguire il sottoproblema 17. Q \u2192 gate pre-campagna. D.4 inventario dai workflow di Q, preflight dei nomi di evidenza, conferma delle dipendenze nell'ambiente del workflow; riproducibili tutti verdi, altri motivati. Non scrivere prereview_request.json in questo turno.",
   "historical_exact_next_action_before_rem0066_qualifying_protocol_20261206": "Rilettura del preambolo immediatamente prima di questo state sync, 2026-12-06T12:03:04Z, file /home/luca/.ocor-codex/openhands_preamble.md, sha256 59ae887519743c4def5f2b145e3414a27cced99ca11bbd81e0af836811fb6366, 767210 byte, 4550 newline, 298 sezioni. Ultima sezione: ## OCOR-DEV-REM-0066-C1-SCAN-PROJECTION (2026-12-06) \u2014 decisione del PO, su delega completa. E identica alla registrazione del 2026-12-06T10:58:08Z e alla rilettura del 2026-12-06T11:48:27Z. Esito: accantonamento, nessuna opzione adottata. Nessuna sezione nuova. Non resta lavoro eseguibile che non dipenda dall'accantonamento di OCOR-DEV-REM-0066-C1-SCAN-PROJECTION. OCOR-DEV-REM-0066 resta fermo per questo accantonamento. Questa fetta dichiara TERMINAL_BLOCKED. reports/development/TERMINAL_BLOCKED_REPORT.json passa da NOT_TERMINAL a TERMINAL_BLOCKED. Gli sha256 storici sono conservati. Non si rilega il ciclo. Non si citano le scansioni. Non si esegue il gate pre-campagna. Non si scrive prereview_request.json ne verify_request.json. Non si imposta pre_campaign_gate. qualifying_commit resta 65cdb6e3e085645609c669c5b3780321fde28ec3. L'HEAD di governed/ocor-dev-rem-0066-state-only-ci resta 63ec8cdbb195dd3be38639ff612351f787aa829f. Non si mergiano la PR #722, la PR #860 o la PR #861. Non si avvia OCOR-DEV-REM-0060. Non si apre un repair_cycle 7. Il push di 60509de132db03f1302466b3322d57e4e9d0f520 resta fermo. OCOR-DEV-0060, OCOR-DEV-0062, OCOR-DEV-0063 e OCOR-DEV-0064 restano sospesi e dopo OCOR-DEV-REM-0066. Il lavoro che dipende dalla richiesta resta fermo. Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO. baseline_commit: 0cc14fad6130272128b733e91c29f611060952fd. File di istruzioni /home/luca/.ocor-codex/logs/20261206T124857-implementer-task-grok.md, sha256 85b9675f7f0ca1b795a40bb90b4d1ab06aa229ca28c5b1f1d28b7b5f7b4578eb. Implementatore di questa fetta: Grok Build, grok-4.7, provider xAI. La richiamata di conferma, se il preambolo resta sha256 59ae887519743c4def5f2b145e3414a27cced99ca11bbd81e0af836811fb6366, conferma TERMINAL_BLOCKED citando OCOR-DEV-REM-0066 fermo per l'accantonamento di OCOR-DEV-REM-0066-C1-SCAN-PROJECTION e non apre un altro state sync. Se il preambolo cambia, segue la sezione nuova e non tratta il terminale come definitivo.",
   "historical_exact_next_action_before_rem0066_qualifying_protocol_decided_20261206": "Ciclo assegnato 1 di CICLO-REM-0066 (2026-12-06) per OCOR-DEV-REM-0066: implementatore Claude Code, claude-fable-5-2, effort xhigh, Anthropic; analisi e revisione preventiva Codex gpt-6.2-astra effort ultra, verifier Codex effort xhigh, OpenAI, con l'eccezione dichiarata dal punto 2. La richiesta OCOR-DEV-REM-0066-QUALIFYING-PROTOCOL e aperta, stato OPEN_PO_DECISION_REQUIRED, livello normativo, sette quesiti da A a G, raccomandazione A1, B1, C1, D1, E1, F1 e G1, nessuna opzione applicata. Commit 5e304713bd1577ef594a214dc62b8110d7394a82, sha256 dd61059e4aeb3ceede47f60039ca4199f0a1acb750c32ce3d2ee2985f62f29e7, branch governed/decision-request-ocor-dev-rem-0066-qualifying-protocol, senza pull request. La prossima azione e rileggere il preambolo. Se la sezione che decide quella richiesta e presente si registra la disposition e si applicano soltanto le opzioni adottate, un sotto-problema alla volta, ciascuno chiuso con il proprio controllo: import di origin/main nel branch dell'unita senza rebase, reset o force-push; contratto nel README prima dei test; RED prima del codice; GREEN a fette fino al commit qualificante; citazione delle scansioni; gate pre-campagna sul commit qualificante; richiesta di revisione preventiva e chiusura dell'iterazione. Se la sezione non c'e non si aggiungono commit al branch governed/ocor-dev-rem-0066-state-only-ci, il cui HEAD resta 63ec8cdbb195dd3be38639ff612351f787aa829f, non si rilega il ciclo, non si citano scansioni, non si esegue il gate, non si scrive prereview_request.json ne verify_request.json e non si avvia la campagna. Una richiesta gia pubblicata non si emenda. Dopo un NO_GO non si apre una richiesta sul numero dei cicli: il ciclo riparte dall'analisi. Non si apre un repair_cycle 7. Non si avvia OCOR-DEV-REM-0060. vf004_schema_conformance resta NOT_CORRECTED e non e PASS. Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
   "historical_exact_next_action_before_rem0066_redesign_20261205": "Rilettura del preambolo immediatamente prima di questo state sync, 2026-12-05T18:55:22Z, file /home/luca/.ocor-codex/openhands_preamble.md, sha256 a413177efbd63d19b62f59597604f5efb24b73e2405a76be32cf6d8bb119a3e0, 757746 byte, 4504 newline, 294 sezioni. Ultima sezione: ## OCOR-DEV-REM-0066-CYCLE6-ARTEFACT-ALLOWLIST (2026-12-05) \u2014 decisione del PO, su delega completa. Non e identica alla registrazione del 2026-12-05T17:43:32Z. Adotta l'opzione 1 di OCOR-DEV-REM-0066-CYCLE6-ARTEFACT-ALLOWLIST. Inventario sul deposito 9fcddede2706a05eac6b7a27024ae148bf7a451f: 75 record selezionati, 83 task indicizzati, 0 mancanti, 0 errori, 0 pin. Commit di allowlist 0425b40e57761b2af562f2da1ef9d44fa559009e, parent 9fcddede2706a05eac6b7a27024ae148bf7a451f, push fast-forward su governed/ocor-dev-rem-0066-state-only-ci. Seconda esecuzione del validatore: exit 0, verdetto PASS, 37 PASS, 2 NOT_EXECUTED, authorized planning-only diff PASS. La terza esecuzione lascia i due file di piano identici. Disposition 72c3b31baa0b761452424a199a4af8980e1fd690 sul branch governed/decision-request-ocor-dev-rem-0066-cycle6-artefact-allowlist, sha256 del file 4a92817983a69458318e2f4021e38bf3116faffe4b40735f355b46791cf59785. Il file pubblicato a 417c21561d3970dec7d72c131444cfdafeb8d476 resta sha256 1d99b713c98a8a8ce2d86137c1d709c37bf91f95ff30f7fb4ddae9cf98c1ecac. Nessuna pull request della richiesta. Prossima iterazione: scrivere prereview_request.json sull'HEAD di codice S a8b771970d9ab82a484d0d43b302389728777fcc, non su 9fcddede2706a05eac6b7a27024ae148bf7a451f e non su 331bfdb3d9a754dd7f838b0a82ec9c4610589023, e non avviare la campagna nella stessa iterazione. L'implementatore non avvia il revisore. Non si scrive verify_request.json, non si apre la pull request del candidato, non si avvia OCOR-DEV-REM-0060, non si mergiano le pull request #722, #860 e #861, non si apre un repair_cycle 7. Non si emendano i commit gia pubblicati. Il push di 60509de132db03f1302466b3322d57e4e9d0f520 resta fermo. TERMINAL_BLOCKED non si dichiara. Claim invariati. Se il preambolo non ha piu questo sha, si segue la sezione nuova. baseline_commit: 63ebc63e1f894891c44df1c0612831fb20c60f53.",
@@ -3962,6 +3965,7 @@
   "historical_head_sha_role_before_rem0066_format_bytes_20261208": "Checkpoint locale del sottoproblema 7 del ciclo 2",
   "historical_head_sha_role_before_rem0066_format_diff_20261209": "Checkpoint locale del sottoproblema 8 del ciclo 2",
   "historical_head_sha_role_before_rem0066_live_stack_marker_20261209": "Checkpoint locale del sottoproblema 12 del ciclo 2",
+  "historical_head_sha_role_before_rem0066_pre_campaign_gate_20261209": "Commit di qualificazione Q del sottoproblema 16 del ciclo 2",
   "historical_head_sha_role_before_rem0066_rem0031_20261209": "Checkpoint locale del sottoproblema 11 del ciclo 2",
   "historical_head_sha_role_before_rem0066_self_check_20261209": "Checkpoint locale del sottoproblema 13 del ciclo 2",
   "historical_head_sha_role_before_rem0068_closure_digest_pin": "Commit di indice dell'opzione 1 di OCOR-DEV-REM-0068-CLOSURE-NO-GO. Parent dcc6356c9401292c020d4d3c9875c9e7ef52ce27. Solo reports/traceability/OCOR_TEST_REVERSE_TRACEABILITY_INDEX.json. Il candidato non si mergia.",
@@ -15555,7 +15559,7 @@
       "status": "PASS"
     }
   ],
-  "next_executable_action": "Da 1a958ea7d088d5c16b1a77b61c8cfa2330d1b3c3 sul branch governed/ocor-dev-rem-0066-fast-path, eseguire il sottoproblema 17. Q \u2192 gate pre-campagna. D.4 inventario dai workflow di Q, preflight dei nomi di evidenza, conferma delle dipendenze nell'ambiente del workflow; riproducibili tutti verdi, altri motivati. Non scrivere prereview_request.json in questo turno.",
+  "next_executable_action": "Q 1a958ea7d088d5c16b1a77b61c8cfa2330d1b3c3 sul branch governed/ocor-dev-rem-0066-fast-path non supera il gate pre-campagna. Lo scanner di supply chain 1.1.0, passo di ocor-supply-chain.yml, esce 1: un solo finding bloccante DYNAMIC_CODE_EXECUTION, severit\u00e0 HIGH, in reports/tests/test_classify_pull_request_ci_route.py alla riga 1999, la chiamata exec che costruisce la funzione orphan. Non indebolire lo scanner e non scrivere prereview_request.json. Non avviare la campagna. Correggere quel test senza exec e senza eval, poi nuovo RED/GREEN e nuovo Q, e riaprire i sottoproblemi 16, 17 e 18 su quel Q.",
   "next_task": "OCOR-DEV-REM-0066, runner ordinario",
   "phase": "REM0066_UNIT_A_CYCLE2_QUALIFYING_COMMIT",
   "po_decisions_pending": [],
@@ -15658,7 +15662,7 @@
     "commit": "e12e10551f19be1d0de30d23b3c39ecbaede9ab4",
     "path": "reports/development/MODEL_HANDOFF.json"
   },
-  "previous_exact_next_action": "Rilettura del preambolo immediatamente prima di questo state sync, 2026-12-06T10:58:08Z, file /home/luca/.ocor-codex/openhands_preamble.md, sha256 59ae887519743c4def5f2b145e3414a27cced99ca11bbd81e0af836811fb6366, 767210 byte, 4550 newline, 298 sezioni. Ultima sezione: ## OCOR-DEV-REM-0066-C1-SCAN-PROJECTION (2026-12-06) \u2014 decisione del PO, su delega completa. Nessuna opzione di OCOR-DEV-REM-0066-C1-SCAN-PROJECTION e adottata. Disposition 12e1399d772f9475fa604a977fb12a2d7581ea41, sha256 2412a7809cfaa008b2aa22c6e32ddfa4b213d915f5ba6ce89807f0f7269bd1c2, branch governed/decision-request-ocor-dev-rem-0066-c1-scan-projection, senza pull request. Il file pubblicato a 6205effec43766ac8cfdfe4a5145f092eaf79e12 resta sha256 1ad3dc204a0bfc0a634c10df75fb479ec6f85fd2a62cb9757b6b024369a5b2db. Nessuna opzione e attuata. Non si rilega il ciclo. Non si citano le scansioni. Non si esegue il gate pre-campagna. Non si scrive prereview_request.json ne verify_request.json. Non si imposta pre_campaign_gate. qualifying_commit resta 65cdb6e3e085645609c669c5b3780321fde28ec3. L'HEAD di governed/ocor-dev-rem-0066-state-only-ci resta 63ec8cdbb195dd3be38639ff612351f787aa829f. Il lavoro che dipende dalla richiesta resta fermo. executable_now e vuoto. OCOR-DEV-0060, OCOR-DEV-0062, OCOR-DEV-0063 e OCOR-DEV-0064 restano sospesi e dopo OCOR-DEV-REM-0066. OCOR-DEV-REM-0060 non si avvia. REM-0061 resta BLOCKED_CYCLE5_MERIT_NO_GO_NO_CYCLE_6. Non si mergiano le pull request #722, #860 e #861. Il push di 60509de132db03f1302466b3322d57e4e9d0f520 resta fermo. Non si apre una richiesta nuova: non c'e un'opzione nuova e ammissibile assente dalle richieste precedenti. La prossima iterazione rilegge il preambolo. Se la sezione di accantonamento e ancora l'ultima e non c'e lavoro eseguibile indipendente, quella iterazione registra TERMINAL_BLOCKED e cita OCOR-DEV-REM-0066 fermo per l'accantonamento di OCOR-DEV-REM-0066-C1-SCAN-PROJECTION. Claim invariati.",
+  "previous_exact_next_action": "Q 1a958ea7d088d5c16b1a77b61c8cfa2330d1b3c3 sul branch governed/ocor-dev-rem-0066-fast-path non supera il gate pre-campagna. Lo scanner di supply chain 1.1.0, passo di ocor-supply-chain.yml, esce 1: un solo finding bloccante DYNAMIC_CODE_EXECUTION, severit\u00e0 HIGH, in reports/tests/test_classify_pull_request_ci_route.py alla riga 1999, la chiamata exec che costruisce la funzione orphan. Non indebolire lo scanner e non scrivere prereview_request.json. Non avviare la campagna. Correggere quel test senza exec e senza eval, poi nuovo RED/GREEN e nuovo Q, e riaprire i sottoproblemi 16, 17 e 18 su quel Q.",
   "previous_full_campaign": {
     "campaign_id": "aec75cd69010-1794649854",
     "counts": {
@@ -24440,6 +24444,213 @@
       "workflows_unchanged": true
     },
     "plan_path_admission_field": "active_iteration.rem0066_assigned_cycle2.plan_path_admission",
+    "pre_campaign_gate": {
+      "base_sha": "c85ebaed9b34176fb373737463c1adc517168bfc",
+      "branch": "governed/ocor-dev-rem-0066-fast-path",
+      "campaign": "NOT_EXECUTED",
+      "classifier_cli": {
+        "exit": 0,
+        "output_sha256": "6e76818e2890121831a44059bfb908708193e044b7e53710e2a2f6bdd661192b",
+        "reason": "outside_closed_list",
+        "route": "full"
+      },
+      "classifier_workflow": {
+        "exit": 0,
+        "github_output": "route=full",
+        "reason": "Il blob del classificatore non esiste su B, quindi il passo dei tre workflow resta su route=full."
+      },
+      "executor_note": "Il primo lanciatore spezzava gli scalari YAML ripiegati e passava lo script sullo stdin. Tredici esiti di quel lancio non sono prove. Il rilancio legge il run con PyYAML, scrive uno script dedicato e imposta GITHUB_PATH. Dodici di quei rilanci escono 0. Lo scanner resta 1.",
+      "head": "1a958ea7d088d5c16b1a77b61c8cfa2330d1b3c3",
+      "not_executed_reasons": {
+        "acquisition of campaign archives or cluster tools; the live stack belongs to sub-problem 20": 12,
+        "depends on GitHub Actions job results that do not exist locally": 5,
+        "hosted GitHub Actions cache": 14,
+        "hosted artifact transfer; this gate has no GitHub Actions artifact store": 14,
+        "hosted checkout; the local worktree is already at Q": 21,
+        "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)": 50,
+        "live backend campaign; PostgreSQL and the acceptance stack are not started in this gate": 1,
+        "mutates GitHub pull-request settings and needs a pull-request number and token": 1,
+        "reads campaign JUnit, coverage and checksum artefacts produced only by the full campaign (sub-problem 20)": 1,
+        "runtime suite or its aggregate; the campaign is sub-problem 20": 8,
+        "stack provision or teardown; this gate does not start or stop the live stack": 21
+      },
+      "preflight": {
+        "absent_at_Q": [
+          "reports/assurance/OCOR-DEV-REM-0066-RCCAD/OCOR-DEV-REM-0066.json",
+          "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/distinct/campaign_result.json",
+          "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/full/campaign_result.json",
+          "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/green.log",
+          "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/pre-campaign.log",
+          "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/red.log",
+          "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/self-check.log"
+        ],
+        "classifier_blob_at_base_exit": 128,
+        "decision_request_paths_in_B_Q": [
+          "scripts/validate_decision_request_format.py"
+        ],
+        "plan_extra_log_exit": {
+          "exit": 1,
+          "sha256": "62660875554260de8deacf5e82edfe1c57a192fb189db6fca976672734042e90"
+        },
+        "plan_seven_paths_exit": {
+          "exit": 0,
+          "sha256": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba"
+        },
+        "present_at_Q": [
+          "reports/assurance/OCOR-DEV-REM-0066-RCCAD/README.md"
+        ]
+      },
+      "prereview_request": "NOT_WRITTEN",
+      "rerun": [
+        {
+          "command_sha256": "e0cfa9364edaedbdef7a449c56542784674d845e5e8f526143bd528a1c177d75",
+          "duration_seconds": 0.065,
+          "exit": 0,
+          "file": "ocor-delivery-activation.yml",
+          "name": "Install and verify pinned ruff executable",
+          "output_sha256": "e9eab99541cad5585167a29838a0d4698dcaf0bb0e48fdf76a8d55b67f4ed496"
+        },
+        {
+          "command_sha256": "f7c189917a49b0d102d82158164c57cfe94b70bf5243f4c8490e429179286a25",
+          "duration_seconds": 0.666,
+          "exit": 0,
+          "file": "ocor-delivery-activation.yml",
+          "name": "Build pinned TypeScript SDK and oracle",
+          "output_sha256": "4e21ec49801e62a220ef60ef8bd83b3a4ec5df8376f51e2a9403a42e47733cef"
+        },
+        {
+          "command_sha256": "5437a04df3828f6b584e340d1c1cb0b438b1162aa642a4193ec0b5896bb70dfc",
+          "duration_seconds": 0.064,
+          "exit": 0,
+          "file": "ocor-delivery-activation.yml",
+          "name": "Reject immutable-path and task-ledger regressions",
+          "output_sha256": "75953c025fcd3815fa256c6bbfd98c027f30f021f8fdbad1cde653e06fc85a8a"
+        },
+        {
+          "command_sha256": "80f9ae1e635ea0f1d2341db689a91c743ebaa170ebd1c3090cf47bce4f7b8f23",
+          "duration_seconds": 0.315,
+          "exit": 0,
+          "file": "ocor-delivery-activation.yml",
+          "name": "Test repository protection and runner controls",
+          "output_sha256": "54e2a5130fbfab151f7c95e66a7e30d3f78a35a698f2ca1d5801a534a13f2115"
+        },
+        {
+          "command_sha256": "13559fbcee58a15e52625c7601b12e0ecd9b431f3cacebb93e2f056e5efc2d3d",
+          "duration_seconds": 0.566,
+          "exit": 0,
+          "file": "ocor-delivery-activation.yml",
+          "name": "Lint approved planning Markdown",
+          "output_sha256": "4d82581630f5e838ae5de08a793f09aa656ca817d89e6a89fd8e354e401017f0"
+        },
+        {
+          "command_sha256": "21bd93d445266917bc1536e4d93457d90bacd2d39fe881abf6849883a81ae4e8",
+          "duration_seconds": 1.97,
+          "exit": 0,
+          "file": "ocor-delivery-activation.yml",
+          "name": "Validate and render Mermaid DAG",
+          "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "command_sha256": "2e85b6d11fc0f53b4a8e55964cd074113b8ff813660a0db59bf0fb4ab07f793e",
+          "duration_seconds": 0.365,
+          "exit": 0,
+          "file": "ocor-poc-ci.yml",
+          "name": "Execute contract and schema tests",
+          "output_sha256": "1bfeb2f8fd5829af6bb4d4ff93b5edcf85498fa9038edc950bee145590f2273a"
+        },
+        {
+          "command_sha256": "7ddfedc7f0666a4bb57d920b37e0f9b4a586e431c97681ee37b78fdb01268e1c",
+          "duration_seconds": 0.215,
+          "exit": 0,
+          "file": "ocor-poc-ci.yml",
+          "name": "Execute runtime unit tests",
+          "output_sha256": "ea65c7d0dfcc1c0ad9af137bd2c08e6c0b20d558e81ca57551eb61e8d5e026e4"
+        },
+        {
+          "command_sha256": "8c7e22e28133e03533c10f44929bda2c3a122e97a054ee37b3ea8df40c025216",
+          "duration_seconds": 0.265,
+          "exit": 0,
+          "file": "ocor-poc-ci.yml",
+          "name": "Execute backend compatibility tests",
+          "output_sha256": "c8bfcded7cce3866e154a58c1729b2a227e5a100e24e05566dfa3b16c4cac5a8"
+        },
+        {
+          "command_sha256": "789753d182ddaa8b59d51f70519fe2b79b86f07d1629329c0362a75d1d4ebc58",
+          "duration_seconds": 0.114,
+          "exit": 0,
+          "file": "ocor-poc-ci.yml",
+          "name": "Validate governed-memory contract branches",
+          "output_sha256": "baaf234d6e1634b6a6f9429d7acf4375be15b4b5fbd1053b7e51c63a9f10fb71"
+        },
+        {
+          "command_sha256": "5d75b86e95427f27c0301180bd0ffffed1162f1e36e881be2c50d4a831ef7400",
+          "duration_seconds": 1.017,
+          "exit": 0,
+          "file": "ocor-rccad.yml",
+          "name": "Validate RCCAD manifest, state, evidence and fitness functions",
+          "output_sha256": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f"
+        },
+        {
+          "command_sha256": "b058971056ac7060339d15d521fe823726e97af1a9926fcd8d67e8660780a4c8",
+          "duration_seconds": 2.823,
+          "exit": 0,
+          "file": "ocor-rccad.yml",
+          "name": "Execute dynamic architecture fitness portfolio",
+          "output_sha256": "1e38a6dac816fcc915e0b616dd8c063967452a2d9f192a18e2a7f52d8befd889"
+        },
+        {
+          "command_sha256": "527f167d85381d488f1740128864de36671338ca43215b7096c391e32d561349",
+          "duration_seconds": 2.271,
+          "exit": 1,
+          "file": "ocor-supply-chain.yml",
+          "name": "Run pinned in-repository scanners",
+          "output_sha256": "b5f0f8e8c4ee54f5a091c78f6e7ed97bd3d98c1ba29698bdf4bbbfc4d6ae595b"
+        },
+        {
+          "command_sha256": "4b73ddcc92cfcfeb2fff3bb1baa5731251568cd4e0d62dfdf7d62c191bea26a0",
+          "duration_seconds": 0.365,
+          "exit": 0,
+          "file": "ocor-tooling-bootstrap.yml",
+          "name": "Run positive and negative tooling acceptance",
+          "output_sha256": "27e621d4d862e04cc463cc9cd6bb950b7318bcf5e2cdede6eb7afe1460466c0b"
+        }
+      ],
+      "runner": {
+        "duration_seconds": 394.54,
+        "exit": 0,
+        "output_sha256": "f1d75cdf928d43b362505eb51c93cd2569fe852c3a424b1d45de86714ef1b0a9"
+      },
+      "scanner": {
+        "blocking_findings": 1,
+        "exit": 1,
+        "findings": [
+          {
+            "line": 1999,
+            "path": "reports/tests/test_classify_pull_request_ci_route.py",
+            "rule_id": "DYNAMIC_CODE_EXECUTION",
+            "severity": "HIGH"
+          }
+        ],
+        "output_sha256": "b5f0f8e8c4ee54f5a091c78f6e7ed97bd3d98c1ba29698bdf4bbbfc4d6ae595b",
+        "scanner_version": "1.1.0",
+        "status": "FAIL"
+      },
+      "status": "FAIL",
+      "tools": {
+        "node": "v20.20.2",
+        "python": "3.12.11",
+        "ruff": "0.13.1",
+        "ruff_sha256": "b2576c0128fd8b2200a4b5b19eeb4c1f08f5bfdf67a178d8ed0425089ed7dcdb",
+        "typescript": "7.0.2",
+        "uv": "0.12.5"
+      },
+      "workflow_inventory": {
+        "files": 8,
+        "not_executed": 148,
+        "real_steps": 235,
+        "unique_executed_first_pass": 51
+      }
+    },
     "prior_cycle_apparatus": "CLOSED_WITHOUT_INTEGRATION \u2014 REM-0066-APPARATO-CHIUSO (2026-12-08). Il branch precedente \u00e8 archivio in sola lettura.",
     "rem0031_guard": {
       "byte_identical_to_donor": true,
@@ -30230,7 +30441,7 @@
     }
   },
   "unresolved_blockers": [],
-  "updated_at": "2026-12-09T09:18:05Z",
+  "updated_at": "2026-12-09T10:33:50Z",
   "verify_request_id": null,
   "worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path"
 }
