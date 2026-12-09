@@ -2022,12 +2022,280 @@
     ],
     "source_path": "/home/luca/.ocor-codex/rem0066/self-check-6f04dded52b1/gates.json"
   },
-  "status": "ORDINARY_RECORD_BEFORE_VERIFICATION",
+  "status": "SEALED",
   "task_id": "OCOR-DEV-REM-0066",
   "unit_id": "A",
   "verification_request": {
     "path": null,
     "reason": "Subproblem 25. This iteration does not write verify_request.json.",
     "status": "NOT_WRITTEN"
+  },
+  "historical_status_before_seal": "ORDINARY_RECORD_BEFORE_VERIFICATION",
+  "independent_verification": {
+    "base_sha": "c85ebaed9b34176fb373737463c1adc517168bfc",
+    "branch": "governed/ocor-dev-rem-0066-fast-path",
+    "candidate_json_sha256": "21538f6162183fb5ce970fd303cf3a64676e3b99f830a3299626fa2d808e2e4c",
+    "classification": "DECLARED_PO_EXCEPTION",
+    "classification_ref": "CICLO-REM-0066-ASTRA (2026-12-08) point 2",
+    "commands": [
+      {
+        "command": "env -i HOME USER LOGNAME LANG=C.UTF-8 bash --noprofile --norc; source /home/luca/.ocor-codex/verify-env/OCOR-DEV-REM-0066-d991b424d786-2/env.sh; python3 -I tools/toolcheck.py (sha256 contro infra/toolchain.lock.json e infra/qualification_tools.lock.json)",
+        "exit_code": 0,
+        "summary": "Ambiente standard VERIFIER-ENV-STANDARD: environment.json sha256 8d810e7140ee816a8f558a6baf0dc1c068f538d16e05963580a3ec8ecd29f611, preflight.json del loop sha256 06907718a8057bd732363e39dc6a68f9ff2489727f367a3cbce3d929bbc97ddc. Ricontrollati da me: docker 29.7.2, git 2.53.0, gh 2.99.0, node 20.20.2, python 3.12.11, ruff 0.13.1, tsc 7.0.2, uv 0.12.5, helm 3.14.4, kind 0.29.0, kubectl 1.33.1: tutti gli sha256 uguali ai lock. Host: Intel Core Ultra 9 275HX, 24 thread, RAM 64199672 kB. Shell pulite per ogni comando; variabili esportate: solo PATH e OCOR_VERIFIER_WORKTREE di env.sh (piu PYTHONDONTWRITEBYTECODE per i pytest); .ocor/bootstrap.env mai caricato; nessuno strumento dell'implementatore eseguito."
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python scripts/preflight_environment.py --require-ready",
+        "exit_code": 0,
+        "summary": "PASS, docker READY, errors []; stdout sha256 98d00749b0529f826d36ff64fd40b1c435aa8ad355f281d3e8ed219c336782b8."
+      },
+      {
+        "command": "python3 -I ratelimit.py (token anonimo auth.docker.io + HEAD registry-1.docker.io/v2/ratelimitpreview/test/manifests/latest)",
+        "exit_code": 0,
+        "summary": "PULL-BUDGET-CORSIE-SOGLIE: 2026-12-09T21:19:18Z ratelimit-remaining 100;w=3600 (soglia 95 per la campagna completa), attesa 0 s, nessun login."
+      },
+      {
+        "command": "docker image inspect ocor/jena-fuseki:6.2.0 --format '{{.Id}}' (prima della campagna e dopo la campagna)",
+        "exit_code": 0,
+        "summary": "FUSEKI-ETICHETTA-CI: prima della campagna sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1; dopo la campagna (2026-12-09T21:52:08Z) lo stesso id; ocor/jena-fuseki:preserve-f5a11814 invariata. Il provisioning e avvenuto solo nei dockerd privati delle corsie; nessun docker tag eseguito."
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python scripts/acquire_fuseki_archive.py --execute --timeout 600",
+        "exit_code": 0,
+        "summary": "Cache MISS, fonte https://github.com/nepryoon/ocor/releases/download/mirror-apache-jena-fuseki-6.2.0/apache-jena-fuseki-6.2.0.tar.gz (copia governata), SHA-512 ba65f586...a132 verificato e uguale al lock infra/services.lock.json; nessun mirror di terze parti. Archivio poi copiato dalle corsie (bootstrap: cache HIT). Rimosso dal worktree a fine verifica."
+      },
+      {
+        "command": "python3 scripts/run_local_lane_campaign.py --execute /tmp/ocor-verify-OCOR-DEV-REM-0066-d991b424d786-2/campaign/full --expected-head d991b424d786425a40208f5832c8073f468b2762 --tool-bin /home/luca/.ocor-codex/verify-env/OCOR-DEV-REM-0066-d991b424d786-2/bin",
+        "exit_code": 0,
+        "summary": "Suite completa ocor-runtime/tests sull'HEAD esatto con l'orchestratore versionato: PASS, FOUR_LANE (MemAvailable 56139132 kB >= soglia 25681,2 MiB), 4 corsie, 5826 test, 0 failure, 0 error, 0 skip; unione JUnit esatta (missing/duplicated/unexpected vuoti); collected_sha256 f382c46e... e partition_sha256 da2d8a2a... identici a quelli del campaign_result depositato; corsie 589,5/1429,2/1631,6/1237,3 s; durata totale 1889,431 s: margine 3510,569 s sul tetto di 5400 s e 1710,569 s sotto la soglia PO di 3600 s; teardown PASS in 4 corsie; residuo host vuoto. Bootstrap CI in ogni corsia: status PASS, fuseki_max_heap_bytes 1073741824, 'control-plane SVID' exit 0. Alimentazione MAINS all'inizio (21:20:09Z, BAT0 Full 97%) e alla fine (21:51:38Z). campaign_result.json sha256 d58c4a20180b5948b2b48ed5cb410ca9ab23e914890e01249081c8842a3a8029. Mio conteggio indipendente del JUnit: 5826 casi unici, nessun failure/error/skipped; test_ocor_dev_0048 261 casi e test_ocor_dev_0049 567 casi, zero skip (controllo compensativo CI-0048-REAL-BACKEND)."
+      },
+      {
+        "command": "sha256sum -c inputs/normative/SHA256SUMS",
+        "exit_code": 0,
+        "summary": "Tutti OK; inputs/ intatto (anche git diff --exit-code B V -- inputs/ exit 0)."
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python scripts/verify.py --json",
+        "exit_code": 0,
+        "summary": "PASS; stdout sha256 61736e49... uguale al raw dichiarato."
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python scripts/validate_ocor_development_plan.py --authorized-extension --base-ref c85ebaed9b34176fb373737463c1adc517168bfc",
+        "exit_code": 0,
+        "summary": "PASS, stdout sha256 c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba (uguale alla richiesta). Il diff del validatore aggiunge solo i 13 percorsi nuovi del perimetro chiuso; i due file di piano coincidono con la riscrittura del validatore (albero pulito dopo l'esecuzione)."
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python scripts/validate_ocor_change_scope.py --base c85ebaed9b34176fb373737463c1adc517168bfc --head d991b424d786425a40208f5832c8073f468b2762 --branch governed/ocor-dev-rem-0066-fast-path",
+        "exit_code": 0,
+        "summary": "PASS, stdout sha256 999a1d703cd975eb808149a6e9bd99cf1fe48f4ed5247a1dc631cea56237951c (uguale alla richiesta). 23 percorsi, tutti nell'elenco chiuso del punto 3 di SCOMPOSIZIONE-REM-0066; nessuna modifica a validate_evidence_input_drift.py, validate_current_evidence_head.py o ai loro test; nessun record sigillato toccato."
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python scripts/validate_test_reverse_traceability.py",
+        "exit_code": 0,
+        "summary": "PASS, findings []. Lo stdout contiene il percorso assoluto dell'indice, quindi il suo hash differisce da quello della richiesta per il solo percorso del worktree. Indice: una sola voce nuova per test_classify_pull_request_ci_route.py (BR-003 via subject_task OCOR-DEV-0003), come REM-0066-ROUTE-TEST-TRACEABILITY."
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python scripts/validate_evidence_input_drift.py --root .  (e senza --root)",
+        "exit_code": 0,
+        "summary": "PASS: 75 task, 627 input, 0 drift; stdout sha256 7fc6dc3f... uguale alla richiesta."
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python scripts/validate_current_evidence_head.py --root .",
+        "exit_code": 0,
+        "summary": "PASS, 75 teste validate, 0 finding; stdout sha256 f98ea14038c1062a2f7f8dc9c6d1d53fdc73008f989f0ea6d015e48f1bdfe5e7 (uguale alla richiesta)."
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python scripts/check_execution_commit_inputs.py --root . --execution-commit 6f04dded52b144b969fa160016e9ba4b8eaa86a3 --record reports/assurance/OCOR-DEV-REM-0066-RCCAD/OCOR-DEV-REM-0066.json",
+        "exit_code": 0,
+        "summary": "PASS, 18 input, 0 finding; stdout sha256 711c453a7db3bdd13d60b39295a8a0a068e455846d396b1eeffd472f9848487f (uguale alla richiesta). Ricontrollati anche io i 19 valori di inputs del record (18 file + inputs_tree) a Q e a V: 0 differenze; uv.lock, package-lock.json e SHA256SUMS uguali ai lock del record."
+      },
+      {
+        "command": "git merge-base --is-ancestor 6f04dded52b144b969fa160016e9ba4b8eaa86a3 d991b424d786425a40208f5832c8073f468b2762; git diff --name-status 6f04dded52b144b969fa160016e9ba4b8eaa86a3 d991b424d786425a40208f5832c8073f468b2762",
+        "exit_code": 0,
+        "summary": "Q antenato di V; Q..V aggiunge solo il record e i sei raw del contratto (7 file sotto reports/assurance/OCOR-DEV-REM-0066-RCCAD/). Gli 8 file di evidenza della richiesta hanno gli sha256 dichiarati."
+      },
+      {
+        "command": "ruff check .",
+        "exit_code": 0,
+        "summary": "All checks passed (ruff 0.13.1 dal lock)."
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python -m mypy",
+        "exit_code": 0,
+        "summary": "Success: no issues found in 157 source files."
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python scripts/validate_rccad.py --base-ref c85ebaed9b34176fb373737463c1adc517168bfc",
+        "exit_code": 0,
+        "summary": "PASS; stdout sha256 0043e5c7... uguale al raw dichiarato."
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python scripts/validate_language_policy.py",
+        "exit_code": 0,
+        "summary": "PASS."
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python scripts/validate_runtime_evidence.py --task {OCOR-DEV-0005,0049,0050,0072,0082} --non-skipped --manifest <manifest dei gate locali>",
+        "exit_code": 0,
+        "summary": "Cinque esecuzioni, tutte exit 0, stdout uguali ai raw dichiarati. La forma senza --task esce 2 (usage: --task and --manifest are required), quindi il controllo --non-skipped e stato eseguito per task, come nei gate locali di state sync."
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python scripts/validate_decision_request_format.py --base c85ebaed9b34176fb373737463c1adc517168bfc --head d991b424d786425a40208f5832c8073f468b2762",
+        "exit_code": 0,
+        "summary": "ok true, nessuna decision request selezionata (selezione vuota = successo, come prescritto)."
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python -m pytest reports/tests/test_classify_pull_request_ci_route.py -q -rfEsx",
+        "exit_code": 0,
+        "summary": "987 passed, 0 skipped, 0 failed in 85 s (JUnit: tests 987, failures 0, errors 0, skipped 0)."
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python -m pytest reports/tests/test_kind_teardown_observation.py reports/tests/test_rem0031_consumer_registry_scope.py reports/tests/test_fuseki_archive_acquisition.py -m 'not requires_live_stack'",
+        "exit_code": 0,
+        "summary": "143 passed, 572 subtests passed; la selezione requires_live_stack su questi tre moduli e vuota. Il guard REM-0031 della base fallisce su main (3 failed, verificato su albero esportato di B): il congelamento adottato realizza l'opzione 1 di REM-0066-STATE-ONLY-REM0031-GUARD-MODULE-LEVEL con BASE 60afecfb, pin vivo a0fb4e77..., costante storica non asserita e i tre digest 6fbd9981/cb88d870/361dd3a4."
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python -m pytest <7 moduli del passo guard dell'aggregato validation-closure> (dopo npm ci && npm run build dell'SDK TypeScript come nei workflow)",
+        "exit_code": 0,
+        "summary": "648 passed, 525 subtests, 0 skip. Primo tentativo senza SDK compilato nel worktree: 1 failed (tsc) e 1 skipped (TEST-INFRA-004) per causa d'ambiente, non del codice; ripetuto dopo la build della procedura CI. Normalizzazione REM-0066 del guard: esatta per conteggi e offset, baseline 82b71d0 invariata (i tre workflow della base coincidono con 82b71d0), casi negativi presenti; l'unica asserzione cambiata in test_integrated_0049 e quella autorizzata da REM-0066-GUARD-ADMISSION opzione 1."
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python -m pytest reports/tests -m 'not requires_live_stack' --ignore=<5 programmi import-exit> -q",
+        "exit_code": 0,
+        "summary": "Selezione non-stack del percorso rapido sull'HEAD: 2226 passed, 3 deselected, 0 skipped, 0 failed in 623 s; partizione 3 live (test_rem0032_relay_probe.py) + 2226 = 2229 raccolti, disgiunte e complete. git status vuoto prima e dopo."
+      },
+      {
+        "command": "tools/red_repro.sh (git archive dei commit RED/GREEN in /tmp, pytest con il venv del worktree)",
+        "exit_code": 0,
+        "summary": "Impronte RED riprodotte e uguali al record: 77b44a42 1 failed [('exec', 2012)] e GREEN 6f04dded 1 passed; ec9cf4c9 9 failed/926 passed; f408f8cc 182/647; 159c742d 93/829; ba63501d 12 failed; 58c8c663 9 failed; 23d43f53 15 failed (asserzioni di comportamento, non AttributeError); 9536743c 1 failed sul test cache Fuseki e GREEN dfc4f7b5 68 passed. Campione di 10 run; non riprodotti i RED dei sottoproblemi 6-7 e del marker live."
+      },
+      {
+        "command": "python3 -I tools/probe_classifier.py (16 diff di classificazione assenti dai test dell'unita, repository git reali)",
+        "exit_code": 0,
+        "summary": "full come atteso: separatore confondibile U+2215 nella directory, variante di maiuscole della directory, stato + .gitattributes, nome con spazio finale, due richieste (modifica+aggiunta), cancellazione e riscrittura di un file di stato, head antenato della base (empty_diff). state_only come ammesso dal punto 2: Latin-1 senza NUL, CRLF, nome con LF, richiesta di soli spazi, codice aggiunto e poi annullato nella storia, base passata come id di tag annotato. Osservazioni: un file di stato o una richiesta vuoti (0 byte) danno state_only (ammesso dal punto 2; la parola 'nonempty' della riga 11 del contratto e ambigua); NUL oltre i primi 8000 byte -> state_only (VF-004)."
+      },
+      {
+        "command": "python3 tools/step_probe.py (corpo YAML decodificato del passo 'Classify pull request CI route', bash reale)",
+        "exit_code": 0,
+        "summary": "I tre corpi sono identici e uguali byte per byte al blocco Option 2 del contratto (sha256 826b9d5b...) e realizzano l'opzione 2 di OCOR-DEV-REM-0066-WORKFLOW-PREPARATION (file della richiesta con lo sha256 citato). Solo riga esatta + exit 0 -> route=state_only; exit 3, CRLF, due righe, NUL finale, risposta full, SHA maiuscolo, classificatore assente alla base, figlio che scrive GITHUB_OUTPUT -> route=full una sola volta; sink non scrivibile -> passo fallito."
+      },
+      {
+        "command": "python3 -I tools/format_diff.py (4296 file generati: 3000 casuali con seed 20261209 + prodotto titolo x opzione x fine riga x fence)",
+        "exit_code": 0,
+        "summary": "validate_decision_request_format.py contro LC_ALL=C grep -cE e un mio modello indipendente del punto 5: 0 discordanze di conteggio o di esito, 0 discordanze sulle righe contate (offset uguali a grep -b). Osservazione: etichette con zero iniziale (01., A01.) sono accettate come 1 (lettura numerica del punto 5)."
+      },
+      {
+        "command": "python3 tools/pin_inventory.py (inventario indipendente dei pin su reports/evidence, selezione per supersedes e created_at)",
+        "exit_code": 0,
+        "summary": "442 record, 83 teste, 75 completed; 13 pin in 7 teste, tutte fuori da completed_evidence_tasks (REM-0018, REM-0022, REM-0023, REM-0036, REM-0037, REM-0038, REM-0053): identico alla tabella del contratto; nessuna riqualifica dovuta. B..origin/main 6f090036 cambia solo i quattro file di stato; i 10 file esistenti toccati sono identici fra B e origin/main."
+      },
+      {
+        "command": "gh pr view 918/920 --repo nepryoon/ocor; gh api actions/runs e jobs; gh api run logs 48349866973",
+        "exit_code": 0,
+        "summary": "Prove di percorso reali: PR #918 (solo ITERATION_LOG.md, base T 09bb9495 = Q + un commit di 4 righe di trigger/guard) route state_only: classify-ci-route success, parti skipped, rccad-methodology/delivery-activation/validation-closure success (12,5/14,5/14,9 min); nel log dell'aggregatore il runner esegue i gate, il formato ok true, pytest 2226 passed 3 deselected, referto schema TOTAL 98 PASS 97 FAIL 1. PR #920 (codice) route full: tutte le parti e gli aggregatori success (circa 37-45 min). Entrambe CLOSED senza merge; T e i figli non sono antenati di V. conditional-infrastructure-0049 e saltato nel percorso rapido ma non e fra i 13 check obbligatori del ruleset 23412233. Il runner completo non e stato eseguito localmente end-to-end per non riscrivere i cinque JSON tracciati nel worktree; tutti i suoi comandi sono stati rieseguiti da me."
+      },
+      {
+        "command": "python3 -I (sonde di _event_shas di scripts/run_state_only_ci_path.py)",
+        "exit_code": 0,
+        "summary": "Evento valido accettato; surrogato isolato nello SHA, byte non UTF-8, SHA maiuscolo, SHA con LF, SHA intero, JSON non oggetto e file vuoto rifiutati (None); surrogato in un campo non letto ignorato; branch 'main' rifiutato."
+      },
+      {
+        "command": "docker ps -a; docker volume ls; docker network ls; git status --porcelain",
+        "exit_code": 0,
+        "summary": "Nessun container, 7 volumi e reti bridge/host/kind/none come prima della verifica; nessun residuo delle corsie. Worktree pulito all'HEAD esatto; rimossi a fine lavoro .ocor/cache e node_modules/dist dell'SDK creati da me (percorsi ignorati)."
+      }
+    ],
+    "findings": [
+      {
+        "blocking": false,
+        "evidence": "Il contratto (reports/assurance/OCOR-DEV-REM-0066-RCCAD/README.md:102) chiede che il record contenga il 'differential self-check'; SELF-CHECK-CHECKLIST (2026-11-08) punto 3 vuole la tabella dell'autocontrollo nel record dell'unita; SCOMPOSIZIONE-REM-0066 punto 7 elenca l'autocontrollo con i test differenziali di SELF-CHECK-ORACOLO fra l'evidenza ordinaria di A. Nel record la chiave self_check contiene solo deposited_log, deposited_log_is, exit_codes, gates (i 17 gate locali) e source_path; nel record non compaiono 'oracle' ne 'differential' ne una riga per percorso. La tabella di 48 righe (file, funzione, oracolo, test, esito) esiste solo nello stato di origin/main 6f0900364a46 (reports/development/EXECUTION_STATE.json, active_iteration.rem0066_assigned_cycle2.self_check.rows), che non e evidenza. Riproduzione: python3 -c \"import json;print(list(json.load(open('reports/assurance/OCOR-DEV-REM-0066-RCCAD/OCOR-DEV-REM-0066.json'))['self_check']))\". Il merito e verificato da me: confronto differenziale del validatore con grep su 4296 file (0 discordanze) e test di proprieta del classificatore verdi.",
+        "id": "VF-001",
+        "path": "reports/assurance/OCOR-DEV-REM-0066-RCCAD/OCOR-DEV-REM-0066.json:1787",
+        "required_fix": "In un commit di sola evidenza, aggiungere al record la tabella dell'autocontrollo di A (una riga per ogni percorso dei tre script, del passo dei workflow e dei guard, con oracolo, test raccolto, numero di casi ed esito, come da SELF-CHECK-ORACOLO punto 3), senza cambiare codice ne test.",
+        "severity": "medium"
+      },
+      {
+        "blocking": false,
+        "evidence": "Il campo environment del record riporta node v22.23.5 (riga 389), uv 0.13.5 (riga 394) e come typescript la stringa \"(node:3584143) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\" (riga 393). infra/toolchain.lock.json fissa node 20.20.2, uv 0.12.5 e typescript 7.0.2; lo stesso record (pre_campaign_gate.tools) e il raw artefacts/pre-campaign.log (versions) riportano node v20.20.2, uv 0.12.5, typescript 7.0.2, e le corsie della campagna montano gli strumenti bloccati. Il campo descrive quindi la shell del deposito con strumenti fuori lock e contiene un testo d'avviso al posto della versione: il controllo obbligatorio 4 ('i campi commit ed environment sono corretti') non e soddisfatto per environment. Non bloccante perche gli strumenti effettivi delle esecuzioni qualificanti sono registrati correttamente altrove nel record e la mia riesecuzione con gli strumenti del lock riproduce i risultati.",
+        "id": "VF-002",
+        "path": "reports/assurance/OCOR-DEV-REM-0066-RCCAD/OCOR-DEV-REM-0066.json:387",
+        "required_fix": "In un commit di sola evidenza, riscrivere environment con le versioni realmente usate per RED/GREEN, gate pre-campagna e campagne (python 3.12.11, node 20.20.2, uv 0.12.5, ruff 0.13.1, typescript 7.0.2) oppure dichiarare esplicitamente a quale passo si riferisce, e togliere la stringa d'avviso.",
+        "severity": "medium"
+      },
+      {
+        "blocking": false,
+        "evidence": "In files_copied_from_donor (e in copied_files della richiesta) current_git_blob del classificatore e 3ac57378ce86231a121f29480c95ff5888d6cf8a (blob a 31c1be0c) e quello del validatore del formato e 07d761a8e0d4cf27221001a9910aaf871829cf00 (riga 423, blob a e7831193); a Q e a V i blob sono 3c127bf7830c10a4e9f09eea36dc150594c40702 e 4f290d6e710e45bda20c10838fc92d5cc007ff59, perche 1a958ea7 (sottoproblema 16) ha cambiato _git_bytes in entrambi e _prescribed_count nel validatore. Il testo scope (righe 414 e 426) dice ancora 'Local duplicate-destination check added during subproblem 7' e 'The byte checker remains the subproblem 8 original'. Riproduzione: git rev-parse d991b424d786425a40208f5832c8073f468b2762:scripts/classify_pull_request_ci_route.py e :scripts/validate_decision_request_format.py. Gli sha256 di inputs del record sono invece corretti.",
+        "id": "VF-003",
+        "path": "reports/assurance/OCOR-DEV-REM-0066-RCCAD/OCOR-DEV-REM-0066.json:411",
+        "required_fix": "Aggiornare le due voci (current_git_blob e scope che citi le modifiche del sottoproblema 16) nel record; nelle prossime richieste riportare i blob dell'HEAD verificato.",
+        "severity": "low"
+      },
+      {
+        "blocking": false,
+        "evidence": "Il classificatore considera binario solo cio che git diff --numstat marca con '-' (euristica di Git sui primi 8000 byte). Sonda riproducibile: in un repository con le quattro voci di stato, aggiungere reports/development/decision_requests/NEW.md con i byte '## Opzioni\\n1. **x**\\n' + 9000 x 'a' + '\\x00\\n' e classificare base..head: route state_only, reason single_decision_request, mentre lo stesso file contiene un NUL e GNU grep lo tratta come dato binario. CI-STATO-RAPIDA (2026-11-14) punto 2 manda alla CI completa 'un file binario'. Impatto minimo: il codice sotto test resta quello di main e il validatore del formato legge comunque il file.",
+        "id": "VF-004",
+        "path": "scripts/classify_pull_request_ci_route.py:298",
+        "required_fix": "Trattare come binario ogni blob A/M che contiene un byte NUL (lettura del blob di testa con git cat-file e controllo del NUL) con il relativo test negativo, oppure far registrare da una decisione del PO che 'file binario' significa la classificazione numstat di Git.",
+        "severity": "low"
+      }
+    ],
+    "findings_disposition": "GO_FOR_EVIDENCE_SEAL with four non-blocking findings, VF-001, VF-002, VF-003 and VF-004. No blocking finding is open. The seal does not apply the required_fix of those findings: VF-001, VF-002 and VF-003 would rewrite verified fields of this record, and VF-004 would change scripts/classify_pull_request_ci_route.py or require a Product Owner decision. The qualified code, tests, contract, inputs and raw logs stay the bytes of d991b424d786425a40208f5832c8073f468b2762. verification_request inside that commit stays NOT_WRITTEN; the request OCOR-DEV-REM-0066-d991b424d786-2 was written outside the candidate and is recorded here. VF-004 remains a registered residual, not a pass: a blob that contains a NUL only after the first 8000 bytes can still be classified state_only by Git numstat. G15 stays NOT_EXECUTED and is not a pass.",
+    "head_sha": "d991b424d786425a40208f5832c8073f468b2762",
+    "implementers": [
+      "Grok Build grok-4.7 effort xhigh (xAI), reserve implementer of cycle-2 subproblems 8-25 and seal implementer of this integration",
+      "Codex gpt-6.2-astra effort ultra (OpenAI), assigned implementer of cycle-2 subproblems 1-7 and analyst of this cycle",
+      "Claude Code claude-fable-5-2 (Anthropic), earlier assigned-cycle implementation and copied donor files"
+    ],
+    "metadata_merge": {
+      "commit": "452ed590e8e2381b19325fb4999941d262c7b135",
+      "diff_against_qualified_head": [
+        "reports/development/EXECUTION_STATE.json",
+        "reports/development/ITERATION_LOG.md",
+        "reports/development/MODEL_HANDOFF.json",
+        "reports/development/TERMINAL_BLOCKED_REPORT.json"
+      ],
+      "origin_main": "6f0900364a4607569198e0544e4e999d9342a36a",
+      "qualified_head": "d991b424d786425a40208f5832c8073f468b2762"
+    },
+    "not_executed": [
+      "G15 - scripts/validate_alignment_invariants.py: assente sull'HEAD d991b424 e su origin/main 6f0900364a46 (anche il pre-verify gate lo riporta NOT_EXECUTED); non eseguibile e non considerato superato. Non e fra i controlli obbligatori 1-8.",
+      "FUSEKI-ETICHETTA-CI (2026-11-21) punto 1, lettura 'dopo il provisioning': non presa nell'istante del provisioning, avvenuto soltanto nei dockerd privati delle quattro corsie (il daemon host non e stato provisionato); letture host prima della campagna e dopo la campagna identiche (sha256:f5a11814...). Osservazione d'ambiente, non un controllo obbligatorio 1-8.",
+      "Gate locale /home/luca/.ocor-codex/rem-0063/cycle13-review-fix-20261120/registry-check.py di state_sync_local_gates: script fuori dal repository, trattato come dato secondo VERIFIER-ENV-CLEAN-SHELL (2026-10-24) punto 5; il percorso rapido lo esclude per contratto. Non e fra i controlli obbligatori 1-8."
+    ],
+    "observations": [
+      "Verdict OCOR-DEV-REM-0066-d991b424d786-2 is GO_FOR_EVIDENCE_SEAL. The verifier is Claude Code, claude-opus-5-5, effort max (Anthropic), in a separate process and the standard verifier environment. The implementer did not start the verifier.",
+      "Independence exception declared by the Product Owner in CICLO-REM-0066-ASTRA (2026-12-08) point 2: Anthropic, OpenAI and xAI have all implemented the unit, and the assigned verifier is a different Anthropic model from the one that wrote code.",
+      "Preventive reviewer: Cursor grok-4.7-xhigh (xAI), the same provider as the reserve implementer. The cycle analysis and the preventive-review text are not inputs of this seal.",
+      "The merge of origin/main into the candidate changes only the four state files listed in metadata_merge. Code, tests, workflows, locks, the contract and the raw logs are byte-identical to the qualified head.",
+      "Claims stay E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC NO-GO, Production NO-GO."
+    ],
+    "repair_cycle": 2,
+    "request_id": "OCOR-DEV-REM-0066-d991b424d786-2",
+    "review_type": "REMEDIATION",
+    "seal_implementer": {
+      "effort": "xhigh",
+      "model": "grok-4.7",
+      "process": "Grok Build",
+      "role": "Loop implementer of the integration iteration. The iteration instruction assigns this implementer. The code commits of cycle 2 remain those of Codex, Claude Code and the earlier Grok Build reserve iterations.",
+      "vendor": "xAI"
+    },
+    "status": "GO_FOR_EVIDENCE_SEAL",
+    "verdict_created_at": "2026-12-09T21:58:29Z",
+    "verdict_file_sha256": "0244186eae03b6c3caf99c2ef134b3b418a77827036f759a22e6b53df5e1933b",
+    "verdict_head_sha": "d991b424d786425a40208f5832c8073f468b2762",
+    "verdict_request_id": "OCOR-DEV-REM-0066-d991b424d786-2",
+    "verdict_status": "GO_FOR_EVIDENCE_SEAL",
+    "verifier": {
+      "independence_limits": "Verifier: Claude Code, modello claude-opus-5-5, effort max (Anthropic), processo e contesto separati. Anthropic e fra gli implementatori dell'unita: Claude Code claude-fable-5-2 (Anthropic) ha implementato i cicli precedenti, e i file di A copiati dal donatore f8147f1ae584 comprendono codice scritto da quel modello; una nota di memoria della postazione registra sessioni Claude Code come implementatori del ciclo 1 sul branch precedente. Eccezione dichiarata dal PO: CICLO-REM-0066-ASTRA (2026-12-08) punto 2, SCOMPOSIZIONE-REM-0066 (2026-12-08) e verifier_override (VERIFIER-ASSIGNMENT-PREFLIGHT); verificato con lo stesso rigore, codice di Claude Code compreso. Implementatori dal GO precedente con fornitore: Grok Build grok-4.7 effort xhigh (xAI), implementatore di riserva dei sottoproblemi 8-25 del ciclo 2; Codex gpt-6.2-astra effort ultra (OpenAI), sottoproblemi 1-7 del ciclo 2 e analista; Claude Code claude-fable-5-2 (Anthropic). Fonti: richiesta, record, .impl_actual e loop.log; i commit del branch non hanno trailer d'agente. Nessun commit del ciclo risulta di un implementatore fuori dalla catena Codex/Grok Build. Revisore preventivo: Cursor grok-4.7-xhigh (xAI), stesso fornitore della riserva; il suo esito, l'analisi del ciclo e le cartelle analisi, prereviews e prereview-env non sono stati letti. I testi di SCOMPOSIZIONE-REM-0066, CICLO-REM-0066-ASTRA, REM-0066-APPARATO-CHIUSO, IMPLEMENTATORE-DI-RISERVA, CATENE-DI-RISERVA, DECISIONI-CATENA-DI-RISERVA, REM-0066-AMMISSIONE-SCAN e REM-0066-RITORNO-AL-PROGETTO sono stati preparati da Claude (Anthropic); REM-0066-GUARD-ADMISSION, le tre decisioni sul guard REM-0031 e OCOR-DEV-REM-0066-QUALIFYING-PROTOCOL sono state decise per conto del PO da claude-fable-5-2 (Anthropic); OCOR-DEV-REM-0066-WORKFLOW-PREPARATION e OCOR-DEV-REM-0066-ROUTE-ANSWER-CHECK da gpt-6.2-astra. Nessuna decisione applicata dall'unita risulta presa da claude-opus-5-5.",
+      "model": "claude-opus-5-5",
+      "process": "Claude Code (Anthropic), effort max, sessione non interattiva in contesto pulito, ambiente standard del verifier preparato dal loop (environment.json sha256 8d810e7140ee816a8f558a6baf0dc1c068f538d16e05963580a3ec8ecd29f611)"
+    },
+    "verifier_configuration": {
+      "effort": "max",
+      "independence_limits": "Verifier: Claude Code, modello claude-opus-5-5, effort max (Anthropic), processo e contesto separati. Anthropic e fra gli implementatori dell'unita: Claude Code claude-fable-5-2 (Anthropic) ha implementato i cicli precedenti, e i file di A copiati dal donatore f8147f1ae584 comprendono codice scritto da quel modello; una nota di memoria della postazione registra sessioni Claude Code come implementatori del ciclo 1 sul branch precedente. Eccezione dichiarata dal PO: CICLO-REM-0066-ASTRA (2026-12-08) punto 2, SCOMPOSIZIONE-REM-0066 (2026-12-08) e verifier_override (VERIFIER-ASSIGNMENT-PREFLIGHT); verificato con lo stesso rigore, codice di Claude Code compreso. Implementatori dal GO precedente con fornitore: Grok Build grok-4.7 effort xhigh (xAI), implementatore di riserva dei sottoproblemi 8-25 del ciclo 2; Codex gpt-6.2-astra effort ultra (OpenAI), sottoproblemi 1-7 del ciclo 2 e analista; Claude Code claude-fable-5-2 (Anthropic). Fonti: richiesta, record, .impl_actual e loop.log; i commit del branch non hanno trailer d'agente. Nessun commit del ciclo risulta di un implementatore fuori dalla catena Codex/Grok Build. Revisore preventivo: Cursor grok-4.7-xhigh (xAI), stesso fornitore della riserva; il suo esito, l'analisi del ciclo e le cartelle analisi, prereviews e prereview-env non sono stati letti. I testi di SCOMPOSIZIONE-REM-0066, CICLO-REM-0066-ASTRA, REM-0066-APPARATO-CHIUSO, IMPLEMENTATORE-DI-RISERVA, CATENE-DI-RISERVA, DECISIONI-CATENA-DI-RISERVA, REM-0066-AMMISSIONE-SCAN e REM-0066-RITORNO-AL-PROGETTO sono stati preparati da Claude (Anthropic); REM-0066-GUARD-ADMISSION, le tre decisioni sul guard REM-0031 e OCOR-DEV-REM-0066-QUALIFYING-PROTOCOL sono state decise per conto del PO da claude-fable-5-2 (Anthropic); OCOR-DEV-REM-0066-WORKFLOW-PREPARATION e OCOR-DEV-REM-0066-ROUTE-ANSWER-CHECK da gpt-6.2-astra. Nessuna decisione applicata dall'unita risulta presa da claude-opus-5-5.",
+      "model": "claude-opus-5-5",
+      "process": "Claude Code (Anthropic), effort max, sessione non interattiva in contesto pulito, ambiente standard del verifier preparato dal loop (environment.json sha256 8d810e7140ee816a8f558a6baf0dc1c068f538d16e05963580a3ec8ecd29f611)",
+      "started_by_implementer": false,
+      "vendor": "Anthropic"
+    }
   }
 }
