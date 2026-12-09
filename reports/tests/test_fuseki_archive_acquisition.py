@@ -1,6 +1,7 @@
 """Positive and fail-closed acquisition checks under the PO archive decision."""
 from __future__ import annotations
 
+import copy
 import hashlib
 import io
 import json
@@ -172,33 +173,150 @@ def test_verified_copy_is_rechecked_and_context_is_removed(tmp_path, monkeypatch
             pytest.fail('tampered archive consumed')
 
 
-def test_ci_cache_actions_are_exact_key_pinned_in_every_stack_job():
+ROUTE_WORKFLOWS = (
+    'ocor-rccad.yml',
+    'ocor-delivery-activation.yml',
+    'ocor-validation-closure.yml',
+)
+PROVISION_STEP = 'Provision the full pinned disposable stack'
+CACHE_PIN = '0057852bfaa89a56745cba8c7296529d2fc39830'
+CACHE_RESTORE = 'actions/cache/restore@' + CACHE_PIN
+CACHE_SAVE = 'actions/cache/save@' + CACHE_PIN
+CACHE_WITH = {
+    'key': '${{ steps.fuseki-key.outputs.key }}',
+    'path': '${{ steps.fuseki-key.outputs.path }}',
+}
+PROVISIONING_JOBS = {
+    'rccad-methodology-part', 'rccad-methodology',
+    'delivery-activation-part', 'delivery-activation',
+    'validation-closure-part', 'validation-closure',
+    'conditional-infrastructure-0049-part',
+}
+
+
+def load_route_workflows(root):
     import yaml
-    repo = Path(__file__).resolve().parents[2]
-    jobs = {}
-    for name in ('ocor-rccad.yml', 'ocor-delivery-activation.yml', 'ocor-validation-closure.yml'):
-        workflow = yaml.safe_load((repo / '.github/workflows' / name).read_text())
-        jobs.update(workflow['jobs'])
-    # Every job that provisions the stack: each parallel part and each aggregator that still runs gates on the stack.
-    provisioning_jobs = {name for name, job in jobs.items()
-                         if any(s.get('name') == 'Provision the full pinned disposable stack' for s in job['steps'])}
-    assert provisioning_jobs == {
-        'rccad-methodology-part', 'rccad-methodology', 'delivery-activation-part', 'delivery-activation',
-        'validation-closure-part', 'validation-closure', 'conditional-infrastructure-0049-part'}
-    # The 0049 aggregator only verifies the parts' union and never provisions or restores a stack.
-    assert set(jobs) - provisioning_jobs == {'conditional-infrastructure-0049'}
-    assert not any('cache' in s.get('uses', '') for s in jobs['conditional-infrastructure-0049']['steps'])
-    for job in (jobs[name] for name in sorted(provisioning_jobs)):
-        steps = job['steps']
-        restore = next(s for s in steps if s.get('id') == 'fuseki-cache')
-        save = next(s for s in steps if s.get('uses', '').startswith('actions/cache/save@'))
-        assert restore['uses'] == 'actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830'
-        assert save['uses'] == 'actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830'
-        assert restore['with'] == save['with'] == {
-            'key': '${{ steps.fuseki-key.outputs.key }}', 'path': '${{ steps.fuseki-key.outputs.path }}'}
-        assert 'restore-keys' not in restore['with']
-        provisioning = next(s for s in steps if s.get('name') == 'Provision the full pinned disposable stack')
-        assert steps.index(restore) < steps.index(provisioning) < steps.index(save)
+    return {
+        name: yaml.safe_load((root / '.github/workflows' / name).read_text())
+        for name in ROUTE_WORKFLOWS
+    }
+
+
+def route_cache_guard_failures(workflows):
+    """Reasons the three route workflows fail the Fuseki cache guard.
+
+    An empty list is a pass. classify-ci-route is the only non-provisioning job
+    besides the 0049 aggregator (REM-0066-GUARD-ADMISSION, option 1). Each
+    classifier is read from its own workflow, so a later file cannot hide a
+    cache step. A repeated cache fragment and a restore moved past provisioning
+    are both failures.
+    """
+    reasons = []
+    merged = {}
+    for name in ROUTE_WORKFLOWS:
+        workflow = workflows.get(name)
+        if not isinstance(workflow, dict) or not isinstance(workflow.get('jobs'), dict):
+            reasons.append('missing workflow ' + name)
+            continue
+        for job_name, job in workflow['jobs'].items():
+            merged[job_name] = (name, job)
+    if reasons:
+        return reasons
+    provisioning = {
+        job_name for job_name, (_owner, job) in merged.items()
+        if any(step.get('name') == PROVISION_STEP for step in job.get('steps', []))
+    }
+    if provisioning != PROVISIONING_JOBS:
+        reasons.append('provisioning jobs ' + ','.join(sorted(provisioning)))
+    others = set(merged) - provisioning
+    if others != {'classify-ci-route', 'conditional-infrastructure-0049'}:
+        reasons.append('non-provisioning jobs ' + ','.join(sorted(others)))
+    aggregator = merged.get('conditional-infrastructure-0049', (None, None))[1] or {}
+    aggregator_steps = aggregator.get('steps', [])
+    if any('cache' in step.get('uses', '') for step in aggregator_steps):
+        reasons.append('0049 aggregator cache')
+    if aggregator.get('needs') != ['classify-ci-route', 'conditional-infrastructure-0049-part']:
+        reasons.append('0049 aggregator needs')
+    checkouts = [step for step in aggregator_steps if step.get('uses', '').startswith('actions/checkout@')]
+    checkout_with = checkouts[0].get('with', {}) if len(checkouts) == 1 else {}
+    if len(checkouts) != 1 or 'ref' in checkout_with or 'path' in checkout_with:
+        reasons.append('0049 aggregator checkout')
+    part_job = merged.get('conditional-infrastructure-0049-part', (None, None))[1] or {}
+    if part_job.get('strategy', {}).get('matrix', {}).get('part') != [1, 2, 3, 4, 5]:
+        reasons.append('0049 parts')
+    for name in ROUTE_WORKFLOWS:
+        classify = workflows[name]['jobs'].get('classify-ci-route')
+        if not isinstance(classify, dict):
+            reasons.append(name + ' classify missing')
+            continue
+        if any(step.get('name') == PROVISION_STEP for step in classify.get('steps', [])):
+            reasons.append(name + ' classify provisions')
+        if any(step.get('uses', '').startswith('actions/cache/') for step in classify.get('steps', [])):
+            reasons.append(name + ' classify cache')
+    for job_name in sorted(PROVISIONING_JOBS):
+        if job_name not in merged:
+            continue
+        workflow_name, job = merged[job_name]
+        steps = job.get('steps', [])
+        restores = [index for index, step in enumerate(steps) if step.get('id') == 'fuseki-cache']
+        saves = [index for index, step in enumerate(steps)
+                 if step.get('uses', '').startswith('actions/cache/save@')]
+        provisions = [index for index, step in enumerate(steps) if step.get('name') == PROVISION_STEP]
+        if len(restores) != 1 or len(saves) != 1 or len(provisions) != 1:
+            reasons.append(workflow_name + ' ' + job_name + ' repeated cache fragment')
+            continue
+        restore = steps[restores[0]]
+        save = steps[saves[0]]
+        if restore.get('uses') != CACHE_RESTORE or save.get('uses') != CACHE_SAVE:
+            reasons.append(workflow_name + ' ' + job_name + ' cache pin')
+        if restore.get('with') != CACHE_WITH or save.get('with') != CACHE_WITH:
+            reasons.append(workflow_name + ' ' + job_name + ' cache with')
+        if 'restore-keys' in restore.get('with', {}):
+            reasons.append(workflow_name + ' ' + job_name + ' restore-keys')
+        if not restores[0] < provisions[0] < saves[0]:
+            reasons.append(workflow_name + ' ' + job_name + ' cache step moved')
+    return reasons
+
+
+def test_ci_cache_actions_are_exact_key_pinned_in_every_stack_job():
+    root = Path(__file__).resolve().parents[2]
+    assert route_cache_guard_failures(load_route_workflows(root)) == []
+
+
+def test_cache_guard_rejects_a_moved_restore_step():
+    root = Path(__file__).resolve().parents[2]
+    workflows = copy.deepcopy(load_route_workflows(root))
+    steps = workflows['ocor-rccad.yml']['jobs']['rccad-methodology']['steps']
+    restore = next(index for index, step in enumerate(steps) if step.get('id') == 'fuseki-cache')
+    provision = next(index for index, step in enumerate(steps) if step.get('name') == PROVISION_STEP)
+    steps[restore], steps[provision] = steps[provision], steps[restore]
+    reasons = route_cache_guard_failures(workflows)
+    assert 'ocor-rccad.yml rccad-methodology cache step moved' in reasons
+
+
+def test_cache_guard_rejects_a_repeated_cache_fragment():
+    root = Path(__file__).resolve().parents[2]
+    workflows = copy.deepcopy(load_route_workflows(root))
+    steps = workflows['ocor-delivery-activation.yml']['jobs']['delivery-activation']['steps']
+    restore = next(index for index, step in enumerate(steps) if step.get('id') == 'fuseki-cache')
+    steps.insert(restore, copy.deepcopy(steps[restore]))
+    reasons = route_cache_guard_failures(workflows)
+    assert 'ocor-delivery-activation.yml delivery-activation repeated cache fragment' in reasons
+
+
+def test_cache_guard_rejects_a_regression_in_another_workflow():
+    root = Path(__file__).resolve().parents[2]
+    workflows = copy.deepcopy(load_route_workflows(root))
+    steps = workflows['ocor-validation-closure.yml']['jobs']['validation-closure']['steps']
+    save = next(step for step in steps if step.get('uses', '').startswith('actions/cache/save@'))
+    save['uses'] = 'actions/cache/save@' + ('0' * 40)
+    reasons = route_cache_guard_failures(workflows)
+    assert 'ocor-validation-closure.yml validation-closure cache pin' in reasons
+    hidden = copy.deepcopy(load_route_workflows(root))
+    hidden['ocor-rccad.yml']['jobs']['classify-ci-route']['steps'].append(
+        {'uses': 'actions/cache/restore@' + CACHE_PIN})
+    hidden_reasons = route_cache_guard_failures(hidden)
+    assert 'ocor-rccad.yml classify cache' in hidden_reasons
 
 
 def test_provisioning_total_budget_expires_before_any_docker_mutation(tmp_path, monkeypatch):
