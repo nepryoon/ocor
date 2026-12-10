@@ -1,7 +1,7 @@
 {
   "acceptance_criteria_results": [
     {
-      "criterion": "The divergence no longer reproduces and the code realises the normative elements cited: FR-172: the PoC must really execute every critical OCOR capability of the mission thread; trace and log prove the real passage through Gateway, Canonical State/projections, Causal/Scenario, Agent Kernel, Action Engine; LLD v1.1 \u00a77.4: the versioned synthetic fixture really crosses C1-C8",
+      "criterion": "The divergence no longer reproduces and the code realises the normative elements cited: FR-172: the PoC must really execute every critical OCOR capability of the mission thread; trace and log prove the real passage through Gateway, Canonical State/projections, Causal/Scenario, Agent Kernel, Action Engine; LLD v1.1 §7.4: the versioned synthetic fixture really crosses C1-C8",
       "entry": "NCR-TESTS-001",
       "norm_refs": [
         {
@@ -23,7 +23,7 @@
       ]
     },
     {
-      "criterion": "The divergence no longer reproduces and the code realises the normative elements cited: LLD v1.1 \u00a77: schema/meta tests verify closed records, exact field set, canonical bytes, digest and negative corpus; LLD v1.1 \u00a70.2: the materialised contracts",
+      "criterion": "The divergence no longer reproduces and the code realises the normative elements cited: LLD v1.1 §7: schema/meta tests verify closed records, exact field set, canonical bytes, digest and negative corpus; LLD v1.1 §0.2: the materialised contracts",
       "entry": "NCR-TESTS-002",
       "norm_refs": [
         {
@@ -48,7 +48,7 @@
       ]
     },
     {
-      "criterion": "The divergence no longer reproduces and the code realises the normative elements cited: LLD v1.1 \u00a70.2: materialised contracts; generation and fixtures start exclusively from the manifested files",
+      "criterion": "The divergence no longer reproduces and the code realises the normative elements cited: LLD v1.1 §0.2: materialised contracts; generation and fixtures start exclusively from the manifested files",
       "entry": "NCR-TESTS-003",
       "norm_refs": [
         {
@@ -232,51 +232,45 @@
   "diagnostic_raw_output_format": "JSONL of original diagnostic run data with generated credentials redacted; every item retains both the original digest and the archived-output digest. Partial test counts are excluded from qualification.",
   "diagnostic_raw_output_sha256": "f257405580e90b46cc2e983b02aab5a968b6993764e7e9ac213d8c1dd044930c",
   "evidence_paths_allowlist_precheck": {
-    "method": "temporary detached worktree at the head; a placeholder for each new path, a trailing newline appended to each existing file of the list; scripts/validate_ocor_development_plan.py --base-ref <merge-base with origin/main> --authorized-extension (the command of the plan step of PRE-CAMPAIGN-GATE); worktree removed, no placeholder committed",
-    "path_count": 23,
+    "after": {
+      "counts": {
+        "NOT_EXECUTED": 2,
+        "PASS": 37
+      },
+      "critical_days": 161,
+      "requirements": 285,
+      "tasks": 84,
+      "verdict": "PASS",
+      "waves": 29
+    },
+    "baseline": "574af3c8f603a1c6232ff10adbe9d9664890e94c",
+    "before": {
+      "commit": "8b130567d86c5c67ba9e401bcb936c77e58fca4f",
+      "rejected_path": "reports/evidence/G3/OCOR-DEV-0031.requalified-rem0060.trace",
+      "result": {
+        "counts": {
+          "FAIL": 1,
+          "NOT_EXECUTED": 2,
+          "PASS": 36
+        },
+        "critical_days": 161,
+        "requirements": 285,
+        "tasks": 84,
+        "verdict": "FAIL",
+        "waves": 29
+      }
+    },
+    "content_addressed_results": "Admit the exact B2 result paths when their bytes have been produced.",
+    "head": "2ec49a9204de4ec51c55957722d19c3edab11869",
     "paths": [
       "reports/assurance/OCOR-DEV-REM-0060-RCCAD/OCOR-DEV-REM-0060.json",
       "reports/assurance/OCOR-DEV-REM-0060-RCCAD/OCOR-DEV-REM-0060.log",
-      "reports/assurance/OCOR-DEV-REM-0060-RCCAD/README.md",
-      "reports/evidence/G0/OCOR-DEV-0005.requalified-rem0060.json",
-      "reports/evidence/G0/OCOR-DEV-0005.requalified-rem0060.log",
-      "reports/evidence/G0/MANIFEST.json",
-      "reports/evidence/G2/OCOR-DEV-0082.requalified-rem0060.json",
-      "reports/evidence/G2/OCOR-DEV-0082.requalified-rem0060.log",
-      "reports/evidence/G2/MANIFEST.json",
       "reports/evidence/G3/OCOR-DEV-0031.requalified-rem0060.json",
       "reports/evidence/G3/OCOR-DEV-0031.requalified-rem0060.log",
-      "reports/evidence/G3/MANIFEST.json",
-      "reports/evidence/G5/OCOR-DEV-0050.requalified-rem0060.json",
-      "reports/evidence/G5/OCOR-DEV-0050.requalified-rem0060.log",
-      "reports/evidence/G5/MANIFEST.json",
-      "reports/development/decision_requests/NCP-U12-C6-COMMIT-REFUSAL-TRANSITIONS.md",
-      "reports/development/decision_requests/NCP-U12-MISSION-THREAD-RESIDUAL-ASSERTIONS.md",
-      "reports/development/decision_requests/NCP-U12-REASON-CODE-ENTRIES-PLAN.md",
-      "reports/development/decision_requests/NCP-U12-TEST-REALIGNMENT-SCOPE.md",
-      "reports/development/decision_requests/NCP-U12-UNPRODUCED-REASON-CODES.md",
-      "reports/development/NORMATIVE_CONFORMANCE_REGISTER.json",
-      "reports/traceability/OCOR_TEST_REVERSE_TRACEABILITY_INDEX.json",
-      "reports/development/decision_requests/NCP-U12-CONTRACT-ERROR-CODES.md"
+      "reports/evidence/G3/OCOR-DEV-0031.requalified-rem0060.trace",
+      "reports/evidence/G3/MANIFEST.json"
     ],
-    "rule": "EVIDENCE-PATHS-ALLOWLIST-PRECHECK (2026-11-09), installed 2026-11-09 15:17, in force for this unit from its first iteration",
-    "runs": [
-      {
-        "head": "a0e3f8d7409efeb8f4b78cedc21996883119a570",
-        "log_sha256": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
-        "other_errors_due_to_placeholders": 0,
-        "path_rejections": 0,
-        "result": "PASS {'PASS': 37, 'NOT_EXECUTED': 2}"
-      },
-      {
-        "exit_code": 0,
-        "head": "60eb8bfe2198f850b1275b3c41c375d99127dbce",
-        "log_sha256": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
-        "other_errors_due_to_placeholders": false,
-        "path_rejections": []
-      }
-    ],
-    "source": "requalifications_planned.classification of this record (0005, 0031, 0050, 0082 with their manifests G0, G3, G5, G2), the unit record with its log and README, the five decision request files of the unit, the register and the reverse traceability index; sixth decided request NCP-U12-CONTRACT-ERROR-CODES"
+    "procedure": "Probe all six prospective paths in a detached worktree. Modify one byte of each existing file and create the missing trace, then run the plan validator with --authorized-extension against the integration parent. Remove the detached probe worktree."
   },
   "exceptional_cycle_activation": {
     "authority": [
@@ -286,6 +280,36 @@
     ],
     "candidate_parent": "b869cc9c0e92b6d23b386cf5162c07d3ebc12aec",
     "cycle": 1,
+    "execution_commit_binding": [
+      {
+        "checked_inputs": 21,
+        "command": [
+          "python",
+          "scripts/check_execution_commit_inputs.py",
+          "--execution-commit",
+          "2ec49a9204de4ec51c55957722d19c3edab11869",
+          "--record",
+          "reports/assurance/OCOR-DEV-REM-0060-RCCAD/OCOR-DEV-REM-0060.json"
+        ],
+        "status": "PASS",
+        "stdout": "{\n  \"checked_inputs\": 21,\n  \"checked_records\": 1,\n  \"execution_commit\": \"2ec49a9204de4ec51c55957722d19c3edab11869\",\n  \"findings\": [],\n  \"head\": \"2ec49a9204de4ec51c55957722d19c3edab11869\",\n  \"records\": [\n    {\n      \"declared_commit\": \"2ec49a9204de4ec51c55957722d19c3edab11869\",\n      \"inputs_checked\": 21,\n      \"path\": \"reports/assurance/OCOR-DEV-REM-0060-RCCAD/OCOR-DEV-REM-0060.json\"\n    }\n  ],\n  \"status\": \"PASS\"\n}\n",
+        "stdout_sha256": "1fb9f1dbcbf69ecb409d0d4a80ca878f32cb246b29ba7fc758e98310319b0a49"
+      },
+      {
+        "checked_inputs": 1,
+        "command": [
+          "python",
+          "scripts/check_execution_commit_inputs.py",
+          "--execution-commit",
+          "60eb8bfe2198f850b1275b3c41c375d99127dbce",
+          "--record",
+          "reports/evidence/G3/OCOR-DEV-0031.requalified-rem0060.json"
+        ],
+        "status": "PASS",
+        "stdout": "{\n  \"checked_inputs\": 1,\n  \"checked_records\": 1,\n  \"execution_commit\": \"60eb8bfe2198f850b1275b3c41c375d99127dbce\",\n  \"findings\": [],\n  \"head\": \"2ec49a9204de4ec51c55957722d19c3edab11869\",\n  \"records\": [\n    {\n      \"declared_commit\": \"60eb8bfe2198f850b1275b3c41c375d99127dbce\",\n      \"inputs_checked\": 1,\n      \"path\": \"reports/evidence/G3/OCOR-DEV-0031.requalified-rem0060.json\"\n    }\n  ],\n  \"status\": \"PASS\"\n}\n",
+        "stdout_sha256": "4014c686c105662c4a10fa5ad42d79daca71f80fe47b8cb815a95e30469aece1"
+      }
+    ],
     "external_verification": "NOT_REQUESTED",
     "full_campaign": "NOT_EXECUTED on this alignment",
     "gate_on_merge": {
@@ -400,6 +424,266 @@
         ]
       }
     },
+    "pre_campaign_gate": {
+      "deferred": [
+        {
+          "reason": "Requires campaign outputs and external preventive review.",
+          "status": "NOT_EXECUTED",
+          "step": "Four-lane runtime campaign, aggregate, union and dependent closure reports"
+        },
+        {
+          "reason": "Local prechecks precede candidate integration.",
+          "status": "NOT_EXECUTED",
+          "step": "GitHub checks on the candidate"
+        }
+      ],
+      "execution_commit": "2ec49a9204de4ec51c55957722d19c3edab11869",
+      "optional_plan_controls": "The plan validator reported two NOT_EXECUTED external tools in the evidence-path probe. The corresponding dedicated Markdown and Mermaid workflow steps passed.",
+      "targeted_runtime_steps": [
+        {
+          "code": 0,
+          "fault": null,
+          "job": "contract",
+          "pytest_summary": "398 passed in 1.82s",
+          "seconds": 2.012
+        },
+        {
+          "code": 0,
+          "fault": null,
+          "job": "unit",
+          "pytest_summary": "24 passed in 0.09s",
+          "seconds": 2.017
+        },
+        {
+          "code": 0,
+          "fault": null,
+          "job": "integration",
+          "pytest_summary": "5 passed in 0.25s",
+          "seconds": 2.015
+        },
+        {
+          "code": 0,
+          "fault": null,
+          "job": "backend",
+          "pytest_summary": "39 passed in 0.10s",
+          "seconds": 2.014
+        },
+        {
+          "code": 0,
+          "fault": null,
+          "job": "rccad-methodology",
+          "pytest_summary": "281 passed in 2.72s",
+          "seconds": 4.026
+        }
+      ],
+      "workflow_steps": [
+        {
+          "exit_code": 0,
+          "step": "Run pinned in-repository scanners",
+          "workflow_job": "supply-chain"
+        },
+        {
+          "exit_code": 0,
+          "step": "Reject immutable-path and task-ledger regressions",
+          "workflow_job": "delivery-activation"
+        },
+        {
+          "exit_code": 0,
+          "step": "Build pinned TypeScript SDK and oracle",
+          "workflow_job": "delivery-activation"
+        },
+        {
+          "exit_code": 0,
+          "step": "Validate approved development plan and runner",
+          "workflow_job": "delivery-activation"
+        },
+        {
+          "exit_code": 0,
+          "step": "Test repository protection and runner controls",
+          "workflow_job": "delivery-activation"
+        },
+        {
+          "exit_code": 0,
+          "step": "Lint approved planning Markdown",
+          "workflow_job": "delivery-activation"
+        },
+        {
+          "exit_code": 0,
+          "step": "Validate and render Mermaid DAG",
+          "workflow_job": "delivery-activation"
+        },
+        {
+          "exit_code": 0,
+          "step": "Validate RCCAD and immutable inputs",
+          "workflow_job": "tooling-policy"
+        },
+        {
+          "exit_code": 0,
+          "step": "Prove exact checked-out head",
+          "workflow_job": "tooling-policy"
+        },
+        {
+          "exit_code": 0,
+          "step": "Validate lock schemas and instances",
+          "workflow_job": "tooling-policy"
+        },
+        {
+          "exit_code": 0,
+          "step": "Run positive and negative tooling acceptance",
+          "workflow_job": "tooling-policy"
+        },
+        {
+          "exit_code": 0,
+          "step": "Validate manifests and Compose rendering",
+          "workflow_job": "tooling-policy"
+        },
+        {
+          "exit_code": 0,
+          "step": "Validate language policy (DEC-212)",
+          "workflow_job": "tooling-policy"
+        },
+        {
+          "exit_code": 0,
+          "step": "Validate evidence input drift against HEAD (R3)",
+          "workflow_job": "tooling-policy"
+        },
+        {
+          "exit_code": 0,
+          "step": "mypy --strict (DEC-212 Phase 2.1: ocor-runtime/src and scripts)",
+          "workflow_job": "type-and-lint-gate"
+        },
+        {
+          "exit_code": 0,
+          "step": "ruff check, repository-wide (DEC-212 Phase 2.1)",
+          "workflow_job": "type-and-lint-gate"
+        },
+        {
+          "exit_code": 0,
+          "step": "tsc --strict (DEC-212 Phase 2.3: TypeScript SDK)",
+          "workflow_job": "type-and-lint-gate"
+        },
+        {
+          "exit_code": 0,
+          "step": "Contract generator reference-resolution remediation (OCOR-DEV-REM-0010)",
+          "workflow_job": "type-and-lint-gate"
+        },
+        {
+          "exit_code": 0,
+          "step": "NFR-022 cross-SDK conformance (DEC-212 Phase 2.3)",
+          "workflow_job": "type-and-lint-gate"
+        },
+        {
+          "exit_code": 0,
+          "step": "Backlog generator reality-parity regression (DEC-212 Phase 2.4)",
+          "workflow_job": "type-and-lint-gate"
+        },
+        {
+          "exit_code": 0,
+          "step": "Runtime evidence validator fail-closed gate (OCOR-DEV-REM-0016)",
+          "workflow_job": "type-and-lint-gate"
+        },
+        {
+          "exit_code": 0,
+          "step": "Evidence input drift validator fail-closed gate (R3)",
+          "workflow_job": "type-and-lint-gate"
+        },
+        {
+          "exit_code": 0,
+          "step": "Phase 3 language-migration benchmark harness guards (DEC-212 Phase 3)",
+          "workflow_job": "type-and-lint-gate"
+        },
+        {
+          "exit_code": 0,
+          "step": "Meta-validate schema and validate methodology instance",
+          "workflow_job": "rccad-methodology"
+        },
+        {
+          "exit_code": 0,
+          "step": "Validate RCCAD manifest, state, evidence and fitness functions",
+          "workflow_job": "rccad-methodology"
+        },
+        {
+          "exit_code": 0,
+          "step": "Run RCCAD positive and negative acceptance tests",
+          "workflow_job": "rccad-methodology"
+        },
+        {
+          "exit_code": 0,
+          "step": "Prove immutable normative inputs",
+          "workflow_job": "rccad-methodology"
+        },
+        {
+          "exit_code": 0,
+          "step": "Verify immutable source and report manifests",
+          "workflow_job": "validation-closure"
+        },
+        {
+          "exit_code": 0,
+          "step": "Run complete post-remediation document harness",
+          "workflow_job": "validation-closure"
+        },
+        {
+          "exit_code": 0,
+          "step": "Run governed OpenAPI 3.1 validation",
+          "workflow_job": "validation-closure"
+        },
+        {
+          "exit_code": 0,
+          "step": "Execute conditional report guards and campaign supervisor tests",
+          "workflow_job": "validation-closure"
+        },
+        {
+          "exit_code": 0,
+          "step": "Verify DEC-208 authoritative promotion",
+          "workflow_job": "validation-closure"
+        },
+        {
+          "exit_code": 0,
+          "step": "Validate governed-memory contract branches",
+          "workflow_job": "fgm"
+        },
+        {
+          "exit_code": 0,
+          "step": "Reject missing, skipped or non-content-addressed evidence",
+          "workflow_job": "evidence"
+        },
+        {
+          "exit_code": 0,
+          "route": "route=full",
+          "step": "Classify pull request CI route",
+          "workflow": "ocor-delivery-activation.yml"
+        },
+        {
+          "exit_code": 0,
+          "route": null,
+          "step": "Validate normative alignment",
+          "workflow": "ocor-lld-add-alignment.yml"
+        },
+        {
+          "exit_code": 0,
+          "route": "route=full",
+          "step": "Classify pull request CI route",
+          "workflow": "ocor-rccad.yml"
+        },
+        {
+          "exit_code": 0,
+          "route": null,
+          "step": "Validate authoritative execution runner",
+          "workflow": "ocor-rccad.yml"
+        },
+        {
+          "exit_code": 0,
+          "route": "route=full",
+          "step": "Classify pull request CI route",
+          "workflow": "ocor-validation-closure.yml"
+        }
+      ]
+    },
+    "retained_log_binding": {
+      "historical_0031_items": 7,
+      "historical_unit_diagnostic_items": 110,
+      "method": "Verified the complete log bytes against each declared SHA-256 and every archived output against its per-entry digest."
+    },
     "roles": {
       "assigned_preventive_reviewer": {
         "effort": "max",
@@ -414,13 +698,13 @@
       },
       "implementers": [
         {
-          "iterations": "1\u20137",
+          "iterations": "1–7",
           "model": "claude-opus-5-5",
           "process": "Claude Code",
           "provider": "Anthropic"
         },
         {
-          "iterations": "8\u20139",
+          "iterations": "8–9",
           "model": "historical variant unrecorded",
           "process": "Codex",
           "provider": "OpenAI"
@@ -433,10 +717,11 @@
           "provider": "OpenAI"
         }
       ],
-      "reviewer_independence_limit": "Anthropic implemented iterations 1\u20137."
+      "reviewer_independence_limit": "Anthropic implemented iterations 1–7."
     },
     "worktree_provenance": "Fresh checkout of the published candidate. No unpublished parallel work was imported."
   },
+  "execution_commit": "2ec49a9204de4ec51c55957722d19c3edab11869",
   "existing_tests_ast_comparison": {
     "modules": [
       {
@@ -1053,6 +1338,31 @@
       }
     ]
   },
+  "inputs": {
+    "infra/services.lock.json": "4d5c6d8a78f712ad25ae3993eacda607f1076198fd49e20158d66333934f8c51",
+    "infra/toolchain.lock.json": "452f08187674b3c1dfcd8b6f3410bc1f152f32abd58f520d3f4ccd09c3ef2931",
+    "inputs_tree": "60a73de8e47b38e94aeb0e2b8dedc689fab6eb35",
+    "ocor-runtime/pyproject.toml": "a6aa5e9df56915683a796362e9299dbe59467220565c827e57980b552472d96d",
+    "ocor-runtime/tests/conftest.py": "a955a3a98162ee926633801d65a09edec3b347e34b32e96fa33c33a361a7ea18",
+    "ocor-runtime/tests/mission_thread/test_first_governed_slice.py": "016a070ec5e6eaa6957f9fc9eb4699aba634cc662d53ac5fa10f80df216b2204",
+    "ocor-runtime/tests/schemas/test_contract_meta_corpus.py": "28d486d9c7211a953f07d844145153c611ca9754d22d2a9921ea96b5e2678853",
+    "ocor-runtime/tests/schemas/test_materialised_contract_integrity.py": "55e3c6964af0600d3ac662713e782e30daeb53dda3746eed0cabb1f2255da113",
+    "ocor-runtime/tests/schemas/test_schema_integrity.py": "b976087c6a90d82adbb55048819afb3b0c9989f00e827a64b976a53270ba2efa",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0060.py": "878ac9749e85a6a9a7740a61c235ad67d9a273f657426aca038dd6fbe99cd56a",
+    "ocor-runtime/tests/techniques/golden/causal_logistics_scm.json": "9d951dcb046ceee7928685d186ad83fdeca00da0ce57b8162e2a8f13fafb20e7",
+    "ocor-runtime/tests/techniques/test_c6_fsm_and_lease_state_models.py": "aaadb2adeb9c8795a2fd52bebb367059170853612e96d43491db756dadb9e345",
+    "ocor-runtime/tests/techniques/test_c7_golden_and_metamorphic.py": "d85b957a40b803a0e51d7b86c1f4197b7b8aa9e87a32a0aae3d97b54952202e9",
+    "ocor-runtime/tests/techniques/test_canonical_kernel_properties.py": "918b9398919c2ccbdc0f677958f4c653cf6e094d0622a1def4cfeedf7a7272ba",
+    "ocor-runtime/uv.lock": "85fa84ee6b9a370e7f8ecf4290837432955d42443760acaaea531e5105fbadfb",
+    "reports/development/NORMATIVE_CONFORMANCE_REGISTER.json": "0d4190298579106f52965548d5abf2e66fa5ccad46ca08763c523687520f305a",
+    "reports/tests/conftest.py": "aa70b60467004f7bb899106c2a62112a657a2dbe5cdb91e3d96fdf4d2ba24b94",
+    "reports/tests/test_normative_conformance_register.py": "bc83bf914a80973507c3bd63e482a12f8d7f1034140cfee80e7f79d8637c6cf8",
+    "reports/traceability/OCOR_TEST_REVERSE_TRACEABILITY_INDEX.json": "084bd26205890d9eb3d43784887852091fdeae8d2465922be2a20338f232bc48",
+    "scripts/bootstrap_ci_environment.py": "55aa39f38c7f0cbf34bf8c8c98d7cc838d968daec4849fac1299a0e01f89853e",
+    "scripts/check_execution_commit_inputs.py": "a6c67b9aa4b9426fadeae5aa2c39f8e848b58ad35198eb65415fb8c6771b89eb",
+    "scripts/validate_ocor_development_plan.py": "5d1957db478ceaf562b76b486e76c20f514198299073267410cb6b451ab09253"
+  },
+  "inputs_definition": "Selected versioned inputs to the U12 targeted run and its prechecks. The historical 0031 result is separate. Its new regression record will use an observed A1 file trace.",
   "iteration_limit": "Iteration 10 of 13 under NCP-U12-CONTRACT-ERROR-CODES (2026-11-10), B1. Exceptional cycle 1.",
   "known_divergences_registered": {
     "NCR-C2-014": [
@@ -1121,6 +1431,63 @@
   ],
   "plan_unit": "NCP-U12",
   "preventive_review": {
+    "assigned_reviewer": {
+      "effort": "max",
+      "model": "claude-fable-5-2",
+      "process": "Claude Code",
+      "provider": "Anthropic"
+    },
+    "independence_limit": "Anthropic implemented iterations 1–7.",
+    "status": "PENDING_EXTERNAL_REVIEW"
+  },
+  "prior_evidence_paths_allowlist_precheck": {
+    "method": "temporary detached worktree at the head; a placeholder for each new path, a trailing newline appended to each existing file of the list; scripts/validate_ocor_development_plan.py --base-ref <merge-base with origin/main> --authorized-extension (the command of the plan step of PRE-CAMPAIGN-GATE); worktree removed, no placeholder committed",
+    "path_count": 23,
+    "paths": [
+      "reports/assurance/OCOR-DEV-REM-0060-RCCAD/OCOR-DEV-REM-0060.json",
+      "reports/assurance/OCOR-DEV-REM-0060-RCCAD/OCOR-DEV-REM-0060.log",
+      "reports/assurance/OCOR-DEV-REM-0060-RCCAD/README.md",
+      "reports/evidence/G0/OCOR-DEV-0005.requalified-rem0060.json",
+      "reports/evidence/G0/OCOR-DEV-0005.requalified-rem0060.log",
+      "reports/evidence/G0/MANIFEST.json",
+      "reports/evidence/G2/OCOR-DEV-0082.requalified-rem0060.json",
+      "reports/evidence/G2/OCOR-DEV-0082.requalified-rem0060.log",
+      "reports/evidence/G2/MANIFEST.json",
+      "reports/evidence/G3/OCOR-DEV-0031.requalified-rem0060.json",
+      "reports/evidence/G3/OCOR-DEV-0031.requalified-rem0060.log",
+      "reports/evidence/G3/MANIFEST.json",
+      "reports/evidence/G5/OCOR-DEV-0050.requalified-rem0060.json",
+      "reports/evidence/G5/OCOR-DEV-0050.requalified-rem0060.log",
+      "reports/evidence/G5/MANIFEST.json",
+      "reports/development/decision_requests/NCP-U12-C6-COMMIT-REFUSAL-TRANSITIONS.md",
+      "reports/development/decision_requests/NCP-U12-MISSION-THREAD-RESIDUAL-ASSERTIONS.md",
+      "reports/development/decision_requests/NCP-U12-REASON-CODE-ENTRIES-PLAN.md",
+      "reports/development/decision_requests/NCP-U12-TEST-REALIGNMENT-SCOPE.md",
+      "reports/development/decision_requests/NCP-U12-UNPRODUCED-REASON-CODES.md",
+      "reports/development/NORMATIVE_CONFORMANCE_REGISTER.json",
+      "reports/traceability/OCOR_TEST_REVERSE_TRACEABILITY_INDEX.json",
+      "reports/development/decision_requests/NCP-U12-CONTRACT-ERROR-CODES.md"
+    ],
+    "rule": "EVIDENCE-PATHS-ALLOWLIST-PRECHECK (2026-11-09), installed 2026-11-09 15:17, in force for this unit from its first iteration",
+    "runs": [
+      {
+        "head": "a0e3f8d7409efeb8f4b78cedc21996883119a570",
+        "log_sha256": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
+        "other_errors_due_to_placeholders": 0,
+        "path_rejections": 0,
+        "result": "PASS {'PASS': 37, 'NOT_EXECUTED': 2}"
+      },
+      {
+        "exit_code": 0,
+        "head": "60eb8bfe2198f850b1275b3c41c375d99127dbce",
+        "log_sha256": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
+        "other_errors_due_to_placeholders": false,
+        "path_rejections": []
+      }
+    ],
+    "source": "requalifications_planned.classification of this record (0005, 0031, 0050, 0082 with their manifests G0, G3, G5, G2), the unit record with its log and README, the five decision request files of the unit, the register and the reverse traceability index; sixth decided request NCP-U12-CONTRACT-ERROR-CODES"
+  },
+  "prior_preventive_review": {
     "advisory_dispositions": [
       {
         "disposition": "FIXED: the scan credits a code only where the condition of an assert compares a reason_code for equality; message constants and operands of !=, not in and is not are dropped (RED 64f53f8, GREEN cfedf38); seven credits verified by hand as false are listed in FALSE_CREDITS (4f062b2)",
@@ -1310,6 +1677,24 @@
     "status": "BLOCKED_RECURRENT_PROVISIONING_BUDGET_EXHAUSTION"
   },
   "prior_requalifications_commit": "b869cc9c0e92b6d23b386cf5162c07d3ebc12aec",
+  "prior_targeted_validation": {
+    "full_suite": "PENDING",
+    "head": "60eb8bfe2198f850b1275b3c41c375d99127dbce",
+    "regression": {
+      "duration_seconds": 5.175,
+      "failed": 0,
+      "passed": 214,
+      "skipped": 0
+    },
+    "task": {
+      "duration_seconds": 69.622,
+      "failed": 0,
+      "passed": 630,
+      "skipped": 0,
+      "subtests_passed": 1007
+    },
+    "trace": "Original logs and JUnit archived in each regression-only raw log; full qualification is pending."
+  },
   "process_improvements_applied": [
     {
       "date": "2026-11-09",
@@ -1350,7 +1735,21 @@
   "qualification_infrastructure": {
     "full_suite": "NOT_EXECUTED on the aligned tree",
     "historical_diagnosis_commit": "b869cc9c0e92b6d23b386cf5162c07d3ebc12aec",
-    "status": "PENDING_EXCEPTIONAL_CYCLE_CAMPAIGN"
+    "initial_reset": "Standalone reset reported FAIL on the fresh worktree. The CI teardown then established an empty inventory before provisioning.",
+    "status": "PENDING_EXCEPTIONAL_CYCLE_CAMPAIGN",
+    "targeted_provisioning": {
+      "procedure": "scripts/bootstrap_ci_environment.py --execute --timeout 600",
+      "ready_services": 11,
+      "stack": "ocor-bootstrap",
+      "status": "PASS"
+    },
+    "targeted_teardown": {
+      "containers": 0,
+      "networks": 0,
+      "procedure": "scripts/bootstrap_ci_environment.py --teardown --execute",
+      "status": "PASS",
+      "volumes": 0
+    }
   },
   "record_coherence_scan": {
     "command": "python3 ~/.ocor-codex/rem-0060/iter6/coherence_scan.py reports/assurance/OCOR-DEV-REM-0060-RCCAD/OCOR-DEV-REM-0060.json (script sha256 fa17106063c170651cfe60201342097dbe47fcd69922129de962c3cdb3c498ff)",
@@ -1537,22 +1936,41 @@
   "schema_version": "1.0",
   "status": "CANDIDATE_IN_PROGRESS",
   "targeted_validation": {
-    "full_suite": "PENDING",
-    "head": "60eb8bfe2198f850b1275b3c41c375d99127dbce",
-    "regression": {
-      "duration_seconds": 5.175,
-      "failed": 0,
-      "passed": 214,
-      "skipped": 0
+    "command": [
+      "python",
+      "-m",
+      "pytest",
+      "-p",
+      "no:cacheprovider",
+      "-q",
+      "-rfEs",
+      "--tb=short",
+      "--junitxml=<run-directory>/task.xml",
+      "ocor-runtime/tests/tasks/test_ocor_dev_rem_0060.py",
+      "ocor-runtime/tests/schemas",
+      "ocor-runtime/tests/techniques",
+      "ocor-runtime/tests/mission_thread/test_first_governed_slice.py",
+      "reports/tests/test_normative_conformance_register.py"
+    ],
+    "coverage": "Task selection on the real disposable stack. Subtests are counted separately from pytest cases.",
+    "full_suite": "NOT_EXECUTED",
+    "head": "2ec49a9204de4ec51c55957722d19c3edab11869",
+    "junit_counts": {
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "1679"
     },
+    "pytest_summary": "636 passed, 1043 subtests passed in 69.51s (0:01:09)",
     "task": {
-      "duration_seconds": 69.622,
+      "errors": 0,
       "failed": 0,
-      "passed": 630,
+      "passed": 636,
+      "pytest_seconds": 69.51,
       "skipped": 0,
-      "subtests_passed": 1007
-    },
-    "trace": "Original logs and JUnit archived in each regression-only raw log; full qualification is pending."
+      "subtests_passed": 1043,
+      "supervised_seconds": 70.557
+    }
   },
   "task_id": "OCOR-DEV-REM-0060",
   "tdd": {
