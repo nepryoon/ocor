@@ -17475,3 +17475,16 @@ DR-STATUS-CLOSURE-SYNC (2026-11-09). Il controllo meccanico ha esaminato 186 voc
 Prossima azione. Riprendere OCOR-DEV-REM-0063 secondo REM-0063-AMMISSIONE-PARTI (2026-12-10), dal worktree .ocor/worktrees/rem0063-ci-part-wall-a1 e dall’HEAD 60509de132db03f1302466b3322d57e4e9d0f520 su governed/ocor-dev-rem-0063-ci-part-wall. Verificare il checkpoint, ammettere i quattro percorsi, assestare il piano e allineare a origin/main. La PR #722 resta aperta sull’HEAD fallito finché il gate del nuovo candidato non è verde.
 
 La CI della sincronizzazione attende al massimo 90 minuti, con polling di 60 s e verifica per nome sull’HEAD esatto. Claim invariati.
+
+
+## 2026-12-10T22:14:49Z — OCOR-DEV-REM-0063, ammissione delle parti e richiesta di allineamento
+
+Implementatore di riserva Codex CLI 0.170.0 (OpenAI), modello ed effort non esposti. La PR #934 conferma l’integrazione registrata di REM-0060. Il worktree di REM-0063 era pulito al checkpoint `60509de132db03f1302466b3322d57e4e9d0f520`. Il punto 2 di `REM-0063-AMMISSIONE-PARTI (2026-12-10)` è nel commit locale `7343d962ac62828feed3159c4d319c49e5e0eb19`, con quattro voci di allowlist e due file di piano. Assestamento `FAIL`, `PASS`, `PASS`; i due file sono byte-identici dopo la seconda e la terza esecuzione. Otto checksum, 14 verifiche documentali nell’ambiente bloccato e drift preliminare (75 task, 627 ingressi) PASS. I due strumenti opzionali del piano risultano `NOT_EXECUTED`.
+
+`git merge-tree --write-tree 7343d962ac62828feed3159c4d319c49e5e0eb19 bbd9cf9567cbda2ec8d299f65ab935290c18c1d7` esce 1, stdout SHA-256 `75a5446384611b5c8168cf074a3039b55d3b9768caa10e2a228e05b1752a7d7c`. Oltre al file di stato del piano, i conflitti sono nei workflow `ocor-rccad.yml` e `ocor-delivery-activation.yml`, nel guard `test_kind_teardown_observation.py` e nell’indice inverso. Il blob dello script di campagna nell’albero simulato coincide con `41078d6862a56b02dfcefcddadec75f167f273d7`. Merge, nuovo calcolo delle parti, revisione, campagna e verifica `NOT_EXECUTED`. La PR #722 resta a `ff8561a962b7f24c68d220981b9590e438fd9131`; il run fallito 47087639938 resta storico.
+
+Aperta `OCOR-DEV-REM-0063-PARTITION-ALIGNMENT`, commit `6fa027f009596390cc3ba1d77cba5e95569e7679`, SHA-256 `e873a0b7be578f1018c2368d789b122b9e89aecf92e2d516926c7648f1def9b7`. Le quattro chiavi `evidence` sono state controllate con `git cat-file -e`, `git merge-base --is-ancestor` e hash sul blob del commit. Due opzioni nella sezione prevista, validatore del formato PASS. DR-STATUS-CLOSURE-SYNC (2026-11-09). Il controllo meccanico ha esaminato 187 voci e l’intestazione del file nuovo. Nessuna disposition nuova, nessun task completato tra i blocchi di voci non aperte.
+
+Per la CI dello state sync, massimo 90 minuti dalla prima run, polling ogni 60 secondi e tredici check obbligatori per nome sull’HEAD esatto. Claim invariati.
+
+Prossima azione. Rileggere la disposition di OCOR-DEV-REM-0063-PARTITION-ALIGNMENT; riprendere da 7343d962ac62828feed3159c4d319c49e5e0eb19 su governed/ocor-dev-rem-0063-ci-part-wall nel worktree .ocor/worktrees/rem0063-ci-part-wall-a1 e applicare soltanto l’opzione adottata. Nel frattempo rivalutare il lavoro indipendente, compresa la registrazione PERCORSO-G6-REGISTRAZIONE-GOVERNATA se decisa.
