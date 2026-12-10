@@ -1,6 +1,6 @@
 {
   "background_activities_remaining": false,
-  "baseline_commit": "574af3c8f603a1c6232ff10adbe9d9664890e94c",
+  "baseline_commit": "cbe822b6a8c5b4ec689d0e39dfca2beb6a1025ff",
   "blocker_manifest": {
     "historical_sha256_before_b2_section_absent_recheck": "ff57d78b77a378c7d4e1671797f7af727fc55d9bb182012054593d195a13a497",
     "historical_sha256_before_continuita_recheck_20261204": "eb7c6cf641ba58ead5d28727344eecb6065f6fe560d275325b040948f8d65bff",
@@ -434,8 +434,13 @@
       "updated_at": "2026-12-08T14:06:42Z"
     }
   ],
-  "direct_ready_disposition": "ATTESA-VERIFIER: OCOR-DEV-REM-0060-26ef5c9f8818-0 head 26ef5c9f881815ce716004a4783c1d1e633bdce2; integrate only on GO_FOR_EVIDENCE_SEAL",
-  "direct_ready_tasks": [],
+  "direct_ready_disposition": "Rileggere la disposition di OCOR-DEV-REM-0060-ITERATION-LIMIT (PR #929). Dopo autorizzazione, riprendere la riparazione 1 da c79b61acc2cda04df11783907a26a86d107150f5 su governed/ocor-dev-rem-0060-repair1-checkpoint: riqualifica A1 di OCOR-DEV-0031, inventario B2 e dell\u2019allowlist, autocontrolli, gate e revisione preventiva.",
+  "direct_ready_tasks": [
+    "OCOR-DEV-0060",
+    "OCOR-DEV-0062",
+    "OCOR-DEV-0063",
+    "OCOR-DEV-0064"
+  ],
   "historical_background_activities_remaining_before_rem0066_cycle4_nogo": false,
   "historical_baseline_commit_before_continuita_recheck_20261204": "fae219d63a09109a7e8b2639cdc0c274487de34b",
   "historical_baseline_commit_before_evidence_inputs_a1_seal": "e7679d6fecdfb14785807c56d6a876855485f82a",
@@ -5007,11 +5012,11 @@
     "validated_heads": 75,
     "workflow_steps_passed": 39
   },
-  "minimal_unblock_action": null,
-  "next_executable_action": "ATTESA-VERIFIER: OCOR-DEV-REM-0060-26ef5c9f8818-0 head 26ef5c9f881815ce716004a4783c1d1e633bdce2; integrate only on GO_FOR_EVIDENCE_SEAL",
+  "minimal_unblock_action": "Rileggere la disposition di OCOR-DEV-REM-0060-ITERATION-LIMIT (PR #929). Dopo autorizzazione, riprendere la riparazione 1 da c79b61acc2cda04df11783907a26a86d107150f5 su governed/ocor-dev-rem-0060-repair1-checkpoint: riqualifica A1 di OCOR-DEV-0031, inventario B2 e dell\u2019allowlist, autocontrolli, gate e revisione preventiva.",
+  "next_executable_action": "Rileggere la disposition di OCOR-DEV-REM-0060-ITERATION-LIMIT (PR #929). Dopo autorizzazione, riprendere la riparazione 1 da c79b61acc2cda04df11783907a26a86d107150f5 su governed/ocor-dev-rem-0060-repair1-checkpoint: riqualifica A1 di OCOR-DEV-0031, inventario B2 e dell\u2019allowlist, autocontrolli, gate e revisione preventiva.",
   "next_task": "OCOR-DEV-REM-0060",
-  "open_decision_request": null,
-  "phase": "REM0060_AWAITING_VERIFIER",
+  "open_decision_request": "OCOR-DEV-REM-0060-ITERATION-LIMIT",
+  "phase": "REM0060_REPAIR_1_AWAITING_ITERATION_LIMIT_DISPOSITION",
   "preamble_recheck": {
     "bytes": 804658,
     "checked_request": "OCOR-DEV-REM-0066-WORKFLOW-PREPARATION",
@@ -5028,8 +5033,56 @@
     "sha256": "b2cff15d80521be435d9256a43e5098209be0ac3c8ef1c6cec89b99a696acf46"
   },
   "previous_status": "NOT_TERMINAL",
-  "reason": "The exceptional-cycle instruction activated NCP-U12.",
-  "recorded_at": "2026-12-10T08:45:03Z",
+  "reason": "Limite di iterazioni raggiunto. La disposizione della richiesta normativa risulta assente alla rilettura.",
+  "recorded_at": "2026-12-10T17:55:26Z",
+  "rem0060_iteration_limit_recheck_20261210": {
+    "candidate_branch": "governed/ocor-dev-rem-0060-repair1-checkpoint",
+    "candidate_head": "c79b61acc2cda04df11783907a26a86d107150f5",
+    "checked_at": "2026-12-10T17:55:26Z",
+    "checkpoint_state_sync_ci": {
+      "head_sha": "e377d368a267fc0a369706cf511f7b3d2e8cccfd",
+      "merge_commit": "cbe822b6a8c5b4ec689d0e39dfca2beb6a1025ff",
+      "merged_at": "2026-12-10T17:51:17Z",
+      "pr": 930,
+      "required_checks": [
+        "backend-compatibility-not-ba-evidence",
+        "contract",
+        "delivery-activation",
+        "evidence",
+        "fgm-contract-readiness-not-runtime-evidence",
+        "integration-postgresql",
+        "mandatory-gates",
+        "rccad-methodology",
+        "supply-chain",
+        "tooling-policy",
+        "type-and-lint-gate",
+        "unit",
+        "validation-closure"
+      ],
+      "result": "13/13 success",
+      "run_ids": [
+        48606118525,
+        48606118558,
+        48606118593,
+        48606118615,
+        48606118699,
+        48606119125
+      ]
+    },
+    "full_campaign": "NOT_EXECUTED",
+    "implementer": {
+      "agent": "Codex",
+      "model": "NOT_EXPOSED_BY_RUNTIME",
+      "provider": "OpenAI",
+      "scope": "state sync only"
+    },
+    "independent_verification": "NOT_EXECUTED",
+    "preamble_sha256": "cc6660f100256bb8273d5ee0fb45960644f9f117d709fd3721271d5d2d4b0998",
+    "prereview": "NOT_EXECUTED",
+    "request_id": "OCOR-DEV-REM-0060-ITERATION-LIMIT",
+    "result": "SECTION_ABSENT",
+    "worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0060-cycle1-activation-20261210"
+  },
   "remaining_backlog_tasks": 9,
   "resolution": "Activation recorded. Local targeted verification complete and stack removed.",
   "schema_version": "1.0",
@@ -5037,7 +5090,7 @@
     "candidate_worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0060-cycle1-activation-20261210",
     "disposable_stack": "REMOVED"
   },
-  "status": "NOT_TERMINAL",
+  "status": "TERMINAL_BLOCKED",
   "suspended_by_programme": [
     "OCOR-DEV-0060",
     "OCOR-DEV-0062",
@@ -5049,8 +5102,8 @@
     "OCOR-DEV-0068",
     "OCOR-DEV-0069"
   ],
-  "terminal_state": "CONTINUE",
-  "updated_at": "2026-12-10T08:45:03Z",
+  "terminal_state": "TERMINAL_BLOCKED",
+  "updated_at": "2026-12-10T17:55:26Z",
   "verify_request_id": null,
   "worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-rem0060-activation-20261210"
 }
