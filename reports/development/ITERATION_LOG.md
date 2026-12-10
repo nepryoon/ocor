@@ -17435,3 +17435,20 @@ SELF-CHECK-CELL-SCAN e RECORD-ROLES-COHERENCE-SCAN (2026-11-09). 15 righe, 90 ce
 Attesa CI della PR di stato: massimo 90 minuti dalla prima run, polling ogni 60 secondi e tredici check obbligatori per nome sull’HEAD esatto. Nessuna campagna di qualifica avviata. Claim invariati.
 
 Prossima azione. Riprendere OCOR-DEV-REM-0060 dopo la revisione preventiva OCOR-DEV-REM-0060-12ef03ec37ae-pre. Applicare l’esito, ricontrollare il candidato con il gate completo, eseguire la campagna a quattro corsie e il controllo distinto, depositare le prove B2 e chiedere la verifica finale dopo i controlli dei digest e delle teste.
+
+## 2026-12-10T19:23:36Z — OCOR-DEV-REM-0060, qualifica della riparazione 1
+
+Iterazione 15 di stima 3 (estensione fino alla 16). Implementatore di riserva Codex, OpenAI, modello ed effort non esposti. La revisione preventiva `OCOR-DEV-REM-0060-12ef03ec37ae-pre` è `SKIPPED` per indisponibilità dei revisori ammessi. L’esito proviene dal loop e ha SHA-256 `d77ed22234efb95ce5d669f88124c1f59ba78399471e46724ff80fb908920bb3`.
+
+Sul checkpoint `12ef03ec37ae677d7c0f5469f2f170f15056847d`, 34 passi rapidi e cinque controlli aggiuntivi PASS. Otto checksum e 14 verifiche documentali PASS. Il controllo del registro ha superato 21 test e 1.043 sottocasi. La scansione delle celle ha verificato 15 righe, 90 celle e 35 riferimenti a test.
+
+- Campagna `12ef03ec37ae-1796928235`: 6566 esiti JUnit, quattro corsie, 1842.789 s, margine 3557.211 s.
+- Controllo distinto `12ef03ec37ae-1796930084`: 752 esiti JUnit, quattro corsie, 339.709 s, margine 2360.291 s.
+
+Entrambe le unioni sono esatte, con zero fallimenti, errori, skip e residui. Alimentazione e download anonimi residui sono registrati nel record dell’unità. Le prove sono depositate per digest secondo B2. Le teste selezionate e i digest degli input sono stati ricontrollati.
+
+Candidato pubblicato `a9fdaf02017b3a6434ae6cf954925ebbf36edf3e` su `governed/ocor-dev-rem-0060-ncp-u12-tests`. Il verifier è assegnato al loop secondo `ROTAZIONE-REM-0060 (2026-12-10)`. Claude Code è di Anthropic, fornitore delle iterazioni 1–7. L’assegnazione ammette Claude Fable 5.2 o Claude Sonnet 5.5, effort max, con eccezione del PO dichiarata. Claim invariati.
+
+Prossima azione. Trattare il verdetto di OCOR-DEV-REM-0060-a9fdaf02017b-1 sull’HEAD a9fdaf02017b3a6434ae6cf954925ebbf36edf3e. Con GO, sigillare, attendere i tredici check obbligatori sull’HEAD esatto, integrare e sincronizzare lo stato. Con NO_GO, applicare il limite di OCOR-DEV-REM-0060-ITERATION-LIMIT (2026-12-10).
+
+Sul candidato pubblicato, il gate locale è di nuovo PASS con 34 passi e cinque controlli aggiuntivi. Il confronto con `origin/main` conferma che il registro `blockers` è identico. Per i 13 check obbligatori della PR di stato il limite di attesa è 90 minuti dall'avvio della prima run, con polling ogni 60 s.
