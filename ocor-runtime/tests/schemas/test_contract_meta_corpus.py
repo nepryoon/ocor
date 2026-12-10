@@ -14,7 +14,7 @@ of the contract surface:
   :2577-2726).
 
 Every fixture is synthesised from the manifested file itself (LLD v1.1 :31), deterministically: a
-positive instance per schema, then the negative corpus derived from it. Canonical bytes are RFC 8785
+baseline instance per schema, then separate accepted and rejected witnesses for conditional paths. Canonical bytes are RFC 8785
 (ocor_runtime.kernel.canonical) for the JSON surfaces and deterministic Protobuf serialisation for the
 registry messages; the digest is ``urn:sha256`` of those bytes.
 """
@@ -30,7 +30,7 @@ import sys
 import tempfile
 from collections.abc import Iterator
 from functools import cache
-from itertools import permutations
+from itertools import combinations, permutations
 from pathlib import Path
 from typing import Any, NamedTuple
 from urllib.parse import urljoin
@@ -41,7 +41,7 @@ import yaml
 from google.protobuf import descriptor_pb2, descriptor_pool, json_format, message_factory
 from google.protobuf.descriptor import Descriptor, FieldDescriptor
 from google.protobuf.message import DecodeError
-from jsonschema import Draft202012Validator, FormatChecker
+from jsonschema import Draft202012Validator, FormatChecker, ValidationError
 from referencing import Registry, Resource
 from referencing.jsonschema import DRAFT202012
 
@@ -438,26 +438,262 @@ def _conditional_sites(
             )
 
 
-def _branch_values(surface_id: str, site: _ConditionalSite) -> list[Any]:
-    try:
-        return [_at(_positive(surface_id), site.instance_path)]
-    except (IndexError, KeyError):
-        return []
+def _with_branch_fields(base: dict[str, Any], fields: dict[str, Any]) -> dict[str, Any]:
+    result = copy.deepcopy(base)
+    for key, value in copy.deepcopy(fields).items():
+        # A transport discriminator selects a closed object, replacing the whole arm.
+        if key != "transport" and isinstance(value, dict) and isinstance(result.get(key), dict):
+            result[key].update(value)
+        else:
+            result[key] = value
+    return result
+
+
+def _conditional_overrides(surface: Surface) -> Iterator[dict[str, Any]]:
+    """Select discriminators first, then supply the fields they require."""
+    name = surface.surface_id.rsplit("/", 1)[-1]
+    synth = _Synthesiser(surface)
+    if name.startswith("ADD#urn:ocor:schema:"):
+        name = name.split(":")[-2]
+    if surface.surface_id.startswith(GATEWAY) and name == "Problem":
+        served = synth.value(surface.node["properties"]["served"], surface.document, surface.uri)
+        for reason in ("STALE_CONTEXT", "PROJECTION_NOT_READY", "RELEASE_MISMATCH"):
+            yield {"reason_code": reason, "served": served}
+        yield {"reason_code": "CAPABILITY_DEFERRED", "deferred_element": "ELM-070"}
+    elif surface.surface_id.startswith(GATEWAY) and name in {"ObjectPageResponse", "SearchResponse"}:
+        field = "items" if name == "ObjectPageResponse" else "hits"
+        item = synth.value(surface.node["properties"][field]["items"], surface.document, surface.uri)
+        yield {field: [item]}
+    elif name == "MemoryAdmissionRequest":
+        candidate, document, base = synth.resolve({"$ref": "./governed-memory-item.schema.json"}, surface.document, surface.uri)
+        for branch in candidate["allOf"]:
+            fields = {
+                key: synth.value(candidate["properties"][key], document, base)
+                for key in branch["then"].get("required", ())
+            }
+            for key, constraint in branch["if"]["properties"].items():
+                fields[key] = synth.value(constraint, document, base) if "contains" not in constraint else [
+                    synth.value(constraint["contains"], document, base)
+                ]
+            yield {"candidate": fields}
+    elif name == "canonical-ingestion-envelope":
+        effective = synth.value(surface.node["properties"]["effective_time"], surface.document, surface.uri)
+        yield {"effective_time": effective}
+        for mode, definition in (("STREAM", "streamTransport"), ("CDC", "cdcTransport")):
+            transport = synth.value(surface.node["$defs"][definition], surface.document, surface.uri)
+            fields = {"ingest_mode": mode, "transport": transport}
+            if mode == "CDC":
+                fields["semantic_class"] = "CDC_CHANGE"
+            yield fields
+    elif name == "event-subscription-contract":
+        yield {"replay": {"replay_allowed": True, "max_replay_window": "P7D"}}
+    elif name == "mcp-tool-contract":
+        approval = {"mode": "DUAL_CONTROL", "independent_approver_count": 2, "required_approver_roles": ["urn:ocor:role:reviewer"]}
+        for risk in ("HIGH", "CRITICAL"):
+            yield {"risk_class": risk, "approval": approval}
+        yield {"approval": {**approval, "mode": "HUMAN_GATE", "independent_approver_count": 1}}
+        yield {
+            "effect_class": "EXECUTE_APPROVED_ACTION", "approval": approval,
+            "allowed_autonomy_tiers": ["EXECUTE_APPROVED"], "error_codes": ["EXECUTION_UNKNOWN"],
+            "idempotency": {"scope": "REQUEST", "key_required": True},
+            "evidence_requirements": {"input_evidence": "REQUIRED", "minimum_count": 1},
+        }
+        for effect, tier in (("PROPOSE_ACTION", "PROPOSE"), ("SIMULATE", "SIMULATE"), ("ANALYZE", "ANALYZE")):
+            yield {"effect_class": effect, "allowed_autonomy_tiers": [tier]}
+        yield {"compensation": {"mode": "HUMAN_AUTHORIZED", "compensation_contract_id": "urn:ocor:contract:undo"}}
+        yield {"retry": {"retry_safe": True, "max_attempts": 2}}
+    elif name == "action-type-contract":
+        roles = ["urn:ocor:role:reviewer", "urn:ocor:role:approver"]
+        approval = {"mode": "HUMAN_GATE", "independent_approver_count": 1, "required_approver_roles": roles[:1]}
+        dual = {"mode": "DUAL_CONTROL", "independent_approver_count": 2, "required_approver_roles": roles}
+        make_binding = synth.value(surface.node["properties"]["canonical_commit_binding"], surface.document, surface.uri)
+        canonical = {
+            "target": "CANONICAL_COMMIT", "effect_class": "CANONICAL_COMMIT", "risk_class": "R2_CONTROLLED",
+            "approval": approval, "evidence_requirements": {"proposal_evidence": "REQUIRED", "minimum_count": 1},
+        }
+        yield {**canonical, "canonical_commit_binding": make_binding}
+        yield {**canonical, "canonical_commit_binding": {**make_binding, "produced_assertion_class": "MergeDecision"}}
+        yield {"risk_class": "R3_HIGH_IMPACT", "approval": dual, "compensation": {"irreversibility_class": "IRREVERSIBLE"}}
+        yield {"compensation": {"mode": "HUMAN_AUTHORIZED", "compensation_action_type_id": "urn:ocor:action:undo"}}
+        yield {"retry": {"retry_safe": True, "max_attempts": 2}, "error_codes": ["SCHEMA_VIOLATION"]}
+
+
+def _conditional_positives(surface: Surface, sites: tuple[_ConditionalSite, ...]) -> Iterator[Any]:
+    base = _positive(surface.surface_id)
+    yield base
+    for overrides in _conditional_overrides(surface):
+        yield _with_branch_fields(base, overrides)
+    for path in dict.fromkeys(site.instance_path for site in sites if "if" in site.schema):
+        value = next((value for _, value in _existing_values(iter((base,)), path)), None)
+        if isinstance(value, dict) and value.get("mode") == "BEST_AVAILABLE":
+            for mode in ("AT_LEAST_COMMIT", "EXACT_AT_COMMIT"):
+                variant = copy.deepcopy(base)
+                _at(variant, path).update(mode=mode, required_commit="urn:ocor:commit:example")
+                yield variant
+
+
+def _existing_values(instances: Iterator[Any], path: tuple[str | int, ...]) -> Iterator[tuple[Any, Any]]:
+    for instance in instances:
+        try:
+            value = _at(instance, path)
+        except (IndexError, KeyError):
+            continue
+        yield instance, value
+
+
+def _edits(record: dict[str, Any], path: tuple[str, ...] = ()) -> Iterator[tuple[tuple[str, ...], Any, bool]]:
+    for key, value in record.items():
+        field = (*path, key)
+        yield field, None, True
+        if isinstance(value, dict):
+            yield from _edits(value, field)
+        else:
+            substitutes = [*WRONG_KINDS, 0, 2, False, True, "NONE", "OPTIONAL", "READ_ONLY", "R0_READ"]
+            for substitute in substitutes:
+                yield field, substitute, False
+    if "replay_allowed" in record and "max_replay_window" not in record:
+        yield (*path, "max_replay_window"), "P7D", False
+
+
+def _conditional_negative(
+    surface: Surface, site: _ConditionalSite, positives: list[tuple[Any, Any]], consequent: str,
+) -> bool:
+    predicate = surface.sub(site.schema["if"], site.base)
+    constraint = surface.sub(site.schema[consequent], site.base)
+    target_path = (*site.schema_path, consequent)
+    for instance, value in positives:
+        if not isinstance(value, dict):
+            continue
+        edits = list(_edits(value))
+        if value.get("target") == "EXTERNAL_ADAPTER" and "canonical_commit_binding" not in value:
+            binding = _Synthesiser(surface).value(
+                surface.node["properties"]["canonical_commit_binding"], site.document, site.base,
+            )
+            edits.append((("canonical_commit_binding",), binding, False))
+        for path, replacement, remove in edits:
+            candidate = copy.deepcopy(instance)
+            target = _at(candidate, site.instance_path)
+            parent = _at(target, path[:-1])
+            if remove:
+                del parent[path[-1]]
+            else:
+                parent[path[-1]] = replacement
+            if predicate.is_valid(target) != (consequent == "then") or constraint.is_valid(target):
+                continue
+            for error in surface.validator.iter_errors(candidate):
+                if tuple(error.absolute_schema_path)[:len(target_path)] == target_path and (
+                    tuple(error.absolute_path)[:len(site.instance_path)] == site.instance_path
+                ):
+                    return True
+    return False
 
 
 @pytest.mark.parametrize("surface_id", JSON_IDS)
 def test_json_conditional_sites_have_positive_witnesses_for_each_outcome(surface_id: str):
     surface = _json_surfaces()[surface_id]
-    sites = _conditional_sites(_Synthesiser(surface), surface.node, surface.document, surface.uri)
-    missing = []
+    sites = tuple(_conditional_sites(_Synthesiser(surface), surface.node, surface.document, surface.uri))
+    positives = list(_conditional_positives(surface, sites))
+    for instance in positives:
+        assert not surface.errors(instance), (surface_id, surface.errors(instance), instance)
     for site in sites:
         if "if" not in site.schema:
             continue
         predicate = surface.sub(site.schema["if"], site.base)
-        outcomes = {predicate.is_valid(value) for value in _branch_values(surface_id, site)}
-        if outcomes != {True, False}:
-            missing.append((site.schema_path, sorted({True, False} - outcomes)))
-    assert missing == [], f"missing conditional witnesses: {missing}"
+        cases = {True: [], False: []}
+        for instance, value in _existing_values(iter(positives), site.instance_path):
+            cases[predicate.is_valid(value)].append((instance, value))
+        assert all(cases.values()), (surface_id, site.schema_path, "missing accepted if outcome")
+        for consequent, outcome in (("then", True), ("else", False)):
+            if consequent in site.schema:
+                assert _conditional_negative(surface, site, cases[outcome], consequent), (
+                    surface_id, site.schema_path, consequent, "no negative witness rejected by this consequence",
+                )
+
+
+def test_json_conditional_inventory_matches_the_approved_surfaces():
+    sites = [
+        site
+        for surface in _json_surfaces().values()
+        for site in _conditional_sites(_Synthesiser(surface), surface.node, surface.document, surface.uri)
+    ]
+    assert sum("if" in site.schema for site in sites) == 48
+    assert sum("then" in site.schema for site in sites) == 48
+    assert sum("oneOf" in site.schema for site in sites) == 26
+    assert sum(len(site.schema.get("oneOf", ())) for site in sites) == 53
+
+
+def _exclusive_alternatives(left: dict[str, Any], right: dict[str, Any]) -> bool:
+    # The current unions discriminate by JSON kind or by a required constant.
+    types = (left.get("type"), right.get("type"))
+    if all(isinstance(kind, str) for kind in types) and types[0] != types[1]:
+        return set(types) != {"integer", "number"}
+    common_required = set(left.get("required", ())) & set(right.get("required", ()))
+    for key in common_required:
+        left_property = left.get("properties", {}).get(key, {})
+        right_property = right.get("properties", {}).get(key, {})
+        if "const" in left_property and "const" in right_property and left_property["const"] != right_property["const"]:
+            return True
+    return False
+
+
+def _at_site(positives: list[Any], site: _ConditionalSite, value: Any) -> Iterator[Any]:
+    if not site.instance_path:
+        yield value
+        return
+    for instance, _ in _existing_values(iter(positives), site.instance_path[:-1]):
+        candidate = copy.deepcopy(instance)
+        _at(candidate, site.instance_path[:-1])[site.instance_path[-1]] = value
+        yield candidate
+
+
+def _has_one_of_error(errors: Iterator[ValidationError], site: _ConditionalSite) -> bool:
+    for error in errors:
+        if (
+            tuple(error.absolute_schema_path) == (*site.schema_path, "oneOf")
+            and tuple(error.absolute_path) == site.instance_path
+        ) or _has_one_of_error(iter(error.context), site):
+            return True
+    return False
+
+
+@pytest.mark.parametrize("surface_id", JSON_IDS)
+def test_json_one_of_selects_each_alternative_and_rejects_nonexclusive_matches(surface_id: str):
+    surface = _json_surfaces()[surface_id]
+    synth = _Synthesiser(surface)
+    sites = tuple(_conditional_sites(synth, surface.node, surface.document, surface.uri))
+    positives = list(_conditional_positives(surface, sites))
+    for site in sites:
+        if "oneOf" not in site.schema:
+            continue
+        alternatives = site.schema["oneOf"]
+        assert len(alternatives) >= 2, (surface_id, site.schema_path)
+        resolved = [synth.resolve(branch, site.document, site.base) for branch in alternatives]
+        validators = [surface.sub(branch, site.base) for branch in alternatives]
+        union = surface.sub(site.schema, site.base)
+        for index, (node, document, base) in enumerate(resolved):
+            value = None if node.get("type") == "null" else synth.value(node, document, base)
+            assert [i for i, validator in enumerate(validators) if validator.is_valid(value)] == [index]
+            assert union.is_valid(value), (surface_id, site.schema_path, index)
+            assert any(surface.validator.is_valid(candidate) for candidate in _at_site(positives, site, value)), (
+                surface_id, site.schema_path, index, "no accepted instance at the public schema surface",
+            )
+        unmatched = next(value for value in WRONG_KINDS if not any(v.is_valid(value) for v in validators))
+        assert any(error.validator == "oneOf" for error in union.iter_errors(unmatched))
+        assert any(
+            _has_one_of_error(surface.validator.iter_errors(candidate), site)
+            for candidate in _at_site(positives, site, unmatched)
+        ), (surface_id, site.schema_path, "no negative witness rejected by this oneOf")
+        for left, right in combinations(range(len(alternatives)), 2):
+            assert _exclusive_alternatives(resolved[left][0], resolved[right][0]), (
+                surface_id, site.schema_path, left, right, "overlap has no explicit witness or disjointness proof",
+            )
+        # Two matches are impossible for the manifested alternatives. Duplicate one to
+        # distinguish exact-one semantics from any-of without changing the contract.
+        first, document, base = resolved[0]
+        overlap = None if first.get("type") == "null" else synth.value(first, document, base)
+        doubled = {**site.schema, "oneOf": [*alternatives, alternatives[0]]}
+        assert sum(surface.sub(option, site.base).is_valid(overlap) for option in doubled["oneOf"]) == 2
+        assert any(error.validator == "oneOf" for error in surface.sub(doubled, site.base).iter_errors(overlap))
 
 
 # --- JSON surfaces: tests -------------------------------------------------------------------
