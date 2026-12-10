@@ -2,18 +2,18 @@
   "assumptions": [
     "Catalogo e inventario misurati sulla base del branch. Rimisurare l\u2019inventario sul risultato integrabile se main avanza."
   ],
-  "base_sha": "cbe822b6a8c5b4ec689d0e39dfca2beb6a1025ff",
-  "baseline_commit": "cbe822b6a8c5b4ec689d0e39dfca2beb6a1025ff",
+  "base_sha": "65b7913bfe44f35988f0bc84cd90021b94b9fcee",
+  "baseline_commit": "65b7913bfe44f35988f0bc84cd90021b94b9fcee",
   "branch": "governed/state-sync-rem0060-repair1-checkpoint-20261210",
   "candidate_branch": "governed/ocor-dev-rem-0060-ncp-u12-tests",
   "candidate_branch_evidence": "governed/ocor-dev-rem-0060-ncp-u12-tests",
-  "candidate_code_head": "69420f5e1b7c408bf3c2711471b59e47c3d6a760",
+  "candidate_code_head": "12ef03ec37ae677d7c0f5469f2f170f15056847d",
   "candidate_evidence_reference": {
     "branch": "governed/ocor-dev-rem-0060-ncp-u12-tests",
-    "commit": "26ef5c9f881815ce716004a4783c1d1e633bdce2",
+    "commit": "a9fdaf02017b3a6434ae6cf954925ebbf36edf3e",
     "path": "reports/assurance/OCOR-DEV-REM-0060-RCCAD/OCOR-DEV-REM-0060.json"
   },
-  "candidate_head": "12ef03ec37ae677d7c0f5469f2f170f15056847d",
+  "candidate_head": "a9fdaf02017b3a6434ae6cf954925ebbf36edf3e",
   "candidate_local_branch": "governed/ocor-dev-rem-0060-repair1-checkpoint",
   "canonical_r1_human_gate_disposition": {
     "adopted_option": "2",
@@ -1364,8 +1364,8 @@
     }
   },
   "evidence_paths": [],
-  "exact_next_action": "Riprendere OCOR-DEV-REM-0060 dopo la revisione preventiva OCOR-DEV-REM-0060-12ef03ec37ae-pre. Applicare l\u2019esito, ricontrollare il candidato con il gate completo, eseguire la campagna a quattro corsie e il controllo distinto, depositare le prove B2 e chiedere la verifica finale dopo i controlli dei digest e delle teste.",
-  "execution_commit": "a5fe3ce28eea6eb540e572a67795608ed94ef164",
+  "exact_next_action": "Trattare il verdetto di OCOR-DEV-REM-0060-a9fdaf02017b-1 sull\u2019HEAD a9fdaf02017b3a6434ae6cf954925ebbf36edf3e. Con GO, sigillare, attendere i tredici check obbligatori sull\u2019HEAD esatto, integrare e sincronizzare lo stato. Con NO_GO, applicare il limite di OCOR-DEV-REM-0060-ITERATION-LIMIT (2026-12-10).",
+  "execution_commit": "12ef03ec37ae677d7c0f5469f2f170f15056847d",
   "full_campaign": "PASS",
   "fuseki_preamble_recheck_20261121": {
     "checked_request": "FUSEKI-REBUILD-IDENTITY-20261121",
@@ -1695,7 +1695,7 @@
     "result": "TAG_OK",
     "section_present": true
   },
-  "head_sha": "12ef03ec37ae677d7c0f5469f2f170f15056847d",
+  "head_sha": "a9fdaf02017b3a6434ae6cf954925ebbf36edf3e",
   "head_sha_role": "LOCAL_IMPLEMENTATION_CHECKPOINT",
   "historical_assumptions_before_rem0066_ammissione_scan_20261205": [
     "La fase A resta valida: contratto e matrice al commit 66c14f60e440f287a88c5e01a0ab30259e303a26, checkpoint 76ba26712f10267c29664eadb58c9aaf959e161a.",
@@ -15305,7 +15305,7 @@
   "historical_worktree_before_terminal_blocked_confirm_20261204": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-rem0066-plan-allowlist-shelved-20261204",
   "historical_worktree_before_terminal_blocked_confirm_20261206": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-rem0066-c1-scan-projection-shelved-20261206",
   "implementation_worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0060-cycle1-activation-20261210",
-  "independent_verification": "REPAIR_1_NOT_REQUESTED",
+  "independent_verification": "PENDING_EXTERNAL_LOOP",
   "inotify_campaign": {
     "campaign": "3ae284727c98-1794931254",
     "duration_seconds": 498.974,
@@ -15391,6 +15391,263 @@
     "targeted_passed": 534,
     "test_commit": "5a1f8c295a6890a088980015eee2a631ada7f928",
     "unit_full_suite": "NOT_EXECUTED"
+  },
+  "iteration_15_qualification": {
+    "base_sha": "65b7913bfe44f35988f0bc84cd90021b94b9fcee",
+    "candidate_branch": "governed/ocor-dev-rem-0060-ncp-u12-tests",
+    "candidate_head": "a9fdaf02017b3a6434ae6cf954925ebbf36edf3e",
+    "candidate_worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0060-cycle1-activation-20261210",
+    "distinct_check": {
+      "campaign": "12ef03ec37ae-1796930084",
+      "counts": {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "tests": 752
+      },
+      "head": "12ef03ec37ae677d7c0f5469f2f170f15056847d",
+      "lanes_run": 4,
+      "margin_seconds": 2360.291,
+      "mode": "FOUR_LANE",
+      "power_end": {
+        "read_at": "2026-12-10T19:20:24Z",
+        "source": "MAINS",
+        "supplies": {
+          "ADP0": {
+            "online": "1",
+            "type": "Mains"
+          },
+          "BAT0": {
+            "status": "Full",
+            "type": "Battery"
+          },
+          "ucsi-source-psy-USBC000:001": {
+            "online": "0",
+            "status": "Not charging",
+            "type": "USB"
+          },
+          "ucsi-source-psy-USBC000:002": {
+            "online": "0",
+            "status": "Not charging",
+            "type": "USB"
+          }
+        }
+      },
+      "power_start": {
+        "read_at": "2026-12-10T19:14:44Z",
+        "source": "MAINS",
+        "supplies": {
+          "ADP0": {
+            "online": "1",
+            "type": "Mains"
+          },
+          "BAT0": {
+            "status": "Full",
+            "type": "Battery"
+          },
+          "ucsi-source-psy-USBC000:001": {
+            "online": "0",
+            "status": "Not charging",
+            "type": "USB"
+          },
+          "ucsi-source-psy-USBC000:002": {
+            "online": "0",
+            "status": "Not charging",
+            "type": "USB"
+          }
+        }
+      },
+      "result_path": "reports/assurance/OCOR-DEV-REM-0060-RCCAD/artefacts/a60fc0c8126f1bb3a26b618c449c32dd7e31adf317909c65870746bb591edb6d.json",
+      "result_sha256": "a60fc0c8126f1bb3a26b618c449c32dd7e31adf317909c65870746bb591edb6d",
+      "status": "PASS",
+      "total_duration_seconds": 339.709,
+      "union": {
+        "collected": 752,
+        "duplicated": [],
+        "executed": 752,
+        "lanes": [
+          5,
+          482,
+          206,
+          59
+        ],
+        "missing": [],
+        "unexpected": []
+      }
+    },
+    "execution_commit": "12ef03ec37ae677d7c0f5469f2f170f15056847d",
+    "implementers": [
+      {
+        "agent": "Claude Code",
+        "iterations": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "model": "claude-opus-5-5",
+        "provider": "Anthropic",
+        "role": "implementer of reserve of the loop"
+      },
+      {
+        "agent": "Codex CLI",
+        "iterations": [
+          8,
+          9
+        ],
+        "model": "GPT-6 (Codex; exact variant not exposed to the session)",
+        "provider": "OpenAI",
+        "role": "implementer resuming the unit through its GO under LOOP-GROK-PRIMARY (2026-11-10)"
+      },
+      {
+        "agent": "Codex",
+        "effort": "ultra",
+        "iterations": [
+          10
+        ],
+        "model": "gpt-6.2-astra",
+        "provider": "OpenAI",
+        "role": "Exceptional-cycle implementer under CONFINE-G6 (2026-11-20)"
+      },
+      {
+        "agent": "Grok Build",
+        "iterations": [
+          11
+        ],
+        "model": "grok-4.7",
+        "provider": "xAI",
+        "role": "principal implementer of the ordinary rotation under ROTAZIONE-REM-0060 (2026-12-10), continuing the published candidate after the preventive review"
+      },
+      {
+        "agent": "Codex",
+        "iterations": [
+          12,
+          13,
+          14,
+          15
+        ],
+        "model": "NOT_EXPOSED_BY_RUNTIME",
+        "provider": "OpenAI",
+        "role": "Reserve implementer of repair cycle 1 under ROTAZIONE-REM-0060 (2026-12-10)"
+      }
+    ],
+    "iteration": 15,
+    "next_action": "Trattare il verdetto di OCOR-DEV-REM-0060-a9fdaf02017b-1 sull\u2019HEAD a9fdaf02017b3a6434ae6cf954925ebbf36edf3e. Con GO, sigillare, attendere i tredici check obbligatori sull\u2019HEAD esatto, integrare e sincronizzare lo stato. Con NO_GO, applicare il limite di OCOR-DEV-REM-0060-ITERATION-LIMIT (2026-12-10).",
+    "plan_unit": "NCP-U12",
+    "pre_campaign_gate": {
+      "additional_steps": 5,
+      "head": "12ef03ec37ae677d7c0f5469f2f170f15056847d",
+      "status": "PASS",
+      "steps": 34
+    },
+    "qualifying_campaign": {
+      "campaign": "12ef03ec37ae-1796928235",
+      "counts": {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "tests": 6566
+      },
+      "head": "12ef03ec37ae677d7c0f5469f2f170f15056847d",
+      "lanes_run": 4,
+      "margin_seconds": 3557.211,
+      "mode": "FOUR_LANE",
+      "power_end": {
+        "read_at": "2026-12-10T19:14:38Z",
+        "source": "MAINS",
+        "supplies": {
+          "ADP0": {
+            "online": "1",
+            "type": "Mains"
+          },
+          "BAT0": {
+            "status": "Full",
+            "type": "Battery"
+          },
+          "ucsi-source-psy-USBC000:001": {
+            "online": "0",
+            "status": "Not charging",
+            "type": "USB"
+          },
+          "ucsi-source-psy-USBC000:002": {
+            "online": "0",
+            "status": "Not charging",
+            "type": "USB"
+          }
+        }
+      },
+      "power_start": {
+        "read_at": "2026-12-10T18:43:55Z",
+        "source": "MAINS",
+        "supplies": {
+          "ADP0": {
+            "online": "1",
+            "type": "Mains"
+          },
+          "BAT0": {
+            "status": "Full",
+            "type": "Battery"
+          },
+          "ucsi-source-psy-USBC000:001": {
+            "online": "0",
+            "status": "Not charging",
+            "type": "USB"
+          },
+          "ucsi-source-psy-USBC000:002": {
+            "online": "0",
+            "status": "Not charging",
+            "type": "USB"
+          }
+        }
+      },
+      "result_path": "reports/assurance/OCOR-DEV-REM-0060-RCCAD/artefacts/a46c72b1296ee5a6c9cdb8f3680368f6f7c669b6bcd6ee5a0cdbaf264b10eb33.json",
+      "result_sha256": "a46c72b1296ee5a6c9cdb8f3680368f6f7c669b6bcd6ee5a0cdbaf264b10eb33",
+      "status": "PASS",
+      "total_duration_seconds": 1842.789,
+      "union": {
+        "collected": 6566,
+        "duplicated": [],
+        "executed": 6566,
+        "lanes": [
+          1,
+          2344,
+          2074,
+          2147
+        ],
+        "missing": [],
+        "unexpected": []
+      }
+    },
+    "repair_cycle": 1,
+    "review": {
+      "findings_by_severity": {
+        "advisory": 0,
+        "blocking": 0
+      },
+      "head_sha": "12ef03ec37ae677d7c0f5469f2f170f15056847d",
+      "outcome_file_sha256": "d77ed22234efb95ce5d669f88124c1f59ba78399471e46724ff80fb908920bb3",
+      "request_id": "OCOR-DEV-REM-0060-12ef03ec37ae-pre",
+      "reviewer": null,
+      "scope": "Consultative review of repair cycle 1. The loop recorded that no admissible reviewer or reserve was available.",
+      "verdict": "SKIPPED"
+    },
+    "status": "AWAITING_INDEPENDENT_VERIFICATION",
+    "unit": "OCOR-DEV-REM-0060",
+    "verifier_assignment": {
+      "agent": "Claude Code",
+      "authority": "ROTAZIONE-REM-0060 (2026-12-10), point 4",
+      "effort": "max",
+      "independence_limits": "Anthropic implemented iterations 1\u20137 using claude-opus-5-5; the Product Owner assigned different models in separate verifier contexts.",
+      "models": [
+        "claude-fable-5-2",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "Anthropic"
+    },
+    "verify_request_id": "OCOR-DEV-REM-0060-a9fdaf02017b-1"
   },
   "latest_ci_evidence": {
     "head_sha": "fbfa5801f5b402d88b707652da64951acdf72ae8",
@@ -15646,42 +15903,22 @@
       "status": "PASS"
     }
   ],
-  "next_action": "Riprendere OCOR-DEV-REM-0060 dopo la revisione preventiva OCOR-DEV-REM-0060-12ef03ec37ae-pre. Applicare l\u2019esito, ricontrollare il candidato con il gate completo, eseguire la campagna a quattro corsie e il controllo distinto, depositare le prove B2 e chiedere la verifica finale dopo i controlli dei digest e delle teste.",
-  "next_executable_action": "Riprendere OCOR-DEV-REM-0060 dopo la revisione preventiva OCOR-DEV-REM-0060-12ef03ec37ae-pre. Applicare l\u2019esito, ricontrollare il candidato con il gate completo, eseguire la campagna a quattro corsie e il controllo distinto, depositare le prove B2 e chiedere la verifica finale dopo i controlli dei digest e delle teste.",
+  "next_action": "Trattare il verdetto di OCOR-DEV-REM-0060-a9fdaf02017b-1 sull\u2019HEAD a9fdaf02017b3a6434ae6cf954925ebbf36edf3e. Con GO, sigillare, attendere i tredici check obbligatori sull\u2019HEAD esatto, integrare e sincronizzare lo stato. Con NO_GO, applicare il limite di OCOR-DEV-REM-0060-ITERATION-LIMIT (2026-12-10).",
+  "next_executable_action": "Trattare il verdetto di OCOR-DEV-REM-0060-a9fdaf02017b-1 sull\u2019HEAD a9fdaf02017b3a6434ae6cf954925ebbf36edf3e. Con GO, sigillare, attendere i tredici check obbligatori sull\u2019HEAD esatto, integrare e sincronizzare lo stato. Con NO_GO, applicare il limite di OCOR-DEV-REM-0060-ITERATION-LIMIT (2026-12-10).",
   "next_task": "OCOR-DEV-REM-0060",
-  "phase": "REM0060_REPAIR_1_AWAITING_PREVENTIVE_REVIEW",
+  "phase": "AWAITING_INDEPENDENT_VERIFICATION",
   "po_decisions_pending": [],
   "pre_campaign_review": {
-    "base_sha": "cbe822b6a8c5b4ec689d0e39dfca2beb6a1025ff",
-    "branch": "governed/ocor-dev-rem-0060-repair1-checkpoint",
-    "distinct_check": "NOT_EXECUTED",
-    "exact_head_checks_sha256": {
-      "exact-inputs-0031.json": "23110211230403caf21c762986fafd4496472a044f98eede55ef073524c2a5ea",
-      "exact-inputs-unit.json": "86def088a5671c0659cc0f5d767c02ef5acfc86528ea2ff7b037e658dc517bd6",
-      "exact-plan.log": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
-      "exact-roles-scan.json": "7fc57c18117513d17f3bf63d1c8116b2499169a3a7030a14b995552644b3ca39",
-      "exact-scope.log": "c9a5b6d4c67c75a68740873137d2d9180afe574f99116cd77a0e7106b02c0cd1"
+    "findings_by_severity": {
+      "advisory": 0,
+      "blocking": 0
     },
-    "failures": 0,
-    "full_campaign": "NOT_EXECUTED",
-    "gate_head": "69420f5e1b7c408bf3c2711471b59e47c3d6a760",
     "head_sha": "12ef03ec37ae677d7c0f5469f2f170f15056847d",
-    "iteration": 14,
-    "iteration_limit": 16,
-    "pre_campaign_steps_passed": 34,
-    "regression_duration_seconds": 40.309,
-    "regression_execution_commit": "df57e2bc9a4f13ac55075a5a9754f79c589c195c",
-    "regression_input_files": 103,
-    "regression_tests_passed": 5,
-    "repair_cycle": 1,
+    "outcome_file_sha256": "d77ed22234efb95ce5d669f88124c1f59ba78399471e46724ff80fb908920bb3",
     "request_id": "OCOR-DEV-REM-0060-12ef03ec37ae-pre",
-    "skipped": 0,
-    "status": "AWAITING_PREVENTIVE_REVIEW",
-    "subtests_passed": 1043,
-    "task_duration_seconds": 74.596,
-    "task_execution_commit": "a9ad1219676ce296a1e18e745949dd1e930f502f",
-    "tests_passed": 773,
-    "verification": "NOT_REQUESTED"
+    "reviewer": null,
+    "scope": "Consultative review of repair cycle 1. The loop recorded that no admissible reviewer or reserve was available.",
+    "verdict": "SKIPPED"
   },
   "preamble_observation": {
     "checked_request": "AGENTIC-RISK-MAP-PARTIAL-GAPS",
@@ -28375,39 +28612,76 @@
   "repair_cycle_disposition": "Exceptional cycle 1 active under CONFINE-G6 (2026-11-20).",
   "requirement_ids": [],
   "roles": {
-    "assigned_preventive_reviewer": {
-      "effort": "max",
-      "model": "claude-fable-5-2",
-      "process": "Claude Code",
-      "provider": "Anthropic"
-    },
-    "assigned_verifier": {
-      "model": "Grok",
-      "process": "Cursor",
-      "provider": "xAI"
-    },
     "implementers": [
       {
-        "iterations": "1\u20137",
+        "agent": "Claude Code",
+        "iterations": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
         "model": "claude-opus-5-5",
-        "process": "Claude Code",
-        "provider": "Anthropic"
+        "provider": "Anthropic",
+        "role": "implementer of reserve of the loop"
       },
       {
-        "iterations": "8\u20139",
-        "model": "historical variant unrecorded",
-        "process": "Codex",
-        "provider": "OpenAI"
+        "agent": "Codex CLI",
+        "iterations": [
+          8,
+          9
+        ],
+        "model": "GPT-6 (Codex; exact variant not exposed to the session)",
+        "provider": "OpenAI",
+        "role": "implementer resuming the unit through its GO under LOOP-GROK-PRIMARY (2026-11-10)"
       },
       {
+        "agent": "Codex",
         "effort": "ultra",
-        "iterations": "10",
+        "iterations": [
+          10
+        ],
         "model": "gpt-6.2-astra",
-        "process": "Codex",
-        "provider": "OpenAI"
+        "provider": "OpenAI",
+        "role": "Exceptional-cycle implementer under CONFINE-G6 (2026-11-20)"
+      },
+      {
+        "agent": "Grok Build",
+        "iterations": [
+          11
+        ],
+        "model": "grok-4.7",
+        "provider": "xAI",
+        "role": "principal implementer of the ordinary rotation under ROTAZIONE-REM-0060 (2026-12-10), continuing the published candidate after the preventive review"
+      },
+      {
+        "agent": "Codex",
+        "iterations": [
+          12,
+          13,
+          14,
+          15
+        ],
+        "model": "NOT_EXPOSED_BY_RUNTIME",
+        "provider": "OpenAI",
+        "role": "Reserve implementer of repair cycle 1 under ROTAZIONE-REM-0060 (2026-12-10)"
       }
     ],
-    "reviewer_independence_limit": "Anthropic implemented iterations 1\u20137."
+    "preventive_reviewer": null,
+    "verifier_assignment": {
+      "agent": "Claude Code",
+      "authority": "ROTAZIONE-REM-0060 (2026-12-10), point 4",
+      "effort": "max",
+      "independence_limits": "Anthropic implemented iterations 1\u20137 using claude-opus-5-5; the Product Owner assigned different models in separate verifier contexts.",
+      "models": [
+        "claude-fable-5-2",
+        "claude-sonnet-5-5"
+      ],
+      "provider": "Anthropic"
+    }
   },
   "rollback_result": "Teardown verified empty for the session stack. Published commits remain available.",
   "schema_version": "1.0",
@@ -33385,7 +33659,7 @@
     "workflow_steps_passed": 39
   },
   "unresolved_blockers": [],
-  "updated_at": "2026-12-10T18:23:02Z",
-  "verify_request_id": null,
+  "updated_at": "2026-12-10T19:23:36Z",
+  "verify_request_id": "OCOR-DEV-REM-0060-a9fdaf02017b-1",
   "worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0060-cycle1-activation-20261210"
 }
