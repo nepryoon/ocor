@@ -715,9 +715,20 @@
           "model": "gpt-6.2-astra",
           "process": "Codex",
           "provider": "OpenAI"
+        },
+        {
+          "iterations": "11",
+          "model": "grok-4.7",
+          "process": "Grok Build",
+          "provider": "xAI"
         }
       ],
-      "reviewer_independence_limit": "Anthropic implemented iterations 1–7."
+      "preventive_reviewer": {
+        "model": "cursor-grok-4.6-xhigh",
+        "process": "Cursor",
+        "provider": "xAI"
+      },
+      "reviewer_independence_limit": "xAI reviewed a head written by Anthropic and OpenAI. Grok Build (xAI) is the principal implementer from ROTAZIONE-REM-0060 (2026-12-10) and writes the repair after this review. The final verifier is Claude Code (Anthropic)."
     },
     "worktree_provenance": "Fresh checkout of the published candidate. No unpublished parallel work was imported."
   },
@@ -866,6 +877,15 @@
       "model": "gpt-6.2-astra",
       "provider": "OpenAI",
       "role": "Exceptional-cycle implementer under CONFINE-G6 (2026-11-20)"
+    },
+    {
+      "agent": "Grok Build",
+      "iterations": [
+        11
+      ],
+      "model": "grok-4.7",
+      "provider": "xAI",
+      "role": "principal implementer of the ordinary rotation under ROTAZIONE-REM-0060 (2026-12-10), continuing the published candidate after the preventive review"
     }
   ],
   "input_robustness_self_check": {
@@ -900,6 +920,21 @@
         "rows": 14
       },
       "head": "60eb8bfe2198f850b1275b3c41c375d99127dbce",
+      "iteration_11": {
+        "cells": 90,
+        "cited_tests": 35,
+        "collect_exit": 0,
+        "collected_cited": 35,
+        "counts": {
+          "FIXED": 27,
+          "N/A": 25,
+          "OTHER": 0,
+          "PASS": 38
+        },
+        "errors": [],
+        "output_sha256": "627478dba809839bf7141f7a66b81eb1bdf739a88ae5c3289627f83e8061c95e",
+        "rows": 15
+      },
       "output_sha256": "627478dba809839bf7141f7a66b81eb1bdf739a88ae5c3289627f83e8061c95e",
       "rows": 15,
       "rule": "SELF-CHECK-CELL-SCAN (2026-11-09), first applied in iteration 6"
@@ -1285,7 +1320,7 @@
           "finite_numbers": "FIXED (NaN, Infinity and -Infinity in the payload of a C5 answer: refused by the string-value check before any conversion or digest, _delivered_record)",
           "processes_and_resources": "PASS (the kafka_topic fixture destroys the isolated broker and its volume in finally, test_first_governed_slice.py:366-369; restart_broker stops and starts that broker and rebuilds the rig)",
           "strict_decoding": "PASS (the retained C5 backbone decodes every journal record before delivery, c5/backbone.py:350-359; a payload that is not canonical I-JSON, such as a lone surrogate, fails the thread when its digest is recomputed, _delivered_record)",
-          "types_before_conversions": "FIXED (port answer returned without an exception but malformed: not a tuple, wrong count, None or mapping events, a mapping envelope, a payload that is not a non-empty mapping of strings, integer, boolean, null, bytes or nested values, missing or non-mapping integrity, a digest that is boolean, integer, null, empty, non-ASCII, uppercase, unprefixed or long; each fails the thread with a C5 answer message, _delivered_record)"
+          "types_before_conversions": "FIXED (port answer returned without an exception but malformed: not a tuple, wrong count, None or mapping events, a mapping envelope, a payload that is not a non-empty mapping of strings, including an empty mapping whose integrity digest is the digest of that payload (empty-payload, d2464f7d), integer, boolean, null, bytes or nested values, missing or non-mapping integrity, a digest that is boolean, integer, null, empty, non-ASCII, uppercase, unprefixed or long; each fails the thread with a C5 answer message, _delivered_record)"
         },
         "file": "ocor-runtime/tests/mission_thread/test_first_governed_slice.py",
         "function": "_Backbone.consume, _delivered_record, _Backbone.produce, _Backbone.restart_broker",
@@ -1363,7 +1398,7 @@
     "scripts/validate_ocor_development_plan.py": "5d1957db478ceaf562b76b486e76c20f514198299073267410cb6b451ab09253"
   },
   "inputs_definition": "Selected versioned inputs to the U12 targeted run and its prechecks. The historical 0031 result is separate. Its new regression record will use an observed A1 file trace.",
-  "iteration_limit": "Iteration 10 of 13 under NCP-U12-CONTRACT-ERROR-CODES (2026-11-10), B1. Exceptional cycle 1.",
+  "iteration_limit": "Iteration 11 of 13 under NCP-U12-CONTRACT-ERROR-CODES (2026-11-10), B1. ROTAZIONE-REM-0060 (2026-12-10) closed the exceptional cycle; this iteration continues the published candidate on the ordinary rotation.",
   "known_divergences_registered": {
     "NCR-C2-014": [
       "C2 CAPABILITY_DENIED",
@@ -1431,14 +1466,37 @@
   ],
   "plan_unit": "NCP-U12",
   "preventive_review": {
-    "assigned_reviewer": {
-      "effort": "max",
-      "model": "claude-fable-5-2",
-      "process": "Claude Code",
-      "provider": "Anthropic"
+    "advisory_dispositions": [],
+    "blocking_dispositions": [
+      {
+        "disposition": "FIXED: empty-payload, an empty C5 payload mapping whose integrity digest is the digest of that payload, fails the thread with a C5 answer message (GREEN d2464f7d66db7b3f289b017639b278c60860ceae). A mutation that drops the emptiness check accepts the answer (not committed; log sha256 fee8a94e658790a883c11c54b833ad056aff18a86580e1b2f0b087d3daf3dbaa). Mission-thread assertions are unchanged. The review is not repeated.",
+        "id": "P1"
+      }
+    ],
+    "contested_findings": [],
+    "findings_by_severity": {
+      "advisory": 0,
+      "blocking": 1
     },
-    "independence_limit": "Anthropic implemented iterations 1–7.",
-    "status": "PENDING_EXTERNAL_REVIEW"
+    "head_sha": "4eb3e743c68d8bec7c32186adbb5082ecdf98c30",
+    "independence_limits": "The reviewer is xAI, the same vendor as Grok Build, principal implementer from ROTAZIONE-REM-0060 (2026-12-10). The reviewed head was written by Claude Code (Anthropic, iterations 1-7) and Codex (OpenAI, iterations 8-10). The final verifier is Claude Code (Anthropic) and does not read this outcome.",
+    "note": "consultative (PRE-CAMPAIGN-REVIEW (2026-10-26) point 4): no finding text is copied; the fix is covered by the campaign and the independent verification",
+    "outcome_file_sha256": "37af536dd56dd0fd8a984168e8917381432802200cced0fbb153c4fa034ad6ea",
+    "request_id": "OCOR-DEV-REM-0060-4eb3e743c68d-pre",
+    "reviewer": {
+      "agent": "Cursor",
+      "model": "cursor-grok-4.6-xhigh",
+      "provider": "xAI"
+    },
+    "self_check_checklist_point_3": [
+      {
+        "category": "types before conversions; empty mapping refused (SELF-CHECK-CLASS-COVERAGE (2026-11-08); TEXT-FORM-AND-PORT-ANSWER-CLASSES (2026-11-09))",
+        "cell_state_at_review": "FIXED",
+        "finding": "P1",
+        "row_that_should_have_caught_it": "ocor-runtime/tests/mission_thread/test_first_governed_slice.py row _Backbone.consume / _delivered_record: types_before_conversions already named a non-empty mapping of strings and was FIXED, without a negative case whose digest is valid"
+      }
+    ],
+    "verdict": "BLOCKING_FINDINGS"
   },
   "prior_evidence_paths_allowlist_precheck": {
     "method": "temporary detached worktree at the head; a placeholder for each new path, a trailing newline appended to each existing file of the list; scripts/validate_ocor_development_plan.py --base-ref <merge-base with origin/main> --authorized-extension (the command of the plan step of PRE-CAMPAIGN-GATE); worktree removed, no placeholder committed",
@@ -1954,22 +2012,23 @@
     ],
     "coverage": "Task selection on the real disposable stack. Subtests are counted separately from pytest cases.",
     "full_suite": "NOT_EXECUTED",
-    "head": "2ec49a9204de4ec51c55957722d19c3edab11869",
+    "head": "d2464f7d66db7b3f289b017639b278c60860ceae",
     "junit_counts": {
       "errors": "0",
       "failures": "0",
       "skipped": "0",
-      "tests": "1679"
+      "tests": "1680"
     },
-    "pytest_summary": "636 passed, 1043 subtests passed in 69.51s (0:01:09)",
+    "pytest_summary": "637 passed, 1043 subtests passed in 69.92s (0:01:09)",
     "task": {
       "errors": 0,
       "failed": 0,
-      "passed": 636,
-      "pytest_seconds": 69.51,
+      "passed": 637,
+      "previous_head_2ec49a92": "636 passed, 1043 subtests passed in 69.51s",
+      "pytest_seconds": 69.92,
       "skipped": 0,
       "subtests_passed": 1043,
-      "supervised_seconds": 70.557
+      "supervised_seconds": 69.92
     }
   },
   "task_id": "OCOR-DEV-REM-0060",
@@ -2023,6 +2082,11 @@
       "commit": "725da3f",
       "fingerprint": "6d6cfb1ae9aa50a40ba88ccf34fbde00490f43d892e962ad88e9dc1693989560",
       "summary": "coverage check GREEN in the known-divergence form; four ACT-T31 cases still RED"
+    },
+    "GREEN_EMPTY_PAYLOAD": {
+      "commit": "d2464f7d66db7b3f289b017639b278c60860ceae",
+      "fingerprint": "fee8a94e658790a883c11c54b833ad056aff18a86580e1b2f0b087d3daf3dbaa",
+      "summary": "empty-payload refuses an empty C5 payload whose digest is valid; the mutation that drops the emptiness check accepts it (fingerprint of that log) and is not committed"
     },
     "GREEN_P1_P3": {
       "commit": "5657fb3",
