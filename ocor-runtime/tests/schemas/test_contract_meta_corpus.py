@@ -32,7 +32,7 @@ from collections.abc import Iterator
 from functools import cache
 from itertools import permutations
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 from urllib.parse import urljoin
 
 import grpc_tools
@@ -391,6 +391,73 @@ def _at(instance: Any, path: tuple[Any, ...]) -> Any:
 
 JSON_IDS = sorted(surface for surface in COVERED_SURFACE if not surface.startswith(PROTO))
 RECORD_IDS = [surface for surface in JSON_IDS if surface not in NOT_A_RECORD]
+
+
+class _ConditionalSite(NamedTuple):
+    instance_path: tuple[str | int, ...]
+    schema_path: tuple[str | int, ...]
+    schema: dict[str, Any]
+    document: dict[str, Any]
+    base: str
+
+
+def _conditional_sites(
+    synthesiser: _Synthesiser,
+    node: Any,
+    document: dict[str, Any],
+    base: str,
+    instance_path: tuple[str | int, ...] = (),
+    schema_path: tuple[str | int, ...] = (),
+    ancestors: tuple[int, ...] = (),
+) -> Iterator[_ConditionalSite]:
+    if not isinstance(node, dict) or id(node) in ancestors:
+        return
+    ancestors = (*ancestors, id(node))
+    if "$ref" in node:
+        target, target_document, target_base = synthesiser.resolve({"$ref": node["$ref"]}, document, base)
+        yield from _conditional_sites(
+            synthesiser, target, target_document, target_base, instance_path, schema_path, ancestors,
+        )
+    if "if" in node or "oneOf" in node:
+        yield _ConditionalSite(instance_path, schema_path, node, document, base)
+    for keyword in ("allOf", "anyOf", "oneOf", "prefixItems"):
+        for index, child in enumerate(node.get(keyword, ())):
+            child_path = (*instance_path, index) if keyword == "prefixItems" else instance_path
+            yield from _conditional_sites(
+                synthesiser, child, document, base, child_path, (*schema_path, keyword, index), ancestors,
+            )
+    for key, child in node.get("properties", {}).items():
+        yield from _conditional_sites(
+            synthesiser, child, document, base, (*instance_path, key), (*schema_path, "properties", key), ancestors,
+        )
+    for keyword in ("if", "then", "else", "not", "items", "contains", "additionalProperties", "unevaluatedProperties"):
+        if keyword in node:
+            child_path = (*instance_path, 0) if keyword in {"items", "contains"} else instance_path
+            yield from _conditional_sites(
+                synthesiser, node[keyword], document, base, child_path, (*schema_path, keyword), ancestors,
+            )
+
+
+def _branch_values(surface_id: str, site: _ConditionalSite) -> list[Any]:
+    try:
+        return [_at(_positive(surface_id), site.instance_path)]
+    except (IndexError, KeyError):
+        return []
+
+
+@pytest.mark.parametrize("surface_id", JSON_IDS)
+def test_json_conditional_sites_have_positive_witnesses_for_each_outcome(surface_id: str):
+    surface = _json_surfaces()[surface_id]
+    sites = _conditional_sites(_Synthesiser(surface), surface.node, surface.document, surface.uri)
+    missing = []
+    for site in sites:
+        if "if" not in site.schema:
+            continue
+        predicate = surface.sub(site.schema["if"], site.base)
+        outcomes = {predicate.is_valid(value) for value in _branch_values(surface_id, site)}
+        if outcomes != {True, False}:
+            missing.append((site.schema_path, sorted({True, False} - outcomes)))
+    assert missing == [], f"missing conditional witnesses: {missing}"
 
 
 # --- JSON surfaces: tests -------------------------------------------------------------------
