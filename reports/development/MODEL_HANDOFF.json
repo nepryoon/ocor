@@ -2,9 +2,9 @@
   "assumptions": [
     "Catalogo e inventario misurati sulla base del branch. Rimisurare l\u2019inventario sul risultato integrabile se main avanza."
   ],
-  "base_sha": "bbd9cf9567cbda2ec8d299f65ab935290c18c1d7",
-  "baseline_commit": "bbd9cf9567cbda2ec8d299f65ab935290c18c1d7",
-  "branch": "governed/state-sync-rem0063-partition-alignment",
+  "base_sha": "f1a984adba55a05abcf8733ef123518e679b6d3d",
+  "baseline_commit": "f1a984adba55a05abcf8733ef123518e679b6d3d",
+  "branch": "governed/percorso-g6-registration-20261210",
   "candidate_branch": "governed/ocor-dev-rem-0063-cycle10-campaign",
   "candidate_branch_evidence": "governed/ocor-dev-rem-0060-ncp-u12-tests",
   "candidate_code_head": "7343d962ac62828feed3159c4d319c49e5e0eb19",
@@ -28,7 +28,13 @@
   "changed_paths": [
     "reports/development/EXECUTION_STATE.json",
     "reports/development/ITERATION_LOG.md",
-    "reports/development/MODEL_HANDOFF.json"
+    "reports/development/MODEL_HANDOFF.json",
+    "reports/development/NORMATIVE_CONFORMANCE_REGISTER.json",
+    "reports/development/decision_requests/MISSION-THREAD-VIEW.md",
+    "reports/development/decision_requests/PERCORSO-G6.md",
+    "reports/planning/OCOR_PLANNING_VALIDATION_REPORT.md",
+    "reports/planning/OCOR_PLAN_RUN_STATE.json",
+    "scripts/validate_ocor_development_plan.py"
   ],
   "checkpoint_integration": {
     "branch": "governed/state-sync-rem0060-iter9-20261110",
@@ -200,7 +206,7 @@
     ]
   ],
   "context_manifest_sha256": "2ad43a733bb86b64de70ea15b9a34544d510c9ae57afe5958e349de4b21c5b77",
-  "current_task": "OCOR-DEV-REM-0063",
+  "current_task": "PERCORSO-G6-REGISTRAZIONE-GOVERNATA",
   "cycle11_green": {
     "branch": "governed/ocor-dev-rem-0063-cycle10-campaign",
     "probe_output_sha256": "82a125c20365f2be60ceca9f99a8977211e435f0d3b9a9eae4717b3cfa0144ee",
@@ -1363,7 +1369,10 @@
       "url": "https://github.com/nepryoon/ocor/pull/840"
     }
   },
-  "evidence_paths": [],
+  "evidence_paths": [
+    "reports/development/decision_requests/MISSION-THREAD-VIEW.md",
+    "reports/development/decision_requests/PERCORSO-G6.md"
+  ],
   "exact_next_action": "Rileggere la disposition di OCOR-DEV-REM-0063-PARTITION-ALIGNMENT; riprendere da 7343d962ac62828feed3159c4d319c49e5e0eb19 su governed/ocor-dev-rem-0063-ci-part-wall nel worktree .ocor/worktrees/rem0063-ci-part-wall-a1 e applicare soltanto l\u2019opzione adottata. Nel frattempo rivalutare il lavoro indipendente, compresa la registrazione PERCORSO-G6-REGISTRAZIONE-GOVERNATA se decisa.",
   "execution_commit": "12ef03ec37ae677d7c0f5469f2f170f15056847d",
   "full_campaign": "PASS",
@@ -15903,9 +15912,122 @@
       "status": "PASS"
     }
   ],
-  "next_action": "Rileggere la disposition di OCOR-DEV-REM-0063-PARTITION-ALIGNMENT; riprendere da 7343d962ac62828feed3159c4d319c49e5e0eb19 su governed/ocor-dev-rem-0063-ci-part-wall nel worktree .ocor/worktrees/rem0063-ci-part-wall-a1 e applicare soltanto l\u2019opzione adottata. Nel frattempo rivalutare il lavoro indipendente, compresa la registrazione PERCORSO-G6-REGISTRAZIONE-GOVERNATA se decisa.",
+  "next_action": "Rileggere la disposition di OCOR-DEV-REM-0063-PARTITION-ALIGNMENT; se decisa, riprendere da 7343d962ac62828feed3159c4d319c49e5e0eb19 su governed/ocor-dev-rem-0063-ci-part-wall nel worktree .ocor/worktrees/rem0063-ci-part-wall-a1 e applicare soltanto l\u2019opzione adottata. REM-0070 segue l\u2019integrazione di REM-0063.",
   "next_executable_action": "Rileggere la disposition di OCOR-DEV-REM-0063-PARTITION-ALIGNMENT; riprendere da 7343d962ac62828feed3159c4d319c49e5e0eb19 su governed/ocor-dev-rem-0063-ci-part-wall nel worktree .ocor/worktrees/rem0063-ci-part-wall-a1 e applicare soltanto l\u2019opzione adottata. Nel frattempo rivalutare il lavoro indipendente, compresa la registrazione PERCORSO-G6-REGISTRAZIONE-GOVERNATA se decisa.",
   "next_task": "OCOR-DEV-REM-0063",
+  "percorso_g6_registration_20261210": {
+    "baseline_commit": "f1a984adba55a05abcf8733ef123518e679b6d3d",
+    "blocker_registry_comparison": {
+      "checked": 187,
+      "decision_header_checked": "DECIDED_BY_PO (disposition sul branch della richiesta)",
+      "integrated_tasks_in_closed_blockers": 0
+    },
+    "branch": "governed/percorso-g6-registration-20261210",
+    "current_evidence_pins": [
+      {
+        "completed": false,
+        "path": "scripts/validate_ocor_development_plan.py",
+        "pin": "1e9ae1aa23c1874f81ade2597e16082de72ac0c03b19b5032d2634f9d8ab3d0d",
+        "record_id": "OCOR-DEV-REM-0018-requalified-rem0063-ci-argv-45c0a6b11a80",
+        "task": "OCOR-DEV-REM-0018"
+      },
+      {
+        "completed": false,
+        "path": "scripts/validate_ocor_development_plan.py",
+        "pin": "c284752fc081be0a9e7ee63da42460aa3e54fd79a562c32ab8bc98d329123827",
+        "record_id": "OCOR-DEV-REM-0022-requalified-fuseki-20261121-dd0467f18816",
+        "task": "OCOR-DEV-REM-0022"
+      },
+      {
+        "completed": false,
+        "path": "scripts/validate_ocor_development_plan.py",
+        "pin": "1e9ae1aa23c1874f81ade2597e16082de72ac0c03b19b5032d2634f9d8ab3d0d",
+        "record_id": "OCOR-DEV-REM-0023-requalified-rem0063-ci-argv-45c0a6b11a80",
+        "task": "OCOR-DEV-REM-0023"
+      },
+      {
+        "completed": false,
+        "path": "scripts/validate_ocor_development_plan.py",
+        "pin": "7bcb652ccbed7d5154d3231b386725dbb31bfe199c5a9ac053977e6828ce196b",
+        "record_id": "OCOR-DEV-REM-0036-requalified-rem0059-636975eaacd7",
+        "task": "OCOR-DEV-REM-0036"
+      },
+      {
+        "completed": false,
+        "path": "reports/planning/OCOR_PLAN_RUN_STATE.json",
+        "pin": "ae3fde4245d75d6e2cfb0065c326552cdc7404d406e8292fa2bc87f653e39c2c",
+        "record_id": "OCOR-DEV-REM-0037-requalified-rem0056-de79d986d7f3",
+        "task": "OCOR-DEV-REM-0037"
+      },
+      {
+        "completed": false,
+        "path": "scripts/validate_ocor_development_plan.py",
+        "pin": "3c0fb2aaff43a3a71916d286e59b1c3b17597cef0ed1edfde714b034fa3ba4b5",
+        "record_id": "OCOR-DEV-REM-0037-requalified-rem0056-de79d986d7f3",
+        "task": "OCOR-DEV-REM-0037"
+      },
+      {
+        "completed": false,
+        "path": "scripts/validate_ocor_development_plan.py",
+        "pin": "1e9ae1aa23c1874f81ade2597e16082de72ac0c03b19b5032d2634f9d8ab3d0d",
+        "record_id": "OCOR-DEV-REM-0038-requalified-rem0063-ci-argv-45c0a6b11a80",
+        "task": "OCOR-DEV-REM-0038"
+      },
+      {
+        "completed": false,
+        "path": "reports/development/NORMATIVE_CONFORMANCE_REGISTER.json",
+        "pin": "0741bd3e06b49db84e1a862bf1d5e08460626cbb276412f1ce08a0778ee41c17",
+        "record_id": "OCOR-DEV-REM-0053-requalified-rem0054-ff0508c04e5c",
+        "task": "OCOR-DEV-REM-0053"
+      },
+      {
+        "completed": false,
+        "path": "reports/planning/OCOR_PLAN_RUN_STATE.json",
+        "pin": "2cbe44c0bde095c486c1ab24c1e2e21e065744cf084bf9c510b116d89c7f2952",
+        "record_id": "OCOR-DEV-REM-0053-requalified-rem0054-ff0508c04e5c",
+        "task": "OCOR-DEV-REM-0053"
+      },
+      {
+        "completed": false,
+        "path": "scripts/validate_ocor_development_plan.py",
+        "pin": "62661c88b7c864748d0ec8a31b9128dd8b6bb1a5ee7da34259966abdca1e6bf1",
+        "record_id": "OCOR-DEV-REM-0053-requalified-rem0054-ff0508c04e5c",
+        "task": "OCOR-DEV-REM-0053"
+      }
+    ],
+    "decision_refs": {
+      "MISSION-THREAD-VIEW": {
+        "path": "reports/development/decision_requests/MISSION-THREAD-VIEW.md",
+        "sha256": "b6e7544afb9c6d45b299a89a0316d0344055c2f528fa26744825e688e591916b"
+      },
+      "PERCORSO-G6": {
+        "path": "reports/development/decision_requests/PERCORSO-G6.md",
+        "sha256": "f04a26b858988102abe419fa52f6c9da234f1e2d852fa2de19c3825415647d47"
+      }
+    },
+    "disposition": {
+      "branch": "governed/decision-request-percorso-g6-registrazione-governata",
+      "commit": "7f8a07169f5d98c6b6071ce51e0be8e1b56727a9",
+      "path": "reports/development/decision_requests/PERCORSO-G6-REGISTRAZIONE-GOVERNATA.md",
+      "sha256": "f5a6d5895eb582ce078d4c633155cd3f55be71c17488188af1a75f0d5044cb1d"
+    },
+    "implementation": {
+      "agent": "Codex",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "model": "NOT_EXPOSED_BY_RUNTIME",
+      "provider": "OpenAI",
+      "role": "implementatore di riserva"
+    },
+    "integration_condition": "CI completa con tredici check richiesti verdi sull\u2019HEAD esatto.",
+    "inventory_stdout_sha256": "7d19275a173171acf774500cd5110e5ac3a461476c502a1ab2cba94c3626b675",
+    "next_action": "Rileggere la disposition di OCOR-DEV-REM-0063-PARTITION-ALIGNMENT; se decisa, riprendere da 7343d962ac62828feed3159c4d319c49e5e0eb19 su governed/ocor-dev-rem-0063-ci-part-wall nel worktree .ocor/worktrees/rem0063-ci-part-wall-a1 e applicare soltanto l\u2019opzione adottata. REM-0070 segue l\u2019integrazione di REM-0063.",
+    "plan_unit": "NCP-U17",
+    "register_resolved_entries_count": 81,
+    "requalifications": [],
+    "status": "REGISTRATION_RECORDED",
+    "task": "PERCORSO-G6-REGISTRAZIONE-GOVERNATA",
+    "worktree": ".ocor/worktrees/percorso-g6-registration-20261210"
+  },
   "phase": "INTEGRATION_BLOCKED_ON_DECISION",
   "po_decisions_pending": [
     "OCOR-DEV-REM-0063-PARTITION-ALIGNMENT",
@@ -33861,8 +33983,8 @@
     "OCOR-DEV-REM-0063-PARTITION-ALIGNMENT",
     "PERCORSO-G6-REGISTRAZIONE-GOVERNATA"
   ],
-  "updated_at": "2026-12-10T22:14:49Z",
+  "updated_at": "2026-12-10T22:44:02Z",
   "verdict_sha256": "aa4d79726e7037176ae7a04d650eafffba16f06d46dc80ee44ac1fccf13e805f",
   "verify_request_id": "OCOR-DEV-REM-0060-a9fdaf02017b-1",
-  "worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-rem0063-partition-alignment"
+  "worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/percorso-g6-registration-20261210"
 }

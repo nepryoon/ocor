@@ -6888,10 +6888,10 @@
           "path": "docs/OCOR_LLD_v1.1.md"
         }
       ],
-      "plan_unit": null,
+      "plan_unit": "NCP-U17",
       "po_decision_ref": {
-        "path": "reports/development/decision_requests/FABLE52-EXTENSION-ASSESSMENT.md",
-        "sha256": "bcf636db0f6f1c062ce57045932fe91d6a3754f5bd5be081a8603b665e4bf076"
+        "path": "reports/development/decision_requests/MISSION-THREAD-VIEW.md",
+        "sha256": "b6e7544afb9c6d45b299a89a0316d0344055c2f528fa26744825e688e591916b"
       },
       "remediation_record": "",
       "remediation_unit": "",
@@ -6902,7 +6902,7 @@
       "severity": "HIGH",
       "severity_basis": "FR-166 is a P0 PoC requirement and LLD v1.1 \u00a72.9 names MissionThreadView; the realisation choice is reserved to the Product Owner",
       "statement": "FR-166 (Register v1.1 line 411: P0, PoC) and LLD v1.1 \u00a72.9 (line 246) require a governed mission-thread view. No symbol under ocor-runtime/src implements MissionThread or mission_thread. The traceability plan assigns the requirement to the FSM task OCOR-DEV-0043, which does not deliver the view. The view stays DECISION_REQUIRED, with no plan_unit, until the Product Owner chooses among the recorded options.",
-      "status": "DECISION_REQUIRED",
+      "status": "OPEN",
       "test_refs": [],
       "type": "MISSING",
       "verification": {
@@ -18467,7 +18467,7 @@
             "NCR-C8-006",
             "NCR-LEGACY-001"
           ],
-          "last_plan_unit": "NCP-U12",
+          "last_plan_unit": "NCP-U17",
           "other_po_decisions": [
             "NORMATIVE-CONFORMANCE-PLAN (PO decision on this plan, point 5)",
             "OCOR-DEV-0060-BA-RUNTIME-GAPS"
@@ -18547,11 +18547,12 @@
     "NCP-U12",
     "NCP-U14",
     "NCP-U15",
-    "NCP-U16"
+    "NCP-U16",
+    "NCP-U17"
   ],
   "plan_summary": {
-    "entries_resolved_by_plan": 86,
-    "estimate_iterations_total": 63,
+    "entries_resolved_by_plan": 95,
+    "estimate_iterations_total": 67,
     "g6_unblocking": {
       "OCOR-DEV-0060": {
         "decision_required_entries": [
@@ -18600,10 +18601,9 @@
       },
       "OCOR-DEV-0063": {
         "decision_required_entries": [
-          "NCR-LEGACY-001",
-          "NCR-PLAN-007"
+          "NCR-LEGACY-001"
         ],
-        "last_plan_unit": "NCP-U16",
+        "last_plan_unit": "NCP-U17",
         "other_po_decisions": [
           "NORMATIVE-CONFORMANCE-PLAN (PO decision on this plan, point 5)"
         ],
@@ -18615,7 +18615,8 @@
           "NCP-U07",
           "NCP-U08",
           "NCP-U15",
-          "NCP-U16"
+          "NCP-U16",
+          "NCP-U17"
         ]
       },
       "OCOR-DEV-0064": {
@@ -18687,7 +18688,7 @@
           "NCR-C8-006",
           "NCR-LEGACY-001"
         ],
-        "last_plan_unit": "NCP-U12",
+        "last_plan_unit": "NCP-U17",
         "other_po_decisions": [
           "NORMATIVE-CONFORMANCE-PLAN (PO decision on this plan, point 5)",
           "OCOR-DEV-0060-BA-RUNTIME-GAPS"
@@ -18713,14 +18714,15 @@
       "NCP-U11",
       "NCP-U12",
       "NCP-U15",
-      "NCP-U16"
+      "NCP-U16",
+      "NCP-U17"
     ],
     "ncp_u14_note": "MATRIX-ERRATUM-NCP-U14 (2026-11-07): NCP-U14 added (NCR-GOVERNANCE-002, MEDIUM, estimate 2, depends on NCP-U12); counts incremented by the unit; high_entry_units and g6_unblocking unchanged (the entry is MEDIUM and blocks no G6 task)",
     "ncp_u15_note": "NCP-U12-REASON-CODE-ENTRIES-PLAN (2026-11-10) option A1: NCP-U15 added (NCR-C2-014, NCR-C6-015, NCR-C7-008, NCR-C6-016, NCR-C6-017 (NCP-U12-C6-COMMIT-REFUSAL-TRANSITIONS (2026-11-10), option A1), HIGH, estimate 3, depends on NCP-U12, after NCP-U14); counts incremented by the unit; the G6 tasks the entries block list NCP-U15 as their last plan unit; NCP-U12-CONTRACT-ERROR-CODES (2026-11-10), options A1 and C1: NCR-C8-009, NCR-C6-018, NCR-C6-019, NCR-C5-004, NCR-C7-009 (HIGH) added, estimate 3 -> 5",
     "ncp_u16_note": "FABLE52-EXTENSION-ASSESSMENT (2026-11-12) and FABLE52-EXTENSION-NCP-U15-ID-COLLISION (2026-11-13): NCP-U16 added (NCR-C3-008 and NCR-C3-009, HIGH, estimate 8, depends on NCP-U12). NCR-PLAN-007 is DECISION_REQUIRED, has no plan_unit, and is not in entries_resolved_by_plan. Counts incremented by the two resolved entries and by the estimate. g6_tasks_unblocked stays empty because other entries still block OCOR-DEV-0060, OCOR-DEV-0063 and OCOR-DEV-0065.",
     "note": "estimates are planning figures, not commitments; each unit follows the full remediation cycle of point 5",
-    "open_entries": 86,
-    "units": 16
+    "open_entries": 14,
+    "units": 17
   },
   "plan_units": {
     "NCP-U01": {
@@ -23942,7 +23944,8 @@
         "NCR-PLAN-007"
       ],
       "depends_on_units": [
-        "NCP-U12"
+        "NCP-U12",
+        "NCP-U15"
       ],
       "estimate_iterations": 8,
       "existing_tests_to_realign_or_adapt": [],
@@ -23990,6 +23993,310 @@
         "NCR-C3-009"
       ],
       "scope": "Claim admission (AdmitClaim) and identity resolution (candidate match, merge, split, NO_MATCH and DEFERRED), and nothing else. The mission-thread view stays DECISION_REQUIRED. Specification before code, as FABLE52-EXTENSION-ASSESSMENT (2026-11-12) point 3. Plan-unit id NCP-U16 because NCP-U15 is the reason-code unit on the NCP-U12 WIP.",
+      "status": "PROPOSED"
+    },
+    "NCP-U17": {
+      "acceptance_criteria": [
+        {
+          "criterion": "Every stage in the closed MissionThreadView links to GetProvenance and the decision trace.",
+          "entry": "NCR-PLAN-007",
+          "norm_refs": [
+            {
+              "lines": "411",
+              "note": "Register v1.1 FR-166, P0, PoC: governed mission-thread view",
+              "path": "ocor-runtime/docs/governance_dossier/registers/OCOR_Requirement_Register_v1.1_APPROVED.md"
+            },
+            {
+              "lines": "246",
+              "note": "LLD v1.1 \u00a72.9: MissionThreadView shows trace, release, authority, marking, evidence and state",
+              "path": "docs/OCOR_LLD_v1.1.md"
+            },
+            {
+              "lines": "2050",
+              "note": "Complete derivation",
+              "path": "ocor-runtime/docs/governance_dossier/OCOR_ADD_v1.3_APPROVED_BASELINE.md"
+            },
+            {
+              "lines": "2053",
+              "note": "Preservation of dissent",
+              "path": "ocor-runtime/docs/governance_dossier/OCOR_ADD_v1.3_APPROVED_BASELINE.md"
+            },
+            {
+              "lines": "2055",
+              "note": "Policy-aware provenance",
+              "path": "ocor-runtime/docs/governance_dossier/OCOR_ADD_v1.3_APPROVED_BASELINE.md"
+            }
+          ],
+          "requirement_ids": [
+            "FR-166"
+          ]
+        },
+        {
+          "criterion": "A partly authorised view omits unauthorised nodes, edges, cardinalities and denial reasons, and declares redactions and omissions in response metadata.",
+          "entry": "NCR-PLAN-007",
+          "norm_refs": [
+            {
+              "lines": "411",
+              "note": "Register v1.1 FR-166, P0, PoC: governed mission-thread view",
+              "path": "ocor-runtime/docs/governance_dossier/registers/OCOR_Requirement_Register_v1.1_APPROVED.md"
+            },
+            {
+              "lines": "246",
+              "note": "LLD v1.1 \u00a72.9: MissionThreadView shows trace, release, authority, marking, evidence and state",
+              "path": "docs/OCOR_LLD_v1.1.md"
+            },
+            {
+              "lines": "2050",
+              "note": "Complete derivation",
+              "path": "ocor-runtime/docs/governance_dossier/OCOR_ADD_v1.3_APPROVED_BASELINE.md"
+            },
+            {
+              "lines": "2053",
+              "note": "Preservation of dissent",
+              "path": "ocor-runtime/docs/governance_dossier/OCOR_ADD_v1.3_APPROVED_BASELINE.md"
+            },
+            {
+              "lines": "2055",
+              "note": "Policy-aware provenance",
+              "path": "ocor-runtime/docs/governance_dossier/OCOR_ADD_v1.3_APPROVED_BASELINE.md"
+            }
+          ],
+          "requirement_ids": [
+            "FR-166"
+          ]
+        },
+        {
+          "criterion": "An unauthorised, mistyped or absent anchor returns indistinguishable POLICY_DENIED responses.",
+          "entry": "NCR-PLAN-007",
+          "norm_refs": [
+            {
+              "lines": "411",
+              "note": "Register v1.1 FR-166, P0, PoC: governed mission-thread view",
+              "path": "ocor-runtime/docs/governance_dossier/registers/OCOR_Requirement_Register_v1.1_APPROVED.md"
+            },
+            {
+              "lines": "246",
+              "note": "LLD v1.1 \u00a72.9: MissionThreadView shows trace, release, authority, marking, evidence and state",
+              "path": "docs/OCOR_LLD_v1.1.md"
+            },
+            {
+              "lines": "2050",
+              "note": "Complete derivation",
+              "path": "ocor-runtime/docs/governance_dossier/OCOR_ADD_v1.3_APPROVED_BASELINE.md"
+            },
+            {
+              "lines": "2053",
+              "note": "Preservation of dissent",
+              "path": "ocor-runtime/docs/governance_dossier/OCOR_ADD_v1.3_APPROVED_BASELINE.md"
+            },
+            {
+              "lines": "2055",
+              "note": "Policy-aware provenance",
+              "path": "ocor-runtime/docs/governance_dossier/OCOR_ADD_v1.3_APPROVED_BASELINE.md"
+            }
+          ],
+          "requirement_ids": [
+            "FR-166"
+          ]
+        },
+        {
+          "criterion": "The view preserves conflicts, abstentions and dissent.",
+          "entry": "NCR-PLAN-007",
+          "norm_refs": [
+            {
+              "lines": "411",
+              "note": "Register v1.1 FR-166, P0, PoC: governed mission-thread view",
+              "path": "ocor-runtime/docs/governance_dossier/registers/OCOR_Requirement_Register_v1.1_APPROVED.md"
+            },
+            {
+              "lines": "246",
+              "note": "LLD v1.1 \u00a72.9: MissionThreadView shows trace, release, authority, marking, evidence and state",
+              "path": "docs/OCOR_LLD_v1.1.md"
+            },
+            {
+              "lines": "2050",
+              "note": "Complete derivation",
+              "path": "ocor-runtime/docs/governance_dossier/OCOR_ADD_v1.3_APPROVED_BASELINE.md"
+            },
+            {
+              "lines": "2053",
+              "note": "Preservation of dissent",
+              "path": "ocor-runtime/docs/governance_dossier/OCOR_ADD_v1.3_APPROVED_BASELINE.md"
+            },
+            {
+              "lines": "2055",
+              "note": "Policy-aware provenance",
+              "path": "ocor-runtime/docs/governance_dossier/OCOR_ADD_v1.3_APPROVED_BASELINE.md"
+            }
+          ],
+          "requirement_ids": [
+            "FR-166"
+          ]
+        },
+        {
+          "criterion": "The read operation grants no authority and rejects commands.",
+          "entry": "NCR-PLAN-007",
+          "norm_refs": [
+            {
+              "lines": "411",
+              "note": "Register v1.1 FR-166, P0, PoC: governed mission-thread view",
+              "path": "ocor-runtime/docs/governance_dossier/registers/OCOR_Requirement_Register_v1.1_APPROVED.md"
+            },
+            {
+              "lines": "246",
+              "note": "LLD v1.1 \u00a72.9: MissionThreadView shows trace, release, authority, marking, evidence and state",
+              "path": "docs/OCOR_LLD_v1.1.md"
+            },
+            {
+              "lines": "2050",
+              "note": "Complete derivation",
+              "path": "ocor-runtime/docs/governance_dossier/OCOR_ADD_v1.3_APPROVED_BASELINE.md"
+            },
+            {
+              "lines": "2053",
+              "note": "Preservation of dissent",
+              "path": "ocor-runtime/docs/governance_dossier/OCOR_ADD_v1.3_APPROVED_BASELINE.md"
+            },
+            {
+              "lines": "2055",
+              "note": "Policy-aware provenance",
+              "path": "ocor-runtime/docs/governance_dossier/OCOR_ADD_v1.3_APPROVED_BASELINE.md"
+            }
+          ],
+          "requirement_ids": [
+            "FR-166"
+          ]
+        },
+        {
+          "criterion": "A command-line demonstration using the generated Python SDK repeats with the same digest.",
+          "entry": "NCR-PLAN-007",
+          "norm_refs": [
+            {
+              "lines": "411",
+              "note": "Register v1.1 FR-166, P0, PoC: governed mission-thread view",
+              "path": "ocor-runtime/docs/governance_dossier/registers/OCOR_Requirement_Register_v1.1_APPROVED.md"
+            },
+            {
+              "lines": "246",
+              "note": "LLD v1.1 \u00a72.9: MissionThreadView shows trace, release, authority, marking, evidence and state",
+              "path": "docs/OCOR_LLD_v1.1.md"
+            },
+            {
+              "lines": "2050",
+              "note": "Complete derivation",
+              "path": "ocor-runtime/docs/governance_dossier/OCOR_ADD_v1.3_APPROVED_BASELINE.md"
+            },
+            {
+              "lines": "2053",
+              "note": "Preservation of dissent",
+              "path": "ocor-runtime/docs/governance_dossier/OCOR_ADD_v1.3_APPROVED_BASELINE.md"
+            },
+            {
+              "lines": "2055",
+              "note": "Policy-aware provenance",
+              "path": "ocor-runtime/docs/governance_dossier/OCOR_ADD_v1.3_APPROVED_BASELINE.md"
+            }
+          ],
+          "requirement_ids": [
+            "FR-166"
+          ]
+        },
+        {
+          "criterion": "The demonstration, access-control tests and trace inspection use PostgreSQL, OPA, Keycloak and the real action adapter, with no qualifying mocks or skips.",
+          "entry": "NCR-PLAN-007",
+          "norm_refs": [
+            {
+              "lines": "411",
+              "note": "Register v1.1 FR-166, P0, PoC: governed mission-thread view",
+              "path": "ocor-runtime/docs/governance_dossier/registers/OCOR_Requirement_Register_v1.1_APPROVED.md"
+            },
+            {
+              "lines": "246",
+              "note": "LLD v1.1 \u00a72.9: MissionThreadView shows trace, release, authority, marking, evidence and state",
+              "path": "docs/OCOR_LLD_v1.1.md"
+            },
+            {
+              "lines": "2050",
+              "note": "Complete derivation",
+              "path": "ocor-runtime/docs/governance_dossier/OCOR_ADD_v1.3_APPROVED_BASELINE.md"
+            },
+            {
+              "lines": "2053",
+              "note": "Preservation of dissent",
+              "path": "ocor-runtime/docs/governance_dossier/OCOR_ADD_v1.3_APPROVED_BASELINE.md"
+            },
+            {
+              "lines": "2055",
+              "note": "Policy-aware provenance",
+              "path": "ocor-runtime/docs/governance_dossier/OCOR_ADD_v1.3_APPROVED_BASELINE.md"
+            }
+          ],
+          "requirement_ids": [
+            "FR-166"
+          ]
+        }
+      ],
+      "consumers_to_inventory": {
+        "evidence": "Selected evidence heads that pin the contract, generated copies or tests.",
+        "gateway": "The approved named-query contract, its generated copies and SDK clients.",
+        "provenance": "GetProvenance, decision traces and authorisation/redaction consumers."
+      },
+      "depends_on_units": [
+        "NCP-U16"
+      ],
+      "estimate_iterations": 4,
+      "existing_tests_to_realign_or_adapt": [],
+      "g6_tasks_contributed": [
+        "OCOR-DEV-0063"
+      ],
+      "g6_tasks_unblocked": [],
+      "order": 17,
+      "po_decision_ref": {
+        "path": "reports/development/decision_requests/MISSION-THREAD-VIEW.md",
+        "sha256": "b6e7544afb9c6d45b299a89a0316d0344055c2f528fa26744825e688e591916b"
+      },
+      "red_tests": [
+        {
+          "asserts": "Exercise each ordered stage across full, partial and absent authorisation, check the exact response and provenance/decision links, preserve disagreement, reject commands, and repeat the SDK demonstration against the real backends.",
+          "entry": "NCR-PLAN-007",
+          "fails_on_current_code_because": "The governed gateway does not expose GetMissionThread or a closed MissionThreadView.",
+          "norm_refs": [
+            {
+              "lines": "411",
+              "note": "Register v1.1 FR-166, P0, PoC: governed mission-thread view",
+              "path": "ocor-runtime/docs/governance_dossier/registers/OCOR_Requirement_Register_v1.1_APPROVED.md"
+            },
+            {
+              "lines": "246",
+              "note": "LLD v1.1 \u00a72.9: MissionThreadView shows trace, release, authority, marking, evidence and state",
+              "path": "docs/OCOR_LLD_v1.1.md"
+            },
+            {
+              "lines": "2050",
+              "note": "Complete derivation",
+              "path": "ocor-runtime/docs/governance_dossier/OCOR_ADD_v1.3_APPROVED_BASELINE.md"
+            },
+            {
+              "lines": "2053",
+              "note": "Preservation of dissent",
+              "path": "ocor-runtime/docs/governance_dossier/OCOR_ADD_v1.3_APPROVED_BASELINE.md"
+            },
+            {
+              "lines": "2055",
+              "note": "Policy-aware provenance",
+              "path": "ocor-runtime/docs/governance_dossier/OCOR_ADD_v1.3_APPROVED_BASELINE.md"
+            }
+          ]
+        }
+      ],
+      "requalifications": {
+        "method": "Inventory sealed inputs before changing code or generated copies and apply the programme rules to the affected records."
+      },
+      "required_backend": "PostgreSQL, OPA, Keycloak and the real action adapter (FR-166 traceability plan).",
+      "resolves": [
+        "NCR-PLAN-007"
+      ],
+      "scope": "A governed read contract for FR-166. Define the closed MissionThreadView before RED and serve it through the additive GetMissionThread gateway operation. Existing operations and schemas retain their behaviour. The unit delivers a CLI demonstration using the generated Python SDK.",
       "status": "PROPOSED"
     }
   },

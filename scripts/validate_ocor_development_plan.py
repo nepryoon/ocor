@@ -935,6 +935,8 @@ def main() -> int:
         # the register unit record and the regression-only requalifications of 0005, 0050
         # and 0082 forced by this allowlist (point 4.g).
         "reports/development/NORMATIVE_CONFORMANCE_REGISTER.json",
+        "reports/development/decision_requests/MISSION-THREAD-VIEW.md",
+        "reports/development/decision_requests/PERCORSO-G6.md",
         "reports/tests/test_normative_conformance_register.py",
         "reports/assurance/OCOR-DEV-REM-0044-RCCAD/README.md",
         "reports/assurance/OCOR-DEV-REM-0044-RCCAD/OCOR-DEV-REM-0044.json",

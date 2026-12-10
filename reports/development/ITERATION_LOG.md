@@ -17488,3 +17488,21 @@ Aperta `OCOR-DEV-REM-0063-PARTITION-ALIGNMENT`, commit `6fa027f009596390cc3ba1d7
 Per la CI dello state sync, massimo 90 minuti dalla prima run, polling ogni 60 secondi e tredici check obbligatori per nome sull’HEAD esatto. Claim invariati.
 
 Prossima azione. Rileggere la disposition di OCOR-DEV-REM-0063-PARTITION-ALIGNMENT; riprendere da 7343d962ac62828feed3159c4d319c49e5e0eb19 su governed/ocor-dev-rem-0063-ci-part-wall nel worktree .ocor/worktrees/rem0063-ci-part-wall-a1 e applicare soltanto l’opzione adottata. Nel frattempo rivalutare il lavoro indipendente, compresa la registrazione PERCORSO-G6-REGISTRAZIONE-GOVERNATA se decisa.
+
+## 2026-12-10T22:44:02Z — Registrazione governata di MISSION-THREAD-VIEW e PERCORSO-G6
+
+Codex (OpenAI), implementatore di riserva. Base `f1a984adba55a05abcf8733ef123518e679b6d3d`. È attuata l’opzione 1 di `PERCORSO-G6-REGISTRAZIONE-GOVERNATA (2026-12-10)`, decisa dal PO di persona. Il blob della richiesta coincide con lo SHA-256 registrato e il commit appartiene al branch dichiarato.
+
+`MISSION-THREAD-VIEW (2026-12-10)`: `NCR-PLAN-007` passa a `OPEN` con `NCP-U17`, così identificata confrontando i piani di main e del WIP di REM-0060. Stima 4, dipendenza da NCP-U16, ancora FR-166. `PERCORSO-G6 (2026-12-10)`: NCP-U16 dipende da NCP-U12 e NCP-U15. Nei due riepiloghi di 0067 l’ultima unità con voci HIGH è `NCP-U17`. Ricalcolate le condizioni dei sette task nominati dalla decisione con il backlog e la funzione `resolved_entries` del test d’integrità. Le integrazioni dell’ordine b–g sono ancora pendenti. Nessuna campagna G6 viene avviata.
+
+Inventario prima della modifica con `discover_records` e `select_most_recent` su tutti i record di `reports/evidence`: 10 pin residui e zero pin nei 75 task completati. Dettagli per record e per file nello stato. Il delta di allowlist contiene le due sole voci autorizzate.
+
+Per la CI completa, tetto di 90 minuti dalla prima run, polling ogni 60 secondi e verifica di tutti i tredici check richiesti sull’HEAD esatto. Claim invariati.
+
+Integrità locale del registro PASS: 21 test e 1.045 sottocasi, 81 voci risolte derivate dai record. Assestamento del piano FAIL, PASS, PASS, con gli stessi byte dopo le ultime due esecuzioni. Markdownlint e renderer Mermaid locali `NOT_EXECUTED`. DR-STATUS-CLOSURE-SYNC (2026-11-09): confronto meccanico di 187 voci, nessun task integrato tra quelli bloccati da voci non aperte. Disposition della richiesta sul suo branch con intestazione `DECIDED_BY_PO`.
+
+Controlli locali di registrazione su `2657eb617ef43d9ead224a42adb662756bca7329`: 8 checksum, 14 verifiche documentali, scope, piano, RCCAD, lingua, lock, Compose, ruff, mypy e scanner PASS. Gate delle teste correnti PASS su 75 task; deriva PASS su 729 ingressi; sei controlli di manifest PASS. Il primo controllo del piano sul commit è stato ripetuto dopo aver spostato fuori dal worktree la cache di mypy generata in parallelo; il risultato è PASS e i file del piano restano identici al commit.
+
+I due casi TypeScript saltati nel primo run locale sono stati rieseguiti con Node 20.20.2, TypeScript 7.0.2 e l’oracolo compilato. La suite locale dei guard e del SDK conta 744 test e 1.623 sottocasi PASS, zero skip, log SHA-256 `4ab7a6ab22bf2cb945ddab50de1a9354905361c2660439c0c64977b308341425`. L’installazione offline non ha fornito il binario nativo del compilatore; il build è stato eseguito con il compilatore 7.0.2 già presente nell’ambiente isolato. La regressione completa resta alla CI della PR, secondo l’opzione 1.
+
+Disposition della richiesta di registrazione nel commit `7f8a07169f5d98c6b6071ce51e0be8e1b56727a9` sul suo branch; il controllo del formato conta due opzioni e passa. Prossima azione dopo l’integrazione: rileggere la disposition di `OCOR-DEV-REM-0063-PARTITION-ALIGNMENT` e riprendere dal checkpoint `7343d962ac62828feed3159c4d319c49e5e0eb19` quando la disposizione è disponibile.
