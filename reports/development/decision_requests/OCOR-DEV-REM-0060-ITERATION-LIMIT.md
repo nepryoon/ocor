@@ -1,6 +1,6 @@
 # OCOR-DEV-REM-0060-ITERATION-LIMIT
 
-Status: `OPEN_PO_NORMATIVE_DECISION_REQUIRED`.
+Status: `DECIDED_BY_PO`.
 
 Implementatore di questa pubblicazione: Codex, modello non esposto alla sessione, OpenAI.
 
@@ -26,3 +26,9 @@ Opzione 1.
 ## Impatto
 
 L'opzione 1 conserva il perimetro di NCP-U12 e permette di completare le prove dei due verdetti. L'opzione 2 lascia aperti i finding di evidenza e l'integrazione di NCP-U12. Nessuna opzione cambia `inputs/`, evidenze sigillate, soglie, test, gate o claim.
+
+## Disposition del PO
+
+`OCOR-DEV-REM-0060-ITERATION-LIMIT (2026-12-10)`. Opzione 1 adottata al commit `ffc06f523f07fac18d22df38036fc9ff148127e1`, SHA-256 `c12d8eef7f1bb95475ef8072a2d48d11168935cc121ca026394c6aeccb2b5f57`. Decisione presa per conto del PO da `claude-opus-5-5`, effort `max`.
+
+Il limite arriva all’iterazione 16 per completare il solo ciclo di riparazione 1. I passi delle iterazioni 14–16, lo stop anticipato e le condizioni di integrazione sono quelli dell’opzione adottata.
