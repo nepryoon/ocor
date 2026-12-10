@@ -1,6 +1,6 @@
 {
   "background_activities_remaining": false,
-  "baseline_commit": "574af3c8f603a1c6232ff10adbe9d9664890e94c",
+  "baseline_commit": "cbe822b6a8c5b4ec689d0e39dfca2beb6a1025ff",
   "blocker_manifest": {
     "historical_sha256_before_b2_section_absent_recheck": "ff57d78b77a378c7d4e1671797f7af727fc55d9bb182012054593d195a13a497",
     "historical_sha256_before_continuita_recheck_20261204": "eb7c6cf641ba58ead5d28727344eecb6065f6fe560d275325b040948f8d65bff",
@@ -115,7 +115,7 @@
     "historical_sha256_before_terminal_blocked_confirm_20261204": "96e68007e1a8eff6cf92c8f44c98c474a5d13af55821a66203aa7514ec93a2de",
     "historical_sha256_before_terminal_blocked_confirm_20261206": "16eda2f80fcf7c89f007df11ce6debeb60f5a6c07ea6139c12e1f78c7e2684d2",
     "path": "reports/development/EXECUTION_STATE.json",
-    "sha256": "334f69a7b7d3aa54fe495044dacda09a242fc87efa01e05dfb4bf5c812b777f9",
+    "sha256": "e657062975795141a47d0bebd9bc43676f4d3f2b1a105ce167a24841fdf206bb",
     "sha256_before_gate_insertion": "e0492f1d92d46e4139c253001eb8412af51df85ef734ef1f02af7ee1289d9b88"
   },
   "blocking_tasks": [],
@@ -434,8 +434,13 @@
       "updated_at": "2026-12-08T14:06:42Z"
     }
   ],
-  "direct_ready_disposition": "ATTESA-VERIFIER: OCOR-DEV-REM-0060-26ef5c9f8818-0 head 26ef5c9f881815ce716004a4783c1d1e633bdce2; integrate only on GO_FOR_EVIDENCE_SEAL",
-  "direct_ready_tasks": [],
+  "direct_ready_disposition": "Riprendere OCOR-DEV-REM-0060 dopo la revisione preventiva OCOR-DEV-REM-0060-12ef03ec37ae-pre. Applicare l\u2019esito, ricontrollare il candidato con il gate completo, eseguire la campagna a quattro corsie e il controllo distinto, depositare le prove B2 e chiedere la verifica finale dopo i controlli dei digest e delle teste.",
+  "direct_ready_tasks": [
+    "OCOR-DEV-0060",
+    "OCOR-DEV-0062",
+    "OCOR-DEV-0063",
+    "OCOR-DEV-0064"
+  ],
   "historical_background_activities_remaining_before_rem0066_cycle4_nogo": false,
   "historical_baseline_commit_before_continuita_recheck_20261204": "fae219d63a09109a7e8b2639cdc0c274487de34b",
   "historical_baseline_commit_before_evidence_inputs_a1_seal": "e7679d6fecdfb14785807c56d6a876855485f82a",
@@ -4977,11 +4982,12 @@
   "historical_worktree_before_terminal_blocked_confirm_20261204": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-continuita-recheck-20261204",
   "historical_worktree_before_terminal_blocked_confirm_20261206": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-rem0066-redesign-plan-allowlist-20261206",
   "in_progress_unit": {
-    "assigned_cycle": 1,
     "blocked_on": null,
-    "branch": "governed/ocor-dev-rem-0060-ncp-u12-tests",
-    "head": "26ef5c9f881815ce716004a4783c1d1e633bdce2",
-    "status": "AWAITING_VERIFICATION",
+    "branch": "governed/ocor-dev-rem-0060-repair1-checkpoint",
+    "head": "12ef03ec37ae677d7c0f5469f2f170f15056847d",
+    "prereview_request_id": "OCOR-DEV-REM-0060-12ef03ec37ae-pre",
+    "repair_cycle": 1,
+    "status": "AWAITING_PREVENTIVE_REVIEW",
     "unit": "OCOR-DEV-REM-0060"
   },
   "independent_reachable_tasks_after_excluding_blocked_roots": [],
@@ -5008,10 +5014,10 @@
     "workflow_steps_passed": 39
   },
   "minimal_unblock_action": null,
-  "next_executable_action": "ATTESA-VERIFIER: OCOR-DEV-REM-0060-26ef5c9f8818-0 head 26ef5c9f881815ce716004a4783c1d1e633bdce2; integrate only on GO_FOR_EVIDENCE_SEAL",
+  "next_executable_action": "Riprendere OCOR-DEV-REM-0060 dopo la revisione preventiva OCOR-DEV-REM-0060-12ef03ec37ae-pre. Applicare l\u2019esito, ricontrollare il candidato con il gate completo, eseguire la campagna a quattro corsie e il controllo distinto, depositare le prove B2 e chiedere la verifica finale dopo i controlli dei digest e delle teste.",
   "next_task": "OCOR-DEV-REM-0060",
   "open_decision_request": null,
-  "phase": "REM0060_AWAITING_VERIFIER",
+  "phase": "REM0060_REPAIR_1_AWAITING_PREVENTIVE_REVIEW",
   "preamble_recheck": {
     "bytes": 804658,
     "checked_request": "OCOR-DEV-REM-0066-WORKFLOW-PREPARATION",
@@ -5028,8 +5034,65 @@
     "sha256": "b2cff15d80521be435d9256a43e5098209be0ac3c8ef1c6cec89b99a696acf46"
   },
   "previous_status": "NOT_TERMINAL",
-  "reason": "The exceptional-cycle instruction activated NCP-U12.",
-  "recorded_at": "2026-12-10T08:45:03Z",
+  "reason": "Estensione registrata. Il candidato della riparazione 1 \u00e8 pronto per la revisione preventiva.",
+  "recorded_at": "2026-12-10T18:23:02Z",
+  "rem0060_iteration_limit_recheck_20261210": {
+    "candidate_branch": "governed/ocor-dev-rem-0060-repair1-checkpoint",
+    "candidate_head": "c79b61acc2cda04df11783907a26a86d107150f5",
+    "checked_at": "2026-12-10T17:55:26Z",
+    "checkpoint_state_sync_ci": {
+      "head_sha": "e377d368a267fc0a369706cf511f7b3d2e8cccfd",
+      "merge_commit": "cbe822b6a8c5b4ec689d0e39dfca2beb6a1025ff",
+      "merged_at": "2026-12-10T17:51:17Z",
+      "pr": 930,
+      "required_checks": [
+        "backend-compatibility-not-ba-evidence",
+        "contract",
+        "delivery-activation",
+        "evidence",
+        "fgm-contract-readiness-not-runtime-evidence",
+        "integration-postgresql",
+        "mandatory-gates",
+        "rccad-methodology",
+        "supply-chain",
+        "tooling-policy",
+        "type-and-lint-gate",
+        "unit",
+        "validation-closure"
+      ],
+      "result": "13/13 success",
+      "run_ids": [
+        48606118525,
+        48606118558,
+        48606118593,
+        48606118615,
+        48606118699,
+        48606119125
+      ]
+    },
+    "full_campaign": "NOT_EXECUTED",
+    "implementer": {
+      "agent": "Codex",
+      "model": "NOT_EXPOSED_BY_RUNTIME",
+      "provider": "OpenAI",
+      "scope": "state sync only"
+    },
+    "independent_verification": "NOT_EXECUTED",
+    "later_disposition": {
+      "candidate_head": "df57e2bc9a4f13ac55075a5a9754f79c589c195c",
+      "checked_at": "2026-12-10T18:10:43Z",
+      "decision": "OCOR-DEV-REM-0060-ITERATION-LIMIT (2026-12-10), opzione 1, decisa per conto del PO, modello claude-opus-5-5, effort max",
+      "disposition_commit": "1db233108be22273fe71778b7667742f421c7a48",
+      "maximum_iteration": 16,
+      "preamble_sha256": "535b2b841d68ef04e8c5eefed874f20810290bf5be511eb09f5b2c8ad3f7843e",
+      "result": "SECTION_PRESENT_OPTION_1"
+    },
+    "preamble_sha256": "cc6660f100256bb8273d5ee0fb45960644f9f117d709fd3721271d5d2d4b0998",
+    "prereview": "NOT_EXECUTED",
+    "request_id": "OCOR-DEV-REM-0060-ITERATION-LIMIT",
+    "result": "SECTION_ABSENT",
+    "worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0060-cycle1-activation-20261210"
+  },
   "remaining_backlog_tasks": 9,
   "resolution": "Activation recorded. Local targeted verification complete and stack removed.",
   "schema_version": "1.0",
@@ -5050,7 +5113,7 @@
     "OCOR-DEV-0069"
   ],
   "terminal_state": "CONTINUE",
-  "updated_at": "2026-12-10T08:45:03Z",
+  "updated_at": "2026-12-10T18:23:02Z",
   "verify_request_id": null,
   "worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-rem0060-activation-20261210"
 }
