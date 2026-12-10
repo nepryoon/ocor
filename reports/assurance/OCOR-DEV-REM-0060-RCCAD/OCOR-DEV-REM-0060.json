@@ -1095,6 +1095,7 @@
       }
     ]
   },
+  "historical_iteration_limit_before_seal": "Iteration 11 of 13 under NCP-U12-CONTRACT-ERROR-CODES (2026-11-10), B1. ROTAZIONE-REM-0060 (2026-12-10) closed the exceptional cycle; this iteration continues the published candidate on the ordinary rotation.",
   "historical_preventive_review_cycle_0": {
     "advisory_dispositions": [],
     "blocking_dispositions": [
@@ -1128,6 +1129,7 @@
     ],
     "verdict": "BLOCKING_FINDINGS"
   },
+  "historical_status_before_seal": "CANDIDATE_AWAITING_INDEPENDENT_VERIFICATION",
   "implementers": [
     {
       "agent": "Claude Code",
@@ -1186,6 +1188,173 @@
       "role": "Reserve implementer of repair cycle 1 under ROTAZIONE-REM-0060 (2026-12-10)"
     }
   ],
+  "independent_verification": {
+    "base_sha": "65b7913bfe44f35988f0bc84cd90021b94b9fcee",
+    "branch": "governed/ocor-dev-rem-0060-ncp-u12-tests",
+    "candidate_json_sha256": "75dd20305d59b2386b0bc78271a4123e311662978cdcf5ff6f3aaca1b7aa5c6a",
+    "classification": "DECLARED_PO_EXCEPTION",
+    "classification_ref": "ROTAZIONE-REM-0060 (2026-12-10), point 4",
+    "findings": [
+      {
+        "blocking": false,
+        "disposition": "Open advisory: six nested objects reachable only through conditional branches lack additional-property mutation coverage. The verifier killed all 141 conditional and alternative mutations and distinguished this residual from the archived branch-coverage finding.",
+        "id": "VF-001",
+        "severity": "medium"
+      },
+      {
+        "blocking": false,
+        "disposition": "Open advisory: historical workstation-only tool citations and output digests are retained as historical references. The 71 B2 artefacts supporting qualification were present, content-addressed and within the approved size limit.",
+        "id": "VF-002",
+        "severity": "medium"
+      },
+      {
+        "blocking": false,
+        "disposition": "Open advisory for NORMATIVE-CONFORMANCE-LEGACY-RETIREMENT: the Qdrant fixture imports the spike harness transitively for provisioning. Maintained components produce the mission-thread outcomes.",
+        "id": "VF-003",
+        "severity": "low"
+      },
+      {
+        "blocking": false,
+        "disposition": "The current iteration statement is recorded at sealing and the earlier statement is retained as history. This finding is separate from the archived register-field finding.",
+        "id": "VF-004",
+        "severity": "low"
+      }
+    ],
+    "head_sha": "a9fdaf02017b3a6434ae6cf954925ebbf36edf3e",
+    "implementers": [
+      {
+        "agent": "Claude Code",
+        "iterations": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "model": "claude-opus-5-5",
+        "provider": "Anthropic",
+        "role": "implementer of reserve of the loop"
+      },
+      {
+        "agent": "Codex CLI",
+        "iterations": [
+          8,
+          9
+        ],
+        "model": "GPT-6 (Codex; exact variant not exposed to the session)",
+        "provider": "OpenAI",
+        "role": "implementer resuming the unit through its GO under LOOP-GROK-PRIMARY (2026-11-10)"
+      },
+      {
+        "agent": "Codex",
+        "effort": "ultra",
+        "iterations": [
+          10
+        ],
+        "model": "gpt-6.2-astra",
+        "provider": "OpenAI",
+        "role": "Exceptional-cycle implementer under CONFINE-G6 (2026-11-20)"
+      },
+      {
+        "agent": "Grok Build",
+        "iterations": [
+          11
+        ],
+        "model": "grok-4.7",
+        "provider": "xAI",
+        "role": "principal implementer of the ordinary rotation under ROTAZIONE-REM-0060 (2026-12-10), continuing the published candidate after the preventive review"
+      },
+      {
+        "agent": "Codex",
+        "iterations": [
+          12,
+          13,
+          14,
+          15
+        ],
+        "model": "NOT_EXPOSED_BY_RUNTIME",
+        "provider": "OpenAI",
+        "role": "Reserve implementer of repair cycle 1 under ROTAZIONE-REM-0060 (2026-12-10)"
+      }
+    ],
+    "metadata_merge": {
+      "commit": "97d5242ee75d1d2feec973984fbae4c12f1dcfb7",
+      "diff_against_qualified_head": [
+        "reports/development/EXECUTION_STATE.json",
+        "reports/development/ITERATION_LOG.md",
+        "reports/development/MODEL_HANDOFF.json"
+      ],
+      "execution_tree_command": "git ls-tree -r -z <commit>; exclude the three state paths by exact name and SHA-256 the remaining NUL-terminated entries",
+      "execution_tree_sha256": "2abb8f287e10c5afa12c5535534052803466abb2e1df1f273d03d2140bf16ae4",
+      "origin_main": "e7c917e11beefca06475a85935fdd46faafb6040",
+      "qualified_head": "a9fdaf02017b3a6434ae6cf954925ebbf36edf3e"
+    },
+    "not_executed": [
+      "G15 alignment validator, absent from the candidate and origin/main.",
+      "Remote CI on the verified candidate at verdict time.",
+      "Destructive reset, because the host OCOR inventory was empty.",
+      "A1 replay at the historical execution commit; replay ran on the verified candidate with matching inputs and trace.",
+      "Whole reports/tests directory as a set, TypeScript build and tsc, external planning Markdown and Mermaid, tooling acceptance and CI partition jobs.",
+      "Preventive-review result and cycle analysis, outside the independent verifier inputs."
+    ],
+    "repair_cycle": 1,
+    "request_id": "OCOR-DEV-REM-0060-a9fdaf02017b-1",
+    "review_type": "REMEDIATION",
+    "seal_implementer": {
+      "agent": "Codex",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "model": "NOT_EXPOSED_BY_RUNTIME",
+      "provider": "OpenAI",
+      "role": "Reserve implementer, integration iteration 16"
+    },
+    "status": "GO_FOR_EVIDENCE_SEAL",
+    "verdict_created_at": "2026-12-10T20:54:52Z",
+    "verdict_file_sha256": "aa4d79726e7037176ae7a04d650eafffba16f06d46dc80ee44ac1fccf13e805f",
+    "verdict_head_sha": "a9fdaf02017b3a6434ae6cf954925ebbf36edf3e",
+    "verdict_request_id": "OCOR-DEV-REM-0060-a9fdaf02017b-1",
+    "verdict_status": "GO_FOR_EVIDENCE_SEAL",
+    "verification_results": {
+      "distinct_check": {
+        "duration_seconds": 69.8,
+        "errors": 0,
+        "failed": 0,
+        "passed": 752,
+        "skipped": 0
+      },
+      "full_campaign": {
+        "duration_seconds": 1814.072,
+        "errors": 0,
+        "failed": 0,
+        "junit_union_exact": true,
+        "lanes": 4,
+        "passed": 6566,
+        "skipped": 0,
+        "teardown_residuals": 0
+      },
+      "mission_thread_regression": {
+        "execution_note": "The verifier repeated the trace on the verified HEAD. All 103 inputs matched the declared execution commit and the reduced trace had the same digest.",
+        "inputs": 103,
+        "passed": 5,
+        "trace_sha256": "263c8e25cf39cee10c570a5eb8797d81a5e3e0f54640e8e2159fe6dd0321c878"
+      },
+      "power_supply": {
+        "end_utc": "20:35:44Z",
+        "source": "ADP0 online=1 at both times; battery Full",
+        "start_utc": "20:05:30Z"
+      }
+    },
+    "verifier": {
+      "agent": "Claude Code",
+      "assigned_effort": "max",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "independence_limits": "Anthropic implemented iterations 1\u20137 using claude-opus-5-5. The Product Owner assigned Claude Sonnet 5.5 or Fable 5.2 in a separate verifier process. The verdict notes that assignment prose and the session header differ on effort; the runtime did not expose actual effort.",
+      "model": "claude-sonnet-5-5",
+      "process": "Independent loop invocation in a clean context on the exact candidate HEAD",
+      "provider": "Anthropic"
+    }
+  },
   "input_robustness_self_check": {
     "accepted_residuals": [],
     "cell_scan": {
@@ -1695,7 +1864,7 @@
     "scripts/check_execution_commit_inputs.py": "a6c67b9aa4b9426fadeae5aa2c39f8e848b58ad35198eb65415fb8c6771b89eb"
   },
   "inputs_definition": "Task-suite and repository contract input bindings at the executed repair checkpoint. The plan validator ran separately on the gate HEAD after its exact B2 admissions and is bound by the quick-gate record.",
-  "iteration_limit": "Iteration 11 of 13 under NCP-U12-CONTRACT-ERROR-CODES (2026-11-10), B1. ROTAZIONE-REM-0060 (2026-12-10) closed the exceptional cycle; this iteration continues the published candidate on the ordinary rotation.",
+  "iteration_limit": "Iteration 16 of estimate 3, with no iteration cap by Product Owner decision REM-0060-FINO-ALL-INTEGRAZIONE (2026-12-10). Repair cycle 1.",
   "known_divergences_registered": {
     "NCR-C2-014": [
       "C2 CAPABILITY_DENIED",
@@ -4263,7 +4432,7 @@
   },
   "rollback_procedure": "revert the REM-0060 commits: the new test modules (schema/meta corpus, materialised contract integrity, techniques with the golden dataset) and the unit module disappear; the mission thread and test_schema_integrity.py return to the base; the register entries NCR-C2-014, NCR-C6-015, NCR-C6-016, NCR-C6-017, NCR-C7-008, the plan unit NCP-U15 and the IN_REMEDIATION flip of NCR-TESTS-001..005 return to the base; the plan allowlist, the five decision request files and the reverse traceability index return to the base; the previous records of the requalified tasks become the most recent again",
   "schema_version": "1.0",
-  "status": "CANDIDATE_AWAITING_INDEPENDENT_VERIFICATION",
+  "status": "SEALED",
   "targeted_validation": {
     "command": "python -m pytest -p no:cacheprovider -q -rfEs --tb=short --junitxml=\"$JUNIT\" ocor-runtime/tests/tasks/test_ocor_dev_rem_0060.py ocor-runtime/tests/schemas ocor-runtime/tests/techniques ocor-runtime/tests/mission_thread/test_first_governed_slice.py reports/tests/test_normative_conformance_register.py",
     "coverage": "Task selection on the real disposable stack. Subtests are counted separately from pytest cases.",

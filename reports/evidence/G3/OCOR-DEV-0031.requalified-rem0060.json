@@ -142,6 +142,42 @@
     "realigned": []
   },
   "full_campaign_status": "PASS in the unit campaign at 12ef03ec37ae677d7c0f5469f2f170f15056847d; this record attests only the A1 targeted regression at its own execution commit.",
+  "historical_status_before_seal": "CANDIDATE_AWAITING_INDEPENDENT_VERIFICATION",
+  "independent_verification": {
+    "base_sha": "65b7913bfe44f35988f0bc84cd90021b94b9fcee",
+    "branch": "governed/ocor-dev-rem-0060-ncp-u12-tests",
+    "candidate_json_sha256": "94c122bdc08a19f33ea159f89bc322c4070007a20102ee87812c9c2d94576b46",
+    "classification": "DECLARED_PO_EXCEPTION",
+    "classification_ref": "ROTAZIONE-REM-0060 (2026-12-10), point 4",
+    "head_sha": "a9fdaf02017b3a6434ae6cf954925ebbf36edf3e",
+    "repair_cycle": 1,
+    "request_id": "OCOR-DEV-REM-0060-a9fdaf02017b-1",
+    "review_type": "REMEDIATION",
+    "scope": "OCOR-DEV-0031 A1 regression only, five passing real-backend cases and matching measured inputs",
+    "seal_implementer": {
+      "agent": "Codex",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "model": "NOT_EXPOSED_BY_RUNTIME",
+      "provider": "OpenAI",
+      "role": "Reserve implementer, integration iteration 16"
+    },
+    "status": "GO_FOR_EVIDENCE_SEAL",
+    "unit_record": "reports/assurance/OCOR-DEV-REM-0060-RCCAD/OCOR-DEV-REM-0060.json",
+    "verdict_created_at": "2026-12-10T20:54:52Z",
+    "verdict_file_sha256": "aa4d79726e7037176ae7a04d650eafffba16f06d46dc80ee44ac1fccf13e805f",
+    "verdict_head_sha": "a9fdaf02017b3a6434ae6cf954925ebbf36edf3e",
+    "verdict_request_id": "OCOR-DEV-REM-0060-a9fdaf02017b-1",
+    "verdict_status": "GO_FOR_EVIDENCE_SEAL",
+    "verifier": {
+      "agent": "Claude Code",
+      "assigned_effort": "max",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "independence_limits": "Anthropic implemented iterations 1\u20137 using claude-opus-5-5. The Product Owner assigned Claude Sonnet 5.5 or Fable 5.2 in a separate verifier process. The verdict notes that assignment prose and the session header differ on effort; the runtime did not expose actual effort.",
+      "model": "claude-sonnet-5-5",
+      "process": "Independent loop invocation in a clean context on the exact candidate HEAD",
+      "provider": "Anthropic"
+    }
+  },
   "input_measurement": {
     "bootstrap": "scripts/bootstrap_ci_environment.py --execute --timeout 600 from a clean shell, exporting the two versioned CI service variables for pytest.",
     "command": "strace -f -y -qq -s 0 -e trace=open,openat,openat2,stat,lstat,newfstatat,statx,getdents,getdents64,execve,execveat,chdir,fchdir -o \"$TRACE\" \"$PYTHON\" -m pytest -p no:cacheprovider -q -rfEs --tb=short --junitxml=\"$JUNIT\" ocor-runtime/tests/mission_thread/test_first_governed_slice.py",
@@ -531,7 +567,7 @@
     "verifier_status": "PENDING_EXTERNAL_LOOP"
   },
   "schema_version": "1.0",
-  "status": "CANDIDATE_AWAITING_INDEPENDENT_VERIFICATION",
+  "status": "SEALED",
   "supersedes": "OCOR-DEV-0031-requalified-rem0053-90028ba369a5",
   "supersession_scope": "NCP-UNBINDABLE-REQUALIFICATIONS (2026-11-02); REM-0046-REGRESSION-REQUALIFICATION-RECORDS (2026-10-30). Prior sealed records remain historical.",
   "task_id": "OCOR-DEV-0031",
