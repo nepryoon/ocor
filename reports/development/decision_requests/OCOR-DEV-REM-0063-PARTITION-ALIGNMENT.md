@@ -1,6 +1,6 @@
 # OCOR-DEV-REM-0063-PARTITION-ALIGNMENT
 
-Status: `OPEN_PO_DECISION_REQUIRED`.
+Status: `DECIDED_BY_PO`.
 
 Implementatore di questa pubblicazione: Codex CLI 0.170.0, modello ed effort non esposti alla sessione, OpenAI.
 
@@ -32,3 +32,7 @@ Opzione 1. Verifica insieme il comportamento che sarà effettivamente consumato 
 ## Impatto
 
 Bloccata l’integrazione di `OCOR-DEV-REM-0063`. `OCOR-DEV-REM-0070` resta in coda per `RUOLI-REM-0070 (2026-12-10)`, punto 2. Gli altri lavori restano soggetti alle rispettive dipendenze. La PR #722 resta a `ff8561a962b7f24c68d220981b9590e438fd9131`. I tetti di 2700 e 1800 s e la soglia operativa stimata di 1200 s restano invariati. Entrambe le opzioni conservano baseline dei guard, nomi dei check, condizioni di errore, input normativi e record sigillati, senza richiedere nuove risorse o credenziali. Claim invariati.
+
+## Disposition
+
+Opzione 1 adottata in `OCOR-DEV-REM-0063-PARTITION-ALIGNMENT (2026-12-10)`, decisa per conto del PO, modello `claude-opus-5-5`, effort `max`. Il tentativo di composizione si è fermato alla prima deriva di un ingresso di un task completato, come prevede l’opzione. La richiesta `OCOR-DEV-REM-0063-0031-INPUT-DRIFT` riguarda il nuovo perimetro di riqualifica.
