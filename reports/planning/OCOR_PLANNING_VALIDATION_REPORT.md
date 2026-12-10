@@ -1,6 +1,6 @@
 # OCOR Planning Validation Report
 
-Validation commit/base: `cbe822b6a8c5b4ec689d0e39dfca2beb6a1025ff`. Mechanical result: **PASS**.
+Validation commit/base: `origin/main`. Mechanical result: **PASS**.
 
 Checks: 37 PASS, 0 FAIL, 2 NOT_EXECUTED. Optional unavailable tools are never counted as PASS.
 

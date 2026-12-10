@@ -141,7 +141,7 @@
     ],
     "realigned": []
   },
-  "full_campaign_status": "NOT_EXECUTED for repair cycle 1. This record supplies the targeted regression only.",
+  "full_campaign_status": "PASS in the unit campaign at 12ef03ec37ae677d7c0f5469f2f170f15056847d; this record attests only the A1 targeted regression at its own execution commit.",
   "input_measurement": {
     "bootstrap": "scripts/bootstrap_ci_environment.py --execute --timeout 600 from a clean shell, exporting the two versioned CI service variables for pytest.",
     "command": "strace -f -y -qq -s 0 -e trace=open,openat,openat2,stat,lstat,newfstatat,statx,getdents,getdents64,execve,execveat,chdir,fchdir -o \"$TRACE\" \"$PYTHON\" -m pytest -p no:cacheprovider -q -rfEs --tb=short --junitxml=\"$JUNIT\" ocor-runtime/tests/mission_thread/test_first_governed_slice.py",
@@ -515,7 +515,7 @@
       },
       {
         "agent": "Codex",
-        "iterations": "8\u201310, 12\u201314",
+        "iterations": "8\u201310, 12\u201315",
         "model": "gpt-6.2-astra for iteration 10; other variants not exposed to this session",
         "provider": "OpenAI"
       },
