@@ -24208,7 +24208,7 @@
       "terminal_disposition": "BLOCKED_NO_CYCLE_5"
     }
   },
-  "baseline_commit": "f1a984adba55a05abcf8733ef123518e679b6d3d",
+  "baseline_commit": "e0b2546b0423c63abb725e8aabe7631d432409da",
   "blockers": [
     {
       "id": "GITHUB-BRANCH-PROTECTION-001",
@@ -37406,9 +37406,8 @@
       "title": "Registrazione governata di MISSION-THREAD-VIEW e PERCORSO-G6"
     },
     {
-      "blocked_tasks": [
-        "OCOR-DEV-REM-0063"
-      ],
+      "adopted_option": "1",
+      "blocked_tasks": [],
       "decision_level": "OPERATIONAL",
       "evidence": {
         "branch": "governed/decision-request-rem0063-partition-alignment",
@@ -37417,10 +37416,39 @@
         "sha256": "e873a0b7be578f1018c2368d789b122b9e89aecf92e2d516926c7648f1def9b7"
       },
       "id": "OCOR-DEV-REM-0063-PARTITION-ALIGNMENT",
+      "po_decision": "OCOR-DEV-REM-0063-PARTITION-ALIGNMENT (2026-12-10)",
+      "po_decision_note": "decisa per conto del PO, modello claude-opus-5-5, effort max",
+      "po_decision_ref": {
+        "branch": "governed/decision-request-rem0063-partition-alignment",
+        "commit": "78bde70d87f1c795d9b752f7f70eb0ff80a35fa7",
+        "path": "reports/development/decision_requests/OCOR-DEV-REM-0063-PARTITION-ALIGNMENT.md",
+        "sha256": "639eb8d38fb2b4df55a9cc090c772661d2d11ab17c6bb0a662949e338d375ee8"
+      },
       "recommendation": "Option 1: risoluzione circoscritta nella PR #722 con prova di composizione e controllo dei pin.",
-      "status": "OPEN_PO_DECISION_REQUIRED",
+      "status": "DECIDED_BY_PO",
       "title": "Allineamento delle parti di REM-0063 con la rotta di CI di main",
-      "unit_branch": "governed/ocor-dev-rem-0063-ci-part-wall"
+      "unit_branch": "governed/ocor-dev-rem-0063-ci-part-wall",
+      "updated_at": "2026-12-10T23:35:12Z"
+    },
+    {
+      "blocked_tasks": [
+        "OCOR-DEV-REM-0063"
+      ],
+      "decision_level": "OPERATIONAL",
+      "evidence": {
+        "branch": "governed/decision-request-rem0063-0031-input-drift",
+        "commit": "3dd7e754a08c6cd9bfd0ec896cc082f2f49a9624",
+        "path": "reports/development/decision_requests/OCOR-DEV-REM-0063-0031-INPUT-DRIFT.md",
+        "sha256": "6f94df836ec858cc73888dfcc3e21a0a8a104609041d49377652c947b9203fcd"
+      },
+      "id": "OCOR-DEV-REM-0063-0031-INPUT-DRIFT",
+      "question": "Autorizzare una sola riqualifica di regressione con ingressi misurati sul risultato del merge con REM-0063?",
+      "recommendation": "Option 1: riqualificare OCOR-DEV-0031 sulla combinazione del mission thread e del generatore MCP da integrare.",
+      "status": "OPEN_PO_DECISION_REQUIRED",
+      "summary": "La testa corrente di 0031 fissa codegen.py. Il gate di drift del merge locale segnala una sola deriva su quel file.",
+      "title": "Riqualifica di OCOR-DEV-0031 sul generatore MCP candidato",
+      "unit_branch": "governed/ocor-dev-rem-0063-ci-part-wall",
+      "updated_at": "2026-12-10T23:35:12Z"
     }
   ],
   "checkpoint_consolidation": {
@@ -81063,8 +81091,8 @@
     "verifier_for_reserve_implementer_tasks": "First eligible provider in the verifier order; all implementers and providers declared in evidence/request; actual process/model/provider in the verdict"
   },
   "mandate_phase_status": "NORMATIVE_CONFORMANCE_PLAN_APPROVED_REMEDIATION_UNITS_IN_ORDER_G6_BEHIND_POINT_11",
-  "next_action": "Rileggere la disposition di OCOR-DEV-REM-0063-PARTITION-ALIGNMENT; se decisa, riprendere da 7343d962ac62828feed3159c4d319c49e5e0eb19 su governed/ocor-dev-rem-0063-ci-part-wall nel worktree .ocor/worktrees/rem0063-ci-part-wall-a1 e applicare soltanto l\u2019opzione adottata. REM-0070 segue l\u2019integrazione di REM-0063.",
-  "next_executable_action": "Rileggere la disposition di OCOR-DEV-REM-0063-PARTITION-ALIGNMENT; se decisa, riprendere da 7343d962ac62828feed3159c4d319c49e5e0eb19 su governed/ocor-dev-rem-0063-ci-part-wall nel worktree .ocor/worktrees/rem0063-ci-part-wall-a1 e applicare soltanto l\u2019opzione adottata. REM-0070 segue l\u2019integrazione di REM-0063.",
+  "next_action": "Rileggere la disposition di OCOR-DEV-REM-0063-0031-INPUT-DRIFT. Se autorizzata, riprendere da 7343d962ac62828feed3159c4d319c49e5e0eb19 in .ocor/worktrees/rem0063-ci-part-wall-a1, riallineare a origin/main e applicare il solo perimetro adottato per la riqualifica di OCOR-DEV-0031 prima della pubblicazione della PR #722.",
+  "next_executable_action": "Rileggere la disposition di OCOR-DEV-REM-0063-0031-INPUT-DRIFT. Se autorizzata, riprendere da 7343d962ac62828feed3159c4d319c49e5e0eb19 in .ocor/worktrees/rem0063-ci-part-wall-a1, riallineare a origin/main e applicare il solo perimetro adottato per la riqualifica di OCOR-DEV-0031 prima della pubblicazione della PR #722.",
   "ocor_dev_0055_status": {
     "branch": "task/OCOR-DEV-0055-retention-expiry-revocation-forgetting-legal-hold",
     "candidate_head": "48705277f453d8574eb6fe66c1b035e2f8a506f1",
@@ -82209,11 +82237,11 @@
     },
     "contract_reviews_pending": [],
     "current_unit_blocked_by": [
-      "OCOR-DEV-REM-0063-PARTITION-ALIGNMENT"
+      "OCOR-DEV-REM-0063-0031-INPUT-DRIFT"
     ],
     "current_unit_only_due_to_po": true,
     "executable_now": [],
-    "executable_now_note": "Allineamento REM-0063 in attesa di disposition; REM-0070 resta dopo la chiusura di REM-0063 e i task G6 seguono le condizioni vigenti.",
+    "executable_now_note": "REM-0063 attende OCOR-DEV-REM-0063-0031-INPUT-DRIFT. REM-0070 segue la sua integrazione. Le campagne G6 restano soggette alle condizioni del piano.",
     "historical_blocked_by_po_decision_before_evidence_inputs_b2_size_ceiling": [],
     "historical_blocked_by_po_decision_before_evidence_inputs_decision_20261202": [
       "EVIDENCE-INPUTS-AND-RETENTION"
@@ -114670,7 +114698,7 @@
     },
     "REM_0063_MCP_PROFILE": {
       "base_sha": "2e4a3e51220a35bfec8bbfd93202f52bbaca7f19",
-      "blocking_decision_request": "OCOR-DEV-REM-0063-PARTITION-ALIGNMENT",
+      "blocking_decision_request": "OCOR-DEV-REM-0063-0031-INPUT-DRIFT",
       "branch": "governed/ocor-dev-rem-0063-cycle10-campaign",
       "claims_unchanged": true,
       "completed": false,
@@ -114722,6 +114750,63 @@
       "local_alignment_merge": "NOT_EXECUTED_AFTER_CONFLICTS_IN_MERGE_TREE",
       "local_alignment_plan": "PASS_ON_SECOND_AND_THIRD_RUNS",
       "local_alignment_worktree": ".ocor/worktrees/rem0063-ci-part-wall-a1",
+      "partition_alignment_probe": {
+        "base_sha": "e0b2546b0423c63abb725e8aabe7631d432409da",
+        "candidate_branch": "governed/ocor-dev-rem-0063-ci-part-wall",
+        "candidate_campaign": "NOT_EXECUTED",
+        "candidate_checkpoint": "7343d962ac62828feed3159c4d319c49e5e0eb19",
+        "candidate_merge": "ABORTED_LOCAL_PROBE_NO_COMMIT",
+        "candidate_prereview": "NOT_EXECUTED",
+        "candidate_verification": "NOT_EXECUTED",
+        "candidate_worktree": ".ocor/worktrees/rem0063-ci-part-wall-a1",
+        "current_heads": {
+          "0031": "OCOR-DEV-0031-requalified-rem0060-df57e2bc9a4f",
+          "count": 75,
+          "status": "PASS",
+          "stdout_sha256": "fe4aa3ad34adc9223ad9673ca51bb3da97aaee822abe237b02ad2cc9b9d7e06c"
+        },
+        "drift": {
+          "checked_inputs": 729,
+          "checked_tasks": 75,
+          "drifted_inputs": 1,
+          "merge_sha256": "d5036fc3072e4761db98b5a8fed1b5b6a7da1b0e5d0f4bca4e11e4adb2d34e99",
+          "path": "ocor-runtime/src/ocor_runtime/c1/codegen.py",
+          "recorded_sha256": "e564ee4a80bf84c87f5f725603dcfc40072358b679ea91b49aad561461e970b3",
+          "status": "FAIL",
+          "stdout_sha256": "6afb5f865d0fb93d3b5b98a2839d179ce1641b8ae0be0151b90e1e10bb1ab226",
+          "task_id": "OCOR-DEV-0031"
+        },
+        "implementer": {
+          "agent": "Codex",
+          "cli_version": "0.170.0",
+          "provider": "OpenAI"
+        },
+        "new_decision_request": {
+          "branch": "governed/decision-request-rem0063-0031-input-drift",
+          "commit": "3dd7e754a08c6cd9bfd0ec896cc082f2f49a9624",
+          "path": "reports/development/decision_requests/OCOR-DEV-REM-0063-0031-INPUT-DRIFT.md",
+          "sha256": "6f94df836ec858cc73888dfcc3e21a0a8a104609041d49377652c947b9203fcd"
+        },
+        "partition_alignment_decision": {
+          "branch": "governed/decision-request-rem0063-partition-alignment",
+          "commit": "78bde70d87f1c795d9b752f7f70eb0ff80a35fa7",
+          "path": "reports/development/decision_requests/OCOR-DEV-REM-0063-PARTITION-ALIGNMENT.md",
+          "sha256": "639eb8d38fb2b4df55a9cc090c772661d2d11ab17c6bb0a662949e338d375ee8"
+        },
+        "partition_collect_only": {
+          "cases": 60165,
+          "max_estimated_non_singleton_seconds": 961.3,
+          "max_estimated_seconds": 1800.0,
+          "min_parts_for_each_workflow": [
+            7,
+            7,
+            7,
+            7
+          ],
+          "status": "DIAGNOSTIC_PENDING_REMEASUREMENT",
+          "stdout_sha256": "acb82a215c8b37d5a72cd37a5c989c1d92639dc64c2c58630b64ffbb135e7a91"
+        }
+      },
       "po_decision": "REM-0063-AMMISSIONE-PARTI (2026-12-10)",
       "production_branch_unmoved": "5ffc19bddca6bf0176575191e6bc3f0d4ea717d8",
       "production_changes_cycle10": false,
@@ -114732,9 +114817,9 @@
       "seal_integrated": false,
       "seal_pr": 722,
       "sealed": false,
-      "status": "GO_FOR_EVIDENCE_SEAL_INTEGRATION_BLOCKED_ON_PARTITION_ALIGNMENT",
+      "status": "GO_FOR_EVIDENCE_SEAL_INTEGRATION_BLOCKED_ON_0031_INPUT_DRIFT",
       "task_id": "OCOR-DEV-REM-0063",
-      "updated_at": "2026-12-10T22:14:49Z",
+      "updated_at": "2026-12-10T23:35:12Z",
       "verdict": "GO_FOR_EVIDENCE_SEAL",
       "verdict_date": "2026-11-20",
       "verdict_request_id": "OCOR-DEV-REM-0063-d9bfb35367e6-13",
@@ -114888,8 +114973,8 @@
   "repository": "nepryoon/ocor",
   "schema_version": "1.0",
   "state_sync_ci": {
-    "base_sha": "bbd9cf9567cbda2ec8d299f65ab935290c18c1d7",
-    "branch": "governed/state-sync-rem0063-partition-alignment",
+    "base_sha": "e0b2546b0423c63abb725e8aabe7631d432409da",
+    "branch": "governed/state-sync-rem0063-0031-input-drift",
     "maximum_wait_seconds": 5400,
     "poll_seconds": 60,
     "status": "PENDING_EXACT_HEAD_CI"
@@ -116281,6 +116366,13 @@
         "source_of_final_receipt": "Pending publication of this state sync.",
         "status": "PENDING_PUBLICATION"
       }
+    },
+    {
+      "base_sha": "bbd9cf9567cbda2ec8d299f65ab935290c18c1d7",
+      "branch": "governed/state-sync-rem0063-partition-alignment",
+      "maximum_wait_seconds": 5400,
+      "poll_seconds": 60,
+      "status": "PENDING_EXACT_HEAD_CI"
     }
   ],
   "state_sync_ci_observation_contract": {
@@ -127177,7 +127269,7 @@
       "path": "reports/development/EXECUTION_STATE.json"
     }
   },
-  "status": "REM0063_ALIGNMENT_DECISION_OPEN",
+  "status": "REM0063_0031_INPUT_DRIFT_DECISION_OPEN",
   "terminal_loop_disposition": {
     "claims_unchanged": true,
     "cycle12_nogo_preamble_recheck": {
@@ -127757,7 +127849,7 @@
       "section_sought": "REM-0063-CYCLE12-VISIT-KEY"
     }
   },
-  "updated_at": "2026-12-10T22:44:02Z",
+  "updated_at": "2026-12-10T23:35:12Z",
   "verification_queue": [
     {
       "head_sha": "6abdaf37bd5a87fffdaf14652782cf813e7c93ad",

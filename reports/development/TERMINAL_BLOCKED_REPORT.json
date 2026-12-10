@@ -1,6 +1,6 @@
 {
   "background_activities_remaining": false,
-  "baseline_commit": "cbe822b6a8c5b4ec689d0e39dfca2beb6a1025ff",
+  "baseline_commit": "e0b2546b0423c63abb725e8aabe7631d432409da",
   "blocker_manifest": {
     "historical_sha256_before_b2_section_absent_recheck": "ff57d78b77a378c7d4e1671797f7af727fc55d9bb182012054593d195a13a497",
     "historical_sha256_before_continuita_recheck_20261204": "eb7c6cf641ba58ead5d28727344eecb6065f6fe560d275325b040948f8d65bff",
@@ -115,10 +115,12 @@
     "historical_sha256_before_terminal_blocked_confirm_20261204": "96e68007e1a8eff6cf92c8f44c98c474a5d13af55821a66203aa7514ec93a2de",
     "historical_sha256_before_terminal_blocked_confirm_20261206": "16eda2f80fcf7c89f007df11ce6debeb60f5a6c07ea6139c12e1f78c7e2684d2",
     "path": "reports/development/EXECUTION_STATE.json",
-    "sha256": "e657062975795141a47d0bebd9bc43676f4d3f2b1a105ce167a24841fdf206bb",
+    "sha256": "40652ff58a6f7158da43f653bcce114239a1949089f1ac9c6575947cbb33984c",
     "sha256_before_gate_insertion": "e0492f1d92d46e4139c253001eb8412af51df85ef734ef1f02af7ee1289d9b88"
   },
-  "blocking_tasks": [],
+  "blocking_tasks": [
+    "OCOR-DEV-REM-0063"
+  ],
   "claims": {
     "E1": 0,
     "E2": 0,
@@ -432,9 +434,29 @@
       "status": "OPEN_PO_DECISION_REQUIRED",
       "title": "Pubblicazione della route quando fallisce la preparazione del classificatore",
       "updated_at": "2026-12-08T14:06:42Z"
+    },
+    {
+      "blocked_tasks": [
+        "OCOR-DEV-REM-0063"
+      ],
+      "decision_level": "OPERATIONAL",
+      "evidence": {
+        "branch": "governed/decision-request-rem0063-0031-input-drift",
+        "commit": "3dd7e754a08c6cd9bfd0ec896cc082f2f49a9624",
+        "path": "reports/development/decision_requests/OCOR-DEV-REM-0063-0031-INPUT-DRIFT.md",
+        "sha256": "6f94df836ec858cc73888dfcc3e21a0a8a104609041d49377652c947b9203fcd"
+      },
+      "id": "OCOR-DEV-REM-0063-0031-INPUT-DRIFT",
+      "question": "Autorizzare una sola riqualifica di regressione con ingressi misurati sul risultato del merge con REM-0063?",
+      "recommendation": "Option 1: riqualificare OCOR-DEV-0031 sulla combinazione del mission thread e del generatore MCP da integrare.",
+      "status": "OPEN_PO_DECISION_REQUIRED",
+      "summary": "La testa corrente di 0031 fissa codegen.py. Il gate di drift del merge locale segnala una sola deriva su quel file.",
+      "title": "Riqualifica di OCOR-DEV-0031 sul generatore MCP candidato",
+      "unit_branch": "governed/ocor-dev-rem-0063-ci-part-wall",
+      "updated_at": "2026-12-10T23:35:12Z"
     }
   ],
-  "direct_ready_disposition": "Riprendere OCOR-DEV-REM-0060 dopo la revisione preventiva OCOR-DEV-REM-0060-12ef03ec37ae-pre. Applicare l\u2019esito, ricontrollare il candidato con il gate completo, eseguire la campagna a quattro corsie e il controllo distinto, depositare le prove B2 e chiedere la verifica finale dopo i controlli dei digest e delle teste.",
+  "direct_ready_disposition": "REM-0063 attende OCOR-DEV-REM-0063-0031-INPUT-DRIFT. REM-0070 segue la sua integrazione. Le campagne G6 restano soggette alle condizioni del piano.",
   "direct_ready_tasks": [
     "OCOR-DEV-0060",
     "OCOR-DEV-0062",
@@ -4982,42 +5004,75 @@
   "historical_worktree_before_terminal_blocked_confirm_20261204": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-continuita-recheck-20261204",
   "historical_worktree_before_terminal_blocked_confirm_20261206": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-rem0066-redesign-plan-allowlist-20261206",
   "in_progress_unit": {
-    "blocked_on": null,
-    "branch": "governed/ocor-dev-rem-0060-repair1-checkpoint",
-    "head": "12ef03ec37ae677d7c0f5469f2f170f15056847d",
-    "prereview_request_id": "OCOR-DEV-REM-0060-12ef03ec37ae-pre",
-    "repair_cycle": 1,
-    "status": "AWAITING_PREVENTIVE_REVIEW",
-    "unit": "OCOR-DEV-REM-0060"
+    "blocked_on": "OCOR-DEV-REM-0063-0031-INPUT-DRIFT",
+    "branch": "governed/ocor-dev-rem-0063-ci-part-wall",
+    "head": "7343d962ac62828feed3159c4d319c49e5e0eb19",
+    "status": "BLOCKED_ON_DECISION",
+    "unit": "OCOR-DEV-REM-0063"
   },
   "independent_reachable_tasks_after_excluding_blocked_roots": [],
   "local_controls": {
-    "0031_new_regression_trace": "PENDING",
-    "additional_runtime_selections_passed": 5,
-    "document_harness": "14 PASS",
-    "drift_findings": 0,
-    "drift_inputs": 627,
-    "execution_commit": "a5fe3ce28eea6eb540e572a67795608ed94ef164",
-    "full_campaign": "PASS at a5fe3ce28eea6eb540e572a67795608ed94ef164: 6430 tests, 0 failures, 0 errors, 0 skipped",
-    "normative_checksums": "8/8",
-    "task_errors": 0,
-    "task_failures": 0,
-    "task_passing_subtests": 1043,
-    "task_pytest_cases": 637,
-    "task_skips": 0,
-    "teardown_residual": {
-      "containers": [],
-      "networks": [],
-      "volumes": []
+    "base_sha": "e0b2546b0423c63abb725e8aabe7631d432409da",
+    "candidate_branch": "governed/ocor-dev-rem-0063-ci-part-wall",
+    "candidate_campaign": "NOT_EXECUTED",
+    "candidate_checkpoint": "7343d962ac62828feed3159c4d319c49e5e0eb19",
+    "candidate_merge": "ABORTED_LOCAL_PROBE_NO_COMMIT",
+    "candidate_prereview": "NOT_EXECUTED",
+    "candidate_verification": "NOT_EXECUTED",
+    "candidate_worktree": ".ocor/worktrees/rem0063-ci-part-wall-a1",
+    "current_heads": {
+      "0031": "OCOR-DEV-0031-requalified-rem0060-df57e2bc9a4f",
+      "count": 75,
+      "status": "PASS",
+      "stdout_sha256": "fe4aa3ad34adc9223ad9673ca51bb3da97aaee822abe237b02ad2cc9b9d7e06c"
     },
-    "validated_heads": 75,
-    "workflow_steps_passed": 39
+    "drift": {
+      "checked_inputs": 729,
+      "checked_tasks": 75,
+      "drifted_inputs": 1,
+      "merge_sha256": "d5036fc3072e4761db98b5a8fed1b5b6a7da1b0e5d0f4bca4e11e4adb2d34e99",
+      "path": "ocor-runtime/src/ocor_runtime/c1/codegen.py",
+      "recorded_sha256": "e564ee4a80bf84c87f5f725603dcfc40072358b679ea91b49aad561461e970b3",
+      "status": "FAIL",
+      "stdout_sha256": "6afb5f865d0fb93d3b5b98a2839d179ce1641b8ae0be0151b90e1e10bb1ab226",
+      "task_id": "OCOR-DEV-0031"
+    },
+    "implementer": {
+      "agent": "Codex",
+      "cli_version": "0.170.0",
+      "provider": "OpenAI"
+    },
+    "new_decision_request": {
+      "branch": "governed/decision-request-rem0063-0031-input-drift",
+      "commit": "3dd7e754a08c6cd9bfd0ec896cc082f2f49a9624",
+      "path": "reports/development/decision_requests/OCOR-DEV-REM-0063-0031-INPUT-DRIFT.md",
+      "sha256": "6f94df836ec858cc73888dfcc3e21a0a8a104609041d49377652c947b9203fcd"
+    },
+    "partition_alignment_decision": {
+      "branch": "governed/decision-request-rem0063-partition-alignment",
+      "commit": "78bde70d87f1c795d9b752f7f70eb0ff80a35fa7",
+      "path": "reports/development/decision_requests/OCOR-DEV-REM-0063-PARTITION-ALIGNMENT.md",
+      "sha256": "639eb8d38fb2b4df55a9cc090c772661d2d11ab17c6bb0a662949e338d375ee8"
+    },
+    "partition_collect_only": {
+      "cases": 60165,
+      "max_estimated_non_singleton_seconds": 961.3,
+      "max_estimated_seconds": 1800.0,
+      "min_parts_for_each_workflow": [
+        7,
+        7,
+        7,
+        7
+      ],
+      "status": "DIAGNOSTIC_PENDING_REMEASUREMENT",
+      "stdout_sha256": "acb82a215c8b37d5a72cd37a5c989c1d92639dc64c2c58630b64ffbb135e7a91"
+    }
   },
-  "minimal_unblock_action": null,
-  "next_executable_action": "Riprendere OCOR-DEV-REM-0060 dopo la revisione preventiva OCOR-DEV-REM-0060-12ef03ec37ae-pre. Applicare l\u2019esito, ricontrollare il candidato con il gate completo, eseguire la campagna a quattro corsie e il controllo distinto, depositare le prove B2 e chiedere la verifica finale dopo i controlli dei digest e delle teste.",
-  "next_task": "OCOR-DEV-REM-0060",
-  "open_decision_request": null,
-  "phase": "REM0060_REPAIR_1_AWAITING_PREVENTIVE_REVIEW",
+  "minimal_unblock_action": "Rileggere la disposition di OCOR-DEV-REM-0063-0031-INPUT-DRIFT. Se autorizzata, riprendere da 7343d962ac62828feed3159c4d319c49e5e0eb19 in .ocor/worktrees/rem0063-ci-part-wall-a1, riallineare a origin/main e applicare il solo perimetro adottato per la riqualifica di OCOR-DEV-0031 prima della pubblicazione della PR #722.",
+  "next_executable_action": "Rileggere la disposition di OCOR-DEV-REM-0063-0031-INPUT-DRIFT. Se autorizzata, riprendere da 7343d962ac62828feed3159c4d319c49e5e0eb19 in .ocor/worktrees/rem0063-ci-part-wall-a1, riallineare a origin/main e applicare il solo perimetro adottato per la riqualifica di OCOR-DEV-0031 prima della pubblicazione della PR #722.",
+  "next_task": "OCOR-DEV-REM-0063",
+  "open_decision_request": "OCOR-DEV-REM-0063-0031-INPUT-DRIFT",
+  "phase": "REM0063_0031_INPUT_DRIFT_DECISION_OPEN",
   "preamble_recheck": {
     "bytes": 804658,
     "checked_request": "OCOR-DEV-REM-0066-WORKFLOW-PREPARATION",
@@ -5034,8 +5089,8 @@
     "sha256": "b2cff15d80521be435d9256a43e5098209be0ac3c8ef1c6cec89b99a696acf46"
   },
   "previous_status": "NOT_TERMINAL",
-  "reason": "Estensione registrata. Il candidato della riparazione 1 \u00e8 pronto per la revisione preventiva.",
-  "recorded_at": "2026-12-10T18:23:02Z",
+  "reason": "Il candidato REM-0063 ferma il gate di deriva. La riqualifica di 0031 attende OCOR-DEV-REM-0063-0031-INPUT-DRIFT.",
+  "recorded_at": "2026-12-10T23:35:12Z",
   "rem0060_iteration_limit_recheck_20261210": {
     "candidate_branch": "governed/ocor-dev-rem-0060-repair1-checkpoint",
     "candidate_head": "c79b61acc2cda04df11783907a26a86d107150f5",
@@ -5100,7 +5155,7 @@
     "candidate_worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0060-cycle1-activation-20261210",
     "disposable_stack": "REMOVED"
   },
-  "status": "NOT_TERMINAL",
+  "status": "TERMINAL_BLOCKED",
   "suspended_by_programme": [
     "OCOR-DEV-0060",
     "OCOR-DEV-0062",
@@ -5112,8 +5167,8 @@
     "OCOR-DEV-0068",
     "OCOR-DEV-0069"
   ],
-  "terminal_state": "CONTINUE",
-  "updated_at": "2026-12-10T18:23:02Z",
+  "terminal_state": "TERMINAL_BLOCKED",
+  "updated_at": "2026-12-10T23:35:12Z",
   "verify_request_id": null,
   "worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-rem0060-activation-20261210"
 }
