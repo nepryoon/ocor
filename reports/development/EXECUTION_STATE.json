@@ -14,11 +14,12 @@
     },
     "background_processes_remaining": false,
     "baseline_commit": "e6237d64f2daff77d4c193ecee633f268d2e3905",
-    "blocking_decision_request": null,
+    "blocking_decision_request": "OCOR-DEV-REM-0060-ITERATION-LIMIT",
     "blocking_decision_request_scope": null,
     "branch": "governed/state-sync-rem0060-repair1-checkpoint-20261210",
     "candidate_branch": "governed/ocor-dev-rem-0060-ncp-u12-tests",
-    "candidate_head": "ac44bf341a3f93fa5661f703f117b17d1e97abd5",
+    "candidate_head": "c79b61acc2cda04df11783907a26a86d107150f5",
+    "candidate_local_branch": "governed/ocor-dev-rem-0060-repair1-checkpoint",
     "canonical_r1_disposition": {
       "adopted_option": "2",
       "applied": false,
@@ -5285,8 +5286,8 @@
       "validated_heads": 75,
       "workflow_steps_passed": 39
     },
-    "next_action": "ATTESA-VERIFIER: OCOR-DEV-REM-0060-26ef5c9f8818-0 head 26ef5c9f881815ce716004a4783c1d1e633bdce2; integrate only on GO_FOR_EVIDENCE_SEAL",
-    "phase": "REM0060_REPAIR_1_LOCAL_CHECKPOINT",
+    "next_action": "Rileggere la disposition di OCOR-DEV-REM-0060-ITERATION-LIMIT (PR #929). Dopo autorizzazione, riprendere la riparazione 1 di OCOR-DEV-REM-0060 da c79b61acc2cda04df11783907a26a86d107150f5 su governed/ocor-dev-rem-0060-repair1-checkpoint, worktree /home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0060-cycle1-activation-20261210: riqualifica A1 di OCOR-DEV-0031, inventario del deposito B2 e dell\u2019allowlist, autocontrolli, gate e revisione preventiva prima della campagna.",
+    "phase": "REM0060_REPAIR_1_AWAITING_ITERATION_LIMIT_DISPOSITION",
     "plan_allowlist_decision_request": {
       "branch": "governed/decision-request-ocor-dev-rem-0063-ci-part-wall-plan-allowlist",
       "commit": "7a1d9061fa1264bb8962c25444a4b693ae85871c",
@@ -37046,6 +37047,33 @@
       "status": "DECIDED_BY_PO",
       "title": "Pubblicazione della route quando fallisce la preparazione del classificatore",
       "updated_at": "2026-12-08T16:06:26Z"
+    },
+    {
+      "blocked_tasks": [
+        "OCOR-DEV-REM-0060"
+      ],
+      "candidate_branch": "governed/ocor-dev-rem-0060-repair1-checkpoint",
+      "candidate_head_at_publication": "c79b61acc2cda04df11783907a26a86d107150f5",
+      "created_at": "2026-12-10T17:23:03Z",
+      "decision_level": "NORMATIVE",
+      "evidence": {
+        "branch": "governed/decision-request-rem0060-iteration-limit",
+        "commit": "ffc06f523f07fac18d22df38036fc9ff148127e1",
+        "path": "reports/development/decision_requests/OCOR-DEV-REM-0060-ITERATION-LIMIT.md",
+        "sha256": "c12d8eef7f1bb95475ef8072a2d48d11168935cc121ca026394c6aeccb2b5f57"
+      },
+      "id": "OCOR-DEV-REM-0060-ITERATION-LIMIT",
+      "options": [
+        "1",
+        "2"
+      ],
+      "pr": 929,
+      "publication_implementer": "Codex (OpenAI), modello non esposto alla sessione",
+      "question": "Estendere il limite per completare il ciclo di riparazione 1 e trattarne il verdetto?",
+      "recommendation": "Option 1: tre iterazioni per chiudere il ciclo 1.",
+      "status": "OPEN_PO_NORMATIVE_DECISION_REQUIRED",
+      "title": "Limite di iterazioni di OCOR-DEV-REM-0060",
+      "updated_at": "2026-12-10T17:23:03Z"
     }
   ],
   "checkpoint_consolidation": {
@@ -80657,8 +80685,8 @@
     "verifier_for_reserve_implementer_tasks": "First eligible provider in the verifier order; all implementers and providers declared in evidence/request; actual process/model/provider in the verdict"
   },
   "mandate_phase_status": "NORMATIVE_CONFORMANCE_PLAN_APPROVED_REMEDIATION_UNITS_IN_ORDER_G6_BEHIND_POINT_11",
-  "next_action": "Riprendere il ciclo 1 di OCOR-DEV-REM-0060 da ac44bf341a3f93fa5661f703f117b17d1e97abd5 nel worktree /home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0060-cycle1-activation-20261210 sul branch locale governed/ocor-dev-rem-0060-repair1-checkpoint. Completare VF-001 del verdetto archiviato: inventario ricorsivo dei rami JSON Schema, test positivi e negativi con isolamento della ragione di rifiuto e sonde D1\u2013D5 e C0. Poi misurare la riqualifica A1 di OCOR-DEV-0031, preparare i percorsi esatti per il deposito B2 e allineare i campi del record alla campagna nuova. Applicare la revisione preventiva del ciclo prima della suite completa e chiedere la verifica soltanto dopo le prove complete. Il branch remoto pubblicato \u00e8 ancora a 26ef5c9f881815ce716004a4783c1d1e633bdce2.",
-  "next_executable_action": "Riprendere il ciclo 1 di OCOR-DEV-REM-0060 da ac44bf341a3f93fa5661f703f117b17d1e97abd5 nel worktree /home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0060-cycle1-activation-20261210 sul branch locale governed/ocor-dev-rem-0060-repair1-checkpoint. Completare VF-001 del verdetto archiviato: inventario ricorsivo dei rami JSON Schema, test positivi e negativi con isolamento della ragione di rifiuto e sonde D1\u2013D5 e C0. Poi misurare la riqualifica A1 di OCOR-DEV-0031, preparare i percorsi esatti per il deposito B2 e allineare i campi del record alla campagna nuova. Applicare la revisione preventiva del ciclo prima della suite completa e chiedere la verifica soltanto dopo le prove complete. Il branch remoto pubblicato \u00e8 ancora a 26ef5c9f881815ce716004a4783c1d1e633bdce2.",
+  "next_action": "Rileggere la disposition di OCOR-DEV-REM-0060-ITERATION-LIMIT (PR #929). Dopo autorizzazione, riprendere la riparazione 1 di OCOR-DEV-REM-0060 da c79b61acc2cda04df11783907a26a86d107150f5 su governed/ocor-dev-rem-0060-repair1-checkpoint, worktree /home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0060-cycle1-activation-20261210: riqualifica A1 di OCOR-DEV-0031, inventario del deposito B2 e dell\u2019allowlist, autocontrolli, gate e revisione preventiva prima della campagna.",
+  "next_executable_action": "Rileggere la disposition di OCOR-DEV-REM-0060-ITERATION-LIMIT (PR #929). Dopo autorizzazione, riprendere la riparazione 1 di OCOR-DEV-REM-0060 da c79b61acc2cda04df11783907a26a86d107150f5 su governed/ocor-dev-rem-0060-repair1-checkpoint, worktree /home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0060-cycle1-activation-20261210: riqualifica A1 di OCOR-DEV-0031, inventario del deposito B2 e dell\u2019allowlist, autocontrolli, gate e revisione preventiva prima della campagna.",
   "ocor_dev_0055_status": {
     "branch": "task/OCOR-DEV-0055-retention-expiry-revocation-forgetting-legal-hold",
     "candidate_head": "48705277f453d8574eb6fe66c1b035e2f8a506f1",
@@ -112543,7 +112571,7 @@
           "OCOR-DEV-0082"
         ]
       },
-      "blocking_decision_request": null,
+      "blocking_decision_request": "OCOR-DEV-REM-0060-ITERATION-LIMIT",
       "branch": "governed/ocor-dev-rem-0060-ncp-u12-tests",
       "checkpoint_integration": {
         "branch": "governed/state-sync-rem0060-iter7-20261110",
@@ -112785,7 +112813,9 @@
         "NCP-U12-REASON-CODE-ENTRIES-PLAN",
         "REM-0060-LANE-IMAGE-PROVISIONING"
       ],
-      "decision_requests_open": [],
+      "decision_requests_open": [
+        "OCOR-DEV-REM-0060-ITERATION-LIMIT"
+      ],
       "decisions_applied": {
         "NCP-U12-C6-COMMIT-REFUSAL-TRANSITIONS": "A1 (normative decision of the PO, not on delegation; question B does not apply) on commit 98030e7; disposition 3d2c54ecc6b4; applied (b1c9f66, 86e4f57), entry NCR-C6-017 (first free id, point 2)",
         "NCP-U12-CONTRACT-ERROR-CODES": "A1/B1/C1, decisa su delega completa del PO, modello grok-4.7, effort xhigh; fonte ed75f85493f3c8814c08e0c162c4dd25d26c962e verificata per sha256; disposition 95a4f93310e91372f400f76eb3d367727c3ca81b; applicazione 60eb8bfe2198f850b1275b3c41c375d99127dbce",
@@ -112949,7 +112979,7 @@
           ]
         }
       ],
-      "head": "ac44bf341a3f93fa5661f703f117b17d1e97abd5",
+      "head": "c79b61acc2cda04df11783907a26a86d107150f5",
       "historical_candidate_before_repair1": {
         "full_campaign": {
           "duration_seconds": 1843.009,
@@ -112993,10 +113023,39 @@
         "status": "AWAITING_VERIFICATION",
         "updated_at": "2026-12-10T14:05:56Z"
       },
+      "iteration_13_json_branch_checkpoint": {
+        "green_log_sha256": "f6a16fcc295e454fb3cddafbc6501f7f4ef5ac469bb360271ee467cbc8eb908b",
+        "if_then_sites": 48,
+        "implementer": {
+          "effort": "NOT_EXPOSED_BY_RUNTIME",
+          "model": "NOT_EXPOSED_BY_RUNTIME",
+          "process": "Codex",
+          "provider": "OpenAI"
+        },
+        "json_mutations_killed": [
+          "C0",
+          "D1",
+          "D2",
+          "D3",
+          "D4",
+          "D5"
+        ],
+        "mutation_log_sha256": "10857a88a0039a682fdb4a3844fb84182588ddcd8b821ffe420ea1cfbfbba4c7",
+        "one_of_alternatives": 53,
+        "one_of_sites": 26,
+        "red_commit": "7a0ea55ced6c581ca77745ce1154aa21dd6a210c",
+        "red_failing_surfaces": 14,
+        "red_log_sha256": "29f261219f81ed0b68ddd297d1be3b5e1058edcbee8fa31e506c2c85c87e33df",
+        "skipped": 0,
+        "subtests_passed": 1043,
+        "targeted_passed": 534,
+        "test_commit": "5a1f8c295a6890a088980015eee2a631ada7f928",
+        "unit_full_suite": "NOT_EXECUTED"
+      },
       "iteration_stop": 13,
-      "iterations_used": 12,
+      "iterations_used": 13,
       "iterations_without_progress": 0,
-      "iterations_without_progress_note": "Iteration 10 aligned the published candidate, repeated targeted execution, admitted the 0031 trace and verified the new code head.",
+      "iterations_without_progress_note": "RED and GREEN commits for schema conditional branches, six mutation probes.",
       "ncr_tests_001": "NCR-TESTS-001 RED c8a5ee1 (construction adapted to the retained C1-C8 components on the real CI stack, assertions of 913b43d: 4 failed, 1 passed, fingerprint a740a9058938; the retained gateway resolution returns the canonical id, not the legacy outcome) and GREEN e17dfd4 (B1 of NCP-U12-TEST-REALIGNMENT-SCOPE for 241, 429, 430, 431 and option 1 of NCP-U12-MISSION-THREAD-RESIDUAL-ASSERTIONS for 161, 162, 432, 433, each with its norm comment; thread 5 passed and test_ncr_tests_001_conforms passes, fingerprint bdaaaf8b1778, 004 still RED); syntax-tree comparison against 913b43d: 16 functions with the same names, the same assertion count per function, the same pytest.raises and parametrisations; changed only the eight decided assertions (161, 162, 241, 429, 430, 431, 432, 433); legacy imports only IdentityRegistry/IdentityRecord (c2/gateway.py:209) and EmissionFence (c6/engine.py:595), the A1 list",
       "new_entries_created": [
         "NCR-C8-009",
@@ -113161,7 +113220,7 @@
           "OCOR-DEV-0031"
         ]
       },
-      "status": "REPAIR_1_IN_PROGRESS_LOCAL_CHECKPOINT",
+      "status": "REPAIR_1_BLOCKED_ITERATION_LIMIT_DECISION_REQUIRED",
       "tdd": {
         "GREEN_002": {
           "commit": "0049871",
@@ -113235,7 +113294,7 @@
         }
       },
       "trial_composition_iteration_2": "trial composition of the mission thread with the retained C1-C8 components, outside Git, on the CI stack bootstrapped in the unit worktree (15 containers, typed health PASS): C1 OaC compiler, generators, DSSE signer and release admission (test_ocor_dev_rem_0047 world); C2 gateway IdentityBackedAuthority and C8 Coordination Kernel Fusion/Identity task completed with FusionIdentityFinding@1 (c8_orchestrator_fixture.TeamWorld); C3 PostgresC3Service; C4 TypeDBProjectionAdapter exact-at-commit and PROJECTION_NOT_READY on an observed, unapplied commit, Jena/SHACL projection with the canonical classification marking; governed-memory context assembly over Qdrant, PostgreSQL and OpenBao (test_ocor_dev_0057 world); C5 canonical event backbone on an isolated broker with stop/start (c5_backbone_fixture.C5Rig); C6 engine; C7 runtime estimate_intervention on the golden SCM of the unit (ESTIMATED, effect -4.0, verify_reproduction PASS): the five tests of the adapted module passed (5 passed in 36.57 s); legacy imports left: IdentityRegistry/IdentityRecord (c2/gateway.py:209) and EmissionFence (c6/engine.py:595), both in the A1 list",
-      "updated_at": "2026-12-10T16:59:05Z",
+      "updated_at": "2026-12-10T17:23:03Z",
       "worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0060-cycle1-activation-20261210"
     },
     "REM_0061_LANE_IMAGE_CACHE": {
@@ -115188,7 +115247,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34",
-        "seconds": 0.004,
+        "seconds": 0.003,
         "status": "PASS"
       },
       {
@@ -115200,7 +115259,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413",
-        "seconds": 0.515,
+        "seconds": 0.314,
         "status": "PASS"
       },
       {
@@ -115211,7 +115270,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "7fc6dc3febfcae6475ecf71201fed6e92edcba6083d458d6aacdc1a1bd370b3e",
-        "seconds": 0.165,
+        "seconds": 0.166,
         "status": "PASS"
       },
       {
@@ -115222,7 +115281,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "ca6cb78dcbe21415365ecd6578a2eb0bf3d22bdcd7ddbae94e31fe19f67cd29d",
-        "seconds": 0.032,
+        "seconds": 0.026,
         "status": "PASS"
       },
       {
@@ -115234,7 +115293,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
-        "seconds": 0.065,
+        "seconds": 0.013,
         "status": "PASS"
       },
       {
@@ -115248,7 +115307,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
-        "seconds": 0.114,
+        "seconds": 0.103,
         "status": "PASS"
       },
       {
@@ -115261,7 +115320,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
-        "seconds": 1.016,
+        "seconds": 1.011,
         "status": "PASS"
       },
       {
@@ -115277,7 +115336,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "47aeb48f50f25f9c6088c580998f0d19d85521a72a5fb9ddd37c7780d7dbbcb2",
-        "seconds": 0.033,
+        "seconds": 0.028,
         "status": "PASS"
       },
       {
@@ -115293,7 +115352,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "d06a9f22b0b62d127c29af0cc773886401dee8e350445660ad10950b9a4d6b25",
-        "seconds": 0.032,
+        "seconds": 0.03,
         "status": "PASS"
       },
       {
@@ -115309,7 +115368,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "dde4a43ea3edc587884118bb0e7be21cb3e9b72048bb67d246cddb5fd8d5d4be",
-        "seconds": 0.032,
+        "seconds": 0.029,
         "status": "PASS"
       },
       {
@@ -115325,7 +115384,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "dc02de336b090d616cc4f87d4b6bb69885d731a292e64c3ed2ea838a0807edb7",
-        "seconds": 0.032,
+        "seconds": 0.028,
         "status": "PASS"
       },
       {
@@ -115341,7 +115400,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "66ee0274e8d57f72510495dc9c4a71ac1334a886c6fbea7ddd7e135395909b83",
-        "seconds": 0.032,
+        "seconds": 0.029,
         "status": "PASS"
       },
       {
@@ -115353,7 +115412,7 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "1d5254de1f5cd2b65e2840c11867898bbc80efbab98f343299c70e0beddce4cc",
-        "seconds": 4.677,
+        "seconds": 0.125,
         "status": "PASS"
       },
       {
@@ -115366,18 +115425,22 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "f98ea14038c1062a2f7f8dc9c6d1d53fdc73008f989f0ea6d015e48f1bdfe5e7",
-        "seconds": 1.267,
+        "seconds": 1.306,
         "status": "PASS"
       },
       {
         "command": [
           "ocor-runtime/.venv/bin/python",
-          "/home/luca/.ocor-codex/rem-0063/cycle13-review-fix-20261120/registry-check.py"
+          "scripts/validate_decision_request_format.py",
+          "--base",
+          "origin/main",
+          "--head",
+          "origin/governed/decision-request-rem0060-iteration-limit"
         ],
         "commit": null,
         "exit_code": 0,
-        "raw_sha256": "f3d229cdd52a96576c7499265426477f2ee8fc9c1b26d5fe86bf65aea1c504ca",
-        "seconds": 2.068,
+        "raw_sha256": "701e326c894f600a1ca87d7b1d5115a0fe787437b8efa4db0d8298f977746540",
+        "seconds": 0.041,
         "status": "PASS"
       },
       {
@@ -115385,26 +115448,24 @@
           "ocor-runtime/.venv/bin/python",
           "scripts/validate_ocor_change_scope.py",
           "--branch",
-          "governed/state-sync-rem0060-activation-20261210",
+          "governed/state-sync-rem0060-repair1-checkpoint-20261210",
           "--path",
           "reports/development/EXECUTION_STATE.json",
           "--path",
-          "reports/development/ITERATION_LOG.md",
-          "--path",
           "reports/development/MODEL_HANDOFF.json",
           "--path",
-          "reports/development/TERMINAL_BLOCKED_REPORT.json"
+          "reports/development/ITERATION_LOG.md"
         ],
         "commit": null,
         "exit_code": 0,
-        "raw_sha256": "008238e162643a7731ce850a1bdb9c0ff1dc787fb1a592a4fa1ca7550a503d32",
-        "seconds": 0.032,
+        "raw_sha256": "8db888191e0ff3c25467ca9deb1eae00a8425020f94c1729a657b13251cc97e1",
+        "seconds": 0.026,
         "status": "PASS"
       }
     ],
     "failed": 0,
     "full_suite": "NOT_EXECUTED",
-    "full_suite_reason": "State-only checkpoint. No change to execution code or test inputs.",
+    "full_suite_reason": "Sincronizzazione di solo stato.",
     "historical_claims_unchanged_before_rem0066_seal_integration_20261209": true,
     "historical_commands_before_continuita_recheck_20261204": [
       {
@@ -125810,7 +125871,7 @@
     "measurement": "Run on the state text before inserting this result, as recorded in the iteration log.",
     "passed": 16,
     "previous_commands_ref": {
-      "commit": "cc0d7ebd880cfbf6958b9aa59adfd5c82854badd",
+      "commit": "eea2a10425682860eb2dfa908b64aedcb3800f72",
       "field": "state_sync_local_gates.commands",
       "path": "reports/development/EXECUTION_STATE.json"
     }
@@ -126395,7 +126456,7 @@
       "section_sought": "REM-0063-CYCLE12-VISIT-KEY"
     }
   },
-  "updated_at": "2026-12-10T08:45:03Z",
+  "updated_at": "2026-12-10T17:23:03Z",
   "verification_queue": [
     {
       "head_sha": "6abdaf37bd5a87fffdaf14652782cf813e7c93ad",
