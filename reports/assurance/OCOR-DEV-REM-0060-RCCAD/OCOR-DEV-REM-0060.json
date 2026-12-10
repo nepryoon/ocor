@@ -1965,7 +1965,7 @@
   },
   "repair_cycle_1_checkpoint": {
     "archived_findings": {
-      "VF-001": "Partial. The Protobuf oneof witness matrix selects each declared member alone and rejects both together in both orders. The PM1 mutation is killed. JSON conditional and exclusive-alternative coverage and mutations D1–D5 and C0 remain pending.",
+      "VF-001": "Corrected in the local test checkpoint. Every reachable if/then site has accepted true and false instances and a negative rejected at the selected consequence. Each oneOf alternative has an accepted surface instance and every site has a zero-match negative. Pairwise disjointness is checked on the actual schemas; a test-only overlapping variant exercises the two-match rejection. Protobuf oneof was covered by the preceding checkpoint.",
       "VF-002": "Pending the observed A1 regression of OCOR-DEV-0031 on the final execution commit, including the versioned trace and input inventory.",
       "VF-003": "Pending the final campaign and the B2 content-addressed deposit of its results and other textual evidence.",
       "VF-004": {
@@ -1977,7 +1977,45 @@
       "VF-005": "The legacy guard now has positive and negative witnesses for imports, signature citations, aliases and calls. L1–L4 are killed.",
       "VF-006": "The REM-0060 test-module docstring now distinguishes PostgreSQL and Kafka live cases; the allowlist comment and record status will be aligned with the final deposit."
     },
-    "code_head": "e1b2268f7f9e0aad25dd46e48f04a00127947250",
+    "code_head": "5a1f8c295a6890a088980015eee2a631ada7f928",
+    "json_branch_checks": {
+      "alternative_pairs": 28,
+      "alternatives": 53,
+      "green": {
+        "command": "ocor-runtime/.venv/bin/python -m pytest -q ocor-runtime/tests/schemas/test_contract_meta_corpus.py ocor-runtime/tests/techniques reports/tests/test_normative_conformance_register.py",
+        "commit": "5a1f8c295a6890a088980015eee2a631ada7f928",
+        "exit_code": 0,
+        "log_sha256": "f6a16fcc295e454fb3cddafbc6501f7f4ef5ac469bb360271ee467cbc8eb908b",
+        "passed": 534,
+        "skipped": 0,
+        "subtests_passed": 1043
+      },
+      "if_then_sites": 48,
+      "implementer": {
+        "effort": "NOT_EXPOSED_BY_RUNTIME",
+        "iteration": 13,
+        "model": "NOT_EXPOSED_BY_RUNTIME",
+        "process": "Codex",
+        "provider": "OpenAI"
+      },
+      "mutation_log_sha256": "10857a88a0039a682fdb4a3844fb84182588ddcd8b821ffe420ea1cfbfbba4c7",
+      "mutations_killed": [
+        "C0",
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5"
+      ],
+      "one_of_sites": 26,
+      "red": {
+        "commit": "7a0ea55c",
+        "exit_code": 1,
+        "failing_surfaces": 14,
+        "log_sha256": "29f261219f81ed0b68ddd297d1be3b5e1058edcbee8fa31e506c2c85c87e33df"
+      },
+      "scope": "Local diagnostic checkpoint. B2 deposit of qualifying material remains pending."
+    },
     "prior_outcomes": {
       "archived": "NO_GO",
       "governing_disposition": "Single NO_GO under REM-0060-VERDETTO-ARCHIVIATO (2026-12-10)",
