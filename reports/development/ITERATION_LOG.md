@@ -17500,3 +17500,9 @@ Inventario prima della modifica con `discover_records` e `select_most_recent` su
 Per la CI completa, tetto di 90 minuti dalla prima run, polling ogni 60 secondi e verifica di tutti i tredici check richiesti sull’HEAD esatto. Claim invariati.
 
 Integrità locale del registro PASS: 21 test e 1.045 sottocasi, 81 voci risolte derivate dai record. Assestamento del piano FAIL, PASS, PASS, con gli stessi byte dopo le ultime due esecuzioni. Markdownlint e renderer Mermaid locali `NOT_EXECUTED`. DR-STATUS-CLOSURE-SYNC (2026-11-09): confronto meccanico di 187 voci, nessun task integrato tra quelli bloccati da voci non aperte. Disposition della richiesta sul suo branch con intestazione `DECIDED_BY_PO`.
+
+Controlli locali di registrazione su : 8 checksum, 14 verifiche documentali, scope, piano, RCCAD, lingua, lock, Compose, ruff, mypy e scanner PASS. Gate delle teste correnti PASS su 75 task; deriva PASS su 729 ingressi; sei controlli di manifest PASS. Il primo controllo del piano sul commit è stato ripetuto dopo aver spostato fuori dal worktree la cache di mypy generata in parallelo; il risultato è PASS e i file del piano restano identici al commit.
+
+I due casi TypeScript saltati nel primo run locale sono stati rieseguiti con Node 20.20.2, TypeScript 7.0.2 e l’oracolo compilato. La suite locale dei guard e del SDK conta 744 test e 1.623 sottocasi PASS, zero skip, log SHA-256 . L’installazione offline non ha fornito il binario nativo del compilatore; il build è stato eseguito con il compilatore 7.0.2 già presente nell’ambiente isolato. La regressione completa resta alla CI della PR, secondo l’opzione 1.
+
+Disposition della richiesta di registrazione nel commit  sul suo branch; il controllo del formato conta due opzioni e passa. Prossima azione dopo l’integrazione: rileggere la disposition di  e riprendere dal checkpoint  quando la disposizione è disponibile.
