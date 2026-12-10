@@ -15965,6 +15965,239 @@
   "raw_evidence_location_rem0068_assigned_cycle1": "/home/luca/.ocor-codex/rem-0068-ciclo1",
   "raw_evidence_location_rem0068_assigned_cycle2": "/home/luca/.ocor-codex/rem-0068-ciclo2",
   "raw_evidence_location_rem0068_assigned_cycle2_iteration2": "/home/luca/.ocor-codex/rem-0068-ciclo2/iter2",
+  "rem0060_iteration_13_state_sync_checks": {
+    "commands": [
+      {
+        "command": [
+          "sha256sum",
+          "-c",
+          "inputs/normative/SHA256SUMS"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34",
+        "seconds": 0.003,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "ocor-runtime/.venv/bin/python",
+          "scripts/verify.py",
+          "--json"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413",
+        "seconds": 0.314,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "ocor-runtime/.venv/bin/python",
+          "scripts/validate_evidence_input_drift.py"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "7fc6dc3febfcae6475ecf71201fed6e92edcba6083d458d6aacdc1a1bd370b3e",
+        "seconds": 0.166,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "ocor-runtime/.venv/bin/python",
+          "scripts/validate_language_policy.py"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "ca6cb78dcbe21415365ecd6578a2eb0bf3d22bdcd7ddbae94e31fe19f67cd29d",
+        "seconds": 0.026,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "ruff",
+          "check",
+          "."
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+        "seconds": 0.013,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "ocor-runtime/.venv/bin/python",
+          "scripts/validate_ocor_development_plan.py",
+          "--authorized-extension",
+          "--base-ref",
+          "origin/main"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
+        "seconds": 0.103,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "ocor-runtime/.venv/bin/python",
+          "scripts/validate_rccad.py",
+          "--base-ref",
+          "origin/main"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
+        "seconds": 1.011,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "ocor-runtime/.venv/bin/python",
+          "scripts/validate_runtime_evidence.py",
+          "--task",
+          "OCOR-DEV-0005",
+          "--non-skipped",
+          "--manifest",
+          "reports/evidence/G0/MANIFEST.json"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "47aeb48f50f25f9c6088c580998f0d19d85521a72a5fb9ddd37c7780d7dbbcb2",
+        "seconds": 0.028,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "ocor-runtime/.venv/bin/python",
+          "scripts/validate_runtime_evidence.py",
+          "--task",
+          "OCOR-DEV-0049",
+          "--non-skipped",
+          "--manifest",
+          "reports/evidence/G4/MANIFEST.json"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "d06a9f22b0b62d127c29af0cc773886401dee8e350445660ad10950b9a4d6b25",
+        "seconds": 0.03,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "ocor-runtime/.venv/bin/python",
+          "scripts/validate_runtime_evidence.py",
+          "--task",
+          "OCOR-DEV-0050",
+          "--non-skipped",
+          "--manifest",
+          "reports/evidence/G5/MANIFEST.json"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "dde4a43ea3edc587884118bb0e7be21cb3e9b72048bb67d246cddb5fd8d5d4be",
+        "seconds": 0.029,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "ocor-runtime/.venv/bin/python",
+          "scripts/validate_runtime_evidence.py",
+          "--task",
+          "OCOR-DEV-0072",
+          "--non-skipped",
+          "--manifest",
+          "reports/evidence/G2/MANIFEST.json"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "dc02de336b090d616cc4f87d4b6bb69885d731a292e64c3ed2ea838a0807edb7",
+        "seconds": 0.028,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "ocor-runtime/.venv/bin/python",
+          "scripts/validate_runtime_evidence.py",
+          "--task",
+          "OCOR-DEV-0082",
+          "--non-skipped",
+          "--manifest",
+          "reports/evidence/G2/MANIFEST.json"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "66ee0274e8d57f72510495dc9c4a71ac1334a886c6fbea7ddd7e135395909b83",
+        "seconds": 0.029,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "ocor-runtime/.venv/bin/python",
+          "-m",
+          "mypy"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "1d5254de1f5cd2b65e2840c11867898bbc80efbab98f343299c70e0beddce4cc",
+        "seconds": 0.125,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "ocor-runtime/.venv/bin/python",
+          "scripts/validate_current_evidence_head.py",
+          "--root",
+          "."
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "f98ea14038c1062a2f7f8dc9c6d1d53fdc73008f989f0ea6d015e48f1bdfe5e7",
+        "seconds": 1.306,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "ocor-runtime/.venv/bin/python",
+          "scripts/validate_decision_request_format.py",
+          "--base",
+          "origin/main",
+          "--head",
+          "origin/governed/decision-request-rem0060-iteration-limit"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "701e326c894f600a1ca87d7b1d5115a0fe787437b8efa4db0d8298f977746540",
+        "seconds": 0.041,
+        "status": "PASS"
+      },
+      {
+        "command": [
+          "ocor-runtime/.venv/bin/python",
+          "scripts/validate_ocor_change_scope.py",
+          "--branch",
+          "governed/state-sync-rem0060-repair1-checkpoint-20261210",
+          "--path",
+          "reports/development/EXECUTION_STATE.json",
+          "--path",
+          "reports/development/MODEL_HANDOFF.json",
+          "--path",
+          "reports/development/ITERATION_LOG.md"
+        ],
+        "commit": null,
+        "exit_code": 0,
+        "raw_sha256": "8db888191e0ff3c25467ca9deb1eae00a8425020f94c1729a657b13251cc97e1",
+        "seconds": 0.026,
+        "status": "PASS"
+      }
+    ],
+    "failed": 0,
+    "full_suite": "NOT_EXECUTED",
+    "full_suite_reason": "Sincronizzazione di solo stato.",
+    "measurement": "Run on the state text before inserting this result, as recorded in the iteration log.",
+    "passed": 16
+  },
   "rem0063_argv_launcher_current_heads": {
     "branch": "governed/decision-request-rem0063-argv-launcher-current-heads",
     "code_continued": false,
@@ -28128,41 +28361,41 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34",
-        "seconds": 0.003,
+        "seconds": 0.002,
         "status": "PASS"
       },
       {
         "command": [
-          "ocor-runtime/.venv/bin/python",
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
           "scripts/verify.py",
           "--json"
         ],
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413",
-        "seconds": 0.314,
+        "seconds": 0.377,
         "status": "PASS"
       },
       {
         "command": [
-          "ocor-runtime/.venv/bin/python",
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
           "scripts/validate_evidence_input_drift.py"
         ],
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "7fc6dc3febfcae6475ecf71201fed6e92edcba6083d458d6aacdc1a1bd370b3e",
-        "seconds": 0.166,
+        "seconds": 0.163,
         "status": "PASS"
       },
       {
         "command": [
-          "ocor-runtime/.venv/bin/python",
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
           "scripts/validate_language_policy.py"
         ],
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "ca6cb78dcbe21415365ecd6578a2eb0bf3d22bdcd7ddbae94e31fe19f67cd29d",
-        "seconds": 0.026,
+        "seconds": 0.027,
         "status": "PASS"
       },
       {
@@ -28174,12 +28407,12 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
-        "seconds": 0.013,
+        "seconds": 0.061,
         "status": "PASS"
       },
       {
         "command": [
-          "ocor-runtime/.venv/bin/python",
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
           "scripts/validate_ocor_development_plan.py",
           "--authorized-extension",
           "--base-ref",
@@ -28188,12 +28421,12 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
-        "seconds": 0.103,
+        "seconds": 0.101,
         "status": "PASS"
       },
       {
         "command": [
-          "ocor-runtime/.venv/bin/python",
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
           "scripts/validate_rccad.py",
           "--base-ref",
           "origin/main"
@@ -28201,12 +28434,12 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
-        "seconds": 1.011,
+        "seconds": 1.001,
         "status": "PASS"
       },
       {
         "command": [
-          "ocor-runtime/.venv/bin/python",
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
           "scripts/validate_runtime_evidence.py",
           "--task",
           "OCOR-DEV-0005",
@@ -28217,12 +28450,12 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "47aeb48f50f25f9c6088c580998f0d19d85521a72a5fb9ddd37c7780d7dbbcb2",
-        "seconds": 0.028,
+        "seconds": 0.03,
         "status": "PASS"
       },
       {
         "command": [
-          "ocor-runtime/.venv/bin/python",
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
           "scripts/validate_runtime_evidence.py",
           "--task",
           "OCOR-DEV-0049",
@@ -28238,7 +28471,7 @@
       },
       {
         "command": [
-          "ocor-runtime/.venv/bin/python",
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
           "scripts/validate_runtime_evidence.py",
           "--task",
           "OCOR-DEV-0050",
@@ -28254,7 +28487,7 @@
       },
       {
         "command": [
-          "ocor-runtime/.venv/bin/python",
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
           "scripts/validate_runtime_evidence.py",
           "--task",
           "OCOR-DEV-0072",
@@ -28265,12 +28498,12 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "dc02de336b090d616cc4f87d4b6bb69885d731a292e64c3ed2ea838a0807edb7",
-        "seconds": 0.028,
+        "seconds": 0.029,
         "status": "PASS"
       },
       {
         "command": [
-          "ocor-runtime/.venv/bin/python",
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
           "scripts/validate_runtime_evidence.py",
           "--task",
           "OCOR-DEV-0082",
@@ -28286,19 +28519,19 @@
       },
       {
         "command": [
-          "ocor-runtime/.venv/bin/python",
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
           "-m",
           "mypy"
         ],
         "commit": null,
         "exit_code": 0,
-        "raw_sha256": "1d5254de1f5cd2b65e2840c11867898bbc80efbab98f343299c70e0beddce4cc",
-        "seconds": 0.125,
+        "raw_sha256": "e4a50b8a87e9aa8ad307f9a309d6b87af5ff26438a4d86d477fc19157d519903",
+        "seconds": 5.14,
         "status": "PASS"
       },
       {
         "command": [
-          "ocor-runtime/.venv/bin/python",
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
           "scripts/validate_current_evidence_head.py",
           "--root",
           "."
@@ -28306,47 +28539,45 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "f98ea14038c1062a2f7f8dc9c6d1d53fdc73008f989f0ea6d015e48f1bdfe5e7",
-        "seconds": 1.306,
+        "seconds": 1.365,
         "status": "PASS"
       },
       {
         "command": [
-          "ocor-runtime/.venv/bin/python",
-          "scripts/validate_decision_request_format.py",
-          "--base",
-          "origin/main",
-          "--head",
-          "origin/governed/decision-request-rem0060-iteration-limit"
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "/home/luca/.ocor-codex/rem-0063/cycle13-review-fix-20261120/registry-check.py"
         ],
         "commit": null,
         "exit_code": 0,
-        "raw_sha256": "701e326c894f600a1ca87d7b1d5115a0fe787437b8efa4db0d8298f977746540",
-        "seconds": 0.041,
+        "raw_sha256": "f3d229cdd52a96576c7499265426477f2ee8fc9c1b26d5fe86bf65aea1c504ca",
+        "seconds": 2.244,
         "status": "PASS"
       },
       {
         "command": [
-          "ocor-runtime/.venv/bin/python",
+          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
           "scripts/validate_ocor_change_scope.py",
           "--branch",
-          "governed/state-sync-rem0060-repair1-checkpoint-20261210",
+          "governed/state-sync-rem0060-verify-request-20261210",
           "--path",
           "reports/development/EXECUTION_STATE.json",
           "--path",
+          "reports/development/ITERATION_LOG.md",
+          "--path",
           "reports/development/MODEL_HANDOFF.json",
           "--path",
-          "reports/development/ITERATION_LOG.md"
+          "reports/development/TERMINAL_BLOCKED_REPORT.json"
         ],
         "commit": null,
         "exit_code": 0,
-        "raw_sha256": "8db888191e0ff3c25467ca9deb1eae00a8425020f94c1729a657b13251cc97e1",
+        "raw_sha256": "008238e162643a7731ce850a1bdb9c0ff1dc787fb1a592a4fa1ca7550a503d32",
         "seconds": 0.026,
         "status": "PASS"
       }
     ],
     "failed": 0,
     "full_suite": "NOT_EXECUTED",
-    "full_suite_reason": "Sincronizzazione di solo stato.",
+    "full_suite_reason": "State-only checkpoint. The qualifying four-lane campaign already passed on a5fe3ce28eea6eb540e572a67795608ed94ef164. This change set does not modify execution code or test inputs. Interpreter: Python 3.12.11 from the main checkout virtualenv, because this worktree has no local virtualenv.",
     "historical_commands_before_b2_option1": [
       {
         "command": "sha256sum -c inputs/normative/SHA256SUMS",
@@ -33039,7 +33270,7 @@
     "measurement": "Run on the state text before inserting this result, as recorded in the iteration log.",
     "passed": 16,
     "previous_commands_ref": {
-      "commit": "eea2a10425682860eb2dfa908b64aedcb3800f72",
+      "commit": "cc0d7ebd880cfbf6958b9aa59adfd5c82854badd",
       "field": "state_sync_local_gates.commands",
       "path": "reports/development/EXECUTION_STATE.json"
     }
