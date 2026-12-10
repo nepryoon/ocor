@@ -1500,9 +1500,12 @@ def main() -> int:
         "reports/assurance/OCOR-DEV-REM-0060-RCCAD/README.md",
         "reports/assurance/OCOR-DEV-REM-0060-RCCAD/OCOR-DEV-REM-0060.json",
         "reports/assurance/OCOR-DEV-REM-0060-RCCAD/OCOR-DEV-REM-0060.log",
+        "reports/assurance/OCOR-DEV-REM-0060-RCCAD/artefacts/68043efde5e98643060c2e1ea2f685ad987b7545a962b1b205e49f73075a7a27.log",
+        "reports/assurance/OCOR-DEV-REM-0060-RCCAD/artefacts/899102c65bc2c412e1bd3919264339bae6d09d1b3756f6a8b645825bf62918bd.xml",
+        "reports/assurance/OCOR-DEV-REM-0060-RCCAD/artefacts/59bee53dd105fee793496490f88a30b09c53f42a92a3fd17a4acf8985e1cb249.json",
         # OCOR-DEV-REM-0060: the regression-only requalification of 0031 (mission thread adapted under
         # NCP-U12-TEST-REALIGNMENT-SCOPE and NCP-U12-MISSION-THREAD-RESIDUAL-ASSERTIONS; BR-003 not bindable,
-        # NCP-UNBINDABLE-REQUALIFICATIONS point 3) and the five decision requests of the unit, byte-identical.
+        # NCP-UNBINDABLE-REQUALIFICATIONS point 3) and the six decision requests of the unit, byte-identical.
         "reports/evidence/G3/OCOR-DEV-0031.requalified-rem0060.json",
         "reports/evidence/G3/OCOR-DEV-0031.requalified-rem0060.log",
         "reports/evidence/G3/OCOR-DEV-0031.requalified-rem0060.trace",

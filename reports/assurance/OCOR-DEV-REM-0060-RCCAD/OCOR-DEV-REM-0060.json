@@ -890,7 +890,9 @@
     {
       "agent": "Codex",
       "iterations": [
-        12
+        12,
+        13,
+        14
       ],
       "model": "NOT_EXPOSED_BY_RUNTIME",
       "provider": "OpenAI",
@@ -1960,7 +1962,7 @@
   "repair_cycle_1_checkpoint": {
     "archived_findings": {
       "VF-001": "Corrected in the local test checkpoint. Every reachable if/then site has accepted true and false instances and a negative rejected at the selected consequence. Each oneOf alternative has an accepted surface instance and every site has a zero-match negative. Pairwise disjointness is checked on the actual schemas; a test-only overlapping variant exercises the two-match rejection. Protobuf oneof was covered by the preceding checkpoint.",
-      "VF-002": "Pending the observed A1 regression of OCOR-DEV-0031 on the final execution commit, including the versioned trace and input inventory.",
+      "VF-002": "The live A1 regression of OCOR-DEV-0031 ran at df57e2bc9a4f13ac55075a5a9754f79c589c195c. The new record, canonical trace and log are tracked. The execution-commit check matches all 103 tracked inputs.",
       "VF-003": "Pending the final campaign and the B2 content-addressed deposit of its results and other textual evidence.",
       "VF-004": {
         "base": "349c8109ac134fec937b4edcade544051185c3a7",
@@ -1969,24 +1971,57 @@
         "status": "FIXED"
       },
       "VF-005": "The legacy guard now has positive and negative witnesses for imports, signature citations, aliases and calls. L1–L4 are killed.",
-      "VF-006": "The REM-0060 test-module docstring now distinguishes PostgreSQL and Kafka live cases; the allowlist comment and record status will be aligned with the final deposit."
+      "VF-006": "The test-module docstring identifies the live cases. The campaign of the initial candidate is historical, and the repair campaign is NOT_EXECUTED. The allowlist comment counts six decision requests."
     },
     "b2_inventory": {
       "decisions": [
         "EVIDENCE-INPUTS-AND-RETENTION (2026-12-02), B2",
         "EVIDENCE-INPUTS-B2-SIZE-CEILING (2026-12-02)"
       ],
+      "materialised_content_addressed_paths": [
+        {
+          "bytes": 978,
+          "kind": "task.log",
+          "path": "reports/assurance/OCOR-DEV-REM-0060-RCCAD/artefacts/68043efde5e98643060c2e1ea2f685ad987b7545a962b1b205e49f73075a7a27.log",
+          "sha256": "68043efde5e98643060c2e1ea2f685ad987b7545a962b1b205e49f73075a7a27"
+        },
+        {
+          "bytes": 169973,
+          "kind": "task.xml",
+          "path": "reports/assurance/OCOR-DEV-REM-0060-RCCAD/artefacts/899102c65bc2c412e1bd3919264339bae6d09d1b3756f6a8b645825bf62918bd.xml",
+          "sha256": "899102c65bc2c412e1bd3919264339bae6d09d1b3756f6a8b645825bf62918bd"
+        },
+        {
+          "bytes": 460,
+          "kind": "task-result.json",
+          "path": "reports/assurance/OCOR-DEV-REM-0060-RCCAD/artefacts/59bee53dd105fee793496490f88a30b09c53f42a92a3fd17a4acf8985e1cb249.json",
+          "sha256": "59bee53dd105fee793496490f88a30b09c53f42a92a3fd17a4acf8985e1cb249"
+        }
+      ],
       "maximum_bytes_per_artifact": 2097152,
       "pending_after_qualification": [
         "qualifying four-lane campaign result",
+        "each of the four qualifying JUnit lane reports",
         "distinct campaign result",
-        "qualifying quick-gate output cited by the unit"
+        "any additional qualifying quick-gate output cited by the unit"
       ],
       "retained_regression_paths": [
         "reports/evidence/G3/OCOR-DEV-0031.requalified-rem0060.log",
         "reports/evidence/G3/OCOR-DEV-0031.requalified-rem0060.trace"
       ],
       "rule": "Copy each cited proof byte-for-byte, check size and SHA-256, add only exact content-addressed paths beneath reports/assurance/OCOR-DEV-REM-0060-RCCAD/artefacts/. The earlier qualification remains historical."
+    },
+    "cell_scan": {
+      "cells": 90,
+      "collected_test_ids": 35,
+      "collection_stdout_sha256": "b731110eccad6b08c097091dfc174b55861de8e56679c822d80dbf484f7a1df3",
+      "command": "Read input_robustness_self_check.table, walk each row and checks value, collect distinct path::function references with pytest --collect-only -q.",
+      "findings": 0,
+      "fixed": 27,
+      "head": "a9ad1219676ce296a1e18e745949dd1e930f502f",
+      "not_applicable": 25,
+      "pass": 38,
+      "rows": 15
     },
     "code_head": "5a1f8c295a6890a088980015eee2a631ada7f928",
     "iteration_limit_disposition": {
@@ -2039,6 +2074,14 @@
       "repeated": "GO_FOR_EVIDENCE_SEAL"
     },
     "prior_request": "OCOR-DEV-REM-0060-26ef5c9f8818-0",
+    "quick_gate_snapshot": {
+      "failed": 0,
+      "head": "a9ad1219676ce296a1e18e745949dd1e930f502f",
+      "observation": "This run precedes the deposit of the three task artefacts. A new gate runs after adding the exact paths.",
+      "results_sha256": "19d4a82bee936dea3d6dac09b491cbf33fc77e5b13d9bbe62da54e3885d15ffa",
+      "status": "PASS",
+      "steps": 34
+    },
     "regression_0031": {
       "input_measurement": {
         "bootstrap": "scripts/bootstrap_ci_environment.py --execute --timeout 600 from a clean shell, exporting the two versioned CI service variables for pytest.",
@@ -2191,7 +2234,27 @@
       "VF-004": "Corrected the docstring for the three live cases.",
       "VF-005": "Pending final record-status and role scan.",
       "VF-006": "Pending the final campaign and evidence deposit.",
-      "VF-007": "Pending the final record inventory of the three allowed legacy argument classes."
+      "VF-007": {
+        "legacy_argument_classes": [
+          {
+            "class": "IdentityRecord",
+            "note": "Registry seed for the IdentityRegistry accepted by the retained gateway.",
+            "signature": "ocor-runtime/src/ocor_runtime/c2/gateway.py:209",
+            "test": "ocor-runtime/tests/mission_thread/test_first_governed_slice.py:55"
+          },
+          {
+            "class": "IdentityRegistry",
+            "signature": "ocor-runtime/src/ocor_runtime/c2/gateway.py:209",
+            "test": "ocor-runtime/tests/mission_thread/test_first_governed_slice.py:55"
+          },
+          {
+            "class": "EmissionFence",
+            "signature": "ocor-runtime/src/ocor_runtime/c6/engine.py:595",
+            "test": "ocor-runtime/tests/mission_thread/test_first_governed_slice.py:56"
+          }
+        ],
+        "status": "ADDRESSED"
+      }
     },
     "role_assignment": "ROTAZIONE-REM-0060 (2026-12-10) points 2–4. The loop selects the preventive reviewer. The PO assigns Claude Code claude-fable-5-2, or claude-sonnet-5-5, effort max, to final verification. Anthropic implemented iterations 1–7 using claude-opus-5-5, so the PO's same-provider exception applies.",
     "status": "IN_PROGRESS",
@@ -2202,6 +2265,46 @@
       "new_independent_verification": "NOT_REQUESTED",
       "schema_technique_register_subtests": 1043,
       "schema_technique_register_tests": 433
+    },
+    "task_suite": {
+      "bootstrap": "scripts/bootstrap_ci_environment.py --execute --timeout 600 from a clean shell",
+      "command": "python -m pytest -p no:cacheprovider -q -rfEs --tb=short --junitxml=\"$JUNIT\" ocor-runtime/tests/tasks/test_ocor_dev_rem_0060.py ocor-runtime/tests/schemas ocor-runtime/tests/techniques ocor-runtime/tests/mission_thread/test_first_governed_slice.py reports/tests/test_normative_conformance_register.py",
+      "errors": 0,
+      "execution_commit": "a9ad1219676ce296a1e18e745949dd1e930f502f",
+      "exit_code": 0,
+      "failures": 0,
+      "retained_outputs": [
+        {
+          "bytes": 978,
+          "kind": "task.log",
+          "path": "reports/assurance/OCOR-DEV-REM-0060-RCCAD/artefacts/68043efde5e98643060c2e1ea2f685ad987b7545a962b1b205e49f73075a7a27.log",
+          "sha256": "68043efde5e98643060c2e1ea2f685ad987b7545a962b1b205e49f73075a7a27"
+        },
+        {
+          "bytes": 169973,
+          "kind": "task.xml",
+          "path": "reports/assurance/OCOR-DEV-REM-0060-RCCAD/artefacts/899102c65bc2c412e1bd3919264339bae6d09d1b3756f6a8b645825bf62918bd.xml",
+          "sha256": "899102c65bc2c412e1bd3919264339bae6d09d1b3756f6a8b645825bf62918bd"
+        },
+        {
+          "bytes": 460,
+          "kind": "task-result.json",
+          "path": "reports/assurance/OCOR-DEV-REM-0060-RCCAD/artefacts/59bee53dd105fee793496490f88a30b09c53f42a92a3fd17a4acf8985e1cb249.json",
+          "sha256": "59bee53dd105fee793496490f88a30b09c53f42a92a3fd17a4acf8985e1cb249"
+        }
+      ],
+      "skipped": 0,
+      "subtests_passed": 1043,
+      "teardown_exit_code": 0,
+      "test_files": [
+        "ocor-runtime/tests/tasks/test_ocor_dev_rem_0060.py",
+        "ocor-runtime/tests/schemas",
+        "ocor-runtime/tests/techniques",
+        "ocor-runtime/tests/mission_thread/test_first_governed_slice.py",
+        "reports/tests/test_normative_conformance_register.py"
+      ],
+      "tests_passed": 773,
+      "wall_seconds": 74.596
     }
   },
   "required_backend": "selected real C1-C8 service stack (as OCOR-DEV-0065) -- realised as the CI stack bootstrapped in the unit worktree (scripts/bootstrap_ci_environment.py: PostgreSQL, TypeDB, Fuseki, Qdrant, OpenBao, OPA, TerminusDB, Kafka, Keycloak, SPIRE, Temporal, SeaweedFS) plus the isolated qualification Kafka broker of the mission thread",
