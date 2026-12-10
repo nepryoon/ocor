@@ -1505,6 +1505,7 @@ def main() -> int:
         # NCP-UNBINDABLE-REQUALIFICATIONS point 3) and the five decision requests of the unit, byte-identical.
         "reports/evidence/G3/OCOR-DEV-0031.requalified-rem0060.json",
         "reports/evidence/G3/OCOR-DEV-0031.requalified-rem0060.log",
+        "reports/evidence/G3/OCOR-DEV-0031.requalified-rem0060.trace",
         "reports/development/decision_requests/NCP-U12-C6-COMMIT-REFUSAL-TRANSITIONS.md",
         "reports/development/decision_requests/NCP-U12-CONTRACT-ERROR-CODES.md",
         "reports/development/decision_requests/NCP-U12-MISSION-THREAD-RESIDUAL-ASSERTIONS.md",
