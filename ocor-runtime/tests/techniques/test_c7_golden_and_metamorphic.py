@@ -88,6 +88,32 @@ def test_golden_backdoor_estimate_matches_the_analytical_value():
     assert _effect(outcome) == Decimal(expected["effect"])
 
 
+def test_backdoor_adjustment_preserves_a_within_stratum_contrast_under_baseline_shift():
+    # Equal-sized strata, different effects (-4 and -2) and treatment shares (1/4 and
+    # 3/4). The adjusted ATE is -3, while the pooled difference is 10.5 - 11 = -0.5.
+    rows = [
+        {"region": region, "expedite": treatment, "delay_hours": outcome}
+        for region, treatment, outcome, count in (
+            ("north", 0, "10", 3),
+            ("north", 1, "6", 1),
+            ("south", 0, "14", 1),
+            ("south", 1, "12", 3),
+        )
+        for _ in range(count)
+    ]
+    assert _effect(_estimate(rows)) == Decimal("-3")
+
+    # The shift cancels within the south stratum. It changes the pooled difference
+    # by 10 * (3/4 - 1/4), since the arm sizes differ across strata.
+    shifted = [
+        {**row, "delay_hours": str(Decimal(row["delay_hours"]) + 10)}
+        if row["region"] == "south"
+        else row
+        for row in rows
+    ]
+    assert _effect(_estimate(shifted)) == Decimal("-3")
+
+
 def test_golden_do_simulation_matches_the_analytical_expectations_within_tolerance():
     golden = _golden()
     expected = golden["expected"]["simulate_intervention"]

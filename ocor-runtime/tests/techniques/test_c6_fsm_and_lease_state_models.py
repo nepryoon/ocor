@@ -201,6 +201,30 @@ def test_c6_fsm_bounded_model_checking_every_path_up_to_the_bound():
         assert [item.transition_id for item in persisted] == list(path)
 
 
+@pytest.mark.parametrize("transition_id", sorted(STOP_PRECEDED))
+def test_stop_precedes_a_transition_with_a_reachable_source_and_satisfied_guard(transition_id):
+    source, destination = TABLE[transition_id]
+    paths = _paths(FSM_BOUND)
+    prefix = next(path for path in paths if TABLE[path[-1]][1] == source)
+    fsm = GovernedActionFSM()
+    persisted: list[PersistedEffect] = []
+    for step, previous in enumerate(prefix, start=1):
+        at = T0 + timedelta(seconds=step)
+        fsm.apply(previous, sink=persisted.append, at=at, correlation_id="stop", guard=_guard(previous, "stop", satisfied=True, stop=previous in STOP, at=at))
+
+    at = T0 + timedelta(seconds=len(prefix) + 1)
+    assert fsm.current_state("stop") == source
+    with pytest.raises(FSMTransitionError) as refused:
+        fsm.apply(transition_id, sink=persisted.append, at=at, correlation_id="stop", guard=_guard(transition_id, "stop", satisfied=True, stop=True, at=at))
+    assert refused.value.reason_code == "STOP_PRECEDENCE"
+    assert fsm.current_state("stop") == source
+    assert [item.transition_id for item in persisted] == list(prefix)
+
+    fsm.apply(transition_id, sink=persisted.append, at=at, correlation_id="stop", guard=_guard(transition_id, "stop", satisfied=True, stop=False, at=at))
+    assert fsm.current_state("stop") == destination
+    assert [item.transition_id for item in persisted] == [*prefix, transition_id]
+
+
 # --- the single-use CapabilityLease ---------------------------------------------------------
 
 

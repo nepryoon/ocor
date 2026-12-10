@@ -30,6 +30,7 @@ import sys
 import tempfile
 from collections.abc import Iterator
 from functools import cache
+from itertools import permutations
 from pathlib import Path
 from typing import Any
 from urllib.parse import urljoin
@@ -673,3 +674,50 @@ def test_proto_negative_corpus_rejects_wrongly_typed_fields(name: str):
             continue
         accepted.append(label)
     assert accepted == [], f"{name}: accepted wrongly typed {accepted}"
+
+
+# LLD v1.1 §0.2 pins ocor_registry.proto. Explicit witnesses bind the shapes of
+# the oneof members as well as their names. Deriving these values from a changed
+# descriptor would allow both the contract and its test input to drift together.
+PROTO_ONEOF_WITNESSES = {
+    ("ModelResult", "disposition"): {
+        "output": {
+            "schema": {"schemaId": "urn:ocor:example:schema", "schemaDigest": "sha256:" + "a" * 64},
+            "value": {"@type": "type.googleapis.com/ocor.registry.v1.VersionPin", "resourceId": "urn:ocor:example:any"},
+        },
+        "abstention": {"reasonCode": "NOT_IDENTIFIED", "explanationRef": "urn:ocor:example:explanation"},
+    },
+}
+
+
+@pytest.mark.parametrize("name", PROTO_IDS)
+def test_proto_every_declared_oneof_has_exclusive_member_witnesses(name: str):
+    descriptor = _proto_descriptor(name)
+    declared = descriptor_pb2.DescriptorProto()
+    descriptor.CopyToProto(declared)
+    real_groups = {
+        group.name: group
+        for index, group in enumerate(descriptor.oneofs)
+        if any(field.HasField("oneof_index") and field.oneof_index == index and not field.proto3_optional
+               for field in declared.field)
+    }
+    witnesses = {group: values for (message, group), values in PROTO_ONEOF_WITNESSES.items() if message == name}
+    assert real_groups.keys() == witnesses.keys()
+
+    cls = message_factory.GetMessageClass(descriptor)
+    for group_name, group in real_groups.items():
+        values = witnesses[group_name]
+        assert {field.json_name for field in group.fields} == values.keys()
+        common = {key: value for key, value in _proto_json(descriptor).items() if key not in values}
+        omitted = json_format.ParseDict(common, cls(), descriptor_pool=_proto_pool())
+        assert omitted.WhichOneof(group_name) is None
+        for field in group.fields:
+            payload = {**common, field.json_name: values[field.json_name]}
+            selected = json_format.ParseDict(payload, cls(), descriptor_pool=_proto_pool())
+            assert selected.WhichOneof(group_name) == field.name
+            wire = selected.SerializeToString(deterministic=True)
+            assert cls.FromString(wire) == selected
+        for first, second in permutations(values, 2):
+            payload = {**common, first: values[first], second: values[second]}
+            with pytest.raises(json_format.ParseError, match=rf'multiple "{group_name}" oneof fields'):
+                json_format.ParseDict(payload, cls(), descriptor_pool=_proto_pool())

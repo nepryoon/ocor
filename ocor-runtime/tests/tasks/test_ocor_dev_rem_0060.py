@@ -24,7 +24,8 @@ Normative anchors (file:line):
   saga/lease/fence/outbox/deletion; golden data, metamorphic and reproducibility tests for the
   causal logic).
 
-These tests are structural: they inspect the test suite itself, never a runtime backend.
+Most tests inspect the test suite itself or exercise isolated fixtures. Three
+NCR-TESTS-004 tests exercise the real PostgreSQL and Kafka backends.
 """
 
 from __future__ import annotations
@@ -256,6 +257,54 @@ def _legacy_method_calls(tree: ast.Module, admitted: set[str]) -> list[str]:
             if legacy_owner and node.attr not in LEGACY_SETUP_METHODS:
                 calls.append(f"line {node.lineno}: {ast.unparse(node)}")
     return calls
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        ("import spikes.example", ["spikes.example"]),
+        ("from spikes.example import adapter", ["spikes.example"]),
+        ("import ocor_runtime.c2_identity", ["ocor_runtime.c2_identity"]),
+        (
+            "from ocor_runtime.c2_identity import IdentityRegistry as Registry  # legacy: c2/gateway.py:42",
+            ["ocor_runtime.c2_identity.IdentityRegistry"],
+        ),
+        (
+            "from ocor_runtime.c2_identity import IdentityRegistry",
+            ["ocor_runtime.c2_identity (line 1: no legacy comment citing the retained signature)"],
+        ),
+        (
+            "from ocor_runtime.c2_identity import OtherClass  # legacy: c2/gateway.py:42",
+            ["ocor_runtime.c2_identity.OtherClass"],
+        ),
+        ("from ocor_runtime.c2_identity import IdentityRegistry  # legacy: c2/gateway.py:42", []),
+    ],
+)
+def test_legacy_import_guard_distinguishes_signature_arguments_from_other_imports(source, expected):
+    refused, _ = _legacy_imports(ast.parse(source), source.splitlines())
+    assert refused == expected
+
+
+@pytest.mark.parametrize(
+    ("expression", "expected"),
+    [
+        ("registry.register(record)", []),
+        ("registry.resolve(record)", ["line 3: registry.resolve"]),
+        ("IdentityRegistry().resolve(record)", ["line 3: IdentityRegistry().resolve"]),
+        ("IdentityRegistry.resolve(registry, record)", ["line 3: IdentityRegistry.resolve"]),
+        ("service.resolve(record)", []),
+    ],
+)
+def test_legacy_method_guard_distinguishes_setup_from_legacy_outcomes(expression, expected):
+    source = (
+        "from ocor_runtime.c2_identity import IdentityRegistry  # legacy: c2/gateway.py:42\n"
+        f"registry = IdentityRegistry()\n{expression}"
+    )
+    tree = ast.parse(source)
+    refused, admitted = _legacy_imports(tree, source.splitlines())
+    assert refused == []
+    assert admitted == {"IdentityRegistry"}
+    assert _legacy_method_calls(tree, admitted) == expected
 
 
 def test_ncr_tests_001_conforms():
@@ -1285,3 +1334,34 @@ def test_ncr_tests_001_a_well_formed_c5_answer_is_read_by_the_mission_thread() -
     thread = _mission_thread()
     (record,) = _backbone_answering(thread, (_delivered(),)).consume(1)
     assert (record.value, record.payload_digest) == ({"phase": "before-restart"}, GOOD_DIGEST)
+
+
+def test_c5_envelope_type_guard_rejects_a_dict_with_valid_contents():
+    thread = _mission_thread()
+    envelope = {"payload": {"phase": "before-restart"}, "integrity": {"payload_digest": GOOD_DIGEST}}
+    with pytest.raises(pytest.fail.Exception, match=r"^C5 answer: a canonical ingestion envelope expected, got dict$"):
+        _backbone_answering(thread, (_delivered(envelope=envelope),)).consume(1)
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        pytest.param({"phase": 1}, id="integer"),
+        pytest.param({"phase": True}, id="boolean"),
+        pytest.param({"phase": None}, id="null"),
+        pytest.param({"phase": {"nested": "x"}}, id="object"),
+        pytest.param({"phase": ["x"]}, id="array"),
+        pytest.param({"phase": b"x"}, id="bytes"),
+        pytest.param({1: "before-restart"}, id="integer-key"),
+    ],
+)
+def test_c5_payload_type_guard_reports_the_type_error_before_digest_validation(payload):
+    thread = _mission_thread()
+    try:
+        digest = _payload_digest(payload)
+    except ValueError:
+        # Bytes and integer keys have no canonical digest. Assert the type guard's
+        # exact diagnostic so an I-JSON rejection cannot satisfy this witness.
+        digest = GOOD_DIGEST
+    with pytest.raises(pytest.fail.Exception, match=r"^C5 answer: the payload is not a non-empty mapping of strings:"):
+        _backbone_answering(thread, (_delivered(payload, digest=digest),)).consume(1)
