@@ -2,17 +2,19 @@
   "assumptions": [
     "Catalogo e inventario misurati sulla base del branch. Rimisurare l\u2019inventario sul risultato integrabile se main avanza."
   ],
-  "base_sha": "c85ebaed9b34176fb373737463c1adc517168bfc",
-  "baseline_commit": "574af3c8f603a1c6232ff10adbe9d9664890e94c",
-  "branch": "governed/state-sync-rem0060-verify-request-20261210",
+  "base_sha": "26ef5c9f881815ce716004a4783c1d1e633bdce2",
+  "baseline_commit": "e6237d64f2daff77d4c193ecee633f268d2e3905",
+  "branch": "governed/state-sync-rem0060-repair1-checkpoint-20261210",
   "candidate_branch": "governed/ocor-dev-rem-0060-ncp-u12-tests",
   "candidate_branch_evidence": "governed/ocor-dev-rem-0060-ncp-u12-tests",
+  "candidate_code_head": "e1b2268f7f9e0aad25dd46e48f04a00127947250",
   "candidate_evidence_reference": {
     "branch": "governed/ocor-dev-rem-0060-ncp-u12-tests",
     "commit": "26ef5c9f881815ce716004a4783c1d1e633bdce2",
     "path": "reports/assurance/OCOR-DEV-REM-0060-RCCAD/OCOR-DEV-REM-0060.json"
   },
-  "candidate_head": "26ef5c9f881815ce716004a4783c1d1e633bdce2",
+  "candidate_head": "ac44bf341a3f93fa5661f703f117b17d1e97abd5",
+  "candidate_local_branch": "governed/ocor-dev-rem-0060-repair1-checkpoint",
   "canonical_r1_human_gate_disposition": {
     "adopted_option": "2",
     "applied": false,
@@ -26,8 +28,7 @@
   "changed_paths": [
     "reports/development/EXECUTION_STATE.json",
     "reports/development/ITERATION_LOG.md",
-    "reports/development/MODEL_HANDOFF.json",
-    "reports/development/TERMINAL_BLOCKED_REPORT.json"
+    "reports/development/MODEL_HANDOFF.json"
   ],
   "checkpoint_integration": {
     "branch": "governed/state-sync-rem0060-iter9-20261110",
@@ -1694,7 +1695,7 @@
     "result": "TAG_OK",
     "section_present": true
   },
-  "head_sha": "a5fe3ce28eea6eb540e572a67795608ed94ef164",
+  "head_sha": "ac44bf341a3f93fa5661f703f117b17d1e97abd5",
   "head_sha_role": "Campaign execution commit of the qualifying FOUR_LANE PASS. The evidence head is 26ef5c9f881815ce716004a4783c1d1e633bdce2.",
   "historical_assumptions_before_rem0066_ammissione_scan_20261205": [
     "La fase A resta valida: contratto e matrice al commit 66c14f60e440f287a88c5e01a0ab30259e303a26, checkpoint 76ba26712f10267c29664eadb58c9aaf959e161a.",
@@ -15304,7 +15305,7 @@
   "historical_worktree_before_terminal_blocked_confirm_20261204": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-rem0066-plan-allowlist-shelved-20261204",
   "historical_worktree_before_terminal_blocked_confirm_20261206": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-rem0066-c1-scan-projection-shelved-20261206",
   "implementation_worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0060-cycle1-activation-20261210",
-  "independent_verification": "NOT_REQUESTED",
+  "independent_verification": "REPAIR_1_NOT_REQUESTED",
   "inotify_campaign": {
     "campaign": "3ae284727c98-1794931254",
     "duration_seconds": 498.974,
@@ -15616,7 +15617,8 @@
       "status": "PASS"
     }
   ],
-  "next_executable_action": "ATTESA-VERIFIER: OCOR-DEV-REM-0060-26ef5c9f8818-0 head 26ef5c9f881815ce716004a4783c1d1e633bdce2; integrate only on GO_FOR_EVIDENCE_SEAL",
+  "next_action": "Riprendere il ciclo 1 di OCOR-DEV-REM-0060 da ac44bf341a3f93fa5661f703f117b17d1e97abd5 nel worktree /home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0060-cycle1-activation-20261210 sul branch locale governed/ocor-dev-rem-0060-repair1-checkpoint. Completare VF-001 del verdetto archiviato: inventario ricorsivo dei rami JSON Schema, test positivi e negativi con isolamento della ragione di rifiuto e sonde D1\u2013D5 e C0. Poi misurare la riqualifica A1 di OCOR-DEV-0031, preparare i percorsi esatti per il deposito B2 e allineare i campi del record alla campagna nuova. Applicare la revisione preventiva del ciclo prima della suite completa e chiedere la verifica soltanto dopo le prove complete. Il branch remoto pubblicato \u00e8 ancora a 26ef5c9f881815ce716004a4783c1d1e633bdce2.",
+  "next_executable_action": "Riprendere il ciclo 1 di OCOR-DEV-REM-0060 da ac44bf341a3f93fa5661f703f117b17d1e97abd5 nel worktree /home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0060-cycle1-activation-20261210 sul branch locale governed/ocor-dev-rem-0060-repair1-checkpoint. Completare VF-001 del verdetto archiviato: inventario ricorsivo dei rami JSON Schema, test positivi e negativi con isolamento della ragione di rifiuto e sonde D1\u2013D5 e C0. Poi misurare la riqualifica A1 di OCOR-DEV-0031, preparare i percorsi esatti per il deposito B2 e allineare i campi del record alla campagna nuova. Applicare la revisione preventiva del ciclo prima della suite completa e chiedere la verifica soltanto dopo le prove complete. Il branch remoto pubblicato \u00e8 ancora a 26ef5c9f881815ce716004a4783c1d1e633bdce2.",
   "next_task": "OCOR-DEV-REM-0060",
   "phase": "REM0060_AWAITING_VERIFIER",
   "po_decisions_pending": [],
@@ -27863,6 +27865,97 @@
     "verdict_sha256": "f4b81ba58709603142419c7a8dec51647d0e62fd43b746f40ae51b46124654e2",
     "verify_request_id": "OCOR-DEV-REM-0069-e70fa15f6c92-1"
   },
+  "repair_cycle_1_checkpoint": {
+    "archived": {
+      "findings": [
+        "VF-001",
+        "VF-002",
+        "VF-003",
+        "VF-004",
+        "VF-005",
+        "VF-006"
+      ],
+      "path": "/home/luca/.ocor-codex/logs/20261210T162550-unledgered-verdict-OCOR-DEV-REM-0060-26ef5c9f8818-0.json",
+      "sha256": "e73aca9fbcf3e83c471286ea14ab6fdc706b7af520eb035e73c80e2f9bdc5f14",
+      "verdict": "NO_GO"
+    },
+    "branch": "governed/ocor-dev-rem-0060-ncp-u12-tests",
+    "candidate_code_head": "e1b2268f7f9e0aad25dd46e48f04a00127947250",
+    "candidate_local_head": "ac44bf341a3f93fa5661f703f117b17d1e97abd5",
+    "candidate_published_head": "26ef5c9f881815ce716004a4783c1d1e633bdce2",
+    "counted_no_go": 1,
+    "counted_verdict": "NO_GO",
+    "decision": "REM-0060-VERDETTO-ARCHIVIATO (2026-12-10)",
+    "estimate_iterations": 3,
+    "implementation_iteration": 12,
+    "implementers": [
+      {
+        "agent": "Claude Code",
+        "iterations": "1\u20137",
+        "model": "claude-opus-5-5",
+        "provider": "Anthropic"
+      },
+      {
+        "agent": "Codex",
+        "iterations": "8\u201310",
+        "model": "variante storica non esposta; gpt-6.2-astra nell\u2019iterazione 10",
+        "provider": "OpenAI"
+      },
+      {
+        "agent": "Grok Build",
+        "iterations": "11",
+        "model": "grok-4.7",
+        "provider": "xAI"
+      },
+      {
+        "agent": "Codex",
+        "iterations": "12",
+        "model": "NOT_EXPOSED_BY_RUNTIME",
+        "provider": "OpenAI",
+        "role": "implementatore di riserva"
+      }
+    ],
+    "iteration_limit": 13,
+    "local_branch": "governed/ocor-dev-rem-0060-repair1-checkpoint",
+    "next_action": "Riprendere il ciclo 1 di OCOR-DEV-REM-0060 da ac44bf341a3f93fa5661f703f117b17d1e97abd5 nel worktree /home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0060-cycle1-activation-20261210 sul branch locale governed/ocor-dev-rem-0060-repair1-checkpoint. Completare VF-001 del verdetto archiviato: inventario ricorsivo dei rami JSON Schema, test positivi e negativi con isolamento della ragione di rifiuto e sonde D1\u2013D5 e C0. Poi misurare la riqualifica A1 di OCOR-DEV-0031, preparare i percorsi esatti per il deposito B2 e allineare i campi del record alla campagna nuova. Applicare la revisione preventiva del ciclo prima della suite completa e chiedere la verifica soltanto dopo le prove complete. Il branch remoto pubblicato \u00e8 ancora a 26ef5c9f881815ce716004a4783c1d1e633bdce2.",
+    "remote_change_explanation": "PR #927 (solo README), merge del PO durante la prima verifica; nessuna scrittura remota imputata al verifier.",
+    "repair_cycle": 1,
+    "repeated": {
+      "findings": [
+        "VF-001",
+        "VF-002",
+        "VF-003",
+        "VF-004",
+        "VF-005",
+        "VF-006",
+        "VF-007"
+      ],
+      "request_id": "OCOR-DEV-REM-0060-26ef5c9f8818-0",
+      "sha256": "83d7462ed304f824bb0ef3eacf1acd8947181f3575451a6e4dd7e9b22b95ece6",
+      "verdict": "GO_FOR_EVIDENCE_SEAL"
+    },
+    "results": {
+      "campaign": "NOT_EXECUTED",
+      "checksum": "8/8 PASS",
+      "document_harness": "14 PASS",
+      "mutation_summary_sha256": "3ef2655cc3ac7c51a83e7c13ff0f8a1eff98c734348030024ac3ea9d02e2d81e",
+      "mutations": "10/10 KILLED",
+      "preflight_drift": "75 task, 627 ingressi, 0 derive",
+      "ruff": "PASS",
+      "targeted": "433 test e 1.043 sottocasi PASS, 24 casi mirati PASS, zero skip",
+      "targeted_stdout_sha256": "44aefabc6e224622b2dde7458003641216322e2903405f81859c329ab58d8549",
+      "verification_request": "NOT_WRITTEN"
+    },
+    "verification_role": "Il loop assegna Claude Code claude-fable-5-2 o claude-sonnet-5-5, effort max. Eccezione PO per fornitore Anthropic condiviso con l\u2019implementazione delle iterazioni 1\u20137.",
+    "vf004_restored_register": {
+      "base": "349c8109ac134fec937b4edcade544051185c3a7",
+      "base_value": "NCP-U12",
+      "commit": "155a678dd39b65a0d8205bfd2f5ffaf17b283e81",
+      "decision": "REM-0060-VF004-RIPRISTINO (2026-12-10)",
+      "head_value": "NCP-U12"
+    },
+    "worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0060-cycle1-activation-20261210"
+  },
   "repair_cycle_2_campaign": {
     "diagnostic_run": {
       "diagnostic_head": "73e5c4ad18e4ce3747548bafa7acea53e824551d",
@@ -32932,7 +33025,7 @@
     "workflow_steps_passed": 39
   },
   "unresolved_blockers": [],
-  "updated_at": "2026-12-10T08:45:03Z",
+  "updated_at": "2026-12-10T16:59:05Z",
   "verify_request_id": null,
-  "worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-rem0060-activation-20261210"
+  "worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0060-cycle1-activation-20261210"
 }
