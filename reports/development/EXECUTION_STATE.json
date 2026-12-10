@@ -13,12 +13,12 @@
       "status": "MERGED"
     },
     "background_processes_remaining": false,
-    "baseline_commit": "e6237d64f2daff77d4c193ecee633f268d2e3905",
+    "baseline_commit": "43c92285caf5a1f298cce4a91606debab2c9216b",
     "blocking_decision_request": null,
     "blocking_decision_request_scope": null,
-    "branch": "governed/state-sync-rem0060-repair1-checkpoint-20261210",
+    "branch": "governed/state-sync-rem0060-seal-20261210",
     "candidate_branch": "governed/ocor-dev-rem-0060-ncp-u12-tests",
-    "candidate_head": "a9fdaf02017b3a6434ae6cf954925ebbf36edf3e",
+    "candidate_head": "daae9813702aff3497cf9b2d767fb79f12c5294b",
     "candidate_local_branch": "governed/ocor-dev-rem-0060-repair1-checkpoint",
     "candidate_worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0060-cycle1-activation-20261210",
     "canonical_r1_disposition": {
@@ -5432,7 +5432,7 @@
         "role": "Reserve implementer of repair cycle 1 under ROTAZIONE-REM-0060 (2026-12-10)"
       }
     ],
-    "independent_verification": "PENDING_EXTERNAL_LOOP",
+    "independent_verification": "GO_FOR_EVIDENCE_SEAL",
     "inotify_campaign": {
       "campaign": "3ae284727c98-1794931254",
       "duration_seconds": 498.974,
@@ -5526,8 +5526,8 @@
       "validated_heads": 75,
       "workflow_steps_passed": 39
     },
-    "next_action": "Trattare il verdetto di OCOR-DEV-REM-0060-a9fdaf02017b-1 sull\u2019HEAD a9fdaf02017b3a6434ae6cf954925ebbf36edf3e. Con GO, sigillare, attendere i tredici check obbligatori sull\u2019HEAD esatto, integrare e sincronizzare lo stato. Con NO_GO, applicare il limite di OCOR-DEV-REM-0060-ITERATION-LIMIT (2026-12-10).",
-    "phase": "AWAITING_INDEPENDENT_VERIFICATION",
+    "next_action": "Riprendere OCOR-DEV-REM-0063 secondo REM-0063-AMMISSIONE-PARTI (2026-12-10), dal worktree .ocor/worktrees/rem0063-ci-part-wall-a1 e dall\u2019HEAD 60509de132db03f1302466b3322d57e4e9d0f520 su governed/ocor-dev-rem-0063-ci-part-wall. Verificare il checkpoint, ammettere i quattro percorsi, assestare il piano e allineare a origin/main. La PR #722 resta aperta sull\u2019HEAD fallito finch\u00e9 il gate del nuovo candidato non \u00e8 verde.",
+    "phase": "SEALED_MERGED",
     "plan_allowlist_decision_request": {
       "branch": "governed/decision-request-ocor-dev-rem-0063-ci-part-wall-plan-allowlist",
       "commit": "7a1d9061fa1264bb8962c25444a4b693ae85871c",
@@ -22418,9 +22418,9 @@
       "workflow_steps_passed": 39
     },
     "unit": "OCOR-DEV-REM-0060",
-    "unit_head": "a9fdaf02017b3a6434ae6cf954925ebbf36edf3e",
-    "updated_at": "2026-12-10T19:23:36Z",
-    "verdict_sha256": null,
+    "unit_head": "daae9813702aff3497cf9b2d767fb79f12c5294b",
+    "updated_at": "2026-12-10T21:44:38Z",
+    "verdict_sha256": "aa4d79726e7037176ae7a04d650eafffba16f06d46dc80ee44ac1fccf13e805f",
     "verify_request_id": "OCOR-DEV-REM-0060-a9fdaf02017b-1",
     "worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-rem0060-repair1-checkpoint-20261210"
   },
@@ -24197,7 +24197,7 @@
       "terminal_disposition": "BLOCKED_NO_CYCLE_5"
     }
   },
-  "baseline_commit": "65b7913bfe44f35988f0bc84cd90021b94b9fcee",
+  "baseline_commit": "43c92285caf5a1f298cce4a91606debab2c9216b",
   "blockers": [
     {
       "id": "GITHUB-BRANCH-PROTECTION-001",
@@ -30291,9 +30291,7 @@
     },
     {
       "blocked_scope": "the GREEN of NCR-TESTS-001, the RED/GREEN of NCR-TESTS-004 and the legacy qualification of NCR-TESTS-003, and therefore the gate, preventive review, campaign and verification of OCOR-DEV-REM-0060",
-      "blocked_tasks": [
-        "OCOR-DEV-REM-0060"
-      ],
+      "blocked_tasks": [],
       "blocked_tasks_after_decision": [],
       "claims": "E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC and Production NO-GO unchanged",
       "created_at": "2026-11-09T23:13:55.708371+00:00",
@@ -30327,6 +30325,10 @@
         }
       },
       "finding": "the NCP-U12 scope 'no legacy classes' meets retained signatures that require legacy-typed arguments (IdentityRegistry, EmissionFence, CapabilityAuthority, MarkingSet, MarkingSchemeDefinition); four mission-thread assertions (lines 241, 429, 430, 431 at 913b43d) cannot stay identical with the retained C7, C8 and C5; test_schema_integrity.py presents the legacy schema set as normative and is not in the plan list; NCR-TESTS-004 (293 of 301 pytest.raises(match=) without a reason_code assertion, 44 modules) cannot be resolved by the authorised test differences",
+      "historical_blocked_tasks_before_rem0060_integration": [
+        "OCOR-DEV-REM-0060"
+      ],
+      "historical_status_before_rem0060_integration": "DECIDED_BY_PO",
       "id": "NCP-U12-TEST-REALIGNMENT-SCOPE",
       "implementation": {
         "branch": "governed/ocor-dev-rem-0060-ncp-u12-tests",
@@ -30356,8 +30358,9 @@
       },
       "recommendation": "A1, B1, C1, D1",
       "release_condition": "a PO decision on NCP-U12-TEST-REALIGNMENT-SCOPE",
+      "rem0060_integration_disposition": "OCOR-DEV-REM-0060 sealed and merged by PR #933, commit 43c92285caf5a1f298cce4a91606debab2c9216b.",
       "resolved_at": "2026-11-10T00:32:51.916077+00:00",
-      "status": "DECIDED_BY_PO",
+      "status": "RESOLVED",
       "status_history": [
         {
           "status": "OPEN_PO_NORMATIVE_DECISION_REQUIRED",
@@ -30368,9 +30371,7 @@
     },
     {
       "blocked_scope": "the RED and GREEN of the NCR-TESTS-001 mission thread, and therefore the gate, preventive review, campaign and verification of OCOR-DEV-REM-0060",
-      "blocked_tasks": [
-        "OCOR-DEV-REM-0060"
-      ],
+      "blocked_tasks": [],
       "blocked_tasks_after_decision": [],
       "claims": "E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC and Production NO-GO unchanged",
       "created_at": "2026-11-10T00:32:51.916077+00:00",
@@ -30399,6 +30400,10 @@
         "sha256": "1506d2d678b830e1137c169b30431ddd16031f2e6a111f094782e484a68b5e36"
       },
       "finding": "four mission-thread assertions beyond option B1 cannot stay identical with the retained components: lines 161-162 assert the outcome of the legacy IdentityRegistry.resolve (the retained gateway resolution returns the canonical id as a string, c2/gateway.py:200-215) and lines 432-433 read correlation_id and causation_id from the causal lineage (the retained C7 keeps them in trace, outside lineage and the reproducibility digest: c7/runtime.py:21-22, 450, 695; NCR-C7-005; Register v1.1 :61)",
+      "historical_blocked_tasks_before_rem0060_integration": [
+        "OCOR-DEV-REM-0060"
+      ],
+      "historical_status_before_rem0060_integration": "DECIDED_BY_PO",
       "id": "NCP-U12-MISSION-THREAD-RESIDUAL-ASSERTIONS",
       "implementation": {
         "branch": "governed/ocor-dev-rem-0060-ncp-u12-tests",
@@ -30422,8 +30427,9 @@
       },
       "recommendation": "option 1",
       "release_condition": "a PO decision on NCP-U12-MISSION-THREAD-RESIDUAL-ASSERTIONS",
+      "rem0060_integration_disposition": "OCOR-DEV-REM-0060 sealed and merged by PR #933, commit 43c92285caf5a1f298cce4a91606debab2c9216b.",
       "resolved_at": "2026-11-10T01:56:13.459826+00:00",
-      "status": "DECIDED_BY_PO",
+      "status": "RESOLVED",
       "status_history": [
         {
           "status": "OPEN_PO_NORMATIVE_DECISION_REQUIRED",
@@ -30434,9 +30440,7 @@
     },
     {
       "blocked_scope": "the GREEN of NCR-TESTS-004 (form of the coverage check), and therefore the gate, preventive review, campaign and verification of OCOR-DEV-REM-0060",
-      "blocked_tasks": [
-        "OCOR-DEV-REM-0060"
-      ],
+      "blocked_tasks": [],
       "blocked_tasks_after_decision": [],
       "claims": "E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC and Production NO-GO unchanged",
       "created_at": "2026-11-10T01:29:57.030205+00:00",
@@ -30464,6 +30468,10 @@
         "sha256": "a9a1fae055d118053fefb3b47f3a1f89783da8f4d4a6965f5b7ed1848e36bbff"
       },
       "finding": "of the 61 inventoried closed reason codes, eight are not produced by the component the norm names: C2 CAPABILITY_DENIED and SCENARIO_ISOLATION_VIOLATION (gateway contract :456, :466; only in c2/problem.py tables), C6 SCHEMA_VIOLATION and CONTRACT_REJECTED of the SubmitProposal pre-admission gate (ADD v1.3 :2753; G-CONTRACT refuses with CONTRACT_INVALID, c6/contract.py:43-46, engine.py:831-834), C7 INSUFFICIENT_EVIDENCE, EXTRAPOLATIVE, STALE_CONTEXT and NOT_TRANSPORTABLE (ADD v1.3 :3010-3015; the runtime abstains only with the other four, c7/runtime.py:827-845); D1 does not say what follows the RED of an unproduced code in a test-only unit; and whether the cause C6 records as the transition reason code (c6/engine.py:707) counts as coverage",
+      "historical_blocked_tasks_before_rem0060_integration": [
+        "OCOR-DEV-REM-0060"
+      ],
+      "historical_status_before_rem0060_integration": "DECIDED_BY_PO",
       "id": "NCP-U12-UNPRODUCED-REASON-CODES",
       "implementation": {
         "branch": "governed/ocor-dev-rem-0060-ncp-u12-tests",
@@ -30490,8 +30498,9 @@
       },
       "recommendation": "A1, B1",
       "release_condition": "a PO decision on NCP-U12-UNPRODUCED-REASON-CODES",
+      "rem0060_integration_disposition": "OCOR-DEV-REM-0060 sealed and merged by PR #933, commit 43c92285caf5a1f298cce4a91606debab2c9216b.",
       "resolved_at": "2026-11-10T03:50:25.788194+00:00",
-      "status": "DECIDED_BY_PO",
+      "status": "RESOLVED",
       "status_history": [
         {
           "status": "OPEN_PO_NORMATIVE_DECISION_REQUIRED",
@@ -30502,9 +30511,7 @@
     },
     {
       "blocked_scope": "the fate of the four ACT-T31 RED cases (and with A1 their register entry and known divergences) and therefore the gate, preventive review, campaign and verification of OCOR-DEV-REM-0060",
-      "blocked_tasks": [
-        "OCOR-DEV-REM-0060"
-      ],
+      "blocked_tasks": [],
       "blocked_tasks_after_decision": [],
       "claims": "E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC and Production NO-GO unchanged",
       "created_at": "2026-11-10T02:56:30.707971+00:00",
@@ -30531,6 +30538,10 @@
         "sha256": "544e678a18e6a6dbdda3e5de0a9f558625cc09a2f09f2cb91a0404d4a9c9c4c7"
       },
       "finding": "the retained C6 engine does not apply ACT-T31a/ACT-T31b (LLD v1.1 :304-305, ADD v1.3 :2820-2821, :2902-2903) when C3 refuses the sent command with PRECONDITION_FAILED, INVARIANT_VIOLATION, REVISION_CONFLICT or GATE_PACKAGE_MISMATCH (C3Error, c3/ports.py:19; ADD v1.3 :2569): every send exception goes through _unknown (c6/engine.py :795-816; execute :1243-1252, commit_canonical :1165-1175), the action stays CANONICAL_COMMIT_PENDING with the EXECUTION_UNKNOWN reconciliation of an ambiguous send (LLD v1.1 :282-283, :307); RED 689aff2 on the real C3; NCP-U12-UNPRODUCED-REASON-CODES classed the four codes as produced",
+      "historical_blocked_tasks_before_rem0060_integration": [
+        "OCOR-DEV-REM-0060"
+      ],
+      "historical_status_before_rem0060_integration": "DECIDED_BY_PO",
       "id": "NCP-U12-C6-COMMIT-REFUSAL-TRANSITIONS",
       "implementation": {
         "branch": "governed/ocor-dev-rem-0060-ncp-u12-tests",
@@ -30557,8 +30568,9 @@
       },
       "recommendation": "A1, B1 (B only with A2)",
       "release_condition": "a PO decision on NCP-U12-C6-COMMIT-REFUSAL-TRANSITIONS",
+      "rem0060_integration_disposition": "OCOR-DEV-REM-0060 sealed and merged by PR #933, commit 43c92285caf5a1f298cce4a91606debab2c9216b.",
       "resolved_at": "2026-11-10T07:42:18.152551+00:00",
-      "status": "DECIDED_BY_PO",
+      "status": "RESOLVED",
       "status_history": [
         {
           "status": "OPEN_PO_NORMATIVE_DECISION_REQUIRED",
@@ -30569,9 +30581,7 @@
     },
     {
       "blocked_scope": "the A1 register entries, the known-divergence form of the coverage check and the GREEN of NCR-TESTS-004, and therefore the gate, preventive review, campaign and verification of OCOR-DEV-REM-0060",
-      "blocked_tasks": [
-        "OCOR-DEV-REM-0060"
-      ],
+      "blocked_tasks": [],
       "blocked_tasks_after_decision": [],
       "claims": "E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC and Production NO-GO unchanged",
       "created_at": "2026-11-10T03:50:25.788194+00:00",
@@ -30598,6 +30608,10 @@
         "sha256": "69ff5e59463bbc0b4537625fb919e7bad3b1b6e40335c0c5b276aeeed8440bb9"
       },
       "finding": "A1 adds three OPEN register entries that the severity_rule classes HIGH (C2: gateway contract of LLD v1.1 par. 0.2, :452-466; C6: FR-077, Register :209; C7: FR-098, Register :239), and the register integrity test (reports/tests/test_normative_conformance_register.py :281-299) requires a plan_unit in plan_units and blocks for an open HIGH entry, which no approved unit provides and A1 does not describe; B2 RED d307a0b: C6 refuses the instance presented with another Decision (cause IDEMPOTENCY_CONFLICT, c6/engine.py:917-924) but records no FSM transition, while LLD v1.1 :264 binds the code to ACT-T03",
+      "historical_blocked_tasks_before_rem0060_integration": [
+        "OCOR-DEV-REM-0060"
+      ],
+      "historical_status_before_rem0060_integration": "DECIDED_BY_PO",
       "id": "NCP-U12-REASON-CODE-ENTRIES-PLAN",
       "implementation": {
         "branch": "governed/ocor-dev-rem-0060-ncp-u12-tests",
@@ -30625,8 +30639,9 @@
       },
       "recommendation": "A1, B1",
       "release_condition": "a PO decision on NCP-U12-REASON-CODE-ENTRIES-PLAN",
+      "rem0060_integration_disposition": "OCOR-DEV-REM-0060 sealed and merged by PR #933, commit 43c92285caf5a1f298cce4a91606debab2c9216b.",
       "resolved_at": "2026-11-10T06:07:30.383684+00:00",
-      "status": "DECIDED_BY_PO",
+      "status": "RESOLVED",
       "status_history": [
         {
           "status": "OPEN_PO_NORMATIVE_DECISION_REQUIRED",
@@ -30637,9 +30652,7 @@
     },
     {
       "blocked_scope": "Decisione applicata; governa REM-0060 fino alla sua integrazione e NCP-U15 per le divergenze assegnate.",
-      "blocked_tasks": [
-        "OCOR-DEV-REM-0060"
-      ],
+      "blocked_tasks": [],
       "created_at": "2026-11-10T10:22:27.377119+00:00",
       "decision": "NCP-U12-TEST-REALIGNMENT-SCOPE (2026-11-10) point 2 and the rule in force for decision requests (what the chosen options do not describe: open a new decision request); NORMATIVE-QUESTIONS-EARLY-DR (2026-11-09) point 4 (one request for the linked questions: the codes, the plan of the new entries, the iteration budget and the perimeter)",
       "decision_level": "NORMATIVE",
@@ -30655,6 +30668,10 @@
         "sha256": "c6493ed79363e14aa7213e05fbe3b2dc7ee8e160abd231e42ede7bd89ef11223"
       },
       "finding": "after the preventive review the option D1 inventory of NCR-TESTS-004 gained the closed error_codes of the ADD v1.3 Tool Contract (:1765-1777), Action Type Contract (:2332-2351) and Event Subscription Contract (:2666-2673), C5 PRINCIPAL_BINDING_MISMATCH (:844) and the TB-CXT-07 fail state (:177); after the GREEN of the produced codes (4aa955c) nineteen are not produced: C8 APPROVAL_EXPIRED, COMPENSATION_REQUIRED, COMPENSATION_UNKNOWN (Tool Contract, only in the schema text of c8/tool_contract.py); C6 POLICY_DENIED, AUTHORITY_MISSING, APPROVAL_REQUIRED, STALE_CONTEXT, PROJECTION_NOT_READY, RELEASE_MISMATCH, CAPABILITY_LEASE_EXPIRED (Action Type Contract, absent from the c6 package); C6 APPROVAL_EXPIRED, AUDIT_UNAVAILABLE, EXECUTION_UNKNOWN, EXECUTION_INDETERMINATE, COMPENSATION_UNKNOWN, COMPENSATION_INDETERMINATE (produced as a cause, a dispatch refusal or a reconciliation status, but the engine applies no ACT-T09b, ACT-T18a/b, ACT-T21c, ACT-T24 or ACT-T25 transition that records them); C5 AUTHORITY_MISSING, RELEASE_MISMATCH (Subscription Contract, only in the schema text of c5/subscription.py); C7 SCENARIO_ISOLATION_VIOLATION (TB-CXT-07, absent from the c7 package); RED of ACT-T09b at 4f062b2; the earlier decisions of the unit describe only the codes they name",
+      "historical_blocked_tasks_before_rem0060_integration": [
+        "OCOR-DEV-REM-0060"
+      ],
+      "historical_status_before_rem0060_integration": "DECIDED_BY_PO",
       "id": "NCP-U12-CONTRACT-ERROR-CODES",
       "implementer": "Claude Code (Anthropic), backup implementer",
       "options": [
@@ -30679,8 +30696,9 @@
         }
       },
       "recommendation": "A1, B1, C1",
+      "rem0060_integration_disposition": "OCOR-DEV-REM-0060 sealed and merged by PR #933, commit 43c92285caf5a1f298cce4a91606debab2c9216b.",
       "resolution": "Attuata sul WIP REM-0060: cinque nuove voci OPEN HIGH pianificate in NCP-U15, diciannove codici come divergenze note, stima NCP-U15 da 3 a 5. Nessuna decisione pendente; REM-0060 deve completare qualifica e integrazione.",
-      "status": "DECIDED_BY_PO",
+      "status": "RESOLVED",
       "status_history": [
         {
           "status": "OPEN_PO_NORMATIVE_DECISION_REQUIRED",
@@ -30691,9 +30709,7 @@
     },
     {
       "blocked_scope": "Campagna completa, verifica e integrazione di NCP-U12 dopo due esaurimenti del budget di provisioning su codice e harness identici.",
-      "blocked_tasks": [
-        "OCOR-DEV-REM-0060"
-      ],
+      "blocked_tasks": [],
       "created_at": "2026-11-10T19:01:26.107453+00:00",
       "decision": "QUALIFICATION-CAMPAIGN-INFRA-RERUN (2026-10-12), ricorrenza della causa su pi\u00f9 run; LOCAL-SUITE-FOUR-LANES (2026-11-07), nessuna riduzione forzata delle corsie n\u00e9 variazione dei timer.",
       "decision_level": "OPERATIVE",
@@ -30714,11 +30730,16 @@
         "sha256": "fae0821796e40064f4913dda4e5dd6f379e4c1bb610d3f3083308ae288653734"
       },
       "finding": "Run full-1: timeout build Fuseki dopo acquisizione immagini; run full-2: total provisioning budget exhausted dopo pull Kafka osservato ancora attivo a 478 s e acquisizione SeaweedFS. Nessuna asserzione fallita osservata, zero conteggi trasferiti, teardown di quattro corsie PASS e zero residui.",
+      "historical_blocked_tasks_before_rem0060_integration": [
+        "OCOR-DEV-REM-0060"
+      ],
+      "historical_status_before_rem0060_integration": "DECIDED_BY_PO",
       "id": "REM-0060-LANE-IMAGE-PROVISIONING",
       "po_decision": "REM-0060-LANE-IMAGE-PROVISIONING (2026-11-10), opzione 1, decisa su delega completa del PO, modello grok-4.7, effort xhigh",
       "recommendation": "Option 1: remediation separata per cache locale verificata di sole immagini gi\u00e0 presenti, pull ufficiali e budget invariati; poi nuova campagna NCP-U12 sul nuovo HEAD.",
+      "rem0060_integration_disposition": "OCOR-DEV-REM-0060 sealed and merged by PR #933, commit 43c92285caf5a1f298cce4a91606debab2c9216b.",
       "resolution": "Opzione 1 adottata. OCOR-DEV-REM-0060 resta bloccato fino al merge di REM-0061 e alla nuova campagna di NCP-U12. I due run citati restano diagnostici e i loro conteggi non si trasferiscono. Il commit e lo sha256 di evidence restano quelli del file prima della disposition. La disposition e sul commit 55fb1d0e42afc87163b1c3bde3472954756200bb, intestazione DECIDED_BY_PO. Nessun nuovo DEC. Claim invariati. Aggiornamento 2026-11-11: il verdetto del ciclo 1 di OCOR-DEV-REM-0061 e NO_GO (OCOR-DEV-REM-0061-1c8a94b9e71e-1). Il ciclo 2 e in corso sul branch governed/ocor-dev-rem-0061-lane-image-cache, head 55c3272cf1efaaa35403c89dcade965053caf2bc, in attesa della revisione preventiva OCOR-DEV-REM-0061-55c3272cf1ef-pre. La suite a quattro corsie di questo ciclo non e avviata. Aggiornamento 2026-11-12: il verdetto del ciclo 2 OCOR-DEV-REM-0061-42b5840f35ab-2 e NO_GO sull'head 42b5840f35ab94c3b5d53c346f2f508b7dcbbb94, quattro finding high. Il budget ordinario e esaurito. Il ciclo 3 non e avviato. La decision request REM-0061-REPAIR-BUDGET e aperta sul commit f5f7656e17c656e9505b3b65d983abb5a3aba857. Aggiornamento 2026-11-12T05:23:15+00:00: REM-0061-REPAIR-BUDGET (2026-11-12) opzione 1 autorizza un solo ciclo 3. Head cf3739600e1ffa59f6b332fcf915f45f6543b5d4, in attesa della revisione preventiva OCOR-DEV-REM-0061-cf3739600e1f-pre. La suite completa non e avviata. La PR 595 non si integra. Aggiornamento 2026-11-12T09:09:44+00:00: revisione preventiva OCOR-DEV-REM-0061-cf3739600e1f-pre BLOCKING_FINDINGS (P1 corretto nei commit 678f30c e 8f90b93; P2 advisory registrato nei commit di documentazione 2876968 e a656490). Campagna FOUR_LANE PASS su 8f90b9386e07b4cf8fd53ba77037f0e3bd52dcfa, 5826 test, zero fallimenti, 1775.039 s, sha256 ec6d8d01e73597e419f18214d97cf3046f1dfcc4045c99d81dfc822b8c2615fe; non sigilla i commit successivi. Head candidato a65649022b29a59edece529fd40b4ef872dcba15. Verdetto OCOR-DEV-REM-0061-a65649022b29-3 NO_GO di sola assegnazione, sha256 7e8b3c9a8d8132160aa5c6eb77fc27cb9021471e39256c45c88e4b7b6e6e8713; controlli tecnici NOT_EXECUTED; non apre il ciclo 4. La PR 595 non si integra. Aggiornamento 2026-11-12T11:29:24+00:00: il verdetto di merito OCOR-DEV-REM-0061-a65649022b29-3-reassign e NO_GO sull'head a65649022b29a59edece529fd40b4ef872dcba15, sha256 4e70cd80a7cd9991c4d407ce357c3402321060b81db4a9ba26b52e2f3b46a6a6, verifier Claude Code / claude-opus-5-5 / Anthropic. Due finding high bloccanti (VF-001 classe del successore elencato, VF-002 riqualifiche REM-0037 e REM-0056 non riferite all'HEAD). REM-0061-REPAIR-BUDGET (2026-11-12) punto 4 non autorizza un ciclo 4. Nuova richiesta REM-0061-CYCLE3-MERIT-NO-GO, commit 6c2bb7995b29228abd700a52e986651436c4a2f6, sha256 731d084e8c0e0692756c5beb89c501b0bbdcae110e1355e3032e54b292b44835, PR 606 bozza e non da integrare. La PR 595 non si integra.",
-      "status": "DECIDED_BY_PO",
+      "status": "RESOLVED",
       "status_history": [
         {
           "status": "OPEN_PO_DECISION_REQUIRED",
@@ -30759,9 +30780,7 @@
     },
     {
       "blocked_scope": "OCOR-DEV-REM-0060 resta in coda fino al merge di REM-0061. Il ciclo 3 e chiuso da NO_GO di merito. Non c'e un ciclo 4. La PR 595 non si integra senza GO_FOR_EVIDENCE_SEAL.",
-      "blocked_tasks": [
-        "OCOR-DEV-REM-0060"
-      ],
+      "blocked_tasks": [],
       "created_at": "2026-11-12T00:43:45.863461+00:00",
       "decided_option": "1",
       "decision_level": "OPERATIVE",
@@ -30777,6 +30796,10 @@
         "verdict_sha256": "6585d51d9f02d17d2acdedc309ada4f6f935138de9a375ef74bf2769817cae7f"
       },
       "finding": "Verdetto NO_GO del ciclo 2, quattro finding high su filesystem e quota, pulizia della cache, teardown dopo errore di redazione, e record illeggibili nel gate dei digest. Budget ordinario di due cicli esaurito.",
+      "historical_blocked_tasks_before_rem0060_integration": [
+        "OCOR-DEV-REM-0060"
+      ],
+      "historical_status_before_rem0060_integration": "DECIDED_BY_PO",
       "id": "REM-0061-REPAIR-BUDGET",
       "latest_observation": "2026-11-12T17:05:00+00:00 Ciclo 4 eseguito e NO_GO. Nessun ciclo 5. Vedi REM-0061-CYCLE3-MERIT-NO-GO.",
       "po_decision": "REM-0061-REPAIR-BUDGET (2026-11-12), opzione 1",
@@ -30788,8 +30811,9 @@
         "source_mtime": "2026-11-12T05:01:12+00:00"
       },
       "recommendation": "Option 1: un solo ciclo di riparazione 3 di OCOR-DEV-REM-0061, limitato a VF-001, VF-002, VF-003 e VF-004 del verdetto OCOR-DEV-REM-0061-42b5840f35ab-2.",
+      "rem0060_integration_disposition": "OCOR-DEV-REM-0060 sealed and merged by PR #933, commit 43c92285caf5a1f298cce4a91606debab2c9216b.",
       "resolution": "Opzione 1 adottata. Un solo ciclo 3 di OCOR-DEV-REM-0061, dal commit 42b5840f35ab94c3b5d53c346f2f508b7dcbbb94, senza rebase, reset o force-push. Perimetro VF-001, VF-002, VF-003 e VF-004 del verdetto OCOR-DEV-REM-0061-42b5840f35ab-2. RED prima del codice e GREEN dopo. La campagna del ciclo 2 non si trasferisce. Head del ciclo 3 cf3739600e1ffa59f6b332fcf915f45f6543b5d4. Revisione preventiva OCOR-DEV-REM-0061-cf3739600e1f-pre richiesta; la suite completa non e avviata. Se il verdetto resta NO_GO non c'e un ciclo 4. PR 601 resta bozza e non si integra. Nessun nuovo DEC. Claim invariati. Aggiornamento 2026-11-12T09:09:44+00:00: revisione preventiva OCOR-DEV-REM-0061-cf3739600e1f-pre BLOCKING_FINDINGS (P1 corretto nei commit 678f30c e 8f90b93; P2 advisory registrato nei commit di documentazione 2876968 e a656490). Campagna FOUR_LANE PASS su 8f90b9386e07b4cf8fd53ba77037f0e3bd52dcfa, 5826 test, zero fallimenti, 1775.039 s, sha256 ec6d8d01e73597e419f18214d97cf3046f1dfcc4045c99d81dfc822b8c2615fe; non sigilla i commit successivi. Head candidato a65649022b29a59edece529fd40b4ef872dcba15. Verdetto OCOR-DEV-REM-0061-a65649022b29-3 NO_GO di sola assegnazione, sha256 7e8b3c9a8d8132160aa5c6eb77fc27cb9021471e39256c45c88e4b7b6e6e8713; controlli tecnici NOT_EXECUTED; non apre il ciclo 4. La PR 595 non si integra. Aggiornamento 2026-11-12T11:29:24+00:00: il verdetto di merito OCOR-DEV-REM-0061-a65649022b29-3-reassign e NO_GO sull'head a65649022b29a59edece529fd40b4ef872dcba15, sha256 4e70cd80a7cd9991c4d407ce357c3402321060b81db4a9ba26b52e2f3b46a6a6, verifier Claude Code / claude-opus-5-5 / Anthropic. Due finding high bloccanti (VF-001 classe del successore elencato, VF-002 riqualifiche REM-0037 e REM-0056 non riferite all'HEAD). REM-0061-REPAIR-BUDGET (2026-11-12) punto 4 non autorizza un ciclo 4. Nuova richiesta REM-0061-CYCLE3-MERIT-NO-GO, commit 6c2bb7995b29228abd700a52e986651436c4a2f6, sha256 731d084e8c0e0692756c5beb89c501b0bbdcae110e1355e3032e54b292b44835, PR 606 bozza e non da integrare. La PR 595 non si integra.",
-      "status": "DECIDED_BY_PO",
+      "status": "RESOLVED",
       "status_history": [
         {
           "status": "OPEN_PO_DECISION_REQUIRED",
@@ -30805,7 +30829,6 @@
     {
       "blocked_scope": "Decisione del 2026-11-12 applicata. Il divieto di ciclo 5 e stato sostituito da REM-0061-CYCLE5-INDEPENDENT (2026-11-13): il ciclo 5 e stato eseguito ed e NO_GO. Non c'e un ciclo 6. Il blocco corrente e REM-0061-CYCLE5-REDESIGN. OCOR-DEV-REM-0060 resta in coda fino al merge. La PR 595 non si integra. OCOR-DEV-REM-0063 non e bloccato da questa voce.",
       "blocked_tasks": [
-        "OCOR-DEV-REM-0060",
         "OCOR-DEV-REM-0061"
       ],
       "created_at": "2026-11-12T11:29:24+00:00",
@@ -30831,6 +30854,10 @@
         "verdict_sha256": "4e70cd80a7cd9991c4d407ce357c3402321060b81db4a9ba26b52e2f3b46a6a6"
       },
       "finding": "Verdetto NO_GO di merito del ciclo 3. VF-001 high: un successore elencato con task_id diverso dal manifest puo lasciare PASS il predecessore. VF-002 high: le riqualifiche non sigillate di REM-0037 e REM-0056 citano il codice del ciclo 2. REM-0061-REPAIR-BUDGET (2026-11-12) non autorizza un ciclo 4.",
+      "historical_blocked_tasks_before_rem0060_integration": [
+        "OCOR-DEV-REM-0060",
+        "OCOR-DEV-REM-0061"
+      ],
       "id": "REM-0061-CYCLE3-MERIT-NO-GO",
       "latest_observation": "2026-11-13T03:27:58+00:00 Ciclo 5 eseguito e NO_GO sul head b9aec3e1a183f3337ddc31ffa2bac8bf530c2e48. Nessun ciclo 6. Vedi REM-0061-CYCLE5-REDESIGN.",
       "po_decision": "REM-0061-CYCLE3-MERIT-NO-GO (2026-11-12), opzione 1, con le precisazioni dei punti 2 e 3",
@@ -30841,6 +30868,7 @@
         "task_file_sha256": "7ffe69e40fc99f36c4fc2f90dff3d0ee47e194a99a23bdaa30ebba72ed3e5933"
       },
       "recommendation": "Opzione 1: un solo ciclo 4 limitato ai finding VF-001..VF-007 del verdetto di merito.",
+      "rem0060_integration_disposition": "OCOR-DEV-REM-0060 sealed and merged by PR #933, commit 43c92285caf5a1f298cce4a91606debab2c9216b.",
       "resolution": "Opzione 1 adottata ed eseguita. Ciclo 4 sul branch governed/ocor-dev-rem-0061-lane-image-cache dall'HEAD a65649022b29a59edece529fd40b4ef872dcba15, senza rebase, reset o force-push. HEAD del ciclo d45161f3b86feb588b0f66d1f1b6b2729a375e6f. Verdetto OCOR-DEV-REM-0061-d45161f3b86f-4 NO_GO, sha256 d36d8ac2f89ea6f2e88c22075c06d4f2f4cf0047ebdeb8b59e6a049dd82be589, due finding high (VF-001 path non stringa, VF-002 task_id di manifest fuori dai task completati). Verifier di riserva Cursor grok-4.7-xhigh xAI, independent_verification SAME_VENDOR_FALLBACK, VERIFIER-CLAUDE-OPUS (2026-11-12) punto 2 e VERIFIER-RISERVA (2026-11-11). Non c'e un ciclo 5. La PR 595 non si integra. Disposition sul commit bc31cc4d38c5727ced91cf938752c9ba3f805760, sha256 928e4bad298c628a74bb99acfc676bffef7b8e00ab1b74674d222c24c7767f6b. Nessun nuovo DEC. Claim invariati. Aggiornamento 2026-11-13T03:27:58+00:00: REM-0061-CYCLE5-INDEPENDENT (2026-11-13) ha autorizzato un solo ciclo 5. Verdetto OCOR-DEV-REM-0061-b9aec3e1a183-5 NO_GO, sha256 2cbd38bc26e304419c8feeaaeb07435c1e8a22fc888b5e12f0d86f9b63174932, verifier Claude Code / claude-opus-5-5 / Anthropic. Il punto 5 non autorizza un ciclo 6. Nuova richiesta REM-0061-CYCLE5-REDESIGN, commit df02d810a16888d3d65bec916a576177c0b7ea9f, sha256 136f795399092c354562a28c4a0d232d9a9140cb8b8b6cf171bcc96138eac9c7, PR 612 bozza e non da integrare.",
       "status": "DECIDED_BY_PO",
       "status_history": [
@@ -30907,7 +30935,6 @@
     {
       "blocked_scope": "Opzione 1 adottata. Il ciclo si e fermato al controllo sull'HEAD b9aec3e1a183f3337ddc31ffa2bac8bf530c2e48: il gate resta PASS e la proprieta stretta non resta PASS. Il controllo non e stato allentato. La PR 595 non si integra. Il seguito e REM-0061-STRICT-SELECTION-REPO-HEADS.",
       "blocked_tasks": [
-        "OCOR-DEV-REM-0060",
         "OCOR-DEV-REM-0061"
       ],
       "created_at": "2026-11-13T03:27:58+00:00",
@@ -30932,6 +30959,10 @@
         "verdict_sha256": "2cbd38bc26e304419c8feeaaeb07435c1e8a22fc888b5e12f0d86f9b63174932"
       },
       "finding": "Verdetto NO_GO di merito del ciclo 5. VF-001 high: un record il cui supersedes nomina se stesso, o una biforcazione di successori, lascia PASS il predecessore. VF-002 medium: una voce di manifest con file assente e task_id non utilizzabile puo dare PASS. VF-003 e VF-004 sono low. REM-0061-CYCLE5-INDEPENDENT (2026-11-13) punto 5 non autorizza un ciclo 6.",
+      "historical_blocked_tasks_before_rem0060_integration": [
+        "OCOR-DEV-REM-0060",
+        "OCOR-DEV-REM-0061"
+      ],
       "id": "REM-0061-CYCLE5-REDESIGN",
       "latest_observation": "2026-11-13T06:25:31+00:00 Stop at repository HEAD. Successor REM-0061-STRICT-SELECTION-REPO-HEADS.",
       "po_decision": "REM-0061-CYCLE5-REDESIGN (2026-11-13), opzione 1, come raccomandato. Decisa con istruzione esplicita del PO. Attuazione fermata al controllo sull'HEAD del repository.",
@@ -30944,6 +30975,7 @@
         "task_file_sha256": "21f989afbb556509a4a354a1018503edaeffa13695db4928dae81309a3f3a19d"
       },
       "recommendation": "Opzione 1: un solo ciclo che sostituisce la selezione del record corrente con una funzione totale della proprieta, sullo stesso branch, senza rebase ne force-push.",
+      "rem0060_integration_disposition": "OCOR-DEV-REM-0060 sealed and merged by PR #933, commit 43c92285caf5a1f298cce4a91606debab2c9216b.",
       "resolution": "Opzione 1 adottata. Esecuzione fermata al controllo sull'HEAD b9aec3e1a183f3337ddc31ffa2bac8bf530c2e48. Gate PASS, 241 input, 75 task, zero finding. Proprieta stretta non PASS: 22 task con piu di una testa corrente e 5 gruppi con lo stesso predecessore. Nessuna modifica a scripts/validate_evidence_input_drift.py, ai record sigillati o ai manifest. VF-003 e VF-004 non eseguiti. Nessuna campagna e nessuna verifica. PR 595 non integrata. Disposition commit fc13c3869f9f7c809731ca3041ce0db2d48cfbb2, sha256 c7b465a90babbf193696371da98f75bd8167e9ae5fd86548d10e4abb0990e584. Pin della richiesta aperta invariato: df02d810a16888d3d65bec916a576177c0b7ea9f, sha256 136f795399092c354562a28c4a0d232d9a9140cb8b8b6cf171bcc96138eac9c7. Richiesta successiva REM-0061-STRICT-SELECTION-REPO-HEADS. Nessun nuovo DEC. Claim invariati.",
       "status": "DECIDED_BY_PO",
       "status_history": [
@@ -30961,7 +30993,6 @@
     {
       "blocked_scope": "Opzione 1 adottata ed eseguita. Il selettore non e stato modificato. I record sigillati e i manifest non sono stati modificati. La PR 595 non e integrata. OCOR-DEV-REM-0061 resta bloccato fino all'unita del punto 5. La riparazione 1 di OCOR-DEV-REM-0063 e stata eseguita ed e NO_GO. Il seguito aperto e REM-0063-REPAIR1-NO-GO.",
       "blocked_tasks": [
-        "OCOR-DEV-REM-0060",
         "OCOR-DEV-REM-0061"
       ],
       "created_at": "2026-11-13T06:25:31+00:00",
@@ -30982,6 +31013,10 @@
         "sha256": "fc7c8d7e73a92322639e869a581731ec347f486108c11ee9642d7561c1a60544"
       },
       "finding": "La proprieta stretta della selezione del record corrente non resta PASS sull'HEAD b9aec3e1a183f3337ddc31ffa2bac8bf530c2e48 senza modificare record sigillati ne manifest. 22 task completati hanno piu di una testa corrente. 5 gruppi hanno due o piu record elencati che nominano lo stesso predecessore. Il gate attuale resta PASS per l'ordinamento su created_at.",
+      "historical_blocked_tasks_before_rem0060_integration": [
+        "OCOR-DEV-REM-0060",
+        "OCOR-DEV-REM-0061"
+      ],
       "id": "REM-0061-STRICT-SELECTION-REPO-HEADS",
       "latest_observation": "2026-11-13T12:07:55Z Repair cycle 1 verdict OCOR-DEV-REM-0063-0384449029ef-1 is NO_GO. Successor request REM-0063-REPAIR1-NO-GO is open. No automatic cycle 2.",
       "po_decision": "REM-0061-STRICT-SELECTION-REPO-HEADS (2026-11-13), opzione 1",
@@ -30994,6 +31029,7 @@
         "task_file_sha256": "b5f418aa3d1493791d2dee4193baae98b5c303313ae58ad627f800b833afe5a7"
       },
       "recommendation": "Option 1: fermare la selezione stretta, non allentare il controllo, non modificare record sigillati ne manifest, non integrare la PR 595, e riprendere la riparazione di OCOR-DEV-REM-0063 dall'HEAD b7d2af2658bf4b61b81816bbe7ca88543d93770c solo dopo questa decisione.",
+      "rem0060_integration_disposition": "OCOR-DEV-REM-0060 sealed and merged by PR #933, commit 43c92285caf5a1f298cce4a91606debab2c9216b.",
       "resolution": "Opzione 1 adottata, come raccomandato. scripts/validate_evidence_input_drift.py non e stato modificato. Nessun record sigillato e nessun MANIFEST.json e stato modificato. La PR 595 non e stata integrata. Nessun altro ciclo di selezione su OCOR-DEV-REM-0061. La riparazione di OCOR-DEV-REM-0063 parte da b7d2af2658bf4b61b81816bbe7ca88543d93770c sul branch governed/ocor-dev-rem-0063-mcp-profile. RED 1c5855a. GREEN 241a2af5792d6a67cf8f0ef202b6f6603ac8d1c5. Il codice chiude VF-001, VF-002 e VF-003. VF-004, VF-005 e VF-006 restano aperti fino alla campagna FOUR_LANE, che non e avviata: la revisione preventiva OCOR-DEV-REM-0063-241a2af5792d-pre viene prima. Il commit 7ecbee1ea267ff64d7ffa5f57fdb0fbdf07a7e01 non e stato ripreso. Il branch governed/ocor-dev-rem-0061-lane-image-cache non e stato toccato. Aggiornamento 2026-11-13T12:07:55Z: la campagna e la verifica sono state eseguite. HEAD 0384449029efa6e3ddb65de02d5d821990e6e7b6. Verdetto OCOR-DEV-REM-0063-0384449029ef-1 NO_GO, sha256 261deb84a555092215c17d3f5c71630e7bc422b777d811209a8e8e3a793a498c, verifier Codex, fornitore OpenAI. Il punto 3 non autorizza un ciclo 2 automatico. Richiesta successiva REM-0063-REPAIR1-NO-GO, commit 2a9266a3de1e8a4c0d11c8b59dfa61645850e23c, sha256 e702d96430ae423ae2881b4e0917342dff7e3cf6218ef03ad249f151b1efe726, PR 617 bozza e non da integrare.",
       "status": "DECIDED_BY_PO",
       "status_history": [
@@ -31011,7 +31047,6 @@
     {
       "blocked_scope": "Opzione 1 adottata. Il ciclo 2 e autorizzato e non e stato avviato in questa iterazione. OCOR-DEV-REM-0060, OCOR-DEV-REM-0061, la PR 595, la PR 599, il registro di conformita e l'unita del punto 5 restano in coda fino al GO del ciclo 2.",
       "blocked_tasks": [
-        "OCOR-DEV-REM-0060",
         "OCOR-DEV-REM-0061",
         "OCOR-DEV-REM-0063"
       ],
@@ -31041,6 +31076,11 @@
         "verdict_sha256": "261deb84a555092215c17d3f5c71630e7bc422b777d811209a8e8e3a793a498c"
       },
       "finding": "Verdetto NO_GO del ciclo di riparazione 1 di OCOR-DEV-REM-0063. VF-001 high: un frammento URI percent-encoded valido e rifiutato. VF-002 high: un target di $ref che non e uno schema JSON Schema 2020-12 e accettato. VF-003 high: la campagna indipendente non completa per un limite di pull, senza asserzioni fallite. REM-0061-STRICT-SELECTION-REPO-HEADS (2026-11-13) punto 3 non autorizza un altro ciclo automatico.",
+      "historical_blocked_tasks_before_rem0060_integration": [
+        "OCOR-DEV-REM-0060",
+        "OCOR-DEV-REM-0061",
+        "OCOR-DEV-REM-0063"
+      ],
       "id": "REM-0063-REPAIR1-NO-GO",
       "latest_observation": "2026-11-14T21:22:30Z Verdict OCOR-DEV-REM-0063-28c6815f8de3-4 is NO_GO, sha256 8cd058005429bd8d597fceb5055c3ce74eeeca8308fce0bfedf15b17baee6eab. No automatic cycle 5. Successor request REM-0063-CYCLE5-NO-GO, commit aca9ebeafac72596f6cd3280668bfe0e9d77b072, sha256 7ca47e6b970d3999b01f1ecf6dddc5d5d0b46f17d4226e38d8e5f46b33fc5f99, draft PR 638, not for merge. OCOR-DEV-REM-0065 remains executable at 583ea0024f18ebe0f63f4c5eaa8da8bc9a246f6c.",
       "po_decision": "REM-0063-REPAIR1-NO-GO (2026-11-13), opzione 1",
@@ -31060,6 +31100,7 @@
         "task_file_sha256": "c9fce2426421c41cdfc7b5fcccdfbdd785d3517a69940a1755ee370e37261a97"
       },
       "recommendation": "Option 1: un solo ciclo 2 di OCOR-DEV-REM-0063 dall'HEAD 0384449029efa6e3ddb65de02d5d821990e6e7b6, perimetro VF-001, VF-002 e VF-003, senza rebase ne force-push.",
+      "rem0060_integration_disposition": "OCOR-DEV-REM-0060 sealed and merged by PR #933, commit 43c92285caf5a1f298cce4a91606debab2c9216b.",
       "resolution": "Opzione 1 adottata su delega completa. Un solo ciclo 2 di OCOR-DEV-REM-0063 e autorizzato sul branch governed/ocor-dev-rem-0063-mcp-profile dall'HEAD 0384449029efa6e3ddb65de02d5d821990e6e7b6, senza rebase, reset o force-push e senza toccare governed/ocor-dev-rem-0061-lane-image-cache. Perimetro VF-001, VF-002 e VF-003 del verdetto OCOR-DEV-REM-0063-0384449029ef-1. Il ciclo 2 non e stato avviato in questa iterazione: e la prossima unita di implementazione e non dipende dal verdetto Fuseki. PR 617 si chiude come risolta e non si integra. La PR 595 non si integra. Non partono OCOR-DEV-REM-0060, l'adozione della PR 599, la scrittura del registro di conformita e l'unita del punto 5. Se il verdetto e ancora NO_GO non c'e un ciclo 3. Aggiornamento 2026-11-14T00:56:32Z: il ciclo 2 e stato eseguito ed e NO_GO. HEAD 19f63aeec7d16c7d329aff3421415bcb5e5dd43a. Verdetto OCOR-DEV-REM-0063-19f63aeec7d1-2, sha256 c40f1da5a049b3709fc12c3b5dfaa8bfeba61fd8ab3f24609b72c2d8c69279d9, verifier Codex, fornitore OpenAI. L'opzione 1 non autorizza un ciclo 3. Richiesta successiva REM-0063-CYCLE2-NO-GO, commit bf34ae1377f2581629ee13325f89a610e0f9e50f, sha256 d66460e4a2bea6e55f2e727f3a785a6c41bb788915602263020b3ea9260eab24, PR 625 bozza e non da integrare. Aggiornamento 2026-11-14T08:20:00Z: REM-0063-CYCLE2-NO-GO e decisa, opzione 1, disposition c824d401f90fefc9eeced50486f28cef556db9f7, sha256 8466067d32f57f3c6539e0ca7f8703eb167af64fbf729ac6f4d9ca7551d9a788. Il ciclo 3 e all'HEAD aec75cd69010a29fe0997cd3dd15e5c89c639633 e attende la revisione preventiva OCOR-DEV-REM-0063-aec75cd69010-pre. Non c'e un ciclo 4 se il verdetto e ancora NO_GO.",
       "resolved_at": "2026-11-13T17:58:18Z",
       "status": "DECIDED_BY_PO",
@@ -35569,9 +35610,7 @@
     },
     {
       "blocked_scope": "Nessun blocco residuo sull'unita A1. Il ciclo 4 di OCOR-DEV-REM-0066 e autorizzato e non e ancora avviato. OCOR-DEV-REM-0060 resta dopo la sua integrazione.",
-      "blocked_tasks": [
-        "OCOR-DEV-REM-0060"
-      ],
+      "blocked_tasks": [],
       "blocked_tasks_after_decision": [
         "OCOR-DEV-REM-0060"
       ],
@@ -35624,6 +35663,9 @@
         "unita che cambia scripts/validate_ocor_development_plan.py",
         "unita che cambia reports/tests/test_kind_teardown_observation.py"
       ],
+      "historical_blocked_tasks_before_rem0060_integration": [
+        "OCOR-DEV-REM-0060"
+      ],
       "historical_evidence_before_evidence_inputs_decision_20261202": {
         "branch": "governed/decision-request-evidence-inputs-and-retention",
         "commit": "ad7b6566521d5b4c138b26a996cb550520f410e8",
@@ -35667,6 +35709,7 @@
       },
       "question": "Tre quesiti normativi: quali file un record sigillato dichiara come ingressi, dove stanno le prove che cita, e come si trattano tre descrittori environment.json gia persi.",
       "recommendation": "A1, B2, C1",
+      "rem0060_integration_disposition": "OCOR-DEV-REM-0060 sealed and merged by PR #933, commit 43c92285caf5a1f298cce4a91606debab2c9216b.",
       "resolved_at": "2026-12-02T01:40:57Z",
       "status": "RESOLVED_PO_NORMATIVE_DECISION_IMPLEMENTED_VERIFIED_SEALED_MERGED",
       "status_history": [
@@ -35759,8 +35802,7 @@
       "blocked_scope": "Chiusa senza opzione adottata. Non si attua nessuna opzione di questa richiesta. Il seguito e OCOR-DEV-REM-0066-CYCLE4-NO-GO-REFORMULATION, non applicata.",
       "blocked_tasks": [
         "OCOR-DEV-REM-0066",
-        "unita che cambia scripts/validate_ocor_development_plan.py",
-        "OCOR-DEV-REM-0060"
+        "unita che cambia scripts/validate_ocor_development_plan.py"
       ],
       "blocked_tasks_after_decision": [],
       "created_at": "2026-12-02T15:36:23Z",
@@ -35775,6 +35817,11 @@
         "sha256": "c35d08562745b6f23add6808bb392d380cd104903521ef464677ebf029e5aec9"
       },
       "historical_blocked_scope_before_rem0066_cycle4_nogo_deferral": "Finche la richiesta e aperta non si modifica il candidato governed/ocor-dev-rem-0066-state-only-ci all'HEAD 61b953fdc272f6ecdc4fee336697a701ab3acc7c, non si apre un ciclo 5, non si scrive una richiesta di verifica e non si apre la pull request del candidato. Non si avvia OCOR-DEV-REM-0060.",
+      "historical_blocked_tasks_before_rem0060_integration": [
+        "OCOR-DEV-REM-0066",
+        "unita che cambia scripts/validate_ocor_development_plan.py",
+        "OCOR-DEV-REM-0060"
+      ],
       "historical_latest_observation_before_rem0066_cycle4_nogo_deferral": "2026-12-02T15:36:23Z Request published at 20031f16848954945409f781b7a40803936f29fa, sha256 c35d08562745b6f23add6808bb392d380cd104903521ef464677ebf029e5aec9. No option applied. Candidate 61b953fdc272f6ecdc4fee336697a701ab3acc7c not modified. Format check validate_text = ok. Options A1 A2 A3 B1 B2 B3 C1 C2.",
       "historical_status_before_rem0066_cycle4_nogo_deferral": "OPEN_PO_DECISION_REQUIRED",
       "historical_summary_before_rem0066_cycle4_nogo_deferral": "Il verdetto OCOR-DEV-REM-0066-61b953fdc272-4 e NO_GO. Non c'e un ciclo 5. Tre quesiti. Nessuna opzione e attuata. Il candidato non si modifica.",
@@ -35802,6 +35849,7 @@
       },
       "question": "Quale disposition dei candidati non sigillati restituisce la testa A1, quali artefatti testuali citati si copiano sotto il tetto 2097152, e come si corregge execution_state_registration?",
       "recommendation": "A1+B1+C1",
+      "rem0060_integration_disposition": "OCOR-DEV-REM-0060 sealed and merged by PR #933, commit 43c92285caf5a1f298cce4a91606debab2c9216b.",
       "resolved_at": "2026-12-02T20:31:40Z",
       "status": "CLOSED_WITHOUT_ADOPTED_OPTION",
       "status_history": [
@@ -35822,8 +35870,7 @@
       "blocked_scope": "Chiusa senza opzione adottata. Non si attua nessuna opzione di questa richiesta. Il seguito e OCOR-DEV-REM-0066-CYCLE4-NO-GO-REFORMULATION-2, non applicata.",
       "blocked_tasks": [
         "OCOR-DEV-REM-0066",
-        "unita che cambia scripts/validate_ocor_development_plan.py",
-        "OCOR-DEV-REM-0060"
+        "unita che cambia scripts/validate_ocor_development_plan.py"
       ],
       "blocked_tasks_after_decision": [],
       "created_at": "2026-12-02T20:31:40Z",
@@ -35839,6 +35886,11 @@
         "sha256": "e2e6789988a6609309c701529a1462f0e102b0fe7a6a922c89213efe14317348"
       },
       "historical_blocked_scope_before_rem0066_cycle4_nogo_reformulation_2": "Finche la richiesta e aperta non si modifica il candidato governed/ocor-dev-rem-0066-state-only-ci all'HEAD 61b953fdc272f6ecdc4fee336697a701ab3acc7c, non si apre un ciclo 5, non si scrive una richiesta di verifica e non si apre la pull request del candidato. Non si avvia OCOR-DEV-REM-0060.",
+      "historical_blocked_tasks_before_rem0060_integration": [
+        "OCOR-DEV-REM-0066",
+        "unita che cambia scripts/validate_ocor_development_plan.py",
+        "OCOR-DEV-REM-0060"
+      ],
       "historical_latest_observation_before_rem0066_cycle4_nogo_reformulation_2": "2026-12-02T21:30:18Z Preamble recheck SECTION_ABSENT. sha256 dc9c205c059e1a5fb5adb5266e660900c3b0af7f761d81e50b7b9439f7fa55a7. No section adopts an option of OCOR-DEV-REM-0066-CYCLE4-NO-GO-REFORMULATION at 9aad11702094befa371de4cfed28ae0b4a62d0f7 sha256 e2e6789988a6609309c701529a1462f0e102b0fe7a6a922c89213efe14317348. Candidate 61b953fdc272f6ecdc4fee336697a701ab3acc7c not modified. No verification request. No repair cycle 5. OCOR-DEV-REM-0060 not started.",
       "historical_status_before_rem0066_cycle4_nogo_reformulation_2": "OPEN_PO_DECISION_REQUIRED",
       "historical_summary_before_rem0066_cycle4_nogo_reformulation_2": "Riformulazione dopo il rinvio del ciclo 4. Tre soluzioni complete. Nessuna opzione e attuata. Il candidato non si modifica.",
@@ -35869,6 +35921,7 @@
       },
       "question": "Quale disposition dei candidati non sigillati restituisce la testa A1 ed elimina la causa della selezione, quali artefatti testuali citati si depositano sotto il tetto 2097152 senza lasciare percorsi assoluti, e come si corregge execution_state_registration cosi che una frase libera non possa ripetere il falso?",
       "recommendation": "A1+B1+C1",
+      "rem0060_integration_disposition": "OCOR-DEV-REM-0060 sealed and merged by PR #933, commit 43c92285caf5a1f298cce4a91606debab2c9216b.",
       "resolved_at": "2026-12-02T22:35:22Z",
       "status": "CLOSED_WITHOUT_ADOPTED_OPTION",
       "status_history": [
@@ -35889,8 +35942,7 @@
       "blocked_scope": "Decisa. A1, B1 e C1 sono applicate nel commit di registrazione 3de1803bf21390a1f010da8fcbd403e14c34babb insieme alle opzioni omonime di OCOR-DEV-REM-0066-CYCLE4-DEPOSIT-GATE-CONFLICT.",
       "blocked_tasks": [
         "OCOR-DEV-REM-0066",
-        "unita che cambia scripts/validate_ocor_development_plan.py",
-        "OCOR-DEV-REM-0060"
+        "unita che cambia scripts/validate_ocor_development_plan.py"
       ],
       "blocked_tasks_after_decision": [],
       "created_at": "2026-12-02T22:35:22Z",
@@ -35907,6 +35959,11 @@
       },
       "historical_blocked_scope_before_rem0066_cycle4_deposit_gate_conflict": "Finche la richiesta e aperta non si modifica il candidato governed/ocor-dev-rem-0066-state-only-ci all'HEAD 61b953fdc272f6ecdc4fee336697a701ab3acc7c, non si apre un ciclo 5, non si scrive una richiesta di verifica e non si apre la pull request del candidato. Non si avvia OCOR-DEV-REM-0060.",
       "historical_blocked_scope_before_rem0066_deposit_gate_po": "Decisa. A1, B1 e C1 non sono applicate: l'attuazione si e fermata prima del commit di registrazione. Il seguito e OCOR-DEV-REM-0066-CYCLE4-DEPOSIT-GATE-CONFLICT, non applicata.",
+      "historical_blocked_tasks_before_rem0060_integration": [
+        "OCOR-DEV-REM-0066",
+        "unita che cambia scripts/validate_ocor_development_plan.py",
+        "OCOR-DEV-REM-0060"
+      ],
       "historical_latest_observation_before_rem0066_cycle4_deposit_gate_conflict": "2026-12-02T22:35:22Z Request published at 21dca91cff2de5c167e83a43d79b703f4f6b55b8, sha256 687689bedf1ddcf0901adf0e8ef57a803ff35c1c107760b6fcd77476f87ee953. No option applied. Candidate 61b953fdc272f6ecdc4fee336697a701ab3acc7c not modified. Format check validate_text = ok. Options A1 A2 A3 A4 A5 B1 B2 B3 B4 C1 C2 C3 C4.",
       "historical_latest_observation_before_rem0066_deposit_gate_po": "2026-12-03T00:17:10Z Adottate A1, B1 e C1. decisa per conto del PO, modello gpt-6.2-astra, effort ultra. Disposition 2b63fa984764b73c7ba424354f772cddaa8db581, sha256 f95160de1f5257e48d10c72c6263847966fb46a9eede003924c959858d8c73da. Il file pubblicato a 21dca91cff2de5c167e83a43d79b703f4f6b55b8 resta sha256 687689bedf1ddcf0901adf0e8ef57a803ff35c1c107760b6fcd77476f87ee953. Nessun commit sopra 61b953fdc272f6ecdc4fee336697a701ab3acc7c. Successore b0e89ba367ba10d2f5641e4e6e400481894afe8d, sha256 4627a43929b43f77a4c2625a6c4655f48249f9ad6b04d279242af16983fd7691, senza pull request. Nessuna opzione del successore applicata.",
       "historical_status_before_rem0066_cycle4_deposit_gate_conflict": "OPEN_PO_DECISION_REQUIRED",
@@ -35942,6 +35999,7 @@
       },
       "question": "Quale disposition dei candidati non sigillati restituisce la testa A1 anche dopo il merge dei dodici file, quali artefatti testuali citati si depositano sotto il tetto 2097152 senza lasciare percorsi assoluti nei record successivi, e come si corregge execution_state_registration cosi che la lista git non diventi stantia e una frase libera non ripeta il falso?",
       "recommendation": "A1+B1+C1",
+      "rem0060_integration_disposition": "OCOR-DEV-REM-0060 sealed and merged by PR #933, commit 43c92285caf5a1f298cce4a91606debab2c9216b.",
       "resolved_at": "2026-12-03T00:17:10Z",
       "status": "DECIDED_BY_PO",
       "status_history": [
@@ -35962,8 +36020,7 @@
       "blocked_scope": "Decisa dal PO. A1, B1 e C1 sono applicate nel commit di registrazione 3de1803bf21390a1f010da8fcbd403e14c34babb. Il lavoro non e piu fermo per questa richiesta. Il candidato non si mergia prima di GO_FOR_EVIDENCE_SEAL. Non c'e un ciclo 5.",
       "blocked_tasks": [
         "OCOR-DEV-REM-0066",
-        "unita che cambia scripts/validate_ocor_development_plan.py",
-        "OCOR-DEV-REM-0060"
+        "unita che cambia scripts/validate_ocor_development_plan.py"
       ],
       "blocked_tasks_after_decision": [],
       "created_at": "2026-12-03T00:17:10Z",
@@ -35982,6 +36039,11 @@
       "historical_blocked_scope_before_rem0066_deposit_gate_po": "Chiusa senza opzione adottata. Non si attua nessuna opzione di questa richiesta. Il lavoro che ne dipende resta fermo. Non si crea il commit di registrazione sul candidato 61b953fdc272f6ecdc4fee336697a701ab3acc7c.",
       "historical_blocked_tasks_after_decision_before_rem0066_deposit_gate_po": [
         "OCOR-DEV-REM-0066"
+      ],
+      "historical_blocked_tasks_before_rem0060_integration": [
+        "OCOR-DEV-REM-0066",
+        "unita che cambia scripts/validate_ocor_development_plan.py",
+        "OCOR-DEV-REM-0060"
       ],
       "historical_decided_option_before_rem0066_deposit_gate_po": "nessuna",
       "historical_latest_observation_before_rem0066_cycle4_deposit_gate_shelved": "2026-12-03T00:17:10Z Request published at b0e89ba367ba10d2f5641e4e6e400481894afe8d, sha256 4627a43929b43f77a4c2625a6c4655f48249f9ad6b04d279242af16983fd7691. No option applied. Candidate 61b953fdc272f6ecdc4fee336697a701ab3acc7c not modified. Format check validate_text = ok. Options A1 A2 A3 A4 A5 B1 B2 B3 B4 C1 C2 C3.",
@@ -36031,6 +36093,7 @@
       },
       "question": "Come si depositano i sette JSON citati senza far fallire il gate dei prefissi, con quale stringa si sostituiscono i token non citati, e con quale testo si corregge il campo fuseki che ripete la negazione?",
       "recommendation": "A1+B1+C1",
+      "rem0060_integration_disposition": "OCOR-DEV-REM-0060 sealed and merged by PR #933, commit 43c92285caf5a1f298cce4a91606debab2c9216b.",
       "resolved_at": "2026-12-03T12:56:31Z",
       "status": "DECIDED_BY_PO",
       "status_history": [
@@ -37306,6 +37369,21 @@
       "status": "DECIDED_BY_PO",
       "title": "Limite di iterazioni di OCOR-DEV-REM-0060",
       "updated_at": "2026-12-10T18:10:43Z"
+    },
+    {
+      "blocked_tasks": [],
+      "blocked_work": "Registrazione di MISSION-THREAD-VIEW e PERCORSO-G6 dopo REM-0060",
+      "decision_level": "NORMATIVE",
+      "evidence": {
+        "branch": "governed/decision-request-percorso-g6-registrazione-governata",
+        "commit": "caf8e341530ce8e8b87c20692dbf752a69461db9",
+        "path": "reports/development/decision_requests/PERCORSO-G6-REGISTRAZIONE-GOVERNATA.md",
+        "sha256": "12ef9bc00812aa979612aa784530759f08dacf625360afc73348e5292198d369"
+      },
+      "id": "PERCORSO-G6-REGISTRAZIONE-GOVERNATA",
+      "recommendation": "Option 1: ammettere i due percorsi e registrare entrambe le decisioni in un change set atomico con CI completa.",
+      "status": "OPEN_PO_NORMATIVE_DECISION_REQUIRED",
+      "title": "Registrazione governata di MISSION-THREAD-VIEW e PERCORSO-G6"
     }
   ],
   "checkpoint_consolidation": {
@@ -37991,9 +38069,34 @@
     "OCOR-DEV-0084"
   ],
   "current_candidate_ci": {
-    "head_sha": "26ef5c9f881815ce716004a4783c1d1e633bdce2",
-    "reason": "Evidence head published for independent verification. The candidate pull request follows GO_FOR_EVIDENCE_SEAL.",
-    "status": "NOT_REQUESTED"
+    "head_sha": "daae9813702aff3497cf9b2d767fb79f12c5294b",
+    "merge_commit": "43c92285caf5a1f298cce4a91606debab2c9216b",
+    "merged_at": "2026-12-10T21:43:15Z",
+    "pr": 933,
+    "required_checks": [
+      "backend-compatibility-not-ba-evidence",
+      "contract",
+      "delivery-activation",
+      "evidence",
+      "fgm-contract-readiness-not-runtime-evidence",
+      "integration-postgresql",
+      "mandatory-gates",
+      "rccad-methodology",
+      "supply-chain",
+      "tooling-policy",
+      "type-and-lint-gate",
+      "unit",
+      "validation-closure"
+    ],
+    "result": "13/13 success",
+    "run_ids": [
+      48646632167,
+      48646632192,
+      48646632197,
+      48646632210,
+      48646632251,
+      48646632348
+    ]
   },
   "current_gate": "G6_IN_PROGRESS",
   "decision_request_pr279_disposition": {
@@ -38250,6 +38353,36 @@
       46770034417
     ],
     "scope": "Pull request #839, sigillo di OCOR-DEV-REM-0068, HEAD 16345eae7ed5134b35ee1112fc9b960feebe9e7b."
+  },
+  "historical_latest_ci_evidence_before_rem0060_integration": {
+    "head_sha": "1511b5d3922df37a21a4210a1c2c8f713828e6b3",
+    "merge_commit": "574af3c8f603a1c6232ff10adbe9d9664890e94c",
+    "merged_at": "2026-12-09T23:12:53Z",
+    "pr": 925,
+    "required_checks": [
+      "backend-compatibility-not-ba-evidence",
+      "contract",
+      "delivery-activation",
+      "evidence",
+      "fgm-contract-readiness-not-runtime-evidence",
+      "integration-postgresql",
+      "mandatory-gates",
+      "rccad-methodology",
+      "supply-chain",
+      "tooling-policy",
+      "type-and-lint-gate",
+      "unit",
+      "validation-closure"
+    ],
+    "result": "13/13 success",
+    "run_ids": [
+      48425438564,
+      48425438568,
+      48425438675,
+      48425438691,
+      48425438698,
+      48425438831
+    ]
   },
   "historical_latest_ci_evidence_before_rem0063_ci_argv_launcher_merged": {
     "created_at": "2026-12-02T10:04:01Z",
@@ -78864,10 +78997,10 @@
   "historical_updated_at_before_terminal_blocked_confirm_20261204": "2026-12-04T07:01:51Z",
   "historical_updated_at_before_terminal_blocked_confirm_20261206": "2026-12-06T10:58:08Z",
   "latest_ci_evidence": {
-    "head_sha": "1511b5d3922df37a21a4210a1c2c8f713828e6b3",
-    "merge_commit": "574af3c8f603a1c6232ff10adbe9d9664890e94c",
-    "merged_at": "2026-12-09T23:12:53Z",
-    "pr": 925,
+    "head_sha": "daae9813702aff3497cf9b2d767fb79f12c5294b",
+    "merge_commit": "43c92285caf5a1f298cce4a91606debab2c9216b",
+    "merged_at": "2026-12-10T21:43:15Z",
+    "pr": 933,
     "required_checks": [
       "backend-compatibility-not-ba-evidence",
       "contract",
@@ -78885,12 +79018,12 @@
     ],
     "result": "13/13 success",
     "run_ids": [
-      48425438564,
-      48425438568,
-      48425438675,
-      48425438691,
-      48425438698,
-      48425438831
+      48646632167,
+      48646632192,
+      48646632197,
+      48646632210,
+      48646632251,
+      48646632348
     ]
   },
   "local_gate_results": [
@@ -80917,8 +81050,8 @@
     "verifier_for_reserve_implementer_tasks": "First eligible provider in the verifier order; all implementers and providers declared in evidence/request; actual process/model/provider in the verdict"
   },
   "mandate_phase_status": "NORMATIVE_CONFORMANCE_PLAN_APPROVED_REMEDIATION_UNITS_IN_ORDER_G6_BEHIND_POINT_11",
-  "next_action": "Trattare il verdetto di OCOR-DEV-REM-0060-a9fdaf02017b-1 sull\u2019HEAD a9fdaf02017b3a6434ae6cf954925ebbf36edf3e. Con GO, sigillare, attendere i tredici check obbligatori sull\u2019HEAD esatto, integrare e sincronizzare lo stato. Con NO_GO, applicare il limite di OCOR-DEV-REM-0060-ITERATION-LIMIT (2026-12-10).",
-  "next_executable_action": "Trattare il verdetto di OCOR-DEV-REM-0060-a9fdaf02017b-1 sull\u2019HEAD a9fdaf02017b3a6434ae6cf954925ebbf36edf3e. Con GO, sigillare, attendere i tredici check obbligatori sull\u2019HEAD esatto, integrare e sincronizzare lo stato. Con NO_GO, applicare il limite di OCOR-DEV-REM-0060-ITERATION-LIMIT (2026-12-10).",
+  "next_action": "Riprendere OCOR-DEV-REM-0063 secondo REM-0063-AMMISSIONE-PARTI (2026-12-10), dal worktree .ocor/worktrees/rem0063-ci-part-wall-a1 e dall\u2019HEAD 60509de132db03f1302466b3322d57e4e9d0f520 su governed/ocor-dev-rem-0063-ci-part-wall. Verificare il checkpoint, ammettere i quattro percorsi, assestare il piano e allineare a origin/main. La PR #722 resta aperta sull\u2019HEAD fallito finch\u00e9 il gate del nuovo candidato non \u00e8 verde.",
+  "next_executable_action": "Riprendere OCOR-DEV-REM-0063 secondo REM-0063-AMMISSIONE-PARTI (2026-12-10), dal worktree .ocor/worktrees/rem0063-ci-part-wall-a1 e dall\u2019HEAD 60509de132db03f1302466b3322d57e4e9d0f520 su governed/ocor-dev-rem-0063-ci-part-wall. Verificare il checkpoint, ammettere i quattro percorsi, assestare il piano e allineare a origin/main. La PR #722 resta aperta sull\u2019HEAD fallito finch\u00e9 il gate del nuovo candidato non \u00e8 verde.",
   "ocor_dev_0055_status": {
     "branch": "task/OCOR-DEV-0055-retention-expiry-revocation-forgetting-legal-hold",
     "candidate_head": "48705277f453d8574eb6fe66c1b035e2f8a506f1",
@@ -81428,6 +81561,12 @@
       "summary": "option 1: one additional attempt 'gh run rerun <run> --failed' of only the failed jobs of PR #544 on the sealed head 7d0d9965ea5e, after at least ten consecutive error-free minutes of the release asset downloads used by CI; merge with --match-head-commit if all 13 required checks are success on the exact head; same cause again -> no further attempt on that head and a new decision request; a failed test is never infrastructure; head, seal, workflows and gates unchanged",
       "taken_by": "Product Owner, on full delegation (DELEGA-COMPLETA (2026-11-02)): decisa su delega completa del PO, modello claude-opus-5-5, effort xhigh"
     },
+    "REM-0060-FINO-ALL-INTEGRAZIONE (2026-12-10)": {
+      "decision_level": "NORMATIVE",
+      "registered_at": "2026-12-10T21:44:38Z",
+      "summary": "For OCOR-DEV-REM-0060, supersedes the iteration-16 cap in OCOR-DEV-REM-0060-ITERATION-LIMIT, the iteration-13 cap in NCP-U12-CONTRACT-ERROR-CODES B1 and the 3E cap in NCP-THROUGHPUT-RULES point 2. The two consecutive iterations without progress rule, two repair cycles and the full qualification and integration sequence still apply.",
+      "taken_by": "Product Owner, explicit instruction 2026-12-10"
+    },
     "REM-0063-CALCOLO-UNICO (2026-11-17)": {
       "authority": "Decisione operativa del PO nella conversazione corrente; nessun nuovo DEC e nessuna promozione di claim.",
       "decision_level": "OPERATIVE",
@@ -81926,9 +82065,9 @@
     "current_unit_blocked_by": [],
     "current_unit_only_due_to_po": true,
     "executable_now": [
-      "OCOR-DEV-REM-0060"
+      "OCOR-DEV-REM-0063"
     ],
-    "executable_now_note": "Riprendere OCOR-DEV-REM-0060 dopo la revisione preventiva OCOR-DEV-REM-0060-12ef03ec37ae-pre. Applicare l\u2019esito, ricontrollare il candidato con il gate completo, eseguire la campagna a quattro corsie e il controllo distinto, depositare le prove B2 e chiedere la verifica finale dopo i controlli dei digest e delle teste.",
+    "executable_now_note": "REM-0060 integrated. REM-0063 is next under REM-0063-AMMISSIONE-PARTI (2026-12-10); REM-0070 follows it. G6 campaigns remain fenced.",
     "historical_blocked_by_po_decision_before_evidence_inputs_b2_size_ceiling": [],
     "historical_blocked_by_po_decision_before_evidence_inputs_decision_20261202": [
       "EVIDENCE-INPUTS-AND-RETENTION"
@@ -82338,19 +82477,18 @@
     "historical_observed_at_before_terminal_blocked_20261122": "2026-11-22T16:24:27Z",
     "historical_observed_at_before_terminal_blocked_confirm_20261204": "2026-12-04T07:01:51Z",
     "historical_observed_at_before_terminal_blocked_confirm_20261206": "2026-12-06T10:58:08Z",
-    "in_progress": [
-      "OCOR-DEV-REM-0060"
-    ],
+    "in_progress": [],
     "in_verification": [],
     "mandatory_remediations_prevent_g6_start": [],
-    "observed_at": "2026-12-10T08:45:03Z",
+    "observed_at": "2026-12-10T21:44:38Z",
     "open_po_decision_requests_non_blocking": {
       "AGENTIC-RISK-MAP-PARTIAL-GAPS": "OPEN_PO_DECISION_REQUIRED; blocks no task; recommendation option 1; commit 583ea0024f18ebe0f63f4c5eaa8da8bc9a246f6c; sha256 1b327c2b6b1ed9462251a221e0b7d89d956f962bf568eb666999517cc2729c00"
     },
     "other_wip_frozen_by_current_exception": [],
     "partial_block": null,
     "queue_before_g6": [
-      "NCP-U12"
+      "OCOR-DEV-REM-0063",
+      "OCOR-DEV-REM-0070"
     ],
     "rem0066_ammissione_scan_20261205": {
       "checked_at": "2026-12-05T10:02:31Z",
@@ -112945,6 +113083,20 @@
       "worktree": ".ocor/worktrees/rem-0059"
     },
     "REM_0060_NCP_U12_TESTS": {
+      "archived_verification_disposition": {
+        "archive_reason": "The Product Owner merged README-only PR #927 while verification was running. The loop stopped on concurrent remote activity and archived the initial verdict. The two outcomes count as one verification.",
+        "archived_verdict": "/home/luca/.ocor-codex/logs/20261210T162550-unledgered-verdict-OCOR-DEV-REM-0060-26ef5c9f8818-0.json",
+        "po_decision": "REM-0060-VERDETTO-ARCHIVIATO (2026-12-10)",
+        "repair_request": "OCOR-DEV-REM-0060-a9fdaf02017b-1",
+        "request_id": "OCOR-DEV-REM-0060-26ef5c9f8818-0"
+      },
+      "archived_vf004_disposition": {
+        "base_value": "NCP-U12",
+        "head_value": "NCP-U12",
+        "po_decision": "REM-0060-VF004-RIPRISTINO (2026-12-10)",
+        "register_field": "plan_summary.g6_unblocking.OCOR-DEV-0067.last_plan_unit",
+        "verified_head": "a9fdaf02017b3a6434ae6cf954925ebbf36edf3e"
+      },
       "authority": "NORMATIVE-CONFORMANCE-PLAN (2026-10-30) point 1: plan unit NCP-U12, thirteenth and last of plan_order, programme unit under NORMATIVE-CONFORMANCE-PROGRAMME (2026-10-29) point 5; NCP-U01-RETAINED-C1-BUILDERS (2026-11-01) point 4 (mission thread on the conforming C1 pipeline); NCR-C8-006 option A of NORMATIVE-CONFORMANCE-PLAN point 4 (the mission thread uses the current C8 kernel); iteration limit of NCP-THROUGHPUT-RULES (2026-11-05) point 2",
       "base": "913b43d59017468ba694c1f638ec370c889c8bfb",
       "before_exceptional_activation_blocking_decision_request": "REM-0060-LANE-IMAGE-PROVISIONING",
@@ -113498,7 +113650,7 @@
           ]
         }
       ],
-      "head": "12ef03ec37ae677d7c0f5469f2f170f15056847d",
+      "head": "daae9813702aff3497cf9b2d767fb79f12c5294b",
       "historical_candidate_before_repair1": {
         "full_campaign": {
           "duration_seconds": 1843.009,
@@ -113541,6 +113693,180 @@
         },
         "status": "AWAITING_VERIFICATION",
         "updated_at": "2026-12-10T14:05:56Z"
+      },
+      "integration": {
+        "advisory_findings": [
+          {
+            "blocking": false,
+            "disposition": "Open advisory: six nested objects reachable only through conditional branches lack additional-property mutation coverage. The verifier killed all 141 conditional and alternative mutations and distinguished this residual from the archived branch-coverage finding.",
+            "id": "VF-001",
+            "severity": "medium"
+          },
+          {
+            "blocking": false,
+            "disposition": "Open advisory: historical workstation-only tool citations and output digests are retained as historical references. The 71 B2 artefacts supporting qualification were present, content-addressed and within the approved size limit.",
+            "id": "VF-002",
+            "severity": "medium"
+          },
+          {
+            "blocking": false,
+            "disposition": "Open advisory for NORMATIVE-CONFORMANCE-LEGACY-RETIREMENT: the Qdrant fixture imports the spike harness transitively for provisioning. Maintained components produce the mission-thread outcomes.",
+            "id": "VF-003",
+            "severity": "low"
+          },
+          {
+            "blocking": false,
+            "disposition": "The current iteration statement is recorded at sealing and the earlier statement is retained as history. This finding is separate from the archived register-field finding.",
+            "id": "VF-004",
+            "severity": "low"
+          }
+        ],
+        "ci": {
+          "head_sha": "daae9813702aff3497cf9b2d767fb79f12c5294b",
+          "merge_commit": "43c92285caf5a1f298cce4a91606debab2c9216b",
+          "merged_at": "2026-12-10T21:43:15Z",
+          "pr": 933,
+          "required_checks": [
+            "backend-compatibility-not-ba-evidence",
+            "contract",
+            "delivery-activation",
+            "evidence",
+            "fgm-contract-readiness-not-runtime-evidence",
+            "integration-postgresql",
+            "mandatory-gates",
+            "rccad-methodology",
+            "supply-chain",
+            "tooling-policy",
+            "type-and-lint-gate",
+            "unit",
+            "validation-closure"
+          ],
+          "result": "13/13 success",
+          "run_ids": [
+            48646632167,
+            48646632192,
+            48646632197,
+            48646632210,
+            48646632251,
+            48646632348
+          ]
+        },
+        "deferred_followup_registration": {
+          "blocked_tasks": [],
+          "evidence": {
+            "branch": "governed/decision-request-percorso-g6-registrazione-governata",
+            "commit": "caf8e341530ce8e8b87c20692dbf752a69461db9",
+            "path": "reports/development/decision_requests/PERCORSO-G6-REGISTRAZIONE-GOVERNATA.md",
+            "sha256": "12ef9bc00812aa979612aa784530759f08dacf625360afc73348e5292198d369"
+          },
+          "request": "PERCORSO-G6-REGISTRAZIONE-GOVERNATA"
+        },
+        "document_harness": "14 PASS, 2 INFO",
+        "estimate_iterations": 3,
+        "evidence_inputs": {
+          "current_tasks": 75,
+          "drift_checked": 729,
+          "drift_findings": 0
+        },
+        "implementation_providers": [
+          "Anthropic",
+          "OpenAI",
+          "xAI"
+        ],
+        "independence_exception": "ROTAZIONE-REM-0060 (2026-12-10), point 4",
+        "iteration": 16,
+        "iteration_limit": "REM-0060-FINO-ALL-INTEGRAZIONE (2026-12-10)",
+        "metadata_merge": {
+          "commit": "97d5242ee75d1d2feec973984fbae4c12f1dcfb7",
+          "diff_against_qualified_head": [
+            "reports/development/EXECUTION_STATE.json",
+            "reports/development/ITERATION_LOG.md",
+            "reports/development/MODEL_HANDOFF.json"
+          ],
+          "execution_tree_command": "git ls-tree -r -z <commit>; exclude the three state paths by exact name and SHA-256 the remaining NUL-terminated entries",
+          "execution_tree_sha256": "2abb8f287e10c5afa12c5535534052803466abb2e1df1f273d03d2140bf16ae4",
+          "origin_main": "e7c917e11beefca06475a85935fdd46faafb6040",
+          "qualified_head": "a9fdaf02017b3a6434ae6cf954925ebbf36edf3e"
+        },
+        "normative_digests": "8/8 PASS",
+        "plan_unit": "NCP-U12",
+        "pre_push_gate": {
+          "additional_checks": 5,
+          "base": "e7c917e11beefca06475a85935fdd46faafb6040",
+          "failed": 0,
+          "head": "daae9813702aff3497cf9b2d767fb79f12c5294b",
+          "sha256": "66793b3fd028100db107be59f0f64274686ff761c2f709fbb573a65d64d9b7fb",
+          "status": "PASS",
+          "steps": 34
+        },
+        "qualified_head": "a9fdaf02017b3a6434ae6cf954925ebbf36edf3e",
+        "repair_cycle": 1,
+        "resolved_register_entries": [
+          "NCR-TESTS-001",
+          "NCR-TESTS-002",
+          "NCR-TESTS-003",
+          "NCR-TESTS-004",
+          "NCR-TESTS-005"
+        ],
+        "seal_hashes": {
+          "reports/assurance/OCOR-DEV-REM-0060-RCCAD/OCOR-DEV-REM-0060.json": "6a4fdf100324097fe43e4329a02084b4345b12ccdaeec5b09056e0619b20c05a",
+          "reports/evidence/G3/MANIFEST.json": "ccfe4e1f90cdd544999f7e90d36cebb8018091c86658ea2ade6b897ea3461e46",
+          "reports/evidence/G3/OCOR-DEV-0031.requalified-rem0060.json": "2ca6722551dee30d7db61c4aba0d3ce214271637ad30e50ce6e16e7e4000e8e1",
+          "reports/evidence/G3/OCOR-DEV-0031.requalified-rem0060.log": "84be9b4f10b7fcc4a774530db28e8f360ef9bb21c258f8ec3150ddd3ce869f27",
+          "reports/evidence/G3/OCOR-DEV-0031.requalified-rem0060.trace": "263c8e25cf39cee10c570a5eb8797d81a5e3e0f54640e8e2159fe6dd0321c878"
+        },
+        "seal_head": "daae9813702aff3497cf9b2d767fb79f12c5294b",
+        "seal_implementer": {
+          "agent": "Codex",
+          "effort": "NOT_EXPOSED_BY_RUNTIME",
+          "model": "NOT_EXPOSED_BY_RUNTIME",
+          "provider": "OpenAI",
+          "role": "Reserve implementer, integration iteration 16"
+        },
+        "status": "RESOLVED_VERIFIED_SEALED_MERGED",
+        "unit": "OCOR-DEV-REM-0060",
+        "verdict_sha256": "aa4d79726e7037176ae7a04d650eafffba16f06d46dc80ee44ac1fccf13e805f",
+        "verdict_status": "GO_FOR_EVIDENCE_SEAL",
+        "verification_request": "OCOR-DEV-REM-0060-a9fdaf02017b-1",
+        "verified_campaigns": {
+          "distinct_check": {
+            "duration_seconds": 69.8,
+            "errors": 0,
+            "failed": 0,
+            "passed": 752,
+            "skipped": 0
+          },
+          "full_campaign": {
+            "duration_seconds": 1814.072,
+            "errors": 0,
+            "failed": 0,
+            "junit_union_exact": true,
+            "lanes": 4,
+            "passed": 6566,
+            "skipped": 0,
+            "teardown_residuals": 0
+          },
+          "mission_thread_regression": {
+            "execution_note": "The verifier repeated the trace on the verified HEAD. All 103 inputs matched the declared execution commit and the reduced trace had the same digest.",
+            "inputs": 103,
+            "passed": 5,
+            "trace_sha256": "263c8e25cf39cee10c570a5eb8797d81a5e3e0f54640e8e2159fe6dd0321c878"
+          },
+          "power_supply": {
+            "end_utc": "20:35:44Z",
+            "source": "ADP0 online=1 at both times; battery Full",
+            "start_utc": "20:05:30Z"
+          }
+        },
+        "verifier": {
+          "agent": "Claude Code",
+          "assigned_effort": "max",
+          "effort": "NOT_EXPOSED_BY_RUNTIME",
+          "independence_limits": "Anthropic implemented iterations 1\u20137 using claude-opus-5-5. The Product Owner assigned Claude Sonnet 5.5 or Fable 5.2 in a separate verifier process. The verdict notes that assignment prose and the session header differ on effort; the runtime did not expose actual effort.",
+          "model": "claude-sonnet-5-5",
+          "process": "Independent loop invocation in a clean context on the exact candidate HEAD",
+          "provider": "Anthropic"
+        }
       },
       "iteration_13_json_branch_checkpoint": {
         "green_log_sha256": "f6a16fcc295e454fb3cddafbc6501f7f4ef5ac469bb360271ee467cbc8eb908b",
@@ -113869,10 +114195,12 @@
         "preamble_sha256": "535b2b841d68ef04e8c5eefed874f20810290bf5be511eb09f5b2c8ad3f7843e",
         "result": "SECTION_PRESENT_OPTION_1"
       },
+      "iteration_limit_po_decision": "REM-0060-FINO-ALL-INTEGRAZIONE (2026-12-10)",
       "iteration_stop": 13,
       "iterations_used": 13,
       "iterations_without_progress": 0,
       "iterations_without_progress_note": "RED and GREEN commits for schema conditional branches, six mutation probes.",
+      "merge_commit": "43c92285caf5a1f298cce4a91606debab2c9216b",
       "ncr_tests_001": "NCR-TESTS-001 RED c8a5ee1 (construction adapted to the retained C1-C8 components on the real CI stack, assertions of 913b43d: 4 failed, 1 passed, fingerprint a740a9058938; the retained gateway resolution returns the canonical id, not the legacy outcome) and GREEN e17dfd4 (B1 of NCP-U12-TEST-REALIGNMENT-SCOPE for 241, 429, 430, 431 and option 1 of NCP-U12-MISSION-THREAD-RESIDUAL-ASSERTIONS for 161, 162, 432, 433, each with its norm comment; thread 5 passed and test_ncr_tests_001_conforms passes, fingerprint bdaaaf8b1778, 004 still RED); syntax-tree comparison against 913b43d: 16 functions with the same names, the same assertion count per function, the same pytest.raises and parametrisations; changed only the eight decided assertions (161, 162, 241, 429, 430, 431, 432, 433); legacy imports only IdentityRegistry/IdentityRecord (c2/gateway.py:209) and EmissionFence (c6/engine.py:595), the A1 list",
       "new_entries_created": [
         "NCR-C8-009",
@@ -113919,6 +114247,7 @@
         "request_id": "OCOR-DEV-REM-0060-4eb3e743c68d-pre",
         "status": "COMPLETED"
       },
+      "pull_request": 933,
       "queue_note": "CONFINE-G6 activates this unit before the image cache. No qualifying provisioning timeout occurred in this iteration.",
       "register_entries_planned": [
         "NCR-TESTS-001",
@@ -114037,7 +114366,7 @@
           "OCOR-DEV-0031"
         ]
       },
-      "status": "REPAIR_1_AWAITING_INDEPENDENT_VERIFICATION",
+      "status": "RESOLVED_VERIFIED_SEALED_MERGED",
       "tdd": {
         "GREEN_002": {
           "commit": "0049871",
@@ -126691,7 +127020,7 @@
       "path": "reports/development/EXECUTION_STATE.json"
     }
   },
-  "status": "REM0060_REPAIR_1_AWAITING_INDEPENDENT_VERIFICATION",
+  "status": "REM0060_SEALED_MERGED",
   "terminal_loop_disposition": {
     "claims_unchanged": true,
     "cycle12_nogo_preamble_recheck": {
@@ -127271,7 +127600,7 @@
       "section_sought": "REM-0063-CYCLE12-VISIT-KEY"
     }
   },
-  "updated_at": "2026-12-10T19:23:36Z",
+  "updated_at": "2026-12-10T21:44:38Z",
   "verification_queue": [
     {
       "head_sha": "6abdaf37bd5a87fffdaf14652782cf813e7c93ad",

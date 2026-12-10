@@ -17452,3 +17452,26 @@ Candidato pubblicato `a9fdaf02017b3a6434ae6cf954925ebbf36edf3e` su `governed/oco
 Prossima azione. Trattare il verdetto di OCOR-DEV-REM-0060-a9fdaf02017b-1 sull’HEAD a9fdaf02017b3a6434ae6cf954925ebbf36edf3e. Con GO, sigillare, attendere i tredici check obbligatori sull’HEAD esatto, integrare e sincronizzare lo stato. Con NO_GO, applicare il limite di OCOR-DEV-REM-0060-ITERATION-LIMIT (2026-12-10).
 
 Sul candidato pubblicato, il gate locale è di nuovo PASS con 34 passi e cinque controlli aggiuntivi. Il confronto con `origin/main` conferma che il registro `blockers` è identico. Per i 13 check obbligatori della PR di stato il limite di attesa è 90 minuti dall'avvio della prima run, con polling ogni 60 s.
+
+
+## 2026-12-10T21:44:38Z — OCOR-DEV-REM-0060, sigillo e integrazione
+
+Iterazione 16 di stima 3, senza limite di iterazioni per decisione del PO. Ciclo di riparazione 1. Codex (OpenAI), implementatore di riserva dell’iterazione. Modello ed effort non esposti. `REM-0060-FINO-ALL-INTEGRAZIONE (2026-12-10)` supera i precedenti tetti di iterazione. Restano le condizioni di riparazione e integrazione della decisione.
+
+Il verdetto `OCOR-DEV-REM-0060-a9fdaf02017b-1` è `GO_FOR_EVIDENCE_SEAL` sull’HEAD `a9fdaf02017b3a6434ae6cf954925ebbf36edf3e`, SHA-256 `aa4d79726e7037176ae7a04d650eafffba16f06d46dc80ee44ac1fccf13e805f`. Claude Code `claude-sonnet-5-5` (Anthropic), in processo separato, con l’eccezione del PO in `ROTAZIONE-REM-0060 (2026-12-10)` punto 4. L’effort assegnato è max. Il runtime del verifier non espone l’effort effettivo. Gli implementatori registrati sono Anthropic, OpenAI e xAI. Quattro finding consultivi. La loro disposizione è nel sigillo. `REM-0060-VERDETTO-ARCHIVIATO (2026-12-10)` conta i due esiti della richiesta precedente come una sola verifica: la PR #927 del PO è stata integrata durante la prima verifica. `REM-0060-VF004-RIPRISTINO (2026-12-10)` è confermata dal confronto fra base e testa del campo del registro, uguale a `NCP-U12`.
+
+Campagna dell’implementatore a quattro corsie, 6566 esiti JUnit, 1842,789 s, margine 3557,211 s. Verifica a quattro corsie, 6566 esiti JUnit, 1814,072 s, margine 3585,928 s. Unione esatta, zero fallimenti, errori, skip e residui. Nel run del verifier l’host era collegato alla rete elettrica all’inizio e alla fine (`ADP0 online=1`, 20:05:30Z e 20:35:44Z). Controllo distinto del verifier, 752 casi PASS in 69,8 s. Nessuna nuova campagna locale in questa iterazione di integrazione.
+
+`FUSEKI-RIPRISTINO-ETICHETTA (2026-11-22)`. Alle 20:57:19Z gli inspect hanno dato `sha256:02cb2cc6e5320fd969178bafc3f75b32ad494a5e5800718011cb3cc6be2e5674` per l’etichetta di sviluppo e `sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1` per quella di conservazione. `docker tag ocor/jena-fuseki:preserve-f5a11814 ocor/jena-fuseki:6.2.0` ha riportato l’etichetta di sviluppo allo stesso id.
+
+Merge di allineamento `97d5242ee75d1d2feec973984fbae4c12f1dcfb7`. I tre file di stato provengono da `main`. SHA-256 dell’albero di esecuzione `2abb8f287e10c5afa12c5535534052803466abb2e1df1f273d03d2140bf16ae4`. Sul sigillo `daae9813702aff3497cf9b2d767fb79f12c5294b` sono PASS 34 passi rapidi e cinque controlli aggiuntivi, 8 checksum, 14 verifiche documentali, 75 teste correnti e 729 ingressi senza deriva. PASS anche i 20 digest del record e i 103 della riqualifica A1 di 0031 ai rispettivi commit di esecuzione.
+
+PR #933 integrata in `43c92285caf5a1f298cce4a91606debab2c9216b`. Tredici check obbligatori verdi sull’HEAD esatto. Run 48646632167, 48646632192, 48646632197, 48646632210, 48646632251, 48646632348. Attesa CI con tetto di 90 minuti e polling di 60 s. Gli hash del sigillo risultano uguali prima e dopo il merge. Le voci risolte nel registro sono NCR-TESTS-001, NCR-TESTS-002, NCR-TESTS-003, NCR-TESTS-004, NCR-TESTS-005. Nessun task del backlog si aggiunge al conteggio per questo sigillo.
+
+DR-STATUS-CLOSURE-SYNC (2026-11-09). Il controllo meccanico ha esaminato 186 voci e tolto l’unità da 17 elenchi storici di task bloccati, conservando disposition e riferimenti.
+
+`MISSION-THREAD-VIEW (2026-12-10)` e `PERCORSO-G6 (2026-12-10)` sono state esaminate per la registrazione. Il classificatore restituisce `full` con `outside_closed_list` per il registro e il validatore del piano rifiuta i due percorsi dei documenti. Le modifiche di registrazione attendono `PERCORSO-G6-REGISTRAZIONE-GOVERNATA`. Il riferimento della richiesta è stato verificato con `git cat-file -e`, `git merge-base --is-ancestor` e SHA-256 sul blob.
+
+Prossima azione. Riprendere OCOR-DEV-REM-0063 secondo REM-0063-AMMISSIONE-PARTI (2026-12-10), dal worktree .ocor/worktrees/rem0063-ci-part-wall-a1 e dall’HEAD 60509de132db03f1302466b3322d57e4e9d0f520 su governed/ocor-dev-rem-0063-ci-part-wall. Verificare il checkpoint, ammettere i quattro percorsi, assestare il piano e allineare a origin/main. La PR #722 resta aperta sull’HEAD fallito finché il gate del nuovo candidato non è verde.
+
+La CI della sincronizzazione attende al massimo 90 minuti, con polling di 60 s e verifica per nome sull’HEAD esatto. Claim invariati.
