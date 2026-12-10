@@ -2,9 +2,9 @@
   "assumptions": [
     "Catalogo e inventario misurati sulla base del branch. Rimisurare l\u2019inventario sul risultato integrabile se main avanza."
   ],
-  "base_sha": "65b7913bfe44f35988f0bc84cd90021b94b9fcee",
-  "baseline_commit": "65b7913bfe44f35988f0bc84cd90021b94b9fcee",
-  "branch": "governed/state-sync-rem0060-repair1-checkpoint-20261210",
+  "base_sha": "43c92285caf5a1f298cce4a91606debab2c9216b",
+  "baseline_commit": "43c92285caf5a1f298cce4a91606debab2c9216b",
+  "branch": "governed/state-sync-rem0060-seal-20261210",
   "candidate_branch": "governed/ocor-dev-rem-0060-ncp-u12-tests",
   "candidate_branch_evidence": "governed/ocor-dev-rem-0060-ncp-u12-tests",
   "candidate_code_head": "12ef03ec37ae677d7c0f5469f2f170f15056847d",
@@ -13,7 +13,7 @@
     "commit": "a9fdaf02017b3a6434ae6cf954925ebbf36edf3e",
     "path": "reports/assurance/OCOR-DEV-REM-0060-RCCAD/OCOR-DEV-REM-0060.json"
   },
-  "candidate_head": "a9fdaf02017b3a6434ae6cf954925ebbf36edf3e",
+  "candidate_head": "daae9813702aff3497cf9b2d767fb79f12c5294b",
   "candidate_local_branch": "governed/ocor-dev-rem-0060-repair1-checkpoint",
   "canonical_r1_human_gate_disposition": {
     "adopted_option": "2",
@@ -1363,8 +1363,14 @@
       "url": "https://github.com/nepryoon/ocor/pull/840"
     }
   },
-  "evidence_paths": [],
-  "exact_next_action": "Trattare il verdetto di OCOR-DEV-REM-0060-a9fdaf02017b-1 sull\u2019HEAD a9fdaf02017b3a6434ae6cf954925ebbf36edf3e. Con GO, sigillare, attendere i tredici check obbligatori sull\u2019HEAD esatto, integrare e sincronizzare lo stato. Con NO_GO, applicare il limite di OCOR-DEV-REM-0060-ITERATION-LIMIT (2026-12-10).",
+  "evidence_paths": [
+    "reports/assurance/OCOR-DEV-REM-0060-RCCAD/OCOR-DEV-REM-0060.json",
+    "reports/evidence/G3/OCOR-DEV-0031.requalified-rem0060.json",
+    "reports/evidence/G3/OCOR-DEV-0031.requalified-rem0060.log",
+    "reports/evidence/G3/OCOR-DEV-0031.requalified-rem0060.trace",
+    "reports/evidence/G3/MANIFEST.json"
+  ],
+  "exact_next_action": "Riprendere OCOR-DEV-REM-0063 secondo REM-0063-AMMISSIONE-PARTI (2026-12-10), dal worktree .ocor/worktrees/rem0063-ci-part-wall-a1 e dall\u2019HEAD 60509de132db03f1302466b3322d57e4e9d0f520 su governed/ocor-dev-rem-0063-ci-part-wall. Verificare il checkpoint, ammettere i quattro percorsi, assestare il piano e allineare a origin/main. La PR #722 resta aperta sull\u2019HEAD fallito finch\u00e9 il gate del nuovo candidato non \u00e8 verde.",
   "execution_commit": "12ef03ec37ae677d7c0f5469f2f170f15056847d",
   "full_campaign": "PASS",
   "fuseki_preamble_recheck_20261121": {
@@ -1695,7 +1701,7 @@
     "result": "TAG_OK",
     "section_present": true
   },
-  "head_sha": "a9fdaf02017b3a6434ae6cf954925ebbf36edf3e",
+  "head_sha": "daae9813702aff3497cf9b2d767fb79f12c5294b",
   "head_sha_role": "LOCAL_IMPLEMENTATION_CHECKPOINT",
   "historical_assumptions_before_rem0066_ammissione_scan_20261205": [
     "La fase A resta valida: contratto e matrice al commit 66c14f60e440f287a88c5e01a0ab30259e303a26, checkpoint 76ba26712f10267c29664eadb58c9aaf959e161a.",
@@ -15305,7 +15311,7 @@
   "historical_worktree_before_terminal_blocked_confirm_20261204": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-rem0066-plan-allowlist-shelved-20261204",
   "historical_worktree_before_terminal_blocked_confirm_20261206": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-rem0066-c1-scan-projection-shelved-20261206",
   "implementation_worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0060-cycle1-activation-20261210",
-  "independent_verification": "PENDING_EXTERNAL_LOOP",
+  "independent_verification": "GO_FOR_EVIDENCE_SEAL",
   "inotify_campaign": {
     "campaign": "3ae284727c98-1794931254",
     "duration_seconds": 498.974,
@@ -15903,8 +15909,8 @@
       "status": "PASS"
     }
   ],
-  "next_action": "Trattare il verdetto di OCOR-DEV-REM-0060-a9fdaf02017b-1 sull\u2019HEAD a9fdaf02017b3a6434ae6cf954925ebbf36edf3e. Con GO, sigillare, attendere i tredici check obbligatori sull\u2019HEAD esatto, integrare e sincronizzare lo stato. Con NO_GO, applicare il limite di OCOR-DEV-REM-0060-ITERATION-LIMIT (2026-12-10).",
-  "next_executable_action": "Trattare il verdetto di OCOR-DEV-REM-0060-a9fdaf02017b-1 sull\u2019HEAD a9fdaf02017b3a6434ae6cf954925ebbf36edf3e. Con GO, sigillare, attendere i tredici check obbligatori sull\u2019HEAD esatto, integrare e sincronizzare lo stato. Con NO_GO, applicare il limite di OCOR-DEV-REM-0060-ITERATION-LIMIT (2026-12-10).",
+  "next_action": "Riprendere OCOR-DEV-REM-0063 secondo REM-0063-AMMISSIONE-PARTI (2026-12-10), dal worktree .ocor/worktrees/rem0063-ci-part-wall-a1 e dall\u2019HEAD 60509de132db03f1302466b3322d57e4e9d0f520 su governed/ocor-dev-rem-0063-ci-part-wall. Verificare il checkpoint, ammettere i quattro percorsi, assestare il piano e allineare a origin/main. La PR #722 resta aperta sull\u2019HEAD fallito finch\u00e9 il gate del nuovo candidato non \u00e8 verde.",
+  "next_executable_action": "Riprendere OCOR-DEV-REM-0063 secondo REM-0063-AMMISSIONE-PARTI (2026-12-10), dal worktree .ocor/worktrees/rem0063-ci-part-wall-a1 e dall\u2019HEAD 60509de132db03f1302466b3322d57e4e9d0f520 su governed/ocor-dev-rem-0063-ci-part-wall. Verificare il checkpoint, ammettere i quattro percorsi, assestare il piano e allineare a origin/main. La PR #722 resta aperta sull\u2019HEAD fallito finch\u00e9 il gate del nuovo candidato non \u00e8 verde.",
   "next_task": "OCOR-DEV-REM-0060",
   "phase": "AWAITING_INDEPENDENT_VERIFICATION",
   "po_decisions_pending": [],
@@ -16232,6 +16238,180 @@
   "raw_evidence_location_rem0068_assigned_cycle1": "/home/luca/.ocor-codex/rem-0068-ciclo1",
   "raw_evidence_location_rem0068_assigned_cycle2": "/home/luca/.ocor-codex/rem-0068-ciclo2",
   "raw_evidence_location_rem0068_assigned_cycle2_iteration2": "/home/luca/.ocor-codex/rem-0068-ciclo2/iter2",
+  "rem0060_integration": {
+    "advisory_findings": [
+      {
+        "blocking": false,
+        "disposition": "Open advisory: six nested objects reachable only through conditional branches lack additional-property mutation coverage. The verifier killed all 141 conditional and alternative mutations and distinguished this residual from the archived branch-coverage finding.",
+        "id": "VF-001",
+        "severity": "medium"
+      },
+      {
+        "blocking": false,
+        "disposition": "Open advisory: historical workstation-only tool citations and output digests are retained as historical references. The 71 B2 artefacts supporting qualification were present, content-addressed and within the approved size limit.",
+        "id": "VF-002",
+        "severity": "medium"
+      },
+      {
+        "blocking": false,
+        "disposition": "Open advisory for NORMATIVE-CONFORMANCE-LEGACY-RETIREMENT: the Qdrant fixture imports the spike harness transitively for provisioning. Maintained components produce the mission-thread outcomes.",
+        "id": "VF-003",
+        "severity": "low"
+      },
+      {
+        "blocking": false,
+        "disposition": "The current iteration statement is recorded at sealing and the earlier statement is retained as history. This finding is separate from the archived register-field finding.",
+        "id": "VF-004",
+        "severity": "low"
+      }
+    ],
+    "ci": {
+      "head_sha": "daae9813702aff3497cf9b2d767fb79f12c5294b",
+      "merge_commit": "43c92285caf5a1f298cce4a91606debab2c9216b",
+      "merged_at": "2026-12-10T21:43:15Z",
+      "pr": 933,
+      "required_checks": [
+        "backend-compatibility-not-ba-evidence",
+        "contract",
+        "delivery-activation",
+        "evidence",
+        "fgm-contract-readiness-not-runtime-evidence",
+        "integration-postgresql",
+        "mandatory-gates",
+        "rccad-methodology",
+        "supply-chain",
+        "tooling-policy",
+        "type-and-lint-gate",
+        "unit",
+        "validation-closure"
+      ],
+      "result": "13/13 success",
+      "run_ids": [
+        48646632167,
+        48646632192,
+        48646632197,
+        48646632210,
+        48646632251,
+        48646632348
+      ]
+    },
+    "deferred_followup_registration": {
+      "blocked_tasks": [],
+      "evidence": {
+        "branch": "governed/decision-request-percorso-g6-registrazione-governata",
+        "commit": "caf8e341530ce8e8b87c20692dbf752a69461db9",
+        "path": "reports/development/decision_requests/PERCORSO-G6-REGISTRAZIONE-GOVERNATA.md",
+        "sha256": "12ef9bc00812aa979612aa784530759f08dacf625360afc73348e5292198d369"
+      },
+      "request": "PERCORSO-G6-REGISTRAZIONE-GOVERNATA"
+    },
+    "document_harness": "14 PASS, 2 INFO",
+    "estimate_iterations": 3,
+    "evidence_inputs": {
+      "current_tasks": 75,
+      "drift_checked": 729,
+      "drift_findings": 0
+    },
+    "implementation_providers": [
+      "Anthropic",
+      "OpenAI",
+      "xAI"
+    ],
+    "independence_exception": "ROTAZIONE-REM-0060 (2026-12-10), point 4",
+    "iteration": 16,
+    "iteration_limit": "REM-0060-FINO-ALL-INTEGRAZIONE (2026-12-10)",
+    "metadata_merge": {
+      "commit": "97d5242ee75d1d2feec973984fbae4c12f1dcfb7",
+      "diff_against_qualified_head": [
+        "reports/development/EXECUTION_STATE.json",
+        "reports/development/ITERATION_LOG.md",
+        "reports/development/MODEL_HANDOFF.json"
+      ],
+      "execution_tree_command": "git ls-tree -r -z <commit>; exclude the three state paths by exact name and SHA-256 the remaining NUL-terminated entries",
+      "execution_tree_sha256": "2abb8f287e10c5afa12c5535534052803466abb2e1df1f273d03d2140bf16ae4",
+      "origin_main": "e7c917e11beefca06475a85935fdd46faafb6040",
+      "qualified_head": "a9fdaf02017b3a6434ae6cf954925ebbf36edf3e"
+    },
+    "normative_digests": "8/8 PASS",
+    "plan_unit": "NCP-U12",
+    "pre_push_gate": {
+      "additional_checks": 5,
+      "base": "e7c917e11beefca06475a85935fdd46faafb6040",
+      "failed": 0,
+      "head": "daae9813702aff3497cf9b2d767fb79f12c5294b",
+      "sha256": "66793b3fd028100db107be59f0f64274686ff761c2f709fbb573a65d64d9b7fb",
+      "status": "PASS",
+      "steps": 34
+    },
+    "qualified_head": "a9fdaf02017b3a6434ae6cf954925ebbf36edf3e",
+    "repair_cycle": 1,
+    "resolved_register_entries": [
+      "NCR-TESTS-001",
+      "NCR-TESTS-002",
+      "NCR-TESTS-003",
+      "NCR-TESTS-004",
+      "NCR-TESTS-005"
+    ],
+    "seal_hashes": {
+      "reports/assurance/OCOR-DEV-REM-0060-RCCAD/OCOR-DEV-REM-0060.json": "6a4fdf100324097fe43e4329a02084b4345b12ccdaeec5b09056e0619b20c05a",
+      "reports/evidence/G3/MANIFEST.json": "ccfe4e1f90cdd544999f7e90d36cebb8018091c86658ea2ade6b897ea3461e46",
+      "reports/evidence/G3/OCOR-DEV-0031.requalified-rem0060.json": "2ca6722551dee30d7db61c4aba0d3ce214271637ad30e50ce6e16e7e4000e8e1",
+      "reports/evidence/G3/OCOR-DEV-0031.requalified-rem0060.log": "84be9b4f10b7fcc4a774530db28e8f360ef9bb21c258f8ec3150ddd3ce869f27",
+      "reports/evidence/G3/OCOR-DEV-0031.requalified-rem0060.trace": "263c8e25cf39cee10c570a5eb8797d81a5e3e0f54640e8e2159fe6dd0321c878"
+    },
+    "seal_head": "daae9813702aff3497cf9b2d767fb79f12c5294b",
+    "seal_implementer": {
+      "agent": "Codex",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "model": "NOT_EXPOSED_BY_RUNTIME",
+      "provider": "OpenAI",
+      "role": "Reserve implementer, integration iteration 16"
+    },
+    "status": "RESOLVED_VERIFIED_SEALED_MERGED",
+    "unit": "OCOR-DEV-REM-0060",
+    "verdict_sha256": "aa4d79726e7037176ae7a04d650eafffba16f06d46dc80ee44ac1fccf13e805f",
+    "verdict_status": "GO_FOR_EVIDENCE_SEAL",
+    "verification_request": "OCOR-DEV-REM-0060-a9fdaf02017b-1",
+    "verified_campaigns": {
+      "distinct_check": {
+        "duration_seconds": 69.8,
+        "errors": 0,
+        "failed": 0,
+        "passed": 752,
+        "skipped": 0
+      },
+      "full_campaign": {
+        "duration_seconds": 1814.072,
+        "errors": 0,
+        "failed": 0,
+        "junit_union_exact": true,
+        "lanes": 4,
+        "passed": 6566,
+        "skipped": 0,
+        "teardown_residuals": 0
+      },
+      "mission_thread_regression": {
+        "execution_note": "The verifier repeated the trace on the verified HEAD. All 103 inputs matched the declared execution commit and the reduced trace had the same digest.",
+        "inputs": 103,
+        "passed": 5,
+        "trace_sha256": "263c8e25cf39cee10c570a5eb8797d81a5e3e0f54640e8e2159fe6dd0321c878"
+      },
+      "power_supply": {
+        "end_utc": "20:35:44Z",
+        "source": "ADP0 online=1 at both times; battery Full",
+        "start_utc": "20:05:30Z"
+      }
+    },
+    "verifier": {
+      "agent": "Claude Code",
+      "assigned_effort": "max",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "independence_limits": "Anthropic implemented iterations 1\u20137 using claude-opus-5-5. The Product Owner assigned Claude Sonnet 5.5 or Fable 5.2 in a separate verifier process. The verdict notes that assignment prose and the session header differ on effort; the runtime did not expose actual effort.",
+      "model": "claude-sonnet-5-5",
+      "process": "Independent loop invocation in a clean context on the exact candidate HEAD",
+      "provider": "Anthropic"
+    }
+  },
   "rem0060_iteration_13_state_sync_checks": {
     "commands": [
       {
@@ -28685,7 +28865,13 @@
   },
   "rollback_result": "Teardown verified empty for the session stack. Published commits remain available.",
   "schema_version": "1.0",
-  "seal_hashes": {},
+  "seal_hashes": {
+    "reports/assurance/OCOR-DEV-REM-0060-RCCAD/OCOR-DEV-REM-0060.json": "6a4fdf100324097fe43e4329a02084b4345b12ccdaeec5b09056e0619b20c05a",
+    "reports/evidence/G3/MANIFEST.json": "ccfe4e1f90cdd544999f7e90d36cebb8018091c86658ea2ade6b897ea3461e46",
+    "reports/evidence/G3/OCOR-DEV-0031.requalified-rem0060.json": "2ca6722551dee30d7db61c4aba0d3ce214271637ad30e50ce6e16e7e4000e8e1",
+    "reports/evidence/G3/OCOR-DEV-0031.requalified-rem0060.log": "84be9b4f10b7fcc4a774530db28e8f360ef9bb21c258f8ec3150ddd3ce869f27",
+    "reports/evidence/G3/OCOR-DEV-0031.requalified-rem0060.trace": "263c8e25cf39cee10c570a5eb8797d81a5e3e0f54640e8e2159fe6dd0321c878"
+  },
   "security_observability_notes": [
     "Chiusa l\u2019acquisizione Git del classificatore. Il sottoproblema 8 sul formato delle richieste \u00e8 eseguibile.",
     "Chiusa la CLI formato sul diff del sottoproblema 9. Il sottoproblema 10 sui tre workflow \u00e8 eseguibile."
@@ -33658,8 +33844,11 @@
     "validated_heads": 75,
     "workflow_steps_passed": 39
   },
-  "unresolved_blockers": [],
-  "updated_at": "2026-12-10T19:23:36Z",
+  "unresolved_blockers": [
+    "PERCORSO-G6-REGISTRAZIONE-GOVERNATA"
+  ],
+  "updated_at": "2026-12-10T21:44:38Z",
+  "verdict_sha256": "aa4d79726e7037176ae7a04d650eafffba16f06d46dc80ee44ac1fccf13e805f",
   "verify_request_id": "OCOR-DEV-REM-0060-a9fdaf02017b-1",
-  "worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0060-cycle1-activation-20261210"
+  "worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-rem0060-seal-20261210"
 }
