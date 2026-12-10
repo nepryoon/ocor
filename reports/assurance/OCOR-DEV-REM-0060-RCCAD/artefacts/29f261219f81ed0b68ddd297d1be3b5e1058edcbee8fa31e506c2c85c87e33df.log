@@ -1,0 +1,354 @@
+FFFF....F............F..FF......F.FFF...F...F.                           [100%]
+=================================== FAILURES ===================================
+_ test_json_conditional_sites_have_positive_witnesses_for_each_outcome[ADD#urn:ocor:schema:action-type-contract:1.1] _
+
+surface_id = 'ADD#urn:ocor:schema:action-type-contract:1.1'
+
+    @pytest.mark.parametrize("surface_id", JSON_IDS)
+    def test_json_conditional_sites_have_positive_witnesses_for_each_outcome(surface_id: str):
+        surface = _json_surfaces()[surface_id]
+        sites = _conditional_sites(_Synthesiser(surface), surface.node, surface.document, surface.uri)
+        missing = []
+        for site in sites:
+            if "if" not in site.schema:
+                continue
+            predicate = surface.sub(site.schema["if"], site.base)
+            outcomes = {predicate.is_valid(value) for value in _branch_values(surface_id, site)}
+            if outcomes != {True, False}:
+                missing.append((site.schema_path, sorted({True, False} - outcomes)))
+>       assert missing == [], f"missing conditional witnesses: {missing}"
+E       AssertionError: missing conditional witnesses: [(('allOf', 0), [True]), (('allOf', 1), [True]), (('allOf', 2), [True]), (('allOf', 3), [False]), (('allOf', 4), [True]), (('allOf', 5), [True]), (('allOf', 6), [True]), (('allOf', 7), [True]), (('allOf', 8), [False]), (('properties', 'canonical_commit_binding', 'allOf', 0), [False, True]), (('properties', 'retry', 'allOf', 0), [False])]
+E       assert [(('allOf', 0... [True]), ...] == []
+E         
+E         Left contains 11 more items, first extra item: (('allOf', 0), [True])
+E         Use -v to get more diff
+
+ocor-runtime/tests/schemas/test_contract_meta_corpus.py:460: AssertionError
+_ test_json_conditional_sites_have_positive_witnesses_for_each_outcome[ADD#urn:ocor:schema:canonical-ingestion-envelope:1.2] _
+
+surface_id = 'ADD#urn:ocor:schema:canonical-ingestion-envelope:1.2'
+
+    @pytest.mark.parametrize("surface_id", JSON_IDS)
+    def test_json_conditional_sites_have_positive_witnesses_for_each_outcome(surface_id: str):
+        surface = _json_surfaces()[surface_id]
+        sites = _conditional_sites(_Synthesiser(surface), surface.node, surface.document, surface.uri)
+        missing = []
+        for site in sites:
+            if "if" not in site.schema:
+                continue
+            predicate = surface.sub(site.schema["if"], site.base)
+            outcomes = {predicate.is_valid(value) for value in _branch_values(surface_id, site)}
+            if outcomes != {True, False}:
+                missing.append((site.schema_path, sorted({True, False} - outcomes)))
+>       assert missing == [], f"missing conditional witnesses: {missing}"
+E       AssertionError: missing conditional witnesses: [(('allOf', 0), [False]), (('allOf', 1), [True]), (('allOf', 2), [True]), (('allOf', 3), [True])]
+E       assert [(('allOf', 0..., 3), [True])] == []
+E         
+E         Left contains 4 more items, first extra item: (('allOf', 0), [False])
+E         Use -v to get more diff
+
+ocor-runtime/tests/schemas/test_contract_meta_corpus.py:460: AssertionError
+_ test_json_conditional_sites_have_positive_witnesses_for_each_outcome[ADD#urn:ocor:schema:event-subscription-contract:1.1] _
+
+surface_id = 'ADD#urn:ocor:schema:event-subscription-contract:1.1'
+
+    @pytest.mark.parametrize("surface_id", JSON_IDS)
+    def test_json_conditional_sites_have_positive_witnesses_for_each_outcome(surface_id: str):
+        surface = _json_surfaces()[surface_id]
+        sites = _conditional_sites(_Synthesiser(surface), surface.node, surface.document, surface.uri)
+        missing = []
+        for site in sites:
+            if "if" not in site.schema:
+                continue
+            predicate = surface.sub(site.schema["if"], site.base)
+            outcomes = {predicate.is_valid(value) for value in _branch_values(surface_id, site)}
+            if outcomes != {True, False}:
+                missing.append((site.schema_path, sorted({True, False} - outcomes)))
+>       assert missing == [], f"missing conditional witnesses: {missing}"
+E       AssertionError: missing conditional witnesses: [(('allOf', 0), [True]), (('allOf', 1), [False])]
+E       assert [(('allOf', 0... 1), [False])] == []
+E         
+E         Left contains 2 more items, first extra item: (('allOf', 0), [True])
+E         Use -v to get more diff
+
+ocor-runtime/tests/schemas/test_contract_meta_corpus.py:460: AssertionError
+_ test_json_conditional_sites_have_positive_witnesses_for_each_outcome[ADD#urn:ocor:schema:mcp-tool-contract:1.2] _
+
+surface_id = 'ADD#urn:ocor:schema:mcp-tool-contract:1.2'
+
+    @pytest.mark.parametrize("surface_id", JSON_IDS)
+    def test_json_conditional_sites_have_positive_witnesses_for_each_outcome(surface_id: str):
+        surface = _json_surfaces()[surface_id]
+        sites = _conditional_sites(_Synthesiser(surface), surface.node, surface.document, surface.uri)
+        missing = []
+        for site in sites:
+            if "if" not in site.schema:
+                continue
+            predicate = surface.sub(site.schema["if"], site.base)
+            outcomes = {predicate.is_valid(value) for value in _branch_values(surface_id, site)}
+            if outcomes != {True, False}:
+                missing.append((site.schema_path, sorted({True, False} - outcomes)))
+>       assert missing == [], f"missing conditional witnesses: {missing}"
+E       AssertionError: missing conditional witnesses: [(('allOf', 0), [True]), (('allOf', 1), [True]), (('allOf', 2), [True]), (('allOf', 3), [True]), (('allOf', 4), [True]), (('allOf', 5), [True]), (('allOf', 6), [True]), (('allOf', 7), [True]), (('allOf', 8), [True]), (('allOf', 9), [False]), (('properties', 'retry', 'allOf', 0), [False])]
+E       assert [(('allOf', 0... [True]), ...] == []
+E         
+E         Left contains 11 more items, first extra item: (('allOf', 0), [True])
+E         Use -v to get more diff
+
+ocor-runtime/tests/schemas/test_contract_meta_corpus.py:460: AssertionError
+_ test_json_conditional_sites_have_positive_witnesses_for_each_outcome[ocor-governed-memory.openapi.yaml#/components/schemas/MemoryAdmissionRequest] _
+
+surface_id = 'ocor-governed-memory.openapi.yaml#/components/schemas/MemoryAdmissionRequest'
+
+    @pytest.mark.parametrize("surface_id", JSON_IDS)
+    def test_json_conditional_sites_have_positive_witnesses_for_each_outcome(surface_id: str):
+        surface = _json_surfaces()[surface_id]
+        sites = _conditional_sites(_Synthesiser(surface), surface.node, surface.document, surface.uri)
+        missing = []
+        for site in sites:
+            if "if" not in site.schema:
+                continue
+            predicate = surface.sub(site.schema["if"], site.base)
+            outcomes = {predicate.is_valid(value) for value in _branch_values(surface_id, site)}
+            if outcomes != {True, False}:
+                missing.append((site.schema_path, sorted({True, False} - outcomes)))
+>       assert missing == [], f"missing conditional witnesses: {missing}"
+E       AssertionError: missing conditional witnesses: [(('allOf', 1, 'properties', 'candidate', 'allOf', 0), [False]), (('allOf', 1, 'properties', 'candidate', 'allOf', 1), [True]), (('allOf', 1, 'properties', 'candidate', 'allOf', 2), [True]), (('allOf', 1, 'properties', 'candidate', 'allOf', 3), [True]), (('allOf', 1, 'properties', 'candidate', 'allOf', 4), [True]), (('allOf', 1, 'properties', 'candidate', 'allOf', 5), [True]), (('allOf', 1, 'properties', 'candidate', 'allOf', 6), [True]), (('allOf', 1, 'properties', 'candidate', 'allOf', 7), [True]), (('allOf', 1, 'properties', 'candidate', 'allOf', 8), [True]), (('allOf', 1, 'properties', 'candidate', 'allOf', 9), [True])]
+E       assert [(('allOf', 1... [True]), ...] == []
+E         
+E         Left contains 10 more items, first extra item: (('allOf', 1, 'properties', 'candidate', 'allOf', 0), [False])
+E         Use -v to get more diff
+
+ocor-runtime/tests/schemas/test_contract_meta_corpus.py:460: AssertionError
+_ test_json_conditional_sites_have_positive_witnesses_for_each_outcome[ocor-named-query-gateway.openapi.yaml#/components/schemas/Consistency] _
+
+surface_id = 'ocor-named-query-gateway.openapi.yaml#/components/schemas/Consistency'
+
+    @pytest.mark.parametrize("surface_id", JSON_IDS)
+    def test_json_conditional_sites_have_positive_witnesses_for_each_outcome(surface_id: str):
+        surface = _json_surfaces()[surface_id]
+        sites = _conditional_sites(_Synthesiser(surface), surface.node, surface.document, surface.uri)
+        missing = []
+        for site in sites:
+            if "if" not in site.schema:
+                continue
+            predicate = surface.sub(site.schema["if"], site.base)
+            outcomes = {predicate.is_valid(value) for value in _branch_values(surface_id, site)}
+            if outcomes != {True, False}:
+                missing.append((site.schema_path, sorted({True, False} - outcomes)))
+>       assert missing == [], f"missing conditional witnesses: {missing}"
+E       AssertionError: missing conditional witnesses: [(('allOf', 0), [True])]
+E       assert [(('allOf', 0), [True])] == []
+E         
+E         Left contains one more item: (('allOf', 0), [True])
+E         Use -v to get more diff
+
+ocor-runtime/tests/schemas/test_contract_meta_corpus.py:460: AssertionError
+_ test_json_conditional_sites_have_positive_witnesses_for_each_outcome[ocor-named-query-gateway.openapi.yaml#/components/schemas/ExplainRequest] _
+
+surface_id = 'ocor-named-query-gateway.openapi.yaml#/components/schemas/ExplainRequest'
+
+    @pytest.mark.parametrize("surface_id", JSON_IDS)
+    def test_json_conditional_sites_have_positive_witnesses_for_each_outcome(surface_id: str):
+        surface = _json_surfaces()[surface_id]
+        sites = _conditional_sites(_Synthesiser(surface), surface.node, surface.document, surface.uri)
+        missing = []
+        for site in sites:
+            if "if" not in site.schema:
+                continue
+            predicate = surface.sub(site.schema["if"], site.base)
+            outcomes = {predicate.is_valid(value) for value in _branch_values(surface_id, site)}
+            if outcomes != {True, False}:
+                missing.append((site.schema_path, sorted({True, False} - outcomes)))
+>       assert missing == [], f"missing conditional witnesses: {missing}"
+E       AssertionError: missing conditional witnesses: [(('properties', 'context', 'properties', 'consistency', 'allOf', 0), [True])]
+E       assert [(('propertie..., 0), [True])] == []
+E         
+E         Left contains one more item: (('properties', 'context', 'properties', 'consistency', 'allOf', 0), [True])
+E         Use -v to get more diff
+
+ocor-runtime/tests/schemas/test_contract_meta_corpus.py:460: AssertionError
+_ test_json_conditional_sites_have_positive_witnesses_for_each_outcome[ocor-named-query-gateway.openapi.yaml#/components/schemas/GetObjectRequest] _
+
+surface_id = 'ocor-named-query-gateway.openapi.yaml#/components/schemas/GetObjectRequest'
+
+    @pytest.mark.parametrize("surface_id", JSON_IDS)
+    def test_json_conditional_sites_have_positive_witnesses_for_each_outcome(surface_id: str):
+        surface = _json_surfaces()[surface_id]
+        sites = _conditional_sites(_Synthesiser(surface), surface.node, surface.document, surface.uri)
+        missing = []
+        for site in sites:
+            if "if" not in site.schema:
+                continue
+            predicate = surface.sub(site.schema["if"], site.base)
+            outcomes = {predicate.is_valid(value) for value in _branch_values(surface_id, site)}
+            if outcomes != {True, False}:
+                missing.append((site.schema_path, sorted({True, False} - outcomes)))
+>       assert missing == [], f"missing conditional witnesses: {missing}"
+E       AssertionError: missing conditional witnesses: [(('properties', 'context', 'properties', 'consistency', 'allOf', 0), [True])]
+E       assert [(('propertie..., 0), [True])] == []
+E         
+E         Left contains one more item: (('properties', 'context', 'properties', 'consistency', 'allOf', 0), [True])
+E         Use -v to get more diff
+
+ocor-runtime/tests/schemas/test_contract_meta_corpus.py:460: AssertionError
+_ test_json_conditional_sites_have_positive_witnesses_for_each_outcome[ocor-named-query-gateway.openapi.yaml#/components/schemas/ObjectSetRequest] _
+
+surface_id = 'ocor-named-query-gateway.openapi.yaml#/components/schemas/ObjectSetRequest'
+
+    @pytest.mark.parametrize("surface_id", JSON_IDS)
+    def test_json_conditional_sites_have_positive_witnesses_for_each_outcome(surface_id: str):
+        surface = _json_surfaces()[surface_id]
+        sites = _conditional_sites(_Synthesiser(surface), surface.node, surface.document, surface.uri)
+        missing = []
+        for site in sites:
+            if "if" not in site.schema:
+                continue
+            predicate = surface.sub(site.schema["if"], site.base)
+            outcomes = {predicate.is_valid(value) for value in _branch_values(surface_id, site)}
+            if outcomes != {True, False}:
+                missing.append((site.schema_path, sorted({True, False} - outcomes)))
+>       assert missing == [], f"missing conditional witnesses: {missing}"
+E       AssertionError: missing conditional witnesses: [(('properties', 'context', 'properties', 'consistency', 'allOf', 0), [True])]
+E       assert [(('propertie..., 0), [True])] == []
+E         
+E         Left contains one more item: (('properties', 'context', 'properties', 'consistency', 'allOf', 0), [True])
+E         Use -v to get more diff
+
+ocor-runtime/tests/schemas/test_contract_meta_corpus.py:460: AssertionError
+_ test_json_conditional_sites_have_positive_witnesses_for_each_outcome[ocor-named-query-gateway.openapi.yaml#/components/schemas/Problem] _
+
+surface_id = 'ocor-named-query-gateway.openapi.yaml#/components/schemas/Problem'
+
+    @pytest.mark.parametrize("surface_id", JSON_IDS)
+    def test_json_conditional_sites_have_positive_witnesses_for_each_outcome(surface_id: str):
+        surface = _json_surfaces()[surface_id]
+        sites = _conditional_sites(_Synthesiser(surface), surface.node, surface.document, surface.uri)
+        missing = []
+        for site in sites:
+            if "if" not in site.schema:
+                continue
+            predicate = surface.sub(site.schema["if"], site.base)
+            outcomes = {predicate.is_valid(value) for value in _branch_values(surface_id, site)}
+            if outcomes != {True, False}:
+                missing.append((site.schema_path, sorted({True, False} - outcomes)))
+>       assert missing == [], f"missing conditional witnesses: {missing}"
+E       AssertionError: missing conditional witnesses: [(('allOf', 0), [True]), (('allOf', 1), [True])]
+E       assert [(('allOf', 0..., 1), [True])] == []
+E         
+E         Left contains 2 more items, first extra item: (('allOf', 0), [True])
+E         Use -v to get more diff
+
+ocor-runtime/tests/schemas/test_contract_meta_corpus.py:460: AssertionError
+_ test_json_conditional_sites_have_positive_witnesses_for_each_outcome[ocor-named-query-gateway.openapi.yaml#/components/schemas/ProvenanceRequest] _
+
+surface_id = 'ocor-named-query-gateway.openapi.yaml#/components/schemas/ProvenanceRequest'
+
+    @pytest.mark.parametrize("surface_id", JSON_IDS)
+    def test_json_conditional_sites_have_positive_witnesses_for_each_outcome(surface_id: str):
+        surface = _json_surfaces()[surface_id]
+        sites = _conditional_sites(_Synthesiser(surface), surface.node, surface.document, surface.uri)
+        missing = []
+        for site in sites:
+            if "if" not in site.schema:
+                continue
+            predicate = surface.sub(site.schema["if"], site.base)
+            outcomes = {predicate.is_valid(value) for value in _branch_values(surface_id, site)}
+            if outcomes != {True, False}:
+                missing.append((site.schema_path, sorted({True, False} - outcomes)))
+>       assert missing == [], f"missing conditional witnesses: {missing}"
+E       AssertionError: missing conditional witnesses: [(('properties', 'context', 'properties', 'consistency', 'allOf', 0), [True])]
+E       assert [(('propertie..., 0), [True])] == []
+E         
+E         Left contains one more item: (('properties', 'context', 'properties', 'consistency', 'allOf', 0), [True])
+E         Use -v to get more diff
+
+ocor-runtime/tests/schemas/test_contract_meta_corpus.py:460: AssertionError
+_ test_json_conditional_sites_have_positive_witnesses_for_each_outcome[ocor-named-query-gateway.openapi.yaml#/components/schemas/QueryContext] _
+
+surface_id = 'ocor-named-query-gateway.openapi.yaml#/components/schemas/QueryContext'
+
+    @pytest.mark.parametrize("surface_id", JSON_IDS)
+    def test_json_conditional_sites_have_positive_witnesses_for_each_outcome(surface_id: str):
+        surface = _json_surfaces()[surface_id]
+        sites = _conditional_sites(_Synthesiser(surface), surface.node, surface.document, surface.uri)
+        missing = []
+        for site in sites:
+            if "if" not in site.schema:
+                continue
+            predicate = surface.sub(site.schema["if"], site.base)
+            outcomes = {predicate.is_valid(value) for value in _branch_values(surface_id, site)}
+            if outcomes != {True, False}:
+                missing.append((site.schema_path, sorted({True, False} - outcomes)))
+>       assert missing == [], f"missing conditional witnesses: {missing}"
+E       AssertionError: missing conditional witnesses: [(('properties', 'consistency', 'allOf', 0), [True])]
+E       assert [(('propertie..., 0), [True])] == []
+E         
+E         Left contains one more item: (('properties', 'consistency', 'allOf', 0), [True])
+E         Use -v to get more diff
+
+ocor-runtime/tests/schemas/test_contract_meta_corpus.py:460: AssertionError
+_ test_json_conditional_sites_have_positive_witnesses_for_each_outcome[ocor-named-query-gateway.openapi.yaml#/components/schemas/SearchRequest] _
+
+surface_id = 'ocor-named-query-gateway.openapi.yaml#/components/schemas/SearchRequest'
+
+    @pytest.mark.parametrize("surface_id", JSON_IDS)
+    def test_json_conditional_sites_have_positive_witnesses_for_each_outcome(surface_id: str):
+        surface = _json_surfaces()[surface_id]
+        sites = _conditional_sites(_Synthesiser(surface), surface.node, surface.document, surface.uri)
+        missing = []
+        for site in sites:
+            if "if" not in site.schema:
+                continue
+            predicate = surface.sub(site.schema["if"], site.base)
+            outcomes = {predicate.is_valid(value) for value in _branch_values(surface_id, site)}
+            if outcomes != {True, False}:
+                missing.append((site.schema_path, sorted({True, False} - outcomes)))
+>       assert missing == [], f"missing conditional witnesses: {missing}"
+E       AssertionError: missing conditional witnesses: [(('properties', 'context', 'properties', 'consistency', 'allOf', 0), [True])]
+E       assert [(('propertie..., 0), [True])] == []
+E         
+E         Left contains one more item: (('properties', 'context', 'properties', 'consistency', 'allOf', 0), [True])
+E         Use -v to get more diff
+
+ocor-runtime/tests/schemas/test_contract_meta_corpus.py:460: AssertionError
+_ test_json_conditional_sites_have_positive_witnesses_for_each_outcome[ocor-named-query-gateway.openapi.yaml#/components/schemas/TraverseRequest] _
+
+surface_id = 'ocor-named-query-gateway.openapi.yaml#/components/schemas/TraverseRequest'
+
+    @pytest.mark.parametrize("surface_id", JSON_IDS)
+    def test_json_conditional_sites_have_positive_witnesses_for_each_outcome(surface_id: str):
+        surface = _json_surfaces()[surface_id]
+        sites = _conditional_sites(_Synthesiser(surface), surface.node, surface.document, surface.uri)
+        missing = []
+        for site in sites:
+            if "if" not in site.schema:
+                continue
+            predicate = surface.sub(site.schema["if"], site.base)
+            outcomes = {predicate.is_valid(value) for value in _branch_values(surface_id, site)}
+            if outcomes != {True, False}:
+                missing.append((site.schema_path, sorted({True, False} - outcomes)))
+>       assert missing == [], f"missing conditional witnesses: {missing}"
+E       AssertionError: missing conditional witnesses: [(('properties', 'context', 'properties', 'consistency', 'allOf', 0), [True])]
+E       assert [(('propertie..., 0), [True])] == []
+E         
+E         Left contains one more item: (('properties', 'context', 'properties', 'consistency', 'allOf', 0), [True])
+E         Use -v to get more diff
+
+ocor-runtime/tests/schemas/test_contract_meta_corpus.py:460: AssertionError
+=========================== short test summary info ============================
+FAILED ocor-runtime/tests/schemas/test_contract_meta_corpus.py::test_json_conditional_sites_have_positive_witnesses_for_each_outcome[ADD#urn:ocor:schema:action-type-contract:1.1]
+FAILED ocor-runtime/tests/schemas/test_contract_meta_corpus.py::test_json_conditional_sites_have_positive_witnesses_for_each_outcome[ADD#urn:ocor:schema:canonical-ingestion-envelope:1.2]
+FAILED ocor-runtime/tests/schemas/test_contract_meta_corpus.py::test_json_conditional_sites_have_positive_witnesses_for_each_outcome[ADD#urn:ocor:schema:event-subscription-contract:1.1]
+FAILED ocor-runtime/tests/schemas/test_contract_meta_corpus.py::test_json_conditional_sites_have_positive_witnesses_for_each_outcome[ADD#urn:ocor:schema:mcp-tool-contract:1.2]
+FAILED ocor-runtime/tests/schemas/test_contract_meta_corpus.py::test_json_conditional_sites_have_positive_witnesses_for_each_outcome[ocor-governed-memory.openapi.yaml#/components/schemas/MemoryAdmissionRequest]
+FAILED ocor-runtime/tests/schemas/test_contract_meta_corpus.py::test_json_conditional_sites_have_positive_witnesses_for_each_outcome[ocor-named-query-gateway.openapi.yaml#/components/schemas/Consistency]
+FAILED ocor-runtime/tests/schemas/test_contract_meta_corpus.py::test_json_conditional_sites_have_positive_witnesses_for_each_outcome[ocor-named-query-gateway.openapi.yaml#/components/schemas/ExplainRequest]
+FAILED ocor-runtime/tests/schemas/test_contract_meta_corpus.py::test_json_conditional_sites_have_positive_witnesses_for_each_outcome[ocor-named-query-gateway.openapi.yaml#/components/schemas/GetObjectRequest]
+FAILED ocor-runtime/tests/schemas/test_contract_meta_corpus.py::test_json_conditional_sites_have_positive_witnesses_for_each_outcome[ocor-named-query-gateway.openapi.yaml#/components/schemas/ObjectSetRequest]
+FAILED ocor-runtime/tests/schemas/test_contract_meta_corpus.py::test_json_conditional_sites_have_positive_witnesses_for_each_outcome[ocor-named-query-gateway.openapi.yaml#/components/schemas/Problem]
+FAILED ocor-runtime/tests/schemas/test_contract_meta_corpus.py::test_json_conditional_sites_have_positive_witnesses_for_each_outcome[ocor-named-query-gateway.openapi.yaml#/components/schemas/ProvenanceRequest]
+FAILED ocor-runtime/tests/schemas/test_contract_meta_corpus.py::test_json_conditional_sites_have_positive_witnesses_for_each_outcome[ocor-named-query-gateway.openapi.yaml#/components/schemas/QueryContext]
+FAILED ocor-runtime/tests/schemas/test_contract_meta_corpus.py::test_json_conditional_sites_have_positive_witnesses_for_each_outcome[ocor-named-query-gateway.openapi.yaml#/components/schemas/SearchRequest]
+FAILED ocor-runtime/tests/schemas/test_contract_meta_corpus.py::test_json_conditional_sites_have_positive_witnesses_for_each_outcome[ocor-named-query-gateway.openapi.yaml#/components/schemas/TraverseRequest]
+14 failed, 32 passed in 0.25s
