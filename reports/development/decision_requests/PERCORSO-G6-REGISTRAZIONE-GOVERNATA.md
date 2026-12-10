@@ -1,6 +1,6 @@
 # PERCORSO-G6-REGISTRAZIONE-GOVERNATA
 
-Status `OPEN_PO_NORMATIVE_DECISION_REQUIRED`.
+Status `DECIDED_BY_PO`.
 
 Implementatore di questa pubblicazione: Codex, modello non esposto dal runtime, OpenAI.
 
@@ -26,3 +26,12 @@ Opzione 1. Mantiene i riferimenti e i dati che ne dipendono nello stesso merge e
 ## Impatto
 
 La questione blocca la registrazione formale delle due decisioni. Contratti approvati, backlog, piano di tracciabilità, record sigillati, classificatore, soglie e condizioni delle campagne restano come stabiliti. Non si apre una campagna G6 a seguito di questa richiesta. Il lavoro già autorizzato di `OCOR-DEV-REM-0063` e `OCOR-DEV-REM-0070` prosegue. Claim invariati.
+
+## Disposition
+
+Decisione del PO, presa di persona il 2026-12-10 (`DECISIONI-AL-PO (2026-11-16)`). Il PO risolve la decision request `PERCORSO-G6-REGISTRAZIONE-GOVERNATA` (branch `governed/decision-request-percorso-g6-registrazione-governata`, commit `caf8e341530ce8e8b87c20692dbf752a69461db9`, file `reports/development/decision_requests/PERCORSO-G6-REGISTRAZIONE-GOVERNATA.md`, sha256 `12ef9bc00812aa979612aa784530759f08dacf625360afc73348e5292198d369`) adottando l'**opzione 1**.
+
+1. Applica le opzioni scelte esattamente come descritte nel file indicato, a quel commit. Se il file che leggi a quel commit non ha quello sha256, non applicarle e apri una decision request.
+2. Se l'attuazione richiede di andare oltre quanto le opzioni scelte descrivono esplicitamente, fermati e apri una decision request.
+3. Registra la disposition nel file della decision request, nel registro `blockers` di `EXECUTION_STATE.json` (`po_decision` uguale a questa decisione, con la nota «decisa dal PO di persona») e nell'`ITERATION_LOG.md`, come per le altre decisioni del PO.
+4. Le altre decisioni e regole vigenti restano invariate, salvo quanto le opzioni scelte cambiano esplicitamente.
