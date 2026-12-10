@@ -2403,5 +2403,43 @@
       "One historical implementer identity still carries an effort key. The iteration-11 Grok identity does not. The errors list recorded at 60eb8bfe is unchanged."
     ],
     "script_sha256": "fa17106063c170651cfe60201342097dbe47fcd69922129de962c3cdb3c498ff"
+  },
+  "execution_commit_input_check": {
+    "checked_at_head": "b14e88a417c0c8a285054f980db0abdf6a48ea23",
+    "note": "Captured before this registration commit. The historical binding under exceptional_cycle_activation remains the check against 2ec49a9204de4ec51c55957722d19c3edab11869. A later re-run changes only the head field of the checker stdout. Inputs are unchanged from each declared execution commit through this head.",
+    "records": [
+      {
+        "checked_inputs": 21,
+        "command": [
+          "ocor-runtime/.venv/bin/python",
+          "scripts/check_execution_commit_inputs.py",
+          "--execution-commit",
+          "a5fe3ce28eea6eb540e572a67795608ed94ef164",
+          "--record",
+          "reports/assurance/OCOR-DEV-REM-0060-RCCAD/OCOR-DEV-REM-0060.json"
+        ],
+        "execution_commit": "a5fe3ce28eea6eb540e572a67795608ed94ef164",
+        "exit_code": 0,
+        "record": "reports/assurance/OCOR-DEV-REM-0060-RCCAD/OCOR-DEV-REM-0060.json",
+        "status": "PASS",
+        "stdout_sha256": "97a3cd398017fbd05fb2d52ce8fc8130153ed6ea861573e7b2fbfff96f6bfd55"
+      },
+      {
+        "checked_inputs": 1,
+        "command": [
+          "ocor-runtime/.venv/bin/python",
+          "scripts/check_execution_commit_inputs.py",
+          "--execution-commit",
+          "60eb8bfe2198f850b1275b3c41c375d99127dbce",
+          "--record",
+          "reports/evidence/G3/OCOR-DEV-0031.requalified-rem0060.json"
+        ],
+        "execution_commit": "60eb8bfe2198f850b1275b3c41c375d99127dbce",
+        "exit_code": 0,
+        "record": "reports/evidence/G3/OCOR-DEV-0031.requalified-rem0060.json",
+        "status": "PASS",
+        "stdout_sha256": "9d7df8b958739dc5919cede929f28e9c7e8f56345e89830b191983a639117c68"
+      }
+    ]
   }
 }
