@@ -1208,6 +1208,12 @@ def _envelope(value: Any) -> Any:
 _UNSET: Any = object()
 
 
+def _payload_digest(payload: dict[str, Any]) -> str:
+    from ocor_runtime.c5.envelope import payload_digest
+
+    return payload_digest(payload)
+
+
 def _delivered(payload: Any = _UNSET, digest: Any = _UNSET, *, integrity: Any = _UNSET, envelope: Any = _UNSET) -> Any:
     from ocor_runtime.c5.envelope import payload_digest
     from ocor_runtime.c5.subscription import DeliveredEvent
@@ -1233,6 +1239,7 @@ MALFORMED_C5_ANSWERS = [
     pytest.param(lambda: (_delivered(envelope={"payload": {"phase": "before-restart"}}),), "envelope", id="mapping-envelope"),
     pytest.param(lambda: (_delivered(envelope=_envelope(None)),), "envelope", id="envelope-of-none"),
     pytest.param(lambda: (_delivered(envelope=_envelope({"integrity": {"payload_digest": GOOD_DIGEST}})),), "payload", id="no-payload"),
+    pytest.param(lambda: (_delivered({}, digest=_payload_digest({})),), "non-empty mapping", id="empty-payload"),
     pytest.param(lambda: (_delivered([("phase", "before-restart")]),), "payload", id="payload-pairs"),
     pytest.param(lambda: (_delivered({1: "before-restart"}),), "payload", id="non-string-key"),
     pytest.param(lambda: (_delivered({"phase": float("nan")}),), "payload", id="nan-value"),
