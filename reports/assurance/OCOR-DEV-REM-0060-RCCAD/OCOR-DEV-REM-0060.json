@@ -1845,13 +1845,7 @@
     {
       "measurement_scope": "Historical result from the published candidate. New execution and trace for the current candidate are pending.",
       "record": "reports/evidence/G3/OCOR-DEV-0031.requalified-rem0060.json",
-      "result": {
-        "failed": 0,
-        "not_executed": 0,
-        "passed": 5,
-        "skipped": 0,
-        "xfailed": 0
-      },
+      "result": "PASS_TARGETED_REGRESSION_ONLY",
       "supersedes": "OCOR-DEV-0031-requalified-rem0053-90028ba369a5",
       "task_id": "OCOR-DEV-0031"
     }
@@ -1977,7 +1971,30 @@
       "VF-005": "The legacy guard now has positive and negative witnesses for imports, signature citations, aliases and calls. L1–L4 are killed.",
       "VF-006": "The REM-0060 test-module docstring now distinguishes PostgreSQL and Kafka live cases; the allowlist comment and record status will be aligned with the final deposit."
     },
+    "b2_inventory": {
+      "decisions": [
+        "EVIDENCE-INPUTS-AND-RETENTION (2026-12-02), B2",
+        "EVIDENCE-INPUTS-B2-SIZE-CEILING (2026-12-02)"
+      ],
+      "maximum_bytes_per_artifact": 2097152,
+      "pending_after_qualification": [
+        "qualifying four-lane campaign result",
+        "distinct campaign result",
+        "qualifying quick-gate output cited by the unit"
+      ],
+      "retained_regression_paths": [
+        "reports/evidence/G3/OCOR-DEV-0031.requalified-rem0060.log",
+        "reports/evidence/G3/OCOR-DEV-0031.requalified-rem0060.trace"
+      ],
+      "rule": "Copy each cited proof byte-for-byte, check size and SHA-256, add only exact content-addressed paths beneath reports/assurance/OCOR-DEV-REM-0060-RCCAD/artefacts/. The earlier qualification remains historical."
+    },
     "code_head": "5a1f8c295a6890a088980015eee2a631ada7f928",
+    "iteration_limit_disposition": {
+      "decision": "OCOR-DEV-REM-0060-ITERATION-LIMIT (2026-12-10)",
+      "disposition_commit": "1db233108be22273fe71778b7667742f421c7a48",
+      "iteration_limit": 16,
+      "option": 1
+    },
     "json_branch_checks": {
       "alternative_pairs": 28,
       "alternatives": 53,
@@ -2022,6 +2039,151 @@
       "repeated": "GO_FOR_EVIDENCE_SEAL"
     },
     "prior_request": "OCOR-DEV-REM-0060-26ef5c9f8818-0",
+    "regression_0031": {
+      "input_measurement": {
+        "bootstrap": "scripts/bootstrap_ci_environment.py --execute --timeout 600 from a clean shell, exporting the two versioned CI service variables for pytest.",
+        "command": "strace -f -y -qq -s 0 -e trace=open,openat,openat2,stat,lstat,newfstatat,statx,getdents,getdents64,execve,execveat,chdir,fchdir -o \"$TRACE\" \"$PYTHON\" -m pytest -p no:cacheprovider -q -rfEs --tb=short --junitxml=\"$JUNIT\" ocor-runtime/tests/mission_thread/test_first_governed_slice.py",
+        "decision": "EVIDENCE-INPUTS-AND-RETENTION (2026-12-02), A1",
+        "execution_commit": "df57e2bc9a4f13ac55075a5a9754f79c589c195c",
+        "exit_code": 0,
+        "operation_counts": {
+          "EXEC": 0,
+          "LIST": 27,
+          "OPEN": 96,
+          "STAT": 100
+        },
+        "reduction": [
+          "Follow child processes. Suppress exec argument strings using -s 0 and retain filenames.",
+          "Reassemble split syscalls by PID and syscall. Retain successful results and resolve relative paths using the annotated directory descriptor or working directory.",
+          "Retain tracked regular files for OPEN, STAT and EXEC and directories containing tracked paths for LIST. Ignore output files, bytecode, credentials and other untracked files.",
+          "Deduplicate (operation, repository-relative path) pairs and sort lexicographically. Hash files named by OPEN, STAT and EXEC at the execution commit."
+        ],
+        "static_absent_from_dynamic": [
+          "ocor-runtime/src/ocor_runtime/memory/promotion.py"
+        ],
+        "static_difference": "ocor-runtime/tests/tasks/c6_action_fixture.py:455 is an import local to the promotion helper. The mission test does not call that helper.",
+        "static_import_files": [
+          "ocor-runtime/src/ocor_runtime/__init__.py",
+          "ocor-runtime/src/ocor_runtime/audit/__init__.py",
+          "ocor-runtime/src/ocor_runtime/audit/adapters/__init__.py",
+          "ocor-runtime/src/ocor_runtime/audit/adapters/postgres.py",
+          "ocor-runtime/src/ocor_runtime/c1/codegen.py",
+          "ocor-runtime/src/ocor_runtime/c1/conformance.py",
+          "ocor-runtime/src/ocor_runtime/c1/ir.py",
+          "ocor-runtime/src/ocor_runtime/c1/oac.py",
+          "ocor-runtime/src/ocor_runtime/c1/ports.py",
+          "ocor-runtime/src/ocor_runtime/c1/signing.py",
+          "ocor-runtime/src/ocor_runtime/c1_compiler.py",
+          "ocor-runtime/src/ocor_runtime/c2/gateway.py",
+          "ocor-runtime/src/ocor_runtime/c2/planner.py",
+          "ocor-runtime/src/ocor_runtime/c2/ports.py",
+          "ocor-runtime/src/ocor_runtime/c2/problem.py",
+          "ocor-runtime/src/ocor_runtime/c2_identity.py",
+          "ocor-runtime/src/ocor_runtime/c3/adapters/__init__.py",
+          "ocor-runtime/src/ocor_runtime/c3/adapters/postgres.py",
+          "ocor-runtime/src/ocor_runtime/c3/adapters/terminusdb.py",
+          "ocor-runtime/src/ocor_runtime/c3/admission.py",
+          "ocor-runtime/src/ocor_runtime/c3/events.py",
+          "ocor-runtime/src/ocor_runtime/c3/ports.py",
+          "ocor-runtime/src/ocor_runtime/c3/service.py",
+          "ocor-runtime/src/ocor_runtime/c3/terminusdb_service.py",
+          "ocor-runtime/src/ocor_runtime/c3_store.py",
+          "ocor-runtime/src/ocor_runtime/c4/adapters/__init__.py",
+          "ocor-runtime/src/ocor_runtime/c4/adapters/postgres.py",
+          "ocor-runtime/src/ocor_runtime/c4/drift.py",
+          "ocor-runtime/src/ocor_runtime/c4/jena_adapter.py",
+          "ocor-runtime/src/ocor_runtime/c4/marking.py",
+          "ocor-runtime/src/ocor_runtime/c4/marking_resolution.py",
+          "ocor-runtime/src/ocor_runtime/c4/shacl.py",
+          "ocor-runtime/src/ocor_runtime/c4/typedb_adapter.py",
+          "ocor-runtime/src/ocor_runtime/c4/watermark.py",
+          "ocor-runtime/src/ocor_runtime/c4_marking.py",
+          "ocor-runtime/src/ocor_runtime/c5/adapters/__init__.py",
+          "ocor-runtime/src/ocor_runtime/c5/adapters/kafka.py",
+          "ocor-runtime/src/ocor_runtime/c5/adapters/postgres.py",
+          "ocor-runtime/src/ocor_runtime/c5/backbone.py",
+          "ocor-runtime/src/ocor_runtime/c5/envelope.py",
+          "ocor-runtime/src/ocor_runtime/c5/operations.py",
+          "ocor-runtime/src/ocor_runtime/c5/policy.py",
+          "ocor-runtime/src/ocor_runtime/c5/replay.py",
+          "ocor-runtime/src/ocor_runtime/c5/retry.py",
+          "ocor-runtime/src/ocor_runtime/c5/schema.py",
+          "ocor-runtime/src/ocor_runtime/c5/subscription.py",
+          "ocor-runtime/src/ocor_runtime/c5_actions.py",
+          "ocor-runtime/src/ocor_runtime/c6/contract.py",
+          "ocor-runtime/src/ocor_runtime/c6/dispatch.py",
+          "ocor-runtime/src/ocor_runtime/c6/engine.py",
+          "ocor-runtime/src/ocor_runtime/c6/fsm.py",
+          "ocor-runtime/src/ocor_runtime/c6/human_gate.py",
+          "ocor-runtime/src/ocor_runtime/c6/records.py",
+          "ocor-runtime/src/ocor_runtime/c6/safety.py",
+          "ocor-runtime/src/ocor_runtime/c6_capabilities.py",
+          "ocor-runtime/src/ocor_runtime/c7/adapters/__init__.py",
+          "ocor-runtime/src/ocor_runtime/c7/adapters/dowhy_engine.py",
+          "ocor-runtime/src/ocor_runtime/c7/runtime.py",
+          "ocor-runtime/src/ocor_runtime/c7_emission.py",
+          "ocor-runtime/src/ocor_runtime/c8/adapters/__init__.py",
+          "ocor-runtime/src/ocor_runtime/c8/adapters/postgres_ledger.py",
+          "ocor-runtime/src/ocor_runtime/c8/orchestrator.py",
+          "ocor-runtime/src/ocor_runtime/c8/tool_contract.py",
+          "ocor-runtime/src/ocor_runtime/c8/tool_runtime.py",
+          "ocor-runtime/src/ocor_runtime/c8_agent.py",
+          "ocor-runtime/src/ocor_runtime/canonical.py",
+          "ocor-runtime/src/ocor_runtime/errors.py",
+          "ocor-runtime/src/ocor_runtime/kernel/canonical.py",
+          "ocor-runtime/src/ocor_runtime/kernel/governance.py",
+          "ocor-runtime/src/ocor_runtime/kernel/governed_context.py",
+          "ocor-runtime/src/ocor_runtime/memory/adapters/__init__.py",
+          "ocor-runtime/src/ocor_runtime/memory/context.py",
+          "ocor-runtime/src/ocor_runtime/memory/model.py",
+          "ocor-runtime/src/ocor_runtime/memory/promotion.py",
+          "ocor-runtime/src/ocor_runtime/memory/retrieval.py",
+          "ocor-runtime/src/ocor_runtime/memory/stores.py",
+          "ocor-runtime/src/ocor_runtime/security/ports.py",
+          "ocor-runtime/tests/mission_thread/test_first_governed_slice.py",
+          "ocor-runtime/tests/tasks/c4_projection_fixture.py",
+          "ocor-runtime/tests/tasks/c5_backbone_fixture.py",
+          "ocor-runtime/tests/tasks/c5_kafka_qualification.py",
+          "ocor-runtime/tests/tasks/c6_action_fixture.py",
+          "ocor-runtime/tests/tasks/c6_safety_fixture.py",
+          "ocor-runtime/tests/tasks/c8_orchestrator_fixture.py",
+          "ocor-runtime/tests/tasks/test_ocor_dev_0051.py",
+          "ocor-runtime/tests/tasks/test_ocor_dev_0052.py",
+          "ocor-runtime/tests/tasks/test_ocor_dev_0057.py",
+          "ocor-runtime/tests/tasks/test_ocor_dev_rem_0047.py",
+          "ocor-runtime/tests/tasks/test_ocor_dev_rem_0050.py",
+          "spikes/__init__.py",
+          "spikes/vector_partition/__init__.py",
+          "spikes/vector_partition/oracle.py"
+        ],
+        "teardown": {
+          "command": "scripts/bootstrap_ci_environment.py --teardown --execute",
+          "exit_code": 0,
+          "owned_containers": 0,
+          "owned_networks": 0,
+          "owned_volumes": 0
+        },
+        "trace_path": "reports/evidence/G3/OCOR-DEV-0031.requalified-rem0060.trace",
+        "trace_sha256": "263c8e25cf39cee10c570a5eb8797d81a5e3e0f54640e8e2159fe6dd0321c878",
+        "tracked_file_count": 103
+      },
+      "preprovisioning_diagnostics": [
+        "Existing generated credential file in the former execution tree.",
+        "The fresh worktree cache symlink was rejected. The successful run used a regular local copy of the digest-addressed cache."
+      ],
+      "raw_output_path": "reports/evidence/G3/OCOR-DEV-0031.requalified-rem0060.log",
+      "record": "reports/evidence/G3/OCOR-DEV-0031.requalified-rem0060.json",
+      "replaces_unsealed_id": "OCOR-DEV-0031-requalified-rem0060-60eb8bfe2198",
+      "run": {
+        "command": "strace -f -y -qq -s 0 -e trace=open,openat,openat2,stat,lstat,newfstatat,statx,getdents,getdents64,execve,execveat,chdir,fchdir -o \"$TRACE\" \"$PYTHON\" -m pytest -p no:cacheprovider -q -rfEs --tb=short --junitxml=\"$JUNIT\" ocor-runtime/tests/mission_thread/test_first_governed_slice.py",
+        "duration_seconds": 40.309,
+        "exit_code": 0,
+        "head_sha": "df57e2bc9a4f13ac55075a5a9754f79c589c195c",
+        "label": "regression",
+        "raw_sha256": "84be9b4f10b7fcc4a774530db28e8f360ef9bb21c258f8ec3150ddd3ce869f27",
+        "status": "PASS"
+      }
+    },
     "repeated_findings": {
       "VF-001": "Isolated envelope-type and payload-type witnesses kill both guard mutations. For non-I-JSON bytes and integer keys, the test requires the exact type-guard diagnostic.",
       "VF-002": "ACT-T14, ACT-T19 and ACT-T29 now test reached source, satisfied guard and stop with no persisted effect, followed by the same transition without stop.",
@@ -2259,6 +2421,10 @@
     "fingerprint_command": "sha256 of the sorted 'classname::name outcome' lines of the JUnit XML (~/.ocor-codex/rem-0060/redgreen.sh, iter2/live.sh on the CI stack)"
   },
   "qualifying_campaign": {
+    "repair_cycle": 1,
+    "status": "NOT_EXECUTED"
+  },
+  "prior_qualifying_campaign": {
     "admission_level": "FOUR_LANE",
     "campaign": "a5fe3ce28eea-1796908722",
     "collected": 6430,
