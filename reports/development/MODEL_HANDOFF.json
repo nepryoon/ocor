@@ -3,11 +3,16 @@
     "Catalogo e inventario misurati sulla base del branch. Rimisurare l\u2019inventario sul risultato integrabile se main avanza."
   ],
   "base_sha": "c85ebaed9b34176fb373737463c1adc517168bfc",
-  "baseline_commit": "1ddef1004b7a3b00182c1f86f550a58e73bfe939",
-  "branch": "governed/state-sync-rem0066-seal-20261209",
-  "candidate_branch": "governed/ocor-dev-rem-0066-fast-path",
-  "candidate_branch_evidence": "governed/ocor-dev-rem-0066-fast-path",
-  "candidate_head": "d991b424d786425a40208f5832c8073f468b2762",
+  "baseline_commit": "574af3c8f603a1c6232ff10adbe9d9664890e94c",
+  "branch": "governed/state-sync-rem0060-activation-20261210",
+  "candidate_branch": "governed/ocor-dev-rem-0060-ncp-u12-tests",
+  "candidate_branch_evidence": "governed/ocor-dev-rem-0060-ncp-u12-tests",
+  "candidate_evidence_reference": {
+    "branch": "governed/ocor-dev-rem-0060-ncp-u12-tests",
+    "commit": "4eb3e743c68d8bec7c32186adbb5082ecdf98c30",
+    "path": "reports/assurance/OCOR-DEV-REM-0060-RCCAD/OCOR-DEV-REM-0060.json"
+  },
+  "candidate_head": "4eb3e743c68d8bec7c32186adbb5082ecdf98c30",
   "canonical_r1_human_gate_disposition": {
     "adopted_option": "2",
     "applied": false,
@@ -87,38 +92,38 @@
       "inputs/normative/SHA256SUMS"
     ],
     [
-      "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+      "ocor-runtime/.venv/bin/python",
       "scripts/verify.py",
       "--json"
     ],
     [
-      "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+      "ocor-runtime/.venv/bin/python",
       "scripts/validate_evidence_input_drift.py"
     ],
     [
-      "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+      "ocor-runtime/.venv/bin/python",
       "scripts/validate_language_policy.py"
     ],
     [
-      "/home/luca/.local/bin/ruff",
+      "ruff",
       "check",
       "."
     ],
     [
-      "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+      "ocor-runtime/.venv/bin/python",
       "scripts/validate_ocor_development_plan.py",
       "--authorized-extension",
       "--base-ref",
       "origin/main"
     ],
     [
-      "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+      "ocor-runtime/.venv/bin/python",
       "scripts/validate_rccad.py",
       "--base-ref",
       "origin/main"
     ],
     [
-      "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+      "ocor-runtime/.venv/bin/python",
       "scripts/validate_runtime_evidence.py",
       "--task",
       "OCOR-DEV-0005",
@@ -127,7 +132,7 @@
       "reports/evidence/G0/MANIFEST.json"
     ],
     [
-      "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+      "ocor-runtime/.venv/bin/python",
       "scripts/validate_runtime_evidence.py",
       "--task",
       "OCOR-DEV-0049",
@@ -136,7 +141,7 @@
       "reports/evidence/G4/MANIFEST.json"
     ],
     [
-      "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+      "ocor-runtime/.venv/bin/python",
       "scripts/validate_runtime_evidence.py",
       "--task",
       "OCOR-DEV-0050",
@@ -145,7 +150,7 @@
       "reports/evidence/G5/MANIFEST.json"
     ],
     [
-      "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+      "ocor-runtime/.venv/bin/python",
       "scripts/validate_runtime_evidence.py",
       "--task",
       "OCOR-DEV-0072",
@@ -154,7 +159,7 @@
       "reports/evidence/G2/MANIFEST.json"
     ],
     [
-      "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+      "ocor-runtime/.venv/bin/python",
       "scripts/validate_runtime_evidence.py",
       "--task",
       "OCOR-DEV-0082",
@@ -163,35 +168,37 @@
       "reports/evidence/G2/MANIFEST.json"
     ],
     [
-      "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+      "ocor-runtime/.venv/bin/python",
       "-m",
       "mypy"
     ],
     [
-      "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+      "ocor-runtime/.venv/bin/python",
       "scripts/validate_current_evidence_head.py",
       "--root",
       "."
     ],
     [
-      "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+      "ocor-runtime/.venv/bin/python",
       "/home/luca/.ocor-codex/rem-0063/cycle13-review-fix-20261120/registry-check.py"
     ],
     [
-      "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+      "ocor-runtime/.venv/bin/python",
       "scripts/validate_ocor_change_scope.py",
       "--branch",
-      "governed/state-sync-rem0066-live-stack-marker",
+      "governed/state-sync-rem0060-activation-20261210",
       "--path",
       "reports/development/EXECUTION_STATE.json",
       "--path",
       "reports/development/ITERATION_LOG.md",
       "--path",
-      "reports/development/MODEL_HANDOFF.json"
+      "reports/development/MODEL_HANDOFF.json",
+      "--path",
+      "reports/development/TERMINAL_BLOCKED_REPORT.json"
     ]
   ],
   "context_manifest_sha256": "2ad43a733bb86b64de70ea15b9a34544d510c9ae57afe5958e349de4b21c5b77",
-  "current_task": "OCOR-DEV-REM-0066, ciclo 2, richiesta di verifica scritta",
+  "current_task": "OCOR-DEV-REM-0060",
   "cycle11_green": {
     "branch": "governed/ocor-dev-rem-0063-cycle10-campaign",
     "probe_output_sha256": "82a125c20365f2be60ceca9f99a8977211e435f0d3b9a9eae4717b3cfa0144ee",
@@ -1355,8 +1362,8 @@
     }
   },
   "evidence_paths": [],
-  "exact_next_action": "ATTESA-ATTIVAZIONE: OCOR-DEV-REM-0060",
-  "execution_commit": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+  "exact_next_action": "riprendere OCOR-DEV-REM-0060 dopo la revisione preventiva OCOR-DEV-REM-0060-4eb3e743c68d-pre",
+  "execution_commit": "2ec49a9204de4ec51c55957722d19c3edab11869",
   "full_campaign": "PASS",
   "fuseki_preamble_recheck_20261121": {
     "checked_request": "FUSEKI-REBUILD-IDENTITY-20261121",
@@ -1686,7 +1693,7 @@
     "result": "TAG_OK",
     "section_present": true
   },
-  "head_sha": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+  "head_sha": "4eb3e743c68d8bec7c32186adbb5082ecdf98c30",
   "head_sha_role": "Q della campagna completa FOUR_LANE PASS e del controllo distinto FOUR_LANE PASS",
   "historical_assumptions_before_rem0066_ammissione_scan_20261205": [
     "La fase A resta valida: contratto e matrice al commit 66c14f60e440f287a88c5e01a0ab30259e303a26, checkpoint 76ba26712f10267c29664eadb58c9aaf959e161a.",
@@ -15295,7 +15302,8 @@
   "historical_worktree_before_rem0069_registration_option1": ".ocor/worktrees/state-sync-rem0069-redesign-nogo-option1-20261125",
   "historical_worktree_before_terminal_blocked_confirm_20261204": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-rem0066-plan-allowlist-shelved-20261204",
   "historical_worktree_before_terminal_blocked_confirm_20261206": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-rem0066-c1-scan-projection-shelved-20261206",
-  "independent_verification": "GO_FOR_EVIDENCE_SEAL",
+  "implementation_worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0060-cycle1-activation-20261210",
+  "independent_verification": "NOT_REQUESTED",
   "inotify_campaign": {
     "campaign": "3ae284727c98-1794931254",
     "duration_seconds": 498.974,
@@ -15393,58 +15401,58 @@
       "commit": null,
       "exit_code": 0,
       "raw_sha256": "0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34",
-      "seconds": 0.002,
+      "seconds": 0.004,
       "status": "PASS"
     },
     {
       "command": [
-        "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+        "ocor-runtime/.venv/bin/python",
         "scripts/verify.py",
         "--json"
       ],
       "commit": null,
       "exit_code": 0,
       "raw_sha256": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413",
-      "seconds": 0.317,
+      "seconds": 0.515,
       "status": "PASS"
     },
     {
       "command": [
-        "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+        "ocor-runtime/.venv/bin/python",
         "scripts/validate_evidence_input_drift.py"
       ],
       "commit": null,
       "exit_code": 0,
       "raw_sha256": "7fc6dc3febfcae6475ecf71201fed6e92edcba6083d458d6aacdc1a1bd370b3e",
-      "seconds": 0.163,
+      "seconds": 0.165,
       "status": "PASS"
     },
     {
       "command": [
-        "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+        "ocor-runtime/.venv/bin/python",
         "scripts/validate_language_policy.py"
       ],
       "commit": null,
       "exit_code": 0,
       "raw_sha256": "ca6cb78dcbe21415365ecd6578a2eb0bf3d22bdcd7ddbae94e31fe19f67cd29d",
-      "seconds": 0.026,
+      "seconds": 0.032,
       "status": "PASS"
     },
     {
       "command": [
-        "/home/luca/.local/bin/ruff",
+        "ruff",
         "check",
         "."
       ],
       "commit": null,
       "exit_code": 0,
       "raw_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
-      "seconds": 0.051,
+      "seconds": 0.065,
       "status": "PASS"
     },
     {
       "command": [
-        "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+        "ocor-runtime/.venv/bin/python",
         "scripts/validate_ocor_development_plan.py",
         "--authorized-extension",
         "--base-ref",
@@ -15453,12 +15461,12 @@
       "commit": null,
       "exit_code": 0,
       "raw_sha256": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
-      "seconds": 0.1,
+      "seconds": 0.114,
       "status": "PASS"
     },
     {
       "command": [
-        "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+        "ocor-runtime/.venv/bin/python",
         "scripts/validate_rccad.py",
         "--base-ref",
         "origin/main"
@@ -15466,12 +15474,12 @@
       "commit": null,
       "exit_code": 0,
       "raw_sha256": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
-      "seconds": 0.991,
+      "seconds": 1.016,
       "status": "PASS"
     },
     {
       "command": [
-        "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+        "ocor-runtime/.venv/bin/python",
         "scripts/validate_runtime_evidence.py",
         "--task",
         "OCOR-DEV-0005",
@@ -15482,12 +15490,12 @@
       "commit": null,
       "exit_code": 0,
       "raw_sha256": "47aeb48f50f25f9c6088c580998f0d19d85521a72a5fb9ddd37c7780d7dbbcb2",
-      "seconds": 0.03,
+      "seconds": 0.033,
       "status": "PASS"
     },
     {
       "command": [
-        "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+        "ocor-runtime/.venv/bin/python",
         "scripts/validate_runtime_evidence.py",
         "--task",
         "OCOR-DEV-0049",
@@ -15498,12 +15506,12 @@
       "commit": null,
       "exit_code": 0,
       "raw_sha256": "d06a9f22b0b62d127c29af0cc773886401dee8e350445660ad10950b9a4d6b25",
-      "seconds": 0.029,
+      "seconds": 0.032,
       "status": "PASS"
     },
     {
       "command": [
-        "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+        "ocor-runtime/.venv/bin/python",
         "scripts/validate_runtime_evidence.py",
         "--task",
         "OCOR-DEV-0050",
@@ -15514,12 +15522,12 @@
       "commit": null,
       "exit_code": 0,
       "raw_sha256": "dde4a43ea3edc587884118bb0e7be21cb3e9b72048bb67d246cddb5fd8d5d4be",
-      "seconds": 0.029,
+      "seconds": 0.032,
       "status": "PASS"
     },
     {
       "command": [
-        "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+        "ocor-runtime/.venv/bin/python",
         "scripts/validate_runtime_evidence.py",
         "--task",
         "OCOR-DEV-0072",
@@ -15530,12 +15538,12 @@
       "commit": null,
       "exit_code": 0,
       "raw_sha256": "dc02de336b090d616cc4f87d4b6bb69885d731a292e64c3ed2ea838a0807edb7",
-      "seconds": 0.029,
+      "seconds": 0.032,
       "status": "PASS"
     },
     {
       "command": [
-        "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+        "ocor-runtime/.venv/bin/python",
         "scripts/validate_runtime_evidence.py",
         "--task",
         "OCOR-DEV-0082",
@@ -15546,24 +15554,24 @@
       "commit": null,
       "exit_code": 0,
       "raw_sha256": "66ee0274e8d57f72510495dc9c4a71ac1334a886c6fbea7ddd7e135395909b83",
-      "seconds": 0.029,
+      "seconds": 0.032,
       "status": "PASS"
     },
     {
       "command": [
-        "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+        "ocor-runtime/.venv/bin/python",
         "-m",
         "mypy"
       ],
       "commit": null,
       "exit_code": 0,
-      "raw_sha256": "c0eaa256f2b8fa36cd85132519f7338efef00777531d293295320398310ae87f",
-      "seconds": 4.902,
+      "raw_sha256": "1d5254de1f5cd2b65e2840c11867898bbc80efbab98f343299c70e0beddce4cc",
+      "seconds": 4.677,
       "status": "PASS"
     },
     {
       "command": [
-        "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+        "ocor-runtime/.venv/bin/python",
         "scripts/validate_current_evidence_head.py",
         "--root",
         "."
@@ -15571,49 +15579,58 @@
       "commit": null,
       "exit_code": 0,
       "raw_sha256": "f98ea14038c1062a2f7f8dc9c6d1d53fdc73008f989f0ea6d015e48f1bdfe5e7",
-      "seconds": 1.236,
+      "seconds": 1.267,
       "status": "PASS"
     },
     {
       "command": [
-        "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+        "ocor-runtime/.venv/bin/python",
         "/home/luca/.ocor-codex/rem-0063/cycle13-review-fix-20261120/registry-check.py"
       ],
       "commit": null,
       "exit_code": 0,
       "raw_sha256": "f3d229cdd52a96576c7499265426477f2ee8fc9c1b26d5fe86bf65aea1c504ca",
-      "seconds": 2.077,
+      "seconds": 2.068,
       "status": "PASS"
     },
     {
       "command": [
-        "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+        "ocor-runtime/.venv/bin/python",
         "scripts/validate_ocor_change_scope.py",
         "--branch",
-        "governed/state-sync-rem0066-live-stack-marker",
+        "governed/state-sync-rem0060-activation-20261210",
         "--path",
         "reports/development/EXECUTION_STATE.json",
         "--path",
         "reports/development/ITERATION_LOG.md",
         "--path",
-        "reports/development/MODEL_HANDOFF.json"
+        "reports/development/MODEL_HANDOFF.json",
+        "--path",
+        "reports/development/TERMINAL_BLOCKED_REPORT.json"
       ],
       "commit": null,
       "exit_code": 0,
-      "raw_sha256": "8db888191e0ff3c25467ca9deb1eae00a8425020f94c1729a657b13251cc97e1",
-      "seconds": 0.026,
+      "raw_sha256": "008238e162643a7731ce850a1bdb9c0ff1dc787fb1a592a4fa1ca7550a503d32",
+      "seconds": 0.032,
       "status": "PASS"
     }
   ],
-  "next_executable_action": "ATTESA-ATTIVAZIONE: OCOR-DEV-REM-0060",
-  "next_task": "OCOR-DEV-REM-0060 awaits the exceptional-cycle section",
-  "phase": "REM0066_UNIT_A_SEALED_ON_MAIN",
+  "next_executable_action": "riprendere OCOR-DEV-REM-0060 dopo la revisione preventiva OCOR-DEV-REM-0060-4eb3e743c68d-pre",
+  "next_task": "OCOR-DEV-REM-0060",
+  "phase": "REM0060_EXCEPTIONAL_CYCLE_1_AWAITING_PREVENTIVE_REVIEW",
   "po_decisions_pending": [],
   "pre_campaign_review": {
-    "assigned_cycle": 2,
-    "reason": "I sottoproblemi 8 e seguenti precedono la revisione del codice finale.",
-    "status": "NOT_REQUESTED",
-    "unit": "OCOR-DEV-REM-0066"
+    "assigned_reviewer": {
+      "effort": "max",
+      "model": "claude-fable-5-2",
+      "process": "Claude Code",
+      "provider": "Anthropic"
+    },
+    "base_sha": "574af3c8f603a1c6232ff10adbe9d9664890e94c",
+    "head_sha": "4eb3e743c68d8bec7c32186adbb5082ecdf98c30",
+    "independence_limit": "Anthropic implemented iterations 1\u20137.",
+    "request_id": "OCOR-DEV-REM-0060-4eb3e743c68d-pre",
+    "status": "AWAITING_EXTERNAL_PROCESS"
   },
   "preamble_observation": {
     "checked_request": "AGENTIC-RISK-MAP-PARTIAL-GAPS",
@@ -15628,14 +15645,11 @@
     "section_sought": "AGENTIC-RISK-MAP-PARTIAL-GAPS"
   },
   "preamble_recheck": {
-    "bytes": 804658,
-    "checked_request": "OCOR-DEV-REM-0066-WORKFLOW-PREPARATION",
-    "last_section": "OCOR-DEV-REM-0066-WORKFLOW-PREPARATION (2026-12-08) \u2014 decisione del PO, su delega completa",
-    "observed_at": "2026-12-08T16:06:26Z",
-    "option_applied": "2",
-    "path": "/home/luca/.ocor-codex/openhands_preamble.md",
-    "result": "SECTION_PRESENT",
-    "sha256": "b5836d2cc675d7032f491cb64618daa756b7c43489dd1fb4de474452e54fff8b"
+    "bytes": 839562,
+    "exceptional_cycle": 1,
+    "observed_at": "2026-12-10T08:45:03Z",
+    "sha256": "1928c2834ad4b9689c136f19eae446210c9ce4e7aace001c08b663cbda32714d",
+    "source": "20261210T091439-implementer-task-codex.md"
   },
   "preamble_recheck_evidence_inputs_b2_20261202": {
     "bytes": 726628,
@@ -15895,7 +15909,11 @@
     "preventive_review_dispositions": "P1 FIXED (RED 555bb32, GREEN 91ba110): memory_admission reads MemTotal and MemAvailable each exactly once as ASCII digits with the kB unit (anything else is the recorded SERIAL); read_memory_admission decodes meminfo as strict UTF-8 and records an unreadable or undecodable file as SERIAL in lifecycle_check, execute_campaign and --plan; P2 FIXED (RED 555bb32, GREEN 91ba110): bootstrap_summary refuses NaN and Infinity, a negative or non-numeric provisioning time, a typed status other than PASS or FAIL or inconsistent with the services, and empty service names or states; StartedAt accepts ASCII digits only; the lane bootstrap log is decoded as strict UTF-8 and an undecodable log is a typed FAIL of the lane; P3 FIXED (RED 555bb32, GREEN 91ba110): load_lane_spec takes a JSON object with exactly its five keys, checks element types before hashing and a finite non-bool start (run_lane then writes a typed FAIL result); read_lane_results takes an object with int lane and selected and a boolean po_decision_required; the stored copy in execute_campaign records a corrupted result as unreadable and never masks the typed failure; P4 FIXED (RED 555bb32, GREEN 91ba110): stop_process translates kill and wait failures (TimeoutExpired, OSError); bootstrap_lanes stops every remaining bootstrap, releases and joins every watcher, then raises one typed error naming the failure and every lane that did not stop; supervise_lanes does the same for lanes; lifecycle_check and execute_campaign catch SubprocessError; P5 FIXED (RED 555bb32, GREEN 91ba110): negative tests for every parsing path named and for the whole orchestrator class (weights, JUnit times, tools lock, power supply, stop request, env file), then the command runner (RED c82d696, GREEN de79d98: output decoded as strict UTF-8); input-robustness table rewritten for every parsing path; P6 ACCEPTED_AND_FIXED (RED 555bb32, GREEN 91ba110): a Temporal probe that cannot run or times out is a poll without SERVING counted in probe_errors and no longer ends the watch; the per-lane bootstrap record is FAIL whenever the lane is rejected",
     "requalifications": "4 regression-only .requalified-rem0056 records (non-qualifying class of REM-0046-REGRESSION-REQUALIFICATION-RECORDS): OCOR-DEV-0005 supersedes OCOR-DEV-0005-requalified-rem0055-351bb27eeeb0, OCOR-DEV-0050 supersedes OCOR-DEV-0050-requalified-rem0055-351bb27eeeb0, OCOR-DEV-0082 supersedes OCOR-DEV-0082-requalified-rem0055-351bb27eeeb0, OCOR-DEV-REM-0037 supersedes OCOR-DEV-REM-0037-61654ea20771; surgical MANIFEST insertions; drift validator 0 at the candidate head; sealed records byte-identical; lane weights unchanged"
   },
-  "raw_evidence_location": "/home/luca/.ocor-codex/rem0066-a2-git-acquisition",
+  "previous_unit_snapshot": {
+    "commit": "574af3c8f603a1c6232ff10adbe9d9664890e94c",
+    "path": "reports/development/MODEL_HANDOFF.json"
+  },
+  "raw_evidence_location": "reports/assurance/OCOR-DEV-REM-0060-RCCAD/OCOR-DEV-REM-0060.json",
   "raw_evidence_location_rem0066_assigned_cycle1": "/home/luca/.ocor-codex/rem-0066-ciclo1",
   "raw_evidence_location_rem0068_assigned_cycle1": "/home/luca/.ocor-codex/rem-0068-ciclo1",
   "raw_evidence_location_rem0068_assigned_cycle2": "/home/luca/.ocor-codex/rem-0068-ciclo2",
@@ -27887,208 +27905,46 @@
       1535
     ]
   },
+  "repair_cycle_disposition": "Exceptional cycle 1 active under CONFINE-G6 (2026-11-20).",
   "requirement_ids": [],
   "roles": {
-    "analysis": {
-      "analysed_head": "f8147f1ae584c7377d69c3f456d92be7167c9ac4",
-      "path": "/home/luca/.ocor-codex/analisi/OCOR-DEV-REM-0066-ciclo-2.md",
-      "sha256": "cfa96d8f9e22e6b14509c1fb58de7c0a8b76d44ffdad23eb4848a795ce429a6e"
+    "assigned_preventive_reviewer": {
+      "effort": "max",
+      "model": "claude-fable-5-2",
+      "process": "Claude Code",
+      "provider": "Anthropic"
     },
-    "analysis_status": "DONE",
-    "analyst": {
-      "agent": "Codex",
-      "effort": "ultra",
-      "model": "gpt-6.2-astra",
-      "provider": "OpenAI"
-    },
-    "cycle": 2,
-    "decision": "CICLO-REM-0066-ASTRA (2026-12-08)",
-    "declared_exception": "Il PO assegna la revisione a xAI e la verifica ad Anthropic, entrambi fornitori di precedenti implementatori. Il verifier usa un modello diverso. Analista e implementatore assegnato sono dello stesso modello. Questa iterazione del sottoproblema 24 \u00e8 eseguita dalla riserva Grok Build, grok-4.7, effort xhigh, xAI, secondo IMPLEMENTATORE-DI-RISERVA (2026-12-08). L'implementatore assegnato resta Codex gpt-6.2-astra ultra. Il revisore assegnato \u00e8 dello stesso fornitore della riserva e ha emesso NO_BLOCKING_FINDINGS. Il verifier resta Anthropic e non ha implementato questo ciclo. Tre fornitori hanno implementato l'unit\u00e0: xAI, Anthropic e OpenAI. Eccezione CICLO-REM-0066-ASTRA (2026-12-08).",
-    "historical_declared_exception_before_rem0066_cache_guard_20261209": "Il PO assegna la revisione a xAI e la verifica ad Anthropic, entrambi fornitori di precedenti implementatori. Il verifier usa un modello diverso. Analista e implementatore attuale sono dello stesso modello. Revisore e verifier giudicano sul contratto e sulle decisioni; nessuna riserva. Questa iterazione del sottoproblema 9 \u00e8 eseguita dalla riserva Grok Build, grok-4.7, effort xhigh, xAI, secondo IMPLEMENTATORE-DI-RISERVA (2026-12-08). L\u2019implementatore assegnato resta Codex gpt-6.2-astra ultra. Il revisore assegnato \u00e8 dello stesso fornitore della riserva. Il verifier resta Anthropic.",
-    "historical_declared_exception_before_rem0066_evidence_20261209": "Il PO assegna la revisione a xAI e la verifica ad Anthropic, entrambi fornitori di precedenti implementatori. Il verifier usa un modello diverso. Analista e implementatore assegnato sono dello stesso modello. Questa iterazione del sottoproblema 19 \u00e8 eseguita dalla riserva Grok Build, grok-4.7, effort xhigh, xAI, secondo IMPLEMENTATORE-DI-RISERVA (2026-12-08). L'implementatore assegnato resta Codex gpt-6.2-astra ultra. Il revisore assegnato \u00e8 dello stesso fornitore della riserva e ha emesso NO_BLOCKING_FINDINGS. Il verifier resta Anthropic e non ha implementato questo ciclo.",
-    "historical_declared_exception_before_rem0066_format_bytes_20261208": "Il PO assegna la revisione a xAI e la verifica ad Anthropic, entrambi fornitori di precedenti implementatori. Il verifier usa un modello diverso. Analista e implementatore attuale sono dello stesso modello. Revisore e verifier giudicano sul contratto e sulle decisioni; nessuna riserva.",
-    "historical_declared_exception_before_rem0066_format_diff_20261209": "Il PO assegna la revisione a xAI e la verifica ad Anthropic, entrambi fornitori di precedenti implementatori. Il verifier usa un modello diverso. Analista e implementatore attuale sono dello stesso modello. Revisore e verifier giudicano sul contratto e sulle decisioni; nessuna riserva. Questa iterazione del sottoproblema 8 \u00e8 eseguita dalla riserva Grok Build, grok-4.7, effort xhigh, xAI, secondo IMPLEMENTATORE-DI-RISERVA (2026-12-08). L\u2019implementatore assegnato resta Codex gpt-6.2-astra ultra. Il revisore assegnato \u00e8 dello stesso fornitore della riserva. Il verifier resta Anthropic.",
-    "historical_declared_exception_before_rem0066_live_stack_marker_20261209": "Il PO assegna la revisione a xAI e la verifica ad Anthropic, entrambi fornitori di precedenti implementatori. Il verifier usa un modello diverso. Analista e implementatore assegnato sono dello stesso modello. Revisore e verifier giudicano sul contratto e sulle decisioni. Questa iterazione del sottoproblema 12 \u00e8 eseguita dalla riserva Grok Build, grok-4.7, effort xhigh, xAI, secondo IMPLEMENTATORE-DI-RISERVA (2026-12-08). L\u2019implementatore assegnato resta Codex gpt-6.2-astra ultra. Il revisore assegnato \u00e8 dello stesso fornitore della riserva. Il verifier resta Anthropic.",
-    "historical_declared_exception_before_rem0066_ordinary_runner_20261209": "Il PO assegna la revisione a xAI e la verifica ad Anthropic, entrambi fornitori di precedenti implementatori. Il verifier usa un modello diverso. Analista e implementatore assegnato sono dello stesso modello. Revisore e verifier giudicano sul contratto e sulle decisioni. Questa iterazione del sottoproblema 13 \u00e8 eseguita dalla riserva Grok Build, grok-4.7, effort xhigh, xAI, secondo IMPLEMENTATORE-DI-RISERVA (2026-12-08). L\u2019implementatore assegnato resta Codex gpt-6.2-astra ultra. Il revisore assegnato \u00e8 dello stesso fornitore della riserva. Il verifier resta Anthropic.",
-    "historical_declared_exception_before_rem0066_prereview_disposition_20261209": "Il PO assegna la revisione a xAI e la verifica ad Anthropic, entrambi fornitori di precedenti implementatori. Il verifier usa un modello diverso. Analista e implementatore assegnato sono dello stesso modello. Revisore e verifier giudicano sul contratto e sulle decisioni. Questa iterazione del sottoproblema 14 \u00e8 eseguita dalla riserva Grok Build, grok-4.7, effort xhigh, xAI, secondo IMPLEMENTATORE-DI-RISERVA (2026-12-08). L\u2019implementatore assegnato resta Codex gpt-6.2-astra ultra. Il revisore assegnato \u00e8 dello stesso fornitore della riserva. Il verifier resta Anthropic.",
-    "historical_declared_exception_before_rem0066_rem0031_20261209": "Il PO assegna la revisione a xAI e la verifica ad Anthropic, entrambi fornitori di precedenti implementatori. Il verifier usa un modello diverso. Analista e implementatore attuale sono dello stesso modello. Revisore e verifier giudicano sul contratto e sulle decisioni; nessuna riserva. Questa iterazione del sottoproblema 11 \u00e8 eseguita dalla riserva Grok Build, grok-4.7, effort xhigh, xAI, secondo IMPLEMENTATORE-DI-RISERVA (2026-12-08). L\u2019implementatore assegnato resta Codex gpt-6.2-astra ultra. Il revisore assegnato \u00e8 dello stesso fornitore della riserva. Il verifier resta Anthropic.",
-    "historical_preventive_review_status_before_rem0066_prereview_disposition_20261209": "NOT_REQUESTED",
-    "historical_reserve_iteration_before_rem0066_cache_guard_20261209": {
-      "agent": "Grok Build",
-      "commits": [
-        "159c742da7b359851dc1709c0d39cfbd22f8f636",
-        "e783119307db4856b5cdd38be3a7ec53466f3aef"
-      ],
-      "decision": "IMPLEMENTATORE-DI-RISERVA (2026-12-08)",
-      "effort": "xhigh",
-      "model": "grok-4.7",
-      "provider": "xAI",
-      "step": "subproblem 9, format CLI on the diff",
-      "unit": "OCOR-DEV-REM-0066"
-    },
-    "historical_reserve_iteration_before_rem0066_code_probe_20261209": {
-      "agent": "Grok Build",
-      "commits": [],
-      "decision": "IMPLEMENTATORE-DI-RISERVA (2026-12-08)",
-      "effort": "xhigh",
-      "model": "grok-4.7",
-      "provider": "xAI",
-      "step": "subproblem 22, state-only CI probe closed without integration, no commit on A",
-      "unit": "OCOR-DEV-REM-0066"
-    },
-    "historical_reserve_iteration_before_rem0066_distinct_20261209": {
-      "agent": "Grok Build",
-      "commits": [],
-      "decision": "IMPLEMENTATORE-DI-RISERVA (2026-12-08)",
-      "effort": "xhigh",
-      "model": "grok-4.7",
-      "provider": "xAI",
-      "step": "subproblem 20, four-lane full campaign PASS, no code change",
-      "unit": "OCOR-DEV-REM-0066"
-    },
-    "historical_reserve_iteration_before_rem0066_format_diff_20261209": {
-      "agent": "Grok Build",
-      "commits": [
-        "f408f8ccf2cb863b20a98bac79edcd9970d342d0",
-        "f3c7e33bbcad6f9377b30d601b622e36be700b27"
-      ],
-      "decision": "IMPLEMENTATORE-DI-RISERVA (2026-12-08)",
-      "effort": "xhigh",
-      "model": "grok-4.7",
-      "provider": "xAI",
-      "step": "subproblem 8, decision-request bytes",
-      "unit": "OCOR-DEV-REM-0066"
-    },
-    "historical_reserve_iteration_before_rem0066_full_campaign_20261209": {
-      "agent": "Grok Build",
-      "commits": [],
-      "decision": "IMPLEMENTATORE-DI-RISERVA (2026-12-08)",
-      "effort": "xhigh",
-      "model": "grok-4.7",
-      "provider": "xAI",
-      "step": "subproblem 19, preventive review disposition, no code change",
-      "unit": "OCOR-DEV-REM-0066"
-    },
-    "historical_reserve_iteration_before_rem0066_live_stack_marker_20261209": {
-      "agent": "Grok Build",
-      "commits": [
-        "ce289e37529c0450365bf240b14f7407de160487"
-      ],
-      "decision": "IMPLEMENTATORE-DI-RISERVA (2026-12-08)",
-      "effort": "xhigh",
-      "model": "grok-4.7",
-      "provider": "xAI",
-      "step": "subproblem 12, REM-0031 consumer guard",
-      "unit": "OCOR-DEV-REM-0066"
-    },
-    "historical_reserve_iteration_before_rem0066_ordinary_runner_20261209": {
-      "agent": "Grok Build",
-      "commits": [
-        "b71fa0b5720f1885b4d882d6dd6cedfc1b2d69e1",
-        "9d85c026e14a451a46962334599d2750c4623c6b"
-      ],
-      "decision": "IMPLEMENTATORE-DI-RISERVA (2026-12-08)",
-      "effort": "xhigh",
-      "model": "grok-4.7",
-      "provider": "xAI",
-      "step": "subproblem 13, live-stack marker",
-      "unit": "OCOR-DEV-REM-0066"
-    },
-    "historical_reserve_iteration_before_rem0066_prereview_disposition_20261209": {
-      "agent": "Grok Build",
-      "commits": [
-        "ba63501dd1a04b4f96e5303d1885bb4b7de72f1e",
-        "8d64ee41ffed2499885dcac483e70b3e994a15db"
-      ],
-      "decision": "IMPLEMENTATORE-DI-RISERVA (2026-12-08)",
-      "effort": "xhigh",
-      "model": "grok-4.7",
-      "provider": "xAI",
-      "step": "subproblem 14, ordinary runner",
-      "unit": "OCOR-DEV-REM-0066"
-    },
-    "historical_reserve_iteration_before_rem0066_rem0031_20261209": {
-      "agent": "Grok Build",
-      "commits": [
-        "dfc4f7b54b4fa4d2d55a4f18e9820146936885d7"
-      ],
-      "decision": "IMPLEMENTATORE-DI-RISERVA (2026-12-08)",
-      "effort": "xhigh",
-      "model": "grok-4.7",
-      "provider": "xAI",
-      "step": "subproblem 11, integration and cache guard",
-      "unit": "OCOR-DEV-REM-0066"
-    },
-    "historical_reserve_iteration_before_rem0066_state_probe_20261209": {
-      "agent": "Grok Build",
-      "commits": [],
-      "decision": "IMPLEMENTATORE-DI-RISERVA (2026-12-08)",
-      "effort": "xhigh",
-      "model": "grok-4.7",
-      "provider": "xAI",
-      "step": "subproblem 21, four-lane distinct check PASS, no code change",
-      "unit": "OCOR-DEV-REM-0066"
-    },
-    "implementer": {
-      "agent": "Codex",
-      "effort": "ultra",
-      "model": "gpt-6.2-astra",
-      "provider": "OpenAI"
-    },
-    "implementer_providers": [
-      "xAI",
-      "Anthropic",
-      "OpenAI"
-    ],
-    "preventive_review_status": "NO_BLOCKING_FINDINGS",
-    "preventive_reviewer": {
-      "agent": "Cursor",
-      "effort": "xhigh",
-      "model": "grok-4.7-xhigh",
+    "assigned_verifier": {
+      "model": "Grok",
+      "process": "Cursor",
       "provider": "xAI"
     },
-    "previous_implementers": [
+    "implementers": [
       {
-        "agent": "Grok Build",
-        "model": "grok-4.7",
-        "provider": "xAI"
+        "iterations": "1\u20137",
+        "model": "claude-opus-5-5",
+        "process": "Claude Code",
+        "provider": "Anthropic"
       },
       {
-        "agent": "Claude Code",
-        "effort": "xhigh",
-        "model": "claude-fable-5-2",
-        "provider": "Anthropic"
+        "iterations": "8\u20139",
+        "model": "historical variant unrecorded",
+        "process": "Codex",
+        "provider": "OpenAI"
+      },
+      {
+        "effort": "ultra",
+        "iterations": "10",
+        "model": "gpt-6.2-astra",
+        "process": "Codex",
+        "provider": "OpenAI"
       }
     ],
-    "reserve_iteration": {
-      "agent": "Grok Build",
-      "commits": [],
-      "decision": "IMPLEMENTATORE-DI-RISERVA (2026-12-08)",
-      "effort": "xhigh",
-      "model": "grok-4.7",
-      "provider": "xAI",
-      "step": "subproblem 23, code-file CI probe closed without integration, no commit on A",
-      "unit": "OCOR-DEV-REM-0066"
-    },
-    "verification_status": "NOT_REQUESTED",
-    "verifier": {
-      "agent": "Claude Code",
-      "effort": "max",
-      "model": "claude-opus-5-5",
-      "provider": "Anthropic"
-    }
+    "reviewer_independence_limit": "Anthropic implemented iterations 1\u20137."
   },
-  "rollback_result": "Ripristino con revert in avanti dei quattro commit del sottoproblema 7; teardown verificato.",
+  "rollback_result": "Teardown verified empty for the session stack. Published commits remain available.",
   "schema_version": "1.0",
-  "seal_hashes": {
-    "regression_log_sha256_shared": "7d8de4f703712e73b04e4f393c20d141dd40b5e26fb69e5f92ca210227060f33",
-    "requalified": {
-      "reports/evidence/G0/OCOR-DEV-0005.requalified-rem0064.json": "01fec4a00b05d31571aa8f3a6799888d7b8f54a57dd6500f267cc9d09399eb02",
-      "reports/evidence/G2/OCOR-DEV-0082.requalified-rem0064.json": "e5f28ef09ee1f27dc73e38fe03daaf7bc3f035ccf969dffe51c8f337981e0e15",
-      "reports/evidence/G5/OCOR-DEV-0050.requalified-rem0064.json": "7633d05aa3582a6810d8d9636f2b976009e6f48ba8c9e1aac15ff6700c958419"
-    },
-    "unit": "0180da7b7640422b1d11ac0f258ecd0361b8de5d7bdfc0d18dd8b75c8fce1c82"
-  },
+  "seal_hashes": {},
   "security_observability_notes": [
     "Chiusa l\u2019acquisizione Git del classificatore. Il sottoproblema 8 sul formato delle richieste \u00e8 eseguibile.",
     "Chiusa la CLI formato sul diff del sottoproblema 9. Il sottoproblema 10 sui tre workflow \u00e8 eseguibile."
@@ -28107,43 +27963,11 @@
     "unit_head_unchanged": "fe913c06a22d6fd48915dff177d6145de69b0a40"
   },
   "state_sync_ci": {
-    "base_sha": "e12e10551f19be1d0de30d23b3c39ecbaede9ab4",
-    "branch": "governed/state-sync-rem0066-unit-a-git-acquisition",
+    "base_sha": "574af3c8f603a1c6232ff10adbe9d9664890e94c",
+    "branch": "governed/state-sync-rem0060-activation-20261210",
     "maximum_wait_seconds": 5400,
     "poll_seconds": 60,
-    "previous_pull_request": {
-      "head_sha": "fbfa5801f5b402d88b707652da64951acdf72ae8",
-      "merge_commit": "e12e10551f19be1d0de30d23b3c39ecbaede9ab4",
-      "merged_at": "2026-12-08T19:05:36Z",
-      "pr": 902,
-      "required_checks": [
-        "backend-compatibility-not-ba-evidence",
-        "contract",
-        "delivery-activation",
-        "evidence",
-        "fgm-contract-readiness-not-runtime-evidence",
-        "integration-postgresql",
-        "mandatory-gates",
-        "rccad-methodology",
-        "supply-chain",
-        "tooling-policy",
-        "type-and-lint-gate",
-        "unit",
-        "validation-closure"
-      ],
-      "result": "13 required checks completed/success",
-      "run_ids": [
-        48128530183,
-        48128530219,
-        48128530474,
-        48128530503,
-        48128530716,
-        48128530853
-      ]
-    },
-    "required_checks_by_name": true,
-    "source_of_final_receipt": "GitHub e loop_status.json dopo la pubblicazione.",
-    "status": "PENDING_PUBLICATION"
+    "status": "PENDING_EXACT_HEAD_CI"
   },
   "state_sync_local_gates": {
     "claims_unchanged": true,
@@ -28157,24 +27981,24 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34",
-        "seconds": 0.002,
+        "seconds": 0.004,
         "status": "PASS"
       },
       {
         "command": [
-          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "ocor-runtime/.venv/bin/python",
           "scripts/verify.py",
           "--json"
         ],
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413",
-        "seconds": 0.316,
+        "seconds": 0.515,
         "status": "PASS"
       },
       {
         "command": [
-          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "ocor-runtime/.venv/bin/python",
           "scripts/validate_evidence_input_drift.py"
         ],
         "commit": null,
@@ -28185,30 +28009,30 @@
       },
       {
         "command": [
-          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "ocor-runtime/.venv/bin/python",
           "scripts/validate_language_policy.py"
         ],
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "ca6cb78dcbe21415365ecd6578a2eb0bf3d22bdcd7ddbae94e31fe19f67cd29d",
-        "seconds": 0.027,
+        "seconds": 0.032,
         "status": "PASS"
       },
       {
         "command": [
-          "/home/luca/.local/bin/ruff",
+          "ruff",
           "check",
           "."
         ],
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
-        "seconds": 0.048,
+        "seconds": 0.065,
         "status": "PASS"
       },
       {
         "command": [
-          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "ocor-runtime/.venv/bin/python",
           "scripts/validate_ocor_development_plan.py",
           "--authorized-extension",
           "--base-ref",
@@ -28217,12 +28041,12 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
-        "seconds": 0.101,
+        "seconds": 0.114,
         "status": "PASS"
       },
       {
         "command": [
-          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "ocor-runtime/.venv/bin/python",
           "scripts/validate_rccad.py",
           "--base-ref",
           "origin/main"
@@ -28235,7 +28059,7 @@
       },
       {
         "command": [
-          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "ocor-runtime/.venv/bin/python",
           "scripts/validate_runtime_evidence.py",
           "--task",
           "OCOR-DEV-0005",
@@ -28246,12 +28070,12 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "47aeb48f50f25f9c6088c580998f0d19d85521a72a5fb9ddd37c7780d7dbbcb2",
-        "seconds": 0.029,
+        "seconds": 0.033,
         "status": "PASS"
       },
       {
         "command": [
-          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "ocor-runtime/.venv/bin/python",
           "scripts/validate_runtime_evidence.py",
           "--task",
           "OCOR-DEV-0049",
@@ -28262,12 +28086,12 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "d06a9f22b0b62d127c29af0cc773886401dee8e350445660ad10950b9a4d6b25",
-        "seconds": 0.03,
+        "seconds": 0.032,
         "status": "PASS"
       },
       {
         "command": [
-          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "ocor-runtime/.venv/bin/python",
           "scripts/validate_runtime_evidence.py",
           "--task",
           "OCOR-DEV-0050",
@@ -28278,12 +28102,12 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "dde4a43ea3edc587884118bb0e7be21cb3e9b72048bb67d246cddb5fd8d5d4be",
-        "seconds": 0.029,
+        "seconds": 0.032,
         "status": "PASS"
       },
       {
         "command": [
-          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "ocor-runtime/.venv/bin/python",
           "scripts/validate_runtime_evidence.py",
           "--task",
           "OCOR-DEV-0072",
@@ -28294,12 +28118,12 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "dc02de336b090d616cc4f87d4b6bb69885d731a292e64c3ed2ea838a0807edb7",
-        "seconds": 0.028,
+        "seconds": 0.032,
         "status": "PASS"
       },
       {
         "command": [
-          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "ocor-runtime/.venv/bin/python",
           "scripts/validate_runtime_evidence.py",
           "--task",
           "OCOR-DEV-0082",
@@ -28310,24 +28134,24 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "66ee0274e8d57f72510495dc9c4a71ac1334a886c6fbea7ddd7e135395909b83",
-        "seconds": 0.029,
+        "seconds": 0.032,
         "status": "PASS"
       },
       {
         "command": [
-          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "ocor-runtime/.venv/bin/python",
           "-m",
           "mypy"
         ],
         "commit": null,
         "exit_code": 0,
-        "raw_sha256": "c0eaa256f2b8fa36cd85132519f7338efef00777531d293295320398310ae87f",
-        "seconds": 4.835,
+        "raw_sha256": "1d5254de1f5cd2b65e2840c11867898bbc80efbab98f343299c70e0beddce4cc",
+        "seconds": 4.677,
         "status": "PASS"
       },
       {
         "command": [
-          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "ocor-runtime/.venv/bin/python",
           "scripts/validate_current_evidence_head.py",
           "--root",
           "."
@@ -28335,26 +28159,26 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "f98ea14038c1062a2f7f8dc9c6d1d53fdc73008f989f0ea6d015e48f1bdfe5e7",
-        "seconds": 1.432,
+        "seconds": 1.267,
         "status": "PASS"
       },
       {
         "command": [
-          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "ocor-runtime/.venv/bin/python",
           "/home/luca/.ocor-codex/rem-0063/cycle13-review-fix-20261120/registry-check.py"
         ],
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "f3d229cdd52a96576c7499265426477f2ee8fc9c1b26d5fe86bf65aea1c504ca",
-        "seconds": 2.111,
+        "seconds": 2.068,
         "status": "PASS"
       },
       {
         "command": [
-          "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+          "ocor-runtime/.venv/bin/python",
           "scripts/validate_ocor_change_scope.py",
           "--branch",
-          "governed/state-sync-rem0066-evidence-20261209",
+          "governed/state-sync-rem0060-activation-20261210",
           "--path",
           "reports/development/EXECUTION_STATE.json",
           "--path",
@@ -28367,13 +28191,13 @@
         "commit": null,
         "exit_code": 0,
         "raw_sha256": "008238e162643a7731ce850a1bdb9c0ff1dc787fb1a592a4fa1ca7550a503d32",
-        "seconds": 0.026,
+        "seconds": 0.032,
         "status": "PASS"
       }
     ],
     "failed": 0,
     "full_suite": "NOT_EXECUTED",
-    "full_suite_reason": "Il sottoproblema 24 deposita solo il record e i raw sul candidato. La campagna completa del sottoproblema 20 \u00e8 gi\u00e0 PASS e il controllo distinto del sottoproblema 21 \u00e8 gi\u00e0 PASS. Questo state sync non le riesegue.",
+    "full_suite_reason": "State-only checkpoint. No change to execution code or test inputs.",
     "historical_commands_before_b2_option1": [
       {
         "command": "sha256sum -c inputs/normative/SHA256SUMS",
@@ -33063,6 +32887,7 @@
     "historical_full_suite_reason_before_rem0066_full_campaign_20261209": "La campagna completa \u00e8 il sottoproblema 20 e non fa parte di questo state sync.",
     "historical_full_suite_reason_before_rem0066_prereview_disposition_20261209": "Sincronizzazione del sottoproblema 7. La campagna del prodotto segue la revisione del codice finale.",
     "historical_full_suite_reason_before_rem0066_state_probe_20261209": "La campagna completa del sottoproblema 20 \u00e8 gi\u00e0 PASS. Il controllo distinto del sottoproblema 21 \u00e8 gi\u00e0 PASS. Questo state sync non riesegue n\u00e9 l'una n\u00e9 l'altro.",
+    "measurement": "Run on the state text before inserting this result, as recorded in the iteration log.",
     "passed": 16,
     "previous_commands_ref": {
       "commit": "cc0d7ebd880cfbf6958b9aa59adfd5c82854badd",
@@ -33071,203 +32896,29 @@
     }
   },
   "test_results": {
-    "format_bytes": {
-      "command": [
-        "ocor-runtime/.venv/bin/python",
-        "-m",
-        "pytest",
-        "-q",
-        "reports/tests/test_classify_pull_request_ci_route.py",
-        "--tb=line"
-      ],
-      "donor": {
-        "admitted": 8,
-        "contract_admitted": 12,
-        "false_rejects": [
-          {
-            "context": "fence",
-            "ending": "eof",
-            "grep_count": 1,
-            "heading": "plain",
-            "prefix": "1",
-            "reason": "option_only_in_fence"
-          },
-          {
-            "context": "fence",
-            "ending": "lf",
-            "grep_count": 1,
-            "heading": "plain",
-            "prefix": "1",
-            "reason": "option_only_in_fence"
-          },
-          {
-            "context": "fence",
-            "ending": "eof",
-            "grep_count": 1,
-            "heading": "question",
-            "prefix": "A1",
-            "reason": "option_only_in_fence"
-          },
-          {
-            "context": "fence",
-            "ending": "lf",
-            "grep_count": 1,
-            "heading": "question",
-            "prefix": "A1",
-            "reason": "option_only_in_fence"
-          }
-        ],
-        "files": 72,
-        "grep_count_0": 24,
-        "grep_count_1": 48,
-        "source_commit": "f8147f1ae584c7377d69c3f456d92be7167c9ac4"
-      },
-      "green_commit": "f3c7e33bbcad6f9377b30d601b622e36be700b27",
-      "green_exit_code": 0,
-      "green_passed": 829,
-      "green_sha256": "6eab8a09eedfc7ef7579456da50e92b44408f25dc39ffddb114b6d91964862f4",
-      "grep": "GNU grep 3.12, LC_ALL=C grep -cE",
-      "interpreter": "CPython 3.12.11, worktree ocor-runtime/.venv",
-      "provenance": "scripts/validate_decision_request_format.py is new. Tests extend the traced route module. No second test module. Diff acquisition is subproblem 9.",
-      "red_commit": "f408f8ccf2cb863b20a98bac79edcd9970d342d0",
-      "red_exit_code": 1,
-      "red_failed": 182,
-      "red_passed": 647,
-      "red_reason": "FileNotFoundError: scripts/validate_decision_request_format.py",
-      "red_sha256": "3d56f1b09bf91139d5e210cc2c0c08162072eccd146dd7a0a6d1b206b212426a",
-      "start_commit": "31c1be0cece77f84338f2b2497e22c4c0bf2dc98"
+    "0031_new_regression_trace": "PENDING",
+    "additional_runtime_selections_passed": 5,
+    "document_harness": "14 PASS",
+    "drift_findings": 0,
+    "drift_inputs": 627,
+    "execution_commit": "2ec49a9204de4ec51c55957722d19c3edab11869",
+    "full_campaign": "NOT_EXECUTED",
+    "normative_checksums": "8/8",
+    "task_errors": 0,
+    "task_failures": 0,
+    "task_passing_subtests": 1043,
+    "task_pytest_cases": 636,
+    "task_skips": 0,
+    "teardown_residual": {
+      "containers": [],
+      "networks": [],
+      "volumes": []
     },
-    "format_diff": {
-      "command": [
-        "ocor-runtime/.venv/bin/python",
-        "-m",
-        "pytest",
-        "-q",
-        "reports/tests/test_classify_pull_request_ci_route.py",
-        "--tb=line"
-      ],
-      "green_commit": "e783119307db4856b5cdd38be3a7ec53466f3aef",
-      "green_exit_code": 0,
-      "green_passed": 922,
-      "green_sha256": "b807810442d7005b21e12455b914efb421d596e3dc5914e617513bceb968d99d",
-      "interpreter": "CPython 3.12.11, worktree ocor-runtime/.venv",
-      "provenance": "Partial adaptation of Git acquisition from f8147f1ae584c7377d69c3f456d92be7167c9ac4: rev-parse, unique merge-base, NUL name-status. Head blobs use git cat-file. Exact A and M only. A repeated A/M destination is git_error. Editorial donor rules are not used. Not byte-identical.",
-      "red_commit": "159c742da7b359851dc1709c0d39cfbd22f8f636",
-      "red_exit_code": 1,
-      "red_failed": 93,
-      "red_passed": 829,
-      "red_reason": "argparse SystemExit 2: --base and --head unrecognized, so a Git fault is not distinguished from an empty selection",
-      "red_sha256": "0f64697781f127009f88aa3b2169d31ae0be68089e9e425dbb4312cd68363332",
-      "start_commit": "f3c7e33bbcad6f9377b30d601b622e36be700b27"
-    },
-    "git_acquisition": {
-      "boundary": "Topologie e ref con repository Git reali e CLI in un processo distinto. Guasti locali con risposte controllate alla sola invocazione Git, attraverso main(), con verifica del JSON, dei byte Actions e degli argomenti.",
-      "characterization": {
-        "counter_pairs": 64,
-        "duplicate_destination_cases": 8,
-        "history_cases": 64,
-        "malformed_id_replies": 36,
-        "missing_or_empty_reference_cases": 12,
-        "process_fault_cases": 24,
-        "raw_mode_status_object_pairs": 1800,
-        "rename_copy_alignment_cases": 24,
-        "status_agreement_cases": 24,
-        "three_view_alignment_cases": 27
-      },
-      "command": "python -m pytest -q reports/tests/test_classify_pull_request_ci_route.py",
-      "copied_this_step": [],
-      "difference": "Ogni A/M dello stesso percorso poteva essere contata pi\u00f9 volte. La riconciliazione verifica ora l\u2019unicit\u00e0 di quel percorso prima della classificazione.",
-      "earlier_runs": [
-        {
-          "commit": "4e6b52e41ec97804b02c27553a7284b32332fce2",
-          "failed": 2,
-          "passed": 639,
-          "raw": "red-first.log"
-        },
-        {
-          "commit": "f135f22291cf163438038bcdc4b3126c46e98f5a",
-          "diagnosis": "Il record A della fixture conteneva separatori stampabili. Corretto prima del GREEN e aggiunti i vicini positivi per le singole A e M.",
-          "failed": 2,
-          "passed": 645,
-          "raw": "red-second.log"
-        }
-      ],
-      "green_commit": "31c1be0cece77f84338f2b2497e22c4c0bf2dc98",
-      "green_exit_code": 0,
-      "host": {
-        "cpu": "Intel(R) Core(TM) Ultra 9 275HX",
-        "ram_kib": 64199672,
-        "threads": 24
-      },
-      "implementation_files": [
-        "scripts/classify_pull_request_ci_route.py"
-      ],
-      "passed": 647,
-      "publication": "LOCAL_CHECKPOINT_PENDING_CANDIDATE_PRE_PUSH_GATES",
-      "raw_directory": "/home/luca/.ocor-codex/rem0066-a2-git-acquisition",
-      "raw_sha256": {
-        "candidate-drift.json": "7fc6dc3febfcae6475ecf71201fed6e92edcba6083d458d6aacdc1a1bd370b3e",
-        "candidate-heads.json": "f98ea14038c1062a2f7f8dc9c6d1d53fdc73008f989f0ea6d015e48f1bdfe5e7",
-        "candidate-plan.json": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
-        "candidate-rccad.json": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
-        "candidate-scope.log": "88c0d481a031f712a9e5d46006b51a9c4185b52316e0129926a9c7940cf5f433",
-        "green.log": "7a8eb0354ebaede7473f7909313e837524c65a63d74ae1c7ff10e5ecde37ea85",
-        "red-first.log": "deb11b7d5f681f60039bc220f9d3575e74b45a28a844d40909bc70f32853c4c7",
-        "red-second.log": "bc7581f0634317f45328e1fb82f53e007a102bb152972d38fc1dc4cea2f52062",
-        "red.log": "4eed4ff6fd97b539d9cddbceecb522e78197e1462a0dc3922f55a8d1d4849ecb",
-        "reverse.json": "2ffb88ab54ef36c2483abe7df2f3d39525c161649ea6cc4a8b456c20142719cc",
-        "ruff.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
-      },
-      "red_commit": "32284a99deefd1c2530945a9e4378512bf94cf56",
-      "red_exit_code": 1,
-      "red_failed": 8,
-      "red_passed": 639,
-      "skipped": 0,
-      "start_commit": "a94a795a0ed5809deac915a7431a0ee033410f0e",
-      "test_files": [
-        "reports/tests/test_classify_pull_request_ci_route.py"
-      ]
-    },
-    "preflight": {
-      "bootstrap_command": "scripts/bootstrap_ci_environment.py --execute --timeout 600",
-      "bootstrap_ready": 11,
-      "checksums_passed": 8,
-      "current_heads": 75,
-      "drift_checked_inputs": 627,
-      "fuseki_tag_observations": [
-        "2026-12-08T19:08:30Z prima del bootstrap",
-        "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1",
-        "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1",
-        "2026-12-08T19:10:57Z post-teardown",
-        "sha256:0a6b8b73a3626e7e478234e87a9c90e0596f5880c37f18ebc5c87d4288d2dd01",
-        "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1",
-        "docker tag ocor/jena-fuseki:preserve-f5a11814 ocor/jena-fuseki:6.2.0",
-        "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1",
-        "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1"
-      ],
-      "initial_preflight": "NEEDS_BOOTSTRAP: checkout isolato senza venv. Collegato il venv bloccato del medesimo candidato e ripetuto il controllo.",
-      "logs_sha256": {
-        "bootstrap.log": "7b90c4bb59b5d09786231774d281afbba4c382a10cbd0c8615b3cb5d8be35279",
-        "checksums.log": "0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34",
-        "drift.json": "7fc6dc3febfcae6475ecf71201fed6e92edcba6083d458d6aacdc1a1bd370b3e",
-        "fuseki-tags.log": "88989521c34dc9c77cc25fc9ba613a3101659f5e23ccb9e9eb0e510c071d1a53",
-        "heads.json": "f98ea14038c1062a2f7f8dc9c6d1d53fdc73008f989f0ea6d015e48f1bdfe5e7",
-        "preflight-initial.json": "cd2b13332e48df2dde1ef00885dccf293dacd4d6d2a94c8ed6268e7c4d481e4b",
-        "preflight.json": "98fcf8a3846a925a2cbc58c237972442dd7546b9c33d42f257a931e43528f29f",
-        "teardown.log": "ad016c68db4b29d6fcb3b5ed48d61165937639f5a25ceaa6a6c05bdcc295fb3a",
-        "verify.log": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413"
-      },
-      "teardown": {
-        "containers": [],
-        "networks": [],
-        "volumes": []
-      },
-      "toolchain": "PASS",
-      "verify_passed": 14
-    }
+    "validated_heads": 75,
+    "workflow_steps_passed": 39
   },
   "unresolved_blockers": [],
-  "updated_at": "2026-12-09T22:55:05Z",
-  "verify_request_id": "OCOR-DEV-REM-0066-d991b424d786-2",
-  "worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-rem0066-seal-20261209"
+  "updated_at": "2026-12-10T08:45:03Z",
+  "verify_request_id": null,
+  "worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-rem0060-activation-20261210"
 }

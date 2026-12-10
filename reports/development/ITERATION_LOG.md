@@ -17307,3 +17307,21 @@ I sedici gate locali di questo state sync sono eseguiti con Python 3.12.11 del l
 Attesa della CI di questo state sync, dichiarata prima dell'attesa: massimo 90 minuti dall'avvio della prima run, polling ogni 90 secondi. I tredici check obbligatori si giudicano per nome. `enable-auto-merge` skipped, neutral o assente non blocca. Un obbligatorio `failure`, `cancelled` o `timed_out` chiude l'attesa. Il diff di questa PR è limitato ai quattro file di stato, quindi la route attesa dopo l'integrazione del classificatore è `state_only`. Non è la campagna di qualifica.
 
 Prossima azione: ATTESA-ATTIVAZIONE: OCOR-DEV-REM-0060
+
+## 2026-12-10 — OCOR-DEV-REM-0060, attivazione del ciclo eccezionale 1
+
+La sezione di attivazione presente nel mandato di questa iterazione applica CONFINE-G6 (2026-11-20) e ATTIVAZIONE-AUTOMATICA-REM-0060 (2026-11-28). Il merge di REM-0066 e lo state sync #925 precedono l'attivazione. La PR #925 ha completato i 13 check obbligatori fra 2026-12-09T22:56:42Z e 2026-12-09T23:12:05Z (923 s). Baseline di questa iterazione `574af3c8f603a1c6232ff10adbe9d9664890e94c`.
+
+Il nuovo worktree dell'unità parte dal commit pubblicato `b869cc9c0e92b6d23b386cf5162c07d3ebc12aec`. Il merge `8b130567d86c5c67ba9e401bcb936c77e58fca4f` riconcilia registro, piano e manifest. L'inventario delle 75 teste su main identifica un solo input corrente coinvolto, il test del mission thread di 0031. La nuova regressione di 0031 richiede la traccia A1. I candidati preesistenti di 0005, 0050 e 0082 restano nella storia del branch.
+
+Sul primo merge la prova del piano ha rifiutato il percorso della traccia 0031. Il commit `2ec49a9204de4ec51c55957722d19c3edab11869` lo ammette. La ripetizione ha dato PASS. Gli 8 checksum, i 14 controlli del documento, le 75 teste e i 627 input sono stati verificati. La suite del task sullo stack reale ha dato 636 test e 1.043 sottocasi passati, zero fallimenti, errori e skip. Il limite del task era 45 minuti. Il bootstrap CI (limite 600 s) ha portato 11 servizi a READY. Il reset iniziale del worktree nuovo aveva restituito FAIL. Il teardown CI ha verificato l'assenza di risorse prima del bootstrap e il teardown finale ha restituito zero container, reti e volumi.
+
+Il record del candidato elenca 34 passi rapidi, cinque controlli aggiuntivi e cinque selezioni runtime dei workflow. Sul commit di deposito `4eb3e743c68d8bec7c32186adbb5082ecdf98c30`, un controllo di piano eseguito nello stesso checkout dell'allineamento documentale ha visto il file generato `lld_add_alignment_results.json`. La ripetizione del passo tooling in un checkout pulito ha dato PASS. L'unico file differente dal commit di esecuzione è il record dell'unità. Il controllo meccanico dei digest ha verificato i 21 input del record e un input del record storico 0031. La campagna a quattro corsie, il controllo distinto, la nuova traccia e la verifica finale sono ancora da eseguire.
+
+Implementatori dell'unità: Claude Code, claude-opus-5-5 (Anthropic), iterazioni 1–7; Codex (OpenAI), iterazioni 8–9, variante storica non registrata; Codex gpt-6.2-astra, effort ultra (OpenAI), iterazione 10. Il revisore preventivo assegnato è Claude Code claude-fable-5-2, effort max (Anthropic), fornitore delle iterazioni 1–7. Il verifier assegnato è Cursor/Grok (xAI). Richiesta preventiva `OCOR-DEV-REM-0060-4eb3e743c68d-pre`. Nessun verdetto o sigillo in questa iterazione.
+
+Lo state sync attende i 13 check obbligatori per nome sull'HEAD esatto. Limite di attesa 90 minuti dalla prima run, polling ogni 60 secondi. E1=0, E2=0 e Verified=0.
+
+Prima del deposito sono passati tutti i 16 controlli locali dello state sync. Comandi, esiti e impronte degli stdout sono in `state_sync_local_gates.commands`.
+
+Prossima azione: riprendere OCOR-DEV-REM-0060 dopo la revisione preventiva OCOR-DEV-REM-0060-4eb3e743c68d-pre.

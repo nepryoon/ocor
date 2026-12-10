@@ -1,6 +1,6 @@
 {
   "background_activities_remaining": false,
-  "baseline_commit": "1ddef1004b7a3b00182c1f86f550a58e73bfe939",
+  "baseline_commit": "574af3c8f603a1c6232ff10adbe9d9664890e94c",
   "blocker_manifest": {
     "historical_sha256_before_b2_section_absent_recheck": "ff57d78b77a378c7d4e1671797f7af727fc55d9bb182012054593d195a13a497",
     "historical_sha256_before_continuita_recheck_20261204": "eb7c6cf641ba58ead5d28727344eecb6065f6fe560d275325b040948f8d65bff",
@@ -434,7 +434,7 @@
       "updated_at": "2026-12-08T14:06:42Z"
     }
   ],
-  "direct_ready_disposition": "OCOR-DEV-REM-0066 unit A is sealed on origin/main. OCOR-DEV-REM-0060 awaits the exceptional-cycle section. OCOR-DEV-REM-0070 stays OPEN_NOT_STARTED until a Product Owner decision fixes its roles. direct_ready_tasks is empty.",
+  "direct_ready_disposition": "riprendere OCOR-DEV-REM-0060 dopo la revisione preventiva OCOR-DEV-REM-0060-4eb3e743c68d-pre",
   "direct_ready_tasks": [],
   "historical_background_activities_remaining_before_rem0066_cycle4_nogo": false,
   "historical_baseline_commit_before_continuita_recheck_20261204": "fae219d63a09109a7e8b2639cdc0c274487de34b",
@@ -4977,66 +4977,41 @@
   "historical_worktree_before_terminal_blocked_confirm_20261204": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-continuita-recheck-20261204",
   "historical_worktree_before_terminal_blocked_confirm_20261206": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-rem0066-redesign-plan-allowlist-20261206",
   "in_progress_unit": {
-    "assigned_cycle": 2,
+    "assigned_cycle": 1,
     "blocked_on": null,
-    "branch": "governed/ocor-dev-rem-0066-fast-path",
-    "head": "31c1be0cece77f84338f2b2497e22c4c0bf2dc98",
-    "historical_blocked_on_before_rem0066_redesign_option2_20261206": "OCOR-DEV-REM-0066-REDESIGN",
-    "historical_head_before_rem0066_option2_cell_path_scans_20261206": "1b91a3429b037cec00c45fcead5bf898306454c8",
-    "historical_head_before_rem0066_option2_green_migration_20261206": "a63c462c0d7a15294033bc3f96c178805dcdd583",
-    "historical_head_before_rem0066_redesign_option2_20261206": "0425b40e57761b2af562f2da1ef9d44fa559009e",
-    "id": "OCOR-DEV-REM-0066",
-    "note": "Chiusa l\u2019acquisizione Git del classificatore. Il sottoproblema 8 sul formato delle richieste \u00e8 eseguibile.",
-    "partial_block": null,
-    "phase": "REM0066_UNIT_A_CYCLE2_CLASSIFIER_GIT_ACQUISITION_GREEN",
-    "repair_cycle_6": "CLOSED_BY_REM-0066-RITORNO-AL-PROGETTO (2026-12-05)",
-    "request_id": null,
-    "status": "IN_PROGRESS",
-    "task_id": "OCOR-DEV-REM-0066"
+    "branch": "governed/ocor-dev-rem-0060-ncp-u12-tests",
+    "head": "4eb3e743c68d8bec7c32186adbb5082ecdf98c30",
+    "status": "AWAITING_PREVENTIVE_REVIEW",
+    "unit": "OCOR-DEV-REM-0060"
   },
   "independent_reachable_tasks_after_excluding_blocked_roots": [],
   "local_controls": {
-    "bootstrap_command": "scripts/bootstrap_ci_environment.py --execute --timeout 600",
-    "bootstrap_ready": 11,
-    "checksums_passed": 8,
-    "current_heads": 75,
-    "drift_checked_inputs": 627,
-    "fuseki_tag_observations": [
-      "2026-12-08T19:08:30Z prima del bootstrap",
-      "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1",
-      "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1",
-      "2026-12-08T19:10:57Z post-teardown",
-      "sha256:0a6b8b73a3626e7e478234e87a9c90e0596f5880c37f18ebc5c87d4288d2dd01",
-      "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1",
-      "docker tag ocor/jena-fuseki:preserve-f5a11814 ocor/jena-fuseki:6.2.0",
-      "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1",
-      "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1"
-    ],
-    "initial_preflight": "NEEDS_BOOTSTRAP: checkout isolato senza venv. Collegato il venv bloccato del medesimo candidato e ripetuto il controllo.",
-    "logs_sha256": {
-      "bootstrap.log": "7b90c4bb59b5d09786231774d281afbba4c382a10cbd0c8615b3cb5d8be35279",
-      "checksums.log": "0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34",
-      "drift.json": "7fc6dc3febfcae6475ecf71201fed6e92edcba6083d458d6aacdc1a1bd370b3e",
-      "fuseki-tags.log": "88989521c34dc9c77cc25fc9ba613a3101659f5e23ccb9e9eb0e510c071d1a53",
-      "heads.json": "f98ea14038c1062a2f7f8dc9c6d1d53fdc73008f989f0ea6d015e48f1bdfe5e7",
-      "preflight-initial.json": "cd2b13332e48df2dde1ef00885dccf293dacd4d6d2a94c8ed6268e7c4d481e4b",
-      "preflight.json": "98fcf8a3846a925a2cbc58c237972442dd7546b9c33d42f257a931e43528f29f",
-      "teardown.log": "ad016c68db4b29d6fcb3b5ed48d61165937639f5a25ceaa6a6c05bdcc295fb3a",
-      "verify.log": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413"
-    },
-    "teardown": {
+    "0031_new_regression_trace": "PENDING",
+    "additional_runtime_selections_passed": 5,
+    "document_harness": "14 PASS",
+    "drift_findings": 0,
+    "drift_inputs": 627,
+    "execution_commit": "2ec49a9204de4ec51c55957722d19c3edab11869",
+    "full_campaign": "NOT_EXECUTED",
+    "normative_checksums": "8/8",
+    "task_errors": 0,
+    "task_failures": 0,
+    "task_passing_subtests": 1043,
+    "task_pytest_cases": 636,
+    "task_skips": 0,
+    "teardown_residual": {
       "containers": [],
       "networks": [],
       "volumes": []
     },
-    "toolchain": "PASS",
-    "verify_passed": 14
+    "validated_heads": 75,
+    "workflow_steps_passed": 39
   },
-  "minimal_unblock_action": "The loop adds the section Ciclo eccezionale di OCOR-DEV-REM-0060 after it checks that the GO_FOR_EVIDENCE_SEAL of OCOR-DEV-REM-0066 is on origin/main at merge 1ddef1004b7a3b00182c1f86f550a58e73bfe939. The activation is not a decision request.",
-  "next_executable_action": "ATTESA-ATTIVAZIONE: OCOR-DEV-REM-0060",
+  "minimal_unblock_action": null,
+  "next_executable_action": "riprendere OCOR-DEV-REM-0060 dopo la revisione preventiva OCOR-DEV-REM-0060-4eb3e743c68d-pre",
   "next_task": "OCOR-DEV-REM-0060",
   "open_decision_request": null,
-  "phase": "ATTESA_ATTIVAZIONE_OCOR_DEV_REM_0060",
+  "phase": "REM0060_EXCEPTIONAL_CYCLE_1_AWAITING_PREVENTIVE_REVIEW",
   "preamble_recheck": {
     "bytes": 804658,
     "checked_request": "OCOR-DEV-REM-0066-WORKFLOW-PREPARATION",
@@ -5053,13 +5028,16 @@
     "sha256": "b2cff15d80521be435d9256a43e5098209be0ac3c8ef1c6cec89b99a696acf46"
   },
   "previous_status": "NOT_TERMINAL",
-  "reason": "OCOR-DEV-REM-0066 unit A is integrated. The instruction file has no section Ciclo eccezionale di OCOR-DEV-REM-0060. No other executable work remains.",
-  "recorded_at": "2026-12-09T22:55:05Z",
+  "reason": "The exceptional-cycle instruction activated NCP-U12.",
+  "recorded_at": "2026-12-10T08:45:03Z",
   "remaining_backlog_tasks": 9,
-  "resolution": "TERMINAL_BLOCKED",
+  "resolution": "Activation recorded. Local targeted verification complete and stack removed.",
   "schema_version": "1.0",
-  "session_resources_created": "Teardown del bootstrap CI verificato con inventario residui vuoto.",
-  "status": "TERMINAL_BLOCKED",
+  "session_resources_created": {
+    "candidate_worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0060-cycle1-activation-20261210",
+    "disposable_stack": "REMOVED"
+  },
+  "status": "NOT_TERMINAL",
   "suspended_by_programme": [
     "OCOR-DEV-0060",
     "OCOR-DEV-0062",
@@ -5071,8 +5049,8 @@
     "OCOR-DEV-0068",
     "OCOR-DEV-0069"
   ],
-  "terminal_state": "TERMINAL_BLOCKED",
-  "updated_at": "2026-12-09T22:55:05Z",
+  "terminal_state": "CONTINUE",
+  "updated_at": "2026-12-10T08:45:03Z",
   "verify_request_id": null,
-  "worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-rem0066-seal-20261209"
+  "worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-rem0060-activation-20261210"
 }
