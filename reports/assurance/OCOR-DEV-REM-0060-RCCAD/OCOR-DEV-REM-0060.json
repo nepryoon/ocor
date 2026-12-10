@@ -732,7 +732,7 @@
     },
     "worktree_provenance": "Fresh checkout of the published candidate. No unpublished parallel work was imported."
   },
-  "execution_commit": "2ec49a9204de4ec51c55957722d19c3edab11869",
+  "execution_commit": "a5fe3ce28eea6eb540e572a67795608ed94ef164",
   "existing_tests_ast_comparison": {
     "modules": [
       {
@@ -1383,7 +1383,7 @@
     "ocor-runtime/tests/schemas/test_contract_meta_corpus.py": "28d486d9c7211a953f07d844145153c611ca9754d22d2a9921ea96b5e2678853",
     "ocor-runtime/tests/schemas/test_materialised_contract_integrity.py": "55e3c6964af0600d3ac662713e782e30daeb53dda3746eed0cabb1f2255da113",
     "ocor-runtime/tests/schemas/test_schema_integrity.py": "b976087c6a90d82adbb55048819afb3b0c9989f00e827a64b976a53270ba2efa",
-    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0060.py": "878ac9749e85a6a9a7740a61c235ad67d9a273f657426aca038dd6fbe99cd56a",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0060.py": "9724752e62ac2f9397a0370b2db57540a4a77670fcdab25133ac485b0473cf9b",
     "ocor-runtime/tests/techniques/golden/causal_logistics_scm.json": "9d951dcb046ceee7928685d186ad83fdeca00da0ce57b8162e2a8f13fafb20e7",
     "ocor-runtime/tests/techniques/test_c6_fsm_and_lease_state_models.py": "aaadb2adeb9c8795a2fd52bebb367059170853612e96d43491db756dadb9e345",
     "ocor-runtime/tests/techniques/test_c7_golden_and_metamorphic.py": "d85b957a40b803a0e51d7b86c1f4197b7b8aa9e87a32a0aae3d97b54952202e9",
@@ -2011,7 +2011,7 @@
       "reports/tests/test_normative_conformance_register.py"
     ],
     "coverage": "Task selection on the real disposable stack. Subtests are counted separately from pytest cases.",
-    "full_suite": "NOT_EXECUTED",
+    "full_suite": "PASS at a5fe3ce28eea6eb540e572a67795608ed94ef164: 6430 tests, 0 failures, 0 errors, 0 skipped",
     "head": "d2464f7d66db7b3f289b017639b278c60860ceae",
     "junit_counts": {
       "errors": "0",
@@ -2169,5 +2169,239 @@
       "summary": "file parses routed through module loaders, behaviour unchanged: 426 passed"
     },
     "fingerprint_command": "sha256 of the sorted 'classname::name outcome' lines of the JUnit XML (~/.ocor-codex/rem-0060/redgreen.sh, iter2/live.sh on the CI stack)"
+  },
+  "qualifying_campaign": {
+    "admission_level": "FOUR_LANE",
+    "campaign": "a5fe3ce28eea-1796908722",
+    "collected": 6430,
+    "collected_sha256": "ed5d564bbd0f2093d0be9546bdcaf88297f8ba0dcb939b3403ed18942ddbd182",
+    "command": "ocor-runtime/.venv/bin/python scripts/run_local_lane_campaign.py --execute <work-dir> --expected-head a5fe3ce28eea6eb540e572a67795608ed94ef164 --tool-bin <locked-tool-bin>",
+    "duplicated": 0,
+    "errors": 0,
+    "executed": 6430,
+    "failures": 0,
+    "head": "a5fe3ce28eea6eb540e572a67795608ed94ef164",
+    "host_residue": "none",
+    "lane_cases": [
+      1,
+      1558,
+      2327,
+      2544
+    ],
+    "lanes_run": 4,
+    "limit_seconds": 5400,
+    "margin_seconds": 3556.991,
+    "memory_available_kib_at_admission": 56205404,
+    "missing": 0,
+    "mode": "FOUR_LANE",
+    "nonqualifying_starts": [
+      {
+        "reason": "qualification tools directory absent from the worktree",
+        "seconds": 6.766,
+        "status": "FAIL"
+      },
+      {
+        "reason": "expected-head argument did not match the checkout",
+        "seconds": 0.248,
+        "status": "FAIL"
+      }
+    ],
+    "po_decision_required": false,
+    "power_end": "MAINS 2026-12-10T13:49:25Z",
+    "power_start": "MAINS 2026-12-10T13:18:42Z",
+    "result_sha256": "1836a63251714a5d108111d8ac11ec2ed58ac37bdcefcce889ff99c6a48ffc7d",
+    "skipped": 0,
+    "status": "PASS",
+    "teardown": "PASS on four lanes",
+    "tests": 6430,
+    "threshold_seconds": 3600,
+    "total_duration_seconds": 1843.009,
+    "unexpected": 0
+  },
+  "pre_campaign_gate_final": {
+    "base": "349c8109ac134fec937b4edcade544051185c3a7",
+    "failed": 0,
+    "head": "a5fe3ce28eea6eb540e572a67795608ed94ef164",
+    "results_sha256": "c2136bb7055381e5868e337cabdc3d9e381e0a18e597ac0841e1a32b409e31ca",
+    "status": "PASS",
+    "steps": [
+      {
+        "code": 0,
+        "step": "Run pinned in-repository scanners",
+        "workflow_job": "supply-chain"
+      },
+      {
+        "code": 0,
+        "step": "Reject immutable-path and task-ledger regressions",
+        "workflow_job": "delivery-activation"
+      },
+      {
+        "code": 0,
+        "step": "Build pinned TypeScript SDK and oracle",
+        "workflow_job": "delivery-activation"
+      },
+      {
+        "code": 0,
+        "step": "Validate approved development plan and runner",
+        "workflow_job": "delivery-activation"
+      },
+      {
+        "code": 0,
+        "step": "Test repository protection and runner controls",
+        "workflow_job": "delivery-activation"
+      },
+      {
+        "code": 0,
+        "step": "Lint approved planning Markdown",
+        "workflow_job": "delivery-activation"
+      },
+      {
+        "code": 0,
+        "step": "Validate and render Mermaid DAG",
+        "workflow_job": "delivery-activation"
+      },
+      {
+        "code": 0,
+        "step": "Validate RCCAD and immutable inputs",
+        "workflow_job": "tooling-policy"
+      },
+      {
+        "code": 0,
+        "step": "Prove exact checked-out head",
+        "workflow_job": "tooling-policy"
+      },
+      {
+        "code": 0,
+        "step": "Validate lock schemas and instances",
+        "workflow_job": "tooling-policy"
+      },
+      {
+        "code": 0,
+        "step": "Run positive and negative tooling acceptance",
+        "workflow_job": "tooling-policy"
+      },
+      {
+        "code": 0,
+        "step": "Validate manifests and Compose rendering",
+        "workflow_job": "tooling-policy"
+      },
+      {
+        "code": 0,
+        "step": "Validate language policy (DEC-212)",
+        "workflow_job": "tooling-policy"
+      },
+      {
+        "code": 0,
+        "step": "Validate evidence input drift against HEAD (R3)",
+        "workflow_job": "tooling-policy"
+      },
+      {
+        "code": 0,
+        "step": "mypy --strict (DEC-212 Phase 2.1: ocor-runtime/src and scripts)",
+        "workflow_job": "type-and-lint-gate"
+      },
+      {
+        "code": 0,
+        "step": "ruff check, repository-wide (DEC-212 Phase 2.1)",
+        "workflow_job": "type-and-lint-gate"
+      },
+      {
+        "code": 0,
+        "step": "tsc --strict (DEC-212 Phase 2.3: TypeScript SDK)",
+        "workflow_job": "type-and-lint-gate"
+      },
+      {
+        "code": 0,
+        "step": "Contract generator reference-resolution remediation (OCOR-DEV-REM-0010)",
+        "workflow_job": "type-and-lint-gate"
+      },
+      {
+        "code": 0,
+        "step": "NFR-022 cross-SDK conformance (DEC-212 Phase 2.3)",
+        "workflow_job": "type-and-lint-gate"
+      },
+      {
+        "code": 0,
+        "step": "Backlog generator reality-parity regression (DEC-212 Phase 2.4)",
+        "workflow_job": "type-and-lint-gate"
+      },
+      {
+        "code": 0,
+        "step": "Runtime evidence validator fail-closed gate (OCOR-DEV-REM-0016)",
+        "workflow_job": "type-and-lint-gate"
+      },
+      {
+        "code": 0,
+        "step": "Evidence input drift validator fail-closed gate (R3)",
+        "workflow_job": "type-and-lint-gate"
+      },
+      {
+        "code": 0,
+        "step": "Phase 3 language-migration benchmark harness guards (DEC-212 Phase 3)",
+        "workflow_job": "type-and-lint-gate"
+      },
+      {
+        "code": 0,
+        "step": "Meta-validate schema and validate methodology instance",
+        "workflow_job": "rccad-methodology"
+      },
+      {
+        "code": 0,
+        "step": "Validate RCCAD manifest, state, evidence and fitness functions",
+        "workflow_job": "rccad-methodology"
+      },
+      {
+        "code": 0,
+        "step": "Run RCCAD positive and negative acceptance tests",
+        "workflow_job": "rccad-methodology"
+      },
+      {
+        "code": 0,
+        "step": "Prove immutable normative inputs",
+        "workflow_job": "rccad-methodology"
+      },
+      {
+        "code": 0,
+        "step": "Verify immutable source and report manifests",
+        "workflow_job": "validation-closure"
+      },
+      {
+        "code": 0,
+        "step": "Run complete post-remediation document harness",
+        "workflow_job": "validation-closure"
+      },
+      {
+        "code": 0,
+        "step": "Run governed OpenAPI 3.1 validation",
+        "workflow_job": "validation-closure"
+      },
+      {
+        "code": 0,
+        "step": "Execute conditional report guards and campaign supervisor tests",
+        "workflow_job": "validation-closure"
+      },
+      {
+        "code": 0,
+        "step": "Verify DEC-208 authoritative promotion",
+        "workflow_job": "validation-closure"
+      },
+      {
+        "code": 0,
+        "step": "Validate governed-memory contract branches",
+        "workflow_job": "fgm"
+      },
+      {
+        "code": 0,
+        "step": "Reject missing, skipped or non-content-addressed evidence",
+        "workflow_job": "evidence"
+      }
+    ],
+    "steps_executed": 34
+  },
+  "record_coherence_scan_iteration_11": {
+    "errors": [
+      "One historical implementer identity still carries an effort key. The iteration-11 Grok identity does not. The errors list recorded at 60eb8bfe is unchanged."
+    ],
+    "script_sha256": "fa17106063c170651cfe60201342097dbe47fcd69922129de962c3cdb3c498ff"
   }
 }
