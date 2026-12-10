@@ -13,12 +13,12 @@
       "status": "MERGED"
     },
     "background_processes_remaining": false,
-    "baseline_commit": "574af3c8f603a1c6232ff10adbe9d9664890e94c",
+    "baseline_commit": "e6237d64f2daff77d4c193ecee633f268d2e3905",
     "blocking_decision_request": null,
     "blocking_decision_request_scope": null,
-    "branch": "governed/state-sync-rem0060-verify-request-20261210",
+    "branch": "governed/state-sync-rem0060-repair1-checkpoint-20261210",
     "candidate_branch": "governed/ocor-dev-rem-0060-ncp-u12-tests",
-    "candidate_head": "26ef5c9f881815ce716004a4783c1d1e633bdce2",
+    "candidate_head": "ac44bf341a3f93fa5661f703f117b17d1e97abd5",
     "canonical_r1_disposition": {
       "adopted_option": "2",
       "applied": false,
@@ -1452,7 +1452,7 @@
       "sections": 278,
       "sha256": "51cc843372f1e2bc5a7adb627748d9b7a6b717ccbbc0e0a59baa6312fccb4286"
     },
-    "execution_commit": "2ec49a9204de4ec51c55957722d19c3edab11869",
+    "execution_commit": "e1b2268f7f9e0aad25dd46e48f04a00127947250",
     "executor": "Codex gpt-6.2-astra, ultra (OpenAI)",
     "existing_tests_changed": true,
     "full_suite": "NOT_EXECUTED",
@@ -5286,7 +5286,7 @@
       "workflow_steps_passed": 39
     },
     "next_action": "ATTESA-VERIFIER: OCOR-DEV-REM-0060-26ef5c9f8818-0 head 26ef5c9f881815ce716004a4783c1d1e633bdce2; integrate only on GO_FOR_EVIDENCE_SEAL",
-    "phase": "REM0060_EXCEPTIONAL_CYCLE_1_AWAITING_PREVENTIVE_REVIEW",
+    "phase": "REM0060_REPAIR_1_LOCAL_CHECKPOINT",
     "plan_allowlist_decision_request": {
       "branch": "governed/decision-request-ocor-dev-rem-0063-ci-part-wall-plan-allowlist",
       "commit": "7a1d9061fa1264bb8962c25444a4b693ae85871c",
@@ -5951,6 +5951,15 @@
       "result": "SECTION_ABSENT",
       "section_sought": "OCOR-DEV-REM-0068-VERIFICATION-NO-GO",
       "sections": 267
+    },
+    "previous_rem0060_verification_checkpoint": {
+      "branch": "governed/state-sync-rem0060-verify-request-20261210",
+      "candidate_head": "26ef5c9f881815ce716004a4783c1d1e633bdce2",
+      "full_suite": "NOT_EXECUTED",
+      "phase": "REM0060_EXCEPTIONAL_CYCLE_1_AWAITING_PREVENTIVE_REVIEW",
+      "repair_cycle": null,
+      "verify_request_id": "OCOR-DEV-REM-0060-26ef5c9f8818-0",
+      "worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-rem0060-verify-request-20261210"
     },
     "previous_unit_snapshot": {
       "commit": "574af3c8f603a1c6232ff10adbe9d9664890e94c",
@@ -22034,7 +22043,7 @@
       "review_type": "REMEDIATION",
       "verifier_started_by_implementer": false
     },
-    "repair_cycle": null,
+    "repair_cycle": 1,
     "repair_cycle_disposition": "CLOSED_BY_REM-0066-RITORNO-AL-PROGETTO (2026-12-05)",
     "reserve_iteration_rem0066_cache_guard": {
       "agent": "Grok Build",
@@ -22183,10 +22192,10 @@
     },
     "unit": "OCOR-DEV-REM-0060",
     "unit_head": "26ef5c9f881815ce716004a4783c1d1e633bdce2",
-    "updated_at": "2026-12-10T14:05:56Z",
+    "updated_at": "2026-12-10T16:59:05Z",
     "verdict_sha256": null,
-    "verify_request_id": "OCOR-DEV-REM-0060-26ef5c9f8818-0",
-    "worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-rem0060-verify-request-20261210"
+    "verify_request_id": null,
+    "worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-rem0060-repair1-checkpoint-20261210"
   },
   "backlog_escalations": {
     "OCOR-DEV-0048": {
@@ -113097,6 +113106,15 @@
           }
         ],
         "iteration_limit": 13,
+        "json_branch_inventory": {
+          "if_occurrences": 48,
+          "note": "Percorsi raggiungibili seguendo anche i riferimenti; conta le occorrenze per sito, non i soli nodi distinti.",
+          "oneof_alternatives": 53,
+          "oneof_occurrences": 26,
+          "path": "/home/luca/.ocor-codex/rem-0060/repair1-codex-20261210/json-branch-inventory.json",
+          "sha256": "3a8dfcb91e00a4db7db52845233556682dd549a3d9b574f4409858e8c793e45e",
+          "status": "DIAGNOSTIC_ONLY"
+        },
         "local_branch": "governed/ocor-dev-rem-0060-repair1-checkpoint",
         "next_action": "Riprendere il ciclo 1 di OCOR-DEV-REM-0060 da ac44bf341a3f93fa5661f703f117b17d1e97abd5 nel worktree /home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0060-cycle1-activation-20261210 sul branch locale governed/ocor-dev-rem-0060-repair1-checkpoint. Completare VF-001 del verdetto archiviato: inventario ricorsivo dei rami JSON Schema, test positivi e negativi con isolamento della ragione di rifiuto e sonde D1\u2013D5 e C0. Poi misurare la riqualifica A1 di OCOR-DEV-0031, preparare i percorsi esatti per il deposito B2 e allineare i campi del record alla campagna nuova. Applicare la revisione preventiva del ciclo prima della suite completa e chiedere la verifica soltanto dopo le prove complete. Il branch remoto pubblicato \u00e8 ancora a 26ef5c9f881815ce716004a4783c1d1e633bdce2.",
         "remote_change_explanation": "PR #927 (solo README), merge del PO durante la prima verifica; nessuna scrittura remota imputata al verifier.",
