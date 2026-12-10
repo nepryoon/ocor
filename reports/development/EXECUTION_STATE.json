@@ -81701,39 +81701,66 @@
     "recorded_at": "2026-10-27T00:51:09.837104+00:00"
   },
   "previous_active_iteration_reference": {
-    "commit": "bbd9cf9567cbda2ec8d299f65ab935290c18c1d7",
-    "status": "SEALED_MERGED",
-    "task_id": "OCOR-DEV-REM-0060"
+    "head": "8ac669c8b1474d09363fbed3ef42aba16f8b19a8",
+    "state_commit": "8cd6f34076fd0b0c8d0eebe5b694c631f24ed32a",
+    "unit": "OCOR-DEV-REM-0063"
   },
   "previous_candidate_ci": {
-    "head_sha": "daae9813702aff3497cf9b2d767fb79f12c5294b",
-    "merge_commit": "43c92285caf5a1f298cce4a91606debab2c9216b",
-    "merged_at": "2026-12-10T21:43:15Z",
-    "pr": 933,
+    "bad_checks": [],
+    "checkruns_json_sha256": "fe98de1fdbc1d6b2d10be9e972af53dd43f5e2caadf06333fd48238495627453",
+    "head_sha": "8c018940a80fb0ccab53c6ce6120919e8fd7f18a",
+    "longest_jobs_seconds": {
+      "delivery-activation part 4/4": 2448,
+      "rccad-methodology part 4/4": 2473,
+      "validation-closure part 4/4": 2367
+    },
+    "merge_commit": "8bfb22f44b255973a3ce028dff70a0417ca438ca",
+    "note": "required check results from the GitHub check-runs API on the exact head",
+    "observed_at": "2026-11-12T23:19:15+00:00",
+    "pr": 609,
     "required_checks": [
-      "backend-compatibility-not-ba-evidence",
       "contract",
-      "delivery-activation",
-      "evidence",
-      "fgm-contract-readiness-not-runtime-evidence",
+      "unit",
       "integration-postgresql",
+      "backend-compatibility-not-ba-evidence",
+      "evidence",
       "mandatory-gates",
       "rccad-methodology",
+      "delivery-activation",
+      "validation-closure",
       "supply-chain",
-      "tooling-policy",
       "type-and-lint-gate",
-      "unit",
-      "validation-closure"
+      "tooling-policy",
+      "fgm-contract-readiness-not-runtime-evidence"
     ],
-    "result": "13/13 success",
+    "required_results": {
+      "backend-compatibility-not-ba-evidence": "success",
+      "contract": "success",
+      "delivery-activation": "success",
+      "evidence": "success",
+      "fgm-contract-readiness-not-runtime-evidence": "success",
+      "integration-postgresql": "success",
+      "mandatory-gates": "success",
+      "rccad-methodology": "success",
+      "supply-chain": "success",
+      "tooling-policy": "success",
+      "type-and-lint-gate": "success",
+      "unit": "success",
+      "validation-closure": "success"
+    },
+    "reruns": 0,
     "run_ids": [
-      48646632167,
-      48646632192,
-      48646632197,
-      48646632210,
-      48646632251,
-      48646632348
-    ]
+      "43318566003",
+      "43318566269",
+      "43318566654",
+      "43318566197",
+      "43318565914",
+      "43318565887",
+      "43318566416"
+    ],
+    "status": "PASS_MERGED",
+    "summary_en": "13/13 required checks success, 0 reruns",
+    "summary_it": "13/13 check obbligatori verdi, 0 rerun; job piu lunghi rccad-methodology part 4/4 2473 s, delivery-activation part 4/4 2448 s, validation-closure part 4/4 2367 s"
   },
   "previous_candidate_ci_reference": {
     "head_sha": "5aacd9d827cffa866f9a3afdcd8fedbb768063f5",
@@ -81746,8 +81773,11 @@
   },
   "previous_exact_next_action": "Rilettura del preambolo immediatamente prima di questo state sync, 2026-12-03T22:36:16Z, file /home/luca/.ocor-codex/openhands_preamble.md, sha256 7f8ee7009eb80785574e47fc067e047f0700da39232e3f3f58360e18d0139fe5, 745561 byte, 4447 newline, 289 sezioni. Ultima sezione: ## OCOR-DEV-REM-0066-CYCLE5-SCAN-BINDING (2026-12-03) \u2014 decisione del PO, su delega completa. E identica alla registrazione del 2026-12-03T21:35:19Z. Adotta A1 di OCOR-DEV-REM-0066-CYCLE5-SCAN-BINDING. A1 non si rifa. Rosso b6979d82771185e900fceb22c2618290d9b82f65, parent 0eb87bb9e3af7d3c143b5e7f6a7317019b94e53f. Verde 35c697591b7dc1a99aa6a7fb2885b1a1d4d482be. Branch governed/ocor-dev-rem-0066-state-only-ci. Il commit S reale e 7e93b29cd8afc05aea95c0a0912b0bed5134a67d, parent 35c697591b7dc1a99aa6a7fb2885b1a1d4d482be. L'albero di S e identico all'albero del verde: contiene scripts/rem0066_scan_cell.py, scripts/rem0066_scan_path.py e scripts/rem0066_scan_roles.py, contiene self_check.table di 68 righe e 408 celle, e non contiene cycle5_p2_scans. Una lettura locale di scan_cell e scan_path su quell'albero e PASS; gli stdout non sono depositati e non sono la citazione. scan_roles non e la scansione ufficiale. Non rifare la prova. Non rifare S. Non aprire in questa registrazione il gate pre-campagna, la revisione preventiva, la campagna, verify_request.json ne la pull request del candidato. La sezione precedente adotta A1 e B1 di OCOR-DEV-REM-0063-CI-PART-WALL-REFORMULATION-2, commit 67b1c57a0ca95c07940a2cc950bff8bf60a6ba5c, sha256 025d9188434beb1f189fdfe2e39ae0e211958a2f867cbcc3ccbacd9da774f835. Non e applicata. S e registrato: l'iterazione seguente la applica, salvo una sezione piu nuova, e non la mescola a S. Non mergiare la PR #722. Non rilanciare il run 47087639938. Non cambiare PART_LIMIT_SECONDS 2700, PART_REBALANCE_SECONDS 1800, il numero di parti, la partizione, i workflow, il sigillo 7b0b90ee79bdae51b22365faca2a54159502a44f ne scripts/run_local_lane_campaign.py. Non avviare OCOR-DEV-REM-0060. Non mergiare la PR #860 ne la PR #861. Non confermare TERMINAL_BLOCKED. B1 resta applicata e non si rifa. Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO. baseline_commit: 9ec3eb99e3af5e0bc96a991efed6b5fddf098512. File di istruzioni /home/luca/.ocor-codex/logs/20261203T232446-implementer-task-grok.md, sha256 3eeae12adf3acb95f6367143e908bace35be0a9b8a32bbbef869c6557a71b9fe.",
   "previous_state_sync_ci_reference": {
-    "commit": "bbd9cf9567cbda2ec8d299f65ab935290c18c1d7",
-    "pr": 934
+    "head_sha": "13e1d80ab77f2f34905cc138ed1c35e96169a871",
+    "merge_commit": "3f863a1c9b2a385c71196165e4d5836a6ad18c1c",
+    "pr": 676,
+    "required_checks": "13 named checks completed/success on the exact head",
+    "status": "MERGED"
   },
   "ready_set_observation": {
     "backlog_ready": [
@@ -82038,7 +82068,9 @@
       "task_file_sha256": "aaaa3b3af40d3a0ab439c7f6fee201d9d52f49155d5041d1475a49e73d0f0034"
     },
     "contract_reviews_pending": [],
-    "current_unit_blocked_by": "OCOR-DEV-REM-0063-PARTITION-ALIGNMENT",
+    "current_unit_blocked_by": [
+      "OCOR-DEV-REM-0063-PARTITION-ALIGNMENT"
+    ],
     "current_unit_only_due_to_po": true,
     "executable_now": [],
     "executable_now_note": "Allineamento REM-0063 in attesa di disposition; REM-0070 resta dopo la chiusura di REM-0063 e i task G6 seguono le condizioni vigenti.",
