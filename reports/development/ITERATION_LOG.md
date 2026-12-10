@@ -17411,3 +17411,27 @@ Preflight documentale, con Python 3.12.11, 8 checksum e 14 verifiche PASS. Drift
 Attesa CI della PR di stato: massimo 90 minuti dalla prima run, polling ogni 60 secondi in primo piano e tredici check richiesti per nome sull’HEAD esatto. Claim invariati.
 
 Prossima azione. Rileggere la disposition di OCOR-DEV-REM-0060-ITERATION-LIMIT (PR #929). Dopo autorizzazione, riprendere la riparazione 1 da c79b61acc2cda04df11783907a26a86d107150f5 su governed/ocor-dev-rem-0060-repair1-checkpoint: riqualifica A1 di OCOR-DEV-0031, inventario B2 e dell’allowlist, autocontrolli, gate e revisione preventiva.
+
+
+## 2026-12-10T18:10:43Z — OCOR-DEV-REM-0060, disposizione sul limite di iterazioni
+
+PREAMBLE-RECHECK-BEFORE-STOP (2026-11-08). Alla rilettura delle 2026-12-10T18:10:43Z è presente `OCOR-DEV-REM-0060-ITERATION-LIMIT (2026-12-10)`, opzione 1. Decisione presa per conto del PO da `claude-opus-5-5`, effort `max`. Il limite passa alla 16 per il solo ciclo 1. Il checkpoint locale di solo stato che registrava la prima rilettura non è stato pubblicato. Il percorso rapido locale a `598db931220f4799d5ee4387c69225a46efad145` è uscito 0: 2.224 test e 3.484 sottocasi PASS, 2 skip e 3 deselezioni del percorso di stato, SHA-256 `5d4992efce608e81329460cb8ef7171c59e2085cd139afa962af217fe9d46572`.
+
+DR-STATUS-CLOSURE-SYNC (2026-11-09). Il controllo meccanico ha confrontato 185 voci. L’unica disposition nuova è `DECIDED_BY_PO`, concorde con l’intestazione del file al commit `1db233108be22273fe71778b7667742f421c7a48`. La verifica del blob, dello SHA-256 e del branch pubblicato è PASS. Stato e handoff riaprono la preparazione del ciclo 1. Il checkpoint `df57e2bc9a4f13ac55075a5a9754f79c589c195c` integra `origin/main` senza riscrivere la storia. Il suo stato non autorizza sigillo o integrazione dell’unità.
+
+Implementatore di riserva Codex (OpenAI), modello ed effort non esposti. Restano registrati Claude Code (claude-opus-5-5, Anthropic, iterazioni 1–7), Codex (OpenAI, iterazioni 8–10 e 12–14) e Grok Build (grok-4.7, xAI, iterazione 11). Verifier assegnato dal PO come in `ROTAZIONE-REM-0060 (2026-12-10)`, con eccezione Anthropic dichiarata. Claim invariati.
+
+
+2026-12-10T18:23:02Z — Iterazione 14 di stima 3 (estensione fino alla 16). Checkpoint di riparazione `12ef03ec37ae677d7c0f5469f2f170f15056847d`, branch locale `governed/ocor-dev-rem-0060-repair1-checkpoint`, worktree `rem0060-cycle1-activation-20261210`. Revisione da richiedere `OCOR-DEV-REM-0060-12ef03ec37ae-pre`. Il controllo distinto, la campagna e la verifica finale restano da eseguire.
+
+La riqualifica A1 di `OCOR-DEV-0031` ha cinque casi live verdi, zero skip, 40,309 s, su `df57e2bc9a4f13ac55075a5a9754f79c589c195c`. La traccia canonica `reports/evidence/G3/OCOR-DEV-0031.requalified-rem0060.trace` ha SHA-256 `263c8e25cf39cee10c570a5eb8797d81a5e3e0f54640e8e2159fe6dd0321c878` e 103 ingressi versionati. Il controllo statico ha trovato 92 percorsi, con un import locale in una funzione di supporto mai chiamata dai cinque casi. `supersedes` nomina la testa di `main` di 0031. Sono PASS il gate della testa corrente, quello di deriva (75 task, 729 input), il validatore di evidenza e i due controlli degli input al commit di esecuzione. Nel worktree il commit `a9ad1219` registra la prova.
+
+La suite del task ha 773 test e 1.043 sottocasi verdi, zero errori e zero skip (1.816 esiti nel JUnit), 74,596 s, su `a9ad1219676ce296a1e18e745949dd1e930f502f`. Bootstrap con profilo CI e smontaggio senza residui. Due arresti iniziali prima di pytest per file d’ambiente preesistente e cache con symlink sono diagnostici. La prova A1 è riuscita da worktree fresco con copia regolare della cache. L’etichetta governata di Fuseki è stata ripristinata all’id `sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1` dopo il bootstrap di CI.
+
+I tre artefatti della suite del task sono depositati per digest, sotto 2 MiB ciascuno, con le sole tre voci esatte nell’allowlist. Il validatore del piano è PASS alla seconda esecuzione e i file di piano sono identici dopo la terza. I percorsi di campagna, di JUnit delle quattro corsie e del controllo distinto sono inventariati per il deposito dell’iterazione 15 quando si conoscono i digest reali. I 34 passi rapidi eseguiti su `69420f5e1b7c408bf3c2711471b59e47c3d6a760` sono PASS. L’HEAD di revisione aggiunge soltanto la registrazione delle prove. Altri passi dipendenti da CI e dallo stack di campagna restano `NOT_EXECUTED`.
+
+SELF-CHECK-CELL-SCAN e RECORD-ROLES-COHERENCE-SCAN (2026-11-09). 15 righe, 90 celle (38 PASS, 27 FIXED, 25 N/A motivati), 35 riferimenti a test raccolti, zero errori. La matrice è identica dopo la scansione. La scansione dei ruoli conferma i tre fornitori implementatori, assenza di assegnazione del revisore e l’eccezione Anthropic del verifier. Gli SHA-256 delle uscite sul candidato sono in `iteration_14_preventive_review.exact_head_checks_sha256`.
+
+Attesa CI della PR di stato: massimo 90 minuti dalla prima run, polling ogni 60 secondi e tredici check obbligatori per nome sull’HEAD esatto. Nessuna campagna di qualifica avviata. Claim invariati.
+
+Prossima azione. Riprendere OCOR-DEV-REM-0060 dopo la revisione preventiva OCOR-DEV-REM-0060-12ef03ec37ae-pre. Applicare l’esito, ricontrollare il candidato con il gate completo, eseguire la campagna a quattro corsie e il controllo distinto, depositare le prove B2 e chiedere la verifica finale dopo i controlli dei digest e delle teste.

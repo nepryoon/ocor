@@ -2,18 +2,18 @@
   "assumptions": [
     "Catalogo e inventario misurati sulla base del branch. Rimisurare l\u2019inventario sul risultato integrabile se main avanza."
   ],
-  "base_sha": "26ef5c9f881815ce716004a4783c1d1e633bdce2",
+  "base_sha": "cbe822b6a8c5b4ec689d0e39dfca2beb6a1025ff",
   "baseline_commit": "cbe822b6a8c5b4ec689d0e39dfca2beb6a1025ff",
   "branch": "governed/state-sync-rem0060-repair1-checkpoint-20261210",
   "candidate_branch": "governed/ocor-dev-rem-0060-ncp-u12-tests",
   "candidate_branch_evidence": "governed/ocor-dev-rem-0060-ncp-u12-tests",
-  "candidate_code_head": "5a1f8c295a6890a088980015eee2a631ada7f928",
+  "candidate_code_head": "69420f5e1b7c408bf3c2711471b59e47c3d6a760",
   "candidate_evidence_reference": {
     "branch": "governed/ocor-dev-rem-0060-ncp-u12-tests",
     "commit": "26ef5c9f881815ce716004a4783c1d1e633bdce2",
     "path": "reports/assurance/OCOR-DEV-REM-0060-RCCAD/OCOR-DEV-REM-0060.json"
   },
-  "candidate_head": "c79b61acc2cda04df11783907a26a86d107150f5",
+  "candidate_head": "12ef03ec37ae677d7c0f5469f2f170f15056847d",
   "candidate_local_branch": "governed/ocor-dev-rem-0060-repair1-checkpoint",
   "canonical_r1_human_gate_disposition": {
     "adopted_option": "2",
@@ -1364,7 +1364,7 @@
     }
   },
   "evidence_paths": [],
-  "exact_next_action": "Rileggere la disposition di OCOR-DEV-REM-0060-ITERATION-LIMIT (PR #929). Dopo autorizzazione, riprendere la riparazione 1 da c79b61acc2cda04df11783907a26a86d107150f5 su governed/ocor-dev-rem-0060-repair1-checkpoint: riqualifica A1 di OCOR-DEV-0031, inventario B2 e dell\u2019allowlist, autocontrolli, gate e revisione preventiva.",
+  "exact_next_action": "Riprendere OCOR-DEV-REM-0060 dopo la revisione preventiva OCOR-DEV-REM-0060-12ef03ec37ae-pre. Applicare l\u2019esito, ricontrollare il candidato con il gate completo, eseguire la campagna a quattro corsie e il controllo distinto, depositare le prove B2 e chiedere la verifica finale dopo i controlli dei digest e delle teste.",
   "execution_commit": "a5fe3ce28eea6eb540e572a67795608ed94ef164",
   "full_campaign": "PASS",
   "fuseki_preamble_recheck_20261121": {
@@ -1695,7 +1695,7 @@
     "result": "TAG_OK",
     "section_present": true
   },
-  "head_sha": "c79b61acc2cda04df11783907a26a86d107150f5",
+  "head_sha": "12ef03ec37ae677d7c0f5469f2f170f15056847d",
   "head_sha_role": "LOCAL_IMPLEMENTATION_CHECKPOINT",
   "historical_assumptions_before_rem0066_ammissione_scan_20261205": [
     "La fase A resta valida: contratto e matrice al commit 66c14f60e440f287a88c5e01a0ab30259e303a26, checkpoint 76ba26712f10267c29664eadb58c9aaf959e161a.",
@@ -15646,38 +15646,42 @@
       "status": "PASS"
     }
   ],
-  "next_action": "Rileggere la disposition di OCOR-DEV-REM-0060-ITERATION-LIMIT (PR #929). Dopo autorizzazione, riprendere la riparazione 1 da c79b61acc2cda04df11783907a26a86d107150f5 su governed/ocor-dev-rem-0060-repair1-checkpoint: riqualifica A1 di OCOR-DEV-0031, inventario B2 e dell\u2019allowlist, autocontrolli, gate e revisione preventiva.",
-  "next_executable_action": "Rileggere la disposition di OCOR-DEV-REM-0060-ITERATION-LIMIT (PR #929). Dopo autorizzazione, riprendere la riparazione 1 da c79b61acc2cda04df11783907a26a86d107150f5 su governed/ocor-dev-rem-0060-repair1-checkpoint: riqualifica A1 di OCOR-DEV-0031, inventario B2 e dell\u2019allowlist, autocontrolli, gate e revisione preventiva.",
+  "next_action": "Riprendere OCOR-DEV-REM-0060 dopo la revisione preventiva OCOR-DEV-REM-0060-12ef03ec37ae-pre. Applicare l\u2019esito, ricontrollare il candidato con il gate completo, eseguire la campagna a quattro corsie e il controllo distinto, depositare le prove B2 e chiedere la verifica finale dopo i controlli dei digest e delle teste.",
+  "next_executable_action": "Riprendere OCOR-DEV-REM-0060 dopo la revisione preventiva OCOR-DEV-REM-0060-12ef03ec37ae-pre. Applicare l\u2019esito, ricontrollare il candidato con il gate completo, eseguire la campagna a quattro corsie e il controllo distinto, depositare le prove B2 e chiedere la verifica finale dopo i controlli dei digest e delle teste.",
   "next_task": "OCOR-DEV-REM-0060",
-  "phase": "REM0060_REPAIR_1_AWAITING_ITERATION_LIMIT_DISPOSITION",
-  "po_decisions_pending": [
-    "OCOR-DEV-REM-0060-ITERATION-LIMIT"
-  ],
+  "phase": "REM0060_REPAIR_1_AWAITING_PREVENTIVE_REVIEW",
+  "po_decisions_pending": [],
   "pre_campaign_review": {
-    "assigned_reviewer": {
-      "effort": "max",
-      "model": "claude-fable-5-2",
-      "process": "Claude Code",
-      "provider": "Anthropic"
+    "base_sha": "cbe822b6a8c5b4ec689d0e39dfca2beb6a1025ff",
+    "branch": "governed/ocor-dev-rem-0060-repair1-checkpoint",
+    "distinct_check": "NOT_EXECUTED",
+    "exact_head_checks_sha256": {
+      "exact-inputs-0031.json": "23110211230403caf21c762986fafd4496472a044f98eede55ef073524c2a5ea",
+      "exact-inputs-unit.json": "86def088a5671c0659cc0f5d767c02ef5acfc86528ea2ff7b037e658dc517bd6",
+      "exact-plan.log": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
+      "exact-roles-scan.json": "7fc57c18117513d17f3bf63d1c8116b2499169a3a7030a14b995552644b3ca39",
+      "exact-scope.log": "c9a5b6d4c67c75a68740873137d2d9180afe574f99116cd77a0e7106b02c0cd1"
     },
-    "base_sha": "574af3c8f603a1c6232ff10adbe9d9664890e94c",
-    "head_sha": "4eb3e743c68d8bec7c32186adbb5082ecdf98c30",
-    "independence_limit": "Anthropic implemented iterations 1\u20137.",
-    "outcome": {
-      "advisory": 0,
-      "blocking": 1,
-      "disposition": "The single blocking finding was fixed before the campaign in d2464f7d66db7b3f289b017639b278c60860ceae. No second preventive review was requested. No finding text is copied.",
-      "independence_limit": "The reviewer vendor is xAI, the same vendor as Grok Build, the principal implementer from ROTAZIONE-REM-0060 (2026-12-10).",
-      "outcome_file_sha256": "37af536dd56dd0fd8a984168e8917381432802200cced0fbb153c4fa034ad6ea",
-      "reviewer": {
-        "agent": "Cursor",
-        "model": "cursor-grok-4.6-xhigh",
-        "provider": "xAI"
-      },
-      "verdict": "BLOCKING_FINDINGS"
-    },
-    "request_id": "OCOR-DEV-REM-0060-4eb3e743c68d-pre",
-    "status": "COMPLETED"
+    "failures": 0,
+    "full_campaign": "NOT_EXECUTED",
+    "gate_head": "69420f5e1b7c408bf3c2711471b59e47c3d6a760",
+    "head_sha": "12ef03ec37ae677d7c0f5469f2f170f15056847d",
+    "iteration": 14,
+    "iteration_limit": 16,
+    "pre_campaign_steps_passed": 34,
+    "regression_duration_seconds": 40.309,
+    "regression_execution_commit": "df57e2bc9a4f13ac55075a5a9754f79c589c195c",
+    "regression_input_files": 103,
+    "regression_tests_passed": 5,
+    "repair_cycle": 1,
+    "request_id": "OCOR-DEV-REM-0060-12ef03ec37ae-pre",
+    "skipped": 0,
+    "status": "AWAITING_PREVENTIVE_REVIEW",
+    "subtests_passed": 1043,
+    "task_duration_seconds": 74.596,
+    "task_execution_commit": "a9ad1219676ce296a1e18e745949dd1e930f502f",
+    "tests_passed": 773,
+    "verification": "NOT_REQUESTED"
   },
   "preamble_observation": {
     "checked_request": "AGENTIC-RISK-MAP-PARTIAL-GAPS",
@@ -15960,6 +15964,32 @@
     "commit": "574af3c8f603a1c6232ff10adbe9d9664890e94c",
     "path": "reports/development/MODEL_HANDOFF.json"
   },
+  "prior_repair0_pre_campaign_review": {
+    "assigned_reviewer": {
+      "effort": "max",
+      "model": "claude-fable-5-2",
+      "process": "Claude Code",
+      "provider": "Anthropic"
+    },
+    "base_sha": "574af3c8f603a1c6232ff10adbe9d9664890e94c",
+    "head_sha": "4eb3e743c68d8bec7c32186adbb5082ecdf98c30",
+    "independence_limit": "Anthropic implemented iterations 1\u20137.",
+    "outcome": {
+      "advisory": 0,
+      "blocking": 1,
+      "disposition": "The single blocking finding was fixed before the campaign in d2464f7d66db7b3f289b017639b278c60860ceae. No second preventive review was requested. No finding text is copied.",
+      "independence_limit": "The reviewer vendor is xAI, the same vendor as Grok Build, the principal implementer from ROTAZIONE-REM-0060 (2026-12-10).",
+      "outcome_file_sha256": "37af536dd56dd0fd8a984168e8917381432802200cced0fbb153c4fa034ad6ea",
+      "reviewer": {
+        "agent": "Cursor",
+        "model": "cursor-grok-4.6-xhigh",
+        "provider": "xAI"
+      },
+      "verdict": "BLOCKING_FINDINGS"
+    },
+    "request_id": "OCOR-DEV-REM-0060-4eb3e743c68d-pre",
+    "status": "COMPLETED"
+  },
   "raw_evidence_location": "reports/assurance/OCOR-DEV-REM-0060-RCCAD/OCOR-DEV-REM-0060.json",
   "raw_evidence_location_rem0066_assigned_cycle1": "/home/luca/.ocor-codex/rem-0066-ciclo1",
   "raw_evidence_location_rem0068_assigned_cycle1": "/home/luca/.ocor-codex/rem-0068-ciclo1",
@@ -16240,6 +16270,15 @@
       "scope": "state sync only"
     },
     "independent_verification": "NOT_EXECUTED",
+    "later_disposition": {
+      "candidate_head": "df57e2bc9a4f13ac55075a5a9754f79c589c195c",
+      "checked_at": "2026-12-10T18:10:43Z",
+      "decision": "OCOR-DEV-REM-0060-ITERATION-LIMIT (2026-12-10), opzione 1, decisa per conto del PO, modello claude-opus-5-5, effort max",
+      "disposition_commit": "1db233108be22273fe71778b7667742f421c7a48",
+      "maximum_iteration": 16,
+      "preamble_sha256": "535b2b841d68ef04e8c5eefed874f20810290bf5be511eb09f5b2c8ad3f7843e",
+      "result": "SECTION_PRESENT_OPTION_1"
+    },
     "preamble_sha256": "cc6660f100256bb8273d5ee0fb45960644f9f117d709fd3721271d5d2d4b0998",
     "prereview": "NOT_EXECUTED",
     "request_id": "OCOR-DEV-REM-0060-ITERATION-LIMIT",
@@ -33345,10 +33384,8 @@
     "validated_heads": 75,
     "workflow_steps_passed": 39
   },
-  "unresolved_blockers": [
-    "OCOR-DEV-REM-0060-ITERATION-LIMIT"
-  ],
-  "updated_at": "2026-12-10T17:55:26Z",
+  "unresolved_blockers": [],
+  "updated_at": "2026-12-10T18:23:02Z",
   "verify_request_id": null,
   "worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0060-cycle1-activation-20261210"
 }

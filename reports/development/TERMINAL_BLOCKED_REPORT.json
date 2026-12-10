@@ -115,7 +115,7 @@
     "historical_sha256_before_terminal_blocked_confirm_20261204": "96e68007e1a8eff6cf92c8f44c98c474a5d13af55821a66203aa7514ec93a2de",
     "historical_sha256_before_terminal_blocked_confirm_20261206": "16eda2f80fcf7c89f007df11ce6debeb60f5a6c07ea6139c12e1f78c7e2684d2",
     "path": "reports/development/EXECUTION_STATE.json",
-    "sha256": "334f69a7b7d3aa54fe495044dacda09a242fc87efa01e05dfb4bf5c812b777f9",
+    "sha256": "e657062975795141a47d0bebd9bc43676f4d3f2b1a105ce167a24841fdf206bb",
     "sha256_before_gate_insertion": "e0492f1d92d46e4139c253001eb8412af51df85ef734ef1f02af7ee1289d9b88"
   },
   "blocking_tasks": [],
@@ -434,7 +434,7 @@
       "updated_at": "2026-12-08T14:06:42Z"
     }
   ],
-  "direct_ready_disposition": "Rileggere la disposition di OCOR-DEV-REM-0060-ITERATION-LIMIT (PR #929). Dopo autorizzazione, riprendere la riparazione 1 da c79b61acc2cda04df11783907a26a86d107150f5 su governed/ocor-dev-rem-0060-repair1-checkpoint: riqualifica A1 di OCOR-DEV-0031, inventario B2 e dell\u2019allowlist, autocontrolli, gate e revisione preventiva.",
+  "direct_ready_disposition": "Riprendere OCOR-DEV-REM-0060 dopo la revisione preventiva OCOR-DEV-REM-0060-12ef03ec37ae-pre. Applicare l\u2019esito, ricontrollare il candidato con il gate completo, eseguire la campagna a quattro corsie e il controllo distinto, depositare le prove B2 e chiedere la verifica finale dopo i controlli dei digest e delle teste.",
   "direct_ready_tasks": [
     "OCOR-DEV-0060",
     "OCOR-DEV-0062",
@@ -4982,11 +4982,12 @@
   "historical_worktree_before_terminal_blocked_confirm_20261204": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-continuita-recheck-20261204",
   "historical_worktree_before_terminal_blocked_confirm_20261206": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-rem0066-redesign-plan-allowlist-20261206",
   "in_progress_unit": {
-    "assigned_cycle": 1,
     "blocked_on": null,
-    "branch": "governed/ocor-dev-rem-0060-ncp-u12-tests",
-    "head": "26ef5c9f881815ce716004a4783c1d1e633bdce2",
-    "status": "AWAITING_VERIFICATION",
+    "branch": "governed/ocor-dev-rem-0060-repair1-checkpoint",
+    "head": "12ef03ec37ae677d7c0f5469f2f170f15056847d",
+    "prereview_request_id": "OCOR-DEV-REM-0060-12ef03ec37ae-pre",
+    "repair_cycle": 1,
+    "status": "AWAITING_PREVENTIVE_REVIEW",
     "unit": "OCOR-DEV-REM-0060"
   },
   "independent_reachable_tasks_after_excluding_blocked_roots": [],
@@ -5012,11 +5013,11 @@
     "validated_heads": 75,
     "workflow_steps_passed": 39
   },
-  "minimal_unblock_action": "Rileggere la disposition di OCOR-DEV-REM-0060-ITERATION-LIMIT (PR #929). Dopo autorizzazione, riprendere la riparazione 1 da c79b61acc2cda04df11783907a26a86d107150f5 su governed/ocor-dev-rem-0060-repair1-checkpoint: riqualifica A1 di OCOR-DEV-0031, inventario B2 e dell\u2019allowlist, autocontrolli, gate e revisione preventiva.",
-  "next_executable_action": "Rileggere la disposition di OCOR-DEV-REM-0060-ITERATION-LIMIT (PR #929). Dopo autorizzazione, riprendere la riparazione 1 da c79b61acc2cda04df11783907a26a86d107150f5 su governed/ocor-dev-rem-0060-repair1-checkpoint: riqualifica A1 di OCOR-DEV-0031, inventario B2 e dell\u2019allowlist, autocontrolli, gate e revisione preventiva.",
+  "minimal_unblock_action": null,
+  "next_executable_action": "Riprendere OCOR-DEV-REM-0060 dopo la revisione preventiva OCOR-DEV-REM-0060-12ef03ec37ae-pre. Applicare l\u2019esito, ricontrollare il candidato con il gate completo, eseguire la campagna a quattro corsie e il controllo distinto, depositare le prove B2 e chiedere la verifica finale dopo i controlli dei digest e delle teste.",
   "next_task": "OCOR-DEV-REM-0060",
-  "open_decision_request": "OCOR-DEV-REM-0060-ITERATION-LIMIT",
-  "phase": "REM0060_REPAIR_1_AWAITING_ITERATION_LIMIT_DISPOSITION",
+  "open_decision_request": null,
+  "phase": "REM0060_REPAIR_1_AWAITING_PREVENTIVE_REVIEW",
   "preamble_recheck": {
     "bytes": 804658,
     "checked_request": "OCOR-DEV-REM-0066-WORKFLOW-PREPARATION",
@@ -5033,8 +5034,8 @@
     "sha256": "b2cff15d80521be435d9256a43e5098209be0ac3c8ef1c6cec89b99a696acf46"
   },
   "previous_status": "NOT_TERMINAL",
-  "reason": "Limite di iterazioni raggiunto. La disposizione della richiesta normativa risulta assente alla rilettura.",
-  "recorded_at": "2026-12-10T17:55:26Z",
+  "reason": "Estensione registrata. Il candidato della riparazione 1 \u00e8 pronto per la revisione preventiva.",
+  "recorded_at": "2026-12-10T18:23:02Z",
   "rem0060_iteration_limit_recheck_20261210": {
     "candidate_branch": "governed/ocor-dev-rem-0060-repair1-checkpoint",
     "candidate_head": "c79b61acc2cda04df11783907a26a86d107150f5",
@@ -5077,6 +5078,15 @@
       "scope": "state sync only"
     },
     "independent_verification": "NOT_EXECUTED",
+    "later_disposition": {
+      "candidate_head": "df57e2bc9a4f13ac55075a5a9754f79c589c195c",
+      "checked_at": "2026-12-10T18:10:43Z",
+      "decision": "OCOR-DEV-REM-0060-ITERATION-LIMIT (2026-12-10), opzione 1, decisa per conto del PO, modello claude-opus-5-5, effort max",
+      "disposition_commit": "1db233108be22273fe71778b7667742f421c7a48",
+      "maximum_iteration": 16,
+      "preamble_sha256": "535b2b841d68ef04e8c5eefed874f20810290bf5be511eb09f5b2c8ad3f7843e",
+      "result": "SECTION_PRESENT_OPTION_1"
+    },
     "preamble_sha256": "cc6660f100256bb8273d5ee0fb45960644f9f117d709fd3721271d5d2d4b0998",
     "prereview": "NOT_EXECUTED",
     "request_id": "OCOR-DEV-REM-0060-ITERATION-LIMIT",
@@ -5090,7 +5100,7 @@
     "candidate_worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0060-cycle1-activation-20261210",
     "disposable_stack": "REMOVED"
   },
-  "status": "TERMINAL_BLOCKED",
+  "status": "NOT_TERMINAL",
   "suspended_by_programme": [
     "OCOR-DEV-0060",
     "OCOR-DEV-0062",
@@ -5102,8 +5112,8 @@
     "OCOR-DEV-0068",
     "OCOR-DEV-0069"
   ],
-  "terminal_state": "TERMINAL_BLOCKED",
-  "updated_at": "2026-12-10T17:55:26Z",
+  "terminal_state": "CONTINUE",
+  "updated_at": "2026-12-10T18:23:02Z",
   "verify_request_id": null,
   "worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-rem0060-activation-20261210"
 }
