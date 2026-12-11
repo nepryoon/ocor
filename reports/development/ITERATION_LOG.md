@@ -17783,3 +17783,41 @@ Codex (OpenAI), riserva. Il percorso rapido sullo state sync del merge `2891ebb8
 Pubblicata `OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION` al commit `950e2052369126fcff722f2a4e87151f4c0060f5`, SHA256 `3013d980e0b8e6e2606a15be563923249edc84dcacd44206594ce8d73a4180ed`. Il validatore del piano non ammette il nuovo percorso della richiesta. Nessuna PR per la richiesta o per lo state sync. Il checkpoint conserva il merge e la voce di registro in attesa della decisione. Nessuna attesa in background.
 
 Prossima azione. Riprendere OCOR-DEV-REM-0067 dal checkpoint 264fbdef302dfbbba0919f43ca84ae259b26fe09 nel worktree .ocor/worktrees/rem-0067-fuseki-ci-label, dopo aver verificato il digest della decisione HELM-OPENBAO-MOUNT del 2026-12-11. Alla disposition di OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION, riallineare il checkpoint di stato e rieseguire il percorso rapido. Aprire CI-CAMPAIGN-MEASURED-WEIGHTS solo quando origin/main registra il merge di REM-0063. L’analisi di REM-0070 resta soggetta all’ordine e ai limiti di RUOLI-REM-0070.
+
+
+## 2026-12-11T13:00:44Z — REM-0071, inizializzazione concorrente di OpenBao Transit
+
+Codex CLI (OpenAI), riserva, modello ed effort non esposti. Decisione
+`OCOR-DEV-REM-0067-HELM-OPENBAO-MOUNT (2026-12-11)`, opzione 1,
+decisa per conto del PO dal modello `claude-opus-5-5` con effort `max`.
+Disposition `0b854f6c5af731a85ebcd93ce0dca01cd090d9df`, SHA-256 `41c23c17a7c011869d89647591762108bf524a1ce58e800e6b373b63590cac0b`.
+La PR #956 resta aperta fino alla sincronizzazione su main.
+
+Base `2891ebb85308176693986e6c391bc816a0b1d6d8`. Verifica in sola lettura dei riferimenti su origin/main e
+dei branch locali e remoti, massimo REM-0070, assente REM-0071.
+Worktree `.ocor/worktrees/rem-0071-openbao-transit`, branch `governed/ocor-dev-rem-0071-openbao-transit-initialization`. RED `3ec22f15d4b6c56d4ba56d5e335457e16b0ed827`,
+15 FAIL attesi, 4 PASS, SHA-256 `11bbc2adb86e3870c22d943adb376cf4f45aa0c8f588a675230ce69ffdb11baf`.
+GREEN `f133f8d6f446bc6aecd2d2e6db0eb9479b51278f`, 19 PASS, zero skip, SHA-256 `1dca912e707a4c7190ae97c9d692ce3cfa514493e03bfe5ef2a6ddd5ee303604`.
+Sul backend OpenBao fissato la prova coordina due letture del mount assente,
+osserva una creazione e un HTTP 400, quindi verifica cifratura e firma di entrambi
+gli inizializzatori. Il container di prova è stato rimosso. Il confronto AST
+conferma modifiche limitate a `Transit.call` e `Transit.ensure_keys`.
+Checksum 8/8, verifica normativa 14 PASS, scope, lingua, lint mirato e teste
+correnti PASS. L'inventario iniziale dei task completati trova il solo pin
+di 0049 sul deploy, testa `OCOR-DEV-0049-requalified-rem0032-04b9dcb8cc77`.
+
+Il test storico del manifest su origin/main riproduce 3 FAIL e 1 PASS,
+output SHA-256 `9f4011d58870864c8db65b33b8dc4168d03d8f50bf300dd2ecb4fb11a5375046`. La decision request
+`OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION` copre già il blocco.
+La suite 0049, la campagna completa, la revisione preventiva e la verifica
+indipendente di REM-0071 sono `NOT_EXECUTED`. Nessun push del candidato né
+nuova CI in questa iterazione. Stato di REM-0061 e REM-0066 conservato dal
+checkpoint precedente dopo verifica dell'ascendenza dei due merge di REM-0066.
+
+`DR-STATUS-CLOSURE-SYNC (2026-11-09)`. Il controllo Python ha letto
+196 voci, zero task completati in blocker non aperti.
+Intestazione, percorso, branch, commit e SHA-256 della disposition controllati.
+Il checkpoint dei tre file di stato resta sul branch governato in attesa del
+ripristino del percorso rapido. Claim invariati.
+
+Prossima azione. Riprendere OCOR-DEV-REM-0071 da f133f8d6f446bc6aecd2d2e6db0eb9479b51278f nel worktree .ocor/worktrees/rem-0071-openbao-transit. Completare l’autocontrollo del confine Transit e l’inventario dei percorsi di evidenza. Eseguire la suite 0049 sullo stack fissato con il limite di 45 minuti e preparare il nuovo record di riqualifica con ingressi misurati, supersession della testa di origin/main e ammissioni esatte del piano. Risolvere il gate condiviso tramite OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION prima della campagna qualificante e della pubblicazione del candidato. Dopo l’integrazione di REM-0071, riallineare e riqualificare REM-0067. Aprire CI-CAMPAIGN-MEASURED-WEIGHTS solo dopo la registrazione su origin/main del merge di REM-0063.
