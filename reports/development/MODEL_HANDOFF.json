@@ -6,7 +6,7 @@
   "base_sha": "2891ebb85308176693986e6c391bc816a0b1d6d8",
   "baseline_commit": "2891ebb85308176693986e6c391bc816a0b1d6d8",
   "blocking_decision_request": "OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION",
-  "branch": "governed/decision-request-rem0070-current-head-selection",
+  "branch": "governed/state-sync-rem0063-seal-20261211",
   "candidate_branch": "governed/ocor-dev-rem-0071-openbao-transit-initialization",
   "candidate_branch_evidence": "governed/ocor-dev-rem-0067-fuseki-ci-label",
   "candidate_code_head": "8cf2190942030910c4179fd81bb6a653296d0143",
@@ -221,7 +221,57 @@
     ]
   ],
   "context_manifest_sha256": "2ad43a733bb86b64de70ea15b9a34544d510c9ae57afe5958e349de4b21c5b77",
-  "current_task": "OCOR-DEV-REM-0071",
+  "continuity_20261211_manifest_selection": {
+    "base": "2891ebb85308176693986e6c391bc816a0b1d6d8",
+    "checked_at": "2026-12-11T14:56:45Z",
+    "implementer": "Codex CLI (OpenAI), riserva, modello ed effort non esposti",
+    "pending": [
+      "OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION",
+      "OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION"
+    ],
+    "preamble_sha256": "8937fac6d22a8d8c46f1282b32d7b395f03830beec2b375aba627f1be7699ace",
+    "ready_set_sha256": "d286f54e2662616bf651ea4ed7241cf7c75b82bebe9bc77d801d9893dd8aaabd",
+    "result": "NO_INDEPENDENT_EXECUTABLE_WORK",
+    "results": [
+      {
+        "command": "ocor-runtime/.venv/bin/python scripts/verify.py --json",
+        "commit": "2891ebb85308176693986e6c391bc816a0b1d6d8",
+        "exit_code": 0,
+        "raw_sha256": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413",
+        "status": "PASS"
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python scripts/validate_evidence_input_drift.py --root .",
+        "commit": "2891ebb85308176693986e6c391bc816a0b1d6d8",
+        "exit_code": 0,
+        "raw_sha256": "f0541edc8c83d910c7103900da6b11db811444bdf4001d3e7f3e2587976ddbb2",
+        "status": "PASS"
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python scripts/validate_current_evidence_head.py --root .",
+        "commit": "2891ebb85308176693986e6c391bc816a0b1d6d8",
+        "exit_code": 0,
+        "raw_sha256": "32e210f53f975f9611cd6753690ed6bf0adc8d23ed6fba1bd44b0aec6415bef7",
+        "status": "PASS"
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_evidence_manifest_regression_class.py::test_repository_walk_reaches_the_latest_non_regression_record",
+        "commit": "2891ebb85308176693986e6c391bc816a0b1d6d8",
+        "exit_code": 1,
+        "raw_sha256": "623acc7741e6a94da8db6bf127028e3559270a7200daf5287d35b59e26a54941",
+        "status": "FAIL"
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python scripts/check_execution_commit_inputs.py --execution-commit f133f8d6f446bc6aecd2d2e6db0eb9479b51278f --record reports/evidence/G4/OCOR-DEV-0049.requalified-rem0071.json",
+        "commit": "118dacbad549dc581d1a2e687f1d241a6f1b551d",
+        "exit_code": 0,
+        "raw_sha256": "966a0ff551324d70022fc72427748714936b27df93b5c84266b6127c60479c55",
+        "status": "PASS"
+      }
+    ],
+    "state_checkpoint_parent": "ae9748e7c2fd2309b90fa1d0875d1e0deadfce3d"
+  },
+  "current_task": "OCOR-DEV-REM-0063",
   "cycle11_green": {
     "branch": "governed/ocor-dev-rem-0063-cycle10-campaign",
     "probe_output_sha256": "82a125c20365f2be60ceca9f99a8977211e435f0d3b9a9eae4717b3cfa0144ee",
@@ -1389,7 +1439,7 @@
     "reports/evidence/G3/OCOR-DEV-0031.requalified-rem0063-partition-alignment.json",
     "reports/evidence/G3/MANIFEST.json"
   ],
-  "exact_next_action": "Riprendere OCOR-DEV-REM-0071 da 118dacbad549dc581d1a2e687f1d241a6f1b551d in .ocor/worktrees/rem-0071-openbao-transit. Usare la regressione 0049 gi\u00e0 registrata al commit f133f8d6f446bc6aecd2d2e6db0eb9479b51278f, dopo verifica degli ingressi sul nuovo merge con origin/main. Dopo la disposition di OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION e il ripristino del gate condiviso, rieseguire PRE-CAMPAIGN-GATE sul candidato e chiedere la revisione preventiva. Poi eseguire campagna completa, controllo distinto del nuovo modulo e verifica indipendente sull\u2019HEAD esatto. Dopo l\u2019integrazione di REM-0071, riallineare REM-0067 e riprenderne la qualifica. Aprire CI-CAMPAIGN-MEASURED-WEIGHTS solo dopo la registrazione su origin/main del merge di REM-0063.",
+  "exact_next_action": "Rileggere le disposition di OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION e OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION. Applicare soltanto l\u2019opzione adottata della prima richiesta, ripristinare il gate rapido e integrare lo state sync. Pubblicare CI-CAMPAIGN-MEASURED-WEIGHTS solo quando la registrazione del sigillo REM-0063 \u00e8 su origin/main. Riprendere REM-0070 dal contratto approvato dopo la sua disposition. Per REM-0071, dopo il ripristino del gate, ricontrollare gli ingressi sul merge e rieseguire PRE-CAMPAIGN-GATE prima della revisione preventiva.",
   "execution_commit": "f133f8d6f446bc6aecd2d2e6db0eb9479b51278f",
   "full_campaign": {
     "head_sha": "118dacbad549dc581d1a2e687f1d241a6f1b551d",
@@ -1813,8 +1863,8 @@
     "pr": 946,
     "sha256": "4400af18fca72e579d2041b79ae1ba550264a2bbf9187263c1719826c21c1b55"
   },
-  "head_sha": "0a8b2b721c17033a0c363a077d9b9a5a108f3a98",
-  "head_sha_role": "INTEGRATED_SEAL",
+  "head_sha": "ae9748e7c2fd2309b90fa1d0875d1e0deadfce3d",
+  "head_sha_role": "STATE_CHECKPOINT_PARENT",
   "historical_assumptions_before_rem0066_ammissione_scan_20261205": [
     "La fase A resta valida: contratto e matrice al commit 66c14f60e440f287a88c5e01a0ab30259e303a26, checkpoint 76ba26712f10267c29664eadb58c9aaf959e161a.",
     "A1, B1 e C1 di REM-0063-CYCLE10-REMAINING-CONTRACT-QUESTIONS sono decise dal PO di persona il 2026-11-17. A1, B1 e C1 di REM-0063-CYCLE10-NESTED-RESOURCE-RESOLUTION sono decise dal PO di persona il 2026-11-17 e applicate.",
@@ -16126,8 +16176,8 @@
       "status": "PASS"
     }
   ],
-  "next_action": "Rileggere le disposition di OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION e OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION. Se \u00e8 decisa la prima, applicare soltanto la sua opzione, ripristinare il percorso rapido e integrare lo state sync del sigillo REM-0063. Solo quando la registrazione \u00e8 su origin/main aprire CI-CAMPAIGN-MEASURED-WEIGHTS. Se \u00e8 decisa REM-0070, partire dalla base aggiornata con il contratto adottato e RED, senza incorporare l\u2019apparato archiviato. REM-0071 conserva 118dacbad549dc581d1a2e687f1d241a6f1b551d e la regressione 0049 gi\u00e0 verde; al ripristino del gate condiviso ricontrollare gli ingressi prima di chiedere la revisione preventiva. REM-0067 riprende dopo l\u2019integrazione di REM-0071.",
-  "next_executable_action": "Rileggere le disposition di OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION e OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION. Se \u00e8 decisa la prima, applicare soltanto la sua opzione, ripristinare il percorso rapido e integrare lo state sync del sigillo REM-0063. Solo quando la registrazione \u00e8 su origin/main aprire CI-CAMPAIGN-MEASURED-WEIGHTS. Se \u00e8 decisa REM-0070, partire dalla base aggiornata con il contratto adottato e RED, senza incorporare l\u2019apparato archiviato. REM-0071 conserva 118dacbad549dc581d1a2e687f1d241a6f1b551d e la regressione 0049 gi\u00e0 verde; al ripristino del gate condiviso ricontrollare gli ingressi prima di chiedere la revisione preventiva. REM-0067 riprende dopo l\u2019integrazione di REM-0071.",
+  "next_action": "Rileggere le disposition di OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION e OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION. Applicare soltanto l\u2019opzione adottata della prima richiesta, ripristinare il gate rapido e integrare lo state sync. Pubblicare CI-CAMPAIGN-MEASURED-WEIGHTS solo quando la registrazione del sigillo REM-0063 \u00e8 su origin/main. Riprendere REM-0070 dal contratto approvato dopo la sua disposition. Per REM-0071, dopo il ripristino del gate, ricontrollare gli ingressi sul merge e rieseguire PRE-CAMPAIGN-GATE prima della revisione preventiva.",
+  "next_executable_action": "Rileggere le disposition di OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION e OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION. Applicare soltanto l\u2019opzione adottata della prima richiesta, ripristinare il gate rapido e integrare lo state sync. Pubblicare CI-CAMPAIGN-MEASURED-WEIGHTS solo quando la registrazione del sigillo REM-0063 \u00e8 su origin/main. Riprendere REM-0070 dal contratto approvato dopo la sua disposition. Per REM-0071, dopo il ripristino del gate, ricontrollare gli ingressi sul merge e rieseguire PRE-CAMPAIGN-GATE prima della revisione preventiva.",
   "next_task": "OCOR-DEV-REM-0070",
   "partition_timeout_checkpoint": {
     "adopted_option": "2",
@@ -16907,6 +16957,14 @@
     "scripts/validate_ocor_development_plan.py",
     "scripts/verify_external_services.py"
   ],
+  "prior_handoff_before_manifest_recheck_20261211": {
+    "branch": "governed/decision-request-rem0070-current-head-selection",
+    "exact_next_action": "Riprendere OCOR-DEV-REM-0071 da 118dacbad549dc581d1a2e687f1d241a6f1b551d in .ocor/worktrees/rem-0071-openbao-transit. Usare la regressione 0049 gi\u00e0 registrata al commit f133f8d6f446bc6aecd2d2e6db0eb9479b51278f, dopo verifica degli ingressi sul nuovo merge con origin/main. Dopo la disposition di OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION e il ripristino del gate condiviso, rieseguire PRE-CAMPAIGN-GATE sul candidato e chiedere la revisione preventiva. Poi eseguire campagna completa, controllo distinto del nuovo modulo e verifica indipendente sull\u2019HEAD esatto. Dopo l\u2019integrazione di REM-0071, riallineare REM-0067 e riprenderne la qualifica. Aprire CI-CAMPAIGN-MEASURED-WEIGHTS solo dopo la registrazione su origin/main del merge di REM-0063.",
+    "head_sha": "0a8b2b721c17033a0c363a077d9b9a5a108f3a98",
+    "status": "REM0071_0049_REGRESSION_RECORDED",
+    "task_id": "OCOR-DEV-REM-0070",
+    "worktree": ".ocor/worktrees/decision-rem0070-current-head"
+  },
   "prior_local_gate_results_before_timeout_split_20261211": [
     {
       "command": [
@@ -37156,8 +37214,8 @@
       "path": "reports/development/EXECUTION_STATE.json"
     }
   },
-  "status": "REM0071_0049_REGRESSION_RECORDED",
-  "task_id": "OCOR-DEV-REM-0070",
+  "status": "STATE_SYNC_BLOCKED_PENDING_DECISION",
+  "task_id": "OCOR-DEV-REM-0063",
   "test_results": {
     "local_checks": {
       "change-scope": 0,
@@ -37215,10 +37273,11 @@
   },
   "unit": "OCOR-DEV-REM-0071",
   "unresolved_blockers": [
-    "OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION"
+    "OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION",
+    "OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION"
   ],
-  "updated_at": "2026-12-11T14:48:42Z",
+  "updated_at": "2026-12-11T14:56:45Z",
   "verdict_sha256": "42de7525b510ea80d64fdb983afd4d732e70da28eacb23ec77d6f9d39ed85d60",
   "verify_request_id": null,
-  "worktree": ".ocor/worktrees/decision-rem0070-current-head"
+  "worktree": ".ocor/worktrees/state-sync-rem0063-seal-20261211"
 }

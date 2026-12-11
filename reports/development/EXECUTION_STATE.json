@@ -16,7 +16,7 @@
     "base_sha": "2891ebb85308176693986e6c391bc816a0b1d6d8",
     "baseline_commit": "2891ebb85308176693986e6c391bc816a0b1d6d8",
     "blocking_decision_request": "OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION",
-    "branch": "governed/decision-request-rem0070-current-head-selection",
+    "branch": "governed/state-sync-rem0063-seal-20261211",
     "candidate_branch": "governed/ocor-dev-rem-0071-openbao-transit-initialization",
     "candidate_code_head": null,
     "candidate_evidence_paths": [
@@ -24317,7 +24317,7 @@
     "updated_at": "2026-12-11T14:48:42Z",
     "verdict_sha256": "aa4d79726e7037176ae7a04d650eafffba16f06d46dc80ee44ac1fccf13e805f",
     "verify_request_id": null,
-    "worktree": ".ocor/worktrees/decision-rem0070-current-head"
+    "worktree": ".ocor/worktrees/state-sync-rem0063-seal-20261211"
   },
   "backlog_escalations": {
     "OCOR-DEV-0048": {
@@ -83443,8 +83443,8 @@
     "verifier_for_reserve_implementer_tasks": "First eligible provider in the verifier order; all implementers and providers declared in evidence/request; actual process/model/provider in the verdict"
   },
   "mandate_phase_status": "NORMATIVE_CONFORMANCE_PLAN_APPROVED_REMEDIATION_UNITS_IN_ORDER_G6_BEHIND_POINT_11",
-  "next_action": "Rileggere le disposition di OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION e OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION. Se \u00e8 decisa la prima, applicare soltanto la sua opzione, ripristinare il percorso rapido e integrare lo state sync del sigillo REM-0063. Solo quando la registrazione \u00e8 su origin/main aprire CI-CAMPAIGN-MEASURED-WEIGHTS. Se \u00e8 decisa REM-0070, partire dalla base aggiornata con il contratto adottato e RED, senza incorporare l\u2019apparato archiviato. REM-0071 conserva 118dacbad549dc581d1a2e687f1d241a6f1b551d e la regressione 0049 gi\u00e0 verde; al ripristino del gate condiviso ricontrollare gli ingressi prima di chiedere la revisione preventiva. REM-0067 riprende dopo l\u2019integrazione di REM-0071.",
-  "next_executable_action": "Rileggere le disposition di OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION e OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION. Se \u00e8 decisa la prima, applicare soltanto la sua opzione, ripristinare il percorso rapido e integrare lo state sync del sigillo REM-0063. Solo quando la registrazione \u00e8 su origin/main aprire CI-CAMPAIGN-MEASURED-WEIGHTS. Se \u00e8 decisa REM-0070, partire dalla base aggiornata con il contratto adottato e RED, senza incorporare l\u2019apparato archiviato. REM-0071 conserva 118dacbad549dc581d1a2e687f1d241a6f1b551d e la regressione 0049 gi\u00e0 verde; al ripristino del gate condiviso ricontrollare gli ingressi prima di chiedere la revisione preventiva. REM-0067 riprende dopo l\u2019integrazione di REM-0071.",
+  "next_action": "Rileggere le disposition di OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION e OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION. Applicare soltanto l\u2019opzione adottata della prima richiesta, ripristinare il gate rapido e integrare lo state sync. Pubblicare CI-CAMPAIGN-MEASURED-WEIGHTS solo quando la registrazione del sigillo REM-0063 \u00e8 su origin/main. Riprendere REM-0070 dal contratto approvato dopo la sua disposition. Per REM-0071, dopo il ripristino del gate, ricontrollare gli ingressi sul merge e rieseguire PRE-CAMPAIGN-GATE prima della revisione preventiva.",
+  "next_executable_action": "Rileggere le disposition di OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION e OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION. Applicare soltanto l\u2019opzione adottata della prima richiesta, ripristinare il gate rapido e integrare lo state sync. Pubblicare CI-CAMPAIGN-MEASURED-WEIGHTS solo quando la registrazione del sigillo REM-0063 \u00e8 su origin/main. Riprendere REM-0070 dal contratto approvato dopo la sua disposition. Per REM-0071, dopo il ripristino del gate, ricontrollare gli ingressi sul merge e rieseguire PRE-CAMPAIGN-GATE prima della revisione preventiva.",
   "ocor_dev_0055_status": {
     "branch": "task/OCOR-DEV-0055-retention-expiry-revocation-forgetting-legal-hold",
     "candidate_head": "48705277f453d8574eb6fe66c1b035e2f8a506f1",
@@ -84586,6 +84586,56 @@
       "result": "SECTION_PRESENT_A1_APPLIED_COMMIT_S_NEXT",
       "task_file": "/home/luca/.ocor-codex/logs/20261203T220512-implementer-task-grok.md",
       "task_file_sha256": "aaaa3b3af40d3a0ab439c7f6fee201d9d52f49155d5041d1475a49e73d0f0034"
+    },
+    "continuity_20261211_manifest_selection": {
+      "base": "2891ebb85308176693986e6c391bc816a0b1d6d8",
+      "checked_at": "2026-12-11T14:56:45Z",
+      "implementer": "Codex CLI (OpenAI), riserva, modello ed effort non esposti",
+      "pending": [
+        "OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION",
+        "OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION"
+      ],
+      "preamble_sha256": "8937fac6d22a8d8c46f1282b32d7b395f03830beec2b375aba627f1be7699ace",
+      "ready_set_sha256": "d286f54e2662616bf651ea4ed7241cf7c75b82bebe9bc77d801d9893dd8aaabd",
+      "result": "NO_INDEPENDENT_EXECUTABLE_WORK",
+      "results": [
+        {
+          "command": "ocor-runtime/.venv/bin/python scripts/verify.py --json",
+          "commit": "2891ebb85308176693986e6c391bc816a0b1d6d8",
+          "exit_code": 0,
+          "raw_sha256": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413",
+          "status": "PASS"
+        },
+        {
+          "command": "ocor-runtime/.venv/bin/python scripts/validate_evidence_input_drift.py --root .",
+          "commit": "2891ebb85308176693986e6c391bc816a0b1d6d8",
+          "exit_code": 0,
+          "raw_sha256": "f0541edc8c83d910c7103900da6b11db811444bdf4001d3e7f3e2587976ddbb2",
+          "status": "PASS"
+        },
+        {
+          "command": "ocor-runtime/.venv/bin/python scripts/validate_current_evidence_head.py --root .",
+          "commit": "2891ebb85308176693986e6c391bc816a0b1d6d8",
+          "exit_code": 0,
+          "raw_sha256": "32e210f53f975f9611cd6753690ed6bf0adc8d23ed6fba1bd44b0aec6415bef7",
+          "status": "PASS"
+        },
+        {
+          "command": "ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_evidence_manifest_regression_class.py::test_repository_walk_reaches_the_latest_non_regression_record",
+          "commit": "2891ebb85308176693986e6c391bc816a0b1d6d8",
+          "exit_code": 1,
+          "raw_sha256": "623acc7741e6a94da8db6bf127028e3559270a7200daf5287d35b59e26a54941",
+          "status": "FAIL"
+        },
+        {
+          "command": "ocor-runtime/.venv/bin/python scripts/check_execution_commit_inputs.py --execution-commit f133f8d6f446bc6aecd2d2e6db0eb9479b51278f --record reports/evidence/G4/OCOR-DEV-0049.requalified-rem0071.json",
+          "commit": "118dacbad549dc581d1a2e687f1d241a6f1b551d",
+          "exit_code": 0,
+          "raw_sha256": "966a0ff551324d70022fc72427748714936b27df93b5c84266b6127c60479c55",
+          "status": "PASS"
+        }
+      ],
+      "state_checkpoint_parent": "ae9748e7c2fd2309b90fa1d0875d1e0deadfce3d"
     },
     "continuity_recheck_rem0067": {
       "checked_at": "2026-12-11T00:11:35Z",
@@ -132865,7 +132915,7 @@
       "section_sought": "REM-0063-CYCLE12-VISIT-KEY"
     }
   },
-  "updated_at": "2026-12-11T14:48:42Z",
+  "updated_at": "2026-12-11T14:56:45Z",
   "verification_queue": [
     {
       "head_sha": "6abdaf37bd5a87fffdaf14652782cf813e7c93ad",
