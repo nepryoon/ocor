@@ -6,7 +6,7 @@
   "base_sha": "2891ebb85308176693986e6c391bc816a0b1d6d8",
   "baseline_commit": "2891ebb85308176693986e6c391bc816a0b1d6d8",
   "blocking_decision_request": "OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION",
-  "branch": "governed/state-sync-rem0063-seal-20261211",
+  "branch": "governed/ocor-dev-rem-0071-openbao-transit-initialization",
   "candidate_branch": "governed/ocor-dev-rem-0071-openbao-transit-initialization",
   "candidate_branch_evidence": "governed/ocor-dev-rem-0067-fuseki-ci-label",
   "candidate_code_head": "8cf2190942030910c4179fd81bb6a653296d0143",
@@ -1968,7 +1968,7 @@
     "pr": 946,
     "sha256": "4400af18fca72e579d2041b79ae1ba550264a2bbf9187263c1719826c21c1b55"
   },
-  "head_sha": "ae9748e7c2fd2309b90fa1d0875d1e0deadfce3d",
+  "head_sha": "9ff90c87073decd454eb121e3c36f6e547e1626b",
   "head_sha_role": "STATE_CHECKPOINT_PARENT",
   "historical_assumptions_before_rem0066_ammissione_scan_20261205": [
     "La fase A resta valida: contratto e matrice al commit 66c14f60e440f287a88c5e01a0ab30259e303a26, checkpoint 76ba26712f10267c29664eadb58c9aaf959e161a.",
@@ -16281,8 +16281,8 @@
       "status": "PASS"
     }
   ],
-  "next_action": "Rileggere le disposition di OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION e OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION. Applicare soltanto l\u2019opzione adottata della prima richiesta, ripristinare il gate rapido e integrare lo state sync. Pubblicare CI-CAMPAIGN-MEASURED-WEIGHTS solo quando la registrazione del sigillo REM-0063 \u00e8 su origin/main. Riprendere REM-0070 dal contratto approvato dopo la sua disposition. Per REM-0071, dopo il ripristino del gate, ricontrollare gli ingressi sul merge e rieseguire PRE-CAMPAIGN-GATE prima della revisione preventiva.",
-  "next_executable_action": "Rileggere le disposition di OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION e OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION. Applicare soltanto l\u2019opzione adottata della prima richiesta, ripristinare il gate rapido e integrare lo state sync. Pubblicare CI-CAMPAIGN-MEASURED-WEIGHTS solo quando la registrazione del sigillo REM-0063 \u00e8 su origin/main. Riprendere REM-0070 dal contratto approvato dopo la sua disposition. Per REM-0071, dopo il ripristino del gate, ricontrollare gli ingressi sul merge e rieseguire PRE-CAMPAIGN-GATE prima della revisione preventiva.",
+  "next_action": "Riprendere OCOR-DEV-REM-0071 da 9ff90c87073decd454eb121e3c36f6e547e1626b nel worktree .ocor/worktrees/rem-0071-openbao-transit. Rieseguire la regressione misurata 0049 sul codice 10445339422eaf3ce5a3de5267bea963c1b8aa8d: suite del task a 45 minuti, bootstrap CI fissato da shell pulita, strace e JUnit come nel record 0049. Rigenerare solo il record candidato 0049, i log, la traccia e il relativo manifest, con supersession della testa di origin/main. Rileggere OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION e OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION. La prima resta necessaria per ripristinare il gate rapido e integrare #959. Dopo il ripristino eseguire PRE-CAMPAIGN-GATE, revisione preventiva, campagna completa, controllo distinto e verifica di REM-0071. REM-0067 segue dopo il merge di REM-0071.",
+  "next_executable_action": "Riprendere OCOR-DEV-REM-0071 da 9ff90c87073decd454eb121e3c36f6e547e1626b nel worktree .ocor/worktrees/rem-0071-openbao-transit. Rieseguire la regressione misurata 0049 sul codice 10445339422eaf3ce5a3de5267bea963c1b8aa8d: suite del task a 45 minuti, bootstrap CI fissato da shell pulita, strace e JUnit come nel record 0049. Rigenerare solo il record candidato 0049, i log, la traccia e il relativo manifest, con supersession della testa di origin/main. Rileggere OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION e OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION. La prima resta necessaria per ripristinare il gate rapido e integrare #959. Dopo il ripristino eseguire PRE-CAMPAIGN-GATE, revisione preventiva, campagna completa, controllo distinto e verifica di REM-0071. REM-0067 segue dopo il merge di REM-0071.",
   "next_task": "OCOR-DEV-REM-0070",
   "partition_timeout_checkpoint": {
     "adopted_option": "2",
@@ -32064,6 +32064,63 @@
     "verdict_sha256": "f4b81ba58709603142419c7a8dec51647d0e62fd43b746f40ae51b46124654e2",
     "verify_request_id": "OCOR-DEV-REM-0069-e70fa15f6c92-1"
   },
+  "rem0071_http_transport_self_check_20261211": {
+    "base_sha": "2891ebb85308176693986e6c391bc816a0b1d6d8",
+    "candidate_branch": "governed/ocor-dev-rem-0071-openbao-transit-initialization",
+    "candidate_commit": "9ff90c87073decd454eb121e3c36f6e547e1626b",
+    "candidate_worktree": ".ocor/worktrees/rem-0071-openbao-transit",
+    "checked_at": "2026-12-11T17:27:07Z",
+    "checkpoint_parent": "337d80ad93b5b2259b2052ad92e8f8fdb73c10c5",
+    "decision_requests_waiting": [
+      "OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION",
+      "OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION"
+    ],
+    "full_campaign": "NOT_EXECUTED",
+    "green": {
+      "command": "timeout --kill-after=20 300 ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider --tb=short reports/tests/test_rem0071_openbao_transit_initialization.py",
+      "commit": "10445339422eaf3ce5a3de5267bea963c1b8aa8d",
+      "exit_code": 0,
+      "failed": 0,
+      "local_log": "~/.ocor-codex/rem-0071/reserve-http-cC0d3u/green.log",
+      "passed": 22,
+      "sha256": "95e0a41d4919ffd0eda8c04785ea005b2bcc1afceeeb8674f544de24d2a83fa4",
+      "skipped": 0
+    },
+    "implementer": {
+      "agent": "Codex CLI",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "model": "NOT_EXPOSED_BY_RUNTIME",
+      "provider": "OpenAI"
+    },
+    "independent_verification": "NOT_EXECUTED",
+    "main_manifest_guard": {
+      "failed_tasks": [
+        "OCOR-DEV-0005",
+        "OCOR-DEV-0050",
+        "OCOR-DEV-0082"
+      ],
+      "status": "FAIL"
+    },
+    "preamble_sha256": "8937fac6d22a8d8c46f1282b32d7b395f03830beec2b375aba627f1be7699ace",
+    "preventive_review": "NOT_EXECUTED",
+    "record_sha256": "0e5b198051a1277d741e64174a815d7b6a3105071c5a0bd653369e5e877e8c08",
+    "red": {
+      "command": "ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider --tb=short reports/tests/test_rem0071_openbao_transit_initialization.py::test_invalid_openbao_http_response_reports_typed_error reports/tests/test_rem0071_openbao_transit_initialization.py::test_truncated_openbao_http_response_reports_typed_error_and_closes_response",
+      "commit": "090435fccf68b3c7dde5c317a94f9f6d90ae644f",
+      "exit_code": 1,
+      "failed": 3,
+      "local_log": "~/.ocor-codex/rem-0071/reserve-http-cC0d3u/red.log",
+      "observed": [
+        "BadStatusLine",
+        "LineTooLong",
+        "IncompleteRead"
+      ],
+      "sha256": "355fc4d7d2ad90fc1af2b2912a0054d5b95df842f6e85dce3189942b62a56575"
+    },
+    "regression_0049": "NOT_EXECUTED_ON_HTTP_REPAIR",
+    "state_sync_pr": 959,
+    "state_sync_remote_checks": "10/13 success at da98c867f9bfaeb0789c257f56994ce39121d90e"
+  },
   "rem_0070_decision_iteration_40": {
     "analysis_stdout_sha256": "c12c9961d42c1cdda84123eb5ac952e787f93269d7f9ede4bdeeffa864b15a98",
     "ci": "NOT_EXECUTED",
@@ -32362,6 +32419,7 @@
     "status": "OPEN_PO_DECISION_REQUIRED",
     "unit_head_unchanged": "fe913c06a22d6fd48915dff177d6145de69b0a40"
   },
+  "state_sync_branch": "governed/state-sync-rem0063-seal-20261211",
   "state_sync_checkpoint": {
     "branch": "governed/state-sync-rem0063-seal-20261211",
     "counts": {
@@ -37319,8 +37377,9 @@
       "path": "reports/development/EXECUTION_STATE.json"
     }
   },
-  "status": "STATE_SYNC_BLOCKED_PENDING_DECISION",
-  "task_id": "OCOR-DEV-REM-0063",
+  "state_sync_worktree": ".ocor/worktrees/state-sync-rem0063-seal-20261211",
+  "status": "REM0071_HTTP_REPAIR_GREEN_REGRESSION_PENDING",
+  "task_id": "OCOR-DEV-REM-0071",
   "test_results": {
     "local_checks": {
       "change-scope": 0,
@@ -37381,8 +37440,8 @@
     "OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION",
     "OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION"
   ],
-  "updated_at": "2026-12-11T17:19:07Z",
+  "updated_at": "2026-12-11T17:27:07Z",
   "verdict_sha256": "42de7525b510ea80d64fdb983afd4d732e70da28eacb23ec77d6f9d39ed85d60",
   "verify_request_id": null,
-  "worktree": ".ocor/worktrees/state-sync-rem0063-seal-20261211"
+  "worktree": ".ocor/worktrees/rem-0071-openbao-transit"
 }

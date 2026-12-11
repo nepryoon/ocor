@@ -17950,3 +17950,35 @@ senza ripetere la regressione 0049 finché gli ingressi coincidono.
 Sul checkpoint locale aggiornato, scope e lingua PASS, RCCAD
 `PASS_LOCAL_PRECHECK`. Il commit resta locale finché il gate rapido
 obbligatorio è rosso. La bozza #959 conserva il checkpoint pubblicato.
+
+
+## 2026-12-11T17:27:07Z — REM-0071, errori HTTP del confine OpenBao
+
+Codex CLI (OpenAI), implementatore di riserva, modello ed effort non esposti.
+Base 2891ebb85308176693986e6c391bc816a0b1d6d8, worktree `.ocor/worktrees/rem-0071-openbao-transit`, branch
+`governed/ocor-dev-rem-0071-openbao-transit-initialization`. Checkpoint dell’unità `9ff90c87073decd454eb121e3c36f6e547e1626b`.
+
+RED `090435fccf68b3c7dde5c317a94f9f6d90ae644f`: tre eccezioni HTTP non tipizzate, uscita 1,
+log SHA-256 `355fc4d7d2ad90fc1af2b2912a0054d5b95df842f6e85dce3189942b62a56575`.
+GREEN `10445339422eaf3ce5a3de5267bea963c1b8aa8d`: 22 PASS, zero skip, sul modulo REM-0071,
+OpenBao fissato e zero container residui. Log SHA-256 `95e0a41d4919ffd0eda8c04785ea005b2bcc1afceeeb8674f544de24d2a83fa4`.
+La prova AST conferma il solo cambiamento di `Transit.call`, i 12 nodi funzione
+preesistenti invariati e nessuna modifica al resto del profilo.
+Ruff 0.13.1, scope, lingua e RCCAD locale PASS. I file in `inputs/` hanno
+checksum 8/8. Verifica normativa 14 PASS, testa corrente e drift PASS sulla base.
+
+Il drift sul candidato rileva un ingresso cambiato nel record 0049:
+`deploy/helm/ocor-poc/compose.profiles.yaml`. I 390 PASS di 0049
+restano associati all’esecuzione precedente. La nuova regressione 0049,
+la campagna completa e la verifica indipendente sono `NOT_EXECUTED`.
+I log di questo checkpoint sono locali e vanno depositati prima della verifica.
+
+Riletto il preambolo a `2026-12-11T17:27:07Z`: assenti le disposition di
+`OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION` e `OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION`.
+La PR #722 è integrata. La bozza #959 resta a 10/13 check sul suo HEAD pubblicato.
+Sul commit di main il controllo storico dei manifest riproduce 3 FAIL, 1 PASS.
+Nessun nuovo run CI. Per `DR-STATUS-CLOSURE-SYNC (2026-11-09)` il confronto Python
+ha esaminato 197 blocker e verificato i quattro riferimenti
+delle due richieste. Zero task completati in voci non aperte. Claim invariati.
+
+Prossima azione. Riprendere OCOR-DEV-REM-0071 da 9ff90c87073decd454eb121e3c36f6e547e1626b nel worktree .ocor/worktrees/rem-0071-openbao-transit. Rieseguire la regressione misurata 0049 sul codice 10445339422eaf3ce5a3de5267bea963c1b8aa8d: suite del task a 45 minuti, bootstrap CI fissato da shell pulita, strace e JUnit come nel record 0049. Rigenerare solo il record candidato 0049, i log, la traccia e il relativo manifest, con supersession della testa di origin/main. Rileggere OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION e OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION. La prima resta necessaria per ripristinare il gate rapido e integrare #959. Dopo il ripristino eseguire PRE-CAMPAIGN-GATE, revisione preventiva, campagna completa, controllo distinto e verifica di REM-0071. REM-0067 segue dopo il merge di REM-0071.
