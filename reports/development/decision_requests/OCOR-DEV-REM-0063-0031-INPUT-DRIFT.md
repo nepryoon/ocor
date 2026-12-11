@@ -1,6 +1,6 @@
 # OCOR-DEV-REM-0063-0031-INPUT-DRIFT
 
-Status: `OPEN_PO_DECISION_REQUIRED`.
+Status: `DECIDED_BY_PO`.
 
 Implementatore di questa pubblicazione: Codex CLI 0.170.0, modello ed effort non esposti alla sessione, OpenAI.
 
@@ -45,3 +45,9 @@ Opzione 1. Verifica il consumo effettivo del generatore nell’albero da integra
 ## Impatto
 
 Bloccata l’integrazione di `OCOR-DEV-REM-0063`. `OCOR-DEV-REM-0070` segue la sua integrazione secondo `RUOLI-REM-0070 (2026-12-10)`, punto 2. Nessun nuovo `DEC-*`. `E1=0`, `E2=0`, `Verified=0`, runtime `NOT_ESTABLISHED`, PoC e Production `NO-GO`.
+
+## Disposition del PO
+
+`OCOR-DEV-REM-0063-0031-INPUT-DRIFT (2026-12-11)`. Opzione 1 adottata, decisa per conto del PO, modello `claude-opus-5-5`, effort `max`. Il blob della richiesta al commit `3dd7e754a08c6cd9bfd0ec896cc082f2f49a9624` ha SHA-256 `6f94df836ec858cc73888dfcc3e21a0a8a104609041d49377652c947b9203fcd`.
+
+La decisione autorizza la riqualifica con ingressi misurati di `OCOR-DEV-0031` sul risultato del merge, nella PR #722 e nei percorsi dell’opzione adottata. L’attuazione riparte dal checkpoint `7343d962ac62828feed3159c4d319c49e5e0eb19`.
