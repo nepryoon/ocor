@@ -17775,3 +17775,11 @@ Campagna del verifier a quattro corsie in 3.009,88 s, 60.189 casi con unione esa
 `DR-STATUS-CLOSURE-SYNC (2026-11-09)`. Confronto Python di 195 voci, rimossi i riferimenti attivi a task integrati in 28 voci, zero residui. Le intestazioni storiche restano fissate ai file già pubblicati. Le disposition già registrate conservano i riferimenti e le intestazioni del checkpoint precedente. Claim invariati.
 
 Prossima azione. Aprire CI-CAMPAIGN-MEASURED-WEIGHTS appena lo stato su origin/main registra il merge di REM-0063, secondo APERTURA-CI-CAMPAIGN-MEASURED-WEIGHTS (2026-12-11). Avviare quindi l’analisi e l’unica decision request di OCOR-DEV-REM-0070 secondo RUOLI-REM-0070 (2026-12-10), prima del codice.
+
+### 2026-12-11 — Verifica dello state sync del sigillo REM-0063
+
+Codex (OpenAI), riserva. Il percorso rapido sullo state sync del merge `2891ebb85308176693986e6c391bc816a0b1d6d8` ha registrato **FAIL** in 390,97 s: 2.239 PASS, 3 FAIL, 3 deselezioni del percorso di stato, zero skip. SHA256 del log `c25c7e5fcbee8fe98003d665b81308bc7a72f1f31c61cf29602cc56e7acdf4fd`. Il test mirato `test_repository_walk_reaches_the_latest_non_regression_record` dà 4 PASS prima del merge e 3 FAIL, 1 PASS su main dopo il merge. Il lettore storico parte da tre record orfani di OCOR-DEV-0005, OCOR-DEV-0050 e OCOR-DEV-0082. I due gate delle teste correnti selezionano le teste canoniche e passano.
+
+Pubblicata `OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION` al commit `950e2052369126fcff722f2a4e87151f4c0060f5`, SHA256 `3013d980e0b8e6e2606a15be563923249edc84dcacd44206594ce8d73a4180ed`. Il validatore del piano non ammette il nuovo percorso della richiesta. Nessuna PR per la richiesta o per lo state sync. Il checkpoint conserva il merge e la voce di registro in attesa della decisione. Nessuna attesa in background.
+
+Prossima azione. Riprendere OCOR-DEV-REM-0067 dal checkpoint 264fbdef302dfbbba0919f43ca84ae259b26fe09 nel worktree .ocor/worktrees/rem-0067-fuseki-ci-label, dopo aver verificato il digest della decisione HELM-OPENBAO-MOUNT del 2026-12-11. Alla disposition di OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION, riallineare il checkpoint di stato e rieseguire il percorso rapido. Aprire CI-CAMPAIGN-MEASURED-WEIGHTS solo quando origin/main registra il merge di REM-0063. L’analisi di REM-0070 resta soggetta all’ordine e ai limiti di RUOLI-REM-0070.

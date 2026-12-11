@@ -15,7 +15,7 @@
     "background_processes_remaining": false,
     "base_sha": "70bfab8d890d4ecee299bf69f831908793d62839",
     "baseline_commit": "2891ebb85308176693986e6c391bc816a0b1d6d8",
-    "blocking_decision_request": null,
+    "blocking_decision_request": "OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION",
     "branch": "governed/ocor-dev-rem-0063-cycle10-campaign",
     "candidate_branch": "governed/ocor-dev-rem-0063-cycle10-campaign",
     "candidate_code_head": "70bfab8d890d4ecee299bf69f831908793d62839",
@@ -1618,7 +1618,7 @@
       "sha256": "51cc843372f1e2bc5a7adb627748d9b7a6b717ccbbc0e0a59baa6312fccb4286"
     },
     "evidence_paths": [],
-    "exact_next_action": "Aprire CI-CAMPAIGN-MEASURED-WEIGHTS appena lo stato su origin/main registra il merge di REM-0063, secondo APERTURA-CI-CAMPAIGN-MEASURED-WEIGHTS (2026-12-11). Avviare quindi l\u2019analisi e l\u2019unica decision request di OCOR-DEV-REM-0070 secondo RUOLI-REM-0070 (2026-12-10), prima del codice.",
+    "exact_next_action": "Riprendere OCOR-DEV-REM-0067 dal checkpoint 264fbdef302dfbbba0919f43ca84ae259b26fe09 nel worktree .ocor/worktrees/rem-0067-fuseki-ci-label, dopo aver verificato il digest della decisione HELM-OPENBAO-MOUNT del 2026-12-11. Alla disposition di OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION, riallineare il checkpoint di stato e rieseguire il percorso rapido. Aprire CI-CAMPAIGN-MEASURED-WEIGHTS solo quando origin/main registra il merge di REM-0063. L\u2019analisi di REM-0070 resta soggetta all\u2019ordine e ai limiti di RUOLI-REM-0070.",
     "execution_commit": "b11b5ad919bc9432ac9d50808867c0097338655f",
     "executor": "Codex (OpenAI), modello ed effort non esposti alla sessione",
     "existing_tests_changed": true,
@@ -5716,8 +5716,9 @@
       "validated_heads": 75,
       "workflow_steps_passed": 39
     },
-    "next_action": "Aprire CI-CAMPAIGN-MEASURED-WEIGHTS appena lo stato su origin/main registra il merge di REM-0063, secondo APERTURA-CI-CAMPAIGN-MEASURED-WEIGHTS (2026-12-11). Avviare quindi l\u2019analisi e l\u2019unica decision request di OCOR-DEV-REM-0070 secondo RUOLI-REM-0070 (2026-12-10), prima del codice.",
-    "next_executable_action": "Aprire CI-CAMPAIGN-MEASURED-WEIGHTS appena lo stato su origin/main registra il merge di REM-0063, secondo APERTURA-CI-CAMPAIGN-MEASURED-WEIGHTS (2026-12-11). Avviare quindi l\u2019analisi e l\u2019unica decision request di OCOR-DEV-REM-0070 secondo RUOLI-REM-0070 (2026-12-10), prima del codice.",
+    "next_action": "Riprendere OCOR-DEV-REM-0067 dal checkpoint 264fbdef302dfbbba0919f43ca84ae259b26fe09 nel worktree .ocor/worktrees/rem-0067-fuseki-ci-label, dopo aver verificato il digest della decisione HELM-OPENBAO-MOUNT del 2026-12-11. Alla disposition di OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION, riallineare il checkpoint di stato e rieseguire il percorso rapido. Aprire CI-CAMPAIGN-MEASURED-WEIGHTS solo quando origin/main registra il merge di REM-0063. L\u2019analisi di REM-0070 resta soggetta all\u2019ordine e ai limiti di RUOLI-REM-0070.",
+    "next_executable_action": "Riprendere OCOR-DEV-REM-0067 dal checkpoint 264fbdef302dfbbba0919f43ca84ae259b26fe09 nel worktree .ocor/worktrees/rem-0067-fuseki-ci-label, dopo aver verificato il digest della decisione HELM-OPENBAO-MOUNT del 2026-12-11. Alla disposition di OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION, riallineare il checkpoint di stato e rieseguire il percorso rapido. Aprire CI-CAMPAIGN-MEASURED-WEIGHTS solo quando origin/main registra il merge di REM-0063. L\u2019analisi di REM-0070 resta soggetta all\u2019ordine e ai limiti di RUOLI-REM-0070.",
+    "next_task": "OCOR-DEV-REM-0067",
     "partition_timeout_checkpoint": {
       "adopted_option": "2",
       "base_sha": "9c08cda6df48850fba88d7117660cf4e63c8a514",
@@ -6059,7 +6060,7 @@
       "OCOR-DEV-REM-0063-GATEWAY-REASON-CODE-CREDIT",
       "OCOR-DEV-REM-0063-SINGLE-MODULE-TIMEOUT"
     ],
-    "phase": "integration_complete",
+    "phase": "integration_complete_state_sync_blocked",
     "plan_allowlist_decision_request": {
       "branch": "governed/decision-request-ocor-dev-rem-0063-ci-part-wall-plan-allowlist",
       "commit": "7a1d9061fa1264bb8962c25444a4b693ae85871c",
@@ -24302,7 +24303,31 @@
       "sha256": "c180b11ef72957a9b66cc066ec2c2da8f9f28d0c0ef7f0a79a6ba2bfcf65791d",
       "status": "OPEN_PO_DECISION_REQUIRED"
     },
-    "status": "REM0063_SEAL_INTEGRATED",
+    "state_sync_checkpoint": {
+      "branch": "governed/state-sync-rem0063-seal-20261211",
+      "counts": {
+        "deselected_by_route": 3,
+        "failed": 3,
+        "passed": 2239,
+        "skipped": 0,
+        "subtests": 3613
+      },
+      "decision_request_id": "OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION",
+      "duration_s": 390.97,
+      "failure": "Repository walk of 0005, 0050 and 0082 selects historical cycle12d-orphan records from the manifest.",
+      "gate": "scripts/run_state_only_ci_path.py",
+      "implementation": "Codex (OpenAI), sealing and integration checkpoint",
+      "log": "~/.ocor-codex/rem0063-seal-70bfab8d890d/state-local.log",
+      "log_sha256": "c25c7e5fcbee8fe98003d665b81308bc7a72f1f31c61cf29602cc56e7acdf4fd",
+      "main_base": "2891ebb85308176693986e6c391bc816a0b1d6d8",
+      "reproducer_after": "3 failed, 1 passed on merged main",
+      "reproducer_before": "4 passed at e053f29496b564debfbffd67c18f2c398da6310d",
+      "reproducer_sha256": "53326491bd72eb1052a555631ba770549026cbf16c2adc54b8139e3518e9e0f2",
+      "request_publication": "BRANCH_PUBLISHED_NO_PULL_REQUEST_PLAN_VALIDATOR_DOES_NOT_ADMIT_THE_PATH",
+      "status": "BLOCKED_FAST_PATH_REGRESSION",
+      "worktree": ".ocor/worktrees/state-sync-rem0063-seal-20261211"
+    },
+    "status": "REM0063_SEAL_MERGED_STATE_SYNC_BLOCKED",
     "task_id": "OCOR-DEV-REM-0063",
     "terminal_blocked_at": "2026-11-24T15:30:45Z",
     "terminal_blocked_confirmed_at": "2026-11-24T15:40:45Z",
@@ -39695,6 +39720,35 @@
       "summary": "Il job schedulato del test Helm 0049 ha fallito su HTTP 400 di OpenBao. Occorre autorizzare il change set separato per l\u2019inizializzazione di Transit prima della prossima qualifica Fuseki.",
       "title": "Inizializzazione concorrente di Transit nel backup Helm",
       "unit_branch": "governed/ocor-dev-rem-0067-fuseki-ci-label"
+    },
+    {
+      "blocked_actions": [
+        "OCOR-DEV-REM-0063:state-sync",
+        "CI-CAMPAIGN-MEASURED-WEIGHTS:opening"
+      ],
+      "blocked_tasks": [],
+      "decision_level": "NORMATIVE",
+      "evidence": {
+        "branch": "governed/decision-request-rem0063-state-sync-manifest-selection",
+        "commit": "950e2052369126fcff722f2a4e87151f4c0060f5",
+        "path": "reports/development/decision_requests/OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION.md",
+        "sha256": "3013d980e0b8e6e2606a15be563923249edc84dcacd44206594ce8d73a4180ed"
+      },
+      "id": "OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION",
+      "options": [
+        "1. Selezione canonica nel lettore storico.",
+        "2. Riordinamento circoscritto delle voci nei tre manifest."
+      ],
+      "published_by": {
+        "agent": "Codex",
+        "provider": "OpenAI"
+      },
+      "question": "Quale correzione governata autorizzare per la selezione delle teste da cui il gate rapido segue la catena?",
+      "recommendation": "Option 1: usare la selezione canonica e mantenere i controlli storici.",
+      "status": "OPEN_PO_NORMATIVE_DECISION_REQUIRED",
+      "summary": "La PR #722 \u00e8 integrata. Tre asserzioni del gate rapido falliscono anche su main; i due gate delle teste correnti restano verdi.",
+      "title": "Selezione della testa del manifest nel gate rapido dopo il merge di REM-0063",
+      "unit_branch": "governed/state-sync-rem0063-seal-20261211"
     }
   ],
   "checkpoint_consolidation": {
@@ -83409,7 +83463,7 @@
   },
   "mandate_phase_status": "NORMATIVE_CONFORMANCE_PLAN_APPROVED_REMEDIATION_UNITS_IN_ORDER_G6_BEHIND_POINT_11",
   "next_action": "Aprire CI-CAMPAIGN-MEASURED-WEIGHTS appena lo stato su origin/main registra il merge di REM-0063, secondo APERTURA-CI-CAMPAIGN-MEASURED-WEIGHTS (2026-12-11). Avviare quindi l\u2019analisi e l\u2019unica decision request di OCOR-DEV-REM-0070 secondo RUOLI-REM-0070 (2026-12-10), prima del codice.",
-  "next_executable_action": "Aprire CI-CAMPAIGN-MEASURED-WEIGHTS appena lo stato su origin/main registra il merge di REM-0063, secondo APERTURA-CI-CAMPAIGN-MEASURED-WEIGHTS (2026-12-11). Avviare quindi l\u2019analisi e l\u2019unica decision request di OCOR-DEV-REM-0070 secondo RUOLI-REM-0070 (2026-12-10), prima del codice.",
+  "next_executable_action": "Riprendere OCOR-DEV-REM-0067 dal checkpoint 264fbdef302dfbbba0919f43ca84ae259b26fe09 nel worktree .ocor/worktrees/rem-0067-fuseki-ci-label, dopo aver verificato il digest della decisione HELM-OPENBAO-MOUNT del 2026-12-11. Alla disposition di OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION, riallineare il checkpoint di stato e rieseguire il percorso rapido. Aprire CI-CAMPAIGN-MEASURED-WEIGHTS solo quando origin/main registra il merge di REM-0063. L\u2019analisi di REM-0070 resta soggetta all\u2019ordine e ai limiti di RUOLI-REM-0070.",
   "ocor_dev_0055_status": {
     "branch": "task/OCOR-DEV-0055-retention-expiry-revocation-forgetting-legal-hold",
     "candidate_head": "48705277f453d8574eb6fe66c1b035e2f8a506f1",
@@ -118351,6 +118405,7 @@
       "historical_execution_commit_before_cycle12_step6": "d29a42706a927d6b3fa2bbedf69aa7c2601423ab",
       "historical_head_sha_before_cycle11_nogo": "3b4894d181b7dfbfbc929f54a83ae320bcf73666",
       "historical_head_sha_before_cycle12_step6": "5defee7436120e9a5f51191113b5995467bacaf2",
+      "historical_next_action_before_seal": "Riprendere OCOR-DEV-REM-0063 dopo la revisione preventiva OCOR-DEV-REM-0063-b5503572c66f-pre sul checkpoint b5503572c66fed6280d65983de2b3026b0ded861. Disporre i finding, ricontrollare il merge con origin/main e i pin. Dopo il gate locale, pubblicare in fast-forward sulla PR #722 e osservare una nuova CI sull\u2019HEAD esatto prima della richiesta di verifica indipendente. I run falliti precedenti restano diagnostici.",
       "historical_pre_deposit_status": "PARTITION_GREEN_0031_MEASURED_DEPOSIT_DECISION_REQUIRED",
       "historical_repair_cycle_before_cycle11_nogo": 10,
       "historical_repair_cycle_before_cycle12_step6": 11,
@@ -118763,7 +118818,7 @@
         "worktree": ".ocor/worktrees/rem0063-ci-part-wall-a1"
       },
       "merge_commit": "2891ebb85308176693986e6c391bc816a0b1d6d8",
-      "next_action": "Riprendere OCOR-DEV-REM-0063 dopo la revisione preventiva OCOR-DEV-REM-0063-b5503572c66f-pre sul checkpoint b5503572c66fed6280d65983de2b3026b0ded861. Disporre i finding, ricontrollare il merge con origin/main e i pin. Dopo il gate locale, pubblicare in fast-forward sulla PR #722 e osservare una nuova CI sull\u2019HEAD esatto prima della richiesta di verifica indipendente. I run falliti precedenti restano diagnostici.",
+      "next_action": "Riprendere OCOR-DEV-REM-0067 dal checkpoint 264fbdef302dfbbba0919f43ca84ae259b26fe09 nel worktree .ocor/worktrees/rem-0067-fuseki-ci-label, dopo aver verificato il digest della decisione HELM-OPENBAO-MOUNT del 2026-12-11. Alla disposition di OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION, riallineare il checkpoint di stato e rieseguire il percorso rapido. Aprire CI-CAMPAIGN-MEASURED-WEIGHTS solo quando origin/main registra il merge di REM-0063. L\u2019analisi di REM-0070 resta soggetta all\u2019ordine e ai limiti di RUOLI-REM-0070.",
       "next_executable_action": "Riprendere OCOR-DEV-REM-0063 dopo la revisione preventiva OCOR-DEV-REM-0063-b5503572c66f-pre sul checkpoint b5503572c66fed6280d65983de2b3026b0ded861. Disporre i finding, ricontrollare il merge con origin/main e i pin. Dopo il gate locale, pubblicare in fast-forward sulla PR #722 e osservare una nuova CI sull\u2019HEAD esatto prima della richiesta di verifica indipendente. I run falliti precedenti restano diagnostici.",
       "partition_alignment_probe": {
         "base_sha": "e0b2546b0423c63abb725e8aabe7631d432409da",
@@ -119461,6 +119516,30 @@
         "path": "reports/development/decision_requests/OCOR-DEV-REM-0063-SINGLE-MODULE-TIMEOUT.md",
         "pr": 947,
         "sha256": "e50b25c5394bf1575ed48d28a206f3b7f7b602f8dcb0b941d8373b93960484d5"
+      },
+      "state_sync_checkpoint": {
+        "branch": "governed/state-sync-rem0063-seal-20261211",
+        "counts": {
+          "deselected_by_route": 3,
+          "failed": 3,
+          "passed": 2239,
+          "skipped": 0,
+          "subtests": 3613
+        },
+        "decision_request_id": "OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION",
+        "duration_s": 390.97,
+        "failure": "Repository walk of 0005, 0050 and 0082 selects historical cycle12d-orphan records from the manifest.",
+        "gate": "scripts/run_state_only_ci_path.py",
+        "implementation": "Codex (OpenAI), sealing and integration checkpoint",
+        "log": "~/.ocor-codex/rem0063-seal-70bfab8d890d/state-local.log",
+        "log_sha256": "c25c7e5fcbee8fe98003d665b81308bc7a72f1f31c61cf29602cc56e7acdf4fd",
+        "main_base": "2891ebb85308176693986e6c391bc816a0b1d6d8",
+        "reproducer_after": "3 failed, 1 passed on merged main",
+        "reproducer_before": "4 passed at e053f29496b564debfbffd67c18f2c398da6310d",
+        "reproducer_sha256": "53326491bd72eb1052a555631ba770549026cbf16c2adc54b8139e3518e9e0f2",
+        "request_publication": "BRANCH_PUBLISHED_NO_PULL_REQUEST_PLAN_VALIDATOR_DOES_NOT_ADMIT_THE_PATH",
+        "status": "BLOCKED_FAST_PATH_REGRESSION",
+        "worktree": ".ocor/worktrees/state-sync-rem0063-seal-20261211"
       },
       "status": "RESOLVED_VERIFIED_SEALED_MERGED",
       "task_id": "OCOR-DEV-REM-0063",
