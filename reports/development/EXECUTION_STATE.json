@@ -13,10 +13,10 @@
       "status": "MERGED"
     },
     "background_processes_remaining": false,
-    "base_sha": "5f99e78a2278c7e0c70330d6af2de2e288d7fe81",
-    "baseline_commit": "5f99e78a2278c7e0c70330d6af2de2e288d7fe81",
-    "branch": "governed/ocor-dev-rem-0063-ci-part-wall",
-    "candidate_branch": "governed/ocor-dev-rem-0063-ci-part-wall",
+    "base_sha": "9dc74d3e3946355345132af95b1c8356013f0c56",
+    "baseline_commit": "9dc74d3e3946355345132af95b1c8356013f0c56",
+    "branch": "governed/ocor-dev-rem-0063-cycle10-campaign",
+    "candidate_branch": "governed/ocor-dev-rem-0063-cycle10-campaign",
     "candidate_evidence_paths": [
       "reports/evidence/G3/OCOR-DEV-0031.requalified-rem0063-partition-alignment.json",
       "reports/assurance/OCOR-DEV-REM-0063-RCCAD/artefacts/536570163e96d0fe0c67607f95af149e7e5490d93299a3d68c5f11a44ac19419.xml",
@@ -1537,12 +1537,14 @@
       "sha256": "51cc843372f1e2bc5a7adb627748d9b7a6b717ccbbc0e0a59baa6312fccb4286"
     },
     "evidence_paths": [],
-    "exact_next_action": "riprendere OCOR-DEV-REM-0063 dopo la revisione preventiva OCOR-DEV-REM-0063-9c08cda6df48-pre. Disporre i finding sul candidato 9c08cda6df48850fba88d7117660cf4e63c8a514 in .ocor/worktrees/rem0063-ci-part-wall-a1; dopo i gate applicabili pubblicare in fast-forward sulla PR #722, attendere una nuova CI qualificante e richiedere la verifica sul nuovo HEAD.",
+    "exact_next_action": "Rileggere la disposition di OCOR-DEV-REM-0063-GATEWAY-REASON-CODE-CREDIT (PR #946). Se non \u00e8 ancora decisa, riprendere OCOR-DEV-REM-0067 da 264fbdef302dfbbba0919f43ca84ae259b26fe09 in .ocor/worktrees/rem-0067-fuseki-ci-label dopo la revisione preventiva SKIPPED. Applicare i gate del checkpoint e verificare la quota Docker Hub prima della campagna a quattro corsie.",
     "execution_commit": "b11b5ad919bc9432ac9d50808867c0097338655f",
     "executor": "Codex (OpenAI), modello ed effort non esposti alla sessione",
     "existing_tests_changed": true,
     "full_campaign": {
-      "status": "NOT_EXECUTED"
+      "execution": "GITHUB_ACTIONS",
+      "head_sha": "9c08cda6df48850fba88d7117660cf4e63c8a514",
+      "status": "FAIL"
     },
     "full_suite": {
       "status": "NOT_EXECUTED"
@@ -5336,6 +5338,7 @@
       }
     ],
     "independent_verification": {
+      "reason": "CI assertion failure on the exact candidate",
       "status": "NOT_EXECUTED"
     },
     "inotify_campaign": {
@@ -5431,8 +5434,8 @@
       "validated_heads": 75,
       "workflow_steps_passed": 39
     },
-    "next_action": "riprendere OCOR-DEV-REM-0063 dopo la revisione preventiva OCOR-DEV-REM-0063-9c08cda6df48-pre. Disporre i finding sul candidato 9c08cda6df48850fba88d7117660cf4e63c8a514 in .ocor/worktrees/rem0063-ci-part-wall-a1; dopo i gate applicabili pubblicare in fast-forward sulla PR #722, attendere una nuova CI qualificante e richiedere la verifica sul nuovo HEAD.",
-    "phase": "PREVENTIVE_REVIEW_REQUEST_READY",
+    "next_action": "Rileggere la disposition di OCOR-DEV-REM-0063-GATEWAY-REASON-CODE-CREDIT (PR #946). Se non \u00e8 ancora decisa, riprendere OCOR-DEV-REM-0067 da 264fbdef302dfbbba0919f43ca84ae259b26fe09 in .ocor/worktrees/rem-0067-fuseki-ci-label dopo la revisione preventiva SKIPPED. Applicare i gate del checkpoint e verificare la quota Docker Hub prima della campagna a quattro corsie.",
+    "phase": "CI_QUALIFICATION",
     "plan_allowlist_decision_request": {
       "branch": "governed/decision-request-ocor-dev-rem-0063-ci-part-wall-plan-allowlist",
       "commit": "7a1d9061fa1264bb8962c25444a4b693ae85871c",
@@ -5458,9 +5461,13 @@
       ]
     },
     "pre_campaign_review": {
+      "blocking_findings": 0,
       "head_sha": "9c08cda6df48850fba88d7117660cf4e63c8a514",
+      "outcome_sha256": "e70d3c5ffd18c9d31963938a40301c20a799f0d206802fc17c9342dc4a2cb18e",
+      "reason": "nessun revisore disponibile: n\u00e9 di fornitore diverso dagli implementatori (codex (openai),grok (xai)) e dal verifier previsto (claude), n\u00e9 di riserva (Cursor con cursor-grok-4.6-xhigh)",
       "request_id": "OCOR-DEV-REM-0063-9c08cda6df48-pre",
-      "status": "REQUEST_READY"
+      "reviewer": null,
+      "status": "SKIPPED"
     },
     "preamble_observation_rem0068_ciclo2_prereview_request": {
       "bytes": 723564,
@@ -22739,7 +22746,7 @@
       "sha256": "c180b11ef72957a9b66cc066ec2c2da8f9f28d0c0ef7f0a79a6ba2bfcf65791d",
       "status": "OPEN_PO_DECISION_REQUIRED"
     },
-    "status": "PREVENTIVE_REVIEW_REQUEST_READY",
+    "status": "PUBLISHED_CI_FAILED_AWAITING_NORMATIVE_DECISION",
     "task_id": "OCOR-DEV-REM-0063",
     "terminal_blocked_at": "2026-11-24T15:30:45Z",
     "terminal_blocked_confirmed_at": "2026-11-24T15:40:45Z",
@@ -24557,7 +24564,7 @@
       "terminal_disposition": "BLOCKED_NO_CYCLE_5"
     }
   },
-  "baseline_commit": "5f99e78a2278c7e0c70330d6af2de2e288d7fe81",
+  "baseline_commit": "9dc74d3e3946355345132af95b1c8356013f0c56",
   "blockers": [
     {
       "id": "GITHUB-BRANCH-PROTECTION-001",
@@ -37870,6 +37877,32 @@
       "title": "Collocazione delle prove della riqualifica 0031",
       "unit_branch": "governed/ocor-dev-rem-0063-ci-part-wall",
       "updated_at": "2026-12-11T02:42:39Z"
+    },
+    {
+      "blocked_tasks": [
+        "OCOR-DEV-REM-0063",
+        "OCOR-DEV-REM-0070"
+      ],
+      "candidate_head": "9c08cda6df48850fba88d7117660cf4e63c8a514",
+      "decision_level": "NORMATIVE",
+      "evidence": {
+        "branch": "governed/decision-request-rem0063-gateway-reason-code-credit",
+        "commit": "0f873b0b37236a8bd07902c7adc9b35d514eadd2",
+        "path": "reports/development/decision_requests/OCOR-DEV-REM-0063-GATEWAY-REASON-CODE-CREDIT.md",
+        "sha256": "bfb48afd86a9813e17338ac9f9f7230e13d0b2285f7f2946ec881aaaa5701ca7"
+      },
+      "id": "OCOR-DEV-REM-0063-GATEWAY-REASON-CODE-CREDIT",
+      "options": [
+        "Attribuzione dei crediti alle operazioni effettivamente esercitate dal gateway",
+        "Indice verificato per superficie in un change set prerequisito"
+      ],
+      "pr": 946,
+      "recommendation": "Option 1: associare il reason code al confine invocato e verificare la parit\u00e0 delle attribuzioni valide.",
+      "status": "OPEN_PO_NORMATIVE_DECISION_REQUIRED",
+      "summary": "L\u2019inventario di REM-0060 attribuisce al gateway di query un\u2019asserzione sul diverso ingresso MCP di C2. Serve autorizzare il riallineamento del test chiuso per mantenere entrambi i controlli.",
+      "title": "Attribuzione dei reason code al contratto del gateway di query",
+      "unit_branch": "governed/ocor-dev-rem-0063-cycle10-campaign",
+      "updated_at": "2026-12-11T03:43:30Z"
     }
   ],
   "checkpoint_consolidation": {
@@ -38559,10 +38592,133 @@
     "historical_failed_run_id": 47087639938,
     "pr": 722,
     "rem0063_deposit_candidate": {
+      "decision_pr": 946,
+      "evidence_sha256": {
+        "baseline_pytest": "87753aa9bc8b2756dd85fb53aedb435663548ea0d98d6499297b3896ddbf340c",
+        "candidate_pytest": "3f7910e3651eea6b56cf6ee8ce4406f8dc16a2eecc71239984076b6f39deff10",
+        "conditional_junit": "808be901cf7db0149f4344f08d5e21277b883d1faacfeee49f7803628ef736e9",
+        "credited_assertions": "a0ddd98d6294f3cd702ada56bd25d827be8db4508e1b5a36d791d580b4e0f03e",
+        "delivery_junit": "d48afebf3ca477692f505473f55b3fd15cb03cbe26941dec5969db2ae625ab78",
+        "evidence_input_inventory": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+        "rccad_junit": "543a28c5541fc46eb15684d5ae0881a5718b0c992b80b499ebfe215b8baefa7b"
+      },
+      "failed_parts": {
+        "conditional-infrastructure-0049 part 6/7": "https://github.com/nepryoon/ocor/actions/runs/48703743783/job/149709704276",
+        "delivery-activation part 6/7": "https://github.com/nepryoon/ocor/actions/runs/48703743784/job/149709693359",
+        "rccad-methodology part 6/7": "https://github.com/nepryoon/ocor/actions/runs/48703743879/job/149709653943"
+      },
+      "failure_kind": "TEST_ASSERTION",
       "head_sha": "9c08cda6df48850fba88d7117660cf4e63c8a514",
+      "maximum_wait_seconds": 5400,
+      "observed_at": "2026-12-11T03:43:30Z",
+      "poll_seconds": 60,
       "pr": 722,
-      "published_head": "ff8561a962b7f24c68d220981b9590e438fd9131",
-      "status": "NOT_EXECUTED"
+      "pr_merge_state": "BLOCKED",
+      "required_checks": {
+        "backend-compatibility-not-ba-evidence": {
+          "completed_at": "2026-12-11T03:10:37Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/nepryoon/ocor/actions/runs/48703744359/job/149709542243",
+          "id": 149709542243,
+          "started_at": "2026-12-11T03:10:08Z",
+          "status": "completed"
+        },
+        "contract": {
+          "completed_at": "2026-12-11T03:10:47Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/nepryoon/ocor/actions/runs/48703744359/job/149709542483",
+          "id": 149709542483,
+          "started_at": "2026-12-11T03:10:09Z",
+          "status": "completed"
+        },
+        "delivery-activation": {
+          "status": "missing"
+        },
+        "evidence": {
+          "completed_at": "2026-12-11T03:10:40Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/nepryoon/ocor/actions/runs/48703744359/job/149709542295",
+          "id": 149709542295,
+          "started_at": "2026-12-11T03:10:08Z",
+          "status": "completed"
+        },
+        "fgm-contract-readiness-not-runtime-evidence": {
+          "completed_at": "2026-12-11T03:10:43Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/nepryoon/ocor/actions/runs/48703744359/job/149709541900",
+          "id": 149709541900,
+          "started_at": "2026-12-11T03:10:08Z",
+          "status": "completed"
+        },
+        "integration-postgresql": {
+          "completed_at": "2026-12-11T03:10:50Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/nepryoon/ocor/actions/runs/48703744359/job/149709542108",
+          "id": 149709542108,
+          "started_at": "2026-12-11T03:10:08Z",
+          "status": "completed"
+        },
+        "mandatory-gates": {
+          "completed_at": "2026-12-11T03:10:55Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/nepryoon/ocor/actions/runs/48703744359/job/149709854449",
+          "id": 149709854449,
+          "started_at": "2026-12-11T03:10:52Z",
+          "status": "completed"
+        },
+        "rccad-methodology": {
+          "status": "missing"
+        },
+        "supply-chain": {
+          "completed_at": "2026-12-11T03:10:42Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/nepryoon/ocor/actions/runs/48703743883/job/149709539318",
+          "id": 149709539318,
+          "started_at": "2026-12-11T03:10:09Z",
+          "status": "completed"
+        },
+        "tooling-policy": {
+          "completed_at": "2026-12-11T03:10:51Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/nepryoon/ocor/actions/runs/48703743845/job/149709538744",
+          "id": 149709538744,
+          "started_at": "2026-12-11T03:10:08Z",
+          "status": "completed"
+        },
+        "type-and-lint-gate": {
+          "completed_at": "2026-12-11T03:11:07Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/nepryoon/ocor/actions/runs/48703743845/job/149709539337",
+          "id": 149709539337,
+          "started_at": "2026-12-11T03:10:08Z",
+          "status": "completed"
+        },
+        "unit": {
+          "completed_at": "2026-12-11T03:10:43Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/nepryoon/ocor/actions/runs/48703744359/job/149709542707",
+          "id": 149709542707,
+          "started_at": "2026-12-11T03:10:08Z",
+          "status": "completed"
+        },
+        "validation-closure": {
+          "status": "missing"
+        }
+      },
+      "required_failed": [],
+      "required_success": 10,
+      "run_ids": [
+        "48703743879",
+        "48703743783",
+        "48703743784",
+        "48703744359",
+        "48703743883",
+        "48703743845",
+        "48703743843"
+      ],
+      "snapshot_sha256": "ea1f9ee2c5f27aa0b5197cb0e757c6329cd530e903866c33951622c59e12ee70",
+      "status": "FAIL",
+      "test": "ocor-runtime/tests/tasks/test_ocor_dev_rem_0060.py::test_ncr_tests_004_conforms"
     },
     "status": "FAIL_HISTORICAL_NO_RERUN"
   },
@@ -81524,8 +81680,8 @@
     "verifier_for_reserve_implementer_tasks": "First eligible provider in the verifier order; all implementers and providers declared in evidence/request; actual process/model/provider in the verdict"
   },
   "mandate_phase_status": "NORMATIVE_CONFORMANCE_PLAN_APPROVED_REMEDIATION_UNITS_IN_ORDER_G6_BEHIND_POINT_11",
-  "next_action": "riprendere OCOR-DEV-REM-0063 dopo la revisione preventiva OCOR-DEV-REM-0063-9c08cda6df48-pre. Disporre i finding sul candidato 9c08cda6df48850fba88d7117660cf4e63c8a514 in .ocor/worktrees/rem0063-ci-part-wall-a1; dopo i gate applicabili pubblicare in fast-forward sulla PR #722, attendere una nuova CI qualificante e richiedere la verifica sul nuovo HEAD.",
-  "next_executable_action": "riprendere OCOR-DEV-REM-0063 dopo la revisione preventiva OCOR-DEV-REM-0063-9c08cda6df48-pre. Disporre i finding sul candidato 9c08cda6df48850fba88d7117660cf4e63c8a514 in .ocor/worktrees/rem0063-ci-part-wall-a1; dopo i gate applicabili pubblicare in fast-forward sulla PR #722, attendere una nuova CI qualificante e richiedere la verifica sul nuovo HEAD.",
+  "next_action": "Rileggere la disposition di OCOR-DEV-REM-0063-GATEWAY-REASON-CODE-CREDIT (PR #946). Se non \u00e8 ancora decisa, riprendere OCOR-DEV-REM-0067 da 264fbdef302dfbbba0919f43ca84ae259b26fe09 in .ocor/worktrees/rem-0067-fuseki-ci-label dopo la revisione preventiva SKIPPED. Applicare i gate del checkpoint e verificare la quota Docker Hub prima della campagna a quattro corsie.",
+  "next_executable_action": "Rileggere la disposition di OCOR-DEV-REM-0063-GATEWAY-REASON-CODE-CREDIT (PR #946). Se non \u00e8 ancora decisa, riprendere OCOR-DEV-REM-0067 da 264fbdef302dfbbba0919f43ca84ae259b26fe09 in .ocor/worktrees/rem-0067-fuseki-ci-label dopo la revisione preventiva SKIPPED. Applicare i gate del checkpoint e verificare la quota Docker Hub prima della campagna a quattro corsie.",
   "ocor_dev_0055_status": {
     "branch": "task/OCOR-DEV-0055-retention-expiry-revocation-forgetting-legal-hold",
     "candidate_head": "48705277f453d8574eb6fe66c1b035e2f8a506f1",
@@ -82387,7 +82543,10 @@
       "OCOR-DEV-0063",
       "OCOR-DEV-0064"
     ],
-    "blocked_by_po_decision": [],
+    "blocked_by_po_decision": [
+      "OCOR-DEV-REM-0063",
+      "OCOR-DEV-REM-0070"
+    ],
     "completed_evidence_tasks_count": 75,
     "continuita_recheck_20261202": {
       "checked_at": "2026-12-02T16:33:21Z",
@@ -82675,11 +82834,10 @@
     },
     "contract_reviews_pending": [],
     "current_unit_blocked_by": [
-      "OCOR-DEV-REM-0063-0031-EVIDENCE-DEPOSIT"
+      "OCOR-DEV-REM-0063-GATEWAY-REASON-CODE-CREDIT"
     ],
     "current_unit_only_due_to_po": true,
     "executable_now": [
-      "OCOR-DEV-REM-0063",
       "OCOR-DEV-REM-0067"
     ],
     "executable_now_note": "REM-0063 attende la decisione sul deposito delle prove di 0031. REM-0067 ha un checkpoint riprendibile. REM-0070 segue l\u2019integrazione di REM-0063. Le campagne G6 restano soggette alle condizioni del piano.",
@@ -83104,7 +83262,7 @@
     ],
     "in_verification": [],
     "mandatory_remediations_prevent_g6_start": [],
-    "observed_at": "2026-12-11T01:42:03Z",
+    "observed_at": "2026-12-11T03:43:30Z",
     "open_po_decision_requests_non_blocking": {
       "AGENTIC-RISK-MAP-PARTIAL-GAPS": "OPEN_PO_DECISION_REQUIRED; blocks no task; recommendation option 1; commit 583ea0024f18ebe0f63f4c5eaa8da8bc9a246f6c; sha256 1b327c2b6b1ed9462251a221e0b7d89d956f962bf568eb666999517cc2729c00"
     },
@@ -83819,7 +83977,7 @@
     },
     "base_sha": "5f99e78a2278c7e0c70330d6af2de2e288d7fe81",
     "branch": "governed/ocor-dev-rem-0063-ci-part-wall",
-    "candidate_publication": "NOT_EXECUTED",
+    "candidate_publication": "PUBLISHED_FAST_FORWARD",
     "diagnostics_directory": "/home/luca/.ocor-codex/rem0063-evidence-deposit-20261211",
     "execution_commit": "b11b5ad919bc9432ac9d50808867c0097338655f",
     "full_campaign": "NOT_EXECUTED",
@@ -83844,9 +84002,9 @@
       "plan-3.log": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba"
     },
     "measured_inputs": 104,
-    "next_action": "riprendere OCOR-DEV-REM-0063 dopo la revisione preventiva OCOR-DEV-REM-0063-9c08cda6df48-pre. Disporre i finding sul candidato 9c08cda6df48850fba88d7117660cf4e63c8a514 in .ocor/worktrees/rem0063-ci-part-wall-a1; dopo i gate applicabili pubblicare in fast-forward sulla PR #722, attendere una nuova CI qualificante e richiedere la verifica sul nuovo HEAD.",
+    "next_action": "Rileggere la disposition di OCOR-DEV-REM-0063-GATEWAY-REASON-CODE-CREDIT (PR #946). Se non \u00e8 ancora decisa, riprendere OCOR-DEV-REM-0067 da 264fbdef302dfbbba0919f43ca84ae259b26fe09 in .ocor/worktrees/rem-0067-fuseki-ci-label dopo la revisione preventiva SKIPPED. Applicare i gate del checkpoint e verificare la quota Docker Hub prima della campagna a quattro corsie.",
     "passing_cases": 5,
-    "pr_722_remote_head": "ff8561a962b7f24c68d220981b9590e438fd9131",
+    "pr_722_remote_head": "9c08cda6df48850fba88d7117660cf4e63c8a514",
     "pre_campaign_gate": {
       "head_sha": "9c08cda6df48850fba88d7117660cf4e63c8a514",
       "sha256": "0abf703042e162dd5e22cf08bbe7dabc51cbed9255608f6ab02e73335854395e",
@@ -83862,7 +84020,7 @@
     "publication_branch": "governed/ocor-dev-rem-0063-cycle10-campaign",
     "regression_record": "reports/evidence/G3/OCOR-DEV-0031.requalified-rem0063-partition-alignment.json",
     "regression_record_id": "OCOR-DEV-0031-requalified-rem0063-partition-alignment-b11b5ad919bc",
-    "status": "LOCAL_PREVENTIVE_REVIEW_CHECKPOINT",
+    "status": "PUBLISHED_CI_FAILED_AWAITING_NORMATIVE_DECISION",
     "worktree": ".ocor/worktrees/rem0063-ci-part-wall-a1"
   },
   "rem0063_ci_argv_launcher_merged_20261203": {
@@ -84418,6 +84576,167 @@
     "successor_id": "OCOR-DEV-REM-0063-CI-PART-WALL-REFORMULATION",
     "successor_pr": null,
     "successor_sha256": "851dfafaaa647395228a63f5b4efa32f35168963fcf811442235112fa5b48431"
+  },
+  "rem0063_publication_checkpoint": {
+    "base_sha": "9dc74d3e3946355345132af95b1c8356013f0c56",
+    "branch": "governed/ocor-dev-rem-0063-cycle10-campaign",
+    "candidate_local_branch": "governed/ocor-dev-rem-0063-ci-part-wall",
+    "candidate_publication": "PUBLISHED_FAST_FORWARD",
+    "ci": {
+      "decision_pr": 946,
+      "evidence_sha256": {
+        "baseline_pytest": "87753aa9bc8b2756dd85fb53aedb435663548ea0d98d6499297b3896ddbf340c",
+        "candidate_pytest": "3f7910e3651eea6b56cf6ee8ce4406f8dc16a2eecc71239984076b6f39deff10",
+        "conditional_junit": "808be901cf7db0149f4344f08d5e21277b883d1faacfeee49f7803628ef736e9",
+        "credited_assertions": "a0ddd98d6294f3cd702ada56bd25d827be8db4508e1b5a36d791d580b4e0f03e",
+        "delivery_junit": "d48afebf3ca477692f505473f55b3fd15cb03cbe26941dec5969db2ae625ab78",
+        "evidence_input_inventory": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+        "rccad_junit": "543a28c5541fc46eb15684d5ae0881a5718b0c992b80b499ebfe215b8baefa7b"
+      },
+      "failed_parts": {
+        "conditional-infrastructure-0049 part 6/7": "https://github.com/nepryoon/ocor/actions/runs/48703743783/job/149709704276",
+        "delivery-activation part 6/7": "https://github.com/nepryoon/ocor/actions/runs/48703743784/job/149709693359",
+        "rccad-methodology part 6/7": "https://github.com/nepryoon/ocor/actions/runs/48703743879/job/149709653943"
+      },
+      "failure_kind": "TEST_ASSERTION",
+      "head_sha": "9c08cda6df48850fba88d7117660cf4e63c8a514",
+      "maximum_wait_seconds": 5400,
+      "observed_at": "2026-12-11T03:43:30Z",
+      "poll_seconds": 60,
+      "pr": 722,
+      "pr_merge_state": "BLOCKED",
+      "required_checks": {
+        "backend-compatibility-not-ba-evidence": {
+          "completed_at": "2026-12-11T03:10:37Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/nepryoon/ocor/actions/runs/48703744359/job/149709542243",
+          "id": 149709542243,
+          "started_at": "2026-12-11T03:10:08Z",
+          "status": "completed"
+        },
+        "contract": {
+          "completed_at": "2026-12-11T03:10:47Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/nepryoon/ocor/actions/runs/48703744359/job/149709542483",
+          "id": 149709542483,
+          "started_at": "2026-12-11T03:10:09Z",
+          "status": "completed"
+        },
+        "delivery-activation": {
+          "status": "missing"
+        },
+        "evidence": {
+          "completed_at": "2026-12-11T03:10:40Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/nepryoon/ocor/actions/runs/48703744359/job/149709542295",
+          "id": 149709542295,
+          "started_at": "2026-12-11T03:10:08Z",
+          "status": "completed"
+        },
+        "fgm-contract-readiness-not-runtime-evidence": {
+          "completed_at": "2026-12-11T03:10:43Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/nepryoon/ocor/actions/runs/48703744359/job/149709541900",
+          "id": 149709541900,
+          "started_at": "2026-12-11T03:10:08Z",
+          "status": "completed"
+        },
+        "integration-postgresql": {
+          "completed_at": "2026-12-11T03:10:50Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/nepryoon/ocor/actions/runs/48703744359/job/149709542108",
+          "id": 149709542108,
+          "started_at": "2026-12-11T03:10:08Z",
+          "status": "completed"
+        },
+        "mandatory-gates": {
+          "completed_at": "2026-12-11T03:10:55Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/nepryoon/ocor/actions/runs/48703744359/job/149709854449",
+          "id": 149709854449,
+          "started_at": "2026-12-11T03:10:52Z",
+          "status": "completed"
+        },
+        "rccad-methodology": {
+          "status": "missing"
+        },
+        "supply-chain": {
+          "completed_at": "2026-12-11T03:10:42Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/nepryoon/ocor/actions/runs/48703743883/job/149709539318",
+          "id": 149709539318,
+          "started_at": "2026-12-11T03:10:09Z",
+          "status": "completed"
+        },
+        "tooling-policy": {
+          "completed_at": "2026-12-11T03:10:51Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/nepryoon/ocor/actions/runs/48703743845/job/149709538744",
+          "id": 149709538744,
+          "started_at": "2026-12-11T03:10:08Z",
+          "status": "completed"
+        },
+        "type-and-lint-gate": {
+          "completed_at": "2026-12-11T03:11:07Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/nepryoon/ocor/actions/runs/48703743845/job/149709539337",
+          "id": 149709539337,
+          "started_at": "2026-12-11T03:10:08Z",
+          "status": "completed"
+        },
+        "unit": {
+          "completed_at": "2026-12-11T03:10:43Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/nepryoon/ocor/actions/runs/48703744359/job/149709542707",
+          "id": 149709542707,
+          "started_at": "2026-12-11T03:10:08Z",
+          "status": "completed"
+        },
+        "validation-closure": {
+          "status": "missing"
+        }
+      },
+      "required_failed": [],
+      "required_success": 10,
+      "run_ids": [
+        "48703743879",
+        "48703743783",
+        "48703743784",
+        "48703744359",
+        "48703743883",
+        "48703743845",
+        "48703743843"
+      ],
+      "snapshot_sha256": "ea1f9ee2c5f27aa0b5197cb0e757c6329cd530e903866c33951622c59e12ee70",
+      "status": "FAIL",
+      "test": "ocor-runtime/tests/tasks/test_ocor_dev_rem_0060.py::test_ncr_tests_004_conforms"
+    },
+    "head_sha": "9c08cda6df48850fba88d7117660cf4e63c8a514",
+    "implementer": {
+      "agent": "Codex",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "model": "NOT_EXPOSED_BY_RUNTIME",
+      "provider": "OpenAI",
+      "scope": "Resume the preventive review checkpoint, check the exact tree, publish and observe qualification."
+    },
+    "independent_verification": {
+      "reason": "CI assertion failure on the exact candidate",
+      "status": "NOT_EXECUTED"
+    },
+    "next_action": "Rileggere la disposition di OCOR-DEV-REM-0063-GATEWAY-REASON-CODE-CREDIT (PR #946). Se non \u00e8 ancora decisa, riprendere OCOR-DEV-REM-0067 da 264fbdef302dfbbba0919f43ca84ae259b26fe09 in .ocor/worktrees/rem-0067-fuseki-ci-label dopo la revisione preventiva SKIPPED. Applicare i gate del checkpoint e verificare la quota Docker Hub prima della campagna a quattro corsie.",
+    "pr": 722,
+    "preventive_review": {
+      "blocking_findings": 0,
+      "head_sha": "9c08cda6df48850fba88d7117660cf4e63c8a514",
+      "outcome_sha256": "e70d3c5ffd18c9d31963938a40301c20a799f0d206802fc17c9342dc4a2cb18e",
+      "reason": "nessun revisore disponibile: n\u00e9 di fornitore diverso dagli implementatori (codex (openai),grok (xai)) e dal verifier previsto (claude), n\u00e9 di riserva (Cursor con cursor-grok-4.6-xhigh)",
+      "request_id": "OCOR-DEV-REM-0063-9c08cda6df48-pre",
+      "reviewer": null,
+      "status": "SKIPPED"
+    },
+    "scope_inventory_sha256": "e2bdbb4fbfc8992684392dfcb0092f41896ab23f46219d26d6605f21216aacd7",
+    "status": "PUBLISHED_CI_FAILED_AWAITING_NORMATIVE_DECISION",
+    "worktree": ".ocor/worktrees/rem0063-ci-part-wall-a1"
   },
   "rem0066_cycle4_deposit_gate_conflict_20261203": {
     "application": "STOPPED_BEFORE_REGISTRATION_COMMIT",
@@ -115214,9 +115533,9 @@
     },
     "REM_0063_MCP_PROFILE": {
       "base_sha": "2e4a3e51220a35bfec8bbfd93202f52bbaca7f19",
-      "blocking_decision_request": null,
+      "blocking_decision_request": "OCOR-DEV-REM-0063-GATEWAY-REASON-CODE-CREDIT",
       "branch": "governed/ocor-dev-rem-0063-cycle10-campaign",
-      "candidate_branch": "governed/ocor-dev-rem-0063-ci-part-wall",
+      "candidate_branch": "governed/ocor-dev-rem-0063-cycle10-campaign",
       "candidate_head": "9c08cda6df48850fba88d7117660cf4e63c8a514",
       "claims_unchanged": true,
       "completed": false,
@@ -115346,7 +115665,7 @@
         "supervisor_blob": "41078d6862a56b02dfcefcddadec75f167f273d7",
         "worktree": ".ocor/worktrees/rem0063-ci-part-wall-a1"
       },
-      "next_action": "riprendere OCOR-DEV-REM-0063 dopo la revisione preventiva OCOR-DEV-REM-0063-9c08cda6df48-pre. Disporre i finding sul candidato 9c08cda6df48850fba88d7117660cf4e63c8a514 in .ocor/worktrees/rem0063-ci-part-wall-a1; dopo i gate applicabili pubblicare in fast-forward sulla PR #722, attendere una nuova CI qualificante e richiedere la verifica sul nuovo HEAD.",
+      "next_action": "Rileggere la disposition di OCOR-DEV-REM-0063-GATEWAY-REASON-CODE-CREDIT (PR #946). Se non \u00e8 ancora decisa, riprendere OCOR-DEV-REM-0067 da 264fbdef302dfbbba0919f43ca84ae259b26fe09 in .ocor/worktrees/rem-0067-fuseki-ci-label dopo la revisione preventiva SKIPPED. Applicare i gate del checkpoint e verificare la quota Docker Hub prima della campagna a quattro corsie.",
       "partition_alignment_probe": {
         "base_sha": "e0b2546b0423c63abb725e8aabe7631d432409da",
         "candidate_branch": "governed/ocor-dev-rem-0063-ci-part-wall",
@@ -115440,6 +115759,167 @@
       "po_decision": "REM-0063-AMMISSIONE-PARTI (2026-12-10)",
       "production_branch_unmoved": "5ffc19bddca6bf0176575191e6bc3f0d4ea717d8",
       "production_changes_cycle10": false,
+      "publication": {
+        "base_sha": "9dc74d3e3946355345132af95b1c8356013f0c56",
+        "branch": "governed/ocor-dev-rem-0063-cycle10-campaign",
+        "candidate_local_branch": "governed/ocor-dev-rem-0063-ci-part-wall",
+        "candidate_publication": "PUBLISHED_FAST_FORWARD",
+        "ci": {
+          "decision_pr": 946,
+          "evidence_sha256": {
+            "baseline_pytest": "87753aa9bc8b2756dd85fb53aedb435663548ea0d98d6499297b3896ddbf340c",
+            "candidate_pytest": "3f7910e3651eea6b56cf6ee8ce4406f8dc16a2eecc71239984076b6f39deff10",
+            "conditional_junit": "808be901cf7db0149f4344f08d5e21277b883d1faacfeee49f7803628ef736e9",
+            "credited_assertions": "a0ddd98d6294f3cd702ada56bd25d827be8db4508e1b5a36d791d580b4e0f03e",
+            "delivery_junit": "d48afebf3ca477692f505473f55b3fd15cb03cbe26941dec5969db2ae625ab78",
+            "evidence_input_inventory": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+            "rccad_junit": "543a28c5541fc46eb15684d5ae0881a5718b0c992b80b499ebfe215b8baefa7b"
+          },
+          "failed_parts": {
+            "conditional-infrastructure-0049 part 6/7": "https://github.com/nepryoon/ocor/actions/runs/48703743783/job/149709704276",
+            "delivery-activation part 6/7": "https://github.com/nepryoon/ocor/actions/runs/48703743784/job/149709693359",
+            "rccad-methodology part 6/7": "https://github.com/nepryoon/ocor/actions/runs/48703743879/job/149709653943"
+          },
+          "failure_kind": "TEST_ASSERTION",
+          "head_sha": "9c08cda6df48850fba88d7117660cf4e63c8a514",
+          "maximum_wait_seconds": 5400,
+          "observed_at": "2026-12-11T03:43:30Z",
+          "poll_seconds": 60,
+          "pr": 722,
+          "pr_merge_state": "BLOCKED",
+          "required_checks": {
+            "backend-compatibility-not-ba-evidence": {
+              "completed_at": "2026-12-11T03:10:37Z",
+              "conclusion": "success",
+              "details_url": "https://github.com/nepryoon/ocor/actions/runs/48703744359/job/149709542243",
+              "id": 149709542243,
+              "started_at": "2026-12-11T03:10:08Z",
+              "status": "completed"
+            },
+            "contract": {
+              "completed_at": "2026-12-11T03:10:47Z",
+              "conclusion": "success",
+              "details_url": "https://github.com/nepryoon/ocor/actions/runs/48703744359/job/149709542483",
+              "id": 149709542483,
+              "started_at": "2026-12-11T03:10:09Z",
+              "status": "completed"
+            },
+            "delivery-activation": {
+              "status": "missing"
+            },
+            "evidence": {
+              "completed_at": "2026-12-11T03:10:40Z",
+              "conclusion": "success",
+              "details_url": "https://github.com/nepryoon/ocor/actions/runs/48703744359/job/149709542295",
+              "id": 149709542295,
+              "started_at": "2026-12-11T03:10:08Z",
+              "status": "completed"
+            },
+            "fgm-contract-readiness-not-runtime-evidence": {
+              "completed_at": "2026-12-11T03:10:43Z",
+              "conclusion": "success",
+              "details_url": "https://github.com/nepryoon/ocor/actions/runs/48703744359/job/149709541900",
+              "id": 149709541900,
+              "started_at": "2026-12-11T03:10:08Z",
+              "status": "completed"
+            },
+            "integration-postgresql": {
+              "completed_at": "2026-12-11T03:10:50Z",
+              "conclusion": "success",
+              "details_url": "https://github.com/nepryoon/ocor/actions/runs/48703744359/job/149709542108",
+              "id": 149709542108,
+              "started_at": "2026-12-11T03:10:08Z",
+              "status": "completed"
+            },
+            "mandatory-gates": {
+              "completed_at": "2026-12-11T03:10:55Z",
+              "conclusion": "success",
+              "details_url": "https://github.com/nepryoon/ocor/actions/runs/48703744359/job/149709854449",
+              "id": 149709854449,
+              "started_at": "2026-12-11T03:10:52Z",
+              "status": "completed"
+            },
+            "rccad-methodology": {
+              "status": "missing"
+            },
+            "supply-chain": {
+              "completed_at": "2026-12-11T03:10:42Z",
+              "conclusion": "success",
+              "details_url": "https://github.com/nepryoon/ocor/actions/runs/48703743883/job/149709539318",
+              "id": 149709539318,
+              "started_at": "2026-12-11T03:10:09Z",
+              "status": "completed"
+            },
+            "tooling-policy": {
+              "completed_at": "2026-12-11T03:10:51Z",
+              "conclusion": "success",
+              "details_url": "https://github.com/nepryoon/ocor/actions/runs/48703743845/job/149709538744",
+              "id": 149709538744,
+              "started_at": "2026-12-11T03:10:08Z",
+              "status": "completed"
+            },
+            "type-and-lint-gate": {
+              "completed_at": "2026-12-11T03:11:07Z",
+              "conclusion": "success",
+              "details_url": "https://github.com/nepryoon/ocor/actions/runs/48703743845/job/149709539337",
+              "id": 149709539337,
+              "started_at": "2026-12-11T03:10:08Z",
+              "status": "completed"
+            },
+            "unit": {
+              "completed_at": "2026-12-11T03:10:43Z",
+              "conclusion": "success",
+              "details_url": "https://github.com/nepryoon/ocor/actions/runs/48703744359/job/149709542707",
+              "id": 149709542707,
+              "started_at": "2026-12-11T03:10:08Z",
+              "status": "completed"
+            },
+            "validation-closure": {
+              "status": "missing"
+            }
+          },
+          "required_failed": [],
+          "required_success": 10,
+          "run_ids": [
+            "48703743879",
+            "48703743783",
+            "48703743784",
+            "48703744359",
+            "48703743883",
+            "48703743845",
+            "48703743843"
+          ],
+          "snapshot_sha256": "ea1f9ee2c5f27aa0b5197cb0e757c6329cd530e903866c33951622c59e12ee70",
+          "status": "FAIL",
+          "test": "ocor-runtime/tests/tasks/test_ocor_dev_rem_0060.py::test_ncr_tests_004_conforms"
+        },
+        "head_sha": "9c08cda6df48850fba88d7117660cf4e63c8a514",
+        "implementer": {
+          "agent": "Codex",
+          "effort": "NOT_EXPOSED_BY_RUNTIME",
+          "model": "NOT_EXPOSED_BY_RUNTIME",
+          "provider": "OpenAI",
+          "scope": "Resume the preventive review checkpoint, check the exact tree, publish and observe qualification."
+        },
+        "independent_verification": {
+          "reason": "CI assertion failure on the exact candidate",
+          "status": "NOT_EXECUTED"
+        },
+        "next_action": "Rileggere la disposition di OCOR-DEV-REM-0063-GATEWAY-REASON-CODE-CREDIT (PR #946). Se non \u00e8 ancora decisa, riprendere OCOR-DEV-REM-0067 da 264fbdef302dfbbba0919f43ca84ae259b26fe09 in .ocor/worktrees/rem-0067-fuseki-ci-label dopo la revisione preventiva SKIPPED. Applicare i gate del checkpoint e verificare la quota Docker Hub prima della campagna a quattro corsie.",
+        "pr": 722,
+        "preventive_review": {
+          "blocking_findings": 0,
+          "head_sha": "9c08cda6df48850fba88d7117660cf4e63c8a514",
+          "outcome_sha256": "e70d3c5ffd18c9d31963938a40301c20a799f0d206802fc17c9342dc4a2cb18e",
+          "reason": "nessun revisore disponibile: n\u00e9 di fornitore diverso dagli implementatori (codex (openai),grok (xai)) e dal verifier previsto (claude), n\u00e9 di riserva (Cursor con cursor-grok-4.6-xhigh)",
+          "request_id": "OCOR-DEV-REM-0063-9c08cda6df48-pre",
+          "reviewer": null,
+          "status": "SKIPPED"
+        },
+        "scope_inventory_sha256": "e2bdbb4fbfc8992684392dfcb0092f41896ab23f46219d26d6605f21216aacd7",
+        "status": "PUBLISHED_CI_FAILED_AWAITING_NORMATIVE_DECISION",
+        "worktree": ".ocor/worktrees/rem0063-ci-part-wall-a1"
+      },
       "qualifying_head": "d9bfb35367e66006038dcf64855948a514cfac7a",
       "repair_cycle": 13,
       "resolved_deposit_decision": "OCOR-DEV-REM-0063-0031-EVIDENCE-DEPOSIT",
@@ -115449,7 +115929,7 @@
       "seal_integrated": false,
       "seal_pr": 722,
       "sealed": false,
-      "status": "PARTITION_ALIGNED_0031_DEPOSITED_AWAITING_PREVENTIVE_REVIEW",
+      "status": "PUBLISHED_CI_FAILED_AWAITING_NORMATIVE_DECISION",
       "task_id": "OCOR-DEV-REM-0063",
       "updated_at": "2026-12-11T01:42:03Z",
       "verdict": "GO_FOR_EVIDENCE_SEAL",
@@ -127976,7 +128456,7 @@
       "path": "reports/development/EXECUTION_STATE.json"
     }
   },
-  "status": "REM0067_PREVENTIVE_REVIEW_REQUEST_READY",
+  "status": "PUBLISHED_CI_FAILED_AWAITING_NORMATIVE_DECISION",
   "terminal_loop_disposition": {
     "claims_unchanged": true,
     "cycle12_nogo_preamble_recheck": {
@@ -128556,7 +129036,7 @@
       "section_sought": "REM-0063-CYCLE12-VISIT-KEY"
     }
   },
-  "updated_at": "2026-12-11T02:16:37Z",
+  "updated_at": "2026-12-11T03:43:30Z",
   "verification_queue": [
     {
       "head_sha": "6abdaf37bd5a87fffdaf14652782cf813e7c93ad",
