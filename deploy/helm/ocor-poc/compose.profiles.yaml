@@ -895,6 +895,8 @@ configs:
                       raise error from None
                   finally:
                       exc.close()
+              except http.client.HTTPException:
+                  raise OSError("OpenBao HTTP response is invalid") from None
               if not raw:
                   return {}
               try:
