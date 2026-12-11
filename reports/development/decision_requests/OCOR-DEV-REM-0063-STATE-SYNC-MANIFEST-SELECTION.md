@@ -1,6 +1,6 @@
 # OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION
 
-Status: `OPEN_PO_NORMATIVE_DECISION_REQUIRED`.
+Status: `DECIDED_BY_PO`.
 
 Implementatore di questa pubblicazione: Codex CLI (OpenAI), modello ed effort non esposti dal runtime.
 
@@ -45,3 +45,9 @@ Opzione 1. Usa l’identità della testa già validata alla fonte e rimuove la d
 ## Impatto
 
 Bloccato lo state sync di integrazione di REM-0063 e ogni altra PR di solo stato che eserciti lo stesso gate. La PR #722 e i suoi sigilli restano integrati. Non si autorizzano riscritture di record sigillati, modifiche a `inputs/`, deselezioni dei casi, soglie più permissive, nuovi `DEC-*` o promozioni dei claim. L’apertura di `CI-CAMPAIGN-MEASURED-WEIGHTS` resta subordinata alla presenza del merge di REM-0063 nello stato di `origin/main`, come richiede la decisione del 2026-12-11.
+
+## Disposition del Product Owner
+
+`OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION (2026-12-11)`, opzione 1. Decisione normativa del PO presa di persona.
+
+L'interfaccia interna usa la decisione pura di REM-0068 e l'acquisizione unica. Il consumatore dei manifest del repository la adotta. Le fixture locali conservano il contratto di file. La riqualifica di 0004 segue la decisione distinta sul deposito.
