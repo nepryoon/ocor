@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import http.client
 import importlib.util
 import io
 import json
@@ -196,6 +197,37 @@ def test_unavailable_openbao_is_fatal(ops_agent: types.ModuleType) -> None:
         transit = ops_agent.Transit(f"http://127.0.0.1:{port}", "unused", "unavailable")
         with pytest.raises(OSError):
             transit.ensure_keys("enc", "sign")
+
+
+@pytest.mark.parametrize(
+    "error",
+    [http.client.BadStatusLine("backend response"), http.client.LineTooLong("backend header")],
+)
+def test_invalid_openbao_http_response_reports_typed_error(
+    ops_agent: types.ModuleType, monkeypatch: pytest.MonkeyPatch, error: http.client.HTTPException,
+) -> None:
+    def reject_response(*args: object, **kwargs: object) -> None:
+        raise error
+
+    monkeypatch.setattr(ops_agent.urllib.request, "urlopen", reject_response)
+    transit = ops_agent.Transit("http://127.0.0.1:0", "unused", "malformed")
+    with pytest.raises(OSError, match="^OpenBao HTTP response is invalid$"):
+        transit.ensure_keys("enc", "sign")
+
+
+def test_truncated_openbao_http_response_reports_typed_error_and_closes_response(
+    ops_agent: types.ModuleType, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class TruncatedResponse(io.BytesIO):
+        def read(self, size: int = -1) -> bytes:
+            raise http.client.IncompleteRead(b"partial body", 1)
+
+    response = TruncatedResponse()
+    monkeypatch.setattr(ops_agent.urllib.request, "urlopen", lambda *args, **kwargs: response)
+    transit = ops_agent.Transit("http://127.0.0.1:0", "unused", "truncated")
+    with pytest.raises(OSError, match="^OpenBao HTTP response is invalid$"):
+        transit.ensure_keys("enc", "sign")
+    assert response.closed
 
 
 @pytest.mark.parametrize(
