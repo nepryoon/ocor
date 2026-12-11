@@ -13,18 +13,20 @@
       "status": "MERGED"
     },
     "background_processes_remaining": false,
-    "base_sha": "f186af27b7bcb718d8638081832b4c77b675ae16",
-    "baseline_commit": "f186af27b7bcb718d8638081832b4c77b675ae16",
+    "base_sha": "5e700e31015d1defcfdd2240b2f93b4a08ecf4a9",
+    "baseline_commit": "5e700e31015d1defcfdd2240b2f93b4a08ecf4a9",
     "branch": "governed/ocor-dev-rem-0063-cycle10-campaign",
     "candidate_branch": "governed/ocor-dev-rem-0063-cycle10-campaign",
+    "candidate_code_head": "3594017431013d2eb1207510832867b689410e45",
     "candidate_evidence_paths": [
       "reports/evidence/G3/OCOR-DEV-0031.requalified-rem0063-partition-alignment.json",
       "reports/assurance/OCOR-DEV-REM-0063-RCCAD/artefacts/536570163e96d0fe0c67607f95af149e7e5490d93299a3d68c5f11a44ac19419.xml",
       "reports/assurance/OCOR-DEV-REM-0063-RCCAD/artefacts/a6c2781e60fa93d50fa374c521b83be09d376e91b6574d0c4c49f37393f77f3a.trace",
       "reports/assurance/OCOR-DEV-REM-0063-RCCAD/artefacts/f589d579523aa7f16b9192bf818d9660192042a2bef572792fcd2e0593129ab3.log"
     ],
-    "candidate_head": "9c08cda6df48850fba88d7117660cf4e63c8a514",
+    "candidate_head": "3594017431013d2eb1207510832867b689410e45",
     "candidate_local_branch": "governed/ocor-dev-rem-0063-ci-part-wall",
+    "candidate_remote_head": "9c08cda6df48850fba88d7117660cf4e63c8a514",
     "candidate_worktree": ".ocor/worktrees/rem0063-ci-part-wall-a1",
     "canonical_r1_disposition": {
       "adopted_option": "2",
@@ -37,6 +39,18 @@
       "successor": "REM-0066-STATE-ONLY-IMPORT-EXIT"
     },
     "change_set": "FUSEKI-ETICHETTA-CI (2026-11-21)",
+    "changed_paths": [
+      "ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_part_3.py",
+      "ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_part_4.py",
+      "ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_part_5.py",
+      "ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_part_6.py",
+      "ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_part_7.py",
+      "ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_part_8.py",
+      "ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_partition_budget.py",
+      "reports/planning/OCOR_PLAN_RUN_STATE.json",
+      "reports/traceability/OCOR_TEST_REVERSE_TRACEABILITY_INDEX.json",
+      "scripts/validate_ocor_development_plan.py"
+    ],
     "ci_argv_launcher_decision_request": {
       "adopted_option": "1",
       "branch": "governed/decision-request-rem0063-ci-argv-launcher",
@@ -1846,6 +1860,15 @@
         "sha256": "40c5c8dca22aa241ec88f3d738d5237804c3ad6b772c19ecc7d61cb5f49a40d9"
       },
       "pr": 950
+    },
+    "gateway_coverage_contract_disposition": {
+      "branch": "governed/decision-request-rem0063-gateway-coverage-contract",
+      "commit": "c6ba9e7d74fcd7db339b0400992bce37a170e1c7",
+      "note": "decisa per conto del PO, modello claude-opus-5-5, effort max",
+      "option": "2",
+      "path": "reports/development/decision_requests/OCOR-DEV-REM-0063-GATEWAY-COVERAGE-CONTRACT.md",
+      "pr": 950,
+      "sha256": "2c22768997b036912def217946ef7fd25205c2c00b618c2b2fe42af3131cf5bd"
     },
     "gateway_reason_code_credit": {
       "branch": "governed/decision-request-rem0063-gateway-reason-code-credit",
@@ -5346,7 +5369,7 @@
     "historical_worktree_before_rem0069_registration_option1": ".ocor/worktrees/rem-0063",
     "historical_worktree_before_terminal_blocked_confirm_20261204": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-rem0066-plan-allowlist-shelved-20261204",
     "historical_worktree_before_terminal_blocked_confirm_20261206": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-rem0066-c1-scan-projection-shelved-20261206",
-    "implementation_worktree": ".ocor/worktrees/rem-0067-fuseki-ci-label",
+    "implementation_worktree": ".ocor/worktrees/rem0063-ci-part-wall-a1",
     "implementers": [
       {
         "agent": "Grok Build",
@@ -5363,10 +5386,11 @@
     ],
     "implementers_this_iteration": [
       {
-        "agent": "Codex",
+        "agent": "Codex CLI",
+        "effort": "NOT_EXPOSED_BY_RUNTIME",
         "model": "NOT_EXPOSED_BY_RUNTIME",
         "provider": "OpenAI",
-        "scope": "RED/GREEN, measured regressions and pre-campaign checkpoint."
+        "scope": "RED/GREEN, partition collection equivalence and local handoff for the CI timeout repair."
       }
     ],
     "independent_verification": {
@@ -5466,13 +5490,350 @@
       "validated_heads": 75,
       "workflow_steps_passed": 39
     },
-    "next_action": "Riprendere OCOR-DEV-REM-0063 da 9c08cda6df48850fba88d7117660cf4e63c8a514 in .ocor/worktrees/rem0063-ci-part-wall-a1 e applicare separatamente l\u2019opzione 2 di OCOR-DEV-REM-0063-SINGLE-MODULE-TIMEOUT (2026-12-11): inventario dei pin prima della modifica, RED della concentrazione, quattro gruppi da 1.152 casi, isolamento del modulo da 9.216 e unione esatta. Il credito del Named Query Gateway attende OCOR-DEV-REM-0063-GATEWAY-COVERAGE-CONTRACT (PR #950). Nuova revisione, CI e verifica della PR #722 dopo entrambe le correzioni. REM-0067 conserva il checkpoint 264fbdef302dfbbba0919f43ca84ae259b26fe09.",
-    "next_executable_action": "Riprendere OCOR-DEV-REM-0063 da 9c08cda6df48850fba88d7117660cf4e63c8a514 in .ocor/worktrees/rem0063-ci-part-wall-a1 e applicare separatamente l\u2019opzione 2 di OCOR-DEV-REM-0063-SINGLE-MODULE-TIMEOUT (2026-12-11): inventario dei pin prima della modifica, RED della concentrazione, quattro gruppi da 1.152 casi, isolamento del modulo da 9.216 e unione esatta. Il credito del Named Query Gateway attende OCOR-DEV-REM-0063-GATEWAY-COVERAGE-CONTRACT (PR #950). Nuova revisione, CI e verifica della PR #722 dopo entrambe le correzioni. REM-0067 conserva il checkpoint 264fbdef302dfbbba0919f43ca84ae259b26fe09.",
+    "next_action": "Riprendere OCOR-DEV-REM-0063 dal GREEN locale 3594017431013d2eb1207510832867b689410e45 in .ocor/worktrees/rem0063-ci-part-wall-a1. Applicare l\u2019opzione 2 di OCOR-DEV-REM-0063-GATEWAY-COVERAGE-CONTRACT (2026-12-11) e l\u2019attribuzione gi\u00e0 decisa sul Named Query Gateway, con RED/GREEN dei due guasti su GetObject tramite adattatore HTTP, prova del produttore C7, parit\u00e0 delle altre superfici, confronto AST e regressione. Poi eseguire il gate sull\u2019HEAD finale, chiedere la revisione preventiva e avviare la nuova CI della PR #722 prima della verifica.",
+    "next_executable_action": "Riprendere OCOR-DEV-REM-0063 dal GREEN locale 3594017431013d2eb1207510832867b689410e45 in .ocor/worktrees/rem0063-ci-part-wall-a1. Applicare l\u2019opzione 2 di OCOR-DEV-REM-0063-GATEWAY-COVERAGE-CONTRACT (2026-12-11) e l\u2019attribuzione gi\u00e0 decisa sul Named Query Gateway, con RED/GREEN dei due guasti su GetObject tramite adattatore HTTP, prova del produttore C7, parit\u00e0 delle altre superfici, confronto AST e regressione. Poi eseguire il gate sull\u2019HEAD finale, chiedere la revisione preventiva e avviare la nuova CI della PR #722 prima della verifica.",
+    "partition_timeout_checkpoint": {
+      "adopted_option": "2",
+      "base_sha": "9c08cda6df48850fba88d7117660cf4e63c8a514",
+      "blocked_by": [],
+      "branch": "governed/ocor-dev-rem-0063-ci-part-wall",
+      "candidate_pre_campaign_gate": "NOT_EXECUTED",
+      "changed_paths": [
+        "ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_part_3.py",
+        "ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_part_4.py",
+        "ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_part_5.py",
+        "ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_part_6.py",
+        "ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_part_7.py",
+        "ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_part_8.py",
+        "ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_partition_budget.py",
+        "reports/planning/OCOR_PLAN_RUN_STATE.json",
+        "reports/traceability/OCOR_TEST_REVERSE_TRACEABILITY_INDEX.json",
+        "scripts/validate_ocor_development_plan.py"
+      ],
+      "collection": {
+        "base": "9c08cda6df48850fba88d7117660cf4e63c8a514",
+        "baseline_cases": 60165,
+        "current_cases": 60166,
+        "exact_collected_union": true,
+        "moved_function_asts": 5,
+        "new_module_groups": {
+          "4": {
+            "cases": 1152,
+            "field": "inputSchema",
+            "parity": 0,
+            "sha256": "9b420415641d6248a19bb7fa6e2a80bdcac5d09b9f3feff2d2632d5a53ed66c5"
+          },
+          "5": {
+            "cases": 1152,
+            "field": "outputSchema",
+            "parity": 0,
+            "sha256": "b1df8426fd67e35bc1a41ab4eba95d8459c9c330f31c99be15cb19d6a8ea07d5"
+          },
+          "7": {
+            "cases": 1152,
+            "field": "inputSchema",
+            "parity": 1,
+            "sha256": "7d2cd3512bfe3f8a937e5d636362103d6f304901c086610d53decdd4f3f3db3d"
+          },
+          "8": {
+            "cases": 1152,
+            "field": "outputSchema",
+            "parity": 1,
+            "sha256": "ea0c7a5befa5eb3dbe5c248f4522b2e9fab46de1c50ca4c3514bc07ecf8240cd"
+          }
+        },
+        "normalised_case_sha256": "cb204c256a66a322f06166d0a143bb5fdb54b73c5a50ba9853dff53609758e7b",
+        "parts": [
+          {
+            "closure_cases": 0,
+            "nodes": 1,
+            "part": 1,
+            "units": 1,
+            "weight": 1200
+          },
+          {
+            "closure_cases": 0,
+            "nodes": 18000,
+            "part": 2,
+            "units": 1,
+            "weight": 1800.0
+          },
+          {
+            "closure_cases": 0,
+            "nodes": 18000,
+            "part": 3,
+            "units": 1,
+            "weight": 1800.0
+          },
+          {
+            "closure_cases": 0,
+            "nodes": 9781,
+            "part": 4,
+            "units": 111,
+            "weight": 1161.0
+          },
+          {
+            "closure_cases": 0,
+            "nodes": 6236,
+            "part": 5,
+            "units": 136,
+            "weight": 1160.9
+          },
+          {
+            "closure_cases": 2304,
+            "nodes": 3716,
+            "part": 6,
+            "units": 137,
+            "weight": 1160.9
+          },
+          {
+            "closure_cases": 2304,
+            "nodes": 4432,
+            "part": 7,
+            "units": 137,
+            "weight": 1160.9
+          }
+        ],
+        "unchanged_function_asts": 221
+      },
+      "collection_proof_sha256": "bf8167f522441e6f3ba82814d2aa7ce1a6af0c0685c0be739a0512fc1d33cac7",
+      "decision": "OCOR-DEV-REM-0063-SINGLE-MODULE-TIMEOUT (2026-12-11)",
+      "follow_up_decision": "OCOR-DEV-REM-0063-GATEWAY-COVERAGE-CONTRACT (2026-12-11)",
+      "head_sha": "3594017431013d2eb1207510832867b689410e45",
+      "implementer": {
+        "agent": "Codex CLI",
+        "effort": "NOT_EXPOSED_BY_RUNTIME",
+        "model": "NOT_EXPOSED_BY_RUNTIME",
+        "provider": "OpenAI",
+        "scope": "RED/GREEN, partition collection equivalence and local handoff for the CI timeout repair."
+      },
+      "independent_verification": "NOT_EXECUTED",
+      "local_hashes": {
+        "0031-commit-inputs.json": "a3491c0d91dcd15f05dfa0fc1ff187cd53ced7ace8a696b16fceb348fbe46295",
+        "current-heads.json": "32e210f53f975f9611cd6753690ed6bf0adc8d23ed6fba1bd44b0aec6415bef7",
+        "drift.json": "f0541edc8c83d910c7103900da6b11db811444bdf4001d3e7f3e2587976ddbb2",
+        "green-budget.log": "19ee133beddab7ebdf1bf660022997f6d8db582efd4fa91e11dc0b70f44eeb28",
+        "language.json": "ca6cb78dcbe21415365ecd6578a2eb0bf3d22bdcd7ddbae94e31fe19f67cd29d",
+        "main-merge-diff.tsv": "08faf3b495348f666fdf87c2be58a0250cf0a1eaa1b275b0d707f76ceee7f27e",
+        "plan-1.log": "62660875554260de8deacf5e82edfe1c57a192fb189db6fca976672734042e90",
+        "plan-2.log": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
+        "plan-3.log": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
+        "rccad.json": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
+        "reverse-traceability.json": "af30dbb86dd657ac9d2a25fba2832a50cfa4de9f2bd3b5cc005422bdbd9a83ca",
+        "ruff.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+        "scope.json": "5096c3178e45bae34c0eec23ceac5def3346a752a820aa67113f71790349fbe2"
+      },
+      "local_status": "GREEN",
+      "module_junit_union": {
+        "cases": 13824,
+        "errors": 0,
+        "exact_union": true,
+        "failed": 0,
+        "results": [
+          {
+            "cases": 1152,
+            "junit_sha256": "a8f4bc4871cccaa5657c47abf376cc0d1812d7bf9ad307f7db2f5f101b8ccec5",
+            "log_sha256": "b9f0e85c4a0cf409c5d64aed7ed19b8ce9ffc2f924ac53900d12d9d45fc0e570",
+            "module": 4,
+            "seconds": 195.486
+          },
+          {
+            "cases": 1152,
+            "junit_sha256": "421ea229f4579b34e7bf37c16b40a649ba810c59f90642b941374663467f9451",
+            "log_sha256": "21fe01e8f7b8be22e44f520a4ec08ca022a171f193f6627dad403953f56f4348",
+            "module": 5,
+            "seconds": 196.527
+          },
+          {
+            "cases": 9216,
+            "junit_sha256": "eec0d91749705d54c2fdacdd4269d5445eb2a02b9807af3e8936a94d7a0cf8a7",
+            "log_sha256": "cfc8208722fc1c24d6600ae2bd22ad60fbea5e4024f639dcbf3bcab0bca28cdd",
+            "module": 6,
+            "seconds": 83.079
+          },
+          {
+            "cases": 1152,
+            "junit_sha256": "ed4da4156247d3beded17d3ae506fee756f22820fe5e91708a92cfcf55d7c67a",
+            "log_sha256": "f52065249fafe7b699ae3c22e75709224fcaaa989dcf885a4f2cb6c5e1998ea7",
+            "module": 7,
+            "seconds": 199.488
+          },
+          {
+            "cases": 1152,
+            "junit_sha256": "555c0815a5be4bb60d87791b06e58d99327ddf1575691d4432abd2958e61e549",
+            "log_sha256": "eb3f6bcb503d1c8f7c120f3b6133395ab69d009c97a91062faffd4082a893f73",
+            "module": 8,
+            "seconds": 205.869
+          }
+        ],
+        "skipped": 0,
+        "status": "PASS"
+      },
+      "module_junit_union_sha256": "844741a312ada1f12dc3ac08f2111671d836b164cf291e6a93a7abf9dbc4536a",
+      "pin_inventory": {
+        "candidate": "9c08cda6df48850fba88d7117660cf4e63c8a514",
+        "main": "5e700e31015d1defcfdd2240b2f93b4a08ecf4a9",
+        "paths": [
+          "ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_part_3.py",
+          "ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_partition_budget.py",
+          "reports/planning/OCOR_PLANNING_VALIDATION_REPORT.md",
+          "reports/planning/OCOR_PLAN_RUN_STATE.json",
+          "reports/traceability/OCOR_TEST_REVERSE_TRACEABILITY_INDEX.json",
+          "scripts/validate_ocor_development_plan.py"
+        ],
+        "pins": [
+          {
+            "completed": false,
+            "evidence": "reports/evidence/G2/OCOR-DEV-REM-0018.requalified-rem0063-ci-argv.json",
+            "identity": "OCOR-DEV-REM-0018-requalified-rem0063-ci-argv-45c0a6b11a80",
+            "inputs": {
+              "scripts/validate_ocor_development_plan.py": "1e9ae1aa23c1874f81ade2597e16082de72ac0c03b19b5032d2634f9d8ab3d0d"
+            },
+            "task": "OCOR-DEV-REM-0018"
+          },
+          {
+            "completed": false,
+            "evidence": "reports/evidence/G2/OCOR-DEV-REM-0022.requalified-fuseki-20261121.json",
+            "identity": "OCOR-DEV-REM-0022-requalified-fuseki-20261121-dd0467f18816",
+            "inputs": {
+              "scripts/validate_ocor_development_plan.py": "c284752fc081be0a9e7ee63da42460aa3e54fd79a562c32ab8bc98d329123827"
+            },
+            "task": "OCOR-DEV-REM-0022"
+          },
+          {
+            "completed": false,
+            "evidence": "reports/evidence/G2/OCOR-DEV-REM-0037.requalified-rem0063-cycle12d.json",
+            "identity": "OCOR-DEV-REM-0037-requalified-rem0063-cycle12d-049a64961b80",
+            "inputs": {
+              "reports/planning/OCOR_PLAN_RUN_STATE.json": "a9b523fa50b7cce5dc3f9d476a81fe4aa08d0f3cfd3d3b5d7531256641c25c78",
+              "scripts/validate_ocor_development_plan.py": "9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806"
+            },
+            "task": "OCOR-DEV-REM-0037"
+          },
+          {
+            "completed": false,
+            "evidence": "reports/evidence/G2/OCOR-DEV-REM-0038.requalified-rem0063-ci-argv.json",
+            "identity": "OCOR-DEV-REM-0038-requalified-rem0063-ci-argv-45c0a6b11a80",
+            "inputs": {
+              "scripts/validate_ocor_development_plan.py": "1e9ae1aa23c1874f81ade2597e16082de72ac0c03b19b5032d2634f9d8ab3d0d"
+            },
+            "task": "OCOR-DEV-REM-0038"
+          },
+          {
+            "completed": false,
+            "evidence": "reports/evidence/G2/OCOR-DEV-REM-0047.requalified-rem0063-cycle12d.json",
+            "identity": "OCOR-DEV-REM-0047-requalified-rem0063-cycle12d-049a64961b80",
+            "inputs": {
+              "reports/planning/OCOR_PLAN_RUN_STATE.json": "a9b523fa50b7cce5dc3f9d476a81fe4aa08d0f3cfd3d3b5d7531256641c25c78",
+              "reports/traceability/OCOR_TEST_REVERSE_TRACEABILITY_INDEX.json": "efaedb5495e35bf5e292f3c10c4b0acdcd05314d46519778b77820472f396b3e",
+              "scripts/validate_ocor_development_plan.py": "9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806"
+            },
+            "task": "OCOR-DEV-REM-0047"
+          },
+          {
+            "completed": false,
+            "evidence": "reports/evidence/G2/OCOR-DEV-REM-0056.requalified-rem0063-cycle12d.json",
+            "identity": "OCOR-DEV-REM-0056-requalified-rem0063-cycle12d-049a64961b80",
+            "inputs": {
+              "reports/planning/OCOR_PLAN_RUN_STATE.json": "a9b523fa50b7cce5dc3f9d476a81fe4aa08d0f3cfd3d3b5d7531256641c25c78",
+              "scripts/validate_ocor_development_plan.py": "9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806"
+            },
+            "task": "OCOR-DEV-REM-0056"
+          },
+          {
+            "completed": false,
+            "evidence": "reports/evidence/G2/OCOR-DEV-REM-0062.requalified-rem0063-cycle12d.json",
+            "identity": "OCOR-DEV-REM-0062-requalified-rem0063-cycle12d-049a64961b80",
+            "inputs": {
+              "scripts/validate_ocor_development_plan.py": "9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806"
+            },
+            "task": "OCOR-DEV-REM-0062"
+          },
+          {
+            "completed": false,
+            "evidence": "reports/evidence/G2/OCOR-DEV-REM-0064.requalified-rem0063-cycle12d.json",
+            "identity": "OCOR-DEV-REM-0064-requalified-rem0063-cycle12d-049a64961b80",
+            "inputs": {
+              "reports/planning/OCOR_PLAN_RUN_STATE.json": "a9b523fa50b7cce5dc3f9d476a81fe4aa08d0f3cfd3d3b5d7531256641c25c78",
+              "scripts/validate_ocor_development_plan.py": "9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806"
+            },
+            "task": "OCOR-DEV-REM-0064"
+          },
+          {
+            "completed": false,
+            "evidence": "reports/evidence/G4/OCOR-DEV-REM-0053.requalified-rem0054.json",
+            "identity": "OCOR-DEV-REM-0053-requalified-rem0054-ff0508c04e5c",
+            "inputs": {
+              "reports/planning/OCOR_PLAN_RUN_STATE.json": "2cbe44c0bde095c486c1ab24c1e2e21e065744cf084bf9c510b116d89c7f2952",
+              "reports/traceability/OCOR_TEST_REVERSE_TRACEABILITY_INDEX.json": "090e2613f9d1cce73c7a6989fcbe4f0c4e459a5e9b5781bbb2ed7f14a1a0873c",
+              "scripts/validate_ocor_development_plan.py": "62661c88b7c864748d0ec8a31b9128dd8b6bb1a5ee7da34259966abdca1e6bf1"
+            },
+            "task": "OCOR-DEV-REM-0053"
+          },
+          {
+            "completed": false,
+            "evidence": "reports/evidence/G5/OCOR-DEV-REM-0023.requalified-rem0063-ci-argv.json",
+            "identity": "OCOR-DEV-REM-0023-requalified-rem0063-ci-argv-45c0a6b11a80",
+            "inputs": {
+              "scripts/validate_ocor_development_plan.py": "1e9ae1aa23c1874f81ade2597e16082de72ac0c03b19b5032d2634f9d8ab3d0d"
+            },
+            "task": "OCOR-DEV-REM-0023"
+          },
+          {
+            "completed": false,
+            "evidence": "reports/evidence/G5/OCOR-DEV-REM-0036.requalified-rem0059.json",
+            "identity": "OCOR-DEV-REM-0036-requalified-rem0059-636975eaacd7",
+            "inputs": {
+              "scripts/validate_ocor_development_plan.py": "7bcb652ccbed7d5154d3231b386725dbb31bfe199c5a9ac053977e6828ce196b"
+            },
+            "task": "OCOR-DEV-REM-0036"
+          }
+        ]
+      },
+      "pin_inventory_sha256": "6cc647babf5c3eb152c6dec95f54b125090dc952e93a3376484aceab442d0517",
+      "qualifying_ci": "NOT_EXECUTED",
+      "recorded_at": "2026-12-11T05:59:09Z",
+      "red_assertion": "assert 4608 <= 2304",
+      "red_commit": "e99e9ccb0ec911c04840bde90a6a435100e8c6c5",
+      "red_exit": 1,
+      "red_fingerprint_sha256": "60febdabc0c8ce5837ccc93123f5751d76d788be6c40152c6c02044caf7c6b90",
+      "remote_branch": "governed/ocor-dev-rem-0063-cycle10-campaign",
+      "remote_candidate_head": "9c08cda6df48850fba88d7117660cf4e63c8a514",
+      "remote_pr": 722,
+      "workflow_partitions": [
+        {
+          "job": "rccad",
+          "max_multi_unit_part_seconds": 1161.0,
+          "max_part_seconds": 1800.0,
+          "parts": 7
+        },
+        {
+          "job": "delivery-activation",
+          "max_multi_unit_part_seconds": 1161.0,
+          "max_part_seconds": 1800.0,
+          "parts": 7
+        },
+        {
+          "job": "validation-closure",
+          "max_multi_unit_part_seconds": 1161.0,
+          "max_part_seconds": 1800.0,
+          "parts": 7
+        },
+        {
+          "job": "conditional-infrastructure-0049",
+          "max_multi_unit_part_seconds": 1161.0,
+          "max_part_seconds": 1800.0,
+          "parts": 7
+        }
+      ],
+      "workflow_partitions_sha256": "65b8e15a41331b61c7513641b776c6dd9a15f3963345835066db1c89a61f4ceb",
+      "worktree": ".ocor/worktrees/rem0063-ci-part-wall-a1"
+    },
     "pending_repairs": [
       "OCOR-DEV-REM-0063-GATEWAY-REASON-CODE-CREDIT",
       "OCOR-DEV-REM-0063-SINGLE-MODULE-TIMEOUT"
     ],
-    "phase": "GATEWAY_REPAIR_RED",
+    "phase": "GATEWAY_OPTION_2_READY",
     "plan_allowlist_decision_request": {
       "branch": "governed/decision-request-ocor-dev-rem-0063-ci-part-wall-plan-allowlist",
       "commit": "7a1d9061fa1264bb8962c25444a4b693ae85871c",
@@ -6135,6 +6496,16 @@
       "commit": "574af3c8f603a1c6232ff10adbe9d9664890e94c",
       "path": "reports/development/EXECUTION_STATE.json",
       "scope": "Previous unit, historical gates and route. The published parent retains the complete previous observation."
+    },
+    "prior_test_results_before_timeout_split_20261211": {
+      "head_sha": "9c08cda6df48850fba88d7117660cf4e63c8a514",
+      "sha256": "0abf703042e162dd5e22cf08bbe7dabc51cbed9255608f6ab02e73335854395e",
+      "status": "PASS",
+      "step_counts": {
+        "FAIL": 0,
+        "NOT_EXECUTED": 7,
+        "PASS": 52
+      }
     },
     "production_branch_unmoved": "5ffc19bddca6bf0176575191e6bc3f0d4ea717d8",
     "production_code_changed": false,
@@ -22792,7 +23163,7 @@
       "sha256": "c180b11ef72957a9b66cc066ec2c2da8f9f28d0c0ef7f0a79a6ba2bfcf65791d",
       "status": "OPEN_PO_DECISION_REQUIRED"
     },
-    "status": "PARTITION_REPAIR_EXECUTABLE_GATEWAY_AWAITING_NORMATIVE_DECISION",
+    "status": "PARTITION_REPAIR_LOCAL_GREEN_GATEWAY_OPTION_2_EXECUTABLE",
     "task_id": "OCOR-DEV-REM-0063",
     "terminal_blocked_at": "2026-11-24T15:30:45Z",
     "terminal_blocked_confirmed_at": "2026-11-24T15:40:45Z",
@@ -22821,14 +23192,13 @@
     "terminal_blocked_terminal_blocked_confirm_20261204_at": "2026-12-04T07:55:14Z",
     "terminal_blocked_terminal_blocked_confirm_20261206_at": "2026-12-06T12:03:04Z",
     "test_results": {
-      "head_sha": "9c08cda6df48850fba88d7117660cf4e63c8a514",
-      "sha256": "0abf703042e162dd5e22cf08bbe7dabc51cbed9255608f6ab02e73335854395e",
-      "status": "PASS",
-      "step_counts": {
-        "FAIL": 0,
-        "NOT_EXECUTED": 7,
-        "PASS": 52
-      }
+      "budget_guard_passed": 3,
+      "collection_cases": 60166,
+      "head_sha": "3594017431013d2eb1207510832867b689410e45",
+      "module_cases": 13824,
+      "module_skips": 0,
+      "qualifying_ci": "NOT_EXECUTED",
+      "status": "PASS_LOCAL_PARTITION_CHECKPOINT"
     },
     "unit": "OCOR-DEV-REM-0063",
     "unit_head": "9c08cda6df48850fba88d7117660cf4e63c8a514",
@@ -24610,7 +24980,7 @@
       "terminal_disposition": "BLOCKED_NO_CYCLE_5"
     }
   },
-  "baseline_commit": "f186af27b7bcb718d8638081832b4c77b675ae16",
+  "baseline_commit": "5e700e31015d1defcfdd2240b2f93b4a08ecf4a9",
   "blockers": [
     {
       "id": "GITHUB-BRANCH-PROTECTION-001",
@@ -37989,6 +38359,7 @@
         "OCOR-DEV-REM-0070"
       ],
       "id": "OCOR-DEV-REM-0063-SINGLE-MODULE-TIMEOUT",
+      "local_green_head": "3594017431013d2eb1207510832867b689410e45",
       "options": [
         "Separazione per i due campi e isolamento del prodotto da 9.216 casi",
         "Suddivisione in quattro gruppi di 1.152 e isolamento del prodotto da 9.216 casi"
@@ -37997,38 +38368,52 @@
       "po_decision_note": "decisa per conto del PO, modello claude-opus-5-5, effort max",
       "pr": 947,
       "recommendation": "Option 2: four groups reduce the concentration of the measured slow function while retaining every case.",
-      "remaining_work": "Split the costly product into four groups of 1,152 cases and prove collection equivalence before the new CI campaign.",
+      "remaining_work": "The split passed the local tests and exact collection check. Qualification awaits the gateway disposition and the combined candidate.",
       "status": "DECIDED_BY_PO",
       "summary": "Quattro job hanno esaurito 2700 s sulla stessa unit\u00e0 da 17.597 casi, con JUnit parziali. La funzione pi\u00f9 costosa richiede una suddivisione sotto il limite di 18.000 nodi di A1 e nuovi percorsi esplicitamente autorizzati.",
       "title": "Suddivisione del prodotto di test che raggiunge il tetto di CI",
       "unit_branch": "governed/ocor-dev-rem-0063-cycle10-campaign",
-      "updated_at": "2026-12-11T04:06:25Z"
+      "updated_at": "2026-12-11T05:59:09Z"
     },
     {
-      "blocked_tasks": [
-        "OCOR-DEV-REM-0063",
-        "OCOR-DEV-REM-0070"
-      ],
+      "adopted_option": "2",
+      "blocked_tasks": [],
       "candidate_head": "9c08cda6df48850fba88d7117660cf4e63c8a514",
       "decision_level": "NORMATIVE",
+      "disposition": {
+        "branch": "governed/decision-request-rem0063-gateway-coverage-contract",
+        "commit": "c6ba9e7d74fcd7db339b0400992bce37a170e1c7",
+        "note": "decisa per conto del PO, modello claude-opus-5-5, effort max",
+        "option": "2",
+        "path": "reports/development/decision_requests/OCOR-DEV-REM-0063-GATEWAY-COVERAGE-CONTRACT.md",
+        "pr": 950,
+        "sha256": "2c22768997b036912def217946ef7fd25205c2c00b618c2b2fe42af3131cf5bd"
+      },
       "evidence": {
         "branch": "governed/decision-request-rem0063-gateway-coverage-contract",
         "commit": "33ef9809a55da3c17eede506542ce6b538784960",
         "path": "reports/development/decision_requests/OCOR-DEV-REM-0063-GATEWAY-COVERAGE-CONTRACT.md",
         "sha256": "40c5c8dca22aa241ec88f3d738d5237804c3ad6b772c19ecc7d61cb5f49a40d9"
       },
+      "historical_blocked_tasks": [
+        "OCOR-DEV-REM-0063",
+        "OCOR-DEV-REM-0070"
+      ],
       "id": "OCOR-DEV-REM-0063-GATEWAY-COVERAGE-CONTRACT",
       "options": [
         "Distinguere la risposta del gateway dal contratto di rappresentazione del rinvio.",
         "Richiedere due prove al confine del gateway, con responsabilit\u00e0 di composizione esplicita."
       ],
+      "po_decision": "OCOR-DEV-REM-0063-GATEWAY-COVERAGE-CONTRACT (2026-12-11)",
+      "po_decision_note": "decisa per conto del PO, modello claude-opus-5-5, effort max",
       "pr": 950,
       "recommendation": "Option 1: richiedere la risposta del gateway per STALE_CONTEXT e verificare separatamente rappresentazione e produttore del rinvio.",
-      "status": "OPEN_PO_NORMATIVE_DECISION_REQUIRED",
+      "remaining_work": "Eseguire i due test al confine HTTP del Named Query Gateway e le prove di parit\u00e0 previste dall\u2019opzione 2.",
+      "status": "DECIDED_BY_PO",
       "summary": "Quale prova debba soddisfare CAPABILITY_DEFERRED e come provare STALE_CONTEXT sulla risposta del Named Query Gateway.",
       "title": "Criteri di copertura per due reason code del Named Query Gateway",
       "unit_branch": "governed/ocor-dev-rem-0063-cycle10-campaign",
-      "updated_at": "2026-12-11T05:24:48Z"
+      "updated_at": "2026-12-11T06:08:30Z"
     }
   ],
   "checkpoint_consolidation": {
@@ -39084,6 +39469,7 @@
   "historical_baseline_commit_before_rem0063_ci_part_wall_plan_allowlist_20261204": "58b38fb2be3fa9191bb706a571517e57670846f2",
   "historical_baseline_commit_before_rem0063_partition_cache_guard": "e9690c0954be9407b8c263a9fe932bf5b8a26f3b",
   "historical_baseline_commit_before_rem0063_plan_allowlist_shelved_20261204": "19f6ed484e76bd33a45916ec280fc3f05f38dfe2",
+  "historical_baseline_commit_before_rem0063_timeout_split_20261211": "f186af27b7bcb718d8638081832b4c77b675ae16",
   "historical_baseline_commit_before_rem0066_ammissione_scan_20261205": "6f03601027e5f2de3c50ae530f4dbf24d828bdb8",
   "historical_baseline_commit_before_rem0066_c1_scan_projection_20261206": "41b69bcab15a22c4d91a0f50ba9021aa1b39399b",
   "historical_baseline_commit_before_rem0066_c1_scan_projection_shelved_20261206": "2d59747822586e9779a59dc36eec900cc420a9a8",
@@ -81888,8 +82274,8 @@
     "verifier_for_reserve_implementer_tasks": "First eligible provider in the verifier order; all implementers and providers declared in evidence/request; actual process/model/provider in the verdict"
   },
   "mandate_phase_status": "NORMATIVE_CONFORMANCE_PLAN_APPROVED_REMEDIATION_UNITS_IN_ORDER_G6_BEHIND_POINT_11",
-  "next_action": "Riprendere OCOR-DEV-REM-0063 da 9c08cda6df48850fba88d7117660cf4e63c8a514 in .ocor/worktrees/rem0063-ci-part-wall-a1 e applicare separatamente l\u2019opzione 2 di OCOR-DEV-REM-0063-SINGLE-MODULE-TIMEOUT (2026-12-11): inventario dei pin prima della modifica, RED della concentrazione, quattro gruppi da 1.152 casi, isolamento del modulo da 9.216 e unione esatta. Il credito del Named Query Gateway attende OCOR-DEV-REM-0063-GATEWAY-COVERAGE-CONTRACT (PR #950). Nuova revisione, CI e verifica della PR #722 dopo entrambe le correzioni. REM-0067 conserva il checkpoint 264fbdef302dfbbba0919f43ca84ae259b26fe09.",
-  "next_executable_action": "Riprendere OCOR-DEV-REM-0063 da 9c08cda6df48850fba88d7117660cf4e63c8a514 in .ocor/worktrees/rem0063-ci-part-wall-a1 e applicare separatamente l\u2019opzione 2 di OCOR-DEV-REM-0063-SINGLE-MODULE-TIMEOUT (2026-12-11): inventario dei pin prima della modifica, RED della concentrazione, quattro gruppi da 1.152 casi, isolamento del modulo da 9.216 e unione esatta. Il credito del Named Query Gateway attende OCOR-DEV-REM-0063-GATEWAY-COVERAGE-CONTRACT (PR #950). Nuova revisione, CI e verifica della PR #722 dopo entrambe le correzioni. REM-0067 conserva il checkpoint 264fbdef302dfbbba0919f43ca84ae259b26fe09.",
+  "next_action": "Riprendere OCOR-DEV-REM-0063 dal GREEN locale 3594017431013d2eb1207510832867b689410e45 in .ocor/worktrees/rem0063-ci-part-wall-a1. Applicare l\u2019opzione 2 di OCOR-DEV-REM-0063-GATEWAY-COVERAGE-CONTRACT (2026-12-11) e l\u2019attribuzione gi\u00e0 decisa sul Named Query Gateway, con RED/GREEN dei due guasti su GetObject tramite adattatore HTTP, prova del produttore C7, parit\u00e0 delle altre superfici, confronto AST e regressione. Poi eseguire il gate sull\u2019HEAD finale, chiedere la revisione preventiva e avviare la nuova CI della PR #722 prima della verifica.",
+  "next_executable_action": "Riprendere OCOR-DEV-REM-0063 dal GREEN locale 3594017431013d2eb1207510832867b689410e45 in .ocor/worktrees/rem0063-ci-part-wall-a1. Applicare l\u2019opzione 2 di OCOR-DEV-REM-0063-GATEWAY-COVERAGE-CONTRACT (2026-12-11) e l\u2019attribuzione gi\u00e0 decisa sul Named Query Gateway, con RED/GREEN dei due guasti su GetObject tramite adattatore HTTP, prova del produttore C7, parit\u00e0 delle altre superfici, confronto AST e regressione. Poi eseguire il gate sull\u2019HEAD finale, chiedere la revisione preventiva e avviare la nuova CI della PR #722 prima della verifica.",
   "ocor_dev_0055_status": {
     "branch": "task/OCOR-DEV-0055-retention-expiry-revocation-forgetting-legal-hold",
     "candidate_head": "48705277f453d8574eb6fe66c1b035e2f8a506f1",
@@ -83041,15 +83427,13 @@
       "reason": "FUSEKI-ETICHETTA-CI-ORDINE punto 1 e CI-FUSEKI-ARCHIVE-TIMEOUT-20261123 punto 9: PR #769 e #775 presenti nella storia di origin/main."
     },
     "contract_reviews_pending": [],
-    "current_unit_blocked_by": [
-      "OCOR-DEV-REM-0063-GATEWAY-REASON-CODE-CREDIT",
-      "OCOR-DEV-REM-0063-SINGLE-MODULE-TIMEOUT"
-    ],
+    "current_unit_blocked_by": [],
     "current_unit_only_due_to_po": true,
     "executable_now": [
+      "OCOR-DEV-REM-0063",
       "OCOR-DEV-REM-0067"
     ],
-    "executable_now_note": "REM-0063 attende la decisione sul deposito delle prove di 0031. REM-0067 ha un checkpoint riprendibile. REM-0070 segue l\u2019integrazione di REM-0063. Le campagne G6 restano soggette alle condizioni del piano.",
+    "executable_now_note": "La partizione di REM-0063 \u00e8 GREEN in locale. L\u2019opzione 2 sul gateway \u00e8 decisa, quindi REM-0063 riprende la precedenza.",
     "historical_before_rem0063_0031_evidence_deposit": {
       "current_unit_blocked_by": [
         "OCOR-DEV-REM-0063-0031-INPUT-DRIFT"
@@ -83471,7 +83855,7 @@
     ],
     "in_verification": [],
     "mandatory_remediations_prevent_g6_start": [],
-    "observed_at": "2026-12-11T04:06:25Z",
+    "observed_at": "2026-12-11T06:08:30Z",
     "open_po_decision_requests_non_blocking": {
       "AGENTIC-RISK-MAP-PARTIAL-GAPS": "OPEN_PO_DECISION_REQUIRED; blocks no task; recommendation option 1; commit 583ea0024f18ebe0f63f4c5eaa8da8bc9a246f6c; sha256 1b327c2b6b1ed9462251a221e0b7d89d956f962bf568eb666999517cc2729c00"
     },
@@ -115824,13 +116208,16 @@
     },
     "REM_0063_MCP_PROFILE": {
       "base_sha": "2e4a3e51220a35bfec8bbfd93202f52bbaca7f19",
+      "blocked_by": [],
       "blocking_decision_request": "OCOR-DEV-REM-0063-GATEWAY-COVERAGE-CONTRACT",
       "blocking_decision_requests": [
         "OCOR-DEV-REM-0063-GATEWAY-COVERAGE-CONTRACT"
       ],
       "branch": "governed/ocor-dev-rem-0063-cycle10-campaign",
       "candidate_branch": "governed/ocor-dev-rem-0063-cycle10-campaign",
-      "candidate_head": "9c08cda6df48850fba88d7117660cf4e63c8a514",
+      "candidate_head": "3594017431013d2eb1207510832867b689410e45",
+      "candidate_local_branch": "governed/ocor-dev-rem-0063-ci-part-wall",
+      "candidate_remote_head": "9c08cda6df48850fba88d7117660cf4e63c8a514",
       "claims_unchanged": true,
       "completed": false,
       "contract_review_number": 2,
@@ -115863,6 +116250,15 @@
           "sha256": "40c5c8dca22aa241ec88f3d738d5237804c3ad6b772c19ecc7d61cb5f49a40d9"
         },
         "pr": 950
+      },
+      "gateway_coverage_contract_disposition": {
+        "branch": "governed/decision-request-rem0063-gateway-coverage-contract",
+        "commit": "c6ba9e7d74fcd7db339b0400992bce37a170e1c7",
+        "note": "decisa per conto del PO, modello claude-opus-5-5, effort max",
+        "option": "2",
+        "path": "reports/development/decision_requests/OCOR-DEV-REM-0063-GATEWAY-COVERAGE-CONTRACT.md",
+        "pr": 950,
+        "sha256": "2c22768997b036912def217946ef7fd25205c2c00b618c2b2fe42af3131cf5bd"
       },
       "gateway_reason_code_credit": {
         "branch": "governed/decision-request-rem0063-gateway-reason-code-credit",
@@ -115991,7 +116387,8 @@
         "supervisor_blob": "41078d6862a56b02dfcefcddadec75f167f273d7",
         "worktree": ".ocor/worktrees/rem0063-ci-part-wall-a1"
       },
-      "next_action": "Riprendere OCOR-DEV-REM-0063 da 9c08cda6df48850fba88d7117660cf4e63c8a514 in .ocor/worktrees/rem0063-ci-part-wall-a1 e applicare separatamente l\u2019opzione 2 di OCOR-DEV-REM-0063-SINGLE-MODULE-TIMEOUT (2026-12-11): inventario dei pin prima della modifica, RED della concentrazione, quattro gruppi da 1.152 casi, isolamento del modulo da 9.216 e unione esatta. Il credito del Named Query Gateway attende OCOR-DEV-REM-0063-GATEWAY-COVERAGE-CONTRACT (PR #950). Nuova revisione, CI e verifica della PR #722 dopo entrambe le correzioni. REM-0067 conserva il checkpoint 264fbdef302dfbbba0919f43ca84ae259b26fe09.",
+      "next_action": "Riprendere OCOR-DEV-REM-0063 dal GREEN locale 3594017431013d2eb1207510832867b689410e45 in .ocor/worktrees/rem0063-ci-part-wall-a1. Applicare l\u2019opzione 2 di OCOR-DEV-REM-0063-GATEWAY-COVERAGE-CONTRACT (2026-12-11) e l\u2019attribuzione gi\u00e0 decisa sul Named Query Gateway, con RED/GREEN dei due guasti su GetObject tramite adattatore HTTP, prova del produttore C7, parit\u00e0 delle altre superfici, confronto AST e regressione. Poi eseguire il gate sull\u2019HEAD finale, chiedere la revisione preventiva e avviare la nuova CI della PR #722 prima della verifica.",
+      "next_executable_action": "Riprendere OCOR-DEV-REM-0063 dal GREEN locale 3594017431013d2eb1207510832867b689410e45 in .ocor/worktrees/rem0063-ci-part-wall-a1. Applicare l\u2019opzione 2 di OCOR-DEV-REM-0063-GATEWAY-COVERAGE-CONTRACT (2026-12-11) e l\u2019attribuzione gi\u00e0 decisa sul Named Query Gateway, con RED/GREEN dei due guasti su GetObject tramite adattatore HTTP, prova del produttore C7, parit\u00e0 delle altre superfici, confronto AST e regressione. Poi eseguire il gate sull\u2019HEAD finale, chiedere la revisione preventiva e avviare la nuova CI della PR #722 prima della verifica.",
       "partition_alignment_probe": {
         "base_sha": "e0b2546b0423c63abb725e8aabe7631d432409da",
         "candidate_branch": "governed/ocor-dev-rem-0063-ci-part-wall",
@@ -116082,10 +116479,348 @@
         "verification": "NOT_EXECUTED",
         "worktree": ".ocor/worktrees/rem0063-ci-part-wall-a1"
       },
+      "partition_timeout_checkpoint": {
+        "adopted_option": "2",
+        "base_sha": "9c08cda6df48850fba88d7117660cf4e63c8a514",
+        "blocked_by": [],
+        "branch": "governed/ocor-dev-rem-0063-ci-part-wall",
+        "candidate_pre_campaign_gate": "NOT_EXECUTED",
+        "changed_paths": [
+          "ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_part_3.py",
+          "ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_part_4.py",
+          "ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_part_5.py",
+          "ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_part_6.py",
+          "ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_part_7.py",
+          "ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_part_8.py",
+          "ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_partition_budget.py",
+          "reports/planning/OCOR_PLAN_RUN_STATE.json",
+          "reports/traceability/OCOR_TEST_REVERSE_TRACEABILITY_INDEX.json",
+          "scripts/validate_ocor_development_plan.py"
+        ],
+        "collection": {
+          "base": "9c08cda6df48850fba88d7117660cf4e63c8a514",
+          "baseline_cases": 60165,
+          "current_cases": 60166,
+          "exact_collected_union": true,
+          "moved_function_asts": 5,
+          "new_module_groups": {
+            "4": {
+              "cases": 1152,
+              "field": "inputSchema",
+              "parity": 0,
+              "sha256": "9b420415641d6248a19bb7fa6e2a80bdcac5d09b9f3feff2d2632d5a53ed66c5"
+            },
+            "5": {
+              "cases": 1152,
+              "field": "outputSchema",
+              "parity": 0,
+              "sha256": "b1df8426fd67e35bc1a41ab4eba95d8459c9c330f31c99be15cb19d6a8ea07d5"
+            },
+            "7": {
+              "cases": 1152,
+              "field": "inputSchema",
+              "parity": 1,
+              "sha256": "7d2cd3512bfe3f8a937e5d636362103d6f304901c086610d53decdd4f3f3db3d"
+            },
+            "8": {
+              "cases": 1152,
+              "field": "outputSchema",
+              "parity": 1,
+              "sha256": "ea0c7a5befa5eb3dbe5c248f4522b2e9fab46de1c50ca4c3514bc07ecf8240cd"
+            }
+          },
+          "normalised_case_sha256": "cb204c256a66a322f06166d0a143bb5fdb54b73c5a50ba9853dff53609758e7b",
+          "parts": [
+            {
+              "closure_cases": 0,
+              "nodes": 1,
+              "part": 1,
+              "units": 1,
+              "weight": 1200
+            },
+            {
+              "closure_cases": 0,
+              "nodes": 18000,
+              "part": 2,
+              "units": 1,
+              "weight": 1800.0
+            },
+            {
+              "closure_cases": 0,
+              "nodes": 18000,
+              "part": 3,
+              "units": 1,
+              "weight": 1800.0
+            },
+            {
+              "closure_cases": 0,
+              "nodes": 9781,
+              "part": 4,
+              "units": 111,
+              "weight": 1161.0
+            },
+            {
+              "closure_cases": 0,
+              "nodes": 6236,
+              "part": 5,
+              "units": 136,
+              "weight": 1160.9
+            },
+            {
+              "closure_cases": 2304,
+              "nodes": 3716,
+              "part": 6,
+              "units": 137,
+              "weight": 1160.9
+            },
+            {
+              "closure_cases": 2304,
+              "nodes": 4432,
+              "part": 7,
+              "units": 137,
+              "weight": 1160.9
+            }
+          ],
+          "unchanged_function_asts": 221
+        },
+        "collection_proof_sha256": "bf8167f522441e6f3ba82814d2aa7ce1a6af0c0685c0be739a0512fc1d33cac7",
+        "decision": "OCOR-DEV-REM-0063-SINGLE-MODULE-TIMEOUT (2026-12-11)",
+        "follow_up_decision": "OCOR-DEV-REM-0063-GATEWAY-COVERAGE-CONTRACT (2026-12-11)",
+        "head_sha": "3594017431013d2eb1207510832867b689410e45",
+        "implementer": {
+          "agent": "Codex CLI",
+          "effort": "NOT_EXPOSED_BY_RUNTIME",
+          "model": "NOT_EXPOSED_BY_RUNTIME",
+          "provider": "OpenAI",
+          "scope": "RED/GREEN, partition collection equivalence and local handoff for the CI timeout repair."
+        },
+        "independent_verification": "NOT_EXECUTED",
+        "local_hashes": {
+          "0031-commit-inputs.json": "a3491c0d91dcd15f05dfa0fc1ff187cd53ced7ace8a696b16fceb348fbe46295",
+          "current-heads.json": "32e210f53f975f9611cd6753690ed6bf0adc8d23ed6fba1bd44b0aec6415bef7",
+          "drift.json": "f0541edc8c83d910c7103900da6b11db811444bdf4001d3e7f3e2587976ddbb2",
+          "green-budget.log": "19ee133beddab7ebdf1bf660022997f6d8db582efd4fa91e11dc0b70f44eeb28",
+          "language.json": "ca6cb78dcbe21415365ecd6578a2eb0bf3d22bdcd7ddbae94e31fe19f67cd29d",
+          "main-merge-diff.tsv": "08faf3b495348f666fdf87c2be58a0250cf0a1eaa1b275b0d707f76ceee7f27e",
+          "plan-1.log": "62660875554260de8deacf5e82edfe1c57a192fb189db6fca976672734042e90",
+          "plan-2.log": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
+          "plan-3.log": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
+          "rccad.json": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
+          "reverse-traceability.json": "af30dbb86dd657ac9d2a25fba2832a50cfa4de9f2bd3b5cc005422bdbd9a83ca",
+          "ruff.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+          "scope.json": "5096c3178e45bae34c0eec23ceac5def3346a752a820aa67113f71790349fbe2"
+        },
+        "local_status": "GREEN",
+        "module_junit_union": {
+          "cases": 13824,
+          "errors": 0,
+          "exact_union": true,
+          "failed": 0,
+          "results": [
+            {
+              "cases": 1152,
+              "junit_sha256": "a8f4bc4871cccaa5657c47abf376cc0d1812d7bf9ad307f7db2f5f101b8ccec5",
+              "log_sha256": "b9f0e85c4a0cf409c5d64aed7ed19b8ce9ffc2f924ac53900d12d9d45fc0e570",
+              "module": 4,
+              "seconds": 195.486
+            },
+            {
+              "cases": 1152,
+              "junit_sha256": "421ea229f4579b34e7bf37c16b40a649ba810c59f90642b941374663467f9451",
+              "log_sha256": "21fe01e8f7b8be22e44f520a4ec08ca022a171f193f6627dad403953f56f4348",
+              "module": 5,
+              "seconds": 196.527
+            },
+            {
+              "cases": 9216,
+              "junit_sha256": "eec0d91749705d54c2fdacdd4269d5445eb2a02b9807af3e8936a94d7a0cf8a7",
+              "log_sha256": "cfc8208722fc1c24d6600ae2bd22ad60fbea5e4024f639dcbf3bcab0bca28cdd",
+              "module": 6,
+              "seconds": 83.079
+            },
+            {
+              "cases": 1152,
+              "junit_sha256": "ed4da4156247d3beded17d3ae506fee756f22820fe5e91708a92cfcf55d7c67a",
+              "log_sha256": "f52065249fafe7b699ae3c22e75709224fcaaa989dcf885a4f2cb6c5e1998ea7",
+              "module": 7,
+              "seconds": 199.488
+            },
+            {
+              "cases": 1152,
+              "junit_sha256": "555c0815a5be4bb60d87791b06e58d99327ddf1575691d4432abd2958e61e549",
+              "log_sha256": "eb3f6bcb503d1c8f7c120f3b6133395ab69d009c97a91062faffd4082a893f73",
+              "module": 8,
+              "seconds": 205.869
+            }
+          ],
+          "skipped": 0,
+          "status": "PASS"
+        },
+        "module_junit_union_sha256": "844741a312ada1f12dc3ac08f2111671d836b164cf291e6a93a7abf9dbc4536a",
+        "pin_inventory": {
+          "candidate": "9c08cda6df48850fba88d7117660cf4e63c8a514",
+          "main": "5e700e31015d1defcfdd2240b2f93b4a08ecf4a9",
+          "paths": [
+            "ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_part_3.py",
+            "ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_partition_budget.py",
+            "reports/planning/OCOR_PLANNING_VALIDATION_REPORT.md",
+            "reports/planning/OCOR_PLAN_RUN_STATE.json",
+            "reports/traceability/OCOR_TEST_REVERSE_TRACEABILITY_INDEX.json",
+            "scripts/validate_ocor_development_plan.py"
+          ],
+          "pins": [
+            {
+              "completed": false,
+              "evidence": "reports/evidence/G2/OCOR-DEV-REM-0018.requalified-rem0063-ci-argv.json",
+              "identity": "OCOR-DEV-REM-0018-requalified-rem0063-ci-argv-45c0a6b11a80",
+              "inputs": {
+                "scripts/validate_ocor_development_plan.py": "1e9ae1aa23c1874f81ade2597e16082de72ac0c03b19b5032d2634f9d8ab3d0d"
+              },
+              "task": "OCOR-DEV-REM-0018"
+            },
+            {
+              "completed": false,
+              "evidence": "reports/evidence/G2/OCOR-DEV-REM-0022.requalified-fuseki-20261121.json",
+              "identity": "OCOR-DEV-REM-0022-requalified-fuseki-20261121-dd0467f18816",
+              "inputs": {
+                "scripts/validate_ocor_development_plan.py": "c284752fc081be0a9e7ee63da42460aa3e54fd79a562c32ab8bc98d329123827"
+              },
+              "task": "OCOR-DEV-REM-0022"
+            },
+            {
+              "completed": false,
+              "evidence": "reports/evidence/G2/OCOR-DEV-REM-0037.requalified-rem0063-cycle12d.json",
+              "identity": "OCOR-DEV-REM-0037-requalified-rem0063-cycle12d-049a64961b80",
+              "inputs": {
+                "reports/planning/OCOR_PLAN_RUN_STATE.json": "a9b523fa50b7cce5dc3f9d476a81fe4aa08d0f3cfd3d3b5d7531256641c25c78",
+                "scripts/validate_ocor_development_plan.py": "9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806"
+              },
+              "task": "OCOR-DEV-REM-0037"
+            },
+            {
+              "completed": false,
+              "evidence": "reports/evidence/G2/OCOR-DEV-REM-0038.requalified-rem0063-ci-argv.json",
+              "identity": "OCOR-DEV-REM-0038-requalified-rem0063-ci-argv-45c0a6b11a80",
+              "inputs": {
+                "scripts/validate_ocor_development_plan.py": "1e9ae1aa23c1874f81ade2597e16082de72ac0c03b19b5032d2634f9d8ab3d0d"
+              },
+              "task": "OCOR-DEV-REM-0038"
+            },
+            {
+              "completed": false,
+              "evidence": "reports/evidence/G2/OCOR-DEV-REM-0047.requalified-rem0063-cycle12d.json",
+              "identity": "OCOR-DEV-REM-0047-requalified-rem0063-cycle12d-049a64961b80",
+              "inputs": {
+                "reports/planning/OCOR_PLAN_RUN_STATE.json": "a9b523fa50b7cce5dc3f9d476a81fe4aa08d0f3cfd3d3b5d7531256641c25c78",
+                "reports/traceability/OCOR_TEST_REVERSE_TRACEABILITY_INDEX.json": "efaedb5495e35bf5e292f3c10c4b0acdcd05314d46519778b77820472f396b3e",
+                "scripts/validate_ocor_development_plan.py": "9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806"
+              },
+              "task": "OCOR-DEV-REM-0047"
+            },
+            {
+              "completed": false,
+              "evidence": "reports/evidence/G2/OCOR-DEV-REM-0056.requalified-rem0063-cycle12d.json",
+              "identity": "OCOR-DEV-REM-0056-requalified-rem0063-cycle12d-049a64961b80",
+              "inputs": {
+                "reports/planning/OCOR_PLAN_RUN_STATE.json": "a9b523fa50b7cce5dc3f9d476a81fe4aa08d0f3cfd3d3b5d7531256641c25c78",
+                "scripts/validate_ocor_development_plan.py": "9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806"
+              },
+              "task": "OCOR-DEV-REM-0056"
+            },
+            {
+              "completed": false,
+              "evidence": "reports/evidence/G2/OCOR-DEV-REM-0062.requalified-rem0063-cycle12d.json",
+              "identity": "OCOR-DEV-REM-0062-requalified-rem0063-cycle12d-049a64961b80",
+              "inputs": {
+                "scripts/validate_ocor_development_plan.py": "9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806"
+              },
+              "task": "OCOR-DEV-REM-0062"
+            },
+            {
+              "completed": false,
+              "evidence": "reports/evidence/G2/OCOR-DEV-REM-0064.requalified-rem0063-cycle12d.json",
+              "identity": "OCOR-DEV-REM-0064-requalified-rem0063-cycle12d-049a64961b80",
+              "inputs": {
+                "reports/planning/OCOR_PLAN_RUN_STATE.json": "a9b523fa50b7cce5dc3f9d476a81fe4aa08d0f3cfd3d3b5d7531256641c25c78",
+                "scripts/validate_ocor_development_plan.py": "9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806"
+              },
+              "task": "OCOR-DEV-REM-0064"
+            },
+            {
+              "completed": false,
+              "evidence": "reports/evidence/G4/OCOR-DEV-REM-0053.requalified-rem0054.json",
+              "identity": "OCOR-DEV-REM-0053-requalified-rem0054-ff0508c04e5c",
+              "inputs": {
+                "reports/planning/OCOR_PLAN_RUN_STATE.json": "2cbe44c0bde095c486c1ab24c1e2e21e065744cf084bf9c510b116d89c7f2952",
+                "reports/traceability/OCOR_TEST_REVERSE_TRACEABILITY_INDEX.json": "090e2613f9d1cce73c7a6989fcbe4f0c4e459a5e9b5781bbb2ed7f14a1a0873c",
+                "scripts/validate_ocor_development_plan.py": "62661c88b7c864748d0ec8a31b9128dd8b6bb1a5ee7da34259966abdca1e6bf1"
+              },
+              "task": "OCOR-DEV-REM-0053"
+            },
+            {
+              "completed": false,
+              "evidence": "reports/evidence/G5/OCOR-DEV-REM-0023.requalified-rem0063-ci-argv.json",
+              "identity": "OCOR-DEV-REM-0023-requalified-rem0063-ci-argv-45c0a6b11a80",
+              "inputs": {
+                "scripts/validate_ocor_development_plan.py": "1e9ae1aa23c1874f81ade2597e16082de72ac0c03b19b5032d2634f9d8ab3d0d"
+              },
+              "task": "OCOR-DEV-REM-0023"
+            },
+            {
+              "completed": false,
+              "evidence": "reports/evidence/G5/OCOR-DEV-REM-0036.requalified-rem0059.json",
+              "identity": "OCOR-DEV-REM-0036-requalified-rem0059-636975eaacd7",
+              "inputs": {
+                "scripts/validate_ocor_development_plan.py": "7bcb652ccbed7d5154d3231b386725dbb31bfe199c5a9ac053977e6828ce196b"
+              },
+              "task": "OCOR-DEV-REM-0036"
+            }
+          ]
+        },
+        "pin_inventory_sha256": "6cc647babf5c3eb152c6dec95f54b125090dc952e93a3376484aceab442d0517",
+        "qualifying_ci": "NOT_EXECUTED",
+        "recorded_at": "2026-12-11T05:59:09Z",
+        "red_assertion": "assert 4608 <= 2304",
+        "red_commit": "e99e9ccb0ec911c04840bde90a6a435100e8c6c5",
+        "red_exit": 1,
+        "red_fingerprint_sha256": "60febdabc0c8ce5837ccc93123f5751d76d788be6c40152c6c02044caf7c6b90",
+        "remote_branch": "governed/ocor-dev-rem-0063-cycle10-campaign",
+        "remote_candidate_head": "9c08cda6df48850fba88d7117660cf4e63c8a514",
+        "remote_pr": 722,
+        "workflow_partitions": [
+          {
+            "job": "rccad",
+            "max_multi_unit_part_seconds": 1161.0,
+            "max_part_seconds": 1800.0,
+            "parts": 7
+          },
+          {
+            "job": "delivery-activation",
+            "max_multi_unit_part_seconds": 1161.0,
+            "max_part_seconds": 1800.0,
+            "parts": 7
+          },
+          {
+            "job": "validation-closure",
+            "max_multi_unit_part_seconds": 1161.0,
+            "max_part_seconds": 1800.0,
+            "parts": 7
+          },
+          {
+            "job": "conditional-infrastructure-0049",
+            "max_multi_unit_part_seconds": 1161.0,
+            "max_part_seconds": 1800.0,
+            "parts": 7
+          }
+        ],
+        "workflow_partitions_sha256": "65b8e15a41331b61c7513641b776c6dd9a15f3963345835066db1c89a61f4ceb",
+        "worktree": ".ocor/worktrees/rem0063-ci-part-wall-a1"
+      },
       "pending_repairs": [
         "OCOR-DEV-REM-0063-SINGLE-MODULE-TIMEOUT",
         "OCOR-DEV-REM-0063-GATEWAY-COVERAGE-CONTRACT"
       ],
+      "phase": "GATEWAY_OPTION_2_READY",
       "po_decision": "REM-0063-AMMISSIONE-PARTI (2026-12-10)",
       "production_branch_unmoved": "5ffc19bddca6bf0176575191e6bc3f0d4ea717d8",
       "production_changes_cycle10": false,
@@ -116350,7 +117085,7 @@
         "pr": 947,
         "sha256": "e50b25c5394bf1575ed48d28a206f3b7f7b602f8dcb0b941d8373b93960484d5"
       },
-      "status": "PARTITION_REPAIR_EXECUTABLE_GATEWAY_AWAITING_NORMATIVE_DECISION",
+      "status": "PARTITION_REPAIR_LOCAL_GREEN_GATEWAY_OPTION_2_EXECUTABLE",
       "task_id": "OCOR-DEV-REM-0063",
       "updated_at": "2026-12-11T05:24:48Z",
       "verdict": "GO_FOR_EVIDENCE_SEAL",
@@ -129525,7 +130260,7 @@
       "section_sought": "REM-0063-CYCLE12-VISIT-KEY"
     }
   },
-  "updated_at": "2026-12-11T05:24:48Z",
+  "updated_at": "2026-12-11T06:08:30Z",
   "verification_queue": [
     {
       "head_sha": "6abdaf37bd5a87fffdaf14652782cf813e7c93ad",
