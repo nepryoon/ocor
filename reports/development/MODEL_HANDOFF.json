@@ -2,22 +2,24 @@
   "assumptions": [
     "Catalogo e inventario misurati sulla base del branch. Rimisurare l\u2019inventario sul risultato integrabile se main avanza."
   ],
-  "base_sha": "de2eeb635ec20798b7bc86151bbeba87d86d7150",
-  "baseline_commit": "de2eeb635ec20798b7bc86151bbeba87d86d7150",
-  "branch": "governed/ocor-dev-rem-0067-fuseki-ci-label",
-  "candidate_branch": "governed/ocor-dev-rem-0067-fuseki-ci-label",
+  "background_processes_remaining": false,
+  "base_sha": "10f640d71f18c987383726ae4967b350524f0536",
+  "baseline_commit": "10f640d71f18c987383726ae4967b350524f0536",
+  "branch": "governed/ocor-dev-rem-0063-cycle10-campaign",
+  "candidate_branch": "governed/ocor-dev-rem-0063-cycle10-campaign",
   "candidate_branch_evidence": "governed/ocor-dev-rem-0067-fuseki-ci-label",
-  "candidate_code_head": "6f145e818403c9237868b038a12c969ff48c821b",
+  "candidate_code_head": "957da43ff582cd454b4e35f96df019fdde13fb6a",
   "candidate_evidence_paths": [
-    "reports/assurance/OCOR-DEV-REM-0067-RCCAD/OCOR-DEV-REM-0067.json",
-    "reports/evidence/G2/OCOR-DEV-0073.requalified-rem0067.json",
-    "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0067.json",
-    "reports/evidence/G2/OCOR-DEV-0079.requalified-rem0067.json"
+    "reports/evidence/G3/OCOR-DEV-0031.requalified-rem0063-partition-alignment.json",
+    "reports/assurance/OCOR-DEV-REM-0063-RCCAD/artefacts/536570163e96d0fe0c67607f95af149e7e5490d93299a3d68c5f11a44ac19419.xml",
+    "reports/assurance/OCOR-DEV-REM-0063-RCCAD/artefacts/a6c2781e60fa93d50fa374c521b83be09d376e91b6574d0c4c49f37393f77f3a.trace",
+    "reports/assurance/OCOR-DEV-REM-0063-RCCAD/artefacts/f589d579523aa7f16b9192bf818d9660192042a2bef572792fcd2e0593129ab3.log"
   ],
   "candidate_evidence_reference": null,
-  "candidate_head": "264fbdef302dfbbba0919f43ca84ae259b26fe09",
-  "candidate_local_branch": "governed/ocor-dev-rem-0067-fuseki-ci-label",
-  "candidate_worktree": ".ocor/worktrees/rem-0067-fuseki-ci-label",
+  "candidate_head": "957da43ff582cd454b4e35f96df019fdde13fb6a",
+  "candidate_local_branch": "governed/ocor-dev-rem-0063-ci-part-wall",
+  "candidate_remote_head": "9c08cda6df48850fba88d7117660cf4e63c8a514",
+  "candidate_worktree": ".ocor/worktrees/rem0063-ci-part-wall-a1",
   "canonical_r1_human_gate_disposition": {
     "adopted_option": "2",
     "applied": false,
@@ -29,29 +31,160 @@
     "successor": "REM-0066-STATE-ONLY-IMPORT-EXIT"
   },
   "changed_paths": [
-    "reports/assurance/OCOR-DEV-REM-0067-RCCAD/OCOR-DEV-REM-0067.json",
-    "reports/assurance/OCOR-DEV-REM-0067-RCCAD/README.md",
-    "reports/assurance/OCOR-DEV-REM-0067-RCCAD/artefacts/09baf676a80999b012299a9bec4510b1836984474d493b826d709b27e5f3fe8d.log",
-    "reports/assurance/OCOR-DEV-REM-0067-RCCAD/artefacts/23400e8e1c1011802c12cdc8131eb33e9e9adb68cfe3cbab4c4d2a2434df5e45.log",
-    "reports/assurance/OCOR-DEV-REM-0067-RCCAD/artefacts/a6e373ee40eda1def980b9459050c0a649806c80f1300558f51551c897d2e640.log",
-    "reports/assurance/OCOR-DEV-REM-0067-RCCAD/artefacts/ad3493e541f771a36f2f71894d50922220ea8f2b2f25c56875d4874daa4f5cf0.log",
-    "reports/assurance/OCOR-DEV-REM-0067-RCCAD/artefacts/b822061d1223d94941c9d09b5c68c87d4dba9120945da7973a506e256623f890.log",
+    ".github/workflows/ocor-delivery-activation.yml",
+    ".github/workflows/ocor-rccad.yml",
+    ".github/workflows/ocor-validation-closure.yml",
+    "docs/development_plan/OCOR_MCP_2026-07-28_PROFILE.md",
+    "ocor-runtime/src/ocor_runtime/c1/codegen.py",
+    "ocor-runtime/src/ocor_runtime/c1/mcp_profile.py",
+    "ocor-runtime/src/ocor_runtime/c2/mcp_boundary.py",
+    "ocor-runtime/src/ocor_runtime/c8/mcp_call.py",
+    "ocor-runtime/tests/fixtures/mcp/2026-07-28/DEPENDENCY.md",
+    "ocor-runtime/tests/fixtures/mcp/2026-07-28/LICENSE",
+    "ocor-runtime/tests/fixtures/mcp/2026-07-28/changelog.mdx",
+    "ocor-runtime/tests/fixtures/mcp/2026-07-28/schema.json",
+    "ocor-runtime/tests/tasks/rem0063_helpers.py",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0060.py",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0063.py",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_part_2.py",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_part_3.py",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_part_4.py",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_part_5.py",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_part_6.py",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_part_7.py",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_part_8.py",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_partition_budget.py",
+    "reports/assurance/OCOR-DEV-REM-0063-RCCAD/OCOR-DEV-REM-0063.json",
+    "reports/assurance/OCOR-DEV-REM-0063-RCCAD/OCOR-DEV-REM-0063.log",
+    "reports/assurance/OCOR-DEV-REM-0063-RCCAD/README.md",
+    "reports/assurance/OCOR-DEV-REM-0063-RCCAD/artefacts/536570163e96d0fe0c67607f95af149e7e5490d93299a3d68c5f11a44ac19419.xml",
+    "reports/assurance/OCOR-DEV-REM-0063-RCCAD/artefacts/a6c2781e60fa93d50fa374c521b83be09d376e91b6574d0c4c49f37393f77f3a.trace",
+    "reports/assurance/OCOR-DEV-REM-0063-RCCAD/artefacts/f589d579523aa7f16b9192bf818d9660192042a2bef572792fcd2e0593129ab3.log",
+    "reports/assurance/OCOR-DEV-REM-0063-RCCAD/cycle11_library_probe.out.json",
+    "reports/assurance/OCOR-DEV-REM-0063-RCCAD/execution-commit-inputs.log",
+    "reports/assurance/OCOR-DEV-REM-0063-RCCAD/green.log",
+    "reports/assurance/OCOR-DEV-REM-0063-RCCAD/pre-campaign.log",
+    "reports/assurance/OCOR-DEV-REM-0063-RCCAD/red.log",
+    "reports/assurance/OCOR-DEV-REM-0068-RCCAD/reconciliation/OCOR-DEV-0005.json",
+    "reports/assurance/OCOR-DEV-REM-0068-RCCAD/reconciliation/OCOR-DEV-0050.json",
+    "reports/assurance/OCOR-DEV-REM-0068-RCCAD/reconciliation/OCOR-DEV-0082.json",
+    "reports/evidence/G0/MANIFEST.json",
+    "reports/evidence/G0/OCOR-DEV-0005.requalified-rem0063-cycle10.json",
+    "reports/evidence/G0/OCOR-DEV-0005.requalified-rem0063-cycle10.log",
+    "reports/evidence/G0/OCOR-DEV-0005.requalified-rem0063-cycle11.json",
+    "reports/evidence/G0/OCOR-DEV-0005.requalified-rem0063-cycle11.log",
+    "reports/evidence/G0/OCOR-DEV-0005.requalified-rem0063-cycle12.json",
+    "reports/evidence/G0/OCOR-DEV-0005.requalified-rem0063-cycle12.log",
+    "reports/evidence/G0/OCOR-DEV-0005.requalified-rem0063-cycle12c.json",
+    "reports/evidence/G0/OCOR-DEV-0005.requalified-rem0063-cycle12c.log",
+    "reports/evidence/G0/OCOR-DEV-0005.requalified-rem0063-cycle12d-orphan.json",
+    "reports/evidence/G0/OCOR-DEV-0005.requalified-rem0063-cycle12d-orphan.log",
+    "reports/evidence/G0/OCOR-DEV-0005.requalified-rem0063-cycle12d.json",
+    "reports/evidence/G0/OCOR-DEV-0005.requalified-rem0063-cycle12d.log",
+    "reports/evidence/G0/OCOR-DEV-0005.requalified-rem0063-step7.json",
+    "reports/evidence/G0/OCOR-DEV-0005.requalified-rem0063-step7.log",
+    "reports/evidence/G0/OCOR-DEV-0005.requalified-rem0063-step7b.json",
+    "reports/evidence/G0/OCOR-DEV-0005.requalified-rem0063-step7b.log",
+    "reports/evidence/G0/OCOR-DEV-0005.requalified-rem0063.json",
+    "reports/evidence/G0/OCOR-DEV-0005.requalified-rem0063.log",
     "reports/evidence/G2/MANIFEST.json",
-    "reports/evidence/G2/OCOR-DEV-0073.requalified-rem0067.json",
-    "reports/evidence/G2/OCOR-DEV-0073.requalified-rem0067.log",
-    "reports/evidence/G2/OCOR-DEV-0073.requalified-rem0067.trace",
-    "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0067.json",
-    "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0067.log",
-    "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0067.trace",
-    "reports/evidence/G2/OCOR-DEV-0079.requalified-rem0067.json",
-    "reports/evidence/G2/OCOR-DEV-0079.requalified-rem0067.log",
-    "reports/evidence/G2/OCOR-DEV-0079.requalified-rem0067.trace",
+    "reports/evidence/G2/OCOR-DEV-0082.requalified-rem0063-cycle10.json",
+    "reports/evidence/G2/OCOR-DEV-0082.requalified-rem0063-cycle10.log",
+    "reports/evidence/G2/OCOR-DEV-0082.requalified-rem0063-cycle11.json",
+    "reports/evidence/G2/OCOR-DEV-0082.requalified-rem0063-cycle11.log",
+    "reports/evidence/G2/OCOR-DEV-0082.requalified-rem0063-cycle12.json",
+    "reports/evidence/G2/OCOR-DEV-0082.requalified-rem0063-cycle12.log",
+    "reports/evidence/G2/OCOR-DEV-0082.requalified-rem0063-cycle12c.json",
+    "reports/evidence/G2/OCOR-DEV-0082.requalified-rem0063-cycle12c.log",
+    "reports/evidence/G2/OCOR-DEV-0082.requalified-rem0063-cycle12d-orphan.json",
+    "reports/evidence/G2/OCOR-DEV-0082.requalified-rem0063-cycle12d-orphan.log",
+    "reports/evidence/G2/OCOR-DEV-0082.requalified-rem0063-cycle12d.json",
+    "reports/evidence/G2/OCOR-DEV-0082.requalified-rem0063-cycle12d.log",
+    "reports/evidence/G2/OCOR-DEV-0082.requalified-rem0063-step7.json",
+    "reports/evidence/G2/OCOR-DEV-0082.requalified-rem0063-step7.log",
+    "reports/evidence/G2/OCOR-DEV-0082.requalified-rem0063-step7b.json",
+    "reports/evidence/G2/OCOR-DEV-0082.requalified-rem0063-step7b.log",
+    "reports/evidence/G2/OCOR-DEV-0082.requalified-rem0063.json",
+    "reports/evidence/G2/OCOR-DEV-0082.requalified-rem0063.log",
+    "reports/evidence/G2/OCOR-DEV-REM-0037.requalified-rem0063-cycle12c.json",
+    "reports/evidence/G2/OCOR-DEV-REM-0037.requalified-rem0063-cycle12c.log",
+    "reports/evidence/G2/OCOR-DEV-REM-0037.requalified-rem0063-cycle12d.json",
+    "reports/evidence/G2/OCOR-DEV-REM-0037.requalified-rem0063-cycle12d.log",
+    "reports/evidence/G2/OCOR-DEV-REM-0037.requalified-rem0063-step7b.json",
+    "reports/evidence/G2/OCOR-DEV-REM-0037.requalified-rem0063-step7b.log",
+    "reports/evidence/G2/OCOR-DEV-REM-0037.requalified-rem0063.json",
+    "reports/evidence/G2/OCOR-DEV-REM-0037.requalified-rem0063.log",
+    "reports/evidence/G2/OCOR-DEV-REM-0047.requalified-rem0063-cycle12c.json",
+    "reports/evidence/G2/OCOR-DEV-REM-0047.requalified-rem0063-cycle12c.log",
+    "reports/evidence/G2/OCOR-DEV-REM-0047.requalified-rem0063-cycle12d.json",
+    "reports/evidence/G2/OCOR-DEV-REM-0047.requalified-rem0063-cycle12d.log",
+    "reports/evidence/G2/OCOR-DEV-REM-0047.requalified-rem0063-step7b.json",
+    "reports/evidence/G2/OCOR-DEV-REM-0047.requalified-rem0063-step7b.log",
+    "reports/evidence/G2/OCOR-DEV-REM-0047.requalified-rem0063.json",
+    "reports/evidence/G2/OCOR-DEV-REM-0047.requalified-rem0063.log",
+    "reports/evidence/G2/OCOR-DEV-REM-0056.requalified-rem0063-cycle12c.json",
+    "reports/evidence/G2/OCOR-DEV-REM-0056.requalified-rem0063-cycle12c.log",
+    "reports/evidence/G2/OCOR-DEV-REM-0056.requalified-rem0063-cycle12d.json",
+    "reports/evidence/G2/OCOR-DEV-REM-0056.requalified-rem0063-cycle12d.log",
+    "reports/evidence/G2/OCOR-DEV-REM-0056.requalified-rem0063-step7b.json",
+    "reports/evidence/G2/OCOR-DEV-REM-0056.requalified-rem0063-step7b.log",
+    "reports/evidence/G2/OCOR-DEV-REM-0056.requalified-rem0063.json",
+    "reports/evidence/G2/OCOR-DEV-REM-0056.requalified-rem0063.log",
+    "reports/evidence/G2/OCOR-DEV-REM-0062.requalified-rem0063-cycle12.json",
+    "reports/evidence/G2/OCOR-DEV-REM-0062.requalified-rem0063-cycle12.log",
+    "reports/evidence/G2/OCOR-DEV-REM-0062.requalified-rem0063-cycle12b.json",
+    "reports/evidence/G2/OCOR-DEV-REM-0062.requalified-rem0063-cycle12b.log",
+    "reports/evidence/G2/OCOR-DEV-REM-0062.requalified-rem0063-cycle12c.json",
+    "reports/evidence/G2/OCOR-DEV-REM-0062.requalified-rem0063-cycle12c.log",
+    "reports/evidence/G2/OCOR-DEV-REM-0062.requalified-rem0063-cycle12d.json",
+    "reports/evidence/G2/OCOR-DEV-REM-0062.requalified-rem0063-cycle12d.log",
+    "reports/evidence/G2/OCOR-DEV-REM-0062.requalified-rem0063-step7b.json",
+    "reports/evidence/G2/OCOR-DEV-REM-0062.requalified-rem0063-step7b.log",
+    "reports/evidence/G2/OCOR-DEV-REM-0062.requalified-rem0063.json",
+    "reports/evidence/G2/OCOR-DEV-REM-0062.requalified-rem0063.log",
+    "reports/evidence/G2/OCOR-DEV-REM-0064.requalified-rem0063-cycle12c.json",
+    "reports/evidence/G2/OCOR-DEV-REM-0064.requalified-rem0063-cycle12c.log",
+    "reports/evidence/G2/OCOR-DEV-REM-0064.requalified-rem0063-cycle12d.json",
+    "reports/evidence/G2/OCOR-DEV-REM-0064.requalified-rem0063-cycle12d.log",
+    "reports/evidence/G2/OCOR-DEV-REM-0064.requalified-rem0063-step7b.json",
+    "reports/evidence/G2/OCOR-DEV-REM-0064.requalified-rem0063-step7b.log",
+    "reports/evidence/G2/OCOR-DEV-REM-0064.requalified-rem0063.json",
+    "reports/evidence/G2/OCOR-DEV-REM-0064.requalified-rem0063.log",
+    "reports/evidence/G3/MANIFEST.json",
+    "reports/evidence/G3/OCOR-DEV-0031.requalified-rem0063-partition-alignment.json",
+    "reports/evidence/G3/OCOR-DEV-0031.requalified-rem0063-partition-alignment.log",
+    "reports/evidence/G5/MANIFEST.json",
+    "reports/evidence/G5/OCOR-DEV-0050.requalified-rem0063-cycle10.json",
+    "reports/evidence/G5/OCOR-DEV-0050.requalified-rem0063-cycle10.log",
+    "reports/evidence/G5/OCOR-DEV-0050.requalified-rem0063-cycle11.json",
+    "reports/evidence/G5/OCOR-DEV-0050.requalified-rem0063-cycle11.log",
+    "reports/evidence/G5/OCOR-DEV-0050.requalified-rem0063-cycle12.json",
+    "reports/evidence/G5/OCOR-DEV-0050.requalified-rem0063-cycle12.log",
+    "reports/evidence/G5/OCOR-DEV-0050.requalified-rem0063-cycle12c.json",
+    "reports/evidence/G5/OCOR-DEV-0050.requalified-rem0063-cycle12c.log",
+    "reports/evidence/G5/OCOR-DEV-0050.requalified-rem0063-cycle12d-orphan.json",
+    "reports/evidence/G5/OCOR-DEV-0050.requalified-rem0063-cycle12d-orphan.log",
+    "reports/evidence/G5/OCOR-DEV-0050.requalified-rem0063-cycle12d.json",
+    "reports/evidence/G5/OCOR-DEV-0050.requalified-rem0063-cycle12d.log",
+    "reports/evidence/G5/OCOR-DEV-0050.requalified-rem0063-step7.json",
+    "reports/evidence/G5/OCOR-DEV-0050.requalified-rem0063-step7.log",
+    "reports/evidence/G5/OCOR-DEV-0050.requalified-rem0063-step7b.json",
+    "reports/evidence/G5/OCOR-DEV-0050.requalified-rem0063-step7b.log",
+    "reports/evidence/G5/OCOR-DEV-0050.requalified-rem0063.json",
+    "reports/evidence/G5/OCOR-DEV-0050.requalified-rem0063.log",
     "reports/planning/OCOR_PLANNING_VALIDATION_REPORT.md",
     "reports/planning/OCOR_PLAN_RUN_STATE.json",
-    "reports/tests/test_ci_fuseki_archive.py",
-    "scripts/bootstrap_ci_environment.py",
-    "scripts/validate_ocor_development_plan.py",
-    "scripts/verify_external_services.py"
+    "reports/tests/cycle11_library_probe.py",
+    "reports/tests/test_check_execution_commit_inputs.py",
+    "reports/tests/test_fuseki_archive_acquisition.py",
+    "reports/tests/test_kind_teardown_observation.py",
+    "reports/tests/test_local_lane_campaign.py",
+    "reports/tests/test_qualifying_campaign_guard.py",
+    "reports/traceability/OCOR_TEST_REVERSE_TRACEABILITY_INDEX.json",
+    "scripts/check_execution_commit_inputs.py",
+    "scripts/run_local_lane_campaign.py",
+    "scripts/run_qualifying_campaign.py",
+    "scripts/validate_ocor_development_plan.py"
   ],
   "checkpoint_integration": {
     "branch": "governed/state-sync-rem0060-iter9-20261110",
@@ -223,7 +356,7 @@
     ]
   ],
   "context_manifest_sha256": "2ad43a733bb86b64de70ea15b9a34544d510c9ae57afe5958e349de4b21c5b77",
-  "current_task": "OCOR-DEV-REM-0067",
+  "current_task": "OCOR-DEV-REM-0063",
   "cycle11_green": {
     "branch": "governed/ocor-dev-rem-0063-cycle10-campaign",
     "probe_output_sha256": "82a125c20365f2be60ceca9f99a8977211e435f0d3b9a9eae4717b3cfa0144ee",
@@ -1387,10 +1520,12 @@
     }
   },
   "evidence_paths": [],
-  "exact_next_action": "riprendere OCOR-DEV-REM-0067 dopo la revisione preventiva OCOR-DEV-REM-0067-264fbdef302d-pre. Leggere l\u2019esito, disporre gli eventuali finding, eseguire il gate sull\u2019HEAD finale e verificare la quota Docker Hub prima della campagna a quattro corsie. Se viene decisa OCOR-DEV-REM-0063-0031-EVIDENCE-DEPOSIT, rivalutare la precedenza di REM-0063 al confine dell\u2019unit\u00e0.",
-  "execution_commit": null,
+  "exact_next_action": "riprendere OCOR-DEV-REM-0063 dopo la revisione preventiva OCOR-DEV-REM-0063-957da43ff582-pre. Disporre i finding sullo stesso branch. Controllare il merge con origin/main e rieseguire i passi rapidi applicabili all\u2019HEAD finale. Pubblicare in fast-forward sulla PR #722 e osservare la nuova CI prima della richiesta di verifica indipendente a Claude Code (Anthropic), claude-opus-5-5, effort max.",
+  "execution_commit": "b11b5ad919bc9432ac9d50808867c0097338655f",
   "full_campaign": {
-    "status": "NOT_EXECUTED"
+    "execution": "GITHUB_ACTIONS",
+    "head_sha": "9c08cda6df48850fba88d7117660cf4e63c8a514",
+    "status": "FAIL"
   },
   "fuseki_preamble_recheck_20261121": {
     "checked_request": "FUSEKI-REBUILD-IDENTITY-20261121",
@@ -1720,7 +1855,48 @@
     "result": "TAG_OK",
     "section_present": true
   },
-  "head_sha": "264fbdef302dfbbba0919f43ca84ae259b26fe09",
+  "gateway_coverage_contract": {
+    "diagnosis": {
+      "assurance_pin_sha256": "0d53553b93bcbe0e615d8519960dbbf6402b79edc4bb07b75d41a43d0cd6696c",
+      "assurance_pin_status": "SEALED_HISTORICAL",
+      "baseline_green_log_sha256": "a86c44bfd3865d26544b46c05a6478cedec250a0a1879d20192fed229d5a343c",
+      "candidate_failure_log_sha256": "a9f15624d78d0e21920eddd0fbdb93d2741e20b5235c53107000c384e10466b9",
+      "credit_inventory_sha256": "389368d21e6c3e590a636e8063df2c7dce5c84cf34fc511c280ed25727a47675",
+      "current_evidence_pins": 0,
+      "false_credit_diagnostic_sha256": "915fa4d88b91941ba9cfb95678a147fcf6eaba3334b95c8fd368d63f1f5dc148",
+      "newly_uncovered_codes": [
+        "STALE_CONTEXT",
+        "CAPABILITY_DEFERRED"
+      ],
+      "status": "GATEWAY_ATTRIBUTION_AWAITING_NORMATIVE_DISPOSITION"
+    },
+    "evidence": {
+      "branch": "governed/decision-request-rem0063-gateway-coverage-contract",
+      "commit": "33ef9809a55da3c17eede506542ce6b538784960",
+      "path": "reports/development/decision_requests/OCOR-DEV-REM-0063-GATEWAY-COVERAGE-CONTRACT.md",
+      "sha256": "40c5c8dca22aa241ec88f3d738d5237804c3ad6b772c19ecc7d61cb5f49a40d9"
+    },
+    "pr": 950
+  },
+  "gateway_coverage_contract_disposition": {
+    "branch": "governed/decision-request-rem0063-gateway-coverage-contract",
+    "commit": "c6ba9e7d74fcd7db339b0400992bce37a170e1c7",
+    "note": "decisa per conto del PO, modello claude-opus-5-5, effort max",
+    "option": "2",
+    "path": "reports/development/decision_requests/OCOR-DEV-REM-0063-GATEWAY-COVERAGE-CONTRACT.md",
+    "pr": 950,
+    "sha256": "2c22768997b036912def217946ef7fd25205c2c00b618c2b2fe42af3131cf5bd"
+  },
+  "gateway_reason_code_credit": {
+    "branch": "governed/decision-request-rem0063-gateway-reason-code-credit",
+    "commit": "25327d74dc02b39901a4005034f741859f2ec54e",
+    "note": "decisa per conto del PO, modello claude-opus-5-5, effort max",
+    "option": "1",
+    "path": "reports/development/decision_requests/OCOR-DEV-REM-0063-GATEWAY-REASON-CODE-CREDIT.md",
+    "pr": 946,
+    "sha256": "4400af18fca72e579d2041b79ae1ba550264a2bbf9187263c1719826c21c1b55"
+  },
+  "head_sha": "957da43ff582cd454b4e35f96df019fdde13fb6a",
   "head_sha_role": "LOCAL_PREVENTIVE_REVIEW_CHECKPOINT",
   "historical_assumptions_before_rem0066_ammissione_scan_20261205": [
     "La fase A resta valida: contratto e matrice al commit 66c14f60e440f287a88c5e01a0ab30259e303a26, checkpoint 76ba26712f10267c29664eadb58c9aaf959e161a.",
@@ -2009,6 +2185,7 @@
   "historical_base_sha_before_terminal_blocked_confirm_20261206": "8f757975c8e01bad76f3e3246dc0003fa5fcbbf0",
   "historical_baseline_commit_before_continuita_recheck_20261204": "fae219d63a09109a7e8b2639cdc0c274487de34b",
   "historical_baseline_commit_before_evidence_inputs_a1_seal": "f55ce3377a091ddf621ae475ae1116cfa1d7157e",
+  "historical_baseline_commit_before_rem0063_0031_deposit_20261211": "de2eeb635ec20798b7bc86151bbeba87d86d7150",
   "historical_baseline_commit_before_rem0063_ci_argv_launcher_merged": "ea2f7c245a668cbde99f296e1d3f3fa9d56e0bfe",
   "historical_baseline_commit_before_rem0063_ci_argv_launcher_published": "2f48acb0ef9b73b5d93b57cd674ace19d1bd5d3a",
   "historical_baseline_commit_before_rem0063_ci_part_wall": "da0a85ed13f592eb0c3e6f55d74a56bfacc57e26",
@@ -7544,6 +7721,15 @@
   "historical_po_decisions_pending_before_terminal_blocked_recheck_20261124": [
     "OCOR-DEV-REM-0069-NO-GO"
   ],
+  "historical_pre_campaign_review_before_gateway_repair_20261211": {
+    "blocking_findings": 0,
+    "head_sha": "9c08cda6df48850fba88d7117660cf4e63c8a514",
+    "outcome_sha256": "e70d3c5ffd18c9d31963938a40301c20a799f0d206802fc17c9342dc4a2cb18e",
+    "reason": "nessun revisore disponibile: n\u00e9 di fornitore diverso dagli implementatori (codex (openai),grok (xai)) e dal verifier previsto (claude), n\u00e9 di riserva (Cursor con cursor-grok-4.6-xhigh)",
+    "request_id": "OCOR-DEV-REM-0063-9c08cda6df48-pre",
+    "reviewer": null,
+    "status": "SKIPPED"
+  },
   "historical_pre_campaign_review_before_rem0068_ciclo1_prereview_request": "BLOCKING_FINDINGS_SINGLE_CORRECTION_IMPLEMENTED",
   "historical_pre_campaign_review_before_rem0068_ciclo1_verification_request": "BLOCKING_FINDINGS_OCOR-DEV-REM-0068-8671263facba-pre",
   "historical_pre_campaign_review_before_rem0068_ciclo2_prereview_request": "BLOCKING_FINDINGS_DISPOSED_OCOR-DEV-REM-0068-8671263facba-pre",
@@ -15344,30 +15530,57 @@
   "historical_worktree_before_rem0069_registration_option1": ".ocor/worktrees/state-sync-rem0069-redesign-nogo-option1-20261125",
   "historical_worktree_before_terminal_blocked_confirm_20261204": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-rem0066-plan-allowlist-shelved-20261204",
   "historical_worktree_before_terminal_blocked_confirm_20261206": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-rem0066-c1-scan-projection-shelved-20261206",
-  "implementation_worktree": ".ocor/worktrees/rem-0067-fuseki-ci-label",
+  "implementation_worktree": ".ocor/worktrees/rem0063-ci-part-wall-a1",
   "implementers": [
     {
       "agent": "Grok Build",
+      "effort": "not stated for this entry",
       "model": "grok-4.7",
-      "provider": "xAI",
-      "scope": "Original design contract."
+      "provider": "xAI"
+    },
+    {
+      "agent": "Codex CLI",
+      "effort": "max",
+      "model": "deepseek-flash",
+      "provider": "DeepSeek"
+    },
+    {
+      "agent": "Codex CLI",
+      "effort": "max",
+      "model": "deepseek-v4-pro",
+      "provider": "DeepSeek"
     },
     {
       "agent": "Codex",
+      "effort": "max",
+      "model": "gpt-6.1-sol",
+      "provider": "OpenAI"
+    },
+    {
+      "agent": "Codex",
+      "effort": "ultra",
+      "model": "gpt-6.2-astra",
+      "provider": "OpenAI"
+    },
+    {
+      "agent": "Codex CLI",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
       "model": "NOT_EXPOSED_BY_RUNTIME",
       "provider": "OpenAI",
-      "scope": "RED/GREEN, measured regressions and pre-campaign checkpoint."
+      "scope": "RED/GREEN del credito del Named Query Gateway e regressione su backend reali"
     }
   ],
   "implementers_this_iteration": [
     {
-      "agent": "Codex",
+      "agent": "Codex CLI",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
       "model": "NOT_EXPOSED_BY_RUNTIME",
       "provider": "OpenAI",
-      "scope": "RED/GREEN, measured regressions and pre-campaign checkpoint."
+      "scope": "RED/GREEN del credito del Named Query Gateway e regressione su backend reali"
     }
   ],
   "independent_verification": {
+    "reason": "CI assertion failure on the exact candidate",
     "status": "NOT_EXECUTED"
   },
   "inotify_campaign": {
@@ -15967,9 +16180,350 @@
       "status": "PASS"
     }
   ],
-  "next_action": "riprendere OCOR-DEV-REM-0067 dopo la revisione preventiva OCOR-DEV-REM-0067-264fbdef302d-pre. Leggere l\u2019esito, disporre gli eventuali finding, eseguire il gate sull\u2019HEAD finale e verificare la quota Docker Hub prima della campagna a quattro corsie. Se viene decisa OCOR-DEV-REM-0063-0031-EVIDENCE-DEPOSIT, rivalutare la precedenza di REM-0063 al confine dell\u2019unit\u00e0.",
-  "next_executable_action": "Rileggere la disposition di OCOR-DEV-REM-0063-0031-EVIDENCE-DEPOSIT. Con una decisione, riprendere REM-0063 da b11b5ad919bc9432ac9d50808867c0097338655f in .ocor/worktrees/rem0063-ci-part-wall-a1: verificare gli ingressi misurati sul risultato con origin/main, depositare una sola riqualifica 0031 nella forma adottata, poi eseguire gate e revisione preventiva prima di pubblicare la PR #722. Finch\u00e9 la richiesta \u00e8 aperta, riprendere REM-0067 da d7479fa7a222a71b39abf76897fc02fac2a16dd5 in .ocor/worktrees/rem-0067-fuseki-ci-label con record RCCAD, autocontrollo e gate pre-campagna.",
+  "next_action": "riprendere OCOR-DEV-REM-0063 dopo la revisione preventiva OCOR-DEV-REM-0063-957da43ff582-pre. Disporre i finding sullo stesso branch. Controllare il merge con origin/main e rieseguire i passi rapidi applicabili all\u2019HEAD finale. Pubblicare in fast-forward sulla PR #722 e osservare la nuova CI prima della richiesta di verifica indipendente a Claude Code (Anthropic), claude-opus-5-5, effort max.",
+  "next_executable_action": "riprendere OCOR-DEV-REM-0063 dopo la revisione preventiva OCOR-DEV-REM-0063-957da43ff582-pre. Disporre i finding sullo stesso branch. Controllare il merge con origin/main e rieseguire i passi rapidi applicabili all\u2019HEAD finale. Pubblicare in fast-forward sulla PR #722 e osservare la nuova CI prima della richiesta di verifica indipendente a Claude Code (Anthropic), claude-opus-5-5, effort max.",
   "next_task": "OCOR-DEV-REM-0063",
+  "partition_timeout_checkpoint": {
+    "adopted_option": "2",
+    "base_sha": "9c08cda6df48850fba88d7117660cf4e63c8a514",
+    "blocked_by": [],
+    "branch": "governed/ocor-dev-rem-0063-ci-part-wall",
+    "candidate_pre_campaign_gate": "NOT_EXECUTED",
+    "changed_paths": [
+      "ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_part_3.py",
+      "ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_part_4.py",
+      "ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_part_5.py",
+      "ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_part_6.py",
+      "ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_part_7.py",
+      "ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_part_8.py",
+      "ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_partition_budget.py",
+      "reports/planning/OCOR_PLAN_RUN_STATE.json",
+      "reports/traceability/OCOR_TEST_REVERSE_TRACEABILITY_INDEX.json",
+      "scripts/validate_ocor_development_plan.py"
+    ],
+    "collection": {
+      "base": "9c08cda6df48850fba88d7117660cf4e63c8a514",
+      "baseline_cases": 60165,
+      "current_cases": 60166,
+      "exact_collected_union": true,
+      "moved_function_asts": 5,
+      "new_module_groups": {
+        "4": {
+          "cases": 1152,
+          "field": "inputSchema",
+          "parity": 0,
+          "sha256": "9b420415641d6248a19bb7fa6e2a80bdcac5d09b9f3feff2d2632d5a53ed66c5"
+        },
+        "5": {
+          "cases": 1152,
+          "field": "outputSchema",
+          "parity": 0,
+          "sha256": "b1df8426fd67e35bc1a41ab4eba95d8459c9c330f31c99be15cb19d6a8ea07d5"
+        },
+        "7": {
+          "cases": 1152,
+          "field": "inputSchema",
+          "parity": 1,
+          "sha256": "7d2cd3512bfe3f8a937e5d636362103d6f304901c086610d53decdd4f3f3db3d"
+        },
+        "8": {
+          "cases": 1152,
+          "field": "outputSchema",
+          "parity": 1,
+          "sha256": "ea0c7a5befa5eb3dbe5c248f4522b2e9fab46de1c50ca4c3514bc07ecf8240cd"
+        }
+      },
+      "normalised_case_sha256": "cb204c256a66a322f06166d0a143bb5fdb54b73c5a50ba9853dff53609758e7b",
+      "parts": [
+        {
+          "closure_cases": 0,
+          "nodes": 1,
+          "part": 1,
+          "units": 1,
+          "weight": 1200
+        },
+        {
+          "closure_cases": 0,
+          "nodes": 18000,
+          "part": 2,
+          "units": 1,
+          "weight": 1800.0
+        },
+        {
+          "closure_cases": 0,
+          "nodes": 18000,
+          "part": 3,
+          "units": 1,
+          "weight": 1800.0
+        },
+        {
+          "closure_cases": 0,
+          "nodes": 9781,
+          "part": 4,
+          "units": 111,
+          "weight": 1161.0
+        },
+        {
+          "closure_cases": 0,
+          "nodes": 6236,
+          "part": 5,
+          "units": 136,
+          "weight": 1160.9
+        },
+        {
+          "closure_cases": 2304,
+          "nodes": 3716,
+          "part": 6,
+          "units": 137,
+          "weight": 1160.9
+        },
+        {
+          "closure_cases": 2304,
+          "nodes": 4432,
+          "part": 7,
+          "units": 137,
+          "weight": 1160.9
+        }
+      ],
+      "unchanged_function_asts": 221
+    },
+    "collection_proof_sha256": "bf8167f522441e6f3ba82814d2aa7ce1a6af0c0685c0be739a0512fc1d33cac7",
+    "decision": "OCOR-DEV-REM-0063-SINGLE-MODULE-TIMEOUT (2026-12-11)",
+    "follow_up_decision": "OCOR-DEV-REM-0063-GATEWAY-COVERAGE-CONTRACT (2026-12-11)",
+    "head_sha": "3594017431013d2eb1207510832867b689410e45",
+    "implementer": {
+      "agent": "Codex CLI",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "model": "NOT_EXPOSED_BY_RUNTIME",
+      "provider": "OpenAI",
+      "scope": "RED/GREEN, partition collection equivalence and local handoff for the CI timeout repair."
+    },
+    "independent_verification": "NOT_EXECUTED",
+    "local_hashes": {
+      "0031-commit-inputs.json": "a3491c0d91dcd15f05dfa0fc1ff187cd53ced7ace8a696b16fceb348fbe46295",
+      "current-heads.json": "32e210f53f975f9611cd6753690ed6bf0adc8d23ed6fba1bd44b0aec6415bef7",
+      "drift.json": "f0541edc8c83d910c7103900da6b11db811444bdf4001d3e7f3e2587976ddbb2",
+      "green-budget.log": "19ee133beddab7ebdf1bf660022997f6d8db582efd4fa91e11dc0b70f44eeb28",
+      "language.json": "ca6cb78dcbe21415365ecd6578a2eb0bf3d22bdcd7ddbae94e31fe19f67cd29d",
+      "main-merge-diff.tsv": "08faf3b495348f666fdf87c2be58a0250cf0a1eaa1b275b0d707f76ceee7f27e",
+      "plan-1.log": "62660875554260de8deacf5e82edfe1c57a192fb189db6fca976672734042e90",
+      "plan-2.log": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
+      "plan-3.log": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
+      "rccad.json": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
+      "reverse-traceability.json": "af30dbb86dd657ac9d2a25fba2832a50cfa4de9f2bd3b5cc005422bdbd9a83ca",
+      "ruff.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "scope.json": "5096c3178e45bae34c0eec23ceac5def3346a752a820aa67113f71790349fbe2"
+    },
+    "local_status": "GREEN",
+    "module_junit_union": {
+      "cases": 13824,
+      "errors": 0,
+      "exact_union": true,
+      "failed": 0,
+      "results": [
+        {
+          "cases": 1152,
+          "junit_sha256": "a8f4bc4871cccaa5657c47abf376cc0d1812d7bf9ad307f7db2f5f101b8ccec5",
+          "log_sha256": "b9f0e85c4a0cf409c5d64aed7ed19b8ce9ffc2f924ac53900d12d9d45fc0e570",
+          "module": 4,
+          "seconds": 195.486
+        },
+        {
+          "cases": 1152,
+          "junit_sha256": "421ea229f4579b34e7bf37c16b40a649ba810c59f90642b941374663467f9451",
+          "log_sha256": "21fe01e8f7b8be22e44f520a4ec08ca022a171f193f6627dad403953f56f4348",
+          "module": 5,
+          "seconds": 196.527
+        },
+        {
+          "cases": 9216,
+          "junit_sha256": "eec0d91749705d54c2fdacdd4269d5445eb2a02b9807af3e8936a94d7a0cf8a7",
+          "log_sha256": "cfc8208722fc1c24d6600ae2bd22ad60fbea5e4024f639dcbf3bcab0bca28cdd",
+          "module": 6,
+          "seconds": 83.079
+        },
+        {
+          "cases": 1152,
+          "junit_sha256": "ed4da4156247d3beded17d3ae506fee756f22820fe5e91708a92cfcf55d7c67a",
+          "log_sha256": "f52065249fafe7b699ae3c22e75709224fcaaa989dcf885a4f2cb6c5e1998ea7",
+          "module": 7,
+          "seconds": 199.488
+        },
+        {
+          "cases": 1152,
+          "junit_sha256": "555c0815a5be4bb60d87791b06e58d99327ddf1575691d4432abd2958e61e549",
+          "log_sha256": "eb3f6bcb503d1c8f7c120f3b6133395ab69d009c97a91062faffd4082a893f73",
+          "module": 8,
+          "seconds": 205.869
+        }
+      ],
+      "skipped": 0,
+      "status": "PASS"
+    },
+    "module_junit_union_sha256": "844741a312ada1f12dc3ac08f2111671d836b164cf291e6a93a7abf9dbc4536a",
+    "pin_inventory": {
+      "candidate": "9c08cda6df48850fba88d7117660cf4e63c8a514",
+      "main": "5e700e31015d1defcfdd2240b2f93b4a08ecf4a9",
+      "paths": [
+        "ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_part_3.py",
+        "ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_partition_budget.py",
+        "reports/planning/OCOR_PLANNING_VALIDATION_REPORT.md",
+        "reports/planning/OCOR_PLAN_RUN_STATE.json",
+        "reports/traceability/OCOR_TEST_REVERSE_TRACEABILITY_INDEX.json",
+        "scripts/validate_ocor_development_plan.py"
+      ],
+      "pins": [
+        {
+          "completed": false,
+          "evidence": "reports/evidence/G2/OCOR-DEV-REM-0018.requalified-rem0063-ci-argv.json",
+          "identity": "OCOR-DEV-REM-0018-requalified-rem0063-ci-argv-45c0a6b11a80",
+          "inputs": {
+            "scripts/validate_ocor_development_plan.py": "1e9ae1aa23c1874f81ade2597e16082de72ac0c03b19b5032d2634f9d8ab3d0d"
+          },
+          "task": "OCOR-DEV-REM-0018"
+        },
+        {
+          "completed": false,
+          "evidence": "reports/evidence/G2/OCOR-DEV-REM-0022.requalified-fuseki-20261121.json",
+          "identity": "OCOR-DEV-REM-0022-requalified-fuseki-20261121-dd0467f18816",
+          "inputs": {
+            "scripts/validate_ocor_development_plan.py": "c284752fc081be0a9e7ee63da42460aa3e54fd79a562c32ab8bc98d329123827"
+          },
+          "task": "OCOR-DEV-REM-0022"
+        },
+        {
+          "completed": false,
+          "evidence": "reports/evidence/G2/OCOR-DEV-REM-0037.requalified-rem0063-cycle12d.json",
+          "identity": "OCOR-DEV-REM-0037-requalified-rem0063-cycle12d-049a64961b80",
+          "inputs": {
+            "reports/planning/OCOR_PLAN_RUN_STATE.json": "a9b523fa50b7cce5dc3f9d476a81fe4aa08d0f3cfd3d3b5d7531256641c25c78",
+            "scripts/validate_ocor_development_plan.py": "9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806"
+          },
+          "task": "OCOR-DEV-REM-0037"
+        },
+        {
+          "completed": false,
+          "evidence": "reports/evidence/G2/OCOR-DEV-REM-0038.requalified-rem0063-ci-argv.json",
+          "identity": "OCOR-DEV-REM-0038-requalified-rem0063-ci-argv-45c0a6b11a80",
+          "inputs": {
+            "scripts/validate_ocor_development_plan.py": "1e9ae1aa23c1874f81ade2597e16082de72ac0c03b19b5032d2634f9d8ab3d0d"
+          },
+          "task": "OCOR-DEV-REM-0038"
+        },
+        {
+          "completed": false,
+          "evidence": "reports/evidence/G2/OCOR-DEV-REM-0047.requalified-rem0063-cycle12d.json",
+          "identity": "OCOR-DEV-REM-0047-requalified-rem0063-cycle12d-049a64961b80",
+          "inputs": {
+            "reports/planning/OCOR_PLAN_RUN_STATE.json": "a9b523fa50b7cce5dc3f9d476a81fe4aa08d0f3cfd3d3b5d7531256641c25c78",
+            "reports/traceability/OCOR_TEST_REVERSE_TRACEABILITY_INDEX.json": "efaedb5495e35bf5e292f3c10c4b0acdcd05314d46519778b77820472f396b3e",
+            "scripts/validate_ocor_development_plan.py": "9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806"
+          },
+          "task": "OCOR-DEV-REM-0047"
+        },
+        {
+          "completed": false,
+          "evidence": "reports/evidence/G2/OCOR-DEV-REM-0056.requalified-rem0063-cycle12d.json",
+          "identity": "OCOR-DEV-REM-0056-requalified-rem0063-cycle12d-049a64961b80",
+          "inputs": {
+            "reports/planning/OCOR_PLAN_RUN_STATE.json": "a9b523fa50b7cce5dc3f9d476a81fe4aa08d0f3cfd3d3b5d7531256641c25c78",
+            "scripts/validate_ocor_development_plan.py": "9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806"
+          },
+          "task": "OCOR-DEV-REM-0056"
+        },
+        {
+          "completed": false,
+          "evidence": "reports/evidence/G2/OCOR-DEV-REM-0062.requalified-rem0063-cycle12d.json",
+          "identity": "OCOR-DEV-REM-0062-requalified-rem0063-cycle12d-049a64961b80",
+          "inputs": {
+            "scripts/validate_ocor_development_plan.py": "9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806"
+          },
+          "task": "OCOR-DEV-REM-0062"
+        },
+        {
+          "completed": false,
+          "evidence": "reports/evidence/G2/OCOR-DEV-REM-0064.requalified-rem0063-cycle12d.json",
+          "identity": "OCOR-DEV-REM-0064-requalified-rem0063-cycle12d-049a64961b80",
+          "inputs": {
+            "reports/planning/OCOR_PLAN_RUN_STATE.json": "a9b523fa50b7cce5dc3f9d476a81fe4aa08d0f3cfd3d3b5d7531256641c25c78",
+            "scripts/validate_ocor_development_plan.py": "9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806"
+          },
+          "task": "OCOR-DEV-REM-0064"
+        },
+        {
+          "completed": false,
+          "evidence": "reports/evidence/G4/OCOR-DEV-REM-0053.requalified-rem0054.json",
+          "identity": "OCOR-DEV-REM-0053-requalified-rem0054-ff0508c04e5c",
+          "inputs": {
+            "reports/planning/OCOR_PLAN_RUN_STATE.json": "2cbe44c0bde095c486c1ab24c1e2e21e065744cf084bf9c510b116d89c7f2952",
+            "reports/traceability/OCOR_TEST_REVERSE_TRACEABILITY_INDEX.json": "090e2613f9d1cce73c7a6989fcbe4f0c4e459a5e9b5781bbb2ed7f14a1a0873c",
+            "scripts/validate_ocor_development_plan.py": "62661c88b7c864748d0ec8a31b9128dd8b6bb1a5ee7da34259966abdca1e6bf1"
+          },
+          "task": "OCOR-DEV-REM-0053"
+        },
+        {
+          "completed": false,
+          "evidence": "reports/evidence/G5/OCOR-DEV-REM-0023.requalified-rem0063-ci-argv.json",
+          "identity": "OCOR-DEV-REM-0023-requalified-rem0063-ci-argv-45c0a6b11a80",
+          "inputs": {
+            "scripts/validate_ocor_development_plan.py": "1e9ae1aa23c1874f81ade2597e16082de72ac0c03b19b5032d2634f9d8ab3d0d"
+          },
+          "task": "OCOR-DEV-REM-0023"
+        },
+        {
+          "completed": false,
+          "evidence": "reports/evidence/G5/OCOR-DEV-REM-0036.requalified-rem0059.json",
+          "identity": "OCOR-DEV-REM-0036-requalified-rem0059-636975eaacd7",
+          "inputs": {
+            "scripts/validate_ocor_development_plan.py": "7bcb652ccbed7d5154d3231b386725dbb31bfe199c5a9ac053977e6828ce196b"
+          },
+          "task": "OCOR-DEV-REM-0036"
+        }
+      ]
+    },
+    "pin_inventory_sha256": "6cc647babf5c3eb152c6dec95f54b125090dc952e93a3376484aceab442d0517",
+    "qualifying_ci": "NOT_EXECUTED",
+    "recorded_at": "2026-12-11T05:59:09Z",
+    "red_assertion": "assert 4608 <= 2304",
+    "red_commit": "e99e9ccb0ec911c04840bde90a6a435100e8c6c5",
+    "red_exit": 1,
+    "red_fingerprint_sha256": "60febdabc0c8ce5837ccc93123f5751d76d788be6c40152c6c02044caf7c6b90",
+    "remote_branch": "governed/ocor-dev-rem-0063-cycle10-campaign",
+    "remote_candidate_head": "9c08cda6df48850fba88d7117660cf4e63c8a514",
+    "remote_pr": 722,
+    "workflow_partitions": [
+      {
+        "job": "rccad",
+        "max_multi_unit_part_seconds": 1161.0,
+        "max_part_seconds": 1800.0,
+        "parts": 7
+      },
+      {
+        "job": "delivery-activation",
+        "max_multi_unit_part_seconds": 1161.0,
+        "max_part_seconds": 1800.0,
+        "parts": 7
+      },
+      {
+        "job": "validation-closure",
+        "max_multi_unit_part_seconds": 1161.0,
+        "max_part_seconds": 1800.0,
+        "parts": 7
+      },
+      {
+        "job": "conditional-infrastructure-0049",
+        "max_multi_unit_part_seconds": 1161.0,
+        "max_part_seconds": 1800.0,
+        "parts": 7
+      }
+    ],
+    "workflow_partitions_sha256": "65b8e15a41331b61c7513641b776c6dd9a15f3963345835066db1c89a61f4ceb",
+    "worktree": ".ocor/worktrees/rem0063-ci-part-wall-a1"
+  },
+  "pending_repairs": [
+    "OCOR-DEV-REM-0063-SINGLE-MODULE-TIMEOUT",
+    "OCOR-DEV-REM-0063-GATEWAY-COVERAGE-CONTRACT"
+  ],
   "percorso_g6_registration_20261210": {
     "baseline_commit": "f1a984adba55a05abcf8733ef123518e679b6d3d",
     "blocker_registry_comparison": {
@@ -16083,19 +16637,12 @@
     "task": "PERCORSO-G6-REGISTRAZIONE-GOVERNATA",
     "worktree": ".ocor/worktrees/percorso-g6-registration-20261210"
   },
-  "phase": "PREVENTIVE_REVIEW_REQUEST_READY",
+  "phase": "REM0063_GATEWAY_REPAIR_PREVENTIVE_REVIEW_REQUEST_READY",
   "po_decisions_pending": [],
   "pre_campaign_review": {
-    "findings_by_severity": {
-      "advisory": 0,
-      "blocking": 0
-    },
-    "head_sha": "12ef03ec37ae677d7c0f5469f2f170f15056847d",
-    "outcome_file_sha256": "d77ed22234efb95ce5d669f88124c1f59ba78399471e46724ff80fb908920bb3",
-    "request_id": "OCOR-DEV-REM-0060-12ef03ec37ae-pre",
-    "reviewer": null,
-    "scope": "Consultative review of repair cycle 1. The loop recorded that no admissible reviewer or reserve was available.",
-    "verdict": "SKIPPED"
+    "head_sha": "957da43ff582cd454b4e35f96df019fdde13fb6a",
+    "request_id": "OCOR-DEV-REM-0063-957da43ff582-pre",
+    "status": "REQUEST_READY"
   },
   "preamble_observation": {
     "checked_request": "AGENTIC-RISK-MAP-PARTIAL-GAPS",
@@ -16183,7 +16730,7 @@
     "result": "SECTION_PRESENT",
     "sections": 232
   },
-  "prereview_request_id": "OCOR-DEV-REM-0067-264fbdef302d-pre",
+  "prereview_request_id": "OCOR-DEV-REM-0063-957da43ff582-pre",
   "previous_checkpoint_for_unit_a": {
     "commit": "e12e10551f19be1d0de30d23b3c39ecbaede9ab4",
     "path": "reports/development/MODEL_HANDOFF.json"
@@ -16388,6 +16935,255 @@
     "commit": "574af3c8f603a1c6232ff10adbe9d9664890e94c",
     "path": "reports/development/MODEL_HANDOFF.json"
   },
+  "prior_changed_paths_before_timeout_split_20261211": [
+    "reports/assurance/OCOR-DEV-REM-0067-RCCAD/OCOR-DEV-REM-0067.json",
+    "reports/assurance/OCOR-DEV-REM-0067-RCCAD/README.md",
+    "reports/assurance/OCOR-DEV-REM-0067-RCCAD/artefacts/09baf676a80999b012299a9bec4510b1836984474d493b826d709b27e5f3fe8d.log",
+    "reports/assurance/OCOR-DEV-REM-0067-RCCAD/artefacts/23400e8e1c1011802c12cdc8131eb33e9e9adb68cfe3cbab4c4d2a2434df5e45.log",
+    "reports/assurance/OCOR-DEV-REM-0067-RCCAD/artefacts/a6e373ee40eda1def980b9459050c0a649806c80f1300558f51551c897d2e640.log",
+    "reports/assurance/OCOR-DEV-REM-0067-RCCAD/artefacts/ad3493e541f771a36f2f71894d50922220ea8f2b2f25c56875d4874daa4f5cf0.log",
+    "reports/assurance/OCOR-DEV-REM-0067-RCCAD/artefacts/b822061d1223d94941c9d09b5c68c87d4dba9120945da7973a506e256623f890.log",
+    "reports/evidence/G2/MANIFEST.json",
+    "reports/evidence/G2/OCOR-DEV-0073.requalified-rem0067.json",
+    "reports/evidence/G2/OCOR-DEV-0073.requalified-rem0067.log",
+    "reports/evidence/G2/OCOR-DEV-0073.requalified-rem0067.trace",
+    "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0067.json",
+    "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0067.log",
+    "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0067.trace",
+    "reports/evidence/G2/OCOR-DEV-0079.requalified-rem0067.json",
+    "reports/evidence/G2/OCOR-DEV-0079.requalified-rem0067.log",
+    "reports/evidence/G2/OCOR-DEV-0079.requalified-rem0067.trace",
+    "reports/planning/OCOR_PLANNING_VALIDATION_REPORT.md",
+    "reports/planning/OCOR_PLAN_RUN_STATE.json",
+    "reports/tests/test_ci_fuseki_archive.py",
+    "scripts/bootstrap_ci_environment.py",
+    "scripts/validate_ocor_development_plan.py",
+    "scripts/verify_external_services.py"
+  ],
+  "prior_local_gate_results_before_timeout_split_20261211": [
+    {
+      "command": [
+        "sha256sum",
+        "-c",
+        "inputs/normative/SHA256SUMS"
+      ],
+      "commit": null,
+      "exit_code": 0,
+      "raw_sha256": "0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34",
+      "seconds": 0.004,
+      "status": "PASS"
+    },
+    {
+      "command": [
+        "ocor-runtime/.venv/bin/python",
+        "scripts/verify.py",
+        "--json"
+      ],
+      "commit": null,
+      "exit_code": 0,
+      "raw_sha256": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413",
+      "seconds": 0.515,
+      "status": "PASS"
+    },
+    {
+      "command": [
+        "ocor-runtime/.venv/bin/python",
+        "scripts/validate_evidence_input_drift.py"
+      ],
+      "commit": null,
+      "exit_code": 0,
+      "raw_sha256": "7fc6dc3febfcae6475ecf71201fed6e92edcba6083d458d6aacdc1a1bd370b3e",
+      "seconds": 0.165,
+      "status": "PASS"
+    },
+    {
+      "command": [
+        "ocor-runtime/.venv/bin/python",
+        "scripts/validate_language_policy.py"
+      ],
+      "commit": null,
+      "exit_code": 0,
+      "raw_sha256": "ca6cb78dcbe21415365ecd6578a2eb0bf3d22bdcd7ddbae94e31fe19f67cd29d",
+      "seconds": 0.032,
+      "status": "PASS"
+    },
+    {
+      "command": [
+        "ruff",
+        "check",
+        "."
+      ],
+      "commit": null,
+      "exit_code": 0,
+      "raw_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "seconds": 0.065,
+      "status": "PASS"
+    },
+    {
+      "command": [
+        "ocor-runtime/.venv/bin/python",
+        "scripts/validate_ocor_development_plan.py",
+        "--authorized-extension",
+        "--base-ref",
+        "origin/main"
+      ],
+      "commit": null,
+      "exit_code": 0,
+      "raw_sha256": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
+      "seconds": 0.114,
+      "status": "PASS"
+    },
+    {
+      "command": [
+        "ocor-runtime/.venv/bin/python",
+        "scripts/validate_rccad.py",
+        "--base-ref",
+        "origin/main"
+      ],
+      "commit": null,
+      "exit_code": 0,
+      "raw_sha256": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
+      "seconds": 1.016,
+      "status": "PASS"
+    },
+    {
+      "command": [
+        "ocor-runtime/.venv/bin/python",
+        "scripts/validate_runtime_evidence.py",
+        "--task",
+        "OCOR-DEV-0005",
+        "--non-skipped",
+        "--manifest",
+        "reports/evidence/G0/MANIFEST.json"
+      ],
+      "commit": null,
+      "exit_code": 0,
+      "raw_sha256": "47aeb48f50f25f9c6088c580998f0d19d85521a72a5fb9ddd37c7780d7dbbcb2",
+      "seconds": 0.033,
+      "status": "PASS"
+    },
+    {
+      "command": [
+        "ocor-runtime/.venv/bin/python",
+        "scripts/validate_runtime_evidence.py",
+        "--task",
+        "OCOR-DEV-0049",
+        "--non-skipped",
+        "--manifest",
+        "reports/evidence/G4/MANIFEST.json"
+      ],
+      "commit": null,
+      "exit_code": 0,
+      "raw_sha256": "d06a9f22b0b62d127c29af0cc773886401dee8e350445660ad10950b9a4d6b25",
+      "seconds": 0.032,
+      "status": "PASS"
+    },
+    {
+      "command": [
+        "ocor-runtime/.venv/bin/python",
+        "scripts/validate_runtime_evidence.py",
+        "--task",
+        "OCOR-DEV-0050",
+        "--non-skipped",
+        "--manifest",
+        "reports/evidence/G5/MANIFEST.json"
+      ],
+      "commit": null,
+      "exit_code": 0,
+      "raw_sha256": "dde4a43ea3edc587884118bb0e7be21cb3e9b72048bb67d246cddb5fd8d5d4be",
+      "seconds": 0.032,
+      "status": "PASS"
+    },
+    {
+      "command": [
+        "ocor-runtime/.venv/bin/python",
+        "scripts/validate_runtime_evidence.py",
+        "--task",
+        "OCOR-DEV-0072",
+        "--non-skipped",
+        "--manifest",
+        "reports/evidence/G2/MANIFEST.json"
+      ],
+      "commit": null,
+      "exit_code": 0,
+      "raw_sha256": "dc02de336b090d616cc4f87d4b6bb69885d731a292e64c3ed2ea838a0807edb7",
+      "seconds": 0.032,
+      "status": "PASS"
+    },
+    {
+      "command": [
+        "ocor-runtime/.venv/bin/python",
+        "scripts/validate_runtime_evidence.py",
+        "--task",
+        "OCOR-DEV-0082",
+        "--non-skipped",
+        "--manifest",
+        "reports/evidence/G2/MANIFEST.json"
+      ],
+      "commit": null,
+      "exit_code": 0,
+      "raw_sha256": "66ee0274e8d57f72510495dc9c4a71ac1334a886c6fbea7ddd7e135395909b83",
+      "seconds": 0.032,
+      "status": "PASS"
+    },
+    {
+      "command": [
+        "ocor-runtime/.venv/bin/python",
+        "-m",
+        "mypy"
+      ],
+      "commit": null,
+      "exit_code": 0,
+      "raw_sha256": "1d5254de1f5cd2b65e2840c11867898bbc80efbab98f343299c70e0beddce4cc",
+      "seconds": 4.677,
+      "status": "PASS"
+    },
+    {
+      "command": [
+        "ocor-runtime/.venv/bin/python",
+        "scripts/validate_current_evidence_head.py",
+        "--root",
+        "."
+      ],
+      "commit": null,
+      "exit_code": 0,
+      "raw_sha256": "f98ea14038c1062a2f7f8dc9c6d1d53fdc73008f989f0ea6d015e48f1bdfe5e7",
+      "seconds": 1.267,
+      "status": "PASS"
+    },
+    {
+      "command": [
+        "ocor-runtime/.venv/bin/python",
+        "/home/luca/.ocor-codex/rem-0063/cycle13-review-fix-20261120/registry-check.py"
+      ],
+      "commit": null,
+      "exit_code": 0,
+      "raw_sha256": "f3d229cdd52a96576c7499265426477f2ee8fc9c1b26d5fe86bf65aea1c504ca",
+      "seconds": 2.068,
+      "status": "PASS"
+    },
+    {
+      "command": [
+        "ocor-runtime/.venv/bin/python",
+        "scripts/validate_ocor_change_scope.py",
+        "--branch",
+        "governed/state-sync-rem0060-activation-20261210",
+        "--path",
+        "reports/development/EXECUTION_STATE.json",
+        "--path",
+        "reports/development/ITERATION_LOG.md",
+        "--path",
+        "reports/development/MODEL_HANDOFF.json",
+        "--path",
+        "reports/development/TERMINAL_BLOCKED_REPORT.json"
+      ],
+      "commit": null,
+      "exit_code": 0,
+      "raw_sha256": "008238e162643a7731ce850a1bdb9c0ff1dc787fb1a592a4fa1ca7550a503d32",
+      "seconds": 0.032,
+      "status": "PASS"
+    }
+  ],
   "prior_repair0_pre_campaign_review": {
     "assigned_reviewer": {
       "effort": "max",
@@ -16413,6 +17209,16 @@
     },
     "request_id": "OCOR-DEV-REM-0060-4eb3e743c68d-pre",
     "status": "COMPLETED"
+  },
+  "prior_test_results_before_timeout_split_20261211": {
+    "head_sha": "9c08cda6df48850fba88d7117660cf4e63c8a514",
+    "sha256": "0abf703042e162dd5e22cf08bbe7dabc51cbed9255608f6ab02e73335854395e",
+    "status": "PASS",
+    "step_counts": {
+      "FAIL": 0,
+      "NOT_EXECUTED": 7,
+      "PASS": 52
+    }
   },
   "raw_evidence_location": "reports/assurance/OCOR-DEV-REM-0060-RCCAD/OCOR-DEV-REM-0060.json",
   "raw_evidence_location_rem0066_assigned_cycle1": "/home/luca/.ocor-codex/rem-0066-ciclo1",
@@ -16883,6 +17689,72 @@
     "result": "SECTION_ABSENT",
     "worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0060-cycle1-activation-20261210"
   },
+  "rem0063_0031_deposit_checkpoint": {
+    "artefacts": {
+      "log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0063-RCCAD/artefacts/f589d579523aa7f16b9192bf818d9660192042a2bef572792fcd2e0593129ab3.log",
+        "sha256": "f589d579523aa7f16b9192bf818d9660192042a2bef572792fcd2e0593129ab3",
+        "size_bytes": 3689
+      },
+      "trace": {
+        "path": "reports/assurance/OCOR-DEV-REM-0063-RCCAD/artefacts/a6c2781e60fa93d50fa374c521b83be09d376e91b6574d0c4c49f37393f77f3a.trace",
+        "sha256": "a6c2781e60fa93d50fa374c521b83be09d376e91b6574d0c4c49f37393f77f3a",
+        "size_bytes": 11084
+      },
+      "xml": {
+        "path": "reports/assurance/OCOR-DEV-REM-0063-RCCAD/artefacts/536570163e96d0fe0c67607f95af149e7e5490d93299a3d68c5f11a44ac19419.xml",
+        "sha256": "536570163e96d0fe0c67607f95af149e7e5490d93299a3d68c5f11a44ac19419",
+        "size_bytes": 1101
+      }
+    },
+    "base_sha": "5f99e78a2278c7e0c70330d6af2de2e288d7fe81",
+    "branch": "governed/ocor-dev-rem-0063-ci-part-wall",
+    "candidate_publication": "PUBLISHED_FAST_FORWARD",
+    "diagnostics_directory": "/home/luca/.ocor-codex/rem0063-evidence-deposit-20261211",
+    "execution_commit": "b11b5ad919bc9432ac9d50808867c0097338655f",
+    "full_campaign": "NOT_EXECUTED",
+    "head_sha": "9c08cda6df48850fba88d7117660cf4e63c8a514",
+    "implementer": {
+      "agent": "Codex",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "model": "NOT_EXPOSED_BY_RUNTIME",
+      "provider": "OpenAI"
+    },
+    "independent_verification": "NOT_EXECUTED",
+    "local_log_sha256": {
+      "0031-evidence.log": "a1b84e2ee4af165f99a632f2c58b2d2d503a2c843ee2b20459d5267f4e230096",
+      "check-execution.json": "c1787a7a19755a49e0f43ed05ed7dd39950e73fbe878331422752a464da4c146",
+      "current-heads.json": "32e210f53f975f9611cd6753690ed6bf0adc8d23ed6fba1bd44b0aec6415bef7",
+      "deposit-acceptance.json": "0f2a053710309c3af56fc5a6d11b38fa2f84a5d0193d10e42fc8fa72b981b709",
+      "drift.json": "f0541edc8c83d910c7103900da6b11db811444bdf4001d3e7f3e2587976ddbb2",
+      "gates.json": "0abf703042e162dd5e22cf08bbe7dabc51cbed9255608f6ab02e73335854395e",
+      "manifest-selection.json": "7a366686fedf2d042ac164c915df6cc6604cba9c052a776ec3b5efbde2d8e69c",
+      "plan-1.log": "62660875554260de8deacf5e82edfe1c57a192fb189db6fca976672734042e90",
+      "plan-2.log": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
+      "plan-3.log": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba"
+    },
+    "measured_inputs": 104,
+    "next_action": "Rileggere le disposition di OCOR-DEV-REM-0063-GATEWAY-REASON-CODE-CREDIT (PR #946) e OCOR-DEV-REM-0063-SINGLE-MODULE-TIMEOUT (PR #947). Riprendere REM-0063 secondo le decisioni adottate prima di qualificare un altro HEAD. In attesa, riprendere OCOR-DEV-REM-0067 da 264fbdef302dfbbba0919f43ca84ae259b26fe09 in .ocor/worktrees/rem-0067-fuseki-ci-label dopo la revisione preventiva SKIPPED. Applicare i gate del checkpoint e verificare la quota Docker Hub prima della campagna a quattro corsie.",
+    "passing_cases": 5,
+    "pr_722_remote_head": "9c08cda6df48850fba88d7117660cf4e63c8a514",
+    "pre_campaign_gate": {
+      "head_sha": "9c08cda6df48850fba88d7117660cf4e63c8a514",
+      "sha256": "0abf703042e162dd5e22cf08bbe7dabc51cbed9255608f6ab02e73335854395e",
+      "status": "PASS",
+      "step_counts": {
+        "FAIL": 0,
+        "NOT_EXECUTED": 7,
+        "PASS": 52
+      }
+    },
+    "prereview_request_id": "OCOR-DEV-REM-0063-9c08cda6df48-pre",
+    "previous_record_id": "OCOR-DEV-0031-requalified-rem0060-df57e2bc9a4f",
+    "publication_branch": "governed/ocor-dev-rem-0063-cycle10-campaign",
+    "regression_record": "reports/evidence/G3/OCOR-DEV-0031.requalified-rem0063-partition-alignment.json",
+    "regression_record_id": "OCOR-DEV-0031-requalified-rem0063-partition-alignment-b11b5ad919bc",
+    "status": "PUBLISHED_CI_FAILED_AWAITING_NORMATIVE_DECISION",
+    "worktree": ".ocor/worktrees/rem0063-ci-part-wall-a1"
+  },
   "rem0063_0031_input_drift_checkpoint": {
     "base_sha": "e0b2546b0423c63abb725e8aabe7631d432409da",
     "candidate_branch": "governed/ocor-dev-rem-0063-ci-part-wall",
@@ -17076,6 +17948,148 @@
     "sealed": false,
     "verdict": "REQUESTED"
   },
+  "rem0063_gateway_repair_checkpoint": {
+    "artifact_directory": "/home/luca/.ocor-codex/rem0063-gateway-repair-20261211",
+    "artifact_sha256": {
+      "ast-parity-final.json": "d887c1debf619c82314f7a053bce65f7def85c3acc20b0607b31d032df07385d",
+      "live-final/bootstrap.log": "e154bd1086a87b94ce929d6de819c888e13e00f8e8e94c727458e169bab902df",
+      "live-final/environment.log": "fd42d980adda006c42d37d565bcc71c36af2f47d73ce2a50dd196367a1c050ae",
+      "live-final/live-junit.xml": "1099875b48dabc526f5503cbf680431d7c33b83a82799f6d5ee3ad035792972d",
+      "live-final/live-progress.log": "c0d51358c52c9db065efc82206149b3f62630db86e074034f8cb8c59c5b3965e",
+      "live-final/live-pytest.log": "df2b7a6877801bdbf421a9d3725725ef0656680eeb0fedf68873881a5cabc058",
+      "live-final/teardown.log": "ad016c68db4b29d6fcb3b5ed48d61165937639f5a25ceaa6a6c05bdcc295fb3a",
+      "live-pinned/live-pytest.log": "5023e19e4af7dc02b774312ae6fffce1bf94e846b2f8a3ce62dbf6093c7863e6",
+      "merge-tree-paths.txt": "08faf3b495348f666fdf87c2be58a0250cf0a1eaa1b275b0d707f76ceee7f27e",
+      "pins.json": "16d6e5b52c7a5a90d0ae94e2278ca67e0630329ec22dd25e3d696dad15f4a027",
+      "pregate/45.log": "671055f70412f08cf52d9ff2bb8a98820f5bae0684760dcb696c49f87acb8cfa",
+      "pregate/gates.json": "de00905e4f781947c3f219b0a04856fa5b4325df74519de027ba4b55173d7577",
+      "red.log": "0252c676aeb44721938b8fcb6b143bea75a34198753c86952b660f816739a0c9"
+    },
+    "base_sha": "10f640d71f18c987383726ae4967b350524f0536",
+    "campaign_status": "NOT_EXECUTED",
+    "current_evidence_pins_to_changed_test": 0,
+    "diagnostic_live": {
+      "failures": 2,
+      "head_sha": "91cba4ed0c649684ea4ae75efa779dae2fc59dbc",
+      "reason": "Il controllo positivo ha ricevuto POLICY_DENIED perch\u00e9 la fixture ometteva la pubblicazione del marking in Fuseki."
+    },
+    "gateway_coverage": {
+      "ast_tests_preserved": 27,
+      "code_scope": [
+        "ocor-runtime/tests/tasks/test_ocor_dev_rem_0060.py"
+      ],
+      "codes_with_provenance": [
+        "AUTHORITY_MISSING",
+        "CAPABILITY_DEFERRED",
+        "CONTRACT_DIGEST_MISMATCH",
+        "CONTRACT_NOT_FOUND",
+        "CONTROL_PLANE_UNAVAILABLE",
+        "POLICY_DENIED",
+        "PROJECTION_NOT_READY",
+        "RELEASE_MISMATCH",
+        "SCHEMA_VIOLATION",
+        "STALE_CONTEXT",
+        "UNSUPPORTED_CAPABILITY"
+      ],
+      "known_divergences_open": [
+        "CAPABILITY_DENIED",
+        "SCENARIO_ISOLATION_VIOLATION"
+      ],
+      "operations_expected": 6,
+      "other_surface_credits_unchanged": 585
+    },
+    "head_sha": "957da43ff582cd454b4e35f96df019fdde13fb6a",
+    "implementers": [
+      {
+        "agent": "Grok Build",
+        "effort": "not stated for this entry",
+        "model": "grok-4.7",
+        "provider": "xAI"
+      },
+      {
+        "agent": "Codex CLI",
+        "effort": "max",
+        "model": "deepseek-flash",
+        "provider": "DeepSeek"
+      },
+      {
+        "agent": "Codex CLI",
+        "effort": "max",
+        "model": "deepseek-v4-pro",
+        "provider": "DeepSeek"
+      },
+      {
+        "agent": "Codex",
+        "effort": "max",
+        "model": "gpt-6.1-sol",
+        "provider": "OpenAI"
+      },
+      {
+        "agent": "Codex",
+        "effort": "ultra",
+        "model": "gpt-6.2-astra",
+        "provider": "OpenAI"
+      },
+      {
+        "agent": "Codex CLI",
+        "effort": "NOT_EXPOSED_BY_RUNTIME",
+        "model": "NOT_EXPOSED_BY_RUNTIME",
+        "provider": "OpenAI",
+        "scope": "RED/GREEN del credito del Named Query Gateway e regressione su backend reali"
+      }
+    ],
+    "implementers_this_iteration": [
+      {
+        "agent": "Codex CLI",
+        "effort": "NOT_EXPOSED_BY_RUNTIME",
+        "model": "NOT_EXPOSED_BY_RUNTIME",
+        "provider": "OpenAI",
+        "scope": "RED/GREEN del credito del Named Query Gateway e regressione su backend reali"
+      }
+    ],
+    "independent_verification": "NOT_EXECUTED",
+    "live_regression": {
+      "bootstrap": "scripts/bootstrap_ci_environment.py --execute --timeout 600",
+      "errors": 0,
+      "failed": 0,
+      "passed": 233,
+      "seconds": 27.15,
+      "skipped": 0,
+      "status": "PASS",
+      "teardown": "PASS_ZERO_RESIDUES"
+    },
+    "local_branch": "governed/ocor-dev-rem-0063-ci-part-wall",
+    "next_action": "riprendere OCOR-DEV-REM-0063 dopo la revisione preventiva OCOR-DEV-REM-0063-957da43ff582-pre. Disporre i finding sullo stesso branch. Controllare il merge con origin/main e rieseguire i passi rapidi applicabili all\u2019HEAD finale. Pubblicare in fast-forward sulla PR #722 e osservare la nuova CI prima della richiesta di verifica indipendente a Claude Code (Anthropic), claude-opus-5-5, effort max.",
+    "ocor_dev_0031_execution_inputs_checked": 104,
+    "pre_campaign_gate": {
+      "base_sha": "10f640d71f18c987383726ae4967b350524f0536",
+      "counts": {
+        "FAIL": 0,
+        "NOT_EXECUTED": 7,
+        "PASS": 48
+      },
+      "head_sha": "957da43ff582cd454b4e35f96df019fdde13fb6a",
+      "status": "PASS"
+    },
+    "preventive_review_request_id": "OCOR-DEV-REM-0063-957da43ff582-pre",
+    "previous_code_checkpoint": "3594017431013d2eb1207510832867b689410e45",
+    "published_branch": "governed/ocor-dev-rem-0063-cycle10-campaign",
+    "published_head": "9c08cda6df48850fba88d7117660cf4e63c8a514",
+    "published_pr": 722,
+    "red_commit": "f6653f5b13d5596c12f66fa6b4c71f005b809bf9",
+    "red_exit_code": 1,
+    "red_failed_cases": 14,
+    "review_base_sha": "5f99e78a2278c7e0c70330d6af2de2e288d7fe81",
+    "status": "PREVENTIVE_REVIEW_REQUEST_READY",
+    "verifier_assignment": {
+      "agent": "Claude Code",
+      "effort": "max",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic",
+      "source": "VERIFIER-CLAUDE-REM0063 (2026-11-16) e REM-0063-AMMISSIONE-PARTI (2026-12-10)"
+    },
+    "worktree": ".ocor/worktrees/rem0063-ci-part-wall-a1"
+  },
   "rem0063_measured_partition_checkpoint": {
     "base_sha": "b613181929752d16d70f34ba64be751d431b94c8",
     "branch": "governed/ocor-dev-rem-0063-ci-part-wall",
@@ -17188,6 +18202,249 @@
     "publication_head": "ff8561a962b7f24c68d220981b9590e438fd9131",
     "regression_0031": "NOT_EXECUTED",
     "verification": "NOT_EXECUTED",
+    "worktree": ".ocor/worktrees/rem0063-ci-part-wall-a1"
+  },
+  "rem0063_publication_checkpoint": {
+    "base_sha": "9dc74d3e3946355345132af95b1c8356013f0c56",
+    "branch": "governed/ocor-dev-rem-0063-cycle10-campaign",
+    "candidate_local_branch": "governed/ocor-dev-rem-0063-ci-part-wall",
+    "candidate_publication": "PUBLISHED_FAST_FORWARD",
+    "ci": {
+      "decision_pr": 946,
+      "evidence_sha256": {
+        "baseline_pytest": "87753aa9bc8b2756dd85fb53aedb435663548ea0d98d6499297b3896ddbf340c",
+        "candidate_pytest": "3f7910e3651eea6b56cf6ee8ce4406f8dc16a2eecc71239984076b6f39deff10",
+        "conditional_junit": "808be901cf7db0149f4344f08d5e21277b883d1faacfeee49f7803628ef736e9",
+        "credited_assertions": "a0ddd98d6294f3cd702ada56bd25d827be8db4508e1b5a36d791d580b4e0f03e",
+        "delivery_junit": "d48afebf3ca477692f505473f55b3fd15cb03cbe26941dec5969db2ae625ab78",
+        "evidence_input_inventory": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+        "rccad_junit": "543a28c5541fc46eb15684d5ae0881a5718b0c992b80b499ebfe215b8baefa7b",
+        "validation_closure_junit": "cd7030a85264f5cf66cbc706a6e081e78ea164d0324eb3dd884ec1279d558c09"
+      },
+      "failed_parts": {
+        "conditional-infrastructure-0049 part 6/7": "https://github.com/nepryoon/ocor/actions/runs/48703743783/job/149709704276",
+        "delivery-activation part 6/7": "https://github.com/nepryoon/ocor/actions/runs/48703743784/job/149709693359",
+        "rccad-methodology part 6/7": "https://github.com/nepryoon/ocor/actions/runs/48703743879/job/149709653943",
+        "validation-closure part 6/7": "https://github.com/nepryoon/ocor/actions/runs/48703743783/job/149709704501"
+      },
+      "failure_kind": "TEST_ASSERTION",
+      "failure_kinds": [
+        "TEST_ASSERTION",
+        "PART_DURATION_LIMIT"
+      ],
+      "head_sha": "9c08cda6df48850fba88d7117660cf4e63c8a514",
+      "maximum_wait_seconds": 5400,
+      "observed_at": "2026-12-11T04:06:25Z",
+      "part_failure_diagnosis": "All four part 6 failures confirmed by independently downloaded JUnit for the same assertion.",
+      "poll_seconds": 60,
+      "pr": 722,
+      "pr_merge_state": "BLOCKED",
+      "required_checks": {
+        "backend-compatibility-not-ba-evidence": {
+          "completed_at": "2026-12-11T03:10:37Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/nepryoon/ocor/actions/runs/48703744359/job/149709542243",
+          "id": 149709542243,
+          "started_at": "2026-12-11T03:10:08Z",
+          "status": "completed"
+        },
+        "contract": {
+          "completed_at": "2026-12-11T03:10:47Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/nepryoon/ocor/actions/runs/48703744359/job/149709542483",
+          "id": 149709542483,
+          "started_at": "2026-12-11T03:10:09Z",
+          "status": "completed"
+        },
+        "delivery-activation": {
+          "completed_at": "2026-12-11T04:00:28Z",
+          "conclusion": "failure",
+          "details_url": "https://github.com/nepryoon/ocor/actions/runs/48703743784/job/149730430130",
+          "id": 149730430130,
+          "started_at": "2026-12-11T04:00:13Z",
+          "status": "completed"
+        },
+        "evidence": {
+          "completed_at": "2026-12-11T03:10:40Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/nepryoon/ocor/actions/runs/48703744359/job/149709542295",
+          "id": 149709542295,
+          "started_at": "2026-12-11T03:10:08Z",
+          "status": "completed"
+        },
+        "fgm-contract-readiness-not-runtime-evidence": {
+          "completed_at": "2026-12-11T03:10:43Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/nepryoon/ocor/actions/runs/48703744359/job/149709541900",
+          "id": 149709541900,
+          "started_at": "2026-12-11T03:10:08Z",
+          "status": "completed"
+        },
+        "integration-postgresql": {
+          "completed_at": "2026-12-11T03:10:50Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/nepryoon/ocor/actions/runs/48703744359/job/149709542108",
+          "id": 149709542108,
+          "started_at": "2026-12-11T03:10:08Z",
+          "status": "completed"
+        },
+        "mandatory-gates": {
+          "completed_at": "2026-12-11T03:10:55Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/nepryoon/ocor/actions/runs/48703744359/job/149709854449",
+          "id": 149709854449,
+          "started_at": "2026-12-11T03:10:52Z",
+          "status": "completed"
+        },
+        "rccad-methodology": {
+          "completed_at": "2026-12-11T04:00:03Z",
+          "conclusion": "failure",
+          "details_url": "https://github.com/nepryoon/ocor/actions/runs/48703743879/job/149730242555",
+          "id": 149730242555,
+          "started_at": "2026-12-11T03:59:45Z",
+          "status": "completed"
+        },
+        "supply-chain": {
+          "completed_at": "2026-12-11T03:10:42Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/nepryoon/ocor/actions/runs/48703743883/job/149709539318",
+          "id": 149709539318,
+          "started_at": "2026-12-11T03:10:09Z",
+          "status": "completed"
+        },
+        "tooling-policy": {
+          "completed_at": "2026-12-11T03:10:51Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/nepryoon/ocor/actions/runs/48703743845/job/149709538744",
+          "id": 149709538744,
+          "started_at": "2026-12-11T03:10:08Z",
+          "status": "completed"
+        },
+        "type-and-lint-gate": {
+          "completed_at": "2026-12-11T03:11:07Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/nepryoon/ocor/actions/runs/48703743845/job/149709539337",
+          "id": 149709539337,
+          "started_at": "2026-12-11T03:10:08Z",
+          "status": "completed"
+        },
+        "unit": {
+          "completed_at": "2026-12-11T03:10:43Z",
+          "conclusion": "success",
+          "details_url": "https://github.com/nepryoon/ocor/actions/runs/48703744359/job/149709542707",
+          "id": 149709542707,
+          "started_at": "2026-12-11T03:10:08Z",
+          "status": "completed"
+        },
+        "validation-closure": {
+          "completed_at": "2026-12-11T03:59:52Z",
+          "conclusion": "failure",
+          "details_url": "https://github.com/nepryoon/ocor/actions/runs/48703743783/job/149730166969",
+          "id": 149730166969,
+          "started_at": "2026-12-11T03:59:34Z",
+          "status": "completed"
+        }
+      },
+      "required_failed": [
+        "delivery-activation",
+        "rccad-methodology",
+        "validation-closure"
+      ],
+      "required_success": 10,
+      "run_ids": [
+        "48703743879",
+        "48703743783",
+        "48703743784",
+        "48703744359",
+        "48703743883",
+        "48703743845",
+        "48703743843"
+      ],
+      "snapshot_sha256": "8561c689fcc3291d77df35d95c410b61e3de532daed4ef4e60aa0432a4bd278d",
+      "status": "FAIL",
+      "test": "ocor-runtime/tests/tasks/test_ocor_dev_rem_0060.py::test_ncr_tests_004_conforms",
+      "timeout_decision_pr": 947,
+      "timeout_parts": {
+        "conditional-infrastructure-0049": {
+          "diagnostic_only": true,
+          "estimated_seconds": 1759.7,
+          "job": "https://github.com/nepryoon/ocor/actions/runs/48703743783/job/149709705171",
+          "junit_elapsed_seconds": 2701.671,
+          "junit_sha256": "ab4ebf7f41e1bd23464e5a7521d16e55110643e4fa06f5b467c21cc145658718",
+          "partition_sha256": "a4e02e2e3f2067b4ae5298dd5d8e2ee85f03985f270a8d979f2742e8c17ecc81",
+          "raw_log_sha256": "c35188a325b969af78dd8cf51027082832e9a377455682ee7f53ac0069298cc3",
+          "reported_passed": 14352,
+          "result_sha256": "d469b6a502a0557d3c1ab74b9674504cdb44e8cd37cfb029fb3ab5c14709075d",
+          "selected": 17597,
+          "status": "FAIL"
+        },
+        "delivery-activation": {
+          "diagnostic_only": true,
+          "estimated_seconds": 1759.7,
+          "job": "https://github.com/nepryoon/ocor/actions/runs/48703743784/job/149709693292",
+          "junit_elapsed_seconds": 2703.361,
+          "junit_sha256": "957ee18a01cf3c2897924d7be367126051ac81673b576ab1abb0c8f82d9b2aa6",
+          "partition_sha256": "a4e02e2e3f2067b4ae5298dd5d8e2ee85f03985f270a8d979f2742e8c17ecc81",
+          "raw_log_sha256": "0dbab2018af06a71675768222d17063b998138f45d2cb01174a4244061c57a42",
+          "reported_passed": 11807,
+          "result_sha256": "d469b6a502a0557d3c1ab74b9674504cdb44e8cd37cfb029fb3ab5c14709075d",
+          "selected": 17597,
+          "status": "FAIL"
+        },
+        "rccad-methodology": {
+          "diagnostic_only": true,
+          "estimated_seconds": 1759.7,
+          "job": "https://github.com/nepryoon/ocor/actions/runs/48703743879/job/149709653968",
+          "junit_elapsed_seconds": 2700.14,
+          "junit_sha256": "0fc5d55e408715b038154156c4b115447a0ebd1eb36e1a37731a18156b54bf75",
+          "partition_sha256": "a4e02e2e3f2067b4ae5298dd5d8e2ee85f03985f270a8d979f2742e8c17ecc81",
+          "raw_log_sha256": "49d2223a026bb660ce9babc93972a0771e1bdfdfcd90797427a220634f3c298a",
+          "reported_passed": 11184,
+          "result_sha256": "d469b6a502a0557d3c1ab74b9674504cdb44e8cd37cfb029fb3ab5c14709075d",
+          "selected": 17597,
+          "status": "FAIL"
+        },
+        "validation-closure": {
+          "diagnostic_only": true,
+          "estimated_seconds": 1759.7,
+          "job": "https://github.com/nepryoon/ocor/actions/runs/48703743783/job/149709704431",
+          "junit_elapsed_seconds": 2704.281,
+          "junit_sha256": "2dd81dc1d0e24d2bac357b0aab12f9e3707a1a5137c667b01ef6d3474f706d08",
+          "partition_sha256": "a4e02e2e3f2067b4ae5298dd5d8e2ee85f03985f270a8d979f2742e8c17ecc81",
+          "raw_log_sha256": "5d8125f97338702f7c0c23e193a8386e0c25982b4b0b915b6f14ecf9325030ac",
+          "reported_passed": 13977,
+          "result_sha256": "d469b6a502a0557d3c1ab74b9674504cdb44e8cd37cfb029fb3ab5c14709075d",
+          "selected": 17597,
+          "status": "FAIL"
+        }
+      },
+      "timeout_simulation_sha256": "2619952cf7e80014aa4e78a43ce651cb203ff33c7c26297d6b7f7fb0b618c40c"
+    },
+    "head_sha": "9c08cda6df48850fba88d7117660cf4e63c8a514",
+    "implementer": {
+      "agent": "Codex",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "model": "NOT_EXPOSED_BY_RUNTIME",
+      "provider": "OpenAI",
+      "scope": "Resume the preventive review checkpoint, check the exact tree, publish and observe qualification."
+    },
+    "independent_verification": {
+      "reason": "CI assertion failure on the exact candidate",
+      "status": "NOT_EXECUTED"
+    },
+    "next_action": "Rileggere le disposition di OCOR-DEV-REM-0063-GATEWAY-REASON-CODE-CREDIT (PR #946) e OCOR-DEV-REM-0063-SINGLE-MODULE-TIMEOUT (PR #947). Riprendere REM-0063 secondo le decisioni adottate prima di qualificare un altro HEAD. In attesa, riprendere OCOR-DEV-REM-0067 da 264fbdef302dfbbba0919f43ca84ae259b26fe09 in .ocor/worktrees/rem-0067-fuseki-ci-label dopo la revisione preventiva SKIPPED. Applicare i gate del checkpoint e verificare la quota Docker Hub prima della campagna a quattro corsie.",
+    "pr": 722,
+    "preventive_review": {
+      "blocking_findings": 0,
+      "head_sha": "9c08cda6df48850fba88d7117660cf4e63c8a514",
+      "outcome_sha256": "e70d3c5ffd18c9d31963938a40301c20a799f0d206802fc17c9342dc4a2cb18e",
+      "reason": "nessun revisore disponibile: n\u00e9 di fornitore diverso dagli implementatori (codex (openai),grok (xai)) e dal verifier previsto (claude), n\u00e9 di riserva (Cursor con cursor-grok-4.6-xhigh)",
+      "request_id": "OCOR-DEV-REM-0063-9c08cda6df48-pre",
+      "reviewer": null,
+      "status": "SKIPPED"
+    },
+    "scope_inventory_sha256": "e2bdbb4fbfc8992684392dfcb0092f41896ab23f46219d26d6605f21216aacd7",
+    "status": "PUBLISHED_CI_FAILED_AWAITING_NORMATIVE_DECISION",
     "worktree": ".ocor/worktrees/rem0063-ci-part-wall-a1"
   },
   "rem0066_assigned_cycle1": {
@@ -27923,6 +29180,11 @@
       }
     },
     "record_path": "reports/assurance/OCOR-DEV-REM-0067-RCCAD/OCOR-DEV-REM-0067.json",
+    "review_outcome": {
+      "outcome_file_sha256": "7fbf7519eac66263f67908ef5e8d768811a79b4307c9ab397eaa78a8b4f8b70c",
+      "reason": "nessun revisore disponibile: n\u00e9 di fornitore diverso dagli implementatori (codex (openai),grok (xai)) e dal verifier previsto (claude), n\u00e9 di riserva (Cursor con cursor-grok-4.6-xhigh)",
+      "status": "SKIPPED"
+    },
     "review_request_id": "OCOR-DEV-REM-0067-264fbdef302d-pre",
     "self_check": {
       "cells": 35,
@@ -27930,8 +29192,76 @@
       "scan_sha256": "cc8af69af9b38df0e69de84fbd070781698ccd588eb65c6b9f6dee9272c85c0a",
       "test_ids_collected": 11
     },
-    "status": "PREVENTIVE_REVIEW_REQUEST_READY",
+    "status": "PREREVIEW_SKIPPED_CHECKPOINT_PRESERVED",
     "worktree": ".ocor/worktrees/rem-0067-fuseki-ci-label"
+  },
+  "rem0067_qualification_checkpoint": {
+    "diagnosis_path": "/home/luca/.ocor-codex/rem-0067/qualification-264fbdef302d/diagnosis.json",
+    "diagnosis_sha256": "e2651713fe5b5d7358ddaf2bbc7cd838f623c8a9c282c45353f3f97d9752ece0",
+    "duration_seconds": 273.057,
+    "exit_code": 1,
+    "head_sha": "264fbdef302dfbbba0919f43ca84ae259b26fe09",
+    "implementer": {
+      "agent": "Codex",
+      "model": "NOT_EXPOSED_BY_RUNTIME",
+      "provider": "OpenAI"
+    },
+    "pinned_preflight_sha256": "ea18aca77daae35b6fd25f1f0d775fc4dfc5a9d3734c5e90038b3add42827862",
+    "power_end": {
+      "read_at": "2026-12-11T04:38:09Z",
+      "source": "MAINS",
+      "supplies": {
+        "ADP0": {
+          "online": "1",
+          "type": "Mains"
+        },
+        "BAT0": {
+          "status": "Full",
+          "type": "Battery"
+        },
+        "ucsi-source-psy-USBC000:001": {
+          "online": "0",
+          "status": "Not charging",
+          "type": "USB"
+        },
+        "ucsi-source-psy-USBC000:002": {
+          "online": "0",
+          "status": "Not charging",
+          "type": "USB"
+        }
+      }
+    },
+    "power_start": {
+      "read_at": "2026-12-11T04:33:36Z",
+      "source": "MAINS",
+      "supplies": {
+        "ADP0": {
+          "online": "1",
+          "type": "Mains"
+        },
+        "BAT0": {
+          "status": "Full",
+          "type": "Battery"
+        },
+        "ucsi-source-psy-USBC000:001": {
+          "online": "0",
+          "status": "Not charging",
+          "type": "USB"
+        },
+        "ucsi-source-psy-USBC000:002": {
+          "online": "0",
+          "status": "Not charging",
+          "type": "USB"
+        }
+      }
+    },
+    "preflight_status": "PASS",
+    "quota_after_diagnostic": 54,
+    "quota_before_launch": 100,
+    "quota_threshold": 95,
+    "status": "DIAGNOSTIC_NOT_QUALIFYING",
+    "teardown": "PASS_ZERO_RESIDUE",
+    "test_suite": "NOT_EXECUTED"
   },
   "rem0068_assigned_cycle1": {
     "adopted_option": "1",
@@ -29577,6 +30907,15 @@
     "Chiusa l\u2019acquisizione Git del classificatore. Il sottoproblema 8 sul formato delle richieste \u00e8 eseguibile.",
     "Chiusa la CLI formato sul diff del sottoproblema 9. Il sottoproblema 10 sui tre workflow \u00e8 eseguibile."
   ],
+  "single_module_timeout": {
+    "branch": "governed/decision-request-rem0063-single-module-timeout",
+    "commit": "8eacec7f39620fe8af9cf0ee57bc8fc1d20ae741",
+    "note": "decisa per conto del PO, modello claude-opus-5-5, effort max",
+    "option": "2",
+    "path": "reports/development/decision_requests/OCOR-DEV-REM-0063-SINGLE-MODULE-TIMEOUT.md",
+    "pr": 947,
+    "sha256": "e50b25c5394bf1575ed48d28a206f3b7f7b602f8dcb0b941d8373b93960484d5"
+  },
   "state_only_import_exit_decision_request": {
     "branch": "governed/decision-request-rem0066-state-only-import-exit",
     "commit": "34053edb0c4d9167598b649c46cc84a893094d36",
@@ -34523,24 +35862,22 @@
       "path": "reports/development/EXECUTION_STATE.json"
     }
   },
-  "task_id": "OCOR-DEV-REM-0067",
+  "status": "REM0063_GATEWAY_REPAIR_PREVENTIVE_REVIEW_REQUEST_READY",
+  "task_id": "OCOR-DEV-REM-0063",
   "test_results": {
-    "base_sha": "de2eeb635ec20798b7bc86151bbeba87d86d7150",
-    "head_sha": "264fbdef302dfbbba0919f43ca84ae259b26fe09",
-    "sha256": "24469f59c64c46bd844dac65d8c9175d078ab1fde0d5febc141631c93101c85e",
+    "bootstrap": "scripts/bootstrap_ci_environment.py --execute --timeout 600",
+    "errors": 0,
+    "failed": 0,
+    "passed": 233,
+    "seconds": 27.15,
+    "skipped": 0,
     "status": "PASS",
-    "step_counts": {
-      "FAIL": 0,
-      "NOT_EXECUTED": 7,
-      "PASS": 48
-    }
+    "teardown": "PASS_ZERO_RESIDUES"
   },
-  "unit": "OCOR-DEV-REM-0067",
-  "unresolved_blockers": [
-    "OCOR-DEV-REM-0063-0031-EVIDENCE-DEPOSIT"
-  ],
-  "updated_at": "2026-12-11T02:16:37Z",
+  "unit": "OCOR-DEV-REM-0063",
+  "unresolved_blockers": [],
+  "updated_at": "2026-12-11T06:42:05Z",
   "verdict_sha256": "aa4d79726e7037176ae7a04d650eafffba16f06d46dc80ee44ac1fccf13e805f",
   "verify_request_id": null,
-  "worktree": ".ocor/worktrees/rem-0067-fuseki-ci-label"
+  "worktree": ".ocor/worktrees/rem0063-ci-part-wall-a1"
 }
