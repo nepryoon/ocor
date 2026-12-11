@@ -127,3 +127,35 @@ def test_costly_closure_product_is_distributed_across_parts() -> None:
     assert len(module_nodes) == 9216
     assert all(resource_product in node for node in module_nodes)
     assert sum(resource_product in node for node in nodes) == len(module_nodes)
+
+    _assert_costly_groups_are_isolated_in_ci(campaign, nodes, groups)
+
+
+def _assert_costly_groups_are_isolated_in_ci(campaign, nodes, groups) -> None:
+    """Apply each CI matrix to the full collection without adding a case ID."""
+
+    import yaml
+
+    workflow_jobs = {
+        "ocor-rccad.yml": ("rccad-methodology-part",),
+        "ocor-delivery-activation.yml": ("delivery-activation-part",),
+        "ocor-validation-closure.yml": (
+            "validation-closure-part", "conditional-infrastructure-0049-part",
+        ),
+    }
+    matrix_sizes = {}
+    for workflow, job_names in workflow_jobs.items():
+        jobs = yaml.safe_load((_REPOSITORY / ".github/workflows" / workflow).read_text())["jobs"]
+        for name in job_names:
+            matrix = jobs[name]["strategy"]["matrix"]["part"]
+            assert matrix == list(range(1, len(matrix) + 1)), name
+            matrix_sizes[name] = len(matrix)
+
+    for count in set(matrix_sizes.values()):
+        parts = campaign.partition(nodes, count)
+        assert sorted(node for part in parts for node in part) == sorted(nodes)
+        for index, part in enumerate(parts, 1):
+            loads = Counter(node.split("::", 1)[0] for node in part)
+            costly = {module: loads[module] for module in groups if loads[module]}
+            assert len(costly) <= 1 and sum(costly.values()) <= 1152, (count, index, costly)
+    assert set(matrix_sizes.values()) == {11}, matrix_sizes
