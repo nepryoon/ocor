@@ -140,3 +140,35 @@ def test_scope_gate_order_check_rejects_a_writer_before_the_gate():
     gates = [i for i, r in enumerate(runs) if any(g in r for g in SCOPE_GATES)]
     writers = [i for i, r in enumerate(runs) if any(w in r for w in WORKTREE_WRITERS)]
     assert any(w < g for g in gates for w in writers)
+
+
+def test_ci_profile_replaces_only_the_fuseki_image_and_jvm_args(tmp_path):
+    import json
+    import sys
+
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import bootstrap_ci_environment as ci
+
+    (tmp_path / ".ocor").mkdir()
+    profile_path = tmp_path / ".ocor/ci-resources.yaml"
+    profile_path.write_text('{"services":{"fuseki":{"image":"stale:label"}}}\n')
+    assert ci.ci_resources(tmp_path) == profile_path
+    assert json.loads(profile_path.read_text()) == {
+        "services": {"fuseki": {
+            "environment": {"JVM_ARGS": "-Xms128m -Xmx1G"},
+            "image": "ocor/jena-fuseki:ci-6.2.0",
+        }},
+    }
+    compose = yaml.safe_load((ROOT / "deploy/bootstrap/compose.yaml").read_text())
+    assert compose["services"]["fuseki"]["image"] == "ocor/jena-fuseki:6.2.0"
+
+
+def test_typed_verifier_exposes_the_ci_label_option():
+    import subprocess
+    import sys
+
+    result = subprocess.run(
+        [sys.executable, "scripts/verify_external_services.py", "--help"],
+        cwd=ROOT, capture_output=True, text=True, timeout=10, check=True,
+    )
+    assert "--expected-fuseki-image" in result.stdout
