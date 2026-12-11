@@ -2,19 +2,22 @@
   "assumptions": [
     "Catalogo e inventario misurati sulla base del branch. Rimisurare l\u2019inventario sul risultato integrabile se main avanza."
   ],
-  "base_sha": "6f77e1a1130d379cdfa4a1e2ec8235a8d05cb6bc",
-  "baseline_commit": "6f77e1a1130d379cdfa4a1e2ec8235a8d05cb6bc",
+  "base_sha": "de2eeb635ec20798b7bc86151bbeba87d86d7150",
+  "baseline_commit": "de2eeb635ec20798b7bc86151bbeba87d86d7150",
   "branch": "governed/ocor-dev-rem-0067-fuseki-ci-label",
   "candidate_branch": "governed/ocor-dev-rem-0067-fuseki-ci-label",
-  "candidate_branch_evidence": "governed/ocor-dev-rem-0060-ncp-u12-tests",
+  "candidate_branch_evidence": "governed/ocor-dev-rem-0067-fuseki-ci-label",
   "candidate_code_head": "6f145e818403c9237868b038a12c969ff48c821b",
-  "candidate_evidence_reference": {
-    "branch": "governed/ocor-dev-rem-0060-ncp-u12-tests",
-    "commit": "a9fdaf02017b3a6434ae6cf954925ebbf36edf3e",
-    "path": "reports/assurance/OCOR-DEV-REM-0060-RCCAD/OCOR-DEV-REM-0060.json"
-  },
-  "candidate_head": "d7479fa7a222a71b39abf76897fc02fac2a16dd5",
+  "candidate_evidence_paths": [
+    "reports/assurance/OCOR-DEV-REM-0067-RCCAD/OCOR-DEV-REM-0067.json",
+    "reports/evidence/G2/OCOR-DEV-0073.requalified-rem0067.json",
+    "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0067.json",
+    "reports/evidence/G2/OCOR-DEV-0079.requalified-rem0067.json"
+  ],
+  "candidate_evidence_reference": null,
+  "candidate_head": "264fbdef302dfbbba0919f43ca84ae259b26fe09",
   "candidate_local_branch": "governed/ocor-dev-rem-0067-fuseki-ci-label",
+  "candidate_worktree": ".ocor/worktrees/rem-0067-fuseki-ci-label",
   "canonical_r1_human_gate_disposition": {
     "adopted_option": "2",
     "applied": false,
@@ -26,6 +29,7 @@
     "successor": "REM-0066-STATE-ONLY-IMPORT-EXIT"
   },
   "changed_paths": [
+    "reports/assurance/OCOR-DEV-REM-0067-RCCAD/OCOR-DEV-REM-0067.json",
     "reports/assurance/OCOR-DEV-REM-0067-RCCAD/README.md",
     "reports/assurance/OCOR-DEV-REM-0067-RCCAD/artefacts/09baf676a80999b012299a9bec4510b1836984474d493b826d709b27e5f3fe8d.log",
     "reports/assurance/OCOR-DEV-REM-0067-RCCAD/artefacts/23400e8e1c1011802c12cdc8131eb33e9e9adb68cfe3cbab4c4d2a2434df5e45.log",
@@ -1383,7 +1387,7 @@
     }
   },
   "evidence_paths": [],
-  "exact_next_action": "Riprendere OCOR-DEV-REM-0063 da 7343d962ac62828feed3159c4d319c49e5e0eb19 su governed/ocor-dev-rem-0063-ci-part-wall, worktree .ocor/worktrees/rem0063-ci-part-wall-a1. Applicare l\u2019opzione 2 di OCOR-DEV-REM-0063-PARTITION-CACHE-GUARD: comporre il merge autorizzato, rimisurare i quattro calcoli della partizione, provare RED/GREEN sul guard Fuseki e poi riqualificare OCOR-DEV-0031 con ingressi misurati. Conservare il checkpoint di OCOR-DEV-REM-0067 a d7479fa7a222a71b39abf76897fc02fac2a16dd5.",
+  "exact_next_action": "riprendere OCOR-DEV-REM-0067 dopo la revisione preventiva OCOR-DEV-REM-0067-264fbdef302d-pre. Leggere l\u2019esito, disporre gli eventuali finding, eseguire il gate sull\u2019HEAD finale e verificare la quota Docker Hub prima della campagna a quattro corsie. Se viene decisa OCOR-DEV-REM-0063-0031-EVIDENCE-DEPOSIT, rivalutare la precedenza di REM-0063 al confine dell\u2019unit\u00e0.",
   "execution_commit": null,
   "full_campaign": {
     "status": "NOT_EXECUTED"
@@ -1716,8 +1720,8 @@
     "result": "TAG_OK",
     "section_present": true
   },
-  "head_sha": "d7479fa7a222a71b39abf76897fc02fac2a16dd5",
-  "head_sha_role": "LOCAL_IMPLEMENTATION_CHECKPOINT",
+  "head_sha": "264fbdef302dfbbba0919f43ca84ae259b26fe09",
+  "head_sha_role": "LOCAL_PREVENTIVE_REVIEW_CHECKPOINT",
   "historical_assumptions_before_rem0066_ammissione_scan_20261205": [
     "La fase A resta valida: contratto e matrice al commit 66c14f60e440f287a88c5e01a0ab30259e303a26, checkpoint 76ba26712f10267c29664eadb58c9aaf959e161a.",
     "A1, B1 e C1 di REM-0063-CYCLE10-REMAINING-CONTRACT-QUESTIONS sono decise dal PO di persona il 2026-11-17. A1, B1 e C1 di REM-0063-CYCLE10-NESTED-RESOURCE-RESOLUTION sono decise dal PO di persona il 2026-11-17 e applicate.",
@@ -15346,25 +15350,21 @@
       "agent": "Grok Build",
       "model": "grok-4.7",
       "provider": "xAI",
-      "scope": "contratto originale"
+      "scope": "Original design contract."
     },
     {
       "agent": "Codex",
-      "cli_version": "0.170.0",
-      "effort": "NOT_EXPOSED_BY_RUNTIME",
       "model": "NOT_EXPOSED_BY_RUNTIME",
       "provider": "OpenAI",
-      "scope": "RED/GREEN, misure Docker e riqualifiche"
+      "scope": "RED/GREEN, measured regressions and pre-campaign checkpoint."
     }
   ],
   "implementers_this_iteration": [
     {
       "agent": "Codex",
-      "cli_version": "0.170.0",
-      "effort": "NOT_EXPOSED_BY_RUNTIME",
       "model": "NOT_EXPOSED_BY_RUNTIME",
       "provider": "OpenAI",
-      "scope": "RED/GREEN, misure Docker e riqualifiche"
+      "scope": "RED/GREEN, measured regressions and pre-campaign checkpoint."
     }
   ],
   "independent_verification": {
@@ -15967,8 +15967,8 @@
       "status": "PASS"
     }
   ],
-  "next_action": "Riprendere OCOR-DEV-REM-0063 da 7343d962ac62828feed3159c4d319c49e5e0eb19 su governed/ocor-dev-rem-0063-ci-part-wall, worktree .ocor/worktrees/rem0063-ci-part-wall-a1. Applicare l\u2019opzione 2 di OCOR-DEV-REM-0063-PARTITION-CACHE-GUARD: comporre il merge autorizzato, rimisurare i quattro calcoli della partizione, provare RED/GREEN sul guard Fuseki e poi riqualificare OCOR-DEV-0031 con ingressi misurati. Conservare il checkpoint di OCOR-DEV-REM-0067 a d7479fa7a222a71b39abf76897fc02fac2a16dd5.",
-  "next_executable_action": "Riprendere OCOR-DEV-REM-0063 da 7343d962ac62828feed3159c4d319c49e5e0eb19 su governed/ocor-dev-rem-0063-ci-part-wall, worktree .ocor/worktrees/rem0063-ci-part-wall-a1. Applicare l\u2019opzione 2 di OCOR-DEV-REM-0063-PARTITION-CACHE-GUARD: comporre il merge autorizzato, rimisurare i quattro calcoli della partizione, provare RED/GREEN sul guard Fuseki e poi riqualificare OCOR-DEV-0031 con ingressi misurati. Conservare il checkpoint di OCOR-DEV-REM-0067 a d7479fa7a222a71b39abf76897fc02fac2a16dd5.",
+  "next_action": "riprendere OCOR-DEV-REM-0067 dopo la revisione preventiva OCOR-DEV-REM-0067-264fbdef302d-pre. Leggere l\u2019esito, disporre gli eventuali finding, eseguire il gate sull\u2019HEAD finale e verificare la quota Docker Hub prima della campagna a quattro corsie. Se viene decisa OCOR-DEV-REM-0063-0031-EVIDENCE-DEPOSIT, rivalutare la precedenza di REM-0063 al confine dell\u2019unit\u00e0.",
+  "next_executable_action": "Rileggere la disposition di OCOR-DEV-REM-0063-0031-EVIDENCE-DEPOSIT. Con una decisione, riprendere REM-0063 da b11b5ad919bc9432ac9d50808867c0097338655f in .ocor/worktrees/rem0063-ci-part-wall-a1: verificare gli ingressi misurati sul risultato con origin/main, depositare una sola riqualifica 0031 nella forma adottata, poi eseguire gate e revisione preventiva prima di pubblicare la PR #722. Finch\u00e9 la richiesta \u00e8 aperta, riprendere REM-0067 da d7479fa7a222a71b39abf76897fc02fac2a16dd5 in .ocor/worktrees/rem-0067-fuseki-ci-label con record RCCAD, autocontrollo e gate pre-campagna.",
   "next_task": "OCOR-DEV-REM-0063",
   "percorso_g6_registration_20261210": {
     "baseline_commit": "f1a984adba55a05abcf8733ef123518e679b6d3d",
@@ -16083,7 +16083,7 @@
     "task": "PERCORSO-G6-REGISTRAZIONE-GOVERNATA",
     "worktree": ".ocor/worktrees/percorso-g6-registration-20261210"
   },
-  "phase": "MEASURED_REGRESSIONS_READY",
+  "phase": "PREVENTIVE_REVIEW_REQUEST_READY",
   "po_decisions_pending": [],
   "pre_campaign_review": {
     "findings_by_severity": {
@@ -16183,6 +16183,7 @@
     "result": "SECTION_PRESENT",
     "sections": 232
   },
+  "prereview_request_id": "OCOR-DEV-REM-0067-264fbdef302d-pre",
   "previous_checkpoint_for_unit_a": {
     "commit": "e12e10551f19be1d0de30d23b3c39ecbaede9ab4",
     "path": "reports/development/MODEL_HANDOFF.json"
@@ -16318,6 +16319,15 @@
     "reassignment_request_status": "VERDICT_NO_GO",
     "repair_cycle": 4,
     "status": "MERIT_NO_GO_NO_CYCLE_5"
+  },
+  "previous_rem0067_checkpoint_before_rem0063_deposit_request": {
+    "base_sha": "6f77e1a1130d379cdfa4a1e2ec8235a8d05cb6bc",
+    "branch": "governed/ocor-dev-rem-0067-fuseki-ci-label",
+    "candidate_code_head": "6f145e818403c9237868b038a12c969ff48c821b",
+    "candidate_head": "d7479fa7a222a71b39abf76897fc02fac2a16dd5",
+    "current_task": "OCOR-DEV-REM-0067",
+    "head_sha": "d7479fa7a222a71b39abf76897fc02fac2a16dd5",
+    "worktree": ".ocor/worktrees/rem-0067-fuseki-ci-label"
   },
   "previous_task_roles": {
     "cycle_0_verifier": "Codex / OpenAI, result NO_GO, request OCOR-DEV-REM-0061-69bbc51fb031-0; verifier_started_by_implementer false",
@@ -17020,6 +17030,12 @@
     },
     "worktree": ".ocor/worktrees/rem0063-ci-part-wall-a1"
   },
+  "rem0063_checkpoint_before_rem0067_prereview_20261211": {
+    "branch": "governed/ocor-dev-rem-0063-ci-part-wall",
+    "candidate_head": "b11b5ad919bc9432ac9d50808867c0097338655f",
+    "next_action": "Rileggere la disposition di OCOR-DEV-REM-0063-0031-EVIDENCE-DEPOSIT. Con una decisione, riprendere REM-0063 da b11b5ad919bc9432ac9d50808867c0097338655f in .ocor/worktrees/rem0063-ci-part-wall-a1: verificare gli ingressi misurati sul risultato con origin/main, depositare una sola riqualifica 0031 nella forma adottata, poi eseguire gate e revisione preventiva prima di pubblicare la PR #722. Finch\u00e9 la richiesta \u00e8 aperta, riprendere REM-0067 da d7479fa7a222a71b39abf76897fc02fac2a16dd5 in .ocor/worktrees/rem-0067-fuseki-ci-label con record RCCAD, autocontrollo e gate pre-campagna.",
+    "worktree": ".ocor/worktrees/rem0063-ci-part-wall-a1"
+  },
   "rem0063_cycle2_start_head": "0384449029efa6e3ddb65de02d5d821990e6e7b6",
   "rem0063_cycle3_evidence": {
     "branch": "governed/ocor-dev-rem-0063-mcp-profile",
@@ -17059,6 +17075,71 @@
     "request_id": "OCOR-DEV-REM-0063-28c6815f8de3-4",
     "sealed": false,
     "verdict": "REQUESTED"
+  },
+  "rem0063_measured_partition_checkpoint": {
+    "base_sha": "b613181929752d16d70f34ba64be751d431b94c8",
+    "branch": "governed/ocor-dev-rem-0063-ci-part-wall",
+    "campaign": "NOT_EXECUTED",
+    "candidate_publication": "AWAITING_EVIDENCE_DEPOSIT_DECISION",
+    "collection_count": 60165,
+    "collection_sha256": "685e51056395517c40252a0ccd25a79fd78b2f492496cb5ef504f98273976318",
+    "controlled_regression": {
+      "bootstrap": "scripts/bootstrap_ci_environment.py --execute --timeout 600 in a private Docker lane; versioned CI environment variables only",
+      "current_predecessor": "OCOR-DEV-0031-requalified-rem0060-df57e2bc9a4f",
+      "errors": 0,
+      "execution_commit": "b11b5ad919bc9432ac9d50808867c0097338655f",
+      "failed": 0,
+      "input_count": 104,
+      "junit_sha256": "536570163e96d0fe0c67607f95af149e7e5490d93299a3d68c5f11a44ac19419",
+      "passed": 5,
+      "raw_output_sha256": "f589d579523aa7f16b9192bf818d9660192042a2bef572792fcd2e0593129ab3",
+      "scope": "regression only",
+      "seconds": 46.477,
+      "skipped": 0,
+      "status": "PASS_MEASURED_DEPOSIT_PENDING",
+      "task_id": "OCOR-DEV-0031",
+      "teardown": "PASS_ZERO_RESIDUE",
+      "trace_sha256": "a6c2781e60fa93d50fa374c521b83be09d376e91b6574d0c4c49f37393f77f3a"
+    },
+    "diagnostics_directory": "~/.ocor-codex/rem0063-partition-alignment/implementer-20261211",
+    "guard_results": {
+      "partition_budget_tests_passed": 2,
+      "passed": 153,
+      "subtests_passed": 558
+    },
+    "head_sha": "b11b5ad919bc9432ac9d50808867c0097338655f",
+    "implementer": {
+      "agent": "Codex",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "model": "NOT_EXPOSED_BY_RUNTIME",
+      "provider": "OpenAI"
+    },
+    "independent_verification": "NOT_EXECUTED",
+    "local_log_sha256": {
+      "candidate-static.log": "88cbd2539988dfdc7653c7e02c8a742b4fb2398ea2afa70fddd948ebe4105a52",
+      "composition-green.log": "599d63f832ff0cb493f5d85521348163fed182c78fded262df593bb44bf84372",
+      "deposit-path-proof.log": "08d422dd16d124286752939e2274ab4477ab89d823ed4879c1528a39ebc8a30c",
+      "fuseki-red.log": "03313e42d1c7da237e4a0e2beb6dd4adccfe78a9a232324ba0d168eeae0fb412",
+      "merge-drift.json": "6afb5f865d0fb93d3b5b98a2839d179ce1641b8ae0be0151b90e1e10bb1ab226",
+      "partition.log": "2e977fee2376f2a2be1554942cc9dd87902bb2874bdb08941b96b93059b54c54",
+      "pin-inventory.log": "07c6393e70479ca5bc359e689f314d5872db13bc47b5b75b2023744f5d4586b4",
+      "plan-final-merge.log": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
+      "split-budget.log": "131a67599f8c99b10393fe4aee316b204e0d2751f305dbda2100108ff7483108"
+    },
+    "partition": {
+      "count_per_job": 7,
+      "jobs": [
+        "rccad-methodology",
+        "delivery-activation",
+        "validation-closure",
+        "conditional-infrastructure-0049"
+      ],
+      "max_estimated_seconds": 1800.0,
+      "max_multi_unit_estimated_seconds": 961.3,
+      "sha256": "ce9b1673ba1d686581f3f9d004f752b5e37e1c85754034ecd61704b5489cbd8e"
+    },
+    "supervisor_blob": "41078d6862a56b02dfcefcddadec75f167f273d7",
+    "worktree": ".ocor/worktrees/rem0063-ci-part-wall-a1"
   },
   "rem0063_partition_alignment": {
     "campaign_script_blob_in_merge_tree": "41078d6862a56b02dfcefcddadec75f167f273d7",
@@ -27803,6 +27884,55 @@
     "workspace_progress": "LOCAL_CHECKPOINT",
     "worktree": ".ocor/worktrees/rem-0067-fuseki-ci-label"
   },
+  "rem0067_preventive_review_checkpoint": {
+    "base_sha": "de2eeb635ec20798b7bc86151bbeba87d86d7150",
+    "branch": "governed/ocor-dev-rem-0067-fuseki-ci-label",
+    "execution_commit_check": {
+      "checked_inputs": 707,
+      "checked_records": 3,
+      "sha256": "35452fe67a149b8a22b13eed8de9b7c23c1a028fea7d6514530b48175f1b8a69",
+      "status": "PASS"
+    },
+    "full_campaign": "NOT_EXECUTED",
+    "head_sha": "264fbdef302dfbbba0919f43ca84ae259b26fe09",
+    "implementers": [
+      {
+        "agent": "Grok Build",
+        "model": "grok-4.7",
+        "provider": "xAI",
+        "scope": "Original design contract."
+      },
+      {
+        "agent": "Codex",
+        "model": "NOT_EXPOSED_BY_RUNTIME",
+        "provider": "OpenAI",
+        "scope": "RED/GREEN, measured regressions and pre-campaign checkpoint."
+      }
+    ],
+    "independent_verification": "NOT_EXECUTED",
+    "next_action": "riprendere OCOR-DEV-REM-0067 dopo la revisione preventiva OCOR-DEV-REM-0067-264fbdef302d-pre. Leggere l\u2019esito, disporre gli eventuali finding, eseguire il gate sull\u2019HEAD finale e verificare la quota Docker Hub prima della campagna a quattro corsie. Se viene decisa OCOR-DEV-REM-0063-0031-EVIDENCE-DEPOSIT, rivalutare la precedenza di REM-0063 al confine dell\u2019unit\u00e0.",
+    "pre_campaign_gate": {
+      "base_sha": "de2eeb635ec20798b7bc86151bbeba87d86d7150",
+      "head_sha": "264fbdef302dfbbba0919f43ca84ae259b26fe09",
+      "sha256": "24469f59c64c46bd844dac65d8c9175d078ab1fde0d5febc141631c93101c85e",
+      "status": "PASS",
+      "step_counts": {
+        "FAIL": 0,
+        "NOT_EXECUTED": 7,
+        "PASS": 48
+      }
+    },
+    "record_path": "reports/assurance/OCOR-DEV-REM-0067-RCCAD/OCOR-DEV-REM-0067.json",
+    "review_request_id": "OCOR-DEV-REM-0067-264fbdef302d-pre",
+    "self_check": {
+      "cells": 35,
+      "rows": 7,
+      "scan_sha256": "cc8af69af9b38df0e69de84fbd070781698ccd588eb65c6b9f6dee9272c85c0a",
+      "test_ids_collected": 11
+    },
+    "status": "PREVENTIVE_REVIEW_REQUEST_READY",
+    "worktree": ".ocor/worktrees/rem-0067-fuseki-ci-label"
+  },
   "rem0068_assigned_cycle1": {
     "adopted_option": "1",
     "allowlist_precheck": {
@@ -34393,15 +34523,23 @@
       "path": "reports/development/EXECUTION_STATE.json"
     }
   },
+  "task_id": "OCOR-DEV-REM-0067",
   "test_results": {
-    "passed": 652,
-    "sha256": "8acb980a8cae647ff1b189fa348bc766c3649cf399cbaa98c2d4e35acdb4aeb9",
-    "skipped": 0,
-    "subtests_passed": 525
+    "base_sha": "de2eeb635ec20798b7bc86151bbeba87d86d7150",
+    "head_sha": "264fbdef302dfbbba0919f43ca84ae259b26fe09",
+    "sha256": "24469f59c64c46bd844dac65d8c9175d078ab1fde0d5febc141631c93101c85e",
+    "status": "PASS",
+    "step_counts": {
+      "FAIL": 0,
+      "NOT_EXECUTED": 7,
+      "PASS": 48
+    }
   },
   "unit": "OCOR-DEV-REM-0067",
-  "unresolved_blockers": [],
-  "updated_at": "2026-12-11T01:05:23Z",
+  "unresolved_blockers": [
+    "OCOR-DEV-REM-0063-0031-EVIDENCE-DEPOSIT"
+  ],
+  "updated_at": "2026-12-11T02:16:37Z",
   "verdict_sha256": "aa4d79726e7037176ae7a04d650eafffba16f06d46dc80ee44ac1fccf13e805f",
   "verify_request_id": null,
   "worktree": ".ocor/worktrees/rem-0067-fuseki-ci-label"
