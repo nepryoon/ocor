@@ -1,6 +1,6 @@
 # OCOR-DEV-REM-0063-GATEWAY-REASON-CODE-CREDIT
 
-Status: `OPEN_PO_NORMATIVE_DECISION_REQUIRED`.
+Status: `DECIDED_BY_PO`.
 
 Implementatore di questa pubblicazione: Codex CLI, modello non esposto dal runtime, OpenAI.
 
@@ -30,3 +30,7 @@ Opzione 1. Identifica il produttore della risposta e conserva i controlli sulle 
 ## Impatto
 
 Il blocco riguarda la PR #722 e le unità che richiedono l'integrazione di `OCOR-DEV-REM-0063`, fra cui `OCOR-DEV-REM-0070`. `OCOR-DEV-REM-0067` conserva il proprio checkpoint. Nessuna modifica a `inputs/`, ai claim, ai contratti, ai reason code approvati, a `NCR-C2-014` o alla priorità di `NCP-U15`.
+
+## Disposition del 2026-12-11
+
+Il PO adotta l'opzione 1 di `OCOR-DEV-REM-0063-GATEWAY-REASON-CODE-CREDIT (2026-12-11)` sul testo pubblicato al commit `0f873b0b37236a8bd07902c7adc9b35d514eadd2`, SHA-256 `bfb48afd86a9813e17338ac9f9f7230e13d0b2285f7f2946ec881aaaa5701ca7`. Decisione presa per conto del PO da Claude Opus 5.5, effort `max`. Il cambiamento è limitato al test di attribuzione di REM-0060 sul branch della PR #722. `OCOR-DEV-REM-0063-SINGLE-MODULE-TIMEOUT` segue la propria disposizione.
