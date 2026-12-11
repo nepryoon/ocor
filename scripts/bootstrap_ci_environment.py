@@ -3,7 +3,7 @@
 
 The local bootstrap's machine-specific Fuseki image identity check is unchanged.
 CI builds the locked Dockerfile (pinned base and SHA-512 source), records its image
-identity, and qualifies that image through the existing typed service validator.
+identity on a dedicated CI tag, and qualifies it through the typed service validator.
 """
 
 from __future__ import annotations
@@ -21,6 +21,7 @@ from typing import Any, TypedDict
 from acquire_fuseki_archive import acquire, build_context
 from bootstrap_development_environment import replace_env, write_secret_file
 from ocor_bootstrap_lib import BootstrapError, load_json, root, run, validate_locks
+from verify_external_services import CI_FUSEKI_IMAGE
 
 
 def redact(text: str, secrets: list[str]) -> str:
@@ -307,10 +308,11 @@ def ci_resources(repository: Path) -> Path:
     profile = repository / ".ocor/ci-resources.yaml"
     if profile.is_symlink():
         raise BootstrapError("CI resource profile must not be a symlink")
-    # JSON is a YAML subset. Keep the governed Compose, image and Dockerfile intact.
-    profile.write_text(json.dumps({"services": {"fuseki": {"environment": {
-        "JVM_ARGS": "-Xms128m -Xmx1G"
-    }}}}, indent=2, sort_keys=True) + "\n")
+    fuseki = {
+        "environment": {"JVM_ARGS": "-Xms128m -Xmx1G"},
+        "image": CI_FUSEKI_IMAGE,
+    }
+    profile.write_text(json.dumps({"services": {"fuseki": fuseki}}, indent=2, sort_keys=True) + "\n")
     return profile
 
 
@@ -365,8 +367,8 @@ def provision(repository: Path, timeout: int) -> dict[str, object]:
         raise BootstrapError("Fuseki recipe differs from the locked base/source")
     archive, acquisition = acquire(repository, timeout=budget())
     with build_context(repository, archive) as context:
-        execute_logged(repository, ["docker", "build", "--progress=plain", "--pull", "-t", fuseki["output_image"], str(context)], "Fuseki recipe build", budget(), "ci_fuseki_build.log")
-    image_id = execute(repository, ["docker", "image", "inspect", fuseki["output_image"], "--format", "{{.Id}}"], "Fuseki identity capture", min(30, budget())).strip()
+        execute_logged(repository, ["docker", "build", "--progress=plain", "--pull", "-t", CI_FUSEKI_IMAGE, str(context)], "Fuseki recipe build", budget(), "ci_fuseki_build.log")
+    image_id = execute(repository, ["docker", "image", "inspect", CI_FUSEKI_IMAGE, "--format", "{{.Id}}"], "Fuseki identity capture", min(30, budget())).strip()
     env_file = write_secret_file(repository)
     ca = repository / ".ocor/spire"
     ca.chmod(0o700)
@@ -409,7 +411,10 @@ def provision(repository: Path, timeout: int) -> dict[str, object]:
     print(json.dumps({"operation": "control-plane SVID", "exit_code": 0}), flush=True)
     for script in ("deploy/bootstrap/init/initialize_services.py", "deploy/bootstrap/fixtures/load_fixtures.py"):
         execute(repository, [sys.executable, script, "--env-file", str(env_file)], script, budget())
-    health = json.loads(execute(repository, [sys.executable, "scripts/verify_external_services.py", "--execute", "--typed"], "typed service health", budget()))
+    health = json.loads(execute(repository, [
+        sys.executable, "scripts/verify_external_services.py", "--execute", "--typed",
+        "--expected-fuseki-image", CI_FUSEKI_IMAGE,
+    ], "typed service health", budget()))
     return {"status": "PASS", "fuseki_built_image_id": image_id, "fuseki_lock_image_id": fuseki["output_sha256"], "fuseki_max_heap_bytes": 1073741824, "services": health, "fuseki_archive": acquisition, "provisioning_seconds": round(timeout - (deadline - time.monotonic()), 3)}
 
 
