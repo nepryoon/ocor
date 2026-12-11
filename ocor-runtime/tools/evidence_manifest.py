@@ -8,11 +8,14 @@ import hashlib
 import json
 import os
 import re
+import sys
 import tempfile
 from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 from typing import Any
+
+_REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 
 NON_QUALIFYING = {"SKIPPED", "UNAVAILABLE", "NOT_EXECUTED", "XFAIL"}
 TASK_ID = re.compile(r"OCOR-DEV-[0-9]{4}")
@@ -331,27 +334,109 @@ def _superseded(
     return evidence_path, raw_path, raw_digest, superseded
 
 
-def validate_manifest(manifest_path: Path, *, task_id: str, non_skipped: bool) -> bool:
-    """Fail closed unless task evidence and every requirement result are reproducible.
 
-    A first artifact with ``requalification_kind: "regression"`` receives the checks that do not
-    concern requirements; the ``supersedes`` chain is then followed, through the supersession link
-    of each later regression hop, to the latest non-regression record, which receives every
-    qualifying check, ledger included
-    (NCP-U06-0004-REGRESSION-MANIFEST-VALIDATION (2026-11-04), option 1)."""
-    manifest = _load_json(manifest_path)
+def _repository_manifest(manifest_path: Path) -> str | None:
+    """Identify repository paths before opening the manifest, including missing files."""
+    path = Path(os.path.abspath(manifest_path))
+    try:
+        canonical = path.resolve()
+    except (OSError, ValueError, RuntimeError) as exc:
+        raise ManifestError("invalid repository manifest path") from exc
+    if not path.is_relative_to(_REPOSITORY_ROOT):
+        if canonical.is_relative_to(_REPOSITORY_ROOT):
+            raise ManifestError("invalid repository manifest path")
+        return None
+    relative = path.relative_to(_REPOSITORY_ROOT)
+    if (
+        canonical != path
+        or relative.parts[:2] != ("reports", "evidence")
+        or len(relative.parts) != 4
+        or relative.name != "MANIFEST.json"
+    ):
+        raise ManifestError("invalid repository manifest path")
+    return relative.as_posix()
+
+
+def _decode_object(raw: bytes) -> dict[str, Any]:
+    try:
+        value = json.loads(raw.decode("utf-8"))
+    except (ValueError, RecursionError) as exc:
+        raise ManifestError("invalid current evidence JSON") from exc
+    if not isinstance(value, dict):
+        raise ManifestError("current evidence JSON must be an object")
+    return value
+
+
+def _selected_pair_entry(
+    artifacts: Sequence[Any], *, name: str, owner: str, role: str
+) -> Mapping[str, Any]:
+    entries = [item for item in artifacts if isinstance(item, Mapping) and item.get("path") == name]
+    if len(entries) != 1 or entries[0].get("task_id") != owner:
+        raise ManifestError(f"current head manifest {role} entry mismatch")
+    return entries[0]
+
+
+def _repository_pair(
+    relative: str, task_id: str
+) -> tuple[dict[str, Any], Path, Path, str, dict[str, Any]]:
+    # The standalone CLI starts with tools/ on sys.path. Load the selector from
+    # the checkout that supplied this program, never from the manifest directory.
+    source_root = str(Path(__file__).resolve().parents[2])
+    sys.path.insert(0, source_root)
+    try:
+        from scripts.validate_current_evidence_head import SelectionFinding, Store, select_current_evidence
+    finally:
+        sys.path.pop(0)
+
+    selection = select_current_evidence(Store(_REPOSITORY_ROOT, None), task_id=task_id, manifest_path=relative)
+    if isinstance(selection, SelectionFinding):
+        raise ManifestError(f"{selection.task_id}: {selection.reason}")
+    manifest = _decode_object(selection.manifest_bytes)
     artifacts = manifest.get("artifacts")
     if not isinstance(artifacts, list):
         raise ManifestError("manifest artifacts must be an array")
-    evidence_entry = next((item for item in artifacts if item.get("task_id") == task_id), None)
-    raw_entry = next((item for item in artifacts if item.get("task_id") == f"{task_id}-RAW"), None)
-    if evidence_entry is None:
-        raise ManifestError(f"manifest has no evidence entry for {task_id}")
-    if raw_entry is None:
-        raise ManifestError(f"manifest has no raw evidence entry for {task_id}")
-    evidence_path, raw_path, raw_digest = _resolve_pair(manifest_path, evidence_entry, raw_entry)
+    evidence_path = _REPOSITORY_ROOT / selection.head.record.path
+    raw_path = _REPOSITORY_ROOT / selection.raw_path
+    evidence_entry = _selected_pair_entry(artifacts, name=evidence_path.name, owner=task_id, role="record")
+    raw_entry = _selected_pair_entry(artifacts, name=raw_path.name, owner=f"{task_id}-RAW", role="raw")
+    record_bytes = selection.head.record.raw
+    if evidence_entry.get("sha256") != hashlib.sha256(record_bytes).hexdigest():
+        raise ManifestError("current head evidence digest mismatch")
+    if raw_entry.get("sha256") != selection.raw_sha256:
+        raise ManifestError("current head raw evidence digest mismatch")
+    record = _decode_object(record_bytes)
+    if record.get("task_id") != task_id:
+        raise ManifestError("current evidence record belongs to another task")
+    if record.get("raw_output_sha256") != selection.raw_sha256:
+        raise ManifestError("record raw-output digest mismatch")
+    return manifest, evidence_path, raw_path, selection.raw_sha256, record
 
-    record = _load_json(evidence_path)
+
+def validate_manifest(manifest_path: Path, *, task_id: str, non_skipped: bool) -> bool:
+    """Fail closed unless task evidence and every requirement result are reproducible.
+
+    Select the repository head before checking its regression chain. Local
+    manifests provide their first task pair under the local-file contract.
+    The first non-regression record receives every qualifying check, ledger
+    included (NCP-U06-0004-REGRESSION-MANIFEST-VALIDATION, option 1).
+    """
+    relative = _repository_manifest(manifest_path)
+    if relative is None:
+        manifest = _load_json(manifest_path)
+        artifacts = manifest.get("artifacts")
+        if not isinstance(artifacts, list):
+            raise ManifestError("manifest artifacts must be an array")
+        evidence_entry = next((item for item in artifacts if item.get("task_id") == task_id), None)
+        raw_entry = next((item for item in artifacts if item.get("task_id") == f"{task_id}-RAW"), None)
+        if evidence_entry is None:
+            raise ManifestError(f"manifest has no evidence entry for {task_id}")
+        if raw_entry is None:
+            raise ManifestError(f"manifest has no raw evidence entry for {task_id}")
+        evidence_path, raw_path, raw_digest = _resolve_pair(manifest_path, evidence_entry, raw_entry)
+        record = _load_json(evidence_path)
+    else:
+        manifest, evidence_path, raw_path, raw_digest, record = _repository_pair(relative, task_id)
+        artifacts = manifest["artifacts"]
     seen = {evidence_path.name}
     if record.get("requalification_kind") == REGRESSION_KIND:
         _validate_regression(
