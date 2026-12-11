@@ -1,6 +1,6 @@
 # OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION
 
-Status: `OPEN_PO_NORMATIVE_DECISION_REQUIRED`.
+Status: `DECIDED_BY_PO`.
 
 Implementatore di questa pubblicazione: Codex CLI, modello ed effort non esposti dal runtime, OpenAI.
 
@@ -86,3 +86,9 @@ Opzione 1. Fornisce una sola autorità con l'identità già approvata, distingue
 ## Impatto
 
 Questa richiesta riguarda l'unità REM-0070. Il lettore storico `ocor-runtime/tools/evidence_manifest.py` resta nel quesito già aperto `OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION`. La decisione su quel lettore resta necessaria per il suo lavoro: l'API interna proposta qui può servirlo se la sua decisione lo autorizza. Nessun codice di REM-0070 parte prima della decisione. Nessuna modifica a workflow, soglie, record sigillati o `inputs/`. Claim invariati.
+
+## Disposition del Product Owner
+
+`OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION (2026-12-11)`, opzione 1. Decisione normativa del PO presa di persona.
+
+I due gate condividono la decisione pura di REM-0068 tramite l'interfaccia interna introdotta da REM-0072. Il gate di deriva fallisce quando la selezione è invalida. Il codice di REM-0070 può partire dopo l'integrazione della correzione e dello state sync di REM-0063.
