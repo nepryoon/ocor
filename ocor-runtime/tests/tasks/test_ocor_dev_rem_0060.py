@@ -729,7 +729,7 @@ REGISTER = ROOT / "reports/development/NORMATIVE_CONFORMANCE_REGISTER.json"
 # the query gateway gets credit only for an assertion on a response of one of these wire operations.
 GATEWAY_OPERATIONS = frozenset({"GetObject", "QueryObjectSet", "Search", "Traverse", "Explain", "GetProvenance"})
 GATEWAY_FIXTURE_MODULE = "test_ocor_dev_rem_0049"
-GATEWAY_PROJECTION_CASES = "test_ocor_dev_rem_0052.py"
+GATEWAY_PROJECTION_CASES = "ocor-runtime/tests/tasks/test_ocor_dev_rem_0052.py"
 rem0060_gateway_backends = projection_cases.gateway_backends
 
 
@@ -740,7 +740,7 @@ def _gateway_receivers(tree: ast.Module, relative: str) -> set[str]:
                  for alias in node.names if alias.name == "NamedQueryHttpAdapter"}
     receivers.update(f"{alias.asname or alias.name}.Gateway" for node in tree.body if isinstance(node, ast.Import)
                      for alias in node.names if alias.name == GATEWAY_FIXTURE_MODULE)
-    if Path(relative).name == f"{GATEWAY_FIXTURE_MODULE}.py":
+    if relative == f"ocor-runtime/tests/tasks/{GATEWAY_FIXTURE_MODULE}.py":
         receivers.add("Gateway")
     return receivers
 
@@ -786,7 +786,7 @@ def _gateway_assertions(tree: ast.Module, relative: str) -> list[tuple[str, str,
     is admitted only when it asserts the code of its response argument (not its own result).
     """
     constructors = _gateway_receivers(tree, relative)
-    projection_cases = Path(relative).name == GATEWAY_PROJECTION_CASES
+    projection_cases = relative == GATEWAY_PROJECTION_CASES
     response_helpers: dict[str, list[tuple[str, int]]] = {}
     if projection_cases:
         for node in tree.body:
@@ -978,6 +978,8 @@ def test_named_query_http_get_object_rejects_an_inconsistent_served_branch(
     typedb, jena, audit_log = rem0060_gateway_backends
     fixture = gateway_cases.Gateway(typedb, jena, audit_log)
     gateway_cases.load_fleet(fixture, typedb)
+    jena.publish(gateway_cases.V1, {"label": gateway_cases.V1, "classification": "SECRET",
+                                    "provenanceRef": "urn:ocor:provenance:source-1"})
     body = gateway_cases.get_object_body()
     principal = gateway_cases.principal()
     control = fixture.http.invoke("GetObject", body, principal)
@@ -1006,6 +1008,8 @@ def test_named_query_http_get_object_propagates_a_typed_projection_deferral(
     typedb, jena, audit_log = rem0060_gateway_backends
     fixture = gateway_cases.Gateway(typedb, jena, audit_log)
     gateway_cases.load_fleet(fixture, typedb)
+    jena.publish(gateway_cases.V1, {"label": gateway_cases.V1, "classification": "SECRET",
+                                    "provenanceRef": "urn:ocor:provenance:source-1"})
     body = gateway_cases.get_object_body()
     principal = gateway_cases.principal()
     assert fixture.http.invoke("GetObject", body, principal).status == 200
