@@ -1388,7 +1388,7 @@
     }
   },
   "evidence_paths": [],
-  "exact_next_action": "Riprendere OCOR-DEV-REM-0063 da 9c08cda6df48850fba88d7117660cf4e63c8a514 in .ocor/worktrees/rem0063-ci-part-wall-a1. Applicare l\u2019opzione 1 di OCOR-DEV-REM-0063-GATEWAY-REASON-CODE-CREDIT (2026-12-11): prima RED positivo e tre negativi sull\u2019attribuzione al Named Query Gateway in test_ocor_dev_rem_0060.py, poi GREEN, parit\u00e0 delle altre superfici e confronto AST. Rileggere OCOR-DEV-REM-0063-SINGLE-MODULE-TIMEOUT prima di qualificare un altro HEAD della PR #722. REM-0067 riprende da 264fbdef302dfbbba0919f43ca84ae259b26fe09 quando torna eseguibile, con preflight pinned e controllo quota prima della campagna.",
+  "exact_next_action": "Riprendere OCOR-DEV-REM-0063 da 9c08cda6df48850fba88d7117660cf4e63c8a514 in .ocor/worktrees/rem0063-ci-part-wall-a1. Prima RED e GREEN per l\u2019opzione 1 di OCOR-DEV-REM-0063-GATEWAY-REASON-CODE-CREDIT sul Named Query Gateway, con prova di parit\u00e0 e confronto AST. Poi applicare separatamente l\u2019opzione 2 di OCOR-DEV-REM-0063-SINGLE-MODULE-TIMEOUT: quattro gruppi da 1.152 casi, modulo autonomo da 9.216 casi e prova di unione esatta. Gate, revisione preventiva e nuova CI su PR #722 dopo entrambe. REM-0067 conserva il checkpoint 264fbdef302dfbbba0919f43ca84ae259b26fe09.",
   "execution_commit": "b11b5ad919bc9432ac9d50808867c0097338655f",
   "full_campaign": {
     "execution": "GITHUB_ACTIONS",
@@ -15982,9 +15982,13 @@
       "status": "PASS"
     }
   ],
-  "next_action": "Riprendere OCOR-DEV-REM-0063 da 9c08cda6df48850fba88d7117660cf4e63c8a514 in .ocor/worktrees/rem0063-ci-part-wall-a1. Applicare l\u2019opzione 1 di OCOR-DEV-REM-0063-GATEWAY-REASON-CODE-CREDIT (2026-12-11): prima RED positivo e tre negativi sull\u2019attribuzione al Named Query Gateway in test_ocor_dev_rem_0060.py, poi GREEN, parit\u00e0 delle altre superfici e confronto AST. Rileggere OCOR-DEV-REM-0063-SINGLE-MODULE-TIMEOUT prima di qualificare un altro HEAD della PR #722. REM-0067 riprende da 264fbdef302dfbbba0919f43ca84ae259b26fe09 quando torna eseguibile, con preflight pinned e controllo quota prima della campagna.",
+  "next_action": "Riprendere OCOR-DEV-REM-0063 da 9c08cda6df48850fba88d7117660cf4e63c8a514 in .ocor/worktrees/rem0063-ci-part-wall-a1. Prima RED e GREEN per l\u2019opzione 1 di OCOR-DEV-REM-0063-GATEWAY-REASON-CODE-CREDIT sul Named Query Gateway, con prova di parit\u00e0 e confronto AST. Poi applicare separatamente l\u2019opzione 2 di OCOR-DEV-REM-0063-SINGLE-MODULE-TIMEOUT: quattro gruppi da 1.152 casi, modulo autonomo da 9.216 casi e prova di unione esatta. Gate, revisione preventiva e nuova CI su PR #722 dopo entrambe. REM-0067 conserva il checkpoint 264fbdef302dfbbba0919f43ca84ae259b26fe09.",
   "next_executable_action": "Rileggere le disposition di OCOR-DEV-REM-0063-GATEWAY-REASON-CODE-CREDIT (PR #946) e OCOR-DEV-REM-0063-SINGLE-MODULE-TIMEOUT (PR #947). Riprendere REM-0063 secondo le decisioni adottate prima di qualificare un altro HEAD. In attesa, riprendere OCOR-DEV-REM-0067 da 264fbdef302dfbbba0919f43ca84ae259b26fe09 in .ocor/worktrees/rem-0067-fuseki-ci-label dopo la revisione preventiva SKIPPED. Applicare i gate del checkpoint e verificare la quota Docker Hub prima della campagna a quattro corsie.",
   "next_task": "OCOR-DEV-REM-0067",
+  "pending_repairs": [
+    "OCOR-DEV-REM-0063-GATEWAY-REASON-CODE-CREDIT",
+    "OCOR-DEV-REM-0063-SINGLE-MODULE-TIMEOUT"
+  ],
   "percorso_g6_registration_20261210": {
     "baseline_commit": "f1a984adba55a05abcf8733ef123518e679b6d3d",
     "blocker_registry_comparison": {
@@ -29974,6 +29978,15 @@
     "Chiusa l\u2019acquisizione Git del classificatore. Il sottoproblema 8 sul formato delle richieste \u00e8 eseguibile.",
     "Chiusa la CLI formato sul diff del sottoproblema 9. Il sottoproblema 10 sui tre workflow \u00e8 eseguibile."
   ],
+  "single_module_timeout": {
+    "branch": "governed/decision-request-rem0063-single-module-timeout",
+    "commit": "8eacec7f39620fe8af9cf0ee57bc8fc1d20ae741",
+    "note": "decisa per conto del PO, modello claude-opus-5-5, effort max",
+    "option": "2",
+    "path": "reports/development/decision_requests/OCOR-DEV-REM-0063-SINGLE-MODULE-TIMEOUT.md",
+    "pr": 947,
+    "sha256": "e50b25c5394bf1575ed48d28a206f3b7f7b602f8dcb0b941d8373b93960484d5"
+  },
   "state_only_import_exit_decision_request": {
     "branch": "governed/decision-request-rem0066-state-only-import-exit",
     "commit": "34053edb0c4d9167598b649c46cc84a893094d36",
@@ -34920,7 +34933,7 @@
       "path": "reports/development/EXECUTION_STATE.json"
     }
   },
-  "status": "GATEWAY_REPAIR_AUTHORISED_AWAITING_RED",
+  "status": "REPAIRS_AUTHORISED_AWAITING_RED",
   "task_id": "OCOR-DEV-REM-0063",
   "test_results": {
     "head_sha": "9c08cda6df48850fba88d7117660cf4e63c8a514",
@@ -34933,10 +34946,8 @@
     }
   },
   "unit": "OCOR-DEV-REM-0063",
-  "unresolved_blockers": [
-    "OCOR-DEV-REM-0063-SINGLE-MODULE-TIMEOUT"
-  ],
-  "updated_at": "2026-12-11T04:45:11Z",
+  "unresolved_blockers": [],
+  "updated_at": "2026-12-11T04:53:40Z",
   "verdict_sha256": "aa4d79726e7037176ae7a04d650eafffba16f06d46dc80ee44ac1fccf13e805f",
   "verify_request_id": null,
   "worktree": ".ocor/worktrees/rem0063-ci-part-wall-a1"
