@@ -1,6 +1,6 @@
 {
   "background_activities_remaining": false,
-  "baseline_commit": "e0b2546b0423c63abb725e8aabe7631d432409da",
+  "baseline_commit": "2891ebb85308176693986e6c391bc816a0b1d6d8",
   "blocker_manifest": {
     "historical_sha256_before_b2_section_absent_recheck": "ff57d78b77a378c7d4e1671797f7af727fc55d9bb182012054593d195a13a497",
     "historical_sha256_before_continuita_recheck_20261204": "eb7c6cf641ba58ead5d28727344eecb6065f6fe560d275325b040948f8d65bff",
@@ -119,7 +119,10 @@
     "sha256_before_gate_insertion": "e0492f1d92d46e4139c253001eb8412af51df85ef734ef1f02af7ee1289d9b88"
   },
   "blocking_tasks": [
-    "OCOR-DEV-REM-0063"
+    "OCOR-DEV-REM-0072",
+    "OCOR-DEV-REM-0070",
+    "OCOR-DEV-REM-0067",
+    "OCOR-DEV-REM-0071"
   ],
   "claims": {
     "E1": 0,
@@ -454,6 +457,28 @@
       "title": "Riqualifica di OCOR-DEV-0031 sul generatore MCP candidato",
       "unit_branch": "governed/ocor-dev-rem-0063-ci-part-wall",
       "updated_at": "2026-12-10T23:35:12Z"
+    },
+    {
+      "blocked_tasks": [
+        "OCOR-DEV-REM-0072",
+        "OCOR-DEV-REM-0070",
+        "OCOR-DEV-REM-0067",
+        "OCOR-DEV-REM-0071"
+      ],
+      "decision_level": "NORMATIVE",
+      "evidence": {
+        "branch": "governed/decision-request-rem0072-0004-manifest-admission",
+        "commit": "1b6b92d9116df55e4f4b359cee148cd6213d280c",
+        "path": "reports/development/decision_requests/OCOR-DEV-REM-0072-0004-MANIFEST-ADMISSION.md",
+        "sha256": "1c34708f0440beb80233f4dbfe5fa695de95f90447cf3bf582302aac0eb5f6be"
+      },
+      "id": "OCOR-DEV-REM-0072-0004-MANIFEST-ADMISSION",
+      "pr": 960,
+      "recommendation": "Option 1: ammettere la sola coppia nuova in coda, con prova dell'identit\u00e0 dei byte preesistenti.",
+      "status": "OPEN_PO_NORMATIVE_DECISION_REQUIRED",
+      "summary": "La testa del task fissa il consumatore autorizzato; il gate E3 rifiuta il successore senza una voce nello stesso manifest.",
+      "title": "Ammissione della nuova coppia di regressione di OCOR-DEV-0004 nel manifest G0",
+      "unit_branch": "governed/ocor-dev-rem-0072-manifest-head"
     }
   ],
   "direct_ready_disposition": "REM-0063 attende OCOR-DEV-REM-0063-0031-INPUT-DRIFT. REM-0070 segue la sua integrazione. Le campagne G6 restano soggette alle condizioni del piano.",
@@ -5004,93 +5029,60 @@
   "historical_worktree_before_terminal_blocked_confirm_20261204": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-continuita-recheck-20261204",
   "historical_worktree_before_terminal_blocked_confirm_20261206": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-rem0066-redesign-plan-allowlist-20261206",
   "in_progress_unit": {
-    "blocked_on": "OCOR-DEV-REM-0063-0031-INPUT-DRIFT",
-    "branch": "governed/ocor-dev-rem-0063-ci-part-wall",
-    "head": "7343d962ac62828feed3159c4d319c49e5e0eb19",
+    "blocked_on": "OCOR-DEV-REM-0072-0004-MANIFEST-ADMISSION",
+    "branch": "governed/ocor-dev-rem-0072-manifest-head",
+    "head": "cc199ebeb4ce19cb9a552048d12559fceba74ded",
     "status": "BLOCKED_ON_DECISION",
-    "unit": "OCOR-DEV-REM-0063"
+    "unit": "OCOR-DEV-REM-0072"
   },
   "independent_reachable_tasks_after_excluding_blocked_roots": [],
   "local_controls": {
-    "base_sha": "e0b2546b0423c63abb725e8aabe7631d432409da",
-    "candidate_branch": "governed/ocor-dev-rem-0063-ci-part-wall",
-    "candidate_campaign": "NOT_EXECUTED",
-    "candidate_checkpoint": "7343d962ac62828feed3159c4d319c49e5e0eb19",
-    "candidate_merge": "ABORTED_LOCAL_PROBE_NO_COMMIT",
-    "candidate_prereview": "NOT_EXECUTED",
-    "candidate_verification": "NOT_EXECUTED",
-    "candidate_worktree": ".ocor/worktrees/rem0063-ci-part-wall-a1",
-    "current_heads": {
-      "0031": "OCOR-DEV-0031-requalified-rem0060-df57e2bc9a4f",
-      "count": 75,
-      "status": "PASS",
-      "stdout_sha256": "fe4aa3ad34adc9223ad9673ca51bb3da97aaee822abe237b02ad2cc9b9d7e06c"
-    },
-    "drift": {
-      "checked_inputs": 729,
-      "checked_tasks": 75,
-      "drifted_inputs": 1,
-      "merge_sha256": "d5036fc3072e4761db98b5a8fed1b5b6a7da1b0e5d0f4bca4e11e4adb2d34e99",
-      "path": "ocor-runtime/src/ocor_runtime/c1/codegen.py",
-      "recorded_sha256": "e564ee4a80bf84c87f5f725603dcfc40072358b679ea91b49aad561461e970b3",
-      "status": "FAIL",
-      "stdout_sha256": "6afb5f865d0fb93d3b5b98a2839d179ce1641b8ae0be0151b90e1e10bb1ab226",
-      "task_id": "OCOR-DEV-0031"
-    },
-    "implementer": {
-      "agent": "Codex",
-      "cli_version": "0.170.0",
-      "provider": "OpenAI"
-    },
-    "new_decision_request": {
-      "branch": "governed/decision-request-rem0063-0031-input-drift",
-      "commit": "3dd7e754a08c6cd9bfd0ec896cc082f2f49a9624",
-      "path": "reports/development/decision_requests/OCOR-DEV-REM-0063-0031-INPUT-DRIFT.md",
-      "sha256": "6f94df836ec858cc73888dfcc3e21a0a8a104609041d49377652c947b9203fcd"
-    },
-    "partition_alignment_decision": {
-      "branch": "governed/decision-request-rem0063-partition-alignment",
-      "commit": "78bde70d87f1c795d9b752f7f70eb0ff80a35fa7",
-      "path": "reports/development/decision_requests/OCOR-DEV-REM-0063-PARTITION-ALIGNMENT.md",
-      "sha256": "639eb8d38fb2b4df55a9cc090c772661d2d11ab17c6bb0a662949e338d375ee8"
-    },
-    "partition_collect_only": {
-      "cases": 60165,
-      "max_estimated_non_singleton_seconds": 961.3,
-      "max_estimated_seconds": 1800.0,
-      "min_parts_for_each_workflow": [
-        7,
-        7,
-        7,
-        7
-      ],
-      "status": "DIAGNOSTIC_PENDING_REMEASUREMENT",
-      "stdout_sha256": "acb82a215c8b37d5a72cd37a5c989c1d92639dc64c2c58630b64ffbb135e7a91"
+    "candidate_suite": "NOT_EXECUTED",
+    "independent_verification": "NOT_EXECUTED",
+    "pre_admission_baseline_diagnostic": {
+      "code_head": "2891ebb85308176693986e6c391bc816a0b1d6d8",
+      "evidence_gate": {
+        "args": "scripts/validate_runtime_evidence.py --task OCOR-DEV-0004 --non-skipped --manifest reports/evidence/G0/MANIFEST.json",
+        "exit_code": 0,
+        "opened_repository_manifest": true,
+        "raw_sha256": "aed486a5a7c9ee7898d495b6d110c20fcad9256f06bb7bc0c78e6954d454239f",
+        "trace_sha256": "0cf24695af01e8a79598a56c6152cd758f7ce63c97a2c10107e465efe2fc7c45"
+      },
+      "kind": "DIAGNOSTIC_BASELINE_ONLY",
+      "pytest": {
+        "args": "-m pytest -p no:cacheprovider -q -rfEs --tb=line ocor-runtime/tests/tasks/test_ocor_dev_0004.py",
+        "exit_code": 0,
+        "opened_consumer_source": true,
+        "opened_repository_manifest": false,
+        "passed": 10,
+        "raw_sha256": "ac7ee2c43368e57d190c6ac089b2190a1f05864eabdfdc3e6d564b749e85fcc3",
+        "skipped": 0,
+        "trace_sha256": "29cb0c292593a291aefcb9a388f3dd7b84473348d11813a18ac566a8950d8eaf",
+        "trace_size_bytes": 783236
+      },
+      "report_directory": "~/.ocor-codex/rem-0072-manifest-head/pre-admission-baseline",
+      "tool": "strace  -f -y -qq -s 400 -e trace=open,openat,openat2,stat,lstat,newfstatat,statx,getdents,getdents64,execve,execveat"
     }
   },
-  "minimal_unblock_action": "Rileggere la disposition di OCOR-DEV-REM-0063-0031-INPUT-DRIFT. Se autorizzata, riprendere da 7343d962ac62828feed3159c4d319c49e5e0eb19 in .ocor/worktrees/rem0063-ci-part-wall-a1, riallineare a origin/main e applicare il solo perimetro adottato per la riqualifica di OCOR-DEV-0031 prima della pubblicazione della PR #722.",
-  "next_executable_action": "Riprendere OCOR-DEV-REM-0063 da 7343d962ac62828feed3159c4d319c49e5e0eb19 su governed/ocor-dev-rem-0063-ci-part-wall, worktree .ocor/worktrees/rem0063-ci-part-wall-a1. Applicare l\u2019opzione 1 di OCOR-DEV-REM-0063-0031-INPUT-DRIFT (2026-12-11): comporre il merge autorizzato, congelare l\u2019albero di esecuzione e riqualificare OCOR-DEV-0031 con ingressi misurati prima del nuovo candidato per la PR #722. Conservare il checkpoint RED/GREEN di REM-0067.",
-  "next_task": "OCOR-DEV-REM-0063",
-  "open_decision_request": "OCOR-DEV-REM-0063-0031-INPUT-DRIFT",
-  "phase": "REM0067_RED_GREEN_COMPLETE",
+  "minimal_unblock_action": "Dopo la disposition di OCOR-DEV-REM-0072-0004-MANIFEST-ADMISSION (#960), riprendere REM-0072 dal contratto cc199ebeb4ce19cb9a552048d12559fceba74ded in .ocor/worktrees/rem-0072-manifest-head. Rimisurare i pin, controllare il perimetro di deposito e, se autorizzato, eseguire RED/GREEN e riqualifica 0004. Prima della verifica riprodurre il percorso rapido sul merge di prova con #959.",
+  "next_executable_action": "Dopo la disposition di OCOR-DEV-REM-0072-0004-MANIFEST-ADMISSION (#960), riprendere REM-0072 dal contratto cc199ebeb4ce19cb9a552048d12559fceba74ded in .ocor/worktrees/rem-0072-manifest-head. Rimisurare i pin, controllare il perimetro di deposito e, se autorizzato, eseguire RED/GREEN e riqualifica 0004. Prima della verifica riprodurre il percorso rapido sul merge di prova con #959.",
+  "next_task": "OCOR-DEV-REM-0072",
+  "open_decision_request": "OCOR-DEV-REM-0072-0004-MANIFEST-ADMISSION",
+  "phase": "REM0072_CONTRACT_CHECKPOINT",
   "preamble_recheck": {
-    "bytes": 804658,
-    "checked_request": "OCOR-DEV-REM-0066-WORKFLOW-PREPARATION",
-    "last_section": "OCOR-DEV-REM-0066-WORKFLOW-PREPARATION (2026-12-08) \u2014 decisione del PO, su delega completa",
-    "observed_at": "2026-12-08T16:06:26Z",
-    "option_applied": "2",
-    "path": "/home/luca/.ocor-codex/openhands_preamble.md",
-    "result": "SECTION_PRESENT",
-    "sha256": "b5836d2cc675d7032f491cb64618daa756b7c43489dd1fb4de474452e54fff8b"
+    "checked_request": "OCOR-DEV-REM-0072-0004-MANIFEST-ADMISSION",
+    "observed_at": "2026-12-11T18:30:08Z",
+    "result": "SECTION_ABSENT",
+    "sha256": "261cc71ed85d5a49c4072009bfe3f7e41a1e3cdf2da1c13b11f1a2ca0b9765f0"
   },
   "previous_report": {
-    "commit": "076a39744d7365dbe399cdb3c1bae48d013a2d10",
+    "commit": "d6ee8663cb4321e0dfa0c2d1647ad59a4a96e452",
     "path": "reports/development/TERMINAL_BLOCKED_REPORT.json",
-    "sha256": "b2cff15d80521be435d9256a43e5098209be0ac3c8ef1c6cec89b99a696acf46"
+    "sha256": "1277134f2f841b07618d997ce51fd3be9cf426dd24a3592f6075ab44e9084c3f"
   },
   "previous_status": "TERMINAL_BLOCKED",
-  "reason": "Il candidato REM-0063 ferma il gate di deriva. La riqualifica di 0031 attende OCOR-DEV-REM-0063-0031-INPUT-DRIFT.",
-  "recorded_at": "2026-12-10T23:35:12Z",
+  "reason": "La sola testa corrente completata che fissa il consumatore dei manifest \u00e8 quella di OCOR-DEV-0004. Il nuovo record richiede ammissione nel manifest G0, mentre la decisione vigente ne protegge tutti i byte.",
+  "recorded_at": "2026-12-11T18:30:08Z",
   "rem0060_iteration_limit_recheck_20261210": {
     "candidate_branch": "governed/ocor-dev-rem-0060-repair1-checkpoint",
     "candidate_head": "c79b61acc2cda04df11783907a26a86d107150f5",
@@ -5149,13 +5141,32 @@
     "worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0060-cycle1-activation-20261210"
   },
   "remaining_backlog_tasks": 9,
+  "remaining_work_dependencies": {
+    "ADOZIONE-PR599-FABLE52 e unit\u00e0 preparatorie G6": "PERCORSO-G6, punto 2, dopo REM-0070.",
+    "CI-CAMPAIGN-MEASURED-WEIGHTS": "Attende il merge di REM-0063 registrato su origin/main, APERTURA-CI-CAMPAIGN-MEASURED-WEIGHTS, punto 1.",
+    "OCOR-DEV-0060": "Voce NORMATIVE-CONFORMANCE-PROGRAMME in blockers e condizioni di PERCORSO-G6, punto 3.",
+    "OCOR-DEV-0062": "Voce NORMATIVE-CONFORMANCE-PROGRAMME in blockers e condizioni di PERCORSO-G6, punto 3.",
+    "OCOR-DEV-0063": "Voce NORMATIVE-CONFORMANCE-PROGRAMME in blockers e condizioni di PERCORSO-G6, punto 3.",
+    "OCOR-DEV-0064": "Voce NORMATIVE-CONFORMANCE-PROGRAMME in blockers e condizioni di PERCORSO-G6, punto 3.",
+    "OCOR-DEV-0065": "Voce NORMATIVE-CONFORMANCE-PROGRAMME in blockers e condizioni di PERCORSO-G6, punto 3.",
+    "OCOR-DEV-0066": "Voce NORMATIVE-CONFORMANCE-PROGRAMME in blockers e condizioni di PERCORSO-G6, punto 3.",
+    "OCOR-DEV-0067": "Voce NORMATIVE-CONFORMANCE-PROGRAMME in blockers e condizioni di PERCORSO-G6, punto 3.",
+    "OCOR-DEV-0068": "Voce NORMATIVE-CONFORMANCE-PROGRAMME in blockers e condizioni di PERCORSO-G6, punto 3.",
+    "OCOR-DEV-0069": "Voce NORMATIVE-CONFORMANCE-PROGRAMME in blockers e condizioni di PERCORSO-G6, punto 3.",
+    "OCOR-DEV-REM-0061": "Cache condizionata al provisioning di REM-0060, STATI-REM-0066-REM-0061, punto 2.",
+    "OCOR-DEV-REM-0063 (state sync)": "Dopo la correzione del consumatore, decisione OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION, punto 6. PR #959, 10/13.",
+    "OCOR-DEV-REM-0065 e piano post-PoC": "CONFINE-G6, punto 6, dopo le unit\u00e0 dei punti 1\u20135.",
+    "OCOR-DEV-REM-0067": "La correzione REM-0072 ha precedenza sul lavoro residuo, decisione OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION, punto 1. La campagna fallita attende REM-0071.",
+    "OCOR-DEV-REM-0070": "Attende entrambe le integrazioni, decisione OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION, punto 1.",
+    "OCOR-DEV-REM-0071": "Riqualifica 0049 misurata sul checkpoint 6401b3767d2ae4ff6135027e5ad40ca5060e4d40. Il checkpoint 6dfdaded del suo handoff richiede il ripristino del percorso rapido e il ricontrollo della supersession."
+  },
   "resolution": "OCOR-DEV-REM-0067 ha chiuso RED e GREEN. OCOR-DEV-REM-0063-0031-INPUT-DRIFT \u00e8 decisa, opzione 1.",
   "schema_version": "1.0",
   "session_resources_created": {
     "candidate_worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0060-cycle1-activation-20261210",
     "disposable_stack": "REMOVED"
   },
-  "status": "SUPERSEDED_BY_CONTINUITY_RECHECK",
+  "status": "TERMINAL_BLOCKED",
   "suspended_by_programme": [
     "OCOR-DEV-0060",
     "OCOR-DEV-0062",
@@ -5167,8 +5178,8 @@
     "OCOR-DEV-0068",
     "OCOR-DEV-0069"
   ],
-  "terminal_state": "NOT_TERMINAL",
-  "updated_at": "2026-12-11T00:11:35Z",
+  "terminal_state": "TERMINAL_BLOCKED",
+  "updated_at": "2026-12-11T18:30:08Z",
   "verify_request_id": null,
-  "worktree": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-rem0060-activation-20261210"
+  "worktree": ".ocor/worktrees/rem-0072-manifest-head"
 }

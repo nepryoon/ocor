@@ -16100,8 +16100,8 @@
       "status": "PASS"
     }
   ],
-  "next_action": "Rileggere la disposition di OCOR-DEV-REM-0072-0004-MANIFEST-ADMISSION (#960). Se adottata, riprendere il contratto locale cc199ebeb4ce19cb9a552048d12559fceba74ded nel worktree .ocor/worktrees/rem-0072-manifest-head, rimisurare i pin su origin/main e controllare i percorsi esatti di deposito prima del RED. Poi RED/GREEN, riqualifica 0004 se autorizzata e percorso rapido sul merge di prova con lo state sync di REM-0063 prima della verifica.",
-  "next_executable_action": "Rileggere la disposition di OCOR-DEV-REM-0072-0004-MANIFEST-ADMISSION (#960). Se adottata, riprendere il contratto locale cc199ebeb4ce19cb9a552048d12559fceba74ded nel worktree .ocor/worktrees/rem-0072-manifest-head, rimisurare i pin su origin/main e controllare i percorsi esatti di deposito prima del RED. Poi RED/GREEN, riqualifica 0004 se autorizzata e percorso rapido sul merge di prova con lo state sync di REM-0063 prima della verifica.",
+  "next_action": "Dopo la disposition di OCOR-DEV-REM-0072-0004-MANIFEST-ADMISSION (#960), riprendere REM-0072 dal contratto cc199ebeb4ce19cb9a552048d12559fceba74ded in .ocor/worktrees/rem-0072-manifest-head. Rimisurare i pin, controllare il perimetro di deposito e, se autorizzato, eseguire RED/GREEN e riqualifica 0004. Prima della verifica riprodurre il percorso rapido sul merge di prova con #959.",
+  "next_executable_action": "Dopo la disposition di OCOR-DEV-REM-0072-0004-MANIFEST-ADMISSION (#960), riprendere REM-0072 dal contratto cc199ebeb4ce19cb9a552048d12559fceba74ded in .ocor/worktrees/rem-0072-manifest-head. Rimisurare i pin, controllare il perimetro di deposito e, se autorizzato, eseguire RED/GREEN e riqualifica 0004. Prima della verifica riprodurre il percorso rapido sul merge di prova con #959.",
   "next_task": "OCOR-DEV-REM-0063",
   "partition_timeout_checkpoint": {
     "adopted_option": "2",
@@ -16561,6 +16561,36 @@
   "po_decisions_pending": [
     "OCOR-DEV-REM-0067-HELM-OPENBAO-MOUNT"
   ],
+  "pre_admission_baseline_diagnostic": {
+    "code_head": "2891ebb85308176693986e6c391bc816a0b1d6d8",
+    "evidence_gate": {
+      "args": "scripts/validate_runtime_evidence.py --task OCOR-DEV-0004 --non-skipped --manifest reports/evidence/G0/MANIFEST.json",
+      "exit_code": 0,
+      "opened_repository_manifest": true,
+      "raw_sha256": "aed486a5a7c9ee7898d495b6d110c20fcad9256f06bb7bc0c78e6954d454239f",
+      "trace_sha256": "0cf24695af01e8a79598a56c6152cd758f7ce63c97a2c10107e465efe2fc7c45"
+    },
+    "kind": "DIAGNOSTIC_BASELINE_ONLY",
+    "pytest": {
+      "args": "-m pytest -p no:cacheprovider -q -rfEs --tb=line ocor-runtime/tests/tasks/test_ocor_dev_0004.py",
+      "exit_code": 0,
+      "opened_consumer_source": true,
+      "opened_repository_manifest": false,
+      "passed": 10,
+      "raw_sha256": "ac7ee2c43368e57d190c6ac089b2190a1f05864eabdfdc3e6d564b749e85fcc3",
+      "skipped": 0,
+      "trace_sha256": "29cb0c292593a291aefcb9a388f3dd7b84473348d11813a18ac566a8950d8eaf",
+      "trace_size_bytes": 783236
+    },
+    "report_directory": "~/.ocor-codex/rem-0072-manifest-head/pre-admission-baseline",
+    "tool": "strace  -f -y -qq -s 400 -e trace=open,openat,openat2,stat,lstat,newfstatat,statx,getdents,getdents64,execve,execveat"
+  },
+  "pre_admission_preamble_recheck": {
+    "checked_request": "OCOR-DEV-REM-0072-0004-MANIFEST-ADMISSION",
+    "observed_at": "2026-12-11T18:30:08Z",
+    "result": "SECTION_ABSENT",
+    "sha256": "261cc71ed85d5a49c4072009bfe3f7e41a1e3cdf2da1c13b11f1a2ca0b9765f0"
+  },
   "pre_campaign_review": {
     "head_sha": "b5503572c66fed6280d65983de2b3026b0ded861",
     "request_id": "OCOR-DEV-REM-0063-b5503572c66f-pre",
@@ -31301,6 +31331,25 @@
     "status": "BLOCKED_OPEN_PO_NORMATIVE_DECISION_REQUIRED",
     "worktree": ".ocor/worktrees/rem-0072-manifest-head"
   },
+  "remaining_work_dependencies": {
+    "ADOZIONE-PR599-FABLE52 e unit\u00e0 preparatorie G6": "PERCORSO-G6, punto 2, dopo REM-0070.",
+    "CI-CAMPAIGN-MEASURED-WEIGHTS": "Attende il merge di REM-0063 registrato su origin/main, APERTURA-CI-CAMPAIGN-MEASURED-WEIGHTS, punto 1.",
+    "OCOR-DEV-0060": "Voce NORMATIVE-CONFORMANCE-PROGRAMME in blockers e condizioni di PERCORSO-G6, punto 3.",
+    "OCOR-DEV-0062": "Voce NORMATIVE-CONFORMANCE-PROGRAMME in blockers e condizioni di PERCORSO-G6, punto 3.",
+    "OCOR-DEV-0063": "Voce NORMATIVE-CONFORMANCE-PROGRAMME in blockers e condizioni di PERCORSO-G6, punto 3.",
+    "OCOR-DEV-0064": "Voce NORMATIVE-CONFORMANCE-PROGRAMME in blockers e condizioni di PERCORSO-G6, punto 3.",
+    "OCOR-DEV-0065": "Voce NORMATIVE-CONFORMANCE-PROGRAMME in blockers e condizioni di PERCORSO-G6, punto 3.",
+    "OCOR-DEV-0066": "Voce NORMATIVE-CONFORMANCE-PROGRAMME in blockers e condizioni di PERCORSO-G6, punto 3.",
+    "OCOR-DEV-0067": "Voce NORMATIVE-CONFORMANCE-PROGRAMME in blockers e condizioni di PERCORSO-G6, punto 3.",
+    "OCOR-DEV-0068": "Voce NORMATIVE-CONFORMANCE-PROGRAMME in blockers e condizioni di PERCORSO-G6, punto 3.",
+    "OCOR-DEV-0069": "Voce NORMATIVE-CONFORMANCE-PROGRAMME in blockers e condizioni di PERCORSO-G6, punto 3.",
+    "OCOR-DEV-REM-0061": "Cache condizionata al provisioning di REM-0060, STATI-REM-0066-REM-0061, punto 2.",
+    "OCOR-DEV-REM-0063 (state sync)": "Dopo la correzione del consumatore, decisione OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION, punto 6. PR #959, 10/13.",
+    "OCOR-DEV-REM-0065 e piano post-PoC": "CONFINE-G6, punto 6, dopo le unit\u00e0 dei punti 1\u20135.",
+    "OCOR-DEV-REM-0067": "La correzione REM-0072 ha precedenza sul lavoro residuo, decisione OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION, punto 1. La campagna fallita attende REM-0071.",
+    "OCOR-DEV-REM-0070": "Attende entrambe le integrazioni, decisione OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION, punto 1.",
+    "OCOR-DEV-REM-0071": "Riqualifica 0049 misurata sul checkpoint 6401b3767d2ae4ff6135027e5ad40ca5060e4d40. Il checkpoint 6dfdaded del suo handoff richiede il ripristino del percorso rapido e il ricontrollo della supersession."
+  },
   "repair_cycle": 0,
   "repair_cycle_1_checkpoint": {
     "archived": {
@@ -36513,7 +36562,7 @@
   "unresolved_blockers": [
     "OCOR-DEV-REM-0067-HELM-OPENBAO-MOUNT"
   ],
-  "updated_at": "2026-12-11T09:08:45Z",
+  "updated_at": "2026-12-11T18:30:08Z",
   "verdict_sha256": "aa4d79726e7037176ae7a04d650eafffba16f06d46dc80ee44ac1fccf13e805f",
   "verify_request_id": null,
   "worktree": ".ocor/worktrees/rem-0072-manifest-head"

@@ -5900,6 +5900,36 @@
     "po_decisions_pending": [
       "OCOR-DEV-REM-0067-HELM-OPENBAO-MOUNT"
     ],
+    "pre_admission_baseline_diagnostic": {
+      "code_head": "2891ebb85308176693986e6c391bc816a0b1d6d8",
+      "evidence_gate": {
+        "args": "scripts/validate_runtime_evidence.py --task OCOR-DEV-0004 --non-skipped --manifest reports/evidence/G0/MANIFEST.json",
+        "exit_code": 0,
+        "opened_repository_manifest": true,
+        "raw_sha256": "aed486a5a7c9ee7898d495b6d110c20fcad9256f06bb7bc0c78e6954d454239f",
+        "trace_sha256": "0cf24695af01e8a79598a56c6152cd758f7ce63c97a2c10107e465efe2fc7c45"
+      },
+      "kind": "DIAGNOSTIC_BASELINE_ONLY",
+      "pytest": {
+        "args": "-m pytest -p no:cacheprovider -q -rfEs --tb=line ocor-runtime/tests/tasks/test_ocor_dev_0004.py",
+        "exit_code": 0,
+        "opened_consumer_source": true,
+        "opened_repository_manifest": false,
+        "passed": 10,
+        "raw_sha256": "ac7ee2c43368e57d190c6ac089b2190a1f05864eabdfdc3e6d564b749e85fcc3",
+        "skipped": 0,
+        "trace_sha256": "29cb0c292593a291aefcb9a388f3dd7b84473348d11813a18ac566a8950d8eaf",
+        "trace_size_bytes": 783236
+      },
+      "report_directory": "~/.ocor-codex/rem-0072-manifest-head/pre-admission-baseline",
+      "tool": "strace  -f -y -qq -s 400 -e trace=open,openat,openat2,stat,lstat,newfstatat,statx,getdents,getdents64,execve,execveat"
+    },
+    "pre_admission_preamble_recheck": {
+      "checked_request": "OCOR-DEV-REM-0072-0004-MANIFEST-ADMISSION",
+      "observed_at": "2026-12-11T18:30:08Z",
+      "result": "SECTION_ABSENT",
+      "sha256": "261cc71ed85d5a49c4072009bfe3f7e41a1e3cdf2da1c13b11f1a2ca0b9765f0"
+    },
     "pre_campaign_review": {
       "head_sha": "b5503572c66fed6280d65983de2b3026b0ded861",
       "request_id": "OCOR-DEV-REM-0063-b5503572c66f-pre",
@@ -83163,8 +83193,8 @@
     "verifier_for_reserve_implementer_tasks": "First eligible provider in the verifier order; all implementers and providers declared in evidence/request; actual process/model/provider in the verdict"
   },
   "mandate_phase_status": "NORMATIVE_CONFORMANCE_PLAN_APPROVED_REMEDIATION_UNITS_IN_ORDER_G6_BEHIND_POINT_11",
-  "next_action": "Rileggere la disposition di OCOR-DEV-REM-0072-0004-MANIFEST-ADMISSION (#960). Se adottata, riprendere il contratto locale cc199ebeb4ce19cb9a552048d12559fceba74ded nel worktree .ocor/worktrees/rem-0072-manifest-head, rimisurare i pin su origin/main e controllare i percorsi esatti di deposito prima del RED. Poi RED/GREEN, riqualifica 0004 se autorizzata e percorso rapido sul merge di prova con lo state sync di REM-0063 prima della verifica.",
-  "next_executable_action": "Rileggere la disposition di OCOR-DEV-REM-0072-0004-MANIFEST-ADMISSION (#960). Se adottata, riprendere il contratto locale cc199ebeb4ce19cb9a552048d12559fceba74ded nel worktree .ocor/worktrees/rem-0072-manifest-head, rimisurare i pin su origin/main e controllare i percorsi esatti di deposito prima del RED. Poi RED/GREEN, riqualifica 0004 se autorizzata e percorso rapido sul merge di prova con lo state sync di REM-0063 prima della verifica.",
+  "next_action": "Dopo la disposition di OCOR-DEV-REM-0072-0004-MANIFEST-ADMISSION (#960), riprendere REM-0072 dal contratto cc199ebeb4ce19cb9a552048d12559fceba74ded in .ocor/worktrees/rem-0072-manifest-head. Rimisurare i pin, controllare il perimetro di deposito e, se autorizzato, eseguire RED/GREEN e riqualifica 0004. Prima della verifica riprodurre il percorso rapido sul merge di prova con #959.",
+  "next_executable_action": "Dopo la disposition di OCOR-DEV-REM-0072-0004-MANIFEST-ADMISSION (#960), riprendere REM-0072 dal contratto cc199ebeb4ce19cb9a552048d12559fceba74ded in .ocor/worktrees/rem-0072-manifest-head. Rimisurare i pin, controllare il perimetro di deposito e, se autorizzato, eseguire RED/GREEN e riqualifica 0004. Prima della verifica riprodurre il percorso rapido sul merge di prova con #959.",
   "ocor_dev_0055_status": {
     "branch": "task/OCOR-DEV-0055-retention-expiry-revocation-forgetting-legal-hold",
     "candidate_head": "48705277f453d8574eb6fe66c1b035e2f8a506f1",
@@ -119197,6 +119227,30 @@
     "REM_0072_MANIFEST_HEAD": {
       "authority": "OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION (2026-12-11)",
       "base_sha": "2891ebb85308176693986e6c391bc816a0b1d6d8",
+      "baseline_diagnostic": {
+        "code_head": "2891ebb85308176693986e6c391bc816a0b1d6d8",
+        "evidence_gate": {
+          "args": "scripts/validate_runtime_evidence.py --task OCOR-DEV-0004 --non-skipped --manifest reports/evidence/G0/MANIFEST.json",
+          "exit_code": 0,
+          "opened_repository_manifest": true,
+          "raw_sha256": "aed486a5a7c9ee7898d495b6d110c20fcad9256f06bb7bc0c78e6954d454239f",
+          "trace_sha256": "0cf24695af01e8a79598a56c6152cd758f7ce63c97a2c10107e465efe2fc7c45"
+        },
+        "kind": "DIAGNOSTIC_BASELINE_ONLY",
+        "pytest": {
+          "args": "-m pytest -p no:cacheprovider -q -rfEs --tb=line ocor-runtime/tests/tasks/test_ocor_dev_0004.py",
+          "exit_code": 0,
+          "opened_consumer_source": true,
+          "opened_repository_manifest": false,
+          "passed": 10,
+          "raw_sha256": "ac7ee2c43368e57d190c6ac089b2190a1f05864eabdfdc3e6d564b749e85fcc3",
+          "skipped": 0,
+          "trace_sha256": "29cb0c292593a291aefcb9a388f3dd7b84473348d11813a18ac566a8950d8eaf",
+          "trace_size_bytes": 783236
+        },
+        "report_directory": "~/.ocor-codex/rem-0072-manifest-head/pre-admission-baseline",
+        "tool": "strace  -f -y -qq -s 400 -e trace=open,openat,openat2,stat,lstat,newfstatat,statx,getdents,getdents64,execve,execveat"
+      },
       "blocking_decision_request": "OCOR-DEV-REM-0072-0004-MANIFEST-ADMISSION",
       "branch": "governed/ocor-dev-rem-0072-manifest-head",
       "contract_checkpoint": {
@@ -119248,6 +119302,12 @@
           "skipped": 0
         },
         "scope_result": "STOP_BEFORE_CODE"
+      },
+      "preamble_recheck": {
+        "checked_request": "OCOR-DEV-REM-0072-0004-MANIFEST-ADMISSION",
+        "observed_at": "2026-12-11T18:30:08Z",
+        "result": "SECTION_ABSENT",
+        "sha256": "261cc71ed85d5a49c4072009bfe3f7e41a1e3cdf2da1c13b11f1a2ca0b9765f0"
       },
       "status": "BLOCKED_OPEN_PO_NORMATIVE_DECISION_REQUIRED",
       "worktree": ".ocor/worktrees/rem-0072-manifest-head"
@@ -131600,7 +131660,7 @@
       "path": "reports/development/EXECUTION_STATE.json"
     }
   },
-  "status": "REM0063_COSTLY_GROUP_ISOLATION_PREVENTIVE_REVIEW_REQUEST_READY",
+  "status": "REM0072_BLOCKED_OPEN_PO_NORMATIVE_DECISION_REQUIRED",
   "terminal_loop_disposition": {
     "claims_unchanged": true,
     "cycle12_nogo_preamble_recheck": {
@@ -132180,7 +132240,7 @@
       "section_sought": "REM-0063-CYCLE12-VISIT-KEY"
     }
   },
-  "updated_at": "2026-12-11T09:08:45Z",
+  "updated_at": "2026-12-11T18:30:08Z",
   "verification_queue": [
     {
       "head_sha": "6abdaf37bd5a87fffdaf14652782cf813e7c93ad",
