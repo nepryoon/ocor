@@ -1,6 +1,6 @@
 # OCOR-DEV-REM-0063-SINGLE-MODULE-TIMEOUT
 
-Status: `OPEN_PO_DECISION_REQUIRED`.
+Status: `DECIDED_BY_PO`.
 
 Implementatore di questa pubblicazione: Codex CLI, modello ed effort non esposti alla sessione, OpenAI.
 
@@ -37,3 +37,7 @@ Opzione 2. Nei quattro job un gruppo con la funzione costosa ha esaurito fra 2.1
 ## Impatto
 
 La PR #722 resta FAIL all'HEAD osservato. Nessun rerun su quell'HEAD. REM-0063 e il lavoro che ne dipende, incluso REM-0070, restano in attesa. REM-0067 conserva il proprio checkpoint. Nessuna opzione cambia casi, asserzioni, limiti 2700 e 1800 s, criterio dei 1200 s, pesi, partizionatore, timeout, aggregazione, regole sui rerun, contratti, `inputs/`, risorse o claim. I due blocchi della PR sono risolvibili separatamente. La nuova campagna si avvia dopo la correzione di entrambi.
+
+## Disposition del 2026-12-11
+
+Il PO adotta l'opzione 2 di `OCOR-DEV-REM-0063-SINGLE-MODULE-TIMEOUT (2026-12-11)` sul testo pubblicato al commit `43abe65ecfab94d9d2ed83591c5ec97165ba8435`, SHA-256 `a956b1344d8d0f6325cc78165d3620451239da6795d43e1130de2d0133c8e766`. Decisione presa per conto del PO da Claude Opus 5.5, effort `max`. Il prodotto costoso si divide in quattro gruppi da 1.152 casi, con verifica dell'unione esatta. La nuova campagna di PR #722 segue entrambe le correzioni autorizzate.
