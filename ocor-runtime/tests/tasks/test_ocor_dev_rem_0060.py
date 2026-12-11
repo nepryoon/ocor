@@ -770,6 +770,48 @@ def test_ncr_tests_004_the_scan_credits_a_code_only_where_an_assert_compares_rea
     assert ("POLICY_DENIED" in codes) is credited
 
 
+
+@pytest.mark.parametrize("code", ("POLICY_DENIED", "CAPABILITY_DEFERRED"))
+@pytest.mark.parametrize(
+    ("statements", "gateway_credit"),
+    [
+        ("reply = http.invoke('GetObject', body, principal)\nassert reply.body['reason_code'] == CODE", True),
+        ("reply = admit_mcp_tool_call()\nassert reply.reason_code == CODE", False),
+        ("assert collaborator.reason_code == CODE", False),
+        ("http.invoke('GetObject', body, principal)\nassert collaborator.reason_code == CODE", False),
+        ("reply = http.invoke('Unknown', body, principal)\nassert reply.body['reason_code'] == CODE", False),
+        ("reply = http.invoke('GetObject', body, principal)\nreply = collaborator.read()\n"
+         "assert reply.body['reason_code'] == CODE", False),
+        ("reply = http.invoke('GetObject', body, principal)\n"
+         "assert reply.body['reason_code'] == other or collaborator.reason_code == CODE", False),
+        ("reply = http.invoke('GetObject', body, principal)\n"
+         "assert reply.body['reason_code'] == other, CODE", False),
+        ("if False:\n    reply = http.invoke('GetObject', body, principal)\n"
+         "    assert reply.body['reason_code'] == CODE", False),
+    ],
+    ids=("reply", "mcp", "import-only", "collaborator", "unknown-operation", "reassigned", "or", "message", "dead-code"),
+)
+def test_named_query_credit_requires_a_contract_operation_response(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, code: str, statements: str, gateway_credit: bool,
+) -> None:
+    from textwrap import indent
+
+    module = tmp_path / "test_boundary.py"
+    module.write_text(
+        "from ocor_runtime.c2.transport import NamedQueryHttpAdapter\n"
+        "from ocor_runtime.c2.mcp_boundary import admit_mcp_tool_call\n"
+        "def test_probe(body, principal, collaborator, other):\n"
+        "    http = NamedQueryHttpAdapter(gateway)\n"
+        + indent(statements.replace("CODE", repr(code)), "    ") + "\n",
+        encoding="utf-8",
+    )
+    namespace = _uncovered.__globals__
+    monkeypatch.setitem(namespace, "ROOT", tmp_path)
+    monkeypatch.setitem(namespace, "RUNTIME_TESTS", tmp_path)
+    monkeypatch.setitem(namespace, "CLOSED_REASON_CODES", (("C2", ("c2",), GATEWAY_CONTRACT, 1, code),))
+    assert (_uncovered() == []) is gateway_credit
+
+
 def test_ncr_tests_004_a_proposal_of_another_governed_context_is_denied_with_the_code_on_its_transition() -> None:
     """Option B2 for C6 GOVERNED_CONTEXT_MISMATCH: the retained C6 engine denies at G-AUTHORITY a proposal
     bound to another GovernedContext and ends it with ACT-T05 (LLD v1.1 :266, fail-closed reason code);
