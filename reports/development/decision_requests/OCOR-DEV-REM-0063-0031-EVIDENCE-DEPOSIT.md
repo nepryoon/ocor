@@ -1,6 +1,6 @@
 # OCOR-DEV-REM-0063-0031-EVIDENCE-DEPOSIT
 
-Status: `OPEN_PO_NORMATIVE_DECISION_REQUIRED`.
+Status: `DECIDED_BY_PO`.
 
 Implementatore di questa pubblicazione: Codex (OpenAI), modello ed effort non esposti alla sessione.
 
@@ -28,3 +28,9 @@ Opzione 1. Mantiene l'archivio canonico B2 e rende esplicito il solo duplicato n
 ## Impatto
 
 Esempio positivo. Il JSON di 0031 punta alla traccia e a JUnit conservati con SHA-256. Il manifest ammette il log G3, il suo digest coincide con quello della copia B2, entrambi i gate scelgono la nuova testa e la deriva è zero. Esempio negativo. Un log G3 assente o diverso dall'archivio impedisce la pubblicazione, anche se i cinque casi sono passati. Restano fermi pubblicazione della PR #722 e avvio di REM-0070. Nessun nuovo requisito qualificato, nessun cambio a gate, test, record sigillati, `inputs/` o claim.
+
+## Disposition del PO del 2026-12-11
+
+`OCOR-DEV-REM-0063-0031-EVIDENCE-DEPOSIT (2026-12-11)`, opzione 1. Decisa per conto del PO, modello `claude-opus-5-5`, effort `max`. Il riferimento è il testo al commit `b8c20d904ec008a9655a1e43d7eac183600b158d`, SHA-256 `4feefc1f8d35e4e70c12bdd65f8b1d17423c4a60226da050523b5a8092085230`.
+
+La decisione autorizza il deposito del log, della traccia A1 e di JUnit per digest e la copia byte per byte del solo log richiesto dal manifest G3. Il record e il log fratello sono i soli membri aggiunti a G3.
