@@ -200,6 +200,30 @@
       "scope": "The table examines the new selection and its immediate acquisition and consumer paths. The original CLI projections and historical qualification routines retain their existing contract and guards.",
       "search": "git diff --name-only origin/main HEAD; AST walk of functions and reader calls; rg -n 'select_current_evidence|_repository_pair|validate_manifest|_manifest_from_bytes' scripts ocor-runtime/tools reports/tests"
     },
+    "roles_scan": {
+      "authority": "RECORD-ROLES-COHERENCE-SCAN (2026-11-09)",
+      "checkpoint": "cf3e11a1a8c860dd4c1054a69f00dc7eed5fa1d8",
+      "command": "python - reports/assurance/OCOR-DEV-REM-0072-RCCAD/OCOR-DEV-REM-0072.json <prepared_request.json> <<'PY'\nimport json\nfrom pathlib import Path\nimport subprocess\nimport sys\n\nrecord = json.loads(Path(sys.argv[1]).read_bytes())\nrequest = json.loads(Path(sys.argv[2]).read_bytes())\nqualifying = json.loads(Path('reports/evidence/G0/OCOR-DEV-0004.requalified-rem0072.json').read_bytes())\nreviews = record['preventive_review']\nhead = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()\nchecks = {\n    'provider_and_process': record['implementers'] == qualifying['implementers'] == request['implementers'],\n    'unit': record['task_id'] == request['unit'],\n    'branch': qualifying['environment']['branch'] == request['branch'],\n    'head_and_request_id': head == request['head_sha'] and request['request_id'] == f\"{request['unit']}-{head[:12]}-pre\",\n    'base': record['base_sha'] == request['base_sha'],\n    'review_pending': reviews == {'status': 'PENDING_LOOP_DISPATCH', 'reviewer': 'ASSIGNED_BY_LOOP'},\n    'verifier_pending': record['independent_verification']['status'] == 'NOT_REQUESTED',\n    'campaign_not_run': record['qualification_ci']['status'] == 'NOT_EXECUTED',\n    'acquisition_commit': qualifying['commit'] == record['proofs']['input_digests_current_checkpoint']['input_acquisition_commit'],\n    'local_gate_head': request['head_sha'] == request['local_gate_head'],\n}\nassert all(checks.values()), checks\nfor sha in (record['commit'], record['self_check']['checkpoint'], record['prior_local_pre_campaign_gate']['head'], qualifying['commit']):\n    subprocess.run(['git', 'merge-base', '--is-ancestor', sha, head], check=True)\nprint(json.dumps({'status': 'PASS', 'field_groups': len(checks), 'ancestry_checks': 4, 'checks': checks}, sort_keys=True))\nPY",
+      "result": {
+        "ancestry_checks": 4,
+        "checks": {
+          "acquisition_commit": true,
+          "base": true,
+          "branch": true,
+          "campaign_not_run": true,
+          "head_and_request_id": true,
+          "local_gate_head": true,
+          "provider_and_process": true,
+          "review_pending": true,
+          "unit": true,
+          "verifier_pending": true
+        },
+        "field_groups": 10,
+        "status": "PASS"
+      },
+      "scope": "Provisional request and evidence attribution. Review and verification are still pending. Repeat for the exact preventive review request.",
+      "stdout_sha256": "3db5ea0b6d62d1074b3f3a5b7a0d21375c01e96818bf45fda717548d797e3e40"
+    },
     "rows": [
       {
         "checks": {
