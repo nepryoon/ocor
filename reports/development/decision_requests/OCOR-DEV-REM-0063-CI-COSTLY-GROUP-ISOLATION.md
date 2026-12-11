@@ -1,6 +1,6 @@
 # OCOR-DEV-REM-0063-CI-COSTLY-GROUP-ISOLATION
 
-Status: `OPEN_PO_DECISION_REQUIRED`.
+Status: `DECIDED_BY_PO`.
 
 Implementatore di questa pubblicazione: Codex CLI, modello non esposto dal runtime, OpenAI.
 
@@ -53,3 +53,7 @@ Opzione 1. L’assegnazione misurata separa tutti e quattro i gruppi e verifica 
 ## Impatto
 
 La PR #722 resta aperta su `62f59a8e4d6b0f12769368a2eb681a3783ab4d4f`. L’integrazione di `OCOR-DEV-REM-0063` è bloccata dalla decisione su questa modifica. Il suo sigillo precedente rimane storico. Segue l’ordine già stabilito per `OCOR-DEV-REM-0070`. Nessun nuovo DEC. `E1=0`, `E2=0`, `Verified=0`, runtime `NOT_ESTABLISHED`, PoC e Production `NO-GO`.
+
+## Disposition del 2026-12-11
+
+Il PO adotta l’opzione 1 di questa richiesta al commit `10687223f110a737e8f0dc241fd421ef07d72f5b`, SHA-256 `6e9e4c9ebc3e825142a44bc3bf560e7cae0f6c73bd1204cce44e0ab57167e01d`. Decisa per conto del PO, modello `claude-opus-5-5`, effort `max`. Il candidato adotta undici parti nei quattro gruppi ed è soggetto alla sequenza di controllo, revisione preventiva, nuova CI e verifica prevista dall’opzione 1. I run precedenti restano diagnostici.
