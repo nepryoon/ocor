@@ -1,6 +1,6 @@
 # OCOR-DEV-REM-0063-PARTITION-CACHE-GUARD
 
-Status: `OPEN_PO_DECISION_REQUIRED`.
+Status: `DECIDED_BY_PO`.
 
 Implementatore di questa pubblicazione: Codex CLI 0.170.0, modello ed effort non esposti alla sessione, OpenAI.
 
@@ -36,3 +36,9 @@ Opzione 1. Mantiene un oracolo esatto indipendente dal dato sotto test e corregg
 ## Impatto
 
 Bloccata la pubblicazione di `OCOR-DEV-REM-0063` sulla PR #722. `OCOR-DEV-REM-0070` resta successiva secondo `RUOLI-REM-0070 (2026-12-10)`, punto 2. Il checkpoint RED/GREEN di `OCOR-DEV-REM-0067` è indipendente da questa scelta. Nessun aggiornamento di `inputs/`, record sigillati, tetti, timer, ruleset o claim.
+
+## Disposition del PO del 2026-12-11
+
+`OCOR-DEV-REM-0063-PARTITION-CACHE-GUARD (2026-12-11)`, opzione 2. Decisa per conto del PO, modello `claude-opus-5-5`, effort `max`. Il riferimento è il testo al commit `91290c5c9a267dbe666ab89d5a788f7231644aba`, SHA-256 `d9dd42e73a229c4948b598c58fa2d18b5679bca97b4afa733b5aa2dbc5a8a238`.
+
+La decisione autorizza il conteggio atteso esplicito nel guard Fuseki e le prove dei tipi e delle matrici. L'attuazione riprende dalla testa locale registrata per la PR #722 e parte dalla nuova misura delle partizioni. Resta richiesta la riqualifica con ingressi misurati di `OCOR-DEV-0031`.
