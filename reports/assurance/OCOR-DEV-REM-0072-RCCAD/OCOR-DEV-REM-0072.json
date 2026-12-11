@@ -15,6 +15,14 @@
   },
   "commit": "2de49d4691c910294675f6bde411f5e6e7da261e",
   "contract_path": "reports/assurance/OCOR-DEV-REM-0072-RCCAD/README.md",
+  "exact_candidate_pre_campaign_gate": {
+    "counts": {
+      "NOT_EXECUTED": 7,
+      "PASS": 52
+    },
+    "head": "559253fde2e2c4e15f7ceae6b3bc300533435c98",
+    "report_sha256": "4d7134afadb61ba33b720790e8131edad7814522ee249054d77bca7df404461c"
+  },
   "implementers": [
     {
       "effort": "NOT_EXPOSED_BY_RUNTIME",
@@ -24,9 +32,68 @@
     }
   ],
   "independent_verification": {
-    "status": "NOT_REQUESTED"
+    "candidate_json_sha256": "b12485a70acf4dcda1c041aa1df5f1a723c8de8168e3718100501fc762e3a01b",
+    "excluded_verifier_vendors": [
+      "OpenAI",
+      "xAI"
+    ],
+    "findings": [
+      {
+        "blocking": false,
+        "disposition": "Corrected at seal. The preventive review records the SKIPPED outcome, request ID, reason and digest from the loop.",
+        "id": "VF-001",
+        "severity": "low"
+      }
+    ],
+    "head_sha": "559253fde2e2c4e15f7ceae6b3bc300533435c98",
+    "implementers": [
+      {
+        "effort": "NOT_EXPOSED_BY_RUNTIME",
+        "model": "NOT_EXPOSED_BY_RUNTIME",
+        "process": "Codex CLI",
+        "provider": "OpenAI"
+      }
+    ],
+    "request_id": "OCOR-DEV-REM-0072-559253fde2e2-0",
+    "status": "PERFORMED",
+    "vendor_exclusions_note": "The loop also excluded xAI from the launch ledger. No xAI implementation commit was observed on this unit.",
+    "verdict_created_at": "2026-12-11T22:49:43Z",
+    "verdict_file_sha256": "559231d6e2b28cbda030261e341dea92dbc61d8340d6fe730b6a4469fd362bc1",
+    "verdict_head_sha": "559253fde2e2c4e15f7ceae6b3bc300533435c98",
+    "verdict_request_id": "OCOR-DEV-REM-0072-559253fde2e2-0",
+    "verdict_status": "GO_FOR_EVIDENCE_SEAL",
+    "verification_results": [
+      "Scope, acceptance coverage, pinned service regression, evidence, gates, security and normative conformance passed.",
+      "The independent full campaign ran on four lanes in 2966.427 seconds. All 60189 cases passed, with exact JUnit union, zero failures, errors or skips, and clean teardown.",
+      "The verifier recorded mains power at the start and end.",
+      "The verifier reproduced the fast path on the trial merge, the 128 measured inputs of the 0004 regression and the required RED."
+    ],
+    "verifier": {
+      "effort": "high",
+      "independence_limits": "The verifier's model also made the delegated NCP-U06-0004-REGRESSION-MANIFEST-VALIDATION decision. No Anthropic agent implemented REM-0072. The preventive review was skipped.",
+      "model": "claude-opus-5-5",
+      "process": "Claude Code",
+      "provider": "Anthropic"
+    }
   },
   "integration_proof": {
+    "candidate_sha": "559253fde2e2c4e15f7ceae6b3bc300533435c98",
+    "command": "python scripts/run_state_only_ci_path.py --base-ref 559253fde2e2c4e15f7ceae6b3bc300533435c98 --branch governed/state-sync-rem0063-seal-20261211 --head da98c867f9bfaeb0789c257f56994ce39121d90e --event ''",
+    "deselected_by_existing_route": 3,
+    "exit_code": 0,
+    "log_sha256": "d0be976cd07ebeeced1713dafd93ba0dbba7da35d461f427174dbc5671a093ab",
+    "merge_commit": "551b861b58a4c60b08b58633003da999d0b4354e",
+    "passed": 2327,
+    "pytest_duration": "455.96s (0:07:35)",
+    "route": "state_only",
+    "route_sha256": "418b5dfb782e0aee67a7976edde8a3f6ec8fa72d417cc47e7e369e41e046a479",
+    "state_sync_branch": "governed/state-sync-rem0063-seal-20261211",
+    "state_sync_head": "da98c867f9bfaeb0789c257f56994ce39121d90e",
+    "state_sync_pr": 959,
+    "status": "PASS",
+    "subtests_passed": 3613
+  },
+  "integration_proof_historical": {
     "candidate_sha": "ebd839f354cefcc5623fafc7116f029f4f2a9a78",
     "command": "python scripts/run_state_only_ci_path.py --base-ref ebd839f354cefcc5623fafc7116f029f4f2a9a78 --branch governed/state-sync-rem0063-seal-20261211 --head 6dfdaded13cb2ddffa04872b2f5d8392e3d475fa --event ''",
     "deselected_by_existing_route": 3,
@@ -58,8 +125,14 @@
     "task_heads": 87
   },
   "preventive_review": {
-    "reviewer": "ASSIGNED_BY_LOOP",
-    "status": "PENDING_LOOP_DISPATCH"
+    "finding_counts": {},
+    "head_sha": "559253fde2e2c4e15f7ceae6b3bc300533435c98",
+    "reason": "nessun revisore disponibile: n\u00e9 di fornitore diverso dagli implementatori (codex (openai),grok (xai)) e dal verifier previsto (claude), n\u00e9 di riserva (Cursor con cursor-grok-4.6-xhigh)",
+    "request_id": "OCOR-DEV-REM-0072-559253fde2e2-pre",
+    "reserve": null,
+    "reviewer": null,
+    "sha256": "b4494957fd323ed374a0468b971dec69462205b111c93a148cdfeb410a122223",
+    "status": "SKIPPED"
   },
   "prior_local_pre_campaign_gate": {
     "counts": {
@@ -142,7 +215,63 @@
     }
   },
   "qualification_ci": {
-    "status": "NOT_EXECUTED"
+    "elapsed_seconds": 2700,
+    "first_run": "2026-12-11T20:49:29+00:00",
+    "head_sha": "559253fde2e2c4e15f7ceae6b3bc300533435c98",
+    "observation_sha256": "ffac1cf08a4cbb718c6fe8f54d5c8f93b39148fc4a907ef9d9ab6bce7c67b1d4",
+    "observed_at": "2026-12-11T21:34:29.083664+00:00",
+    "part_group_summary": {
+      "conditional-infrastructure-0049": {
+        "max_job_seconds": 2254.0,
+        "part_count": 11,
+        "status": "PASS"
+      },
+      "delivery-activation": {
+        "max_job_seconds": 1800.0,
+        "part_count": 11,
+        "status": "PASS"
+      },
+      "rccad-methodology": {
+        "max_job_seconds": 1613.0,
+        "part_count": 11,
+        "status": "PASS"
+      },
+      "validation-closure": {
+        "max_job_seconds": 2371.0,
+        "part_count": 11,
+        "status": "PASS"
+      }
+    },
+    "parts_observation_sha256": "881e5f07655ebcc9cdc6e64913433093b4988af4a3bb4f42d2ff2f90c0c06c96",
+    "pr": 962,
+    "required_checks_failed": [],
+    "required_checks_passed": [
+      "contract",
+      "unit",
+      "integration-postgresql",
+      "backend-compatibility-not-ba-evidence",
+      "evidence",
+      "mandatory-gates",
+      "rccad-methodology",
+      "delivery-activation",
+      "validation-closure",
+      "supply-chain",
+      "type-and-lint-gate",
+      "tooling-policy",
+      "fgm-contract-readiness-not-runtime-evidence"
+    ],
+    "required_checks_pending": [],
+    "run_ids": [
+      48872827313,
+      48872827332,
+      48872827429,
+      48872827453,
+      48872827458,
+      48872827478,
+      48872827677
+    ],
+    "status": "PASS",
+    "url": "https://github.com/nepryoon/ocor/pull/962"
   },
   "retained_evidence": [
     {
@@ -158,6 +287,45 @@
       "sha256": "28624c0ed4e1da9273f91db7aa3a8f35721c525c57597ff999b4535f0b3b6098"
     }
   ],
+  "rollback": {
+    "base_sha": "2891ebb85308176693986e6c391bc816a0b1d6d8",
+    "command": "git diff --binary \"$base\" \"$candidate\" | git -C \"$worktree\" apply --reverse --index; git -C \"$worktree\" write-tree",
+    "head_sha": "559253fde2e2c4e15f7ceae6b3bc300533435c98",
+    "status": "PASS",
+    "tree": "9682949ca2bb4d903bd1bbc24a42ed411fb95f0c"
+  },
+  "seal_roles_coherence_scan": {
+    "authority": "RECORD-ROLES-COHERENCE-SCAN (2026-11-09)",
+    "command": "python3 - (compare candidate and request identity, review outcome, verdict ledger, gate HEAD and implementer providers against the original JSON files)",
+    "head": "559253fde2e2c4e15f7ceae6b3bc300533435c98",
+    "result": {
+      "candidate": "559253fde2e2c4e15f7ceae6b3bc300533435c98",
+      "checks": {
+        "base": true,
+        "exclusion": true,
+        "fast_path_result": true,
+        "go": true,
+        "implementers": true,
+        "ledger_digest": true,
+        "local_gate_result": true,
+        "qualification_head": true,
+        "qualification_result": true,
+        "review_actor": true,
+        "review_findings": true,
+        "review_head": true,
+        "review_reason": true,
+        "review_source": true,
+        "review_status": true,
+        "verdict_identity": true
+      },
+      "corrections": [
+        "VF-001: the recorded pending review becomes the loop's SKIPPED result."
+      ],
+      "field_groups": 16,
+      "status": "PASS"
+    },
+    "stdout_sha256": "77733cf40c5ebe09360647e9335984cff03abdbae186beec7295a291d604ddb6"
+  },
   "self_check": {
     "authority": [
       "SELF-CHECK-CHECKLIST (2026-11-08)",
@@ -482,7 +650,7 @@
       }
     ]
   },
-  "status": "CANDIDATE_PENDING_PRE_CAMPAIGN_REVIEW",
+  "status": "SEALED",
   "task_id": "OCOR-DEV-REM-0072",
   "unchanged_top_level_ast_nodes": 95
 }
