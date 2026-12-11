@@ -1,6 +1,6 @@
 # OCOR-DEV-REM-0063-GATEWAY-COVERAGE-CONTRACT
 
-Status: `OPEN_PO_NORMATIVE_DECISION_REQUIRED`.
+Status: `DECIDED_BY_PO`.
 
 Implementatore di questa pubblicazione: Codex CLI, modello ed effort non esposti alla sessione, OpenAI.
 
@@ -35,3 +35,9 @@ Opzione 1. Verifica sia la risposta di C2 dove esiste un produttore, sia il cont
 ## Impatto
 
 La PR #722 resta al candidato già pubblicato. Il rimedio alla concentrazione delle parti autorizzato da `OCOR-DEV-REM-0063-SINGLE-MODULE-TIMEOUT (2026-12-11)` resta eseguibile localmente. La nuova campagna di #722 parte quando entrambe le correzioni sono pronte. Nessuna modifica a input bloccati, record sigillati, limiti, soglie o claim.
+
+## Disposition del PO
+
+`OCOR-DEV-REM-0063-GATEWAY-COVERAGE-CONTRACT (2026-12-11)`, opzione 2. Decisa per conto del PO, modello claude-opus-5-5, effort max. Il testo adottato è quello del commit `33ef9809a55da3c17eede506542ce6b538784960`, SHA-256 `40c5c8dca22aa241ec88f3d738d5237804c3ad6b772c19ecc7d61cb5f49a40d9`.
+
+Le tredici verifiche mantengono la stessa provenienza. Il prossimo checkpoint aggiunge le due prove di gestione locale dei guasti tramite `GetObject` e l’adattatore HTTP, conserva la prova del produttore C7 di ELM-070 e ricontrolla parità, AST e regressione come dispone l’opzione adottata.
