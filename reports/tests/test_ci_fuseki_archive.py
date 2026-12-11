@@ -172,3 +172,42 @@ def test_typed_verifier_exposes_the_ci_label_option():
         cwd=ROOT, capture_output=True, text=True, timeout=10, check=True,
     )
     assert "--expected-fuseki-image" in result.stdout
+
+
+def test_compose_uses_the_ci_image_only_when_the_profile_is_selected(tmp_path):
+    import json
+    import subprocess
+    import sys
+
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import bootstrap_ci_environment as ci
+
+    (tmp_path / ".ocor").mkdir()
+    profile = ci.ci_resources(tmp_path)
+    compose = ["docker", "compose", "-f", "deploy/bootstrap/compose.yaml"]
+    scenarios = [
+        ([], "ocor/jena-fuseki:6.2.0"),
+        (["-f", str(profile)], "ocor/jena-fuseki:ci-6.2.0"),
+    ]
+    for overlay, expected_image in scenarios:
+        result = subprocess.run(
+            [*compose, *overlay, "config", "--no-interpolate", "--format", "json"],
+            cwd=ROOT, capture_output=True, text=True, timeout=15, check=True,
+        )
+        fuseki = json.loads(result.stdout)["services"]["fuseki"]
+        assert fuseki["image"] == expected_image
+        assert Path(fuseki["build"]["context"]) == ROOT / "infra/fuseki"
+
+
+def test_typed_verifier_rejects_an_unsanctioned_ci_label():
+    import subprocess
+    import sys
+
+    result = subprocess.run(
+        [sys.executable, "scripts/verify_external_services.py", "--typed",
+         "--expected-fuseki-image", "ocor/jena-fuseki:6.2.0"],
+        cwd=ROOT, capture_output=True, text=True, timeout=10, check=False,
+    )
+    assert result.returncode == 2
+    assert "invalid choice" in result.stderr
+    assert result.stdout == ""
