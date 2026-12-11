@@ -21,6 +21,7 @@ rejection for the wrong reason fails.
 from __future__ import annotations
 
 import hashlib
+from itertools import permutations
 import json
 import subprocess
 import sys
@@ -764,3 +765,114 @@ def test_repository_walk_reaches_the_latest_non_regression_record(
     assert kinds[:-1] == ["regression"] * (len(kinds) - 1) and kinds[-1] != "regression"
     expected = "True" if task == "OCOR-DEV-0004" else "executed command/result cardinality mismatch"
     assert outcome == expected
+
+
+@pytest.fixture
+def repository_chain(chain2: Gate, monkeypatch: pytest.MonkeyPatch) -> Gate:
+    import evidence_manifest
+
+    root = chain2.dir.parents[2]
+    monkeypatch.setattr(evidence_manifest, "_REPOSITORY_ROOT", root, raising=False)
+    state = root / "reports/development/EXECUTION_STATE.json"
+    state.parent.mkdir()
+    write_json(state, {"completed_evidence_tasks": [TASK]})
+    return chain2
+
+
+@pytest.mark.parametrize("record_order", permutations(range(3)))
+@pytest.mark.parametrize("raw_order", permutations(range(3)))
+def test_repository_walk_is_independent_of_manifest_order(
+    repository_chain: Gate,
+    monkeypatch: pytest.MonkeyPatch,
+    record_order: tuple[int, ...],
+    raw_order: tuple[int, ...],
+) -> None:
+    import evidence_manifest
+
+    gate = repository_chain
+    artifacts = gate.manifest["artifacts"]
+    written_paths = (REGRESSION_R1, REGRESSION, QUALIFYING)
+    by_path = {entry["path"]: entry for entry in artifacts}
+    gate.manifest["artifacts"] = [by_path[written_paths[index]] for index in record_order] + [
+        by_path[raw_name(written_paths[index])] for index in raw_order
+    ]
+    gate.save()
+    visited = []
+    original = evidence_manifest._superseded
+
+    def recording(*args: Any, **kwargs: Any) -> tuple[Path, Path, str, dict[str, Any]]:
+        previous = original(*args, **kwargs)
+        visited.append(previous[0].name)
+        return previous
+
+    monkeypatch.setattr(evidence_manifest, "_superseded", recording)
+    assert gate.validate() is True
+    assert visited == [REGRESSION, QUALIFYING]
+
+
+@pytest.mark.parametrize(
+    ("fault", "diagnostic"),
+    [
+        ("no-head", "no current evidence head"),
+        ("competing-heads", "MULTIPLE_HEADS|TWO_SUCCESSORS"),
+        ("wrong-task", "current head manifest record entry mismatch"),
+        ("other-manifest", "current head belongs to another manifest"),
+        ("raw-entry-missing", "current head manifest raw entry mismatch"),
+        ("raw-wrong-task", "current head manifest raw entry mismatch"),
+        ("raw-duplicate", "current head manifest raw entry mismatch"),
+        ("raw-file-missing", "MANIFEST_MISSING|current head raw evidence file is missing"),
+        ("raw-file-tampered", "current head raw evidence digest mismatch"),
+        ("raw-record-digest", "record raw-output digest mismatch"),
+        ("record-digest", "current head evidence digest mismatch"),
+        ("predecessor-tampered", "superseded record digest mismatch"),
+    ],
+)
+def test_repository_walk_rejects_invalid_selection_or_pair(
+    repository_chain: Gate, fault: str, diagnostic: str
+) -> None:
+    gate = repository_chain
+    artifacts = gate.manifest["artifacts"]
+    # The qualifying pair first would satisfy the obsolete first-entry selection.
+    artifacts[:] = artifacts[-2:] + artifacts[:-2]
+    head_entry = next(item for item in artifacts if item["path"] == REGRESSION_R1)
+    raw_entry = next(item for item in artifacts if item["path"] == raw_name(REGRESSION_R1))
+    if fault == "no-head":
+        write_json(gate.dir.parents[1] / "development/EXECUTION_STATE.json", {"completed_evidence_tasks": []})
+    elif fault == "competing-heads":
+        add_regression(gate, "OCOR-DEV-0004.fork.json", "OCOR-DEV-0004-fork", REGRESSION, REGRESSION_ID)
+        gate.manifest["artifacts"].append(gate.manifest["artifacts"].pop(0))
+        gate.manifest["artifacts"].append(gate.manifest["artifacts"].pop(0))
+    elif fault == "wrong-task":
+        head_entry["task_id"] = "OCOR-DEV-0005"
+    elif fault == "other-manifest":
+        sibling = gate.dir.parent / "G1"
+        sibling.mkdir()
+        for entry in (head_entry, raw_entry):
+            (gate.dir / entry["path"]).rename(sibling / entry["path"])
+            artifacts.remove(entry)
+        write_json(sibling / "MANIFEST.json", {"artifacts": [head_entry, raw_entry]})
+    elif fault == "raw-entry-missing":
+        artifacts.remove(raw_entry)
+    elif fault == "raw-wrong-task":
+        raw_entry["task_id"] = "OCOR-DEV-0005-RAW"
+    elif fault == "raw-duplicate":
+        artifacts.append(dict(raw_entry))
+    elif fault == "raw-file-missing":
+        (gate.dir / raw_name(REGRESSION_R1)).unlink()
+    elif fault == "raw-file-tampered":
+        gate.write_raw(REGRESSION_R1, "modified raw\n")
+    elif fault == "raw-record-digest":
+        gate.edit(REGRESSION_R1, lambda record: record.__setitem__("raw_output_sha256", "0" * 64))
+    elif fault == "record-digest":
+        head_entry["sha256"] = "0" * 64
+    elif fault == "predecessor-tampered":
+        gate.edit(REGRESSION, lambda record: record.__setitem__("created_at", "2026-12-11T00:00:00Z"))
+    gate.save()
+    refused(gate, diagnostic)
+
+
+def test_repository_manifest_path_cannot_fall_back_to_local_selection(repository_chain: Gate) -> None:
+    path = repository_chain.manifest_path.with_name("OTHER.json")
+    repository_chain.manifest_path.rename(path)
+    with pytest.raises(ManifestError, match="invalid repository manifest path"):
+        validate_manifest(path, task_id=TASK, non_skipped=True)
