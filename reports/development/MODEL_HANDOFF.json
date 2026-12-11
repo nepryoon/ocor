@@ -1376,7 +1376,7 @@
     }
   },
   "evidence_paths": [],
-  "exact_next_action": "Rileggere OCOR-DEV-REM-0063-GATEWAY-COVERAGE-CONTRACT (PR #950). Con una disposition, riprendere OCOR-DEV-REM-0063 dal GREEN locale 3594017431013d2eb1207510832867b689410e45 in .ocor/worktrees/rem0063-ci-part-wall-a1, applicare la decisione sul gateway con RED/GREEN, poi eseguire gate, revisione preventiva e nuova CI prima della verifica della PR #722. Se resta aperta, riprendere la qualifica di OCOR-DEV-REM-0067 dal checkpoint 264fbdef302dfbbba0919f43ca84ae259b26fe09: usare la toolchain pinned, misurare la quota Docker Hub e avviare la campagna a quattro corsie prima del controllo distinto.",
+  "exact_next_action": "Riprendere OCOR-DEV-REM-0063 dal GREEN locale 3594017431013d2eb1207510832867b689410e45 in .ocor/worktrees/rem0063-ci-part-wall-a1. Applicare l\u2019opzione 2 di OCOR-DEV-REM-0063-GATEWAY-COVERAGE-CONTRACT (2026-12-11) e l\u2019attribuzione gi\u00e0 decisa sul Named Query Gateway, con RED/GREEN dei due guasti su GetObject tramite adattatore HTTP, prova del produttore C7, parit\u00e0 delle altre superfici, confronto AST e regressione. Poi eseguire il gate sull\u2019HEAD finale, chiedere la revisione preventiva e avviare la nuova CI della PR #722 prima della verifica.",
   "execution_commit": "b11b5ad919bc9432ac9d50808867c0097338655f",
   "full_campaign": {
     "execution": "GITHUB_ACTIONS",
@@ -1733,6 +1733,15 @@
       "sha256": "40c5c8dca22aa241ec88f3d738d5237804c3ad6b772c19ecc7d61cb5f49a40d9"
     },
     "pr": 950
+  },
+  "gateway_coverage_contract_disposition": {
+    "branch": "governed/decision-request-rem0063-gateway-coverage-contract",
+    "commit": "c6ba9e7d74fcd7db339b0400992bce37a170e1c7",
+    "note": "decisa per conto del PO, modello claude-opus-5-5, effort max",
+    "option": "2",
+    "path": "reports/development/decision_requests/OCOR-DEV-REM-0063-GATEWAY-COVERAGE-CONTRACT.md",
+    "pr": 950,
+    "sha256": "2c22768997b036912def217946ef7fd25205c2c00b618c2b2fe42af3131cf5bd"
   },
   "gateway_reason_code_credit": {
     "branch": "governed/decision-request-rem0063-gateway-reason-code-credit",
@@ -15993,15 +16002,13 @@
       "status": "PASS"
     }
   ],
-  "next_action": "Rileggere OCOR-DEV-REM-0063-GATEWAY-COVERAGE-CONTRACT (PR #950). Con una disposition, riprendere OCOR-DEV-REM-0063 dal GREEN locale 3594017431013d2eb1207510832867b689410e45 in .ocor/worktrees/rem0063-ci-part-wall-a1, applicare la decisione sul gateway con RED/GREEN, poi eseguire gate, revisione preventiva e nuova CI prima della verifica della PR #722. Se resta aperta, riprendere la qualifica di OCOR-DEV-REM-0067 dal checkpoint 264fbdef302dfbbba0919f43ca84ae259b26fe09: usare la toolchain pinned, misurare la quota Docker Hub e avviare la campagna a quattro corsie prima del controllo distinto.",
-  "next_executable_action": "Rileggere OCOR-DEV-REM-0063-GATEWAY-COVERAGE-CONTRACT (PR #950). Con una disposition, riprendere OCOR-DEV-REM-0063 dal GREEN locale 3594017431013d2eb1207510832867b689410e45 in .ocor/worktrees/rem0063-ci-part-wall-a1, applicare la decisione sul gateway con RED/GREEN, poi eseguire gate, revisione preventiva e nuova CI prima della verifica della PR #722. Se resta aperta, riprendere la qualifica di OCOR-DEV-REM-0067 dal checkpoint 264fbdef302dfbbba0919f43ca84ae259b26fe09: usare la toolchain pinned, misurare la quota Docker Hub e avviare la campagna a quattro corsie prima del controllo distinto.",
+  "next_action": "Riprendere OCOR-DEV-REM-0063 dal GREEN locale 3594017431013d2eb1207510832867b689410e45 in .ocor/worktrees/rem0063-ci-part-wall-a1. Applicare l\u2019opzione 2 di OCOR-DEV-REM-0063-GATEWAY-COVERAGE-CONTRACT (2026-12-11) e l\u2019attribuzione gi\u00e0 decisa sul Named Query Gateway, con RED/GREEN dei due guasti su GetObject tramite adattatore HTTP, prova del produttore C7, parit\u00e0 delle altre superfici, confronto AST e regressione. Poi eseguire il gate sull\u2019HEAD finale, chiedere la revisione preventiva e avviare la nuova CI della PR #722 prima della verifica.",
+  "next_executable_action": "Riprendere OCOR-DEV-REM-0063 dal GREEN locale 3594017431013d2eb1207510832867b689410e45 in .ocor/worktrees/rem0063-ci-part-wall-a1. Applicare l\u2019opzione 2 di OCOR-DEV-REM-0063-GATEWAY-COVERAGE-CONTRACT (2026-12-11) e l\u2019attribuzione gi\u00e0 decisa sul Named Query Gateway, con RED/GREEN dei due guasti su GetObject tramite adattatore HTTP, prova del produttore C7, parit\u00e0 delle altre superfici, confronto AST e regressione. Poi eseguire il gate sull\u2019HEAD finale, chiedere la revisione preventiva e avviare la nuova CI della PR #722 prima della verifica.",
   "next_task": "OCOR-DEV-REM-0063",
   "partition_timeout_checkpoint": {
     "adopted_option": "2",
     "base_sha": "9c08cda6df48850fba88d7117660cf4e63c8a514",
-    "blocked_by": [
-      "OCOR-DEV-REM-0063-GATEWAY-COVERAGE-CONTRACT"
-    ],
+    "blocked_by": [],
     "branch": "governed/ocor-dev-rem-0063-ci-part-wall",
     "candidate_pre_campaign_gate": "NOT_EXECUTED",
     "changed_paths": [
@@ -16104,6 +16111,7 @@
     },
     "collection_proof_sha256": "bf8167f522441e6f3ba82814d2aa7ce1a6af0c0685c0be739a0512fc1d33cac7",
     "decision": "OCOR-DEV-REM-0063-SINGLE-MODULE-TIMEOUT (2026-12-11)",
+    "follow_up_decision": "OCOR-DEV-REM-0063-GATEWAY-COVERAGE-CONTRACT (2026-12-11)",
     "head_sha": "3594017431013d2eb1207510832867b689410e45",
     "implementer": {
       "agent": "Codex CLI",
@@ -16451,10 +16459,8 @@
     "task": "PERCORSO-G6-REGISTRAZIONE-GOVERNATA",
     "worktree": ".ocor/worktrees/percorso-g6-registration-20261210"
   },
-  "phase": "CI_TIMEOUT_PARTITION_CHECKPOINT",
-  "po_decisions_pending": [
-    "OCOR-DEV-REM-0063-GATEWAY-COVERAGE-CONTRACT"
-  ],
+  "phase": "GATEWAY_OPTION_2_READY",
+  "po_decisions_pending": [],
   "pre_campaign_review": {
     "blocking_findings": 0,
     "head_sha": "9c08cda6df48850fba88d7117660cf4e63c8a514",
@@ -35540,7 +35546,7 @@
       "path": "reports/development/EXECUTION_STATE.json"
     }
   },
-  "status": "PARTITION_REPAIR_LOCAL_GREEN_GATEWAY_AWAITING_NORMATIVE_DECISION",
+  "status": "PARTITION_REPAIR_LOCAL_GREEN_GATEWAY_OPTION_2_EXECUTABLE",
   "task_id": "OCOR-DEV-REM-0063",
   "test_results": {
     "budget_guard_passed": 3,
@@ -35552,10 +35558,8 @@
     "status": "PASS_LOCAL_PARTITION_CHECKPOINT"
   },
   "unit": "OCOR-DEV-REM-0063",
-  "unresolved_blockers": [
-    "OCOR-DEV-REM-0063-GATEWAY-COVERAGE-CONTRACT"
-  ],
-  "updated_at": "2026-12-11T05:59:09Z",
+  "unresolved_blockers": [],
+  "updated_at": "2026-12-11T06:08:30Z",
   "verdict_sha256": "aa4d79726e7037176ae7a04d650eafffba16f06d46dc80ee44ac1fccf13e805f",
   "verify_request_id": null,
   "worktree": ".ocor/worktrees/rem0063-ci-part-wall-a1"
