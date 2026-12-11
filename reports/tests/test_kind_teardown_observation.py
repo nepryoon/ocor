@@ -1659,7 +1659,7 @@ REM0063_PART_COUNT_WORKFLOWS = (
     '.github/workflows/ocor-validation-closure.yml',
 )
 REM0063_0049_JOB = '  conditional-infrastructure-0049-part:'
-REM0063_MEASURED_PART_COUNT = 7
+REM0063_MEASURED_PART_COUNT = 11
 
 
 def _reverse_measured_part_job(text, baseline_count):
@@ -1743,24 +1743,24 @@ class Rem0063PartCountGuardAdmission(unittest.TestCase):
 
     def test_every_other_difference_still_fails(self):
         root = Path(__file__).resolve().parents[2]
-        measured = 'part: [1, 2, 3, 4, 5, 6, 7]'
+        measured = 'part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]'
         for path in REM0063_PART_COUNT_WORKFLOWS:
             current = (root / path).read_text()
             for index in range(current.count(measured)):
                 start = fragment_offsets(current, measured)[index]
                 for label, replacement in (
                     ('old five', 'part: [1, 2, 3, 4, 5]'),
-                    ('six', 'part: [1, 2, 3, 4, 5, 6]'),
-                    ('missing', 'part: [1, 2, 4, 5, 6, 7]'),
-                    ('duplicate', 'part: [1, 2, 4, 4, 5, 6, 7]'),
-                    ('reordered', 'part: [7, 6, 5, 4, 3, 2, 1]'),
-                    ('extra', 'part: [1, 2, 3, 4, 5, 6, 7, 8]'),
+                    ('old seven', 'part: [1, 2, 3, 4, 5, 6, 7]'),
+                    ('missing', 'part: [1, 2, 4, 5, 6, 7, 8, 9, 10, 11]'),
+                    ('duplicate', 'part: [1, 2, 4, 4, 5, 6, 7, 8, 9, 10, 11]'),
+                    ('reordered', 'part: [11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]'),
+                    ('extra', 'part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]'),
                 ):
                     with self.subTest(path=path, matrix=index, change=label):
                         mutated = current[:start] + replacement + current[start + len(measured):]
                         self.assertEqual(current_guard_failures({path: mutated}), {CURRENT_PROOF})
             for label, old, new in (
-                ('shard marker duplicated', '--shard-count 7 ', '--shard-count 7 # --shard-count 7 '),
+                ('shard marker duplicated', '--shard-count 11 ', '--shard-count 11 # --shard-count 11 '),
                 ('timeout changed', 'timeout-minutes: 75', 'timeout-minutes: 76'),
                 ('aggregate path changed', '--aggregate ', '--aggregate unexpected/'),
             ):
@@ -1819,7 +1819,7 @@ class Rem0066GuardAdmission(unittest.TestCase):
             ("comment on the campaign supervisor",
              {CAMPAIGN_PATH: baseline_text(CAMPAIGN_PATH) + "# note\n"}),
             ("closure shard count",
-             {".github/workflows/ocor-validation-closure.yml": closure.replace("--shard-count 7 ", "--shard-count 4 ", 1)}),
+             {".github/workflows/ocor-validation-closure.yml": closure.replace("--shard-count 11 ", "--shard-count 4 ", 1)}),
             ("delivery comment outside the delta",
              {".github/workflows/ocor-delivery-activation.yml": delivery.replace(
                  "ruleset 23412233 is unchanged.", "ruleset 23412233 is unchanged. ", 1)}),

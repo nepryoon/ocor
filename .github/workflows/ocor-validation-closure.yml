@@ -56,13 +56,13 @@ jobs:
     if: always() && needs.classify-ci-route.outputs.route != 'state_only'
     # One deterministic part of the complete suite on its own runner and full
     # pinned stack (PO decision REM-0017-CI-CAMPAIGN-DURATION, 45-minute part limit).
-    name: validation-closure part ${{ matrix.part }}/7
+    name: validation-closure part ${{ matrix.part }}/11
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5, 6, 7]
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
     env:
       PYTHONHASHSEED: "0"
       TZ: UTC
@@ -171,7 +171,7 @@ jobs:
 
 
       - name: Execute this zero-skip part of the complete runtime campaign on the real stack
-        run: ocor-runtime/.venv/bin/python scripts/run_qualifying_campaign.py --execute --shard-index ${{ matrix.part }} --shard-count 7 --output-dir reports/tests/closure-part-${{ matrix.part }}
+        run: ocor-runtime/.venv/bin/python scripts/run_qualifying_campaign.py --execute --shard-index ${{ matrix.part }} --shard-count 11 --output-dir reports/tests/closure-part-${{ matrix.part }}
 
       - name: Teardown this disposable stack
         if: always()
@@ -362,7 +362,7 @@ jobs:
           set -euo pipefail
           PY=.venv/bin/python
           # The parts' union must equal pytest --collect-only on this HEAD, with zero skips.
-          "$PY" ../scripts/run_qualifying_campaign.py --execute --aggregate ../reports/tests/closure-parts --shard-count 7 --output-dir ../reports/tests
+          "$PY" ../scripts/run_qualifying_campaign.py --execute --aggregate ../reports/tests/closure-parts --shard-count 11 --output-dir ../reports/tests
           "$PY" -m pytest -v --junitxml=../reports/tests/ba_junit_post_approval.xml tests/backend_assumptions/ | tee ../reports/tests/post_remediation_ba.log
           "$PY" -m pytest -v --junitxml=../reports/tests/ev_junit_post_approval.xml tests/acceptance_ev/ | tee ../reports/tests/post_remediation_ev.log
           "$PY" -m pytest -v --junitxml=../reports/tests/postgres_junit_post_approval.xml tests/integration/test_postgres_outbox_live.py | tee ../reports/tests/post_remediation_postgres.log
@@ -501,13 +501,13 @@ jobs:
     # TEST-INFRA-006 remains mandatory; 0049 is integrated and qualified at github.sha.
     # One deterministic part of the complete suite on its own runner and full
     # pinned stack (PO decision REM-0017-CI-CAMPAIGN-DURATION, 45-minute part limit).
-    name: conditional-infrastructure-0049 part ${{ matrix.part }}/7
+    name: conditional-infrastructure-0049 part ${{ matrix.part }}/11
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5, 6, 7]
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
     env:
       PYTHONHASHSEED: "0"
       TZ: UTC
@@ -623,7 +623,7 @@ jobs:
       - name: Run this part of the current FULL suite with TEST-INFRA-005 and 006
         run: |
           set -euo pipefail
-          ocor-runtime/.venv/bin/python scripts/run_qualifying_campaign.py --execute --repository . --expected-head "${{ github.sha }}" --shard-index ${{ matrix.part }} --shard-count 7 --output-dir reports/tests/candidate-0049-part-${{ matrix.part }}
+          ocor-runtime/.venv/bin/python scripts/run_qualifying_campaign.py --execute --repository . --expected-head "${{ github.sha }}" --shard-index ${{ matrix.part }} --shard-count 11 --output-dir reports/tests/candidate-0049-part-${{ matrix.part }}
 
       - name: Teardown test-owned resources and the disposable stack
         if: always()
@@ -704,7 +704,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p reports/tests
-          ocor-runtime/.venv/bin/python scripts/run_qualifying_campaign.py --execute --aggregate reports/tests/candidate-0049-parts --repository . --expected-head "${{ github.sha }}" --shard-count 7 --output-dir reports/tests/candidate-0049 | tee reports/tests/ci_candidate_aggregate.log
+          ocor-runtime/.venv/bin/python scripts/run_qualifying_campaign.py --execute --aggregate reports/tests/candidate-0049-parts --repository . --expected-head "${{ github.sha }}" --shard-count 11 --output-dir reports/tests/candidate-0049 | tee reports/tests/ci_candidate_aggregate.log
 
       - name: Upload current-revision guard execution (not an evidence seal)
         if: always() && needs.classify-ci-route.outputs.route != 'state_only'

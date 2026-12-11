@@ -178,7 +178,7 @@ ROUTE_WORKFLOWS = (
     'ocor-delivery-activation.yml',
     'ocor-validation-closure.yml',
 )
-EXPECTED_0049_PART_COUNT = 7
+EXPECTED_0049_PART_COUNT = 11
 PROVISION_STEP = 'Provision the full pinned disposable stack'
 CACHE_PIN = '0057852bfaa89a56745cba8c7296529d2fc39830'
 CACHE_RESTORE = 'actions/cache/restore@' + CACHE_PIN
@@ -823,17 +823,17 @@ def test_main_check_rejects_malformed_lock(tmp_path, monkeypatch, capsys):
 @pytest.mark.parametrize(
     ("parts", "expected"),
     [
-        pytest.param([1, 2, 3, 4, 5, 6, 7], [], id="measured-matrix"),
+        pytest.param([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], [], id="measured-matrix"),
         pytest.param([1, 2, 3, 4, 5], ["0049 parts"], id="old-five"),
         pytest.param([1, 2, 3, 4, 5, 6], ["0049 parts"], id="six"),
-        pytest.param([1, 2, 4, 5, 6, 7], ["0049 parts"], id="missing"),
-        pytest.param([1, 2, 4, 4, 5, 6, 7], ["0049 parts"], id="duplicate"),
-        pytest.param([1, 3, 2, 4, 5, 6, 7], ["0049 parts"], id="reordered"),
-        pytest.param([1, 2, 3, 4, 5, 6, 7, 8], ["0049 parts"], id="extra"),
-        pytest.param([True, 2, 3, 4, 5, 6, 7], ["0049 parts"], id="bool"),
-        pytest.param([1, 2.0, 3, 4, 5, 6, 7], ["0049 parts"], id="float"),
-        pytest.param([1, 2, "3", 4, 5, 6, 7], ["0049 parts"], id="string"),
-        pytest.param((1, 2, 3, 4, 5, 6, 7), ["0049 parts"], id="not-list"),
+        pytest.param([1, 2, 4, 5, 6, 7, 8, 9, 10, 11], ["0049 parts"], id="missing"),
+        pytest.param([1, 2, 4, 4, 5, 6, 7, 8, 9, 10, 11], ["0049 parts"], id="duplicate"),
+        pytest.param([1, 3, 2, 4, 5, 6, 7, 8, 9, 10, 11], ["0049 parts"], id="reordered"),
+        pytest.param([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], ["0049 parts"], id="extra"),
+        pytest.param([True, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], ["0049 parts"], id="bool"),
+        pytest.param([1, 2.0, 3, 4, 5, 6, 7, 8, 9, 10, 11], ["0049 parts"], id="float"),
+        pytest.param([1, 2, "3", 4, 5, 6, 7, 8, 9, 10, 11], ["0049 parts"], id="string"),
+        pytest.param((1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11), ["0049 parts"], id="not-list"),
     ],
 )
 def test_cache_guard_requires_exact_measured_0049_matrix(parts, expected):
