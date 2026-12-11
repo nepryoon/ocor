@@ -2220,6 +2220,21 @@ def main() -> int:
         "reports/evidence/G5/OCOR-DEV-0050.requalified-rem0063-ci-argv.log",
         "reports/evidence/G5/OCOR-DEV-REM-0023.requalified-rem0063-ci-argv.json",
         "reports/evidence/G5/OCOR-DEV-REM-0023.requalified-rem0063-ci-argv.log",
+        # OCOR-DEV-REM-0067-HELM-OPENBAO-MOUNT (2026-12-11) option 1.
+        # REM-0071 tests, recorded proofs and regression-only requalification of 0049.
+        "reports/assurance/OCOR-DEV-REM-0071-RCCAD/OCOR-DEV-REM-0071.json",
+        "reports/assurance/OCOR-DEV-REM-0071-RCCAD/README.md",
+        "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/111f609ffa736972687122c67d04e58c4c937e11046f4672dd452a91b834558d.log",
+        "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/1dca912e707a4c7190ae97c9d692ce3cfa514493e03bfe5ef2a6ddd5ee303604.log",
+        "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/7ad693ab0953af12d43cc97c5eb470b60e061bc35b92bacc671cb6ff9eb4741a.log",
+        "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/832e911ad2fc3ffc57175118b63d2222b9c0ebab11e5b22da2b12a64372cddc6.log",
+        "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/9a1b73ad1b1dd507a73bce5a5b070ed78800f7503f04252f0e75adacbedb551c.xml",
+        "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/c25d73cd083886feaaa7682ca864bd556c357a5ae20c8c6db64841b231ee83b7.trace",
+        "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/d3f64671759c625e0fce74cb911b6640e2cc7a2b1b371798dc4d6ea6dac38c97.log",
+        "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/fdcc79294f78458cfbae0fa1bc6b56300fd931bdb31255848a9d0e680eaf8bc1.log",
+        "reports/evidence/G4/OCOR-DEV-0049.requalified-rem0071.json",
+        "reports/evidence/G4/OCOR-DEV-0049.requalified-rem0071.log",
+        "reports/tests/test_rem0071_openbao_transit_initialization.py",
         # Alignment of PR #722 onto origin/main 45784f3b0426a98be697e9aed1a3748d4a02bb91.
         # Seal 7b0b90ee79bdae51b22365faca2a54159502a44f stays in history.
         # Paths already authorized on that branch and absent from this allowlist.
