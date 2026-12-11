@@ -77,10 +77,9 @@ and cover only the plan validator and plan state. No pin targets the G0 manifest
 The sorted TSV from this inventory has SHA-256 `dcd4473a3542a3c95760de14faac33ffd3ea42722d239104a8d93b29653e6dd6`.
 Remeasure on the execution base and on the prospective integration tree.
 
-The only open deposit question is `OCOR-DEV-REM-0072-0004-MANIFEST-ADMISSION`
-(PR #960). The existing authority prohibits changes to manifest bytes, and E3
-requires a successor to be listed in its manifest. The following deposit is
-conditional on adoption of option 1 of #960:
+The Product Owner adopted option 1 of `OCOR-DEV-REM-0072-0004-MANIFEST-ADMISSION
+(2026-12-11)` (PR #960). The decision admits only the two appended entries
+required for E3 to admit the new head:
 
 - Append the two new members in `reports/evidence/G0/MANIFEST.json`. Removing the
   insertion must recover the base bytes exactly, including the ledger and all
@@ -96,7 +95,11 @@ conditional on adoption of option 1 of #960:
   paths for the plan are the three G0 files above and `README.md` and
   `OCOR-DEV-REM-0072.json` in this directory. The corresponding plan state and
   report settle through the validator. Before RED, check that the exact list covers every required evidence path.
-  An additional path requires authority under the adopted scope.
+  An additional path requires authority under the adopted scope. Store RED, GREEN
+  and the acceptance-probe results in the unit record with commands, commit,
+  exit codes and digests. The measured task raw output and trace use the two
+  named companion paths. Run the manifest validator as the deposit check on
+  the resulting tree, after measuring the test command that produces the record.
 
 Record the exact RED and GREEN results, the scope and pin checks, the fast-path
 merge test, and the qualifying CI and independent verdict for their exact heads.
