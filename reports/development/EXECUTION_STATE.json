@@ -13,14 +13,18 @@
       "status": "MERGED"
     },
     "background_processes_remaining": false,
-    "base_sha": "b613181929752d16d70f34ba64be751d431b94c8",
-    "baseline_commit": "b613181929752d16d70f34ba64be751d431b94c8",
-    "blocking_decision_request": "OCOR-DEV-REM-0063-0031-EVIDENCE-DEPOSIT",
-    "blocking_decision_request_scope": "Deposito delle prove della sola riqualifica 0031",
-    "branch": "governed/ocor-dev-rem-0063-ci-part-wall",
-    "candidate_branch": "governed/ocor-dev-rem-0063-ci-part-wall",
-    "candidate_head": "b11b5ad919bc9432ac9d50808867c0097338655f",
-    "candidate_local_branch": "governed/ocor-dev-rem-0063-ci-part-wall",
+    "base_sha": "de2eeb635ec20798b7bc86151bbeba87d86d7150",
+    "baseline_commit": "de2eeb635ec20798b7bc86151bbeba87d86d7150",
+    "branch": "governed/ocor-dev-rem-0067-fuseki-ci-label",
+    "candidate_branch": "governed/ocor-dev-rem-0067-fuseki-ci-label",
+    "candidate_evidence_paths": [
+      "reports/assurance/OCOR-DEV-REM-0067-RCCAD/OCOR-DEV-REM-0067.json",
+      "reports/evidence/G2/OCOR-DEV-0073.requalified-rem0067.json",
+      "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0067.json",
+      "reports/evidence/G2/OCOR-DEV-0079.requalified-rem0067.json"
+    ],
+    "candidate_head": "264fbdef302dfbbba0919f43ca84ae259b26fe09",
+    "candidate_local_branch": "governed/ocor-dev-rem-0067-fuseki-ci-label",
     "candidate_worktree": ".ocor/worktrees/rem-0067-fuseki-ci-label",
     "canonical_r1_disposition": {
       "adopted_option": "2",
@@ -1532,6 +1536,7 @@
       "sections": 278,
       "sha256": "51cc843372f1e2bc5a7adb627748d9b7a6b717ccbbc0e0a59baa6312fccb4286"
     },
+    "evidence_paths": [],
     "execution_commit": "12ef03ec37ae677d7c0f5469f2f170f15056847d",
     "executor": "Codex (OpenAI), modello ed effort non esposti alla sessione",
     "existing_tests_changed": true,
@@ -5309,25 +5314,21 @@
         "agent": "Grok Build",
         "model": "grok-4.7",
         "provider": "xAI",
-        "scope": "contratto originale"
+        "scope": "Original design contract."
       },
       {
         "agent": "Codex",
-        "cli_version": "0.170.0",
-        "effort": "NOT_EXPOSED_BY_RUNTIME",
         "model": "NOT_EXPOSED_BY_RUNTIME",
         "provider": "OpenAI",
-        "scope": "RED/GREEN, misure Docker e riqualifiche"
+        "scope": "RED/GREEN, measured regressions and pre-campaign checkpoint."
       }
     ],
     "implementers_this_iteration": [
       {
         "agent": "Codex",
-        "cli_version": "0.170.0",
-        "effort": "NOT_EXPOSED_BY_RUNTIME",
         "model": "NOT_EXPOSED_BY_RUNTIME",
         "provider": "OpenAI",
-        "scope": "RED/GREEN, misure Docker e riqualifiche"
+        "scope": "RED/GREEN, measured regressions and pre-campaign checkpoint."
       }
     ],
     "independent_verification": {
@@ -5426,8 +5427,8 @@
       "validated_heads": 75,
       "workflow_steps_passed": 39
     },
-    "next_action": "Rileggere la disposition di OCOR-DEV-REM-0063-0031-EVIDENCE-DEPOSIT. Con una decisione, riprendere REM-0063 da b11b5ad919bc9432ac9d50808867c0097338655f in .ocor/worktrees/rem0063-ci-part-wall-a1: verificare gli ingressi misurati sul risultato con origin/main, depositare una sola riqualifica 0031 nella forma adottata, poi eseguire gate e revisione preventiva prima di pubblicare la PR #722. Finch\u00e9 la richiesta \u00e8 aperta, riprendere REM-0067 da d7479fa7a222a71b39abf76897fc02fac2a16dd5 in .ocor/worktrees/rem-0067-fuseki-ci-label con record RCCAD, autocontrollo e gate pre-campagna.",
-    "phase": "EVIDENCE_DEPOSIT_DECISION_REQUIRED",
+    "next_action": "riprendere OCOR-DEV-REM-0067 dopo la revisione preventiva OCOR-DEV-REM-0067-264fbdef302d-pre. Leggere l\u2019esito, disporre gli eventuali finding, eseguire il gate sull\u2019HEAD finale e verificare la quota Docker Hub prima della campagna a quattro corsie. Se viene decisa OCOR-DEV-REM-0063-0031-EVIDENCE-DEPOSIT, rivalutare la precedenza di REM-0063 al confine dell\u2019unit\u00e0.",
+    "phase": "PREVENTIVE_REVIEW_REQUEST_READY",
     "plan_allowlist_decision_request": {
       "branch": "governed/decision-request-ocor-dev-rem-0063-ci-part-wall-plan-allowlist",
       "commit": "7a1d9061fa1264bb8962c25444a4b693ae85871c",
@@ -6079,6 +6080,7 @@
       "section_sought": "OCOR-DEV-REM-0068-VERIFICATION-NO-GO",
       "sections": 267
     },
+    "prereview_request_id": "OCOR-DEV-REM-0067-264fbdef302d-pre",
     "previous_rem0060_verification_checkpoint": {
       "branch": "governed/state-sync-rem0060-verify-request-20261210",
       "candidate_head": "26ef5c9f881815ce716004a4783c1d1e633bdce2",
@@ -20704,6 +20706,55 @@
       "workspace_progress": "LOCAL_CHECKPOINT",
       "worktree": ".ocor/worktrees/rem-0067-fuseki-ci-label"
     },
+    "rem0067_preventive_review_checkpoint": {
+      "base_sha": "de2eeb635ec20798b7bc86151bbeba87d86d7150",
+      "branch": "governed/ocor-dev-rem-0067-fuseki-ci-label",
+      "execution_commit_check": {
+        "checked_inputs": 707,
+        "checked_records": 3,
+        "sha256": "35452fe67a149b8a22b13eed8de9b7c23c1a028fea7d6514530b48175f1b8a69",
+        "status": "PASS"
+      },
+      "full_campaign": "NOT_EXECUTED",
+      "head_sha": "264fbdef302dfbbba0919f43ca84ae259b26fe09",
+      "implementers": [
+        {
+          "agent": "Grok Build",
+          "model": "grok-4.7",
+          "provider": "xAI",
+          "scope": "Original design contract."
+        },
+        {
+          "agent": "Codex",
+          "model": "NOT_EXPOSED_BY_RUNTIME",
+          "provider": "OpenAI",
+          "scope": "RED/GREEN, measured regressions and pre-campaign checkpoint."
+        }
+      ],
+      "independent_verification": "NOT_EXECUTED",
+      "next_action": "riprendere OCOR-DEV-REM-0067 dopo la revisione preventiva OCOR-DEV-REM-0067-264fbdef302d-pre. Leggere l\u2019esito, disporre gli eventuali finding, eseguire il gate sull\u2019HEAD finale e verificare la quota Docker Hub prima della campagna a quattro corsie. Se viene decisa OCOR-DEV-REM-0063-0031-EVIDENCE-DEPOSIT, rivalutare la precedenza di REM-0063 al confine dell\u2019unit\u00e0.",
+      "pre_campaign_gate": {
+        "base_sha": "de2eeb635ec20798b7bc86151bbeba87d86d7150",
+        "head_sha": "264fbdef302dfbbba0919f43ca84ae259b26fe09",
+        "sha256": "24469f59c64c46bd844dac65d8c9175d078ab1fde0d5febc141631c93101c85e",
+        "status": "PASS",
+        "step_counts": {
+          "FAIL": 0,
+          "NOT_EXECUTED": 7,
+          "PASS": 48
+        }
+      },
+      "record_path": "reports/assurance/OCOR-DEV-REM-0067-RCCAD/OCOR-DEV-REM-0067.json",
+      "review_request_id": "OCOR-DEV-REM-0067-264fbdef302d-pre",
+      "self_check": {
+        "cells": 35,
+        "rows": 7,
+        "scan_sha256": "cc8af69af9b38df0e69de84fbd070781698ccd588eb65c6b9f6dee9272c85c0a",
+        "test_ids_collected": 11
+      },
+      "status": "PREVENTIVE_REVIEW_REQUEST_READY",
+      "worktree": ".ocor/worktrees/rem-0067-fuseki-ci-label"
+    },
     "rem0068_assigned_cycle1": {
       "adopted_option": "1",
       "allowlist_precheck": {
@@ -22719,17 +22770,22 @@
     "terminal_blocked_terminal_blocked_confirm_20261204_at": "2026-12-04T07:55:14Z",
     "terminal_blocked_terminal_blocked_confirm_20261206_at": "2026-12-06T12:03:04Z",
     "test_results": {
-      "passed": 652,
-      "sha256": "8acb980a8cae647ff1b189fa348bc766c3649cf399cbaa98c2d4e35acdb4aeb9",
-      "skipped": 0,
-      "subtests_passed": 525
+      "base_sha": "de2eeb635ec20798b7bc86151bbeba87d86d7150",
+      "head_sha": "264fbdef302dfbbba0919f43ca84ae259b26fe09",
+      "sha256": "24469f59c64c46bd844dac65d8c9175d078ab1fde0d5febc141631c93101c85e",
+      "status": "PASS",
+      "step_counts": {
+        "FAIL": 0,
+        "NOT_EXECUTED": 7,
+        "PASS": 48
+      }
     },
     "unit": "OCOR-DEV-REM-0067",
     "unit_head": "7343d962ac62828feed3159c4d319c49e5e0eb19",
-    "updated_at": "2026-12-11T01:42:03Z",
+    "updated_at": "2026-12-11T02:16:37Z",
     "verdict_sha256": "aa4d79726e7037176ae7a04d650eafffba16f06d46dc80ee44ac1fccf13e805f",
     "verify_request_id": null,
-    "worktree": ".ocor/worktrees/rem0063-ci-part-wall-a1"
+    "worktree": ".ocor/worktrees/rem-0067-fuseki-ci-label"
   },
   "backlog_escalations": {
     "OCOR-DEV-0048": {
@@ -24504,7 +24560,7 @@
       "terminal_disposition": "BLOCKED_NO_CYCLE_5"
     }
   },
-  "baseline_commit": "b613181929752d16d70f34ba64be751d431b94c8",
+  "baseline_commit": "de2eeb635ec20798b7bc86151bbeba87d86d7150",
   "blockers": [
     {
       "id": "GITHUB-BRANCH-PROTECTION-001",
@@ -38691,6 +38747,7 @@
   "historical_baseline_commit_before_rem0066_redesign_plan_allowlist_20261206": "ebe603feef715f829f03fb22514096b6c90f3d3a",
   "historical_baseline_commit_before_rem0066_seal_integration_20261209": "e12e10551f19be1d0de30d23b3c39ecbaede9ab4",
   "historical_baseline_commit_before_rem0067_measured_regressions_20261211": "f953b0cd0cc50ed4434a92c6b5c98dc9085e4d73",
+  "historical_baseline_commit_before_rem0067_prereview_20261211": "b613181929752d16d70f34ba64be751d431b94c8",
   "historical_baseline_commit_before_rem0067_red_green_20261211": "e0b2546b0423c63abb725e8aabe7631d432409da",
   "historical_baseline_commit_before_terminal_blocked_confirm_20261204": "5bf4a27d49ae7fe1a4b2ab1c71083dac96b6b28d",
   "historical_baseline_commit_before_terminal_blocked_confirm_20261206": "8f757975c8e01bad76f3e3246dc0003fa5fcbbf0",
@@ -39043,6 +39100,7 @@
   "historical_next_executable_action_before_rem0066_seal_integration_20261209": "ATTESA-VERIFIER: OCOR-DEV-REM-0066-d991b424d786-2",
   "historical_next_executable_action_before_rem0066_state_probe_20261209": "Eseguire il sottoproblema 22 di OCOR-DEV-REM-0066. Dal Q 6f04dded52b144b969fa160016e9ba4b8eaa86a3 creare una base di prova discendente diretta di Q, nome fresco governed/rem0066-ci-probe-a2-base-6f04dded52b1. Su questa base un solo commit T aggiunge quel nome subito dopo main al trigger pull_request dei tre workflow .github/workflows/ocor-rccad.yml, .github/workflows/ocor-delivery-activation.yml e .github/workflows/ocor-validation-closure.yml e lo fissa nella costante REM0066_PROBE_BRANCH in reports/tests/test_kind_teardown_observation.py. git diff --name-status Q T deve essere esattamente quei quattro path. Normalizzare i trigger e confrontare i tre YAML con Q e i blob dei tre script e dei test interessati con Q, al netto della sola costante del guard. Da un figlio indipendente di T aprire verso T una PR draft con una sola modifica di stato valida, per esempio ITERATION_LOG.md. Non usare branch vecchi e non riutilizzare PR vecchie. Controllare prima la base e il diff reale, poi esito, log, route e job della run esatta. I tre aggregatori rccad-methodology, delivery-activation e validation-closure eseguono il ramo rapido, senza parti live. Conservare URL della PR e delle run, base, head, merge SHA, ID, attempt, evento, job con conclusione e stati skipped, inizio, fine e durata. I check che si attivano solo verso main, se assenti, si registrano per nome come NOT_EXECUTED. Chiudere la prova senza integrarla. T e il figlio non entrano nella storia di A. La seconda PR di codice \u00e8 il sottoproblema 23 e non fa parte di questa azione. Non scrivere il record ordinario n\u00e9 verify_request.json: sono i sottoproblemi 24 e 25.",
   "historical_next_executable_action_before_rem0066_verify_request_20261209": "Eseguire il sottoproblema 25 di OCOR-DEV-REM-0066. Scrivere verify_request.json per la testa V d991b424d786425a40208f5832c8073f468b2762, non per Q. Q 6f04dded52b144b969fa160016e9ba4b8eaa86a3 resta il commit di esecuzione della campagna completa, del controllo distinto e della preventiva. base_sha e la base B c85ebaed9b34176fb373737463c1adc517168bfc. L'ID contiene i primi 12 caratteri di V. review_type ha prefisso REMEDIATION. Dichiarare i tre implementatori Grok Build grok-4.7 (xAI), Claude Code claude-fable-5-2 (Anthropic) e Codex gpt-6.2-astra (OpenAI), il revisore Cursor grok-4.7-xhigh (xAI) e il verifier Claude Code claude-opus-5-5, effort max (Anthropic). Non copiare l'analisi o la preventiva negli input del verifier. Non scrivere il verdetto. T 09bb94953b293b2872bb9d4cf7b7e11ffbf8bc83 e i due figli non entrano nella storia di A.",
+  "historical_next_executable_action_before_rem0067_prereview_20261211": "Rileggere la disposition di OCOR-DEV-REM-0063-0031-EVIDENCE-DEPOSIT. Con una decisione, riprendere REM-0063 da b11b5ad919bc9432ac9d50808867c0097338655f in .ocor/worktrees/rem0063-ci-part-wall-a1: verificare gli ingressi misurati sul risultato con origin/main, depositare una sola riqualifica 0031 nella forma adottata, poi eseguire gate e revisione preventiva prima di pubblicare la PR #722. Finch\u00e9 la richiesta \u00e8 aperta, riprendere REM-0067 da d7479fa7a222a71b39abf76897fc02fac2a16dd5 in .ocor/worktrees/rem-0067-fuseki-ci-label con record RCCAD, autocontrollo e gate pre-campagna.",
   "historical_next_executable_action_before_rem0068_ciclo1_prereview_request": "La richiesta OCOR-DEV-REM-0068-E1-MANIFEST-ROLE e aperta, stato OPEN_PO_DECISION_REQUIRED, livello normativo, raccomandazione opzione 1, nessuna opzione applicata. Commit 3e30f225f54d8b207550ec02c5a175fa79598302, sha256 10823a8493a6a77eddc5f6916109c393fead7d6ecd0861108679766fcd3f3aa7, branch governed/decision-request-ocor-dev-rem-0068-e1-manifest-role, senza pull request. Il branch governed/ocor-dev-rem-0068-current-head e a 11c22559a0189effd1162afcb60a2700bb15fe69: dae831fb0f2441838c90a78558c126a769274bb6 righe del README, 1427df23856ddd82fa320c38bebaef707382bf80 e 11c22559a0189effd1162afcb60a2700bb15fe69 soli test RED. Lo script di produzione e quello dell'HEAD rifiutato, sha256 0835d1853a054b76f3034dadbfce9ca410acc9f45fdafc99b1bc3b37038d1f08. La prossima azione e rileggere il preambolo. Se la sezione che decide quella richiesta non c'e: non modificare lo script di produzione, non scrivere prereview_request.json, non scrivere verify_request.json, non avviare una campagna. Se la sezione c'e, nell'ordine: primo, riscrivere nel modulo dei test le sole attese che l'opzione adottata nomina, prima di ogni modifica dello script; per l'opzione 1 la riscrittura gia provata e /home/luca/.ocor-codex/rem-0068-ciclo1/options/apply_option1_tests.py. Secondo, il GREEN solo in scripts/validate_current_evidence_head.py, senza rebase, reset o force-push; il prototipo misurato e /home/luca/.ocor-codex/rem-0068-ciclo1/proto/final_typed.py, sha256 08cafc6be06bec16b611a4fee0e7f46331fad5c73e7b072149a514a7ababb1ee, per l'opzione 1; per l'opzione 2 e per l'opzione 3 le varianti sono /home/luca/.ocor-codex/rem-0068-ciclo1/proto/variant_union.py e /home/luca/.ocor-codex/rem-0068-ciclo1/proto/variant_convention.py. Un prototipo fuori dal repository non e evidenza: si rilegge e si riprova sul commit. Terzo, la sola frase in coda alla riga 70 del README che l'opzione nomina. Quarto, record dell'unita con la disposizione punto per punto dell'analisi, autocontrolli, controllo delle impronte sul commit di esecuzione, PRE-CAMPAIGN-GATE e prereview_request.json; la campagna non parte nella stessa iterazione della richiesta di revisione. Le note di lavoro sono in /home/luca/.ocor-codex/rem-0068-ciclo1/NOTES.md. Ciclo assegnato 1 di CICLO-REM-0068 (2026-11-30): implementatore Claude Code, claude-fable-5-2, effort xhigh, Anthropic. Non si avvia OCOR-DEV-REM-0060. Non si apre EVIDENCE-INPUTS-AND-RETENTION. Il ciclo 4 di OCOR-DEV-REM-0066 resta fermo. vf004_schema_conformance resta NOT_CORRECTED e non e PASS. Il VF-007 del verdetto di riprogettazione non e PASS. Le campagne 9ed27e5fd77c-1796097002, 3bab1eddaa95-1796055374, f51b6c1ad64c-1796019150, b9c07e05943d-1795980871 e 8cce7588101cd988101ffd1edbd9358eb2dd1710 non si trasferiscono. Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
   "historical_next_executable_action_before_rem0068_ciclo1_red": "La richiesta OCOR-DEV-REM-0068-E1-MANIFEST-ROLE e aperta, stato OPEN_PO_DECISION_REQUIRED, livello normativo, raccomandazione opzione 1, nessuna opzione applicata. Commit 3e30f225f54d8b207550ec02c5a175fa79598302, sha256 10823a8493a6a77eddc5f6916109c393fead7d6ecd0861108679766fcd3f3aa7, branch governed/decision-request-ocor-dev-rem-0068-e1-manifest-role, senza pull request. La prossima azione e rileggere il preambolo. Se la sezione che decide quella richiesta e presente si applica solo l'opzione adottata: le attese nominate dall'opzione nel modulo dei test prima di ogni modifica dello script, poi il GREEN solo in scripts/validate_current_evidence_head.py sul branch governed/ocor-dev-rem-0068-current-head, senza rebase, reset o force-push. Se la sezione non c'e non si modifica lo script di produzione, non si scrive prereview_request.json, non si scrive verify_request.json e non si avvia una campagna. L'HEAD del branch dell'unita va riletto prima di lavorare: sopra dae831fb0f2441838c90a78558c126a769274bb6 possono esserci soltanto commit del modulo reports/tests/test_validate_current_evidence_head.py, RED che non dipendono dal quesito. Ciclo assegnato 1 di CICLO-REM-0068 (2026-11-30): implementatore Claude Code, claude-fable-5-2, effort xhigh, Anthropic. Il prototipo misurato sta fuori dal repository e non e un commit. Non si avvia OCOR-DEV-REM-0060. Non si apre EVIDENCE-INPUTS-AND-RETENTION. Il ciclo 4 di OCOR-DEV-REM-0066 resta fermo. vf004_schema_conformance resta NOT_CORRECTED e non e PASS. Il VF-007 del verdetto di riprogettazione non e PASS. Le campagne 9ed27e5fd77c-1796097002, 3bab1eddaa95-1796055374, f51b6c1ad64c-1796019150, b9c07e05943d-1795980871 e 8cce7588101cd988101ffd1edbd9358eb2dd1710 non si trasferiscono. Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
   "historical_next_executable_action_before_rem0068_ciclo1_verification_request": "La richiesta OCOR-DEV-REM-0068-E1-UNLISTED-UNREADABLE e aperta, stato OPEN_PO_DECISION_REQUIRED, livello normativo, raccomandazione opzione 1, nessuna opzione applicata. Commit 07e7d09e02b8379b6a4591db7af4f89bd130e118, sha256 0a79622ed8281d528f51049e269531f2efc56322d782389752fa2bc7fab9fcf5, branch governed/decision-request-ocor-dev-rem-0068-e1-unlisted-unreadable, senza pull request. Riguarda il solo finding P5 della revisione preventiva OCOR-DEV-REM-0068-8671263facba-pre (BLOCKING_FINDINGS, dodici bloccanti). La prossima azione e rileggere il preambolo. Se la sezione che decide quella richiesta e presente si applica solo l'opzione adottata: le attese nominate dall'opzione nel modulo dei test prima di ogni modifica dello script su quel punto, poi lo script, poi la frase in coda alla riga 65 del README. Se la sezione non c'e non si modifica la regola della classe 16 su E1, non si avvia la suite completa ne la campagna e non si scrive verify_request.json. Gli altri undici finding si correggono sul branch governed/ocor-dev-rem-0068-current-head sopra 8671263facbacb592fabc8f461ffc1d7b298dbcb, RED prima del codice, senza rebase, reset o force-push: l'HEAD del branch va riletto prima di lavorare. Dopo la decisione: record allineato al commit di esecuzione, check_execution_commit_inputs.py, le tre scansioni, PRE-CAMPAIGN-GATE sull'HEAD finale con i due passi che P10 nomina, una sola campagna a quattro corsie, registrazione e verify_request.json con repair_cycle 5. La revisione preventiva non si ripete. Ciclo assegnato 1 di CICLO-REM-0068 (2026-11-30): implementatore Claude Code, claude-fable-5-2, effort xhigh, Anthropic; revisore Codex gpt-6.2-astra effort ultra; verifier Antigravity, riserva xAI. Non si apre la pull request del candidato. Non si avvia OCOR-DEV-REM-0060. Non si apre EVIDENCE-INPUTS-AND-RETENTION. Il ciclo 4 di OCOR-DEV-REM-0066 resta fermo. vf004_schema_conformance resta NOT_CORRECTED e non e PASS. Il VF-007 del verdetto di riprogettazione non e PASS. Le campagne 9ed27e5fd77c-1796097002, 3bab1eddaa95-1796055374, f51b6c1ad64c-1796019150, b9c07e05943d-1795980871 e 8cce7588101cd988101ffd1edbd9358eb2dd1710 non si trasferiscono. Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
@@ -81454,8 +81512,8 @@
     "verifier_for_reserve_implementer_tasks": "First eligible provider in the verifier order; all implementers and providers declared in evidence/request; actual process/model/provider in the verdict"
   },
   "mandate_phase_status": "NORMATIVE_CONFORMANCE_PLAN_APPROVED_REMEDIATION_UNITS_IN_ORDER_G6_BEHIND_POINT_11",
-  "next_action": "Rileggere la disposition di OCOR-DEV-REM-0063-0031-EVIDENCE-DEPOSIT. Con una decisione, riprendere REM-0063 da b11b5ad919bc9432ac9d50808867c0097338655f in .ocor/worktrees/rem0063-ci-part-wall-a1: verificare gli ingressi misurati sul risultato con origin/main, depositare una sola riqualifica 0031 nella forma adottata, poi eseguire gate e revisione preventiva prima di pubblicare la PR #722. Finch\u00e9 la richiesta \u00e8 aperta, riprendere REM-0067 da d7479fa7a222a71b39abf76897fc02fac2a16dd5 in .ocor/worktrees/rem-0067-fuseki-ci-label con record RCCAD, autocontrollo e gate pre-campagna.",
-  "next_executable_action": "Rileggere la disposition di OCOR-DEV-REM-0063-0031-EVIDENCE-DEPOSIT. Con una decisione, riprendere REM-0063 da b11b5ad919bc9432ac9d50808867c0097338655f in .ocor/worktrees/rem0063-ci-part-wall-a1: verificare gli ingressi misurati sul risultato con origin/main, depositare una sola riqualifica 0031 nella forma adottata, poi eseguire gate e revisione preventiva prima di pubblicare la PR #722. Finch\u00e9 la richiesta \u00e8 aperta, riprendere REM-0067 da d7479fa7a222a71b39abf76897fc02fac2a16dd5 in .ocor/worktrees/rem-0067-fuseki-ci-label con record RCCAD, autocontrollo e gate pre-campagna.",
+  "next_action": "riprendere OCOR-DEV-REM-0067 dopo la revisione preventiva OCOR-DEV-REM-0067-264fbdef302d-pre. Leggere l\u2019esito, disporre gli eventuali finding, eseguire il gate sull\u2019HEAD finale e verificare la quota Docker Hub prima della campagna a quattro corsie. Se viene decisa OCOR-DEV-REM-0063-0031-EVIDENCE-DEPOSIT, rivalutare la precedenza di REM-0063 al confine dell\u2019unit\u00e0.",
+  "next_executable_action": "riprendere OCOR-DEV-REM-0067 dopo la revisione preventiva OCOR-DEV-REM-0067-264fbdef302d-pre. Leggere l\u2019esito, disporre gli eventuali finding, eseguire il gate sull\u2019HEAD finale e verificare la quota Docker Hub prima della campagna a quattro corsie. Se viene decisa OCOR-DEV-REM-0063-0031-EVIDENCE-DEPOSIT, rivalutare la precedenza di REM-0063 al confine dell\u2019unit\u00e0.",
   "ocor_dev_0055_status": {
     "branch": "task/OCOR-DEV-0055-retention-expiry-revocation-forgetting-legal-hold",
     "candidate_head": "48705277f453d8574eb6fe66c1b035e2f8a506f1",
@@ -82610,9 +82668,7 @@
       "OCOR-DEV-REM-0063-0031-EVIDENCE-DEPOSIT"
     ],
     "current_unit_only_due_to_po": true,
-    "executable_now": [
-      "OCOR-DEV-REM-0067"
-    ],
+    "executable_now": [],
     "executable_now_note": "REM-0063 attende la decisione sul deposito delle prove di 0031. REM-0067 ha un checkpoint riprendibile. REM-0070 segue l\u2019integrazione di REM-0063. Le campagne G6 restano soggette alle condizioni del piano.",
     "historical_before_rem0063_0031_evidence_deposit": {
       "current_unit_blocked_by": [
@@ -115394,26 +115450,72 @@
       "status": "IN_PROGRESS"
     },
     "REM_0067_FUSEKI_CI_LABEL": {
-      "base_sha": "e9690c0954be9407b8c263a9fe932bf5b8a26f3b",
+      "base_sha": "de2eeb635ec20798b7bc86151bbeba87d86d7150",
       "baseline_prs": [
         769,
         775
       ],
       "branch": "governed/ocor-dev-rem-0067-fuseki-ci-label",
+      "checkpoint_before_preventive_review": {
+        "head_sha": "d7479fa7a222a71b39abf76897fc02fac2a16dd5",
+        "next_action": "Riprendere OCOR-DEV-REM-0067 da d7479fa7a222a71b39abf76897fc02fac2a16dd5 nel worktree .ocor/worktrees/rem-0067-fuseki-ci-label. Completare il record RCCAD, l\u2019autocontrollo per i percorsi modificati e PRE-CAMPAIGN-GATE, poi chiedere al loop la revisione preventiva prima della suite a quattro corsie.",
+        "status": "MEASURED_REGRESSIONS_READY"
+      },
       "execution_commit": "6f145e818403c9237868b038a12c969ff48c821b",
-      "head_sha": "d7479fa7a222a71b39abf76897fc02fac2a16dd5",
-      "next_action": "Riprendere OCOR-DEV-REM-0067 da d7479fa7a222a71b39abf76897fc02fac2a16dd5 nel worktree .ocor/worktrees/rem-0067-fuseki-ci-label. Completare il record RCCAD, l\u2019autocontrollo per i percorsi modificati e PRE-CAMPAIGN-GATE, poi chiedere al loop la revisione preventiva prima della suite a quattro corsie.",
+      "execution_commit_check": {
+        "checked_inputs": 707,
+        "checked_records": 3,
+        "sha256": "35452fe67a149b8a22b13eed8de9b7c23c1a028fea7d6514530b48175f1b8a69",
+        "status": "PASS"
+      },
+      "full_campaign": "NOT_EXECUTED",
+      "head_sha": "264fbdef302dfbbba0919f43ca84ae259b26fe09",
+      "implementers": [
+        {
+          "agent": "Grok Build",
+          "model": "grok-4.7",
+          "provider": "xAI",
+          "scope": "Original design contract."
+        },
+        {
+          "agent": "Codex",
+          "model": "NOT_EXPOSED_BY_RUNTIME",
+          "provider": "OpenAI",
+          "scope": "RED/GREEN, measured regressions and pre-campaign checkpoint."
+        }
+      ],
+      "independent_verification": "NOT_EXECUTED",
+      "next_action": "riprendere OCOR-DEV-REM-0067 dopo la revisione preventiva OCOR-DEV-REM-0067-264fbdef302d-pre. Leggere l\u2019esito, disporre gli eventuali finding, eseguire il gate sull\u2019HEAD finale e verificare la quota Docker Hub prima della campagna a quattro corsie. Se viene decisa OCOR-DEV-REM-0063-0031-EVIDENCE-DEPOSIT, rivalutare la precedenza di REM-0063 al confine dell\u2019unit\u00e0.",
       "po_decisions": [
         "FUSEKI-ETICHETTA-CI (2026-11-21)",
         "FUSEKI-ETICHETTA-CI-ORDINE (2026-11-21)",
         "CI-FUSEKI-ARCHIVE-TIMEOUT-20261123 (2026-11-23)"
       ],
+      "pre_campaign_gate": {
+        "base_sha": "de2eeb635ec20798b7bc86151bbeba87d86d7150",
+        "head_sha": "264fbdef302dfbbba0919f43ca84ae259b26fe09",
+        "sha256": "24469f59c64c46bd844dac65d8c9175d078ab1fde0d5febc141631c93101c85e",
+        "status": "PASS",
+        "step_counts": {
+          "FAIL": 0,
+          "NOT_EXECUTED": 7,
+          "PASS": 48
+        }
+      },
+      "record_path": "reports/assurance/OCOR-DEV-REM-0067-RCCAD/OCOR-DEV-REM-0067.json",
       "red_green_checkpoint_before_measured_regression": {
         "head_sha": "654b4cd51280b67c144004b413af5cbfd3398e1d",
         "next_action": "Riprendere OCOR-DEV-REM-0067 da 654b4cd51280b67c144004b413af5cbfd3398e1d su governed/ocor-dev-rem-0067-fuseki-ci-label, worktree .ocor/worktrees/rem-0067-fuseki-ci-label: completare le riqualifiche con ingressi misurati di OCOR-DEV-0073, OCOR-DEV-0075 e OCOR-DEV-0079, disporre gli altri pin dell\u2019inventario secondo FUSEKI-ETICHETTA-CI, depositare i log testuali e chiudere allowlist e gate locali prima della revisione preventiva.",
         "status": "RED_GREEN_COMPLETE_REQUALIFICATION_PENDING"
       },
-      "status": "MEASURED_REGRESSIONS_READY",
+      "review_request_id": "OCOR-DEV-REM-0067-264fbdef302d-pre",
+      "self_check": {
+        "cells": 35,
+        "rows": 7,
+        "scan_sha256": "cc8af69af9b38df0e69de84fbd070781698ccd588eb65c6b9f6dee9272c85c0a",
+        "test_ids_collected": 11
+      },
+      "status": "PREVENTIVE_REVIEW_REQUEST_READY",
       "worktree": ".ocor/worktrees/rem-0067-fuseki-ci-label"
     },
     "REM_0070_CURRENT_HEAD_SELECTION": {
@@ -127785,7 +127887,7 @@
       "path": "reports/development/EXECUTION_STATE.json"
     }
   },
-  "status": "REM0063_PARTITION_GREEN_0031_EVIDENCE_DEPOSIT_PENDING",
+  "status": "REM0067_PREVENTIVE_REVIEW_REQUEST_READY",
   "terminal_loop_disposition": {
     "claims_unchanged": true,
     "cycle12_nogo_preamble_recheck": {
@@ -128365,7 +128467,7 @@
       "section_sought": "REM-0063-CYCLE12-VISIT-KEY"
     }
   },
-  "updated_at": "2026-12-11T01:42:03Z",
+  "updated_at": "2026-12-11T02:16:37Z",
   "verification_queue": [
     {
       "head_sha": "6abdaf37bd5a87fffdaf14652782cf813e7c93ad",

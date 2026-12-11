@@ -17585,3 +17585,18 @@ La sonda leggibile dal gate ha confermato che un log fuori da G3 dà `MANIFEST_M
 Per la CI dello state sync, massimo 90 minuti dalla prima run, polling di 60 secondi e tredici check obbligatori per nome sull’HEAD esatto.
 
 Prossima azione. Rileggere la disposition di OCOR-DEV-REM-0063-0031-EVIDENCE-DEPOSIT. Con una decisione, riprendere REM-0063 da b11b5ad919bc9432ac9d50808867c0097338655f in .ocor/worktrees/rem0063-ci-part-wall-a1: verificare gli ingressi misurati sul risultato con origin/main, depositare una sola riqualifica 0031 nella forma adottata, poi eseguire gate e revisione preventiva prima di pubblicare la PR #722. Finché la richiesta è aperta, riprendere REM-0067 da d7479fa7a222a71b39abf76897fc02fac2a16dd5 in .ocor/worktrees/rem-0067-fuseki-ci-label con record RCCAD, autocontrollo e gate pre-campagna.
+
+
+## 2026-12-11T02:16:37Z — OCOR-DEV-REM-0067, checkpoint per la revisione preventiva
+
+Codex (OpenAI), implementatore di riserva. Modello ed effort non esposti. Il contratto originale è di Grok Build (xAI). Base del controllo `de2eeb635ec20798b7bc86151bbeba87d86d7150`, candidato locale `264fbdef302dfbbba0919f43ca84ae259b26fe09`, branch `governed/ocor-dev-rem-0067-fuseki-ci-label`, worktree `.ocor/worktrees/rem-0067-fuseki-ci-label`. La rilettura del preambolo non trova una disposizione per `OCOR-DEV-REM-0063-0031-EVIDENCE-DEPOSIT`. Il checkpoint REM-0063 è conservato.
+
+Aggiunto il record RCCAD con la provenienza delle prove RED/GREEN su Docker privato e le tre regressioni di sola regressione di 0073, 0075 e 0079 già eseguite. L’autocontrollo ha esaminato sette percorsi e 35 celle, con 11 identificativi raccolti da pytest. SHA-256 della scansione `cc8af69af9b38df0e69de84fbd070781698ccd588eb65c6b9f6dee9272c85c0a`. Controllo dei digest dal commit di esecuzione PASS per tre record e 707 ingressi. I due tag Fuseki della workstation conservano l’identità prescritta.
+
+PRE-CAMPAIGN-GATE sull’HEAD indicato: 48 PASS, 0 FAIL, 7 NOT_EXECUTED. Traccia dei passi, degli esiti e dei digest `24469f59c64c46bd844dac65d8c9175d078ab1fde0d5febc141631c93101c85e`. Il primo tentativo resta diagnostico: la risoluzione di uv sceglieva 0.13.5 e i report generati dal controllo documentale contaminavano il confronto degli ingressi nel worktree usa e getta. Il secondo tentativo ha usato il binario 0.12.5 del lock e ripristinato i soli report generati dopo ciascun passo. Il validatore del piano ammette tutti i percorsi effettivi del checkpoint. Campagna completa, controllo distinto sull’HEAD finale e verifica indipendente `NOT_EXECUTED`.
+
+DR-STATUS-CLOSURE-SYNC (2026-11-09). Il controllo meccanico ha confrontato 190 voci e ha trovato zero task completati fra i blocchi di voci non aperte. Le quattro chiavi del deposito 0031 corrispondono al blob pubblicato. Claim invariati.
+
+Per la CI dello state sync, massimo 90 minuti dalla prima run, polling ogni 60 secondi e tredici check richiesti per nome sull’HEAD esatto.
+
+Prossima azione. riprendere OCOR-DEV-REM-0067 dopo la revisione preventiva OCOR-DEV-REM-0067-264fbdef302d-pre. Leggere l’esito, disporre gli eventuali finding, eseguire il gate sull’HEAD finale e verificare la quota Docker Hub prima della campagna a quattro corsie. Se viene decisa OCOR-DEV-REM-0063-0031-EVIDENCE-DEPOSIT, rivalutare la precedenza di REM-0063 al confine dell’unità.
