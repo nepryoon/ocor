@@ -167,16 +167,69 @@
       "test_suite_duration_seconds_diagnostic": 2741.708
     }
   ],
+  "http_transport_self_check": {
+    "boundary": "deploy/helm/ocor-poc/compose.profiles.yaml::Transit.call",
+    "criterion": "Request and decode failures from the OpenBao boundary must be typed, with no response body or authentication header in the error.",
+    "evidence_note": "The local logs are checkpoint artefacts. Deposit normalised text with regenerated evidence before candidate verification.",
+    "green": {
+      "command": "timeout --kill-after=20 300 ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider --tb=short reports/tests/test_rem0071_openbao_transit_initialization.py",
+      "commit": "10445339422eaf3ce5a3de5267bea963c1b8aa8d",
+      "exit_code": 0,
+      "failed": 0,
+      "local_log": "~/.ocor-codex/rem-0071/reserve-http-cC0d3u/green.log",
+      "passed": 22,
+      "sha256": "95e0a41d4919ffd0eda8c04785ea005b2bcc1afceeeb8674f544de24d2a83fa4",
+      "skipped": 0
+    },
+    "implementer": {
+      "agent": "Codex CLI",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "model": "NOT_EXPOSED_BY_RUNTIME",
+      "provider": "OpenAI"
+    },
+    "path_inventory": [
+      "urllib request status-line/header parsing",
+      "HTTP response body read and release"
+    ],
+    "red": {
+      "command": "ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider --tb=short reports/tests/test_rem0071_openbao_transit_initialization.py::test_invalid_openbao_http_response_reports_typed_error reports/tests/test_rem0071_openbao_transit_initialization.py::test_truncated_openbao_http_response_reports_typed_error_and_closes_response",
+      "commit": "090435fccf68b3c7dde5c317a94f9f6d90ae644f",
+      "exit_code": 1,
+      "failed": 3,
+      "local_log": "~/.ocor-codex/rem-0071/reserve-http-cC0d3u/red.log",
+      "observed": [
+        "BadStatusLine",
+        "LineTooLong",
+        "IncompleteRead"
+      ],
+      "sha256": "355fc4d7d2ad90fc1af2b2912a0054d5b95df842f6e85dce3189942b62a56575"
+    },
+    "rollback": "Revert the two local HTTP commits together to return to the measured 0049 checkpoint.",
+    "scope_check": {
+      "existing_function_nodes_unchanged": 12,
+      "local_log": "~/.ocor-codex/rem-0071/reserve-http-cC0d3u/scope.log",
+      "previous_checkpoint": "118dacbad549dc581d1a2e687f1d241a6f1b551d",
+      "production_node": "Transit.call",
+      "sha256": "287459a55c7442b7f8f11f3e7888364ee52b325a4846f1215d43d26151df2e5a",
+      "status": "PASS"
+    },
+    "tests": [
+      "reports/tests/test_rem0071_openbao_transit_initialization.py::test_invalid_openbao_http_response_reports_typed_error",
+      "reports/tests/test_rem0071_openbao_transit_initialization.py::test_truncated_openbao_http_response_reports_typed_error_and_closes_response"
+    ]
+  },
   "pending": {
     "decision_request": "OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION",
     "full_campaign": "NOT_EXECUTED",
     "independent_verification": "NOT_EXECUTED",
+    "measured_0049_regression": "NOT_EXECUTED_ON_HTTP_REPAIR",
     "preventive_review": "NOT_EXECUTED"
   },
   "raw_output_redactions": [
     "Replace user-home paths with ~ in deposited logs and XML. Redact any generated fixture token in OpenBao traceback contexts."
   ],
   "regression": {
+    "applies_to_current_code": false,
     "artefacts": {
       "log": {
         "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/832e911ad2fc3ffc57175118b63d2222b9c0ebab11e5b22da2b12a64372cddc6.log",
@@ -200,6 +253,7 @@
       }
     },
     "collection_sha256": "922a31b4bd249ccff7a68ee5e123f88d2e3dcf131820ce6c22ba378670fa5fbf",
+    "disposition": "Historical execution only. The OpenBao HTTP repair changed the recorded deployment input. Repeat the measured 0049 regression and regenerate the unsealed candidate record before qualification.",
     "duration_seconds": 2317.596,
     "limit_seconds": 2700,
     "record": "reports/evidence/G4/OCOR-DEV-0049.requalified-rem0071.json",
@@ -276,7 +330,7 @@
       ]
     ]
   },
-  "status": "IMPLEMENTER_REGRESSION_COMPLETE",
+  "status": "IMPLEMENTER_HTTP_REPAIR_GREEN_REGRESSION_PENDING",
   "task_id": "OCOR-DEV-REM-0071",
   "tdd": {
     "green": {
