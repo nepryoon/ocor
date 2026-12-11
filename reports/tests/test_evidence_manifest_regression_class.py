@@ -21,11 +21,12 @@ rejection for the wrong reason fails.
 from __future__ import annotations
 
 import hashlib
-from itertools import permutations
 import json
 import subprocess
 import sys
+from collections import Counter
 from collections.abc import Callable
+from itertools import permutations
 from pathlib import Path
 from typing import Any
 
@@ -779,8 +780,8 @@ def repository_chain(chain2: Gate, monkeypatch: pytest.MonkeyPatch) -> Gate:
     return chain2
 
 
-@pytest.mark.parametrize("record_order", permutations(range(3)))
-@pytest.mark.parametrize("raw_order", permutations(range(3)))
+@pytest.mark.parametrize("record_order", tuple(permutations(range(3))))
+@pytest.mark.parametrize("raw_order", tuple(permutations(range(3))))
 def test_repository_walk_is_independent_of_manifest_order(
     repository_chain: Gate,
     monkeypatch: pytest.MonkeyPatch,
@@ -876,3 +877,52 @@ def test_repository_manifest_path_cannot_fall_back_to_local_selection(repository
     repository_chain.manifest_path.rename(path)
     with pytest.raises(ManifestError, match="invalid repository manifest path"):
         validate_manifest(path, task_id=TASK, non_skipped=True)
+
+
+def test_repository_manifest_symlink_cannot_use_the_local_contract(
+    repository_chain: Gate, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import evidence_manifest
+
+    gate = repository_chain
+    actual_root = gate.dir.parents[2]
+    local_dir = actual_root / "local"
+    local_dir.mkdir()
+    alias = local_dir / "MANIFEST.json"
+    alias.symlink_to(gate.manifest_path)
+    for entry in gate.manifest["artifacts"]:
+        name = entry["path"]
+        (local_dir / name).symlink_to(gate.dir / name)
+    monkeypatch.setattr(evidence_manifest, "_REPOSITORY_ROOT", actual_root / "reports")
+    with pytest.raises(ManifestError, match="invalid repository manifest path"):
+        validate_manifest(alias, task_id=TASK, non_skipped=True)
+
+
+def test_selector_materialises_only_the_canonical_record_pair_once(
+    repository_chain: Gate, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from scripts.validate_current_evidence_head import CurrentEvidence, Store, select_current_evidence
+
+    gate = repository_chain
+    root = gate.dir.parents[2]
+    relative = gate.manifest_path.relative_to(root).as_posix()
+    record = (gate.dir / REGRESSION_R1).relative_to(root).as_posix()
+    raw = (gate.dir / raw_name(REGRESSION_R1)).relative_to(root).as_posix()
+    reads: Counter[str] = Counter()
+    read = Store.read
+
+    def counted(store: Store, path: str) -> bytes | None:
+        reads[path] += 1
+        return read(store, path)
+
+    monkeypatch.setattr(Store, "read", counted)
+    selection = select_current_evidence(Store(root, None), task_id=TASK, manifest_path=relative)
+    assert isinstance(selection, CurrentEvidence)
+    assert selection.head.identity == REGRESSION_R1_ID
+    assert selection.head.record.path == record
+    assert selection.head.record.raw == (root / record).read_bytes()
+    assert selection.raw_path == raw
+    assert selection.raw_bytes == (root / raw).read_bytes()
+    assert selection.raw_sha256 == sha256(root / raw)
+    assert selection.manifest_bytes == gate.manifest_path.read_bytes()
+    assert {path: reads[path] for path in (relative, record, raw)} == {relative: 1, record: 1, raw: 1}
