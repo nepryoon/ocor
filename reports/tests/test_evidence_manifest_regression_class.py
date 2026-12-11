@@ -938,3 +938,49 @@ def test_repository_selector_rejects_duplicate_members_with_equivalent_paths(
     gate.manifest["artifacts"].append(entry | {"path": f"{alias}{name}"})
     gate.save()
     refused(gate, "current head manifest (record|raw) entry mismatch")
+
+
+@pytest.mark.parametrize("document", ["state", "manifest", "record"])
+@pytest.mark.parametrize(
+    "member",
+    [
+        pytest.param(b'"extra": "\xff"', id="invalid-utf8"),
+        pytest.param(b'"extra": }', id="invalid-json"),
+        pytest.param(rb'"extra": {"nested": ["\ud800"]}', id="lone-surrogate-value"),
+        pytest.param(rb'"extra": {"\udc00": true}', id="lone-surrogate-key"),
+        pytest.param(b'"extra": [NaN]', id="nan"),
+        pytest.param(b'"extra": [Infinity]', id="positive-infinity"),
+        pytest.param(b'"extra": [-Infinity]', id="negative-infinity"),
+        pytest.param(b'"extra": [1e9999]', id="numeric-overflow"),
+        pytest.param(rb'"extra": {"nested": ["\ud83d\ude00"]}', id="valid-surrogate-pair"),
+    ],
+)
+def test_repository_documents_are_decoded_before_selecting_the_pair(
+    repository_chain: Gate, document: str, member: bytes
+) -> None:
+    gate = repository_chain
+    paths = {
+        "state": gate.dir.parents[1] / "development/EXECUTION_STATE.json",
+        "manifest": gate.manifest_path,
+        "record": gate.dir / REGRESSION_R1,
+    }
+    path = paths[document]
+    path.write_bytes(b"{" + member + b"," + path.read_bytes()[1:])
+    if document == "record":
+        gate.refresh(REGRESSION_R1)
+    if member == rb'"extra": {"nested": ["\ud83d\ude00"]}':
+        assert gate.validate() is True
+    else:
+        refused(gate, "current evidence selection rejected:.*UNREADABLE_JSON")
+
+
+def test_repository_qualifying_head_uses_its_own_listed_pair(repository_chain: Gate) -> None:
+    gate = repository_chain
+    for name in (REGRESSION, REGRESSION_R1):
+        (gate.dir / name).unlink()
+        (gate.dir / raw_name(name)).unlink()
+    gate.manifest["artifacts"] = [
+        entry for entry in gate.manifest["artifacts"] if entry["path"] in (QUALIFYING, raw_name(QUALIFYING))
+    ]
+    gate.save()
+    assert gate.validate() is True
