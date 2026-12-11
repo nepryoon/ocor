@@ -1,0 +1,49 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_________ test_ci_profile_replaces_only_the_fuseki_image_and_jvm_args __________
+
+tmp_path = PosixPath('<tmp>/pytest-of-luca/pytest-583/test_ci_profile_replaces_only_0')
+
+    def test_ci_profile_replaces_only_the_fuseki_image_and_jvm_args(tmp_path):
+        import json
+        import sys
+    
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import bootstrap_ci_environment as ci
+    
+        (tmp_path / ".ocor").mkdir()
+        profile_path = tmp_path / ".ocor/ci-resources.yaml"
+        profile_path.write_text('{"services":{"fuseki":{"image":"stale:label"}}}\n')
+        assert ci.ci_resources(tmp_path) == profile_path
+>       assert json.loads(profile_path.read_text()) == {
+            "services": {"fuseki": {
+                "environment": {"JVM_ARGS": "-Xms128m -Xmx1G"},
+                "image": "ocor/jena-fuseki:ci-6.2.0",
+            }},
+        }
+E       AssertionError: assert {'services': ...8m -Xmx1G'}}}} == {'services': ...i:ci-6.2.0'}}}
+E         
+E         Differing items:
+E         {'services': {'fuseki': {'environment': {'JVM_ARGS': '-Xms128m -Xmx1G'}}}} != {'services': {'fuseki': {'environment': {'JVM_ARGS': '-Xms128m -Xmx1G'}, 'image': 'ocor/jena-fuseki:ci-6.2.0'}}}
+E         Use -v to get more diff
+
+reports/tests/test_ci_fuseki_archive.py:156: AssertionError
+_______________ test_typed_verifier_exposes_the_ci_label_option ________________
+
+    def test_typed_verifier_exposes_the_ci_label_option():
+        import subprocess
+        import sys
+    
+        result = subprocess.run(
+            [sys.executable, "scripts/verify_external_services.py", "--help"],
+            cwd=ROOT, capture_output=True, text=True, timeout=10, check=True,
+        )
+>       assert "--expected-fuseki-image" in result.stdout
+E       AssertionError: assert '--expected-fuseki-image' in 'usage: verify_external_services.py [-h] [--manifest-only] [--typed]\n                                   [--execute] [...alth checks (OCOR-DEV-0079)\n  --execute          also run the real negative/fail-closed probes\n  --timeout TIMEOUT\n'
+E        +  where 'usage: verify_external_services.py [-h] [--manifest-only] [--typed]\n                                   [--execute] [...alth checks (OCOR-DEV-0079)\n  --execute          also run the real negative/fail-closed probes\n  --timeout TIMEOUT\n' = CompletedProcess(args=['~/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python', 'scripts/verify_exter...(OCOR-DEV-0079)\n  --execute          also run the real negative/fail-closed probes\n  --timeout TIMEOUT\n', stderr='').stdout
+
+reports/tests/test_ci_fuseki_archive.py:174: AssertionError
+=========================== short test summary info ============================
+FAILED reports/tests/test_ci_fuseki_archive.py::test_ci_profile_replaces_only_the_fuseki_image_and_jvm_args
+FAILED reports/tests/test_ci_fuseki_archive.py::test_typed_verifier_exposes_the_ci_label_option
+2 failed, 17 deselected in 0.14s

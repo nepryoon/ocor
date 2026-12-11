@@ -2220,6 +2220,23 @@ def main() -> int:
         "reports/evidence/G5/OCOR-DEV-0050.requalified-rem0063-ci-argv.log",
         "reports/evidence/G5/OCOR-DEV-REM-0023.requalified-rem0063-ci-argv.json",
         "reports/evidence/G5/OCOR-DEV-REM-0023.requalified-rem0063-ci-argv.log",
+        # FUSEKI-ETICHETTA-CI (2026-11-21): unit and measured regressions.
+        "reports/assurance/OCOR-DEV-REM-0067-RCCAD/OCOR-DEV-REM-0067.json",
+        "reports/assurance/OCOR-DEV-REM-0067-RCCAD/README.md",
+        "reports/assurance/OCOR-DEV-REM-0067-RCCAD/artefacts/09baf676a80999b012299a9bec4510b1836984474d493b826d709b27e5f3fe8d.log",
+        "reports/assurance/OCOR-DEV-REM-0067-RCCAD/artefacts/23400e8e1c1011802c12cdc8131eb33e9e9adb68cfe3cbab4c4d2a2434df5e45.log",
+        "reports/assurance/OCOR-DEV-REM-0067-RCCAD/artefacts/a6e373ee40eda1def980b9459050c0a649806c80f1300558f51551c897d2e640.log",
+        "reports/assurance/OCOR-DEV-REM-0067-RCCAD/artefacts/ad3493e541f771a36f2f71894d50922220ea8f2b2f25c56875d4874daa4f5cf0.log",
+        "reports/assurance/OCOR-DEV-REM-0067-RCCAD/artefacts/b822061d1223d94941c9d09b5c68c87d4dba9120945da7973a506e256623f890.log",
+        "reports/evidence/G2/OCOR-DEV-0073.requalified-rem0067.json",
+        "reports/evidence/G2/OCOR-DEV-0073.requalified-rem0067.log",
+        "reports/evidence/G2/OCOR-DEV-0073.requalified-rem0067.trace",
+        "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0067.json",
+        "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0067.log",
+        "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0067.trace",
+        "reports/evidence/G2/OCOR-DEV-0079.requalified-rem0067.json",
+        "reports/evidence/G2/OCOR-DEV-0079.requalified-rem0067.log",
+        "reports/evidence/G2/OCOR-DEV-0079.requalified-rem0067.trace",
     }
     planning_paths = {
         "docs/development_plan/OCOR_AGENT_CONTEXT_MANIFEST.json",
