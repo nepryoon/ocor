@@ -926,3 +926,15 @@ def test_selector_materialises_only_the_canonical_record_pair_once(
     assert selection.raw_sha256 == sha256(root / raw)
     assert selection.manifest_bytes == gate.manifest_path.read_bytes()
     assert {path: reads[path] for path in (relative, record, raw)} == {relative: 1, record: 1, raw: 1}
+
+
+@pytest.mark.parametrize("name", [REGRESSION_R1, raw_name(REGRESSION_R1)])
+@pytest.mark.parametrize("alias", ["./", "../G0/", "../G0//"])
+def test_repository_selector_rejects_duplicate_members_with_equivalent_paths(
+    repository_chain: Gate, name: str, alias: str
+) -> None:
+    gate = repository_chain
+    entry = next(item for item in gate.manifest["artifacts"] if item["path"] == name)
+    gate.manifest["artifacts"].append(entry | {"path": f"{alias}{name}"})
+    gate.save()
+    refused(gate, "current head manifest (record|raw) entry mismatch")
