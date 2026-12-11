@@ -1,0 +1,118 @@
+{
+  "authority": [
+    "OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION (2026-12-11)",
+    "OCOR-DEV-REM-0072-0004-MANIFEST-ADMISSION (2026-12-11)"
+  ],
+  "base_sha": "2891ebb85308176693986e6c391bc816a0b1d6d8",
+  "changed_existing_tests": [],
+  "claims": {
+    "E1": 0,
+    "E2": 0,
+    "PoC_GO": "NO-GO",
+    "Production_readiness": "NO-GO",
+    "Verified": 0,
+    "runtime_conformance": "NOT_ESTABLISHED"
+  },
+  "commit": "2de49d4691c910294675f6bde411f5e6e7da261e",
+  "contract_path": "reports/assurance/OCOR-DEV-REM-0072-RCCAD/README.md",
+  "implementers": [
+    {
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "model": "NOT_EXPOSED_BY_RUNTIME",
+      "process": "Codex CLI",
+      "provider": "OpenAI"
+    }
+  ],
+  "independent_verification": {
+    "status": "NOT_REQUESTED"
+  },
+  "integration_proof": {
+    "status": "PENDING_FINAL_MERGE_CHECK"
+  },
+  "inventory": {
+    "affected_completed_tasks": [
+      "OCOR-DEV-0004"
+    ],
+    "base": "2891ebb85308176693986e6c391bc816a0b1d6d8",
+    "command": "Use discover_records(Path(\"reports/evidence\")) and select_most_recent, checking the behaviour files, plan files and G0 manifest against the completed set.",
+    "residual_pins": 16,
+    "selected_predecessor": "OCOR-DEV-0004-requalified-rem0051-r1-ce38113dd77c",
+    "summary_stdout_sha256": "a6402bd687a4034eb75f5d3c778cfaa7fb83867f55c659037368c638594166c9",
+    "task_heads": 87
+  },
+  "proofs": {
+    "input_digests": {
+      "command": "python scripts/check_execution_commit_inputs.py --execution-commit f3bde98b8fe4b2b656e8454a744d9df54108c3fe --record reports/evidence/G0/OCOR-DEV-0004.requalified-rem0072.json",
+      "execution_commit": "2de49d4691c910294675f6bde411f5e6e7da261e",
+      "exit_code": 0,
+      "result": "128 measured input hashes match the execution commit and candidate tree.",
+      "stdout_sha256": "c110279e58ba351f7ab060df3281c066bb1e6e1a03a2e2686ef0ddd55b4845f7"
+    },
+    "raw_pair_cases": {
+      "cases": [
+        "unchanged: exit 0, PASS: qualifying manifest and requirement ledger for OCOR-DEV-0004",
+        "missing raw: exit 1, FAIL: OCOR-DEV-0004: current evidence selection rejected: MANIFEST_MISSING",
+        "different raw digest: exit 1, FAIL: current head raw evidence digest mismatch"
+      ],
+      "command": "python ocor-runtime/tools/evidence_manifest.py validate --task OCOR-DEV-0004 --non-skipped --manifest reports/evidence/G0/MANIFEST.json",
+      "execution_commit": "d5c6f02e6fee1b3e9a12ea83ce168e0c90841b27",
+      "stdout_sha256": "03ff869462f75fc19e1ae4702d87a152637e6b73a3acfe1b7c95054a5d0fc506"
+    },
+    "red": {
+      "command": "python -m pytest -q -p no:cacheprovider reports/tests/test_evidence_manifest_regression_class.py",
+      "execution_commit": "0ca4ab2965324a09a9b9c6aabb8303a5772fdc32",
+      "exit_code": 1,
+      "result": "48 failed, 111 passed as expected on the selector without the fix.",
+      "stdout_sha256": "45f5258f044246649ed81e89ca7bb081dfc43e853d953c95e562c77e4ddb5daa"
+    },
+    "red_manifest_member_alias": {
+      "command": "python -m pytest -q -p no:cacheprovider reports/tests/test_evidence_manifest_regression_class.py::test_repository_selector_rejects_duplicate_members_with_equivalent_paths",
+      "execution_commit": "8a4477dbb09f5edd443afbfeb9860c060a464a38",
+      "exit_code": 1,
+      "result": "Six aliases were treated as distinct from the original entries.",
+      "stdout_sha256": "d3171f21d45f6dee480cc5af2a6614f1c58ee2968f323598c21f6bbaacd6771b"
+    },
+    "red_manifest_path_alias": {
+      "command": "python -m pytest -q -p no:cacheprovider reports/tests/test_evidence_manifest_regression_class.py::test_repository_manifest_symlink_cannot_use_the_local_contract",
+      "execution_base": "0ca4ab2965324a09a9b9c6aabb8303a5772fdc32",
+      "exit_code": 1,
+      "result": "The path reaches the historical walk instead of being rejected at the repository boundary. The test and preliminary selector implementation were present in the worktree and committed together in the subsequent GREEN commit.",
+      "stdout_sha256": "2fd2d156b6fdcd9d8e039dbf0076f89b008f3331994322e9e69b217686058fbe",
+      "worktree_modified": true
+    },
+    "selector_and_consumer_green_before_alias_followup": {
+      "command": "python -m pytest -q -p no:cacheprovider reports/tests/test_evidence_manifest_regression_class.py reports/tests/test_validate_current_evidence_head.py ocor-runtime/tests/tasks/test_ocor_dev_0004.py",
+      "execution_commit": "f3bde98b8fe4b2b656e8454a744d9df54108c3fe",
+      "exit_code": 0,
+      "result": "390 passed and 1847 subtests passed.",
+      "stdout_sha256": "c1911f5afdbef8c23fec7a2e6743e17c16925c5be1b88892c2d1be112d16379a"
+    },
+    "targeted_green": {
+      "command": "python -m pytest -q -p no:cacheprovider reports/tests/test_evidence_manifest_regression_class.py ocor-runtime/tests/tasks/test_ocor_dev_0004.py",
+      "execution_commit": "2de49d4691c910294675f6bde411f5e6e7da261e",
+      "exit_code": 0,
+      "result": "177 passed, zero skip.",
+      "stdout_sha256": "71c62e58b165c6b61a723efc2d71e7856882c919cf0affc336e0f7bbdafc76f8"
+    }
+  },
+  "qualification_ci": {
+    "status": "NOT_EXECUTED"
+  },
+  "retained_evidence": [
+    {
+      "path": "reports/evidence/G0/OCOR-DEV-0004.requalified-rem0072.json",
+      "sha256": "ca2b6a96bfcec1ae9c7651c74d4d0783586221b97f033eb1ff5a427bdad2f41f"
+    },
+    {
+      "path": "reports/evidence/G0/OCOR-DEV-0004.requalified-rem0072.log",
+      "sha256": "27eb5ae8749462bee4fc1349efc0be2576d5b5585c8e974541e7128c15164326"
+    },
+    {
+      "path": "reports/evidence/G0/OCOR-DEV-0004.requalified-rem0072.trace",
+      "sha256": "28624c0ed4e1da9273f91db7aa3a8f35721c525c57597ff999b4535f0b3b6098"
+    }
+  ],
+  "status": "CANDIDATE_PENDING_PRE_CAMPAIGN_REVIEW",
+  "task_id": "OCOR-DEV-REM-0072",
+  "unchanged_top_level_ast_nodes": 95
+}
