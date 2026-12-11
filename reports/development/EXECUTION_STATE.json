@@ -13,8 +13,8 @@
       "status": "MERGED"
     },
     "background_processes_remaining": false,
-    "base_sha": "9dc74d3e3946355345132af95b1c8356013f0c56",
-    "baseline_commit": "9dc74d3e3946355345132af95b1c8356013f0c56",
+    "base_sha": "c686ec7557929941ea1d505ff9af169486b97cac",
+    "baseline_commit": "c686ec7557929941ea1d505ff9af169486b97cac",
     "branch": "governed/ocor-dev-rem-0063-cycle10-campaign",
     "candidate_branch": "governed/ocor-dev-rem-0063-cycle10-campaign",
     "candidate_evidence_paths": [
@@ -1537,7 +1537,7 @@
       "sha256": "51cc843372f1e2bc5a7adb627748d9b7a6b717ccbbc0e0a59baa6312fccb4286"
     },
     "evidence_paths": [],
-    "exact_next_action": "Rileggere le disposition di OCOR-DEV-REM-0063-GATEWAY-REASON-CODE-CREDIT (PR #946) e OCOR-DEV-REM-0063-SINGLE-MODULE-TIMEOUT (PR #947). Riprendere REM-0063 secondo le decisioni adottate prima di qualificare un altro HEAD. In attesa, riprendere OCOR-DEV-REM-0067 da 264fbdef302dfbbba0919f43ca84ae259b26fe09 in .ocor/worktrees/rem-0067-fuseki-ci-label dopo la revisione preventiva SKIPPED. Applicare i gate del checkpoint e verificare la quota Docker Hub prima della campagna a quattro corsie.",
+    "exact_next_action": "Riprendere OCOR-DEV-REM-0063 da 9c08cda6df48850fba88d7117660cf4e63c8a514 in .ocor/worktrees/rem0063-ci-part-wall-a1. Applicare l\u2019opzione 1 di OCOR-DEV-REM-0063-GATEWAY-REASON-CODE-CREDIT (2026-12-11): prima RED positivo e tre negativi sull\u2019attribuzione al Named Query Gateway in test_ocor_dev_rem_0060.py, poi GREEN, parit\u00e0 delle altre superfici e confronto AST. Rileggere OCOR-DEV-REM-0063-SINGLE-MODULE-TIMEOUT prima di qualificare un altro HEAD della PR #722. REM-0067 riprende da 264fbdef302dfbbba0919f43ca84ae259b26fe09 quando torna eseguibile, con preflight pinned e controllo quota prima della campagna.",
     "execution_commit": "b11b5ad919bc9432ac9d50808867c0097338655f",
     "executor": "Codex (OpenAI), modello ed effort non esposti alla sessione",
     "existing_tests_changed": true,
@@ -1823,6 +1823,15 @@
         "xAI"
       ],
       "verifier_started_by_implementer": false
+    },
+    "gateway_reason_code_credit": {
+      "branch": "governed/decision-request-rem0063-gateway-reason-code-credit",
+      "commit": "25327d74dc02b39901a4005034f741859f2ec54e",
+      "note": "decisa per conto del PO, modello claude-opus-5-5, effort max",
+      "option": "1",
+      "path": "reports/development/decision_requests/OCOR-DEV-REM-0063-GATEWAY-REASON-CODE-CREDIT.md",
+      "pr": 946,
+      "sha256": "4400af18fca72e579d2041b79ae1ba550264a2bbf9187263c1719826c21c1b55"
     },
     "guard_admission_option1": {
       "gate": "PASS",
@@ -5435,7 +5444,7 @@
       "workflow_steps_passed": 39
     },
     "next_action": "Rileggere le disposition di OCOR-DEV-REM-0063-GATEWAY-REASON-CODE-CREDIT (PR #946) e OCOR-DEV-REM-0063-SINGLE-MODULE-TIMEOUT (PR #947). Riprendere REM-0063 secondo le decisioni adottate prima di qualificare un altro HEAD. In attesa, riprendere OCOR-DEV-REM-0067 da 264fbdef302dfbbba0919f43ca84ae259b26fe09 in .ocor/worktrees/rem-0067-fuseki-ci-label dopo la revisione preventiva SKIPPED. Applicare i gate del checkpoint e verificare la quota Docker Hub prima della campagna a quattro corsie.",
-    "phase": "CI_QUALIFICATION",
+    "phase": "GATEWAY_REPAIR_RED",
     "plan_allowlist_decision_request": {
       "branch": "governed/decision-request-ocor-dev-rem-0063-ci-part-wall-plan-allowlist",
       "commit": "7a1d9061fa1264bb8962c25444a4b693ae85871c",
@@ -22746,7 +22755,7 @@
       "sha256": "c180b11ef72957a9b66cc066ec2c2da8f9f28d0c0ef7f0a79a6ba2bfcf65791d",
       "status": "OPEN_PO_DECISION_REQUIRED"
     },
-    "status": "PUBLISHED_CI_FAILED_AWAITING_NORMATIVE_DECISION",
+    "status": "GATEWAY_REPAIR_AUTHORISED_AWAITING_RED",
     "task_id": "OCOR-DEV-REM-0063",
     "terminal_blocked_at": "2026-11-24T15:30:45Z",
     "terminal_blocked_confirmed_at": "2026-11-24T15:40:45Z",
@@ -22785,8 +22794,8 @@
       }
     },
     "unit": "OCOR-DEV-REM-0063",
-    "unit_head": "7343d962ac62828feed3159c4d319c49e5e0eb19",
-    "updated_at": "2026-12-11T02:16:37Z",
+    "unit_head": "9c08cda6df48850fba88d7117660cf4e63c8a514",
+    "updated_at": "2026-12-11T04:45:11Z",
     "verdict_sha256": "aa4d79726e7037176ae7a04d650eafffba16f06d46dc80ee44ac1fccf13e805f",
     "verify_request_id": null,
     "worktree": ".ocor/worktrees/rem0063-ci-part-wall-a1"
@@ -24564,7 +24573,7 @@
       "terminal_disposition": "BLOCKED_NO_CYCLE_5"
     }
   },
-  "baseline_commit": "9dc74d3e3946355345132af95b1c8356013f0c56",
+  "baseline_commit": "c686ec7557929941ea1d505ff9af169486b97cac",
   "blockers": [
     {
       "id": "GITHUB-BRANCH-PROTECTION-001",
@@ -37879,26 +37888,40 @@
       "updated_at": "2026-12-11T02:42:39Z"
     },
     {
-      "blocked_tasks": [
-        "OCOR-DEV-REM-0063",
-        "OCOR-DEV-REM-0070"
-      ],
+      "adopted_option": "1",
+      "blocked_tasks": [],
       "candidate_head": "9c08cda6df48850fba88d7117660cf4e63c8a514",
       "decision_level": "NORMATIVE",
+      "disposition": {
+        "branch": "governed/decision-request-rem0063-gateway-reason-code-credit",
+        "commit": "25327d74dc02b39901a4005034f741859f2ec54e",
+        "note": "decisa per conto del PO, modello claude-opus-5-5, effort max",
+        "option": "1",
+        "path": "reports/development/decision_requests/OCOR-DEV-REM-0063-GATEWAY-REASON-CODE-CREDIT.md",
+        "pr": 946,
+        "sha256": "4400af18fca72e579d2041b79ae1ba550264a2bbf9187263c1719826c21c1b55"
+      },
       "evidence": {
         "branch": "governed/decision-request-rem0063-gateway-reason-code-credit",
         "commit": "0f873b0b37236a8bd07902c7adc9b35d514eadd2",
         "path": "reports/development/decision_requests/OCOR-DEV-REM-0063-GATEWAY-REASON-CODE-CREDIT.md",
         "sha256": "bfb48afd86a9813e17338ac9f9f7230e13d0b2285f7f2946ec881aaaa5701ca7"
       },
+      "historical_blocked_tasks": [
+        "OCOR-DEV-REM-0063",
+        "OCOR-DEV-REM-0070"
+      ],
       "id": "OCOR-DEV-REM-0063-GATEWAY-REASON-CODE-CREDIT",
       "options": [
         "Attribuzione dei crediti alle operazioni effettivamente esercitate dal gateway",
         "Indice verificato per superficie in un change set prerequisito"
       ],
+      "po_decision": "OCOR-DEV-REM-0063-GATEWAY-REASON-CODE-CREDIT (2026-12-11)",
+      "po_decision_note": "decisa per conto del PO, modello claude-opus-5-5, effort max",
       "pr": 946,
       "recommendation": "Option 1: associare il reason code al confine invocato e verificare la parit\u00e0 delle attribuzioni valide.",
-      "status": "OPEN_PO_NORMATIVE_DECISION_REQUIRED",
+      "remaining_work": "Implement gateway-only reason-code credit. The separate single-module timeout decision still governs the campaign.",
+      "status": "DECIDED_BY_PO",
       "summary": "L\u2019inventario di REM-0060 attribuisce al gateway di query un\u2019asserzione sul diverso ingresso MCP di C2. Serve autorizzare il riallineamento del test chiuso per mantenere entrambi i controlli.",
       "title": "Attribuzione dei reason code al contratto del gateway di query",
       "unit_branch": "governed/ocor-dev-rem-0063-cycle10-campaign",
@@ -81788,8 +81811,8 @@
     "verifier_for_reserve_implementer_tasks": "First eligible provider in the verifier order; all implementers and providers declared in evidence/request; actual process/model/provider in the verdict"
   },
   "mandate_phase_status": "NORMATIVE_CONFORMANCE_PLAN_APPROVED_REMEDIATION_UNITS_IN_ORDER_G6_BEHIND_POINT_11",
-  "next_action": "Rileggere le disposition di OCOR-DEV-REM-0063-GATEWAY-REASON-CODE-CREDIT (PR #946) e OCOR-DEV-REM-0063-SINGLE-MODULE-TIMEOUT (PR #947). Riprendere REM-0063 secondo le decisioni adottate prima di qualificare un altro HEAD. In attesa, riprendere OCOR-DEV-REM-0067 da 264fbdef302dfbbba0919f43ca84ae259b26fe09 in .ocor/worktrees/rem-0067-fuseki-ci-label dopo la revisione preventiva SKIPPED. Applicare i gate del checkpoint e verificare la quota Docker Hub prima della campagna a quattro corsie.",
-  "next_executable_action": "Rileggere le disposition di OCOR-DEV-REM-0063-GATEWAY-REASON-CODE-CREDIT (PR #946) e OCOR-DEV-REM-0063-SINGLE-MODULE-TIMEOUT (PR #947). Riprendere REM-0063 secondo le decisioni adottate prima di qualificare un altro HEAD. In attesa, riprendere OCOR-DEV-REM-0067 da 264fbdef302dfbbba0919f43ca84ae259b26fe09 in .ocor/worktrees/rem-0067-fuseki-ci-label dopo la revisione preventiva SKIPPED. Applicare i gate del checkpoint e verificare la quota Docker Hub prima della campagna a quattro corsie.",
+  "next_action": "Riprendere OCOR-DEV-REM-0063 da 9c08cda6df48850fba88d7117660cf4e63c8a514 in .ocor/worktrees/rem0063-ci-part-wall-a1. Applicare l\u2019opzione 1 di OCOR-DEV-REM-0063-GATEWAY-REASON-CODE-CREDIT (2026-12-11): prima RED positivo e tre negativi sull\u2019attribuzione al Named Query Gateway in test_ocor_dev_rem_0060.py, poi GREEN, parit\u00e0 delle altre superfici e confronto AST. Rileggere OCOR-DEV-REM-0063-SINGLE-MODULE-TIMEOUT prima di qualificare un altro HEAD della PR #722. REM-0067 riprende da 264fbdef302dfbbba0919f43ca84ae259b26fe09 quando torna eseguibile, con preflight pinned e controllo quota prima della campagna.",
+  "next_executable_action": "Riprendere OCOR-DEV-REM-0063 da 9c08cda6df48850fba88d7117660cf4e63c8a514 in .ocor/worktrees/rem0063-ci-part-wall-a1. Applicare l\u2019opzione 1 di OCOR-DEV-REM-0063-GATEWAY-REASON-CODE-CREDIT (2026-12-11): prima RED positivo e tre negativi sull\u2019attribuzione al Named Query Gateway in test_ocor_dev_rem_0060.py, poi GREEN, parit\u00e0 delle altre superfici e confronto AST. Rileggere OCOR-DEV-REM-0063-SINGLE-MODULE-TIMEOUT prima di qualificare un altro HEAD della PR #722. REM-0067 riprende da 264fbdef302dfbbba0919f43ca84ae259b26fe09 quando torna eseguibile, con preflight pinned e controllo quota prima della campagna.",
   "ocor_dev_0055_status": {
     "branch": "task/OCOR-DEV-0055-retention-expiry-revocation-forgetting-legal-hold",
     "candidate_head": "48705277f453d8574eb6fe66c1b035e2f8a506f1",
@@ -115742,6 +115765,15 @@
       "cycle12_qualifying_campaign": "NOT_EXECUTED",
       "cycle12_record_commit": "d823326cff43e0666d9c1a9bfbd5e5b476961f96",
       "execution_commit": "91487708a6bf56a25f5edd017b5c57d545da582e",
+      "gateway_reason_code_credit": {
+        "branch": "governed/decision-request-rem0063-gateway-reason-code-credit",
+        "commit": "25327d74dc02b39901a4005034f741859f2ec54e",
+        "note": "decisa per conto del PO, modello claude-opus-5-5, effort max",
+        "option": "1",
+        "path": "reports/development/decision_requests/OCOR-DEV-REM-0063-GATEWAY-REASON-CODE-CREDIT.md",
+        "pr": 946,
+        "sha256": "4400af18fca72e579d2041b79ae1ba550264a2bbf9187263c1719826c21c1b55"
+      },
       "head_sha": "d9bfb35367e66006038dcf64855948a514cfac7a",
       "historical_before_0031_deposit_request": {
         "blocking_decision_request": null,
@@ -115860,7 +115892,7 @@
         "supervisor_blob": "41078d6862a56b02dfcefcddadec75f167f273d7",
         "worktree": ".ocor/worktrees/rem0063-ci-part-wall-a1"
       },
-      "next_action": "Rileggere le disposition di OCOR-DEV-REM-0063-GATEWAY-REASON-CODE-CREDIT (PR #946) e OCOR-DEV-REM-0063-SINGLE-MODULE-TIMEOUT (PR #947). Riprendere REM-0063 secondo le decisioni adottate prima di qualificare un altro HEAD. In attesa, riprendere OCOR-DEV-REM-0067 da 264fbdef302dfbbba0919f43ca84ae259b26fe09 in .ocor/worktrees/rem-0067-fuseki-ci-label dopo la revisione preventiva SKIPPED. Applicare i gate del checkpoint e verificare la quota Docker Hub prima della campagna a quattro corsie.",
+      "next_action": "Riprendere OCOR-DEV-REM-0063 da 9c08cda6df48850fba88d7117660cf4e63c8a514 in .ocor/worktrees/rem0063-ci-part-wall-a1. Applicare l\u2019opzione 1 di OCOR-DEV-REM-0063-GATEWAY-REASON-CODE-CREDIT (2026-12-11): prima RED positivo e tre negativi sull\u2019attribuzione al Named Query Gateway in test_ocor_dev_rem_0060.py, poi GREEN, parit\u00e0 delle altre superfici e confronto AST. Rileggere OCOR-DEV-REM-0063-SINGLE-MODULE-TIMEOUT prima di qualificare un altro HEAD della PR #722. REM-0067 riprende da 264fbdef302dfbbba0919f43ca84ae259b26fe09 quando torna eseguibile, con preflight pinned e controllo quota prima della campagna.",
       "partition_alignment_probe": {
         "base_sha": "e0b2546b0423c63abb725e8aabe7631d432409da",
         "candidate_branch": "governed/ocor-dev-rem-0063-ci-part-wall",
@@ -116206,7 +116238,7 @@
       "seal_integrated": false,
       "seal_pr": 722,
       "sealed": false,
-      "status": "PUBLISHED_CI_FAILED_AWAITING_NORMATIVE_DECISION",
+      "status": "GATEWAY_REPAIR_AUTHORISED_AWAITING_RED",
       "task_id": "OCOR-DEV-REM-0063",
       "updated_at": "2026-12-11T01:42:03Z",
       "verdict": "GO_FOR_EVIDENCE_SEAL",
@@ -116326,7 +116358,7 @@
         }
       ],
       "independent_verification": "NOT_EXECUTED",
-      "next_action": "riprendere OCOR-DEV-REM-0067 dopo la revisione preventiva OCOR-DEV-REM-0067-264fbdef302d-pre. Leggere l\u2019esito, disporre gli eventuali finding, eseguire il gate sull\u2019HEAD finale e verificare la quota Docker Hub prima della campagna a quattro corsie. Se viene decisa OCOR-DEV-REM-0063-0031-EVIDENCE-DEPOSIT, rivalutare la precedenza di REM-0063 al confine dell\u2019unit\u00e0.",
+      "next_action": "Riprendere la qualifica di 264fbdef302dfbbba0919f43ca84ae259b26fe09 dopo il lavoro prioritario di REM-0063. Preflight con i binari del lock, quota Docker Hub prima della campagna, poi controllo distinto.",
       "po_decisions": [
         "FUSEKI-ETICHETTA-CI (2026-11-21)",
         "FUSEKI-ETICHETTA-CI-ORDINE (2026-11-21)",
@@ -116342,6 +116374,74 @@
           "NOT_EXECUTED": 7,
           "PASS": 48
         }
+      },
+      "qualification_diagnostic_20261211": {
+        "diagnosis_path": "/home/luca/.ocor-codex/rem-0067/qualification-264fbdef302d/diagnosis.json",
+        "diagnosis_sha256": "e2651713fe5b5d7358ddaf2bbc7cd838f623c8a9c282c45353f3f97d9752ece0",
+        "duration_seconds": 273.057,
+        "exit_code": 1,
+        "head_sha": "264fbdef302dfbbba0919f43ca84ae259b26fe09",
+        "implementer": {
+          "agent": "Codex",
+          "model": "NOT_EXPOSED_BY_RUNTIME",
+          "provider": "OpenAI"
+        },
+        "pinned_preflight_sha256": "ea18aca77daae35b6fd25f1f0d775fc4dfc5a9d3734c5e90038b3add42827862",
+        "power_end": {
+          "read_at": "2026-12-11T04:38:09Z",
+          "source": "MAINS",
+          "supplies": {
+            "ADP0": {
+              "online": "1",
+              "type": "Mains"
+            },
+            "BAT0": {
+              "status": "Full",
+              "type": "Battery"
+            },
+            "ucsi-source-psy-USBC000:001": {
+              "online": "0",
+              "status": "Not charging",
+              "type": "USB"
+            },
+            "ucsi-source-psy-USBC000:002": {
+              "online": "0",
+              "status": "Not charging",
+              "type": "USB"
+            }
+          }
+        },
+        "power_start": {
+          "read_at": "2026-12-11T04:33:36Z",
+          "source": "MAINS",
+          "supplies": {
+            "ADP0": {
+              "online": "1",
+              "type": "Mains"
+            },
+            "BAT0": {
+              "status": "Full",
+              "type": "Battery"
+            },
+            "ucsi-source-psy-USBC000:001": {
+              "online": "0",
+              "status": "Not charging",
+              "type": "USB"
+            },
+            "ucsi-source-psy-USBC000:002": {
+              "online": "0",
+              "status": "Not charging",
+              "type": "USB"
+            }
+          }
+        },
+        "preflight_status": "PASS",
+        "quota_after_diagnostic": 54,
+        "quota_before_launch": 100,
+        "quota_threshold": 95,
+        "status": "DIAGNOSTIC_NOT_QUALIFYING",
+        "teardown": "PASS_ZERO_RESIDUE",
+        "test_suite": "NOT_EXECUTED"
       },
       "record_path": "reports/assurance/OCOR-DEV-REM-0067-RCCAD/OCOR-DEV-REM-0067.json",
       "red_green_checkpoint_before_measured_regression": {
@@ -116361,7 +116461,7 @@
         "scan_sha256": "cc8af69af9b38df0e69de84fbd070781698ccd588eb65c6b9f6dee9272c85c0a",
         "test_ids_collected": 11
       },
-      "status": "PREREVIEW_SKIPPED_CHECKPOINT_PRESERVED",
+      "status": "QUALIFICATION_CHECKPOINT_PAUSED_FOR_HIGHER_PRIORITY",
       "worktree": ".ocor/worktrees/rem-0067-fuseki-ci-label"
     },
     "REM_0070_CURRENT_HEAD_SELECTION": {
@@ -128733,7 +128833,7 @@
       "path": "reports/development/EXECUTION_STATE.json"
     }
   },
-  "status": "PUBLISHED_CI_FAILED_AWAITING_NORMATIVE_DECISION",
+  "status": "REM0063_GATEWAY_REPAIR_READY",
   "terminal_loop_disposition": {
     "claims_unchanged": true,
     "cycle12_nogo_preamble_recheck": {
@@ -129313,7 +129413,7 @@
       "section_sought": "REM-0063-CYCLE12-VISIT-KEY"
     }
   },
-  "updated_at": "2026-12-11T04:06:25Z",
+  "updated_at": "2026-12-11T04:45:11Z",
   "verification_queue": [
     {
       "head_sha": "6abdaf37bd5a87fffdaf14652782cf813e7c93ad",
