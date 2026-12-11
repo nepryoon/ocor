@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 import io
 import json
 import os
@@ -25,13 +26,17 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 @pytest.fixture(scope="module")
-def ops_agent() -> types.ModuleType:
+def ops_agent(tmp_path_factory: pytest.TempPathFactory) -> types.ModuleType:
     profile = ROOT / "deploy/helm/ocor-poc/compose.profiles.yaml"
     source = yaml.safe_load(profile.read_text(encoding="utf-8"))["configs"]["ocor-ops-agent"]["content"]
-    module = types.ModuleType("_rem0071_ops_agent")
+    module_path = tmp_path_factory.mktemp("rem0071") / "ocor_ops_agent.py"
+    module_path.write_text(source, encoding="utf-8")
+    spec = importlib.util.spec_from_file_location("_rem0071_ops_agent", module_path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
     sys.modules[module.__name__] = module
     try:
-        exec(compile(source, str(profile), "exec"), module.__dict__)
+        spec.loader.exec_module(module)
         yield module
     finally:
         del sys.modules[module.__name__]
@@ -83,7 +88,7 @@ def openbao() -> tuple[str, str]:
 def test_concurrent_initialisers_confirm_real_mount_and_keys(
     ops_agent: types.ModuleType, openbao: tuple[str, str],
 ) -> None:
-    """The real stack is mandatory for the mount race."""
+    """For the mount race, the real stack is mandatory."""
     initial_reads = Barrier(2, timeout=10)
     calls_lock = Lock()
     mount_attempts: list[int] = []
@@ -128,7 +133,7 @@ def test_concurrent_initialisers_confirm_real_mount_and_keys(
 def test_incompatible_existing_key_fails_closed(
     ops_agent: types.ModuleType, openbao: tuple[str, str], key: str,
 ) -> None:
-    """The real stack is mandatory for existing key metadata."""
+    """For existing key metadata, the real stack is mandatory."""
     mount = f"wrong-{key}"
     transit = ops_agent.Transit(*openbao, mount)
     transit.call("POST", f"sys/mounts/{mount}", {"type": "transit"})
@@ -141,7 +146,7 @@ def test_incompatible_existing_key_fails_closed(
 def test_existing_non_transit_mount_is_rejected_before_key_creation(
     ops_agent: types.ModuleType, openbao: tuple[str, str], monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """The real stack is mandatory for an incompatible engine."""
+    """For an incompatible engine, the real stack is mandatory."""
     transit = ops_agent.Transit(*openbao, "wrong-engine")
     transit.call("POST", "sys/mounts/wrong-engine", {"type": "kv"})
     calls: list[tuple[str, str]] = []
@@ -160,7 +165,7 @@ def test_existing_non_transit_mount_is_rejected_before_key_creation(
 def test_http_400_with_mount_still_absent_is_rejected(
     ops_agent: types.ModuleType, openbao: tuple[str, str], monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """The real stack is mandatory for the negative mount reread."""
+    """For the negative mount reread, the real stack is mandatory."""
     transit = ops_agent.Transit(*openbao, "still-absent")
     actual = transit.call
 
@@ -177,7 +182,7 @@ def test_http_400_with_mount_still_absent_is_rejected(
 
 
 def test_denied_mount_read_is_fatal(ops_agent: types.ModuleType, openbao: tuple[str, str]) -> None:
-    """The real stack is mandatory for an access denial."""
+    """For an access denial, the real stack is mandatory."""
     address, _token = openbao
     transit = ops_agent.Transit(address, secrets.token_urlsafe(32), "access-denied")
     with pytest.raises(OSError, match="openbao GET sys -> 403"):
@@ -222,7 +227,7 @@ def test_valid_utf8_and_surrogate_pair_are_accepted(
 def test_existing_compatible_keys_are_unchanged(
     ops_agent: types.ModuleType, openbao: tuple[str, str],
 ) -> None:
-    """The real stack is mandatory for idempotent key initialisation."""
+    """For idempotent key initialisation, the real stack is mandatory."""
     mount = "existing-compatible"
     transit = ops_agent.Transit(*openbao, mount)
     transit.ensure_keys("enc", "sign")
