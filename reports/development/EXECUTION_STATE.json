@@ -39689,6 +39689,32 @@
       "summary": "La PR #722 \u00e8 integrata. Tre asserzioni del gate rapido falliscono anche su main; i due gate delle teste correnti restano verdi.",
       "title": "Selezione della testa del manifest nel gate rapido dopo il merge di REM-0063",
       "unit_branch": "governed/state-sync-rem0063-seal-20261211"
+    },
+    {
+      "blocked_tasks": [
+        "OCOR-DEV-REM-0070"
+      ],
+      "decision_level": "NORMATIVE",
+      "evidence": {
+        "branch": "governed/decision-request-rem0070-current-head-selection",
+        "commit": "0a8b2b721c17033a0c363a077d9b9a5a108f3a98",
+        "path": "reports/development/decision_requests/OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION.md",
+        "sha256": "cd93ca96aff78902a8643ca55d85b22d5583651e0e4b74ebd934e3b68188394d"
+      },
+      "id": "OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION",
+      "options": [
+        "1. Condividere la decisione pura di REM-0068.",
+        "2. Migrare con un confronto di transizione e rimuovere il doppio selettore prima del merge."
+      ],
+      "published_by": {
+        "agent": "Codex",
+        "provider": "OpenAI"
+      },
+      "question": "Quale contratto deve far scegliere la stessa testa corrente ai due gate?",
+      "recommendation": "Option 1: usare il selettore puro gi\u00e0 approvato e conservare i controlli di acquisizione e di I/O applicabili.",
+      "status": "OPEN_PO_NORMATIVE_DECISION_REQUIRED",
+      "summary": "Unificare la scelta strutturale e quella di deriva, individuando i controlli comuni che restano necessari.",
+      "title": "Una sola regola per la testa corrente dei due gate"
     }
   ],
   "checkpoint_consolidation": {
@@ -83402,8 +83428,8 @@
     "verifier_for_reserve_implementer_tasks": "First eligible provider in the verifier order; all implementers and providers declared in evidence/request; actual process/model/provider in the verdict"
   },
   "mandate_phase_status": "NORMATIVE_CONFORMANCE_PLAN_APPROVED_REMEDIATION_UNITS_IN_ORDER_G6_BEHIND_POINT_11",
-  "next_action": "Riprendere OCOR-DEV-REM-0071 da 118dacbad549dc581d1a2e687f1d241a6f1b551d in .ocor/worktrees/rem-0071-openbao-transit. Usare la regressione 0049 gi\u00e0 registrata al commit f133f8d6f446bc6aecd2d2e6db0eb9479b51278f, dopo verifica degli ingressi sul nuovo merge con origin/main. Dopo la disposition di OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION e il ripristino del gate condiviso, rieseguire PRE-CAMPAIGN-GATE sul candidato e chiedere la revisione preventiva. Poi eseguire campagna completa, controllo distinto del nuovo modulo e verifica indipendente sull\u2019HEAD esatto. Dopo l\u2019integrazione di REM-0071, riallineare REM-0067 e riprenderne la qualifica. Aprire CI-CAMPAIGN-MEASURED-WEIGHTS solo dopo la registrazione su origin/main del merge di REM-0063.",
-  "next_executable_action": "Riprendere OCOR-DEV-REM-0071 da 118dacbad549dc581d1a2e687f1d241a6f1b551d in .ocor/worktrees/rem-0071-openbao-transit. Usare la regressione 0049 gi\u00e0 registrata al commit f133f8d6f446bc6aecd2d2e6db0eb9479b51278f, dopo verifica degli ingressi sul nuovo merge con origin/main. Dopo la disposition di OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION e il ripristino del gate condiviso, rieseguire PRE-CAMPAIGN-GATE sul candidato e chiedere la revisione preventiva. Poi eseguire campagna completa, controllo distinto del nuovo modulo e verifica indipendente sull\u2019HEAD esatto. Dopo l\u2019integrazione di REM-0071, riallineare REM-0067 e riprenderne la qualifica. Aprire CI-CAMPAIGN-MEASURED-WEIGHTS solo dopo la registrazione su origin/main del merge di REM-0063.",
+  "next_action": "Rileggere le disposition di OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION e OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION. Se \u00e8 decisa la prima, applicare soltanto la sua opzione, ripristinare il percorso rapido e integrare lo state sync del sigillo REM-0063. Solo quando la registrazione \u00e8 su origin/main aprire CI-CAMPAIGN-MEASURED-WEIGHTS. Se \u00e8 decisa REM-0070, partire dalla base aggiornata con il contratto adottato e RED, senza incorporare l\u2019apparato archiviato. REM-0071 conserva 118dacbad549dc581d1a2e687f1d241a6f1b551d e la regressione 0049 gi\u00e0 verde; al ripristino del gate condiviso ricontrollare gli ingressi prima di chiedere la revisione preventiva. REM-0067 riprende dopo l\u2019integrazione di REM-0071.",
+  "next_executable_action": "Rileggere le disposition di OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION e OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION. Se \u00e8 decisa la prima, applicare soltanto la sua opzione, ripristinare il percorso rapido e integrare lo state sync del sigillo REM-0063. Solo quando la registrazione \u00e8 su origin/main aprire CI-CAMPAIGN-MEASURED-WEIGHTS. Se \u00e8 decisa REM-0070, partire dalla base aggiornata con il contratto adottato e RED, senza incorporare l\u2019apparato archiviato. REM-0071 conserva 118dacbad549dc581d1a2e687f1d241a6f1b551d e la regressione 0049 gi\u00e0 verde; al ripristino del gate condiviso ricontrollare gli ingressi prima di chiedere la revisione preventiva. REM-0067 riprende dopo l\u2019integrazione di REM-0071.",
   "ocor_dev_0055_status": {
     "branch": "task/OCOR-DEV-0055-retention-expiry-revocation-forgetting-legal-hold",
     "candidate_head": "48705277f453d8574eb6fe66c1b035e2f8a506f1",
@@ -84554,12 +84580,12 @@
       "reason": "FUSEKI-ETICHETTA-CI-ORDINE punto 1 e CI-FUSEKI-ARCHIVE-TIMEOUT-20261123 punto 9: PR #769 e #775 presenti nella storia di origin/main."
     },
     "contract_reviews_pending": [],
-    "current_unit_blocked_by": [],
-    "current_unit_only_due_to_po": true,
-    "executable_now": [
-      "OCOR-DEV-REM-0070"
+    "current_unit_blocked_by": [
+      "OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION"
     ],
-    "executable_now_note": "Aprire CI-CAMPAIGN-MEASURED-WEIGHTS appena lo stato su origin/main registra il merge di REM-0063, secondo APERTURA-CI-CAMPAIGN-MEASURED-WEIGHTS (2026-12-11). Avviare quindi l\u2019analisi e l\u2019unica decision request di OCOR-DEV-REM-0070 secondo RUOLI-REM-0070 (2026-12-10), prima del codice.",
+    "current_unit_only_due_to_po": true,
+    "executable_now": [],
+    "executable_now_note": "Prossimi passi legati alle due richieste pubblicate nel checkpoint di stato; nessun gate viene saltato.",
     "historical_before_rem0063_0031_evidence_deposit": {
       "current_unit_blocked_by": [
         "OCOR-DEV-REM-0063-0031-INPUT-DRIFT"
@@ -84981,7 +85007,7 @@
     ],
     "in_verification": [],
     "mandatory_remediations_prevent_g6_start": [],
-    "observed_at": "2026-12-11T09:08:45Z",
+    "observed_at": "2026-12-11T14:48:42Z",
     "open_po_decision_requests_non_blocking": {
       "AGENTIC-RISK-MAP-PARTIAL-GAPS": "OPEN_PO_DECISION_REQUIRED; blocks no task; recommendation option 1; commit 583ea0024f18ebe0f63f4c5eaa8da8bc9a246f6c; sha256 1b327c2b6b1ed9462251a221e0b7d89d956f962bf568eb666999517cc2729c00"
     },
@@ -119780,11 +119806,32 @@
       "worktree": ".ocor/worktrees/rem-0067-fuseki-ci-label"
     },
     "REM_0070_CURRENT_HEAD_SELECTION": {
+      "analysis_base_sha": "2891ebb85308176693986e6c391bc816a0b1d6d8",
+      "analysis_stdout_sha256": "c12c9961d42c1cdda84123eb5ac952e787f93269d7f9ede4bdeeffa864b15a98",
+      "archived_gate_source_sha": "f8147f1ae584c7377d69c3f456d92be7167c9ac4",
+      "blocked_by": [
+        "OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION"
+      ],
+      "decision_request": {
+        "branch": "governed/decision-request-rem0070-current-head-selection",
+        "commit": "0a8b2b721c17033a0c363a077d9b9a5a108f3a98",
+        "path": "reports/development/decision_requests/OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION.md",
+        "sha256": "cd93ca96aff78902a8643ca55d85b22d5583651e0e4b74ebd934e3b68188394d"
+      },
       "first_action": "Analisi e unica richiesta sulla selezione di testa e sui rafforzamenti collegati",
       "hard_dependencies": [
         "OCOR-DEV-REM-0066"
       ],
       "id": "OCOR-DEV-REM-0070",
+      "implementers": [
+        {
+          "agent": "Codex CLI",
+          "effort": "NOT_EXPOSED_BY_RUNTIME",
+          "model": "NOT_EXPOSED_BY_RUNTIME",
+          "provider": "OpenAI",
+          "scope": "analisi e richiesta, nessun codice copiato"
+        }
+      ],
       "queue_after": [
         "OCOR-DEV-REM-0060",
         "OCOR-DEV-REM-0063"
@@ -119797,7 +119844,7 @@
         "Integrazione di A",
         "Decisione del PO sui ruoli"
       ],
-      "status": "OPEN_NOT_STARTED",
+      "status": "BLOCKED_OPEN_PO_NORMATIVE_DECISION_REQUIRED",
       "title": "Una sola regola di selezione della testa corrente nei due gate"
     },
     "REM_0071_OPENBAO_TRANSIT_INITIALIZATION": {
@@ -132803,7 +132850,7 @@
       "section_sought": "REM-0063-CYCLE12-VISIT-KEY"
     }
   },
-  "updated_at": "2026-12-11T14:40:47Z",
+  "updated_at": "2026-12-11T14:48:42Z",
   "verification_queue": [
     {
       "head_sha": "6abdaf37bd5a87fffdaf14652782cf813e7c93ad",
