@@ -1,0 +1,27 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_proto_every_declared_oneof_has_exclusive_member_witnesses[ModelResult] __
+/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0060-cycle1-activation-20261210/ocor-runtime/.venv/lib/python3.12/site-packages/google/protobuf/json_format.py:711: in _ConvertFieldValuePair
+    self._ConvertAndSetScalar(
+/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0060-cycle1-activation-20261210/ocor-runtime/.venv/lib/python3.12/site-packages/google/protobuf/json_format.py:871: in _ConvertAndSetScalar
+    value = _ConvertScalarFieldValue(js_value, field, path)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0060-cycle1-activation-20261210/ocor-runtime/.venv/lib/python3.12/site-packages/google/protobuf/json_format.py:964: in _ConvertScalarFieldValue
+    if _UNPAIRED_SURROGATE_PATTERN.search(value):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: expected string or bytes-like object, got 'dict'
+
+The above exception was the direct cause of the following exception:
+ocor-runtime/tests/schemas/test_contract_meta_corpus.py:716: in test_proto_every_declared_oneof_has_exclusive_member_witnesses
+    selected = json_format.ParseDict(payload, cls(), descriptor_pool=_proto_pool())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0060-cycle1-activation-20261210/ocor-runtime/.venv/lib/python3.12/site-packages/google/protobuf/json_format.py:498: in ParseDict
+    parser.ConvertMessage(js_dict, message, '')
+/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0060-cycle1-activation-20261210/ocor-runtime/.venv/lib/python3.12/site-packages/google/protobuf/json_format.py:548: in ConvertMessage
+    self._ConvertFieldValuePair(value, message, path)
+/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0060-cycle1-activation-20261210/ocor-runtime/.venv/lib/python3.12/site-packages/google/protobuf/json_format.py:726: in _ConvertFieldValuePair
+    raise ParseError(
+E   google.protobuf.json_format.ParseError: Failed to parse abstention field: expected string or bytes-like object, got 'dict'.
+=========================== short test summary info ============================
+FAILED ocor-runtime/tests/schemas/test_contract_meta_corpus.py::test_proto_every_declared_oneof_has_exclusive_member_witnesses[ModelResult]
+1 failed in 0.17s

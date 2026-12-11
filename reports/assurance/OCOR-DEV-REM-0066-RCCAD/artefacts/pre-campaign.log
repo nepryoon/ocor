@@ -1,0 +1,2942 @@
+{
+  "base": "c85ebaed9b34176fb373737463c1adc517168bfc",
+  "branch": "governed/ocor-dev-rem-0066-fast-path",
+  "dirty_after_restore": [],
+  "executed": 50,
+  "failed_executions": [],
+  "head": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+  "results": [
+    {
+      "absent_at_Q": [
+        "reports/assurance/OCOR-DEV-REM-0066-RCCAD/OCOR-DEV-REM-0066.json",
+        "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/distinct/campaign_result.json",
+        "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/full/campaign_result.json",
+        "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/green.log",
+        "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/pre-campaign.log",
+        "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/red.log",
+        "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/self-check.log"
+      ],
+      "classifier_blob_at_base_exit": 128,
+      "decision_request_paths_in_B_Q": [
+        "scripts/validate_decision_request_format.py"
+      ],
+      "diff_name_only_exit": 0,
+      "head": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "id": "preflight-evidence-names",
+      "plan_extra_log_exit": {
+        "exit": 1,
+        "sha256": "62660875554260de8deacf5e82edfe1c57a192fb189db6fca976672734042e90"
+      },
+      "plan_probe_worktree_add_exit": 0,
+      "plan_seven_paths_exit": {
+        "exit": 0,
+        "sha256": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba"
+      },
+      "present_at_Q": [
+        "reports/assurance/OCOR-DEV-REM-0066-RCCAD/README.md"
+      ],
+      "status": "EXECUTED"
+    },
+    {
+      "file": "ocor-auto-merge.yml",
+      "job": "enable-auto-merge",
+      "line": 1,
+      "name": "Enable native auto-merge (squash) \u2014 GitHub merges only when required checks are green",
+      "reason": "mutates GitHub pull-request settings and needs a pull-request number and token",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-delivery-activation.yml",
+      "job": "classify-ci-route",
+      "line": 1,
+      "name": "",
+      "reason": "hosted checkout; the local worktree is already at Q",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"
+    },
+    {
+      "file": "ocor-delivery-activation.yml",
+      "job": "delivery-activation-part",
+      "line": 1,
+      "name": "Checkout exact revision",
+      "reason": "hosted checkout; the local worktree is already at Q",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"
+    },
+    {
+      "file": "ocor-delivery-activation.yml",
+      "job": "delivery-activation-part",
+      "line": 2,
+      "name": "Set up Python",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065"
+    },
+    {
+      "file": "ocor-delivery-activation.yml",
+      "job": "delivery-activation-part",
+      "line": 3,
+      "name": "Set up pinned Node oracle",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020"
+    },
+    {
+      "file": "ocor-delivery-activation.yml",
+      "job": "delivery-activation-part",
+      "line": 4,
+      "name": "Install uv",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e"
+    },
+    {
+      "file": "ocor-delivery-activation.yml",
+      "job": "delivery-activation-part",
+      "line": 7,
+      "name": "Acquire official checksum-pinned Kubernetes qualification tools",
+      "reason": "acquisition of campaign archives or cluster tools; the live stack belongs to sub-problem 20",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-delivery-activation.yml",
+      "job": "delivery-activation-part",
+      "line": 9,
+      "name": "Reset or positively verify absence of the previous stack",
+      "reason": "stack provision or teardown; this gate does not start or stop the live stack",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-delivery-activation.yml",
+      "job": "delivery-activation-part",
+      "line": 10,
+      "name": "Resolve governed Fuseki content address",
+      "reason": "acquisition of campaign archives or cluster tools; the live stack belongs to sub-problem 20",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-delivery-activation.yml",
+      "job": "delivery-activation-part",
+      "line": 11,
+      "name": "Restore exact SHA512-addressed Fuseki archive",
+      "reason": "hosted GitHub Actions cache",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830"
+    },
+    {
+      "file": "ocor-delivery-activation.yml",
+      "job": "delivery-activation-part",
+      "line": 12,
+      "name": "Provision the full pinned disposable stack",
+      "reason": "stack provision or teardown; this gate does not start or stop the live stack",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-delivery-activation.yml",
+      "job": "delivery-activation-part",
+      "line": 13,
+      "name": "Save verified Fuseki archive in this repository cache",
+      "reason": "hosted GitHub Actions cache",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830"
+    },
+    {
+      "file": "ocor-delivery-activation.yml",
+      "job": "delivery-activation-part",
+      "line": 14,
+      "name": "Execute this zero-skip part of the complete runtime regression on the real stack",
+      "reason": "runtime suite or its aggregate; the campaign is sub-problem 20",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-delivery-activation.yml",
+      "job": "delivery-activation-part",
+      "line": 15,
+      "name": "Teardown this disposable stack",
+      "reason": "stack provision or teardown; this gate does not start or stop the live stack",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-delivery-activation.yml",
+      "job": "delivery-activation-part",
+      "line": 16,
+      "name": "Upload part results and teardown (aggregator input, not an evidence seal)",
+      "reason": "hosted artifact transfer; this gate has no GitHub Actions artifact store",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"
+    },
+    {
+      "file": "ocor-delivery-activation.yml",
+      "job": "delivery-activation",
+      "line": 1,
+      "name": "Checkout exact revision",
+      "reason": "hosted checkout; the local worktree is already at Q",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"
+    },
+    {
+      "file": "ocor-delivery-activation.yml",
+      "job": "delivery-activation",
+      "line": 2,
+      "name": "Reject missing, failed or cancelled parts",
+      "reason": "depends on GitHub Actions job results that do not exist locally",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-delivery-activation.yml",
+      "job": "delivery-activation",
+      "line": 3,
+      "name": "Set up Python",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065"
+    },
+    {
+      "file": "ocor-delivery-activation.yml",
+      "job": "delivery-activation",
+      "line": 4,
+      "name": "Set up pinned Node oracle",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020"
+    },
+    {
+      "file": "ocor-delivery-activation.yml",
+      "job": "delivery-activation",
+      "line": 5,
+      "name": "Install uv",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e"
+    },
+    {
+      "file": "ocor-delivery-activation.yml",
+      "job": "delivery-activation",
+      "line": 9,
+      "name": "Acquire official checksum-pinned Kubernetes qualification tools",
+      "reason": "acquisition of campaign archives or cluster tools; the live stack belongs to sub-problem 20",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-delivery-activation.yml",
+      "job": "delivery-activation",
+      "line": 11,
+      "name": "Reset or positively verify absence of the previous stack",
+      "reason": "stack provision or teardown; this gate does not start or stop the live stack",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-delivery-activation.yml",
+      "job": "delivery-activation",
+      "line": 12,
+      "name": "Resolve governed Fuseki content address",
+      "reason": "acquisition of campaign archives or cluster tools; the live stack belongs to sub-problem 20",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-delivery-activation.yml",
+      "job": "delivery-activation",
+      "line": 13,
+      "name": "Restore exact SHA512-addressed Fuseki archive",
+      "reason": "hosted GitHub Actions cache",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830"
+    },
+    {
+      "file": "ocor-delivery-activation.yml",
+      "job": "delivery-activation",
+      "line": 14,
+      "name": "Provision the full pinned disposable stack",
+      "reason": "stack provision or teardown; this gate does not start or stop the live stack",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-delivery-activation.yml",
+      "job": "delivery-activation",
+      "line": 15,
+      "name": "Save verified Fuseki archive in this repository cache",
+      "reason": "hosted GitHub Actions cache",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830"
+    },
+    {
+      "file": "ocor-delivery-activation.yml",
+      "job": "delivery-activation",
+      "line": 19,
+      "name": "Download every part of the parallel complete suite",
+      "reason": "hosted artifact transfer; this gate has no GitHub Actions artifact store",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093"
+    },
+    {
+      "file": "ocor-delivery-activation.yml",
+      "job": "delivery-activation",
+      "line": 20,
+      "name": "Aggregate parts and prove their union equals pytest --collect-only on this HEAD",
+      "reason": "runtime suite or its aggregate; the campaign is sub-problem 20",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-delivery-activation.yml",
+      "job": "delivery-activation",
+      "line": 23,
+      "name": "Teardown this disposable stack",
+      "reason": "stack provision or teardown; this gate does not start or stop the live stack",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-delivery-activation.yml",
+      "job": "delivery-activation",
+      "line": 24,
+      "name": "Upload real-stack regression and teardown results",
+      "reason": "hosted artifact transfer; this gate has no GitHub Actions artifact store",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"
+    },
+    {
+      "file": "ocor-delivery-activation.yml",
+      "job": "delivery-activation",
+      "line": 25,
+      "name": "Set up Python for the state-only path",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065"
+    },
+    {
+      "file": "ocor-delivery-activation.yml",
+      "job": "delivery-activation",
+      "line": 26,
+      "name": "Install uv for the state-only path",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e"
+    },
+    {
+      "file": "ocor-delivery-activation.yml",
+      "job": "delivery-activation",
+      "line": 29,
+      "name": "Set up pinned Node oracle for the state-only path",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020"
+    },
+    {
+      "file": "ocor-lld-add-alignment.yml",
+      "job": "validate-lld-add-alignment",
+      "line": 1,
+      "name": "",
+      "reason": "hosted checkout; the local worktree is already at Q",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/checkout@v4"
+    },
+    {
+      "file": "ocor-lld-add-alignment.yml",
+      "job": "validate-lld-add-alignment",
+      "line": 3,
+      "name": "Upload machine-readable result",
+      "reason": "hosted artifact transfer; this gate has no GitHub Actions artifact store",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/upload-artifact@v4"
+    },
+    {
+      "file": "ocor-poc-ci.yml",
+      "job": "contract",
+      "line": 1,
+      "name": "",
+      "reason": "hosted checkout; the local worktree is already at Q",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/checkout@v4"
+    },
+    {
+      "file": "ocor-poc-ci.yml",
+      "job": "contract",
+      "line": 2,
+      "name": "",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/setup-python@v5"
+    },
+    {
+      "file": "ocor-poc-ci.yml",
+      "job": "contract",
+      "line": 3,
+      "name": "",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "astral-sh/setup-uv@v6"
+    },
+    {
+      "file": "ocor-poc-ci.yml",
+      "job": "unit",
+      "line": 1,
+      "name": "",
+      "reason": "hosted checkout; the local worktree is already at Q",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/checkout@v4"
+    },
+    {
+      "file": "ocor-poc-ci.yml",
+      "job": "unit",
+      "line": 2,
+      "name": "",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/setup-python@v5"
+    },
+    {
+      "file": "ocor-poc-ci.yml",
+      "job": "unit",
+      "line": 3,
+      "name": "",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "astral-sh/setup-uv@v6"
+    },
+    {
+      "file": "ocor-poc-ci.yml",
+      "job": "integration",
+      "line": 1,
+      "name": "",
+      "reason": "hosted checkout; the local worktree is already at Q",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/checkout@v4"
+    },
+    {
+      "file": "ocor-poc-ci.yml",
+      "job": "integration",
+      "line": 2,
+      "name": "",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/setup-python@v5"
+    },
+    {
+      "file": "ocor-poc-ci.yml",
+      "job": "integration",
+      "line": 3,
+      "name": "",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "astral-sh/setup-uv@v6"
+    },
+    {
+      "file": "ocor-poc-ci.yml",
+      "job": "integration",
+      "line": 5,
+      "name": "Execute real PostgreSQL integration tests",
+      "reason": "live backend campaign; PostgreSQL and the acceptance stack are not started in this gate",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-poc-ci.yml",
+      "job": "backend",
+      "line": 1,
+      "name": "",
+      "reason": "hosted checkout; the local worktree is already at Q",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/checkout@v4"
+    },
+    {
+      "file": "ocor-poc-ci.yml",
+      "job": "backend",
+      "line": 2,
+      "name": "",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/setup-python@v5"
+    },
+    {
+      "file": "ocor-poc-ci.yml",
+      "job": "backend",
+      "line": 3,
+      "name": "",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "astral-sh/setup-uv@v6"
+    },
+    {
+      "file": "ocor-poc-ci.yml",
+      "job": "fgm",
+      "line": 1,
+      "name": "",
+      "reason": "hosted checkout; the local worktree is already at Q",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/checkout@v4"
+    },
+    {
+      "file": "ocor-poc-ci.yml",
+      "job": "fgm",
+      "line": 2,
+      "name": "",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/setup-python@v5"
+    },
+    {
+      "file": "ocor-poc-ci.yml",
+      "job": "fgm",
+      "line": 3,
+      "name": "",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "astral-sh/setup-uv@v6"
+    },
+    {
+      "file": "ocor-poc-ci.yml",
+      "job": "evidence",
+      "line": 1,
+      "name": "",
+      "reason": "hosted checkout; the local worktree is already at Q",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/checkout@v4"
+    },
+    {
+      "file": "ocor-poc-ci.yml",
+      "job": "evidence",
+      "line": 2,
+      "name": "",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/setup-python@v5"
+    },
+    {
+      "file": "ocor-poc-ci.yml",
+      "job": "evidence",
+      "line": 3,
+      "name": "",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "astral-sh/setup-uv@v6"
+    },
+    {
+      "file": "ocor-poc-ci.yml",
+      "job": "mandatory-gates",
+      "line": 1,
+      "name": "Reject every non-success mandatory result",
+      "reason": "depends on GitHub Actions job results that do not exist locally",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-rccad.yml",
+      "job": "classify-ci-route",
+      "line": 1,
+      "name": "",
+      "reason": "hosted checkout; the local worktree is already at Q",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"
+    },
+    {
+      "file": "ocor-rccad.yml",
+      "job": "rccad-methodology-part",
+      "line": 1,
+      "name": "",
+      "reason": "hosted checkout; the local worktree is already at Q",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"
+    },
+    {
+      "file": "ocor-rccad.yml",
+      "job": "rccad-methodology-part",
+      "line": 2,
+      "name": "Set up Python",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065"
+    },
+    {
+      "file": "ocor-rccad.yml",
+      "job": "rccad-methodology-part",
+      "line": 3,
+      "name": "Set up pinned Node oracle",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020"
+    },
+    {
+      "file": "ocor-rccad.yml",
+      "job": "rccad-methodology-part",
+      "line": 4,
+      "name": "Install uv",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e"
+    },
+    {
+      "file": "ocor-rccad.yml",
+      "job": "rccad-methodology-part",
+      "line": 7,
+      "name": "Acquire official checksum-pinned Kubernetes qualification tools",
+      "reason": "acquisition of campaign archives or cluster tools; the live stack belongs to sub-problem 20",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-rccad.yml",
+      "job": "rccad-methodology-part",
+      "line": 9,
+      "name": "Reset or positively verify absence of the previous stack",
+      "reason": "stack provision or teardown; this gate does not start or stop the live stack",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-rccad.yml",
+      "job": "rccad-methodology-part",
+      "line": 10,
+      "name": "Resolve governed Fuseki content address",
+      "reason": "acquisition of campaign archives or cluster tools; the live stack belongs to sub-problem 20",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-rccad.yml",
+      "job": "rccad-methodology-part",
+      "line": 11,
+      "name": "Restore exact SHA512-addressed Fuseki archive",
+      "reason": "hosted GitHub Actions cache",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830"
+    },
+    {
+      "file": "ocor-rccad.yml",
+      "job": "rccad-methodology-part",
+      "line": 12,
+      "name": "Provision the full pinned disposable stack",
+      "reason": "stack provision or teardown; this gate does not start or stop the live stack",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-rccad.yml",
+      "job": "rccad-methodology-part",
+      "line": 13,
+      "name": "Save verified Fuseki archive in this repository cache",
+      "reason": "hosted GitHub Actions cache",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830"
+    },
+    {
+      "file": "ocor-rccad.yml",
+      "job": "rccad-methodology-part",
+      "line": 14,
+      "name": "Execute this zero-skip part of the complete runtime regression on the real stack",
+      "reason": "runtime suite or its aggregate; the campaign is sub-problem 20",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-rccad.yml",
+      "job": "rccad-methodology-part",
+      "line": 15,
+      "name": "Teardown this disposable stack",
+      "reason": "stack provision or teardown; this gate does not start or stop the live stack",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-rccad.yml",
+      "job": "rccad-methodology-part",
+      "line": 16,
+      "name": "Upload part results and teardown (aggregator input, not an evidence seal)",
+      "reason": "hosted artifact transfer; this gate has no GitHub Actions artifact store",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"
+    },
+    {
+      "file": "ocor-rccad.yml",
+      "job": "rccad-methodology",
+      "line": 1,
+      "name": "",
+      "reason": "hosted checkout; the local worktree is already at Q",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"
+    },
+    {
+      "file": "ocor-rccad.yml",
+      "job": "rccad-methodology",
+      "line": 2,
+      "name": "Reject missing, failed or cancelled parts",
+      "reason": "depends on GitHub Actions job results that do not exist locally",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-rccad.yml",
+      "job": "rccad-methodology",
+      "line": 3,
+      "name": "Set up Python",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065"
+    },
+    {
+      "file": "ocor-rccad.yml",
+      "job": "rccad-methodology",
+      "line": 4,
+      "name": "Set up pinned Node oracle",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020"
+    },
+    {
+      "file": "ocor-rccad.yml",
+      "job": "rccad-methodology",
+      "line": 5,
+      "name": "Install uv",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e"
+    },
+    {
+      "file": "ocor-rccad.yml",
+      "job": "rccad-methodology",
+      "line": 8,
+      "name": "Acquire official checksum-pinned Kubernetes qualification tools",
+      "reason": "acquisition of campaign archives or cluster tools; the live stack belongs to sub-problem 20",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-rccad.yml",
+      "job": "rccad-methodology",
+      "line": 10,
+      "name": "Reset or positively verify absence of the previous stack",
+      "reason": "stack provision or teardown; this gate does not start or stop the live stack",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-rccad.yml",
+      "job": "rccad-methodology",
+      "line": 11,
+      "name": "Resolve governed Fuseki content address",
+      "reason": "acquisition of campaign archives or cluster tools; the live stack belongs to sub-problem 20",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-rccad.yml",
+      "job": "rccad-methodology",
+      "line": 12,
+      "name": "Restore exact SHA512-addressed Fuseki archive",
+      "reason": "hosted GitHub Actions cache",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830"
+    },
+    {
+      "file": "ocor-rccad.yml",
+      "job": "rccad-methodology",
+      "line": 13,
+      "name": "Provision the full pinned disposable stack",
+      "reason": "stack provision or teardown; this gate does not start or stop the live stack",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-rccad.yml",
+      "job": "rccad-methodology",
+      "line": 14,
+      "name": "Save verified Fuseki archive in this repository cache",
+      "reason": "hosted GitHub Actions cache",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830"
+    },
+    {
+      "file": "ocor-rccad.yml",
+      "job": "rccad-methodology",
+      "line": 21,
+      "name": "Download every part of the parallel complete suite",
+      "reason": "hosted artifact transfer; this gate has no GitHub Actions artifact store",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093"
+    },
+    {
+      "file": "ocor-rccad.yml",
+      "job": "rccad-methodology",
+      "line": 22,
+      "name": "Aggregate parts and prove their union equals pytest --collect-only on this HEAD",
+      "reason": "runtime suite or its aggregate; the campaign is sub-problem 20",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-rccad.yml",
+      "job": "rccad-methodology",
+      "line": 24,
+      "name": "Teardown this disposable stack",
+      "reason": "stack provision or teardown; this gate does not start or stop the live stack",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-rccad.yml",
+      "job": "rccad-methodology",
+      "line": 25,
+      "name": "Upload real-stack regression and teardown results",
+      "reason": "hosted artifact transfer; this gate has no GitHub Actions artifact store",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"
+    },
+    {
+      "file": "ocor-rccad.yml",
+      "job": "rccad-methodology",
+      "line": 26,
+      "name": "Set up Python for the state-only path",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065"
+    },
+    {
+      "file": "ocor-rccad.yml",
+      "job": "rccad-methodology",
+      "line": 27,
+      "name": "Install uv for the state-only path",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e"
+    },
+    {
+      "file": "ocor-rccad.yml",
+      "job": "rccad-methodology",
+      "line": 30,
+      "name": "Set up pinned Node oracle for the state-only path",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020"
+    },
+    {
+      "file": "ocor-supply-chain.yml",
+      "job": "supply-chain",
+      "line": 1,
+      "name": "Checkout exact revision",
+      "reason": "hosted checkout; the local worktree is already at Q",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/checkout@v4"
+    },
+    {
+      "file": "ocor-supply-chain.yml",
+      "job": "supply-chain",
+      "line": 2,
+      "name": "Set up Python",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/setup-python@v5"
+    },
+    {
+      "file": "ocor-supply-chain.yml",
+      "job": "supply-chain",
+      "line": 4,
+      "name": "Upload machine-readable findings and SBOM",
+      "reason": "hosted artifact transfer; this gate has no GitHub Actions artifact store",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/upload-artifact@v4"
+    },
+    {
+      "file": "ocor-tooling-bootstrap.yml",
+      "job": "type-and-lint-gate",
+      "line": 1,
+      "name": "",
+      "reason": "hosted checkout; the local worktree is already at Q",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"
+    },
+    {
+      "file": "ocor-tooling-bootstrap.yml",
+      "job": "type-and-lint-gate",
+      "line": 3,
+      "name": "",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065"
+    },
+    {
+      "file": "ocor-tooling-bootstrap.yml",
+      "job": "type-and-lint-gate",
+      "line": 4,
+      "name": "",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "astral-sh/setup-uv@d0d8abe699bfb85fec6de9f7adb5ae17292296ff"
+    },
+    {
+      "file": "ocor-tooling-bootstrap.yml",
+      "job": "type-and-lint-gate",
+      "line": 5,
+      "name": "",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/setup-node@v4"
+    },
+    {
+      "file": "ocor-tooling-bootstrap.yml",
+      "job": "tooling-policy",
+      "line": 1,
+      "name": "",
+      "reason": "hosted checkout; the local worktree is already at Q",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"
+    },
+    {
+      "file": "ocor-tooling-bootstrap.yml",
+      "job": "tooling-policy",
+      "line": 3,
+      "name": "",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065"
+    },
+    {
+      "file": "ocor-tooling-bootstrap.yml",
+      "job": "tooling-policy",
+      "line": 4,
+      "name": "",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "astral-sh/setup-uv@d0d8abe699bfb85fec6de9f7adb5ae17292296ff"
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "classify-ci-route",
+      "line": 1,
+      "name": "",
+      "reason": "hosted checkout; the local worktree is already at Q",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "validation-closure-part",
+      "line": 1,
+      "name": "Checkout exact revision",
+      "reason": "hosted checkout; the local worktree is already at Q",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "validation-closure-part",
+      "line": 2,
+      "name": "Set up Python",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065"
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "validation-closure-part",
+      "line": 3,
+      "name": "Set up pinned Node oracle",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020"
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "validation-closure-part",
+      "line": 4,
+      "name": "Install uv",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e"
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "validation-closure-part",
+      "line": 8,
+      "name": "Reset or positively verify absence of the previous stack",
+      "reason": "stack provision or teardown; this gate does not start or stop the live stack",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "validation-closure-part",
+      "line": 9,
+      "name": "Resolve governed Fuseki content address",
+      "reason": "acquisition of campaign archives or cluster tools; the live stack belongs to sub-problem 20",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "validation-closure-part",
+      "line": 10,
+      "name": "Restore exact SHA512-addressed Fuseki archive",
+      "reason": "hosted GitHub Actions cache",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830"
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "validation-closure-part",
+      "line": 11,
+      "name": "Provision the full pinned disposable stack",
+      "reason": "stack provision or teardown; this gate does not start or stop the live stack",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "validation-closure-part",
+      "line": 12,
+      "name": "Save verified Fuseki archive in this repository cache",
+      "reason": "hosted GitHub Actions cache",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830"
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "validation-closure-part",
+      "line": 13,
+      "name": "Execute this zero-skip part of the complete runtime campaign on the real stack",
+      "reason": "runtime suite or its aggregate; the campaign is sub-problem 20",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "validation-closure-part",
+      "line": 14,
+      "name": "Teardown this disposable stack",
+      "reason": "stack provision or teardown; this gate does not start or stop the live stack",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "validation-closure-part",
+      "line": 15,
+      "name": "Upload part results and teardown (aggregator input, not an evidence seal)",
+      "reason": "hosted artifact transfer; this gate has no GitHub Actions artifact store",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "validation-closure",
+      "line": 1,
+      "name": "Checkout exact revision",
+      "reason": "hosted checkout; the local worktree is already at Q",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "validation-closure",
+      "line": 2,
+      "name": "Reject missing, failed or cancelled parts",
+      "reason": "depends on GitHub Actions job results that do not exist locally",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "validation-closure",
+      "line": 3,
+      "name": "Set up Python",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065"
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "validation-closure",
+      "line": 4,
+      "name": "Set up pinned Node oracle",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020"
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "validation-closure",
+      "line": 5,
+      "name": "Install uv",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e"
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "validation-closure",
+      "line": 9,
+      "name": "Reset or positively verify absence of the previous stack",
+      "reason": "stack provision or teardown; this gate does not start or stop the live stack",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "validation-closure",
+      "line": 10,
+      "name": "Resolve governed Fuseki content address",
+      "reason": "acquisition of campaign archives or cluster tools; the live stack belongs to sub-problem 20",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "validation-closure",
+      "line": 11,
+      "name": "Restore exact SHA512-addressed Fuseki archive",
+      "reason": "hosted GitHub Actions cache",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830"
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "validation-closure",
+      "line": 12,
+      "name": "Provision the full pinned disposable stack",
+      "reason": "stack provision or teardown; this gate does not start or stop the live stack",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "validation-closure",
+      "line": 13,
+      "name": "Save verified Fuseki archive in this repository cache",
+      "reason": "hosted GitHub Actions cache",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830"
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "validation-closure",
+      "line": 17,
+      "name": "Download every part of the parallel complete suite",
+      "reason": "hosted artifact transfer; this gate has no GitHub Actions artifact store",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093"
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "validation-closure",
+      "line": 18,
+      "name": "Aggregate the runtime parts and run BA, EV and live PostgreSQL campaigns",
+      "reason": "runtime suite or its aggregate; the campaign is sub-problem 20",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "validation-closure",
+      "line": 20,
+      "name": "Build governed closure evidence",
+      "reason": "reads campaign JUnit, coverage and checksum artefacts produced only by the full campaign (sub-problem 20)",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "validation-closure",
+      "line": 22,
+      "name": "Teardown this disposable stack",
+      "reason": "stack provision or teardown; this gate does not start or stop the live stack",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "validation-closure",
+      "line": 23,
+      "name": "Upload immutable evidence candidate",
+      "reason": "hosted artifact transfer; this gate has no GitHub Actions artifact store",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "validation-closure",
+      "line": 24,
+      "name": "Set up Python for the state-only path",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065"
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "validation-closure",
+      "line": 25,
+      "name": "Install uv for the state-only path",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e"
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "validation-closure",
+      "line": 28,
+      "name": "Set up pinned Node oracle for the state-only path",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020"
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "conditional-infrastructure-0049-part",
+      "line": 1,
+      "name": "Checkout exact revision",
+      "reason": "hosted checkout; the local worktree is already at Q",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "conditional-infrastructure-0049-part",
+      "line": 2,
+      "name": "Set up Python",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065"
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "conditional-infrastructure-0049-part",
+      "line": 3,
+      "name": "Set up pinned Node oracle",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020"
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "conditional-infrastructure-0049-part",
+      "line": 4,
+      "name": "Install uv",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e"
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "conditional-infrastructure-0049-part",
+      "line": 7,
+      "name": "Acquire official checksum-pinned Kubernetes qualification tools",
+      "reason": "acquisition of campaign archives or cluster tools; the live stack belongs to sub-problem 20",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "conditional-infrastructure-0049-part",
+      "line": 9,
+      "name": "Reset or positively verify absence of the previous stack",
+      "reason": "stack provision or teardown; this gate does not start or stop the live stack",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "conditional-infrastructure-0049-part",
+      "line": 10,
+      "name": "Resolve governed Fuseki content address",
+      "reason": "acquisition of campaign archives or cluster tools; the live stack belongs to sub-problem 20",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "conditional-infrastructure-0049-part",
+      "line": 11,
+      "name": "Restore exact SHA512-addressed Fuseki archive",
+      "reason": "hosted GitHub Actions cache",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830"
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "conditional-infrastructure-0049-part",
+      "line": 12,
+      "name": "Provision the full pinned disposable stack",
+      "reason": "stack provision or teardown; this gate does not start or stop the live stack",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "conditional-infrastructure-0049-part",
+      "line": 13,
+      "name": "Save verified Fuseki archive in this repository cache",
+      "reason": "hosted GitHub Actions cache",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830"
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "conditional-infrastructure-0049-part",
+      "line": 14,
+      "name": "Run this part of the current FULL suite with TEST-INFRA-005 and 006",
+      "reason": "runtime suite or its aggregate; the campaign is sub-problem 20",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "conditional-infrastructure-0049-part",
+      "line": 15,
+      "name": "Teardown test-owned resources and the disposable stack",
+      "reason": "stack provision or teardown; this gate does not start or stop the live stack",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "conditional-infrastructure-0049-part",
+      "line": 16,
+      "name": "Upload part results and teardown (aggregator input, not an evidence seal)",
+      "reason": "hosted artifact transfer; this gate has no GitHub Actions artifact store",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "conditional-infrastructure-0049",
+      "line": 1,
+      "name": "Checkout exact revision",
+      "reason": "hosted checkout; the local worktree is already at Q",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "conditional-infrastructure-0049",
+      "line": 2,
+      "name": "Reject missing, failed or cancelled parts",
+      "reason": "depends on GitHub Actions job results that do not exist locally",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "conditional-infrastructure-0049",
+      "line": 3,
+      "name": "Set up Python",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065"
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "conditional-infrastructure-0049",
+      "line": 4,
+      "name": "Install uv",
+      "reason": "hosted setup action; the pinned local binary is verified separately (Python 3.12.11, Node 20.20.2, uv 0.12.5)",
+      "status": "NOT_EXECUTED",
+      "uses": "astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e"
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "conditional-infrastructure-0049",
+      "line": 6,
+      "name": "Download every part of the parallel complete suite",
+      "reason": "hosted artifact transfer; this gate has no GitHub Actions artifact store",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093"
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "conditional-infrastructure-0049",
+      "line": 7,
+      "name": "Aggregate current-revision parts and prove their union equals pytest --collect-only on the same HEAD",
+      "reason": "runtime suite or its aggregate; the campaign is sub-problem 20",
+      "status": "NOT_EXECUTED",
+      "uses": null
+    },
+    {
+      "file": "ocor-validation-closure.yml",
+      "job": "conditional-infrastructure-0049",
+      "line": 8,
+      "name": "Upload current-revision guard execution (not an evidence seal)",
+      "reason": "hosted artifact transfer; this gate has no GitHub Actions artifact store",
+      "status": "NOT_EXECUTED",
+      "uses": "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02"
+    },
+    {
+      "command_sha256": "a4d96a4a8b9f770a3b6790e39534eb7273b186345788361d6c39ba9788344887",
+      "duration_seconds": 0.008,
+      "execution_id": "E001",
+      "exit": 0,
+      "file": "ocor-tooling-bootstrap.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "type-and-lint-gate",
+      "line": 2,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E001.log",
+      "name": "Prove exact checked-out head",
+      "output_bytes": 0,
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "."
+    },
+    {
+      "duration_seconds": 0.008,
+      "execution_id": "E001",
+      "exit": 0,
+      "file": "ocor-tooling-bootstrap.yml",
+      "job": "tooling-policy",
+      "line": 2,
+      "name": "Prove exact checked-out head",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status": "EXECUTED_SAME_COMMAND"
+    },
+    {
+      "command_sha256": "e0cfa9364edaedbdef7a449c56542784674d845e5e8f526143bd528a1c177d75",
+      "duration_seconds": 0.164,
+      "execution_id": "E002",
+      "exit": 0,
+      "file": "ocor-delivery-activation.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "delivery-activation-part",
+      "line": 5,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E002.log",
+      "name": "Install and verify pinned ruff executable",
+      "output_bytes": 154,
+      "output_sha256": "5e0c039fb96f3214869ade1616c3ce856a3cf8e82f536ac45322e471fef0b8a0",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "."
+    },
+    {
+      "duration_seconds": 0.164,
+      "execution_id": "E002",
+      "exit": 0,
+      "file": "ocor-delivery-activation.yml",
+      "job": "delivery-activation",
+      "line": 6,
+      "name": "Install and verify pinned ruff executable",
+      "output_sha256": "5e0c039fb96f3214869ade1616c3ce856a3cf8e82f536ac45322e471fef0b8a0",
+      "status": "EXECUTED_SAME_COMMAND"
+    },
+    {
+      "duration_seconds": 0.164,
+      "execution_id": "E002",
+      "exit": 0,
+      "file": "ocor-delivery-activation.yml",
+      "job": "delivery-activation",
+      "line": 27,
+      "name": "Install and verify pinned ruff executable for the state-only path",
+      "output_sha256": "5e0c039fb96f3214869ade1616c3ce856a3cf8e82f536ac45322e471fef0b8a0",
+      "status": "EXECUTED_SAME_COMMAND"
+    },
+    {
+      "duration_seconds": 0.164,
+      "execution_id": "E002",
+      "exit": 0,
+      "file": "ocor-rccad.yml",
+      "job": "rccad-methodology-part",
+      "line": 5,
+      "name": "Install and verify pinned ruff executable",
+      "output_sha256": "5e0c039fb96f3214869ade1616c3ce856a3cf8e82f536ac45322e471fef0b8a0",
+      "status": "EXECUTED_SAME_COMMAND"
+    },
+    {
+      "duration_seconds": 0.164,
+      "execution_id": "E002",
+      "exit": 0,
+      "file": "ocor-rccad.yml",
+      "job": "rccad-methodology",
+      "line": 6,
+      "name": "Install and verify pinned ruff executable",
+      "output_sha256": "5e0c039fb96f3214869ade1616c3ce856a3cf8e82f536ac45322e471fef0b8a0",
+      "status": "EXECUTED_SAME_COMMAND"
+    },
+    {
+      "duration_seconds": 0.164,
+      "execution_id": "E002",
+      "exit": 0,
+      "file": "ocor-rccad.yml",
+      "job": "rccad-methodology",
+      "line": 28,
+      "name": "Install and verify pinned ruff executable for the state-only path",
+      "output_sha256": "5e0c039fb96f3214869ade1616c3ce856a3cf8e82f536ac45322e471fef0b8a0",
+      "status": "EXECUTED_SAME_COMMAND"
+    },
+    {
+      "duration_seconds": 0.164,
+      "execution_id": "E002",
+      "exit": 0,
+      "file": "ocor-validation-closure.yml",
+      "job": "validation-closure-part",
+      "line": 5,
+      "name": "Install and verify pinned ruff executable",
+      "output_sha256": "5e0c039fb96f3214869ade1616c3ce856a3cf8e82f536ac45322e471fef0b8a0",
+      "status": "EXECUTED_SAME_COMMAND"
+    },
+    {
+      "duration_seconds": 0.164,
+      "execution_id": "E002",
+      "exit": 0,
+      "file": "ocor-validation-closure.yml",
+      "job": "conditional-infrastructure-0049-part",
+      "line": 5,
+      "name": "Install and verify pinned ruff executable",
+      "output_sha256": "5e0c039fb96f3214869ade1616c3ce856a3cf8e82f536ac45322e471fef0b8a0",
+      "status": "EXECUTED_SAME_COMMAND"
+    },
+    {
+      "duration_seconds": 0.164,
+      "execution_id": "E002",
+      "exit": 0,
+      "file": "ocor-validation-closure.yml",
+      "job": "validation-closure",
+      "line": 6,
+      "name": "Install and verify pinned ruff executable",
+      "output_sha256": "5e0c039fb96f3214869ade1616c3ce856a3cf8e82f536ac45322e471fef0b8a0",
+      "status": "EXECUTED_SAME_COMMAND"
+    },
+    {
+      "duration_seconds": 0.164,
+      "execution_id": "E002",
+      "exit": 0,
+      "file": "ocor-validation-closure.yml",
+      "job": "validation-closure",
+      "line": 26,
+      "name": "Install and verify pinned ruff executable for the state-only path",
+      "output_sha256": "5e0c039fb96f3214869ade1616c3ce856a3cf8e82f536ac45322e471fef0b8a0",
+      "status": "EXECUTED_SAME_COMMAND"
+    },
+    {
+      "command_sha256": "77679a5114f6d36a7278b86ac556bb16ee664ec32db31c5a20eeb6de8f8b5faf",
+      "duration_seconds": 0.064,
+      "execution_id": "E003",
+      "exit": 0,
+      "file": "ocor-delivery-activation.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "delivery-activation-part",
+      "line": 6,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E003.log",
+      "name": "Synchronize locked runtime environment",
+      "output_bytes": 119,
+      "output_sha256": "96d4bac743592ba3ff0ab9bbe25611dba5a0d45f39bb3fc6ec65e70a4d5a3642",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "ocor-runtime"
+    },
+    {
+      "duration_seconds": 0.064,
+      "execution_id": "E003",
+      "exit": 0,
+      "file": "ocor-delivery-activation.yml",
+      "job": "delivery-activation",
+      "line": 7,
+      "name": "Synchronize locked runtime environment",
+      "output_sha256": "96d4bac743592ba3ff0ab9bbe25611dba5a0d45f39bb3fc6ec65e70a4d5a3642",
+      "status": "EXECUTED_SAME_COMMAND"
+    },
+    {
+      "command_sha256": "5b0122944842c32e89abe2de399f65bcdd7a369e88d7d913ddf0e0aa4bcb6242",
+      "duration_seconds": 0.016,
+      "execution_id": "E004",
+      "exit": 0,
+      "file": "ocor-delivery-activation.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "delivery-activation",
+      "line": 28,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E004.log",
+      "name": "Synchronize locked runtime environment for the state-only path",
+      "output_bytes": 45,
+      "output_sha256": "08c5361e38c0bf369d495b09b4ad8208534f06eeff105de8b6fa080be03fcc32",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "ocor-runtime"
+    },
+    {
+      "command_sha256": "ef090dc52c29e1087f4647fccf24503fc583664e64d7720e7ccf44dbeca24f5c",
+      "duration_seconds": 0.032,
+      "execution_id": "E005",
+      "exit": 0,
+      "file": "ocor-poc-ci.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "contract",
+      "line": 4,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E005.log",
+      "name": "Synchronize frozen environment",
+      "output_bytes": 203,
+      "output_sha256": "08399c8f956e102e6c81655772b5431c3172247f72e84be001aa598f45a6c33f",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "ocor-runtime"
+    },
+    {
+      "duration_seconds": 0.032,
+      "execution_id": "E005",
+      "exit": 0,
+      "file": "ocor-poc-ci.yml",
+      "job": "unit",
+      "line": 4,
+      "name": "Synchronize frozen environment",
+      "output_sha256": "08399c8f956e102e6c81655772b5431c3172247f72e84be001aa598f45a6c33f",
+      "status": "EXECUTED_SAME_COMMAND"
+    },
+    {
+      "duration_seconds": 0.032,
+      "execution_id": "E005",
+      "exit": 0,
+      "file": "ocor-poc-ci.yml",
+      "job": "integration",
+      "line": 4,
+      "name": "Synchronize frozen environment",
+      "output_sha256": "08399c8f956e102e6c81655772b5431c3172247f72e84be001aa598f45a6c33f",
+      "status": "EXECUTED_SAME_COMMAND"
+    },
+    {
+      "duration_seconds": 0.032,
+      "execution_id": "E005",
+      "exit": 0,
+      "file": "ocor-poc-ci.yml",
+      "job": "backend",
+      "line": 4,
+      "name": "Synchronize frozen environment",
+      "output_sha256": "08399c8f956e102e6c81655772b5431c3172247f72e84be001aa598f45a6c33f",
+      "status": "EXECUTED_SAME_COMMAND"
+    },
+    {
+      "duration_seconds": 0.032,
+      "execution_id": "E005",
+      "exit": 0,
+      "file": "ocor-poc-ci.yml",
+      "job": "fgm",
+      "line": 4,
+      "name": "Synchronize frozen environment",
+      "output_sha256": "08399c8f956e102e6c81655772b5431c3172247f72e84be001aa598f45a6c33f",
+      "status": "EXECUTED_SAME_COMMAND"
+    },
+    {
+      "duration_seconds": 0.032,
+      "execution_id": "E005",
+      "exit": 0,
+      "file": "ocor-poc-ci.yml",
+      "job": "evidence",
+      "line": 4,
+      "name": "Synchronize frozen environment",
+      "output_sha256": "08399c8f956e102e6c81655772b5431c3172247f72e84be001aa598f45a6c33f",
+      "status": "EXECUTED_SAME_COMMAND"
+    },
+    {
+      "duration_seconds": 0.064,
+      "execution_id": "E003",
+      "exit": 0,
+      "file": "ocor-rccad.yml",
+      "job": "rccad-methodology-part",
+      "line": 6,
+      "name": "Synchronize locked runtime environment",
+      "output_sha256": "96d4bac743592ba3ff0ab9bbe25611dba5a0d45f39bb3fc6ec65e70a4d5a3642",
+      "status": "EXECUTED_SAME_COMMAND"
+    },
+    {
+      "duration_seconds": 0.064,
+      "execution_id": "E003",
+      "exit": 0,
+      "file": "ocor-rccad.yml",
+      "job": "rccad-methodology",
+      "line": 7,
+      "name": "Synchronize locked runtime environment",
+      "output_sha256": "96d4bac743592ba3ff0ab9bbe25611dba5a0d45f39bb3fc6ec65e70a4d5a3642",
+      "status": "EXECUTED_SAME_COMMAND"
+    },
+    {
+      "duration_seconds": 0.016,
+      "execution_id": "E004",
+      "exit": 0,
+      "file": "ocor-rccad.yml",
+      "job": "rccad-methodology",
+      "line": 29,
+      "name": "Synchronize locked runtime environment for the state-only path",
+      "output_sha256": "08c5361e38c0bf369d495b09b4ad8208534f06eeff105de8b6fa080be03fcc32",
+      "status": "EXECUTED_SAME_COMMAND"
+    },
+    {
+      "command_sha256": "a2c5b73fe22afa66ce4fb6919960028518e1335c1e1ff3233633332e64a139db",
+      "duration_seconds": 0.064,
+      "execution_id": "E006",
+      "exit": 0,
+      "file": "ocor-tooling-bootstrap.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "tooling-policy",
+      "line": 5,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E006.log",
+      "name": "Restore pinned Python environment",
+      "output_bytes": 66,
+      "output_sha256": "a119972f93e699c40f4fbdb67f8b4a4a012467fe23a145a39065ca22a6c0923c",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "."
+    },
+    {
+      "command_sha256": "9c0136aea0c9507acff9553fe4d97306bd7f2e0eb94bac1480e972ccbfed2d9f",
+      "duration_seconds": 0.032,
+      "execution_id": "E007",
+      "exit": 0,
+      "file": "ocor-tooling-bootstrap.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "type-and-lint-gate",
+      "line": 6,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E007.log",
+      "name": "Restore pinned Python environment",
+      "output_bytes": 237,
+      "output_sha256": "42db19c68d008400da75f088fa3a63dec222f11bd081472aa67fedb2f69180ac",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "."
+    },
+    {
+      "command_sha256": "86eda5fabbe9b7a43c2498f78bd958591a420429ebbb1ebfb913cf6ca6b2c57f",
+      "duration_seconds": 0.016,
+      "execution_id": "E008",
+      "exit": 0,
+      "file": "ocor-validation-closure.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "conditional-infrastructure-0049",
+      "line": 5,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E008.log",
+      "name": "Synchronize locked runtime environment",
+      "output_bytes": 30,
+      "output_sha256": "a5d6feaaeb40040f4ab1c4dada4ead4184056ca4e2cffc63696cbccdbf00d679",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "ocor-runtime"
+    },
+    {
+      "duration_seconds": 0.064,
+      "execution_id": "E003",
+      "exit": 0,
+      "file": "ocor-validation-closure.yml",
+      "job": "validation-closure-part",
+      "line": 6,
+      "name": "Synchronize locked runtime environment",
+      "output_sha256": "96d4bac743592ba3ff0ab9bbe25611dba5a0d45f39bb3fc6ec65e70a4d5a3642",
+      "status": "EXECUTED_SAME_COMMAND"
+    },
+    {
+      "duration_seconds": 0.064,
+      "execution_id": "E003",
+      "exit": 0,
+      "file": "ocor-validation-closure.yml",
+      "job": "conditional-infrastructure-0049-part",
+      "line": 6,
+      "name": "Synchronize locked runtime environment",
+      "output_sha256": "96d4bac743592ba3ff0ab9bbe25611dba5a0d45f39bb3fc6ec65e70a4d5a3642",
+      "status": "EXECUTED_SAME_COMMAND"
+    },
+    {
+      "duration_seconds": 0.064,
+      "execution_id": "E003",
+      "exit": 0,
+      "file": "ocor-validation-closure.yml",
+      "job": "validation-closure",
+      "line": 7,
+      "name": "Synchronize locked runtime environment",
+      "output_sha256": "96d4bac743592ba3ff0ab9bbe25611dba5a0d45f39bb3fc6ec65e70a4d5a3642",
+      "status": "EXECUTED_SAME_COMMAND"
+    },
+    {
+      "duration_seconds": 0.016,
+      "execution_id": "E004",
+      "exit": 0,
+      "file": "ocor-validation-closure.yml",
+      "job": "validation-closure",
+      "line": 27,
+      "name": "Synchronize locked runtime environment for the state-only path",
+      "output_sha256": "08c5361e38c0bf369d495b09b4ad8208534f06eeff105de8b6fa080be03fcc32",
+      "status": "EXECUTED_SAME_COMMAND"
+    },
+    {
+      "command_sha256": "f7c189917a49b0d102d82158164c57cfe94b70bf5243f4c8490e429179286a25",
+      "duration_seconds": 0.665,
+      "execution_id": "E009",
+      "exit": 0,
+      "file": "ocor-delivery-activation.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "delivery-activation-part",
+      "line": 8,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E009.log",
+      "name": "Build pinned TypeScript SDK and oracle",
+      "output_bytes": 143,
+      "output_sha256": "c704049f2067ce70c393cdc8527447e2ef2c185bbb23272491904cead21e0a0d",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "ocor-runtime/sdk/typescript"
+    },
+    {
+      "duration_seconds": 0.665,
+      "execution_id": "E009",
+      "exit": 0,
+      "file": "ocor-delivery-activation.yml",
+      "job": "delivery-activation",
+      "line": 10,
+      "name": "Build pinned TypeScript SDK and oracle",
+      "output_sha256": "c704049f2067ce70c393cdc8527447e2ef2c185bbb23272491904cead21e0a0d",
+      "status": "EXECUTED_SAME_COMMAND"
+    },
+    {
+      "duration_seconds": 0.665,
+      "execution_id": "E009",
+      "exit": 0,
+      "file": "ocor-delivery-activation.yml",
+      "job": "delivery-activation",
+      "line": 30,
+      "name": "Build pinned TypeScript SDK and oracle for the state-only path",
+      "output_sha256": "c704049f2067ce70c393cdc8527447e2ef2c185bbb23272491904cead21e0a0d",
+      "status": "EXECUTED_SAME_COMMAND"
+    },
+    {
+      "duration_seconds": 0.665,
+      "execution_id": "E009",
+      "exit": 0,
+      "file": "ocor-rccad.yml",
+      "job": "rccad-methodology-part",
+      "line": 8,
+      "name": "Build pinned TypeScript SDK and oracle",
+      "output_sha256": "c704049f2067ce70c393cdc8527447e2ef2c185bbb23272491904cead21e0a0d",
+      "status": "EXECUTED_SAME_COMMAND"
+    },
+    {
+      "duration_seconds": 0.665,
+      "execution_id": "E009",
+      "exit": 0,
+      "file": "ocor-rccad.yml",
+      "job": "rccad-methodology",
+      "line": 9,
+      "name": "Build pinned TypeScript SDK and oracle",
+      "output_sha256": "c704049f2067ce70c393cdc8527447e2ef2c185bbb23272491904cead21e0a0d",
+      "status": "EXECUTED_SAME_COMMAND"
+    },
+    {
+      "duration_seconds": 0.665,
+      "execution_id": "E009",
+      "exit": 0,
+      "file": "ocor-rccad.yml",
+      "job": "rccad-methodology",
+      "line": 31,
+      "name": "Build pinned TypeScript SDK and oracle for the state-only path",
+      "output_sha256": "c704049f2067ce70c393cdc8527447e2ef2c185bbb23272491904cead21e0a0d",
+      "status": "EXECUTED_SAME_COMMAND"
+    },
+    {
+      "command_sha256": "bfc2ea3d1b7352ba1b832e4bbd5969b4c453e089a699a1484f77451b94cfff8a",
+      "duration_seconds": 0.314,
+      "execution_id": "E010",
+      "exit": 0,
+      "file": "ocor-tooling-bootstrap.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "type-and-lint-gate",
+      "line": 9,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E010.log",
+      "name": "tsc --strict (DEC-212 Phase 2.3: TypeScript SDK)",
+      "output_bytes": 88,
+      "output_sha256": "78258a7cec6db2ecc1a86af4975344cc950df386e7aaf415f034da2a68dd4e4e",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "ocor-runtime/sdk/typescript"
+    },
+    {
+      "duration_seconds": 0.665,
+      "execution_id": "E009",
+      "exit": 0,
+      "file": "ocor-validation-closure.yml",
+      "job": "validation-closure-part",
+      "line": 7,
+      "name": "Build pinned TypeScript SDK and oracle",
+      "output_sha256": "c704049f2067ce70c393cdc8527447e2ef2c185bbb23272491904cead21e0a0d",
+      "status": "EXECUTED_SAME_COMMAND"
+    },
+    {
+      "duration_seconds": 0.665,
+      "execution_id": "E009",
+      "exit": 0,
+      "file": "ocor-validation-closure.yml",
+      "job": "validation-closure",
+      "line": 8,
+      "name": "Build pinned TypeScript SDK and oracle",
+      "output_sha256": "c704049f2067ce70c393cdc8527447e2ef2c185bbb23272491904cead21e0a0d",
+      "status": "EXECUTED_SAME_COMMAND"
+    },
+    {
+      "duration_seconds": 0.665,
+      "execution_id": "E009",
+      "exit": 0,
+      "file": "ocor-validation-closure.yml",
+      "job": "conditional-infrastructure-0049-part",
+      "line": 8,
+      "name": "Build pinned TypeScript SDK and oracle",
+      "output_sha256": "c704049f2067ce70c393cdc8527447e2ef2c185bbb23272491904cead21e0a0d",
+      "status": "EXECUTED_SAME_COMMAND"
+    },
+    {
+      "duration_seconds": 0.665,
+      "execution_id": "E009",
+      "exit": 0,
+      "file": "ocor-validation-closure.yml",
+      "job": "validation-closure",
+      "line": 29,
+      "name": "Build pinned TypeScript SDK and oracle for the state-only path",
+      "output_sha256": "c704049f2067ce70c393cdc8527447e2ef2c185bbb23272491904cead21e0a0d",
+      "status": "EXECUTED_SAME_COMMAND"
+    },
+    {
+      "command_sha256": "826b9d5bac0fd2ab650f82ad341d88fb401470282f956a4db836b78886f13719",
+      "duration_seconds": 0.007,
+      "execution_id": "E011",
+      "exit": 0,
+      "file": "ocor-delivery-activation.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "classify-ci-route",
+      "line": 2,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E011.log",
+      "name": "Classify pull request CI route",
+      "output_bytes": 126,
+      "output_sha256": "57fe4fa10fa45208e1baad0ed65756d987cac43963cce10de01b4b6d4f1dc714",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "."
+    },
+    {
+      "duration_seconds": 0.007,
+      "execution_id": "E011",
+      "exit": 0,
+      "file": "ocor-rccad.yml",
+      "job": "classify-ci-route",
+      "line": 2,
+      "name": "Classify pull request CI route",
+      "output_sha256": "57fe4fa10fa45208e1baad0ed65756d987cac43963cce10de01b4b6d4f1dc714",
+      "status": "EXECUTED_SAME_COMMAND"
+    },
+    {
+      "duration_seconds": 0.007,
+      "execution_id": "E011",
+      "exit": 0,
+      "file": "ocor-validation-closure.yml",
+      "job": "classify-ci-route",
+      "line": 2,
+      "name": "Classify pull request CI route",
+      "output_sha256": "57fe4fa10fa45208e1baad0ed65756d987cac43963cce10de01b4b6d4f1dc714",
+      "status": "EXECUTED_SAME_COMMAND"
+    },
+    {
+      "command_sha256": "e4cb4e74bcde9aa6c072d73399c72dfd4891ca6af909377bdc15e7f1a257dd92",
+      "duration_seconds": 0.064,
+      "execution_id": "E012",
+      "exit": 0,
+      "file": "ocor-delivery-activation.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "delivery-activation",
+      "line": 8,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E012.log",
+      "name": "Reject immutable-path and task-ledger regressions",
+      "output_bytes": 75,
+      "output_sha256": "75953c025fcd3815fa256c6bbfd98c027f30f021f8fdbad1cde653e06fc85a8a",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "."
+    },
+    {
+      "command_sha256": "cf542b2bb265d0491db94a3226064a99f5dd648b4a5c267e7cd761992c6590ce",
+      "duration_seconds": 0.008,
+      "execution_id": "E013",
+      "exit": 0,
+      "file": "ocor-rccad.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "rccad-methodology",
+      "line": 23,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E013.log",
+      "name": "Prove immutable normative inputs",
+      "output_bytes": 0,
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "."
+    },
+    {
+      "command_sha256": "1199412e766f38e462e79177ecc75f64b87b4ac3b67113db8b2836aae112045c",
+      "duration_seconds": 1.117,
+      "execution_id": "E014",
+      "exit": 0,
+      "file": "ocor-tooling-bootstrap.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "tooling-policy",
+      "line": 9,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E014.log",
+      "name": "Validate RCCAD and immutable inputs",
+      "output_bytes": 762,
+      "output_sha256": "414acbbee490cb6a29abb15c5c352d66b9f05f16da20aa07775a9e275f5d9c77",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "."
+    },
+    {
+      "command_sha256": "4e022b1ca6a9554dd6a87cba798dfaadda9793b8e8466097ea66117abc98e8e8",
+      "duration_seconds": 0.008,
+      "execution_id": "E015",
+      "exit": 0,
+      "file": "ocor-validation-closure.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "validation-closure",
+      "line": 14,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E015.log",
+      "name": "Verify immutable source and report manifests",
+      "output_bytes": 1712,
+      "output_sha256": "3e0be73662e6e6fd830c107acfce112ad504b6b1ef865c6e74f6f08e70bcf70f",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "."
+    },
+    {
+      "command_sha256": "ffb14d4698c9d37f6c7c51f45690838a2f4bb8668f40b9d03ed6409ab0b26ec2",
+      "duration_seconds": 0.064,
+      "execution_id": "E016",
+      "exit": 0,
+      "file": "ocor-rccad.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "rccad-methodology",
+      "line": 15,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E016.log",
+      "name": "Meta-validate schema and validate methodology instance",
+      "output_bytes": 0,
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "."
+    },
+    {
+      "command_sha256": "3b29af5bd4f459905e1a3faf5674b11e2f2a6c70b0e7268997217a5393377ea2",
+      "duration_seconds": 0.064,
+      "execution_id": "E017",
+      "exit": 0,
+      "file": "ocor-tooling-bootstrap.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "tooling-policy",
+      "line": 6,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E017.log",
+      "name": "Validate lock schemas and instances",
+      "output_bytes": 0,
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "."
+    },
+    {
+      "command_sha256": "cfbff4de7f976a3878b9634a5bea3ea64dcdc43e4df13bbc23d2f346c52ee2ba",
+      "duration_seconds": 0.164,
+      "execution_id": "E018",
+      "exit": 0,
+      "file": "ocor-delivery-activation.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "delivery-activation",
+      "line": 17,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E018.log",
+      "name": "Validate approved development plan and runner",
+      "output_bytes": 181,
+      "output_sha256": "5c1c9a18beaf6cae2dc7e57ce072e69f0fae9d4a487ff6773b137ffe575d8441",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "."
+    },
+    {
+      "command_sha256": "13559fbcee58a15e52625c7601b12e0ecd9b431f3cacebb93e2f056e5efc2d3d",
+      "duration_seconds": 0.566,
+      "execution_id": "E019",
+      "exit": 0,
+      "file": "ocor-delivery-activation.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "delivery-activation",
+      "line": 21,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E019.log",
+      "name": "Lint approved planning Markdown",
+      "output_bytes": 312,
+      "output_sha256": "357c2b2c2400dca62c26e030b8a7172f8c7d1590b6501eb116e2b288112501ee",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "."
+    },
+    {
+      "command_sha256": "21bd93d445266917bc1536e4d93457d90bacd2d39fe881abf6849883a81ae4e8",
+      "duration_seconds": 2.221,
+      "execution_id": "E020",
+      "exit": 0,
+      "file": "ocor-delivery-activation.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "delivery-activation",
+      "line": 22,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E020.log",
+      "name": "Validate and render Mermaid DAG",
+      "output_bytes": 0,
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "."
+    },
+    {
+      "command_sha256": "0e1dcd3c3998d41b847ec9d33d9524bc10689895a300a0a39dfb9cb1fcfe728f",
+      "duration_seconds": 0.032,
+      "execution_id": "E021",
+      "exit": 0,
+      "file": "ocor-lld-add-alignment.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "validate-lld-add-alignment",
+      "line": 2,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E021.log",
+      "name": "Validate normative alignment",
+      "output_bytes": 6239,
+      "output_sha256": "d88a5a1eeaaa1d597b1b791caa36166f52da6bf710764f1da712c76b64de7966",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "."
+    },
+    {
+      "command_sha256": "789753d182ddaa8b59d51f70519fe2b79b86f07d1629329c0362a75d1d4ebc58",
+      "duration_seconds": 0.114,
+      "execution_id": "E022",
+      "exit": 0,
+      "file": "ocor-poc-ci.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "fgm",
+      "line": 5,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E022.log",
+      "name": "Validate governed-memory contract branches",
+      "output_bytes": 121,
+      "output_sha256": "baaf234d6e1634b6a6f9429d7acf4375be15b4b5fbd1053b7e51c63a9f10fb71",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "."
+    },
+    {
+      "command_sha256": "0bf44838f7dadbe94074266c2da57025b54bef470d25e66609806414b1ff3121",
+      "duration_seconds": 1.92,
+      "execution_id": "E023",
+      "exit": 0,
+      "file": "ocor-poc-ci.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "evidence",
+      "line": 5,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E023.log",
+      "name": "Reject missing, skipped or non-content-addressed evidence",
+      "output_bytes": 3252,
+      "output_sha256": "2824eb926142e9c1ee9fce31f26a5b607d2a3b7661f70fe448d295e526494e2b",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "."
+    },
+    {
+      "command_sha256": "5d75b86e95427f27c0301180bd0ffffed1162f1e36e881be2c50d4a831ef7400",
+      "duration_seconds": 1.017,
+      "execution_id": "E024",
+      "exit": 0,
+      "file": "ocor-rccad.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "rccad-methodology",
+      "line": 16,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E024.log",
+      "name": "Validate RCCAD manifest, state, evidence and fitness functions",
+      "output_bytes": 630,
+      "output_sha256": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "."
+    },
+    {
+      "command_sha256": "4072f8ae8527bd2e2d1a6905f1d70c132fbcdc5a40fe27fbde8fb7f916d178bf",
+      "duration_seconds": 0.165,
+      "execution_id": "E025",
+      "exit": 0,
+      "file": "ocor-rccad.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "rccad-methodology",
+      "line": 19,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E025.log",
+      "name": "Validate authoritative execution runner",
+      "output_bytes": 181,
+      "output_sha256": "5c1c9a18beaf6cae2dc7e57ce072e69f0fae9d4a487ff6773b137ffe575d8441",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "."
+    },
+    {
+      "command_sha256": "527f167d85381d488f1740128864de36671338ca43215b7096c391e32d561349",
+      "duration_seconds": 2.071,
+      "execution_id": "E026",
+      "exit": 0,
+      "file": "ocor-supply-chain.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "supply-chain",
+      "line": 3,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E026.log",
+      "name": "Run pinned in-repository scanners",
+      "output_bytes": 904,
+      "output_sha256": "8de31aecc5be33dca62ae794d61cb575cf47a8120f3620974f46b389bc1434b3",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "."
+    },
+    {
+      "command_sha256": "d81f138f06827803ddccdac5bd321f8c98176231ae0318130a6d7e76cc26982a",
+      "duration_seconds": 0.165,
+      "execution_id": "E027",
+      "exit": 0,
+      "file": "ocor-tooling-bootstrap.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "type-and-lint-gate",
+      "line": 7,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E027.log",
+      "name": "mypy --strict (DEC-212 Phase 2.1: ocor-runtime/src and scripts)",
+      "output_bytes": 60,
+      "output_sha256": "e4a50b8a87e9aa8ad307f9a309d6b87af5ff26438a4d86d477fc19157d519903",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "."
+    },
+    {
+      "command_sha256": "a0e3ed3d50f590907493cef09ea66c5b2e93004d9486d41e3d1f4e3531ebcc93",
+      "duration_seconds": 0.016,
+      "execution_id": "E028",
+      "exit": 0,
+      "file": "ocor-tooling-bootstrap.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "type-and-lint-gate",
+      "line": 8,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E028.log",
+      "name": "ruff check, repository-wide (DEC-212 Phase 2.1)",
+      "output_bytes": 19,
+      "output_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "."
+    },
+    {
+      "command_sha256": "0b1187e0c6d81e01443b2ea73813a09972b1fd34dd0d1c6b1c211bddf8f052ba",
+      "duration_seconds": 0.214,
+      "execution_id": "E029",
+      "exit": 0,
+      "file": "ocor-tooling-bootstrap.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "tooling-policy",
+      "line": 8,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E029.log",
+      "name": "Validate manifests and Compose rendering",
+      "output_bytes": 1366,
+      "output_sha256": "3f4c2a8ae68c38aec5f25ad0ee6389a665c10f4d7e87a2e5a9c1a50826ea4845",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "."
+    },
+    {
+      "command_sha256": "e6080b4d27355c84dba682e3187d4d4ae6186d879c1b2b3ac9b5acfb26e7437f",
+      "duration_seconds": 1.368,
+      "execution_id": "E030",
+      "exit": 0,
+      "file": "ocor-tooling-bootstrap.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "tooling-policy",
+      "line": 11,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E030.log",
+      "name": "Validate evidence input drift against HEAD (R3)",
+      "output_bytes": 5441,
+      "output_sha256": "1e7d3a6aadb9acf8527392b1e1c4eecde3b62f7c150efa849027b30ead0d1a1c",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "."
+    },
+    {
+      "command_sha256": "e840dd5473c5528fb15e427e519af9efcfc641e8046a9ac9a117308212c2a9a6",
+      "duration_seconds": 0.566,
+      "execution_id": "E031",
+      "exit": 0,
+      "file": "ocor-validation-closure.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "validation-closure",
+      "line": 15,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E031.log",
+      "name": "Run complete post-remediation document harness",
+      "output_bytes": 15272,
+      "output_sha256": "abf173105c169b364e331941cc67d8cc0d536d0f3be6929c6263c0723a9d4866",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "."
+    },
+    {
+      "command_sha256": "f0d62b94e0035050c67d126bc62f69ff845b351a70ebb804c12291731f38a470",
+      "duration_seconds": 0.264,
+      "execution_id": "E032",
+      "exit": 0,
+      "file": "ocor-validation-closure.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "validation-closure",
+      "line": 16,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E032.log",
+      "name": "Run governed OpenAPI 3.1 validation",
+      "output_bytes": 252,
+      "output_sha256": "ea6c5eca432eef64c81bf3a2c7f6df5e41347fd50f65dba5f93a6924806d5d85",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "."
+    },
+    {
+      "command_sha256": "915dd661c99b20a2a25d3c1a50daaa78e54bec83464825b870a5aaaeaeac2faf",
+      "duration_seconds": 0.566,
+      "execution_id": "E033",
+      "exit": 0,
+      "file": "ocor-validation-closure.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "validation-closure",
+      "line": 21,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E033.log",
+      "name": "Verify DEC-208 authoritative promotion",
+      "output_bytes": 609,
+      "output_sha256": "2cde1c9e0de57103c4bf81e0b1c3a76a88b6a2773c994c4e9e4a4782fde0865a",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "."
+    },
+    {
+      "command_sha256": "52332352fca46edb7493ce91459b6feb7b5992ed3891c22637270be083365511",
+      "duration_seconds": 0.114,
+      "execution_id": "E034",
+      "exit": 0,
+      "file": "ocor-delivery-activation.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "delivery-activation",
+      "line": 16,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E034.log",
+      "name": "Validate language policy (DEC-212)",
+      "output_bytes": 996,
+      "output_sha256": "b1c3a9eb2409fc799e809bf75756116fd96e438ae122ec031908add8ca881d7d",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "."
+    },
+    {
+      "command_sha256": "80f9ae1e635ea0f1d2341db689a91c743ebaa170ebd1c3090cf47bce4f7b8f23",
+      "duration_seconds": 0.314,
+      "execution_id": "E035",
+      "exit": 0,
+      "file": "ocor-delivery-activation.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "delivery-activation",
+      "line": 18,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E035.log",
+      "name": "Test repository protection and runner controls",
+      "output_bytes": 99,
+      "output_sha256": "54e2a5130fbfab151f7c95e66a7e30d3f78a35a698f2ca1d5801a534a13f2115",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "."
+    },
+    {
+      "command_sha256": "2e85b6d11fc0f53b4a8e55964cd074113b8ff813660a0db59bf0fb4ab07f793e",
+      "duration_seconds": 0.365,
+      "execution_id": "E036",
+      "exit": 0,
+      "file": "ocor-poc-ci.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "contract",
+      "line": 5,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E036.log",
+      "name": "Execute contract and schema tests",
+      "output_bytes": 98,
+      "output_sha256": "1bfeb2f8fd5829af6bb4d4ff93b5edcf85498fa9038edc950bee145590f2273a",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "."
+    },
+    {
+      "command_sha256": "7ddfedc7f0666a4bb57d920b37e0f9b4a586e431c97681ee37b78fdb01268e1c",
+      "duration_seconds": 0.215,
+      "execution_id": "E037",
+      "exit": 0,
+      "file": "ocor-poc-ci.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "unit",
+      "line": 5,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E037.log",
+      "name": "Execute runtime unit tests",
+      "output_bytes": 99,
+      "output_sha256": "9dd34e2b7c4c08100f3ec70aa54093f46ee98666cb6cd7968bd3376f82912d41",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "."
+    },
+    {
+      "command_sha256": "8c7e22e28133e03533c10f44929bda2c3a122e97a054ee37b3ea8df40c025216",
+      "duration_seconds": 0.215,
+      "execution_id": "E038",
+      "exit": 0,
+      "file": "ocor-poc-ci.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "backend",
+      "line": 5,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E038.log",
+      "name": "Execute backend compatibility tests",
+      "output_bytes": 99,
+      "output_sha256": "67878abb68abfb009f742dfcc4061b2aa1cf167553c75b8dba5e91d392cd75b0",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "."
+    },
+    {
+      "command_sha256": "7f3224804c52ec2874e20b708243f2794d131f0e5854172106a2fb1cdb640dc4",
+      "duration_seconds": 3.173,
+      "execution_id": "E039",
+      "exit": 0,
+      "file": "ocor-rccad.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "rccad-methodology",
+      "line": 17,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E039.log",
+      "name": "Run RCCAD positive and negative acceptance tests",
+      "output_bytes": 2468,
+      "output_sha256": "1b4ddb0ab25389c3ce0fcc92458254bfadd703e9d50e1ef1396e7ee2431ce079",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "."
+    },
+    {
+      "duration_seconds": 0.114,
+      "execution_id": "E034",
+      "exit": 0,
+      "file": "ocor-rccad.yml",
+      "job": "rccad-methodology",
+      "line": 18,
+      "name": "Validate language policy (DEC-212)",
+      "output_sha256": "b1c3a9eb2409fc799e809bf75756116fd96e438ae122ec031908add8ca881d7d",
+      "status": "EXECUTED_SAME_COMMAND"
+    },
+    {
+      "command_sha256": "b058971056ac7060339d15d521fe823726e97af1a9926fcd8d67e8660780a4c8",
+      "duration_seconds": 2.722,
+      "execution_id": "E040",
+      "exit": 0,
+      "file": "ocor-rccad.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "rccad-methodology",
+      "line": 20,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E040.log",
+      "name": "Execute dynamic architecture fitness portfolio",
+      "output_bytes": 340,
+      "output_sha256": "9595fab53f8c84e049ad326e8481487249473d5d93b2f8702290cade5f034ede",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "."
+    },
+    {
+      "command_sha256": "4b73ddcc92cfcfeb2fff3bb1baa5731251568cd4e0d62dfdf7d62c191bea26a0",
+      "duration_seconds": 0.365,
+      "execution_id": "E041",
+      "exit": 0,
+      "file": "ocor-tooling-bootstrap.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "tooling-policy",
+      "line": 7,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E041.log",
+      "name": "Run positive and negative tooling acceptance",
+      "output_bytes": 3138,
+      "output_sha256": "3ad604e02c7b8b6986ac8a253f348f9370b5c5aef8b3f4c65deae375b207add7",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "."
+    },
+    {
+      "command_sha256": "6742a9b5d7d8b3c3f61223a03eaace9d167090ffefce25c7ad302a54a4c5d980",
+      "duration_seconds": 2.421,
+      "execution_id": "E042",
+      "exit": 0,
+      "file": "ocor-tooling-bootstrap.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "type-and-lint-gate",
+      "line": 10,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E042.log",
+      "name": "Contract generator reference-resolution remediation (OCOR-DEV-REM-0010)",
+      "output_bytes": 99,
+      "output_sha256": "ccd866b358df50333f9b25aaa132091bf53f35991553c6192cf8244b643a55b1",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "."
+    },
+    {
+      "duration_seconds": 0.114,
+      "execution_id": "E034",
+      "exit": 0,
+      "file": "ocor-tooling-bootstrap.yml",
+      "job": "tooling-policy",
+      "line": 10,
+      "name": "Validate language policy (DEC-212)",
+      "output_sha256": "b1c3a9eb2409fc799e809bf75756116fd96e438ae122ec031908add8ca881d7d",
+      "status": "EXECUTED_SAME_COMMAND"
+    },
+    {
+      "command_sha256": "dd22b7c788bd36d8e92f6c9b6dc4c2db73146ae60e1b350300b60797c86310d9",
+      "duration_seconds": 0.565,
+      "execution_id": "E043",
+      "exit": 0,
+      "file": "ocor-tooling-bootstrap.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "type-and-lint-gate",
+      "line": 11,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E043.log",
+      "name": "NFR-022 cross-SDK conformance (DEC-212 Phase 2.3)",
+      "output_bytes": 98,
+      "output_sha256": "cd9f00546c34cfb5721e29ec23a1ed6cb673c65a1f499cca23fbf0be701ed940",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "."
+    },
+    {
+      "command_sha256": "6e4abbd98ef1b12f33d6ba6357868c2dbfec57f37fc3746255939f885a536177",
+      "duration_seconds": 0.214,
+      "execution_id": "E044",
+      "exit": 0,
+      "file": "ocor-tooling-bootstrap.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "type-and-lint-gate",
+      "line": 12,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E044.log",
+      "name": "Backlog generator reality-parity regression (DEC-212 Phase 2.4)",
+      "output_bytes": 98,
+      "output_sha256": "91e7809b3e27d7be1de9408076076bc6e6dd5b4dae4cd48d190cef0d8ffa906b",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "."
+    },
+    {
+      "command_sha256": "21ab359af8837ec21809d9e5038747555b819fb991a5348dcc25e33a4c609694",
+      "duration_seconds": 2.872,
+      "execution_id": "E045",
+      "exit": 0,
+      "file": "ocor-tooling-bootstrap.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "type-and-lint-gate",
+      "line": 13,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E045.log",
+      "name": "Runtime evidence validator fail-closed gate (OCOR-DEV-REM-0016)",
+      "output_bytes": 138,
+      "output_sha256": "eeedd4d09eaa3c350a6b1010c7e6349656bd1afe2278f4029e532fa68829cfca",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "."
+    },
+    {
+      "command_sha256": "5fdc3afe69d959ae43f582e6a55c5376b218c161cbfe39a8c9a0934c2e8cb86e",
+      "duration_seconds": 0.315,
+      "execution_id": "E046",
+      "exit": 0,
+      "file": "ocor-tooling-bootstrap.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "type-and-lint-gate",
+      "line": 14,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E046.log",
+      "name": "Evidence input drift validator fail-closed gate (R3)",
+      "output_bytes": 98,
+      "output_sha256": "31aea369e724e06e40899f30e41b4d08322eb801791b7267f074241d775f0735",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "."
+    },
+    {
+      "command_sha256": "486f324377c3d2a113980f8ca76e697ce1b66c6bfb53505b2002111d2a5e454b",
+      "duration_seconds": 0.817,
+      "execution_id": "E047",
+      "exit": 0,
+      "file": "ocor-tooling-bootstrap.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "type-and-lint-gate",
+      "line": 15,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E047.log",
+      "name": "Phase 3 language-migration benchmark harness guards (DEC-212 Phase 3)",
+      "output_bytes": 99,
+      "output_sha256": "01813e3659933a4d9859596013bfe25ad7e7af6a7c2d6d41299f9815138e9db8",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "."
+    },
+    {
+      "command_sha256": "573cbe8da97216eb72ced3952bb76785e181b1fb3b8c83f28c399c67e7a2b235",
+      "duration_seconds": 50.039,
+      "execution_id": "E048",
+      "exit": 0,
+      "file": "ocor-validation-closure.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "validation-closure",
+      "line": 19,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E048.log",
+      "name": "Execute conditional report guards and campaign supervisor tests",
+      "output_bytes": 89569,
+      "output_sha256": "5653a5523e8a4fca475a58b5706ed70fd0a659545da89ae61fb612b4350f8a3b",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "."
+    },
+    {
+      "command_sha256": "dde0c9354caad7945671462e73ec4d67380e57eb79a222a5730f857a38b5b729",
+      "duration_seconds": 394.052,
+      "execution_id": "E049",
+      "exit": 0,
+      "file": "ocor-delivery-activation.yml",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "delivery-activation",
+      "line": 31,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E049.log",
+      "name": "Run state-only local gates and non-stack tests",
+      "output_bytes": 34181,
+      "output_sha256": "89d2f93aac86e397a078274a3ec07025fe8f9c4642fa39f7147a85f0e8421ba1",
+      "status": "EXECUTED",
+      "tool_notes": {
+        "node_bin": "/home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+        "python": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem0066-fast-path/ocor-runtime/.venv/bin/python",
+        "ruff_tool_bin": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/uv-bin",
+        "uv": "/home/luca/.ocor-codex/c5resume/toolchain/bin/uv"
+      },
+      "tree_after": "",
+      "working_directory": "."
+    },
+    {
+      "duration_seconds": 394.052,
+      "execution_id": "E049",
+      "exit": 0,
+      "file": "ocor-rccad.yml",
+      "job": "rccad-methodology",
+      "line": 32,
+      "name": "Run state-only local gates and non-stack tests",
+      "output_sha256": "89d2f93aac86e397a078274a3ec07025fe8f9c4642fa39f7147a85f0e8421ba1",
+      "status": "EXECUTED_SAME_COMMAND"
+    },
+    {
+      "duration_seconds": 394.052,
+      "execution_id": "E049",
+      "exit": 0,
+      "file": "ocor-validation-closure.yml",
+      "job": "validation-closure",
+      "line": 30,
+      "name": "Run state-only local gates and non-stack tests",
+      "output_sha256": "89d2f93aac86e397a078274a3ec07025fe8f9c4642fa39f7147a85f0e8421ba1",
+      "status": "EXECUTED_SAME_COMMAND"
+    },
+    {
+      "command_sha256": "c07f57038d1d37b8600b9c6d4e713917936bf1e3a843a10847c230830b7cd343",
+      "duration_seconds": 0.064,
+      "execution_id": "E050",
+      "exit": 0,
+      "file": "D.4",
+      "head_after": "6f04dded52b144b969fa160016e9ba4b8eaa86a3",
+      "job": "local",
+      "line": 0,
+      "log": "/home/luca/.ocor-codex/rem0066/gate-6f04dded52b1/logs/E050.log",
+      "name": "classify_pull_request_ci_route.py CLI",
+      "output_bytes": 341,
+      "output_sha256": "1211088a14aa690bd7e9a8540c17082633cb214e8527895fc4a0f63dcc5b1c73",
+      "status": "EXECUTED",
+      "tree_after": "",
+      "working_directory": "."
+    }
+  ],
+  "versions": {
+    "node": "v20.20.2",
+    "npm": "10.8.2",
+    "python": "3.12.11 (main, Oct  7 2025, 15:34:39) [Clang 20.1.4 ]",
+    "ruff_path_sha": "b2576c0128fd8b2200a4b5b19eeb4c1f08f5bfdf67a178d8ed0425089ed7dcdb",
+    "uv": "uv 0.12.5 (x86_64-unknown-linux-gnu)"
+  }
+}
