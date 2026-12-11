@@ -1,6 +1,6 @@
 # OCOR-DEV-REM-0067-HELM-OPENBAO-MOUNT
 
-Status: `OPEN_PO_DECISION_REQUIRED`.
+Status: `DECIDED_BY_PO`.
 
 Implementatore di questa pubblicazione: Codex CLI, modello non esposto dal runtime, OpenAI.
 
@@ -30,3 +30,10 @@ Opzione 1. Rende sicuro l’interleaving nel punto di scrittura per entrambi i c
 ## Impatto
 
 Blocca la campagna qualificante e la verifica di `OCOR-DEV-REM-0067`. Non blocca `OCOR-DEV-REM-0063`. La campagna fallita è diagnostica, senza trasferimento di conteggi. I test, i record sigillati, gli ingressi e le etichette Fuseki della workstation non si modificano per questa decisione. Nessun nuovo DEC. `E1=0`, `E2=0`, `Verified=0`, runtime `NOT_ESTABLISHED`, PoC e Production `NO-GO`.
+
+## Disposition del 2026-12-11
+
+Adottata l'opzione 1 di `OCOR-DEV-REM-0067-HELM-OPENBAO-MOUNT (2026-12-11)`,
+decisa per conto del PO, modello `claude-opus-5-5`, effort `max`.
+La remediation separata è `OCOR-DEV-REM-0071`. La qualifica di REM-0067
+riprende dopo l'integrazione di REM-0071. Il run Helm interrotto rimane diagnostico.
