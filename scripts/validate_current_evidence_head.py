@@ -2253,16 +2253,24 @@ def select_current_evidence(
         return SelectionFinding(task_id, "no current evidence head")
     if _path_parent(head.record.path) != _path_parent(manifest_path):
         return SelectionFinding(task_id, "current head belongs to another manifest")
-    manifest_bytes = next(
-        (manifest.raw for manifest in snapshot.manifests if manifest.relative_path == manifest_path), None
-    )
-    if manifest_bytes is None:
+    manifest = next((item for item in snapshot.manifests if item.relative_path == manifest_path), None)
+    if manifest is None or manifest.raw is None:
         return SelectionFinding(task_id, "current head manifest is missing or unreadable")
     raw_path = head.record.path.removesuffix(".json") + ".log"
+    directory = _path_parent(manifest_path)
+    for role, path in (("record", head.record.path), ("raw", raw_path)):
+        # The gate treats equivalent paths as one file. Count their presented
+        # entries here so an alternative spelling cannot hide a duplicate.
+        occurrences = sum(
+            isinstance(item.path, str) and _same_path(f"{directory}/{item.path}", path)
+            for item in manifest.entries
+        )
+        if occurrences != 1:
+            return SelectionFinding(task_id, f"current head manifest {role} entry mismatch")
     raw_bytes = store.read(raw_path)
     if raw_bytes is None:
         return SelectionFinding(task_id, "current head raw evidence file is missing")
-    return CurrentEvidence(head, manifest_bytes, raw_path, raw_bytes, _sha256(raw_bytes))
+    return CurrentEvidence(head, manifest.raw, raw_path, raw_bytes, _sha256(raw_bytes))
 
 
 def _retag(record: Rec, task_id: str) -> Rec:
