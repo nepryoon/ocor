@@ -889,15 +889,66 @@ configs:
                   with urllib.request.urlopen(req, timeout=30) as resp:
                       raw = resp.read()
               except urllib.error.HTTPError as exc:
-                  raise OSError(f"openbao {method} {path.split('/')[0]} -> {exc.code}") from None
-              return json.loads(raw) if raw else {}
+                  try:
+                      error = OSError(f"openbao {method} {path.split('/')[0]} -> {exc.code}")
+                      error.errno = exc.code
+                      raise error from None
+                  finally:
+                      exc.close()
+              if not raw:
+                  return {}
+              try:
+                  payload = strict_json(raw.decode("utf-8"))
+                  # Encoding the decoded strings rejects isolated JSON escape surrogates.
+                  json.dumps(payload, ensure_ascii=False).encode("utf-8")
+              except ValueError:
+                  raise OSError("OpenBao response is not a JSON object") from None
+              if not isinstance(payload, dict):
+                  raise OSError("OpenBao response is not a JSON object")
+              return payload
 
           def ensure_keys(self, enc: str, sign: str) -> None:
-              mounts = self.call("GET", "sys/mounts")
-              if f"{self.mount}/" not in mounts.get("data", mounts):
-                  self.call("POST", f"sys/mounts/{self.mount}", {"type": "transit"})
-              self.call("POST", f"{self.mount}/keys/{enc}", {"type": "aes256-gcm96"})
-              self.call("POST", f"{self.mount}/keys/{sign}", {"type": "ed25519"})
+              def create(path: str, kind: str) -> None:
+                  try:
+                      self.call("POST", path, {"type": kind})
+                  except OSError as exc:
+                      # Only HTTP 400 can represent a concurrent creation. The
+                      # caller must still confirm the exact resource by reading it.
+                      if exc.errno != 400:
+                          raise
+
+              def read_mounts() -> dict[str, Any]:
+                  response = self.call("GET", "sys/mounts")
+                  mounts = response.get("data", response)
+                  if not isinstance(mounts, dict) or not mounts:
+                      raise OSError("OpenBao Transit mount inventory is invalid")
+                  return mounts
+
+              mount_name = f"{self.mount}/"
+              mounts = read_mounts()
+              if mount_name not in mounts:
+                  create(f"sys/mounts/{self.mount}", "transit")
+                  mounts = read_mounts()
+              if mount_name not in mounts:
+                  raise OSError("OpenBao Transit mount is absent after creation")
+              mount = mounts[mount_name]
+              if not isinstance(mount, dict) or mount.get("type") != "transit":
+                  raise OSError("OpenBao Transit mount type mismatch")
+
+              for key, kind, capabilities in (
+                  (enc, "aes256-gcm96", ("supports_encryption", "supports_decryption")),
+                  (sign, "ed25519", ("supports_signing",)),
+              ):
+                  path = f"{self.mount}/keys/{key}"
+                  create(path, kind)
+                  metadata = self.call("GET", path).get("data")
+                  if (
+                      not isinstance(metadata, dict)
+                      or metadata.get("name") != key
+                      or metadata.get("type") != kind
+                      or any(metadata.get(capability) is not True for capability in capabilities)
+                  ):
+                      raise OSError("OpenBao Transit key metadata mismatch")
 
           def encrypt(self, key: str, data: bytes) -> list[str]:
               chunks = [data[i:i + 1048576] for i in range(0, len(data), 1048576)] or [b""]
