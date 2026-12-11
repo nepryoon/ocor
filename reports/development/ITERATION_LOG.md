@@ -17900,3 +17900,53 @@ conformità. I cinque task residui hanno dipendenze aperte. I task post-PoC
 restano `PLANNED_NOT_ACTIVE`; REM-0065 segue `CONFINE-G6 (2026-11-20)`.
 La pubblicazione di `CI-CAMPAIGN-MEASURED-WEIGHTS` attende la registrazione
 del sigillo di REM-0063 su `origin/main`. Claim invariati.
+
+
+## 2026-12-11T17:19:07Z — REM-0063, verifica della CI dello state sync bloccato
+
+Codex (OpenAI), implementatore di riserva. Base `2891ebb85308176693986e6c391bc816a0b1d6d8`. Checkpoint
+versionato `da98c867f9bfaeb0789c257f56994ce39121d90e`, branch
+`governed/state-sync-rem0063-seal-20261211`, worktree
+`.ocor/worktrees/state-sync-rem0063-seal-20261211`.
+
+PR #722 integrata, 13 check obbligatori verdi sul commit di sigillo.
+PR #959 in bozza, 10 check obbligatori verdi su 13 al checkpoint pubblicato.
+Falliti `delivery-activation`, `rccad-methodology` e `validation-closure`
+nei run 48809180766, 48809180739 e 48809180651. In `validation-closure`,
+il test della catena dei manifest fallisce per 0005, 0050 e 0082, come nella
+sonda già registrata su `origin/main`. Log dei check di #959 SHA-256
+`c63831c31f594d42fb6096e29c8be0f879818cb46b9e828180452ffcd0da178b`. Nessun nuovo tentativo di CI.
+
+Checksum 8/8, verifica normativa 14 PASS con Python 3.12.11, testa corrente
+PASS, deriva PASS con 75 task e 730 ingressi. Al checkpoint REM-0071
+`118dacbad549dc581d1a2e687f1d241a6f1b551d` ricontrollati 137 ingressi e quattro
+artefatti della regressione 0049, SHA-256 del resoconto
+`966a0ff551324d70022fc72427748714936b27df93b5c84266b6127c60479c55`. Restano validi i risultati già registrati
+per lo stesso albero. Campagna completa e verifica indipendente
+`NOT_EXECUTED`.
+
+Rilettura del preambolo a `2026-12-11T17:19:07Z`: nessuna disposition per
+`OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION` e
+`OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION`. Il controllo
+`DR-STATUS-CLOSURE-SYNC (2026-11-09)` ha confrontato in Python
+197 voci, zero task completati in voci non aperte. I due
+riferimenti coincidono per intestazione, percorso, ramo remoto, commit e
+SHA-256 del file. Confermata l’integrazione di REM-0066 e conservata la
+disposition di REM-0061 nel checkpoint di stato.
+
+REM-0071 eredita il blocco del gate del manifest e REM-0067 attende
+l’integrazione di REM-0071. Il codice di REM-0070 attende l’approvazione
+del suo contratto. Le campagne del backlog restano soggette a PERCORSO-G6
+e al programma di conformità. I 74 task post-PoC sono `PLANNED_NOT_ACTIVE`
+e il piano separato è già integrato. La richiesta
+`CI-CAMPAIGN-MEASURED-WEIGHTS` attende che lo stato su `origin/main`
+registri il merge del sigillo. Claim invariati.
+
+Prossima azione. Alla prima disposition, applicare soltanto l’opzione
+adottata nel relativo change set. Integrare lo state sync di #959 dopo
+il ripristino del gate rapido. Riprendere REM-0071 dal checkpoint registrato
+senza ripetere la regressione 0049 finché gli ingressi coincidono.
+
+Sul checkpoint locale aggiornato, scope e lingua PASS, RCCAD
+`PASS_LOCAL_PRECHECK`. Il commit resta locale finché il gate rapido
+obbligatorio è rosso. La bozza #959 conserva il checkpoint pubblicato.
