@@ -40414,6 +40414,44 @@
     "OCOR-DEV-0083",
     "OCOR-DEV-0084"
   ],
+  "continuity_20261211_final_recheck": {
+    "base_sha": "2891ebb85308176693986e6c391bc816a0b1d6d8",
+    "checked_at": "2026-12-11T15:03:06Z",
+    "checkpoint_parent": "00729da72c98ec344a6177abc2be1cae2d1e0b3d",
+    "full_campaign": "NOT_EXECUTED",
+    "implementer": {
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "model": "NOT_EXPOSED_BY_RUNTIME",
+      "process": "Codex CLI 0.170.0",
+      "provider": "OpenAI",
+      "role": "implementatore di riserva"
+    },
+    "log_sha256": {
+      "checksums.log": "0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34",
+      "current-head.log": "32e210f53f975f9611cd6753690ed6bf0adc8d23ed6fba1bd44b0aec6415bef7",
+      "drift.log": "f0541edc8c83d910c7103900da6b11db811444bdf4001d3e7f3e2587976ddbb2",
+      "harness-pinned.log": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413",
+      "manifest.log": "f6fd72e70c170b1b980ed63c3bb7ab835c9c36c9e57f435082d26d05e749bd74",
+      "ready-set.json": "487fedaec81edca8902a1ddf49c848c44452e4e01e3e535766aaed53e8f4fc14"
+    },
+    "manifest_test": {
+      "command": "ocor-runtime/.venv/bin/python3 -m pytest -q -p no:cacheprovider reports/tests/test_evidence_manifest_regression_class.py::test_repository_walk_reaches_the_latest_non_regression_record",
+      "exit_code": 1,
+      "failed": 3,
+      "passed": 1,
+      "status": "FAIL"
+    },
+    "open_decision_requests": [
+      "OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION",
+      "OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION"
+    ],
+    "preamble_recheck": {
+      "checked_at": "2026-12-11T15:02:19+00:00",
+      "disposition_headings": [],
+      "sha256": "8937fac6d22a8d8c46f1282b32d7b395f03830beec2b375aba627f1be7699ace"
+    },
+    "result": "TERMINAL_BLOCKED_CONFIRMED"
+  },
   "current_candidate_ci": {
     "head_sha": "9e6a124a58d0a43af3470e120d8c3e205411c8f4",
     "merge_commit": "2891ebb85308176693986e6c391bc816a0b1d6d8",
@@ -132915,7 +132953,7 @@
       "section_sought": "REM-0063-CYCLE12-VISIT-KEY"
     }
   },
-  "updated_at": "2026-12-11T14:56:45Z",
+  "updated_at": "2026-12-11T15:03:06Z",
   "verification_queue": [
     {
       "head_sha": "6abdaf37bd5a87fffdaf14652782cf813e7c93ad",

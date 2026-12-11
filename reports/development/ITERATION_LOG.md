@@ -17864,3 +17864,39 @@ REM-0070 attende la sua decisione. REM-0071 attende il gate storico e REM-0067 l
 Prossima azione. Rileggere le disposition di OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION e OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION. Applicare soltanto l’opzione adottata della prima richiesta, ripristinare il gate rapido e integrare lo state sync. Pubblicare CI-CAMPAIGN-MEASURED-WEIGHTS solo quando la registrazione del sigillo REM-0063 è su origin/main. Riprendere REM-0070 dal contratto approvato dopo la sua disposition. Per REM-0071, dopo il ripristino del gate, ricontrollare gli ingressi sul merge e rieseguire PRE-CAMPAIGN-GATE prima della revisione preventiva.
 
 Controlli sul checkpoint di stato: scope, piano, RCCAD e lingua PASS. Il primo controllo RCCAD ha rilevato il ramo di handoff disallineato, corretto prima del commit. Il percorso rapido conserva i tre FAIL riprodotti su main. Nessuna nuova CI e nessuna campagna.
+
+
+## 2026-12-11T15:03:06Z — REM-0063, conferma del blocco dello state sync
+
+Codex CLI 0.170.0 (OpenAI), implementatore di riserva, modello ed effort non
+esposti. Base `2891ebb85308176693986e6c391bc816a0b1d6d8`, checkpoint precedente
+`00729da72c98ec344a6177abc2be1cae2d1e0b3d` sul branch di stato
+`governed/state-sync-rem0063-seal-20261211`. La PR #722 è integrata. I tredici
+check obbligatori sono verdi sul sigillo `9e6a124a58d0a43af3470e120d8c3e205411c8f4`.
+I due merge di REM-0066 sono antenati di `origin/main` e le correzioni di stato
+di REM-0066 e REM-0061 sono già presenti nel checkpoint.
+
+Sul commit di base i checksum sono 8/8, il harness documentale dà 14 PASS con
+Python 3.12.11, il gate strutturale passa e il drift passa con 75 task e 730
+ingressi. La sonda isolata del manifest restituisce 3 FAIL e 1 PASS, con
+SHA-256 `f6fd72e70c170b1b980ed63c3bb7ab835c9c36c9e57f435082d26d05e749bd74`. Falliscono 0005, 0050 e 0082.
+Campagna, nuova revisione e verifica indipendente `NOT_EXECUTED`.
+
+Riletto il preambolo a `2026-12-11T15:02:19+00:00`. Le richieste
+`OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION` e
+`OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION` sono ancora senza disposition.
+Controllate le quattro chiavi di entrambe con `git cat-file -e`,
+`git merge-base --is-ancestor` e SHA-256 dei file a commit. Per
+`DR-STATUS-CLOSURE-SYNC (2026-11-09)` il confronto Python ha letto 197 blocker:
+zero task completati in voci non aperte. SHA-256 del resoconto
+`487fedaec81edca8902a1ddf49c848c44452e4e01e3e535766aaed53e8f4fc14`.
+
+REM-0070 attende la decisione sul contratto. REM-0071 conserva il checkpoint
+`118dacbad549dc581d1a2e687f1d241a6f1b551d` e la regressione 0049 verde, in
+attesa del gate rapido ripristinato. REM-0067 attende l’integrazione di REM-0071.
+PERCORSO-G6 richiede l’integrazione di REM-0070. I quattro task pronti per sole
+dipendenze del backlog (0060 e 0062–0064) sono bloccati dal programma di
+conformità. I cinque task residui hanno dipendenze aperte. I task post-PoC
+restano `PLANNED_NOT_ACTIVE`; REM-0065 segue `CONFINE-G6 (2026-11-20)`.
+La pubblicazione di `CI-CAMPAIGN-MEASURED-WEIGHTS` attende la registrazione
+del sigillo di REM-0063 su `origin/main`. Claim invariati.
