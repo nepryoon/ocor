@@ -57,8 +57,37 @@
   },
   "independent_verification": {
     "assignment": "VERIFIER-CLAUDE-REM0063 (2026-11-16)",
+    "base_sha": "d9bfb35367e66006038dcf64855948a514cfac7a",
+    "branch": "governed/ocor-dev-rem-0063-cycle10-campaign",
+    "candidate_json_sha256": "885bb56641778db6aaa00ec2cfde418f33eb72f305d3b1ae37d01b6daac1622c",
+    "head_sha": "70bfab8d890d4ecee299bf69f831908793d62839",
     "independence_limits": "The assigned preventive reviewer and verifier are Anthropic models with different model identities under the Product Owner assignment. Anthropic did not implement the unit.",
-    "status": "PENDING_EXTERNAL_LOOP"
+    "repair_cycle": 13,
+    "request_id": "OCOR-DEV-REM-0063-70bfab8d890d-13",
+    "review_type": "REMEDIATION",
+    "scope": "OCOR-DEV-0031 A1 regression only: five passing real-backend cases and matching measured inputs.",
+    "seal_implementer": {
+      "agent": "Codex",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "model": "NOT_EXPOSED_BY_RUNTIME",
+      "provider": "OpenAI",
+      "role": "Reserve implementer, integration iteration 37"
+    },
+    "status": "GO_FOR_EVIDENCE_SEAL",
+    "verdict_created_at": "2026-12-11T11:40:00Z",
+    "verdict_file_sha256": "42de7525b510ea80d64fdb983afd4d732e70da28eacb23ec77d6f9d39ed85d60",
+    "verdict_head_sha": "70bfab8d890d4ecee299bf69f831908793d62839",
+    "verdict_request_id": "OCOR-DEV-REM-0063-70bfab8d890d-13",
+    "verdict_status": "GO_FOR_EVIDENCE_SEAL",
+    "verifier": {
+      "agent": "Claude Code",
+      "assigned_effort": "max",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "independence_limits": "The Product Owner assigned Claude Opus 5.5 for verification and Claude Fable 5.2 for preventive review. Their provider is Anthropic. The preventive review was skipped by the loop. Anthropic did not implement this unit. The loop header recorded high while the assignment prescribed max; actual effort was unavailable.",
+      "model": "claude-opus-5-5",
+      "process": "Independent loop invocation in a clean context on the exact candidate HEAD",
+      "provider": "Anthropic"
+    }
   },
   "input_measurement": {
     "bootstrap": "scripts/bootstrap_ci_environment.py --execute --timeout 600 from a clean shell, exporting the two versioned CI service variables for pytest.",
@@ -369,7 +398,7 @@
     "verifier_started_by_implementer": false
   },
   "schema_version": "1.0",
-  "status": "CANDIDATE_AWAITING_INDEPENDENT_VERIFICATION",
+  "status": "SEALED",
   "supersedes": "OCOR-DEV-0031-requalified-rem0060-df57e2bc9a4f",
   "supersession_scope": "Regression only under OCOR-DEV-REM-0063-0031-INPUT-DRIFT (2026-12-11), option 1, and OCOR-DEV-REM-0063-0031-EVIDENCE-DEPOSIT (2026-12-11), option 1.",
   "task_id": "OCOR-DEV-0031",
