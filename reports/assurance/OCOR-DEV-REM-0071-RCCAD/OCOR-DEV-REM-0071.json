@@ -14,7 +14,8 @@
     "Verified": 0,
     "runtime_conformance": "NOT_ESTABLISHED"
   },
-  "commit": "8cf2190942030910c4179fd81bb6a653296d0143",
+  "commit": "10445339422eaf3ce5a3de5267bea963c1b8aa8d",
+  "commit_role": "Execution commit of the OpenBao HTTP GREEN and the measured 0049 regression.",
   "created_at": "2026-12-11T14:39:39Z",
   "current_evidence_inventory": {
     "heads_scanned": 87,
@@ -167,68 +168,7 @@
       "test_suite_duration_seconds_diagnostic": 2741.708
     }
   ],
-  "http_transport_self_check": {
-    "boundary": "deploy/helm/ocor-poc/compose.profiles.yaml::Transit.call",
-    "criterion": "Request and decode failures from the OpenBao boundary must be typed, with no response body or authentication header in the error.",
-    "evidence_note": "The local logs are checkpoint artefacts. Deposit normalised text with regenerated evidence before candidate verification.",
-    "green": {
-      "command": "timeout --kill-after=20 300 ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider --tb=short reports/tests/test_rem0071_openbao_transit_initialization.py",
-      "commit": "10445339422eaf3ce5a3de5267bea963c1b8aa8d",
-      "exit_code": 0,
-      "failed": 0,
-      "local_log": "~/.ocor-codex/rem-0071/reserve-http-cC0d3u/green.log",
-      "passed": 22,
-      "sha256": "95e0a41d4919ffd0eda8c04785ea005b2bcc1afceeeb8674f544de24d2a83fa4",
-      "skipped": 0
-    },
-    "implementer": {
-      "agent": "Codex CLI",
-      "effort": "NOT_EXPOSED_BY_RUNTIME",
-      "model": "NOT_EXPOSED_BY_RUNTIME",
-      "provider": "OpenAI"
-    },
-    "path_inventory": [
-      "urllib request status-line/header parsing",
-      "HTTP response body read and release"
-    ],
-    "red": {
-      "command": "ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider --tb=short reports/tests/test_rem0071_openbao_transit_initialization.py::test_invalid_openbao_http_response_reports_typed_error reports/tests/test_rem0071_openbao_transit_initialization.py::test_truncated_openbao_http_response_reports_typed_error_and_closes_response",
-      "commit": "090435fccf68b3c7dde5c317a94f9f6d90ae644f",
-      "exit_code": 1,
-      "failed": 3,
-      "local_log": "~/.ocor-codex/rem-0071/reserve-http-cC0d3u/red.log",
-      "observed": [
-        "BadStatusLine",
-        "LineTooLong",
-        "IncompleteRead"
-      ],
-      "sha256": "355fc4d7d2ad90fc1af2b2912a0054d5b95df842f6e85dce3189942b62a56575"
-    },
-    "rollback": "Revert the two local HTTP commits together to return to the measured 0049 checkpoint.",
-    "scope_check": {
-      "existing_function_nodes_unchanged": 12,
-      "local_log": "~/.ocor-codex/rem-0071/reserve-http-cC0d3u/scope.log",
-      "previous_checkpoint": "118dacbad549dc581d1a2e687f1d241a6f1b551d",
-      "production_node": "Transit.call",
-      "sha256": "287459a55c7442b7f8f11f3e7888364ee52b325a4846f1215d43d26151df2e5a",
-      "status": "PASS"
-    },
-    "tests": [
-      "reports/tests/test_rem0071_openbao_transit_initialization.py::test_invalid_openbao_http_response_reports_typed_error",
-      "reports/tests/test_rem0071_openbao_transit_initialization.py::test_truncated_openbao_http_response_reports_typed_error_and_closes_response"
-    ]
-  },
-  "pending": {
-    "decision_request": "OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION",
-    "full_campaign": "NOT_EXECUTED",
-    "independent_verification": "NOT_EXECUTED",
-    "measured_0049_regression": "NOT_EXECUTED_ON_HTTP_REPAIR",
-    "preventive_review": "NOT_EXECUTED"
-  },
-  "raw_output_redactions": [
-    "Replace user-home paths with ~ in deposited logs and XML. Redact any generated fixture token in OpenBao traceback contexts."
-  ],
-  "regression": {
+  "historical_regression_before_http_repair": {
     "applies_to_current_code": false,
     "artefacts": {
       "log": {
@@ -255,6 +195,7 @@
     "collection_sha256": "922a31b4bd249ccff7a68ee5e123f88d2e3dcf131820ce6c22ba378670fa5fbf",
     "disposition": "Historical execution only. The OpenBao HTTP repair changed the recorded deployment input. Repeat the measured 0049 regression and regenerate the unsealed candidate record before qualification.",
     "duration_seconds": 2317.596,
+    "execution_commit": "f133f8d6f446bc6aecd2d2e6db0eb9479b51278f",
     "limit_seconds": 2700,
     "record": "reports/evidence/G4/OCOR-DEV-0049.requalified-rem0071.json",
     "record_sha256": "32f625d47db3a704ff68c55cf8114a325a8f0ef376c669ee79d5be1c3c6f81b5",
@@ -269,6 +210,131 @@
     "started_at": "2026-12-11T14:00:30.709991+00:00",
     "supervisor_poll_seconds": 5,
     "teardown_exit": 0
+  },
+  "http_transport_self_check": {
+    "boundary": "deploy/helm/ocor-poc/compose.profiles.yaml::Transit.call",
+    "criterion": "Request and decode failures from the OpenBao boundary must be typed, with no response body or authentication header in the error.",
+    "evidence_note": "Repository artefacts replace the local checkpoint references. Each original stdout digest is retained and the deposited text replaces user-home paths with ~.",
+    "green": {
+      "artefact": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/95e0a41d4919ffd0eda8c04785ea005b2bcc1afceeeb8674f544de24d2a83fa4.log",
+        "sha256": "95e0a41d4919ffd0eda8c04785ea005b2bcc1afceeeb8674f544de24d2a83fa4",
+        "size_bytes": 99
+      },
+      "command": "timeout --kill-after=20 300 ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider --tb=short reports/tests/test_rem0071_openbao_transit_initialization.py",
+      "commit": "10445339422eaf3ce5a3de5267bea963c1b8aa8d",
+      "exit_code": 0,
+      "failed": 0,
+      "passed": 22,
+      "sha256": "95e0a41d4919ffd0eda8c04785ea005b2bcc1afceeeb8674f544de24d2a83fa4",
+      "skipped": 0
+    },
+    "implementer": {
+      "agent": "Codex CLI",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "model": "NOT_EXPOSED_BY_RUNTIME",
+      "provider": "OpenAI"
+    },
+    "path_inventory": [
+      "urllib request status-line/header parsing",
+      "HTTP response body read and release"
+    ],
+    "red": {
+      "artefact": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/355fc4d7d2ad90fc1af2b2912a0054d5b95df842f6e85dce3189942b62a56575.log",
+        "sha256": "355fc4d7d2ad90fc1af2b2912a0054d5b95df842f6e85dce3189942b62a56575",
+        "size_bytes": 3344
+      },
+      "command": "ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider --tb=short reports/tests/test_rem0071_openbao_transit_initialization.py::test_invalid_openbao_http_response_reports_typed_error reports/tests/test_rem0071_openbao_transit_initialization.py::test_truncated_openbao_http_response_reports_typed_error_and_closes_response",
+      "commit": "090435fccf68b3c7dde5c317a94f9f6d90ae644f",
+      "exit_code": 1,
+      "failed": 3,
+      "observed": [
+        "BadStatusLine",
+        "LineTooLong",
+        "IncompleteRead"
+      ],
+      "sha256": "355fc4d7d2ad90fc1af2b2912a0054d5b95df842f6e85dce3189942b62a56575"
+    },
+    "rollback": "Revert the two local HTTP commits together to return to the measured 0049 checkpoint.",
+    "scope_check": {
+      "artefact": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/287459a55c7442b7f8f11f3e7888364ee52b325a4846f1215d43d26151df2e5a.log",
+        "sha256": "287459a55c7442b7f8f11f3e7888364ee52b325a4846f1215d43d26151df2e5a",
+        "size_bytes": 262
+      },
+      "existing_function_nodes_unchanged": 12,
+      "previous_checkpoint": "118dacbad549dc581d1a2e687f1d241a6f1b551d",
+      "production_node": "Transit.call",
+      "sha256": "287459a55c7442b7f8f11f3e7888364ee52b325a4846f1215d43d26151df2e5a",
+      "status": "PASS"
+    },
+    "tests": [
+      "reports/tests/test_rem0071_openbao_transit_initialization.py::test_invalid_openbao_http_response_reports_typed_error",
+      "reports/tests/test_rem0071_openbao_transit_initialization.py::test_truncated_openbao_http_response_reports_typed_error_and_closes_response"
+    ]
+  },
+  "pending": {
+    "decision_request": "OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION",
+    "full_campaign": "NOT_EXECUTED",
+    "independent_verification": "NOT_EXECUTED",
+    "measured_0049_regression": "PASS",
+    "preventive_review": "NOT_EXECUTED"
+  },
+  "raw_output_redactions": [
+    "Replace user-home paths with ~ in deposited logs and XML. Redact any generated fixture token in OpenBao traceback contexts."
+  ],
+  "regression": {
+    "applies_to_current_code": true,
+    "artefacts": {
+      "log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/dcdc4522db9c939c4ae0f3ca111712f18b1d94a451c3dad256677135185aa97d.log",
+        "sha256": "dcdc4522db9c939c4ae0f3ca111712f18b1d94a451c3dad256677135185aa97d",
+        "size_bytes": 513
+      },
+      "teardown": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/111f609ffa736972687122c67d04e58c4c937e11046f4672dd452a91b834558d.log",
+        "sha256": "111f609ffa736972687122c67d04e58c4c937e11046f4672dd452a91b834558d",
+        "size_bytes": 147
+      },
+      "trace": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/c25d73cd083886feaaa7682ca864bd556c357a5ae20c8c6db64841b231ee83b7.trace",
+        "sha256": "c25d73cd083886feaaa7682ca864bd556c357a5ae20c8c6db64841b231ee83b7",
+        "size_bytes": 7979
+      },
+      "xml": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/020ac87055b6f1ba9c62c2e8db270f51b226b54b94adba88829d861ba803d80f.xml",
+        "sha256": "020ac87055b6f1ba9c62c2e8db270f51b226b54b94adba88829d861ba803d80f",
+        "size_bytes": 58374
+      }
+    },
+    "collection_sha256": "922a31b4bd249ccff7a68ee5e123f88d2e3dcf131820ce6c22ba378670fa5fbf",
+    "duration_seconds": 2322.683,
+    "execution_commit": "10445339422eaf3ce5a3de5267bea963c1b8aa8d",
+    "harness_equivalence": "The traced single-module regression uses the previous supervisor with only the execution commit changed.",
+    "limit_seconds": 2700,
+    "record": "reports/evidence/G4/OCOR-DEV-0049.requalified-rem0071.json",
+    "record_sha256": "65f3c87058cfec35b640c0233ffb27fb2645ce9e5b7403e34ca7fb1dc5570686",
+    "reset_after_exit": 0,
+    "result": {
+      "failed": 0,
+      "not_executed": 0,
+      "passed": 390,
+      "skipped": 0,
+      "xfailed": 0
+    },
+    "result_artefact": {
+      "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/219e8628a3373a25af31dfe23adda0d5c920fa890cbe7215fdd80a9e9aff63e2.json",
+      "sha256": "219e8628a3373a25af31dfe23adda0d5c920fa890cbe7215fdd80a9e9aff63e2",
+      "size_bytes": 2399
+    },
+    "started_at": "2026-12-11T17:30:24.420976+00:00",
+    "status": "PASS",
+    "supervisor_poll_seconds": 5,
+    "supervisor_sha256": "7e9a7caaa7e80fb4cdbd30700f0bd217ef63d3c58437e3dcebc134ee913e36d3",
+    "teardown_exit": 0,
+    "tracked_file_count": 137,
+    "validator_result_sha256": "ca016a04467fb5cf26c99ccbc0efb85f20b8abe44e8a0ba05c5e50af46f87f68"
   },
   "roles": {
     "implementers": [
@@ -330,7 +396,7 @@
       ]
     ]
   },
-  "status": "IMPLEMENTER_HTTP_REPAIR_GREEN_REGRESSION_PENDING",
+  "status": "IMPLEMENTER_HTTP_REPAIR_REGRESSION_RECORDED",
   "task_id": "OCOR-DEV-REM-0071",
   "tdd": {
     "green": {

@@ -1,0 +1,52 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+________ test_invalid_openbao_http_response_reports_typed_error[error0] ________
+reports/tests/test_rem0071_openbao_transit_initialization.py:215: in test_invalid_openbao_http_response_reports_typed_error
+    transit.ensure_keys("enc", "sign")
+/tmp/pytest-of-luca/pytest-673/rem00710/ocor_ops_agent.py:583: in ensure_keys
+    mounts = read_mounts()
+             ^^^^^^^^^^^^^
+/tmp/pytest-of-luca/pytest-673/rem00710/ocor_ops_agent.py:576: in read_mounts
+    response = self.call("GET", "sys/mounts")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/tmp/pytest-of-luca/pytest-673/rem00710/ocor_ops_agent.py:544: in call
+    with urllib.request.urlopen(req, timeout=30) as resp:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+reports/tests/test_rem0071_openbao_transit_initialization.py:210: in reject_response
+    raise error
+E   http.client.BadStatusLine: backend response
+________ test_invalid_openbao_http_response_reports_typed_error[error1] ________
+reports/tests/test_rem0071_openbao_transit_initialization.py:215: in test_invalid_openbao_http_response_reports_typed_error
+    transit.ensure_keys("enc", "sign")
+/tmp/pytest-of-luca/pytest-673/rem00710/ocor_ops_agent.py:583: in ensure_keys
+    mounts = read_mounts()
+             ^^^^^^^^^^^^^
+/tmp/pytest-of-luca/pytest-673/rem00710/ocor_ops_agent.py:576: in read_mounts
+    response = self.call("GET", "sys/mounts")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/tmp/pytest-of-luca/pytest-673/rem00710/ocor_ops_agent.py:544: in call
+    with urllib.request.urlopen(req, timeout=30) as resp:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+reports/tests/test_rem0071_openbao_transit_initialization.py:210: in reject_response
+    raise error
+E   http.client.LineTooLong: got more than 65536 bytes when reading backend header
+_ test_truncated_openbao_http_response_reports_typed_error_and_closes_response _
+reports/tests/test_rem0071_openbao_transit_initialization.py:229: in test_truncated_openbao_http_response_reports_typed_error_and_closes_response
+    transit.ensure_keys("enc", "sign")
+/tmp/pytest-of-luca/pytest-673/rem00710/ocor_ops_agent.py:583: in ensure_keys
+    mounts = read_mounts()
+             ^^^^^^^^^^^^^
+/tmp/pytest-of-luca/pytest-673/rem00710/ocor_ops_agent.py:576: in read_mounts
+    response = self.call("GET", "sys/mounts")
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/tmp/pytest-of-luca/pytest-673/rem00710/ocor_ops_agent.py:545: in call
+    raw = resp.read()
+          ^^^^^^^^^^^
+reports/tests/test_rem0071_openbao_transit_initialization.py:223: in read
+    raise http.client.IncompleteRead(b"partial body", 1)
+E   http.client.IncompleteRead: IncompleteRead(12 bytes read, 1 more expected)
+=========================== short test summary info ============================
+FAILED reports/tests/test_rem0071_openbao_transit_initialization.py::test_invalid_openbao_http_response_reports_typed_error[error0]
+FAILED reports/tests/test_rem0071_openbao_transit_initialization.py::test_invalid_openbao_http_response_reports_typed_error[error1]
+FAILED reports/tests/test_rem0071_openbao_transit_initialization.py::test_truncated_openbao_http_response_reports_typed_error_and_closes_response
+3 failed in 0.23s

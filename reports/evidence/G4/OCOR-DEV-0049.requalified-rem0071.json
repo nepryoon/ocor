@@ -1,8 +1,8 @@
 {
   "artefacts": {
     "log": {
-      "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/832e911ad2fc3ffc57175118b63d2222b9c0ebab11e5b22da2b12a64372cddc6.log",
-      "sha256": "832e911ad2fc3ffc57175118b63d2222b9c0ebab11e5b22da2b12a64372cddc6",
+      "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/dcdc4522db9c939c4ae0f3ca111712f18b1d94a451c3dad256677135185aa97d.log",
+      "sha256": "dcdc4522db9c939c4ae0f3ca111712f18b1d94a451c3dad256677135185aa97d",
       "size_bytes": 513
     },
     "teardown": {
@@ -16,16 +16,16 @@
       "size_bytes": 7979
     },
     "xml": {
-      "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/9a1b73ad1b1dd507a73bce5a5b070ed78800f7503f04252f0e75adacbedb551c.xml",
-      "sha256": "9a1b73ad1b1dd507a73bce5a5b070ed78800f7503f04252f0e75adacbedb551c",
-      "size_bytes": 58376
+      "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/020ac87055b6f1ba9c62c2e8db270f51b226b54b94adba88829d861ba803d80f.xml",
+      "sha256": "020ac87055b6f1ba9c62c2e8db270f51b226b54b94adba88829d861ba803d80f",
+      "size_bytes": 58374
     }
   },
   "artifact_digests": {
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/020ac87055b6f1ba9c62c2e8db270f51b226b54b94adba88829d861ba803d80f.xml": "020ac87055b6f1ba9c62c2e8db270f51b226b54b94adba88829d861ba803d80f",
     "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/111f609ffa736972687122c67d04e58c4c937e11046f4672dd452a91b834558d.log": "111f609ffa736972687122c67d04e58c4c937e11046f4672dd452a91b834558d",
-    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/832e911ad2fc3ffc57175118b63d2222b9c0ebab11e5b22da2b12a64372cddc6.log": "832e911ad2fc3ffc57175118b63d2222b9c0ebab11e5b22da2b12a64372cddc6",
-    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/9a1b73ad1b1dd507a73bce5a5b070ed78800f7503f04252f0e75adacbedb551c.xml": "9a1b73ad1b1dd507a73bce5a5b070ed78800f7503f04252f0e75adacbedb551c",
-    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/c25d73cd083886feaaa7682ca864bd556c357a5ae20c8c6db64841b231ee83b7.trace": "c25d73cd083886feaaa7682ca864bd556c357a5ae20c8c6db64841b231ee83b7"
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/c25d73cd083886feaaa7682ca864bd556c357a5ae20c8c6db64841b231ee83b7.trace": "c25d73cd083886feaaa7682ca864bd556c357a5ae20c8c6db64841b231ee83b7",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/dcdc4522db9c939c4ae0f3ca111712f18b1d94a451c3dad256677135185aa97d.log": "dcdc4522db9c939c4ae0f3ca111712f18b1d94a451c3dad256677135185aa97d"
   },
   "claims": {
     "E1": 0,
@@ -38,11 +38,11 @@
   "commands": [
     {
       "command": "strace -f -y -qq -s 0 -e trace=open,openat,openat2,stat,lstat,newfstatat,statx,getdents,getdents64,execve,execveat,chdir,fchdir -o \"$TRACE\" \"$PYTHON\" -m pytest -p no:cacheprovider -q -rfEs --tb=short --junitxml=\"$JUNIT\" ocor-runtime/tests/tasks/test_ocor_dev_0049.py",
-      "duration_seconds": 2317.596,
+      "duration_seconds": 2322.683,
       "exit_code": 0,
-      "head_sha": "f133f8d6f446bc6aecd2d2e6db0eb9479b51278f",
+      "head_sha": "10445339422eaf3ce5a3de5267bea963c1b8aa8d",
       "label": "regression",
-      "raw_sha256": "832e911ad2fc3ffc57175118b63d2222b9c0ebab11e5b22da2b12a64372cddc6",
+      "raw_sha256": "dcdc4522db9c939c4ae0f3ca111712f18b1d94a451c3dad256677135185aa97d",
       "result": {
         "failed": 0,
         "not_executed": 0,
@@ -53,9 +53,9 @@
       "status": "PASS"
     }
   ],
-  "commit": "f133f8d6f446bc6aecd2d2e6db0eb9479b51278f",
+  "commit": "10445339422eaf3ce5a3de5267bea963c1b8aa8d",
   "commit_role": "Execution commit of the traced 0049 regression.",
-  "created_at": "2026-12-11T14:39:39Z",
+  "created_at": "2026-12-11T18:09:29Z",
   "environment": {
     "bootstrap_procedure": "scripts/bootstrap_ci_environment.py --execute --timeout 600 from a clean shell, exporting OCOR_BOOTSTRAP_ENV and OCOR_LIVE_POSTGRES_DSN for pytest.",
     "branch": "governed/ocor-dev-rem-0071-openbao-transit-initialization",
@@ -77,7 +77,7 @@
   "input_measurement": {
     "command": "strace -f -y -qq -s 0 -e trace=open,openat,openat2,stat,lstat,newfstatat,statx,getdents,getdents64,execve,execveat,chdir,fchdir -o \"$TRACE\" \"$PYTHON\" -m pytest -p no:cacheprovider -q -rfEs --tb=short --junitxml=\"$JUNIT\" ocor-runtime/tests/tasks/test_ocor_dev_0049.py",
     "decision": "EVIDENCE-INPUTS-AND-RETENTION (2026-12-02), A1",
-    "execution_commit": "f133f8d6f446bc6aecd2d2e6db0eb9479b51278f",
+    "execution_commit": "10445339422eaf3ce5a3de5267bea963c1b8aa8d",
     "exit_code": 0,
     "operation_counts": {
       "EXEC": 0,
@@ -96,7 +96,7 @@
   },
   "inputs": {
     "deploy/helm/ocor-poc/Chart.yaml": "b6731d8de4effda2421dec13e73acc9f3207af1e95a140f5ef363879f3dd8e8b",
-    "deploy/helm/ocor-poc/compose.profiles.yaml": "e39e2d7654bfaaa49a710c7b4422eb9acde5d8f671db1299b894a5ea56f1c18e",
+    "deploy/helm/ocor-poc/compose.profiles.yaml": "68ee3035a6a490c5c87fb08619065cf62de6321b1cf9bd2e01030f9019fb6656",
     "deploy/helm/ocor-poc/templates/_helpers.tpl": "e9ab150755a039f6ed1bfe9b0ce282d05cc4abadc7dec023eea827e606031381",
     "deploy/helm/ocor-poc/templates/backup-cronjob.yaml": "908ed594a6e078f5ff1e7b4f9ef96b04ae158dd16858d75980565809fe2bfbe7",
     "deploy/helm/ocor-poc/templates/configmap.yaml": "c7c1a7617e45cf042489925a1d67b08788162ca99243c0d2175c4cc40a79dd2c",
@@ -245,8 +245,8 @@
   "raw_output_redactions": [
     "The versioned CI log redactor handles generated credentials. User-home paths are represented by ~ in deposited log and XML."
   ],
-  "raw_output_sha256": "832e911ad2fc3ffc57175118b63d2222b9c0ebab11e5b22da2b12a64372cddc6",
-  "record_id": "OCOR-DEV-0049-requalified-rem0071-f133f8d6f446",
+  "raw_output_sha256": "dcdc4522db9c939c4ae0f3ca111712f18b1d94a451c3dad256677135185aa97d",
+  "record_id": "OCOR-DEV-0049-requalified-rem0071-10445339422e",
   "regression_run": {
     "collection_junit_union_exact": true,
     "module": "ocor-runtime/tests/tasks/test_ocor_dev_0049.py",
