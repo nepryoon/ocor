@@ -11,6 +11,7 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import sys
+from collections import Counter
 from pathlib import Path
 
 _REPOSITORY = Path(__file__).resolve().parents[3]
@@ -100,3 +101,29 @@ def test_full_suite_rebalances_at_six_parts() -> None:
         observed[count] = max(sum(campaign.node_weight(node) for node in part) for part in parts)
     assert observed[4] > _CEILING_SECONDS
     assert observed[6] <= _CEILING_SECONDS
+
+
+def test_costly_closure_product_is_distributed_across_parts() -> None:
+    campaign = _campaign()
+    nodes = campaign.collect_nodeids(_RUNTIME, ["tests/"])
+    parts = campaign.partition(nodes, 7)
+    assert sorted(node for part in parts for node in part) == sorted(nodes)
+
+    closure_product = "::test_cycle10_generated_two_level_exact_closure["
+    closure_loads = [
+        sum(closure_product in node for node in part)
+        for part in parts
+    ]
+    assert max(closure_loads) <= 2304, closure_loads
+    groups = Counter(node.split("::", 1)[0] for node in nodes if closure_product in node)
+    assert groups == {
+        f"tests/tasks/test_ocor_dev_rem_0063_part_{number}.py": 1152
+        for number in (4, 5, 7, 8)
+    }
+
+    standalone_module = "tests/tasks/test_ocor_dev_rem_0063_part_6.py::"
+    resource_product = "::test_cycle10_two_level_resource_product_output_schema["
+    module_nodes = [node for node in nodes if node.startswith(standalone_module)]
+    assert len(module_nodes) == 9216
+    assert all(resource_product in node for node in module_nodes)
+    assert sum(resource_product in node for node in nodes) == len(module_nodes)
