@@ -178,6 +178,7 @@ ROUTE_WORKFLOWS = (
     'ocor-delivery-activation.yml',
     'ocor-validation-closure.yml',
 )
+EXPECTED_0049_PART_COUNT = 11
 PROVISION_STEP = 'Provision the full pinned disposable stack'
 CACHE_PIN = '0057852bfaa89a56745cba8c7296529d2fc39830'
 CACHE_RESTORE = 'actions/cache/restore@' + CACHE_PIN
@@ -242,7 +243,10 @@ def route_cache_guard_failures(workflows):
     if len(checkouts) != 1 or 'ref' in checkout_with or 'path' in checkout_with:
         reasons.append('0049 aggregator checkout')
     part_job = merged.get('conditional-infrastructure-0049-part', (None, None))[1] or {}
-    if part_job.get('strategy', {}).get('matrix', {}).get('part') != [1, 2, 3, 4, 5]:
+    parts = part_job.get('strategy', {}).get('matrix', {}).get('part')
+    if (not isinstance(parts, list)
+            or any(type(part) is not int for part in parts)
+            or parts != list(range(1, EXPECTED_0049_PART_COUNT + 1))):
         reasons.append('0049 parts')
     for name in ROUTE_WORKFLOWS:
         classify = workflows[name]['jobs'].get('classify-ci-route')
@@ -814,3 +818,27 @@ def test_main_check_rejects_malformed_lock(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", ["acquire_fuseki_archive.py"])
     assert archive.main() == 1
     assert "FAIL" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    ("parts", "expected"),
+    [
+        pytest.param([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], [], id="measured-matrix"),
+        pytest.param([1, 2, 3, 4, 5], ["0049 parts"], id="old-five"),
+        pytest.param([1, 2, 3, 4, 5, 6], ["0049 parts"], id="six"),
+        pytest.param([1, 2, 4, 5, 6, 7, 8, 9, 10, 11], ["0049 parts"], id="missing"),
+        pytest.param([1, 2, 4, 4, 5, 6, 7, 8, 9, 10, 11], ["0049 parts"], id="duplicate"),
+        pytest.param([1, 3, 2, 4, 5, 6, 7, 8, 9, 10, 11], ["0049 parts"], id="reordered"),
+        pytest.param([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], ["0049 parts"], id="extra"),
+        pytest.param([True, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], ["0049 parts"], id="bool"),
+        pytest.param([1, 2.0, 3, 4, 5, 6, 7, 8, 9, 10, 11], ["0049 parts"], id="float"),
+        pytest.param([1, 2, "3", 4, 5, 6, 7, 8, 9, 10, 11], ["0049 parts"], id="string"),
+        pytest.param((1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11), ["0049 parts"], id="not-list"),
+    ],
+)
+def test_cache_guard_requires_exact_measured_0049_matrix(parts, expected):
+    root = Path(__file__).resolve().parents[2]
+    workflows = load_route_workflows(root)
+    part_job = workflows["ocor-validation-closure.yml"]["jobs"]["conditional-infrastructure-0049-part"]
+    part_job["strategy"]["matrix"]["part"] = parts
+    assert route_cache_guard_failures(workflows) == expected

@@ -24,26 +24,31 @@ Normative anchors (file:line):
   saga/lease/fence/outbox/deletion; golden data, metamorphic and reproducibility tests for the
   causal logic).
 
-Most tests inspect the test suite itself or exercise isolated fixtures. Three
-NCR-TESTS-004 tests exercise the real PostgreSQL and Kafka backends.
+Most tests inspect the test suite itself or exercise isolated fixtures.
+NCR-TESTS-004 includes tests against real PostgreSQL, Kafka, TypeDB and Fuseki.
 """
 
 from __future__ import annotations
 
 import ast
 import hashlib
+import importlib
 import importlib.util
 import re
 import subprocess
 import sys
 import uuid
+from dataclasses import replace
 from functools import cache
 from pathlib import Path
 from typing import Any
 
 import pytest
+import test_ocor_dev_rem_0049 as gateway_cases
+import test_ocor_dev_rem_0052 as projection_cases
 import yaml
 
+from ocor_runtime.c2.ports import C2Error
 from ocor_runtime.kernel.canonical import canonical_bytes, parse_i_json
 
 
@@ -719,11 +724,138 @@ KNOWN_DIVERGENCES = {
 REGISTER = ROOT / "reports/development/NORMATIVE_CONFORMANCE_REGISTER.json"
 
 
+
+# OCOR-DEV-REM-0063-GATEWAY-REASON-CODE-CREDIT and GATEWAY-COVERAGE-CONTRACT (2026-12-11):
+# the query gateway gets credit only for an assertion on a response of one of these wire operations.
+GATEWAY_OPERATIONS = frozenset({"GetObject", "QueryObjectSet", "Search", "Traverse", "Explain", "GetProvenance"})
+GATEWAY_FIXTURE_MODULE = "test_ocor_dev_rem_0049"
+GATEWAY_PROJECTION_CASES = "ocor-runtime/tests/tasks/test_ocor_dev_rem_0052.py"
+rem0060_gateway_backends = projection_cases.gateway_backends
+
+
+def _gateway_receivers(tree: ast.Module, relative: str) -> set[str]:
+    """Recognise the real HTTP adapter and the suite's explicit wrappers around it."""
+    receivers = {alias.asname or alias.name for node in tree.body
+                 if isinstance(node, ast.ImportFrom) and node.module == "ocor_runtime.c2.transport"
+                 for alias in node.names if alias.name == "NamedQueryHttpAdapter"}
+    receivers.update(f"{alias.asname or alias.name}.Gateway" for node in tree.body if isinstance(node, ast.Import)
+                     for alias in node.names if alias.name == GATEWAY_FIXTURE_MODULE)
+    if relative == f"ocor-runtime/tests/tasks/{GATEWAY_FIXTURE_MODULE}.py":
+        receivers.add("Gateway")
+    return receivers
+
+
+def _gateway_operation(value: ast.AST, receivers: set[str]) -> str | None:
+    match value:
+        case ast.Call(func=ast.Attribute(value=receiver, attr="invoke"), args=[ast.Constant(value=str(operation)), *_]):
+            owner = ast.unparse(receiver)
+            if operation in GATEWAY_OPERATIONS and (owner in receivers or owner.removesuffix(".http") in receivers):
+                return operation
+    return None
+
+
+def _asserted_equalities(test: ast.expr) -> list[tuple[ast.expr, ast.expr]]:
+    """Only unconditional equality within this assertion provides a credit."""
+    match test:
+        case ast.BoolOp(op=ast.And(), values=terms):
+            return [pair for term in terms for pair in _asserted_equalities(term)]
+        case ast.Compare(left=ast.Tuple(elts=left), ops=[ast.Eq()], comparators=[ast.Tuple(elts=right)]) if len(left) == len(right):
+            return list(zip(left, right, strict=True))
+        case ast.Compare(left=left, ops=[ast.Eq()], comparators=[right]):
+            return [(left, right)]
+    return []
+
+
+def _wire_reason_sources(test: ast.expr) -> list[tuple[ast.expr, str]]:
+    evidence: list[tuple[ast.expr, str]] = []
+    for first, second in _asserted_equalities(test):
+        for field, literal in ((first, second), (second, first)):
+            match field, literal:
+                case (ast.Subscript(value=ast.Attribute(value=reply, attr="body"), slice=ast.Constant(value="reason_code")),
+                      ast.Constant(value=str(code))):
+                    evidence.append((reply, code))
+    return evidence
+
+
+def _gateway_assertions(tree: ast.Module, relative: str) -> list[tuple[str, str, str, int]]:
+    """Return test, operation, code and assertion line, following local HTTP reply bindings.
+
+    This is deliberately a small proof language. A name of a collaborator, an import, or a call
+    somewhere else in the test proves no response. Only straight-line assertions and those in
+    a loop over a non-empty literal are admitted. The existing projection conformance helper
+    is admitted only when it asserts the code of its response argument (not its own result).
+    """
+    constructors = _gateway_receivers(tree, relative)
+    projection_cases = relative == GATEWAY_PROJECTION_CASES
+    response_helpers: dict[str, list[tuple[str, int]]] = {}
+    if projection_cases:
+        for node in tree.body:
+            if isinstance(node, ast.FunctionDef) and node.name == "_assert_not_ready" and node.args.args:
+                response = node.args.args[0].arg
+                response_helpers[node.name] = [(code, stmt.lineno) for stmt in node.body if isinstance(stmt, ast.Assert)
+                                               for reply, code in _wire_reason_sources(stmt.test)
+                                               if isinstance(reply, ast.Name) and reply.id == response]
+
+    def scan(statements: list[ast.stmt], test_id: str, receivers: set[str], replies: dict[str, str],
+             fixture_sources: set[str]) -> list[tuple[str, str, str, int]]:
+        found: list[tuple[str, str, str, int]] = []
+
+        def operation(response: ast.expr) -> str | None:
+            return replies.get(response.id) if isinstance(response, ast.Name) else _gateway_operation(response, receivers)
+
+        for stmt in statements:
+            match stmt:
+                case ast.Assign(targets=[ast.Name(id=name)], value=value):
+                    response_operation = operation(value)
+                    factory = ast.unparse(value.func) if isinstance(value, ast.Call) else ""
+                    receivers.discard(name)
+                    replies.pop(name, None)
+                    fixture_sources.discard(name)
+                    if factory in constructors or (factory.endswith(".Gateway") and factory.rsplit(".", 1)[0] in fixture_sources):
+                        receivers.add(name)
+                    if projection_cases and factory == "_rem_0049":
+                        fixture_sources.add(name)
+                    if response_operation is not None:
+                        replies[name] = response_operation
+                case ast.Assert(test=expression):
+                    for reply, code in _wire_reason_sources(expression):
+                        if (source := operation(reply)) is not None:
+                            found.append((test_id, source, code, stmt.lineno))
+                case ast.Expr(value=ast.Call(func=ast.Name(id=helper), args=[reply, *_])) if helper in response_helpers:
+                    if (source := operation(reply)) is not None:
+                        found.extend((test_id, source, code, line) for code, line in response_helpers[helper])
+                case ast.For(iter=ast.Tuple(elts=values) | ast.List(elts=values)) if values:
+                    if not any(isinstance(node, ast.Break | ast.Continue | ast.Return | ast.Raise) for node in ast.walk(stmt)):
+                        found.extend(scan(stmt.body, test_id, receivers.copy(), replies.copy(), fixture_sources.copy()))
+                case ast.Return() | ast.Raise():
+                    break
+            if not isinstance(stmt, ast.Assign) or not (len(stmt.targets) == 1 and isinstance(stmt.targets[0], ast.Name)):
+                # Bindings written by a different branch, assignment or deletion have unknown provenance.
+                written = {node.id for node in ast.walk(stmt) if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store | ast.Del)}
+                receivers.difference_update(written)
+                fixture_sources.difference_update(written)
+                for name in written:
+                    replies.pop(name, None)
+        return found
+
+    return [credit for node in tree.body if isinstance(node, ast.FunctionDef) and node.name.startswith("test_")
+            for credit in scan(node.body, f"{relative}::{node.name}", set(), {}, set())]
+
+
+def _gateway_coverage() -> list[tuple[str, str, str, int]]:
+    return [credit for base in (RUNTIME_TESTS, ROOT / "reports/tests") for path in sorted(base.rglob("test_*.py"))
+            if ".venv" not in path.parts
+            for credit in _gateway_assertions(_parse(path), str(path.relative_to(ROOT)))]
+
+
 def _uncovered() -> list[tuple[str, str, str, int]]:
     assertions = _reason_code_assertions()
+    gateway_codes = {code for _test, _operation, code, _line in _gateway_coverage()}
     return [(component, code, source, line) for component, packages, source, line, code in CLOSED_REASON_CODES
-            if not any(code in constants and _credited(test, touched, code) & set(packages)
-                       and (record or component not in RECORD_FIELD_COMPONENTS) for test, touched, constants, record in assertions)]
+            if (code not in gateway_codes if component == "C2" and source == GATEWAY_CONTRACT else
+                not any(code in constants and _credited(test, touched, code) & set(packages)
+                        and (record or component not in RECORD_FIELD_COMPONENTS)
+                        for test, touched, constants, record in assertions))]
 
 
 def test_ncr_tests_004_known_divergences_are_open_register_entries():
@@ -768,6 +900,158 @@ def test_ncr_tests_004_the_scan_credits_a_code_only_where_an_assert_compares_rea
     found = _scan_module(ast.parse(source), "probe.py", ["c2"])
     codes = {code for _test, touched, constants, _record in found if "c2" in touched for code in constants}
     assert ("POLICY_DENIED" in codes) is credited
+
+
+
+@pytest.mark.parametrize("code", ("POLICY_DENIED", "CAPABILITY_DEFERRED"))
+@pytest.mark.parametrize(
+    ("statements", "gateway_credit"),
+    [
+        ("reply = http.invoke('GetObject', body, principal)\nassert reply.body['reason_code'] == CODE", True),
+        ("reply = admit_mcp_tool_call()\nassert reply.reason_code == CODE", False),
+        ("assert collaborator.reason_code == CODE", False),
+        ("http.invoke('GetObject', body, principal)\nassert collaborator.reason_code == CODE", False),
+        ("reply = http.invoke('Unknown', body, principal)\nassert reply.body['reason_code'] == CODE", False),
+        ("reply = http.invoke('GetObject', body, principal)\nreply = collaborator.read()\n"
+         "assert reply.body['reason_code'] == CODE", False),
+        ("reply = http.invoke('GetObject', body, principal)\n"
+         "assert reply.body['reason_code'] == other or collaborator.reason_code == CODE", False),
+        ("reply = http.invoke('GetObject', body, principal)\n"
+         "assert reply.body['reason_code'] == other, CODE", False),
+        ("if False:\n    reply = http.invoke('GetObject', body, principal)\n"
+         "    assert reply.body['reason_code'] == CODE", False),
+    ],
+    ids=("reply", "mcp", "import-only", "collaborator", "unknown-operation", "reassigned", "or", "message", "dead-code"),
+)
+def test_named_query_credit_requires_a_contract_operation_response(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, code: str, statements: str, gateway_credit: bool,
+) -> None:
+    from textwrap import indent
+
+    module = tmp_path / "test_boundary.py"
+    module.write_text(
+        "from ocor_runtime.c2.transport import NamedQueryHttpAdapter\n"
+        "from ocor_runtime.c2.mcp_boundary import admit_mcp_tool_call\n"
+        "def test_probe(body, principal, collaborator, other):\n"
+        "    http = NamedQueryHttpAdapter(gateway)\n"
+        + indent(statements.replace("CODE", repr(code)), "    ") + "\n",
+        encoding="utf-8",
+    )
+    namespace = _uncovered.__globals__
+    monkeypatch.setitem(namespace, "ROOT", tmp_path)
+    monkeypatch.setitem(namespace, "RUNTIME_TESTS", tmp_path)
+    monkeypatch.setitem(namespace, "CLOSED_REASON_CODES", (("C2", ("c2",), GATEWAY_CONTRACT, 1, code),))
+    assert (_uncovered() == []) is gateway_credit
+
+
+
+
+def test_named_query_gateway_credit_uses_the_openapi_operation_ids() -> None:
+    contract = _load_yaml((ROOT / GATEWAY_CONTRACT).read_text(encoding="utf-8"))
+    operations = {definition["operationId"] for path in contract["paths"].values() for definition in path.values()}
+    assert GATEWAY_OPERATIONS == operations
+
+
+def test_a_genuine_gateway_credit_still_makes_the_registered_divergence_stale(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    module = tmp_path / "test_boundary.py"
+    module.write_text(
+        "from ocor_runtime.c2.transport import NamedQueryHttpAdapter\n"
+        "def test_probe():\n"
+        "    http = NamedQueryHttpAdapter(gateway)\n"
+        "    assert http.invoke('GetObject', body, principal).body['reason_code'] == 'CAPABILITY_DENIED'\n",
+        encoding="utf-8",
+    )
+    namespace = _uncovered.__globals__
+    monkeypatch.setitem(namespace, "ROOT", tmp_path)
+    monkeypatch.setitem(namespace, "RUNTIME_TESTS", tmp_path)
+    monkeypatch.setitem(namespace, "CLOSED_REASON_CODES", (("C2", ("c2",), GATEWAY_CONTRACT, 456, "CAPABILITY_DENIED"),))
+    monkeypatch.setitem(namespace, "KNOWN_DIVERGENCES", {("C2", "CAPABILITY_DENIED"): "NCR-C2-014"})
+    with pytest.raises(AssertionError, match="known divergences now covered"):
+        test_ncr_tests_004_conforms()
+
+
+def test_named_query_http_get_object_rejects_an_inconsistent_served_branch(
+    rem0060_gateway_backends: tuple[Any, Any, Any], monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    typedb, jena, audit_log = rem0060_gateway_backends
+    fixture = gateway_cases.Gateway(typedb, jena, audit_log)
+    gateway_cases.load_fleet(fixture, typedb)
+    jena.publish(gateway_cases.V1, {"label": gateway_cases.V1, "classification": "SECRET",
+                                    "provenanceRef": "urn:ocor:provenance:source-1"})
+    body = gateway_cases.get_object_body()
+    principal = gateway_cases.principal()
+    control = fixture.http.invoke("GetObject", body, principal)
+    assert control.status == 200 and control.body["served"]["branch"] == "main"
+    assert control.body["object"]["object_ref"]["resource_id"] == gateway_cases.V1
+    assert audit_log.records() == []
+    current = typedb.current
+    monkeypatch.setattr(typedb, "current", lambda projection, branch: replace(current(projection, branch), branch="other"))
+
+    reply = fixture.http.invoke("GetObject", body, principal)
+    assert (reply.status, reply.body["reason_code"]) == (409, "STALE_CONTEXT")
+    assert reply.media_type == "application/problem+json"
+    gateway_cases.assert_contract_valid("Problem", reply.body)
+    served = reply.body["served"]
+    assert (served["branch"], served["served_commit"], served["watermark"]) == ("other", "commit-2", "commit-2")
+    assert "object" not in reply.body
+    (denied,) = audit_log.records()
+    assert (denied.record["event_type"], denied.record["reason_code"]) == ("C2_QUERY_DENIED", "STALE_CONTEXT")
+    assert denied.record["detail"]["operation"] == "GetObject"
+    assert denied.record["correlation_id"] == body["context"]["correlation_id"]
+
+
+def test_named_query_http_get_object_propagates_a_typed_projection_deferral(
+    rem0060_gateway_backends: tuple[Any, Any, Any], monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    typedb, jena, audit_log = rem0060_gateway_backends
+    fixture = gateway_cases.Gateway(typedb, jena, audit_log)
+    gateway_cases.load_fleet(fixture, typedb)
+    jena.publish(gateway_cases.V1, {"label": gateway_cases.V1, "classification": "SECRET",
+                                    "provenanceRef": "urn:ocor:provenance:source-1"})
+    body = gateway_cases.get_object_body()
+    principal = gateway_cases.principal()
+    assert fixture.http.invoke("GetObject", body, principal).status == 200
+    assert audit_log.records() == []
+    calls: list[tuple[str, ...]] = []
+
+    def defer(resource_ids: tuple[str, ...], element: str | None) -> Any:
+        calls.append(resource_ids)
+        raise C2Error("CAPABILITY_DEFERRED", "projection refused the request", deferred_element=element)
+
+    monkeypatch.setattr(fixture.objects, "get", lambda ids: defer(ids, "ELM-070"))
+    reply = fixture.http.invoke("GetObject", body, principal)
+    assert (reply.status, reply.body["reason_code"]) == (501, "CAPABILITY_DEFERRED")
+    assert reply.media_type == "application/problem+json"
+    gateway_cases.assert_contract_valid("Problem", reply.body)
+    assert reply.body["deferred_element"] == "ELM-070"
+    assert "object" not in reply.body
+    (denied,) = audit_log.records()
+    assert (denied.record["event_type"], denied.record["reason_code"]) == ("C2_QUERY_DENIED", "CAPABILITY_DEFERRED")
+    assert denied.record["detail"]["operation"] == "GetObject"
+    assert denied.record["correlation_id"] == body["context"]["correlation_id"]
+
+    # A missing required element makes the port's attempted typed error invalid.
+    monkeypatch.setattr(fixture.objects, "get", lambda ids: defer(ids, None))
+    malformed = fixture.http.invoke("GetObject", body, principal)
+    assert (malformed.status, malformed.body["reason_code"]) == (503, "CONTROL_PLANE_UNAVAILABLE")
+    gateway_cases.assert_contract_valid("Problem", malformed.body)
+    assert "object" not in malformed.body and "deferred_element" not in malformed.body
+    assert calls == [(gateway_cases.V1,), (gateway_cases.V1,)]
+    assert [(event.record["reason_code"], event.record["outcome"]) for event in audit_log.records()] == [
+        ("CAPABILITY_DEFERRED", "DENIED"), ("CONTROL_PLANE_UNAVAILABLE", "FAILED"),
+    ]
+
+
+def test_c7_produces_the_unit_counterfactual_deferral_independently_of_the_gateway() -> None:
+    c7 = importlib.import_module("test_ocor_dev_rem_0057")
+    outcome = c7.estimate_counterfactual(
+        c7._query(), model=c7.MODEL, factual_rows=c7._Unreadable(c7.ROWS), intervention=c7.INTERVENTION, unit_index=0,
+    )
+    assert (outcome.status, outcome.reason_code, dict(outcome.details), outcome.effect) == (
+        "REJECTED", "CAPABILITY_DEFERRED", {"element": "ELM-070"}, None,
+    )
 
 
 def test_ncr_tests_004_a_proposal_of_another_governed_context_is_denied_with_the_code_on_its_transition() -> None:

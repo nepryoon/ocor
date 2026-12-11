@@ -838,8 +838,9 @@ class ExecutionInvariants(unittest.TestCase):
             self.assertIn('ocor-runtime/.venv/bin/python scripts/run_qualifying_campaign.py', command)
             self.assertIn('--repository . --expected-head "${{ github.sha }}"', command)
             self.assertNotIn('.ocor/candidate-0049', command)
-            self.assertIn('--shard-count 5', command)
-        self.assertEqual(jobs['conditional-infrastructure-0049-part']['strategy']['matrix']['part'], [1, 2, 3, 4, 5])
+            self.assertIn(f'--shard-count {REM0063_MEASURED_PART_COUNT} ', command)
+        self.assertEqual(jobs['conditional-infrastructure-0049-part']['strategy']['matrix']['part'],
+                         list(range(1, REM0063_MEASURED_PART_COUNT + 1)))
         self.assertEqual(jobs['conditional-infrastructure-0049']['needs'],
                          ['classify-ci-route', 'conditional-infrastructure-0049-part'])
         self.assertIn('conditional-infrastructure-0049', jobs['validation-closure']['needs'])
@@ -1335,7 +1336,7 @@ REM0063_ARGV_FRAGMENTS = (
      'import signal\nimport subprocess\n'),
     ('from collections import Counter\nfrom collections.abc import Mapping\nfrom pathlib import Path\n',
      'from collections import Counter\nfrom pathlib import Path\n'),
-    ('raise CampaignError(f"pytest collection failed (exit {result.returncode}): {result.stdout[-2000:]}{result.stderr[-2000:]}")\n    return nodeids\n\n\ndef command_vector_fits(argv: list[str], env: Mapping[str, str]) -> bool:\n    """True when this host can execve ``argv`` with ``env``.\n\n    The kernel counts each string\'s bytes, its NUL and one pointer, plus a\n    second copy of the executable path, and rejects one string of 32 pages\n    or more. ``SC_ARG_MAX`` already includes the environment.\n    """\n    if not argv:\n        return False\n    page = os.sysconf("SC_PAGE_SIZE")\n    limit = os.sysconf("SC_ARG_MAX")\n    pointer = struct.calcsize("P")\n    encoded = [os.fsencode(item) for item in argv]\n    encoded.extend(os.fsencode(f"{key}={value}") for key, value in env.items())\n    if any(len(item) >= 32 * page for item in encoded):\n        return False\n    return sum(len(item) + 1 + pointer for item in encoded) + len(encoded[0]) + 1 <= limit\n\n\n# Same delivery as the lane launchers. The lane module imports this supervisor,\n# so these copies stay here and that module stays byte-identical.\n_PART_PYTEST_LAUNCHER = """\\\nimport json, runpy, sys\nfrom pathlib import Path\nspec_path, output = Path(sys.argv[1]), Path(sys.argv[2])\nselection = json.loads(spec_path.read_text(encoding="utf-8"))["selection"]\nsys.argv = [sys.executable, "-m", "pytest", "-v", "--cov=src", "--cov-report=term-missing",\n            "--cov-report=json:" + str(output / "runtime_coverage_post_approval.json"),\n            "--junitxml=" + str(output / "runtime_junit_post_approval.xml"), *selection]\nrunpy.run_module("pytest", run_name="__main__")\n"""\n\n_PART_COLLECT_LAUNCHER = """\\\nimport json, runpy, sys\nfrom pathlib import Path\nselection = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))["selection"]\nsys.argv = [sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider", *selection]\nrunpy.run_module("pytest", run_name="__main__")\n"""\n\n\ndef _write_selection_spec(spec_path: Path, selection: list[str]) -> None:\n    spec_path.parent.mkdir(parents=True, exist_ok=True)\n    spec_path.write_text(json.dumps({"selection": selection}, sort_keys=True) + "\\n", encoding="utf-8")\n\n\ndef collect_part_selection(directory: Path, selection: list[str], spec_path: Path) -> list[str]:\n    """Direct collection, or the same collection from the selection spec when argv does not fit."""\n    env = pytest_environment(directory)\n    direct = [sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider", *selection]\n    if command_vector_fits(direct, env):\n        return collect_nodeids(directory, selection)\n    _write_selection_spec(spec_path, selection)\n    completed = subprocess.run(\n        [sys.executable, "-c", _PART_COLLECT_LAUNCHER, str(spec_path)],\n        cwd=directory, env=env, capture_output=True, text=True, timeout=600, check=False)\n    nodeids = [line for line in completed.stdout.splitlines() if "::" in line and not line.startswith(" ")]\n    if completed.returncode or not nodeids or len(nodeids) != len(set(nodeids)):\n        raise CampaignError(f"pytest collection failed (exit {completed.returncode}): {completed.stdout[-2000:]}{completed.stderr[-2000:]}")\n    return nodeids\n\n\ndef part_pytest_command(output: Path, selection: list[str], *, env: Mapping[str, str], spec_path: Path) -> list[str]:\n    """The direct pytest command, or a short launcher when that command does not fit."""\n    direct = [sys.executable, "-m", "pytest", "-v", "--cov=src", "--cov-report=term-missing",\n              f"--cov-report=json:{output / \'runtime_coverage_post_approval.json\'}",\n              f"--junitxml={output / \'runtime_junit_post_approval.xml\'}", *selection]\n    if command_vector_fits(direct, env):\n        return direct\n    _write_selection_spec(spec_path, selection)\n    return [sys.executable, "-c", _PART_PYTEST_LAUNCHER, str(spec_path), str(output)]\n\n\ndef partition_units(nodeids: list[str]) -> list[list[str]]:\n',
+    ('raise CampaignError(f"pytest collection failed (exit {result.returncode}): {result.stdout[-2000:]}{result.stderr[-2000:]}")\n    return nodeids\n\n\ndef command_vector_fits(argv: list[str], env: Mapping[str, str]) -> bool:\n    """True when this host can execve ``argv`` with ``env``.\n\n    The kernel counts each string\'s bytes, its NUL and one pointer, plus a\n    second copy of the executable path, and rejects one string of 32 pages\n    or more. ``SC_ARG_MAX`` already includes the environment.\n    """\n    if not argv:\n        return False\n    page = os.sysconf("SC_PAGE_SIZE")\n    limit = os.sysconf("SC_ARG_MAX")\n    pointer = struct.calcsize("P")\n    encoded = [os.fsencode(item) for item in argv]\n    encoded.extend(os.fsencode(f"{key}={value}") for key, value in env.items())\n    if any(len(item) >= 32 * page for item in encoded):\n        return False\n    return sum(len(item) + 1 + pointer for item in encoded) + len(encoded[0]) + 1 <= limit\n\n\n# Same delivery as the lane launchers. The lane module imports this supervisor,\n# so the programs are copied here and that module stays byte-identical.\n# A short process assigns the argv pytest would see after ``python -m pytest``.\n# The interpreter consumes ``-m`` and ``pytest``; copying that execve vector\n# into sys.argv makes ``-m`` a marker expression and deselects the part.\n_PART_PYTEST_LAUNCHER = """\\\nimport json, runpy, sys\nfrom pathlib import Path\nspec_path, output = Path(sys.argv[1]), Path(sys.argv[2])\nselection = json.loads(spec_path.read_text(encoding="utf-8"))["selection"]\nsys.argv = ["pytest", "-v", "--cov=src", "--cov-report=term-missing",\n            "--cov-report=json:" + str(output / "runtime_coverage_post_approval.json"),\n            "--junitxml=" + str(output / "runtime_junit_post_approval.xml"), *selection]\nrunpy.run_module("pytest", run_name="__main__")\n"""\n\n_PART_COLLECT_LAUNCHER = """\\\nimport json, runpy, sys\nfrom pathlib import Path\nselection = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))["selection"]\nsys.argv = ["pytest", "--collect-only", "-q", "-p", "no:cacheprovider", *selection]\nrunpy.run_module("pytest", run_name="__main__")\n"""\n\n\ndef _write_selection_spec(spec_path: Path, selection: list[str]) -> None:\n    spec_path.parent.mkdir(parents=True, exist_ok=True)\n    spec_path.write_text(json.dumps({"selection": selection}, sort_keys=True) + "\\n", encoding="utf-8")\n\n\ndef collect_part_selection(directory: Path, selection: list[str], spec_path: Path) -> list[str]:\n    """Direct collection, or the same collection from the selection spec when argv does not fit."""\n    env = pytest_environment(directory)\n    direct = [sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider", *selection]\n    if command_vector_fits(direct, env):\n        return collect_nodeids(directory, selection)\n    _write_selection_spec(spec_path, selection)\n    completed = subprocess.run(\n        [sys.executable, "-c", _PART_COLLECT_LAUNCHER, str(spec_path)],\n        cwd=directory, env=env, capture_output=True, text=True, timeout=600, check=False)\n    nodeids = [line for line in completed.stdout.splitlines() if "::" in line and not line.startswith(" ")]\n    if completed.returncode or not nodeids or len(nodeids) != len(set(nodeids)):\n        raise CampaignError(f"pytest collection failed (exit {completed.returncode}): {completed.stdout[-2000:]}{completed.stderr[-2000:]}")\n    return nodeids\n\n\ndef part_pytest_command(output: Path, selection: list[str], *, env: Mapping[str, str], spec_path: Path) -> list[str]:\n    """The direct pytest command, or a short launcher when that command does not fit."""\n    direct = [sys.executable, "-m", "pytest", "-v", "--cov=src", "--cov-report=term-missing",\n              f"--cov-report=json:{output / \'runtime_coverage_post_approval.json\'}",\n              f"--junitxml={output / \'runtime_junit_post_approval.xml\'}", *selection]\n    if command_vector_fits(direct, env):\n        return direct\n    _write_selection_spec(spec_path, selection)\n    return [sys.executable, "-c", _PART_PYTEST_LAUNCHER, str(spec_path), str(output)]\n\n\ndef partition_units(nodeids: list[str]) -> list[list[str]]:\n',
      'raise CampaignError(f"pytest collection failed (exit {result.returncode}): {result.stdout[-2000:]}{result.stderr[-2000:]}")\n    return nodeids\n\n\ndef partition_units(nodeids: list[str]) -> list[list[str]]:\n'),
     ('            selection = parts[args.shard_index - 1]\n            if collect_part_selection(suite_repository / "ocor-runtime", selection, output / "part-selection.json") != selection:\n                raise CampaignError("part selection does not collect exactly its node IDs")\n            (output / "partition.json").write_text(json.dumps({\n                "collected_count": len(collected), "collected_sha256": collection_digest(collected),\n                "partition_sha256": partition_digest(parts), "selected": selection,\n                "selected_weight_seconds": sum(node_weight(node) for node in selection),\n                "shard_count": args.shard_count, "shard_index": args.shard_index}, indent=2, sort_keys=True) + "\\n")\n            required_modules = []\n            command = part_pytest_command(output, selection, env=pytest_environment(suite_repository / "ocor-runtime"), spec_path=output / "part-selection.json")\n        else:\n            command.extend(selection)\n        initial = inspect_stack()\n',
      '            selection = parts[args.shard_index - 1]\n            if collect_nodeids(suite_repository / "ocor-runtime", selection) != selection:\n                raise CampaignError("part selection does not collect exactly its node IDs")\n            (output / "partition.json").write_text(json.dumps({\n                "collected_count": len(collected), "collected_sha256": collection_digest(collected),\n                "partition_sha256": partition_digest(parts), "selected": selection,\n                "selected_weight_seconds": sum(node_weight(node) for node in selection),\n                "shard_count": args.shard_count, "shard_index": args.shard_index}, indent=2, sort_keys=True) + "\\n")\n            required_modules = []\n        command.extend(selection)\n        initial = inspect_stack()\n'),
@@ -1652,6 +1653,42 @@ def fragment_offsets(text, fragment):
     return tuple(found)
 
 
+REM0063_PART_COUNT_WORKFLOWS = (
+    '.github/workflows/ocor-rccad.yml',
+    '.github/workflows/ocor-delivery-activation.yml',
+    '.github/workflows/ocor-validation-closure.yml',
+)
+REM0063_0049_JOB = '  conditional-infrastructure-0049-part:'
+REM0063_MEASURED_PART_COUNT = 11
+
+
+def _reverse_measured_part_job(text, baseline_count):
+    """Reverse the displayed count, matrix, shard and aggregator in one job pair."""
+    count = REM0063_MEASURED_PART_COUNT
+    for old, new, expected in (
+        (f'matrix.part }}}}/{count}\n', f'matrix.part }}}}/{baseline_count}\n', 1),
+        (f'part: {list(range(1, count + 1))}\n', f'part: {list(range(1, baseline_count + 1))}\n', 1),
+        (f'--shard-count {count} ', f'--shard-count {baseline_count} ', 2),
+    ):
+        if text.count(old) != expected:
+            raise AssertionError(f'REM-0063 measured part marker count differs for {old.strip()}')
+        text = text.replace(old, new)
+    return text
+
+
+def normalize_rem0063_part_count(path, text):
+    """Remove only the four measured deltas before checking the REM-0066 route offsets."""
+    if path not in REM0063_PART_COUNT_WORKFLOWS:
+        return text
+    if path != '.github/workflows/ocor-validation-closure.yml':
+        return _reverse_measured_part_job(text, 4)
+    if text.count(REM0063_0049_JOB) != 1:
+        raise AssertionError('REM-0063 requires the single 0049 part job')
+    prefix, suffix = text.split(REM0063_0049_JOB, 1)
+    return (_reverse_measured_part_job(prefix, 4) + REM0063_0049_JOB
+            + _reverse_measured_part_job(suffix, 5))
+
+
 def normalize_rem0066_workflow(path, text):
     """REM-0066-GUARD-ADMISSION (2026-11-15), option 1: exact delta of OCOR-DEV-REM-0066.
 
@@ -1671,6 +1708,7 @@ def normalize_rem0066_workflow(path, text):
     substitutions = REM0066_SUBSTITUTIONS.get(path)
     if substitutions is None:
         return text
+    text = normalize_rem0063_part_count(path, text)
     text = rem0066_without_probe_trigger(path, text)
     for old, _new, count in substitutions:
         found = text.count(old)
@@ -1687,6 +1725,49 @@ def normalize_rem0066_workflow(path, text):
     if "classify-ci-route" in text or "state_only" in text:
         raise AssertionError("REM-0066 residue in " + path)
     return text
+
+
+class Rem0063PartCountGuardAdmission(unittest.TestCase):
+    """The measured counts are admitted at the same four locations, before route proof."""
+
+    def test_exact_delta_normalises_to_the_baseline_literal(self):
+        root = Path(__file__).resolve().parents[2]
+        for path in REM0063_PART_COUNT_WORKFLOWS:
+            current = (root / path).read_text()
+            without_counts = normalize_rem0063_part_count(path, current)
+            self.assertEqual(normalize_rem0066_workflow(path, current), baseline_text(path))
+            self.assertNotEqual(current, without_counts)
+            with self.assertRaisesRegex(AssertionError, 'measured part marker'):
+                normalize_rem0063_part_count(path, baseline_text(path))
+        self.assertEqual(current_guard_failures({}), set())
+
+    def test_every_other_difference_still_fails(self):
+        root = Path(__file__).resolve().parents[2]
+        measured = 'part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]'
+        for path in REM0063_PART_COUNT_WORKFLOWS:
+            current = (root / path).read_text()
+            for index in range(current.count(measured)):
+                start = fragment_offsets(current, measured)[index]
+                for label, replacement in (
+                    ('old five', 'part: [1, 2, 3, 4, 5]'),
+                    ('old seven', 'part: [1, 2, 3, 4, 5, 6, 7]'),
+                    ('missing', 'part: [1, 2, 4, 5, 6, 7, 8, 9, 10, 11]'),
+                    ('duplicate', 'part: [1, 2, 4, 4, 5, 6, 7, 8, 9, 10, 11]'),
+                    ('reordered', 'part: [11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]'),
+                    ('extra', 'part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]'),
+                ):
+                    with self.subTest(path=path, matrix=index, change=label):
+                        mutated = current[:start] + replacement + current[start + len(measured):]
+                        self.assertEqual(current_guard_failures({path: mutated}), {CURRENT_PROOF})
+            for label, old, new in (
+                ('shard marker duplicated', '--shard-count 11 ', '--shard-count 11 # --shard-count 11 '),
+                ('timeout changed', 'timeout-minutes: 75', 'timeout-minutes: 76'),
+                ('aggregate path changed', '--aggregate ', '--aggregate unexpected/'),
+            ):
+                with self.subTest(path=path, change=label):
+                    mutated = current.replace(old, new, 1)
+                    self.assertNotEqual(current, mutated)
+                    self.assertEqual(current_guard_failures({path: mutated}), {CURRENT_PROOF})
 
 
 class Rem0066GuardAdmission(unittest.TestCase):
@@ -1738,7 +1819,7 @@ class Rem0066GuardAdmission(unittest.TestCase):
             ("comment on the campaign supervisor",
              {CAMPAIGN_PATH: baseline_text(CAMPAIGN_PATH) + "# note\n"}),
             ("closure shard count",
-             {".github/workflows/ocor-validation-closure.yml": closure.replace("--shard-count 5", "--shard-count 4", 1)}),
+             {".github/workflows/ocor-validation-closure.yml": closure.replace("--shard-count 11 ", "--shard-count 4 ", 1)}),
             ("delivery comment outside the delta",
              {".github/workflows/ocor-delivery-activation.yml": delivery.replace(
                  "ruleset 23412233 is unchanged.", "ruleset 23412233 is unchanged. ", 1)}),
@@ -1752,6 +1833,7 @@ class Rem0066GuardAdmission(unittest.TestCase):
 
 def _count_only_normalisation(path, text):
     """The normalisation by counts alone. A moved fragment does not change its result."""
+    text = normalize_rem0063_part_count(path, text)
     text = rem0066_without_probe_trigger(path, text)
     for old, _new, count in REM0066_SUBSTITUTIONS[path]:
         assert text.count(old) == count, path
@@ -1823,7 +1905,8 @@ class Rem0066GuardPosition(unittest.TestCase):
         total = 0
         for path, substitutions in REM0066_SUBSTITUTIONS.items():
             # The offsets are those of the qualifying commit: without the trigger line of a named probe branch.
-            text = rem0066_without_probe_trigger(path, (root / path).read_text())
+            text = normalize_rem0063_part_count(path, (root / path).read_text())
+            text = rem0066_without_probe_trigger(path, text)
             self.assertEqual(len(substitutions), len(REM0066_OFFSETS[path]), path)
             for (old, _new, count), places in zip(substitutions, REM0066_OFFSETS[path], strict=True):
                 self.assertEqual(count, len(places), path)

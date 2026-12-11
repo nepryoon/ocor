@@ -53,13 +53,13 @@ jobs:
     if: always() && needs.classify-ci-route.outputs.route != 'state_only'
     # One deterministic part of the complete suite on its own runner and full
     # pinned stack (PO decision REM-0017-CI-CAMPAIGN-DURATION, 45-minute part limit).
-    name: delivery-activation part ${{ matrix.part }}/4
+    name: delivery-activation part ${{ matrix.part }}/11
     runs-on: ubuntu-24.04
     timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4]
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
     env:
       PYTHONHASHSEED: "0"
       TZ: UTC
@@ -170,7 +170,7 @@ jobs:
 
 
       - name: Execute this zero-skip part of the complete runtime regression on the real stack
-        run: ocor-runtime/.venv/bin/python scripts/run_qualifying_campaign.py --execute --shard-index ${{ matrix.part }} --shard-count 4 --output-dir reports/tests/activation-part-${{ matrix.part }}
+        run: ocor-runtime/.venv/bin/python scripts/run_qualifying_campaign.py --execute --shard-index ${{ matrix.part }} --shard-count 11 --output-dir reports/tests/activation-part-${{ matrix.part }}
 
       - name: Teardown this disposable stack
         if: always()
@@ -363,7 +363,7 @@ jobs:
 
       - name: Aggregate parts and prove their union equals pytest --collect-only on this HEAD
         if: success() && needs.classify-ci-route.outputs.route != 'state_only'
-        run: ocor-runtime/.venv/bin/python scripts/run_qualifying_campaign.py --execute --aggregate reports/tests/activation-parts --shard-count 4 --output-dir reports/tests/activation-full
+        run: ocor-runtime/.venv/bin/python scripts/run_qualifying_campaign.py --execute --aggregate reports/tests/activation-parts --shard-count 11 --output-dir reports/tests/activation-full
 
       - name: Lint approved planning Markdown
         if: success() && needs.classify-ci-route.outputs.route != 'state_only'
