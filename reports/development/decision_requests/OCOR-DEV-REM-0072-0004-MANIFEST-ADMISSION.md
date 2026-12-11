@@ -1,6 +1,6 @@
 # OCOR-DEV-REM-0072-0004-MANIFEST-ADMISSION
 
-Status: `OPEN_PO_NORMATIVE_DECISION_REQUIRED`.
+Status: `DECIDED_BY_PO`.
 
 Implementatore di questa pubblicazione: Codex CLI (OpenAI), modello ed effort non esposti dal runtime.
 
@@ -72,3 +72,9 @@ La decisione sblocca REM-0072; da essa dipendono lo state sync di REM-0063,
 REM-0070 e il lavoro restante di REM-0067 secondo la priorità del 2026-12-11.
 REM-0071 attende il ripristino del percorso rapido e il nuovo controllo dei pin
 al merge. Nessun nuovo `DEC-*`. Nessuna modifica a `inputs/`, soglie o claim.
+
+## Disposition del Product Owner
+
+`OCOR-DEV-REM-0072-0004-MANIFEST-ADMISSION (2026-12-11)`, opzione 1. Decisione normativa del PO presa di persona.
+
+Ammessa la sola aggiunta in coda delle due voci per il record e il raw della riqualifica di sola regressione di 0004. Rimozione reversibile, E1, E3, drift, ingressi misurati e prova del percorso rapido restano obbligatori.
