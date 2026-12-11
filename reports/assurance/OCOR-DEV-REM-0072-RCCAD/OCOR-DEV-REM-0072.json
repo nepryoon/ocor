@@ -27,7 +27,24 @@
     "status": "NOT_REQUESTED"
   },
   "integration_proof": {
-    "status": "PENDING_FINAL_MERGE_CHECK"
+    "candidate_sha": "ebd839f354cefcc5623fafc7116f029f4f2a9a78",
+    "command": "python scripts/run_state_only_ci_path.py --base-ref ebd839f354cefcc5623fafc7116f029f4f2a9a78 --branch governed/state-sync-rem0063-seal-20261211 --head 6dfdaded13cb2ddffa04872b2f5d8392e3d475fa --event ''",
+    "deselected_by_existing_route": 3,
+    "exit_code": 0,
+    "known_historical_schema_failure": "CANONICAL_COMMIT R1 without Human Gate, accepted by the versioned fast-path rule",
+    "log_sha256": "8eda9ad80a317a9771de8b3de8b23db405c56e00d9b95e84c6965fced725de2a",
+    "merge_commit": "37c003e326cae5db5ec78ccf9a461d019b08b959",
+    "passed": 2299,
+    "pytest_duration": "476.29s (0:07:56)",
+    "route": "state_only",
+    "route_sha256": "a12659697347eedf98fa807b75471bd32fb2d79404d365cb6ae58ac0a732bdbd",
+    "scope": "Historical proof at the named candidate and state-sync tips. The review candidate adds 28 test cases. Repeat the merge proof on the candidate used for verification.",
+    "state_sync_branch": "governed/state-sync-rem0063-seal-20261211",
+    "state_sync_head": "6dfdaded13cb2ddffa04872b2f5d8392e3d475fa",
+    "state_sync_pr": 959,
+    "status": "PASS",
+    "subtests_passed": 3613,
+    "worktree": ".ocor/worktrees/rem0072-fast-path-final"
   },
   "inventory": {
     "affected_completed_tasks": [
@@ -40,13 +57,42 @@
     "summary_stdout_sha256": "a6402bd687a4034eb75f5d3c778cfaa7fb83867f55c659037368c638594166c9",
     "task_heads": 87
   },
+  "preventive_review": {
+    "reviewer": "ASSIGNED_BY_LOOP",
+    "status": "PENDING_LOOP_DISPATCH"
+  },
+  "prior_local_pre_campaign_gate": {
+    "counts": {
+      "NOT_EXECUTED": 7,
+      "PASS": 49
+    },
+    "head": "ebd839f354cefcc5623fafc7116f029f4f2a9a78",
+    "report_sha256": "24d98afe23803688c4c78a4f65c7a6800c65e878b3855ea86ce00d24fd6d449b"
+  },
   "proofs": {
+    "consumer_suite_after_self_check": {
+      "command": "python -m pytest -q -p no:cacheprovider reports/tests/test_evidence_manifest_regression_class.py ocor-runtime/tests/tasks/test_ocor_dev_0004.py",
+      "execution_commit": "3947c2ce8c7847037510745c8ff7c781b0bad614",
+      "exit_code": 0,
+      "passed": 205,
+      "skipped": 0,
+      "stdout_sha256": "79af3204d69392b7315dc572321234cf3ea78ab47d0cb2d6f096fd390cdeddc8"
+    },
     "input_digests": {
       "command": "python scripts/check_execution_commit_inputs.py --execution-commit f3bde98b8fe4b2b656e8454a744d9df54108c3fe --record reports/evidence/G0/OCOR-DEV-0004.requalified-rem0072.json",
       "execution_commit": "2de49d4691c910294675f6bde411f5e6e7da261e",
       "exit_code": 0,
+      "input_acquisition_commit": "f3bde98b8fe4b2b656e8454a744d9df54108c3fe",
       "result": "128 measured input hashes match the execution commit and candidate tree.",
       "stdout_sha256": "c110279e58ba351f7ab060df3281c066bb1e6e1a03a2e2686ef0ddd55b4845f7"
+    },
+    "input_digests_current_checkpoint": {
+      "checked_inputs": 128,
+      "command": "python scripts/check_execution_commit_inputs.py --execution-commit f3bde98b8fe4b2b656e8454a744d9df54108c3fe --record reports/evidence/G0/OCOR-DEV-0004.requalified-rem0072.json",
+      "execution_commit": "3947c2ce8c7847037510745c8ff7c781b0bad614",
+      "exit_code": 0,
+      "input_acquisition_commit": "f3bde98b8fe4b2b656e8454a744d9df54108c3fe",
+      "stdout_sha256": "1134a1d9df5837b590fede786b8b838535ab7ffe3a3386a2b8b66009394149f1"
     },
     "raw_pair_cases": {
       "cases": [
@@ -112,6 +158,305 @@
       "sha256": "28624c0ed4e1da9273f91db7aa3a8f35721c525c57597ff999b4535f0b3b6098"
     }
   ],
+  "self_check": {
+    "authority": [
+      "SELF-CHECK-CHECKLIST (2026-11-08)",
+      "SELF-CHECK-CLASS-COVERAGE (2026-11-08)",
+      "SELF-CHECK-PATH-INVENTORY (2026-11-09)",
+      "SELF-CHECK-CELL-SCAN (2026-11-09)",
+      "TEXT-FORM-AND-PORT-ANSWER-CLASSES (2026-11-09)",
+      "SELF-CHECK-ORACOLO (2026-11-14)"
+    ],
+    "cell_scan": {
+      "authority": "SELF-CHECK-CELL-SCAN (2026-11-09)",
+      "checkpoint": "3947c2ce8c7847037510745c8ff7c781b0bad614",
+      "command": "python - reports/assurance/OCOR-DEV-REM-0072-RCCAD/OCOR-DEV-REM-0072.json <<'PY'\nimport collections\nimport json\nfrom pathlib import Path\nimport subprocess\nimport sys\n\nrecord = json.loads(Path(sys.argv[1]).read_bytes())\nrows = record['self_check']['rows']\nfields = {'strict_decoding', 'types_before_conversion', 'finite_numbers', 'binding', 'resources'}\nobserved = collections.Counter()\nrefs = set()\nfor row in rows:\n    assert all(row[field] for field in ('file', 'function', 'path', 'oracle', 'tests')), row\n    assert set(row['checks']) == fields, row\n    assert Path(row['file']).is_file(), row\n    for test in row['tests']:\n        path, item = test.split('::', 1)\n        assert Path(path).is_file() and item, test\n        refs.add(test)\n    for key, cell in row['checks'].items():\n        status, explanation = cell.split('. ', 1)\n        assert status in {'PASS', 'FIXED', 'N/A'} and explanation.endswith('.'), cell\n        if status == 'N/A':\n            assert len(explanation.split()) > 3, cell\n            assert not (row['reads_stored_data'] and key in {'strict_decoding', 'types_before_conversion', 'finite_numbers'}), row\n        if status == 'FIXED':\n            assert row.get('fault_class'), row\n        observed[status] += 1\nassert dict(collections.Counter(row['file'] for row in rows)) == record['self_check']['inventory']['rows_by_file']\noutput = subprocess.check_output([sys.executable, '-m', 'pytest', '--collect-only', '-q', '-p', 'no:cacheprovider', *sorted(refs)], text=True)\nassert all(any(line == ref or line.startswith(ref + '[') for line in output.splitlines()) for ref in refs), output\ncollected = sum(line.startswith('reports/tests/') for line in output.splitlines())\nprint(json.dumps({'status': 'PASS', 'rows': len(rows), 'cells': dict(observed), 'test_functions': len(refs), 'collected_cases': collected}, sort_keys=True))\nPY",
+      "result": {
+        "cells": {
+          "N/A": 16,
+          "PASS": 54
+        },
+        "collected_cases": 88,
+        "rows": 14,
+        "status": "PASS",
+        "test_functions": 11
+      },
+      "stdout_sha256": "223c1366b9429beaf7524859e139f2035948052a7c270bfdd746e1df2510fd60"
+    },
+    "checkpoint": "3947c2ce8c7847037510745c8ff7c781b0bad614",
+    "inventory": {
+      "call_sites": 72,
+      "checkpoint": "ebd839f354cefcc5623fafc7116f029f4f2a9a78",
+      "consumer_search_sha256": "4f703d89e93f778e200d3713c93215304b170b2aa65de18a1b6e7b876c587686",
+      "definition_and_reader_inventory_sha256": "c21d3d63c81f3b3be60b8af7f54234b2f39865ca5c2ef02359e7d898e053be51",
+      "definitions": 140,
+      "other_source_changes": {
+        "scripts/validate_ocor_development_plan.py": "Five literal path admissions. The validation and file reading functions are identical to the base."
+      },
+      "rows_by_file": {
+        "ocor-runtime/tools/evidence_manifest.py": 7,
+        "scripts/validate_current_evidence_head.py": 7
+      },
+      "scope": "The table examines the new selection and its immediate acquisition and consumer paths. The original CLI projections and historical qualification routines retain their existing contract and guards.",
+      "search": "git diff --name-only origin/main HEAD; AST walk of functions and reader calls; rg -n 'select_current_evidence|_repository_pair|validate_manifest|_manifest_from_bytes' scripts ocor-runtime/tools reports/tests"
+    },
+    "rows": [
+      {
+        "checks": {
+          "binding": "PASS. Absence and invalid state fail selection.",
+          "finite_numbers": "PASS. The acquisition rejects nested NaN, both infinities and finite syntax that overflows to infinity.",
+          "resources": "PASS. The existing Store uses scoped file reads and translates read errors into missing or unreadable data.",
+          "strict_decoding": "PASS. Invalid UTF-8, invalid JSON, isolated surrogate keys and values are refused. A valid surrogate pair is accepted.",
+          "types_before_conversion": "PASS. E1 requires an object with a list of non-empty task strings."
+        },
+        "file": "scripts/validate_current_evidence_head.py",
+        "function": "_completed",
+        "oracle": "The JSON literals have a prescribed valid or invalid form. The 27 document-by-literal cells exercise the public manifest consumer.",
+        "path": "State JSON delivered to E1",
+        "reads_stored_data": true,
+        "tests": [
+          "reports/tests/test_evidence_manifest_regression_class.py::test_repository_documents_are_decoded_before_selecting_the_pair"
+        ]
+      },
+      {
+        "checks": {
+          "binding": "PASS. The selected bytes and identity agree with the independent fixture.",
+          "finite_numbers": "PASS. The acquisition rejects nested NaN, both infinities and finite syntax that overflows to infinity.",
+          "resources": "PASS. The existing Store uses scoped file reads and translates read errors into missing or unreadable data.",
+          "strict_decoding": "PASS. Invalid UTF-8, invalid JSON, isolated surrogate keys and values are refused. A valid surrogate pair is accepted.",
+          "types_before_conversion": "PASS. Record identity fields are validated before the graph receives them."
+        },
+        "file": "scripts/validate_current_evidence_head.py",
+        "function": "_load_record",
+        "oracle": "The fixture names the independent expected record identity and uses hashlib for its raw digest.",
+        "path": "Evidence record bytes delivered to the graph",
+        "reads_stored_data": true,
+        "tests": [
+          "reports/tests/test_evidence_manifest_regression_class.py::test_repository_documents_are_decoded_before_selecting_the_pair",
+          "reports/tests/test_evidence_manifest_regression_class.py::test_selector_materialises_only_the_canonical_record_pair_once"
+        ]
+      },
+      {
+        "checks": {
+          "binding": "PASS. Tested pair membership survives permutations.",
+          "finite_numbers": "PASS. The acquisition rejects nested NaN, both infinities and finite syntax that overflows to infinity.",
+          "resources": "PASS. The existing Store uses scoped file reads and translates read errors into missing or unreadable data.",
+          "strict_decoding": "PASS. Invalid UTF-8, invalid JSON, isolated surrogate keys and values are refused. A valid surrogate pair is accepted.",
+          "types_before_conversion": "PASS. The root must be an object and artifacts a list. Invalid entry forms remain visible to the existing admission checks."
+        },
+        "file": "scripts/validate_current_evidence_head.py",
+        "function": "_manifest_from_bytes",
+        "oracle": "The JSON literals have a prescribed valid or invalid form. The 27 document-by-literal cells exercise the public manifest consumer.",
+        "path": "Manifest bytes delivered to E1",
+        "reads_stored_data": true,
+        "tests": [
+          "reports/tests/test_evidence_manifest_regression_class.py::test_repository_documents_are_decoded_before_selecting_the_pair",
+          "reports/tests/test_evidence_manifest_regression_class.py::test_repository_walk_is_independent_of_manifest_order"
+        ]
+      },
+      {
+        "checks": {
+          "binding": "PASS. The existing reconciliation check refuses a second branch or an alias of the wrong identity.",
+          "finite_numbers": "PASS. The shared acquisition decoder rejects non-finite numbers throughout the object.",
+          "resources": "PASS. The existing Store uses scoped file reads and translates read errors into missing or unreadable data.",
+          "strict_decoding": "PASS. The existing strict decoder rejects invalid or unreadable documents.",
+          "types_before_conversion": "PASS. The existing projection validates the reconciliation fields before graph use."
+        },
+        "file": "scripts/validate_current_evidence_head.py",
+        "function": "_load_recon",
+        "oracle": "The existing reconciliation fixtures designate the surviving path independently of the selector.",
+        "path": "Reconciliation data delivered to E1",
+        "reads_stored_data": true,
+        "tests": [
+          "reports/tests/test_validate_current_evidence_head.py::RepairCycle1Tests::test_reconciliation_rejects_an_extraneous_branch"
+        ]
+      },
+      {
+        "checks": {
+          "binding": "PASS. The independent graph cases reject missing and competing heads.",
+          "finite_numbers": "N/A. This path manipulates identities or paths and receives no numeric value.",
+          "resources": "N/A. The path has no external data resource to release.",
+          "strict_decoding": "N/A. This path receives typed objects created by the same module and performs no text decoding.",
+          "types_before_conversion": "PASS. Only a selected Rec and its mapped identity are returned."
+        },
+        "file": "scripts/validate_current_evidence_head.py",
+        "function": "_validated_head",
+        "oracle": "The fixture names the independent expected record identity and uses hashlib for its raw digest.",
+        "path": "Validated graph and identity lookup",
+        "reads_stored_data": false,
+        "tests": [
+          "reports/tests/test_evidence_manifest_regression_class.py::test_repository_walk_rejects_invalid_selection_or_pair",
+          "reports/tests/test_evidence_manifest_regression_class.py::test_selector_materialises_only_the_canonical_record_pair_once"
+        ]
+      },
+      {
+        "checks": {
+          "binding": "PASS. No head survives an E1 finding.",
+          "finite_numbers": "N/A. This path manipulates identities or paths and receives no numeric value.",
+          "resources": "N/A. The path has no external data resource to release.",
+          "strict_decoding": "N/A. This path receives typed objects created by the same module and performs no text decoding.",
+          "types_before_conversion": "PASS. The projection preserves typed heads and findings from the graph."
+        },
+        "file": "scripts/validate_current_evidence_head.py",
+        "function": "_decide",
+        "oracle": "The fixture names the independent expected record identity and uses hashlib for its raw digest.",
+        "path": "Graph projection delivered to the consumer selection",
+        "reads_stored_data": false,
+        "tests": [
+          "reports/tests/test_evidence_manifest_regression_class.py::test_repository_walk_rejects_invalid_selection_or_pair",
+          "reports/tests/test_evidence_manifest_regression_class.py::test_repository_walk_is_independent_of_manifest_order"
+        ]
+      },
+      {
+        "checks": {
+          "binding": "PASS. The selected identity, the record and manifest bytes, and the sole companion match the fixture or selection refuses.",
+          "finite_numbers": "PASS. State, manifest and record values pass the finite-number check before raw lookup. Raw bytes have no numeric fields.",
+          "resources": "PASS. The existing Store uses scoped file reads and translates read errors into missing or unreadable data.",
+          "strict_decoding": "PASS. Manifest and record decoding already passed strict acquisition. Raw bytes are hashed verbatim and carry no JSON fields.",
+          "types_before_conversion": "PASS. Path membership is counted by canonical identity and absent raw returns a finding."
+        },
+        "file": "scripts/validate_current_evidence_head.py",
+        "function": "select_current_evidence",
+        "oracle": "The fixture derives the expected sibling name and hashlib digest. Both roles have three alias variants and the consumer sees all six duplicates.",
+        "path": "Selected raw acquired by exact companion path and manifest membership",
+        "reads_stored_data": true,
+        "tests": [
+          "reports/tests/test_evidence_manifest_regression_class.py::test_selector_materialises_only_the_canonical_record_pair_once",
+          "reports/tests/test_evidence_manifest_regression_class.py::test_repository_selector_rejects_duplicate_members_with_equivalent_paths",
+          "reports/tests/test_evidence_manifest_regression_class.py::test_repository_walk_rejects_invalid_selection_or_pair"
+        ]
+      },
+      {
+        "checks": {
+          "binding": "PASS. Repository spelling and canonical path must identify the same manifest.",
+          "finite_numbers": "N/A. This path manipulates identities or paths and receives no numeric value.",
+          "resources": "N/A. The path has no external data resource to release.",
+          "strict_decoding": "N/A. Path is already text and this function opens no contents.",
+          "types_before_conversion": "PASS. Rejects a wrong manifest path or an alias crossing the repository boundary."
+        },
+        "file": "ocor-runtime/tools/evidence_manifest.py",
+        "function": "_repository_manifest",
+        "oracle": "The fixture names the real manifest and the alias explicitly.",
+        "path": "Requested manifest path and filesystem resolution",
+        "reads_stored_data": false,
+        "tests": [
+          "reports/tests/test_evidence_manifest_regression_class.py::test_repository_manifest_path_cannot_fall_back_to_local_selection",
+          "reports/tests/test_evidence_manifest_regression_class.py::test_repository_manifest_symlink_cannot_use_the_local_contract"
+        ]
+      },
+      {
+        "checks": {
+          "binding": "PASS. The selected record bytes and the manifest bytes are the ones acquired by the selector.",
+          "finite_numbers": "PASS. The acquisition rejects nested NaN, both infinities and finite syntax that overflows to infinity.",
+          "resources": "N/A. The path has no external data resource to release.",
+          "strict_decoding": "PASS. Invalid UTF-8, invalid JSON, isolated surrogate keys and values are refused. A valid surrogate pair is accepted.",
+          "types_before_conversion": "PASS. The consumer requires an object. Both decoded documents have already passed strict selector acquisition."
+        },
+        "file": "ocor-runtime/tools/evidence_manifest.py",
+        "function": "_decode_object",
+        "oracle": "The JSON literals have a prescribed valid or invalid form. The 27 document-by-literal cells exercise the public manifest consumer.",
+        "path": "Acquired manifest and selected record",
+        "reads_stored_data": true,
+        "tests": [
+          "reports/tests/test_evidence_manifest_regression_class.py::test_repository_documents_are_decoded_before_selecting_the_pair",
+          "reports/tests/test_evidence_manifest_regression_class.py::test_selector_materialises_only_the_canonical_record_pair_once"
+        ]
+      },
+      {
+        "checks": {
+          "binding": "PASS. Duplicates and wrong owners are refused.",
+          "finite_numbers": "PASS. Numeric values are rejected when non-finite by the earlier decoder. Artifact paths and owner comparisons use text.",
+          "resources": "N/A. The path has no external data resource to release.",
+          "strict_decoding": "PASS. These rows come from the strict manifest decoder.",
+          "types_before_conversion": "PASS. Name and owner require an exact unique member; malformed candidates cannot stand in for it."
+        },
+        "file": "ocor-runtime/tools/evidence_manifest.py",
+        "function": "_selected_pair_entry",
+        "oracle": "The fixture names the independent expected record identity and uses hashlib for its raw digest.",
+        "path": "Artifact rows read from acquired manifest",
+        "reads_stored_data": true,
+        "tests": [
+          "reports/tests/test_evidence_manifest_regression_class.py::test_repository_walk_rejects_invalid_selection_or_pair",
+          "reports/tests/test_evidence_manifest_regression_class.py::test_repository_selector_rejects_duplicate_members_with_equivalent_paths"
+        ]
+      },
+      {
+        "checks": {
+          "binding": "PASS. Manifest SHA-256, record SHA-256, raw identity and owning task all participate before the historical walk.",
+          "finite_numbers": "PASS. The acquisition rejects nested NaN, both infinities and finite syntax that overflows to infinity.",
+          "resources": "N/A. The path has no external data resource to release.",
+          "strict_decoding": "PASS. Invalid UTF-8, invalid JSON, isolated surrogate keys and values are refused. A valid surrogate pair is accepted.",
+          "types_before_conversion": "PASS. The same-module selector returns either a frozen selection or a finding. Missing or invalid data go through the finding path."
+        },
+        "file": "ocor-runtime/tools/evidence_manifest.py",
+        "function": "_repository_pair",
+        "oracle": "The fixture names the independent expected record identity and uses hashlib for its raw digest.",
+        "path": "Selection answer from the current-head interface",
+        "reads_stored_data": true,
+        "tests": [
+          "reports/tests/test_evidence_manifest_regression_class.py::test_repository_walk_rejects_invalid_selection_or_pair",
+          "reports/tests/test_evidence_manifest_regression_class.py::test_selector_materialises_only_the_canonical_record_pair_once",
+          "reports/tests/test_evidence_manifest_regression_class.py::test_repository_documents_are_decoded_before_selecting_the_pair"
+        ]
+      },
+      {
+        "checks": {
+          "binding": "PASS. The repository arm uses the exact pair and retains the original predecessor checks.",
+          "finite_numbers": "PASS. Repository head and manifest pass strict acquisition before the older eligibility checks.",
+          "resources": "N/A. The path has no external data resource to release.",
+          "strict_decoding": "PASS. The new repository arm uses strict acquisition. Existing local fixtures exercise the separate historical arm.",
+          "types_before_conversion": "PASS. The repository arm consumes the selected object and typed failure. Existing qualification rules still apply."
+        },
+        "file": "ocor-runtime/tools/evidence_manifest.py",
+        "function": "validate_manifest",
+        "oracle": "An explicit sequence of fixture identities and independent file digests determines the expected walk. Record and raw permutations produce 36 matching outcomes.",
+        "path": "Repository selection versus local historical pair",
+        "reads_stored_data": true,
+        "tests": [
+          "reports/tests/test_evidence_manifest_regression_class.py::test_repository_walk_is_independent_of_manifest_order",
+          "reports/tests/test_evidence_manifest_regression_class.py::test_repository_qualifying_head_uses_its_own_listed_pair",
+          "reports/tests/test_evidence_manifest_regression_class.py::test_repository_walk_rejects_invalid_selection_or_pair",
+          "reports/tests/test_evidence_manifest_regression_class.py::test_legacy_regression_hop_declared_digest_is_checked"
+        ]
+      },
+      {
+        "checks": {
+          "binding": "PASS. The named historical hash and manifested bytes determine whether the hop is accepted.",
+          "finite_numbers": "PASS. E1 checks finiteness of the acquired repository evidence records before the walk.",
+          "resources": "PASS. File reads own no persistent handles.",
+          "strict_decoding": "PASS. E1 reads repository predecessor JSON strictly before the existing historical walk opens it.",
+          "types_before_conversion": "PASS. The unchanged historical walk checks predecessor identity, path, and task using the existing fixture tests."
+        },
+        "file": "ocor-runtime/tools/evidence_manifest.py",
+        "function": "_superseded",
+        "oracle": "The fixture calculates the old digest independently and then changes the predecessor.",
+        "path": "Historical predecessor read after selection",
+        "reads_stored_data": true,
+        "tests": [
+          "reports/tests/test_evidence_manifest_regression_class.py::test_legacy_regression_hop_declared_digest_is_checked",
+          "reports/tests/test_evidence_manifest_regression_class.py::test_repository_walk_rejects_invalid_selection_or_pair"
+        ]
+      },
+      {
+        "checks": {
+          "binding": "PASS. Real repository compatibility is also exercised through the exact 0004 command in the local gate.",
+          "finite_numbers": "N/A. This path manipulates identities or paths and receives no numeric value.",
+          "resources": "N/A. The path has no external data resource to release.",
+          "strict_decoding": "N/A. This path receives typed objects created by the same module and performs no text decoding.",
+          "types_before_conversion": "PASS. The CLI parses required arguments and projects the typed ManifestError diagnostic."
+        },
+        "file": "ocor-runtime/tools/evidence_manifest.py",
+        "function": "main",
+        "oracle": "Exit 0 for intact 0004 and exit 1 for the missing or different raw of its selected head.",
+        "path": "CLI projects validate_manifest outcome",
+        "reads_stored_data": false,
+        "tests": [
+          "reports/tests/test_evidence_manifest_regression_class.py::test_cli_reports_pass_for_a_regression_head",
+          "reports/tests/test_evidence_manifest_regression_class.py::test_repository_walk_rejects_invalid_selection_or_pair"
+        ]
+      }
+    ]
+  },
   "status": "CANDIDATE_PENDING_PRE_CAMPAIGN_REVIEW",
   "task_id": "OCOR-DEV-REM-0072",
   "unchanged_top_level_ast_nodes": 95
