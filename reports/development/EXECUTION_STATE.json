@@ -14,16 +14,16 @@
     },
     "background_processes_remaining": false,
     "base_sha": "f1501d3aa654c447c9459df8d16cbcfb468ffa56",
-    "baseline_commit": "f1501d3aa654c447c9459df8d16cbcfb468ffa56",
+    "baseline_commit": "c645bf6f3a59c7f2593bd8d040d27c71c2976df4",
     "blocking_decision_request": null,
     "branch": "governed/ocor-dev-rem-0070-current-head-selection",
     "candidate_branch": "governed/ocor-dev-rem-0070-current-head-selection",
-    "candidate_code_head": null,
+    "candidate_code_head": "2bc0e6794b35dc9b557a611e82e24683f8ca13a3",
     "candidate_evidence_paths": [],
     "candidate_evidence_reference": null,
-    "candidate_head": "3217dd4701e0519a6163d9145ecf6cfc882e5372",
+    "candidate_head": "c3ab626cc1ab78e186d11b749f0fb95300779e17",
     "candidate_local_branch": "governed/ocor-dev-rem-0070-current-head-selection",
-    "candidate_remote_head": "3217dd4701e0519a6163d9145ecf6cfc882e5372",
+    "candidate_remote_head": "c3ab626cc1ab78e186d11b749f0fb95300779e17",
     "candidate_worktree": ".ocor/worktrees/rem-0070-current-head-selection",
     "canonical_r1_disposition": {
       "adopted_option": "2",
@@ -40,6 +40,9 @@
       "reports/assurance/OCOR-DEV-REM-0070-RCCAD/README.md",
       "reports/planning/OCOR_PLANNING_VALIDATION_REPORT.md",
       "reports/planning/OCOR_PLAN_RUN_STATE.json",
+      "reports/tests/test_evidence_input_drift.py",
+      "scripts/validate_current_evidence_head.py",
+      "scripts/validate_evidence_input_drift.py",
       "scripts/validate_ocor_development_plan.py"
     ],
     "ci_argv_launcher_decision_request": {
@@ -1469,11 +1472,14 @@
       "reports/development/EXECUTION_STATE.json",
       "reports/development/ITERATION_LOG.md"
     ],
-    "exact_next_action": "Riprendere OCOR-DEV-REM-0070 dall\u2019HEAD 3217dd4701e0519a6163d9145ecf6cfc882e5372 nel worktree .ocor/worktrees/rem-0070-current-head-selection. Leggere il contratto reports/assurance/OCOR-DEV-REM-0070-RCCAD/README.md (commit 50204c5d453018df3cc0fb50b25ebc6bbf7b74a0). Prima del codice scrivere ed eseguire il RED della matrice con oracolo indipendente: in particolare la deriva deve rifiutare due teste concorrenti anche con data maggiore e hash coincidenti. Poi usare la stessa decisione E1 dell\u2019interfaccia REM-0072 e provare i controlli comuni sui record reali. Se main avanza, rimisurare i pin sul risultato integrabile.",
-    "execution_commit": "10445339422eaf3ce5a3de5267bea963c1b8aa8d",
+    "exact_next_action": "Riprendere OCOR-DEV-REM-0070 da c3ab626cc1ab78e186d11b749f0fb95300779e17 in .ocor/worktrees/rem-0070-current-head-selection. Chiudere le prove RED/GREEN dei guasti di acquisizione e I/O previsti dal contratto (enumerazione, lettura, Git e NUL terminale) e verificare sul corpus la disposizione delle chiavi JSON duplicate. Preservare E1/E2/E3 e il lettore REM-0072. Completare le sonde di mutazione e il record RCCAD. Rimisurare i pin sul risultato integrabile, eseguire il PRE-CAMPAIGN-GATE e chiedere la revisione preventiva al loop prima della campagna.",
+    "execution_commit": "2bc0e6794b35dc9b557a611e82e24683f8ca13a3",
     "executor": "Codex (OpenAI), modello ed effort non esposti alla sessione",
-    "existing_tests_changed": false,
-    "full_campaign": "NOT_EXECUTED",
+    "existing_tests_changed": true,
+    "full_campaign": {
+      "head_sha": "c3ab626cc1ab78e186d11b749f0fb95300779e17",
+      "status": "NOT_EXECUTED"
+    },
     "full_suite": "NOT_EXECUTED",
     "fuseki_rebuild_identity_20261121": {
       "candidate_branch": "governed/fuseki-rebuild-identity-20261121",
@@ -1806,7 +1812,7 @@
       "status": "APPLIED_REVIEW_DISPOSED_GATE_PASSED",
       "vf004_schema_conformance": "NOT_CORRECTED"
     },
-    "head_sha": "3217dd4701e0519a6163d9145ecf6cfc882e5372",
+    "head_sha": "c3ab626cc1ab78e186d11b749f0fb95300779e17",
     "head_sha_role": "CONTRACT_AND_PLAN_ADMISSION_CHECKPOINT",
     "historical_baseline_commit_before_continuita_recheck_20261204": "fae219d63a09109a7e8b2639cdc0c274487de34b",
     "historical_baseline_commit_before_evidence_inputs_a1_seal": "f55ce3377a091ddf621ae475ae1116cfa1d7157e",
@@ -23998,6 +24004,57 @@
       "updated_at": "2026-12-12T00:39:52Z",
       "worktree": ".ocor/worktrees/rem-0070-current-head-selection"
     },
+    "rem0070_red_green_checkpoint": {
+      "base_sha": "f1501d3aa654c447c9459df8d16cbcfb468ffa56",
+      "branch": "governed/ocor-dev-rem-0070-current-head-selection",
+      "corpus_comparison": {
+        "completed": 75,
+        "completed_pins": 0,
+        "historical_heads": 87,
+        "historical_residual_pins": 16,
+        "inputs_checked": 854,
+        "stdout_sha256": "6fa301797e9849520cafe90909bcc83ff0506051a42cf5a908c5f95b94784b46"
+      },
+      "full_campaign": "NOT_EXECUTED",
+      "green": {
+        "command": "python -m pytest -q reports/tests/test_evidence_input_drift.py",
+        "commit": "2bc0e6794b35dc9b557a611e82e24683f8ca13a3",
+        "drift_stdout_sha256": "e3e307ff8fd64f9ce28d4e5ed313a4b61b0bdc057ba0cca1d3ca3730c7a0c51a",
+        "e1_stdout_sha256": "b897ec750145ac583bb7e5d06f962df25949ba6c8776416f4f3ac1dfbe344ef1",
+        "failed": 0,
+        "matrix_stdout_sha256": "b19ba7f417d7cde94d084bb5b7e69e1a6f1970f23c2d3fd021b768bde25580cf",
+        "mypy_stdout_sha256": "e8f1d8a1e847e610d11727b0d35c9a81b39da37c2db5a3dd5b77f681c1d9ab82",
+        "passed": 63,
+        "skipped": 0
+      },
+      "head_sha": "c3ab626cc1ab78e186d11b749f0fb95300779e17",
+      "implementer": {
+        "agent": "Codex CLI",
+        "effort": "NOT_EXPOSED_BY_RUNTIME",
+        "model": "NOT_EXPOSED_BY_RUNTIME",
+        "provider": "OpenAI",
+        "scope": "Matrice RED, implementazione della selezione comune E1 e verifica dei pin"
+      },
+      "independent_verification": "NOT_EXECUTED",
+      "measured_main_sha": "c645bf6f3a59c7f2593bd8d040d27c71c2976df4",
+      "next_action": "Riprendere OCOR-DEV-REM-0070 da c3ab626cc1ab78e186d11b749f0fb95300779e17 in .ocor/worktrees/rem-0070-current-head-selection. Chiudere le prove RED/GREEN dei guasti di acquisizione e I/O previsti dal contratto (enumerazione, lettura, Git e NUL terminale) e verificare sul corpus la disposizione delle chiavi JSON duplicate. Preservare E1/E2/E3 e il lettore REM-0072. Completare le sonde di mutazione e il record RCCAD. Rimisurare i pin sul risultato integrabile, eseguire il PRE-CAMPAIGN-GATE e chiedere la revisione preventiva al loop prima della campagna.",
+      "pre_campaign_gate": "NOT_EXECUTED",
+      "preventive_review": "NOT_EXECUTED",
+      "red": {
+        "command": "python -m pytest -q --tb=short reports/tests/test_evidence_input_drift.py",
+        "commit": "58ed98195fbcaf4618725473bdefa38992406b3a",
+        "exit_code": 1,
+        "failed": 38,
+        "fork_result": "E1 TWO_SUCCESSORS, drift PASS alla base",
+        "fork_stdout_sha256": "afdcf14b324dd3b46e0d5b0187ccbcd1120c12f22d3f565636c7846129916362",
+        "matrix_stdout_sha256": "96e85c154b6907b8deb66d9cbd796ef139d1bc32bfbc0f8cfebc2eefa3e6e5aa",
+        "passed": 25,
+        "skipped": 0
+      },
+      "status": "IN_PROGRESS_SHARED_SELECTION_GREEN_ACQUISITION_ASSURANCE_PENDING",
+      "updated_at": "2026-12-12T01:09:31Z",
+      "worktree": ".ocor/worktrees/rem-0070-current-head-selection"
+    },
     "rem0072_integration": {
       "completed_at": "2026-12-11T23:40:31Z",
       "implementer": {
@@ -24266,7 +24323,7 @@
       "worktree": ".ocor/worktrees/state-sync-rem0063-seal-20261211"
     },
     "state_sync_worktree": ".ocor/worktrees/state-sync-rem0063-seal-20261211",
-    "status": "IN_PROGRESS_CONTRACT_RECORDED_RED_PENDING",
+    "status": "IN_PROGRESS_SHARED_SELECTION_GREEN_ACQUISITION_ASSURANCE_PENDING",
     "task_id": "OCOR-DEV-REM-0070",
     "terminal_blocked_at": "2026-11-24T15:30:45Z",
     "terminal_blocked_confirmed_at": "2026-11-24T15:40:45Z",
@@ -24337,7 +24394,7 @@
     "unit": "OCOR-DEV-REM-0070",
     "unit_head": "f133f8d6f446bc6aecd2d2e6db0eb9479b51278f",
     "unresolved_blockers": [],
-    "updated_at": "2026-12-12T00:39:52Z",
+    "updated_at": "2026-12-12T01:09:31Z",
     "verdict_sha256": "aa4d79726e7037176ae7a04d650eafffba16f06d46dc80ee44ac1fccf13e805f",
     "verify_request_id": null,
     "worktree": ".ocor/worktrees/rem-0070-current-head-selection"
@@ -26115,7 +26172,7 @@
       "terminal_disposition": "BLOCKED_NO_CYCLE_5"
     }
   },
-  "baseline_commit": "f1501d3aa654c447c9459df8d16cbcfb468ffa56",
+  "baseline_commit": "c645bf6f3a59c7f2593bd8d040d27c71c2976df4",
   "blockers": [
     {
       "id": "GITHUB-BRANCH-PROTECTION-001",
@@ -83665,8 +83722,8 @@
     "verifier_for_reserve_implementer_tasks": "First eligible provider in the verifier order; all implementers and providers declared in evidence/request; actual process/model/provider in the verdict"
   },
   "mandate_phase_status": "NORMATIVE_CONFORMANCE_PLAN_APPROVED_REMEDIATION_UNITS_IN_ORDER_G6_BEHIND_POINT_11",
-  "next_action": "Riprendere OCOR-DEV-REM-0070 dall\u2019HEAD 3217dd4701e0519a6163d9145ecf6cfc882e5372 nel worktree .ocor/worktrees/rem-0070-current-head-selection. Leggere il contratto reports/assurance/OCOR-DEV-REM-0070-RCCAD/README.md (commit 50204c5d453018df3cc0fb50b25ebc6bbf7b74a0). Prima del codice scrivere ed eseguire il RED della matrice con oracolo indipendente: in particolare la deriva deve rifiutare due teste concorrenti anche con data maggiore e hash coincidenti. Poi usare la stessa decisione E1 dell\u2019interfaccia REM-0072 e provare i controlli comuni sui record reali. Se main avanza, rimisurare i pin sul risultato integrabile.",
-  "next_executable_action": "Riprendere OCOR-DEV-REM-0070 dall\u2019HEAD 3217dd4701e0519a6163d9145ecf6cfc882e5372 nel worktree .ocor/worktrees/rem-0070-current-head-selection. Leggere il contratto reports/assurance/OCOR-DEV-REM-0070-RCCAD/README.md (commit 50204c5d453018df3cc0fb50b25ebc6bbf7b74a0). Prima del codice scrivere ed eseguire il RED della matrice con oracolo indipendente: in particolare la deriva deve rifiutare due teste concorrenti anche con data maggiore e hash coincidenti. Poi usare la stessa decisione E1 dell\u2019interfaccia REM-0072 e provare i controlli comuni sui record reali. Se main avanza, rimisurare i pin sul risultato integrabile.",
+  "next_action": "Riprendere OCOR-DEV-REM-0070 da c3ab626cc1ab78e186d11b749f0fb95300779e17 in .ocor/worktrees/rem-0070-current-head-selection. Chiudere le prove RED/GREEN dei guasti di acquisizione e I/O previsti dal contratto (enumerazione, lettura, Git e NUL terminale) e verificare sul corpus la disposizione delle chiavi JSON duplicate. Preservare E1/E2/E3 e il lettore REM-0072. Completare le sonde di mutazione e il record RCCAD. Rimisurare i pin sul risultato integrabile, eseguire il PRE-CAMPAIGN-GATE e chiedere la revisione preventiva al loop prima della campagna.",
+  "next_executable_action": "Riprendere OCOR-DEV-REM-0070 da c3ab626cc1ab78e186d11b749f0fb95300779e17 in .ocor/worktrees/rem-0070-current-head-selection. Chiudere le prove RED/GREEN dei guasti di acquisizione e I/O previsti dal contratto (enumerazione, lettura, Git e NUL terminale) e verificare sul corpus la disposizione delle chiavi JSON duplicate. Preservare E1/E2/E3 e il lettore REM-0072. Completare le sonde di mutazione e il record RCCAD. Rimisurare i pin sul risultato integrabile, eseguire il PRE-CAMPAIGN-GATE e chiedere la revisione preventiva al loop prima della campagna.",
   "ocor_dev_0055_status": {
     "branch": "task/OCOR-DEV-0055-retention-expiry-revocation-forgetting-legal-hold",
     "candidate_head": "48705277f453d8574eb6fe66c1b035e2f8a506f1",
@@ -84906,7 +84963,7 @@
     "current_unit_blocked_by": [],
     "current_unit_only_due_to_po": true,
     "executable_now": [
-      "OCOR-DEV-REM-0070:red"
+      "OCOR-DEV-REM-0070:acquisition-assurance"
     ],
     "executable_now_note": "Azioni successive al merge di questo state sync. La richiesta sui pesi non blocca REM-0070.",
     "historical_before_rem0063_0031_evidence_deposit": {
@@ -88179,6 +88236,57 @@
     "task_file_newlines": 4576,
     "task_file_sections": 279,
     "task_file_sha256": "ce197153cecb19a6204e5083a0290936e579a50aadbc1eee867e6b522c53b5ba"
+  },
+  "rem0070_red_green_checkpoint": {
+    "base_sha": "f1501d3aa654c447c9459df8d16cbcfb468ffa56",
+    "branch": "governed/ocor-dev-rem-0070-current-head-selection",
+    "corpus_comparison": {
+      "completed": 75,
+      "completed_pins": 0,
+      "historical_heads": 87,
+      "historical_residual_pins": 16,
+      "inputs_checked": 854,
+      "stdout_sha256": "6fa301797e9849520cafe90909bcc83ff0506051a42cf5a908c5f95b94784b46"
+    },
+    "full_campaign": "NOT_EXECUTED",
+    "green": {
+      "command": "python -m pytest -q reports/tests/test_evidence_input_drift.py",
+      "commit": "2bc0e6794b35dc9b557a611e82e24683f8ca13a3",
+      "drift_stdout_sha256": "e3e307ff8fd64f9ce28d4e5ed313a4b61b0bdc057ba0cca1d3ca3730c7a0c51a",
+      "e1_stdout_sha256": "b897ec750145ac583bb7e5d06f962df25949ba6c8776416f4f3ac1dfbe344ef1",
+      "failed": 0,
+      "matrix_stdout_sha256": "b19ba7f417d7cde94d084bb5b7e69e1a6f1970f23c2d3fd021b768bde25580cf",
+      "mypy_stdout_sha256": "e8f1d8a1e847e610d11727b0d35c9a81b39da37c2db5a3dd5b77f681c1d9ab82",
+      "passed": 63,
+      "skipped": 0
+    },
+    "head_sha": "c3ab626cc1ab78e186d11b749f0fb95300779e17",
+    "implementer": {
+      "agent": "Codex CLI",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "model": "NOT_EXPOSED_BY_RUNTIME",
+      "provider": "OpenAI",
+      "scope": "Matrice RED, implementazione della selezione comune E1 e verifica dei pin"
+    },
+    "independent_verification": "NOT_EXECUTED",
+    "measured_main_sha": "c645bf6f3a59c7f2593bd8d040d27c71c2976df4",
+    "next_action": "Riprendere OCOR-DEV-REM-0070 da c3ab626cc1ab78e186d11b749f0fb95300779e17 in .ocor/worktrees/rem-0070-current-head-selection. Chiudere le prove RED/GREEN dei guasti di acquisizione e I/O previsti dal contratto (enumerazione, lettura, Git e NUL terminale) e verificare sul corpus la disposizione delle chiavi JSON duplicate. Preservare E1/E2/E3 e il lettore REM-0072. Completare le sonde di mutazione e il record RCCAD. Rimisurare i pin sul risultato integrabile, eseguire il PRE-CAMPAIGN-GATE e chiedere la revisione preventiva al loop prima della campagna.",
+    "pre_campaign_gate": "NOT_EXECUTED",
+    "preventive_review": "NOT_EXECUTED",
+    "red": {
+      "command": "python -m pytest -q --tb=short reports/tests/test_evidence_input_drift.py",
+      "commit": "58ed98195fbcaf4618725473bdefa38992406b3a",
+      "exit_code": 1,
+      "failed": 38,
+      "fork_result": "E1 TWO_SUCCESSORS, drift PASS alla base",
+      "fork_stdout_sha256": "afdcf14b324dd3b46e0d5b0187ccbcd1120c12f22d3f565636c7846129916362",
+      "matrix_stdout_sha256": "96e85c154b6907b8deb66d9cbd796ef139d1bc32bfbc0f8cfebc2eefa3e6e5aa",
+      "passed": 25,
+      "skipped": 0
+    },
+    "status": "IN_PROGRESS_SHARED_SELECTION_GREEN_ACQUISITION_ASSURANCE_PENDING",
+    "updated_at": "2026-12-12T01:09:31Z",
+    "worktree": ".ocor/worktrees/rem-0070-current-head-selection"
   },
   "rem0071_http_transport_self_check_20261211": {
     "base_sha": "2891ebb85308176693986e6c391bc816a0b1d6d8",
@@ -120480,7 +120588,7 @@
         "OCOR-DEV-REM-0066",
         "OCOR-DEV-REM-0072"
       ],
-      "head_sha": "3217dd4701e0519a6163d9145ecf6cfc882e5372",
+      "head_sha": "c3ab626cc1ab78e186d11b749f0fb95300779e17",
       "id": "OCOR-DEV-REM-0070",
       "implementers": [
         {
@@ -120496,14 +120604,72 @@
           "model": "NOT_EXPOSED_BY_RUNTIME",
           "provider": "OpenAI",
           "scope": "Contratto, inventario dei pin e ammissione dei percorsi del dossier"
+        },
+        {
+          "agent": "Codex CLI",
+          "effort": "NOT_EXPOSED_BY_RUNTIME",
+          "model": "NOT_EXPOSED_BY_RUNTIME",
+          "provider": "OpenAI",
+          "scope": "Matrice RED, implementazione della selezione comune E1 e verifica dei pin"
         }
       ],
-      "next_action": "Riprendere OCOR-DEV-REM-0070 dall\u2019HEAD 3217dd4701e0519a6163d9145ecf6cfc882e5372 nel worktree .ocor/worktrees/rem-0070-current-head-selection. Leggere il contratto reports/assurance/OCOR-DEV-REM-0070-RCCAD/README.md (commit 50204c5d453018df3cc0fb50b25ebc6bbf7b74a0). Prima del codice scrivere ed eseguire il RED della matrice con oracolo indipendente: in particolare la deriva deve rifiutare due teste concorrenti anche con data maggiore e hash coincidenti. Poi usare la stessa decisione E1 dell\u2019interfaccia REM-0072 e provare i controlli comuni sui record reali. Se main avanza, rimisurare i pin sul risultato integrabile.",
+      "next_action": "Riprendere OCOR-DEV-REM-0070 da c3ab626cc1ab78e186d11b749f0fb95300779e17 in .ocor/worktrees/rem-0070-current-head-selection. Chiudere le prove RED/GREEN dei guasti di acquisizione e I/O previsti dal contratto (enumerazione, lettura, Git e NUL terminale) e verificare sul corpus la disposizione delle chiavi JSON duplicate. Preservare E1/E2/E3 e il lettore REM-0072. Completare le sonde di mutazione e il record RCCAD. Rimisurare i pin sul risultato integrabile, eseguire il PRE-CAMPAIGN-GATE e chiedere la revisione preventiva al loop prima della campagna.",
       "po_decision": "OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION (2026-12-11)",
       "queue_after": [
         "OCOR-DEV-REM-0060",
         "OCOR-DEV-REM-0063"
       ],
+      "red_green_checkpoint": {
+        "base_sha": "f1501d3aa654c447c9459df8d16cbcfb468ffa56",
+        "branch": "governed/ocor-dev-rem-0070-current-head-selection",
+        "corpus_comparison": {
+          "completed": 75,
+          "completed_pins": 0,
+          "historical_heads": 87,
+          "historical_residual_pins": 16,
+          "inputs_checked": 854,
+          "stdout_sha256": "6fa301797e9849520cafe90909bcc83ff0506051a42cf5a908c5f95b94784b46"
+        },
+        "full_campaign": "NOT_EXECUTED",
+        "green": {
+          "command": "python -m pytest -q reports/tests/test_evidence_input_drift.py",
+          "commit": "2bc0e6794b35dc9b557a611e82e24683f8ca13a3",
+          "drift_stdout_sha256": "e3e307ff8fd64f9ce28d4e5ed313a4b61b0bdc057ba0cca1d3ca3730c7a0c51a",
+          "e1_stdout_sha256": "b897ec750145ac583bb7e5d06f962df25949ba6c8776416f4f3ac1dfbe344ef1",
+          "failed": 0,
+          "matrix_stdout_sha256": "b19ba7f417d7cde94d084bb5b7e69e1a6f1970f23c2d3fd021b768bde25580cf",
+          "mypy_stdout_sha256": "e8f1d8a1e847e610d11727b0d35c9a81b39da37c2db5a3dd5b77f681c1d9ab82",
+          "passed": 63,
+          "skipped": 0
+        },
+        "head_sha": "c3ab626cc1ab78e186d11b749f0fb95300779e17",
+        "implementer": {
+          "agent": "Codex CLI",
+          "effort": "NOT_EXPOSED_BY_RUNTIME",
+          "model": "NOT_EXPOSED_BY_RUNTIME",
+          "provider": "OpenAI",
+          "scope": "Matrice RED, implementazione della selezione comune E1 e verifica dei pin"
+        },
+        "independent_verification": "NOT_EXECUTED",
+        "measured_main_sha": "c645bf6f3a59c7f2593bd8d040d27c71c2976df4",
+        "next_action": "Riprendere OCOR-DEV-REM-0070 da c3ab626cc1ab78e186d11b749f0fb95300779e17 in .ocor/worktrees/rem-0070-current-head-selection. Chiudere le prove RED/GREEN dei guasti di acquisizione e I/O previsti dal contratto (enumerazione, lettura, Git e NUL terminale) e verificare sul corpus la disposizione delle chiavi JSON duplicate. Preservare E1/E2/E3 e il lettore REM-0072. Completare le sonde di mutazione e il record RCCAD. Rimisurare i pin sul risultato integrabile, eseguire il PRE-CAMPAIGN-GATE e chiedere la revisione preventiva al loop prima della campagna.",
+        "pre_campaign_gate": "NOT_EXECUTED",
+        "preventive_review": "NOT_EXECUTED",
+        "red": {
+          "command": "python -m pytest -q --tb=short reports/tests/test_evidence_input_drift.py",
+          "commit": "58ed98195fbcaf4618725473bdefa38992406b3a",
+          "exit_code": 1,
+          "failed": 38,
+          "fork_result": "E1 TWO_SUCCESSORS, drift PASS alla base",
+          "fork_stdout_sha256": "afdcf14b324dd3b46e0d5b0187ccbcd1120c12f22d3f565636c7846129916362",
+          "matrix_stdout_sha256": "96e85c154b6907b8deb66d9cbd796ef139d1bc32bfbc0f8cfebc2eefa3e6e5aa",
+          "passed": 25,
+          "skipped": 0
+        },
+        "status": "IN_PROGRESS_SHARED_SELECTION_GREEN_ACQUISITION_ASSURANCE_PENDING",
+        "updated_at": "2026-12-12T01:09:31Z",
+        "worktree": ".ocor/worktrees/rem-0070-current-head-selection"
+      },
       "roles_condition": {
         "po_decision": "RUOLI-REM-0070 (2026-12-10)",
         "status": "SATISFIED"
@@ -120514,7 +120680,7 @@
         "Decisione del PO sui ruoli"
       ],
       "state_sync_prerequisite_merge": "92ed1aaf039547ac4b6b1ca46b4ee7258a6330b8",
-      "status": "IN_PROGRESS_CONTRACT_RECORDED_RED_PENDING",
+      "status": "IN_PROGRESS_SHARED_SELECTION_GREEN_ACQUISITION_ASSURANCE_PENDING",
       "title": "Una sola regola di selezione della testa corrente nei due gate",
       "worktree": ".ocor/worktrees/rem-0070-current-head-selection"
     },
@@ -133200,12 +133366,12 @@
       "path": "reports/development/EXECUTION_STATE.json"
     }
   },
-  "status": "REM0071_HTTP_REPAIR_GREEN_REGRESSION_PENDING",
+  "status": "IN_PROGRESS_SHARED_SELECTION_GREEN_ACQUISITION_ASSURANCE_PENDING",
   "terminal_loop_disposition": {
     "reason": "REM-0072 integrata. Riprende la coda governata.",
     "status": "NOT_TERMINAL"
   },
-  "updated_at": "2026-12-12T00:08:38Z",
+  "updated_at": "2026-12-12T01:09:31Z",
   "verification_queue": [
     {
       "head_sha": "6abdaf37bd5a87fffdaf14652782cf813e7c93ad",
