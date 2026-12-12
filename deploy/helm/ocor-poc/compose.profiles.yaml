@@ -903,7 +903,7 @@ configs:
                   payload = strict_json(raw.decode("utf-8"))
                   # Encoding the decoded strings rejects isolated JSON escape surrogates.
                   json.dumps(payload, ensure_ascii=False).encode("utf-8")
-              except ValueError:
+              except (ValueError, RecursionError):
                   raise OSError("OpenBao response is not a JSON object") from None
               if not isinstance(payload, dict):
                   raise OSError("OpenBao response is not a JSON object")
