@@ -933,3 +933,621 @@ def test_fixed_history(
         task_cases=2,
         mutants=1,
     )
+
+
+# Literal oracles from the nine independently fingerprinted programs.
+PAIRS = {
+    "20": {
+        "0050": ("requalified-rem0020.json", "requalified.json"),
+        "0051": ("requalified.json", "json"),
+        "0052": ("requalified.json", "json"),
+    },
+    "21": {
+        "0050": ("requalified-rem0021.json", "requalified-rem0020.json"),
+        "0052": ("requalified-rem0021.json", "requalified.json"),
+    },
+    "24": {
+        "0044": ("requalified-rem0024.json", "json"),
+        "0047": ("requalified-rem0024.json", "json"),
+        "0050": ("requalified-rem0024.json", "requalified-rem0026.json"),
+    },
+    "25": {
+        "0040": ("requalified-rem0025.json", "requalified-rem0022-ci.json"),
+        "0050": ("requalified-rem0025.json", "requalified-rem0022-ci.json"),
+    },
+    "26": {
+        "0040": ("requalified-rem0026.json", "requalified-rem0025.json"),
+        "0041": ("requalified-rem0026.json", "json"),
+        "0050": ("requalified-rem0026.json", "requalified-rem0025.json"),
+    },
+    "27": {
+        "0047": ("requalified-rem0027.json", "json"),
+        "0050": ("requalified-rem0027.json", "requalified-rem0026.json"),
+    },
+}
+ORIGINAL_RED = {
+    "test_r2_a_selective_kind_search_ignores_other_kinds_in_a_large_partition": "PASS",
+    "test_r2b_other_kinds_matching_the_query_never_exhaust_the_declared_bound": "FAIL",
+    "test_r3_a_corrected_item_occupies_one_slot_with_its_current_head": "FAIL",
+    "test_r4_every_hybrid_factor_is_the_real_value_over_the_pool_union[20]": "FAIL",
+    "test_r4_every_hybrid_factor_is_the_real_value_over_the_pool_union[10]": "FAIL",
+    "test_r5_a_stop_raised_while_the_first_hit_is_read_returns_no_hit_and_is_audited": "FAIL",
+    "test_r6_structured_returns_the_deterministic_top_k_of_a_large_eligible_set": "FAIL",
+}
+REPAIR_FAILURES = [
+    "test_a_parent_bound_to_no_epoch_cannot_delegate_after_a_stop_and_reset",
+    "test_a_parent_bound_to_no_epoch_cannot_delegate_even_without_a_stop",
+    "test_a_slow_tool_without_any_stop_is_bounded_by_the_call_deadline",
+    "test_a_stop_during_a_non_cooperative_tool_that_swallows_errors_still_prevents_its_late_effect",
+    "test_a_stop_during_a_slow_non_cooperative_tool_refuses_the_next_tool_within_the_target",
+    "test_another_gate_sharing_the_bound_authority_refuses_a_pre_stop_lease",
+    "test_the_bound_authority_refuses_a_lease_bound_to_no_epoch",
+    "test_the_bound_authority_refuses_a_pre_stop_lease_after_the_reset_and_revokes_it_in_its_ledger",
+    "test_the_bound_authority_refuses_every_lease_while_the_stop_is_active",
+]
+RED_ANCHORS = {
+    "24": (
+        "HEAD 1a09bce5dcccf69e3c92b9fa125756fe2b9d308b parent 19ef2a2d76c794c1e665ed4ced681ad8c94b2e9a",
+        "governed/ocor-dev-rem-0024-break-glass-conformance",
+    ),
+    "25": (
+        "HEAD 2116ec686604dfe3f00430e328150f74a1336e81 parent c2f9e5046f77bc6b005d37938ba329cc757fee1f",
+        "governed/ocor-dev-rem-0025-c5-isolation-scoped-dedup",
+    ),
+    "26": (
+        "HEAD 034e53d156b9c8b2323a41a52db89ddd8f21c2a4 parent c0bbf8a65c9beec274e322b220ab8858e51e3a52",
+        "governed/ocor-dev-rem-0026-c5-durable-atomic-dedup-quota",
+    ),
+    "27": (
+        "HEAD 0249a28fc0939b6dd3f396fd9615672bab1f10f3 parent 299a6a6c2122c5c79ad2e87131b8fe327275931b",
+        "governed/ocor-dev-rem-0027-c8-preemptive-kill-switch",
+    ),
+}
+PROBES = (
+    '"P1_forged_grant_unregistered_approvers": "AUTHORIZED"',
+    '"P2_workload_principal_as_approver_at_grant": "AUTHORIZED"',
+    '"P3_expired_grant_with_caller_backdated_at": "AUTHORIZED"',
+    '"P3_grant_at_caller_future_dated": "AUTHORIZED"',
+    '"X1_capability_outside_scope": "AUTHORIZED"',
+)
+
+HISTORIC_CLAIMS = {
+    "E1": 0,
+    "E2": 0,
+    "PoC_GO": "NO-GO",
+    "Production_readiness": "NO_GO",
+    "runtime_conformance": "NOT_ESTABLISHED",
+}
+PROFILES = ["20", "21", "24", "25", "26", "27", "27-r1"]
+TEST49 = "ocor-runtime/tests/tasks/test_ocor_dev_0049.py"
+SEALED49 = "df444af855e884d7783612b302e008b90105fe13"
+
+
+class Archive:
+    """Small object store for histories missing from shallow CI clones."""
+
+    def __init__(self) -> None:
+        self.files: dict[tuple[str, str], bytes] = {}
+        self.changes: dict[tuple[str, str], list[str]] = {}
+
+    def blob(self, ref: str, path: str) -> bytes:
+        return self.files[ref, path]
+
+    def resolve(self, spec: str) -> str:
+        if spec.endswith("^{commit}"):
+            return spec[:-9]
+        return "input-tree" if spec.endswith(":inputs") else "test-blob"
+
+    def is_ancestor(self, commit: str, head: str) -> bool:
+        return commit in ("code", "campaign") and head == "candidate"
+
+    def git(self, *args: str) -> bytes:
+        assert args[:2] == ("diff", "--name-only")
+        return "\n".join(self.changes.get((args[2], args[3]), [])).encode()
+
+    def put(self, path: str, data: object, ref: str = "candidate") -> bytes:
+        value = data if isinstance(data, bytes) else json.dumps(data).encode()
+        self.files[ref, path] = value
+        return value
+
+
+def xml_cases(outcomes: dict[str, str], module: str = "tests.task") -> str:
+    return (
+        "<testsuite>"
+        + "".join(
+            f'<testcase classname="{module}" name="{name}">'
+            + (
+                "<failure/>"
+                if result == "FAIL"
+                else "<skipped/>"
+                if result == "SKIP"
+                else ""
+            )
+            + "</testcase>"
+            for name, result in outcomes.items()
+        )
+        + "</testsuite>"
+    )
+
+
+def red_examples(n: str) -> tuple[str, dict[str, str]]:
+    if n == "20":
+        return "2c110c19a2518b79f3411e781b5e613fc191c911", dict(ORIGINAL_RED)
+    if n == "21":
+        return (
+            "06620513d7543f084112854858e38fc54b6bd0c4 retrieval.py unchanged from origin/main: True",
+            {
+                **{
+                    f"test_a_correction_committed_during_the_read_leaves_no_hit[{i}]": "FAIL"
+                    for i in range(28)
+                },
+                **{str(i): "PASS" for i in range(14)},
+            },
+        )
+    markers = {
+        "24": [
+            "safety.py unchanged from parent: True",
+            "rem-0024-red/ocor-runtime/src/ocor_runtime/c6/safety.py",
+            *PROBES,
+        ],
+        "25": ["backbone.py"],
+        "26": ["backbone.py", "operations.py"],
+        "27": [
+            "c8/tool_runtime.py",
+            "c8_agent.py",
+            "c6_capabilities.py",
+            "c6/safety.py",
+        ],
+    }[n]
+    size = {"24": 99, "25": 11, "26": 16, "27": 18}[n]
+    text = (
+        RED_ANCHORS[n][0]
+        + " "
+        + " ".join(f"{m} unchanged from origin/main: True" for m in markers)
+    )
+    return text, {str(i): "FAIL" for i in range(size)}
+
+
+def remediation_archive(profile: str, fault: str) -> Archive:
+    a = Archive()
+    n = profile[:2]
+    rid = "OCOR-DEV-REM-00" + n
+    folder = f"reports/assurance/{rid}-RCCAD"
+    paths = {rid: f"{folder}/{rid}.json"}
+    manifests: dict[str, dict[str, Any]] = {}
+    seals: dict[str, bytes] = {}
+    for number, (new, old) in PAIRS[n].items():
+        task = "OCOR-DEV-" + number
+        gate = "reports/evidence/G" + number[2]
+        paths[task] = f"{gate}/{task}.{new}"
+        prior = f"{gate}/{task}.{old}"
+        seals[task] = a.put(
+            prior,
+            dict(record_id="prior", requirement_results=[dict(case_id=task + "-one")]),
+        )
+        a.put(prior, seals[task], "origin/main")
+        a.put(prior[:-4] + "log", b"old")
+        a.put(
+            prior[:-4] + "log", b"changed" if fault == "old" else b"old", "origin/main"
+        )
+        mp = gate + "/MANIFEST.json"
+        if mp not in manifests:
+            manifests[mp] = dict(artifacts=[], requirement_results=[])
+            a.put(mp, manifests[mp], "origin/main")
+            if fault == "foreign":
+                manifests[mp]["requirement_results"].append(
+                    dict(task_id="other", case_id="other-one")
+                )
+    modules = {t: "test_" + t.lower().replace("-", "_") for t in paths}
+    outcomes = {"test_one[x]": "SKIP" if fault == "skip" else "PASS"}
+    task_xml = (
+        "<suites>"
+        + "".join(xml_cases(outcomes, m) for m in modules.values())
+        + "</suites>"
+    )
+    raw = [
+        entry("task-junit", task_xml),
+        entry("full-suite-junit", xml_cases({"a": "PASS"})),
+        entry(
+            "full-collection-union",
+            json.dumps(
+                dict(status="PASS", collected=1, junit_cases=int(fault != "union"))
+            ),
+        ),
+    ]
+    text, red = red_examples(n)
+    tdd: dict[str, Any] = {}
+
+    def add_red(key: str, label: str, body: str, cases: dict[str, str]) -> None:
+        raw.extend([entry(label, body), entry(label + "-junit", xml_cases(cases))])
+        tdd[key] = dict(
+            raw_sha256=raw[-2]["sha256"],
+            junit_raw_sha256=raw[-1]["sha256"],
+            outcomes=cases,
+        )
+
+    if fault == "red":
+        red.popitem()
+    add_red("RED", "tdd-red", "" if fault == "base" else text, red)
+    if n == "27":
+        raw.append(
+            entry(
+                "tdd-red-supplementary",
+                ""
+                if fault == "supp"
+                else f"RED worktree {text} 2 failed, 18 deselected 1 passed, 20 deselected",
+            )
+        )
+        tdd["RED"]["supplementary_raw_sha256"] = raw[-1]["sha256"]
+    if profile == "27-r1":
+        repair = {
+            **dict.fromkeys(REPAIR_FAILURES, "FAIL"),
+            **{str(i): "PASS" for i in range(23)},
+        }
+        if fault == "repair":
+            repair.popitem()
+        add_red(
+            "RED_REPAIR_1",
+            "tdd-red-repair1",
+            "HEAD f48452c647772a6dd0ab17fdbd88e8543113ed57 == d577c62 blob test-blob test file blob test-blob ",
+            repair,
+        )
+        path = "ocor-runtime/tests/tasks/test_ocor_dev_rem_0027.py"
+        a.put(path, b"original", "d577c62bc66cd1da3afdf33628ae2b09421cb4aa")
+        a.put(path, b"replacement" if fault == "blob" else b"original", "code")
+    count = {"24": 15, "25": 5, "26": 8, "27": 14, "27-r1": 22}.get(profile, 1)
+    probe: dict[str, Any] = dict(
+        total=count - int(fault == "probe"),
+        killed=count - int(fault == "probe"),
+        restored_blob_equals_head=True,
+        worktree_clean_after=True,
+        head="code",
+        results=[dict(mutant="m", killed=False)],
+    )
+    if n in ("20", "21"):
+        probe = {"m": dict(killed=fault != "probe")}
+    raw.append(entry("mutation-probe-result", json.dumps(probe)))
+    log = b"".join(json.dumps(r).encode() + b"\n" for r in raw)
+    commands = [
+        dict(
+            label=e["label"],
+            raw_sha256=e["sha256"],
+            exit_code=0,
+            status="PASS",
+            result=dict(equivalent_declared=[] if fault == "survivor" else ["m"]),
+        )
+        for e in raw
+        if not e["label"].startswith("tdd-red")
+    ]
+    for task, path in paths.items():
+        result = dict(
+            case_id=task + "-one",
+            tests=["test_one"],
+            result=dict(passed=1),
+            status="PASS",
+            test_case_sha256=[
+                sha(f"ocor-runtime/{modules[task]}.py::test_one[x]".encode())
+            ],
+        )
+        if fault == "identity":
+            result["test_case_sha256"] = []
+        record: dict[str, Any] = dict(
+            commit="code",
+            task_id=task,
+            claims=HISTORIC_CLAIMS,
+            result="PASS",
+            inputs=dict(inputs_tree="input-tree"),
+            raw_output_sha256=sha(log),
+            commands=commands,
+            requirement_results=[result],
+            environment=dict(
+                branch="" if fault == "branch" else RED_ANCHORS.get(n, ("", ""))[1]
+            ),
+        )
+        a.put(path[:-4] + "log", b"wrong" if fault == "log" and task != rid else log)
+        if task == rid:
+            record.update(
+                tdd=tdd,
+                repair_cycle=int(fault != "verdict"),
+                repair=dict(
+                    verdict=dict(request_id="OCOR-DEV-REM-0027-f48452c64777-0")
+                ),
+            )
+            a.put(path, record)
+            continue
+        record.update(
+            supersedes="x" if fault == "supersession" else "prior",
+            requalification=dict(superseded_evidence_sha256=sha(seals[task])),
+        )
+        data = a.put(path, record)
+        m = manifests[str(Path(path).with_name("MANIFEST.json"))]
+        m["artifacts"].extend(
+            [
+                dict(task_id=task, path=Path(path).name, sha256=sha(data)),
+                dict(task_id=task + "-RAW", sha256=sha(log)),
+            ]
+        )
+        m["requirement_results"].append(dict(task_id=task, case_id=task + "-one"))
+    for mp, m in manifests.items():
+        a.put(mp, m)
+    return a
+
+
+@pytest.mark.parametrize("profile", PROFILES)
+@pytest.mark.parametrize(
+    "fault,reason",
+    [
+        ("", ""),
+        ("log", "raw log mismatch"),
+        ("skip", "task junit"),
+        ("foreign", "not preserved"),
+        ("old", "sealed record or raw"),
+        ("supersession", "supersession mismatch"),
+        ("red", "RED outcomes"),
+        ("base", "unremediated"),
+        ("probe", "mutation probe"),
+    ],
+)
+def test_shared_requalification(profile: str, fault: str, reason: str) -> None:
+    report = runpy.run_path(str(TOOL))["check"](
+        remediation_archive(profile, fault), "candidate", "rem-00" + profile
+    )
+    assert report["status"] == ("FAIL" if fault else "PASS")
+    assert (
+        any(reason in e for e in report["errors"]) if fault else report["errors"] == []
+    )
+
+
+@pytest.mark.parametrize(
+    "profile,fault,reason",
+    [
+        (p, f, r)
+        for p in PROFILES[2:]
+        for f, r in [
+            ("identity", "identity mismatch"),
+            ("union", "union not exact"),
+            ("branch", "branch mismatch"),
+        ]
+    ]
+    + [
+        ("27", "supp", "supplementary"),
+        ("27-r1", "verdict", "repair cycle"),
+        ("27-r1", "blob", "file differs"),
+        ("27-r1", "repair", "repair-1 outcomes"),
+        ("27-r1", "survivor", "survivors"),
+    ],
+)
+def test_later_remediation_checks(profile: str, fault: str, reason: str) -> None:
+    report = runpy.run_path(str(TOOL))["check"](
+        remediation_archive(profile, fault), "candidate", "rem-00" + profile
+    )
+    assert report["status"] == "FAIL" and any(reason in e for e in report["errors"])
+
+
+def order_history(marker: bool, fault: str) -> Archive:
+    a = Archive()
+    rem = "reports/assurance/OCOR-DEV-REM-0019-RCCAD/OCOR-DEV-REM-0019.json"
+    req = "reports/evidence/G4/OCOR-DEV-0049.requalified-rem0019.json"
+    sealed = "reports/evidence/G4/OCOR-DEV-0049.json"
+    manifest = "reports/evidence/G4/MANIFEST.json"
+    a.put(sealed, b"seal", SEALED49)
+    a.put(sealed, b"seal")
+    counts = dict(passed=390, failed=0, skipped=0, not_executed=0)
+    names = [f"test_order[{i}]" for i in range(390)]
+    collection = "\n".join(f"module::{n}" for n in names)
+    raw = [
+        entry("artifact-collected.txt", collection),
+        entry("tdd-red-one-junit", xml_cases({"negative": "FAIL"})),
+    ]
+    commands: list[dict[str, Any]] = []
+    for i in range(5):
+        label = f"order-{i}"
+        commands.append(
+            dict(label=label, head_sha="campaign", result=counts, residue={})
+        )
+        raw.append(entry(label + "-junit", xml_cases(dict.fromkeys(names, "PASS"))))
+        raw.append(
+            entry(
+                label + "-order",
+                collection
+                if i or fault != "order"
+                else "\n".join(reversed(collection.splitlines())),
+            )
+        )
+    isolated = []
+    for i, name in enumerate(names[:119]):
+        label = f"single-{i}"
+        isolated.append(
+            dict(
+                label=label,
+                node="module::" + name,
+                residue={"volume": fault == "residue" and i == 1},
+            )
+        )
+        raw.append(entry(label + "-junit", xml_cases({name: "PASS"})))
+    if fault == "duplicate":
+        isolated[1] = isolated[0]
+    tdd: dict[str, Any] = {
+        "RED": dict(groups=[dict(group="one", failing_cases=["negative"])])
+    }
+    extra: dict[str, Any] = {}
+    if marker:
+        code1 = "63a0a939d84402af4ed91acd77de2dac341ee976"
+        a.changes[SEALED49, code1] = [TEST49]
+        a.changes["c5a02c4", "code"] = [TEST49]
+        for old in (rem, req):
+            a.put(old, b"old", "9099f7b6a677cc9695dec61150340911271bde5a")
+            a.put(old, b"changed" if fault == "old" else b"old")
+        rem = rem[:-5] + ".r1-marker.json"
+        req = req[:-5] + "-r1-marker.json"
+        for ref in ("code", "campaign"):
+            a.put(TEST49, b"module", ref)
+        for file in (
+            "ocor-runtime/pyproject.toml",
+            "ocor-runtime/uv.lock",
+            "pyproject.toml",
+            "scripts/validate_ocor_development_plan.py",
+        ):
+            a.put(file, b"pin", "campaign")
+            a.put(file, b"new" if fault == "pin" and "lock" in file else b"pin")
+        for file in ("EXECUTION_STATE.json", "MODEL_HANDOFF.json", "ITERATION_LOG.md"):
+            for ref in ("candidate", "main"):
+                a.put("reports/development/" + file, b"state", ref)
+        extra["change_set"] = dict(
+            campaign_head="campaign",
+            integration=dict(main_base_sha="main", task_head_sha="stage"),
+        )
+        tdd["VF-001"] = dict(GREEN_code=code1)
+        tdd["BACKUP-CIPHERTEXT-MARKER"] = {
+            p: dict(label=p, head_sha="code") for p in ("RED", "GREEN", "GREEN_REPEAT")
+        }
+        for label in (
+            "vf001-probe-red",
+            "vf001-probe-green",
+            "marker-RED",
+            "marker-GREEN",
+            "marker-GREEN_REPEAT",
+        ):
+            fail = label.endswith(("red", "RED")) or (
+                fault == "repeat" and label.endswith("REPEAT")
+            )
+            raw.append(
+                entry(
+                    "tdd-" + label + "-junit",
+                    xml_cases({"case": "FAIL" if fail else "PASS"}),
+                )
+            )
+        commands.append(
+            dict(
+                label="full-runtime",
+                head_sha="campaign",
+                result={**counts, "passed": 1},
+            )
+        )
+        raw.append(entry("full-runtime-junit", xml_cases({"test": "PASS"})))
+        artifacts = {
+            "full-collected": [
+                "ocor-runtime/tests/task.py::test"
+                if fault != "union"
+                else "wrong.py::test"
+            ],
+            "full-worker-result": dict(status="PASS", teardown_exit_code=0),
+            "full": dict(
+                watchdog_error=None,
+                exit_code=0,
+                head_sha="campaign",
+                duration_seconds=4500 + int(fault == "duration"),
+            ),
+            "full-resource-audit": dict(
+                status="PASS",
+                owned_residue={},
+                bootstrap_residue={"network": fault == "audit"},
+            ),
+            "qualification-reports": dict(
+                status="PASS", results=[dict(exit_code=int(fault == "reports"))]
+            ),
+        }
+        raw.extend(
+            entry("full-artifact-" + k + ".json", json.dumps(v))
+            for k, v in artifacts.items()
+        )
+    else:
+        a.changes[SEALED49, "code"] = [TEST49]
+    if fault == "digest":
+        commands[0]["raw_sha256"] = "deadbeef"
+    log = b"".join(json.dumps(e).encode() + b"\n" for e in raw)
+    for c in commands:
+        c["status"] = "PASS"
+    common = dict(
+        commit="code",
+        commands=commands,
+        claims=HISTORIC_CLAIMS,
+        inputs={},
+        raw_output_sha256=sha(log),
+        repair_cycle=1,
+        supersedes=[sha(b"old"), sha(b"seal")],
+    )
+    a.put(
+        rem, dict(**common, tdd=tdd, independence=dict(isolated_runs=isolated), **extra)
+    )
+    data = a.put(
+        req,
+        dict(
+            **common,
+            requirement_results=[
+                dict(
+                    command="tests (test_order)",
+                    case_id="order",
+                    result=dict(passed=1950),
+                    status="PASS",
+                )
+            ],
+        ),
+    )
+    for p in (rem, req):
+        a.put(p[:-4] + "log", log)
+    a.put(manifest, dict(artifacts=[]), "stage" if marker else SEALED49)
+    a.put(
+        manifest,
+        dict(
+            artifacts=[
+                dict(path=Path(req).name, sha256=sha(data), task_id="OCOR-DEV-0049"),
+                dict(
+                    path=Path(req).stem + ".log",
+                    sha256=sha(log),
+                    task_id="OCOR-DEV-0049-RAW",
+                ),
+            ],
+            version=1,
+        )
+        if fault == "meta"
+        else dict(
+            artifacts=[
+                dict(path=Path(req).name, sha256=sha(data), task_id="OCOR-DEV-0049"),
+                dict(
+                    path=Path(req).stem + ".log",
+                    sha256=sha(log),
+                    task_id="OCOR-DEV-0049-RAW",
+                ),
+            ]
+        ),
+    )
+    return a
+
+
+@pytest.mark.parametrize(
+    "marker,fault,reason",
+    [
+        (m, f, r)
+        for m in (False, True)
+        for f, r in [
+            ("", ""),
+            ("order", "case set"),
+            ("residue", "isolated outcome"),
+            ("duplicate", "distinct isolated"),
+            ("digest", "not in the raw log"),
+            ("meta", "metadata"),
+        ]
+    ]
+    + [
+        (True, f, r)
+        for f, r in [
+            ("pin", "executed input"),
+            ("old", "cycle-0"),
+            ("repeat", "marker RED/GREEN"),
+            ("union", "union mismatch"),
+            ("duration", "duration mismatch"),
+            ("audit", "left owned"),
+            ("reports", "reports regression"),
+        ]
+    ],
+)
+def test_historical_order_and_marker(marker: bool, fault: str, reason: str) -> None:
+    profile = "rem-0019-r1m" if marker else "rem-0019"
+    report = runpy.run_path(str(TOOL))["check"](
+        order_history(marker, fault), "candidate", profile
+    )
+    assert report["status"] == ("FAIL" if fault else "PASS")
+    assert (
+        any(reason in e for e in report["errors"]) if fault else report["errors"] == []
+    )
