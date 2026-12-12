@@ -1375,6 +1375,29 @@
     "head": "264fbdef302dfbbba0919f43ca84ae259b26fe09",
     "reason": "Helm scheduled backup failed during Transit initialisation. No counts carried forward. See OCOR-DEV-REM-0067-HELM-OPENBAO-MOUNT (2026-12-11)."
   },
+  "independent_verification": {
+    "blocking_findings": 0,
+    "created_at": "2026-12-12T20:53:01Z",
+    "head_sha": "9e0a17f489da263dc5737886bea53e81c3b92c11",
+    "independence_limits": "Separate process and clean context. The verifier also reviewed cycle 0 and decided the Helm OpenBao and measured weights requests under delegation. The design reviewer shared xAI with the contract author. No pre-campaign review credit.",
+    "nonblocking_findings": [],
+    "not_executed": [
+      "Dynamic measurement of the development bootstrap command in the four regressions was prohibited for the verifier. Static inspection only for that step.",
+      "G15 alignment validator absent.",
+      "GitHub CI pending at verification.",
+      "G6/G7 and requirement qualification checks inapplicable to regression-only records."
+    ],
+    "repair_cycle": 1,
+    "request_id": "OCOR-DEV-REM-0067-9e0a17f489da-1",
+    "status": "GO_FOR_EVIDENCE_SEAL",
+    "verdict_sha256": "49273aaf38fdeb4a87dcb8765bad7716851c5da82e7eb8f8881fae169a4988bb",
+    "verifier": {
+      "agent": "Claude Code",
+      "effort": "high",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic"
+    }
+  },
   "inputs": {
     "deploy/bootstrap/compose.yaml": "010705eaa3a87886a1aebaa5b0bd10480bcc3559b4f876284b141cd0ab8a2ebc",
     "infra/fuseki/Dockerfile": "8704d0e891f232c5f85a2b2cd59ccf3ee14905aeb4862452c92088f816051026",
@@ -1408,7 +1431,7 @@
   "pending": {
     "distinct_check_on_final_head": "PASS",
     "full_campaign": "PASS",
-    "independent_verification": "NOT_EXECUTED"
+    "independent_verification": "GO_FOR_EVIDENCE_SEAL"
   },
   "pre_campaign_review": {
     "findings_by_severity": {},
@@ -2726,13 +2749,13 @@
   "roles": {
     "current_iteration": {
       "agent": "Codex CLI",
-      "loop_iteration": 8,
+      "loop_iteration": 1,
       "model": "gpt-6.3-astra",
       "provider": "OpenAI",
       "role": "reserve implementer",
-      "scope": "Qualification, evidence and request for independent verification"
+      "scope": "Seal and integration after the 12 December evening restart. Model designation under ASTRA-63."
     },
-    "final_verifier_assignment": "PENDING_LOOP_ASSIGNMENT",
+    "final_verifier_assignment": "Claude Code",
     "implementers": [
       {
         "agent": "Grok Build",
@@ -2776,14 +2799,49 @@
         "provider": "OpenAI",
         "role": "reserve implementer",
         "scope": "Qualification, evidence and request for independent verification"
+      },
+      {
+        "agent": "Codex CLI",
+        "loop_iteration": 1,
+        "model": "gpt-6.3-astra",
+        "provider": "OpenAI",
+        "role": "reserve implementer",
+        "scope": "Seal and integration after the 12 December evening restart. Model designation under ASTRA-63."
       }
     ],
-    "independence_limits": "The design reviewer shared the contract author\u2019s provider. No credit for the skipped pre-campaign review. A verifier from outside OpenAI and xAI is required.",
+    "independence_limits": "Separate process and clean context. The verifier also reviewed cycle 0 and decided the Helm OpenBao and measured weights requests under delegation. The design reviewer shared xAI with the contract author. No pre-campaign review credit.",
+    "qualification_iteration": {
+      "agent": "Codex CLI",
+      "loop_iteration": 8,
+      "model": "gpt-6.3-astra",
+      "provider": "OpenAI",
+      "role": "reserve implementer",
+      "scope": "Qualification, evidence and request for independent verification"
+    },
+    "verifier": {
+      "agent": "Claude Code",
+      "effort": "high",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic"
+    },
     "verifier_excluded_providers": [
       "xAI",
       "OpenAI"
-    ]
+    ],
+    "verifier_status": "GO_FOR_EVIDENCE_SEAL"
   },
+  "seal_role_scan": {
+    "authority": "RECORD-ROLES-COHERENCE-SCAN (2026-11-09)",
+    "command": "python ~/.ocor-codex/rem-0067/integration-1/roles.py > ~/.ocor-codex/rem-0067/integration-1/roles.json && python ~/.ocor-codex/rem-0067/integration-1/seal.py",
+    "command_sha256": "19782de4e7b4cb28b4d677c3c73bedcd4b93a37a07ca0fab7f831d45cc6dc1c4",
+    "comparisons": 49,
+    "corrected": [],
+    "errors": [],
+    "head": "9e0a17f489da263dc5737886bea53e81c3b92c11",
+    "initial_scan_sha256": "48a6e823799c7560f3f091edce20635ee209107ebbff0c121e8a9ec0440efb31",
+    "stdout_sha256": "64ec9dd6a24ec6818f067e93b5a6832000712fc7ee877dae2d291171332bc580"
+  },
+  "sealed_at": "2026-12-12T20:57:34+00:00",
   "self_check": {
     "inventory_command": "rg -n '^def |^class |ci_resources|typed_health_checks|check_fuseki|validate_running_and_pinned|CI_FUSEKI_IMAGE' scripts/bootstrap_ci_environment.py scripts/verify_external_services.py",
     "oracles": [
@@ -2949,6 +3007,15 @@
     ],
     "scope": "All changed consumers of the CI label and both public orchestration paths. Other service probes and diagnostic paths were inspected for coupling and retain their existing inputs."
   },
-  "status": "CANDIDATE",
-  "task_id": "OCOR-DEV-REM-0067"
+  "status": "SEALED",
+  "task_id": "OCOR-DEV-REM-0067",
+  "verified_candidate_gate": {
+    "counts": {
+      "FAIL": 0,
+      "NOT_EXECUTED": 7,
+      "PASS": 60
+    },
+    "head_sha": "9e0a17f489da263dc5737886bea53e81c3b92c11",
+    "sha256": "503096dd83992cc1cfc359b4e611ab0f2115a512628120bfa05a5a8feeb22eb8"
+  }
 }
