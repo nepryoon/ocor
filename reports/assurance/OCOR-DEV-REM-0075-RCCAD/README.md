@@ -1037,3 +1037,106 @@ e storici
 Sono ora disponibili i 21 profili di check_evidence.py. Restano la
 classificazione degli altri strumenti, la redazione alla fonte e la
 rimisurazione dopo REM-0074. Nessuna modifica a sigilli o claim.
+
+## Iterazione 9 di stima 3 (stop a 3E), ciclo 0 — registrazione alla fonte
+
+Codex CLI di OpenAI, riserva, modello indicato da ASTRA-63 `gpt-6.3-astra`,
+effort non esposto. Base del passo `8b790f414d90b86e7fcbe32ca561d965559686f3`.
+La riga Registrazione della matrice si applica ai nuovi record dalla futura
+integrazione. Lo strumento è nuovo e non deriva da uno script esterno.
+Nessun cambiamento ai produttori storici, a D04/D05 o ai record sigillati.
+
+### Interfaccia e controllo indipendente
+
+Dalla radice del repository invocare
+`python scripts/evidence_tools/registration.py prepare` con un oggetto
+JSON UTF-8 su stdin. Il campo `record` contiene i metadati con `commit`
+completo, `tools` la lista esplicita e non vuota dei percorsi Python o
+shell del repository, `raw_output` il testo esatto del log. L'uscita
+contiene il record e la stringa da scrivere in UTF-8 senza aggiungere
+terminatori. La mappa `evidence_tools` associa i percorsi agli SHA-256
+dei blob regolari al commit. La lettura non esegue il codice e ignora
+le sostituzioni di oggetti Git. Un link, un percorso ambiguo, una
+collisione fra chiavi redatte o la presenza dei campi di uscita nella
+bozza fanno fallire la preparazione.
+
+Il comando conta in `raw_output_redactions` ogni sostituzione nel log,
+nelle chiavi e nei valori del record, per categoria `home` e `email`.
+La home Linux sotto la directory degli utenti diventa `~`. Gli indirizzi
+ordinari diventano `[redacted-email]`. Restano ammessi il nome locale
+`noreply` e il dominio esatto `users.noreply.github.com`. Il digest
+`raw_output_sha256` riguarda i byte pubblicabili. Il chiamante deve
+fornire testo decodificato, già privo di segreti. Il controllo lessicale
+non interpreta comandi dinamici, testo offuscato o allegati binari.
+
+Con `check` l'ingresso è la coppia pubblica. Il controllo ricalcola
+entrambi i tipi di digest, esamina anche le citazioni letterali sotto
+`scripts/evidence_tools/` e rifiuta riferimenti esterni a script.
+La lista degli strumenti resta responsabilità del produttore. Per
+dimostrare anche la completezza rispetto alla bozza e i conteggi serve
+`compare` con i campi `source` (ingresso privato di `prepare`) e
+`published` (coppia pubblica). Il confronto avviene sul JSON ordinato
+e preserva tipi e terminatori del log. In caso di errore sui dati
+l'uscita è 1, senza contenuto su stdout e con diagnostica fissa.
+
+### Prove
+
+- RED `8c3a27b30f78d6aab4fb33bbe9584ef80fb4721a`. Primo log completo,
+  codice del supervisore non conservato. Ripetizione con uscita 1,
+  60 fallimenti per CLI assente, SHA-256 del log
+  `b8469d6ef13866a6be428fdc0b249fe472fdf7c7354d225b9872adbd8b4a0b21`.
+- Dopo 60 PASS, estensione dei casi a `f5ec2e48632266e7b799bbed702be464b8e39272`.
+  La prima versione locale dello strumento, SHA-256
+  `c76dec13325b1644c63c54be8dea1cd34679ee924b4864a419932b5793e7c0fb`,
+  perdeva prefissi di opzioni e percorsi durante la redazione e accettava
+  citazioni prive di binding. Uscita 1, 6 fallimenti e 61 PASS, log
+  `eaf034a7bca91f1ffb8f40f167f9264a9dbf4b9b3c4b4b7204555fa27104d4e8`.
+- GREEN `61f512d78eb4e6163ae601ca073b514c961c05de`, strumento SHA-256
+  `ce25b44e805e1674197a0c3b1340793c274ccf058ff9da133b592d7dd741d58a`.
+  67 PASS mirati, 538 PASS nella regressione combinata inclusi i mirati,
+  zero skip. Mypy strict verde sui due file e sui 165 sorgenti.
+  Il validatore del piano ammette solo i due percorsi aggiuntivi.
+  Il primo assestamento ha riscritto i digest. Ripetuto con il riferimento
+  completo della base, il piano è stabile al secondo e al terzo passaggio.
+
+```bash
+python -m pytest -q reports/tests/test_rem0075_registration.py --tb=short
+python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py --tb=short
+python -m mypy --strict scripts/evidence_tools/registration.py reports/tests/test_rem0075_registration.py
+python -m mypy
+```
+
+Controllo distinto al GREEN. Usare come lista i cinque percorsi di
+`git ls-tree -r --name-only "$commit" scripts/evidence_tools`. Per ciascuno
+confrontare il risultato con `git show "$commit:$path" | sha256sum`.
+Il log di prova contiene la parola test, uno spazio, la home corrente
+seguita da `/record` e CRLF. Atteso dopo la sostituzione
+`28f09d5b58764887f0261c193f6c454249cb045cf15a2efb0a54ed7ccde1ddc4`.
+Cinque corrispondenze, `check` e `compare` positivi. Sostituendo un
+digest alla volta con 64 zeri, cinque rifiuti.
+
+### Inventario residuo prima della qualifica
+
+Rimisurare i 205 percorsi della tabella iniziale e separare i 40 con
+i quattro nomi della matrice già trasferiti, le due copie identiche di
+`supply_scan.py` coperte nell'iterazione 3 e le sette operazioni
+dell'iterazione 2. Per ciascun percorso residuo contare con `ast.walk`
+le definizioni Python sincrone e asincrone, anche annidate. Contare le
+righe con `bytes.splitlines()` anche per le 34 shell. Non eseguire le
+sorgenti. Non contare le definizioni come criteri soddisfatti.
+
+| Funzione da esaminare | Percorsi | Digest distinti | Righe | Definizioni Python |
+| --- | ---: | ---: | ---: | ---: |
+| Confronto di guard, rinomina, righe e corpi AST | 4 | 4 | 265 | 20 |
+| Generazione di record, lettura JUnit, raw, manifest e sigilli | 14 | 14 | 7178 | 178 |
+| Scansione di celle, ruoli, percorsi, registro e coerenza | 25 | 25 | 2802 | 40 |
+| Diagnostica, mutazioni, fault, fixture e controlli candidati | 36 | 36 | 10154 | 414 |
+| Raccolta risultati, supervisione, preflight e avvio | 77 | 76 | 4877 | 74 |
+| Totale | 156 | 155 | 25276 | 726 |
+
+Le ultime due righe operative includono programmi misti. Per decidere
+cosa portare occorre ancora distinguere per ciascun risultato il calcolo
+usato nel record dall'esecuzione di una prova o dal semplice avvio.
+Restano separati i temporanei descritti nell'iterazione 2. Nessun credito
+per le parti residue. Prima della qualifica servono la decisione
+sull'estensione, la rimisurazione dopo REM-0074 e i controlli previsti.
