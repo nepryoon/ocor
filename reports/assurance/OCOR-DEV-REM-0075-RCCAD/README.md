@@ -759,3 +759,68 @@ contatori JUnit. Per 0053 variare anche ordine dei finding e attribuzione
 del rischio. Confrontare inoltre candidato e sigillo reali per ogni
 profilo. Il validatore corrente e origin/main possono rifiutare i record
 storici. Un rifiuto riprodotto non accredita alcuna qualifica.
+
+### Risultati e riproduzione
+
+RED `b9b084e920d0bc5d8fab1142607002cbce605048`, uscita 1. I 43 nuovi casi
+rilevano il profilo non riconosciuto, i 33 esistenti passano. SHA-256
+del log locale `bb32e16c7debd9ede0b1b4e8523bc516ae1b212f0a68c622ea87d9a98bdbc7d5`.
+Al primo confronto il caso di osservazione assente lasciava una riga
+senza comando. Entrambi i programmi fallivano con ValueError durante
+l'abbinamento. Il confronto si è interrotto per mancanza di JSON
+nell'originale. A `f24d2557327cd8e0b475e2873e32298d7fd775a3` i due
+difetti sono provati separatamente. GREEN dei 77 casi a
+`90c10f5cc9954684b5da66c09aa85e601aee4ce6`.
+
+Il controllo aggiuntivo ha trovato due letture esterne tramite riferimenti
+annidati. RED `1c29b23a1b2988f7226430c6d92cf389364db44e`, uscita 1,
+due fallimenti, SHA-256
+`87ded5b785f874e1249dbca2890087bfc3d32715c5fa36b9563e14034377259d`.
+GREEN `c14bea14baa00f0c1d02d03e63f7fa1c7f386272`, 79 PASS mirati, 232 PASS
+complessivi, zero skip, uscita 0. I due casi escono dal dominio del
+confronto storico. Anche con digest corretto il port rifiuta un raw
+esterno alla coppia e un artefatto esterno alla radice fidata. La copia
+temporanea è eliminata a fine controllo anche su errore. Il processo
+Python isolato usa il validatore del checkout dello strumento con
+timeout di 30 s. SHA-256 di `scripts/evidence_tools/check_evidence.py`
+`145d399dd4c97986487e470bedbdecd1b985d51a4d3525956d06fd526f62ac4c`,
+di `scripts/validate_runtime_evidence.py`
+`d109f1a03dc23bc0f94a31d805349243800bcf00ba8a3d5ce1b03e45baded107`.
+
+```bash
+python -m pytest -q reports/tests/test_rem0075_check_evidence.py --tb=short
+python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py --tb=short
+python -m mypy --strict scripts/evidence_tools/check_evidence.py reports/tests/test_rem0075_check_evidence.py
+python scripts/evidence_tools/check_evidence.py . 69d80f2d843e48a5f8648b1dba9c4ac6d030409f --profile 0051-repair1
+```
+
+Per ripetere l'ultimo comando sostituire revisione e profilo con quelli
+della tabella. Base origin/main `018c04106c8b0094253072518ef7d9ed6a0d1126`.
+Invocare la sorgente rimisurata con repository e revisione, su checkout
+fidato. Per le fixture usare `diagnostic_repo` nel modulo di test e
+collegare il validatore fidato in `scripts/` del repository effimero
+solo per l'originale. Confrontare l'uscita e i byte JSON dal primo
+oggetto con campo iniziale `head` fino al newline finale.
+
+| Profilo | Candidato | Sigillo | Nomi task | Test suite | Mutanti |
+| --- | --- | --- | ---: | ---: | ---: |
+| 0051-repair1 | `69d80f2d843e48a5f8648b1dba9c4ac6d030409f` | `cc1d53a858469a7a547fe20fd7264eb8d0e299cc` | 64 | 1363 | 22 |
+| 0052 | `a0a80c27172eb7e25cd6cc5992fb8d7e9dc1e045` | `69542197e3ea67281d690a385ebbb63f658b89c4` | 65 | 1428 | 23 |
+| 0053-repair2 | `69457e9b1b97861fb13f6b3c114f63aa3be73422` | `2392748c2cc44ed5c6a93d57a5ccd68e952da084` | 90 | 1518 | 49 |
+| 0054 | `058c9c4f7d39d5c88a61c40b8382e19ee7f1f4fa` | `29cf448d95e51fd13a66080ba719385b2bf5f054` | 89 | 1666 | 45 |
+
+Tutte le otto letture storiche concordano, uscita 1. Il validatore
+odierno tratta le copie temporanee come nuovi record. Nei quattro
+sigilli manca `method` nel primo risultato. Per 0053 cambiano anche
+entrambe le liste rispetto a origin/main. I numeri in tabella sono
+quelli letti nei log storici. Sigilli invariati.
+
+Per ogni profilo confrontati `good RED validator artifact requirement
+main commit old pair self case runner survivor backend input`. Per 0053
+aggiunti `RED_REPAIR_1 RED_REPAIR_2 prior repair future backup remediation`.
+Per 0052 aggiunti `status absent observation unmapped full empty`, i tre
+`task-run-N` e `task-validation-command`. Stesso risultato per 77 fixture
+(10 accettate e 67 respinte). Per `unpaired` verificata separatamente
+l'uscita 1 per ValueError, con errore JSON nel port. Ripetuto anche il
+confronto di 0050, invariati i 32 esiti. Rimangono 16 profili, gli altri
+strumenti e la redazione. Nessuna qualifica runtime in questo passo.
