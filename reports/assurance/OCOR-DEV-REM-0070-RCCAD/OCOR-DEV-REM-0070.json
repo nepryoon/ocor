@@ -1,0 +1,159 @@
+{
+  "authority": [
+    "OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION (2026-12-11)",
+    "RUOLI-REM-0070 (2026-12-10)"
+  ],
+  "base_sha": "f1501d3aa654c447c9459df8d16cbcfb468ffa56",
+  "claims": {
+    "E1": 0,
+    "E2": 0,
+    "PoC_GO": "NO-GO",
+    "Production_readiness": "NO-GO",
+    "Verified": 0,
+    "runtime_conformance": "NOT_ESTABLISHED"
+  },
+  "commit": "442cff13b09f8f9e4b8de200db7b0c75ce52294c",
+  "contract_path": "reports/assurance/OCOR-DEV-REM-0070-RCCAD/README.md",
+  "full_campaign_status": "NOT_EXECUTED",
+  "implementers": [
+    {
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "model": "NOT_EXPOSED_BY_RUNTIME",
+      "process": "Codex CLI",
+      "provider": "OpenAI"
+    }
+  ],
+  "independent_verification": {
+    "status": "NOT_EXECUTED"
+  },
+  "measurements": {
+    "acquisition_green": {
+      "command": "python -m pytest -q reports/tests/test_evidence_input_drift.py",
+      "commit": "abcfc02196a440959417a14614bb146030786c3f",
+      "exit_code": 0,
+      "passed": 92,
+      "raw_sha256": "ea421fdd4e8407b5a3034fc2d2a221eefacc5bbdce1a642134d158642242ae4c",
+      "skip": 0
+    },
+    "acquisition_red": {
+      "command": "python -m pytest -q reports/tests/test_evidence_input_drift.py -k 'shared_filesystem or git_acquisition or selected_input_read'",
+      "commit": "244c36079048762070274af03023d2ee72278240",
+      "exit_code": 1,
+      "failed": 10,
+      "passed": 19,
+      "raw_sha256": "974720f820ce280e0f945dfdcb52e64a57626f1d6ca745749b96a947409adfe5",
+      "skip": 0
+    },
+    "corpus_comparison": {
+      "base": "fce29bd1a69e40ee3f109d6be682599fe0f83b48",
+      "candidate": "442cff13b09f8f9e4b8de200db7b0c75ce52294c",
+      "projections": {
+        "E1": {
+          "head_count": 75,
+          "same_stdout": true,
+          "sha256": "b897ec750145ac583bb7e5d06f962df25949ba6c8776416f4f3ac1dfbe344ef1"
+        },
+        "E2": {
+          "head_count": 1,
+          "same_stdout": true,
+          "sha256": "2e36e4d8bb685eaac8abf23d3dcbaaaf31d175745836d3a2361ca7adb5d265ec"
+        },
+        "E3": {
+          "head_count": 0,
+          "same_stdout": true,
+          "sha256": "7a366686fedf2d042ac164c915df6cc6604cba9c052a776ec3b5efbde2d8e69c"
+        },
+        "drift": {
+          "inputs": 854,
+          "same_stdout": true,
+          "sha256": "e3e307ff8fd64f9ce28d4e5ed313a4b61b0bdc057ba0cca1d3ca3730c7a0c51a",
+          "tasks": 75
+        }
+      }
+    },
+    "duplicate_key_inventory": {
+      "actual_documents": 593,
+      "actual_parse_or_duplicate_errors": [],
+      "commit": "442cff13b09f8f9e4b8de200db7b0c75ce52294c",
+      "disposition": "Retain the integrated JSON decoder. Rejecting duplicate keys would change the existing E1 projection, including the duplicate-keys case of the REM-0068 oracle. The measured corpus itself contains no duplicate keys.",
+      "same_key_legacy_projection": [
+        "PASS",
+        [],
+        {
+          "OCOR-DEV-9999": "head"
+        }
+      ],
+      "stdout_sha256": "a08ed1b6ee1770d37b79ebe9ef923789589818b16fe8885146f1bb5e62ab89ab"
+    },
+    "malformed_pins": {
+      "command": "python -m pytest -q reports/tests/test_evidence_input_drift.py",
+      "commit": "7ea605b4a5a0de7ec47606a3bba8687b956ff37d",
+      "exit_code": 0,
+      "passed": 108,
+      "raw_sha256": "d061c8602415d70b576ac345721bde9b2102cd93c9a2c32635945835104e0d0d",
+      "skip": 0
+    },
+    "mutation_probes": {
+      "commit": "7ea605b4a5a0de7ec47606a3bba8687b956ff37d",
+      "results": [
+        {
+          "exit": 1,
+          "mutation": "git-timeout-omitted",
+          "selection": "test_git_acquisition_is_bounded_and_rejects_partial_responses and unbounded",
+          "stdout_sha256": "4df9271ccc96a27938479ea275639abd19ac57d3dc627b5cfd28988a088d52c0"
+        },
+        {
+          "exit": 1,
+          "mutation": "git-subprocess-error-escapes",
+          "selection": "test_git_acquisition_is_bounded_and_rejects_partial_responses and timeout",
+          "stdout_sha256": "e97c71456539a9f252f695b788d71801639d46dcf49eaa4516b95368d30c1581"
+        },
+        {
+          "exit": 1,
+          "mutation": "truncation-accepted",
+          "selection": "test_git_acquisition_is_bounded_and_rejects_partial_responses and truncated",
+          "stdout_sha256": "0530cc4315554e42bfa106a9ddc87a33aeb50c45ee38e498925d63133c5a68f2"
+        },
+        {
+          "exit": 1,
+          "mutation": "empty-entry-accepted",
+          "selection": "test_git_acquisition_is_bounded_and_rejects_partial_responses and empty-entry",
+          "stdout_sha256": "5ffdb91644b827f2088785855c567194dc267c0c7c36b011d6a68caff049f38c"
+        },
+        {
+          "exit": 1,
+          "mutation": "selection-rejection-lost",
+          "selection": "common_selection_graph_matrix and fork",
+          "stdout_sha256": "76078589cd13854bb6df78fb97c42da129033c61b90e8c8b288862221d1228f8"
+        },
+        {
+          "exit": 1,
+          "mutation": "pin-format-unchecked",
+          "selection": "drift_rejects_bad_pin_before_reading_input",
+          "stdout_sha256": "3fdf7226faf66dec77e1d39873dd1794b3c976225c3bb9356a9bba64415f5d6c"
+        },
+        {
+          "exit": 1,
+          "mutation": "input-read-failure-lost",
+          "selection": "selected_input_read_failure",
+          "stdout_sha256": "fb7eda5f107daadeabdb4c5fa8b8b28b9c305f8b2f5a2fcb4160e725f5ea73e0"
+        }
+      ],
+      "stdout_sha256": "2aa65342634de33d08ff23eff3098702168f6f6e4ce77533350a0b56911de84e"
+    },
+    "pin_inventory": {
+      "commit": "442cff13b09f8f9e4b8de200db7b0c75ce52294c",
+      "completed_heads": 75,
+      "completed_pins": 0,
+      "historical_heads": 87,
+      "historical_pins": 16,
+      "integration_base": "fce29bd1a69e40ee3f109d6be682599fe0f83b48",
+      "stdout_sha256": "8033fb17d73a79fb7200c1fcfba06a4b5c4901a87c3a5a04b7739eaafdf2bf89"
+    }
+  },
+  "production_origins": "REM-0068 includes earlier Anthropic work. REM-0072 introduced the OpenAI-authored consumer interface. This unit consulted the archived gate for the documented timeout budget and did not copy its implementation.",
+  "review_status": "NOT_EXECUTED",
+  "status": "WIP_ACQUISITION_ASSURANCE_COMPLETE",
+  "task_id": "OCOR-DEV-REM-0070",
+  "title": "Use the canonical evidence head in both gates"
+}
