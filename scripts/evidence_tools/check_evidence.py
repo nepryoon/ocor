@@ -290,16 +290,43 @@ def check_preservation(
                 errors.append(f"pre-existing manifest {key} not preserved{suffix}")
 
 
-def runtime_accepts(task: str, manifest: bytes, data: bytes, raw: bytes) -> bool:
-    # Never load scripts from the repo argument. Constrain the two paths the
-    # validator opens, including its first-match lookup on duplicate IDs.
+def bounded_references(
+    task: str, manifest: dict[str, Any], record: dict[str, Any], root: Path
+) -> bool:
+    # The validator resolves the first entry for each task. Only the copied
+    # pair may be opened from the temporary directory.
     for identifier, suffix in ((task, ".json"), (task + "-RAW", ".log")):
-        selected = next(
-            a for a in json.loads(manifest)["artifacts"] if a["task_id"] == identifier
-        )
+        selected = next(a for a in manifest["artifacts"] if a["task_id"] == identifier)
         if selected.get("path") != task + suffix:
             return False
+
+    def inside(path: object) -> bool:
+        if not isinstance(path, str) or not path or Path(path).is_absolute():
+            return False
+        return (root / path).resolve().is_relative_to(root)
+
+    # The validator already checks the containment of test references.
+    # Bound its other file reads before passing any evidence to it.
+    if record.get("requalification_kind") == "regression":
+        return inside(record.get("previous_record", {}).get("record_path"))
+    for case in record["requirement_results"]:
+        raw_log = case.get("raw_log")
+        if isinstance(raw_log, dict) and raw_log.get("path") != task + ".log":
+            return False
+        if any(
+            not inside(item.get("path")) for item in case.get("method_evidence", [])
+        ):
+            return False
+    return True
+
+
+def runtime_accepts(task: str, manifest: bytes, data: bytes, raw: bytes) -> bool:
+    # Never load scripts from the repo argument.
     validator = Path(__file__).resolve().parents[1] / "validate_runtime_evidence.py"
+    if not bounded_references(
+        task, json.loads(manifest), json.loads(data), validator.parents[1]
+    ):
+        return False
     with tempfile.TemporaryDirectory() as name:
         directory = Path(name)
         path = directory / "MANIFEST.json"
