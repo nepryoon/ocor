@@ -1,0 +1,104 @@
+{
+  "bootstrap": "scripts/bootstrap_ci_environment.py --execute --timeout 600 inside each lane",
+  "campaign_started_utc": "2026-12-12T08:29:46Z",
+  "diagnostic_attempt": {
+    "cases_collected": 60189,
+    "cause": "The lane harness could not copy the checkout-local qualification tools directory. No test lane started.",
+    "commit": "918f668dee32a8d764f1cfd2ead1237d49a1e4e4",
+    "console_sha256": "e99e14fea8db1c04288fbbbb75bb7548973148c6aea7c5bba0749b002784f454",
+    "duration_seconds": 8.642,
+    "error": "[Errno 2] No such file or directory: '~/projects/ocor-detailed-design/.ocor/worktrees/rem-0071-openbao-transit/.ocor/tools'",
+    "host_residue": {
+      "containers": [],
+      "networks": [],
+      "root_image": false,
+      "volumes": []
+    },
+    "lanes_started": 0,
+    "recovery": "Copy only helm, kind and kubectl after verifying their binary digests against the execution commit lock; verify the copied bytes too. Repeat the same run with no repository changes.",
+    "result_sha256": "e99e14fea8db1c04288fbbbb75bb7548973148c6aea7c5bba0749b002784f454",
+    "status": "DIAGNOSTIC_INFRASTRUCTURE_FAILURE"
+  },
+  "distinct_limit_seconds": 2700,
+  "effective_host_toolchain": [
+    {
+      "binary_sha256": "e45381109c685311cf84c5e33a1aca7da81d6b55c0f9aed74091fc08c3a94f13",
+      "id": "docker",
+      "version": "Docker version 29.7.2, build a7dcaa6"
+    },
+    {
+      "binary_sha256": "5516c9f362c29376ab9a499a33082f9f611941d8c75930c880e30ad109e39c9a",
+      "id": "git",
+      "version": "git version 2.53.0"
+    },
+    {
+      "binary_sha256": "d0a901528411dfc2295253ba4183b99788f99c5901e3a6dda9172089c42d3b85",
+      "id": "github-cli",
+      "version": "gh version 2.99.0 (2026-09-01)"
+    },
+    {
+      "binary_sha256": "6295488653f0d93b0a157841746fef7e72cc4328cfb60c4bbe0ca2668a836ffd",
+      "id": "node",
+      "version": "v20.20.2"
+    },
+    {
+      "binary_sha256": "ccc93c55c24bb92866cc2f9eff61b124abf5d1ee6c8da0ef9b5eed4d78a21f07",
+      "id": "python",
+      "version": "Python 3.12.11"
+    },
+    {
+      "binary_sha256": "b2576c0128fd8b2200a4b5b19eeb4c1f08f5bfdf67a178d8ed0425089ed7dcdb",
+      "id": "ruff",
+      "version": "ruff 0.13.1"
+    },
+    {
+      "binary_sha256": "2219f428a7e55aaf1f7ad85b9b0f0cf5078aeb76ccc9a7c6036c92d48f492ffd",
+      "id": "typescript",
+      "version": "Version 7.0.2"
+    },
+    {
+      "binary_sha256": "b65f23a420c4acc96427efb30e5ed9bc0f7e25d2d712000f6ede77c1a0de5f46",
+      "id": "uv",
+      "version": "uv 0.12.5 (x86_64-unknown-linux-gnu)"
+    }
+  ],
+  "environment": "Clean shell with locked Python, uv, Node, ruff, tsc, Git, Docker client and GitHub CLI. Private backend sandboxes from the versioned lane harness.",
+  "full_limit_seconds": 5400,
+  "head": "918f668dee32a8d764f1cfd2ead1237d49a1e4e4",
+  "host_cpu": [
+    "CPU(s):                                  24",
+    "Model name:                              Intel(R) Core(TM) Ultra 9 275HX"
+  ],
+  "host_memory": "MemTotal:       64199672 kB",
+  "poll_seconds": 60,
+  "pull_budget": {
+    "at": "2026-12-12T08:29:46+00:00",
+    "http": 200,
+    "limit_header": "100;w=3600",
+    "remaining": 100
+  },
+  "pull_wait_seconds": 0,
+  "qualification_tool_recovery": {
+    "status": "PASS",
+    "tools": [
+      {
+        "binary_sha256": "912d3c044f46dcc43c22d073dec7eacf6ba8701dfc7f60688174b3eaa30d3698",
+        "id": "helm",
+        "version": "3.14.4"
+      },
+      {
+        "binary_sha256": "c72eda46430f065fb45c5f70e7c957cc9209402ef309294821978677c8fb3284",
+        "id": "kind",
+        "version": "0.29.0"
+      },
+      {
+        "binary_sha256": "5de4e9f2266738fd112b721265a0c1cd7f4e5208b670f811861f699474a100a3",
+        "id": "kubectl",
+        "version": "1.33.1"
+      }
+    ]
+  },
+  "reset": {
+    "status": "PASS"
+  }
+}

@@ -1,0 +1,144 @@
+FFFFF..FFFFFFFFFF..                                                      [100%]
+=================================== FAILURES ===================================
+___________ test_concurrent_initialisers_confirm_real_mount_and_keys ___________
+reports/tests/[REDACTED_DISPOSABLE_TOKEN].py:122: in test_concurrent_initialisers_confirm_real_mount_and_keys
+    results = list(pool.map(init_and_use, payloads))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/concurrent/futures/_base.py:619: in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/concurrent/futures/_base.py:317: in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/concurrent/futures/_base.py:456: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/concurrent/futures/_base.py:401: in __get_result
+    raise self._exception
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/concurrent/futures/thread.py:59: in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+reports/tests/[REDACTED_DISPOSABLE_TOKEN].py:115: in init_and_use
+    transit.ensure_keys("enc", "sign")
+deploy/helm/ocor-poc/compose.profiles.yaml:553: in ensure_keys
+    ???
+reports/tests/[REDACTED_DISPOSABLE_TOKEN].py:104: in call
+    reply = super().call(method, path, body)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+deploy/helm/ocor-poc/compose.profiles.yaml:547: in call
+    def new_id() -> str:
+          ^^^^^^^^^^^^^^^
+E   OSError: openbao POST sys -> 400
+_______________ test_incompatible_existing_key_fails_closed[enc] _______________
+reports/tests/[REDACTED_DISPOSABLE_TOKEN].py:136: in [REDACTED_DISPOSABLE_TOKEN]
+    with pytest.raises(OSError, match="OpenBao Transit key metadata mismatch"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE OSError
+______________ test_incompatible_existing_key_fails_closed[sign] _______________
+reports/tests/[REDACTED_DISPOSABLE_TOKEN].py:136: in [REDACTED_DISPOSABLE_TOKEN]
+    with pytest.raises(OSError, match="OpenBao Transit key metadata mismatch"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE OSError
+_______ test_existing_non_transit_mount_is_rejected_before_key_creation ________
+reports/tests/[REDACTED_DISPOSABLE_TOKEN].py:155: in test_existing_non_transit_mount_is_rejected_before_key_creation
+    with pytest.raises(OSError, match="OpenBao Transit mount type mismatch"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE OSError
+______________ test_http_400_with_mount_still_absent_is_rejected _______________
+reports/tests/[REDACTED_DISPOSABLE_TOKEN].py:173: in test_http_400_with_mount_still_absent_is_rejected
+    with pytest.raises(OSError, match="OpenBao Transit mount is absent"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'OpenBao Transit mount is absent'
+E     Actual message: 'openbao POST sys -> 400'
+____________ test_malformed_openbao_response_is_a_typed_error[\xff] ____________
+reports/tests/[REDACTED_DISPOSABLE_TOKEN].py:210: in test_malformed_openbao_response_is_a_typed_error
+    transit.ensure_keys("enc", "sign")
+deploy/helm/ocor-poc/compose.profiles.yaml:551: in ensure_keys
+    # --------------------------------------------------------------------------- profile
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+deploy/helm/ocor-poc/compose.profiles.yaml:548: in call
+    return uuid.uuid4().hex
+         ^^^^^^^^^^^^^^^
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/json/__init__.py:341: in loads
+    s = s.decode(detect_encoding(s), 'surrogatepass')
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte
+_____________ test_malformed_openbao_response_is_a_typed_error[{] ______________
+reports/tests/[REDACTED_DISPOSABLE_TOKEN].py:210: in test_malformed_openbao_response_is_a_typed_error
+    transit.ensure_keys("enc", "sign")
+deploy/helm/ocor-poc/compose.profiles.yaml:551: in ensure_keys
+    # --------------------------------------------------------------------------- profile
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+deploy/helm/ocor-poc/compose.profiles.yaml:548: in call
+    return uuid.uuid4().hex
+         ^^^^^^^^^^^^^^^
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/json/__init__.py:346: in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/json/decoder.py:338: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/json/decoder.py:354: in raw_decode
+    obj, end = self.scan_once(s, idx)
+               ^^^^^^^^^^^^^^^^^^^^^^
+E   json.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)
+____________ test_malformed_openbao_response_is_a_typed_error[null] ____________
+reports/tests/[REDACTED_DISPOSABLE_TOKEN].py:210: in test_malformed_openbao_response_is_a_typed_error
+    transit.ensure_keys("enc", "sign")
+deploy/helm/ocor-poc/compose.profiles.yaml:552: in ensure_keys
+    ???
+E   AttributeError: 'NoneType' object has no attribute 'get'
+_____________ test_malformed_openbao_response_is_a_typed_error[[]] _____________
+reports/tests/[REDACTED_DISPOSABLE_TOKEN].py:210: in test_malformed_openbao_response_is_a_typed_error
+    transit.ensure_keys("enc", "sign")
+deploy/helm/ocor-poc/compose.profiles.yaml:552: in ensure_keys
+    ???
+E   AttributeError: 'list' object has no attribute 'get'
+_______ test_malformed_openbao_response_is_a_typed_error[{"value":NaN}] ________
+reports/tests/[REDACTED_DISPOSABLE_TOKEN].py:209: in test_malformed_openbao_response_is_a_typed_error
+    with pytest.raises(OSError, match="OpenBao response is not a JSON object"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE OSError
+_____ test_malformed_openbao_response_is_a_typed_error[{"value":Infinity}] _____
+reports/tests/[REDACTED_DISPOSABLE_TOKEN].py:209: in test_malformed_openbao_response_is_a_typed_error
+    with pytest.raises(OSError, match="OpenBao response is not a JSON object"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE OSError
+____ test_malformed_openbao_response_is_a_typed_error[{"value":-Infinity}] _____
+reports/tests/[REDACTED_DISPOSABLE_TOKEN].py:209: in test_malformed_openbao_response_is_a_typed_error
+    with pytest.raises(OSError, match="OpenBao response is not a JSON object"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE OSError
+______ test_malformed_openbao_response_is_a_typed_error[{"value":1e999}] _______
+reports/tests/[REDACTED_DISPOSABLE_TOKEN].py:209: in test_malformed_openbao_response_is_a_typed_error
+    with pytest.raises(OSError, match="OpenBao response is not a JSON object"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE OSError
+__ test_malformed_openbao_response_is_a_typed_error[{"data":{"k":"\ud800"}}] ___
+reports/tests/[REDACTED_DISPOSABLE_TOKEN].py:209: in test_malformed_openbao_response_is_a_typed_error
+    with pytest.raises(OSError, match="OpenBao response is not a JSON object"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE OSError
+___ test_malformed_openbao_response_is_a_typed_error[{"data":{"\udfff":0}}] ____
+reports/tests/[REDACTED_DISPOSABLE_TOKEN].py:209: in test_malformed_openbao_response_is_a_typed_error
+    with pytest.raises(OSError, match="OpenBao response is not a JSON object"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE OSError
+=========================== short test summary info ============================
+FAILED reports/tests/[REDACTED_DISPOSABLE_TOKEN].py::test_concurrent_initialisers_confirm_real_mount_and_keys
+FAILED reports/tests/[REDACTED_DISPOSABLE_TOKEN].py::[REDACTED_DISPOSABLE_TOKEN][enc]
+FAILED reports/tests/[REDACTED_DISPOSABLE_TOKEN].py::[REDACTED_DISPOSABLE_TOKEN][sign]
+FAILED reports/tests/[REDACTED_DISPOSABLE_TOKEN].py::test_existing_non_transit_mount_is_rejected_before_key_creation
+FAILED reports/tests/[REDACTED_DISPOSABLE_TOKEN].py::test_http_400_with_mount_still_absent_is_rejected
+FAILED reports/tests/[REDACTED_DISPOSABLE_TOKEN].py::test_malformed_openbao_response_is_a_typed_error[\xff]
+FAILED reports/tests/[REDACTED_DISPOSABLE_TOKEN].py::test_malformed_openbao_response_is_a_typed_error[{]
+FAILED reports/tests/[REDACTED_DISPOSABLE_TOKEN].py::test_malformed_openbao_response_is_a_typed_error[null]
+FAILED reports/tests/[REDACTED_DISPOSABLE_TOKEN].py::test_malformed_openbao_response_is_a_typed_error[[]]
+FAILED reports/tests/[REDACTED_DISPOSABLE_TOKEN].py::test_malformed_openbao_response_is_a_typed_error[{"value":NaN}]
+FAILED reports/tests/[REDACTED_DISPOSABLE_TOKEN].py::test_malformed_openbao_response_is_a_typed_error[{"value":Infinity}]
+FAILED reports/tests/[REDACTED_DISPOSABLE_TOKEN].py::test_malformed_openbao_response_is_a_typed_error[{"value":-Infinity}]
+FAILED reports/tests/[REDACTED_DISPOSABLE_TOKEN].py::test_malformed_openbao_response_is_a_typed_error[{"value":1e999}]
+FAILED reports/tests/[REDACTED_DISPOSABLE_TOKEN].py::test_malformed_openbao_response_is_a_typed_error[{"data":{"k":"\ud800"}}]
+FAILED reports/tests/[REDACTED_DISPOSABLE_TOKEN].py::test_malformed_openbao_response_is_a_typed_error[{"data":{"\udfff":0}}]
+15 failed, 4 passed in 0.69s
