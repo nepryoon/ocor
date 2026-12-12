@@ -259,3 +259,61 @@ def test_never_overwrite(tmp_path: Path, source: dict[str, Any], field: str) -> 
 )
 def test_invalid_input(tmp_path: Path, data: bytes) -> None:
     invoke(tmp_path, "prepare", data, reject=True)
+
+
+def test_cli_arguments_and_home_remain_separate(
+    tmp_path: Path, source: dict[str, Any]
+) -> None:
+    raw = f"--owner={MAIL} {HOME}/inbox/{MAIL} --to=noreply@public.invalid"
+    result = invoke(tmp_path, "prepare", dict(source, raw_output=raw))
+    assert (
+        result["raw_output"]
+        == "--owner=[redacted-email] ~/inbox/[redacted-email] --to=noreply@public.invalid"
+    )
+    assert result["record"]["raw_output_redactions"] == {"home": 2, "email": 3}
+
+
+def test_missing_citation_in_nested_command(
+    tmp_path: Path, source: dict[str, Any]
+) -> None:
+    source["record"]["context"].append({"args": ["scripts/evidence_tools/missing.py"]})
+    invoke(tmp_path, "prepare", source, reject=True)
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "../scripts/evidence_tools/probe.py",
+        "/tmp/tool.py",
+        "python ~/.ocor-codex/job/run.sh",
+        "python /opt/scripts/evidence_tools/probe.py",
+    ],
+)
+def test_external_command(tmp_path: Path, source: dict[str, Any], command: str) -> None:
+    source["record"]["command"] = command
+    invoke(tmp_path, "prepare", source, reject=True)
+
+
+def test_multiple_tools_and_no_redactions(
+    tmp_path: Path, source: dict[str, Any]
+) -> None:
+    another = "scripts/evidence_tools/second.py"
+    (tmp_path / another).write_bytes(b"pass")
+    git(tmp_path, "add", another)
+    git(tmp_path, "commit", "-qm", "add another")
+    data = {
+        "record": {
+            "commit": git(tmp_path, "rev-parse", "HEAD"),
+            "command": f"python {another} && python {NAME}",
+        },
+        "tools": [another, NAME],
+        "raw_output": "",
+    }
+    result = invoke(tmp_path, "prepare", data)
+    assert result["record"]["raw_output_redactions"] == {}
+    assert result["record"]["evidence_tools"] == {
+        NAME: hashlib.sha256(b"changed").hexdigest(),
+        another: hashlib.sha256(b"pass").hexdigest(),
+    }
+    del result["record"]["evidence_tools"][NAME]
+    invoke(tmp_path, "check", result, reject=True)
