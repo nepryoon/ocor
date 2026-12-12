@@ -2350,6 +2350,12 @@ def main() -> int:
         # OCOR-DEV-REM-0067-HELM-OPENBAO-MOUNT (2026-12-11) option 1.
         # REM-0071 tests, recorded proofs and regression-only requalification of 0049.
         "reports/assurance/OCOR-DEV-REM-0071-RCCAD/OCOR-DEV-REM-0071.json",
+        "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/1466393dd32625cd84df0cdaa3ea68da1ea87fe7d72df8db48610a3c1625ff1c.log",
+        "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/18ee2e7998888dc2899349aaf36708ff7afc56ac95c7e87adf008d9b10b076de.xml",
+        "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/3b9aae17c0efad3804870ad042aa469eccb1b99aa41557366a58d1d635da95f7.log",
+        "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/a6954d70ace38fe9845dbc0015061c788a49874d39ad8b6905acc6256e8c1412.log",
+        "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/ae492130ac403fa7cf13dc74977435e535a0c3aadb57044bcf0c7889337b2c17.log",
+        "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/bb06c37dbd248e8445b831154bb1968da0ca84bb382241fb31d369007cac55c3.json",
         "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/020ac87055b6f1ba9c62c2e8db270f51b226b54b94adba88829d861ba803d80f.xml",
         "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/219e8628a3373a25af31dfe23adda0d5c920fa890cbe7215fdd80a9e9aff63e2.json",
         "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/287459a55c7442b7f8f11f3e7888364ee52b325a4846f1215d43d26151df2e5a.log",

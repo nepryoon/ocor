@@ -1,4 +1,33 @@
 {
+  "aligned_candidate_checks": {
+    "checked_at": "2026-12-12T07:49:01.415482+00:00",
+    "current_head": {
+      "identity": "OCOR-DEV-0049-requalified-rem0071-786baeec93df",
+      "status": "PASS",
+      "stdout_sha256": "fdc2e563d580cad33cd7ac48b21debbc91d97995446662f17993e5934448e8b5"
+    },
+    "execution_commit_inputs": {
+      "checked_inputs": 137,
+      "status": "PASS",
+      "stdout_sha256": "86696099c83f08e2f0431c7a30a05b93578bd97fbd76241ab1fee19838c599ff"
+    },
+    "execution_head": "786baeec93df6d7b62b5e6246afba403db53ad2c",
+    "input_drift": {
+      "checked_inputs": 980,
+      "checked_tasks": 75,
+      "status": "PASS",
+      "stdout_sha256": "7e3cb72f0929d9a046f65080f61a7c7a79927d8f8cea143841c1a001d7efe0df"
+    },
+    "plan": {
+      "status": "PASS",
+      "stdout_sha256": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba"
+    },
+    "runtime_evidence": {
+      "status": "PASS",
+      "stdout_sha256": "d06a9f22b0b62d127c29af0cc773886401dee8e350445660ad10950b9a4d6b25"
+    },
+    "scope": "Read-only checks on the assembled evidence tree before the evidence commit."
+  },
   "alignment_checkpoint": {
     "base_sha": "524a67e184bdbebc397fe6ee7230254bde92e8c7",
     "evidence_head": {
@@ -210,6 +239,7 @@
       "exit_code": 0,
       "stdout_sha256": "d06a9f22b0b62d127c29af0cc773886401dee8e350445660ad10950b9a4d6b25"
     },
+    "scope": "Historical proof at the alignment checkpoint before the decoder-depth correction. The current binding is in regression and aligned_candidate_checks.",
     "targeted_suite": {
       "command": "python -m pytest -q -p no:cacheprovider --tb=short reports/tests/test_rem0071_openbao_transit_initialization.py",
       "exit_code": 0,
@@ -233,8 +263,8 @@
     "Verified": 0,
     "runtime_conformance": "NOT_ESTABLISHED"
   },
-  "commit": "10445339422eaf3ce5a3de5267bea963c1b8aa8d",
-  "commit_role": "Execution commit of the OpenBao HTTP GREEN and the measured 0049 regression.",
+  "commit": "786baeec93df6d7b62b5e6246afba403db53ad2c",
+  "commit_role": "OpenBao JSON-depth GREEN and measured 0049 regression execution commit.",
   "created_at": "2026-12-11T14:39:39Z",
   "current_evidence_inventory": {
     "heads_scanned": 87,
@@ -377,6 +407,50 @@
       }
     ]
   },
+  "decoder_depth_followup": {
+    "criterion": "If the pinned Python implementation refuses to decode or re-encode a response within its nesting limit, Transit raises the existing typed JSON error.",
+    "green": {
+      "artefact": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/3b9aae17c0efad3804870ad042aa469eccb1b99aa41557366a58d1d635da95f7.log",
+        "sha256": "3b9aae17c0efad3804870ad042aa469eccb1b99aa41557366a58d1d635da95f7",
+        "size_bytes": 99
+      },
+      "command": "python -m pytest -q -p no:cacheprovider --tb=short reports/tests/test_rem0071_openbao_transit_initialization.py",
+      "commit": "786baeec93df6d7b62b5e6246afba403db53ad2c",
+      "exit_code": 0,
+      "failed": 0,
+      "passed": 23,
+      "skipped": 0
+    },
+    "implementer": {
+      "agent": "Codex CLI",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "model": "NOT_EXPOSED_BY_RUNTIME",
+      "provider": "OpenAI"
+    },
+    "oracle": "The Python 3.12.11 JSON decoder rejects the generated nested array. The wrapper must translate the rejected reply to OSError with its existing message.",
+    "red": {
+      "artefact": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/a6954d70ace38fe9845dbc0015061c788a49874d39ad8b6905acc6256e8c1412.log",
+        "sha256": "a6954d70ace38fe9845dbc0015061c788a49874d39ad8b6905acc6256e8c1412",
+        "size_bytes": 2014
+      },
+      "command": "python -m pytest -q -p no:cacheprovider --tb=short 'reports/tests/test_rem0071_openbao_transit_initialization.py::test_malformed_openbao_response_is_a_typed_error[json-nesting]'",
+      "commit": "2d2005e73466c10a64312f2dc8fc12560ad57542",
+      "exit_code": 1,
+      "failed": 1,
+      "observed": "RecursionError"
+    },
+    "scope_check": {
+      "artefact": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/1466393dd32625cd84df0cdaa3ea68da1ea87fe7d72df8db48610a3c1625ff1c.log",
+        "sha256": "1466393dd32625cd84df0cdaa3ea68da1ea87fe7d72df8db48610a3c1625ff1c",
+        "size_bytes": 338
+      },
+      "commit": "786baeec93df6d7b62b5e6246afba403db53ad2c",
+      "status": "PASS"
+    }
+  },
   "diagnostic_attempts": [
     {
       "cause": "45-minute campaign limit reached",
@@ -387,6 +461,58 @@
       "test_suite_duration_seconds_diagnostic": 2741.708
     }
   ],
+  "historical_regression_before_decoder_depth_fix": {
+    "applies_to_current_code": false,
+    "artefacts": {
+      "log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/dcdc4522db9c939c4ae0f3ca111712f18b1d94a451c3dad256677135185aa97d.log",
+        "sha256": "dcdc4522db9c939c4ae0f3ca111712f18b1d94a451c3dad256677135185aa97d",
+        "size_bytes": 513
+      },
+      "teardown": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/111f609ffa736972687122c67d04e58c4c937e11046f4672dd452a91b834558d.log",
+        "sha256": "111f609ffa736972687122c67d04e58c4c937e11046f4672dd452a91b834558d",
+        "size_bytes": 147
+      },
+      "trace": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/c25d73cd083886feaaa7682ca864bd556c357a5ae20c8c6db64841b231ee83b7.trace",
+        "sha256": "c25d73cd083886feaaa7682ca864bd556c357a5ae20c8c6db64841b231ee83b7",
+        "size_bytes": 7979
+      },
+      "xml": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/020ac87055b6f1ba9c62c2e8db270f51b226b54b94adba88829d861ba803d80f.xml",
+        "sha256": "020ac87055b6f1ba9c62c2e8db270f51b226b54b94adba88829d861ba803d80f",
+        "size_bytes": 58374
+      }
+    },
+    "collection_sha256": "922a31b4bd249ccff7a68ee5e123f88d2e3dcf131820ce6c22ba378670fa5fbf",
+    "duration_seconds": 2322.683,
+    "execution_commit": "10445339422eaf3ce5a3de5267bea963c1b8aa8d",
+    "harness_equivalence": "The traced single-module regression uses the previous supervisor with only the execution commit changed.",
+    "limit_seconds": 2700,
+    "record": "reports/evidence/G4/OCOR-DEV-0049.requalified-rem0071.json",
+    "record_sha256": "65f3c87058cfec35b640c0233ffb27fb2645ce9e5b7403e34ca7fb1dc5570686",
+    "reset_after_exit": 0,
+    "result": {
+      "failed": 0,
+      "not_executed": 0,
+      "passed": 390,
+      "skipped": 0,
+      "xfailed": 0
+    },
+    "result_artefact": {
+      "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/219e8628a3373a25af31dfe23adda0d5c920fa890cbe7215fdd80a9e9aff63e2.json",
+      "sha256": "219e8628a3373a25af31dfe23adda0d5c920fa890cbe7215fdd80a9e9aff63e2",
+      "size_bytes": 2399
+    },
+    "started_at": "2026-12-11T17:30:24.420976+00:00",
+    "status": "PASS",
+    "supervisor_poll_seconds": 5,
+    "supervisor_sha256": "7e9a7caaa7e80fb4cdbd30700f0bd217ef63d3c58437e3dcebc134ee913e36d3",
+    "teardown_exit": 0,
+    "tracked_file_count": 137,
+    "validator_result_sha256": "ca016a04467fb5cf26c99ccbc0efb85f20b8abe44e8a0ba05c5e50af46f87f68"
+  },
   "historical_regression_before_http_repair": {
     "applies_to_current_code": false,
     "artefacts": {
@@ -502,14 +628,15 @@
     "preventive_review": "NOT_EXECUTED"
   },
   "raw_output_redactions": [
-    "Replace user-home paths with ~ in deposited logs and XML. Redact any generated fixture token in OpenBao traceback contexts."
+    "Replace user-home paths with ~ in deposited logs and XML. Redact any generated fixture token in OpenBao traceback contexts.",
+    "In the alignment follow-up, user-home prefixes in the deposited logs and run result were replaced by ~. No test cases were omitted."
   ],
   "regression": {
     "applies_to_current_code": true,
     "artefacts": {
       "log": {
-        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/dcdc4522db9c939c4ae0f3ca111712f18b1d94a451c3dad256677135185aa97d.log",
-        "sha256": "dcdc4522db9c939c4ae0f3ca111712f18b1d94a451c3dad256677135185aa97d",
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/ae492130ac403fa7cf13dc74977435e535a0c3aadb57044bcf0c7889337b2c17.log",
+        "sha256": "ae492130ac403fa7cf13dc74977435e535a0c3aadb57044bcf0c7889337b2c17",
         "size_bytes": 513
       },
       "teardown": {
@@ -523,18 +650,26 @@
         "size_bytes": 7979
       },
       "xml": {
-        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/020ac87055b6f1ba9c62c2e8db270f51b226b54b94adba88829d861ba803d80f.xml",
-        "sha256": "020ac87055b6f1ba9c62c2e8db270f51b226b54b94adba88829d861ba803d80f",
-        "size_bytes": 58374
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/18ee2e7998888dc2899349aaf36708ff7afc56ac95c7e87adf008d9b10b076de.xml",
+        "sha256": "18ee2e7998888dc2899349aaf36708ff7afc56ac95c7e87adf008d9b10b076de",
+        "size_bytes": 58372
       }
     },
     "collection_sha256": "922a31b4bd249ccff7a68ee5e123f88d2e3dcf131820ce6c22ba378670fa5fbf",
-    "duration_seconds": 2322.683,
-    "execution_commit": "10445339422eaf3ce5a3de5267bea963c1b8aa8d",
-    "harness_equivalence": "The traced single-module regression uses the previous supervisor with only the execution commit changed.",
+    "duration_seconds": 2316.805,
+    "execution_commit": "786baeec93df6d7b62b5e6246afba403db53ad2c",
+    "harness_equivalence": "One replay of the same suite, supervisor, commit and limits after governed reset. The recorded result is from the replay only.",
+    "historical_attempts": [
+      {
+        "classification": "Task deadline reached after the scheduled Helm job waited for its next tick. The Helm case passed and the JUnit was incomplete. No counts carried over.",
+        "diagnosis_sha256": "d785cea632573dfe0959a289542ae7553a70d045193e51461b62a2c7355f8ff9",
+        "execution_commit": "786baeec93df6d7b62b5e6246afba403db53ad2c",
+        "status": "DIAGNOSTIC_NOT_QUALIFYING"
+      }
+    ],
     "limit_seconds": 2700,
     "record": "reports/evidence/G4/OCOR-DEV-0049.requalified-rem0071.json",
-    "record_sha256": "65f3c87058cfec35b640c0233ffb27fb2645ce9e5b7403e34ca7fb1dc5570686",
+    "record_sha256": "038bc8d0818c8b42c49fa8366f48fbe0acc8f82405d857e155fc177d3d6356bf",
     "reset_after_exit": 0,
     "result": {
       "failed": 0,
@@ -544,17 +679,18 @@
       "xfailed": 0
     },
     "result_artefact": {
-      "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/219e8628a3373a25af31dfe23adda0d5c920fa890cbe7215fdd80a9e9aff63e2.json",
-      "sha256": "219e8628a3373a25af31dfe23adda0d5c920fa890cbe7215fdd80a9e9aff63e2",
-      "size_bytes": 2399
+      "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/bb06c37dbd248e8445b831154bb1968da0ca84bb382241fb31d369007cac55c3.json",
+      "sha256": "bb06c37dbd248e8445b831154bb1968da0ca84bb382241fb31d369007cac55c3",
+      "size_bytes": 2409
     },
-    "started_at": "2026-12-11T17:30:24.420976+00:00",
+    "resumed_by": "Codex CLI (OpenAI), reserve. The preceding Codex iteration executed the regression and retained its result, JUnit and system-call trace.",
+    "started_at": "2026-12-12T07:00:27.315727+00:00",
     "status": "PASS",
     "supervisor_poll_seconds": 5,
-    "supervisor_sha256": "7e9a7caaa7e80fb4cdbd30700f0bd217ef63d3c58437e3dcebc134ee913e36d3",
+    "supervisor_sha256": "af913beb597d904efdc077a20ea53ce7d0fe6fd49c56bc7253aea291cef557d0",
     "teardown_exit": 0,
     "tracked_file_count": 137,
-    "validator_result_sha256": "ca016a04467fb5cf26c99ccbc0efb85f20b8abe44e8a0ba05c5e50af46f87f68"
+    "validator_result_sha256": "bb06c37dbd248e8445b831154bb1968da0ca84bb382241fb31d369007cac55c3"
   },
   "roles": {
     "implementers": [
@@ -616,7 +752,186 @@
       ]
     ]
   },
-  "status": "IMPLEMENTER_HTTP_REPAIR_REGRESSION_RECORDED",
+  "self_check": {
+    "covered_by_regression": "The existing consumers still prove backup, restore and readiness on the pinned backend. This unit claims the specific Transit initialisation criteria only.",
+    "inventory": {
+      "command": "rg -n 'class Transit|def (call|ensure_keys|encrypt|decrypt|sign|verify|public_key)|\\btransit\\.' deploy/helm/ocor-poc/compose.profiles.yaml",
+      "file": "deploy/helm/ocor-poc/compose.profiles.yaml",
+      "methods": [
+        "call",
+        "ensure_keys",
+        "encrypt",
+        "decrypt",
+        "sign",
+        "verify",
+        "public_key"
+      ],
+      "retained_consumers": [
+        {
+          "disposition": "The existing consumer uses Transit.call. Downstream response field semantics are outside the two methods authorised by the Product Owner.",
+          "function": "encrypt",
+          "integration_test": "ocor-runtime/tests/tasks/test_ocor_dev_0049.py::test_helm_profile_on_kubernetes_backs_up_restores_and_gates_readiness",
+          "uses_shared_decoder": true
+        },
+        {
+          "disposition": "The existing consumer uses Transit.call. Downstream response field semantics are outside the two methods authorised by the Product Owner.",
+          "function": "decrypt",
+          "integration_test": "ocor-runtime/tests/tasks/test_ocor_dev_0049.py::test_helm_profile_on_kubernetes_backs_up_restores_and_gates_readiness",
+          "uses_shared_decoder": true
+        },
+        {
+          "disposition": "The existing consumer uses Transit.call. Downstream response field semantics are outside the two methods authorised by the Product Owner.",
+          "function": "sign",
+          "integration_test": "ocor-runtime/tests/tasks/test_ocor_dev_0049.py::test_helm_profile_on_kubernetes_backs_up_restores_and_gates_readiness",
+          "uses_shared_decoder": true
+        },
+        {
+          "disposition": "The existing consumer uses Transit.call. Downstream response field semantics are outside the two methods authorised by the Product Owner.",
+          "function": "verify",
+          "integration_test": "ocor-runtime/tests/tasks/test_ocor_dev_0049.py::test_helm_profile_on_kubernetes_backs_up_restores_and_gates_readiness",
+          "uses_shared_decoder": true
+        },
+        {
+          "disposition": "The existing consumer uses Transit.call. Downstream response field semantics are outside the two methods authorised by the Product Owner.",
+          "function": "public_key",
+          "integration_test": "ocor-runtime/tests/tasks/test_ocor_dev_0049.py::test_helm_profile_on_kubernetes_backs_up_restores_and_gates_readiness",
+          "uses_shared_decoder": true
+        }
+      ]
+    },
+    "mechanical_scan": {
+      "cell_counts": {
+        "FIXED": 2,
+        "N/A": 6,
+        "PASS": 24
+      },
+      "cells": 32,
+      "checked_at": "2026-12-12T07:49:01.397228+00:00",
+      "code_head": "786baeec93df6d7b62b5e6246afba403db53ad2c",
+      "collection_sha256": "742d9e42f3d59f3856501406d15c590e3c219ced27e0d6d7487b4c6dd56aa8c3",
+      "command": "Read the unit JSON, enumerate its eight cells per path, and run pytest --collect-only -q -p no:cacheprovider on each complete test identifier.",
+      "errors_corrected": [],
+      "errors_found": [],
+      "role_checks": 4,
+      "rows": 4,
+      "rule": "SELF-CHECK-CELL-SCAN (2026-11-09); RECORD-ROLES-COHERENCE-SCAN (2026-11-09)",
+      "status": "PASS",
+      "stdout_sha256": "7be3cb3a8c648c9963082d483561c390fff142f707ca67cfbbd1e5755876b67d",
+      "table_sha256": "07c290263247d1b5a76232967a86a5b24be9bc98f9e901602e45e456dabfbff5",
+      "test_ids": 11
+    },
+    "method": [
+      "SELF-CHECK-CHECKLIST (2026-11-08)",
+      "SELF-CHECK-CLASS-COVERAGE (2026-11-08)",
+      "SELF-CHECK-PATH-INVENTORY (2026-11-09)",
+      "SELF-CHECK-CELL-SCAN (2026-11-09)",
+      "SELF-CHECK-ORACOLO (2026-11-14)"
+    ],
+    "rows": [
+      {
+        "checks": {
+          "finite_numbers": "PASS. The strict JSON parser rejects non-finite constants and float overflow at any depth.",
+          "fixed_text": "N/A. Generic HTTP decoding receives a JSON object and has no field that takes a fixed textual format.",
+          "oracle": "PASS. Python JSON decoding and the real pinned OpenBao responses supply the positive and negative outcomes.",
+          "record_integrity": "N/A. This method supplies the parsed response to the consumer and receives no normative signed record.",
+          "resource_lifetime": "PASS. The response context closes when a body read fails. HTTP error handles close on the error path.",
+          "strict_decoding": "FIXED. HTTP parser and JSON decoder exception classes return the typed OSError. Tests cover malformed protocol, incomplete reads, malformed UTF-8, nested surrogate escapes and the decoder recursion limit. A valid surrogate pair survives.",
+          "typed_errors": "FIXED. The class of decoder and protocol errors includes recursion, strict UTF-8, JSON value errors and HTTP exceptions. Response content is outside the error message.",
+          "types_before_conversion": "PASS. The decoded root is checked as an object before being returned. Null and array replies are rejected. An empty HTTP body is the existing no-content result."
+        },
+        "external_read": true,
+        "file": "deploy/helm/ocor-poc/compose.profiles.yaml",
+        "function": "Transit.call",
+        "paths": [
+          "HTTP request, headers, response body, close and JSON decode"
+        ],
+        "tests": [
+          "reports/tests/test_rem0071_openbao_transit_initialization.py::test_invalid_openbao_http_response_reports_typed_error",
+          "reports/tests/test_rem0071_openbao_transit_initialization.py::test_truncated_openbao_http_response_reports_typed_error_and_closes_response",
+          "reports/tests/test_rem0071_openbao_transit_initialization.py::test_malformed_openbao_response_is_a_typed_error",
+          "reports/tests/test_rem0071_openbao_transit_initialization.py::test_valid_utf8_and_surrogate_pair_are_accepted",
+          "reports/tests/test_rem0071_openbao_transit_initialization.py::test_concurrent_initialisers_confirm_real_mount_and_keys"
+        ]
+      },
+      {
+        "checks": {
+          "finite_numbers": "PASS. Transit.call already rejects non-finite JSON numbers even in data that the mount check ignores.",
+          "fixed_text": "PASS. Look up the exact mount path and compare the engine to the fixed transit type without conversion.",
+          "oracle": "PASS. The pinned OpenBao backend supplies the exact mount map before and after the concurrent writes.",
+          "record_integrity": "N/A. The mount value is service metadata, and this function creates no normative record.",
+          "resource_lifetime": "PASS. The shared transport releases the response before the inventory is consumed.",
+          "strict_decoding": "PASS. Both reads consume the object emitted by Transit.call, including strict UTF-8 and JSON error translation.",
+          "typed_errors": "PASS. Missing or incompatible mounts, inaccessible inventory and the bad response from transport each fail before key creation.",
+          "types_before_conversion": "PASS. Require a nonempty mount map, the exact mount name, an object entry and its transit type before proceeding."
+        },
+        "external_read": true,
+        "file": "deploy/helm/ocor-poc/compose.profiles.yaml",
+        "function": "Transit.ensure_keys.read_mounts",
+        "paths": [
+          "initial mount inventory",
+          "reread after successful create or HTTP 400"
+        ],
+        "tests": [
+          "reports/tests/test_rem0071_openbao_transit_initialization.py::test_existing_non_transit_mount_is_rejected_before_key_creation",
+          "reports/tests/test_rem0071_openbao_transit_initialization.py::test_http_400_with_mount_still_absent_is_rejected",
+          "reports/tests/test_rem0071_openbao_transit_initialization.py::test_denied_mount_read_is_fatal",
+          "reports/tests/test_rem0071_openbao_transit_initialization.py::test_unavailable_openbao_is_fatal",
+          "reports/tests/test_rem0071_openbao_transit_initialization.py::test_malformed_openbao_response_is_a_typed_error",
+          "reports/tests/test_rem0071_openbao_transit_initialization.py::test_concurrent_initialisers_confirm_real_mount_and_keys"
+        ]
+      },
+      {
+        "checks": {
+          "finite_numbers": "PASS. The common transport checks finite numbers before returning the reply. The creator ignores all body fields.",
+          "fixed_text": "N/A. This path consumes only the typed return or error status of the POST call.",
+          "oracle": "PASS. Two real initialisers observe 204 and 400 on the same mount and each can subsequently encrypt and sign.",
+          "record_integrity": "N/A. These OpenBao POST requests create service configuration and do not produce a normative record.",
+          "resource_lifetime": "PASS. The common transport closes successful responses and HTTP error handles before confirmation.",
+          "strict_decoding": "PASS. All transport responses pass the same strict decoder before the create outcome is used.",
+          "typed_errors": "PASS. Only status 400 is eligible for the subsequent authoritative reread. Other errors remain fatal.",
+          "types_before_conversion": "PASS. Only HTTP status 400 enters confirmation after an error. Successful response bodies do not establish readiness."
+        },
+        "external_read": true,
+        "file": "deploy/helm/ocor-poc/compose.profiles.yaml",
+        "function": "Transit.ensure_keys.create",
+        "paths": [
+          "POST mount",
+          "POST the encryption key",
+          "POST the signing key"
+        ],
+        "tests": [
+          "reports/tests/test_rem0071_openbao_transit_initialization.py::test_concurrent_initialisers_confirm_real_mount_and_keys",
+          "reports/tests/test_rem0071_openbao_transit_initialization.py::test_http_400_with_mount_still_absent_is_rejected",
+          "reports/tests/test_rem0071_openbao_transit_initialization.py::test_existing_compatible_keys_are_unchanged"
+        ]
+      },
+      {
+        "checks": {
+          "finite_numbers": "PASS. The shared transport rejects non-finite JSON before inspecting the required metadata fields.",
+          "fixed_text": "PASS. Key names and algorithms use exact equality before readiness and are never coerced.",
+          "oracle": "PASS. The pinned backend supplies metadata for both new and pre-existing keys. The two wrong-algorithm cases fail closed.",
+          "record_integrity": "N/A. Confirmation compares OpenBao metadata and constructs no normative record.",
+          "resource_lifetime": "PASS. The shared transport releases the HTTP response before this path receives its object.",
+          "strict_decoding": "PASS. Both GET responses are decoded strictly by Transit.call before they reach the key loop.",
+          "typed_errors": "PASS. Missing or incompatible metadata fails before readiness. Backend errors propagate as typed transport errors.",
+          "types_before_conversion": "PASS. Require a metadata object, exact key name and type, and Boolean true for all required capabilities."
+        },
+        "external_read": true,
+        "file": "deploy/helm/ocor-poc/compose.profiles.yaml",
+        "function": "Transit.ensure_keys",
+        "paths": [
+          "GET encryption key metadata",
+          "GET signing key metadata"
+        ],
+        "tests": [
+          "reports/tests/test_rem0071_openbao_transit_initialization.py::test_concurrent_initialisers_confirm_real_mount_and_keys",
+          "reports/tests/test_rem0071_openbao_transit_initialization.py::test_existing_compatible_keys_are_unchanged",
+          "reports/tests/test_rem0071_openbao_transit_initialization.py::test_incompatible_existing_key_fails_closed"
+        ]
+      }
+    ]
+  },
+  "status": "IMPLEMENTER_REGRESSION_RECORDED_PREREVIEW_PENDING",
   "task_id": "OCOR-DEV-REM-0071",
   "tdd": {
     "green": {
