@@ -79,7 +79,7 @@
   },
   "assumptions": [
     "Modello indicato da ASTRA-63.",
-    "Il profilo locale richiede --worktree esplicito, per evitare ambiguit\u00e0 fra nomi di file e ref Git."
+    "Output dedicato e checkout pulito per il confronto del profilo storico."
   ],
   "background_processes_remaining": false,
   "base_sha": "018c04106c8b0094253072518ef7d9ed6a0d1126",
@@ -105,7 +105,9 @@
     "reports/planning/OCOR_PLANNING_VALIDATION_REPORT.md",
     "reports/planning/OCOR_PLAN_RUN_STATE.json",
     "reports/tests/test_rem0075_ast_compare.py",
+    "reports/tests/test_rem0075_supply_chain.py",
     "scripts/evidence_tools/ast_compare.py",
+    "scripts/evidence_tools/supply_chain.py",
     "scripts/validate_ocor_development_plan.py"
   ],
   "checkpoint_integration": {
@@ -195,11 +197,12 @@
     "python scripts/preflight_environment.py --require-ready",
     "python scripts/bootstrap_development_environment.py --execute --timeout 600",
     "python scripts/verify_external_services.py --execute --typed",
-    "python -m pytest -q reports/tests/test_rem0075_ast_compare.py --tb=short",
-    "Confronti differenziali come da reports/assurance/OCOR-DEV-REM-0075-RCCAD/README.md a 8bc6800a317888fe4662048a241eb3e35d43ca0a",
+    "python -m pytest -q reports/tests/test_rem0075_supply_chain.py --tb=short",
+    "python -m pytest -q reports/tests/test_rem0075_supply_chain.py reports/tests/test_rem0075_ast_compare.py reports/tests/test_rem0034_secret_registry.py --tb=short",
+    "Confronti differenziali e censimento Git come da reports/assurance/OCOR-DEV-REM-0075-RCCAD/README.md a 7b9fa036043900e841011d5db3a8b4556cabef83",
     "ruff check .",
     "python -m mypy",
-    "python -m mypy --strict reports/tests/test_rem0075_ast_compare.py",
+    "python -m mypy --strict reports/tests/test_rem0075_supply_chain.py",
     "python scripts/validate_ocor_development_plan.py --base-ref 018c04106c8b0094253072518ef7d9ed6a0d1126 --authorized-extension",
     "python scripts/validate_current_evidence_head.py --root .",
     "python scripts/validate_evidence_input_drift.py --root .",
@@ -1533,7 +1536,7 @@
     }
   },
   "evidence_paths": [],
-  "exact_next_action": "Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION. Se disponibili, dare precedenza al percorso di stato, alla PR #975 senza rerun di 49025636492 n\u00e9 merge a ec6492d5, quindi a REM-0073 e REM-0074. Altrimenti riprendere REM-0075 in .ocor/worktrees/rem-0075-evidence-tools su governed/ocor-dev-rem-0075-evidence-tools a 8bc6800a317888fe4662048a241eb3e35d43ca0a. Leggere reports/assurance/OCOR-DEV-REM-0075-RCCAD/README.md. Prossimo passo indipendente: verificare i sei digest della famiglia supply (quattro supply_chain.py e due supply_scan.py), fissare i casi su albero pulito, violazione sintetica, soglia e directory di output, poi RED differenziale prima del port tipizzato. Restano aperti gli altri strumenti, i confronti AST specializzati e la redazione. Rimisurare dopo REM-0074 prima di integrare. Nessuna campagna G6.",
+  "exact_next_action": "Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION. Se disponibili, dare precedenza al percorso di stato, alla PR #975 senza rerun di 49025636492 n\u00e9 merge a ec6492d5, quindi a REM-0073 e REM-0074. Altrimenti riprendere REM-0075 in .ocor/worktrees/rem-0075-evidence-tools su governed/ocor-dev-rem-0075-evidence-tools a 7b9fa036043900e841011d5db3a8b4556cabef83. Leggere reports/assurance/OCOR-DEV-REM-0075-RCCAD/README.md. Prossimo passo indipendente per SPIRE: riconfermare le nove sorgenti register_control_plane.py e i due digest, confrontare attese e condizioni di arresto, scrivere i casi differenziali e registrare il RED prima del port tipizzato. Usare uno stack isolato per la prova reale del workload. Restano aperti check_evidence, gli altri produttori e confronti specializzati e la redazione. Rimisurare dopo REM-0074 prima di integrare. Nessuna campagna G6.",
   "existing_tests_changed": false,
   "full_campaign": "NOT_EXECUTED",
   "full_suite": "NOT_EXECUTED",
@@ -1906,8 +1909,8 @@
     "pr": 946,
     "sha256": "4400af18fca72e579d2041b79ae1ba550264a2bbf9187263c1719826c21c1b55"
   },
-  "head_sha": "8bc6800a317888fe4662048a241eb3e35d43ca0a",
-  "head_sha_role": "WIP_AST_COMPARE",
+  "head_sha": "7b9fa036043900e841011d5db3a8b4556cabef83",
+  "head_sha_role": "WIP_SUPPLY_COMPARISON",
   "historical_assumptions_before_rem0066_ammissione_scan_20261205": [
     "La fase A resta valida: contratto e matrice al commit 66c14f60e440f287a88c5e01a0ab30259e303a26, checkpoint 76ba26712f10267c29664eadb58c9aaf959e161a.",
     "A1, B1 e C1 di REM-0063-CYCLE10-REMAINING-CONTRACT-QUESTIONS sono decise dal PO di persona il 2026-11-17. A1, B1 e C1 di REM-0063-CYCLE10-NESTED-RESOURCE-RESOLUTION sono decise dal PO di persona il 2026-11-17 e applicate.",
@@ -17562,6 +17565,15 @@
       "provider": "OpenAI",
       "role": "reserve implementer",
       "scope": "REM-0075, iterazione 2. Provenienza, RED e port tipizzato dei due profili ast_compare, prove differenziali e checkpoint."
+    },
+    {
+      "agent": "Codex",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "model": "gpt-6.3-astra",
+      "model_basis": "ASTRA-63 (2026-12-12)",
+      "provider": "OpenAI",
+      "role": "reserve implementer",
+      "scope": "REM-0075, iterazione 3. Port tipizzato dello scanner supply, RED, confronto differenziale e censimento Git."
     }
   ],
   "implementers_this_iteration": [
@@ -17572,7 +17584,7 @@
       "model_basis": "ASTRA-63 (2026-12-12)",
       "provider": "OpenAI",
       "role": "reserve implementer",
-      "scope": "REM-0075, iterazione 2. Provenienza, RED e port tipizzato dei due profili ast_compare, prove differenziali e checkpoint."
+      "scope": "REM-0075, iterazione 3. Port tipizzato dello scanner supply, RED, confronto differenziale e censimento Git."
     }
   ],
   "independent_verification": "NOT_EXECUTED",
@@ -17964,8 +17976,8 @@
     "scope": "PASS"
   },
   "merge_commit": null,
-  "next_action": "Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION. Se disponibili, dare precedenza al percorso di stato, alla PR #975 senza rerun di 49025636492 n\u00e9 merge a ec6492d5, quindi a REM-0073 e REM-0074. Altrimenti riprendere REM-0075 in .ocor/worktrees/rem-0075-evidence-tools su governed/ocor-dev-rem-0075-evidence-tools a 8bc6800a317888fe4662048a241eb3e35d43ca0a. Leggere reports/assurance/OCOR-DEV-REM-0075-RCCAD/README.md. Prossimo passo indipendente: verificare i sei digest della famiglia supply (quattro supply_chain.py e due supply_scan.py), fissare i casi su albero pulito, violazione sintetica, soglia e directory di output, poi RED differenziale prima del port tipizzato. Restano aperti gli altri strumenti, i confronti AST specializzati e la redazione. Rimisurare dopo REM-0074 prima di integrare. Nessuna campagna G6.",
-  "next_executable_action": "Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION. Se disponibili, dare precedenza al percorso di stato, alla PR #975 senza rerun di 49025636492 n\u00e9 merge a ec6492d5, quindi a REM-0073 e REM-0074. Altrimenti riprendere REM-0075 in .ocor/worktrees/rem-0075-evidence-tools su governed/ocor-dev-rem-0075-evidence-tools a 8bc6800a317888fe4662048a241eb3e35d43ca0a. Leggere reports/assurance/OCOR-DEV-REM-0075-RCCAD/README.md. Prossimo passo indipendente: verificare i sei digest della famiglia supply (quattro supply_chain.py e due supply_scan.py), fissare i casi su albero pulito, violazione sintetica, soglia e directory di output, poi RED differenziale prima del port tipizzato. Restano aperti gli altri strumenti, i confronti AST specializzati e la redazione. Rimisurare dopo REM-0074 prima di integrare. Nessuna campagna G6.",
+  "next_action": "Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION. Se disponibili, dare precedenza al percorso di stato, alla PR #975 senza rerun di 49025636492 n\u00e9 merge a ec6492d5, quindi a REM-0073 e REM-0074. Altrimenti riprendere REM-0075 in .ocor/worktrees/rem-0075-evidence-tools su governed/ocor-dev-rem-0075-evidence-tools a 7b9fa036043900e841011d5db3a8b4556cabef83. Leggere reports/assurance/OCOR-DEV-REM-0075-RCCAD/README.md. Prossimo passo indipendente per SPIRE: riconfermare le nove sorgenti register_control_plane.py e i due digest, confrontare attese e condizioni di arresto, scrivere i casi differenziali e registrare il RED prima del port tipizzato. Usare uno stack isolato per la prova reale del workload. Restano aperti check_evidence, gli altri produttori e confronti specializzati e la redazione. Rimisurare dopo REM-0074 prima di integrare. Nessuna campagna G6.",
+  "next_executable_action": "Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION. Se disponibili, dare precedenza al percorso di stato, alla PR #975 senza rerun di 49025636492 n\u00e9 merge a ec6492d5, quindi a REM-0073 e REM-0074. Altrimenti riprendere REM-0075 in .ocor/worktrees/rem-0075-evidence-tools su governed/ocor-dev-rem-0075-evidence-tools a 7b9fa036043900e841011d5db3a8b4556cabef83. Leggere reports/assurance/OCOR-DEV-REM-0075-RCCAD/README.md. Prossimo passo indipendente per SPIRE: riconfermare le nove sorgenti register_control_plane.py e i due digest, confrontare attese e condizioni di arresto, scrivere i casi differenziali e registrare il RED prima del port tipizzato. Usare uno stack isolato per la prova reale del workload. Restano aperti check_evidence, gli altri produttori e confronti specializzati e la redazione. Rimisurare dopo REM-0074 prima di integrare. Nessuna campagna G6.",
   "next_task": "CHECK_DECISIONS_THEN_FIRST_EXECUTABLE_UNIT",
   "next_worktree": ".ocor/worktrees/state-sync-rem0067-remeasure-20261212",
   "partition_timeout_checkpoint": {
@@ -18418,7 +18430,7 @@
     "task": "PERCORSO-G6-REGISTRAZIONE-GOVERNATA",
     "worktree": ".ocor/worktrees/percorso-g6-registration-20261210"
   },
-  "phase": "ast_comparison_differential",
+  "phase": "supply_chain_differential",
   "po_decisions_pending": [
     "OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY",
     "OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY",
@@ -19171,40 +19183,38 @@
   "production_code_changed_this_unit": false,
   "raw_evidence_hashes": {
     "checksum": "0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34",
-    "down": "219d38953d6ec783e31e93ca33125dcafaa95856f5dde3bc2cffc46c9a8bf14c",
+    "combined": "9166992960df1f157dbbf34caabc5719ad73b9660d335e250d7a1ed796c68c5b",
+    "diff.log": "2f633910e6e6526c412bc25fda9330e73b9b23c46ff4b8c9d8e3656051837873",
+    "down": "a2e31383d50c671573177befad7356e8c318e3eb2f8b33e50aa08aa68b8aaeb1",
     "dr-before.json": "a168f941b65005fa13f6320f0f5ee2bf6d24014c502853e70abc441f2dff24e7",
     "drift-final": "7e3cb72f0929d9a046f65080f61a7c7a79927d8f8cea143841c1a001d7efe0df",
-    "final-inventory": "7e495bdfbb0053a7ea7ca9662fb48bf367284b1f3cf43414ed7f4e8c234b5efe",
     "fixtures": "6ea1e3849eec413523bc3a0fb356bdf534a38fa2f75a20bbd54f8cc2bbf38ea4",
-    "green": "6ea105204df9055c36ead0f8bdf02d8cd418f65ad6fd57130a9bf2eb966fd85e",
-    "green-final": "9e287683e12ea927606d7f65c567bef985c98baf42176a6abf211884e407d0f6",
-    "heads-final": "fdc2e563d580cad33cd7ac48b21debbc91d97995446662f17993e5934448e8b5",
-    "health": "475c08a65d9424c6f2884371492abba4bbdffd91c34c6583e892573c2c90a8ea",
-    "history": "a8d1b65dc085ab4113dbfb49eea7e0c0c253868df1cffbfe61dca369af85f06b",
+    "green-final": "191385852a5318fcb45e074da02696ebbc75387ea5761d4f194c153010caf165",
+    "heads": "fdc2e563d580cad33cd7ac48b21debbc91d97995446662f17993e5934448e8b5",
+    "health": "9502b3975ce81b2dfa52253a5f2a99206df344956e8d563ba074263c50df5857",
     "init": "6e6011a52c85df6c43c4c45e4f94e4b4873b9af265dcbbe8b7c6b4021cc9d533",
-    "language-final": "ca6cb78dcbe21415365ecd6578a2eb0bf3d22bdcd7ddbae94e31fe19f67cd29d",
-    "legacy-final": "1309ea236358c16b983139a574d4e33e3cda201542e1b9e3c59eff2aa2844303",
-    "mypy-all": "5bbb1f6be6b101e2cdca2571bd905c9cbec788e4635f82c1b4753e382cb821a0",
-    "plan-final": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
-    "plan-red-row": "086a5f7ce4ee1c9d169ebab34a22d1de30b986e8ec64e995172f64ea4379aa63",
+    "inventory": "7e495bdfbb0053a7ea7ca9662fb48bf367284b1f3cf43414ed7f4e8c234b5efe",
+    "language": "ca6cb78dcbe21415365ecd6578a2eb0bf3d22bdcd7ddbae94e31fe19f67cd29d",
+    "mypy-all": "88ba87cf0c22fa443ee78833e01c40d90f000074de7356b231a8abbaec85ca25",
+    "plan-both-row": "7c1e8977bd84752d189392abdf14fb39273becf31bdb8f8f5f512c32c2c7b020",
+    "plan-check": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
     "plan1": "62660875554260de8deacf5e82edfe1c57a192fb189db6fca976672734042e90",
     "plan2": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
     "plan3": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
-    "preflight": "081418b65a8d04233f74dd021b30b1e5528cbb061f56090c9d589366fe7d7f6c",
-    "probes": "2c6adf444b51686c4fb64e325679c33371c271b09f028541d8020bba92b17598",
-    "provenance": "ba2275fdf9d9e4b938ac1504a86ada3436e6c2aa514d7b5ee016ebb08ea8ccff",
-    "rccad-final": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
-    "red": "280e4483e1ced681b7f30a54b38024e97e156fdc8aaba1f3b0205448ba0c3d22",
-    "red-final": "ca518931d5237040e4d78ef1a1d85e61724cb030503a7e8fa87be75ab7180b35",
+    "preflight": "0265a6602bd126f8990ad5add06de8aa3d5cdb332ab2b239a3957f55f1896907",
+    "probes": "e5519569a0e716e08fd60e408ca1484e6aac274adce0d38e6bd739d7d78a8c94",
+    "provenance": "b33a75017b3769ae183ab2461d9717be05b3b62d9fa7bf905a2b8e11d4c3bc1b",
+    "rccad": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
+    "red": "98119ab71074239ea6a34717557a86b415f04c2fac5282dccf8af3f6b46dd573",
     "residual": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "ruff": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
-    "scope-final": "ec71f3c9a3b087a0cbd73ff22a30a9eb50d27c2d43bb0a54d7bbbe51e25c140a",
+    "scope": "764df0bd576e436d4f40fd96b4e4b20341fd7850a4315ef7e6dbfa100dc0fea8",
+    "selection-final": "b2eb7af9dc944b905c93c696490a5ff753ca07195450ec9e8b2b268e3d9d7834",
     "start": "8c3c898e592130af75e30cd39bf4a9308ca9d0ce0ccec316e1e1842e9d7cfaad",
     "test-mypy": "5d4b6d285b77932e3d08212c3b4974d0a803f98ec60408ac6ccf6a063fa6c19e",
-    "verify": "047b8d8031cb51a18afe465775e5964aaf51d06407d6ae832510448ecb4a5c17",
-    "verify-pinned": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413"
+    "verify": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413"
   },
-  "raw_evidence_location": "~/.ocor-codex/rem-0075/ast-02",
+  "raw_evidence_location": "~/.ocor-codex/rem-0075/supply-03",
   "rem0060_integration": {
     "advisory_findings": [
       {
@@ -34815,7 +34825,7 @@
   "rollback_procedure": "Mantenere separato il WIP, senza integrazione. Nessun dato persistente o migrazione.",
   "rollback_result": "NOT_APPLICABLE",
   "schema_version": "1.0",
-  "security_observability_notes": "Moduli analizzati senza import. Stack di preflight rimosso. I sorgenti temporanei sono stati esaminati come dati.",
+  "security_observability_notes": "Scanner del workflow verificato per SHA-256 prima del confronto. Stack di preflight rimosso. Nessuna modifica ai sigilli.",
   "single_module_timeout": {
     "branch": "governed/decision-request-rem0063-single-module-timeout",
     "commit": "8eacec7f39620fe8af9cf0ee57bc8fc1d20ae741",
@@ -34842,7 +34852,7 @@
   "state_sync_branch": "governed/state-sync-rem0067-remeasure-20261212",
   "state_sync_checkpoint": {
     "branch": "governed/state-sync-rem0067-remeasure-20261212",
-    "state_commit": "27dfb8b8953e72919c4a9cdb53d4a06b07c07f74",
+    "state_commit": "220478f149e618fd346fc3f08181e37df76790b5",
     "status": "BLOCKED_STATE_ONLY_GATES_PENDING_PO_DECISION"
   },
   "state_sync_ci": "NOT_EXECUTED",
@@ -34893,59 +34903,35 @@
   "state_sync_local_gates": "BLOCKED_STATE_ONLY_GATES_PENDING_PO_DECISION",
   "state_sync_status": "BLOCKED_STATE_ONLY_GATES_PENDING_PO_DECISION",
   "state_sync_worktree": ".ocor/worktrees/state-sync-rem0067-remeasure-20261212",
-  "status": "IN_PROGRESS_AST_COMPARE_DIFFERENTIAL_PASS",
+  "status": "IN_PROGRESS_SUPPLY_DIFFERENTIAL_PASS",
   "task_id": "OCOR-DEV-REM-0075",
   "test_results": {
     "accepted_heads": 75,
     "checksum_passed": 8,
     "ci": "NOT_EXECUTED",
+    "combined": {
+      "exit_code": 0,
+      "failed": 0,
+      "passed": 89,
+      "skipped": 0
+    },
     "comparison": {
-      "golden_cases_on_originals": 30,
-      "module_occurrences": 40,
-      "records": [
-        {
-          "base_sha": "7df90f5cf1451032280a45a93097f14cd5de5b9e",
-          "commit": "4ecec33441653086ad3d2603af7400cc84ad4483",
-          "modules": 8,
-          "record": "OCOR-DEV-REM-0052",
-          "stdout_sha256": "23693b3280dd4070e7b7f60e62d5d6c55863b96efb5ddb361d161ebb84e8b881"
-        },
-        {
-          "base_sha": "d7a62b14e23a47524ce73734be725bd1acf0fba1",
-          "commit": "90028ba369a5a0819a27ff3835219e60c0b39c48",
-          "modules": 8,
-          "record": "OCOR-DEV-REM-0053",
-          "stdout_sha256": "9203d747bc8a94f53bb805f35ec2bf46490f141a17811458b5ba5f912e7792cc"
-        },
-        {
-          "base_sha": "78ba179dec03f936ef0f254bf347ef99c4323510",
-          "commit": "ff0508c04e5c7b892485d1c20d38848c7786748b",
-          "modules": 11,
-          "record": "OCOR-DEV-REM-0054",
-          "stdout_sha256": "084740491ac890459d25ffd4b727048172bfa12ba74b983af101d656fade41bb"
-        },
-        {
-          "base_sha": "ef920626f6182b32d3bbcb4fc363441c56e53d9e",
-          "commit": "10e9473a9426fad524b9a254d318996463167806",
-          "modules": 3,
-          "record": "OCOR-DEV-REM-0057",
-          "stdout_sha256": "f1db02b0013f259fd6a7e9001fe8fe95d501ef3820fb0f5dae0b4b5f3a936dac"
-        },
-        {
-          "base_sha": "b6232f8527a6b5724b4e21c171a0e5146416be20",
-          "commit": "666433e5ae43bc164fe8de2b5d855eb05ab8e385",
-          "modules": 5,
-          "record": "OCOR-DEV-REM-0058",
-          "stdout_sha256": "f0954181a64af2d78dace624052e67cf5d763348e403b942332c2da105f6ae55"
-        },
-        {
-          "base_sha": "f683aa7f194871dec1cf13eff60496269342bf64",
-          "commit": "636975eaacd76a2c2b2b4f021da1dfc6dde1a548",
-          "modules": 5,
-          "record": "OCOR-DEV-REM-0059",
-          "stdout_sha256": "c137c6975ab2dfe717399d839f7cd3256a699f9f04be18fadfc759bcab36b388"
-        }
-      ]
+      "blocking_findings": 0,
+      "commit": "d77418d5a4a000b31e352ac49670adcc977c1f43",
+      "oracle_source_sha256": "d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e",
+      "original_exit": 0,
+      "output_sha256": {
+        "dependencies.json": "2ec479dbb9e823d35a143515acd1366fd8d77591d2f48fe969669c9b93a42f2c",
+        "sbom.cdx.json": "e8ad5dd6c4a5d240414f3bd8a8d6c9bbd7562a8dee65773739b7d6c8c7a76db3",
+        "secrets.json": "59d54bfa7e27a28769f226bcdeb0a53c19653ae1cc113d28e485e4008b64b289",
+        "static.json": "16891e94f956491e7e73f98c7ef6d465855a3ca84b843f09cb488149f2d0bc44",
+        "stdout": "8de31aecc5be33dca62ae794d61cb575cf47a8120f3620974f46b389bc1434b3",
+        "summary.json": "d4291669fbde03882f4907f23bd0cc20fa1c4da0bf45140dd64492477d678862"
+      },
+      "port_exit": 0,
+      "static_files": 412,
+      "suspended_findings": 3,
+      "text_files": 1510
     },
     "drift": {
       "checked_inputs": 980,
@@ -34957,12 +34943,10 @@
     },
     "full_suite": "NOT_EXECUTED",
     "green": {
-      "additional_boundary_tests": 8,
-      "commit": "7a47684c4583423195dd73bc288824b5314b9b99",
+      "commit": "d77418d5a4a000b31e352ac49670adcc977c1f43",
       "exit_code": 0,
       "failed": 0,
-      "legacy_cases": 30,
-      "passed": 38,
+      "passed": 19,
       "skipped": 0
     },
     "independent_verification": "NOT_EXECUTED",
@@ -34988,14 +34972,14 @@
     "preflight": "PASS",
     "rccad": "PASS_LOCAL_PRECHECK",
     "red": {
-      "commit": "3db6da8897910b7e01a5c2563d5b45fda35de2c1",
+      "commit": "f8d02fce073286e2971c83c11fed24b11b5ee468",
       "exit_code": 1,
-      "failed": 30,
-      "fingerprint": "ca518931d5237040e4d78ef1a1d85e61724cb030503a7e8fa87be75ab7180b35",
+      "failed": 19,
+      "fingerprint": "98119ab71074239ea6a34717557a86b415f04c2fac5282dccf8af3f6b46dd573",
       "reason": "CLI assente, uscita 2"
     },
     "ruff": "PASS",
-    "scope_changed_paths": 6,
+    "scope_changed_paths": 8,
     "stack": {
       "command": "python scripts/bootstrap_development_environment.py --execute --timeout 600",
       "residual_resources": 0,
@@ -35884,14 +35868,14 @@
     "verify_pass": 14
   },
   "unit": "OCOR-DEV-REM-0075",
-  "unit_head": "8bc6800a317888fe4662048a241eb3e35d43ca0a",
+  "unit_head": "7b9fa036043900e841011d5db3a8b4556cabef83",
   "unresolved_blockers": [
     "OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY",
     "OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY",
     "OCOR-DEV-REM-0073-PARTITION-ADMISSION",
     "OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION"
   ],
-  "updated_at": "2026-12-12T22:33:16Z",
+  "updated_at": "2026-12-12T22:44:33Z",
   "worktree": ".ocor/worktrees/rem-0075-evidence-tools",
   "worktree_status": "CLEAN_PUBLISHED"
 }
