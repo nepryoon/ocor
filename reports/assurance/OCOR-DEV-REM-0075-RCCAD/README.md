@@ -420,3 +420,44 @@ misurati REM-0051 e REM-0053 danno insieme 30 PASS. RED finale sul repository
 prima del port, Python 3.12.11, uscita pytest 1, 30 fallimenti per comando
 assente (uscita 2), SHA-256 del log diagnostico locale
 `ca518931d5237040e4d78ef1a1d85e61724cb030503a7e8fa87be75ab7180b35`.
+
+### Risultato del port
+
+RED `3db6da8897910b7e01a5c2563d5b45fda35de2c1`. GREEN
+`7a47684c4583423195dd73bc288824b5314b9b99`, stesso comando, uscita 0.
+Il comando `scripts/evidence_tools/ast_compare.py` ha SHA-256
+`ef1eb7623340fd52efbf50d18cfd7070dc6b32f3d115c173a0d9afe3440907b9` a quel commit.
+I 30 casi del RED passano. Otto controlli aggiuntivi coprono i percorsi
+assoluti e con risalita, i file locali mancanti o non regolari, il link
+esterno e l'assenza del percorso dopo HEAD. Totale 38 PASS, zero skip.
+Il controllo dei percorsi è una precondizione del comando del repository.
+Il profilo storico si applica ai moduli contenuti nel repository.
+
+Per il secondo confronto leggere, in ciascun record REM della tabella,
+`existing_tests_ast_comparison.modules[*].path` nell'ordine registrato.
+Usare come BASE la ref citata in `existing_tests_ast_comparison.tool`
+e come revisione dei moduli il campo `commit`. Per REM-0052 passare
+entrambe le ref. Per gli altri cinque materializzare i blob della revisione
+in una directory temporanea con la stessa struttura e confrontarli con
+BASE in modalità `--worktree`. Per il comando storico conservare solo gli
+argomenti posizionali. Confrontare stdout come byte, stderr vuoto e uscita
+0 per entrambi. Nel primo tentativo il controllo locale dei percorsi si è
+fermato sul modulo di REM-0059 sotto `reports/tests/`. Incluso quel preciso
+percorso nel controllo. La tabella usa solo il secondo confronto completo.
+Le 40 occorrenze includono ripetizioni fra record. Tutti gli output
+coincidono. Il confronto non assegna credito ai moduli analizzati.
+
+| REM | BASE | Revisione dei moduli | Moduli | SHA-256 comune di stdout |
+| --- | --- | --- | ---: | --- |
+| 0052 | `7df90f5cf1451032280a45a93097f14cd5de5b9e` | `4ecec33441653086ad3d2603af7400cc84ad4483` | 8 | `23693b3280dd4070e7b7f60e62d5d6c55863b96efb5ddb361d161ebb84e8b881` |
+| 0053 | `d7a62b14e23a47524ce73734be725bd1acf0fba1` | `90028ba369a5a0819a27ff3835219e60c0b39c48` | 8 | `9203d747bc8a94f53bb805f35ec2bf46490f141a17811458b5ba5f912e7792cc` |
+| 0054 | `78ba179dec03f936ef0f254bf347ef99c4323510` | `ff0508c04e5c7b892485d1c20d38848c7786748b` | 11 | `084740491ac890459d25ffd4b727048172bfa12ba74b983af101d656fade41bb` |
+| 0057 | `ef920626f6182b32d3bbcb4fc363441c56e53d9e` | `10e9473a9426fad524b9a254d318996463167806` | 3 | `f1db02b0013f259fd6a7e9001fe8fe95d501ef3820fb0f5dae0b4b5f3a936dac` |
+| 0058 | `b6232f8527a6b5724b4e21c171a0e5146416be20` | `666433e5ae43bc164fe8de2b5d855eb05ab8e385` | 5 | `f0954181a64af2d78dace624052e67cf5d763348e403b942332c2da105f6ae55` |
+| 0059 | `f683aa7f194871dec1cf13eff60496269342bf64` | `636975eaacd76a2c2b2b4f021da1dfc6dde1a548` | 5 | `c137c6975ab2dfe717399d839f7cd3256a699f9f04be18fadfc759bcab36b388` |
+
+Limiti ereditati. Entrambi i profili considerano solo le funzioni sincrone
+al livello del modulo e conservano l'ultima definizione per nome. La sintesi
+locale usa il prefisso `test`, il confronto ordinato usa `test_`. Questi
+risultati descrivono le differenze osservate dagli strumenti. Non provano
+l'equivalenza semantica dei test. I confronti specializzati restano aperti.
