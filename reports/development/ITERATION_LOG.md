@@ -18713,3 +18713,323 @@ tre file. Lo state sync attende OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY.
 Claim invariati.
 
 Prossima azione. Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION. Se disponibili, dare precedenza al percorso di stato, alla PR #975 senza rerun di 49025636492 né merge a ec6492d5, quindi a REM-0073 e REM-0074. Altrimenti riprendere REM-0075 in .ocor/worktrees/rem-0075-evidence-tools su governed/ocor-dev-rem-0075-evidence-tools a 40320a426b5d551182b714607295d65b2c632403. Leggere reports/assurance/OCOR-DEV-REM-0075-RCCAD/README.md, iterazione 5. Rimisurare i profili G5 0051–0054 di check_evidence.py. Confrontare le basi dei manifest, i RED, le osservazioni e il validatore di runtime. Fissare prima del port gli oracoli e i mutanti con RED, poi confrontare gli esiti con le sorgenti. Usare solo codice del validatore fidato, senza eseguire codice della revisione esaminata. Restano 20 profili, gli altri strumenti e la redazione. Rimisurare dopo REM-0074 prima di integrare. Nessuna campagna G6.
+
+## 2026-12-12T23:18:03Z — OCOR-DEV-REM-0075, iterazione 6 di stima 3 (stop a 3E), ciclo 0
+
+Codex, riserva OpenAI, modello indicato da ASTRA-63 ,
+effort non esposto. Base .
+Ripresa dal checkpoint  e dal WIP . I quattro
+identificativi aperti non hanno disposition nel preambolo riletto a
+2026-12-12T23:18:03Z. La PR #975 resta ferma a , run
+49025636492 e 49025636474 falliti, nessun rerun. Le dipendenze del
+backlog rendono raggiungibili 0060 e 0062–0064, ancora bloccati per G6.
+Ai sensi di CONTINUITA-OPERATIVA prosegue il lavoro indipendente
+sugli strumenti. Pubblicato il WIP
+ sul branch
+ in
+.
+
+Quattro profili storici G5. RED , 43 fallimenti attesi.
+Il primo confronto ha trovato due difetti sovrapposti nella fixture
+di osservazione assente. Separati a , entrambi coperti.
+GREEN , 77 PASS. Secondo RED , accettazione di due
+riferimenti esterni con digest corretto. GREEN , 79 PASS
+mirati e 232 complessivi, zero skip. I confronti differenziali con
+gli originali concordano su 77 fixture e 8 revisioni, più il rifiuto
+del caso malformato. Le 8 revisioni sono respinte anche dagli originali
+con il validatore attuale. Motivo e impronte nel dossier REM-0075,
+sezione 6. Confermati i 32 esiti di 0050. Restano 16 profili.
+
+Preflight PASS, 8 checksum, 14 verifiche, bootstrap di sviluppo
+entro 600 s, init, fixture e probe entro 120 s ciascuno, 11 servizi
+READY e teardown entro 180 s senza residui. Test entro 2700 s, mypy e
+confronti entro 300 s, osservazione entro 60 s. Gate locali entro 60 s
+ciascuno con osservazione entro 30 s. Ruff, mypy strict, lingua, scope,
+RCCAD locale e inventario PASS. Piano 37 PASS, markdownlint e mmdc
+NOT_EXECUTED. Teste correnti 75, 980 ingressi senza deriva.
+PRE-CAMPAIGN-GATE, campagna completa, revisione preventiva, verifica
+indipendente e CI del WIP NOT_EXECUTED. Nessun credito di requisito.
+
+DR-STATUS-CLOSURE-SYNC. Eseguito
+{
+  "blockers": 203,
+  "integrated_in_non_open": [],
+  "read": 126,
+  "historic": 29,
+  "notes": [
+    [
+      "NCP-U12-TEST-REALIGNMENT-SCOPE",
+      "DECIDED_BY_PO",
+      "RESOLVED"
+    ],
+    [
+      "NCP-U12-MISSION-THREAD-RESIDUAL-ASSERTIONS",
+      "DECIDED_BY_PO",
+      "RESOLVED"
+    ],
+    [
+      "NCP-U12-UNPRODUCED-REASON-CODES",
+      "DECIDED_BY_PO",
+      "RESOLVED"
+    ],
+    [
+      "NCP-U12-C6-COMMIT-REFUSAL-TRANSITIONS",
+      "DECIDED_BY_PO",
+      "RESOLVED"
+    ],
+    [
+      "NCP-U12-REASON-CODE-ENTRIES-PLAN",
+      "DECIDED_BY_PO",
+      "RESOLVED"
+    ],
+    [
+      "NCP-U12-CONTRACT-ERROR-CODES",
+      "DECIDED_BY_PO",
+      "RESOLVED"
+    ],
+    [
+      "REM-0060-LANE-IMAGE-PROVISIONING",
+      "DECIDED_BY_PO",
+      "RESOLVED"
+    ],
+    [
+      "REM-0061-REPAIR-BUDGET",
+      "OPEN_PO_DECISION_REQUIRED",
+      "RESOLVED"
+    ],
+    [
+      "REM-0061-STRICT-SELECTION-REPO-HEADS",
+      "OPEN_PO_DECISION_REQUIRED",
+      "DECIDED_BY_PO"
+    ],
+    [
+      "REM-0066-GUARD-ADMISSION",
+      "OPEN_PO_DECISION_REQUIRED",
+      "DECIDED_BY_PO"
+    ],
+    [
+      "REM-0066-CANONICAL-R1-HUMAN-GATE",
+      "DECIDED_BY_PO",
+      "RESOLVED"
+    ],
+    [
+      "REM-0063-CYCLE10-NESTED-RESOURCE-RESOLUTION",
+      "OPEN_PO_NORMATIVE_DECISION_REQUIRED",
+      "DECIDED_BY_PO"
+    ],
+    [
+      "REM-0063-CYCLE10-LANE-ARGV-LIMIT",
+      "OPEN_PO_DECISION_REQUIRED",
+      "DECIDED_BY_PO"
+    ],
+    [
+      "REM-0063-CYCLE10-INOTIFY-INSTANCES",
+      "OPEN_PO_DECISION_REQUIRED",
+      "DECIDED_BY_PO"
+    ],
+    [
+      "REM-0063-CYCLE10-NO-GO",
+      "OPEN_PO_DECISION_REQUIRED",
+      "DECIDED_BY_PO"
+    ],
+    [
+      "REM-0063-CYCLE12-UNIT-RECORD-INPUTS",
+      "DECIDED_BY_PO",
+      "RESOLVED"
+    ],
+    [
+      "REM-0063-CYCLE12C-NO-GO",
+      "DECIDED_BY_PO",
+      "RESOLVED"
+    ],
+    [
+      "REM-0063-CYCLE13-STATIC-LIBRARY-DIVERGENCE",
+      "DECIDED_BY_PO",
+      "RESOLVED"
+    ],
+    [
+      "REM-0063-CYCLE13-EVALUATION-CONTEXTS",
+      "DECIDED_BY_PO",
+      "RESOLVED"
+    ],
+    [
+      "REM-0063-CI-ARGV-LAUNCHER",
+      "DECIDED_BY_PO",
+      "RESOLVED"
+    ],
+    [
+      "REM-0066-STATE-ONLY-IMPORT-EXIT",
+      "DECIDED_BY_PO",
+      "RESOLVED"
+    ],
+    [
+      "FUSEKI-REBUILD-IDENTITY-20261121",
+      "DECIDED_BY_PO",
+      "RESOLVED"
+    ],
+    [
+      "FUSEKI-REBUILD-IDENTITY-20261121-CYCLE2-NO-GO",
+      "DECIDED_BY_PO",
+      "RESOLVED"
+    ],
+    [
+      "REM-0066-STATE-ONLY-REM0031-GUARD-REFORMULATION",
+      "DECIDED_BY_PO",
+      "RESOLVED"
+    ],
+    [
+      "FUSEKI-REBUILD-IDENTITY-20261121-CYCLE3-NO-GO",
+      "DECIDED_BY_PO",
+      "RESOLVED"
+    ],
+    [
+      "REM-0066-STATE-ONLY-REM0031-GUARD-RESTORE-STOP",
+      "DECIDED_BY_PO",
+      "RESOLVED"
+    ],
+    [
+      "FUSEKI-REBUILD-IDENTITY-20261121-CYCLE4-NO-GO",
+      "DECIDED_BY_PO",
+      "RESOLVED"
+    ],
+    [
+      "REM-0066-STATE-ONLY-REM0031-GUARD-MODULE-LEVEL",
+      "DECIDED_BY_PO",
+      "RESOLVED"
+    ],
+    [
+      "FUSEKI-REBUILD-IDENTITY-20261121-CYCLE5-NO-GO",
+      "DECIDED_BY_PO",
+      "RESOLVED"
+    ],
+    [
+      "FUSEKI-REBUILD-IDENTITY-20261121-CYCLE6-IMAGE-PRECONDITION",
+      "DECIDED_BY_PO",
+      "RESOLVED"
+    ],
+    [
+      "FUSEKI-REBUILD-IDENTITY-20261121-CYCLE6-NO-GO",
+      "DECIDED_BY_PO",
+      "RESOLVED"
+    ],
+    [
+      "REM-0066-CYCLE2-NO-GO-REFORMULATION",
+      "DECIDED_BY_PO",
+      "RESOLVED"
+    ],
+    [
+      "REM-0066-CYCLE3-FENCE-INFO",
+      "DECIDED_BY_PO",
+      "RESOLVED"
+    ],
+    [
+      "OCOR-DEV-REM-0069-INVENTORY-NO-GO",
+      "RESOLVED_OPTION_2_APPLIED",
+      "RESOLVED_OPTION_2_APPLIED_VERIFIED_SEALED_MERGED"
+    ],
+    [
+      "OCOR-DEV-REM-0068-GUARD-ADMISSION",
+      "RESOLVED_OPTION_1_APPLIED",
+      "RESOLVED_OPTION_1_APPLIED_REVIEW_DISPOSED_GATE_PASSED"
+    ],
+    [
+      "OCOR-DEV-REM-0068-REDESIGN-NO-GO",
+      "DECIDED_BY_PO",
+      "RESOLVED"
+    ],
+    [
+      "OCOR-DEV-REM-0068-CLOSURE-NO-GO",
+      "DECIDED_BY_PO",
+      "RESOLVED"
+    ],
+    [
+      "OCOR-DEV-REM-0068-CLOSURE-DIGEST-PIN",
+      "DECIDED_BY_PO",
+      "RESOLVED"
+    ],
+    [
+      "OCOR-DEV-REM-0068-E3-UNREADABLE-MANIFEST",
+      "CLOSED_WITHOUT_ADOPTED_OPTION",
+      "RESOLVED"
+    ],
+    [
+      "OCOR-DEV-REM-0068-E3-UNREADABLE-MANIFEST-REFORMULATION",
+      "DECIDED_BY_PO",
+      "RESOLVED"
+    ],
+    [
+      "OCOR-DEV-REM-0068-VERIFICATION-NO-GO",
+      "DECIDED_BY_PO",
+      "RESOLVED"
+    ],
+    [
+      "OCOR-DEV-REM-0068-REPAIR1-NO-GO",
+      "DECIDED_BY_PO",
+      "RESOLVED"
+    ],
+    [
+      "OCOR-DEV-REM-0068-CYCLE2-NO-GO",
+      "DECIDED_BY_PO",
+      "RESOLVED"
+    ],
+    [
+      "OCOR-DEV-REM-0068-CYCLE3-NO-GO",
+      "DECIDED_BY_PO",
+      "RESOLVED"
+    ],
+    [
+      "OCOR-DEV-REM-0068-CYCLE4-NO-GO",
+      "CLOSED_WITHOUT_ADOPTED_OPTION",
+      "RESOLVED"
+    ],
+    [
+      "OCOR-DEV-REM-0068-CYCLE4-NO-GO-REFORMULATION",
+      "DECIDED_BY_PO",
+      "RESOLVED"
+    ],
+    [
+      "OCOR-DEV-REM-0068-E1-MANIFEST-ROLE",
+      "DECIDED_BY_PO",
+      "RESOLVED"
+    ],
+    [
+      "OCOR-DEV-REM-0068-E1-UNLISTED-UNREADABLE",
+      "DECIDED_BY_PO",
+      "RESOLVED"
+    ],
+    [
+      "OCOR-DEV-REM-0068-E1-UNREADABLE-STATE",
+      "DECIDED_BY_PO",
+      "RESOLVED"
+    ],
+    [
+      "EVIDENCE-INPUTS-AND-RETENTION",
+      "RESOLVED_PO_NORMATIVE_DECISION_REGISTERED_EXECUTION_QUEUED",
+      "RESOLVED_PO_NORMATIVE_DECISION_IMPLEMENTED_VERIFIED_SEALED_MERGED"
+    ],
+    [
+      "EVIDENCE-INPUTS-B2-SIZE-CEILING",
+      "RESOLVED_PO_NORMATIVE_DECISION_REGISTERED_EXECUTION_QUEUED",
+      "RESOLVED_PO_NORMATIVE_DECISION_IMPLEMENTED_VERIFIED_SEALED_MERGED"
+    ],
+    [
+      "OCOR-DEV-REM-0066-WORKFLOW-PREPARATION",
+      "DECIDED_BY_PO",
+      "RESOLVED"
+    ],
+    [
+      "OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION",
+      "DECIDED_BY_PO",
+      "RESOLVED"
+    ]
+  ],
+  "absent": []
+} su 203 voci,
+126 intestazioni recenti e 29 storiche. Verificati con cat-file,
+discendenza e SHA-256 i riferimenti delle quattro richieste aperte.
+Nessuna assenza o attività integrata nei blocker non aperti.
+Zero correzioni. Le 53 difformità già censite restano sui branch
+competenti, fuori dai tre file del checkpoint. L'integrazione dello
+stato attende OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY. Claim invariati.
+
+Prossima azione. Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION. Se disponibili, dare precedenza al percorso di stato, alla PR #975 senza rerun di 49025636492 né merge a ec6492d5, quindi a REM-0073 e REM-0074. Altrimenti riprendere REM-0075 in .ocor/worktrees/rem-0075-evidence-tools su governed/ocor-dev-rem-0075-evidence-tools a b0accb455585b28d86dba25ba524c4f166aef70b. Leggere reports/assurance/OCOR-DEV-REM-0075-RCCAD/README.md, iterazione 6. Rimisurare i sette profili G5 0055–0059 di check_evidence.py, distinguendo basi fisse, branch, WIP 0056 e cicli di riparazione. Fissare oracoli e mutanti prima del port, RED/GREEN poi confronto con le sorgenti. Usare il validatore fidato senza eseguire codice esaminato. Restano 16 profili, gli altri strumenti e la redazione. Rimisurare dopo REM-0074 prima di integrare. Nessuna campagna G6.
