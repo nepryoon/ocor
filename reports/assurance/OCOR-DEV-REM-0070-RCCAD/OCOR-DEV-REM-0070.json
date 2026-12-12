@@ -135,6 +135,7 @@
   "commit": "3f70370a5ec5af858400afa341be67954191e6cd",
   "contract_path": "reports/assurance/OCOR-DEV-REM-0070-RCCAD/README.md",
   "full_campaign_status": "PASS",
+  "implementation_origin": "REM-0068 includes earlier Anthropic work. REM-0072 introduced the OpenAI-authored consumer interface. The Git timeout budget comes from cb42e4ebb33d7ea4180785815bab7f52214c6c0a and the NUL-terminated listing check from 36e514262060547d66271ae04b36c3e63662a539, both co-authored by Claude (Anthropic) on the archived REM-0066 branch. Codex CLI (OpenAI) reimplemented both controls for this unit.",
   "implementers": [
     {
       "effort": "NOT_EXPOSED_BY_RUNTIME",
@@ -151,7 +152,77 @@
     }
   ],
   "independent_verification": {
-    "status": "NOT_EXECUTED"
+    "candidate_json_sha256": "24e1de11c2d957f8143727d04e5b0d959b0a2e89310e86e62edfdf042d12f179",
+    "excluded_verifier_vendors": [
+      "OpenAI",
+      "xAI"
+    ],
+    "findings": [
+      {
+        "blocking": false,
+        "disposition": "Corrected provenance at seal, with both source commits and their Anthropic co-authorship.",
+        "id": "VF-001",
+        "severity": "medium"
+      },
+      {
+        "blocking": false,
+        "disposition": "Cited node, ruff and uv by exact lock entry and integrity, with placeholders in the campaign command.",
+        "id": "VF-002",
+        "severity": "low"
+      },
+      {
+        "blocking": false,
+        "disposition": "Removed the one unused exact admission for the over-ceiling merged JUnit XML. The deposited campaign result retains the exact union.",
+        "id": "VF-003",
+        "severity": "low"
+      }
+    ],
+    "full_campaign": {
+      "duration_seconds": 2942.861,
+      "errors": 0,
+      "failures": 0,
+      "lanes_run": 4,
+      "power_end": "MAINS",
+      "power_start": "MAINS",
+      "skipped": 0,
+      "status": "PASS",
+      "tests": 60189
+    },
+    "head_sha": "66c8a44bce5b67cae4af6c7636d43fcdf1fbc953",
+    "implementers": [
+      {
+        "effort": "NOT_EXPOSED_BY_RUNTIME",
+        "model": "NOT_EXPOSED_BY_RUNTIME",
+        "process": "Codex CLI",
+        "provider": "OpenAI",
+        "scopes": [
+          "Contract and pin inventory",
+          "RED and shared selector",
+          "Git acquisition and fault checks",
+          "Reserve implementer self-check and preventive-review handoff",
+          "B2 evidence deposits, qualification and independent verification handoff"
+        ]
+      }
+    ],
+    "not_executed": [
+      "Alignment validator G15 was absent from main and the candidate.",
+      "Optional Markdownlint and Mermaid renderers were unavailable in the local plan check.",
+      "Required exact-head CI was pending at verification."
+    ],
+    "request_id": "OCOR-DEV-REM-0070-66c8a44bce5b-0",
+    "status": "PERFORMED",
+    "verdict_created_at": "2026-12-12T04:48:58Z",
+    "verdict_file_sha256": "4f7865cf3469dd6d548cbf3bb3b148555d059d4676903b68b4ab2b2e37d8ddae",
+    "verdict_head_sha": "66c8a44bce5b67cae4af6c7636d43fcdf1fbc953",
+    "verdict_request_id": "OCOR-DEV-REM-0070-66c8a44bce5b-0",
+    "verdict_status": "GO_FOR_EVIDENCE_SEAL",
+    "verifier": {
+      "effort": "high",
+      "independence_limits": "Verifier: Claude Code, model claude-opus-5-5, effort high (Anthropic), separate process and context. Implementers declared by the request, the record and the commit trailers: Codex CLI (OpenAI) only, model and effort not exposed, acting partly as reserve. The roles section and VERIFIER-ASSIGNMENT-PREFLIGHT also list Grok (xAI) from .impl_actual and loop.log; it has no commit on the unit branch (launch attempts ended at quota). The verifier's provider differs from OpenAI and xAI. RUOLI-REM-0070 point 3: both gates contain code written in other units by Anthropic (REM-0068 and the REM-0066 work), OpenAI and xAI. The ported Git timeout budget and listing-framing control derive from archived Anthropic co-authored commits cb42e4eb and 36e51426 (VF-001), re-implemented by Codex. EVIDENCE-INPUTS-AND-RETENTION and EVIDENCE-INPUTS-B2-SIZE-CEILING were decided for the PO by claude-fable-5-2 (Anthropic, same provider as the verifier). The decisions specific to the unit (OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION, RUOLI-REM-0070, OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION) were taken by the PO in person. The preventive review was SKIPPED and not read.",
+      "model": "claude-opus-5-5",
+      "process": "Claude Code",
+      "provider": "Anthropic"
+    }
   },
   "inputs": {
     "infra/qualification_tools.lock.json": "5bc18dd915514cce304066c40a3ed20ae515c8920258a468bab0f769c29ca81d",
@@ -301,7 +372,7 @@
     "sha256": "9a1191a5c01291e54a318fe50bdb00cacc5233928d6bb5d7c9782caf5a3851d7",
     "status": "SKIPPED"
   },
-  "production_origins": "REM-0068 includes earlier Anthropic work. REM-0072 introduced the OpenAI-authored consumer interface. This unit consulted the archived gate for the documented timeout budget and did not copy its implementation.",
+  "production_origins": "REM-0068 includes earlier Anthropic work. REM-0072 introduced the OpenAI-authored consumer interface. The Git timeout budget comes from cb42e4ebb33d7ea4180785815bab7f52214c6c0a and the NUL-terminated listing check from 36e514262060547d66271ae04b36c3e63662a539, both co-authored by Claude (Anthropic) on the archived REM-0066 branch. Codex CLI (OpenAI) reimplemented both controls for this unit.",
   "qualification": {
     "deposits": {
       "reports/assurance/OCOR-DEV-REM-0070-RCCAD/artefacts/allowlist-precheck.json": {
@@ -779,7 +850,7 @@
     },
     "execution_commit": "3f70370a5ec5af858400afa341be67954191e6cd",
     "full_campaign": {
-      "command": "python scripts/run_local_lane_campaign.py --execute /home/luca/.ocor-codex/rem-0070/qualify-20261212/full --expected-head 3f70370a5ec5af858400afa341be67954191e6cd --tool-bin ~/.ocor-codex/impl-env/rem-0063/bin --tool-bin ~/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+      "command": "python scripts/run_local_lane_campaign.py --execute <campaign-output-directory> --expected-head 3f70370a5ec5af858400afa341be67954191e6cd --tool-bin <pinned-tool-directory> --tool-bin <pinned-node-directory>",
       "counts": {
         "errors": 0,
         "failures": 0,
@@ -849,6 +920,26 @@
       },
       "sha256": "2c4ca4cf7cf8baeac78bc635eddb51546e1c14638e004721f704f7c5319642eb",
       "status": "PASS",
+      "toolchain": {
+        "entries": [
+          {
+            "id": "node",
+            "integrity": "6295488653f0d93b0a157841746fef7e72cc4328cfb60c4bbe0ca2668a836ffd",
+            "version": "20.20.2"
+          },
+          {
+            "id": "ruff",
+            "integrity": "b2576c0128fd8b2200a4b5b19eeb4c1f08f5bfdf67a178d8ed0425089ed7dcdb",
+            "version": "0.13.1"
+          },
+          {
+            "id": "uv",
+            "integrity": "b65f23a420c4acc96427efb30e5ed9bc0f7e25d2d712000f6ede77c1a0de5f46",
+            "version": "0.12.5"
+          }
+        ],
+        "lock_path": "infra/toolchain.lock.json"
+      },
       "union": {
         "collected": 60189,
         "duplicated": [],
@@ -1330,7 +1421,19 @@
     ],
     "loop_exclusion_basis": "The loop includes Grok Build launch attempts; they ended at quota exhaustion and produced no candidate commits.",
     "preventive_reviewer": null,
-    "verifier": null
+    "seal_implementer": {
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "model": "NOT_EXPOSED_BY_RUNTIME",
+      "process": "Codex CLI",
+      "provider": "OpenAI"
+    },
+    "verifier": {
+      "effort": "high",
+      "independence_limits": "Verifier: Claude Code, model claude-opus-5-5, effort high (Anthropic), separate process and context. Implementers declared by the request, the record and the commit trailers: Codex CLI (OpenAI) only, model and effort not exposed, acting partly as reserve. The roles section and VERIFIER-ASSIGNMENT-PREFLIGHT also list Grok (xAI) from .impl_actual and loop.log; it has no commit on the unit branch (launch attempts ended at quota). The verifier's provider differs from OpenAI and xAI. RUOLI-REM-0070 point 3: both gates contain code written in other units by Anthropic (REM-0068 and the REM-0066 work), OpenAI and xAI. The ported Git timeout budget and listing-framing control derive from archived Anthropic co-authored commits cb42e4eb and 36e51426 (VF-001), re-implemented by Codex. EVIDENCE-INPUTS-AND-RETENTION and EVIDENCE-INPUTS-B2-SIZE-CEILING were decided for the PO by claude-fable-5-2 (Anthropic, same provider as the verifier). The decisions specific to the unit (OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION, RUOLI-REM-0070, OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION) were taken by the PO in person. The preventive review was SKIPPED and not read.",
+      "model": "claude-opus-5-5",
+      "process": "Claude Code",
+      "provider": "Anthropic"
+    }
   },
   "self_check": {
     "authority": [
@@ -2184,7 +2287,7 @@
       "The REM-0072 evidence manifest consumer still checks its canonical record and raw pair."
     ]
   },
-  "status": "CANDIDATE",
+  "status": "SEALED",
   "task_id": "OCOR-DEV-REM-0070",
   "title": "Use the canonical evidence head in both gates"
 }

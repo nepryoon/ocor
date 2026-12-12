@@ -1338,7 +1338,6 @@ def main() -> int:
         "reports/assurance/OCOR-DEV-REM-0070-RCCAD/artefacts/historical/eab715f7816b152a551b5fba2dcc3302f8cbe34dced380c3d32d021b4dd21697.log",
         "reports/assurance/OCOR-DEV-REM-0070-RCCAD/artefacts/pin-inventory.json",
         "reports/assurance/OCOR-DEV-REM-0070-RCCAD/artefacts/pre-campaign-gates.json",
-        "reports/assurance/OCOR-DEV-REM-0070-RCCAD/artefacts/runtime_junit_post_approval.xml",
         "reports/assurance/OCOR-DEV-REM-0072-RCCAD/README.md",
         "reports/assurance/OCOR-DEV-REM-0072-RCCAD/OCOR-DEV-REM-0072.json",
         "reports/evidence/G0/OCOR-DEV-0004.requalified-rem0072.json",
