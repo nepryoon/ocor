@@ -12,55 +12,55 @@
     {
       "command": "strace -f -y -qq -s 0 -e trace=open,openat,openat2,stat,lstat,newfstatat,statx,getdents,getdents64,execve,execveat,chdir,fchdir -o \"$TRACE\" python scripts/bootstrap_development_environment.py --execute --timeout 600",
       "cwd": ".",
-      "duration_seconds": 101.903,
-      "ended_at": "2026-12-12T13:33:04.885650+00:00",
+      "duration_seconds": 96.128,
+      "ended_at": "2026-12-12T17:05:01.567864+00:00",
       "exit_code": 0,
       "failed": 0,
-      "head_sha": "d30f3ce52116b312e9c4aa8a3a68d978f047d038",
+      "head_sha": "8a2f3a35811a10e58e819e1bad2c0d5e47e00a50",
       "label": "bootstrap",
       "not_executed": 0,
-      "raw_sha256": "9862ff4581531657a55f94b878d06c7df399b212946f0df52baf975b3e3e69c1",
+      "raw_sha256": "f30bbcf40a87b20f386cf61de8c67c0745e20bf45b1e78f402d1abbf1ca34c95",
       "skipped": 0,
-      "started_at": "2026-12-12T13:31:22.982647+00:00",
+      "started_at": "2026-12-12T17:03:25.439602+00:00",
       "status": "PASS",
       "xfailed": 0
     },
     {
       "command": "strace -f -y -qq -s 0 -e trace=open,openat,openat2,stat,lstat,newfstatat,statx,getdents,getdents64,execve,execveat,chdir,fchdir -o \"$TRACE\" python scripts/verify_external_services.py --manifest-only",
       "cwd": ".",
-      "duration_seconds": 0.164,
-      "ended_at": "2026-12-12T13:33:05.049715+00:00",
+      "duration_seconds": 0.114,
+      "ended_at": "2026-12-12T17:05:01.682100+00:00",
       "exit_code": 0,
       "failed": 0,
-      "head_sha": "d30f3ce52116b312e9c4aa8a3a68d978f047d038",
+      "head_sha": "8a2f3a35811a10e58e819e1bad2c0d5e47e00a50",
       "label": "manifest",
       "not_executed": 0,
       "raw_sha256": "33cd8f068420cb6c9f7b6c5b791e775f84bf67977c0aa6ecc4c61aa551e8e843",
       "skipped": 0,
-      "started_at": "2026-12-12T13:33:04.885814+00:00",
+      "started_at": "2026-12-12T17:05:01.568029+00:00",
       "status": "PASS",
       "xfailed": 0
     },
     {
       "command": "strace -f -y -qq -s 0 -e trace=open,openat,openat2,stat,lstat,newfstatat,statx,getdents,getdents64,execve,execveat,chdir,fchdir -o \"$TRACE\" python scripts/verify_external_services.py --execute --typed",
       "cwd": ".",
-      "duration_seconds": 3.972,
-      "ended_at": "2026-12-12T13:33:09.021615+00:00",
+      "duration_seconds": 3.922,
+      "ended_at": "2026-12-12T17:05:05.604238+00:00",
       "exit_code": 0,
       "failed": 0,
-      "head_sha": "d30f3ce52116b312e9c4aa8a3a68d978f047d038",
+      "head_sha": "8a2f3a35811a10e58e819e1bad2c0d5e47e00a50",
       "label": "typed",
       "not_executed": 0,
-      "raw_sha256": "9af04b24a0bfb8522e8044f00c08372f44b977d6a84be7168b2d3a1d174247b9",
+      "raw_sha256": "fcb7385e453fa6a6243dc7a30d7b9f5f4b9e3ec394a935ad676d4c7ab01f69bc",
       "skipped": 0,
-      "started_at": "2026-12-12T13:33:05.049922+00:00",
+      "started_at": "2026-12-12T17:05:01.682246+00:00",
       "status": "PASS",
       "xfailed": 0
     }
   ],
-  "commit": "d30f3ce52116b312e9c4aa8a3a68d978f047d038",
+  "commit": "8a2f3a35811a10e58e819e1bad2c0d5e47e00a50",
   "commit_role": "measured regression execution HEAD",
-  "created_at": "2026-12-12T13:33:27.990611+00:00",
+  "created_at": "2026-12-12T17:06:01.535354+00:00",
   "environment": {
     "branch": "governed/ocor-dev-rem-0067-fuseki-ci-label",
     "cpu": "Intel Core Ultra 9 275HX",
@@ -84,7 +84,7 @@
       "typedb": "READY"
     },
     "services_lock": "infra/services.lock.json",
-    "setup": "Fresh private Docker daemon with a detached checkout. Seed the daemon from docker image save of the unchanged governed label, then verify its ID against the services lock before running the development bootstrap.",
+    "setup": "Fresh private Docker daemon with a detached checkout. Seed the daemon from docker image save of the unchanged governed label, then verify its ID against the services lock before running the development bootstrap. The CI bootstrap is exercised by the separate four-lane qualification. These are development bootstrap regression commands only.",
     "teardown": {
       "containers": [],
       "networks": [],
@@ -97,7 +97,7 @@
   },
   "input_measurement": {
     "decision": "EVIDENCE-INPUTS-AND-RETENTION (2026-12-02), A1",
-    "execution_commit": "d30f3ce52116b312e9c4aa8a3a68d978f047d038",
+    "execution_commit": "8a2f3a35811a10e58e819e1bad2c0d5e47e00a50",
     "exit_code": 0,
     "operation_counts": {
       "EXEC": 0,
@@ -284,8 +284,9 @@
       "step": "bootstrap"
     }
   ],
-  "raw_output_sha256": "6355e526e267016c3a32fec31f58f272aebfab8953418626df11a3cdc5e71632",
-  "record_id": "OCOR-DEV-0073-requalified-rem0067-d30f3ce52116",
+  "raw_output_sha256": "7b235879a23ad2d4dbea0e53a53445b2e60c82bbb0ac0573252c91ac8452bfea",
+  "record_id": "OCOR-DEV-0073-requalified-rem0067-8a2f3a35811a",
+  "repair_cycle": 1,
   "requalification_kind": "regression",
   "result": "PASS",
   "review_scope": "Regression only on the predecessor command set. This record qualifies no requirements.",
@@ -299,7 +300,6 @@
       },
       {
         "agent": "Codex",
-        "cli_version": "0.170.0",
         "effort": "NOT_EXPOSED_BY_RUNTIME",
         "model": "NOT_EXPOSED_BY_RUNTIME",
         "provider": "OpenAI",
@@ -310,7 +310,27 @@
         "model": "gpt-6.3-astra",
         "provider": "OpenAI",
         "scope": "Post-#974 alignment and renewed measurements in a private Docker daemon"
+      },
+      {
+        "agent": "Codex CLI",
+        "loop_iteration": 3,
+        "model": "gpt-6.3-astra",
+        "provider": "OpenAI",
+        "role": "reserve implementer",
+        "scope": "Qualification, evidence and request for independent verification"
+      },
+      {
+        "agent": "Codex CLI",
+        "loop_iteration": 5,
+        "model": "gpt-6.3-astra",
+        "provider": "OpenAI",
+        "role": "reserve implementer",
+        "scope": "Repair 1, tests, replay and measured regressions"
       }
+    ],
+    "verifier_excluded_providers": [
+      "xAI",
+      "OpenAI"
     ],
     "verifier_status": "PENDING_INDEPENDENT_VERIFICATION"
   },
