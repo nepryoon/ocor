@@ -1,0 +1,144 @@
+# OCOR-DEV-REM-0073 — Measured CI campaign weights
+
+Contract before RED, iteration 1 of an estimated 4. Implementation is on hold for
+`OCOR-DEV-REM-0073-PARTITION-ADMISSION`. Codex CLI (OpenAI, gpt-6.3-astra)
+prepared the inventory and feasibility study. No preventive review, qualification
+or independent verdict is claimed.
+
+## Authority and boundary
+
+`CI-CAMPAIGN-MEASURED-WEIGHTS` (12 December 2026), option 1, refers to
+`reports/development/decision_requests/CI-CAMPAIGN-MEASURED-WEIGHTS.md` at
+`33fda16c47a4d8a7fb3578e172181e9945b05f99`, SHA-256
+`618631dcc8a9058a15360bb4db6ecc22198fda8a5fc45028b7480c8ec1ef3cd3`.
+Base `018c04106c8b0094253072518ef7d9ed6a0d1126` includes REM-0070 and REM-0071.
+The four CI matrices stay at eleven. Preserve test identities, order within
+each part, exact union, Helm isolation, isolation of the four costly REM-0063
+modules, all workflows, checks, the 1,800 s rebalance and 2,700 s hard limits.
+Local lane assignment and serial execution stay separate from CI estimation.
+
+## Acceptance matrix
+
+Generate the cross product of the rows below and the four entry points. Use
+each input at its producer and inject the corresponding artefact or collection
+at every consumer. G is generation, P is part assignment, B is the pre-test
+budget check (also local), A is aggregation. Reject means nonzero exit,
+diagnostic and no accepted output. A failed B must prevent case execution on
+**all** parts, including light ones. Collection itself remains mandatory.
+
+| Input | G | P | B | A |
+| --- | --- | --- | --- | --- |
+| Four valid groups | Stable bytes | Same assignments and file digest | Accept within budget | Verify digest, union and durations |
+| Missing file | Reject missing group | Reject | Reject | Reject |
+| Malformed data | Reject | Reject | Reject | Reject |
+| Negative or non-finite times | Reject | Reject | Reject | Reject |
+| Missing provenance | Reject | Reject | Reject | Reject |
+| Unseen function | Record default | 1.0 s per case | Include in share | Signal above 5% |
+| Mean below 0.1 s | Keep raw mean | Use 0.1 s | Include floor | Recompute |
+| Helm | Keep raw mean | Reserve, floor 1,200 s | Include floor | Verify singleton |
+| New parameterised module | Calibrate only new functions if supplied | Charge every case | Check global maximum | Verify exact multiplicities |
+| Over budget | Retain measurements | Compute maximum | Reject with remedy | No acceptable campaign |
+
+Use merged runtime JUnit suites from the same head and four distinct successful
+groups. Check unique and identical case populations and clean totals. Group
+by JUnit classname and function name before the parameter suffix. Retain
+observation count, mean, maximum, head, run IDs, JUnit SHA-256 values, generator
+version and default in `scripts/campaign_test_weights.json`. Check deterministic
+output of `scripts/generate_campaign_weights.py` under input permutation.
+Optional local calibration uses the median CI/local ratio of common functions
+with defined ratios. Reject unusable calibration and never replace CI values.
+
+In `scripts/run_qualifying_campaign.py`, use one acquired file per invocation.
+Record its SHA-256 in each `partition.json` and the aggregate. Reject missing,
+mismatched and stale part digests, even when assignment is unchanged.
+Check 1.4 times the largest predicted part against 2,430 s with equality
+accepted. Report prediction, smallest passing count and unmeasured share.
+No automatic change of part count. The impossible-count diagnostic requires
+a disposition. Record predicted and observed seconds per part. Signal
+`weights_refresh_required` for any ratio above 1.4 or unmeasured fraction above
+0.05. Test equality and both sides of each boundary. Never update weights
+during aggregation. Track ratios, timeouts and partition requests over the
+next three campaigns.
+
+Positive path after admission: reproduce the four groups below, check every
+part's common digest before execution and rederive the exact union at the same
+head. Negative path: add 1,152 unmeasured cases to a module that breaks the
+budget. Even the Helm runner must reject before running cases. Also reject a
+duplicate, omission, unexpected case, failing case or skip at aggregation.
+The oracle uses the collected IDs, the supervisor's pure functions and the
+CI JUnit times. Cross-check predictions by summing measured function weights
+independently. Rollback restores the prior supervisor and its guards together
+through a reviewed revert. No sealed record changes.
+
+## Reproduction on the base
+
+PR #722 head `9e6a124a58d0a43af3470e120d8c3e205411c8f4`. Verify each Actions
+archive digest first. Use only its merged `runtime_junit_post_approval.xml`
+and sibling `campaign_result.json`. All four aggregates passed at eleven parts.
+
+| Group | Run | Archive | JUnit SHA-256 |
+| --- | --- | --- | --- |
+| RCCAD | 48776534160 | 16522291672 | `a7825f12c133eff2f8c8c9e741c5cb9f5f9765f2fea2beaf3926e09117ef8a08` |
+| Activation | 48776534117 | 16522075868 | `de63a965f79beb5d51b4ba198d10d8a8f25b5a3d174523b9328ccf789681f2b7` |
+| Closure | 48776534099 | 16521689050 | `15741f6dd2660248642d4655c50ae470f81499c0bc09efaf88abd6baca45712d` |
+| Candidate 0049 | 48776534099 | 16521793333 | `ad95251594f1d3e800826575ef7253a22e48252da2c0cfed40afb60f08899aa3` |
+
+`collect_nodeids(Path("ocor-runtime").resolve(), ["tests/"])` returned
+60,189 IDs, SHA-256 `069cd0951e594217766383e7900bb4ec26a83a462eac2f64223f4f9d8819b24b`.
+All four JUnit identity multisets matched this collection. The original
+seven-part digest is `f6bd51ba4e24d35b0475288ecbd35a8e6041cb04cfa697ed270b916b08d3ab30`.
+The original eleven-part digest matches all four results at
+`6072916d115c07c0744ec9baa82bc0b0a072a0f6a36322415a802285de1cfc85`.
+
+Diagnostic only. Pool the four times per case across 2,763 functions and
+apply the floors in memory. The two 18,000-case modules weigh 1,800 and
+2,370.50025 s. Even one per part cannot meet 2,430 / 1.4 s. The total is
+16,047.5155 s. Six parts at 1,800 s cannot hold it. Replaying the existing
+assignment with whole functions as units only for those two modules would
+give 1,484.814495 s at eleven parts, with at most 1,152 costly cases per
+part. This is a proposal pending authority. The current byte guard rejects
+even an extra comment in the weight table. Do not change any guard, fixture,
+test or partition rule before disposition.
+
+## Pin inventory
+
+Use `select_current_heads(Store(Path.cwd(), None))` on the base. None of the
+75 accepted heads pins the supervisor, generator, weights, plan validator,
+generated plan files or two guard modules. The budget test alone is pinned
+by 0004 and 0049. Any change to that test requires explicit permission and
+measured regression supersessions. Neither G0 nor G4 manifest is pinned.
+Inventory all 87 tasks separately with `discover_records` and
+`select_most_recent` in `scripts/validate_evidence_input_drift.py`. Below,
+B is `ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_partition_budget.py`,
+S is `scripts/run_qualifying_campaign.py`, V is `scripts/validate_ocor_development_plan.py`,
+P is `reports/planning/OCOR_PLAN_RUN_STATE.json` and K is
+`reports/tests/test_kind_teardown_observation.py`. The two B entries are
+current. The other entries are declared residuals outside the completed set.
+Historical assurance records, including REM-0070 and REM-0071, stay sealed.
+Repeat both inventories after alignment and stop on additional scope.
+
+| Record ID (task prefix before “-requalified”) | File | SHA-256 |
+| --- | --- | --- |
+| `OCOR-DEV-0004-requalified-rem0072-f3bde98b8fe4` | B | `5cce1cfb33c975fdc67140ebfeeef112539e57a3c93b2e7aaa42cc475e806bd0` |
+| `OCOR-DEV-0049-requalified-rem0071-786baeec93df` | B | `5cce1cfb33c975fdc67140ebfeeef112539e57a3c93b2e7aaa42cc475e806bd0` |
+| `OCOR-DEV-REM-0018-requalified-rem0063-ci-argv-45c0a6b11a80` | S | `7b979f5ad76c980a3418214d793599f470ad4958f050457f809bfc2c9bfb0cd7` |
+| `OCOR-DEV-REM-0018-requalified-rem0063-ci-argv-45c0a6b11a80` | V | `1e9ae1aa23c1874f81ade2597e16082de72ac0c03b19b5032d2634f9d8ab3d0d` |
+| `OCOR-DEV-REM-0022-requalified-fuseki-20261121-dd0467f18816` | V | `c284752fc081be0a9e7ee63da42460aa3e54fd79a562c32ab8bc98d329123827` |
+| `OCOR-DEV-REM-0023-requalified-rem0063-ci-argv-45c0a6b11a80` | S | `7b979f5ad76c980a3418214d793599f470ad4958f050457f809bfc2c9bfb0cd7` |
+| `OCOR-DEV-REM-0023-requalified-rem0063-ci-argv-45c0a6b11a80` | V | `1e9ae1aa23c1874f81ade2597e16082de72ac0c03b19b5032d2634f9d8ab3d0d` |
+| `OCOR-DEV-REM-0036-requalified-rem0059-636975eaacd7` | V | `7bcb652ccbed7d5154d3231b386725dbb31bfe199c5a9ac053977e6828ce196b` |
+| `OCOR-DEV-REM-0037-requalified-rem0063-cycle12d-049a64961b80` | V | `9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806` |
+| `OCOR-DEV-REM-0037-requalified-rem0063-cycle12d-049a64961b80` | P | `a9b523fa50b7cce5dc3f9d476a81fe4aa08d0f3cfd3d3b5d7531256641c25c78` |
+| `OCOR-DEV-REM-0037-requalified-rem0063-cycle12d-049a64961b80` | K | `a66158bb1d1f42c13abf4aed1a58a1a99191156edde328b090a15f923d6607b4` |
+| `OCOR-DEV-REM-0038-requalified-rem0063-ci-argv-45c0a6b11a80` | S | `7b979f5ad76c980a3418214d793599f470ad4958f050457f809bfc2c9bfb0cd7` |
+| `OCOR-DEV-REM-0038-requalified-rem0063-ci-argv-45c0a6b11a80` | V | `1e9ae1aa23c1874f81ade2597e16082de72ac0c03b19b5032d2634f9d8ab3d0d` |
+| `OCOR-DEV-REM-0038-requalified-rem0063-ci-argv-45c0a6b11a80` | K | `a5e6f45a93fd89bc65aabc09c0854d6322b83b41476ed740a50af04d6eab031f` |
+| `OCOR-DEV-REM-0047-requalified-rem0063-cycle12d-049a64961b80` | V | `9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806` |
+| `OCOR-DEV-REM-0047-requalified-rem0063-cycle12d-049a64961b80` | P | `a9b523fa50b7cce5dc3f9d476a81fe4aa08d0f3cfd3d3b5d7531256641c25c78` |
+| `OCOR-DEV-REM-0053-requalified-rem0054-ff0508c04e5c` | V | `62661c88b7c864748d0ec8a31b9128dd8b6bb1a5ee7da34259966abdca1e6bf1` |
+| `OCOR-DEV-REM-0053-requalified-rem0054-ff0508c04e5c` | P | `2cbe44c0bde095c486c1ab24c1e2e21e065744cf084bf9c510b116d89c7f2952` |
+| `OCOR-DEV-REM-0056-requalified-rem0063-cycle12d-049a64961b80` | V | `9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806` |
+| `OCOR-DEV-REM-0056-requalified-rem0063-cycle12d-049a64961b80` | P | `a9b523fa50b7cce5dc3f9d476a81fe4aa08d0f3cfd3d3b5d7531256641c25c78` |
+| `OCOR-DEV-REM-0062-requalified-rem0063-cycle12d-049a64961b80` | V | `9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806` |
+| `OCOR-DEV-REM-0064-requalified-rem0063-cycle12d-049a64961b80` | V | `9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806` |
+| `OCOR-DEV-REM-0064-requalified-rem0063-cycle12d-049a64961b80` | P | `a9b523fa50b7cce5dc3f9d476a81fe4aa08d0f3cfd3d3b5d7531256641c25c78` |
