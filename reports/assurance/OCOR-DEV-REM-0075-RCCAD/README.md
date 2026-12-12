@@ -1,0 +1,356 @@
+# OCOR-DEV-REM-0075 — Strumenti di evidenza
+
+## Contratto prima del RED
+
+Inventario iniziale al commit `018c04106c8b0094253072518ef7d9ed6a0d1126`.
+Codex (OpenAI, modello indicato da ASTRA-63 `gpt-6.3-astra`, effort non esposto)
+ha eseguito la misura in sola lettura. Iterazione 1 di stima 3, ciclo 0.
+Il PO ha adottato l'opzione 1 di FABLE52-EVIDENCE-TOOLS-VERSIONING il 10 dicembre
+2026. Testo di Claude Fable 5.2 (Anthropic), PR #599, commit
+`521d8fff1aa31f8b33b032a258f70dc2b4bec4d4`, file
+`reports/development/decision_requests/FABLE52-EVIDENCE-TOOLS-VERSIONING.md`,
+SHA-256 `abaa3c0ca26663d120843ce6573bcc547e3c554f92f33142dd90545384b0d8ca`.
+La misura è indipendente dall'adozione del guard, ancora sospesa in REM-0074.
+Prima dell'integrazione occorre rimisurarla sulla base aggiornata.
+
+### Come ripetere la misura
+
+Usare gli oggetti Git del commit indicato. I percorsi nella colonna «riscontro»
+sono relativi a `reports/`. La riga è numerata da 1. Per ogni sorgente compare
+un riscontro, privilegiando i JSON, poi il primo file in ordine lessicografico
+e la prima riga. I percorsi sorgente relativi partono dalla directory del loop
+`.ocor-codex` nella home. L'impronta è quella dei byte locali il 12 dicembre
+2026. Solo un confronto con una copia autenticata dell'epoca può provarne
+l'identità storica. Nessuno script citato è stato eseguito per la misura.
+
+```bash
+base=018c04106c8b0094253072518ef7d9ed6a0d1126
+pattern='(/[h]ome/[[:alnum:]._-]+|~)/\.ocor-codex/[[:alnum:]_./-]+\.(py|sh)\b'
+git grep -noE "$pattern" "$base" -- 'reports/evidence/*.json' 'reports/assurance/*.json' 'reports/development/*.json'
+git grep -noE "$pattern" "$base" -- 'reports/evidence/*.log' 'reports/assurance/*.log' 'reports/evidence/*.trace' 'reports/assurance/*.trace'
+```
+
+Per ripetere il conteggio dei file usare `-lE` al posto di `-noE`. Il primo
+comando applica il pattern D04 della PR #599 anche a development. Per contare
+i riferimenti alla sola directory usare il pattern `\.ocor-codex/`.
+Per i temporanei cercare anche `/tmp/[[:alnum:]_./+-]+\.(py|sh)\b` nei JSON.
+Normalizzare solo il prefisso della home e della directory del loop. Separare
+i file del verifier, quindi deduplicare per percorso. Prima di calcolare
+`sha256sum` controllare che il file sia regolare e interno alla directory
+attesa. L'assenza del file lascia l'impronta non misurata.
+
+| Base | JSON con directory | JSON con script |
+| --- | ---: | ---: |
+| Audit F-10, `113f935cf6e04df460406a0b5dfea6949df6723a` | 351 | 79 |
+| Base di questa misura | 438 | 98 |
+
+Su 738 JSON, il secondo conteggio comprende 51 file di evidence su 518,
+44 di assurance su 212 e 3 di development su 8. Il pattern ampio della
+richiesta restituisce 105 file perché in sette casi supera lo spazio fra
+un argomento di output e il percorso di un test del repository. Il criterio
+per una citazione richiede che il percorso dello script sia un solo token.
+
+- I 156 percorsi distinti dei JSON comprendono due ambienti del verifier.
+  I restanti 154 hanno 140 impronte diverse.
+- In 252 log o tracce si trovano 193 percorsi distinti. Di questi, 31 sono
+  già nei JSON, 101 appartengono a `site-packages`, 7 sono copie di codice
+  o test nelle directory di corsie e mutanti (`/repo/ocor-runtime/`,
+  `/wt/reports/tests/`) e 3 sono fixture temporanee (`/bt-`, `/failpath/`).
+  I 51 ulteriori sorgenti sono inclusi nella tabella.
+- La misura complessiva comprende 205 percorsi e 188 impronte. Il nome
+  da solo non identifica una versione. Il raggruppamento per famiglia
+  serve a pianificare le prove. La destinazione di ciascuna variante
+  richiede il confronto del comportamento.
+- Applicando i predicati D05 della PR #599 ai file interi dei tre alberi
+  si osservano percorsi personali in 503 JSON e 425 log, e possibili
+  indirizzi in 7 JSON. Nessuna corrispondenza nelle 7 tracce. Sono misure
+  sui file storici. Il controllo sulle righe aggiunte resta distinto.
+
+### Matrice di accettazione per il trasferimento
+
+Gli strumenti di produzione o confronto dell'evidenza entrano in
+`scripts/evidence_tools/` in Python tipizzato. Per ogni variante collegare
+il record alla riga sorgente e al digest, documentare dati d'ingresso, esiti,
+codice di uscita ed eventuali effetti. Una variante condivisa richiede prove
+differenziali. Identificare a parte le operazioni del loop e le sole fixture.
+Le prove seguenti sono da eseguire dopo il RED.
+
+| Famiglia | Caso positivo e oracolo | Caso negativo e osservazione |
+| --- | --- | --- |
+| check, produce | Ricostruire ingressi, raw, conteggi e manifest dagli oggetti Git del commit e da JUnit | Alterare un solo digest, omettere un caso o duplicarlo e verificare il rifiuto previsto dal profilo |
+| ast | Confrontare lo stesso modulo ai due riferimenti, poi la copia di lavoro, controllando l'elenco delle differenze | Variare assert, raises, decorator e ordine separatamente. Distinguere le due modalità anche se il comando diagnostico esce 0 |
+| supply | Confrontare file selezionati e risultati ordinati su un albero pulito e al limite di dimensione | Una violazione sintetica deve produrre il finding atteso. Verificare anche la soglia e la directory di output |
+| spire | Su stack isolato controllare l'autorità attestata e il workload risultante | Zero, più agenti o dominio errato impediscono la registrazione. Conservare il limite di attesa della variante |
+| scan, inspect | Incrociare il risultato con un censimento indipendente di celle, ruoli e percorsi | Togliere una voce, disallineare un ruolo o un percorso e confrontare il rilievo |
+| run, ops | Separare la produzione di evidenza da orchestrazione, bootstrap e modifiche di stato | Un comando interrotto o un output incompleto non dà credito. Nessuna esecuzione automatica del testo trovato |
+| Registrazione | Dal commit del record risolvere percorso Git e SHA-256 dello strumento, verificare la redazione prima dell'hash del raw | Percorso esterno, file assente, hash difforme, home o indirizzo personale residuo devono essere rilevati |
+
+Esempio di confronto AST. La variante di REM-0051 confronta due ref Git,
+visita in ordine assert e raises e seleziona i decorator di parametrizzazione.
+Quella di REM-0059 confronta una ref con il file locale e ordina gli alberi
+di tutti i decorator. Aggiungere solo un decorator estraneo alla
+parametrizzazione distingue i due esiti. Analogamente fra i due script SPIRE
+cambia l'attesa dell'agente attestato. Le quattro famiglie nominate dal PO
+contano rispettivamente 21 percorsi e 21 digest per `check_evidence.py`,
+6 e 2 per `ast_compare.py`, 4 e 1 per `supply_chain.py`, 9 e 2 per
+`register_control_plane.py`, inclusi i riscontri nei log.
+
+Dall'integrazione, ogni nuovo record cita lo strumento con percorso nel
+repository e digest dei byte al commit. Sostituire la home con `~`, rimuovere
+gli indirizzi personali, conservare quelli noreply ammessi e registrare
+ogni sostituzione in `raw_output_redactions` senza riprodurre dati personali.
+I file di stato correnti si trattano nel primo state sync successivo.
+D04 e D05 seguono la progressione di FABLE52-ALIGNMENT-GUARD-ENFORCEMENT.
+Rollback della fase di inventario mediante abbandono del branch separato.
+Sigilli, gate e claim invariati. Nessun credito di requisito.
+
+## Sorgenti da ricondurre alle prove
+
+| Famiglia | Sorgente | SHA-256 osservato | Riscontro |
+| --- | --- | --- | --- |
+| ast | `dr-rem0038-consolidation/equivalence.py` | `42787c9e020f6bd9624433f47481128bae658cd7dcc48fcb41ce170074a9286c` | `development/EXECUTION_STATE.json:31938` |
+| ast | `rem-0051/tools/ast_compare.py` | `7be3019502b14c94d6d742403eec7cf7dcfca63a113afa1cb6dc9abaa2c33b5f` | `assurance/OCOR-DEV-REM-0052-RCCAD/OCOR-DEV-REM-0052.json:1504` |
+| ast | `rem-0053/ast_compare.py` | `1c49419d4204c0b898ae01d4b3d53860c984ba339704386225ba9fa5d89a53db` | `assurance/OCOR-DEV-REM-0053-RCCAD/OCOR-DEV-REM-0053.json:1695` |
+| ast | `rem-0054/ast_compare.py` | `1c49419d4204c0b898ae01d4b3d53860c984ba339704386225ba9fa5d89a53db` | `assurance/OCOR-DEV-REM-0054-RCCAD/OCOR-DEV-REM-0054.json:1415` |
+| ast | `rem-0054/iter3/ast_rename_compare.py` | `d6febcf2680d6cf0f59f819e3cda2515c1519a95f8feb5fed04c3e70f99823fd` | `assurance/OCOR-DEV-REM-0054-RCCAD/OCOR-DEV-REM-0054.json:1415` |
+| ast | `rem-0057/ast_compare.py` | `1c49419d4204c0b898ae01d4b3d53860c984ba339704386225ba9fa5d89a53db` | `assurance/OCOR-DEV-REM-0057-RCCAD/OCOR-DEV-REM-0057.json:1142` |
+| ast | `rem-0058/ast_compare.py` | `1c49419d4204c0b898ae01d4b3d53860c984ba339704386225ba9fa5d89a53db` | `assurance/OCOR-DEV-REM-0058-RCCAD/OCOR-DEV-REM-0058.json:1331` |
+| ast | `rem-0059/ast_compare.py` | `1c49419d4204c0b898ae01d4b3d53860c984ba339704386225ba9fa5d89a53db` | `assurance/OCOR-DEV-REM-0059-RCCAD/OCOR-DEV-REM-0059.json:1118` |
+| ast | `rem-0060/iter6/ast_detail.py` | `15ed76b8db5f71ce31adeaff5ae950945d9aa734f8c8c136aa769cb1d71d0bca` | `assurance/OCOR-DEV-REM-0060-RCCAD/OCOR-DEV-REM-0060.json:1039` |
+| ast | `rem-0063/cycle12/ast_compare_check_execution.py` | `182b0e6db9ce45d7ef263ce8077b0af80c1137fb2539aff3985ea065147d19ca` | `evidence/G2/OCOR-DEV-REM-0062.requalified-rem0063-cycle12.json:138` |
+| check | `ocor-dev-0050-repair1/check_evidence.py` | `9a92e9eaf279d234cb2131be6dd1887cc06ba22f33923ba31ef48120bd287bbe` | `evidence/G5/OCOR-DEV-0050.json:532` |
+| check | `ocor-dev-0051-repair1/check_evidence.py` | `42de96b82954381c3bbab1a66d4c7a025d5c991315c0c97ed34d77a759032322` | `evidence/G5/OCOR-DEV-0051.json:437` |
+| check | `ocor-dev-0052/check_evidence.py` | `a17bb6e3e8479060fbc78844b4c9488e67cfd8e43aafc3af24b3c4bc1ea829a7` | `evidence/G5/OCOR-DEV-0052.json:432` |
+| check | `ocor-dev-0053-repair2/check_evidence.py` | `de2be12ee6ec08bcfc4545bcb398cbe5e34138569639e7f6570b3b763aacbaf7` | `evidence/G5/OCOR-DEV-0053.json:474` |
+| check | `ocor-dev-0054/check_evidence.py` | `28d12e8a6c2c9da11fc9c70a0b4cf11fcccd0cea1e7529db072f5f31f54c56e0` | `evidence/G5/OCOR-DEV-0054.json:399` |
+| check | `ocor-dev-0055-r1/check_evidence.py` | `fd955fc45af021d6026b15757391f290412ae73fb18810f2044005e4e25d9617` | `evidence/G5/OCOR-DEV-0055.json:400` |
+| check | `ocor-dev-0056/repair1-campaign-v2/check_evidence.py` | `72991c7a29c60708ab7c4d6542ad7002f6ce1d05f3adcedd5e7a494a0f934dd9` | `evidence/G5/OCOR-DEV-0056.json:774` |
+| check | `ocor-dev-0057/campaign/check_evidence.py` | `b11f05e39d0d9b0c19e513aa5167a85205b6b724b65798a35b23a7d87b07b63d` | `evidence/G5/OCOR-DEV-0057.json:744` |
+| check | `ocor-dev-0058/repair1/check_evidence.py` | `0c24c988b1bcdb0462a859c0adbeaede22fcb6e09535eab948878c0a790beef9` | `development/EXECUTION_STATE.json:83478` |
+| check | `ocor-dev-0058/repair2/check_evidence.py` | `534fb02bd89d1d7630df8218b9ff33a57472e0e3c0ce49e4a0999eeb29d822d4` | `evidence/G5/OCOR-DEV-0058.json:728` |
+| check | `ocor-dev-0059-claude/q/check_evidence.py` | `e3f771d68edeb8b9c27192ff4349b3b16e470d5b31fc89391eead0bf9f9b3705` | `evidence/G5/OCOR-DEV-0059.log:67` |
+| check | `ocor-dev-0059/repair1/check_evidence.py` | `f2322e210f2ea250477161c7aed17d14b573ab6f7e4ff5dbda3404558a6ac076` | `evidence/G5/OCOR-DEV-0059.json:700` |
+| check | `rem-0019-r1m/check_evidence.py` | `2f2c5fbff9be98424d0f61defdf1cb812fb2b0b1663a73af8f0ae8b33ddb0d3f` | `development/EXECUTION_STATE.json:29193` |
+| check | `rem-0019/check_evidence.py` | `9058cd149123dc4bb20b6a21b9d8b3edfd6a3ba11dd0194e87d0c613337c6cee` | `assurance/OCOR-DEV-REM-0019-RCCAD/OCOR-DEV-REM-0019.json:2863` |
+| check | `rem-0020/check_evidence.py` | `5b7cd9a74f376733b467f1f151ad72dcab04e6203793b4c3ebb1a39b213e253f` | `assurance/OCOR-DEV-REM-0020-RCCAD/OCOR-DEV-REM-0020.json:580` |
+| check | `rem-0021/check_evidence.py` | `4e9d3eee48e2457b3dbf0bb1170f60574f8209516826d0d2aba33138c930e7e7` | `assurance/OCOR-DEV-REM-0021-RCCAD/OCOR-DEV-REM-0021.json:524` |
+| check | `rem-0024-impl/check_evidence.py` | `e2db035d8598aa11988b7309a1b03f35bd85e95ba2362a0d76428746a3e152c2` | `assurance/OCOR-DEV-REM-0024-RCCAD/OCOR-DEV-REM-0024.json:510` |
+| check | `rem-0025/check_evidence.py` | `306c377ed611124e0f05b2b0ea87e473346c5a02374abe2535007488d519f5ca` | `assurance/OCOR-DEV-REM-0025-RCCAD/OCOR-DEV-REM-0025.json:503` |
+| check | `rem-0026/check_evidence.py` | `8589276d65e76e79ec14bc4651b360aa1dac8096e0c2da2d09c034507ee45417` | `assurance/OCOR-DEV-REM-0026-RCCAD/OCOR-DEV-REM-0026.json:513` |
+| check | `rem-0027-r1/check_evidence.py` | `ae9ce117a66367f0ab52124433c84d7953b1da479654c401b045538be804f15c` | `development/EXECUTION_STATE.json:98917` |
+| check | `rem-0027/check_evidence.py` | `990527f98e11ba1eafef417fa47e5cdd0fb3339288a64eeaddc41ec60187f7c8` | `development/EXECUTION_STATE.json:98859` |
+| inspect | `fuseki-identity-20261008/finish_qualification.py` | `88c09f18fb857843d49de4de60308cf5851a255558e3e282b92dceafe172fba2` | `assurance/FUSEKI-LOCAL-IDENTITY-20261008/qualification.log:1234` |
+| inspect | `infoa-audit-20261012/probe.py` | `c14b939e09193667d2a8ea7c0e724df243c55d526f2042d5113bd5a3f3b3ceab` | `development/EXECUTION_STATE.json:98438` |
+| inspect | `infoc-audit-20261012/probe_c5.py` | `d8a619866382d41f93542607aa898331558758f808ed8bcd6f463475c1461dce` | `development/EXECUTION_STATE.json:98600` |
+| inspect | `infoc-audit-20261012/probe_c8.py` | `fa02e6ff0109367130427d6a99efef907b25f33dd5665959913242516029bf75` | `development/EXECUTION_STATE.json:98773` |
+| inspect | `ocor-dev-0051-repair1/campaign/mutation_probe.py` | `76805faa60ffc7b1fba70528994822b41fd7cc79f1bca717747ba760dd425fce` | `evidence/G5/OCOR-DEV-0051.json:146` |
+| inspect | `ocor-dev-0052/mutation_probe.py` | `a64f0fb50c776f6043c36e655766db5049ca323dd94874d42380d314b769718f` | `evidence/G5/OCOR-DEV-0052.json:74` |
+| inspect | `ocor-dev-0053-repair2/mutation_probe.py` | `19eed033499af33e8354ba99e09b2ded83b55825bc7efbb6a023ae44fe6e48e0` | `evidence/G5/OCOR-DEV-0053.json:140` |
+| inspect | `ocor-dev-0054/mutation_probe.py` | `5c07c5bb62fe1b82c662baf835c5c9d15efa1e3e22124bf7b536cd9f608ff3a2` | `evidence/G5/OCOR-DEV-0054.json:74` |
+| inspect | `ocor-dev-0055-r1/mutation_probe.py` | `1942358be09cfb4c9689687646b405ddf4d062803bea0aa2fb8c5a05933aad7b` | `evidence/G5/OCOR-DEV-0055.json:74` |
+| inspect | `ocor-dev-0056/repair1/mutation_probe.py` | `6adc91b060d2b1f69ab1fa8c7222fe6aeccd62757b21486cbe8a9c9b01d1e67e` | `evidence/G5/OCOR-DEV-0056.log:69` |
+| inspect | `ocor-dev-0058/repair2/mutation_probe.py` | `a1ca988489126e7cf47e832d2f8c0ac695d7f14bcd77d59bbe8ede977cd2d1b9` | `evidence/G5/OCOR-DEV-0058.json:137` |
+| inspect | `ocor-dev-0059/repair1/mutation_probe.py` | `0de9938219feaf430e14f5d0f3409e62804206462a95a3b8bfaaa0de21035fee` | `evidence/G5/OCOR-DEV-0059.json:138` |
+| inspect | `ocor-dev-rem-0069/pregate-80a2c854/record_exit_read.py` | `a75a106f44eec739a18ce9aa8b880b6c495d8dfea1ad1fda875c8d8bb668b7e9` | `assurance/OCOR-DEV-REM-0069-RCCAD/OCOR-DEV-REM-0069.json:607` |
+| inspect | `ocor-dev-rem-0069/pregate-eaae5f0/record_exit_read.py` | `8824cd1e0b5c159d736b4e03a26e49c13eed3a0c4caf13d36e626185e2b84fa5` | `assurance/OCOR-DEV-REM-0069-RCCAD/OCOR-DEV-REM-0069.json:1792` |
+| inspect | `rem-0019-marker/red_oracle.py` | `dcd6da6c93174dca1ebfa637dff9d2fdb5afd663c2b254105b8d5d98e345a0f1` | `assurance/OCOR-DEV-REM-0019-RCCAD/OCOR-DEV-REM-0019.r1-marker.log:597` |
+| inspect | `rem-0019-r1/inject500.py` | `dcee7743cca046e1f94edc0bac203757bf501657a78ab980048737dfe7519841` | `assurance/OCOR-DEV-REM-0019-RCCAD/OCOR-DEV-REM-0019.r1-marker.log:600` |
+| inspect | `rem-0019-r1/modules.py` | `033ee2b6b02632edbaf9e1c71c75b7b676bf16ca56e506a273b9e96f8d30197d` | `assurance/OCOR-DEV-REM-0019-RCCAD/OCOR-DEV-REM-0019.r1-marker.log:597` |
+| inspect | `rem-0019-r1m/require_full.py` | `3b56d3afa1232a5ae1c8c6de0d8142415ee03ffc957eabb3803f3381b4ec4926` | `development/EXECUTION_STATE.json:29337` |
+| inspect | `rem-0049-r1/backend_down.sh` | `3eb62739da9a15b3ddc9beaedf50189017383e9e1b35ed8edfdf8798c3ee5258` | `development/EXECUTION_STATE.json:111570` |
+| inspect | `rem-0056/iter2/memsample.sh` | `3ce411df9bd9984be5a759ae8e2676a019de28ef10001bfdff60feb807f994a3` | `assurance/OCOR-DEV-REM-0056-RCCAD/OCOR-DEV-REM-0056.log:127` |
+| inspect | `rem-0056/iter2/ratelimit.py` | `873678663953c9c25c359e37641466a01e8c064441a843bf04221cd91c3cee85` | `assurance/OCOR-DEV-REM-0056-RCCAD/OCOR-DEV-REM-0056.log:128` |
+| inspect | `rem-0068-ciclo1/proto/final_typed.py` | `08cafc6be06bec16b611a4fee0e7f46331fad5c73e7b072149a514a7ababb1ee` | `development/EXECUTION_STATE.json:4577` |
+| inspect | `rem-0068-ciclo1/proto/variant_convention.py` | `5336309e4c39d007c8fa3e723c2bf01fde6834b94b64f541deb451da46624794` | `development/EXECUTION_STATE.json:4577` |
+| inspect | `rem-0068-ciclo1/proto/variant_union.py` | `fe3ab43adc12396bdc9c4c18bf880aff435dec96caf0e05d61d10f5e3c48f24b` | `development/EXECUTION_STATE.json:4577` |
+| inspect | `rem0017-offline-diagnosis-20261012/analyze_core.py` | `37b32902aaabfcd24ab4d474cc52c9e6f4d3c67e95da5d2aa273282530d67a80` | `development/EXECUTION_STATE.json:92646` |
+| inspect | `rem0017-pin-rebalance-20261015/check_workflow.py` | `d4e939ac32e43dd22ce77729d527d0b87f65635bb9e5c39a21a3865003cc2f66` | `assurance/OCOR-DEV-REM-0017-RCCAD/pin-rebalance-20261015.log:786` |
+| inspect | `rem0017-realign-20261009/phase2.py` | `d6e1c84899bc5d5aec38872d6c1bd7fa9f31327cbb554af03e441354cb3e1d29` | `assurance/OCOR-DEV-REM-0017-RCCAD/repair-1-realign.log:7310` |
+| inspect | `rem0019-assembly-20261014/check.py` | `5767440f0cfb4ae96280419dd69d494e0bff16e1bf8f87c071fa2e14f962ec51` | `assurance/OCOR-DEV-REM-0019-RCCAD/OCOR-DEV-REM-0019.r1-marker.json:6500` |
+| inspect | `rem0019-assembly-20261014/check_clean_clone.py` | `cf6327f7178380d826b0146cc9222c76932fe4a4979053681cff0634e4fd3cf5` | `assurance/OCOR-DEV-REM-0019-RCCAD/OCOR-DEV-REM-0019.r1-marker.json:4455` |
+| inspect | `rem0019-codex-20261012/test_watchdog_removal.py` | `1c00e26a4c39c99cca3a03a36164b0ccc9fce70c6dd1180b84dd5ac36b38c0eb` | `development/EXECUTION_STATE.json:92776` |
+| inspect | `rem0019-kind-fix-20261013/test_fixture_cleanup.py` | `e6b0bf5c224c3c3aad8aa299db6d04d04b81f5c28d6a397702a35a416e1640cb` | `assurance/OCOR-DEV-REM-0019-RCCAD/OCOR-DEV-REM-0019.r1-marker.log:551` |
+| inspect | `rem0019-resume-20261012-attempt5/modules.py` | `db2b698aa012d4228dcceb62b3f2316b8a5c6b31be7642b01eb1403c327371b1` | `development/EXECUTION_STATE.json:28984` |
+| inspect | `repair0049c7/resume-20261007T1128/check_local_fuseki_identity.py` | `8e7181f15726636732a96a14933a6f20cb3d092f74a4e8a8027493fc14ae56df` | `development/EXECUTION_STATE.json:26688` |
+| inspect | `repair0049c8/red_probe.py` | `fe9353cdfc0ebbb5fd89a3a42c92fcabe9fc0ad0880dab7eff5b6b569b6c5d82` | `evidence/G4/OCOR-DEV-0049.json:1238` |
+| inspect | `repair7/check_candidate.py` | `31b1e037d7884d34439af07c9375cecb8a2bbc9d8f15594a8962a0d3495fef47` | `evidence/G4/OCOR-DEV-0048.json:2385` |
+| inspect | `rvw03-audit-20261012/probe.py` | `350797f5344adf50a23f61c93dc7cace9374a8c66283f9e6797c2571c15593ec` | `assurance/OCOR-DEV-REM-0024-RCCAD/OCOR-DEV-REM-0024.json:611` |
+| ops | `guardia.sh` | `cc950fed1a2b36b35fc1a00a5753ee10927f62943d62c1c272cb06e739bced4b` | `assurance/OCOR-DEV-REM-0037-RCCAD/preimplementation_measurement.json:88` |
+| ops | `integrate-rem0056-20261108/apply_register_patch.py` | `a5221d6a910a8503725b1a611f1dd227421150cba6ca96c14f1c0f1a5b739d11` | `development/EXECUTION_STATE.json:116310` |
+| ops | `rem-0019-r1m/build_request.py` | `78b6ba16c4ca9f99aa3916184c3fb8db18e4dd576ccfb11607010ec5c543850e` | `development/EXECUTION_STATE.json:29189` |
+| ops | `rem-0019-r1m/cleanup_full_owned_volumes.py` | `b16dccbffb1a50bd0f214b3715d289e243743012530ed5235c295558b7da6d1c` | `development/EXECUTION_STATE.json:29197` |
+| ops | `rem-0019-r1m/state_sync_hygiene.py` | `7c5070e2af6efefed40b0771eec821b655b430ca0190251d3729b5f04b71f5aa` | `development/EXECUTION_STATE.json:29349` |
+| ops | `rem-0068-ciclo1/options/apply_option1_tests.py` | `e64036bc4605b30bb698670ed845d27c958a103c29f00b53e441f126ad248fc4` | `development/EXECUTION_STATE.json:4577` |
+| ops | `ss-ncp-plan-20261030/apply_patch.py` | `b310c56780c13bf410b72510b9549e8a7fcdd043549aadccea475c9bb6f72675` | `development/EXECUTION_STATE.json:32177` |
+| produce | `ocor-dev-0061/build_evidence.py` | `2c67899efb3b8c1ff86b3cc2bc0007f3db89a065ae36efa7538c7c422700bacc` | `evidence/G6/OCOR-DEV-0061.json:672` |
+| produce | `rem-0019-r1m/build_evidence.py` | `f28c0a7f66ce9cccff6eec3af1f711b928c8a929689f4e40e0e60ea5ba2583dd` | `development/EXECUTION_STATE.json:29185` |
+| produce | `rem-0019-r1m/complete_qualification.py` | `2c5aafdbe97ffa99b2de7dd3afa1699107bc7752e409870616762f410d63a011` | `development/EXECUTION_STATE.json:29201` |
+| produce | `rem-0019-r1m/qualification_reports.py` | `7a70f0e354b821e32cc30d77bb78c417a36fefdb61cb60b3d70ddbd757263f61` | `development/EXECUTION_STATE.json:29333` |
+| produce | `rem-0049-tools/build_evidence.py` | `01f646046f909ec1d44107cc30e281356b5feb9649427f8178e563542aea2654` | `development/EXECUTION_STATE.json:111560` |
+| produce | `rem-0051-r1-tools/build_evidence.py` | `0fedf2836c228db987eb3a90a1c6dca2653f97706819802fa1cd0c5cc8a1c82f` | `development/EXECUTION_STATE.json:112630` |
+| produce | `rem-0051-r2-tools/build_evidence.py` | `8a0d7e684a76600c6157a15126ea3549d4761fbf7ce8e1dc2b728168fb07b782` | `development/EXECUTION_STATE.json:112734` |
+| produce | `rem-0051-tools/build_evidence.py` | `f7f3750de95a2bd5fd944bb5bf9b07565c19dcc6204cef217a941aef6d5a447a` | `development/EXECUTION_STATE.json:112200` |
+| produce | `rem-0052-tools/build_evidence.py` | `6b9385384dc284099fa7a72d15e1f6b5de18bccce17b20e3655ecc74a247d04d` | `development/EXECUTION_STATE.json:113100` |
+| produce | `rem-0053-tools/build_evidence.py` | `1542cea52cbb948c49b978b742d27e15689573b73add93ec115c688acabdf7d9` | `development/EXECUTION_STATE.json:113860` |
+| produce | `rem-0054-tools/build_evidence.py` | `a81b92ef2b502d1f63e2585d90de52d5c5d108079fda089a874b519d423edfc4` | `development/EXECUTION_STATE.json:114547` |
+| produce | `rem-0054-tools/build_evidence_cycle1.py` | `5022d4ba50e42bebc9a420cef3811dd39c51b5403dce47830c93d32ad5423a6c` | `development/EXECUTION_STATE.json:114664` |
+| produce | `rem-0068-ciclo2/record_cycle2.py` | `b0a71d3e95b2d5bef0d3513b6e97df8f35679a00c8874ddda7c4b2bf2bd85657` | `development/EXECUTION_STATE.json:23808` |
+| produce | `rem-0071/cycle0-disposition/seal.py` | `5f58e547971b91605dc34c01567aefa1c49853f0b3a20864dc3656e5697292ce` | `assurance/OCOR-DEV-REM-0071-RCCAD/OCOR-DEV-REM-0071.json:1608` |
+| run | `fuseki-identity-20261008/full_main.py` | `bdfd2e7a811f6e889cba75ce8623c663e63e9e24ac8604c0d5f1d4d8b394598b` | `assurance/FUSEKI-LOCAL-IDENTITY-20261008/candidate.json:170` |
+| run | `fuseki-identity-20261008/qualify.py` | `b25e3580e6db4ddfa626e95aba782ea781ae00c18b9bec88a8eea34000ae7e73` | `assurance/FUSEKI-LOCAL-IDENTITY-20261008/qualification.log:1095` |
+| run | `rem-0019-r1m/full_after_isolated.py` | `11632ab4293913b6d40431d438ba59bc1c3a022cb0496ba992747058e7eaad25` | `development/EXECUTION_STATE.json:29257` |
+| run | `rem-0019-r1m/full_resource_audit.py` | `670d152d7769bcadf8e936e744d4d6118aa9b09a18082803a2cd211f4e8c89b1` | `development/EXECUTION_STATE.json:29261` |
+| run | `rem-0019-r1m/gates.py` | `33f3998e331065eb8f93217eed7ed7bfc5adea7b06d831dd17cfcf9433bd29a5` | `development/EXECUTION_STATE.json:29277` |
+| run | `rem-0019-r1m/hygiene_state_gates.py` | `b5fb3ea8f00a17c15e7d526947aa307e24bfed82ce13075fc19e11c6aacdbc2e` | `development/EXECUTION_STATE.json:29289` |
+| run | `rem-0019-r1m/hygiene_watch_state_ci.py` | `ee7e624ba798a2727ba91bf9d97cd102983a7d39b14b9db07658e94aa9c90222` | `development/EXECUTION_STATE.json:29293` |
+| run | `rem-0019-r1m/prepare.py` | `d3df4f23d43fd8bc1d36a63e7fe98aaac99696eec140fec152c8dc7065a1732c` | `development/EXECUTION_STATE.json:29309` |
+| run | `rem-0019-r1m/run_nodes.py` | `9487bc76b3406a91178f5e8bbc724187818ce2c3ab77254818a985cc01828b58` | `development/EXECUTION_STATE.json:29345` |
+| run | `rem-0047/pregate_unit_iter7.py` | `79b4cdc0dfe9f11e7b7f7dbff83b03e5b2b88f19c99b350c67c91b7ef342b184` | `development/EXECUTION_STATE.json:110652` |
+| run | `rem-0048/pregate.py` | `08056f1933df77d8d60b25814b5d71e7ae59c45031ec2e34f560ed6ae16b7249` | `development/EXECUTION_STATE.json:110849` |
+| run | `rem-0049-r1/redgreen.sh` | `047433fbe260543519f0f7692892222e8f3ea145684d8163cb0dd75dd9ed029e` | `development/EXECUTION_STATE.json:111448` |
+| run | `rem-0049-r1/redgreen_p12.sh` | `06a1fc6f0bb85c8bea1a7b67a86d32e21da94f99d76b79a68a372137f31386fe` | `development/EXECUTION_STATE.json:111447` |
+| run | `rem-0049/pregate.py` | `881c5b7c7a2bdb488b066496cfb2e533ce1faa8ba0969d213963356dcbc193c0` | `development/EXECUTION_STATE.json:111326` |
+| run | `rem-0049/pregate_candidate.py` | `1cf3f726b7ac97d191986ce22f5c660a6759eb4407334af067faa3e7e914f946` | `development/EXECUTION_STATE.json:111332` |
+| run | `rem-0050/pregate.py` | `245a1aa06edd1e1398ddcf196a858b7ed5ee1d37387ae2c7ca6d69ef5a54ad31` | `development/EXECUTION_STATE.json:111828` |
+| run | `rem-0050/redgreen.sh` | `01f853bcefa93aa788d99b9a750c96d051316c0966b085025626e81bffc2345c` | `assurance/OCOR-DEV-REM-0050-RCCAD/OCOR-DEV-REM-0050.log:118` |
+| run | `rem-0051-r1/pregate.py` | `a95315f373b62d0e64995356566eddfe8af47c6b8b0761c2847c7abab99f0aac` | `development/EXECUTION_STATE.json:112674` |
+| run | `rem-0051-r1/redgreen.sh` | `98538e009c3290b12e9972271058d7b5a2b4ad3f7220f2d3343089d2e499e983` | `assurance/OCOR-DEV-REM-0051-RCCAD/repair-1.log:127` |
+| run | `rem-0051-r2-q/qualify_run.py` | `4161efd0d852212fefb30f1b71e44379ef13a1b06d6d714dd893eb5f43a8000e` | `assurance/OCOR-DEV-REM-0051-RCCAD/repair-1.log:52` |
+| run | `rem-0051-r2-q/run.sh` | `68df6449e6d29625e0455d4392ddc709b0965469cd44706b8be94fca86af4dca` | `assurance/OCOR-DEV-REM-0051-RCCAD/repair-1.log:51` |
+| run | `rem-0051-r2/pregate.py` | `4e33d8dcb831334358db134eb2191f5b7473656eeaeb6ffff3db9886ce0aa9b9` | `assurance/OCOR-DEV-REM-0051-RCCAD/repair-1.log:126` |
+| run | `rem-0051-r2/redgreen.sh` | `6a3def0490e852ab7bc285e81863149852d666a4eedf04cb64731bc483731049` | `assurance/OCOR-DEV-REM-0051-RCCAD/repair-1.log:129` |
+| run | `rem-0051/pregate.py` | `663b3f8412b2363cba785ed29fbc17387fc45f6de4d2d94f9182af7a24221611` | `development/EXECUTION_STATE.json:112538` |
+| run | `rem-0051/redgreen.sh` | `093e285bef991fd90886a958701e42ee67202ed1c10cf5361083d5f9cb4a5572` | `assurance/OCOR-DEV-REM-0051-RCCAD/OCOR-DEV-REM-0051.log:130` |
+| run | `rem-0051/redgreen_root.sh` | `6e7bb2a4f6004d5f3b4d3996f2da22f06a4835c400baf6bd8e0f9919e8c90e9c` | `assurance/OCOR-DEV-REM-0051-RCCAD/OCOR-DEV-REM-0051.log:145` |
+| run | `rem-0052-q/qualify_run.py` | `89e394e6b21397180090540952aed8b27b31033ed3b02061d26244736f15d01d` | `assurance/OCOR-DEV-REM-0052-RCCAD/OCOR-DEV-REM-0052.log:75` |
+| run | `rem-0052-q/rerun_c.sh` | `fbd2e6bb95d3a2ef8dcd863ac442bb4b425b432800645a66167090bd68f3e157` | `assurance/OCOR-DEV-REM-0052-RCCAD/OCOR-DEV-REM-0052.log:76` |
+| run | `rem-0052-q/run.sh` | `1a5903b01121bca964745138d6491317e892ea4194228e879aff499f5c9f8bc4` | `assurance/OCOR-DEV-REM-0052-RCCAD/OCOR-DEV-REM-0052.log:74` |
+| run | `rem-0052/iter8/pregate_unit.py` | `e80f2ed0aacc177cd6efd9caf7d0e03d9743069f3a41e725919e8d0dd473fa0d` | `development/EXECUTION_STATE.json:113386` |
+| run | `rem-0052/iter9/pregate_cand.py` | `8125c97c4f22acb70a06bf65ffebb5a19d53101089897b6ca63a7bafc1a1dd59` | `development/EXECUTION_STATE.json:113393` |
+| run | `rem-0052/redgreen.sh` | `8b5bd3cbb4bbf573a2bbea4c5478882a4d75340c79d2c4d5303bf489c7306bb9` | `assurance/OCOR-DEV-REM-0052-RCCAD/OCOR-DEV-REM-0052.json:3881` |
+| run | `rem-0052/redgreen_root.sh` | `fcf0c7193f968903685fd73440aba8c96b2ba7c5ea070990369ac2f932f76106` | `assurance/OCOR-DEV-REM-0052-RCCAD/OCOR-DEV-REM-0052.log:154` |
+| run | `rem-0053-q/qualify_run.py` | `c131232e1c7c26d6d72b9be928215b7f01280ffc4f0ff0aaff3db2f16d06f7d1` | `assurance/OCOR-DEV-REM-0053-RCCAD/OCOR-DEV-REM-0053.log:73` |
+| run | `rem-0053-q/run.sh` | `520cfa455c68eb0672626c5fe494d4bffb6dd2bee033beaa08105fb6197728c1` | `assurance/OCOR-DEV-REM-0053-RCCAD/OCOR-DEV-REM-0053.log:72` |
+| run | `rem-0053/iter10/pregate_cand.py` | `a9e2fc590f2d01bfc2640e2f7ffad6cc7f4b0ad9fea4927b7e3476c0ce8befca` | `development/EXECUTION_STATE.json:114050` |
+| run | `rem-0053/redgreen.sh` | `4ddb07588bed24ca297d03491fbe2e1c9bed17a241d6c96ab85986cae8c6aae8` | `assurance/OCOR-DEV-REM-0053-RCCAD/OCOR-DEV-REM-0053.json:4684` |
+| run | `rem-0054-q/qualify_run.py` | `44782316eaecd60d58561a2dc2a9361df3e3ad231eb25be87de7a38ce02d0121` | `assurance/OCOR-DEV-REM-0054-RCCAD/OCOR-DEV-REM-0054.log:62` |
+| run | `rem-0054-q/run_cycle1.sh` | `842eb24feb8e9a040212f965b677f2559b1e08d482490e2a6cd1dc5174e4dab1` | `assurance/OCOR-DEV-REM-0054-RCCAD/OCOR-DEV-REM-0054.log:63` |
+| run | `rem-0054-q/run_serial.sh` | `7a3a6d0e8512122c181d144a5980096ff7325ddeecb77d7df46216d11bbf53f4` | `development/EXECUTION_STATE.json:114549` |
+| run | `rem-0054/iter10/pregate_cand.py` | `c0680287f2b78ffb35413b9037bfd4013b15a62c6ecf047aaf17e58be637e68d` | `development/EXECUTION_STATE.json:115021` |
+| run | `rem-0054/iter8/pregate_cand.py` | `bc8c9312df8fc061e76c759f58d3af8f7630c6b523384c10cbd8dcf83563c6a0` | `development/EXECUTION_STATE.json:114922` |
+| run | `rem-0054/iter9/pregate_unit.py` | `b864b09aa2bf8174216a4090fa9f207542ae7ba1b2582549696130d631c4a62a` | `development/EXECUTION_STATE.json:115015` |
+| run | `rem-0054/redgreen.sh` | `ae6e219f4342d24202bfad5a66c4ee36fb0f7aea2b7c9c32ba1360a5d38b36bb` | `assurance/OCOR-DEV-REM-0054-RCCAD/OCOR-DEV-REM-0054.json:4379` |
+| run | `rem-0054/redgreen_ci.sh` | `4ed4da4d09618041e508f990f0d56101cf368f0d5a3a2c49e4c5e46befe811ce` | `assurance/OCOR-DEV-REM-0054-RCCAD/OCOR-DEV-REM-0054.log:124` |
+| run | `rem-0055-q/qualify_run.py` | `83319b0d6efaab4a0fca8b9565b724695909aa78df07575241626f3c5046be11` | `assurance/OCOR-DEV-REM-0055-RCCAD/OCOR-DEV-REM-0055.log:68` |
+| run | `rem-0055-q/run.sh` | `992d0c52f97198dedbb1af5f62b63743f568a8ed862abad8dc3fbc8985a5d866` | `assurance/OCOR-DEV-REM-0055-RCCAD/OCOR-DEV-REM-0055.log:67` |
+| run | `rem-0055/iter2/pregate_unit.py` | `0a0cd1904bfb4fd3f126b0bfbdc09e5c5cb12a8212895ff5e49e940c86adf7a1` | `assurance/OCOR-DEV-REM-0055-RCCAD/OCOR-DEV-REM-0055.log:118` |
+| run | `rem-0055/iter2/rg.sh` | `d40f14723a899fd28b59eb85d49ba7be0082a7dfcdc4431aca3123b862b3908c` | `assurance/OCOR-DEV-REM-0055-RCCAD/OCOR-DEV-REM-0055.log:123` |
+| run | `rem-0055/redgreen_ci.sh` | `23146efd02c2e8cb26ebb7351d8ec25a7cfb62f7de7ac1456a0e18a6bf79a8c8` | `assurance/OCOR-DEV-REM-0055-RCCAD/OCOR-DEV-REM-0055.log:119` |
+| run | `rem-0056-q/qualify_run.py` | `a9aa83fcb410ce92c526fc83c39260ef80d08a558af99d39378fe4bab49a21be` | `assurance/OCOR-DEV-REM-0056-RCCAD/OCOR-DEV-REM-0056.log:126` |
+| run | `rem-0056-q/run.sh` | `10a3964ea70047d80272c27d5c233928a4e893413f0bc936f989cc927d4297e3` | `assurance/OCOR-DEV-REM-0056-RCCAD/OCOR-DEV-REM-0056.log:125` |
+| run | `rem-0056/iter2/pregate_unit.py` | `7dc7f720f6bbc964c77a2af7b28ed8293b9a4b44df9398978b743fa8f3a86b9c` | `assurance/OCOR-DEV-REM-0056-RCCAD/OCOR-DEV-REM-0056.log:179` |
+| run | `rem-0056/rg.sh` | `822e0f125e4c78c54256e951adf2ed81268503e7c5ae2c3a80db7986632d0227` | `assurance/OCOR-DEV-REM-0056-RCCAD/OCOR-DEV-REM-0056.log:180` |
+| run | `rem-0057-q/qualify_run.py` | `6c13dfcd0869a7d6bdb605dc9cb750ed9132f33951a4fde35ed218c3d5016354` | `assurance/OCOR-DEV-REM-0057-RCCAD/OCOR-DEV-REM-0057.log:67` |
+| run | `rem-0057-q/run.sh` | `98a6823b9f51b34a10e404c0e0aa775cef0426ea15720fcfde239b0a671ca763` | `assurance/OCOR-DEV-REM-0057-RCCAD/OCOR-DEV-REM-0057.log:68` |
+| run | `rem-0057/redgreen.sh` | `d96563df214d186e23eb552005649114d9f65cad6cfcb4853bfe70dee60ddd44` | `assurance/OCOR-DEV-REM-0057-RCCAD/OCOR-DEV-REM-0057.json:3522` |
+| run | `rem-0058-q/qualify_run.py` | `6e1cbcce9f2051ee3fa047111eafb61714541e387b09804dff71aa0d020494e2` | `assurance/OCOR-DEV-REM-0058-RCCAD/OCOR-DEV-REM-0058.log:67` |
+| run | `rem-0058-q/run.sh` | `e289f04ff1bbbc85642ef9c0f802ebc739dbf40c067f28cc81f5538a86cede76` | `assurance/OCOR-DEV-REM-0058-RCCAD/OCOR-DEV-REM-0058.log:68` |
+| run | `rem-0058/redgreen.sh` | `07620690143b877ad4ee0d229d13c900525d95b3d101b09438e03c54e3d1ed75` | `assurance/OCOR-DEV-REM-0058-RCCAD/OCOR-DEV-REM-0058.json:3899` |
+| run | `rem-0058/redgreen_ci.sh` | `0cc597eeb49be40dd3f61ad503cb87eac7faa050454a4d7f4884acea750983f7` | `assurance/OCOR-DEV-REM-0058-RCCAD/OCOR-DEV-REM-0058.log:143` |
+| run | `rem-0059-q/qualify_run.py` | `a6b1e1ef4b111a28a656f9ef1c35ac0e40051f0f5a78f2ebc04cb0d826b785f8` | `assurance/OCOR-DEV-REM-0059-RCCAD/OCOR-DEV-REM-0059.log:67` |
+| run | `rem-0059-q/run.sh` | `9e660c6e740129f9e9e83392a16297eae1c08b96ae4de6e507a2f6f185b439aa` | `assurance/OCOR-DEV-REM-0059-RCCAD/OCOR-DEV-REM-0059.log:68` |
+| run | `rem-0059/redgreen.sh` | `c71090d9ea13e8e6bd686874347b9a211258e82ebaf3cf9e54ec473d38f26198` | `assurance/OCOR-DEV-REM-0059-RCCAD/OCOR-DEV-REM-0059.json:4869` |
+| run | `rem-0060/redgreen.sh` | `dca18a2866001050b20ea6b5fc0cc2e675aa9c4942f909e4f747c6ce1a3800dc` | `assurance/OCOR-DEV-REM-0060-RCCAD/OCOR-DEV-REM-0060.json:4594` |
+| run | `rem-0063/pregate.py` | `36dad89fe9686405dc00204712673e52e700ce2dd8f431bc415ea32405220088` | `assurance/OCOR-DEV-REM-0063-RCCAD/OCOR-DEV-REM-0063.json:6579` |
+| run | `rem0017-archive-resume/campaigns.py` | `a5c363e7326430ed3e12e97c21fd340ad1cbff26b807677ea1e0f11f21e85af2` | `assurance/OCOR-DEV-REM-0017-RCCAD/repair-1-archive.log:18` |
+| run | `rem0017-archive-resume/fresh-runtime-retry/campaigns.py` | `1517ddbc6edf8fbf155633adbb8b40d8b7c0db52ad0594a579ffb45332a5c44d` | `assurance/OCOR-DEV-REM-0017-RCCAD/repair-1-archive.log:16458` |
+| run | `rem0017-archive-resume/initialization-qualified/campaigns.py` | `a5c363e7326430ed3e12e97c21fd340ad1cbff26b807677ea1e0f11f21e85af2` | `assurance/OCOR-DEV-REM-0017-RCCAD/repair-1-archive.log:25528` |
+| run | `rem0017-shard-20261009/local_parts.py` | `f9c76468d9677a88e84333e9fea2f4dcde31495d8e38d11fa5aa9cc5324215bf` | `assurance/OCOR-DEV-REM-0017-RCCAD/repair-1-parallel.log:18311` |
+| run | `rem0019-resume-20261012-attempt4/watchdog_safe.py` | `745d4092d633e6d929d2d1fd3c38c70814db2aa5ba0faa6c8a9003b82a7ca721` | `development/EXECUTION_STATE.json:92796` |
+| run | `rem0019-resume-20261012-attempt5/campaign.py` | `f80aaab421e8b888c7a5a75573e6356e37e8e0ff3974568214fe4fdaa59e3a9c` | `development/EXECUTION_STATE.json:28981` |
+| run | `rem0019-resume-20261012-attempt5/driver.py` | `57a09ab2b0b632720691c2c9533ccdefe774a18869744378cfe24335b9401e90` | `development/EXECUTION_STATE.json:28982` |
+| run | `rem0019-resume-20261012-attempt5/prepare.py` | `2dda0baa6e9a00e6e9c4eb4d13794481de705637381f448c0e020aa95210577c` | `development/EXECUTION_STATE.json:28990` |
+| run | `rem0019-resume-20261012-attempt5/run.sh` | `5298bb9acda07e7a9490e866be9271def6e9b68dbcb75a59fe47c01c4c10d2d2` | `development/EXECUTION_STATE.json:28991` |
+| run | `rem0019-resume-20261012-attempt5/run_nodes.py` | `1dc683fa31e91c03605a047a7ce427afd2d0a0cb4b549cbf07c3922a3581419d` | `development/EXECUTION_STATE.json:28992` |
+| run | `rem0019-resume-20261012-attempt5/watchdog_safe.py` | `14a233be67df4d584e1ee1c88c18c67c3da0d0fdeeb61a2ad43c0cf8ab8f9d43` | `development/EXECUTION_STATE.json:28993` |
+| scan | `rem-0046/build_reverse_index.py` | `743d76a504972665e270a7f2d0788e80ab8364a7afec1e272daf58be72756a1b` | `assurance/OCOR-DEV-REM-0046-RCCAD/OCOR-DEV-REM-0046.json:1738` |
+| scan | `rem-0059/iter9/cell_scan.py` | `b01b28f56d17bcbd2a1a302c88f27156495bc5cd0939b7817630dc680cc6ce8d` | `assurance/OCOR-DEV-REM-0059-RCCAD/OCOR-DEV-REM-0059.json:1771` |
+| scan | `rem-0060/iter2/registry_check.py` | `66d9a300c91241acdf38dd0352ba232156b135fed15903c56ef91061476831af` | `development/EXECUTION_STATE.json:2987` |
+| scan | `rem-0060/iter6/cell_scan.py` | `9cc2f9a5565016f830ec2a0ad5298b70701ec40c8d09e1b4489ea0979b235eb6` | `assurance/OCOR-DEV-REM-0060-RCCAD/OCOR-DEV-REM-0060.json:1366` |
+| scan | `rem-0060/iter6/coherence_scan.py` | `fa17106063c170651cfe60201342097dbe47fcd69922129de962c3cdb3c498ff` | `assurance/OCOR-DEV-REM-0060-RCCAD/OCOR-DEV-REM-0060.json:3060` |
+| scan | `rem-0062/allowlist_precheck.py` | `9b9fbf088291742c387d02b8eb7965d5c5fece1afd14b4bbf127115aa3d2f117` | `assurance/OCOR-DEV-REM-0062-RCCAD/OCOR-DEV-REM-0062.json:35` |
+| scan | `rem-0062/path_inventory.py` | `ab95dc0fb891189dc8849b2558d69d8f19cb7e614a0618314b2499d005e74f8c` | `assurance/OCOR-DEV-REM-0062-RCCAD/OCOR-DEV-REM-0062.json:567` |
+| scan | `rem-0062/scan_self_check.py` | `8b5aa4d11db493a549296409210be83ebe603f765a6cf70e3f7f3ce46ef11a1e` | `assurance/OCOR-DEV-REM-0062-RCCAD/OCOR-DEV-REM-0062.json:3` |
+| scan | `rem-0063/cycle10-contract-final/scan_roles.py` | `0cd2211dab63b4a1b6b51184e7eac9877a1c2debc886957b16f035a039b0cada` | `assurance/OCOR-DEV-REM-0063-RCCAD/OCOR-DEV-REM-0063.json:6118` |
+| scan | `rem-0063/cycle10-phase-a-review2/scan_roles.py` | `75dde34a23472632846b3636207fb8490e9dc361342e8bbfa59117f081401320` | `assurance/OCOR-DEV-REM-0063-RCCAD/OCOR-DEV-REM-0063.json:5794` |
+| scan | `rem-0063/cycle11/role_scan_cycle11.py` | `81e7a6fa12c51817d443782a168aa42f66e0910690dbe50b62873d3d3dda7119` | `assurance/OCOR-DEV-REM-0063-RCCAD/OCOR-DEV-REM-0063.json:3977` |
+| scan | `rem-0063/cycle12/role_scan_cycle12.py` | `fe35ddddbf5ce27a174e2958281c356edaaf6eed2e74ab5670fb406cea184ae1` | `assurance/OCOR-DEV-REM-0063-RCCAD/OCOR-DEV-REM-0063.json:4004` |
+| scan | `rem-0063/cycle12/role_scan_cycle12_review.py` | `da00cc69e6c8bb8abd4558392267a0d59e7eac1d14a99328cb856e9a825c8db5` | `assurance/OCOR-DEV-REM-0063-RCCAD/OCOR-DEV-REM-0063.json:4031` |
+| scan | `rem-0063/cycle12/role_scan_cycle12c.py` | `6a0fc24d6d67c3661113da0d58c980da41266ba16a0f28f1ac980ef65b5e4041` | `assurance/OCOR-DEV-REM-0063-RCCAD/OCOR-DEV-REM-0063.json:4058` |
+| scan | `rem-0063/cycle13-review-fix-20261120/registry-check.py` | `7d5a5aa333740523a5d55557012b247139fc512d7fa40536c4e0e6e473913762` | `assurance/OCOR-DEV-REM-0066-RCCAD/OCOR-DEV-REM-0066.json:1989` |
+| scan | `rem-0063/cycle13-review-fix-20261120/role-scan.py` | `d737d7ff5efa0ded69541d7d266e1a8a74744c0083b24e8c33483edf958803ba` | `assurance/OCOR-DEV-REM-0063-RCCAD/OCOR-DEV-REM-0063.json:1034` |
+| scan | `rem-0063/cycle9/cell_scan_cycle9.py` | `8117a7e1a599ed05bb5cc3e04bd2746afcde9644bf78130f59b408da282ea305` | `assurance/OCOR-DEV-REM-0063-RCCAD/OCOR-DEV-REM-0063.json:1007` |
+| scan | `rem-0063/cycle9/role_scan_cycle9.py` | `ffaac62a4713f12e9e4fffa0bcdc5243c1045617eab22933262c3b50fcc1da6d` | `assurance/OCOR-DEV-REM-0063-RCCAD/OCOR-DEV-REM-0063.json:3949` |
+| scan | `rem-0063/cycle9/role_scan_cycle9_repair.py` | `6edcc5e6786e397fd0a1755a34d2265a06a0db734cbf411475d8a579923ba93f` | `assurance/OCOR-DEV-REM-0063-RCCAD/OCOR-DEV-REM-0063.json:778` |
+| scan | `rem-0064/path_inventory.py` | `ad6c0bc4fca5366fe01ca93755e1eb5dc43c200af4133b4459a18b2533dcfac7` | `assurance/OCOR-DEV-REM-0064-RCCAD/OCOR-DEV-REM-0064.json:1297` |
+| scan | `rem-0064/scan_roles.py` | `d2ea470d0ad4dc791e65604314abc0f81df0cd5cc76a5934f9164ae145a9d885` | `assurance/OCOR-DEV-REM-0064-RCCAD/OCOR-DEV-REM-0064.json:1497` |
+| scan | `rem-0064/scan_self_check.py` | `750b816fe226e74c5cd4e7c624c6d12ab9d231226094dbe5ea6a2334e06baac3` | `assurance/OCOR-DEV-REM-0064-RCCAD/OCOR-DEV-REM-0064.json:6` |
+| scan | `rem-0068-ciclo1/record/scans.py` | `4f7c9ff7e24c99fc0b2099a6b9ce148a7919f27728102d306591fb6d612f32fd` | `assurance/OCOR-DEV-REM-0068-RCCAD/OCOR-DEV-REM-0068.json:7023` |
+| scan | `rem-0068-ciclo2/scans3.py` | `aac05fac8ac283c42791491d7d82c31973d194f9d4c014bb0884bfb070437e40` | `development/EXECUTION_STATE.json:23809` |
+| scan | `rem-0070/prereview-20261212/scan.py` | `a23565c8f38644127ba61c6685edb0fad2638ae96082b4fd7a42b8c70fbe1f2f` | `assurance/OCOR-DEV-REM-0070-RCCAD/OCOR-DEV-REM-0070.json:1592` |
+| spire | `fuseki-identity-20261008/register_control_plane.py` | `e8be80c93c2bb319615aecf37637f1e76bca60127b5eb3f67ea79854a3658968` | `assurance/FUSEKI-LOCAL-IDENTITY-20261008/candidate.json:98` |
+| spire | `ocor-dev-0050/register_control_plane.py` | `e8be80c93c2bb319615aecf37637f1e76bca60127b5eb3f67ea79854a3658968` | `evidence/G5/OCOR-DEV-0050.json:46` |
+| spire | `ocor-dev-0051-repair1/campaign/register_control_plane.py` | `e8be80c93c2bb319615aecf37637f1e76bca60127b5eb3f67ea79854a3658968` | `evidence/G5/OCOR-DEV-0051.json:51` |
+| spire | `ocor-dev-0052/register_control_plane.py` | `e8be80c93c2bb319615aecf37637f1e76bca60127b5eb3f67ea79854a3658968` | `evidence/G5/OCOR-DEV-0052.json:452` |
+| spire | `ocor-dev-0056/r1q/register_control_plane.py` | `f9889b5945abede8ff28d3a396ede168df7f6a9269bea64f76b974943b886669` | `evidence/G5/OCOR-DEV-0056.log:72` |
+| spire | `ocor-dev-0057/campaign/register_control_plane.py` | `f9889b5945abede8ff28d3a396ede168df7f6a9269bea64f76b974943b886669` | `evidence/G5/OCOR-DEV-0057.json:101` |
+| spire | `rem-0022/register_control_plane.py` | `f9889b5945abede8ff28d3a396ede168df7f6a9269bea64f76b974943b886669` | `assurance/OCOR-DEV-REM-0022-RCCAD/ci-evidence-supersession.log:60` |
+| spire | `rem0017-realign-20261009/register_control_plane.py` | `e8be80c93c2bb319615aecf37637f1e76bca60127b5eb3f67ea79854a3658968` | `assurance/OCOR-DEV-REM-0017-RCCAD/repair-1-realign.json:270` |
+| spire | `rem0022-ci-evidence/register_control_plane.py` | `f9889b5945abede8ff28d3a396ede168df7f6a9269bea64f76b974943b886669` | `assurance/OCOR-DEV-REM-0022-RCCAD/ci-evidence-supersession.json:12383` |
+| supply | `ocor-dev-rem-0069/pregate-80a2c854/supply_scan.py` | `d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e` | `assurance/OCOR-DEV-REM-0069-RCCAD/OCOR-DEV-REM-0069.json:1299` |
+| supply | `ocor-dev-rem-0069/pregate-eaae5f0/supply_scan.py` | `d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e` | `assurance/OCOR-DEV-REM-0069-RCCAD/OCOR-DEV-REM-0069.json:2016` |
+| supply | `rem-0040/supply_chain.py` | `d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e` | `assurance/OCOR-DEV-REM-0040-RCCAD/OCOR-DEV-REM-0040.json:1223` |
+| supply | `rem-0041-overlay/supply_chain.py` | `d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e` | `assurance/OCOR-DEV-REM-0041-RCCAD/scenario-overlay/OCOR-DEV-REM-0041.scenario-overlay.json:1232` |
+| supply | `rem-0041/supply_chain.py` | `d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e` | `assurance/OCOR-DEV-REM-0041-RCCAD/OCOR-DEV-REM-0041.json:1170` |
+| supply | `rem-0042/supply_chain.py` | `d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e` | `assurance/OCOR-DEV-REM-0037-RCCAD/OCOR-DEV-REM-0037.json:2270` |
+
+## Citazioni senza acquisizione dei byte
+
+I 21 riferimenti del verifier comprendono due ambienti e 19 percorsi temporanei.
+Restano separati dagli strumenti dell'implementatore. Fra gli altri sei,
+uno è abbreviato e uno è un modulo di test. Per i quattro comandi temporanei
+di REM-0068 e REM-0069 manca il file locale. Per i primi due scanner di
+REM-0068 il record alle righe 1535 e 1552 conserva `command_source_sha256`.
+Nessuna copia con quelle impronte è emersa dalla ricerca locale limitata.
+Prima di attribuire equivalenza occorre risolvere la provenienza o registrare
+esplicitamente il limite. Nessuna impronta ricostruita da un nome o dal log.
+
+| Origine | Riferimento | Riscontro |
+| --- | --- | --- |
+| temporary | `/tmp/.../probe_test.py` | `evidence/G5/OCOR-DEV-0055.json:430` |
+| verifier | `/tmp/ocor-verify-OCOR-DEV-0049-d0ac80a9d1d6-6/probe/collation_probe.py` | `development/EXECUTION_STATE.json:26155` |
+| verifier | `/tmp/ocor-verify-OCOR-DEV-0056-89eb79d63495-1-env-recheck/probe_0056.py` | `evidence/G5/OCOR-DEV-0056.json:779` |
+| verifier | `/tmp/ocor-verify-OCOR-DEV-REM-0017-022585a69b35-1/logs/qualify_ci_rerun.py` | `assurance/OCOR-DEV-REM-0017-RCCAD/pin-rebalance-20261015.json:683` |
+| verifier | `/tmp/ocor-verify-OCOR-DEV-REM-0027-5cb0f629d084-1/probe_rem0027.py` | `development/EXECUTION_STATE.json:98993` |
+| verifier | `/tmp/ocor-verify-OCOR-DEV-REM-0027-ef8086f319ac-2/probe_rem0027.py` | `assurance/OCOR-DEV-REM-0027-RCCAD/OCOR-DEV-REM-0027.json:522` |
+| verifier | `/tmp/ocor-verify-OCOR-DEV-REM-0036-61ebdc17698b-0/adversarial_unit.py` | `evidence/G0/OCOR-DEV-0005.requalified-rem0036.json:245` |
+| verifier | `/tmp/ocor-verify-OCOR-DEV-REM-0063-d9bfb35367e6-13/probes/bounds.py` | `assurance/OCOR-DEV-REM-0063-RCCAD/OCOR-DEV-REM-0063.json:13107` |
+| verifier | `/tmp/ocor-verify-OCOR-DEV-REM-0063-d9bfb35367e6-13/probes/five_defects.py` | `assurance/OCOR-DEV-REM-0063-RCCAD/OCOR-DEV-REM-0063.json:13092` |
+| verifier | `/tmp/ocor-verify-OCOR-DEV-REM-0063-d9bfb35367e6-13/probes/gen_fuzz.py` | `assurance/OCOR-DEV-REM-0063-RCCAD/OCOR-DEV-REM-0063.json:13082` |
+| verifier | `/tmp/ocor-verify-OCOR-DEV-REM-0063-d9bfb35367e6-13/probes/robust_fuzz.py` | `assurance/OCOR-DEV-REM-0063-RCCAD/OCOR-DEV-REM-0063.json:13087` |
+| verifier | `/tmp/ocor-verify-OCOR-DEV-REM-0063-d9bfb35367e6-13/probes/vf_diff.py` | `assurance/OCOR-DEV-REM-0063-RCCAD/OCOR-DEV-REM-0063.json:13077` |
+| verifier | `/tmp/ocor-verify-OCOR-DEV-REM-0063-d9bfb35367e6-13/tools/pull_budget.py` | `assurance/OCOR-DEV-REM-0063-RCCAD/OCOR-DEV-REM-0063.json:13112` |
+| verifier | `/tmp/ocor-verify-OCOR-DEV-REM-0063-d9bfb35367e6-13/tools/toolcheck.py` | `assurance/OCOR-DEV-REM-0063-RCCAD/OCOR-DEV-REM-0063.json:12992` |
+| verifier | `/tmp/ocor-verify-OCOR-DEV-REM-0064-70e3f8f06293-1/audit.py` | `assurance/OCOR-DEV-REM-0064-RCCAD/OCOR-DEV-REM-0064.json:812` |
+| verifier | `/tmp/ocor-verify-OCOR-DEV-REM-0064-70e3f8f06293-1/collection.py` | `assurance/OCOR-DEV-REM-0064-RCCAD/OCOR-DEV-REM-0064.json:644` |
+| verifier | `/tmp/ocor-verify-OCOR-DEV-REM-0064-70e3f8f06293-1/register_negative_checks.py` | `assurance/OCOR-DEV-REM-0064-RCCAD/OCOR-DEV-REM-0064.json:836` |
+| verifier | `/tmp/ocor-verify-OCOR-DEV-REM-0064-70e3f8f06293-1/reproduce_red.py` | `assurance/OCOR-DEV-REM-0064-RCCAD/OCOR-DEV-REM-0064.json:828` |
+| verifier | `/tmp/ocor-verify-OCOR-DEV-REM-0064-70e3f8f06293-1/scanner.sh` | `assurance/OCOR-DEV-REM-0064-RCCAD/OCOR-DEV-REM-0064.json:852` |
+| verifier | `/tmp/ocor-verify-OCOR-DEV-REM-0064-70e3f8f06293-1/schema_run.py` | `assurance/OCOR-DEV-REM-0064-RCCAD/OCOR-DEV-REM-0064.json:844` |
+| temporary | `/tmp/rem0043red/test_ocor_dev_rem_0043.py` | `development/NORMATIVE_CONFORMANCE_REGISTER.json:5587` |
+| temporary | `/tmp/rem0068_cell_scan.py` | `assurance/OCOR-DEV-REM-0068-RCCAD/OCOR-DEV-REM-0068.json:1534` |
+| temporary | `/tmp/rem0068_coherence.py` | `assurance/OCOR-DEV-REM-0068-RCCAD/OCOR-DEV-REM-0068.json:1551` |
+| temporary | `/tmp/rem0068_register.py` | `assurance/OCOR-DEV-REM-0068-RCCAD/OCOR-DEV-REM-0068.json:1577` |
+| temporary | `/tmp/rem0069_scan_self_check.py` | `assurance/OCOR-DEV-REM-0069-RCCAD/OCOR-DEV-REM-0069.json:3378` |
+| verifier | `verify-env/OCOR-DEV-REM-0064-70e3f8f06293-1/env.sh` | `assurance/OCOR-DEV-REM-0064-RCCAD/OCOR-DEV-REM-0064.json:652` |
+| verifier | `verify-env/OCOR-DEV-REM-0066-d991b424d786-2/env.sh` | `assurance/OCOR-DEV-REM-0066-RCCAD/OCOR-DEV-REM-0066.json:2042` |
