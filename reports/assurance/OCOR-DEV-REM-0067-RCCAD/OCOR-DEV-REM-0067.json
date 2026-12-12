@@ -1288,6 +1288,19 @@
   },
   "repair_1": {
     "VF-001": {
+      "after_regression": {
+        "base": "018c04106c8b0094253072518ef7d9ed6a0d1126",
+        "forks": [
+          11,
+          11
+        ],
+        "head": "498b72f05cb0665c595ae0d3ba9769d87dd4e0bd",
+        "multiple_heads": [
+          22,
+          22
+        ],
+        "tasks": 87
+      },
       "candidate_0075_drift": {
         "path": "reports/assurance/OCOR-DEV-REM-0067-RCCAD/artefacts/1a91d2e591e29490977e4106b6874c29fa133a9f0748fe101977d2d6b851f040.log",
         "sha256": "1a91d2e591e29490977e4106b6874c29fa133a9f0748fe101977d2d6b851f040"
@@ -1409,6 +1422,426 @@
         }
       },
       "status": "PASS"
+    },
+    "execution_input_check": {
+      "command": "python scripts/check_execution_commit_inputs.py --execution-commit 8a2f3a35811a10e58e819e1bad2c0d5e47e00a50 --record reports/assurance/OCOR-DEV-REM-0067-RCCAD/OCOR-DEV-REM-0067.json --record reports/evidence/G2/OCOR-DEV-0073.requalified-rem0067.json --record reports/evidence/G2/OCOR-DEV-0075.requalified-rem0067.json --record reports/evidence/G2/OCOR-DEV-0079.requalified-rem0067.json --record reports/evidence/G2/OCOR-DEV-REM-0038.requalified-rem0067.json",
+      "decision": "AUTOCONTROLLO-DIGEST-COMMIT (2026-11-11)",
+      "exit_code": 0,
+      "status": "PASS",
+      "stdout": "{\n  \"checked_artifacts\": 87,\n  \"checked_inputs\": 1025,\n  \"checked_records\": 5,\n  \"execution_commit\": \"8a2f3a35811a10e58e819e1bad2c0d5e47e00a50\",\n  \"findings\": [],\n  \"head\": \"498b72f05cb0665c595ae0d3ba9769d87dd4e0bd\",\n  \"records\": [\n    {\n      \"declared_commit\": \"8a2f3a35811a10e58e819e1bad2c0d5e47e00a50\",\n      \"inputs_checked\": 18,\n      \"path\": \"reports/assurance/OCOR-DEV-REM-0067-RCCAD/OCOR-DEV-REM-0067.json\"\n    },\n    {\n      \"declared_commit\": \"8a2f3a35811a10e58e819e1bad2c0d5e47e00a50\",\n      \"inputs_checked\": 148,\n      \"path\": \"reports/evidence/G2/OCOR-DEV-0073.requalified-rem0067.json\"\n    },\n    {\n      \"declared_commit\": \"8a2f3a35811a10e58e819e1bad2c0d5e47e00a50\",\n      \"inputs_checked\": 310,\n      \"path\": \"reports/evidence/G2/OCOR-DEV-0075.requalified-rem0067.json\"\n    },\n    {\n      \"declared_commit\": \"8a2f3a35811a10e58e819e1bad2c0d5e47e00a50\",\n      \"inputs_checked\": 271,\n      \"path\": \"reports/evidence/G2/OCOR-DEV-0079.requalified-rem0067.json\"\n    },\n    {\n      \"declared_commit\": \"8a2f3a35811a10e58e819e1bad2c0d5e47e00a50\",\n      \"inputs_checked\": 278,\n      \"path\": \"reports/evidence/G2/OCOR-DEV-REM-0038.requalified-rem0067.json\"\n    }\n  ],\n  \"status\": \"PASS\"\n}\n",
+      "stdout_sha256": "f21cceaad3a59e674bc4bcceff8af954ee03aaa952591011894141fdade4caeb"
+    },
+    "gate_before_review": {
+      "counts": {
+        "NOT_EXECUTED": 7,
+        "PASS": 60
+      },
+      "decision": "PRE-CAMPAIGN-GATE (2026-10-26)",
+      "execution_commit": "498b72f05cb0665c595ae0d3ba9769d87dd4e0bd",
+      "steps": [
+        {
+          "exit_code": 0,
+          "name": "frozen local environment",
+          "source": null,
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "exact-head and toolchain identity",
+          "source": null,
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "TypeScript locked build",
+          "source": "ocor-delivery-activation.yml: Build pinned TypeScript SDK and oracle",
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "normative checksum",
+          "source": null,
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "normative harness",
+          "source": null,
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "REM-0072 consumer compatibility and extra cases",
+          "source": null,
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "input drift preflight",
+          "source": null,
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "REM-0067 Fuseki task suite",
+          "source": null,
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "REM-0067 service manifest",
+          "source": null,
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "OCOR-DEV-0073 non-skipped",
+          "source": null,
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "OCOR-DEV-0075 non-skipped",
+          "source": null,
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "OCOR-DEV-0079 non-skipped",
+          "source": null,
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "OCOR-DEV-REM-0038 non-skipped",
+          "source": null,
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "Measured execution inputs",
+          "source": null,
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "G2 canonical manifest",
+          "source": null,
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "traceability",
+          "source": null,
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "mypy --strict (DEC-212 Phase 2.1: ocor-runtime/src and scripts)",
+          "source": "ocor-tooling-bootstrap.yml/type-and-lint-gate: mypy --strict (DEC-212 Phase 2.1: ocor-runtime/src and scripts)",
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "ruff check, repository-wide (DEC-212 Phase 2.1)",
+          "source": "ocor-tooling-bootstrap.yml/type-and-lint-gate: ruff check, repository-wide (DEC-212 Phase 2.1)",
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "tsc --strict (DEC-212 Phase 2.3: TypeScript SDK)",
+          "source": "ocor-tooling-bootstrap.yml/type-and-lint-gate: tsc --strict (DEC-212 Phase 2.3: TypeScript SDK)",
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "Contract generator reference-resolution remediation (OCOR-DEV-REM-0010)",
+          "source": "ocor-tooling-bootstrap.yml/type-and-lint-gate: Contract generator reference-resolution remediation (OCOR-DEV-REM-0010)",
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "NFR-022 cross-SDK conformance (DEC-212 Phase 2.3)",
+          "source": "ocor-tooling-bootstrap.yml/type-and-lint-gate: NFR-022 cross-SDK conformance (DEC-212 Phase 2.3)",
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "Backlog generator reality-parity regression (DEC-212 Phase 2.4)",
+          "source": "ocor-tooling-bootstrap.yml/type-and-lint-gate: Backlog generator reality-parity regression (DEC-212 Phase 2.4)",
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "Runtime evidence validator fail-closed gate (OCOR-DEV-REM-0016)",
+          "source": "ocor-tooling-bootstrap.yml/type-and-lint-gate: Runtime evidence validator fail-closed gate (OCOR-DEV-REM-0016)",
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "Evidence input drift validator fail-closed gate (R3)",
+          "source": "ocor-tooling-bootstrap.yml/type-and-lint-gate: Evidence input drift validator fail-closed gate (R3)",
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "Phase 3 language-migration benchmark harness guards (DEC-212 Phase 3)",
+          "source": "ocor-tooling-bootstrap.yml/type-and-lint-gate: Phase 3 language-migration benchmark harness guards (DEC-212 Phase 3)",
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "Validate lock schemas and instances",
+          "source": "ocor-tooling-bootstrap.yml/tooling-policy: Validate lock schemas and instances",
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "Run positive and negative tooling acceptance",
+          "source": "ocor-tooling-bootstrap.yml/tooling-policy: Run positive and negative tooling acceptance",
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "Validate manifests and Compose rendering",
+          "source": "ocor-tooling-bootstrap.yml/tooling-policy: Validate manifests and Compose rendering",
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "Validate RCCAD and immutable inputs",
+          "source": "ocor-tooling-bootstrap.yml/tooling-policy: Validate RCCAD and immutable inputs",
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "Validate language policy (DEC-212)",
+          "source": "ocor-tooling-bootstrap.yml/tooling-policy: Validate language policy (DEC-212)",
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "Validate evidence input drift against HEAD (R3)",
+          "source": "ocor-tooling-bootstrap.yml/tooling-policy: Validate evidence input drift against HEAD (R3)",
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "Reject immutable-path and task-ledger regressions",
+          "source": "ocor-delivery-activation.yml/delivery-activation: Reject immutable-path and task-ledger regressions",
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "Validate approved development plan and runner",
+          "source": "ocor-delivery-activation.yml/delivery-activation: Validate approved development plan and runner",
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "Test repository protection and runner controls",
+          "source": "ocor-delivery-activation.yml/delivery-activation: Test repository protection and runner controls",
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "Lint approved planning Markdown",
+          "source": "ocor-delivery-activation.yml/delivery-activation: Lint approved planning Markdown",
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "Validate and render Mermaid DAG",
+          "source": "ocor-delivery-activation.yml/delivery-activation: Validate and render Mermaid DAG",
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "Meta-validate schema and validate methodology instance",
+          "source": "ocor-rccad.yml/rccad-methodology: Meta-validate schema and validate methodology instance",
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "Validate RCCAD manifest, state, evidence and fitness functions",
+          "source": "ocor-rccad.yml/rccad-methodology: Validate RCCAD manifest, state, evidence and fitness functions",
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "Run RCCAD positive and negative acceptance tests",
+          "source": "ocor-rccad.yml/rccad-methodology: Run RCCAD positive and negative acceptance tests",
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "Validate language policy (DEC-212)",
+          "source": "ocor-rccad.yml/rccad-methodology: Validate language policy (DEC-212)",
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "Validate authoritative execution runner",
+          "source": "ocor-rccad.yml/rccad-methodology: Validate authoritative execution runner",
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "Execute dynamic architecture fitness portfolio",
+          "source": "ocor-rccad.yml/rccad-methodology: Execute dynamic architecture fitness portfolio",
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "Verify immutable source and report manifests",
+          "source": "ocor-validation-closure.yml/validation-closure: Verify immutable source and report manifests",
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "Run complete post-remediation document harness",
+          "source": "ocor-validation-closure.yml/validation-closure: Run complete post-remediation document harness",
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "Run governed OpenAPI 3.1 validation",
+          "source": "ocor-validation-closure.yml/validation-closure: Run governed OpenAPI 3.1 validation",
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "Execute conditional report guards and campaign supervisor tests",
+          "source": "ocor-validation-closure.yml/validation-closure: Execute conditional report guards and campaign supervisor tests",
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "Verify DEC-208 authoritative promotion",
+          "source": "ocor-validation-closure.yml/validation-closure: Verify DEC-208 authoritative promotion",
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "Execute contract and schema tests",
+          "source": "ocor-poc-ci.yml/contract: Execute contract and schema tests",
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "Execute runtime unit tests",
+          "source": "ocor-poc-ci.yml/unit: Execute runtime unit tests",
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "Validate governed-memory contract branches",
+          "source": "ocor-poc-ci.yml/fgm: Validate governed-memory contract branches",
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "Reject missing, skipped or non-content-addressed evidence",
+          "source": "ocor-poc-ci.yml/evidence: Reject missing, skipped or non-content-addressed evidence",
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "Run pinned in-repository scanners",
+          "source": "ocor-supply-chain.yml",
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "Classify pull request CI route",
+          "source": "ocor-rccad.yml",
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "Classify pull request CI route",
+          "source": "ocor-delivery-activation.yml",
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "Classify pull request CI route",
+          "source": "ocor-validation-closure.yml",
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "0004 execution commit input bindings",
+          "source": null,
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "0004 runtime evidence",
+          "source": null,
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "0004 canonical manifest",
+          "source": null,
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "canonical evidence heads",
+          "source": null,
+          "status": "PASS"
+        },
+        {
+          "exit_code": 0,
+          "name": "canonical manifest admission",
+          "source": null,
+          "status": "PASS"
+        },
+        {
+          "name": "private-stack provisioning, actual runtime shards, BA/EV and PostgreSQL jobs",
+          "reason": "Requires a disposable backend stack. The separate four-lane qualification requires a new run.",
+          "source": null,
+          "status": "NOT_EXECUTED"
+        },
+        {
+          "name": "generated closure report",
+          "reason": "Requires the full suite JUnit and qualified stack data.",
+          "source": null,
+          "status": "NOT_EXECUTED"
+        },
+        {
+          "name": "GitHub cache, actions artifacts and required job aggregation",
+          "reason": "Requires GitHub Actions runners and prior jobs.",
+          "source": null,
+          "status": "NOT_EXECUTED"
+        },
+        {
+          "name": "stack teardown",
+          "reason": "This local gate did not own or create a stack. The real sandbox teardown is recorded separately.",
+          "source": null,
+          "status": "NOT_EXECUTED"
+        },
+        {
+          "name": "ocor-poc-ci backend job",
+          "reason": "Backend assumption runtime cases run in qualification.",
+          "source": null,
+          "status": "NOT_EXECUTED"
+        },
+        {
+          "name": "state-only path",
+          "reason": "Full route selected for this candidate.",
+          "source": null,
+          "status": "NOT_EXECUTED"
+        },
+        {
+          "name": "qualification tool download",
+          "reason": "Readiness and downloader contracts run locally. Download belongs to real-stack qualification.",
+          "source": null,
+          "status": "NOT_EXECUTED"
+        }
+      ]
     }
   },
   "repair_cycle": 1,
@@ -1470,8 +1903,18 @@
     "oracles": [
       "Docker Compose config --no-interpolate --format json for effective configuration, two cases.",
       "Docker image inspect and Docker container Config.Image in dedicated CI bootstrap sandboxes for cold-cache RED and GREEN; the full matrix is the design space, not an assertion of 168 live runs.",
-      "The three measured regressions exercise the development stack and its original image authorities."
+      "Four measured regressions exercise the development stack and its original image authorities.",
+      "All three forbidden CLI mode combinations and three non-CI image tags reject with the contract diagnostics. Each case kills the corresponding bypass mutant."
     ],
+    "repair_inventory": {
+      "classification": "No production function changed in repair 1. The planning validator adds literal admissions only. The two new test functions use controlled Docker inspection and actual CLI rejection. The standalone replay driver is test code for the same seven production paths. It uses the existing lane provisioning, private daemon and teardown. No additional product ingress or service authority.",
+      "command": "git diff --name-only ed322c2e HEAD -- \"*.py\" && rg -n \"^def |^    def \" reports/tests/rem0067_fuseki_probe.py reports/tests/test_ci_fuseki_archive.py",
+      "decision": "SELF-CHECK-PATH-INVENTORY (2026-11-09)",
+      "production_rows": {
+        "scripts/bootstrap_ci_environment.py": 3,
+        "scripts/verify_external_services.py": 4
+      }
+    },
     "rows": [
       {
         "controls": {
