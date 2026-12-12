@@ -18806,3 +18806,49 @@ competenti, fuori dai tre file del checkpoint. L'integrazione dello
 stato attende OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY. Claim invariati.
 
 Prossima azione. Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION. Se disponibili, dare precedenza al percorso di stato, alla PR #975 senza rerun di 49025636492 né merge a ec6492d5, quindi a REM-0073 e REM-0074. Altrimenti riprendere REM-0075 in .ocor/worktrees/rem-0075-evidence-tools su governed/ocor-dev-rem-0075-evidence-tools a af7fe30f85cd7ecb6fdf65f0fb30e441905b69d6. Leggere reports/assurance/OCOR-DEV-REM-0075-RCCAD/README.md, iterazioni 5 e 7. Rimisurare i nove profili residui di check_evidence.py per REM-0019 e r1m, REM-0020, REM-0021, REM-0024–0027. Distinguere manifest G4/G5, supersession, JUnit per ordini e isolati, prefissi, log condivisi e RED. Fissare oracoli e mutanti prima del port, RED/GREEN poi confronto con le sorgenti. Usare il validatore fidato senza eseguire codice esaminato. Restano anche gli altri strumenti e la redazione. Rimisurare dopo REM-0074 prima di integrare. Nessuna campagna G6.
+
+## 2026-12-12T23:46:38Z — REM-0075, iterazione 8 di stima 3 (stop a 3E), ciclo 0
+
+Codex (OpenAI, riserva, `gpt-6.3-astra` secondo ASTRA-63, effort non
+esposto) ha ripreso `af7fe30f85cd7ecb6fdf65f0fb30e441905b69d6` su
+`governed/ocor-dev-rem-0075-evidence-tools` in `.ocor/worktrees/rem-0075-evidence-tools`.
+Base `018c04106c8b0094253072518ef7d9ed6a0d1126`. Checkpoint precedente
+`bbec56dd152640d6d23266bea1e63633c096810c` su `governed/state-sync-rem0067-remeasure-20261212`.
+Alla rilettura del preambolo del PO alle 2026-12-12T23:46:38Z mancano le quattro
+disposition indicate sotto. PR #975 aperta a ec6492d5, run 49025636492
+e 49025636474 falliti, senza rerun. Le dipendenze del backlog rendono
+raggiungibili 0060 e 0062–0064, ancora vincolati da PERCORSO-G6.
+
+Rimisurate nove sorgenti. RED `5d78fa012119198b9d54d94de54523a4b1967fa5`
+con 102 KeyError e 211 PASS. SHA-256 del log
+`7627d32535cc297af79963c7aa1dffa13b1c7d413420d5de0870aed53e064b8c`. GREEN
+`b0d0cbf3b72c44c061faa308afea622b2c51ab19`, WIP `8b790f414d90b86e7fcbe32ca561d965559686f3`.
+318 PASS mirati, 471 PASS complessivi, zero skip. I 102 confronti
+sintetici hanno prodotto JSON e uscita identici. Dei 18 confronti
+storici 16 coincidono byte per byte, 2 su r1m coincidono per uscita 1
+e KeyError. L'originale non trova artifact-collected.txt nel log
+di 90b30fff. I tentativi intermedi con errore di indentazione, fixture
+incompleta, tipi incoerenti e materializzazione Git errata sono solo
+diagnostici. Tutti i 21 profili di check_evidence.py sono disponibili.
+
+Checksum 8/8. Nella venv della radice quattro verifiche NOT_EXECUTED,
+nella venv del runtime 14 PASS. Entrambi i tag Fuseki a f5a11814.
+Bootstrap di sviluppo entro 600 s, init, fixture e probe entro 120 s
+ciascuno. 11 READY, teardown entro 180 s, zero residui. Ripristinati
+offline gli extra test e lint. Test entro 2700 s, confronti e tipi entro
+300 s, gate locali entro 120 s, polling entro 60 s. Ruff, mypy strict,
+lingua, scope e inventario PASS. RCCAD PASS_LOCAL_PRECHECK. Piano
+37 PASS, markdownlint e mmdc NOT_EXECUTED. 75 teste correnti e 980
+ingressi senza deriva. PRE-CAMPAIGN-GATE, campagna completa, revisione
+preventiva, verifica indipendente e CI del WIP NOT_EXECUTED.
+
+DR-STATUS-CLOSURE-SYNC (2026-11-09). Eseguito
+`python ~/.ocor-codex/rem-0071/cycle0-disposition/dr.py` su 203 voci,
+126 intestazioni recenti e 29 storiche. Verificati con cat-file,
+discendenza e SHA-256 i riferimenti delle quattro richieste aperte.
+Nessuna assenza o attività integrata nei blocker non aperti.
+Zero correzioni. Le 53 difformità già censite restano sui branch
+competenti, fuori dai tre file del checkpoint. L'integrazione dello
+stato attende OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY. Claim invariati.
+
+Prossima azione. Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION. Se disponibili, dare precedenza al percorso di stato, alla PR #975 senza rerun di 49025636492 né merge a ec6492d5, quindi a REM-0073 e REM-0074. Altrimenti riprendere REM-0075 in .ocor/worktrees/rem-0075-evidence-tools su governed/ocor-dev-rem-0075-evidence-tools a 8b790f414d90b86e7fcbe32ca561d965559686f3. Iterazione 9 di stima 3 (stop a 3E), ciclo 0. Leggere reports/assurance/OCOR-DEV-REM-0075-RCCAD/README.md, matrice iniziale e iterazione 8. I 21 profili di check_evidence.py sono trasferiti. Applicare la riga Registrazione della matrice con RED/GREEN su percorso e digest al commit, redazione di home e indirizzi personali, eccezione noreply e raw_output_redactions. Censire per funzione gli strumenti residui prima della qualifica e rimisurare dopo REM-0074. Se serve superare 3E applicare NCP-THROUGHPUT-RULES §2. Nessuna campagna G6.
