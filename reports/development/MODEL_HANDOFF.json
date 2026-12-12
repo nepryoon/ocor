@@ -89,7 +89,9 @@
   "candidate_branch_evidence": "governed/ocor-dev-rem-0070-current-head-selection",
   "candidate_code_head": "3f70370a5ec5af858400afa341be67954191e6cd",
   "candidate_evidence_paths": [
-    "reports/assurance/OCOR-DEV-REM-0070-RCCAD/OCOR-DEV-REM-0070.json"
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/OCOR-DEV-REM-0071.json",
+    "reports/evidence/G4/OCOR-DEV-0049.requalified-rem0071.json",
+    "reports/evidence/G4/MANIFEST.json"
   ],
   "candidate_evidence_reference": "reports/assurance/OCOR-DEV-REM-0070-RCCAD/OCOR-DEV-REM-0070.json",
   "candidate_head": "66c8a44bce5b67cae4af6c7636d43fcdf1fbc953",
@@ -1652,8 +1654,6 @@
     }
   },
   "evidence_paths": [
-    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/OCOR-DEV-REM-0071.json",
-    "reports/evidence/G4/OCOR-DEV-0049.requalified-rem0071.json",
     "reports/evidence/G4/MANIFEST.json"
   ],
   "exact_next_action": "Riprendere OCOR-DEV-REM-0071 da 6401b3767d2ae4ff6135027e5ad40ca5060e4d40 nel worktree .ocor/worktrees/rem-0071-openbao-transit. Allineare il candidato a origin/main con un merge non distruttivo dopo l\u2019integrazione del gate comune, rimisurare i 137 ingressi e verificare la supersession di OCOR-DEV-0049 con le teste canoniche prima di riusare la regressione. Poi PRE-CAMPAIGN-GATE e revisione preventiva sull\u2019HEAD esatto. REM-0067 attende REM-0071. CI-CAMPAIGN-MEASURED-WEIGHTS \u00e8 decisa, da attuare in un change set separato dopo REM-0070.",
@@ -32766,6 +32766,11 @@
       "checks": 14,
       "status": "PASS"
     },
+    "previous_active_iteration_ref": {
+      "commit": "524a67e184bdbebc397fe6ee7230254bde92e8c7",
+      "json_pointer": "/active_iteration",
+      "unit": "OCOR-DEV-REM-0070"
+    },
     "qualification": {
       "artefact": {
         "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/bb06c37dbd248e8445b831154bb1968da0ca84bb382241fb31d369007cac55c3.json",
@@ -32798,6 +32803,12 @@
       "rows": 4,
       "status": "PASS",
       "test_ids": 11
+    },
+    "state_sync_first_local_attempt": {
+      "disposition": "Separati i riferimenti del candidato dai percorsi gi\u00e0 su main e allineati i campi branch di stato e handoff.",
+      "head": "363c20e9cdb176a136ee5750024930ea7357046f",
+      "sha256": "cfe6eca48c9e7c192cbd711a4b317fc267898b982237d3907d6e01f5398fc06e",
+      "status": "FAIL_CORRECTED_BEFORE_PUSH"
     },
     "status": "AWAITING_PREVENTIVE_REVIEW",
     "targeted_suite": {
