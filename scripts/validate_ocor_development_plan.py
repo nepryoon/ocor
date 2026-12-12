@@ -1216,6 +1216,10 @@ def main() -> int:
         # input) and of 0005, 0050 and 0082 forced by this allowlist.
         "ocor-runtime/tools/evidence_manifest.py",
         "reports/tests/test_evidence_manifest_regression_class.py",
+        # REM-0070: exact dossier paths for the shared selection contract.
+        "reports/assurance/OCOR-DEV-REM-0070-RCCAD/README.md",
+        "reports/assurance/OCOR-DEV-REM-0070-RCCAD/OCOR-DEV-REM-0070.json",
+        "reports/assurance/OCOR-DEV-REM-0070-RCCAD/validation.log",
         "reports/assurance/OCOR-DEV-REM-0072-RCCAD/README.md",
         "reports/assurance/OCOR-DEV-REM-0072-RCCAD/OCOR-DEV-REM-0072.json",
         "reports/evidence/G0/OCOR-DEV-0004.requalified-rem0072.json",
