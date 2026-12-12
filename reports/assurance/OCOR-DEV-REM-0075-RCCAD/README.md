@@ -922,3 +922,118 @@ discriminerebbe il difetto. SHA-256 del riepilogo dei 144 confronti
 Ripetuti anche i 32 confronti 0050 e gli 85 di 0051–0054 senza
 divergenze. Restano nove profili delle remediation, gli altri
 strumenti e la redazione.
+
+## Iterazione 8 di stima 3 (stop a 3E), ciclo 0 — nove profili di remediation
+
+Codex, riserva OpenAI, modello indicato da ASTRA-63 `gpt-6.3-astra`,
+effort non esposto. Partenza da `af7fe30f85cd7ecb6fdf65f0fb30e441905b69d6`.
+Rimisurate le nove sorgenti `rem-*/check_evidence.py` della tabella
+iniziale, tutte con lo SHA-256 già registrato. Le varianti con suffisso
+`-impl` e `-r1m` provengono rispettivamente da `rem-0024-impl` e
+`rem-0019-r1m`. Per REM-0024 il nome del profilo omette `-impl`.
+
+### Oracolo e limiti
+
+Confrontare con il programma della riga corrispondente, sullo stesso
+repository temporaneo e sullo stesso commit. L'oracolo comprende il codice
+di uscita, il JSON completo e l'ordine dei motivi. I programmi leggono
+oggetti Git. Nessun checkout o avvio di codice dai commit in esame.
+I risultati descrivono i controlli storici. Non danno credito di qualifica.
+
+| Profilo | Revisione | Con il padre | Con la base corrente | Casi sintetici |
+| --- | --- | --- | --- | ---: |
+| rem-0019 | `9099f7b6a677cc9695dec61150340911271bde5a` | PASS | PASS | 6 |
+| rem-0019-r1m | `90b30fff981935cb48f63a890ec13f33190591e8` | KeyError | KeyError | 13 |
+| rem-0020 | `4f1c4ef439a1c0fc6c2a42742c8069756373af8e` | PASS | FAIL | 9 |
+| rem-0021 | `3845e4af0fc110aa3cc571e4517533d507c124c1` | PASS | FAIL | 9 |
+| rem-0024 | `22b93473024cfabb3d013f3516a57eff289c8c0a` | PASS | FAIL | 12 |
+| rem-0025 | `4e9f51a166644685831a46cc6204719df88acc35` | PASS | FAIL | 12 |
+| rem-0026 | `054b6eb12731f48085235e341ee36109190f2a51` | PASS | FAIL | 12 |
+| rem-0027 | `f48452c647772a6dd0ab17fdbd88e8543113ed57` | PASS | FAIL | 13 |
+| rem-0027-r1 | `5cb0f629d084833f34d4494c4770d9e7090322b1` | PASS | FAIL | 16 |
+
+Le due colonne cambiano solo la ref `origin/main` in un repository bare
+temporaneo. Per le ultime sette righe il manifest alla base
+`018c04106c8b0094253072518ef7d9ed6a0d1126` comprende altre modifiche.
+I programmi le respingono. REM-0020 e REM-0021 preservano le righe G5
+per task. Da REM-0024 contano prefisso del caso, gruppo dei task del gate,
+hash del nodo JUnit e branch. Per REM-0027 r1 si verificano anche il blob
+dei test a `d577c62`, il secondo RED e gli equivalenti dichiarati.
+
+REM-0019 usa il riferimento fisso `df444af`. La variante r1m distingue
+campagna e integrazione. Entrambe leggono cinque ordini da 390 casi e
+119 isolati. La variante r1m conserva il limite storico di 4500 secondi
+nella lettura dei dati. I limiti delle campagne correnti restano invariati.
+In entrambe le letture di `90b30fff` manca la chiave
+`artifact-collected.txt`. Uscita 1 in entrambi i programmi. La sorgente
+interrompe l'esecuzione con KeyError, il comando versionato restituisce
+`FAIL` e la classe dell'errore senza traceback o dati grezzi. Su queste
+due letture il confronto è limitato a uscita e tipo di errore.
+Sugli altri 16 confronti storici il JSON coincide byte per byte.
+
+### Riproduzione
+
+Dalla radice del worktree fidato, con la storia disponibile, per ogni
+riga porre `revision` e `profile` ai valori della tabella. Porre
+`original` al file della tabella iniziale dopo averne controllato il
+digest. Per la seconda esecuzione sostituire `$revision^` con la base
+corrente riportata sopra. Usare ogni volta una nuova directory temporanea.
+
+```bash
+(
+  set -eu
+  archive=$(mktemp -d)
+  trap 'rm -rf -- "$archive"' EXIT
+  git init -q --bare "$archive"
+  git rev-parse --path-format=absolute --git-path objects >"$archive/objects/info/alternates"
+  git -C "$archive" update-ref refs/remotes/origin/main "$(git rev-parse "$revision^")"
+  old=0
+  new=0
+  python -I "$original" "$archive" "$revision" >"$archive/original" || old=$?
+  python -I scripts/evidence_tools/check_evidence.py "$archive" "$revision" --profile "$profile" >"$archive/port" || new=$?
+  test "$old" = "$new"
+  cmp "$archive/original" "$archive/port"
+)
+```
+
+Per r1m verificare invece di `cmp` l'uscita 1 e KeyError come sopra.
+Per i casi sintetici usare le parametrizzazioni di
+`test_shared_requalification`, `test_later_remediation_checks` e
+`test_historical_order_and_marker`. Per la prova differenziale materializzare
+le fixture di `remediation_archive` e `order_history` con `git read-tree`,
+`hash-object`, `update-index`, `write-tree` e `commit-tree` nel repository
+bare temporaneo. Per le coppie partire da `df444af`, con predecessori e
+manifest della fixture nella ref locale `origin/main`. Per r1 usare il
+blob del test da `d577c62` tranne nel negativo sul blob. Per gli ordini
+partire da `df444af`, per il marker da `c5a02c4`. Cambiare il solo blob
+del test 0049 nel commit di codice e usare quel commit anche come testa
+della campagna, dello stage e dello stato nella fixture r1m. Conservare
+i record del ciclo zero da `9099f7b6` salvo il negativo apposito.
+Sostituire le identità sintetiche con quelle Git, ricalcolare i digest
+dall'interno verso l'esterno e mantenere il difetto di ogni negativo.
+Eseguire i due programmi sul commit risultante. Eliminare solo l'archivio
+temporaneo. Nessun file degli alberi sotto esame è stato eseguito.
+
+### Riscontri
+
+RED `5d78fa012119198b9d54d94de54523a4b1967fa5`, uscita 1 con 102
+KeyError sulla selezione del record e 211 PASS. SHA-256 del log
+`7627d32535cc297af79963c7aa1dffa13b1c7d413420d5de0870aed53e064b8c`.
+Durante lo sviluppo corretti un errore di indentazione e un campo
+`result` mancante nella fixture degli ordini. La prima costruzione
+delle copie Git non allineava la testa nei metadati e il caricamento
+con prefisso richiedeva un worktree. Entrambi i tentativi sono diagnostici.
+GREEN `b0d0cbf3b72c44c061faa308afea622b2c51ab19`, strumento SHA-256
+`f11204d224f16666c67889d4145b982620715639aae0f5fa8451d43a1b6a48ab`.
+Ripetuti i comandi pytest e mypy dell'iterazione 7 con cinque ulteriori
+casi locali. 318 PASS mirati, 471 PASS complessivi, zero skip, mypy
+strict verde su entrambi i file e sui 164 sorgenti del progetto.
+Per tutti i 102 confronti sintetici coincidono JSON e uscita, 9 accettati
+e 93 respinti. SHA-256 dei riepiloghi locali dei confronti sintetici
+`7197b1102757097543ddc7c59b8226863231a0cac36aa0091782553d5dc92d5b`
+e storici
+`d9d293889a4f09fa2c56563d2d4d23deb67609d190fff95d79bdc5e2fe84075b`.
+
+Sono ora disponibili i 21 profili di check_evidence.py. Restano la
+classificazione degli altri strumenti, la redazione alla fonte e la
+rimisurazione dopo REM-0074. Nessuna modifica a sigilli o claim.
