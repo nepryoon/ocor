@@ -3,7 +3,7 @@
 
 The reference selector in ``reports/tests/test_validate_current_evidence_head.py``
 is the oracle. This script is the subject. It does not import that module.
-``scripts/validate_evidence_input_drift.py`` stays byte-identical; CI runs both.
+The input drift gate consumes the same E1 selection before checking input hashes.
 
 Stdout is one strict UTF-8 JSON object. Exit 0 only when status is PASS and
 findings are empty. A presented input is never skipped.
@@ -1495,15 +1495,34 @@ def _regular_file(path: Path) -> bool:
 class Store:
     """Bytes of one tree: the worktree, one git commit, or an explicit graph."""
 
-    def __init__(self, root: Path, commit: str | None, files: Mapping[str, bytes] | None = None) -> None:
+    def __init__(
+        self,
+        root: Path,
+        commit: str | None,
+        files: Mapping[str, bytes] | None = None,
+        *,
+        state_path: Path | None = None,
+        evidence_dir: Path | None = None,
+    ) -> None:
         self.root = root
         self.commit = commit
+        self.state_path = state_path
+        self.evidence_dir = evidence_dir
         self._memory = None if files is None else dict(files)
         # A directory under ``reports/evidence`` that cannot be listed or inspected.
         # Empty for a memory graph. A git listing failure is the same error.
         self.enumeration_errors: list[str] = []
         # First listing of each prefix. A later listing that differs is an error.
         self._listing_photograph: dict[str, tuple[str, ...]] = {}
+
+    def _worktree_path(self, relative: str) -> Path:
+        if relative == "reports/development/EXECUTION_STATE.json" and self.state_path is not None:
+            return self.state_path
+        evidence_relative = PurePosixPath(relative)
+        evidence_prefix = PurePosixPath("reports/evidence")
+        if self.evidence_dir is not None and evidence_relative.is_relative_to(evidence_prefix):
+            return self.evidence_dir / evidence_relative.relative_to(evidence_prefix)
+        return self.root / relative
 
     def read(self, relative: str) -> bytes | None:
         if self._memory is not None:
@@ -1515,7 +1534,7 @@ class Store:
                     return value
             return None
         if self.commit is None:
-            path = self.root / relative
+            path = self._worktree_path(relative)
             try:
                 if not _regular_file(path):
                     return None
@@ -1553,7 +1572,7 @@ class Store:
                     return True, value
             return False, None
         if self.commit is None:
-            path = self.root / relative
+            path = self._worktree_path(relative)
             try:
                 os.lstat(path)
             except ValueError:
@@ -1580,7 +1599,7 @@ class Store:
         if self._memory is not None:
             return sorted(path for path in self._memory if _below(path, prefix))
         if self.commit is None:
-            base = self.root / prefix
+            base = self._worktree_path(prefix)
             try:
                 if not _exists(base):
                     return []
@@ -1606,7 +1625,7 @@ class Store:
                             self.enumeration_errors.append(path.as_posix())
                             continue
                         if is_file:
-                            found.append(path.relative_to(self.root).as_posix())
+                            found.append((Path(prefix) / path.relative_to(base)).as_posix())
             except OSError:
                 self.enumeration_errors.append(prefix)
             return sorted(found)
@@ -2233,6 +2252,17 @@ class SelectionFinding:
     reason: str
 
 
+def _select_snapshot_heads(snapshot: Snapshot) -> tuple[dict[str, CurrentHead], list[dict[str, str]]]:
+    selected: dict[str, CurrentHead] = {}
+    _, findings, _ = _decide(snapshot, "E1", None, None, selected)
+    return selected, findings
+
+
+def select_current_heads(store: Store) -> tuple[dict[str, CurrentHead], list[dict[str, str]]]:
+    """Return the admitted E1 heads, carrying the record bytes from this acquisition."""
+    return _select_snapshot_heads(_acquire_full(store))
+
+
 def select_current_evidence(
     store: Store, *, task_id: str, manifest_path: str
 ) -> CurrentEvidence | SelectionFinding:
@@ -2243,8 +2273,7 @@ def select_current_evidence(
     substitute. The caller verifies the pair against the acquired manifest.
     """
     snapshot = _acquire_full(store)
-    selected: dict[str, CurrentHead] = {}
-    _, findings, _ = _decide(snapshot, "E1", None, None, selected)
+    selected, findings = _select_snapshot_heads(snapshot)
     if findings:
         codes = sorted({finding["code"] for finding in findings})
         return SelectionFinding(task_id, f"current evidence selection rejected: {', '.join(codes)}")
