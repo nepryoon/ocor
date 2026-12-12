@@ -2437,6 +2437,20 @@ def main() -> int:
         "reports/evidence/G4/OCOR-DEV-0049.requalified-rem0071.json",
         "reports/evidence/G4/OCOR-DEV-0049.requalified-rem0071.log",
         "reports/tests/test_rem0071_openbao_transit_initialization.py",
+        # REM-0074 adopts PR #599 and its original alignment baseline.
+        ".github/workflows/ocor-alignment-guard.yml",
+        "reports/assurance/OCOR-DEV-REM-0074-RCCAD/README.md",
+        "reports/development/ALIGNMENT_BASELINE.json",
+        "reports/development/decision_requests/FABLE52-ALIGNMENT-GUARD-ENFORCEMENT.md",
+        "reports/development/decision_requests/FABLE52-EVIDENCE-TOOLS-VERSIONING.md",
+        "reports/development/decision_requests/FABLE52-LOOP-INSTRUCTIONS-AND-ARCHIVE.md",
+        "reports/development/decision_requests/FABLE52-PLAN-STATE-DOC-REFRESH.md",
+        "reports/development/decision_requests/FABLE52-POST-POC-PROGRAMME.md",
+        "reports/development/decision_requests/FABLE52-RUNTIME-PACKAGING-AND-CLI.md",
+        "reports/development/decision_requests/FABLE52-SCOPE-ALLOWLIST-DATA.md",
+        "reports/review/OCOR_FABLE52_AUDIT_2026-11-11.md",
+        "reports/tests/test_validate_alignment_invariants.py",
+        "scripts/validate_alignment_invariants.py",
         # Alignment of PR #722 onto origin/main 45784f3b0426a98be697e9aed1a3748d4a02bb91.
         # Seal 7b0b90ee79bdae51b22365faca2a54159502a44f stays in history.
         # Paths already authorized on that branch and absent from this allowlist.
