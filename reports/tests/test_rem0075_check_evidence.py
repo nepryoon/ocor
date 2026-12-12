@@ -1460,6 +1460,7 @@ def order_history(marker: bool, fault: str) -> Archive:
         c["status"] = "PASS"
     common = dict(
         commit="code",
+        result="PASS",
         commands=commands,
         claims=HISTORIC_CLAIMS,
         inputs={},
@@ -1487,31 +1488,14 @@ def order_history(marker: bool, fault: str) -> Archive:
     for p in (rem, req):
         a.put(p[:-4] + "log", log)
     a.put(manifest, dict(artifacts=[]), "stage" if marker else SEALED49)
-    a.put(
-        manifest,
+    manifest_pair = [
+        dict(path=Path(req).name, sha256=sha(data), task_id="OCOR-DEV-0049"),
         dict(
-            artifacts=[
-                dict(path=Path(req).name, sha256=sha(data), task_id="OCOR-DEV-0049"),
-                dict(
-                    path=Path(req).stem + ".log",
-                    sha256=sha(log),
-                    task_id="OCOR-DEV-0049-RAW",
-                ),
-            ],
-            version=1,
-        )
-        if fault == "meta"
-        else dict(
-            artifacts=[
-                dict(path=Path(req).name, sha256=sha(data), task_id="OCOR-DEV-0049"),
-                dict(
-                    path=Path(req).stem + ".log",
-                    sha256=sha(log),
-                    task_id="OCOR-DEV-0049-RAW",
-                ),
-            ]
+            path=Path(req).stem + ".log", sha256=sha(log), task_id="OCOR-DEV-0049-RAW"
         ),
-    )
+    ]
+    metadata = {"version": 1} if fault == "meta" else {}
+    a.put(manifest, dict(artifacts=manifest_pair, **metadata))
     return a
 
 
@@ -1551,3 +1535,55 @@ def test_historical_order_and_marker(marker: bool, fault: str, reason: str) -> N
     assert (
         any(reason in e for e in report["errors"]) if fault else report["errors"] == []
     )
+
+
+def test_incomplete_marker_record(tmp_path: Path) -> None:
+    # Reject an incomplete archive without printing raw data.
+    git(tmp_path, "init", "-q")
+    path = tmp_path / "reports/assurance/OCOR-DEV-REM-0019-RCCAD"
+    path.mkdir(parents=True)
+    (path / "OCOR-DEV-REM-0019.r1-marker.json").write_text('{"private-fixture": 1}')
+    gate = tmp_path / "reports/evidence/G4"
+    gate.mkdir(parents=True)
+    (gate / "OCOR-DEV-0049.requalified-rem0019-r1-marker.json").write_text("{}")
+    git(tmp_path, "add", "reports")
+    git(tmp_path, "commit", "-qm", "incomplete marker")
+    result = diagnose(tmp_path, "rem-0019-r1m", "HEAD")
+    assert result.returncode == 1 and not result.stderr
+    assert json.loads(result.stdout) == dict(
+        status="FAIL", errors=["invalid evidence: KeyError"]
+    )
+
+
+@pytest.mark.parametrize("fault", ["none", "hash", "skip", "mapping"])
+def test_regression_uses_full_node_identities(fault: str) -> None:
+    tool = runpy.run_path(str(TOOL))
+    result = dict(
+        case_id="task-REGRESSION",
+        result=dict(passed=1, failed=0, skipped=int(fault == "skip")),
+        status="PASS",
+        test_case_sha256=[
+            sha(
+                b"ocor-runtime/tests/module.py::other"
+                if fault == "hash"
+                else b"ocor-runtime/tests/module.py::run"
+            )
+        ],
+    )
+    errors: list[str] = []
+    cases = [("task", "unmapped", "PASS")] if fault == "mapping" else []
+    tool["mapped_cases"](
+        "task",
+        dict(requirement_results=[result]),
+        "task",
+        cases,
+        [("tests.module", "run", "PASS")],
+        True,
+        errors,
+    )
+    if fault == "none":
+        assert not errors
+    elif fault == "mapping":
+        assert errors == ["task: tests not fully mapped: 1"]
+    else:
+        assert errors == ["task: regression case mismatch task-REGRESSION"]
