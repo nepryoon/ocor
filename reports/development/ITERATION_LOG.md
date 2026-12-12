@@ -18852,3 +18852,57 @@ competenti, fuori dai tre file del checkpoint. L'integrazione dello
 stato attende OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY. Claim invariati.
 
 Prossima azione. Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION. Se disponibili, dare precedenza al percorso di stato, alla PR #975 senza rerun di 49025636492 né merge a ec6492d5, quindi a REM-0073 e REM-0074. Altrimenti riprendere REM-0075 in .ocor/worktrees/rem-0075-evidence-tools su governed/ocor-dev-rem-0075-evidence-tools a 8b790f414d90b86e7fcbe32ca561d965559686f3. Iterazione 9 di stima 3 (stop a 3E), ciclo 0. Leggere reports/assurance/OCOR-DEV-REM-0075-RCCAD/README.md, matrice iniziale e iterazione 8. I 21 profili di check_evidence.py sono trasferiti. Applicare la riga Registrazione della matrice con RED/GREEN su percorso e digest al commit, redazione di home e indirizzi personali, eccezione noreply e raw_output_redactions. Censire per funzione gli strumenti residui prima della qualifica e rimisurare dopo REM-0074. Se serve superare 3E applicare NCP-THROUGHPUT-RULES §2. Nessuna campagna G6.
+
+## 2026-12-12T23:57:50Z — REM-0075, iterazione 9 di stima 3 (stop a 3E), ciclo 0
+
+Codex CLI (OpenAI, riserva, modello indicato da ASTRA-63 `gpt-6.3-astra`,
+effort non esposto). Base `018c04106c8b0094253072518ef7d9ed6a0d1126`.
+Ripresa da `71a210018914b11cb383185085910e0e9577759b` in
+`.ocor/worktrees/state-sync-rem0067-remeasure-20261212` e da
+`8b790f414d90b86e7fcbe32ca561d965559686f3` su
+`governed/ocor-dev-rem-0075-evidence-tools`,
+`.ocor/worktrees/rem-0075-evidence-tools`. Rilette le decisioni alle
+2026-12-12T23:57:50Z, ancora assenti le quattro disposition precedenti.
+PR #975 aperta a ec6492d5, run 49025636492 e 49025636474 falliti,
+nessun rerun. Le dipendenze del backlog rendono raggiungibili 0060 e
+0062–0064, ancora vincolati da PERCORSO-G6.
+
+RED 8c3a27b3, primo supervisore senza codice conservato, secondo run
+60 fallimenti, uscita 1. Prima versione 60 PASS, poi RED f5ec2e48
+con sei fallimenti su prefissi di opzioni, percorsi e citazioni.
+GREEN 61f512d7, WIP pubblicato `4133ee2f53848e892a52959eb7f57c18754c3529`.
+Registrazione al commit, redazione di record e raw prima del digest,
+confronto privato dei conteggi. 67 PASS mirati, 538 PASS complessivi
+senza skip. Cinque digest verificati con git show e cinque alterazioni
+respinte. Il dossier riporta le impronte dei RED e i limiti.
+Inventario confermato con 12 mutanti respinti. Restano 156 percorsi
+da classificare per risultato, 155 digest, 726 definizioni Python.
+
+Checksum 8/8. Quattro controlli NOT_EXECUTED nella venv della radice,
+14 PASS nella venv del runtime. Toolchain PASS, entrambi i tag Fuseki
+a f5a11814. Bootstrap di sviluppo entro 600 s, init, fixture e probe
+entro 120 s ciascuno, 11 READY, teardown entro 180 s, zero residui.
+Extra test e lint ripristinati offline. Tetti di 2700 s per test,
+300 s per i tipi e 120 s per gate, osservazione entro 60 s.
+Ruff, mypy strict, lingua, scope e inventario PASS. RCCAD
+PASS_LOCAL_PRECHECK. Piano assestato con SHA di base, 37 PASS,
+markdownlint e mmdc NOT_EXECUTED. 75 teste e 980 ingressi senza deriva.
+PRE-CAMPAIGN-GATE, campagna completa, revisione preventiva, verifica e
+CI del WIP NOT_EXECUTED. Claim invariati.
+
+Al limite prudenziale di NCP-THROUGHPUT-RULES §2 pubblicata
+`OCOR-DEV-REM-0075-ITERATION-LIMIT` su
+`governed/decision-request-rem0075-iteration-limit` a
+`6c52a8a5d9a20c4bfe9a6917cc656e538fe7bf8d`. Due opzioni valide.
+Nessuna decima iterazione prima della decisione.
+
+DR-STATUS-CLOSURE-SYNC. Eseguito
+`python ~/.ocor-codex/rem-0071/cycle0-disposition/dr.py` su 204 voci,
+127 intestazioni recenti e 29 storiche. Verificati con cat-file,
+discendenza e SHA-256 i riferimenti delle cinque richieste aperte.
+Nessun file assente, nessun task integrato in blocker non aperti.
+Zero correzioni. Le 53 difformità già censite e invariate restano
+sui branch competenti, fuori dai tre file di stato. L'integrazione
+attende OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY.
+
+Prossima azione. Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare in ordine le decisioni OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION, OCOR-DEV-REM-0075-ITERATION-LIMIT. Se disponibili riprendere il percorso di stato, la PR #975 senza rerun di 49025636492 né merge a ec6492d5, quindi REM-0073, REM-0074 e REM-0075. REM-0075 ferma dopo iterazione 9 di stima 3 (stop a 3E), ciclo 0, su governed/ocor-dev-rem-0075-evidence-tools a 4133ee2f53848e892a52959eb7f57c18754c3529 in .ocor/worktrees/rem-0075-evidence-tools. Solo dopo la decisione sul limite applicare la disposizione e leggere la matrice e il residuo in reports/assurance/OCOR-DEV-REM-0075-RCCAD/README.md righe 69–105 e 1118–1142. Se tutte attendono, verificare la prima attività indipendente secondo CONTINUITA-OPERATIVA e PERCORSO-G6, iniziando dall’inventario in sola lettura dei pin S05 sui workflow di main e della PR #599 per FABLE52-ALIGNMENT-GUARD-ENFORCEMENT §4. Non modificare i workflow prima di risolvere le dipendenze. Nessuna campagna G6.
