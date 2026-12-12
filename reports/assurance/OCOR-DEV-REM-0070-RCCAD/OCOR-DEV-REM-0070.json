@@ -159,6 +159,11 @@
   },
   "production_origins": "REM-0068 includes earlier Anthropic work. REM-0072 introduced the OpenAI-authored consumer interface. This unit consulted the archived gate for the documented timeout budget and did not copy its implementation.",
   "qualification_checkpoint": {
+    "planned_deposits_pre_review": [
+      "reports/assurance/OCOR-DEV-REM-0070-RCCAD/OCOR-DEV-REM-0070.json",
+      "reports/assurance/OCOR-DEV-REM-0070-RCCAD/README.md",
+      "reports/assurance/OCOR-DEV-REM-0070-RCCAD/validation.log"
+    ],
     "recorded_gate": {
       "execution_commit": "bd88e2f79587d0a363462a255e860fdef2f4ad6f",
       "receipt_sha256": "a41aa0e4915d95b6b1d0b15e6acafc1c246569d8a9c937560cac66d4796fda92",
@@ -589,8 +594,15 @@
       "SELF-CHECK-CLASS-COVERAGE (2026-11-08)",
       "SELF-CHECK-PATH-INVENTORY (2026-11-09)",
       "TEXT-FORM-AND-PORT-ANSWER-CLASSES (2026-11-09)",
-      "SELF-CHECK-ORACOLO (2026-11-14)"
+      "SELF-CHECK-ORACOLO (2026-11-14)",
+      "SELF-CHECK-CELL-SCAN (2026-11-09)",
+      "RECORD-ROLES-COHERENCE-SCAN (2026-11-09)",
+      "AUTOCONTROLLO-DIGEST-COMMIT (2026-11-11)"
     ],
+    "boundary_dispositions": {
+      "historical_discovery": "discover_records and select_most_recent are inventoried read-only helpers. Only their docstrings change. They still use the legacy JSON and date handling, including its limitations with unreadable or wrongly typed data. Neither gate accepts evidence through them.",
+      "scripts/validate_ocor_development_plan.py": "The delta only adds three literal dossier paths to extension_paths. Its existing plan and scope checks validate those paths. No parser or port handling changes in this file."
+    },
     "functions_by_changed_gate": {
       "scripts/validate_current_evidence_head.py": [
         "Store.__init__",
@@ -727,6 +739,57 @@
     },
     "implementation_head": "4f478ea81c6cfd42413d129be65487bf4b798b2a",
     "inventory_command": "rg -n \"class Store|def |select_current_heads|select_current_evidence|store[.]|_git_bytes|_loads|read_bytes\" scripts/validate_current_evidence_head.py scripts/validate_evidence_input_drift.py ocor-runtime/tools/evidence_manifest.py",
+    "mechanical_scans": {
+      "cells": {
+        "base": "b1c6781d578e5b23e340cf3832c2dd55c1e8ead1",
+        "command": "python ~/.ocor-codex/rem-0070/prereview-20261212/scan.py cells . b1c6781d578e5b23e340cf3832c2dd55c1e8ead1 90edd4ec2241dd57815356fa59086df95360c2c5",
+        "execution_checkpoint": "90edd4ec2241dd57815356fa59086df95360c2c5",
+        "result": {
+          "cell_counts": {
+            "FIXED": 6,
+            "N/A": 84,
+            "PASS": 134
+          },
+          "cells": 224,
+          "collection_sha256": "ede7ce38ac2183e3dd28ca8f9e926426b4189e57bbb94d487b36d5adbbeb08ad",
+          "errors": [],
+          "rows": 28,
+          "status": "PASS",
+          "test_ids": 18
+        },
+        "stdout_sha256": "aeeb90d8a36927bc32e348f7f31ecdd3396ac183f3bded334a8c5c3bdf6c338b"
+      },
+      "digests": {
+        "base": "b1c6781d578e5b23e340cf3832c2dd55c1e8ead1",
+        "command": "python ~/.ocor-codex/rem-0070/prereview-20261212/scan.py digests . b1c6781d578e5b23e340cf3832c2dd55c1e8ead1 90edd4ec2241dd57815356fa59086df95360c2c5",
+        "execution_checkpoint": "90edd4ec2241dd57815356fa59086df95360c2c5",
+        "result": {
+          "errors": [],
+          "raw_files_checked": 54,
+          "record_inputs": 0,
+          "records": [
+            "reports/assurance/OCOR-DEV-REM-0070-RCCAD/OCOR-DEV-REM-0070.json"
+          ],
+          "status": "PASS"
+        },
+        "stdout_sha256": "202d0b7e0cd2558d691214ee28efc8c3207d6090d92c705a78d8de05eefdb60d"
+      },
+      "roles": {
+        "base": "b1c6781d578e5b23e340cf3832c2dd55c1e8ead1",
+        "command": "python ~/.ocor-codex/rem-0070/prereview-20261212/scan.py roles . b1c6781d578e5b23e340cf3832c2dd55c1e8ead1 90edd4ec2241dd57815356fa59086df95360c2c5",
+        "execution_checkpoint": "90edd4ec2241dd57815356fa59086df95360c2c5",
+        "result": {
+          "compared": 9,
+          "errors": [],
+          "implementer_providers": [
+            "OpenAI"
+          ],
+          "recorded_gate_and_task_suite_commit": "bd88e2f79587d0a363462a255e860fdef2f4ad6f",
+          "status": "PASS"
+        },
+        "stdout_sha256": "13453032bc4be7f484206766bbddf40887729e7652c7a37535f6d6a7a222ab7c"
+      }
+    },
     "rows": [
       {
         "checks": {
@@ -1276,52 +1339,10 @@
       {
         "checks": {
           "complete_normative_records": "N/A. This path does not create, sign or write a governed runtime record.",
-          "digest_and_bindings": "N/A. No digest or signature is accepted or generated on this path.",
-          "finite_numbers": "PASS. Historical inventory only uses names and task IDs. Numeric fields are not used; the normative consumer uses _loads.",
-          "fixed_format_and_port_responses": "N/A. This operation introduces no fixed-format field or external port response of its own.",
-          "independent_oracle": "N/A. The historical inventory is retained for comparison and is not an acceptance oracle.",
-          "processes_and_resources": "PASS. read_text closes the file. The historical inventory is separate from the fail-closed acceptance path.",
-          "strict_decoding": "PASS. Inventory reads UTF-8 and skips files with malformed data under the historical policy. Acceptance uses the separately tested strict decoder.",
-          "types_before_conversion": "PASS. Inventory groups only a non-empty task_id in a JSON object; error treatment is the retained historical policy."
-        },
-        "external_read": true,
-        "file": "scripts/validate_evidence_input_drift.py",
-        "function": "discover_records",
-        "paths": [
-          "Historical inventory consumes record bytes to group paths."
-        ],
-        "tests": [
-          "reports/tests/test_evidence_input_drift.py::test_common_selection_rejects_missing_or_malformed_source"
-        ]
-      },
-      {
-        "checks": {
-          "complete_normative_records": "N/A. This path does not create, sign or write a governed runtime record.",
-          "digest_and_bindings": "N/A. No digest or signature is accepted or generated on this path.",
-          "finite_numbers": "PASS. Historical inputs use only identity, path and date for ordering; the policy selecting current evidence never calls this helper.",
-          "fixed_format_and_port_responses": "N/A. This operation introduces no fixed-format field or external port response of its own.",
-          "independent_oracle": "N/A. The historical sort only provides a reproducible baseline measurement.",
-          "processes_and_resources": "PASS. read_text closes the input after reading and has no process to release.",
-          "strict_decoding": "PASS. The historical helper uses strict UTF-8 and standard JSON parsing; the graph test exercises the replacement at the acceptance boundary.",
-          "types_before_conversion": "PASS. This compatibility helper uses the legacy historical field representations. The acceptance boundary uses the stricter document parser."
-        },
-        "external_read": true,
-        "file": "scripts/validate_evidence_input_drift.py",
-        "function": "select_most_recent",
-        "paths": [
-          "Historical helper consumes JSON for historical IDs, dates and links."
-        ],
-        "tests": [
-          "reports/tests/test_evidence_input_drift.py::test_common_selection_graph_matrix"
-        ]
-      },
-      {
-        "checks": {
-          "complete_normative_records": "N/A. This path does not create, sign or write a governed runtime record.",
           "digest_and_bindings": "PASS. The authoritative Structural E1 decision rejects an invalid observation and leaves no usable heads. Only an admitted head reaches per-file validation.",
           "finite_numbers": "PASS. _loads rejects every non-finite numeric token and overflow, recursively including unconsumed values.",
           "fixed_format_and_port_responses": "N/A. This operation introduces no fixed-format field or external port response of its own.",
-          "independent_oracle": "PASS. The generated abstract graph oracle checks 38 cases; acquisition cases prove the refusal remains observable through the CLI.",
+          "independent_oracle": "PASS. The generated abstract graph oracle checks 36 generated graph cases; acquisition cases prove the refusal remains observable through the CLI.",
           "processes_and_resources": "PASS. The selector and pin checker close their own resources.",
           "strict_decoding": "PASS. The admitted document passes strict UTF-8 and JSON parsing in _loads; finite and Unicode scalar checks precede selection.",
           "types_before_conversion": "PASS. The acquisition decoder and the specific document loader check shape before admitting a record."
@@ -1405,34 +1426,14 @@
           "reports/tests/test_evidence_input_drift.py::EvidenceInputDriftValidatorTests::test_rejects_drifted_input",
           "reports/tests/test_evidence_input_drift.py::test_drift_reports_a_selected_input_read_failure"
         ]
-      },
-      {
-        "checks": {
-          "complete_normative_records": "N/A. This path does not create, sign or write a governed runtime record.",
-          "digest_and_bindings": "N/A. No digest or signature is accepted or generated on this path.",
-          "finite_numbers": "N/A. This operation has no numeric inputs or stored values.",
-          "fixed_format_and_port_responses": "N/A. This operation introduces no fixed-format field or external port response of its own.",
-          "independent_oracle": "N/A. The candidate path check is performed by the workflow plan gate; this allowlist delta introduces no parsing or port consumer.",
-          "processes_and_resources": "N/A. This path operates on already acquired values and opens no process or resource.",
-          "strict_decoding": "N/A. The local operation receives typed values; decoding is at the acquisition boundary.",
-          "types_before_conversion": "N/A. The local operation consumes internal typed values without coercion."
-        },
-        "external_read": false,
-        "file": "scripts/validate_ocor_development_plan.py",
-        "function": "allowed",
-        "paths": [
-          "Exact dossier paths in the extension allowlist."
-        ],
-        "tests": [
-          "reports/tests/test_evidence_input_drift.py::EvidenceInputDriftValidatorTests::test_rejects_task_without_record"
-        ]
       }
     ],
     "rows_by_file": {
       "scripts/validate_current_evidence_head.py": 24,
-      "scripts/validate_evidence_input_drift.py": 6,
-      "scripts/validate_ocor_development_plan.py": 1
+      "scripts/validate_evidence_input_drift.py": 4,
+      "scripts/validate_ocor_development_plan.py": 0
     },
+    "scan_data_disposition": "The scan was run on the corrected working-tree table over the checkpoint above, and is repeated on the committed table before the request. The recorded gate and task suite name their own execution revision.",
     "unchanged_boundaries": [
       "The historical selectors remain read-only compatibility helpers and do not participate in acceptance.",
       "The integrated E1/E2/E3 decoder, projections, and duplicate-key disposition stay under REM-0068 authority.",
