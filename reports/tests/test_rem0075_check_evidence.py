@@ -315,7 +315,7 @@ def diagnostic_repo(repo: Path, profile: str, fault: str) -> str:
         for key, text in signatures.items()
     ]
     observed = entry("diagnosis", "observed")
-    rows = reds + [observed]
+    rows = reds + ([] if fault == "absent" else [observed])
     case = '<testcase name="' + REFERENCE + '[{}]">{}</testcase>'
     names = case.format("a", "") + case.format(
         "b", "<error/>" if fault == "case" else ""
@@ -399,7 +399,7 @@ def diagnostic_repo(repo: Path, profile: str, fault: str) -> str:
         requirement_results=[result],
         observations=[
             dict(
-                label="absent" if fault == "absent" else "diagnosis",
+                label="absent" if fault == "unpaired" else "diagnosis",
                 raw_sha256="0" * 64 if fault == "observation" else observed["sha256"],
             )
         ],
@@ -569,3 +569,14 @@ def test_profile_rejects_broken_link(tmp_path: Path, fault: str, reason: str) ->
     result = diagnose(tmp_path, "0052", head)
     assert result.returncode == 1
     assert json.loads(result.stdout)["errors"][0].startswith(reason)
+
+
+def test_unpaired_observation_also_breaks_strict_command_pairing(
+    tmp_path: Path,
+) -> None:
+    head = diagnostic_repo(tmp_path, "0052", "unpaired")
+    result = diagnose(tmp_path, "0052", head)
+    assert result.returncode == 1
+    assert json.loads(result.stdout) == dict(
+        status="FAIL", errors=["invalid evidence: ValueError"]
+    )
