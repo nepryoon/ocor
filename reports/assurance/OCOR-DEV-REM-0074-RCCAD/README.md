@@ -1,0 +1,112 @@
+# OCOR-DEV-REM-0074 — Adozione della PR #599
+
+## Contratto prima del RED
+
+Base `018c04106c8b0094253072518ef7d9ed6a0d1126`, sorgente
+`521d8fff1aa31f8b33b032a258f70dc2b4bec4d4`, antenato comune
+`113f935cf6e04df460406a0b5dfea6949df6723a`. Autorità del PO
+`FABLE52-REALIGNMENT`, `ADOZIONE-PR599-FABLE52`, `CONFINE-G6` e
+`PERCORSO-G6` §2b. La cache è condizionale e REM-0070 è integrata.
+Claude Fable 5.2 (Anthropic) ha scritto il pacchetto. Codex (OpenAI,
+gpt-6.3-astra secondo ASTRA-63) cura l'adozione nel ciclo 0.
+Il loop assegna revisione e verifica tenendo conto di entrambi i fornitori.
+
+L'unità conserva la storia della sorgente con un merge su un branch proprio.
+La PR dell'unità citerà la #599, che resterà in bozza fino all'integrazione.
+Il piano ammette solo percorsi espliciti del pacchetto e del dossier.
+Il validatore del piano rigenera i due file di pianificazione. La baseline
+del guard resta identica alla sorgente. L'audit è un documento di review.
+Le sette decisioni restano separate dalla loro attuazione. Le disposition
+nei file e la registrazione delle azioni GitHub riservate al PO seguono
+l'adozione. Nessuna modifica di ruleset, event policy o check obbligatori.
+
+## Matrice e oracolo
+
+L'oracolo usa il diff Git indipendente, le impronte del PO, le chiavi attese
+dei finding e i codici di uscita. Le prove negative usano repository temporanei
+di fixture. Il checkout sotto esame conserva input e sigilli.
+
+| Controllo | Positivo | Negativo e osservazione attesa |
+| --- | --- | --- |
+| Provenienza | 12 aggiunte con byte identici | File assente, cambiato o in più interrompe il confronto |
+| Test importati | Tutti i casi del modulo raccolti e verdi | Sulla base il modulo di test da solo rileva il validatore assente |
+| Ammissione | Diff autorizzato alla base effettiva e piano stabile | Prima dell'elenco esplicito il piano rifiuta i percorsi |
+| D01 | Nuovo registro ammesso dalla fixture | Cambi a input, LLD o dossier esistente bloccati |
+| D02 | Recinto invariato | Variazione dei claim o del recinto rilevata |
+| D03 | Append al manifest e nuovo record | Perdita di una voce, rimozione o modifica del sigillo rilevata |
+| S01–S10 e D04–D07 | Osservazioni già registrate distinte dalle nuove | Divergenze consultive visibili, nessuna rigenerazione della baseline |
+| Esito | Nessun nuovo blocco e nessun controllo obbligatorio indisponibile | Errore di lettura obbligatorio impedisce PASS, modalità non valida rifiutata |
+| Workflow | Solo base in checkout, permessi contents read, credenziali non persistenti, HEAD letto come oggetti | Una differenza di SHA arresta il job prima del giudizio |
+
+Per l'adozione la base manca del guard. Eseguire la diagnosi locale con la
+baseline della sorgente e il confronto tra base e HEAD. Le PR successive
+usano il guard e la baseline della propria base. Conservare l'elenco dei
+finding nuovi e verificarli contro le decisioni applicabili. Un disallineamento
+reale senza copertura richiede registrazione separata. Il punto S10 resta
+consultivo secondo `FABLE52-PLAN-STATE-DOC-REFRESH`.
+
+## Impronte della sorgente
+
+Riprodurre con `git diff --name-status 521d8fff^ 521d8fff` e
+`git show 521d8fff:<percorso> | sha256sum`. Le sette impronte delle
+richieste coincidono con i riferimenti del PO dell'11 novembre e del
+10 dicembre 2026.
+
+| Percorso | SHA-256 |
+| --- | --- |
+| `.github/workflows/ocor-alignment-guard.yml` | `fe926757a2f13fc3f5ce1a7c2a68b0c79629602ac3ba9ec1a23f70c5d6a851b5` |
+| `reports/development/ALIGNMENT_BASELINE.json` | `70f618e46164ebce8ecf3f2b803cc0c099f980997a7fbd083480b02a8ce66dbc` |
+| `reports/development/decision_requests/FABLE52-ALIGNMENT-GUARD-ENFORCEMENT.md` | `f838f1c55856658c3da5a3ab17d95d86a4c21d28ddf56c3715a57ac21ef03769` |
+| `reports/development/decision_requests/FABLE52-EVIDENCE-TOOLS-VERSIONING.md` | `abaa3c0ca26663d120843ce6573bcc547e3c554f92f33142dd90545384b0d8ca` |
+| `reports/development/decision_requests/FABLE52-LOOP-INSTRUCTIONS-AND-ARCHIVE.md` | `9305bc8cc57d461b28ffb9fa0b0ad98d88bc84834270c1c90311333a6b49d789` |
+| `reports/development/decision_requests/FABLE52-PLAN-STATE-DOC-REFRESH.md` | `0f711ebf03b254586f57a61f564f2005cc14dbb72d29e41c7f253f5626387314` |
+| `reports/development/decision_requests/FABLE52-POST-POC-PROGRAMME.md` | `e00a3c3b0d50a2e844a0d35deda61f961ab43ab85ca173732a267a54febfda23` |
+| `reports/development/decision_requests/FABLE52-RUNTIME-PACKAGING-AND-CLI.md` | `4dc3d15063ba9a5cdafb86c33abace7b757e0a39e3443bf7f1f120e668dfe5da` |
+| `reports/development/decision_requests/FABLE52-SCOPE-ALLOWLIST-DATA.md` | `dc69ecf3e028f14f90841907c95c888972d87be3a90269974ef4be8ef456e8bd` |
+| `reports/review/OCOR_FABLE52_AUDIT_2026-11-11.md` | `47939724e04f8949b3055fa6ff29a218a9b2361a9496316c6baa369a703a91aa` |
+| `reports/tests/test_validate_alignment_invariants.py` | `f02b5587f9d51082006d82b01155501d53b90d2c6d4c4efae1d8592c4349e90b` |
+| `scripts/validate_alignment_invariants.py` | `2aed36a2315c920b149e690b2a91b2b318756223221344c3a3ff1fd783e0f2a8` |
+
+## Ingressi alla base
+
+`select_current_heads(Store(Path.cwd(), None))` in
+`scripts/validate_current_evidence_head.py` seleziona le 75 teste
+ammesse senza finding. Su 980 ingressi, nessuna deriva e nessun riferimento
+al pacchetto, al dossier, al validatore del piano o ai due file generati.
+Rimisurare sul diff finale e riqualificare le teste coinvolte secondo
+`EVIDENCE-INPUTS-AND-RETENTION` A1. Conservare le prove secondo B2.
+
+Il controllo distinto con `discover_records` e `select_most_recent`
+di `scripts/validate_evidence_input_drift.py` copre 87 gruppi. Le seguenti
+impronte sono esterne al gruppo completato. V indica
+`scripts/validate_ocor_development_plan.py`, P indica
+`reports/planning/OCOR_PLAN_RUN_STATE.json`. Restano storiche.
+
+| Record | File | SHA-256 |
+| --- | --- | --- |
+| `OCOR-DEV-REM-0018-requalified-rem0063-ci-argv-45c0a6b11a80` | V | `1e9ae1aa23c1874f81ade2597e16082de72ac0c03b19b5032d2634f9d8ab3d0d` |
+| `OCOR-DEV-REM-0022-requalified-fuseki-20261121-dd0467f18816` | V | `c284752fc081be0a9e7ee63da42460aa3e54fd79a562c32ab8bc98d329123827` |
+| `OCOR-DEV-REM-0023-requalified-rem0063-ci-argv-45c0a6b11a80` | V | `1e9ae1aa23c1874f81ade2597e16082de72ac0c03b19b5032d2634f9d8ab3d0d` |
+| `OCOR-DEV-REM-0036-requalified-rem0059-636975eaacd7` | V | `7bcb652ccbed7d5154d3231b386725dbb31bfe199c5a9ac053977e6828ce196b` |
+| `OCOR-DEV-REM-0037-requalified-rem0063-cycle12d-049a64961b80` | P | `a9b523fa50b7cce5dc3f9d476a81fe4aa08d0f3cfd3d3b5d7531256641c25c78` |
+| `OCOR-DEV-REM-0037-requalified-rem0063-cycle12d-049a64961b80` | V | `9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806` |
+| `OCOR-DEV-REM-0038-requalified-rem0063-ci-argv-45c0a6b11a80` | V | `1e9ae1aa23c1874f81ade2597e16082de72ac0c03b19b5032d2634f9d8ab3d0d` |
+| `OCOR-DEV-REM-0047-requalified-rem0063-cycle12d-049a64961b80` | P | `a9b523fa50b7cce5dc3f9d476a81fe4aa08d0f3cfd3d3b5d7531256641c25c78` |
+| `OCOR-DEV-REM-0047-requalified-rem0063-cycle12d-049a64961b80` | V | `9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806` |
+| `OCOR-DEV-REM-0053-requalified-rem0054-ff0508c04e5c` | P | `2cbe44c0bde095c486c1ab24c1e2e21e065744cf084bf9c510b116d89c7f2952` |
+| `OCOR-DEV-REM-0053-requalified-rem0054-ff0508c04e5c` | V | `62661c88b7c864748d0ec8a31b9128dd8b6bb1a5ee7da34259966abdca1e6bf1` |
+| `OCOR-DEV-REM-0056-requalified-rem0063-cycle12d-049a64961b80` | P | `a9b523fa50b7cce5dc3f9d476a81fe4aa08d0f3cfd3d3b5d7531256641c25c78` |
+| `OCOR-DEV-REM-0056-requalified-rem0063-cycle12d-049a64961b80` | V | `9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806` |
+| `OCOR-DEV-REM-0062-requalified-rem0063-cycle12d-049a64961b80` | V | `9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806` |
+| `OCOR-DEV-REM-0064-requalified-rem0063-cycle12d-049a64961b80` | P | `a9b523fa50b7cce5dc3f9d476a81fe4aa08d0f3cfd3d3b5d7531256641c25c78` |
+| `OCOR-DEV-REM-0064-requalified-rem0063-cycle12d-049a64961b80` | V | `9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806` |
+
+## Uscita e rollback
+
+Prima della campagna servono i controlli locali ricavati dai workflow
+e la revisione preventiva. Poi campagna completa, verifica indipendente,
+sigillo e tredici check verdi sull'HEAD esatto. Nessun credito qualificante
+deriva dall'inventario. Prima del merge il rollback lascia l'unità separata.
+Dopo il merge occorre un revert governato con nuova verifica dei gate.
+Nessuna migrazione di dati. E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED,
+PoC e Production NO-GO.
