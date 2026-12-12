@@ -36,6 +36,7 @@ _AUTHORIZED_LONG_FORM = (
 )
 RECON_DIR = "reports/assurance/OCOR-DEV-REM-0068-RCCAD/reconciliation"
 JSON_DEPTH_LIMIT = 11
+GIT_TIMEOUT_SECONDS = 120
 CODES = (
     "AMBIGUOUS_IDENTITY",
     "CYCLE",
@@ -1492,6 +1493,16 @@ def _regular_file(path: Path) -> bool:
     return stat.S_ISREG(info.st_mode)
 
 
+def _git_listing_entries(raw: bytes) -> list[bytes] | None:
+    """Return complete `git ls-tree -z` entries, or reject a broken response."""
+    if not raw:
+        return []
+    if not raw.endswith(b"\0"):
+        return None
+    entries = raw[:-1].split(b"\0")
+    return entries if all(entries) else None
+
+
 class Store:
     """Bytes of one tree: the worktree, one git commit, or an explicit graph."""
 
@@ -1524,6 +1535,19 @@ class Store:
             return self.evidence_dir / evidence_relative.relative_to(evidence_prefix)
         return self.root / relative
 
+    def _git_bytes(self, *args: str) -> bytes | None:
+        try:
+            result = subprocess.run(
+                ["git", *args],
+                cwd=self.root,
+                capture_output=True,
+                check=False,
+                timeout=GIT_TIMEOUT_SECONDS,
+            )
+        except (OSError, ValueError, subprocess.SubprocessError):
+            return None
+        return result.stdout if result.returncode == 0 else None
+
     def read(self, relative: str) -> bytes | None:
         if self._memory is not None:
             if relative in self._memory:
@@ -1541,18 +1565,7 @@ class Store:
                 return path.read_bytes()
             except (OSError, ValueError):
                 return None
-        try:
-            probe = subprocess.run(
-                ["git", "cat-file", "blob", f"{self.commit}:{relative}"],
-                cwd=self.root,
-                capture_output=True,
-                check=False,
-            )
-        except (OSError, ValueError):
-            return None
-        if probe.returncode != 0:
-            return None
-        return probe.stdout
+        return self._git_bytes("cat-file", "blob", f"{self.commit}:{relative}")
 
     def read_present(self, relative: str) -> tuple[bool, bytes | None]:
         """Whether the tree has the name ``relative``, and the bytes it gives.
@@ -1580,18 +1593,13 @@ class Store:
             except OSError as error:
                 return error.errno not in _ABSENT_ERRNOS, None
             return True, self.read(relative)
-        try:
-            listing = subprocess.run(
-                ["git", "ls-tree", "-z", self.commit, "--", relative],
-                cwd=self.root,
-                capture_output=True,
-                check=False,
-            )
-        except (OSError, ValueError):
+        listing = self._git_bytes("ls-tree", "-z", self.commit, "--", relative)
+        if listing is None:
             return True, None
-        if listing.returncode != 0:
+        entries = _git_listing_entries(listing)
+        if entries is None:
             return True, None
-        if not listing.stdout:
+        if not entries:
             return False, None
         return True, self.read(relative)
 
@@ -1630,23 +1638,13 @@ class Store:
                 self.enumeration_errors.append(prefix)
             return sorted(found)
         # Without -z, git quotes non-ASCII paths and the quoted line fails the prefix test.
-        try:
-            listing = subprocess.run(
-                ["git", "ls-tree", "-r", "-z", "--name-only", self.commit],
-                cwd=self.root,
-                capture_output=True,
-                check=False,
-            )
-        except OSError:
-            self.enumeration_errors.append("reports/evidence")
-            return []
-        if listing.returncode != 0:
-            self.enumeration_errors.append("reports/evidence")
+        listing = self._git_bytes("ls-tree", "-r", "-z", "--name-only", self.commit)
+        entries = None if listing is None else _git_listing_entries(listing)
+        if entries is None:
+            self.enumeration_errors.append(prefix)
             return []
         names: list[str] = []
-        for raw_name in listing.stdout.split(b"\0"):
-            if not raw_name:
-                continue
+        for raw_name in entries:
             # Git blob names are raw bytes. surrogateescape keeps a non-UTF-8 name until read.
             line = raw_name.decode("utf-8", "surrogateescape")
             if _below(line, prefix):
