@@ -255,3 +255,317 @@ def test_standalone_help_and_explicit_profile(tmp_path: Path) -> None:
         )
         assert result.returncode == code
         assert "usage:" in result.stdout + result.stderr
+
+
+# Independent inputs for the profiles that also invoke the runtime validator.
+SIGNATURES = {
+    "0051-repair1": "FAILED 15 failed, 6 passed",
+    "0052": "ModuleNotFoundError: No module named 'ocor_runtime.memory.retrieval'",
+    "0053-repair2": "ModuleNotFoundError: No module named 'ocor_runtime.memory.embeddings'",
+    "0054": "ModuleNotFoundError: No module named 'ocor_runtime.memory.consolidation'",
+}
+TEST_FILE = "ocor-runtime/tests/tasks/test_ocor_dev_0004.py"
+REFERENCE = (
+    TEST_FILE + "::test_records_content_addressed_evidence_and_requirement_ledger"
+)
+
+
+def diagnostic_repo(repo: Path, profile: str, fault: str) -> str:
+    task = "OCOR-DEV-" + profile[:4]
+    gate = repo / GATE
+    gate.mkdir(parents=True)
+    manifest = gate / "MANIFEST.json"
+    previous = {"task_id": "older", "sha256": "1" * 64}
+    prior = dict(artifacts=[previous], requirement_results=[previous])
+    old = {"task_id": task, "sha256": "0" * 64}
+    git(repo, "init", "-q", "--object-format=sha1")
+    (repo / "source").write_bytes(b"source")
+    git(repo, "add", "source")
+    git(repo, "read-tree", "--prefix=inputs/", git(repo, "write-tree"))
+    manifest.write_text(json.dumps(prior))
+    git(repo, "add", "reports")
+    git(repo, "commit", "-qm", "common")
+    common = git(repo, "rev-parse", "HEAD")
+    if fault == "main":
+        manifest.write_text(json.dumps(dict(prior, requirement_results=[])))
+        git(repo, "add", "reports")
+        main = git(
+            repo, "commit-tree", git(repo, "write-tree"), "-p", common, "-m", "main"
+        )
+    else:
+        main = common
+    git(repo, "update-ref", "refs/remotes/origin/main", main)
+    baseline = dict(prior)
+    if profile in ("0051-repair1", "0053-repair2") or fault == "old":
+        baseline["artifacts"] = [previous, old]
+    if fault == "commit":
+        baseline["artifacts"] = []
+    manifest.write_text(json.dumps(baseline))
+    git(repo, "add", "reports")
+    git(repo, "commit", "--allow-empty", "-qm", "execution")
+    base = git(repo, "rev-parse", "HEAD")
+
+    signatures = {"RED": SIGNATURES[profile]}
+    if profile == "0053-repair2":
+        signatures.update(
+            RED_REPAIR_1="3 failed, 3 passed", RED_REPAIR_2="25 failed, 65 passed"
+        )
+    reds = [
+        entry("tdd-" + key.lower().replace("_", "-"), "wrong" if fault == key else text)
+        for key, text in signatures.items()
+    ]
+    observed = entry("diagnosis", "observed")
+    rows = reds + [observed]
+    case = '<testcase name="' + REFERENCE + '[{}]">{}</testcase>'
+    names = case.format("a", "") + case.format(
+        "b", "<error/>" if fault == "case" else ""
+    )
+    if fault == "unmapped":
+        names += '<testcase name="another"/>'
+    commands: list[dict[str, Any]] = []
+    counts = dict(passed=2, failed=0, skipped=0, not_executed=0)
+    for label in (
+        "task-run-1",
+        "task-run-2",
+        "task-run-3",
+        "task-validation-command",
+        "task-junit",
+        "full-suite-junit",
+        "full-suite-runner-result",
+        "mutation-probe-result",
+    ):
+        output = {
+            "task-junit": "<testsuite>" + names + "</testsuite>",
+            "full-suite-junit": '<testsuite tests="5" skipped="%d"/>'
+            % (fault == "full"),
+            "full-suite-runner-result": json.dumps(
+                {"status": "FAIL" if fault == "runner" else "PASS"}
+            ),
+            "mutation-probe-result": json.dumps(
+                {} if fault == "empty" else {"M": {"killed": fault != "survivor"}}
+            ),
+        }.get(label, "run")
+        row = entry(label, output)
+        command: dict[str, Any] = dict(
+            label=label, raw_sha256=row["sha256"], exit_code=0, status="PASS"
+        )
+        if label == "full-suite-junit":
+            command["result"] = dict(counts, passed=5)
+        elif label.startswith(("task-run", "task-validation")):
+            command["result"] = dict(counts, passed=1 if fault == label else 2)
+        commands.append(command)
+        rows.append(row)
+    if fault == "pair":
+        commands[0]["raw_sha256"] = "0" * 64
+    if fault == "status":
+        commands[0]["status"] = "SKIPPED"
+    if fault == "self":
+        observed["output"] += "!"
+    raw = "".join(json.dumps(row) + "\n" for row in rows).encode()
+    log = dict(path=task + ".log", sha256=sha(raw))
+    result = dict(
+        case_id="C",
+        tests=[REFERENCE],
+        result=dict(counts),
+        real_backend_tests=[] if fault == "backend" else ["live"],
+        requirement_id="BR-003",
+        method="test/dimostrazione",
+        metric="fixture",
+        threshold="fixture",
+        baseline="fixture",
+        dataset_or_scenario="fixture",
+        release_digest="sha256:" + "0" * 64,
+        raw_log=log,
+        status="PASS",
+        owner="fixture",
+        signature=dict(scheme="fixture", signer="fixture", value="fixture"),
+        method_evidence=[
+            dict(path=TEST_FILE, sha256=sha((TOOL.parents[2] / TEST_FILE).read_bytes()))
+        ],
+    )
+    findings = [{"id": f"VF-{i:03d}"} for i in range(1, 5)]
+    record = dict(
+        task_id=task,
+        result="FAIL" if fault == "validator" else "PASS",
+        commit=base,
+        environment={},
+        created_at="fixture",
+        inputs={
+            "source": sha(b"wrong" if fault == "input" else b"source"),
+            "inputs_tree": git(repo, "rev-parse", "HEAD:inputs"),
+        },
+        raw_output_sha256=sha(raw),
+        commands=commands,
+        requirement_results=[result],
+        observations=[
+            dict(
+                label="absent" if fault == "absent" else "diagnosis",
+                raw_sha256="0" * 64 if fault == "observation" else observed["sha256"],
+            )
+        ],
+        tdd={
+            key: dict(raw_sha256=row["sha256"])
+            for key, row in zip(signatures, reds, strict=True)
+        },
+        repair_cycle=2,
+        repair=dict(
+            findings=findings[:3][::-1] if fault == "repair" else findings[:3],
+            previous_cycle=dict(
+                findings=findings[:-1] if fault == "prior" else findings
+            ),
+        ),
+        residual_risks=[
+            {
+                "future": "next unit after this task",
+                "backup": "OCOR-DEV-0058",
+                "remediation": "remediation of OCOR-DEV-0052",
+            }.get(fault, "OCOR-DEV-0058 withdrawn")
+        ],
+    )
+    data = json.dumps(record).encode()
+    (gate / (task + ".json")).write_bytes(data)
+    (gate / log["path"]).write_bytes(raw)
+    artifacts = [] if fault == "artifact" else [previous]
+    artifacts.extend(
+        [
+            dict(task_id=task, path=task + ".json", sha256=sha(data)),
+            dict(task_id=task + "-RAW", **log),
+        ]
+    )
+    manifest.write_text(
+        json.dumps(
+            dict(
+                gate="G5",
+                artifacts=artifacts,
+                requirement_results=[] if fault == "requirement" else [previous],
+            )
+        )
+    )
+    git(repo, "add", "reports")
+    git(repo, "commit", "-qm", "head")
+    return git(repo, "rev-parse", "HEAD")
+
+
+def diagnose(repo: Path, profile: str, head: str) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        [sys.executable, "-O", str(TOOL), str(repo), head, "--profile", profile],
+        capture_output=True,
+        text=True,
+        timeout=20,
+    )
+
+
+@pytest.mark.parametrize("profile", SIGNATURES)
+@pytest.mark.parametrize("fault", ["good", "RED", "validator"])
+def test_profile_with_trusted_validator(
+    tmp_path: Path, profile: str, fault: str
+) -> None:
+    head = diagnostic_repo(tmp_path, profile, fault)
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "scripts/validate_runtime_evidence.py").write_text(
+        f"from pathlib import Path\nPath({str(tmp_path / 'executed')!r}).touch()\n"
+    )
+    result = diagnose(tmp_path, profile, head)
+    assert not (tmp_path / "executed").exists()
+    errors = {
+        "good": [],
+        "RED": ["tdd RED raw mismatch"],
+        "validator": ["validate_runtime_evidence failed"],
+    }[fault]
+    assert result.returncode == int(bool(errors))
+    assert json.loads(result.stdout) == dict(
+        head=head,
+        status="FAIL" if errors else "PASS",
+        errors=errors,
+        full_suite=TOTALS,
+        task_cases=2,
+        mutants=1,
+    )
+
+
+@pytest.mark.parametrize(
+    ("profile", "fault", "reason"),
+    [
+        ("0051-repair1", "main", ""),
+        ("0051-repair1", "commit", ""),
+        ("0051-repair1", "artifact", "pre-existing manifest artifacts not preserved"),
+        ("0052", "old", "pre-existing manifest artifacts not preserved"),
+        (
+            "0054",
+            "requirement",
+            "pre-existing manifest requirement_results not preserved",
+        ),
+        (
+            "0053-repair2",
+            "main",
+            "pre-existing manifest requirement_results not preserved vs origin/main",
+        ),
+        (
+            "0053-repair2",
+            "commit",
+            "pre-existing manifest artifacts not preserved vs {base}",
+        ),
+        ("0053-repair2", "RED_REPAIR_1", "tdd RED repair-1 raw mismatch"),
+        ("0053-repair2", "RED_REPAIR_2", "tdd RED repair-2 raw mismatch"),
+        ("0053-repair2", "repair", "repair record mismatch"),
+        ("0053-repair2", "prior", "repair record mismatch"),
+        (
+            "0053-repair2",
+            "future",
+            "residual still attributes coverage to an unregistered remediation",
+        ),
+        (
+            "0053-repair2",
+            "remediation",
+            "residual still attributes coverage to an unregistered remediation",
+        ),
+        (
+            "0053-repair2",
+            "backup",
+            "residual still attributes backup/restore to OCOR-DEV-0058",
+        ),
+    ],
+)
+def test_manifest_and_repair_boundaries(
+    tmp_path: Path, profile: str, fault: str, reason: str
+) -> None:
+    head = diagnostic_repo(tmp_path, profile, fault)
+    result = diagnose(tmp_path, profile, head)
+    assert result.returncode == int(bool(reason))
+    assert json.loads(result.stdout)["errors"] == (
+        [reason.format(base=git(tmp_path, "rev-parse", "HEAD^"))] if reason else []
+    )
+
+
+@pytest.mark.parametrize(
+    ("fault", "reason"),
+    [
+        ("self", "raw entry self-hash mismatch diagnosis"),
+        ("pair", "command/raw mismatch task-run-1"),
+        ("status", "a command is not PASS"),
+        ("absent", "observation without raw entry"),
+        ("observation", "observation raw mismatch diagnosis"),
+        ("case", "task junit not all PASS"),
+        ("backend", "case count mismatch C"),
+        ("unmapped", "task tests not fully mapped"),
+        ("runner", "full-suite runner not PASS"),
+        ("full", "full-suite counts mismatch"),
+        ("empty", "mutation survivor"),
+        ("survivor", "mutation survivor"),
+        ("input", "input mismatch source at "),
+        *[
+            (label, label + " counts mismatch")
+            for label in (
+                "task-run-1",
+                "task-run-2",
+                "task-run-3",
+                "task-validation-command",
+            )
+        ],
+    ],
+)
+def test_profile_rejects_broken_link(tmp_path: Path, fault: str, reason: str) -> None:
+    head = diagnostic_repo(tmp_path, "0052", fault)
+    result = diagnose(tmp_path, "0052", head)
+    assert result.returncode == 1
+    assert json.loads(result.stdout)["errors"][0].startswith(reason)

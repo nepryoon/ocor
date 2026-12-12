@@ -723,3 +723,39 @@ mirati e 186 PASS complessivi, zero skip, uscita 0, con
 `python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py --tb=short`.
 Nessun credito di requisito. Restano 20 profili da trattare, le altre
 famiglie dell'inventario e la redazione alla fonte.
+
+## Iterazione 6 di stima 3, ciclo 0 — profili 0051–0054
+
+Codex (OpenAI), implementatore di riserva, modello indicato da ASTRA-63
+`gpt-6.3-astra`, effort non esposto. Base del passo
+`40320a426b5d551182b714607295d65b2c632403`. I digest dei 21 sorgenti
+corrispondono alla tabella di inventario. Si applicano i quattro percorsi
+da `ocor-dev-0051-repair1` a `ocor-dev-0054` e i relativi SHA-256.
+
+### Oracolo prima del port
+
+Confrontare il codice di uscita e il documento JSON conclusivo dei due
+comandi sugli stessi oggetti Git e sulla stessa ref origin/main. Il
+validatore runtime è quello fidato accanto allo strumento. Passargli
+soltanto la copia temporanea dei tre blob G5, con il task e
+`--non-skipped`. Un validatore dell'albero in esame che scrive una
+sentinella non deve essere eseguito. I messaggi liberi del sottoprocesso
+restano fuori dal documento. Un rifiuto del validatore deve comparire
+fra gli errori anche se tutti i controlli storici sono verdi.
+
+| Profilo | Base di confronto per artifacts e requirement_results | Firma RED |
+| --- | --- | --- |
+| 0051-repair1 | merge-base di origin/main e testa, senza la coppia su entrambi i lati | FAILED e 15 failed, 6 passed |
+| 0052 | commit di esecuzione integrale contro testa senza la coppia | import mancante di retrieval |
+| 0053-repair2 | commit di esecuzione e origin/main separatamente, senza la coppia su entrambi i lati | import mancante di embeddings, poi 3 failed, 3 passed e 25 failed, 65 passed |
+| 0054 | come 0052 | import mancante di consolidation |
+
+Positivi su un repository effimero con due nomi JUnit, quattro conteggi
+dei comandi, una osservazione, un mutante ucciso e runner PASS. Alterare
+un legame alla volta mantenendo coerenti gli hash esterni. Distinguere
+la perdita di una voce precedente dalla sola variazione della coppia,
+un caso non mappato da un conteggio errato, e un runner fallito dai
+contatori JUnit. Per 0053 variare anche ordine dei finding e attribuzione
+del rischio. Confrontare inoltre candidato e sigillo reali per ogni
+profilo. Il validatore corrente e origin/main possono rifiutare i record
+storici. Un rifiuto riprodotto non accredita alcuna qualifica.
