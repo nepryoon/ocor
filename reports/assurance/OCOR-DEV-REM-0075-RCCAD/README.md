@@ -461,3 +461,86 @@ al livello del modulo e conservano l'ultima definizione per nome. La sintesi
 locale usa il prefisso `test`, il confronto ordinato usa `test_`. Questi
 risultati descrivono le differenze osservate dagli strumenti. Non provano
 l'equivalenza semantica dei test. I confronti specializzati restano aperti.
+
+## Scanner di supply chain
+
+Iterazione 3 di stima 3, ciclo 0. Codex (OpenAI, `gpt-6.3-astra` secondo
+ASTRA-63, effort non esposto) ha confrontato i quattro `supply_chain.py`
+e i due `supply_scan.py` elencati nella tabella delle sorgenti. I sei file
+regolari misurati e il corpo Python del passo `Run pinned in-repository scanners`
+di `.github/workflows/ocor-supply-chain.yml` hanno SHA-256
+`d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e`.
+Si riproducono quindi con un solo comando. L'oracolo dei test estrae
+quel corpo dal workflow, rimuove i dieci spazi YAML, conserva il newline
+finale e verifica il digest prima dell'esecuzione.
+
+### RED e GREEN
+
+Comando `python -m pytest -q reports/tests/test_rem0075_supply_chain.py --tb=short`,
+Python 3.12.11. Al RED `f8d02fce073286e2971c83c11fed24b11b5ee468`
+l'oracolo ha restituito gli esiti previsti, mentre il comando mancante
+ha restituito 2 su tutti i 19 casi. Uscita pytest 1, SHA-256 del log
+diagnostico locale `98119ab71074239ea6a34717557a86b415f04c2fac5282dccf8af3f6b46dd573`.
+Al GREEN `d77418d5a4a000b31e352ac49670adcc977c1f43`, 19 PASS, uscita 0.
+Il comando `scripts/evidence_tools/supply_chain.py` ha SHA-256
+`f2762d183e5c8ac48ff4531a23ae6a9f7afc3bc2f1d6d2c19acfeaead4dacd5f`.
+Insieme ai test AST e a `reports/tests/test_rem0034_secret_registry.py`
+si ottengono 89 PASS, zero skip.
+
+Ogni caso confronta uscita, stderr vuoto, stdout e i cinque report come byte.
+Prima del secondo comando elimina i report prodotti dal primo e ripristina
+i dati di prova nella directory di output. La matrice comprende:
+
+- albero pulito, suffissi, directory escluse, output e cartella con prefisso
+  comune, file di 1.999.999, 2.000.000 e 2.000.001 byte;
+- sintassi Python, chiamate vietate, ordinamento, regole sui segreti,
+  numero di riga e file di testo non decodificabile;
+- unico registro del checkout, assenza, chiavi duplicate, tipo alterato,
+  regola cambiata, spaziatura, record sigillato, copia, modifica di un byte,
+  record fuori soglia o illeggibile;
+- lock assente o malformato, pacchetto locale, versione assente, licenza
+  vietata, digest mancanti, invalidi o ripetuti e ordinamento nella SBOM.
+
+Il port vincola il registro REM-0034 con SHA-256 della serializzazione
+`json.dumps(registry, sort_keys=True).encode("utf-8")` dopo il rifiuto
+delle chiavi duplicate. Il digest atteso è
+`49be7cbfa028625a62d181a097359c22c0ae6928bc269cfeae4fd81d97ea4621`.
+Restano distinti i due controlli sul record. Un byte in più sul record
+ancora leggibile dà due finding di binding e tre lessicali come nell'originale.
+
+### Confronto su checkout pulito
+
+Dalla radice del worktree staccato al GREEN, usare una directory dedicata
+e vuota fuori dal checkout per ciascun comando. Impostare `OCOR_SCAN_ROOT=.`,
+`OCOR_SCANNER_VERSION=1.1.0` e `OCOR_SCAN_OUTPUT` alla rispettiva directory.
+Eseguire con Python il corpo del workflow verificato come sopra, poi il
+comando versionato. Entrambi escono 0 con zero finding bloccanti e tre
+sospensioni REM-0034. Il confronto con `cmp` e `diff -qr` dà uscita 0.
+
+| Output | SHA-256 comune |
+| --- | --- |
+| `stdout` | `8de31aecc5be33dca62ae794d61cb575cf47a8120f3620974f46b389bc1434b3` |
+| dependencies.json | `2ec479dbb9e823d35a143515acd1366fd8d77591d2f48fe969669c9b93a42f2c` |
+| sbom.cdx.json | `e8ad5dd6c4a5d240414f3bd8a8d6c9bbd7562a8dee65773739b7d6c8c7a76db3` |
+| secrets.json | `59d54bfa7e27a28769f226bcdeb0a53c19653ae1cc113d28e485e4008b64b289` |
+| static.json | `16891e94f956491e7e73f98c7ef6d465855a3ca84b843f09cb488149f2d0bc44` |
+| summary.json | `d4291669fbde03882f4907f23bd0cc20fa1c4da0bf45140dd64492477d678862` |
+
+Controllo distinto sulla selezione. Da `git ls-files -z` filtrare per
+suffisso senza distinzione di maiuscole, dimensione fino a 2.000.000 byte
+inclusi e assenza di segmenti `.git`, `.ocor`, `.venv` e `__pycache__`.
+Ordinare come oggetti Path e confrontare ciascuna coppia di percorso assoluto
+e relativo POSIX con `candidates`. Calcolare SHA-256 di
+`json.dumps(relative_paths).encode()` per le due liste in ordine.
+
+| Selezione | Percorsi | SHA-256 |
+| --- | ---: | --- |
+| .py | 412 | `bb4717b01aae25a1bba1f44970fe1f8eabc67f93726fab61f3e16c7ecfa673f7` |
+| .py, .proto, .yaml, .yml, .md, .txt, .toml, .ttl, .json | 1510 | `7c8c434880fa20da0735c1b9ebec6ca933dafab3c844d5e11a04011b6dbcaec9` |
+
+Limiti ereditati. Il comando legge il filesystem locale, compresi i file
+non tracciati selezionabili. Usare un checkout pulito e un output dedicato
+che non contenga la radice analizzata. La versione nel report è il valore
+passato dal chiamante. Il confronto riguarda il profilo fissato e non
+cambia lo scanner della CI o il registro delle sospensioni. Gli altri
+strumenti e la redazione alla fonte restano da completare.
