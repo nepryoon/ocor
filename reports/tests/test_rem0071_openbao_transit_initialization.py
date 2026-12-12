@@ -236,6 +236,7 @@ def test_truncated_openbao_http_response_reports_typed_error_and_closes_response
         b"\xff", b"{", b"null", b"[]", b'{"value":NaN}', b'{"value":Infinity}',
         b'{"value":-Infinity}', b'{"value":1e999}', rb'{"data":{"k":"\ud800"}}',
         rb'{"data":{"\udfff":0}}',
+        pytest.param(b'{"data":' + b"[" * 10_000 + b"0" + b"]" * 10_000 + b"}", id="json-nesting"),
     ),
 )
 def test_malformed_openbao_response_is_a_typed_error(
