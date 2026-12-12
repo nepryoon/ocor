@@ -383,6 +383,13 @@ def diagnostic_repo(repo: Path, profile: str, fault: str) -> str:
             dict(path=TEST_FILE, sha256=sha((TOOL.parents[2] / TEST_FILE).read_bytes()))
         ],
     )
+    if fault in ("outside-raw", "outside-method"):
+        (repo / "copy").write_bytes(raw)
+        outside = dict(path=str(repo / "copy"), sha256=sha(raw))
+        if fault == "outside-raw":
+            result["raw_log"] = outside
+        else:
+            result["method_evidence"] = [outside]
     findings = [{"id": f"VF-{i:03d}"} for i in range(1, 5)]
     record = dict(
         task_id=task,
@@ -580,3 +587,11 @@ def test_unpaired_observation_also_breaks_strict_command_pairing(
     assert json.loads(result.stdout) == dict(
         status="FAIL", errors=["invalid evidence: ValueError"]
     )
+
+
+@pytest.mark.parametrize("fault", ["outside-raw", "outside-method"])
+def test_validator_cannot_use_uncommitted_artifacts(tmp_path: Path, fault: str) -> None:
+    head = diagnostic_repo(tmp_path, "0052", fault)
+    result = diagnose(tmp_path, "0052", head)
+    assert result.returncode == 1
+    assert json.loads(result.stdout)["errors"] == ["validate_runtime_evidence failed"]
