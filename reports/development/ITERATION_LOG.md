@@ -18410,3 +18410,73 @@ invariati. Solo per dipendenze sarebbero pronti 0060, 0062, 0063 e 0064,
 ancora esclusi da G6.
 
 Prossima azione. Ripartire dal checkpoint su governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Controllare le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION. Se decise, riprendere in ordine il percorso di stato, la PR #975 senza rerun di 49025636492 né merge a ec6492d5, quindi REM-0073 a 78c24ad7 e REM-0074 a 3ee41ad10c97a84d8bff81af93f8e1b9f035d1e5 in .ocor/worktrees/rem-0074-fable52-adoption su governed/ocor-dev-rem-0074-fable52-adoption. Per REM-0074 applicare soltanto le opzioni decise, rimisurare i pin, completare autocontrollo e gate prima della revisione. Se tutte pendenti, iniziare l’inventario indipendente degli strumenti di evidenza secondo FABLE52-EVIDENCE-TOOLS-VERSIONING (2026-12-10) e PERCORSO-G6 §3, verificando il primo ID libero anche sui branch di stato. Rinviare la registrazione delle disposition Fable al primo sync dopo l’adozione. Nessuna campagna G6.
+
+
+## 2026-12-12T22:22:14Z — REM-0075, inventario degli strumenti di evidenza
+
+Codex (OpenAI, modello indicato da ASTRA-63 `gpt-6.3-astra`, effort non
+esposto), implementatore di riserva, iterazione 1 di stima 3, ciclo 0.
+Ripresa da `429b02b1d181ceb7f514da91007f5140fd8455b2` sul branch
+`governed/state-sync-rem0067-remeasure-20261212`. Base di main
+`018c04106c8b0094253072518ef7d9ed6a0d1126`, PR #974 già integrata.
+Preambolo riletto il 12 dicembre alle 22:21 UTC, SHA-256
+`f66a0ea6834db314a9c8c95c612d9391947b086f9d9a8f6263c9d3c48443b41f`.
+Quattro richieste aperte senza disposition. La PR #975 resta ferma dopo
+i FAIL dei run 49025636492 e 49025636474. Nessun rerun. Le dipendenze
+del backlog renderebbero pronti 0060, 0062, 0063 e 0064. PERCORSO-G6
+continua a escludere l'avvio di queste campagne.
+
+FABLE52-EVIDENCE-TOOLS-VERSIONING (2026-12-10), opzione 1, testo e SHA-256
+verificati a `521d8fff1aa31f8b33b032a258f70dc2b4bec4d4`. Registrazione
+della disposition dopo l'adozione del pacchetto. Primo ID libero verificato
+su main, stato sospeso e branch di lavoro. In base a CONTINUITA-OPERATIVA
+e PERCORSO-G6 §3 è eseguibile l'inventario indipendente.
+Branch `governed/ocor-dev-rem-0075-evidence-tools`, worktree
+`.ocor/worktrees/rem-0075-evidence-tools`, contratto e misura
+`00ec8758a61ba356e8a6b03f9efe8558f3d04970`, WIP pubblicato
+`4c11bf494dfb1bfd98dfa3076512bc05156acf6a`.
+
+Checksum 8/8. Il primo harness nella venv principale ha dato 8 PASS e
+4 NOT_EXECUTED. Con Python 3.12.11 e le dipendenze del lock, 14 PASS.
+Il primo preflight nel worktree dello stato non trovava il Python locale.
+Dopo uv sync frozen offline nel nuovo worktree, preflight PASS. Nessuna
+modifica di tag. Entrambi gli inspect di Fuseki hanno restituito
+`sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1`.
+Bootstrap di sviluppo, limite 600 s e 120 s per init, fixture e controlli,
+osservazione entro 60 s. Primo avvio fallito perché il file env copiato
+puntava alla CA SPIRE assente in un vecchio worktree. Dopo teardown e
+rimozione della sola copia, il bootstrap ha creato la CA temporanea del
+nuovo worktree. Inizializzazione e fixture PASS, 11/11 servizi READY,
+15 container senza riavvii o OOM, teardown con zero risorse residue.
+Nessuna qualifica runtime dedotta.
+
+La misura di F-10 sulla base dell'audit trova 351 JSON con la directory
+e 79 con un percorso di script. Sulla nuova base sono 438 e 98 su 738.
+I riscontri nei log aggiungono 51 percorsi ai 154 misurati dai JSON.
+Totale 205 SHA-256 acquisiti, 188 distinti. Restano separati 21 riferimenti
+del verifier e 6 temporanei senza misura. Il primo controllo diagnostico
+ha intercettato il prefisso generico della home nel pattern di esempio,
+ora scritto con una classe equivalente. Il primo mutante agiva su una riga
+della matrice invece che sulla tabella delle fonti. Controllo corretto
+sulla sola tabella, 232 riscontri sugli oggetti Git e 12 alterazioni
+respinte fra omissioni, duplicati, numero di riga e digest.
+
+Piano inizialmente FAIL sul percorso del README. Ammissione di quel solo
+file, primo assestamento con self-hash da aggiornare, poi due esiti
+identici con 37 PASS e 2 NOT_EXECUTED (markdownlint e mmdc). Nessuna
+delle 75 teste fissa uno dei quattro percorsi come ingresso. Scope, Ruff sul
+validatore, lingua, teste correnti e deriva PASS, 980 ingressi senza
+differenze. RCCAD PASS_LOCAL_PRECHECK. Nessun port, RED del prodotto,
+PRE-CAMPAIGN-GATE, campagna, revisione, verifica, nuova PR, CI o merge.
+Claim invariati.
+
+DR-STATUS-CLOSURE-SYNC. Confronto con
+`python ~/.ocor-codex/rem-0071/cycle0-disposition/dr.py` prima e dopo,
+203 voci, 126 intestazioni recenti e 29 storiche. Zero assenze, zero task
+integrati fra i blocchi non aperti, zero correzioni. Le 53 difformità
+preesistenti sono identiche e rinviate ai rispettivi branch. Per le quattro
+richieste aperte controllati percorso, commit, discendenza e SHA-256.
+L'integrazione dello stato resta sospesa per
+OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY.
+
+Prossima azione. Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION. Se disponibili, dare precedenza al percorso di stato, alla PR #975 senza rerun di 49025636492 né merge a ec6492d5, quindi a REM-0073 e REM-0074. Altrimenti riprendere REM-0075 in .ocor/worktrees/rem-0075-evidence-tools su governed/ocor-dev-rem-0075-evidence-tools a 4c11bf494dfb1bfd98dfa3076512bc05156acf6a. Leggere il contratto a reports/assurance/OCOR-DEV-REM-0075-RCCAD/README.md. Prima del codice distinguere produttori e comparatori dalle sole operazioni del loop e verificare la provenienza dei comandi temporanei REM-0068 e REM-0069. Iniziare il RED differenziale delle due varianti di ast_compare.py, con fingerprint, prima del port tipizzato. Rimisurare su base aggiornata prima di integrare. Nessuna campagna G6.

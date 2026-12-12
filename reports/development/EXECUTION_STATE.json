@@ -91,13 +91,14 @@
       "status": "MERGED"
     },
     "assumptions": [
-      "Il collegamento subject_task a 0001 descrive D01 senza credito probatorio."
+      "Istruzione ASTRA-63 del PO per il nome del modello.",
+      "I riferimenti al solo percorso del loop non bastano a identificare uno script."
     ],
     "background_processes_remaining": false,
     "base_sha": "018c04106c8b0094253072518ef7d9ed6a0d1126",
     "baseline_commit": "018c04106c8b0094253072518ef7d9ed6a0d1126",
-    "blocking_decision_request": "OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION",
-    "branch": "governed/ocor-dev-rem-0074-fable52-adoption",
+    "blocking_decision_request": null,
+    "branch": "governed/ocor-dev-rem-0075-evidence-tools",
     "candidate_branch": null,
     "candidate_branch_status": "NO_CANDIDATE",
     "candidate_head": null,
@@ -111,24 +112,11 @@
       "sha256": "6349a7c9c35c9d186dad2c4ed0870c63286543c59209241e99811fc57aaef2ba",
       "successor": "REM-0066-STATE-ONLY-IMPORT-EXIT"
     },
-    "change_set": "FABLE52-REALIGNMENT e ADOZIONE-PR599-FABLE52 (2026-11-11), PERCORSO-G6 (2026-12-10) \u00a72b",
+    "change_set": "FABLE52-EVIDENCE-TOOLS-VERSIONING (2026-12-10), PERCORSO-G6 \u00a73, CONTINUITA-OPERATIVA \u00a71",
     "changed_paths": [
-      ".github/workflows/ocor-alignment-guard.yml",
-      "reports/assurance/OCOR-DEV-REM-0074-RCCAD/README.md",
-      "reports/development/ALIGNMENT_BASELINE.json",
-      "reports/development/decision_requests/FABLE52-ALIGNMENT-GUARD-ENFORCEMENT.md",
-      "reports/development/decision_requests/FABLE52-EVIDENCE-TOOLS-VERSIONING.md",
-      "reports/development/decision_requests/FABLE52-LOOP-INSTRUCTIONS-AND-ARCHIVE.md",
-      "reports/development/decision_requests/FABLE52-PLAN-STATE-DOC-REFRESH.md",
-      "reports/development/decision_requests/FABLE52-POST-POC-PROGRAMME.md",
-      "reports/development/decision_requests/FABLE52-RUNTIME-PACKAGING-AND-CLI.md",
-      "reports/development/decision_requests/FABLE52-SCOPE-ALLOWLIST-DATA.md",
+      "reports/assurance/OCOR-DEV-REM-0075-RCCAD/README.md",
       "reports/planning/OCOR_PLANNING_VALIDATION_REPORT.md",
       "reports/planning/OCOR_PLAN_RUN_STATE.json",
-      "reports/review/OCOR_FABLE52_AUDIT_2026-11-11.md",
-      "reports/tests/test_validate_alignment_invariants.py",
-      "reports/traceability/OCOR_TEST_REVERSE_TRACEABILITY_INDEX.json",
-      "scripts/validate_alignment_invariants.py",
       "scripts/validate_ocor_development_plan.py"
     ],
     "ci_argv_launcher_decision_request": {
@@ -181,15 +169,16 @@
       "status": "OPEN_PO_DECISION_REQUIRED"
     },
     "commands": [
+      "sha256sum -c inputs/normative/SHA256SUMS",
       "python scripts/verify.py --json",
       "python scripts/preflight_environment.py --require-ready",
-      "python -m pytest -q reports/tests/test_ocor_dev_rem_0046.py::test_ncr_plan_006_conforms reports/tests/test_validate_alignment_invariants.py",
+      "python scripts/bootstrap_development_environment.py --execute --timeout 600",
+      "python scripts/verify_external_services.py --execute --typed",
+      "git grep -noE come da contratto a 00ec8758a61ba356e8a6b03f9efe8558f3d04970",
       "python scripts/validate_ocor_development_plan.py --base-ref 018c04106c8b0094253072518ef7d9ed6a0d1126 --authorized-extension",
-      "python scripts/validate_test_reverse_traceability.py",
-      "python -m pytest -q reports/tests/test_kind_teardown_observation.py::GuardBaselineConsolidation::test_the_current_proof_covers_every_workflow_and_the_supervisor",
       "python scripts/validate_current_evidence_head.py --root .",
       "python scripts/validate_evidence_input_drift.py --root .",
-      "python scripts/validate_rccad.py --base-ref 018c04106c8b0094253072518ef7d9ed6a0d1126"
+      "python scripts/validate_rccad.py --base-ref origin/main"
     ],
     "context_manifest_sha256": "2ad43a733bb86b64de70ea15b9a34544d510c9ae57afe5958e349de4b21c5b77",
     "contract_review_number": 0,
@@ -306,7 +295,7 @@
       }
     ],
     "contract_reviews_completed": 0,
-    "current_task": "OCOR-DEV-REM-0074",
+    "current_task": "OCOR-DEV-REM-0075",
     "cycle11_green": {
       "branch": "governed/ocor-dev-rem-0063-cycle10-campaign",
       "parent_of_production": "03e568886bef5bb3c9481628f485019de0c0092f",
@@ -1437,7 +1426,7 @@
       "sha256": "51cc843372f1e2bc5a7adb627748d9b7a6b717ccbbc0e0a59baa6312fccb4286"
     },
     "evidence_paths": [],
-    "exact_next_action": "Ripartire dal checkpoint su governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Controllare le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION. Se decise, riprendere in ordine il percorso di stato, la PR #975 senza rerun di 49025636492 n\u00e9 merge a ec6492d5, quindi REM-0073 a 78c24ad7 e REM-0074 a 3ee41ad10c97a84d8bff81af93f8e1b9f035d1e5 in .ocor/worktrees/rem-0074-fable52-adoption su governed/ocor-dev-rem-0074-fable52-adoption. Per REM-0074 applicare soltanto le opzioni decise, rimisurare i pin, completare autocontrollo e gate prima della revisione. Se tutte pendenti, iniziare l\u2019inventario indipendente degli strumenti di evidenza secondo FABLE52-EVIDENCE-TOOLS-VERSIONING (2026-12-10) e PERCORSO-G6 \u00a73, verificando il primo ID libero anche sui branch di stato. Rinviare la registrazione delle disposition Fable al primo sync dopo l\u2019adozione. Nessuna campagna G6.",
+    "exact_next_action": "Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION. Se disponibili, dare precedenza al percorso di stato, alla PR #975 senza rerun di 49025636492 n\u00e9 merge a ec6492d5, quindi a REM-0073 e REM-0074. Altrimenti riprendere REM-0075 in .ocor/worktrees/rem-0075-evidence-tools su governed/ocor-dev-rem-0075-evidence-tools a 4c11bf494dfb1bfd98dfa3076512bc05156acf6a. Leggere il contratto a reports/assurance/OCOR-DEV-REM-0075-RCCAD/README.md. Prima del codice distinguere produttori e comparatori dalle sole operazioni del loop e verificare la provenienza dei comandi temporanei REM-0068 e REM-0069. Iniziare il RED differenziale delle due varianti di ast_compare.py, con fingerprint, prima del port tipizzato. Rimisurare su base aggiornata prima di integrare. Nessuna campagna G6.",
     "existing_tests_changed": false,
     "full_campaign": "NOT_EXECUTED",
     "full_suite": "NOT_EXECUTED",
@@ -1772,8 +1761,8 @@
       "status": "APPLIED_REVIEW_DISPOSED_GATE_PASSED",
       "vf004_schema_conformance": "NOT_CORRECTED"
     },
-    "head_sha": "3ee41ad10c97a84d8bff81af93f8e1b9f035d1e5",
-    "head_sha_role": "WIP_BEFORE_PREREVIEW",
+    "head_sha": "4c11bf494dfb1bfd98dfa3076512bc05156acf6a",
+    "head_sha_role": "WIP_BEFORE_RED",
     "historical_baseline_commit_before_continuita_recheck_20261204": "fae219d63a09109a7e8b2639cdc0c274487de34b",
     "historical_baseline_commit_before_evidence_inputs_a1_seal": "f55ce3377a091ddf621ae475ae1116cfa1d7157e",
     "historical_baseline_commit_before_rem0063_ci_argv_launcher_merged": "ea2f7c245a668cbde99f296e1d3f3fa9d56e0bfe",
@@ -7245,21 +7234,16 @@
     "historical_worktree_before_rem0069_registration_option1": ".ocor/worktrees/rem-0063",
     "historical_worktree_before_terminal_blocked_confirm_20261204": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-rem0066-plan-allowlist-shelved-20261204",
     "historical_worktree_before_terminal_blocked_confirm_20261206": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-rem0066-c1-scan-projection-shelved-20261206",
-    "implementation_worktree": ".ocor/worktrees/rem-0074-fable52-adoption",
+    "implementation_worktree": ".ocor/worktrees/rem-0075-evidence-tools",
     "implementers": [
-      {
-        "agent": "Claude Fable 5.2",
-        "provider": "Anthropic",
-        "role": "author of PR #599",
-        "source_commit": "521d8fff1aa31f8b33b032a258f70dc2b4bec4d4"
-      },
       {
         "agent": "Codex",
         "effort": "NOT_EXPOSED_BY_RUNTIME",
         "model": "gpt-6.3-astra",
+        "model_basis": "ASTRA-63 (2026-12-12)",
         "provider": "OpenAI",
         "role": "reserve implementer",
-        "scope": "REM-0074, iterazione 1. Contratto, adozione, piano, tracciabilit\u00e0, diagnostica e richiesta."
+        "scope": "REM-0075, iterazione 1. Inventario, contratto e sola ammissione del contratto."
       }
     ],
     "implementers_this_iteration": [
@@ -7267,9 +7251,10 @@
         "agent": "Codex",
         "effort": "NOT_EXPOSED_BY_RUNTIME",
         "model": "gpt-6.3-astra",
+        "model_basis": "ASTRA-63 (2026-12-12)",
         "provider": "OpenAI",
         "role": "reserve implementer",
-        "scope": "REM-0074, iterazione 1. Contratto, adozione, piano, tracciabilit\u00e0, diagnostica e richiesta."
+        "scope": "REM-0075, iterazione 1. Inventario, contratto e sola ammissione del contratto."
       }
     ],
     "independent_verification": "NOT_EXECUTED",
@@ -7357,8 +7342,8 @@
       "scope": "PASS"
     },
     "merge_commit": null,
-    "next_action": "Ripartire dal checkpoint su governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Controllare le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION. Se decise, riprendere in ordine il percorso di stato, la PR #975 senza rerun di 49025636492 n\u00e9 merge a ec6492d5, quindi REM-0073 a 78c24ad7 e REM-0074 a 3ee41ad10c97a84d8bff81af93f8e1b9f035d1e5 in .ocor/worktrees/rem-0074-fable52-adoption su governed/ocor-dev-rem-0074-fable52-adoption. Per REM-0074 applicare soltanto le opzioni decise, rimisurare i pin, completare autocontrollo e gate prima della revisione. Se tutte pendenti, iniziare l\u2019inventario indipendente degli strumenti di evidenza secondo FABLE52-EVIDENCE-TOOLS-VERSIONING (2026-12-10) e PERCORSO-G6 \u00a73, verificando il primo ID libero anche sui branch di stato. Rinviare la registrazione delle disposition Fable al primo sync dopo l\u2019adozione. Nessuna campagna G6.",
-    "next_executable_action": "Ripartire dal checkpoint su governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Controllare le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION. Se decise, riprendere in ordine il percorso di stato, la PR #975 senza rerun di 49025636492 n\u00e9 merge a ec6492d5, quindi REM-0073 a 78c24ad7 e REM-0074 a 3ee41ad10c97a84d8bff81af93f8e1b9f035d1e5 in .ocor/worktrees/rem-0074-fable52-adoption su governed/ocor-dev-rem-0074-fable52-adoption. Per REM-0074 applicare soltanto le opzioni decise, rimisurare i pin, completare autocontrollo e gate prima della revisione. Se tutte pendenti, iniziare l\u2019inventario indipendente degli strumenti di evidenza secondo FABLE52-EVIDENCE-TOOLS-VERSIONING (2026-12-10) e PERCORSO-G6 \u00a73, verificando il primo ID libero anche sui branch di stato. Rinviare la registrazione delle disposition Fable al primo sync dopo l\u2019adozione. Nessuna campagna G6.",
+    "next_action": "Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION. Se disponibili, dare precedenza al percorso di stato, alla PR #975 senza rerun di 49025636492 n\u00e9 merge a ec6492d5, quindi a REM-0073 e REM-0074. Altrimenti riprendere REM-0075 in .ocor/worktrees/rem-0075-evidence-tools su governed/ocor-dev-rem-0075-evidence-tools a 4c11bf494dfb1bfd98dfa3076512bc05156acf6a. Leggere il contratto a reports/assurance/OCOR-DEV-REM-0075-RCCAD/README.md. Prima del codice distinguere produttori e comparatori dalle sole operazioni del loop e verificare la provenienza dei comandi temporanei REM-0068 e REM-0069. Iniziare il RED differenziale delle due varianti di ast_compare.py, con fingerprint, prima del port tipizzato. Rimisurare su base aggiornata prima di integrare. Nessuna campagna G6.",
+    "next_executable_action": "Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION. Se disponibili, dare precedenza al percorso di stato, alla PR #975 senza rerun di 49025636492 n\u00e9 merge a ec6492d5, quindi a REM-0073 e REM-0074. Altrimenti riprendere REM-0075 in .ocor/worktrees/rem-0075-evidence-tools su governed/ocor-dev-rem-0075-evidence-tools a 4c11bf494dfb1bfd98dfa3076512bc05156acf6a. Leggere il contratto a reports/assurance/OCOR-DEV-REM-0075-RCCAD/README.md. Prima del codice distinguere produttori e comparatori dalle sole operazioni del loop e verificare la provenienza dei comandi temporanei REM-0068 e REM-0069. Iniziare il RED differenziale delle due varianti di ast_compare.py, con fingerprint, prima del port tipizzato. Rimisurare su base aggiornata prima di integrare. Nessuna campagna G6.",
     "next_task": "CHECK_DECISIONS_THEN_FIRST_EXECUTABLE_UNIT",
     "next_worktree": ".ocor/worktrees/state-sync-rem0067-remeasure-20261212",
     "partition_timeout_checkpoint": {
@@ -7698,7 +7683,7 @@
       "workflow_partitions_sha256": "65b8e15a41331b61c7513641b776c6dd9a15f3963345835066db1c89a61f4ceb",
       "worktree": ".ocor/worktrees/rem0063-ci-part-wall-a1"
     },
-    "phase": "adoption_pre_campaign_gate",
+    "phase": "source_inventory_before_red",
     "plan_allowlist_decision_request": {
       "branch": "governed/decision-request-ocor-dev-rem-0063-ci-part-wall-plan-allowlist",
       "commit": "7a1d9061fa1264bb8962c25444a4b693ae85871c",
@@ -8531,21 +8516,32 @@
     "production_code_changed": false,
     "production_code_changed_this_unit": false,
     "raw_evidence_hashes": {
-      "diagnostic.log": "36e0fd0326b8dc48854caa55d6e8e9bbf1a901b11c210cc862d5f9af025a12e3",
-      "drift-final": "7e3cb72f0929d9a046f65080f61a7c7a79927d8f8cea143841c1a001d7efe0df",
-      "exact-guard-red.log": "8682564b4faa58d7503b31a327b9a7520eaaebf5e2644ec43b9d21876490c5c8",
-      "gate/43.log": "c3be7e539d8c961a1a315ca801f34bd8d72bcefc0cb6f8e76502b57a471bb634",
-      "gate/gates.json": "03ec1312781a93d376082f1b617ada64f53ec4625add55909ce57ce6924ed2ae",
-      "green.log": "ca9a5ac8f1210c48923918c30321befdc229e5b3f7d00340a16e5cfd4014d7ee",
-      "index-green.log": "694c659aeed11b75d55496148d15cb527784fca56816b8203c93b1ee8cc6f018",
-      "index-red.log": "0442e89dc27870ecb8f625db289991435e03637f6979cf1e60b34d588d3161b3",
-      "plan-red-row": "0a17b83d10cd761369d564a90ac70d3a0cdff9af406f5673fbc23aeed3bf433f",
-      "preflight": "744ddb4494c74191f37267f773ab15876a7a3e9fe58572ead9a8bc5ee0d3d790",
-      "red.log": "4105f763559a3b844919539ad9575656cd4fdfc172cbc37bbbee0ae6abf2be74",
+      "checksum": "0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34",
+      "crosscheck": "7e495bdfbb0053a7ea7ca9662fb48bf367284b1f3cf43414ed7f4e8c234b5efe",
+      "down": "56800772fad93269cea4faccdd7887480cda3a694b507ff0bda9e503077a37c9",
+      "drift": "7e3cb72f0929d9a046f65080f61a7c7a79927d8f8cea143841c1a001d7efe0df",
+      "fixtures": "6ea1e3849eec413523bc3a0fb356bdf534a38fa2f75a20bbd54f8cc2bbf38ea4",
+      "heads": "fdc2e563d580cad33cd7ac48b21debbc91d97995446662f17993e5934448e8b5",
+      "health": "60d1dbc0d97a364eb99cb5d296d89dc6709371b9373898ea189670d307be9189",
+      "init": "6e6011a52c85df6c43c4c45e4f94e4b4873b9af265dcbbe8b7c6b4021cc9d533",
+      "inventory.json": "ddec19c3bf237042ba54e4bd4caa7bbc145fd3459268b87bd56de98524e115f7",
+      "language": "ca6cb78dcbe21415365ecd6578a2eb0bf3d22bdcd7ddbae94e31fe19f67cd29d",
+      "map.json": "c8815110a53ce24286b71344cf71628224fefaec1c50a7f360e7fc1e64a39ac4",
+      "pins": "716eaa664aa2dd7a35f0e6fe45d99480f43a7940dd4878b9ce27f51d73046cdb",
+      "plan-red-row": "1a9291eaec353f4173632b7d4b5aecdfcc7e5e00566c8b848e58a90ad29ffe5c",
+      "preflight-final": "a8a89d84b88eb9993c2ef782148c5135df22fd9cd943e9800cad0b73b88e1884",
+      "privacy.json": "ecfff26f8fd30e1f41f5721b230ce6f8b5e0e5fc65a32c99da1220db22561f20",
+      "probes": "9185ba3edcad2ca337faef48d1fdcc71c5257244c485f56634c795a90a6aca58",
+      "rccad-wip": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
+      "scope": "008238e162643a7731ce850a1bdb9c0ff1dc787fb1a592a4fa1ca7550a503d32",
+      "settle1-row": "e183bd197797053d99439bc921d0b32887600c203e507475f750140cccb315b2",
+      "settle2": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
       "settle3": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
-      "verify": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413"
+      "start": "f95c480125d8682ecc86cc3ff878fce396f1f8b78788968bbf4792ea9c641b0f",
+      "start2": "8c3c898e592130af75e30cd39bf4a9308ca9d0ce0ccec316e1e1842e9d7cfaad",
+      "verify.log": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413"
     },
-    "raw_evidence_location": "~/.ocor-codex/rem-0074/adoption",
+    "raw_evidence_location": "~/.ocor-codex/rem-0075/inventory",
     "ready_scope_audit_sha256": "fd61d03d4c2924b7fad98688bc060c4516b6690bfa257994f9a2058ddd8c5704",
     "rem0063_checkpoint_before_rem0067": {
       "base_sha": "e0b2546b0423c63abb725e8aabe7631d432409da",
@@ -26484,6 +26480,110 @@
       "verification": "NOT_EXECUTED",
       "worktree": ".ocor/worktrees/rem-0074-fable52-adoption"
     },
+    "rem0075_inventory_checkpoint": {
+      "authority": "FABLE52-EVIDENCE-TOOLS-VERSIONING (2026-12-10), PERCORSO-G6 \u00a73, CONTINUITA-OPERATIVA \u00a71",
+      "base_sha": "018c04106c8b0094253072518ef7d9ed6a0d1126",
+      "branch": "governed/ocor-dev-rem-0075-evidence-tools",
+      "contract_commit": "00ec8758a61ba356e8a6b03f9efe8558f3d04970",
+      "contract_path": "reports/assurance/OCOR-DEV-REM-0075-RCCAD/README.md",
+      "contract_sha256": "7b0997b7a31ca7662b10614d4b09e794a4c3c34d9a5d44bd7f381d81422334d6",
+      "estimate_iterations": 3,
+      "head_sha": "4c11bf494dfb1bfd98dfa3076512bc05156acf6a",
+      "historical_sources": "La richiesta e il pattern D04 provengono da Claude Fable 5.2 (Anthropic), PR #599. Nessun codice degli strumenti trasferito.",
+      "id": "OCOR-DEV-REM-0075",
+      "implementers": [
+        {
+          "agent": "Codex",
+          "effort": "NOT_EXPOSED_BY_RUNTIME",
+          "model": "gpt-6.3-astra",
+          "model_basis": "ASTRA-63 (2026-12-12)",
+          "provider": "OpenAI",
+          "role": "reserve implementer",
+          "scope": "REM-0075, iterazione 1. Inventario, contratto e sola ammissione del contratto."
+        }
+      ],
+      "inventory": {
+        "additional_raw_paths_measured": 51,
+        "audit_base": "113f935cf6e04df460406a0b5dfea6949df6723a",
+        "audit_directory_files": 351,
+        "audit_script_files": 79,
+        "directory_references_files": 438,
+        "distinct_sha256": 188,
+        "json_loop_paths_measured": 154,
+        "json_records": 738,
+        "privacy_pattern_counts": {
+          ".json": 738,
+          ".json_home": 503,
+          ".json_mail": 7,
+          ".log": 882,
+          ".log_home": 425,
+          ".trace": 7
+        },
+        "script_references_files": 98,
+        "source_paths": 205,
+        "source_sha256_role": "Impronte locali del 12 dicembre. Nessuna equivalenza storica dedotta.",
+        "unmeasured_temporary": 6,
+        "unmeasured_verifier": 21
+      },
+      "iteration": 1,
+      "registration": "Disposition Fable gi\u00e0 decisa. Registrazione dopo adozione della PR #599. Rimisurare prima di integrare.",
+      "repair_cycle": 0,
+      "results": {
+        "accepted_heads": 75,
+        "checksum_passed": 8,
+        "ci": "NOT_EXECUTED",
+        "drift": {
+          "checked_inputs": 980,
+          "checked_tasks": 75,
+          "drifted_inputs": 0,
+          "drifted_tasks": [],
+          "findings": [],
+          "status": "PASS"
+        },
+        "full_suite": "NOT_EXECUTED",
+        "independent_verification": "NOT_EXECUTED",
+        "inventory_crosscheck": {
+          "mutants_rejected": 12,
+          "references": 232,
+          "status": "PASS"
+        },
+        "language": "PASS",
+        "pinned_changes": [],
+        "plan": {
+          "counts": {
+            "NOT_EXECUTED": 2,
+            "PASS": 37
+          },
+          "critical_days": 161,
+          "requirements": 285,
+          "tasks": 84,
+          "verdict": "PASS",
+          "waves": 29
+        },
+        "plan_optional_not_executed": [
+          "markdownlint",
+          "mmdc"
+        ],
+        "pre_campaign_gate": "NOT_EXECUTED",
+        "preflight": "PASS",
+        "rccad": "PASS_LOCAL_PRECHECK",
+        "ruff_changed_validator": "PASS",
+        "scope_changed_paths": 4,
+        "stack": {
+          "command": "python scripts/bootstrap_development_environment.py --execute --timeout 600",
+          "initial": "FAIL_SPIRE_MISSING_CA_IN_HISTORICAL_WORKTREE",
+          "residual_resources": 0,
+          "retry": "PASS_DISPOSABLE_LOCAL_CA",
+          "teardown": "PASS",
+          "typed_ready": 11
+        },
+        "task_suite": "NOT_EXECUTED",
+        "verify_passed": 14
+      },
+      "status": "IN_PROGRESS_INVENTORY_COMPLETE_BEFORE_RED",
+      "title": "Versionamento degli strumenti di evidenza e redazione alla fonte",
+      "worktree": ".ocor/worktrees/rem-0075-evidence-tools"
+    },
     "rem_0071_checkpoint_iteration_39": {
       "blocking_decision_request": "OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION",
       "branch": "governed/ocor-dev-rem-0071-openbao-transit-initialization",
@@ -26645,9 +26745,9 @@
       "step": "subproblem 12, REM-0031 consumer guard",
       "unit": "OCOR-DEV-REM-0066"
     },
-    "rollback_procedure": "Lasciare separato il branch di adozione. Nessun cambiamento a main o alla PR #599.",
+    "rollback_procedure": "Mantenere separato il branch di inventario. Nessuna modifica a main.",
     "rollback_result": "NOT_APPLICABLE",
-    "security_observability_notes": "Permessi contents read, checkout della sola base, niente credenziali persistenti. Nessuna azione sul ruleset.",
+    "security_observability_notes": "Nessuna esecuzione dei sorgenti censiti per la misura. Solo percorsi relativi alla directory del loop o riferimenti temporanei. Nessun dato di accesso nel contratto.",
     "single_calculation_design": {
       "decision": "REM-0063-CALCOLO-UNICO (2026-11-17)",
       "design_commit": "4e481c3e23e9191c05a334f2b36fe12c7ec1a888",
@@ -26682,7 +26782,7 @@
     "state_sync_branch": "governed/state-sync-rem0067-remeasure-20261212",
     "state_sync_checkpoint": {
       "branch": "governed/state-sync-rem0067-remeasure-20261212",
-      "state_commit": "cc04b53fbb533d961a033295ed8c026b2b4583b1",
+      "state_commit": "429b02b1d181ceb7f514da91007f5140fd8455b2",
       "status": "BLOCKED_STATE_ONLY_GATES_PENDING_PO_DECISION"
     },
     "state_sync_ci": "NOT_EXECUTED",
@@ -26733,8 +26833,8 @@
     "state_sync_local_gates": "BLOCKED_STATE_ONLY_GATES_PENDING_PO_DECISION",
     "state_sync_status": "BLOCKED_STATE_ONLY_GATES_PENDING_PO_DECISION",
     "state_sync_worktree": ".ocor/worktrees/state-sync-rem0067-remeasure-20261212",
-    "status": "BLOCKED_BEFORE_PREREVIEW_PO_DECISION_REQUIRED",
-    "task_id": "OCOR-DEV-REM-0074",
+    "status": "IN_PROGRESS_INVENTORY_COMPLETE_BEFORE_RED",
+    "task_id": "OCOR-DEV-REM-0075",
     "terminal_blocked_at": "2026-11-24T15:30:45Z",
     "terminal_blocked_confirmed_at": "2026-11-24T15:40:45Z",
     "terminal_blocked_recheck2_at": "2026-11-24T18:03:26Z",
@@ -26762,7 +26862,7 @@
     "terminal_blocked_terminal_blocked_confirm_20261204_at": "2026-12-04T07:55:14Z",
     "terminal_blocked_terminal_blocked_confirm_20261206_at": "2026-12-06T12:03:04Z",
     "test_results": {
-      "cell_scan": "NOT_EXECUTED",
+      "accepted_heads": 75,
       "checksum_passed": 8,
       "ci": "NOT_EXECUTED",
       "drift": {
@@ -26774,6 +26874,14 @@
         "status": "PASS"
       },
       "full_suite": "NOT_EXECUTED",
+      "independent_verification": "NOT_EXECUTED",
+      "inventory_crosscheck": {
+        "mutants_rejected": 12,
+        "references": 232,
+        "status": "PASS"
+      },
+      "language": "PASS",
+      "pinned_changes": [],
       "plan": {
         "counts": {
           "NOT_EXECUTED": 2,
@@ -26785,49 +26893,25 @@
         "verdict": "PASS",
         "waves": 29
       },
-      "pre_campaign_gate": {
-        "cleanup": "Two generated untracked outputs preserved externally before removal of the clean detached worktree.",
-        "counts": {
-          "FAIL": 2,
-          "NOT_EXECUTED": 7,
-          "PASS": 55
-        },
-        "guard_tests": {
-          "failed": 14,
-          "passed": 648,
-          "subtests_passed": 516
-        },
-        "head": "69f8a1cd2469c7337837f2eef5aebad1a0f7738b",
-        "sha256": "03ec1312781a93d376082f1b617ada64f53ec4625add55909ce57ce6924ed2ae",
-        "status": "FAIL",
-        "traceability": "ORPHAN_DESIGN corrected in 3ee41ad10c97a84d8bff81af93f8e1b9f035d1e5",
-        "workflow_guard": "bytes-82b71d0"
-      },
+      "plan_optional_not_executed": [
+        "markdownlint",
+        "mmdc"
+      ],
+      "pre_campaign_gate": "NOT_EXECUTED",
       "preflight": "PASS",
-      "review": "NOT_EXECUTED",
-      "scope_changed_files": 17,
-      "self_check": "INCOMPLETE_INPUT_HANDLING_FINDINGS",
-      "task_suite": {
-        "exit_code": 0,
-        "failed": 0,
-        "passed": 16,
-        "skipped": 0
+      "rccad": "PASS_LOCAL_PRECHECK",
+      "ruff_changed_validator": "PASS",
+      "scope_changed_paths": 4,
+      "stack": {
+        "command": "python scripts/bootstrap_development_environment.py --execute --timeout 600",
+        "initial": "FAIL_SPIRE_MISSING_CA_IN_HISTORICAL_WORKTREE",
+        "residual_resources": 0,
+        "retry": "PASS_DISPOSABLE_LOCAL_CA",
+        "teardown": "PASS",
+        "typed_ready": 11
       },
-      "traceability_recheck_with_validator": {
-        "exit_code": 0,
-        "failed": 0,
-        "head": "3ee41ad10c97a84d8bff81af93f8e1b9f035d1e5",
-        "passed": 17,
-        "skipped": 0
-      },
-      "verify_passed": 14,
-      "workflow_guard_recheck": {
-        "exit_code": 1,
-        "failed": 1,
-        "head": "3ee41ad10c97a84d8bff81af93f8e1b9f035d1e5",
-        "line": 1211,
-        "reason": "Workflow set drift from 82b71d0"
-      }
+      "task_suite": "NOT_EXECUTED",
+      "verify_passed": 14
     },
     "test_results_rem0067_pr975": {
       "allowlist_precheck": {
@@ -27708,16 +27792,16 @@
       "task_suite_passed": 58,
       "verify_pass": 14
     },
-    "unit": "OCOR-DEV-REM-0074",
-    "unit_head": "3ee41ad10c97a84d8bff81af93f8e1b9f035d1e5",
+    "unit": "OCOR-DEV-REM-0075",
+    "unit_head": "4c11bf494dfb1bfd98dfa3076512bc05156acf6a",
     "unresolved_blockers": [
       "OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY",
       "OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY",
       "OCOR-DEV-REM-0073-PARTITION-ADMISSION",
       "OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION"
     ],
-    "updated_at": "2026-12-12T22:08:09Z",
-    "worktree": ".ocor/worktrees/rem-0074-fable52-adoption",
+    "updated_at": "2026-12-12T22:22:14Z",
+    "worktree": ".ocor/worktrees/rem-0075-evidence-tools",
     "worktree_status": "CLEAN_PUBLISHED"
   },
   "backlog_escalations": {
@@ -87415,8 +87499,8 @@
     "verifier_for_reserve_implementer_tasks": "First eligible provider in the verifier order; all implementers and providers declared in evidence/request; actual process/model/provider in the verdict"
   },
   "mandate_phase_status": "NORMATIVE_CONFORMANCE_PLAN_APPROVED_REMEDIATION_UNITS_IN_ORDER_G6_BEHIND_POINT_11",
-  "next_action": "Ripartire dal checkpoint su governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Controllare le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION. Se decise, riprendere in ordine il percorso di stato, la PR #975 senza rerun di 49025636492 n\u00e9 merge a ec6492d5, quindi REM-0073 a 78c24ad7 e REM-0074 a 3ee41ad10c97a84d8bff81af93f8e1b9f035d1e5 in .ocor/worktrees/rem-0074-fable52-adoption su governed/ocor-dev-rem-0074-fable52-adoption. Per REM-0074 applicare soltanto le opzioni decise, rimisurare i pin, completare autocontrollo e gate prima della revisione. Se tutte pendenti, iniziare l\u2019inventario indipendente degli strumenti di evidenza secondo FABLE52-EVIDENCE-TOOLS-VERSIONING (2026-12-10) e PERCORSO-G6 \u00a73, verificando il primo ID libero anche sui branch di stato. Rinviare la registrazione delle disposition Fable al primo sync dopo l\u2019adozione. Nessuna campagna G6.",
-  "next_executable_action": "Ripartire dal checkpoint su governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Controllare le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION. Se decise, riprendere in ordine il percorso di stato, la PR #975 senza rerun di 49025636492 n\u00e9 merge a ec6492d5, quindi REM-0073 a 78c24ad7 e REM-0074 a 3ee41ad10c97a84d8bff81af93f8e1b9f035d1e5 in .ocor/worktrees/rem-0074-fable52-adoption su governed/ocor-dev-rem-0074-fable52-adoption. Per REM-0074 applicare soltanto le opzioni decise, rimisurare i pin, completare autocontrollo e gate prima della revisione. Se tutte pendenti, iniziare l\u2019inventario indipendente degli strumenti di evidenza secondo FABLE52-EVIDENCE-TOOLS-VERSIONING (2026-12-10) e PERCORSO-G6 \u00a73, verificando il primo ID libero anche sui branch di stato. Rinviare la registrazione delle disposition Fable al primo sync dopo l\u2019adozione. Nessuna campagna G6.",
+  "next_action": "Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION. Se disponibili, dare precedenza al percorso di stato, alla PR #975 senza rerun di 49025636492 n\u00e9 merge a ec6492d5, quindi a REM-0073 e REM-0074. Altrimenti riprendere REM-0075 in .ocor/worktrees/rem-0075-evidence-tools su governed/ocor-dev-rem-0075-evidence-tools a 4c11bf494dfb1bfd98dfa3076512bc05156acf6a. Leggere il contratto a reports/assurance/OCOR-DEV-REM-0075-RCCAD/README.md. Prima del codice distinguere produttori e comparatori dalle sole operazioni del loop e verificare la provenienza dei comandi temporanei REM-0068 e REM-0069. Iniziare il RED differenziale delle due varianti di ast_compare.py, con fingerprint, prima del port tipizzato. Rimisurare su base aggiornata prima di integrare. Nessuna campagna G6.",
+  "next_executable_action": "Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION. Se disponibili, dare precedenza al percorso di stato, alla PR #975 senza rerun di 49025636492 n\u00e9 merge a ec6492d5, quindi a REM-0073 e REM-0074. Altrimenti riprendere REM-0075 in .ocor/worktrees/rem-0075-evidence-tools su governed/ocor-dev-rem-0075-evidence-tools a 4c11bf494dfb1bfd98dfa3076512bc05156acf6a. Leggere il contratto a reports/assurance/OCOR-DEV-REM-0075-RCCAD/README.md. Prima del codice distinguere produttori e comparatori dalle sole operazioni del loop e verificare la provenienza dei comandi temporanei REM-0068 e REM-0069. Iniziare il RED differenziale delle due varianti di ast_compare.py, con fingerprint, prima del port tipizzato. Rimisurare su base aggiornata prima di integrare. Nessuna campagna G6.",
   "ocor_dev_0055_status": {
     "branch": "task/OCOR-DEV-0055-retention-expiry-revocation-forgetting-legal-hold",
     "candidate_head": "48705277f453d8574eb6fe66c1b035e2f8a506f1",
@@ -127611,6 +127695,110 @@
       "verification": "NOT_EXECUTED",
       "worktree": ".ocor/worktrees/rem-0074-fable52-adoption"
     },
+    "REM_0075_EVIDENCE_TOOLS": {
+      "authority": "FABLE52-EVIDENCE-TOOLS-VERSIONING (2026-12-10), PERCORSO-G6 \u00a73, CONTINUITA-OPERATIVA \u00a71",
+      "base_sha": "018c04106c8b0094253072518ef7d9ed6a0d1126",
+      "branch": "governed/ocor-dev-rem-0075-evidence-tools",
+      "contract_commit": "00ec8758a61ba356e8a6b03f9efe8558f3d04970",
+      "contract_path": "reports/assurance/OCOR-DEV-REM-0075-RCCAD/README.md",
+      "contract_sha256": "7b0997b7a31ca7662b10614d4b09e794a4c3c34d9a5d44bd7f381d81422334d6",
+      "estimate_iterations": 3,
+      "head_sha": "4c11bf494dfb1bfd98dfa3076512bc05156acf6a",
+      "historical_sources": "La richiesta e il pattern D04 provengono da Claude Fable 5.2 (Anthropic), PR #599. Nessun codice degli strumenti trasferito.",
+      "id": "OCOR-DEV-REM-0075",
+      "implementers": [
+        {
+          "agent": "Codex",
+          "effort": "NOT_EXPOSED_BY_RUNTIME",
+          "model": "gpt-6.3-astra",
+          "model_basis": "ASTRA-63 (2026-12-12)",
+          "provider": "OpenAI",
+          "role": "reserve implementer",
+          "scope": "REM-0075, iterazione 1. Inventario, contratto e sola ammissione del contratto."
+        }
+      ],
+      "inventory": {
+        "additional_raw_paths_measured": 51,
+        "audit_base": "113f935cf6e04df460406a0b5dfea6949df6723a",
+        "audit_directory_files": 351,
+        "audit_script_files": 79,
+        "directory_references_files": 438,
+        "distinct_sha256": 188,
+        "json_loop_paths_measured": 154,
+        "json_records": 738,
+        "privacy_pattern_counts": {
+          ".json": 738,
+          ".json_home": 503,
+          ".json_mail": 7,
+          ".log": 882,
+          ".log_home": 425,
+          ".trace": 7
+        },
+        "script_references_files": 98,
+        "source_paths": 205,
+        "source_sha256_role": "Impronte locali del 12 dicembre. Nessuna equivalenza storica dedotta.",
+        "unmeasured_temporary": 6,
+        "unmeasured_verifier": 21
+      },
+      "iteration": 1,
+      "registration": "Disposition Fable gi\u00e0 decisa. Registrazione dopo adozione della PR #599. Rimisurare prima di integrare.",
+      "repair_cycle": 0,
+      "results": {
+        "accepted_heads": 75,
+        "checksum_passed": 8,
+        "ci": "NOT_EXECUTED",
+        "drift": {
+          "checked_inputs": 980,
+          "checked_tasks": 75,
+          "drifted_inputs": 0,
+          "drifted_tasks": [],
+          "findings": [],
+          "status": "PASS"
+        },
+        "full_suite": "NOT_EXECUTED",
+        "independent_verification": "NOT_EXECUTED",
+        "inventory_crosscheck": {
+          "mutants_rejected": 12,
+          "references": 232,
+          "status": "PASS"
+        },
+        "language": "PASS",
+        "pinned_changes": [],
+        "plan": {
+          "counts": {
+            "NOT_EXECUTED": 2,
+            "PASS": 37
+          },
+          "critical_days": 161,
+          "requirements": 285,
+          "tasks": 84,
+          "verdict": "PASS",
+          "waves": 29
+        },
+        "plan_optional_not_executed": [
+          "markdownlint",
+          "mmdc"
+        ],
+        "pre_campaign_gate": "NOT_EXECUTED",
+        "preflight": "PASS",
+        "rccad": "PASS_LOCAL_PRECHECK",
+        "ruff_changed_validator": "PASS",
+        "scope_changed_paths": 4,
+        "stack": {
+          "command": "python scripts/bootstrap_development_environment.py --execute --timeout 600",
+          "initial": "FAIL_SPIRE_MISSING_CA_IN_HISTORICAL_WORKTREE",
+          "residual_resources": 0,
+          "retry": "PASS_DISPOSABLE_LOCAL_CA",
+          "teardown": "PASS",
+          "typed_ready": 11
+        },
+        "task_suite": "NOT_EXECUTED",
+        "verify_passed": 14
+      },
+      "status": "IN_PROGRESS_INVENTORY_COMPLETE_BEFORE_RED",
+      "title": "Versionamento degli strumenti di evidenza e redazione alla fonte",
+      "worktree": ".ocor/worktrees/rem-0075-evidence-tools"
+    },
     "WORKSTATION_TOOLS_ARCHIVE": {
       "authority": "WORKSTATION-TOOLS-ARCHIVE (2026-10-28), normative PO decision; recorded with the manifest sha256 bebea25099393b9c558fecb0200f6663fd7dc2f2639df23f0a038dad321c5bef (point 8)",
       "blocker": "WORKSTATION-TOOLS-ARCHIVE-GATES",
@@ -139972,7 +140160,7 @@
     "reason": "REM-0072 integrata. Riprende la coda governata.",
     "status": "NOT_TERMINAL"
   },
-  "updated_at": "2026-12-12T22:08:09Z",
+  "updated_at": "2026-12-12T22:22:14Z",
   "verification_queue": [
     {
       "head_sha": "6abdaf37bd5a87fffdaf14652782cf813e7c93ad",
