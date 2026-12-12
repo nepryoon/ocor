@@ -12,59 +12,61 @@
     {
       "command": "strace -f -y -qq -s 0 -e trace=open,openat,openat2,stat,lstat,newfstatat,statx,getdents,getdents64,execve,execveat,chdir,fchdir -o \"$TRACE\" python scripts/bootstrap_development_environment.py --execute --timeout 600",
       "cwd": ".",
-      "duration_seconds": 113.886,
-      "ended_at": "2026-12-11T01:01:21.370742+00:00",
+      "duration_seconds": 101.903,
+      "ended_at": "2026-12-12T13:33:04.885650+00:00",
       "exit_code": 0,
       "failed": 0,
-      "head_sha": "6f145e818403c9237868b038a12c969ff48c821b",
+      "head_sha": "d30f3ce52116b312e9c4aa8a3a68d978f047d038",
       "label": "bootstrap",
       "not_executed": 0,
-      "raw_sha256": "fb7b32cb404d041d5d8039fcf908515bf24387b145b51d6bae718d344294e29a",
+      "raw_sha256": "9862ff4581531657a55f94b878d06c7df399b212946f0df52baf975b3e3e69c1",
       "skipped": 0,
-      "started_at": "2026-12-11T00:59:27.484980+00:00",
+      "started_at": "2026-12-12T13:31:22.982647+00:00",
       "status": "PASS",
       "xfailed": 0
     },
     {
       "command": "strace -f -y -qq -s 0 -e trace=open,openat,openat2,stat,lstat,newfstatat,statx,getdents,getdents64,execve,execveat,chdir,fchdir -o \"$TRACE\" python scripts/verify_external_services.py --manifest-only",
       "cwd": ".",
-      "duration_seconds": 0.114,
-      "ended_at": "2026-12-11T01:01:21.484893+00:00",
+      "duration_seconds": 0.164,
+      "ended_at": "2026-12-12T13:33:05.049715+00:00",
       "exit_code": 0,
       "failed": 0,
-      "head_sha": "6f145e818403c9237868b038a12c969ff48c821b",
+      "head_sha": "d30f3ce52116b312e9c4aa8a3a68d978f047d038",
       "label": "manifest",
       "not_executed": 0,
       "raw_sha256": "33cd8f068420cb6c9f7b6c5b791e775f84bf67977c0aa6ecc4c61aa551e8e843",
       "skipped": 0,
-      "started_at": "2026-12-11T01:01:21.370893+00:00",
+      "started_at": "2026-12-12T13:33:04.885814+00:00",
       "status": "PASS",
       "xfailed": 0
     },
     {
       "command": "strace -f -y -qq -s 0 -e trace=open,openat,openat2,stat,lstat,newfstatat,statx,getdents,getdents64,execve,execveat,chdir,fchdir -o \"$TRACE\" python scripts/verify_external_services.py --execute --typed",
       "cwd": ".",
-      "duration_seconds": 3.923,
-      "ended_at": "2026-12-11T01:01:25.408064+00:00",
+      "duration_seconds": 3.972,
+      "ended_at": "2026-12-12T13:33:09.021615+00:00",
       "exit_code": 0,
       "failed": 0,
-      "head_sha": "6f145e818403c9237868b038a12c969ff48c821b",
+      "head_sha": "d30f3ce52116b312e9c4aa8a3a68d978f047d038",
       "label": "typed",
       "not_executed": 0,
-      "raw_sha256": "907f8fcb8230cd77725a6055705238441dffd1bc7cef7730b880cbd0ef114d6d",
+      "raw_sha256": "9af04b24a0bfb8522e8044f00c08372f44b977d6a84be7168b2d3a1d174247b9",
       "skipped": 0,
-      "started_at": "2026-12-11T01:01:21.485022+00:00",
+      "started_at": "2026-12-12T13:33:05.049922+00:00",
       "status": "PASS",
       "xfailed": 0
     }
   ],
-  "commit": "6f145e818403c9237868b038a12c969ff48c821b",
+  "commit": "d30f3ce52116b312e9c4aa8a3a68d978f047d038",
   "commit_role": "measured regression execution HEAD",
-  "created_at": "2026-12-11T01:01:44.764136+00:00",
+  "created_at": "2026-12-12T13:33:27.990611+00:00",
   "environment": {
     "branch": "governed/ocor-dev-rem-0067-fuseki-ci-label",
-    "docker": "29.10.1",
+    "cpu": "Intel Core Ultra 9 275HX",
+    "docker": "29.10.2",
     "governed_label_before_after": "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1",
+    "mem_total_kib": 64199672,
     "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
     "python": "3.12.11",
     "python_packages_lock": "ocor-runtime/uv.lock",
@@ -89,18 +91,19 @@
       "root_image": false,
       "volumes": []
     },
+    "threads": 24,
     "toolchain_lock": "infra/toolchain.lock.json",
     "uv": "0.12.5"
   },
   "input_measurement": {
     "decision": "EVIDENCE-INPUTS-AND-RETENTION (2026-12-02), A1",
-    "execution_commit": "6f145e818403c9237868b038a12c969ff48c821b",
+    "execution_commit": "d30f3ce52116b312e9c4aa8a3a68d978f047d038",
     "exit_code": 0,
     "operation_counts": {
       "EXEC": 0,
       "LIST": 34,
       "OPEN": 18,
-      "STAT": 141
+      "STAT": 144
     },
     "reduction": "Reassemble interrupted calls by PID and syscall. Resolve successful tracked-file reads, metadata calls and executions by descriptor or working directory. Retain tracked-directory enumerations as LIST entries. Deduplicate and sort operation/path pairs. The retained trace contains repository-relative paths only.",
     "static_absent_from_dynamic": [],
@@ -113,7 +116,7 @@
     "static_import_check": "Traverse imports rooted at each command module. Input hashes come from successful traced accesses.",
     "strace_version": "6.19",
     "trace_path": "reports/evidence/G2/OCOR-DEV-0073.requalified-rem0067.trace",
-    "trace_sha256": "8ebed572f9d6d3c7f2c3b193a02b2d47b9ca24078dd49366e5281e9abebc6edf"
+    "trace_sha256": "87a1165b24335dd350e11a1374893319ed25e2a5fefcbd569118a12afd38ab2c"
   },
   "inputs": {
     "deploy/bootstrap/compose.yaml": "010705eaa3a87886a1aebaa5b0bd10480bcc3559b4f876284b141cd0ab8a2ebc",
@@ -142,11 +145,12 @@
     "ocor-runtime/src/ocor_runtime/audit/__init__.py": "36e8103a2625bc8788440c11b843b946a1a0597f67d517d32695480aed2f105f",
     "ocor-runtime/src/ocor_runtime/audit/adapters/__init__.py": "053226afae4b28ef76a75e2537bd2b69eabce5139989e3cf48bb66359f3d1f06",
     "ocor-runtime/src/ocor_runtime/audit/adapters/postgres.py": "753c3e56c2ed40c7b0816d743a310474ad2d1fbdf06549f835dea41a475e5db1",
-    "ocor-runtime/src/ocor_runtime/c1/codegen.py": "e564ee4a80bf84c87f5f725603dcfc40072358b679ea91b49aad561461e970b3",
+    "ocor-runtime/src/ocor_runtime/c1/codegen.py": "d5036fc3072e4761db98b5a8fed1b5b6a7da1b0e5d0f4bca4e11e4adb2d34e99",
     "ocor-runtime/src/ocor_runtime/c1/compiler.py": "00ea29803dfbb9cb20699802ee4577243061da7c32a39cda26a2ee54bbd45d72",
     "ocor-runtime/src/ocor_runtime/c1/conformance.py": "3e4baf5a9eccfa374e3a407997cd4e6391ea7960ad75ec970dc61b6495b25a6b",
     "ocor-runtime/src/ocor_runtime/c1/frontend.py": "4a4ede436e1c14c16a57d15c86f8a24561fc55f8dd96730c3d44be41378f3ebd",
     "ocor-runtime/src/ocor_runtime/c1/ir.py": "29d4d543dc967114522015c4bb52bcf8215fbf4f0d80a4765ef751ad37148406",
+    "ocor-runtime/src/ocor_runtime/c1/mcp_profile.py": "2a7ec3defbca3d6a14e8dcdbfc67afe1f63e83068df6ead01bf3eb13fefb81c1",
     "ocor-runtime/src/ocor_runtime/c1/migration.py": "91da6df975810fed556ffc7e606cf6f51fc068ccae878ed12208a115c0237607",
     "ocor-runtime/src/ocor_runtime/c1/oac.py": "818636c5df4fcde10b84fcedde29815f3f402d08494e0cd5e491dd7449ad2ed2",
     "ocor-runtime/src/ocor_runtime/c1/ports.py": "5e772cd02542ec361c2c48faba29e8ddb46f9cefd3431018769bb1623872487a",
@@ -156,6 +160,7 @@
     "ocor-runtime/src/ocor_runtime/c1/signing.py": "78877e9d4f30332bec5df641b7d4c49e9b16e89b12b8961475a3bac5bfe827ae",
     "ocor-runtime/src/ocor_runtime/c1_compiler.py": "dc2163c94984581dab80a508cd6381ebc37963a6b8dcc0c67e93388a934f2403",
     "ocor-runtime/src/ocor_runtime/c2/gateway.py": "d1f5171008aa098198c4cc6ab392f785e415e74ed293319d651a397e5d28d752",
+    "ocor-runtime/src/ocor_runtime/c2/mcp_boundary.py": "cdb392d06977c504db178844b9a4adb24cde15afba9d56b00f29fd5daa6c5007",
     "ocor-runtime/src/ocor_runtime/c2/planner.py": "494e0f9705dd68173e7dad797688f8807d7af6c2c5de535f777a143a3e80d8b2",
     "ocor-runtime/src/ocor_runtime/c2/ports.py": "54fa271fca7a048c82e39d165ecd0248815cd80034b28640e03d958408f1d2bb",
     "ocor-runtime/src/ocor_runtime/c2/problem.py": "ed1b437a17a5d41eec1ae4cfb7c308f4cd370cf176d7eff06481528dd6b062e4",
@@ -225,6 +230,7 @@
     "ocor-runtime/src/ocor_runtime/c7_emission.py": "30f41939aff56e514697297b7a21058eca1abb437d5e2dd42317085f7e66c933",
     "ocor-runtime/src/ocor_runtime/c8/adapters/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "ocor-runtime/src/ocor_runtime/c8/adapters/postgres_ledger.py": "c8aad4a5ae24c28e13de438bf4647997efb7c25c8c0a32e88f22e186205faf6b",
+    "ocor-runtime/src/ocor_runtime/c8/mcp_call.py": "0dfb0bb36527d896751a3a1c485c2feae43e7f942b4e03b297966de84724300f",
     "ocor-runtime/src/ocor_runtime/c8/orchestrator.py": "de84ad7a0f859e017d7827dcac49c712895dcc7c1c1118d2f75d3690ca8ef419",
     "ocor-runtime/src/ocor_runtime/c8/tool_contract.py": "b71ebaf473aad692fb57ff62effea18281e2ab5c20475ccd69c99fc7663f03d7",
     "ocor-runtime/src/ocor_runtime/c8/tool_runtime.py": "6d28bab5b54f650d233ad05416ec6c716b56536322c04995e242ee19ba6c1147",
@@ -278,8 +284,8 @@
       "step": "bootstrap"
     }
   ],
-  "raw_output_sha256": "9fae766c33993f2dea6879a31d5bc56ba4ea97201b1e45cf3af203b30370a89b",
-  "record_id": "OCOR-DEV-0073-requalified-rem0067-6f145e818403",
+  "raw_output_sha256": "6355e526e267016c3a32fec31f58f272aebfab8953418626df11a3cdc5e71632",
+  "record_id": "OCOR-DEV-0073-requalified-rem0067-d30f3ce52116",
   "requalification_kind": "regression",
   "result": "PASS",
   "review_scope": "Regression only on the predecessor command set. This record qualifies no requirements.",
@@ -298,6 +304,12 @@
         "model": "NOT_EXPOSED_BY_RUNTIME",
         "provider": "OpenAI",
         "scope": "RED/GREEN, real Docker and measured requalifications"
+      },
+      {
+        "agent": "Codex CLI",
+        "model": "gpt-6.3-astra",
+        "provider": "OpenAI",
+        "scope": "Post-#974 alignment and renewed measurements in a private Docker daemon"
       }
     ],
     "verifier_status": "PENDING_INDEPENDENT_VERIFICATION"

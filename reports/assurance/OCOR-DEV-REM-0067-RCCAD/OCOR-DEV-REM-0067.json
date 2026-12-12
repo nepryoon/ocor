@@ -26,7 +26,7 @@
       "sha256": "b822061d1223d94941c9d09b5c68c87d4dba9120945da7973a506e256623f890"
     }
   ],
-  "base_sha": "e9690c0954be9407b8c263a9fe932bf5b8a26f3b",
+  "base_sha": "018c04106c8b0094253072518ef7d9ed6a0d1126",
   "branch": "governed/ocor-dev-rem-0067-fuseki-ci-label",
   "claims": {
     "E1": 0,
@@ -53,25 +53,51 @@
     "sha256": "2486b876a4de96061d0eca5bdfa39120af580c1cb14edea1cea72b66cd9a89a5"
   },
   "execution": {
-    "evidence_checkpoint": "d7479fa7a222a71b39abf76897fc02fac2a16dd5",
     "green_commit": "654b4cd51280b67c144004b413af5cbfd3398e1d",
-    "measured_regression_commit": "6f145e818403c9237868b038a12c969ff48c821b",
+    "measured_regression_commit": "d30f3ce52116b312e9c4aa8a3a68d978f047d038",
     "red_commits": [
       "ca8db3568b4f83b9a50286592c930e172672c2b7",
       "9e429d0d62c49213936b8b5011349f717329b308"
     ]
+  },
+  "historical_before_transit_integration": {
+    "base_sha": "e9690c0954be9407b8c263a9fe932bf5b8a26f3b",
+    "execution": {
+      "evidence_checkpoint": "d7479fa7a222a71b39abf76897fc02fac2a16dd5",
+      "green_commit": "654b4cd51280b67c144004b413af5cbfd3398e1d",
+      "measured_regression_commit": "6f145e818403c9237868b038a12c969ff48c821b",
+      "red_commits": [
+        "ca8db3568b4f83b9a50286592c930e172672c2b7",
+        "9e429d0d62c49213936b8b5011349f717329b308"
+      ]
+    },
+    "full_campaign": "FAIL_NOT_QUALIFYING",
+    "head": "264fbdef302dfbbba0919f43ca84ae259b26fe09",
+    "reason": "Helm scheduled backup failed during Transit initialisation. No counts carried forward. See OCOR-DEV-REM-0067-HELM-OPENBAO-MOUNT (2026-12-11)."
   },
   "normative_refs": [
     "FUSEKI-ETICHETTA-CI (2026-11-21)",
     "FUSEKI-ETICHETTA-CI-ORDINE (2026-11-21)",
     "CI-FUSEKI-ARCHIVE-TIMEOUT-20261123 (2026-11-23)",
     "EVIDENCE-INPUTS-AND-RETENTION (2026-12-02)",
-    "EVIDENCE-INPUTS-B2-SIZE-CEILING (2026-12-02)"
+    "EVIDENCE-INPUTS-B2-SIZE-CEILING (2026-12-02)",
+    "OCOR-DEV-REM-0067-HELM-OPENBAO-MOUNT (2026-12-11), option 1",
+    "ASTRA-63 (2026-12-12)"
   ],
   "pending": {
     "distinct_check_on_final_head": "NOT_EXECUTED",
     "full_campaign": "NOT_EXECUTED",
     "independent_verification": "NOT_EXECUTED"
+  },
+  "pre_campaign_review": {
+    "findings_by_severity": {},
+    "head_sha": "264fbdef302dfbbba0919f43ca84ae259b26fe09",
+    "outcome_file_sha256": "7fbf7519eac66263f67908ef5e8d768811a79b4307c9ab397eaa78a8b4f8b70c",
+    "provider": null,
+    "reason": "No eligible reviewer available. No review credit.",
+    "request_id": "OCOR-DEV-REM-0067-264fbdef302d-pre",
+    "reviewer": null,
+    "verdict": "SKIPPED"
   },
   "proofs": {
     "local_red": {
@@ -101,6 +127,34 @@
     "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0067.json",
     "reports/evidence/G2/OCOR-DEV-0079.requalified-rem0067.json"
   ],
+  "remeasurement": {
+    "base_commit": "018c04106c8b0094253072518ef7d9ed6a0d1126",
+    "base_merge_pr": 974,
+    "host_labels_unchanged": true,
+    "previous_input_mismatches": 11,
+    "pull_budget_remaining": 100,
+    "pull_budget_required": 50,
+    "records": {
+      "OCOR-DEV-0073": {
+        "files": 148,
+        "record_id": "OCOR-DEV-0073-requalified-rem0067-d30f3ce52116",
+        "supersedes": "OCOR-DEV-0073-requalified-fuseki-20261121-dd0467f18816"
+      },
+      "OCOR-DEV-0075": {
+        "files": 309,
+        "record_id": "OCOR-DEV-0075-requalified-rem0067-d30f3ce52116",
+        "supersedes": "OCOR-DEV-0075-requalified-fuseki-20261121-dd0467f18816"
+      },
+      "OCOR-DEV-0079": {
+        "files": 271,
+        "record_id": "OCOR-DEV-0079-requalified-rem0067-d30f3ce52116",
+        "supersedes": "OCOR-DEV-0079-requalified-fuseki-20261121-dd0467f18816"
+      }
+    },
+    "residue": false,
+    "scope": "Development bootstrap regression in a private daemon. The four-lane CI bootstrap qualification remains pending.",
+    "service_checks_ready": 11
+  },
   "roles": {
     "final_verifier_assignment": "PENDING_LOOP_ASSIGNMENT",
     "implementers": [
@@ -108,13 +162,20 @@
         "agent": "Grok Build",
         "model": "grok-4.7",
         "provider": "xAI",
-        "scope": "Original design contract."
+        "scope": "Original contract"
       },
       {
         "agent": "Codex",
+        "effort": "NOT_EXPOSED_BY_RUNTIME",
         "model": "NOT_EXPOSED_BY_RUNTIME",
         "provider": "OpenAI",
-        "scope": "RED/GREEN, measured regressions and pre-campaign checkpoint."
+        "scope": "RED/GREEN, real Docker and measured requalifications"
+      },
+      {
+        "agent": "Codex CLI",
+        "model": "gpt-6.3-astra",
+        "provider": "OpenAI",
+        "scope": "Post-#974 alignment and renewed measurements in a private Docker daemon"
       }
     ]
   },
@@ -264,6 +325,6 @@
     ],
     "scope": "All changed consumers of the CI label and both public orchestration paths. Other service probes and diagnostic paths were inspected for coupling and retain their existing inputs."
   },
-  "status": "WIP_PRE_CAMPAIGN_REVIEW",
+  "status": "WIP_REGRESSIONS_REMEASURED",
   "task_id": "OCOR-DEV-REM-0067"
 }
