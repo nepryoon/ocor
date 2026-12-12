@@ -825,7 +825,7 @@ l'uscita 1 per ValueError, con errore JSON nel port. Ripetuto anche il
 confronto di 0050, invariati i 32 esiti. Rimangono 16 profili, gli altri
 strumenti e la redazione. Nessuna qualifica runtime in questo passo.
 
-## Iterazione 7 — profili G5 da 0055 a 0059, ciclo 0
+## Iterazione 7 di stima 3 (stop a 3E) — profili G5 da 0055 a 0059, ciclo 0
 
 Codex (OpenAI, identificativo ASTRA-63 `gpt-6.3-astra`, effort non
 esposto), da `b0accb455585b28d86dba25ba524c4f166aef70b`. Il 13 dicembre
@@ -850,3 +850,75 @@ comando (0056 e 0057) ed equivalenza motivata nel risultato (0058 e
 0059). Cambiare i contenuti ricalcolando gli hash esterni per isolare
 il predicato. Usare l'AST del blob senza importarlo. Mantenere separati
 i test sintetici dalle letture di candidati e sigilli autentici.
+
+### Riproduzione e limiti del confronto
+
+RED `f930ed1bc781fd6e04f489ef648ea1a9f2b23f2d`, uscita 1. I 132 casi
+nuovi rilevano KeyError sulla selezione dei sette profili, con 79 PASS
+precedenti. SHA-256 del log
+`9b7809709e7acebea19fe004bf888ddea2a4fbe51c605b9d129ca2b0bff29cad`.
+GREEN `b52a8a976ad1b051879dd7feb53f9c9cbd4c605b`, strumento SHA-256
+`e2702450394d7e9c1c4d7677c805bccfc607d3d448242a1d2c74e9f6265b31b7`.
+Dopo 211 PASS iniziali il controllo dei tipi non è partito per mypy
+assente. Ripristinati gli extra del lock offline. Sul commit GREEN,
+211 PASS mirati, 364 PASS complessivi, zero skip, mypy strict verde
+sui due file e sui 164 sorgenti del progetto.
+
+```bash
+uv sync --offline --project ocor-runtime --frozen --extra test --extra lint
+python -m pytest -q reports/tests/test_rem0075_check_evidence.py --tb=short
+python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py --tb=short
+python -m mypy --strict scripts/evidence_tools/check_evidence.py reports/tests/test_rem0075_check_evidence.py
+python -m mypy
+python scripts/evidence_tools/check_evidence.py . 48705277f453d8574eb6fe66c1b035e2f8a506f1 --profile 0055-r1
+```
+
+Sostituire nell'ultimo comando le coppie della tabella. Eseguire la
+sorgente rimisurata con Python isolato, lo stesso repository fidato e
+la stessa revisione. Per 0056 si usa repair1-campaign-v2, per 0057
+campaign, per 0059 senza riparazione la variante claude/q. Confrontare
+l'uscita e il JSON dal primo oggetto con chiave iniziale `head`.
+I conteggi sono letture dei log, senza riesecuzione delle campagne.
+
+| Profilo | Revisione Git | Nomi task | Test suite | Mutanti |
+| --- | --- | ---: | ---: | ---: |
+| 0055-r1 | `48705277f453d8574eb6fe66c1b035e2f8a506f1` | 76 | 1784 | 52 |
+| 0055-r1 | `73a28c44b3f8570847469d00275135d2c19e4be4` | 76 | 1784 | 52 |
+| 0056-repair1 | `89eb79d63495f6ae0a6ca2c592e1e9b7660fbd92` | 150 | 2632 | 15 |
+| 0056-repair1 | `bc8eff697caaee0f08df9065313da7c6b56e270e` | 150 | 2632 | 15 |
+| 0057 | `ee7628a3ae92725780269689db358fe08d7dd7ef` | 55 | 2687 | 19 |
+| 0057 | `8510f101314c8dc5bf120f9cf9c69e36b007093f` | 55 | 2687 | 19 |
+| 0058-repair1 | `353ef892ff6e15bb0af920525204dd6aa5a7a0e1` | 99 | 2786 | 17 |
+| 0058-repair2 | `b0fbb184f51f15ef777c5ead16aba3f362d28db8` | 133 | 2820 | 19 |
+| 0058-repair2 | `b582ec20863b89cec191fd04625de88ee95ed7ac` | 133 | 2820 | 19 |
+| 0059 | `e226fc7d127c3b660e2ea7c82864525577ecaf2d` | 182 | 3002 | 18 |
+| 0059-repair1 | `28173a069bee1bb1cf62f552a89e2ff344526a06` | 223 | 3043 | 21 |
+| 0059-repair1 | `999a1fa621755b84d087349fa24d05df05df9f2d` | 223 | 3043 | 21 |
+
+Tutti e dodici i confronti coincidono, uscita 1. Isolando la chiamata
+a `validate_runtime_evidence.py` con `--task`, `--non-skipped` e
+`--manifest` sulla copia temporanea, il primo risultato manca di
+`method` in tutti i casi. Nei quattro sigilli dal 0056 al 0059 sono
+cambiati dopo il commit anche i tre file di stato. Nessun record
+storico modificato.
+
+Per i 132 casi di `late_cases()` usare `late_repo` nel modulo di test.
+Il test locale fornisce i due tipi di blob storici con dati sintetici
+per funzionare anche su clone superficiale. Il confronto distinto ha
+usato gli oggetti reali. Passare alla fixture i byte del manifest G5
+alla base indicata e del log 0056 al commit WIP. Nel repository effimero
+rendere disponibili gli oggetti originali con `objects/info/alternates`
+e collegare in `scripts/` solo il validatore fidato dell'iterazione 6
+per la sorgente originale. Eseguire entrambi i programmi sul medesimo
+commit della fixture, eliminando le copie alla fine.
+
+Uscita e JSON identici per i 132 casi, 7 accettati e 125 respinti.
+Per 0058 e 0059 il controllo AST richiede nomi semplici di funzioni
+mentre il validatore odierno richiede un riferimento con percorso.
+I test confrontano l'intero elenco ordinato dei motivi, inclusi i
+rifiuti aggiuntivi per classe errata. L'esito complessivo da solo non
+discriminerebbe il difetto. SHA-256 del riepilogo dei 144 confronti
+`d97403eec9b972219a648da5ee41469afd4b902d83c8142596b34b7e4cb1f6dd`.
+Ripetuti anche i 32 confronti 0050 e gli 85 di 0051–0054 senza
+divergenze. Restano nove profili delle remediation, gli altri
+strumenti e la redazione.
