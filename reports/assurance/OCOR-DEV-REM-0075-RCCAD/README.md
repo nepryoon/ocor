@@ -354,3 +354,69 @@ esplicitamente il limite. Nessuna impronta ricostruita da un nome o dal log.
 | temporary | `/tmp/rem0069_scan_self_check.py` | `assurance/OCOR-DEV-REM-0069-RCCAD/OCOR-DEV-REM-0069.json:3378` |
 | verifier | `verify-env/OCOR-DEV-REM-0064-70e3f8f06293-1/env.sh` | `assurance/OCOR-DEV-REM-0064-RCCAD/OCOR-DEV-REM-0064.json:652` |
 | verifier | `verify-env/OCOR-DEV-REM-0066-d991b424d786-2/env.sh` | `assurance/OCOR-DEV-REM-0066-RCCAD/OCOR-DEV-REM-0066.json:2042` |
+
+## Iterazione 2 di stima 3, ciclo 0 — confine del confronto AST
+
+Codex (OpenAI, riserva, modello indicato da ASTRA-63 `gpt-6.3-astra`,
+effort non esposto). Ricontrollati i 205 digest della tabella prima del RED.
+Il criterio di inclusione è il risultato prodotto. I confronti, i controlli
+delle prove e la generazione dei record rientrano nel trasferimento. Per gli
+script misti, compresi i supervisori che calcolano conteggi o digest, va
+isolata la parte probatoria. L'avvio dei processi da solo resta orchestrazione.
+
+Le sette righe `ops` riguardano il watchdog della memoria, due modifiche
+al registro, la preparazione di una richiesta di verifica, il teardown di
+volumi, lo state sync e l'applicazione di una modifica ai test. Nessuna di
+queste operazioni sostituisce un confronto delle prove. Le dieci righe
+`ast` sono confronti. Sei citano le due varianti oggetto di questo passo.
+Le altre quattro verificano rispettivamente guard di campagna, rinomina
+degli identificativi di rischio, dettaglio per riga anche per helper e
+funzioni asincrone, corpi delle funzioni e dei metodi. Restano distinte.
+
+### Provenienza dei quattro temporanei
+
+Il riscontro integra la ricerca iniziale sui file. Nei log di implementazione
+di Grok Build (xAI), leggere come dati i comandi di scrittura. Decodificare
+l'escaping JSON e, per gli heredoc, prendere i byte fra la prima newline e il
+delimitatore di chiusura, inclusa la newline finale. Per le scritture dirette
+usare il valore integrale di `content` o `new_string`. Deduplicare e calcolare
+SHA-256 senza eseguire il contenuto. Gli identificativi in tabella precedono
+`-implementer-grok.log` nella directory dei log del loop.
+
+| Temporaneo | Log | Byte e SHA-256 del testo trovato | Limite |
+| --- | --- | --- | --- |
+| `rem0068_cell_scan.py` | 20261128T101851 | 2497, `b29c35bd1ec7f7ecd2c6471a6d7556b302d3bf5aa45bf70ac4f4d4e5ffe7c6e1` | Coincide con il digest della riga 1535 del record REM-0068 |
+| `rem0068_coherence.py` | 20261128T101851 | 1922, `03e73a5146a7d767cf9ba861fe1b1c71acfb8f592276b310a00fa97bd8fe2b00` | Coincide con il digest della riga 1552 dello stesso record |
+| `rem0068_register.py` | 20261128T124632 | 17545, `3c6d2d4fe321cecfb4955e22f6f73d0875ccc47af767ba65a146e1d3c93dcda2` | Prima scrittura osservata |
+| `rem0068_register.py` | 20261129T200300 | 30948, `adb919b8e6c8111793e06d65676abe986294aaa00c1491af9042be2e1112520f` | Altra scrittura seguita da modifiche. Il comando alla riga 1577 non fissa il sorgente |
+| `rem0069_scan_self_check.py` | 20261124T132424 | 4744, `da25273fccaf57bd09eb026a1b0fe3015603c9e5dd4e60df7ac0220817477b3e` | Il comando alla riga 3378 del record REM-0069 non fissa il sorgente |
+
+Solo i primi due riscontri identificano i byte dichiarati dal record.
+Per gli altri restano da qualificare le funzioni su dati controllati.
+Nessuna riscrittura o nuova qualificazione dei record storici.
+
+### Interfaccia e oracolo
+
+`python scripts/evidence_tools/ast_compare.py BASE HEAD FILE...` usa il
+profilo della prima riga `ast_compare.py` (REM-0051). Con
+`--worktree BASE FILE...` usa il profilo comune alle altre cinque righe
+(REM-0053, 0054, 0057, 0058 e 0059). Il flag distingue i due comandi senza
+dedurre da un nome di file se sia un riferimento Git. Eseguire dalla radice
+su percorsi relativi di moduli Python. Le due versioni leggono il sorgente
+senza importarlo. Una differenza è diagnostica, con uscita 0. Un input
+illeggibile o non analizzabile deve dare uscita diversa da 0.
+
+Prima del port confrontare gli output attesi dei test con i due script
+misurati, su repository Git temporanei. Poi verificare gli stessi byte
+con il comando del repository, anche con una copia locale diversa da HEAD.
+Le prove versionate devono funzionare senza la directory del loop.
+
+Con `python -m pytest -q reports/tests/test_rem0075_ast_compare.py --tb=short`,
+il primo RED aveva sei esiti negativi non discriminanti per comando assente.
+Rinforzati codice di uscita e causa prima del port. Per verificare l'oracolo
+eseguire le stesse fixture sostituendo alla chiamata di `run` il comando
+storico del profilo, senza flag e senza HEAD nel secondo caso. I due sorgenti
+misurati REM-0051 e REM-0053 danno insieme 30 PASS. RED finale sul repository
+prima del port, Python 3.12.11, uscita pytest 1, 30 fallimenti per comando
+assente (uscita 2), SHA-256 del log diagnostico locale
+`ca518931d5237040e4d78ef1a1d85e61724cb030503a7e8fa87be75ab7180b35`.
