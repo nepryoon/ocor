@@ -1,4 +1,223 @@
 {
+  "alignment_checkpoint": {
+    "base_sha": "524a67e184bdbebc397fe6ee7230254bde92e8c7",
+    "evidence_head": {
+      "candidate_stdout_sha256": "20e3e3669330695376d1f9cb8a903ae638ee307c46b64d9c412b2121b1688b1e",
+      "command": "python scripts/validate_current_evidence_head.py --root .",
+      "exit_code": 0,
+      "main_stdout_sha256": "b897ec750145ac583bb7e5d06f962df25949ba6c8776416f4f3ac1dfbe344ef1"
+    },
+    "input_drift": {
+      "checked_inputs": 980,
+      "checked_tasks": 75,
+      "command": "python scripts/validate_evidence_input_drift.py --root .",
+      "drifted_inputs": 0,
+      "drifted_tasks": [],
+      "exit_code": 0,
+      "findings": [],
+      "status": "PASS",
+      "stdout_sha256": "7e3cb72f0929d9a046f65080f61a7c7a79927d8f8cea143841c1a001d7efe0df"
+    },
+    "legacy_ledger_diagnostic": {
+      "base_exit": 1,
+      "candidate_exit": 1,
+      "command": "python ocor-runtime/tools/evidence_manifest.py validate --task OCOR-DEV-0049 --non-skipped --manifest reports/evidence/G4/MANIFEST.json",
+      "result": "The historical qualifying record fails the command/result cardinality check on both trees. The backlog for 0049 uses validate_runtime_evidence.py and the workflow invokes this separate ledger command for 0004.",
+      "stdout_sha256": "c5bbe77ffc9e83aedaf2fdad32b8ac57893be70b669cc6a3c40a5e86b1d39edf"
+    },
+    "merge_commit": "e819fb3234f0ff82039cd2fb429b41b3491b16ea",
+    "pin_inventory": {
+      "base": "524a67e184bdbebc397fe6ee7230254bde92e8c7",
+      "canonical_completed_heads": 75,
+      "head": "e819fb3234f0ff82039cd2fb429b41b3491b16ea",
+      "heads_scanned": 87,
+      "pins": [
+        {
+          "completed": true,
+          "identity": "OCOR-DEV-0049-requalified-rem0032-04b9dcb8cc77",
+          "input": "deploy/helm/ocor-poc/compose.profiles.yaml",
+          "pin": "2c309837b700129f38fd85099276970085a0b3629bf810b89535ff015a99ab43",
+          "record": "reports/evidence/G4/OCOR-DEV-0049.requalified-rem0032.json",
+          "task": "OCOR-DEV-0049"
+        },
+        {
+          "completed": false,
+          "identity": "OCOR-DEV-REM-0018-requalified-rem0063-ci-argv-45c0a6b11a80",
+          "input": "scripts/validate_ocor_development_plan.py",
+          "pin": "1e9ae1aa23c1874f81ade2597e16082de72ac0c03b19b5032d2634f9d8ab3d0d",
+          "record": "reports/evidence/G2/OCOR-DEV-REM-0018.requalified-rem0063-ci-argv.json",
+          "task": "OCOR-DEV-REM-0018"
+        },
+        {
+          "completed": false,
+          "identity": "OCOR-DEV-REM-0022-requalified-fuseki-20261121-dd0467f18816",
+          "input": "scripts/validate_ocor_development_plan.py",
+          "pin": "c284752fc081be0a9e7ee63da42460aa3e54fd79a562c32ab8bc98d329123827",
+          "record": "reports/evidence/G2/OCOR-DEV-REM-0022.requalified-fuseki-20261121.json",
+          "task": "OCOR-DEV-REM-0022"
+        },
+        {
+          "completed": false,
+          "identity": "OCOR-DEV-REM-0023-requalified-rem0063-ci-argv-45c0a6b11a80",
+          "input": "scripts/validate_ocor_development_plan.py",
+          "pin": "1e9ae1aa23c1874f81ade2597e16082de72ac0c03b19b5032d2634f9d8ab3d0d",
+          "record": "reports/evidence/G5/OCOR-DEV-REM-0023.requalified-rem0063-ci-argv.json",
+          "task": "OCOR-DEV-REM-0023"
+        },
+        {
+          "completed": false,
+          "identity": "OCOR-DEV-REM-0036-requalified-rem0059-636975eaacd7",
+          "input": "scripts/validate_ocor_development_plan.py",
+          "pin": "7bcb652ccbed7d5154d3231b386725dbb31bfe199c5a9ac053977e6828ce196b",
+          "record": "reports/evidence/G5/OCOR-DEV-REM-0036.requalified-rem0059.json",
+          "task": "OCOR-DEV-REM-0036"
+        },
+        {
+          "completed": false,
+          "identity": "OCOR-DEV-REM-0037-requalified-rem0063-cycle12d-049a64961b80",
+          "input": "reports/planning/OCOR_PLAN_RUN_STATE.json",
+          "pin": "a9b523fa50b7cce5dc3f9d476a81fe4aa08d0f3cfd3d3b5d7531256641c25c78",
+          "record": "reports/evidence/G2/OCOR-DEV-REM-0037.requalified-rem0063-cycle12d.json",
+          "task": "OCOR-DEV-REM-0037"
+        },
+        {
+          "completed": false,
+          "identity": "OCOR-DEV-REM-0037-requalified-rem0063-cycle12d-049a64961b80",
+          "input": "scripts/validate_ocor_development_plan.py",
+          "pin": "9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806",
+          "record": "reports/evidence/G2/OCOR-DEV-REM-0037.requalified-rem0063-cycle12d.json",
+          "task": "OCOR-DEV-REM-0037"
+        },
+        {
+          "completed": false,
+          "identity": "OCOR-DEV-REM-0038-requalified-rem0063-ci-argv-45c0a6b11a80",
+          "input": "scripts/validate_ocor_development_plan.py",
+          "pin": "1e9ae1aa23c1874f81ade2597e16082de72ac0c03b19b5032d2634f9d8ab3d0d",
+          "record": "reports/evidence/G2/OCOR-DEV-REM-0038.requalified-rem0063-ci-argv.json",
+          "task": "OCOR-DEV-REM-0038"
+        },
+        {
+          "completed": false,
+          "identity": "OCOR-DEV-REM-0047-requalified-rem0063-cycle12d-049a64961b80",
+          "input": "reports/planning/OCOR_PLAN_RUN_STATE.json",
+          "pin": "a9b523fa50b7cce5dc3f9d476a81fe4aa08d0f3cfd3d3b5d7531256641c25c78",
+          "record": "reports/evidence/G2/OCOR-DEV-REM-0047.requalified-rem0063-cycle12d.json",
+          "task": "OCOR-DEV-REM-0047"
+        },
+        {
+          "completed": false,
+          "identity": "OCOR-DEV-REM-0047-requalified-rem0063-cycle12d-049a64961b80",
+          "input": "reports/traceability/OCOR_TEST_REVERSE_TRACEABILITY_INDEX.json",
+          "pin": "efaedb5495e35bf5e292f3c10c4b0acdcd05314d46519778b77820472f396b3e",
+          "record": "reports/evidence/G2/OCOR-DEV-REM-0047.requalified-rem0063-cycle12d.json",
+          "task": "OCOR-DEV-REM-0047"
+        },
+        {
+          "completed": false,
+          "identity": "OCOR-DEV-REM-0047-requalified-rem0063-cycle12d-049a64961b80",
+          "input": "scripts/validate_ocor_development_plan.py",
+          "pin": "9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806",
+          "record": "reports/evidence/G2/OCOR-DEV-REM-0047.requalified-rem0063-cycle12d.json",
+          "task": "OCOR-DEV-REM-0047"
+        },
+        {
+          "completed": false,
+          "identity": "OCOR-DEV-REM-0053-requalified-rem0054-ff0508c04e5c",
+          "input": "reports/planning/OCOR_PLAN_RUN_STATE.json",
+          "pin": "2cbe44c0bde095c486c1ab24c1e2e21e065744cf084bf9c510b116d89c7f2952",
+          "record": "reports/evidence/G4/OCOR-DEV-REM-0053.requalified-rem0054.json",
+          "task": "OCOR-DEV-REM-0053"
+        },
+        {
+          "completed": false,
+          "identity": "OCOR-DEV-REM-0053-requalified-rem0054-ff0508c04e5c",
+          "input": "reports/traceability/OCOR_TEST_REVERSE_TRACEABILITY_INDEX.json",
+          "pin": "090e2613f9d1cce73c7a6989fcbe4f0c4e459a5e9b5781bbb2ed7f14a1a0873c",
+          "record": "reports/evidence/G4/OCOR-DEV-REM-0053.requalified-rem0054.json",
+          "task": "OCOR-DEV-REM-0053"
+        },
+        {
+          "completed": false,
+          "identity": "OCOR-DEV-REM-0053-requalified-rem0054-ff0508c04e5c",
+          "input": "scripts/validate_ocor_development_plan.py",
+          "pin": "62661c88b7c864748d0ec8a31b9128dd8b6bb1a5ee7da34259966abdca1e6bf1",
+          "record": "reports/evidence/G4/OCOR-DEV-REM-0053.requalified-rem0054.json",
+          "task": "OCOR-DEV-REM-0053"
+        },
+        {
+          "completed": false,
+          "identity": "OCOR-DEV-REM-0056-requalified-rem0063-cycle12d-049a64961b80",
+          "input": "reports/planning/OCOR_PLAN_RUN_STATE.json",
+          "pin": "a9b523fa50b7cce5dc3f9d476a81fe4aa08d0f3cfd3d3b5d7531256641c25c78",
+          "record": "reports/evidence/G2/OCOR-DEV-REM-0056.requalified-rem0063-cycle12d.json",
+          "task": "OCOR-DEV-REM-0056"
+        },
+        {
+          "completed": false,
+          "identity": "OCOR-DEV-REM-0056-requalified-rem0063-cycle12d-049a64961b80",
+          "input": "scripts/validate_ocor_development_plan.py",
+          "pin": "9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806",
+          "record": "reports/evidence/G2/OCOR-DEV-REM-0056.requalified-rem0063-cycle12d.json",
+          "task": "OCOR-DEV-REM-0056"
+        },
+        {
+          "completed": false,
+          "identity": "OCOR-DEV-REM-0062-requalified-rem0063-cycle12d-049a64961b80",
+          "input": "scripts/validate_ocor_development_plan.py",
+          "pin": "9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806",
+          "record": "reports/evidence/G2/OCOR-DEV-REM-0062.requalified-rem0063-cycle12d.json",
+          "task": "OCOR-DEV-REM-0062"
+        },
+        {
+          "completed": false,
+          "identity": "OCOR-DEV-REM-0064-requalified-rem0063-cycle12d-049a64961b80",
+          "input": "reports/planning/OCOR_PLAN_RUN_STATE.json",
+          "pin": "a9b523fa50b7cce5dc3f9d476a81fe4aa08d0f3cfd3d3b5d7531256641c25c78",
+          "record": "reports/evidence/G2/OCOR-DEV-REM-0064.requalified-rem0063-cycle12d.json",
+          "task": "OCOR-DEV-REM-0064"
+        },
+        {
+          "completed": false,
+          "identity": "OCOR-DEV-REM-0064-requalified-rem0063-cycle12d-049a64961b80",
+          "input": "scripts/validate_ocor_development_plan.py",
+          "pin": "9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806",
+          "record": "reports/evidence/G2/OCOR-DEV-REM-0064.requalified-rem0063-cycle12d.json",
+          "task": "OCOR-DEV-REM-0064"
+        }
+      ],
+      "predecessor": "OCOR-DEV-0049-requalified-rem0032-04b9dcb8cc77",
+      "stdout_sha256": "d734c33a3bac41a1be80f4bb953f9627c5b8526ba4e815b51a4d4df37119459e",
+      "successor": "OCOR-DEV-0049-requalified-rem0071-10445339422e"
+    },
+    "plan": {
+      "command": "python scripts/validate_ocor_development_plan.py --authorized-extension --base-ref origin/main",
+      "exit_code": 0,
+      "settle_exit": 1,
+      "settle_stdout_sha256": "62660875554260de8deacf5e82edfe1c57a192fb189db6fca976672734042e90",
+      "stdout_sha256": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba"
+    },
+    "plan_conflict": "reports/planning/OCOR_PLAN_RUN_STATE.json",
+    "plan_resolution": "Materialise the main plan state, then run the authorised extension validator to settle the merged allowlist digest.",
+    "regression_reuse": {
+      "checked_inputs": 137,
+      "command": "python scripts/check_execution_commit_inputs.py --root . --execution-commit 10445339422eaf3ce5a3de5267bea963c1b8aa8d --record reports/evidence/G4/OCOR-DEV-0049.requalified-rem0071.json",
+      "disposition": "The current candidate preserves all measured execution inputs, the canonical predecessor and the recorded artefacts. Retain the 390-case run at its original execution commit.",
+      "exit_code": 0,
+      "stdout_sha256": "2af5cb249eb2b9cd5e0b8e5dd25dbde8c7a894ec2e9a7879c850183605748123"
+    },
+    "runtime_evidence": {
+      "command": "python scripts/validate_runtime_evidence.py --task OCOR-DEV-0049 --non-skipped --manifest reports/evidence/G4/MANIFEST.json",
+      "exit_code": 0,
+      "stdout_sha256": "d06a9f22b0b62d127c29af0cc773886401dee8e350445660ad10950b9a4d6b25"
+    },
+    "targeted_suite": {
+      "command": "python -m pytest -q -p no:cacheprovider --tb=short reports/tests/test_rem0071_openbao_transit_initialization.py",
+      "exit_code": 0,
+      "passed": 22,
+      "skipped": 0,
+      "stdout_sha256": "b102f75bbb69facd49271d73e57ea9ec925a277e42b0d630f25012fc3507dab5"
+    }
+  },
   "authority": {
     "commit": "f213169fe672fe9ea29c591c5f5b1be8d7fd88b6",
     "id": "OCOR-DEV-REM-0067-HELM-OPENBAO-MOUNT (2026-12-11)",
@@ -275,8 +494,9 @@
     ]
   },
   "pending": {
-    "decision_request": "OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION",
     "full_campaign": "NOT_EXECUTED",
+    "historical_blocker_disposition": "The shared canonical head gate is integrated on main. The aligned candidate passes canonical selection and drift.",
+    "historical_decision_request": "OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION",
     "independent_verification": "NOT_EXECUTED",
     "measured_0049_regression": "PASS",
     "preventive_review": "NOT_EXECUTED"
