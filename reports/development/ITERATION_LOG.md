@@ -18480,3 +18480,66 @@ L'integrazione dello stato resta sospesa per
 OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY.
 
 Prossima azione. Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION. Se disponibili, dare precedenza al percorso di stato, alla PR #975 senza rerun di 49025636492 né merge a ec6492d5, quindi a REM-0073 e REM-0074. Altrimenti riprendere REM-0075 in .ocor/worktrees/rem-0075-evidence-tools su governed/ocor-dev-rem-0075-evidence-tools a 4c11bf494dfb1bfd98dfa3076512bc05156acf6a. Leggere il contratto a reports/assurance/OCOR-DEV-REM-0075-RCCAD/README.md. Prima del codice distinguere produttori e comparatori dalle sole operazioni del loop e verificare la provenienza dei comandi temporanei REM-0068 e REM-0069. Iniziare il RED differenziale delle due varianti di ast_compare.py, con fingerprint, prima del port tipizzato. Rimisurare su base aggiornata prima di integrare. Nessuna campagna G6.
+
+## 2026-12-12T22:33:16Z — REM-0075, confronto degli alberi sintattici
+
+Codex (OpenAI, modello indicato da ASTRA-63 `gpt-6.3-astra`, effort non
+esposto), implementatore di riserva dell'iterazione 2 di stima 3, ciclo 0.
+Ripresa da `27dfb8b8953e72919c4a9cdb53d4a06b07c07f74` sul branch
+`governed/state-sync-rem0067-remeasure-20261212`. Base di main
+`018c04106c8b0094253072518ef7d9ed6a0d1126`, PR #974 integrata.
+Preambolo invariato rispetto all'iterazione 1, quattro richieste senza
+disposition. PR #975 ferma, nessun rerun o merge. Il DAG rende pronti
+0060, 0062, 0063 e 0064, tutti ancora bloccati per PERCORSO-G6.
+Prosegue il lavoro indipendente di FABLE52-EVIDENCE-TOOLS-VERSIONING
+secondo CONTINUITA-OPERATIVA. Nessuna registrazione anticipata della
+disposition di PR #599.
+
+Branch `governed/ocor-dev-rem-0075-evidence-tools`, worktree
+`.ocor/worktrees/rem-0075-evidence-tools`. Partenza da
+`4c11bf494dfb1bfd98dfa3076512bc05156acf6a`. Ricontrollati i 205 digest,
+232 riferimenti e 12 mutanti. Distinte le sette operazioni del loop.
+Per i comandi temporanei, riscontri nei log Grok Build (xAI) letti come
+dati. Due corrispondenze con i digest del record REM-0068, identità
+storica non dimostrata per register e per lo scanner di REM-0069.
+
+RED `3db6da8897910b7e01a5c2563d5b45fda35de2c1`. Rinforzati i sei casi
+negativi che inizialmente accettavano il comando assente. 30 PASS con le
+due varianti storiche, 30 fallimenti prima del port, SHA-256 del RED
+`ca518931d5237040e4d78ef1a1d85e61724cb030503a7e8fa87be75ab7180b35`.
+GREEN `7a47684c4583423195dd73bc288824b5314b9b99`. Il flag esplicito
+`--worktree` evita di indovinare se un argomento sia un percorso o una
+ref. Con `python -m pytest -q reports/tests/test_rem0075_ast_compare.py --tb=short`
+38 PASS, zero skip. Output identici sui 40 confronti dei sei record,
+incluso il modulo in reports/tests di REM-0059, che la prima verifica
+locale dei percorsi non contemplava. WIP pubblicato
+`8bc6800a317888fe4662048a241eb3e35d43ca0a`. Restano aperti i confronti
+specializzati, gli altri strumenti e la redazione.
+
+Checksum 8/8. Harness iniziale nella venv principale 8 PASS e 4
+NOT_EXECUTED. Con Python 3.12.11 e dipendenze fissate 14 PASS.
+Preflight PASS. Bootstrap di sviluppo con CA locale temporanea, tetto
+600 s, init, fixture e sonde entro 120 s ciascuno, teardown entro
+180 s, osservazione entro 60 s. 11 servizi READY, zero residui Docker.
+Ruff PASS, mypy strict su 161 file e sul modulo dei test PASS, limite
+300 s e polling 30 s. Il piano ha rifiutato i due percorsi nuovi e
+poi il digest del validatore. Dopo ammissione esatta e assestamento
+automatico, 37 PASS e 2 NOT_EXECUTED (markdownlint e Mermaid), file
+stabili. Scope, lingua e RCCAD PASS locale, 75 teste e 980 ingressi
+senza deriva. Nessun candidato, PRE-CAMPAIGN-GATE, campagna completa,
+revisione, verifica, nuova PR, CI o merge. Claim invariati.
+
+DR-STATUS-CLOSURE-SYNC. Confronto con
+`python ~/.ocor-codex/rem-0071/cycle0-disposition/dr.py` prima e dopo,
+203 voci, 126 intestazioni recenti e 29 storiche. Zero assenze, zero task
+integrati fra i blocchi non aperti, zero correzioni. Le 53 difformità
+preesistenti restano identiche e rinviate ai rispettivi branch. Per le
+quattro richieste aperte verificati percorso, commit, discendenza e SHA-256.
+Integrazione dello stato sospesa per OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY.
+
+Durante la composizione del registro la shell ha interpretato i riferimenti
+Markdown. Corretto il testo prima del commit. Il comando pytest partito
+per errore sul worktree di stato non ha raccolto casi e non entra nei
+conteggi. Le prove sopra si riferiscono al solo worktree di REM-0075.
+
+Prossima azione. Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION. Se disponibili, dare precedenza al percorso di stato, alla PR #975 senza rerun di 49025636492 né merge a ec6492d5, quindi a REM-0073 e REM-0074. Altrimenti riprendere REM-0075 in .ocor/worktrees/rem-0075-evidence-tools su governed/ocor-dev-rem-0075-evidence-tools a 8bc6800a317888fe4662048a241eb3e35d43ca0a. Leggere reports/assurance/OCOR-DEV-REM-0075-RCCAD/README.md. Prossimo passo indipendente: verificare i sei digest della famiglia supply (quattro supply_chain.py e due supply_scan.py), fissare i casi su albero pulito, violazione sintetica, soglia e directory di output, poi RED differenziale prima del port tipizzato. Restano aperti gli altri strumenti, i confronti AST specializzati e la redazione. Rimisurare dopo REM-0074 prima di integrare. Nessuna campagna G6.
