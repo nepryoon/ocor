@@ -513,5 +513,151 @@ def test_common_selection_preserves_the_git_and_manifest_projections(
     }
 
 
+@pytest.mark.parametrize("entry", ("E1", "drift", "E3"))
+@pytest.mark.parametrize("fault", ("none", "enumeration", "read"))
+def test_shared_filesystem_acquisition_reports_failures(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+    entry: str, fault: str,
+) -> None:
+    from scripts import validate_current_evidence_head as structural
+    from scripts import validate_evidence_input_drift as drift
+
+    _write_graph(tmp_path, _GRAPHS["single"], permutation=7, reversed_dates=False, head_digest=_sha256(_CONTENT))
+    evidence = tmp_path / "reports/evidence/G9"
+    record = evidence / "0-record.json"
+    denied = PermissionError(13, "fixture denied access", str(evidence))
+    if fault == "enumeration":
+        scan = structural.os.scandir
+
+        def fail_enumeration(path):  # type: ignore[no-untyped-def]
+            if isinstance(path, (str, Path)) and Path(path) == evidence:
+                raise denied
+            return scan(path)
+
+        monkeypatch.setattr(structural.os, "scandir", fail_enumeration)
+    if fault == "read":
+        read_bytes = Path.read_bytes
+
+        def fail_read(path: Path) -> bytes:
+            if path == record:
+                raise denied
+            return read_bytes(path)
+
+        monkeypatch.setattr(Path, "read_bytes", fail_read)
+
+    args = ["--root", str(tmp_path)]
+    if entry == "E3":
+        args += ["--manifest", "reports/evidence/G9/MANIFEST.json"]
+    code = (drift if entry == "drift" else structural).main(args)
+    output = capsys.readouterr()
+    payload = json.loads(output.out)
+    assert output.err == ""
+    if fault == "none":
+        assert (code, payload["status"], payload["findings"]) == (0, "PASS", [])
+    else:
+        assert (code, payload["status"]) == (1, "FAIL")
+        key = "reason" if entry == "drift" else "code"
+        assert "UNREADABLE_JSON" in {finding[key] for finding in payload["findings"]}
+        empty_head = payload["checked_tasks"] == 0 if entry == "drift" else payload["validated_heads"] == {}
+        assert empty_head
+
+
+@pytest.mark.parametrize(
+    ("kind", "fault"),
+    [
+        (kind, fault)
+        for kind in ("tree", "point", "blob")
+        for fault in ("none", "oserror", "nonzero", "timeout", "unbounded")
+    ]
+    + [(kind, fault) for kind in ("tree", "point") for fault in ("truncated", "empty-entry")],
+)
+def test_git_acquisition_is_bounded_and_rejects_partial_responses(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+    kind: str, fault: str,
+) -> None:
+    from scripts import validate_current_evidence_head as structural
+
+    head = "reports/evidence/G9/1-record.json"
+    recon = f"{structural.RECON_DIR}/{_TASK}.json"
+    _write_graph(
+        tmp_path, _GRAPHS["alias"], permutation=0, reversed_dates=False,
+        head_digest=_sha256(_CONTENT), alias="valid",
+    )
+    for args in (
+        ("init", "--quiet"),
+        ("add", "."),
+        ("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false",
+         "commit", "--quiet", "-m", "Evidence fixture"),
+    ):
+        subprocess.run(["git", *args], cwd=tmp_path, check=True, capture_output=True, timeout=15)
+    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=tmp_path, text=True, timeout=15).strip()
+    run = subprocess.run
+    observed: list[object] = []
+
+    def inject(command, **kwargs):  # type: ignore[no-untyped-def]
+        if kind == "tree":
+            target = command[1] == "ls-tree" and "-r" in command
+        elif kind == "point":
+            target = command[1] == "ls-tree" and command[-1] == recon
+        else:
+            target = command[1] == "cat-file" and command[-1] == f"{commit}:{head}"
+        if not target:
+            return run(command, **kwargs)
+        observed.append(kwargs.get("timeout"))
+        if fault == "oserror":
+            raise OSError("fixture Git unavailable")
+        if fault == "timeout":
+            raise subprocess.TimeoutExpired(command, timeout=1)
+        if fault == "nonzero":
+            return subprocess.CompletedProcess(command, 128, b"", b"fixture Git failed")
+        result = run(command, **kwargs)
+        if fault == "truncated":
+            assert result.stdout.endswith(b"\0")
+            result.stdout = result.stdout[:-1]
+        if fault == "empty-entry":
+            result.stdout = b"\0" + result.stdout
+        return result
+
+    monkeypatch.setattr(structural.subprocess, "run", inject)
+    code = structural.main(["--root", str(tmp_path), "--execution-commit", commit, "--record", head])
+    output = capsys.readouterr()
+    payload = json.loads(output.out)
+    assert output.err == ""
+    assert observed, "the injection did not reach the selected adapter"
+    if fault == "unbounded":
+        assert all(isinstance(value, (int, float)) and 0 < value <= 120 for value in observed)
+    if fault in {"none", "unbounded"}:
+        assert (code, payload["status"], payload["validated_heads"]) == (0, "PASS", {_TASK: "b"})
+    else:
+        assert (code, payload["status"], payload["validated_heads"]) == (1, "FAIL", {})
+        wanted = "RECONCILIATION_ABSENT" if kind == "point" else "UNREADABLE_JSON"
+        assert wanted in {finding["code"] for finding in payload["findings"]}
+
+
+def test_drift_reports_a_selected_input_read_failure(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+) -> None:
+    from scripts import validate_evidence_input_drift as drift
+
+    _write_graph(tmp_path, _GRAPHS["chain"], permutation=7, reversed_dates=True, head_digest=_sha256(_CONTENT))
+    read_bytes = Path.read_bytes
+
+    def fail_read(path: Path) -> bytes:
+        if path == tmp_path / "subject.py":
+            raise PermissionError(13, "fixture denied access", str(path))
+        return read_bytes(path)
+
+    monkeypatch.setattr(Path, "read_bytes", fail_read)
+    assert drift.main(["--root", str(tmp_path)]) == 1
+    output = capsys.readouterr()
+    assert output.err == ""
+    payload = json.loads(output.out)
+    assert payload["checked_tasks"] == payload["checked_inputs"] == 1
+    assert payload["findings"] == [{
+        "task_id": _TASK, "path": "subject.py", "recorded_sha256": _sha256(_CONTENT), "head_sha256": None,
+        "reason": "cannot read input at HEAD",
+    }]
+
+
 if __name__ == "__main__":
     unittest.main()
