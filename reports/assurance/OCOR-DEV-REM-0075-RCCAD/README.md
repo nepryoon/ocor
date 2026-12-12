@@ -544,3 +544,93 @@ che non contenga la radice analizzata. La versione nel report è il valore
 passato dal chiamante. Il confronto riguarda il profilo fissato e non
 cambia lo scanner della CI o il registro delle sospensioni. Gli altri
 strumenti e la redazione alla fonte restano da completare.
+
+## Iterazione 4 di stima 3, ciclo 0 — registrazione SPIRE
+
+Codex, riserva OpenAI, modello indicato da ASTRA-63 `gpt-6.3-astra`,
+effort non esposto. Base del passo `7b9fa036043900e841011d5db3a8b4556cabef83`.
+Rimisurate le nove righe `spire` della tabella, file regolari entro la
+directory del loop. I due gruppi differiscono per l'attesa dell'attestazione.
+
+| Profilo esplicito | Copie | SHA-256 sorgente | Tentativi di agent list |
+| --- | ---: | --- | ---: |
+| `once` | 5 | `e8be80c93c2bb319615aecf37637f1e76bca60127b5eb3f67ea79854a3658968` | 1 |
+| `wait` | 4 | `f9889b5945abede8ff28d3a396ede168df7f6a9269bea64f76b974943b886669` | 5 |
+
+Comando `scripts/evidence_tools/register_control_plane.py`, SHA-256
+`16daf1e0b97f9272dc28dfe72e769b25f3c3271e52e38e5d60a626d7abae6538`.
+Richiede `--execute` e `--profile once` o `--profile wait`. Senza questi
+argomenti esce 2 prima di usare Docker. Destinazione esclusiva dello
+strumento è lo stack locale di sviluppo usa e getta `ocor-bootstrap`.
+Il bootstrap CI registra già il workload, quindi lì non va rieseguito.
+
+Per entrambi i profili, agent list ed entry create hanno timeout di 30 s.
+Un errore del comando arresta subito il percorso. Solo con un agente
+attestato in `ocor.test` si crea l'entry, una volta. La lettura X.509
+ha timeout di 15 s e fino a cinque tentativi se il comando esce con errore
+o manca l'identità attesa. Ogni sequenza usa attese indipendenti di
+1, 2, 4 e 8 s. Timeout e JSON illeggibile fermano il comando. Un errore
+di fetch può lasciare l'entry creata e richiede lo smontaggio dello stack.
+Il controllo del dominio resta attivo anche con Python ottimizzato.
+Per dati fuori formato si rifiutano anche collezioni di tipo errato e
+path del parent non assoluto. Gli errori operativi escono 1 con fase e
+tipo, senza traceback né output di Docker. Il formato di successo è
+quello originale.
+
+### RED, GREEN e confronto locale
+
+Con `python -m pytest -q reports/tests/test_rem0075_register_control_plane.py --tb=short`,
+RED `06c2433bc2aef0b870afbe7ac95e02454ceeb616`, 58 fallimenti per file
+assente, uscita 1, SHA-256 del log diagnostico locale
+`334f52168062b48de9c6955f6608ea0d5a46616bc8cddd39cead7e32d416eb26`.
+Al GREEN `98056b58d0b2aad0406bfdf6c346d3fbdb73bc1f`, 64 PASS, uscita 0,
+inclusi sei casi aggiuntivi fuori formato. Le tre suite REM-0075 e
+`reports/tests/test_rem0034_secret_registry.py` insieme danno 153 PASS
+e zero skip. I casi locali controllano argv, timeout, ordine, attese,
+condizioni d'arresto e assenza di materiale privato negli output.
+
+Confronto diagnostico distinto su una copia per digest verificato
+(`fuseki-identity-20261008` e `ocor-dev-0056/r1q`). Sostituire soltanto
+`subprocess.run` e `time.sleep` con un registratore, usando gli stessi
+dati sintetici del test. Confrontare stdout esatto, esito di processo
+(eccezione non gestita nell'originale equivale a 1) e sequenza delle
+chiamate con argomenti e attese. Per ciascun profilo coincidono 23 casi.
+
+- Successo immediato e recupero dopo quattro fetch con uscita 7.
+- Zero agenti, due agenti e dominio diverso, ciascuno persistente oppure
+  corretto al quinto tentativo con SVID disponibile al quinto fetch.
+- Agent list in timeout, uscita 3, JSON illeggibile, campo agents assente
+  o agente senza id. Entry create in timeout o uscita 3.
+- Fetch in timeout, JSON illeggibile, elemento nullo, lista nulla,
+  identità diversa, uscita 7, campo assente o lista vuota persistenti.
+
+### Verifica distinta sul backend di sviluppo
+
+Host Intel Core Ultra 9 275HX, 24 thread, 64199640 KiB di RAM visibili.
+Due avvii puliti consecutivi al GREEN, uno per profilo, da shell pulita
+con gli strumenti del lock. Usare il bootstrap di sviluppo per osservare
+lo stato precedente alla registrazione. Impostare `profile` al profilo
+in prova e, anche in caso di errore, eseguire
+`python scripts/reset_test_environment.py --execute` prima di ripartire.
+
+```bash
+python scripts/bootstrap_development_environment.py --execute --timeout 600
+export OCOR_BOOTSTRAP_ENV="$PWD/.ocor/bootstrap.env"
+python deploy/bootstrap/init/initialize_services.py --env-file "$OCOR_BOOTSTRAP_ENV"
+python deploy/bootstrap/fixtures/load_fixtures.py --env-file "$OCOR_BOOTSTRAP_ENV"
+python scripts/verify_external_services.py --execute --typed
+python scripts/evidence_tools/register_control_plane.py --execute --profile "$profile"
+```
+
+Entrambi gli avvii hanno dato 11 servizi READY. Sul server SPIRE, con
+`entry show` e `agent list` in JSON, riscontrata un'unica entry con
+parent uguale all'unico agente attestato, selettore `unix:uid:0` e
+workload `spiffe://ocor.test/ocor/control-plane`. Un nuovo `api fetch x509`
+sull'agente ha restituito quel workload, verificato in memoria senza
+scrivere l'output. Per il negativo, da stack assente avviare solo
+`docker compose --env-file .ocor/bootstrap.env -f deploy/bootstrap/compose.yaml up --detach --wait --wait-timeout 90 spire-server`.
+Verificata lista agenti vuota, poi entrambi i comandi sono usciti 1 in
+`agent-list` con stdout vuoto e zero entry dopo ciascuna invocazione.
+Tutti e tre i teardown hanno restituito PASS e nessuna risorsa residua.
+Le prove di due agenti e dominio diverso sono diagnostiche locali.
+Campagna qualificante e verifica indipendente ancora da eseguire.
