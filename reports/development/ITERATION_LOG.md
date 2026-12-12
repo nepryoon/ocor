@@ -18172,3 +18172,16 @@ Suite mirata `d64a3a79a10ff35fb7d45b1a92d4aa835d0f08b4`: 522 test, 1.847 subtest
 DR-STATUS-CLOSURE-SYNC. Confronto Python di 199 voci, quattro riferimenti completi e due intestazioni di disposition controllati, zero task completati in blocker non aperti. Il controllo locale del percorso rapido ha limite 1.200 s e osservazione entro 60 s. La CI dello state sync ha un limite di 90 minuti dal primo run, polling circa 60 s. Claim invariati.
 
 Prossima azione. Riprendere OCOR-DEV-REM-0070 dopo la revisione preventiva OCOR-DEV-REM-0070-d64a3a79a10f-pre sull’HEAD d64a3a79a10ff35fb7d45b1a92d4aa835d0f08b4 nel worktree .ocor/worktrees/rem-0070-current-head-selection. Disporre i finding sullo stesso branch. Prima della campagna rimisurare i pin sul risultato integrabile, completare la prova dei percorsi di deposito B2 e applicare il PRE-CAMPAIGN-GATE all’HEAD effettivo. Poi eseguire la campagna completa con il limite di 5400 secondi e il controllo del budget Docker Hub.
+
+
+## 2026-12-12T03:22:17Z — REM-0070, campagna qualificante e consegna alla verifica
+
+Codex CLI 0.170.0 (OpenAI), implementatore di riserva, modello ed effort non esposti. Base `02f5029cd2ab0ca82277a5b98a6c943a2c3ef278`, codice `3f70370a5ec5af858400afa341be67954191e6cd`, candidato `66c8a44bce5b67cae4af6c7636d43fcdf1fbc953`, branch `governed/ocor-dev-rem-0070-current-head-selection`, worktree `.ocor/worktrees/rem-0070-current-head-selection`. La revisione preventiva `OCOR-DEV-REM-0070-d64a3a79a10f-pre` è `SKIPPED` per indisponibilità. Dopo la revisione l’allineamento ha importato solo i tre file di stato, e l’ammissione B2 ha cambiato l’allowlist, il piano e i depositi del dossier. Le proiezioni E1, E2, E3 e la deriva sono identiche sul corpus. Inventario su 87 teste, 16 pin storici e zero da riqualificare. Depositi B2 verificati per percorso e SHA-256.
+
+PRE-CAMPAIGN-GATE sul codice qualificato: 52 PASS, 7 NOT_EXECUTED, zero FAIL. Il primo passaggio ha emesso gli esiti ma il processo di supervisione non ha registrato l’uscita. Il secondo eseguito sullo stesso HEAD è uscito 0. Limite 1800 s e polling entro 60 s.
+
+Campagna `FOUR_LANE`: 60189 test, zero fallimenti, errori o skip, unione JUnit esatta, 4 corsie, 2979.913 s, margine dal tetto 2420.087 s, alimentazione MAINS all’inizio e MAINS alla fine. SHA-256 `2c4ca4cf7cf8baeac78bc635eddb51546e1c14638e004721f704f7c5319642eb`, bootstrap CI versionato nelle corsie e teardown senza risorse residue. Tetto 5400 s e polling entro 60 s. La verifica resta al loop.
+
+DR-STATUS-CLOSURE-SYNC. Confronto Python di 199 voci, quattro riferimenti completi, due intestazioni di disposition controllate e zero task completati in blocker non aperti. Il controllo locale del percorso rapido ha limite 1200 s e polling entro 60 s. CI dello state sync con limite 90 minuti dal primo run, polling circa 60 s. Claim invariati.
+
+Prossima azione. Riprendere OCOR-DEV-REM-0070 dopo il verdetto di OCOR-DEV-REM-0070-66c8a44bce5b-0 sull’HEAD 66c8a44bce5b67cae4af6c7636d43fcdf1fbc953. Con GO, sigillare il record, aprire la PR e integrare dopo i 13 check obbligatori verdi sull’HEAD esatto. Con NO_GO, disporre i finding secondo il budget vigente.
