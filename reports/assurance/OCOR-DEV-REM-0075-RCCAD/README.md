@@ -824,3 +824,29 @@ Per 0052 aggiunti `status absent observation unmapped full empty`, i tre
 l'uscita 1 per ValueError, con errore JSON nel port. Ripetuto anche il
 confronto di 0050, invariati i 32 esiti. Rimangono 16 profili, gli altri
 strumenti e la redazione. Nessuna qualifica runtime in questo passo.
+
+## Iterazione 7 — profili G5 da 0055 a 0059, ciclo 0
+
+Codex (OpenAI, identificativo ASTRA-63 `gpt-6.3-astra`, effort non
+esposto), da `b0accb455585b28d86dba25ba524c4f166aef70b`. Il 13 dicembre
+2026, ora locale, le sette sorgenti nella tabella iniziale hanno le
+stesse impronte. L'oracolo è ciascuna sorgente sul medesimo albero
+fidato, con il validatore corrente e gli stessi oggetti Git. Confrontare
+codice di uscita e JSON finale byte per byte. Una copia che il validatore
+oggi rifiuta deve restare respinta. Nessun credito di requisito.
+
+| Profilo | Base del manifest | Ciclo | Prove distintive |
+| --- | --- | ---: | --- |
+| 0055-r1 | `1584b5e5626fb738dd0c4fde01957cda7a5fb80c` | 1 | RED iniziale e soglie 3 e 13, runner |
+| 0056-repair1 | `1bf0e9244e2e831c396813bf7bdea0999bba0623` | 1 | WIP `5edd6cdb526dab1be7d3f71d534b34622f870aee`, soglie 21 e 4 |
+| 0057 | `e6d80fe37f6d4ffdd8c71bc51e4a5ede2515b432` | 0 | contesto assente, RED generico |
+| 0058-repair1 e 0058-repair2 | `e53d602e1e6e00c8b5d6270c7f4c059f36193bde` | 1 e 2 | digest, NO_GO e identità del verdetto, classi AST |
+| 0059 e 0059-repair1 | `5ea0713db2844e67de488e916466d6058adaeaf9` | 0 e 1 | insieme RED esatto e uscita diversa da zero, classi miste, soglia 12 nella riparazione |
+
+Per ogni profilo variare branch, ciclo e conservazione delle due liste.
+Dal 0056 variare commit e conteggi della campagna e osservazioni per
+digest. Per i mutanti distinguere nessuna deroga (0055), elenco nel
+comando (0056 e 0057) ed equivalenza motivata nel risultato (0058 e
+0059). Cambiare i contenuti ricalcolando gli hash esterni per isolare
+il predicato. Usare l'AST del blob senza importarlo. Mantenere separati
+i test sintetici dalle letture di candidati e sigilli autentici.
