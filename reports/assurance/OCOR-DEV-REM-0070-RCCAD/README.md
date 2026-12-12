@@ -94,7 +94,7 @@ intersect the selected records' `inputs` with these existing paths:
   `reports/planning/OCOR_PLAN_RUN_STATE.json` and
   `reports/planning/OCOR_PLANNING_VALIDATION_REPORT.md`
 
-Zero completed heads pin these files. All 15 pins below belong to heads
+Zero completed heads pin these files. All 16 pins below belong to heads
 outside `completed_evidence_tasks`. Declare them as residual historical pins
 and leave their records in place. Remeasure on the integration tree if main
 advances. Any completed task found to pin a changed file needs measured-input
@@ -121,6 +121,11 @@ regression treatment under `EVIDENCE-INPUTS-AND-RETENTION (2026-12-02)`.
 
 Inventory output SHA-256
 `1b27f477d0440f18dd36d7f9c5abde7c8a66a088349b4699d29b92b0a1bec002`.
+Remeasurement on `c645bf6f3a59c7f2593bd8d040d27c71c2976df4` and
+`2bc0e6794b35dc9b557a611e82e24683f8ca13a3` found the same 16 historical
+pins, zero completed-task pins and the same 75 head identities, paths and
+record bytes. The base checkpoint had understated the table count by one.
+
 The inventory is a planning check. No requalification is planned at this
 base. The only new dossier paths planned for admission are this `README.md`,
 `OCOR-DEV-REM-0070.json` and `validation.log` in this directory. The plan
