@@ -1,0 +1,98 @@
+{
+  "request_id": "OCOR-DEV-REM-0067-88d526421d77-pre",
+  "head_sha": "88d526421d77cbe8db4f1a1546b41dcb929a7156",
+  "base_sha": "618e72c00f994e8ea8899914548cc38743aa4569",
+  "reviewer": {
+    "process": "Cursor",
+    "model": "cursor-grok-4.6-xhigh",
+    "vendor": "xAI",
+    "independence_limits": "Revisore di riserva LOOP-GROK-PRIMARY (2026-11-10) e GROK-50X (2026-11-10): stesso fornitore (xAI) di un implementatore del task (Grok Build, grok-4.7), con un modello Grok di generazione diversa (cursor-grok-4.6-xhigh). Il verifier finale previsto resta Codex (OpenAI) e non legge questo esito."
+  },
+  "verdict": "BLOCKING_FINDINGS",
+  "findings": [
+    {
+      "id": "P1",
+      "severity": "blocking",
+      "file": "reports/assurance/OCOR-DEV-REM-0067-RCCAD/README.md",
+      "line": 69,
+      "clause": "FUSEKI-ETICHETTA-CI (2026-11-21) punto 4 (matrice: docker compose del bootstrap × stato assente × esito etichetta governata invariata); punto 2 della stessa decisione (proprietà e compose.yaml invariato); FUSEKI-ETICHETTA-CI revisione preventiva domanda sul percorso residuo",
+      "description": "La cella E4 con etichetta governata ABSENT è falsa rispetto al Compose che l'unità lascia invariato. Il contratto afferma che `docker compose` di `deploy/bootstrap/compose.yaml` da solo, in ogni stato, non costruisce e non crea `ocor/jena-fuseki:6.2.0` se assente. Quel file ha insieme `image: ocor/jena-fuseki:6.2.0` e `build: {context: ../../infra/fuseki}`, senza `pull_policy`, e `test_ocor_dev_rem_0052.py` riga 1516 fissa entrambi. `docker compose up --help` documenta `--no-build` come «Don't build an image, even if it's policy»; E4 non include `--no-build`. Il bootstrap di sviluppo, che usa lo stesso file, omette `--no-build` (riga 156-159), mentre il bootstrap della CI lo passa solo allo stack completo (riga 387). Risposta alla domanda del PO: con questo progetto restano percorsi che spostano l'etichetta governata. (1) E3 con `OTHER_ID` o `ABSENT`: `docker build --no-cache -t ocor/jena-fuseki:6.2.0`, autorizzato perché il bootstrap di sviluppo resta invariato. (2) E4 con `ABSENT`: Compose del file governato può applicare la policy di build sul contesto `infra/fuseki` e nominare il risultato `ocor/jena-fuseki:6.2.0`; il contratto lo nega. Non ho eseguito `compose up` su quell'etichetta (punto 5 della decisione).",
+      "evidence": "python3 -c 'import yaml; from pathlib import Path; s=yaml.safe_load(Path(\"deploy/bootstrap/compose.yaml\").read_text())[\"services\"][\"fuseki\"]; print(s.get(\"image\"), s.get(\"build\"), s.get(\"pull_policy\"))' → ocor/jena-fuseki:6.2.0 {'context': '../../infra/fuseki'} None. docker compose up --help: '--no-build  Don't build an image, even if it's policy'. Contratto riga 69: 'E4, every state: no build and no tag change. ... If that label is absent, compose does not create it.' ocor-runtime/tests/tasks/test_ocor_dev_rem_0052.py:1516: assert service['image'] == 'ocor/jena-fuseki:6.2.0' and service['build'] == {'context': '../../infra/fuseki'}."
+    },
+    {
+      "id": "P2",
+      "severity": "advisory",
+      "file": "reports/assurance/OCOR-DEV-REM-0067-RCCAD/README.md",
+      "line": 26,
+      "clause": "FUSEKI-ETICHETTA-CI (2026-11-21) punto 2 (overlay su ci-resources.yaml, compose.yaml invariato) e punto 4 (stack della CI sull'etichetta della CI)",
+      "description": "L'overlay proposto aggiunge solo `services.fuseki.image: ocor/jena-fuseki:ci-6.2.0` accanto a `JVM_ARGS`. Compose non toglie `build` dal primo file, quindi la configurazione unita resta con contesto `../../infra/fuseki`. Il contratto non vincola E1 a conservare `--no-build` sullo `up` dello stack completo, che oggi è l'unico argomento che ignora quella policy. Se l'overlay non si applica e `--no-build` manca, Compose può costruire e nominare `ocor/jena-fuseki:6.2.0`.",
+      "evidence": "README.md righe 26-27: overlay con image e JVM_ARGS; compose.yaml resta image 6.2.0. scripts/bootstrap_ci_environment.py:387 già usa compose + ['up', ..., '--no-build'] per lo stack completo; riga 382 `up` di spire-server è senza --no-build (fuseki non è depends_on di spire-server). Nessun `!reset`/neutralizzazione di build nel meccanismo."
+    },
+    {
+      "id": "P3",
+      "severity": "advisory",
+      "file": "reports/assurance/OCOR-DEV-REM-0067-RCCAD/README.md",
+      "line": 30,
+      "clause": "FUSEKI-ETICHETTA-CI (2026-11-21) livello operativo: non cambia semantica; ServiceStatus chiuso in scripts/verify_external_services.py",
+      "description": "Il contratto scrive «Status values stay READY, DEGRADED, and NOT_PROVISIONED». L'enum attuale include anche UNREACHABLE, usato da check_fuseki quando il ping solleva OSError/URLError. E5 non dice che esito ha un ping fallito. Se la fase codice allineasse l'enum a quelle tre voci, sarebbe un cambio semantico non autorizzato.",
+      "evidence": "scripts/verify_external_services.py:77-83 ServiceStatus = READY, DEGRADED, UNREACHABLE, NOT_PROVISIONED. check_fuseki righe 187-190: except (OSError, urllib.error.URLError) → UNREACHABLE. Contratto riga 30 e riga 70: E5 elenca solo READY / DEGRADED / NOT_PROVISIONED."
+    },
+    {
+      "id": "P4",
+      "severity": "advisory",
+      "file": "reports/assurance/OCOR-DEV-REM-0067-RCCAD/README.md",
+      "line": 40,
+      "clause": "FUSEKI-ETICHETTA-CI (2026-11-21) revisione preventiva: elenco dei consumatori del nome dell'immagine; SELF-CHECK-PATH-INVENTORY (2026-11-09)",
+      "description": "L'inventario dei produttori che eseguono docker build/tag su ocor/jena-fuseki:6.2.0 è allineato a scripts/, deploy/, infra/, .github/ e ocor-runtime/ (bootstrap CI, bootstrap sviluppo, acquire_fuseki_archive :ci, compose.yaml, verify_external_services, lock, test_ocor_dev_rem_0052, tre workflow RCCAD/delivery/validation, run_local_lane_campaign). Mancano lettori del controllo tipizzato o del campo output_image che non costruiscono: scripts/capture_environment_evidence.py (typed_health_checks senza flag → E6), ocor-runtime/tests/tasks/test_ocor_dev_0079.py e test_ocor_dev_rem_0038.py, scripts/ocor_bootstrap_lib.py, infra/services.lock.schema.json. Non sono produttori del tag governato.",
+      "evidence": "rg ocor/jena-fuseki --glob '*.{py,yml,yaml}' nei path di produzione: solo acquire_fuseki_archive.py (:ci), bootstrap_development_environment.py, compose.yaml, test_ocor_dev_rem_0052.py. output_image in py: verify_external_services.py:183, ocor_bootstrap_lib.py:174, bootstrap_ci_environment.py:368-369. capture_environment_evidence.py:58 chiama typed_health_checks(..., execute=False)."
+    }
+  ],
+  "not_executed": [
+    "docker compose -f deploy/bootstrap/compose.yaml up (anche --dry-run con etichetta assente): omesso per FUSEKI-ETICHETTA-CI punto 5 / FUSEKI-RIPRISTINO-ETICHETTA; config richiede i segreti OCOR_LOCAL_* e OCOR_SPIRE_*. Sostituito dal parse YAML e da docker compose up --help.",
+    "scripts/validate_ocor_development_plan.py: scrive reports/planning/OCOR_PLANNING_VALIDATION_REPORT.md.",
+    "Campagna a corsie, suite runtime, kind, container, stack ocor-bootstrap.",
+    "PRE-REVIEW-INPUT-ROBUSTNESS sui cinque punti: nessun adapter e nessun parsing di dati esterni in questo diff (solo contratto, allowlist, hash). Il flag futuro --expected-fuseki-image e Config.Image restano da coprire in fase codice.",
+    "Celle della matrice 7×24 come prove su Docker reale: fase contratto; RED dichiarato per un'iterazione successiva.",
+    "SELF-CHECK-CELL-SCAN / RECORD-ROLES-COHERENCE-SCAN: il README di progetto non contiene tabella di autocontrollo né ruoli; attesi dopo il codice."
+  ],
+  "normative_review": [
+    {
+      "file": "reports/assurance/OCOR-DEV-REM-0067-RCCAD/README.md",
+      "elements": [
+        "FUSEKI-ETICHETTA-CI (2026-11-21) punti 2-8: proprietà, perimetro, contratto/matrice, prove in sandbox, riqualifiche differite, sequenza, preserve-f5a11814",
+        "FUSEKI-ETICHETTA-CI-ORDINE (2026-11-21) identificativo: git grep origin/main → OCOR-DEV-REM-0066, successivo 0067",
+        "CI-FUSEKI-ARCHIVE-TIMEOUT-20261123 opzione B1: solo contratto, nessun file di produzione bootstrap/verify/compose, nessuna campagna, nessun docker build/rmi/tag",
+        "NCP-U05-FUSEKI-SHACL-SERVICE: compose image+build invariati (test_ocor_dev_rem_0052)",
+        "ServiceStatus READY/DEGRADED/UNREACHABLE/NOT_PROVISIONED (0079)",
+        "Claim E1=0 E2=0 Verified=0 runtime NOT_ESTABLISHED PoC/Production NO-GO"
+      ]
+    },
+    {
+      "file": "scripts/validate_ocor_development_plan.py",
+      "elements": [
+        "planning_paths già contiene lo script; unica aggiunta extension_paths per il README del contratto",
+        "nessun elemento normativo chiuso di runtime, nessun reason code, nessuna slice legacy"
+      ]
+    },
+    {
+      "file": "reports/planning/OCOR_PLAN_RUN_STATE.json",
+      "elements": [
+        "solo artifact_hashes di scripts/validate_ocor_development_plan.py → 70da065ee0e9067733d8cc63fbf72a40ddc74d954094c8df480ba90990cd2e3e, uguale a sha256sum del file",
+        "nessun claim, nessun registro NCP, nessun record sigillato"
+      ]
+    }
+  ],
+  "input_robustness": [
+    {
+      "adapter": "(nessuno in questo change set)",
+      "parsing_paths": [],
+      "form": "N/A",
+      "translated_errors": "N/A",
+      "integrity": "N/A",
+      "negative_tests": "N/A",
+      "class_not_cases": "N/A",
+      "note": "Il meccanismo futuro confronta Config.Image da docker inspect e un argv CLI; non è in questo head."
+    }
+  ],
+  "created_at": "2026-11-23T17:05:40Z"
+}
