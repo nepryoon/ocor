@@ -1,4 +1,4 @@
-"""Reproduce historical G5 diagnostics (0050–0054) from committed objects.
+"""Reproduce historical G5 diagnostics (0050–0059) from committed objects.
 
 This is not a qualification gate. In particular the original task JUnit map
 uses the last outcome for each name, and the full suite compares counters.
@@ -7,6 +7,7 @@ uses the last outcome for each name, and the full suite compares counters.
 from __future__ import annotations
 
 import argparse
+import ast
 import hashlib
 import json
 import re
@@ -31,6 +32,108 @@ SIGNATURES = {
 }
 GATE = "reports/evidence/G5"
 MANIFEST = f"{GATE}/MANIFEST.json"
+
+
+@dataclass(frozen=True)
+class History:
+    base: str
+    cycle: int
+    branch: str
+    markers: dict[str, tuple[str, int]]
+
+
+PROMOTION = {
+    "red-module-absent": ("No module named 'ocor_runtime.memory.promotion'", 1),
+    "red-c6-consumer-absent": ("cannot import name 'C6MemoryPromotionConsumer'", 1),
+    "red-self-vouched-delegation": ("DID NOT RAISE", 1),
+    "repair1-evidence-classification": ("wrongly_classified_as_real_backend", 1),
+}
+OPERATIONS = {
+    "module-absent": ("No module named 'ocor_runtime.memory.operations'", 1),
+    "inventory-race": ("DID NOT RAISE", 1),
+    "quota-writer": ("cannot import name 'MemoryQuotaWriter'", 4),
+    "backup-restore": ("cannot import name 'MemoryBackupService'", 1),
+}
+FIXED = {
+    "0055-r1": History(
+        "1584b5e5626fb738dd0c4fde01957cda7a5fb80c",
+        1,
+        "task/OCOR-DEV-0055-retention-expiry-revocation-forgetting-legal-hold",
+        {
+            "red": (
+                "ModuleNotFoundError: No module named 'ocor_runtime.memory.lifecycle'",
+                1,
+            ),
+            "red-cycle-1-vf001": ("DID NOT RAISE MemoryAdmissionError", 3),
+            "red-cycle-1-vf002": ("DID NOT RAISE MemoryRetrievalError", 13),
+        },
+    ),
+    "0056-repair1": History(
+        "1bf0e9244e2e831c396813bf7bdea0999bba0623",
+        1,
+        "task/OCOR-DEV-0056-deletion-saga-restore-reconciliation",
+        {
+            "repair1-uppercase-reason": ("CLASSIFIED_CONTENT", 1),
+            "repair1-success-audit": ("DID NOT RAISE", 1),
+            "repair1-unit": ("unexpected keyword argument 'audit'", 1),
+            "repair1-live": (
+                "restore denial returned without a durable audit event",
+                1,
+            ),
+            "claude-red-authority": (
+                "has no attribute 'AuthenticatedDeletionCheckpointAuthority'",
+                21,
+            ),
+            "claude-red-restored-search": (
+                "has no attribute 'RestoredMemorySearch'",
+                4,
+            ),
+            "codex-red-checkpoint": (
+                "No module named 'ocor_runtime.memory.deletion'",
+                1,
+            ),
+        },
+    ),
+    "0057": History(
+        "e6d80fe37f6d4ffdd8c71bc51e4a5ede2515b432",
+        0,
+        "task/OCOR-DEV-0057-context-assembly-receipts",
+        {
+            "red-module-absent": ("No module named 'ocor_runtime.memory.context'", 1),
+        },
+    ),
+    **{
+        f"0058-repair{cycle}": History(
+            "e53d602e1e6e00c8b5d6270c7f4c059f36193bde",
+            cycle,
+            "task/OCOR-DEV-0058-memory-promotion-c6-c3",
+            PROMOTION,
+        )
+        for cycle in (1, 2)
+    },
+    **{
+        name: History(
+            "5ea0713db2844e67de488e916466d6058adaeaf9",
+            cycle,
+            "task/OCOR-DEV-0059-memory-operations",
+            markers,
+        )
+        for cycle, (name, markers) in enumerate(
+            [
+                ("0059", OPERATIONS),
+                (
+                    "0059-repair1",
+                    {**OPERATIONS, "repair1-stop-inventory": ("DID NOT RAISE", 12)},
+                ),
+            ]
+        )
+    },
+}
+WIP_LABEL = "codex-wip-log-5edd6cd"
+
+
+def uses_campaign(profile: str) -> bool:
+    return profile in FIXED and profile != "0055-r1"
 
 
 def sha(data: bytes) -> str:
@@ -125,7 +228,152 @@ def check_repair(record: dict[str, Any], errors: list[str]) -> None:
         errors.append("residual still attributes backup/restore to OCOR-DEV-0058")
 
 
+def fixed_red(
+    repo: Repository,
+    profile: str,
+    entries: list[dict[str, Any]],
+    record: dict[str, Any],
+    errors: list[str],
+) -> set[str]:
+    history = FIXED[profile]
+    tdd = record["tdd"]
+    operations = profile.startswith("0059")
+    if profile == "0055-r1":
+        repair = tdd["RED_repair_cycle_1"]
+        hashes = {
+            "red": tdd["RED"]["raw_sha256"],
+            "red-cycle-1-vf001": repair["VF-001"]["raw_sha256"],
+            "red-cycle-1-vf002": repair["VF-002"]["raw_sha256"],
+        }
+    else:
+        hashes = tdd["red_raw_sha256"]
+    if operations and hashes.keys() != history.markers.keys():
+        errors.append("tdd red set mismatch")
+    for key, digest in hashes.items():
+        marker, minimum = (
+            history.markers[key]
+            if operations
+            else history.markers.get(key, ("FAILED", 1))
+        )
+        label = ("tdd-red-" if operations else "tdd-") + key
+        hits = [row for row in entries if row["label"] == label]
+        if (
+            len(hits) != 1
+            or hits[0]["sha256"] != digest
+            or hits[0]["output"].count(marker) < minimum
+            or (operations and hits[0]["exit_code"] == 0)
+        ):
+            name = ("RED" if key == "red" else label) if profile == "0055-r1" else key
+            errors.append(f"tdd {name} raw mismatch")
+    prefix = "tdd-red" if profile == "0055-r1" else "tdd-"
+    excluded = {row["label"] for row in entries if row["label"].startswith(prefix)}
+    if profile == "0056-repair1":
+        wip = [row for row in entries if row["label"] == WIP_LABEL]
+        if (
+            len(wip) != 1
+            or wip[0]["sha256"] != tdd["codex_wip_log_sha256"]
+            or wip[0]["output"].encode()
+            != repo.blob(
+                "5edd6cdb526dab1be7d3f71d534b34622f870aee", f"{GATE}/OCOR-DEV-0056.log"
+            )
+        ):
+            errors.append("codex WIP log mismatch")
+        excluded.add(WIP_LABEL)
+    if (
+        record.get("repair_cycle") != history.cycle
+        or record["environment"]["branch"] != history.branch
+    ):
+        errors.append("repair cycle or branch mismatch")
+    return excluded
+
+
+def prior_verdict(
+    entries: list[dict[str, Any]], record: dict[str, Any], errors: list[str]
+) -> None:
+    output = next(
+        e["output"] for e in entries if e["label"] == "previous-external-verdict"
+    )
+    verdict = json.loads(output)
+    prior = record["repair_of"]
+    if (
+        sha(output.encode()) != prior["verdict_sha256"]
+        or verdict["verdict"] != "NO_GO"
+        or verdict["request_id"] != prior["request_id"]
+    ):
+        errors.append("previous verdict provenance mismatch")
+
+
+def backend_classes(
+    repo: Repository, head: str, profile: str
+) -> tuple[set[str], set[str]]:
+    number = profile[:4]
+    if number not in ("0058", "0059"):
+        return set(), set()
+    tree = ast.parse(
+        repo.blob(head, f"ocor-runtime/tests/tasks/test_ocor_dev_{number}.py").decode()
+    )
+    tests = [
+        node
+        for node in tree.body
+        if isinstance(node, ast.FunctionDef) and node.name.startswith("test_")
+    ]
+
+    def args(node: ast.FunctionDef) -> set[str]:
+        return {arg.arg for arg in node.args.args}
+
+    if number == "0058":
+        return {node.name for node in tests if "backends" in args(node)}, set()
+    # 0059 keeps the last definition of each function, then separates mixed tests.
+    functions = {node.name: args(node) for node in tests}
+    backends = {name for name, params in functions.items() if "backends" in params}
+    return backends, {name for name in backends if "live" in functions[name]}
+
+
+def check_campaign(
+    profile: str,
+    outputs: dict[str, str],
+    record: dict[str, Any],
+    totals: dict[str, int],
+    errors: list[str],
+) -> int:
+    if uses_campaign(profile):
+        campaign = json.loads(outputs["full-suite-campaign-result"])
+        if (
+            campaign.get("status") != "PASS"
+            or campaign.get("candidate_head") != record["commit"]
+            or campaign["counts"]["tests"] != totals["tests"]
+        ):
+            errors.append("full-suite campaign not PASS on the commit")
+    elif json.loads(outputs["full-suite-runner-result"]).get("status") != "PASS":
+        errors.append("full-suite runner not PASS")
+    probe = json.loads(outputs["mutation-probe-result"])
+    equivalent: set[str] = set()
+    if profile in ("0056-repair1", "0057"):
+        command = next(
+            c for c in record["commands"] if c["label"] == "mutation-probe-result"
+        )
+        equivalent = set(command.get("equivalent_mutants", {}))
+    elif profile.startswith(("0058", "0059")):
+        equivalent = {
+            name
+            for name, item in probe.items()
+            if item["equivalent"]
+            and (
+                item["equivalence_reason"]
+                if profile.startswith("0058")
+                else item.get("equivalence_reason")
+            )
+        }
+    if (
+        not probe
+        or {name for name, item in probe.items() if not item["killed"]} - equivalent
+    ):
+        errors.append("mutation survivor")
+    return len(probe)
+
+
 def diagnostic_outputs(
+    repo: Repository,
     entries: list[dict[str, Any]],
     record: dict[str, Any],
     errors: list[str],
@@ -134,31 +382,43 @@ def diagnostic_outputs(
     for row in entries:
         if sha(row["output"].encode()) != row["sha256"]:
             errors.append(f"raw entry self-hash mismatch {row['label']}")
-    markers: dict[str, tuple[str, ...]] = {"tdd-red": SIGNATURES[profile]}
-    if profile == "0053-repair2":
-        markers["tdd-red-repair-1"] = ("3 failed, 3 passed",)
-        markers["tdd-red-repair-2"] = ("25 failed, 65 passed",)
-    for label, required in markers.items():
-        rows = [r for r in entries if r["label"] == label]
-        key = label.removeprefix("tdd-").upper().replace("-", "_")
-        if (
-            len(rows) != 1
-            or rows[0]["sha256"] != record["tdd"][key]["raw_sha256"]
-            or not all(text in rows[0]["output"] for text in required)
-        ):
-            suffix = label.removeprefix("tdd-red").replace("-", " ", 1)
-            errors.append(f"tdd RED{suffix} raw mismatch")
-    if profile == "0053-repair2":
-        check_repair(record, errors)
+    if profile in FIXED:
+        excluded = fixed_red(repo, profile, entries, record, errors)
+    else:
+        markers: dict[str, tuple[str, ...]] = {"tdd-red": SIGNATURES[profile]}
+        if profile == "0053-repair2":
+            markers["tdd-red-repair-1"] = ("3 failed, 3 passed",)
+            markers["tdd-red-repair-2"] = ("25 failed, 65 passed",)
+        for label, required in markers.items():
+            rows = [r for r in entries if r["label"] == label]
+            key = label.removeprefix("tdd-").upper().replace("-", "_")
+            if (
+                len(rows) != 1
+                or rows[0]["sha256"] != record["tdd"][key]["raw_sha256"]
+                or not all(text in rows[0]["output"] for text in required)
+            ):
+                suffix = label.removeprefix("tdd-red").replace("-", " ", 1)
+                errors.append(f"tdd RED{suffix} raw mismatch")
+        if profile == "0053-repair2":
+            check_repair(record, errors)
+        excluded = set(markers)
     observed = {o["label"]: o["raw_sha256"] for o in record["observations"]}
     for row in entries:
         label = row["label"]
         if label in observed and observed[label] != row["sha256"]:
             errors.append(f"observation raw mismatch {label}")
-    if observed.keys() - {row["label"] for row in entries}:
+    # From 0056 an observation may share the digest of a differently named row.
+    missing = (
+        set(observed.values()) - {row["sha256"] for row in entries}
+        if uses_campaign(profile)
+        else observed.keys() - {row["label"] for row in entries}
+    )
+    if missing:
         errors.append("observation without raw entry")
+    if profile.startswith("0058"):
+        prior_verdict(entries, record, errors)
     runs = (
-        r for r in entries if r["label"] not in markers and r["label"] not in observed
+        r for r in entries if r["label"] not in excluded and r["label"] not in observed
     )
     outputs: dict[str, str] = {}
     for row, command in zip(runs, record["commands"], strict=True):
@@ -176,13 +436,17 @@ def diagnostic_outputs(
 
 
 def check_raw(
-    profile: str, raw: bytes, record: dict[str, Any], errors: list[str]
+    repo: Repository,
+    profile: str,
+    raw: bytes,
+    record: dict[str, Any],
+    errors: list[str],
 ) -> dict[str, str]:
     if sha(raw) != record["raw_output_sha256"]:
         errors.append("raw_output_sha256 mismatch")
     entries = [json.loads(line) for line in raw.decode().splitlines()]
     if profile != LEGACY:
-        return diagnostic_outputs(entries, record, errors, profile)
+        return diagnostic_outputs(repo, entries, record, errors, profile)
     red = [entry for entry in entries if entry["label"] == "tdd-red"]
     if (
         len(red) != 1
@@ -207,7 +471,12 @@ def check_raw(
 
 
 def check_junit(
-    profile: str, outputs: dict[str, str], record: dict[str, Any], errors: list[str]
+    repo: Repository,
+    head: str,
+    profile: str,
+    outputs: dict[str, str],
+    record: dict[str, Any],
+    errors: list[str],
 ) -> tuple[int, dict[str, int]]:
     passed: dict[str, bool] = {}
     for case in ET.fromstring(outputs["task-junit"]).iter("testcase"):
@@ -217,9 +486,20 @@ def check_junit(
     extended = profile != LEGACY
     if extended and (not passed or not all(passed.values())):
         errors.append("task junit not all PASS")
+    backends, mixed = backend_classes(repo, head, profile)
     claimed: set[str] = set()
     for result in record["requirement_results"]:
         tests = set(result["tests"])
+        if profile.startswith(("0058", "0059")) and (
+            set(result["real_backend_tests"]) != tests & (backends - mixed)
+            or (
+                profile.startswith("0059")
+                and set(result["mixed_unit_and_live_parametrized_tests"])
+                != tests & mixed
+            )
+            or set(result["unit_fixture_tests"]) != tests - backends
+        ):
+            errors.append("AST backend classification mismatch " + result["case_id"])
         names = {name for name in passed if name.partition("[")[0] in tests}
         claimed.update(names)
         if (
@@ -235,7 +515,9 @@ def check_junit(
             "task-run-1",
             "task-run-2",
             "task-run-3",
-            "task-validation-command",
+            "task-validation-command-project"
+            if uses_campaign(profile)
+            else "task-validation-command",
         ):
             counts = next(c for c in record["commands"] if c["label"] == label).get(
                 "result"
@@ -274,7 +556,7 @@ def check_preservation(
     def other(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         return [r for r in rows if r["task_id"] not in (task, task + "-RAW")]
 
-    bases = [commit]
+    bases = [FIXED[profile].base if profile in FIXED else commit]
     if profile == "0051-repair1":
         bases = [repo.git("merge-base", "origin/main", head).decode().strip()]
     if profile == "0053-repair2":
@@ -283,7 +565,7 @@ def check_preservation(
         original = json.loads(repo.blob(base, MANIFEST))
         for key in ("artifacts", "requirement_results"):
             expected = original[key]
-            if profile in ("0051-repair1", "0053-repair2"):
+            if profile in FIXED or profile in ("0051-repair1", "0053-repair2"):
                 expected = other(expected)
             if other(manifest[key]) != expected:
                 suffix = f" vs {base}" if profile == "0053-repair2" else ""
@@ -364,7 +646,7 @@ def check(repo: Repository, revision: str, profile: str) -> dict[str, Any]:
     manifest = json.loads(manifest_bytes)
     errors: list[str] = []
     check_inputs(repo, head, record, errors, task)
-    outputs = check_raw(profile, raw, record, errors)
+    outputs = check_raw(repo, profile, raw, record, errors)
     artifacts = {a["task_id"]: a for a in manifest["artifacts"]}
     if artifacts[task]["sha256"] != sha(data) or artifacts[f"{task}-RAW"][
         "sha256"
@@ -374,15 +656,10 @@ def check(repo: Repository, revision: str, profile: str) -> dict[str, Any]:
         check_preservation(
             repo, profile, task, head, record["commit"], manifest, errors
         )
-    count, totals = check_junit(profile, outputs, record, errors)
+    count, totals = check_junit(repo, head, profile, outputs, record, errors)
     extra: dict[str, int] = {}
     if profile != LEGACY:
-        if json.loads(outputs["full-suite-runner-result"]).get("status") != "PASS":
-            errors.append("full-suite runner not PASS")
-        probe = json.loads(outputs["mutation-probe-result"])
-        if not probe or not all(item["killed"] for item in probe.values()):
-            errors.append("mutation survivor")
-        extra["mutants"] = len(probe)
+        extra["mutants"] = check_campaign(profile, outputs, record, totals, errors)
         if not runtime_accepts(task, manifest_bytes, data, raw):
             errors.append("validate_runtime_evidence failed")
     return dict(
@@ -402,7 +679,9 @@ def main() -> int:
     )
     parser.add_argument("repo", type=Path)
     parser.add_argument("head")
-    parser.add_argument("--profile", required=True, choices=[LEGACY, *SIGNATURES])
+    parser.add_argument(
+        "--profile", required=True, choices=[LEGACY, *SIGNATURES, *FIXED]
+    )
     if sys.argv[1:] in (["--help"], ["-h"]):
         parser.print_help()
         return 0
@@ -413,6 +692,7 @@ def main() -> int:
         OSError,
         subprocess.SubprocessError,
         ET.ParseError,
+        SyntaxError,
         ValueError,
         TypeError,
         KeyError,
