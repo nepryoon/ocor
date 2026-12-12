@@ -18716,24 +18716,24 @@ Prossima azione. Ripartire da governed/state-sync-rem0067-remeasure-20261212 in 
 
 ## 2026-12-12T23:18:03Z — OCOR-DEV-REM-0075, iterazione 6 di stima 3 (stop a 3E), ciclo 0
 
-Codex, riserva OpenAI, modello indicato da ASTRA-63 ,
-effort non esposto. Base .
-Ripresa dal checkpoint  e dal WIP . I quattro
+Codex, riserva OpenAI, modello indicato da ASTRA-63 `gpt-6.3-astra`,
+effort non esposto. Base `018c04106c8b0094253072518ef7d9ed6a0d1126`.
+Ripresa dal checkpoint `39eb6223` e dal WIP `40320a42`. I quattro
 identificativi aperti non hanno disposition nel preambolo riletto a
-2026-12-12T23:18:03Z. La PR #975 resta ferma a , run
+2026-12-12T23:18:03Z. La PR #975 resta ferma a `ec6492d5`, run
 49025636492 e 49025636474 falliti, nessun rerun. Le dipendenze del
 backlog rendono raggiungibili 0060 e 0062–0064, ancora bloccati per G6.
 Ai sensi di CONTINUITA-OPERATIVA prosegue il lavoro indipendente
 sugli strumenti. Pubblicato il WIP
- sul branch
- in
-.
+`b0accb455585b28d86dba25ba524c4f166aef70b` sul branch
+`governed/ocor-dev-rem-0075-evidence-tools` in
+`.ocor/worktrees/rem-0075-evidence-tools`.
 
-Quattro profili storici G5. RED , 43 fallimenti attesi.
+Quattro profili storici G5. RED `b9b084e9`, 43 fallimenti attesi.
 Il primo confronto ha trovato due difetti sovrapposti nella fixture
-di osservazione assente. Separati a , entrambi coperti.
-GREEN , 77 PASS. Secondo RED , accettazione di due
-riferimenti esterni con digest corretto. GREEN , 79 PASS
+di osservazione assente. Separati a `f24d2557`, entrambi coperti.
+GREEN `90c10f5c`, 77 PASS. Secondo RED `1c29b23a`, accettazione di due
+riferimenti esterni con digest corretto. GREEN `c14bea14`, 79 PASS
 mirati e 232 complessivi, zero skip. I confronti differenziali con
 gli originali concordano su 77 fixture e 8 revisioni, più il rifiuto
 del caso malformato. Le 8 revisioni sono respinte anche dagli originali
@@ -18751,280 +18751,7 @@ PRE-CAMPAIGN-GATE, campagna completa, revisione preventiva, verifica
 indipendente e CI del WIP NOT_EXECUTED. Nessun credito di requisito.
 
 DR-STATUS-CLOSURE-SYNC. Eseguito
-{
-  "blockers": 203,
-  "integrated_in_non_open": [],
-  "read": 126,
-  "historic": 29,
-  "notes": [
-    [
-      "NCP-U12-TEST-REALIGNMENT-SCOPE",
-      "DECIDED_BY_PO",
-      "RESOLVED"
-    ],
-    [
-      "NCP-U12-MISSION-THREAD-RESIDUAL-ASSERTIONS",
-      "DECIDED_BY_PO",
-      "RESOLVED"
-    ],
-    [
-      "NCP-U12-UNPRODUCED-REASON-CODES",
-      "DECIDED_BY_PO",
-      "RESOLVED"
-    ],
-    [
-      "NCP-U12-C6-COMMIT-REFUSAL-TRANSITIONS",
-      "DECIDED_BY_PO",
-      "RESOLVED"
-    ],
-    [
-      "NCP-U12-REASON-CODE-ENTRIES-PLAN",
-      "DECIDED_BY_PO",
-      "RESOLVED"
-    ],
-    [
-      "NCP-U12-CONTRACT-ERROR-CODES",
-      "DECIDED_BY_PO",
-      "RESOLVED"
-    ],
-    [
-      "REM-0060-LANE-IMAGE-PROVISIONING",
-      "DECIDED_BY_PO",
-      "RESOLVED"
-    ],
-    [
-      "REM-0061-REPAIR-BUDGET",
-      "OPEN_PO_DECISION_REQUIRED",
-      "RESOLVED"
-    ],
-    [
-      "REM-0061-STRICT-SELECTION-REPO-HEADS",
-      "OPEN_PO_DECISION_REQUIRED",
-      "DECIDED_BY_PO"
-    ],
-    [
-      "REM-0066-GUARD-ADMISSION",
-      "OPEN_PO_DECISION_REQUIRED",
-      "DECIDED_BY_PO"
-    ],
-    [
-      "REM-0066-CANONICAL-R1-HUMAN-GATE",
-      "DECIDED_BY_PO",
-      "RESOLVED"
-    ],
-    [
-      "REM-0063-CYCLE10-NESTED-RESOURCE-RESOLUTION",
-      "OPEN_PO_NORMATIVE_DECISION_REQUIRED",
-      "DECIDED_BY_PO"
-    ],
-    [
-      "REM-0063-CYCLE10-LANE-ARGV-LIMIT",
-      "OPEN_PO_DECISION_REQUIRED",
-      "DECIDED_BY_PO"
-    ],
-    [
-      "REM-0063-CYCLE10-INOTIFY-INSTANCES",
-      "OPEN_PO_DECISION_REQUIRED",
-      "DECIDED_BY_PO"
-    ],
-    [
-      "REM-0063-CYCLE10-NO-GO",
-      "OPEN_PO_DECISION_REQUIRED",
-      "DECIDED_BY_PO"
-    ],
-    [
-      "REM-0063-CYCLE12-UNIT-RECORD-INPUTS",
-      "DECIDED_BY_PO",
-      "RESOLVED"
-    ],
-    [
-      "REM-0063-CYCLE12C-NO-GO",
-      "DECIDED_BY_PO",
-      "RESOLVED"
-    ],
-    [
-      "REM-0063-CYCLE13-STATIC-LIBRARY-DIVERGENCE",
-      "DECIDED_BY_PO",
-      "RESOLVED"
-    ],
-    [
-      "REM-0063-CYCLE13-EVALUATION-CONTEXTS",
-      "DECIDED_BY_PO",
-      "RESOLVED"
-    ],
-    [
-      "REM-0063-CI-ARGV-LAUNCHER",
-      "DECIDED_BY_PO",
-      "RESOLVED"
-    ],
-    [
-      "REM-0066-STATE-ONLY-IMPORT-EXIT",
-      "DECIDED_BY_PO",
-      "RESOLVED"
-    ],
-    [
-      "FUSEKI-REBUILD-IDENTITY-20261121",
-      "DECIDED_BY_PO",
-      "RESOLVED"
-    ],
-    [
-      "FUSEKI-REBUILD-IDENTITY-20261121-CYCLE2-NO-GO",
-      "DECIDED_BY_PO",
-      "RESOLVED"
-    ],
-    [
-      "REM-0066-STATE-ONLY-REM0031-GUARD-REFORMULATION",
-      "DECIDED_BY_PO",
-      "RESOLVED"
-    ],
-    [
-      "FUSEKI-REBUILD-IDENTITY-20261121-CYCLE3-NO-GO",
-      "DECIDED_BY_PO",
-      "RESOLVED"
-    ],
-    [
-      "REM-0066-STATE-ONLY-REM0031-GUARD-RESTORE-STOP",
-      "DECIDED_BY_PO",
-      "RESOLVED"
-    ],
-    [
-      "FUSEKI-REBUILD-IDENTITY-20261121-CYCLE4-NO-GO",
-      "DECIDED_BY_PO",
-      "RESOLVED"
-    ],
-    [
-      "REM-0066-STATE-ONLY-REM0031-GUARD-MODULE-LEVEL",
-      "DECIDED_BY_PO",
-      "RESOLVED"
-    ],
-    [
-      "FUSEKI-REBUILD-IDENTITY-20261121-CYCLE5-NO-GO",
-      "DECIDED_BY_PO",
-      "RESOLVED"
-    ],
-    [
-      "FUSEKI-REBUILD-IDENTITY-20261121-CYCLE6-IMAGE-PRECONDITION",
-      "DECIDED_BY_PO",
-      "RESOLVED"
-    ],
-    [
-      "FUSEKI-REBUILD-IDENTITY-20261121-CYCLE6-NO-GO",
-      "DECIDED_BY_PO",
-      "RESOLVED"
-    ],
-    [
-      "REM-0066-CYCLE2-NO-GO-REFORMULATION",
-      "DECIDED_BY_PO",
-      "RESOLVED"
-    ],
-    [
-      "REM-0066-CYCLE3-FENCE-INFO",
-      "DECIDED_BY_PO",
-      "RESOLVED"
-    ],
-    [
-      "OCOR-DEV-REM-0069-INVENTORY-NO-GO",
-      "RESOLVED_OPTION_2_APPLIED",
-      "RESOLVED_OPTION_2_APPLIED_VERIFIED_SEALED_MERGED"
-    ],
-    [
-      "OCOR-DEV-REM-0068-GUARD-ADMISSION",
-      "RESOLVED_OPTION_1_APPLIED",
-      "RESOLVED_OPTION_1_APPLIED_REVIEW_DISPOSED_GATE_PASSED"
-    ],
-    [
-      "OCOR-DEV-REM-0068-REDESIGN-NO-GO",
-      "DECIDED_BY_PO",
-      "RESOLVED"
-    ],
-    [
-      "OCOR-DEV-REM-0068-CLOSURE-NO-GO",
-      "DECIDED_BY_PO",
-      "RESOLVED"
-    ],
-    [
-      "OCOR-DEV-REM-0068-CLOSURE-DIGEST-PIN",
-      "DECIDED_BY_PO",
-      "RESOLVED"
-    ],
-    [
-      "OCOR-DEV-REM-0068-E3-UNREADABLE-MANIFEST",
-      "CLOSED_WITHOUT_ADOPTED_OPTION",
-      "RESOLVED"
-    ],
-    [
-      "OCOR-DEV-REM-0068-E3-UNREADABLE-MANIFEST-REFORMULATION",
-      "DECIDED_BY_PO",
-      "RESOLVED"
-    ],
-    [
-      "OCOR-DEV-REM-0068-VERIFICATION-NO-GO",
-      "DECIDED_BY_PO",
-      "RESOLVED"
-    ],
-    [
-      "OCOR-DEV-REM-0068-REPAIR1-NO-GO",
-      "DECIDED_BY_PO",
-      "RESOLVED"
-    ],
-    [
-      "OCOR-DEV-REM-0068-CYCLE2-NO-GO",
-      "DECIDED_BY_PO",
-      "RESOLVED"
-    ],
-    [
-      "OCOR-DEV-REM-0068-CYCLE3-NO-GO",
-      "DECIDED_BY_PO",
-      "RESOLVED"
-    ],
-    [
-      "OCOR-DEV-REM-0068-CYCLE4-NO-GO",
-      "CLOSED_WITHOUT_ADOPTED_OPTION",
-      "RESOLVED"
-    ],
-    [
-      "OCOR-DEV-REM-0068-CYCLE4-NO-GO-REFORMULATION",
-      "DECIDED_BY_PO",
-      "RESOLVED"
-    ],
-    [
-      "OCOR-DEV-REM-0068-E1-MANIFEST-ROLE",
-      "DECIDED_BY_PO",
-      "RESOLVED"
-    ],
-    [
-      "OCOR-DEV-REM-0068-E1-UNLISTED-UNREADABLE",
-      "DECIDED_BY_PO",
-      "RESOLVED"
-    ],
-    [
-      "OCOR-DEV-REM-0068-E1-UNREADABLE-STATE",
-      "DECIDED_BY_PO",
-      "RESOLVED"
-    ],
-    [
-      "EVIDENCE-INPUTS-AND-RETENTION",
-      "RESOLVED_PO_NORMATIVE_DECISION_REGISTERED_EXECUTION_QUEUED",
-      "RESOLVED_PO_NORMATIVE_DECISION_IMPLEMENTED_VERIFIED_SEALED_MERGED"
-    ],
-    [
-      "EVIDENCE-INPUTS-B2-SIZE-CEILING",
-      "RESOLVED_PO_NORMATIVE_DECISION_REGISTERED_EXECUTION_QUEUED",
-      "RESOLVED_PO_NORMATIVE_DECISION_IMPLEMENTED_VERIFIED_SEALED_MERGED"
-    ],
-    [
-      "OCOR-DEV-REM-0066-WORKFLOW-PREPARATION",
-      "DECIDED_BY_PO",
-      "RESOLVED"
-    ],
-    [
-      "OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION",
-      "DECIDED_BY_PO",
-      "RESOLVED"
-    ]
-  ],
-  "absent": []
-} su 203 voci,
+`python ~/.ocor-codex/rem-0071/cycle0-disposition/dr.py` su 203 voci,
 126 intestazioni recenti e 29 storiche. Verificati con cat-file,
 discendenza e SHA-256 i riferimenti delle quattro richieste aperte.
 Nessuna assenza o attività integrata nei blocker non aperti.
