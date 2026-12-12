@@ -211,3 +211,45 @@ def test_typed_verifier_rejects_an_unsanctioned_ci_label():
     assert result.returncode == 2
     assert "invalid choice" in result.stderr
     assert result.stdout == ""
+
+
+@pytest.mark.parametrize("options", [(), ("--typed", "--manifest-only"), ("--manifest-only",)])
+def test_ci_label_requires_typed_health_check(options):
+    import subprocess
+    import sys
+
+    result = subprocess.run(
+        [sys.executable, "scripts/verify_external_services.py", *options,
+         "--expected-fuseki-image", "ocor/jena-fuseki:ci-6.2.0"],
+        cwd=ROOT, capture_output=True, text=True, timeout=10, check=False,
+    )
+    assert result.returncode == 2
+    assert "--expected-fuseki-image requires the typed health check" in result.stderr
+    assert result.stdout == ""
+
+
+@pytest.mark.parametrize("image", [
+    "ocor/jena-fuseki:6.2.0",
+    "ocor/jena-fuseki:preserve-f5a11814",
+    "ocor/jena-fuseki:ci",
+])
+def test_ci_check_rejects_other_fuseki_images_before_ping(monkeypatch, image):
+    """Isolate a wrong Config.Image from container and HTTP failures."""
+    import json
+
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    import verify_external_services as verifier
+
+    def inspect(container):
+        assert container == "ocor-bootstrap-fuseki-1"
+        return {"State": {"Running": True, "Paused": False, "Health": {"Status": "healthy"}},
+                "Config": {"Image": image}}
+
+    monkeypatch.setattr(verifier, "docker_inspect", inspect)
+    monkeypatch.setattr(verifier, "_http_get", lambda url: pytest.fail(f"unexpected ping to {url}"))
+    services = json.loads((ROOT / "infra/services.lock.json").read_bytes())["services"]
+    result = verifier.check_fuseki(ROOT, services, execute=True, ci_stack=True)
+    assert result.status is verifier.ServiceStatus.DEGRADED
+    assert result.detail == {"errors": [
+        "fuseki running image differs from the CI image ocor/jena-fuseki:ci-6.2.0"
+    ]}
