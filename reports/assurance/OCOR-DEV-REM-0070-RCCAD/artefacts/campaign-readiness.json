@@ -1,0 +1,33 @@
+{
+  "bootstrap": "scripts/bootstrap_ci_environment.py --execute --timeout 600 inside each lane",
+  "campaign_start_utc": "2026-12-12T02:32:06Z",
+  "pull_budget": {
+    "at": "2026-12-12T02:32:06+00:00",
+    "http": 200,
+    "limit_header": "100;w=3600",
+    "remaining": 100
+  },
+  "pull_budget_wait_seconds": 0,
+  "reset": {
+    "compose_exit_code": 0,
+    "owned_resources_remaining": {
+      "containers": [],
+      "networks": [],
+      "volumes": []
+    },
+    "status": "PASS"
+  },
+  "rollback": {
+    "base_sha": "02f5029cd2ab0ca82277a5b98a6c943a2c3ef278",
+    "base_tree": "7f22faf76e003a0cdbc59d322203fcf53e7da704",
+    "code_head": "3f70370a5ec5af858400afa341be67954191e6cd",
+    "command": "git diff --binary <base> <code_head> | git apply --index -R; git write-tree",
+    "rolled_back_tree": "7f22faf76e003a0cdbc59d322203fcf53e7da704",
+    "status": "PASS"
+  },
+  "wait_limits_seconds": {
+    "campaign": 5400,
+    "poll": 60
+  },
+  "working_environment": "Clean shell. Python 3.12.11; toolchain and qualification locks."
+}

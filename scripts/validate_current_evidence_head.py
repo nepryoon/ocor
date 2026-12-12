@@ -3,7 +3,7 @@
 
 The reference selector in ``reports/tests/test_validate_current_evidence_head.py``
 is the oracle. This script is the subject. It does not import that module.
-``scripts/validate_evidence_input_drift.py`` stays byte-identical; CI runs both.
+The input drift gate consumes the same E1 selection before checking input hashes.
 
 Stdout is one strict UTF-8 JSON object. Exit 0 only when status is PASS and
 findings are empty. A presented input is never skipped.
@@ -36,6 +36,7 @@ _AUTHORIZED_LONG_FORM = (
 )
 RECON_DIR = "reports/assurance/OCOR-DEV-REM-0068-RCCAD/reconciliation"
 JSON_DEPTH_LIMIT = 11
+GIT_TIMEOUT_SECONDS = 120
 CODES = (
     "AMBIGUOUS_IDENTITY",
     "CYCLE",
@@ -1492,18 +1493,60 @@ def _regular_file(path: Path) -> bool:
     return stat.S_ISREG(info.st_mode)
 
 
+def _git_listing_entries(raw: bytes) -> list[bytes] | None:
+    """Return complete `git ls-tree -z` entries, or reject a broken response."""
+    if not raw:
+        return []
+    if not raw.endswith(b"\0"):
+        return None
+    entries = raw[:-1].split(b"\0")
+    return entries if all(entries) else None
+
+
 class Store:
     """Bytes of one tree: the worktree, one git commit, or an explicit graph."""
 
-    def __init__(self, root: Path, commit: str | None, files: Mapping[str, bytes] | None = None) -> None:
+    def __init__(
+        self,
+        root: Path,
+        commit: str | None,
+        files: Mapping[str, bytes] | None = None,
+        *,
+        state_path: Path | None = None,
+        evidence_dir: Path | None = None,
+    ) -> None:
         self.root = root
         self.commit = commit
+        self.state_path = state_path
+        self.evidence_dir = evidence_dir
         self._memory = None if files is None else dict(files)
         # A directory under ``reports/evidence`` that cannot be listed or inspected.
         # Empty for a memory graph. A git listing failure is the same error.
         self.enumeration_errors: list[str] = []
         # First listing of each prefix. A later listing that differs is an error.
         self._listing_photograph: dict[str, tuple[str, ...]] = {}
+
+    def _worktree_path(self, relative: str) -> Path:
+        if relative == "reports/development/EXECUTION_STATE.json" and self.state_path is not None:
+            return self.state_path
+        evidence_relative = PurePosixPath(relative)
+        evidence_prefix = PurePosixPath("reports/evidence")
+        if self.evidence_dir is not None and evidence_relative.is_relative_to(evidence_prefix):
+            return self.evidence_dir / evidence_relative.relative_to(evidence_prefix)
+        return self.root / relative
+
+    def _git_bytes(self, *args: str) -> bytes | None:
+        try:
+            result = subprocess.run(
+                ["git", *args],
+                cwd=self.root,
+                capture_output=True,
+                check=False,
+                timeout=GIT_TIMEOUT_SECONDS,
+            )
+        except (OSError, ValueError, subprocess.SubprocessError):
+            return None
+        return result.stdout if result.returncode == 0 else None
 
     def read(self, relative: str) -> bytes | None:
         if self._memory is not None:
@@ -1515,25 +1558,14 @@ class Store:
                     return value
             return None
         if self.commit is None:
-            path = self.root / relative
+            path = self._worktree_path(relative)
             try:
                 if not _regular_file(path):
                     return None
                 return path.read_bytes()
             except (OSError, ValueError):
                 return None
-        try:
-            probe = subprocess.run(
-                ["git", "cat-file", "blob", f"{self.commit}:{relative}"],
-                cwd=self.root,
-                capture_output=True,
-                check=False,
-            )
-        except (OSError, ValueError):
-            return None
-        if probe.returncode != 0:
-            return None
-        return probe.stdout
+        return self._git_bytes("cat-file", "blob", f"{self.commit}:{relative}")
 
     def read_present(self, relative: str) -> tuple[bool, bytes | None]:
         """Whether the tree has the name ``relative``, and the bytes it gives.
@@ -1553,7 +1585,7 @@ class Store:
                     return True, value
             return False, None
         if self.commit is None:
-            path = self.root / relative
+            path = self._worktree_path(relative)
             try:
                 os.lstat(path)
             except ValueError:
@@ -1561,18 +1593,13 @@ class Store:
             except OSError as error:
                 return error.errno not in _ABSENT_ERRNOS, None
             return True, self.read(relative)
-        try:
-            listing = subprocess.run(
-                ["git", "ls-tree", "-z", self.commit, "--", relative],
-                cwd=self.root,
-                capture_output=True,
-                check=False,
-            )
-        except (OSError, ValueError):
+        listing = self._git_bytes("ls-tree", "-z", self.commit, "--", relative)
+        if listing is None:
             return True, None
-        if listing.returncode != 0:
+        entries = _git_listing_entries(listing)
+        if entries is None:
             return True, None
-        if not listing.stdout:
+        if not entries:
             return False, None
         return True, self.read(relative)
 
@@ -1580,7 +1607,7 @@ class Store:
         if self._memory is not None:
             return sorted(path for path in self._memory if _below(path, prefix))
         if self.commit is None:
-            base = self.root / prefix
+            base = self._worktree_path(prefix)
             try:
                 if not _exists(base):
                     return []
@@ -1606,28 +1633,18 @@ class Store:
                             self.enumeration_errors.append(path.as_posix())
                             continue
                         if is_file:
-                            found.append(path.relative_to(self.root).as_posix())
+                            found.append((Path(prefix) / path.relative_to(base)).as_posix())
             except OSError:
                 self.enumeration_errors.append(prefix)
             return sorted(found)
         # Without -z, git quotes non-ASCII paths and the quoted line fails the prefix test.
-        try:
-            listing = subprocess.run(
-                ["git", "ls-tree", "-r", "-z", "--name-only", self.commit],
-                cwd=self.root,
-                capture_output=True,
-                check=False,
-            )
-        except OSError:
-            self.enumeration_errors.append("reports/evidence")
-            return []
-        if listing.returncode != 0:
-            self.enumeration_errors.append("reports/evidence")
+        listing = self._git_bytes("ls-tree", "-r", "-z", "--name-only", self.commit)
+        entries = None if listing is None else _git_listing_entries(listing)
+        if entries is None:
+            self.enumeration_errors.append(prefix)
             return []
         names: list[str] = []
-        for raw_name in listing.stdout.split(b"\0"):
-            if not raw_name:
-                continue
+        for raw_name in entries:
             # Git blob names are raw bytes. surrogateescape keeps a non-UTF-8 name until read.
             line = raw_name.decode("utf-8", "surrogateescape")
             if _below(line, prefix):
@@ -2233,6 +2250,17 @@ class SelectionFinding:
     reason: str
 
 
+def _select_snapshot_heads(snapshot: Snapshot) -> tuple[dict[str, CurrentHead], list[dict[str, str]]]:
+    selected: dict[str, CurrentHead] = {}
+    _, findings, _ = _decide(snapshot, "E1", None, None, selected)
+    return selected, findings
+
+
+def select_current_heads(store: Store) -> tuple[dict[str, CurrentHead], list[dict[str, str]]]:
+    """Return the admitted E1 heads, carrying the record bytes from this acquisition."""
+    return _select_snapshot_heads(_acquire_full(store))
+
+
 def select_current_evidence(
     store: Store, *, task_id: str, manifest_path: str
 ) -> CurrentEvidence | SelectionFinding:
@@ -2243,8 +2271,7 @@ def select_current_evidence(
     substitute. The caller verifies the pair against the acquired manifest.
     """
     snapshot = _acquire_full(store)
-    selected: dict[str, CurrentHead] = {}
-    _, findings, _ = _decide(snapshot, "E1", None, None, selected)
+    selected, findings = _select_snapshot_heads(snapshot)
     if findings:
         codes = sorted({finding["code"] for finding in findings})
         return SelectionFinding(task_id, f"current evidence selection rejected: {', '.join(codes)}")
