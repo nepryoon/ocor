@@ -217,5 +217,8 @@ def test_malformed_input(tmp_path: Path, variant: str) -> None:
     assert "private" not in result.stderr + result.stdout
     assert "Traceback" not in result.stderr
     assert '"PASS"' not in result.stdout
-    if variant != "bad-head":
+    if variant == "bad-head":
+        assert result.returncode == 2
+        assert "usage:" in result.stderr
+    else:
         assert json.loads(result.stdout)["status"] == "FAIL"
