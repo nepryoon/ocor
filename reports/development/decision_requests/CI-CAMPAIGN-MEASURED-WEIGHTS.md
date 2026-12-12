@@ -1,7 +1,7 @@
 
 # CI-CAMPAIGN-MEASURED-WEIGHTS
 
-Status: `OPEN_PO_NORMATIVE_DECISION_REQUIRED`.
+Status: `DECIDED_BY_PO`.
 
 Implementatore di questa pubblicazione: testo di Claude Opus 5.5 (Anthropic), preparato per il PO e pubblicato senza modifiche.
 
@@ -125,3 +125,9 @@ Livello: introduce una nuova soglia fail-closed nel supervisore delle campagne d
 
 `E1=0`, `E2=0`, `Verified=0`, runtime `NOT_ESTABLISHED`, PoC e Production `NO-GO`, senza cambiamenti.
 
+
+## Disposition del Product Owner — 2026-12-12
+
+`CI-CAMPAIGN-MEASURED-WEIGHTS (2026-12-12)` adotta l'opzione 1 nel testo pubblicato a `33fda16c47a4d8a7fb3578e172181e9945b05f99`, SHA-256 `618631dcc8a9058a15360bb4db6ecc22198fda8a5fc45028b7480c8ec1ef3cd3`. Decisa per conto del PO, modello `claude-opus-5-5`, effort `max`.
+
+L'attuazione è un'unità successiva a `OCOR-DEV-REM-0070`. La richiesta non blocca altri task.
