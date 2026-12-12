@@ -18598,3 +18598,60 @@ verificati percorso, commit, discendenza e SHA-256. L'integrazione
 dello stato attende OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY.
 
 Prossima azione. Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION. Se disponibili, dare precedenza al percorso di stato, alla PR #975 senza rerun di 49025636492 né merge a ec6492d5, quindi a REM-0073 e REM-0074. Altrimenti riprendere REM-0075 in .ocor/worktrees/rem-0075-evidence-tools su governed/ocor-dev-rem-0075-evidence-tools a 7b9fa036043900e841011d5db3a8b4556cabef83. Leggere reports/assurance/OCOR-DEV-REM-0075-RCCAD/README.md. Prossimo passo indipendente per SPIRE: riconfermare le nove sorgenti register_control_plane.py e i due digest, confrontare attese e condizioni di arresto, scrivere i casi differenziali e registrare il RED prima del port tipizzato. Usare uno stack isolato per la prova reale del workload. Restano aperti check_evidence, gli altri produttori e confronti specializzati e la redazione. Rimisurare dopo REM-0074 prima di integrare. Nessuna campagna G6.
+
+
+## 2026-12-12T22:54:53Z — REM-0075, registrazione del control plane SPIRE
+
+Codex, riserva OpenAI, modello indicato da ASTRA-63 `gpt-6.3-astra`,
+effort non esposto. Iterazione 4 di stima 3, ciclo 0. Base di main
+`018c04106c8b0094253072518ef7d9ed6a0d1126`. Ripresa dello stato
+`e08f9fa5b3e4620ceeeafcd2957e52ad5507a072` nel worktree
+`.ocor/worktrees/state-sync-rem0067-remeasure-20261212` del branch
+`governed/state-sync-rem0067-remeasure-20261212`. Le quattro richieste
+restano aperte. PR #974 integrata. PR #975 ferma sul FAIL del run
+49025636492 a `ec6492d5`, nessun rerun. Le dipendenze del backlog
+consentirebbero 0060, 0062, 0063 e 0064, sospesi da PERCORSO-G6.
+Prosegue la parte indipendente di FABLE52-EVIDENCE-TOOLS-VERSIONING
+secondo CONTINUITA-OPERATIVA. Nessuna nuova PR.
+
+Su `governed/ocor-dev-rem-0075-evidence-tools`, worktree
+`.ocor/worktrees/rem-0075-evidence-tools`, partenza da `7b9fa036`.
+Rimisurate nove sorgenti e due digest. RED `06c2433b`, 58 fallimenti
+per file assente, uscita 1 e SHA-256 del log
+`334f52168062b48de9c6955f6608ea0d5a46616bc8cddd39cead7e32d416eb26`.
+GREEN `98056b58`, 64 PASS. Con le regressioni 153 PASS e zero skip.
+Confronto diagnostico con le due sorgenti su 23 scenari ciascuna,
+stessi esiti, stdout, chiamate e attese. WIP pubblicato e ricontrollato
+a `a444de822100cb00f307ca4553ca793b04405008`.
+
+Preflight con strumenti fissati PASS. Entrambe le etichette Fuseki
+hanno l'identità attesa. Nessuna rietichettatura. Per ciascun profilo,
+bootstrap di sviluppo da shell pulita, 11 servizi READY, una sola entry,
+parent e selettore verificati, X.509 riletto senza scrivere il materiale
+privato. Su server isolato senza agenti, entrambi i comandi rifiutano
+in agent-list, nessuna entry. Tre teardown PASS e zero residui.
+Bootstrap 600 s, init, fixture, probe e avvio del solo server 120 s
+ciascuno, CLI 270 s, teardown 180 s e polling entro 60 s. Suite mirata
+2700 s, mypy 300 s, polling entro 30 s.
+
+Checksum 8/8. Il primo ambiente Python ha dato 8 PASS e 4 NOT_EXECUTED
+per dipendenze assenti. Con la venv del runtime 14 PASS. Ruff e mypy
+strict PASS, 163 file e test mirato. Piano inizialmente FAIL sui due
+percorsi del comando e del test. Due voci esatte e assestamento del
+digest tramite validatore, poi due PASS con hash stabili, 37 controlli
+verdi, markdownlint e mmdc NOT_EXECUTED. Scope, lingua e RCCAD locale
+PASS. Controllate 75 teste e 980 ingressi senza deriva. Inventario
+ricontrollato su 232 riferimenti con 205 digest rimisurati e 12 mutanti
+respinti. PRE-CAMPAIGN-GATE, campagna completa, revisione, verifica
+indipendente e CI del WIP NOT_EXECUTED. Claim invariati.
+
+DR-STATUS-CLOSURE-SYNC. Confronto con
+`python ~/.ocor-codex/rem-0071/cycle0-disposition/dr.py`, 203 voci,
+126 intestazioni recenti e 29 storiche. Nessuna assenza, nessun task
+integrato in blocchi non aperti, zero correzioni. Stesse 53 difformità
+storiche rinviate ai branch competenti, fuori dal checkpoint dei tre
+file di stato. Verificati percorso, commit, discendenza e SHA-256
+delle quattro richieste aperte. L'integrazione dello stato attende
+OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY.
+
+Prossima azione. Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION. Se disponibili, dare precedenza al percorso di stato, alla PR #975 senza rerun di 49025636492 né merge a ec6492d5, quindi a REM-0073 e REM-0074. Altrimenti riprendere REM-0075 in .ocor/worktrees/rem-0075-evidence-tools su governed/ocor-dev-rem-0075-evidence-tools a a444de822100cb00f307ca4553ca793b04405008. Leggere reports/assurance/OCOR-DEV-REM-0075-RCCAD/README.md. Per check_evidence.py rimisurare i 21 digest e classificare gli invarianti e le varianti di controllo dei manifest, dei raw e degli ingressi. Fissare gli oracoli con un positivo e mutanti negativi prima del port tipizzato della prima famiglia, registrare il RED e confrontare il GREEN con le sorgenti. Restano i produttori e confronti specializzati e la redazione. Rimisurare dopo REM-0074 prima di integrare. Nessuna campagna G6.
