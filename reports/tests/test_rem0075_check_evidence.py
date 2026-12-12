@@ -21,8 +21,19 @@ def sha(data: bytes) -> str:
 
 def git(repo: Path, *args: str) -> str:
     return subprocess.check_output(
-        ["git", "-c", "user.name=Fixture", "-c", "user.email=fixture@localhost",
-         "-c", "commit.gpgsign=false", *args], cwd=repo, text=True, timeout=10,
+        [
+            "git",
+            "-c",
+            "user.name=Fixture",
+            "-c",
+            "user.email=fixture@localhost",
+            "-c",
+            "commit.gpgsign=false",
+            *args,
+        ],
+        cwd=repo,
+        text=True,
+        timeout=10,
     ).strip()
 
 
@@ -44,14 +55,25 @@ def candidate(repo: Path, variant: str) -> tuple[str, str]:
         (repo / "source").write_bytes(b"version 2\n")
         git(repo, "add", "source")
     if variant == "tree-changed":
-        git(repo, "update-index", "--add", "--cacheinfo", "100644",
-            git(repo, "rev-parse", "HEAD:source"), "inputs/extra")
+        git(
+            repo,
+            "update-index",
+            "--add",
+            "--cacheinfo",
+            "100644",
+            git(repo, "rev-parse", "HEAD:source"),
+            "inputs/extra",
+        )
     gate = repo / GATE
     gate.mkdir(parents=True)
     tag = f"<{variant}/>" if variant in ("skipped", "failure", "error") else ""
-    second = "" if variant == "omitted" else f'<testcase name="read[b]">{tag}</testcase>'
+    second = (
+        "" if variant == "omitted" else f'<testcase name="read[b]">{tag}</testcase>'
+    )
     red = entry("tdd-red", "diagnostic")
-    task = entry("task-junit", '<testsuite><testcase name="read[a]"/>' + second + '</testsuite>')
+    task = entry(
+        "task-junit", '<testsuite><testcase name="read[a]"/>' + second + "</testsuite>"
+    )
     suite = '<testsuites><testsuite tests="2"/><testsuite tests="3"/></testsuites>'
     if variant == "single":
         suite = '<testsuite tests="5"/>'
@@ -59,7 +81,9 @@ def candidate(repo: Path, variant: str) -> tuple[str, str]:
         suite = '<testsuite tests="5" failures="1" errors="2" skipped="1"/>'
     full = entry("full-suite-junit", suite)
     rows = [red, task, full]
-    commands = [dict(label=e["label"], raw_sha256=e["sha256"], exit_code=0) for e in rows[1:]]
+    commands = [
+        dict(label=e["label"], raw_sha256=e["sha256"], exit_code=0) for e in rows[1:]
+    ]
     commands[1]["result"] = dict(passed=5, failed=0, skipped=0, not_executed=0)
     if variant == "duplicate-red":
         rows.insert(0, red)
@@ -70,10 +94,11 @@ def candidate(repo: Path, variant: str) -> tuple[str, str]:
     if variant == "entry-hash":
         full["output"] += " "
     if variant == "command-hash":
-        commands[0]["raw_sha256"] = "0"*64
+        commands[0]["raw_sha256"] = "0" * 64
     if variant == "exit":
         task["exit_code"] = 1
     if variant == "label":
+        commands[0]["label"] = "different"
     if variant == "short":
         commands.pop()
     if variant == "long":
@@ -83,26 +108,34 @@ def candidate(repo: Path, variant: str) -> tuple[str, str]:
     raw = "".join(json.dumps(e) + "\n" for e in rows).encode()
     record: dict[str, Any] = dict(
         commit=base,
-        inputs={"source": sha(b"version 1\n"), "inputs_tree": git(repo, "rev-parse", "HEAD:inputs")},
-        raw_output_sha256=sha(raw), commands=commands, tdd={"RED": {"raw_sha256": red["sha256"]}},
+        inputs={
+            "source": sha(b"version 1\n"),
+            "inputs_tree": git(repo, "rev-parse", "HEAD:inputs"),
+        },
+        raw_output_sha256=sha(raw),
+        commands=commands,
+        tdd={"RED": {"raw_sha256": red["sha256"]}},
         requirement_results=[dict(case_id="R", tests=["read"], result=dict(passed=2))],
     )
     if variant == "reference":
         record["commit"] = "--help"
     if variant == "raw-hash":
-        record["raw_output_sha256"] = "0"*64
+        record["raw_output_sha256"] = "0" * 64
     if variant == "red-reference":
-        record["tdd"]["RED"]["raw_sha256"] = "0"*64
+        record["tdd"]["RED"]["raw_sha256"] = "0" * 64
     if variant == "input":
-        record["inputs"]["source"] = "0"*64
+        record["inputs"]["source"] = "0" * 64
     if variant == "tree":
-        record["inputs"]["inputs_tree"] = "0"*40
+        record["inputs"]["inputs_tree"] = "0" * 40
     data = json.dumps(record).encode()
     (gate / f"{TASK}.json").write_bytes(data)
     (gate / f"{TASK}.log").write_bytes(raw)
-    artifacts = [dict(task_id=TASK, sha256=sha(data)), dict(task_id=TASK+"-RAW", sha256=sha(raw))]
+    artifacts = [
+        dict(task_id=TASK, sha256=sha(data)),
+        dict(task_id=TASK + "-RAW", sha256=sha(raw)),
+    ]
     if variant in ("manifest-record", "manifest-log"):
-        artifacts[int(variant == "manifest-log")]["sha256"] = "0"*64
+        artifacts[int(variant == "manifest-log")]["sha256"] = "0" * 64
     (gate / "MANIFEST.json").write_text(json.dumps(dict(artifacts=artifacts)))
     git(repo, "add", "reports")
     git(repo, "commit", "-qm", "candidate")
@@ -113,7 +146,9 @@ def candidate(repo: Path, variant: str) -> tuple[str, str]:
 def check(repo: Path, head: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         [sys.executable, "-O", str(TOOL), str(repo), head, "--profile", "0050-repair1"],
-        capture_output=True, text=True, timeout=15,
+        capture_output=True,
+        text=True,
+        timeout=15,
     )
 
 
@@ -122,32 +157,40 @@ def test_counts_from_committed_bytes(tmp_path: Path, variant: str) -> None:
     _, head = candidate(tmp_path, variant)
     result = check(tmp_path, head)
     assert result.returncode == 0
-    assert json.loads(result.stdout) == dict(head=head, status="PASS", errors=[], full_suite=TOTALS, task_cases=2)
+    assert json.loads(result.stdout) == dict(
+        head=head, status="PASS", errors=[], full_suite=TOTALS, task_cases=2
+    )
 
 
-@pytest.mark.parametrize(("variant", "reason"), [
-    ("unrelated", "commit is not an ancestor of head"),
-    ("tree", "inputs tree mismatch at {base}"),
-    ("tree-changed", "inputs tree mismatch at {head}"),
-    ("input", "input hash mismatch source at {base}"),
-    ("changed", "input hash mismatch source at {head}"),
-    ("raw-hash", "raw_output_sha256 mismatch"),
-    ("missing-red", "tdd RED raw mismatch"),
-    ("duplicate-red", "tdd RED raw mismatch"),
-    ("red-hash", "tdd RED raw mismatch"),
-    ("red-reference", "tdd RED raw mismatch"),
-    ("entry-hash", "raw entry hash mismatch full-suite-junit"),
-    ("command-hash", "raw entry hash mismatch task-junit"),
-    ("exit", "command/raw mismatch task-junit"),
-    ("label", "command/raw mismatch task-junit"),
-    ("manifest-record", "manifest artifact hash mismatch"),
-    ("manifest-log", "manifest artifact hash mismatch"),
-    ("omitted", "case count mismatch R"),
-    ("failure", "case count mismatch R"),
-    ("error", "case count mismatch R"),
-    ("skipped", "case count mismatch R"),
-    ("full-errors", "full-suite counts mismatch {'tests': 5, 'failures': 1, 'errors': 2, 'skipped': 1}"),
-])
+@pytest.mark.parametrize(
+    ("variant", "reason"),
+    [
+        ("unrelated", "commit is not an ancestor of head"),
+        ("tree", "inputs tree mismatch at {base}"),
+        ("tree-changed", "inputs tree mismatch at {head}"),
+        ("input", "input hash mismatch source at {base}"),
+        ("changed", "input hash mismatch source at {head}"),
+        ("raw-hash", "raw_output_sha256 mismatch"),
+        ("missing-red", "tdd RED raw mismatch"),
+        ("duplicate-red", "tdd RED raw mismatch"),
+        ("red-hash", "tdd RED raw mismatch"),
+        ("red-reference", "tdd RED raw mismatch"),
+        ("entry-hash", "raw entry hash mismatch full-suite-junit"),
+        ("command-hash", "raw entry hash mismatch task-junit"),
+        ("exit", "command/raw mismatch task-junit"),
+        ("label", "command/raw mismatch task-junit"),
+        ("manifest-record", "manifest artifact hash mismatch"),
+        ("manifest-log", "manifest artifact hash mismatch"),
+        ("omitted", "case count mismatch R"),
+        ("failure", "case count mismatch R"),
+        ("error", "case count mismatch R"),
+        ("skipped", "case count mismatch R"),
+        (
+            "full-errors",
+            "full-suite counts mismatch {'tests': 5, 'failures': 1, 'errors': 2, 'skipped': 1}",
+        ),
+    ],
+)
 def test_one_broken_link(tmp_path: Path, variant: str, reason: str) -> None:
     base, head = candidate(tmp_path, variant)
     result = check(tmp_path, head)
@@ -163,7 +206,9 @@ def test_one_broken_link(tmp_path: Path, variant: str, reason: str) -> None:
     assert report["errors"] == expected
 
 
-@pytest.mark.parametrize("variant", ["reference", "short", "long", "xml", "missing", "bad-head"])
+@pytest.mark.parametrize(
+    "variant", ["reference", "short", "long", "xml", "missing", "bad-head"]
+)
 def test_malformed_input(tmp_path: Path, variant: str) -> None:
     base, head = candidate(tmp_path, variant)
     ref = {"missing": base, "bad-head": "--help"}.get(variant, head)
