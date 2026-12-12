@@ -221,3 +221,38 @@ def test_invalid_input(repo: Path, worktree: bool, fault: str) -> None:
     else:
         assert b"git" in result.stderr
     assert not result.stdout
+
+
+@pytest.mark.parametrize("worktree", [False, True], ids=["refs", "worktree"])
+@pytest.mark.parametrize("path", ["../outside.py", "/outside.py"])
+def test_only_repository_paths(repo: Path, worktree: bool, path: str) -> None:
+    result = run(repo, worktree, "HEAD", path)
+    assert result.returncode == 1
+    assert b"repository-relative path" in result.stderr
+    assert not result.stdout
+
+
+@pytest.mark.parametrize("kind", ["deleted", "directory", "external-link"])
+def test_worktree_requires_local_module(repo: Path, kind: str) -> None:
+    module = repo / MODULE
+    module.unlink()
+    if kind == "directory":
+        module.mkdir()
+    elif kind == "external-link":
+        module.symlink_to(Path(__file__).resolve())
+    result = run(repo, True, "HEAD", MODULE)
+    assert result.returncode == 1
+    assert b"regular file in this repository" in result.stderr
+    assert not result.stdout
+
+
+def test_head_is_never_inferred_from_a_path(repo: Path) -> None:
+    result = subprocess.run(
+        [sys.executable, str(TOOL), "HEAD", MODULE],
+        cwd=repo,
+        capture_output=True,
+        timeout=10,
+    )
+    assert result.returncode == 2
+    assert b"expected a module path after HEAD" in result.stderr
+    assert not result.stdout
