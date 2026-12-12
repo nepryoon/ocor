@@ -91,8 +91,8 @@
       "status": "MERGED"
     },
     "background_processes_remaining": false,
-    "base_sha": "02f5029cd2ab0ca82277a5b98a6c943a2c3ef278",
-    "baseline_commit": "02f5029cd2ab0ca82277a5b98a6c943a2c3ef278",
+    "base_sha": "4844e7da733bdc227b8c883c5836b6cece72f11f",
+    "baseline_commit": "11073fb8ea33ced7e78758e8fb7444b0d9a3de0e",
     "blocking_decision_request": null,
     "branch": "governed/ocor-dev-rem-0070-current-head-selection",
     "candidate_branch": "governed/ocor-dev-rem-0070-current-head-selection",
@@ -1673,6 +1673,15 @@
       "reports/development/ITERATION_LOG.md"
     ],
     "exact_next_action": "Riprendere OCOR-DEV-REM-0070 da c3ab626cc1ab78e186d11b749f0fb95300779e17 in .ocor/worktrees/rem-0070-current-head-selection. Chiudere le prove RED/GREEN dei guasti di acquisizione e I/O previsti dal contratto (enumerazione, lettura, Git e NUL terminale) e verificare sul corpus la disposizione delle chiavi JSON duplicate. Preservare E1/E2/E3 e il lettore REM-0072. Completare le sonde di mutazione e il record RCCAD. Rimisurare i pin sul risultato integrabile, eseguire il PRE-CAMPAIGN-GATE e chiedere la revisione preventiva al loop prima della campagna.",
+    "exact_seal_head_gate": {
+      "counts": {
+        "FAIL": 0,
+        "NOT_EXECUTED": 7,
+        "PASS": 52
+      },
+      "head": "5453663d1ef2144487ee242c3c9c0887e796c682",
+      "sha256": "e2766708dc8cb1007d726edc8efa21546e060f53da2902cacdcb2172aa9ac675"
+    },
     "execution_commit": "2bc0e6794b35dc9b557a611e82e24683f8ca13a3",
     "executor": "Codex (OpenAI), modello ed effort non esposti alla sessione",
     "existing_tests_changed": true,
@@ -2094,7 +2103,7 @@
       "status": "APPLIED_REVIEW_DISPOSED_GATE_PASSED",
       "vf004_schema_conformance": "NOT_CORRECTED"
     },
-    "head_sha": "66c8a44bce5b67cae4af6c7636d43fcdf1fbc953",
+    "head_sha": "5453663d1ef2144487ee242c3c9c0887e796c682",
     "head_sha_role": "VERIFICATION_HEAD",
     "historical_baseline_commit_before_continuita_recheck_20261204": "fae219d63a09109a7e8b2639cdc0c274487de34b",
     "historical_baseline_commit_before_evidence_inputs_a1_seal": "f55ce3377a091ddf621ae475ae1116cfa1d7157e",
@@ -5800,8 +5809,9 @@
       "validated_heads": 75,
       "workflow_steps_passed": 39
     },
-    "next_action": "Riprendere OCOR-DEV-REM-0070 dopo il verdetto di OCOR-DEV-REM-0070-66c8a44bce5b-0 sull\u2019HEAD 66c8a44bce5b67cae4af6c7636d43fcdf1fbc953. Con GO, sigillare il record, aprire la PR e integrare dopo i 13 check obbligatori verdi sull\u2019HEAD esatto. Con NO_GO, disporre i finding secondo il budget vigente.",
-    "next_executable_action": "Riprendere OCOR-DEV-REM-0070 dopo il verdetto di OCOR-DEV-REM-0070-66c8a44bce5b-0 sull\u2019HEAD 66c8a44bce5b67cae4af6c7636d43fcdf1fbc953. Con GO, sigillare il record, aprire la PR e integrare dopo i 13 check obbligatori verdi sull\u2019HEAD esatto. Con NO_GO, disporre i finding secondo il budget vigente.",
+    "merge_commit": "11073fb8ea33ced7e78758e8fb7444b0d9a3de0e",
+    "next_action": "Riprendere OCOR-DEV-REM-0071 da 6401b3767d2ae4ff6135027e5ad40ca5060e4d40 nel worktree .ocor/worktrees/rem-0071-openbao-transit. Allineare il candidato a origin/main con un merge non distruttivo dopo l\u2019integrazione del gate comune, rimisurare i 137 ingressi e verificare la supersession di OCOR-DEV-0049 con le teste canoniche prima di riusare la regressione. Poi PRE-CAMPAIGN-GATE e revisione preventiva sull\u2019HEAD esatto. REM-0067 attende REM-0071. CI-CAMPAIGN-MEASURED-WEIGHTS \u00e8 decisa, da attuare in un change set separato dopo REM-0070.",
+    "next_executable_action": "Riprendere OCOR-DEV-REM-0071 da 6401b3767d2ae4ff6135027e5ad40ca5060e4d40 nel worktree .ocor/worktrees/rem-0071-openbao-transit. Allineare il candidato a origin/main con un merge non distruttivo dopo l\u2019integrazione del gate comune, rimisurare i 137 ingressi e verificare la supersession di OCOR-DEV-0049 con le teste canoniche prima di riusare la regressione. Poi PRE-CAMPAIGN-GATE e revisione preventiva sull\u2019HEAD esatto. REM-0067 attende REM-0071. CI-CAMPAIGN-MEASURED-WEIGHTS \u00e8 decisa, da attuare in un change set separato dopo REM-0070.",
     "next_task": "OCOR-DEV-REM-0070",
     "partition_timeout_checkpoint": {
       "adopted_option": "2",
@@ -6144,7 +6154,7 @@
       "OCOR-DEV-REM-0063-GATEWAY-REASON-CODE-CREDIT",
       "OCOR-DEV-REM-0063-SINGLE-MODULE-TIMEOUT"
     ],
-    "phase": "independent_verification",
+    "phase": "integration",
     "plan_allowlist_decision_request": {
       "branch": "governed/decision-request-ocor-dev-rem-0063-ci-part-wall-plan-allowlist",
       "commit": "7a1d9061fa1264bb8962c25444a4b693ae85871c",
@@ -7101,7 +7111,43 @@
       "verification_request_id": "OCOR-DEV-REM-0070-66c8a44bce5b-0",
       "worktree": ".ocor/worktrees/rem-0070-current-head-selection"
     },
+    "qualification_ci": {
+      "elapsed_seconds": 2460,
+      "first_run": "2026-12-12T04:54:31+00:00",
+      "head_sha": "5453663d1ef2144487ee242c3c9c0887e796c682",
+      "merge_commit": "11073fb8ea33ced7e78758e8fb7444b0d9a3de0e",
+      "merged_at": "2026-12-12T05:35:46Z",
+      "observation_sha256": "638f4a32cbbfff421f7520285d3dabdd49f11ce165c26504e4c9aff3c6a9c495",
+      "observed_at": "2026-12-12T05:35:30.872471+00:00",
+      "pr": 970,
+      "required_checks": [
+        "contract",
+        "unit",
+        "integration-postgresql",
+        "backend-compatibility-not-ba-evidence",
+        "evidence",
+        "mandatory-gates",
+        "rccad-methodology",
+        "delivery-activation",
+        "validation-closure",
+        "supply-chain",
+        "type-and-lint-gate",
+        "tooling-policy",
+        "fgm-contract-readiness-not-runtime-evidence"
+      ],
+      "result": "13/13 success",
+      "run_ids": [
+        48933300790,
+        48933300798,
+        48933300826,
+        48933300852,
+        48933300877,
+        48933300930,
+        48933300946
+      ]
+    },
     "ready_scope_audit_sha256": "fd61d03d4c2924b7fad98688bc060c4516b6690bfa257994f9a2058ddd8c5704",
+    "record_sha256": "1a79d155d24be94d7dd0eb0308435a3dbf5f4a987ce301e785d79953029ebc2c",
     "rem0063_checkpoint_before_rem0067": {
       "base_sha": "e0b2546b0423c63abb725e8aabe7631d432409da",
       "branch": "governed/ocor-dev-rem-0063-ci-part-wall",
@@ -24867,6 +24913,9 @@
       "step": "subproblem 12, REM-0031 consumer guard",
       "unit": "OCOR-DEV-REM-0066"
     },
+    "rollback_stdout_sha256": "05193137bee77c7d8c2c2b095e9a1887c2dc5fbd29723c4030970f039f2fbf78",
+    "seal_head": "5453663d1ef2144487ee242c3c9c0887e796c682",
+    "seal_record": "reports/assurance/OCOR-DEV-REM-0070-RCCAD/OCOR-DEV-REM-0070.json",
     "single_calculation_design": {
       "decision": "REM-0063-CALCOLO-UNICO (2026-11-17)",
       "design_commit": "4e481c3e23e9191c05a334f2b36fe12c7ec1a888",
@@ -24897,7 +24946,7 @@
       "sha256": "c180b11ef72957a9b66cc066ec2c2da8f9f28d0c0ef7f0a79a6ba2bfcf65791d",
       "status": "OPEN_PO_DECISION_REQUIRED"
     },
-    "state_sync_branch": "governed/state-sync-rem0063-seal-20261211",
+    "state_sync_branch": "governed/state-sync-rem0070-seal-20261212",
     "state_sync_checkpoint": {
       "branch": "governed/state-sync-rem0063-seal-20261211",
       "counts": {
@@ -24922,8 +24971,8 @@
       "status": "BLOCKED_FAST_PATH_REGRESSION",
       "worktree": ".ocor/worktrees/state-sync-rem0063-seal-20261211"
     },
-    "state_sync_worktree": ".ocor/worktrees/state-sync-rem0063-seal-20261211",
-    "status": "IN_PROGRESS_AWAITING_INDEPENDENT_VERIFICATION",
+    "state_sync_worktree": ".ocor/worktrees/state-sync-rem0070-seal-20261212",
+    "status": "RESOLVED_VERIFIED_SEALED_MERGED",
     "task_id": "OCOR-DEV-REM-0070",
     "terminal_blocked_at": "2026-11-24T15:30:45Z",
     "terminal_blocked_confirmed_at": "2026-11-24T15:40:45Z",
@@ -24952,17 +25001,43 @@
     "terminal_blocked_terminal_blocked_confirm_20261204_at": "2026-12-04T07:55:14Z",
     "terminal_blocked_terminal_blocked_confirm_20261206_at": "2026-12-06T12:03:04Z",
     "test_results": {
-      "pre_campaign_gate": {
-        "counts": {
-          "NOT_EXECUTED": 7,
-          "PASS": 52
-        },
-        "eligible_steps": 59,
-        "path": "reports/assurance/OCOR-DEV-REM-0070-RCCAD/artefacts/pre-campaign-gates.json",
-        "sha256": "cb47136d6557d60dadb3662f5405139aba850ea526badc89f25cf971f90e625c"
+      "exact_head_ci": {
+        "elapsed_seconds": 2460,
+        "first_run": "2026-12-12T04:54:31+00:00",
+        "head_sha": "5453663d1ef2144487ee242c3c9c0887e796c682",
+        "merge_commit": "11073fb8ea33ced7e78758e8fb7444b0d9a3de0e",
+        "merged_at": "2026-12-12T05:35:46Z",
+        "observation_sha256": "638f4a32cbbfff421f7520285d3dabdd49f11ce165c26504e4c9aff3c6a9c495",
+        "observed_at": "2026-12-12T05:35:30.872471+00:00",
+        "pr": 970,
+        "required_checks": [
+          "contract",
+          "unit",
+          "integration-postgresql",
+          "backend-compatibility-not-ba-evidence",
+          "evidence",
+          "mandatory-gates",
+          "rccad-methodology",
+          "delivery-activation",
+          "validation-closure",
+          "supply-chain",
+          "type-and-lint-gate",
+          "tooling-policy",
+          "fgm-contract-readiness-not-runtime-evidence"
+        ],
+        "result": "13/13 success",
+        "run_ids": [
+          48933300790,
+          48933300798,
+          48933300826,
+          48933300852,
+          48933300877,
+          48933300930,
+          48933300946
+        ]
       },
-      "qualification": {
-        "command": "python scripts/run_local_lane_campaign.py --execute /home/luca/.ocor-codex/rem-0070/qualify-20261212/full --expected-head 3f70370a5ec5af858400afa341be67954191e6cd --tool-bin ~/.ocor-codex/impl-env/rem-0063/bin --tool-bin ~/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+      "implementation_campaign": {
+        "command": "python scripts/run_local_lane_campaign.py --execute <campaign-output-directory> --expected-head 3f70370a5ec5af858400afa341be67954191e6cd --tool-bin <pinned-tool-directory> --tool-bin <pinned-node-directory>",
         "counts": {
           "errors": 0,
           "failures": 0,
@@ -25032,6 +25107,26 @@
         },
         "sha256": "2c4ca4cf7cf8baeac78bc635eddb51546e1c14638e004721f704f7c5319642eb",
         "status": "PASS",
+        "toolchain": {
+          "entries": [
+            {
+              "id": "node",
+              "integrity": "6295488653f0d93b0a157841746fef7e72cc4328cfb60c4bbe0ca2668a836ffd",
+              "version": "20.20.2"
+            },
+            {
+              "id": "ruff",
+              "integrity": "b2576c0128fd8b2200a4b5b19eeb4c1f08f5bfdf67a178d8ed0425089ed7dcdb",
+              "version": "0.13.1"
+            },
+            {
+              "id": "uv",
+              "integrity": "b65f23a420c4acc96427efb30e5ed9bc0f7e25d2d712000f6ede77c1a0de5f46",
+              "version": "0.12.5"
+            }
+          ],
+          "lock_path": "infra/toolchain.lock.json"
+        },
         "union": {
           "collected": 60189,
           "duplicated": [],
@@ -25046,14 +25141,42 @@
           "unexpected": []
         },
         "union_source": "The retained campaign result contains the exact union computed by the versioned harness."
+      },
+      "independent_campaign": {
+        "duration_seconds": 2942.861,
+        "errors": 0,
+        "failures": 0,
+        "lanes_run": 4,
+        "power_end": "MAINS",
+        "power_start": "MAINS",
+        "skipped": 0,
+        "status": "PASS",
+        "tests": 60189
+      },
+      "pre_campaign_gate": {
+        "counts": {
+          "FAIL": 0,
+          "NOT_EXECUTED": 7,
+          "PASS": 52
+        },
+        "head": "5453663d1ef2144487ee242c3c9c0887e796c682",
+        "sha256": "e2766708dc8cb1007d726edc8efa21546e060f53da2902cacdcb2172aa9ac675"
       }
     },
     "unit": "OCOR-DEV-REM-0070",
-    "unit_head": "66c8a44bce5b67cae4af6c7636d43fcdf1fbc953",
+    "unit_head": "5453663d1ef2144487ee242c3c9c0887e796c682",
     "unresolved_blockers": [],
-    "updated_at": "2026-12-12T03:22:17Z",
-    "verdict_sha256": "aa4d79726e7037176ae7a04d650eafffba16f06d46dc80ee44ac1fccf13e805f",
+    "updated_at": "2026-12-12T05:35:59Z",
+    "verdict_sha256": "4f7865cf3469dd6d548cbf3bb3b148555d059d4676903b68b4ab2b2e37d8ddae",
     "verification_request_id": "OCOR-DEV-REM-0070-66c8a44bce5b-0",
+    "verified_head": "66c8a44bce5b67cae4af6c7636d43fcdf1fbc953",
+    "verifier": {
+      "effort": "high",
+      "independence_limits": "Verifier: Claude Code, model claude-opus-5-5, effort high (Anthropic), separate process and context. Implementers declared by the request, the record and the commit trailers: Codex CLI (OpenAI) only, model and effort not exposed, acting partly as reserve. The roles section and VERIFIER-ASSIGNMENT-PREFLIGHT also list Grok (xAI) from .impl_actual and loop.log; it has no commit on the unit branch (launch attempts ended at quota). The verifier's provider differs from OpenAI and xAI. RUOLI-REM-0070 point 3: both gates contain code written in other units by Anthropic (REM-0068 and the REM-0066 work), OpenAI and xAI. The ported Git timeout budget and listing-framing control derive from archived Anthropic co-authored commits cb42e4eb and 36e51426 (VF-001), re-implemented by Codex. EVIDENCE-INPUTS-AND-RETENTION and EVIDENCE-INPUTS-B2-SIZE-CEILING were decided for the PO by claude-fable-5-2 (Anthropic, same provider as the verifier). The decisions specific to the unit (OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION, RUOLI-REM-0070, OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION) were taken by the PO in person. The preventive review was SKIPPED and not read.",
+      "model": "claude-opus-5-5",
+      "process": "Claude Code",
+      "provider": "Anthropic"
+    },
     "verify_request_id": null,
     "worktree": ".ocor/worktrees/rem-0070-current-head-selection"
   },
@@ -26830,7 +26953,7 @@
       "terminal_disposition": "BLOCKED_NO_CYCLE_5"
     }
   },
-  "baseline_commit": "02f5029cd2ab0ca82277a5b98a6c943a2c3ef278",
+  "baseline_commit": "11073fb8ea33ced7e78758e8fb7444b0d9a3de0e",
   "blockers": [
     {
       "id": "GITHUB-BRANCH-PROTECTION-001",
@@ -40481,7 +40604,12 @@
       },
       "question": "Quale contratto deve far scegliere la stessa testa corrente ai due gate?",
       "recommendation": "Option 1: usare il selettore puro gi\u00e0 approvato e conservare i controlli di acquisizione e di I/O applicabili.",
-      "status": "DECIDED_BY_PO",
+      "resolution_evidence": {
+        "merge_commit": "11073fb8ea33ced7e78758e8fb7444b0d9a3de0e",
+        "record_path": "reports/assurance/OCOR-DEV-REM-0070-RCCAD/OCOR-DEV-REM-0070.json",
+        "record_sha256": "1a79d155d24be94d7dd0eb0308435a3dbf5f4a987ce301e785d79953029ebc2c"
+      },
+      "status": "RESOLVED",
       "summary": "Unificare la scelta strutturale e quella di deriva, individuando i controlli comuni che restano necessari.",
       "title": "Una sola regola per la testa corrente dei due gate"
     },
@@ -41844,6 +41972,38 @@
       44746819686
     ],
     "scope": "Precedente state sync del ciclo 13."
+  },
+  "historical_latest_ci_evidence_before_rem0070_integration": {
+    "head_sha": "584bf14def469c2e5b681d7248510a98323e3838",
+    "merge_commit": "bb3e2c3505eb4cb63ca765756eafe408f7980957",
+    "merged_at": "2026-12-12T00:40:19+01:00",
+    "pr": 962,
+    "required_checks": [
+      "contract",
+      "unit",
+      "integration-postgresql",
+      "backend-compatibility-not-ba-evidence",
+      "evidence",
+      "mandatory-gates",
+      "rccad-methodology",
+      "delivery-activation",
+      "validation-closure",
+      "supply-chain",
+      "type-and-lint-gate",
+      "tooling-policy",
+      "fgm-contract-readiness-not-runtime-evidence"
+    ],
+    "result": "13/13 success",
+    "run_ids": [
+      48893436417,
+      48893436419,
+      48893436479,
+      48893436492,
+      48893436496,
+      48893436506,
+      48893436530,
+      48893480018
+    ]
   },
   "historical_next_action_before_cycle13_divergence": "Il verdetto OCOR-DEV-REM-0063-2e4a3e51220a-12 e NO_GO, sha256 e70d58bed97c278a882ab70bd3325a987d20a0775936679aa95b316960f501f3, head 2e4a3e51220a35bfec8bbfd93202f52bbaca7f19 sul branch governed/ocor-dev-rem-0063-cycle10-campaign. VF-001 e bloccante: validate_mcp_descriptor accetta un nodo applicativo che Draft202012Validator rifiuta. REM-0063-CYCLE12C-NO-GO e aperta e non e decisa. Bozza PR 708, commit 08bfe9034db5cd6c0f625dc50c603d7550c22ff6, sha256 921a7565a953e49386093e3434af31d60de4851f5875a00ec6a7850b9535998d, branch governed/decision-request-rem0063-cycle12c-nogo. grep -cE '^[A-Z]?[0-9]{1,2}\\\\. \\\\*\\\\*' ha stampato 3. Nessuna opzione e applicata. Non modificare il candidato. Non aprire un ciclo 13. Non scrivere prereview_request.json ne verify_request.json. La campagna 698b944a1de4-1795114196 e il controllo distinto 698b944a1de4-1795117669 restano storici e non si rilanciano. La campagna a3bd36d3ab51-1795089861 resta PASS storica. Le campagne diagnostiche 5a1a8aaff6af-1794907944, 8037040f14cc-1794928763 e 3ae284727c98-1794931254 non si rilanciano. Il branch di produzione resta 5ffc19bddca6bf0176575191e6bc3f0d4ea717d8. REM-0066-CANONICAL-R1-HUMAN-GATE resta aperta e blocca solo OCOR-DEV-REM-0066. OCOR-DEV-REM-0065 resta all'HEAD 583ea0024f18ebe0f63f4c5eaa8da8bc9a246f6c. La PR 640, branch nepryoon-patch-1, non si tocca. Rilettura di ~/.ocor-codex/openhands_preamble.md il 2026-11-20T01:34:30.891815+00:00, sha256 59e98012251975769d5b859b926134655b2836d609ba8a438b6cb9f122b3ba7c. L'ultima sezione e ## REM-0063-CYCLE12-UNIT-RECORD-INPUTS (2026-11-19) \u2014 decisione del PO, su delega completa. Nessuna sezione decide REM-0063-CYCLE12C-NO-GO. Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
   "historical_next_action_before_cycle13_recheck": "Il verdetto OCOR-DEV-REM-0063-2e4a3e51220a-12 e NO_GO, sha256 e70d58bed97c278a882ab70bd3325a987d20a0775936679aa95b316960f501f3, head 2e4a3e51220a35bfec8bbfd93202f52bbaca7f19 sul branch governed/ocor-dev-rem-0063-cycle10-campaign. VF-001 e bloccante: validate_mcp_descriptor accetta un nodo applicativo che Draft202012Validator rifiuta. REM-0063-CYCLE12C-NO-GO e aperta e non e decisa. Bozza PR 708, commit 08bfe9034db5cd6c0f625dc50c603d7550c22ff6, sha256 921a7565a953e49386093e3434af31d60de4851f5875a00ec6a7850b9535998d, branch governed/decision-request-rem0063-cycle12c-nogo. grep -cE '^[A-Z]?[0-9]{1,2}\\\\. \\\\*\\\\*' ha stampato 3. Nessuna opzione e applicata. Non modificare il candidato. Non aprire un ciclo 13. Non scrivere prereview_request.json ne verify_request.json. La campagna 698b944a1de4-1795114196 e il controllo distinto 698b944a1de4-1795117669 restano storici e non si rilanciano. La campagna a3bd36d3ab51-1795089861 resta PASS storica. Le campagne diagnostiche 5a1a8aaff6af-1794907944, 8037040f14cc-1794928763 e 3ae284727c98-1794931254 non si rilanciano. Il branch di produzione resta 5ffc19bddca6bf0176575191e6bc3f0d4ea717d8. REM-0066-CANONICAL-R1-HUMAN-GATE resta aperta e blocca solo OCOR-DEV-REM-0066. OCOR-DEV-REM-0065 resta all'HEAD 583ea0024f18ebe0f63f4c5eaa8da8bc9a246f6c. La PR 640, branch nepryoon-patch-1, non si tocca. Rilettura di ~/.ocor-codex/openhands_preamble.md il 2026-11-20T01:34:30.891815+00:00, sha256 59e98012251975769d5b859b926134655b2836d609ba8a438b6cb9f122b3ba7c. L'ultima sezione e ## REM-0063-CYCLE12-UNIT-RECORD-INPUTS (2026-11-19) \u2014 decisione del PO, su delega completa. Nessuna sezione decide REM-0063-CYCLE12C-NO-GO. Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
@@ -82333,10 +82493,10 @@
   "historical_updated_at_before_terminal_blocked_confirm_20261204": "2026-12-04T07:01:51Z",
   "historical_updated_at_before_terminal_blocked_confirm_20261206": "2026-12-06T10:58:08Z",
   "latest_ci_evidence": {
-    "head_sha": "584bf14def469c2e5b681d7248510a98323e3838",
-    "merge_commit": "bb3e2c3505eb4cb63ca765756eafe408f7980957",
-    "merged_at": "2026-12-12T00:40:19+01:00",
-    "pr": 962,
+    "head_sha": "5453663d1ef2144487ee242c3c9c0887e796c682",
+    "merge_commit": "11073fb8ea33ced7e78758e8fb7444b0d9a3de0e",
+    "merged_at": "2026-12-12T05:35:46Z",
+    "pr": 970,
     "required_checks": [
       "contract",
       "unit",
@@ -82354,14 +82514,13 @@
     ],
     "result": "13/13 success",
     "run_ids": [
-      48893436417,
-      48893436419,
-      48893436479,
-      48893436492,
-      48893436496,
-      48893436506,
-      48893436530,
-      48893480018
+      48933300790,
+      48933300798,
+      48933300826,
+      48933300852,
+      48933300877,
+      48933300930,
+      48933300946
     ]
   },
   "local_gate_results": [
@@ -84388,8 +84547,8 @@
     "verifier_for_reserve_implementer_tasks": "First eligible provider in the verifier order; all implementers and providers declared in evidence/request; actual process/model/provider in the verdict"
   },
   "mandate_phase_status": "NORMATIVE_CONFORMANCE_PLAN_APPROVED_REMEDIATION_UNITS_IN_ORDER_G6_BEHIND_POINT_11",
-  "next_action": "Riprendere OCOR-DEV-REM-0070 dopo il verdetto di OCOR-DEV-REM-0070-66c8a44bce5b-0 sull\u2019HEAD 66c8a44bce5b67cae4af6c7636d43fcdf1fbc953. Con GO, sigillare il record, aprire la PR e integrare dopo i 13 check obbligatori verdi sull\u2019HEAD esatto. Con NO_GO, disporre i finding secondo il budget vigente.",
-  "next_executable_action": "Riprendere OCOR-DEV-REM-0070 dopo il verdetto di OCOR-DEV-REM-0070-66c8a44bce5b-0 sull\u2019HEAD 66c8a44bce5b67cae4af6c7636d43fcdf1fbc953. Con GO, sigillare il record, aprire la PR e integrare dopo i 13 check obbligatori verdi sull\u2019HEAD esatto. Con NO_GO, disporre i finding secondo il budget vigente.",
+  "next_action": "Riprendere OCOR-DEV-REM-0071 da 6401b3767d2ae4ff6135027e5ad40ca5060e4d40 nel worktree .ocor/worktrees/rem-0071-openbao-transit. Allineare il candidato a origin/main con un merge non distruttivo dopo l\u2019integrazione del gate comune, rimisurare i 137 ingressi e verificare la supersession di OCOR-DEV-0049 con le teste canoniche prima di riusare la regressione. Poi PRE-CAMPAIGN-GATE e revisione preventiva sull\u2019HEAD esatto. REM-0067 attende REM-0071. CI-CAMPAIGN-MEASURED-WEIGHTS \u00e8 decisa, da attuare in un change set separato dopo REM-0070.",
+  "next_executable_action": "Riprendere OCOR-DEV-REM-0071 da 6401b3767d2ae4ff6135027e5ad40ca5060e4d40 nel worktree .ocor/worktrees/rem-0071-openbao-transit. Allineare il candidato a origin/main con un merge non distruttivo dopo l\u2019integrazione del gate comune, rimisurare i 137 ingressi e verificare la supersession di OCOR-DEV-0049 con le teste canoniche prima di riusare la regressione. Poi PRE-CAMPAIGN-GATE e revisione preventiva sull\u2019HEAD esatto. REM-0067 attende REM-0071. CI-CAMPAIGN-MEASURED-WEIGHTS \u00e8 decisa, da attuare in un change set separato dopo REM-0070.",
   "ocor_dev_0055_status": {
     "branch": "task/OCOR-DEV-0055-retention-expiry-revocation-forgetting-legal-hold",
     "candidate_head": "48705277f453d8574eb6fe66c1b035e2f8a506f1",
@@ -85627,11 +85786,12 @@
     },
     "contract_reviews_pending": [],
     "current_unit_blocked_by": [],
-    "current_unit_only_due_to_po": true,
+    "current_unit_only_due_to_po": false,
     "executable_now": [
-      "OCOR-DEV-REM-0070:resume-after-verdict"
+      "OCOR-DEV-REM-0071:align-candidate",
+      "CI-CAMPAIGN-MEASURED-WEIGHTS:contract-after-rem0070"
     ],
-    "executable_now_note": "Azioni successive al merge di questo state sync. La richiesta sui pesi non blocca REM-0070.",
+    "executable_now_note": "La correzione in corso di OpenBao, dipendenza di REM-0067, precede il nuovo contratto dei pesi di CI.",
     "historical_before_rem0063_0031_evidence_deposit": {
       "current_unit_blocked_by": [
         "OCOR-DEV-REM-0063-0031-INPUT-DRIFT"
@@ -86049,19 +86209,19 @@
     "historical_observed_at_before_terminal_blocked_confirm_20261204": "2026-12-04T07:01:51Z",
     "historical_observed_at_before_terminal_blocked_confirm_20261206": "2026-12-06T10:58:08Z",
     "in_progress": [
-      "OCOR-DEV-REM-0063"
+      "OCOR-DEV-REM-0071"
     ],
     "in_verification": [],
     "mandatory_remediations_prevent_g6_start": [],
-    "observed_at": "2026-12-11T14:48:42Z",
+    "observed_at": "2026-12-12T05:35:59Z",
     "open_po_decision_requests_non_blocking": {
       "AGENTIC-RISK-MAP-PARTIAL-GAPS": "OPEN_PO_DECISION_REQUIRED; blocks no task; recommendation option 1; commit 583ea0024f18ebe0f63f4c5eaa8da8bc9a246f6c; sha256 1b327c2b6b1ed9462251a221e0b7d89d956f962bf568eb666999517cc2729c00"
     },
     "other_wip_frozen_by_current_exception": [],
     "partial_block": null,
     "queue_before_g6": [
-      "OCOR-DEV-REM-0063",
-      "OCOR-DEV-REM-0070"
+      "OCOR-DEV-REM-0071",
+      "OCOR-DEV-REM-0067"
     ],
     "rem0066_ammissione_scan_20261205": {
       "checked_at": "2026-12-05T10:02:31Z",
@@ -121280,7 +121440,7 @@
       "analysis_stdout_sha256": "c12c9961d42c1cdda84123eb5ac952e787f93269d7f9ede4bdeeffa864b15a98",
       "archived_gate_source_sha": "f8147f1ae584c7377d69c3f456d92be7167c9ac4",
       "background_processes_remaining": false,
-      "base_sha": "02f5029cd2ab0ca82277a5b98a6c943a2c3ef278",
+      "base_sha": "4844e7da733bdc227b8c883c5836b6cece72f11f",
       "baseline_commit": "02f5029cd2ab0ca82277a5b98a6c943a2c3ef278",
       "blocked_by": [],
       "branch": "governed/ocor-dev-rem-0070-current-head-selection",
@@ -121465,12 +121625,21 @@
         "path": "reports/development/decision_requests/OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION.md",
         "sha256": "cd93ca96aff78902a8643ca55d85b22d5583651e0e4b74ebd934e3b68188394d"
       },
+      "exact_seal_head_gate": {
+        "counts": {
+          "FAIL": 0,
+          "NOT_EXECUTED": 7,
+          "PASS": 52
+        },
+        "head": "5453663d1ef2144487ee242c3c9c0887e796c682",
+        "sha256": "e2766708dc8cb1007d726edc8efa21546e060f53da2902cacdcb2172aa9ac675"
+      },
       "first_action": "Analisi e unica richiesta sulla selezione di testa e sui rafforzamenti collegati",
       "hard_dependencies": [
         "OCOR-DEV-REM-0066",
         "OCOR-DEV-REM-0072"
       ],
-      "head_sha": "66c8a44bce5b67cae4af6c7636d43fcdf1fbc953",
+      "head_sha": "5453663d1ef2144487ee242c3c9c0887e796c682",
       "id": "OCOR-DEV-REM-0070",
       "implementers": [
         {
@@ -121502,8 +121671,9 @@
           "scope": "Acquisizione Git e I/O, sonde di mutazione e parit\u00e0 delle proiezioni"
         }
       ],
-      "next_action": "Riprendere OCOR-DEV-REM-0070 dopo il verdetto di OCOR-DEV-REM-0070-66c8a44bce5b-0 sull\u2019HEAD 66c8a44bce5b67cae4af6c7636d43fcdf1fbc953. Con GO, sigillare il record, aprire la PR e integrare dopo i 13 check obbligatori verdi sull\u2019HEAD esatto. Con NO_GO, disporre i finding secondo il budget vigente.",
-      "next_executable_action": "Riprendere OCOR-DEV-REM-0070 dopo il verdetto di OCOR-DEV-REM-0070-66c8a44bce5b-0 sull\u2019HEAD 66c8a44bce5b67cae4af6c7636d43fcdf1fbc953. Con GO, sigillare il record, aprire la PR e integrare dopo i 13 check obbligatori verdi sull\u2019HEAD esatto. Con NO_GO, disporre i finding secondo il budget vigente.",
+      "merge_commit": "11073fb8ea33ced7e78758e8fb7444b0d9a3de0e",
+      "next_action": "Riprendere OCOR-DEV-REM-0071 da 6401b3767d2ae4ff6135027e5ad40ca5060e4d40 nel worktree .ocor/worktrees/rem-0071-openbao-transit. Allineare il candidato a origin/main con un merge non distruttivo dopo l\u2019integrazione del gate comune, rimisurare i 137 ingressi e verificare la supersession di OCOR-DEV-0049 con le teste canoniche prima di riusare la regressione. Poi PRE-CAMPAIGN-GATE e revisione preventiva sull\u2019HEAD esatto. REM-0067 attende REM-0071. CI-CAMPAIGN-MEASURED-WEIGHTS \u00e8 decisa, da attuare in un change set separato dopo REM-0070.",
+      "next_executable_action": "Riprendere OCOR-DEV-REM-0071 da 6401b3767d2ae4ff6135027e5ad40ca5060e4d40 nel worktree .ocor/worktrees/rem-0071-openbao-transit. Allineare il candidato a origin/main con un merge non distruttivo dopo l\u2019integrazione del gate comune, rimisurare i 137 ingressi e verificare la supersession di OCOR-DEV-0049 con le teste canoniche prima di riusare la regressione. Poi PRE-CAMPAIGN-GATE e revisione preventiva sull\u2019HEAD esatto. REM-0067 attende REM-0071. CI-CAMPAIGN-MEASURED-WEIGHTS \u00e8 decisa, da attuare in un change set separato dopo REM-0070.",
       "po_decision": "OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION (2026-12-11)",
       "preventive_review_checkpoint": {
         "base_sha": "b1c6781d578e5b23e340cf3832c2dd55c1e8ead1",
@@ -121770,10 +121940,46 @@
         "verification_request_id": "OCOR-DEV-REM-0070-66c8a44bce5b-0",
         "worktree": ".ocor/worktrees/rem-0070-current-head-selection"
       },
+      "qualification_ci": {
+        "elapsed_seconds": 2460,
+        "first_run": "2026-12-12T04:54:31+00:00",
+        "head_sha": "5453663d1ef2144487ee242c3c9c0887e796c682",
+        "merge_commit": "11073fb8ea33ced7e78758e8fb7444b0d9a3de0e",
+        "merged_at": "2026-12-12T05:35:46Z",
+        "observation_sha256": "638f4a32cbbfff421f7520285d3dabdd49f11ce165c26504e4c9aff3c6a9c495",
+        "observed_at": "2026-12-12T05:35:30.872471+00:00",
+        "pr": 970,
+        "required_checks": [
+          "contract",
+          "unit",
+          "integration-postgresql",
+          "backend-compatibility-not-ba-evidence",
+          "evidence",
+          "mandatory-gates",
+          "rccad-methodology",
+          "delivery-activation",
+          "validation-closure",
+          "supply-chain",
+          "type-and-lint-gate",
+          "tooling-policy",
+          "fgm-contract-readiness-not-runtime-evidence"
+        ],
+        "result": "13/13 success",
+        "run_ids": [
+          48933300790,
+          48933300798,
+          48933300826,
+          48933300852,
+          48933300877,
+          48933300930,
+          48933300946
+        ]
+      },
       "queue_after": [
         "OCOR-DEV-REM-0060",
         "OCOR-DEV-REM-0063"
       ],
+      "record_sha256": "1a79d155d24be94d7dd0eb0308435a3dbf5f4a987ce301e785d79953029ebc2c",
       "red_green_checkpoint": {
         "base_sha": "f1501d3aa654c447c9459df8d16cbcfb468ffa56",
         "branch": "governed/ocor-dev-rem-0070-current-head-selection",
@@ -121829,16 +122035,28 @@
         "po_decision": "RUOLI-REM-0070 (2026-12-10)",
         "status": "SATISFIED"
       },
+      "rollback_stdout_sha256": "05193137bee77c7d8c2c2b095e9a1887c2dc5fbd29723c4030970f039f2fbf78",
+      "seal_head": "5453663d1ef2144487ee242c3c9c0887e796c682",
+      "seal_record": "reports/assurance/OCOR-DEV-REM-0070-RCCAD/OCOR-DEV-REM-0070.json",
       "start_after_state_sync": "governed/state-sync-rem0063-seal-20261211",
       "start_conditions": [
         "Integrazione di A",
         "Decisione del PO sui ruoli"
       ],
       "state_sync_prerequisite_merge": "92ed1aaf039547ac4b6b1ca46b4ee7258a6330b8",
-      "status": "IN_PROGRESS_AWAITING_INDEPENDENT_VERIFICATION",
+      "status": "RESOLVED_VERIFIED_SEALED_MERGED",
       "title": "Una sola regola di selezione della testa corrente nei due gate",
-      "updated_at": "2026-12-12T03:22:17Z",
+      "updated_at": "2026-12-12T05:35:59Z",
+      "verdict_sha256": "4f7865cf3469dd6d548cbf3bb3b148555d059d4676903b68b4ab2b2e37d8ddae",
       "verification_request_id": "OCOR-DEV-REM-0070-66c8a44bce5b-0",
+      "verified_head": "66c8a44bce5b67cae4af6c7636d43fcdf1fbc953",
+      "verifier": {
+        "effort": "high",
+        "independence_limits": "Verifier: Claude Code, model claude-opus-5-5, effort high (Anthropic), separate process and context. Implementers declared by the request, the record and the commit trailers: Codex CLI (OpenAI) only, model and effort not exposed, acting partly as reserve. The roles section and VERIFIER-ASSIGNMENT-PREFLIGHT also list Grok (xAI) from .impl_actual and loop.log; it has no commit on the unit branch (launch attempts ended at quota). The verifier's provider differs from OpenAI and xAI. RUOLI-REM-0070 point 3: both gates contain code written in other units by Anthropic (REM-0068 and the REM-0066 work), OpenAI and xAI. The ported Git timeout budget and listing-framing control derive from archived Anthropic co-authored commits cb42e4eb and 36e51426 (VF-001), re-implemented by Codex. EVIDENCE-INPUTS-AND-RETENTION and EVIDENCE-INPUTS-B2-SIZE-CEILING were decided for the PO by claude-fable-5-2 (Anthropic, same provider as the verifier). The decisions specific to the unit (OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION, RUOLI-REM-0070, OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION) were taken by the PO in person. The preventive review was SKIPPED and not read.",
+        "model": "claude-opus-5-5",
+        "process": "Claude Code",
+        "provider": "Anthropic"
+      },
       "worktree": ".ocor/worktrees/rem-0070-current-head-selection"
     },
     "REM_0071_OPENBAO_TRANSIT_INITIALIZATION": {
@@ -121891,6 +122109,7 @@
         "reports/evidence/G4/MANIFEST.json"
       ],
       "head": "6401b3767d2ae4ff6135027e5ad40ca5060e4d40",
+      "historical_qualification_blocker_before_rem0070_merge": "OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION",
       "http_green_commit": "10445339422eaf3ce5a3de5267bea963c1b8aa8d",
       "id": "OCOR-DEV-REM-0071",
       "implementers": [
@@ -121911,7 +122130,7 @@
           "role": "reserve"
         }
       ],
-      "next_action": "Riprendere OCOR-DEV-REM-0071 da 6401b3767d2ae4ff6135027e5ad40ca5060e4d40 in .ocor/worktrees/rem-0071-openbao-transit. Rileggere le disposition di OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION e OCOR-DEV-REM-0070-CURRENT-HEAD-SELECTION. Dopo il ripristino del gate comune, riallineare il candidato con origin/main e ricontrollare i 137 ingressi e la supersession della regressione 0049 prima di riusarla. Eseguire PRE-CAMPAIGN-GATE e chiedere la revisione preventiva del nuovo HEAD, poi campagna completa, controllo distinto e verifica. Integrare lo state sync #959 solo con i 13 check verdi. Aprire CI-CAMPAIGN-MEASURED-WEIGHTS dopo la registrazione su origin/main del merge di REM-0063.",
+      "next_action": "Riprendere OCOR-DEV-REM-0071 da 6401b3767d2ae4ff6135027e5ad40ca5060e4d40 nel worktree .ocor/worktrees/rem-0071-openbao-transit. Allineare il candidato a origin/main con un merge non distruttivo dopo l\u2019integrazione del gate comune, rimisurare i 137 ingressi e verificare la supersession di OCOR-DEV-0049 con le teste canoniche prima di riusare la regressione. Poi PRE-CAMPAIGN-GATE e revisione preventiva sull\u2019HEAD esatto. REM-0067 attende REM-0071. CI-CAMPAIGN-MEASURED-WEIGHTS \u00e8 decisa, da attuare in un change set separato dopo REM-0070.",
       "po_decision": "OCOR-DEV-REM-0067-HELM-OPENBAO-MOUNT (2026-12-11), opzione 1",
       "previous_measured_regression": {
         "execution_commit": "f133f8d6f446bc6aecd2d2e6db0eb9479b51278f",
@@ -121939,7 +122158,10 @@
         "teardown_exit": 0,
         "tracked_inputs": 137
       },
-      "qualification_blocker": "OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION",
+      "qualification_prerequisite_satisfied_by": {
+        "merge_commit": "11073fb8ea33ced7e78758e8fb7444b0d9a3de0e",
+        "unit": "OCOR-DEV-REM-0070"
+      },
       "status": "REM0071_HTTP_REPAIR_0049_REGRESSION_RECORDED",
       "title": "Inizializzazione concorrente di OpenBao Transit per i backup PoC",
       "worktree": ".ocor/worktrees/rem-0071-openbao-transit"
@@ -134528,7 +134750,7 @@
     "reason": "REM-0072 integrata. Riprende la coda governata.",
     "status": "NOT_TERMINAL"
   },
-  "updated_at": "2026-12-12T01:09:31Z",
+  "updated_at": "2026-12-12T05:35:59Z",
   "verification_queue": [
     {
       "head_sha": "6abdaf37bd5a87fffdaf14652782cf813e7c93ad",
