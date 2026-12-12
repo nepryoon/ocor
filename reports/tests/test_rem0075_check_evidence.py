@@ -70,6 +70,12 @@ def candidate(repo: Path, variant: str) -> tuple[str, str]:
     second = (
         "" if variant == "omitted" else f'<testcase name="read[b]">{tag}</testcase>'
     )
+    if variant == "replaced":
+        second = '<testcase name="read[a]"/>'
+    if variant == "repeated":
+        second += second
+    if variant == "added":
+        second += '<testcase name="read[c]"/>'
     red = entry("tdd-red", "diagnostic")
     task = entry(
         "task-junit", '<testsuite><testcase name="read[a]"/>' + second + "</testsuite>"
@@ -182,6 +188,8 @@ def test_counts_from_committed_bytes(tmp_path: Path, variant: str) -> None:
         ("manifest-record", "manifest artifact hash mismatch"),
         ("manifest-log", "manifest artifact hash mismatch"),
         ("omitted", "case count mismatch R"),
+        ("added", "case count mismatch R"),
+        ("replaced", "case count mismatch R"),
         ("failure", "case count mismatch R"),
         ("error", "case count mismatch R"),
         ("skipped", "case count mismatch R"),
@@ -222,3 +230,28 @@ def test_malformed_input(tmp_path: Path, variant: str) -> None:
         assert "usage:" in result.stderr
     else:
         assert json.loads(result.stdout)["status"] == "FAIL"
+
+
+def test_historical_name_map_is_not_a_uniqueness_check(tmp_path: Path) -> None:
+    _, head = candidate(tmp_path, "repeated")
+    result = check(tmp_path, head)
+    # A third element with the same name leaves two unique outcomes in this profile.
+    assert result.returncode == 0
+    assert json.loads(result.stdout)["task_cases"] == 2
+
+
+def test_standalone_help_and_explicit_profile(tmp_path: Path) -> None:
+    for args, code in [
+        (["--help"], 0),
+        ([".", "HEAD"], 2),
+        ([".", "HEAD", "--profile", "other"], 2),
+    ]:
+        result = subprocess.run(
+            [sys.executable, str(TOOL), *args],
+            cwd=tmp_path,
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        assert result.returncode == code
+        assert "usage:" in result.stdout + result.stderr
