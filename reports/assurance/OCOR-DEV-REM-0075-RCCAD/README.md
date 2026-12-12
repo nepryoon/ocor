@@ -634,3 +634,92 @@ Verificata lista agenti vuota, poi entrambi i comandi sono usciti 1 in
 Tutti e tre i teardown hanno restituito PASS e nessuna risorsa residua.
 Le prove di due agenti e dominio diverso sono diagnostiche locali.
 Campagna qualificante e verifica indipendente ancora da eseguire.
+
+## Iterazione 5 di stima 3 (stop a 3E), ciclo 0 — controllo storico di 0050
+
+Codex, riserva OpenAI, modello indicato da ASTRA-63 `gpt-6.3-astra`,
+effort non esposto. Base del passo `a444de822100cb00f307ca4553ca793b04405008`.
+Rimisurati tutti i 21 file regolari denominati `check_evidence.py` nella
+tabella dei sorgenti. I 21 SHA-256 distinti coincidono. Le righe di quella
+tabella legano ciascun profilo al suo riscontro.
+
+### Confini fra i profili
+
+Tutti verificano la discendenza, limitano i percorsi modificabili dopo
+il commit, rileggono gli ingressi dichiarati al commit e alla testa
+(albero Git per `inputs_tree`, SHA-256 per i file), ricalcolano digest
+dei log e del contenuto delle righe, confrontano i riferimenti dei
+manifest e usano JUnit. Cambiano le basi, i gruppi di record e il modo
+di associare comandi, RED e osservazioni. La classificazione seguente
+deriva dalla lettura delle sorgenti. Solo la prima riga è trasferita qui.
+
+| Sorgenti | Numero | Manifest, raw e varianti da distinguere |
+| --- | ---: | --- |
+| 0050 repair1 | 1 | G5, digest della coppia per task, un RED e comandi in ordine. Nessun confronto con un manifest precedente. |
+| 0051 repair1 | 1 | G5 contro la base comune di origin/main e testa, escludendo il task su entrambi i lati. RED con conteggi e osservazioni. |
+| 0052 e 0054 | 2 | G5 contro il commit di esecuzione, filtrando solo il nuovo lato. Osservazioni e firma del RED specifica del modulo. |
+| 0053 repair2 | 1 | G5 contro commit e origin/main. Tre RED distinti. |
+| 0055–0059 | 7 | G5 contro basi fissate per task. Branch e riparazioni specifici, comprese due varianti di 0058 e due di 0059. 0056 confronta anche il log del WIP. |
+| REM-0019 e r1m | 2 | G4, supersession 0049, log condiviso e JUnit per ordini e isolati. r1m include i controlli del marker e della riparazione. |
+| REM-0020 e REM-0021 | 2 | G5 contro origin/main, conservazione delle coppie sigillate, casi per task e log condiviso fra le riqualifiche. |
+| REM-0024–0027 | 5 | G4 e G5 contro origin/main, riqualifiche per gate e casi per prefisso. Due varianti di REM-0027 con prove RED diverse. |
+
+### Oracolo del profilo 0050-repair1
+
+Il comando legge gli oggetti Git del repository locale, senza checkout
+e senza eseguire il codice del commit. Il profilo è obbligatorio.
+Sorgente `ocor-dev-0050-repair1/check_evidence.py`, SHA-256
+`9a92e9eaf279d234cb2131be6dd1887cc06ba22f33923ba31ef48120bd287bbe`.
+Comando versionato `scripts/evidence_tools/check_evidence.py`, SHA-256
+`3510767bb7684ae6cfb1732be2fdbe04c13d89b7e4452f0cd31e90a4e34ab5d6`.
+
+```bash
+candidate=45b5620390729dad9b4c5d647c3a1e7eb923a7cd
+seal=8e0cc2fdda112a1ab19c42f0570b55179e572812
+python scripts/evidence_tools/check_evidence.py . "$candidate" --profile 0050-repair1
+python scripts/evidence_tools/check_evidence.py . "$seal" --profile 0050-repair1
+python -m pytest -q reports/tests/test_rem0075_check_evidence.py --tb=short
+```
+
+Per ciascuna revisione confrontare uscita e stdout con il sorgente
+rimisurato invocato con i soli due argomenti posizionali. Entrambi
+restituiscono 0, 198 nomi di casi e 1299 test della suite registrata,
+zero errori, fallimenti o skip. Le impronte degli stdout identici sono
+`4b16c981d1c3cc78f7779d9387d7a5145eb4b99627c20880e15b245c1a0f55e1`
+e `eb85dd57ccc6c27102e708a9afab589c6e753d3d89277a781daf90ec9a35f8e9`
+rispettivamente. Sono letture storiche. Nessuna suite runtime rieseguita.
+
+Il test costruisce due commit in un repository temporaneo, modifica
+il log solo nella copia di lavoro e verifica il referto per gli oggetti
+committati. Per ripetere il confronto sintetico usare `candidate` del
+modulo di test e lo stesso repository per i due comandi, su ogni variante
+dei test di conteggio e di collegamento, più `repeated`. Coincidono
+stdout ed esito per 26 casi sintetici, inclusi 23 rifiuti. Per `short`,
+`long`, `xml` e `missing` (quest'ultimo sulla base) coincidono i quattro
+rifiuti con uscita 1. Il port emette JSON con il tipo di errore al posto
+del traceback. Rifiuta commit registrati fuori formato e non interpreta
+`--help` come successo al posto della revisione. Timeout di 30 s per Git.
+
+Limite misurato del profilo. La mappa dei nomi JUnit conserva l'ultimo
+esito per nome. La sostituzione di un caso con un duplicato riduce il
+conteggio e viene respinta. L'aggiunta di una ripetizione identica
+lascia il conteggio invariato e sfugge a entrambi i comandi. Per la suite
+completa il confronto usa il totale dei test nel campo `passed`.
+Il profilo serve solo a riprodurre il controllo storico. Restano necessari
+i gate di unione esatta, unicità e zero skip per ogni qualifica.
+
+### Riscontri locali
+
+Primo tentativo di raccolta interrotto per indentazione nella fixture,
+poi 28 fallimenti e un caso che accettava anche l'assenza del file.
+Rafforzata l'asserzione sulla sintassi. RED valido
+`c89ae8859f560ed3964bee750d0ec3677d21c3ed`, 29 fallimenti per comando
+assente, uscita 1, SHA-256 del log diagnostico locale
+`ed8c8791706802567cb8c56c12076e84221cd5d59fd2dc03c1c0a179c9743761`.
+Il primo port ha lasciato un fallimento su `--help`. GREEN
+`5ac9c6ae5c76894090e07a41f2291a5758a9a065`, 29 PASS. Con le prove
+aggiuntive a `ce561ebdd53733940b767b223f882d60fae5efb5`, 33 PASS
+mirati e 186 PASS complessivi, zero skip, uscita 0, con
+`python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py --tb=short`.
+Nessun credito di requisito. Restano 20 profili da trattare, le altre
+famiglie dell'inventario e la redazione alla fonte.
