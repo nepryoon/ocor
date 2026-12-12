@@ -2661,6 +2661,10 @@ def main() -> int:
         "reports/evidence/G2/OCOR-DEV-0079.requalified-rem0067.json",
         "reports/evidence/G2/OCOR-DEV-0079.requalified-rem0067.log",
         "reports/evidence/G2/OCOR-DEV-0079.requalified-rem0067.trace",
+        "reports/evidence/G2/OCOR-DEV-REM-0038.requalified-rem0067.json",
+        "reports/evidence/G2/OCOR-DEV-REM-0038.requalified-rem0067.log",
+        "reports/evidence/G2/OCOR-DEV-REM-0038.requalified-rem0067.trace",
+        "reports/tests/rem0067_fuseki_probe.py",
     }
     planning_paths = {
         "docs/development_plan/OCOR_AGENT_CONTEXT_MANIFEST.json",
