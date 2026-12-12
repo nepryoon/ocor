@@ -72,7 +72,29 @@
     "toolchain_lock": "infra/toolchain.lock.json"
   },
   "independent_verification": {
-    "status": "PENDING_INDEPENDENT_VERIFICATION"
+    "blocking_findings": 0,
+    "created_at": "2026-12-12T12:15:28Z",
+    "head_sha": "f497ec89376036d90e826b5118ee41ee7d33ff4f",
+    "nonblocking_findings": [
+      "VF-001",
+      "VF-002",
+      "VF-003",
+      "VF-004"
+    ],
+    "not_executed": [
+      "G15 alignment invariants: validator and baseline absent at the verified commit."
+    ],
+    "repair_cycle": 0,
+    "request_id": "OCOR-DEV-REM-0071-f497ec893760-0",
+    "status": "GO_FOR_EVIDENCE_SEAL",
+    "verdict_sha256": "1d1ad8d3bb72726c7a0aa0f1fc7b2ce5a0d5e1a6c111433a5e0527a362dc9219",
+    "verifier": {
+      "agent": "Claude Code",
+      "effort": "NOT_REPORTED_IN_VERDICT",
+      "independence_limits": "Separate process and clean context. The same model decided the OpenBao option under delegated authority. No Anthropic implementation. Preventive review was unavailable.",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic"
+    }
   },
   "input_measurement": {
     "command": "strace -f -y -qq -s 0 -e trace=open,openat,openat2,stat,lstat,newfstatat,statx,getdents,getdents64,execve,execveat,chdir,fchdir -o \"$TRACE\" \"$PYTHON\" -m pytest -p no:cacheprovider -q -rfEs --tb=short --junitxml=\"$JUNIT\" ocor-runtime/tests/tasks/test_ocor_dev_0049.py",
@@ -660,21 +682,53 @@
         "agent": "Codex CLI",
         "cli_version": "0.170.0",
         "effort": "NOT_EXPOSED_BY_RUNTIME",
+        "iteration_epochs": [
+          "Before the 11 December restart: 38, 39.",
+          "After restart: 2, 3, 18 (decoder commits), 19 and 20 (interrupted attempts), 21, 24. No interrupted attempt counts as a pass."
+        ],
         "loop_iterations": [
           38,
-          39
+          39,
+          2,
+          3,
+          18,
+          19,
+          20,
+          21,
+          24
         ],
         "model": "NOT_EXPOSED_BY_RUNTIME",
         "provider": "OpenAI"
       }
     ],
+    "loop_additional_exclusions": {
+      "xAI": "Grok Build was launched by the loop and stopped at quota exhaustion. The candidate contains no Grok Build implementation commits."
+    },
+    "preventive_reviewer": null,
+    "seal_implementer": {
+      "agent": "Codex CLI",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "loop_iteration": 1,
+      "model": "gpt-6.3-astra",
+      "provider": "OpenAI",
+      "role": "reserve",
+      "scope": "Seal and integration after the 12 December loop restart. Model identifier under ASTRA-63."
+    },
+    "verifier": {
+      "agent": "Claude Code",
+      "effort": "NOT_REPORTED_IN_VERDICT",
+      "independence_limits": "Separate process and clean context. The same model decided the OpenBao option under delegated authority. No Anthropic implementation. Preventive review was unavailable.",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic"
+    },
     "verifier_excluded_providers": [
-      "OpenAI"
+      "OpenAI",
+      "xAI"
     ],
-    "verifier_status": "PENDING_INDEPENDENT_VERIFICATION"
+    "verifier_status": "GO_FOR_EVIDENCE_SEAL"
   },
   "schema_version": "1.0",
-  "status": "CANDIDATE",
+  "status": "SEALED",
   "supersedes": "OCOR-DEV-0049-requalified-rem0032-04b9dcb8cc77",
   "supersession_scope": "Regression only, required by the changed Compose and Helm operations source pin.",
   "task_id": "OCOR-DEV-0049",
