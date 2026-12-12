@@ -18344,3 +18344,69 @@ Checksum 8/8. Il primo ambiente ha dato 8 PASS e 4 NOT_EXECUTED, il preflight ha
 DR-STATUS-CLOSURE-SYNC (2026-11-09). `python ~/.ocor-codex/rem-0071/cycle0-disposition/dr.py` prima e dopo, da 201 a 202 voci, 125 intestazioni recenti e 29 storiche. Nessun file assente né task integrato in blocker non aperti. Zero correzioni, 53 differenze pregresse identiche rinviate ai rispettivi branch perché estranee al perimetro di solo stato. Percorso, commit, discendenza e SHA-256 delle tre richieste e della decisione sui pesi ricontrollati.
 
 Prossima azione. Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Controllare le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION. Se disponibile, sbloccare prima il percorso di stato di REM-0071 in un change set proprio, poi la PR #975 secondo la sua decisione, senza rerun di 49025636492 né merge a ec6492d5. Per REM-0073 ripartire da 78c24ad7 su governed/ocor-dev-rem-0073-measured-weights in .ocor/worktrees/rem-0073-measured-weights solo dopo la decisione, rimisurare i pin e aggiornare il contratto prima del RED. Se tutte pendenti, avviare l’inventario indipendente dell’adozione PR #599 da 521d8fff1aa31f8b33b032a258f70dc2b4bec4d4 secondo PERCORSO-G6 punto 2b e ADOZIONE-PR599-FABLE52, verificando il primo ID libero anche sui branch di stato. Nessun avvio G6.
+
+## 2026-12-12 — REM-0074, adozione della PR #599 e ammissione del guard
+
+Iterazione 1, ciclo 0. Codex (OpenAI, gpt-6.3-astra), implementatore di riserva,
+ha ripreso il checkpoint `cc04b53fbb533d961a033295ed8c026b2b4583b1` sul branch
+`governed/state-sync-rem0067-remeasure-20261212` nella directory
+`.ocor/worktrees/state-sync-rem0067-remeasure-20261212`. Resta registrata
+ASTRA-63, decisione del PO del 12 dicembre che sostituisce solo i nomi
+gpt-6.2-astra, gpt-6.2-sol e gpt-6.1-sol e il valore di FISSA-MODELLO-CODEX.
+Le tre richieste precedenti sono pendenti. Nessuna azione sulla PR #975.
+
+Base `018c04106c8b0094253072518ef7d9ed6a0d1126`. Primo identificativo libero
+confermato sul repository, sui riferimenti locali e remoti e su 679 versioni
+distinte dello stato. Contratto `2d92a2b4`, branch
+`governed/ocor-dev-rem-0074-fable52-adoption`, worktree
+`.ocor/worktrees/rem-0074-fable52-adoption`. Secondo PERCORSO-G6 §2b,
+FABLE52-REALIGNMENT e ADOZIONE-PR599-FABLE52, il merge `8b7fed89` conserva
+i dodici file di Claude Fable 5.2 (Anthropic) a `521d8fff` byte per byte.
+La #599 rimane in bozza. Impronte delle sette richieste confrontate con le
+decisioni del PO. Inventario in remediation_status con elenchi dei task
+bloccati vuoti. Disposition e registrazione delle azioni del PO dopo il merge.
+
+Checksum 8/8, harness 14 PASS, preflight PASS con toolchain fissata, entrambe
+le etichette Fuseki confermate. Nessun avvio di stack. RED `5d78920f` per
+validatore assente, poi 16 PASS. Piano inizialmente rosso sui 13 percorsi.
+Con `69f8a1cd` solo i 12 file e il contratto ammessi, 37 PASS, due strumenti
+opzionali NOT_EXECUTED, due generazioni consecutive identiche. Il controllo
+locale di allineamento con baseline sorgente ha eseguito 17 controlli,
+zero nuovi blocchi e quattro osservazioni D07 sulle superfici modificate.
+Nessuna rigenerazione della baseline.
+
+PRE-CAMPAIGN-GATE a `69f8a1cd2469c7337837f2eef5aebad1a0f7738b`, limite 1800 s,
+polling entro 30 s. 55 PASS, due FAIL e sette NOT_EXECUTED. SHA-256 del
+riepilogo `03ec1312781a93d376082f1b617ada64f53ec4625add55909ce57ce6924ed2ae`.
+Conservati i due output non tracciati del passo 43 fuori dal repository
+dopo il rifiuto della pulizia automatica. Worktree temporaneo rimosso pulito.
+Il test di NCR-PLAN-006 ha confermato ORPHAN_DESIGN. Riparato nell'indice
+non normativo con una sola voce subject_task verso OCOR-DEV-0001, BR-003,
+per la prova D01 dei percorsi protetti. Sul WIP pubblicato
+`3ee41ad10c97a84d8bff81af93f8e1b9f035d1e5` il validatore di tracciabilità e
+i 17 casi mirati passano. Scope di 17 file. Nessuna delle 75 teste fissa
+i percorsi cambiati. Zero derive su 980 ingressi, 87 gruppi inventariati.
+
+Il secondo FAIL permane. Passo 43 con 648 casi passati, 516 subtest passati
+e 14 fallimenti della prova bytes-82b71d0. Un solo file in più rispetto agli
+otto workflow, confermato sul WIP. Autocontrollo incompleto. D02 accetta
+un booleano al posto dello zero e una lista al posto dei claim. Riscontrati
+anche sostituzione di byte UTF-8 invalidi, chiavi duplicate, NaN e TypeError
+della baseline. Prima di ogni modifica al guard è stata pubblicata
+`OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION` a
+`d3f4bc27cd91425505d359d1965ef45ed7408421`, quattro opzioni, raccomandate A1
+e B1. Nessuna revisione, campagna, verifica, nuova PR, CI o integrazione.
+Nessun trasferimento dei conteggi. Claim invariati.
+
+DR-STATUS-CLOSURE-SYNC (2026-11-09). Eseguito
+`python ~/.ocor-codex/rem-0071/cycle0-disposition/dr.py` prima e dopo,
+da 202 a 203 voci, 126 intestazioni recenti e 29 storiche. Nessun file
+assente o task già integrato fra i blocchi non aperti. Zero correzioni.
+Le 53 difformità preesistenti restano identiche e rinviate ai rispettivi
+branch perché fuori dal perimetro di solo stato. Verificati percorso, commit,
+discendenza e SHA-256 delle richieste aperte. Integrazione dello stato sospesa
+per OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY. I 75 task completati restano
+invariati. Solo per dipendenze sarebbero pronti 0060, 0062, 0063 e 0064,
+ancora esclusi da G6.
+
+Prossima azione. Ripartire dal checkpoint su governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Controllare le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION. Se decise, riprendere in ordine il percorso di stato, la PR #975 senza rerun di 49025636492 né merge a ec6492d5, quindi REM-0073 a 78c24ad7 e REM-0074 a 3ee41ad10c97a84d8bff81af93f8e1b9f035d1e5 in .ocor/worktrees/rem-0074-fable52-adoption su governed/ocor-dev-rem-0074-fable52-adoption. Per REM-0074 applicare soltanto le opzioni decise, rimisurare i pin, completare autocontrollo e gate prima della revisione. Se tutte pendenti, iniziare l’inventario indipendente degli strumenti di evidenza secondo FABLE52-EVIDENCE-TOOLS-VERSIONING (2026-12-10) e PERCORSO-G6 §3, verificando il primo ID libero anche sui branch di stato. Rinviare la registrazione delle disposition Fable al primo sync dopo l’adozione. Nessuna campagna G6.
