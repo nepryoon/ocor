@@ -659,5 +659,37 @@ def test_drift_reports_a_selected_input_read_failure(
     }]
 
 
+@pytest.mark.parametrize(
+    ("path", "digest", "reason"),
+    [("subject.py", value, "invalid input SHA-256") for value in (
+        None, False, 1, [], {}, "", "0" * 63, "0" * 65, "A" * 64, "ａ" * 64,
+    )]
+    + [(value, _sha256(_CONTENT), "invalid input path") for value in (
+        "", ".", "./subject.py", "child//subject.py", "child/../subject.py", "/subject.py",
+    )],
+)
+def test_drift_rejects_bad_pin_before_reading_input(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+    path: str, digest: object, reason: str,
+) -> None:
+    from scripts import validate_evidence_input_drift as drift
+
+    _write_graph(tmp_path, _GRAPHS["single"], permutation=7, reversed_dates=False, head_digest=_sha256(_CONTENT))
+    record = tmp_path / "reports/evidence/G9/0-record.json"
+    data = json.loads(record.read_bytes())
+    data["inputs"] = {path: digest}
+    _write_json(record, data)
+
+    def unexpected_read(_path: Path) -> str:
+        pytest.fail("a malformed pin must be rejected before hashing the input")
+
+    monkeypatch.setattr(drift, "sha256_of", unexpected_read)
+    assert drift.main(["--root", str(tmp_path)]) == 1
+    output = capsys.readouterr()
+    assert output.err == ""
+    [finding] = json.loads(output.out)["findings"]
+    assert (finding["task_id"], finding["path"], finding["reason"]) == (_TASK, path, reason)
+
+
 if __name__ == "__main__":
     unittest.main()
