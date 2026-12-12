@@ -1,4 +1,4 @@
-"""Reproduce the historical 0050 repair 1 diagnostic from committed objects.
+"""Reproduce historical G5 diagnostics (0050–0054) from committed objects.
 
 This is not a qualification gate. In particular the original task JUnit map
 uses the last outcome for each name, and the full suite compares counters.
@@ -12,15 +12,24 @@ import json
 import re
 import subprocess
 import sys
+import tempfile
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-TASK = "OCOR-DEV-0050"
+LEGACY = "0050-repair1"
+SIGNATURES = {
+    "0051-repair1": ("15 failed, 6 passed", "FAILED"),
+    "0052": ("ModuleNotFoundError: No module named 'ocor_runtime.memory.retrieval'",),
+    "0053-repair2": (
+        "ModuleNotFoundError: No module named 'ocor_runtime.memory.embeddings'",
+    ),
+    "0054": (
+        "ModuleNotFoundError: No module named 'ocor_runtime.memory.consolidation'",
+    ),
+}
 GATE = "reports/evidence/G5"
-RECORD = f"{GATE}/{TASK}.json"
-RAW = f"{GATE}/{TASK}.log"
 MANIFEST = f"{GATE}/MANIFEST.json"
 
 
@@ -59,7 +68,7 @@ class Repository:
 
 
 def check_inputs(
-    repo: Repository, head: str, record: dict[str, Any], errors: list[str]
+    repo: Repository, head: str, record: dict[str, Any], errors: list[str], task: str
 ) -> None:
     commit = record["commit"]
     if (
@@ -70,22 +79,110 @@ def check_inputs(
     if not repo.is_ancestor(commit, head):
         errors.append("commit is not an ancestor of head")
     paths = repo.git("diff", "--name-only", "-z", commit, head, "--").decode()
-    extra = set(paths.split("\0")) - {"", RECORD, RAW, MANIFEST}
+    extra = set(paths.split("\0")) - {
+        "",
+        f"{GATE}/{task}.json",
+        f"{GATE}/{task}.log",
+        MANIFEST,
+    }
     if extra:
         errors.append(f"non-evidence changes after commit: {sorted(extra)}")
     for path, digest in record["inputs"].items():
         for ref in (commit, head):
-            if path == "inputs_tree":
-                if repo.resolve(f"{ref}:inputs") != digest:
-                    errors.append(f"inputs tree mismatch at {ref}")
-            elif sha(repo.blob(ref, path)) != digest:
-                errors.append(f"input hash mismatch {path} at {ref}")
+            tree = path == "inputs_tree"
+            actual = (
+                repo.resolve(f"{ref}:inputs") if tree else sha(repo.blob(ref, path))
+            )
+            if actual != digest:
+                message = f"input mismatch {path}"
+                if task == "OCOR-DEV-0050":
+                    message = (
+                        "inputs tree mismatch"
+                        if tree
+                        else f"input hash mismatch {path}"
+                    )
+                errors.append(f"{message} at {ref}")
 
 
-def check_raw(raw: bytes, record: dict[str, Any], errors: list[str]) -> dict[str, str]:
+def check_repair(record: dict[str, Any], errors: list[str]) -> None:
+    expected = ["VF-001", "VF-002", "VF-003"]
+    if (
+        record.get("repair_cycle") != 2
+        or [f["id"] for f in record["repair"]["findings"]] != expected
+        or [f["id"] for f in record["repair"]["previous_cycle"]["findings"]]
+        != [*expected, "VF-004"]
+    ):
+        errors.append("repair record mismatch")
+    risks = record["residual_risks"]
+    if any(
+        "next unit after this task" in risk or "remediation of OCOR-DEV-0052" in risk
+        for risk in risks
+    ):
+        errors.append(
+            "residual still attributes coverage to an unregistered remediation"
+        )
+    if any("OCOR-DEV-0058" in risk and "withdrawn" not in risk for risk in risks):
+        errors.append("residual still attributes backup/restore to OCOR-DEV-0058")
+
+
+def diagnostic_outputs(
+    entries: list[dict[str, Any]],
+    record: dict[str, Any],
+    errors: list[str],
+    profile: str,
+) -> dict[str, str]:
+    for row in entries:
+        if sha(row["output"].encode()) != row["sha256"]:
+            errors.append(f"raw entry self-hash mismatch {row['label']}")
+    markers: dict[str, tuple[str, ...]] = {"tdd-red": SIGNATURES[profile]}
+    if profile == "0053-repair2":
+        markers["tdd-red-repair-1"] = ("3 failed, 3 passed",)
+        markers["tdd-red-repair-2"] = ("25 failed, 65 passed",)
+    for label, required in markers.items():
+        rows = [r for r in entries if r["label"] == label]
+        key = label.removeprefix("tdd-").upper().replace("-", "_")
+        if (
+            len(rows) != 1
+            or rows[0]["sha256"] != record["tdd"][key]["raw_sha256"]
+            or not all(text in rows[0]["output"] for text in required)
+        ):
+            suffix = label.removeprefix("tdd-red").replace("-", " ", 1)
+            errors.append(f"tdd RED{suffix} raw mismatch")
+    if profile == "0053-repair2":
+        check_repair(record, errors)
+    observed = {o["label"]: o["raw_sha256"] for o in record["observations"]}
+    for row in entries:
+        label = row["label"]
+        if label in observed and observed[label] != row["sha256"]:
+            errors.append(f"observation raw mismatch {label}")
+    if observed.keys() - {row["label"] for row in entries}:
+        errors.append("observation without raw entry")
+    runs = (
+        r for r in entries if r["label"] not in markers and r["label"] not in observed
+    )
+    outputs: dict[str, str] = {}
+    for row, command in zip(runs, record["commands"], strict=True):
+        label = row["label"]
+        if (
+            label != command["label"]
+            or row["sha256"] != command["raw_sha256"]
+            or row["exit_code"] != command["exit_code"]
+        ):
+            errors.append(f"command/raw mismatch {label}")
+        outputs[label] = row["output"]
+    if any(c["status"] != "PASS" for c in record["commands"]):
+        errors.append("a command is not PASS")
+    return outputs
+
+
+def check_raw(
+    profile: str, raw: bytes, record: dict[str, Any], errors: list[str]
+) -> dict[str, str]:
     if sha(raw) != record["raw_output_sha256"]:
         errors.append("raw_output_sha256 mismatch")
     entries = [json.loads(line) for line in raw.decode().splitlines()]
+    if profile != LEGACY:
+        return diagnostic_outputs(entries, record, errors, profile)
     red = [entry for entry in entries if entry["label"] == "tdd-red"]
     if (
         len(red) != 1
@@ -110,18 +207,41 @@ def check_raw(raw: bytes, record: dict[str, Any], errors: list[str]) -> dict[str
 
 
 def check_junit(
-    outputs: dict[str, str], record: dict[str, Any], errors: list[str]
+    profile: str, outputs: dict[str, str], record: dict[str, Any], errors: list[str]
 ) -> tuple[int, dict[str, int]]:
     passed: dict[str, bool] = {}
     for case in ET.fromstring(outputs["task-junit"]).iter("testcase"):
         passed[case.attrib["name"]] = not any(
             child.tag in ("failure", "error", "skipped") for child in case
         )
+    extended = profile != LEGACY
+    if extended and (not passed or not all(passed.values())):
+        errors.append("task junit not all PASS")
+    claimed: set[str] = set()
     for result in record["requirement_results"]:
         tests = set(result["tests"])
-        matched = [ok for name, ok in passed.items() if name.partition("[")[0] in tests]
-        if not all(matched) or len(matched) != result["result"]["passed"]:
+        names = {name for name in passed if name.partition("[")[0] in tests}
+        claimed.update(names)
+        if (
+            not all(passed[name] for name in names)
+            or len(names) != result["result"]["passed"]
+            or (extended and not result["real_backend_tests"])
+        ):
             errors.append(f"case count mismatch {result['case_id']}")
+    if extended:
+        if claimed != passed.keys():
+            errors.append("task tests not fully mapped")
+        for label in (
+            "task-run-1",
+            "task-run-2",
+            "task-run-3",
+            "task-validation-command",
+        ):
+            counts = next(c for c in record["commands"] if c["label"] == label).get(
+                "result"
+            )
+            if counts != dict(passed=len(passed), failed=0, skipped=0, not_executed=0):
+                errors.append(f"{label} counts mismatch {counts}")
 
     full = ET.fromstring(outputs["full-suite-junit"])
     suites = [full] if full.tag == "testsuite" else list(full)
@@ -131,7 +251,8 @@ def check_junit(
     }
     # The 0050 profile compares 'passed' to 'tests' without subtracting failures.
     command = next(c for c in record["commands"] if c["label"] == "full-suite-junit")
-    if command["result"] != {
+    clean = not any(totals[k] for k in ("failures", "errors", "skipped"))
+    if (extended and not clean) or command["result"] != {
         "passed": totals["tests"],
         "failed": totals["failures"] + totals["errors"],
         "skipped": totals["skipped"],
@@ -141,25 +262,109 @@ def check_junit(
     return len(passed), totals
 
 
-def check(repo: Repository, revision: str) -> dict[str, Any]:
+def check_preservation(
+    repo: Repository,
+    profile: str,
+    task: str,
+    head: str,
+    commit: str,
+    manifest: dict[str, Any],
+    errors: list[str],
+) -> None:
+    def other(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        return [r for r in rows if r["task_id"] not in (task, task + "-RAW")]
+
+    bases = [commit]
+    if profile == "0051-repair1":
+        bases = [repo.git("merge-base", "origin/main", head).decode().strip()]
+    if profile == "0053-repair2":
+        bases.append("origin/main")
+    for base in bases:
+        original = json.loads(repo.blob(base, MANIFEST))
+        for key in ("artifacts", "requirement_results"):
+            expected = original[key]
+            if profile in ("0051-repair1", "0053-repair2"):
+                expected = other(expected)
+            if other(manifest[key]) != expected:
+                suffix = f" vs {base}" if profile == "0053-repair2" else ""
+                errors.append(f"pre-existing manifest {key} not preserved{suffix}")
+
+
+def runtime_accepts(task: str, manifest: bytes, data: bytes, raw: bytes) -> bool:
+    # Never load scripts from the repo argument. Constrain the two paths the
+    # validator opens, including its first-match lookup on duplicate IDs.
+    for identifier, suffix in ((task, ".json"), (task + "-RAW", ".log")):
+        selected = next(
+            a for a in json.loads(manifest)["artifacts"] if a["task_id"] == identifier
+        )
+        if selected.get("path") != task + suffix:
+            return False
+    validator = Path(__file__).resolve().parents[1] / "validate_runtime_evidence.py"
+    with tempfile.TemporaryDirectory() as name:
+        directory = Path(name)
+        path = directory / "MANIFEST.json"
+        path.write_bytes(manifest)
+        (directory / (task + ".json")).write_bytes(data)
+        (directory / (task + ".log")).write_bytes(raw)
+        proc = subprocess.run(
+            [
+                sys.executable,
+                "-I",
+                str(validator),
+                "--task",
+                task,
+                "--non-skipped",
+                "--manifest",
+                str(path),
+                "--root",
+                str(validator.parents[1]),
+            ],
+            cwd=directory,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=30,
+        )
+        return proc.returncode == 0
+
+
+def check(repo: Repository, revision: str, profile: str) -> dict[str, Any]:
+    task = "OCOR-DEV-" + profile[:4]
     head = repo.resolve(revision + "^{commit}")
-    data = repo.blob(head, RECORD)
+    data = repo.blob(head, f"{GATE}/{task}.json")
     record = json.loads(data)
-    raw = repo.blob(head, RAW)
-    manifest = json.loads(repo.blob(head, MANIFEST))
+    raw = repo.blob(head, f"{GATE}/{task}.log")
+    manifest_bytes = repo.blob(head, MANIFEST)
+    manifest = json.loads(manifest_bytes)
     errors: list[str] = []
-    check_inputs(repo, head, record, errors)
-    outputs = check_raw(raw, record, errors)
-    artifacts = {a["task_id"]: a["sha256"] for a in manifest["artifacts"]}
-    if artifacts[TASK] != sha(data) or artifacts[f"{TASK}-RAW"] != sha(raw):
+    check_inputs(repo, head, record, errors, task)
+    outputs = check_raw(profile, raw, record, errors)
+    artifacts = {a["task_id"]: a for a in manifest["artifacts"]}
+    if artifacts[task]["sha256"] != sha(data) or artifacts[f"{task}-RAW"][
+        "sha256"
+    ] != sha(raw):
         errors.append("manifest artifact hash mismatch")
-    count, totals = check_junit(outputs, record, errors)
+    if profile != LEGACY:
+        check_preservation(
+            repo, profile, task, head, record["commit"], manifest, errors
+        )
+    count, totals = check_junit(profile, outputs, record, errors)
+    extra: dict[str, int] = {}
+    if profile != LEGACY:
+        if json.loads(outputs["full-suite-runner-result"]).get("status") != "PASS":
+            errors.append("full-suite runner not PASS")
+        probe = json.loads(outputs["mutation-probe-result"])
+        if not probe or not all(item["killed"] for item in probe.values()):
+            errors.append("mutation survivor")
+        extra["mutants"] = len(probe)
+        if not runtime_accepts(task, manifest_bytes, data, raw):
+            errors.append("validate_runtime_evidence failed")
     return dict(
         head=revision,
         status="FAIL" if errors else "PASS",
         errors=errors,
         full_suite=totals,
         task_cases=count,
+        **extra,
     )
 
 
@@ -170,13 +375,13 @@ def main() -> int:
     )
     parser.add_argument("repo", type=Path)
     parser.add_argument("head")
-    parser.add_argument("--profile", required=True, choices=["0050-repair1"])
+    parser.add_argument("--profile", required=True, choices=[LEGACY, *SIGNATURES])
     if sys.argv[1:] in (["--help"], ["-h"]):
         parser.print_help()
         return 0
     args = parser.parse_args()
     try:
-        report = check(Repository(args.repo), args.head)
+        report = check(Repository(args.repo), args.head, args.profile)
     except (
         OSError,
         subprocess.SubprocessError,
