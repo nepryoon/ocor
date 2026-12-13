@@ -83,6 +83,7 @@ from typing import Any
 
 import psycopg
 import pytest
+from _pytest.outcomes import Skipped
 
 TASKS = Path(__file__).resolve().parents[2] / "tasks"
 if str(TASKS) not in sys.path:
@@ -1341,7 +1342,7 @@ principal = live_policy.principal
 def dispatch_identity(request: pytest.FixtureRequest) -> tuple[Any, dict[str, object]]:
     try:
         return request.getfixturevalue("principal"), request.getfixturevalue("mtls")
-    except pytest.skip.Exception as error:
+    except Skipped as error:
         pytest.fail(f"Mandatory Keycloak, SPIRE and OPA stack unavailable: {error}")
 
 
