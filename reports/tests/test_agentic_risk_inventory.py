@@ -7,6 +7,7 @@ import importlib.util
 import json
 import re
 import unittest
+from itertools import permutations
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Any
@@ -298,6 +299,100 @@ class RiskMapRefreshTests(unittest.TestCase):
         (self.root / self.mod.SCAN_ROOTS[0] / "tools.json").write_text("{")
         with self.assertRaises(SystemExit):
             self.mod.scan_tools(self.root)
+
+    def test_strict_json_is_shared_by_the_task_and_tool_readers(self) -> None:
+        for directory in self.mod.SCAN_ROOTS:
+            (self.root / directory).mkdir(parents=True)
+        path = self.root / self.mod.SCAN_ROOTS[0] / "tools.json"
+        state = self.root / self.mod.STATE
+        state.parent.mkdir(parents=True)
+        for value in (
+            b"NaN",
+            b"Infinity",
+            b"-Infinity",
+            b"1e400",
+            b'{"a":1,"a":2}',
+            b'"\xff"',
+        ):
+            for target, reader in (
+                (state, self.mod._completed),
+                (path, self.mod.scan_tools),
+            ):
+                with self.subTest(path=target.name, value=value):
+                    target.write_bytes(
+                        b'{"completed_evidence_tasks":[],"data":' + value + b"}"
+                    )
+                    with self.assertRaises(SystemExit):
+                        reader(self.root)
+
+    def test_malformed_role_maps_cannot_masquerade_as_absent(self) -> None:
+        prefix = "class AgentRole(Enum):\n    POLICY = 'Policy'\n"
+        for value in (
+            "None",
+            "{AgentRole.UNKNOWN: ('a',)}",
+            "{AgentRole.POLICY: (1,)}",
+            "{AgentRole.POLICY: ('a',), AgentRole.POLICY: ()}",
+        ):
+            with self.subTest(value=value), self.assertRaises(SystemExit):
+                self.mod.parse_agent_roles(prefix + "ROLE_CAPABILITIES = " + value)
+
+    def test_contract_matching_is_independent_of_declaration_order(self) -> None:
+        for directory in self.mod.SCAN_ROOTS:
+            (self.root / directory).mkdir(parents=True)
+        path = self.root / self.mod.SCAN_ROOTS[0] / "registry.json"
+        records = []
+        for name, risk in (("x", "LOW"), ("y", "HIGH")):
+            key = dict(contract_id=name, contract_digest="sha256:" + "b" * 64)
+            records.extend(
+                [
+                    dict(
+                        **key,
+                        version="1.0.0",
+                        approval={"mode": "DUAL_CONTROL"},
+                        effect_class="READ_ONLY",
+                        risk_class=risk,
+                    ),
+                    dict(
+                        **key, tool_name=name, binding_id=name, contract_version="1.0.0"
+                    ),
+                ]
+            )
+        for order in permutations(records):
+            path.write_text(json.dumps(order))
+            actual = self.mod.scan_tools(self.root)
+            self.assertEqual(
+                [(t["tool_name"], t["risk_class"]) for t in actual],
+                [("x", "LOW"), ("y", "HIGH")],
+            )
+
+    def test_tool_binding_cannot_override_or_erase_the_approval(self) -> None:
+        for directory in self.mod.SCAN_ROOTS:
+            (self.root / directory).mkdir(parents=True)
+        path = self.root / self.mod.SCAN_ROOTS[0] / "registry.json"
+        key = dict(contract_id="note", contract_digest="sha256:" + "a" * 64)
+        binding = dict(
+            **key, tool_name="note", binding_id="note", contract_version="1.0.0"
+        )
+        contract = dict(
+            **key,
+            version="1.0.0",
+            effect_class="READ_ONLY",
+            risk_class="HIGH",
+            approval={"mode": "HUMAN_GATE"},
+        )
+        for changes in (
+            {"approval": {}},
+            {"approval": {"mode": True}},
+            {"risk_class": "unknown"},
+            {"effect_class": ""},
+        ):
+            for side in (0, 1):
+                with self.subTest(changes=changes, side=side):
+                    docs = [contract.copy(), binding.copy()]
+                    docs[side].update(changes)
+                    path.write_text(json.dumps(docs))
+                    with self.assertRaises(SystemExit):
+                        self.mod.scan_tools(self.root)
 
 
 if __name__ == "__main__":
