@@ -1,6 +1,6 @@
 # OCOR-DEV-REM-0077-MATRIX-GENERATOR-PARITY
 
-Stato `OPEN_PO_NORMATIVE_DECISION_REQUIRED`. Livello normativo.
+Stato `DECIDED_BY_PO`. Livello normativo.
 2026-12-13. Pubblicazione di Codex CLI (OpenAI, gpt-6.3-astra).
 
 ## Quesito A. Parità delle assegnazioni
@@ -184,3 +184,18 @@ la verifica indipendente e la CI.
 Attende solo la rettifica e la qualifica di OCOR-DEV-REM-0077.
 Restano eseguibili i lavori indipendenti. Nessun nuovo DEC.
 E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## Disposition del Product Owner
+
+### OCOR-DEV-REM-0077-MATRIX-GENERATOR-PARITY (2026-12-13) — decisione normativa del PO
+
+Decisione **di livello normativo**, presa dal PO di persona con istruzione esplicita il 2026-12-13.
+- **Richiesta decisa.** `OCOR-DEV-REM-0077-MATRIX-GENERATOR-PARITY`: branch `governed/decision-request-rem0077-matrix-generator-parity`, commit `b1244028e832ceffe221e014f61f694002a210c3`, file `reports/development/decision_requests/OCOR-DEV-REM-0077-MATRIX-GENERATOR-PARITY.md`, sha256 `65141f0aff62cee994d85b7b7994f41e4e41f707f0cd90528fb95d452e24d49e`. Se il file cambia, il record lo dichiara e questa decisione resta riferita a questo testo.
+- **Perché a mano.** La richiesta è pubblicata solo sul suo branch. Finché le PR di solo stato non passano non entra nel registro di `main`, e il programma delle decisioni e `ocor-decidi` non la vedono. Il PO la decide ora perché l'unità possa proseguire appena l'ordine del lavoro la raggiunge.
+- **Scelta.** Il PO adotta **A1** per il quesito A e **B1** per il quesito B, come scritte nel file, con i punti che seguono.
+
+1. **Ordine.** Restano la precedenza della correzione del percorso rapido decisa dal PO il 2026-12-13 e l'ordine di `PERCORSO-G6 (2026-12-10)`.
+2. **A1, vincolo puntuale dal CSV.** In `build_tasks` di `scripts/build_ocor_development_plan.py`, per i soli sedici requisiti della tabella della richiesta, il task viene da `implementation_task` di `docs/development_plan/OCOR_TRACEABILITY_PLAN.csv`, verificato contro la colonna centrale della tabella. Assenza, duplicato, task inesistente o diverso sono un errore. L'ordine d'inserimento storico resta; FR-047, FR-150 e NFR-014 restano alle regole esplicite esistenti. Nessun altro vincolo di assegnazione. Il backlog generato coincide con `docs/development_plan/OCOR_IMPLEMENTATION_BACKLOG.json` per tutti gli 84 task, ordine e DAG compresi. Se la rettifica delle celle cambia l'assegnazione di un requisito fuori dai sedici, ti fermi e apri una decision request, come dice `MATRIX-ERRATUM-NCP-U14 (2026-11-07)` §2.
+3. **B1, cella scalare delle nove priorità composte.** Nelle sole nove righe di C1 di `FABLE52-PLAN-STATE-DOC-REFRESH (2026-12-10)`, la cella scalare di JSON e Markdown porta il valore della prima release applicabile, nell'ordine PoC, MVP, Production, Future. I valori letterali del Register e tutte le priorità per release restano nell'erratum. La cella scalare non dà credito e nessun controllo la usa come soglia: per ogni release valgono il Register e la tabella di C1.
+4. **Invariati.** CSV, backlog, Register, guard esistenti, workflow, soglie, sigilli; nessuna rigenerazione del piano da riga di comando.
+5. **Registrazione.** Nel primo state sync che passa dopo l'installazione: disposition nel file della richiesta secondo `AGENTS.md`; `po_normative_decisions_registered` con livello `NORMATIVE` e `taken_by` «Product Owner, explicit instruction 2026-12-13»; voce di `blockers` decisa; una riga nell'`ITERATION_LOG.md`. Claim invariati: `E1=0`, `E2=0`, `Verified=0`, runtime `NOT_ESTABLISHED`, PoC e Production `NO-GO`.
