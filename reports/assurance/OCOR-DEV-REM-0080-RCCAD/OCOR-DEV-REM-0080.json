@@ -99,9 +99,29 @@
     }
   ],
   "independent_verification": {
-    "request_id": null,
-    "verdict": null,
-    "verifier": null
+    "created_at": "2026-12-13T12:48:00Z",
+    "findings": [],
+    "head_sha": "5ad16086deed877eb53379378e8daff3dcdf4a9d",
+    "not_executed": [
+      "G15 di allineamento, validatore e baseline assenti anche alla base.",
+      "CI completa, da eseguire sul commit del sigillo."
+    ],
+    "observations": [
+      "Il controllo supplementare su tutti i manifest ha rilevato dieci record storici G2 con result.failed non valido. Record e validatore sono invariati rispetto alla base. La verifica G0 prevista dalla CI passa."
+    ],
+    "request_id": "OCOR-DEV-REM-0080-5ad16086deed-0",
+    "request_sha256": "8cd2a8c881998404dcd0cc17904a5ac62503e7477c5f670a5d148542e8b6213f",
+    "summary": "Il verifier ha riprodotto i due RED e verificato oracoli e mutanti. Sul candidato ha eseguito 1019 casi del task, 60189 nella campagna FOUR_LANE con unione esatta e 2469 sul merge di prova del percorso rapido. Zero skip. Il primo lancio con HEAD di esecuzione diverso dal checkout si \u00e8 fermato prima delle corsie e non contribuisce ai conteggi. Tra esecuzione e candidato sono cambiati solo dieci depositi.",
+    "verdict": "GO_FOR_EVIDENCE_SEAL",
+    "verdict_sha256": "748644161a3dc2f6037fe1badf60ef619160eba6c1c5634c304f6067b1b6437e",
+    "verifier": {
+      "agent": "Claude Code",
+      "effort": "high",
+      "independence_limits": "Processo e contesto separati. OpenAI e xAI esclusi. Nessun revisore preventivo disponibile. La sessione precedente interrotta per autenticazione non contribuisce ai risultati.",
+      "model": "claude-opus-5-5",
+      "process": "Claude Code (claude -p), non interattivo, contesto pulito, ambiente VERIFIER-ENV-STANDARD del loop; bootstrap, campagna, suite del task e percorso rapido avviati da shell pulite (env -i).",
+      "provider": "Anthropic"
+    }
   },
   "input_scope": "Gli undici ingressi del controllo sui due oracoli non cambiano fra il GREEN e la campagna. Le sole modifiche successive alla richiesta di revisione preventiva prima della campagna sono le nove ammissioni e il relativo assestamento del piano. Nessuna riqualifica.",
   "inputs": {
@@ -614,8 +634,51 @@
       }
     ],
     "reviewer": null,
-    "verifier": null
+    "seal_implementer": {
+      "agent": "Codex",
+      "model": "gpt-6.3-astra",
+      "provider": "OpenAI",
+      "reserve": true,
+      "scope": "Sigillo e integrazione dopo il GO. Modello indicato dal PO in ASTRA-63."
+    },
+    "verifier": {
+      "agent": "Claude Code",
+      "effort": "high",
+      "independence_limits": "Processo e contesto separati. OpenAI e xAI esclusi. Nessun revisore preventivo disponibile. La sessione precedente interrotta per autenticazione non contribuisce ai risultati.",
+      "model": "claude-opus-5-5",
+      "process": "Claude Code (claude -p), non interattivo, contesto pulito, ambiente VERIFIER-ENV-STANDARD del loop; bootstrap, campagna, suite del task e percorso rapido avviati da shell pulite (env -i).",
+      "provider": "Anthropic"
+    }
   },
+  "seal_role_scan": {
+    "authority": [
+      "SELF-CHECK-CELL-SCAN (2026-11-09)",
+      "RECORD-ROLES-COHERENCE-SCAN (2026-11-09)"
+    ],
+    "command": "python ~/.ocor-codex/rem-0080/integration/scan.py",
+    "command_sha256": "e3023693a86146d461b549c945ffe4820131c3abd1b0681ccefe721a6a33cd04",
+    "comparisons": 41,
+    "corrected": [],
+    "errors": [],
+    "head": "5ad16086deed877eb53379378e8daff3dcdf4a9d",
+    "output": {
+      "cells": {
+        "FIXED": 0,
+        "N/A": 16,
+        "PASS": 39
+      },
+      "comparisons": 41,
+      "errors": [],
+      "head": "5ad16086deed877eb53379378e8daff3dcdf4a9d",
+      "role_checks": 19,
+      "rows": 11,
+      "table_sha256": "5a0b9dfac091f9083b0c3904c9af02e1f04ad33f702f1fbfbfcd2272f663fe0f",
+      "tests": 4,
+      "verdict_checks": 22
+    },
+    "stdout_sha256": "4ff6094cfdf0bc6554f983adf3936521c8e58655860ede829191962d76679d08"
+  },
+  "sealed_at": "2026-12-13T12:53:47+00:00",
   "self_check": {
     "functions": {
       "reports/tests/test_classify_pull_request_ci_route.py": 181,
@@ -872,7 +935,7 @@
       "tests": 4
     }
   },
-  "status": "CANDIDATE_AWAITING_INDEPENDENT_VERIFICATION",
+  "status": "SEALED",
   "tests": {
     "collection": {
       "fast": 2469,
@@ -956,5 +1019,6 @@
     "skipped": 0,
     "subtests_passed": 3669
   },
-  "unit": "OCOR-DEV-REM-0080"
+  "unit": "OCOR-DEV-REM-0080",
+  "verified_candidate_sha256": "e3f4ac8475af082baa48399ec91e3d53b6d0527945db9816294e434fcca977b5"
 }
