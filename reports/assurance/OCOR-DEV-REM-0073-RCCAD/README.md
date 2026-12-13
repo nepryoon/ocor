@@ -196,3 +196,36 @@ The budget test change requires regression-only supersession of 0004 and
 `.trace` files under their respective G0 and G4 evidence directories and
 reversible additions of the record/log pairs to those manifests. Leave all
 previous seals intact. Settle the two planning reports with the validator.
+
+## Generator checkpoint, iteration 2
+
+Codex (OpenAI, PO profile gpt-6.3-astra), repair cycle 0. The independent
+verifier must come from another provider. This is a partial implementation.
+
+Use the three Actions metadata listings named by run ID and the four ZIPs
+named by archive ID in a single directory. From the repository root run
+
+```bash
+python scripts/generate_campaign_weights.py --metadata "$dir"/487*.json --archives "$dir"/165*.zip
+```
+
+Add `--execute` to write the profile and projections. Dry run and write both
+returned `65a2e28fe98172b290b9d4185da295e838e468ce63bb16573ce8e6d2bead2d38`.
+Each identity digest includes the final LF of the canonical ASCII JSON array.
+A separate decimal calculation from the original archives agreed on 240,756
+observations, every group sum, maximum, count and identity digest, and all
+2,763 pooled means. Independent verifier regeneration is still required.
+
+| Step | Revision | Result | Log in artefacts (SHA-256 prefix) |
+| --- | --- | --- | --- |
+| Replay of the collected IDs and the measured whole-module assignment | 47d35569 | RED at 3,318.70035 s. Historical weights reached 2,520 s | 5cf8072aa77e |
+| Generator cases before implementation | afd8d107 | RED, 31 failures on missing generator | 102cbe4589d6 |
+| Extra malformed inputs on initial implementation | working tree after afd8d107 | RED, floating repository ID and unexpected suite child accepted | e546faf33b0c |
+| Full supervisor guard module | 43b6b9a1 | GREEN, 177 passed with zero skips | 12fe7bc24b35 |
+| Generator run and independent arithmetic cross-check | 43b6b9a1 | PASS | 77c6b34972ce, 26f2b1002cf3 |
+
+Run `python -m pytest -q reports/tests/test_qualifying_campaign_guard.py`.
+The generator tests cover all 24 archive orders and 33 rejection cases.
+The replay traceback replaces the home directory with a tilde. No
+qualification credit. The supervisor still uses its original weights.
+The partition RED remains open pending consumer integration.
