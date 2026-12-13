@@ -1477,3 +1477,131 @@ def test_kind_binary_compared_by_the_sampler_is_always_a_resolved_path(tmp_path)
         assert GUARD.kind_observer.KIND_BINARY == Path(os.path.realpath(official))
     finally:
         GUARD.kind_observer.stop_sampler(thread)
+
+
+# REM-0073. Exercise the same archive boundary as the initial Actions import.
+def timing_xml(rows):
+    import xml.etree.ElementTree as ET
+
+    suite = ET.Element('testsuite', name='pytest', tests=str(len(rows)), time='2.0',
+                       errors='0', failures='0', skipped='0')
+    for name, seconds in rows:
+        ET.SubElement(suite, 'testcase', classname='tests.example', name=name, time=seconds)
+    return ET.tostring(suite)
+
+
+def measured_sources(tmp_path, defect=None):
+    import hashlib
+    import json
+    import zipfile
+    import xml.etree.ElementTree as ET
+
+    metadata, archives = [], []
+    for index, group in enumerate(('rccad-full', 'activation-full', 'validation-closure', 'conditional-0049'), 1):
+        issue = defect if index == 4 else None
+        rows = [('test_a[p]', '0.001'), ('test_a[q]', '0.003'), ('test_b', str(index))]
+        if issue == 'duplicate':
+            rows[1] = rows[0]
+        if issue == 'different':
+            rows[1] = ('test_other', '1')
+        if issue in ('NaN', 'Infinity', '-1', '1e9999', '', '0.0000000001'):
+            rows[0] = (rows[0][0], issue)
+        xml = ET.Element('testsuites')
+        parts = []
+        for n in range(1, 12):
+            values = rows if n == 1 else [(f'test_c[{n}]', '0')]
+            suite = ET.fromstring(timing_xml(values))
+            suite.set('name', f'pytest-part-{n}')
+            if issue == 'totals':
+                suite.set('tests', '12')
+            if issue in ('skipped', 'failure', 'error'):
+                ET.SubElement(suite[0], issue)
+            xml.append(suite)
+            parts.append(dict(shard_index=n, tests=len(values), duration_seconds=10.0, selected_sha256='e'*64))
+        result = dict(status='FAIL' if issue == 'failed' else 'PASS', mode='AGGREGATE',
+                      collected_sha256=('0' if issue == 'collection' else 'a')*64,
+                      partition_sha256=('0' if issue == 'partition' else 'b')*64,
+                      counts=dict(tests=13, skipped=0, failures=0, errors=0),
+                      union=dict(collected=13, executed=13, missing=[], unexpected=[], duplicated=[]),
+                      parts=parts, shard_count=11, longest_part_seconds=10.0)
+        if issue == 'union':
+            result['union']['missing'].append('missing')
+        if issue == 'duration':
+            parts[0]['duration_seconds'] = -1
+        if issue == 'boolean':
+            result['counts']['errors'] = False
+        path = tmp_path / f'{index}.zip'
+        with zipfile.ZipFile(path, 'w') as archive:
+            archive.writestr('suite/campaign_result.json', json.dumps(result))
+            if issue != 'missing-xml':
+                archive.writestr('suite/runtime_junit_post_approval.xml',
+                                 b'<' if issue == 'xml' else ET.tostring(xml))
+        archives.append(path)
+        if issue == 'group':
+            group = 'rccad-full'
+        run = dict(repository_id=1351356740, head_repository_id=1351356740,
+                   head_sha=('f' if issue == 'head' else 'a')*40, id=index+10)
+        entry = dict(id=index, name=f'ocor-{group}-'+'d'*40, workflow_run=run,
+                     digest='sha256:'+hashlib.sha256(path.read_bytes()).hexdigest())
+        if issue == 'hash':
+            entry['digest'] = 'sha256:'+'1'*64
+        if issue == 'provenance':
+            del entry['workflow_run']
+        if issue == 'repository':
+            run['head_repository_id'] = 1
+        meta = tmp_path / f'{index+10}.json'
+        meta.write_text('{"artifacts":[],"artifacts":[]}' if issue == 'json' else json.dumps({'artifacts':[entry]}))
+        metadata.append(meta)
+    return metadata, archives
+
+
+def test_campaign_weights_generator_permutation_and_median(tmp_path):
+    import generate_campaign_weights as weights
+    import itertools
+    import json
+    import hashlib
+
+    metadata, archives = measured_sources(tmp_path)
+    raw, deposits = weights.generate(metadata, archives)
+    for order in itertools.permutations(archives):
+        assert weights.generate(metadata[::-1], order) == (raw, deposits)
+    data = json.loads(raw)
+    assert data['unmeasured_seconds'] == 1.0 and data['head'] == 'a'*40
+    assert len(deposits) == len(data['groups']) == 4
+    for group in data['groups'].values():
+        projection = deposits[group['projection_sha256']]
+        assert hashlib.sha256(projection).hexdigest() == group['projection_sha256']
+        assert b'[p]' not in projection and b'[p]' not in raw
+        assert json.loads(projection)['functions']['tests.example::test_a']['sum_ns'] == 4000000
+    assert data['functions']['tests.example::test_a'] == dict(count=8, mean=0.002, maximum=0.003)
+    assert data['functions']['tests.example::test_b'] == dict(count=4, mean=2.5, maximum=4)
+    local = tmp_path / 'local.xml'
+    local.write_bytes(timing_xml([('test_a','0.001'), ('test_b','0.625'), ('test_new','2')]))
+    calibrated = json.loads(weights.generate(metadata, archives, local)[0])
+    assert calibrated['local']['scale'] == 3
+    assert calibrated['local']['junit_sha256'] == hashlib.sha256(local.read_bytes()).hexdigest()
+    added = calibrated['functions'].pop('tests.example::test_new')
+    assert added == dict(count=1, mean=6, maximum=6)
+    assert calibrated['functions'] == data['functions']
+
+
+@pytest.mark.parametrize('defect', (
+    'missing', 'missing-xml', 'xml', 'json', 'duplicate', 'different', 'NaN', 'Infinity',
+    '-1', '1e9999', '', '0.0000000001', 'totals', 'skipped', 'failure', 'error', 'failed',
+    'collection', 'partition', 'union', 'duration', 'boolean', 'group', 'head', 'hash',
+    'provenance', 'repository', 'no-overlap', 'zero-local', 'size',
+))
+def test_campaign_weights_generator_rejects_bad_source(tmp_path, defect, monkeypatch):
+    import generate_campaign_weights as weights
+
+    metadata, archives = measured_sources(tmp_path, defect)
+    local = None
+    if defect == 'missing':
+        archives.pop()
+    if defect == 'size':
+        monkeypatch.setattr(weights, 'MAX_DEPOSIT', 1)
+    if defect in ('no-overlap', 'zero-local'):
+        local = tmp_path / 'local.xml'
+        local.write_bytes(timing_xml([('test_new', '2')] if defect == 'no-overlap' else [('test_a','0')]))
+    with pytest.raises(ValueError):
+        weights.generate(metadata, archives, local)
