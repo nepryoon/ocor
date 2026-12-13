@@ -55,6 +55,12 @@ misura A1 e depositi B2. Rimisurare prima di ogni intervento.
 
 | Testa corrente alla base | File |
 | --- | --- |
+| `OCOR-DEV-0004-requalified-rem0072-f3bde98b8fe4` | `ocor-runtime/AGENTS.md`, `pyproject.toml` |
+| `OCOR-DEV-0005-requalified-evidence-inputs-a1-c3d0bd1f7deb` | `ocor-runtime/AGENTS.md` |
+| `OCOR-DEV-0031-requalified-rem0063-partition-alignment-b11b5ad919bc` | `ocor-runtime/AGENTS.md` |
+| `OCOR-DEV-0049-requalified-rem0071-786baeec93df` | `ocor-runtime/AGENTS.md`, `pyproject.toml` |
+| `OCOR-DEV-0050-requalified-evidence-inputs-a1-c3d0bd1f7deb` | `ocor-runtime/AGENTS.md` |
+| `OCOR-DEV-0082-requalified-evidence-inputs-a1-c3d0bd1f7deb` | `ocor-runtime/AGENTS.md` |
 
 Il confronto distinto di `discover_records` e `select_most_recent`
 copre 87 gruppi. Fra quelli esterni alle 75 teste, REM-0018, 0022, 0023,
