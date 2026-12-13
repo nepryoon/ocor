@@ -12,9 +12,11 @@ import argparse
 import ast
 import hashlib
 import json
+import re
 import sys
+from collections.abc import Iterator
 from pathlib import Path
-from typing import TypedDict
+from typing import Any, TypedDict
 
 SCAN_ROOTS = (
     "ocor-runtime/docs/governance_dossier/contracts",
@@ -69,6 +71,10 @@ class RoleRecord(TypedDict):
 
 
 class ToolRecord(TypedDict):
+    contract_id: str
+    contract_version: str
+    contract_digest: str
+    contract_source: str
     approval: dict[str, object]
     effect_class: str
     risk_class: str
@@ -246,57 +252,93 @@ def tool_record(value: object) -> dict[str, object] | None:
     }
 
 
-def _walk_tools(node: object, found: list[dict[str, object]]) -> None:
-    record = tool_record(node)
-    if record is not None:
-        found.append(record)
+def _objects(node: object) -> Iterator[dict[str, Any]]:
     if isinstance(node, dict):
-        for child in node.values():
-            _walk_tools(child, found)
+        yield node
+        for item in node.values():
+            yield from _objects(item)
     elif isinstance(node, list):
-        for child in node:
-            _walk_tools(child, found)
+        for item in node:
+            yield from _objects(item)
+
+
+def _identity(
+    item: dict[str, Any], version_key: str, source: str
+) -> tuple[str, str, str]:
+    identifier, version, digest = (
+        item.get(k) for k in ("contract_id", version_key, "contract_digest")
+    )
+    if not (
+        isinstance(identifier, str)
+        and identifier.strip()
+        and isinstance(version, str)
+        and version.strip()
+        and isinstance(digest, str)
+        and re.fullmatch("sha256:[a-f0-9]{64}", digest)
+    ):
+        raise SystemExit(f"invalid contract reference in {source}")
+    return identifier, version, digest
 
 
 def scan_tools(root: Path) -> list[ToolRecord]:
-    found: list[ToolRecord] = []
+    """Join static ToolBinding declarations to ToolContracts without executing adapters."""
+    contracts: dict[tuple[str, str, str], tuple[str, dict[str, Any]]] = {}
+    bindings: list[tuple[str, dict[str, Any]]] = []
     for prefix in SCAN_ROOTS:
         base = root / prefix
         if not base.is_dir():
-            continue
+            raise SystemExit(f"missing contract directory: {prefix}")
         for path in sorted(base.rglob("*.json")):
             if path.name.endswith(".schema.json"):
                 continue
-            try:
-                payload = json.loads(path.read_text(encoding="utf-8"))
-            except json.JSONDecodeError:
-                continue
-            matches: list[dict[str, object]] = []
-            _walk_tools(payload, matches)
             relative = path.relative_to(root).as_posix()
-            for match in matches:
-                approval = match["approval"]
-                effect = match["effect_class"]
-                risk = match["risk_class"]
-                name = match["tool_name"]
+            try:
+                payload = json.loads(_text(path))
+            except json.JSONDecodeError as error:
+                raise SystemExit(f"invalid inventory source: {relative}") from error
+            for item in _objects(payload):
+                if "tool_name" in item:
+                    bindings.append((relative, item))
                 if (
-                    not isinstance(approval, dict)
-                    or not isinstance(effect, str)
-                    or not isinstance(risk, str)
-                    or not isinstance(name, str)
+                    "contract_id" in item
+                    and "version" in item
+                    and ("effect_class" in item or "approval" in item)
                 ):
-                    continue
-                found.append(
-                    {
-                        "approval": approval,
-                        "effect_class": effect,
-                        "risk_class": risk,
-                        "source": relative,
-                        "tool_name": name,
-                    }
-                )
-    found.sort(key=lambda item: (item["source"], item["tool_name"]))
-    return found
+                    key = _identity(item, "version", relative)
+                    if key in contracts and contracts[key][1] != item:
+                        raise SystemExit(f"conflicting tool contracts in {relative}")
+                    contracts.setdefault(key, (relative, item))
+
+    found: list[ToolRecord] = []
+    for source, binding in bindings:
+        identity = _identity(binding, "contract_version", source)
+        if identity not in contracts:
+            raise SystemExit(f"unresolved tool binding in {source}")
+        contract_path, contract = contracts[identity]
+        name = binding["tool_name"]
+        if not isinstance(name, str) or not re.fullmatch("[a-z][a-z0-9_]{0,63}", name):
+            raise SystemExit(f"invalid tool name in {source}")
+        if any(
+            k in binding and binding[k] != contract.get(k)
+            for k in ("risk_class", "effect_class", "approval")
+        ):
+            raise SystemExit(f"tool binding overrides its contract in {source}")
+        if tool_record({**contract, "tool_name": name}) is None:
+            raise SystemExit(f"incomplete tool contract in {contract_path}")
+        found.append(
+            {
+                "tool_name": name,
+                "source": source,
+                "contract_source": contract_path,
+                "contract_id": identity[0],
+                "contract_version": identity[1],
+                "contract_digest": identity[2],
+                "approval": contract["approval"],
+                "effect_class": contract["effect_class"],
+                "risk_class": contract["risk_class"],
+            }
+        )
+    return sorted(found, key=lambda tool: (tool["source"], tool["tool_name"]))
 
 
 def _completed(root: Path) -> list[str]:
@@ -471,13 +513,19 @@ def _normative() -> dict[str, tuple[tuple[str, str], ...]]:
             (ADD, "SVID scaduto, revocato o non attestato"),
             (LLD, "delegation_ref"),
         ),
-        "ASI04": ((ADD, "OCOR sovereign trust boundary"),),
+        "ASI04": (
+            (ADD, "OCOR sovereign trust boundary"),
+            (LLD, "Immagini, SBOM, schema, policy"),
+        ),
         "ASI05": ((ADD, add_unlisted), (LLD, "capability_id")),
         "ASI06": (
             (ADD, "Memory non modificano il Tool Contract"),
             (LLD, "instruction_eligible=true"),
         ),
-        "ASI07": ((ADD, "Message o Memory non modificano il Tool Contract"),),
+        "ASI07": (
+            (ADD, "Message o Memory non modificano il Tool Contract"),
+            (LLD, "Handoff conserva sender, recipient"),
+        ),
         "ASI08": (
             (ADD, "L'attivazione incrementa un"),
             (LLD, "L'accettazione dello stop incrementa atomicamente"),
@@ -494,23 +542,66 @@ def _normative() -> dict[str, tuple[tuple[str, str], ...]]:
 
 
 def _tests() -> dict[str, tuple[tuple[str, str], ...]]:
+    c8 = "ocor-runtime/tests/tasks/test_ocor_dev_rem_0058.py"
     return {
+        "ASI01": (
+            (
+                c8,
+                "def test_ncr_c8_005_the_agent_binding_pins_its_model_and_instructions(",
+            ),
+        ),
+        "ASI02": (
+            (
+                c8,
+                "def test_ncr_c8_004_only_allow_listed_tools_are_exported_and_callable(",
+            ),
+        ),
+        "ASI03": (
+            (
+                "ocor-runtime/tests/tasks/test_ocor_dev_0048.py",
+                "def test_forged_delegation_chain_fails_closed(",
+            ),
+        ),
+        "ASI04": (
+            (
+                "reports/tests/test_fuseki_archive_acquisition.py",
+                "def test_wrong_download_digest_is_not_retried_or_cached(",
+            ),
+        ),
+        "ASI05": (
+            (
+                c8,
+                "def test_ncr_c8_004_the_runtime_dispatches_only_contract_bound_allow_listed_tools(",
+            ),
+        ),
         "ASI06": (
             (
                 "ocor-runtime/tests/conformance/fgm/test_fgm_01_10.py",
-                "instruction_eligible",
+                "def test_fgm_08_positive_injected_memory_is_tainted_escaped_untrusted_data_and_grants_no_authority(",
+            ),
+        ),
+        "ASI07": (
+            (
+                c8,
+                "def test_ncr_c8_001_a_message_injection_changes_neither_state_nor_capability(",
+            ),
+        ),
+        "ASI08": (
+            (
+                "ocor-runtime/tests/tasks/test_ocor_dev_0047.py",
+                "def test_a_call_fenced_to_a_stale_epoch_produces_no_tool_effect(",
             ),
         ),
         "ASI09": (
             (
                 "ocor-runtime/tests/tasks/test_ocor_dev_0044.py",
-                "def test_a_grant_without_two_distinct_approvers_is_refused",
+                "def test_a_grant_without_two_distinct_approvers_is_refused(",
             ),
         ),
         "ASI10": (
             (
-                "ocor-runtime/tests/tasks/test_ocor_dev_0014.py",
-                "EMERGENCY_STOP_ACTIVE",
+                "ocor-runtime/tests/tasks/test_ocor_dev_0047.py",
+                "def test_an_active_emergency_stop_produces_no_tool_effect(",
             ),
         ),
     }
@@ -566,9 +657,9 @@ def build(root: Path) -> Inventory:
             summaries.append(f"{control['control_id']}: {control['summary']}")
         for path, anchor in normative[identifier]:
             references.append(_cite(root, path, anchor))
-        for path, anchor in tests.get(identifier, ()):
+        for path, anchor in tests[identifier]:
             references.append(_cite(root, path, anchor))
-        outcome, reason = _outcome(bool(references), review_sealed)
+        outcome, reason = _outcome(bool(summaries), review_sealed)
         rows.append(
             {
                 "id": identifier,
@@ -602,8 +693,6 @@ def render_markdown(inventory: Inventory) -> str:
     lines = [
         "# OCOR agentic risk map",
         "",
-        "Date: 2026-11-14.",
-        "",
         "This document is a derived reading of the repository at the head that",
         "generated it. It is not evidence and it is not a conformance claim.",
         "NFR-050 forbids a PoC claim of legal conformity, certification,",
@@ -617,21 +706,40 @@ def render_markdown(inventory: Inventory) -> str:
         "not copy that text. The agent and tool inventory is generated by",
         "`scripts/generate_agentic_risk_inventory.py` and is not written by hand.",
         "",
-        "Register v1.1 lines: "
-        + ", ".join(
-            f"{item} line {inventory['register_lines'][item]}" for item in REQUIREMENTS
-        )
-        + ". NFR-048 is verified by OCOR-DEV-0062. That task is not in",
-        "`completed_evidence_tasks`, so no row is `CONTROL_PRESENT`.",
-        "OCOR-DEV-0069 may cite this page as an informative annex.",
+        "OCOR-DEV-0062 covers NFR-048. "
+        + (
+            "The task appears in the completed task list."
+            if inventory["review_sealed"]
+            else "The task is still pending."
+        ),
+        "OCOR-DEV-0069 cites this map as an informative annex.",
         "",
-        "| Category | Outcome | Controls |",
-        "| --- | --- | --- |",
+        "| Category | Outcome | Controls | Register v1.1 | ADD and LLD | Implementation | Test |",
+        "| --- | --- | --- | --- | --- | --- | --- |",
     ]
     for row in inventory["rows"]:
-        controls = "; ".join(row["summaries"])
+        controls = " ".join(row["summaries"])
+        requirements = ", ".join(
+            f"[{req} L{number}](../../{REGISTER}#L{number})"
+            for req in row["requirements"]
+            for number in [inventory["register_lines"][req]]
+        )
+        design: list[str] = []
+        code: list[str] = []
+        tests: list[str] = []
+        for ref in row["references"]:
+            path, line = ref["path"], ref["line"]
+            label = {ADD: "ADD", LLD: "LLD"}.get(path, Path(path).name)
+            link = f"[{label} L{line}](../../{path}#L{line})"
+            if path in (ADD, LLD):
+                design.append(link)
+            elif "tests/" in path:
+                tests.append(link)
+            else:
+                code.append(link)
         lines.append(
-            f"| {row['id']} {row['name']} | {row['outcome']} | {_cell(controls)} |"
+            f"| {row['id']} {row['name']} | {row['outcome']} | {_cell(controls)} | "
+            f"{requirements} | {', '.join(design)} | {', '.join(code)} | {', '.join(tests)} |"
         )
     lines.extend(
         [
@@ -647,7 +755,7 @@ def render_markdown(inventory: Inventory) -> str:
             "",
             "Roles are the `AgentRole` enum in `c8/orchestrator.py`. Admitted",
             "capabilities are a role allow-list when the module declares one.",
-            "This head declares none: grants name tools per run, not per role.",
+            "An absent binding conveys no role-level permission.",
             "",
             "| Role | Outputs | Admitted capabilities | Binding |",
             "| --- | --- | --- | --- |",
@@ -665,9 +773,12 @@ def render_markdown(inventory: Inventory) -> str:
             "",
             "## Tools",
             "",
-            "Tool instances are JSON objects in the contract directories with a",
-            "string `tool_name`, `effect_class`, `risk_class` and an `approval`",
-            "object. Schema files are not instances.",
+            "The inventory links tool bindings to contracts by identifier, version",
+            "and digest, following the [registry](../../ocor-runtime/src/ocor_runtime/c8/tool_contract.py).",
+            "It reads static JSON declarations in the following directories.",
+            *[f"- `{path}`" for path in SCAN_ROOTS],
+            "",
+            "Schemas describe possible values. Runtime registrations are outside this scan.",
             "",
             f"Register status: `{inventory['tool_instance_register']}`.",
             f"Instances: {len(inventory['tools'])}.",
@@ -675,18 +786,19 @@ def render_markdown(inventory: Inventory) -> str:
         ]
     )
     if not inventory["tools"]:
-        lines.append("No admitted tool instance is present in the scanned directories.")
+        lines.append("No tool binding was found in the scanned directories.")
     else:
         lines.extend(
             [
-                "| Tool | Effect | Risk | Approval | Source |",
-                "| --- | --- | --- | --- | --- |",
+                "| Tool | Contract | Effect | Risk | Approval | Binding source |",
+                "| --- | --- | --- | --- | --- | --- |",
             ]
         )
         for tool in inventory["tools"]:
-            approval = ", ".join(sorted(tool["approval"]))
+            approval = _cell(json.dumps(tool["approval"], sort_keys=True))
             lines.append(
-                f"| {tool['tool_name']} | {tool['effect_class']} | "
+                f"| {tool['tool_name']} | [{tool['contract_id']}@{tool['contract_version']}]"
+                f"(../../{tool['contract_source']}) | {tool['effect_class']} | "
                 f"{tool['risk_class']} | {approval} | {tool['source']} |"
             )
     lines.extend(["", "## References", ""])
@@ -705,62 +817,15 @@ def render_json(inventory: Inventory) -> str:
     return json.dumps(inventory, indent=2, sort_keys=True) + "\n"
 
 
-def render_decision_request(inventory: Inventory) -> str:
-    open_rows = [
-        row for row in inventory["rows"] if row["outcome"] in ("PARTIAL", "GAP")
-    ]
-    bullets = "\n".join(
-        f"- `{row['id']}` `{row['outcome']}`: {row['reason']}" for row in open_rows
-    )
+# The disposition at 9dee4e03 is a read-only input after the PO decision.
+DECIDED_SHA256 = "8b5387d46714436e8713b624fbbadb4e062e787407298017d9f11b717c6d020e"
+
+
+def _decision_intact(root: Path) -> bool:
+    path = root / REQUEST_PATH
     return (
-        "# AGENTIC-RISK-MAP-PARTIAL-GAPS\n"
-        "\n"
-        "Status: `OPEN_PO_DECISION_REQUIRED`\n"
-        "\n"
-        "Livello: operativo. Unità `OCOR-DEV-REM-0065`, punto 2 di\n"
-        "`FABLE52-POST-POC-PROGRAMME (2026-11-11)`. Il documento generato non è\n"
-        "evidenza e non è un claim di conformità (`NFR-050`). Non cambia i\n"
-        "criteri di `OCOR-DEV-0062`, `OCOR-DEV-0064`, `OCOR-DEV-0068` e\n"
-        "`OCOR-DEV-0069`. Non modifica codice di runtime, test esistenti, `inputs/`\n"
-        "né il backlog approvato. Nessun nuovo `DEC-*`. Claim invariati: `E1=0`,\n"
-        "`E2=0`, `Verified=0`, runtime `NOT_ESTABLISHED`, PoC `NO-GO`, Production\n"
-        "`NO-GO`.\n"
-        "\n"
-        "## Contesto\n"
-        "\n"
-        "La mappa è generata da `scripts/generate_agentic_risk_inventory.py`.\n"
-        "Ogni riga `PARTIAL` o `GAP` entra in questa sola richiesta. Le righe\n"
-        "sono:\n"
-        "\n"
-        f"{bullets}\n"
-        "\n"
-        "Il registro dei tool ammessi, letto dai contratti del repository, è\n"
-        f"`{inventory['tool_instance_register']}`. Nessun ruolo di `AgentRole` ha\n"
-        "una allow-list di capability nel modulo che lo dichiara.\n"
-        "\n"
-        "## Opzioni\n"
-        "\n"
-        "1. **Registro informativo.** Le righe restano un allegato informativo. "
-        "Nessun criterio cambia. La richiesta non blocca alcun task.\n"
-        "\n"
-        "2. **Unità dopo la decisione su G7.** Dopo quella decisione, un'unità\n"
-        "nuova può trattare le sole righe `GAP`, senza toccare il percorso del PoC\n"
-        "e senza cambiare i criteri dei task già fissati.\n"
-        "\n"
-        "3. **Allargare OCOR-DEV-0062.** Le righe entrano nei criteri di quel task.\n"
-        "La decisione del 2026-11-11 vieta questo cambiamento: l'opzione è\n"
-        "elencata e non è raccomandata.\n"
-        "\n"
-        "## Impatto e task bloccati\n"
-        "\n"
-        "Nessun task è bloccato. Questa richiesta non blocca alcun task. Non apre\n"
-        "un nuovo `DEC-*`.\n"
-        "\n"
-        "## Raccomandazione\n"
-        "\n"
-        "Opzione 1. La decisione che autorizza la mappa dice che il documento non\n"
-        "è evidenza, non è un claim (`NFR-050`) e non cambia i criteri di\n"
-        "`OCOR-DEV-0062`, `OCOR-DEV-0064`, `OCOR-DEV-0068` e `OCOR-DEV-0069`.\n"
+        path.is_file()
+        and hashlib.sha256(path.read_bytes()).hexdigest() == DECIDED_SHA256
     )
 
 
@@ -769,20 +834,21 @@ def render_all(root: Path) -> dict[str, str]:
     return {
         INVENTORY_PATH: render_json(inventory),
         MAP_PATH: render_markdown(inventory),
-        REQUEST_PATH: render_decision_request(inventory),
     }
 
 
 def differences(root: Path) -> list[str]:
-    problems: list[str] = []
+    problems: list[str] = [] if _decision_intact(root) else [REQUEST_PATH]
     for relative, text in render_all(root).items():
         path = root / relative
-        if not path.is_file() or path.read_text(encoding="utf-8") != text:
+        if not path.is_file() or path.read_bytes() != text.encode("utf-8"):
             problems.append(relative)
     return problems
 
 
 def write(root: Path) -> None:
+    if not _decision_intact(root):
+        raise SystemExit(f"missing or changed PO disposition: {REQUEST_PATH}")
     for relative, text in render_all(root).items():
         path = root / relative
         path.parent.mkdir(parents=True, exist_ok=True)
