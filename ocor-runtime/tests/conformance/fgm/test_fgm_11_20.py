@@ -1073,6 +1073,89 @@ def test_fgm_16_negative_probes_of_unauthorized_memory_are_indistinguishable_fro
     assert audit.actions()[-2:] == ["memoryMonitor.denied", "memoryMonitor.denied"]
 
 
+@pytest.mark.parametrize("compartments", [("charlie",), ("alpha", "charlie")], ids=["disjoint", "partial-overlap"])
+def test_compartment_isolation_of_exact_reads_and_replay(
+    campaign: Campaign, compartments: tuple[str, ...],
+) -> None:
+    """NFR-006: a foreign version must look absent, including in metadata and replay."""
+
+    class PairedPolicy(t57.ContextPolicy):
+        # The default fixture issues an independent UUID on each call. Pair
+        # decision IDs by input and call order so we can compare even audit_ref.
+        def authorize_context(
+            self, item: t57.GovernedMemoryItem, text: str, ctx: GovernedContext, target_model_ref: str,
+        ) -> t57.ContextPolicyDecision:
+            decision = super().authorize_context(item, text, ctx, target_model_ref)
+            ref = canonical_digest([item.digest(), text, ctx.digest(), target_model_ref, len(self.calls)])
+            return dataclasses.replace(decision, decision_ref=ref)
+
+    clean, noisy = campaign.world(), campaign.world()
+    binding = t52.binding()
+    query = "harbour patrol schedule"
+    originals = []
+    for world in (clean, noisy):
+        assert_backends_real(campaign, world)
+        visible = world.admit("local", query + " local")
+        assembly = t57.assembler(world, campaign.receipts(world), PairedPolicy()).assemble(
+            t57.assembly_request(world, text=query, operation="isolation-before"), binding=binding,
+        )
+        assert assembly.selected_item_version_refs == (visible.item.version_ref,)
+        originals.append(assembly)
+    assert originals[0].to_mapping() == originals[1].to_mapping()
+
+    # Only one world changes. Confirm that the extra version really is readable
+    # in its own compartment, even when the caller shares one of its labels.
+    foreign = t52.context(compartments=compartments)
+    extra = noisy.admit("foreign", query + " restricted", ctx=foreign)
+    control = campaign.fresh(noisy)
+    control.policy = read_fixture.ReadGrantPolicy()
+    cleared = t52.context(compartments=compartments, principal="agent-principal-2")
+    allowed = read_fixture._reader(control).get_item_version("foreign", 1, binding=t52.binding(cleared))
+    assert allowed.to_mapping() == extra.item.to_mapping()
+    assert allowed.item.provenance_refs and allowed.item.compartments == compartments
+
+    observations = []
+    for world, original in zip((clean, noisy), originals, strict=True):
+        client = campaign.fresh(world)
+        client.policy = read_fixture.ReadGrantPolicy()
+        reader = read_fixture._reader(client)
+        local = reader.get_item_version("local", 1, binding=binding)
+        assert local.item.version_ref == original.selected_item_version_refs[0]
+        assert local.item.provenance_refs and local.item.compartments == ("alpha",)
+        # A guessed future version must not disclose that a foreign head exists.
+        refusals = []
+        for version in (1, 2):
+            with pytest.raises(MemoryRetrievalError) as caught:
+                reader.get_item_version("foreign", version, binding=binding)
+            error = caught.value
+            assert (error.reason_code, error.detail_code) == ("MEMORY_NOT_FOUND", "ITEM_NOT_VISIBLE")
+            problem = error.to_problem()
+            assert problem["status"] == 404 and problem["correlation_id"] == CALLER.correlation_id
+            denial = client.audit.events[-1]
+            assert denial["action"] == "getMemoryItemVersion.denied"
+            assert denial["governed_context_digest"] == CALLER.digest()
+            refusals.append((problem, str(error), dict(denial)))
+        assert refusals[0] == refusals[1]
+
+        assembler = t57.assembler(client, campaign.receipts(client), PairedPolicy())
+        current = assembler.assemble(
+            t57.assembly_request(client, text=query, operation="isolation-after"), binding=binding,
+        )
+        replay = assembler.replay(
+            original.audit_ref, t57.assembly_request(client, text=query, operation="isolation-replay"), binding=binding,
+        )
+        for result in (current, replay):
+            assert result.selected_item_version_refs == original.selected_item_version_refs
+            assert result.context == original.context and result.context_digest == original.context_digest
+            assert result.governed_context_digest == CALLER.digest()
+        assert replay.receipt["replayed_audit_ref"] == original.audit_ref
+        observations.append((
+            local.to_mapping(), local.audit_ref, refusals,
+            current.to_mapping(), current.receipt, replay.to_mapping(), replay.receipt,
+        ))
+    assert observations[0] == observations[1]
+
+
 @pytest.mark.parametrize("change", ["withdraw-domain", "raise-marking"])
 def test_cross_domain_memory_visibility_after_access_change(campaign: Campaign, change: str) -> None:
     """FR-006: current authority governs hits, explanations, exact reads and agent context."""
