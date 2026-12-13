@@ -325,3 +325,34 @@ The WIP still has two expected input mismatches on the budget test
 (`python scripts/validate_evidence_input_drift.py`). Recheck pins after
 alignment, then requalify 0004 and 0049 before presenting a candidate.
 No existing seal, qualification result, gate or claim changes here.
+
+## Regression checkpoint, iteration 4 of estimate 4, repair cycle 0
+
+Codex (OpenAI, PO designation gpt-6.3-astra) aligned the branch to
+`f4dff08141b9d3402b3cf9c86b90f8b9091c868b`. Only the three state files
+changed in merge `7fec7cea216289447efd22e638f9a90691cd1da8`. Repeating
+both inventories at the merge found the same two affected current heads
+among 75, with 87 tasks in the historical inventory.
+
+The backlog regression of 0004 recorded 10/10 cases with exact JUnit
+membership and 128 tracked inputs. The measured record, log and trace are
+`reports/evidence/G0/OCOR-DEV-0004.requalified-rem0073.{json,log,trace}`.
+Removing the first two new entries (375 bytes before the original first
+object) restores the original G0 manifest byte for byte. This candidate
+supersedes the previous regression only. It grants no requirement credit.
+
+The separate 0049 regression reached the 2,700 s deadline in the last
+tied-epoch case. The supervisor stopped the suite and returned failure.
+The interrupted JUnit contained 389 named results and one unnamed element.
+No partial results count. The first 386 cases took 1,508.894 s in total.
+Helm took 898.554 s including the wait for the next scheduled backup.
+The elapsed time reported by pytest includes interruption and cleanup.
+The reset after teardown found no owned containers, networks or volumes.
+The diagnostic log replaces the home path with a tilde. Both deposits
+are under `artefacts/`.
+
+- `a80863226cee47c956e551807292800755a840a08715098b1d5ca3ad85095f77.json`
+- `3dc094485791e2d826eee56a2bbc3cc2e0d1d354c81ff5cfc394d4fe2f23572f.log`
+
+0049 remains NOT_COMPLETED. No 0049 record or G4 manifest change was
+made. The full local gate, preventive review and campaign remain pending.
