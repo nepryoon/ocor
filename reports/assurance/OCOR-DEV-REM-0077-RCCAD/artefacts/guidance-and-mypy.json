@@ -1,0 +1,201 @@
+{
+  "authority": "FABLE52-PLAN-STATE-DOC-REFRESH (2026-12-10) A1 (mypy), B1",
+  "base_sha": "018c04106c8b0094253072518ef7d9ed6a0d1126",
+  "diagnosis": "The first structure test began at prompts/ and missed the three preceding additions. Corrected the boundary to follow the last preserved input line. Replayed all four failures with the corrected test on the old bytes.",
+  "diagnostic_only": true,
+  "estimate_iterations": 7,
+  "implementers": [
+    {
+      "agent": "Codex",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "model": "gpt-6.3-astra",
+      "model_basis": "ASTRA-63",
+      "provider": "OpenAI",
+      "role": "reserve implementer"
+    }
+  ],
+  "inputs_at_green": {
+    "AGENTS.md": "91ba468b23714c2a0cc743f5595cc072db55e514fc3136256afdabd3b6026689",
+    "ocor-runtime/AGENTS.md": "ae9c4a6e18a8cc67e69f94b609ce5060095cd8b454d019160d47c68a6dbf6a34",
+    "pyproject.toml": "49c42da4036f1d4ca6103097fee4cf61cd240165c3386eacf313725fe3407781",
+    "reports/tests/test_ocor_dev_rem_0077.py": "482d085952dedc7bd4af3aa9266503ac7828d0f546f3490b3f07ef1a2d246274",
+    "scripts/build_ocor_development_plan.py": "a350e8bc6739c02c2e424a340389cbe95d44bf599a04b9c4d2ec614bfb96a045"
+  },
+  "iteration": 5,
+  "mypy": {
+    "command": "python -m mypy --no-incremental -v",
+    "commit": "cdc7da1b0065d103bf8304f01f7b6cbe4da97e1a",
+    "exit_code": 0,
+    "generator_parsed": true,
+    "stdout": "Success: no issues found in 161 source files"
+  },
+  "qualifies_requirements": false,
+  "raw_output_redactions": [],
+  "repair_cycle": 0,
+  "requalification": {
+    "current_pins": {
+      "AGENTS.md": [],
+      "ocor-runtime/AGENTS.md": [
+        "OCOR-DEV-0004",
+        "OCOR-DEV-0005",
+        "OCOR-DEV-0031",
+        "OCOR-DEV-0049",
+        "OCOR-DEV-0050",
+        "OCOR-DEV-0082"
+      ],
+      "pyproject.toml": [
+        "OCOR-DEV-0004",
+        "OCOR-DEV-0049"
+      ]
+    },
+    "drift_at_green": {
+      "checked_inputs": 980,
+      "checked_tasks": 75,
+      "drifted_inputs": 8,
+      "drifted_tasks": [
+        "OCOR-DEV-0004",
+        "OCOR-DEV-0005",
+        "OCOR-DEV-0031",
+        "OCOR-DEV-0049",
+        "OCOR-DEV-0050",
+        "OCOR-DEV-0082"
+      ],
+      "findings": [
+        {
+          "head_sha256": "ae9c4a6e18a8cc67e69f94b609ce5060095cd8b454d019160d47c68a6dbf6a34",
+          "path": "ocor-runtime/AGENTS.md",
+          "reason": "input hash mismatch",
+          "recorded_sha256": "3f411f35ae14abd3d6b8307ec5f3f7c98e974d568edf0512657324a64f16333e",
+          "task_id": "OCOR-DEV-0004"
+        },
+        {
+          "head_sha256": "49c42da4036f1d4ca6103097fee4cf61cd240165c3386eacf313725fe3407781",
+          "path": "pyproject.toml",
+          "reason": "input hash mismatch",
+          "recorded_sha256": "e296464d9abf13ee203f716965422263f584f1901f6cca5bd0472c9b0edc0c9b",
+          "task_id": "OCOR-DEV-0004"
+        },
+        {
+          "head_sha256": "ae9c4a6e18a8cc67e69f94b609ce5060095cd8b454d019160d47c68a6dbf6a34",
+          "path": "ocor-runtime/AGENTS.md",
+          "reason": "input hash mismatch",
+          "recorded_sha256": "3f411f35ae14abd3d6b8307ec5f3f7c98e974d568edf0512657324a64f16333e",
+          "task_id": "OCOR-DEV-0005"
+        },
+        {
+          "head_sha256": "ae9c4a6e18a8cc67e69f94b609ce5060095cd8b454d019160d47c68a6dbf6a34",
+          "path": "ocor-runtime/AGENTS.md",
+          "reason": "input hash mismatch",
+          "recorded_sha256": "3f411f35ae14abd3d6b8307ec5f3f7c98e974d568edf0512657324a64f16333e",
+          "task_id": "OCOR-DEV-0031"
+        },
+        {
+          "head_sha256": "ae9c4a6e18a8cc67e69f94b609ce5060095cd8b454d019160d47c68a6dbf6a34",
+          "path": "ocor-runtime/AGENTS.md",
+          "reason": "input hash mismatch",
+          "recorded_sha256": "3f411f35ae14abd3d6b8307ec5f3f7c98e974d568edf0512657324a64f16333e",
+          "task_id": "OCOR-DEV-0049"
+        },
+        {
+          "head_sha256": "49c42da4036f1d4ca6103097fee4cf61cd240165c3386eacf313725fe3407781",
+          "path": "pyproject.toml",
+          "reason": "input hash mismatch",
+          "recorded_sha256": "e296464d9abf13ee203f716965422263f584f1901f6cca5bd0472c9b0edc0c9b",
+          "task_id": "OCOR-DEV-0049"
+        },
+        {
+          "head_sha256": "ae9c4a6e18a8cc67e69f94b609ce5060095cd8b454d019160d47c68a6dbf6a34",
+          "path": "ocor-runtime/AGENTS.md",
+          "reason": "input hash mismatch",
+          "recorded_sha256": "3f411f35ae14abd3d6b8307ec5f3f7c98e974d568edf0512657324a64f16333e",
+          "task_id": "OCOR-DEV-0050"
+        },
+        {
+          "head_sha256": "ae9c4a6e18a8cc67e69f94b609ce5060095cd8b454d019160d47c68a6dbf6a34",
+          "path": "ocor-runtime/AGENTS.md",
+          "reason": "input hash mismatch",
+          "recorded_sha256": "3f411f35ae14abd3d6b8307ec5f3f7c98e974d568edf0512657324a64f16333e",
+          "task_id": "OCOR-DEV-0082"
+        }
+      ],
+      "status": "FAIL"
+    },
+    "reason": "Measure on the final tree after matrix and runner dispositions. Requalify once per affected current head. No sealed file changed.",
+    "status": "PENDING"
+  },
+  "runs": [
+    {
+      "command": "python -m pytest -q --tb=short reports/tests/test_ocor_dev_rem_0077.py",
+      "commit": "dee4c23a46aedf1f23c2399b54bec265122eea42",
+      "exit_code": 1,
+      "failed": 3,
+      "passed": 27,
+      "phase": "RED",
+      "raw_output_sha256": "e64d9c524cb915242afce8a40471e80fd4b049dab2fd9718bb158b030594e880",
+      "skipped": 0,
+      "stdout_stderr": "...........................FFF                                           [100%]\n=================================== FAILURES ===================================\n______________ test_root_guidance_uses_the_two_approved_b1_blocks ______________\nreports/tests/test_ocor_dev_rem_0077.py:233: in test_root_guidance_uses_the_two_approved_b1_blocks\n    assert hashlib.sha256(introduction).hexdigest() == \"83c0c03bdb4b72c53542eb2a0e8a1fb1614917f1c054bd1bf3f3579f4fee47c5\"\nE   AssertionError: assert '8dac78ba5e5a...ef532ec06ebf1' == '83c0c03bdb4b...3579f4fee47c5'\nE     \nE     - 83c0c03bdb4b72c53542eb2a0e8a1fb1614917f1c054bd1bf3f3579f4fee47c5\nE     + 8dac78ba5e5a2211af706ca679201152152931b9aab6f564134ef532ec06ebf1\n__________________ test_runtime_guidance_matches_the_po_text ___________________\nreports/tests/test_ocor_dev_rem_0077.py:239: in test_runtime_guidance_matches_the_po_text\n    assert hashlib.sha256(text).hexdigest() == \"ae9c4a6e18a8cc67e69f94b609ce5060095cd8b454d019160d47c68a6dbf6a34\"\nE   AssertionError: assert '3f411f35ae14...324a64f16333e' == 'ae9c4a6e18a8...7c68a6dbf6a34'\nE     \nE     - ae9c4a6e18a8cc67e69f94b609ce5060095cd8b454d019160d47c68a6dbf6a34\nE     + 3f411f35ae14abd3d6b8307ec5f3f7c98e974d568edf0512657324a64f16333e\n________________ test_strict_mypy_discovers_the_plan_generator _________________\nreports/tests/test_ocor_dev_rem_0077.py:249: in test_strict_mypy_discovers_the_plan_generator\n    assert not re.search(pattern, generator)\nE   AssertionError: assert not <re.Match object; span=(0, 38), match='scripts/build_ocor_development_plan.py'>\nE    +  where <re.Match object; span=(0, 38), match='scripts/build_ocor_development_plan.py'> = <function search at 0x75e68490fd80>('^scripts/build_ocor_development_plan\\\\.py$', 'scripts/build_ocor_development_plan.py')\nE    +    where <function search at 0x75e68490fd80> = re.search\n=========================== short test summary info ============================\nFAILED reports/tests/test_ocor_dev_rem_0077.py::test_root_guidance_uses_the_two_approved_b1_blocks\nFAILED reports/tests/test_ocor_dev_rem_0077.py::test_runtime_guidance_matches_the_po_text\nFAILED reports/tests/test_ocor_dev_rem_0077.py::test_strict_mypy_discovers_the_plan_generator\n3 failed, 27 passed in 0.31s\n"
+    },
+    {
+      "command": "python -m pytest -q --tb=short reports/tests/test_ocor_dev_rem_0077.py",
+      "commit": "e8f0f2957b483872c86d09667b9d84687080cf21",
+      "exit_code": 1,
+      "failed": 4,
+      "passed": 27,
+      "phase": "RED",
+      "raw_output_sha256": "6b47314ec52b367191773422bf0994eb987950799e5492a0465db31c517b0ad1",
+      "skipped": 0,
+      "stdout_stderr": "...........................FFFF                                          [100%]\n=================================== FAILURES ===================================\n_____________ test_root_guidance_uses_the_approved_b1_introduction _____________\nreports/tests/test_ocor_dev_rem_0077.py:231: in test_root_guidance_uses_the_approved_b1_introduction\n    assert hashlib.sha256(introduction).hexdigest() == \"83c0c03bdb4b72c53542eb2a0e8a1fb1614917f1c054bd1bf3f3579f4fee47c5\"\nE   AssertionError: assert '8dac78ba5e5a...ef532ec06ebf1' == '83c0c03bdb4b...3579f4fee47c5'\nE     \nE     - 83c0c03bdb4b72c53542eb2a0e8a1fb1614917f1c054bd1bf3f3579f4fee47c5\nE     + 8dac78ba5e5a2211af706ca679201152152931b9aab6f564134ef532ec06ebf1\n________________ test_root_structure_uses_the_approved_b1_paths ________________\nreports/tests/test_ocor_dev_rem_0077.py:238: in test_root_structure_uses_the_approved_b1_paths\n    assert hashlib.sha256(tools).hexdigest() == \"fa3c7e5be2ff59297399998a754e51609633a7d17ece6d8454aa6123166c6304\"\nE   AssertionError: assert '02976ddcbc69...3045f8e4940e0' == 'fa3c7e5be2ff...a6123166c6304'\nE     \nE     - fa3c7e5be2ff59297399998a754e51609633a7d17ece6d8454aa6123166c6304\nE     + 02976ddcbc69a0423a0ca8ded38d26f5fcd88645a9607df690a3045f8e4940e0\n__________________ test_runtime_guidance_matches_the_po_text ___________________\nreports/tests/test_ocor_dev_rem_0077.py:243: in test_runtime_guidance_matches_the_po_text\n    assert hashlib.sha256(text).hexdigest() == \"ae9c4a6e18a8cc67e69f94b609ce5060095cd8b454d019160d47c68a6dbf6a34\"\nE   AssertionError: assert '3f411f35ae14...324a64f16333e' == 'ae9c4a6e18a8...7c68a6dbf6a34'\nE     \nE     - ae9c4a6e18a8cc67e69f94b609ce5060095cd8b454d019160d47c68a6dbf6a34\nE     + 3f411f35ae14abd3d6b8307ec5f3f7c98e974d568edf0512657324a64f16333e\n________________ test_strict_mypy_discovers_the_plan_generator _________________\nreports/tests/test_ocor_dev_rem_0077.py:253: in test_strict_mypy_discovers_the_plan_generator\n    assert not re.search(pattern, generator)\nE   AssertionError: assert not <re.Match object; span=(0, 38), match='scripts/build_ocor_development_plan.py'>\nE    +  where <re.Match object; span=(0, 38), match='scripts/build_ocor_development_plan.py'> = <function search at 0x75c28ef0fd80>('^scripts/build_ocor_development_plan\\\\.py$', 'scripts/build_ocor_development_plan.py')\nE    +    where <function search at 0x75c28ef0fd80> = re.search\n=========================== short test summary info ============================\nFAILED reports/tests/test_ocor_dev_rem_0077.py::test_root_guidance_uses_the_approved_b1_introduction\nFAILED reports/tests/test_ocor_dev_rem_0077.py::test_root_structure_uses_the_approved_b1_paths\nFAILED reports/tests/test_ocor_dev_rem_0077.py::test_runtime_guidance_matches_the_po_text\nFAILED reports/tests/test_ocor_dev_rem_0077.py::test_strict_mypy_discovers_the_plan_generator\n4 failed, 27 passed in 0.31s\n"
+    },
+    {
+      "command": "python -m pytest -q --tb=short reports/tests/test_ocor_dev_rem_0077.py",
+      "commit": "cdc7da1b0065d103bf8304f01f7b6cbe4da97e1a",
+      "exit_code": 1,
+      "failed": 1,
+      "passed": 30,
+      "phase": "DIAGNOSTIC",
+      "raw_output_sha256": "a2ddd86ddcfa05ee84faad3461114cb58e9ee428ac4dfccc63c680721fdf3d68",
+      "skipped": 0,
+      "stdout_stderr": "............................F..                                          [100%]\n=================================== FAILURES ===================================\n________________ test_root_structure_uses_the_approved_b1_paths ________________\nreports/tests/test_ocor_dev_rem_0077.py:238: in test_root_structure_uses_the_approved_b1_paths\n    assert hashlib.sha256(tools).hexdigest() == \"fa3c7e5be2ff59297399998a754e51609633a7d17ece6d8454aa6123166c6304\"\nE   AssertionError: assert '5a919cea389d...a500679ac34bd' == 'fa3c7e5be2ff...a6123166c6304'\nE     \nE     - fa3c7e5be2ff59297399998a754e51609633a7d17ece6d8454aa6123166c6304\nE     + 5a919cea389db5405e6cb630f4d692d2ab5e59452395679ede6a500679ac34bd\n=========================== short test summary info ============================\nFAILED reports/tests/test_ocor_dev_rem_0077.py::test_root_structure_uses_the_approved_b1_paths\n1 failed, 30 passed in 0.65s\n"
+    },
+    {
+      "command": "python -m pytest -q --tb=short reports/tests/test_ocor_dev_rem_0077.py",
+      "commit": "e8f0f2957b483872c86d09667b9d84687080cf21",
+      "exit_code": 1,
+      "failed": 4,
+      "passed": 27,
+      "phase": "RED_REPLAY",
+      "raw_output_sha256": "8d66aa946d07d1e30c38143165dd931818764f50f17c78e6772148602d85a302",
+      "skipped": 0,
+      "stdout_stderr": "...........................FFFF                                          [100%]\n=================================== FAILURES ===================================\n_____________ test_root_guidance_uses_the_approved_b1_introduction _____________\nreports/tests/test_ocor_dev_rem_0077.py:231: in test_root_guidance_uses_the_approved_b1_introduction\n    assert hashlib.sha256(introduction).hexdigest() == \"83c0c03bdb4b72c53542eb2a0e8a1fb1614917f1c054bd1bf3f3579f4fee47c5\"\nE   AssertionError: assert '8dac78ba5e5a...ef532ec06ebf1' == '83c0c03bdb4b...3579f4fee47c5'\nE     \nE     - 83c0c03bdb4b72c53542eb2a0e8a1fb1614917f1c054bd1bf3f3579f4fee47c5\nE     + 8dac78ba5e5a2211af706ca679201152152931b9aab6f564134ef532ec06ebf1\n________________ test_root_structure_uses_the_approved_b1_paths ________________\nreports/tests/test_ocor_dev_rem_0077.py:238: in test_root_structure_uses_the_approved_b1_paths\n    assert hashlib.sha256(tools).hexdigest() == \"fa3c7e5be2ff59297399998a754e51609633a7d17ece6d8454aa6123166c6304\"\nE   AssertionError: assert '02976ddcbc69...3045f8e4940e0' == 'fa3c7e5be2ff...a6123166c6304'\nE     \nE     - fa3c7e5be2ff59297399998a754e51609633a7d17ece6d8454aa6123166c6304\nE     + 02976ddcbc69a0423a0ca8ded38d26f5fcd88645a9607df690a3045f8e4940e0\n__________________ test_runtime_guidance_matches_the_po_text ___________________\nreports/tests/test_ocor_dev_rem_0077.py:243: in test_runtime_guidance_matches_the_po_text\n    assert hashlib.sha256(text).hexdigest() == \"ae9c4a6e18a8cc67e69f94b609ce5060095cd8b454d019160d47c68a6dbf6a34\"\nE   AssertionError: assert '3f411f35ae14...324a64f16333e' == 'ae9c4a6e18a8...7c68a6dbf6a34'\nE     \nE     - ae9c4a6e18a8cc67e69f94b609ce5060095cd8b454d019160d47c68a6dbf6a34\nE     + 3f411f35ae14abd3d6b8307ec5f3f7c98e974d568edf0512657324a64f16333e\n________________ test_strict_mypy_discovers_the_plan_generator _________________\nreports/tests/test_ocor_dev_rem_0077.py:253: in test_strict_mypy_discovers_the_plan_generator\n    assert not re.search(pattern, generator)\nE   AssertionError: assert not <re.Match object; span=(0, 38), match='scripts/build_ocor_development_plan.py'>\nE    +  where <re.Match object; span=(0, 38), match='scripts/build_ocor_development_plan.py'> = <function search at 0x706e0bc13d80>('^scripts/build_ocor_development_plan\\\\.py$', 'scripts/build_ocor_development_plan.py')\nE    +    where <function search at 0x706e0bc13d80> = re.search\n=========================== short test summary info ============================\nFAILED reports/tests/test_ocor_dev_rem_0077.py::test_root_guidance_uses_the_approved_b1_introduction\nFAILED reports/tests/test_ocor_dev_rem_0077.py::test_root_structure_uses_the_approved_b1_paths\nFAILED reports/tests/test_ocor_dev_rem_0077.py::test_runtime_guidance_matches_the_po_text\nFAILED reports/tests/test_ocor_dev_rem_0077.py::test_strict_mypy_discovers_the_plan_generator\n4 failed, 27 passed in 0.31s\n",
+      "test_overlay": {
+        "from_commit": "6ba2644d80c3d6be0a0d39630375856795f4bec9",
+        "path": "reports/tests/test_ocor_dev_rem_0077.py",
+        "sha256": "482d085952dedc7bd4af3aa9266503ac7828d0f546f3490b3f07ef1a2d246274"
+      }
+    },
+    {
+      "command": "python -m pytest -q --tb=short reports/tests/test_ocor_dev_rem_0077.py",
+      "commit": "6ba2644d80c3d6be0a0d39630375856795f4bec9",
+      "exit_code": 0,
+      "failed": 0,
+      "passed": 31,
+      "phase": "GREEN",
+      "raw_output_sha256": "f9377d7dc43fc4e77f016b5130dd14b3cc9323b966761b8dc202a32c449abe79",
+      "skipped": 0,
+      "stdout_stderr": "...............................                                          [100%]\n31 passed in 0.32s\n"
+    },
+    {
+      "command": "python -m pytest -q --tb=short reports/tests/test_ocor_dev_rem_0077.py reports/tests/test_backlog_generator_reality_parity.py reports/tests/test_ocor_dev_rem_0046.py reports/tests/test_rccad_methodology.py reports/tests/test_autonomous_tooling_policy.py ocor-runtime/tests/tasks/test_ocor_dev_0001.py",
+      "commit": "6ba2644d80c3d6be0a0d39630375856795f4bec9",
+      "exit_code": 0,
+      "failed": 0,
+      "passed": 113,
+      "phase": "REGRESSION",
+      "raw_output_sha256": "0683908566cba8364a24b94eed65c8f04ad253b7ac5328e2bd32f6877d0dc8b4",
+      "skipped": 0,
+      "stdout_stderr": "........................................................................ [ 63%]\n.........................................                                [100%]\n113 passed in 14.44s\n"
+    }
+  ],
+  "scope": "Three verbatim PO fragments. Root file unchanged since e7c917e1 at the base. Both complete digests match B1. Only the generator exclusion was removed from the parsed configuration.",
+  "task_id": "OCOR-DEV-REM-0077"
+}
