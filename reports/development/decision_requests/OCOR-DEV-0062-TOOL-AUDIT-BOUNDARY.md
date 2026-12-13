@@ -1,6 +1,6 @@
 # OCOR-DEV-0062-TOOL-AUDIT-BOUNDARY
 
-Stato `OPEN_PO_NORMATIVE_DECISION_REQUIRED`. Livello normativo, 2026-12-13.
+Stato `DECIDED_BY_PO`. Livello normativo, 2026-12-13.
 
 Pubblicazione di Codex CLI (OpenAI, designazione gpt-6.3-astra secondo ASTRA-63).
 Al task hanno lavorato Claude Code (Anthropic) e Codex (OpenAI).
@@ -82,3 +82,19 @@ proseguono. Il backlog `docs/development_plan/OCOR_IMPLEMENTATION_BACKLOG.json`
 (12489–12520, 12678–12691, 12794–12800) limita il task al suo modulo di test.
 Nessuna modifica al runtime in questo task. E1=0, E2=0, Verified=0, runtime
 NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## Disposition del Product Owner
+
+### OCOR-DEV-0062-TOOL-AUDIT-BOUNDARY (2026-12-13) — decisione normativa del PO
+
+Decisione **di livello normativo**, presa dal PO di persona con istruzione esplicita il 2026-12-13.
+- **Richiesta decisa.** `OCOR-DEV-0062-TOOL-AUDIT-BOUNDARY`: branch `governed/decision-request-0062-tool-audit-boundary`, commit `09fa2c5af5d3a140fa7ad7669ca098ca9955c774`, file `reports/development/decision_requests/OCOR-DEV-0062-TOOL-AUDIT-BOUNDARY.md`, sha256 `aa611fb95e92d91953305d0c96eeddd6d903fcdd0ab57a5185b57f60b9e33a37`. Se il file cambia, il record lo dichiara e questa decisione resta riferita a questo testo.
+- **Perché a mano.** La richiesta è pubblicata solo sul suo branch. Finché le PR di solo stato non passano non entra nel registro di `main`, e il programma delle decisioni e `ocor-decidi` non la vedono. Il PO la decide ora perché l'unità possa proseguire appena l'ordine del lavoro la raggiunge.
+- **Scelta.** Il PO adotta l'**opzione 1** (audit obbligatorio nel runtime C8), con i vincoli comuni della richiesta come scritti nel file e con i punti che seguono.
+
+1. **Ordine.** Restano la precedenza della correzione del percorso rapido decisa dal PO il 2026-12-13 e l'ordine di `PERCORSO-G6 (2026-12-10)`. Le unità che le tre decisioni del PO del 2026-12-13 su `OCOR-DEV-0062` aprono (il change set del deposito delle evidenze, l'audit delle tool call, i metadati dei compartimenti) sono codice e strumenti: vengono dopo le unità delle lettere b–g del punto 2 di `PERCORSO-G6 (2026-12-10)` e prima di ogni campagna della lettera h, compresa `OCOR-DEV-0060`, che condivide FR-038. Se tutte le unità b–g non ancora integrate sono ferme su una richiesta, possono partire prima, come prevede l'eccezione del suo punto 3. Fra loro l'ordine è: deposito, audit, compartimenti.
+2. **Remediation.** Una remediation dedicata con il primo identificativo `OCOR-DEV-REM-*` libero, contratto prima del codice e ciclo completo. In `ocor-runtime/src/ocor_runtime/c8/tool_runtime.py` il runtime richiede l'AuditPort firmato esistente e registra tentativo ed esito, correlati, per `invoke`, per i dispatch annidati e per `authorize_effect`, compresi i dinieghi iniziali e i rifiuti dell'adapter. Il Run Ledger resta una proiezione esplicita.
+3. **Audit indisponibile.** Prima dell'effetto: rifiuto chiuso. Dopo un possibile effetto: nessuna receipt di successo senza audit finale; l'esito indeterminato va alla riconciliazione esistente, senza retry automatico e senza duplicare FR-163.
+4. **Contenuto.** Actor e catena, purpose, release, capability e autorità, policy quando valutata, digest di input e output disponibili, esito, motivo e correlazione. Le identità non verificate e i dati assenti si distinguono senza attribuire autorità; nessun payload sensibile nell'audit. I reason code esistenti restano.
+5. **Limiti.** Se serve estendere un contratto pubblico, ti fermi prima della modifica e apri una decision request. Nei test esistenti solo gli adattamenti di costruzione necessari, con confronto AST; riqualifiche solo dei pin effettivi, con supersession.
+6. **Registrazione.** Nel primo state sync che passa dopo l'installazione: disposition nel file della richiesta secondo `AGENTS.md`; `po_normative_decisions_registered` con livello `NORMATIVE` e `taken_by` «Product Owner, explicit instruction 2026-12-13»; voce di `blockers` decisa; una riga nell'`ITERATION_LOG.md`. Claim invariati: `E1=0`, `E2=0`, `Verified=0`, runtime `NOT_ESTABLISHED`, PoC e Production `NO-GO`.
