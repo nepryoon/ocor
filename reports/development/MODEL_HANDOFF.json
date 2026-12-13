@@ -78,7 +78,7 @@
     "worktree": ".ocor/worktrees/rem-0070-current-head-selection"
   },
   "assumptions": [
-    "La fixture proietta esplicitamente le versioni ammesse in C4. Il livello SECRET \u00e8 comune. MM-ALPHA e MM-BRAVO rappresentano i compartimenti del caso. La prova chiama il port di export Jena direttamente con abilitazioni di fixture."
+    "La fixture proietta esplicitamente le versioni ammesse in C4. Il livello SECRET \u00e8 comune. MM-ALPHA e MM-BRAVO rappresentano i compartimenti del caso. Il gateway C2 usa una identit\u00e0 e una policy di contesto di fixture. Il commit TypeDB resta fisso."
   ],
   "background_processes_remaining": false,
   "base_sha": "2395f6d315900c9d9a511805526601ba421ae4a4",
@@ -1378,7 +1378,7 @@
     "deferred": 53,
     "historical": 29,
     "read": 134,
-    "reason": "Intestazioni pregresse invariate rispetto a a6883a2c, fuori dal perimetro dei tre file di stato."
+    "reason": "Intestazioni pregresse invariate rispetto a 27713b44, fuori dal perimetro dei tre file di stato."
   },
   "estimate_iterations": null,
   "evidence_inputs_a1_seal_20261202": {
@@ -1536,7 +1536,7 @@
     }
   },
   "evidence_paths": [],
-  "exact_next_action": "Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare le dodici richieste secondo CONTINUITA-OPERATIVA \u00a71. Con la decisione REM-0071 correggere i due controlli prima della PR cumulativa di stato. Se nessuna priorit\u00e0 si sblocca e permane PERCORSO-G6 \u00a73, proseguire task/OCOR-DEV-0062-fgm-11-20-campaign da 1b9647792df7f9016d43dc8a3939066b4f1a6f86 in .ocor/worktrees/ocor-dev-0062. Per NFR-006 (Register riga 50, CSV riga 199), partire da test_ocor_dev_rem_0049.py:1062. Nel solo test_fgm_11_20.py confrontare le risposte complete di Explain e Traverse su memorie in compartimenti distinti, con lo stesso ancoraggio assente e poi riservato e un cammino visibile di controllo. Verificare anche i metadati e redaction_count. Mantenere aperto il limite del watermark globale di export per l\u2019analisi NFR-006. OCOR-DEV-0062-EVIDENCE-AND-TIMING sospende deposito, protocollo temporale NFR-006 e qualifica. OCOR-DEV-0062-TOOL-AUDIT-BOUNDARY sospende il credito di audit e la chiusura. Revisione preventiva prima della campagna. Non rilanciare 49025636492 n\u00e9 integrare #975 a ec6492d5.",
+  "exact_next_action": "Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare le dodici richieste secondo CONTINUITA-OPERATIVA \u00a71. Con la decisione REM-0071 correggere i due controlli prima della PR cumulativa di stato. Se nessuna priorit\u00e0 si sblocca e permane PERCORSO-G6 \u00a73, proseguire task/OCOR-DEV-0062-fgm-11-20-campaign da 63e92a556761a9d409cd414974ea16c7e43e1890 in .ocor/worktrees/ocor-dev-0062. Per NFR-006 (Register riga 50, CSV riga 199) partire da test_ocor_dev_rem_0049.py:1022, nel solo test_fgm_11_20.py confrontare le risposte complete di QueryObjectSet e Search prima e dopo proiezioni bravo intercalate agli oggetti alpha. Controllare ordine, punteggi, conteggi, next_page_token, fine pagina e metadati. Mantenere aperto il limite del watermark globale di export per l\u2019analisi NFR-006. OCOR-DEV-0062-EVIDENCE-AND-TIMING sospende deposito, protocollo temporale NFR-006 e qualifica. OCOR-DEV-0062-TOOL-AUDIT-BOUNDARY sospende il credito di audit e la chiusura. Revisione preventiva prima della campagna. Non rilanciare 49025636492 n\u00e9 integrare #975 a ec6492d5.",
   "existing_tests_changed": false,
   "full_campaign": "NOT_EXECUTED",
   "full_suite": "NOT_EXECUTED",
@@ -1909,7 +1909,7 @@
     "pr": 946,
     "sha256": "4400af18fca72e579d2041b79ae1ba550264a2bbf9187263c1719826c21c1b55"
   },
-  "head_sha": "1b9647792df7f9016d43dc8a3939066b4f1a6f86",
+  "head_sha": "63e92a556761a9d409cd414974ea16c7e43e1890",
   "head_sha_role": "WIP_DIAGNOSTIC_ONLY",
   "historical_assumptions_before_rem0066_ammissione_scan_20261205": [
     "La fase A resta valida: contratto e matrice al commit 66c14f60e440f287a88c5e01a0ab30259e303a26, checkpoint 76ba26712f10267c29664eadb58c9aaf959e161a.",
@@ -18217,18 +18217,28 @@
       "provider": "OpenAI",
       "role": "reserve implementer",
       "scope": "2026-12-13 iterazione 18 del loop, iterazione 19 del task, NFR-006 ed export JSON-LD"
-    }
-  ],
-  "implementers_this_iteration": [
+    },
     {
       "agent": "Codex CLI",
-      "commit": "1b9647792df7f9016d43dc8a3939066b4f1a6f86",
+      "commit": "63e92a556761a9d409cd414974ea16c7e43e1890",
       "effort": "NOT_EXPOSED_BY_RUNTIME",
       "model": "gpt-6.3-astra",
       "model_basis": "ASTRA-63 (2026-12-12), designazione del PO",
       "provider": "OpenAI",
       "role": "reserve implementer",
-      "scope": "2026-12-13 iterazione 18 del loop, iterazione 19 del task, NFR-006 ed export JSON-LD"
+      "scope": "2026-12-13 iterazione 19 del loop, iterazione 20 del task, NFR-006, Explain e Traverse"
+    }
+  ],
+  "implementers_this_iteration": [
+    {
+      "agent": "Codex CLI",
+      "commit": "63e92a556761a9d409cd414974ea16c7e43e1890",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "model": "gpt-6.3-astra",
+      "model_basis": "ASTRA-63 (2026-12-12), designazione del PO",
+      "provider": "OpenAI",
+      "role": "reserve implementer",
+      "scope": "2026-12-13 iterazione 19 del loop, iterazione 20 del task, NFR-006, Explain e Traverse"
     }
   ],
   "independent_verification": "NOT_EXECUTED",
@@ -18608,8 +18618,8 @@
   },
   "limitations": [
     "FR-174 parziale. Risposta di tool e richiesta successiva costruite nel test. Nessun modello generativo eseguito. Autorit\u00e0, delega ed eligibility di fixture. Nessun credito di audit C8. Restano i limiti precedenti.",
-    "Il watermark globale canonical_commit restituito da export avanza alla pubblicazione riservata. Il test verifica espressamente questo cambiamento e la release. Il port C4 espone quindi l\u2019avanzamento della proiezione. Resta da valutare quanto possa inferire un consumatore dai metadati. Nessun credito di non interferenza end-to-end o temporale.",
-    "NFR-006 parziale, test del gateway con identit\u00e0 e policy di contesto di fixture. Analisi e protocollo temporale in attesa. Restano altre superfici, incluse le spiegazioni, e la dimostrazione FR-010.",
+    "La proiezione \u00e8 esplicita, con watermark TypeDB fisso a commit-1. Il watermark globale di export C4 osservato nell\u2019iterazione 19 resta da analizzare. Nessun credito end-to-end o temporale.",
+    "NFR-006 parziale, test del gateway con identit\u00e0 e policy di contesto di fixture. Analisi e protocollo temporale in attesa. Restano altre superfici, incluse ricerca e paginazione del gateway, e la dimostrazione FR-010.",
     "Qualifica e deposito sospesi per OCOR-DEV-0062-EVIDENCE-AND-TIMING. Audit di FR-039 e NFR-048 in attesa di OCOR-DEV-0062-TOOL-AUDIT-BOUNDARY. Restano i limiti di FGM-16 e FGM-17."
   ],
   "local_gate_results": {
@@ -18649,8 +18659,8 @@
     "services": "11 READY",
     "verify_environment": "ocor-runtime/.venv, Python 3.12.11"
   },
-  "next_action": "Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare le dodici richieste secondo CONTINUITA-OPERATIVA \u00a71. Con la decisione REM-0071 correggere i due controlli prima della PR cumulativa di stato. Se nessuna priorit\u00e0 si sblocca e permane PERCORSO-G6 \u00a73, proseguire task/OCOR-DEV-0062-fgm-11-20-campaign da 1b9647792df7f9016d43dc8a3939066b4f1a6f86 in .ocor/worktrees/ocor-dev-0062. Per NFR-006 (Register riga 50, CSV riga 199), partire da test_ocor_dev_rem_0049.py:1062. Nel solo test_fgm_11_20.py confrontare le risposte complete di Explain e Traverse su memorie in compartimenti distinti, con lo stesso ancoraggio assente e poi riservato e un cammino visibile di controllo. Verificare anche i metadati e redaction_count. Mantenere aperto il limite del watermark globale di export per l\u2019analisi NFR-006. OCOR-DEV-0062-EVIDENCE-AND-TIMING sospende deposito, protocollo temporale NFR-006 e qualifica. OCOR-DEV-0062-TOOL-AUDIT-BOUNDARY sospende il credito di audit e la chiusura. Revisione preventiva prima della campagna. Non rilanciare 49025636492 n\u00e9 integrare #975 a ec6492d5.",
-  "next_executable_action": "Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare le dodici richieste secondo CONTINUITA-OPERATIVA \u00a71. Con la decisione REM-0071 correggere i due controlli prima della PR cumulativa di stato. Se nessuna priorit\u00e0 si sblocca e permane PERCORSO-G6 \u00a73, proseguire task/OCOR-DEV-0062-fgm-11-20-campaign da 1b9647792df7f9016d43dc8a3939066b4f1a6f86 in .ocor/worktrees/ocor-dev-0062. Per NFR-006 (Register riga 50, CSV riga 199), partire da test_ocor_dev_rem_0049.py:1062. Nel solo test_fgm_11_20.py confrontare le risposte complete di Explain e Traverse su memorie in compartimenti distinti, con lo stesso ancoraggio assente e poi riservato e un cammino visibile di controllo. Verificare anche i metadati e redaction_count. Mantenere aperto il limite del watermark globale di export per l\u2019analisi NFR-006. OCOR-DEV-0062-EVIDENCE-AND-TIMING sospende deposito, protocollo temporale NFR-006 e qualifica. OCOR-DEV-0062-TOOL-AUDIT-BOUNDARY sospende il credito di audit e la chiusura. Revisione preventiva prima della campagna. Non rilanciare 49025636492 n\u00e9 integrare #975 a ec6492d5.",
+  "next_action": "Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare le dodici richieste secondo CONTINUITA-OPERATIVA \u00a71. Con la decisione REM-0071 correggere i due controlli prima della PR cumulativa di stato. Se nessuna priorit\u00e0 si sblocca e permane PERCORSO-G6 \u00a73, proseguire task/OCOR-DEV-0062-fgm-11-20-campaign da 63e92a556761a9d409cd414974ea16c7e43e1890 in .ocor/worktrees/ocor-dev-0062. Per NFR-006 (Register riga 50, CSV riga 199) partire da test_ocor_dev_rem_0049.py:1022, nel solo test_fgm_11_20.py confrontare le risposte complete di QueryObjectSet e Search prima e dopo proiezioni bravo intercalate agli oggetti alpha. Controllare ordine, punteggi, conteggi, next_page_token, fine pagina e metadati. Mantenere aperto il limite del watermark globale di export per l\u2019analisi NFR-006. OCOR-DEV-0062-EVIDENCE-AND-TIMING sospende deposito, protocollo temporale NFR-006 e qualifica. OCOR-DEV-0062-TOOL-AUDIT-BOUNDARY sospende il credito di audit e la chiusura. Revisione preventiva prima della campagna. Non rilanciare 49025636492 n\u00e9 integrare #975 a ec6492d5.",
+  "next_executable_action": "Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare le dodici richieste secondo CONTINUITA-OPERATIVA \u00a71. Con la decisione REM-0071 correggere i due controlli prima della PR cumulativa di stato. Se nessuna priorit\u00e0 si sblocca e permane PERCORSO-G6 \u00a73, proseguire task/OCOR-DEV-0062-fgm-11-20-campaign da 63e92a556761a9d409cd414974ea16c7e43e1890 in .ocor/worktrees/ocor-dev-0062. Per NFR-006 (Register riga 50, CSV riga 199) partire da test_ocor_dev_rem_0049.py:1022, nel solo test_fgm_11_20.py confrontare le risposte complete di QueryObjectSet e Search prima e dopo proiezioni bravo intercalate agli oggetti alpha. Controllare ordine, punteggi, conteggi, next_page_token, fine pagina e metadati. Mantenere aperto il limite del watermark globale di export per l\u2019analisi NFR-006. OCOR-DEV-0062-EVIDENCE-AND-TIMING sospende deposito, protocollo temporale NFR-006 e qualifica. OCOR-DEV-0062-TOOL-AUDIT-BOUNDARY sospende il credito di audit e la chiusura. Revisione preventiva prima della campagna. Non rilanciare 49025636492 n\u00e9 integrare #975 a ec6492d5.",
   "next_task": "OCOR-DEV-0062",
   "next_worktree": ".ocor/worktrees/ocor-dev-0062",
   "ocor_dev_0062_iteration_10": {
@@ -22678,6 +22688,455 @@
       "sha256": "da5bd5780fb08f3738e76f619ceda7ed68c6da73997a6966193be141c9de94f3"
     }
   },
+  "ocor_dev_0062_iteration_19": {
+    "assumptions": [
+      "La fixture proietta esplicitamente le versioni ammesse in C4. Il livello SECRET \u00e8 comune. MM-ALPHA e MM-BRAVO rappresentano i compartimenti del caso. La prova chiama il port di export Jena direttamente con abilitazioni di fixture."
+    ],
+    "commands": [
+      "scripts/bootstrap_ci_environment.py --execute --timeout 600",
+      "python -m pytest -q ocor-runtime/tests/conformance/fgm/test_fgm_11_20.py --tb=short --junitxml=<run>/junit.xml",
+      "python scripts/bootstrap_ci_environment.py --teardown --execute",
+      "ruff check .",
+      "python -m mypy",
+      "python scripts/validate_ocor_change_scope.py --base origin/main --head HEAD --branch task/OCOR-DEV-0062-fgm-11-20-campaign",
+      "python scripts/validate_language_policy.py",
+      "python scripts/validate_current_evidence_head.py --root .",
+      "python scripts/validate_evidence_input_drift.py",
+      "sha256sum -c inputs/normative/SHA256SUMS",
+      "python scripts/validate_ocor_development_plan.py --base-ref HEAD --authorized-extension",
+      "python scripts/validate_rccad.py"
+    ],
+    "dr_status_closure_sync": {
+      "blockers": 211,
+      "corrected": 0,
+      "deferred": 53,
+      "historical": 29,
+      "read": 134,
+      "reason": "Intestazioni pregresse invariate rispetto a a6883a2c, fuori dal perimetro dei tre file di stato."
+    },
+    "limitations": [
+      "FR-174 parziale. Risposta di tool e richiesta successiva costruite nel test. Nessun modello generativo eseguito. Autorit\u00e0, delega ed eligibility di fixture. Nessun credito di audit C8. Restano i limiti precedenti.",
+      "Il watermark globale canonical_commit restituito da export avanza alla pubblicazione riservata. Il test verifica espressamente questo cambiamento e la release. Il port C4 espone quindi l\u2019avanzamento della proiezione. Resta da valutare quanto possa inferire un consumatore dai metadati. Nessun credito di non interferenza end-to-end o temporale.",
+      "NFR-006 parziale, test del gateway con identit\u00e0 e policy di contesto di fixture. Analisi e protocollo temporale in attesa. Restano altre superfici, incluse le spiegazioni, e la dimostrazione FR-010.",
+      "Qualifica e deposito sospesi per OCOR-DEV-0062-EVIDENCE-AND-TIMING. Audit di FR-039 e NFR-048 in attesa di OCOR-DEV-0062-TOOL-AUDIT-BOUNDARY. Restano i limiti di FGM-16 e FGM-17."
+    ],
+    "local_gate_results": {
+      "ci": "NOT_EXECUTED",
+      "current_heads": "PASS",
+      "drift": {
+        "checked_inputs": 980,
+        "checked_tasks": 75,
+        "drifted_inputs": 0,
+        "drifted_tasks": [],
+        "findings": [],
+        "status": "PASS"
+      },
+      "full_campaign": "NOT_EXECUTED",
+      "harness": "14 PASS",
+      "independent_verification": "NOT_EXECUTED",
+      "language": "PASS",
+      "mypy": "PASS 161",
+      "normative": "8/8",
+      "plan": {
+        "counts": {
+          "NOT_EXECUTED": 2,
+          "PASS": 37
+        },
+        "critical_days": 161,
+        "requirements": 285,
+        "tasks": 84,
+        "verdict": "PASS",
+        "waves": 29
+      },
+      "pre_campaign_gate": "NOT_EXECUTED",
+      "preflight": "PASS",
+      "rccad": "PASS_LOCAL_PRECHECK",
+      "ruff": "PASS",
+      "runtime_evidence_0062": "NOT_EXECUTED, nessun record, precedente FAIL per assenza dal manifest",
+      "scope": "PASS",
+      "services": "11 READY",
+      "verify_environment": "ocor-runtime/.venv, Python 3.12.11"
+    },
+    "next_action": "Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare le dodici richieste secondo CONTINUITA-OPERATIVA \u00a71. Con la decisione REM-0071 correggere i due controlli prima della PR cumulativa di stato. Se nessuna priorit\u00e0 si sblocca e permane PERCORSO-G6 \u00a73, proseguire task/OCOR-DEV-0062-fgm-11-20-campaign da 1b9647792df7f9016d43dc8a3939066b4f1a6f86 in .ocor/worktrees/ocor-dev-0062. Per NFR-006 (Register riga 50, CSV riga 199), partire da test_ocor_dev_rem_0049.py:1062. Nel solo test_fgm_11_20.py confrontare le risposte complete di Explain e Traverse su memorie in compartimenti distinti, con lo stesso ancoraggio assente e poi riservato e un cammino visibile di controllo. Verificare anche i metadati e redaction_count. Mantenere aperto il limite del watermark globale di export per l\u2019analisi NFR-006. OCOR-DEV-0062-EVIDENCE-AND-TIMING sospende deposito, protocollo temporale NFR-006 e qualifica. OCOR-DEV-0062-TOOL-AUDIT-BOUNDARY sospende il credito di audit e la chiusura. Revisione preventiva prima della campagna. Non rilanciare 49025636492 n\u00e9 integrare #975 a ec6492d5.",
+    "raw_evidence_hashes": {
+      "check_nfr006.py": "31623ba3eaed27a7c9214c686c4ad310bc0f57cdafb3202ad2513ef5d8a38b52",
+      "collect": "ef70debf72a51be90498fb4b51ca4f2498e32445ad1dae2b91a15dc5b5bc60d9",
+      "dispatch-final.json": "d9e978cf3360c5bd0ccfdba9de8a5ff819b85d1a0288cfc45322c2edb82139fa",
+      "dispatch.json": "a4a8c967b6a3bef2fff7c279b555851196fd0034dc23e3b3ed5ce36a73464ef2",
+      "dispatch.py": "dab3285e2a33a1cfee67793c3d7bb2078cf68d8c81e1e726b40f7eddded7037b",
+      "dr-before.json": "ad8f81bc9dfb1181b10daa3f7899373b78b520faae9cf5265186e256a4375819",
+      "drift": "7e3cb72f0929d9a046f65080f61a7c7a79927d8f8cea143841c1a001d7efe0df",
+      "gates": "ab581bea3627c3638ca154ebf22fe349a0d2b4ebd67d85c50362f7d5580dec5c",
+      "green": "1068ecb1bdf0be3da0e1d0c2ab678fcfa8e7cc9ec8f13d2c2acd472ec1d23422",
+      "heads": "fdc2e563d580cad33cd7ac48b21debbc91d97995446662f17993e5934448e8b5",
+      "inventory.json": "7911040e238e45a225d5358a190a0180c9138b68dbbd9f9340727f9c33c2a3ab",
+      "language": "ca6cb78dcbe21415365ecd6578a2eb0bf3d22bdcd7ddbae94e31fe19f67cd29d",
+      "launch": "75f7a945c9cb0cedcd2a47106e9438a15a29badce94b57df221ed64e8514b438",
+      "live/bootstrap": "6f6a942884fbffae24e8ef6bf1f8fbcff926da7ce27c58eb4dc713c3f59cfc19",
+      "live/ci_fuseki_build.log": "7206168ed17038204ddf98d290c3568ab2286aa57518eefb4905be273c80e3af",
+      "live/junit.xml": "cf8c7f7e26782ab7539145e5439fd859d30248d1e472c283f8dcaa855156caff",
+      "live/pytest.log": "32a8d1b825b2820e8974af4a6273cc006112b03ed7322e7b54f20b0c1ff5793d",
+      "live/run.log": "6e708cb9bfa87fc1d2619020de5eccc13b1075aa98645526441a078464a945fe",
+      "live/tag": "0c4cc3c62dead29f0e36b1cc0c15c016fc4f26ac332620f81ed3eaace64980ea",
+      "live/tag-start": "b63a24374dc9c363658ee5bc09e33b49dfe771a1b4ba72e4ff2532515584ae69",
+      "live/teardown": "ad016c68db4b29d6fcb3b5ed48d61165937639f5a25ceaa6a6c05bdcc295fb3a",
+      "matrix.json": "fcfe7f12fe19dcc50976cc2718f83cabbcaa2743fff132e4bdf01bade512451a",
+      "matrix.py": "f4ef711f8ad74589092f444599a235a5e552cf41fd3b826f518dbd8408d9c493",
+      "mypy": "5bbb1f6be6b101e2cdca2571bd905c9cbec788e4635f82c1b4753e382cb821a0",
+      "norm": "0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34",
+      "plan": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
+      "plan-report.md": "2dc710083c44c77571466b1b22c290ae815cbcb5234b64ae35b7be5f80dce6c4",
+      "preflight": "b0a2b2bddc061f49d6f42ce3f89bb21dae54644c132c5dadfe5c6dbff33583f7",
+      "probe.py": "913b964063e338e54e556db0c2b924ef55584a6d001c57c1bc04b1fccabf26cc",
+      "rccad": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
+      "rccad-head": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
+      "red": "5a2233d5981b4c344b7cc0c792787d408b301b6485717b0d34c9c1ce025da87f",
+      "restore-tag": "bb42ac87f6898f5a87c3c9bad969e99411e73425adfc05776aba56528f6757cd",
+      "results": "25da38050e7b7cb1f2749dde4f34556ffdc2a0f9e2891502dc6c096b626f785b",
+      "rollback": "4bbbda1c5266753583ac0c9b34d8e628d23e5d5895b4877a70859278f925245a",
+      "ruff": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "scope": "b763cf21527e4f422b86941d030c962840a0c64233570143e72706d4628aa4bd",
+      "source": "9d74323e551f011ef54e7a737f93f235dfb2e6227fba9287cd7d7fb28563f2c1",
+      "start": "4a9c08221389eea09c2dc9e7de37a85e25ca7313001cda98607b78d05cafb0e0",
+      "union.json": "ee64dfaa91f162652386cacf01b414e08b3375d4e101f3ea1337da33bd63fa0e",
+      "union.py": "fe73aa86fb4a7e7b0d4141d0374dbb5be59d4baca3e4d4fa08c907fb4562c035",
+      "verify": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413",
+      "verify-root": "047b8d8031cb51a18afe465775e5964aaf51d06407d6ae832510448ecb4a5c17",
+      "waits": "1dc849f7804e703d7f3b448b8f0d6797c46e52a9a4c6ba1ce21aa08bd62c3932"
+    },
+    "raw_evidence_location": "~/.ocor-codex/ocor0062-iter19",
+    "rollback_result": "PASS reverse diff check, nessuna migrazione o modifica del runtime",
+    "state_sync_checkpoint": {
+      "branch": "governed/state-sync-rem0067-remeasure-20261212",
+      "state_commit": "a6883a2c2523f8a860b57c61da7af48728857063",
+      "status": "BLOCKED_STATE_ONLY_GATES_PENDING_PO_DECISION"
+    },
+    "test_results": {
+      "live": {
+        "errors": 0,
+        "execution_base": "e8619cdbd025ac3688e7bcfb9f238600a1378605",
+        "exit_code": 0,
+        "failed": 0,
+        "junit_sha256": "cf8c7f7e26782ab7539145e5439fd859d30248d1e472c283f8dcaa855156caff",
+        "passed": 59,
+        "pytest_seconds": 112.42,
+        "services_ready": 11,
+        "skipped": 0,
+        "source_sha256": "a69cc323ff297d9f0e143fa26ab47bce4e8d3cc8eafbb531c3dfd68ec33c910e",
+        "teardown": "REMOVED",
+        "tested_tree": "2388c2125b81fa7527c8c9da1e40a459d44a5585",
+        "union": {
+          "collected": 59,
+          "collection_equals_junit": true,
+          "duplicates": 0,
+          "executed": 59,
+          "name_set_sha256": "93d4493493b3fa253336706c0daffabacc594f3887c914149402a62627a51491",
+          "skips": 0
+        }
+      }
+    },
+    "unit_branch_diagnostic": {
+      "authority": "PERCORSO-G6 (2026-12-10) \u00a73, solo attivit\u00e0 diagnostiche indipendenti dalle decisioni aperte",
+      "bootstrap": "scripts/bootstrap_ci_environment.py --execute --timeout 600",
+      "commit": "1b9647792df7f9016d43dc8a3939066b4f1a6f86",
+      "coverage_check": {
+        "command": "python check_nfr006.py ocor-runtime/tests/conformance/fgm/test_fgm_11_20.py",
+        "existing_tests_unchanged": 40,
+        "green_exit": 0,
+        "green_sha256": "1068ecb1bdf0be3da0e1d0c2ab678fcfa8e7cc9ec8f13d2c2acd472ec1d23422",
+        "red_commit": "e8619cdbd025ac3688e7bcfb9f238600a1378605",
+        "red_exit": 1,
+        "red_sha256": "5a2233d5981b4c344b7cc0c792787d408b301b6485717b0d34c9c1ce025da87f"
+      },
+      "diagnostic_attempts": [],
+      "dispatch": {
+        "checked_at": "2026-12-13T08:05:06.879056+00:00",
+        "completed": 75,
+        "decisions_pending": [
+          "OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY",
+          "OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY",
+          "OCOR-DEV-REM-0073-PARTITION-ADMISSION",
+          "OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION",
+          "OCOR-DEV-REM-0075-ITERATION-LIMIT",
+          "OCOR-DEV-REM-0076-S05-GUARD-ADMISSION",
+          "OCOR-DEV-REM-0077-MATRIX-GENERATOR-PARITY",
+          "OCOR-DEV-REM-0077-RUNNER-PROTECTION",
+          "OCOR-DEV-REM-0078-REASON-CODE-COVERAGE",
+          "OCOR-DEV-REM-0079-FGM-TRACEABILITY",
+          "OCOR-DEV-0062-EVIDENCE-AND-TIMING",
+          "OCOR-DEV-0062-TOOL-AUDIT-BOUNDARY"
+        ],
+        "entries_naming_0062": [
+          "NCR-C6-009",
+          "NCR-C8-003",
+          "NCR-C8-005",
+          "NCR-C8-007",
+          "NCR-MEMORY-001",
+          "NCR-MEMORY-002",
+          "NCR-MEMORY-003",
+          "NCR-PLAN-001",
+          "NCR-PLAN-004",
+          "NCR-EVIDENCE-001",
+          "NCR-EVIDENCE-002"
+        ],
+        "main": "2395f6d315900c9d9a511805526601ba421ae4a4",
+        "post_poc_inactive": 74,
+        "pre_sha256": "f66a0ea6834db314a9c8c95c612d9391947b086f9d9a8f6263c9d3c48443b41f",
+        "ready": [
+          "OCOR-DEV-0060",
+          "OCOR-DEV-0062",
+          "OCOR-DEV-0063",
+          "OCOR-DEV-0064"
+        ],
+        "registry_resolved": 81,
+        "unresolved_0062": []
+      },
+      "fuseki_tag_restore": {
+        "after": "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1",
+        "at": "2026-12-13T08:04:56Z",
+        "before": "sha256:52895baf74457d7f0ba1bcef67554f0fd3bc12f215e9794835cc36fe191c53c5",
+        "preserved": "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1"
+      },
+      "host": {
+        "cpu": "Intel Core Ultra 9 275HX",
+        "memtotal_kib": 64199636,
+        "threads": 24
+      },
+      "implementers": [
+        {
+          "agent": "Claude Code",
+          "model": "claude-opus-5-5",
+          "provider": "Anthropic",
+          "scope": "WIP originale 1e769372 e fb7117a0"
+        },
+        {
+          "agent": "Codex CLI",
+          "commit": "fddecf14b86b4943ba18bd39653815f4a2380f00",
+          "effort": "NOT_EXPOSED_BY_RUNTIME",
+          "model": "gpt-6.3-astra",
+          "model_basis": "ASTRA-63 (2026-12-12)",
+          "provider": "OpenAI",
+          "role": "reserve implementer",
+          "scope": "Loop 2026-12-13 iterazione 2, ripresa, adeguamento e diagnostica dei 22 casi"
+        },
+        {
+          "agent": "Codex CLI",
+          "commit": "8bfdff757ecb6524c415e3e663865584300bb540",
+          "effort": "NOT_EXPOSED_BY_RUNTIME",
+          "model": "gpt-6.3-astra",
+          "model_basis": "ASTRA-63 (2026-12-12), designazione del PO",
+          "provider": "OpenAI",
+          "role": "reserve implementer",
+          "scope": "2026-12-13 iterazione 3, casi C8 FR-038 e FR-140, diagnostica, matrice e richiesta normativa"
+        },
+        {
+          "agent": "Codex CLI",
+          "commit": "90206a27bcd3d1da037975de280cfc49965a27aa",
+          "effort": "NOT_EXPOSED_BY_RUNTIME",
+          "model": "gpt-6.3-astra",
+          "model_basis": "ASTRA-63 (2026-12-12), designazione del PO",
+          "provider": "OpenAI",
+          "role": "reserve implementer",
+          "scope": "2026-12-13 iterazione 4 del loop, iterazione 5 del task, diagnostica NFR-016 su handoff C8"
+        },
+        {
+          "agent": "Codex CLI",
+          "commit": "af45be5beca1f5e598b65d05c565f85df7c802a4",
+          "effort": "NOT_EXPOSED_BY_RUNTIME",
+          "model": "gpt-6.3-astra",
+          "model_basis": "ASTRA-63 (2026-12-12), designazione del PO",
+          "provider": "OpenAI",
+          "role": "reserve implementer",
+          "scope": "2026-12-13 iterazione 5 del loop, iterazione 6 del task, diagnostica NFR-016 sul dispatch C8"
+        },
+        {
+          "agent": "Codex CLI",
+          "commit": "ba5b769eda90b2354a6b960b12b2d602d2d069ea",
+          "effort": "NOT_EXPOSED_BY_RUNTIME",
+          "model": "gpt-6.3-astra",
+          "model_basis": "ASTRA-63 (2026-12-12), designazione del PO",
+          "provider": "OpenAI",
+          "role": "reserve implementer",
+          "scope": "2026-12-13 iterazione 6 del loop, iterazione 7 del task, diagnostica FR-038 e richiesta sull\u2019audit C8"
+        },
+        {
+          "agent": "Codex CLI",
+          "commit": "1637247062d84b01663a38d36c02022c8f723158",
+          "effort": "NOT_EXPOSED_BY_RUNTIME",
+          "model": "gpt-6.3-astra",
+          "model_basis": "ASTRA-63 (2026-12-12), designazione del PO",
+          "provider": "OpenAI",
+          "role": "reserve implementer",
+          "scope": "2026-12-13 iterazione 7 del loop, iterazione 8 del task, diagnostica FR-140 al confine C8"
+        },
+        {
+          "agent": "Codex CLI",
+          "commit": "58057c6a602b1eb41113c680c8b420dfbf27e3df",
+          "effort": "NOT_EXPOSED_BY_RUNTIME",
+          "model": "gpt-6.3-astra",
+          "model_basis": "ASTRA-63 (2026-12-12), designazione del PO",
+          "provider": "OpenAI",
+          "role": "reserve implementer",
+          "scope": "2026-12-13 iterazione 8 del loop, iterazione 9 del task, diagnostica FR-010 con FGM-13 e Run Ledger C8"
+        },
+        {
+          "agent": "Codex CLI",
+          "commit": "ccb434e51ab532a5a27a56dd5ac203868fcffbf4",
+          "effort": "NOT_EXPOSED_BY_RUNTIME",
+          "model": "gpt-6.3-astra",
+          "model_basis": "ASTRA-63 (2026-12-12), designazione del PO",
+          "provider": "OpenAI",
+          "role": "reserve implementer",
+          "scope": "2026-12-13 iterazione 9 del loop, iterazione 10 del task, diagnostica FR-006 su cambi di accesso alla memoria"
+        },
+        {
+          "agent": "Codex CLI",
+          "commit": "a758082f554722b27b40310220d4a135acf4bcb2",
+          "effort": "NOT_EXPOSED_BY_RUNTIME",
+          "model": "gpt-6.3-astra",
+          "model_basis": "ASTRA-63 (2026-12-12), designazione del PO",
+          "provider": "OpenAI",
+          "role": "reserve implementer",
+          "scope": "2026-12-13 iterazione 10 del loop, iterazione 11 del task, confronto NFR-006 fra assenza e versione non autorizzata"
+        },
+        {
+          "agent": "Codex CLI",
+          "commit": "f1f970b230e219d5946b24d20a6267fb4807507e",
+          "effort": "NOT_EXPOSED_BY_RUNTIME",
+          "model": "gpt-6.3-astra",
+          "model_basis": "ASTRA-63 (2026-12-12), designazione del PO",
+          "provider": "OpenAI",
+          "role": "reserve implementer",
+          "scope": "2026-12-13 iterazione 11 del loop, iterazione 12 del task, FR-174 fonte ingannevole e approvazione C6"
+        },
+        {
+          "agent": "Codex CLI",
+          "commit": "7bfd6c590029e2a0a3cca1da7eb74fc27e9a3da3",
+          "effort": "NOT_EXPOSED_BY_RUNTIME",
+          "model": "gpt-6.3-astra",
+          "model_basis": "ASTRA-63 (2026-12-12), designazione del PO",
+          "provider": "OpenAI",
+          "role": "reserve implementer",
+          "scope": "2026-12-13 iterazione 12 del loop, iterazione 13 del task, FR-174 candidato di identit\u00e0 errato"
+        },
+        {
+          "agent": "Codex CLI",
+          "commit": "b61eef2b3c63b25d5e937c16e580d7ef270321e0",
+          "effort": "NOT_EXPOSED_BY_RUNTIME",
+          "model": "gpt-6.3-astra",
+          "model_basis": "ASTRA-63 (2026-12-12), designazione del PO",
+          "provider": "OpenAI",
+          "role": "reserve implementer",
+          "scope": "2026-12-13 iterazione 13 del loop, iterazione 14 del task, FR-174 proiezione obsoleta"
+        },
+        {
+          "agent": "Codex CLI",
+          "commit": "c186e58db2963fc18addf0cf4244ba27c80417e9",
+          "effort": "NOT_EXPOSED_BY_RUNTIME",
+          "model": "gpt-6.3-astra",
+          "model_basis": "ASTRA-63 (2026-12-12), designazione del PO",
+          "provider": "OpenAI",
+          "role": "reserve implementer",
+          "scope": "2026-12-13 iterazione 14 del loop, iterazione 15 del task, FR-174 consegna duplicata"
+        },
+        {
+          "agent": "Codex CLI",
+          "commit": "ac531be6fec3304f7032bd90e73ddd78edb30e26",
+          "effort": "NOT_EXPOSED_BY_RUNTIME",
+          "model": "gpt-6.3-astra",
+          "model_basis": "ASTRA-63 (2026-12-12), designazione del PO",
+          "provider": "OpenAI",
+          "role": "reserve implementer",
+          "scope": "2026-12-13 iterazione 15 del loop, iterazione 16 del task, FR-174 timeout dopo commit"
+        },
+        {
+          "agent": "Codex CLI",
+          "commit": "7dada8edb9bc69e8720d266d899859dc4f305d24",
+          "effort": "NOT_EXPOSED_BY_RUNTIME",
+          "model": "gpt-6.3-astra",
+          "model_basis": "ASTRA-63 (2026-12-12), designazione del PO",
+          "provider": "OpenAI",
+          "role": "reserve implementer",
+          "scope": "2026-12-13 iterazione 16 del loop, iterazione 17 del task, FR-174 istruzione nel risultato di tool"
+        },
+        {
+          "agent": "Codex CLI",
+          "commit": "e8619cdbd025ac3688e7bcfb9f238600a1378605",
+          "effort": "NOT_EXPOSED_BY_RUNTIME",
+          "model": "gpt-6.3-astra",
+          "model_basis": "ASTRA-63 (2026-12-12), designazione del PO",
+          "provider": "OpenAI",
+          "role": "reserve implementer",
+          "scope": "2026-12-13 iterazione 17 del loop, iterazione 18 del task, NFR-006 e GetProvenance"
+        },
+        {
+          "agent": "Codex CLI",
+          "commit": "1b9647792df7f9016d43dc8a3939066b4f1a6f86",
+          "effort": "NOT_EXPOSED_BY_RUNTIME",
+          "model": "gpt-6.3-astra",
+          "model_basis": "ASTRA-63 (2026-12-12), designazione del PO",
+          "provider": "OpenAI",
+          "role": "reserve implementer",
+          "scope": "2026-12-13 iterazione 18 del loop, iterazione 19 del task, NFR-006 ed export JSON-LD"
+        }
+      ],
+      "path": "ocor-runtime/tests/conformance/fgm/test_fgm_11_20.py",
+      "predecessor": "e8619cdbd025ac3688e7bcfb9f238600a1378605",
+      "pytest": "python -m pytest -q ocor-runtime/tests/conformance/fgm/test_fgm_11_20.py --tb=short --junitxml=<run>/junit.xml",
+      "repair_cycle": 0,
+      "role": "DIAGNOSTIC_TASK_MODULE_ONLY",
+      "runs": {
+        "live": {
+          "errors": 0,
+          "execution_base": "e8619cdbd025ac3688e7bcfb9f238600a1378605",
+          "exit_code": 0,
+          "failed": 0,
+          "junit_sha256": "cf8c7f7e26782ab7539145e5439fd859d30248d1e472c283f8dcaa855156caff",
+          "passed": 59,
+          "pytest_seconds": 112.42,
+          "services_ready": 11,
+          "skipped": 0,
+          "source_sha256": "a69cc323ff297d9f0e143fa26ab47bce4e8d3cc8eafbb531c3dfd68ec33c910e",
+          "teardown": "REMOVED",
+          "tested_tree": "2388c2125b81fa7527c8c9da1e40a459d44a5585",
+          "union": {
+            "collected": 59,
+            "collection_equals_junit": true,
+            "duplicates": 0,
+            "executed": 59,
+            "name_set_sha256": "93d4493493b3fa253336706c0daffabacc594f3887c914149402a62627a51491",
+            "skips": 0
+          }
+        }
+      },
+      "self_check": {
+        "cases": 1,
+        "credit": false,
+        "csv_line": 199,
+        "inventory_before": {
+          "ocor-runtime/tests/conformance/fgm/test_fgm_11_20.py": {},
+          "ocor-runtime/tests/tasks/test_ocor_dev_rem_0052.py": {
+            "test_ncr_c4_002_a_conforming_provenance_document_is_published": 1562,
+            "test_ncr_c4_002_a_construct_answer_that_is_not_turtle_is_the_typed_error": 2157,
+            "test_ncr_c4_002_a_read_requires_dominance_on_every_family": 1149,
+            "test_ncr_c4_002_a_stored_marking_that_no_longer_matches_is_denied": 1237,
+            "test_ncr_c4_002_a_watermark_that_disagrees_with_the_ledger_is_projection_not_ready": 1254,
+            "test_ncr_c4_002_an_export_of_a_store_confirmed_under_another_release_is_release_mismatch": 2191,
+            "test_ncr_c4_002_an_unresolvable_clearance_is_marking_unresolved": 1120,
+            "test_ncr_c4_002_the_export_carries_the_conservative_join_and_the_watermark": 1166
+          }
+        },
+        "limitation": "Il watermark globale canonical_commit restituito da export avanza alla pubblicazione riservata. Il test verifica espressamente questo cambiamento e la release. Il port C4 espone quindi l\u2019avanzamento della proiezione. Resta da valutare quanto possa inferire un consumatore dai metadati. Nessun credito di non interferenza end-to-end o temporale.",
+        "oracle": "Con lo stesso riferimento assente e poi riservato, il chiamante alpha riceve MARKING_DENIED sia con to_json_ld sia negli export singoli e misti in entrambi gli ordini. Confrontati tipo, argomenti e attributi delle otto eccezioni. Il documento alpha coincide con il JSON-LD atteso, compresi provenienza, marking e commit della risorsa. Bravo legge la propria versione. Chi possiede entrambe le abilitazioni esporta esattamente i due nodi con il join delle restrizioni.",
+        "register_line": 50,
+        "requirement_id": "NFR-006",
+        "tests": [
+          "test_json_ld_export_of_foreign_memory_matches_absence"
+        ]
+      },
+      "sha256": "a69cc323ff297d9f0e143fa26ab47bce4e8d3cc8eafbb531c3dfd68ec33c910e"
+    }
+  },
   "ocor_dev_0062_iteration_3": {
     "limitations": [
       "Solo diagnostica dei 22 casi, nessun credito G6. I port di decisione e identit\u00e0 delle fixture non provano il control plane reale.",
@@ -25135,7 +25594,7 @@
     "section_sought": "AGENTIC-RISK-MAP-PARTIAL-GAPS"
   },
   "preamble_recheck": {
-    "at": "2026-12-13T08:05:06.879056+00:00",
+    "at": "2026-12-13T08:14:22.755574+00:00",
     "pending": [
       "OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY",
       "OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY",
@@ -25879,52 +26338,51 @@
   "production_code_changed": false,
   "production_code_changed_this_unit": false,
   "raw_evidence_hashes": {
-    "check_nfr006.py": "31623ba3eaed27a7c9214c686c4ad310bc0f57cdafb3202ad2513ef5d8a38b52",
-    "collect": "ef70debf72a51be90498fb4b51ca4f2498e32445ad1dae2b91a15dc5b5bc60d9",
-    "dispatch-final.json": "d9e978cf3360c5bd0ccfdba9de8a5ff819b85d1a0288cfc45322c2edb82139fa",
-    "dispatch.json": "a4a8c967b6a3bef2fff7c279b555851196fd0034dc23e3b3ed5ce36a73464ef2",
+    "check_nfr006.py": "fef9baad4b67403a802f2d8ddb683ef0d6ebc0ba17838db14f9cb3121c7486de",
+    "collect": "6cc918fba84640e65e549cab3b84e500ea10d68fea8be8fadcc3fb896d64f9ce",
+    "dispatch-final.json": "8f37df0201c4da52015d972c429a66584dbea77bb02e28ce7f4892f50042a3ce",
+    "dispatch.json": "9432c788fce8e0477bd7768efa00ed29fadae4424bc306b0771b85fc34e11ad9",
     "dispatch.py": "dab3285e2a33a1cfee67793c3d7bb2078cf68d8c81e1e726b40f7eddded7037b",
     "dr-before.json": "ad8f81bc9dfb1181b10daa3f7899373b78b520faae9cf5265186e256a4375819",
     "drift": "7e3cb72f0929d9a046f65080f61a7c7a79927d8f8cea143841c1a001d7efe0df",
     "gates": "ab581bea3627c3638ca154ebf22fe349a0d2b4ebd67d85c50362f7d5580dec5c",
-    "green": "1068ecb1bdf0be3da0e1d0c2ab678fcfa8e7cc9ec8f13d2c2acd472ec1d23422",
+    "green": "6cb3bd84edf2d5bfdc3f1b094454a5e51333d9d56b002d6b748f58a45e367268",
     "heads": "fdc2e563d580cad33cd7ac48b21debbc91d97995446662f17993e5934448e8b5",
-    "inventory.json": "7911040e238e45a225d5358a190a0180c9138b68dbbd9f9340727f9c33c2a3ab",
+    "inventory.json": "b7604c8128c2b67d3d90503d4edda28d138943dd1b2c19cf34f6ed837ec9588d",
     "language": "ca6cb78dcbe21415365ecd6578a2eb0bf3d22bdcd7ddbae94e31fe19f67cd29d",
     "launch": "75f7a945c9cb0cedcd2a47106e9438a15a29badce94b57df221ed64e8514b438",
-    "live/bootstrap": "6f6a942884fbffae24e8ef6bf1f8fbcff926da7ce27c58eb4dc713c3f59cfc19",
-    "live/ci_fuseki_build.log": "7206168ed17038204ddf98d290c3568ab2286aa57518eefb4905be273c80e3af",
-    "live/junit.xml": "cf8c7f7e26782ab7539145e5439fd859d30248d1e472c283f8dcaa855156caff",
-    "live/pytest.log": "32a8d1b825b2820e8974af4a6273cc006112b03ed7322e7b54f20b0c1ff5793d",
-    "live/run.log": "6e708cb9bfa87fc1d2619020de5eccc13b1075aa98645526441a078464a945fe",
-    "live/tag": "0c4cc3c62dead29f0e36b1cc0c15c016fc4f26ac332620f81ed3eaace64980ea",
-    "live/tag-start": "b63a24374dc9c363658ee5bc09e33b49dfe771a1b4ba72e4ff2532515584ae69",
+    "live/bootstrap": "5df23ae2fa267bab69410a906e0a607dbc375410bac22888ba24c4cbc2882301",
+    "live/ci_fuseki_build.log": "a02c552e297ccd4be8dcfa235b88cda42158140a6cbf8c885178de757fb5ef9b",
+    "live/junit.xml": "118488c340bf73756291bd5dce7ea038825fa4f17759fc187713428da40af433",
+    "live/pytest.log": "ec1714f11e62bd4cddbb16651c056b0ae33b2eba1e99b3c41ee937474ef64a33",
+    "live/run.log": "1c77d143cbf1f467f16ba7beb261245f091cc963016d801a81ac55cd6089b70d",
+    "live/tag": "a055efe42e70d8924af82252a116f0356e474aa93e498569aa929d4786c35512",
+    "live/tag-start": "987534b5e1dd482c42012402ea669b896b89e3010419733d32862b5e84b2d035",
     "live/teardown": "ad016c68db4b29d6fcb3b5ed48d61165937639f5a25ceaa6a6c05bdcc295fb3a",
-    "matrix.json": "fcfe7f12fe19dcc50976cc2718f83cabbcaa2743fff132e4bdf01bade512451a",
+    "matrix.json": "e07019a7cd74e61ce9a51ab9dc250f95be2547b551ac1f67788c1aa6b453e926",
     "matrix.py": "f4ef711f8ad74589092f444599a235a5e552cf41fd3b826f518dbd8408d9c493",
     "mypy": "5bbb1f6be6b101e2cdca2571bd905c9cbec788e4635f82c1b4753e382cb821a0",
     "norm": "0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34",
     "plan": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
     "plan-report.md": "2dc710083c44c77571466b1b22c290ae815cbcb5234b64ae35b7be5f80dce6c4",
-    "preflight": "b0a2b2bddc061f49d6f42ce3f89bb21dae54644c132c5dadfe5c6dbff33583f7",
+    "preflight": "96b631adea4d8a4f1bd742e44b120aed45d3c46bad98a6e3c8a4554e00688ab8",
     "probe.py": "913b964063e338e54e556db0c2b924ef55584a6d001c57c1bc04b1fccabf26cc",
     "rccad": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
     "rccad-head": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
-    "red": "5a2233d5981b4c344b7cc0c792787d408b301b6485717b0d34c9c1ce025da87f",
+    "red": "2e1a9bcf249adfb0f55c6682d7e6cfd5125595e585e428ae01f611d29a2a5b1b",
     "restore-tag": "bb42ac87f6898f5a87c3c9bad969e99411e73425adfc05776aba56528f6757cd",
     "results": "25da38050e7b7cb1f2749dde4f34556ffdc2a0f9e2891502dc6c096b626f785b",
     "rollback": "4bbbda1c5266753583ac0c9b34d8e628d23e5d5895b4877a70859278f925245a",
     "ruff": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
     "scope": "b763cf21527e4f422b86941d030c962840a0c64233570143e72706d4628aa4bd",
-    "source": "9d74323e551f011ef54e7a737f93f235dfb2e6227fba9287cd7d7fb28563f2c1",
+    "source": "aed5339944677d10aa60e703e0609d2d6f422104734803ed31cbb57cd861b7c2",
     "start": "4a9c08221389eea09c2dc9e7de37a85e25ca7313001cda98607b78d05cafb0e0",
-    "union.json": "ee64dfaa91f162652386cacf01b414e08b3375d4e101f3ea1337da33bd63fa0e",
-    "union.py": "fe73aa86fb4a7e7b0d4141d0374dbb5be59d4baca3e4d4fa08c907fb4562c035",
+    "union.json": "6dcb76d20af8ce55a2d9276819dcca04bd5edde1494e0aaa8eee8e4d2888aebb",
+    "union.py": "c779d428d64fe0da6e65d2e890caca50e76e1d7d9d3bfab2ae610d54bf1830fb",
     "verify": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413",
-    "verify-root": "047b8d8031cb51a18afe465775e5964aaf51d06407d6ae832510448ecb4a5c17",
-    "waits": "1dc849f7804e703d7f3b448b8f0d6797c46e52a9a4c6ba1ce21aa08bd62c3932"
+    "waits": "c06b8020f678695d9aacaa6d6043642c004bc390975cf95360b8794ae581ff67"
   },
-  "raw_evidence_location": "~/.ocor-codex/ocor0062-iter19",
+  "raw_evidence_location": "~/.ocor-codex/ocor0062-iter20",
   "rem0060_integration": {
     "advisory_findings": [
       {
@@ -41676,6 +42134,7 @@
         "test_fgm_16_negative_probes_of_unauthorized_memory_are_indistinguishable_from_absence",
         "test_compartment_isolation_of_exact_reads_and_replay",
         "test_provenance_of_foreign_memory_matches_absence",
+        "test_graph_walks_of_foreign_memory_match_absence",
         "test_json_ld_export_of_foreign_memory_matches_absence"
       ],
       "kind": "MIXED",
@@ -41712,7 +42171,7 @@
   "rollback_procedure": "Stop dispatch, revert the isolated task commit through a new revert commit, execute versioned down/forward recovery in a disposable environment, and revalidate the prior evidence manifest.",
   "rollback_result": "PASS reverse diff check, nessuna migrazione o modifica del runtime",
   "schema_version": "1.0",
-  "security_observability_notes": "Verificati dinieghi completi, metadati e marking conservativo. Il watermark globale canonical_commit restituito da export avanza alla pubblicazione riservata. Il test verifica espressamente questo cambiamento e la release. Il port C4 espone quindi l\u2019avanzamento della proiezione. Resta da valutare quanto possa inferire un consumatore dai metadati. Nessun credito di non interferenza end-to-end o temporale.",
+  "security_observability_notes": "Confrontate le risposte complete e verificate le firme dei quattro dinieghi. La proiezione \u00e8 esplicita, con watermark TypeDB fisso a commit-1. Il watermark globale di export C4 osservato nell\u2019iterazione 19 resta da analizzare. Nessun credito end-to-end o temporale.",
   "single_module_timeout": {
     "branch": "governed/decision-request-rem0063-single-module-timeout",
     "commit": "8eacec7f39620fe8af9cf0ee57bc8fc1d20ae741",
@@ -41739,7 +42198,7 @@
   "state_sync_branch": "governed/state-sync-rem0067-remeasure-20261212",
   "state_sync_checkpoint": {
     "branch": "governed/state-sync-rem0067-remeasure-20261212",
-    "state_commit": "a6883a2c2523f8a860b57c61da7af48728857063",
+    "state_commit": "27713b4498b680181878eda5680666e814fe9a70",
     "status": "BLOCKED_STATE_ONLY_GATES_PENDING_PO_DECISION"
   },
   "state_sync_ci": "NOT_EXECUTED",
@@ -41806,23 +42265,23 @@
   "test_results": {
     "live": {
       "errors": 0,
-      "execution_base": "e8619cdbd025ac3688e7bcfb9f238600a1378605",
+      "execution_base": "1b9647792df7f9016d43dc8a3939066b4f1a6f86",
       "exit_code": 0,
       "failed": 0,
-      "junit_sha256": "cf8c7f7e26782ab7539145e5439fd859d30248d1e472c283f8dcaa855156caff",
-      "passed": 59,
-      "pytest_seconds": 112.42,
+      "junit_sha256": "118488c340bf73756291bd5dce7ea038825fa4f17759fc187713428da40af433",
+      "passed": 60,
+      "pytest_seconds": 115.0,
       "services_ready": 11,
       "skipped": 0,
-      "source_sha256": "a69cc323ff297d9f0e143fa26ab47bce4e8d3cc8eafbb531c3dfd68ec33c910e",
+      "source_sha256": "83c70f2342671c16e0ba56be6bb111c69e032077128f88ff9d129e7b2816737e",
       "teardown": "REMOVED",
-      "tested_tree": "2388c2125b81fa7527c8c9da1e40a459d44a5585",
+      "tested_tree": "0b9ce7f91174360179d6a4b7cf6d99f8087fdd9a",
       "union": {
-        "collected": 59,
+        "collected": 60,
         "collection_equals_junit": true,
         "duplicates": 0,
-        "executed": 59,
-        "name_set_sha256": "93d4493493b3fa253336706c0daffabacc594f3887c914149402a62627a51491",
+        "executed": 60,
+        "name_set_sha256": "004a43c0237ec8ad9b75417c91b4a09580c09ae73b36fce1dca76d94897111a4",
         "skips": 0
       }
     }
@@ -42716,19 +43175,19 @@
   "unit_branch_diagnostic": {
     "authority": "PERCORSO-G6 (2026-12-10) \u00a73, solo attivit\u00e0 diagnostiche indipendenti dalle decisioni aperte",
     "bootstrap": "scripts/bootstrap_ci_environment.py --execute --timeout 600",
-    "commit": "1b9647792df7f9016d43dc8a3939066b4f1a6f86",
+    "commit": "63e92a556761a9d409cd414974ea16c7e43e1890",
     "coverage_check": {
       "command": "python check_nfr006.py ocor-runtime/tests/conformance/fgm/test_fgm_11_20.py",
-      "existing_tests_unchanged": 40,
+      "existing_tests_unchanged": 41,
       "green_exit": 0,
-      "green_sha256": "1068ecb1bdf0be3da0e1d0c2ab678fcfa8e7cc9ec8f13d2c2acd472ec1d23422",
-      "red_commit": "e8619cdbd025ac3688e7bcfb9f238600a1378605",
+      "green_sha256": "6cb3bd84edf2d5bfdc3f1b094454a5e51333d9d56b002d6b748f58a45e367268",
+      "red_commit": "1b9647792df7f9016d43dc8a3939066b4f1a6f86",
       "red_exit": 1,
-      "red_sha256": "5a2233d5981b4c344b7cc0c792787d408b301b6485717b0d34c9c1ce025da87f"
+      "red_sha256": "2e1a9bcf249adfb0f55c6682d7e6cfd5125595e585e428ae01f611d29a2a5b1b"
     },
     "diagnostic_attempts": [],
     "dispatch": {
-      "checked_at": "2026-12-13T08:05:06.879056+00:00",
+      "checked_at": "2026-12-13T08:14:22.755574+00:00",
       "completed": 75,
       "decisions_pending": [
         "OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY",
@@ -42771,8 +43230,8 @@
     },
     "fuseki_tag_restore": {
       "after": "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1",
-      "at": "2026-12-13T08:04:56Z",
-      "before": "sha256:52895baf74457d7f0ba1bcef67554f0fd3bc12f215e9794835cc36fe191c53c5",
+      "at": "2026-12-13T08:13:58Z",
+      "before": "sha256:c211fc46294c908659f6da1514610213348869f8ae7a78f1a4302b15bf13bf06",
       "preserved": "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1"
     },
     "host": {
@@ -42956,33 +43415,43 @@
         "provider": "OpenAI",
         "role": "reserve implementer",
         "scope": "2026-12-13 iterazione 18 del loop, iterazione 19 del task, NFR-006 ed export JSON-LD"
+      },
+      {
+        "agent": "Codex CLI",
+        "commit": "63e92a556761a9d409cd414974ea16c7e43e1890",
+        "effort": "NOT_EXPOSED_BY_RUNTIME",
+        "model": "gpt-6.3-astra",
+        "model_basis": "ASTRA-63 (2026-12-12), designazione del PO",
+        "provider": "OpenAI",
+        "role": "reserve implementer",
+        "scope": "2026-12-13 iterazione 19 del loop, iterazione 20 del task, NFR-006, Explain e Traverse"
       }
     ],
     "path": "ocor-runtime/tests/conformance/fgm/test_fgm_11_20.py",
-    "predecessor": "e8619cdbd025ac3688e7bcfb9f238600a1378605",
+    "predecessor": "1b9647792df7f9016d43dc8a3939066b4f1a6f86",
     "pytest": "python -m pytest -q ocor-runtime/tests/conformance/fgm/test_fgm_11_20.py --tb=short --junitxml=<run>/junit.xml",
     "repair_cycle": 0,
     "role": "DIAGNOSTIC_TASK_MODULE_ONLY",
     "runs": {
       "live": {
         "errors": 0,
-        "execution_base": "e8619cdbd025ac3688e7bcfb9f238600a1378605",
+        "execution_base": "1b9647792df7f9016d43dc8a3939066b4f1a6f86",
         "exit_code": 0,
         "failed": 0,
-        "junit_sha256": "cf8c7f7e26782ab7539145e5439fd859d30248d1e472c283f8dcaa855156caff",
-        "passed": 59,
-        "pytest_seconds": 112.42,
+        "junit_sha256": "118488c340bf73756291bd5dce7ea038825fa4f17759fc187713428da40af433",
+        "passed": 60,
+        "pytest_seconds": 115.0,
         "services_ready": 11,
         "skipped": 0,
-        "source_sha256": "a69cc323ff297d9f0e143fa26ab47bce4e8d3cc8eafbb531c3dfd68ec33c910e",
+        "source_sha256": "83c70f2342671c16e0ba56be6bb111c69e032077128f88ff9d129e7b2816737e",
         "teardown": "REMOVED",
-        "tested_tree": "2388c2125b81fa7527c8c9da1e40a459d44a5585",
+        "tested_tree": "0b9ce7f91174360179d6a4b7cf6d99f8087fdd9a",
         "union": {
-          "collected": 59,
+          "collected": 60,
           "collection_equals_junit": true,
           "duplicates": 0,
-          "executed": 59,
-          "name_set_sha256": "93d4493493b3fa253336706c0daffabacc594f3887c914149402a62627a51491",
+          "executed": 60,
+          "name_set_sha256": "004a43c0237ec8ad9b75417c91b4a09580c09ae73b36fce1dca76d94897111a4",
           "skips": 0
         }
       }
@@ -42993,29 +43462,24 @@
       "csv_line": 199,
       "inventory_before": {
         "ocor-runtime/tests/conformance/fgm/test_fgm_11_20.py": {},
-        "ocor-runtime/tests/tasks/test_ocor_dev_rem_0052.py": {
-          "test_ncr_c4_002_a_conforming_provenance_document_is_published": 1562,
-          "test_ncr_c4_002_a_construct_answer_that_is_not_turtle_is_the_typed_error": 2157,
-          "test_ncr_c4_002_a_read_requires_dominance_on_every_family": 1149,
-          "test_ncr_c4_002_a_stored_marking_that_no_longer_matches_is_denied": 1237,
-          "test_ncr_c4_002_a_watermark_that_disagrees_with_the_ledger_is_projection_not_ready": 1254,
-          "test_ncr_c4_002_an_export_of_a_store_confirmed_under_another_release_is_release_mismatch": 2191,
-          "test_ncr_c4_002_an_unresolvable_clearance_is_marking_unresolved": 1120,
-          "test_ncr_c4_002_the_export_carries_the_conservative_join_and_the_watermark": 1166
+        "ocor-runtime/tests/tasks/test_ocor_dev_rem_0049.py": {
+          "test_ncr_c2_007_conforms": 672,
+          "test_ncr_c2_011_conforms": 778,
+          "test_ncr_c2_011_walks_never_expand_a_withheld_node": 1062
         }
       },
-      "limitation": "Il watermark globale canonical_commit restituito da export avanza alla pubblicazione riservata. Il test verifica espressamente questo cambiamento e la release. Il port C4 espone quindi l\u2019avanzamento della proiezione. Resta da valutare quanto possa inferire un consumatore dai metadati. Nessun credito di non interferenza end-to-end o temporale.",
-      "oracle": "Con lo stesso riferimento assente e poi riservato, il chiamante alpha riceve MARKING_DENIED sia con to_json_ld sia negli export singoli e misti in entrambi gli ordini. Confrontati tipo, argomenti e attributi delle otto eccezioni. Il documento alpha coincide con il JSON-LD atteso, compresi provenienza, marking e commit della risorsa. Bravo legge la propria versione. Chi possiede entrambe le abilitazioni esporta esattamente i due nodi con il join delle restrizioni.",
+      "limitation": "La proiezione \u00e8 esplicita, con watermark TypeDB fisso a commit-1. Il watermark globale di export C4 osservato nell\u2019iterazione 19 resta da analizzare. Nessun credito end-to-end o temporale.",
+      "oracle": "Per lo stesso ancoraggio assente e poi riservato, Explain e Traverse restituiscono lo stesso diniego POLICY_DENIED. Verificate le quattro firme di audit. Otto risposte complete per fase, con confronto di stato, tipo, corpo e metadati. Dal nodo visibile Explain segue due archi autorizzati e Traverse uno. Il riferimento uscente non visibile conta una sola redazione in entrambe le fasi. Un nodo alpha direttamente leggibile resta irraggiungibile passando per bravo. Nei due ordini delle radici miste Traverse coincide con la sola radice autorizzata, senza redazioni.",
       "register_line": 50,
       "requirement_id": "NFR-006",
       "tests": [
-        "test_json_ld_export_of_foreign_memory_matches_absence"
+        "test_graph_walks_of_foreign_memory_match_absence"
       ]
     },
-    "sha256": "a69cc323ff297d9f0e143fa26ab47bce4e8d3cc8eafbb531c3dfd68ec33c910e"
+    "sha256": "83c70f2342671c16e0ba56be6bb111c69e032077128f88ff9d129e7b2816737e"
   },
-  "unit_head": "1b9647792df7f9016d43dc8a3939066b4f1a6f86",
-  "unit_iteration": 19,
+  "unit_head": "63e92a556761a9d409cd414974ea16c7e43e1890",
+  "unit_iteration": 20,
   "unresolved_blockers": [
     "OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY",
     "OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY",
@@ -43030,7 +43494,7 @@
     "OCOR-DEV-0062-EVIDENCE-AND-TIMING",
     "OCOR-DEV-0062-TOOL-AUDIT-BOUNDARY"
   ],
-  "updated_at": "2026-12-13T08:05:23Z",
+  "updated_at": "2026-12-13T08:14:22Z",
   "verification_status": "NOT_REQUESTED",
   "worktree": ".ocor/worktrees/ocor-dev-0062",
   "worktree_status": "CLEAN_WIP_PUSHED"
