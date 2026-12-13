@@ -30,6 +30,13 @@
     "NFR-048",
     "NFR-050"
   ],
+  "reverse_traceability": {
+    "command": "python scripts/validate_test_reverse_traceability.py",
+    "corrective_action": "Add a single named_in_test entry for the three Register requirements. No existing entry changes.",
+    "diagnostic_head": "d04060d7c8d691e1611705ddb3891978298a33cf",
+    "finding": "ORPHAN_DESIGN: reports/tests/test_agentic_risk_inventory.py",
+    "result": "PASS"
+  },
   "roles": {
     "implementers": [
       {
@@ -146,6 +153,10 @@
           "test_stale_outputs_and_links_cannot_change_the_decision",
           "test_all_outcomes_and_invalid_task_shapes"
         ],
+        "rows": 0
+      },
+      "reports/traceability/OCOR_TEST_REVERSE_TRACEABILITY_INDEX.json": {
+        "functions": [],
         "rows": 0
       },
       "scripts/generate_agentic_risk_inventory.py": {
@@ -874,7 +885,8 @@
       "SELF-CHECK-ORACOLO (2026-11-14)",
       "SELF-CHECK-CELL-SCAN (2026-11-09)",
       "RECORD-ROLES-COHERENCE-SCAN (2026-11-09)"
-    ]
+    ],
+    "scan_protocol": "Run SELF-CHECK-CELL-SCAN and RECORD-ROLES-COHERENCE-SCAN on the exact review head. Store the head, counts and output digests with the iteration checkpoint and append them at evidence assembly."
   },
   "status": "IMPLEMENTATION_CHECKPOINT",
   "tests": [
