@@ -883,6 +883,7 @@ def junit_xml(nodes, *, outcome=None):
 
 
 def write_parts(root, nodeids, count, *, mutate=None):
+    import hashlib
     import json
     from xml.sax.saxutils import quoteattr
     parts = GUARD.partition(nodeids, count)
@@ -892,6 +893,7 @@ def write_parts(root, nodeids, count, *, mutate=None):
         part.mkdir(parents=True)
         executed = list(selected)
         meta = {'collected_count': len(nodeids), 'collected_sha256': collected, 'partition_sha256': GUARD.partition_digest(parts),
+                'weights_sha256': hashlib.sha256(GUARD.WEIGHTS_PATH.read_bytes()).hexdigest(),
                 'selected': selected, 'shard_count': count, 'shard_index': index}
         result = {'status': 'PASS', 'duration_seconds': 600.0 + index, 'shard_index': index, 'shard_count': count}
         outcome = None
@@ -1035,6 +1037,8 @@ def test_part_runs_only_its_verified_selection(tmp_path, monkeypatch):
     assert calls == [['tests/'], selected]
     assert launched[0][-len(selected):] == selected and 'tests/' not in launched[0]
     meta = json.loads((output / 'partition.json').read_text())
+    import hashlib
+    assert meta['weights_sha256'] == hashlib.sha256(GUARD.WEIGHTS_PATH.read_bytes()).hexdigest()
     assert meta['shard_index'] == 2 and meta['selected'] == selected
     result = json.loads((output / 'campaign_result.json').read_text())
     assert result['status'] == 'PASS' and result['shard_index'] == 2 and result['counts']['tests'] == len(selected)
@@ -1081,9 +1085,9 @@ def _selection_past_arg_max(tmp_path, env, suite, marker):
     import subprocess
     output = tmp_path / 'probe-output'
     output.mkdir()
-    count = 20000
+    count = 1024
     while count <= 400000:
-        selection = [f'tests/tasks/test_overflow.py::test_{index:06d}_{"n" * 40}' for index in range(count)]
+        selection = [f'tests/tasks/test_overflow.py::test_{index:06d}_{"n" * 8192}' for index in range(count)]
         commands = [
             [sys.executable, '-m', 'pytest', '-v', '--cov=src', '--cov-report=term-missing',
              f'--cov-report=json:{output / "runtime_coverage_post_approval.json"}',
@@ -1612,3 +1616,179 @@ def test_campaign_weights_generator_rejects_bad_source(tmp_path, defect, monkeyp
         local.write_bytes(timing_xml([('test_new', '2')] if defect == 'no-overlap' else [('test_a','0')]))
     with pytest.raises(ValueError):
         weights.generate(metadata, archives, local)
+
+
+def _weight_fixture(tmp_path, monkeypatch, change=None):
+    import json
+    path = tmp_path / 'weights.json'
+    profile = json.loads((Path(GUARD.__file__).parent / 'campaign_test_weights.json').read_bytes())
+    profile['functions'] = {'a::test_a': {'count': 4, 'mean': 0.02, 'maximum': 0.08},
+                            'b::test_b': {'count': 4, 'mean': 2, 'maximum': 4}}
+    if change:
+        change(profile)
+    path.write_text(json.dumps(profile))
+    monkeypatch.setattr(GUARD, 'WEIGHTS_PATH', path, raising=False)
+    return path
+
+
+@pytest.mark.parametrize('entry', ['partition', 'budget', 'aggregate'])
+@pytest.mark.parametrize('defect', ['missing', 'json', 'utf8', 'duplicate', 'negative', 'nan', 'inf',
+                                    'boolean', 'count', 'maximum', 'provenance', 'version', 'run',
+                                    'source', 'group', 'digest', 'empty', 'default', 'calibration'])
+def test_measured_consumers_reject_invalid_profile(tmp_path, monkeypatch, entry, defect):
+    import json
+    root, output = stub_aggregation(tmp_path, monkeypatch)
+    if entry == 'aggregate':
+        write_parts(root, NODEIDS, 3)
+    path = _weight_fixture(tmp_path, monkeypatch)
+    profile = json.loads(path.read_bytes())
+    stats = profile['functions']['a::test_a']
+    group = profile['groups']['rccad-full']
+    if defect == 'missing':
+        path.unlink()
+    elif defect == 'json':
+        path.write_text('[]')
+    elif defect == 'utf8':
+        path.write_bytes(b'\xff')
+    elif defect == 'duplicate':
+        path.write_bytes(b'{"head":"x",' + path.read_bytes()[1:])
+    else:
+        {
+            'negative': lambda: stats.update(mean=-1),
+            'nan': lambda: stats.update(mean=float('nan')),
+            'inf': lambda: stats.update(maximum=float('inf')),
+            'boolean': lambda: stats.update(mean=False),
+            'count': lambda: stats.update(count=0),
+            'maximum': lambda: stats.update(maximum=0),
+            'provenance': lambda: profile.pop('groups'),
+            'version': lambda: profile.update(generator_version=True),
+            'run': lambda: group.update(run_id=1.5),
+            'source': lambda: group.update(head='a' * 40),
+            'group': lambda: group.update(group='activation-full'),
+            'digest': lambda: group.update(junit_sha256=''),
+            'empty': lambda: profile.update(functions={}),
+            'default': lambda: profile.update(unmeasured_seconds=0),
+            'calibration': lambda: profile.update(local={'scale': -1}),
+        }[defect]()
+        path.write_text(json.dumps(profile))
+    with pytest.raises(GUARD.CampaignError, match='weights profile'):
+        if entry == 'aggregate':
+            GUARD.aggregate(root, tmp_path, 3, output, required_modules=[])
+        elif entry == 'partition':
+            GUARD.partition(NODEIDS, 3)
+        else:
+            GUARD.check_partition_budget(NODEIDS, 3)
+
+
+@pytest.mark.parametrize('entry', ['partition', 'budget', 'aggregate'])
+@pytest.mark.parametrize('scenario', ['measured', 'unseen', 'floor', 'helm', 'new_module', 'over_budget'])
+def test_measured_consumer_matrix(tmp_path, monkeypatch, entry, scenario):
+    import hashlib
+    root, output = stub_aggregation(tmp_path, monkeypatch)
+    path = _weight_fixture(tmp_path, monkeypatch)
+    nodes = [HELM, 'a.py::test_a[x]', 'b.py::test_b', 'c.py::new']
+    if scenario in ('new_module', 'over_budget'):
+        nodes.extend(f'new.py::test_new[{i}]' for i in range(1152))
+    if scenario == 'over_budget':
+        nodes.extend(f'other.py::test_other[{i}]' for i in range(950))
+    monkeypatch.setattr(GUARD, 'collect_nodeids', lambda *args: nodes)
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    if entry == 'partition':
+        parts = GUARD.partition(nodes, 2)
+        assert parts == [[HELM], nodes[1:]]
+        assert [GUARD.node_weight(n) for n in nodes[:4]] == [1200, 0.1, 2, 1]
+        return
+    if entry == 'aggregate':
+        write_parts(root, nodes, 2)
+
+    def evaluate():
+        if entry == 'aggregate':
+            return GUARD.aggregate(root, tmp_path, 2, output, required_modules=[])
+        return GUARD.check_partition_budget(nodes, 2)
+
+    if scenario == 'over_budget':
+        with pytest.raises(GUARD.CampaignError, match='2430.*minimum_parts=3.*unmeasured'):
+            evaluate()
+    else:
+        result = evaluate()
+        assert result['weights_sha256'] == digest
+        assert result['unmeasured_fraction'] == (len(nodes) - 2) / len(nodes)
+        expected = [1200, 3.1 + (1152 if scenario == 'new_module' else 0)]
+        if entry == 'aggregate':
+            assert result['weights_refresh_required'] is True
+            assert [p['predicted_seconds'] for p in result['parts']] == expected
+            assert result['union']['executed'] == len(nodes)
+        else:
+            assert result['predicted_seconds'] == expected
+
+
+@pytest.mark.parametrize('index', [1, 2, 3])
+def test_even_light_parts_refuse_before_selection(tmp_path, monkeypatch, index):
+    output, json = stub_completed_campaign(tmp_path, monkeypatch, seconds=10)
+    nodes = [HELM] + [f'{m}.py::test_new[{i}]' for m in 'abc' for i in range(1152)]
+    monkeypatch.setattr(GUARD, 'collect_nodeids', lambda *args: nodes)
+    monkeypatch.setattr(GUARD, 'collect_part_selection', lambda *args: pytest.fail('selection started'))
+    monkeypatch.setattr(sys, 'argv', ['campaign.py', '--execute', '--output-dir', str(output),
+                                      '--shard-index', str(index), '--shard-count', '3'])
+    assert GUARD.main() == 1
+    error = json.loads((output / 'campaign_result.json').read_bytes())['error']
+    assert 'minimum_parts=4' in error and 'unmeasured' in error and '3225.6' in error
+
+
+def test_only_two_ci_modules_split_by_whole_function():
+    for suffix in ('', '_part_2', '_part_3', '_part_20'):
+        module = f'tests/tasks/test_ocor_dev_rem_0063{suffix}.py'
+        nodes = [f'{module}::T::test_{f}[{i}::[]]' for i in range(4) for f in 'ab']
+        assert GUARD.partition_units(nodes) == [nodes]
+        if suffix in ('', '_part_2'):
+            assert GUARD.partition(nodes, 2) == [nodes[::2], nodes[1::2]]
+        else:
+            with pytest.raises(GUARD.CampaignError, match='units'):
+                GUARD.partition(nodes, 2)
+
+
+def test_no_minimum_with_unsplittable_module():
+    nodes = [HELM] + [f'huge.py::test_new[{i}]' for i in range(1736)]
+    with pytest.raises(GUARD.CampaignError, match='minimum_parts=None.*unmeasured.*huge.py'):
+        GUARD.check_partition_budget(nodes, 2)
+
+
+@pytest.mark.parametrize('delta,accepted', [(-0.001, True), (0, True), (0.001, False)])
+def test_budget_margin(delta, accepted):
+    assert GUARD.within_budget((2430 + delta) / 1.4) is accepted
+
+
+@pytest.mark.parametrize('duration,unknown,refresh', [(13.99, 0, False), (14, 1, False), (14.01, 1, True), (14, 2, True)])
+def test_refresh_signal_thresholds(tmp_path, monkeypatch, duration, unknown, refresh):
+    root, output = stub_aggregation(tmp_path, monkeypatch)
+    nodes = [f'm{i}.py::t' for i in range(20)]
+    _weight_fixture(tmp_path, monkeypatch, lambda p: p.update(functions={
+        f'm{i}::t': dict(count=4, maximum=1, mean=1) for i in range(unknown, 20)}))
+    monkeypatch.setattr(GUARD, 'collect_nodeids', lambda *args: nodes)
+    write_parts(root, nodes, 2, mutate=lambda i, e, m, r: (e, m, dict(r, duration_seconds=duration), None))
+    result = GUARD.aggregate(root, tmp_path, 2, output, required_modules=[])
+    assert result['weights_refresh_required'] is refresh
+    assert result['unmeasured_fraction'] == unknown / 20
+
+
+@pytest.mark.parametrize('defect', ['absent', 'wrong', 'stale', 'nan', 'negative', 'bool'])
+def test_aggregate_binds_profile_and_finite_duration(tmp_path, monkeypatch, defect):
+    import json
+    root, output = stub_aggregation(tmp_path, monkeypatch)
+    path = _weight_fixture(tmp_path, monkeypatch)
+
+    def mutate(i, e, m, r):
+        if i == 2:
+            if defect == 'absent':
+                m.pop('weights_sha256', None)
+            elif defect == 'wrong':
+                m['weights_sha256'] = '0' * 64
+            elif defect != 'stale':
+                r['duration_seconds'] = {'nan': float('nan'), 'negative': -1, 'bool': True}[defect]
+        return e, m, r, None
+
+    write_parts(root, NODEIDS, 3, mutate=mutate)
+    if defect == 'stale':
+        path.write_text(json.dumps(json.loads(path.read_bytes()), indent=2))
+    with pytest.raises(GUARD.CampaignError, match='weights|duration|range'):
+        GUARD.aggregate(root, tmp_path, 3, output, required_modules=[])

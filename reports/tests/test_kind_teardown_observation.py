@@ -2142,3 +2142,31 @@ class Rem0068GuardAdmission(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class Rem0073MeasuredPartitionAdmission(unittest.TestCase):
+    def test_only_exact_measured_partition_delta(self):
+        text = (Path(__file__).resolve().parents[2] / CAMPAIGN_PATH).read_text()
+        restored = normalize_rem0073_measured_partition(text)
+        self.assertEqual(hashlib.sha256(restored.encode()).hexdigest(),
+                         '14c1b60569eb1ff7d8c121d798130940ecade43df0e1fc92d196644dc8af854c')
+        self.assertEqual(normalize_rem0063_ci_argv_launcher(restored), baseline_text(CAMPAIGN_PATH))
+        self.assertEqual(current_guard_failures({}), set())
+        for start, stop, *_ in REM0073_FRAGMENTS:
+            fragment = text[start:stop]
+            missing = text[:start] + text[stop:]
+            for changed in (missing, missing + fragment, text + fragment, text[:start] + '# note\n' + text[start:]):
+                self.assertEqual(current_guard_failures({CAMPAIGN_PATH: changed}), {CURRENT_PROOF})
+        for original, replacement in [
+            ('DEFAULT_TEST_WEIGHT = 0.1', 'DEFAULT_TEST_WEIGHT = 0.01'),
+            ('PART_LIMIT_SECONDS = 2700', 'PART_LIMIT_SECONDS = 2701'),
+            ('"-m", "pytest", "-v"', '"-m", "pytest", "-q"'),
+            ('if missing_files :=', 'if False and (missing_files :='),
+            ('2430', '2431'),
+        ]:
+            self.assertIn(original, text)
+            self.assertEqual(current_guard_failures({CAMPAIGN_PATH: text.replace(original, replacement, 1)}),
+                             {CURRENT_PROOF})
+        path = '.github/workflows/ocor-validation-closure.yml'
+        self.assertEqual(current_guard_failures({path: (Path(__file__).resolve().parents[2] / path).read_text() + '# note\n'}),
+                         {CURRENT_PROOF})
