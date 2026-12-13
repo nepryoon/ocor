@@ -1,11 +1,13 @@
-"""G7-REVIEW-AND-CANDIDATE-CRITERIA §§1–4, 6 and FABLE52-PLAN-STATE-DOC-REFRESH A1. Planning checks only."""
+"""G7-REVIEW-AND-CANDIDATE-CRITERIA §§1–4, 6 and FABLE52-PLAN-STATE-DOC-REFRESH A1/B1. Planning checks only."""
 
 from __future__ import annotations
 
 import csv
 import hashlib
 import json
+import re
 import runpy
+import tomllib
 from graphlib import TopologicalSorter
 from pathlib import Path
 
@@ -220,3 +222,28 @@ def test_infrastructure_snapshot_maps_every_locked_id_to_a_ready_probe() -> None
     assert set(groups) <= results.keys()
     assert set(results.values()) == {"READY"}
     assert sorted(key for name in results for key in groups.get(name, [name])) == snapshot["services_ready"]
+
+
+def test_root_guidance_uses_the_two_approved_b1_blocks() -> None:
+    # Only these two fragments are fixed by B1. The rest can evolve independently.
+    text = (ROOT / "AGENTS.md").read_bytes()
+    introduction = text.split(b"\n\n", 1)[1].split(b"\n## Regole assolute", 1)[0]
+    tree = text.split(b"## Struttura", 1)[1].split(b"\n```\n", 2)[1]
+    tools = tree[tree.index(b"prompts/ "):] + b"\n"
+    assert hashlib.sha256(introduction).hexdigest() == "83c0c03bdb4b72c53542eb2a0e8a1fb1614917f1c054bd1bf3f3579f4fee47c5"
+    assert hashlib.sha256(tools).hexdigest() == "fa3c7e5be2ff59297399998a754e51609633a7d17ece6d8454aa6123166c6304"
+
+
+def test_runtime_guidance_matches_the_po_text() -> None:
+    text = (ROOT / "ocor-runtime/AGENTS.md").read_bytes()
+    assert hashlib.sha256(text).hexdigest() == "ae9c4a6e18a8cc67e69f94b609ce5060095cd8b454d019160d47c68a6dbf6a34"
+
+
+def test_strict_mypy_discovers_the_plan_generator() -> None:
+    config = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["tool"]["mypy"]
+    assert config["strict"] is True
+    assert "scripts" in config["files"]
+    generator = "scripts/build_ocor_development_plan.py"
+    assert (ROOT / generator).is_file()
+    for pattern in config.get("exclude", []):
+        assert not re.search(pattern, generator)
