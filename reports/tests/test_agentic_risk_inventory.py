@@ -394,6 +394,87 @@ class RiskMapRefreshTests(unittest.TestCase):
                     with self.assertRaises(SystemExit):
                         self.mod.scan_tools(self.root)
 
+    def test_missing_or_duplicate_register_rows_and_missing_anchors(self) -> None:
+        register = self.root / self.mod.REGISTER
+        register.parent.mkdir(parents=True)
+        for requirement in ("NFR-038", "NFR-048", "NFR-050"):
+            for count in (0, 2):
+                lines = (ROOT / self.mod.REGISTER).read_text().splitlines(keepends=True)
+                register.write_text(
+                    "".join(
+                        line * count if f"| `{requirement}` |" in line else line
+                        for line in lines
+                    )
+                )
+                with (
+                    self.subTest(req=requirement, count=count),
+                    self.assertRaises(SystemExit),
+                ):
+                    self.mod._register_lines(self.root)
+        with self.assertRaises(SystemExit):
+            self.mod._cite(self.root, self.mod.REGISTER, "missing-anchor")
+        with self.assertRaises(SystemExit):
+            self.mod._cite(self.root, self.mod.ADD, "missing-file")
+
+    def test_stale_outputs_and_links_cannot_change_the_decision(self) -> None:
+        for directory in self.mod.SCAN_ROOTS:
+            (self.root / directory).mkdir(parents=True)
+        sources = {
+            self.mod.REGISTER,
+            self.mod.ORCHESTRATOR,
+            self.mod.STATE,
+            self.mod.REQUEST_PATH,
+        }
+        for row in self.mod.build(ROOT)["rows"]:
+            sources.update(ref["path"] for ref in row["references"])
+        for path in sources:
+            (self.root / path).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / path).write_bytes((ROOT / path).read_bytes())
+        cli = ["--root", str(self.root)]
+        self.assertEqual(self.mod.main(cli + ["--check"]), 1)
+        self.assertEqual(self.mod.main(cli + ["--write"]), 0)
+        expected = self.mod.render_all(self.root)
+        self.assertEqual(self.mod.main(cli + ["--write"]), 0)
+        self.assertEqual(self.mod.main(cli + ["--check"]), 0)
+        decision = self.root / self.mod.REQUEST_PATH
+        original = decision.read_bytes()
+        for relative, text in expected.items():
+            output = self.root / relative
+            self.assertEqual(output.read_bytes(), text.encode())
+            for kind in ("hard", "symbolic"):
+                with self.subTest(output=relative, kind=kind):
+                    output.unlink()
+                    if kind == "hard":
+                        output.hardlink_to(decision)
+                    else:
+                        output.symlink_to(decision)
+                    try:
+                        with self.assertRaises(SystemExit):
+                            self.mod.write(self.root)
+                        self.assertEqual(decision.read_bytes(), original)
+                    finally:
+                        output.unlink()
+                        decision.write_bytes(original)
+                        output.write_text(text)
+        with self.assertRaises(SystemExit):
+            self.mod.main(cli + ["--check", "--write"])
+
+    def test_all_outcomes_and_invalid_task_shapes(self) -> None:
+        for resolved, sealed, expected in (
+            (False, False, "GAP"),
+            (False, True, "GAP"),
+            (True, False, "PARTIAL"),
+            (True, True, "CONTROL_PRESENT"),
+        ):
+            with self.subTest(resolved=resolved, sealed=sealed):
+                self.assertEqual(self.mod._outcome(resolved, sealed)[0], expected)
+        path = self.root / self.mod.STATE
+        path.parent.mkdir(parents=True)
+        for invalid in (None, {}, [False], [""], ["OCOR-DEV-0062"] * 2):
+            path.write_text(json.dumps({"completed_evidence_tasks": invalid}))
+            with self.subTest(invalid=invalid), self.assertRaises(SystemExit):
+                self.mod._completed(self.root)
+
 
 if __name__ == "__main__":
     unittest.main()
