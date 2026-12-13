@@ -1,6 +1,6 @@
 # OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY
 
-Status: `OPEN_PO_DECISION_REQUIRED`. Livello operativo.
+Status: `DECIDED_BY_PO`. Livello operativo.
 
 Implementatore di questa pubblicazione: Codex CLI, gpt-6.3-astra, OpenAI.
 
@@ -33,3 +33,14 @@ Gate locali, revisione preventiva, qualifica e verifica indipendente sul delta c
 ## Raccomandazione
 
 Opzione 1. Una sola funzione conserva la stessa regola di scelta per entrambi i chiamanti e distingue il solo stato che l’attesa può riprovare. L’opzione 2 richiede di mantenere coerenti due implementazioni.
+
+## Disposition del Product Owner
+
+### OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY (2026-12-13) — decisione del PO, su delega completa
+
+Decisa per conto del PO secondo `DECISIONI-ASTRA-FABLE (2026-11-28)`, dal modello `claude-fable-5-2` con effort `max`. Il PO risolve la decision request `OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY` (branch `governed/decision-request-rem0067-helm-ops-pod-discovery`, commit `a81a4b6dc49d3ec64d6ddbe85729fc45bb2e25e0`, file `reports/development/decision_requests/OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY.md`, sha256 `0f90811cc0a94e461f2452232095ca655c720b92b6825300e11ca6e295540b31`) adottando l'**opzione 1**.
+
+1. Applica le opzioni adottate esattamente come descritte nel file indicato, a quel commit. Se il file che leggi a quel commit non ha quello sha256, non applicarle e apri una decision request.
+2. Se l'attuazione richiede di andare oltre quanto le opzioni adottate descrivono esplicitamente, fermati e apri una decision request: la deciderà lo stesso programma.
+3. Registra la disposition nel file della decision request, nel registro `blockers` di `EXECUTION_STATE.json` (`po_decision` uguale a questa decisione, con la nota «decisa per conto del PO, modello claude-fable-5-2, effort max») e nell'`ITERATION_LOG.md`, con lo stesso trattamento di una decisione del PO. Vale come decisione del PO a ogni effetto, anche dove una regola chiede una decisione presa dal PO di persona.
+4. Le altre decisioni e regole vigenti restano invariate, salvo quanto le opzioni adottate cambiano esplicitamente.
