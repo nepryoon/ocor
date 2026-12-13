@@ -33,13 +33,13 @@ Scores use 1 (poor/high risk) to 5 (strong/low risk); weights total 100.
 | Compatibility migration risk | 2 | 2 | 4 | 4 | 5 |
 | **Weighted total** | **100** | **50.4** | **74.4** | **87.2** | **98.4** |
 
-Selected: **D — evidence-derived hybrid**. It constrains shared foundation to canonical contracts and evidence mechanics, executes 13 real-service/fidelity spikes before irreversible choices, establishes an early real C1–C8 thread, then expands in bounded vertical increments. Sensitivity: D remains first when any single criterion weight changes by ±20%; C becomes competitive only if contract/regression and real-backend evidence weights are jointly reduced, a disqualifying governance posture.
+Selected: **D — evidence-derived hybrid**. The shared foundation covers canonical contracts and evidence collection. G2 includes 13 spikes and 15 infrastructure tasks. The spikes test real services and model fidelity before irreversible choices. The team then connects C1–C8 in a first end-to-end thread and expands it in stages. Sensitivity: D remains first when any single criterion weight changes by ±20%; C becomes competitive only if contract/regression and real-backend evidence weights are jointly reduced, a disqualifying governance posture.
 
 Disqualifiers: A defers integration; B overbuilds before backend proof; C risks duplicated contracts; D is invalid if spike results are promoted as final evidence.
 
 ## Workstreams
 
-All WS-00–WS-13 are represented in the 69-task backlog. WS-00 protects deterministic delivery; WS-01 fixes cross-cutting contracts; WS-02..WS-09 implement C1..C8; WS-10 implements all governed memory; WS-11 integrates security; WS-12 owns deployment/recovery; WS-13 owns independent verification and evidence.
+All WS-00–WS-13 are represented in the 84-task backlog. WS-00 protects deterministic delivery; WS-01 fixes cross-cutting contracts; WS-02..WS-09 implement C1..C8; WS-10 implements all governed memory; WS-11 integrates security; WS-12 owns deployment/recovery; WS-13 owns independent verification and evidence.
 
 ## Gates
 
@@ -47,7 +47,7 @@ All WS-00–WS-13 are represented in the 69-task backlog. WS-00 protects determi
 |---|---|---|---|---|---|---|---|---|---|---|
 | G0 | OCOR-DEV-0001, OCOR-DEV-0002, OCOR-DEV-0003, OCOR-DEV-0004, OCOR-DEV-0005, OCOR-DEV-0006 | DEC-209 authority and clean origin/main are verified. | Deterministic environment, branch protection contract, task ledger and baseline results exist. | immutable-path guard, clean-environment reproducibility, mandatory-red CI probe, manifest self-test | GitHub Actions | `reports/evidence/G0/MANIFEST.json` | Revert planning/bootstrap commits; no data migration exists. | Freeze implementation task dispatch and repair baseline reproducibility. | Delivery Coordinator plus Configuration Manager | No runtime-conformance, E1, PoC-GO or Production claim. |
 | G1 | OCOR-DEV-0007, OCOR-DEV-0008, OCOR-DEV-0009, OCOR-DEV-0010, OCOR-DEV-0011, OCOR-DEV-0012, OCOR-DEV-0013, OCOR-DEV-0014 | G0 is green and approved contracts are hash-pinned. | Canonical types, GCS, leases, errors, evidence envelopes, generated-boundary rules and contract tests are green. | JSON Schema positive/negative branches, OpenAPI 3.1 validation, Proto3 compilation, cross-language canonical-byte vectors, generated SDK drift | local schema validators, protoc | `reports/evidence/G1/MANIFEST.json` | Revert contract implementation while retaining compatibility adapters and stored-version readers. | Block component work; resolve contract drift through governed decision if semantics differ. | Contract Authority and Integration Agent | No backend selection or runtime verification from schema validation. |
-| G2 | OCOR-DEV-0015, OCOR-DEV-0016, OCOR-DEV-0017, OCOR-DEV-0018, OCOR-DEV-0019, OCOR-DEV-0020, OCOR-DEV-0021, OCOR-DEV-0022, OCOR-DEV-0023, OCOR-DEV-0024, OCOR-DEV-0025, OCOR-DEV-0026, OCOR-DEV-0027 | G1 contracts are fixed and disposable environments are available. | All critical spikes have reproducible evidence and an explicit retain/harden/discard disposition. | each spike's real-service positive, negative and fault oracle, clean rerun reproducibility, retain/harden/discard disposition validation | PostgreSQL, TypeDB, Jena, Kafka/Strimzi, OPA, Keycloak, SPIFFE/SPIRE, OpenBao | `reports/evidence/G2/MANIFEST.json` | Destroy disposable spike environments; retain only manifests and decision inputs. | Create a blocking governance decision; do not silently substitute technology. | Architecture Review Authority for architecture-affecting outcomes | Spike success is not final implementation evidence or PoC conformance. |
+| G2 | OCOR-DEV-0015, OCOR-DEV-0016, OCOR-DEV-0017, OCOR-DEV-0018, OCOR-DEV-0019, OCOR-DEV-0020, OCOR-DEV-0021, OCOR-DEV-0022, OCOR-DEV-0023, OCOR-DEV-0024, OCOR-DEV-0025, OCOR-DEV-0026, OCOR-DEV-0027, OCOR-DEV-0070, OCOR-DEV-0071, OCOR-DEV-0072, OCOR-DEV-0073, OCOR-DEV-0074, OCOR-DEV-0075, OCOR-DEV-0076, OCOR-DEV-0077, OCOR-DEV-0078, OCOR-DEV-0079, OCOR-DEV-0080, OCOR-DEV-0081, OCOR-DEV-0082, OCOR-DEV-0083, OCOR-DEV-0084 | G1 contracts are fixed and disposable environments are available. | All critical spikes have reproducible evidence and an explicit retain/harden/discard disposition. | each spike's real-service positive, negative and fault oracle, clean rerun reproducibility, retain/harden/discard disposition validation | PostgreSQL, TypeDB, Jena, Kafka/Strimzi, OPA, Keycloak, SPIFFE/SPIRE, OpenBao | `reports/evidence/G2/MANIFEST.json` | Destroy disposable spike environments; retain only manifests and decision inputs. | Create a blocking governance decision; do not silently substitute technology. | Architecture Review Authority for architecture-affecting outcomes | Spike success is not final implementation evidence or PoC conformance. |
 | G3 | OCOR-DEV-0028, OCOR-DEV-0029, OCOR-DEV-0030, OCOR-DEV-0031 | Relevant G2 risks are resolved and qualifying services are pinned. | One synthetic thread traverses real C1-C8 boundaries with fail-closed controls and reproducible receipts. | real C1-C8 thin mission thread, control-plane outage, stale GCS/lease/decision, correlation and evidence-chain checks | PostgreSQL, TypeDB, Jena, Kafka, OPA/Keycloak | `reports/evidence/G3/MANIFEST.json` | Revert the slice release and restore the pre-slice schema snapshot. | Return failing boundary to its owning workstream; no partial mission-thread claim. | Integration Agent and Independent Conformance Reviewer | No E1 or PoC-GO; a thin slice does not cover the 285-requirement universe. |
 | G4 | OCOR-DEV-0032, OCOR-DEV-0033, OCOR-DEV-0034, OCOR-DEV-0035, OCOR-DEV-0036, OCOR-DEV-0037, OCOR-DEV-0038, OCOR-DEV-0039, OCOR-DEV-0040, OCOR-DEV-0041, OCOR-DEV-0042, OCOR-DEV-0043, OCOR-DEV-0044, OCOR-DEV-0045, OCOR-DEV-0046, OCOR-DEV-0047, OCOR-DEV-0048, OCOR-DEV-0049 | G3 thread is repeatable and compatibility boundaries are explicit. | C1-C8 responsibilities, the 44-transition FSM and security/operations integrations meet task-level oracles. | component unit/property/contract tests, real-service integration, 44-transition implementation equality, fault and compatibility migration | all selected PoC services | `reports/evidence/G4/MANIFEST.json` | Rollback per component release and replay from the last compatible canonical checkpoint. | Quarantine the component increment; keep prior compatible slice active. | Delivery Coordinator after independent task review | No global Verified state before qualifying campaigns. |
 | G5 | OCOR-DEV-0050, OCOR-DEV-0051, OCOR-DEV-0052, OCOR-DEV-0053, OCOR-DEV-0054, OCOR-DEV-0055, OCOR-DEV-0056, OCOR-DEV-0057, OCOR-DEV-0058, OCOR-DEV-0059 | C3, C4, C6, C8 and security controls required by memory are green. | All kinds, scopes and lifecycle semantics are implemented; preparatory tests are green. | all kind/scope admission cases, retrieval and non-interference, lifecycle/deletion/restore, context replay and C6/C3 promotion | PostgreSQL, object store, full-text index, vector index, OPA/Keycloak | `reports/evidence/G5/MANIFEST.json` | Disable new memory admissions, preserve immutable versions/tombstones and restore prior readers. | Full-memory runtime remains NO-GO; no kind or scope may be deferred. | Governed Memory Lead plus Security Reviewer | No full-memory claim until FGM-01–FGM-20 qualify at G6. |
@@ -58,38 +58,39 @@ The separate Production campaign is deliberately absent from implementation task
 
 ## Dependency and parallelisation model
 
-The machine DAG has 28 waves. Critical path (161 nominal agent-days): `OCOR-DEV-0001 → OCOR-DEV-0002 → OCOR-DEV-0003 → OCOR-DEV-0007 → OCOR-DEV-0008 → OCOR-DEV-0009 → OCOR-DEV-0010 → OCOR-DEV-0013 → OCOR-DEV-0015 → OCOR-DEV-0016 → OCOR-DEV-0029 → OCOR-DEV-0030 → OCOR-DEV-0031 → OCOR-DEV-0046 → OCOR-DEV-0050 → OCOR-DEV-0051 → OCOR-DEV-0052 → OCOR-DEV-0054 → OCOR-DEV-0055 → OCOR-DEV-0057 → OCOR-DEV-0058 → OCOR-DEV-0059 → OCOR-DEV-0062 → OCOR-DEV-0065 → OCOR-DEV-0066 → OCOR-DEV-0067 → OCOR-DEV-0068 → OCOR-DEV-0069`. Near-critical paths run through TypeDB/Jena/Kafka and the memory deletion/restore chain; they converge at `OCOR-DEV-0065` and must not be delayed behind component-local polish.
+The machine DAG has 29 waves. Critical path (161 nominal agent-days): `OCOR-DEV-0001 → OCOR-DEV-0002 → OCOR-DEV-0003 → OCOR-DEV-0007 → OCOR-DEV-0008 → OCOR-DEV-0009 → OCOR-DEV-0010 → OCOR-DEV-0013 → OCOR-DEV-0015 → OCOR-DEV-0016 → OCOR-DEV-0029 → OCOR-DEV-0030 → OCOR-DEV-0031 → OCOR-DEV-0046 → OCOR-DEV-0050 → OCOR-DEV-0051 → OCOR-DEV-0052 → OCOR-DEV-0054 → OCOR-DEV-0055 → OCOR-DEV-0057 → OCOR-DEV-0058 → OCOR-DEV-0059 → OCOR-DEV-0062 → OCOR-DEV-0065 → OCOR-DEV-0066 → OCOR-DEV-0067 → OCOR-DEV-0068 → OCOR-DEV-0069`. Near-critical paths run through TypeDB/Jena/Kafka and the memory deletion/restore chain; they converge at `OCOR-DEV-0065` and must not be delayed behind component-local polish.
 
 | Wave | Ready tasks | Maximum safe concurrency |
 |---:|---:|---:|
 | 1 | 1 | 1 |
 | 2 | 2 | 2 |
-| 3 | 3 | 3 |
-| 4 | 1 | 1 |
-| 5 | 1 | 1 |
-| 6 | 1 | 1 |
-| 7 | 1 | 1 |
-| 8 | 4 | 4 |
-| 9 | 8 | 6 |
-| 10 | 2 | 2 |
+| 3 | 4 | 4 |
+| 4 | 2 | 2 |
+| 5 | 2 | 2 |
+| 6 | 7 | 6 |
+| 7 | 2 | 2 |
+| 8 | 6 | 6 |
+| 9 | 7 | 6 |
+| 10 | 1 | 1 |
 | 11 | 4 | 4 |
-| 12 | 2 | 2 |
-| 13 | 1 | 1 |
-| 14 | 9 | 6 |
-| 15 | 7 | 6 |
-| 16 | 2 | 2 |
-| 17 | 3 | 3 |
-| 18 | 2 | 2 |
-| 19 | 3 | 3 |
-| 20 | 2 | 2 |
-| 21 | 1 | 1 |
+| 12 | 4 | 4 |
+| 13 | 3 | 3 |
+| 14 | 1 | 1 |
+| 15 | 9 | 6 |
+| 16 | 7 | 6 |
+| 17 | 2 | 2 |
+| 18 | 3 | 3 |
+| 19 | 2 | 2 |
+| 20 | 3 | 3 |
+| 21 | 2 | 2 |
 | 22 | 1 | 1 |
-| 23 | 3 | 3 |
-| 24 | 1 | 1 |
+| 23 | 1 | 1 |
+| 24 | 3 | 3 |
 | 25 | 1 | 1 |
 | 26 | 1 | 1 |
 | 27 | 1 | 1 |
 | 28 | 1 | 1 |
+| 29 | 1 | 1 |
 
 Shared-file collision zones are canonical contracts, evidence manifests, C3 migrations, C6 FSM tables and deployment charts. They have one owner per wave; other tasks consume versioned interfaces. Isolated worktrees are recommended for every dependency-ready task except integration barriers 0031, 0049, 0065 and 0067–0069.
 

@@ -1094,6 +1094,8 @@ def plan_md(backlog: dict[str, Any], tasks: list[dict[str, Any]]) -> str:
         f"| {gid} | {', '.join(g['required_tasks'])} | {g['entry']} | {g['exit']} | {', '.join(g['required_tests'])} | {', '.join(g['services'])} | `{g['evidence']}` | {g['rollback']} | {g['failure']} | {g['authority']} | {g['prohibited']} |"
         for gid, g in backlog["gates"].items()
     )
+    g2_tasks = [task for task in tasks if task["delivery_gate"] == "G2"]
+    spikes = sum(task["title"].startswith("SPIKE ") for task in g2_tasks)
     wave_counts = Counter(t["parallel_wave"] for t in tasks)
     wave_rows = "\n".join(f"| {wave} | {count} | {min(count, 6 if wave > 2 else 3)} |" for wave, count in sorted(wave_counts.items()))
     cp = backlog["graph_analysis"]["critical_path"]
@@ -1116,7 +1118,7 @@ Scores use 1 (poor/high risk) to 5 (strong/low risk); weights total 100.
 {strategy_rows}
 | **Weighted total** | **100** | **{strategy['totals_out_of_100']['A_COMPONENT_FIRST']}** | **{strategy['totals_out_of_100']['B_FOUNDATION_FIRST']}** | **{strategy['totals_out_of_100']['C_RISK_FIRST_VERTICAL']}** | **{strategy['totals_out_of_100']['D_EVIDENCE_DERIVED_HYBRID']}** |
 
-Selected: **D — evidence-derived hybrid**. It constrains shared foundation to canonical contracts and evidence mechanics, executes 13 real-service/fidelity spikes before irreversible choices, establishes an early real C1–C8 thread, then expands in bounded vertical increments. Sensitivity: {strategy['sensitivity']}
+Selected: **D — evidence-derived hybrid**. The shared foundation covers canonical contracts and evidence collection. G2 includes {spikes} spikes and {len(g2_tasks) - spikes} infrastructure tasks. The spikes test real services and model fidelity before irreversible choices. The team then connects C1–C8 in a first end-to-end thread and expands it in stages. Sensitivity: {strategy['sensitivity']}
 
 Disqualifiers: A defers integration; B overbuilds before backend proof; C risks duplicated contracts; D is invalid if spike results are promoted as final evidence.
 
