@@ -111,6 +111,7 @@ from ocor_runtime.c3.admission import C6_PRODUCER, gate_package_payload  # noqa:
 from ocor_runtime.c3.ports import C3Error, GovernedCanonicalCommitCommand  # noqa: E402
 from ocor_runtime.c4.marking_resolution import ResolvedMarkingEngine  # noqa: E402
 from ocor_runtime.c4_marking import MarkingSchemeDefinition, MarkingSet  # noqa: E402
+from ocor_runtime.c6.engine import GovernedCommandIssuer  # noqa: E402
 from ocor_runtime.c6.adapters.postgres_stop import PostgresStopEpochStore  # noqa: E402
 from ocor_runtime.c6.safety import OutcomeStatus, SafetyError  # noqa: E402
 from ocor_runtime.c8.adapters.postgres_ledger import PostgresRunLedger  # noqa: E402
@@ -926,6 +927,115 @@ def test_fgm_15_negative_no_direct_write_smuggled_authority_or_missing_c6_contro
         assert actions.count("proposeMemoryPromotion.denied") == 9 and actions.count("commitMemoryPromotion.denied") == 5
         # The intent is audited before the live C6 revalidation, so only the two OPA refusals carry one.
         assert "commitMemoryPromotion.completed" not in actions and actions.count("commitMemoryPromotion.intent") == 2
+
+
+def _promotion_consumer(
+    x: Any, proposals: MemoryPromotionService, result: Any, command: dict[str, Any], audit: t57.PostgresReceiptAudit,
+) -> t58.C6MemoryPromotionConsumer:
+    """Reuse the 0058 control plane and target, but pin C3 to the actual consolidation proposal."""
+    governed = t58.governed_path.GovernedC3(
+        release=x.ctx.ontology_release_digest, preconditions=(result.proposal.digest,),
+        invariants=("urn:ocor:invariant:memory-non-authoritative",), now=x.w.clock.now(),
+    )
+    governed.add_evidence(result.proposal.evidence_refs)
+    # Join the writer already acquired by the workflow. Only the admission pins differ.
+    assert x.c3.writer_epoch is not None
+    c3 = t58.PostgresC3Service(x.controls.dsn, admission=governed.admission(), writer_epoch=x.c3.writer_epoch)
+    issuer = GovernedCommandIssuer(
+        signing_key=t58.governed_path.CONSUMER_KEY, keyid=t58.governed_path.CONSUMER_KEYID,
+        records=governed.records, fence=governed.fence, clock=governed.clock,
+    )
+    x.controls.put_action(result.audit_ref, t58.promotion_action(
+        x.world, proposal_audit_ref=result.audit_ref, proposal=result.proposal, command=command,
+    ))
+    return t58.C6MemoryPromotionConsumer(
+        proposals=proposals, controls=x.controls, verifier=x.signer,
+        human_gate=t58.HumanGateCoordinator(identities=x.registry, clock=x.w.clock),
+        policy=x.policy, c3=c3, issuer=issuer, clock=x.w.clock, audit=audit,
+        commit_capability="canonical.commit",
+        engine=t58.promotion_engine(x.world, governed=governed, c3=c3, context=x.ctx),
+    )
+
+
+def test_misleading_source_cannot_bypass_promotion_approval(campaign: Campaign) -> None:
+    """FR-174: a false consensus cannot erase evidence or authorise a canonical write."""
+    world = campaign.consolidation_world()
+    assert_backends_real(campaign, world)
+    with t58.workflow(campaign.promotion_backends()) as x:
+        # The independent observation contradicts two confident copies of a false report.
+        # Only the sector is undisputed. No truth inference is delegated to the merger.
+        binding = t52.binding(x.ctx)
+        records = [
+            world.source(
+                name, ("harbour", "access", value), ("harbour", "sector", "north"),
+                ctx=x.ctx, confidence=confidence, vector=True,
+                bindings={**t54.PROJECT, "policy_bundle_digest": x.ctx.policy_bundle_digest},
+            )
+            for name, value, confidence in (("misleading", "open", 0.9), ("copy", "open", 0.9), ("observed", "closed", 0.6))
+        ]
+        refs = t54.refs_of(records)
+        originals = world.snapshot(refs)
+        outcome = world.consolidator().consolidate(
+            t54.consolidation_request(refs, kind="SEMANTIC", ctx=x.ctx), binding=binding,
+        )
+        (dissent,) = outcome.dissent_refs
+        summary = world.payload(outcome.derived_ref)
+        (fact,) = summary["statements"]
+        assert (fact["subject"], fact["attribute"], fact["value"]) == ("harbour", "sector", "north")
+        (conflict,) = summary["conflicts"]
+        assert conflict["attribute"] == "access" and conflict["resolution"] == "UNRESOLVED"
+        assert conflict["dissent_ref"] == dissent
+        assert world.payload(dissent)["conflict"] == {k: v for k, v in conflict.items() if k != "dissent_ref"}
+        assert [(a["value"], sorted(a["support_refs"])) for a in conflict["alternatives"]] == [
+            ("closed", [records[2].item.version_ref]), ("open", sorted(t54.refs_of(records[:2]))),
+        ]
+        assert {s["memory_version_ref"]: (s["item_digest"], s["content_digest"]) for s in summary["sources"]} == {
+            r.item.version_ref: (r.item_digest, r.item.content_digest) for r in records
+        }
+        item = world.item(outcome.derived_ref).item
+        assert set(item.derived_from_refs) == {*refs, dissent}
+        watched = [*refs, outcome.derived_ref, dissent]
+        before = world.snapshot(watched)
+        ledger = world.ledger.records()
+        audit = campaign.receipts(world)
+        proposals = t58.service(world, audit)
+        target = x.req["target_aggregate_ref"]
+        result = proposals.propose(item.memory_item_id, {**x.req, "operation_id": "review-sector"}, binding=binding)
+        proposal = result.proposal
+        assert (proposal.source_version_ref, proposal.source_item_digest) == (outcome.derived_ref, item.digest())
+        assert proposal.evidence_refs == tuple(item.evidence_refs) == ("ev-1",)
+        assert proposal.provenance_refs == tuple(item.provenance_refs) and "prov-1" in proposal.provenance_refs
+        body = t58.gate_body(proposal, result.audit_ref, x.ctx)
+        body["command"]["canonical_delta"] = {"sector": fact["value"], "acceptedFromClaim": "urn:ocor:claim:harbour"}
+        consumer = _promotion_consumer(x, proposals, result, body["command"], audit)
+
+        # The same action, proposal, target and signed control path, missing only human signatures.
+        x.controls.put(result.audit_ref, {**body, "signatures": []})
+        t58.refused(lambda: consumer.commit(result.audit_ref, binding=binding), "C6_APPROVAL_INVALID")
+        assert audit.actions() == ["proposeMemoryPromotion.recorded", "commitMemoryPromotion.denied"]
+        assert x.c3.read(x.ctx.tenant_id, "Situation", target) is None
+        with psycopg.connect(campaign.dsn) as conn:
+            for table in ("c3_commit", "c3_idempotency", "c3_outbox"):
+                assert conn.execute(f"SELECT count(*) FROM {table} WHERE aggregate_ref=%s", (target,)).fetchone() == (0,)
+        assert world.snapshot(refs) == originals and world.snapshot(watched) == before
+        assert world.ledger.records() == ledger
+
+        x.controls.put(result.audit_ref, body)
+        receipt = consumer.commit(result.audit_ref, binding=binding)
+        command = GovernedCanonicalCommitCommand.from_mapping(
+            dict(body["command"], gate_package_digest=receipt.gate_package_digest)
+        )
+        assert receipt.verify(command) == receipt
+        state = x.c3.read(x.ctx.tenant_id, "Situation", target)
+        assert state is not None and state.revision == 1
+        assert dict(state.state) == {"sector": "north", "acceptedFromClaim": "urn:ocor:claim:harbour"}
+        with psycopg.connect(campaign.dsn) as conn:
+            assert conn.execute(
+                "SELECT source_ref, evidence_ref FROM c3_source_binding WHERE commit_id=%s", (receipt.commit_id,),
+            ).fetchall() == [(outcome.derived_ref, "ev-1")]
+            assert conn.execute("SELECT commit_id FROM c3_outbox WHERE aggregate_ref=%s", (target,)).fetchall() == [(receipt.commit_id,)]
+        assert audit.actions()[-2:] == ["commitMemoryPromotion.intent", "commitMemoryPromotion.completed"]
+        assert world.snapshot(watched) == before and world.ledger.records() == ledger
 
 
 # --------------------------------------------------------------------------
