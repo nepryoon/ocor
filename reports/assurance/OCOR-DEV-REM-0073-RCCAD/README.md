@@ -229,3 +229,99 @@ The generator tests cover all 24 archive orders and 33 rejection cases.
 The replay traceback replaces the home directory with a tilde. No
 qualification credit. The supervisor still uses its original weights.
 The partition RED remains open pending consumer integration.
+
+## CI consumers, iteration 3 of 4 estimated, repair cycle 0
+
+Codex (OpenAI, PO designation gpt-6.3-astra) implemented this step and
+the preceding two. Independent review and qualification remain pending.
+Merge c8a75a2a takes the three state files from 0e5bfe1c. The inventory
+of 87 tasks and 75 active heads still matches the previous checkpoint.
+
+The profile is read once per plan, through the generator's strict JSON
+reader. The same allocation supplies the global estimate and each shard.
+Only the two authorised modules split by function. The eleven-part replay
+of the 60,189 collected cases has maximum 1,484.814495 s, or 2,078.740293 s
+with margin. Six parts are refused. The smallest admissible count is ten.
+The CI matrices remain at eleven. The independent sum uses JUnit-style
+keys formed from the parameter-free path and qualified name. The local
+check uses the runtime Python environment at the repository root.
+
+```bash
+PYTHONPATH=scripts python - <<'PY'
+from pathlib import Path
+import run_qualifying_campaign as c
+nodes = c.collect_nodeids(Path('ocor-runtime').resolve(), ['tests/'])
+plan = c.check_partition_budget(nodes, 11)
+print(len(nodes), c.collection_digest(nodes), c.partition_digest(plan['parts']))
+print(plan['predicted_seconds'], plan['weights_sha256'], plan['unmeasured_fraction'])
+PY
+```
+
+The inverse guard checks each replacement by position, multiplicity and
+SHA-256, reconstructs the base from 82b71d0 and the frozen argv fragments
+and checks its full digest before applying the previous inverse. All 20
+original budget assertions remain. The three historical cases use the
+frozen control and check measured behaviour as well. The overflow fixture
+uses longer names to trigger the same E2BIG with a unit below the CI budget.
+
+RED with `python -m pytest -q --tb=line` on
+`reports/tests/test_qualifying_campaign_guard.py` and
+`reports/tests/test_kind_teardown_observation.py` at 9c6c5b48 returned 1
+(110 failures including the missing profile API in the fixture). At
+19ce97ea the same command on the REM-0063 partition budget module alone
+returned 1 on all three new checks. A further diagnostic at 77e60580
+with the tests of 07c79849 selected by
+`-k 'exact_decimal_boundary or invalid_numeric_inputs or isolation_can_raise'`
+in the supervisor guard returned 1. Five failures exposed rounding at 4.2
+versus 3 × 1.4, overflow and metadata gaps. These are diagnostic runs.
+
+At 28177bcb the first run of all seven guards from the validation-closure
+aggregate plus the budget module failed with TS2688 and one skip from the
+missing built SDK oracle. That run remains diagnostic. After
+`npm ci --offline --no-audit --no-fund && npm run build` in
+`ocor-runtime/sdk/typescript`, the complete command passed with 798 tests
+and 558 subtests. The supervisor verified the JUnit totals, zero skips,
+errors and failures.
+
+```bash
+python -m pytest -q --tb=line --junitxml="$out/guards.xml" \
+  reports/tests/test_generate_contracts_reference_resolution.py \
+  reports/tests/test_language_migration_benchmark_harness.py \
+  reports/tests/test_qualifying_campaign_guard.py \
+  reports/tests/test_fuseki_archive_acquisition.py \
+  reports/tests/test_kind_teardown_observation.py \
+  reports/tests/test_ci_fuseki_archive.py reports/tests/test_local_lane_campaign.py \
+  ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_partition_budget.py
+```
+
+For independence, from `ocor-runtime`, collect and execute the two
+authorised modules in sorted order together, then each of the eight
+prefixes before the first bracket in a fresh process, in first occurrence
+order. Use `python -m pytest -q -p no:cacheprovider --tb=short --junitxml=FILE SELECTION`.
+Each ordered JUnit identity list equalled the corresponding collection.
+All 36,000 outcomes agreed. The independence run started at 77e60580.
+Only supervisor numeric validation and its report tests changed during
+the run. Neither task module nor runtime changed. This is diagnostic only.
+
+### Text deposits
+
+Log files under `artefacts/` are named by SHA-256. Redactions replace the
+home directory with a tilde and strip trailing whitespace. No case payloads
+or XML files are needed to repeat these diagnostic runs.
+
+| Step | SHA-256 |
+| --- | --- |
+| red | `c6fa12ff0edd2fa7bc7ac104d8548580a63a10ed25b905a37f13d6325875b775` |
+| budget-red | `df9bec798915a57b8e546fc31250a95a2c45b21bddca7cc7d257448b9c83baef` |
+| numeric-red | `2e2779b7a1319b5ab82e3bfe43a69ac83709857a5133b14a86e877fc9b4ebb50` |
+| green | `9e34d46bedceae80de686527fe07df31731947ca7cb8f6b5a0468fe5a0436e76` |
+| guards | `6563e1cd4cdf6c5d617fee34d5d88be08cbd98e25b2de4fac673f14cb8660626` |
+| predict | `3faf710713e2727df90a61cdc37c203442c9631891693d7ff8cf37c3c6dfaee2` |
+| independence | `7b07190c0d96d4e640019f681b45c3732b094be7002853d748ed1fbbfee955d5` |
+| invariants | `8a774b32d48878ac42eb90e4f3a49ec7d9dc880dfd5b5f25d75e199c22063f4a` |
+| drift | `7edbf5afc115365c72c3fe7fd5852e135533052e9776ee27f519cf9bcb961904` |
+
+The WIP still has two expected input mismatches on the budget test
+(`python scripts/validate_evidence_input_drift.py`). Recheck pins after
+alignment, then requalify 0004 and 0049 before presenting a candidate.
+No existing seal, qualification result, gate or claim changes here.
