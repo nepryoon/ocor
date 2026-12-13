@@ -114,6 +114,7 @@ from ocor_runtime.c4_marking import MarkingSchemeDefinition, MarkingSet  # noqa:
 from ocor_runtime.c6.engine import GovernedCommandIssuer  # noqa: E402
 from ocor_runtime.c6.adapters.postgres_stop import PostgresStopEpochStore  # noqa: E402
 from ocor_runtime.c6.safety import OutcomeStatus, SafetyError  # noqa: E402
+from ocor_runtime.c8_agent import AgentDecision, AgentKernel  # noqa: E402
 from ocor_runtime.c8.adapters.postgres_ledger import PostgresRunLedger  # noqa: E402
 from ocor_runtime.c8.orchestrator import OrchestratorError, ProposalImpact  # noqa: E402
 from ocor_runtime.c8.tool_contract import ToolBinding, ToolContract, egress_checkpoint, wire_digest  # noqa: E402
@@ -548,6 +549,89 @@ def test_fgm_13_negative_dissent_cannot_be_erased_rewritten_or_merged_around_the
         t54.refused(lambda mapping=mapping, n=n: t54._direct(world, mapping, forged, f"fgm13-direct-{n}"), "POLICY_DENIED", "ADMISSION_DENIED")
     assert len(world.ledger.records()) == count and world.snapshot(watched) == before
     assert [e["detail_code"] for e in t54.denials(world)] == [c[2] for c in cases]
+
+
+@pytest.mark.parametrize(
+    ("scores", "refusal"),
+    [
+        pytest.param({"east": 0.95, "west": 0.2}, None, id="resolved"),
+        pytest.param({"east": 0.95, "west": 0.2, "other": 1.0}, "evidence names a non-candidate identity", id="foreign"),
+        pytest.param({"east": 0.95, "west": 0.95}, "candidate evidence is ambiguous", id="tie"),
+        pytest.param({"east": 0.7, "west": 0.2}, "best candidate is below the confidence threshold", id="weak"),
+    ],
+)
+def test_wrong_identity_candidate_cannot_become_a_fusion_finding(
+    campaign: Campaign, scores: dict[str, float], refusal: str | None,
+) -> None:
+    """FR-174: preserve disputed identity evidence and refuse a forced completion after abstention."""
+    world = campaign.consolidation_world()
+    assert_backends_real(campaign, world)
+    alias = "station-7"
+    registry = IdentityRegistry((
+        IdentityRecord("east", frozenset({alias})),
+        IdentityRecord("west", frozenset({alias})),
+        IdentityRecord("other", frozenset({"station-8"})),
+    ))
+    records = registry.all_records()
+    # The foreign identity is real, but is not a candidate for this particular alias.
+    source = world.source("identity-report", (alias, "candidate-scores", scores), vector=True)
+    refs = (source.item.version_ref,)
+    before = world.snapshot(refs)
+    (claim,) = world.payload(refs[0])["assertions"]
+    assert claim == {"subject": alias, "attribute": "candidate-scores", "value": scores}
+    assert registry.candidates(alias) == ("east", "west")
+    lead, agent = "team-lead-1", "fusion"
+    team = coordination.TeamWorld(campaign.dsn, members=((lead, "COORDINATOR"), (agent, "FUSION_IDENTITY")))
+    run, kernel, now = team.team_run_id, team.orchestrator, coordination.NOW
+    task = f"{run}:identity"
+    team.accepted(task, agent, role="FUSION_IDENTITY", output_type="FusionIdentityFinding@1")
+    answer = AgentKernel(identity_registry=registry).identify_or_abstain(claim["subject"], evidence=claim["value"])
+
+    def propose(impact: ProposalImpact) -> Any:
+        return kernel.propose_decision(
+            run, impact=impact, alternatives=("inspect", "defer"), assumptions=(), uncertainty=answer.reason,
+            provenance_refs=refs, at=now, **coordination.caller(lead),
+        )
+
+    if refusal is None:
+        assert answer.decision is AgentDecision.IDENTIFY and answer.identity_id == "east"
+        assert answer.confidence == 0.95
+        output = {"summary": answer.identity_id}
+        completed = kernel.complete(task, output=output, evidence_refs=refs, at=now, **coordination.caller(agent))
+        assert completed.evidence_refs == refs
+        row = team.ledger.entries(task)[-1]
+        assert (row.kind, row.payload["output_digest"]) == ("TASK_COMPLETED", canonical_digest(output))
+        proposal = propose(ProposalImpact.HIGH_IMPACT)
+        assert not proposal.abstentions and not proposal.dissent_ids
+    else:
+        assert answer.decision is AgentDecision.ABSTAIN and answer.identity_id is None
+        assert answer.reason == refusal and answer.content == {"candidates": ["east", "west"]}
+        # Explicit scenario wiring: the analyst records the reason and source as critical dissent.
+        reason = f"{answer.reason} in {refs[0]}"
+        dissent = team.dissent(task, agent, category="IDENTITY_AMBIGUITY", severity="CRITICAL", reason=reason)
+        kernel.abstain(task, reason=answer.reason, at=now, **coordination.caller(agent))
+        history = team.ledger.entries(task)
+        recorded, closed = history[-2:]
+        assert (recorded.kind, recorded.payload["dissent_id"], recorded.payload["reason"]) == (
+            "DISSENT_REGISTERED", dissent.dissent_id, reason,
+        )
+        assert (closed.kind, closed.payload["reason"], closed.payload["output_digest"]) == ("TASK_ABSTAINED", refusal, None)
+        run_before = team.ledger.entries(run)
+        with pytest.raises(OrchestratorError) as forced:
+            kernel.complete(task, output={"summary": max(scores, key=scores.__getitem__)}, evidence_refs=refs,
+                            at=now, **coordination.caller(agent))
+        assert forced.value.reason_code == "INVALID_TRANSITION"
+        with pytest.raises(OrchestratorError) as blocked:
+            propose(ProposalImpact.HIGH_IMPACT)
+        assert blocked.value.reason_code == "CRITICAL_DISSENT_BLOCKS"
+        assert not kernel.proposals and team.ledger.entries(run) == run_before
+        proposal = propose(ProposalImpact.STANDARD)
+        assert proposal.abstentions == (task,) and proposal.dissent_ids == (dissent.dissent_id,)
+        assert team.ledger.entries(task) == history and kernel.dissents == (dissent,) and not kernel.resolutions
+    assert not proposal.executable and proposal.provenance_refs == refs
+    assert kernel.proposals == (proposal,)
+    assert world.snapshot(refs) == before
+    assert registry.all_records() == records and registry.candidates(alias) == ("east", "west")
 
 
 def test_mission_thread_preserves_challenger_dissent(campaign: Campaign) -> None:
