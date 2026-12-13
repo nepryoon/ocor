@@ -760,7 +760,7 @@ def render_markdown(inventory: Inventory) -> str:
             if inventory["review_sealed"]
             else "The task is still pending."
         ),
-        "OCOR-DEV-0069 cites this map as an informative annex.",
+        "This map is an informative annex for the future OCOR-DEV-0069 package.",
         "",
         "| Category | Outcome | Controls | Register v1.1 | ADD and LLD | Implementation | Test |",
         "| --- | --- | --- | --- | --- | --- | --- |",
@@ -824,6 +824,7 @@ def render_markdown(inventory: Inventory) -> str:
             "The inventory links tool bindings to contracts by identifier, version",
             "and digest, following the [registry](../../ocor-runtime/src/ocor_runtime/c8/tool_contract.py).",
             "It reads static JSON declarations in the following directories.",
+            "",
             *[f"- `{path}`" for path in SCAN_ROOTS],
             "",
             "Schemas describe possible values. Runtime registrations are outside this scan.",
@@ -897,10 +898,15 @@ def differences(root: Path) -> list[str]:
 def write(root: Path) -> None:
     if not _decision_intact(root):
         raise SystemExit(f"missing or changed PO disposition: {REQUEST_PATH}")
-    for relative, text in render_all(root).items():
+    outputs = render_all(root)
+    for relative in outputs:
         path = root / relative
-        if path.resolve() != root.resolve() / relative:
+        if path.resolve() != root.resolve() / relative or (
+            path.exists() and (not path.is_file() or path.stat().st_nlink != 1)
+        ):
             raise SystemExit(f"unsafe output path: {relative}")
+    for relative, text in outputs.items():
+        path = root / relative
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
 
