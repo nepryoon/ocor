@@ -103,6 +103,8 @@ import test_ocor_dev_0058 as t58  # noqa: E402
 import test_ocor_dev_0059 as ops  # noqa: E402
 import test_ocor_dev_rem_0049 as c2_fixture  # noqa: E402
 import test_ocor_dev_rem_0050 as delivery  # noqa: E402
+import c4_projection_fixture  # noqa: E402
+import test_ocor_dev_rem_0052 as markings  # noqa: E402
 import test_ocor_dev_rem_0058 as live_policy  # noqa: E402
 import test_ocor_dev_rem_0059 as read_fixture  # noqa: E402
 from ocor_runtime.c2_identity import IdentityRecord, IdentityRegistry  # noqa: E402
@@ -1671,6 +1673,104 @@ def test_compartment_isolation_of_exact_reads_and_replay(
             current.to_mapping(), current.receipt, replay.to_mapping(), replay.receipt,
         ))
     assert observations[0] == observations[1]
+
+
+@pytest.fixture
+def compartment_projection() -> Iterator[c2_fixture.ClassificationJena]:
+    """Bind the alpha caller to MM-ALPHA in the real multi-family Fuseki fixture."""
+    class AlphaProjection(c2_fixture.ClassificationJena):
+        @staticmethod
+        def clearance(clearance: MarkingSet) -> dict[str, Any]:
+            return markings._clearance(clearance["classification"], mandatory=("MM-ALPHA",))
+
+    store = markings._jena(c4_projection_fixture.ledger(), markings.Clock(markings.T0), release=c2_fixture.RELEASE)
+    store.initialize()
+    store.reset()
+    try:
+        yield AlphaProjection(store)
+    finally:
+        store.reset()
+
+
+def test_provenance_of_foreign_memory_matches_absence(
+    campaign: Campaign, typedb: c2_fixture.TypeDBProjectionAdapter, compartment_projection: c2_fixture.ClassificationJena,
+    audit_keys: c2_fixture.AuditKeys, audit_log: Any,
+) -> None:
+    """NFR-006: the same anchor before and after restricted publication has the same wire denial."""
+    world = campaign.world()
+    assert_backends_real(campaign, world)
+    fixture = c2_fixture.Gateway(typedb, compartment_projection, audit_log)
+    store = compartment_projection.projection
+    context = c2_fixture.wire_context()
+    assert context["compartments"] == ["urn:ocor:compartment:alpha"]
+    assert typedb.apply_commit(fact_id="fact-1", commit_id="commit-1", payload="p")
+    local, foreign = c2_fixture.V1, c2_fixture.V2
+    child = c2_fixture.S_B
+
+    def project(anchor: str, compartment: str, parent: str | None = None) -> str:
+        # Explicit fixture projection, not an automatic memory-to-C4 publication path.
+        version = world.admit(f"report-{compartment}-{anchor.rsplit(':', 1)[-1]}", f"report for {anchor}",
+                              ctx=t52.context(compartments=(compartment,))).item
+        assert version.compartments == (compartment,)
+        mandatory = tuple("MM-" + name.upper() for name in version.compartments)
+        fixture.objects.project(
+            object_id=anchor, resource_type_id=c2_fixture.VESSEL, commit_id="commit-1",
+            marking=MarkingSet({"classification": "SECRET"}), values={"name": anchor},
+            provenance_ids=(version.version_ref,) if parent is None else (parent, version.version_ref),
+        )
+        assert store.publish(
+            anchor, {"label": anchor, "provenanceRef": "urn:ocor:provenance:" + version.version_ref},
+            marking=markings._marking("SECRET", mandatory=mandatory), commit_id=f"urn:ocor:commit:{uuid.uuid4().hex}",
+        )
+        assert store.exists_authorized(anchor, markings._clearance(mandatory=mandatory))
+        return canonical_digest({"object": anchor, "evidence": version.version_ref})
+
+    evidence = project(local, "alpha")
+    project(child, "alpha", parent=local)
+    assert not fixture.objects.get((foreign,))
+
+    def observe() -> list[Any]:
+        replies = []
+        for direction in ("UPSTREAM", "DOWNSTREAM", "BOTH"):
+            for include in (False, True):
+                request = {"context": context, "direction": direction, "max_depth": 1, "include_evidence": include}
+                visible = fixture.invoke("GetProvenance", {**request, "target": c2_fixture.ref(local)})
+                assert (visible.status, visible.media_type) == (200, "application/json")
+                graph = visible.body
+                c2_fixture.assert_contract_valid("GraphResponse", graph)
+                edges = set()
+                if direction != "UPSTREAM":
+                    edges.add((child, local))
+                if direction != "DOWNSTREAM" and include:
+                    edges.add((local, evidence))
+                assert len(graph["nodes"]) == 1 + len(edges) and len(graph["edges"]) == len(edges)
+                assert c2_fixture.node_ids(graph) == {local} | {node for pair in edges for node in pair}
+                assert {(e["from_ref"]["resource_id"], e["to_ref"]["resource_id"]) for e in graph["edges"]} == edges
+                assert graph["served"].get("redaction_count", 0) == 0
+                denied = fixture.invoke("GetProvenance", {**request, "target": c2_fixture.ref(foreign)})
+                assert (denied.status, denied.media_type) == (403, "application/problem+json")
+                c2_fixture.assert_contract_valid("Problem", denied.body)
+                assert denied.body["reason_code"] == "POLICY_DENIED"
+                assert not {"served", "nodes", "edges", "evidence_refs", "redaction_count"} & denied.body.keys()
+                replies.extend((visible, denied))
+        return replies
+
+    before = observe()
+    hidden_evidence = project(foreign, "bravo")
+    (stored,) = fixture.objects.get((foreign,))
+    assert stored.resource_id == foreign and stored.provenance_ids
+    assert not store.exists_authorized(foreign, markings._clearance(mandatory=("MM-ALPHA",)))
+    after = observe()
+    assert after == before  # Entire GatewayReply, including media type, metadata and error details.
+    for reply in after:
+        body = json.dumps(reply.body)
+        assert all(value not in body for value in (foreign, hidden_evidence, *stored.provenance_ids))
+    denials = audit_log.records()
+    assert len(denials) == 12
+    for entry in denials:
+        assert entry.record["event_type"] == "C2_QUERY_DENIED" and entry.record["reason_code"] == "POLICY_DENIED"
+        assert entry.record["correlation_id"] == context["correlation_id"]
+        assert audit_keys.openssl_verify(c2_fixture.module("audit").signing_payload(entry), base64.b64decode(entry.signature))
 
 
 @pytest.mark.parametrize("change", ["withdraw-domain", "raise-marking"])
