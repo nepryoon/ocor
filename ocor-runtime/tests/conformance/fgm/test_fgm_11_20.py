@@ -1880,6 +1880,99 @@ def test_graph_walks_of_foreign_memory_match_absence(
         assert audit_keys.openssl_verify(c2_fixture.module("audit").signing_payload(entry), base64.b64decode(entry.signature))
 
 
+def test_pages_of_foreign_memory_match_absence(
+    campaign: Campaign, typedb: c2_fixture.TypeDBProjectionAdapter, compartment_projection: c2_fixture.ClassificationJena,
+    audit_log: Any,
+) -> None:
+    """NFR-006: hidden matches before, between and after visible objects must not change a page."""
+    world = campaign.world()
+    assert_backends_real(campaign, world)
+    fixture = c2_fixture.Gateway(typedb, compartment_projection, audit_log)
+    store = compartment_projection.projection
+    context = c2_fixture.wire_context()
+    assert context["compartments"] == ["urn:ocor:compartment:alpha"]
+    assert typedb.apply_commit(fact_id="fact-1", commit_id="commit-1", payload="p")
+    prefix, first, middle, last, suffix = (f"urn:ocor:vessel:page-{letter}" for letter in "abcde")
+    foreign = (prefix, middle, suffix)
+
+    def project(anchor: str, compartment: str, text: str) -> str:
+        # Explicit projections of admitted versions, same classification and different mandatory compartments.
+        item = world.admit(f"page-{anchor[-1]}", text, ctx=t52.context(compartments=(compartment,))).item
+        assert item.compartments == (compartment,)
+        mandatory = ("MM-" + compartment.upper(),)
+        fixture.objects.project(
+            object_id=anchor, resource_type_id=c2_fixture.VESSEL, commit_id="commit-1",
+            marking=MarkingSet({"classification": "SECRET"}), values={"name": anchor},
+            text=text, provenance_ids=(item.version_ref,),
+        )
+        assert store.publish(
+            anchor, {"label": anchor, "provenanceRef": "urn:ocor:provenance:" + item.version_ref},
+            marking=markings._marking("SECRET", mandatory=mandatory), commit_id=f"urn:ocor:commit:{uuid.uuid4().hex}",
+        )
+        assert store.exists_authorized(anchor, markings._clearance(mandatory=mandatory))
+        return item.version_ref
+
+    project(last, "alpha", "fleet fleet")
+    project(first, "alpha", "fleet")
+    assert not fixture.objects.get(foreign)
+
+    def observe() -> dict[str, Any]:
+        replies = {}
+        for operation, schema, query in (
+            ("QueryObjectSet", "ObjectPageResponse", {"object_set_contract": c2_fixture.contract_call()}),
+            ("Search", "SearchResponse", {"search_contract": c2_fixture.contract_call(), "text": "fleet"}),
+        ):
+            token = None
+            for label, size, expected in (("first", 1, [first]), ("last", 1, [last]),
+                                          ("past", 1, []), ("whole", 10, [first, last])):
+                body = {"context": context, **query, "page_size": size}
+                if token is not None:
+                    body["page_token"] = token
+                reply = fixture.invoke(operation, body)
+                assert (reply.status, reply.media_type) == (200, "application/json")
+                page = reply.body
+                c2_fixture.assert_contract_valid(schema, page)
+                if operation == "Search":
+                    objects = [hit["object"] for hit in page["hits"]]
+                    assert [hit["score"] for hit in page["hits"]] == [1.0 if key == first else 2.0 for key in expected]
+                    assert all(hit["score_semantics"] == "LEXICAL_RELEVANCE" for hit in page["hits"])
+                else:
+                    objects = page["items"]
+                assert [obj["object_ref"]["resource_id"] for obj in objects] == expected
+                if label == "first":
+                    token = page["next_page_token"]
+                    assert token == first
+                else:
+                    assert "next_page_token" not in page
+                    token = last if label == "last" else None
+                served = page["served"]
+                assert served["served_commit"] == served["watermark"] == "commit-1"
+                assert served["branch"] == context["branch"]
+                assert served["ontology_release"] == context["ontology_release_digest"]
+                assert served["provenance_ref"] == canonical_digest({
+                    "request_id": context["request_id"], "served_commit": "commit-1", "objects": expected,
+                })
+                replies[f"{operation}/{label}"] = reply
+        return replies
+
+    before = observe()
+    assert all(reply.body["served"].get("redaction_count", 0) == 0 for reply in before.values())
+    versions = [project(key, "bravo", "fleet fleet fleet") for key in foreign]
+    assert [obj.resource_id for obj in fixture.objects.search("fleet", limit=10, after=None)] == [
+        prefix, first, middle, last, suffix,
+    ]
+    assert all(not store.exists_authorized(key, markings._clearance(mandatory=("MM-ALPHA",))) for key in foreign)
+    after = observe()
+    for reply in after.values():
+        content = json.dumps(reply.body)
+        assert all(value not in content for value in (*foreign, *versions))
+    # Compare every wire field. Report all changed pages together, without dumping the records.
+    changed = {key: (before[key].body["served"].get("redaction_count", 0),
+                     reply.body["served"].get("redaction_count", 0))
+               for key, reply in after.items() if reply != before[key]}
+    assert not changed, f"NFR-006: changed pages (redactions before, after): {changed}"
+
+
 def test_json_ld_export_of_foreign_memory_matches_absence(
     campaign: Campaign, compartment_projection: c2_fixture.ClassificationJena,
 ) -> None:
