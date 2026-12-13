@@ -119,3 +119,36 @@ fail. The plan gate awaits exact admissions. See
 OCOR-DEV-REM-0081-0075-INPUT-DRIFT. Full Helm, execution of 390 cases,
 regression successors, preventive review, full campaign, verifier and
 candidate CI are NOT_EXECUTED. No claim changes.
+
+## Step 2 contract extension and inventory
+
+OCOR-DEV-REM-0081-0075-INPUT-DRIFT, option 1, including the addendum,
+13 December 2026. Source c31491b78fd2266b918cc9393593ad28afd350cb,
+SHA-256 `2d638315602742747d9629f0881ba12c056a99081ac99f9f457118d34f646786`.
+Codex CLI 0.177.3 (OpenAI, PO designation gpt-6.3-astra), repair cycle 0.
+The combined delta includes the previous xAI and OpenAI work on REM-0067.
+
+Merge ccc52cb8015cf52f2c4ee1e662ec60f1adc6eb6b took only the three
+state files from main 8708eb1dfadcf760f417add3b1b0e0adc0c0ed2d.
+Repeating the Step 1 query at the merge gives 75 admitted heads, with
+0004, 0005, 0049, 0050, 0079 and 0082 pinning the Helm test, plus
+REM-0038 outside the 75. None of the 75 pins the reverse index.
+Removing the new FR-156 subject_task entry must restore the exact
+index (SHA-256 `ca74ac093e6a214ee0f77967b2ad5436416fb31df7b03bc41a330c6f9ccccd1a`).
+Two historical references remain outside the 75 under the addendum.
+Neither receives regression credit or changes its assurance.
+
+| Historical record suffix | Record SHA-256 | Pinned index SHA-256 |
+|---|---|---|
+| REM-0047.requalified-rem0063-cycle12d | eddcc0ce31ea7d4f62e0f1b162df436684d98f8669e9c8118a525e642210501c | efaedb5495e35bf5e292f3c10c4b0acdcd05314d46519778b77820472f396b3e |
+| REM-0053.requalified-rem0054 | 4f9575c2821e8fde83c21fcc7f471b2390efe69647666582b2b0c3c2b2060ba8 | 090e2613f9d1cce73c7a6989fcbe4f0c4e459a5e9b5781bbb2ed7f14a1a0873c |
+
+Extend the G2 deposit above with 0075, superseding
+`OCOR-DEV-0075-requalified-rem0067-8a2f3a35811a`. Repeat the
+predecessor development bootstrap, manifest, typed check and individual
+test commands in one isolated lane at the execution commit. Require
+11 READY, 14 identity tests, 17 tests for 0079 and 22 for REM-0038,
+no skips, measured reads and static import checks. Verify hashes at
+that commit, append only to G2 and require one selected successor per
+task. A one-byte change to a measured input must produce a mismatch.
+Overall drift stays blocking until all eight regressions are complete.
