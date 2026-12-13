@@ -1,7 +1,6 @@
 # OCOR-DEV-REM-0073 — Measured CI campaign weights
 
-Contract before RED, iteration 1 of an estimated 4. Implementation is on hold for
-`OCOR-DEV-REM-0073-PARTITION-ADMISSION`. Codex CLI (OpenAI, gpt-6.3-astra)
+Contract revised before RED, iteration 2, repair cycle 0. Codex CLI (OpenAI, gpt-6.3-astra)
 prepared the inventory and feasibility study. No preventive review, qualification
 or independent verdict is claimed.
 
@@ -53,8 +52,7 @@ Record its SHA-256 in each `partition.json` and the aggregate. Reject missing,
 mismatched and stale part digests, even when assignment is unchanged.
 Check 1.4 times the largest predicted part against 2,430 s with equality
 accepted. Report prediction, smallest passing count and unmeasured share.
-No automatic change of part count. The impossible-count diagnostic requires
-a disposition. Record predicted and observed seconds per part. Signal
+No automatic change of part count. When no count works, report no minimum and the blocking unit when identifiable. Record predicted and observed seconds per part. Signal
 `weights_refresh_required` for any ratio above 1.4 or unmeasured fraction above
 0.05. Test equality and both sides of each boundary. Never update weights
 during aggregation. Track ratios, timeouts and partition requests over the
@@ -96,9 +94,7 @@ apply the floors in memory. The two 18,000-case modules weigh 1,800 and
 16,047.5155 s. Six parts at 1,800 s cannot hold it. Replaying the existing
 assignment with whole functions as units only for those two modules would
 give 1,484.814495 s at eleven parts, with at most 1,152 costly cases per
-part. This is a proposal pending authority. The current byte guard rejects
-even an extra comment in the weight table. Do not change any guard, fixture,
-test or partition rule before disposition.
+part. The PO approved this option on 13 December.
 
 ## Pin inventory
 
@@ -142,3 +138,61 @@ Repeat both inventories after alignment and stop on additional scope.
 | `OCOR-DEV-REM-0062-requalified-rem0063-cycle12d-049a64961b80` | V | `9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806` |
 | `OCOR-DEV-REM-0064-requalified-rem0063-cycle12d-049a64961b80` | V | `9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806` |
 | `OCOR-DEV-REM-0064-requalified-rem0063-cycle12d-049a64961b80` | P | `a9b523fa50b7cce5dc3f9d476a81fe4aa08d0f3cfd3d3b5d7531256641c25c78` |
+
+
+## Admission and refreshed inventory, 13 December 2026
+
+The PO adopted option 1 of `OCOR-DEV-REM-0073-PARTITION-ADMISSION` at
+`f9bb2d9136e0aeafe3cf22594a549a6cc5e9fd64`, SHA-256
+`3f6a49a94a7ae3731e6683988982fa31c85ac51575b3b1af33dfc1f3f4d125c1`.
+Merge `d217389dde2aa1c251395f27d4b32f730f0deb94` inherits main
+`5f0bf9f6e79b1de04d83b42dc652a49b4cda4d6d`. Both inventories above
+match byte for byte. Drift is zero across 980 measured inputs. Recheck
+before integration. Codex (OpenAI, PO profile gpt-6.3-astra) continues the work.
+
+Only the CI partition and its local prediction split
+`tests/tasks/test_ocor_dev_rem_0063.py` and
+`tests/tasks/test_ocor_dev_rem_0063_part_2.py` by the entire node ID
+prefix before the first opening bracket. Preserve all parameters together.
+Keep `partition_units` unchanged for local lanes. Check all feasible counts
+from two through the unit count including Helm for the minimum, enforcing
+both isolation and time. Never adjust the count automatically. At eleven,
+require separate parts for modules 4, 5, 7 and 8 with at most 1,152 costly
+cases each. Check order, bijection and independent executions across groups.
+Retain the three original budget tests with frozen historical weights and
+units without Git, including all 53,597 IDs. Add measured unit bounds,
+rejection at six and acceptance at eleven in those cases. Preserve the guard
+by inverting only unique, exact new fragments before REM-0063 normalisation.
+Require restored supervisor SHA-256
+`14c1b60569eb1ff7d8c121d798130940ecade43df0e1fc92d196644dc8af854c`.
+Reject omissions, repetitions, moves, comments and changes to weights,
+timers, commands, gates or workflows.
+
+### Generator boundary and independent checks
+
+Use Actions metadata and four ZIPs with the aggregate and merged JUnit as
+siblings. Verify archive hashes, repository, head and run binding, distinct
+groups, aggregate status, partition and collection agreement, suite and
+part counts, and unique identical JUnit populations. Compare the initial
+collection and XML hashes independently with the table above. Reject invalid
+XML, missing fields, malformed or duplicate JSON keys, inconsistent totals,
+failed or skipped cases, negative or non-finite times and invalid provenance.
+Use decimal seconds as emitted by pytest (up to nine decimal places),
+integer nanoseconds for exact sums and rational means until JSON conversion.
+Use the median of positive defined CI/local mean ratios, one vote per
+common function. Reject an empty calibration. Local data only supply new
+functions. Check all input permutations and compare to an independent sum.
+
+For each group deposit canonical text keyed by SHA-256 under `artefacts/`
+with per-function count, exact sum, maximum, SHA-256 of sorted JSON identity
+pairs (compact, ASCII), source hashes and aggregate results. No parameter
+strings. Verify independently against originals before GO. Stop if unavailable
+or any deposit exceeds 2,097,152 bytes. Emit the weights file only after all
+checks. Simulations receive no qualification credit.
+
+Only exact generator, weights and dossier paths enter the plan validator.
+The budget test change requires regression-only supersession of 0004 and
+0049 with measured inputs, new `.requalified-rem0073.json`, `.log` and
+`.trace` files under their respective G0 and G4 evidence directories and
+reversible additions of the record/log pairs to those manifests. Leave all
+previous seals intact. Settle the two planning reports with the validator.
