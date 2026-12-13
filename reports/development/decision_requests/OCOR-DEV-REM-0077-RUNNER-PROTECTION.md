@@ -1,6 +1,6 @@
 # OCOR-DEV-REM-0077-RUNNER-PROTECTION
 
-Stato `OPEN_PO_NORMATIVE_DECISION_REQUIRED`. Livello normativo.
+Stato `DECIDED_BY_PO`. Livello normativo.
 2026-12-13.
 Implementatore di questa pubblicazione: Codex CLI, gpt-6.3-astra, OpenAI.
 
@@ -116,3 +116,18 @@ compensazione e conserva il controllo su ogni altro campo, senza una
 dipendenza dalla profondità del checkout. Solo la parte protezione
 e la qualifica finale di REM-0077 attendono la decisione.
 Nessuna variazione di E1, E2, Verified, dei NO-GO o di inputs.
+
+## Disposition del Product Owner
+
+### OCOR-DEV-REM-0077-RUNNER-PROTECTION (2026-12-13) — decisione normativa del PO
+
+Decisione **di livello normativo**, presa dal PO di persona con istruzione esplicita il 2026-12-13.
+- **Richiesta decisa.** `OCOR-DEV-REM-0077-RUNNER-PROTECTION`: branch `governed/decision-request-rem0077-runner-protection`, commit `15733fc6201d29bc861362fffc25108c2cdad709`, file `reports/development/decision_requests/OCOR-DEV-REM-0077-RUNNER-PROTECTION.md`, sha256 `bb4bc17e64f9b348a7abf5e94f3998b289af4c58eadb8e610dd909e88454ddba`. Se il file cambia, il record lo dichiara e questa decisione resta riferita a questo testo.
+- **Perché a mano.** La richiesta è pubblicata solo sul suo branch. Finché le PR di solo stato non passano non entra nel registro di `main`, e il programma delle decisioni e `ocor-decidi` non la vedono. Il PO la decide ora perché l'unità possa proseguire appena l'ordine del lavoro la raggiunge.
+- **Scelta.** Il PO adotta l'**opzione 1** (test vincolato alla configurazione effettiva), con il perimetro comune della richiesta come scritto nel file e con i punti che seguono.
+
+1. **Ordine.** Restano la precedenza della correzione del percorso rapido decisa dal PO il 2026-12-13 e l'ordine di `PERCORSO-G6 (2026-12-10)`.
+2. **Configurazione.** In `docs/development_plan/OCOR_DELIVERY_RUNNER_CONFIG.json`: `mandatory_check_contexts` uguale, senza duplicati, all'elenco dei tredici contesti di `latest_ci_evidence.required_checks` di `reports/development/EXECUTION_STATE.json` e del ruleset `23412233`; `require_branch_protection_for_merge` vero; in `compensating_protection` soltanto `enabled` falso e `status` `RESOLVED_SERVER_SIDE`. Ogni altro campo resta, compreso `server_side_equivalent` falso. `reports/planning/OCOR_COMPENSATING_PROTECTION_MODE.md` riporta ruleset, data, fonte, elenco dei contesti e controllo dell'HEAD.
+3. **Test.** In `ocor-runtime/tests/tasks/test_ocor_dev_0001.py` cambiano soltanto, nel dizionario atteso, i valori di `enabled` e `status`, con il controllo esplicito di `require_branch_protection_for_merge`. Il confronto integrale con la configurazione caricata resta. Nessun cambiamento al codice del runner, ai workflow, al ruleset o ad altri test.
+4. **Ruleset futuro.** Se il ruleset cambia, per esempio con un contesto in più, configurazione e test si allineano con un nuovo change set governato: nessun allineamento automatico.
+5. **Registrazione.** Nel primo state sync che passa dopo l'installazione: disposition nel file della richiesta secondo `AGENTS.md`; `po_normative_decisions_registered` con livello `NORMATIVE` e `taken_by` «Product Owner, explicit instruction 2026-12-13»; voce di `blockers` decisa; una riga nell'`ITERATION_LOG.md`. Claim invariati: `E1=0`, `E2=0`, `Verified=0`, runtime `NOT_ESTABLISHED`, PoC e Production `NO-GO`.
