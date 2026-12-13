@@ -92,13 +92,13 @@
     },
     "assumptions": [
       "Modello indicato da ASTRA-63.",
-      "Proposta basata sugli SHA di ocor-rccad.yml, nessuna attestazione sui tag mobili esterni."
+      "PERCORSO-G6 \u00a73 permette il lavoro indipendente sul piano mentre le sei decisioni restano aperte."
     ],
     "background_processes_remaining": false,
     "base_sha": "018c04106c8b0094253072518ef7d9ed6a0d1126",
     "baseline_commit": "018c04106c8b0094253072518ef7d9ed6a0d1126",
-    "blocking_decision_request": "OCOR-DEV-REM-0076-S05-GUARD-ADMISSION",
-    "branch": "governed/decision-request-rem0076-s05-guard-admission",
+    "blocking_decision_request": null,
+    "branch": "governed/ocor-dev-rem-0077-g7-criteria-matrix",
     "candidate_branch": null,
     "candidate_branch_status": "NO_CANDIDATE",
     "candidate_head": null,
@@ -112,9 +112,18 @@
       "sha256": "6349a7c9c35c9d186dad2c4ed0870c63286543c59209241e99811fc57aaef2ba",
       "successor": "REM-0066-STATE-ONLY-IMPORT-EXIT"
     },
-    "change_set": "FABLE52-ALIGNMENT-GUARD-ENFORCEMENT (2026-12-10) \u00a74, CONTINUITA-OPERATIVA (2026-11-13), PERCORSO-G6 (2026-12-10)",
+    "change_set": "G7-REVIEW-AND-CANDIDATE-CRITERIA \u00a76, MATRIX-ERRATUM-NCP-U14, FABLE52-PLAN-STATE-DOC-REFRESH, PERCORSO-G6 \u00a72c e \u00a73, CONTINUITA-OPERATIVA",
     "changed_paths": [
-      "reports/development/decision_requests/OCOR-DEV-REM-0076-S05-GUARD-ADMISSION.md"
+      "docs/development_plan/OCOR_IMPLEMENTATION_BACKLOG.json",
+      "reports/assurance/OCOR-DEV-REM-0077-RCCAD/README.md",
+      "reports/assurance/OCOR-DEV-REM-0077-RCCAD/artefacts/g7-planning.json",
+      "reports/planning/OCOR_PLANNING_VALIDATION_REPORT.md",
+      "reports/planning/OCOR_PLAN_RUN_STATE.json",
+      "reports/tests/test_ocor_dev_rem_0077.py",
+      "reports/traceability/OCOR_TEST_REVERSE_TRACEABILITY_INDEX.json",
+      "scripts/build_ocor_development_plan.py",
+      "scripts/validate_ocor_development_plan.py",
+      "scripts/validate_rccad.py"
     ],
     "ci_argv_launcher_decision_request": {
       "adopted_option": "1",
@@ -169,9 +178,11 @@
       "sha256sum -c inputs/normative/SHA256SUMS",
       "python scripts/verify.py --json",
       "python scripts/preflight_environment.py --require-ready",
+      "python scripts/bootstrap_development_environment.py --execute --timeout 600",
       "python scripts/verify_external_services.py --execute --typed",
-      "python -m pytest -q reports/tests/test_kind_teardown_observation.py reports/tests/test_rem0034_secret_registry.py",
-      "python scripts/validate_decision_request_format.py --path reports/development/decision_requests/OCOR-DEV-REM-0076-S05-GUARD-ADMISSION.md",
+      "python -m pytest -q --tb=short reports/tests/test_ocor_dev_rem_0077.py reports/tests/test_backlog_generator_reality_parity.py reports/tests/test_ocor_dev_rem_0046.py",
+      "python -m mypy scripts/build_ocor_development_plan.py",
+      "python scripts/validate_ocor_development_plan.py --base-ref 018c04106c8b0094253072518ef7d9ed6a0d1126 --authorized-extension",
       "python scripts/validate_rccad.py --base-ref origin/main"
     ],
     "context_manifest_sha256": "2ad43a733bb86b64de70ea15b9a34544d510c9ae57afe5958e349de4b21c5b77",
@@ -289,7 +300,7 @@
       }
     ],
     "contract_reviews_completed": 0,
-    "current_task": "OCOR-DEV-REM-0076",
+    "current_task": "OCOR-DEV-REM-0077",
     "cycle11_green": {
       "branch": "governed/ocor-dev-rem-0063-cycle10-campaign",
       "parent_of_production": "03e568886bef5bb3c9481628f485019de0c0092f",
@@ -1295,6 +1306,7 @@
       "reason": "Intestazioni storiche fuori dal perimetro dei tre file di stato.",
       "recent": 128
     },
+    "estimate_iterations": 7,
     "evidence_inputs_a1_cycle1_nogo": {
       "candidate_branch": "governed/evidence-inputs-a1",
       "candidate_head": "8b959298ba52a8fd06d8c1de6a12e844237e68c3",
@@ -1421,7 +1433,7 @@
       "sha256": "51cc843372f1e2bc5a7adb627748d9b7a6b717ccbbc0e0a59baa6312fccb4286"
     },
     "evidence_paths": [],
-    "exact_next_action": "Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare in ordine le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION, OCOR-DEV-REM-0075-ITERATION-LIMIT, OCOR-DEV-REM-0076-S05-GUARD-ADMISSION. Appena autorizzato riprendere il percorso di stato, la PR #975 senza rerun di 49025636492 n\u00e9 merge a ec6492d5, quindi REM-0073, REM-0074 e REM-0075 (ferma a 4133ee2f dopo 9 iterazioni su stima 3). REM-0076 attende la propria decisione e il riallineamento dopo REM-0074 e REM-0075. Se tutte attendono, verificare il lavoro indipendente di PERCORSO-G6 \u00a72c e CONTINUITA-OPERATIVA partendo da NCP-U14 e dai criteri 0068/0069. Leggere G7-REVIEW-AND-CANDIDATE-CRITERIA \u00a76, MATRIX-ERRATUM-NCP-U14 e FABLE52-PLAN-STATE-DOC-REFRESH. Verificare dipendenze, perimetro e pin prima del contratto e del RED. Nessuna campagna G6.",
+    "exact_next_action": "Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare in ordine le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION, OCOR-DEV-REM-0075-ITERATION-LIMIT, OCOR-DEV-REM-0076-S05-GUARD-ADMISSION. Se autorizzate riprendere le rispettive unit\u00e0 in ordine, senza rilanciare 49025636492 n\u00e9 integrare #975 a ec6492d5. REM-0075 ferma a 4133ee2f, REM-0076 dopo 0074/0075. Se ancora pendenti, REM-0077 iterazione 2 di stima 7 sul branch governed/ocor-dev-rem-0077-g7-criteria-matrix in .ocor/worktrees/rem-0077-g7-criteria-matrix da e80d8e87f836a77bdce922f25006fda9000b1f5c. Leggere il contratto. Rimisurare pin e consumatori. Scrivere prima reports/tests/test_traceability_matrix_register_parity.py per le 285 righe, i campi protetti e i nove casi C1, registrare il RED e verificare in memoria le conseguenze per la parit\u00e0 del generatore prima della rigenerazione. Applicare MATRIX-ERRATUM-NCP-U14 \u00a72 e FABLE52-PLAN-STATE-DOC-REFRESH C1. Nessuna esecuzione CLI del generatore del piano, nessuna campagna G6.",
     "existing_tests_changed": false,
     "full_campaign": "NOT_EXECUTED",
     "full_suite": "NOT_EXECUTED",
@@ -1756,8 +1768,8 @@
       "status": "APPLIED_REVIEW_DISPOSED_GATE_PASSED",
       "vf004_schema_conformance": "NOT_CORRECTED"
     },
-    "head_sha": "07617401daf7edeaf96bd768667e3d6a111a6d06",
-    "head_sha_role": "DECISION_REQUEST_ONLY",
+    "head_sha": "e80d8e87f836a77bdce922f25006fda9000b1f5c",
+    "head_sha_role": "WIP_G7_PLANNING_ONLY",
     "historical_baseline_commit_before_continuita_recheck_20261204": "fae219d63a09109a7e8b2639cdc0c274487de34b",
     "historical_baseline_commit_before_evidence_inputs_a1_seal": "f55ce3377a091ddf621ae475ae1116cfa1d7157e",
     "historical_baseline_commit_before_rem0063_ci_argv_launcher_merged": "ea2f7c245a668cbde99f296e1d3f3fa9d56e0bfe",
@@ -7229,7 +7241,7 @@
     "historical_worktree_before_rem0069_registration_option1": ".ocor/worktrees/rem-0063",
     "historical_worktree_before_terminal_blocked_confirm_20261204": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-rem0066-plan-allowlist-shelved-20261204",
     "historical_worktree_before_terminal_blocked_confirm_20261206": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/state-sync-rem0066-c1-scan-projection-shelved-20261206",
-    "implementation_worktree": null,
+    "implementation_worktree": ".ocor/worktrees/rem-0077-g7-criteria-matrix",
     "implementers": [
       {
         "agent": "Codex CLI",
@@ -7238,7 +7250,7 @@
         "model_basis": "ASTRA-63 (2026-12-12)",
         "provider": "OpenAI",
         "role": "reserve implementer",
-        "scope": "Iterazione 13 del loop, inventario diagnostico S05 e richiesta di ammissione. Nessuna modifica di codice."
+        "scope": "Iterazione 14 del loop. Contratto, inventario, test, generatore e criteri G7, AFF-010 e checkpoint."
       }
     ],
     "implementers_this_iteration": [
@@ -7249,7 +7261,7 @@
         "model_basis": "ASTRA-63 (2026-12-12)",
         "provider": "OpenAI",
         "role": "reserve implementer",
-        "scope": "Iterazione 13 del loop, inventario diagnostico S05 e richiesta di ammissione. Nessuna modifica di codice."
+        "scope": "Iterazione 14 del loop. Contratto, inventario, test, generatore e criteri G7, AFF-010 e checkpoint."
       }
     ],
     "independent_verification": "NOT_EXECUTED",
@@ -7326,10 +7338,11 @@
     },
     "local_gate_results": {
       "current_heads": "PASS",
-      "decision_request_rccad": "PASS_LOCAL_PRECHECK",
       "drift": "PASS",
       "full_state_only_route": "BLOCKED_BY_REM0071_LIVE_INVENTORY",
+      "generator_mypy": "PASS (explicit path)",
       "language": "PASS",
+      "mypy": "PASS (160 files)",
       "planning": {
         "counts": {
           "NOT_EXECUTED": 2,
@@ -7341,11 +7354,15 @@
         "verdict": "PASS",
         "waves": 29
       },
-      "ruff": "PASS"
+      "pre_campaign_gate": "NOT_EXECUTED",
+      "rccad": "PASS_LOCAL_PRECHECK",
+      "reverse_traceability": "PASS",
+      "ruff": "PASS",
+      "scope": "PASS"
     },
     "merge_commit": null,
-    "next_action": "Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare in ordine le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION, OCOR-DEV-REM-0075-ITERATION-LIMIT, OCOR-DEV-REM-0076-S05-GUARD-ADMISSION. Appena autorizzato riprendere il percorso di stato, la PR #975 senza rerun di 49025636492 n\u00e9 merge a ec6492d5, quindi REM-0073, REM-0074 e REM-0075 (ferma a 4133ee2f dopo 9 iterazioni su stima 3). REM-0076 attende la propria decisione e il riallineamento dopo REM-0074 e REM-0075. Se tutte attendono, verificare il lavoro indipendente di PERCORSO-G6 \u00a72c e CONTINUITA-OPERATIVA partendo da NCP-U14 e dai criteri 0068/0069. Leggere G7-REVIEW-AND-CANDIDATE-CRITERIA \u00a76, MATRIX-ERRATUM-NCP-U14 e FABLE52-PLAN-STATE-DOC-REFRESH. Verificare dipendenze, perimetro e pin prima del contratto e del RED. Nessuna campagna G6.",
-    "next_executable_action": "Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare in ordine le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION, OCOR-DEV-REM-0075-ITERATION-LIMIT, OCOR-DEV-REM-0076-S05-GUARD-ADMISSION. Appena autorizzato riprendere il percorso di stato, la PR #975 senza rerun di 49025636492 n\u00e9 merge a ec6492d5, quindi REM-0073, REM-0074 e REM-0075 (ferma a 4133ee2f dopo 9 iterazioni su stima 3). REM-0076 attende la propria decisione e il riallineamento dopo REM-0074 e REM-0075. Se tutte attendono, verificare il lavoro indipendente di PERCORSO-G6 \u00a72c e CONTINUITA-OPERATIVA partendo da NCP-U14 e dai criteri 0068/0069. Leggere G7-REVIEW-AND-CANDIDATE-CRITERIA \u00a76, MATRIX-ERRATUM-NCP-U14 e FABLE52-PLAN-STATE-DOC-REFRESH. Verificare dipendenze, perimetro e pin prima del contratto e del RED. Nessuna campagna G6.",
+    "next_action": "Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare in ordine le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION, OCOR-DEV-REM-0075-ITERATION-LIMIT, OCOR-DEV-REM-0076-S05-GUARD-ADMISSION. Se autorizzate riprendere le rispettive unit\u00e0 in ordine, senza rilanciare 49025636492 n\u00e9 integrare #975 a ec6492d5. REM-0075 ferma a 4133ee2f, REM-0076 dopo 0074/0075. Se ancora pendenti, REM-0077 iterazione 2 di stima 7 sul branch governed/ocor-dev-rem-0077-g7-criteria-matrix in .ocor/worktrees/rem-0077-g7-criteria-matrix da e80d8e87f836a77bdce922f25006fda9000b1f5c. Leggere il contratto. Rimisurare pin e consumatori. Scrivere prima reports/tests/test_traceability_matrix_register_parity.py per le 285 righe, i campi protetti e i nove casi C1, registrare il RED e verificare in memoria le conseguenze per la parit\u00e0 del generatore prima della rigenerazione. Applicare MATRIX-ERRATUM-NCP-U14 \u00a72 e FABLE52-PLAN-STATE-DOC-REFRESH C1. Nessuna esecuzione CLI del generatore del piano, nessuna campagna G6.",
+    "next_executable_action": "Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare in ordine le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION, OCOR-DEV-REM-0075-ITERATION-LIMIT, OCOR-DEV-REM-0076-S05-GUARD-ADMISSION. Se autorizzate riprendere le rispettive unit\u00e0 in ordine, senza rilanciare 49025636492 n\u00e9 integrare #975 a ec6492d5. REM-0075 ferma a 4133ee2f, REM-0076 dopo 0074/0075. Se ancora pendenti, REM-0077 iterazione 2 di stima 7 sul branch governed/ocor-dev-rem-0077-g7-criteria-matrix in .ocor/worktrees/rem-0077-g7-criteria-matrix da e80d8e87f836a77bdce922f25006fda9000b1f5c. Leggere il contratto. Rimisurare pin e consumatori. Scrivere prima reports/tests/test_traceability_matrix_register_parity.py per le 285 righe, i campi protetti e i nove casi C1, registrare il RED e verificare in memoria le conseguenze per la parit\u00e0 del generatore prima della rigenerazione. Applicare MATRIX-ERRATUM-NCP-U14 \u00a72 e FABLE52-PLAN-STATE-DOC-REFRESH C1. Nessuna esecuzione CLI del generatore del piano, nessuna campagna G6.",
     "next_task": "CHECK_DECISIONS_THEN_FIRST_EXECUTABLE_UNIT",
     "next_worktree": ".ocor/worktrees/state-sync-rem0067-remeasure-20261212",
     "partition_timeout_checkpoint": {
@@ -7685,7 +7702,7 @@
       "workflow_partitions_sha256": "65b8e15a41331b61c7513641b776c6dd9a15f3963345835066db1c89a61f4ceb",
       "worktree": ".ocor/worktrees/rem0063-ci-part-wall-a1"
     },
-    "phase": "read_only_inventory_and_admission_request",
+    "phase": "g7_criteria_green",
     "plan_allowlist_decision_request": {
       "branch": "governed/decision-request-ocor-dev-rem-0063-ci-part-wall-plan-allowlist",
       "commit": "7a1d9061fa1264bb8962c25444a4b693ae85871c",
@@ -7729,7 +7746,7 @@
       "sha256": "5b5ebf206d7004f1a582f8bf6fcf6a92150b322c3c850b6059f34f6b1e5aa411"
     },
     "preamble_recheck": {
-      "at": "2026-12-13T00:09:00Z",
+      "at": "2026-12-13T00:22:13Z",
       "pending": [
         "OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY",
         "OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY",
@@ -8525,29 +8542,34 @@
     "production_code_changed": false,
     "production_code_changed_this_unit": false,
     "raw_evidence_hashes": {
-      "baseline-tests": "f60003375cdb13227cb8d51f34f9bfa90df429dd8bbe404e015f2410b02474fc",
       "bootstrap": "9abe8b4fddc23ce01ff16d6cbe792a6eb31c4f77453f2f7e3145c757bc7e53a1",
-      "checked-delta": "894c1c93b361ac969ce50143d5937055d9692fcab408712f2a49ba4b805d4eb6",
-      "checksums": "0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34",
+      "delta": "fb676deda219b0b8d9d5c49e6c23e6d6f0f9bc3fbbb191d86d53d943754ec338",
       "down": "111f609ffa736972687122c67d04e58c4c937e11046f4672dd452a91b834558d",
-      "dr-format": "ca8bb3807c2c1354bf0b1441fa90611efd28aa59fdfa19a405627ba9fa44414f",
-      "dr-rccad": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
       "drift": "7e3cb72f0929d9a046f65080f61a7c7a79927d8f8cea143841c1a001d7efe0df",
-      "first/bootstrap": "f95c480125d8682ecc86cc3ff878fce396f1f8b78788968bbf4792ea9c641b0f",
-      "first/down": "111f609ffa736972687122c67d04e58c4c937e11046f4672dd452a91b834558d",
       "fixtures": "6ea1e3849eec413523bc3a0fb356bdf534a38fa2f75a20bbd54f8cc2bbf38ea4",
-      "heads": "fdc2e563d580cad33cd7ac48b21debbc91d97995446662f17993e5934448e8b5",
       "init": "6e6011a52c85df6c43c4c45e4f94e4b4873b9af265dcbbe8b7c6b4021cc9d533",
-      "inventory.json": "08df97bd3c950323128952edb0b4a4758538d3e761a1cba4763c9724ce2dd369",
-      "inventory.py": "925af70235114353089ac6357294ea7626e1794a966c018cec90586a02d067bf",
       "language": "ca6cb78dcbe21415365ecd6578a2eb0bf3d22bdcd7ddbae94e31fe19f67cd29d",
-      "pinned-verify": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413",
-      "plan": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
-      "preflight-local": "3266105a14ac9aae5ea492a5b7c5193824ac9b1c308939d16d4031d4e083c52f",
-      "probes": "423ed0d1808396454ac2b1c36dbfca4038578f9e915e03d0d3e6279b7a54b69f",
-      "ruff": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+      "mypy": "e8f1d8a1e847e610d11727b0d35c9a81b39da37c2db5a3dd5b77f681c1d9ab82",
+      "mypy-plan": "cd0fd5c8d1f3b94b8bb2313f024bbc14180a520a4a4eb039853e5497836b7bb5",
+      "mypy-plan-green": "5d4b6d285b77932e3d08212c3b4974d0a803f98ec60408ac6ccf6a063fa6c19e",
+      "pins": "a1aca6014af66758ce72cd37bcf1aefd59f6a7c460d51d514e9674c884938622",
+      "plan-final": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
+      "plan1": "62660875554260de8deacf5e82edfe1c57a192fb189db6fca976672734042e90",
+      "plan2": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
+      "plan3": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
+      "preflight": "05290f102cb5a159303b8dd5d3c5cb9284136dac555f614d4ea90eab3c5248cc",
+      "probes": "4e799855ce83a417030ab5fda2bbbb4c6e519ff59058d76c9ca07a258402f7c5",
+      "rccad": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
+      "red": "29c437c9edd55a239a8271f62c5d3dc876cd8ad6422d1868525e568c342fa06f",
+      "red-faults": "da34a71a0663ff96c0aa7dfd66c42cbe3af8c2bbd105aefc07e5c4a64f3f2074",
+      "reverse": "e635db936786a5b0ec0817c110f6ef3a9a969d4238ec8fc1c9378b147212912e",
+      "ruff": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "scope": "e3a8386536e9f5948ffdfdb1f7be1e43de55c0496711ba57c85ce620937a3404",
+      "target-final": "a938eaabbee4e40a02954ef3cb13ac00ae2a8d0ee3dd8197ac55f494c12cb20f",
+      "verify": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413",
+      "wip-heads": "fdc2e563d580cad33cd7ac48b21debbc91d97995446662f17993e5934448e8b5"
     },
-    "raw_evidence_location": "~/.ocor-codex/s05-inventory-20261213",
+    "raw_evidence_location": "~/.ocor-codex/ncp-u14-inventory-20261213",
     "ready_scope_audit_sha256": "fd61d03d4c2924b7fad98688bc060c4516b6690bfa257994f9a2058ddd8c5704",
     "rem0063_checkpoint_before_rem0067": {
       "base_sha": "e0b2546b0423c63abb725e8aabe7631d432409da",
@@ -26674,7 +26696,18 @@
       "worktree": ".ocor/worktrees/rem-0071-openbao-transit"
     },
     "repair_cycle": 0,
-    "requirement_ids": [],
+    "requirement_ids": [
+      "BR-003",
+      "NFR-003",
+      "NFR-090",
+      "NFR-092",
+      "NFR-093",
+      "BR-016",
+      "NFR-009",
+      "NFR-050",
+      "BR-012",
+      "NFR-011"
+    ],
     "reserve_iteration_rem0066_cache_guard": {
       "agent": "Grok Build",
       "commits": [
@@ -26751,9 +26784,9 @@
       "step": "subproblem 12, REM-0031 consumer guard",
       "unit": "OCOR-DEV-REM-0066"
     },
-    "rollback_procedure": "Conservare la richiesta sul branch dedicato. Nessuna migrazione o modifica di prodotto.",
+    "rollback_procedure": "Revert coordinato con controllo digest e parit\u00e0. Nessuna migrazione di dati.",
     "rollback_result": "NOT_APPLICABLE",
-    "security_observability_notes": "Solo confronto in memoria e richiesta. Nessuna modifica a workflow, permessi, scanner, gate o sigilli. Preflight con CA locale temporanea e teardown senza residui.",
+    "security_observability_notes": "Nessuna variazione al runtime o ai workflow. AFF-010 esteso a 0068 e 0069. Preflight con servizi locali e teardown senza residui.",
     "single_calculation_design": {
       "decision": "REM-0063-CALCOLO-UNICO (2026-11-17)",
       "design_commit": "4e481c3e23e9191c05a334f2b36fe12c7ec1a888",
@@ -26788,7 +26821,7 @@
     "state_sync_branch": "governed/state-sync-rem0067-remeasure-20261212",
     "state_sync_checkpoint": {
       "branch": "governed/state-sync-rem0067-remeasure-20261212",
-      "state_commit": "cfdaaa46f055b41345c2aa55d09b4bc3dd204c95",
+      "state_commit": "02bf5703d66403f3c3a7dcea08aab47519e31d67",
       "status": "BLOCKED_STATE_ONLY_GATES_PENDING_PO_DECISION"
     },
     "state_sync_ci": "NOT_EXECUTED",
@@ -26839,8 +26872,8 @@
     "state_sync_local_gates": "BLOCKED_STATE_ONLY_GATES_PENDING_PO_DECISION",
     "state_sync_status": "BLOCKED_STATE_ONLY_GATES_PENDING_PO_DECISION",
     "state_sync_worktree": ".ocor/worktrees/state-sync-rem0067-remeasure-20261212",
-    "status": "BLOCKED_BEFORE_WORKFLOW_CHANGE_PO_DECISION_REQUIRED",
-    "task_id": "OCOR-DEV-REM-0076",
+    "status": "IN_PROGRESS_G7_CRITERIA_GREEN_MATRIX_RED_NEXT",
+    "task_id": "OCOR-DEV-REM-0077",
     "terminal_blocked_at": "2026-11-24T15:30:45Z",
     "terminal_blocked_confirmed_at": "2026-11-24T15:40:45Z",
     "terminal_blocked_recheck2_at": "2026-11-24T18:03:26Z",
@@ -26868,18 +26901,7 @@
     "terminal_blocked_terminal_blocked_confirm_20261204_at": "2026-12-04T07:55:14Z",
     "terminal_blocked_terminal_blocked_confirm_20261206_at": "2026-12-06T12:03:04Z",
     "test_results": {
-      "action_lines": 24,
-      "baseline_tests": {
-        "failed": 0,
-        "passed": 106,
-        "seconds": 18.5,
-        "skipped": 0,
-        "subtests_passed": 558
-      },
       "checksums": 8,
-      "decision_format": "PASS",
-      "delta_reconstruction": "PASS",
-      "diagnostic_only": true,
       "drift": {
         "checked_inputs": 980,
         "checked_tasks": 75,
@@ -26889,25 +26911,47 @@
         "status": "PASS"
       },
       "harness": 14,
-      "planning": {
-        "counts": {
-          "NOT_EXECUTED": 2,
-          "PASS": 37
-        },
-        "critical_days": 161,
-        "requirements": 285,
-        "tasks": 84,
-        "verdict": "PASS",
-        "waves": 29
-      },
+      "other_tasks_unchanged": 82,
       "preflight": "PASS",
-      "runner_lines": 2,
-      "s05_keys": 11,
-      "scanner_comparisons_rejected": 2,
+      "qualifies_requirements": false,
       "services_ready": 11,
       "teardown": "PASS",
-      "unlisted_workflow": ".github/workflows/ocor-lld-add-alignment.yml",
-      "workflows_rejected_individually": 5
+      "tests": [
+        {
+          "command": "python -m pytest -q --tb=short reports/tests/test_ocor_dev_rem_0077.py",
+          "commit": "13a44fed5c014d79b1d7dbe571f6eeb59cafa528",
+          "exit_code": 1,
+          "failed": 10,
+          "passed": 0,
+          "raw_output_sha256": "29c437c9edd55a239a8271f62c5d3dc876cd8ad6422d1868525e568c342fa06f",
+          "skipped": 0
+        },
+        {
+          "command": "python -m pytest -q --tb=short reports/tests/test_ocor_dev_rem_0077.py",
+          "commit": "0bae2a0270eb62aadb94f302f55b24133a330c3e",
+          "exit_code": 1,
+          "failed": 1,
+          "passed": 17,
+          "raw_output_sha256": "da34a71a0663ff96c0aa7dfd66c42cbe3af8c2bbd105aefc07e5c4a64f3f2074",
+          "skipped": 0
+        },
+        {
+          "command": "python -m pytest -q --tb=short reports/tests/test_ocor_dev_rem_0077.py reports/tests/test_backlog_generator_reality_parity.py reports/tests/test_ocor_dev_rem_0046.py",
+          "commit": "83c40c98b1720c9e14921c3a180ccfb24960517d",
+          "exit_code": 0,
+          "failed": 0,
+          "passed": 42,
+          "raw_output_sha256": "a938eaabbee4e40a02954ef3cb13ac00ae2a8d0ee3dd8197ac55f494c12cb20f",
+          "skipped": 0
+        },
+        {
+          "command": "python -m mypy scripts/build_ocor_development_plan.py",
+          "commit": "83c40c98b1720c9e14921c3a180ccfb24960517d",
+          "exit_code": 0,
+          "raw_output_sha256": "5d4b6d285b77932e3d08212c3b4974d0a803f98ec60408ac6ccf6a063fa6c19e"
+        }
+      ],
+      "workflow_changes": 0
     },
     "test_results_rem0067_pr975": {
       "allowlist_precheck": {
@@ -27788,8 +27832,14 @@
       "task_suite_passed": 58,
       "verify_pass": 14
     },
-    "unit": "OCOR-DEV-REM-0076",
-    "unit_head": null,
+    "unit": "OCOR-DEV-REM-0077",
+    "unit_branch_diagnostic": {
+      "commit": "e80d8e87f836a77bdce922f25006fda9000b1f5c",
+      "path": "reports/assurance/OCOR-DEV-REM-0077-RCCAD/artefacts/g7-planning.json",
+      "sha256": "552356a878dbc910e2c6ac7cce8431c0bb36e48997b85be1ba5780cd96d689da"
+    },
+    "unit_head": "e80d8e87f836a77bdce922f25006fda9000b1f5c",
+    "unit_iteration": 1,
     "unresolved_blockers": [
       "OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY",
       "OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY",
@@ -27798,8 +27848,8 @@
       "OCOR-DEV-REM-0075-ITERATION-LIMIT",
       "OCOR-DEV-REM-0076-S05-GUARD-ADMISSION"
     ],
-    "updated_at": "2026-12-13T00:09:00Z",
-    "worktree": ".ocor/worktrees/rem0076-s05-guard-admission",
+    "updated_at": "2026-12-13T00:22:13Z",
+    "worktree": ".ocor/worktrees/rem-0077-g7-criteria-matrix",
     "worktree_status": "CLEAN_PUBLISHED"
   },
   "backlog_escalations": {
@@ -87558,8 +87608,8 @@
     "verifier_for_reserve_implementer_tasks": "First eligible provider in the verifier order; all implementers and providers declared in evidence/request; actual process/model/provider in the verdict"
   },
   "mandate_phase_status": "NORMATIVE_CONFORMANCE_PLAN_APPROVED_REMEDIATION_UNITS_IN_ORDER_G6_BEHIND_POINT_11",
-  "next_action": "Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare in ordine le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION, OCOR-DEV-REM-0075-ITERATION-LIMIT, OCOR-DEV-REM-0076-S05-GUARD-ADMISSION. Appena autorizzato riprendere il percorso di stato, la PR #975 senza rerun di 49025636492 n\u00e9 merge a ec6492d5, quindi REM-0073, REM-0074 e REM-0075 (ferma a 4133ee2f dopo 9 iterazioni su stima 3). REM-0076 attende la propria decisione e il riallineamento dopo REM-0074 e REM-0075. Se tutte attendono, verificare il lavoro indipendente di PERCORSO-G6 \u00a72c e CONTINUITA-OPERATIVA partendo da NCP-U14 e dai criteri 0068/0069. Leggere G7-REVIEW-AND-CANDIDATE-CRITERIA \u00a76, MATRIX-ERRATUM-NCP-U14 e FABLE52-PLAN-STATE-DOC-REFRESH. Verificare dipendenze, perimetro e pin prima del contratto e del RED. Nessuna campagna G6.",
-  "next_executable_action": "Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare in ordine le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION, OCOR-DEV-REM-0075-ITERATION-LIMIT, OCOR-DEV-REM-0076-S05-GUARD-ADMISSION. Appena autorizzato riprendere il percorso di stato, la PR #975 senza rerun di 49025636492 n\u00e9 merge a ec6492d5, quindi REM-0073, REM-0074 e REM-0075 (ferma a 4133ee2f dopo 9 iterazioni su stima 3). REM-0076 attende la propria decisione e il riallineamento dopo REM-0074 e REM-0075. Se tutte attendono, verificare il lavoro indipendente di PERCORSO-G6 \u00a72c e CONTINUITA-OPERATIVA partendo da NCP-U14 e dai criteri 0068/0069. Leggere G7-REVIEW-AND-CANDIDATE-CRITERIA \u00a76, MATRIX-ERRATUM-NCP-U14 e FABLE52-PLAN-STATE-DOC-REFRESH. Verificare dipendenze, perimetro e pin prima del contratto e del RED. Nessuna campagna G6.",
+  "next_action": "Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare in ordine le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION, OCOR-DEV-REM-0075-ITERATION-LIMIT, OCOR-DEV-REM-0076-S05-GUARD-ADMISSION. Se autorizzate riprendere le rispettive unit\u00e0 in ordine, senza rilanciare 49025636492 n\u00e9 integrare #975 a ec6492d5. REM-0075 ferma a 4133ee2f, REM-0076 dopo 0074/0075. Se ancora pendenti, REM-0077 iterazione 2 di stima 7 sul branch governed/ocor-dev-rem-0077-g7-criteria-matrix in .ocor/worktrees/rem-0077-g7-criteria-matrix da e80d8e87f836a77bdce922f25006fda9000b1f5c. Leggere il contratto. Rimisurare pin e consumatori. Scrivere prima reports/tests/test_traceability_matrix_register_parity.py per le 285 righe, i campi protetti e i nove casi C1, registrare il RED e verificare in memoria le conseguenze per la parit\u00e0 del generatore prima della rigenerazione. Applicare MATRIX-ERRATUM-NCP-U14 \u00a72 e FABLE52-PLAN-STATE-DOC-REFRESH C1. Nessuna esecuzione CLI del generatore del piano, nessuna campagna G6.",
+  "next_executable_action": "Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare in ordine le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION, OCOR-DEV-REM-0075-ITERATION-LIMIT, OCOR-DEV-REM-0076-S05-GUARD-ADMISSION. Se autorizzate riprendere le rispettive unit\u00e0 in ordine, senza rilanciare 49025636492 n\u00e9 integrare #975 a ec6492d5. REM-0075 ferma a 4133ee2f, REM-0076 dopo 0074/0075. Se ancora pendenti, REM-0077 iterazione 2 di stima 7 sul branch governed/ocor-dev-rem-0077-g7-criteria-matrix in .ocor/worktrees/rem-0077-g7-criteria-matrix da e80d8e87f836a77bdce922f25006fda9000b1f5c. Leggere il contratto. Rimisurare pin e consumatori. Scrivere prima reports/tests/test_traceability_matrix_register_parity.py per le 285 righe, i campi protetti e i nove casi C1, registrare il RED e verificare in memoria le conseguenze per la parit\u00e0 del generatore prima della rigenerazione. Applicare MATRIX-ERRATUM-NCP-U14 \u00a72 e FABLE52-PLAN-STATE-DOC-REFRESH C1. Nessuna esecuzione CLI del generatore del piano, nessuna campagna G6.",
   "ocor_dev_0055_status": {
     "branch": "task/OCOR-DEV-0055-retention-expiry-revocation-forgetting-legal-hold",
     "candidate_head": "48705277f453d8574eb6fe66c1b035e2f8a506f1",
@@ -128286,6 +128336,140 @@
       "status": "BLOCKED_BEFORE_WORKFLOW_CHANGE_PO_DECISION_REQUIRED",
       "title": "Fissare i riferimenti delle azioni e dei runner segnalati da S05"
     },
+    "REM_0077_G7_CRITERIA_MATRIX": {
+      "authority": "G7-REVIEW-AND-CANDIDATE-CRITERIA \u00a76, MATRIX-ERRATUM-NCP-U14, FABLE52-PLAN-STATE-DOC-REFRESH, PERCORSO-G6 \u00a72c e \u00a73, CONTINUITA-OPERATIVA",
+      "base_sha": "018c04106c8b0094253072518ef7d9ed6a0d1126",
+      "branch": "governed/ocor-dev-rem-0077-g7-criteria-matrix",
+      "contract_commit": "a79860c42bcb1f96885248319fe4b649aafade70",
+      "dependencies": [
+        "NCP-U12"
+      ],
+      "estimate_iterations": 7,
+      "head_sha": "e80d8e87f836a77bdce922f25006fda9000b1f5c",
+      "id": "OCOR-DEV-REM-0077",
+      "implementers": [
+        {
+          "agent": "Codex CLI",
+          "effort": "NOT_EXPOSED_BY_RUNTIME",
+          "model": "gpt-6.3-astra",
+          "model_basis": "ASTRA-63 (2026-12-12)",
+          "provider": "OpenAI",
+          "role": "reserve implementer",
+          "scope": "Iterazione 14 del loop. Contratto, inventario, test, generatore e criteri G7, AFF-010 e checkpoint."
+        }
+      ],
+      "iteration": 1,
+      "local_gate_results": {
+        "current_heads": "PASS",
+        "drift": "PASS",
+        "full_state_only_route": "BLOCKED_BY_REM0071_LIVE_INVENTORY",
+        "generator_mypy": "PASS (explicit path)",
+        "language": "PASS",
+        "mypy": "PASS (160 files)",
+        "planning": {
+          "counts": {
+            "NOT_EXECUTED": 2,
+            "PASS": 37
+          },
+          "critical_days": 161,
+          "requirements": 285,
+          "tasks": 84,
+          "verdict": "PASS",
+          "waves": 29
+        },
+        "pre_campaign_gate": "NOT_EXECUTED",
+        "rccad": "PASS_LOCAL_PRECHECK",
+        "reverse_traceability": "PASS",
+        "ruff": "PASS",
+        "scope": "PASS"
+      },
+      "next_action": "Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare in ordine le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION, OCOR-DEV-REM-0075-ITERATION-LIMIT, OCOR-DEV-REM-0076-S05-GUARD-ADMISSION. Se autorizzate riprendere le rispettive unit\u00e0 in ordine, senza rilanciare 49025636492 n\u00e9 integrare #975 a ec6492d5. REM-0075 ferma a 4133ee2f, REM-0076 dopo 0074/0075. Se ancora pendenti, REM-0077 iterazione 2 di stima 7 sul branch governed/ocor-dev-rem-0077-g7-criteria-matrix in .ocor/worktrees/rem-0077-g7-criteria-matrix da e80d8e87f836a77bdce922f25006fda9000b1f5c. Leggere il contratto. Rimisurare pin e consumatori. Scrivere prima reports/tests/test_traceability_matrix_register_parity.py per le 285 righe, i campi protetti e i nove casi C1, registrare il RED e verificare in memoria le conseguenze per la parit\u00e0 del generatore prima della rigenerazione. Applicare MATRIX-ERRATUM-NCP-U14 \u00a72 e FABLE52-PLAN-STATE-DOC-REFRESH C1. Nessuna esecuzione CLI del generatore del piano, nessuna campagna G6.",
+      "phase": "g7_criteria_green",
+      "plan_unit": "NCP-U14",
+      "regression_inventory": {
+        "current_head_pins_this_diff": [],
+        "remeasure_before_qualification": true,
+        "root_pyproject": [
+          "0004",
+          "0049"
+        ],
+        "runtime_agents": [
+          "0004",
+          "0005",
+          "0031",
+          "0049",
+          "0050",
+          "0082"
+        ]
+      },
+      "remaining": [
+        "MATRIX-ERRATUM-NCP-U14 and C1",
+        "A1 including mypy exclusion removal and B1",
+        "regressions, pre-campaign gate, review, campaign, verification, seal and integration"
+      ],
+      "repair_cycle": 0,
+      "results": {
+        "checksums": 8,
+        "drift": {
+          "checked_inputs": 980,
+          "checked_tasks": 75,
+          "drifted_inputs": 0,
+          "drifted_tasks": [],
+          "findings": [],
+          "status": "PASS"
+        },
+        "harness": 14,
+        "other_tasks_unchanged": 82,
+        "preflight": "PASS",
+        "qualifies_requirements": false,
+        "services_ready": 11,
+        "teardown": "PASS",
+        "tests": [
+          {
+            "command": "python -m pytest -q --tb=short reports/tests/test_ocor_dev_rem_0077.py",
+            "commit": "13a44fed5c014d79b1d7dbe571f6eeb59cafa528",
+            "exit_code": 1,
+            "failed": 10,
+            "passed": 0,
+            "raw_output_sha256": "29c437c9edd55a239a8271f62c5d3dc876cd8ad6422d1868525e568c342fa06f",
+            "skipped": 0
+          },
+          {
+            "command": "python -m pytest -q --tb=short reports/tests/test_ocor_dev_rem_0077.py",
+            "commit": "0bae2a0270eb62aadb94f302f55b24133a330c3e",
+            "exit_code": 1,
+            "failed": 1,
+            "passed": 17,
+            "raw_output_sha256": "da34a71a0663ff96c0aa7dfd66c42cbe3af8c2bbd105aefc07e5c4a64f3f2074",
+            "skipped": 0
+          },
+          {
+            "command": "python -m pytest -q --tb=short reports/tests/test_ocor_dev_rem_0077.py reports/tests/test_backlog_generator_reality_parity.py reports/tests/test_ocor_dev_rem_0046.py",
+            "commit": "83c40c98b1720c9e14921c3a180ccfb24960517d",
+            "exit_code": 0,
+            "failed": 0,
+            "passed": 42,
+            "raw_output_sha256": "a938eaabbee4e40a02954ef3cb13ac00ae2a8d0ee3dd8197ac55f494c12cb20f",
+            "skipped": 0
+          },
+          {
+            "command": "python -m mypy scripts/build_ocor_development_plan.py",
+            "commit": "83c40c98b1720c9e14921c3a180ccfb24960517d",
+            "exit_code": 0,
+            "raw_output_sha256": "5d4b6d285b77932e3d08212c3b4974d0a803f98ec60408ac6ccf6a063fa6c19e"
+          }
+        ],
+        "workflow_changes": 0
+      },
+      "status": "IN_PROGRESS_G7_CRITERIA_GREEN_MATRIX_RED_NEXT",
+      "title": "Criteri G7 di 0068 e 0069, rettifica della matrice e riallineamento del piano",
+      "unit_branch_diagnostic": {
+        "commit": "e80d8e87f836a77bdce922f25006fda9000b1f5c",
+        "path": "reports/assurance/OCOR-DEV-REM-0077-RCCAD/artefacts/g7-planning.json",
+        "sha256": "552356a878dbc910e2c6ac7cce8431c0bb36e48997b85be1ba5780cd96d689da"
+      },
+      "worktree": ".ocor/worktrees/rem-0077-g7-criteria-matrix"
+    },
     "WORKSTATION_TOOLS_ARCHIVE": {
       "authority": "WORKSTATION-TOOLS-ARCHIVE (2026-10-28), normative PO decision; recorded with the manifest sha256 bebea25099393b9c558fecb0200f6663fd7dc2f2639df23f0a038dad321c5bef (point 8)",
       "blocker": "WORKSTATION-TOOLS-ARCHIVE-GATES",
@@ -140647,7 +140831,7 @@
     "reason": "REM-0072 integrata. Riprende la coda governata.",
     "status": "NOT_TERMINAL"
   },
-  "updated_at": "2026-12-13T00:09:00Z",
+  "updated_at": "2026-12-13T00:22:13Z",
   "verification_queue": [
     {
       "head_sha": "6abdaf37bd5a87fffdaf14652782cf813e7c93ad",

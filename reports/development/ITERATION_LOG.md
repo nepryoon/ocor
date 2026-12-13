@@ -18947,3 +18947,54 @@ rapido impedisce l'integrazione dello stato. Claim invariati.
 DR-STATUS-CLOSURE-SYNC (2026-11-09). `python ~/.ocor-codex/rem-0071/cycle0-disposition/dr.py` su 205 voci, 128 intestazioni recenti e 29 storiche. Verificati i sei riferimenti aperti con cat-file, discendenza e SHA-256. Nessun file assente, nessun task integrato in blocker non aperti. Zero correzioni. Le 53 anomalie già censite restano rinviate al primo branch ammesso perché esterne ai tre file di stato.
 
 Prossima azione. Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare in ordine le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION, OCOR-DEV-REM-0075-ITERATION-LIMIT, OCOR-DEV-REM-0076-S05-GUARD-ADMISSION. Appena autorizzato riprendere il percorso di stato, la PR #975 senza rerun di 49025636492 né merge a ec6492d5, quindi REM-0073, REM-0074 e REM-0075 (ferma a 4133ee2f dopo 9 iterazioni su stima 3). REM-0076 attende la propria decisione e il riallineamento dopo REM-0074 e REM-0075. Se tutte attendono, verificare il lavoro indipendente di PERCORSO-G6 §2c e CONTINUITA-OPERATIVA partendo da NCP-U14 e dai criteri 0068/0069. Leggere G7-REVIEW-AND-CANDIDATE-CRITERIA §6, MATRIX-ERRATUM-NCP-U14 e FABLE52-PLAN-STATE-DOC-REFRESH. Verificare dipendenze, perimetro e pin prima del contratto e del RED. Nessuna campagna G6.
+
+
+## 2026-12-13T00:22:13Z — REM-0077, criteri G7 del piano
+
+Iterazione 14 del loop, iterazione 1 di stima 7 (stop a 3E), ciclo 0.
+Implementatore di riserva Codex CLI (OpenAI, `gpt-6.3-astra` secondo
+ASTRA-63, effort non esposto). Base `018c04106c8b0094253072518ef7d9ed6a0d1126`, stato precedente
+`02bf5703d66403f3c3a7dcea08aab47519e31d67`. I sei quesiti restano aperti. Il blocco del percorso
+rapido di REM-0071 impedisce il merge dello stato. PR #975 invariata.
+Su 84 task, 75 sono completati. 0060, 0062, 0063 e 0064 hanno le
+dipendenze del backlog e restano bloccati dal programma di conformità.
+
+Con NCP-U12 integrata, PERCORSO-G6 §2c e §3 e CONTINUITA-OPERATIVA
+consentono il passo indipendente di G7-REVIEW-AND-CANDIDATE-CRITERIA §6.
+Verificato il primo REM libero su main, stato e branch attivi.
+Contratto e inventario completati a a79860c4. WIP `e80d8e87f836a77bdce922f25006fda9000b1f5c`
+su `governed/ocor-dev-rem-0077-g7-criteria-matrix` in `.ocor/worktrees/rem-0077-g7-criteria-matrix`. Il record REM-0046 e la fonte Fable
+a 521d8fff hanno i digest prescritti. Cinque casi per 0068 e sette per
+0069 con soglie preregistrate, ancore al Register e task dal CSV.
+AFF-010 esteso ai due task. Invariati gli altri 82 task e il CSV.
+Nessuna delle 75 teste fissa i dieci percorsi modificati. Rimisurare
+prima della qualifica, soprattutto per i sei pin di ocor-runtime/AGENTS.md.
+La matrice resta da correggere, con 115 priorità fuori dal formato semplice.
+
+A 13a44fed il RED ha 10 fallimenti attesi, impronta
+`29c437c9edd55a239a8271f62c5d3dc876cd8ad6422d1868525e568c342fa06f`. A 0bae2a02 un riferimento a un task privo
+del requisito è passato indebitamente. RED `da34a71a0663ff96c0aa7dfd66c42cbe3af8c2bbd105aefc07e5c4a64f3f2074`.
+Correzione a 83c40c98, 42 test passati in 11,77 s, zero skip,
+impronta `a938eaabbee4e40a02954ef3cb13ac00ae2a8d0ee3dd8197ac55f494c12cb20f`. Il controllo esplicito del
+generatore ha rilevato due errori di tipo. Corretti entrambi, mypy verde
+anche sul singolo file. Rimozione dell'esclusione prevista con A1.
+Diagnostica sul branch dell'unità in `reports/assurance/OCOR-DEV-REM-0077-RCCAD/artefacts/g7-planning.json`.
+
+Checksum 8/8, harness 14 PASS, preflight PASS. Bootstrap di sviluppo
+entro 600 s, init, fixture e probe entro 120 s ciascuno, 11 servizi READY,
+teardown entro 190 s senza residui, polling entro 45 s. Test entro 300 s
+e mypy entro 180 s, polling entro 30 s. Gate locali entro 120 s per passo,
+polling entro 20 s. Ruff, ambito, lingua, indice inverso, RCCAD e deriva
+(980 ingressi) verdi. Primo assestamento del piano con hash del validatore
+da aggiornare, poi due PASS identici, 37 controlli superati, markdownlint
+e mmdc NOT_EXECUTED. PRE-CAMPAIGN-GATE, revisione, campagne, verifica
+e CI NOT_EXECUTED su questo WIP. Nessuna promozione di evidenza.
+
+DR-STATUS-CLOSURE-SYNC. `python ~/.ocor-codex/rem-0071/cycle0-disposition/dr.py`
+su 205 voci, 128 intestazioni recenti e 29 storiche. Verificati i sei
+riferimenti aperti con cat-file, discendenza e SHA-256. Nessun file
+assente e nessun task integrato in blocker non aperti. Zero correzioni.
+Le 53 anomalie già censite restano rinviate al primo branch ammesso
+perché esterne ai tre file di stato.
+
+Prossima azione. Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare in ordine le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION, OCOR-DEV-REM-0075-ITERATION-LIMIT, OCOR-DEV-REM-0076-S05-GUARD-ADMISSION. Se autorizzate riprendere le rispettive unità in ordine, senza rilanciare 49025636492 né integrare #975 a ec6492d5. REM-0075 ferma a 4133ee2f, REM-0076 dopo 0074/0075. Se ancora pendenti, REM-0077 iterazione 2 di stima 7 sul branch governed/ocor-dev-rem-0077-g7-criteria-matrix in .ocor/worktrees/rem-0077-g7-criteria-matrix da e80d8e87f836a77bdce922f25006fda9000b1f5c. Leggere il contratto. Rimisurare pin e consumatori. Scrivere prima reports/tests/test_traceability_matrix_register_parity.py per le 285 righe, i campi protetti e i nove casi C1, registrare il RED e verificare in memoria le conseguenze per la parità del generatore prima della rigenerazione. Applicare MATRIX-ERRATUM-NCP-U14 §2 e FABLE52-PLAN-STATE-DOC-REFRESH C1. Nessuna esecuzione CLI del generatore del piano, nessuna campagna G6.
