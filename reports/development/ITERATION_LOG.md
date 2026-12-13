@@ -18998,3 +18998,59 @@ Le 53 anomalie già censite restano rinviate al primo branch ammesso
 perché esterne ai tre file di stato.
 
 Prossima azione. Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare in ordine le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION, OCOR-DEV-REM-0075-ITERATION-LIMIT, OCOR-DEV-REM-0076-S05-GUARD-ADMISSION. Se autorizzate riprendere le rispettive unità in ordine, senza rilanciare 49025636492 né integrare #975 a ec6492d5. REM-0075 ferma a 4133ee2f, REM-0076 dopo 0074/0075. Se ancora pendenti, REM-0077 iterazione 2 di stima 7 sul branch governed/ocor-dev-rem-0077-g7-criteria-matrix in .ocor/worktrees/rem-0077-g7-criteria-matrix da e80d8e87f836a77bdce922f25006fda9000b1f5c. Leggere il contratto. Rimisurare pin e consumatori. Scrivere prima reports/tests/test_traceability_matrix_register_parity.py per le 285 righe, i campi protetti e i nove casi C1, registrare il RED e verificare in memoria le conseguenze per la parità del generatore prima della rigenerazione. Applicare MATRIX-ERRATUM-NCP-U14 §2 e FABLE52-PLAN-STATE-DOC-REFRESH C1. Nessuna esecuzione CLI del generatore del piano, nessuna campagna G6.
+
+## 2026-12-13T00:34:48Z — REM-0077, RED della matrice e parità delle assegnazioni
+
+Iterazione 15 del loop, iterazione 2 di stima 7 (stop a 3E), ciclo 0.
+Codex CLI (OpenAI, riserva, identificativo gpt-6.3-astra secondo ASTRA-63,
+effort non esposto). Base `018c04106c8b0094253072518ef7d9ed6a0d1126`, stato precedente
+`0158b09d27307d522efce06f45420919b1971e36`. PR #974 integrata. PR #975 ancora
+rossa su delivery-activation e validation-closure, nessun rerun.
+Le sei richieste precedenti non hanno disposition. 75 task su 84
+completati, 0060 e 0062–0064 pronti nel DAG ma bloccati per G6.
+
+Branch `governed/ocor-dev-rem-0077-g7-criteria-matrix`, worktree `.ocor/worktrees/rem-0077-g7-criteria-matrix`.
+RED `40318d057a51580223435d6d2e7d83a7b3a610e6`, 9 fallimenti attesi e 4 PASS, zero skip.
+SHA-256 del log originale `359e7233233256dc5a203d6d394a96bbff511dd6cbbc945d144c31cb29abfe86`.
+WIP `53c50b51f030c0bf066a207999e0c28af7bfbfdf`, diagnostica e redazione in `reports/assurance/OCOR-DEV-REM-0077-RCCAD/artefacts/matrix-red.json`.
+I 285 requisiti sono letti con sei intestazioni diverse. Proiezione in
+memoria di 901 celle su 274 righe. Le 115 correzioni del criterio da sole
+cambiano le assegnazioni di 16 requisiti in 14 task. Gli altri nove campi
+insieme lasciano il backlog identico. Confronto ripetuto con lo stesso
+digest `d272b87a52e930292daffce97e0d1cd2da0d562a94f972b41bdbab84d9f7d0c1`. Nessuna scrittura
+su matrice, generatore o backlog in questa iterazione. Nessun pin dei
+12 percorsi del WIP tra le 75 teste correnti.
+
+MATRIX-ERRATUM-NCP-U14 §2, Hash e consumatori. Richiesta normativa
+`OCOR-DEV-REM-0077-MATRIX-GENERATOR-PARITY`, branch `governed/decision-request-rem0077-matrix-generator-parity`,
+commit `b1244028e832ceffe221e014f61f694002a210c3`, SHA-256
+`65141f0aff62cee994d85b7b7994f41e4e41f707f0cd90528fb95d452e24d49e`. A1 e B1 raccomandate.
+La proiezione della prima release è solo diagnostica. Formato verificato
+su file e blob, quattro opzioni. Si fermano rettifica e qualifica.
+
+Checksum 8/8. Primo harness incompleto per quattro dipendenze assenti
+nella venv di radice, 14 PASS nella venv runtime. Preflight PASS.
+Fuseki uscito con codice 1 nel primo bootstrap, config.ttl modo 0600
+non leggibile dall'UID 10001. Ripetizione nel worktree di stato con
+gli stessi blob di deploy, config.ttl leggibile e stessa immagine
+f5a11814. Bootstrap di sviluppo entro 600 s, init, fixture e probe entro
+120 s ciascuno, 11 servizi READY. Entrambi i teardown senza residui
+entro 190 s. Preflight di ambiente, nessuna prova qualificante.
+42 PASS di regressione in 10,20 s, zero skip. Mypy assente nella venv
+del WIP, ripreso con mypy 2.3.1 della venv runtime del checkout principale.
+160 file e generatore esplicito verdi. Test entro 300 s, mypy entro 180 s,
+gate entro 120 s per passo. Primo assestamento con hash del validatore
+da aggiornare poi due PASS identici. Piano 37 PASS, markdownlint e mmdc
+NOT_EXECUTED. Ruff, ambito, lingua, indice inverso, RCCAD locale, teste
+correnti e deriva (980 ingressi) verdi. PRE-CAMPAIGN-GATE, revisione,
+campagna, verifica e CI NOT_EXECUTED. Claim invariati.
+
+DR-STATUS-CLOSURE-SYNC (2026-11-09). Confronto con
+`python ~/.ocor-codex/rem-0071/cycle0-disposition/dr.py` su 206 voci,
+129 intestazioni recenti e 29 storiche. Sette riferimenti aperti
+verificati con cat-file, discendenza e SHA-256. Nessun file assente
+o task integrato in blocker non aperti. Zero correzioni. Restano rinviate
+53 anomalie già censite, fuori dai tre file ammessi. Il percorso rapido
+resta bloccato dalla richiesta di REM-0071.
+
+Prossima azione. Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare in ordine le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION, OCOR-DEV-REM-0075-ITERATION-LIMIT, OCOR-DEV-REM-0076-S05-GUARD-ADMISSION, OCOR-DEV-REM-0077-MATRIX-GENERATOR-PARITY. Riprendere la prima unità sbloccata. Non rilanciare 49025636492 né integrare #975 a ec6492d5. REM-0077, iterazione 3 di stima 7, ciclo 0, da 53c50b51f030c0bf066a207999e0c28af7bfbfdf su governed/ocor-dev-rem-0077-g7-criteria-matrix in .ocor/worktrees/rem-0077-g7-criteria-matrix. Con decisione applicare le opzioni autorizzate e ripetere il confronto in memoria prima di rigenerare la matrice. Se le richieste restano pendenti, proseguire con la parte indipendente di FABLE52-PLAN-STATE-DOC-REFRESH A1, RED su conteggi e testo del piano (84 task, 28 G2, 29 onde), senza intervenire sulle assegnazioni né eseguire il generatore da CLI. Rimisurare i pin prima dei cambi. Nessuna campagna su un HEAD dipendente da una decisione, nessuna campagna G6.
