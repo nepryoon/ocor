@@ -19103,3 +19103,51 @@ o task integrato in blocker non aperti. Zero correzioni. Restano rinviate
 bloccato dalla richiesta di REM-0071.
 
 Prossima azione. Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare in ordine le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION, OCOR-DEV-REM-0075-ITERATION-LIMIT, OCOR-DEV-REM-0076-S05-GUARD-ADMISSION, OCOR-DEV-REM-0077-MATRIX-GENERATOR-PARITY. Riprendere la prima unità sbloccata. Non rilanciare 49025636492 né integrare #975 a ec6492d5. REM-0077, iterazione 4 di stima 7 (stop a 3E), ciclo 0, da e5091ad6161db8718bdc63bbe8016f5b2733e6de su governed/ocor-dev-rem-0077-g7-criteria-matrix in .ocor/worktrees/rem-0077-g7-criteria-matrix. Con decisione ripetere il confronto in memoria prima di rigenerare la matrice. Se le richieste restano pendenti, continuare FABLE52-PLAN-STATE-DOC-REFRESH A1 con inventario dei consumatori, pin e RED per stato satellite e protezioni del ramo. Conservare le assegnazioni, usare il generatore solo per funzione. Coordinare pyproject.toml con B1 e riqualifiche. Nessuna campagna su un HEAD dipendente da una decisione, nessuna campagna G6.
+
+## 2026-12-13T00:54:05Z — REM-0077, file satellite e protezione di main
+
+Iterazione 17 del loop, iterazione 4 di stima 7 (stop a 3E), ciclo 0.
+Implementatore di riserva Codex CLI, OpenAI, gpt-6.3-astra secondo
+ASTRA-63, effort non esposto. Base 018c04106c8b0094253072518ef7d9ed6a0d1126, stato ebce6c8fc139ff596158af97b26a31afaa92e6b5,
+WIP 813948f44e9c4204290c8b686ae7ae544acd2fe8 su governed/ocor-dev-rem-0077-g7-criteria-matrix in .ocor/worktrees/rem-0077-g7-criteria-matrix.
+Su 84 task, 75 sono completati. 0060, 0062, 0063 e 0064 hanno
+dipendenze soddisfatte ma restano sospesi per PERCORSO-G6.
+
+FABLE52-PLAN-STATE-DOC-REFRESH A1. I tre file rimandano allo stato.
+Conservate tutte le sei guardie RCCAD, riallineata la deviazione 0048
+alla disposizione integrata. Nessun pin delle 75 teste sui tre file.
+Primo RED 4ff7e5a1 con quattro fallimenti, secondo d46d3150 con cinque
+e 22 PASS, SHA-256 05ee59b018720c3a8cd7617f3e92b2d1876ef3e73de80309cf3541e8556a18b0.
+GREEN 3f30d31c con 27 PASS. Regressione mirata di 109 casi,
+zero skip. Diagnostica reports/assurance/OCOR-DEV-REM-0077-RCCAD/artefacts/satellite-state.json, SHA-256 9afa269796e66b6d66be7e61db0a30424008cfb1295916e12f7e90cc7bd0a2c8.
+Tetti 120 s e 300 s, polling 15 e 30 s. Gate fino a 120 s,
+mypy 180 s per comando. Input 8/8, verifica 14 PASS nell'ambiente
+isolato dopo quattro NOT_EXECUTED nella venv di radice.
+Ruff, mypy (160 file e generatore esplicito), lingua, scope,
+tracciabilità inversa e teste correnti verdi. Nessuna deriva sui 980
+ingressi. Piano assestato con SHA completo, 37 PASS, 2 NOT_EXECUTED.
+
+Preflight dello stack con limite 600 s, 120 s per inizializzazione,
+fixture e probe, 190 s per teardown, polling 45 s. Due avvii falliti
+nel worktree candidato, exit 2. Il log Fuseki indica config.ttl
+illeggibile per UID 10001, modo 0600. Nessun altro tentativo lì.
+Nel worktree di stato a ebce6c8fc139ff596158af97b26a31afaa92e6b5 con mount leggibili e stessi
+blob di deploy, preflight PASS. Gli 11 probe READY coprono 14 voci
+del lock tramite le coppie OPA, SPIRE e Temporal. Zero residui.
+Nessuna campagna qualificante o verifica indipendente.
+
+Ruleset 23412233 attivo con 13 contesti, runner con due. La proposta
+provata in memoria fallisce alla riga 397 di test_ocor_dev_0001.py.
+La richiesta normativa OCOR-DEV-REM-0077-RUNNER-PROTECTION è pubblicata a 15733fc6201d29bc861362fffc25108c2cdad709,
+due opzioni, raccomandata la prima. Runner e test 0001 intatti.
+La matrice resta ferma sulla richiesta separata. PR #975 invariata,
+nessun rilancio di 49025636492. Percorso rapido e merge dello stato
+ancora bloccati per REM-0071. Claim invariati.
+
+DR-STATUS-CLOSURE-SYNC. python ~/.ocor-codex/rem-0071/cycle0-disposition/dr.py
+su 207 voci, 130 intestazioni recenti e 29 storiche. Otto riferimenti
+aperti controllati con cat-file, discendenza e SHA-256. Zero assenze,
+zero task integrati in blocker non aperti, zero correzioni. Rinviate
+53 anomalie pregresse esterne ai tre file di stato.
+
+Prossima azione. Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare in ordine le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION, OCOR-DEV-REM-0075-ITERATION-LIMIT, OCOR-DEV-REM-0076-S05-GUARD-ADMISSION, OCOR-DEV-REM-0077-MATRIX-GENERATOR-PARITY, OCOR-DEV-REM-0077-RUNNER-PROTECTION. Riprendere la prima unità sbloccata. Non rilanciare 49025636492 né integrare #975 a ec6492d5. REM-0077, iterazione 5 di stima 7 (stop a 3E), ciclo 0, da 813948f44e9c4204290c8b686ae7ae544acd2fe8 su governed/ocor-dev-rem-0077-g7-criteria-matrix in .ocor/worktrees/rem-0077-g7-criteria-matrix. Se ancora pendenti, procedere con B1 di FABLE52-PLAN-STATE-DOC-REFRESH e inclusione del generatore in mypy. Prima verificare il testo del PO e i digest, rimisurare i pin, preparare RED e coordinare le riqualifiche comuni con la disposizione sul test di 0001. Per il preflight usare un worktree con i mount leggibili dai servizi e gli stessi blob. Matrice e protezione ferme sulle rispettive decisioni. Nessuna campagna su HEAD dipendente da una decisione, nessuna campagna G6.
