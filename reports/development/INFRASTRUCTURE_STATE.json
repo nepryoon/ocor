@@ -1,27 +1,29 @@
 {
-  "baseline_commit": "d93e8870e975b2aeec715778f3c490ece0e0216f",
   "decision_id": "DEC-211",
-  "environment_evidence": "reports/development/environment-evidence-dec-211.json",
   "evidence_fence": {
     "E1": 0,
     "E2": 0
   },
-  "fault_injection": "PASS_TYPEDB_PAUSE_DETECTED_AND_BOUNDED_RECOVERY",
-  "images_acquired": [
-    "fuseki",
-    "kafka",
-    "keycloak",
-    "opa",
-    "openbao",
-    "postgresql",
-    "qdrant",
-    "spire-agent",
-    "spire-server",
-    "terminusdb",
-    "typedb"
-  ],
-  "network_policy": "dedicated bridge; host publications restricted to 127.0.0.1",
-  "readiness_scope": "container health and host transport only; functional G2 campaigns remain pending",
+  "execution_state": "reports/development/EXECUTION_STATE.json",
+  "observation": {
+    "command": "python scripts/verify_external_services.py --execute --typed",
+    "commit": "ebce6c8fc139ff596158af97b26a31afaa92e6b5",
+    "date_utc": "2026-12-13",
+    "scope": "Disposable preflight before teardown. The OPA and SPIRE probes cover each pair. The Temporal probe checks both server and admin tools.",
+    "typed_service_status": {
+      "fuseki": "READY",
+      "kafka": "READY",
+      "opa-keycloak": "READY",
+      "openbao": "READY",
+      "postgresql": "READY",
+      "qdrant": "READY",
+      "seaweedfs": "READY",
+      "spiffe-spire": "READY",
+      "temporal": "READY",
+      "terminusdb": "READY",
+      "typedb": "READY"
+    }
+  },
   "schema_version": "1.0",
   "services_ready": [
     "fuseki",
@@ -31,10 +33,12 @@
     "openbao",
     "postgresql",
     "qdrant",
+    "seaweedfs",
     "spire-agent",
     "spire-server",
+    "temporal",
+    "temporal-admin-tools",
     "terminusdb",
     "typedb"
-  ],
-  "status": "READY"
+  ]
 }
