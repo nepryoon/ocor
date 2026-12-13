@@ -174,3 +174,32 @@ def test_plan_waves_follow_hard_dependencies() -> None:
         f"| {wave} | {size} | {min(size, 3 if wave <= 2 else 6)} |"
         for wave, size in enumerate(waves, start=1)
     ]
+
+
+@pytest.mark.parametrize("name", ["METHOD_COMPLIANCE", "TOOLING_STATE", "INFRASTRUCTURE_STATE"])
+def test_satellite_points_to_governed_execution_state(name: str) -> None:
+    development = ROOT / "reports/development"
+    satellite = json.loads((development / f"{name}.json").read_bytes())
+    assert satellite.get("execution_state") == "reports/development/EXECUTION_STATE.json"
+    state = json.loads((ROOT / satellite["execution_state"]).read_bytes())
+    assert satellite["evidence_fence"] == {"E1": 0, "E2": 0}
+    assert all(state["claims"][key] == value for key, value in satellite["evidence_fence"].items())
+    assert satellite["decision_id"] == ("DEC-210" if name == "METHOD_COMPLIANCE" else "DEC-211")
+    fields = {"schema_version", "decision_id", "execution_state", "evidence_fence"}
+    if name == "METHOD_COMPLIANCE":
+        fields.update({"deviations", "test_exceptions", "methodology", "tdd_evidence"})
+    assert set(satellite) == fields
+
+
+def test_compliance_preserves_guards_and_tracks_the_0048_disposition() -> None:
+    development = ROOT / "reports/development"
+    state = json.loads((development / "EXECUTION_STATE.json").read_bytes())
+    compliance = json.loads((development / "METHOD_COMPLIANCE.json").read_bytes())
+    # First six guards at the contract base 018c0410. RCCAD still consumes their justifications.
+    guards = json.dumps(compliance["test_exceptions"][:6], sort_keys=True).encode()
+    assert hashlib.sha256(guards).hexdigest() == "81030b34190fd83d66859496286655adb9fdf09c29ed64b38a5d9b4d6041653d"
+    deviation = next(item for item in compliance["deviations"] if item["id"] == "CI-0048-REAL-BACKEND")
+    disposition = state["remediation_status"]["CI-0048_REAL_BACKEND"]
+    assert deviation["pr"] == 164 and deviation["remediation"] == "OCOR-DEV-REM-0017"
+    assert deviation["status"] == disposition["status"] == "RESOLVED_VERIFIED_SEALED_MERGED"
+    assert (ROOT / compliance["tdd_evidence"]).is_file()
