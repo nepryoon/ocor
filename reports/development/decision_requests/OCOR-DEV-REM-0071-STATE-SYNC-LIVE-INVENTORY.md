@@ -1,6 +1,6 @@
 # OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY
 
-Status: `OPEN_PO_DECISION_REQUIRED`. Livello operativo.
+Status: `DECIDED_BY_PO`. Livello NORMATIVE per decisione del PO del 13 dicembre 2026.
 
 Implementatore di questa pubblicazione: Codex CLI, gpt-6.3-astra, OpenAI.
 
@@ -32,3 +32,20 @@ Entrambe le opzioni mantengono la selezione meccanica di CI-STATO-RAPIDA. Nessun
 ## Raccomandazione
 
 Opzione 1. Conserva il confronto esatto con una sola fonte indipendente e richiede il delta minore.
+
+## Disposition del Product Owner
+
+### OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY (2026-12-13) — decisione normativa del PO
+
+Decisione **di livello normativo**, presa dal PO di persona con istruzione esplicita il 2026-12-13. La richiesta si dichiara operativa; il PO la registra come normativa perché cambia gli oracoli di due test, e una decisione operativa non cambia test.
+- **Richiesta decisa.** `OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY`: branch `governed/decision-request-rem0071-state-sync-live-inventory`, commit `2cb50c8bd260b5df0c7db0573976f19cb9cc78ba`, file `reports/development/decision_requests/OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY.md`, sha256 `6805fc7b74b6cb3a2f14af56e839820ce7255a3ced67cb5d263b975281c36bd9`. Se il file cambia, il record lo dichiara e questa decisione resta riferita a questo testo.
+- **Perché a mano.** Dal merge della pull request 974 (`018c04106c8b0094253072518ef7d9ed6a0d1126`) i due test del percorso rapido citati nella richiesta falliscono sul merge stesso. Nessuna PR di solo stato passa, la richiesta è registrata solo sul suo branch, e il programma delle decisioni e `ocor-decidi` non la vedono.
+- **Scelta.** Il PO adotta l'**opzione 1**, come scritta nel file, con le condizioni comuni della richiesta e con i punti che seguono.
+
+1. **Precedenza.** È il prossimo lavoro di codice e comincia alla prima iterazione dopo l'installazione di questa sezione. Il lavoro su `OCOR-DEV-0062` e le unità da `OCOR-DEV-REM-0073` a `OCOR-DEV-REM-0079` restano ai loro HEAD, senza rebase, reset o force-push, e riprendono dopo il punto 6.
+2. **Unità.** Un'unità nuova con il primo identificativo `OCOR-DEV-REM-*` libero, su un branch nuovo da `origin/main`, che contiene `018c04106c8b`. Ciclo completo: contratto e inventario degli ingressi prima del RED; RED sul merge con le due uscite e i loro sha256 citati nella richiesta; GREEN con le controprove; gate locali; revisione preventiva; campagna; verifica indipendente; CI completa sull'HEAD esatto. Stima della richiesta: tre iterazioni.
+3. **Perimetro.** Cambiano soltanto il test della partizione e le sue costanti in `reports/tests/test_classify_pull_request_ci_route.py`, e le costanti e la prova delle righe 121–129 di `reports/tests/test_rem0032_relay_probe.py`. Si aggiungono i depositi ordinari di assurance e di stato, la tracciabilità e le ammissioni puntuali per quei depositi, con l'assestamento del piano. Restano invariati: marcatori, i cinque argomenti di esclusione, `scripts/run_state_only_ci_path.py`, workflow, casi esistenti, limiti, criteri, `deploy/helm/ocor-poc/compose.profiles.yaml`, record sigillati, assurance storiche di REM-0032 e REM-0066, `inputs/`. La selezione meccanica di `CI-STATO-RAPIDA (2026-11-14)` non cambia.
+4. **Oracolo della partizione.** Una sola tupla ordinata: i tre identificativi dei relay nell'ordine attuale, poi i sette del modulo `reports/tests/test_rem0071_openbao_transit_initialization.py` nell'ordine della richiesta. Uguaglianza ordinata e disgiunzione valgono sull'intera tupla. È obbligatoria la presenza dei 16 casi complementari del modulo nella raccolta rapida. L'oracolo non legge i marcatori. Un caso aggiunto, mancante, spostato o duplicato fa fallire il confronto, con una controprova per ciascuno di questi casi.
+5. **Digest del profilo.** La prova verifica il digest corrente e il blocco corrente esatto nella posizione indicata dalla richiesta. Su una copia in memoria sostituisce soltanto quel blocco con i byte storici fissati e controllati, e sul risultato applica tutte le verifiche storiche, compresa l'uguaglianza dei configs quando il commit di riferimento è disponibile. Controprove con e senza storia Git. Vanno rifiutati un byte cambiato nel blocco o fuori, nel profilo o nei dati estranei ai relay, e il blocco mancante, spostato o duplicato. Nessuna esclusione dell'agente o dei suoi metodi dal digest; il test originale del probe e tutti i casi live restano.
+6. **Prova del percorso rapido e ripresa.** Il percorso rapido si prova su un merge di prova con `governed/state-sync-rem0071-cycle0-20261212`. Dopo il merge dell'unità riprende quello state sync.
+7. **Registrazione.** Nel primo state sync che passa: disposition nel file della richiesta secondo `AGENTS.md`; `po_normative_decisions_registered` con livello `NORMATIVE` e `taken_by` «Product Owner, explicit instruction 2026-12-13»; voce di `blockers` decisa; una riga nell'`ITERATION_LOG.md`. Nello stesso state sync, o in quello che segue, entrano nel registro `blockers`, con il loro stato, le decision request aperte finora solo sui branch delle unità da `OCOR-DEV-REM-0073` a `OCOR-DEV-REM-0079` e di `OCOR-DEV-0062`. Questa sezione non le decide. Claim invariati: `E1=0`, `E2=0`, `Verified=0`, runtime `NOT_ESTABLISHED`, PoC e Production `NO-GO`.
