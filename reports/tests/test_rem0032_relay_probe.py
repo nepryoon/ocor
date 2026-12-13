@@ -43,6 +43,29 @@ DEAD_RELAY_BOUND_SECONDS = 30
 # sha256 of the canonical JSON of the a0ee43d Compose file without the relay healthcheck
 # and without OCOR_RELAY_FLOW_PORT (computed once from `git show a0ee43d:<file>`).
 INVARIANT_SHA256 = "2fa3d100995c0cd9f11d84726bfd89e3920991ee0e1f6e159057414bd55c9978"
+CURRENT_INVARIANT_SHA256 = "52c789ff82045ea2540c9fea32302b163a09a69daabb27061813c2c1ecaeda55"
+TRANSIT_SHA256 = "1dc9c4a1ccf6742aa0fde00384a5eebd92489651ca0fa2208d26dad0ae61e421"
+PRE_TRANSIT_SHA256 = "de7b10417d302f54d358501707d841e25c16579fa5e4105b5b9f4e22d50aab7e"
+TRANSIT_START, TRANSIT_STOP = 538, 608  # decoded agent lines 539–608, inclusive
+# Exact lines 539–555 from 772e222a, including the final LF, for shallow checkouts.
+PRE_TRANSIT = b"""    def call(self, method: str, path: str, body: dict[str, Any] | None = None) -> dict[str, Any]:
+        data = None if body is None else json.dumps(body).encode()
+        req = urllib.request.Request(f"{self.addr}/v1/{path}", data=data, method=method,
+                                     headers={"X-Vault-Token": self.token, "Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                raw = resp.read()
+        except urllib.error.HTTPError as exc:
+            raise OSError(f"openbao {method} {path.split('/')[0]} -> {exc.code}") from None
+        return json.loads(raw) if raw else {}
+
+    def ensure_keys(self, enc: str, sign: str) -> None:
+        mounts = self.call("GET", "sys/mounts")
+        if f"{self.mount}/" not in mounts.get("data", mounts):
+            self.call("POST", f"sys/mounts/{self.mount}", {"type": "transit"})
+        self.call("POST", f"{self.mount}/keys/{enc}", {"type": "aes256-gcm96"})
+        self.call("POST", f"{self.mount}/keys/{sign}", {"type": "ed25519"})
+"""
 
 
 def load(text: str) -> dict[str, Any]:
@@ -118,15 +141,76 @@ def test_dead_relay_bound_and_startup_grace():
     assert (interval + timeout) * retries <= DEAD_RELAY_BOUND_SECONDS
 
 
-def test_everything_else_is_identical_to_the_0049_task_stage():
-    assert invariant_digest(compose()) == INVARIANT_SHA256
-    staged = subprocess.run(["git", "show", f"{TASK_STAGE}:deploy/helm/ocor-poc/compose.profiles.yaml"],
-                            cwd=ROOT, capture_output=True, text=True, check=False)
-    if staged.returncode == 0:  # the pinned digest above is authoritative without git history
-        old = load(staged.stdout)
+def _assert_task_stage(doc: dict[str, Any], old: dict[str, Any] | None) -> None:
+    restored = copy.deepcopy(doc)
+    agent = restored["configs"]["ocor-ops-agent"]
+    lines = agent["content"].encode("utf-8").splitlines(keepends=True)
+    block = b"".join(lines[TRANSIT_START:TRANSIT_STOP])
+    assert hashlib.sha256(block).hexdigest() == TRANSIT_SHA256, "Transit block"
+    assert invariant_digest(doc) == CURRENT_INVARIANT_SHA256, "current profile"
+    assert hashlib.sha256(PRE_TRANSIT).hexdigest() == PRE_TRANSIT_SHA256
+    lines[TRANSIT_START:TRANSIT_STOP] = [PRE_TRANSIT]
+    agent["content"] = b"".join(lines).decode("utf-8")
+    assert invariant_digest(restored) == INVARIANT_SHA256
+    if old is not None:
         assert invariant_digest(old) == INVARIANT_SHA256
-        assert old["configs"] == compose()["configs"], "ops agent and profile must be unchanged"
+        assert old["configs"] == restored["configs"], "ops agent and profile must be unchanged"
         assert old["x-relay"]["healthcheck"]["test"][2:4] == ["/opt/ocor/ocor_ops_agent.py", "relay-probe"]
+
+
+def _task_stage_if_available() -> dict[str, Any] | None:
+    staged = subprocess.run(
+        ["git", "show", f"{TASK_STAGE}:deploy/helm/ocor-poc/compose.profiles.yaml"],
+        cwd=ROOT, capture_output=True, encoding="utf-8", check=False,
+    )
+    if staged.returncode:
+        return None  # The pinned digests above remain mandatory in a shallow checkout.
+    old = load(staged.stdout)
+    assert isinstance(old, dict)
+    return old
+
+
+def test_everything_else_is_identical_to_the_0049_task_stage():
+    _assert_task_stage(compose(), _task_stage_if_available())
+
+
+def test_task_stage_rejects_changes_with_and_without_history():
+    doc = compose()
+    original = copy.deepcopy(doc)
+    lines = doc["configs"]["ocor-ops-agent"]["content"].splitlines(keepends=True)
+    before = "".join(lines[:TRANSIT_START])
+    block = "".join(lines[TRANSIT_START:TRANSIT_STOP])
+    after = "".join(lines[TRANSIT_STOP:])
+    old = _task_stage_if_available()
+    for reference in ([None, old] if old is not None else [None]):
+        _assert_task_stage(doc, reference)
+        for content, reason in (
+            (before.replace(" ", "!", 1) + block + after, "current profile"),
+            (before + block.replace(" ", "!", 1) + after, "Transit block"),
+            (before + block + after.replace(" ", "!", 1), "current profile"),
+            (before + after, "Transit block"),
+            (before + after + block, "Transit block"),
+            (before + block + block + after, "current profile"),
+        ):
+            changed = copy.deepcopy(doc)
+            changed["configs"]["ocor-ops-agent"]["content"] = content
+            with pytest.raises(AssertionError, match=reason):
+                _assert_task_stage(changed, reference)
+        for section, name, key in (
+            ("configs", "ocor-poc-profile", "content"),
+            ("services", "ocor-ops", "image"),
+        ):
+            changed = copy.deepcopy(doc)
+            value = changed[section][name][key]
+            changed[section][name][key] = "!" + value[1:]
+            with pytest.raises(AssertionError, match="current profile"):
+                _assert_task_stage(changed, reference)
+    if old is not None:
+        wrong_probe = copy.deepcopy(old)
+        wrong_probe["x-relay"]["healthcheck"]["test"][3] = "other"
+        with pytest.raises(AssertionError):
+            _assert_task_stage(doc, wrong_probe)
+    assert doc == original
 
 
 # --------------------------------------------------------------------------- live
