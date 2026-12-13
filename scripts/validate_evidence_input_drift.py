@@ -2,7 +2,7 @@
 """Fail-closed validator: evidence input hashes must match the current HEAD.
 
 For each task in ``completed_evidence_tasks`` (``reports/development/EXECUTION_STATE.json``)
-the per-file ``inputs`` hashes of its most recent evidence record must equal the
+the per-file ``inputs`` hashes of its admitted current evidence record must equal the
 SHA-256 of the referenced files at the checked-out HEAD. Any drift — a recorded
 hash that no longer matches the file, or a referenced file that no longer exists —
 is a blocking finding: a sealed evidence record whose inputs no longer describe the
@@ -16,9 +16,18 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
+import stat
 from collections.abc import Sequence
-from pathlib import Path
-from typing import Any
+from pathlib import Path, PurePosixPath
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    import validate_current_evidence_head as current_evidence
+elif __package__:
+    from scripts import validate_current_evidence_head as current_evidence
+else:
+    import validate_current_evidence_head as current_evidence
 
 # Directories under reports/evidence that hold non-qualifying or historical records;
 # they are not the canonical evidence for a completed task.
@@ -30,7 +39,7 @@ def sha256_of(path: Path) -> str:
 
 
 def discover_records(evidence_dir: Path) -> dict[str, list[Path]]:
-    """Index every canonical evidence record by ``task_id``."""
+    """Index evidence records by ``task_id`` for historical inventories."""
     records: dict[str, list[Path]] = {}
     for path in sorted(evidence_dir.rglob("*.json")):
         if path.name == "MANIFEST.json":
@@ -48,7 +57,7 @@ def discover_records(evidence_dir: Path) -> dict[str, list[Path]]:
 
 
 def select_most_recent(paths: Sequence[Path]) -> Path:
-    """Return the most recent (non-superseded) record for a task.
+    """Return the historical inventory selection for a task.
 
     With a single record it is returned as-is. When R3(b) introduces
     re-qualification records, a record whose ``supersedes`` field references the
@@ -78,41 +87,50 @@ def select_most_recent(paths: Sequence[Path]) -> Path:
     return current[-1][2]
 
 
-def drift_for_record(root: Path, record_path: Path) -> list[dict[str, Any]]:
-    """Return drift findings for the ``inputs`` hashes of one evidence record."""
-    record: dict[str, Any] = json.loads(record_path.read_text(encoding="utf-8"))
-    task_id = str(record.get("task_id", ""))
+def _input_findings(root: Path, head: current_evidence.CurrentHead) -> tuple[int, list[dict[str, Any]]]:
+    record = head.record
+    payload = json.loads(record.raw.decode("utf-8"))
+    inputs = payload.get("inputs", {})
+    if not isinstance(inputs, dict):
+        return 0, [{"task_id": record.task_id, "path": record.path, "reason": "invalid inputs mapping"}]
+
+    checked = 0
     findings: list[dict[str, Any]] = []
-    for path_str, recorded in record.get("inputs", {}).items():
-        if path_str == "inputs_tree":
-            # Tree-level digest, not a per-file hash; per-file hashes are checked below.
+    for path, digest in inputs.items():
+        if path == "inputs_tree":
             continue
-        if not isinstance(recorded, str):
-            continue
-        file_path = root / path_str
-        if not file_path.is_file():
-            findings.append(
-                {
-                    "task_id": task_id,
-                    "path": path_str,
-                    "recorded_sha256": recorded,
-                    "head_sha256": None,
-                    "reason": "file missing at HEAD",
-                }
-            )
-            continue
-        head_hash = sha256_of(file_path)
-        if head_hash != recorded:
-            findings.append(
-                {
-                    "task_id": task_id,
-                    "path": path_str,
-                    "recorded_sha256": recorded,
-                    "head_sha256": head_hash,
-                    "reason": "input hash mismatch",
-                }
-            )
-    return findings
+        # ``checked_inputs`` has historically counted string-valued file pins.
+        checked += isinstance(digest, str)
+        head_hash = None
+        if not isinstance(digest, str) or re.fullmatch(r"[0-9a-f]{64}", digest) is None:
+            reason: str | None = "invalid input SHA-256"
+        else:
+            head_hash, reason = _compare_input(root, path, digest)
+        if reason is not None:
+            findings.append({
+                "task_id": record.task_id,
+                "path": path,
+                "recorded_sha256": digest if isinstance(digest, str) else None,
+                "head_sha256": head_hash,
+                "reason": reason,
+            })
+    return checked, findings
+
+
+def _compare_input(root: Path, path: str, expected: str) -> tuple[str | None, str | None]:
+    relative = PurePosixPath(path)
+    if not relative.parts or relative.is_absolute() or ".." in relative.parts or relative.as_posix() != path:
+        return None, "invalid input path"
+    file = root / path
+    try:
+        if not stat.S_ISREG(file.stat().st_mode):
+            return None, "file missing at HEAD"
+        observed = sha256_of(file)
+    except (FileNotFoundError, NotADirectoryError):
+        return None, "file missing at HEAD"
+    except (OSError, ValueError):
+        return None, "cannot read input at HEAD"
+    return observed, None if observed == expected else "input hash mismatch"
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -137,40 +155,22 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
     root = args.root.resolve()
-    state_path = args.state or root / "reports/development/EXECUTION_STATE.json"
-    evidence_dir = args.evidence_dir or root / "reports/evidence"
-
-    try:
-        state = json.loads(state_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
-        print(json.dumps({"status": "FAIL", "error": f"cannot read state: {exc}"}, indent=2, sort_keys=True))
-        return 1
-
-    completed = state.get("completed_evidence_tasks", [])
-    records = discover_records(evidence_dir)
-
-    findings: list[dict[str, Any]] = []
-    checked_tasks = 0
+    store = current_evidence.Store(root, None, state_path=args.state, evidence_dir=args.evidence_dir)
+    selected, rejected = current_evidence.select_current_heads(store)
+    findings: list[dict[str, Any]] = [
+        {"task_id": finding["task_id"], "path": None, "reason": finding["code"]}
+        for finding in rejected
+    ]
     checked_inputs = 0
-    missing_record_tasks: list[str] = []
-    for task_id in sorted(set(completed)):
-        if task_id not in records:
-            missing_record_tasks.append(task_id)
-            continue
-        record_path = select_most_recent(records[task_id])
-        record = json.loads(record_path.read_text(encoding="utf-8"))
-        inputs = record.get("inputs", {})
-        checked_inputs += sum(1 for k, v in inputs.items() if k != "inputs_tree" and isinstance(v, str))
-        findings.extend(drift_for_record(root, record_path))
-        checked_tasks += 1
-
-    for task_id in missing_record_tasks:
-        findings.append({"task_id": task_id, "path": None, "reason": "no evidence record found"})
+    for head in selected.values():
+        checked, input_findings = _input_findings(root, head)
+        checked_inputs += checked
+        findings.extend(input_findings)
 
     drifted_tasks = sorted({str(f["task_id"]) for f in findings})
     payload = {
         "status": "PASS" if not findings else "FAIL",
-        "checked_tasks": checked_tasks,
+        "checked_tasks": len(selected),
         "checked_inputs": checked_inputs,
         "drifted_inputs": len(findings),
         "drifted_tasks": drifted_tasks,

@@ -22,6 +22,7 @@ Every test drives a real, live TypeDB instance — no mocks — and proves:
 from __future__ import annotations
 
 import pytest
+import c4_projection_fixture
 
 from ocor_runtime.c2.ports import C2Error
 from ocor_runtime.c4.typedb_adapter import TypeDBAdapterError, TypeDBProjectionAdapter
@@ -35,14 +36,14 @@ _INJECTION = 'x"; $evil isa c4-fact, has c4-fact-id "injected-fact", has c4-comm
 @pytest.fixture(scope="session")
 def typedb_reachable() -> None:
     try:
-        TypeDBProjectionAdapter().initialize()
+        c4_projection_fixture.projection().initialize()
     except (TypeDBAdapterError, OSError) as error:
         pytest.fail(f"a real, live TypeDB instance is mandatory qualifying evidence: {error}")
 
 
 @pytest.fixture
 def adapter(typedb_reachable: None) -> TypeDBProjectionAdapter:
-    value = TypeDBProjectionAdapter()
+    value = c4_projection_fixture.projection()
     value.reset()
     return value
 
@@ -97,7 +98,9 @@ def test_fact_id_identifier_contract_rejects_malformed_values(
 ) -> None:
     with pytest.raises(C2Error) as excinfo:
         adapter.apply_commit(fact_id=bad, commit_id="commit-1", payload="V1")  # type: ignore[arg-type]
-    assert excinfo.value.reason_code == "QUERY_CONTRACT_INVALID"
+    # NCP-U03 (NCR-C2-006): SCHEMA_VIOLATION of the closed Problem enum --
+    # ocor-runtime/docs/governance_dossier/contracts/ocor-named-query-gateway.openapi.yaml:459
+    assert excinfo.value.reason_code == "SCHEMA_VIOLATION"
 
 
 @pytest.mark.parametrize("bad", [None, "", 42, []])
@@ -106,7 +109,9 @@ def test_commit_id_identifier_contract_rejects_malformed_values(
 ) -> None:
     with pytest.raises(C2Error) as excinfo:
         adapter.apply_commit(fact_id="fact-1", commit_id=bad, payload="V1")  # type: ignore[arg-type]
-    assert excinfo.value.reason_code == "QUERY_CONTRACT_INVALID"
+    # NCP-U03 (NCR-C2-006): SCHEMA_VIOLATION of the closed Problem enum --
+    # ocor-runtime/docs/governance_dossier/contracts/ocor-named-query-gateway.openapi.yaml:459
+    assert excinfo.value.reason_code == "SCHEMA_VIOLATION"
 
 
 @pytest.mark.parametrize("bad", [None, "", 42, []])
@@ -115,4 +120,6 @@ def test_payload_contract_rejects_malformed_values(
 ) -> None:
     with pytest.raises(C2Error) as excinfo:
         adapter.apply_commit(fact_id="fact-1", commit_id="commit-1", payload=bad)  # type: ignore[arg-type]
-    assert excinfo.value.reason_code == "QUERY_CONTRACT_INVALID"
+    # NCP-U03 (NCR-C2-006): SCHEMA_VIOLATION of the closed Problem enum --
+    # ocor-runtime/docs/governance_dossier/contracts/ocor-named-query-gateway.openapi.yaml:459
+    assert excinfo.value.reason_code == "SCHEMA_VIOLATION"

@@ -46,6 +46,7 @@ from types import ModuleType
 from typing import Any
 
 import pytest
+import test_ocor_dev_rem_0050 as governed_path
 
 from ocor_runtime.c3.ports import GovernedCanonicalCommitCommand
 from ocor_runtime.c3.terminusdb_service import TerminusDBC3Service
@@ -65,10 +66,10 @@ ADAPTER_PATH = RUNTIME_ROOT / "src/ocor_runtime/c7/adapters/terminusdb_overlay.p
 # (OCOR-DEV-0045), the C3 TerminusDB adapter and service (OCOR-DEV-REM-0041 C3 unit).
 SEALED_SHA256 = {
     "src/ocor_runtime/c7/sealed_results.py": "ee45cd53f136c7f859a03c004d470be04367c0fab1ed0ffff86e64b2aedeba74",
-    "src/ocor_runtime/c7/adapters/seaweedfs.py": "f81a4a0bc5b964be010c1d25f41d319443199eeeef8673b018bb7ece25f7c7dc",
-    "src/ocor_runtime/c7/runtime.py": "618296ae3e490cb2170f1f330a7cc1e3a821795791203d5bfc88c194b32ce118",
-    "src/ocor_runtime/c3/adapters/terminusdb.py": "d36e5e2e868f4cadf6e58db6669b2d74c095e16e43a450afd64956ff80d919d1",
-    "src/ocor_runtime/c3/terminusdb_service.py": "984d29c4aecd224faeceaffdeb22290313de48f52869d113e20f34a663bec7b1",
+    "src/ocor_runtime/c7/adapters/seaweedfs.py": "4b16fe5b71d968993d27392aef26883d8fa2d85ca8f7e5ef195082c0bb82bd15",
+    "src/ocor_runtime/c7/runtime.py": "bbcdd7fe8abeee13c73d2ed73b24699eebad46867c39ddc2100c04a278ae0759",
+    "src/ocor_runtime/c3/adapters/terminusdb.py": "73bb90a0edccc934b63348f57831152a5b237b04c985b5c792bb94723053ee39",
+    "src/ocor_runtime/c3/terminusdb_service.py": "a63a11994c8945b67138c91937ad0983b199c71ea34608be10fb7e1482d1f76e",
 }
 TERMINUSDB_URL = os.environ.get("OCOR_LIVE_TERMINUSDB_URL", "http://127.0.0.1:6363")
 SEAWEEDFS_URL = os.environ.get("OCOR_LIVE_SEAWEEDFS_URL", "http://127.0.0.1:18333")
@@ -85,6 +86,13 @@ AGGREGATE_TYPE = "MissionObject"
 AGGREGATE_REF = "urn:ocor:mission-object:rem0041-overlay:1"
 DIGEST_A = "urn:sha256:" + "a" * 64
 DIGEST_B = "urn:sha256:" + "b" * 64
+# NCP-U04 (OCOR-DEV-REM-0050): C3 admits only governed commands (LLD v1.1 :97, ADD v1.3
+# :342); the suite's commands are frozen and signed on the C6 governed path.
+GOVERNED = governed_path.GovernedC3(
+    release=DIGEST_B,
+    preconditions=tuple(f"urn:ocor:precondition:revision-{n}" for n in range(64)),
+    invariants=("urn:ocor:invariant:atomic-outbox",),
+)
 DIGEST_C = "urn:sha256:" + "c" * 64
 DIGEST_D = "urn:sha256:" + "d" * 64
 COMPARTMENTS = ("urn:ocor:compartment:alpha", "urn:ocor:compartment:bravo")
@@ -210,7 +218,7 @@ def database(password: str) -> Iterator[str]:
 @pytest.fixture
 def canonical(password: str, database: str) -> TerminusDBC3Service:
     """The sealed C3 TerminusDB service owns ``main`` of the disposable database."""
-    value = TerminusDBC3Service(url=TERMINUSDB_URL, password=password, database=database)
+    value = TerminusDBC3Service(url=TERMINUSDB_URL, password=password, database=database, admission=GOVERNED.admission())
     value.initialize()
     return value
 
@@ -282,7 +290,7 @@ def _command(*, expected_revision: int, delta: dict[str, object], key: str) -> G
         }
     )
     command_id = f"urn:ocor:command:rem0041-overlay:{key}"
-    return GovernedCanonicalCommitCommand.from_mapping(
+    return GOVERNED.command(
         {
             "command_id": command_id,
             "action_instance_id": command_id.replace("command", "action"),
@@ -329,8 +337,30 @@ def _terminus_branch(branch: Any) -> str:
 
 def _outcome(branch: Any, label: str) -> CausalOutcome:
     """A real CausalOutcome computed by the sealed c7/runtime.py on the overlay's own
-    scenario branch and baseline commit, unique to this run."""
-    model = {"graph": "treatment->outcome; stratum->treatment; stratum->outcome", "label": label}
+    scenario branch and baseline commit, unique to this run. The model is a registered SCM
+    (OCOR-DEV-REM-0057 construction, NORMATIVE-CONFORMANCE-PLAN point 5)."""
+    prefix, confounded = "rem0041-overlay", False
+    confounder = "stratum"
+    model = {
+        "model_id": f"{prefix}-{label}",
+        "version": 1,
+        "estimand": "ATE",
+        "tolerance": "0.25",
+        "samples": 1000,
+        "sensitivity_shift": "1",
+        "exogenous": {
+            "u_stratum": {"distribution": "bernoulli", "p": "0.5"},
+            "u_treatment": {"distribution": "normal", "mean": "0", "sd": "1"},
+            "u_outcome": {"distribution": "normal", "mean": "0", "sd": "1"},
+            **({"u_latent": {"distribution": "normal", "mean": "0", "sd": "1"}} if confounded else {}),
+        },
+        "endogenous": {
+            "stratum": {"mechanism": "linear", "intercept": "0", "parents": {"u_stratum": "1"}},
+            "treatment": {"mechanism": "threshold", "intercept": "-0.5", "parents": {confounder: "1", "u_treatment": "1"}},
+            "outcome": {"mechanism": "linear", "intercept": "1", "parents": {"treatment": "2", confounder: "1", "u_outcome": "1"}},
+        },
+        "observed": ["stratum", "treatment", "outcome"],
+    }
     rows = [
         {"stratum": "a", "treatment": 0, "outcome": 1.0},
         {"stratum": "a", "treatment": 1, "outcome": 3.0},
@@ -348,7 +378,6 @@ def _outcome(branch: Any, label: str) -> CausalOutcome:
         expected_release_digest="release-1",
         treatment="treatment",
         outcome="outcome",
-        adjustment="stratum",
         seed=7,
         correlation_id=f"rem0041-overlay-{RUN_NONCE}-{label}",
         causation_id=f"rem0041-overlay-{label}",
@@ -948,7 +977,7 @@ def test_the_whole_lifecycle_never_writes_main(
     assert _documents(password, database, "C7OverlayDelta") == [] and _documents(password, database, "C7ScenarioRun") == []
     # The sealed C3 schema check of main still accepts the database: C7 added classes
     # to the scenario branches only.
-    TerminusDBC3Service(url=TERMINUSDB_URL, password=password, database=database).initialize()
+    TerminusDBC3Service(url=TERMINUSDB_URL, password=password, database=database, admission=GOVERNED.admission()).initialize()
 
 
 def test_deltas_are_appended_in_order_chained_and_read_at_each_revision(overlay: Any) -> None:
@@ -1222,7 +1251,8 @@ def test_seal_result_composes_the_seaweedfs_subset_end_to_end(overlay: Any, seal
     branch = _fork(overlay)
     overlay.append_overlay(branch, {"intervention": "do(treatment=1)"})
     outcome = _outcome(branch, "end-to-end")
-    assert outcome.status == "IDENTIFIED" and outcome.lineage["scenario_branch"] == branch.scenario_branch
+    # ADD v1.3 :2979-2981 (NCR-C7-003, NORMATIVE-CONFORMANCE-PLAN point 5): an estimate is ESTIMATED.
+    assert outcome.status == "ESTIMATED" and outcome.lineage["scenario_branch"] == branch.scenario_branch
     receipt = overlay.seal_result(outcome)
     assert receipt.newly_sealed is True and receipt.reproducibility_digest == outcome.reproducibility_digest
     assert overlay.read_sealed_result(receipt.reproducibility_digest) == outcome

@@ -1,0 +1,162 @@
+{
+  "archive-vf001-pm1": {
+    "command": [
+      "-m",
+      "pytest",
+      "-q",
+      "--tb=short",
+      "ocor-runtime/tests/schemas/test_contract_meta_corpus.py::test_proto_every_declared_oneof_has_exclusive_member_witnesses[ModelResult]"
+    ],
+    "exit_code": 1,
+    "expected_failures": 1,
+    "mutated_file": "ocor-runtime/docs/governance_dossier/contracts/ocor_registry.proto",
+    "new": "    string abstention = 4;",
+    "old": "    Abstention abstention = 4;",
+    "sha256": "204afc837ea66cc7b140037be5e01efb86dda60ec3ede47a703f6721e14efee1",
+    "status": "KILLED"
+  },
+  "archive-vf005-l1": {
+    "command": [
+      "-m",
+      "pytest",
+      "-q",
+      "--tb=short",
+      "ocor-runtime/tests/tasks/test_ocor_dev_rem_0060.py::test_legacy_import_guard_distinguishes_signature_arguments_from_other_imports"
+    ],
+    "exit_code": 1,
+    "expected_failures": 1,
+    "mutated_file": "ocor-runtime/tests/tasks/test_ocor_dev_rem_0060.py",
+    "new": "                pass\n",
+    "old": "                refused.append(node.module)\n",
+    "sha256": "5f1e523cd635a556e0f695f9b35a1a5e7dfe451c50044d377686d23430d8930d",
+    "status": "KILLED"
+  },
+  "archive-vf005-l2": {
+    "command": [
+      "-m",
+      "pytest",
+      "-q",
+      "--tb=short",
+      "ocor-runtime/tests/tasks/test_ocor_dev_rem_0060.py::test_legacy_import_guard_distinguishes_signature_arguments_from_other_imports"
+    ],
+    "exit_code": 1,
+    "expected_failures": 1,
+    "mutated_file": "ocor-runtime/tests/tasks/test_ocor_dev_rem_0060.py",
+    "new": "                if False:\n",
+    "old": "                if not cited:\n",
+    "sha256": "71b77c27cb7292862710fafac1656219784ea359610c2babdd7c5ddf2348d02e",
+    "status": "KILLED"
+  },
+  "archive-vf005-l3": {
+    "command": [
+      "-m",
+      "pytest",
+      "-q",
+      "--tb=short",
+      "ocor-runtime/tests/tasks/test_ocor_dev_rem_0060.py::test_legacy_import_guard_distinguishes_signature_arguments_from_other_imports"
+    ],
+    "exit_code": 1,
+    "expected_failures": 1,
+    "mutated_file": "ocor-runtime/tests/tasks/test_ocor_dev_rem_0060.py",
+    "new": "alias.asname",
+    "old": "alias.name not in allowed or alias.asname",
+    "sha256": "78959ff58f990212ac1e93fbdbbe473f2f78d817d4482f616c540e6eb2b24351",
+    "status": "KILLED"
+  },
+  "archive-vf005-l4": {
+    "command": [
+      "-m",
+      "pytest",
+      "-q",
+      "--tb=short",
+      "ocor-runtime/tests/tasks/test_ocor_dev_rem_0060.py::test_legacy_method_guard_distinguishes_setup_from_legacy_outcomes"
+    ],
+    "exit_code": 1,
+    "expected_failures": 3,
+    "mutated_file": "ocor-runtime/tests/tasks/test_ocor_dev_rem_0060.py",
+    "new": "if False:",
+    "old": "if legacy_owner and node.attr not in LEGACY_SETUP_METHODS:",
+    "sha256": "710aceff3f66c7f944ddc63e309e4ff17593ed8291a89019f8b2bf7418c15297",
+    "status": "KILLED"
+  },
+  "repeat-vf001-envelope": {
+    "command": [
+      "-m",
+      "pytest",
+      "-q",
+      "--tb=short",
+      "ocor-runtime/tests/tasks/test_ocor_dev_rem_0060.py::test_c5_envelope_type_guard_rejects_a_dict_with_valid_contents"
+    ],
+    "exit_code": 1,
+    "expected_failures": 1,
+    "mutated_file": "ocor-runtime/tests/mission_thread/test_first_governed_slice.py",
+    "new": "if False:",
+    "old": "if not isinstance(envelope, CanonicalIngestionEnvelope):",
+    "sha256": "63b41f6d1c3911e856d3aa23d9fdfec0502c6bc07a648f5e3e647c36a9dfe156",
+    "status": "KILLED"
+  },
+  "repeat-vf001-payload": {
+    "command": [
+      "-m",
+      "pytest",
+      "-q",
+      "--tb=short",
+      "ocor-runtime/tests/tasks/test_ocor_dev_rem_0060.py::test_c5_payload_type_guard_reports_the_type_error_before_digest_validation"
+    ],
+    "exit_code": 1,
+    "expected_failures": 7,
+    "mutated_file": "ocor-runtime/tests/mission_thread/test_first_governed_slice.py",
+    "new": "",
+    "old": " or not all(isinstance(k, str) and isinstance(v, str) for k, v in payload.items())",
+    "sha256": "c508d039e49400d06e73f392a48d90456e319a3539068c4ff03a22ccb3d32f78",
+    "status": "KILLED"
+  },
+  "repeat-vf002-stop": {
+    "command": [
+      "-m",
+      "pytest",
+      "-q",
+      "--tb=short",
+      "ocor-runtime/tests/techniques/test_c6_fsm_and_lease_state_models.py::test_stop_precedes_a_transition_with_a_reachable_source_and_satisfied_guard"
+    ],
+    "exit_code": 1,
+    "expected_failures": 3,
+    "mutated_file": "ocor-runtime/src/ocor_runtime/c6/fsm.py",
+    "new": "if False:",
+    "old": "if transition.transition_id in STOP_PRECEDED_TRANSITIONS and guard.stop_requested:",
+    "sha256": "ab927d9148e894212abc26a59210c103594c3011ea30fc469f7d4589bb21ce0b",
+    "status": "KILLED"
+  },
+  "repeat-vf003-first": {
+    "command": [
+      "-m",
+      "pytest",
+      "-q",
+      "--tb=short",
+      "ocor-runtime/tests/techniques/test_c7_golden_and_metamorphic.py::test_backdoor_adjustment_preserves_a_within_stratum_contrast_under_baseline_shift"
+    ],
+    "exit_code": 1,
+    "expected_failures": 1,
+    "mutated_file": "ocor-runtime/src/ocor_runtime/c7/runtime.py",
+    "new": "    return effects[0]\n",
+    "old": "    return _mean(effects)\n",
+    "sha256": "3544e04d35f7f7edb034dd3ec4a2bd6fbd6ed3112c0af0a51a43c41d54569a60",
+    "status": "KILLED"
+  },
+  "repeat-vf003-pooled": {
+    "command": [
+      "-m",
+      "pytest",
+      "-q",
+      "--tb=short",
+      "ocor-runtime/tests/techniques/test_c7_golden_and_metamorphic.py::test_backdoor_adjustment_preserves_a_within_stratum_contrast_under_baseline_shift"
+    ],
+    "exit_code": 1,
+    "expected_failures": 1,
+    "mutated_file": "ocor-runtime/src/ocor_runtime/c7/runtime.py",
+    "new": "    return _mean([v for cells in strata.values() for v in cells[1]]) - _mean([v + shift for cells in strata.values() for v in cells[0]])\n",
+    "old": "    return _mean(effects)\n",
+    "sha256": "f79963970dc3d6bd285fcaa6ab4df8337ea7a5fd9140a2f1352d262e123c14cc",
+    "status": "KILLED"
+  }
+}

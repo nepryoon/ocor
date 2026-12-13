@@ -1,0 +1,648 @@
+{
+  "base": "02f5029cd2ab0ca82277a5b98a6c943a2c3ef278",
+  "head": "3f70370a5ec5af858400afa341be67954191e6cd",
+  "steps": [
+    {
+      "command": "uv sync --project ocor-runtime --frozen --extra test --extra lint",
+      "duration_seconds": 0.516,
+      "exit_code": 0,
+      "log": "01.log",
+      "log_sha256": "4822d458eee43745d3dded52e191ea2a59b695b25a842575041e37fc20a883a8",
+      "name": "frozen local environment",
+      "source": null,
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = 3f70370a5ec5af858400afa341be67954191e6cd && test \"$(python --version)\" = \"Python 3.12.11\" && test \"$(node --version)\" = v20.20.2 && test \"$(ruff --version)\" = \"ruff 0.13.1\" && test \"$(uv --version | cut -d \" \" -f 2)\" = 0.12.5",
+      "duration_seconds": 0.017,
+      "exit_code": 0,
+      "log": "02.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "name": "exact-head and toolchain identity",
+      "source": null,
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "npm ci && npm run build",
+      "duration_seconds": 0.416,
+      "exit_code": 0,
+      "log": "03.log",
+      "log_sha256": "646936d74b312520ee76e9b18ccf01fce209a0cd19601fba44f9db49800589b1",
+      "name": "TypeScript locked build",
+      "source": "ocor-delivery-activation.yml: Build pinned TypeScript SDK and oracle",
+      "status": "PASS",
+      "working_directory": "ocor-runtime/sdk/typescript"
+    },
+    {
+      "command": "sha256sum -c inputs/normative/SHA256SUMS",
+      "duration_seconds": 0.009,
+      "exit_code": 0,
+      "log": "04.log",
+      "log_sha256": "0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34",
+      "name": "normative checksum",
+      "source": null,
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python scripts/verify.py --json",
+      "duration_seconds": 0.516,
+      "exit_code": 0,
+      "log": "05.log",
+      "log_sha256": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413",
+      "name": "normative harness",
+      "source": null,
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_evidence_manifest_regression_class.py ocor-runtime/tests/tasks/test_ocor_dev_0004.py",
+      "duration_seconds": 8.041,
+      "exit_code": 0,
+      "log": "06.log",
+      "log_sha256": "c46eb8a0e93af926a2c0ce6931b3c8a5cd732a1b7ad1b49b4a4b64fbf987ef6b",
+      "name": "REM-0072 consumer compatibility and extra cases",
+      "source": null,
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python scripts/validate_evidence_input_drift.py --root .",
+      "duration_seconds": 1.519,
+      "exit_code": 0,
+      "log": "07.log",
+      "log_sha256": "e3e307ff8fd64f9ce28d4e5ed313a4b61b0bdc057ba0cca1d3ca3730c7a0c51a",
+      "name": "input drift preflight",
+      "source": null,
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python scripts/validate_test_reverse_traceability.py",
+      "duration_seconds": 0.164,
+      "exit_code": 0,
+      "log": "08.log",
+      "log_sha256": "5b0db7c9459342227163457ed9ce64b123739d166756eee71699cb104b8703c6",
+      "name": "traceability",
+      "source": null,
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python -m mypy",
+      "duration_seconds": 5.031,
+      "exit_code": 0,
+      "log": "09.log",
+      "log_sha256": "e8f1d8a1e847e610d11727b0d35c9a81b39da37c2db5a3dd5b77f681c1d9ab82",
+      "name": "mypy --strict (DEC-212 Phase 2.1: ocor-runtime/src and scripts)",
+      "source": "ocor-tooling-bootstrap.yml/type-and-lint-gate: mypy --strict (DEC-212 Phase 2.1: ocor-runtime/src and scripts)",
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "ruff check .",
+      "duration_seconds": 0.065,
+      "exit_code": 0,
+      "log": "10.log",
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "name": "ruff check, repository-wide (DEC-212 Phase 2.1)",
+      "source": "ocor-tooling-bootstrap.yml/type-and-lint-gate: ruff check, repository-wide (DEC-212 Phase 2.1)",
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "npm install --no-audit --no-fund\nnpm run build",
+      "duration_seconds": 0.315,
+      "exit_code": 0,
+      "log": "11.log",
+      "log_sha256": "ba42c897ff6d7e342bde2802ce6f09148ec02b4d55251d369f73271a5ec42e8a",
+      "name": "tsc --strict (DEC-212 Phase 2.3: TypeScript SDK)",
+      "source": "ocor-tooling-bootstrap.yml/type-and-lint-gate: tsc --strict (DEC-212 Phase 2.3: TypeScript SDK)",
+      "status": "PASS",
+      "working_directory": "ocor-runtime/sdk/typescript"
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_generate_contracts_reference_resolution.py",
+      "duration_seconds": 2.923,
+      "exit_code": 0,
+      "log": "12.log",
+      "log_sha256": "6c3adec468733c865ff3ffea01dd83afe41200ef703f4d207ec8b0ebcbdd8436",
+      "name": "Contract generator reference-resolution remediation (OCOR-DEV-REM-0010)",
+      "source": "ocor-tooling-bootstrap.yml/type-and-lint-gate: Contract generator reference-resolution remediation (OCOR-DEV-REM-0010)",
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python -m pytest -q ocor-runtime/tests/sdk/test_typescript_sdk_conformance.py",
+      "duration_seconds": 1.067,
+      "exit_code": 0,
+      "log": "13.log",
+      "log_sha256": "73c2d2441c994ee6a9c3373b6ee97a9d919f553a6ed5a220ff759f579242d225",
+      "name": "NFR-022 cross-SDK conformance (DEC-212 Phase 2.3)",
+      "source": "ocor-tooling-bootstrap.yml/type-and-lint-gate: NFR-022 cross-SDK conformance (DEC-212 Phase 2.3)",
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_backlog_generator_reality_parity.py",
+      "duration_seconds": 0.566,
+      "exit_code": 0,
+      "log": "14.log",
+      "log_sha256": "c45e78d927aa6cc86c3af7ffebe1bb506dc10d7ca7110009debbb589f0b63aac",
+      "name": "Backlog generator reality-parity regression (DEC-212 Phase 2.4)",
+      "source": "ocor-tooling-bootstrap.yml/type-and-lint-gate: Backlog generator reality-parity regression (DEC-212 Phase 2.4)",
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_runtime_evidence_validator.py",
+      "duration_seconds": 3.274,
+      "exit_code": 0,
+      "log": "15.log",
+      "log_sha256": "674535567a68715a165b25d7686715e9ff364771c83a1a2e15cc1e082fe8bd80",
+      "name": "Runtime evidence validator fail-closed gate (OCOR-DEV-REM-0016)",
+      "source": "ocor-tooling-bootstrap.yml/type-and-lint-gate: Runtime evidence validator fail-closed gate (OCOR-DEV-REM-0016)",
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_evidence_input_drift.py",
+      "duration_seconds": 6.534,
+      "exit_code": 0,
+      "log": "16.log",
+      "log_sha256": "099e4eaca6600022bc10a7b1ee66e0a37da2d66bf3a5f849281a6ee267c89e48",
+      "name": "Evidence input drift validator fail-closed gate (R3)",
+      "source": "ocor-tooling-bootstrap.yml/type-and-lint-gate: Evidence input drift validator fail-closed gate (R3)",
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_language_migration_benchmark_harness.py",
+      "duration_seconds": 1.168,
+      "exit_code": 0,
+      "log": "17.log",
+      "log_sha256": "86c6776e897b9ae6d8f8e4143b31c080321602e5af086a1369613dc22d74305c",
+      "name": "Phase 3 language-migration benchmark harness guards (DEC-212 Phase 3)",
+      "source": "ocor-tooling-bootstrap.yml/type-and-lint-gate: Phase 3 language-migration benchmark harness guards (DEC-212 Phase 3)",
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python - <<'PY'\nimport json\nfrom pathlib import Path\nfrom jsonschema import Draft202012Validator, FormatChecker\nfor name in (\"toolchain\", \"services\"):\n    schema = json.loads(Path(f\"infra/{name}.lock.schema.json\").read_text())\n    data = json.loads(Path(f\"infra/{name}.lock.json\").read_text())\n    Draft202012Validator.check_schema(schema)\n    Draft202012Validator(schema, format_checker=FormatChecker()).validate(data)\nPY",
+      "duration_seconds": 0.114,
+      "exit_code": 0,
+      "log": "18.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "name": "Validate lock schemas and instances",
+      "source": "ocor-tooling-bootstrap.yml/tooling-policy: Validate lock schemas and instances",
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python -m unittest -v reports.tests.test_autonomous_tooling_policy reports.tests.test_bootstrap_lock_validation",
+      "duration_seconds": 0.415,
+      "exit_code": 0,
+      "log": "19.log",
+      "log_sha256": "d454c25255d493bddd7b77de2f936db964a61cbc661184b276ac9a578bd09367",
+      "name": "Run positive and negative tooling acceptance",
+      "source": "ocor-tooling-bootstrap.yml/tooling-policy: Run positive and negative tooling acceptance",
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "python3 scripts/preflight_environment.py --contract-only\nruff check reports/tests/test_autonomous_tooling_policy.py reports/tests/test_bootstrap_lock_validation.py scripts/ocor_bootstrap_lib.py scripts/preflight_environment.py\npython3 scripts/bootstrap_development_environment.py --check\npython3 scripts/verify_external_services.py --manifest-only\npython3 scripts/reset_test_environment.py\nOCOR_LOCAL_TERMINUSDB_PASSWORD=x \\\nOCOR_LOCAL_KEYCLOAK_PASSWORD=x \\\nOCOR_LOCAL_OPENBAO_TOKEN=x \\\nOCOR_LOCAL_POSTGRES_PASSWORD=x \\\nOCOR_LOCAL_SEAWEEDFS_PASSWORD=x \\\nOCOR_LOCAL_TEMPORAL_POSTGRES_PASSWORD=x \\\nOCOR_SPIRE_BOOTSTRAP_DIR=/tmp \\\nOCOR_SPIRE_JOIN_TOKEN=x \\\ndocker compose -f deploy/bootstrap/compose.yaml config --quiet",
+      "duration_seconds": 0.265,
+      "exit_code": 0,
+      "log": "20.log",
+      "log_sha256": "f0901cab0e8973703762e0b4277ce0f1dd8dee97971fd2a328900efd18f24728",
+      "name": "Validate manifests and Compose rendering",
+      "source": "ocor-tooling-bootstrap.yml/tooling-policy: Validate manifests and Compose rendering",
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "PLAN_BASE=\"$BASE_SHA\"\nif [[ \"$HEAD_REF\" == task/OCOR-DEV-* ]]; then\n  PLAN_BASE=HEAD\nfi\nocor-runtime/.venv/bin/python scripts/validate_ocor_development_plan.py --base-ref \"$PLAN_BASE\" --authorized-extension\nocor-runtime/.venv/bin/python scripts/validate_rccad.py --base-ref \"$BASE_SHA\"\ngit diff --exit-code \"$BASE_SHA\" -- inputs/",
+      "duration_seconds": 1.167,
+      "exit_code": 0,
+      "log": "21.log",
+      "log_sha256": "414acbbee490cb6a29abb15c5c352d66b9f05f16da20aa07775a9e275f5d9c77",
+      "name": "Validate RCCAD and immutable inputs",
+      "source": "ocor-tooling-bootstrap.yml/tooling-policy: Validate RCCAD and immutable inputs",
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python -m unittest -v reports.tests.test_validate_language_policy\nocor-runtime/.venv/bin/python scripts/validate_language_policy.py",
+      "duration_seconds": 0.114,
+      "exit_code": 0,
+      "log": "22.log",
+      "log_sha256": "29010fb596d6c0c0d15a8c03f8908ba8fbcf0da1fb82a00709882c53fe7bc59d",
+      "name": "Validate language policy (DEC-212)",
+      "source": "ocor-tooling-bootstrap.yml/tooling-policy: Validate language policy (DEC-212)",
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python scripts/validate_evidence_input_drift.py --root .\nocor-runtime/.venv/bin/python scripts/validate_current_evidence_head.py --root .",
+      "duration_seconds": 2.722,
+      "exit_code": 0,
+      "log": "23.log",
+      "log_sha256": "d0d33588190d8701eba053a093e817117ce9acdfb7a34b007904f74925989c39",
+      "name": "Validate evidence input drift against HEAD (R3)",
+      "source": "ocor-tooling-bootstrap.yml/tooling-policy: Validate evidence input drift against HEAD (R3)",
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python scripts/validate_ocor_change_scope.py --base 02f5029cd2ab0ca82277a5b98a6c943a2c3ef278 --head 3f70370a5ec5af858400afa341be67954191e6cd --branch governed/ocor-dev-rem-0070-current-head-selection",
+      "duration_seconds": 0.064,
+      "exit_code": 0,
+      "log": "24.log",
+      "log_sha256": "70a5d1497413109cbcbd976129607bb1f7acc151385ac820509cb64b3274d00b",
+      "name": "Reject immutable-path and task-ledger regressions",
+      "source": "ocor-delivery-activation.yml/delivery-activation: Reject immutable-path and task-ledger regressions",
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python scripts/validate_ocor_development_plan.py --base-ref 02f5029cd2ab0ca82277a5b98a6c943a2c3ef278 --authorized-extension && ocor-runtime/.venv/bin/python scripts/ocor_autonomous_delivery.py --validate && ocor-runtime/.venv/bin/python scripts/ocor_autonomous_delivery.py --dry-run",
+      "duration_seconds": 0.365,
+      "exit_code": 0,
+      "log": "25.log",
+      "log_sha256": "5665215618845e6ae81d7a21000330cde6cb592b85f72c8561591b9e444d5119",
+      "name": "Validate approved development plan and runner",
+      "source": "ocor-delivery-activation.yml/delivery-activation: Validate approved development plan and runner",
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "uv run --project ocor-runtime --frozen --extra test --extra lint pytest -q ocor-runtime/tests/tasks/test_ocor_dev_0001.py",
+      "duration_seconds": 0.666,
+      "exit_code": 0,
+      "log": "26.log",
+      "log_sha256": "2c6212101c6086d52df9ad5dee10c9cb9108ec518c977cd55f65addaef8f67e7",
+      "name": "Test repository protection and runner controls",
+      "source": "ocor-delivery-activation.yml/delivery-activation: Test repository protection and runner controls",
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "npx --yes markdownlint-cli2@0.18.1 'docs/development_plan/*.md' 'reports/planning/*.md'",
+      "duration_seconds": 0.465,
+      "exit_code": 0,
+      "log": "27.log",
+      "log_sha256": "4c3c0073aba52d3117c8402efc84b1f160060c393bf7e025e6d13f9102848344",
+      "name": "Lint approved planning Markdown",
+      "source": "ocor-delivery-activation.yml/delivery-activation: Lint approved planning Markdown",
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "npx --yes @mermaid-js/mermaid-cli@11.12.0 --input docs/development_plan/OCOR_DEPENDENCY_DAG.mmd --output /home/luca/.ocor-codex/rem-0070/qualify-20261212/pre-gate-3f70370a5ec5af858400afa341be67954191e6cd/dependency-dag.svg --puppeteerConfigFile .github/mermaid-puppeteer.json --quiet",
+      "duration_seconds": 1.87,
+      "exit_code": 0,
+      "log": "28.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "name": "Validate and render Mermaid DAG",
+      "source": "ocor-delivery-activation.yml/delivery-activation: Validate and render Mermaid DAG",
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python - <<'PY'\nimport json\nfrom pathlib import Path\nfrom jsonschema import Draft202012Validator\n\nroot = Path.cwd()\nschema = json.loads((root / \"docs/development_methodology/methodology.schema.json\").read_text())\ninstance = json.loads((root / \"docs/development_methodology/methodology.json\").read_text())\nDraft202012Validator.check_schema(schema)\nDraft202012Validator(schema).validate(instance)\nPY",
+      "duration_seconds": 0.114,
+      "exit_code": 0,
+      "log": "29.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "name": "Meta-validate schema and validate methodology instance",
+      "source": "ocor-rccad.yml/rccad-methodology: Meta-validate schema and validate methodology instance",
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python scripts/validate_rccad.py --base-ref \"02f5029cd2ab0ca82277a5b98a6c943a2c3ef278\"",
+      "duration_seconds": 1.017,
+      "exit_code": 0,
+      "log": "30.log",
+      "log_sha256": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
+      "name": "Validate RCCAD manifest, state, evidence and fitness functions",
+      "source": "ocor-rccad.yml/rccad-methodology: Validate RCCAD manifest, state, evidence and fitness functions",
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python -m unittest -v reports.tests.test_rccad_methodology",
+      "duration_seconds": 3.224,
+      "exit_code": 0,
+      "log": "31.log",
+      "log_sha256": "158698c2eb321bae721299daf9d9eca140aa37db206f3fbcc0d4386f70b9bc91",
+      "name": "Run RCCAD positive and negative acceptance tests",
+      "source": "ocor-rccad.yml/rccad-methodology: Run RCCAD positive and negative acceptance tests",
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python -m unittest -v reports.tests.test_validate_language_policy\nocor-runtime/.venv/bin/python scripts/validate_language_policy.py",
+      "duration_seconds": 0.114,
+      "exit_code": 0,
+      "log": "32.log",
+      "log_sha256": "29010fb596d6c0c0d15a8c03f8908ba8fbcf0da1fb82a00709882c53fe7bc59d",
+      "name": "Validate language policy (DEC-212)",
+      "source": "ocor-rccad.yml/rccad-methodology: Validate language policy (DEC-212)",
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python scripts/ocor_autonomous_delivery.py --validate\nocor-runtime/.venv/bin/python scripts/ocor_autonomous_delivery.py --dry-run",
+      "duration_seconds": 0.265,
+      "exit_code": 0,
+      "log": "33.log",
+      "log_sha256": "5c1c9a18beaf6cae2dc7e57ce072e69f0fae9d4a487ff6773b137ffe575d8441",
+      "name": "Validate authoritative execution runner",
+      "source": "ocor-rccad.yml/rccad-methodology: Validate authoritative execution runner",
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "uv run --project ocor-runtime --frozen --extra test --extra lint pytest -q ocor-runtime/tests/tasks/test_ocor_dev_0004.py ocor-runtime/tests/tasks/test_ocor_dev_0007.py ocor-runtime/tests/tasks/test_ocor_dev_0008.py ocor-runtime/tests/tasks/test_ocor_dev_0009.py ocor-runtime/tests/tasks/test_ocor_dev_0010.py ocor-runtime/tests/tasks/test_ocor_dev_0011.py ocor-runtime/tests/tasks/test_ocor_dev_0012.py ocor-runtime/tests/tasks/test_ocor_dev_0013.py ocor-runtime/tests/tasks/test_ocor_dev_0014.py",
+      "duration_seconds": 3.575,
+      "exit_code": 0,
+      "log": "34.log",
+      "log_sha256": "f64e425fd6a60cb965dec31f7848413b8a918cc0ef37c0b78400bb5b60a2b0bd",
+      "name": "Execute dynamic architecture fitness portfolio",
+      "source": "ocor-rccad.yml/rccad-methodology: Execute dynamic architecture fitness portfolio",
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "set -euo pipefail\nsha256sum -c inputs/normative/SHA256SUMS | tee reports/tests/post_remediation_input_checksums.txt\nsha256sum -c reports/OCOR_ADD_v1.2_SHA256SUMS | tee reports/tests/post_remediation_report_checksums.txt",
+      "duration_seconds": 0.008,
+      "exit_code": 0,
+      "log": "35.log",
+      "log_sha256": "3e0be73662e6e6fd830c107acfce112ad504b6b1ef865c6e74f6f08e70bcf70f",
+      "name": "Verify immutable source and report manifests",
+      "source": "ocor-validation-closure.yml/validation-closure: Verify immutable source and report manifests",
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "set -euo pipefail\nPY=ocor-runtime/.venv/bin/python\n\"$PY\" scripts/verify.py --add reports/OCOR_Architectural_Design_Document_v1.2_Candidate.md --json | tee reports/tests/post_remediation_verify.log\nmv reports/verify_report.json reports/tests/v12_verify_report_post_approval.json\n\"$PY\" reports/tests/test_v12_candidate.py | tee reports/tests/post_remediation_conformance.log\n\"$PY\" reports/tests/test_v12_semantics.py | tee reports/tests/post_remediation_semantics.log\n\"$PY\" reports/tests/test_v12_release_gate.py | tee reports/tests/post_remediation_release_gate.log\n\"$PY\" reports/tests/test_v12_approval_readiness.py | tee reports/tests/post_remediation_approval_readiness.log",
+      "duration_seconds": 0.767,
+      "exit_code": 0,
+      "generated_tracked_outputs_restored": [
+        "reports/tests/post_remediation_verify.log",
+        "reports/tests/v12_approval_readiness_results.json",
+        "reports/tests/v12_verify_report_post_approval.json",
+        "reports/verify_report.json"
+      ],
+      "log": "36.log",
+      "log_sha256": "abf173105c169b364e331941cc67d8cc0d536d0f3be6929c6263c0723a9d4866",
+      "name": "Run complete post-remediation document harness",
+      "source": "ocor-validation-closure.yml/validation-closure: Run complete post-remediation document harness",
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "set -euo pipefail\nocor-runtime/.venv/bin/python reports/tests/validate_openapi_governed.py | tee reports/tests/post_remediation_openapi.log",
+      "duration_seconds": 0.365,
+      "exit_code": 0,
+      "generated_tracked_outputs_restored": [
+        "reports/tests/openapi_31_validation_results.json"
+      ],
+      "log": "37.log",
+      "log_sha256": "ea6c5eca432eef64c81bf3a2c7f6df5e41347fd50f65dba5f93a6924806d5d85",
+      "name": "Run governed OpenAPI 3.1 validation",
+      "source": "ocor-validation-closure.yml/validation-closure: Run governed OpenAPI 3.1 validation",
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "set -euo pipefail\nocor-runtime/.venv/bin/python -m pytest -v --junitxml=reports/tests/guards_junit.xml reports/tests/test_generate_contracts_reference_resolution.py reports/tests/test_language_migration_benchmark_harness.py reports/tests/test_qualifying_campaign_guard.py reports/tests/test_fuseki_archive_acquisition.py reports/tests/test_kind_teardown_observation.py reports/tests/test_ci_fuseki_archive.py reports/tests/test_local_lane_campaign.py | tee reports/tests/ci_guards.log\nocor-runtime/.venv/bin/python - <<'PYTHON'\nimport sys\nfrom pathlib import Path\nsys.path.insert(0, 'scripts')\nfrom run_qualifying_campaign import check_junit\nprint(check_junit(Path('reports/tests/guards_junit.xml')))\nPYTHON",
+      "duration_seconds": 54.984,
+      "exit_code": 0,
+      "log": "38.log",
+      "log_sha256": "fd6f3c69c9c46de14827bdaca0d9e38acc31b7e993b191b61ffe4e7d463a1247",
+      "name": "Execute conditional report guards and campaign supervisor tests",
+      "source": "ocor-validation-closure.yml/validation-closure: Execute conditional report guards and campaign supervisor tests",
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "set -euo pipefail\npython reports/tests/build_dec208_approval_manifest.py\npython reports/tests/verify_dec208_authoritative_promotion.py\nocor-runtime/.venv/bin/python reports/tests/validate_openapi_remediation_c.py",
+      "duration_seconds": 0.666,
+      "exit_code": 0,
+      "generated_tracked_outputs_restored": [
+        "ocor-runtime/docs/governance_dossier/OCOR_ADD_v1.3_APPROVAL_SHA256SUMS",
+        "reports/tests/c5_openapi_validation_results.json",
+        "reports/tests/dec208_authoritative_promotion_results.json"
+      ],
+      "log": "39.log",
+      "log_sha256": "2cde1c9e0de57103c4bf81e0b1c3a76a88b6a2773c994c4e9e4a4782fde0865a",
+      "name": "Verify DEC-208 authoritative promotion",
+      "source": "ocor-validation-closure.yml/validation-closure: Verify DEC-208 authoritative promotion",
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "uv run --project ocor-runtime --frozen pytest -q ocor-runtime/tests/schemas/",
+      "duration_seconds": 2.873,
+      "exit_code": 0,
+      "log": "40.log",
+      "log_sha256": "1ac2077d70a7ced0259e9538e3ee7302fcd07d7d29f140a1ea90988f06b5af99",
+      "name": "Execute contract and schema tests",
+      "source": "ocor-poc-ci.yml/contract: Execute contract and schema tests",
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "uv run --project ocor-runtime --frozen pytest -q ocor-runtime/tests/runtime/",
+      "duration_seconds": 0.616,
+      "exit_code": 0,
+      "log": "41.log",
+      "log_sha256": "3caf27f60259e41f906898d2a1ea0d579a486dc88cb7f960156b42dbda1c6ecb",
+      "name": "Execute runtime unit tests",
+      "source": "ocor-poc-ci.yml/unit: Execute runtime unit tests",
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "uv run --project ocor-runtime --frozen python reports/tests/test_authoritative_contract_conformance.py",
+      "duration_seconds": 0.165,
+      "exit_code": 0,
+      "log": "42.log",
+      "log_sha256": "baaf234d6e1634b6a6f9429d7acf4375be15b4b5fbd1053b7e51c63a9f10fb71",
+      "name": "Validate governed-memory contract branches",
+      "source": "ocor-poc-ci.yml/fgm: Validate governed-memory contract branches",
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "set -euo pipefail\nmapfile -t tasks < <(jq -r '.artifacts[].task_id | select(test(\"^OCOR-DEV-[0-9]{4}$\"))' reports/evidence/G0/MANIFEST.json)\ntest \"${#tasks[@]}\" -gt 0\nfor task in \"${tasks[@]}\"; do\n  ocor-runtime/.venv/bin/python scripts/validate_runtime_evidence.py \\\n    --task \"$task\" --non-skipped --manifest reports/evidence/G0/MANIFEST.json\ndone\nocor-runtime/.venv/bin/python ocor-runtime/tools/evidence_manifest.py validate \\\n  --task OCOR-DEV-0004 --non-skipped --manifest reports/evidence/G0/MANIFEST.json",
+      "duration_seconds": 3.575,
+      "exit_code": 0,
+      "log": "43.log",
+      "log_sha256": "4c1b71066269b1bd3cc2b555019ae075d7f942952f19455afe3d46487678bff2",
+      "name": "Reject missing, skipped or non-content-addressed evidence",
+      "source": "ocor-poc-ci.yml/evidence: Reject missing, skipped or non-content-addressed evidence",
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "python - <<'PY'\nfrom __future__ import annotations\n\nimport ast\nimport hashlib\nimport json\nimport os\nimport re\nimport sys\nimport tomllib\nfrom pathlib import Path\n\nroot = Path(os.environ[\"OCOR_SCAN_ROOT\"]).resolve()\noutput = Path(os.environ[\"OCOR_SCAN_OUTPUT\"]).resolve()\nversion = os.environ[\"OCOR_SCANNER_VERSION\"]\noutput.mkdir(parents=True, exist_ok=True)\nexcluded = {\".git\", \".ocor\", \".venv\", \"__pycache__\"}\ntext_suffixes = {\".json\", \".md\", \".proto\", \".py\", \".toml\", \".ttl\", \".txt\", \".yaml\", \".yml\"}\n\ndef candidates(suffixes: set[str]):\n    for path in sorted(root.rglob(\"*\")):\n        if not path.is_file() or path.suffix.lower() not in suffixes:\n            continue\n        relative = path.relative_to(root)\n        if excluded & set(relative.parts) or output == path or output in path.parents:\n            continue\n        if path.stat().st_size <= 2_000_000:\n            yield path, relative.as_posix()\n\ndef write(name: str, findings: list[dict[str, object]]) -> None:\n    payload = {\n        \"blocking_findings\": len(findings),\n        \"findings\": sorted(findings, key=lambda item: (str(item[\"path\"]), str(item[\"rule_id\"]))),\n        \"result\": \"FAIL\" if findings else \"PASS\",\n        \"scanner\": f\"ocor-{name}-scanner\",\n        \"scanner_version\": version,\n    }\n    (output / f\"{name}.json\").write_text(\n        json.dumps(payload, indent=2, sort_keys=True) + \"\\n\", encoding=\"utf-8\"\n    )\n\nstatic_findings: list[dict[str, object]] = []\nfor path, relative in candidates({\".py\"}):\n    source = path.read_text(encoding=\"utf-8\")\n    try:\n        tree = ast.parse(source, filename=relative)\n    except SyntaxError as exc:\n        static_findings.append(\n            {\"line\": exc.lineno or 0, \"path\": relative, \"rule_id\": \"PYTHON_SYNTAX_ERROR\", \"severity\": \"CRITICAL\"}\n        )\n        continue\n    for node in ast.walk(tree):\n        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in {\"eval\", \"exec\"}:\n            static_findings.append(\n                {\"line\": node.lineno, \"path\": relative, \"rule_id\": \"DYNAMIC_CODE_EXECUTION\", \"severity\": \"HIGH\"}\n            )\n        if isinstance(node, ast.Call) and any(\n            keyword.arg == \"shell\" and isinstance(keyword.value, ast.Constant) and keyword.value.value is True\n            for keyword in node.keywords\n        ):\n            static_findings.append(\n                {\"line\": node.lineno, \"path\": relative, \"rule_id\": \"SUBPROCESS_SHELL_TRUE\", \"severity\": \"CRITICAL\"}\n            )\nwrite(\"static\", static_findings)\n\nsecret_patterns = {\n    \"AWS_ACCESS_KEY\": re.compile(r\"AKIA[0-9A-Z]{16}\"),\n    \"GITHUB_TOKEN\": re.compile(r\"gh[pousr]_[A-Za-z0-9]{36,}\"),\n    \"PRIVATE_KEY\": re.compile(r\"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----\"),\n}\n# This append-only authority belongs to the workflow checkout, independently of\n# OCOR_SCAN_ROOT (which the unchanged scanner tests point at temporary fixtures).\n# No environment override can select a different registry. New entries need PO authority.\ncheckout = next((directory for directory in (Path.cwd(), *Path.cwd().parents) if (directory / \".git\").exists()), Path.cwd())\nregistry_path = checkout / \"reports/assurance/OCOR-DEV-REM-0034-RCCAD/synthetic-secret-occurrences.json\"\napproved_registry = {'decision': 'REM-0019-SEALED-SYNTHETIC-SECRET-SCANNER (2026-10-15), option 1',\n 'entries': [{'decision': 'REM-0019-SEALED-SYNTHETIC-SECRET-SCANNER (2026-10-15), option 1',\n              'element': 1,\n              'field': 'regression_case_identity',\n              'file_sha256': '0e37bcb00cd57560cb74342d00b08a04c8fda7abaac0e762a8bab688dfefdee7',\n              'id': 'REM0034-140',\n              'index': 140,\n              'path': 'reports/evidence/G5/OCOR-DEV-0050.requalified-rem0019-marker.json',\n              'provenance': {'commit': '6e1c4b050ac610a22673d6f559e424a01705189c',\n                             'function': 'test_secrets_credentials_tokens_and_hidden_reasoning_inside_allowed_classes_are_refused',\n                             'path': 'ocor-runtime/tests/tasks/test_ocor_dev_0050.py'},\n              'rule_id': 'PRIVATE_KEY',\n              'string_sha256': 'face5b9e01f3f67cd66a05b7f769d7c9794db20c89608f1738d6f8ed045d277a'},\n             {'decision': 'REM-0019-SEALED-SYNTHETIC-SECRET-SCANNER (2026-10-15), option 1',\n              'element': 1,\n              'field': 'regression_case_identity',\n              'file_sha256': '0e37bcb00cd57560cb74342d00b08a04c8fda7abaac0e762a8bab688dfefdee7',\n              'id': 'REM0034-141',\n              'index': 141,\n              'path': 'reports/evidence/G5/OCOR-DEV-0050.requalified-rem0019-marker.json',\n              'provenance': {'commit': '6e1c4b050ac610a22673d6f559e424a01705189c',\n                             'function': 'test_secrets_credentials_tokens_and_hidden_reasoning_inside_allowed_classes_are_refused',\n                             'path': 'ocor-runtime/tests/tasks/test_ocor_dev_0050.py'},\n              'rule_id': 'AWS_ACCESS_KEY',\n              'string_sha256': '588b75fc376710d8d592238d317df325417a1734200818620e5dde8e8d51c5bb'},\n             {'decision': 'REM-0019-SEALED-SYNTHETIC-SECRET-SCANNER (2026-10-15), option 1',\n              'element': 1,\n              'field': 'regression_case_identity',\n              'file_sha256': '0e37bcb00cd57560cb74342d00b08a04c8fda7abaac0e762a8bab688dfefdee7',\n              'id': 'REM0034-175',\n              'index': 175,\n              'path': 'reports/evidence/G5/OCOR-DEV-0050.requalified-rem0019-marker.json',\n              'provenance': {'commit': '6e1c4b050ac610a22673d6f559e424a01705189c',\n                             'function': 'test_same_idempotency_key_revalidates_payload_before_returning_receipt',\n                             'path': 'ocor-runtime/tests/tasks/test_ocor_dev_0050.py'},\n              'rule_id': 'PRIVATE_KEY',\n              'string_sha256': 'fe135a59f6261b411db6f713e7249c545a745bb72619c42a5d3ba1068fffea61'}],\n 'schema_version': '1.0'}\nsecret_findings: list[dict[str, object]] = []\nsuspended_findings: list[dict[str, object]] = []\nregistry_entries = []\ntry:\n    def unique_object(pairs):\n        result = {}\n        for key, value in pairs:\n            if key in result:\n                raise ValueError(\"duplicate JSON key\")\n            result[key] = value\n        return result\n\n    registry = json.loads(registry_path.read_text(encoding=\"utf-8\"), object_pairs_hook=unique_object)\n    # Structural equality also pins provenance, rules and all approved binding fields.\n    # Canonical bytes reject duplicate/coerced types (e.g. true in place of index 1).\n    if json.dumps(registry, sort_keys=True) != json.dumps(approved_registry, sort_keys=True):\n        raise ValueError(\"registry differs from the three PO-authorized entries\")\n    registry_entries = registry[\"entries\"]\nexcept (OSError, UnicodeDecodeError, ValueError, TypeError):\n    secret_findings.append({\"line\": 0, \"path\": \"reports/assurance/OCOR-DEV-REM-0034-RCCAD/synthetic-secret-occurrences.json\", \"rule_id\": \"SYNTHETIC_REGISTRY_INVALID\", \"severity\": \"CRITICAL\"})\n\n# Validate registered authority bytes before lexical selection or UTF-8\n# decoding can skip a file. This checks only the registered authority\n# path; candidates(), patterns and the 2 MB selection stay intact.\nfor relative in sorted({entry[\"path\"] for entry in registry_entries}):\n    registered = root / relative\n    expected_digest = next(entry[\"file_sha256\"] for entry in registry_entries if entry[\"path\"] == relative)\n    if registered.is_file() and (registered.stat().st_size > 2_000_000 or hashlib.sha256(registered.read_bytes()).hexdigest() != expected_digest):\n        secret_findings.append({\"line\": 0, \"path\": relative, \"rule_id\": \"SYNTHETIC_RECORD_BINDING_INVALID\", \"severity\": \"CRITICAL\"})\n\nfor path, relative in candidates(text_suffixes):\n    try:\n        source = path.read_text(encoding=\"utf-8\")\n    except UnicodeDecodeError:\n        continue\n    authorized_spans = []\n    entries = [entry for entry in registry_entries if entry[\"path\"] == relative]\n    if entries:\n        try:\n            if hashlib.sha256(path.read_bytes()).hexdigest() != entries[0][\"file_sha256\"]:\n                raise ValueError(\"sealed record digest differs\")\n            document = json.loads(source, object_pairs_hook=unique_object)\n            # The immutable file hash fixes its structure. Locate the unique raw JSON\n            # string token whose decoded value equals the field/index/element value;\n            # only pattern matches wholly inside that exact token can be suspended.\n            tokens = [(m.start(), m.end(), json.loads(m.group())) for m in re.finditer(r'\"(?:[^\"\\\\]|\\\\.)*\"', source)]\n            for entry in entries:\n                value = document[entry[\"field\"]][entry[\"index\"]][entry[\"element\"]]\n                if not isinstance(value, str) or hashlib.sha256(value.encode(\"utf-8\")).hexdigest() != entry[\"string_sha256\"]:\n                    raise ValueError(\"field/index/string binding differs\")\n                locations = [(start, end) for start, end, token in tokens if token == value]\n                if len(locations) != 1:\n                    raise ValueError(\"ambiguous string location\")\n                start, end = locations[0]\n                matches = list(secret_patterns[entry[\"rule_id\"]].finditer(source, start, end))\n                if len(matches) != 1:\n                    raise ValueError(\"authorized occurrence is not unique\")\n                match = matches[0]\n                authorized_spans.append((entry[\"rule_id\"], match.start(), match.end(), entry[\"id\"]))\n        except (ValueError, KeyError, IndexError, TypeError):\n            authorized_spans = []\n            secret_findings.append({\"line\": 0, \"path\": relative, \"rule_id\": \"SYNTHETIC_RECORD_BINDING_INVALID\", \"severity\": \"CRITICAL\"})\n    for rule_id, pattern in secret_patterns.items():\n        for match in pattern.finditer(source):\n            finding = {\n                \"line\": source.count(\"\\n\", 0, match.start()) + 1,\n                \"path\": relative,\n                \"rule_id\": rule_id,\n                \"severity\": \"CRITICAL\",\n            }\n            entry_id = next((ident for rule, start, end, ident in authorized_spans if (rule, start, end) == (rule_id, match.start(), match.end())), None)\n            if entry_id is None:\n                secret_findings.append(finding)\n            else:\n                suspended_findings.append(finding | {\"registry_entry_id\": entry_id, \"decision\": approved_registry[\"decision\"]})\nwrite(\"secrets\", secret_findings)\n# Keep the normal report contract and disclose every suspension in both summaries.\nsecret_report = json.loads((output / \"secrets.json\").read_text(encoding=\"utf-8\"))\nsecret_report[\"suspended_findings\"] = suspended_findings\n(output / \"secrets.json\").write_text(json.dumps(secret_report, indent=2, sort_keys=True) + \"\\n\", encoding=\"utf-8\")\n\nlock_path = root / \"ocor-runtime/uv.lock\"\ndependency_findings: list[dict[str, object]] = []\ncomponents: list[dict[str, object]] = []\ndenied_licenses = {\"AGPL-3.0\", \"AGPL-3.0-only\", \"GPL-3.0\", \"GPL-3.0-only\", \"SSPL-1.0\"}\ntry:\n    lock = tomllib.loads(lock_path.read_text(encoding=\"utf-8\"))\nexcept (OSError, tomllib.TOMLDecodeError) as exc:\n    dependency_findings.append(\n        {\"path\": \"ocor-runtime/uv.lock\", \"rule_id\": \"LOCK_UNREADABLE\", \"severity\": \"CRITICAL\", \"detail\": str(exc)}\n    )\n    lock = {\"package\": []}\nfor package in sorted(lock.get(\"package\", []), key=lambda item: (item.get(\"name\", \"\"), item.get(\"version\", \"\"))):\n    name = str(package.get(\"name\", \"\"))\n    package_version = str(package.get(\"version\", \"\"))\n    license_name = package.get(\"license\")\n    if not name or not package_version:\n        dependency_findings.append(\n            {\"path\": \"ocor-runtime/uv.lock\", \"rule_id\": \"UNVERSIONED_DEPENDENCY\", \"severity\": \"CRITICAL\"}\n        )\n        continue\n    if license_name in denied_licenses:\n        dependency_findings.append(\n            {\n                \"detail\": str(license_name),\n                \"path\": f\"pkg:pypi/{name}@{package_version}\",\n                \"rule_id\": \"DISALLOWED_LICENSE\",\n                \"severity\": \"HIGH\",\n            }\n        )\n    artifacts: list[dict[str, object]] = []\n    if isinstance(package.get(\"sdist\"), dict):\n        artifacts.append(package[\"sdist\"])\n    artifacts.extend(item for item in package.get(\"wheels\", []) if isinstance(item, dict))\n    source = package.get(\"source\", {})\n    registry_package = isinstance(source, dict) and \"registry\" in source\n    hashes = sorted({str(item.get(\"hash\", \"\")) for item in artifacts if item.get(\"hash\")})\n    if registry_package and (not hashes or any(re.fullmatch(r\"sha256:[0-9a-f]{64}\", value) is None for value in hashes)):\n        dependency_findings.append(\n            {\n                \"path\": f\"pkg:pypi/{name}@{package_version}\",\n                \"rule_id\": \"MISSING_OR_INVALID_ARTIFACT_HASH\",\n                \"severity\": \"CRITICAL\",\n            }\n        )\n    component: dict[str, object] = {\n        \"name\": name,\n        \"purl\": f\"pkg:pypi/{name}@{package_version}\",\n        \"type\": \"library\",\n        \"version\": package_version,\n    }\n    if hashes:\n        component[\"hashes\"] = [\n            {\"alg\": \"SHA-256\", \"content\": value.removeprefix(\"sha256:\")} for value in hashes\n        ]\n    if license_name:\n        component[\"licenses\"] = [{\"license\": {\"id\": str(license_name)}}]\n    components.append(component)\nwrite(\"dependencies\", dependency_findings)\n\nlock_digest = hashlib.sha256(lock_path.read_bytes()).hexdigest() if lock_path.is_file() else \"\"\nsbom = {\n    \"bomFormat\": \"CycloneDX\",\n    \"components\": components,\n    \"metadata\": {\n        \"component\": {\"name\": \"ocor-runtime\", \"type\": \"application\"},\n        \"properties\": [\n            {\"name\": \"ocor:lock:sha256\", \"value\": lock_digest},\n            {\"name\": \"ocor:scanner:version\", \"value\": version},\n        ],\n    },\n    \"serialNumber\": f\"urn:uuid:{lock_digest[:8]}-{lock_digest[8:12]}-{lock_digest[12:16]}-{lock_digest[16:20]}-{lock_digest[20:32]}\",\n    \"specVersion\": \"1.5\",\n    \"version\": 1,\n}\n(output / \"sbom.cdx.json\").write_text(\n    json.dumps(sbom, indent=2, sort_keys=True) + \"\\n\", encoding=\"utf-8\"\n)\nblockers = len(static_findings) + len(secret_findings) + len(dependency_findings)\nsummary = {\n    \"blocking_findings\": blockers,\n    \"result\": \"FAIL\" if blockers else \"PASS\",\n    \"scanner\": \"ocor-supply-chain\",\n    \"scanner_version\": version,\n}\nif suspended_findings:\n    summary[\"suspended_findings\"] = suspended_findings\n(output / \"summary.json\").write_text(\n    json.dumps(summary, indent=2, sort_keys=True) + \"\\n\", encoding=\"utf-8\"\n)\nprint(json.dumps(summary, sort_keys=True))\nraise SystemExit(1 if blockers else 0)\nPY\n",
+      "duration_seconds": 2.372,
+      "exit_code": 0,
+      "log": "44.log",
+      "log_sha256": "8de31aecc5be33dca62ae794d61cb575cf47a8120f3620974f46b389bc1434b3",
+      "name": "Run pinned in-repository scanners",
+      "source": "ocor-supply-chain.yml",
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python scripts/classify_pull_request_ci_route.py --base 02f5029cd2ab0ca82277a5b98a6c943a2c3ef278 --head 3f70370a5ec5af858400afa341be67954191e6cd --root . | ocor-runtime/.venv/bin/python -c 'import json,sys; p=json.load(sys.stdin); assert p[\"route\"] == \"full\",p; print(json.dumps(p,sort_keys=True))'",
+      "duration_seconds": 0.064,
+      "exit_code": 0,
+      "log": "45.log",
+      "log_sha256": "a5de34ec461540a895925c2909baf33a45e4b4e6f0c67bd941eb03e0cf28cb4f",
+      "name": "Classify pull request CI route",
+      "source": "ocor-rccad.yml",
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python scripts/classify_pull_request_ci_route.py --base 02f5029cd2ab0ca82277a5b98a6c943a2c3ef278 --head 3f70370a5ec5af858400afa341be67954191e6cd --root . | ocor-runtime/.venv/bin/python -c 'import json,sys; p=json.load(sys.stdin); assert p[\"route\"] == \"full\",p; print(json.dumps(p,sort_keys=True))'",
+      "duration_seconds": 0.064,
+      "exit_code": 0,
+      "log": "46.log",
+      "log_sha256": "a5de34ec461540a895925c2909baf33a45e4b4e6f0c67bd941eb03e0cf28cb4f",
+      "name": "Classify pull request CI route",
+      "source": "ocor-delivery-activation.yml",
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python scripts/classify_pull_request_ci_route.py --base 02f5029cd2ab0ca82277a5b98a6c943a2c3ef278 --head 3f70370a5ec5af858400afa341be67954191e6cd --root . | ocor-runtime/.venv/bin/python -c 'import json,sys; p=json.load(sys.stdin); assert p[\"route\"] == \"full\",p; print(json.dumps(p,sort_keys=True))'",
+      "duration_seconds": 0.064,
+      "exit_code": 0,
+      "log": "47.log",
+      "log_sha256": "a5de34ec461540a895925c2909baf33a45e4b4e6f0c67bd941eb03e0cf28cb4f",
+      "name": "Classify pull request CI route",
+      "source": "ocor-validation-closure.yml",
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python scripts/check_execution_commit_inputs.py --execution-commit f3bde98b8fe4b2b656e8454a744d9df54108c3fe --record reports/evidence/G0/OCOR-DEV-0004.requalified-rem0072.json",
+      "duration_seconds": 0.816,
+      "exit_code": 0,
+      "log": "48.log",
+      "log_sha256": "850e08cbccca9a21083908429ea1ad55e1b54f7c94a31bf1cece5b1ea282e28a",
+      "name": "0004 execution commit input bindings",
+      "source": null,
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python scripts/validate_runtime_evidence.py --task OCOR-DEV-0004 --non-skipped --manifest reports/evidence/G0/MANIFEST.json",
+      "duration_seconds": 0.032,
+      "exit_code": 0,
+      "log": "49.log",
+      "log_sha256": "aed486a5a7c9ee7898d495b6d110c20fcad9256f06bb7bc0c78e6954d454239f",
+      "name": "0004 runtime evidence",
+      "source": null,
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python ocor-runtime/tools/evidence_manifest.py validate --task OCOR-DEV-0004 --non-skipped --manifest reports/evidence/G0/MANIFEST.json",
+      "duration_seconds": 1.468,
+      "exit_code": 0,
+      "log": "50.log",
+      "log_sha256": "e1f31d0d7c78c62feed6c73f3404f8e16553eb975ac080c9db506168fe58da08",
+      "name": "0004 canonical manifest",
+      "source": null,
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python scripts/validate_current_evidence_head.py --root .",
+      "duration_seconds": 1.469,
+      "exit_code": 0,
+      "log": "51.log",
+      "log_sha256": "b897ec750145ac583bb7e5d06f962df25949ba6c8776416f4f3ac1dfbe344ef1",
+      "name": "canonical evidence heads",
+      "source": null,
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": "ocor-runtime/.venv/bin/python scripts/validate_current_evidence_head.py --root . --manifest reports/evidence/G0/MANIFEST.json",
+      "duration_seconds": 0.165,
+      "exit_code": 0,
+      "log": "52.log",
+      "log_sha256": "7a366686fedf2d042ac164c915df6cc6604cba9c052a776ec3b5efbde2d8e69c",
+      "name": "canonical manifest admission",
+      "source": null,
+      "status": "PASS",
+      "working_directory": "."
+    },
+    {
+      "command": null,
+      "name": "private-stack provisioning, actual runtime shards, BA/EV and PostgreSQL jobs",
+      "reason": "Requires a disposable backend stack. Runtime qualification follows the preventive review.",
+      "source": null,
+      "status": "NOT_EXECUTED",
+      "working_directory": "."
+    },
+    {
+      "command": null,
+      "name": "generated closure report",
+      "reason": "Requires the full suite JUnit and qualified stack data.",
+      "source": null,
+      "status": "NOT_EXECUTED",
+      "working_directory": "."
+    },
+    {
+      "command": null,
+      "name": "GitHub cache, actions artifacts and required job aggregation",
+      "reason": "Requires GitHub Actions runners and prior jobs.",
+      "source": null,
+      "status": "NOT_EXECUTED",
+      "working_directory": "."
+    },
+    {
+      "command": null,
+      "name": "stack teardown",
+      "reason": "This local gate did not own or create a stack. The real sandbox teardown is recorded separately.",
+      "source": null,
+      "status": "NOT_EXECUTED",
+      "working_directory": "."
+    },
+    {
+      "command": null,
+      "name": "ocor-poc-ci backend job",
+      "reason": "Backend assumption runtime cases run in qualification.",
+      "source": null,
+      "status": "NOT_EXECUTED",
+      "working_directory": "."
+    },
+    {
+      "command": null,
+      "name": "state-only path",
+      "reason": "Full route selected for this candidate.",
+      "source": null,
+      "status": "NOT_EXECUTED",
+      "working_directory": "."
+    },
+    {
+      "command": null,
+      "name": "qualification tool download",
+      "reason": "Readiness and downloader contracts run locally. Download belongs to real-stack qualification.",
+      "source": null,
+      "status": "NOT_EXECUTED",
+      "working_directory": "."
+    }
+  ]
+}

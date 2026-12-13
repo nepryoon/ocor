@@ -1,0 +1,31 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________________ test_route_module_does_not_call_exec_or_eval _________________
+reports/tests/test_classify_pull_request_ci_route.py:2006: in test_route_module_does_not_call_exec_or_eval
+    assert calls == []
+E   AssertionError: assert [('exec', 2012)] == []
+E     
+E     Left contains one more item: ('exec', 2012)
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     (
+E     +         'exec',
+E     +         2012,
+E     +     ),
+E     + ]
+=========================== short test summary info ============================
+FAILED reports/tests/test_classify_pull_request_ci_route.py::test_route_module_does_not_call_exec_or_eval - AssertionError: assert [('exec', 2012)] == []
+  
+  Left contains one more item: ('exec', 2012)
+  
+  Full diff:
+  - []
+  + [
+  +     (
+  +         'exec',
+  +         2012,
+  +     ),
+  + ]
+1 failed in 0.19s

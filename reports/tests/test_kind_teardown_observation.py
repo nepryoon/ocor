@@ -5,11 +5,21 @@ an OCOR backend or a runtime case. A removal is accepted only when bound to the 
 delete process of the running pytest group, the same node UUID and its Docker
 destroy event inside the declared bounded window. Crash, OOM, restart, PID change,
 live node without intent, expired window and missing event stay fatal.
+
+Invariance guard (NORMATIVE-CONFORMANCE-PLAN (2026-10-30) point 9,
+REM-0038-GUARD-BASELINE-CONSOLIDATION option 1, OCOR-DEV-REM-0045): every workflow and the
+campaign supervisor must be byte-identical to the single baseline 82b71d0. The normalisation
+chain against 9b4d3be and 7cd5f7a is frozen history: it runs only on the content of 82b71d0.
+REM-0066-GUARD-ADMISSION (2026-11-15) option 1 normalises the three route workflows back to
+that baseline. The classify step is option 2 of OCOR-DEV-REM-0066-WORKFLOW-PREPARATION
+(2026-12-08). When REM0066_PROBE_BRANCH names a probe branch, its trigger line is removed
+first (OCOR-DEV-REM-0066-QUALIFYING-PROTOCOL (2026-12-06), option F1).
 """
 import ast
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -751,6 +761,8 @@ def observation_only_proof(overrides=None):
     Normalisation removes only the three newly exported diagnostic fields and
     unwraps the latency recorder back to subprocess.run; every call argument
     remains in the AST, including the ten-second timeout and check flag.
+    Frozen history (OCOR-DEV-REM-0045): the compared content is that of the
+    guard baseline 82b71d0, never the working tree; ``overrides`` replaces it.
     """
     root = Path(__file__).resolve().parents[2]
     baseline = '7cd5f7a30e04d1671fe122eff58dfb5f54fb58b0'
@@ -758,7 +770,7 @@ def observation_only_proof(overrides=None):
     def source(path, old=False):
         if old:
             return subprocess.check_output(['git', '-C', str(root), 'show', baseline + ':' + path], text=True)
-        return (overrides or {}).get(path, (root / path).read_text())
+        return (overrides or {}).get(path, baseline_text(path))
 
     class DiagnosticsOnly(ast.NodeTransformer):
         def visit_Call(self, node):
@@ -799,10 +811,9 @@ def observation_only_proof(overrides=None):
                         and any(isinstance(t, ast.Name) and t.id == variable for t in n.targets))
         assert value(True) == value(False), variable + ' drift'
     workflows = {}
-    for p in sorted((root / '.github/workflows').glob('*.yml')):
-        relative = str(p.relative_to(root))
+    for relative in baseline_workflows():
         assert_governed_workflow(relative, source(relative, True), source(relative))
-        workflows[relative] = hashlib.sha256(p.read_bytes()).hexdigest()
+        workflows[relative] = hashlib.sha256(source(relative).encode()).hexdigest()
     return {'baseline': baseline, 'functions': results, 'workflows_unchanged': workflows,
             'campaign_constants_identical': True, 'window_poll_sample_identical': True,
             'normalisation': 'Only latency wrapper and two diagnostic export fields removed from AST. Workflows require the exact PO-authorised 0049 pin and N=5 delta; all other bytes, timers and gates identical.',
@@ -827,17 +838,20 @@ class ExecutionInvariants(unittest.TestCase):
             self.assertIn('ocor-runtime/.venv/bin/python scripts/run_qualifying_campaign.py', command)
             self.assertIn('--repository . --expected-head "${{ github.sha }}"', command)
             self.assertNotIn('.ocor/candidate-0049', command)
-            self.assertIn('--shard-count 5', command)
-        self.assertEqual(jobs['conditional-infrastructure-0049-part']['strategy']['matrix']['part'], [1, 2, 3, 4, 5])
-        self.assertEqual(jobs['conditional-infrastructure-0049']['needs'], 'conditional-infrastructure-0049-part')
+            self.assertIn(f'--shard-count {REM0063_MEASURED_PART_COUNT} ', command)
+        self.assertEqual(jobs['conditional-infrastructure-0049-part']['strategy']['matrix']['part'],
+                         list(range(1, REM0063_MEASURED_PART_COUNT + 1)))
+        self.assertEqual(jobs['conditional-infrastructure-0049']['needs'],
+                         ['classify-ci-route', 'conditional-infrastructure-0049-part'])
         self.assertIn('conditional-infrastructure-0049', jobs['validation-closure']['needs'])
 
     def test_workflow_invariant_rejects_every_unapproved_change(self):
+        """Frozen history on the content of 82b71d0; every change also fails the current proof."""
         root = Path(__file__).resolve().parents[2]
         path = '.github/workflows/ocor-validation-closure.yml'
         before = subprocess.check_output(['git', '-C', str(root), 'show',
                   '7cd5f7a30e04d1671fe122eff58dfb5f54fb58b0:' + path], text=True)
-        current = (root / path).read_text()
+        current = baseline_text(path)
         assert_governed_workflow(path, before, current)
         for old, new in [
             ('--expected-head "${{ github.sha }}"', '--expected-head beab1b4cc16d0678ce5554fcebd6495b328f5342'),
@@ -855,11 +869,12 @@ class ExecutionInvariants(unittest.TestCase):
                 self.assertIn(old, current)
                 with self.assertRaisesRegex(AssertionError, 'Workflow drift'):
                     assert_governed_workflow(path, before, current.replace(old, new, 1))
+                self.assertEqual(current_guard_failures({path: current.replace(old, new, 1)}), {CURRENT_PROOF})
         # The scope-gate reorder is the only accepted delivery-activation delta.
         path = '.github/workflows/ocor-delivery-activation.yml'
         before = subprocess.check_output(['git', '-C', str(root), 'show',
                   '7cd5f7a30e04d1671fe122eff58dfb5f54fb58b0:' + path], text=True)
-        current = (root / path).read_text()
+        current = baseline_text(path)
         assert_governed_workflow(path, before, current)
         block_start = current.index(SCOPE_STEP)
         block_end = current.index('\n\n', block_start) + 2
@@ -876,6 +891,7 @@ class ExecutionInvariants(unittest.TestCase):
                 self.assertNotEqual(changed, current)
                 with self.assertRaisesRegex(AssertionError, 'Workflow drift'):
                     assert_governed_workflow(path, before, changed)
+                self.assertEqual(current_guard_failures({path: changed}), {CURRENT_PROOF})
         # No pin/N exception in any other workflow.
         with self.assertRaisesRegex(AssertionError, 'Workflow drift'):
             assert_governed_workflow('.github/workflows/ocor-rccad.yml', 'unchanged', 'changed')
@@ -895,11 +911,13 @@ class ExecutionInvariants(unittest.TestCase):
 
 def bootstrap_probe_proof(case, overrides=None):
     """Body of the CI-0049-KIND-BOOTSTRAP-EXEC-PROBE proof; ``overrides`` replaces file text
-    so that the negative cases of REM-0038-CAMPAIGN-GUARD-ADMISSION run the same checks."""
+    so that the negative cases of REM-0038-CAMPAIGN-GUARD-ADMISSION run the same checks.
+    Frozen history (OCOR-DEV-REM-0045): the compared content is that of the guard baseline
+    82b71d0, never the working tree."""
     root = Path(__file__).resolve().parents[2]
 
     def read(path):
-        return (overrides or {}).get(path, (root / path).read_text())
+        return (overrides or {}).get(path, baseline_text(path))
 
     baseline = '9b4d3be8ec5bd785b02072a99037dd801b53d9a5'
 
@@ -926,29 +944,29 @@ def bootstrap_probe_proof(case, overrides=None):
                 for t in n.targets if isinstance(t, ast.Name)
                 and t.id in {'WINDOW_SECONDS', 'POLL_SECONDS', 'SAMPLE_SECONDS', 'KIND_BINARY'}}
     observer = 'scripts/observe_kind_teardown.py'
-    case.assertEqual(constants(old(observer)), constants((root / observer).read_text()))
-    timeouts = {ast.unparse(k.value) for n in ast.walk(ast.parse((root / observer).read_text()))
+    case.assertEqual(constants(old(observer)), constants(read(observer)))
+    timeouts = {ast.unparse(k.value) for n in ast.walk(ast.parse(read(observer)))
                 if isinstance(n, ast.Call) and ast.unparse(n.func) == 'run_probe'
                 for k in n.keywords if k.arg == 'timeout'}
     case.assertEqual(timeouts, {'10'})
-    for workflow in sorted((root / '.github/workflows').glob('*.yml')):
-        path = str(workflow.relative_to(root))
+    for path in baseline_workflows():
         before = old(path)
         if path == '.github/workflows/ocor-validation-closure.yml':
             before = retire_integrated_0049_pin(before)
         after = normalize_rem0034_secret_scanner(path, before, normalize_rem0038_workflow(path, normalize_rem0037_workflow(path, read(path))))
-        case.assertEqual(before, after, workflow.name)
+        case.assertEqual(before, after, Path(path).name)
 
 
 
 class Rem0038GuardAdmission(unittest.TestCase):
     """PO REM-0038-CAMPAIGN-GUARD-ADMISSION (2026-10-26), option 1: the exact REM-0038 delta is
-    admitted; every other difference still fails the invariance proofs."""
+    admitted; every other difference still fails the invariance proofs. Since OCOR-DEV-REM-0045 the
+    cases mutate the content of 82b71d0 and must also fail the current byte proof."""
     CAMPAIGN = 'scripts/run_qualifying_campaign.py'
     TOOLING = '.github/workflows/ocor-tooling-bootstrap.yml'
 
     def failing_proofs(self, overrides):
-        failed = set()
+        failed = set(current_guard_failures(overrides))
         for name, proof in (('main-9b4d3be', lambda: bootstrap_probe_proof(self, overrides)),
                             ('ast-7cd5f7a', lambda: observation_only_proof(overrides))):
             try:
@@ -958,8 +976,7 @@ class Rem0038GuardAdmission(unittest.TestCase):
         return failed
 
     def test_the_exact_delta_is_admitted_and_normalised_to_the_baseline_literal(self):
-        root = Path(__file__).resolve().parents[2]
-        campaign = (root / self.CAMPAIGN).read_text()
+        campaign = baseline_text(self.CAMPAIGN)
         self.assertEqual(campaign.count(REM0038_CONSTANT), 1)
         normalised = normalize_rem0038_campaign(normalize_rem0042_campaign(campaign))
         self.assertNotIn('MANDATORY_CONTAINERS', normalised)
@@ -968,16 +985,15 @@ class Rem0038GuardAdmission(unittest.TestCase):
         self.assertEqual(self.failing_proofs({}), set())
 
     def test_every_other_campaign_difference_still_fails(self):
-        root = Path(__file__).resolve().parents[2]
-        campaign = (root / self.CAMPAIGN).read_text()
-        both = {'main-9b4d3be', 'ast-7cd5f7a'}
+        campaign = baseline_text(self.CAMPAIGN)
+        both = {'main-9b4d3be', 'ast-7cd5f7a', CURRENT_PROOF}
         stack = '        raise CampaignError("mandatory stack disappeared")\n'
         for label, changed, expected in [
             ('MANDATORY_CONTAINERS 16', campaign.replace('MANDATORY_CONTAINERS = 15', 'MANDATORY_CONTAINERS = 16', 1), both),
             ('another constant', campaign.replace(REM0038_CONSTANT, REM0038_CONSTANT + 'EXTRA_CONTAINERS = 1\n', 1), both),
             ('limit constant', campaign.replace('FULL_SUITE_LIMIT_SECONDS = 5400', 'FULL_SUITE_LIMIT_SECONDS = 6000', 1), both),
             ('another function changed', campaign.replace(stack, stack.replace('disappeared', 'vanished'), 1), both),
-            ('another function added', campaign + '\n\ndef extra_gate() -> None:\n    return None\n', {'main-9b4d3be'}),
+            ('another function added', campaign + '\n\ndef extra_gate() -> None:\n    return None\n', {'main-9b4d3be', CURRENT_PROOF}),
             ('inventory check weakened', campaign.replace('if len(initial) != MANDATORY_CONTAINERS:', 'if len(initial) < MANDATORY_CONTAINERS:', 1), both),
             ('constant used elsewhere', campaign.replace('PART_LIMIT_SECONDS = 2700', 'PART_LIMIT_SECONDS = 180 * MANDATORY_CONTAINERS', 1), both),
             ('literal 11 kept in main', campaign.replace('if len(initial) != MANDATORY_CONTAINERS:', 'if len(initial) != 11:', 1), both),
@@ -987,17 +1003,16 @@ class Rem0038GuardAdmission(unittest.TestCase):
                 self.assertEqual(self.failing_proofs({self.CAMPAIGN: changed}), expected)
 
     def test_every_other_workflow_difference_still_fails(self):
-        root = Path(__file__).resolve().parents[2]
-        tooling = (root / self.TOOLING).read_text()
+        tooling = baseline_text(self.TOOLING)
         self.assertEqual(tooling.count(REM0038_PLACEHOLDERS), 1)
-        both = {'main-9b4d3be', 'ast-7cd5f7a'}
+        both = {'main-9b4d3be', 'ast-7cd5f7a', CURRENT_PROOF}
         extra = '          OCOR_LOCAL_EXTRA_PASSWORD=x \\\n'
         rccad = '.github/workflows/ocor-rccad.yml'
         for label, overrides in [
             ('one more placeholder line', {self.TOOLING: tooling.replace(REM0038_PLACEHOLDERS, REM0038_PLACEHOLDERS + extra, 1)}),
             ('placeholder missing', {self.TOOLING: tooling.replace(REM0038_PLACEHOLDERS, REM0038_PLACEHOLDERS.split('\n')[0] + '\n', 1)}),
             ('placeholder duplicated', {self.TOOLING: tooling.replace(REM0038_PLACEHOLDERS, REM0038_PLACEHOLDERS * 2, 1)}),
-            ('placeholders in another workflow', {rccad: (root / rccad).read_text() + REM0038_PLACEHOLDERS}),
+            ('placeholders in another workflow', {rccad: baseline_text(rccad) + REM0038_PLACEHOLDERS}),
             ('other tooling line', {self.TOOLING: tooling.replace('docker compose -f deploy/bootstrap/compose.yaml config --quiet',
                                                                   'docker compose -f deploy/bootstrap/compose.yaml config', 1)}),
         ]:
@@ -1011,8 +1026,7 @@ class Rem0042GuardAdmission(Rem0038GuardAdmission):
     inherited workflow test proves that REM-0042 admits no workflow difference."""
 
     def test_the_exact_delta_is_admitted_and_normalised_to_the_baseline_literal(self):
-        root = Path(__file__).resolve().parents[2]
-        campaign = (root / self.CAMPAIGN).read_text()
+        campaign = baseline_text(self.CAMPAIGN)
         self.assertEqual(campaign.count(REM0042_LIMIT[0]), 1)
         self.assertEqual(campaign.count(REM0042_DOCSTRING[0]), 1)
         normalised = normalize_rem0042_campaign(campaign)
@@ -1023,9 +1037,8 @@ class Rem0042GuardAdmission(Rem0038GuardAdmission):
         self.assertEqual(self.failing_proofs({}), set())
 
     def test_every_other_campaign_difference_still_fails(self):
-        root = Path(__file__).resolve().parents[2]
-        campaign = (root / self.CAMPAIGN).read_text()
-        both = {'main-9b4d3be', 'ast-7cd5f7a'}
+        campaign = baseline_text(self.CAMPAIGN)
+        both = {'main-9b4d3be', 'ast-7cd5f7a', CURRENT_PROOF}
         limit, docstring = REM0042_LIMIT[0], REM0042_DOCSTRING[0]
         for label, changed, expected in [
             ('limit 5401', campaign.replace(limit, 'FULL_SUITE_LIMIT_SECONDS = 5401\n', 1), both),
@@ -1050,7 +1063,8 @@ class Rem0037GuardAdmission(unittest.TestCase):
     """LOCAL-SUITE-SPLIT-REACTIVATION (2026-10-26), point 6, under REM-0038-CAMPAIGN-GUARD-ADMISSION
     condition a: the exact REM-0037 delta (reports/tests/test_local_lane_campaign.py appended to
     the validation-closure guard command) is admitted; every other difference still fails. The
-    campaign tests of Rem0038GuardAdmission prove that REM-0037 admits no campaign difference."""
+    campaign tests of Rem0038GuardAdmission prove that REM-0037 admits no campaign difference. Since
+    OCOR-DEV-REM-0045 the cases mutate the content of 82b71d0 and must also fail the current byte proof."""
     CLOSURE = '.github/workflows/ocor-validation-closure.yml'
     failing_proofs = Rem0038GuardAdmission.failing_proofs
 
@@ -1066,8 +1080,7 @@ class Rem0037GuardAdmission(unittest.TestCase):
         self.assertIn('check_junit', guard[0]['run'])
 
     def test_the_exact_delta_is_admitted_and_normalised_to_the_baseline_command(self):
-        root = Path(__file__).resolve().parents[2]
-        closure = (root / self.CLOSURE).read_text()
+        closure = baseline_text(self.CLOSURE)
         added, baseline = REM0037_GUARD_COMMAND
         self.assertEqual(closure.count(added), 1)
         normalised = normalize_rem0037_workflow(self.CLOSURE, closure)
@@ -1076,10 +1089,9 @@ class Rem0037GuardAdmission(unittest.TestCase):
         self.assertEqual(self.failing_proofs({}), set())
 
     def test_every_other_workflow_difference_still_fails(self):
-        root = Path(__file__).resolve().parents[2]
-        closure = (root / self.CLOSURE).read_text()
+        closure = baseline_text(self.CLOSURE)
         added, baseline = REM0037_GUARD_COMMAND
-        both = {'main-9b4d3be', 'ast-7cd5f7a'}
+        both = {'main-9b4d3be', 'ast-7cd5f7a', CURRENT_PROOF}
         module = 'reports/tests/test_local_lane_campaign.py'
         rccad = '.github/workflows/ocor-rccad.yml'
         for label, overrides in [
@@ -1091,12 +1103,1042 @@ class Rem0037GuardAdmission(unittest.TestCase):
             ('tee log changed', {self.CLOSURE: closure.replace(added, added.replace('ci_guards.log', 'ci_guards_lanes.log'), 1)}),
             ('junit path changed', {self.CLOSURE: closure.replace('--junitxml=reports/tests/guards_junit.xml', '--junitxml=reports/tests/lanes_junit.xml', 1)}),
             ('module run in a second step', {self.CLOSURE: closure.replace(REM0037_GUARD_STEP, '      - name: Lane guard\n        run: pytest ' + module + '\n\n' + REM0037_GUARD_STEP, 1)}),
-            ('module in another workflow', {rccad: (root / rccad).read_text() + '# ' + module + '\n'}),
+            ('module in another workflow', {rccad: baseline_text(rccad) + '# ' + module + '\n'}),
         ]:
             with self.subTest(change=label):
                 path, text = next(iter(overrides.items()))
-                self.assertNotEqual(text, (root / path).read_text())
+                self.assertNotEqual(text, baseline_text(path))
                 self.assertEqual(self.failing_proofs(overrides), both)
+
+
+GUARD_BASELINE = '82b71d0db410bcdb8124e8ec8a8235631ecfa1fa'
+CURRENT_PROOF = 'bytes-82b71d0'
+
+
+WORKFLOW_DIR = '.github/workflows'
+CAMPAIGN_PATH = 'scripts/run_qualifying_campaign.py'
+OBSERVER_PATH = 'scripts/observe_kind_teardown.py'
+OBSERVER_CONSTANTS = ('WINDOW_SECONDS', 'POLL_SECONDS', 'SAMPLE_SECONDS', 'KIND_BINARY')
+
+
+def baseline_bytes(path, revision=GUARD_BASELINE):
+    root = Path(__file__).resolve().parents[2]
+    return subprocess.check_output(['git', '-C', str(root), 'show', revision + ':' + path])
+
+
+def baseline_text(path, revision=GUARD_BASELINE):
+    return baseline_bytes(path, revision).decode()
+
+
+def baseline_workflows(revision=GUARD_BASELINE):
+    root = Path(__file__).resolve().parents[2]
+    listing = subprocess.check_output(['git', '-C', str(root), 'ls-tree', '-r', '--name-only', revision, '--', WORKFLOW_DIR], text=True)
+    return sorted(listing.splitlines())
+
+
+def observer_constants(text):
+    tree = ast.parse(text)
+    return {t.id: ast.dump(n.value) for n in tree.body if isinstance(n, ast.Assign)
+            for t in n.targets if isinstance(t, ast.Name) and t.id in OBSERVER_CONSTANTS}
+
+
+REM0068_TOOLING = '.github/workflows/ocor-tooling-bootstrap.yml'
+REM0068_HEAD_COMMAND = (
+    'ocor-runtime/.venv/bin/python scripts/validate_current_evidence_head.py --root .'
+)
+REM0068_DRIFT_BLOCK = (
+    '        run: |\n'
+    '          ocor-runtime/.venv/bin/python scripts/validate_evidence_input_drift.py --root .\n'
+    '          ocor-runtime/.venv/bin/python scripts/validate_current_evidence_head.py --root .\n'
+)
+REM0068_DRIFT_LINE = (
+    '        run: ocor-runtime/.venv/bin/python scripts/validate_evidence_input_drift.py --root .\n'
+)
+
+
+def normalize_rem0068_workflow(path, text):
+    """OCOR-DEV-REM-0068-GUARD-ADMISSION (2026-11-27), option 1.
+
+    Only the exact drift-step block in the tooling workflow returns to the single
+    baseline line of 82b71d0. The block and the head-validation command each occur
+    exactly once, and the command is absent after the replacement. A missing,
+    duplicated or altered block is left unchanged, so the current byte proof fails.
+    No other workflow, the supervisor or the observer is rewritten.
+    """
+    if path != REM0068_TOOLING:
+        return text
+    if text.count(REM0068_DRIFT_BLOCK) != 1 or text.count(REM0068_HEAD_COMMAND) != 1:
+        return text
+    replaced = text.replace(REM0068_DRIFT_BLOCK, REM0068_DRIFT_LINE, 1)
+    if replaced.count(REM0068_HEAD_COMMAND) != 0:
+        return text
+    return replaced
+
+
+def current_baseline_proof(overrides=None):
+    """NORMATIVE-CONFORMANCE-PLAN (2026-10-30) point 9, REM-0038-GUARD-BASELINE-CONSOLIDATION option 1.
+
+    Every workflow and the campaign supervisor must be byte-identical to 82b71d0, and the set of
+    workflow files must equal that of 82b71d0 (a workflow added, removed or renamed fails). The
+    observer keeps the window, cadence, sampler and kind binary of 82b71d0 and ten-second probe
+    timeouts. The working-tree normalisations are the exact deltas already authorised:
+    normalize_rem0066_workflow for the OCOR-DEV-REM-0066 route (REM-0066-GUARD-ADMISSION,
+    2026-11-15, option 1), whose classify step is option 2 of
+    OCOR-DEV-REM-0066-WORKFLOW-PREPARATION (2026-12-08); the counted launcher fragments of the
+    campaign supervisor (REM-0063-CI-ARGV-LAUNCHER, 2026-11-20, option 1), each present once and
+    restored before this comparison; and the OCOR-DEV-REM-0068 tooling drift-step block
+    (OCOR-DEV-REM-0068-GUARD-ADMISSION, 2026-11-27, option 1), and only when that block and the
+    head-validation command each occur once. Restoring the 82b71d0 tooling workflow fails this
+    proof. On the base of the route proofs, and only there, this guard names the probe branch
+    and normalize_rem0066_workflow removes that trigger line first
+    (OCOR-DEV-REM-0066-QUALIFYING-PROTOCOL (2026-12-06), option F1). Any other difference fails.
+    ``overrides`` replaces file text (``None`` removes the file) for the negative cases.
+    """
+    root = Path(__file__).resolve().parents[2]
+    overrides = overrides or {}
+
+    def current(path):
+        if path in overrides:
+            return None if overrides[path] is None else overrides[path].encode()
+        file = root / path
+        return file.read_bytes() if file.is_file() else None
+
+    expected = baseline_workflows()
+    present = {str(p.relative_to(root)) for p in (root / WORKFLOW_DIR).rglob('*') if p.is_file()}
+    present |= {p for p in overrides if p.startswith(WORKFLOW_DIR + '/')}
+    present -= {p for p, text in overrides.items() if text is None}
+    if sorted(present) != expected:
+        raise AssertionError('Workflow set drift from 82b71d0: ' + repr(sorted(set(expected) ^ present)))
+    digests = {}
+    for path in expected + [CAMPAIGN_PATH]:
+        data = current(path)
+        if data is not None and path in REM0066_WORKFLOWS:
+            data = normalize_rem0066_workflow(path, data.decode()).encode()
+        if path == CAMPAIGN_PATH and data is not None:
+            data = normalize_rem0063_ci_argv_launcher(data.decode()).encode()
+        if path == REM0068_TOOLING and data is not None:
+            text = data.decode()
+            if text.count(REM0068_DRIFT_BLOCK) != 1 or text.count(REM0068_HEAD_COMMAND) != 1:
+                raise AssertionError('REM-0068 tooling block is not the single authorised drift step: ' + path)
+            data = normalize_rem0068_workflow(path, text).encode()
+        if data != baseline_bytes(path):
+            raise AssertionError('Byte drift from 82b71d0: ' + path)
+        digests[path] = hashlib.sha256(data).hexdigest()
+    observer = current(OBSERVER_PATH)
+    if observer is None:
+        raise AssertionError('Observer missing: ' + OBSERVER_PATH)
+    observer = observer.decode()
+    if observer_constants(observer) != observer_constants(baseline_text(OBSERVER_PATH)):
+        raise AssertionError('Observer constants drift from 82b71d0')
+    timeouts = {ast.unparse(k.value) for n in ast.walk(ast.parse(observer))
+                if isinstance(n, ast.Call) and ast.unparse(n.func) == 'run_probe'
+                for k in n.keywords if k.arg == 'timeout'}
+    if timeouts != {'10'}:
+        raise AssertionError('Probe timeout drift: ' + repr(sorted(timeouts)))
+    return {'baseline': GUARD_BASELINE, 'byte_identical_sha256': digests,
+            'observer_constants': sorted(observer_constants(observer)), 'probe_timeouts': sorted(timeouts)}
+
+
+def current_guard_failures(overrides=None):
+    """The single current proof as a set of failed proof names, for the negative cases."""
+    try:
+        current_baseline_proof(overrides)
+    except AssertionError:
+        return {CURRENT_PROOF}
+    return set()
+
+
+class GuardBaselineConsolidation(unittest.TestCase):
+    """NORMATIVE-CONFORMANCE-PLAN (2026-10-30) point 9, REM-0038-GUARD-BASELINE-CONSOLIDATION option 1:
+    one baseline (82b71d0) with byte identity. The probes of fact 6 of the decision request, accepted
+    by the normalisation chain, must be rejected."""
+    CAMPAIGN = 'scripts/run_qualifying_campaign.py'
+    TOOLING = '.github/workflows/ocor-tooling-bootstrap.yml'
+
+    def test_the_working_tree_passes_the_current_proof(self):
+        self.assertEqual(current_guard_failures({}), set())
+
+    def test_relocations_of_admitted_fragments_are_rejected(self):
+        campaign, tooling = baseline_text(self.CAMPAIGN), baseline_text(self.TOOLING)
+        rendering = 'docker compose -f deploy/bootstrap/compose.yaml config --quiet\n'
+        self.assertEqual(campaign.count(REM0038_CONSTANT), 1)
+        self.assertEqual(tooling.count(REM0038_PLACEHOLDERS), 1)
+        self.assertEqual(tooling.count(rendering), 1)
+        moved = tooling.replace(REM0038_PLACEHOLDERS, '', 1)
+        for label, overrides in [
+            ('REM-0038 constant moved to the end of the module',
+             {self.CAMPAIGN: campaign.replace(REM0038_CONSTANT, '', 1) + '\n' + REM0038_CONSTANT}),
+            ('REM-0038 placeholders moved after the rendering command',
+             {self.TOOLING: moved.replace(rendering, rendering + REM0038_PLACEHOLDERS, 1)}),
+        ]:
+            with self.subTest(change=label):
+                path, text = next(iter(overrides.items()))
+                self.assertNotEqual(text, baseline_text(path))
+                self.assertEqual(current_guard_failures(overrides), {CURRENT_PROOF})
+
+    def test_comment_only_edits_are_rejected(self):
+        campaign = baseline_text(self.CAMPAIGN)
+        for label, changed in [
+            ('REM-0038 constant comment reworded', campaign.replace('# plus Temporal, its PostgreSQL', '# plus Temporal, the PostgreSQL', 1)),
+            ('comment appended to the campaign module', campaign + '# note\n'),
+        ]:
+            with self.subTest(change=label):
+                self.assertNotEqual(changed, campaign)
+                self.assertEqual(current_guard_failures({self.CAMPAIGN: changed}), {CURRENT_PROOF})
+
+    def test_a_workflow_absent_at_the_baseline_is_rejected(self):
+        rccad = baseline_text('.github/workflows/ocor-rccad.yml')
+        self.assertEqual(current_guard_failures({'.github/workflows/ocor-extra.yml': rccad}), {CURRENT_PROOF})
+
+    def test_the_baseline_is_the_rem0041_integration_merge_and_an_ancestor(self):
+        root = Path(__file__).resolve().parents[2]
+        self.assertEqual(GUARD_BASELINE, '82b71d0db410bcdb8124e8ec8a8235631ecfa1fa')
+        subprocess.run(['git', '-C', str(root), 'merge-base', '--is-ancestor', GUARD_BASELINE, 'HEAD'], check=True)
+
+    def test_the_current_proof_covers_every_workflow_and_the_supervisor(self):
+        proof = current_baseline_proof()
+        self.assertEqual(sorted(proof['byte_identical_sha256']), sorted(baseline_workflows() + [self.CAMPAIGN]))
+        self.assertEqual(len(baseline_workflows()), 8)
+        self.assertEqual(proof['observer_constants'], sorted(OBSERVER_CONSTANTS))
+        self.assertEqual(proof['probe_timeouts'], ['10'])
+
+    def test_the_frozen_chain_reduces_the_baseline_to_9b4d3be_and_7cd5f7a(self):
+        bootstrap_probe_proof(self)
+        proof = observation_only_proof()
+        self.assertEqual(sorted(proof['workflows_unchanged']), baseline_workflows())
+        self.assertEqual(proof['workflows_unchanged'], {p: hashlib.sha256(baseline_bytes(p)).hexdigest() for p in baseline_workflows()})
+
+    def test_a_workflow_removed_or_renamed_is_rejected(self):
+        tooling = baseline_text(self.TOOLING)
+        for label, overrides in [
+            ('removed', {self.TOOLING: None}),
+            ('renamed', {self.TOOLING: None, '.github/workflows/ocor-tooling.yml': tooling}),
+            ('extension changed', {self.TOOLING: None, '.github/workflows/ocor-tooling-bootstrap.yaml': tooling}),
+        ]:
+            with self.subTest(change=label):
+                self.assertEqual(current_guard_failures(overrides), {CURRENT_PROOF})
+
+    def test_observer_drift_is_rejected(self):
+        observer = baseline_text(OBSERVER_PATH)
+        for label, old, new in [
+            ('window', 'WINDOW_SECONDS = 30.0', 'WINDOW_SECONDS = 31.0'),
+            ('poll', 'POLL_SECONDS = 0.5', 'POLL_SECONDS = 1.0'),
+            ('sample', 'SAMPLE_SECONDS = 0.2', 'SAMPLE_SECONDS = 0.3'),
+            ('probe timeout', 'timeout=10', 'timeout=11'),
+        ]:
+            with self.subTest(change=label):
+                self.assertGreaterEqual(observer.count(old), 1)
+                self.assertEqual(current_guard_failures({OBSERVER_PATH: observer.replace(old, new, 1)}), {CURRENT_PROOF})
+        self.assertEqual(current_guard_failures({OBSERVER_PATH: None}), {CURRENT_PROOF})
+
+REM0063_ARGV_FRAGMENTS = (
+    ('import signal\nimport struct\nimport subprocess\n',
+     'import signal\nimport subprocess\n'),
+    ('from collections import Counter\nfrom collections.abc import Mapping\nfrom pathlib import Path\n',
+     'from collections import Counter\nfrom pathlib import Path\n'),
+    ('raise CampaignError(f"pytest collection failed (exit {result.returncode}): {result.stdout[-2000:]}{result.stderr[-2000:]}")\n    return nodeids\n\n\ndef command_vector_fits(argv: list[str], env: Mapping[str, str]) -> bool:\n    """True when this host can execve ``argv`` with ``env``.\n\n    The kernel counts each string\'s bytes, its NUL and one pointer, plus a\n    second copy of the executable path, and rejects one string of 32 pages\n    or more. ``SC_ARG_MAX`` already includes the environment.\n    """\n    if not argv:\n        return False\n    page = os.sysconf("SC_PAGE_SIZE")\n    limit = os.sysconf("SC_ARG_MAX")\n    pointer = struct.calcsize("P")\n    encoded = [os.fsencode(item) for item in argv]\n    encoded.extend(os.fsencode(f"{key}={value}") for key, value in env.items())\n    if any(len(item) >= 32 * page for item in encoded):\n        return False\n    return sum(len(item) + 1 + pointer for item in encoded) + len(encoded[0]) + 1 <= limit\n\n\n# Same delivery as the lane launchers. The lane module imports this supervisor,\n# so the programs are copied here and that module stays byte-identical.\n# A short process assigns the argv pytest would see after ``python -m pytest``.\n# The interpreter consumes ``-m`` and ``pytest``; copying that execve vector\n# into sys.argv makes ``-m`` a marker expression and deselects the part.\n_PART_PYTEST_LAUNCHER = """\\\nimport json, runpy, sys\nfrom pathlib import Path\nspec_path, output = Path(sys.argv[1]), Path(sys.argv[2])\nselection = json.loads(spec_path.read_text(encoding="utf-8"))["selection"]\nsys.argv = ["pytest", "-v", "--cov=src", "--cov-report=term-missing",\n            "--cov-report=json:" + str(output / "runtime_coverage_post_approval.json"),\n            "--junitxml=" + str(output / "runtime_junit_post_approval.xml"), *selection]\nrunpy.run_module("pytest", run_name="__main__")\n"""\n\n_PART_COLLECT_LAUNCHER = """\\\nimport json, runpy, sys\nfrom pathlib import Path\nselection = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))["selection"]\nsys.argv = ["pytest", "--collect-only", "-q", "-p", "no:cacheprovider", *selection]\nrunpy.run_module("pytest", run_name="__main__")\n"""\n\n\ndef _write_selection_spec(spec_path: Path, selection: list[str]) -> None:\n    spec_path.parent.mkdir(parents=True, exist_ok=True)\n    spec_path.write_text(json.dumps({"selection": selection}, sort_keys=True) + "\\n", encoding="utf-8")\n\n\ndef collect_part_selection(directory: Path, selection: list[str], spec_path: Path) -> list[str]:\n    """Direct collection, or the same collection from the selection spec when argv does not fit."""\n    env = pytest_environment(directory)\n    direct = [sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider", *selection]\n    if command_vector_fits(direct, env):\n        return collect_nodeids(directory, selection)\n    _write_selection_spec(spec_path, selection)\n    completed = subprocess.run(\n        [sys.executable, "-c", _PART_COLLECT_LAUNCHER, str(spec_path)],\n        cwd=directory, env=env, capture_output=True, text=True, timeout=600, check=False)\n    nodeids = [line for line in completed.stdout.splitlines() if "::" in line and not line.startswith(" ")]\n    if completed.returncode or not nodeids or len(nodeids) != len(set(nodeids)):\n        raise CampaignError(f"pytest collection failed (exit {completed.returncode}): {completed.stdout[-2000:]}{completed.stderr[-2000:]}")\n    return nodeids\n\n\ndef part_pytest_command(output: Path, selection: list[str], *, env: Mapping[str, str], spec_path: Path) -> list[str]:\n    """The direct pytest command, or a short launcher when that command does not fit."""\n    direct = [sys.executable, "-m", "pytest", "-v", "--cov=src", "--cov-report=term-missing",\n              f"--cov-report=json:{output / \'runtime_coverage_post_approval.json\'}",\n              f"--junitxml={output / \'runtime_junit_post_approval.xml\'}", *selection]\n    if command_vector_fits(direct, env):\n        return direct\n    _write_selection_spec(spec_path, selection)\n    return [sys.executable, "-c", _PART_PYTEST_LAUNCHER, str(spec_path), str(output)]\n\n\ndef partition_units(nodeids: list[str]) -> list[list[str]]:\n',
+     'raise CampaignError(f"pytest collection failed (exit {result.returncode}): {result.stdout[-2000:]}{result.stderr[-2000:]}")\n    return nodeids\n\n\ndef partition_units(nodeids: list[str]) -> list[list[str]]:\n'),
+    ('            selection = parts[args.shard_index - 1]\n            if collect_part_selection(suite_repository / "ocor-runtime", selection, output / "part-selection.json") != selection:\n                raise CampaignError("part selection does not collect exactly its node IDs")\n            (output / "partition.json").write_text(json.dumps({\n                "collected_count": len(collected), "collected_sha256": collection_digest(collected),\n                "partition_sha256": partition_digest(parts), "selected": selection,\n                "selected_weight_seconds": sum(node_weight(node) for node in selection),\n                "shard_count": args.shard_count, "shard_index": args.shard_index}, indent=2, sort_keys=True) + "\\n")\n            required_modules = []\n            command = part_pytest_command(output, selection, env=pytest_environment(suite_repository / "ocor-runtime"), spec_path=output / "part-selection.json")\n        else:\n            command.extend(selection)\n        initial = inspect_stack()\n',
+     '            selection = parts[args.shard_index - 1]\n            if collect_nodeids(suite_repository / "ocor-runtime", selection) != selection:\n                raise CampaignError("part selection does not collect exactly its node IDs")\n            (output / "partition.json").write_text(json.dumps({\n                "collected_count": len(collected), "collected_sha256": collection_digest(collected),\n                "partition_sha256": partition_digest(parts), "selected": selection,\n                "selected_weight_seconds": sum(node_weight(node) for node in selection),\n                "shard_count": args.shard_count, "shard_index": args.shard_index}, indent=2, sort_keys=True) + "\\n")\n            required_modules = []\n        command.extend(selection)\n        initial = inspect_stack()\n'),
+)
+
+
+def normalize_rem0063_ci_argv_launcher(text):
+    """REM-0063-CI-ARGV-LAUNCHER (2026-11-20) option 1: only the counted launcher
+    fragments, each present once, return to the bytes of 82b71d0."""
+    for added, baseline in REM0063_ARGV_FRAGMENTS:
+        assert text.count(added) == 1, 'Unexpected REM-0063 source: ' + added[:90]
+        text = text.replace(added, baseline, 1)
+    return text
+
+
+class Rem0063CiArgvLauncherGuardAdmission(unittest.TestCase):
+    """REM-0063-CI-ARGV-LAUNCHER (2026-11-20) option 1: the exact counted launcher delta
+    normalises to the 82b71d0 literal. A comment, a moved fragment, a limit, timeout,
+    partition or gate change, and any workflow still fail current_baseline_proof."""
+
+    CAMPAIGN = CAMPAIGN_PATH
+
+    def _working_campaign(self):
+        return (Path(__file__).resolve().parents[2] / self.CAMPAIGN).read_text(encoding='utf-8')
+
+    def test_the_exact_delta_normalises_to_the_baseline_literal(self):
+        campaign = self._working_campaign()
+        self.assertEqual(GUARD_BASELINE, '82b71d0db410bcdb8124e8ec8a8235631ecfa1fa')
+        self.assertEqual(CURRENT_PROOF, 'bytes-82b71d0')
+        for added, baseline in REM0063_ARGV_FRAGMENTS:
+            self.assertEqual(campaign.count(added), 1)
+            self.assertNotEqual(added, baseline)
+        normalised = normalize_rem0063_ci_argv_launcher(campaign)
+        self.assertEqual(normalised, baseline_text(self.CAMPAIGN))
+        self.assertEqual(current_guard_failures({}), set())
+        self.assertEqual(Rem0038GuardAdmission.failing_proofs(self, {}), set())
+
+    def test_every_other_difference_still_fails(self):
+        campaign = self._working_campaign()
+        function_block = REM0063_ARGV_FRAGMENTS[2][0]
+        self.assertEqual(campaign.count('import struct\n'), 1)
+        self.assertEqual(campaign.count(function_block), 1)
+        closure = baseline_text('.github/workflows/ocor-validation-closure.yml')
+        cases = [
+            ('comment appended', {self.CAMPAIGN: campaign + '# note\n'}),
+            ('import struct moved to the end of the module',
+             {self.CAMPAIGN: campaign.replace('import struct\n', '', 1) + 'import struct\n'}),
+            ('launcher block moved to the end of the module',
+             {self.CAMPAIGN: campaign.replace(function_block, '', 1) + function_block}),
+            ('full suite limit',
+             {self.CAMPAIGN: campaign.replace('FULL_SUITE_LIMIT_SECONDS = 5400\n', 'FULL_SUITE_LIMIT_SECONDS = 5401\n', 1)}),
+            ('part limit',
+             {self.CAMPAIGN: campaign.replace('PART_LIMIT_SECONDS = 2700\n', 'PART_LIMIT_SECONDS = 2701\n', 1)}),
+            ('observer timeout margin',
+             {self.CAMPAIGN: campaign.replace('default=FULL_SUITE_LIMIT_SECONDS + 60', 'default=FULL_SUITE_LIMIT_SECONDS + 61', 1)}),
+            ('partition minimum',
+             {self.CAMPAIGN: campaign.replace('if count < 2:\n', 'if count < 3:\n', 1)}),
+            ('part selection gate',
+             {self.CAMPAIGN: campaign.replace(
+                 'part selection does not collect exactly its node IDs',
+                 'part selection does not match', 1)}),
+            ('workflow added', {'.github/workflows/ocor-extra.yml': 'name: extra\n'}),
+            ('workflow timeout',
+             {'.github/workflows/ocor-validation-closure.yml': closure.replace('timeout-minutes: 75', 'timeout-minutes: 76', 1)}),
+        ]
+        for label, overrides in cases:
+            with self.subTest(change=label):
+                path, changed = next(iter(overrides.items()))
+                if path == self.CAMPAIGN:
+                    original = campaign
+                elif (Path(__file__).resolve().parents[2] / path).is_file():
+                    original = baseline_text(path)
+                else:
+                    original = None
+                self.assertNotEqual(changed, original)
+                self.assertEqual(current_guard_failures(overrides), {CURRENT_PROOF})
+
+
+
+REM0066_STATE_ONLY_STEPS = r"""      - name: Set up Python for the state-only path
+        if: success() && needs.classify-ci-route.outputs.route == 'state_only'
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12.11"
+
+      - name: Install uv for the state-only path
+        if: success() && needs.classify-ci-route.outputs.route == 'state_only'
+        uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
+        with:
+          version: "0.12.5"
+          enable-cache: true
+
+      - name: Install and verify pinned ruff executable for the state-only path
+        if: success() && needs.classify-ci-route.outputs.route == 'state_only'
+        run: |
+          set -euo pipefail
+          uv tool install ruff==0.13.1
+          tool_bin="$(uv tool dir --bin)"
+          echo "$tool_bin" >> "$GITHUB_PATH"
+          "$tool_bin/ruff" --version
+          python - "$tool_bin/ruff" <<'PYTHON'
+          import hashlib
+          import json
+          import sys
+          from pathlib import Path
+          lock = json.loads(Path('infra/toolchain.lock.json').read_text())
+          entry = next(tool for tool in lock['tools'] if tool['id'] == 'ruff')
+          actual = hashlib.sha256(Path(sys.argv[1]).read_bytes()).hexdigest()
+          if actual != entry['integrity']:
+              raise SystemExit('Installed ruff digest differs from the governed lock')
+          print(f"ruff {entry['version']}: SHA-256 matches governed lock")
+          PYTHON
+
+      - name: Synchronize locked runtime environment for the state-only path
+        if: success() && needs.classify-ci-route.outputs.route == 'state_only'
+        working-directory: ocor-runtime
+        run: |
+          set -euo pipefail
+          uv sync --frozen --extra test --extra lint
+          .venv/bin/python --version
+
+      - name: Set up pinned Node oracle for the state-only path
+        if: success() && needs.classify-ci-route.outputs.route == 'state_only'
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "20.20.2"
+
+      - name: Build pinned TypeScript SDK and oracle for the state-only path
+        if: success() && needs.classify-ci-route.outputs.route == 'state_only'
+        working-directory: ocor-runtime/sdk/typescript
+        run: |
+          set -euo pipefail
+          npm ci
+          npm run build
+          echo "$(pwd)/node_modules/.bin" >> "$GITHUB_PATH"
+
+      - name: Run state-only local gates and non-stack tests
+        if: success() && needs.classify-ci-route.outputs.route == 'state_only'
+        env:
+          OCOR_CI_BASE_REF: ${{ github.event.pull_request.base.sha || 'origin/main' }}
+          OCOR_CI_BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          set -euo pipefail
+          ocor-runtime/.venv/bin/python scripts/run_state_only_ci_path.py \
+            --base-ref "$OCOR_CI_BASE_REF" \
+            --branch "$OCOR_CI_BRANCH"
+"""
+REM0066_STATE_ONLY_AT_EOF = "\n" + REM0066_STATE_ONLY_STEPS
+REM0066_CLASSIFY_JOB = r"""  classify-ci-route:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      route: ${{ steps.classify.outputs.route }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - name: Classify pull request CI route
+        id: classify
+        env:
+          OCOR_CI_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          OCOR_CI_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          route=full
+          if env -u GITHUB_OUTPUT bash --noprofile --norc -s <<'CHECK_ROUTE'
+          set -uo pipefail
+          base=${OCOR_CI_BASE_SHA:-}
+          head=${OCOR_CI_HEAD_SHA:-}
+          temp=${RUNNER_TEMP:-}
+          oid='^[0123456789abcdef]{40}$'
+          [[ $base =~ $oid && $head =~ $oid && -d $temp ]] || exit 1
+          source_blob="$base:scripts/classify_pull_request_ci_route.py"
+          classifier="$temp/classify_pull_request_ci_route.py"
+          answer="$temp/ci-route.env"
+          git cat-file -e "$source_blob" || exit 1
+          git --no-pager show "$source_blob" > "$classifier" || exit 1
+          rm -f -- "$answer" || exit 1
+          python3 "$classifier" --base "$base" --head "$head" --github-output "$answer" || exit 1
+          printf 'route=state_only\n' | cmp -s - "$answer" || exit 1
+          CHECK_ROUTE
+          then
+            route=state_only
+          fi
+          printf 'route=%s\n' "$route" >> "$GITHUB_OUTPUT"
+
+"""
+REM0066_PART_PREAMBLE = "    needs: classify-ci-route\n    if: always() && needs.classify-ci-route.outputs.route != 'state_only'\n"
+REM0066_FULL_STEP_IF = "        if: success() && needs.classify-ci-route.outputs.route != 'state_only'\n"
+REM0066_CACHE_IF = "        if: success() && needs.classify-ci-route.outputs.route != 'state_only' && steps.fuseki-cache.outputs.cache-hit != 'true'\n"
+REM0066_CACHE_IF_BASELINE = "        if: success() && steps.fuseki-cache.outputs.cache-hit != 'true'\n"
+REM0066_ALWAYS_IF = "        if: always() && needs.classify-ci-route.outputs.route != 'state_only'\n"
+REM0066_ALWAYS_IF_BASELINE = '        if: always()\n'
+REM0066_SUBSTITUTIONS = {
+    '.github/workflows/ocor-delivery-activation.yml': [
+        (REM0066_STATE_ONLY_AT_EOF, "", 1),
+        (REM0066_CLASSIFY_JOB, "", 1),
+        (REM0066_PART_PREAMBLE, "", 1),
+        (REM0066_CACHE_IF, REM0066_CACHE_IF_BASELINE, 1),
+        (REM0066_ALWAYS_IF, REM0066_ALWAYS_IF_BASELINE, 2),
+        (REM0066_FULL_STEP_IF, "", 20),
+        ("    needs: [classify-ci-route, delivery-activation-part]\n", "    needs: delivery-activation-part\n", 1),
+    ],
+    '.github/workflows/ocor-rccad.yml': [
+        (REM0066_STATE_ONLY_AT_EOF, "", 1),
+        (REM0066_CLASSIFY_JOB, "", 1),
+        (REM0066_PART_PREAMBLE, "", 1),
+        (REM0066_CACHE_IF, REM0066_CACHE_IF_BASELINE, 1),
+        (REM0066_ALWAYS_IF, REM0066_ALWAYS_IF_BASELINE, 2),
+        (REM0066_FULL_STEP_IF, "", 21),
+        ("    needs: [classify-ci-route, rccad-methodology-part]\n", "    needs: rccad-methodology-part\n", 1),
+    ],
+    '.github/workflows/ocor-validation-closure.yml': [
+        (REM0066_STATE_ONLY_STEPS, "", 1),
+        (REM0066_CLASSIFY_JOB, "", 1),
+        (REM0066_PART_PREAMBLE, "", 2),
+        (REM0066_CACHE_IF, REM0066_CACHE_IF_BASELINE, 1),
+        (REM0066_ALWAYS_IF, REM0066_ALWAYS_IF_BASELINE, 3),
+        (REM0066_FULL_STEP_IF, "", 25),
+        (
+            "    needs: [classify-ci-route, validation-closure-part, conditional-infrastructure-0049]\n",
+            "    needs: [validation-closure-part, conditional-infrastructure-0049]\n",
+            1,
+        ),
+        (
+            "    needs: [classify-ci-route, conditional-infrastructure-0049-part]\n"
+            "    if: always() && needs.classify-ci-route.outputs.route != 'state_only'\n",
+            "    needs: conditional-infrastructure-0049-part\n    if: always()\n",
+            1,
+        ),
+    ],
+}
+
+REM0066_WORKFLOWS = (
+    '.github/workflows/ocor-delivery-activation.yml',
+    '.github/workflows/ocor-rccad.yml',
+    '.github/workflows/ocor-validation-closure.yml',
+)
+
+# The base of the route proofs of OCOR-DEV-REM-0066 is the qualifying commit plus one commit
+# that adds the probe branch to the pull_request triggers of the three workflows and the
+# matching line of this guard. The next line is that line: None here, the name of the probe
+# branch on the probe base. No other line of this file changes there.
+REM0066_PROBE_BRANCH = None
+REM0066_PROBE_NAME = re.compile(r'governed/rem0066-ci-probe-[0-9a-z-]+')
+REM0066_PULL_REQUEST_TRIGGER = '  pull_request:\n    branches:\n      - main\n'
+
+
+def rem0066_without_probe_trigger(path, text):
+    """The workflow without the trigger line of the probe branch this guard names.
+
+    With no name the text is returned as it is, so a trigger line of any branch stays a
+    difference of bytes. A name is a probe branch of the unit and nothing else. With a name
+    the line of that branch stands once in the workflow, right after the line of main in the
+    pull_request triggers. It is removed before the place of the admitted delta is checked:
+    the offsets of REM0066_OFFSETS are those of the qualifying commit on the probe base too.
+    """
+    branch = REM0066_PROBE_BRANCH
+    if branch is None:
+        return text
+    if not isinstance(branch, str) or REM0066_PROBE_NAME.fullmatch(branch) is None:
+        raise AssertionError('REM-0066 probe branch is not a probe branch of the unit: ' + repr(branch))
+    line = '      - ' + branch + '\n'
+    if text.count(REM0066_PULL_REQUEST_TRIGGER) != 1 or text.count(line) != 1:
+        raise AssertionError('REM-0066 probe trigger count in ' + path)
+    place = text.index(REM0066_PULL_REQUEST_TRIGGER) + len(REM0066_PULL_REQUEST_TRIGGER)
+    if not text.startswith(line, place):
+        raise AssertionError('REM-0066 probe trigger moved in ' + path)
+    return text[:place] + text[place + len(line):]
+
+
+# The place of every admitted fragment: the character offsets at which it
+# stands in the workflow, one tuple for each substitution, in the order of
+# REM0066_SUBSTITUTIONS. The exact delta is its bytes and its position.
+REM0066_OFFSETS = {
+    '.github/workflows/ocor-delivery-activation.yml': [
+        (17446,),
+        (147,),
+        (1677,),
+        (13745,),
+        (16531, 17055),
+        (8284, 8507, 8758, 8990, 9276, 10219, 10772, 11225, 11539, 11889, 12101, 12355, 12721, 14126, 14456, 14886, 15189, 15579, 15895, 16145),
+        (7887,),
+    ],
+    '.github/workflows/ocor-rccad.yml': [
+        (18052,),
+        (142,),
+        (1670,),
+        (13198,),
+        (17147, 17671),
+        (8178, 8399, 8650, 8882, 9168, 10111, 10678, 10992, 11342, 11554, 11808, 12174, 13599, 14291, 14597, 14820, 15143, 15471, 16229, 16609, 16916),
+        (7822,),
+    ],
+    '.github/workflows/ocor-validation-closure.yml': [
+        (19812,),
+        (212,),
+        (1741, 22832),
+        (13099,),
+        (18108, 18618, 32232),
+        (8338, 8639, 8890, 9122, 9408, 10351, 10893, 11243, 11455, 11709, 12075, 13490, 13896, 14797, 15117, 15494, 16511, 17450, 17715, 30300, 30535, 30771, 31054, 31295, 31711),
+        (7806,),
+        (29734,),
+    ],
+}
+
+
+def fragment_offsets(text, fragment):
+    """Offsets of the occurrences of a fragment, counted as str.count counts them."""
+    found = []
+    start = text.find(fragment)
+    while start >= 0:
+        found.append(start)
+        start = text.find(fragment, start + len(fragment))
+    return tuple(found)
+
+
+REM0063_PART_COUNT_WORKFLOWS = (
+    '.github/workflows/ocor-rccad.yml',
+    '.github/workflows/ocor-delivery-activation.yml',
+    '.github/workflows/ocor-validation-closure.yml',
+)
+REM0063_0049_JOB = '  conditional-infrastructure-0049-part:'
+REM0063_MEASURED_PART_COUNT = 11
+
+
+def _reverse_measured_part_job(text, baseline_count):
+    """Reverse the displayed count, matrix, shard and aggregator in one job pair."""
+    count = REM0063_MEASURED_PART_COUNT
+    for old, new, expected in (
+        (f'matrix.part }}}}/{count}\n', f'matrix.part }}}}/{baseline_count}\n', 1),
+        (f'part: {list(range(1, count + 1))}\n', f'part: {list(range(1, baseline_count + 1))}\n', 1),
+        (f'--shard-count {count} ', f'--shard-count {baseline_count} ', 2),
+    ):
+        if text.count(old) != expected:
+            raise AssertionError(f'REM-0063 measured part marker count differs for {old.strip()}')
+        text = text.replace(old, new)
+    return text
+
+
+def normalize_rem0063_part_count(path, text):
+    """Remove only the four measured deltas before checking the REM-0066 route offsets."""
+    if path not in REM0063_PART_COUNT_WORKFLOWS:
+        return text
+    if path != '.github/workflows/ocor-validation-closure.yml':
+        return _reverse_measured_part_job(text, 4)
+    if text.count(REM0063_0049_JOB) != 1:
+        raise AssertionError('REM-0063 requires the single 0049 part job')
+    prefix, suffix = text.split(REM0063_0049_JOB, 1)
+    return (_reverse_measured_part_job(prefix, 4) + REM0063_0049_JOB
+            + _reverse_measured_part_job(suffix, 5))
+
+
+def normalize_rem0066_workflow(path, text):
+    """REM-0066-GUARD-ADMISSION (2026-11-15), option 1: exact delta of OCOR-DEV-REM-0066.
+
+    Only these three workflows are normalised, and only back to 82b71d0. The
+    substitutions remove the classify-ci-route job, the if conditions that select
+    the state_only route or keep the full route, and the classify-ci-route entry in
+    needs of conditional-infrastructure-0049 together with the same job edge on the
+    part and aggregator jobs that wire it. Each fragment must occur the declared
+    number of times, at its declared offsets. Any other byte still fails the
+    current proof, and so does a fragment that moved. Baselines do not move and
+    no other normalisation is added. The classify job is option 2 of
+    OCOR-DEV-REM-0066-WORKFLOW-PREPARATION (2026-12-08): every offset after the
+    job start is fourteen bytes past the reference at f8147f1ae584c7377d69c3f456d92be7167c9ac4.
+    On the base of the route proofs this guard
+    names the probe branch, and the trigger line of that branch is removed first.
+    """
+    substitutions = REM0066_SUBSTITUTIONS.get(path)
+    if substitutions is None:
+        return text
+    text = normalize_rem0063_part_count(path, text)
+    text = rem0066_without_probe_trigger(path, text)
+    for old, _new, count in substitutions:
+        found = text.count(old)
+        if found != count:
+            raise AssertionError(
+                "REM-0066 substitution count %s != %s in %s" % (found, count, path))
+    # A fragment that moved leaves the count and the normalised bytes as they
+    # were. Its place is part of the admitted delta, so it is checked here.
+    for (old, _new, _count), places in zip(substitutions, REM0066_OFFSETS[path], strict=True):
+        if fragment_offsets(text, old) != places:
+            raise AssertionError("REM-0066 fragment moved in " + path)
+    for old, new, count in substitutions:
+        text = text.replace(old, new, count)
+    if "classify-ci-route" in text or "state_only" in text:
+        raise AssertionError("REM-0066 residue in " + path)
+    return text
+
+
+class Rem0063PartCountGuardAdmission(unittest.TestCase):
+    """The measured counts are admitted at the same four locations, before route proof."""
+
+    def test_exact_delta_normalises_to_the_baseline_literal(self):
+        root = Path(__file__).resolve().parents[2]
+        for path in REM0063_PART_COUNT_WORKFLOWS:
+            current = (root / path).read_text()
+            without_counts = normalize_rem0063_part_count(path, current)
+            self.assertEqual(normalize_rem0066_workflow(path, current), baseline_text(path))
+            self.assertNotEqual(current, without_counts)
+            with self.assertRaisesRegex(AssertionError, 'measured part marker'):
+                normalize_rem0063_part_count(path, baseline_text(path))
+        self.assertEqual(current_guard_failures({}), set())
+
+    def test_every_other_difference_still_fails(self):
+        root = Path(__file__).resolve().parents[2]
+        measured = 'part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]'
+        for path in REM0063_PART_COUNT_WORKFLOWS:
+            current = (root / path).read_text()
+            for index in range(current.count(measured)):
+                start = fragment_offsets(current, measured)[index]
+                for label, replacement in (
+                    ('old five', 'part: [1, 2, 3, 4, 5]'),
+                    ('old seven', 'part: [1, 2, 3, 4, 5, 6, 7]'),
+                    ('missing', 'part: [1, 2, 4, 5, 6, 7, 8, 9, 10, 11]'),
+                    ('duplicate', 'part: [1, 2, 4, 4, 5, 6, 7, 8, 9, 10, 11]'),
+                    ('reordered', 'part: [11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]'),
+                    ('extra', 'part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]'),
+                ):
+                    with self.subTest(path=path, matrix=index, change=label):
+                        mutated = current[:start] + replacement + current[start + len(measured):]
+                        self.assertEqual(current_guard_failures({path: mutated}), {CURRENT_PROOF})
+            for label, old, new in (
+                ('shard marker duplicated', '--shard-count 11 ', '--shard-count 11 # --shard-count 11 '),
+                ('timeout changed', 'timeout-minutes: 75', 'timeout-minutes: 76'),
+                ('aggregate path changed', '--aggregate ', '--aggregate unexpected/'),
+            ):
+                with self.subTest(path=path, change=label):
+                    mutated = current.replace(old, new, 1)
+                    self.assertNotEqual(current, mutated)
+                    self.assertEqual(current_guard_failures({path: mutated}), {CURRENT_PROOF})
+
+
+class Rem0066GuardAdmission(unittest.TestCase):
+    """REM-0066-GUARD-ADMISSION (2026-11-15), option 1: the exact route delta is admitted.
+
+    The three workflow files stay the OCOR-DEV-REM-0066 text. Normalisation returns them
+    to the bytes of 82b71d0. Every other byte, on these files, on every other workflow and
+    on the campaign supervisor, still fails. The baseline revision does not move.
+    """
+
+    def test_the_exact_delta_is_admitted_and_normalised_to_the_baseline_bytes(self):
+        root = Path(__file__).resolve().parents[2]
+        for path, substitutions in REM0066_SUBSTITUTIONS.items():
+            current = (root / path).read_text()
+            for old, _new, count in substitutions:
+                self.assertEqual(current.count(old), count, path)
+            normalised = normalize_rem0066_workflow(path, current)
+            self.assertEqual(normalised, baseline_text(path))
+            self.assertNotIn("classify-ci-route", normalised)
+            self.assertNotIn("state_only", normalised)
+        self.assertEqual(current_guard_failures({}), set())
+        self.assertEqual(GUARD_BASELINE, "82b71d0db410bcdb8124e8ec8a8235631ecfa1fa")
+        for path in baseline_workflows():
+            self.assertNotIn("classify-ci-route", baseline_text(path))
+
+    def test_every_other_byte_difference_still_fails(self):
+        root = Path(__file__).resolve().parents[2]
+        delivery = (root / ".github/workflows/ocor-delivery-activation.yml").read_text()
+        rccad = (root / ".github/workflows/ocor-rccad.yml").read_text()
+        closure = (root / ".github/workflows/ocor-validation-closure.yml").read_text()
+        tooling = ".github/workflows/ocor-tooling-bootstrap.yml"
+        cases = [
+            ("delivery aggregator timer",
+             {".github/workflows/ocor-delivery-activation.yml": delivery.replace("timeout-minutes: 110", "timeout-minutes: 111", 1)}),
+            ("classify job timeout",
+             {".github/workflows/ocor-delivery-activation.yml": delivery.replace("timeout-minutes: 5\n", "timeout-minutes: 6\n", 1)}),
+            ("one full-route if altered",
+             {".github/workflows/ocor-rccad.yml": rccad.replace(REM0066_FULL_STEP_IF, REM0066_FULL_STEP_IF.replace("!=", "=="), 1)}),
+            ("0049 needs gains another job",
+             {".github/workflows/ocor-validation-closure.yml": closure.replace(
+                 "needs: [classify-ci-route, conditional-infrastructure-0049-part]",
+                 "needs: [classify-ci-route, other-job, conditional-infrastructure-0049-part]", 1)}),
+            ("state-only steps duplicated",
+             {".github/workflows/ocor-delivery-activation.yml": delivery.replace(REM0066_STATE_ONLY_STEPS, REM0066_STATE_ONLY_STEPS + REM0066_STATE_ONLY_STEPS, 1)}),
+            ("classify job duplicated",
+             {".github/workflows/ocor-rccad.yml": rccad.replace(REM0066_CLASSIFY_JOB, REM0066_CLASSIFY_JOB + REM0066_CLASSIFY_JOB, 1)}),
+            ("comment on another workflow",
+             {tooling: baseline_text(tooling) + "# note\n"}),
+            ("comment on the campaign supervisor",
+             {CAMPAIGN_PATH: baseline_text(CAMPAIGN_PATH) + "# note\n"}),
+            ("closure shard count",
+             {".github/workflows/ocor-validation-closure.yml": closure.replace("--shard-count 11 ", "--shard-count 4 ", 1)}),
+            ("delivery comment outside the delta",
+             {".github/workflows/ocor-delivery-activation.yml": delivery.replace(
+                 "ruleset 23412233 is unchanged.", "ruleset 23412233 is unchanged. ", 1)}),
+        ]
+        for label, overrides in cases:
+            with self.subTest(change=label):
+                path, text = next(iter(overrides.items()))
+                self.assertNotEqual(text, (root / path).read_text() if (root / path).is_file() else baseline_text(path))
+                self.assertEqual(current_guard_failures(overrides), {CURRENT_PROOF})
+
+
+def _count_only_normalisation(path, text):
+    """The normalisation by counts alone. A moved fragment does not change its result."""
+    text = normalize_rem0063_part_count(path, text)
+    text = rem0066_without_probe_trigger(path, text)
+    for old, _new, count in REM0066_SUBSTITUTIONS[path]:
+        assert text.count(old) == count, path
+    for old, new, count in REM0066_SUBSTITUTIONS[path]:
+        text = text.replace(old, new, count)
+    return text
+
+
+def _line_starts(text, excluded):
+    """Offsets of the line starts that lie in none of the excluded spans."""
+    starts = [0] + [index + 1 for index, character in enumerate(text) if character == '\n']
+    return [start for start in starts if start < len(text) and all(not first <= start < last for first, last in excluded)]
+
+
+def rem0066_relocations(path, text):
+    """Every admitted fragment moved elsewhere, with the bytes of the baseline unchanged.
+
+    An inserted fragment is cut and put back at another line start. A rewritten
+    line is exchanged with a line that still has the baseline text. Each result
+    normalises by counts to the bytes of the baseline: only its place differs.
+    """
+    spans = []
+    for old, _new, _count in REM0066_SUBSTITUTIONS[path]:
+        start = text.find(old)
+        while start >= 0:
+            spans.append((start, start + len(old)))
+            start = text.find(old, start + len(old))
+    moved = []
+    for index, (old, new, _count) in enumerate(REM0066_SUBSTITUTIONS[path]):
+        for number, first in enumerate(fragment_offsets(text, old)):
+            label = 'fragment %d occurrence %d' % (index, number)
+            if new == '':
+                without = text[:first] + text[first + len(old):]
+                shift = len(old)
+                free = [(a - shift if a > first else a, b - shift if b > first else b) for a, b in spans if a != first]
+                candidates = [start for start in _line_starts(without, free) if start != first]
+                targets = [('to the end', candidates[-1])] + ([('to the start', candidates[1])] if number == 0 else [])
+                # The shortest move: one line down, where no other fragment changes place.
+                targets += [('one line down', start) for start in candidates if start > first][:1]
+                for where, target in targets:
+                    moved.append((label + ' ' + where, without[:target] + old + without[target:]))
+                continue
+            # The nearest line that still has the baseline text.
+            others = []
+            other = text.find(new)
+            while other >= 0:
+                if not any(a <= other < b or a < other + len(new) <= b for a, b in spans):
+                    others.append(other)
+                other = text.find(new, other + 1)
+            if not others:
+                continue
+            other = min(others, key=lambda offset: abs(offset - first))
+            low, high = sorted(((first, old, new), (other, new, old)))
+            moved.append((label + ' exchanged', text[:low[0]] + low[2] + text[low[0] + len(low[1]):high[0]] + high[2] + text[high[0] + len(high[1]):]))
+    return moved
+
+
+class Rem0066GuardPosition(unittest.TestCase):
+    """REM-0066-GUARD-ADMISSION (2026-11-15), option 1: every other difference of bytes fails.
+
+    A fragment of the admitted delta that moves inside its workflow changes the
+    bytes of the file. The counts stay the same and the normalised text is still
+    the baseline, so the place of each fragment is part of the proof.
+    """
+
+    def test_every_fragment_stands_at_its_declared_offsets(self):
+        root = Path(__file__).resolve().parents[2]
+        self.assertEqual(sorted(REM0066_OFFSETS), sorted(REM0066_SUBSTITUTIONS))
+        total = 0
+        for path, substitutions in REM0066_SUBSTITUTIONS.items():
+            # The offsets are those of the qualifying commit: without the trigger line of a named probe branch.
+            text = normalize_rem0063_part_count(path, (root / path).read_text())
+            text = rem0066_without_probe_trigger(path, text)
+            self.assertEqual(len(substitutions), len(REM0066_OFFSETS[path]), path)
+            for (old, _new, count), places in zip(substitutions, REM0066_OFFSETS[path], strict=True):
+                self.assertEqual(count, len(places), path)
+                self.assertEqual(places, fragment_offsets(text, old), path)
+                self.assertEqual(sorted(set(places)), list(places), path)
+                total += len(places)
+        self.assertEqual(27 + 28 + 35, total)
+
+    def test_a_moved_fragment_fails_the_guard(self):
+        root = Path(__file__).resolve().parents[2]
+        cases = 0
+        for path in REM0066_WORKFLOWS:
+            text = (root / path).read_text()
+            relocations = rem0066_relocations(path, text)
+            self.assertGreaterEqual(len(relocations), 52, path)
+            for label, moved in relocations:
+                with self.subTest(path=path, change=label):
+                    cases += 1
+                    self.assertNotEqual(moved, text)
+                    self.assertEqual(len(moved), len(text))
+                    # The counts and the normalised bytes do not see the move.
+                    self.assertEqual(baseline_text(path), _count_only_normalisation(path, moved))
+                    self.assertEqual(current_guard_failures({path: moved}), {CURRENT_PROOF})
+        self.assertEqual(REM0066_RELOCATIONS, cases)
+
+    def test_the_classify_job_moved_before_the_aggregator_fails_the_guard(self):
+        root = Path(__file__).resolve().parents[2]
+        for path, job in (
+            ('.github/workflows/ocor-rccad.yml', '  rccad-methodology:\n'),
+            ('.github/workflows/ocor-delivery-activation.yml', '  delivery-activation:\n'),
+            ('.github/workflows/ocor-validation-closure.yml', '  validation-closure:\n'),
+        ):
+            with self.subTest(path=path):
+                text = (root / path).read_text()
+                self.assertEqual(1, text.count(job), path)
+                moved = text.replace(REM0066_CLASSIFY_JOB, '', 1).replace(job, REM0066_CLASSIFY_JOB + job, 1)
+                self.assertNotEqual(moved, text)
+                self.assertEqual(baseline_text(path), _count_only_normalisation(path, moved))
+                self.assertEqual(current_guard_failures({path: moved}), {CURRENT_PROOF})
+        self.assertEqual(current_guard_failures({}), set())
+
+
+REM0066_RELOCATIONS = 172
+
+
+REM0066_PROBE_EXAMPLE = 'governed/rem0066-ci-probe-example'
+REM0066_MAIN_TRIGGER = '  pull_request:\n    branches:\n      - main\n'
+
+
+# The branch this file names when it is loaded, before any test names another one.
+REM0066_NAMED_HERE = globals().get('REM0066_PROBE_BRANCH')
+
+
+def _rem0066_candidate(path):
+    """The workflow of the qualifying commit: the file without the trigger line of the probe branch named here."""
+    root = Path(__file__).resolve().parents[2]
+    text = (root / path).read_text()
+    branch = REM0066_NAMED_HERE
+    if branch is not None:
+        text = text.replace('      - ' + branch + '\n', '', 1)
+    return text
+
+
+def _rem0066_probed(path, branch=REM0066_PROBE_EXAMPLE):
+    """The candidate workflow with the trigger line of a probe branch after the line of main."""
+    text = _rem0066_candidate(path)
+    assert text.count(REM0066_MAIN_TRIGGER) == 1, path
+    return text.replace(REM0066_MAIN_TRIGGER, REM0066_MAIN_TRIGGER + '      - ' + str(branch) + '\n', 1)
+
+
+class Rem0066ProbeBranch(unittest.TestCase):
+    """OCOR-DEV-REM-0066-QUALIFYING-PROTOCOL (2026-12-06), option F1: the base of the route proofs.
+
+    The probe base is the qualifying commit plus one commit that adds the probe branch to the
+    pull_request triggers of the three workflows and the matching line of this guard. That line
+    is REM0066_PROBE_BRANCH. With a name the guard removes the trigger line of that branch before
+    it checks the place of the admitted delta, so no offset and no count of this file changes.
+    Without a name, and for any other line, the workflows still fail the current proof.
+    """
+
+    def _named(self, branch):
+        return patch.object(sys.modules[__name__], 'REM0066_PROBE_BRANCH', branch, create=True)
+
+    def test_one_line_of_this_guard_admits_the_probe_base(self):
+        candidate = {path: _rem0066_candidate(path) for path in REM0066_WORKFLOWS}
+        probed = {path: _rem0066_probed(path) for path in REM0066_WORKFLOWS}
+        for path in REM0066_WORKFLOWS:
+            self.assertEqual(len(candidate[path]) + len('      - ' + REM0066_PROBE_EXAMPLE + '\n'), len(probed[path]))
+        with self._named(None):
+            self.assertEqual(current_guard_failures(candidate), set())
+            self.assertEqual(current_guard_failures(probed), {CURRENT_PROOF})
+            for path in REM0066_WORKFLOWS:
+                with self.subTest(no_name_and_a_trigger_line_in=path):
+                    self.assertEqual(current_guard_failures({**candidate, path: probed[path]}), {CURRENT_PROOF})
+        with self._named(REM0066_PROBE_EXAMPLE):
+            self.assertEqual(current_guard_failures(probed), set())
+            self.assertEqual(current_guard_failures(candidate), {CURRENT_PROOF})
+            for path in REM0066_WORKFLOWS:
+                with self.subTest(name_and_no_trigger_line_in=path):
+                    self.assertEqual(normalize_rem0066_workflow(path, probed[path]), baseline_text(path))
+                    self.assertEqual(current_guard_failures({**probed, path: candidate[path]}), {CURRENT_PROOF})
+        for name in ('governed/rem0066-ci-probe-base', 'governed/rem0066-ci-probe-0b02f285386d', 'governed/rem0066-ci-probe-a-1'):
+            with self.subTest(name=name), self._named(name):
+                self.assertEqual(current_guard_failures({path: _rem0066_probed(path, name) for path in REM0066_WORKFLOWS}), set())
+
+    def test_the_trigger_line_stands_only_after_the_line_of_main(self):
+        line = '      - ' + REM0066_PROBE_EXAMPLE + '\n'
+        cases = 0
+        with self._named(REM0066_PROBE_EXAMPLE):
+            others = {path: _rem0066_probed(path) for path in REM0066_WORKFLOWS}
+            self.assertEqual(current_guard_failures(others), set())
+            for path in REM0066_WORKFLOWS:
+                candidate = _rem0066_candidate(path)
+                good = others[path]
+                places = {
+                    'twice': good.replace(line, line + line, 1),
+                    'before the line of main': candidate.replace('      - main\n', line + '      - main\n', 1),
+                    'at the end of the file': candidate + line,
+                    'at the start of the file': line + candidate,
+                    'after workflow_dispatch': candidate.replace('  workflow_dispatch:\n', '  workflow_dispatch:\n' + line, 1),
+                    'after the line of main and at the end': good + line,
+                    'with another indentation': good.replace(line, '        - ' + REM0066_PROBE_EXAMPLE + '\n', 1),
+                    'of another probe branch': good.replace(line, '      - governed/rem0066-ci-probe-other\n', 1),
+                    'with the line of another branch too': good.replace(line, line + '      - governed/rem0066-ci-probe-other\n', 1),
+                    'in place of the line of main': good.replace('      - main\n' + line, line, 1),
+                    'with a comment on the line': good.replace(line, line[:-1] + ' # probe\n', 1),
+                }
+                for label, text in places.items():
+                    with self.subTest(path=path, line=label):
+                        cases += 1
+                        self.assertNotEqual(text, good)
+                        self.assertEqual(current_guard_failures({**others, path: text}), {CURRENT_PROOF})
+        self.assertEqual(33, cases)
+
+    def test_only_a_probe_branch_of_the_unit_can_be_named(self):
+        refused = ('main', '**', '', 'governed/other', 'governed/rem0066-ci-probe-', 'governed/rem0066-ci-probe-A',
+                   'governed/rem0066-ci-probe-a b', 'governed/rem0066-ci-probe-a\n', 'refs/heads/governed/rem0066-ci-probe-a',
+                   'governed/rem0066-ci-probe-a/b', 'governed/rem0066-ci-probe-\u00e8', ' governed/rem0066-ci-probe-a',
+                   7, True, ('governed/rem0066-ci-probe-a',), b'governed/rem0066-ci-probe-a')
+        for name in refused:
+            written = name.decode() if isinstance(name, bytes) else name
+            probed = {path: _rem0066_probed(path, written) for path in REM0066_WORKFLOWS}
+            with self.subTest(name=repr(name)), self._named(name):
+                self.assertEqual(current_guard_failures(probed), {CURRENT_PROOF})
+
+    def test_a_moved_fragment_still_fails_on_the_probe_base(self):
+        cases = 0
+        with self._named(REM0066_PROBE_EXAMPLE):
+            others = {path: _rem0066_probed(path) for path in REM0066_WORKFLOWS}
+            for path in REM0066_WORKFLOWS:
+                relocations = rem0066_relocations(path, others[path])
+                self.assertGreaterEqual(len(relocations), 52, path)
+                for label, moved in relocations:
+                    with self.subTest(path=path, change=label):
+                        cases += 1
+                        self.assertNotEqual(moved, others[path])
+                        self.assertEqual(len(moved), len(others[path]))
+                        # The counts and the normalised bytes do not see the move, on the probe base either.
+                        self.assertEqual(baseline_text(path), _count_only_normalisation(path, moved))
+                        self.assertEqual(current_guard_failures({**others, path: moved}), {CURRENT_PROOF})
+            self.assertEqual(current_guard_failures(others), set())
+        self.assertEqual(REM0066_RELOCATIONS, cases)
+
+    def test_the_workflows_carry_the_trigger_line_exactly_when_this_guard_names_a_branch(self):
+        root = Path(__file__).resolve().parents[2]
+        branch = REM0066_NAMED_HERE
+        self.assertIs(branch, REM0066_PROBE_BRANCH)
+        for path in REM0066_WORKFLOWS:
+            text = (root / path).read_text()
+            self.assertEqual(0 if branch is None else 1, text.count('rem0066-ci-probe'), path)
+            self.assertEqual(1, text.count(REM0066_MAIN_TRIGGER), path)
+        self.assertEqual(current_guard_failures({}), set())
+
+
+class Rem0068GuardAdmission(unittest.TestCase):
+    """OCOR-DEV-REM-0068-GUARD-ADMISSION (2026-11-27), option 1: the exact tooling drift-step
+    block is admitted in the current proof and normalised to the single baseline line. The
+    head-validation command occurs once. Every other difference still fails."""
+
+    TOOLING = REM0068_TOOLING
+
+    def test_the_exact_delta_is_admitted_and_normalised_to_the_baseline_line(self):
+        root = Path(__file__).resolve().parents[2]
+        tooling = (root / self.TOOLING).read_text()
+        self.assertEqual(tooling.count(REM0068_DRIFT_BLOCK), 1)
+        self.assertEqual(tooling.count(REM0068_HEAD_COMMAND), 1)
+        normalised = normalize_rem0068_workflow(self.TOOLING, tooling)
+        self.assertEqual(normalised.count(REM0068_HEAD_COMMAND), 0)
+        self.assertEqual(normalised.count(REM0068_DRIFT_LINE), 1)
+        self.assertEqual(normalised.encode(), baseline_bytes(self.TOOLING))
+        self.assertEqual(normalize_rem0068_workflow(CAMPAIGN_PATH, baseline_text(CAMPAIGN_PATH)), baseline_text(CAMPAIGN_PATH))
+        self.assertEqual(normalize_rem0068_workflow(OBSERVER_PATH, baseline_text(OBSERVER_PATH)), baseline_text(OBSERVER_PATH))
+        self.assertEqual(current_guard_failures({}), set())
+
+    def test_every_other_difference_of_the_real_workflow_still_fails(self):
+        root = Path(__file__).resolve().parents[2]
+        tooling = (root / self.TOOLING).read_text()
+        command_line = '          ' + REM0068_HEAD_COMMAND + '\n'
+        self.assertEqual(tooling.count(command_line), 1)
+        other = '.github/workflows/ocor-rccad.yml'
+        absent = tooling.replace(command_line, '', 1)
+        duplicated = tooling.replace(command_line, command_line + command_line, 1)
+        rewritten = tooling.replace(REM0068_HEAD_COMMAND, REM0068_HEAD_COMMAND + ' --extra', 1)
+        moved = tooling.replace(command_line, '', 1).replace(
+            '      - name: Validate language policy (DEC-212)\n',
+            '      - name: Validate language policy (DEC-212)\n' + command_line,
+            1,
+        )
+        other_byte = tooling.replace(
+            'Validate evidence input drift against HEAD (R3)',
+            'Validate evidence input drift against HEAD (R4)',
+            1,
+        )
+        for label, overrides in [
+            ('command absent', {self.TOOLING: absent}),
+            ('command duplicated', {self.TOOLING: duplicated}),
+            ('command rewritten', {self.TOOLING: rewritten}),
+            ('command moved', {self.TOOLING: moved}),
+            ('any other byte', {self.TOOLING: other_byte}),
+            ('command in another workflow', {other: baseline_text(other) + command_line}),
+        ]:
+            with self.subTest(change=label):
+                path, text = next(iter(overrides.items()))
+                self.assertNotEqual(text, baseline_text(path))
+                self.assertNotEqual(normalize_rem0068_workflow(path, text).encode(), baseline_bytes(path))
+                self.assertEqual(current_guard_failures(overrides), {CURRENT_PROOF})
+
+    def test_restoring_the_baseline_workflow_fails_the_current_proof(self):
+        restored = baseline_text(self.TOOLING)
+        self.assertEqual(restored.count(REM0068_DRIFT_BLOCK), 0)
+        self.assertEqual(restored.count(REM0068_HEAD_COMMAND), 0)
+        self.assertEqual(current_guard_failures({self.TOOLING: restored}), {CURRENT_PROOF})
 
 if __name__ == '__main__':
     unittest.main()

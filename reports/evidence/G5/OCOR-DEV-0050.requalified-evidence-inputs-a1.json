@@ -1,0 +1,888 @@
+{
+  "campaign": {
+    "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python -u scripts/run_local_lane_campaign.py --execute /home/luca/.ocor-codex/evidence-inputs-a1-repair2/campaign-8b959298 --expected-head 8b959298ba52a8fd06d8c1de6a12e844237e68c3 --tool-bin /home/luca/.ocor-codex/evidence-inputs-a1-repair1/tool-bin --tool-bin /home/luca/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin --tool-bin /home/luca/.ocor-codex/impl-env/rem-0063/bin",
+    "counts": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 5826
+    },
+    "cwd": "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/evidence-inputs-a1",
+    "exit_code": 0,
+    "expected_head": "8b959298ba52a8fd06d8c1de6a12e844237e68c3",
+    "lanes_run": 4,
+    "mode": "FOUR_LANE",
+    "po_decision_required": false,
+    "power_end": {
+      "read_at": "2026-12-02T08:17:52Z",
+      "source": "MAINS",
+      "supplies": {
+        "ADP0": {
+          "online": "1",
+          "type": "Mains"
+        },
+        "BAT0": {
+          "status": "Full",
+          "type": "Battery"
+        },
+        "ucsi-source-psy-USBC000:001": {
+          "online": "0",
+          "status": "Not charging",
+          "type": "USB"
+        },
+        "ucsi-source-psy-USBC000:002": {
+          "online": "0",
+          "status": "Not charging",
+          "type": "USB"
+        }
+      }
+    },
+    "power_start": {
+      "read_at": "2026-12-02T07:47:39Z",
+      "source": "MAINS",
+      "supplies": {
+        "ADP0": {
+          "online": "1",
+          "type": "Mains"
+        },
+        "BAT0": {
+          "status": "Full",
+          "type": "Battery"
+        },
+        "ucsi-source-psy-USBC000:001": {
+          "online": "0",
+          "status": "Not charging",
+          "type": "USB"
+        },
+        "ucsi-source-psy-USBC000:002": {
+          "online": "0",
+          "status": "Not charging",
+          "type": "USB"
+        }
+      }
+    },
+    "result_sha256": "3eca5630f9d0d598a06ee68123ee77a1d97aa5d304c56fb0e6ee751d047b28ba",
+    "status": "PASS",
+    "stdout_matches_result_file": true,
+    "total_duration_seconds": 1812.341,
+    "union": {
+      "collected": 5826,
+      "duplicated": [],
+      "executed": 5826,
+      "lanes": [
+        1,
+        1854,
+        2436,
+        1535
+      ],
+      "missing": [],
+      "unexpected": []
+    },
+    "work_dir": "/home/luca/.ocor-codex/evidence-inputs-a1-repair2/campaign-8b959298",
+    "result_path": "reports/assurance/EVIDENCE-INPUTS-A1/artefacts/3eca5630f9d0d598a06ee68123ee77a1d97aa5d304c56fb0e6ee751d047b28ba.json",
+    "work_dir_retention": "not_retained_proof"
+  },
+  "change_set": {
+    "decision": "EVIDENCE-INPUTS-AND-RETENTION (2026-12-02) option A1",
+    "execution_commit": "c3d0bd1f7deb7d1ba2f7f0f3a30fc8c611ea4562",
+    "id": "EVIDENCE-INPUTS-A1"
+  },
+  "claims": {
+    "E1": 0,
+    "E2": 0,
+    "PoC_GO": "NO-GO",
+    "Production_readiness": "NO-GO",
+    "Verified": 0,
+    "runtime_conformance": "NOT_ESTABLISHED"
+  },
+  "commands": [
+    {
+      "command": "cd /home/luca/.ocor-codex/evidence-inputs-a1-repair1/exec && find . -type d -name __pycache__ -prune -exec rm -rf {} + && env -i HOME=/home/luca USER=luca LOGNAME=luca LANG=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PATH=/home/luca/.ocor-codex/rem0019-escalation-20261020/isolated-git/usr/lib/git-core:/usr/bin:/bin PYTHONPATH=ocor-runtime/src strace -f -y -qq -s 400 -e trace=open,openat,openat2,stat,lstat,newfstatat,statx,getdents,getdents64,execve,execveat -o /home/luca/.ocor-codex/evidence-inputs-a1-repair1/measurement-record.strace /home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python -m pytest -p no:cacheprovider -q -rfEs --tb=line ocor-runtime/tests/tasks/test_ocor_dev_0005.py ocor-runtime/tests/tasks/test_ocor_dev_0050.py ocor-runtime/tests/tasks/test_ocor_dev_0082.py",
+      "cwd": "/home/luca/.ocor-codex/evidence-inputs-a1-repair1/exec",
+      "duration_resolution": "bash SECONDS, 1 second",
+      "duration_seconds": 6,
+      "ended_at": "2026-12-02T04:36:43Z",
+      "exit_code": 0,
+      "failed": 0,
+      "head_sha": "c3d0bd1f7deb7d1ba2f7f0f3a30fc8c611ea4562",
+      "label": "evidence-inputs-a1-repair1",
+      "not_executed": 0,
+      "passed": 214,
+      "pytest_reported_seconds": 5.27,
+      "raw_sha256": "1b856763b1fb6a5f7f73bb4fbbc3b3b547c0bc9d92e952776cbaf2d2588a7145",
+      "skipped": 0,
+      "started_at": "2026-12-02T04:36:37Z",
+      "status": "PASS",
+      "xfailed": 0
+    }
+  ],
+  "commit": "c3d0bd1f7deb7d1ba2f7f0f3a30fc8c611ea4562",
+  "commit_role": "Execution checkout of origin/main. The measured command ran on this commit. The evidence commit stores the records, the trace and the allowlist lines and does not change these inputs.",
+  "created_at": "2026-12-02T02:47:10Z",
+  "environment": {
+    "branch": "governed/evidence-inputs-a1",
+    "clean_shell": true,
+    "cpu_model": "Intel(R) Core(TM) Ultra 9 275HX",
+    "host": "nep-LEGION",
+    "implementer": {
+      "model": "grok-4.7",
+      "process": "Grok Build",
+      "vendor": "xAI"
+    },
+    "interpreter": {
+      "identity": "infra/toolchain.lock.json tools id python",
+      "implementation": "CPython",
+      "version": "3.12.11"
+    },
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+    "python": "3.12.11",
+    "pythonpath": "ocor-runtime/src",
+    "qualification_source_commit": "c3d0bd1f7deb7d1ba2f7f0f3a30fc8c611ea4562",
+    "ram_bytes": 65740464128,
+    "ram_source": "MemTotal from /proc/meminfo on this measurement",
+    "threads": 24
+  },
+  "inputs": {
+    ".github/workflows/ocor-supply-chain.yml": "aab635eafb71a3ad705329b8a44d3eba8c06da5688206bd83bb75d2bef34d30d",
+    "ocor-runtime/.gitignore": "0ce12c446154f21059adfdfbe7c2d41262803d9441beace00075e1c0ca537a83",
+    "ocor-runtime/.python-version": "43fd694bd564dd2215f51a6b23f6a3712834850225e629d7781c81c71076092d",
+    "ocor-runtime/AGENTS.md": "3f411f35ae14abd3d6b8307ec5f3f7c98e974d568edf0512657324a64f16333e",
+    "ocor-runtime/VERIFICATION_EVIDENCE_REPORT.md": "af0f5a17d92735d9175827b4bc001cf386708e31399b198414052b1411b543e1",
+    "ocor-runtime/devcontainer.json": "a19591dae2971edce47376fa0885e5470b99a638a39fb46d48e58fc7aa281cc7",
+    "ocor-runtime/pyproject.toml": "a6aa5e9df56915683a796362e9299dbe59467220565c827e57980b552472d96d",
+    "ocor-runtime/src/ocor_runtime/__init__.py": "0cec28f268f67ffb4eafc35e0c8dd21e895d49052354466bf30f5297994a6c14",
+    "ocor-runtime/src/ocor_runtime/c1_compiler.py": "dc2163c94984581dab80a508cd6381ebc37963a6b8dcc0c67e93388a934f2403",
+    "ocor-runtime/src/ocor_runtime/c2_identity.py": "2d0fd8872fb500702fa3de497d500d6da33dc95e00e042d4a3af059af6f5c300",
+    "ocor-runtime/src/ocor_runtime/c3_store.py": "6e2218a2c14eda638972652df68f2280640bfadd0ce0db7742c1782a01dd9fab",
+    "ocor-runtime/src/ocor_runtime/c4_marking.py": "44d1fbf6f0583e6061096ff9aafea62adf6c092d3e5f0f6c71b45d740ab3ccec",
+    "ocor-runtime/src/ocor_runtime/c5_actions.py": "67dd567fce6cc200ab17c95f81066121307c32b127d6371e3473718e95b712ba",
+    "ocor-runtime/src/ocor_runtime/c6_capabilities.py": "b9be753c93bc02c0a6d1724614a39c4eed59193472517ca4724784ef9c70b58d",
+    "ocor-runtime/src/ocor_runtime/c7_emission.py": "30f41939aff56e514697297b7a21058eca1abb437d5e2dd42317085f7e66c933",
+    "ocor-runtime/src/ocor_runtime/c8_agent.py": "3d70d9f26f763209ac8e3c1e0275cfef4b6ad1181c3f1e0d3d4b56927505b8ce",
+    "ocor-runtime/src/ocor_runtime/canonical.py": "4fa3dac46eb2d6f0ffeaa7e67a6d12aa7c492609a8c89c8cbd0e0893400934ea",
+    "ocor-runtime/src/ocor_runtime/errors.py": "39f34742382b43dd0cc3a2a2656f12311d40c5d33849df311f9c6d77f4291a0a",
+    "ocor-runtime/src/ocor_runtime/kernel/canonical.py": "fd26f64749707f5da8e8b796b7d279ff2e21985d5f6af4d919fa3a42e1dcc7b9",
+    "ocor-runtime/src/ocor_runtime/kernel/governance.py": "295ac484cdd5fccd31996abe885e7d17ed940b50f835cf0484eaa1beed5e3286",
+    "ocor-runtime/src/ocor_runtime/kernel/governed_context.py": "0f89cdf9903205af798fabeb2a44f4331bb8dece2b68235875745093d02ba681",
+    "ocor-runtime/src/ocor_runtime/memory/model.py": "77c25be39816665e0ceaf40162f649bf21cb4de382244ac59941ce89c57d646e",
+    "ocor-runtime/tests/conftest.py": "a955a3a98162ee926633801d65a09edec3b347e34b32e96fa33c33a361a7ea18",
+    "ocor-runtime/tests/tasks/c4_projection_fixture.py": "b365e4d0dde6cff8002d7042abd87d8e5142af5e295dde425ff782472f186eca",
+    "ocor-runtime/tests/tasks/c5_backbone_fixture.py": "5d5561f07bdd01b16631a926c655e4b2da902cea9707230a86be4b86c8b345e3",
+    "ocor-runtime/tests/tasks/c5_kafka_qualification.py": "c7882663cacbd7bf45fd6d37f1960bf912a322415e377d95ffb0f3372250a291",
+    "ocor-runtime/tests/tasks/c6_action_fixture.py": "df815091d3813c592509ca0b36a19e167bfdcf1db941403b38431083b549146b",
+    "ocor-runtime/tests/tasks/c6_safety_fixture.py": "cbf5fb2546d248d79c80765d1884238970fd725b09234afa9e589aa3640b257f",
+    "ocor-runtime/tests/tasks/c8_orchestrator_fixture.py": "49943dca9fa3a59eac13060ddfe8a683250c4899b41a1c09f974d84de640e6b5",
+    "ocor-runtime/tests/tasks/c8_tool_runtime_fixture.py": "f8ade225aa4939d206c760e8476a11a69ff4f1ae8f0605338788729640a88dac",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0001.py": "5c4524a13f5f05af02d6171870f724d0c9afc41ec6e81dddfaabb9ae46a5a298",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0002.py": "10eea5ed8c1b5b9633d2449b4e0727dbb396381b14b5086cd8e0ceb37f2ef2ec",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0003.py": "1309f2962dd9562a058fb28214afd6c39f943dfdb2b7bfd53d053d8737b3278c",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0004.py": "948a268713025bb58cda0e31a33d756925bb20306f0626347f4bae87904aedb2",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0005.py": "b544b1854cf65cf40ab9510beccbe5a195d5cb1cba590d97d0677aab422d1b35",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0006.py": "9252442bf93226502e589590a920733ab29fd5f840a0447cac289c887220d885",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0007.py": "f70008082cb2e50420979c32e3defc5961ef17f887edcb93e9c83e0038d446b8",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0008.py": "d078d94c1f240aa2d57ff9b4cbba69e29e245d5451dc523e686018f44da0f2eb",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0009.py": "362b031b83f1e1b7b9d251a3d8fa661b31fb7c8552247ea4478cee6c86a7799c",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0010.py": "9c544e40703096cefc7618ef15fc5f9af23d23a367f078675726ae62bfadba59",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0011.py": "e06d69bb753f372c005ebf4b737c2c606681c9cd9b0477ef21e3919705265f8e",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0012.py": "371928f422a87123c04247b50baddbd2f81935b251b3b9207632c92395b2fbd0",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0013.py": "5408186579aef9cdff1a074c11f2dcaaebb4c463f762b9cbde21eef804a96f89",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0014.py": "33d3b0d1212b0b3d2af4b877bbe5f2b4dc9f890ceb7ab310c283e7595094b952",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0015.py": "9aae62c4e80368f0f005082941d9f76289d0ff2bfacb4597be3af357d75a7825",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0016.py": "b56b4ecc85b1a98e12852b03f4d78ceb049f0b437e7beb41c6a17985c47bc1bc",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0017.py": "e78171776a116edd8e944dc77ea2a2ce970f52d532983b6becd98cf4969b2ca1",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0018.py": "72e42a83803ed92cbd6a79a378107d9da958aa45a5b3e5accb02991866340a63",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0019.py": "6e6248780207ff1548291faf7344c9023bbedd48f5ded5dcebd16abda5c2919e",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0020.py": "5e1fd457d379dfffe779f0dde5ddcdc5cb114ab6bcf5511fc436c6aa1a2d6d74",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0021.py": "9b3e0da15f98035603b98bb89659f2d9adf07a8144c8b37d546ca38b37a6f58e",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0022.py": "ef64317ae134f2c36d68841f0da917fa67e1d467d01bdf2cdd81a39758e9a715",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0023.py": "f39482ba746db11df8b3dadb5501b456e24c44d929f13e05959b6840408b849b",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0024.py": "1f5224326c2bab9de12151a31314aa825ab19199a4dd28b927de7dcd46046497",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0025.py": "8561409cbe1c3bbe0d5b0e02002da16a8f43c87c430f34aae6f0d4266fa97763",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0026.py": "2f80038ab489c16f15c5f3de51f7f5e1de26a047ea0bc40182bca3223000337d",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0027.py": "e390250f17e38a2b08a4939549d27e2c9d89d6a75920311e2ea0b86a24ffe075",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0028.py": "77873eb1fab0f076bb799af974637196165049896a70c9538e785f4d06b26fc6",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0029.py": "3a0a1e25c6a831d1e07ab5b0a9466578aa023c852da3a81dfed2e3f77dc99467",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0030.py": "9b9a9b7fabb2f4b281e3388a181a9ec7bbf8004a0de1afac164ec297ea826197",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0032.py": "f115fbd41b596aa4c129c1871161c7f55fbd7687c7b6087316a1d0b6360e8cc5",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0033.py": "6b932b034bcaeb6ef2a33739a15c0ea605713446901851efe7472724455a9972",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0034.py": "550bd46f1e72851eb0b2d3341a348eab45b3ab30254124a8984ce76c0749572f",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0035.py": "c5be77f7825ba33ff0874adff80577baa463ca8415efddae84f0788486d9bb85",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0036.py": "b05790982a397af9dc2742a4476fc3402244834a502909e0ddb17b5d194ab326",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0037.py": "0fe889bb8b50c3e11b264a45ca677643f67f81fe5012d0ec2e1ccf66df557f91",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0038.py": "fcc09e1a6c2b3ab9b702b63ff6b079ea1175c6133b7ebdf3e1e18b13bab7fa4b",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0039.py": "2af09cf78b6a3a5800edc2c2aa62a91554232024508ef2b99dea3902684cb944",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0040.py": "cfe6bd3c5f5ccac9ee0fdc3ee68b149e2add5faf8d79d9e16c494c9dca818dd4",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0041.py": "05ebd196e111267df639c0ad7023b89652df728210b3ca3eceab47cef597162c",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0042.py": "12a2060e17e4100310c18ac1e63006c1b07e730c2cc9fd2520e0895ca68ab950",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0043.py": "75fe02bb6c531bcfb6962a9316cbc74cbc1639f1fa7d2d4b16f6b0fb4cc924d6",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0044.py": "be9fe42a984fc88323c861355b3a72a554199e35ffe34c68876b3ccdaae74c1c",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0045.py": "59f77317ba900aa81ca1ea509663e2670de5c6811f5e37f86cf0612cfe045d10",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0046.py": "6a531bdc8d79199cf4e05645364bf3c265d299e49be37562ab677f5cb9b170d9",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0047.py": "769b503f3a70a584228620b5e2aaeae8f09e1d823e01a8e32ae3de696452785a",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0048.py": "855afa2ccef0e37cc1b345b78ff1f179630d0a5a223282a3ab3ce13a3bb1b41e",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0049.py": "5491416d619f7ba92c6a031305941f85cf64a4dbd4a885a35ab9c61c3ae65e35",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0050.py": "8ad78777d62c42b2cfed0e8aa56e6ea333e097b85c27553b07305aceae16e75c",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0051.py": "0c5f04e3e42e37d74d4f4a0230fbf0fe3193d6c1bfb59d576772f5919161deba",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0052.py": "17599b6e88c64c2a2e905cfbcd9d22af20ce843aad3daf7dcbdb8dc280ba7ac2",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0053.py": "de10e331731556d05db8a861af85f813b0a744a1e69a1c5f4661062072fa1ea0",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0054.py": "f026ed438e90d48a6d1a8e1eec15c49b2427d2e4986c81cab8dc64228309f1ba",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0055.py": "55c4b9041132be8d56c84b9cce88689616425c37fb43a8895320c31a5c89c686",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0056.py": "8b18d759e4727402427227b3f03f48f29d396fe93d3d3ff3bcd0a285d260980c",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0057.py": "c13533fb84972014dc498f0e8500abe7975ca2db31e5cce1cb7132d008925904",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0058.py": "73f9f3bbc34368ac2eb0d63c86d87b4b61453ba120b9dc60682352fe7f6ac0a9",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0059.py": "c707905d7753d932bab5fc14ad423f2715a6627673671b43aa1a505160dbf5c2",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0079.py": "8b5c47ad9070f90ba2273bb0f6f0b781a555ce62813f36c67751e6ca8d28adea",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0080.py": "0aab2b2f511e41cc418c60a5cc2e2553d0f138dcdb2687cab74001848cd95c0a",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0081.py": "76d8cf007a457b4093e9e765b5378251a641052760dc5456e2cf5d8917a8e52e",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0082.py": "a5b8197ff435e1b2c5177b76cef4007e46c66ec38cd069bf2dccc5251b4d4462",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0083.py": "77a218caf16f4f087b17cccad8816d2143a46268cb81dbd7bcb70a77c65acd29",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0084.py": "9ba094f381743285bfab25b7d3beda24c699065e50b23c6d7fde0dd76ab24e73",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0007.py": "cad90d4d2ddd6334b6af68fc7b99d76b7d436da428dd56c37240980712603c49",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0010.py": "3431e5462674d35beeb04285172b4ecd8cc6a0fa2c4396f1871e6a45b2c369fd",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0011.py": "71965ae668885a8ab0058d3e0d5e24c77f1f023d4b68c3fd3029cebbdc1329ec",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0012.py": "1fa1796820d097da91f90e0071c09309a19f96f847117998a922e13d6dafe05d",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0014.py": "d87a67f549077658942e503f7b96fde689929ceea44429a1617f191bae4992ad",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0018.py": "aa8e4fa446020d3cc6e1745c9d4d82ab3fd100a6030e004ea10c551361e57736",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0020.py": "cbe2936847d337ef5ee3ac85e272605acd9adc08453778cd342219aba978744f",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0021.py": "a3583fcb44495e28d16ec3a823a91e6f53b2b8c3138b11722da1db93e8ff7ee7",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0022.py": "4d5cbe68cb0a960256e79595caf7b720d619270079ce1e7dec301d237d29c0d4",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0023.py": "74ad7678047fa73c597f91e9f51f79051c17821f612bd0a757cdfd92c330f1f6",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0024.py": "e37b7733862044e58e1e6da3eaaa2088471b3c66b82789ea65f7f16000d2a794",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0025.py": "9b69aeb04474e72359716f17dbf3bc527e64247187712bb074f1f8d8b696346c",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0026.py": "a7121cc6a30fb6d6e2a0352a19213568d25c67f1dc9f9862cf631c84a8826150",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0027.py": "388bd31c89e62a85976042b08c0753e57beb7135ffc8500cdffba06b1577e63c",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0028.py": "b89f41674b1a1c7a3127f05986a0bb8228eebd2593e2bd152aa09797961feec3",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0031.py": "8c7ac526d76afe165ec8edc3b59cc5414fe8ee8ea4c9022313a87c06f5603873",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0036.py": "90441cfcb02c2330e046283706cc3bd9e4b33b8d9e6428a3f55bdfa6d380d924",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0038.py": "61e977fdc15a8b7429e3d6e7d271e3ff859ae7637fe319fa4cf67d99eff63221",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0039.py": "f9c829a5192bbc0ab3e14e73ab0232e17d8ce023de7fe724f36fe45e3b79e360",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0040.py": "45f131ecaaae6d54ac892a5157e12a0c7a4b2650f7b14afd2b94ecc5cbd1d8f0",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0041.py": "8a68b4ea6830b495499c682e6a9e42e3efa47ee06838bdd226c78ca2b718102c",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0041_overlay.py": "57e2de10bce9a132c836da8a8732c731b82e16b53a2324224fcd76f375304868",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0047.py": "305ffc90c9ec090f5ed05bd2d2f7109811ffbf3c095ad2c487d592d0c7d60701",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0048.py": "d3277ef6a177d15ecf391c36df6b34d075678baaedaaa032b247348b5cfa6c6e",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0049.py": "3089bd0fb1ea67934ecf4d7b2a6d109cd8a98039e64471889af4a6d5f2ffee14",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0050.py": "8a30eed24b8bc55b96daea88079aba03f5415b11e055dbf836e7f352a1ee7441",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0051.py": "86400ea4e3eddff413a06dfc41506e6614b3b9215791b38110989ea1f7540f42",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0052.py": "ca5afbdc0b7e7faab12e40213ac92bd745cc06aedf03d35648081665db6bac0a",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0053.py": "0a7fbe784c55a0b5715eb2fd5466056059db72bfbd070e0b1c45c068a976fa3c",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0054.py": "257b5cad6ee97e22aba4df48c4e89b7eeffc1d1bf583af742906fb9ecbdbda04",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0055.py": "1d0c1455433445c86b3e4137a6fd20397f75cc3c94007fe7f0d2fa56dbf63211",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0057.py": "3bd14d916be483f8e91010bbcb42716bfbd4385f5691ed36f375ea130386a4e7",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0057_jobs.py": "ea7ba616831303e71cc9444ac3a5175a157346be9f9aa3f1dd9a29ff431e7d84",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0058.py": "cb949d0c1dc6eee7300b856d906b3f86dd632cfc8e8050db6b3703928c9f885c",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0059.py": "ac0f752fa2546ac7b18b7e64bec88b72473a470bf593b4a0f88e45d1b11e08a7",
+    "ocor-runtime/tests/test_interpreter_pin.py": "f1ad9beff1b75ba0a70bc113f64aa12017d76f6ce3f3c480839f9c2ac2a9d417",
+    "ocor-runtime/uv.lock": "85fa84ee6b9a370e7f8ecf4290837432955d42443760acaaea531e5105fbadfb",
+    "reports/assurance/OCOR-DEV-REM-0034-RCCAD/synthetic-secret-occurrences.json": "b4ee221d3d9da03929e6bea4f8b61cf29de68c2d3c0a62930c11208a8ea58356",
+    "reports/contracts/governed-memory-item.schema.json": "8d0167be6467a8cfb4e41e4c7cc1e8f207b578456238a7da41f7a4da091e47b5",
+    "reports/contracts/ocor-governed-memory.openapi.yaml": "526caa147715aaffc6d4003889db1111e50d6cd17cd9fc61dbfad28f58343d9b",
+    "scripts/ocor_bootstrap_lib.py": "a29870e67cac33d3d574b923293a558dd9490e1598ee87e743c9f34cd0bcda48",
+    "scripts/reset_test_environment.py": "063e66ae0841fec992b62b21315e54da4b8b77ee3418e80646459988909a786c"
+  },
+  "measurement": {
+    "bytecode_observation": "PYTHONDONTWRITEBYTECODE=1 was set. A probe of this interpreter printed sys.dont_write_bytecode True. After the measured command, 16 untracked .pyc files had modification times during the run. Those paths are not in git ls-files and are not inputs.",
+    "command": "cd /home/luca/.ocor-codex/evidence-inputs-a1-repair1/exec && find . -type d -name __pycache__ -prune -exec rm -rf {} + && env -i HOME=/home/luca USER=luca LOGNAME=luca LANG=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 PATH=/home/luca/.ocor-codex/rem0019-escalation-20261020/isolated-git/usr/lib/git-core:/usr/bin:/bin PYTHONPATH=ocor-runtime/src strace -f -y -qq -s 400 -e trace=open,openat,openat2,stat,lstat,newfstatat,statx,getdents,getdents64,execve,execveat -o /home/luca/.ocor-codex/evidence-inputs-a1-repair1/measurement-record.strace /home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python -m pytest -p no:cacheprovider -q -rfEs --tb=line ocor-runtime/tests/tasks/test_ocor_dev_0005.py ocor-runtime/tests/tasks/test_ocor_dev_0050.py ocor-runtime/tests/tasks/test_ocor_dev_0082.py",
+    "event_counts": {
+      "EXEC": 0,
+      "LIST": 9,
+      "OPEN": 26,
+      "STAT": 132
+    },
+    "execution_commit": "c3d0bd1f7deb7d1ba2f7f0f3a30fc8c611ea4562",
+    "exit_code": 0,
+    "git_exec_observations": {
+      "pinned_git_path_occurrences_in_raw_strace": 1,
+      "usr_bin_git_occurrences_in_raw_strace": 0
+    },
+    "reduction": [
+      "Reassemble strace -f unfinished and resumed lines per pid.",
+      "Keep open, openat, openat2, stat, lstat, newfstatat, statx, getdents, getdents64, execve and execveat calls whose integer result is >= 0.",
+      "Resolve the first quoted path, or the directory-descriptor path of getdents, with realpath.",
+      "Keep a path only when it is inside the repository root of the execution commit.",
+      "OPEN, STAT and EXEC lines name a regular file present in git ls-files at that commit.",
+      "LIST lines name the repository root or a directory that contains a tracked file.",
+      "The canonical trace is the unique CLASS<TAB>path lines, sorted, with one trailing newline.",
+      "Inputs are the tracked regular files named by OPEN, STAT or EXEC. LIST names directories and is not an input: the drift gate requires a regular file at HEAD.",
+      "Untracked paths, including bytecode caches, and paths outside the repository are omitted.",
+      "The static check parses the three test modules with ast and follows import and import-from. When a resolved name is a package, the package __init__.py is followed, and its imports are followed. Search directories are ocor-runtime/src, ocor-runtime and the repository root. Only tracked files are queued. Every file in that closure is already in the dynamic set."
+    ],
+    "static_dynamic_comparison": {
+      "dynamic_input_count": 136,
+      "note": "Dynamic inputs are the tracked regular files named by OPEN, STAT or EXEC. The static closure is a subset: static_absent_from_dynamic is empty. Package initializer ocor-runtime/src/ocor_runtime/__init__.py is in both sets.",
+      "package_initializers_followed": [
+        "ocor-runtime/src/ocor_runtime/__init__.py"
+      ],
+      "static_absent_from_dynamic": [],
+      "static_count": 18,
+      "status": "PASS"
+    },
+    "static_import_files": [
+      "ocor-runtime/src/ocor_runtime/__init__.py",
+      "ocor-runtime/src/ocor_runtime/c1_compiler.py",
+      "ocor-runtime/src/ocor_runtime/c2_identity.py",
+      "ocor-runtime/src/ocor_runtime/c3_store.py",
+      "ocor-runtime/src/ocor_runtime/c4_marking.py",
+      "ocor-runtime/src/ocor_runtime/c5_actions.py",
+      "ocor-runtime/src/ocor_runtime/c6_capabilities.py",
+      "ocor-runtime/src/ocor_runtime/c7_emission.py",
+      "ocor-runtime/src/ocor_runtime/c8_agent.py",
+      "ocor-runtime/src/ocor_runtime/canonical.py",
+      "ocor-runtime/src/ocor_runtime/errors.py",
+      "ocor-runtime/src/ocor_runtime/kernel/canonical.py",
+      "ocor-runtime/src/ocor_runtime/kernel/governance.py",
+      "ocor-runtime/src/ocor_runtime/kernel/governed_context.py",
+      "ocor-runtime/src/ocor_runtime/memory/model.py",
+      "ocor-runtime/tests/tasks/test_ocor_dev_0005.py",
+      "ocor-runtime/tests/tasks/test_ocor_dev_0050.py",
+      "ocor-runtime/tests/tasks/test_ocor_dev_0082.py"
+    ],
+    "tools": {
+      "git": {
+        "lock": "infra/toolchain.lock.json tools id git",
+        "path": "/home/luca/.ocor-codex/rem0019-escalation-20261020/isolated-git/usr/lib/git-core/git",
+        "path_resolution": "The published PATH lists this binary's directory before /usr/bin and /bin.",
+        "sha256": "5516c9f362c29376ab9a499a33082f9f611941d8c75930c880e30ad109e39c9a",
+        "version": "2.53.0"
+      },
+      "python": {
+        "lock": "infra/toolchain.lock.json tools id python",
+        "path": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python",
+        "resolved_path": "/home/luca/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/bin/python3.12",
+        "sha256": "ccc93c55c24bb92866cc2f9eff61b124abf5d1ee6c8da0ef9b5eed4d78a21f07",
+        "version": "3.12.11"
+      },
+      "strace": {
+        "lock": "Not listed in infra/toolchain.lock.json. Host observation tool used only to trace the measured command.",
+        "path": "/usr/bin/strace",
+        "sha256": "f47342683309e807bca57d6d89b82f94a9b39aa614e9c28c2b67cefbc35eee58",
+        "version": "6.19"
+      }
+    },
+    "trace_delta": {
+      "added_open_events": 19,
+      "cause": "The repair run removed untracked __pycache__ directories, then executed pytest under strace with the pinned git first on PATH. Python opened the tracked sources. The cycle-0 trace was a warm-cache run: the same paths were STAT without OPEN. The input path set is unchanged. Two earlier cold runs of these tests produced this same canonical trace sha256.",
+      "input_path_set_unchanged": true,
+      "previous_event_counts": {
+        "EXEC": 0,
+        "LIST": 9,
+        "OPEN": 7,
+        "STAT": 132
+      },
+      "previous_trace_sha256": "b7cfc61011d4ac8b776463d3b70e67b1a9d9fb9e396c456b814b746e8bed30aa",
+      "removed_events": 0
+    },
+    "trace_path": "reports/evidence/G5/OCOR-DEV-0050.requalified-evidence-inputs-a1.trace",
+    "trace_sha256": "e53ce72ee76c9731f6058f43b077875e59e280fe4d18afe39c06e1d3f8ad22ce"
+  },
+  "pre_campaign": {
+    "applies_to_head": "7e85f568d6fbeda6ddb9abff7761d443d6197848",
+    "execution_commit": "c3d0bd1f7deb7d1ba2f7f0f3a30fc8c611ea4562",
+    "interpreter": "CPython 3.12.11, infra/toolchain.lock.json tools id python",
+    "not_executed": [
+      {
+        "command": "scripts/bootstrap_ci_environment.py --execute and --teardown --execute",
+        "reason": "Stack mutation is not required for this evidence diff. The measured tests passed without it. The disposable stack was not changed."
+      },
+      {
+        "command": "npm ci && npm run build in ocor-runtime/sdk/typescript",
+        "reason": "node_modules is absent. This diff does not change the TypeScript SDK. The step needs a network install and remains for CI when a pull request exists."
+      },
+      {
+        "command": "the supply-chain workflow job",
+        "reason": "The job is the workflow script. A local scan of the changed files for AWS_ACCESS_KEY, GITHUB_TOKEN and PRIVATE_KEY found no match."
+      },
+      {
+        "command": "scripts/provision_qualification_tools.py --execute and the Fuseki actions cache",
+        "reason": "CI cache and tool download. This diff does not change those inputs."
+      }
+    ],
+    "note": "Static steps of the required workflows that do not execute the runtime suite, run on this worktree before the evidence commit. The measured command is commands[0] and was not repeated. scripts/validate_runtime_evidence.py --task reads the first manifest artifact of that task_id. The new records were checked with a manifest that lists only the new JSON record and its log. The committed manifests keep the historical first artifact and append the new entries. The first plan-validator run exited 1 because the allowlist edit changed the script hash; the validator then wrote the new hash into reports/planning/OCOR_PLAN_RUN_STATE.json and the next run exited 0.",
+    "repair_note": "steps[] are the cycle-0 run at prior_head 7e85f568d6fbeda6ddb9abff7761d443d6197848. They are not re-executed in the measurement commit. Repair cycle 1 records the digest stdout sha256, the role scan and the four-lane campaign in the registration commit. VF-004 of OCOR-DEV-REM-0066 and OCOR-DEV-REM-0069 stays NOT_CORRECTED and is not PASS.",
+    "steps": [
+      {
+        "command": "scripts/validate_runtime_evidence.py --non-skipped on a manifest that lists only the new record, for OCOR-DEV-0005, OCOR-DEV-0050 and OCOR-DEV-0082",
+        "exit_code": 0
+      },
+      {
+        "command": "scripts/validate_runtime_evidence.py --task OCOR-DEV-0005 --non-skipped --manifest reports/evidence/G0/MANIFEST.json",
+        "exit_code": 0
+      },
+      {
+        "command": "scripts/validate_runtime_evidence.py --task OCOR-DEV-0050 --non-skipped --manifest reports/evidence/G5/MANIFEST.json",
+        "exit_code": 0
+      },
+      {
+        "command": "scripts/validate_runtime_evidence.py --task OCOR-DEV-0082 --non-skipped --manifest reports/evidence/G2/MANIFEST.json",
+        "exit_code": 0
+      },
+      {
+        "command": "scripts/validate_runtime_evidence.py --task OCOR-DEV-0004 --non-skipped --manifest reports/evidence/G0/MANIFEST.json",
+        "exit_code": 0
+      },
+      {
+        "command": "ocor-runtime/tools/evidence_manifest.py validate --task OCOR-DEV-0004 --non-skipped --manifest reports/evidence/G0/MANIFEST.json",
+        "exit_code": 0
+      },
+      {
+        "command": "scripts/validate_runtime_evidence.py --non-skipped for every distinct OCOR-DEV-NNNN task_id in reports/evidence/G0/MANIFEST.json",
+        "exit_code": 0
+      },
+      {
+        "command": "scripts/validate_evidence_input_drift.py --root .",
+        "exit_code": 0
+      },
+      {
+        "command": "scripts/validate_current_evidence_head.py --root .",
+        "exit_code": 0
+      },
+      {
+        "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python -B scripts/check_execution_commit_inputs.py --root . --execution-commit c3d0bd1f7deb7d1ba2f7f0f3a30fc8c611ea4562 --record reports/evidence/G0/OCOR-DEV-0005.requalified-evidence-inputs-a1.json --record reports/evidence/G5/OCOR-DEV-0050.requalified-evidence-inputs-a1.json --record reports/evidence/G2/OCOR-DEV-0082.requalified-evidence-inputs-a1.json",
+        "exit_code": 0,
+        "measured_head": "0caeb6ee957566204f92e21be70202e4c37deda5",
+        "note": "stdout_sha256 is the canonical JSON printed while HEAD was the measurement commit 0caeb6ee957566204f92e21be70202e4c37deda5, before the registration commit, because the checker prints HEAD. Embedding this object does not change the checker output. A re-run at a descendant changes only the head field. Findings stay empty while the 408 input digests match execution commit c3d0bd1f7deb7d1ba2f7f0f3a30fc8c611ea4562.",
+        "status": "PASS",
+        "stdout_sha256": "26f51e7e6f25013a82c69f7127443feb81c6d8fbff8eaf45ef8daf18176d5d12"
+      },
+      {
+        "command": "scripts/validate_ocor_development_plan.py --base-ref origin/main --authorized-extension",
+        "exit_code": 0
+      },
+      {
+        "command": "scripts/validate_rccad.py --base-ref origin/main",
+        "exit_code": 0
+      },
+      {
+        "command": "scripts/validate_language_policy.py",
+        "exit_code": 0
+      },
+      {
+        "command": "scripts/validate_ocor_change_scope.py --base origin/main --head HEAD --branch governed/evidence-inputs-a1",
+        "exit_code": 0
+      },
+      {
+        "command": "sha256sum -c inputs/normative/SHA256SUMS",
+        "exit_code": 0
+      },
+      {
+        "command": "sha256sum -c reports/OCOR_ADD_v1.2_SHA256SUMS",
+        "exit_code": 0
+      },
+      {
+        "command": "git diff --exit-code origin/main -- inputs/",
+        "exit_code": 0
+      },
+      {
+        "command": "ruff check .",
+        "exit_code": 0
+      },
+      {
+        "command": "python -m mypy",
+        "exit_code": 0
+      },
+      {
+        "command": "python -m unittest reports.tests.test_validate_language_policy reports.tests.test_rccad_methodology reports.tests.test_autonomous_tooling_policy reports.tests.test_bootstrap_lock_validation",
+        "exit_code": 0
+      },
+      {
+        "command": "python -m pytest -q reports/tests/test_evidence_input_drift.py reports/tests/test_runtime_evidence_validator.py reports/tests/test_backlog_generator_reality_parity.py reports/tests/test_generate_contracts_reference_resolution.py",
+        "exit_code": 0
+      },
+      {
+        "command": "python -m pytest -q reports/tests/test_language_migration_benchmark_harness.py reports/tests/test_qualifying_campaign_guard.py reports/tests/test_fuseki_archive_acquisition.py reports/tests/test_ci_fuseki_archive.py reports/tests/test_local_lane_campaign.py",
+        "exit_code": 0,
+        "result": "558 passed, 1 skipped"
+      },
+      {
+        "command": "lock schema validation of infra/toolchain.lock.json and infra/services.lock.json, and methodology.schema.json",
+        "exit_code": 0
+      },
+      {
+        "command": "scripts/preflight_environment.py --contract-only",
+        "exit_code": 0
+      },
+      {
+        "command": "scripts/bootstrap_development_environment.py --check",
+        "exit_code": 0
+      },
+      {
+        "command": "scripts/verify_external_services.py --manifest-only",
+        "exit_code": 0
+      },
+      {
+        "command": "scripts/reset_test_environment.py",
+        "exit_code": 0,
+        "result": "dry-run, no --execute"
+      },
+      {
+        "command": "docker compose -f deploy/bootstrap/compose.yaml config --quiet",
+        "exit_code": 0
+      },
+      {
+        "command": "scripts/ocor_autonomous_delivery.py --validate",
+        "exit_code": 0
+      },
+      {
+        "command": "scripts/ocor_autonomous_delivery.py --dry-run",
+        "exit_code": 0
+      },
+      {
+        "command": "reports/tests/validate_openapi_governed.py",
+        "exit_code": 0
+      },
+      {
+        "command": "scripts/verify.py --json",
+        "exit_code": 0
+      }
+    ],
+    "cycle_2_preventive_review": {
+      "decision": "PRE-CAMPAIGN-REVIEW (2026-10-26) point 7",
+      "reason": "SKIPPED. No outcome file exists under the prereviews directory for EVIDENCE-INPUTS-A1. Point 7 forbids a retroactive review because the candidate was already produced at 8b959298ba52a8fd06d8c1de6a12e844237e68c3 and independently verified as EVIDENCE-INPUTS-A1-8b959298ba52-1. This repair does not request a second review.",
+      "status": "SKIPPED"
+    },
+    "cycle_2_allowlist_precheck": {
+      "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python scripts/validate_ocor_development_plan.py --base-ref origin/main --authorized-extension",
+      "decision": "EVIDENCE-PATHS-ALLOWLIST-PRECHECK (2026-11-09)",
+      "exit_code": 0,
+      "head": "8b959298ba52a8fd06d8c1de6a12e844237e68c3",
+      "log_sha256": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
+      "note": "Second run, after the validator wrote the new script hash into reports/planning/OCOR_PLAN_RUN_STATE.json. The first run exited 1 on artifact hashes for scripts/validate_ocor_development_plan.py only. Logs, traces and manifests of the three records are unchanged. The proof file is the only new evidence path. Manifest sha256 entries for the three JSON records were updated to the bytes of this registration.",
+      "outcome": "PASS",
+      "paths": [
+        "reports/assurance/EVIDENCE-INPUTS-A1/artefacts/3eca5630f9d0d598a06ee68123ee77a1d97aa5d304c56fb0e6ee751d047b28ba.json",
+        "reports/evidence/G0/OCOR-DEV-0005.requalified-evidence-inputs-a1.json",
+        "reports/evidence/G5/OCOR-DEV-0050.requalified-evidence-inputs-a1.json",
+        "reports/evidence/G2/OCOR-DEV-0082.requalified-evidence-inputs-a1.json",
+        "reports/evidence/G0/MANIFEST.json",
+        "reports/evidence/G5/MANIFEST.json",
+        "reports/evidence/G2/MANIFEST.json"
+      ]
+    }
+  },
+  "previous_record": {
+    "record_id": "OCOR-DEV-0050-requalified-rem0068-repair1-043e7039e891",
+    "record_path": "reports/evidence/G5/OCOR-DEV-0050.requalified-rem0068-repair1.json",
+    "record_sha256": "1e310a2fa46b22ad366997c9f13f7e63aa31073c000e9dbecd2e69e66f5592a5",
+    "status": "SEALED"
+  },
+  "qualifies_requirements": false,
+  "raw_output_format": "The section evidence-inputs-a1-repair1 begins with a header line, then the pytest stdout, then EXIT:0 and DURATION. command.raw_sha256 is the sha256 of the pytest stdout alone. raw_output_sha256 is the sha256 of the whole log file.",
+  "raw_output_path": "reports/evidence/G5/OCOR-DEV-0050.requalified-evidence-inputs-a1.log",
+  "raw_output_sha256": "7b3fe838094908771e7121192dad2c3a52485f17e618556b29f78842fa576725",
+  "record_id": "OCOR-DEV-0050-requalified-evidence-inputs-a1-c3d0bd1f7deb",
+  "repair": {
+    "addressed_in_measurement_commit": [
+      "VF-001",
+      "VF-002"
+    ],
+    "addressed_in_registration_commit": [
+      "VF-001",
+      "VF-002",
+      "VF-003",
+      "VF-004"
+    ],
+    "cycle": 2,
+    "pending": [],
+    "prior_head": "8b959298ba52a8fd06d8c1de6a12e844237e68c3",
+    "registered_at": "2026-12-02T08:23:15Z",
+    "verdict_request_id": "EVIDENCE-INPUTS-A1-8b959298ba52-1"
+  },
+  "repaired_at": "2026-12-02T04:40:16Z",
+  "requalification_class": "REM-0046-REGRESSION-REQUALIFICATION-RECORDS (2026-10-30) point 1: declared non-qualifying class; no case bound to a requirement",
+  "requalification_digest_check": {
+    "checked_inputs": 408,
+    "checked_records": 3,
+    "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python -B scripts/check_execution_commit_inputs.py --root . --execution-commit c3d0bd1f7deb7d1ba2f7f0f3a30fc8c611ea4562 --record reports/evidence/G0/OCOR-DEV-0005.requalified-evidence-inputs-a1.json --record reports/evidence/G5/OCOR-DEV-0050.requalified-evidence-inputs-a1.json --record reports/evidence/G2/OCOR-DEV-0082.requalified-evidence-inputs-a1.json",
+    "execution_commit": "c3d0bd1f7deb7d1ba2f7f0f3a30fc8c611ea4562",
+    "exit_code": 0,
+    "findings": 0,
+    "measured_head": "0caeb6ee957566204f92e21be70202e4c37deda5",
+    "note": "Same run as the digest step. The scan of roles does not read this object. VF-004 of OCOR-DEV-REM-0066 and OCOR-DEV-REM-0069 stays NOT_CORRECTED and is not PASS.",
+    "result": "PASS",
+    "stdout_sha256": "26f51e7e6f25013a82c69f7127443feb81c6d8fbff8eaf45ef8daf18176d5d12"
+  },
+  "requalification_kind": "regression",
+  "result": "PASS",
+  "role_coherence": {
+    "command": "/home/luca/projects/ocor-detailed-design/ocor-runtime/.venv/bin/python -B -c 'import json\nfrom pathlib import Path\npaths = [\n    \"reports/evidence/G0/OCOR-DEV-0005.requalified-evidence-inputs-a1.json\",\n    \"reports/evidence/G5/OCOR-DEV-0050.requalified-evidence-inputs-a1.json\",\n    \"reports/evidence/G2/OCOR-DEV-0082.requalified-evidence-inputs-a1.json\",\n]\nrows = []\nfor path in paths:\n    data = json.loads(Path(path).read_text())\n    roles = data[\"roles\"]\n    measurement = data[\"measurement\"]\n    rows.append({\n        \"commit\": data[\"commit\"],\n        \"execution_commit\": data[\"change_set\"][\"execution_commit\"],\n        \"git_sha256\": measurement[\"tools\"][\"git\"][\"sha256\"],\n        \"head_sha\": data[\"commands\"][0][\"head_sha\"],\n        \"path\": path,\n        \"prior_head\": data[\"repair\"][\"prior_head\"],\n        \"python_sha256\": measurement[\"tools\"][\"python\"][\"sha256\"],\n        \"repair_cycle\": data[\"repair\"][\"cycle\"],\n        \"roles\": roles,\n        \"trace_sha256\": measurement[\"trace_sha256\"],\n        \"verdict_request_id\": data[\"repair\"][\"verdict_request_id\"],\n    })\nerrors = []\nfirst = rows[0]\nfact_keys = [key for key in first if key != \"path\"]\ncompared = 0\nfor row in rows:\n    for key in fact_keys:\n        compared += 1\n        if row[key] != first[key]:\n            errors.append(row[\"path\"] + \" \" + key)\n    compared += 1\n    if row[\"head_sha\"] != row[\"commit\"] or row[\"commit\"] != row[\"execution_commit\"]:\n        errors.append(row[\"path\"] + \" alignment\")\npayload = {\n    \"errors\": errors,\n    \"execution_commit\": first[\"execution_commit\"],\n    \"fields_compared\": compared,\n    \"records\": len(rows),\n    \"status\": \"PASS\" if not errors else \"FAIL\",\n}\nprint(json.dumps(payload, indent=2, sort_keys=True))\n'",
+    "corrections": [],
+    "decision": "RECORD-ROLES-COHERENCE-SCAN (2026-11-09)",
+    "errors_corrected": 0,
+    "errors_found": 0,
+    "fields_compared": 33,
+    "note": "The scan reads commit, execution commit, command head, repair cycle, prior head, verdict request, trace sha256, pinned git and python sha256, and roles. It ignores role_coherence and requalification_digest_check, so embedding them does not change the stdout. scanned_head is 0caeb6ee957566204f92e21be70202e4c37deda5. Cycle 2 re-ran the same command at 8b959298ba52a8fd06d8c1de6a12e844237e68c3 after the repair fields changed. The stdout sha256 is unchanged.",
+    "records": 3,
+    "scanned_head": "8b959298ba52a8fd06d8c1de6a12e844237e68c3",
+    "status": "PASS",
+    "stdout_sha256": "f51dd196e236fc0a5aa2724d101d7585206e0d836df9276180bc916097da92c2"
+  },
+  "roles": {
+    "implementers": [
+      "Grok Build (xAI), grok-4.7, candidate 7e85f568",
+      "Grok Build (xAI), grok-4.7, repair cycle 1",
+      "Grok Build (xAI), grok-4.7, repair cycle 2"
+    ],
+    "verifier_excluded_providers": [
+      "xAI"
+    ],
+    "verifier_started_by_implementer": false,
+    "verifier_status": "PENDING_INDEPENDENT_VERIFICATION"
+  },
+  "schema_version": "1.0",
+  "historical_status_before_seal": "CANDIDATE",
+  "independent_verification": {
+    "allowlist_registration": {
+      "admission_on_introducing_head": {
+        "head": "9ba7709fb911a03992c57e88ec0148cf1b352c33",
+        "result": "The allowed predicate admits only reports/assurance/EVIDENCE-INPUTS-A1/artefacts/3eca5630f9d0d598a06ee68123ee77a1d97aa5d304c56fb0e6ee751d047b28ba.json with --authorized-extension and rejects adjacent names, the .bak variant and immutable inputs. Without the flag it rejects the artefact.",
+        "verifier_command": "Test diretto del predicato allowed di scripts/validate_ocor_development_plan.py via AST, su 8b959298 e 9ba7709f"
+      },
+      "artefact_bytes": 9634,
+      "artefact_ceiling_bytes": 2097152,
+      "artefact_path": "reports/assurance/EVIDENCE-INPUTS-A1/artefacts/3eca5630f9d0d598a06ee68123ee77a1d97aa5d304c56fb0e6ee751d047b28ba.json",
+      "logs_and_traces": [
+        "reports/evidence/G0/OCOR-DEV-0005.requalified-evidence-inputs-a1.log",
+        "reports/evidence/G0/OCOR-DEV-0005.requalified-evidence-inputs-a1.trace",
+        "reports/evidence/G5/OCOR-DEV-0050.requalified-evidence-inputs-a1.log",
+        "reports/evidence/G5/OCOR-DEV-0050.requalified-evidence-inputs-a1.trace",
+        "reports/evidence/G2/OCOR-DEV-0082.requalified-evidence-inputs-a1.log",
+        "reports/evidence/G2/OCOR-DEV-0082.requalified-evidence-inputs-a1.trace"
+      ],
+      "measured_precheck_unchanged": true,
+      "precheck_head_as_recorded": "8b959298ba52a8fd06d8c1de6a12e844237e68c3",
+      "recorded_paths_include_artefact_not_yet_allowed_at_that_head": true
+    },
+    "candidate_json_sha256": "8392866fb61725afa583f43f7e491d512825b773f2e756e2e84f2868199dcdf6",
+    "classification": "INDEPENDENT",
+    "classification_ref": "VERIFIER-ASSIGNMENT-PREFLIGHT (2026-11-12): implementer since the previous GO is xAI only (Grok Build grok-4.7). The loop assigned Codex (OpenAI), a different vendor. LOOP-IMPLEMENTER-ORDER counts Codex among implementers as a standing rule; this branch contains no OpenAI commit. The verdict records a separate process and context. Not SAME_VENDOR_FALLBACK.",
+    "commands": [
+      {
+        "command": "git rev-parse HEAD origin/main; git merge-base HEAD origin/main; git for-each-ref refs/remotes/origin/governed/evidence-inputs-a1; git status --porcelain",
+        "exit_code": 0,
+        "summary": "Worktree standard in detached HEAD 9ba7709fb911a03992c57e88ec0148cf1b352c33, coincidente con il ref remoto locale del candidato. Origin/main osservato a 565c6d954cf9fa88b6a681b803f0259c3b1afc60, merge-base c3d0bd1f7deb7d1ba2f7f0f3a30fc8c611ea4562. Worktree tracciato pulito."
+      },
+      {
+        "command": "python3 -B scripts/preflight_environment.py --require-ready; verifica SHA-256 dei binari risolti via PATH contro infra/toolchain.lock.json e infra/qualification_tools.lock.json",
+        "exit_code": 0,
+        "summary": "Preflight PASS. Docker pronto e porte libere in avvio. Otto binari host e tre strumenti di qualifica corrispondono ai lock. Il digest dell'immagine Java corrisponde al riferimento nel toolchain lock. /home/luca/.ocor-codex/verify-env/EVIDENCE-INPUTS-A1-9ba7709fb911-2/environment.json SHA-256 fae4b3dd10b8238911f51a5eab2b88dc69333aeba96218c265bf5532dc01d8ee. Intel Core Ultra 9 275HX, 24 CPU logiche, 64199672 KiB di RAM."
+      },
+      {
+        "command": "sha256sum -c inputs/normative/SHA256SUMS",
+        "exit_code": 0,
+        "summary": "Otto digest coincidono. Il diff base-candidato e quello rispetto a origin/main lasciano inputs/ intatto."
+      },
+      {
+        "command": "python3 -B scripts/verify.py --json",
+        "exit_code": 0,
+        "summary": "14 PASS, zero FAIL e zero NOT_EXECUTED. L'invocazione preliminare con ./.venv/bin/python3 non ha trovato quel percorso. Il runtime standard ocor-runtime/.venv/bin/python3 ha eseguito il gate. Il referto prodotto è identico al file tracciato."
+      },
+      {
+        "command": "python3 scripts/validate_ocor_change_scope.py --base origin/main --head HEAD --branch governed/evidence-inputs-a1",
+        "exit_code": 0,
+        "summary": "16 percorsi. Superfici immutabili intatte. L'opzione A1 copre i tre record, log e tracce con i manifest, la disposizione B2 copre un solo file di prova e una sola voce di allowlist con hash di piano rigenerato. La prima verifica con --repo nepryoon/ocor ha trattato il parametro come un percorso locale. La riesecuzione con il worktree ha passato il controllo."
+      },
+      {
+        "command": "git diff --name-status c3d0bd1f7deb7d1ba2f7f0f3a30fc8c611ea4562..HEAD; git diff --exit-code 8b959298ba52a8fd06d8c1de6a12e844237e68c3..HEAD -- 'reports/evidence/**/*.log' 'reports/evidence/**/*.trace' inputs/",
+        "exit_code": 0,
+        "summary": "Nessuna riscrittura di record sigillati, log o tracce del ciclo precedente. I tre manifest conservano le voci precedenti per intero e aggiungono soltanto i record candidati con i loro log. Registro NCP, runtime, test, workflow, lock e OCOR_TRACEABILITY_PLAN.csv sono invariati. Controllo normativo 8.6 applicato. Le riqualifiche sono di sola regressione e non introducono casi G6/G7 associati a requisiti."
+      },
+      {
+        "command": "git show <decision-ref>:<decision-path> | sha256sum",
+        "exit_code": 0,
+        "summary": "Digest coincidenti ai commit ad7b6566521d, 1527b63a90ee, 690ea2e246cf e 4bfb3db7cc8d. La nota C1 sulla perdita dei tre environment.json è nella disposition A1/B2/C1. La sezione di adozione B2 del preambolo ha mtime 2026-12-02T06:54:29Z, precedente alla registrazione sul candidato."
+      },
+      {
+        "command": "Lettura di /home/luca/.ocor-codex/pre_verify_gate.json e verifica di origin/main",
+        "exit_code": 0,
+        "summary": "Pre-gate PASS per lo stesso request_id e HEAD, nessun finding. G15 è condizionato alla presenza del validatore degli invarianti su origin/main, dove è assente. I controlli di merito sono stati replicati indipendentemente."
+      },
+      {
+        "command": "ruff check .",
+        "exit_code": 0,
+        "summary": "All checks passed."
+      },
+      {
+        "command": "python -m mypy",
+        "exit_code": 0,
+        "summary": "154 file sorgente senza segnalazioni."
+      },
+      {
+        "command": "python3 scripts/validate_rccad.py --base-ref origin/main",
+        "exit_code": 0,
+        "summary": "PASS_LOCAL_PRECHECK, 22 artefatti e 10 controlli statici, nessun finding. Dynamic assurance rimane CI_REQUIRED."
+      },
+      {
+        "command": "python3 scripts/validate_language_policy.py",
+        "exit_code": 0,
+        "summary": "PASS sulle aree monitorate."
+      },
+      {
+        "command": "python3 scripts/validate_evidence_input_drift.py --root .",
+        "exit_code": 0,
+        "summary": "75 task, 627 ingressi verificati, zero drift."
+      },
+      {
+        "command": "python3 scripts/validate_current_evidence_head.py --root .",
+        "exit_code": 0,
+        "summary": "PASS del controllo di selezione. Le tre teste correnti sono i record A1. Al commit base i predecessori selezionati coincidono con i tre supersedes dichiarati. Stato probatorio invariato."
+      },
+      {
+        "command": "python3 scripts/check_execution_commit_inputs.py --root . --execution-commit c3d0bd1f7deb7d1ba2f7f0f3a30fc8c611ea4562 --record reports/evidence/G0/OCOR-DEV-0005.requalified-evidence-inputs-a1.json --record reports/evidence/G5/OCOR-DEV-0050.requalified-evidence-inputs-a1.json --record reports/evidence/G2/OCOR-DEV-0082.requalified-evidence-inputs-a1.json",
+        "exit_code": 0,
+        "summary": "408 digest su tre record verificati al commit di esecuzione e confrontati con i byte dell'HEAD. Zero finding."
+      },
+      {
+        "command": "python3 scripts/validate_runtime_evidence.py --task OCOR-DEV-0005 --non-skipped --manifest reports/evidence/G0/MANIFEST.json",
+        "exit_code": 0,
+        "summary": "PASS sul primo record del task nel manifest. Il record A1 aggiunto è stato selezionato e verificato separatamente tramite le funzioni del validatore."
+      },
+      {
+        "command": "python3 scripts/validate_runtime_evidence.py --task OCOR-DEV-0050 --non-skipped --manifest reports/evidence/G5/MANIFEST.json",
+        "exit_code": 0,
+        "summary": "PASS sul primo record del task nel manifest. Il record A1 aggiunto è stato selezionato e verificato separatamente tramite le funzioni del validatore."
+      },
+      {
+        "command": "python3 scripts/validate_runtime_evidence.py --task OCOR-DEV-0082 --non-skipped --manifest reports/evidence/G2/MANIFEST.json",
+        "exit_code": 0,
+        "summary": "PASS sul primo record del task nel manifest. Il record A1 aggiunto è stato selezionato e verificato separatamente tramite le funzioni del validatore."
+      },
+      {
+        "command": "validate_runtime_evidence.check_task_record(..., non_skipped=True) e check_regression_record sui tre percorsi A1 esatti",
+        "exit_code": 0,
+        "summary": "Tre record A1 PASS. Ricontrollati byte, hash manifest, raw log integrale, stdout del test, tracce, artefatto e predecessori. Tutti requalification_kind=regression e qualifies_requirements=false, nessun caso legato a un requisito e contatori di esecuzione coerenti."
+      },
+      {
+        "command": "python3 scripts/validate_ocor_development_plan.py --base-ref origin/main --authorized-extension",
+        "exit_code": 0,
+        "summary": "Eseguito sull'HEAD con i soli due output ridiretti in /tmp. 37 PASS, due opzionali NOT_EXECUTED (markdownlint e Mermaid). Lo stato rigenerato è identico a quello tracciato. Stdout SHA-256 c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba."
+      },
+      {
+        "command": "Test diretto del predicato allowed di scripts/validate_ocor_development_plan.py via AST, su 8b959298 e 9ba7709f",
+        "exit_code": 0,
+        "summary": "8b959298 rifiuta il percorso dell'artefatto B2 elencato nella ricevuta. 9ba7709f ammette il solo nuovo percorso con --authorized-extension e rifiuta nomi adiacenti, variante .bak e input immutabili. Senza flag rifiuta l'artefatto."
+      },
+      {
+        "command": "sha256sum reports/assurance/EVIDENCE-INPUTS-A1/artefacts/3eca5630f9d0d598a06ee68123ee77a1d97aa5d304c56fb0e6ee751d047b28ba.json; wc -c reports/assurance/EVIDENCE-INPUTS-A1/artefacts/3eca5630f9d0d598a06ee68123ee77a1d97aa5d304c56fb0e6ee751d047b28ba.json; cmp con campaign_result.json citato",
+        "exit_code": 0,
+        "summary": "Copia byte per byte dell'originale. 9634 byte entro il tetto di 2097152. Il nome, il digest e i tre campaign.result_sha256 coincidono. work_dir_retention vale not_retained_proof. Quartetto di corsie e contatori del risultato citato concordano con i tre record."
+      },
+      {
+        "command": "PYTHONPATH=ocor-runtime/src python3 -m pytest -p no:cacheprovider -q -rfEs --tb=line ocor-runtime/tests/tasks/test_ocor_dev_0005.py ocor-runtime/tests/tasks/test_ocor_dev_0050.py ocor-runtime/tests/tasks/test_ocor_dev_0082.py",
+        "exit_code": 0,
+        "summary": "214 PASS in 5.60 s, zero errori e skip sull'HEAD. I temporanei predefiniti e la bytecode cache creati dalla prima esecuzione sono stati rimossi o trasferiti sotto la directory temporanea autorizzata. OCOR-DEV-0005 copre scanner e SBOM con fixture positiva e rifiuti. OCOR-DEV-0050 copre i kind, gli scope e il rifiuto prima della persistenza. OCOR-DEV-0082 esercita il contratto di reset e rami positivi e negativi di regressione."
+      },
+      {
+        "command": "git archive c3d0bd1f7deb7d1ba2f7f0f3a30fc8c611ea4562; strace -f -y -qq -s 400 -e trace=open,openat,openat2,stat,lstat,newfstatat,statx,getdents,getdents64,execve,execveat,access,faccessat,faccessat2,readlink,readlinkat; PYTHONPATH=ocor-runtime/src python3 -m pytest -p no:cacheprovider -q -rfEs --tb=line ocor-runtime/tests/tasks/test_ocor_dev_0005.py ocor-runtime/tests/tasks/test_ocor_dev_0050.py ocor-runtime/tests/tasks/test_ocor_dev_0082.py",
+        "exit_code": 0,
+        "summary": "Snapshot indipendente di byte Git in /tmp, interprete e Git pin verificati, indice/metadati del commit preesistente in sola lettura tramite GIT_DIR e GIT_WORK_TREE. Il primo tentativo senza metadati ha fallito il controllo Git di OCOR-DEV-0082. La misura a cache fredda corretta ha prodotto 214 PASS, 136 file in entrambi i sensi, 18 file nella chiusura AST tutti nella traccia. 9 LIST, 26 OPEN, 132 STAT e zero EXEC su file tracciati. SHA-256 della traccia ridotta e53ce72ee76c9731f6058f43b077875e59e280fe4d18afe39c06e1d3f8ad22ce, identico ai tre record."
+      },
+      {
+        "command": "Ricalcolo indipendente dei campi di role_coherence per i tre record A1",
+        "exit_code": 0,
+        "summary": "33 confronti, zero errori. Stdout SHA-256 f51dd196e236fc0a5aa2724d101d7585206e0d836df9276180bc916097da92c2. SKIPPED per revisione preventiva già oltre la produzione del candidato precedente, motivazione registrata come previsto dal punto 7. Le fonti della prereview sono rimaste escluse."
+      },
+      {
+        "command": "python -m pytest -p no:cacheprovider -q -rfEs reports/tests/test_evidence_input_drift.py reports/tests/test_runtime_evidence_validator.py reports/tests/test_backlog_generator_reality_parity.py reports/tests/test_generate_contracts_reference_resolution.py",
+        "exit_code": 0,
+        "summary": "84 PASS e 53 subtest PASS nel clone a HEAD esatto della corsia 4. La prima esecuzione nel worktree standard aveva 83 PASS e un errore TS2688 per assenza del pacchetto @types/node. La ripetizione ha usato le dipendenze SDK installate dal launcher versionato."
+      },
+      {
+        "command": "python -B reports/tests/test_authoritative_contract_conformance.py",
+        "exit_code": 0,
+        "summary": "80 PASS, 10 rami condizionali coperti con 10 casi positivi e 10 negativi. Output reindirizzato in /tmp."
+      },
+      {
+        "command": "python -B reports/tests/test_schema_conformance.py",
+        "exit_code": 1,
+        "summary": "97 di 98 casi dell'ADD storico v1.1. Il caso CANONICAL_COMMIT R1 senza Human Gate è accettato dallo schema storico come già registrato in reports/tests/conformance_results.json:495. Sorgente e test invariati. vf004_schema_conformance resta NOT_CORRECTED. Output reindirizzato in /tmp."
+      },
+      {
+        "command": "Scanner versionati di .github/workflows/ocor-supply-chain.yml sul candidato",
+        "exit_code": 0,
+        "summary": "Nessun finding statico, di dipendenza o segreto. Risultato e SBOM scritti in /tmp."
+      },
+      {
+        "command": "Richiesta HEAD anonima di Docker Hub a ratelimitpreview/test dopo acquisizione token anonimo",
+        "exit_code": 0,
+        "summary": "2026-12-02T09:24:32.790593Z HTTP 200, ratelimit-remaining 100;w=3600, soglia 95. Attesa zero e nessuna autenticazione Docker Hub."
+      },
+      {
+        "command": "docker image inspect ocor/jena-fuseki:6.2.0 --format '{{.Id}}' (prima, dopo provisioning, dopo campagna)",
+        "exit_code": 0,
+        "summary": "Prima del provisioning sha256:255f148ccc872216a44622bb6e32fccdd3e780c4c0ebdb1066638423af37e4e5. Dopo il provisioning sha256:255f148ccc872216a44622bb6e32fccdd3e780c4c0ebdb1066638423af37e4e5. Dopo la campagna sha256:255f148ccc872216a44622bb6e32fccdd3e780c4c0ebdb1066638423af37e4e5."
+      },
+      {
+        "command": "cd ocor-runtime && PYTHONPATH=$PWD/src python -m pytest --collect-only -q -p no:cacheprovider tests/",
+        "exit_code": 0,
+        "summary": "Raccolta indipendente sul candidato di 5826 nodi in 6.21 s."
+      },
+      {
+        "command": "python -u scripts/run_local_lane_campaign.py --execute /tmp/ocor-verify-EVIDENCE-INPUTS-A1-9ba7709fb911-2/campaign --expected-head 9ba7709fb911a03992c57e88ec0148cf1b352c33 --tool-bin /home/luca/.ocor-codex/verify-env/EVIDENCE-INPUTS-A1-9ba7709fb911-2/bin",
+        "exit_code": 0,
+        "summary": "Campagna 9ba7709fb911-1796203491 PASS a quattro corsie in 1834.868 s, a fronte di 1812.341 s nella campagna citata. 5826 test, zero errori, fallimenti e skip. Alimentazione MAINS all'inizio e MAINS alla fine. SHA-256 risultato f8ba9fea677845b9d5e6c4a52fa21f23d6df64df46f246e539e77273127c93f7. Teardown completo, zero residui con label della campagna. Tutti i 196 casi compensativi di OCOR-DEV-0048 sono passati sullo stack reale."
+      },
+      {
+        "command": "Confronto indipendente della raccolta con i quattro JUnit e verifica dei quattro bootstrap.log",
+        "exit_code": 0,
+        "summary": "Unione riprodotta con 5826 identità esatte, zero duplicati, mancanti o inattesi. I digest di raccolta f382c46eadf64628aeece441309a87d632ef1094c4f8ab8df8cfb8f9adbceb5a e partizione da2d8a2a4f9ec13f127a633a1a51ffbb37f189f4923f0e23115319075eac2225 coincidono con la campagna citata. Ogni corsia ha 11 probe tipizzati READY, heap Fuseki 1073741824 byte e controllo SVID spiffe://ocor.test/ocor/control-plane con uscita 0. Cache MISS in tutte le corsie. La copia governata è la release mirror-apache-jena-fuseki-6.2.0 di nepryoon/ocor, con SHA-512 ba65f5867d2d4741b2ed9e2af5a0d4fbb447909894ab2a0c6bc4dac8997f4fe339c87b13c48d45d054977769f0f8bf763ea346b1f7792d5cdc458041bd43a132 verificato prima dell'uso. SHA-256 dei JUnit {\"lane-1\": \"6c1a9028f46445d53b3b98dc46a5ad6a7df00d7c08a5529f9f875d9e2cdf5d3e\", \"lane-2\": \"bba50b11355e647edb24387901f76661e5bec4ab87a8fcea85487ac8f46debf4\", \"lane-3\": \"c444bd1bb2afb490ca1a539fe1b2b059dde9a92d3e239c777d3b4f747da44893\", \"lane-4\": \"3a3fa92cd172fc26fe0ec319952217a00345e6d38d8df16cd5a52efa4884dd6c\"}; SHA-256 bootstrap lane-1=f9bb251ac071c6ed966eee31a8540c2c36640611c1c0dc4892106bde1b7e0d69 lane-2=e0d82b98091d2f0d61c5d6fc85a6b8cc202cd3918a8d87c05f00cf6c942b1ca2 lane-3=be7eb37005f323a65b44af6de3f46ff27b86aa0e5ddfbc006a355e59b23a1eef lane-4=cedfe8decc0985e36fadc9dd37f81b48d9b0293f6c84b1caec6a31aa34bbdcd0."
+      }
+    ],
+    "findings": [
+      {
+        "blocking": false,
+        "evidence": "Tutti e tre i record attribuiscono a 8b959298ba52 un precheck che include il percorso reports/assurance/EVIDENCE-INPUTS-A1/artefacts/3eca5630f9d0d598a06ee68123ee77a1d97aa5d304c56fb0e6ee751d047b28ba.json. Il predicato allowed di quel commit lo rifiuta. Il percorso e la sua sola voce di allowlist sono introdotti da 9ba7709fb911, dopo la campagna citata. Sull'HEAD corrente il validatore passa e riproduce lo stesso SHA-256 di stdout, perché lo stdout riporta i conteggi e non l'elenco dei percorsi. EVIDENCE-PATHS-ALLOWLIST-PRECHECK richiede HEAD, esito ed elenco coerenti.",
+        "id": "VF-001",
+        "path": "reports/evidence/G0/OCOR-DEV-0005.requalified-evidence-inputs-a1.json:543",
+        "required_fix": "Registrare i percorsi effettivamente controllati prima della campagna e il relativo HEAD. Per l'artefatto creato dopo la campagna, registrare il controllo di ammissione sull'HEAD che introduce il percorso. Includere esplicitamente log e tracce quando si rende conto del finding del ciclo precedente.",
+        "severity": "low"
+      }
+    ],
+    "findings_disposition": "GO_FOR_EVIDENCE_SEAL with one non-blocking low finding, VF-001. The seal does not rewrite pre_campaign.cycle_2_allowlist_precheck, the campaign measurement, logs, traces or inputs. The recorded precheck head stays 8b959298ba52a8fd06d8c1de6a12e844237e68c3 and its path list still names the artefact. The verifier showed that the allowed predicate at that head rejects the artefact path, and that 9ba7709fb911a03992c57e88ec0148cf1b352c33 admits only that new path with --authorized-extension and rejects adjacent names, the .bak variant and immutable inputs. Stdout sha256 of the plan validator remains c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba because the stdout reports counts, not paths. Logs and traces are listed in allowlist_registration and were not in the recorded precheck path list. The qualifying admission is the verifier command on 9ba7709f.",
+    "head_sha": "9ba7709fb911a03992c57e88ec0148cf1b352c33",
+    "implementers": [
+      "Grok Build grok-4.7 (xAI), candidate 7e85f568, repair cycle 1 through 8b959298, repair cycle 2 through 9ba7709f, and this seal"
+    ],
+    "not_executed": [
+      "G15: validatore degli invarianti assente da origin/main (pre_verify_gate.json not_executed, 2026-12-02T09:22:50Z). Non considerato superato. Non e un controllo obbligatorio del verifier e non e un difetto del candidato."
+    ],
+    "observations": [
+      "Verdict EVIDENCE-INPUTS-A1-9ba7709fb911-2 is GO_FOR_EVIDENCE_SEAL. Verifier: Codex (OpenAI), non-interactive API session, effort xhigh, model NOT_EXPOSED_BY_RUNTIME. The implementer did not start the verifier.",
+      "Qualified head 9ba7709fb911a03992c57e88ec0148cf1b352c33. Base c3d0bd1f7deb7d1ba2f7f0f3a30fc8c611ea4562. repair_cycle 2. review_type REMEDIATION.",
+      "Verifier campaign 9ba7709fb911-1796203491 PASS, four lanes, 5826 tests, zero errors, failures and skips, 1834.868 s, power MAINS at start and end. The cited implementer campaign 8b959298ba52-1796197659 remains the stored result, 9634 bytes, under the 2097152 ceiling. The seal does not replace that result.",
+      "G15 is NOT_EXECUTED because scripts/validate_alignment_invariants.py is absent from origin/main. It is not a pass.",
+      "vf004_schema_conformance stays NOT_CORRECTED and is not PASS. The historical schema case CANONICAL_COMMIT R1 without a Human Gate remains accepted, as already recorded.",
+      "roles.verifier_status stays PENDING_INDEPENDENT_VERIFICATION. That object is the pre-seal measurement read by the role scan. This independent_verification object is the seal.",
+      "Claims stay E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC NO-GO, Production NO-GO."
+    ],
+    "repair_cycle": 2,
+    "request_id": "EVIDENCE-INPUTS-A1-9ba7709fb911-2",
+    "review_type": "REMEDIATION",
+    "seal_implementer": {
+      "model": "grok-4.7",
+      "process": "Grok Build",
+      "role": "Loop implementer of the integration iteration. The implementer did not start the verifier.",
+      "vendor": "xAI"
+    },
+    "status": "GO_FOR_EVIDENCE_SEAL",
+    "verdict_created_at": "2026-12-02T09:56:04Z",
+    "verdict_file_sha256": "a4e8588d841e31d9a0295edc6d5ed1b87ee30c961f005d1681d5efc9a966a462",
+    "verdict_head_sha": "9ba7709fb911a03992c57e88ec0148cf1b352c33",
+    "verdict_request_id": "EVIDENCE-INPUTS-A1-9ba7709fb911-2",
+    "verdict_status": "GO_FOR_EVIDENCE_SEAL",
+    "verifier": {
+      "independence_limits": "Verifier Codex (OpenAI), implementatore Grok Build, grok-4.7 (xAI), come attestano richiesta e assegnazione del loop. Processo e contesto distinti. Le decisioni A1/B2/C1 e sul tetto B2 sono adottate per il PO da Claude Fable 5.2 (Anthropic). Il loop dichiara un fornitore distinto anche per l'eventuale revisore preventivo. Esito preventivo indicato come SKIPPED, nessun fornitore del revisore indicato.",
+      "model": "NOT_EXPOSED_BY_RUNTIME",
+      "process": "Codex (OpenAI), sessione API non interattiva in contesto separato, effort xhigh assegnato dal loop. Worktree standard fornito dal loop. Campagna in shell pulita con umask 022, script versionati e PATH standard. PYTHONDONTWRITEBYTECODE era impostata per il launcher padre. Dopo il bootstrap, il launcher esporta solo OCOR_BOOTSTRAP_ENV e OCOR_LIVE_POSTGRES_DSN per i servizi. Nessun wrapper o tool-bin dell'implementatore eseguito. Attese in primo piano e teardown verificato."
+    },
+    "verifier_configuration": {
+      "effort": "xhigh",
+      "independence_limits": "Verifier Codex (OpenAI), implementatore Grok Build, grok-4.7 (xAI), come attestano richiesta e assegnazione del loop. Processo e contesto distinti. Le decisioni A1/B2/C1 e sul tetto B2 sono adottate per il PO da Claude Fable 5.2 (Anthropic). Il loop dichiara un fornitore distinto anche per l'eventuale revisore preventivo. Esito preventivo indicato come SKIPPED, nessun fornitore del revisore indicato.",
+      "model": "NOT_EXPOSED_BY_RUNTIME",
+      "process": "Codex (OpenAI), sessione API non interattiva in contesto separato, effort xhigh assegnato dal loop. Worktree standard fornito dal loop. Campagna in shell pulita con umask 022, script versionati e PATH standard. PYTHONDONTWRITEBYTECODE era impostata per il launcher padre. Dopo il bootstrap, il launcher esporta solo OCOR_BOOTSTRAP_ENV e OCOR_LIVE_POSTGRES_DSN per i servizi. Nessun wrapper o tool-bin dell'implementatore eseguito. Attese in primo piano e teardown verificato.",
+      "vendor": "OpenAI"
+    }
+  },
+  "status": "SEALED",
+  "supersedes": "OCOR-DEV-0050-requalified-rem0068-repair1-043e7039e891",
+  "task_id": "OCOR-DEV-0050"
+}
