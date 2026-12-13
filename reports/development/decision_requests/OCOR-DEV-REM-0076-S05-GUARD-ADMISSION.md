@@ -1,6 +1,6 @@
 # OCOR-DEV-REM-0076-S05-GUARD-ADMISSION
 
-Stato `OPEN_PO_NORMATIVE_DECISION_REQUIRED`. Livello normativo per il punto 9
+Stato `DECIDED_BY_PO`. Livello normativo per il punto 9
 di `NORMATIVE-CONFORMANCE-PLAN (2026-10-30)`. Data 2026-12-13.
 
 Implementatore di questa pubblicazione: Codex CLI, gpt-6.3-astra, OpenAI.
@@ -179,3 +179,21 @@ verifica indipendente, sigillo e CI sull'HEAD esatto. Restano invariati
 i limiti, il ruleset, i permessi, la modalità di S05, le azioni GitHub
 riservate al PO, gli input normativi e ogni sigillo storico. Nessun nuovo
 DEC. E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## Disposition del Product Owner
+
+### OCOR-DEV-REM-0076-S05-GUARD-ADMISSION (2026-12-13) — decisione normativa del PO
+
+Decisione **di livello normativo**, presa dal PO di persona con istruzione esplicita il 2026-12-13.
+- **Richiesta decisa.** `OCOR-DEV-REM-0076-S05-GUARD-ADMISSION`: branch `governed/decision-request-rem0076-s05-guard-admission`, commit `07617401daf7edeaf96bd768667e3d6a111a6d06`, file `reports/development/decision_requests/OCOR-DEV-REM-0076-S05-GUARD-ADMISSION.md`, sha256 `c1d2106fab66c66110482d9c843950a9886dfc559f1cd4ba5f91fcaebf517b0a`. Se il file cambia, il record lo dichiara e questa decisione resta riferita a questo testo.
+- **Perché a mano.** La richiesta è pubblicata solo sul suo branch. Finché le PR di solo stato non passano non entra nel registro di `main`, e il programma delle decisioni e `ocor-decidi` non la vedono. Il PO la decide ora perché l'unità possa proseguire appena l'ordine del lavoro la raggiunge.
+- **Scelta.** Il PO adotta l'**opzione 1** (inversione delle righe con doppia impronta), con le condizioni comuni della richiesta come scritte nel file e con i punti che seguono.
+
+1. **Ordine.** Restano la precedenza della correzione del percorso rapido decisa dal PO il 2026-12-13 e l'ordine di `PERCORSO-G6 (2026-12-10)`. Come dice la richiesta, le modifiche seguono l'adozione del pacchetto di Fable e l'unità degli strumenti di evidenza (punto 4 di `FABLE52-ALIGNMENT-GUARD-ENFORCEMENT (2026-12-10)`).
+2. **Delta.** Solo le sostituzioni della tabella della richiesta, nelle righe e nei cinque workflow elencati, con le impronte di prima e di dopo indicate: valore a destra di `uses:` o `runs-on:`, senza commenti aggiunti e senza altri byte cambiati. Le due occorrenze di `astral-sh/setup-uv` già fissate in `ocor-tooling-bootstrap.yml` restano come sono.
+3. **Prova.** Nel primo modulo di test, una funzione comune ai due moduli verifica per percorso l'impronta proposta, inverte ogni sostituzione nella posizione indicata controllando valore e conteggio, ed esige l'impronta originale prima di restituire i byte alle prove storiche. La stessa verifica vale nelle sostituzioni in memoria. Ogni discrepanza è un rifiuto. Nessun oggetto Git aggiuntivo serve alla trasformazione.
+4. **Piano.** Nel validatore del piano si aggiungono soltanto `.github/workflows/ocor-lld-add-alignment.yml` e i percorsi esatti del dossier, dei depositi e delle riqualifiche dell'unità, enumerati nel contratto prima del RED. Nessun nuovo criterio di ammissione.
+5. **Preimmagini.** Dopo il riallineamento si ricontrollano preimmagini e pin. Se una preimmagine cambia, l'applicazione si ferma e si apre una decision request.
+6. **Riqualifiche.** Solo quelle di sola regressione delle teste che fissano i workflow modificati, con ingressi misurati alla base effettiva, nuovi record e supersession.
+7. **Invariati.** La modalità consultiva di S05, il ruleset, i permessi, le azioni GitHub riservate al PO, le normalizzazioni e le baseline precedenti, la regola sul nono workflow, i mutanti dello scanner, gli input normativi e ogni sigillo storico.
+8. **Registrazione.** Nel primo state sync che passa dopo l'installazione: disposition nel file della richiesta secondo `AGENTS.md`; `po_normative_decisions_registered` con livello `NORMATIVE` e `taken_by` «Product Owner, explicit instruction 2026-12-13»; voce di `blockers` decisa; una riga nell'`ITERATION_LOG.md`. Claim invariati: `E1=0`, `E2=0`, `Verified=0`, runtime `NOT_ESTABLISHED`, PoC e Production `NO-GO`.
