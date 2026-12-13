@@ -1,19 +1,27 @@
 # OCOR-DEV-REM-0065
 
-Derived agentic risk map authorised by FABLE52-POST-POC-PROGRAMME
-(2026-11-11) point 2. Implementer: Grok Build (xAI), grok-4.7.
+The [agentic risk map](../../../docs/security/OCOR_AGENTIC_RISK_MAP.md)
+is an informative annex for OCOR-DEV-0069 under
+FABLE52-POST-POC-PROGRAMME, point 2. All ten categories remain PARTIAL.
+The map provides no evidence of conformance and changes no campaign criteria.
 
-`scripts/generate_agentic_risk_inventory.py` reads the repository registers
-and contracts and writes `docs/security/OCOR_AGENTIC_RISK_MAP.md`,
-`docs/security/agentic_risk_inventory.json` and the decision request
-`reports/development/decision_requests/AGENTIC-RISK-MAP-PARTIAL-GAPS.md`.
-The map is not evidence and is not a conformance claim. It does not change
-the criteria of OCOR-DEV-0062, OCOR-DEV-0064, OCOR-DEV-0068 or
-OCOR-DEV-0069. Claims stay E1=0, E2=0, Verified=0, runtime
-NOT_ESTABLISHED, PoC and Production NO-GO.
+Grok Build (xAI, grok-4.7) wrote the original generator and tests.
+Codex (OpenAI, gpt-6.3-astra per ASTRA-63) resumed the branch in loop
+iteration 21, aligned it to main and updated the generator and tests.
+The original red.log and green.log cover the initial ten tests.
+[The implementation record](OCOR-DEV-REM-0065.json) identifies the
+additional tests and retained outputs.
 
-`red.log` is the failing run recorded before the generator existed.
-`green.log` is the later unittest run of
-`reports.tests.test_agentic_risk_inventory`. The regression suites of
-OCOR-DEV-0005, OCOR-DEV-0050 and OCOR-DEV-0082 are not in this change set:
-they have not been run for this allowlist edit.
+From the repository root, run the following commands in the frozen environment.
+
+```sh
+python scripts/generate_agentic_risk_inventory.py --check
+python -m pytest -q -p no:cacheprovider --tb=short reports/tests/test_agentic_risk_inventory.py
+```
+
+Use `--write` to refresh only the two derived files in docs/security.
+The generator checks the exact digest of the PO disposition before writing.
+The November drift of the planning validator no longer affects the current
+heads of 0005, 0050 or 0082. Historical records remain unchanged.
+
+E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC and Production NO-GO.

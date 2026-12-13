@@ -2124,6 +2124,13 @@ def main() -> int:
         "reports/assurance/OCOR-DEV-REM-0065-RCCAD/README.md",
         "reports/assurance/OCOR-DEV-REM-0065-RCCAD/red.log",
         "reports/assurance/OCOR-DEV-REM-0065-RCCAD/green.log",
+        "reports/assurance/OCOR-DEV-REM-0065-RCCAD/OCOR-DEV-REM-0065.json",
+        "reports/assurance/OCOR-DEV-REM-0065-RCCAD/artefacts/292c2110472ffcd0b68edab3be7c2b5f1eb71b421eb4065d4e098df4f2159b0c.log",
+        "reports/assurance/OCOR-DEV-REM-0065-RCCAD/artefacts/590b2e7a20e3834ce8c6b0e0f5361300fcb79474a0d700487637acc1330c0461.log",
+        "reports/assurance/OCOR-DEV-REM-0065-RCCAD/artefacts/a2462df98c3d4a24c87d4f0293d5ea3cd6d5136e49e209b7e276df41ec25debe.log",
+        "reports/assurance/OCOR-DEV-REM-0065-RCCAD/artefacts/dc28dde50bdfaf46ea9f7a552bb52cd21b9260ef3efd0a07ec523552d18d6a1a.log",
+        "reports/assurance/OCOR-DEV-REM-0065-RCCAD/artefacts/ebc232edfe910db1f9fc5ee0c8b8d1c43bb14d4c88e43010a3a92d438f8e5a65.log",
+        "reports/assurance/OCOR-DEV-REM-0065-RCCAD/artefacts/ee8b7c33179cc589df0bcf9bad639a690863d3d5d6016340954f8ddcc9f8a676.log",
         # OCOR-DEV-REM-0069 (FUSEKI-ARCHIVE-COPY-20261123-CYCLE3-NO-GO option 1):
         # closed set that replaces the 23 entries. This commit adds the README only.
         "reports/assurance/OCOR-DEV-REM-0069-RCCAD/README.md",

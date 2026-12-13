@@ -1,0 +1,949 @@
+{
+  "base_sha": "018c04106c8b0094253072518ef7d9ed6a0d1126",
+  "branch": "governed/ocor-dev-rem-0065-agentic-risk-map",
+  "command": "python -m pytest -q -p no:cacheprovider --tb=short reports/tests/test_agentic_risk_inventory.py",
+  "decisions": [
+    "FABLE52-POST-POC-PROGRAMME (2026-11-11) \u00a72",
+    "AGENTIC-RISK-MAP-PARTIAL-GAPS (2026-11-19) option 1",
+    "CONFINE-G6 (2026-11-20) \u00a76",
+    "CONTINUITA-OPERATIVA (2026-11-13) \u00a71"
+  ],
+  "evidence_fence": {
+    "E1": 0,
+    "E2": 0,
+    "PoC": "NO-GO",
+    "Production": "NO-GO",
+    "Verified": 0,
+    "runtime": "NOT_ESTABLISHED"
+  },
+  "implementation_commit": "6907bfd67d9a214727988ddc1c7223ff5ad645d2",
+  "limitations": [
+    "All ten categories remain PARTIAL. The 0062 campaign has not run.",
+    "The static inventory joins declared binding metadata. It neither validates runtime admissions nor enumerates live tool registrations. No static binding or role capability list is present.",
+    "The decision is preserved at its approved digest. The generator never edits the decision."
+  ],
+  "repair_cycle": 0,
+  "requalification_basis": "The current evidence input drift check on the aligned tree covers 75 tasks and 980 inputs. No current pin changed. The historical validator pins of 0005, 0050 and 0082 no longer govern the selection.",
+  "requalifications": [],
+  "requirements": [
+    "NFR-038",
+    "NFR-048",
+    "NFR-050"
+  ],
+  "roles": {
+    "implementers": [
+      {
+        "agent": "Grok Build",
+        "model": "grok-4.7",
+        "provider": "xAI",
+        "scope": "Original implementation at 583ea002"
+      },
+      {
+        "agent": "Codex",
+        "model": "gpt-6.3-astra",
+        "provider": "OpenAI",
+        "reserve": true,
+        "scope": "Iteration 21, alignment, regeneration and tests. Model label per ASTRA-63. Effort not exposed."
+      }
+    ],
+    "reviewer": null,
+    "verifier": null,
+    "verifier_excluded_providers": [
+      "OpenAI",
+      "xAI"
+    ]
+  },
+  "self_check": {
+    "exclusions": {
+      "reports/tests/test_agentic_risk_inventory.py": "Test fixtures and assertions are the oracle. They add no product input path.",
+      "scripts/validate_ocor_development_plan.py": "Only literal paths in extension_paths changed. No reader or parser changed."
+    },
+    "files": {
+      "docs/security/OCOR_AGENTIC_RISK_MAP.md": {
+        "functions": [],
+        "rows": 0
+      },
+      "docs/security/agentic_risk_inventory.json": {
+        "functions": [],
+        "rows": 0
+      },
+      "reports/assurance/OCOR-DEV-REM-0065-RCCAD/OCOR-DEV-REM-0065.json": {
+        "functions": [],
+        "rows": 0
+      },
+      "reports/assurance/OCOR-DEV-REM-0065-RCCAD/README.md": {
+        "functions": [],
+        "rows": 0
+      },
+      "reports/assurance/OCOR-DEV-REM-0065-RCCAD/artefacts/292c2110472ffcd0b68edab3be7c2b5f1eb71b421eb4065d4e098df4f2159b0c.log": {
+        "functions": [],
+        "rows": 0
+      },
+      "reports/assurance/OCOR-DEV-REM-0065-RCCAD/artefacts/590b2e7a20e3834ce8c6b0e0f5361300fcb79474a0d700487637acc1330c0461.log": {
+        "functions": [],
+        "rows": 0
+      },
+      "reports/assurance/OCOR-DEV-REM-0065-RCCAD/artefacts/a2462df98c3d4a24c87d4f0293d5ea3cd6d5136e49e209b7e276df41ec25debe.log": {
+        "functions": [],
+        "rows": 0
+      },
+      "reports/assurance/OCOR-DEV-REM-0065-RCCAD/artefacts/dc28dde50bdfaf46ea9f7a552bb52cd21b9260ef3efd0a07ec523552d18d6a1a.log": {
+        "functions": [],
+        "rows": 0
+      },
+      "reports/assurance/OCOR-DEV-REM-0065-RCCAD/artefacts/ebc232edfe910db1f9fc5ee0c8b8d1c43bb14d4c88e43010a3a92d438f8e5a65.log": {
+        "functions": [],
+        "rows": 0
+      },
+      "reports/assurance/OCOR-DEV-REM-0065-RCCAD/artefacts/ee8b7c33179cc589df0bcf9bad639a690863d3d5d6016340954f8ddcc9f8a676.log": {
+        "functions": [],
+        "rows": 0
+      },
+      "reports/assurance/OCOR-DEV-REM-0065-RCCAD/green.log": {
+        "functions": [],
+        "rows": 0
+      },
+      "reports/assurance/OCOR-DEV-REM-0065-RCCAD/red.log": {
+        "functions": [],
+        "rows": 0
+      },
+      "reports/development/decision_requests/AGENTIC-RISK-MAP-PARTIAL-GAPS.md": {
+        "functions": [],
+        "rows": 0
+      },
+      "reports/planning/OCOR_PLANNING_VALIDATION_REPORT.md": {
+        "functions": [],
+        "rows": 0
+      },
+      "reports/planning/OCOR_PLAN_RUN_STATE.json": {
+        "functions": [],
+        "rows": 0
+      },
+      "reports/tests/test_agentic_risk_inventory.py": {
+        "functions": [
+          "_load",
+          "setUpClass",
+          "test_rows_follow_the_ten_named_categories",
+          "test_no_row_is_control_present_while_the_review_is_unsealed",
+          "test_every_citation_anchor_is_on_the_cited_line",
+          "test_register_lines_are_the_approved_v1_1_rows",
+          "test_roles_come_from_the_orchestrator_and_have_no_capability_list",
+          "test_a_declared_capability_map_is_read_and_a_schema_is_not_a_tool",
+          "test_contract_directories_do_not_invent_tools",
+          "test_document_is_not_a_conformance_claim",
+          "test_committed_outputs_match_the_generator",
+          "test_one_decision_request_lists_every_open_row_and_blocks_nobody",
+          "setUp",
+          "test_each_table_row_locates_requirements_both_designs_code_and_test",
+          "test_regeneration_preserves_the_decided_request_and_detects_drift",
+          "test_binding_requires_the_exact_contract_version_and_digest",
+          "test_unreadable_inventory_is_not_an_empty_register",
+          "test_strict_json_is_shared_by_the_task_and_tool_readers",
+          "test_malformed_role_maps_cannot_masquerade_as_absent",
+          "test_contract_matching_is_independent_of_declaration_order",
+          "test_tool_binding_cannot_override_or_erase_the_approval",
+          "test_missing_or_duplicate_register_rows_and_missing_anchors",
+          "test_stale_outputs_and_links_cannot_change_the_decision",
+          "test_all_outcomes_and_invalid_task_shapes"
+        ],
+        "rows": 0
+      },
+      "scripts/generate_agentic_risk_inventory.py": {
+        "functions": [
+          "_text",
+          "_json",
+          "_line_of",
+          "_cite",
+          "_string_tuple",
+          "_role_key",
+          "_role_map",
+          "_assignment_name",
+          "_assignment_value",
+          "parse_agent_roles",
+          "tool_record",
+          "_objects",
+          "_identity",
+          "scan_tools",
+          "_completed",
+          "_register_lines",
+          "_controls",
+          "_normative",
+          "_tests",
+          "_outcome",
+          "build",
+          "_cell",
+          "render_markdown",
+          "render_json",
+          "_decision_intact",
+          "render_all",
+          "differences",
+          "write",
+          "main",
+          "unique",
+          "finite"
+        ],
+        "rows": 35
+      },
+      "scripts/validate_ocor_development_plan.py": {
+        "functions": [
+          "load_json",
+          "sha256",
+          "graph_analysis",
+          "markdown_fallback",
+          "main",
+          "__init__",
+          "check",
+          "optional",
+          "allowed"
+        ],
+        "rows": 0
+      }
+    },
+    "first_applied": "Loop iteration 21 on resumption",
+    "inventory_command": "ast.walk(ast.parse(path.read_text())) for each changed Python file, selecting ast.FunctionDef. Review _text, _json, read_bytes, write_text, ast.parse and their call sites.",
+    "rows": [
+      {
+        "checks": {
+          "finite_numbers": "PASS. Only string identities, file bytes or bounded indices are consumed.",
+          "integrity": "PASS. Missing sources and anchors fail. Each required Register row must occur once.",
+          "normative_records": "N/A. The derived map neither admits runtime tools nor issues normative records.",
+          "resources": "PASS. Path operations close file handles. No child process, transaction or backend.",
+          "strict_decoding": "PASS. UTF-8 text via _text or exact bytes for digest and output comparisons.",
+          "types": "PASS. Missing sources and anchors fail. Each required Register row must occur once."
+        },
+        "file": "scripts/generate_agentic_risk_inventory.py",
+        "function": "_text",
+        "generated_cases": 8,
+        "oracle": "Remove and duplicate each of three Register rows, plus missing file and anchor.",
+        "paths": "UTF-8 text",
+        "rereads": true,
+        "tests": [
+          "reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_missing_or_duplicate_register_rows_and_missing_anchors"
+        ]
+      },
+      {
+        "checks": {
+          "finite_numbers": "PASS. Only string identities, file bytes or bounded indices are consumed.",
+          "integrity": "PASS. Missing sources and anchors fail. Each required Register row must occur once.",
+          "normative_records": "N/A. The derived map neither admits runtime tools nor issues normative records.",
+          "resources": "PASS. Path operations close file handles. No child process, transaction or backend.",
+          "strict_decoding": "PASS. UTF-8 text via _text or exact bytes for digest and output comparisons.",
+          "types": "PASS. Missing sources and anchors fail. Each required Register row must occur once."
+        },
+        "file": "scripts/generate_agentic_risk_inventory.py",
+        "function": "_register_lines",
+        "generated_cases": 8,
+        "oracle": "Remove and duplicate each of three Register rows, plus missing file and anchor.",
+        "paths": "Requirement register",
+        "rereads": true,
+        "tests": [
+          "reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_missing_or_duplicate_register_rows_and_missing_anchors"
+        ]
+      },
+      {
+        "checks": {
+          "finite_numbers": "PASS. Only string identities, file bytes or bounded indices are consumed.",
+          "integrity": "PASS. Missing sources and anchors fail. Each required Register row must occur once.",
+          "normative_records": "N/A. The derived map neither admits runtime tools nor issues normative records.",
+          "resources": "PASS. Path operations close file handles. No child process, transaction or backend.",
+          "strict_decoding": "PASS. UTF-8 text via _text or exact bytes for digest and output comparisons.",
+          "types": "PASS. Missing sources and anchors fail. Each required Register row must occur once."
+        },
+        "file": "scripts/generate_agentic_risk_inventory.py",
+        "function": "_line_of",
+        "generated_cases": 8,
+        "oracle": "Remove and duplicate each of three Register rows, plus missing file and anchor.",
+        "paths": "Line lookup",
+        "rereads": true,
+        "tests": [
+          "reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_missing_or_duplicate_register_rows_and_missing_anchors"
+        ]
+      },
+      {
+        "checks": {
+          "finite_numbers": "PASS. Only string identities, file bytes or bounded indices are consumed.",
+          "integrity": "PASS. Missing sources and anchors fail. Each required Register row must occur once.",
+          "normative_records": "N/A. The derived map neither admits runtime tools nor issues normative records.",
+          "resources": "PASS. Path operations close file handles. No child process, transaction or backend.",
+          "strict_decoding": "PASS. UTF-8 text via _text or exact bytes for digest and output comparisons.",
+          "types": "PASS. Missing sources and anchors fail. Each required Register row must occur once."
+        },
+        "file": "scripts/generate_agentic_risk_inventory.py",
+        "function": "_cite",
+        "generated_cases": 8,
+        "oracle": "Remove and duplicate each of three Register rows, plus missing file and anchor.",
+        "paths": "File and anchor",
+        "rereads": true,
+        "tests": [
+          "reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_missing_or_duplicate_register_rows_and_missing_anchors"
+        ]
+      },
+      {
+        "checks": {
+          "finite_numbers": "PASS. _json rejects overflow, NaN and infinities before projection.",
+          "integrity": "PASS. Duplicate keys and nonfinite numbers are rejected. No lossy decoding.",
+          "normative_records": "N/A. The derived map neither admits runtime tools nor issues normative records.",
+          "resources": "PASS. Path operations close file handles. No child process, transaction or backend.",
+          "strict_decoding": "PASS. UTF-8 text via _text or exact bytes for digest and output comparisons.",
+          "types": "PASS. Duplicate keys and nonfinite numbers are rejected. No lossy decoding."
+        },
+        "file": "scripts/generate_agentic_risk_inventory.py",
+        "function": "_json",
+        "generated_cases": 12,
+        "oracle": "Six noncanonical inputs through each of two consumers.",
+        "paths": "JSON reader for tasks and static contracts",
+        "rereads": true,
+        "tests": [
+          "reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_strict_json_is_shared_by_the_task_and_tool_readers"
+        ]
+      },
+      {
+        "checks": {
+          "finite_numbers": "PASS. _json rejects overflow, NaN and infinities before projection.",
+          "integrity": "PASS. Duplicate keys and nonfinite numbers are rejected. No lossy decoding.",
+          "normative_records": "N/A. The derived map neither admits runtime tools nor issues normative records.",
+          "resources": "PASS. Path operations close file handles. No child process, transaction or backend.",
+          "strict_decoding": "PASS. UTF-8 text via _text or exact bytes for digest and output comparisons.",
+          "types": "PASS. Duplicate keys and nonfinite numbers are rejected. No lossy decoding."
+        },
+        "file": "scripts/generate_agentic_risk_inventory.py",
+        "function": "unique",
+        "generated_cases": 12,
+        "oracle": "Six noncanonical inputs through each of two consumers.",
+        "paths": "JSON reader for tasks and static contracts",
+        "rereads": true,
+        "tests": [
+          "reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_strict_json_is_shared_by_the_task_and_tool_readers"
+        ]
+      },
+      {
+        "checks": {
+          "finite_numbers": "PASS. _json rejects overflow, NaN and infinities before projection.",
+          "integrity": "PASS. Duplicate keys and nonfinite numbers are rejected. No lossy decoding.",
+          "normative_records": "N/A. The derived map neither admits runtime tools nor issues normative records.",
+          "resources": "PASS. Path operations close file handles. No child process, transaction or backend.",
+          "strict_decoding": "PASS. UTF-8 text via _text or exact bytes for digest and output comparisons.",
+          "types": "PASS. Duplicate keys and nonfinite numbers are rejected. No lossy decoding."
+        },
+        "file": "scripts/generate_agentic_risk_inventory.py",
+        "function": "finite",
+        "generated_cases": 12,
+        "oracle": "Six noncanonical inputs through each of two consumers.",
+        "paths": "JSON reader for tasks and static contracts",
+        "rereads": true,
+        "tests": [
+          "reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_strict_json_is_shared_by_the_task_and_tool_readers"
+        ]
+      },
+      {
+        "checks": {
+          "finite_numbers": "PASS. _json rejects overflow, NaN and infinities before projection.",
+          "integrity": "PASS. Duplicate keys and nonfinite numbers are rejected. No lossy decoding.",
+          "normative_records": "N/A. The derived map neither admits runtime tools nor issues normative records.",
+          "resources": "PASS. Path operations close file handles. No child process, transaction or backend.",
+          "strict_decoding": "PASS. UTF-8 text via _text or exact bytes for digest and output comparisons.",
+          "types": "PASS. Duplicate keys and nonfinite numbers are rejected. No lossy decoding."
+        },
+        "file": "scripts/generate_agentic_risk_inventory.py",
+        "function": "_completed",
+        "generated_cases": 12,
+        "oracle": "Six noncanonical inputs through each of two consumers.",
+        "paths": "JSON reader for tasks and static contracts",
+        "rereads": true,
+        "tests": [
+          "reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_strict_json_is_shared_by_the_task_and_tool_readers"
+        ]
+      },
+      {
+        "checks": {
+          "finite_numbers": "PASS. _json rejects overflow, NaN and infinities before projection.",
+          "integrity": "PASS. Duplicate keys and nonfinite numbers are rejected. No lossy decoding.",
+          "normative_records": "N/A. The derived map neither admits runtime tools nor issues normative records.",
+          "resources": "PASS. Path operations close file handles. No child process, transaction or backend.",
+          "strict_decoding": "PASS. UTF-8 text via _text or exact bytes for digest and output comparisons.",
+          "types": "PASS. Duplicate keys and nonfinite numbers are rejected. No lossy decoding."
+        },
+        "file": "scripts/generate_agentic_risk_inventory.py",
+        "function": "scan_tools",
+        "generated_cases": 12,
+        "oracle": "Six noncanonical inputs through each of two consumers.",
+        "paths": "JSON reader for tasks and static contracts",
+        "rereads": true,
+        "tests": [
+          "reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_strict_json_is_shared_by_the_task_and_tool_readers"
+        ]
+      },
+      {
+        "checks": {
+          "finite_numbers": "PASS. Only string identities, file bytes or bounded indices are consumed.",
+          "integrity": "PASS. Only literal role keys and tuples of strings are mapped. Unknown roles and duplicates fail.",
+          "normative_records": "N/A. The derived map neither admits runtime tools nor issues normative records.",
+          "resources": "PASS. Path operations close file handles. No child process, transaction or backend.",
+          "strict_decoding": "PASS. Consumes decoded declarations or fixed literals.",
+          "types": "PASS. Only literal role keys and tuples of strings are mapped. Unknown roles and duplicates fail."
+        },
+        "file": "scripts/generate_agentic_risk_inventory.py",
+        "function": "_string_tuple",
+        "generated_cases": 4,
+        "oracle": "Four invalid literal declarations against the policy role.",
+        "paths": "AgentRole and capability declarations",
+        "rereads": false,
+        "tests": [
+          "reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_malformed_role_maps_cannot_masquerade_as_absent"
+        ]
+      },
+      {
+        "checks": {
+          "finite_numbers": "PASS. Only string identities, file bytes or bounded indices are consumed.",
+          "integrity": "PASS. Only literal role keys and tuples of strings are mapped. Unknown roles and duplicates fail.",
+          "normative_records": "N/A. The derived map neither admits runtime tools nor issues normative records.",
+          "resources": "PASS. Path operations close file handles. No child process, transaction or backend.",
+          "strict_decoding": "PASS. Consumes decoded declarations or fixed literals.",
+          "types": "PASS. Only literal role keys and tuples of strings are mapped. Unknown roles and duplicates fail."
+        },
+        "file": "scripts/generate_agentic_risk_inventory.py",
+        "function": "_role_key",
+        "generated_cases": 4,
+        "oracle": "Four invalid literal declarations against the policy role.",
+        "paths": "AgentRole and capability declarations",
+        "rereads": false,
+        "tests": [
+          "reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_malformed_role_maps_cannot_masquerade_as_absent"
+        ]
+      },
+      {
+        "checks": {
+          "finite_numbers": "PASS. Only string identities, file bytes or bounded indices are consumed.",
+          "integrity": "PASS. Only literal role keys and tuples of strings are mapped. Unknown roles and duplicates fail.",
+          "normative_records": "N/A. The derived map neither admits runtime tools nor issues normative records.",
+          "resources": "PASS. Path operations close file handles. No child process, transaction or backend.",
+          "strict_decoding": "PASS. Consumes decoded declarations or fixed literals.",
+          "types": "PASS. Only literal role keys and tuples of strings are mapped. Unknown roles and duplicates fail."
+        },
+        "file": "scripts/generate_agentic_risk_inventory.py",
+        "function": "_role_map",
+        "generated_cases": 4,
+        "oracle": "Four invalid literal declarations against the policy role.",
+        "paths": "AgentRole and capability declarations",
+        "rereads": false,
+        "tests": [
+          "reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_malformed_role_maps_cannot_masquerade_as_absent"
+        ]
+      },
+      {
+        "checks": {
+          "finite_numbers": "PASS. Only string identities, file bytes or bounded indices are consumed.",
+          "integrity": "PASS. Only literal role keys and tuples of strings are mapped. Unknown roles and duplicates fail.",
+          "normative_records": "N/A. The derived map neither admits runtime tools nor issues normative records.",
+          "resources": "PASS. Path operations close file handles. No child process, transaction or backend.",
+          "strict_decoding": "PASS. Consumes decoded declarations or fixed literals.",
+          "types": "PASS. Only literal role keys and tuples of strings are mapped. Unknown roles and duplicates fail."
+        },
+        "file": "scripts/generate_agentic_risk_inventory.py",
+        "function": "_assignment_name",
+        "generated_cases": 4,
+        "oracle": "Four invalid literal declarations against the policy role.",
+        "paths": "AgentRole and capability declarations",
+        "rereads": false,
+        "tests": [
+          "reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_malformed_role_maps_cannot_masquerade_as_absent"
+        ]
+      },
+      {
+        "checks": {
+          "finite_numbers": "PASS. Only string identities, file bytes or bounded indices are consumed.",
+          "integrity": "PASS. Only literal role keys and tuples of strings are mapped. Unknown roles and duplicates fail.",
+          "normative_records": "N/A. The derived map neither admits runtime tools nor issues normative records.",
+          "resources": "PASS. Path operations close file handles. No child process, transaction or backend.",
+          "strict_decoding": "PASS. Consumes decoded declarations or fixed literals.",
+          "types": "PASS. Only literal role keys and tuples of strings are mapped. Unknown roles and duplicates fail."
+        },
+        "file": "scripts/generate_agentic_risk_inventory.py",
+        "function": "_assignment_value",
+        "generated_cases": 4,
+        "oracle": "Four invalid literal declarations against the policy role.",
+        "paths": "AgentRole and capability declarations",
+        "rereads": false,
+        "tests": [
+          "reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_malformed_role_maps_cannot_masquerade_as_absent"
+        ]
+      },
+      {
+        "checks": {
+          "finite_numbers": "PASS. Only string identities, file bytes or bounded indices are consumed.",
+          "integrity": "PASS. Only literal role keys and tuples of strings are mapped. Unknown roles and duplicates fail.",
+          "normative_records": "N/A. The derived map neither admits runtime tools nor issues normative records.",
+          "resources": "PASS. Path operations close file handles. No child process, transaction or backend.",
+          "strict_decoding": "PASS. Consumes decoded declarations or fixed literals.",
+          "types": "PASS. Only literal role keys and tuples of strings are mapped. Unknown roles and duplicates fail."
+        },
+        "file": "scripts/generate_agentic_risk_inventory.py",
+        "function": "parse_agent_roles",
+        "generated_cases": 4,
+        "oracle": "Four invalid literal declarations against the policy role.",
+        "paths": "AgentRole and capability declarations",
+        "rereads": false,
+        "tests": [
+          "reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_malformed_role_maps_cannot_masquerade_as_absent"
+        ]
+      },
+      {
+        "checks": {
+          "finite_numbers": "PASS. Only string identities, file bytes or bounded indices are consumed.",
+          "integrity": "PASS. Hash and roles use the same decoded source. Citations resolve against the current tree.",
+          "normative_records": "N/A. The derived map neither admits runtime tools nor issues normative records.",
+          "resources": "PASS. Path operations close file handles. No child process, transaction or backend.",
+          "strict_decoding": "PASS. UTF-8 text via _text or exact bytes for digest and output comparisons.",
+          "types": "PASS. Hash and roles use the same decoded source. Citations resolve against the current tree."
+        },
+        "file": "scripts/generate_agentic_risk_inventory.py",
+        "function": "build",
+        "generated_cases": 10,
+        "oracle": "Exact references on each table row and missing anchors in _cite.",
+        "paths": "Orchestrator source and digest",
+        "rereads": true,
+        "tests": [
+          "reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_each_table_row_locates_requirements_both_designs_code_and_test"
+        ]
+      },
+      {
+        "checks": {
+          "finite_numbers": "PASS. _json rejects overflow, NaN and infinities before projection.",
+          "integrity": "PASS. Identity requires matching contract ID, version and digest. Colliding definitions fail.",
+          "normative_records": "N/A. The derived map neither admits runtime tools nor issues normative records.",
+          "resources": "PASS. Path operations close file handles. No child process, transaction or backend.",
+          "strict_decoding": "PASS. UTF-8 text via _text or exact bytes for digest and output comparisons.",
+          "types": "PASS. Identity requires matching contract ID, version and digest. Colliding definitions fail."
+        },
+        "file": "scripts/generate_agentic_risk_inventory.py",
+        "function": "_objects",
+        "generated_cases": 4,
+        "oracle": "Mutate each of the three coordinates and conflict on the same identity.",
+        "paths": "JSON binding to contract",
+        "rereads": true,
+        "tests": [
+          "reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_binding_requires_the_exact_contract_version_and_digest"
+        ]
+      },
+      {
+        "checks": {
+          "finite_numbers": "PASS. _json rejects overflow, NaN and infinities before projection.",
+          "integrity": "PASS. Identity requires matching contract ID, version and digest. Colliding definitions fail.",
+          "normative_records": "N/A. The derived map neither admits runtime tools nor issues normative records.",
+          "resources": "PASS. Path operations close file handles. No child process, transaction or backend.",
+          "strict_decoding": "PASS. UTF-8 text via _text or exact bytes for digest and output comparisons.",
+          "types": "PASS. Identity requires matching contract ID, version and digest. Colliding definitions fail."
+        },
+        "file": "scripts/generate_agentic_risk_inventory.py",
+        "function": "_identity",
+        "generated_cases": 4,
+        "oracle": "Mutate each of the three coordinates and conflict on the same identity.",
+        "paths": "JSON binding to contract",
+        "rereads": true,
+        "tests": [
+          "reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_binding_requires_the_exact_contract_version_and_digest"
+        ]
+      },
+      {
+        "checks": {
+          "finite_numbers": "PASS. _json rejects overflow, NaN and infinities before projection.",
+          "integrity": "PASS. Identity requires matching contract ID, version and digest. Colliding definitions fail.",
+          "normative_records": "N/A. The derived map neither admits runtime tools nor issues normative records.",
+          "resources": "PASS. Path operations close file handles. No child process, transaction or backend.",
+          "strict_decoding": "PASS. UTF-8 text via _text or exact bytes for digest and output comparisons.",
+          "types": "PASS. Identity requires matching contract ID, version and digest. Colliding definitions fail."
+        },
+        "file": "scripts/generate_agentic_risk_inventory.py",
+        "function": "scan_tools",
+        "generated_cases": 4,
+        "oracle": "Mutate each of the three coordinates and conflict on the same identity.",
+        "paths": "JSON binding to contract",
+        "rereads": true,
+        "tests": [
+          "reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_binding_requires_the_exact_contract_version_and_digest"
+        ]
+      },
+      {
+        "checks": {
+          "finite_numbers": "PASS. _json rejects overflow, NaN and infinities before projection.",
+          "integrity": "PASS. Lookup does not require the contract to appear before the binding.",
+          "normative_records": "N/A. The derived map neither admits runtime tools nor issues normative records.",
+          "resources": "PASS. Path operations close file handles. No child process, transaction or backend.",
+          "strict_decoding": "PASS. UTF-8 text via _text or exact bytes for digest and output comparisons.",
+          "types": "PASS. Lookup does not require the contract to appear before the binding."
+        },
+        "file": "scripts/generate_agentic_risk_inventory.py",
+        "function": "scan_tools",
+        "generated_cases": 24,
+        "oracle": "All permutations of two contracts and two bindings with different risks.",
+        "paths": "JSON declaration ordering",
+        "rereads": true,
+        "tests": [
+          "reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_contract_matching_is_independent_of_declaration_order"
+        ]
+      },
+      {
+        "checks": {
+          "finite_numbers": "PASS. _json rejects overflow, NaN and infinities before projection.",
+          "integrity": "PASS. Projection requires named effect, risk and approval mode without binding overrides.",
+          "normative_records": "N/A. The derived map neither admits runtime tools nor issues normative records.",
+          "resources": "PASS. Path operations close file handles. No child process, transaction or backend.",
+          "strict_decoding": "PASS. Consumes decoded declarations or fixed literals.",
+          "types": "PASS. Projection requires named effect, risk and approval mode without binding overrides."
+        },
+        "file": "scripts/generate_agentic_risk_inventory.py",
+        "function": "tool_record",
+        "generated_cases": 8,
+        "oracle": "Change four fields on each side of the join.",
+        "paths": "JSON effect, risk and approval",
+        "rereads": false,
+        "tests": [
+          "reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_tool_binding_cannot_override_or_erase_the_approval"
+        ]
+      },
+      {
+        "checks": {
+          "finite_numbers": "PASS. Only string identities, file bytes or bounded indices are consumed.",
+          "integrity": "PASS. Each category references its code, both designs, all three requirements and a test. Missing anchors abort rendering.",
+          "normative_records": "N/A. The derived map neither admits runtime tools nor issues normative records.",
+          "resources": "PASS. Path operations close file handles. No child process, transaction or backend.",
+          "strict_decoding": "PASS. Consumes decoded declarations or fixed literals.",
+          "types": "PASS. Each category references its code, both designs, all three requirements and a test. Missing anchors abort rendering."
+        },
+        "file": "scripts/generate_agentic_risk_inventory.py",
+        "function": "_controls",
+        "generated_cases": 10,
+        "oracle": "Each link is compared with the source path and line for ten categories.",
+        "paths": "Citation and table rendering",
+        "rereads": false,
+        "tests": [
+          "reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_each_table_row_locates_requirements_both_designs_code_and_test"
+        ]
+      },
+      {
+        "checks": {
+          "finite_numbers": "PASS. Only string identities, file bytes or bounded indices are consumed.",
+          "integrity": "PASS. Each category references its code, both designs, all three requirements and a test. Missing anchors abort rendering.",
+          "normative_records": "N/A. The derived map neither admits runtime tools nor issues normative records.",
+          "resources": "PASS. Path operations close file handles. No child process, transaction or backend.",
+          "strict_decoding": "PASS. Consumes decoded declarations or fixed literals.",
+          "types": "PASS. Each category references its code, both designs, all three requirements and a test. Missing anchors abort rendering."
+        },
+        "file": "scripts/generate_agentic_risk_inventory.py",
+        "function": "_normative",
+        "generated_cases": 10,
+        "oracle": "Each link is compared with the source path and line for ten categories.",
+        "paths": "Citation and table rendering",
+        "rereads": false,
+        "tests": [
+          "reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_each_table_row_locates_requirements_both_designs_code_and_test"
+        ]
+      },
+      {
+        "checks": {
+          "finite_numbers": "PASS. Only string identities, file bytes or bounded indices are consumed.",
+          "integrity": "PASS. Each category references its code, both designs, all three requirements and a test. Missing anchors abort rendering.",
+          "normative_records": "N/A. The derived map neither admits runtime tools nor issues normative records.",
+          "resources": "PASS. Path operations close file handles. No child process, transaction or backend.",
+          "strict_decoding": "PASS. Consumes decoded declarations or fixed literals.",
+          "types": "PASS. Each category references its code, both designs, all three requirements and a test. Missing anchors abort rendering."
+        },
+        "file": "scripts/generate_agentic_risk_inventory.py",
+        "function": "_tests",
+        "generated_cases": 10,
+        "oracle": "Each link is compared with the source path and line for ten categories.",
+        "paths": "Citation and table rendering",
+        "rereads": false,
+        "tests": [
+          "reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_each_table_row_locates_requirements_both_designs_code_and_test"
+        ]
+      },
+      {
+        "checks": {
+          "finite_numbers": "PASS. Only string identities, file bytes or bounded indices are consumed.",
+          "integrity": "PASS. Each category references its code, both designs, all three requirements and a test. Missing anchors abort rendering.",
+          "normative_records": "N/A. The derived map neither admits runtime tools nor issues normative records.",
+          "resources": "PASS. Path operations close file handles. No child process, transaction or backend.",
+          "strict_decoding": "PASS. Consumes decoded declarations or fixed literals.",
+          "types": "PASS. Each category references its code, both designs, all three requirements and a test. Missing anchors abort rendering."
+        },
+        "file": "scripts/generate_agentic_risk_inventory.py",
+        "function": "_cell",
+        "generated_cases": 10,
+        "oracle": "Each link is compared with the source path and line for ten categories.",
+        "paths": "Citation and table rendering",
+        "rereads": false,
+        "tests": [
+          "reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_each_table_row_locates_requirements_both_designs_code_and_test"
+        ]
+      },
+      {
+        "checks": {
+          "finite_numbers": "PASS. Only string identities, file bytes or bounded indices are consumed.",
+          "integrity": "PASS. Each category references its code, both designs, all three requirements and a test. Missing anchors abort rendering.",
+          "normative_records": "N/A. The derived map neither admits runtime tools nor issues normative records.",
+          "resources": "PASS. Path operations close file handles. No child process, transaction or backend.",
+          "strict_decoding": "PASS. Consumes decoded declarations or fixed literals.",
+          "types": "PASS. Each category references its code, both designs, all three requirements and a test. Missing anchors abort rendering."
+        },
+        "file": "scripts/generate_agentic_risk_inventory.py",
+        "function": "render_markdown",
+        "generated_cases": 10,
+        "oracle": "Each link is compared with the source path and line for ten categories.",
+        "paths": "Citation and table rendering",
+        "rereads": false,
+        "tests": [
+          "reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_each_table_row_locates_requirements_both_designs_code_and_test"
+        ]
+      },
+      {
+        "checks": {
+          "finite_numbers": "PASS. Only string identities, file bytes or bounded indices are consumed.",
+          "integrity": "PASS. Missing controls never score CONTROL_PRESENT.",
+          "normative_records": "N/A. The derived map neither admits runtime tools nor issues normative records.",
+          "resources": "PASS. Path operations close file handles. No child process, transaction or backend.",
+          "strict_decoding": "PASS. Consumes decoded declarations or fixed literals.",
+          "types": "PASS. Missing controls never score CONTROL_PRESENT."
+        },
+        "file": "scripts/generate_agentic_risk_inventory.py",
+        "function": "_outcome",
+        "generated_cases": 4,
+        "oracle": "Cartesian product of two Boolean flags.",
+        "paths": "Presence and review flags",
+        "rereads": false,
+        "tests": [
+          "reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_all_outcomes_and_invalid_task_shapes"
+        ]
+      },
+      {
+        "checks": {
+          "finite_numbers": "PASS. Only string identities, file bytes or bounded indices are consumed.",
+          "integrity": "PASS. SHA-256 of exact bytes at 9dee4e03. A changed or absent decision blocks the write.",
+          "normative_records": "N/A. The derived map neither admits runtime tools nor issues normative records.",
+          "resources": "PASS. Path operations close file handles. No child process, transaction or backend.",
+          "strict_decoding": "PASS. UTF-8 text via _text or exact bytes for digest and output comparisons.",
+          "types": "PASS. SHA-256 of exact bytes at 9dee4e03. A changed or absent decision blocks the write."
+        },
+        "file": "scripts/generate_agentic_risk_inventory.py",
+        "function": "_decision_intact",
+        "generated_cases": 2,
+        "oracle": "Delete or append one byte to the decision after a successful refresh.",
+        "paths": "Decision file as read-only input",
+        "rereads": true,
+        "tests": [
+          "reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_regeneration_preserves_the_decided_request_and_detects_drift"
+        ]
+      },
+      {
+        "checks": {
+          "finite_numbers": "PASS. Only string identities, file bytes or bounded indices are consumed.",
+          "integrity": "PASS. SHA-256 of exact bytes at 9dee4e03. A changed or absent decision blocks the write.",
+          "normative_records": "N/A. The derived map neither admits runtime tools nor issues normative records.",
+          "resources": "PASS. Path operations close file handles. No child process, transaction or backend.",
+          "strict_decoding": "PASS. UTF-8 text via _text or exact bytes for digest and output comparisons.",
+          "types": "PASS. SHA-256 of exact bytes at 9dee4e03. A changed or absent decision blocks the write."
+        },
+        "file": "scripts/generate_agentic_risk_inventory.py",
+        "function": "differences",
+        "generated_cases": 2,
+        "oracle": "Delete or append one byte to the decision after a successful refresh.",
+        "paths": "Decision file as read-only input",
+        "rereads": true,
+        "tests": [
+          "reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_regeneration_preserves_the_decided_request_and_detects_drift"
+        ]
+      },
+      {
+        "checks": {
+          "finite_numbers": "PASS. Only string identities, file bytes or bounded indices are consumed.",
+          "integrity": "PASS. SHA-256 of exact bytes at 9dee4e03. A changed or absent decision blocks the write.",
+          "normative_records": "N/A. The derived map neither admits runtime tools nor issues normative records.",
+          "resources": "PASS. Path operations close file handles. No child process, transaction or backend.",
+          "strict_decoding": "PASS. UTF-8 text via _text or exact bytes for digest and output comparisons.",
+          "types": "PASS. SHA-256 of exact bytes at 9dee4e03. A changed or absent decision blocks the write."
+        },
+        "file": "scripts/generate_agentic_risk_inventory.py",
+        "function": "write",
+        "generated_cases": 2,
+        "oracle": "Delete or append one byte to the decision after a successful refresh.",
+        "paths": "Decision file as read-only input",
+        "rereads": true,
+        "tests": [
+          "reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_regeneration_preserves_the_decided_request_and_detects_drift"
+        ]
+      },
+      {
+        "checks": {
+          "finite_numbers": "PASS. Only string identities, file bytes or bounded indices are consumed.",
+          "integrity": "PASS. Check detects stale bytes. Write rejects linked destinations before updating the outputs.",
+          "normative_records": "N/A. The derived map neither admits runtime tools nor issues normative records.",
+          "resources": "PASS. Path operations close file handles. No child process, transaction or backend.",
+          "strict_decoding": "PASS. Consumes decoded declarations or fixed literals.",
+          "types": "PASS. Check detects stale bytes. Write rejects linked destinations before updating the outputs."
+        },
+        "file": "scripts/generate_agentic_risk_inventory.py",
+        "function": "render_json",
+        "generated_cases": 4,
+        "oracle": "Replay twice and compare bytes, then exercise hard and symbolic links at both outputs.",
+        "paths": "Output files and CLI",
+        "rereads": false,
+        "tests": [
+          "reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_stale_outputs_and_links_cannot_change_the_decision"
+        ]
+      },
+      {
+        "checks": {
+          "finite_numbers": "PASS. Only string identities, file bytes or bounded indices are consumed.",
+          "integrity": "PASS. Check detects stale bytes. Write rejects linked destinations before updating the outputs.",
+          "normative_records": "N/A. The derived map neither admits runtime tools nor issues normative records.",
+          "resources": "PASS. Path operations close file handles. No child process, transaction or backend.",
+          "strict_decoding": "PASS. UTF-8 text via _text or exact bytes for digest and output comparisons.",
+          "types": "PASS. Check detects stale bytes. Write rejects linked destinations before updating the outputs."
+        },
+        "file": "scripts/generate_agentic_risk_inventory.py",
+        "function": "render_all",
+        "generated_cases": 4,
+        "oracle": "Replay twice and compare bytes, then exercise hard and symbolic links at both outputs.",
+        "paths": "Output files and CLI",
+        "rereads": true,
+        "tests": [
+          "reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_stale_outputs_and_links_cannot_change_the_decision"
+        ]
+      },
+      {
+        "checks": {
+          "finite_numbers": "PASS. Only string identities, file bytes or bounded indices are consumed.",
+          "integrity": "PASS. Check detects stale bytes. Write rejects linked destinations before updating the outputs.",
+          "normative_records": "N/A. The derived map neither admits runtime tools nor issues normative records.",
+          "resources": "PASS. Path operations close file handles. No child process, transaction or backend.",
+          "strict_decoding": "PASS. UTF-8 text via _text or exact bytes for digest and output comparisons.",
+          "types": "PASS. Check detects stale bytes. Write rejects linked destinations before updating the outputs."
+        },
+        "file": "scripts/generate_agentic_risk_inventory.py",
+        "function": "differences",
+        "generated_cases": 4,
+        "oracle": "Replay twice and compare bytes, then exercise hard and symbolic links at both outputs.",
+        "paths": "Output files and CLI",
+        "rereads": true,
+        "tests": [
+          "reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_stale_outputs_and_links_cannot_change_the_decision"
+        ]
+      },
+      {
+        "checks": {
+          "finite_numbers": "PASS. Only string identities, file bytes or bounded indices are consumed.",
+          "integrity": "PASS. Check detects stale bytes. Write rejects linked destinations before updating the outputs.",
+          "normative_records": "N/A. The derived map neither admits runtime tools nor issues normative records.",
+          "resources": "PASS. Path operations close file handles. No child process, transaction or backend.",
+          "strict_decoding": "PASS. UTF-8 text via _text or exact bytes for digest and output comparisons.",
+          "types": "PASS. Check detects stale bytes. Write rejects linked destinations before updating the outputs."
+        },
+        "file": "scripts/generate_agentic_risk_inventory.py",
+        "function": "write",
+        "generated_cases": 4,
+        "oracle": "Replay twice and compare bytes, then exercise hard and symbolic links at both outputs.",
+        "paths": "Output files and CLI",
+        "rereads": true,
+        "tests": [
+          "reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_stale_outputs_and_links_cannot_change_the_decision"
+        ]
+      },
+      {
+        "checks": {
+          "finite_numbers": "PASS. Only string identities, file bytes or bounded indices are consumed.",
+          "integrity": "PASS. Check detects stale bytes. Write rejects linked destinations before updating the outputs.",
+          "normative_records": "N/A. The derived map neither admits runtime tools nor issues normative records.",
+          "resources": "PASS. Path operations close file handles. No child process, transaction or backend.",
+          "strict_decoding": "PASS. UTF-8 text via _text or exact bytes for digest and output comparisons.",
+          "types": "PASS. Check detects stale bytes. Write rejects linked destinations before updating the outputs."
+        },
+        "file": "scripts/generate_agentic_risk_inventory.py",
+        "function": "main",
+        "generated_cases": 4,
+        "oracle": "Replay twice and compare bytes, then exercise hard and symbolic links at both outputs.",
+        "paths": "Output files and CLI",
+        "rereads": true,
+        "tests": [
+          "reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_stale_outputs_and_links_cannot_change_the_decision"
+        ]
+      }
+    ],
+    "rules": [
+      "SELF-CHECK-PATH-INVENTORY (2026-11-09)",
+      "SELF-CHECK-CHECKLIST (2026-11-08)",
+      "SELF-CHECK-ORACOLO (2026-11-14)",
+      "SELF-CHECK-CELL-SCAN (2026-11-09)",
+      "RECORD-ROLES-COHERENCE-SCAN (2026-11-09)"
+    ]
+  },
+  "status": "IMPLEMENTATION_CHECKPOINT",
+  "tests": [
+    {
+      "commit": "d8d457875cd15bf9dd21caf08145f14f078d09dc",
+      "exit_code": 1,
+      "path": "reports/assurance/OCOR-DEV-REM-0065-RCCAD/artefacts/292c2110472ffcd0b68edab3be7c2b5f1eb71b421eb4065d4e098df4f2159b0c.log",
+      "raw_output_redactions": [],
+      "raw_output_sha256": "292c2110472ffcd0b68edab3be7c2b5f1eb71b421eb4065d4e098df4f2159b0c",
+      "sha256": "292c2110472ffcd0b68edab3be7c2b5f1eb71b421eb4065d4e098df4f2159b0c",
+      "stage": "red",
+      "summary": "14 failures including subtests"
+    },
+    {
+      "commit": "4f61f16e35be06b4e1053c9e3dae99469212f01b",
+      "exit_code": 0,
+      "path": "reports/assurance/OCOR-DEV-REM-0065-RCCAD/artefacts/ebc232edfe910db1f9fc5ee0c8b8d1c43bb14d4c88e43010a3a92d438f8e5a65.log",
+      "raw_output_redactions": [],
+      "raw_output_sha256": "ebc232edfe910db1f9fc5ee0c8b8d1c43bb14d4c88e43010a3a92d438f8e5a65",
+      "sha256": "ebc232edfe910db1f9fc5ee0c8b8d1c43bb14d4c88e43010a3a92d438f8e5a65",
+      "stage": "green",
+      "summary": "14 passed, 13 subtests passed"
+    },
+    {
+      "commit": "48982c149fe78c0b9807da1e89dfc6737a812df4",
+      "exit_code": 1,
+      "path": "reports/assurance/OCOR-DEV-REM-0065-RCCAD/artefacts/590b2e7a20e3834ce8c6b0e0f5361300fcb79474a0d700487637acc1330c0461.log",
+      "raw_output_redactions": [
+        "Home directory replaced by ~ in interpreter paths."
+      ],
+      "raw_output_sha256": "048f53515ff094becc79c6b4efd4cd3fc3a4bc51755802bb58872e6c29f9c724",
+      "sha256": "590b2e7a20e3834ce8c6b0e0f5361300fcb79474a0d700487637acc1330c0461",
+      "stage": "robust-red",
+      "summary": "20 failures including subtests"
+    },
+    {
+      "commit": "d73a4041015b9fea2f178e07b0af0b30f289591a",
+      "exit_code": 0,
+      "path": "reports/assurance/OCOR-DEV-REM-0065-RCCAD/artefacts/a2462df98c3d4a24c87d4f0293d5ea3cd6d5136e49e209b7e276df41ec25debe.log",
+      "raw_output_redactions": [],
+      "raw_output_sha256": "a2462df98c3d4a24c87d4f0293d5ea3cd6d5136e49e209b7e276df41ec25debe",
+      "sha256": "a2462df98c3d4a24c87d4f0293d5ea3cd6d5136e49e209b7e276df41ec25debe",
+      "stage": "robust-green",
+      "summary": "18 passed, 37 subtests passed"
+    },
+    {
+      "commit": "56d17f86b102394c306748b3c243ce6a0d248aec",
+      "exit_code": 1,
+      "path": "reports/assurance/OCOR-DEV-REM-0065-RCCAD/artefacts/ee8b7c33179cc589df0bcf9bad639a690863d3d5d6016340954f8ddcc9f8a676.log",
+      "raw_output_redactions": [],
+      "raw_output_sha256": "ee8b7c33179cc589df0bcf9bad639a690863d3d5d6016340954f8ddcc9f8a676",
+      "sha256": "ee8b7c33179cc589df0bcf9bad639a690863d3d5d6016340954f8ddcc9f8a676",
+      "stage": "links-red",
+      "summary": "2 failing hard link subtests"
+    },
+    {
+      "commit": "6907bfd67d9a214727988ddc1c7223ff5ad645d2",
+      "exit_code": 0,
+      "path": "reports/assurance/OCOR-DEV-REM-0065-RCCAD/artefacts/dc28dde50bdfaf46ea9f7a552bb52cd21b9260ef3efd0a07ec523552d18d6a1a.log",
+      "raw_output_redactions": [],
+      "raw_output_sha256": "dc28dde50bdfaf46ea9f7a552bb52cd21b9260ef3efd0a07ec523552d18d6a1a",
+      "sha256": "dc28dde50bdfaf46ea9f7a552bb52cd21b9260ef3efd0a07ec523552d18d6a1a",
+      "stage": "links-green",
+      "summary": "21 passed, 56 subtests passed"
+    }
+  ],
+  "tools": [
+    "infra/toolchain.lock.json",
+    "ocor-runtime/uv.lock"
+  ],
+  "unit": "OCOR-DEV-REM-0065"
+}
