@@ -1104,16 +1104,16 @@ class ToolBoundary:
         self.stop.confirm_reset(at=now)
 
     def invoke(self, expression: str, *, tool_name: str = "recall_memory", lease: ToolGrant | None = None,
-               stop_epoch: int | None = None) -> Any:
+               stop_epoch: int | None = None, token_limit: int = 1000, text: str = RECALL) -> Any:
         return self.runtime.invoke(
             tool_name,
             expression,
-            bindings={"text": RECALL},
+            bindings={"text": text},
             lease=lease or self.lease,
             context=CALLER,
             content_marking=TOOL_MARKING,
             clearance=TOOL_CLEARANCE,
-            budget=self.control.budget(1000),
+            budget=self.control.budget(token_limit),
             **self.control.call_bindings(),
             estimated_tokens=10,
             stop_epoch=self.stop.epoch if stop_epoch is None else stop_epoch,
@@ -1143,6 +1143,66 @@ class ToolBoundary:
 
 def _search_events(world: f10.FgmWorld) -> list[tuple[object, object]]:
     return [(e["action"], e.get("reason_code")) for e in world.audit.events if str(e["action"]).startswith("searchMemory")]
+
+
+def test_memory_tool_contract_positive(campaign: Campaign) -> None:
+    """FR-038, FR-140: both calls are covered, charged and bound to the exact contract."""
+    world = campaign.world()
+    assert_backends_real(campaign, world)
+    t57.populate(world)
+    tools = ToolBoundary(world, campaign)
+    before = life.ledger_snapshot(world)
+    receipt = tools.invoke("act_on(recall_memory(text))")
+    assert receipt.lease_id == tools.lease.lease_id
+    assert receipt.delegation_ref == tools.lease.delegation_ref and receipt.policy_decision_ids
+    assert tools.lease.issued_at <= receipt.called_at < tools.lease.expires_at
+    assert receipt.budget_charged["tokens"] == receipt.tokens_spent == 10
+    assert receipt.budget_charged["tool_calls"] == tools.control.grants.usage(receipt.lease_id) == 2
+    assert tools.names() == ["recall_memory", "act_on"]
+    found = list(tools.effects[0][1])
+    assert found and receipt.result == len(found)
+    for output, name, arguments, value in zip(
+        receipt.invocations, tools.names(), ({"text": RECALL}, {"found": found}), (found, len(found)), strict=True
+    ):
+        registry = tools.control.registry
+        contract = registry.contract(name)
+        binding = registry.binding(name)
+        assert name in tools.lease.tool_names and output.tool_name == name
+        assert output.binding_id == binding.binding_id and binding.contract_version == contract.version
+        assert output.contract_id == contract.contract_id and output.contract_digest == contract.contract_digest
+        assert output.input_digest == wire_digest(arguments)
+        assert output.value == value and output.output_digest == wire_digest(value)
+        assert set(output.taint_labels) == {"TOOL_OUTPUT", "UNTRUSTED"}
+    assert life.ledger_snapshot(world) == before
+
+
+def test_memory_tool_contract_negative(campaign: Campaign) -> None:
+    """FR-038, FR-140: a valid outer call cannot lend its capability to a nested one."""
+    world = campaign.world()
+    assert_backends_real(campaign, world)
+    t57.populate(world)
+    tools = ToolBoundary(world, campaign)
+    before = life.ledger_snapshot(world)
+    grants = tools.control.grants
+    events = len(world.audit.events)
+    narrow = tools.control.grant("recall_memory", issued_at=datetime.now(UTC))
+    expired = tools.control.grant(
+        "recall_memory", "act_on", issued_at=datetime.now(UTC) - timedelta(minutes=2), ttl=timedelta(minutes=1)
+    )
+    expression = "act_on(recall_memory(text))"
+    tools.refused("unlisted(text)", "CAPABILITY_DENIED", tool_name="unlisted")
+    tools.refused(expression, "CAPABILITY_DENIED", lease=narrow)
+    tools.refused(expression, "CAPABILITY_DENIED", lease=expired)
+    tools.refused(expression, "BUDGET_EXCEEDED", token_limit=9)
+    assert all(grants.usage(grant.lease_id) == 0 for grant in (tools.lease, narrow, expired))
+    tools.refused(expression, "SCHEMA_VIOLATION", text=RECALL + " extra")
+    assert not tools.effects and not tools.runtime.reconciler.records
+    assert len(world.audit.events) == events and life.ledger_snapshot(world) == before
+    # Positive control on the restricted grant: the single authorised call still works.
+    tools.lease = narrow
+    receipt = tools.invoke("recall_memory(text)", token_limit=10)
+    assert receipt.result and tools.names() == ["recall_memory"]
+    assert grants.usage(narrow.lease_id) == 1 and receipt.budget_charged["tokens"] == 10
 
 
 def test_fgm_17_positive_a_kill_switch_or_revocation_racing_a_use_leaves_no_retrieval_or_tool_influence(
