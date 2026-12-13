@@ -188,6 +188,8 @@ def test_satellite_points_to_governed_execution_state(name: str) -> None:
     fields = {"schema_version", "decision_id", "execution_state", "evidence_fence"}
     if name == "METHOD_COMPLIANCE":
         fields.update({"deviations", "test_exceptions", "methodology", "tdd_evidence"})
+    if name == "INFRASTRUCTURE_STATE":
+        fields.update({"services_ready", "observation"})
     assert set(satellite) == fields
 
 
@@ -203,3 +205,18 @@ def test_compliance_preserves_guards_and_tracks_the_0048_disposition() -> None:
     assert deviation["pr"] == 164 and deviation["remediation"] == "OCOR-DEV-REM-0017"
     assert deviation["status"] == disposition["status"] == "RESOLVED_VERIFIED_SEALED_MERGED"
     assert (ROOT / compliance["tdd_evidence"]).is_file()
+
+
+def test_infrastructure_snapshot_maps_every_locked_id_to_a_ready_probe() -> None:
+    snapshot = json.loads((ROOT / "reports/development/INFRASTRUCTURE_STATE.json").read_bytes())
+    locked = json.loads((ROOT / "infra/services.lock.json").read_bytes())
+    assert snapshot["services_ready"] == sorted(entry["id"] for entry in locked["services"])
+    results = snapshot["observation"]["typed_service_status"]
+    groups = {
+        "opa-keycloak": ["opa", "keycloak"],
+        "spiffe-spire": ["spire-agent", "spire-server"],
+        "temporal": ["temporal", "temporal-admin-tools"],
+    }
+    assert set(groups) <= results.keys()
+    assert set(results.values()) == {"READY"}
+    assert sorted(key for name in results for key in groups.get(name, [name])) == snapshot["services_ready"]
