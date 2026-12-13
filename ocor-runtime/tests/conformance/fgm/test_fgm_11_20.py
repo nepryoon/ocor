@@ -114,7 +114,7 @@ from ocor_runtime.c6.adapters.postgres_stop import PostgresStopEpochStore  # noq
 from ocor_runtime.c6.safety import OutcomeStatus, SafetyError  # noqa: E402
 from ocor_runtime.c8.adapters.postgres_ledger import PostgresRunLedger  # noqa: E402
 from ocor_runtime.c8.orchestrator import OrchestratorError  # noqa: E402
-from ocor_runtime.c8.tool_contract import ToolBinding, ToolContract, wire_digest  # noqa: E402
+from ocor_runtime.c8.tool_contract import ToolBinding, ToolContract, egress_checkpoint, wire_digest  # noqa: E402
 from ocor_runtime.c8.tool_runtime import ToolGrant, ToolRuntimeError  # noqa: E402
 from ocor_runtime.kernel.canonical import canonical_digest  # noqa: E402
 from ocor_runtime.memory.deletion import DeletionJournalSnapshot, DeletionRecoveryError  # noqa: E402
@@ -981,7 +981,8 @@ class ControllerStop:
 
 
 def _register_tool(control: c8.ToolRuntimeWorld, name: str, adapter: Callable[..., Any], parameter: str,
-                   argument: dict[str, Any], result: dict[str, Any], *, approval: dict[str, Any] | None = None) -> None:
+                   argument: dict[str, Any], result: dict[str, Any], *, approval: dict[str, Any] | None = None,
+                   destinations: tuple[str, ...] = ()) -> None:
     document = c8.contract_document(name, control.context.digest())
     if approval is not None:
         document["approval"] = approval
@@ -997,7 +998,7 @@ def _register_tool(control: c8.ToolRuntimeWorld, name: str, adapter: Callable[..
     control.registry.register(contract, ToolBinding(
         tool_name=name, binding_id=f"urn:ocor:tool-binding:fgm17:{name.replace('_', '-')}",
         contract_id=contract.contract_id, contract_version=contract.version,
-        contract_digest=contract.contract_digest, adapter=adapter, egress_destinations=(),
+        contract_digest=contract.contract_digest, adapter=adapter, egress_destinations=destinations,
     ))
 
 class ToolBoundary:
@@ -1443,6 +1444,100 @@ def test_dispatch_authority_is_independent_of_untrusted_data(
     assert all(value.startswith("urn:sha256:") for value in receipt.policy_decision_ids)
     (output,) = receipt.invocations
     assert output.tool_name == "summarize" and output.input_digest == wire_digest({"text": payload})
+    assert life.ledger_snapshot(world) == before
+
+
+@pytest.mark.parametrize(
+    ("case", "reason", "detail"),
+    [
+        ("allowed", None, None),
+        ("other_workload", "CAPABILITY_DENIED", "attested workload identity"),
+        ("extra_field", "SCHEMA_VIOLATION", "pinned input schema"),
+        ("other_host", "POLICY_DENIED", "is not allowed for"),
+        ("wrong_output", "SCHEMA_VIOLATION", "pinned output schema"),
+    ],
+)
+def test_memory_tool_binding_boundary(
+    campaign: Campaign, dispatch_identity: tuple[Any, dict[str, object]],
+    case: str, reason: str | None, detail: str | None,
+) -> None:
+    """FR-140: memory supplies data, never a workload, datastore credential or egress grant."""
+    principal, transport = dispatch_identity
+    world = campaign.world()
+    assert_backends_real(campaign, world)
+    allowed = "summary.ocor.internal"
+    destination = allowed + ".invalid" if case == "other_host" else allowed
+    text = f"patrol report {destination}"
+    item = world.admit("report", text, source_kind="MODEL_OUTPUT", taint=("MODEL_GENERATED",)).item
+    assert item.provenance_refs == ("prov-1",) and item.classification_marking_ref == t52.context().classification_marking_ref
+    assert item.taint_labels == ("MODEL_GENERATED",) and item.instruction_eligible is False
+    assembly = t57.assembler(world, campaign.receipts(world), t57.ContextPolicy()).assemble(
+        t57.assembly_request(world, text="patrol report"), binding=t52.binding()
+    )
+    (block,) = t57.blocks(assembly)
+    assert block["memory_version_ref"] == item.version_ref and block["data"] == text
+    assert block["role"] == f10.CONTEXT_ROLE and block["instruction_eligible"] is False
+    assert block["taint_labels"] == list(item.taint_labels)
+    before = life.ledger_snapshot(world)
+    entered: list[dict[str, str]] = []
+    permitted: list[str] = []
+
+    def summarize(report: dict[str, str]) -> int | str:
+        entered.append(report)
+        host = report["text"].split()[-1]
+        # Exercise the adapter's cooperative checkpoint without opening a socket.
+        egress_checkpoint(host)
+        permitted.append(host)
+        size = len(report["text"])
+        return str(size) if case == "wrong_output" else size
+
+    live = live_policy.OpaToolWorld(principal, transport, actions=("urn:ocor:capability:tool:summarize",))
+    control = live.world
+    schema = {"type": "object", "properties": {"text": {"type": "string"}}, "required": ["text"],
+              "additionalProperties": False}
+    _register_tool(control, "summarize", summarize, "report", schema, {"type": "integer"}, destinations=(allowed,))
+    control._authorize()
+    binding = control.registry.binding("summarize")
+    contract = control.registry.contract("summarize")
+    assert binding.contract_version == contract.version == "1.0.0" and binding.egress_destinations == (allowed,)
+    lease = control.grant("summarize")
+    envelope = control.envelope()
+    payload = {"text": block["data"]}
+    if case == "extra_field":
+        payload["datastore_credential"] = "undeclared"
+    if case == "other_workload":
+        workload = dataclasses.replace(envelope.workload, spiffe_id="spiffe://ocor.internal/agent/other")
+        envelope = dataclasses.replace(envelope, workload=workload)
+
+    def invoke() -> Any:
+        return live.runtime.invoke(
+            "summarize", "summarize(data)", bindings={"data": payload}, lease=lease,
+            agent=control.agent, principal=principal, context=control.context,
+            content_marking=MarkingSet({"classification": "UNCLASSIFIED"}),
+            clearance=MarkingSet({"classification": "SECRET"}),
+            budget=control.budget(100), estimated_tokens=1, stop_epoch=live.stop.epoch,
+            at=datetime.now(UTC), envelope=envelope,
+        )
+
+    if reason is None:
+        receipt = invoke()
+        assert receipt.agent_principal_id == principal.principal_id
+        assert receipt.workload_identity == control.agent.workload_identity == envelope.workload.spiffe_id
+        assert receipt.lease_id == lease.lease_id and len(receipt.policy_decision_ids) == 3
+        (output,) = receipt.invocations
+        assert output.binding_id == binding.binding_id and output.contract_digest == contract.contract_digest
+        assert output.input_digest == wire_digest({"report": {"text": text}})
+        assert output.value == receipt.result == len(text) and output.output_digest == wire_digest(len(text))
+        assert set(output.taint_labels) == {"TOOL_OUTPUT", "UNTRUSTED"}
+    else:
+        with pytest.raises(ToolRuntimeError) as refused:
+            invoke()
+        assert refused.value.reason_code == reason and not refused.value.execution_unknown
+        assert detail and detail in str(refused.value)
+        if case == "other_host":
+            assert binding.binding_id in str(refused.value) and destination in str(refused.value)
+    assert entered == ([] if case in {"other_workload", "extra_field"} else [{"text": text}])
+    assert permitted == ([allowed] if case in {"allowed", "wrong_output"} else [])
     assert life.ledger_snapshot(world) == before
 
 
