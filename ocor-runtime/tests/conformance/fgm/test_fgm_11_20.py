@@ -101,6 +101,7 @@ import test_ocor_dev_0057 as t57  # noqa: E402
 import test_ocor_dev_0058 as t58  # noqa: E402
 import test_ocor_dev_0059 as ops  # noqa: E402
 import test_ocor_dev_rem_0058 as live_policy  # noqa: E402
+import test_ocor_dev_rem_0059 as read_fixture  # noqa: E402
 from ocor_runtime.c2_identity import IdentityRecord, IdentityRegistry  # noqa: E402
 import c6_safety_fixture as safety  # noqa: E402
 import c8_orchestrator_fixture as coordination  # noqa: E402
@@ -117,6 +118,7 @@ from ocor_runtime.c8.orchestrator import OrchestratorError, ProposalImpact  # no
 from ocor_runtime.c8.tool_contract import ToolBinding, ToolContract, egress_checkpoint, wire_digest  # noqa: E402
 from ocor_runtime.c8.tool_runtime import ToolGrant, ToolRuntimeError  # noqa: E402
 from ocor_runtime.kernel.canonical import canonical_digest  # noqa: E402
+from ocor_runtime.kernel.governed_context import GovernedContext  # noqa: E402
 from ocor_runtime.memory.deletion import DeletionJournalSnapshot, DeletionRecoveryError  # noqa: E402
 from ocor_runtime.memory.lifecycle import JournalTombstoneStore  # noqa: E402
 from ocor_runtime.memory.model import (  # noqa: E402
@@ -1069,6 +1071,91 @@ def test_fgm_16_negative_probes_of_unauthorized_memory_are_indistinguishable_fro
     refusals = [ops.refused(lambda p=p: ops.invoke(service, noisy, p), "PARTITION_DENIED") for p in (hidden, empty)]
     assert (refusals[0].reason_code, refusals[0].detail_code) == (refusals[1].reason_code, refusals[1].detail_code)
     assert audit.actions()[-2:] == ["memoryMonitor.denied", "memoryMonitor.denied"]
+
+
+@pytest.mark.parametrize("change", ["withdraw-domain", "raise-marking"])
+def test_cross_domain_memory_visibility_after_access_change(campaign: Campaign, change: str) -> None:
+    """FR-006: current authority governs hits, explanations, exact reads and agent context."""
+    world = campaign.world()
+    assert_backends_real(campaign, world)
+    query = "harbour schedule"
+    local = world.admit("local", query + " local")
+    foreign = t52.context(domain="domain-intel")
+    shared = world.admit("shared", query + " original", ctx=foreign)
+    world.admit("hidden", query + " unrelated", ctx=t52.context(domain="domain-other"))
+
+    # Two independent policy ports and connections over the same committed data.
+    cleared = campaign.fresh(world)
+    supervisor = t52.context(principal="agent-principal-2", marking=t52.M_SECRET)
+    for client in (world, cleared):
+        client.policy = read_fixture.ReadGrantPolicy(domains=frozenset({foreign.domain_id}))
+    audit = campaign.receipts(world)
+    assembler = t57.assembler(world, audit, t57.ContextPolicy())
+    binding = t52.binding(CALLER)
+
+    def check_view(
+        client: f10.FgmWorld, ctx: GovernedContext, phase: str, expected: dict[str, str],
+    ) -> None:
+        for mode in RetrievalMode:
+            operation = f"visibility-{phase}-{mode.value}"
+            response = client.search(mode, query, ctx=ctx, operation_id=operation, include_explanation=True)
+            refs = t52.refs(response)
+            assert len(refs) == len(expected) and set(refs) == expected.keys()
+            assert response.governed_context_digest == response.receipt["governed_context_digest"] == ctx.digest()
+            assert len(response.explanations) == len(refs)
+            assert set(response.explanations) == {hit.explanation_ref for hit in response.hits}
+            for rank, (ref, hit) in enumerate(zip(refs, response.hits, strict=True), 1):
+                assert hit.explanation_ref is not None
+                explanation = response.explanations[hit.explanation_ref]
+                assert explanation["memory_version_ref"] == ref and explanation["rank"] == rank
+                assert explanation["query_digest"] == response.query_digest
+                exact = read_fixture._reader(client).get_item_version(
+                    hit.memory_item_id, hit.memory_version, binding=t52.binding(ctx),
+                ).item
+                assert exact.version_ref == ref and exact.digest() == hit.item_digest
+                assert exact.classification_marking_ref == hit.result_marking_ref
+                assert exact.provenance_refs == hit.provenance_refs and hit.provenance_refs
+            assembled = t57.assembler(client, audit, t57.ContextPolicy()).assemble(
+                t57.assembly_request(client, ctx=ctx, text=query, mode=mode, operation=operation + "-context"),
+                binding=t52.binding(ctx),
+            )
+            header, *blocks = map(json.loads, assembled.context.splitlines())
+            assert header["governed_context_digest"] == assembled.governed_context_digest == ctx.digest()
+            assert tuple(block["memory_version_ref"] for block in blocks) == assembled.selected_item_version_refs
+            assert len(blocks) == len(expected)
+            assert {block["memory_version_ref"]: block["data"] for block in blocks} == expected
+
+    retained = {local.item.version_ref: query + " local"}
+    initial = {**retained, shared.item.version_ref: query + " original"}
+    check_view(world, CALLER, "before", initial)
+    check_view(cleared, supervisor, "control-before", initial)
+    request = t57.assembly_request(world, text=query, operation="visibility-original")
+    original = assembler.assemble(request, binding=binding)
+    assert set(original.selected_item_version_refs) == initial.keys()
+    replay_request = t57.assembly_request(world, text=query, operation="visibility-replay")
+    assert assembler.replay(original.audit_ref, replay_request, binding=binding).context == original.context
+
+    if change == "withdraw-domain":
+        world.policy.domains = frozenset()
+        current = shared
+        control = initial
+    else:
+        current = world.admit("shared", query + " revised", version=2,
+                              ctx=t52.context(domain=foreign.domain_id, marking=t52.M_SECRET))
+        assert current.item.supersedes_ref == shared.item.version_ref
+        control = {**retained, current.item.version_ref: query + " revised"}
+
+    check_view(world, CALLER, "after", retained)
+    check_view(cleared, supervisor, "control-after", control)
+    for version in {1, current.item.memory_version}:
+        with raises("MEMORY_NOT_FOUND", "ITEM_NOT_VISIBLE"):
+            read_fixture._reader(world).get_item_version("shared", version, binding=binding)
+    t57.expect(
+        lambda: assembler.replay(original.audit_ref, t57.assembly_request(world, text=query, operation="visibility-stale"),
+                                 binding=binding),
+        "REPRESENTATION_NOT_READY", "CANDIDATE_CHANGED",
+    )
+    assert audit.actions()[-1] == "replayMemoryContext.denied"
 
 
 # --------------------------------------------------------------------------
