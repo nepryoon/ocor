@@ -19204,3 +19204,65 @@ Otto riferimenti verificati per discendenza, oggetto Git e SHA-256.
 Preambolo riletto a 2026-12-13T01:05:00Z, nessuna delle otto disposition presente.
 
 Prossima azione. Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare in ordine le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION, OCOR-DEV-REM-0075-ITERATION-LIMIT, OCOR-DEV-REM-0076-S05-GUARD-ADMISSION, OCOR-DEV-REM-0077-MATRIX-GENERATOR-PARITY, OCOR-DEV-REM-0077-RUNNER-PROTECTION. Riprendere la prima unità sbloccata. Non rilanciare 49025636492 né integrare #975 a ec6492d5. Se restano tutte pendenti, passare al contratto e inventario di NCP-U15 su origin/main secondo PERCORSO-G6 §2d e §3, previa verifica di NCP-U12 integrata, delle dipendenze effettive e del primo REM libero. Nessuna campagna G6. REM-0077 resta al WIP 6d880b8d5df9f2b87df3748e23cdded81611d06f su governed/ocor-dev-rem-0077-g7-criteria-matrix in .ocor/worktrees/rem-0077-g7-criteria-matrix. Alla ripresa, iterazione 6 di stima 7 (stop a 3E), ciclo 0, applicare solo le parti decise. Prima di qualificare riallineare, rimisurare i pin e riqualificare una volta per task con supersession, incluse le sei teste B1 e le eventuali sovrapposizioni di 0001. Il gate di deriva deve tornare verde.
+
+## 2026-12-13T01:18:28Z — REM-0078, contratto e inventario di NCP-U15
+
+Iterazione 19 del loop, iterazione 1 di stima 5 (stop a 3E), ciclo 0.
+Codex CLI di riserva (OpenAI, identificativo gpt-6.3-astra secondo
+ASTRA-63, effort non esposto). Base 018c04106c8b0094253072518ef7d9ed6a0d1126
+della PR #974, stato precedente 24da050635d9f7ea58fd1f0efdd4cdb4bbb37e77.
+Le otto richieste preesistenti restano aperte. REM-0077 resta a 6d880b8d.
+Il backlog ha 75 task su 84 completati. 0060, 0062, 0063 e 0064
+soddisfano le dipendenze del DAG e restano sospesi per PERCORSO-G6.
+
+PERCORSO-G6 §2d e §3. NCP-U12 integrata a 43c92285, unica dipendenza
+di NCP-U15. Verificati gli identificativi su main, checkpoint, WIP
+di REM-0077 e riferimenti Git. Primo libero REM-0078. Verificati gli
+SHA-256 del piano e delle richieste sui codici a 92cdcc29, a53d4da2,
+98030e7a ed ed75f854. Contratto 07cc442f e WIP dcdc88e6ac9a82b3bb2ad210b95058f6a9ef3c27
+su governed/ocor-dev-rem-0078-ncp-u15 in .ocor/worktrees/rem-0078-ncp-u15.
+Dieci voci OPEN, 32 coppie scoperte in C2, C5, C6, C7 e C8.
+Inventario di 20 moduli e tre ulteriori file. Nessuna testa corrente
+fissa il diff di questa iterazione. Le riqualifiche si rimisurano sul RED.
+
+NCR-TESTS-004 richiede che le eccezioni restino scoperte e le voci OPEN.
+Per i due rifiuti prima di ACT-T01 ADD riga 2753 vieta la transizione
+che il controllo di credito presume. Riproduzione AST sulla base e
+sul WIP. Richiesta normativa OCOR-DEV-REM-0078-REASON-CODE-COVERAGE
+pubblicata a ab5d8a6dce68567709747e849f42fa2de2c53419,
+SHA-256 92574a47484f9224b61f2c3aa27c096f1995a798497737c4c5062909998538df.
+Due opzioni, raccomandata la prima. Nessuna modifica ai test o al runtime.
+
+Input 8/8. Nella venv di radice quattro NOT_EXECUTED, poi 14 PASS
+in Python 3.12.11. Preflight iniziale senza Python locale, PASS dopo
+uv sync offline frozen con extra test e lint. Le due etichette Fuseki
+puntavano a f5a11814. Il primo bootstrap di sviluppo è fallito su
+Fuseki, con config.ttl del worktree creato a 0600 per umask 077.
+Ripristinato il modo 0644 a blob invariato. Secondo avvio con init
+e fixture, 11 probe READY. Due teardown senza residui. Tetti 600 s
+per bootstrap, 120 s per passo successivo e 190 s per teardown,
+polling entro 60 s. Nessuna qualifica sullo stack di sviluppo.
+
+Integrità del registro e controlli mirati di copertura sulla base,
+34 PASS e 1045 sottocasi PASS, zero skip o errori. JUnit SHA-256
+e5433e287889afcdbbe1715c625bedd80f3e0e636964244d8dc063139584e6d9. Diagnostica e prove con
+tetto 180 s per comando. Piano inizialmente FAIL sul solo README.
+Aggiunta la sola voce esatta. Dopo il primo FAIL di assestamento,
+due esiti identici e conferma all'HEAD con 37 PASS e 2 NOT_EXECUTED
+(markdownlint e mmdc esterni). Mypy assente al primo tentativo,
+PASS su 160 file dopo il ripristino degli extra dal lock. Ruff, lingua,
+scope, RCCAD locale, teste e deriva verdi. 75 teste e 980 ingressi.
+Tetti 120 s per gate, 180 s per mypy e polling 30 s.
+
+DR-STATUS-CLOSURE-SYNC (2026-11-09). python ~/.ocor-codex/rem-0071/cycle0-disposition/dr.py
+su 208 voci, 131 intestazioni recenti e 29 storiche. Zero assenze,
+zero task integrati in blocker non aperti, zero correzioni. Rinviate
+53 anomalie pregresse fuori dal perimetro dei tre file al primo branch
+ammesso. Nove riferimenti verificati per oggetto, discendenza e SHA-256.
+Preambolo riletto a 2026-12-13T01:18:28Z, nove disposition assenti.
+Percorso rapido dello stato ancora bloccato dalla richiesta su REM-0071.
+PR #975 invariata, nessun rilancio di 49025636492. RED e GREEN del runtime,
+campagna, revisione preventiva, verifica e nuova CI NOT_EXECUTED.
+E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+Prossima azione. Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare in ordine le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION, OCOR-DEV-REM-0075-ITERATION-LIMIT, OCOR-DEV-REM-0076-S05-GUARD-ADMISSION, OCOR-DEV-REM-0077-MATRIX-GENERATOR-PARITY, OCOR-DEV-REM-0077-RUNNER-PROTECTION, OCOR-DEV-REM-0078-REASON-CODE-COVERAGE. Riprendere la prima unità sbloccata. Non rilanciare 49025636492 né integrare #975 a ec6492d5. Se le nove richieste restano pendenti, verificare le dipendenze effettive della riqualifica con supersession di OCOR-DEV-0061 (PERCORSO-G6 §2g e §3, NORMATIVE-CONFORMANCE-PLAN §3, U11 e U13 integrate). Se indipendente, iniziare contratto e inventario dei legami FGM, FR-118, FR-119 e release sul primo REM libero verificato, senza avviare campagne G6. NCP-U16 dipende da U15. Alla ripresa di REM-0078, iterazione 2 di stima 5 (stop a 3E), ciclo 0, partire da dcdc88e6ac9a82b3bb2ad210b95058f6a9ef3c27 su governed/ocor-dev-rem-0078-ncp-u15 in .ocor/worktrees/rem-0078-ncp-u15. Verificare la decisione sulla copertura, riesaminare i pin sul diff effettivo e iniziare il RED dei percorsi autorizzati senza adattare altri test.
