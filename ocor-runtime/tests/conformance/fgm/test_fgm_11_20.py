@@ -101,6 +101,7 @@ import test_ocor_dev_0057 as t57  # noqa: E402
 import test_ocor_dev_0058 as t58  # noqa: E402
 import test_ocor_dev_0059 as ops  # noqa: E402
 import test_ocor_dev_rem_0049 as c2_fixture  # noqa: E402
+import test_ocor_dev_rem_0050 as delivery  # noqa: E402
 import test_ocor_dev_rem_0058 as live_policy  # noqa: E402
 import test_ocor_dev_rem_0059 as read_fixture  # noqa: E402
 from ocor_runtime.c2_identity import IdentityRecord, IdentityRegistry  # noqa: E402
@@ -112,6 +113,7 @@ from ocor_runtime.c3.admission import C6_PRODUCER, gate_package_payload  # noqa:
 from ocor_runtime.c3.ports import C3Error, GovernedCanonicalCommitCommand  # noqa: E402
 from ocor_runtime.c4.marking_resolution import ResolvedMarkingEngine  # noqa: E402
 from ocor_runtime.c4_marking import MarkingSchemeDefinition, MarkingSet  # noqa: E402
+from ocor_runtime.c4.projector import CanonicalStateProjector  # noqa: E402
 from ocor_runtime.c6.engine import GovernedCommandIssuer  # noqa: E402
 from ocor_runtime.c6.adapters.postgres_stop import PostgresStopEpochStore  # noqa: E402
 from ocor_runtime.c6.safety import OutcomeStatus, SafetyError  # noqa: E402
@@ -128,6 +130,7 @@ from ocor_runtime.memory.model import (  # noqa: E402
     AdmissionLimits,
     AdmittedMemoryVersion,
     InstructionApproval,
+    LatticeMarkingResolver,
     MemoryAdmissionError,
     MemoryAdmissionService,
     MemoryKind,
@@ -717,6 +720,120 @@ def test_stale_projection_preserves_dissent_until_catch_up(
     ]
     assert world.snapshot(refs) == before and world.payload(dissent)["conflict"] == conflict
     assert audit_log.records() == [entry]
+
+
+# The C3 fixture signs commands and provides governance records. The C5 fixture
+# permits delivery and uses a dedicated Kafka topic. Neither decides deduplication.
+dsn = delivery.dsn
+postgres_backend = delivery.postgres_backend
+kafka = delivery.kafka
+projection = delivery.projection
+
+
+def test_duplicate_delivery_preserves_dissent_and_advances_only_for_a_new_commit(
+    campaign: Campaign, postgres_backend: delivery.Backend, kafka: delivery.C5Rig,
+    projection: c2_fixture.TypeDBProjectionAdapter,
+) -> None:
+    """FR-174: lose the consumer cursor after a durable apply, then redeliver from Kafka."""
+    world = campaign.consolidation_world()
+    assert_backends_real(campaign, world)
+    first = delivery._path(postgres_backend)
+    ctx = first.context
+    # Admit the conflicting observations under the same release, policy and
+    # resolvable marking as the signed outbox event.
+    world.markings = LatticeMarkingResolver(
+        MarkingSchemeDefinition(delivery.MARKING["scheme_id"], ["UNCLASSIFIED", "RESTRICTED"]),
+        {base.M_UNCLASSIFIED: "UNCLASSIFIED", ctx.classification_marking_ref: "RESTRICTED"},
+    )
+    world.admission = MemoryAdmissionService(
+        ledger=world.ledger, resolver=world.references, policy=world.guard, audit=world.admission_audit,
+        markings=world.markings, clock=world.clock, quota=base.RecordingAdmissionQuota(),
+        limits=AdmissionLimits(retention_horizons={"retention:standard": timedelta(days=365)}),
+    )
+    sources = t54.refs_of([
+        world.source(
+            name, (first.aggregate_ref, "access", value), ctx=ctx, vector=True,
+            bindings={**t54.PROJECT, "policy_bundle_digest": ctx.policy_bundle_digest,
+                      "ontology_release_digest": ctx.ontology_release_digest},
+        )
+        for name, value in (("initial", "open"), ("challenger", "closed"))
+    ])
+    outcome = world.consolidator().consolidate(
+        t54.consolidation_request(sources, kind="SEMANTIC", ctx=ctx), binding=t52.binding(ctx),
+    )
+    (dissent,) = outcome.dissent_refs
+    conflict = world.payload(dissent)["conflict"]
+    assert conflict["resolution"] == "UNRESOLVED"
+    assert {a["value"]: a["support_refs"] for a in conflict["alternatives"]} == {
+        "open": [sources[0]], "closed": [sources[1]],
+    }
+    refs = [*sources, outcome.derived_ref, dissent]
+    before = world.snapshot(refs)
+    ledger = world.ledger.records()
+    # Only the assessment and its evidence are signed, never either disputed value.
+    evidence = postgres_backend.records.evidence_records
+    first.binding["source_ref"] = dissent
+    evidence[first.evidence_ref] = dataclasses.replace(
+        evidence[first.evidence_ref], source_ref=dissent, content_digest=before[dissent][1],
+    )
+    first.canonical_delta = {"status": "ASSESSED", "dissent_digest": before[dissent][1]}
+    c3 = postgres_backend.service
+    r1 = c3.commit(first.command(first.freeze()))
+    relay = delivery._relay_worker(c3, kafka)
+    assert relay.relay_once(limit=10) == (r1.outbox_event_id,)
+    (original,) = kafka.consume(10)
+    assert original.envelope["source"]["source_record_id"] == r1.outbox_event_id
+    assert original.envelope["transport"]["source_transaction_id"] == r1.commit_id
+    assert original.envelope.correlation_id == ctx.correlation_id
+    assert CanonicalStateProjector(projection, release_digest=delivery.RELEASE).apply(original.envelope) is True
+
+    def assert_projection(commit: str, revision: int, status: str) -> None:
+        (fact,) = projection.projected_facts()
+        assert fact[:3] == (first.aggregate_ref, commit, revision)
+        assert json.loads(fact[3]) == {
+            "commit_id": commit, "revision": revision, "state": {"status": status, "dissent_digest": before[dissent][1]},
+        }
+        assert projection.current_watermark() == commit
+        assert projection.position("main", r1.commit_id) == 1
+        assert postgres_backend.revision(first.aggregate_ref) == postgres_backend.commits() == postgres_backend.outbox() == revision
+        assert postgres_backend.source_bindings(r1.commit_id) == {(first.binding["claim_ref"], dissent, first.evidence_ref)}
+        assert world.snapshot(refs) == before and world.ledger.records() == ledger
+        assert world.payload(dissent)["conflict"] == conflict
+
+    assert_projection(r1.commit_id, 1, "ASSESSED")
+    # Discard the first cursor, not the acknowledged outbox entry. A fresh
+    # projector must recover the deduplication decision from the store.
+    subscription = original.subscription_id
+    retry = kafka.backbone.poll(subscription, cursor=None)
+    (duplicate,) = retry.events
+    assert duplicate.subscription_id == subscription and duplicate.envelope is not original.envelope
+    assert duplicate.envelope.to_mapping() == original.envelope.to_mapping()
+    restarted = CanonicalStateProjector(projection, release_digest=delivery.RELEASE)
+    assert restarted.apply(duplicate.envelope) is False
+    assert_projection(r1.commit_id, 1, "ASSESSED")
+
+    second = delivery.GovernedPath(
+        first.records, first.fence, first.clock, aggregate_ref=first.aggregate_ref,
+        expected_revision=1, canonical_delta={"status": "CLOSED"},
+    )
+    r2 = c3.commit(second.command(second.freeze()))
+    assert relay.relay_once(limit=10) == (r2.outbox_event_id,)
+    (following,) = kafka.backbone.poll(subscription, cursor=retry.cursor).events
+    assert following.envelope.event_id != original.envelope.event_id
+    assert following.envelope["source"]["source_record_id"] == r2.outbox_event_id
+    assert restarted.apply(following.envelope) is True
+    assert projection.position("main", r2.commit_id) == 2
+    assert_projection(r2.commit_id, 2, "CLOSED")
+    (late,) = kafka.backbone.poll(subscription, cursor=None, max_records=1).events
+    assert late.envelope.to_mapping() == original.envelope.to_mapping()
+    assert restarted.apply(late.envelope) is False
+    assert_projection(r2.commit_id, 2, "CLOSED")
+    with psycopg.connect(campaign.dsn) as conn:
+        attempts = conn.execute(
+            "SELECT event_id, outcome FROM c3_delivery_attempt WHERE event_id IN (%s, %s)",
+            (r1.outbox_event_id, r2.outbox_event_id),
+        ).fetchall()
+    assert sorted(attempts) == sorted([(r1.outbox_event_id, "ACKNOWLEDGED"), (r2.outbox_event_id, "ACKNOWLEDGED")])
 
 
 def test_mission_thread_preserves_challenger_dissent(campaign: Campaign) -> None:
