@@ -1774,6 +1774,112 @@ def test_provenance_of_foreign_memory_matches_absence(
         assert audit_keys.openssl_verify(c2_fixture.module("audit").signing_payload(entry), base64.b64decode(entry.signature))
 
 
+def test_graph_walks_of_foreign_memory_match_absence(
+    campaign: Campaign, typedb: c2_fixture.TypeDBProjectionAdapter, compartment_projection: c2_fixture.ClassificationJena,
+    audit_keys: c2_fixture.AuditKeys, audit_log: Any,
+) -> None:
+    """NFR-006: neither graph operation may reveal a restricted anchor or expand through it."""
+    world = campaign.world()
+    assert_backends_real(campaign, world)
+    fixture = c2_fixture.Gateway(typedb, compartment_projection, audit_log)
+    store = compartment_projection.projection
+    context = c2_fixture.wire_context()
+    assert context["compartments"] == ["urn:ocor:compartment:alpha"]
+    assert typedb.apply_commit(fact_id="fact-1", commit_id="commit-1", payload="p")
+    root, foreign = c2_fixture.V1, c2_fixture.V2
+    hop, leaf, behind = c2_fixture.S_B, c2_fixture.S_C, c2_fixture.HIDDEN
+
+    def project(anchor: str, compartment: str, links: tuple[str, ...] = ()) -> str:
+        # Project admitted memory explicitly, keeping the classification constant across compartments.
+        item = world.admit(f"walk-{anchor.rsplit(':', 1)[-1]}", f"report for {anchor}",
+                           ctx=t52.context(compartments=(compartment,))).item
+        assert item.compartments == (compartment,)
+        mandatory = ("MM-" + compartment.upper(),)
+        fixture.objects.project(
+            object_id=anchor, resource_type_id=c2_fixture.VESSEL, commit_id="commit-1",
+            marking=MarkingSet({"classification": "SECRET"}), values={"name": anchor},
+            link_ids=links, provenance_ids=(item.version_ref,),
+        )
+        assert store.publish(
+            anchor, {"label": anchor, "provenanceRef": "urn:ocor:provenance:" + item.version_ref},
+            marking=markings._marking("SECRET", mandatory=mandatory), commit_id=f"urn:ocor:commit:{uuid.uuid4().hex}",
+        )
+        assert store.exists_authorized(anchor, markings._clearance(mandatory=mandatory))
+        return item.version_ref
+
+    project(leaf, "alpha")
+    project(hop, "alpha", (leaf,))
+    project(behind, "alpha")
+    project(root, "alpha", (foreign, hop))
+    assert not fixture.objects.get((foreign,))
+
+    def observe() -> list[Any]:
+        replies = []
+        for operation, edge_type in (("Explain", "urn:ocor:edge:explains"), ("Traverse", "urn:ocor:edge:link")):
+            def invoke(anchor: str, operation: str = operation) -> Any:
+                if operation == "Explain":
+                    return fixture.invoke(operation, {"context": context, "target": c2_fixture.ref(anchor),
+                                                      "max_depth": 3, "explanation_contract": c2_fixture.contract_call()})
+                return fixture.invoke(operation, {"context": context, "start": [c2_fixture.ref(anchor)],
+                                                  "traversal_contract": c2_fixture.contract_call()})
+
+            denied = invoke(foreign)
+            assert (denied.status, denied.media_type) == (403, "application/problem+json")
+            c2_fixture.assert_contract_valid("Problem", denied.body)
+            assert denied.body["reason_code"] == "POLICY_DENIED"
+            assert not {"served", "nodes", "edges", "redaction_count"} & denied.body.keys()
+            # Directly readable, yet unreachable from root without crossing the foreign node.
+            direct = invoke(behind)
+            assert direct.status == 200 and c2_fixture.node_ids(direct.body) == {behind}
+            assert not direct.body["edges"] and direct.body["served"].get("redaction_count", 0) == 0
+            visible = invoke(root)
+            assert (visible.status, visible.media_type) == (200, "application/json")
+            graph = visible.body
+            c2_fixture.assert_contract_valid("GraphResponse", graph)
+            edges = {(root, hop)}
+            if operation == "Explain":
+                edges.add((hop, leaf))
+            nodes = {node for pair in edges for node in pair}
+            assert len(graph["nodes"]) == len(nodes) and c2_fixture.node_ids(graph) == nodes
+            assert len(graph["edges"]) == len(edges)
+            assert {(e["from_ref"]["resource_id"], e["to_ref"]["resource_id"], e["edge_type_id"])
+                    for e in graph["edges"]} == {(a, b, edge_type) for a, b in edges}
+            assert behind not in json.dumps(graph)
+            served = graph["served"]
+            assert served["redaction_count"] == 1  # Same dangling link before publication.
+            assert served["served_commit"] == served["watermark"] == "commit-1"
+            assert served["branch"] == context["branch"] and served["ontology_release"] == context["ontology_release_digest"]
+            assert served["provenance_ref"] == canonical_digest({
+                "request_id": context["request_id"], "served_commit": "commit-1", "objects": sorted(nodes),
+            })
+            replies.extend((denied, direct, visible))
+            if operation == "Traverse":
+                # A withheld start, unlike an outgoing link, contributes no redaction.
+                for anchors in ((foreign, behind), (behind, foreign)):
+                    mixed = fixture.invoke(operation, {"context": context, "start": [c2_fixture.ref(a) for a in anchors],
+                                                       "traversal_contract": c2_fixture.contract_call()})
+                    assert mixed == direct
+                    replies.append(mixed)
+        return replies
+
+    before = observe()
+    hidden_version = project(foreign, "bravo", (behind,))
+    (stored,) = fixture.objects.get((foreign,))
+    assert stored.link_ids == (behind,) and stored.provenance_ids == (hidden_version,)
+    assert not store.exists_authorized(foreign, markings._clearance(mandatory=("MM-ALPHA",)))
+    after = observe()
+    assert after == before  # Includes all served metadata, error details, order, status and media type.
+    for reply in after:
+        body = json.dumps(reply.body)
+        assert foreign not in body and hidden_version not in body
+    denials = audit_log.records()
+    assert len(denials) == 4
+    for entry in denials:
+        assert entry.record["event_type"] == "C2_QUERY_DENIED" and entry.record["reason_code"] == "POLICY_DENIED"
+        assert entry.record["correlation_id"] == context["correlation_id"]
+        assert audit_keys.openssl_verify(c2_fixture.module("audit").signing_payload(entry), base64.b64decode(entry.signature))
+
+
 def test_json_ld_export_of_foreign_memory_matches_absence(
     campaign: Campaign, compartment_projection: c2_fixture.ClassificationJena,
 ) -> None:
