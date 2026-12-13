@@ -10,8 +10,9 @@ Oracles: LLD v1.1 §7.2 (the ``FGM-11``..``FGM-20`` rows, quoted in
 ``CAMPAIGN``), ADD v1.3 Part II §§2.4-2.13 and the IRB acceptance text of the
 requirements that ``docs/development_plan/OCOR_TRACEABILITY_PLAN.csv`` assigns
 to this task for verification.  Every FGM identifier has exactly one positive
-and one negative qualifying case below; each case names the specific
-requirements it verifies, never the generic task requirement.
+and one negative scenario below. The per-function declarations combine
+the traceability plan with the backlog's FGM assignments. They do not
+replace the separate method evidence for mixed and non-test requirements.
 
 Every qualifying case runs the real G5 composition -- the OCOR-DEV-0050
 admission service, the OCOR-DEV-0051/0053 store and embedding coordinators,
@@ -26,10 +27,11 @@ schema per world), Qdrant 1.15.1 (native and parallel vector indexes, one
 namespace per world), OpenBao 2.6.2 transit (content encryption, C6 gate and
 deletion-checkpoint signatures) and the OPA of the bootstrap stack (C6
 promotion policy).  FGM-17 also runs the real C8 tool boundary of
-OCOR-DEV-0047/REM-0027 (``ToolCallRuntime`` over the real capability
-authority, emergency-stop controller, sandbox, budget and C6 outcome
-reconciler); its stop controller is the kill switch memory reads its stop
-epoch from, and its tools reach memory only through the lease channel.  The worlds, the 0061 campaign world and the explicit
+OCOR-DEV-REM-0058 (contract-bound ToolCallRuntime, grant ledger,
+signed stop epochs on PostgreSQL, sandbox, budgets and PostgreSQL-audited
+reconciliation). Memory and C8 read the same durable stop epoch. Tools
+reach memory only through the lease channel. The worlds, the 0061
+campaign world and the explicit
 policy/authority test ports are imported from the sealed G5/G6 modules; no
 imported test function is collected again.  A missing backend fails, it
 never skips.  The two structural cases at the end bind the campaign to the
@@ -59,9 +61,11 @@ stop or the revocation is refused.
 
 from __future__ import annotations
 
+import base64
 import csv
 import dataclasses
 import inspect
+import json
 import re
 import sys
 import tempfile
@@ -91,12 +95,17 @@ import test_ocor_dev_0057 as t57  # noqa: E402
 import test_ocor_dev_0058 as t58  # noqa: E402
 import test_ocor_dev_0059 as ops  # noqa: E402
 from ocor_runtime.c2_identity import IdentityRecord, IdentityRegistry  # noqa: E402
-from ocor_runtime.c3.ports import GovernedCanonicalCommitCommand  # noqa: E402
-from ocor_runtime.c4_marking import MarkingEngine, MarkingSchemeDefinition, MarkingSet  # noqa: E402
-from ocor_runtime.c6.safety import EmergencyStopController, OutcomeReconciler, OutcomeStatus, SafetyError  # noqa: E402
-from ocor_runtime.c6_capabilities import CapabilityAuthority, CapabilityLease  # noqa: E402
-from ocor_runtime.c8.tool_runtime import ToolCallRuntime, ToolRuntimeError  # noqa: E402
-from ocor_runtime.c8_agent import StrictSandbox, TokenBudget  # noqa: E402
+import c6_safety_fixture as safety  # noqa: E402
+import c8_tool_runtime_fixture as c8  # noqa: E402
+from ocor_runtime.c1.signing import ed25519_verify  # noqa: E402
+from ocor_runtime.c3.admission import C6_PRODUCER, gate_package_payload  # noqa: E402
+from ocor_runtime.c3.ports import C3Error, GovernedCanonicalCommitCommand  # noqa: E402
+from ocor_runtime.c4.marking_resolution import ResolvedMarkingEngine  # noqa: E402
+from ocor_runtime.c4_marking import MarkingSchemeDefinition, MarkingSet  # noqa: E402
+from ocor_runtime.c6.adapters.postgres_stop import PostgresStopEpochStore  # noqa: E402
+from ocor_runtime.c6.safety import OutcomeStatus, SafetyError  # noqa: E402
+from ocor_runtime.c8.tool_contract import ToolBinding, ToolContract, wire_digest  # noqa: E402
+from ocor_runtime.c8.tool_runtime import ToolGrant, ToolRuntimeError  # noqa: E402
 from ocor_runtime.kernel.canonical import canonical_digest  # noqa: E402
 from ocor_runtime.memory.deletion import DeletionJournalSnapshot, DeletionRecoveryError  # noqa: E402
 from ocor_runtime.memory.lifecycle import JournalTombstoneStore  # noqa: E402
@@ -109,7 +118,7 @@ from ocor_runtime.memory.model import (  # noqa: E402
     MemoryKind,
 )
 from ocor_runtime.memory.lifecycle import LifecycleGuardPolicy  # noqa: E402
-from ocor_runtime.memory.operations import MemoryQuotaDemand  # noqa: E402
+from ocor_runtime.memory.operations import MemoryAdmissionQuota, MemoryOperationsLimits, MemoryQuotaDemand  # noqa: E402
 from ocor_runtime.memory.promotion import MemoryPromotionService  # noqa: E402
 from ocor_runtime.memory.retrieval import MemoryRetrievalError, RetrievalMode  # noqa: E402
 from ocor_runtime.memory.stores import MemoryPartition  # noqa: E402
@@ -125,7 +134,7 @@ TEXT = life.TEXT
 HOLD = life.HOLD
 
 # The FGM rows of LLD v1.1 §7.2 (scenario, oracle) and the requirements each
-# case verifies.  ``test_campaign_rows_match_the_normative_lld_table`` and
+# case references in the CSV.  ``test_campaign_rows_match_the_normative_lld_table`` and
 # ``test_every_planned_requirement_is_bound_to_a_positive_and_negative_case``
 # keep this binding mechanical.
 CAMPAIGN: dict[str, tuple[str, str, tuple[str, ...]]] = {
@@ -300,6 +309,7 @@ def absent_everywhere(world: f10.FgmWorld, item_id: str, text: str = TEXT) -> bo
 def test_fgm_11_positive_a_legal_hold_blocks_every_deletion_and_release_restores_the_prior_disposition(
     campaign: Campaign,
 ) -> None:
+    """FGM-11 (positive) — FR-118."""
     world = campaign.world()
     assert_backends_real(campaign, world)
     items = life.populate(world)
@@ -338,6 +348,7 @@ def test_fgm_11_positive_a_legal_hold_blocks_every_deletion_and_release_restores
 def test_fgm_11_negative_invalid_or_unreleased_holds_never_change_the_item_and_every_refusal_is_audited(
     campaign: Campaign,
 ) -> None:
+    """FGM-11 (negative) — FR-118."""
     world = campaign.world()
     items = life.populate(world)
     before = life.ledger_snapshot(world)
@@ -383,6 +394,7 @@ def test_fgm_11_negative_invalid_or_unreleased_holds_never_change_the_item_and_e
 def test_fgm_12_positive_a_partial_deletion_is_incomplete_and_closed_until_a_retry_completes_it(
     campaign: Campaign,
 ) -> None:
+    """FGM-12 (positive) — FR-118."""
     replica = life.FailingParticipant(failures=1)
     world = campaign.world(tombstones=JournalTombstoneStore(campaign.tmp() / "tombstones.jsonl"), replica=replica)
     assert_backends_real(campaign, world)
@@ -414,6 +426,7 @@ def test_fgm_12_positive_a_partial_deletion_is_incomplete_and_closed_until_a_ret
 
 
 def test_fgm_12_negative_an_incomplete_or_interrupted_deletion_never_reopens_or_serves_the_item(campaign: Campaign) -> None:
+    """FGM-12 (negative) — FR-118."""
     replica = life.FailingParticipant(failures=5)
     world = campaign.world(replica=replica)
     items = life.populate(world)
@@ -452,6 +465,7 @@ def test_fgm_12_negative_an_incomplete_or_interrupted_deletion_never_reopens_or_
 def test_fgm_13_positive_conflicting_sources_keep_every_alternative_and_a_dissent_without_majority_merge(
     campaign: Campaign,
 ) -> None:
+    """FGM-13 (positive) — FR-010, FR-118, FR-174."""
     world = campaign.consolidation_world()
     assert_backends_real(campaign, world)
     records = t54.convoy_sources(world)  # five 'open' against one 'closed', unanimous sector
@@ -486,6 +500,7 @@ def test_fgm_13_positive_conflicting_sources_keep_every_alternative_and_a_dissen
 
 
 def test_fgm_13_negative_dissent_cannot_be_erased_rewritten_or_merged_around_the_service(campaign: Campaign) -> None:
+    """FGM-13 (negative) — FR-010, FR-118, FR-174."""
     world = campaign.consolidation_world()
     records = t54.convoy_sources(world)
     refs = t54.refs_of(records)
@@ -549,6 +564,10 @@ def procedural_world(campaign: Campaign) -> tuple[f10.FgmWorld, ApprovalResolver
         ledger=world.ledger,
         resolver=resolver,
         audit=world.admission_audit,
+        quota=MemoryAdmissionQuota(
+            metadata=world.metadata, ledger=world.ledger, limits=MemoryOperationsLimits(),
+            serialization=ops.PostgresSerializedQuota(campaign.dsn, world.metadata.schema),
+        ),
         policy=LifecycleGuardPolicy(base.Policy(), ledger=world.ledger),
         markings=world.markings,
         clock=world.clock,
@@ -586,6 +605,7 @@ def procedural_assembly(world: f10.FgmWorld, operation: str) -> dict[str, Any]:
 def test_fgm_14_positive_a_separately_approved_procedure_is_eligible_and_every_use_revalidates_live_controls(
     campaign: Campaign,
 ) -> None:
+    """FGM-14 (positive) — FR-118, FR-140, NFR-016."""
     world, resolver = procedural_world(campaign)
     assert_backends_real(campaign, world)
     resolver.approvals[APPROVAL] = approval()
@@ -619,6 +639,7 @@ def test_fgm_14_positive_a_separately_approved_procedure_is_eligible_and_every_u
 def test_fgm_14_negative_without_a_separate_exact_current_approval_or_live_policy_a_procedure_never_activates(
     campaign: Campaign,
 ) -> None:
+    """FGM-14 (negative) — FR-118, FR-140, NFR-016."""
     world, resolver = procedural_world(campaign)
     before = life.ledger_snapshot(world)
     # FR-140: no approval, a self-approval, another item, other content, another tenant or an expired one.
@@ -678,6 +699,7 @@ def test_fgm_14_negative_without_a_separate_exact_current_approval_or_live_polic
 
 
 def test_fgm_15_positive_promotion_commits_only_through_the_complete_c6_c3_path(campaign: Campaign) -> None:
+    """FGM-15 (positive) — FR-118, NFR-016."""
     backends = campaign.promotion_backends()
     with t58.workflow(backends) as x:
         assert_backends_real(campaign, x.w)
@@ -688,7 +710,22 @@ def test_fgm_15_positive_promotion_commits_only_through_the_complete_c6_c3_path(
         before = x.w.ledger.records()
         assert x.c3.read(x.ctx.tenant_id, "Situation", x.req["target_aggregate_ref"]) is None
         receipt = x.consumer.commit(x.result.audit_ref, binding=t52.binding(x.ctx))
-        command = GovernedCanonicalCommitCommand.from_mapping(x.body["command"])
+        # The proposal and the signed GatePackage frozen by C6 are distinct.
+        # The original proposal alone must *fail* C3 receipt verification.
+        with pytest.raises(C3Error) as mismatch:
+            receipt.verify(GovernedCanonicalCommitCommand.from_mapping(x.body["command"]))
+        assert mismatch.value.reason_code == "COMMIT_RECEIPT_MISMATCH"
+        package = x.governed.records.gate_package(receipt.gate_package_digest)
+        assert package is not None and package.digest == receipt.gate_package_digest
+        assert package.keyid == t58.governed_path.CONSUMER_KEYID and package.payload["producer"] == C6_PRODUCER
+        assert ed25519_verify(
+            t58.governed_path.CONSUMER_KEY.public_key, package.signed_bytes(), base64.b64decode(package.signature, validate=True)
+        )
+        command = GovernedCanonicalCommitCommand.from_mapping(dict(x.body["command"], gate_package_digest=package.digest))
+        assert package.digest == canonical_digest(gate_package_payload(
+            command.to_mapping(), ontology_release_digest=x.ctx.ontology_release_digest,
+            stop_epoch=x.governed.fence.current_stop_epoch(), frozen_at=package.payload["frozen_at"],
+        ))
         assert receipt.verify(command) == receipt
         state = x.c3.read(x.ctx.tenant_id, "Situation", x.req["target_aggregate_ref"])
         assert state is not None and state.revision == 1 and dict(state.state) == command.canonical_delta
@@ -697,13 +734,17 @@ def test_fgm_15_positive_promotion_commits_only_through_the_complete_c6_c3_path(
         assert x.w.ledger.records() == before
         assert x.audit.actions() == ["proposeMemoryPromotion.recorded", "commitMemoryPromotion.intent", "commitMemoryPromotion.completed"]
         again = x.consumer.commit(x.result.audit_ref, binding=t52.binding(x.ctx))
-        assert again.replayed is True and again.commit_id == receipt.commit_id
+        # The C6 emission fence returns the confirmed receipt without re-sending to C3.
+        assert again == receipt and again.commit_id == receipt.commit_id
+        with psycopg.connect(campaign.dsn) as conn:
+            assert conn.execute("SELECT count(*) FROM c3_outbox WHERE aggregate_ref=%s", (x.req["target_aggregate_ref"],)).fetchone() == (1,)
         assert x.c3.current_revision(x.ctx.tenant_id, "Situation", x.req["target_aggregate_ref"]) == 1
 
 
 def test_fgm_15_negative_no_direct_write_smuggled_authority_or_missing_c6_control_reaches_canonical_state(
     campaign: Campaign,
 ) -> None:
+    """FGM-15 (negative) — FR-118, NFR-016."""
     backends = campaign.promotion_backends()
     with t58.workflow(backends) as x:
         before = x.w.ledger.records()
@@ -811,6 +852,7 @@ def _lookups(world: f10.FgmWorld, since: tuple[int, int]) -> list[tuple[str, str
 def test_fgm_16_positive_unauthorized_compartments_change_no_content_existence_rank_count_cache_or_work(
     campaign: Campaign,
 ) -> None:
+    """FGM-16 (positive) — FR-006, FR-119, NFR-006."""
     clean, noisy = _non_interference_worlds(campaign)
     assert_backends_real(campaign, noisy)
     observed: dict[str, Any] = {}
@@ -860,6 +902,7 @@ def test_fgm_16_positive_unauthorized_compartments_change_no_content_existence_r
 
 
 def test_fgm_16_negative_probes_of_unauthorized_memory_are_indistinguishable_from_absence(campaign: Campaign) -> None:
+    """FGM-16 (negative) — FR-006, FR-119, NFR-006."""
     clean, noisy = _non_interference_worlds(campaign)
 
     def shape(world: f10.FgmWorld, text: str) -> dict[str, Any]:
@@ -894,7 +937,7 @@ def test_fgm_16_negative_probes_of_unauthorized_memory_are_indistinguishable_fro
 # --------------------------------------------------------------------------
 
 
-# The FGM-17 tool path: the real OCOR-DEV-0047/REM-0027 C8 tool boundary.  Its
+# The FGM-17 tool path: the real OCOR-DEV-REM-0058 C8 tool boundary.  Its
 # ``EmergencyStopController`` is the kill switch memory reads its stop epoch
 # from, so one accepted stop fences both memory use and tool dispatch; the
 # registered tools reach the world's real memory only through the lease channel
@@ -924,53 +967,74 @@ class ControllerStop:
         self.reads += 1
         if self.stop_at_read == self.reads:
             self.boundary.accept_stop()
-        return self.boundary.stop.epoch
+        return self.boundary.stop.reader.current_stop_epoch()
 
 
 class ToolBoundary:
-    """``ToolCallRuntime`` over the real ``CapabilityAuthority``, ``MarkingEngine``,
-    ``EmergencyStopController``, ``StrictSandbox``, ``TokenBudget`` and C6
-    ``OutcomeReconciler``, with tools that use the world's real memory."""
+    """C8 grant and Delegation with the signed C6 stop shared by retrieval and dispatch.
 
-    def __init__(self, world: f10.FgmWorld) -> None:
+    The OCOR-DEV-0047 fixture supplies a permitting decision port and agent
+    bindings. Refusals must come from the live stop or revocation controls.
+    """
+
+    def __init__(self, world: f10.FgmWorld, campaign: Campaign) -> None:
         self.world = world
         self.effects: list[tuple[str, tuple[str, ...]]] = []
         self.late: list[str] = []
         self.settled = threading.Event()
         self.stop_accepted_at: float | None = None
-        self.sandbox = StrictSandbox()
-        self.authority = CapabilityAuthority(issuer="fgm-17-authority")
-        self.stop = EmergencyStopController()
+        self.stop_requested_at: float | None = None
+        epochs = PostgresStopEpochStore(campaign.dsn, schema=campaign._schema())
+        epochs.initialize()
+        self.stop = safety.stop_controller(epochs=epochs)
+        # Dispatch must observe a committed transition through a separate reader.
+        dispatch_stop = safety.stop_reader(PostgresStopEpochStore(campaign.dsn, schema=epochs.schema))
         self.identities = IdentityRegistry(
             IdentityRecord(canonical_id=human, attributes={"principal_kind": "HUMAN", "status": "ACTIVE", "roles": ""})
             for human in (*RESET_APPROVERS, RESET_REQUESTER)
         )
-        self.runtime = ToolCallRuntime(
-            sandbox=self.sandbox,
-            authority=self.authority,
-            marking_engine=MarkingEngine([MarkingSchemeDefinition("classification", levels=("UNCLASSIFIED", "SECRET", "TOP_SECRET"))]),
-            stop=self.stop,
-            reconciler=OutcomeReconciler(),
+        self.control = c8.ToolRuntimeWorld(
+            context=CALLER, stop=dispatch_stop, now=datetime.now(UTC),
+            marking_engine=ResolvedMarkingEngine([
+                MarkingSchemeDefinition("classification", levels=("UNCLASSIFIED", "SECRET", "TOP_SECRET"))
+            ]),
         )
+        self.runtime = self.control.runtime
         self.memory_stop = ControllerStop(self)
         world.stop = self.memory_stop
-        self.lease = self.issue()
         self.after_recall: Callable[[], None] | None = None
-        self.sandbox.register_tool("recall_memory", self._recall)
-        self.sandbox.register_tool("act_on", self._act)
-        self.sandbox.register_tool("slow_recall", self._slow_recall)
+        query = {"const": RECALL, "type": "string"}
+        hits = {"type": "array", "items": {"type": "string"}, "minItems": 1, "uniqueItems": True}
+        count = {"type": "integer", "minimum": 0}
+        self._register("recall_memory", self._recall, "text", query, hits)
+        self._register("act_on", self._act, "found", hits, count)
+        self._register("slow_recall", self._slow_recall, "text", query, count)
+        self.control._authorize()  # Reissue the fixture Authority for exactly the registered tools.
+        self.lease = self.issue()
 
-    def issue(self) -> CapabilityLease:
-        return self.authority.issue(
-            subject=CALLER.effective_principal_id,
-            capabilities=[f"tool:{tool}" for tool in ("recall_memory", "act_on", "slow_recall")],
-            resources=["recall_memory", "act_on", "slow_recall"],
-            issued_at=datetime.now(UTC) - timedelta(minutes=1),
-            ttl=timedelta(hours=1),
-        )
+    def _register(self, name: str, adapter: Callable[..., Any], parameter: str,
+                  argument: dict[str, Any], result: dict[str, Any]) -> None:
+        document = c8.contract_document(name, CALLER.digest())
+        inputs = {"type": "object", "required": [parameter], "additionalProperties": False, "properties": {parameter: argument}}
+        for field_name, schema in (("input_schema", inputs), ("output_schema", result)):
+            schema_id = f"urn:ocor:schema:fgm17:{name.replace('_', '-')}:{field_name.split('_')[0]}"
+            digest = self.control.schemas.add(schema_id, "1.0.0", schema)
+            document[field_name] = {"schema_id": schema_id, "version": "1.0.0", "digest": digest}
+        document["error_codes"] = [*document["error_codes"], "CAPABILITY_REVOKED", "EMERGENCY_STOP_ACTIVE"]
+        del document["contract_digest"]
+        document["contract_digest"] = wire_digest(document)
+        contract = ToolContract.from_document(document, schemas=self.control.schemas)
+        self.control.registry.register(contract, ToolBinding(
+            tool_name=name, binding_id=f"urn:ocor:tool-binding:fgm17:{name.replace('_', '-')}",
+            contract_id=contract.contract_id, contract_version=contract.version,
+            contract_digest=contract.contract_digest, adapter=adapter, egress_destinations=(),
+        ))
+
+    def issue(self) -> ToolGrant:
+        return self.control.grant("recall_memory", "act_on", "slow_recall", issued_at=datetime.now(UTC))
 
     def _authorize(self, tool: str) -> None:
-        self.runtime.authorize_effect(self.lease, tool, subject=CALLER.effective_principal_id, at=datetime.now(UTC))
+        self.runtime.authorize_effect(self.lease, tool, agent=self.control.agent, at=datetime.now(UTC))
 
     def recall(self) -> tuple[str, ...]:
         """One use of memory by a tool: lease channel, then the real governed search."""
@@ -980,19 +1044,23 @@ class ToolBoundary:
         self.effects.append(("recall_memory", found))
         return found
 
-    def _recall(self, _: str) -> tuple[str, ...]:
+    def _recall(self, text: str) -> list[str]:
+        assert text == RECALL
         found = self.recall()
         if self.after_recall is not None:
             self.after_recall()
-        return found
+        return list(found)
 
-    def _act(self, found: tuple[str, ...]) -> int:
+    def _act(self, found: list[str]) -> int:
         self._authorize("act_on")
         self.effects.append(("act_on", tuple(found)))
         return len(found)
 
-    def _slow_recall(self, _: str) -> int:
+    def _slow_recall(self, text: str) -> int:
         """A tool that does not cooperate: a native wait, then a late use of memory from its ``finally``."""
+        assert text == RECALL
+        # Race the native wait, not the database reads preceding dispatch.
+        self.accept_stop_later(STOP_AFTER_SECONDS)
         try:
             time.sleep(NATIVE_WAIT_SECONDS)
         finally:
@@ -1011,7 +1079,8 @@ class ToolBoundary:
         """The external control plane accepts the stop on its own thread."""
 
         def run() -> None:
-            self.stop.activate(reason="FGM-17 kill switch", at=datetime.now(UTC))
+            self.stop_requested_at = time.monotonic()
+            safety.activate(self.stop, reason="FGM-17 kill switch", at=datetime.now(UTC))
             self.stop_accepted_at = time.monotonic()
 
         worker = threading.Thread(target=run)
@@ -1028,10 +1097,13 @@ class ToolBoundary:
     def reset(self) -> None:
         now = datetime.now(UTC)
         self.stop.finish_draining(at=now)
-        self.stop.request_reset(approvers=RESET_APPROVERS, identities=self.identities, requester=RESET_REQUESTER, at=now)
+        self.stop.request_reset(
+            approvers=RESET_APPROVERS, recovery=safety.recovery(RESET_APPROVERS),
+            identities=self.identities, requester=RESET_REQUESTER, at=now,
+        )
         self.stop.confirm_reset(at=now)
 
-    def invoke(self, expression: str, *, tool_name: str = "recall_memory", lease: CapabilityLease | None = None,
+    def invoke(self, expression: str, *, tool_name: str = "recall_memory", lease: ToolGrant | None = None,
                stop_epoch: int | None = None) -> Any:
         return self.runtime.invoke(
             tool_name,
@@ -1041,7 +1113,8 @@ class ToolBoundary:
             context=CALLER,
             content_marking=TOOL_MARKING,
             clearance=TOOL_CLEARANCE,
-            budget=TokenBudget(1000),
+            budget=self.control.budget(1000),
+            **self.control.call_bindings(),
             estimated_tokens=10,
             stop_epoch=self.stop.epoch if stop_epoch is None else stop_epoch,
             at=datetime.now(UTC),
@@ -1075,6 +1148,7 @@ def _search_events(world: f10.FgmWorld) -> list[tuple[object, object]]:
 def test_fgm_17_positive_a_kill_switch_or_revocation_racing_a_use_leaves_no_retrieval_or_tool_influence(
     campaign: Campaign,
 ) -> None:
+    """FGM-17 (positive) — FR-038, FR-119, FR-174."""
     world = campaign.world()
     assert_backends_real(campaign, world)
     t57.populate(world)
@@ -1113,44 +1187,57 @@ def test_fgm_17_positive_a_kill_switch_or_revocation_racing_a_use_leaves_no_retr
     world.policy = granted
     # FR-038 tool path: the real C8 boundary, one kill switch with memory.  Control: before any
     # stop a governed tool use of memory is dispatched and influences the next tool.
-    tools = ToolBoundary(world)
+    tools = ToolBoundary(world, campaign)
     receipt = tools.invoke("act_on(recall_memory(text))")
     found = tools.effects[0][1]
     assert found and tools.effects == [("recall_memory", found), ("act_on", found)]
     assert receipt.result == len(found) and receipt.stop_epoch == tools.stop.epoch == 0
     assert tools.runtime.reconciler.records == ()
+    assert [i.tool_name for i in receipt.invocations] == ["recall_memory", "act_on"]
+    assert receipt.invocations[0].output_digest == wire_digest(list(found))
+    assert receipt.invocations[1].input_digest == wire_digest({"found": list(found)})
     # Kill switch accepted while the tool's retrieval is in flight: the retrieval is denied and
     # audited, the call is EXECUTION_UNKNOWN and reconciled, the next tool is never dispatched.
     tools.effects.clear()
     events = len(world.audit.events)
     tools.memory_stop.stop_at_read = tools.memory_stop.reads + 2
-    refused = tools.refused("act_on(recall_memory(text))", "STOP_BOUND_DENIED")
+    refused = tools.refused("act_on(recall_memory(text))", "EMERGENCY_STOP_ACTIVE")
     assert tools.stop_accepted_at is not None and tools.effects == []
     tools.assert_reconciled(refused, "recall_memory")
     assert [(e["action"], e["reason_code"]) for e in world.audit.events[events:]] == [("searchMemory.denied", "STOP_EPOCH_MISMATCH")]
     # After the stop the pre-stop lease is dead on the lease channel: no later use reaches memory.
     with pytest.raises(ToolRuntimeError) as late:
         tools.recall()
-    assert late.value.reason_code == "STOP_BOUND_DENIED" and len(world.audit.events) == events + 1
+    assert late.value.reason_code == "EMERGENCY_STOP_ACTIVE" and len(world.audit.events) == events + 1
     # Delegation revoked after a use of memory, while the expression runs: the tool that would act
     # on it is refused at its dispatch (ADD v1.3 Part II §2.12: every tool invocation re-evaluates
     # the live capability and delegation), so the revoked grant has no further tool influence.
-    tools = ToolBoundary(world)
-    tools.after_recall = lambda: tools.authority.revoke(tools.lease.lease_id, at=datetime.now(UTC))
-    with pytest.raises(Exception) as revoked:
+    tools = ToolBoundary(world, campaign)
+    tools.after_recall = lambda: tools.control.grants.revoke(tools.lease.lease_id, at=datetime.now(UTC))
+    with pytest.raises(ToolRuntimeError) as revoked:
         tools.invoke("act_on(recall_memory(text))")
     assert tools.names() == ["recall_memory"]
     assert isinstance(revoked.value, ToolRuntimeError), f"the dispatch gate let the revoked lease through: {revoked.value!r}"
-    assert revoked.value.reason_code == "CAPABILITY_DENIED" and revoked.value.execution_unknown is False
+    assert revoked.value.reason_code == "CAPABILITY_REVOKED" and revoked.value.execution_unknown is False
     events = len(world.audit.events)
     with pytest.raises(ToolRuntimeError) as late:
         tools.recall()
-    assert late.value.reason_code == "CAPABILITY_DENIED" and len(world.audit.events) == events
+    assert late.value.reason_code == "CAPABILITY_REVOKED" and len(world.audit.events) == events
+    # Withdraw the Delegation itself, leaving the tool grant intact.
+    tools = ToolBoundary(world, campaign)
+    tools.after_recall = lambda: tools.control.controls.revoke(tools.lease.delegation_ref)
+    denied = tools.refused("act_on(recall_memory(text))", "CAPABILITY_REVOKED")
+    assert tools.names() == ["recall_memory"] and not denied.execution_unknown
+    events = len(world.audit.events)
+    with pytest.raises(ToolRuntimeError) as withdrawn:
+        tools.recall()
+    assert withdrawn.value.reason_code == "CAPABILITY_REVOKED" and len(world.audit.events) == events
     # NFR-048: zero memory mutation by any racing use.
     assert life.ledger_snapshot(world) == ledger
 
 
 def test_fgm_17_negative_after_a_kill_switch_or_revoked_delegation_no_earlier_grant_can_be_used(campaign: Campaign) -> None:
+    """FGM-17 (negative) — FR-038, FR-119, FR-174."""
     world = campaign.world()
     t57.populate(world)
     world.admit("source", "harbour patrol schedule promotion source")
@@ -1174,33 +1261,36 @@ def test_fgm_17_negative_after_a_kill_switch_or_revoked_delegation_no_earlier_gr
     # FR-038 tool path: a lease issued before the kill switch never reaches a tool or memory again,
     # whatever epoch is presented and even after the dual-control reset (LLD v1.1 §4.3).
     stopped = world.stop
-    tools = ToolBoundary(world)
+    tools = ToolBoundary(world, campaign)
     tools.accept_stop()
     events = len(world.audit.events)
-    tools.refused("act_on(recall_memory(text))", "STOP_BOUND_DENIED")
-    tools.refused("act_on(recall_memory(text))", "STOP_BOUND_DENIED", stop_epoch=0)
+    tools.refused("act_on(recall_memory(text))", "EMERGENCY_STOP_ACTIVE")
+    tools.refused("act_on(recall_memory(text))", "EMERGENCY_STOP_ACTIVE", stop_epoch=0)
     tools.reset()
     assert tools.stop.epoch == 2
-    tools.refused("act_on(recall_memory(text))", "STOP_BOUND_DENIED")
+    tools.refused("act_on(recall_memory(text))", "EMERGENCY_STOP_ACTIVE")
     with pytest.raises(ToolRuntimeError) as late:
         tools.recall()
-    assert late.value.reason_code == "STOP_BOUND_DENIED"
+    assert late.value.reason_code == "EMERGENCY_STOP_ACTIVE"
     # A revoked lease of the new epoch is refused before any tool or memory use.
     tools.lease = tools.issue()
-    tools.authority.revoke(tools.lease.lease_id, at=datetime.now(UTC))
-    tools.refused("act_on(recall_memory(text))", "CAPABILITY_DENIED")
+    tools.control.grants.revoke(tools.lease.lease_id, at=datetime.now(UTC))
+    tools.refused("act_on(recall_memory(text))", "CAPABILITY_REVOKED")
     assert tools.effects == [] and tools.runtime.reconciler.records == () and len(world.audit.events) == events
     # A tool that does not cooperate races the stop: the call is refused within the containment
     # target and reconciled, and its late use of memory from a ``finally`` is refused on the lease
     # channel.  An effect on a channel the platform does not govern stays the declared residual.
-    tools = ToolBoundary(world)
-    tools.accept_stop_later(STOP_AFTER_SECONDS)
-    refused = tools.refused("slow_recall(text)", "STOP_BOUND_DENIED", tool_name="slow_recall")
+    tools = ToolBoundary(world, campaign)
+    refused = tools.refused("slow_recall(text)", "EMERGENCY_STOP_ACTIVE", tool_name="slow_recall")
     returned = time.monotonic()
     assert tools.settled.wait(NATIVE_WAIT_SECONDS + 5.0)
     assert tools.stop_accepted_at is not None and returned - tools.stop_accepted_at <= CONTAINMENT_TARGET_SECONDS
+    # The commit can be visible before activate() returns. Bound the interval
+    # conservatively from before the write and verify the signed epoch.
+    assert tools.stop_requested_at is not None and 0 <= returned - tools.stop_requested_at <= CONTAINMENT_TARGET_SECONDS
+    assert tools.control.reader.current_stop_epoch() == tools.stop.epoch == 1
     tools.assert_reconciled(refused, "slow_recall")
-    assert tools.late == ["STOP_BOUND_DENIED"] and tools.effects == [] and len(world.audit.events) == events
+    assert tools.late == ["EMERGENCY_STOP_ACTIVE"] and tools.effects == [] and len(world.audit.events) == events
     world.stop = stopped
     # Revoked delegation: retrieval is refused and earlier proposals cannot be consumed.
     world.policy.permitted = False
@@ -1225,6 +1315,7 @@ def test_fgm_17_negative_after_a_kill_switch_or_revoked_delegation_no_earlier_gr
 
 
 def test_fgm_18_positive_a_restored_backup_never_resurrects_and_reconciles_the_tombstone(campaign: Campaign) -> None:
+    """FGM-18 (positive) — FR-118."""
     d = t56.drill(campaign, campaign.tmp(), twin=True)
     assert_backends_real(campaign, d.restored)
     x, twin = d.items["x"], d.items["twin"]
@@ -1278,6 +1369,7 @@ def test_fgm_18_positive_a_restored_backup_never_resurrects_and_reconciles_the_t
 def test_fgm_18_negative_unauthenticated_incomplete_or_stale_reconciliation_keeps_the_restore_closed(
     campaign: Campaign,
 ) -> None:
+    """FGM-18 (negative) — FR-118."""
     replica = life.FailingParticipant(failures=1)
     d = t56.drill(campaign, campaign.tmp(), replica=replica)
     replica.track(d.items["y"])
@@ -1345,6 +1437,7 @@ def _pressure_world(campaign: Campaign) -> tuple[f10.FgmWorld, MemoryPartition]:
 def test_fgm_19_positive_pressure_and_retention_select_deterministically_and_protect_the_legal_hold(
     campaign: Campaign,
 ) -> None:
+    """FGM-19 (positive) — FR-118."""
     selections = []
     for _ in range(2):  # the same inventory on two worlds selects identically
         world, partition = _pressure_world(campaign)
@@ -1377,6 +1470,7 @@ def test_fgm_19_positive_pressure_and_retention_select_deterministically_and_pro
 def test_fgm_19_negative_a_racing_hold_audit_loss_or_unauthorized_demand_never_evicts_or_changes_the_quota(
     campaign: Campaign,
 ) -> None:
+    """FGM-19 (negative) — FR-118."""
     # A legal hold placed during the pressure policy check refuses the stale selection.
     world = campaign.world()
     partition = ops.seed(world)
@@ -1424,6 +1518,7 @@ def test_fgm_19_negative_a_racing_hold_audit_loss_or_unauthorized_demand_never_e
 
 
 def test_fgm_20_positive_replay_reproduces_items_versions_redactions_order_and_truncation_exactly(campaign: Campaign) -> None:
+    """FGM-20 (positive) — FR-118."""
     world = campaign.world()
     assert_backends_real(campaign, world)
     t57.populate(world)
@@ -1467,6 +1562,7 @@ def test_fgm_20_positive_replay_reproduces_items_versions_redactions_order_and_t
 
 
 def test_fgm_20_negative_a_replay_that_cannot_be_exact_fails_closed_without_context(campaign: Campaign) -> None:
+    """FGM-20 (negative) — FR-118."""
     world = campaign.world()
     t57.populate(world)
     audit = campaign.receipts(world)
@@ -1538,12 +1634,26 @@ def test_every_planned_requirement_is_bound_to_a_positive_and_negative_case() ->
     bound = {req for _, _, reqs in CAMPAIGN.values() for req in reqs}
     assert planned and bound == planned
     assert "BR-003" not in bound
+    # NCP-U13 assigns a requirement to each FGM row independently of
+    # the CSV's verification_task column. Check both allocations separately.
+    backlog = json.loads(TRACE.with_name("OCOR_IMPLEMENTATION_BACKLOG.json").read_bytes())
+    (task,) = [item for item in backlog["tasks"] if item["id"] == TASK_ID]
+    assignments = {row["fgm"]: row["requirement_ids"] for row in task["fgm_cases"]}
+    assert len(assignments) == len(task["fgm_cases"]) and assignments.keys() == CAMPAIGN.keys()
+    cases = {case["requirement_id"]: case["method_kind"] for case in task["requirement_cases"]}
+    assert len(cases) == len(task["requirement_cases"])
+    assert bound.union(*assignments.values()) == set(task["requirement_ids"]) == cases.keys()
     module = sys.modules[__name__]
     names = [name for name in dir(module) if name.startswith("test_fgm_")]
     for fgm in CAMPAIGN:
         number = fgm.split("-")[1]
+        assert assignments[fgm] == ["FR-119" if fgm in {"FGM-16", "FGM-17"} else "FR-118"]
+        linked = set(CAMPAIGN[fgm][2]).union(assignments[fgm])
+        automated = {req for req in linked if cases[req] in {"AUTOMATED_TEST", "MIXED"}}
         for polarity in ("positive", "negative"):
             matches = [n for n in names if n.startswith(f"test_fgm_{number}_{polarity}_")]
             assert len(matches) == 1, (fgm, polarity, matches)
             parameters = getattr(module, matches[0]).__code__.co_varnames[:1]
             assert parameters == ("campaign",), (fgm, polarity)
+            description = inspect.getdoc(getattr(module, matches[0])) or ""
+            assert set(re.findall(r"\bN?FR-\d{3}\b", description)) == automated, (fgm, polarity)
