@@ -1,6 +1,6 @@
 # OCOR-DEV-REM-0079-FGM-TRACEABILITY
 
-Stato `OPEN_PO_NORMATIVE_DECISION_REQUIRED`. Livello normativo, 2026-12-13.
+Stato `DECIDED_BY_PO`. Livello normativo, 2026-12-13.
 
 Implementatore di questa pubblicazione: Codex CLI, gpt-6.3-astra, OpenAI.
 
@@ -132,3 +132,18 @@ teste effettivamente coinvolte. Parità del piano, gate di testa e deriva,
 controllo dei metodi e dei log, ciclo completo e verifica indipendente.
 Nessuno skip o indebolimento di gate. E1=0, E2=0, Verified=0, runtime
 NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## Disposition del Product Owner
+
+### OCOR-DEV-REM-0079-FGM-TRACEABILITY (2026-12-13) — decisione normativa del PO
+
+Decisione **di livello normativo**, presa dal PO di persona con istruzione esplicita il 2026-12-13. Cambia il backlog approvato per quattro requisiti, nei limiti dei punti che seguono.
+- **Richiesta decisa.** `OCOR-DEV-REM-0079-FGM-TRACEABILITY`: branch `governed/decision-request-rem0079-fgm-traceability`, commit `d8334ce82231b1625add04d240876ba67112c2aa`, file `reports/development/decision_requests/OCOR-DEV-REM-0079-FGM-TRACEABILITY.md`, sha256 `4f22802efacf44c1668f7ec20aeee378ae4cc26eeec6d318335a202126fd213a`. Se il file cambia, il record lo dichiara e questa decisione resta riferita a questo testo.
+- **Perché a mano.** La richiesta è pubblicata solo sul suo branch. Finché le PR di solo stato non passano non entra nel registro di `main`, e il programma delle decisioni e `ocor-decidi` non la vedono. Il PO la decide ora perché l'unità possa proseguire appena l'ordine del lavoro la raggiunge.
+- **Scelta.** Il PO adotta l'**opzione 1** (i quattro P0 alle campagne trasversali), con le condizioni comuni della richiesta come scritte nel file e con i punti che seguono.
+
+1. **Ordine.** Restano la precedenza della correzione del percorso rapido decisa dal PO il 2026-12-13 e l'ordine di `PERCORSO-G6 (2026-12-10)`.
+2. **Assegnazioni.** FR-113, FR-115 e FR-131 vanno a `OCOR-DEV-0064`, con casi di sicurezza su stack reale per elevazione tramite contenuto, scambio fuori dal kernel e perdita di marking sui derivati. NFR-075 va a `OCOR-DEV-0065`, con ispezione del manifest versionato e benchmark ripetibile del mission thread, con tutte le dimensioni e le metriche della riga del Register. Ogni requisito entra in `requirement_ids`, `requirement_cases` e criteri del task con riga del Register, release, metodo, backend, prove attese e criterio negativo. Le prove si eseguono nelle campagne di quei task, che non sono ancora partite: nessun task completato si riqualifica per queste aggiunte.
+3. **Controllo esaustivo.** Ogni requisito PoC appartiene al task che lo verifica; il test delle proposte confronta con l'unione esatta fra proposte storiche e queste quattro aggiunte esplicite, senza cambiare le proposte storiche né rilassare il controllo sulle altre voci.
+4. **Invariati.** Register, ADD, LLD, record sigillati, criterio di ammissione dell'evidenza; nessuna rigenerazione del piano da riga di comando.
+5. **Registrazione.** Nel primo state sync che passa dopo l'installazione: disposition nel file della richiesta secondo `AGENTS.md`; `po_normative_decisions_registered` con livello `NORMATIVE` e `taken_by` «Product Owner, explicit instruction 2026-12-13»; voce di `blockers` decisa; una riga nell'`ITERATION_LOG.md`. Claim invariati: `E1=0`, `E2=0`, `Verified=0`, runtime `NOT_ESTABLISHED`, PoC e Production `NO-GO`.
