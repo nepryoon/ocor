@@ -118,3 +118,28 @@ def test_errors_never_retry(discovery, waiting, exit_code, data, error):
         else:
             module.pod_name(NS, "ops")
     assert len(calls) == 1 and not pauses
+
+
+@pytest.mark.parametrize("waiting", [False, True])
+@pytest.mark.parametrize("fragment", [
+    r'{"\ud800":null}', r'{"x":[{"key":"\udfff"}]}',
+    r'[{"nested":{"\udfff":false}}]', r'["\ud800"]',
+    '1e9999', '-1e9999', '[Infinity]', '{"x":-Infinity}', '[NaN]',
+])
+def test_bad_json_in_unselected_fields_is_fatal(discovery, waiting, fragment):
+    run, calls, pauses = discovery
+    data = '{"items":[{"metadata":{"name":"ops"}}],"extra":' + fragment + '}'
+    module = run((0, data), (0, listing("later")))
+    with pytest.raises(ValueError):
+        if waiting:
+            initial(module)
+        else:
+            module.pod_name(NS, "ops")
+    assert len(calls) == 1 and not pauses
+
+
+def test_valid_surrogate_pair_in_pod_list(discovery):
+    run, calls, pauses = discovery
+    data = r'{"items":[{"metadata":{"name":"ops"}}],"extra":[{"\ud83d\ude00":"\ud83d\ude00"}]}'
+    assert initial(run((0, data))) == "ops"
+    assert len(calls) == 1 and not pauses
