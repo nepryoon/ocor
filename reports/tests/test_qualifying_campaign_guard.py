@@ -1512,6 +1512,8 @@ def measured_sources(tmp_path, defect=None):
             values = rows if n == 1 else [(f'test_c[{n}]', '0')]
             suite = ET.fromstring(timing_xml(values))
             suite.set('name', f'pytest-part-{n}')
+            if issue == 'spurious-suite-child':
+                ET.SubElement(suite, 'testcas')
             if issue == 'totals':
                 suite.set('tests', '12')
             if issue in ('skipped', 'failure', 'error'):
@@ -1528,6 +1530,8 @@ def measured_sources(tmp_path, defect=None):
             result['union']['missing'].append('missing')
         if issue == 'duration':
             parts[0]['duration_seconds'] = -1
+        if issue == 'malformed-parts':
+            result['parts'] = 'abcdefghijk'
         if issue == 'boolean':
             result['counts']['errors'] = False
         path = tmp_path / f'{index}.zip'
@@ -1547,6 +1551,8 @@ def measured_sources(tmp_path, defect=None):
             entry['digest'] = 'sha256:'+'1'*64
         if issue == 'provenance':
             del entry['workflow_run']
+        if issue == 'float-repository':
+            run['repository_id'] = float(run['repository_id'])
         if issue == 'repository':
             run['head_repository_id'] = 1
         meta = tmp_path / f'{index+10}.json'
@@ -1590,6 +1596,7 @@ def test_campaign_weights_generator_permutation_and_median(tmp_path):
     '-1', '1e9999', '', '0.0000000001', 'totals', 'skipped', 'failure', 'error', 'failed',
     'collection', 'partition', 'union', 'duration', 'boolean', 'group', 'head', 'hash',
     'provenance', 'repository', 'no-overlap', 'zero-local', 'size',
+    'float-repository', 'spurious-suite-child', 'malformed-parts',
 ))
 def test_campaign_weights_generator_rejects_bad_source(tmp_path, defect, monkeypatch):
     import generate_campaign_weights as weights
