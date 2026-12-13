@@ -814,6 +814,86 @@ def apply_normative_conformance_plan(by_num: dict[int, dict[str, Any]]) -> None:
     if criterion not in task["acceptance_criteria"]:
         task["acceptance_criteria"].append(criterion)
 
+    apply_g7_criteria(by_num, register)
+
+
+def apply_g7_criteria(by_num: dict[int, dict[str, Any]], register: dict[str, dict[str, Any]]) -> None:
+    """Bind the two G7 deliverables to the approved REM-0046 text and Register v1.1."""
+    raw = (ROOT / "reports/assurance/OCOR-DEV-REM-0046-RCCAD/OCOR-DEV-REM-0046.json").read_bytes()
+    if hashlib.sha256(raw).hexdigest() != "d097c0dd86b85ef7e06d760bfc2fde9f44cd7d374b8a86c53b9e188e60be026c":
+        raise ValueError("G7 criteria source differs from the approved REM-0046 record")
+    approved = json.loads(raw)["proposed_criteria_not_in_backlog"]
+    with (PLAN_DIR / "OCOR_TRACEABILITY_PLAN.csv").open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    trace = {row["requirement_id"]: row for row in rows}
+    if len(trace) != len(rows) or trace.keys() != register.keys():
+        raise ValueError("Traceability plan must cover each Register requirement exactly once")
+
+    additions = {
+        "NFR-092": " Confirm that relative thresholds were preregistered before the blind run.",
+        "NFR-009": " Every gate threshold must come from the preregistered workload manifest.",
+    }
+    for number, area in ((68, "review_package"), (69, "poc_go_candidate")):
+        task = by_num[number]
+        cases = []
+        for proposal in approved[task["id"]]:
+            rid = proposal["requirement_id"]
+            source = register[rid]
+            if (source["line"] != proposal["register_line"] or source["priority"] != "P0"
+                    or "PoC" not in source["release"]):
+                raise ValueError(f"G7 Register anchor or profile mismatch for {rid}")
+            owner = trace[rid]["implementation_task"]
+            if not owner or owner in {task_id(67), task_id(68), task_id(69)}:
+                raise ValueError(f"Missing implementation binding for {rid}")
+            cases.append({
+                "requirement_id": rid,
+                "acceptance_criterion": {"path": REGISTER_V11, "lines": str(source["line"])},
+                "expected_evidence": f"reports/evidence/G7/{rid}.json + raw-log hash",
+                "implementation_task": owner,
+                "method_kind": method_kind(source["method"]),
+                "priority": source["priority"],
+                "register_method": source["method"],
+                "release": source["release"],
+            })
+            task["acceptance_criteria"].append(f"{rid} — {proposal['criterion']}{additions.get(rid, '')}")
+        task["requirement_ids"] = [c["requirement_id"] for c in cases]
+        task["requirement_cases"] = cases
+        path = f"reports/evidence/G7/{area}/"
+        if path not in task["expected_file_areas"]:
+            task["expected_file_areas"].append(path)
+        task["acceptance_criteria"].append(
+            "Produce one new qualifying record per requirement with the fields of NFR-004 and LLD v1.1 §7.3. "
+            "Tests declare the requirement for automated or mixed methods. Supply method_evidence for non-test "
+            "and mixed methods. Retain the G6 evidence separately. Verified remains 0."
+        )
+
+    by_num[68]["acceptance_criteria"].extend([
+        "The implementer prepares review_package/ with the 0067 ledger, referenced raw logs and hashes, "
+        "sealed signatures, G6 manifests, seeds, versions, every negative case with its individual replay "
+        "command, and a reproducible procedure for a clean clone and a freshly provisioned stack.",
+        "The independent verifier excludes every provider that implemented 0067 or 0068. From the clean clone "
+        "and fresh stack, reproduce the synthetic mission thread and replay at least 10% of the negative cases "
+        "of each G6 campaign using a seed recorded in the verdict.",
+        "Each finding has an ID, severity (critical, high, medium or low), proof and disposition. Any open "
+        "critical or high finding requires NO_GO, a dedicated governed remediation and re-verification after "
+        "integration. Allow at most three rounds, then request a normative PO decision if still unsuccessful.",
+        "On GO_FOR_EVIDENCE_SEAL, preserve the complete independent verdict in reports/evidence/G7/independent_review.md "
+        "as method_evidence, including findings, samples, replay outcomes, verifier, provider and verdict SHA-256. "
+        "The task test checks report structure, individual P0 outcomes, signatures, replay and zero open critical/high findings.",
+    ])
+    by_num[69]["acceptance_criteria"].extend([
+        "Sign poc_go_candidate/ as for sealed records, hash every file in its manifest and bind the exact commit, "
+        "environment, versions, configuration, policy bundle, seeds, model and scenario manifests, raw logs, "
+        "receipts, action and decision lineage, limitations and residual risks. Include the 0068 report, finding "
+        "dispositions and all accepted or open gaps.",
+        "Report policy and approval, trace completeness, reproducibility, portability and analytical quality "
+        "against ground truth separately. Any failed gate or failed PoC P0 gives NO-GO. No claim of legal "
+        "conformance, accreditation, classified-data authorisation or operational readiness is permitted.",
+        "The task test and independent verification from a clean clone check bundle completeness, signatures, "
+        "manifest, agreement with the 0067 ledger and sealed records, allowed claims and the exact status line "
+        "PROPOSED - AWAITING PRODUCT OWNER DECISION.",
+    ])
+
 
 def strategy_decision() -> dict[str, Any]:
     names = ["A_COMPONENT_FIRST", "B_FOUNDATION_FIRST", "C_RISK_FIRST_VERTICAL", "D_EVIDENCE_DERIVED_HYBRID"]

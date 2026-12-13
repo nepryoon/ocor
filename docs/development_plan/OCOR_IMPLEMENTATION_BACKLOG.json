@@ -17433,7 +17433,11 @@
       "objective": "A reviewer independent of implementation paths reproduces manifests, samples negative cases and records all findings/dispositions.",
       "rationale": "Closes an evidence-backed obligation in Verification and evidence without changing approved architecture.",
       "requirement_ids": [
-        "BR-003"
+        "BR-003",
+        "NFR-003",
+        "NFR-090",
+        "NFR-092",
+        "NFR-093"
       ],
       "normative_references": [
         "IRB acceptance/verification rows",
@@ -17443,7 +17447,8 @@
       "affected_components": [],
       "expected_file_areas": [
         "reports/evidence/G7/independent_review.md",
-        "ocor-runtime/tests/tasks/test_ocor_dev_0068.py"
+        "ocor-runtime/tests/tasks/test_ocor_dev_0068.py",
+        "reports/evidence/G7/review_package/"
       ],
       "prohibited_file_areas": [
         "inputs/",
@@ -17489,7 +17494,17 @@
       ],
       "acceptance_criteria": [
         "A reviewer independent of implementation paths reproduces manifests, samples negative cases and records all findings/dispositions.",
-        "Evidence manifest contains task_id=OCOR-DEV-0068, commit, command, environment and raw-output hashes."
+        "Evidence manifest contains task_id=OCOR-DEV-0068, commit, command, environment and raw-output hashes.",
+        "BR-003 — The independent adversarial review, on a clean clone with the stack recreated from scratch, finds every Core stage sharing verifiable trace and versions in the qualified mission thread; every critical/high finding becomes a REM and is closed before 0069.",
+        "NFR-003 — The review re-derives, from the 0067 ledger and the raw logs, an individual outcome for every P0 PoC requirement and confirms zero failed P0 in the acceptance report; a P0 without criterion, evidence or individual outcome is a critical finding.",
+        "NFR-090 — The reviewer reproduces the run from the same manifest, seed and versions within the declared tolerances and checks the separation between visible inputs and the evaluator's ground truth.",
+        "NFR-092 — The review confirms zero actions without the required Decision/Authority/Approval, zero automatic promotion of claims or predictions, zero contamination of main, zero policy/audit bypass and zero lineage loss in the qualifying evidence. Confirm that relative thresholds were preregistered before the blind run.",
+        "NFR-093 — The reviewer verifies the signatures of the evidence package and completes the clean-room replay.",
+        "Produce one new qualifying record per requirement with the fields of NFR-004 and LLD v1.1 §7.3. Tests declare the requirement for automated or mixed methods. Supply method_evidence for non-test and mixed methods. Retain the G6 evidence separately. Verified remains 0.",
+        "The implementer prepares review_package/ with the 0067 ledger, referenced raw logs and hashes, sealed signatures, G6 manifests, seeds, versions, every negative case with its individual replay command, and a reproducible procedure for a clean clone and a freshly provisioned stack.",
+        "The independent verifier excludes every provider that implemented 0067 or 0068. From the clean clone and fresh stack, reproduce the synthetic mission thread and replay at least 10% of the negative cases of each G6 campaign using a seed recorded in the verdict.",
+        "Each finding has an ID, severity (critical, high, medium or low), proof and disposition. Any open critical or high finding requires NO_GO, a dedicated governed remediation and re-verification after integration. Allow at most three rounds, then request a normative PO decision if still unsuccessful.",
+        "On GO_FOR_EVIDENCE_SEAL, preserve the complete independent verdict in reports/evidence/G7/independent_review.md as method_evidence, including findings, samples, replay outcomes, verifier, provider and verdict SHA-256. The task test checks report structure, individual P0 outcomes, signatures, replay and zero open critical/high findings."
       ],
       "negative_acceptance_criteria": [
         "Self-authored summary without raw-evidence reproduction cannot close review.",
@@ -17554,6 +17569,73 @@
         "memory_scopes": [],
         "memory_lifecycle": []
       },
+      "requirement_cases": [
+        {
+          "requirement_id": "BR-003",
+          "acceptance_criterion": {
+            "path": "ocor-runtime/docs/governance_dossier/registers/OCOR_Requirement_Register_v1.1_APPROVED.md",
+            "lines": "18"
+          },
+          "expected_evidence": "reports/evidence/G7/BR-003.json + raw-log hash",
+          "implementation_task": "OCOR-DEV-0031",
+          "method_kind": "MIXED",
+          "priority": "P0",
+          "register_method": "test/dimostrazione",
+          "release": "PoC"
+        },
+        {
+          "requirement_id": "NFR-003",
+          "acceptance_criterion": {
+            "path": "ocor-runtime/docs/governance_dossier/registers/OCOR_Requirement_Register_v1.1_APPROVED.md",
+            "lines": "25"
+          },
+          "expected_evidence": "reports/evidence/G7/NFR-003.json + raw-log hash",
+          "implementation_task": "OCOR-DEV-0043",
+          "method_kind": "NON_TEST_METHOD",
+          "priority": "P0",
+          "register_method": "ispezione",
+          "release": "PoC"
+        },
+        {
+          "requirement_id": "NFR-090",
+          "acceptance_criterion": {
+            "path": "ocor-runtime/docs/governance_dossier/registers/OCOR_Requirement_Register_v1.1_APPROVED.md",
+            "lines": "429"
+          },
+          "expected_evidence": "reports/evidence/G7/NFR-090.json + raw-log hash",
+          "implementation_task": "OCOR-DEV-0045",
+          "method_kind": "MIXED",
+          "priority": "P0",
+          "register_method": "Replay, access-control test e analisi",
+          "release": "PoC"
+        },
+        {
+          "requirement_id": "NFR-092",
+          "acceptance_criterion": {
+            "path": "ocor-runtime/docs/governance_dossier/registers/OCOR_Requirement_Register_v1.1_APPROVED.md",
+            "lines": "431"
+          },
+          "expected_evidence": "reports/evidence/G7/NFR-092.json + raw-log hash",
+          "implementation_task": "OCOR-DEV-0043",
+          "method_kind": "MIXED",
+          "priority": "P0",
+          "register_method": "Negative test, audit e signed result matrix",
+          "release": "PoC"
+        },
+        {
+          "requirement_id": "NFR-093",
+          "acceptance_criterion": {
+            "path": "ocor-runtime/docs/governance_dossier/registers/OCOR_Requirement_Register_v1.1_APPROVED.md",
+            "lines": "433"
+          },
+          "expected_evidence": "reports/evidence/G7/NFR-093.json + raw-log hash",
+          "implementation_task": "OCOR-DEV-0043",
+          "method_kind": "NON_TEST_METHOD",
+          "priority": "P0",
+          "register_method": "Ispezione, signature verification e clean-room demonstration",
+          "release": "PoC"
+        }
+      ],
       "parallel_wave": 28
     },
     {
@@ -17564,7 +17646,13 @@
       "objective": "Package binds exact commit, environment, 285 results, BA/FGM/FSM/mission/recovery evidence, limitations and residual risks.",
       "rationale": "Closes an evidence-backed obligation in Verification and evidence without changing approved architecture.",
       "requirement_ids": [
-        "BR-003"
+        "BR-016",
+        "NFR-003",
+        "NFR-009",
+        "NFR-050",
+        "NFR-093",
+        "BR-012",
+        "NFR-011"
       ],
       "normative_references": [
         "IRB acceptance/verification rows",
@@ -17620,7 +17708,18 @@
       ],
       "acceptance_criteria": [
         "Package binds exact commit, environment, 285 results, BA/FGM/FSM/mission/recovery evidence, limitations and residual risks.",
-        "Evidence manifest contains task_id=OCOR-DEV-0069, commit, command, environment and raw-output hashes."
+        "Evidence manifest contains task_id=OCOR-DEV-0069, commit, command, environment and raw-output hashes.",
+        "BR-016 — The candidate package shows every P0 PoC passed, the evidence package complete, no untreated critical security/safety/licence risk and limitations and gaps listed for formal PO acceptance; status PROPOSED - AWAITING PRODUCT OWNER DECISION.",
+        "NFR-003 — The acceptance report in the package lists an individual outcome per P0 with zero failed P0; one failed P0 makes the package non-approvable.",
+        "NFR-009 — The package reports a separate outcome per gate and fails if any gate failed; a missing threshold blocks the PoC gate. Every gate threshold must come from the preregistered workload manifest.",
+        "NFR-050 — Every deliverable carries the disclaimer and coverage status; zero unsupported claims (no compliance, certification, Production readiness).",
+        "NFR-093 — The bundle includes source/config, OaC/IR/compiler/build provenance, image digests, SBOM and licences, data/scenario/model manifests, seeds, policy bundle, raw outputs, traces/logs/receipts, lineage, capability matrix and limitations, signed and content-addressed.",
+        "BR-012 — The package states that no PoC outcome promotes the MVP or Production profiles.",
+        "NFR-011 — No requirement reaches Verified through the package; Verified remains 0 until a governed transition with reviewer, timestamp, baseline and immutable evidence reference.",
+        "Produce one new qualifying record per requirement with the fields of NFR-004 and LLD v1.1 §7.3. Tests declare the requirement for automated or mixed methods. Supply method_evidence for non-test and mixed methods. Retain the G6 evidence separately. Verified remains 0.",
+        "Sign poc_go_candidate/ as for sealed records, hash every file in its manifest and bind the exact commit, environment, versions, configuration, policy bundle, seeds, model and scenario manifests, raw logs, receipts, action and decision lineage, limitations and residual risks. Include the 0068 report, finding dispositions and all accepted or open gaps.",
+        "Report policy and approval, trace completeness, reproducibility, portability and analytical quality against ground truth separately. Any failed gate or failed PoC P0 gives NO-GO. No claim of legal conformance, accreditation, classified-data authorisation or operational readiness is permitted.",
+        "The task test and independent verification from a clean clone check bundle completeness, signatures, manifest, agreement with the 0067 ledger and sealed records, allowed claims and the exact status line PROPOSED - AWAITING PRODUCT OWNER DECISION."
       ],
       "negative_acceptance_criteria": [
         "Any mandatory red/unavailable result produces NO-GO and no approval record.",
@@ -17685,6 +17784,99 @@
         "memory_scopes": [],
         "memory_lifecycle": []
       },
+      "requirement_cases": [
+        {
+          "requirement_id": "BR-016",
+          "acceptance_criterion": {
+            "path": "ocor-runtime/docs/governance_dossier/registers/OCOR_Requirement_Register_v1.1_APPROVED.md",
+            "lines": "434"
+          },
+          "expected_evidence": "reports/evidence/G7/BR-016.json + raw-log hash",
+          "implementation_task": "OCOR-DEV-0048",
+          "method_kind": "NON_TEST_METHOD",
+          "priority": "P0",
+          "register_method": "Gate audit e checklist firmata",
+          "release": "PoC exit / MVP entry"
+        },
+        {
+          "requirement_id": "NFR-003",
+          "acceptance_criterion": {
+            "path": "ocor-runtime/docs/governance_dossier/registers/OCOR_Requirement_Register_v1.1_APPROVED.md",
+            "lines": "25"
+          },
+          "expected_evidence": "reports/evidence/G7/NFR-003.json + raw-log hash",
+          "implementation_task": "OCOR-DEV-0043",
+          "method_kind": "NON_TEST_METHOD",
+          "priority": "P0",
+          "register_method": "ispezione",
+          "release": "PoC"
+        },
+        {
+          "requirement_id": "NFR-009",
+          "acceptance_criterion": {
+            "path": "ocor-runtime/docs/governance_dossier/registers/OCOR_Requirement_Register_v1.1_APPROVED.md",
+            "lines": "68"
+          },
+          "expected_evidence": "reports/evidence/G7/NFR-009.json + raw-log hash",
+          "implementation_task": "OCOR-DEV-0043",
+          "method_kind": "MIXED",
+          "priority": "P0",
+          "register_method": "benchmark + test",
+          "release": "PoC"
+        },
+        {
+          "requirement_id": "NFR-050",
+          "acceptance_criterion": {
+            "path": "ocor-runtime/docs/governance_dossier/registers/OCOR_Requirement_Register_v1.1_APPROVED.md",
+            "lines": "318"
+          },
+          "expected_evidence": "reports/evidence/G7/NFR-050.json + raw-log hash",
+          "implementation_task": "OCOR-DEV-0009",
+          "method_kind": "NON_TEST_METHOD",
+          "priority": "P0",
+          "register_method": "Ispezione documentale",
+          "release": "PoC"
+        },
+        {
+          "requirement_id": "NFR-093",
+          "acceptance_criterion": {
+            "path": "ocor-runtime/docs/governance_dossier/registers/OCOR_Requirement_Register_v1.1_APPROVED.md",
+            "lines": "433"
+          },
+          "expected_evidence": "reports/evidence/G7/NFR-093.json + raw-log hash",
+          "implementation_task": "OCOR-DEV-0043",
+          "method_kind": "NON_TEST_METHOD",
+          "priority": "P0",
+          "register_method": "Ispezione, signature verification e clean-room demonstration",
+          "release": "PoC"
+        },
+        {
+          "requirement_id": "BR-012",
+          "acceptance_criterion": {
+            "path": "ocor-runtime/docs/governance_dossier/registers/OCOR_Requirement_Register_v1.1_APPROVED.md",
+            "lines": "69"
+          },
+          "expected_evidence": "reports/evidence/G7/BR-012.json + raw-log hash",
+          "implementation_task": "OCOR-DEV-0047",
+          "method_kind": "NON_TEST_METHOD",
+          "priority": "P0",
+          "register_method": "ispezione",
+          "release": "PoC, MVP, Production"
+        },
+        {
+          "requirement_id": "NFR-011",
+          "acceptance_criterion": {
+            "path": "ocor-runtime/docs/governance_dossier/registers/OCOR_Requirement_Register_v1.1_APPROVED.md",
+            "lines": "85"
+          },
+          "expected_evidence": "reports/evidence/G7/NFR-011.json + raw-log hash",
+          "implementation_task": "OCOR-DEV-0004",
+          "method_kind": "AUTOMATED_TEST",
+          "priority": "P0",
+          "register_method": "test",
+          "release": "PoC, MVP, Production"
+        }
+      ],
       "parallel_wave": 29
     },
     {

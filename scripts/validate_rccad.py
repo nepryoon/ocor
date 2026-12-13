@@ -123,7 +123,7 @@ def aff009_current_component_findings(package_root: Path) -> list[tuple[str, str
     return findings
 
 
-G6_G7_VERIFICATION_TASKS = {f"OCOR-DEV-{n:04d}" for n in range(60, 68)}
+G6_G7_VERIFICATION_TASKS = {f"OCOR-DEV-{n:04d}" for n in range(60, 70)}
 LEDGER_OR_PACKAGE = {"OCOR-DEV-0067", "OCOR-DEV-0068", "OCOR-DEV-0069"}
 
 

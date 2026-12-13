@@ -87,3 +87,37 @@ def test_aff010_checks_g7_bindings(task_id: str, fault: str) -> None:
         cases.reverse()
     findings = check({"tasks": [task]}, [])
     assert [subject for subject, _ in findings] == [task_id]
+
+
+@pytest.mark.parametrize("fault", ["record", "line", "priority", "release", "duplicate", "absent", "ledger", "unbound"])
+def test_generation_rejects_bad_sources(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str) -> None:
+    generator = runpy.run_path(str(ROOT / "scripts/build_ocor_development_plan.py"))
+    apply = generator["apply_g7_criteria"]
+    register = generator["requirement_register"]()
+    tasks = json.loads((PLAN / "OCOR_IMPLEMENTATION_BACKLOG.json").read_bytes())["tasks"]
+    by_num = {int(task["id"][-4:]): task for task in tasks}
+    if fault == "record":
+        path = tmp_path / APPROVED.relative_to(ROOT)
+        path.parent.mkdir(parents=True)
+        path.write_bytes(APPROVED.read_bytes() + b" ")
+        monkeypatch.setitem(apply.__globals__, "ROOT", tmp_path)
+    elif fault in ("line", "priority", "release"):
+        register["NFR-092"][fault] = {"line": 430, "priority": "P1", "release": "MVP"}[fault]
+    else:
+        name = "OCOR_TRACEABILITY_PLAN.csv"
+        with (PLAN / name).open(encoding="utf-8", newline="") as stream:
+            rows = list(csv.DictReader(stream))
+        row = next(item for item in rows if item["requirement_id"] == "NFR-092")
+        if fault == "duplicate":
+            rows.append(row)
+        elif fault == "absent":
+            rows.remove(row)
+        else:
+            row["implementation_task"] = "OCOR-DEV-0067" if fault == "ledger" else "OCOR-DEV-0001"
+        with (tmp_path / name).open("w", encoding="utf-8", newline="") as stream:
+            writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+            writer.writeheader()
+            writer.writerows(rows)
+        monkeypatch.setitem(apply.__globals__, "PLAN_DIR", tmp_path)
+    with pytest.raises(ValueError, match="approved REM-0046|Register anchor|Traceability plan|implementation binding"):
+        apply(by_num, register)
