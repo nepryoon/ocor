@@ -1215,7 +1215,8 @@ def current_baseline_proof(overrides=None):
         if data is not None and path in REM0066_WORKFLOWS:
             data = normalize_rem0066_workflow(path, data.decode()).encode()
         if path == CAMPAIGN_PATH and data is not None:
-            data = normalize_rem0063_ci_argv_launcher(data.decode()).encode()
+            restored = normalize_rem0073_measured_partition(data.decode())
+            data = normalize_rem0063_ci_argv_launcher(restored).encode()
         if path == REM0068_TOOLING and data is not None:
             text = data.decode()
             if text.count(REM0068_DRIFT_BLOCK) != 1 or text.count(REM0068_HEAD_COMMAND) != 1:
@@ -1343,6 +1344,44 @@ REM0063_ARGV_FRAGMENTS = (
 )
 
 
+# REM-0073 option 1. Offsets in the new and restored supervisor, then the
+# SHA-256 of the entire replacement including its immediate context.
+REM0073_FRAGMENTS = (
+    (489, 527, 489, 515, 'dabfff0c6bbace5dcb8153ba2eb7f08f61dd58b632a560c8778eff89f367c621'),
+    (798, 889, 786, 833, '8c48da9225663828894448c1a4472ae9d2a6867f0c3dcbe0eb296d6e7ddaa088'),
+    (15651, 15905, 15595, 16277, '1817c9671da833050efc87195dfe92dcf174dc823f22f3d3e9caadccc35fedcb'),
+    (15976, 19857, 16348, 23200, 'c56ff05cc534ba255797a8d2013811768242a2ce1f95a990a5536f9e84ddf410'),
+    (20613, 21007, 23956, 24136, '06a1c8f12096a879758fa19b51102951492c0ecfb3e39777c66fc0bde9f37fcf'),
+    (26741, 31439, 29870, 31550, 'ec8b0c832aaad63ac4c630a2e8dc376a5ddd8c6a627fbbbf8c54ec0d136b5491'),
+    (33091, 33874, 33202, 33816, '556cce74399943834c77ffb8629e29f24e89868a6f5f14d0263458722c74ec26'),
+    (34290, 34700, 34232, 34536, 'bac6ce7a46c8b8432d1797c9b3cd498bbd8a4f1b34e221f2abcb5299ca8696ec'),
+    (34917, 35479, 34753, 35305, 'af9654bdf5fb03ffae129eb96a9d6c0f48e8e5393588d3cb8ca0fe28d891833f'),
+    (35712, 36012, 35538, 35753, 'db8a3aacbbd5a39dd3e558abc99a47fe000381b8ecc3f6a779aad5c75b370597'),
+    (37706, 38331, 37447, 37689, '9ed10e9767afbf38fa96978a6ce95b1ad6026abc15dcf93732ca6c22f7c3ca5d'),
+    (51197, 51441, 50555, 50753, '75f9a0a6b184daf252f89bacffeb808ec3df58bb468d060505a534e1c0953ccf'),
+    (51828, 52179, 51140, 51430, '0eebade05725bcd8d0b4df7a89c2305157e9c3ff2f9af719b2827631cf7446b7'),
+)
+
+
+def normalize_rem0073_measured_partition(text):
+    """Invert only the approved ranges. Reconstruct their preimages from
+    the existing 82b71d0 baseline plus the four frozen launcher changes."""
+    previous = baseline_text(CAMPAIGN_PATH)
+    for added, baseline in REM0063_ARGV_FRAGMENTS:
+        assert previous.count(baseline) == 1
+        previous = previous.replace(baseline, added, 1)
+    expected = '14c1b60569eb1ff7d8c121d798130940ecade43df0e1fc92d196644dc8af854c'
+    assert hashlib.sha256(previous.encode()).hexdigest() == expected
+    restored = text
+    for start, stop, old_start, old_stop, digest in reversed(REM0073_FRAGMENTS):
+        fragment = text[start:stop]
+        assert hashlib.sha256(fragment.encode()).hexdigest() == digest, f'Unexpected REM-0073 fragment at {start}'
+        assert text.count(fragment) == 1
+        restored = restored[:start] + previous[old_start:old_stop] + restored[stop:]
+    assert hashlib.sha256(restored.encode()).hexdigest() == expected
+    return restored
+
+
 def normalize_rem0063_ci_argv_launcher(text):
     """REM-0063-CI-ARGV-LAUNCHER (2026-11-20) option 1: only the counted launcher
     fragments, each present once, return to the bytes of 82b71d0."""
@@ -1363,7 +1402,7 @@ class Rem0063CiArgvLauncherGuardAdmission(unittest.TestCase):
         return (Path(__file__).resolve().parents[2] / self.CAMPAIGN).read_text(encoding='utf-8')
 
     def test_the_exact_delta_normalises_to_the_baseline_literal(self):
-        campaign = self._working_campaign()
+        campaign = normalize_rem0073_measured_partition(self._working_campaign())
         self.assertEqual(GUARD_BASELINE, '82b71d0db410bcdb8124e8ec8a8235631ecfa1fa')
         self.assertEqual(CURRENT_PROOF, 'bytes-82b71d0')
         for added, baseline in REM0063_ARGV_FRAGMENTS:
@@ -2140,10 +2179,6 @@ class Rem0068GuardAdmission(unittest.TestCase):
         self.assertEqual(restored.count(REM0068_HEAD_COMMAND), 0)
         self.assertEqual(current_guard_failures({self.TOOLING: restored}), {CURRENT_PROOF})
 
-if __name__ == '__main__':
-    unittest.main()
-
-
 class Rem0073MeasuredPartitionAdmission(unittest.TestCase):
     def test_only_exact_measured_partition_delta(self):
         text = (Path(__file__).resolve().parents[2] / CAMPAIGN_PATH).read_text()
@@ -2157,16 +2192,20 @@ class Rem0073MeasuredPartitionAdmission(unittest.TestCase):
             missing = text[:start] + text[stop:]
             for changed in (missing, missing + fragment, text + fragment, text[:start] + '# note\n' + text[start:]):
                 self.assertEqual(current_guard_failures({CAMPAIGN_PATH: changed}), {CURRENT_PROOF})
-        for original, replacement in [
+        for before, replacement in [
             ('DEFAULT_TEST_WEIGHT = 0.1', 'DEFAULT_TEST_WEIGHT = 0.01'),
             ('PART_LIMIT_SECONDS = 2700', 'PART_LIMIT_SECONDS = 2701'),
             ('"-m", "pytest", "-v"', '"-m", "pytest", "-q"'),
             ('if missing_files :=', 'if False and (missing_files :='),
             ('2430', '2431'),
         ]:
-            self.assertIn(original, text)
-            self.assertEqual(current_guard_failures({CAMPAIGN_PATH: text.replace(original, replacement, 1)}),
+            self.assertIn(before, text)
+            self.assertEqual(current_guard_failures({CAMPAIGN_PATH: text.replace(before, replacement, 1)}),
                              {CURRENT_PROOF})
         path = '.github/workflows/ocor-validation-closure.yml'
         self.assertEqual(current_guard_failures({path: (Path(__file__).resolve().parents[2] / path).read_text() + '# note\n'}),
                          {CURRENT_PROOF})
+
+
+if __name__ == '__main__':
+    unittest.main()

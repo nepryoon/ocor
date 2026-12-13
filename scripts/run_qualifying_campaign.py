@@ -12,6 +12,7 @@ import argparse
 import hashlib
 import heapq
 import json
+import math
 import shutil
 import os
 import re
@@ -28,6 +29,7 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
+import generate_campaign_weights as weights
 import observe_kind_teardown as kind_observer
 
 from bootstrap_ci_environment import SessionRecorder, collect_stack_diagnostics, redact, redact_campaign_log
@@ -313,83 +315,87 @@ def finish_health_observer(process: subprocess.Popen[Any] | None, output: Path) 
         # Even inability to write diagnostic output cannot change pytest's result.
         print(json.dumps({"health_observer_error": str(exc), "status": "DIAGNOSTIC_ONLY"}), file=sys.stderr)
 
-# Partition weights only; they never select or exclude a test. Mean seconds per
-# case of each test function >= 3 s in the GitHub-runner PASS of candidate
-# df444af (run on head f55b210, runtime JUnit SHA-256 4ba26f004afe9541...);
-# the Helm case waits for a real */15 CronJob tick, so it carries its worst case.
-DEFAULT_TEST_WEIGHT = 0.1
-# REM19 independent GO on 90b30fff9819 qualifies isolated 0049 cases.
-# PO REM-0017-CI-0049-REMAINDER-CAP (2026-10-10) supersedes whole-module
-# assignment for 0049 only. Helm always gets its own runner and pinned cluster.
+WEIGHTS_PATH = Path(__file__).with_name("campaign_test_weights.json")
+DEFAULT_TEST_WEIGHT = 0.1  # Minimum measured seconds per case.
 HELM_NODE = "tests/tasks/test_ocor_dev_0049.py::test_helm_profile_on_kubernetes_backs_up_restores_and_gates_readiness"
 INDEPENDENT_MODULES = frozenset({"tests/tasks/test_ocor_dev_0049.py"})
 SEPARABLE_NODES = frozenset({HELM_NODE})
-MEASURED_WEIGHTS = {
-    "tests.mission_thread.test_first_governed_slice::test_a_real_kafka_broker_restart_during_the_event_step_is_detected_and_recovers": 22,
-    "tests.mission_thread.test_first_governed_slice::test_causal_receipt_reproduces_identically_with_the_same_pinned_inputs": 11,
-    "tests.mission_thread.test_first_governed_slice::test_mission_thread_produces_correlated_receipts_across_all_governed_components": 11,
-    "tests.tasks.test_ocor_dev_0019::test_campaign_uses_real_healthy_kafka": 21,
-    "tests.tasks.test_ocor_dev_0021::test_paused_opa_is_denied_within_the_bounded_timeout_with_audit_evidence": 3,
-    "tests.tasks.test_ocor_dev_0021::test_paused_openbao_is_denied_within_the_bounded_timeout_with_audit_evidence": 3,
-    "tests.tasks.test_ocor_dev_0025::test_saga_reports_deletion_incomplete_when_typedb_is_paused_then_recovers": 22,
-    "tests.tasks.test_ocor_dev_0040::test_a_registered_schema_event_publishes_and_is_consumed_preserving_all_fields": 10,
-    "tests.tasks.test_ocor_dev_0040::test_a_replayed_idempotency_key_is_a_safe_no_op_not_a_duplicate_publish": 10,
-    "tests.tasks.test_ocor_dev_0040::test_an_out_of_order_aggregate_effect_is_quarantined_and_never_published": 10,
-    "tests.tasks.test_ocor_dev_0040::test_an_unknown_schema_is_quarantined_and_never_published": 7,
-    "tests.tasks.test_ocor_dev_0040::test_missing_governed_context_is_quarantined_before_publication": 7,
-    "tests.tasks.test_ocor_dev_0040::test_partition_order_is_preserved_for_a_single_aggregate": 14,
-    "tests.tasks.test_ocor_dev_0041::test_a_failed_publish_is_recorded_as_an_immutable_permanent_dead_letter": 6,
-    "tests.tasks.test_ocor_dev_0041::test_a_poisoned_event_cannot_be_replayed_without_explicit_operator_release": 6,
-    "tests.tasks.test_ocor_dev_0041::test_a_valid_event_publishes_through_backpressure_and_is_delivered": 10,
-    "tests.tasks.test_ocor_dev_0041::test_a_valid_replay_preserves_the_original_event_id_and_never_double_publishes": 9,
-    "tests.tasks.test_ocor_dev_0041::test_backpressure_refuses_admission_once_a_tenant_is_at_its_bounded_quota": 7,
-    "tests.tasks.test_ocor_dev_0041::test_operator_release_still_cannot_replay_past_an_incompatible_schema": 7,
-    "tests.tasks.test_ocor_dev_0041::test_repeated_failures_of_the_same_event_are_classified_poison": 7,
-    "tests.tasks.test_ocor_dev_0041::test_replay_of_lost_marking_is_blocked_exactly_like_a_fresh_publish": 7,
-    "tests.tasks.test_ocor_dev_0048::test_client_rejects_peer_with_different_spiffe_id": 6,
-    "tests.tasks.test_ocor_dev_0048::test_installed_bundle_expiry_fails_closed_at_decision_time": 3,
-    "tests.tasks.test_ocor_dev_0048::test_paused_opa_fails_closed_within_bounded_timeout": 3,
-    "tests.tasks.test_ocor_dev_0048::test_repair4_bundle_expiry_during_real_install": 3,
-    "tests.tasks.test_ocor_dev_0048::test_repair4_decision_capped_at_canonical_authority": 4,
-    "tests.tasks.test_ocor_dev_0048::test_repair4_expiry_during_real_secret_read": 3,
-    "tests.tasks.test_ocor_dev_0048::test_repair4_openbao_scheduled_deletion_bounds_lease": 4,
-    "tests.tasks.test_ocor_dev_0048::test_repair4_openbao_token_bounds_lease": 5,
-    "tests.tasks.test_ocor_dev_0048::test_repair4_queued_delegation_expires": 3,
-    "tests.tasks.test_ocor_dev_0048::test_repair4_svid_bounds_identity_and_secret": 19,
-    "tests.tasks.test_ocor_dev_0048::test_repair4_svid_bounds_policy_and_rejects_expired_context": 14,
-    "tests.tasks.test_ocor_dev_0048::test_repair4_token_expiry_during_real_authentication": 3,
-    "tests.tasks.test_ocor_dev_0048::test_repair5_grant_cannot_be_transferred_to_another_workload": 7,
-    "tests.tasks.test_ocor_dev_0049::test_backup_seals_an_encrypted_signed_immutable_recovery_point": 11,
-    "tests.tasks.test_ocor_dev_0049::test_capture_fails_explicitly_when_the_database_is_unreachable": 13,
-    "tests.tasks.test_ocor_dev_0049::test_concurrent_seals_each_download_their_own_index_snapshot": 4,
-    "tests.tasks.test_ocor_dev_0049::test_custodian_signed_coherent_receipt_is_accepted": 11,
-    "tests.tasks.test_ocor_dev_0049::test_custodian_signed_incoherent_receipt_blocks_readiness_reopen_and_admission": 10,
-    "tests.tasks.test_ocor_dev_0049::test_custodian_signed_receipt_incoherent_with_its_checkpoint_is_refused": 10,
-    "tests.tasks.test_ocor_dev_0049::test_custodian_signed_receipt_time_branches": 10,
-    "tests.tasks.test_ocor_dev_0049::test_custodian_signed_receipt_unbound_from_its_recovery_point_is_refused": 10,
-    "tests.tasks.test_ocor_dev_0049::test_custodian_signed_receipt_with_coherent_details_is_accepted": 10,
-    "tests.tasks.test_ocor_dev_0049::test_dependency_fault_blocks_readiness_and_degrades_posture": 13,
-    "tests.tasks.test_ocor_dev_0049::test_helm_profile_on_kubernetes_backs_up_restores_and_gates_readiness": 1200,
-    "tests.tasks.test_ocor_dev_0049::test_inconsistent_deletion_journal_blocks_materialisation_and_readiness": 29,
-    "tests.tasks.test_ocor_dev_0049::test_isolated_restore_replays_tombstones_and_passes_the_recovery_gate": 11,
-    "tests.tasks.test_ocor_dev_0049::test_mutative_path_reopens_only_by_a_human_bound_to_the_passed_receipt": 6,
-    "tests.tasks.test_ocor_dev_0049::test_new_release_is_ready_only_after_its_own_backup_and_tested_restore": 40,
-    "tests.tasks.test_ocor_dev_0049::test_open_public_egress_blocks_readiness": 3,
-    "tests.tasks.test_ocor_dev_0049::test_ops_process_serves_health_and_blocks_readiness_until_restore_is_tested": 24,
-    "tests.tasks.test_ocor_dev_0049::test_policy_digest_in_logs_and_traces_covers_the_complete_opa_inventory": 14,
-    "tests.tasks.test_ocor_dev_0049::test_quota_exceeded_backpressures_without_semantic_downgrade": 16,
-    "tests.tasks.test_ocor_dev_0049::test_readiness_turns_ready_only_with_a_signed_passed_restore_receipt": 5,
-    "tests.tasks.test_ocor_dev_0049::test_receipt_memory_branch_must_match_its_recovery_point": 10,
-    "tests.tasks.test_ocor_dev_0049::test_release_drift_blocks_readiness_and_mutative_commands": 30,
-    "tests.tasks.test_ocor_dev_0049::test_restart_under_another_release_profile_or_pins_blocks_readiness_reopen_and_admission": 4,
-    "tests.tasks.test_ocor_dev_0049::test_restart_under_the_tested_release_is_ready_and_reopenable": 4,
-    "tests.tasks.test_ocor_dev_0049::test_restore_replay_is_deterministic": 15,
-    "tests.tasks.test_ocor_dev_0049::test_restore_scope_mismatch_blocks_materialisation": 33,
-    "tests.tasks.test_ocor_dev_0049::test_scanner_failure_denies_every_admission_until_the_scan_recovers": 10,
-    "tests.tasks.test_ocor_dev_0049::test_seal_and_restore_tied_epoch_tombstones_are_locale_independent": 248,
-    "tests.tasks.test_ocor_dev_0049::test_tampered_recovery_point_is_rejected_before_restore": 7,
-    "tests.tasks.test_ocor_dev_0049::test_tampered_restore_receipt_blocks_readiness": 5,
-}
+FUNCTION_MODULES = frozenset({
+    "tests/tasks/test_ocor_dev_rem_0063.py",
+    "tests/tasks/test_ocor_dev_rem_0063_part_2.py",
+})
+COSTLY_MODULES = frozenset(f"tests/tasks/test_ocor_dev_rem_0063_part_{n}.py" for n in (4, 5, 7, 8))
+PREDICTION_FACTOR = 1.4
+PREDICTION_LIMIT = 2430
+
+
+class WeightProfile:
+    """One validated snapshot for assignment, prediction and the published digest."""
+
+    def __init__(self, raw: bytes) -> None:
+        data = weights.document(raw)
+        self.sha256 = weights.digest(raw)
+        expected = {"generator_version", "head", "groups", "functions", "unmeasured_seconds"}
+        require = weights.require
+        require(set(data) in (expected, expected | {"local"}), "unexpected fields")
+        require(type(data["generator_version"]) is int and data["generator_version"] == weights.VERSION,
+                "wrong generator version")
+        require(_hex(data["head"], 40), "invalid head")
+        self.default = _seconds(data["unmeasured_seconds"])
+        require(self.default == 1.0, "wrong default")
+        groups = data["groups"]
+        require(isinstance(groups, dict) and groups.keys() == weights.GROUPS, "missing CI provenance")
+        artifacts: set[int] = set()
+        merges: set[str] = set()
+        hashes = {"projection_sha256", "junit_sha256", "result_sha256", "zip_sha256"}
+        for name, source in groups.items():
+            require(isinstance(source, dict) and set(source) == hashes | {
+                "head", "merge_sha", "group", "run_id", "artifact_id"
+            }, "malformed source")
+            require(source["head"] == data["head"] and source["group"] == name
+                    and _hex(source["merge_sha"], 40), "inconsistent provenance")
+            require(all(_hex(source[field], 64) for field in hashes), "invalid source hash")
+            require(_positive_int(source["run_id"]) and _positive_int(source["artifact_id"]), "invalid Actions ID")
+            artifacts.add(source["artifact_id"])
+            merges.add(source["merge_sha"])
+        require(len(artifacts) == len(groups) and len(merges) == 1, "inconsistent campaign")
+        if "local" in data:
+            local = data["local"]
+            require(isinstance(local, dict) and set(local) == {"scale", "common", "junit_sha256"}
+                    and _hex(local["junit_sha256"], 64) and _positive_int(local["common"])
+                    and _seconds(local["scale"]) > 0, "invalid calibration")
+        functions = data["functions"]
+        require(isinstance(functions, dict) and bool(functions), "missing measurements")
+        self.means: dict[str, float] = {}
+        for key, stats in functions.items():
+            require(key.count("::") == 1 and all(field.strip() for field in key.split("::"))
+                    and "[" not in key, "invalid function key")
+            require(isinstance(stats, dict) and set(stats) == {"count", "mean", "maximum"}
+                    and _positive_int(stats["count"]), "invalid measurement")
+            mean = _seconds(stats["mean"])
+            require(mean <= _seconds(stats["maximum"]), "mean exceeds maximum")
+            self.means[key] = max(DEFAULT_TEST_WEIGHT, mean)
+
+
+def _hex(value: object, size: int) -> bool:
+    return isinstance(value, str) and len(value) == size and re.fullmatch("[a-f0-9]+", value) is not None
+
+
+def _positive_int(value: object) -> bool:
+    return type(value) is int and value > 0
+
+
+def _seconds(value: Any) -> float:
+    if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
+        raise ValueError("invalid duration")
+    return float(value)
+
+
+def load_weights() -> WeightProfile:
+    try:
+        return WeightProfile(WEIGHTS_PATH.read_bytes())
+    except (OSError, ValueError, OverflowError, RecursionError) as exc:
+        raise CampaignError(f"invalid weights profile: {exc}") from exc
 
 
 class CampaignError(RuntimeError):
@@ -414,9 +420,15 @@ def junit_identity(nodeid: str) -> tuple[str, str]:
     return ".".join(names[:-1]), names[-1]
 
 
-def node_weight(nodeid: str) -> float:
+def weight_key(nodeid: str) -> str:
     classname, name = junit_identity(nodeid)
-    return MEASURED_WEIGHTS.get(f"{classname}::{name.split('[', 1)[0]}", DEFAULT_TEST_WEIGHT)
+    return f"{classname}::{name.partition('[')[0]}"
+
+
+def node_weight(nodeid: str, profile: WeightProfile | None = None) -> float:
+    snapshot = profile or load_weights()
+    seconds = snapshot.means.get(weight_key(nodeid), snapshot.default)
+    return max(1200.0, seconds) if nodeid == HELM_NODE else seconds
 
 
 def collection_digest(nodeids: list[str]) -> str:
@@ -533,36 +545,102 @@ def partition_units(nodeids: list[str]) -> list[list[str]]:
     return list(units.values())
 
 
-def partition(nodeids: list[str], count: int) -> list[list[str]]:
-    """Reserve Helm, then balance whole units deterministically across other parts.
+def ci_units(nodeids: list[str]) -> list[list[str]]:
+    """Only the two oversized CI modules have whole-function granularity."""
+    groups: dict[str, list[str]] = {}
+    for unit in partition_units(nodeids):
+        module = unit[0].split("::", 1)[0]
+        if module in FUNCTION_MODULES:
+            for node in unit:
+                groups.setdefault(node.partition("[")[0], []).append(node)
+        else:
+            groups[unit[0]] = unit
+    return list(groups.values())
 
-    Each part keeps collection order. The exact-union gate still accepts every
-    collected node exactly once; only assignment changes.
-    """
-    if count < 2:
-        raise CampaignError("the suite must run in at least 2 parts")
-    if len(nodeids) != len(set(nodeids)) or len(nodeids) < count:
-        raise CampaignError(f"cannot partition {len(nodeids)} collected tests into {count} nonempty parts")
-    if len({junit_identity(node) for node in nodeids}) != len(nodeids):
-        raise CampaignError("collected node IDs are not uniquely identifiable in JUnit")
-    reserved = [HELM_NODE] if HELM_NODE in nodeids else []
-    units = partition_units([node for node in nodeids if node not in reserved])
-    first = 1 if reserved else 0
-    if len(units) < count - first:
-        raise CampaignError(f"cannot partition {len(units) + first} units into {count} nonempty parts")
-    loads = [(0.0, index) for index in range(first, count)]
-    assigned: list[list[str]] = [[] for _ in range(count)]
-    if reserved:
-        assigned[0] = reserved
-    for unit in sorted(units, key=lambda item: (-sum(map(node_weight, item)), item[0])):
-        load, index = heapq.heappop(loads)
-        assigned[index].extend(unit)
-        heapq.heappush(loads, (load + sum(map(node_weight, unit)), index))
-    order = {node: position for position, node in enumerate(nodeids)}
-    parts = [sorted(part, key=order.__getitem__) for part in assigned]
-    if not all(parts):
-        raise CampaignError("a part received no tests")
-    return parts
+
+def within_budget(seconds: float) -> bool:
+    return seconds * PREDICTION_FACTOR <= PREDICTION_LIMIT
+
+
+class _Allocation:
+    """Compute each cost once, including when searching for a feasible part count."""
+
+    def __init__(self, nodes: list[str], count: int, profile: WeightProfile) -> None:
+        if count < 2:
+            raise CampaignError("the suite must run in at least 2 parts")
+        if len(nodes) != len(set(nodes)) or len(nodes) < count:
+            raise CampaignError(f"cannot partition {len(nodes)} collected tests into {count} nonempty parts")
+        if len({junit_identity(node) for node in nodes}) != len(nodes):
+            raise CampaignError("collected node IDs are not uniquely identifiable in JUnit")
+        self.order = {node: position for position, node in enumerate(nodes)}
+        self.helm = HELM_NODE in self.order
+        self.unknown = sum(weight_key(node) not in profile.means for node in nodes) / len(nodes)
+        self.costs = {node: node_weight(node, profile) for node in nodes}
+        self.units = ci_units([node for node in nodes if node != HELM_NODE])
+        if len(self.units) + self.helm < count:
+            raise CampaignError(f"cannot partition {len(self.units) + self.helm} units into {count} nonempty parts")
+        self.weights = {unit[0]: math.fsum(self.costs[n] for n in unit) for unit in self.units}
+        self.units.sort(key=lambda unit: (-self.weights[unit[0]], unit[0]))
+
+    def assign(self, count: int) -> list[list[str]]:
+        loads = [(0.0, index) for index in range(int(self.helm), count)]
+        assigned: list[list[str]] = [[] for _ in range(count)]
+        if self.helm:
+            assigned[0] = [HELM_NODE]
+        for unit in self.units:
+            load, index = heapq.heappop(loads)
+            assigned[index].extend(unit)
+            heapq.heappush(loads, (load + self.weights[unit[0]], index))
+        if not all(assigned):
+            raise CampaignError("a part received no tests")
+        return [sorted(part, key=self.order.__getitem__) for part in assigned]
+
+    def predict(self, parts: list[list[str]]) -> list[float]:
+        return [math.fsum(self.costs[node] for node in part) for part in parts]
+
+    def minimum(self) -> tuple[int | None, str | None]:
+        if self.helm and not within_budget(self.costs[HELM_NODE]):
+            return None, HELM_NODE
+        for unit in self.units:
+            if not within_budget(self.weights[unit[0]]) or not isolated([unit]):
+                module = unit[0].split("::", 1)[0]
+                return None, weight_key(unit[0]) if module in FUNCTION_MODULES else module
+        for count in range(2, len(self.units) + self.helm + 1):
+            parts = self.assign(count)
+            if within_budget(max(self.predict(parts))) and isolated(parts):
+                return count, None
+        return None, None
+
+
+def isolated(parts: list[list[str]]) -> bool:
+    for part in parts:
+        costly = Counter(module for node in part if (module := node.split("::", 1)[0]) in COSTLY_MODULES)
+        if len(costly) > 1 or sum(costly.values()) > 1152:
+            return False
+    return True
+
+
+def partition(nodeids: list[str], count: int) -> list[list[str]]:
+    """Assignment alone, also available for diagnostics on refused campaigns."""
+    return _Allocation(nodeids, count, load_weights()).assign(count)
+
+
+def check_partition_budget(nodeids: list[str], count: int) -> dict[str, Any]:
+    """Local gate and common precondition for every shard and the aggregator."""
+    profile = load_weights()
+    allocation = _Allocation(nodeids, count, profile)
+    parts = allocation.assign(count)
+    predicted = allocation.predict(parts)
+    peak = max(predicted)
+    if not within_budget(peak) or not isolated(parts):
+        minimum, blocker = allocation.minimum()
+        raise CampaignError(
+            f"CI budget or isolation failed: predicted={peak} adjusted={peak * PREDICTION_FACTOR:g} "
+            f"limit={PREDICTION_LIMIT} minimum_parts={minimum} unmeasured={allocation.unknown} "
+            f"blocking_unit={blocker}"
+        )
+    return dict(parts=parts, predicted_seconds=predicted, weights_sha256=profile.sha256,
+                unmeasured_fraction=allocation.unknown)
 
 
 def junit_cases(path: Path) -> list[tuple[str, str]]:
@@ -595,14 +673,17 @@ def aggregate(parts_dir: Path, suite_repository: Path, count: int, output: Path,
     try:
         suite = suite_repository / "ocor-runtime"
         collected = collect_nodeids(suite, ["tests/"])
-        expected = partition(collected, count)
+        plan = check_partition_budget(collected, count)
+        expected = plan["parts"]
         found: dict[int, Path] = {}
+        metadata: dict[int, dict[str, Any]] = {}
         for meta_path in sorted(parts_dir.rglob("partition.json")):
-            meta = json.loads(meta_path.read_text())
+            meta = weights.document(meta_path.read_bytes())
             index = meta.get("shard_index")
-            if meta.get("shard_count") != count or not isinstance(index, int) or not 1 <= index <= count or index in found:
+            if type(meta.get("shard_count")) is not int or meta["shard_count"] != count or type(index) is not int or not 1 <= index <= count or index in found:
                 raise CampaignError(f"invalid or repeated shard metadata: {meta_path}")
             found[index] = meta_path.parent
+            metadata[index] = meta
         if sorted(found) != list(range(1, count + 1)):
             raise CampaignError(f"expected parts 1..{count}, found {sorted(found)}")
         executed: list[tuple[str, str]] = []
@@ -613,21 +694,24 @@ def aggregate(parts_dir: Path, suite_repository: Path, count: int, output: Path,
             directory = found[index]
             if missing_files := [name for name in PART_ARTIFACTS if not (directory / name).is_file()]:
                 raise CampaignError(f"part {index} lacks {missing_files} (coverage data is mandatory)")
-            meta = json.loads((directory / "partition.json").read_text())
+            meta = metadata[index]
+            if meta.get("weights_sha256") != plan["weights_sha256"]:
+                raise CampaignError(f"part {index} uses different weights")
             if meta.get("collected_sha256") != collection_digest(collected) or meta.get("collected_count") != len(collected):
                 raise CampaignError(f"part {index} ran a different collection than this HEAD")
             if meta.get("selected") != expected[index - 1] or meta.get("partition_sha256") != partition_digest(expected):
                 raise CampaignError(f"part {index} selection differs from the deterministic partition")
-            result = json.loads((directory / "campaign_result.json").read_text())
+            result = weights.document((directory / "campaign_result.json").read_bytes())
             if result.get("status") != "PASS" or result.get("shard_index") != index or result.get("shard_count") != count:
                 raise CampaignError(f"part {index} campaign is not PASS for this shard")
-            duration = float(result["duration_seconds"])
+            duration = _seconds(result["duration_seconds"])
             check_deadline(duration, limit=PART_LIMIT_SECONDS, threshold=PART_REBALANCE_SECONDS)
             cases = junit_cases(directory / "runtime_junit_post_approval.xml")
             cases_by_part.append(directory / "runtime_junit_post_approval.xml")
             executed.extend(cases)
             durations.append(duration)
             parts.append({"shard_index": index, "tests": len(cases), "duration_seconds": duration,
+                          "predicted_seconds": plan["predicted_seconds"][index - 1],
                           "selected_sha256": hashlib.sha256(json.dumps(expected[index - 1]).encode()).hexdigest()})
         wanted = {junit_identity(node) for node in collected}
         occurrences = Counter(executed)
@@ -653,7 +737,13 @@ def aggregate(parts_dir: Path, suite_repository: Path, count: int, output: Path,
         check_junit(output / "runtime_junit_post_approval.xml", required_modules=required_modules)
         combine_coverage(suite, [found[index] / "runtime_coverage.data" for index in range(1, count + 1)], output)
         longest = max(durations)
-        summary = {"status": "PASS", "mode": "AGGREGATE", "shard_count": count, "parts": parts, "union": union,
+        refresh = plan["unmeasured_fraction"] > 0.05 or any(
+            actual > predicted * PREDICTION_FACTOR
+            for actual, predicted in zip(durations, plan["predicted_seconds"], strict=True)
+        )
+        summary = {"weights_sha256": plan["weights_sha256"], "weights_refresh_required": refresh,
+                   "unmeasured_fraction": plan["unmeasured_fraction"],
+                   "status": "PASS", "mode": "AGGREGATE", "shard_count": count, "parts": parts, "union": union,
                    "counts": {"tests": len(executed), "failures": 0, "errors": 0, "skipped": 0},
                    "collected_sha256": collection_digest(collected), "partition_sha256": partition_digest(expected),
                    "required_modules": required_modules, "longest_part_seconds": longest,
@@ -872,14 +962,16 @@ def main() -> int:
             # Select explicit node IDs (never deselect) and prove pytest collects
             # exactly that selection before any test runs.
             collected = collect_nodeids(suite_repository / "ocor-runtime", ["tests/"])
-            parts = partition(collected, args.shard_count)
+            plan = check_partition_budget(collected, args.shard_count)
+            parts = plan["parts"]
             selection = parts[args.shard_index - 1]
             if collect_part_selection(suite_repository / "ocor-runtime", selection, output / "part-selection.json") != selection:
                 raise CampaignError("part selection does not collect exactly its node IDs")
             (output / "partition.json").write_text(json.dumps({
                 "collected_count": len(collected), "collected_sha256": collection_digest(collected),
                 "partition_sha256": partition_digest(parts), "selected": selection,
-                "selected_weight_seconds": sum(node_weight(node) for node in selection),
+                "selected_weight_seconds": plan["predicted_seconds"][args.shard_index - 1],
+                "weights_sha256": plan["weights_sha256"],
                 "shard_count": args.shard_count, "shard_index": args.shard_index}, indent=2, sort_keys=True) + "\n")
             required_modules = []
             command = part_pytest_command(output, selection, env=pytest_environment(suite_repository / "ocor-runtime"), spec_path=output / "part-selection.json")

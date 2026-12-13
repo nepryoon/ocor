@@ -748,7 +748,7 @@ def test_qualified_0049_cases_split_and_helm_has_its_own_part():
 
 
 def test_helm_is_reserved_even_if_other_tests_are_heavier(monkeypatch):
-    monkeypatch.setattr(GUARD, "node_weight", lambda node: 1 if node == HELM else 10000)
+    monkeypatch.setattr(GUARD, "node_weight", lambda node, profile: 1 if node == HELM else 10000)
     nodes = [HELM, "one.py::test_one", "two.py::test_two", "three.py::test_three"]
     parts = GUARD.partition(nodes, 3)
     assert next(part for part in parts if HELM in part) == [HELM]
