@@ -3197,6 +3197,9 @@ def pod_name(ns: str, component: str, *, allow_empty: bool = False) -> str:
 
     result = kubectl("-n", ns, "get", "pod", "-l", f"app.kubernetes.io/component={component}", "-o", "json")
     document = json.loads(result.stdout, object_pairs_hook=unique_object, parse_constant=invalid_constant)
+    # json.loads accepts isolated surrogate escapes and can turn numeric
+    # overflow into infinity. Check every key and value before retry or use.
+    json.dumps(document, ensure_ascii=False, allow_nan=False).encode("utf-8")
     assert isinstance(document, dict) and isinstance(document.get("items"), list), "expected pod list items"
     items = document["items"]
     if not items:

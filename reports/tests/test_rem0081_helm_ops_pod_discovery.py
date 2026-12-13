@@ -143,3 +143,30 @@ def test_valid_surrogate_pair_in_pod_list(discovery):
     data = r'{"items":[{"metadata":{"name":"ops"}}],"extra":[{"\ud83d\ude00":"\ud83d\ude00"}]}'
     assert initial(run((0, data))) == "ops"
     assert len(calls) == 1 and not pauses
+
+
+@pytest.mark.parametrize("waiting", [False, True])
+def test_first_name_matches_independent_dns_oracle(discovery, waiting):
+    """Compare the first item with a character-based oracle, irrespective of later names."""
+    from itertools import product
+    from string import ascii_lowercase, digits
+
+    def valid(name):
+        alnum = ascii_lowercase + digits
+        return 0 < len(name) <= 253 and all(
+            part and part[0] in alnum and part[-1] in alnum and all(c in alnum + "-" for c in part)
+            for part in name.split(".")
+        )
+
+    run, calls, pauses = discovery
+    alphabet = "a0-.Aé"
+    names = ["".join(chars) for n in range(4) for chars in product(alphabet, repeat=n)]
+    names.extend(["a" * 253, "a" * 254, "ops-1.ns", "x\n"])
+    for name in names:
+        module = run((0, listing(name, "later")))
+        if valid(name):
+            assert module.pod_name(NS, "ops", allow_empty=waiting) == name
+        else:
+            with pytest.raises(AssertionError, match="invalid first pod name"):
+                module.pod_name(NS, "ops", allow_empty=waiting)
+    assert len(calls) == len(names) == 263 and not pauses
