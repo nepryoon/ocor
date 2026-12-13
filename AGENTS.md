@@ -1,10 +1,12 @@
 # AGENTS.md — regole operative per questo repository
 
-Questo repo non è un progetto software. È il contesto normativo di una **review
-architetturale indipendente**. In modalità ordinaria il compito è produrre un audit,
-non modificare il documento sotto esame. È ammessa una distinta **modalità di promozione
-governata** esclusivamente alle condizioni tassative della sezione "Eccezione governata
-per baseline promotion".
+Questo repository contiene la baseline normativa di OCOR, il runtime (`ocor-runtime/`), gli
+strumenti di qualifica e di piano (`scripts/`, `deploy/`, `docs/`) e l'evidenza (`reports/`).
+Senza un mandato esplicito del Product Owner vale la modalità di review: si produce un audit
+e si scrive solo in `reports/`. Con un mandato esplicito vale la sezione «Modalità di
+implementazione autorizzata (DEC-210)». È ammessa inoltre una distinta **modalità di
+promozione governata** esclusivamente alle condizioni tassative della sezione "Eccezione
+governata per baseline promotion".
 
 ## Regole assolute
 
@@ -87,9 +89,12 @@ inputs/supporting/       materiale di supporto — SOLA LETTURA
   DELTA_MANIFEST.json                           superficie di delta
   DIFF_v1.0_to_v1.1.patch                       diff v1.0 -> v1.1
   prior/                                        SOLO FASE 2 — assente su branch fase-1
+ocor-runtime/            runtime C1–C8, test, contratti e dossier di governance
+docs/                    LLD, piano di sviluppo e metodologia
+deploy/                  bootstrap e profili dello stack di sviluppo e di qualifica
 prompts/                 prompt di esecuzione per fase
-scripts/verify.py        harness di verifica tool-backed
-reports/                 output — l'unica directory scrivibile
+scripts/                 validatori, harness (fra cui verify.py) e strumenti di qualifica
+reports/                 output ed evidenza — l'unica directory scrivibile in modalità di review
 docs/detailed_design/    riservato al futuro DDD — non toccare
 ```
 

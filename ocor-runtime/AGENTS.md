@@ -1,4 +1,4 @@
 # RUNTIME AGENT RULES
-- Write access to src/, tests/, and schemas/ is GRANTED.
-- Goal: Implement C1-C8 and EV-001 to EV-035.
-- Status: ARA decisions DEC-197 to DEC-205 are APPROVED.
+- The rules of the root `AGENTS.md` apply; this file does not extend them.
+- In implementation mode (DEC-210) writes are limited to the authorised change set and to the areas declared in the backlog.
+- Current goal and status: `docs/development_plan/OCOR_IMPLEMENTATION_BACKLOG.json` and `reports/development/EXECUTION_STATE.json`.

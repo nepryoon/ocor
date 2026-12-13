@@ -12,14 +12,6 @@ exclude = [
   # Editing it would invalidate sealed acceptance evidence; the file is already
   # ruff-clean and has no mypy findings of its own to fix.
   "^scripts/preflight_environment\\.py$",
-  # Self-hash-tracked in reports/planning/OCOR_PLAN_RUN_STATE.json, whose only
-  # sanctioned update path is re-running the script -- but doing so today
-  # silently drops OCOR-DEV-0070..0084 from the backlog because its TASK_SPECS
-  # source of truth has drifted from the committed 84-task backlog (a
-  # pre-existing bug, unrelated to this gate). Registered as an escalation for
-  # Phase 2.4 (backlog/DAG regeneration); left out of this gate's scope until
-  # that drift is fixed. Already ruff-clean.
-  "^scripts/build_ocor_development_plan\\.py$",
 ]
 
 [[tool.mypy.overrides]]
