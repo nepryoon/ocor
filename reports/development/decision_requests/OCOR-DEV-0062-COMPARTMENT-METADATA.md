@@ -1,6 +1,6 @@
 # OCOR-DEV-0062-COMPARTMENT-METADATA
 
-Stato `OPEN_PO_NORMATIVE_DECISION_REQUIRED`. Livello normativo, 2026-12-13.
+Stato `DECIDED_BY_PO`. Livello normativo, 2026-12-13.
 
 Pubblicazione di Codex CLI (OpenAI, designazione gpt-6.3-astra). Su
 OCOR-DEV-0062 hanno lavorato anche implementatori di Anthropic.
@@ -110,3 +110,19 @@ Il backlog `docs/development_plan/OCOR_IMPLEMENTATION_BACKLOG.json`
 Nessuna correzione del runtime in 0062. Restano sospesi il credito NFR-006
 e la chiusura di OCOR-DEV-0062. Proseguono le prove indipendenti.
 E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## Disposition del Product Owner
+
+### OCOR-DEV-0062-COMPARTMENT-METADATA (2026-12-13) — decisione normativa del PO
+
+Decisione **di livello normativo**, presa dal PO di persona con istruzione esplicita il 2026-12-13.
+- **Richiesta decisa.** `OCOR-DEV-0062-COMPARTMENT-METADATA`: branch `governed/decision-request-0062-compartment-metadata`, commit `b8d096109f0a25f29fb439c26b767db33a123a11`, file `reports/development/decision_requests/OCOR-DEV-0062-COMPARTMENT-METADATA.md`, sha256 `1c4210089b1e0a32b1d5d30b0c2ce38e11e68c92374df950bd79267bb8623692`. Se il file cambia, il record lo dichiara e questa decisione resta riferita a questo testo.
+- **Perché a mano.** La richiesta è pubblicata solo sul suo branch. Finché le PR di solo stato non passano non entra nel registro di `main`, e il programma delle decisioni e `ocor-decidi` non la vedono. Il PO la decide ora perché l'unità possa proseguire appena l'ordine del lavoro la raggiunge.
+- **Scelta.** Il PO adotta **A2** per il quesito A e **B1** per il quesito B, come scritte nel file, con i punti che seguono. Per A sceglie A2 invece di A1, raccomandata dall'autore: con A1 il gateway continua a leggere dalla proiezione gli oggetti di un altro compartimento, e il numero di letture cambia con loro; A2 li esclude prima del limite e toglie anche questo lavoro, che il controllo del tempo osservabile dovrà misurare.
+
+1. **Ordine.** Restano la precedenza della correzione del percorso rapido decisa dal PO il 2026-12-13 e l'ordine di `PERCORSO-G6 (2026-12-10)`. Le unità che le tre decisioni del PO del 2026-12-13 su `OCOR-DEV-0062` aprono (il change set del deposito delle evidenze, l'audit delle tool call, i metadati dei compartimenti) sono codice e strumenti: vengono dopo le unità delle lettere b–g del punto 2 di `PERCORSO-G6 (2026-12-10)` e prima di ogni campagna della lettera h, compresa `OCOR-DEV-0060`, che condivide FR-038. Se tutte le unità b–g non ancora integrate sono ferme su una richiesta, possono partire prima, come prevede l'eccezione del suo punto 3. Fra loro l'ordine è: deposito, audit, compartimenti.
+2. **Regola pubblica.** `ServedContext.redaction_count` conta solo le redazioni dei risultati restituiti, come dichiarano ADD v1.3 e il contratto del gateway; gli oggetti esclusi non entrano nel conteggio (LLD v1.1, FGM-16: nessuna divulgazione nemmeno come conteggio). Restano il controllo dei marking, il riempimento, il lookahead autorizzato, gli score e la redazione dei link dell'oggetto restituito.
+3. **A2, una remediation dedicata.** Primo identificativo `OCOR-DEV-REM-*` libero, contratto prima del codice, ciclo completo. Il port di lettura in `ocor-runtime/src/ocor_runtime/c2/gateway.py` e l'adapter `ocor-runtime/src/ocor_runtime/c4/object_projection.py` applicano lo stesso filtro di lettura prima del limite; il gateway rivalida sempre. Inventario dei consumer, prove di equivalenza del filtro, rifiuto chiuso con decisioni mancanti o variate. Prova deterministica: a parità di richiesta, il numero di letture della proiezione e le righe restituite dal port non cambiano aggiungendo oggetti di un altro compartimento. Nei port di prova dei test esistenti solo gli adattamenti di firma e di inoltro, con confronto AST; ogni altro cambiamento a un test esistente richiede una decision request. Se il filtro non si può applicare in modo equivalente, ti fermi e apri una decision request.
+4. **B1, checkpoint globale interno.** Il checkpoint confermato di `JenaExport` resta invariato e interno. Prima di ogni credito, l'inventario dei consumer diventa un test che fallisce se un nuovo consumer porta il checkpoint globale a un lettore limitato a un compartimento; prova negativa con la variazione di un solo commit di un altro compartimento a parità di contenuto. Se serve un confine pubblico, ti fermi e sottoponi il contratto prima del codice.
+5. **Invariati.** Contratti pubblici, criterio di ammissione dell'evidenza; nessuna divulgazione del commit di un compartimento estraneo.
+6. **Registrazione.** Nel primo state sync che passa dopo l'installazione: disposition nel file della richiesta secondo `AGENTS.md`; `po_normative_decisions_registered` con livello `NORMATIVE` e `taken_by` «Product Owner, explicit instruction 2026-12-13»; voce di `blockers` decisa; una riga nell'`ITERATION_LOG.md`. Claim invariati: `E1=0`, `E2=0`, `Verified=0`, runtime `NOT_ESTABLISHED`, PoC e Production `NO-GO`.
