@@ -1,6 +1,6 @@
 # OCOR-DEV-REM-0081-0075-INPUT-DRIFT
 
-Status: `OPEN_PO_DECISION_REQUIRED`. Livello operativo.
+Status: `DECIDED_BY_PO`. Livello operativo.
 
 Implementatore di questa pubblicazione: Codex CLI, gpt-6.3-astra, OpenAI.
 
@@ -47,3 +47,14 @@ Opzione 1. Il disallineamento nasce al merge delle due linee e si può misurare 
 Il controllo `python scripts/validate_test_reverse_traceability.py` a 43cfc4e8 restituisce exit 1 e un solo `ORPHAN_DESIGN` per il nuovo modulo di controprove. Serve quindi anche l’ammissione della modifica all’indice. In entrambe le opzioni, dentro REM-0081, autorizzare l’aggiunta di una sola voce in `reports/traceability/OCOR_TEST_REVERSE_TRACEABILITY_INDEX.json` per `reports/tests/test_rem0081_helm_ops_pod_discovery.py`. Base `subject_task` verso OCOR-DEV-0049, FR-156, con motivazione limitata alla scoperta iniziale del pod nel test che verifica la readiness del backup prima della riapertura. Nessun credito di requisito. Il percorso dell’indice è già ammesso nel validatore del piano. Restano obbligatori esito verde del controllo e identità delle voci pregresse.
 
 Nessuna delle 75 teste ammesse da `select_current_heads` fissa l’indice. Fuori da `completed_evidence_tasks`, in `reports/evidence`, lo fissano anche i record di REM-0047 (ultimo suffisso `requalified-rem0063-cycle12d`) e REM-0053 (`requalified-rem0054`). Per il solo indice, proporre lo stesso trattamento del punto 6 di SCOMPOSIZIONE-REM-0066 (2026-12-08). Rimisurare l’inventario, elencare entrambi come residui con impronte nel dossier, lasciare storiche le assurance e non riqualificare questi due record. Resta espressamente dovuta REM-0038 per il pin sul test di 0049. Ulteriori pin o conflitti richiedono una decisione.
+
+## Disposition del Product Owner
+
+### OCOR-DEV-REM-0081-0075-INPUT-DRIFT (2026-12-13) — decisione del PO, su delega completa
+
+Decisa per conto del PO secondo `DECISIONI-ASTRA-FABLE (2026-11-28)`, dal modello `claude-fable-5-2` con effort `max`. Il PO risolve la decision request `OCOR-DEV-REM-0081-0075-INPUT-DRIFT` (branch `governed/decision-request-rem0081-0075-input-drift`, commit `c31491b78fd2266b918cc9393593ad28afd350cb`, file `reports/development/decision_requests/OCOR-DEV-REM-0081-0075-INPUT-DRIFT.md`, sha256 `2d638315602742747d9629f0881ba12c056a99081ac99f9f457118d34f646786`) adottando l'**opzione 1**.
+
+1. Applica le opzioni adottate esattamente come descritte nel file indicato, a quel commit. Se il file che leggi a quel commit non ha quello sha256, non applicarle e apri una decision request.
+2. Se l'attuazione richiede di andare oltre quanto le opzioni adottate descrivono esplicitamente, fermati e apri una decision request: la deciderà lo stesso programma.
+3. Registra la disposition nel file della decision request, nel registro `blockers` di `EXECUTION_STATE.json` (`po_decision` uguale a questa decisione, con la nota «decisa per conto del PO, modello claude-fable-5-2, effort max») e nell'`ITERATION_LOG.md`, con lo stesso trattamento di una decisione del PO. Vale come decisione del PO a ogni effetto, anche dove una regola chiede una decisione presa dal PO di persona.
+4. Le altre decisioni e regole vigenti restano invariate, salvo quanto le opzioni adottate cambiano esplicitamente.
