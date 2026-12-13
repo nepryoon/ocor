@@ -1,6 +1,6 @@
 # OCOR-DEV-0062-EVIDENCE-AND-TIMING
 
-Stato `OPEN_PO_NORMATIVE_DECISION_REQUIRED`. Livello normativo, 2026-12-13.
+Stato `DECIDED_BY_PO`. Livello normativo, 2026-12-13.
 
 Implementatore di questa pubblicazione: Codex CLI, gpt-6.3-astra (designazione ASTRA-63), OpenAI.
 
@@ -209,3 +209,18 @@ per campagna. B2 consente di motivare la sensibilità sui backend fissati
 prima di misurare il comportamento da qualificare. Il 5% di B1 non ha
 ancora una base sperimentale. Restano invariati input normativi, sigilli,
 timeout, controlli obbligatori e claim.
+
+## Disposition del Product Owner
+
+### OCOR-DEV-0062-EVIDENCE-AND-TIMING (2026-12-13) — decisione normativa del PO
+
+Decisione **di livello normativo**, presa dal PO di persona con istruzione esplicita il 2026-12-13.
+- **Richiesta decisa.** `OCOR-DEV-0062-EVIDENCE-AND-TIMING`: branch `governed/decision-request-0062-evidence-and-timing`, commit `c77bd8c1e2643886bf0de2ab3e24f6b9ec65ff77`, file `reports/development/decision_requests/OCOR-DEV-0062-EVIDENCE-AND-TIMING.md`, sha256 `3b9db1aab31d8ac92085880a4f2383117b28f705db1c73082434c65391513ebf`. Se il file cambia, il record lo dichiara e questa decisione resta riferita a questo testo.
+- **Perché a mano.** La richiesta è pubblicata solo sul suo branch. Finché le PR di solo stato non passano non entra nel registro di `main`, e il programma delle decisioni e `ocor-decidi` non la vedono. Il PO la decide ora perché l'unità possa proseguire appena l'ordine del lavoro la raggiunge.
+- **Scelta.** Il PO adotta **A1** per il quesito A e **B2** per il quesito B, come scritte nel file, con le condizioni del deposito della richiesta e con i punti che seguono.
+
+1. **Ordine.** Restano la precedenza della correzione del percorso rapido decisa dal PO il 2026-12-13 e l'ordine di `PERCORSO-G6 (2026-12-10)`. Le unità che le tre decisioni del PO del 2026-12-13 su `OCOR-DEV-0062` aprono (il change set del deposito delle evidenze, l'audit delle tool call, i metadati dei compartimenti) sono codice e strumenti: vengono dopo le unità delle lettere b–g del punto 2 di `PERCORSO-G6 (2026-12-10)` e prima di ogni campagna della lettera h, compresa `OCOR-DEV-0060`, che condivide FR-038. Se tutte le unità b–g non ancora integrate sono ferme su una richiesta, possono partire prima, come prevede l'eccezione del suo punto 3. Fra loro l'ordine è: deposito, audit, compartimenti.
+2. **A1, indice per requisito e contributi distinti.** Per i soli dieci requisiti di `OCOR-DEV-0062` il file `reports/evidence/G6/<requisito>.json` richiesto dal backlog è un indice immutabile con requisito, metodo e riferimenti logici alle campagne previste, calcolati dal backlog approvato, con percorsi relativi stabili e senza sha256 di risultati futuri; non è una testa di task. I risultati stanno in `reports/evidence/G6/OCOR-DEV-0062.json` sotto `requirement_results`, riferiti per requisito e sha256 all'indice. Le campagne successive verificano i byte dell'indice e aggiungono solo i propri contributi; per `OCOR-DEV-0060` e `OCOR-DEV-0061` la regola vale sui soli requisiti condivisi indicati nella richiesta. Un indice senza il contributo richiesto fa fallire la verifica complessiva. Ammissioni puntuali, nessuna per prefisso; i depositi B2 rispettano `EVIDENCE-INPUTS-AND-RETENTION (2026-12-02)` e il tetto di 2097152 byte. Selezione delle teste e criteri invariati. Il change set si integra prima di ogni deposito sul branch del task.
+3. **B2, caratterizzazione prima della soglia.** Prima della qualifica, con il disegno di B1 e con dataset e seed separati da quelli della qualifica, misura la variabilità fra due controlli senza differenze di visibilità e la sensibilità a ritardi noti. Poi apri una decision request con i dati, una soglia motivata da budget di errore, numerosità e potenza, e i parametri da congelare. Non usare misure della futura accettazione. Fino alla decisione del PO su quella soglia la tolleranza è indeterminata e il controllo del tempo osservabile non dà `PASS`. Restano obbligatorie la parità esatta degli altri osservabili e di ogni bucket esposto.
+4. **Invariati.** Input normativi, sigilli, timeout, controlli obbligatori, claim.
+5. **Registrazione.** Nel primo state sync che passa dopo l'installazione: disposition nel file della richiesta secondo `AGENTS.md`; `po_normative_decisions_registered` con livello `NORMATIVE` e `taken_by` «Product Owner, explicit instruction 2026-12-13»; voce di `blockers` decisa; una riga nell'`ITERATION_LOG.md`. Claim invariati: `E1=0`, `E2=0`, `Verified=0`, runtime `NOT_ESTABLISHED`, PoC e Production `NO-GO`.
