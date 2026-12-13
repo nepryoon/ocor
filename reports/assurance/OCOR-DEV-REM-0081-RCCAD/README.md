@@ -336,3 +336,48 @@ through pytest collection. It checks each control cell and compares the
 agent lists, providers, pending review roles and execution commits.
 The full campaign, independent verification and new candidate CI are
 NOT_EXECUTED at this checkpoint. The existing seal of #975 was not retried.
+
+## Step 5. Review and qualification
+
+Codex (OpenAI, PO designation gpt-6.3-astra) checked the original eight
+regression outputs and all their measured inputs after the state merge.
+The unit record includes the original per-record results, the combined
+check and the pre-review gate outcomes. Its role list preserves the
+contributions of Grok Build (xAI) and Codex to REM-0067. The preventive
+review was performed by Antigravity CLI (Google). All three providers
+are excluded from independent verification.
+
+### UTF-8 diagnostic
+
+Run this block as `LANG=C.UTF-8 python -` from the repository root.
+Only the executable path is replaced. A real child writes a PodList
+with a known first name and controlled bytes in an unrelated field.
+Both modes must return the name for UTF-8 and reject either malformed
+sequence during decoding, before JSON parsing. The temporary directory
+is removed on exit. This is a local diagnostic. The real kind and Helm
+tests remain separate.
+
+```python
+import runpy
+import tempfile
+from pathlib import Path
+
+pod = runpy.run_path("ocor-runtime/tests/tasks/test_ocor_dev_0049.py")["pod_name"]
+with tempfile.TemporaryDirectory() as work:
+    child = Path(work) / "kubectl"
+    pod.__globals__["tool"] = {"kubectl": str(child)}.__getitem__
+    for byte in (b"\xc3\xa9", b"\xff", b"\xc3"):
+        data = b'{"annotation":"' + byte + b'","items":[{"metadata":{"name":"ops-1"}}]}'
+        child.write_text("#!/usr/bin/env python3\nimport os\nos.write(1, " + repr(data) + ")\n")
+        child.chmod(0o700)
+        for retry in (False, True):
+            try:
+                name = pod("ocor-poc-discovery", "ops", allow_empty=retry)
+            except UnicodeDecodeError as error:
+                assert error.encoding == "utf-8" and error.object == data
+                assert error.start == data.index(byte) and byte != b"\xc3\xa9"
+                print(byte.hex(), retry, "UnicodeDecodeError", error.start)
+            else:
+                assert byte == b"\xc3\xa9" and name == "ops-1"
+                print(byte.hex(), retry, name)
+```
