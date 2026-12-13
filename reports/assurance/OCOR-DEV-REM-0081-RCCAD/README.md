@@ -206,3 +206,58 @@ gate or ledger was changed to address this diagnostic.
 Global drift still fails on five 0049 file pins (0004, 0005, 0049,
 0050, 0082). The remaining regressions, preventive review, full
 campaign, independent verification and new PR CI are NOT_EXECUTED.
+
+## Step 3 — measured regressions and 0049 deadline
+
+Iteration 3 of 3 estimated, repair cycle 0. Codex CLI 0.177.3 (OpenAI,
+PO designation gpt-6.3-astra). REM-0067 also involved Grok Build (xAI).
+The merge af25fda52b9a5b6d982f95e8f6b9bb20b6bed96f brought only the
+three state files from 1eedcd0316375249c3e1f0c9694aea3650eeb0d2.
+The Step 1 inventory found 75 canonical heads. Five still pinned the old
+0049 module. The three Step 2 records at aa781e2f passed the execution
+commit input check against the merge (313, 271 and 278 files respectively).
+
+Each row below supersedes its own head at the merge for regression only.
+The execution commit is af25fda5. The record contains the exact commands,
+environment, ordered case digests, measured input hashes and trace digest.
+Compare the JUnit multiset with the collection using junit_identity in
+scripts/run_qualifying_campaign.py. The 224 cases passed without skips,
+failures or errors. For 0082 the separate manifest-only command also
+passed (14 declared services). Its trace contributes to the same union.
+
+| Task | Cases | Files | Record |
+|---|---:|---:|---|
+| 0004 | 10 | 128 | [G0](../../evidence/G0/OCOR-DEV-0004.requalified-rem0081.json) |
+| 0005 | 6 | 129 | [G0](../../evidence/G0/OCOR-DEV-0005.requalified-rem0081.json) |
+| 0050 | 198 | 144 | [G5](../../evidence/G5/OCOR-DEV-0050.requalified-rem0081.json) |
+| 0082 | 10 | 133 | [G2](../../evidence/G2/OCOR-DEV-0082.requalified-rem0081.json) |
+
+The backlog validator reads the first task and raw entries. Inserting the
+new pairs at the start of artifacts preserves all previous entries in
+order. Removing the inserted bytes (750 in G0, 375 each in G2 and G5)
+restores the execution manifests exactly. No G4 entry was added.
+
+### 0049 attempt 1 — NOT_COMPLETED
+
+[Diagnosis](artefacts/285c0df144f7a12214a01f2cc3e02b09d7a5fa0d4627d6def763c9d25c0ea716.json)
+and [pytest output](artefacts/7b8e6f4f157b7621e69f26b76212851d8a91c6c253dc9baf7ad6fb5897c8f535.log).
+The diagnostic hashes identify the interrupted attempt only. The stored
+output replaces the local home directory with a tilde. No partial credit.
+
+After reset and a clean CI bootstrap with 11 READY services, the traced
+backlog command started at 17:51:58 UTC. The supervisor enforced 2700 s.
+The 2755.14 s reported by pytest include interruption and cleanup.
+The 389 named results match the first 389 of 390 collected cases. The
+first 386 took 1503.956 s in JUnit. The Helm case took 956.562 s including
+the scheduled backup and the first tied-epoch case took 153.200 s.
+The second tied-epoch case, parameter 9-7, has no named result. No
+assertion failure or infrastructure fault was established. Teardown
+and reset returned zero with no owned resources left. Both governed
+Fuseki tags retained the locked local image identity.
+
+Start the next standalone measurement from a clean stack, targeting
+pytest startup two minutes past a UTC quarter hour to reduce the wait
+at the scheduled backup. Keep all 390 cases, their order, the clock,
+the schedule, assertions, tracing and the 2700 s limit unchanged.
+Global drift remains open for 0049. Preventive review, full campaign,
+independent verification and new candidate CI remain NOT_EXECUTED.
