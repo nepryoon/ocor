@@ -19790,3 +19790,18 @@ Codex CLI 0.177.3 (OpenAI, designazione PO gpt-6.3-astra), branch governed/ocor-
 riprendere OCOR-DEV-REM-0081 dopo la revisione preventiva OCOR-DEV-REM-0081-0d9f10ee3a45-pre
 
 E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO. Nessuna modifica a inputs/.
+
+## 2026-12-13 UTC — REM-0081, iterazione 5 di stima 3, ciclo 0
+
+Codex CLI 0.177.3 (OpenAI, designazione PO gpt-6.3-astra). Base 29a741291732f38a637d372169e8c6eddd5f3d62 dopo #985, branch governed/ocor-dev-rem-0081-helm-ops-pod-discovery, worktree .ocor/worktrees/rem-0081-helm-ops-pod-discovery. Il merge 897d7fb928d0bbefa534b42a2c97a642818fe8e7 ha ereditato solo i tre file di stato. Candidato 5c1ac0b556516fbe4d6b762c3d720325e84088fc. Il delta include Grok Build (xAI) e Codex (OpenAI) per REM-0067. La revisione preventiva del loop è di Antigravity CLI, gemini-4-carbon-high (Google). Tutti e tre i fornitori sono esclusi dalla verifica finale.
+
+- Revisione OCOR-DEV-REM-0081-0d9f10ee3a45-pre con due bloccanti e due note. Registrati le otto verifiche originali e i 63 esiti locali alla testa esaminata. Il controllo aggregato comprende anche il dossier, omesso prima della revisione. Uniformati ruoli e lingua. Il processo di prova ha accettato due output UTF-8 validi e rifiutato quattro malformati.
+- EVIDENCE-PATHS-ALLOWLIST-PRECHECK e PRE-CAMPAIGN-GATE su ee3476d910deb49e9f16882d2b052e22111ca1ca, percorsi ammessi, 56 PASS e 7 NOT_EXECUTED motivati. Stesso esito sul candidato. Integrità 8/8, verify 14 PASS, deriva nulla. AUTOCONTROLLO-DIGEST-COMMIT su 9 record, 1533 ingressi e 46 artefatti, PASS con SHA-256 d5508edfbc2a56f8c21d5879bfeb79658d504a34dc21922aa3055e8b9f078d36.
+- QUALIFICATION-CAMPAIGN-INFRA-RERUN, prime due esecuzioni diagnostiche prima di pytest. Prima mancavano gli strumenti nel worktree, ripristinati dal clone con i tre hash del lock. Poi la umask 077 del lanciatore ha impedito a Fuseki di leggere config.ttl nelle quattro corsie. Riproduzione con uid 10001 e gli stessi byte a modi 600 e 664. Ripresa con la umask ordinaria 002. Diagnosi e impronte nel dossier. PULL-BUDGET-CORSIE, da 58 a 100 download con attesa di un’ora e controlli ogni 300 s.
+- Solo terzo tentativo, stesso HEAD e harness. Reset pulito e bootstrap CI da shell pulita, quattro corsie con 11 servizi READY ciascuna. 60189/60189 in 2978.006 s su 5400, polling 60 s. Unione esatta, zero skip, errori, fallimenti o residui. PASS del caso Helm e 78 PASS nella prova distinta. Nessun rerun della #975.
+- SELF-CHECK-CELL-SCAN e RECORD-ROLES-COHERENCE-SCAN, 24 righe, 120 celle (69 PASS, 51 N/A motivate), 95 casi raccolti, 69 confronti di ruolo, zero errori. DR-STATUS-CLOSURE-SYNC con python ~/.ocor-codex/rem-0071/cycle0-disposition/dr.py, 213 voci, 136 intestazioni, 29 storiche, zero assenti o task integrati ancora bloccati, 53 difformità pregresse invariate rispetto a #985.
+- Verifica indipendente affidata al loop. CI del candidato NOT_EXECUTED. Percorso rapido locale massimo 2700 s, polling 30 s. CI dello stato massimo 5400 s dalla prima run, polling 60 s.
+
+Riprendere OCOR-DEV-REM-0081 dopo la verifica indipendente OCOR-DEV-REM-0081-5c1ac0b55651-0. Controllare verdetto e HEAD 5c1ac0b556516fbe4d6b762c3d720325e84088fc prima del sigillo. Nessun rerun della CI del vecchio sigillo di #975.
+
+E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO. Nessuna modifica a inputs/.
