@@ -224,13 +224,17 @@ def test_infrastructure_snapshot_maps_every_locked_id_to_a_ready_probe() -> None
     assert sorted(key for name in results for key in groups.get(name, [name])) == snapshot["services_ready"]
 
 
-def test_root_guidance_uses_the_two_approved_b1_blocks() -> None:
+def test_root_guidance_uses_the_approved_b1_introduction() -> None:
     # Only these two fragments are fixed by B1. The rest can evolve independently.
     text = (ROOT / "AGENTS.md").read_bytes()
     introduction = text.split(b"\n\n", 1)[1].split(b"\n## Regole assolute", 1)[0]
+    assert hashlib.sha256(introduction).hexdigest() == "83c0c03bdb4b72c53542eb2a0e8a1fb1614917f1c054bd1bf3f3579f4fee47c5"
+
+
+def test_root_structure_uses_the_approved_b1_paths() -> None:
+    text = (ROOT / "AGENTS.md").read_bytes()
     tree = text.split(b"## Struttura", 1)[1].split(b"\n```\n", 2)[1]
     tools = tree[tree.index(b"prompts/ "):] + b"\n"
-    assert hashlib.sha256(introduction).hexdigest() == "83c0c03bdb4b72c53542eb2a0e8a1fb1614917f1c054bd1bf3f3579f4fee47c5"
     assert hashlib.sha256(tools).hexdigest() == "fa3c7e5be2ff59297399998a754e51609633a7d17ece6d8454aa6123166c6304"
 
 
