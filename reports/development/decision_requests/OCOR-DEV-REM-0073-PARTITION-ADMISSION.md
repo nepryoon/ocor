@@ -1,6 +1,6 @@
 # OCOR-DEV-REM-0073-PARTITION-ADMISSION
 
-Status: `OPEN_PO_NORMATIVE_DECISION_REQUIRED`. Livello normativo.
+Status: `DECIDED_BY_PO`. Livello normativo.
 
 Implementatore di questa pubblicazione: Codex CLI, gpt-6.3-astra, OpenAI.
 
@@ -47,3 +47,19 @@ Il primo supera 2.430 s anche solo per il minimo di 0,1 s. Nel secondo i 1.152 c
 ## Raccomandazione e impatto
 
 Opzione 1. Il margine previsto è praticamente identico. Il raggruppamento per funzione conserva insieme tutte le parametrizzazioni e rimane stabile se cambia la posizione di un caso. La decisione riguarda solo questa unità. Nessuna modifica a requisiti, contratti del prodotto, record sigillati, `inputs/`, soglie di ammissione o claim. E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## Disposition del Product Owner
+
+### OCOR-DEV-REM-0073-PARTITION-ADMISSION (2026-12-13) — decisione normativa del PO
+
+Decisione **di livello normativo**, presa dal PO di persona con istruzione esplicita il 2026-12-13.
+- **Richiesta decisa.** `OCOR-DEV-REM-0073-PARTITION-ADMISSION`: branch `governed/decision-request-rem0073-partition-admission`, commit `f9bb2d9136e0aeafe3cf22594a549a6cc5e9fd64`, file `reports/development/decision_requests/OCOR-DEV-REM-0073-PARTITION-ADMISSION.md`, sha256 `3f6a49a94a7ae3731e6683988982fa31c85ac51575b3b1af33dfc1f3f4d125c1`. Se il file cambia, il record lo dichiara e questa decisione resta riferita a questo testo.
+- **Perché a mano.** La richiesta è pubblicata solo sul suo branch. Finché le PR di solo stato non passano non entra nel registro di `main`, e il programma delle decisioni e `ocor-decidi` non la vedono. Il PO la decide ora perché l'unità possa proseguire appena l'ordine del lavoro la raggiunge.
+- **Scelta.** Il PO adotta l'**opzione 1** (raggruppamento per funzione nei due moduli), con i vincoli comuni della richiesta come scritti nel file e con i punti che seguono.
+
+1. **Ordine.** Restano la precedenza della correzione del percorso rapido decisa dal PO il 2026-12-13 e l'ordine di `PERCORSO-G6 (2026-12-10)`.
+2. **Unità della partizione.** Solo per `ocor-runtime/tests/tasks/test_ocor_dev_rem_0063.py` e `ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_part_2.py`, e solo nella partizione CI e nel suo calcolo locale, l'unità è l'insieme dei casi con lo stesso prefisso del node ID prima della prima parentesi quadra. Nessuna funzione si divide. Per tutti gli altri moduli le unità restano quelle di oggi; Helm resta riservato; `partition_units`, usato da `scripts/run_local_lane_campaign.py`, resta invariato.
+3. **Invariati.** Le regole dell'opzione 1 di `CI-CAMPAIGN-MEASURED-WEIGHTS (2026-12-12)`: generatore, file dei pesi, peso minimo di 0,1 s per caso, minimo di Helm, fattore 1,4, soglia di 2430 s, provenienza, segnale di aggiornamento. Restano invariati anche: undici parti per gruppo, workflow, limiti e check, il vincolo di isolamento dei quattro moduli costosi di `OCOR-DEV-REM-0063-CI-COSTLY-GROUP-ISOLATION (2026-12-11)`, selezione, ordine dentro la parte, unione esatta, diagnostica dei guasti.
+4. **Rifiuto.** Se un'unità o una parte supera la soglia, la campagna si rifiuta prima dei test con il previsto, la quota non misurata, l'assenza di un minimo e l'unità che lo impedisce. Nessun aumento automatico delle parti: serve una decision request.
+5. **Ammissioni.** Valgono solo quelle esatte elencate nei vincoli comuni della richiesta: la normalizzazione inversa dei frammenti di questa unità nel guard dei byte, i casi nuovi dei test del supervisore e del budget con tutti i casi e le asserzioni storiche, le due riqualifiche di sola regressione, il deposito B2 per proiezione verificata dei quattro JUnit, i percorsi esatti del dossier nel validatore del piano. Nessuna ammissione per pattern; le simulazioni non danno credito qualificante.
+6. **Registrazione.** Nel primo state sync che passa dopo l'installazione: disposition nel file della richiesta secondo `AGENTS.md`; `po_normative_decisions_registered` con livello `NORMATIVE` e `taken_by` «Product Owner, explicit instruction 2026-12-13»; voce di `blockers` decisa; una riga nell'`ITERATION_LOG.md`. Claim invariati: `E1=0`, `E2=0`, `Verified=0`, runtime `NOT_ESTABLISHED`, PoC e Production `NO-GO`.
