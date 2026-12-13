@@ -1,0 +1,56 @@
+{
+  "implementers": [
+    {
+      "agent": "Codex",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "model": "gpt-6.3-astra",
+      "model_basis": "ASTRA-63",
+      "provider": "OpenAI",
+      "role": "reserve implementer"
+    }
+  ],
+  "iteration": 1,
+  "qualifies_requirements": false,
+  "repair_cycle": 0,
+  "runs": [
+    {
+      "command": "python -m pytest -q --tb=short reports/tests/test_ocor_dev_rem_0077.py",
+      "commit": "13a44fed5c014d79b1d7dbe571f6eeb59cafa528",
+      "exit_code": 1,
+      "failed": 10,
+      "passed": 0,
+      "raw_output_sha256": "29c437c9edd55a239a8271f62c5d3dc876cd8ad6422d1868525e568c342fa06f",
+      "skipped": 0,
+      "stdout_stderr": "FFFFFFFFFF                                                               [100%]\n=================================== FAILURES ===================================\n__________ test_g7_cases_from_register_and_trace_plan[OCOR-DEV-0068] ___________\nreports/tests/test_ocor_dev_rem_0077.py:29: in test_g7_cases_from_register_and_trace_plan\n    assert task[\"requirement_ids\"] == list(ANCHORS[task_id])\nE   AssertionError: assert ['BR-003'] == ['BR-003', 'N...2', 'NFR-093']\nE     \nE     Right contains 4 more items, first extra item: 'NFR-003'\nE     Use -v to get more diff\n__________ test_g7_cases_from_register_and_trace_plan[OCOR-DEV-0069] ___________\nreports/tests/test_ocor_dev_rem_0077.py:29: in test_g7_cases_from_register_and_trace_plan\n    assert task[\"requirement_ids\"] == list(ANCHORS[task_id])\nE   AssertionError: assert ['BR-003'] == ['BR-016', 'N...'BR-012', ...]\nE     \nE     At index 0 diff: 'BR-003' != 'BR-016'\nE     Right contains 6 more items, first extra item: 'NFR-003'\nE     Use -v to get more diff\n____________ test_aff010_checks_g7_bindings[generic-OCOR-DEV-0068] _____________\nreports/tests/test_ocor_dev_rem_0077.py:89: in test_aff010_checks_g7_bindings\n    assert [subject for subject, _ in findings] == [task_id]\nE   AssertionError: assert [] == ['OCOR-DEV-0068']\nE     \nE     Right contains one more item: 'OCOR-DEV-0068'\nE     Use -v to get more diff\n____________ test_aff010_checks_g7_bindings[generic-OCOR-DEV-0069] _____________\nreports/tests/test_ocor_dev_rem_0077.py:89: in test_aff010_checks_g7_bindings\n    assert [subject for subject, _ in findings] == [task_id]\nE   AssertionError: assert [] == ['OCOR-DEV-0069']\nE     \nE     Right contains one more item: 'OCOR-DEV-0069'\nE     Use -v to get more diff\n____________ test_aff010_checks_g7_bindings[missing-OCOR-DEV-0068] _____________\nreports/tests/test_ocor_dev_rem_0077.py:89: in test_aff010_checks_g7_bindings\n    assert [subject for subject, _ in findings] == [task_id]\nE   AssertionError: assert [] == ['OCOR-DEV-0068']\nE     \nE     Right contains one more item: 'OCOR-DEV-0068'\nE     Use -v to get more diff\n____________ test_aff010_checks_g7_bindings[missing-OCOR-DEV-0069] _____________\nreports/tests/test_ocor_dev_rem_0077.py:89: in test_aff010_checks_g7_bindings\n    assert [subject for subject, _ in findings] == [task_id]\nE   AssertionError: assert [] == ['OCOR-DEV-0069']\nE     \nE     Right contains one more item: 'OCOR-DEV-0069'\nE     Use -v to get more diff\n___________ test_aff010_checks_g7_bindings[duplicate-OCOR-DEV-0068] ____________\nreports/tests/test_ocor_dev_rem_0077.py:89: in test_aff010_checks_g7_bindings\n    assert [subject for subject, _ in findings] == [task_id]\nE   AssertionError: assert [] == ['OCOR-DEV-0068']\nE     \nE     Right contains one more item: 'OCOR-DEV-0068'\nE     Use -v to get more diff\n___________ test_aff010_checks_g7_bindings[duplicate-OCOR-DEV-0069] ____________\nreports/tests/test_ocor_dev_rem_0077.py:89: in test_aff010_checks_g7_bindings\n    assert [subject for subject, _ in findings] == [task_id]\nE   AssertionError: assert [] == ['OCOR-DEV-0069']\nE     \nE     Right contains one more item: 'OCOR-DEV-0069'\nE     Use -v to get more diff\n___________ test_aff010_checks_g7_bindings[reordered-OCOR-DEV-0068] ____________\nreports/tests/test_ocor_dev_rem_0077.py:89: in test_aff010_checks_g7_bindings\n    assert [subject for subject, _ in findings] == [task_id]\nE   AssertionError: assert [] == ['OCOR-DEV-0068']\nE     \nE     Right contains one more item: 'OCOR-DEV-0068'\nE     Use -v to get more diff\n___________ test_aff010_checks_g7_bindings[reordered-OCOR-DEV-0069] ____________\nreports/tests/test_ocor_dev_rem_0077.py:89: in test_aff010_checks_g7_bindings\n    assert [subject for subject, _ in findings] == [task_id]\nE   AssertionError: assert [] == ['OCOR-DEV-0069']\nE     \nE     Right contains one more item: 'OCOR-DEV-0069'\nE     Use -v to get more diff\n=========================== short test summary info ============================\nFAILED reports/tests/test_ocor_dev_rem_0077.py::test_g7_cases_from_register_and_trace_plan[OCOR-DEV-0068]\nFAILED reports/tests/test_ocor_dev_rem_0077.py::test_g7_cases_from_register_and_trace_plan[OCOR-DEV-0069]\nFAILED reports/tests/test_ocor_dev_rem_0077.py::test_aff010_checks_g7_bindings[generic-OCOR-DEV-0068]\nFAILED reports/tests/test_ocor_dev_rem_0077.py::test_aff010_checks_g7_bindings[generic-OCOR-DEV-0069]\nFAILED reports/tests/test_ocor_dev_rem_0077.py::test_aff010_checks_g7_bindings[missing-OCOR-DEV-0068]\nFAILED reports/tests/test_ocor_dev_rem_0077.py::test_aff010_checks_g7_bindings[missing-OCOR-DEV-0069]\nFAILED reports/tests/test_ocor_dev_rem_0077.py::test_aff010_checks_g7_bindings[duplicate-OCOR-DEV-0068]\nFAILED reports/tests/test_ocor_dev_rem_0077.py::test_aff010_checks_g7_bindings[duplicate-OCOR-DEV-0069]\nFAILED reports/tests/test_ocor_dev_rem_0077.py::test_aff010_checks_g7_bindings[reordered-OCOR-DEV-0068]\nFAILED reports/tests/test_ocor_dev_rem_0077.py::test_aff010_checks_g7_bindings[reordered-OCOR-DEV-0069]\n10 failed in 0.29s\n"
+    },
+    {
+      "command": "python -m pytest -q --tb=short reports/tests/test_ocor_dev_rem_0077.py",
+      "commit": "0bae2a0270eb62aadb94f302f55b24133a330c3e",
+      "exit_code": 1,
+      "failed": 1,
+      "passed": 17,
+      "raw_output_sha256": "da34a71a0663ff96c0aa7dfd66c42cbe3af8c2bbd105aefc07e5c4a64f3f2074",
+      "skipped": 0,
+      "stdout_stderr": ".................F                                                       [100%]\n=================================== FAILURES ===================================\n_________________ test_generation_rejects_bad_sources[unbound] _________________\nreports/tests/test_ocor_dev_rem_0077.py:122: in test_generation_rejects_bad_sources\n    with pytest.raises(ValueError, match=\"approved REM-0046|Register anchor|Traceability plan|implementation binding\"):\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   Failed: DID NOT RAISE ValueError\n=========================== short test summary info ============================\nFAILED reports/tests/test_ocor_dev_rem_0077.py::test_generation_rejects_bad_sources[unbound]\n1 failed, 17 passed in 0.38s\n"
+    },
+    {
+      "command": "python -m pytest -q --tb=short reports/tests/test_ocor_dev_rem_0077.py reports/tests/test_backlog_generator_reality_parity.py reports/tests/test_ocor_dev_rem_0046.py",
+      "commit": "83c40c98b1720c9e14921c3a180ccfb24960517d",
+      "exit_code": 0,
+      "failed": 0,
+      "passed": 42,
+      "raw_output_sha256": "a938eaabbee4e40a02954ef3cb13ac00ae2a8d0ee3dd8197ac55f494c12cb20f",
+      "skipped": 0,
+      "stdout_stderr": "..........................................                               [100%]\n42 passed in 11.77s\n"
+    },
+    {
+      "command": "python -m mypy scripts/build_ocor_development_plan.py",
+      "commit": "83c40c98b1720c9e14921c3a180ccfb24960517d",
+      "exit_code": 0,
+      "raw_output_sha256": "5d4b6d285b77932e3d08212c3b4974d0a803f98ec60408ac6ccf6a063fa6c19e",
+      "stdout_stderr": "Success: no issues found in 1 source file\n"
+    }
+  ],
+  "scope": "G7 backlog planning only",
+  "unit": "OCOR-DEV-REM-0077"
+}

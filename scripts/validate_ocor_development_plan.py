@@ -272,6 +272,9 @@ def main() -> int:
     changed = subprocess.run(["git", "diff", "--name-only", args.base_ref, "--"], cwd=ROOT, check=True, text=True, capture_output=True).stdout.splitlines()
     untracked = subprocess.run(["git", "ls-files", "--others", "--exclude-standard"], cwd=ROOT, check=True, text=True, capture_output=True).stdout.splitlines()
     extension_paths = {
+        "reports/assurance/OCOR-DEV-REM-0077-RCCAD/README.md",
+        "reports/assurance/OCOR-DEV-REM-0077-RCCAD/artefacts/g7-planning.json",
+        "reports/tests/test_ocor_dev_rem_0077.py",
         "reports/assurance/OCOR-DEV-REM-0066-RCCAD/OCOR-DEV-REM-0066.json",
         "reports/assurance/OCOR-DEV-REM-0066-RCCAD/README.md",
         "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/distinct/campaign_result.json",
