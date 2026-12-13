@@ -41,3 +41,9 @@ Per REM-0081 confermare nel validatore del piano le sole ammissioni puntuali di 
 ## Raccomandazione
 
 Opzione 1. Il disallineamento nasce al merge delle due linee e si può misurare sugli stessi byte da qualificare per la PR #975. Separare le campagne richiederebbe una seconda misura senza cambiare la proprietà da provare.
+
+## Addendum prima della registrazione
+
+Il controllo `python scripts/validate_test_reverse_traceability.py` a 43cfc4e8 restituisce exit 1 e un solo `ORPHAN_DESIGN` per il nuovo modulo di controprove. Serve quindi anche l’ammissione della modifica all’indice. In entrambe le opzioni, dentro REM-0081, autorizzare l’aggiunta di una sola voce in `reports/traceability/OCOR_TEST_REVERSE_TRACEABILITY_INDEX.json` per `reports/tests/test_rem0081_helm_ops_pod_discovery.py`. Base `subject_task` verso OCOR-DEV-0049, FR-156, con motivazione limitata alla scoperta iniziale del pod nel test che verifica la readiness del backup prima della riapertura. Nessun credito di requisito. Il percorso dell’indice è già ammesso nel validatore del piano. Restano obbligatori esito verde del controllo e identità delle voci pregresse.
+
+Nessuna delle 75 teste ammesse da `select_current_heads` fissa l’indice. Fuori da `completed_evidence_tasks`, in `reports/evidence`, lo fissano anche i record di REM-0047 (ultimo suffisso `requalified-rem0063-cycle12d`) e REM-0053 (`requalified-rem0054`). Per il solo indice, proporre lo stesso trattamento del punto 6 di SCOMPOSIZIONE-REM-0066 (2026-12-08). Rimisurare l’inventario, elencare entrambi come residui con impronte nel dossier, lasciare storiche le assurance e non riqualificare questi due record. Resta espressamente dovuta REM-0038 per il pin sul test di 0049. Ulteriori pin o conflitti richiedono una decisione.
