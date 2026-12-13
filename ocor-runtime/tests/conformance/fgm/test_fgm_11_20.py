@@ -115,6 +115,7 @@ from ocor_runtime.audit import AuditSigner, PostgresAuditLog  # noqa: E402
 from ocor_runtime.c1.signing import Ed25519SigningKey, ed25519_verify  # noqa: E402
 from ocor_runtime.c3.admission import C6_PRODUCER, gate_package_payload  # noqa: E402
 from ocor_runtime.c3.ports import C3Error, CommitReceipt, GovernedCanonicalCommitCommand, GovernedCommitPort  # noqa: E402
+from ocor_runtime.c4.jena_adapter import JenaAdapterError  # noqa: E402
 from ocor_runtime.c4.marking_resolution import ResolvedMarkingEngine  # noqa: E402
 from ocor_runtime.c4_marking import MarkingSchemeDefinition, MarkingSet  # noqa: E402
 from ocor_runtime.c4.projector import CanonicalStateProjector  # noqa: E402
@@ -1771,6 +1772,68 @@ def test_provenance_of_foreign_memory_matches_absence(
         assert entry.record["event_type"] == "C2_QUERY_DENIED" and entry.record["reason_code"] == "POLICY_DENIED"
         assert entry.record["correlation_id"] == context["correlation_id"]
         assert audit_keys.openssl_verify(c2_fixture.module("audit").signing_payload(entry), base64.b64decode(entry.signature))
+
+
+def test_json_ld_export_of_foreign_memory_matches_absence(
+    campaign: Campaign, compartment_projection: c2_fixture.ClassificationJena,
+) -> None:
+    """NFR-006: JSON-LD export must not disclose a withheld version, even in a mixed request."""
+    world = campaign.world()
+    assert_backends_real(campaign, world)
+    store = compartment_projection.projection
+    alpha = markings._clearance(mandatory=("MM-ALPHA",))
+    bravo = markings._clearance(mandatory=("MM-BRAVO",))
+    local_mark = markings._marking("SECRET", mandatory=("MM-ALPHA",))
+    foreign_mark = markings._marking("SECRET", mandatory=("MM-BRAVO",))
+    local_commit, foreign_commit = (f"urn:ocor:commit:{uuid.uuid4().hex}" for _ in range(2))
+    vocab = "urn:ocor:vocab:"
+
+    def project(compartment: str, mark: dict[str, Any], commit: str) -> dict[str, Any]:
+        # Project the admitted version explicitly. Its subject and provenance must both be protected.
+        label = f"inspection report {compartment}"
+        item = world.admit(f"export-{compartment}", label, ctx=t52.context(compartments=(compartment,))).item
+        assert item.compartments == (compartment,)
+        properties = {"label": label, "provenanceRef": "urn:ocor:provenance:" + item.version_ref}
+        assert store.publish(item.version_ref, properties, marking=mark, commit_id=commit)
+        values = {**properties, "commitId": commit, "markingRef": "urn:" + mark["marking_digest"],
+                  "markingObject": json.dumps(mark, sort_keys=True, separators=(",", ":"))}
+        return {"@id": item.version_ref, "@type": [vocab + "Resource"],
+                **{vocab + key: [{"@value": value}] for key, value in values.items()}}
+
+    local_node = project("alpha", local_mark, local_commit)
+    local = local_node["@id"]
+    foreign = "urn:ocor:memory:export-bravo:v1"
+
+    def observe(watermark: str) -> list[tuple[Any, ...]]:
+        visible = store.export([local], alpha)
+        # LLD §2.4: the confirmed projection watermark advances independently of the row commit.
+        assert (visible.canonical_commit, visible.release_digest) == (watermark, c2_fixture.RELEASE)
+        assert visible.marking == local_mark
+        assert visible.document == store.to_json_ld(local, alpha) == [local_node]
+        refusals = []
+        for targets in ([foreign], [local, foreign], [foreign, local], None):
+            with pytest.raises(JenaAdapterError) as caught:
+                if targets is None:
+                    store.to_json_ld(foreign, alpha)
+                else:
+                    store.export(targets, alpha)
+            error = caught.value
+            assert error.reason_code == "MARKING_DENIED" and error.violations == ()
+            assert not any(token in str(error) for token in (local, foreign, "bravo", "MM-BRAVO", watermark))
+            refusals.append((type(error), error.args, vars(error)))
+        return refusals
+
+    absent = observe(local_commit)
+    foreign_node = project("bravo", foreign_mark, foreign_commit)
+    assert foreign_node["@id"] == foreign
+    assert observe(foreign_commit) == absent
+
+    # A caller holding both restrictions can actually export both rows and must carry their join.
+    assert store.to_json_ld(foreign, bravo) == [foreign_node]
+    both = store.export([local, foreign], markings._clearance(mandatory=("MM-ALPHA", "MM-BRAVO")))
+    assert (both.canonical_commit, both.release_digest) == (foreign_commit, c2_fixture.RELEASE)
+    assert both.marking == markings._marking("SECRET", mandatory=("MM-ALPHA", "MM-BRAVO"))
+    assert sorted(both.document, key=lambda node: node["@id"]) == [local_node, foreign_node]
 
 
 @pytest.mark.parametrize("change", ["withdraw-domain", "raise-marking"])
