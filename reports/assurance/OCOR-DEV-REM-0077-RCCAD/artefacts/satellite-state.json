@@ -1,0 +1,137 @@
+{
+  "authority": "FABLE52-PLAN-STATE-DOC-REFRESH (2026-12-10) A1",
+  "diagnostic_only": true,
+  "estimate_iterations": 7,
+  "implementers": [
+    {
+      "agent": "Codex",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "model": "gpt-6.3-astra",
+      "model_basis": "ASTRA-63",
+      "provider": "OpenAI",
+      "role": "reserve implementer"
+    }
+  ],
+  "inputs_at_green": {
+    "infra/services.lock.json": "4d5c6d8a78f712ad25ae3993eacda607f1076198fd49e20158d66333934f8c51",
+    "reports/development/INFRASTRUCTURE_STATE.json": "2cff27f4f34aadbd053ca38066139209cebf183bd020706ef5258a1b6ac27316",
+    "reports/development/METHOD_COMPLIANCE.json": "6502a5851ddb8ee9c0bed3e94fc5814c322bbdbfb4d874caaa4920edc92573b8",
+    "reports/development/TOOLING_STATE.json": "5274ec699106c68b7f0122e3eaf7944a0d4357241c6ca338a88770d305b9fefb",
+    "reports/tests/test_ocor_dev_rem_0077.py": "67433d2f7d2e5544f9560ba070fa71b92ca80ed2e229924df37b563217616759",
+    "scripts/validate_rccad.py": "8aaa31346a600d196d03b6dfb2996fb3f16829f5054a5a9b86bd0f129afe0465"
+  },
+  "iteration": 4,
+  "loop_iteration": 17,
+  "preflight": {
+    "bootstrap": "python scripts/bootstrap_development_environment.py --execute --timeout 600",
+    "commands": [
+      "python deploy/bootstrap/init/initialize_services.py --env-file .ocor/bootstrap.env",
+      "python deploy/bootstrap/fixtures/load_fixtures.py --env-file .ocor/bootstrap.env",
+      "python scripts/verify_external_services.py --execute --typed",
+      "python scripts/reset_test_environment.py --execute"
+    ],
+    "commit": "ebce6c8fc139ff596158af97b26a31afaa92e6b5",
+    "diagnostic_attempts": "Two candidate bootstrap attempts failed, exit 2. UID 10001 could not read mode 0600 config.ttl. Clean teardown both times. Separate state worktree preflight with the same deploy bytes and readable mounts passed.",
+    "teardown": {
+      "compose_exit_code": 0,
+      "owned_resources_remaining": {
+        "containers": [],
+        "networks": [],
+        "volumes": []
+      },
+      "status": "PASS"
+    },
+    "typed_service_status": {
+      "fuseki": "READY",
+      "kafka": "READY",
+      "opa-keycloak": "READY",
+      "openbao": "READY",
+      "postgresql": "READY",
+      "qdrant": "READY",
+      "seaweedfs": "READY",
+      "spiffe-spire": "READY",
+      "temporal": "READY",
+      "terminusdb": "READY",
+      "typedb": "READY"
+    }
+  },
+  "protection": {
+    "base": "018c04106c8b0094253072518ef7d9ed6a0d1126",
+    "diagnostic": "Changing only the in-memory config to disable compensation contradicts test_ocor_dev_0001.py:397.",
+    "enforcement": "active",
+    "exit_code": 1,
+    "probe_source": "import json,runpy\nfrom pathlib import Path\nroot=Path.cwd()\nmod=runpy.run_path('ocor-runtime/tests/tasks/test_ocor_dev_0001.py')\nplan=mod['delivery'].Plan.load(root)\ntest=mod['test_compensating_mode_is_explicitly_not_server_side_equivalent']\ntest(plan)\nstate=json.loads(Path('reports/development/EXECUTION_STATE.json').read_bytes())\nrequired=state['latest_ci_evidence']['required_checks']\nprint('Current runner',len(plan.config['mandatory_check_contexts']),'required',len(required))\nassert set(required)!=set(plan.config['mandatory_check_contexts'])\nplan.config['mandatory_check_contexts']=required\nplan.config['require_branch_protection_for_merge']=True\nplan.config['compensating_protection'].update(enabled=False,status='RESOLVED_SERVER_SIDE')\ntest(plan)\n",
+    "request": "OCOR-DEV-REM-0077-RUNNER-PROTECTION",
+    "required_checks": [
+      "contract",
+      "unit",
+      "integration-postgresql",
+      "backend-compatibility-not-ba-evidence",
+      "evidence",
+      "mandatory-gates",
+      "rccad-methodology",
+      "delivery-activation",
+      "validation-closure",
+      "supply-chain",
+      "type-and-lint-gate",
+      "tooling-policy",
+      "fgm-contract-readiness-not-runtime-evidence"
+    ],
+    "ruleset": 23412233,
+    "runner_contexts": [
+      "delivery-activation",
+      "validation-closure"
+    ]
+  },
+  "qualifies_requirements": false,
+  "raw_output_redactions": [],
+  "repair_cycle": 0,
+  "runs": [
+    {
+      "command": "python -m pytest -q --tb=short reports/tests/test_ocor_dev_rem_0077.py",
+      "commit": "4ff7e5a1a97fec0c5a062bbaafb0cfc48ff5b031",
+      "exit_code": 1,
+      "failed": 4,
+      "passed": 22,
+      "phase": "RED",
+      "raw_output_sha256": "29499a35781f0061c88d54b142ca0dc6bd040e6cbd4adfc5df49799348dd5083",
+      "skipped": 0,
+      "stdout_stderr": "......................FFFF                                               [100%]\n=================================== FAILURES ===================================\n_____ test_satellite_points_to_governed_execution_state[METHOD_COMPLIANCE] _____\nreports/tests/test_ocor_dev_rem_0077.py:183: in test_satellite_points_to_governed_execution_state\n    assert satellite.get(\"execution_state\") == \"reports/development/EXECUTION_STATE.json\"\nE   AssertionError: assert None == 'reports/development/EXECUTION_STATE.json'\nE    +  where None = <built-in method get of dict object at 0x7ab415d8c500>('execution_state')\nE    +    where <built-in method get of dict object at 0x7ab415d8c500> = {'architecture_fitness': 'PASS_STATIC_AND_DYNAMIC_CI_RUN_33753565113', 'candidate_commit': '846c0966500cf210a929c572057831145cb60061', 'change_set': 'RCCAD-TERMINAL-BLOCKED-STATE', 'decision_id': 'DEC-210', ...}.get\n_______ test_satellite_points_to_governed_execution_state[TOOLING_STATE] _______\nreports/tests/test_ocor_dev_rem_0077.py:183: in test_satellite_points_to_governed_execution_state\n    assert satellite.get(\"execution_state\") == \"reports/development/EXECUTION_STATE.json\"\nE   AssertionError: assert None == 'reports/development/EXECUTION_STATE.json'\nE    +  where None = <built-in method get of dict object at 0x7ab415c56ac0>('execution_state')\nE    +    where <built-in method get of dict object at 0x7ab415c56ac0> = {'change_set': 'CC-AUTONOMOUS-TOOLING-INFRASTRUCTURE-BOOTSTRAP', 'decision_id': 'DEC-211', 'evidence_fence': {'E1': 0, 'E2': 0}, 'observed': {'docker': '29.7.2', 'git': '2.55.0', 'github_cli': '2.99.0', 'node': '20.20.2', ...}, ...}.get\n___ test_satellite_points_to_governed_execution_state[INFRASTRUCTURE_STATE] ____\nreports/tests/test_ocor_dev_rem_0077.py:183: in test_satellite_points_to_governed_execution_state\n    assert satellite.get(\"execution_state\") == \"reports/development/EXECUTION_STATE.json\"\nE   AssertionError: assert None == 'reports/development/EXECUTION_STATE.json'\nE    +  where None = <built-in method get of dict object at 0x7ab415ca1100>('execution_state')\nE    +    where <built-in method get of dict object at 0x7ab415ca1100> = {'baseline_commit': 'd93e8870e975b2aeec715778f3c490ece0e0216f', 'decision_id': 'DEC-211', 'environment_evidence': 'reports/development/environment-evidence-dec-211.json', 'evidence_fence': {'E1': 0, 'E2': 0}, ...}.get\n_______ test_compliance_preserves_guards_and_tracks_the_0048_disposition _______\nreports/tests/test_ocor_dev_rem_0077.py:204: in test_compliance_preserves_guards_and_tracks_the_0048_disposition\n    assert deviation[\"status\"] == disposition[\"status\"] == \"RESOLVED_VERIFIED_SEALED_MERGED\"\nE   AssertionError: assert 'OPEN_TEMPORARY_REMEDIATION' == 'RESOLVED_VER...SEALED_MERGED'\nE     \nE     - RESOLVED_VERIFIED_SEALED_MERGED\nE     + OPEN_TEMPORARY_REMEDIATION\n=========================== short test summary info ============================\nFAILED reports/tests/test_ocor_dev_rem_0077.py::test_satellite_points_to_governed_execution_state[METHOD_COMPLIANCE]\nFAILED reports/tests/test_ocor_dev_rem_0077.py::test_satellite_points_to_governed_execution_state[TOOLING_STATE]\nFAILED reports/tests/test_ocor_dev_rem_0077.py::test_satellite_points_to_governed_execution_state[INFRASTRUCTURE_STATE]\nFAILED reports/tests/test_ocor_dev_rem_0077.py::test_compliance_preserves_guards_and_tracks_the_0048_disposition\n4 failed, 22 passed in 0.59s\n"
+    },
+    {
+      "command": "python -m pytest -q --tb=short reports/tests/test_ocor_dev_rem_0077.py",
+      "commit": "d46d3150d46e516317721f208d858bbe3db213bd",
+      "exit_code": 1,
+      "failed": 5,
+      "passed": 22,
+      "phase": "RED",
+      "raw_output_sha256": "05ee59b018720c3a8cd7617f3e92b2d1876ef3e73de80309cf3541e8556a18b0",
+      "skipped": 0,
+      "stdout_stderr": "......................FFFFF                                              [100%]\n=================================== FAILURES ===================================\n_____ test_satellite_points_to_governed_execution_state[METHOD_COMPLIANCE] _____\nreports/tests/test_ocor_dev_rem_0077.py:183: in test_satellite_points_to_governed_execution_state\n    assert satellite.get(\"execution_state\") == \"reports/development/EXECUTION_STATE.json\"\nE   AssertionError: assert None == 'reports/development/EXECUTION_STATE.json'\nE    +  where None = <built-in method get of dict object at 0x7c26a55305c0>('execution_state')\nE    +    where <built-in method get of dict object at 0x7c26a55305c0> = {'architecture_fitness': 'PASS_STATIC_AND_DYNAMIC_CI_RUN_33753565113', 'candidate_commit': '846c0966500cf210a929c572057831145cb60061', 'change_set': 'RCCAD-TERMINAL-BLOCKED-STATE', 'decision_id': 'DEC-210', ...}.get\n_______ test_satellite_points_to_governed_execution_state[TOOLING_STATE] _______\nreports/tests/test_ocor_dev_rem_0077.py:183: in test_satellite_points_to_governed_execution_state\n    assert satellite.get(\"execution_state\") == \"reports/development/EXECUTION_STATE.json\"\nE   AssertionError: assert None == 'reports/development/EXECUTION_STATE.json'\nE    +  where None = <built-in method get of dict object at 0x7c26a573f1c0>('execution_state')\nE    +    where <built-in method get of dict object at 0x7c26a573f1c0> = {'change_set': 'CC-AUTONOMOUS-TOOLING-INFRASTRUCTURE-BOOTSTRAP', 'decision_id': 'DEC-211', 'evidence_fence': {'E1': 0, 'E2': 0}, 'observed': {'docker': '29.7.2', 'git': '2.55.0', 'github_cli': '2.99.0', 'node': '20.20.2', ...}, ...}.get\n___ test_satellite_points_to_governed_execution_state[INFRASTRUCTURE_STATE] ____\nreports/tests/test_ocor_dev_rem_0077.py:183: in test_satellite_points_to_governed_execution_state\n    assert satellite.get(\"execution_state\") == \"reports/development/EXECUTION_STATE.json\"\nE   AssertionError: assert None == 'reports/development/EXECUTION_STATE.json'\nE    +  where None = <built-in method get of dict object at 0x7c26a55cd7c0>('execution_state')\nE    +    where <built-in method get of dict object at 0x7c26a55cd7c0> = {'baseline_commit': 'd93e8870e975b2aeec715778f3c490ece0e0216f', 'decision_id': 'DEC-211', 'environment_evidence': 'reports/development/environment-evidence-dec-211.json', 'evidence_fence': {'E1': 0, 'E2': 0}, ...}.get\n_______ test_compliance_preserves_guards_and_tracks_the_0048_disposition _______\nreports/tests/test_ocor_dev_rem_0077.py:206: in test_compliance_preserves_guards_and_tracks_the_0048_disposition\n    assert deviation[\"status\"] == disposition[\"status\"] == \"RESOLVED_VERIFIED_SEALED_MERGED\"\nE   AssertionError: assert 'OPEN_TEMPORARY_REMEDIATION' == 'RESOLVED_VER...SEALED_MERGED'\nE     \nE     - RESOLVED_VERIFIED_SEALED_MERGED\nE     + OPEN_TEMPORARY_REMEDIATION\n______ test_infrastructure_snapshot_maps_every_locked_id_to_a_ready_probe ______\nreports/tests/test_ocor_dev_rem_0077.py:213: in test_infrastructure_snapshot_maps_every_locked_id_to_a_ready_probe\n    assert snapshot[\"services_ready\"] == sorted(entry[\"id\"] for entry in locked[\"services\"])\nE   AssertionError: assert ['fuseki', 'k...tgresql', ...] == ['fuseki', 'k...tgresql', ...]\nE     \nE     At index 7 diff: 'spire-agent' != 'seaweedfs'\nE     Right contains 3 more items, first extra item: 'temporal-admin-tools'\nE     Use -v to get more diff\n=========================== short test summary info ============================\nFAILED reports/tests/test_ocor_dev_rem_0077.py::test_satellite_points_to_governed_execution_state[METHOD_COMPLIANCE]\nFAILED reports/tests/test_ocor_dev_rem_0077.py::test_satellite_points_to_governed_execution_state[TOOLING_STATE]\nFAILED reports/tests/test_ocor_dev_rem_0077.py::test_satellite_points_to_governed_execution_state[INFRASTRUCTURE_STATE]\nFAILED reports/tests/test_ocor_dev_rem_0077.py::test_compliance_preserves_guards_and_tracks_the_0048_disposition\nFAILED reports/tests/test_ocor_dev_rem_0077.py::test_infrastructure_snapshot_maps_every_locked_id_to_a_ready_probe\n5 failed, 22 passed in 0.28s\n"
+    },
+    {
+      "command": "python -m pytest -q --tb=short reports/tests/test_ocor_dev_rem_0077.py",
+      "commit": "3f30d31c70a84650c6b1282cfed607a0e5840f58",
+      "exit_code": 0,
+      "failed": 0,
+      "passed": 27,
+      "phase": "GREEN",
+      "raw_output_sha256": "e9150479cb9a81e549a8ec9bdffb57057c728251cfb4fdf9612debcce8ed7cda",
+      "skipped": 0,
+      "stdout_stderr": "...........................                                              [100%]\n27 passed in 0.30s\n"
+    },
+    {
+      "command": "python -m pytest -q --tb=short reports/tests/test_ocor_dev_rem_0077.py reports/tests/test_backlog_generator_reality_parity.py reports/tests/test_ocor_dev_rem_0046.py reports/tests/test_rccad_methodology.py reports/tests/test_autonomous_tooling_policy.py ocor-runtime/tests/tasks/test_ocor_dev_0001.py",
+      "commit": "3f30d31c70a84650c6b1282cfed607a0e5840f58",
+      "exit_code": 0,
+      "failed": 0,
+      "passed": 109,
+      "phase": "REGRESSION",
+      "raw_output_sha256": "7041f610117386e4e4f18499965bd98854b7de839613179146a13103c17389eb",
+      "skipped": 0,
+      "stdout_stderr": "........................................................................ [ 66%]\n.....................................                                    [100%]\n109 passed in 17.03s\n"
+    }
+  ],
+  "scope": "Three satellite files. No changes to the runner, runtime tests or the matrix. No current evidence pins on satellite files. RCCAD still reads the six original guards. The typed preflight expands 11 results into 14 locked services. No claim of continuing availability.",
+  "task_id": "OCOR-DEV-REM-0077"
+}
