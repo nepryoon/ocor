@@ -65,3 +65,57 @@ of the combined delta against the base of #975, separate seal and thirteen
 green checks at the exact new PR head. Roll back by reverting only this
 unit's delta on a governed branch. No runtime or data migration.
 E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC and Production NO-GO.
+
+## Step 1 results
+
+Codex (OpenAI, gpt-6.3-astra per ASTRA-63) performed this step. The
+underlying REM-0067 line includes Grok Build (xAI) and Codex (OpenAI).
+The GO at 9e0a17f4 applied to that earlier candidate only.
+
+| Diagnostic | SHA-256 of stored stdout and stderr, or inventory |
+|---|---|
+| [red](artefacts/red.log) | `c59f047bcb90fbd9f1a984d9c5af9d75078aeb35ed9de6510441b3235bacfc30` |
+| [green](artefacts/green.log) | `2620395d375099cf0d8ccef952cbf61fd0d1562facaccecc7bd7ad6a4514713c` |
+| [scope](artefacts/scope.log) | `2ef56bb902a62429d62e3e9c65d907799f36b5b18fd9096776f8158de170df24` |
+| [kind](artefacts/kind.log) | `1f1916c58f2a1089e4e9680645e127abd8678c2cd8e1dc4f3422c412f791e55e` |
+| [drift-align](artefacts/drift-align.log) | `b22167a5526a981ebb0d0e11556df63a7c0a14479a7055864a2d0e40bf55e2c1` |
+| [drift-work](artefacts/drift-work.log) | `050eeb3907516278ae87f23a76991be2b6fb464b9c816c55a1c9ff0de4d896c9` |
+
+At d73ed238d292e76dd33ad4100760c8a99595e049 the initial discovery case
+failed with exit 1 at the strict command assertion (0049 line 3084).
+At 2cc157303ffc225e6df28f6078ec3599b125d53b all 57 cases passed,
+exit 0, zero skips. The diagnostic command for RED and the full GREEN
+module respectively were
+
+```bash
+python -m pytest -q --tb=short reports/tests/test_rem0081_helm_ops_pod_discovery.py::test_empty_then_present
+python -m pytest -q --tb=short reports/tests/test_rem0081_helm_ops_pod_discovery.py
+```
+
+The inverse source comparison restored the seal's pod_name definition
+and removed the single allow_empty keyword at the initial call. The rest
+matched exactly. Before and after the edit, the 390 lines containing
+`::` from `python -m pytest -q --collect-only ocor-runtime/tests/tasks/test_ocor_dev_0049.py`
+had SHA-256 `a6fa45ffdb0fb93e49d952534257c3a95ae4972494ab23c7134214f349ef4a2c`.
+
+Live diagnostic at 2cc15730 in a clean shell, Python 3.12.11, locked
+kind and kubectl, Intel Core Ultra 9 275HX, 24 threads, 64199636 KiB MemTotal.
+`python scripts/bootstrap_ci_environment.py --execute --timeout 600`
+returned 11 READY. `python reports/tests/rem0081_kind_probe.py --execute`
+returned 0. First absent, then ops-probe, then synchronous lookup
+successful. After deletion the synchronous call failed immediately and
+persistent absence reached the 120 s deadline at 121.928 s. The pod had
+a scheduling gate to exercise discovery alone. The node was removed.
+`python scripts/bootstrap_ci_environment.py --teardown --execute --timeout 300`
+reported zero residual containers, networks or volumes. raw_output_redactions for kind.log: removed the single trailing space on line 6 for git diff --check. Original SHA-256 `e0eb0edd72ee41718fd905c1b235f76a3ec4e85a40298decf05c5f3ee269b345`.
+
+### Qualification paused
+
+`python scripts/validate_evidence_input_drift.py` (exit 1) at e8318f65
+already reports the two REM-0080 changes pinned by 0075. The pre-RED
+inventory checked files planned for editing, so it did not identify this
+merge-only drift. At 2cc15730 the six expected 0049 references also
+fail. The plan gate awaits exact admissions. See
+OCOR-DEV-REM-0081-0075-INPUT-DRIFT. Full Helm, execution of 390 cases,
+regression successors, preventive review, full campaign, verifier and
+candidate CI are NOT_EXECUTED. No claim changes.
