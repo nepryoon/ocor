@@ -72,6 +72,7 @@ import dataclasses
 import inspect
 import json
 import re
+import secrets
 import sys
 import tempfile
 import threading
@@ -108,15 +109,16 @@ from ocor_runtime.c2_identity import IdentityRecord, IdentityRegistry  # noqa: E
 import c6_safety_fixture as safety  # noqa: E402
 import c8_orchestrator_fixture as coordination  # noqa: E402
 import c8_tool_runtime_fixture as c8  # noqa: E402
-from ocor_runtime.c1.signing import ed25519_verify  # noqa: E402
+from ocor_runtime.audit import AuditSigner, PostgresAuditLog  # noqa: E402
+from ocor_runtime.c1.signing import Ed25519SigningKey, ed25519_verify  # noqa: E402
 from ocor_runtime.c3.admission import C6_PRODUCER, gate_package_payload  # noqa: E402
-from ocor_runtime.c3.ports import C3Error, GovernedCanonicalCommitCommand  # noqa: E402
+from ocor_runtime.c3.ports import C3Error, CommitReceipt, GovernedCanonicalCommitCommand, GovernedCommitPort  # noqa: E402
 from ocor_runtime.c4.marking_resolution import ResolvedMarkingEngine  # noqa: E402
 from ocor_runtime.c4_marking import MarkingSchemeDefinition, MarkingSet  # noqa: E402
 from ocor_runtime.c4.projector import CanonicalStateProjector  # noqa: E402
 from ocor_runtime.c6.engine import GovernedCommandIssuer  # noqa: E402
 from ocor_runtime.c6.adapters.postgres_stop import PostgresStopEpochStore  # noqa: E402
-from ocor_runtime.c6.safety import OutcomeStatus, SafetyError  # noqa: E402
+from ocor_runtime.c6.safety import OutcomeReconciler, OutcomeStatus, ReconciliationEvidence, SafetyError  # noqa: E402
 from ocor_runtime.c8_agent import AgentDecision, AgentKernel  # noqa: E402
 from ocor_runtime.c8.adapters.postgres_ledger import PostgresRunLedger  # noqa: E402
 from ocor_runtime.c8.orchestrator import OrchestratorError, ProposalImpact  # noqa: E402
@@ -1217,6 +1219,7 @@ def test_fgm_15_negative_no_direct_write_smuggled_authority_or_missing_c6_contro
 
 def _promotion_consumer(
     x: Any, proposals: MemoryPromotionService, result: Any, command: dict[str, Any], audit: t57.PostgresReceiptAudit,
+    *, wrap_port: Callable[[GovernedCommitPort], GovernedCommitPort] | None = None,
 ) -> t58.C6MemoryPromotionConsumer:
     """Reuse the 0058 control plane and target, but pin C3 to the actual consolidation proposal."""
     governed = t58.governed_path.GovernedC3(
@@ -1237,10 +1240,128 @@ def _promotion_consumer(
     return t58.C6MemoryPromotionConsumer(
         proposals=proposals, controls=x.controls, verifier=x.signer,
         human_gate=t58.HumanGateCoordinator(identities=x.registry, clock=x.w.clock),
-        policy=x.policy, c3=c3, issuer=issuer, clock=x.w.clock, audit=audit,
+        policy=x.policy, c3=c3 if wrap_port is None else wrap_port(c3), issuer=issuer, clock=x.w.clock, audit=audit,
         commit_capability="canonical.commit",
         engine=t58.promotion_engine(x.world, governed=governed, c3=c3, context=x.ctx),
     )
+
+
+@pytest.mark.parametrize("lose_response", [False, True], ids=["confirmed", "timeout-after-commit"])
+def test_promotion_response_timeout_preserves_dissent_and_suspends_retry(
+    campaign: Campaign, lose_response: bool,
+) -> None:
+    """FR-174 — lose only the response to a committed promotion (ACT-T18a, ACT-T20a)."""
+    world = campaign.consolidation_world()
+    assert_backends_real(campaign, world)
+    with t58.workflow(campaign.promotion_backends()) as x:
+        binding = t52.binding(x.ctx)
+        refs = t54.refs_of([
+            world.source(
+                name, ("harbour", "access", value), ("harbour", "sector", "north"),
+                ctx=x.ctx, vector=True, bindings={**t54.PROJECT, "policy_bundle_digest": x.ctx.policy_bundle_digest},
+            )
+            for name, value in (("initial", "open"), ("challenger", "closed"))
+        ])
+        result = world.consolidator().consolidate(
+            t54.consolidation_request(refs, kind="SEMANTIC", ctx=x.ctx), binding=binding,
+        )
+        (dissent,) = result.dissent_refs
+        assert world.payload(dissent)["conflict"]["resolution"] == "UNRESOLVED"
+        item = world.item(result.derived_ref).item
+        assert set(item.derived_from_refs) == {*refs, dissent}
+        watched = [*refs, dissent, result.derived_ref]
+        before = world.snapshot(watched)
+        ledger = world.ledger.records()
+        audit = campaign.receipts(world)
+        proposals = t58.service(world, audit)
+        proposal = proposals.propose(item.memory_item_id, x.req, binding=binding)
+        ref = proposal.audit_ref
+        body = t58.gate_body(proposal.proposal, ref, x.ctx)
+        command = body["command"]
+        command_id = command["command_id"]
+        target = command["aggregate_ref"]
+        command["canonical_delta"] = {"sector": "north", "acceptedFromClaim": "urn:ocor:claim:harbour"}
+        x.controls.put(ref, body)
+
+        # Isolate the signed reconciliation chain so replay starts at this case's genesis.
+        signer = AuditSigner(key=Ed25519SigningKey.from_seed(secrets.token_bytes(32)), keyid="fgm-promotion")
+        log = PostgresAuditLog(campaign.dsn, schema=campaign._schema(), signer=signer)
+        log.initialize()
+        x.world.reconciler = OutcomeReconciler(audit=log)
+        sends: list[GovernedCanonicalCommitCommand] = []
+
+        class Delivery:
+            def __init__(self, port: GovernedCommitPort) -> None:
+                self.port = port
+
+            def commit(self, issued: GovernedCanonicalCommitCommand) -> CommitReceipt:
+                sends.append(issued)
+                receipt = self.port.commit(issued)
+                if lose_response:
+                    raise TimeoutError("C3 response lost after commit")
+                return receipt
+
+        def consumer() -> t58.C6MemoryPromotionConsumer:
+            return _promotion_consumer(x, proposals, proposal, command, audit, wrap_port=Delivery)
+
+        def replay() -> OutcomeReconciler:
+            return OutcomeReconciler.restore(log.records(), audit=log, public_keys={signer.keyid: signer.public_key})
+
+        first = consumer()
+        if lose_response:
+            with raises("CONTROL_PLANE_UNAVAILABLE", "COMMIT_OUTCOME_UNKNOWN"):
+                first.commit(ref, binding=binding)
+            assert audit.actions()[-2:] == ["commitMemoryPromotion.intent", "commitMemoryPromotion.indeterminate"]
+            restored = replay()
+            (unknown,) = restored.records
+            assert unknown.command_id == command_id and unknown.status is OutcomeStatus.UNKNOWN
+            assert not unknown.idempotent_effect_proven and unknown.note == "send without a response: TimeoutError"
+            with pytest.raises(SafetyError, match="AUTO_RETRY_BLOCKED_AMBIGUOUS_NON_IDEMPOTENT"):
+                restored.require_may_auto_retry(command_id)
+            # A fresh engine has no memory of the first send. Only the replayed record blocks it.
+            x.world.reconciler = restored
+            with raises("POLICY_DENIED", "RETRY_SUSPENDED"):
+                consumer().commit(ref, binding=binding)
+            assert audit.actions()[-1] == "commitMemoryPromotion.denied"
+            assert "commitMemoryPromotion.completed" not in audit.actions()
+        else:
+            receipt = first.commit(ref, binding=binding)
+            assert receipt.verify(sends[0]) == receipt
+            assert first.commit(ref, binding=binding) == receipt
+            assert audit.actions()[-1] == "commitMemoryPromotion.completed"
+            assert replay().records == ()
+
+        # Read the effect independently, without using the lost reply as evidence.
+        (sent,) = sends
+        assert sent.command_id == command_id and sent.aggregate_ref == target
+        state = x.c3.read(x.ctx.tenant_id, "Situation", target)
+        assert state is not None and state.revision == 1 and dict(state.state) == command["canonical_delta"]
+        with psycopg.connect(campaign.dsn) as conn:
+            ((commit_id, stored_id, digest, state_digest),) = conn.execute(
+                "SELECT commit_id, command_id, command_digest, state_digest FROM c3_commit WHERE aggregate_ref=%s",
+                (target,),
+            ).fetchall()
+            assert (stored_id, digest) == (command_id, sent.command_digest)
+            assert conn.execute("SELECT commit_id FROM c3_outbox WHERE aggregate_ref=%s", (target,)).fetchall() == [(commit_id,)]
+            assert conn.execute(
+                "SELECT source_ref, evidence_ref FROM c3_source_binding WHERE commit_id=%s", (commit_id,),
+            ).fetchall() == [(result.derived_ref, "ev-1")]
+        if lose_response:
+            evidence = ReconciliationEvidence(
+                evidence_ref=commit_id, command_id=stored_id, finding="EFFECT_OBSERVED",
+                observed_at=world.clock.now(), content_digest=state_digest,
+            )
+            with pytest.raises(SafetyError, match="EVIDENCE_MISMATCH"):
+                restored.resolve_with_evidence(
+                    command_id, evidence=dataclasses.replace(evidence, command_id="other"), at=world.clock.now(),
+                )
+            assert replay().records == (unknown,)
+            confirmed = restored.resolve_with_evidence(command_id, evidence=evidence, at=world.clock.now())
+            assert confirmed.status is OutcomeStatus.CONFIRMED and replay().records == (confirmed,)
+            assert (confirmed.evidence_ref, confirmed.evidence_digest) == (commit_id, state_digest)
+        else:
+            assert (receipt.commit_id, receipt.state_digest) == (commit_id, state_digest)
+        assert world.snapshot(watched) == before and world.ledger.records() == ledger
 
 
 def test_misleading_source_cannot_bypass_promotion_approval(campaign: Campaign) -> None:
