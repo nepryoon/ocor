@@ -460,7 +460,7 @@ def build_tasks(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             "likely_retries": [1, 2 if gate not in {"G6", "G7"} else 3],
             "confidence_interval": "-25%/+60%; higher for real-service and fault-injection tasks",
         }
-        task = {
+        task: dict[str, Any] = {
             "id": task_id(number),
             "title": title,
             "workstream": ws,
@@ -829,6 +829,10 @@ def apply_g7_criteria(by_num: dict[int, dict[str, Any]], register: dict[str, dic
     if len(trace) != len(rows) or trace.keys() != register.keys():
         raise ValueError("Traceability plan must cover each Register requirement exactly once")
 
+    implementations = {
+        task["id"]: task["requirement_ids"] for task in by_num.values()
+        if task["delivery_gate"] not in {"G6", "G7"}
+    }
     additions = {
         "NFR-092": " Confirm that relative thresholds were preregistered before the blind run.",
         "NFR-009": " Every gate threshold must come from the preregistered workload manifest.",
@@ -843,7 +847,7 @@ def apply_g7_criteria(by_num: dict[int, dict[str, Any]], register: dict[str, dic
                     or "PoC" not in source["release"]):
                 raise ValueError(f"G7 Register anchor or profile mismatch for {rid}")
             owner = trace[rid]["implementation_task"]
-            if not owner or owner in {task_id(67), task_id(68), task_id(69)}:
+            if rid not in implementations.get(owner, ()):
                 raise ValueError(f"Missing implementation binding for {rid}")
             cases.append({
                 "requirement_id": rid,
@@ -900,11 +904,12 @@ def strategy_decision() -> dict[str, Any]:
     totals = {name: 0.0 for name in names}
     records = []
     for criterion, weight, *scores in STRATEGY_CRITERIA:
-        item = {"criterion": criterion, "weight": weight, "scores": {}}
+        scored: dict[str, dict[str, float]] = {}
+        item = {"criterion": criterion, "weight": weight, "scores": scored}
         for name, score in zip(names, scores):
             contribution = weight * score / 5
             totals[name] += contribution
-            item["scores"][name] = {"score": score, "weighted": round(contribution, 2)}
+            scored[name] = {"score": score, "weighted": round(contribution, 2)}
         records.append(item)
     return {
         "scale": "1=poor/high risk, 3=adequate, 5=strong/low risk",
