@@ -1,0 +1,85 @@
+.F........F.FF                                                 [100%]
+=================================== FAILURES ===================================
+_____ AgenticRiskInventoryTests.test_committed_outputs_match_the_generator _____
+reports/tests/test_agentic_risk_inventory.py:161: in test_committed_outputs_match_the_generator
+    self.assertEqual(self.mod.differences(ROOT), [])
+E   AssertionError: Lists differ: ['docs/security/agentic_risk_inventory.jso[114 chars].md'] != []
+E   
+E   First list contains 3 additional elements.
+E   First extra element 0:
+E   'docs/security/agentic_risk_inventory.json'
+E   
+E   + []
+E   - ['docs/security/agentic_risk_inventory.json',
+E   -  'docs/security/OCOR_AGENTIC_RISK_MAP.md',
+E   -  'reports/development/decision_requests/AGENTIC-RISK-MAP-PARTIAL-GAPS.md']
+_ RiskMapRefreshTests.test_binding_requires_the_exact_contract_version_and_digest _
+reports/tests/test_agentic_risk_inventory.py:271: in test_binding_requires_the_exact_contract_version_and_digest
+    (tool,) = self.mod.scan_tools(self.root)
+    ^^^^^^^
+E   ValueError: not enough values to unpack (expected 1, got 0)
+_ RiskMapRefreshTests.test_each_table_row_locates_requirements_both_designs_code_and_test (category='ASI01') _
+reports/tests/test_agentic_risk_inventory.py:211: in test_each_table_row_locates_requirements_both_designs_code_and_test
+    self.assertIn(f"{requirement} L{number}", line)
+E   AssertionError: 'NFR-038 L292' not found in '| ASI01 Agent Goal Hijack | PARTIAL | C8-INSTRUCTION-PIN: Each agent run carries a model pin and an instruction pin. |'
+_ RiskMapRefreshTests.test_each_table_row_locates_requirements_both_designs_code_and_test (category='ASI02') _
+reports/tests/test_agentic_risk_inventory.py:211: in test_each_table_row_locates_requirements_both_designs_code_and_test
+    self.assertIn(f"{requirement} L{number}", line)
+E   AssertionError: 'NFR-038 L292' not found in '| ASI02 Tool Misuse and Exploitation | PARTIAL | C8-TOOL-CONTRACT: Admitted tools use the closed mcp-tool-contract schema.; C6-SIGNED-RISK: Risk and effect come from the signed ActionType. |'
+_ RiskMapRefreshTests.test_each_table_row_locates_requirements_both_designs_code_and_test (category='ASI03') _
+reports/tests/test_agentic_risk_inventory.py:211: in test_each_table_row_locates_requirements_both_designs_code_and_test
+    self.assertIn(f"{requirement} L{number}", line)
+E   AssertionError: 'NFR-038 L292' not found in '| ASI03 Identity and Privilege Abuse | PARTIAL | C2-IDENTITY-REGISTRY: Principals are read from the identity registry.; SIGNED-DELEGATION: A delegation is accepted only when its signature verifies.; C8-SPIFFE-BINDING: Workload identity on a tool call is a SPIFFE ID. |'
+_ RiskMapRefreshTests.test_each_table_row_locates_requirements_both_designs_code_and_test (category='ASI04') _
+reports/tests/test_agentic_risk_inventory.py:211: in test_each_table_row_locates_requirements_both_designs_code_and_test
+    self.assertIn(f"{requirement} L{number}", line)
+E   AssertionError: 'NFR-038 L292' not found in '| ASI04 Agentic Supply Chain Vulnerabilities | PARTIAL | TOOLCHAIN-LOCK: Host tools are digest-pinned in the toolchain lock.; CI-SUPPLY-CHAIN: CI runs a supply-chain gate on pull requests.; FUSEKI-SHA512: The Fuseki archive is refused when its SHA-512 mismatches. |'
+_ RiskMapRefreshTests.test_each_table_row_locates_requirements_both_designs_code_and_test (category='ASI05') _
+reports/tests/test_agentic_risk_inventory.py:211: in test_each_table_row_locates_requirements_both_designs_code_and_test
+    self.assertIn(f"{requirement} L{number}", line)
+E   AssertionError: 'NFR-038 L292' not found in '| ASI05 Unexpected Code Execution | PARTIAL | C8-NAMED-TOOL-GRANT: A call is refused when the tool is outside the grant. |'
+_ RiskMapRefreshTests.test_each_table_row_locates_requirements_both_designs_code_and_test (category='ASI06') _
+reports/tests/test_agentic_risk_inventory.py:211: in test_each_table_row_locates_requirements_both_designs_code_and_test
+    self.assertIn(f"{requirement} L{number}", line)
+E   AssertionError: 'NFR-038 L292' not found in '| ASI06 Memory and Context Poisoning | PARTIAL | MEMORY-INSTRUCTION-ELIGIBLE: Memory context carries the instruction-eligible flag.; MEMORY-TAINT-FILTER: Retrieval can exclude taint labels inside the query. |'
+_ RiskMapRefreshTests.test_each_table_row_locates_requirements_both_designs_code_and_test (category='ASI07') _
+reports/tests/test_agentic_risk_inventory.py:211: in test_each_table_row_locates_requirements_both_designs_code_and_test
+    self.assertIn(f"{requirement} L{number}", line)
+E   AssertionError: 'NFR-038 L292' not found in '| ASI07 Insecure Inter-Agent Communication | PARTIAL | C8-MESSAGE-TAINT: Agent messages are tainted as untrusted. |'
+_ RiskMapRefreshTests.test_each_table_row_locates_requirements_both_designs_code_and_test (category='ASI08') _
+reports/tests/test_agentic_risk_inventory.py:211: in test_each_table_row_locates_requirements_both_designs_code_and_test
+    self.assertIn(f"{requirement} L{number}", line)
+E   AssertionError: 'NFR-038 L292' not found in '| ASI08 Cascading Failures | PARTIAL | C6-STOP-EPOCH: Stop increments a monotonic stop epoch. |'
+_ RiskMapRefreshTests.test_each_table_row_locates_requirements_both_designs_code_and_test (category='ASI09') _
+reports/tests/test_agentic_risk_inventory.py:211: in test_each_table_row_locates_requirements_both_designs_code_and_test
+    self.assertIn(f"{requirement} L{number}", line)
+E   AssertionError: 'NFR-038 L292' not found in '| ASI09 Human-Agent Trust Exploitation | PARTIAL | C6-HUMAN-GATE: Approval follows the risk class, not the caller.; C6-BREAK-GLASS: Break-glass is a verified, short-lived grant. |'
+_ RiskMapRefreshTests.test_each_table_row_locates_requirements_both_designs_code_and_test (category='ASI10') _
+reports/tests/test_agentic_risk_inventory.py:211: in test_each_table_row_locates_requirements_both_designs_code_and_test
+    self.assertIn(f"{requirement} L{number}", line)
+E   AssertionError: 'NFR-038 L292' not found in '| ASI10 Rogue Agents | PARTIAL | C8-EMERGENCY-STOP: An active emergency stop refuses the tool effect.; C6-STOP-EPOCH: The stop epoch is outside the agent. |'
+_ RiskMapRefreshTests.test_regeneration_preserves_the_decided_request_and_detects_drift _
+reports/tests/test_agentic_risk_inventory.py:236: in test_regeneration_preserves_the_decided_request_and_detects_drift
+    self.assertEqual(request.read_bytes(), decided)
+E   AssertionError: b"# A[36 chars]us: `OPEN_PO_DECISION_REQUIRED`\n\nLivello: op[3385 chars]`.\n" != b"# A[36 chars]us: `DECIDED_BY_PO`\n\nLivello: operativo. Uni[4543 chars]`.\n"
+____ RiskMapRefreshTests.test_unreadable_inventory_is_not_an_empty_register ____
+reports/tests/test_agentic_risk_inventory.py:294: in test_unreadable_inventory_is_not_an_empty_register
+    with self.assertRaises(SystemExit):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: SystemExit not raised
+=========================== short test summary info ============================
+FAILED reports/tests/test_agentic_risk_inventory.py::AgenticRiskInventoryTests::test_committed_outputs_match_the_generator
+FAILED reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_binding_requires_the_exact_contract_version_and_digest
+SUBFAILED(category='ASI01') reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_each_table_row_locates_requirements_both_designs_code_and_test
+SUBFAILED(category='ASI02') reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_each_table_row_locates_requirements_both_designs_code_and_test
+SUBFAILED(category='ASI03') reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_each_table_row_locates_requirements_both_designs_code_and_test
+SUBFAILED(category='ASI04') reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_each_table_row_locates_requirements_both_designs_code_and_test
+SUBFAILED(category='ASI05') reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_each_table_row_locates_requirements_both_designs_code_and_test
+SUBFAILED(category='ASI06') reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_each_table_row_locates_requirements_both_designs_code_and_test
+SUBFAILED(category='ASI07') reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_each_table_row_locates_requirements_both_designs_code_and_test
+SUBFAILED(category='ASI08') reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_each_table_row_locates_requirements_both_designs_code_and_test
+SUBFAILED(category='ASI09') reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_each_table_row_locates_requirements_both_designs_code_and_test
+SUBFAILED(category='ASI10') reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_each_table_row_locates_requirements_both_designs_code_and_test
+FAILED reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_regeneration_preserves_the_decided_request_and_detects_drift
+FAILED reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_unreadable_inventory_is_not_an_empty_register
+14 failed, 10 passed in 0.47s
