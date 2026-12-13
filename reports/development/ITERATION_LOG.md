@@ -19266,3 +19266,51 @@ campagna, revisione preventiva, verifica e nuova CI NOT_EXECUTED.
 E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
 
 Prossima azione. Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare in ordine le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION, OCOR-DEV-REM-0075-ITERATION-LIMIT, OCOR-DEV-REM-0076-S05-GUARD-ADMISSION, OCOR-DEV-REM-0077-MATRIX-GENERATOR-PARITY, OCOR-DEV-REM-0077-RUNNER-PROTECTION, OCOR-DEV-REM-0078-REASON-CODE-COVERAGE. Riprendere la prima unità sbloccata. Non rilanciare 49025636492 né integrare #975 a ec6492d5. Se le nove richieste restano pendenti, verificare le dipendenze effettive della riqualifica con supersession di OCOR-DEV-0061 (PERCORSO-G6 §2g e §3, NORMATIVE-CONFORMANCE-PLAN §3, U11 e U13 integrate). Se indipendente, iniziare contratto e inventario dei legami FGM, FR-118, FR-119 e release sul primo REM libero verificato, senza avviare campagne G6. NCP-U16 dipende da U15. Alla ripresa di REM-0078, iterazione 2 di stima 5 (stop a 3E), ciclo 0, partire da dcdc88e6ac9a82b3bb2ad210b95058f6a9ef3c27 su governed/ocor-dev-rem-0078-ncp-u15 in .ocor/worktrees/rem-0078-ncp-u15. Verificare la decisione sulla copertura, riesaminare i pin sul diff effettivo e iniziare il RED dei percorsi autorizzati senza adattare altri test.
+
+
+## 2026-12-13T01:30:05Z — REM-0079, contratto e inventario della riqualifica di 0061
+
+Iterazione 20 del loop, prima iterazione dell'unità, ciclo 0. Codex CLI di
+riserva (OpenAI, identificativo gpt-6.3-astra secondo ASTRA-63, effort
+non esposto). Base 018c04106c8b0094253072518ef7d9ed6a0d1126, checkpoint a178200267a6022b622e41f99ba90f32ec3b4f5b.
+Verificati NCP-U11 e NCP-U13 integrati, le sette dipendenze del task e
+la disponibilità del primo identificativo dopo REM-0078 su main, stato,
+branch e storia. PERCORSO-G6 §2g e §3 consente l'inventario mentre le
+unità precedenti attendono decisioni. Nessun avvio di campagne G6.
+
+Contratto be3be6fca92efce8accf770c51360302b750fdfa, WIP 34676e7f2b79293538b55ded138df90549b12cf6, governed/ocor-dev-rem-0079-fgm-requalification in .ocor/worktrees/rem-0079-fgm-requalification.
+Sulle 75 teste canoniche il modulo FGM è fissato solo da 0061. Dei 12
+legami richiesti dalle righe 267–268 del Register, CAMPAIGN ne contiene
+due. Il lettore riconosce 1 dichiarazione su 24 nelle singole funzioni.
+Sulle 285 righe, FR-113, FR-115, FR-131 e NFR-075 hanno profilo PoC ma
+nessun task G6 li dichiara. FR-053 è già in 0060. FR-135, NFR-025 e
+NFR-033 vanno al ledger fuori profilo. Richiesta normativa OCOR-DEV-REM-0079-FGM-TRACEABILITY
+a d8334ce82231b1625add04d240876ba67112c2aa, SHA-256 4f22802efacf44c1668f7ec20aeee378ae4cc26eeec6d318335a202126fd213a.
+Due opzioni, raccomandata la prima. Nessuna riassegnazione attuata.
+
+Checksum 8/8, harness 14 PASS, preflight PASS. Entrambi i tag Fuseki
+a f5a11814, configurazione locale 0644 a blob invariato. Bootstrap di
+sviluppo, inizializzazione, fixture e 11 servizi READY, teardown pulito.
+Tetti 600 s per bootstrap, 120 s per passo, 190 s per teardown e
+180 s per diagnostica e mypy, osservazione entro 60 s. Sulla base,
+106 test e 1098 sottocasi PASS, zero skip o errori. JUnit SHA-256
+c5efa02a4923fa0199835159ca7a9e8a094e98280e50003d363a791c4e085a98. Mypy inizialmente assente, poi 160 file verdi
+dopo sync offline frozen con extra test e lint. Un solo percorso nuovo
+in allowlist. Primo passaggio di assestamento FAIL, poi due PASS identici
+e conferma all'HEAD con 37 PASS e 2 NOT_EXECUTED (markdownlint e mmdc
+esterni). RCCAD statico, scope, lingua, ruff, teste e deriva verdi,
+980 ingressi senza discrepanze. Nessuna modifica al runtime, ai test,
+al CSV, al backlog o ai record sigillati.
+
+DR-STATUS-CLOSURE-SYNC. python ~/.ocor-codex/rem-0071/cycle0-disposition/dr.py
+su 209 voci, 132 intestazioni recenti e 29 storiche. Zero assenze,
+zero task integrati in blocker non aperti, zero correzioni. Rinviate
+53 anomalie pregresse fuori dal perimetro dei tre file al primo branch
+ammesso. Dieci riferimenti verificati per oggetto, discendenza e SHA-256.
+Preambolo riletto a 2026-12-13T01:30:05Z, dieci disposition assenti. Percorso rapido
+di stato bloccato dalla richiesta su REM-0071. PR #975 invariata,
+nessun rilancio di 49025636492. RED e GREEN, campagna, revisione,
+verifica indipendente e nuova CI NOT_EXECUTED. E1=0, E2=0, Verified=0,
+runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+Prossima azione. Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare in ordine le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION, OCOR-DEV-REM-0075-ITERATION-LIMIT, OCOR-DEV-REM-0076-S05-GUARD-ADMISSION, OCOR-DEV-REM-0077-MATRIX-GENERATOR-PARITY, OCOR-DEV-REM-0077-RUNNER-PROTECTION, OCOR-DEV-REM-0078-REASON-CODE-COVERAGE, OCOR-DEV-REM-0079-FGM-TRACEABILITY. Riprendere la prima unità sbloccata. Non rilanciare 49025636492 né integrare #975 a ec6492d5. Se restano tutte pendenti, verificare la ripresa della mappa informativa REM-0065 su governed/ocor-dev-rem-0065-agentic-risk-map, .ocor/worktrees/rem-0065, HEAD 9dee4e03e34a5fec7b375524fb10ebbb95c90487. Controllare stato, integrazione e dipendenze effettive secondo CONFINE-G6 §6, CONTINUITA-OPERATIVA §1 e AGENTIC-RISK-MAP-PARTIAL-GAPS prima di riprendere il ciclo sulla sola mappa. Nessuna campagna G6. Per REM-0079 riprendere da 34676e7f2b79293538b55ded138df90549b12cf6 su governed/ocor-dev-rem-0079-fgm-requalification in .ocor/worktrees/rem-0079-fgm-requalification dopo la decisione, rimisurare i pin e preparare il RED per le dodici coppie e le 24 dichiarazioni, poi allineare atomicamente CAMPAIGN e CSV secondo la disposition.
