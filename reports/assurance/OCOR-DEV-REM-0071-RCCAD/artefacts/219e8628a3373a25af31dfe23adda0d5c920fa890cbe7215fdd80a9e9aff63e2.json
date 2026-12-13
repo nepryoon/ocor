@@ -1,0 +1,70 @@
+{
+  "bootstrap_exit": 0,
+  "collected": 390,
+  "collection_sha256": "922a31b4bd249ccff7a68ee5e123f88d2e3dcf131820ce6c22ba378670fa5fbf",
+  "command": [
+    "strace",
+    "-f",
+    "-y",
+    "-qq",
+    "-s",
+    "0",
+    "-e",
+    "trace=open,openat,openat2,stat,lstat,newfstatat,statx,getdents,getdents64,execve,execveat,chdir,fchdir",
+    "-o",
+    "~/.ocor-codex/rem-0071/qualify-0049/http-regression.CBSdS9/syscalls.raw",
+    "~/projects/ocor-detailed-design/.ocor/worktrees/rem-0071-http-regression/ocor-runtime/.venv/bin/python",
+    "-m",
+    "pytest",
+    "-p",
+    "no:cacheprovider",
+    "-q",
+    "-rfEs",
+    "--tb=short",
+    "--junitxml=~/.ocor-codex/rem-0071/qualify-0049/http-regression.CBSdS9/0049.junit.xml",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0049.py"
+  ],
+  "exact_union": true,
+  "exit_code": 0,
+  "fuseki": [
+    {
+      "after": "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1",
+      "before": {
+        "ocor/jena-fuseki:6.2.0": "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1",
+        "ocor/jena-fuseki:preserve-f5a11814": "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1"
+      },
+      "checkpoint": "before"
+    },
+    {
+      "after": "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1",
+      "before": {
+        "ocor/jena-fuseki:6.2.0": "sha256:09d4901289104155ca453141c2cc0a2fb21164a60879832d295b08a4c1b1b2b2",
+        "ocor/jena-fuseki:preserve-f5a11814": "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1"
+      },
+      "checkpoint": "after bootstrap"
+    },
+    {
+      "after": "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1",
+      "before": {
+        "ocor/jena-fuseki:6.2.0": "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1",
+        "ocor/jena-fuseki:preserve-f5a11814": "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1"
+      },
+      "checkpoint": "after teardown"
+    }
+  ],
+  "head": "10445339422eaf3ce5a3de5267bea963c1b8aa8d",
+  "junit": {
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "tests": 390
+  },
+  "limit_seconds": 2700,
+  "reset_after_exit": 0,
+  "reset_exit": 0,
+  "started_at": "2026-12-11T17:30:24.420976+00:00",
+  "status": "PASS",
+  "supervisor_poll_seconds": 5,
+  "teardown_exit": 0,
+  "test_duration_seconds": 2322.683
+}

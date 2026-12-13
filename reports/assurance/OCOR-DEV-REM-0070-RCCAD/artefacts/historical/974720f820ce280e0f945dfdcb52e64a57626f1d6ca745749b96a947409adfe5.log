@@ -1,0 +1,881 @@
+............FF...FF...FFFFFF.                                            [100%]
+=================================== FAILURES ===================================
+_ test_git_acquisition_is_bounded_and_rejects_partial_responses[tree-timeout] __
+
+tmp_path = PosixPath('/tmp/pytest-of-luca/pytest-749/test_git_acquisition_is_bounde3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79ec17d91af0>
+capsys = <_pytest.capture.CaptureFixture object at 0x79ec17d91a90>
+kind = 'tree', fault = 'timeout'
+
+    @pytest.mark.parametrize(
+        ("kind", "fault"),
+        [
+            (kind, fault)
+            for kind in ("tree", "point", "blob")
+            for fault in ("none", "oserror", "nonzero", "timeout", "unbounded")
+        ]
+        + [(kind, fault) for kind in ("tree", "point") for fault in ("truncated", "empty-entry")],
+    )
+    def test_git_acquisition_is_bounded_and_rejects_partial_responses(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+        kind: str, fault: str,
+    ) -> None:
+        from scripts import validate_current_evidence_head as structural
+    
+        head = "reports/evidence/G9/1-record.json"
+        recon = f"{structural.RECON_DIR}/{_TASK}.json"
+        _write_graph(
+            tmp_path, _GRAPHS["alias"], permutation=0, reversed_dates=False,
+            head_digest=_sha256(_CONTENT), alias="valid",
+        )
+        for args in (
+            ("init", "--quiet"),
+            ("add", "."),
+            ("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false",
+             "commit", "--quiet", "-m", "Evidence fixture"),
+        ):
+            subprocess.run(["git", *args], cwd=tmp_path, check=True, capture_output=True, timeout=15)
+        commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=tmp_path, text=True, timeout=15).strip()
+        run = subprocess.run
+        observed: list[object] = []
+    
+        def inject(command, **kwargs):  # type: ignore[no-untyped-def]
+            if kind == "tree":
+                target = command[1] == "ls-tree" and "-r" in command
+            elif kind == "point":
+                target = command[1] == "ls-tree" and command[-1] == recon
+            else:
+                target = command[1] == "cat-file" and command[-1] == f"{commit}:{head}"
+            if not target:
+                return run(command, **kwargs)
+            observed.append(kwargs.get("timeout"))
+            if fault == "oserror":
+                raise OSError("fixture Git unavailable")
+            if fault == "timeout":
+                raise subprocess.TimeoutExpired(command, timeout=1)
+            if fault == "nonzero":
+                return subprocess.CompletedProcess(command, 128, b"", b"fixture Git failed")
+            result = run(command, **kwargs)
+            if fault == "truncated":
+                assert result.stdout.endswith(b"\0")
+                result.stdout = result.stdout[:-1]
+            if fault == "empty-entry":
+                result.stdout = b"\0" + result.stdout
+            return result
+    
+        monkeypatch.setattr(structural.subprocess, "run", inject)
+>       code = structural.main(["--root", str(tmp_path), "--execution-commit", commit, "--record", head])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+reports/tests/test_evidence_input_drift.py:622: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/validate_current_evidence_head.py:3003: in main
+    status, findings, heads = evaluate(store, entry, args.record, args.manifest)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/validate_current_evidence_head.py:2226: in evaluate
+    snapshot = _acquire_full(store)
+               ^^^^^^^^^^^^^^^^^^^^
+scripts/validate_current_evidence_head.py:2056: in _acquire_full
+    records = _evidence_records(store, fallback)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/validate_current_evidence_head.py:1874: in _evidence_records
+    for relative in store.coherent_files("reports/evidence"):
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/validate_current_evidence_head.py:1664: in coherent_files
+    found = list(self.files(prefix))
+                 ^^^^^^^^^^^^^^^^^^
+scripts/validate_current_evidence_head.py:1634: in files
+    listing = subprocess.run(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+command = ['git', 'ls-tree', '-r', '-z', '--name-only', '71d34132433b0868da96da9c4d80ee25480f556c']
+kwargs = {'cwd': PosixPath('/tmp/pytest-of-luca/pytest-749/test_git_acquisition_is_bounde3'), 'capture_output': True, 'check': False}
+
+    def inject(command, **kwargs):  # type: ignore[no-untyped-def]
+        if kind == "tree":
+            target = command[1] == "ls-tree" and "-r" in command
+        elif kind == "point":
+            target = command[1] == "ls-tree" and command[-1] == recon
+        else:
+            target = command[1] == "cat-file" and command[-1] == f"{commit}:{head}"
+        if not target:
+            return run(command, **kwargs)
+        observed.append(kwargs.get("timeout"))
+        if fault == "oserror":
+            raise OSError("fixture Git unavailable")
+        if fault == "timeout":
+>           raise subprocess.TimeoutExpired(command, timeout=1)
+E           subprocess.TimeoutExpired: Command '['git', 'ls-tree', '-r', '-z', '--name-only', '71d34132433b0868da96da9c4d80ee25480f556c']' timed out after 1 seconds
+
+reports/tests/test_evidence_input_drift.py:610: TimeoutExpired
+_ test_git_acquisition_is_bounded_and_rejects_partial_responses[tree-unbounded] _
+
+tmp_path = PosixPath('/tmp/pytest-of-luca/pytest-749/test_git_acquisition_is_bounde4')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79ec17d93320>
+capsys = <_pytest.capture.CaptureFixture object at 0x79ec17d91070>
+kind = 'tree', fault = 'unbounded'
+
+    @pytest.mark.parametrize(
+        ("kind", "fault"),
+        [
+            (kind, fault)
+            for kind in ("tree", "point", "blob")
+            for fault in ("none", "oserror", "nonzero", "timeout", "unbounded")
+        ]
+        + [(kind, fault) for kind in ("tree", "point") for fault in ("truncated", "empty-entry")],
+    )
+    def test_git_acquisition_is_bounded_and_rejects_partial_responses(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+        kind: str, fault: str,
+    ) -> None:
+        from scripts import validate_current_evidence_head as structural
+    
+        head = "reports/evidence/G9/1-record.json"
+        recon = f"{structural.RECON_DIR}/{_TASK}.json"
+        _write_graph(
+            tmp_path, _GRAPHS["alias"], permutation=0, reversed_dates=False,
+            head_digest=_sha256(_CONTENT), alias="valid",
+        )
+        for args in (
+            ("init", "--quiet"),
+            ("add", "."),
+            ("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false",
+             "commit", "--quiet", "-m", "Evidence fixture"),
+        ):
+            subprocess.run(["git", *args], cwd=tmp_path, check=True, capture_output=True, timeout=15)
+        commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=tmp_path, text=True, timeout=15).strip()
+        run = subprocess.run
+        observed: list[object] = []
+    
+        def inject(command, **kwargs):  # type: ignore[no-untyped-def]
+            if kind == "tree":
+                target = command[1] == "ls-tree" and "-r" in command
+            elif kind == "point":
+                target = command[1] == "ls-tree" and command[-1] == recon
+            else:
+                target = command[1] == "cat-file" and command[-1] == f"{commit}:{head}"
+            if not target:
+                return run(command, **kwargs)
+            observed.append(kwargs.get("timeout"))
+            if fault == "oserror":
+                raise OSError("fixture Git unavailable")
+            if fault == "timeout":
+                raise subprocess.TimeoutExpired(command, timeout=1)
+            if fault == "nonzero":
+                return subprocess.CompletedProcess(command, 128, b"", b"fixture Git failed")
+            result = run(command, **kwargs)
+            if fault == "truncated":
+                assert result.stdout.endswith(b"\0")
+                result.stdout = result.stdout[:-1]
+            if fault == "empty-entry":
+                result.stdout = b"\0" + result.stdout
+            return result
+    
+        monkeypatch.setattr(structural.subprocess, "run", inject)
+        code = structural.main(["--root", str(tmp_path), "--execution-commit", commit, "--record", head])
+        output = capsys.readouterr()
+        payload = json.loads(output.out)
+        assert output.err == ""
+        assert observed, "the injection did not reach the selected adapter"
+        if fault == "unbounded":
+>           assert all(isinstance(value, (int, float)) and 0 < value <= 120 for value in observed)
+E           assert False
+E            +  where False = all(<generator object test_git_acquisition_is_bounded_and_rejects_partial_responses.<locals>.<genexpr> at 0x79ec17d71540>)
+
+reports/tests/test_evidence_input_drift.py:628: AssertionError
+_ test_git_acquisition_is_bounded_and_rejects_partial_responses[point-timeout] _
+
+tmp_path = PosixPath('/tmp/pytest-of-luca/pytest-749/test_git_acquisition_is_bounde8')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79ec17d928a0>
+capsys = <_pytest.capture.CaptureFixture object at 0x79ec17d92240>
+kind = 'point', fault = 'timeout'
+
+    @pytest.mark.parametrize(
+        ("kind", "fault"),
+        [
+            (kind, fault)
+            for kind in ("tree", "point", "blob")
+            for fault in ("none", "oserror", "nonzero", "timeout", "unbounded")
+        ]
+        + [(kind, fault) for kind in ("tree", "point") for fault in ("truncated", "empty-entry")],
+    )
+    def test_git_acquisition_is_bounded_and_rejects_partial_responses(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+        kind: str, fault: str,
+    ) -> None:
+        from scripts import validate_current_evidence_head as structural
+    
+        head = "reports/evidence/G9/1-record.json"
+        recon = f"{structural.RECON_DIR}/{_TASK}.json"
+        _write_graph(
+            tmp_path, _GRAPHS["alias"], permutation=0, reversed_dates=False,
+            head_digest=_sha256(_CONTENT), alias="valid",
+        )
+        for args in (
+            ("init", "--quiet"),
+            ("add", "."),
+            ("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false",
+             "commit", "--quiet", "-m", "Evidence fixture"),
+        ):
+            subprocess.run(["git", *args], cwd=tmp_path, check=True, capture_output=True, timeout=15)
+        commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=tmp_path, text=True, timeout=15).strip()
+        run = subprocess.run
+        observed: list[object] = []
+    
+        def inject(command, **kwargs):  # type: ignore[no-untyped-def]
+            if kind == "tree":
+                target = command[1] == "ls-tree" and "-r" in command
+            elif kind == "point":
+                target = command[1] == "ls-tree" and command[-1] == recon
+            else:
+                target = command[1] == "cat-file" and command[-1] == f"{commit}:{head}"
+            if not target:
+                return run(command, **kwargs)
+            observed.append(kwargs.get("timeout"))
+            if fault == "oserror":
+                raise OSError("fixture Git unavailable")
+            if fault == "timeout":
+                raise subprocess.TimeoutExpired(command, timeout=1)
+            if fault == "nonzero":
+                return subprocess.CompletedProcess(command, 128, b"", b"fixture Git failed")
+            result = run(command, **kwargs)
+            if fault == "truncated":
+                assert result.stdout.endswith(b"\0")
+                result.stdout = result.stdout[:-1]
+            if fault == "empty-entry":
+                result.stdout = b"\0" + result.stdout
+            return result
+    
+        monkeypatch.setattr(structural.subprocess, "run", inject)
+>       code = structural.main(["--root", str(tmp_path), "--execution-commit", commit, "--record", head])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+reports/tests/test_evidence_input_drift.py:622: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/validate_current_evidence_head.py:3003: in main
+    status, findings, heads = evaluate(store, entry, args.record, args.manifest)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/validate_current_evidence_head.py:2226: in evaluate
+    snapshot = _acquire_full(store)
+               ^^^^^^^^^^^^^^^^^^^^
+scripts/validate_current_evidence_head.py:2063: in _acquire_full
+    recons = {task_id: _load_recon(task_id, store) for task_id in sorted(task_ids)}
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/validate_current_evidence_head.py:1756: in _load_recon
+    present, raw = store.read_present(relative)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/validate_current_evidence_head.py:1584: in read_present
+    listing = subprocess.run(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+command = ['git', 'ls-tree', '-z', '71d34132433b0868da96da9c4d80ee25480f556c', '--', 'reports/assurance/OCOR-DEV-REM-0068-RCCAD/reconciliation/OCOR-DEV-9999.json']
+kwargs = {'cwd': PosixPath('/tmp/pytest-of-luca/pytest-749/test_git_acquisition_is_bounde8'), 'capture_output': True, 'check': False}
+
+    def inject(command, **kwargs):  # type: ignore[no-untyped-def]
+        if kind == "tree":
+            target = command[1] == "ls-tree" and "-r" in command
+        elif kind == "point":
+            target = command[1] == "ls-tree" and command[-1] == recon
+        else:
+            target = command[1] == "cat-file" and command[-1] == f"{commit}:{head}"
+        if not target:
+            return run(command, **kwargs)
+        observed.append(kwargs.get("timeout"))
+        if fault == "oserror":
+            raise OSError("fixture Git unavailable")
+        if fault == "timeout":
+>           raise subprocess.TimeoutExpired(command, timeout=1)
+E           subprocess.TimeoutExpired: Command '['git', 'ls-tree', '-z', '71d34132433b0868da96da9c4d80ee25480f556c', '--', 'reports/assurance/OCOR-DEV-REM-0068-RCCAD/reconciliation/OCOR-DEV-9999.json']' timed out after 1 seconds
+
+reports/tests/test_evidence_input_drift.py:610: TimeoutExpired
+_ test_git_acquisition_is_bounded_and_rejects_partial_responses[point-unbounded] _
+
+tmp_path = PosixPath('/tmp/pytest-of-luca/pytest-749/test_git_acquisition_is_bounde9')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79ec17d90c20>
+capsys = <_pytest.capture.CaptureFixture object at 0x79ec17d91df0>
+kind = 'point', fault = 'unbounded'
+
+    @pytest.mark.parametrize(
+        ("kind", "fault"),
+        [
+            (kind, fault)
+            for kind in ("tree", "point", "blob")
+            for fault in ("none", "oserror", "nonzero", "timeout", "unbounded")
+        ]
+        + [(kind, fault) for kind in ("tree", "point") for fault in ("truncated", "empty-entry")],
+    )
+    def test_git_acquisition_is_bounded_and_rejects_partial_responses(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+        kind: str, fault: str,
+    ) -> None:
+        from scripts import validate_current_evidence_head as structural
+    
+        head = "reports/evidence/G9/1-record.json"
+        recon = f"{structural.RECON_DIR}/{_TASK}.json"
+        _write_graph(
+            tmp_path, _GRAPHS["alias"], permutation=0, reversed_dates=False,
+            head_digest=_sha256(_CONTENT), alias="valid",
+        )
+        for args in (
+            ("init", "--quiet"),
+            ("add", "."),
+            ("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false",
+             "commit", "--quiet", "-m", "Evidence fixture"),
+        ):
+            subprocess.run(["git", *args], cwd=tmp_path, check=True, capture_output=True, timeout=15)
+        commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=tmp_path, text=True, timeout=15).strip()
+        run = subprocess.run
+        observed: list[object] = []
+    
+        def inject(command, **kwargs):  # type: ignore[no-untyped-def]
+            if kind == "tree":
+                target = command[1] == "ls-tree" and "-r" in command
+            elif kind == "point":
+                target = command[1] == "ls-tree" and command[-1] == recon
+            else:
+                target = command[1] == "cat-file" and command[-1] == f"{commit}:{head}"
+            if not target:
+                return run(command, **kwargs)
+            observed.append(kwargs.get("timeout"))
+            if fault == "oserror":
+                raise OSError("fixture Git unavailable")
+            if fault == "timeout":
+                raise subprocess.TimeoutExpired(command, timeout=1)
+            if fault == "nonzero":
+                return subprocess.CompletedProcess(command, 128, b"", b"fixture Git failed")
+            result = run(command, **kwargs)
+            if fault == "truncated":
+                assert result.stdout.endswith(b"\0")
+                result.stdout = result.stdout[:-1]
+            if fault == "empty-entry":
+                result.stdout = b"\0" + result.stdout
+            return result
+    
+        monkeypatch.setattr(structural.subprocess, "run", inject)
+        code = structural.main(["--root", str(tmp_path), "--execution-commit", commit, "--record", head])
+        output = capsys.readouterr()
+        payload = json.loads(output.out)
+        assert output.err == ""
+        assert observed, "the injection did not reach the selected adapter"
+        if fault == "unbounded":
+>           assert all(isinstance(value, (int, float)) and 0 < value <= 120 for value in observed)
+E           assert False
+E            +  where False = all(<generator object test_git_acquisition_is_bounded_and_rejects_partial_responses.<locals>.<genexpr> at 0x79ec17b5c660>)
+
+reports/tests/test_evidence_input_drift.py:628: AssertionError
+_ test_git_acquisition_is_bounded_and_rejects_partial_responses[blob-timeout] __
+
+tmp_path = PosixPath('/tmp/pytest-of-luca/pytest-749/test_git_acquisition_is_bounde13')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79ec17d94650>
+capsys = <_pytest.capture.CaptureFixture object at 0x79ec17d94710>
+kind = 'blob', fault = 'timeout'
+
+    @pytest.mark.parametrize(
+        ("kind", "fault"),
+        [
+            (kind, fault)
+            for kind in ("tree", "point", "blob")
+            for fault in ("none", "oserror", "nonzero", "timeout", "unbounded")
+        ]
+        + [(kind, fault) for kind in ("tree", "point") for fault in ("truncated", "empty-entry")],
+    )
+    def test_git_acquisition_is_bounded_and_rejects_partial_responses(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+        kind: str, fault: str,
+    ) -> None:
+        from scripts import validate_current_evidence_head as structural
+    
+        head = "reports/evidence/G9/1-record.json"
+        recon = f"{structural.RECON_DIR}/{_TASK}.json"
+        _write_graph(
+            tmp_path, _GRAPHS["alias"], permutation=0, reversed_dates=False,
+            head_digest=_sha256(_CONTENT), alias="valid",
+        )
+        for args in (
+            ("init", "--quiet"),
+            ("add", "."),
+            ("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false",
+             "commit", "--quiet", "-m", "Evidence fixture"),
+        ):
+            subprocess.run(["git", *args], cwd=tmp_path, check=True, capture_output=True, timeout=15)
+        commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=tmp_path, text=True, timeout=15).strip()
+        run = subprocess.run
+        observed: list[object] = []
+    
+        def inject(command, **kwargs):  # type: ignore[no-untyped-def]
+            if kind == "tree":
+                target = command[1] == "ls-tree" and "-r" in command
+            elif kind == "point":
+                target = command[1] == "ls-tree" and command[-1] == recon
+            else:
+                target = command[1] == "cat-file" and command[-1] == f"{commit}:{head}"
+            if not target:
+                return run(command, **kwargs)
+            observed.append(kwargs.get("timeout"))
+            if fault == "oserror":
+                raise OSError("fixture Git unavailable")
+            if fault == "timeout":
+                raise subprocess.TimeoutExpired(command, timeout=1)
+            if fault == "nonzero":
+                return subprocess.CompletedProcess(command, 128, b"", b"fixture Git failed")
+            result = run(command, **kwargs)
+            if fault == "truncated":
+                assert result.stdout.endswith(b"\0")
+                result.stdout = result.stdout[:-1]
+            if fault == "empty-entry":
+                result.stdout = b"\0" + result.stdout
+            return result
+    
+        monkeypatch.setattr(structural.subprocess, "run", inject)
+>       code = structural.main(["--root", str(tmp_path), "--execution-commit", commit, "--record", head])
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+reports/tests/test_evidence_input_drift.py:622: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/validate_current_evidence_head.py:3003: in main
+    status, findings, heads = evaluate(store, entry, args.record, args.manifest)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/validate_current_evidence_head.py:2226: in evaluate
+    snapshot = _acquire_full(store)
+               ^^^^^^^^^^^^^^^^^^^^
+scripts/validate_current_evidence_head.py:2056: in _acquire_full
+    records = _evidence_records(store, fallback)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/validate_current_evidence_head.py:1884: in _evidence_records
+    raw = store.read(relative)
+          ^^^^^^^^^^^^^^^^^^^^
+scripts/validate_current_evidence_head.py:1545: in read
+    probe = subprocess.run(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+command = ['git', 'cat-file', 'blob', '71d34132433b0868da96da9c4d80ee25480f556c:reports/evidence/G9/1-record.json']
+kwargs = {'cwd': PosixPath('/tmp/pytest-of-luca/pytest-749/test_git_acquisition_is_bounde13'), 'capture_output': True, 'check': False}
+
+    def inject(command, **kwargs):  # type: ignore[no-untyped-def]
+        if kind == "tree":
+            target = command[1] == "ls-tree" and "-r" in command
+        elif kind == "point":
+            target = command[1] == "ls-tree" and command[-1] == recon
+        else:
+            target = command[1] == "cat-file" and command[-1] == f"{commit}:{head}"
+        if not target:
+            return run(command, **kwargs)
+        observed.append(kwargs.get("timeout"))
+        if fault == "oserror":
+            raise OSError("fixture Git unavailable")
+        if fault == "timeout":
+>           raise subprocess.TimeoutExpired(command, timeout=1)
+E           subprocess.TimeoutExpired: Command '['git', 'cat-file', 'blob', '71d34132433b0868da96da9c4d80ee25480f556c:reports/evidence/G9/1-record.json']' timed out after 1 seconds
+
+reports/tests/test_evidence_input_drift.py:610: TimeoutExpired
+_ test_git_acquisition_is_bounded_and_rejects_partial_responses[blob-unbounded] _
+
+tmp_path = PosixPath('/tmp/pytest-of-luca/pytest-749/test_git_acquisition_is_bounde14')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79ec17d96db0>
+capsys = <_pytest.capture.CaptureFixture object at 0x79ec17d97590>
+kind = 'blob', fault = 'unbounded'
+
+    @pytest.mark.parametrize(
+        ("kind", "fault"),
+        [
+            (kind, fault)
+            for kind in ("tree", "point", "blob")
+            for fault in ("none", "oserror", "nonzero", "timeout", "unbounded")
+        ]
+        + [(kind, fault) for kind in ("tree", "point") for fault in ("truncated", "empty-entry")],
+    )
+    def test_git_acquisition_is_bounded_and_rejects_partial_responses(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+        kind: str, fault: str,
+    ) -> None:
+        from scripts import validate_current_evidence_head as structural
+    
+        head = "reports/evidence/G9/1-record.json"
+        recon = f"{structural.RECON_DIR}/{_TASK}.json"
+        _write_graph(
+            tmp_path, _GRAPHS["alias"], permutation=0, reversed_dates=False,
+            head_digest=_sha256(_CONTENT), alias="valid",
+        )
+        for args in (
+            ("init", "--quiet"),
+            ("add", "."),
+            ("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false",
+             "commit", "--quiet", "-m", "Evidence fixture"),
+        ):
+            subprocess.run(["git", *args], cwd=tmp_path, check=True, capture_output=True, timeout=15)
+        commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=tmp_path, text=True, timeout=15).strip()
+        run = subprocess.run
+        observed: list[object] = []
+    
+        def inject(command, **kwargs):  # type: ignore[no-untyped-def]
+            if kind == "tree":
+                target = command[1] == "ls-tree" and "-r" in command
+            elif kind == "point":
+                target = command[1] == "ls-tree" and command[-1] == recon
+            else:
+                target = command[1] == "cat-file" and command[-1] == f"{commit}:{head}"
+            if not target:
+                return run(command, **kwargs)
+            observed.append(kwargs.get("timeout"))
+            if fault == "oserror":
+                raise OSError("fixture Git unavailable")
+            if fault == "timeout":
+                raise subprocess.TimeoutExpired(command, timeout=1)
+            if fault == "nonzero":
+                return subprocess.CompletedProcess(command, 128, b"", b"fixture Git failed")
+            result = run(command, **kwargs)
+            if fault == "truncated":
+                assert result.stdout.endswith(b"\0")
+                result.stdout = result.stdout[:-1]
+            if fault == "empty-entry":
+                result.stdout = b"\0" + result.stdout
+            return result
+    
+        monkeypatch.setattr(structural.subprocess, "run", inject)
+        code = structural.main(["--root", str(tmp_path), "--execution-commit", commit, "--record", head])
+        output = capsys.readouterr()
+        payload = json.loads(output.out)
+        assert output.err == ""
+        assert observed, "the injection did not reach the selected adapter"
+        if fault == "unbounded":
+>           assert all(isinstance(value, (int, float)) and 0 < value <= 120 for value in observed)
+E           assert False
+E            +  where False = all(<generator object test_git_acquisition_is_bounded_and_rejects_partial_responses.<locals>.<genexpr> at 0x79ec17b5ea40>)
+
+reports/tests/test_evidence_input_drift.py:628: AssertionError
+_ test_git_acquisition_is_bounded_and_rejects_partial_responses[tree-truncated] _
+
+tmp_path = PosixPath('/tmp/pytest-of-luca/pytest-749/test_git_acquisition_is_bounde15')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79ec17d67080>
+capsys = <_pytest.capture.CaptureFixture object at 0x79ec17d90650>
+kind = 'tree', fault = 'truncated'
+
+    @pytest.mark.parametrize(
+        ("kind", "fault"),
+        [
+            (kind, fault)
+            for kind in ("tree", "point", "blob")
+            for fault in ("none", "oserror", "nonzero", "timeout", "unbounded")
+        ]
+        + [(kind, fault) for kind in ("tree", "point") for fault in ("truncated", "empty-entry")],
+    )
+    def test_git_acquisition_is_bounded_and_rejects_partial_responses(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+        kind: str, fault: str,
+    ) -> None:
+        from scripts import validate_current_evidence_head as structural
+    
+        head = "reports/evidence/G9/1-record.json"
+        recon = f"{structural.RECON_DIR}/{_TASK}.json"
+        _write_graph(
+            tmp_path, _GRAPHS["alias"], permutation=0, reversed_dates=False,
+            head_digest=_sha256(_CONTENT), alias="valid",
+        )
+        for args in (
+            ("init", "--quiet"),
+            ("add", "."),
+            ("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false",
+             "commit", "--quiet", "-m", "Evidence fixture"),
+        ):
+            subprocess.run(["git", *args], cwd=tmp_path, check=True, capture_output=True, timeout=15)
+        commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=tmp_path, text=True, timeout=15).strip()
+        run = subprocess.run
+        observed: list[object] = []
+    
+        def inject(command, **kwargs):  # type: ignore[no-untyped-def]
+            if kind == "tree":
+                target = command[1] == "ls-tree" and "-r" in command
+            elif kind == "point":
+                target = command[1] == "ls-tree" and command[-1] == recon
+            else:
+                target = command[1] == "cat-file" and command[-1] == f"{commit}:{head}"
+            if not target:
+                return run(command, **kwargs)
+            observed.append(kwargs.get("timeout"))
+            if fault == "oserror":
+                raise OSError("fixture Git unavailable")
+            if fault == "timeout":
+                raise subprocess.TimeoutExpired(command, timeout=1)
+            if fault == "nonzero":
+                return subprocess.CompletedProcess(command, 128, b"", b"fixture Git failed")
+            result = run(command, **kwargs)
+            if fault == "truncated":
+                assert result.stdout.endswith(b"\0")
+                result.stdout = result.stdout[:-1]
+            if fault == "empty-entry":
+                result.stdout = b"\0" + result.stdout
+            return result
+    
+        monkeypatch.setattr(structural.subprocess, "run", inject)
+        code = structural.main(["--root", str(tmp_path), "--execution-commit", commit, "--record", head])
+        output = capsys.readouterr()
+        payload = json.loads(output.out)
+        assert output.err == ""
+        assert observed, "the injection did not reach the selected adapter"
+        if fault == "unbounded":
+            assert all(isinstance(value, (int, float)) and 0 < value <= 120 for value in observed)
+        if fault in {"none", "unbounded"}:
+            assert (code, payload["status"], payload["validated_heads"]) == (0, "PASS", {_TASK: "b"})
+        else:
+>           assert (code, payload["status"], payload["validated_heads"]) == (1, "FAIL", {})
+E           AssertionError: assert (0, 'PASS', {...V-9999': 'b'}) == (1, 'FAIL', {})
+E             
+E             At index 0 diff: 0 != 1
+E             Use -v to get more diff
+
+reports/tests/test_evidence_input_drift.py:632: AssertionError
+_ test_git_acquisition_is_bounded_and_rejects_partial_responses[tree-empty-entry] _
+
+tmp_path = PosixPath('/tmp/pytest-of-luca/pytest-749/test_git_acquisition_is_bounde16')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79ec17d93aa0>
+capsys = <_pytest.capture.CaptureFixture object at 0x79ec17d918e0>
+kind = 'tree', fault = 'empty-entry'
+
+    @pytest.mark.parametrize(
+        ("kind", "fault"),
+        [
+            (kind, fault)
+            for kind in ("tree", "point", "blob")
+            for fault in ("none", "oserror", "nonzero", "timeout", "unbounded")
+        ]
+        + [(kind, fault) for kind in ("tree", "point") for fault in ("truncated", "empty-entry")],
+    )
+    def test_git_acquisition_is_bounded_and_rejects_partial_responses(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+        kind: str, fault: str,
+    ) -> None:
+        from scripts import validate_current_evidence_head as structural
+    
+        head = "reports/evidence/G9/1-record.json"
+        recon = f"{structural.RECON_DIR}/{_TASK}.json"
+        _write_graph(
+            tmp_path, _GRAPHS["alias"], permutation=0, reversed_dates=False,
+            head_digest=_sha256(_CONTENT), alias="valid",
+        )
+        for args in (
+            ("init", "--quiet"),
+            ("add", "."),
+            ("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false",
+             "commit", "--quiet", "-m", "Evidence fixture"),
+        ):
+            subprocess.run(["git", *args], cwd=tmp_path, check=True, capture_output=True, timeout=15)
+        commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=tmp_path, text=True, timeout=15).strip()
+        run = subprocess.run
+        observed: list[object] = []
+    
+        def inject(command, **kwargs):  # type: ignore[no-untyped-def]
+            if kind == "tree":
+                target = command[1] == "ls-tree" and "-r" in command
+            elif kind == "point":
+                target = command[1] == "ls-tree" and command[-1] == recon
+            else:
+                target = command[1] == "cat-file" and command[-1] == f"{commit}:{head}"
+            if not target:
+                return run(command, **kwargs)
+            observed.append(kwargs.get("timeout"))
+            if fault == "oserror":
+                raise OSError("fixture Git unavailable")
+            if fault == "timeout":
+                raise subprocess.TimeoutExpired(command, timeout=1)
+            if fault == "nonzero":
+                return subprocess.CompletedProcess(command, 128, b"", b"fixture Git failed")
+            result = run(command, **kwargs)
+            if fault == "truncated":
+                assert result.stdout.endswith(b"\0")
+                result.stdout = result.stdout[:-1]
+            if fault == "empty-entry":
+                result.stdout = b"\0" + result.stdout
+            return result
+    
+        monkeypatch.setattr(structural.subprocess, "run", inject)
+        code = structural.main(["--root", str(tmp_path), "--execution-commit", commit, "--record", head])
+        output = capsys.readouterr()
+        payload = json.loads(output.out)
+        assert output.err == ""
+        assert observed, "the injection did not reach the selected adapter"
+        if fault == "unbounded":
+            assert all(isinstance(value, (int, float)) and 0 < value <= 120 for value in observed)
+        if fault in {"none", "unbounded"}:
+            assert (code, payload["status"], payload["validated_heads"]) == (0, "PASS", {_TASK: "b"})
+        else:
+>           assert (code, payload["status"], payload["validated_heads"]) == (1, "FAIL", {})
+E           AssertionError: assert (0, 'PASS', {...V-9999': 'b'}) == (1, 'FAIL', {})
+E             
+E             At index 0 diff: 0 != 1
+E             Use -v to get more diff
+
+reports/tests/test_evidence_input_drift.py:632: AssertionError
+_ test_git_acquisition_is_bounded_and_rejects_partial_responses[point-truncated] _
+
+tmp_path = PosixPath('/tmp/pytest-of-luca/pytest-749/test_git_acquisition_is_bounde17')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79ec17d90d70>
+capsys = <_pytest.capture.CaptureFixture object at 0x79ec17d912b0>
+kind = 'point', fault = 'truncated'
+
+    @pytest.mark.parametrize(
+        ("kind", "fault"),
+        [
+            (kind, fault)
+            for kind in ("tree", "point", "blob")
+            for fault in ("none", "oserror", "nonzero", "timeout", "unbounded")
+        ]
+        + [(kind, fault) for kind in ("tree", "point") for fault in ("truncated", "empty-entry")],
+    )
+    def test_git_acquisition_is_bounded_and_rejects_partial_responses(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+        kind: str, fault: str,
+    ) -> None:
+        from scripts import validate_current_evidence_head as structural
+    
+        head = "reports/evidence/G9/1-record.json"
+        recon = f"{structural.RECON_DIR}/{_TASK}.json"
+        _write_graph(
+            tmp_path, _GRAPHS["alias"], permutation=0, reversed_dates=False,
+            head_digest=_sha256(_CONTENT), alias="valid",
+        )
+        for args in (
+            ("init", "--quiet"),
+            ("add", "."),
+            ("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false",
+             "commit", "--quiet", "-m", "Evidence fixture"),
+        ):
+            subprocess.run(["git", *args], cwd=tmp_path, check=True, capture_output=True, timeout=15)
+        commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=tmp_path, text=True, timeout=15).strip()
+        run = subprocess.run
+        observed: list[object] = []
+    
+        def inject(command, **kwargs):  # type: ignore[no-untyped-def]
+            if kind == "tree":
+                target = command[1] == "ls-tree" and "-r" in command
+            elif kind == "point":
+                target = command[1] == "ls-tree" and command[-1] == recon
+            else:
+                target = command[1] == "cat-file" and command[-1] == f"{commit}:{head}"
+            if not target:
+                return run(command, **kwargs)
+            observed.append(kwargs.get("timeout"))
+            if fault == "oserror":
+                raise OSError("fixture Git unavailable")
+            if fault == "timeout":
+                raise subprocess.TimeoutExpired(command, timeout=1)
+            if fault == "nonzero":
+                return subprocess.CompletedProcess(command, 128, b"", b"fixture Git failed")
+            result = run(command, **kwargs)
+            if fault == "truncated":
+                assert result.stdout.endswith(b"\0")
+                result.stdout = result.stdout[:-1]
+            if fault == "empty-entry":
+                result.stdout = b"\0" + result.stdout
+            return result
+    
+        monkeypatch.setattr(structural.subprocess, "run", inject)
+        code = structural.main(["--root", str(tmp_path), "--execution-commit", commit, "--record", head])
+        output = capsys.readouterr()
+        payload = json.loads(output.out)
+        assert output.err == ""
+        assert observed, "the injection did not reach the selected adapter"
+        if fault == "unbounded":
+            assert all(isinstance(value, (int, float)) and 0 < value <= 120 for value in observed)
+        if fault in {"none", "unbounded"}:
+            assert (code, payload["status"], payload["validated_heads"]) == (0, "PASS", {_TASK: "b"})
+        else:
+>           assert (code, payload["status"], payload["validated_heads"]) == (1, "FAIL", {})
+E           AssertionError: assert (0, 'PASS', {...V-9999': 'b'}) == (1, 'FAIL', {})
+E             
+E             At index 0 diff: 0 != 1
+E             Use -v to get more diff
+
+reports/tests/test_evidence_input_drift.py:632: AssertionError
+_ test_git_acquisition_is_bounded_and_rejects_partial_responses[point-empty-entry] _
+
+tmp_path = PosixPath('/tmp/pytest-of-luca/pytest-749/test_git_acquisition_is_bounde18')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x79ec17d958b0>
+capsys = <_pytest.capture.CaptureFixture object at 0x79ec17d95730>
+kind = 'point', fault = 'empty-entry'
+
+    @pytest.mark.parametrize(
+        ("kind", "fault"),
+        [
+            (kind, fault)
+            for kind in ("tree", "point", "blob")
+            for fault in ("none", "oserror", "nonzero", "timeout", "unbounded")
+        ]
+        + [(kind, fault) for kind in ("tree", "point") for fault in ("truncated", "empty-entry")],
+    )
+    def test_git_acquisition_is_bounded_and_rejects_partial_responses(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+        kind: str, fault: str,
+    ) -> None:
+        from scripts import validate_current_evidence_head as structural
+    
+        head = "reports/evidence/G9/1-record.json"
+        recon = f"{structural.RECON_DIR}/{_TASK}.json"
+        _write_graph(
+            tmp_path, _GRAPHS["alias"], permutation=0, reversed_dates=False,
+            head_digest=_sha256(_CONTENT), alias="valid",
+        )
+        for args in (
+            ("init", "--quiet"),
+            ("add", "."),
+            ("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false",
+             "commit", "--quiet", "-m", "Evidence fixture"),
+        ):
+            subprocess.run(["git", *args], cwd=tmp_path, check=True, capture_output=True, timeout=15)
+        commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=tmp_path, text=True, timeout=15).strip()
+        run = subprocess.run
+        observed: list[object] = []
+    
+        def inject(command, **kwargs):  # type: ignore[no-untyped-def]
+            if kind == "tree":
+                target = command[1] == "ls-tree" and "-r" in command
+            elif kind == "point":
+                target = command[1] == "ls-tree" and command[-1] == recon
+            else:
+                target = command[1] == "cat-file" and command[-1] == f"{commit}:{head}"
+            if not target:
+                return run(command, **kwargs)
+            observed.append(kwargs.get("timeout"))
+            if fault == "oserror":
+                raise OSError("fixture Git unavailable")
+            if fault == "timeout":
+                raise subprocess.TimeoutExpired(command, timeout=1)
+            if fault == "nonzero":
+                return subprocess.CompletedProcess(command, 128, b"", b"fixture Git failed")
+            result = run(command, **kwargs)
+            if fault == "truncated":
+                assert result.stdout.endswith(b"\0")
+                result.stdout = result.stdout[:-1]
+            if fault == "empty-entry":
+                result.stdout = b"\0" + result.stdout
+            return result
+    
+        monkeypatch.setattr(structural.subprocess, "run", inject)
+        code = structural.main(["--root", str(tmp_path), "--execution-commit", commit, "--record", head])
+        output = capsys.readouterr()
+        payload = json.loads(output.out)
+        assert output.err == ""
+        assert observed, "the injection did not reach the selected adapter"
+        if fault == "unbounded":
+            assert all(isinstance(value, (int, float)) and 0 < value <= 120 for value in observed)
+        if fault in {"none", "unbounded"}:
+            assert (code, payload["status"], payload["validated_heads"]) == (0, "PASS", {_TASK: "b"})
+        else:
+>           assert (code, payload["status"], payload["validated_heads"]) == (1, "FAIL", {})
+E           AssertionError: assert (0, 'PASS', {...V-9999': 'b'}) == (1, 'FAIL', {})
+E             
+E             At index 0 diff: 0 != 1
+E             Use -v to get more diff
+
+reports/tests/test_evidence_input_drift.py:632: AssertionError
+=========================== short test summary info ============================
+FAILED reports/tests/test_evidence_input_drift.py::test_git_acquisition_is_bounded_and_rejects_partial_responses[tree-timeout]
+FAILED reports/tests/test_evidence_input_drift.py::test_git_acquisition_is_bounded_and_rejects_partial_responses[tree-unbounded]
+FAILED reports/tests/test_evidence_input_drift.py::test_git_acquisition_is_bounded_and_rejects_partial_responses[point-timeout]
+FAILED reports/tests/test_evidence_input_drift.py::test_git_acquisition_is_bounded_and_rejects_partial_responses[point-unbounded]
+FAILED reports/tests/test_evidence_input_drift.py::test_git_acquisition_is_bounded_and_rejects_partial_responses[blob-timeout]
+FAILED reports/tests/test_evidence_input_drift.py::test_git_acquisition_is_bounded_and_rejects_partial_responses[blob-unbounded]
+FAILED reports/tests/test_evidence_input_drift.py::test_git_acquisition_is_bounded_and_rejects_partial_responses[tree-truncated]
+FAILED reports/tests/test_evidence_input_drift.py::test_git_acquisition_is_bounded_and_rejects_partial_responses[tree-empty-entry]
+FAILED reports/tests/test_evidence_input_drift.py::test_git_acquisition_is_bounded_and_rejects_partial_responses[point-truncated]
+FAILED reports/tests/test_evidence_input_drift.py::test_git_acquisition_is_bounded_and_rejects_partial_responses[point-empty-entry]
+10 failed, 19 passed, 63 deselected in 0.59s

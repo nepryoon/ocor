@@ -1,0 +1,216 @@
+==============================================================================
+OCOR ADD — harness di verifica tool-backed
+oggetto: reports/OCOR_Architectural_Design_Document_v1.2_Candidate.md
+sha256:  4f84249b86150a0aa0ef5bf7fcc1a5c99388651e8aae132720dd784883b0426f
+==============================================================================
+[SKIP] Integrità sorgenti
+       SHA256SUMS assente
+[PASS] JSON Schema — parsing e meta-validazione
+       5 schemi Draft 2020-12 validi: urn:ocor:schema:action-type-contract:1.1, urn:ocor:schema:canonical-ingestion-envelope:1.2, urn:ocor:schema:event-subscription-contract:1.1, urn:ocor:schema:mcp-tool-contract:1.2, urn:ocor:schema:signed-canonical-ir:1.0
+[PASS] OpenAPI — risoluzione $ref
+       OpenAPI 3.1.0 v1.2.0; 6 path, 25 schemi, 26 $ref; tutti i $ref risolti; schemi mai referenziati: nessuno
+[PASS] OpenAPI — validazione semantica con validator ufficiale
+       openapi-spec-validator==0.9.0; wheel SHA-256 222fecffc7714f6d0a6ad62c0e4b66cc2b7dbfafb7b93acfc6c308abbdb51af8; documento OpenAPI 3.1.0 valido
+[PASS] Protobuf — compilazione
+       protoc compila senza errori
+[PASS] Turtle/RDF — parsing
+       17 triple
+[PASS] Rami condizionali insoddisfacibili (classe RV-01)
+       nessun campo richiesto da un condizionale risulta non dichiarato
+[INFO] Rami condizionali da coprire con casi POSITIVI
+       il §7.1 del prompt richiede almeno un caso positivo per ramo — signed-canonical-ir=0; canonical-ingestion-envelope=4; mcp-tool-contract=11; action-type-contract=11; event-subscription-contract=2
+[PASS] FSM — bijezione diagramma/tabella
+       29 stati in corrispondenza
+[PASS] FSM — famiglia ACT-T
+       ACT-T01–T31 contigui, più le varianti a/b/c
+[INFO] FSM — stati terminali
+       stati senza archi uscenti non attesi: nessuno; stati di indeterminatezza privi di uscita: nessuno
+[PASS] Tracciabilità — allocazione in §7
+       DEC 183/196; BR 18/18; FR 174/174; NFR 93/93; ARC 23/23; CAP 25/26; ELM 103/103; RSK 60/60
+[PASS] Universo normativo
+       693 = 693 atteso
+[PASS] Rimandi di sezione
+       43 rimandi distinti, 62 sezioni; non risolti: nessuno
+[PASS] Evidence fence
+       'E1=0' ricorre 16 volte; claim probatori non supportati: nessuno
+[PASS] Nessun DEC-197 assegnato
+       2 occorrenze, tutte in forma negativa o come nome di file
+==============================================================================
+PASS 13  FAIL 0  NOT_EXECUTED 1
+
+Controlli NON eseguiti — NON dichiararli superati nel referto:
+  - Integrità sorgenti: SHA256SUMS assente
+==============================================================================
+referto JSON: reports/verify_report.json
+PASS urn:ocor:schema:signed-canonical-ir:1.0 — baseline positivo [ACCEPT]
+PASS urn:ocor:schema:signed-canonical-ir:1.0 — digest malformato [REJECT]
+PASS urn:ocor:schema:canonical-ingestion-envelope:1.2 — positivo ingest_mode=BATCH [ACCEPT]
+PASS urn:ocor:schema:canonical-ingestion-envelope:1.2 — positivo ingest_mode=STREAM [ACCEPT]
+PASS urn:ocor:schema:canonical-ingestion-envelope:1.2 — positivo ingest_mode=CDC [ACCEPT]
+PASS urn:ocor:schema:canonical-ingestion-envelope:1.2 — negativo ramo BATCH: transport STREAM [REJECT]
+PASS urn:ocor:schema:canonical-ingestion-envelope:1.2 — negativo ramo STREAM: transport BATCH [REJECT]
+PASS urn:ocor:schema:canonical-ingestion-envelope:1.2 — negativo ramo ingest CDC: semantic_class non CDC_CHANGE [REJECT]
+PASS urn:ocor:schema:canonical-ingestion-envelope:1.2 — negativo ramo ingest CDC: transport non CDC [REJECT]
+PASS urn:ocor:schema:canonical-ingestion-envelope:1.2 — negativo ramo semantic CDC_CHANGE: ingest non CDC [REJECT]
+PASS urn:ocor:schema:canonical-ingestion-envelope:1.2 — positivo oneOf effective_time.to='2026-08-30T10:00:00Z' [ACCEPT]
+PASS urn:ocor:schema:canonical-ingestion-envelope:1.2 — positivo oneOf effective_time.to=None [ACCEPT]
+PASS urn:ocor:schema:canonical-ingestion-envelope:1.2 — negativo oneOf effective_time.to [REJECT]
+PASS urn:ocor:schema:canonical-ingestion-envelope:1.2 — positivo oneOf causation_id='11111111-1111-4111-8111-111111111111' [ACCEPT]
+PASS urn:ocor:schema:canonical-ingestion-envelope:1.2 — positivo oneOf causation_id=None [ACCEPT]
+PASS urn:ocor:schema:canonical-ingestion-envelope:1.2 — negativo oneOf causation_id [REJECT]
+PASS urn:ocor:schema:canonical-ingestion-envelope:1.2 — positivo oneOf before_digest='sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' [ACCEPT]
+PASS urn:ocor:schema:canonical-ingestion-envelope:1.2 — positivo oneOf before_digest=None [ACCEPT]
+PASS urn:ocor:schema:canonical-ingestion-envelope:1.2 — negativo oneOf before_digest [REJECT]
+PASS urn:ocor:schema:canonical-ingestion-envelope:1.2 — positivo oneOf after_digest='sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' [ACCEPT]
+PASS urn:ocor:schema:canonical-ingestion-envelope:1.2 — positivo oneOf after_digest=None [ACCEPT]
+PASS urn:ocor:schema:canonical-ingestion-envelope:1.2 — negativo oneOf after_digest [REJECT]
+PASS urn:ocor:schema:mcp-tool-contract:1.2 — positivo ramo retry_safe=false [ACCEPT]
+PASS urn:ocor:schema:mcp-tool-contract:1.2 — negativo ramo retry_safe=false [REJECT]
+PASS urn:ocor:schema:mcp-tool-contract:1.2 — positivo ramo HIGH/CRITICAL [ACCEPT]
+PASS urn:ocor:schema:mcp-tool-contract:1.2 — negativo ramo HIGH/CRITICAL quorum [REJECT]
+PASS urn:ocor:schema:mcp-tool-contract:1.2 — positivo ramo EXECUTE_APPROVED_ACTION (vincoli 1) [ACCEPT]
+PASS urn:ocor:schema:mcp-tool-contract:1.2 — positivo ramo EXECUTE_APPROVED_ACTION (vincoli 2) [ACCEPT]
+PASS urn:ocor:schema:mcp-tool-contract:1.2 — negativo EXECUTE: tier mancante [REJECT]
+PASS urn:ocor:schema:mcp-tool-contract:1.2 — negativo EXECUTE: approval NONE [REJECT]
+PASS urn:ocor:schema:mcp-tool-contract:1.2 — negativo EXECUTE: key_required false [REJECT]
+PASS urn:ocor:schema:mcp-tool-contract:1.2 — negativo EXECUTE: EXECUTION_UNKNOWN mancante [REJECT]
+PASS urn:ocor:schema:mcp-tool-contract:1.2 — positivo ramo DUAL_CONTROL [ACCEPT]
+PASS urn:ocor:schema:mcp-tool-contract:1.2 — negativo ramo DUAL_CONTROL [REJECT]
+PASS urn:ocor:schema:mcp-tool-contract:1.2 — positivo ramo compensation HUMAN_AUTHORIZED [ACCEPT]
+PASS urn:ocor:schema:mcp-tool-contract:1.2 — negativo ramo compensation HUMAN_AUTHORIZED [REJECT]
+PASS urn:ocor:schema:mcp-tool-contract:1.2 — positivo ramo HUMAN_GATE [ACCEPT]
+PASS urn:ocor:schema:mcp-tool-contract:1.2 — negativo ramo HUMAN_GATE [REJECT]
+PASS urn:ocor:schema:mcp-tool-contract:1.2 — positivo ramo PROPOSE_ACTION [ACCEPT]
+PASS urn:ocor:schema:mcp-tool-contract:1.2 — negativo ramo PROPOSE_ACTION [REJECT]
+PASS urn:ocor:schema:mcp-tool-contract:1.2 — positivo ramo SIMULATE [ACCEPT]
+PASS urn:ocor:schema:mcp-tool-contract:1.2 — negativo ramo SIMULATE [REJECT]
+PASS urn:ocor:schema:mcp-tool-contract:1.2 — positivo ramo ANALYZE [ACCEPT]
+PASS urn:ocor:schema:mcp-tool-contract:1.2 — negativo ramo ANALYZE [REJECT]
+PASS urn:ocor:schema:mcp-tool-contract:1.2 — positivo ramo READ_ONLY [ACCEPT]
+PASS urn:ocor:schema:mcp-tool-contract:1.2 — negativo ramo READ_ONLY con execute [REJECT]
+PASS urn:ocor:schema:action-type-contract:1.1 — positivo ramo target CANONICAL_COMMIT [ACCEPT]
+PASS urn:ocor:schema:action-type-contract:1.1 — positivo ramo produced CanonicalAssertion [ACCEPT]
+PASS urn:ocor:schema:action-type-contract:1.1 — negativo canonical: binding assente [REJECT]
+PASS urn:ocor:schema:action-type-contract:1.1 — negativo canonical: effect errato [REJECT]
+PASS urn:ocor:schema:action-type-contract:1.1 — negativo canonical: accepted_from_claim false [REJECT]
+PASS urn:ocor:schema:action-type-contract:1.1 — negativo: CANONICAL_COMMIT R1 senza Human Gate [REJECT]
+PASS urn:ocor:schema:action-type-contract:1.1 — positivo ramo target EXTERNAL_ADAPTER [ACCEPT]
+PASS urn:ocor:schema:action-type-contract:1.1 — negativo external con canonical binding [REJECT]
+PASS urn:ocor:schema:action-type-contract:1.1 — positivo ramo R3_HIGH_IMPACT [ACCEPT]
+PASS urn:ocor:schema:action-type-contract:1.1 — negativo ramo R3_HIGH_IMPACT [REJECT]
+PASS urn:ocor:schema:action-type-contract:1.1 — positivo ramo R2_CONTROLLED [ACCEPT]
+PASS urn:ocor:schema:action-type-contract:1.1 — negativo ramo R2_CONTROLLED [REJECT]
+PASS urn:ocor:schema:action-type-contract:1.1 — positivo ramo compensation HUMAN_AUTHORIZED [ACCEPT]
+PASS urn:ocor:schema:action-type-contract:1.1 — negativo ramo compensation HUMAN_AUTHORIZED [REJECT]
+PASS urn:ocor:schema:action-type-contract:1.1 — positivo ramo IRREVERSIBLE [ACCEPT]
+PASS urn:ocor:schema:action-type-contract:1.1 — negativo ramo IRREVERSIBLE risk R2 [REJECT]
+PASS urn:ocor:schema:action-type-contract:1.1 — positivo ramo retry_safe=false annidato [ACCEPT]
+PASS urn:ocor:schema:action-type-contract:1.1 — positivo ramo retry_safe=false root [ACCEPT]
+PASS urn:ocor:schema:action-type-contract:1.1 — negativo retry_safe=false max_attempts [REJECT]
+PASS urn:ocor:schema:action-type-contract:1.1 — negativo retry_safe=false error code [REJECT]
+PASS urn:ocor:schema:event-subscription-contract:1.1 — baseline positivo [ACCEPT]
+PASS urn:ocor:schema:event-subscription-contract:1.1 — negativo replay consentito senza window [REJECT]
+PASS urn:ocor:schema:event-subscription-contract:1.1 — positivo replay vietato senza window [ACCEPT]
+PASS urn:ocor:schema:event-subscription-contract:1.1 — negativo replay vietato con window [REJECT]
+PASS urn:ocor:schema:event-subscription-contract:1.1 — negativo exactly once vietato [REJECT]
+PASS urn:ocor:schema:event-subscription-contract:1.1 — negativo cursor non opaco [REJECT]
+PASS urn:ocor:schema:event-subscription-contract:1.1 — negativo predicate arbitrario [REJECT]
+PASS urn:ocor:schema:event-subscription-contract:1.1 — negativo marking non propagato [REJECT]
+PASS OpenAPI 1.2.0 — positivo request GetObjectRequest [ACCEPT]
+PASS OpenAPI 1.2.0 — negativo required request GetObjectRequest [REJECT]
+PASS OpenAPI 1.2.0 — positivo request ObjectSetRequest [ACCEPT]
+PASS OpenAPI 1.2.0 — negativo required request ObjectSetRequest [REJECT]
+PASS OpenAPI 1.2.0 — positivo request SearchRequest [ACCEPT]
+PASS OpenAPI 1.2.0 — negativo required request SearchRequest [REJECT]
+PASS OpenAPI 1.2.0 — positivo request TraverseRequest [ACCEPT]
+PASS OpenAPI 1.2.0 — negativo required request TraverseRequest [REJECT]
+PASS OpenAPI 1.2.0 — positivo request ExplainRequest [ACCEPT]
+PASS OpenAPI 1.2.0 — negativo required request ExplainRequest [REJECT]
+PASS OpenAPI 1.2.0 — positivo request ProvenanceRequest [ACCEPT]
+PASS OpenAPI 1.2.0 — negativo required request ProvenanceRequest [REJECT]
+PASS OpenAPI 1.2.0 — positivo ObjectSnapshot completo [ACCEPT]
+PASS OpenAPI 1.2.0 — negativo ObjectSnapshot senza link_refs [REJECT]
+PASS OpenAPI 1.2.0 — negativo ObjectSnapshot senza uncertainty [REJECT]
+PASS OpenAPI 1.2.0 — negativo ObjectSnapshot senza explanation_ref [REJECT]
+PASS OpenAPI 1.2.0 — positivo ramo Consistency AT_LEAST_COMMIT [ACCEPT]
+PASS OpenAPI 1.2.0 — positivo ramo Consistency EXACT_AT_COMMIT [ACCEPT]
+PASS OpenAPI 1.2.0 — negativo ramo Consistency senza required_commit [REJECT]
+PASS OpenAPI 1.2.0 — positivo Consistency BEST_AVAILABLE senza commit [ACCEPT]
+PASS OpenAPI 1.2.0 — positivo ramo Problem version-sensitive [ACCEPT]
+PASS OpenAPI 1.2.0 — negativo ramo Problem version-sensitive [REJECT]
+PASS OpenAPI 1.2.0 — positivo ramo Problem CAPABILITY_DEFERRED [ACCEPT]
+PASS OpenAPI 1.2.0 — negativo ramo Problem CAPABILITY_DEFERRED [REJECT]
+PASS OpenAPI 1.2.0 — positivo oneOf TemporalInterval.to='2026-08-30T10:00:00Z' [ACCEPT]
+PASS OpenAPI 1.2.0 — positivo oneOf TemporalInterval.to=None [ACCEPT]
+PASS OpenAPI 1.2.0 — negativo oneOf TemporalInterval.to [REJECT]
+PASS OpenAPI 1.2.0 — positivo oneOf EpistemicStatus.accepting_decision_ref='urn:ocor:test:decision' [ACCEPT]
+PASS OpenAPI 1.2.0 — positivo oneOf EpistemicStatus.accepting_decision_ref=None [ACCEPT]
+PASS OpenAPI 1.2.0 — negativo oneOf EpistemicStatus.accepting_decision_ref [REJECT]
+PASS suite — conteggio if/then estratti [{'urn:ocor:schema:signed-canonical-ir:1.0': 0, 'urn:ocor:schema:canonical-ingestion-envelope:1.2': 4, 'urn:ocor:schema:mcp-tool-contract:1.2': 11, 'urn:ocor:schema:action-type-contract:1.1': 11, 'urn:ocor:schema:event-subscription-contract:1.1': 2, 'OpenAPI 1.2.0': 3}]
+TOTAL 105 PASS 105 FAIL 0
+RESULTS reports/tests/v12_conformance_results.json
+PASS — Principal coerente col transport binding [ACCEPT]
+PASS — Principal body divergente [REJECT]
+PASS — Principal senza binding verificato [REJECT]
+PASS — dispatch con snapshot immutato [EMIT]
+PASS — dispatch con state revision drift [INVALIDATED]
+PASS — retry con policy drift [INVALIDATED]
+PASS — compensation con stop epoch drift [INVALIDATED]
+PASS — dispatch con lease scaduta [INVALIDATED]
+PASS — dispatch senza audit append [INVALIDATED]
+PASS — canonical commit completo [ACCEPT]
+PASS — canonical commit senza decision_ref [REJECT]
+PASS — canonical commit senza authority_ref [REJECT]
+PASS — canonical commit senza evidence_set_ref [REJECT]
+PASS — canonical commit approval NONE [REJECT]
+PASS — R2_CONTROLLED con ruoli vuoti [REJECT]
+PASS — R2_CONTROLLED con quorum zero [REJECT]
+PASS — restriction join monotono [ACCEPT:{A,B}]
+PASS — permission join per intersezione [ACCEPT:{P2}]
+PASS — PERMISSION con operatore restriction [DENY]
+PASS — unknown marking label fail-closed [DENY]
+PASS — FSM diagramma↔tabella sulle tuple [MATCH]
+PASS — FSM nessuna transizione senza source/destination [PASS]
+PASS — FSM transition ID univoci [PASS]
+PASS — FSM famiglia ACT-T contigua 01–31 [PASS]
+PASS — FSM stati raggiungibili [PASS]
+PASS — range ID esistente [ACCEPT]
+PASS — range o ID inesistente [REJECT]
+PASS — claim Verified con E1=0/E2=0 [REJECT]
+PASS — stato Confirmed con E1=0/E2=0 [ACCEPT]
+TOTAL 29 PASS 29 FAIL 0
+RESULTS reports/tests/v12_semantic_results.json
+PASS — digest baseline v1.1
+PASS — integrità inputs/normative/SHA256SUMS
+PASS — integrità inputs/supporting/prior/SHA256SUMS.prior
+PASS — nessuna modifica a sorgenti protette
+PASS — ogni hunk mappato all'Amendment Log
+PASS — rimandi di sezione risolti
+PASS — nessun dialect/backend nei contratti pubblici
+PASS — identificativi definiti univoci
+PASS — evidence fence
+PASS — zero promozioni Verified
+PASS — stato candidato
+PASS — scope fence
+TOTAL 12 PASS 12 FAIL 0 HUNKS 60
+RESULTS reports/tests/v12_release_gate_results.json
+PASS — V12-AM-02 finding mapping
+PASS — V12-AM-03 finding mapping
+PASS — V12-AM-04 finding mapping
+PASS — V12-AM-05 finding mapping
+PASS — V12-AM-06 finding mapping
+PASS — V12-AM-07 finding mapping
+PASS — V12-AM-08 finding mapping
+PASS — V12-AM-09 finding mapping
+PASS — V12-AM-10 finding mapping
+PASS — V12-AM-11 finding mapping
+PASS — V12-AM-13 finding mapping
+PASS — V12-AM-14 finding mapping
+PASS — change-set count
+PASS — DRAFT-C decision path
+PASS — DRAFT-C DAG
+PASS — BA-01 deterministic disposition
+PASS — ledger dependency closure
+PASS — authority fence preserved
+TOTAL 18 PASS 18 FAIL 0
+RESULTS reports/tests/v12_approval_readiness_results.json

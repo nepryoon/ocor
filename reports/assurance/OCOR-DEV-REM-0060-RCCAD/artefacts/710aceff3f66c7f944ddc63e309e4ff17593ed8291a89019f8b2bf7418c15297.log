@@ -1,0 +1,28 @@
+.FFF.                                                                    [100%]
+=================================== FAILURES ===================================
+_ test_legacy_method_guard_distinguishes_setup_from_legacy_outcomes[registry.resolve(record)-expected1] _
+ocor-runtime/tests/tasks/test_ocor_dev_rem_0060.py:307: in test_legacy_method_guard_distinguishes_setup_from_legacy_outcomes
+    assert _legacy_method_calls(tree, admitted) == expected
+E   AssertionError: assert [] == ['line 3: registry.resolve']
+E     
+E     Right contains one more item: 'line 3: registry.resolve'
+E     Use -v to get more diff
+_ test_legacy_method_guard_distinguishes_setup_from_legacy_outcomes[IdentityRegistry().resolve(record)-expected2] _
+ocor-runtime/tests/tasks/test_ocor_dev_rem_0060.py:307: in test_legacy_method_guard_distinguishes_setup_from_legacy_outcomes
+    assert _legacy_method_calls(tree, admitted) == expected
+E   AssertionError: assert [] == ['line 3: Ide...ry().resolve']
+E     
+E     Right contains one more item: 'line 3: IdentityRegistry().resolve'
+E     Use -v to get more diff
+_ test_legacy_method_guard_distinguishes_setup_from_legacy_outcomes[IdentityRegistry.resolve(registry, record)-expected3] _
+ocor-runtime/tests/tasks/test_ocor_dev_rem_0060.py:307: in test_legacy_method_guard_distinguishes_setup_from_legacy_outcomes
+    assert _legacy_method_calls(tree, admitted) == expected
+E   AssertionError: assert [] == ['line 3: Ide...stry.resolve']
+E     
+E     Right contains one more item: 'line 3: IdentityRegistry.resolve'
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED ocor-runtime/tests/tasks/test_ocor_dev_rem_0060.py::test_legacy_method_guard_distinguishes_setup_from_legacy_outcomes[registry.resolve(record)-expected1]
+FAILED ocor-runtime/tests/tasks/test_ocor_dev_rem_0060.py::test_legacy_method_guard_distinguishes_setup_from_legacy_outcomes[IdentityRegistry().resolve(record)-expected2]
+FAILED ocor-runtime/tests/tasks/test_ocor_dev_rem_0060.py::test_legacy_method_guard_distinguishes_setup_from_legacy_outcomes[IdentityRegistry.resolve(registry, record)-expected3]
+3 failed, 2 passed in 0.17s

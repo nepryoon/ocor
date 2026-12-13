@@ -24,7 +24,9 @@ import hashlib
 import json
 import subprocess
 import sys
+from collections import Counter
 from collections.abc import Callable
+from itertools import permutations
 from pathlib import Path
 from typing import Any
 
@@ -764,3 +766,221 @@ def test_repository_walk_reaches_the_latest_non_regression_record(
     assert kinds[:-1] == ["regression"] * (len(kinds) - 1) and kinds[-1] != "regression"
     expected = "True" if task == "OCOR-DEV-0004" else "executed command/result cardinality mismatch"
     assert outcome == expected
+
+
+@pytest.fixture
+def repository_chain(chain2: Gate, monkeypatch: pytest.MonkeyPatch) -> Gate:
+    import evidence_manifest
+
+    root = chain2.dir.parents[2]
+    monkeypatch.setattr(evidence_manifest, "_REPOSITORY_ROOT", root, raising=False)
+    state = root / "reports/development/EXECUTION_STATE.json"
+    state.parent.mkdir()
+    write_json(state, {"completed_evidence_tasks": [TASK]})
+    return chain2
+
+
+@pytest.mark.parametrize("record_order", tuple(permutations(range(3))))
+@pytest.mark.parametrize("raw_order", tuple(permutations(range(3))))
+def test_repository_walk_is_independent_of_manifest_order(
+    repository_chain: Gate,
+    monkeypatch: pytest.MonkeyPatch,
+    record_order: tuple[int, ...],
+    raw_order: tuple[int, ...],
+) -> None:
+    import evidence_manifest
+
+    gate = repository_chain
+    artifacts = gate.manifest["artifacts"]
+    written_paths = (REGRESSION_R1, REGRESSION, QUALIFYING)
+    by_path = {entry["path"]: entry for entry in artifacts}
+    gate.manifest["artifacts"] = [by_path[written_paths[index]] for index in record_order] + [
+        by_path[raw_name(written_paths[index])] for index in raw_order
+    ]
+    gate.save()
+    visited = []
+    original = evidence_manifest._superseded
+
+    def recording(*args: Any, **kwargs: Any) -> tuple[Path, Path, str, dict[str, Any]]:
+        previous = original(*args, **kwargs)
+        visited.append(previous[0].name)
+        return previous
+
+    monkeypatch.setattr(evidence_manifest, "_superseded", recording)
+    assert gate.validate() is True
+    assert visited == [REGRESSION, QUALIFYING]
+
+
+@pytest.mark.parametrize(
+    ("fault", "diagnostic"),
+    [
+        ("no-head", "no current evidence head"),
+        ("competing-heads", "MULTIPLE_HEADS|TWO_SUCCESSORS"),
+        ("wrong-task", "current head manifest record entry mismatch"),
+        ("other-manifest", "current head belongs to another manifest"),
+        ("raw-entry-missing", "current head manifest raw entry mismatch"),
+        ("raw-wrong-task", "current head manifest raw entry mismatch"),
+        ("raw-duplicate", "current head manifest raw entry mismatch"),
+        ("raw-file-missing", "MANIFEST_MISSING|current head raw evidence file is missing"),
+        ("raw-file-tampered", "current head raw evidence digest mismatch"),
+        ("raw-record-digest", "record raw-output digest mismatch"),
+        ("record-digest", "current head evidence digest mismatch"),
+        ("predecessor-tampered", "superseded record digest mismatch"),
+    ],
+)
+def test_repository_walk_rejects_invalid_selection_or_pair(
+    repository_chain: Gate, fault: str, diagnostic: str
+) -> None:
+    gate = repository_chain
+    artifacts = gate.manifest["artifacts"]
+    # The qualifying pair first would satisfy the obsolete first-entry selection.
+    artifacts[:] = artifacts[-2:] + artifacts[:-2]
+    head_entry = next(item for item in artifacts if item["path"] == REGRESSION_R1)
+    raw_entry = next(item for item in artifacts if item["path"] == raw_name(REGRESSION_R1))
+    if fault == "no-head":
+        write_json(gate.dir.parents[1] / "development/EXECUTION_STATE.json", {"completed_evidence_tasks": []})
+    elif fault == "competing-heads":
+        add_regression(gate, "OCOR-DEV-0004.fork.json", "OCOR-DEV-0004-fork", REGRESSION, REGRESSION_ID)
+        gate.manifest["artifacts"].append(gate.manifest["artifacts"].pop(0))
+        gate.manifest["artifacts"].append(gate.manifest["artifacts"].pop(0))
+    elif fault == "wrong-task":
+        head_entry["task_id"] = "OCOR-DEV-0005"
+    elif fault == "other-manifest":
+        sibling = gate.dir.parent / "G1"
+        sibling.mkdir()
+        for entry in (head_entry, raw_entry):
+            (gate.dir / entry["path"]).rename(sibling / entry["path"])
+            artifacts.remove(entry)
+        write_json(sibling / "MANIFEST.json", {"artifacts": [head_entry, raw_entry]})
+    elif fault == "raw-entry-missing":
+        artifacts.remove(raw_entry)
+    elif fault == "raw-wrong-task":
+        raw_entry["task_id"] = "OCOR-DEV-0005-RAW"
+    elif fault == "raw-duplicate":
+        artifacts.append(dict(raw_entry))
+    elif fault == "raw-file-missing":
+        (gate.dir / raw_name(REGRESSION_R1)).unlink()
+    elif fault == "raw-file-tampered":
+        gate.write_raw(REGRESSION_R1, "modified raw\n")
+    elif fault == "raw-record-digest":
+        gate.edit(REGRESSION_R1, lambda record: record.__setitem__("raw_output_sha256", "0" * 64))
+    elif fault == "record-digest":
+        head_entry["sha256"] = "0" * 64
+    elif fault == "predecessor-tampered":
+        gate.edit(REGRESSION, lambda record: record.__setitem__("created_at", "2026-12-11T00:00:00Z"))
+    gate.save()
+    refused(gate, diagnostic)
+
+
+def test_repository_manifest_path_cannot_fall_back_to_local_selection(repository_chain: Gate) -> None:
+    path = repository_chain.manifest_path.with_name("OTHER.json")
+    repository_chain.manifest_path.rename(path)
+    with pytest.raises(ManifestError, match="invalid repository manifest path"):
+        validate_manifest(path, task_id=TASK, non_skipped=True)
+
+
+def test_repository_manifest_symlink_cannot_use_the_local_contract(
+    repository_chain: Gate, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import evidence_manifest
+
+    gate = repository_chain
+    actual_root = gate.dir.parents[2]
+    local_dir = actual_root / "local"
+    local_dir.mkdir()
+    alias = local_dir / "MANIFEST.json"
+    alias.symlink_to(gate.manifest_path)
+    for entry in gate.manifest["artifacts"]:
+        name = entry["path"]
+        (local_dir / name).symlink_to(gate.dir / name)
+    monkeypatch.setattr(evidence_manifest, "_REPOSITORY_ROOT", actual_root / "reports")
+    with pytest.raises(ManifestError, match="invalid repository manifest path"):
+        validate_manifest(alias, task_id=TASK, non_skipped=True)
+
+
+def test_selector_materialises_only_the_canonical_record_pair_once(
+    repository_chain: Gate, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from scripts.validate_current_evidence_head import CurrentEvidence, Store, select_current_evidence
+
+    gate = repository_chain
+    root = gate.dir.parents[2]
+    relative = gate.manifest_path.relative_to(root).as_posix()
+    record = (gate.dir / REGRESSION_R1).relative_to(root).as_posix()
+    raw = (gate.dir / raw_name(REGRESSION_R1)).relative_to(root).as_posix()
+    reads: Counter[str] = Counter()
+    read = Store.read
+
+    def counted(store: Store, path: str) -> bytes | None:
+        reads[path] += 1
+        return read(store, path)
+
+    monkeypatch.setattr(Store, "read", counted)
+    selection = select_current_evidence(Store(root, None), task_id=TASK, manifest_path=relative)
+    assert isinstance(selection, CurrentEvidence)
+    assert selection.head.identity == REGRESSION_R1_ID
+    assert selection.head.record.path == record
+    assert selection.head.record.raw == (root / record).read_bytes()
+    assert selection.raw_path == raw
+    assert selection.raw_bytes == (root / raw).read_bytes()
+    assert selection.raw_sha256 == sha256(root / raw)
+    assert selection.manifest_bytes == gate.manifest_path.read_bytes()
+    assert {path: reads[path] for path in (relative, record, raw)} == {relative: 1, record: 1, raw: 1}
+
+
+@pytest.mark.parametrize("name", [REGRESSION_R1, raw_name(REGRESSION_R1)])
+@pytest.mark.parametrize("alias", ["./", "../G0/", "../G0//"])
+def test_repository_selector_rejects_duplicate_members_with_equivalent_paths(
+    repository_chain: Gate, name: str, alias: str
+) -> None:
+    gate = repository_chain
+    entry = next(item for item in gate.manifest["artifacts"] if item["path"] == name)
+    gate.manifest["artifacts"].append(entry | {"path": f"{alias}{name}"})
+    gate.save()
+    refused(gate, "current head manifest (record|raw) entry mismatch")
+
+
+@pytest.mark.parametrize("document", ["state", "manifest", "record"])
+@pytest.mark.parametrize(
+    "member",
+    [
+        pytest.param(b'"extra": "\xff"', id="invalid-utf8"),
+        pytest.param(b'"extra": }', id="invalid-json"),
+        pytest.param(rb'"extra": {"nested": ["\ud800"]}', id="lone-surrogate-value"),
+        pytest.param(rb'"extra": {"\udc00": true}', id="lone-surrogate-key"),
+        pytest.param(b'"extra": [NaN]', id="nan"),
+        pytest.param(b'"extra": [Infinity]', id="positive-infinity"),
+        pytest.param(b'"extra": [-Infinity]', id="negative-infinity"),
+        pytest.param(b'"extra": [1e9999]', id="numeric-overflow"),
+        pytest.param(rb'"extra": {"nested": ["\ud83d\ude00"]}', id="valid-surrogate-pair"),
+    ],
+)
+def test_repository_documents_are_decoded_before_selecting_the_pair(
+    repository_chain: Gate, document: str, member: bytes
+) -> None:
+    gate = repository_chain
+    paths = {
+        "state": gate.dir.parents[1] / "development/EXECUTION_STATE.json",
+        "manifest": gate.manifest_path,
+        "record": gate.dir / REGRESSION_R1,
+    }
+    path = paths[document]
+    path.write_bytes(b"{" + member + b"," + path.read_bytes()[1:])
+    if document == "record":
+        gate.refresh(REGRESSION_R1)
+    if member == rb'"extra": {"nested": ["\ud83d\ude00"]}':
+        assert gate.validate() is True
+    else:
+        refused(gate, "current evidence selection rejected:.*UNREADABLE_JSON")
+
+
+def test_repository_qualifying_head_uses_its_own_listed_pair(repository_chain: Gate) -> None:
+    gate = repository_chain
+    for name in (REGRESSION, REGRESSION_R1):
+        (gate.dir / name).unlink()
+        (gate.dir / raw_name(name)).unlink()
+    gate.manifest["artifacts"] = [
+        entry for entry in gate.manifest["artifacts"] if entry["path"] in (QUALIFYING, raw_name(QUALIFYING))
+    ]
+    gate.save()
+    assert gate.validate() is True

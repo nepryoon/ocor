@@ -1,0 +1,1871 @@
+{
+  "aligned_candidate_checks": {
+    "checked_at": "2026-12-12T07:49:01.415482+00:00",
+    "current_head": {
+      "identity": "OCOR-DEV-0049-requalified-rem0071-786baeec93df",
+      "status": "PASS",
+      "stdout_sha256": "fdc2e563d580cad33cd7ac48b21debbc91d97995446662f17993e5934448e8b5"
+    },
+    "execution_commit_inputs": {
+      "checked_inputs": 137,
+      "status": "PASS",
+      "stdout_sha256": "86696099c83f08e2f0431c7a30a05b93578bd97fbd76241ab1fee19838c599ff"
+    },
+    "execution_head": "786baeec93df6d7b62b5e6246afba403db53ad2c",
+    "input_drift": {
+      "checked_inputs": 980,
+      "checked_tasks": 75,
+      "status": "PASS",
+      "stdout_sha256": "7e3cb72f0929d9a046f65080f61a7c7a79927d8f8cea143841c1a001d7efe0df"
+    },
+    "plan": {
+      "status": "PASS",
+      "stdout_sha256": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba"
+    },
+    "runtime_evidence": {
+      "status": "PASS",
+      "stdout_sha256": "d06a9f22b0b62d127c29af0cc773886401dee8e350445660ad10950b9a4d6b25"
+    },
+    "scope": "Read-only checks on the assembled evidence tree before the evidence commit."
+  },
+  "alignment_checkpoint": {
+    "base_sha": "524a67e184bdbebc397fe6ee7230254bde92e8c7",
+    "evidence_head": {
+      "candidate_stdout_sha256": "20e3e3669330695376d1f9cb8a903ae638ee307c46b64d9c412b2121b1688b1e",
+      "command": "python scripts/validate_current_evidence_head.py --root .",
+      "exit_code": 0,
+      "main_stdout_sha256": "b897ec750145ac583bb7e5d06f962df25949ba6c8776416f4f3ac1dfbe344ef1"
+    },
+    "input_drift": {
+      "checked_inputs": 980,
+      "checked_tasks": 75,
+      "command": "python scripts/validate_evidence_input_drift.py --root .",
+      "drifted_inputs": 0,
+      "drifted_tasks": [],
+      "exit_code": 0,
+      "findings": [],
+      "status": "PASS",
+      "stdout_sha256": "7e3cb72f0929d9a046f65080f61a7c7a79927d8f8cea143841c1a001d7efe0df"
+    },
+    "legacy_ledger_diagnostic": {
+      "base_exit": 1,
+      "candidate_exit": 1,
+      "command": "python ocor-runtime/tools/evidence_manifest.py validate --task OCOR-DEV-0049 --non-skipped --manifest reports/evidence/G4/MANIFEST.json",
+      "result": "The historical qualifying record fails the command/result cardinality check on both trees. The backlog for 0049 uses validate_runtime_evidence.py and the workflow invokes this separate ledger command for 0004.",
+      "stdout_sha256": "c5bbe77ffc9e83aedaf2fdad32b8ac57893be70b669cc6a3c40a5e86b1d39edf"
+    },
+    "merge_commit": "e819fb3234f0ff82039cd2fb429b41b3491b16ea",
+    "pin_inventory": {
+      "base": "524a67e184bdbebc397fe6ee7230254bde92e8c7",
+      "canonical_completed_heads": 75,
+      "head": "e819fb3234f0ff82039cd2fb429b41b3491b16ea",
+      "heads_scanned": 87,
+      "pins": [
+        {
+          "completed": true,
+          "identity": "OCOR-DEV-0049-requalified-rem0032-04b9dcb8cc77",
+          "input": "deploy/helm/ocor-poc/compose.profiles.yaml",
+          "pin": "2c309837b700129f38fd85099276970085a0b3629bf810b89535ff015a99ab43",
+          "record": "reports/evidence/G4/OCOR-DEV-0049.requalified-rem0032.json",
+          "task": "OCOR-DEV-0049"
+        },
+        {
+          "completed": false,
+          "identity": "OCOR-DEV-REM-0018-requalified-rem0063-ci-argv-45c0a6b11a80",
+          "input": "scripts/validate_ocor_development_plan.py",
+          "pin": "1e9ae1aa23c1874f81ade2597e16082de72ac0c03b19b5032d2634f9d8ab3d0d",
+          "record": "reports/evidence/G2/OCOR-DEV-REM-0018.requalified-rem0063-ci-argv.json",
+          "task": "OCOR-DEV-REM-0018"
+        },
+        {
+          "completed": false,
+          "identity": "OCOR-DEV-REM-0022-requalified-fuseki-20261121-dd0467f18816",
+          "input": "scripts/validate_ocor_development_plan.py",
+          "pin": "c284752fc081be0a9e7ee63da42460aa3e54fd79a562c32ab8bc98d329123827",
+          "record": "reports/evidence/G2/OCOR-DEV-REM-0022.requalified-fuseki-20261121.json",
+          "task": "OCOR-DEV-REM-0022"
+        },
+        {
+          "completed": false,
+          "identity": "OCOR-DEV-REM-0023-requalified-rem0063-ci-argv-45c0a6b11a80",
+          "input": "scripts/validate_ocor_development_plan.py",
+          "pin": "1e9ae1aa23c1874f81ade2597e16082de72ac0c03b19b5032d2634f9d8ab3d0d",
+          "record": "reports/evidence/G5/OCOR-DEV-REM-0023.requalified-rem0063-ci-argv.json",
+          "task": "OCOR-DEV-REM-0023"
+        },
+        {
+          "completed": false,
+          "identity": "OCOR-DEV-REM-0036-requalified-rem0059-636975eaacd7",
+          "input": "scripts/validate_ocor_development_plan.py",
+          "pin": "7bcb652ccbed7d5154d3231b386725dbb31bfe199c5a9ac053977e6828ce196b",
+          "record": "reports/evidence/G5/OCOR-DEV-REM-0036.requalified-rem0059.json",
+          "task": "OCOR-DEV-REM-0036"
+        },
+        {
+          "completed": false,
+          "identity": "OCOR-DEV-REM-0037-requalified-rem0063-cycle12d-049a64961b80",
+          "input": "reports/planning/OCOR_PLAN_RUN_STATE.json",
+          "pin": "a9b523fa50b7cce5dc3f9d476a81fe4aa08d0f3cfd3d3b5d7531256641c25c78",
+          "record": "reports/evidence/G2/OCOR-DEV-REM-0037.requalified-rem0063-cycle12d.json",
+          "task": "OCOR-DEV-REM-0037"
+        },
+        {
+          "completed": false,
+          "identity": "OCOR-DEV-REM-0037-requalified-rem0063-cycle12d-049a64961b80",
+          "input": "scripts/validate_ocor_development_plan.py",
+          "pin": "9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806",
+          "record": "reports/evidence/G2/OCOR-DEV-REM-0037.requalified-rem0063-cycle12d.json",
+          "task": "OCOR-DEV-REM-0037"
+        },
+        {
+          "completed": false,
+          "identity": "OCOR-DEV-REM-0038-requalified-rem0063-ci-argv-45c0a6b11a80",
+          "input": "scripts/validate_ocor_development_plan.py",
+          "pin": "1e9ae1aa23c1874f81ade2597e16082de72ac0c03b19b5032d2634f9d8ab3d0d",
+          "record": "reports/evidence/G2/OCOR-DEV-REM-0038.requalified-rem0063-ci-argv.json",
+          "task": "OCOR-DEV-REM-0038"
+        },
+        {
+          "completed": false,
+          "identity": "OCOR-DEV-REM-0047-requalified-rem0063-cycle12d-049a64961b80",
+          "input": "reports/planning/OCOR_PLAN_RUN_STATE.json",
+          "pin": "a9b523fa50b7cce5dc3f9d476a81fe4aa08d0f3cfd3d3b5d7531256641c25c78",
+          "record": "reports/evidence/G2/OCOR-DEV-REM-0047.requalified-rem0063-cycle12d.json",
+          "task": "OCOR-DEV-REM-0047"
+        },
+        {
+          "completed": false,
+          "identity": "OCOR-DEV-REM-0047-requalified-rem0063-cycle12d-049a64961b80",
+          "input": "reports/traceability/OCOR_TEST_REVERSE_TRACEABILITY_INDEX.json",
+          "pin": "efaedb5495e35bf5e292f3c10c4b0acdcd05314d46519778b77820472f396b3e",
+          "record": "reports/evidence/G2/OCOR-DEV-REM-0047.requalified-rem0063-cycle12d.json",
+          "task": "OCOR-DEV-REM-0047"
+        },
+        {
+          "completed": false,
+          "identity": "OCOR-DEV-REM-0047-requalified-rem0063-cycle12d-049a64961b80",
+          "input": "scripts/validate_ocor_development_plan.py",
+          "pin": "9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806",
+          "record": "reports/evidence/G2/OCOR-DEV-REM-0047.requalified-rem0063-cycle12d.json",
+          "task": "OCOR-DEV-REM-0047"
+        },
+        {
+          "completed": false,
+          "identity": "OCOR-DEV-REM-0053-requalified-rem0054-ff0508c04e5c",
+          "input": "reports/planning/OCOR_PLAN_RUN_STATE.json",
+          "pin": "2cbe44c0bde095c486c1ab24c1e2e21e065744cf084bf9c510b116d89c7f2952",
+          "record": "reports/evidence/G4/OCOR-DEV-REM-0053.requalified-rem0054.json",
+          "task": "OCOR-DEV-REM-0053"
+        },
+        {
+          "completed": false,
+          "identity": "OCOR-DEV-REM-0053-requalified-rem0054-ff0508c04e5c",
+          "input": "reports/traceability/OCOR_TEST_REVERSE_TRACEABILITY_INDEX.json",
+          "pin": "090e2613f9d1cce73c7a6989fcbe4f0c4e459a5e9b5781bbb2ed7f14a1a0873c",
+          "record": "reports/evidence/G4/OCOR-DEV-REM-0053.requalified-rem0054.json",
+          "task": "OCOR-DEV-REM-0053"
+        },
+        {
+          "completed": false,
+          "identity": "OCOR-DEV-REM-0053-requalified-rem0054-ff0508c04e5c",
+          "input": "scripts/validate_ocor_development_plan.py",
+          "pin": "62661c88b7c864748d0ec8a31b9128dd8b6bb1a5ee7da34259966abdca1e6bf1",
+          "record": "reports/evidence/G4/OCOR-DEV-REM-0053.requalified-rem0054.json",
+          "task": "OCOR-DEV-REM-0053"
+        },
+        {
+          "completed": false,
+          "identity": "OCOR-DEV-REM-0056-requalified-rem0063-cycle12d-049a64961b80",
+          "input": "reports/planning/OCOR_PLAN_RUN_STATE.json",
+          "pin": "a9b523fa50b7cce5dc3f9d476a81fe4aa08d0f3cfd3d3b5d7531256641c25c78",
+          "record": "reports/evidence/G2/OCOR-DEV-REM-0056.requalified-rem0063-cycle12d.json",
+          "task": "OCOR-DEV-REM-0056"
+        },
+        {
+          "completed": false,
+          "identity": "OCOR-DEV-REM-0056-requalified-rem0063-cycle12d-049a64961b80",
+          "input": "scripts/validate_ocor_development_plan.py",
+          "pin": "9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806",
+          "record": "reports/evidence/G2/OCOR-DEV-REM-0056.requalified-rem0063-cycle12d.json",
+          "task": "OCOR-DEV-REM-0056"
+        },
+        {
+          "completed": false,
+          "identity": "OCOR-DEV-REM-0062-requalified-rem0063-cycle12d-049a64961b80",
+          "input": "scripts/validate_ocor_development_plan.py",
+          "pin": "9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806",
+          "record": "reports/evidence/G2/OCOR-DEV-REM-0062.requalified-rem0063-cycle12d.json",
+          "task": "OCOR-DEV-REM-0062"
+        },
+        {
+          "completed": false,
+          "identity": "OCOR-DEV-REM-0064-requalified-rem0063-cycle12d-049a64961b80",
+          "input": "reports/planning/OCOR_PLAN_RUN_STATE.json",
+          "pin": "a9b523fa50b7cce5dc3f9d476a81fe4aa08d0f3cfd3d3b5d7531256641c25c78",
+          "record": "reports/evidence/G2/OCOR-DEV-REM-0064.requalified-rem0063-cycle12d.json",
+          "task": "OCOR-DEV-REM-0064"
+        },
+        {
+          "completed": false,
+          "identity": "OCOR-DEV-REM-0064-requalified-rem0063-cycle12d-049a64961b80",
+          "input": "scripts/validate_ocor_development_plan.py",
+          "pin": "9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806",
+          "record": "reports/evidence/G2/OCOR-DEV-REM-0064.requalified-rem0063-cycle12d.json",
+          "task": "OCOR-DEV-REM-0064"
+        }
+      ],
+      "predecessor": "OCOR-DEV-0049-requalified-rem0032-04b9dcb8cc77",
+      "stdout_sha256": "d734c33a3bac41a1be80f4bb953f9627c5b8526ba4e815b51a4d4df37119459e",
+      "successor": "OCOR-DEV-0049-requalified-rem0071-10445339422e"
+    },
+    "plan": {
+      "command": "python scripts/validate_ocor_development_plan.py --authorized-extension --base-ref origin/main",
+      "exit_code": 0,
+      "settle_exit": 1,
+      "settle_stdout_sha256": "62660875554260de8deacf5e82edfe1c57a192fb189db6fca976672734042e90",
+      "stdout_sha256": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba"
+    },
+    "plan_conflict": "reports/planning/OCOR_PLAN_RUN_STATE.json",
+    "plan_resolution": "Materialise the main plan state, then run the authorised extension validator to settle the merged allowlist digest.",
+    "regression_reuse": {
+      "checked_inputs": 137,
+      "command": "python scripts/check_execution_commit_inputs.py --root . --execution-commit 10445339422eaf3ce5a3de5267bea963c1b8aa8d --record reports/evidence/G4/OCOR-DEV-0049.requalified-rem0071.json",
+      "disposition": "The current candidate preserves all measured execution inputs, the canonical predecessor and the recorded artefacts. Retain the 390-case run at its original execution commit.",
+      "exit_code": 0,
+      "stdout_sha256": "2af5cb249eb2b9cd5e0b8e5dd25dbde8c7a894ec2e9a7879c850183605748123"
+    },
+    "runtime_evidence": {
+      "command": "python scripts/validate_runtime_evidence.py --task OCOR-DEV-0049 --non-skipped --manifest reports/evidence/G4/MANIFEST.json",
+      "exit_code": 0,
+      "stdout_sha256": "d06a9f22b0b62d127c29af0cc773886401dee8e350445660ad10950b9a4d6b25"
+    },
+    "scope": "Historical proof at the alignment checkpoint before the decoder-depth correction. The current binding is in regression and aligned_candidate_checks.",
+    "targeted_suite": {
+      "command": "python -m pytest -q -p no:cacheprovider --tb=short reports/tests/test_rem0071_openbao_transit_initialization.py",
+      "exit_code": 0,
+      "passed": 22,
+      "skipped": 0,
+      "stdout_sha256": "b102f75bbb69facd49271d73e57ea9ec925a277e42b0d630f25012fc3507dab5"
+    }
+  },
+  "artifact_digests": {
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f.log": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/020ac87055b6f1ba9c62c2e8db270f51b226b54b94adba88829d861ba803d80f.xml": "020ac87055b6f1ba9c62c2e8db270f51b226b54b94adba88829d861ba803d80f",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/04fd20a4fd880162264b72c64e7c7755e935b979fcc014fcb162d2c50e557a44.log": "04fd20a4fd880162264b72c64e7c7755e935b979fcc014fcb162d2c50e557a44",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/09b7afce6775e36eea1325693c64e43f21e213d9d8aa06016b388e78876f3d77.log": "09b7afce6775e36eea1325693c64e43f21e213d9d8aa06016b388e78876f3d77",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34.log": "0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/0a449271031eff5729cc9a244ff714cfa558908057adb4a9fa6c1876a3f49829.log": "0a449271031eff5729cc9a244ff714cfa558908057adb4a9fa6c1876a3f49829",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/0b7f9276b3189d196473d538babe58380bd62b53f1dea4699e3070b42fd9b6f2.json": "0b7f9276b3189d196473d538babe58380bd62b53f1dea4699e3070b42fd9b6f2",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/0bdb0e7f0e0367cffd41549ef30635359c5eeef4aef30cf678bce972f92bbc6c.log": "0bdb0e7f0e0367cffd41549ef30635359c5eeef4aef30cf678bce972f92bbc6c",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/0fd77dafcbe7b809bd7607524e564c7aafdd514cafc660c2d907e68a51dc9561.log": "0fd77dafcbe7b809bd7607524e564c7aafdd514cafc660c2d907e68a51dc9561",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/111f609ffa736972687122c67d04e58c4c937e11046f4672dd452a91b834558d.log": "111f609ffa736972687122c67d04e58c4c937e11046f4672dd452a91b834558d",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/13f0f39f334001b8462bd193199e41aa491c6e0da2509763a639241ade2d36aa.log": "13f0f39f334001b8462bd193199e41aa491c6e0da2509763a639241ade2d36aa",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/1466393dd32625cd84df0cdaa3ea68da1ea87fe7d72df8db48610a3c1625ff1c.log": "1466393dd32625cd84df0cdaa3ea68da1ea87fe7d72df8db48610a3c1625ff1c",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/18ee2e7998888dc2899349aaf36708ff7afc56ac95c7e87adf008d9b10b076de.xml": "18ee2e7998888dc2899349aaf36708ff7afc56ac95c7e87adf008d9b10b076de",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/1dca912e707a4c7190ae97c9d692ce3cfa514493e03bfe5ef2a6ddd5ee303604.log": "1dca912e707a4c7190ae97c9d692ce3cfa514493e03bfe5ef2a6ddd5ee303604",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/20f7d87b44ffc54f06fa883863d700e8c63685147c23891706a8ca6e5570d5d4.json": "20f7d87b44ffc54f06fa883863d700e8c63685147c23891706a8ca6e5570d5d4",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/219e8628a3373a25af31dfe23adda0d5c920fa890cbe7215fdd80a9e9aff63e2.json": "219e8628a3373a25af31dfe23adda0d5c920fa890cbe7215fdd80a9e9aff63e2",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/287459a55c7442b7f8f11f3e7888364ee52b325a4846f1215d43d26151df2e5a.log": "287459a55c7442b7f8f11f3e7888364ee52b325a4846f1215d43d26151df2e5a",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/29010fb596d6c0c0d15a8c03f8908ba8fbcf0da1fb82a00709882c53fe7bc59d.log": "29010fb596d6c0c0d15a8c03f8908ba8fbcf0da1fb82a00709882c53fe7bc59d",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/2c6212101c6086d52df9ad5dee10c9cb9108ec518c977cd55f65addaef8f67e7.log": "2c6212101c6086d52df9ad5dee10c9cb9108ec518c977cd55f65addaef8f67e7",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/2cde1c9e0de57103c4bf81e0b1c3a76a88b6a2773c994c4e9e4a4782fde0865a.log": "2cde1c9e0de57103c4bf81e0b1c3a76a88b6a2773c994c4e9e4a4782fde0865a",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/2f01b61bc5ebf2e52abd7a23cbf5ae38c82dcc65545da11a74b6b2499e8c0cc6.json": "2f01b61bc5ebf2e52abd7a23cbf5ae38c82dcc65545da11a74b6b2499e8c0cc6",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/3389e0f9167e2569217560e4af4afd06842ec6061ef421d71ef6b2f07e4393d7.log": "3389e0f9167e2569217560e4af4afd06842ec6061ef421d71ef6b2f07e4393d7",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/355fc4d7d2ad90fc1af2b2912a0054d5b95df842f6e85dce3189942b62a56575.log": "355fc4d7d2ad90fc1af2b2912a0054d5b95df842f6e85dce3189942b62a56575",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/3b9aae17c0efad3804870ad042aa469eccb1b99aa41557366a58d1d635da95f7.log": "3b9aae17c0efad3804870ad042aa469eccb1b99aa41557366a58d1d635da95f7",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/3c824801fb5bd14d52c9329a1b77532e685b606046b8057d3760dfd072cb7936.json": "3c824801fb5bd14d52c9329a1b77532e685b606046b8057d3760dfd072cb7936",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/3caf27f60259e41f906898d2a1ea0d579a486dc88cb7f960156b42dbda1c6ecb.log": "3caf27f60259e41f906898d2a1ea0d579a486dc88cb7f960156b42dbda1c6ecb",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/3e0be73662e6e6fd830c107acfce112ad504b6b1ef865c6e74f6f08e70bcf70f.log": "3e0be73662e6e6fd830c107acfce112ad504b6b1ef865c6e74f6f08e70bcf70f",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/414acbbee490cb6a29abb15c5c352d66b9f05f16da20aa07775a9e275f5d9c77.log": "414acbbee490cb6a29abb15c5c352d66b9f05f16da20aa07775a9e275f5d9c77",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/469b5455c890ac9d564ec922fa9513dfcd67f9ffddfb6ac02481cd0f0b4250ec.log": "469b5455c890ac9d564ec922fa9513dfcd67f9ffddfb6ac02481cd0f0b4250ec",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/4ab7e66e4a785e94049b69779b59659a58b96bcc5e236845f84921723dbe995a.json": "4ab7e66e4a785e94049b69779b59659a58b96bcc5e236845f84921723dbe995a",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/4c1b71066269b1bd3cc2b555019ae075d7f942952f19455afe3d46487678bff2.log": "4c1b71066269b1bd3cc2b555019ae075d7f942952f19455afe3d46487678bff2",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/4c3c0073aba52d3117c8402efc84b1f160060c393bf7e025e6d13f9102848344.log": "4c3c0073aba52d3117c8402efc84b1f160060c393bf7e025e6d13f9102848344",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/5044517877b3e85f1d28d4fa91ebbb8994e826fa17241b35147c3aa67411b920.log": "5044517877b3e85f1d28d4fa91ebbb8994e826fa17241b35147c3aa67411b920",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/51f46d20006665ad8b3b6b082eb07aa40ae80be30809504320071b311c869374.log": "51f46d20006665ad8b3b6b082eb07aa40ae80be30809504320071b311c869374",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/5665215618845e6ae81d7a21000330cde6cb592b85f72c8561591b9e444d5119.log": "5665215618845e6ae81d7a21000330cde6cb592b85f72c8561591b9e444d5119",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/5c1c9a18beaf6cae2dc7e57ce072e69f0fae9d4a487ff6773b137ffe575d8441.log": "5c1c9a18beaf6cae2dc7e57ce072e69f0fae9d4a487ff6773b137ffe575d8441",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413.log": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/6df8d927934bb22ca6da541f953349b71bbbfc0f2a9f34b34fbc5d7273118285.log": "6df8d927934bb22ca6da541f953349b71bbbfc0f2a9f34b34fbc5d7273118285",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/739586f7ba66f0a81e116aa5b6bc1c7fe56c455443b4c54637133858da36fa53.log": "739586f7ba66f0a81e116aa5b6bc1c7fe56c455443b4c54637133858da36fa53",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/76564bdf749002bfc823ec6f2648140d25f278178479b1756ca303d7a8a8feac.log": "76564bdf749002bfc823ec6f2648140d25f278178479b1756ca303d7a8a8feac",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/7a366686fedf2d042ac164c915df6cc6604cba9c052a776ec3b5efbde2d8e69c.log": "7a366686fedf2d042ac164c915df6cc6604cba9c052a776ec3b5efbde2d8e69c",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/7ad693ab0953af12d43cc97c5eb470b60e061bc35b92bacc671cb6ff9eb4741a.log": "7ad693ab0953af12d43cc97c5eb470b60e061bc35b92bacc671cb6ff9eb4741a",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/7b5dfdca6d8556adf102ec4afe428965c41b00528caf5e93f04bd4e67a25c593.log": "7b5dfdca6d8556adf102ec4afe428965c41b00528caf5e93f04bd4e67a25c593",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/7c038ef53435308f1eba24dcd5776e6603ccff9b98661b1ac8deff75b0fd8880.log": "7c038ef53435308f1eba24dcd5776e6603ccff9b98661b1ac8deff75b0fd8880",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/7e3cb72f0929d9a046f65080f61a7c7a79927d8f8cea143841c1a001d7efe0df.log": "7e3cb72f0929d9a046f65080f61a7c7a79927d8f8cea143841c1a001d7efe0df",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/832e911ad2fc3ffc57175118b63d2222b9c0ebab11e5b22da2b12a64372cddc6.log": "832e911ad2fc3ffc57175118b63d2222b9c0ebab11e5b22da2b12a64372cddc6",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/83cccaeb4ee858b51ad94c5bbb8bac4610c6c43831429134927037b7dbda1210.log": "83cccaeb4ee858b51ad94c5bbb8bac4610c6c43831429134927037b7dbda1210",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/86c6776e897b9ae6d8f8e4143b31c080321602e5af086a1369613dc22d74305c.log": "86c6776e897b9ae6d8f8e4143b31c080321602e5af086a1369613dc22d74305c",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/8de31aecc5be33dca62ae794d61cb575cf47a8120f3620974f46b389bc1434b3.log": "8de31aecc5be33dca62ae794d61cb575cf47a8120f3620974f46b389bc1434b3",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/947b04db11df57ea50a9a81026a2723bbd1e284b2e7849cee48515f7fe9b388d.json": "947b04db11df57ea50a9a81026a2723bbd1e284b2e7849cee48515f7fe9b388d",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/95e0a41d4919ffd0eda8c04785ea005b2bcc1afceeeb8674f544de24d2a83fa4.log": "95e0a41d4919ffd0eda8c04785ea005b2bcc1afceeeb8674f544de24d2a83fa4",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/9a1b73ad1b1dd507a73bce5a5b070ed78800f7503f04252f0e75adacbedb551c.xml": "9a1b73ad1b1dd507a73bce5a5b070ed78800f7503f04252f0e75adacbedb551c",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/9c888d57de228646f56c92f9b4aa1a869244b77f88cadff03101ceefca9f758c.json": "9c888d57de228646f56c92f9b4aa1a869244b77f88cadff03101ceefca9f758c",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/9e1b1b8edb73cb58dc20fd4a044d9ae8d17c9f801e939b1f46a4c640bfa4a83a.log": "9e1b1b8edb73cb58dc20fd4a044d9ae8d17c9f801e939b1f46a4c640bfa4a83a",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/a1f6a9d8564e6b7b2f34fb19da68eac6e685a8039d44a98c3a541adebac04534.log": "a1f6a9d8564e6b7b2f34fb19da68eac6e685a8039d44a98c3a541adebac04534",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/a6954d70ace38fe9845dbc0015061c788a49874d39ad8b6905acc6256e8c1412.log": "a6954d70ace38fe9845dbc0015061c788a49874d39ad8b6905acc6256e8c1412",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/ab511c45d3d4b5bdad56db779be5553f62c83d1a18a7d6b4a9e071af004dcd36.log": "ab511c45d3d4b5bdad56db779be5553f62c83d1a18a7d6b4a9e071af004dcd36",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/abf173105c169b364e331941cc67d8cc0d536d0f3be6929c6263c0723a9d4866.log": "abf173105c169b364e331941cc67d8cc0d536d0f3be6929c6263c0723a9d4866",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/ae492130ac403fa7cf13dc74977435e535a0c3aadb57044bcf0c7889337b2c17.log": "ae492130ac403fa7cf13dc74977435e535a0c3aadb57044bcf0c7889337b2c17",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/aed486a5a7c9ee7898d495b6d110c20fcad9256f06bb7bc0c78e6954d454239f.log": "aed486a5a7c9ee7898d495b6d110c20fcad9256f06bb7bc0c78e6954d454239f",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/baaf234d6e1634b6a6f9429d7acf4375be15b4b5fbd1053b7e51c63a9f10fb71.log": "baaf234d6e1634b6a6f9429d7acf4375be15b4b5fbd1053b7e51c63a9f10fb71",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/bb06c37dbd248e8445b831154bb1968da0ca84bb382241fb31d369007cac55c3.json": "bb06c37dbd248e8445b831154bb1968da0ca84bb382241fb31d369007cac55c3",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/bc0bb7302197eeeb699b3438e0af6a605a6bbcf9c700c00c7ec911f4a3eb1144.log": "bc0bb7302197eeeb699b3438e0af6a605a6bbcf9c700c00c7ec911f4a3eb1144",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/bd1301006a13c4f1f9fe5d8e0636dbd3493bf9bce6615037e68c0ceb3a7a41e5.log": "bd1301006a13c4f1f9fe5d8e0636dbd3493bf9bce6615037e68c0ceb3a7a41e5",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/c25d73cd083886feaaa7682ca864bd556c357a5ae20c8c6db64841b231ee83b7.trace": "c25d73cd083886feaaa7682ca864bd556c357a5ae20c8c6db64841b231ee83b7",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/c4fe5386a3a6f12b8d550eec823c27066fd0a72742fcfdae9ebfc713a9b91da1.json": "c4fe5386a3a6f12b8d550eec823c27066fd0a72742fcfdae9ebfc713a9b91da1",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/c71d8f705553bf6e87a7ef93a0f10341a01c3addcddfe791679545c13d4ee4b3.log": "c71d8f705553bf6e87a7ef93a0f10341a01c3addcddfe791679545c13d4ee4b3",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/ca020739be4004e96c04cd8fab1fc89b0a512cce11ae839d9750c710e4dcb4e5.log": "ca020739be4004e96c04cd8fab1fc89b0a512cce11ae839d9750c710e4dcb4e5",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/cdf80b5ffd93b579ff6d687670812a7fb6c5caa55f35520030821ca73e0946bd.log": "cdf80b5ffd93b579ff6d687670812a7fb6c5caa55f35520030821ca73e0946bd",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/cf13f56cfba621be0562c92bb2a0b3cef07a8b178bc128e5c50f24b70920b3f9.json": "cf13f56cfba621be0562c92bb2a0b3cef07a8b178bc128e5c50f24b70920b3f9",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/d3f64671759c625e0fce74cb911b6640e2cc7a2b1b371798dc4d6ea6dac38c97.log": "d3f64671759c625e0fce74cb911b6640e2cc7a2b1b371798dc4d6ea6dac38c97",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/d75189c53a89fbddcaba379b4c08b269fecb67def4c1088adf17e8afb89a325f.log": "d75189c53a89fbddcaba379b4c08b269fecb67def4c1088adf17e8afb89a325f",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/dcdc4522db9c939c4ae0f3ca111712f18b1d94a451c3dad256677135185aa97d.log": "dcdc4522db9c939c4ae0f3ca111712f18b1d94a451c3dad256677135185aa97d",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/e1f31d0d7c78c62feed6c73f3404f8e16553eb975ac080c9db506168fe58da08.log": "e1f31d0d7c78c62feed6c73f3404f8e16553eb975ac080c9db506168fe58da08",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/e8f1d8a1e847e610d11727b0d35c9a81b39da37c2db5a3dd5b77f681c1d9ab82.log": "e8f1d8a1e847e610d11727b0d35c9a81b39da37c2db5a3dd5b77f681c1d9ab82",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/ea6c5eca432eef64c81bf3a2c7f6df5e41347fd50f65dba5f93a6924806d5d85.log": "ea6c5eca432eef64c81bf3a2c7f6df5e41347fd50f65dba5f93a6924806d5d85",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/f3433a62ba598a3e17019223c3d34e0b845e49a60290c91bbbcd6f5963d2b08b.log": "f3433a62ba598a3e17019223c3d34e0b845e49a60290c91bbbcd6f5963d2b08b",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/fb9bd408756c73b9050b02bf02bf38a86962986d6ca33089c43b106e607a0ce7.json": "fb9bd408756c73b9050b02bf02bf38a86962986d6ca33089c43b106e607a0ce7",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/fdc2e563d580cad33cd7ac48b21debbc91d97995446662f17993e5934448e8b5.log": "fdc2e563d580cad33cd7ac48b21debbc91d97995446662f17993e5934448e8b5",
+    "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/fdcc79294f78458cfbae0fa1bc6b56300fd931bdb31255848a9d0e680eaf8bc1.log": "fdcc79294f78458cfbae0fa1bc6b56300fd931bdb31255848a9d0e680eaf8bc1"
+  },
+  "authority": {
+    "commit": "f213169fe672fe9ea29c591c5f5b1be8d7fd88b6",
+    "id": "OCOR-DEV-REM-0067-HELM-OPENBAO-MOUNT (2026-12-11)",
+    "option": 1,
+    "sha256": "3cdc82e8ee8ec19418931bbcfbf5a1647070a0f15244c304d39fbab8ba07e90c"
+  },
+  "base_sha": "543ddcd1eba1b1275c4e2dfea0bea94e9d7105c9",
+  "claims": {
+    "E1": 0,
+    "E2": 0,
+    "PoC_GO": "NO-GO",
+    "Production_readiness": "NO-GO",
+    "Verified": 0,
+    "runtime_conformance": "NOT_ESTABLISHED"
+  },
+  "commit": "918f668dee32a8d764f1cfd2ead1237d49a1e4e4",
+  "commit_role": "Execution commit of the complete qualification and distinct OpenBao check. The measured 0049 regression retains its original execution commit.",
+  "created_at": "2026-12-11T14:39:39Z",
+  "current_evidence_inventory": {
+    "heads_scanned": 87,
+    "pins": [
+      {
+        "completed": true,
+        "identity": "OCOR-DEV-0049-requalified-rem0032-04b9dcb8cc77",
+        "input": "deploy/helm/ocor-poc/compose.profiles.yaml",
+        "pin": "2c309837b700129f38fd85099276970085a0b3629bf810b89535ff015a99ab43",
+        "record": "reports/evidence/G4/OCOR-DEV-0049.requalified-rem0032.json",
+        "task": "OCOR-DEV-0049"
+      },
+      {
+        "completed": false,
+        "identity": "OCOR-DEV-REM-0018-requalified-rem0063-ci-argv-45c0a6b11a80",
+        "input": "scripts/validate_ocor_development_plan.py",
+        "pin": "1e9ae1aa23c1874f81ade2597e16082de72ac0c03b19b5032d2634f9d8ab3d0d",
+        "record": "reports/evidence/G2/OCOR-DEV-REM-0018.requalified-rem0063-ci-argv.json",
+        "task": "OCOR-DEV-REM-0018"
+      },
+      {
+        "completed": false,
+        "identity": "OCOR-DEV-REM-0022-requalified-fuseki-20261121-dd0467f18816",
+        "input": "scripts/validate_ocor_development_plan.py",
+        "pin": "c284752fc081be0a9e7ee63da42460aa3e54fd79a562c32ab8bc98d329123827",
+        "record": "reports/evidence/G2/OCOR-DEV-REM-0022.requalified-fuseki-20261121.json",
+        "task": "OCOR-DEV-REM-0022"
+      },
+      {
+        "completed": false,
+        "identity": "OCOR-DEV-REM-0023-requalified-rem0063-ci-argv-45c0a6b11a80",
+        "input": "scripts/validate_ocor_development_plan.py",
+        "pin": "1e9ae1aa23c1874f81ade2597e16082de72ac0c03b19b5032d2634f9d8ab3d0d",
+        "record": "reports/evidence/G5/OCOR-DEV-REM-0023.requalified-rem0063-ci-argv.json",
+        "task": "OCOR-DEV-REM-0023"
+      },
+      {
+        "completed": false,
+        "identity": "OCOR-DEV-REM-0036-requalified-rem0059-636975eaacd7",
+        "input": "scripts/validate_ocor_development_plan.py",
+        "pin": "7bcb652ccbed7d5154d3231b386725dbb31bfe199c5a9ac053977e6828ce196b",
+        "record": "reports/evidence/G5/OCOR-DEV-REM-0036.requalified-rem0059.json",
+        "task": "OCOR-DEV-REM-0036"
+      },
+      {
+        "completed": false,
+        "identity": "OCOR-DEV-REM-0037-requalified-rem0063-cycle12d-049a64961b80",
+        "input": "reports/planning/OCOR_PLAN_RUN_STATE.json",
+        "pin": "a9b523fa50b7cce5dc3f9d476a81fe4aa08d0f3cfd3d3b5d7531256641c25c78",
+        "record": "reports/evidence/G2/OCOR-DEV-REM-0037.requalified-rem0063-cycle12d.json",
+        "task": "OCOR-DEV-REM-0037"
+      },
+      {
+        "completed": false,
+        "identity": "OCOR-DEV-REM-0037-requalified-rem0063-cycle12d-049a64961b80",
+        "input": "scripts/validate_ocor_development_plan.py",
+        "pin": "9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806",
+        "record": "reports/evidence/G2/OCOR-DEV-REM-0037.requalified-rem0063-cycle12d.json",
+        "task": "OCOR-DEV-REM-0037"
+      },
+      {
+        "completed": false,
+        "identity": "OCOR-DEV-REM-0038-requalified-rem0063-ci-argv-45c0a6b11a80",
+        "input": "scripts/validate_ocor_development_plan.py",
+        "pin": "1e9ae1aa23c1874f81ade2597e16082de72ac0c03b19b5032d2634f9d8ab3d0d",
+        "record": "reports/evidence/G2/OCOR-DEV-REM-0038.requalified-rem0063-ci-argv.json",
+        "task": "OCOR-DEV-REM-0038"
+      },
+      {
+        "completed": false,
+        "identity": "OCOR-DEV-REM-0047-requalified-rem0063-cycle12d-049a64961b80",
+        "input": "reports/planning/OCOR_PLAN_RUN_STATE.json",
+        "pin": "a9b523fa50b7cce5dc3f9d476a81fe4aa08d0f3cfd3d3b5d7531256641c25c78",
+        "record": "reports/evidence/G2/OCOR-DEV-REM-0047.requalified-rem0063-cycle12d.json",
+        "task": "OCOR-DEV-REM-0047"
+      },
+      {
+        "completed": false,
+        "identity": "OCOR-DEV-REM-0047-requalified-rem0063-cycle12d-049a64961b80",
+        "input": "scripts/validate_ocor_development_plan.py",
+        "pin": "9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806",
+        "record": "reports/evidence/G2/OCOR-DEV-REM-0047.requalified-rem0063-cycle12d.json",
+        "task": "OCOR-DEV-REM-0047"
+      },
+      {
+        "completed": false,
+        "identity": "OCOR-DEV-REM-0053-requalified-rem0054-ff0508c04e5c",
+        "input": "reports/planning/OCOR_PLAN_RUN_STATE.json",
+        "pin": "2cbe44c0bde095c486c1ab24c1e2e21e065744cf084bf9c510b116d89c7f2952",
+        "record": "reports/evidence/G4/OCOR-DEV-REM-0053.requalified-rem0054.json",
+        "task": "OCOR-DEV-REM-0053"
+      },
+      {
+        "completed": false,
+        "identity": "OCOR-DEV-REM-0053-requalified-rem0054-ff0508c04e5c",
+        "input": "scripts/validate_ocor_development_plan.py",
+        "pin": "62661c88b7c864748d0ec8a31b9128dd8b6bb1a5ee7da34259966abdca1e6bf1",
+        "record": "reports/evidence/G4/OCOR-DEV-REM-0053.requalified-rem0054.json",
+        "task": "OCOR-DEV-REM-0053"
+      },
+      {
+        "completed": false,
+        "identity": "OCOR-DEV-REM-0056-requalified-rem0063-cycle12d-049a64961b80",
+        "input": "reports/planning/OCOR_PLAN_RUN_STATE.json",
+        "pin": "a9b523fa50b7cce5dc3f9d476a81fe4aa08d0f3cfd3d3b5d7531256641c25c78",
+        "record": "reports/evidence/G2/OCOR-DEV-REM-0056.requalified-rem0063-cycle12d.json",
+        "task": "OCOR-DEV-REM-0056"
+      },
+      {
+        "completed": false,
+        "identity": "OCOR-DEV-REM-0056-requalified-rem0063-cycle12d-049a64961b80",
+        "input": "scripts/validate_ocor_development_plan.py",
+        "pin": "9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806",
+        "record": "reports/evidence/G2/OCOR-DEV-REM-0056.requalified-rem0063-cycle12d.json",
+        "task": "OCOR-DEV-REM-0056"
+      },
+      {
+        "completed": false,
+        "identity": "OCOR-DEV-REM-0062-requalified-rem0063-cycle12d-049a64961b80",
+        "input": "scripts/validate_ocor_development_plan.py",
+        "pin": "9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806",
+        "record": "reports/evidence/G2/OCOR-DEV-REM-0062.requalified-rem0063-cycle12d.json",
+        "task": "OCOR-DEV-REM-0062"
+      },
+      {
+        "completed": false,
+        "identity": "OCOR-DEV-REM-0064-requalified-rem0063-cycle12d-049a64961b80",
+        "input": "reports/planning/OCOR_PLAN_RUN_STATE.json",
+        "pin": "a9b523fa50b7cce5dc3f9d476a81fe4aa08d0f3cfd3d3b5d7531256641c25c78",
+        "record": "reports/evidence/G2/OCOR-DEV-REM-0064.requalified-rem0063-cycle12d.json",
+        "task": "OCOR-DEV-REM-0064"
+      },
+      {
+        "completed": false,
+        "identity": "OCOR-DEV-REM-0064-requalified-rem0063-cycle12d-049a64961b80",
+        "input": "scripts/validate_ocor_development_plan.py",
+        "pin": "9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806",
+        "record": "reports/evidence/G2/OCOR-DEV-REM-0064.requalified-rem0063-cycle12d.json",
+        "task": "OCOR-DEV-REM-0064"
+      }
+    ]
+  },
+  "decoder_depth_followup": {
+    "criterion": "If the pinned Python implementation refuses to decode or re-encode a response within its nesting limit, Transit raises the existing typed JSON error.",
+    "green": {
+      "artefact": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/3b9aae17c0efad3804870ad042aa469eccb1b99aa41557366a58d1d635da95f7.log",
+        "sha256": "3b9aae17c0efad3804870ad042aa469eccb1b99aa41557366a58d1d635da95f7",
+        "size_bytes": 99
+      },
+      "command": "python -m pytest -q -p no:cacheprovider --tb=short reports/tests/test_rem0071_openbao_transit_initialization.py",
+      "commit": "786baeec93df6d7b62b5e6246afba403db53ad2c",
+      "exit_code": 0,
+      "failed": 0,
+      "passed": 23,
+      "skipped": 0
+    },
+    "implementer": {
+      "agent": "Codex CLI",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "model": "NOT_EXPOSED_BY_RUNTIME",
+      "provider": "OpenAI"
+    },
+    "oracle": "The Python 3.12.11 JSON decoder rejects the generated nested array. The wrapper must translate the rejected reply to OSError with its existing message.",
+    "red": {
+      "artefact": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/a6954d70ace38fe9845dbc0015061c788a49874d39ad8b6905acc6256e8c1412.log",
+        "sha256": "a6954d70ace38fe9845dbc0015061c788a49874d39ad8b6905acc6256e8c1412",
+        "size_bytes": 2014
+      },
+      "command": "python -m pytest -q -p no:cacheprovider --tb=short 'reports/tests/test_rem0071_openbao_transit_initialization.py::test_malformed_openbao_response_is_a_typed_error[json-nesting]'",
+      "commit": "2d2005e73466c10a64312f2dc8fc12560ad57542",
+      "exit_code": 1,
+      "failed": 1,
+      "observed": "RecursionError"
+    },
+    "scope_check": {
+      "artefact": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/1466393dd32625cd84df0cdaa3ea68da1ea87fe7d72df8db48610a3c1625ff1c.log",
+        "sha256": "1466393dd32625cd84df0cdaa3ea68da1ea87fe7d72df8db48610a3c1625ff1c",
+        "size_bytes": 338
+      },
+      "commit": "786baeec93df6d7b62b5e6246afba403db53ad2c",
+      "status": "PASS"
+    }
+  },
+  "diagnostic_attempts": [
+    {
+      "cause": "45-minute campaign limit reached",
+      "execution_commit": "f133f8d6f446bc6aecd2d2e6db0eb9479b51278f",
+      "helm_case_duration_seconds_diagnostic": 880.065,
+      "schedule_observation": "The trace pauses from approximately 13:34:55 UTC until the 13:45 UTC governed CronJob tick. The retry changes only the host start time, not the command, schedule, test selection, harness, or ceilings.",
+      "status": "DIAGNOSTIC_ONLY",
+      "test_suite_duration_seconds_diagnostic": 2741.708
+    }
+  ],
+  "historical_regression_before_decoder_depth_fix": {
+    "applies_to_current_code": false,
+    "artefacts": {
+      "log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/dcdc4522db9c939c4ae0f3ca111712f18b1d94a451c3dad256677135185aa97d.log",
+        "sha256": "dcdc4522db9c939c4ae0f3ca111712f18b1d94a451c3dad256677135185aa97d",
+        "size_bytes": 513
+      },
+      "teardown": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/111f609ffa736972687122c67d04e58c4c937e11046f4672dd452a91b834558d.log",
+        "sha256": "111f609ffa736972687122c67d04e58c4c937e11046f4672dd452a91b834558d",
+        "size_bytes": 147
+      },
+      "trace": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/c25d73cd083886feaaa7682ca864bd556c357a5ae20c8c6db64841b231ee83b7.trace",
+        "sha256": "c25d73cd083886feaaa7682ca864bd556c357a5ae20c8c6db64841b231ee83b7",
+        "size_bytes": 7979
+      },
+      "xml": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/020ac87055b6f1ba9c62c2e8db270f51b226b54b94adba88829d861ba803d80f.xml",
+        "sha256": "020ac87055b6f1ba9c62c2e8db270f51b226b54b94adba88829d861ba803d80f",
+        "size_bytes": 58374
+      }
+    },
+    "collection_sha256": "922a31b4bd249ccff7a68ee5e123f88d2e3dcf131820ce6c22ba378670fa5fbf",
+    "duration_seconds": 2322.683,
+    "execution_commit": "10445339422eaf3ce5a3de5267bea963c1b8aa8d",
+    "harness_equivalence": "The traced single-module regression uses the previous supervisor with only the execution commit changed.",
+    "limit_seconds": 2700,
+    "record": "reports/evidence/G4/OCOR-DEV-0049.requalified-rem0071.json",
+    "record_sha256": "65f3c87058cfec35b640c0233ffb27fb2645ce9e5b7403e34ca7fb1dc5570686",
+    "reset_after_exit": 0,
+    "result": {
+      "failed": 0,
+      "not_executed": 0,
+      "passed": 390,
+      "skipped": 0,
+      "xfailed": 0
+    },
+    "result_artefact": {
+      "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/219e8628a3373a25af31dfe23adda0d5c920fa890cbe7215fdd80a9e9aff63e2.json",
+      "sha256": "219e8628a3373a25af31dfe23adda0d5c920fa890cbe7215fdd80a9e9aff63e2",
+      "size_bytes": 2399
+    },
+    "started_at": "2026-12-11T17:30:24.420976+00:00",
+    "status": "PASS",
+    "supervisor_poll_seconds": 5,
+    "supervisor_sha256": "7e9a7caaa7e80fb4cdbd30700f0bd217ef63d3c58437e3dcebc134ee913e36d3",
+    "teardown_exit": 0,
+    "tracked_file_count": 137,
+    "validator_result_sha256": "ca016a04467fb5cf26c99ccbc0efb85f20b8abe44e8a0ba05c5e50af46f87f68"
+  },
+  "historical_regression_before_http_repair": {
+    "applies_to_current_code": false,
+    "artefacts": {
+      "log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/832e911ad2fc3ffc57175118b63d2222b9c0ebab11e5b22da2b12a64372cddc6.log",
+        "sha256": "832e911ad2fc3ffc57175118b63d2222b9c0ebab11e5b22da2b12a64372cddc6",
+        "size_bytes": 513
+      },
+      "teardown": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/111f609ffa736972687122c67d04e58c4c937e11046f4672dd452a91b834558d.log",
+        "sha256": "111f609ffa736972687122c67d04e58c4c937e11046f4672dd452a91b834558d",
+        "size_bytes": 147
+      },
+      "trace": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/c25d73cd083886feaaa7682ca864bd556c357a5ae20c8c6db64841b231ee83b7.trace",
+        "sha256": "c25d73cd083886feaaa7682ca864bd556c357a5ae20c8c6db64841b231ee83b7",
+        "size_bytes": 7979
+      },
+      "xml": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/9a1b73ad1b1dd507a73bce5a5b070ed78800f7503f04252f0e75adacbedb551c.xml",
+        "sha256": "9a1b73ad1b1dd507a73bce5a5b070ed78800f7503f04252f0e75adacbedb551c",
+        "size_bytes": 58376
+      }
+    },
+    "collection_sha256": "922a31b4bd249ccff7a68ee5e123f88d2e3dcf131820ce6c22ba378670fa5fbf",
+    "disposition": "Historical execution only. The OpenBao HTTP repair changed the recorded deployment input. Repeat the measured 0049 regression and regenerate the unsealed candidate record before qualification.",
+    "duration_seconds": 2317.596,
+    "execution_commit": "f133f8d6f446bc6aecd2d2e6db0eb9479b51278f",
+    "limit_seconds": 2700,
+    "record": "reports/evidence/G4/OCOR-DEV-0049.requalified-rem0071.json",
+    "record_sha256": "32f625d47db3a704ff68c55cf8114a325a8f0ef376c669ee79d5be1c3c6f81b5",
+    "reset_after_exit": 0,
+    "result": {
+      "failed": 0,
+      "not_executed": 0,
+      "passed": 390,
+      "skipped": 0,
+      "xfailed": 0
+    },
+    "started_at": "2026-12-11T14:00:30.709991+00:00",
+    "supervisor_poll_seconds": 5,
+    "teardown_exit": 0
+  },
+  "historical_regression_record_commit": "786baeec93df6d7b62b5e6246afba403db53ad2c",
+  "http_transport_self_check": {
+    "boundary": "deploy/helm/ocor-poc/compose.profiles.yaml::Transit.call",
+    "criterion": "Request and decode failures from the OpenBao boundary must be typed, with no response body or authentication header in the error.",
+    "evidence_note": "Repository artefacts replace the local checkpoint references. Each original stdout digest is retained and the deposited text replaces user-home paths with ~.",
+    "green": {
+      "artefact": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/95e0a41d4919ffd0eda8c04785ea005b2bcc1afceeeb8674f544de24d2a83fa4.log",
+        "sha256": "95e0a41d4919ffd0eda8c04785ea005b2bcc1afceeeb8674f544de24d2a83fa4",
+        "size_bytes": 99
+      },
+      "command": "timeout --kill-after=20 300 ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider --tb=short reports/tests/test_rem0071_openbao_transit_initialization.py",
+      "commit": "10445339422eaf3ce5a3de5267bea963c1b8aa8d",
+      "exit_code": 0,
+      "failed": 0,
+      "passed": 22,
+      "sha256": "95e0a41d4919ffd0eda8c04785ea005b2bcc1afceeeb8674f544de24d2a83fa4",
+      "skipped": 0
+    },
+    "implementer": {
+      "agent": "Codex CLI",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "model": "NOT_EXPOSED_BY_RUNTIME",
+      "provider": "OpenAI"
+    },
+    "path_inventory": [
+      "urllib request status-line/header parsing",
+      "HTTP response body read and release"
+    ],
+    "red": {
+      "artefact": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/355fc4d7d2ad90fc1af2b2912a0054d5b95df842f6e85dce3189942b62a56575.log",
+        "sha256": "355fc4d7d2ad90fc1af2b2912a0054d5b95df842f6e85dce3189942b62a56575",
+        "size_bytes": 3344
+      },
+      "command": "ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider --tb=short reports/tests/test_rem0071_openbao_transit_initialization.py::test_invalid_openbao_http_response_reports_typed_error reports/tests/test_rem0071_openbao_transit_initialization.py::test_truncated_openbao_http_response_reports_typed_error_and_closes_response",
+      "commit": "090435fccf68b3c7dde5c317a94f9f6d90ae644f",
+      "exit_code": 1,
+      "failed": 3,
+      "observed": [
+        "BadStatusLine",
+        "LineTooLong",
+        "IncompleteRead"
+      ],
+      "sha256": "355fc4d7d2ad90fc1af2b2912a0054d5b95df842f6e85dce3189942b62a56575"
+    },
+    "rollback": "Revert the two local HTTP commits together to return to the measured 0049 checkpoint.",
+    "scope_check": {
+      "artefact": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/287459a55c7442b7f8f11f3e7888364ee52b325a4846f1215d43d26151df2e5a.log",
+        "sha256": "287459a55c7442b7f8f11f3e7888364ee52b325a4846f1215d43d26151df2e5a",
+        "size_bytes": 262
+      },
+      "existing_function_nodes_unchanged": 12,
+      "previous_checkpoint": "118dacbad549dc581d1a2e687f1d241a6f1b551d",
+      "production_node": "Transit.call",
+      "sha256": "287459a55c7442b7f8f11f3e7888364ee52b325a4846f1215d43d26151df2e5a",
+      "status": "PASS"
+    },
+    "tests": [
+      "reports/tests/test_rem0071_openbao_transit_initialization.py::test_invalid_openbao_http_response_reports_typed_error",
+      "reports/tests/test_rem0071_openbao_transit_initialization.py::test_truncated_openbao_http_response_reports_typed_error_and_closes_response"
+    ]
+  },
+  "independent_verification": {
+    "blocking_findings": 0,
+    "created_at": "2026-12-12T12:15:28Z",
+    "head_sha": "f497ec89376036d90e826b5118ee41ee7d33ff4f",
+    "nonblocking_findings": [
+      "VF-001",
+      "VF-002",
+      "VF-003",
+      "VF-004"
+    ],
+    "not_executed": [
+      "G15 alignment invariants: validator and baseline absent at the verified commit."
+    ],
+    "repair_cycle": 0,
+    "request_id": "OCOR-DEV-REM-0071-f497ec893760-0",
+    "status": "GO_FOR_EVIDENCE_SEAL",
+    "verdict_sha256": "1d1ad8d3bb72726c7a0aa0f1fc7b2ce5a0d5e1a6c111433a5e0527a362dc9219",
+    "verifier": {
+      "agent": "Claude Code",
+      "effort": "NOT_REPORTED_IN_VERDICT",
+      "independence_limits": "Separate process and clean context. The same model decided the OpenBao option under delegated authority. No Anthropic implementation. Preventive review was unavailable.",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic"
+    }
+  },
+  "inputs": {
+    "deploy/bootstrap/compose.yaml": "010705eaa3a87886a1aebaa5b0bd10480bcc3559b4f876284b141cd0ab8a2ebc",
+    "deploy/helm/ocor-poc/compose.profiles.yaml": "c141af68e0cf5d9098907d8d1c3fde3294633145aca0fec85e70591bed64d50b",
+    "infra/qualification_tools.lock.json": "5bc18dd915514cce304066c40a3ed20ae515c8920258a468bab0f769c29ca81d",
+    "infra/services.lock.json": "4d5c6d8a78f712ad25ae3993eacda607f1076198fd49e20158d66333934f8c51",
+    "infra/toolchain.lock.json": "452f08187674b3c1dfcd8b6f3410bc1f152f32abd58f520d3f4ccd09c3ef2931",
+    "inputs_tree": "60a73de8e47b38e94aeb0e2b8dedc689fab6eb35",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0049.py": "5491416d619f7ba92c6a031305941f85cf64a4dbd4a885a35ab9c61c3ae65e35",
+    "ocor-runtime/uv.lock": "85fa84ee6b9a370e7f8ecf4290837432955d42443760acaaea531e5105fbadfb",
+    "reports/tests/test_rem0071_openbao_transit_initialization.py": "0b9a27ea4025c5854dc2afecc33e3b634b183f0dd9027c9163edd584620dfb82",
+    "scripts/bootstrap_ci_environment.py": "55aa39f38c7f0cbf34bf8c8c98d7cc838d968daec4849fac1299a0e01f89853e",
+    "scripts/run_local_lane_campaign.py": "ef733248766e81e93d9785acfedbc73382f3ef2fe142659a0b0d71c9321941a2",
+    "scripts/run_qualifying_campaign.py": "14c1b60569eb1ff7d8c121d798130940ecade43df0e1fc92d196644dc8af854c",
+    "scripts/verify_external_services.py": "6bdb95c4b9ebc55c25ce5c1324469263cf885b24fd686a5dc9fa483aa7699b30"
+  },
+  "pending": {
+    "full_campaign": "PASS",
+    "historical_blocker_disposition": "The shared canonical head gate is integrated on main. The aligned candidate passes canonical selection and drift.",
+    "historical_decision_request": "OCOR-DEV-REM-0063-STATE-SYNC-MANIFEST-SELECTION",
+    "independent_verification": "GO_FOR_EVIDENCE_SEAL",
+    "measured_0049_regression": "PASS",
+    "preventive_review": "SKIPPED"
+  },
+  "preventive_review": {
+    "dispositions": [],
+    "finding_counts": {},
+    "head_sha": "39128eff200eec74cca9858d58f3f8efb398654d",
+    "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/20f7d87b44ffc54f06fa883863d700e8c63685147c23891706a8ca6e5570d5d4.json",
+    "reason": "nessun revisore disponibile: n\u00e9 di fornitore diverso dagli implementatori (codex (openai),grok (xai)) e dal verifier previsto (claude), n\u00e9 di riserva (Cursor con cursor-grok-4.6-xhigh)",
+    "request_id": "OCOR-DEV-REM-0071-39128eff200e-pre",
+    "reviewer": null,
+    "sha256": "20f7d87b44ffc54f06fa883863d700e8c63685147c23891706a8ca6e5570d5d4",
+    "size_bytes": 463,
+    "status": "SKIPPED"
+  },
+  "qualification": {
+    "alignment_diff": [
+      "M\treports/development/EXECUTION_STATE.json",
+      "M\treports/development/ITERATION_LOG.md",
+      "M\treports/development/MODEL_HANDOFF.json"
+    ],
+    "alignment_from": "39128eff200eec74cca9858d58f3f8efb398654d",
+    "allowlist_precheck": {
+      "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/0b7f9276b3189d196473d538babe58380bd62b53f1dea4699e3070b42fd9b6f2.json",
+      "sha256": "0b7f9276b3189d196473d538babe58380bd62b53f1dea4699e3070b42fd9b6f2",
+      "size_bytes": 5413
+    },
+    "base_sha": "543ddcd1eba1b1275c4e2dfea0bea94e9d7105c9",
+    "deposits": {
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/allowlist-precheck.json": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/0b7f9276b3189d196473d538babe58380bd62b53f1dea4699e3070b42fd9b6f2.json",
+        "sha256": "0b7f9276b3189d196473d538babe58380bd62b53f1dea4699e3070b42fd9b6f2",
+        "size_bytes": 5413
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/campaign-console.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/fb9bd408756c73b9050b02bf02bf38a86962986d6ca33089c43b106e607a0ce7.json",
+        "sha256": "fb9bd408756c73b9050b02bf02bf38a86962986d6ca33089c43b106e607a0ce7",
+        "size_bytes": 9010,
+        "source_sha256": "594ba2b8a7663191bc64b0e84dda4c4302aa919d5eb1ac55731c3199b5008451"
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/campaign-readiness.json": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/3c824801fb5bd14d52c9329a1b77532e685b606046b8057d3760dfd072cb7936.json",
+        "sha256": "3c824801fb5bd14d52c9329a1b77532e685b606046b8057d3760dfd072cb7936",
+        "size_bytes": 3772,
+        "source_sha256": "5b15838a21eafece1d9d61460640420afb2dba32ea5fde52be94057382a8b871"
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/campaign-result.json": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/fb9bd408756c73b9050b02bf02bf38a86962986d6ca33089c43b106e607a0ce7.json",
+        "sha256": "fb9bd408756c73b9050b02bf02bf38a86962986d6ca33089c43b106e607a0ce7",
+        "size_bytes": 9010,
+        "source_sha256": "594ba2b8a7663191bc64b0e84dda4c4302aa919d5eb1ac55731c3199b5008451"
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/distinct-openbao.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/0a449271031eff5729cc9a244ff714cfa558908057adb4a9fa6c1876a3f49829.log",
+        "sha256": "0a449271031eff5729cc9a244ff714cfa558908057adb4a9fa6c1876a3f49829",
+        "size_bytes": 99
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-01.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/c71d8f705553bf6e87a7ef93a0f10341a01c3addcddfe791679545c13d4ee4b3.log",
+        "sha256": "c71d8f705553bf6e87a7ef93a0f10341a01c3addcddfe791679545c13d4ee4b3",
+        "size_bytes": 2476,
+        "source_sha256": "a0073c8381dfd959c79a484c533cc36006ef45a6241269c557f060f65136f3d3"
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-02.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size_bytes": 0
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-03.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/09b7afce6775e36eea1325693c64e43f21e213d9d8aa06016b388e78876f3d77.log",
+        "sha256": "09b7afce6775e36eea1325693c64e43f21e213d9d8aa06016b388e78876f3d77",
+        "size_bytes": 94
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-04.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34.log",
+        "sha256": "0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34",
+        "size_bytes": 459
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-05.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413.log",
+        "sha256": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413",
+        "size_bytes": 2585
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-06.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/a1f6a9d8564e6b7b2f34fb19da68eac6e685a8039d44a98c3a541adebac04534.log",
+        "sha256": "a1f6a9d8564e6b7b2f34fb19da68eac6e685a8039d44a98c3a541adebac04534",
+        "size_bytes": 260
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-07.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/7e3cb72f0929d9a046f65080f61a7c7a79927d8f8cea143841c1a001d7efe0df.log",
+        "sha256": "7e3cb72f0929d9a046f65080f61a7c7a79927d8f8cea143841c1a001d7efe0df",
+        "size_bytes": 135
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-08.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/ca020739be4004e96c04cd8fab1fc89b0a512cce11ae839d9750c710e4dcb4e5.log",
+        "sha256": "ca020739be4004e96c04cd8fab1fc89b0a512cce11ae839d9750c710e4dcb4e5",
+        "size_bytes": 99
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-09.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/83cccaeb4ee858b51ad94c5bbb8bac4610c6c43831429134927037b7dbda1210.log",
+        "sha256": "83cccaeb4ee858b51ad94c5bbb8bac4610c6c43831429134927037b7dbda1210",
+        "size_bytes": 195,
+        "source_sha256": "4decdf8a8f99299b008494a08ba2e2c072986a10d558c7aa05e464cd0586adb3"
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-10.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/e8f1d8a1e847e610d11727b0d35c9a81b39da37c2db5a3dd5b77f681c1d9ab82.log",
+        "sha256": "e8f1d8a1e847e610d11727b0d35c9a81b39da37c2db5a3dd5b77f681c1d9ab82",
+        "size_bytes": 45
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-11.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18.log",
+        "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+        "size_bytes": 19
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-12.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/0fd77dafcbe7b809bd7607524e564c7aafdd514cafc660c2d907e68a51dc9561.log",
+        "sha256": "0fd77dafcbe7b809bd7607524e564c7aafdd514cafc660c2d907e68a51dc9561",
+        "size_bytes": 88
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-13.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/7c038ef53435308f1eba24dcd5776e6603ccff9b98661b1ac8deff75b0fd8880.log",
+        "sha256": "7c038ef53435308f1eba24dcd5776e6603ccff9b98661b1ac8deff75b0fd8880",
+        "size_bytes": 99
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-14.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/bc0bb7302197eeeb699b3438e0af6a605a6bbcf9c700c00c7ec911f4a3eb1144.log",
+        "sha256": "bc0bb7302197eeeb699b3438e0af6a605a6bbcf9c700c00c7ec911f4a3eb1144",
+        "size_bytes": 98
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-15.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/5044517877b3e85f1d28d4fa91ebbb8994e826fa17241b35147c3aa67411b920.log",
+        "sha256": "5044517877b3e85f1d28d4fa91ebbb8994e826fa17241b35147c3aa67411b920",
+        "size_bytes": 98
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-16.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/3389e0f9167e2569217560e4af4afd06842ec6061ef421d71ef6b2f07e4393d7.log",
+        "sha256": "3389e0f9167e2569217560e4af4afd06842ec6061ef421d71ef6b2f07e4393d7",
+        "size_bytes": 138
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-17.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/cdf80b5ffd93b579ff6d687670812a7fb6c5caa55f35520030821ca73e0946bd.log",
+        "sha256": "cdf80b5ffd93b579ff6d687670812a7fb6c5caa55f35520030821ca73e0946bd",
+        "size_bytes": 180
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-18.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/86c6776e897b9ae6d8f8e4143b31c080321602e5af086a1369613dc22d74305c.log",
+        "sha256": "86c6776e897b9ae6d8f8e4143b31c080321602e5af086a1369613dc22d74305c",
+        "size_bytes": 99
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-19.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size_bytes": 0
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-20.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/6df8d927934bb22ca6da541f953349b71bbbfc0f2a9f34b34fbc5d7273118285.log",
+        "sha256": "6df8d927934bb22ca6da541f953349b71bbbfc0f2a9f34b34fbc5d7273118285",
+        "size_bytes": 3138
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-21.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/ab511c45d3d4b5bdad56db779be5553f62c83d1a18a7d6b4a9e071af004dcd36.log",
+        "sha256": "ab511c45d3d4b5bdad56db779be5553f62c83d1a18a7d6b4a9e071af004dcd36",
+        "size_bytes": 1245
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-22.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/414acbbee490cb6a29abb15c5c352d66b9f05f16da20aa07775a9e275f5d9c77.log",
+        "sha256": "414acbbee490cb6a29abb15c5c352d66b9f05f16da20aa07775a9e275f5d9c77",
+        "size_bytes": 762
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-23.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/29010fb596d6c0c0d15a8c03f8908ba8fbcf0da1fb82a00709882c53fe7bc59d.log",
+        "sha256": "29010fb596d6c0c0d15a8c03f8908ba8fbcf0da1fb82a00709882c53fe7bc59d",
+        "size_bytes": 996
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-24.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/0bdb0e7f0e0367cffd41549ef30635359c5eeef4aef30cf678bce972f92bbc6c.log",
+        "sha256": "0bdb0e7f0e0367cffd41549ef30635359c5eeef4aef30cf678bce972f92bbc6c",
+        "size_bytes": 5458
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-25.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/d75189c53a89fbddcaba379b4c08b269fecb67def4c1088adf17e8afb89a325f.log",
+        "sha256": "d75189c53a89fbddcaba379b4c08b269fecb67def4c1088adf17e8afb89a325f",
+        "size_bytes": 75
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-26.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/5665215618845e6ae81d7a21000330cde6cb592b85f72c8561591b9e444d5119.log",
+        "sha256": "5665215618845e6ae81d7a21000330cde6cb592b85f72c8561591b9e444d5119",
+        "size_bytes": 313
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-27.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/2c6212101c6086d52df9ad5dee10c9cb9108ec518c977cd55f65addaef8f67e7.log",
+        "sha256": "2c6212101c6086d52df9ad5dee10c9cb9108ec518c977cd55f65addaef8f67e7",
+        "size_bytes": 99
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-28.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/4c3c0073aba52d3117c8402efc84b1f160060c393bf7e025e6d13f9102848344.log",
+        "sha256": "4c3c0073aba52d3117c8402efc84b1f160060c393bf7e025e6d13f9102848344",
+        "size_bytes": 146
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-29.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size_bytes": 0
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-30.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size_bytes": 0
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-31.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f.log",
+        "sha256": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
+        "size_bytes": 630
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-32.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/76564bdf749002bfc823ec6f2648140d25f278178479b1756ca303d7a8a8feac.log",
+        "sha256": "76564bdf749002bfc823ec6f2648140d25f278178479b1756ca303d7a8a8feac",
+        "size_bytes": 2468
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-33.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/29010fb596d6c0c0d15a8c03f8908ba8fbcf0da1fb82a00709882c53fe7bc59d.log",
+        "sha256": "29010fb596d6c0c0d15a8c03f8908ba8fbcf0da1fb82a00709882c53fe7bc59d",
+        "size_bytes": 996
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-34.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/5c1c9a18beaf6cae2dc7e57ce072e69f0fae9d4a487ff6773b137ffe575d8441.log",
+        "sha256": "5c1c9a18beaf6cae2dc7e57ce072e69f0fae9d4a487ff6773b137ffe575d8441",
+        "size_bytes": 181
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-35.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/51f46d20006665ad8b3b6b082eb07aa40ae80be30809504320071b311c869374.log",
+        "sha256": "51f46d20006665ad8b3b6b082eb07aa40ae80be30809504320071b311c869374",
+        "size_bytes": 340
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-36.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/3e0be73662e6e6fd830c107acfce112ad504b6b1ef865c6e74f6f08e70bcf70f.log",
+        "sha256": "3e0be73662e6e6fd830c107acfce112ad504b6b1ef865c6e74f6f08e70bcf70f",
+        "size_bytes": 1712
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-37.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/abf173105c169b364e331941cc67d8cc0d536d0f3be6929c6263c0723a9d4866.log",
+        "sha256": "abf173105c169b364e331941cc67d8cc0d536d0f3be6929c6263c0723a9d4866",
+        "size_bytes": 15272
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-38.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/ea6c5eca432eef64c81bf3a2c7f6df5e41347fd50f65dba5f93a6924806d5d85.log",
+        "sha256": "ea6c5eca432eef64c81bf3a2c7f6df5e41347fd50f65dba5f93a6924806d5d85",
+        "size_bytes": 252
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-39.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/9e1b1b8edb73cb58dc20fd4a044d9ae8d17c9f801e939b1f46a4c640bfa4a83a.log",
+        "sha256": "9e1b1b8edb73cb58dc20fd4a044d9ae8d17c9f801e939b1f46a4c640bfa4a83a",
+        "size_bytes": 91258,
+        "source_sha256": "1dcc96490898a6050e598d1c57401f071d74816d3e1806dae91d5c4e1b1a7fb9"
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-40.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/2cde1c9e0de57103c4bf81e0b1c3a76a88b6a2773c994c4e9e4a4782fde0865a.log",
+        "sha256": "2cde1c9e0de57103c4bf81e0b1c3a76a88b6a2773c994c4e9e4a4782fde0865a",
+        "size_bytes": 609
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-41.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/13f0f39f334001b8462bd193199e41aa491c6e0da2509763a639241ade2d36aa.log",
+        "sha256": "13f0f39f334001b8462bd193199e41aa491c6e0da2509763a639241ade2d36aa",
+        "size_bytes": 660
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-42.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/3caf27f60259e41f906898d2a1ea0d579a486dc88cb7f960156b42dbda1c6ecb.log",
+        "sha256": "3caf27f60259e41f906898d2a1ea0d579a486dc88cb7f960156b42dbda1c6ecb",
+        "size_bytes": 99
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-43.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/baaf234d6e1634b6a6f9429d7acf4375be15b4b5fbd1053b7e51c63a9f10fb71.log",
+        "sha256": "baaf234d6e1634b6a6f9429d7acf4375be15b4b5fbd1053b7e51c63a9f10fb71",
+        "size_bytes": 121
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-44.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/4c1b71066269b1bd3cc2b555019ae075d7f942952f19455afe3d46487678bff2.log",
+        "sha256": "4c1b71066269b1bd3cc2b555019ae075d7f942952f19455afe3d46487678bff2",
+        "size_bytes": 3742
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-45.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/8de31aecc5be33dca62ae794d61cb575cf47a8120f3620974f46b389bc1434b3.log",
+        "sha256": "8de31aecc5be33dca62ae794d61cb575cf47a8120f3620974f46b389bc1434b3",
+        "size_bytes": 904
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-46.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/7b5dfdca6d8556adf102ec4afe428965c41b00528caf5e93f04bd4e67a25c593.log",
+        "sha256": "7b5dfdca6d8556adf102ec4afe428965c41b00528caf5e93f04bd4e67a25c593",
+        "size_bytes": 341
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-47.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/7b5dfdca6d8556adf102ec4afe428965c41b00528caf5e93f04bd4e67a25c593.log",
+        "sha256": "7b5dfdca6d8556adf102ec4afe428965c41b00528caf5e93f04bd4e67a25c593",
+        "size_bytes": 341
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-48.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/7b5dfdca6d8556adf102ec4afe428965c41b00528caf5e93f04bd4e67a25c593.log",
+        "sha256": "7b5dfdca6d8556adf102ec4afe428965c41b00528caf5e93f04bd4e67a25c593",
+        "size_bytes": 341
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-49.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/04fd20a4fd880162264b72c64e7c7755e935b979fcc014fcb162d2c50e557a44.log",
+        "sha256": "04fd20a4fd880162264b72c64e7c7755e935b979fcc014fcb162d2c50e557a44",
+        "size_bytes": 441
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-50.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/aed486a5a7c9ee7898d495b6d110c20fcad9256f06bb7bc0c78e6954d454239f.log",
+        "sha256": "aed486a5a7c9ee7898d495b6d110c20fcad9256f06bb7bc0c78e6954d454239f",
+        "size_bytes": 49
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-51.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/e1f31d0d7c78c62feed6c73f3404f8e16553eb975ac080c9db506168fe58da08.log",
+        "sha256": "e1f31d0d7c78c62feed6c73f3404f8e16553eb975ac080c9db506168fe58da08",
+        "size_bytes": 67
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-52.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/fdc2e563d580cad33cd7ac48b21debbc91d97995446662f17993e5934448e8b5.log",
+        "sha256": "fdc2e563d580cad33cd7ac48b21debbc91d97995446662f17993e5934448e8b5",
+        "size_bytes": 5323
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/gate-53.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/7a366686fedf2d042ac164c915df6cc6604cba9c052a776ec3b5efbde2d8e69c.log",
+        "sha256": "7a366686fedf2d042ac164c915df6cc6604cba9c052a776ec3b5efbde2d8e69c",
+        "size_bytes": 83
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/lane-1-bootstrap.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/f3433a62ba598a3e17019223c3d34e0b845e49a60290c91bbbcd6f5963d2b08b.log",
+        "sha256": "f3433a62ba598a3e17019223c3d34e0b845e49a60290c91bbbcd6f5963d2b08b",
+        "size_bytes": 18311,
+        "source_sha256": "9bd51e0a5d999d2ba69ee2742ace5209bd59531621ad0e76d1b7577f30631556"
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/lane-1-lane_result.json": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/4ab7e66e4a785e94049b69779b59659a58b96bcc5e236845f84921723dbe995a.json",
+        "sha256": "4ab7e66e4a785e94049b69779b59659a58b96bcc5e236845f84921723dbe995a",
+        "size_bytes": 435
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/lane-2-bootstrap.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/469b5455c890ac9d564ec922fa9513dfcd67f9ffddfb6ac02481cd0f0b4250ec.log",
+        "sha256": "469b5455c890ac9d564ec922fa9513dfcd67f9ffddfb6ac02481cd0f0b4250ec",
+        "size_bytes": 17569,
+        "source_sha256": "81d588bbb078e5cd69d40c5323fc3b3e8b0597ec7689f811749776c6c85ca4b9"
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/lane-2-lane_result.json": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/9c888d57de228646f56c92f9b4aa1a869244b77f88cadff03101ceefca9f758c.json",
+        "sha256": "9c888d57de228646f56c92f9b4aa1a869244b77f88cadff03101ceefca9f758c",
+        "size_bytes": 436
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/lane-3-bootstrap.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/bd1301006a13c4f1f9fe5d8e0636dbd3493bf9bce6615037e68c0ceb3a7a41e5.log",
+        "sha256": "bd1301006a13c4f1f9fe5d8e0636dbd3493bf9bce6615037e68c0ceb3a7a41e5",
+        "size_bytes": 17858,
+        "source_sha256": "9f4a86b54c433f807dd829ee5b3a6b0f20aaa935e8ff950b9543f854075e8a21"
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/lane-3-lane_result.json": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/947b04db11df57ea50a9a81026a2723bbd1e284b2e7849cee48515f7fe9b388d.json",
+        "sha256": "947b04db11df57ea50a9a81026a2723bbd1e284b2e7849cee48515f7fe9b388d",
+        "size_bytes": 436
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/lane-4-bootstrap.log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/739586f7ba66f0a81e116aa5b6bc1c7fe56c455443b4c54637133858da36fa53.log",
+        "sha256": "739586f7ba66f0a81e116aa5b6bc1c7fe56c455443b4c54637133858da36fa53",
+        "size_bytes": 18355,
+        "source_sha256": "143871409dcc8537fbb5cc8e8b918bd980be87d824a1ba8656157306974800e2"
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/lane-4-lane_result.json": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/c4fe5386a3a6f12b8d550eec823c27066fd0a72742fcfdae9ebfc713a9b91da1.json",
+        "sha256": "c4fe5386a3a6f12b8d550eec823c27066fd0a72742fcfdae9ebfc713a9b91da1",
+        "size_bytes": 436
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/pin-inventory.json": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/cf13f56cfba621be0562c92bb2a0b3cef07a8b178bc128e5c50f24b70920b3f9.json",
+        "sha256": "cf13f56cfba621be0562c92bb2a0b3cef07a8b178bc128e5c50f24b70920b3f9",
+        "size_bytes": 11019
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/pre-campaign-gates.json": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/2f01b61bc5ebf2e52abd7a23cbf5ae38c82dcc65545da11a74b6b2499e8c0cc6.json",
+        "sha256": "2f01b61bc5ebf2e52abd7a23cbf5ae38c82dcc65545da11a74b6b2499e8c0cc6",
+        "size_bytes": 66849,
+        "source_sha256": "cf247872d4a526894deb3741af30674b3e9ff8b708311a51246cbea134e3ae3d"
+      },
+      "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/preventive-review.json": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/20f7d87b44ffc54f06fa883863d700e8c63685147c23891706a8ca6e5570d5d4.json",
+        "sha256": "20f7d87b44ffc54f06fa883863d700e8c63685147c23891706a8ca6e5570d5d4",
+        "size_bytes": 463
+      }
+    },
+    "distinct_openbao": {
+      "command": "python -m pytest -q -p no:cacheprovider --tb=short reports/tests/test_rem0071_openbao_transit_initialization.py",
+      "container_residue": [],
+      "execution_commit": "918f668dee32a8d764f1cfd2ead1237d49a1e4e4",
+      "exit_code": 0,
+      "failed": 0,
+      "limit_seconds": 2700,
+      "output": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/0a449271031eff5729cc9a244ff714cfa558908057adb4a9fa6c1876a3f49829.log",
+        "sha256": "0a449271031eff5729cc9a244ff714cfa558908057adb4a9fa6c1876a3f49829",
+        "size_bytes": 99
+      },
+      "passed": 23,
+      "skipped": 0,
+      "status": "PASS"
+    },
+    "execution_commit": "918f668dee32a8d764f1cfd2ead1237d49a1e4e4",
+    "full_campaign": {
+      "command": "python scripts/run_local_lane_campaign.py --execute <output-dir> --expected-head 918f668dee32a8d764f1cfd2ead1237d49a1e4e4 --tool-bin <locked-tool-bin> --tool-bin <locked-node-bin>",
+      "console": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/fb9bd408756c73b9050b02bf02bf38a86962986d6ca33089c43b106e607a0ce7.json",
+        "sha256": "fb9bd408756c73b9050b02bf02bf38a86962986d6ca33089c43b106e607a0ce7",
+        "size_bytes": 9010,
+        "source_sha256": "594ba2b8a7663191bc64b0e84dda4c4302aa919d5eb1ac55731c3199b5008451"
+      },
+      "counts": {
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0,
+        "tests": 60189
+      },
+      "duration_seconds": 2979.081,
+      "execution_commit": "918f668dee32a8d764f1cfd2ead1237d49a1e4e4",
+      "exit_code": 0,
+      "host_residue": {
+        "containers": [],
+        "networks": [],
+        "root_image": false,
+        "volumes": []
+      },
+      "lanes_run": 4,
+      "limit_seconds": 5400,
+      "margin_seconds": 2420.919,
+      "mode": "FOUR_LANE",
+      "power_end": {
+        "read_at": "2026-12-12T09:19:26Z",
+        "source": "MAINS",
+        "supplies": {
+          "ADP0": {
+            "online": "1",
+            "type": "Mains"
+          },
+          "BAT0": {
+            "status": "Full",
+            "type": "Battery"
+          },
+          "ucsi-source-psy-USBC000:001": {
+            "online": "0",
+            "status": "Not charging",
+            "type": "USB"
+          },
+          "ucsi-source-psy-USBC000:002": {
+            "online": "0",
+            "status": "Not charging",
+            "type": "USB"
+          }
+        }
+      },
+      "power_start": {
+        "read_at": "2026-12-12T08:29:46Z",
+        "source": "MAINS",
+        "supplies": {
+          "ADP0": {
+            "online": "1",
+            "type": "Mains"
+          },
+          "BAT0": {
+            "status": "Full",
+            "type": "Battery"
+          },
+          "ucsi-source-psy-USBC000:001": {
+            "online": "0",
+            "status": "Not charging",
+            "type": "USB"
+          },
+          "ucsi-source-psy-USBC000:002": {
+            "online": "0",
+            "status": "Not charging",
+            "type": "USB"
+          }
+        }
+      },
+      "readiness": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/3c824801fb5bd14d52c9329a1b77532e685b606046b8057d3760dfd072cb7936.json",
+        "sha256": "3c824801fb5bd14d52c9329a1b77532e685b606046b8057d3760dfd072cb7936",
+        "size_bytes": 3772,
+        "source_sha256": "5b15838a21eafece1d9d61460640420afb2dba32ea5fde52be94057382a8b871"
+      },
+      "result_artefact": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/fb9bd408756c73b9050b02bf02bf38a86962986d6ca33089c43b106e607a0ce7.json",
+        "sha256": "fb9bd408756c73b9050b02bf02bf38a86962986d6ca33089c43b106e607a0ce7",
+        "size_bytes": 9010,
+        "source_sha256": "594ba2b8a7663191bc64b0e84dda4c4302aa919d5eb1ac55731c3199b5008451"
+      },
+      "status": "PASS",
+      "union": {
+        "collected": 60189,
+        "duplicated": [],
+        "executed": 60189,
+        "lanes": [
+          1271,
+          22174,
+          20935,
+          15809
+        ],
+        "missing": [],
+        "unexpected": []
+      }
+    },
+    "pin_inventory": {
+      "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/cf13f56cfba621be0562c92bb2a0b3cef07a8b178bc128e5c50f24b70920b3f9.json",
+      "sha256": "cf13f56cfba621be0562c92bb2a0b3cef07a8b178bc128e5c50f24b70920b3f9",
+      "size_bytes": 11019
+    },
+    "pre_campaign_gate": {
+      "counts": {
+        "NOT_EXECUTED": 7,
+        "PASS": 53
+      },
+      "execution_commit": "918f668dee32a8d764f1cfd2ead1237d49a1e4e4",
+      "exit_code": 0,
+      "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/2f01b61bc5ebf2e52abd7a23cbf5ae38c82dcc65545da11a74b6b2499e8c0cc6.json",
+      "sha256": "2f01b61bc5ebf2e52abd7a23cbf5ae38c82dcc65545da11a74b6b2499e8c0cc6",
+      "size_bytes": 66849,
+      "source_sha256": "cf247872d4a526894deb3741af30674b3e9ff8b708311a51246cbea134e3ae3d",
+      "status": "PASS"
+    }
+  },
+  "raw_output_redactions": [
+    "Replace user-home paths with ~ in deposited logs and XML. Redact any generated fixture token in OpenBao traceback contexts.",
+    "In the alignment follow-up, user-home prefixes in the deposited logs and run result were replaced by ~. No test cases were omitted.",
+    {
+      "affected_artifacts": {
+        "campaign-console.log": {
+          "deposited_sha256": "fb9bd408756c73b9050b02bf02bf38a86962986d6ca33089c43b106e607a0ce7",
+          "home_prefix_replaced": 20,
+          "source_sha256": "594ba2b8a7663191bc64b0e84dda4c4302aa919d5eb1ac55731c3199b5008451"
+        },
+        "campaign-readiness.json": {
+          "deposited_sha256": "3c824801fb5bd14d52c9329a1b77532e685b606046b8057d3760dfd072cb7936",
+          "home_prefix_replaced": 1,
+          "source_sha256": "5b15838a21eafece1d9d61460640420afb2dba32ea5fde52be94057382a8b871"
+        },
+        "campaign-result.json": {
+          "deposited_sha256": "fb9bd408756c73b9050b02bf02bf38a86962986d6ca33089c43b106e607a0ce7",
+          "home_prefix_replaced": 20,
+          "source_sha256": "594ba2b8a7663191bc64b0e84dda4c4302aa919d5eb1ac55731c3199b5008451"
+        },
+        "gate-01.log": {
+          "deposited_sha256": "c71d8f705553bf6e87a7ef93a0f10341a01c3addcddfe791679545c13d4ee4b3",
+          "home_prefix_replaced": 3,
+          "source_sha256": "a0073c8381dfd959c79a484c533cc36006ef45a6241269c557f060f65136f3d3"
+        },
+        "gate-09.log": {
+          "deposited_sha256": "83cccaeb4ee858b51ad94c5bbb8bac4610c6c43831429134927037b7dbda1210",
+          "home_prefix_replaced": 1,
+          "source_sha256": "4decdf8a8f99299b008494a08ba2e2c072986a10d558c7aa05e464cd0586adb3"
+        },
+        "gate-39.log": {
+          "deposited_sha256": "9e1b1b8edb73cb58dc20fd4a044d9ae8d17c9f801e939b1f46a4c640bfa4a83a",
+          "home_prefix_replaced": 3,
+          "source_sha256": "1dcc96490898a6050e598d1c57401f071d74816d3e1806dae91d5c4e1b1a7fb9"
+        },
+        "lane-1-bootstrap.log": {
+          "deposited_sha256": "f3433a62ba598a3e17019223c3d34e0b845e49a60290c91bbbcd6f5963d2b08b",
+          "home_prefix_replaced": 1,
+          "source_sha256": "9bd51e0a5d999d2ba69ee2742ace5209bd59531621ad0e76d1b7577f30631556"
+        },
+        "lane-2-bootstrap.log": {
+          "deposited_sha256": "469b5455c890ac9d564ec922fa9513dfcd67f9ffddfb6ac02481cd0f0b4250ec",
+          "home_prefix_replaced": 1,
+          "source_sha256": "81d588bbb078e5cd69d40c5323fc3b3e8b0597ec7689f811749776c6c85ca4b9"
+        },
+        "lane-3-bootstrap.log": {
+          "deposited_sha256": "bd1301006a13c4f1f9fe5d8e0636dbd3493bf9bce6615037e68c0ceb3a7a41e5",
+          "home_prefix_replaced": 1,
+          "source_sha256": "9f4a86b54c433f807dd829ee5b3a6b0f20aaa935e8ff950b9543f854075e8a21"
+        },
+        "lane-4-bootstrap.log": {
+          "deposited_sha256": "739586f7ba66f0a81e116aa5b6bc1c7fe56c455443b4c54637133858da36fa53",
+          "home_prefix_replaced": 1,
+          "source_sha256": "143871409dcc8537fbb5cc8e8b918bd980be87d824a1ba8656157306974800e2"
+        },
+        "pre-campaign-gates.json": {
+          "deposited_sha256": "2f01b61bc5ebf2e52abd7a23cbf5ae38c82dcc65545da11a74b6b2499e8c0cc6",
+          "home_prefix_replaced": 1,
+          "source_sha256": "cf247872d4a526894deb3741af30674b3e9ff8b708311a51246cbea134e3ae3d"
+        }
+      },
+      "home_prefix": "Replaced with ~ in the new deposits.",
+      "pre_campaign_gate": "The stored gate receipt adds repository deposit references to the original per-step records.",
+      "scope": "This qualification only"
+    },
+    {
+      "function": "test_incompatible_existing_key_fails_closed",
+      "logs": [
+        {
+          "function_lines": [
+            32,
+            37,
+            131,
+            132
+          ],
+          "module_lines": [
+            4,
+            21,
+            25,
+            32,
+            37,
+            42,
+            47,
+            54,
+            67,
+            86,
+            93,
+            100,
+            105,
+            110,
+            115,
+            120,
+            125,
+            130,
+            131,
+            132,
+            133,
+            134,
+            135,
+            136,
+            137,
+            138,
+            139,
+            140,
+            141,
+            142,
+            143,
+            144
+          ],
+          "sha256": "d3f64671759c625e0fce74cb911b6640e2cc7a2b1b371798dc4d6ea6dac38c97"
+        },
+        {
+          "function_lines": [
+            33,
+            38,
+            130,
+            131
+          ],
+          "module_lines": [
+            4,
+            21,
+            25,
+            33,
+            38,
+            43,
+            48,
+            55,
+            68,
+            87,
+            93,
+            99,
+            104,
+            109,
+            114,
+            119,
+            124,
+            129,
+            130,
+            131,
+            132,
+            133,
+            134,
+            135,
+            136,
+            137,
+            138,
+            139,
+            140,
+            141,
+            142,
+            143
+          ],
+          "sha256": "fdcc79294f78458cfbae0fa1bc6b56300fd931bdb31255848a9d0e680eaf8bc1"
+        }
+      ],
+      "module_stem": "test_rem0071_openbao_transit_initialization",
+      "reason": "VF-003. The disposable token filter also masked test symbols. Line numbers are one-based. Restore the module stem before .py and the function name after :: or in, preserving any parameter suffix. Deposits unchanged."
+    }
+  ],
+  "regression": {
+    "applies_to_current_code": true,
+    "artefacts": {
+      "log": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/ae492130ac403fa7cf13dc74977435e535a0c3aadb57044bcf0c7889337b2c17.log",
+        "sha256": "ae492130ac403fa7cf13dc74977435e535a0c3aadb57044bcf0c7889337b2c17",
+        "size_bytes": 513
+      },
+      "teardown": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/111f609ffa736972687122c67d04e58c4c937e11046f4672dd452a91b834558d.log",
+        "sha256": "111f609ffa736972687122c67d04e58c4c937e11046f4672dd452a91b834558d",
+        "size_bytes": 147
+      },
+      "trace": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/c25d73cd083886feaaa7682ca864bd556c357a5ae20c8c6db64841b231ee83b7.trace",
+        "sha256": "c25d73cd083886feaaa7682ca864bd556c357a5ae20c8c6db64841b231ee83b7",
+        "size_bytes": 7979
+      },
+      "xml": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/18ee2e7998888dc2899349aaf36708ff7afc56ac95c7e87adf008d9b10b076de.xml",
+        "sha256": "18ee2e7998888dc2899349aaf36708ff7afc56ac95c7e87adf008d9b10b076de",
+        "size_bytes": 58372
+      }
+    },
+    "collection_sha256": "922a31b4bd249ccff7a68ee5e123f88d2e3dcf131820ce6c22ba378670fa5fbf",
+    "duration_seconds": 2316.805,
+    "execution_commit": "786baeec93df6d7b62b5e6246afba403db53ad2c",
+    "harness_equivalence": "One replay of the same suite, supervisor, commit and limits after governed reset. The recorded result is from the replay only.",
+    "historical_attempts": [
+      {
+        "classification": "Task deadline reached after the scheduled Helm job waited for its next tick. The Helm case passed and the JUnit was incomplete. No counts carried over.",
+        "diagnosis_sha256": "d785cea632573dfe0959a289542ae7553a70d045193e51461b62a2c7355f8ff9",
+        "execution_commit": "786baeec93df6d7b62b5e6246afba403db53ad2c",
+        "status": "DIAGNOSTIC_NOT_QUALIFYING"
+      }
+    ],
+    "limit_seconds": 2700,
+    "record": "reports/evidence/G4/OCOR-DEV-0049.requalified-rem0071.json",
+    "record_sha256": "767b5c9ae644b759b43bd0b326e8506282870422efe89e146eed8ffed22c9c50",
+    "reset_after_exit": 0,
+    "result": {
+      "failed": 0,
+      "not_executed": 0,
+      "passed": 390,
+      "skipped": 0,
+      "xfailed": 0
+    },
+    "result_artefact": {
+      "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/bb06c37dbd248e8445b831154bb1968da0ca84bb382241fb31d369007cac55c3.json",
+      "sha256": "bb06c37dbd248e8445b831154bb1968da0ca84bb382241fb31d369007cac55c3",
+      "size_bytes": 2409
+    },
+    "resumed_by": "Codex CLI (OpenAI), reserve. The preceding Codex iteration executed the regression and retained its result, JUnit and system-call trace.",
+    "started_at": "2026-12-12T07:00:27.315727+00:00",
+    "status": "PASS",
+    "supervisor_poll_seconds": 5,
+    "supervisor_sha256": "af913beb597d904efdc077a20ea53ce7d0fe6fd49c56bc7253aea291cef557d0",
+    "teardown_exit": 0,
+    "tracked_file_count": 137,
+    "validator_result_sha256": "bb06c37dbd248e8445b831154bb1968da0ca84bb382241fb31d369007cac55c3"
+  },
+  "roles": {
+    "current_iteration": {
+      "agent": "Codex CLI",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "loop_iteration": 1,
+      "model": "gpt-6.3-astra",
+      "provider": "OpenAI",
+      "role": "reserve",
+      "scope": "Seal and integration after the 12 December loop restart. Model identifier under ASTRA-63."
+    },
+    "implementers": [
+      {
+        "agent": "Codex CLI",
+        "cli_version": "0.170.0",
+        "effort": "NOT_EXPOSED_BY_RUNTIME",
+        "iteration_epochs": [
+          "Before the 11 December restart: 38, 39.",
+          "After restart: 2, 3, 18 (decoder commits), 19 and 20 (interrupted attempts), 21, 24. No interrupted attempt counts as a pass."
+        ],
+        "loop_iterations": [
+          38,
+          39,
+          2,
+          3,
+          18,
+          19,
+          20,
+          21,
+          24
+        ],
+        "model": "NOT_EXPOSED_BY_RUNTIME",
+        "provider": "OpenAI",
+        "scope": "Transit initialisation and typed HTTP and JSON errors, measured regression, qualification and verification handoff."
+      }
+    ],
+    "loop_additional_exclusions": {
+      "xAI": "Grok Build was launched by the loop and stopped at quota exhaustion. The candidate contains no Grok Build implementation commits."
+    },
+    "preventive_reviewer": null,
+    "qualification_iteration": {
+      "agent": "Codex CLI",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "loop_iteration": 24,
+      "model": "NOT_EXPOSED_BY_RUNTIME",
+      "provider": "OpenAI",
+      "role": "reserve"
+    },
+    "seal_implementer": {
+      "agent": "Codex CLI",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "loop_iteration": 1,
+      "model": "gpt-6.3-astra",
+      "provider": "OpenAI",
+      "role": "reserve",
+      "scope": "Seal and integration after the 12 December loop restart. Model identifier under ASTRA-63."
+    },
+    "verifier": {
+      "agent": "Claude Code",
+      "effort": "NOT_REPORTED_IN_VERDICT",
+      "independence_limits": "Separate process and clean context. The same model decided the OpenBao option under delegated authority. No Anthropic implementation. Preventive review was unavailable.",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic"
+    },
+    "verifier_excluded_providers": [
+      "OpenAI",
+      "xAI"
+    ],
+    "verifier_status": "GO_FOR_EVIDENCE_SEAL"
+  },
+  "scope": {
+    "0049_test_blob_unchanged": true,
+    "ast_other_nodes_unchanged": true,
+    "base": "2891ebb85308176693986e6c391bc816a0b1d6d8",
+    "changes": [
+      "call",
+      "ensure_keys"
+    ],
+    "compose_other_fields_unchanged": true,
+    "head": "f133f8d6f446bc6aecd2d2e6db0eb9479b51278f",
+    "transit_consumers": [
+      [
+        670,
+        "verify"
+      ],
+      [
+        898,
+        "verify"
+      ],
+      [
+        1575,
+        "public_key"
+      ],
+      [
+        1583,
+        "encrypt"
+      ],
+      [
+        1635,
+        "sign"
+      ],
+      [
+        1677,
+        "decrypt"
+      ],
+      [
+        1889,
+        "sign"
+      ]
+    ]
+  },
+  "seal_role_scan": {
+    "authority": "RECORD-ROLES-COHERENCE-SCAN (2026-11-09)",
+    "command": "python3 ~/.ocor-codex/rem-0071/cycle0-disposition/seal.py",
+    "command_sha256": "5f58e547971b91605dc34c01567aefa1c49853f0b3a20864dc3656e5697292ce",
+    "comparisons": 29,
+    "corrected": [
+      "VF-002",
+      "Include the additional xAI exclusion in the 0049 regression record."
+    ],
+    "errors": [],
+    "head": "f497ec89376036d90e826b5118ee41ee7d33ff4f",
+    "stdout_sha256": "3b1cae5ebe910adecfceff1aa6c567c9e1821c1dcfca6793e9b18dd6cad0340b"
+  },
+  "sealed_at": "2026-12-12T12:22:47+00:00",
+  "self_check": {
+    "covered_by_regression": "The existing consumers still prove backup, restore and readiness on the pinned backend. This unit claims the specific Transit initialisation criteria only.",
+    "inventory": {
+      "command": "rg -n 'class Transit|def (call|ensure_keys|encrypt|decrypt|sign|verify|public_key)|\\btransit\\.' deploy/helm/ocor-poc/compose.profiles.yaml",
+      "file": "deploy/helm/ocor-poc/compose.profiles.yaml",
+      "methods": [
+        "call",
+        "ensure_keys",
+        "encrypt",
+        "decrypt",
+        "sign",
+        "verify",
+        "public_key"
+      ],
+      "retained_consumers": [
+        {
+          "disposition": "The existing consumer uses Transit.call. Downstream response field semantics are outside the two methods authorised by the Product Owner.",
+          "function": "encrypt",
+          "integration_test": "ocor-runtime/tests/tasks/test_ocor_dev_0049.py::test_helm_profile_on_kubernetes_backs_up_restores_and_gates_readiness",
+          "uses_shared_decoder": true
+        },
+        {
+          "disposition": "The existing consumer uses Transit.call. Downstream response field semantics are outside the two methods authorised by the Product Owner.",
+          "function": "decrypt",
+          "integration_test": "ocor-runtime/tests/tasks/test_ocor_dev_0049.py::test_helm_profile_on_kubernetes_backs_up_restores_and_gates_readiness",
+          "uses_shared_decoder": true
+        },
+        {
+          "disposition": "The existing consumer uses Transit.call. Downstream response field semantics are outside the two methods authorised by the Product Owner.",
+          "function": "sign",
+          "integration_test": "ocor-runtime/tests/tasks/test_ocor_dev_0049.py::test_helm_profile_on_kubernetes_backs_up_restores_and_gates_readiness",
+          "uses_shared_decoder": true
+        },
+        {
+          "disposition": "The existing consumer uses Transit.call. Downstream response field semantics are outside the two methods authorised by the Product Owner.",
+          "function": "verify",
+          "integration_test": "ocor-runtime/tests/tasks/test_ocor_dev_0049.py::test_helm_profile_on_kubernetes_backs_up_restores_and_gates_readiness",
+          "uses_shared_decoder": true
+        },
+        {
+          "disposition": "The existing consumer uses Transit.call. Downstream response field semantics are outside the two methods authorised by the Product Owner.",
+          "function": "public_key",
+          "integration_test": "ocor-runtime/tests/tasks/test_ocor_dev_0049.py::test_helm_profile_on_kubernetes_backs_up_restores_and_gates_readiness",
+          "uses_shared_decoder": true
+        }
+      ]
+    },
+    "mechanical_scan": {
+      "cell_counts": {
+        "FIXED": 2,
+        "N/A": 6,
+        "PASS": 24
+      },
+      "cells": 32,
+      "checked_at": "2026-12-12T07:49:01.397228+00:00",
+      "code_head": "786baeec93df6d7b62b5e6246afba403db53ad2c",
+      "collection_sha256": "742d9e42f3d59f3856501406d15c590e3c219ced27e0d6d7487b4c6dd56aa8c3",
+      "command": "Read the unit JSON, enumerate its eight cells per path, and run pytest --collect-only -q -p no:cacheprovider on each complete test identifier.",
+      "errors_corrected": [],
+      "errors_found": [],
+      "role_checks": 4,
+      "rows": 4,
+      "rule": "SELF-CHECK-CELL-SCAN (2026-11-09); RECORD-ROLES-COHERENCE-SCAN (2026-11-09)",
+      "status": "PASS",
+      "stdout_sha256": "7be3cb3a8c648c9963082d483561c390fff142f707ca67cfbbd1e5755876b67d",
+      "table_sha256": "07c290263247d1b5a76232967a86a5b24be9bc98f9e901602e45e456dabfbff5",
+      "test_ids": 11
+    },
+    "method": [
+      "SELF-CHECK-CHECKLIST (2026-11-08)",
+      "SELF-CHECK-CLASS-COVERAGE (2026-11-08)",
+      "SELF-CHECK-PATH-INVENTORY (2026-11-09)",
+      "SELF-CHECK-CELL-SCAN (2026-11-09)",
+      "SELF-CHECK-ORACOLO (2026-11-14)"
+    ],
+    "rows": [
+      {
+        "checks": {
+          "finite_numbers": "PASS. The strict JSON parser rejects non-finite constants and float overflow at any depth.",
+          "fixed_text": "N/A. Generic HTTP decoding receives a JSON object and has no field that takes a fixed textual format.",
+          "oracle": "PASS. Python JSON decoding and the real pinned OpenBao responses supply the positive and negative outcomes.",
+          "record_integrity": "N/A. This method supplies the parsed response to the consumer and receives no normative signed record.",
+          "resource_lifetime": "PASS. The response context closes when a body read fails. HTTP error handles close on the error path.",
+          "strict_decoding": "FIXED. HTTP parser and JSON decoder exception classes return the typed OSError. Tests cover malformed protocol, incomplete reads, malformed UTF-8, nested surrogate escapes and the decoder recursion limit. A valid surrogate pair survives.",
+          "typed_errors": "FIXED. The class of decoder and protocol errors includes recursion, strict UTF-8, JSON value errors and HTTP exceptions. Response content is outside the error message.",
+          "types_before_conversion": "PASS. The decoded root is checked as an object before being returned. Null and array replies are rejected. An empty HTTP body is the existing no-content result."
+        },
+        "external_read": true,
+        "file": "deploy/helm/ocor-poc/compose.profiles.yaml",
+        "function": "Transit.call",
+        "paths": [
+          "HTTP request, headers, response body, close and JSON decode"
+        ],
+        "tests": [
+          "reports/tests/test_rem0071_openbao_transit_initialization.py::test_invalid_openbao_http_response_reports_typed_error",
+          "reports/tests/test_rem0071_openbao_transit_initialization.py::test_truncated_openbao_http_response_reports_typed_error_and_closes_response",
+          "reports/tests/test_rem0071_openbao_transit_initialization.py::test_malformed_openbao_response_is_a_typed_error",
+          "reports/tests/test_rem0071_openbao_transit_initialization.py::test_valid_utf8_and_surrogate_pair_are_accepted",
+          "reports/tests/test_rem0071_openbao_transit_initialization.py::test_concurrent_initialisers_confirm_real_mount_and_keys"
+        ]
+      },
+      {
+        "checks": {
+          "finite_numbers": "PASS. Transit.call already rejects non-finite JSON numbers even in data that the mount check ignores.",
+          "fixed_text": "PASS. Look up the exact mount path and compare the engine to the fixed transit type without conversion.",
+          "oracle": "PASS. The pinned OpenBao backend supplies the exact mount map before and after the concurrent writes.",
+          "record_integrity": "N/A. The mount value is service metadata, and this function creates no normative record.",
+          "resource_lifetime": "PASS. The shared transport releases the response before the inventory is consumed.",
+          "strict_decoding": "PASS. Both reads consume the object emitted by Transit.call, including strict UTF-8 and JSON error translation.",
+          "typed_errors": "PASS. Missing or incompatible mounts, inaccessible inventory and the bad response from transport each fail before key creation.",
+          "types_before_conversion": "PASS. Require a nonempty mount map, the exact mount name, an object entry and its transit type before proceeding."
+        },
+        "external_read": true,
+        "file": "deploy/helm/ocor-poc/compose.profiles.yaml",
+        "function": "Transit.ensure_keys.read_mounts",
+        "paths": [
+          "initial mount inventory",
+          "reread after successful create or HTTP 400"
+        ],
+        "tests": [
+          "reports/tests/test_rem0071_openbao_transit_initialization.py::test_existing_non_transit_mount_is_rejected_before_key_creation",
+          "reports/tests/test_rem0071_openbao_transit_initialization.py::test_http_400_with_mount_still_absent_is_rejected",
+          "reports/tests/test_rem0071_openbao_transit_initialization.py::test_denied_mount_read_is_fatal",
+          "reports/tests/test_rem0071_openbao_transit_initialization.py::test_unavailable_openbao_is_fatal",
+          "reports/tests/test_rem0071_openbao_transit_initialization.py::test_malformed_openbao_response_is_a_typed_error",
+          "reports/tests/test_rem0071_openbao_transit_initialization.py::test_concurrent_initialisers_confirm_real_mount_and_keys"
+        ]
+      },
+      {
+        "checks": {
+          "finite_numbers": "PASS. The common transport checks finite numbers before returning the reply. The creator ignores all body fields.",
+          "fixed_text": "N/A. This path consumes only the typed return or error status of the POST call.",
+          "oracle": "PASS. Two real initialisers observe 204 and 400 on the same mount and each can subsequently encrypt and sign.",
+          "record_integrity": "N/A. These OpenBao POST requests create service configuration and do not produce a normative record.",
+          "resource_lifetime": "PASS. The common transport closes successful responses and HTTP error handles before confirmation.",
+          "strict_decoding": "PASS. All transport responses pass the same strict decoder before the create outcome is used.",
+          "typed_errors": "PASS. Only status 400 is eligible for the subsequent authoritative reread. Other errors remain fatal.",
+          "types_before_conversion": "PASS. Only HTTP status 400 enters confirmation after an error. Successful response bodies do not establish readiness."
+        },
+        "external_read": true,
+        "file": "deploy/helm/ocor-poc/compose.profiles.yaml",
+        "function": "Transit.ensure_keys.create",
+        "paths": [
+          "POST mount",
+          "POST the encryption key",
+          "POST the signing key"
+        ],
+        "tests": [
+          "reports/tests/test_rem0071_openbao_transit_initialization.py::test_concurrent_initialisers_confirm_real_mount_and_keys",
+          "reports/tests/test_rem0071_openbao_transit_initialization.py::test_http_400_with_mount_still_absent_is_rejected",
+          "reports/tests/test_rem0071_openbao_transit_initialization.py::test_existing_compatible_keys_are_unchanged"
+        ]
+      },
+      {
+        "checks": {
+          "finite_numbers": "PASS. The shared transport rejects non-finite JSON before inspecting the required metadata fields.",
+          "fixed_text": "PASS. Key names and algorithms use exact equality before readiness and are never coerced.",
+          "oracle": "PASS. The pinned backend supplies metadata for both new and pre-existing keys. The two wrong-algorithm cases fail closed.",
+          "record_integrity": "N/A. Confirmation compares OpenBao metadata and constructs no normative record.",
+          "resource_lifetime": "PASS. The shared transport releases the HTTP response before this path receives its object.",
+          "strict_decoding": "PASS. Both GET responses are decoded strictly by Transit.call before they reach the key loop.",
+          "typed_errors": "PASS. Missing or incompatible metadata fails before readiness. Backend errors propagate as typed transport errors.",
+          "types_before_conversion": "PASS. Require a metadata object, exact key name and type, and Boolean true for all required capabilities."
+        },
+        "external_read": true,
+        "file": "deploy/helm/ocor-poc/compose.profiles.yaml",
+        "function": "Transit.ensure_keys",
+        "paths": [
+          "GET encryption key metadata",
+          "GET signing key metadata"
+        ],
+        "tests": [
+          "reports/tests/test_rem0071_openbao_transit_initialization.py::test_concurrent_initialisers_confirm_real_mount_and_keys",
+          "reports/tests/test_rem0071_openbao_transit_initialization.py::test_existing_compatible_keys_are_unchanged",
+          "reports/tests/test_rem0071_openbao_transit_initialization.py::test_incompatible_existing_key_fails_closed"
+        ]
+      }
+    ]
+  },
+  "status": "SEALED",
+  "task_id": "OCOR-DEV-REM-0071",
+  "tdd": {
+    "green": {
+      "artefact": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/1dca912e707a4c7190ae97c9d692ce3cfa514493e03bfe5ef2a6ddd5ee303604.log",
+        "sha256": "1dca912e707a4c7190ae97c9d692ce3cfa514493e03bfe5ef2a6ddd5ee303604",
+        "size_bytes": 99
+      },
+      "commit": "f133f8d6f446bc6aecd2d2e6db0eb9479b51278f",
+      "exit_code": 0,
+      "failed": 0,
+      "passed": 19,
+      "skipped": 0
+    },
+    "red": {
+      "artefact": {
+        "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/fdcc79294f78458cfbae0fa1bc6b56300fd931bdb31255848a9d0e680eaf8bc1.log",
+        "sha256": "fdcc79294f78458cfbae0fa1bc6b56300fd931bdb31255848a9d0e680eaf8bc1",
+        "size_bytes": 10218
+      },
+      "commit": "3ec22f15d4b6c56d4ba56d5e335457e16b0ed827",
+      "exit_code": 1,
+      "failed": 15,
+      "passed": 4
+    }
+  },
+  "test_loader_check": {
+    "assertions_unchanged": true,
+    "green": {
+      "errors": 0,
+      "failed": 0,
+      "passed": 19,
+      "skipped": 0
+    },
+    "green_artefact": {
+      "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/7ad693ab0953af12d43cc97c5eb470b60e061bc35b92bacc671cb6ff9eb4741a.log",
+      "sha256": "7ad693ab0953af12d43cc97c5eb470b60e061bc35b92bacc671cb6ff9eb4741a",
+      "size_bytes": 99
+    },
+    "green_head": "8cf2190942030910c4179fd81bb6a653296d0143",
+    "live_stack_case_count": 7,
+    "method": "Run the same final test module against the original and fixed deploy blobs; the disposable OpenBao image comes from infra/services.lock.json. Collect the existing live-stack marker to verify seven Docker-backed cases are recognised.",
+    "openbao_image": "quay.io/openbao/openbao@sha256:11fd73a2102cda9c55d5d881a8c3210303146a7ec1e8ac76f526e175c6d24641",
+    "red": {
+      "errors": 0,
+      "failed": 15,
+      "passed": 4,
+      "skipped": 0
+    },
+    "red_artefact": {
+      "path": "reports/assurance/OCOR-DEV-REM-0071-RCCAD/artefacts/d3f64671759c625e0fce74cb911b6640e2cc7a2b1b371798dc4d6ea6dac38c97.log",
+      "sha256": "d3f64671759c625e0fce74cb911b6640e2cc7a2b1b371798dc4d6ea6dac38c97",
+      "size_bytes": 10556
+    },
+    "red_deploy_head": "3ec22f15d4b6c56d4ba56d5e335457e16b0ed827",
+    "same_ordered_case_ids": true,
+    "status": "PASS",
+    "test_source_sha256": "5dc40f0ca537430faa949da38c56d6a53f371f32ce1ff282e49d1805e420eae7"
+  },
+  "verdict_dispositions": {
+    "VF-001": "Open, non-blocking. Mutation probes found gaps for non-400 POST failures, invalid mount inventories, missing or unreadable keys, names, capabilities and HTTPError closure. No coverage credit for these branches. Preserve the verified code and tests.",
+    "VF-002": "Both records now distinguish the loop epochs and the seal step. Sources: loop.log and branch commit times.",
+    "VF-003": "See raw_output_redactions for the line mapping in both RED logs.",
+    "VF-004": {
+      "current_compose_sha256": "c141af68e0cf5d9098907d8d1c3fde3294633145aca0fec85e70591bed64d50b",
+      "disposition": "Historical assurance records without a task head in the evidence manifests are outside the canonical pin inventory. The REM-0032 deployment input has changed. Its 0049 regression successor is covered here through explicit supersession. No requalification of the historical REM-0032 assurance record is claimed.",
+      "historical_compose_sha256": "2c309837b700129f38fd85099276970085a0b3629bf810b89535ff015a99ab43",
+      "record": "reports/assurance/OCOR-DEV-REM-0032-RCCAD/OCOR-DEV-REM-0032.json",
+      "record_sha256": "8d8de6b6b910082935fc04f50df7c37915a10e3294bc13fcdd6f00e5d3808906"
+    }
+  }
+}

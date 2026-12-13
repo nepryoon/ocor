@@ -1,0 +1,12 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_backdoor_adjustment_preserves_a_within_stratum_contrast_under_baseline_shift _
+ocor-runtime/tests/techniques/test_c7_golden_and_metamorphic.py:104: in test_backdoor_adjustment_preserves_a_within_stratum_contrast_under_baseline_shift
+    assert _effect(_estimate(rows)) == Decimal("-3")
+E   AssertionError: assert Decimal('-0.5') == Decimal('-3')
+E    +  where Decimal('-0.5') = _effect(CausalOutcome(status='ESTIMATED', reason_code=None, method='STRATIFIED_BACKDOOR_ATE', effect='-0.5', details=mappingpr...appingproxy({'correlation_id': '018f2f95-01b2-7cc3-8d4e-0000000000aa', 'causation_id': 'urn:ocor:causation:golden:1'})))
+E    +    where CausalOutcome(status='ESTIMATED', reason_code=None, method='STRATIFIED_BACKDOOR_ATE', effect='-0.5', details=mappingpr...appingproxy({'correlation_id': '018f2f95-01b2-7cc3-8d4e-0000000000aa', 'causation_id': 'urn:ocor:causation:golden:1'})) = _estimate([{'region': 'north', 'expedite': 0, 'delay_hours': '10'}, {'region': 'north', 'expedite': 0, 'delay_hours': '10'}, {'r... {'region': 'south', 'expedite': 0, 'delay_hours': '14'}, {'region': 'south', 'expedite': 1, 'delay_hours': '12'}, ...])
+E    +  and   Decimal('-3') = Decimal('-3')
+=========================== short test summary info ============================
+FAILED ocor-runtime/tests/techniques/test_c7_golden_and_metamorphic.py::test_backdoor_adjustment_preserves_a_within_stratum_contrast_under_baseline_shift
+1 failed in 1.16s
