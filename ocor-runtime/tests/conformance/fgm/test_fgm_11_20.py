@@ -100,6 +100,7 @@ import test_ocor_dev_0056 as t56  # noqa: E402
 import test_ocor_dev_0057 as t57  # noqa: E402
 import test_ocor_dev_0058 as t58  # noqa: E402
 import test_ocor_dev_0059 as ops  # noqa: E402
+import test_ocor_dev_rem_0049 as c2_fixture  # noqa: E402
 import test_ocor_dev_rem_0058 as live_policy  # noqa: E402
 import test_ocor_dev_rem_0059 as read_fixture  # noqa: E402
 from ocor_runtime.c2_identity import IdentityRecord, IdentityRegistry  # noqa: E402
@@ -632,6 +633,90 @@ def test_wrong_identity_candidate_cannot_become_a_fusion_finding(
     assert kernel.proposals == (proposal,)
     assert world.snapshot(refs) == before
     assert registry.all_records() == records and registry.candidates(alias) == ("east", "west")
+
+
+# Reuse the gateway's real projection, marking store and signed, per-test audit log.
+typedb_reachable = c2_fixture.typedb_reachable
+typedb = c2_fixture.typedb
+jena = c2_fixture.jena
+audit_keys = c2_fixture.audit_keys
+audit_log = c2_fixture.audit_log
+
+
+@pytest.mark.parametrize("mode", ["EXACT_AT_COMMIT", "AT_LEAST_COMMIT"])
+def test_stale_projection_preserves_dissent_until_catch_up(
+    campaign: Campaign, typedb: c2_fixture.TypeDBProjectionAdapter, jena: c2_fixture.ClassificationJena,
+    audit_keys: c2_fixture.AuditKeys, audit_log: Any, mode: str,
+) -> None:
+    """FR-174: a lagging projection cannot serve an earlier finding in place of disputed evidence."""
+    world = campaign.consolidation_world()
+    assert_backends_real(campaign, world)
+    vessel = c2_fixture.V1
+    sources = t54.refs_of([
+        world.source("initial", (vessel, "position", "north"), vector=True),
+        world.source("challenger", (vessel, "position", "south"), vector=True),
+    ])
+    outcome = world.consolidator().consolidate(
+        t54.consolidation_request(sources, kind="SEMANTIC"), binding=t52.binding(t54.CTX),
+    )
+    (dissent,) = outcome.dissent_refs
+    conflict = world.payload(dissent)["conflict"]
+    assert conflict["resolution"] == "UNRESOLVED"
+    assert {alt["value"]: alt["support_refs"] for alt in conflict["alternatives"]} == {
+        "north": [sources[0]], "south": [sources[1]],
+    }
+    refs = [*sources, outcome.derived_ref, dissent]
+    before = world.snapshot(refs)
+    fixture = c2_fixture.Gateway(typedb, jena, audit_log)
+    jena.publish(vessel, {"label": vessel, "classification": "SECRET", "provenanceRef": "urn:ocor:provenance:position"})
+
+    def project(commit: str, position: str, evidence: list[str]) -> None:
+        fixture.objects.project(
+            object_id=vessel, resource_type_id="urn:ocor:type:vessel", commit_id=commit,
+            marking=MarkingSet({"classification": "SECRET"}), values={"position": position}, provenance_ids=tuple(evidence),
+        )
+        assert typedb.apply_commit(fact_id=vessel, commit_id=commit, payload=position)
+
+    # Prove the old object is present and allowed. Only the required commit changes.
+    old = world.payload(sources[0])["assertions"][0]["value"]
+    project("commit-1", old, sources[:1])
+    first = fixture.invoke("GetObject", c2_fixture.get_object_body(c2_fixture.wire_context(mode, "commit-1")))
+    assert first.status == 200 and first.body["object"]["values"] == {"position": "north"}
+    reads = fixture.objects.read_count
+    facts = typedb.projected_facts()
+    assert reads > 0 and not audit_log.records()
+    context = c2_fixture.wire_context(mode, "commit-2")
+    request = c2_fixture.get_object_body(context)
+    request_digest = canonical_digest(request)
+    denied = fixture.invoke("GetObject", request)
+    assert denied.status == 503 and denied.body["reason_code"] == "PROJECTION_NOT_READY"
+    c2_fixture.assert_contract_valid("Problem", denied.body)
+    assert denied.body["served"]["served_commit"] == denied.body["served"]["watermark"] == "commit-1"
+    assert "object" not in denied.body and old not in json.dumps(denied.body)
+    assert fixture.objects.read_count == reads and typedb.projected_facts() == facts
+    assert typedb.current_watermark() == "commit-1" and typedb.position("main", "commit-2") is None
+    assert world.snapshot(refs) == before
+    (entry,) = audit_log.records()
+    audit = c2_fixture.module("audit")
+    assert entry.record["event_type"] == "C2_QUERY_DENIED"
+    assert entry.record["reason_code"] == denied.body["reason_code"]
+    assert entry.record["actor"] == c2_fixture.PRINCIPAL
+    assert entry.record["correlation_id"] == context["correlation_id"]
+    assert audit_keys.openssl_verify(audit.signing_payload(entry), base64.b64decode(entry.signature))
+
+    # The fixture publishes the conflict, not a majority vote. Retry the identical wire request.
+    project("commit-2", conflict["resolution"], refs)
+    assert canonical_digest(request) == request_digest
+    recovered = fixture.invoke("GetObject", request)
+    assert recovered.status == 200 and fixture.objects.read_count > reads
+    c2_fixture.assert_contract_valid("GetObjectResponse", recovered.body)
+    assert recovered.body["served"]["served_commit"] == recovered.body["served"]["watermark"] == "commit-2"
+    assert recovered.body["object"]["values"] == {"position": "UNRESOLVED"}
+    assert recovered.body["object"]["evidence_refs"] == [
+        canonical_digest({"object": vessel, "evidence": ref}) for ref in refs
+    ]
+    assert world.snapshot(refs) == before and world.payload(dissent)["conflict"] == conflict
+    assert audit_log.records() == [entry]
 
 
 def test_mission_thread_preserves_challenger_dissent(campaign: Campaign) -> None:
