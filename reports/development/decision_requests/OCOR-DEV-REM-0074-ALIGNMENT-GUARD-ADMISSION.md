@@ -1,6 +1,6 @@
 # OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION
 
-Stato `OPEN_PO_NORMATIVE_DECISION_REQUIRED`. Livello normativo per il punto 9 di
+Stato `DECIDED_BY_PO`. Livello normativo per il punto 9 di
 `NORMATIVE-CONFORMANCE-PLAN (2026-10-30)`. Data 2026-12-12.
 Implementatore della pubblicazione e dell'adozione Codex (OpenAI, gpt-6.3-astra).
 Pacchetto originale Claude Fable 5.2 (Anthropic).
@@ -110,3 +110,19 @@ Restano immutati i controlli preesistenti, i timer, i limiti, la selezione,
 la partizione, gli input normativi, le evidenze sigillate, i ruoli e le
 azioni GitHub riservate al PO. Nessun nuovo DEC. E1=0, E2=0, Verified=0,
 runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## Disposition del Product Owner
+
+### OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION (2026-12-13) — decisione normativa del PO
+
+Decisione **di livello normativo**, presa dal PO di persona con istruzione esplicita il 2026-12-13.
+- **Richiesta decisa.** `OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION`: branch `governed/decision-request-rem0074-alignment-guard-admission`, commit `d3f4bc27cd91425505d359d1965ef45ed7408421`, file `reports/development/decision_requests/OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION.md`, sha256 `acb9008bb44f4f91b78f10b492d0f7d4ff15a454ff16fdc31c047b098844b90f`. Se il file cambia, il record lo dichiara e questa decisione resta riferita a questo testo.
+- **Perché a mano.** La richiesta è pubblicata solo sul suo branch. Finché le PR di solo stato non passano non entra nel registro di `main`, e il programma delle decisioni e `ocor-decidi` non la vedono. Il PO la decide ora perché l'unità possa proseguire appena l'ordine del lavoro la raggiunge.
+- **Scelta.** Il PO adotta **A1** per il quesito A e **B1** per il quesito B, come scritte nel file, con i punti che seguono.
+
+1. **Ordine.** Restano la precedenza della correzione del percorso rapido decisa dal PO il 2026-12-13 e l'ordine di `PERCORSO-G6 (2026-12-10)`.
+2. **A1, nono workflow.** Nel solo `reports/tests/test_kind_teardown_observation.py`, `current_baseline_proof` e i suoi test ammettono `.github/workflows/ocor-alignment-guard.yml` soltanto per identità esatta: file regolare, senza link, modo 100644, blob `bd16fe7c8c9286b96de0e6efdf4062c33a212f20`, sha256 `fe926757a2f13fc3f5ce1a7c2a68b0c79629602ac3ba9ec1a23f70c5d6a851b5`, controllati anche nelle sostituzioni in memoria. L'insieme atteso è esattamente l'unione degli otto percorsi storici con questo; la sua impronta sta in un campo separato della prova. Gli otto workflow e il supervisore conservano le nove impronte storiche e le normalizzazioni esistenti. Nessun confronto con la storia della pull request 599.
+3. **B1, letture del validatore.** Prima un commit che importa i file del pacchetto identici in byte alla revisione `521d8fff1aa31f8b33b032a258f70dc2b4bec4d4`; poi, in commit distinti, la correzione dei confini di lettura in `scripts/validate_alignment_invariants.py` con le prove nuove in `reports/tests/test_validate_alignment_invariants.py`. Si rifiutano UTF-8 non valido, chiavi duplicate, numeri non finiti, tipi e forme incompatibili prima di conversioni e confronti; si distingue l'assenza ammessa dall'errore di lettura; un controllo obbligatorio indisponibile non dà `PASS`. D02 rifiuta i claim con `E1=False` e i claim in forma di lista. Il comportamento sui dati validi e tutti i test originali restano. Il record riporta, file per file, il delta rispetto alla revisione del pacchetto.
+4. **Invariati.** Le proprietà del workflow del guard fissate da `FABLE52-ALIGNMENT-GUARD-ENFORCEMENT (2026-12-10)` punto 2, le modalità dei controlli nella baseline, le azioni GitHub riservate al PO, i controlli preesistenti, i limiti, la selezione, la partizione, le evidenze sigillate.
+5. **Riqualifiche e piano.** Come nella richiesta: rimisura dei pin alla base d'integrazione, solo le riqualifiche delle teste correnti coinvolte, con ingressi misurati e supersession; nel piano solo i percorsi esatti dei dossier, delle prove e delle riqualifiche.
+6. **Registrazione.** Nel primo state sync che passa dopo l'installazione: disposition nel file della richiesta secondo `AGENTS.md`; `po_normative_decisions_registered` con livello `NORMATIVE` e `taken_by` «Product Owner, explicit instruction 2026-12-13»; voce di `blockers` decisa; una riga nell'`ITERATION_LOG.md`. Claim invariati: `E1=0`, `E2=0`, `Verified=0`, runtime `NOT_ESTABLISHED`, PoC e Production `NO-GO`.
