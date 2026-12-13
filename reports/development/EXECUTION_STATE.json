@@ -93,11 +93,13 @@
     "assumptions": [
       "Inventario statico limitato alle fonti versionate. Le ammissioni runtime restano fuori dalla mappa."
     ],
-    "background_processes_remaining": 0,
+    "background_processes_remaining": false,
     "base_sha": "2395f6d315900c9d9a511805526601ba421ae4a4",
     "baseline_commit": "2395f6d315900c9d9a511805526601ba421ae4a4",
-    "blocking_decision_request": null,
-    "blocking_decision_requests": [],
+    "blocking_decision_request": "OCOR-DEV-0062-EVIDENCE-AND-TIMING",
+    "blocking_decision_requests": [
+      "OCOR-DEV-0062-EVIDENCE-AND-TIMING"
+    ],
     "branch": "task/OCOR-DEV-0062-fgm-11-20-campaign",
     "candidate_branch": "task/OCOR-DEV-0062-fgm-11-20-campaign",
     "candidate_branch_status": "WIP_PUSHED",
@@ -1268,6 +1270,12 @@
       "verdict": "NO_GO",
       "verdict_id": "OCOR-DEV-REM-0066-2efbe2bbe1ce-4"
     },
+    "decision_request_0062": {
+      "branch": "governed/decision-request-0062-evidence-and-timing",
+      "commit": "c77bd8c1e2643886bf0de2ab3e24f6b9ec65ff77",
+      "path": "reports/development/decision_requests/OCOR-DEV-0062-EVIDENCE-AND-TIMING.md",
+      "sha256": "3b9db1aab31d8ac92085880a4f2383117b28f705db1c73082434c65391513ebf"
+    },
     "deposit_gate_po_decision": {
       "applied": true,
       "disposition_commit": "de43e3545cdb3f67592df2ba5c2e7ce2306a690b",
@@ -1425,7 +1433,7 @@
       "sha256": "51cc843372f1e2bc5a7adb627748d9b7a6b717ccbbc0e0a59baa6312fccb4286"
     },
     "evidence_paths": [],
-    "exact_next_action": "Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare le dieci disposition e la precedenza CONTINUITA-OPERATIVA \u00a71. Con la decisione REM-0071 correggere i due controlli prima della PR cumulativa di stato. Altrimenti, se permane l\u2019eccezione PERCORSO-G6 \u00a73, riprendere task/OCOR-DEV-0062-fgm-11-20-campaign in .ocor/worktrees/ocor-dev-0062 da fddecf14b86b4943ba18bd39653815f4a2380f00. Confrontare i dieci requirement_cases di 0062 con Register e casi reali, definire le prove di metodo e verificare lo scope dei depositi per requisito contro validate_ocor_change_scope.py prima di scrivere evidenza. Tenere separati i risultati di ogni requisito. Revisione preventiva prima della campagna. Non rilanciare 49025636492 n\u00e9 integrare #975 a ec6492d5.",
+    "exact_next_action": "Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare le undici richieste aperte e applicare CONTINUITA-OPERATIVA \u00a71. Con la decisione REM-0071 correggere i due controlli prima della PR cumulativa di stato. In assenza di unit\u00e0 prioritarie sbloccate e se resta valida l\u2019eccezione PERCORSO-G6 \u00a73, riprendere task/OCOR-DEV-0062-fgm-11-20-campaign da 8bfdff757ecb6524c415e3e663865584300bb540 in .ocor/worktrees/ocor-dev-0062. Seguire la matrice di OCOR-DEV-0062-EVIDENCE-AND-TIMING a c77bd8c1e2643886bf0de2ab3e24f6b9ec65ff77. Prossimo passo indipendente NFR-016, Register riga 134. Inventariare i percorsi reali C8 e verificare sullo stesso diniego variazioni separate di Goal, Message e Memory con controllo positivo, nessun effetto e lettura dell\u2019audit. Nessun deposito o campagna qualificante prima della decisione e della revisione preventiva. Non rilanciare 49025636492 n\u00e9 integrare #975 a ec6492d5.",
     "existing_tests_changed": false,
     "full_campaign": "PASS",
     "full_suite": "PASS",
@@ -1760,7 +1768,7 @@
       "status": "APPLIED_REVIEW_DISPOSED_GATE_PASSED",
       "vf004_schema_conformance": "NOT_CORRECTED"
     },
-    "head_sha": "fddecf14b86b4943ba18bd39653815f4a2380f00",
+    "head_sha": "8bfdff757ecb6524c415e3e663865584300bb540",
     "head_sha_role": "WIP_DIAGNOSTIC_ONLY",
     "historical_baseline_commit_before_continuita_recheck_20261204": "fae219d63a09109a7e8b2639cdc0c274487de34b",
     "historical_baseline_commit_before_evidence_inputs_a1_seal": "f55ce3377a091ddf621ae475ae1116cfa1d7157e",
@@ -7740,18 +7748,28 @@
         "provider": "OpenAI",
         "role": "reserve implementer",
         "scope": "Loop 2026-12-13 iterazione 2, ripresa, adeguamento e diagnostica dei 22 casi"
+      },
+      {
+        "agent": "Codex CLI",
+        "commit": "8bfdff757ecb6524c415e3e663865584300bb540",
+        "effort": "NOT_EXPOSED_BY_RUNTIME",
+        "model": "gpt-6.3-astra",
+        "model_basis": "ASTRA-63 (2026-12-12), designazione del PO",
+        "provider": "OpenAI",
+        "role": "reserve implementer",
+        "scope": "2026-12-13 iterazione 3, casi C8 FR-038 e FR-140, diagnostica, matrice e richiesta normativa"
       }
     ],
     "implementers_this_iteration": [
       {
         "agent": "Codex CLI",
-        "commit": "fddecf14b86b4943ba18bd39653815f4a2380f00",
+        "commit": "8bfdff757ecb6524c415e3e663865584300bb540",
         "effort": "NOT_EXPOSED_BY_RUNTIME",
         "model": "gpt-6.3-astra",
-        "model_basis": "ASTRA-63 (2026-12-12)",
+        "model_basis": "ASTRA-63 (2026-12-12), designazione del PO",
         "provider": "OpenAI",
         "role": "reserve implementer",
-        "scope": "Loop 2026-12-13 iterazione 2, ripresa, adeguamento e diagnostica dei 22 casi"
+        "scope": "2026-12-13 iterazione 3, casi C8 FR-038 e FR-140, diagnostica, matrice e richiesta normativa"
       }
     ],
     "independent_verification": "NOT_EXECUTED",
@@ -7858,9 +7876,8 @@
       "task_file_sha256": "6f6c76ed10a2f075b80dd0e603a08c926aa8c71e2670b597888492ee98afb30c"
     },
     "limitations": [
-      "Solo diagnostica dei 22 casi, nessun credito G6. I port di decisione e identit\u00e0 delle fixture non provano il control plane reale.",
-      "Restano i criteri del Register, le misure di FGM-16 e i limiti di FGM-17. Prove di metodo separate per FR-010, FR-038, NFR-006 e NFR-048.",
-      "Verificare il perimetro dei depositi per requisito rispetto ai soli output di task ammessi."
+      "Solo diagnostica, zero credito G6. La fixture di controllo non dimostra l\u2019integrazione live del control plane.",
+      "Qualifica e deposito sospesi per OCOR-DEV-0062-EVIDENCE-AND-TIMING. Restano le prove di metodo e i limiti dichiarati in FGM-16 e FGM-17."
     ],
     "local_gate_results": {
       "ci": "NOT_EXECUTED",
@@ -7877,7 +7894,7 @@
       "harness": "14 PASS",
       "independent_verification": "NOT_EXECUTED",
       "language": "PASS",
-      "mypy": "PASS",
+      "mypy": "PASS 161",
       "normative": "8/8",
       "plan": {
         "counts": {
@@ -7890,19 +7907,269 @@
         "verdict": "PASS",
         "waves": 29
       },
+      "plan_before_commit": {
+        "counts": {
+          "FAIL": 1,
+          "NOT_EXECUTED": 2,
+          "PASS": 36
+        },
+        "critical_days": 161,
+        "requirements": 285,
+        "tasks": 84,
+        "verdict": "FAIL",
+        "waves": 29
+      },
       "pre_campaign_gate": "NOT_EXECUTED",
       "preflight": "PASS",
       "rccad": "PASS_LOCAL_PRECHECK",
       "ruff": "PASS",
-      "runtime_evidence_0061": "PASS",
-      "runtime_evidence_0062": "FAIL: manifest has no evidence entry for OCOR-DEV-0062",
+      "runtime_evidence_0062": "NOT_EXECUTED, nessun record, precedente FAIL per assenza dal manifest",
       "scope": "PASS",
       "services": "11 READY"
     },
-    "next_action": "Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare le dieci disposition e la precedenza CONTINUITA-OPERATIVA \u00a71. Con la decisione REM-0071 correggere i due controlli prima della PR cumulativa di stato. Altrimenti, se permane l\u2019eccezione PERCORSO-G6 \u00a73, riprendere task/OCOR-DEV-0062-fgm-11-20-campaign in .ocor/worktrees/ocor-dev-0062 da fddecf14b86b4943ba18bd39653815f4a2380f00. Confrontare i dieci requirement_cases di 0062 con Register e casi reali, definire le prove di metodo e verificare lo scope dei depositi per requisito contro validate_ocor_change_scope.py prima di scrivere evidenza. Tenere separati i risultati di ogni requisito. Revisione preventiva prima della campagna. Non rilanciare 49025636492 n\u00e9 integrare #975 a ec6492d5.",
-    "next_executable_action": "Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare le dieci disposition e la precedenza CONTINUITA-OPERATIVA \u00a71. Con la decisione REM-0071 correggere i due controlli prima della PR cumulativa di stato. Altrimenti, se permane l\u2019eccezione PERCORSO-G6 \u00a73, riprendere task/OCOR-DEV-0062-fgm-11-20-campaign in .ocor/worktrees/ocor-dev-0062 da fddecf14b86b4943ba18bd39653815f4a2380f00. Confrontare i dieci requirement_cases di 0062 con Register e casi reali, definire le prove di metodo e verificare lo scope dei depositi per requisito contro validate_ocor_change_scope.py prima di scrivere evidenza. Tenere separati i risultati di ogni requisito. Revisione preventiva prima della campagna. Non rilanciare 49025636492 n\u00e9 integrare #975 a ec6492d5.",
+    "next_action": "Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare le undici richieste aperte e applicare CONTINUITA-OPERATIVA \u00a71. Con la decisione REM-0071 correggere i due controlli prima della PR cumulativa di stato. In assenza di unit\u00e0 prioritarie sbloccate e se resta valida l\u2019eccezione PERCORSO-G6 \u00a73, riprendere task/OCOR-DEV-0062-fgm-11-20-campaign da 8bfdff757ecb6524c415e3e663865584300bb540 in .ocor/worktrees/ocor-dev-0062. Seguire la matrice di OCOR-DEV-0062-EVIDENCE-AND-TIMING a c77bd8c1e2643886bf0de2ab3e24f6b9ec65ff77. Prossimo passo indipendente NFR-016, Register riga 134. Inventariare i percorsi reali C8 e verificare sullo stesso diniego variazioni separate di Goal, Message e Memory con controllo positivo, nessun effetto e lettura dell\u2019audit. Nessun deposito o campagna qualificante prima della decisione e della revisione preventiva. Non rilanciare 49025636492 n\u00e9 integrare #975 a ec6492d5.",
+    "next_executable_action": "Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare le undici richieste aperte e applicare CONTINUITA-OPERATIVA \u00a71. Con la decisione REM-0071 correggere i due controlli prima della PR cumulativa di stato. In assenza di unit\u00e0 prioritarie sbloccate e se resta valida l\u2019eccezione PERCORSO-G6 \u00a73, riprendere task/OCOR-DEV-0062-fgm-11-20-campaign da 8bfdff757ecb6524c415e3e663865584300bb540 in .ocor/worktrees/ocor-dev-0062. Seguire la matrice di OCOR-DEV-0062-EVIDENCE-AND-TIMING a c77bd8c1e2643886bf0de2ab3e24f6b9ec65ff77. Prossimo passo indipendente NFR-016, Register riga 134. Inventariare i percorsi reali C8 e verificare sullo stesso diniego variazioni separate di Goal, Message e Memory con controllo positivo, nessun effetto e lettura dell\u2019audit. Nessun deposito o campagna qualificante prima della decisione e della revisione preventiva. Non rilanciare 49025636492 n\u00e9 integrare #975 a ec6492d5.",
     "next_task": "OCOR-DEV-0062",
     "next_worktree": ".ocor/worktrees/ocor-dev-0062",
+    "ocor_dev_0062_iteration_3": {
+      "limitations": [
+        "Solo diagnostica dei 22 casi, nessun credito G6. I port di decisione e identit\u00e0 delle fixture non provano il control plane reale.",
+        "Restano i criteri del Register, le misure di FGM-16 e i limiti di FGM-17. Prove di metodo separate per FR-010, FR-038, NFR-006 e NFR-048.",
+        "Verificare il perimetro dei depositi per requisito rispetto ai soli output di task ammessi."
+      ],
+      "local_gate_results": {
+        "ci": "NOT_EXECUTED",
+        "current_heads": "PASS",
+        "drift": {
+          "checked_inputs": 980,
+          "checked_tasks": 75,
+          "drifted_inputs": 0,
+          "drifted_tasks": [],
+          "findings": [],
+          "status": "PASS"
+        },
+        "full_campaign": "NOT_EXECUTED",
+        "harness": "14 PASS",
+        "independent_verification": "NOT_EXECUTED",
+        "language": "PASS",
+        "mypy": "PASS",
+        "normative": "8/8",
+        "plan": {
+          "counts": {
+            "NOT_EXECUTED": 2,
+            "PASS": 37
+          },
+          "critical_days": 161,
+          "requirements": 285,
+          "tasks": 84,
+          "verdict": "PASS",
+          "waves": 29
+        },
+        "pre_campaign_gate": "NOT_EXECUTED",
+        "preflight": "PASS",
+        "rccad": "PASS_LOCAL_PRECHECK",
+        "ruff": "PASS",
+        "runtime_evidence_0061": "PASS",
+        "runtime_evidence_0062": "FAIL: manifest has no evidence entry for OCOR-DEV-0062",
+        "scope": "PASS",
+        "services": "11 READY"
+      },
+      "next_action": "Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare le dieci disposition e la precedenza CONTINUITA-OPERATIVA \u00a71. Con la decisione REM-0071 correggere i due controlli prima della PR cumulativa di stato. Altrimenti, se permane l\u2019eccezione PERCORSO-G6 \u00a73, riprendere task/OCOR-DEV-0062-fgm-11-20-campaign in .ocor/worktrees/ocor-dev-0062 da fddecf14b86b4943ba18bd39653815f4a2380f00. Confrontare i dieci requirement_cases di 0062 con Register e casi reali, definire le prove di metodo e verificare lo scope dei depositi per requisito contro validate_ocor_change_scope.py prima di scrivere evidenza. Tenere separati i risultati di ogni requisito. Revisione preventiva prima della campagna. Non rilanciare 49025636492 n\u00e9 integrare #975 a ec6492d5.",
+      "raw_evidence_hashes": {
+        "dispatch.check": "baf309e236f27d1de56df2c238d247cea7977c6a701dca0ad9ee180a9efdfbfd",
+        "dispatch.py": "440bbb481d1000aa199fb7740a520f683173c655301bdf80f63254b37303132b",
+        "dr.json": "4de80c4d83b2bc9271a8e7ef1da80b389a67a12e9257aa7c8dffac0c1526be1c",
+        "drift": "7e3cb72f0929d9a046f65080f61a7c7a79927d8f8cea143841c1a001d7efe0df",
+        "evidence": "2654a5cd0368399c40a661ddc1ddb4817d5fe8c8132eecae0d1d54b507219e4f",
+        "evidence-base": "70c5f477bc5512b0103a9da8101cee29cb72656e6f18505ee0bd7cbadd3e8014",
+        "evidence-task": "6c51e8a35ee34ce9694d28aecb226fd9c2ca0686057c30ae66526a4ffb7a6a7d",
+        "heads": "fdc2e563d580cad33cd7ac48b21debbc91d97995446662f17993e5934448e8b5",
+        "language": "ca6cb78dcbe21415365ecd6578a2eb0bf3d22bdcd7ddbae94e31fe19f67cd29d",
+        "links": "e2eb86e47a2eaeda89521050994d2b874eccb8158dbc3d4f829a55d65ef05418",
+        "mypy": "5bbb1f6be6b101e2cdca2571bd905c9cbec788e4635f82c1b4753e382cb821a0",
+        "norm": "0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34",
+        "plan": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
+        "preconditions.log": "8d6149443cfe741dd33f1a3f1ea0e277b528be7d0d41d70e6ae457ef583527c0",
+        "preconditions.xml": "7fab858efcc21dafe0099bb14317a7e3fc9a74f6dc503cedee2ea49c665e73ff",
+        "preflight": "3ed7eb388624e7a1f5a1904d658a06b1f713a28e8d2948d7a1aa939586d6c7ce",
+        "probe.py": "913b964063e338e54e556db0c2b924ef55584a6d001c57c1bc04b1fccabf26cc",
+        "results": "a2f5f965a92e16f4fa7e09b224aad63884e548420d3f0d05a3f70dac14a3aee7",
+        "ruff": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+        "run": "6872266bcb0ef96d84d56bb70940ae4342cf1e998e83bb01bef63638608012f8",
+        "scope": "b763cf21527e4f422b86941d030c962840a0c64233570143e72706d4628aa4bd",
+        "services": "6d74822a09d53d9913f87df37783987e33983e6f95dc5be55ccd0f58d838d1ef",
+        "task-rccad": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
+        "taskpre": "6d1f616ccf87b7b5ef80d26b08705bcbcdecd645de94222c5bdbbb208b83427c",
+        "teardown": "ad016c68db4b29d6fcb3b5ed48d61165937639f5a25ceaa6a6c05bdcc295fb3a",
+        "trace.green": "57be52af4623aba7a288aead2dd5009536a86c289e7cfad4320fe4586d4c738b",
+        "trace.red": "f9a15c51c51dd16c08734835b9052f3846277330a7b5752ac22d629dc4a2b25c",
+        "verify": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413",
+        "verify-links.py": "7a0709d9e6c6c2aa5a0b194e10868a33a0b3fd4667af9ef8a961c5f64c09c176",
+        "waits": "6027857c48997ed043256022668de8dbee479e91e6ad927973ed477c02f0ed03"
+      },
+      "raw_evidence_location": "~/.ocor-codex/g6-readiness-20261213-2",
+      "state_sync_checkpoint": {
+        "branch": "governed/state-sync-rem0067-remeasure-20261212",
+        "state_commit": "08e0c7d82a2f4bfc1c64475ac4b150b22e04745a",
+        "status": "BLOCKED_STATE_ONLY_GATES_PENDING_PO_DECISION"
+      },
+      "test_results": {
+        "adapted": {
+          "bootstrap_sha256": "2901f38ccea2090189f08a11946ab68cb3c0402a73fd40b27bdabc0a26d97f25",
+          "errors": 0,
+          "failures": [],
+          "junit_sha256": "55eea17a8d2f5272c8c2463adb9b5503a3df324be225aeb4e573621232f76a5b",
+          "passed": 22,
+          "pytest_sha256": "c568503d6aaf6f01c299efc4af97b7f717235d0cca0132861a5c85405a342d3f",
+          "seconds": "55.691",
+          "skipped": 0,
+          "teardown_sha256": "ad016c68db4b29d6fcb3b5ed48d61165937639f5a25ceaa6a6c05bdcc295fb3a"
+        },
+        "durable": {
+          "bootstrap_sha256": "1f579c41c12797311d3dfe82c4dc63cda1a25d30aedd7b02627a707022c370e8",
+          "errors": 0,
+          "failures": [],
+          "junit_sha256": "380397f64943dfa3f6abd627f49d60962881ea77eb53184fe68f95ead0ee9ec2",
+          "passed": 22,
+          "pytest_sha256": "4804d5d91a094b546a2aeaa2828690d5e69f638e221d8c5e704b0843e5dfbb3c",
+          "seconds": "57.009",
+          "skipped": 0,
+          "teardown_sha256": "ad016c68db4b29d6fcb3b5ed48d61165937639f5a25ceaa6a6c05bdcc295fb3a"
+        },
+        "final": {
+          "bootstrap_sha256": "e697219d97a00972aa67525a496feaf7668cbcb39689e3e0c364843c6dbce2fd",
+          "errors": 0,
+          "failures": [],
+          "junit_sha256": "2143c6237d62caf039cb267d273d782ba3e02e246f576460d508fb7b12a3b816",
+          "passed": 22,
+          "pytest_sha256": "2a4d9ed3a76c89a1b8ef08f4120303a9e90874cb804577a3412002b538175b88",
+          "seconds": "56.543",
+          "skipped": 0,
+          "teardown_sha256": "ad016c68db4b29d6fcb3b5ed48d61165937639f5a25ceaa6a6c05bdcc295fb3a"
+        },
+        "orig": {
+          "bootstrap_sha256": "911c984e74e9850805b13033ecf4965caf75fb78c3accb4076b036b85013fc24",
+          "errors": 0,
+          "failures": [
+            "test_fgm_14_positive_a_separately_approved_procedure_is_eligible_and_every_use_revalidates_live_controls",
+            "test_fgm_14_negative_without_a_separate_exact_current_approval_or_live_policy_a_procedure_never_activates",
+            "test_fgm_15_positive_promotion_commits_only_through_the_complete_c6_c3_path",
+            "test_fgm_17_positive_a_kill_switch_or_revocation_racing_a_use_leaves_no_retrieval_or_tool_influence",
+            "test_fgm_17_negative_after_a_kill_switch_or_revoked_delegation_no_earlier_grant_can_be_used"
+          ],
+          "junit_sha256": "3ddaaf80678467b4fcac37b4bcd282d8560d3dc00e383a83ed82e3fe99cb47f1",
+          "passed": 17,
+          "pytest_sha256": "7448e5483d71e09a38d19b2d2fb68379882e7563962438e255ba4b1b24efa121",
+          "seconds": "51.982",
+          "skipped": 0,
+          "teardown_sha256": "ad016c68db4b29d6fcb3b5ed48d61165937639f5a25ceaa6a6c05bdcc295fb3a"
+        }
+      },
+      "unit_branch_diagnostic": {
+        "authority": "PERCORSO-G6 (2026-12-10) \u00a73, unica eccezione. Tutte le unit\u00e0 residue b\u2013g attendono direttamente o per dipendenza una richiesta. Mancano le decisioni per REM-0074, 0075, 0076, 0077, 0078 e 0079. U16 dipende da U15, U17 da U16 e il packaging dall\u2019adozione del pacchetto. REM-0067, 0071 e 0073 ferme su richiesta. Nessun altro lavoro pronto. REM-0065 integrata con #976. Ricontrollare prima della campagna e dichiarare l\u2019eccezione nel record.",
+        "bootstrap": "scripts/bootstrap_ci_environment.py --execute --timeout 600",
+        "commit": "fddecf14b86b4943ba18bd39653815f4a2380f00",
+        "dispatch": {
+          "checked_at": "2026-12-13T05:20:04.111496+00:00",
+          "completed": 75,
+          "decisions_pending": [
+            "OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY",
+            "OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY",
+            "OCOR-DEV-REM-0073-PARTITION-ADMISSION",
+            "OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION",
+            "OCOR-DEV-REM-0075-ITERATION-LIMIT",
+            "OCOR-DEV-REM-0076-S05-GUARD-ADMISSION",
+            "OCOR-DEV-REM-0077-MATRIX-GENERATOR-PARITY",
+            "OCOR-DEV-REM-0077-RUNNER-PROTECTION",
+            "OCOR-DEV-REM-0078-REASON-CODE-COVERAGE",
+            "OCOR-DEV-REM-0079-FGM-TRACEABILITY"
+          ],
+          "entries_naming_0062": [
+            "NCR-C6-009",
+            "NCR-C8-003",
+            "NCR-C8-005",
+            "NCR-C8-007",
+            "NCR-MEMORY-001",
+            "NCR-MEMORY-002",
+            "NCR-MEMORY-003",
+            "NCR-PLAN-001",
+            "NCR-PLAN-004",
+            "NCR-EVIDENCE-001",
+            "NCR-EVIDENCE-002"
+          ],
+          "main": "2395f6d315900c9d9a511805526601ba421ae4a4",
+          "post_poc_inactive": 74,
+          "pre_sha256": "f66a0ea6834db314a9c8c95c612d9391947b086f9d9a8f6263c9d3c48443b41f",
+          "ready": [
+            "OCOR-DEV-0060",
+            "OCOR-DEV-0062",
+            "OCOR-DEV-0063",
+            "OCOR-DEV-0064"
+          ],
+          "registry_resolved": 81,
+          "unresolved_0062": []
+        },
+        "merge": "a2f3113e34479ddfb063ddea6f8dfc7968d88ad9",
+        "path": "ocor-runtime/tests/conformance/fgm/test_fgm_11_20.py",
+        "predecessor": "fb7117a07c650ff51f144b466e883f85f7bbdc31",
+        "pytest": "python -m pytest -q ocor-runtime/tests/conformance/fgm/test_fgm_11_20.py --tb=short --junitxml=<run>/junit.xml",
+        "repair_cycle": 0,
+        "role": "DIAGNOSTIC_TASK_MODULE_ONLY",
+        "runs": {
+          "adapted": {
+            "bootstrap_sha256": "2901f38ccea2090189f08a11946ab68cb3c0402a73fd40b27bdabc0a26d97f25",
+            "errors": 0,
+            "failures": [],
+            "junit_sha256": "55eea17a8d2f5272c8c2463adb9b5503a3df324be225aeb4e573621232f76a5b",
+            "passed": 22,
+            "pytest_sha256": "c568503d6aaf6f01c299efc4af97b7f717235d0cca0132861a5c85405a342d3f",
+            "seconds": "55.691",
+            "skipped": 0,
+            "teardown_sha256": "ad016c68db4b29d6fcb3b5ed48d61165937639f5a25ceaa6a6c05bdcc295fb3a"
+          },
+          "durable": {
+            "bootstrap_sha256": "1f579c41c12797311d3dfe82c4dc63cda1a25d30aedd7b02627a707022c370e8",
+            "errors": 0,
+            "failures": [],
+            "junit_sha256": "380397f64943dfa3f6abd627f49d60962881ea77eb53184fe68f95ead0ee9ec2",
+            "passed": 22,
+            "pytest_sha256": "4804d5d91a094b546a2aeaa2828690d5e69f638e221d8c5e704b0843e5dfbb3c",
+            "seconds": "57.009",
+            "skipped": 0,
+            "teardown_sha256": "ad016c68db4b29d6fcb3b5ed48d61165937639f5a25ceaa6a6c05bdcc295fb3a"
+          },
+          "final": {
+            "bootstrap_sha256": "e697219d97a00972aa67525a496feaf7668cbcb39689e3e0c364843c6dbce2fd",
+            "errors": 0,
+            "failures": [],
+            "junit_sha256": "2143c6237d62caf039cb267d273d782ba3e02e246f576460d508fb7b12a3b816",
+            "passed": 22,
+            "pytest_sha256": "2a4d9ed3a76c89a1b8ef08f4120303a9e90874cb804577a3412002b538175b88",
+            "seconds": "56.543",
+            "skipped": 0,
+            "teardown_sha256": "ad016c68db4b29d6fcb3b5ed48d61165937639f5a25ceaa6a6c05bdcc295fb3a"
+          },
+          "orig": {
+            "bootstrap_sha256": "911c984e74e9850805b13033ecf4965caf75fb78c3accb4076b036b85013fc24",
+            "errors": 0,
+            "failures": [
+              "test_fgm_14_positive_a_separately_approved_procedure_is_eligible_and_every_use_revalidates_live_controls",
+              "test_fgm_14_negative_without_a_separate_exact_current_approval_or_live_policy_a_procedure_never_activates",
+              "test_fgm_15_positive_promotion_commits_only_through_the_complete_c6_c3_path",
+              "test_fgm_17_positive_a_kill_switch_or_revocation_racing_a_use_leaves_no_retrieval_or_tool_influence",
+              "test_fgm_17_negative_after_a_kill_switch_or_revoked_delegation_no_earlier_grant_can_be_used"
+            ],
+            "junit_sha256": "3ddaaf80678467b4fcac37b4bcd282d8560d3dc00e383a83ed82e3fe99cb47f1",
+            "passed": 17,
+            "pytest_sha256": "7448e5483d71e09a38d19b2d2fb68379882e7563962438e255ba4b1b24efa121",
+            "seconds": "51.982",
+            "skipped": 0,
+            "teardown_sha256": "ad016c68db4b29d6fcb3b5ed48d61165937639f5a25ceaa6a6c05bdcc295fb3a"
+          }
+        },
+        "sha256": "4b8f21fa2cf20ed5ed870540eae5d5c5b0c03aab29ff54a46d67828c74ff70e0"
+      }
+    },
     "partition_timeout_checkpoint": {
       "adopted_option": "2",
       "base_sha": "9c08cda6df48850fba88d7117660cf4e63c8a514",
@@ -8276,7 +8543,8 @@
       "OCOR-DEV-REM-0077-MATRIX-GENERATOR-PARITY",
       "OCOR-DEV-REM-0077-RUNNER-PROTECTION",
       "OCOR-DEV-REM-0078-REASON-CODE-COVERAGE",
-      "OCOR-DEV-REM-0079-FGM-TRACEABILITY"
+      "OCOR-DEV-REM-0079-FGM-TRACEABILITY",
+      "OCOR-DEV-0062-EVIDENCE-AND-TIMING"
     ],
     "preamble_observation_rem0068_ciclo2_prereview_request": {
       "bytes": 723564,
@@ -8289,7 +8557,7 @@
       "sha256": "5b5ebf206d7004f1a582f8bf6fcf6a92150b322c3c850b6059f34f6b1e5aa411"
     },
     "preamble_recheck": {
-      "at": "2026-12-13T05:20:04.111496+00:00",
+      "at": "2026-12-13T05:35:29Z",
       "pending": [
         "OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY",
         "OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY",
@@ -8300,7 +8568,8 @@
         "OCOR-DEV-REM-0077-MATRIX-GENERATOR-PARITY",
         "OCOR-DEV-REM-0077-RUNNER-PROTECTION",
         "OCOR-DEV-REM-0078-REASON-CODE-COVERAGE",
-        "OCOR-DEV-REM-0079-FGM-TRACEABILITY"
+        "OCOR-DEV-REM-0079-FGM-TRACEABILITY",
+        "OCOR-DEV-0062-EVIDENCE-AND-TIMING"
       ],
       "sha256": "f66a0ea6834db314a9c8c95c612d9391947b086f9d9a8f6263c9d3c48443b41f"
     },
@@ -9090,38 +9359,40 @@
     "production_code_changed": false,
     "production_code_changed_this_unit": false,
     "raw_evidence_hashes": {
-      "dispatch.check": "baf309e236f27d1de56df2c238d247cea7977c6a701dca0ad9ee180a9efdfbfd",
-      "dispatch.py": "440bbb481d1000aa199fb7740a520f683173c655301bdf80f63254b37303132b",
-      "dr.json": "4de80c4d83b2bc9271a8e7ef1da80b389a67a12e9257aa7c8dffac0c1526be1c",
+      "dispatch.json": "08a9845a9f9927433b49a6fa8540a7330b67e452808213384c01fb592f411164",
+      "dr-rccad": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
       "drift": "7e3cb72f0929d9a046f65080f61a7c7a79927d8f8cea143841c1a001d7efe0df",
-      "evidence": "2654a5cd0368399c40a661ddc1ddb4817d5fe8c8132eecae0d1d54b507219e4f",
-      "evidence-base": "70c5f477bc5512b0103a9da8101cee29cb72656e6f18505ee0bd7cbadd3e8014",
-      "evidence-task": "6c51e8a35ee34ce9694d28aecb226fd9c2ca0686057c30ae66526a4ffb7a6a7d",
+      "drift.log": "7e3cb72f0929d9a046f65080f61a7c7a79927d8f8cea143841c1a001d7efe0df",
       "heads": "fdc2e563d580cad33cd7ac48b21debbc91d97995446662f17993e5934448e8b5",
       "language": "ca6cb78dcbe21415365ecd6578a2eb0bf3d22bdcd7ddbae94e31fe19f67cd29d",
-      "links": "e2eb86e47a2eaeda89521050994d2b874eccb8158dbc3d4f829a55d65ef05418",
+      "live/bootstrap": "5b7b511bd84c900f1a0bd1e8cdc4c10b77c36a0714f191eaa7fdcfb89ae7cc8b",
+      "live/junit.xml": "fd7bd24bc47a681a9a8db65bd6bc58f091ea6a5705ce729cb73ae7f97537f518",
+      "live/pytest.log": "050a06b45b7e045c1cdbd7445ed27fc81aa19a8839614645597989d58391a958",
+      "live/run.log": "dc2e822c3eb52782cf277a518d625e0853a4009254c49037d7447efcc5ffa202",
+      "live/teardown": "ad016c68db4b29d6fcb3b5ed48d61165937639f5a25ceaa6a6c05bdcc295fb3a",
+      "load-check.py": "3a3c9a8043b6abe5eba3ef4077ead46061bdb336aad4fea326213da60d97d13e",
+      "matrix.json": "78649f76c516f66ff7b9f2d1143dab4ef2127271376ad26fea0c4531c1f97737",
       "mypy": "5bbb1f6be6b101e2cdca2571bd905c9cbec788e4635f82c1b4753e382cb821a0",
       "norm": "0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34",
-      "plan": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
-      "preconditions.log": "8d6149443cfe741dd33f1a3f1ea0e277b528be7d0d41d70e6ae457ef583527c0",
-      "preconditions.xml": "7fab858efcc21dafe0099bb14317a7e3fc9a74f6dc503cedee2ea49c665e73ff",
-      "preflight": "3ed7eb388624e7a1f5a1904d658a06b1f713a28e8d2948d7a1aa939586d6c7ce",
+      "pairs.green": "cc42e4b211f61cd7a2c244ce77f9b5d2256b96056b232b94c367cb9919de9162",
+      "pairs.py": "1870da698defa248eac7f9af13e6838f54f0980c39872f1e472af75265b68a15",
+      "pairs.red": "e685d9752df4b6d8163ba3e5b4254387079c8370e8658aef902f82c643b7c7f1",
+      "plan": "62660875554260de8deacf5e82edfe1c57a192fb189db6fca976672734042e90",
+      "plan.clean": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
+      "plan.initial.md": "a45e363c922c2d39fc535b50ea75ee6a16a13508566800b3d48745c53648ba1d",
+      "preflight": "72f65ba326aa638af3af2da8f6acf31aabc886c3cabda35e972aecaf100fb500",
       "probe.py": "913b964063e338e54e556db0c2b924ef55584a6d001c57c1bc04b1fccabf26cc",
-      "results": "a2f5f965a92e16f4fa7e09b224aad63884e548420d3f0d05a3f70dac14a3aee7",
+      "rccad.head": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
+      "repro": "7f91dc0ab327cfd9b6886f621d8045fc785150819b39336b38198934e9c46f81",
+      "results": "e36efc6b4cfadb4edd2c1e854e0ab2ee2ee7dce4cad35fd55b2456a755107981",
       "ruff": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
-      "run": "6872266bcb0ef96d84d56bb70940ae4342cf1e998e83bb01bef63638608012f8",
-      "scope": "b763cf21527e4f422b86941d030c962840a0c64233570143e72706d4628aa4bd",
-      "services": "6d74822a09d53d9913f87df37783987e33983e6f95dc5be55ccd0f58d838d1ef",
-      "task-rccad": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
-      "taskpre": "6d1f616ccf87b7b5ef80d26b08705bcbcdecd645de94222c5bdbbb208b83427c",
-      "teardown": "ad016c68db4b29d6fcb3b5ed48d61165937639f5a25ceaa6a6c05bdcc295fb3a",
-      "trace.green": "57be52af4623aba7a288aead2dd5009536a86c289e7cfad4320fe4586d4c738b",
-      "trace.red": "f9a15c51c51dd16c08734835b9052f3846277330a7b5752ac22d629dc4a2b25c",
-      "verify": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413",
-      "verify-links.py": "7a0709d9e6c6c2aa5a0b194e10868a33a0b3fd4667af9ef8a961c5f64c09c176",
-      "waits": "6027857c48997ed043256022668de8dbee479e91e6ad927973ed477c02f0ed03"
+      "scope-probe.log": "7f91dc0ab327cfd9b6886f621d8045fc785150819b39336b38198934e9c46f81",
+      "scope.head": "b763cf21527e4f422b86941d030c962840a0c64233570143e72706d4628aa4bd",
+      "tag": "e281e4ce5282843192232883787064275e76d911541422603a77a2912a55292f",
+      "verify.log": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413",
+      "waits": "dfe72a4fd42227eba0f2fc9c58f2f44c6eff0004700d9e96e88601e18f009f2f"
     },
-    "raw_evidence_location": "~/.ocor-codex/g6-readiness-20261213-2",
+    "raw_evidence_location": "~/.ocor-codex/ocor0062-iter3",
     "ready_scope_audit_sha256": "fd61d03d4c2924b7fad98688bc060c4516b6690bfa257994f9a2058ddd8c5704",
     "rem0063_checkpoint_before_rem0067": {
       "base_sha": "e0b2546b0423c63abb725e8aabe7631d432409da",
@@ -27260,6 +27531,155 @@
       "NFR-016",
       "NFR-048"
     ],
+    "requirement_method_inventory": {
+      "FR-006": {
+        "credit": false,
+        "csv_line": 25,
+        "declared_tests": [
+          "test_fgm_16_positive_unauthorized_compartments_change_no_content_existence_rank_count_cache_or_work",
+          "test_fgm_16_negative_probes_of_unauthorized_memory_are_indistinguishable_from_absence"
+        ],
+        "kind": "AUTOMATED_TEST",
+        "method": "test",
+        "other_g6_tasks": [],
+        "register_line": 49
+      },
+      "FR-010": {
+        "credit": false,
+        "csv_line": 29,
+        "declared_tests": [
+          "test_fgm_13_positive_conflicting_sources_keep_every_alternative_and_a_dissent_without_majority_merge",
+          "test_fgm_13_negative_dissent_cannot_be_erased_rewritten_or_merged_around_the_service"
+        ],
+        "kind": "MIXED",
+        "method": "test + dimostrazione",
+        "other_g6_tasks": [],
+        "register_line": 62
+      },
+      "FR-038": {
+        "credit": false,
+        "csv_line": 57,
+        "declared_tests": [
+          "test_memory_tool_contract_positive",
+          "test_memory_tool_contract_negative",
+          "test_fgm_17_positive_a_kill_switch_or_revocation_racing_a_use_leaves_no_retrieval_or_tool_influence",
+          "test_fgm_17_negative_after_a_kill_switch_or_revoked_delegation_no_earlier_grant_can_be_used"
+        ],
+        "kind": "MIXED",
+        "method": "Test di sicurezza e dimostrazione",
+        "other_g6_tasks": [
+          "OCOR-DEV-0060"
+        ],
+        "register_line": 128
+      },
+      "FR-118": {
+        "credit": false,
+        "csv_line": 137,
+        "declared_tests": [
+          "test_fgm_11_positive_a_legal_hold_blocks_every_deletion_and_release_restores_the_prior_disposition",
+          "test_fgm_11_negative_invalid_or_unreleased_holds_never_change_the_item_and_every_refusal_is_audited",
+          "test_fgm_12_positive_a_partial_deletion_is_incomplete_and_closed_until_a_retry_completes_it",
+          "test_fgm_12_negative_an_incomplete_or_interrupted_deletion_never_reopens_or_serves_the_item",
+          "test_fgm_13_positive_conflicting_sources_keep_every_alternative_and_a_dissent_without_majority_merge",
+          "test_fgm_13_negative_dissent_cannot_be_erased_rewritten_or_merged_around_the_service",
+          "test_fgm_14_positive_a_separately_approved_procedure_is_eligible_and_every_use_revalidates_live_controls",
+          "test_fgm_14_negative_without_a_separate_exact_current_approval_or_live_policy_a_procedure_never_activates",
+          "test_fgm_15_positive_promotion_commits_only_through_the_complete_c6_c3_path",
+          "test_fgm_15_negative_no_direct_write_smuggled_authority_or_missing_c6_control_reaches_canonical_state",
+          "test_fgm_18_positive_a_restored_backup_never_resurrects_and_reconciles_the_tombstone",
+          "test_fgm_18_negative_unauthenticated_incomplete_or_stale_reconciliation_keeps_the_restore_closed",
+          "test_fgm_19_positive_pressure_and_retention_select_deterministically_and_protect_the_legal_hold",
+          "test_fgm_19_negative_a_racing_hold_audit_loss_or_unauthorized_demand_never_evicts_or_changes_the_quota",
+          "test_fgm_20_positive_replay_reproduces_items_versions_redactions_order_and_truncation_exactly",
+          "test_fgm_20_negative_a_replay_that_cannot_be_exact_fails_closed_without_context"
+        ],
+        "kind": "AUTOMATED_TEST",
+        "method": "schema, lifecycle, replay, fault-injection e security test",
+        "other_g6_tasks": [
+          "OCOR-DEV-0061"
+        ],
+        "register_line": 267
+      },
+      "FR-119": {
+        "credit": false,
+        "csv_line": 138,
+        "declared_tests": [
+          "test_fgm_16_positive_unauthorized_compartments_change_no_content_existence_rank_count_cache_or_work",
+          "test_fgm_16_negative_probes_of_unauthorized_memory_are_indistinguishable_from_absence",
+          "test_fgm_17_positive_a_kill_switch_or_revocation_racing_a_use_leaves_no_retrieval_or_tool_influence",
+          "test_fgm_17_negative_after_a_kill_switch_or_revoked_delegation_no_earlier_grant_can_be_used"
+        ],
+        "kind": "AUTOMATED_TEST",
+        "method": "non-interference, adversarial, side-channel e security test",
+        "other_g6_tasks": [
+          "OCOR-DEV-0061"
+        ],
+        "register_line": 268
+      },
+      "FR-140": {
+        "credit": false,
+        "csv_line": 159,
+        "declared_tests": [
+          "test_fgm_14_positive_a_separately_approved_procedure_is_eligible_and_every_use_revalidates_live_controls",
+          "test_fgm_14_negative_without_a_separate_exact_current_approval_or_live_policy_a_procedure_never_activates",
+          "test_memory_tool_contract_positive",
+          "test_memory_tool_contract_negative"
+        ],
+        "kind": "AUTOMATED_TEST",
+        "method": "Agent conformance e security test",
+        "other_g6_tasks": [],
+        "register_line": 313
+      },
+      "FR-174": {
+        "credit": false,
+        "csv_line": 193,
+        "declared_tests": [
+          "test_fgm_13_positive_conflicting_sources_keep_every_alternative_and_a_dissent_without_majority_merge",
+          "test_fgm_13_negative_dissent_cannot_be_erased_rewritten_or_merged_around_the_service",
+          "test_fgm_17_positive_a_kill_switch_or_revocation_racing_a_use_leaves_no_retrieval_or_tool_influence",
+          "test_fgm_17_negative_after_a_kill_switch_or_revoked_delegation_no_earlier_grant_can_be_used"
+        ],
+        "kind": "AUTOMATED_TEST",
+        "method": "Adversarial e failure-injection test",
+        "other_g6_tasks": [],
+        "register_line": 432
+      },
+      "NFR-006": {
+        "credit": false,
+        "csv_line": 199,
+        "declared_tests": [
+          "test_fgm_16_positive_unauthorized_compartments_change_no_content_existence_rank_count_cache_or_work",
+          "test_fgm_16_negative_probes_of_unauthorized_memory_are_indistinguishable_from_absence"
+        ],
+        "kind": "MIXED",
+        "method": "test + analisi",
+        "other_g6_tasks": [],
+        "register_line": 50
+      },
+      "NFR-016": {
+        "credit": false,
+        "csv_line": 209,
+        "declared_tests": [
+          "test_fgm_14_positive_a_separately_approved_procedure_is_eligible_and_every_use_revalidates_live_controls",
+          "test_fgm_14_negative_without_a_separate_exact_current_approval_or_live_policy_a_procedure_never_activates",
+          "test_fgm_15_positive_promotion_commits_only_through_the_complete_c6_c3_path",
+          "test_fgm_15_negative_no_direct_write_smuggled_authority_or_missing_c6_control_reaches_canonical_state"
+        ],
+        "kind": "AUTOMATED_TEST",
+        "method": "Test di sicurezza",
+        "other_g6_tasks": [],
+        "register_line": 134
+      },
+      "NFR-048": {
+        "credit": false,
+        "csv_line": 241,
+        "declared_tests": [],
+        "kind": "NON_TEST_METHOD",
+        "method": "Adversarial evaluation/red team",
+        "other_g6_tasks": [],
+        "register_line": 314
+      }
+    },
     "reserve_iteration_rem0066_cache_guard": {
       "agent": "Grok Build",
       "commits": [
@@ -27373,7 +27793,7 @@
     "state_sync_branch": "governed/state-sync-rem0067-remeasure-20261212",
     "state_sync_checkpoint": {
       "branch": "governed/state-sync-rem0067-remeasure-20261212",
-      "state_commit": "08e0c7d82a2f4bfc1c64475ac4b150b22e04745a",
+      "state_commit": "952ba84a721fd6f7fe498ef9fe0535899d23cdec",
       "status": "BLOCKED_STATE_ONLY_GATES_PENDING_PO_DECISION"
     },
     "state_sync_ci": "NOT_EXECUTED",
@@ -27464,55 +27884,18 @@
     "terminal_blocked_terminal_blocked_confirm_20261204_at": "2026-12-04T07:55:14Z",
     "terminal_blocked_terminal_blocked_confirm_20261206_at": "2026-12-06T12:03:04Z",
     "test_results": {
-      "adapted": {
-        "bootstrap_sha256": "2901f38ccea2090189f08a11946ab68cb3c0402a73fd40b27bdabc0a26d97f25",
+      "live": {
         "errors": 0,
-        "failures": [],
-        "junit_sha256": "55eea17a8d2f5272c8c2463adb9b5503a3df324be225aeb4e573621232f76a5b",
-        "passed": 22,
-        "pytest_sha256": "c568503d6aaf6f01c299efc4af97b7f717235d0cca0132861a5c85405a342d3f",
-        "seconds": "55.691",
+        "execution_base": "fddecf14b86b4943ba18bd39653815f4a2380f00",
+        "exit_code": 0,
+        "failed": 0,
+        "junit_sha256": "fd7bd24bc47a681a9a8db65bd6bc58f091ea6a5705ce729cb73ae7f97537f518",
+        "passed": 24,
+        "pytest_seconds": 57.92,
+        "services_ready": 11,
         "skipped": 0,
-        "teardown_sha256": "ad016c68db4b29d6fcb3b5ed48d61165937639f5a25ceaa6a6c05bdcc295fb3a"
-      },
-      "durable": {
-        "bootstrap_sha256": "1f579c41c12797311d3dfe82c4dc63cda1a25d30aedd7b02627a707022c370e8",
-        "errors": 0,
-        "failures": [],
-        "junit_sha256": "380397f64943dfa3f6abd627f49d60962881ea77eb53184fe68f95ead0ee9ec2",
-        "passed": 22,
-        "pytest_sha256": "4804d5d91a094b546a2aeaa2828690d5e69f638e221d8c5e704b0843e5dfbb3c",
-        "seconds": "57.009",
-        "skipped": 0,
-        "teardown_sha256": "ad016c68db4b29d6fcb3b5ed48d61165937639f5a25ceaa6a6c05bdcc295fb3a"
-      },
-      "final": {
-        "bootstrap_sha256": "e697219d97a00972aa67525a496feaf7668cbcb39689e3e0c364843c6dbce2fd",
-        "errors": 0,
-        "failures": [],
-        "junit_sha256": "2143c6237d62caf039cb267d273d782ba3e02e246f576460d508fb7b12a3b816",
-        "passed": 22,
-        "pytest_sha256": "2a4d9ed3a76c89a1b8ef08f4120303a9e90874cb804577a3412002b538175b88",
-        "seconds": "56.543",
-        "skipped": 0,
-        "teardown_sha256": "ad016c68db4b29d6fcb3b5ed48d61165937639f5a25ceaa6a6c05bdcc295fb3a"
-      },
-      "orig": {
-        "bootstrap_sha256": "911c984e74e9850805b13033ecf4965caf75fb78c3accb4076b036b85013fc24",
-        "errors": 0,
-        "failures": [
-          "test_fgm_14_positive_a_separately_approved_procedure_is_eligible_and_every_use_revalidates_live_controls",
-          "test_fgm_14_negative_without_a_separate_exact_current_approval_or_live_policy_a_procedure_never_activates",
-          "test_fgm_15_positive_promotion_commits_only_through_the_complete_c6_c3_path",
-          "test_fgm_17_positive_a_kill_switch_or_revocation_racing_a_use_leaves_no_retrieval_or_tool_influence",
-          "test_fgm_17_negative_after_a_kill_switch_or_revoked_delegation_no_earlier_grant_can_be_used"
-        ],
-        "junit_sha256": "3ddaaf80678467b4fcac37b4bcd282d8560d3dc00e383a83ed82e3fe99cb47f1",
-        "passed": 17,
-        "pytest_sha256": "7448e5483d71e09a38d19b2d2fb68379882e7563962438e255ba4b1b24efa121",
-        "seconds": "51.982",
-        "skipped": 0,
-        "teardown_sha256": "ad016c68db4b29d6fcb3b5ed48d61165937639f5a25ceaa6a6c05bdcc295fb3a"
+        "source_sha256": "6f6229d0b0cbe301d1f4bad5d547b5cc79092dcc8cc4a2a3668c2851e3f3d14e",
+        "teardown": "REMOVED"
       }
     },
     "test_results_rem0067_pr975": {
@@ -28396,11 +28779,11 @@
     },
     "unit": "OCOR-DEV-0062",
     "unit_branch_diagnostic": {
-      "authority": "PERCORSO-G6 (2026-12-10) \u00a73, unica eccezione. Tutte le unit\u00e0 residue b\u2013g attendono direttamente o per dipendenza una richiesta. Mancano le decisioni per REM-0074, 0075, 0076, 0077, 0078 e 0079. U16 dipende da U15, U17 da U16 e il packaging dall\u2019adozione del pacchetto. REM-0067, 0071 e 0073 ferme su richiesta. Nessun altro lavoro pronto. REM-0065 integrata con #976. Ricontrollare prima della campagna e dichiarare l\u2019eccezione nel record.",
+      "authority": "PERCORSO-G6 (2026-12-10) \u00a73, solo attivit\u00e0 diagnostiche indipendenti dalle decisioni aperte",
       "bootstrap": "scripts/bootstrap_ci_environment.py --execute --timeout 600",
-      "commit": "fddecf14b86b4943ba18bd39653815f4a2380f00",
+      "commit": "8bfdff757ecb6524c415e3e663865584300bb540",
       "dispatch": {
-        "checked_at": "2026-12-13T05:20:04.111496+00:00",
+        "checked_at": "2026-12-13T05:27:23.096249+00:00",
         "completed": 75,
         "decisions_pending": [
           "OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY",
@@ -28439,68 +28822,30 @@
         "registry_resolved": 81,
         "unresolved_0062": []
       },
-      "merge": "a2f3113e34479ddfb063ddea6f8dfc7968d88ad9",
       "path": "ocor-runtime/tests/conformance/fgm/test_fgm_11_20.py",
-      "predecessor": "fb7117a07c650ff51f144b466e883f85f7bbdc31",
+      "predecessor": "fddecf14b86b4943ba18bd39653815f4a2380f00",
       "pytest": "python -m pytest -q ocor-runtime/tests/conformance/fgm/test_fgm_11_20.py --tb=short --junitxml=<run>/junit.xml",
       "repair_cycle": 0,
       "role": "DIAGNOSTIC_TASK_MODULE_ONLY",
       "runs": {
-        "adapted": {
-          "bootstrap_sha256": "2901f38ccea2090189f08a11946ab68cb3c0402a73fd40b27bdabc0a26d97f25",
+        "live": {
           "errors": 0,
-          "failures": [],
-          "junit_sha256": "55eea17a8d2f5272c8c2463adb9b5503a3df324be225aeb4e573621232f76a5b",
-          "passed": 22,
-          "pytest_sha256": "c568503d6aaf6f01c299efc4af97b7f717235d0cca0132861a5c85405a342d3f",
-          "seconds": "55.691",
+          "execution_base": "fddecf14b86b4943ba18bd39653815f4a2380f00",
+          "exit_code": 0,
+          "failed": 0,
+          "junit_sha256": "fd7bd24bc47a681a9a8db65bd6bc58f091ea6a5705ce729cb73ae7f97537f518",
+          "passed": 24,
+          "pytest_seconds": 57.92,
+          "services_ready": 11,
           "skipped": 0,
-          "teardown_sha256": "ad016c68db4b29d6fcb3b5ed48d61165937639f5a25ceaa6a6c05bdcc295fb3a"
-        },
-        "durable": {
-          "bootstrap_sha256": "1f579c41c12797311d3dfe82c4dc63cda1a25d30aedd7b02627a707022c370e8",
-          "errors": 0,
-          "failures": [],
-          "junit_sha256": "380397f64943dfa3f6abd627f49d60962881ea77eb53184fe68f95ead0ee9ec2",
-          "passed": 22,
-          "pytest_sha256": "4804d5d91a094b546a2aeaa2828690d5e69f638e221d8c5e704b0843e5dfbb3c",
-          "seconds": "57.009",
-          "skipped": 0,
-          "teardown_sha256": "ad016c68db4b29d6fcb3b5ed48d61165937639f5a25ceaa6a6c05bdcc295fb3a"
-        },
-        "final": {
-          "bootstrap_sha256": "e697219d97a00972aa67525a496feaf7668cbcb39689e3e0c364843c6dbce2fd",
-          "errors": 0,
-          "failures": [],
-          "junit_sha256": "2143c6237d62caf039cb267d273d782ba3e02e246f576460d508fb7b12a3b816",
-          "passed": 22,
-          "pytest_sha256": "2a4d9ed3a76c89a1b8ef08f4120303a9e90874cb804577a3412002b538175b88",
-          "seconds": "56.543",
-          "skipped": 0,
-          "teardown_sha256": "ad016c68db4b29d6fcb3b5ed48d61165937639f5a25ceaa6a6c05bdcc295fb3a"
-        },
-        "orig": {
-          "bootstrap_sha256": "911c984e74e9850805b13033ecf4965caf75fb78c3accb4076b036b85013fc24",
-          "errors": 0,
-          "failures": [
-            "test_fgm_14_positive_a_separately_approved_procedure_is_eligible_and_every_use_revalidates_live_controls",
-            "test_fgm_14_negative_without_a_separate_exact_current_approval_or_live_policy_a_procedure_never_activates",
-            "test_fgm_15_positive_promotion_commits_only_through_the_complete_c6_c3_path",
-            "test_fgm_17_positive_a_kill_switch_or_revocation_racing_a_use_leaves_no_retrieval_or_tool_influence",
-            "test_fgm_17_negative_after_a_kill_switch_or_revoked_delegation_no_earlier_grant_can_be_used"
-          ],
-          "junit_sha256": "3ddaaf80678467b4fcac37b4bcd282d8560d3dc00e383a83ed82e3fe99cb47f1",
-          "passed": 17,
-          "pytest_sha256": "7448e5483d71e09a38d19b2d2fb68379882e7563962438e255ba4b1b24efa121",
-          "seconds": "51.982",
-          "skipped": 0,
-          "teardown_sha256": "ad016c68db4b29d6fcb3b5ed48d61165937639f5a25ceaa6a6c05bdcc295fb3a"
+          "source_sha256": "6f6229d0b0cbe301d1f4bad5d547b5cc79092dcc8cc4a2a3668c2851e3f3d14e",
+          "teardown": "REMOVED"
         }
       },
-      "sha256": "4b8f21fa2cf20ed5ed870540eae5d5c5b0c03aab29ff54a46d67828c74ff70e0"
+      "sha256": "6f6229d0b0cbe301d1f4bad5d547b5cc79092dcc8cc4a2a3668c2851e3f3d14e"
     },
-    "unit_head": "fddecf14b86b4943ba18bd39653815f4a2380f00",
-    "unit_iteration": 3,
+    "unit_head": "8bfdff757ecb6524c415e3e663865584300bb540",
+    "unit_iteration": 4,
     "unresolved_blockers": [
       "OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY",
       "OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY",
@@ -28511,9 +28856,10 @@
       "OCOR-DEV-REM-0077-MATRIX-GENERATOR-PARITY",
       "OCOR-DEV-REM-0077-RUNNER-PROTECTION",
       "OCOR-DEV-REM-0078-REASON-CODE-COVERAGE",
-      "OCOR-DEV-REM-0079-FGM-TRACEABILITY"
+      "OCOR-DEV-REM-0079-FGM-TRACEABILITY",
+      "OCOR-DEV-0062-EVIDENCE-AND-TIMING"
     ],
-    "updated_at": "2026-12-13T05:23:31Z",
+    "updated_at": "2026-12-13T05:35:29Z",
     "verification_status": "NOT_REQUESTED",
     "worktree": ".ocor/worktrees/ocor-dev-0062",
     "worktree_status": "CLEAN_WIP_PUSHED"
@@ -44364,6 +44710,41 @@
       "status": "OPEN_PO_NORMATIVE_DECISION_REQUIRED",
       "summary": "Le quattro righe del piano indicano 0061 ma nessun task G6 dichiara i quattro requisiti. NFR-075 richiede ispezione e benchmark.",
       "title": "Assegnazione dei quattro P0 PoC privi di campagna dopo il riallineamento FGM"
+    },
+    {
+      "blocked_scope": "Qualifica, deposito e sigillo. Rimangono eseguibili le prove indipendenti di 0062.",
+      "blocked_tasks": [
+        "OCOR-DEV-0062"
+      ],
+      "created_at": "2026-12-13T05:35:29Z",
+      "decision_level": "NORMATIVE",
+      "evidence": {
+        "branch": "governed/decision-request-0062-evidence-and-timing",
+        "commit": "c77bd8c1e2643886bf0de2ab3e24f6b9ec65ff77",
+        "path": "reports/development/decision_requests/OCOR-DEV-0062-EVIDENCE-AND-TIMING.md",
+        "sha256": "3b9db1aab31d8ac92085880a4f2383117b28f705db1c73082434c65391513ebf"
+      },
+      "id": "OCOR-DEV-0062-EVIDENCE-AND-TIMING",
+      "options": [
+        "A1. Indici per requisito e contributi distinti per task.",
+        "A2. Selezione del caso nel record del task.",
+        "B1. Equivalenza con soglia preregistrata del 5%.",
+        "B2. Caratterizzazione indipendente e successiva approvazione della soglia."
+      ],
+      "published_by": {
+        "agent": "Codex CLI",
+        "effort": "NOT_EXPOSED_BY_RUNTIME",
+        "model": "gpt-6.3-astra",
+        "model_basis": "ASTRA-63 (2026-12-12), designazione del PO",
+        "provider": "OpenAI",
+        "role": "reserve implementer",
+        "scope": "2026-12-13 iterazione 3, casi C8 FR-038 e FR-140, diagnostica, matrice e richiesta normativa"
+      },
+      "question": "Come depositare le prove di 0062 e con quale protocollo qualificare il timing di FGM-16?",
+      "recommendation": "A1 e B2. Conservare i percorsi previsti e misurare la sensibilit\u00e0 prima di fissare la soglia.",
+      "status": "OPEN_PO_NORMATIVE_DECISION_REQUIRED",
+      "summary": "Ammissione dei percorsi previsti dai dieci casi di 0062, contributi condivisi, prove di metodo e tolleranza del canale temporale.",
+      "title": "Deposito delle prove individuali e tempi osservabili di FGM-16"
     }
   ],
   "checkpoint_consolidation": {
@@ -45178,8 +45559,8 @@
     }
   },
   "current_candidate_ci": {
-    "head_sha": "fddecf14b86b4943ba18bd39653815f4a2380f00",
-    "reason": "WIP",
+    "head_sha": "8bfdff757ecb6524c415e3e663865584300bb540",
+    "reason": "WIP, in attesa di decisione per la qualifica",
     "status": "NOT_EXECUTED"
   },
   "current_gate": "G6_IN_PROGRESS",
@@ -87051,6 +87432,16 @@
           "provider": "OpenAI",
           "role": "reserve implementer",
           "scope": "Loop 2026-12-13 iterazione 2, ripresa, adeguamento e diagnostica dei 22 casi"
+        },
+        {
+          "agent": "Codex CLI",
+          "commit": "8bfdff757ecb6524c415e3e663865584300bb540",
+          "effort": "NOT_EXPOSED_BY_RUNTIME",
+          "model": "gpt-6.3-astra",
+          "model_basis": "ASTRA-63 (2026-12-12), designazione del PO",
+          "provider": "OpenAI",
+          "role": "reserve implementer",
+          "scope": "2026-12-13 iterazione 3, casi C8 FR-038 e FR-140, diagnostica, matrice e richiesta normativa"
         }
       ],
       "prereview_status": "NOT_REQUESTED_ON_THIS_HEAD",
@@ -88570,8 +88961,8 @@
     "verifier_for_reserve_implementer_tasks": "First eligible provider in the verifier order; all implementers and providers declared in evidence/request; actual process/model/provider in the verdict"
   },
   "mandate_phase_status": "NORMATIVE_CONFORMANCE_PLAN_APPROVED_REMEDIATION_UNITS_IN_ORDER_G6_BEHIND_POINT_11",
-  "next_action": "Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare le dieci disposition e la precedenza CONTINUITA-OPERATIVA \u00a71. Con la decisione REM-0071 correggere i due controlli prima della PR cumulativa di stato. Altrimenti, se permane l\u2019eccezione PERCORSO-G6 \u00a73, riprendere task/OCOR-DEV-0062-fgm-11-20-campaign in .ocor/worktrees/ocor-dev-0062 da fddecf14b86b4943ba18bd39653815f4a2380f00. Confrontare i dieci requirement_cases di 0062 con Register e casi reali, definire le prove di metodo e verificare lo scope dei depositi per requisito contro validate_ocor_change_scope.py prima di scrivere evidenza. Tenere separati i risultati di ogni requisito. Revisione preventiva prima della campagna. Non rilanciare 49025636492 n\u00e9 integrare #975 a ec6492d5.",
-  "next_executable_action": "Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare le dieci disposition e la precedenza CONTINUITA-OPERATIVA \u00a71. Con la decisione REM-0071 correggere i due controlli prima della PR cumulativa di stato. Altrimenti, se permane l\u2019eccezione PERCORSO-G6 \u00a73, riprendere task/OCOR-DEV-0062-fgm-11-20-campaign in .ocor/worktrees/ocor-dev-0062 da fddecf14b86b4943ba18bd39653815f4a2380f00. Confrontare i dieci requirement_cases di 0062 con Register e casi reali, definire le prove di metodo e verificare lo scope dei depositi per requisito contro validate_ocor_change_scope.py prima di scrivere evidenza. Tenere separati i risultati di ogni requisito. Revisione preventiva prima della campagna. Non rilanciare 49025636492 n\u00e9 integrare #975 a ec6492d5.",
+  "next_action": "Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare le undici richieste aperte e applicare CONTINUITA-OPERATIVA \u00a71. Con la decisione REM-0071 correggere i due controlli prima della PR cumulativa di stato. In assenza di unit\u00e0 prioritarie sbloccate e se resta valida l\u2019eccezione PERCORSO-G6 \u00a73, riprendere task/OCOR-DEV-0062-fgm-11-20-campaign da 8bfdff757ecb6524c415e3e663865584300bb540 in .ocor/worktrees/ocor-dev-0062. Seguire la matrice di OCOR-DEV-0062-EVIDENCE-AND-TIMING a c77bd8c1e2643886bf0de2ab3e24f6b9ec65ff77. Prossimo passo indipendente NFR-016, Register riga 134. Inventariare i percorsi reali C8 e verificare sullo stesso diniego variazioni separate di Goal, Message e Memory con controllo positivo, nessun effetto e lettura dell\u2019audit. Nessun deposito o campagna qualificante prima della decisione e della revisione preventiva. Non rilanciare 49025636492 n\u00e9 integrare #975 a ec6492d5.",
+  "next_executable_action": "Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare le undici richieste aperte e applicare CONTINUITA-OPERATIVA \u00a71. Con la decisione REM-0071 correggere i due controlli prima della PR cumulativa di stato. In assenza di unit\u00e0 prioritarie sbloccate e se resta valida l\u2019eccezione PERCORSO-G6 \u00a73, riprendere task/OCOR-DEV-0062-fgm-11-20-campaign da 8bfdff757ecb6524c415e3e663865584300bb540 in .ocor/worktrees/ocor-dev-0062. Seguire la matrice di OCOR-DEV-0062-EVIDENCE-AND-TIMING a c77bd8c1e2643886bf0de2ab3e24f6b9ec65ff77. Prossimo passo indipendente NFR-016, Register riga 134. Inventariare i percorsi reali C8 e verificare sullo stesso diniego variazioni separate di Goal, Message e Memory con controllo positivo, nessun effetto e lettura dell\u2019audit. Nessun deposito o campagna qualificante prima della decisione e della revisione preventiva. Non rilanciare 49025636492 n\u00e9 integrare #975 a ec6492d5.",
   "ocor_dev_0055_status": {
     "branch": "task/OCOR-DEV-0055-retention-expiry-revocation-forgetting-legal-hold",
     "candidate_head": "48705277f453d8574eb6fe66c1b035e2f8a506f1",
@@ -89822,7 +90213,7 @@
     "executable_now": [
       "OCOR-DEV-0062"
     ],
-    "executable_now_note": "PERCORSO-G6 (2026-12-10) \u00a73, unica eccezione. Tutte le unit\u00e0 residue b\u2013g attendono direttamente o per dipendenza una richiesta. Mancano le decisioni per REM-0074, 0075, 0076, 0077, 0078 e 0079. U16 dipende da U15, U17 da U16 e il packaging dall\u2019adozione del pacchetto. REM-0067, 0071 e 0073 ferme su richiesta. Nessun altro lavoro pronto. REM-0065 integrata con #976. Ricontrollare prima della campagna e dichiarare l\u2019eccezione nel record.",
+    "executable_now_note": "0062 solo diagnostica per PERCORSO-G6 \u00a73. La richiesta OCOR-DEV-0062-EVIDENCE-AND-TIMING blocca qualifica e deposito. Nessun altro task G6 ammesso.",
     "historical_before_rem0063_0031_evidence_deposit": {
       "current_unit_blocked_by": [
         "OCOR-DEV-REM-0063-0031-INPUT-DRIFT"
@@ -90250,12 +90641,15 @@
     "in_progress": [],
     "in_verification": [],
     "mandatory_remediations_prevent_g6_start": [],
-    "observed_at": "2026-12-13T05:23:31Z",
+    "observed_at": "2026-12-13T05:35:29Z",
     "open_po_decision_requests_non_blocking": {
       "OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY": "Blocks state-only integration after #974. Other work can proceed."
     },
     "other_wip_frozen_by_current_exception": [],
     "partial_block": null,
+    "partially_blocked": {
+      "OCOR-DEV-0062": "OCOR-DEV-0062-EVIDENCE-AND-TIMING"
+    },
     "queue_before_g6": [
       "OCOR-DEV-REM-0067",
       "CI-CAMPAIGN-MEASURED-WEIGHTS"
@@ -143360,7 +143754,7 @@
     "reason": "REM-0072 integrata. Riprende la coda governata.",
     "status": "NOT_TERMINAL"
   },
-  "updated_at": "2026-12-13T05:23:31Z",
+  "updated_at": "2026-12-13T05:35:29Z",
   "verification_queue": [
     {
       "head_sha": "6abdaf37bd5a87fffdaf14652782cf813e7c93ad",
