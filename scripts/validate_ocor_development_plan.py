@@ -277,6 +277,8 @@ def main() -> int:
         "reports/tests/test_ocor_dev_rem_0077.py",
         "reports/tests/test_traceability_matrix_register_parity.py",
         "reports/assurance/OCOR-DEV-REM-0077-RCCAD/artefacts/matrix-red.json",
+        "docs/development_plan/OCOR_AI_FIRST_DEVELOPMENT_PLAN.md",
+        "reports/assurance/OCOR-DEV-REM-0077-RCCAD/artefacts/plan-parity.json",
         "reports/assurance/OCOR-DEV-REM-0066-RCCAD/OCOR-DEV-REM-0066.json",
         "reports/assurance/OCOR-DEV-REM-0066-RCCAD/README.md",
         "reports/assurance/OCOR-DEV-REM-0066-RCCAD/artefacts/distinct/campaign_result.json",

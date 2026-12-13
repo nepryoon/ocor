@@ -1,0 +1,75 @@
+{
+  "authority": "FABLE52-PLAN-STATE-DOC-REFRESH (2026-12-10) A1",
+  "diagnostic_only": true,
+  "estimate_iterations": 7,
+  "implementers": [
+    {
+      "agent": "Codex",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "model": "gpt-6.3-astra",
+      "model_basis": "ASTRA-63",
+      "provider": "OpenAI",
+      "role": "reserve implementer"
+    }
+  ],
+  "inputs_at_green": {
+    "docs/development_plan/OCOR_AI_FIRST_DEVELOPMENT_PLAN.md": "17e3fe9616832e114dcec9d6e30543652110c768ee5d849293d0fe7ff1ec9605",
+    "docs/development_plan/OCOR_IMPLEMENTATION_BACKLOG.json": "fc7a608308c6e77b41c129043e0daa84d6e239da8634311229ab7d4ab56dee3b",
+    "reports/tests/test_ocor_dev_rem_0077.py": "b207843a36848a2881e8e02ed74b3a3032636a700ea751be8bb9efdcfb2978eb",
+    "reports/traceability/OCOR_IRB_ADD_LLD_v1.1_Matrix.json": "3e321c3fd8f0b7e85c35d888e5273f5f26fae86494b67e3db3876a0eaf09eaeb",
+    "scripts/build_ocor_development_plan.py": "a350e8bc6739c02c2e424a340389cbe95d44bf599a04b9c4d2ec614bfb96a045"
+  },
+  "iteration": 3,
+  "loop_iteration": 16,
+  "qualifies_requirements": false,
+  "raw_output_redactions": [],
+  "repair_cycle": 0,
+  "runs": [
+    {
+      "command": "python -m pytest -q --tb=short reports/tests/test_ocor_dev_rem_0077.py",
+      "commit": "6968f0be5d611c86df653a1f3d0b492b4964d711",
+      "exit_code": 1,
+      "failed": 3,
+      "passed": 18,
+      "phase": "RED",
+      "raw_output_sha256": "787c3f954ad1d6af4d9832654927381bac8186330050efb5890595b49124e0cd",
+      "skipped": 0,
+      "stdout_stderr": "..................FFF                                                    [100%]\n=================================== FAILURES ===================================\n________________ test_plan_matches_generator_bytes_and_backlog _________________\nreports/tests/test_ocor_dev_rem_0077.py:135: in test_plan_matches_generator_bytes_and_backlog\n    assert target.read_bytes() == (PLAN / target.name).read_bytes()\nE   assert b\"# OCOR AI-F...force-push.\\n\" == b\"# OCOR AI-F...force-push.\\n\"\nE     \nE     At index 2698 diff: b'8' != b'6'\nE     Use -v to get more diff\n_______________ test_plan_lists_all_gates_and_g2_infrastructure ________________\nreports/tests/test_ocor_dev_rem_0077.py:141: in test_plan_lists_all_gates_and_g2_infrastructure\n    assert len(tasks) == 84 and f\"{len(tasks)}-task backlog\" in text\nE   AssertionError: assert (84 == 84 and '84-task backlog' in '# OCOR AI-First Development Plan\\n\\n## Control and outcome\\n\\nBase: `67cda4b44a8d27b831eb461b1e28d71e1d3398ab` (`orig...endent verifier. Rollback uses revert commits and forward-compatible migrations\u2014never history rewrite or force-push.\\n')\nE    +  where 84 = len([{'id': 'OCOR-DEV-0001', 'title': 'Protect repository and establish immutable task ledger', 'workstream': 'WS-00', 'de... 'title': 'Create reproducible local integration environment', 'workstream': 'WS-12', 'delivery_gate': 'G0', ...}, ...])\n___________________ test_plan_waves_follow_hard_dependencies ___________________\nreports/tests/test_ocor_dev_rem_0077.py:165: in test_plan_waves_follow_hard_dependencies\n    assert len(waves) == 29 and f\"The machine DAG has {len(waves)} waves.\" in text\nE   AssertionError: assert (29 == 29 and 'The machine DAG has 29 waves.' in '# OCOR AI-First Development Plan\\n\\n## Control and outcome\\n\\nBase: `67cda4b44a8d27b831eb461b1e28d71e1d3398ab` (`orig...endent verifier. Rollback uses revert commits and forward-compatible migrations\u2014never history rewrite or force-push.\\n')\nE    +  where 29 = len([1, 2, 4, 2, 2, 7, ...])\n=========================== short test summary info ============================\nFAILED reports/tests/test_ocor_dev_rem_0077.py::test_plan_matches_generator_bytes_and_backlog\nFAILED reports/tests/test_ocor_dev_rem_0077.py::test_plan_lists_all_gates_and_g2_infrastructure\nFAILED reports/tests/test_ocor_dev_rem_0077.py::test_plan_waves_follow_hard_dependencies\n3 failed, 18 passed in 0.43s\n"
+    },
+    {
+      "command": "python -m pytest -q --tb=short reports/tests/test_ocor_dev_rem_0077.py",
+      "commit": "bc22914f4c13fdc1ea5b8c56441f1ce7151ff9bf",
+      "exit_code": 1,
+      "failed": 4,
+      "passed": 18,
+      "phase": "RED",
+      "raw_output_sha256": "cd7b49ddf9655a125f8071831ecfbff1ef82094b59327c49cee13fc38e486e5f",
+      "skipped": 0,
+      "stdout_stderr": "..................FFFF                                                   [100%]\n=================================== FAILURES ===================================\n________________ test_plan_matches_generator_bytes_and_backlog _________________\nreports/tests/test_ocor_dev_rem_0077.py:135: in test_plan_matches_generator_bytes_and_backlog\n    assert target.read_bytes() == (PLAN / target.name).read_bytes()\nE   assert b\"# OCOR AI-F...force-push.\\n\" == b\"# OCOR AI-F...force-push.\\n\"\nE     \nE     At index 2698 diff: b'8' != b'6'\nE     Use -v to get more diff\n_____________________________ test_plan_task_count _____________________________\nreports/tests/test_ocor_dev_rem_0077.py:141: in test_plan_task_count\n    assert len(tasks) == 84 and f\"{len(tasks)}-task backlog\" in text\nE   AssertionError: assert (84 == 84 and '84-task backlog' in '# OCOR AI-First Development Plan\\n\\n## Control and outcome\\n\\nBase: `67cda4b44a8d27b831eb461b1e28d71e1d3398ab` (`orig...endent verifier. Rollback uses revert commits and forward-compatible migrations\u2014never history rewrite or force-push.\\n')\nE    +  where 84 = len([{'id': 'OCOR-DEV-0001', 'title': 'Protect repository and establish immutable task ledger', 'workstream': 'WS-00', 'de... 'title': 'Create reproducible local integration environment', 'workstream': 'WS-12', 'delivery_gate': 'G0', ...}, ...])\n_______________ test_plan_lists_all_gates_and_g2_infrastructure ________________\nreports/tests/test_ocor_dev_rem_0077.py:154: in test_plan_lists_all_gates_and_g2_infrastructure\n    assert row[1].split(\", \") == [t[\"id\"] for t in expected]\nE   AssertionError: assert ['OCOR-DEV-00...EV-0020', ...] == ['OCOR-DEV-00...EV-0020', ...]\nE     \nE     Right contains 15 more items, first extra item: 'OCOR-DEV-0070'\nE     Use -v to get more diff\n___________________ test_plan_waves_follow_hard_dependencies ___________________\nreports/tests/test_ocor_dev_rem_0077.py:171: in test_plan_waves_follow_hard_dependencies\n    assert len(waves) == 29 and f\"The machine DAG has {len(waves)} waves.\" in text\nE   AssertionError: assert (29 == 29 and 'The machine DAG has 29 waves.' in '# OCOR AI-First Development Plan\\n\\n## Control and outcome\\n\\nBase: `67cda4b44a8d27b831eb461b1e28d71e1d3398ab` (`orig...endent verifier. Rollback uses revert commits and forward-compatible migrations\u2014never history rewrite or force-push.\\n')\nE    +  where 29 = len([1, 2, 4, 2, 2, 7, ...])\n=========================== short test summary info ============================\nFAILED reports/tests/test_ocor_dev_rem_0077.py::test_plan_matches_generator_bytes_and_backlog\nFAILED reports/tests/test_ocor_dev_rem_0077.py::test_plan_task_count - Assert...\nFAILED reports/tests/test_ocor_dev_rem_0077.py::test_plan_lists_all_gates_and_g2_infrastructure\nFAILED reports/tests/test_ocor_dev_rem_0077.py::test_plan_waves_follow_hard_dependencies\n4 failed, 18 passed in 0.23s\n"
+    },
+    {
+      "command": "python -m pytest -q --tb=short reports/tests/test_ocor_dev_rem_0077.py",
+      "commit": "ad339c1a1cac325b4ae0a11ec0ee8cc0e20e30b5",
+      "exit_code": 0,
+      "failed": 0,
+      "passed": 22,
+      "phase": "GREEN",
+      "raw_output_sha256": "1128abf63c6244ab0ef430ca776cbfb69c8f97a4629111d141ee6869d07d0282",
+      "skipped": 0,
+      "stdout_stderr": "......................                                                   [100%]\n22 passed in 0.20s\n"
+    },
+    {
+      "command": "python -m pytest -q --tb=short reports/tests/test_ocor_dev_rem_0077.py reports/tests/test_backlog_generator_reality_parity.py reports/tests/test_ocor_dev_rem_0046.py",
+      "commit": "ad339c1a1cac325b4ae0a11ec0ee8cc0e20e30b5",
+      "exit_code": 0,
+      "failed": 0,
+      "passed": 46,
+      "phase": "REGRESSION",
+      "raw_output_sha256": "b30a3c90baf0a0c5cd3b4d0ec27cf6f288592c1ad008dfc8b82ca4b3903e0597",
+      "skipped": 0,
+      "stdout_stderr": "..............................................                           [100%]\n46 passed in 14.53s\n"
+    }
+  ],
+  "scope": "Planning text only. The first RED stopped at the stale total before comparing G2. Separate assertions in the second RED expose the missing 15 tasks. Graphlib computes waves independently from hard dependencies. Matrix parity remains blocked.",
+  "task_id": "OCOR-DEV-REM-0077"
+}
