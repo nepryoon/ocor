@@ -65,6 +65,50 @@
   },
   "base_sha": "018c04106c8b0094253072518ef7d9ed6a0d1126",
   "branch": "governed/ocor-dev-rem-0065-agentic-risk-map",
+  "checks": {
+    "AUTOCONTROLLO-DIGEST-COMMIT (2026-11-11)": {
+      "command": "python scripts/check_execution_commit_inputs.py --execution-commit 79ed73bd28c1c8ec062041c5627eda84169b02ca --record reports/assurance/OCOR-DEV-REM-0065-RCCAD/OCOR-DEV-REM-0065.json",
+      "exit_code": 0,
+      "output": {
+        "checked_artifacts": 62,
+        "checked_inputs": 34,
+        "checked_records": 1,
+        "execution_commit": "79ed73bd28c1c8ec062041c5627eda84169b02ca",
+        "findings": [],
+        "head": "69222299aee2b2b68b33370b4b6527466b71ead8",
+        "records": [
+          {
+            "declared_commit": "79ed73bd28c1c8ec062041c5627eda84169b02ca",
+            "inputs_checked": 34,
+            "path": "reports/assurance/OCOR-DEV-REM-0065-RCCAD/OCOR-DEV-REM-0065.json"
+          }
+        ],
+        "status": "PASS"
+      },
+      "stdout_sha256": "9e296890ab43153adb51c79ccfcf079002a2edd06856366470f271f0cf7524f1"
+    },
+    "SELF-CHECK-CELL-SCAN (2026-11-09) + RECORD-ROLES-COHERENCE-SCAN (2026-11-09)": {
+      "command": "python - <<'PY'\nimport ast,hashlib,json,subprocess,sys\nfrom collections import Counter\nfrom pathlib import Path\ndef git(*a):return subprocess.check_output(['git',*a]).decode().strip()\ndef sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()\ndef load(p):return json.loads(Path(p).read_bytes())\nu='OCOR-DEV-REM-0065'\nr=Path('reports/assurance')/(u+'-RCCAD')/(u+'.json')\ndata=load(r)\nhead=git('rev-parse','HEAD')\nbase=git('rev-parse','origin/main')\nassert data['base_sha']==base==git('merge-base',head,base)\nassert data['branch']==git('branch','--show-current') and not git('status','--porcelain')\nassert not git('diff','--name-only',base,head,'--','inputs','ocor-runtime','reports/evidence','.github')\nfor x in data['tests']:\n assert sha(x['path'])==x['sha256']\n git('merge-base','--is-ancestor',x['commit'],head)\nfor f,h in data['artifact_digests'].items():\n assert sha(f)==h==Path(f).stem and Path(f).stat().st_size<=2097152\n assert subprocess.check_output(['git','show',head+':'+f])==Path(f).read_bytes()\nt=data['self_check']\nassert set(t['files'])==set(git('diff','--name-only',base,head).splitlines())\ncases=set()\ncounts=Counter()\nfor file,info in t['files'].items():\n rows=[x for x in t['rows'] if x['file']==file]\n assert len(rows)==info['rows']\n if file.endswith('.py'):\n  funcs=[n.name for n in ast.walk(ast.parse(Path(file).read_text())) if isinstance(n,ast.FunctionDef)]\n  assert info['functions']==funcs\n  assert file in t['exclusions'] or set(funcs)=={x['function'] for x in rows}\nfor x in t['rows']:\n assert all(x[k] for k in ['function','file','paths','tests','oracle','generated_cases'])\n cases.update(x['tests'])\n cells=x['checks']\n assert set(cells)=={'strict_decoding','types','finite_numbers','resources','integrity','normative_records'}\n for k,v in cells.items():\n  score,detail=v.split('. ',1)\n  assert len(detail)>15 and detail.endswith('.') and score in ['PASS','N/A']\n  if x['rereads'] and k in ('strict_decoding','types','finite_numbers'):assert score=='PASS'\n  counts[score]+=1\nout=subprocess.check_output([sys.executable,'-m','pytest','-q','--collect-only','-p','no:cacheprovider',*sorted(cases)],timeout=120).decode()\nassert cases<=set(out.splitlines())\nq=data['qualification'];v=data['preventive_review'];roles=data['roles'];impl=roles['implementers'];current=roles['current_iteration'];raw=load(v['path']);gate=load(q['pre_campaign_gate']['path']);full=q['full_campaign'];res=load(full['result_artefact']['path'])\nexecsha=data['commit']\ngit('merge-base','--is-ancestor',execsha,head)\nassert not git('diff','--name-only',data['implementation_commit'],head,'--','scripts/generate_agentic_risk_inventory.py','reports/tests/test_agentic_risk_inventory.py','docs/security')\nchecks=[\n v['reviewer']==roles['reviewer']==raw['reviewer']==None,v['provider'] is None,\n v['status']==raw['verdict']=='SKIPPED',v['finding_counts']=={} and raw['findings']==[],\n v['request_id']==raw['request_id']==u+'-'+v['head_sha'][:12]+'-pre',\n v['head_sha']==raw['head_sha']==git('rev-parse',execsha+'^'),\n roles['verifier'] is None, {x['provider'] for x in impl}==set(roles['verifier_excluded_providers'])=={'xAI','OpenAI'},\n impl[0]['agent']=='Grok Build',impl[0]['model']=='grok-4.7',impl[0]['provider']=='xAI',\n impl[1]['agent']==current['agent']=='Codex',impl[1]['provider']==current['provider']=='OpenAI',\n impl[1]['model']==current['model']=='gpt-6.3-astra',impl[1]['reserve']==current['reserve']==True,\n current['loop_iteration'] in impl[1]['loop_iterations'],\n gate['head']==execsha==q['pre_campaign_gate']['execution_commit'],gate['base']==base==q['base_sha'],\n q['execution_commit']==full['execution_commit']==q['distinct']['execution_commit']==res['head']==execsha,\n full['counts']==res['counts'], full['union']==res['union'],res['status']==full['status']=='PASS']\nassert all(checks)\nfor x in gate['steps']:\n if x['status']=='PASS':assert sha(x['log'])==x['log_sha256']==x['deposit']['sha256']\nprint(json.dumps(dict(head=head,base=base,rows=len(t['rows']),cells=sum(counts.values()),counts={**counts,'FIXED':0},tests=len(cases),roles_fields=len(checks),errors=0,corrected=0),sort_keys=True))\nPY",
+      "exit_code": 0,
+      "output": {
+        "base": "018c04106c8b0094253072518ef7d9ed6a0d1126",
+        "cells": 210,
+        "corrected": 0,
+        "counts": {
+          "FIXED": 0,
+          "N/A": 35,
+          "PASS": 175
+        },
+        "errors": 0,
+        "head": "69222299aee2b2b68b33370b4b6527466b71ead8",
+        "roles_fields": 22,
+        "rows": 35,
+        "tests": 10
+      },
+      "stdout_sha256": "63244640768832a0fa4a7216b7c8fcfd2f0da1f80b1f801dedf793c7037a3d43"
+    },
+    "scope": "The receipts refer to the committed evidence tree before this receipt-only addition. The table, roles, input hashes and outputs are unchanged. The final candidate is checked separately."
+  },
   "command": "python -m pytest -q -p no:cacheprovider --tb=short reports/tests/test_agentic_risk_inventory.py",
   "commit": "79ed73bd28c1c8ec062041c5627eda84169b02ca",
   "decisions": [
@@ -141,6 +185,7 @@
   },
   "qualification": {
     "allowlist_precheck": {
+      "initial_result": "81c3412f rejected the missing output paths. At 79ed73bd all slots were admitted. At assembly the validator entries were replaced by exact digest paths. Identical files share one entry.",
       "logical_names": "The planned slots are mapped to exact digest paths at assembly. The record and decision already existed.",
       "path": "reports/assurance/OCOR-DEV-REM-0065-RCCAD/artefacts/4e7a3df1b0aa56b44c4230e1e99dc319000832f5897352d32d009cce926ec4b5.json",
       "sha256": "4e7a3df1b0aa56b44c4230e1e99dc319000832f5897352d32d009cce926ec4b5",
@@ -627,6 +672,13 @@
         "unexpected": []
       }
     },
+    "host": {
+      "cpu": "Intel(R) Core(TM) Ultra 9 275HX",
+      "qualification_tools": "infra/qualification_tools.lock.json",
+      "ram_kib": 64199640,
+      "threads": 24,
+      "toolchain": "infra/toolchain.lock.json"
+    },
     "pre_campaign_gate": {
       "counts": {
         "NOT_EXECUTED": 7,
@@ -635,6 +687,7 @@
       "execution_commit": "79ed73bd28c1c8ec062041c5627eda84169b02ca",
       "exit_code": 0,
       "path": "reports/assurance/OCOR-DEV-REM-0065-RCCAD/artefacts/10cf1ada1c58de6bcaaacea5a2faa7f8d19198f642304d310fd1d9cf0f3373de.json",
+      "retention": "Step logs are mapped to repository paths. The original source hashes for logs with a redacted home prefix are in raw_output_redactions.",
       "sha256": "10cf1ada1c58de6bcaaacea5a2faa7f8d19198f642304d310fd1d9cf0f3373de",
       "size_bytes": 72730
     },
@@ -646,7 +699,8 @@
       },
       "threshold": 95,
       "wait_seconds": 0
-    }
+    },
+    "reviewed_to_execution": "Only planned evidence paths in extension_paths and the validator-generated plan state changed after the review request."
   },
   "raw_output_redactions": {
     "campaign-console.log": {
