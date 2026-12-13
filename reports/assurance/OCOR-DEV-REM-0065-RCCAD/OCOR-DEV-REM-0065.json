@@ -126,7 +126,30 @@
     "runtime": "NOT_ESTABLISHED"
   },
   "implementation_commit": "6907bfd67d9a214727988ddc1c7223ff5ad645d2",
-  "independent_verification": "NOT_EXECUTED",
+  "independent_verification": {
+    "blocking_findings": 0,
+    "created_at": "2026-12-13T04:01:51Z",
+    "head_sha": "43c60db3804143db4bea27289c29336eae9bd411",
+    "nonblocking_findings": [
+      "VF-001",
+      "VF-002"
+    ],
+    "not_executed": [
+      "G15 alignment check. The validator and baseline are absent from the verified tree."
+    ],
+    "repair_cycle": 0,
+    "request_id": "OCOR-DEV-REM-0065-43c60db38041-0",
+    "status": "GO_FOR_EVIDENCE_SEAL",
+    "verdict_sha256": "1de72e51c3305a4159b7efbfc52b32ab41dc7844ef8b1245de7c1662d7cabe1d",
+    "verifier": {
+      "agent": "Claude Code",
+      "effort": "high",
+      "independence_limits": "Separate process and context. Verifier Claude Code claude-opus-5-5 (Anthropic), effort high. Implementers of the unit: Grok Build grok-4.7 (xAI) and Codex gpt-6.3-astra, reserve (OpenAI). No implementer is from the verifier's provider. No preventive reviewer (SKIPPED). The decision AGENTIC-RISK-MAP-PARTIAL-GAPS was taken by the PO in person, not by an Anthropic model. The prereview directories were not read.",
+      "model": "claude-opus-5-5",
+      "process": "Claude Code (claude -p), non-interactive, clean context, VERIFIER-ENV-STANDARD environment of the loop",
+      "provider": "Anthropic"
+    }
+  },
   "input_scope": "Static inventory sources, references, outputs, tests, qualification scripts and locks at execution. No new requirement evidence or requalification.",
   "inputs": {
     ".github/workflows/ocor-supply-chain.yml": "aab635eafb71a3ad705329b8a44d3eba8c06da5688206bd83bb75d2bef34d30d",
@@ -168,7 +191,9 @@
   "limitations": [
     "All ten categories remain PARTIAL. The 0062 campaign has not run.",
     "The static inventory joins declared binding metadata. It neither validates runtime admissions nor enumerates live tool registrations. No static binding or role capability list is present.",
-    "The decision is preserved at its approved digest. The generator never edits the decision."
+    "The decision is preserved at its approved digest. The generator never edits the decision.",
+    "VF-001. An unresolved control stops generation. GAP requires an empty control list and is unreachable for the ten declared rows. The published scoring description remains imprecise.",
+    "VF-002. The original red.log at 583ea002 retains a local home path on lines 6, 9 and 15. It predates the redaction rule and remains unchanged."
   ],
   "preventive_review": {
     "dispositions": [],
@@ -778,12 +803,59 @@
       }
     ],
     "reviewer": null,
-    "verifier": null,
+    "seal_implementer": {
+      "agent": "Codex",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "loop_iteration": 1,
+      "loop_start": "2026-12-13T05:03:25+01:00",
+      "model": "gpt-6.3-astra",
+      "provider": "OpenAI",
+      "reserve": true
+    },
+    "verifier": {
+      "agent": "Claude Code",
+      "effort": "high",
+      "independence_limits": "Separate process and context. Verifier Claude Code claude-opus-5-5 (Anthropic), effort high. Implementers of the unit: Grok Build grok-4.7 (xAI) and Codex gpt-6.3-astra, reserve (OpenAI). No implementer is from the verifier's provider. No preventive reviewer (SKIPPED). The decision AGENTIC-RISK-MAP-PARTIAL-GAPS was taken by the PO in person, not by an Anthropic model. The prereview directories were not read.",
+      "model": "claude-opus-5-5",
+      "process": "Claude Code (claude -p), non-interactive, clean context, VERIFIER-ENV-STANDARD environment of the loop",
+      "provider": "Anthropic"
+    },
     "verifier_excluded_providers": [
       "OpenAI",
       "xAI"
-    ]
+    ],
+    "verifier_status": "GO_FOR_EVIDENCE_SEAL"
   },
+  "seal_role_scan": {
+    "authority": [
+      "SELF-CHECK-CELL-SCAN (2026-11-09)",
+      "RECORD-ROLES-COHERENCE-SCAN (2026-11-09)"
+    ],
+    "command": "python ~/.ocor-codex/rem0065-campaign-20261213/scan.py",
+    "command_sha256": "ad402cd8963b1b6a0e31ca960aae9e78478138c9cd519a932699e7af81bbb181",
+    "comparisons": 38,
+    "corrected": [],
+    "errors": [],
+    "head": "43c60db3804143db4bea27289c29336eae9bd411",
+    "output": {
+      "base": "018c04106c8b0094253072518ef7d9ed6a0d1126",
+      "cells": 210,
+      "corrected": 0,
+      "counts": {
+        "FIXED": 0,
+        "N/A": 35,
+        "PASS": 175
+      },
+      "errors": 0,
+      "head": "43c60db3804143db4bea27289c29336eae9bd411",
+      "roles_fields": 22,
+      "rows": 35,
+      "tests": 10
+    },
+    "stdout_sha256": "f78dc6c5304adceae5efdb0dcc3fc6f385af4fc959b7abe8eea2a9b4418c8fe6",
+    "verdict_checks": 16
+  },
+  "sealed_at": "2026-12-13T04:07:26+00:00",
   "self_check": {
     "exclusions": {
       "reports/tests/test_agentic_risk_inventory.py": "Test fixtures and assertions are the oracle. They add no product input path.",
@@ -1836,7 +1908,7 @@
     ],
     "scan_protocol": "Run SELF-CHECK-CELL-SCAN and RECORD-ROLES-COHERENCE-SCAN on the exact review head. Store the head, counts and output digests with the iteration checkpoint and append them at evidence assembly."
   },
-  "status": "CANDIDATE",
+  "status": "SEALED",
   "tests": [
     {
       "commit": "d8d457875cd15bf9dd21caf08145f14f078d09dc",
@@ -1905,5 +1977,6 @@
     "infra/toolchain.lock.json",
     "ocor-runtime/uv.lock"
   ],
-  "unit": "OCOR-DEV-REM-0065"
+  "unit": "OCOR-DEV-REM-0065",
+  "verified_candidate_sha256": "ea804be5bc83e0e29b1f8df9bd2a36b7e22bc4f2220161261febd08c1c5d6cbb"
 }
