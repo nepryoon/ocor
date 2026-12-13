@@ -26,6 +26,7 @@ import time
 import xml.etree.ElementTree as ET
 from collections import Counter
 from collections.abc import Mapping
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
@@ -386,7 +387,7 @@ def _positive_int(value: object) -> bool:
 
 
 def _seconds(value: Any) -> float:
-    if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
+    if type(value) not in (int, float) or value < 0 or value > sys.float_info.max or not math.isfinite(value):
         raise ValueError("invalid duration")
     return float(value)
 
@@ -558,6 +559,13 @@ def ci_units(nodeids: list[str]) -> list[list[str]]:
     return list(groups.values())
 
 
+def _total(costs: Mapping[str, float], nodes: list[str]) -> float:
+    try:
+        return math.fsum(costs[n] for n in nodes)
+    except OverflowError as exc:
+        raise CampaignError("weights prediction overflow") from exc
+
+
 def within_budget(seconds: float) -> bool:
     return seconds * PREDICTION_FACTOR <= PREDICTION_LIMIT
 
@@ -579,7 +587,7 @@ class _Allocation:
         self.units = ci_units([node for node in nodes if node != HELM_NODE])
         if len(self.units) + self.helm < count:
             raise CampaignError(f"cannot partition {len(self.units) + self.helm} units into {count} nonempty parts")
-        self.weights = {unit[0]: math.fsum(self.costs[n] for n in unit) for unit in self.units}
+        self.weights = {unit[0]: _total(self.costs, unit) for unit in self.units}
         self.units.sort(key=lambda unit: (-self.weights[unit[0]], unit[0]))
 
     def assign(self, count: int) -> list[list[str]]:
@@ -596,7 +604,7 @@ class _Allocation:
         return [sorted(part, key=self.order.__getitem__) for part in assigned]
 
     def predict(self, parts: list[list[str]]) -> list[float]:
-        return [math.fsum(self.costs[node] for node in part) for part in parts]
+        return [_total(self.costs, part) for part in parts]
 
     def minimum(self) -> tuple[int | None, str | None]:
         if self.helm and not within_budget(self.costs[HELM_NODE]):
@@ -697,12 +705,16 @@ def aggregate(parts_dir: Path, suite_repository: Path, count: int, output: Path,
             meta = metadata[index]
             if meta.get("weights_sha256") != plan["weights_sha256"]:
                 raise CampaignError(f"part {index} uses different weights")
-            if meta.get("collected_sha256") != collection_digest(collected) or meta.get("collected_count") != len(collected):
+            if (_seconds(meta.get("selected_weight_seconds")) != plan["predicted_seconds"][index - 1]):
+                raise CampaignError(f"part {index} reports a different weight")
+            if type(meta.get("collected_count")) is not int or meta.get("collected_sha256") != collection_digest(collected) or meta.get("collected_count") != len(collected):
                 raise CampaignError(f"part {index} ran a different collection than this HEAD")
             if meta.get("selected") != expected[index - 1] or meta.get("partition_sha256") != partition_digest(expected):
                 raise CampaignError(f"part {index} selection differs from the deterministic partition")
             result = weights.document((directory / "campaign_result.json").read_bytes())
-            if result.get("status") != "PASS" or result.get("shard_index") != index or result.get("shard_count") != count:
+            if (result.get("status") != "PASS" or type(result.get("shard_index")) is not int
+                    or type(result.get("shard_count")) is not int
+                    or result.get("shard_index") != index or result.get("shard_count") != count):
                 raise CampaignError(f"part {index} campaign is not PASS for this shard")
             duration = _seconds(result["duration_seconds"])
             check_deadline(duration, limit=PART_LIMIT_SECONDS, threshold=PART_REBALANCE_SECONDS)
@@ -738,7 +750,7 @@ def aggregate(parts_dir: Path, suite_repository: Path, count: int, output: Path,
         combine_coverage(suite, [found[index] / "runtime_coverage.data" for index in range(1, count + 1)], output)
         longest = max(durations)
         refresh = plan["unmeasured_fraction"] > 0.05 or any(
-            actual > predicted * PREDICTION_FACTOR
+            Decimal(str(actual)) > Decimal(str(predicted)) * Decimal(str(PREDICTION_FACTOR))
             for actual, predicted in zip(durations, plan["predicted_seconds"], strict=True)
         )
         summary = {"weights_sha256": plan["weights_sha256"], "weights_refresh_required": refresh,
