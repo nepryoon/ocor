@@ -113,7 +113,7 @@ from ocor_runtime.c4_marking import MarkingSchemeDefinition, MarkingSet  # noqa:
 from ocor_runtime.c6.adapters.postgres_stop import PostgresStopEpochStore  # noqa: E402
 from ocor_runtime.c6.safety import OutcomeStatus, SafetyError  # noqa: E402
 from ocor_runtime.c8.adapters.postgres_ledger import PostgresRunLedger  # noqa: E402
-from ocor_runtime.c8.orchestrator import OrchestratorError  # noqa: E402
+from ocor_runtime.c8.orchestrator import OrchestratorError, ProposalImpact  # noqa: E402
 from ocor_runtime.c8.tool_contract import ToolBinding, ToolContract, egress_checkpoint, wire_digest  # noqa: E402
 from ocor_runtime.c8.tool_runtime import ToolGrant, ToolRuntimeError  # noqa: E402
 from ocor_runtime.kernel.canonical import canonical_digest  # noqa: E402
@@ -545,6 +545,135 @@ def test_fgm_13_negative_dissent_cannot_be_erased_rewritten_or_merged_around_the
         t54.refused(lambda mapping=mapping, n=n: t54._direct(world, mapping, forged, f"fgm13-direct-{n}"), "POLICY_DENIED", "ADMISSION_DENIED")
     assert len(world.ledger.records()) == count and world.snapshot(watched) == before
     assert [e["detail_code"] for e in t54.denials(world)] == [c[2] for c in cases]
+
+
+def test_mission_thread_preserves_challenger_dissent(campaign: Campaign) -> None:
+    """FR-010: follow a minority hypothesis through a team run to the durable proposal."""
+    world = campaign.consolidation_world()
+    assert_backends_real(campaign, world)
+    sources = t54.convoy_sources(world)
+    refs = t54.refs_of(sources)
+    result = world.consolidator().consolidate(t54.consolidation_request(refs, kind="SEMANTIC"), binding=t52.binding(t54.CTX))
+    (dissent_ref,) = result.dissent_refs
+    evidence = (result.derived_ref, dissent_ref)
+    snapshot = world.snapshot([*refs, *evidence])
+    minority, majority = world.payload(dissent_ref)["conflict"]["alternatives"]
+    assert (minority["value"], majority["value"]) == ("closed", "open")
+    assert minority["support_refs"] == [sources[5].item.version_ref]
+    assert (minority["support_count"], majority["support_count"]) == (1, 5)
+
+    # Each stage has its own principal. Only the Coordinator can propose a decision.
+    stages = (
+        ("fusion", "FUSION_IDENTITY", "FusionIdentityFinding@1"),
+        ("hypotheses", "HYPOTHESIS", "HypothesisPortfolio@1"),
+        ("causal", "CAUSAL", "CausalAnalysisResult@1"),
+        ("policy", "POLICY", "PolicyEvaluationPackage@1"),
+        ("challenger", "CHALLENGER", "DissentRecord@1"),
+    )
+    lead = "team-lead-1"
+    members = ((lead, "COORDINATOR"),) + tuple((agent, role) for agent, role, _ in stages)
+    team = coordination.TeamWorld(campaign.dsn, members=members)
+    kernel, run, now = team.orchestrator, team.team_run_id, coordination.NOW
+    (start,) = team.ledger.entries(run)
+    assert start.kind == "RUN_STARTED"
+    assert len({m["workload_identity"] for m in start.payload["members"]}) == len(members)
+    tasks = {agent: f"{run}:{agent}" for agent, _, _ in stages}
+    portfolio = tasks["hypotheses"]
+    for agent, role, output_type in stages:
+        task = tasks[agent]
+        dependencies = () if agent == "fusion" else (tasks["fusion"] if agent == "hypotheses" else portfolio,)
+        team.accepted(task, agent, role=role, output_type=output_type, dependencies=dependencies)
+        if agent == "causal":
+            kernel.abstain(task, reason="conflicting reports", at=now, **coordination.caller(agent))
+            assert team.ledger.entries(task)[-1].kind == "TASK_ABSTAINED"
+        elif agent != "challenger":
+            output = {"summary": f"{role}: {result.derived_ref}"}
+            kernel.complete(task, output=output, evidence_refs=evidence, at=now, **coordination.caller(agent))
+            row = team.ledger.entries(task)[-1]
+            assert (row.kind, row.agent_id, row.payload["output_digest"]) == ("TASK_COMPLETED", agent, canonical_digest(output))
+
+    challenge = tasks["challenger"]
+    reason = f"{minority['value']} supported by {minority['support_refs'][0]} in {dissent_ref}"
+    minority_record = team.dissent(challenge, "challenger", reason=reason)
+    critical = team.dissent(challenge, "challenger", category="CAUSAL_ABSTENTION", severity="CRITICAL", reason=tasks["causal"])
+    kernel.complete(challenge, output={"summary": dissent_ref}, evidence_refs=evidence, at=now, **coordination.caller("challenger"))
+    original = team.ledger.entries(challenge)
+    assert [r.kind for r in original[2:]] == ["DISSENT_REGISTERED", "DISSENT_REGISTERED", "TASK_COMPLETED"]
+    assert [(r.agent_id, r.payload["dissent_id"], r.payload["reason"]) for r in original[2:4]] == [
+        ("challenger", minority_record.dissent_id, reason), ("challenger", critical.dissent_id, tasks["causal"]),
+    ]
+
+    def propose(impact: ProposalImpact) -> Any:
+        return kernel.propose_decision(
+            run, impact=impact, alternatives=("inspect", "defer"), assumptions=(), uncertainty="unresolved conflict",
+            provenance_refs=evidence, at=now, **coordination.caller(lead),
+        )
+
+    standard = propose(ProposalImpact.STANDARD)
+    assert standard.dissent_ids == (minority_record.dissent_id, critical.dissent_id)
+    before = team.ledger.entries(run)
+    with pytest.raises(OrchestratorError) as denied:
+        kernel.resolve_dissent(critical.dissent_id, resolution="override", at=now, **coordination.caller(lead))
+    assert denied.value.reason_code == "ROLE_FORBIDDEN"
+    with pytest.raises(OrchestratorError) as denied:
+        propose(ProposalImpact.HIGH_IMPACT)
+    assert denied.value.reason_code == "CRITICAL_DISSENT_BLOCKS"
+    assert kernel.proposals == (standard,) and not kernel.resolutions
+    assert team.ledger.entries(run) == before and team.ledger.entries(challenge) == original
+
+    resolution = kernel.resolve_dissent(
+        critical.dissent_id, resolution="defer causal inference to independent review", at=now, **coordination.caller("challenger"),
+    )
+    proposal = propose(ProposalImpact.HIGH_IMPACT)
+    assert not proposal.executable and proposal.dissent_ids == (minority_record.dissent_id,)
+    assert kernel.dissents == (minority_record, critical)
+    history = team.ledger.entries(challenge)
+    assert history[:-1] == original and history[-1].kind == "DISSENT_RESOLVED"
+    assert history[-1].payload["dissent_id"] == critical.dissent_id
+    assert history[-1].payload["resolution_id"] == resolution.resolution_id
+    (decision,) = team.ledger.entries(run)[len(before):]
+    assert (decision.kind, decision.agent_id, decision.payload["proposal_id"]) == ("DECISION_PROPOSED", lead, proposal.proposal_id)
+    assert decision.payload["impact"] == "HIGH_IMPACT" and decision.payload["dissent_ids"] == [minority_record.dissent_id]
+    assert decision.payload["abstentions"] == [tasks["causal"]] and decision.payload["provenance_refs"] == list(evidence)
+    assert world.snapshot([*refs, *evidence]) == snapshot
+
+
+def test_mission_thread_validates_handoff_and_stops_at_deadline(campaign: Campaign) -> None:
+    """FR-010: only a valid transfer changes the holder, and expiration stops further work."""
+    team = coordination.TeamWorld(campaign.dsn)
+    kernel, run = team.orchestrator, team.team_run_id
+    task, sender, recipient = f"{run}:portfolio", "agent-1", "agent-2"
+    original = team.accepted(task, sender)
+    payload = {"state_summary": "two conflicting hypotheses"}
+    for target, data, code in (
+        ("agent-3", payload, "ROLE_MISMATCH"),
+        (recipient, {}, "SCHEMA_VIOLATION"),
+        (recipient, {"state_summary": 1}, "SCHEMA_VIOLATION"),
+        (recipient, {**payload, "authority": "approve"}, "SCHEMA_VIOLATION"),
+    ):
+        with pytest.raises(OrchestratorError) as denied:
+            team.handoff(task, sender=sender, to=target, payload=data)
+        assert denied.value.reason_code == code
+        assert kernel.commitment(task) == original and not kernel.handoffs
+        rejected_row = team.ledger.entries(task)[-1]
+        assert rejected_row.kind == "HANDOFF_REJECTED" and rejected_row.payload["rejection_reason"] == code
+
+    envelope = team.handoff(task, sender=sender, to=recipient, payload=payload)
+    assert envelope.contract_id == "urn:ocor:contract:c8:TaskHandoff" and envelope.contract_version == "1.0.0"
+    assert envelope.payload_digest == canonical_digest(payload)
+    transferred = team.ledger.entries(task)[-1]
+    assert (transferred.kind, transferred.agent_id) == ("TASK_HANDED_OFF", recipient)
+    assert transferred.payload["handoff_id"] == envelope.handoff_id
+    assert kernel.commitment(task).agent_id == recipient
+    with pytest.raises(OrchestratorError) as denied:
+        kernel.abstain(task, reason="withdraw", at=coordination.NOW, **coordination.caller(sender))
+    assert denied.value.reason_code == "CAPABILITY_DENIED"
+    with pytest.raises(OrchestratorError) as denied:
+        kernel.abstain(task, reason="withdraw", at=team.run.deadline, **coordination.caller(recipient))
+    assert denied.value.reason_code == "RUN_TERMINATED"
+    assert [r.kind for r in team.ledger.entries(task)[-2:]] == ["TASK_HANDED_OFF", "TASK_EXPIRED"]
+    stopped = team.ledger.entries(run)[-1]
+    assert stopped.kind == "RUN_TERMINATED" and stopped.payload["reason"] == "TIMEOUT"
 
 
 # --------------------------------------------------------------------------
