@@ -1,6 +1,6 @@
 # OCOR-DEV-REM-0078-REASON-CODE-COVERAGE
 
-Stato `OPEN_PO_NORMATIVE_DECISION_REQUIRED`. Livello normativo, 2026-12-13.
+Stato `DECIDED_BY_PO`. Livello normativo, 2026-12-13.
 
 Implementatore di questa pubblicazione: Codex CLI, gpt-6.3-astra, OpenAI.
 
@@ -116,3 +116,19 @@ La richiesta sospende il riallineamento e la chiusura di REM-0078.
 Le altre unità indipendenti possono proseguire. NCP-U16 resta dipendente
 da U15. Nessuna autorizzazione a introdurre nuove transizioni o a
 rendere un rifiuto più permissivo.
+
+## Disposition del Product Owner
+
+### OCOR-DEV-REM-0078-REASON-CODE-COVERAGE (2026-12-13) — decisione normativa del PO
+
+Decisione **di livello normativo**, presa dal PO di persona con istruzione esplicita il 2026-12-13.
+- **Richiesta decisa.** `OCOR-DEV-REM-0078-REASON-CODE-COVERAGE`: branch `governed/decision-request-rem0078-reason-code-coverage`, commit `ab5d8a6dce68567709747e849f42fa2de2c53419`, file `reports/development/decision_requests/OCOR-DEV-REM-0078-REASON-CODE-COVERAGE.md`, sha256 `92574a47484f9224b61f2c3aa27c096f1995a798497737c4c5062909998538df`. Se il file cambia, il record lo dichiara e questa decisione resta riferita a questo testo.
+- **Perché a mano.** La richiesta è pubblicata solo sul suo branch. Finché le PR di solo stato non passano non entra nel registro di `main`, e il programma delle decisioni e `ocor-decidi` non la vedono. Il PO la decide ora perché l'unità possa proseguire appena l'ordine del lavoro la raggiunge.
+- **Scelta.** Il PO adotta l'**opzione 1** (eccezioni ritirate a copertura provata e pre-ammissione distinta), come scritta nel file, con i punti che seguono.
+
+1. **Ordine.** Restano la precedenza della correzione del percorso rapido decisa dal PO il 2026-12-13 e l'ordine di `PERCORSO-G6 (2026-12-10)`. NCP-U16 resta dipendente da NCP-U15.
+2. **Eccezioni.** In `ocor-runtime/tests/tasks/test_ocor_dev_rem_0060.py` una coppia esce da `KNOWN_DIVERGENCES` solo nello stesso commit dei test che la coprono sul componente mantenuto. A chiusura la mappa è vuota e tipizzata, e restano i controlli su voci aperte, codici mancanti ed eccezioni obsolete. Una prova di completezza indipendente vincola le 32 coppie iniziali alle loro dieci voci e richiede copertura integrale a chiusura.
+3. **Pre-ammissione.** Solo per le due coppie C6 di NCR-C6-015 (`SCHEMA_VIOLATION`, `CONTRACT_REJECTED`), come prescrive ADD v1.3 alla riga 2753: uguaglianza diretta del `reason_code` del rifiuto di `SubmitProposal`, riscontro sul record di violazione e sull'audit correlati allo stesso tentativo, assenza di istanza e di transizioni. Per gli altri codici C6 resta il vincolo sulla transizione della FSM. Nessun credito dalla sola presenza di una chiave.
+4. **Misura del credito per chiave letterale.** Prima del RED il contratto misura quante coppie già coperte ricevono credito solo da una chiave `reason_code` letterale in un dizionario. Se ce ne sono, le elenca nel dossier e apri una decision request; il loro credito non cambia in questa unità.
+5. **Invariati.** Schemi, contratti pubblici, workflow, altri test esistenti, attribuzione HTTP del gateway, soglie, sigilli, `inputs/`, claim. Nessuna transizione nuova e nessun rifiuto più permissivo.
+6. **Registrazione.** Nel primo state sync che passa dopo l'installazione: disposition nel file della richiesta secondo `AGENTS.md`; `po_normative_decisions_registered` con livello `NORMATIVE` e `taken_by` «Product Owner, explicit instruction 2026-12-13»; voce di `blockers` decisa; una riga nell'`ITERATION_LOG.md`. Claim invariati: `E1=0`, `E2=0`, `Verified=0`, runtime `NOT_ESTABLISHED`, PoC e Production `NO-GO`.
