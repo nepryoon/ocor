@@ -152,3 +152,57 @@ no skips, measured reads and static import checks. Verify hashes at
 that commit, append only to G2 and require one selected successor per
 task. A one-byte change to a measured input must produce a mismatch.
 Overall drift stays blocking until all eight regressions are complete.
+
+### Measured G2 regressions
+
+Execution commit `aa781e2faa643e8d6702c82bd86c5155ab4ae446`, cycle 0.
+The three candidates share the bootstrap, manifest and typed command
+outputs. Count those commands only once. Each record lists its own
+measured files, command hashes, raw output, trace and predecessor.
+The task suites are distinct. All three are regression only.
+
+| Task | Tests passed | Skipped | File inputs | Record in reports/evidence/G2 |
+|---|---:|---:|---:|---|
+| 0075 | 14 | 0 | 313 | OCOR-DEV-0075.requalified-rem0081.json |
+| 0079 | 17 | 0 | 271 | OCOR-DEV-0079.requalified-rem0081.json |
+| REM-0038 | 22 | 0 | 278 | OCOR-DEV-REM-0038.requalified-rem0081.json |
+
+1. Diagnostic bootstrap, 17:11:51 UTC anonymous budget 100, no wait.
+   Exit 1 before pytest, no credit. The last event of the Compose
+   trace was `1410  --- stopped by SIGURG ---`. The complete error
+   was `strace: ptrace(PTRACE_LISTEN,pid:1410,sig:0): Input/output error`
+   (SHA-256 `b72986ee832679d7a3a584c05429ac9e7b4b55470804e6f82decd0fc10399675`).
+   Reset returned 0 with no owned resources. The private daemon was
+   removed and host labels were unchanged.
+2. Fresh lane with identical commit and commands, 17:14:10 UTC
+   anonymous budget 89, no wait. Bootstrap took 104.622 s. All 11
+   typed services were READY. Reset returned 0, with no remaining
+   containers, networks or volumes. Neither host label changed.
+
+For each suffix, run `python scripts/check_execution_commit_inputs.py`
+with `--execution-commit aa781e2faa643e8d6702c82bd86c5155ab4ae446` and
+`--record` pointing to the G2 record. All three passed, as did static
+import coverage and checks of each stored log section. Removing the
+six appended artifacts from G2 and serialising canonically recovered
+the exact execution manifest (1,141 bytes added). Trace hashes are
+bound by the records. E1 selection returned a single 0075 successor
+and a single 0079 successor. E3 passed for G2. On copies of the 313
+measured files, `_input_findings` from the drift validator returned
+no findings for the selected 0075 head. XOR of the first byte of
+`reports/tests/test_fuseki_local_identity.py` with 1 produced exactly
+one `input hash mismatch` at that path.
+
+The backlog manifest and non-skipped runtime evidence checks passed
+for 0075 and 0079. An additional diagnostic, calling
+`ocor-runtime/tools/evidence_manifest.py validate` for those tasks
+on G2, failed with `executed command/result cardinality mismatch`
+both here and on ec6492d5. The walk reaches the unchanged
+`.requalified-rem0038.json` record for each, 47 commands and one
+result. On main 8708eb1d the same diagnostic stops earlier at
+`regression requalification record binds a case to a requirement`.
+The workflow uses that tool for 0004 only. No qualifying history,
+gate or ledger was changed to address this diagnostic.
+
+Global drift still fails on five 0049 file pins (0004, 0005, 0049,
+0050, 0082). The remaining regressions, preventive review, full
+campaign, independent verification and new PR CI are NOT_EXECUTED.
