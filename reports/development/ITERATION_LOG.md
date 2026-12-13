@@ -18906,3 +18906,44 @@ sui branch competenti, fuori dai tre file di stato. L'integrazione
 attende OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY.
 
 Prossima azione. Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare in ordine le decisioni OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION, OCOR-DEV-REM-0075-ITERATION-LIMIT. Se disponibili riprendere il percorso di stato, la PR #975 senza rerun di 49025636492 né merge a ec6492d5, quindi REM-0073, REM-0074 e REM-0075. REM-0075 ferma dopo iterazione 9 di stima 3 (stop a 3E), ciclo 0, su governed/ocor-dev-rem-0075-evidence-tools a 4133ee2f53848e892a52959eb7f57c18754c3529 in .ocor/worktrees/rem-0075-evidence-tools. Solo dopo la decisione sul limite applicare la disposizione e leggere la matrice e il residuo in reports/assurance/OCOR-DEV-REM-0075-RCCAD/README.md righe 69–105 e 1118–1142. Se tutte attendono, verificare la prima attività indipendente secondo CONTINUITA-OPERATIVA e PERCORSO-G6, iniziando dall’inventario in sola lettura dei pin S05 sui workflow di main e della PR #599 per FABLE52-ALIGNMENT-GUARD-ENFORCEMENT §4. Non modificare i workflow prima di risolvere le dipendenze. Nessuna campagna G6.
+
+
+## 2026-12-13T00:09:00Z — REM-0076, inventario S05 e richiesta di ammissione
+
+Codex CLI (OpenAI), riserva, modello indicato da ASTRA-63 `gpt-6.3-astra`,
+effort non esposto. Iterazione 13 del loop, 1 di stima 2 per l'unità,
+ciclo 0. Base `018c04106c8b0094253072518ef7d9ed6a0d1126`. Ripresa dello stato
+`cfdaaa46f055b41345c2aa55d09b4bc3dd204c95` in `.ocor/worktrees/state-sync-rem0067-remeasure-20261212`.
+Al controllo delle 2026-12-13T00:09:00Z le cinque disposition attese non risultavano
+installate. REM-0075 resta ferma a 4133ee2f. PR #975 invariata.
+Su 84 task, 75 completati. 0060, 0062, 0063 e 0064 soddisfano le
+dipendenze del backlog e restano bloccati dal programma di conformità.
+
+Per FABLE52-ALIGNMENT-GUARD-ENFORCEMENT §4 e CONTINUITA-OPERATIVA
+ho verificato in sola lettura il primo identificativo libero sui rami di
+lavoro e di stato e su main. S05 della PR #599, scritto da Claude Fable
+5.2 (Anthropic), ha prodotto le stesse 11 chiavi su main, 521d8fff e
+3ee41ad1. Le 26 sostituzioni proposte riguardano cinque workflow.
+Ciascun delta in memoria provoca il rifiuto della prova storica.
+Falliscono anche i due confronti REM-0034 e il piano non elenca
+ocor-lld-add-alignment.yml. Nessun workflow modificato. La richiesta
+`OCOR-DEV-REM-0076-S05-GUARD-ADMISSION` è pubblicata a
+`07617401daf7edeaf96bd768667e3d6a111a6d06` su `governed/decision-request-rem0076-s05-guard-admission`.
+Due opzioni, 10 digest ricostruiti. Rimisurare i pin dopo l'adozione.
+
+Checksum 8/8. Il primo ambiente mancava di dipendenze e il preflight
+richiedeva Python nel worktree. Harness 14 PASS con Python 3.12.11,
+preflight PASS dopo sync frozen offline. La CA indicata dall'ambiente
+esterno era assente. Primo bootstrap diagnostico, SPIRE uscito con 1,
+reset senza residui. Secondo avvio con CA generata dal bootstrap locale,
+11 servizi READY, teardown pulito. Limiti 600 s per bootstrap, 120 s per
+passo e 190 s per reset, polling entro 60 s. Test dei due moduli sulla
+base invariata con limite 180 s e polling entro 30 s, 106 PASS e 558
+sottocasi passati, zero skip. 75 teste e 980 ingressi senza deriva.
+Piano 37 PASS, markdownlint e mmdc NOT_EXECUTED. Campagna completa,
+revisione, verifica e CI NOT_EXECUTED. La richiesta REM-0071 sul percorso
+rapido impedisce l'integrazione dello stato. Claim invariati.
+
+DR-STATUS-CLOSURE-SYNC (2026-11-09). `python ~/.ocor-codex/rem-0071/cycle0-disposition/dr.py` su 205 voci, 128 intestazioni recenti e 29 storiche. Verificati i sei riferimenti aperti con cat-file, discendenza e SHA-256. Nessun file assente, nessun task integrato in blocker non aperti. Zero correzioni. Le 53 anomalie già censite restano rinviate al primo branch ammesso perché esterne ai tre file di stato.
+
+Prossima azione. Ripartire da governed/state-sync-rem0067-remeasure-20261212 in .ocor/worktrees/state-sync-rem0067-remeasure-20261212. Ricontrollare in ordine le disposition di OCOR-DEV-REM-0071-STATE-SYNC-LIVE-INVENTORY, OCOR-DEV-REM-0067-HELM-OPS-POD-DISCOVERY, OCOR-DEV-REM-0073-PARTITION-ADMISSION, OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION, OCOR-DEV-REM-0075-ITERATION-LIMIT, OCOR-DEV-REM-0076-S05-GUARD-ADMISSION. Appena autorizzato riprendere il percorso di stato, la PR #975 senza rerun di 49025636492 né merge a ec6492d5, quindi REM-0073, REM-0074 e REM-0075 (ferma a 4133ee2f dopo 9 iterazioni su stima 3). REM-0076 attende la propria decisione e il riallineamento dopo REM-0074 e REM-0075. Se tutte attendono, verificare il lavoro indipendente di PERCORSO-G6 §2c e CONTINUITA-OPERATIVA partendo da NCP-U14 e dai criteri 0068/0069. Leggere G7-REVIEW-AND-CANDIDATE-CRITERIA §6, MATRIX-ERRATUM-NCP-U14 e FABLE52-PLAN-STATE-DOC-REFRESH. Verificare dipendenze, perimetro e pin prima del contratto e del RED. Nessuna campagna G6.
