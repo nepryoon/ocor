@@ -135,11 +135,17 @@ def test_plan_matches_generator_bytes_and_backlog(tmp_path: Path) -> None:
     assert target.read_bytes() == (PLAN / target.name).read_bytes()
 
 
-def test_plan_lists_all_gates_and_g2_infrastructure() -> None:
+def test_plan_task_count() -> None:
     tasks = json.loads((PLAN / "OCOR_IMPLEMENTATION_BACKLOG.json").read_bytes())["tasks"]
     text = (PLAN / "OCOR_AI_FIRST_DEVELOPMENT_PLAN.md").read_text(encoding="utf-8")
     assert len(tasks) == 84 and f"{len(tasks)}-task backlog" in text
-    rows = [line.split(" | ") for line in text.splitlines() if line.startswith("| G") and line[3].isdigit()]
+
+
+def test_plan_lists_all_gates_and_g2_infrastructure() -> None:
+    tasks = json.loads((PLAN / "OCOR_IMPLEMENTATION_BACKLOG.json").read_bytes())["tasks"]
+    text = (PLAN / "OCOR_AI_FIRST_DEVELOPMENT_PLAN.md").read_text(encoding="utf-8")
+    table = text.split("| Gate | Required tasks |", 1)[1].split("\n\n", 1)[0]
+    rows = [line.split(" | ") for line in table.splitlines()[2:]]
     assert len(rows) == 8
     for i, row in enumerate(rows):
         gate = f"G{i}"
