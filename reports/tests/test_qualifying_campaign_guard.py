@@ -885,14 +885,17 @@ def junit_xml(nodes, *, outcome=None):
 def write_parts(root, nodeids, count, *, mutate=None):
     import hashlib
     import json
+    import math
     from xml.sax.saxutils import quoteattr
     parts = GUARD.partition(nodeids, count)
+    profile = GUARD.load_weights()
     collected = GUARD.collection_digest(nodeids)
     for index, selected in enumerate(parts, start=1):
         part = root / f'ocor-full-part-{index}-sha' / f'part-{index}'
         part.mkdir(parents=True)
         executed = list(selected)
         meta = {'collected_count': len(nodeids), 'collected_sha256': collected, 'partition_sha256': GUARD.partition_digest(parts),
+                'selected_weight_seconds': math.fsum(GUARD.node_weight(n, profile) for n in selected),
                 'weights_sha256': hashlib.sha256(GUARD.WEIGHTS_PATH.read_bytes()).hexdigest(),
                 'selected': selected, 'shard_count': count, 'shard_index': index}
         result = {'status': 'PASS', 'duration_seconds': 600.0 + index, 'shard_index': index, 'shard_count': count}
@@ -1792,3 +1795,47 @@ def test_aggregate_binds_profile_and_finite_duration(tmp_path, monkeypatch, defe
         path.write_text(json.dumps(json.loads(path.read_bytes()), indent=2))
     with pytest.raises(GUARD.CampaignError, match='weights|duration|range'):
         GUARD.aggregate(root, tmp_path, 3, output, required_modules=[])
+
+
+def test_measured_aggregate_exact_decimal_boundary(tmp_path, monkeypatch):
+    nodes = ['a.py::test_a', 'b.py::test_b']
+    root, output = stub_aggregation(tmp_path, monkeypatch)
+    _weight_fixture(tmp_path, monkeypatch, lambda p: p['functions']['b::test_b'].update(mean=3))
+    monkeypatch.setattr(GUARD, 'collect_nodeids', lambda *args: nodes)
+    write_parts(root, nodes, 2, mutate=lambda i, e, m, r: (
+        e, m, dict(r, duration_seconds=4.2 if i == 1 else 0.14), None))
+    result = GUARD.aggregate(root, tmp_path, 2, output, required_modules=[])
+    assert result['weights_refresh_required'] is False
+
+
+@pytest.mark.parametrize('bad', ['duration', 'weight', 'shard', 'overflow'])
+def test_measured_invalid_numeric_inputs(tmp_path, monkeypatch, bad):
+    root, output = stub_aggregation(tmp_path, monkeypatch)
+    _weight_fixture(tmp_path, monkeypatch)
+    if bad == 'overflow':
+        _weight_fixture(tmp_path, monkeypatch, lambda p: p['functions']['b::test_b'].update(
+            mean=1e308, maximum=1e308))
+        with pytest.raises(GUARD.CampaignError, match='overflow'):
+            GUARD.check_partition_budget([HELM, 'b.py::test_b[0]', 'b.py::test_b[1]'], 2)
+        return
+
+    def mutate(i, e, m, r):
+        if i == 1:
+            if bad == 'weight':
+                m['selected_weight_seconds'] = 1.0
+            elif bad == 'shard':
+                r['shard_index'] = True
+            else:
+                r['duration_seconds'] = 10 ** 400
+        return e, m, r, None
+
+    write_parts(root, NODEIDS, 3, mutate=mutate)
+    with pytest.raises(GUARD.CampaignError, match='duration|weight|shard'):
+        GUARD.aggregate(root, tmp_path, 3, output, required_modules=[])
+
+
+def test_measured_isolation_can_raise_the_minimum():
+    nodes = [f'tests/tasks/test_ocor_dev_rem_0063_part_{i}.py::t' for i in (4, 5, 7, 8)]
+    with pytest.raises(GUARD.CampaignError, match='isolation.*minimum_parts=4'):
+        GUARD.check_partition_budget(nodes, 3)
+    assert GUARD.check_partition_budget(nodes, 4)['parts'] == [[n] for n in nodes]
