@@ -1,4 +1,4 @@
-"""G7-REVIEW-AND-CANDIDATE-CRITERIA §§1–4, 6. Planning checks only."""
+"""G7-REVIEW-AND-CANDIDATE-CRITERIA §§1–4, 6 and FABLE52-PLAN-STATE-DOC-REFRESH A1. Planning checks only."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ import csv
 import hashlib
 import json
 import runpy
+from graphlib import TopologicalSorter
 from pathlib import Path
 
 import pytest
@@ -121,3 +122,49 @@ def test_generation_rejects_bad_sources(tmp_path: Path, monkeypatch: pytest.Monk
         monkeypatch.setitem(apply.__globals__, "PLAN_DIR", tmp_path)
     with pytest.raises(ValueError, match="approved REM-0046|Register anchor|Traceability plan|implementation binding"):
         apply(by_num, register)
+
+
+def test_plan_matches_generator_bytes_and_backlog(tmp_path: Path) -> None:
+    generator = runpy.run_path(str(ROOT / "scripts/build_ocor_development_plan.py"))
+    backlog = json.loads((PLAN / "OCOR_IMPLEMENTATION_BACKLOG.json").read_bytes())
+    matrix = ROOT / "reports/traceability/OCOR_IRB_ADD_LLD_v1.1_Matrix.json"
+    tasks = generator["build_tasks"](json.loads(matrix.read_bytes())["rows"])
+    assert tasks == backlog["tasks"]
+    target = tmp_path / "OCOR_AI_FIRST_DEVELOPMENT_PLAN.md"
+    generator["write_text"](target, generator["plan_md"](backlog, tasks))
+    assert target.read_bytes() == (PLAN / target.name).read_bytes()
+
+
+def test_plan_lists_all_gates_and_g2_infrastructure() -> None:
+    tasks = json.loads((PLAN / "OCOR_IMPLEMENTATION_BACKLOG.json").read_bytes())["tasks"]
+    text = (PLAN / "OCOR_AI_FIRST_DEVELOPMENT_PLAN.md").read_text(encoding="utf-8")
+    assert len(tasks) == 84 and f"{len(tasks)}-task backlog" in text
+    rows = [line.split(" | ") for line in text.splitlines() if line.startswith("| G") and line[3].isdigit()]
+    assert len(rows) == 8
+    for i, row in enumerate(rows):
+        gate = f"G{i}"
+        expected = [t for t in tasks if t["delivery_gate"] == gate]
+        assert row[0] == f"| {gate}"
+        assert row[1].split(", ") == [t["id"] for t in expected]
+        if gate == "G2":
+            assert len(expected) == 28
+            assert sum(t["title"].startswith("SPIKE ") for t in expected) == 13
+            assert "G2 includes 13 spikes and 15 infrastructure tasks" in text
+
+
+def test_plan_waves_follow_hard_dependencies() -> None:
+    tasks = json.loads((PLAN / "OCOR_IMPLEMENTATION_BACKLOG.json").read_bytes())["tasks"]
+    graph = TopologicalSorter({t["id"]: t["hard_dependencies"] for t in tasks})
+    graph.prepare()
+    waves = []
+    while graph.is_active():
+        ready = graph.get_ready()
+        waves.append(len(ready))
+        graph.done(*ready)
+    text = (PLAN / "OCOR_AI_FIRST_DEVELOPMENT_PLAN.md").read_text(encoding="utf-8")
+    assert len(waves) == 29 and f"The machine DAG has {len(waves)} waves." in text
+    table = text.split("| Wave | Ready tasks | Maximum safe concurrency |\n")[1].split("\n\n")[0]
+    assert table.splitlines()[1:] == [
+        f"| {wave} | {size} | {min(size, 3 if wave <= 2 else 6)} |"
+        for wave, size in enumerate(waves, start=1)
+    ]
