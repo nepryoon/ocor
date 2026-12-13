@@ -234,7 +234,7 @@ def test_root_guidance_uses_the_approved_b1_introduction() -> None:
 def test_root_structure_uses_the_approved_b1_paths() -> None:
     text = (ROOT / "AGENTS.md").read_bytes()
     tree = text.split(b"## Struttura", 1)[1].split(b"\n```\n", 2)[1]
-    tools = tree[tree.index(b"prompts/ "):] + b"\n"
+    tools = tree.split(b"  prior/ ", 1)[1].split(b"\n", 1)[1] + b"\n"
     assert hashlib.sha256(tools).hexdigest() == "fa3c7e5be2ff59297399998a754e51609633a7d17ece6d8454aa6123166c6304"
 
 
