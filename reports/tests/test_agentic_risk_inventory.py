@@ -8,6 +8,7 @@ import json
 import re
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -187,6 +188,116 @@ class AgenticRiskInventoryTests(unittest.TestCase):
             )["rows"][0]["id"],
             "ASI01",
         )
+
+
+class RiskMapRefreshTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.mod = _load()
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+
+    def test_each_table_row_locates_requirements_both_designs_code_and_test(
+        self,
+    ) -> None:
+        inventory = self.mod.build(ROOT)
+        text = self.mod.render_markdown(inventory)
+        for row in inventory["rows"]:
+            with self.subTest(category=row["id"]):
+                (line,) = [
+                    s for s in text.splitlines() if s.startswith("| " + row["id"])
+                ]
+                for requirement, number in inventory["register_lines"].items():
+                    self.assertIn(f"{requirement} L{number}", line)
+                paths = {r["path"] for r in row["references"]}
+                self.assertIn(self.mod.ADD, paths)
+                self.assertIn(self.mod.LLD, paths)
+                self.assertTrue(any("tests/" in path for path in paths))
+                for ref in row["references"]:
+                    self.assertIn(f"../../{ref['path']}#L{ref['line']}", line)
+
+    def test_regeneration_preserves_the_decided_request_and_detects_drift(self) -> None:
+        sources = {
+            self.mod.REGISTER,
+            self.mod.ORCHESTRATOR,
+            self.mod.STATE,
+            self.mod.REQUEST_PATH,
+        }
+        for row in self.mod.build(ROOT)["rows"]:
+            sources.update(ref["path"] for ref in row["references"])
+        for path in sources:
+            (self.root / path).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / path).write_bytes((ROOT / path).read_bytes())
+        for base in self.mod.SCAN_ROOTS:
+            (self.root / base).mkdir(parents=True, exist_ok=True)
+        request = self.root / self.mod.REQUEST_PATH
+        decided = request.read_bytes()
+        self.mod.write(self.root)
+        self.assertEqual(request.read_bytes(), decided)
+        self.assertEqual(self.mod.differences(self.root), [])
+        for data in (decided + b" ", None):
+            if data is None:
+                request.unlink()
+            else:
+                request.write_bytes(data)
+            self.assertEqual(self.mod.differences(self.root), [self.mod.REQUEST_PATH])
+            with self.assertRaises(SystemExit):
+                self.mod.write(self.root)
+            self.assertEqual(request.read_bytes() if request.exists() else None, data)
+
+    def test_binding_requires_the_exact_contract_version_and_digest(self) -> None:
+        for directory in self.mod.SCAN_ROOTS:
+            (self.root / directory).mkdir(parents=True, exist_ok=True)
+        base = self.root / self.mod.SCAN_ROOTS[0]
+        contract = dict(
+            contract_id="tool.note",
+            version="1.0.0",
+            contract_digest="sha256:" + "a" * 64,
+            approval={"mode": "HUMAN_GATE"},
+            risk_class="HIGH",
+            effect_class="ANALYZE",
+        )
+        binding = dict(
+            tool_name="note",
+            contract_id="tool.note",
+            contract_version="1.0.0",
+            contract_digest=contract["contract_digest"],
+            binding_id="binding.note",
+        )
+        (base / "contract.json").write_text(json.dumps(contract))
+        self.assertEqual(self.mod.scan_tools(self.root), [])
+        path = base / "binding.json"
+        path.write_text(json.dumps(binding))
+        (tool,) = self.mod.scan_tools(self.root)
+        self.assertEqual(tool["contract_id"], contract["contract_id"])
+        self.assertEqual(tool["approval"], contract["approval"])
+        self.assertEqual(tool["risk_class"], "HIGH")
+        self.assertEqual(tool["effect_class"], "ANALYZE")
+        inventory = self.mod.build(ROOT)
+        inventory.update(tools=[tool], tool_instance_register="INSTANCES")
+        rendered = self.mod.render_markdown(inventory)
+        self.assertIn("tool.note@1.0.0", rendered)
+        self.assertIn("HUMAN_GATE", rendered)
+        for field in ("contract_id", "contract_version", "contract_digest"):
+            with self.subTest(field=field):
+                path.write_text(json.dumps({**binding, field: "other"}))
+                with self.assertRaises(SystemExit):
+                    self.mod.scan_tools(self.root)
+        path.write_text(json.dumps(binding))
+        (base / "ambiguous.json").write_text(
+            json.dumps({**contract, "risk_class": "LOW"})
+        )
+        with self.assertRaises(SystemExit):
+            self.mod.scan_tools(self.root)
+
+    def test_unreadable_inventory_is_not_an_empty_register(self) -> None:
+        with self.assertRaises(SystemExit):
+            self.mod.scan_tools(self.root)
+        for directory in self.mod.SCAN_ROOTS:
+            (self.root / directory).mkdir(parents=True)
+        (self.root / self.mod.SCAN_ROOTS[0] / "tools.json").write_text("{")
+        with self.assertRaises(SystemExit):
+            self.mod.scan_tools(self.root)
 
 
 if __name__ == "__main__":
