@@ -1,6 +1,6 @@
 # OCOR-DEV-REM-0075-ITERATION-LIMIT
 
-Status: `OPEN_PO_NORMATIVE_DECISION_REQUIRED`. Livello normativo per il limite di questa sola unità.
+Status: `DECIDED_BY_PO`. Livello normativo per il limite di questa sola unità.
 
 Implementatore di questa pubblicazione: Codex CLI, gpt-6.3-astra, OpenAI.
 
@@ -58,3 +58,22 @@ incompleto, i due cicli di riparazione, la rimisurazione dopo REM-0074,
 i controlli e i limiti delle campagne. Nessun ampliamento dei file ammessi
 o del mandato, nessuna modifica a sigilli, gate o claim. La richiesta
 blocca solo REM-0075. Le attività indipendenti proseguono.
+
+## Disposition del Product Owner
+
+### OCOR-DEV-REM-0075-ITERATION-LIMIT (2026-12-13) — decisione normativa del PO
+
+Decisione **di livello normativo**, presa dal PO di persona con istruzione esplicita il 2026-12-13. Riguarda soltanto `OCOR-DEV-REM-0075`. Non cambia semantica, contratti, schemi, registri, test, soglie, gate, file ammessi, ruoli, prove richieste, condizioni di integrazione né claim.
+- **Richiesta decisa.** `OCOR-DEV-REM-0075-ITERATION-LIMIT`: branch `governed/decision-request-rem0075-iteration-limit`, commit `6c52a8a5d9a20c4bfe9a6917cc656e538fe7bf8d`, file `reports/development/decision_requests/OCOR-DEV-REM-0075-ITERATION-LIMIT.md`, sha256 `077586e40e0b9378e164d96ec06e5ead419cf2560dd961a89791088c994495ba`. Se il file cambia, il record lo dichiara e questa decisione resta riferita a questo testo.
+- **Perché a mano.** La richiesta è pubblicata solo sul suo branch. Finché le PR di solo stato non passano non entra nel registro di `main`, e il programma delle decisioni e `ocor-decidi` non la vedono. Il PO la decide ora perché l'unità possa proseguire appena l'ordine del lavoro la raggiunge.
+- **Scelta.** Il PO adotta la sequenza dell'**opzione 1**, senza il tetto numerico all'iterazione 27: come per `REM-0060-FINO-ALL-INTEGRAZIONE (2026-12-10)`, l'unità prosegue fino all'integrazione e si ferma per l'esito, non per il numero di iterazioni.
+- **Supera soltanto, e solo per `OCOR-DEV-REM-0075`:** lo stop con decision request quando le iterazioni superano tre volte la stima, del punto 2 di `NCP-THROUGHPUT-RULES (2026-11-05)`; la stima di 3 iterazioni del punto 1 di `FABLE52-EVIDENCE-TOOLS-VERSIONING (2026-12-10)` come limite.
+- **Restano invariati:** lo stop anticipato del punto 2 di `NCP-THROUGHPUT-RULES (2026-11-05)` dopo due iterazioni consecutive senza avanzamento; le regole vigenti sui cicli di riparazione; la rimisurazione dopo l'adozione del pacchetto; ogni altra decisione e regola vigente.
+
+1. **Ordine.** Restano la precedenza della correzione del percorso rapido decisa dal PO il 2026-12-13 e l'ordine di `PERCORSO-G6 (2026-12-10)`.
+2. **Nessun limite sul numero di iterazioni.** Lavora su `OCOR-DEV-REM-0075` fino all'integrazione su `main`. Non aprire decision request per il solo numero di iterazioni.
+3. **Primo passo: classificazione.** Prima di altri port, classifica per risultato e provenienza i 156 percorsi residui dell'inventario, con il criterio del punto 1 di `FABLE52-EVIDENCE-TOOLS-VERSIONING (2026-12-10)`: entrano in `scripts/evidence_tools/` gli script, o le loro funzioni, che producono o confrontano evidenza citata dai record. Per ogni percorso escluso il dossier dà il motivo, per esempio diagnostica o orchestrazione che nessun record cita come produttore. Confronta gli output dei 14 produttori e dei 4 confronti AST con i loro consumatori. Nessun record sigillato cambia.
+4. **Stima misurata.** Dopo la classificazione, il dossier e lo state sync registrano il numero di percorsi da portare e la stima delle iterazioni restanti. È un'informazione, non un limite.
+5. **Fermate che restano.** Ti fermi e apri una decision request soltanto: (a) dopo due iterazioni consecutive dell'unità senza avanzamento; (b) a un `NO_GO` per cui le regole vigenti sui cicli di riparazione la chiedono; (c) se un percorso classificato dentro il criterio richiede file o ammissioni fuori dal perimetro dell'unità.
+6. **Conteggio.** Negli state sync e nel record dell'unità scrivi «iterazione N di stima 3, senza limite di iterazioni per decisione del PO» e il numero del ciclo di riparazione in corso.
+7. **Registrazione.** Nel primo state sync che passa dopo l'installazione: disposition nel file della richiesta secondo `AGENTS.md`; `po_normative_decisions_registered` con livello `NORMATIVE` e `taken_by` «Product Owner, explicit instruction 2026-12-13»; voce di `blockers` decisa; una riga nell'`ITERATION_LOG.md`. Claim invariati: `E1=0`, `E2=0`, `Verified=0`, runtime `NOT_ESTABLISHED`, PoC e Production `NO-GO`.
