@@ -16,6 +16,7 @@
     "reports/assurance/OCOR-DEV-REM-0080-RCCAD/artefacts/c5c899bbf5b8704211d718e690bfb2a381662e83e3c2a32bf5b154fc0dd12824.log": "c5c899bbf5b8704211d718e690bfb2a381662e83e3c2a32bf5b154fc0dd12824",
     "reports/assurance/OCOR-DEV-REM-0080-RCCAD/artefacts/c6abffb8d65171e91b958748c9d37ef32046ef362e79a06b72182e089040d686.log": "c6abffb8d65171e91b958748c9d37ef32046ef362e79a06b72182e089040d686",
     "reports/assurance/OCOR-DEV-REM-0080-RCCAD/artefacts/campaign-result.json": "f1448ebd49137cb13eeff28c94bca7255f3f2a12ac82eac55af772d361843fb2",
+    "reports/assurance/OCOR-DEV-REM-0080-RCCAD/artefacts/check-output.json": "b1d546c358c3a0eaa11e682b92c6833f6145f974e796bdaeacbcee2daf23866c",
     "reports/assurance/OCOR-DEV-REM-0080-RCCAD/artefacts/check-record.log": "d73de770c4a2a1f310765f22a3c37151c76f59e845aa148812b1a8ea2f2dc89b",
     "reports/assurance/OCOR-DEV-REM-0080-RCCAD/artefacts/distinct.log": "1d78574e38beb33f8a6a5a5b41b5527f2ac9cd187b9b8b3973a0f1cafbfa54b7",
     "reports/assurance/OCOR-DEV-REM-0080-RCCAD/artefacts/e776e62c1cc29657389444befdd8c4332dbb5adfe335b8d5d21c741ddda6bad4.log": "e776e62c1cc29657389444befdd8c4332dbb5adfe335b8d5d21c741ddda6bad4",
@@ -30,6 +31,14 @@
   "base_sha": "2395f6d315900c9d9a511805526601ba421ae4a4",
   "branch": "governed/ocor-dev-rem-0080-live-inventory",
   "commit": "60f79e07f2753327196dbf2f8f125e825bf42aef",
+  "digest_check": {
+    "authority": "AUTOCONTROLLO-DIGEST-COMMIT (2026-11-11)",
+    "command": "python scripts/check_execution_commit_inputs.py --execution-commit 60f79e07f2753327196dbf2f8f125e825bf42aef --record reports/assurance/OCOR-DEV-REM-0080-RCCAD/OCOR-DEV-REM-0080.json",
+    "output": "reports/assurance/OCOR-DEV-REM-0080-RCCAD/artefacts/check-output.json",
+    "record_at": "8e280181b5e4aa62fa2954e8d1a0375562cd8200",
+    "status": "PASS",
+    "stdout_sha256": "964756e01db196c26c6524227a14b2522725ec52d4132f180e20238e89f40229"
+  },
   "environment": {
     "archive": "HIT",
     "bootstrap": "python scripts/bootstrap_ci_environment.py --execute --timeout 600",
@@ -840,6 +849,27 @@
       "reports/tests/test_classify_pull_request_ci_route.py": 4,
       "reports/tests/test_rem0032_relay_probe.py": 7,
       "scripts/validate_ocor_development_plan.py": 0
+    },
+    "scan": {
+      "authority": [
+        "SELF-CHECK-CELL-SCAN (2026-11-09)",
+        "RECORD-ROLES-COHERENCE-SCAN (2026-11-09)"
+      ],
+      "cells": {
+        "FIXED": 0,
+        "N/A": 16,
+        "PASS": 39
+      },
+      "command": "python - < reports/assurance/OCOR-DEV-REM-0080-RCCAD/artefacts/check-record.log",
+      "errors": [],
+      "head": "8e280181b5e4aa62fa2954e8d1a0375562cd8200",
+      "output": "reports/assurance/OCOR-DEV-REM-0080-RCCAD/artefacts/check-output.json",
+      "role_checks": 19,
+      "rows": 11,
+      "status": "PASS",
+      "stdout_sha256": "bfabd7aec50fb2b121f809e3ab23fe5d6f4d8e38e749941eaae947c0a9dc133d",
+      "table_sha256": "5a0b9dfac091f9083b0c3904c9af02e1f04ad33f702f1fbfbfcd2272f663fe0f",
+      "tests": 4
     }
   },
   "status": "CANDIDATE_AWAITING_INDEPENDENT_VERIFICATION",
