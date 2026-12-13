@@ -261,3 +261,78 @@ at the scheduled backup. Keep all 390 cases, their order, the clock,
 the schedule, assertions, tracing and the 2700 s limit unchanged.
 Global drift remains open for 0049. Preventive review, full campaign,
 independent verification and new candidate CI remain NOT_EXECUTED.
+
+## Step 4 — JSON counterexamples and eight fresh measurements
+
+Iteration 4 of 3 estimated, repair cycle 0. Codex CLI 0.177.3 (OpenAI,
+PO designation gpt-6.3-astra). The [record](OCOR-DEV-REM-0081.json)
+also lists the contributors to REM-0067, including Grok Build (xAI).
+Merge 0614aba0 brought only the three state files from 993046e5.
+All seven earlier regression candidates passed input checks at their
+execution commits before the additional counterexamples.
+
+### PodList validation
+
+At 6a1ba1ec the parser accepted isolated surrogate escapes in JSON keys
+and values and numeric overflow to infinity outside the first pod name.
+Twelve of 76 cases failed. The RED log digest is
+`3d775ad6d8a5aa7f80b37ef0161199be712f823bc070dff3fa8daf0bdf52714d`.
+The parser now checks the entire decoded document before using an empty
+list or selecting a name. Valid surrogate pairs remain accepted.
+A separate character-based oracle checks 263 names in both modes.
+The 78 tests passed on the execution commit. The record identifies the
+command and individual logs. Reversing the pod_name replacement and
+the single keyword argument recovers the original test module exactly.
+
+### Regression scope
+
+The seven unsealed records at 50ed4cac each measured at least one of
+the changed test files. Their results remain historical at that commit.
+The execution commit `cb34750a3c450e69f37310ded298c72c2916ce7c`
+restored the manifests preceding those measurements. The table gives
+the fresh executions at this commit. No earlier count transfers.
+
+| Group | Task | Passed | Files measured |
+|---|---|---:|---:|
+| G0 | 0004 | 10 | 128 |
+| G0 | 0005 | 6 | 129 |
+| G2 | REM-0038 | 22 | 278 |
+| G2 | 0075 | 14 | 313 |
+| G2 | 0079 | 17 | 271 |
+| G2 | 0082 | 10 | 133 |
+| G4 | 0049 | 390 | 137 |
+| G5 | 0050 | 198 | 144 |
+
+All 667 cases passed with zero skips. G2 used the predecessor commands
+and the private daemon described in Step 2. The 0075 counterexample
+again detected exactly the altered byte's file. The backlog and input
+checks passed for each applicable record. Removing just the new pairs
+recovers the original manifest bytes in G0, G2, G4 and G5. In G2 the
+0082 pair precedes the original entries and the other three follow them.
+
+### Standalone 0049
+
+After reset and clean CI bootstrap, all 11 services were READY. The
+backlog command started at 19:17:03 UTC on 13 December 2026. The 390
+ordered case IDs retained the digest from Step 1 and matched JUnit in
+order. Helm took 357.001 seconds. The supervised run took 2230.616
+seconds against the unchanged 2700 second limit. The earlier timeout
+remains diagnostic. The observer classified two ops events as expected
+readiness gates. A third ops event at 19:46:14 UTC remains UNCLASSIFIED.
+The health log reported HTTP 503 and the application logged DEPENDENCY_DOWN.
+These observations do not establish the cause. No relay event was seen.
+The supervisor confirmed the owned kind remover and destroy event.
+Teardown and reset left no owned resources. The separate discovery
+probe repeated the absence, appearance and deadline checks on a new
+kind cluster and removed it. No qualification credit for requirements.
+
+### Checks before review
+
+The JSON record lists the source inventory, the tests for each PodList
+consumer and the earlier CI label checks. The first local scan incorrectly
+stripped parameter suffixes from six explicitly cited cases. The corrected
+scan compares explicit case IDs exactly and expands function selectors
+through pytest collection. It checks each control cell and compares the
+agent lists, providers, pending review roles and execution commits.
+The full campaign, independent verification and new candidate CI are
+NOT_EXECUTED at this checkpoint. The existing seal of #975 was not retried.
