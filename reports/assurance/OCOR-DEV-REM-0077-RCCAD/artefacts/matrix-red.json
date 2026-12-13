@@ -1,0 +1,171 @@
+{
+  "backlog_written": false,
+  "command": "python -m pytest -q --tb=short reports/tests/test_traceability_matrix_register_parity.py",
+  "commit": "40318d057a51580223435d6d2e7d83a7b3a610e6",
+  "comparison_sha256": "d272b87a52e930292daffce97e0d1cd2da0d562a94f972b41bdbab84d9f7d0c1",
+  "diagnostic_only": true,
+  "exit_code": 1,
+  "failed": 9,
+  "generator_comparison": {
+    "changed_fields": {
+      "acceptance_criterion": 115,
+      "dependencies": 155,
+      "normative_statement": 2,
+      "priority": 115,
+      "release": 112,
+      "source_authority": 247,
+      "type": 43,
+      "verification_method": 112
+    },
+    "changed_rows": 274,
+    "changed_tasks": {
+      "OCOR-DEV-0009": {
+        "added": [],
+        "lost": [
+          "FR-046",
+          "FR-142",
+          "NFR-039",
+          "NFR-045",
+          "NFR-070"
+        ]
+      },
+      "OCOR-DEV-0034": {
+        "added": [
+          "NFR-056"
+        ],
+        "lost": []
+      },
+      "OCOR-DEV-0036": {
+        "added": [
+          "NFR-064"
+        ],
+        "lost": []
+      },
+      "OCOR-DEV-0039": {
+        "added": [
+          "FR-046"
+        ],
+        "lost": [
+          "FR-138",
+          "FR-148"
+        ]
+      },
+      "OCOR-DEV-0040": {
+        "added": [
+          "FR-156"
+        ],
+        "lost": []
+      },
+      "OCOR-DEV-0042": {
+        "added": [
+          "FR-138",
+          "FR-148",
+          "NFR-072"
+        ],
+        "lost": []
+      },
+      "OCOR-DEV-0043": {
+        "added": [
+          "FR-142",
+          "NFR-014",
+          "NFR-070"
+        ],
+        "lost": []
+      },
+      "OCOR-DEV-0045": {
+        "added": [
+          "FR-047"
+        ],
+        "lost": [
+          "NFR-072"
+        ]
+      },
+      "OCOR-DEV-0046": {
+        "added": [],
+        "lost": [
+          "FR-048"
+        ]
+      },
+      "OCOR-DEV-0047": {
+        "added": [
+          "FR-048"
+        ],
+        "lost": []
+      },
+      "OCOR-DEV-0048": {
+        "added": [
+          "FR-150",
+          "NFR-045"
+        ],
+        "lost": [
+          "NFR-056",
+          "NFR-064"
+        ]
+      },
+      "OCOR-DEV-0049": {
+        "added": [],
+        "lost": [
+          "FR-156"
+        ]
+      },
+      "OCOR-DEV-0050": {
+        "added": [],
+        "lost": [
+          "FR-140"
+        ]
+      },
+      "OCOR-DEV-0051": {
+        "added": [
+          "FR-140"
+        ],
+        "lost": []
+      }
+    },
+    "csv_owners": {
+      "FR-046": "OCOR-DEV-0009",
+      "FR-047": "OCOR-DEV-0010",
+      "FR-048": "OCOR-DEV-0046",
+      "FR-138": "OCOR-DEV-0039",
+      "FR-140": "OCOR-DEV-0050",
+      "FR-142": "OCOR-DEV-0009",
+      "FR-148": "OCOR-DEV-0039",
+      "FR-150": "OCOR-DEV-0034",
+      "FR-156": "OCOR-DEV-0049",
+      "NFR-014": "OCOR-DEV-0034",
+      "NFR-039": "OCOR-DEV-0009",
+      "NFR-045": "OCOR-DEV-0009",
+      "NFR-056": "OCOR-DEV-0048",
+      "NFR-064": "OCOR-DEV-0048",
+      "NFR-070": "OCOR-DEV-0009",
+      "NFR-072": "OCOR-DEV-0045"
+    },
+    "only_criterion_same_delta": true,
+    "original_matches": true,
+    "other_nine_fields_match": true
+  },
+  "implementers": [
+    {
+      "agent": "Codex",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "model": "gpt-6.3-astra",
+      "model_basis": "ASTRA-63",
+      "provider": "OpenAI",
+      "role": "reserve implementer"
+    }
+  ],
+  "iteration": 2,
+  "matrix_written": false,
+  "passed": 4,
+  "phase": "RED",
+  "projection": "Register cells by name. First applicable priority in release order for the C1 experiment only.",
+  "qualifies_requirements": false,
+  "raw_output_redactions": [
+    "Home directory replaced by ~"
+  ],
+  "raw_output_sha256": "359e7233233256dc5a203d6d394a96bbff511dd6cbbc945d144c31cb29abfe86",
+  "redacted_sha256": "3074e2e77e3fae86aa76101cd70df7cf31d14a44e09a61fe04247b4b69646f82",
+  "repair_cycle": 0,
+  "skipped": 0,
+  "stdout_stderr": ".FF.FFFFFF..F                                                            [100%]\n=================================== FAILURES ===================================\n__________________________ test_register_field[type] ___________________________\nreports/tests/test_traceability_matrix_register_parity.py:82: in test_register_field\n    assert {r[\"requirement_id\"]: r[field] for r in rows} == {k: v[field] for k, v in expected.items()}\nE   AssertionError: assert {'BR-001': 'B...4': 'BR', ...} == {'BR-001': 'B...4': 'BR', ...}\nE     \nE     Omitting 242 identical items, use -vv to show\nE     Differing items:\nE     {'FR-035': 'FR'} != {'FR-035': 'Funzionale'}\nE     {'FR-027': 'FR'} != {'FR-027': 'Funzionale'}\nE     {'FR-029': 'FR'} != {'FR-029': 'Funzionale'}\nE     {'NFR-020': 'NFR'} != {'NFR-020': 'Non funzionale'}...\nE     \nE     ...Full output truncated (40 lines hidden), use '-vv' to show\n___________________ test_register_field[normative_statement] ___________________\nreports/tests/test_traceability_matrix_register_parity.py:82: in test_register_field\n    assert {r[\"requirement_id\"]: r[field] for r in rows} == {k: v[field] for k, v in expected.items()}\nE   AssertionError: assert {'BR-001': 'I...ernate.', ...} == {'BR-001': 'I...ernate.', ...}\nE     \nE     Omitting 283 identical items, use -vv to show\nE     Differing items:\nE     {'FR-094': 'SimulateIntervention` DEVE sostituire il meccanismo entrante della variabile target e propagare gli effetti secondo il modello fissato.'} != {'FR-094': '`SimulateIntervention` DEVE sostituire il meccanismo entrante della variabile target e propagare gli effetti secondo il modello fissato.'}\nE     {'FR-095': 'CounterfactualQuery` DEVE richiedere un factual observation set e registrare abduction, action e prediction.'} != {'FR-095': '`CounterfactualQuery` DEVE richiedere un factual observation set e registrare abduction, action e prediction.'}\nE     Use -v to get more diff\n____________________ test_register_field[source_authority] _____________________\nreports/tests/test_traceability_matrix_register_parity.py:82: in test_register_field\n    assert {r[\"requirement_id\"]: r[field] for r in rows} == {k: v[field] for k, v in expected.items()}\nE   AssertionError: assert {'BR-001': 'D...DEC-019', ...} == {'BR-001': 'D...DEC-019', ...}\nE     \nE     Omitting 38 identical items, use -vv to show\nE     Differing items:\nE     {'NFR-026': 'BR-005`; `ARC-016`,`ARC-017`; `DEC-087'} != {'NFR-026': '`BR-005`; `ARC-016`,`ARC-017`; `DEC-087`'}\nE     {'FR-126': 'ARC-015`; Fonte B \u00a783; `DEC-119'} != {'FR-126': '`ARC-015`; Fonte B \u00a783; `DEC-119`'}\nE     {'FR-116': 'Fonte B \u00a778; `DEC-115'} != {'FR-116': 'Fonte B \u00a778; `DEC-115`'}\nE     {'NFR-071': 'Q13.12 \u2192 DEC-161'} != {'NFR-071': 'Fonte C \u00a7\u00a73.5, 4.1\u20134.2; Fonte D D.8'}...\nE     \nE     ...Full output truncated (244 lines hidden), use '-vv' to show\n________________________ test_register_field[priority] _________________________\nreports/tests/test_traceability_matrix_register_parity.py:82: in test_register_field\n    assert {r[\"requirement_id\"]: r[field] for r in rows} == {k: v[field] for k, v in expected.items()}\nE   AssertionError: assert {'BR-001': 'P...4': 'P0', ...} == {'BR-001': 'P...4': 'P0', ...}\nE     \nE     Omitting 170 identical items, use -vv to show\nE     Differing items:\nE     {'NFR-071': 'Fonte C \u00a7\u00a73.5, 4.1\u20134.2; Fonte D D.8'} != {'NFR-071': 'P0'}\nE     {'NFR-058': 'DEC-020; `ARC-018`; NFR-001; Fonte C \u00a74.1 lock-in'} != {'NFR-058': 'P0'}\nE     {'FR-029': 'DEC-063'} != {'FR-029': 'P0'}\nE     {'NFR-082': 'P1 PoC; P0 MVP'} != {'NFR-082': 'P1'}...\nE     \nE     ...Full output truncated (112 lines hidden), use '-vv' to show\n_________________________ test_register_field[release] _________________________\nreports/tests/test_traceability_matrix_register_parity.py:82: in test_register_field\n    assert {r[\"requirement_id\"]: r[field] for r in rows} == {k: v[field] for k, v in expected.items()}\nE   AssertionError: assert {'BR-001': 'P...': 'MVP', ...} == {'BR-001': 'P...': 'MVP', ...}\nE     \nE     Omitting 173 identical items, use -vv to show\nE     Differing items:\nE     {'NFR-071': 'Confermato'} != {'NFR-071': 'PoC'}\nE     {'NFR-058': 'Confermato'} != {'NFR-058': 'MVP'}\nE     {'FR-029': 'FR-028`, `EV-008`, policy IRB-11'} != {'FR-029': 'PoC'}\nE     {'FR-144': 'Confermato'} != {'FR-144': 'PoC'}...\nE     \nE     ...Full output truncated (109 lines hidden), use '-vv' to show\n__________________ test_register_field[acceptance_criterion] ___________________\nreports/tests/test_traceability_matrix_register_parity.py:82: in test_register_field\n    assert {r[\"requirement_id\"]: r[field] for r in rows} == {k: v[field] for k, v in expected.items()}\nE   AssertionError: assert {'BR-001': 'I...icenze.', ...} == {'BR-001': 'I...icenze.', ...}\nE     \nE     Omitting 170 identical items, use -vv to show\nE     Differing items:\nE     {'NFR-071': 'P0'} != {'NFR-071': 'Benchmark riporta p50/p95/p99 e condizioni; p95<50 ms sul profilo PoC; scostamento produce evidence/no-go, non claim.'}\nE     {'NFR-058': 'P0'} != {'NFR-058': 'Zero differenze semantiche P0; differenze non-P0 classificate; consumer contract invariati; rollback test riuscito.'}\nE     {'FR-029': 'Q5.4'} != {'FR-029': 'Ogni assertion del mission thread \u00e8 navigabile fino a fonte, attivit\u00e0, artefatto e supporto/confutazione; reliability ed evidence quality restano separate.'}\nE     {'FR-144': 'P0'} != ...\nE     \nE     ...Full output truncated (113 lines hidden), use '-vv' to show\n___________________ test_register_field[verification_method] ___________________\nreports/tests/test_traceability_matrix_register_parity.py:82: in test_register_field\n    assert {r[\"requirement_id\"]: r[field] for r in rows} == {k: v[field] for k, v in expected.items()}\nE   AssertionError: assert {'BR-001': 't...pezione', ...} == {'BR-001': 't...pezione', ...}\nE     \nE     Omitting 173 identical items, use -vv to show\nE     Differing items:\nE     {'NFR-071': 'Benchmark riporta p50/p95/p99 e condizioni; p95<50 ms sul profilo PoC; scostamento produce evidence/no-go, non claim.'} != {'NFR-071': 'Benchmark'}\nE     {'NFR-058': 'Zero differenze semantiche P0; differenze non-P0 classificate; consumer contract invariati; rollback test riuscito.'} != {'NFR-058': 'Substitution spike, conformance e benchmark'}\nE     {'FR-029': 'P0'} != {'FR-029': 'Test e dimostrazione'}\nE     {'FR-144': '100% delle risorse attive \u00e8 tracciato a PR/Change Proposal approvata; direct production DDL \u00e8 bloccato.'} != {'FR-144': 'Pipeline test e repository audit'}...\nE     \nE     ...Full output truncated (109 lines hidden), use '-vv' to show\n______________________ test_register_field[dependencies] _______________________\nreports/tests/test_traceability_matrix_register_parity.py:82: in test_register_field\n    assert {r[\"requirement_id\"]: r[field] for r in rows} == {k: v[field] for k, v in expected.items()}\nE   AssertionError: assert {'BR-001': 'D...DEP-001', ...} == {'BR-001': 'D...DEP-001', ...}\nE     \nE     Omitting 130 identical items, use -vv to show\nE     Differing items:\nE     {'NFR-071': 'Benchmark'} != {'NFR-071': '`EV-032`; query pack bounded'}\nE     {'NFR-058': 'Substitution spike, conformance e benchmark'} != {'NFR-058': '`EV-030`; `DEP-020`'}\nE     {'FR-029': 'Ogni assertion del mission thread \u00e8 navigabile fino a fonte, attivit\u00e0, artefatto e supporto/confutazione; reliability ed evidence quality restano separate.'} != {'FR-029': '`FR-028`, `EV-008`, policy IRB-11'}\nE     {'NFR-082': 'DEP-024`; Canonical IR; docs generator; sandbox'} != {'NFR-082': '`DEP-024`; Canonical IR; docs generator; sandbox'}...\nE     \nE     ...Full output truncated (152 lines hidden), use '-vv' to show\n____________________ test_errata_digests_and_release_table _____________________\nreports/tests/test_traceability_matrix_register_parity.py:115: in test_errata_digests_and_release_table\n    assert ERRATA.name in json.loads(MATRIX.read_bytes())[\"authority\"]\nE   AssertionError: assert 'OCOR_IRB_ADD_LLD_v1.1_Matrix_ERRATA.md' in 'APPROVED IRB\u2013ADD\u2013LLD documentation baseline; DEC-208 plus DEC-209 editorial assurance'\nE    +  where 'OCOR_IRB_ADD_LLD_v1.1_Matrix_ERRATA.md' = PosixPath('~/projects/ocor-detailed-design/.ocor/worktrees/rem-0077-g7-criteria-matrix/reports/traceability/OCOR_IRB_ADD_LLD_v1.1_Matrix_ERRATA.md').name\n=========================== short test summary info ============================\nFAILED reports/tests/test_traceability_matrix_register_parity.py::test_register_field[type]\nFAILED reports/tests/test_traceability_matrix_register_parity.py::test_register_field[normative_statement]\nFAILED reports/tests/test_traceability_matrix_register_parity.py::test_register_field[source_authority]\nFAILED reports/tests/test_traceability_matrix_register_parity.py::test_register_field[priority]\nFAILED reports/tests/test_traceability_matrix_register_parity.py::test_register_field[release]\nFAILED reports/tests/test_traceability_matrix_register_parity.py::test_register_field[acceptance_criterion]\nFAILED reports/tests/test_traceability_matrix_register_parity.py::test_register_field[verification_method]\nFAILED reports/tests/test_traceability_matrix_register_parity.py::test_register_field[dependencies]\nFAILED reports/tests/test_traceability_matrix_register_parity.py::test_errata_digests_and_release_table\n9 failed, 4 passed in 0.37s\n",
+  "task_id": "OCOR-DEV-REM-0077"
+}
