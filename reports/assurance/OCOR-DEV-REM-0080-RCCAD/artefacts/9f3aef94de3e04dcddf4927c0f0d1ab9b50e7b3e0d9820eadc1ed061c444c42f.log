@@ -1,0 +1,36 @@
+import os,runpy,hashlib,subprocess,json,ast
+from pathlib import Path
+L=Path(os.environ['L'])
+a='reports/tests/test_classify_pull_request_ci_route.py'
+b='reports/tests/test_rem0032_relay_probe.py'
+t=runpy.run_path(a)
+u=runpy.run_path(b)
+d={}
+for label,marker in (('full',None),('live','requires_live_stack'),('rest','not requires_live_stack')):
+ code,nodes,cmd=t['_reports_collection'](marker)
+ assert code==0
+ d[label]=nodes
+print('Counts', {k:len(v) for k,v in d.items()})
+print('Transit fast',sum(x.startswith(t['_TRANSIT']) for x in d['rest']))
+assert t['_assert_reports_partition'](**d) is None
+h=hashlib.sha256(('\n'.join(d['live'])+'\n').encode()).hexdigest()
+print('live',h)
+assert h=='e066e4c80c2a11a22cc1f7511726acd83b28db70b7cf947f8cd32a93a5b284b3'
+p='deploy/helm/ocor-poc/compose.profiles.yaml'
+prior=u['load'](subprocess.check_output(['git','show','772e222a5f3736202c9824a3aa52d36dbb2e6387:'+p]).decode())
+now=u['compose']()
+stage=u['_task_stage_if_available']()
+assert stage is not None
+u['_assert_task_stage'](now,None)
+u['_assert_task_stage'](now,stage)
+def lines(y):return y['configs']['ocor-ops-agent']['content'].splitlines(True)
+s=lines(now)
+s[538:608]=lines(prior)[538:555]
+now['configs']['ocor-ops-agent']['content']=''.join(s)
+assert now==prior
+print('Git available, no-history branch, full decoded YAML round trip PASS')
+for path in [a,b,'scripts/validate_ocor_development_plan.py']:
+ t=ast.parse(Path(path).read_bytes())
+ fs=[n for n in ast.walk(t) if isinstance(n,ast.FunctionDef)]
+ print(path,len(fs),'functions')
+ print(' '.join(n.name for n in fs if any(isinstance(c,ast.Call) and isinstance(c.func,ast.Attribute) and c.func.attr in ('read_text','read_bytes','run','check_output','Popen','load','loads','safe_load','open') for c in ast.walk(n))))

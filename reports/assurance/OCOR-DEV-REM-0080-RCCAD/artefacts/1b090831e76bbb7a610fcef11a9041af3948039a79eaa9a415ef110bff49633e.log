@@ -1,0 +1,31 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_five_ignores_partition_live_stack_from_the_reports_collection ______
+
+    def test_five_ignores_partition_live_stack_from_the_reports_collection():
+        code, full, command = _reports_collection(None)
+        live_code, live, live_command = _reports_collection("requires_live_stack")
+        rest_code, rest, rest_command = _reports_collection("not requires_live_stack")
+        for observed in (command, live_command, rest_command):
+            ignores = tuple(
+                arg.removeprefix("--ignore=") for arg in observed if arg.startswith("--ignore=")
+            )
+            assert ignores == IMPORT_EXIT_IGNORES
+            assert observed[-3:] == ["-q", "-p", "no:cacheprovider"]
+            quiet = observed.index("-q")
+            assert all(
+                observed.index(arg) < quiet
+                for arg in observed
+                if arg.startswith("--ignore=")
+            )
+        assert (code, live_code, rest_code) == (0, 0, 0)
+>       assert tuple(live) == LIVE_RELAY_NODE_IDS
+E       AssertionError: assert ('reports/tes...d[sign]', ...) == ('reports/tes...er_cpu_limit')
+E         
+E         Left contains 7 more items, first extra item: 'reports/tests/test_rem0071_openbao_transit_initialization.py::test_concurrent_initialisers_confirm_real_mount_and_keys'
+E         Use -v to get more diff
+
+reports/tests/test_classify_pull_request_ci_route.py:2072: AssertionError
+=========================== short test summary info ============================
+FAILED reports/tests/test_classify_pull_request_ci_route.py::test_five_ignores_partition_live_stack_from_the_reports_collection
+1 failed in 5.36s
