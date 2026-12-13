@@ -12,6 +12,7 @@ import argparse
 import ast
 import hashlib
 import json
+import math
 import re
 import sys
 from collections.abc import Iterator
@@ -94,7 +95,34 @@ class Inventory(TypedDict):
 
 
 def _text(path: Path) -> str:
-    return path.read_text(encoding="utf-8")
+    try:
+        return path.read_text(encoding="utf-8")
+    except (OSError, UnicodeError) as error:
+        raise SystemExit(f"cannot read {path} as UTF-8") from error
+
+
+def _json(path: Path) -> object:
+    def unique(pairs: list[tuple[str, object]]) -> dict[str, object]:
+        result = dict(pairs)
+        if len(result) != len(pairs):
+            raise ValueError("duplicate key")
+        return result
+
+    def finite(token: str) -> float:
+        number = float(token)
+        if not math.isfinite(number):
+            raise ValueError("nonfinite number")
+        return number
+
+    try:
+        return json.loads(
+            _text(path),
+            object_pairs_hook=unique,
+            parse_float=finite,
+            parse_constant=finite,
+        )
+    except (ValueError, RecursionError) as error:
+        raise SystemExit(f"invalid inventory data: {path}") from error
 
 
 def _line_of(text: str, anchor: str) -> int:
@@ -151,7 +179,7 @@ def _role_map(node: ast.AST) -> dict[str, list[str]] | None:
             return None
         role = _role_key(key)
         strings = _string_tuple(value)
-        if role is None or strings is None:
+        if role is None or role in found or strings is None or not all(strings):
             return None
         found[role] = strings
     return found
@@ -178,7 +206,10 @@ def _assignment_value(node: ast.AST) -> ast.AST | None:
 def parse_agent_roles(source: str) -> list[RoleRecord]:
     """Read agent roles, outputs and any declared capability allow-list."""
 
-    tree = ast.parse(source)
+    try:
+        tree = ast.parse(source)
+    except (SyntaxError, ValueError, RecursionError) as error:
+        raise SystemExit("invalid orchestrator source") from error
     labels: list[tuple[str, str]] = []
     outputs: dict[str, list[str]] = {}
     capabilities: dict[str, list[str]] | None = None
@@ -197,15 +228,24 @@ def parse_agent_roles(source: str) -> list[RoleRecord]:
             continue
         name = _assignment_name(node)
         value = _assignment_value(node)
-        if name is None or value is None:
+        if name not in ("ROLE_CAPABILITIES", "ROLE_OUTPUTS"):
             continue
-        mapping = _role_map(value)
+        mapping = _role_map(value) if value is not None else None
         if mapping is None:
-            continue
-        if "CAPABIL" in name:
+            raise SystemExit(f"invalid role declaration: {name}")
+        if name == "ROLE_CAPABILITIES":
+            if capabilities is not None:
+                raise SystemExit("duplicate capability map")
             capabilities = mapping
-        elif "OUTPUT" in name:
+        else:
             outputs = mapping
+    names = {name for name, _ in labels}
+    if (
+        not names
+        or len(names) != len(labels)
+        or (outputs.keys() | (capabilities or {}).keys()) - names
+    ):
+        raise SystemExit("unresolved or duplicate agent role")
     binding = DECLARED if capabilities is not None else ABSENT
     allowed = capabilities or {}
     return [
@@ -233,11 +273,19 @@ def tool_record(value: object) -> dict[str, object] | None:
         return None
     if not isinstance(risk, str) or not isinstance(approval, dict):
         return None
-    if (
-        not name
-        or name != name.strip()
-        or any(character.isupper() for character in name)
+    if not re.fullmatch("[a-z][a-z0-9_]{0,63}", name):
+        return None
+    if risk not in ("LOW", "MEDIUM", "HIGH", "CRITICAL"):
+        return None
+    if effect not in (
+        "READ_ONLY",
+        "ANALYZE",
+        "SIMULATE",
+        "PROPOSE_ACTION",
+        "EXECUTE_APPROVED_ACTION",
     ):
+        return None
+    if approval.get("mode") not in ("NONE", "HUMAN_GATE", "DUAL_CONTROL"):
         return None
     cleaned: dict[str, object] = {}
     for key, item in approval.items():
@@ -292,10 +340,7 @@ def scan_tools(root: Path) -> list[ToolRecord]:
             if path.name.endswith(".schema.json"):
                 continue
             relative = path.relative_to(root).as_posix()
-            try:
-                payload = json.loads(_text(path))
-            except json.JSONDecodeError as error:
-                raise SystemExit(f"invalid inventory source: {relative}") from error
+            payload = _json(path)
             for item in _objects(payload):
                 if "tool_name" in item:
                     bindings.append((relative, item))
@@ -342,12 +387,16 @@ def scan_tools(root: Path) -> list[ToolRecord]:
 
 
 def _completed(root: Path) -> list[str]:
-    payload = json.loads(_text(root / STATE))
+    payload = _json(root / STATE)
     if not isinstance(payload, dict):
         raise SystemExit("execution state is not an object")
     tasks = payload.get("completed_evidence_tasks")
     if not isinstance(tasks, list) or not all(isinstance(item, str) for item in tasks):
         raise SystemExit("completed_evidence_tasks is not a list of strings")
+    if any(not re.fullmatch(r"OCOR-DEV-[0-9]{4}", task) for task in tasks) or len(
+        tasks
+    ) != len(set(tasks)):
+        raise SystemExit("invalid or duplicate completed task")
     return sorted(tasks)
 
 
@@ -626,9 +675,8 @@ def _outcome(resolved: bool, review_sealed: bool) -> tuple[str, str]:
 
 
 def build(root: Path) -> Inventory:
-    roles = parse_agent_roles(_text(root / ORCHESTRATOR))
-    if not roles:
-        raise SystemExit("AgentRole not found")
+    source = _text(root / ORCHESTRATOR)
+    roles = parse_agent_roles(source)
     tools = scan_tools(root)
     completed = _completed(root)
     review_sealed = "OCOR-DEV-0062" in completed
@@ -671,7 +719,7 @@ def build(root: Path) -> Inventory:
                 "summaries": summaries,
             }
         )
-    digest = hashlib.sha256((root / ORCHESTRATOR).read_bytes()).hexdigest()
+    digest = hashlib.sha256(source.encode("utf-8")).hexdigest()
     register = "INSTANCES" if tools else "NO_ADMITTED_INSTANCE"
     return {
         "agent_roles": roles,
@@ -686,7 +734,7 @@ def build(root: Path) -> Inventory:
 
 
 def _cell(value: str) -> str:
-    return value.replace("|", "/")
+    return value.replace("|", r"\|")
 
 
 def render_markdown(inventory: Inventory) -> str:
@@ -814,7 +862,7 @@ def render_markdown(inventory: Inventory) -> str:
 
 
 def render_json(inventory: Inventory) -> str:
-    return json.dumps(inventory, indent=2, sort_keys=True) + "\n"
+    return json.dumps(inventory, indent=2, sort_keys=True, allow_nan=False) + "\n"
 
 
 # The disposition at 9dee4e03 is a read-only input after the PO decision.
@@ -851,6 +899,8 @@ def write(root: Path) -> None:
         raise SystemExit(f"missing or changed PO disposition: {REQUEST_PATH}")
     for relative, text in render_all(root).items():
         path = root / relative
+        if path.resolve() != root.resolve() / relative:
+            raise SystemExit(f"unsafe output path: {relative}")
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
 
@@ -860,13 +910,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--root", type=Path, default=Path(__file__).resolve().parents[1]
     )
-    parser.add_argument("--write", action="store_true")
-    parser.add_argument("--check", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--write", action="store_true")
+    mode.add_argument("--check", action="store_true")
     args = parser.parse_args(argv)
-    if args.write:
-        write(args.root)
-        return 0
-    problems = differences(args.root)
+    try:
+        if args.write:
+            write(args.root)
+            return 0
+        problems = differences(args.root)
+    except (OSError, UnicodeError, RecursionError) as error:
+        raise SystemExit(f"inventory operation failed: {error}") from error
     if problems:
         print("mismatch: " + ", ".join(problems), file=sys.stderr)
         return 1
