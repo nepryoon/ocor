@@ -680,7 +680,10 @@ def manifest_entries(tree: Tree, path: str) -> set[tuple[str, str, str]]:
     entries = set()
     for item in artifacts:
         entry = _object(item)
-        entries.add((_string(entry.get("path")), _string(entry.get("sha256")), _string(entry.get("task_id"))))
+        identity = (_string(entry.get("path")), _string(entry.get("sha256")), _string(entry.get("task_id")))
+        if not all(part.strip() for part in identity):
+            raise ValidatorError(f"{path}: empty manifest field")
+        entries.add(identity)
     return entries
 
 
