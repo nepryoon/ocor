@@ -1,0 +1,82 @@
+{
+  "bootstrap_exit": 0,
+  "classification": "Task suite deadline. No infrastructure failure established. No partial credit.",
+  "collected": 390,
+  "collection_sha256": "922a31b4bd249ccff7a68ee5e123f88d2e3dcf131820ce6c22ba378670fa5fbf",
+  "command": "uv run pytest -q ocor-runtime/tests/tasks/test_ocor_dev_0049.py",
+  "completed_named_cases": 389,
+  "error": "45-minute campaign limit reached",
+  "execution_commit": "af25fda52b9a5b6d982f95e8f6b9bb20b6bed96f",
+  "first_386_seconds": 1503.956,
+  "fuseki": [
+    {
+      "after": "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1",
+      "before": {
+        "ocor/jena-fuseki:6.2.0": "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1",
+        "ocor/jena-fuseki:preserve-f5a11814": "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1"
+      },
+      "checkpoint": "before"
+    },
+    {
+      "after": "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1",
+      "before": {
+        "ocor/jena-fuseki:6.2.0": "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1",
+        "ocor/jena-fuseki:preserve-f5a11814": "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1"
+      },
+      "checkpoint": "after bootstrap"
+    },
+    {
+      "after": "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1",
+      "before": {
+        "ocor/jena-fuseki:6.2.0": "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1",
+        "ocor/jena-fuseki:preserve-f5a11814": "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1"
+      },
+      "checkpoint": "after teardown"
+    }
+  ],
+  "helm_seconds": 956.562,
+  "junit_seconds": 2704.561,
+  "last_completed_seconds": 153.2,
+  "limit_seconds": 2700,
+  "local_diagnostic_hashes": {
+    "0049.junit.xml": "777a4e1d5e89ece58bc3de49bc5daf35b81885a9e3a39e7f578429d689cad17e",
+    "bootstrap.log": "63d57b00de93c4e382739d092d6e1b3fbe62e01b741e3dc404a89544af117545",
+    "ci_fuseki_build.log": "21556e6f18d53e1c73925c6aea7f3f7d12239fa94f942e4c5a5a842570b3ffa6",
+    "collection.log": "37215c845777d4697daeae6bf84d02e9f018ec297154e12185d9773728c2beb1",
+    "docker-stats.log": "50c40c0e245c19e0d16ded673dba16cc3a0d273ffcaa5668595919326ab53917",
+    "exit": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+    "health-observer-manifest.json": "e0195a53539314469d16b37ac3bf0e1588cf21b07dc557d7b7c828fa61dcd2e7",
+    "health-observer-status.json": "9210d9dfffee3a176c60bcbad282e6434dcaba0057897d5a180da45443f1e62b",
+    "health-observer.jsonl": "62a6adc4fa844b0d924eaeaa65d3b0efdbdcacecf1e0333c0e5bfe82442dc9e1",
+    "kind-teardown.json": "cf475e0d833000000eb8722310c6f79962a142518c3e1ca1008f3653a047a6db",
+    "kubernetes-diagnostics.log": "8fa3ac89639bb30f1f6cdd0d5723a30ef636f1c1c2d78428f772530e420c8e3b",
+    "pytest.log": "36f02ffd51ae7158bdd71e4f0733702deb27cebf6bf02eebb04ffc3e1d24c5f7",
+    "reset-after.log": "111f609ffa736972687122c67d04e58c4c937e11046f4672dd452a91b834558d",
+    "reset.log": "111f609ffa736972687122c67d04e58c4c937e11046f4672dd452a91b834558d",
+    "result.json": "12d693f8486d10835eb35c2169f068134f9b6827738b04e9293363e0e4cedbca",
+    "run.py": "1a2f35931dd44f833fef5c68674a82bc2f66e77f0fe62410cffb9cb0462f7004",
+    "syscalls.raw": "5cdd05e452dc4c02b01a4f0dc49e2e0a6f6eb6d679e2570fcbb46b7acd0da2d8",
+    "teardown.log": "ad016c68db4b29d6fcb3b5ed48d61165937639f5a25ceaa6a6c05bdcc295fb3a"
+  },
+  "missing": "tests/tasks/test_ocor_dev_0049.py::test_seal_and_restore_tied_epoch_tombstones_are_locale_independent[9-7]",
+  "observation": "The Helm test at lines 3365-3374 waits for the scheduled backup at the next UTC quarter hour. The node was present at 18:27:39 UTC and the Helm case finished by 18:33:03. Exact sleep duration was not measured.",
+  "pytest_reported_seconds_including_interrupt_teardown": 2755.14,
+  "reset_after_exit": 0,
+  "reset_exit": 0,
+  "started_at": "2026-12-13T17:51:58.575769+00:00",
+  "status": "NOT_COMPLETED",
+  "supervisor_outcome": "FAIL",
+  "supervisor_poll_seconds": 5,
+  "task": "OCOR-DEV-0049",
+  "teardown": {
+    "compose_exit_code": 0,
+    "owned_resources_remaining": {
+      "containers": [],
+      "networks": [],
+      "volumes": []
+    },
+    "status": "PASS"
+  },
+  "teardown_exit": 0,
+  "unnamed_junit_entries": 1
+}

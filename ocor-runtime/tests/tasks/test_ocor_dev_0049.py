@@ -3185,9 +3185,32 @@ def kind(stack):
                     shutil.rmtree(vault, ignore_errors=True)
 
 
-def pod_name(ns: str, component: str) -> str:
-    return kubectl("-n", ns, "get", "pod", "-l", f"app.kubernetes.io/component={component}",
-                   "-o", "jsonpath={.items[0].metadata.name}").stdout
+def pod_name(ns: str, component: str, *, allow_empty: bool = False) -> str:
+    def unique_object(pairs):
+        obj = dict(pairs)
+        if len(obj) != len(pairs):
+            raise ValueError("duplicate key in pod list")
+        return obj
+
+    def invalid_constant(value):
+        raise ValueError(f"invalid JSON constant: {value}")
+
+    result = kubectl("-n", ns, "get", "pod", "-l", f"app.kubernetes.io/component={component}", "-o", "json")
+    document = json.loads(result.stdout, object_pairs_hook=unique_object, parse_constant=invalid_constant)
+    # json.loads accepts isolated surrogate escapes and can turn numeric
+    # overflow into infinity. Check every key and value before retry or use.
+    json.dumps(document, ensure_ascii=False, allow_nan=False).encode("utf-8")
+    assert isinstance(document, dict) and isinstance(document.get("items"), list), "expected pod list items"
+    items = document["items"]
+    if not items:
+        assert allow_empty, "unexpected empty pod list"
+        return ""
+    metadata = items[0].get("metadata") if isinstance(items[0], dict) else None
+    name = metadata.get("name") if isinstance(metadata, dict) else None
+    assert isinstance(name, str) and len(name) <= 253 and all(
+        re.fullmatch(r"[a-z0-9](?:[-a-z0-9]*[a-z0-9])?", label) for label in name.split(".")
+    ), "invalid first pod name"
+    return name
 
 
 def pod_ready(ns: str, component: str) -> bool:
@@ -3319,7 +3342,7 @@ MANUAL_LEAD_SECONDS = 3
 def test_helm_profile_on_kubernetes_backs_up_restores_and_gates_readiness(kind, stack):
     ns, vault = kind["namespace"], kind["vault"]
     profile = helm_profile()
-    ops = wait_for(lambda: pod_name(kind["namespace"], "ops"), 120, 2, "ops pod scheduled")
+    ops = wait_for(lambda: pod_name(kind["namespace"], "ops", allow_empty=True), 120, 2, "ops pod scheduled")
     wait_for(lambda: kubectl("-n", ns, "get", "pod", ops, "-o", "jsonpath={.status.phase}",
                              check=False).stdout == "Running", 300, 3, "ops pod running")
     def restore_untested_probe() -> str | None:

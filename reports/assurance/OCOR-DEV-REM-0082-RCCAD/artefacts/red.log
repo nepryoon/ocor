@@ -1,0 +1,176 @@
+...........................FFFFFFFFFFFFFFFFF                             [100%]
+=================================== FAILURES ===================================
+_____________ test_compose_invocation_is_isolated_and_interpolated _____________
+reports/tests/test_ci_fuseki_archive.py:289: in test_compose_invocation_is_isolated_and_interpolated
+    test_compose_uses_the_ci_image_only_when_the_profile_is_selected(tmp_path)
+reports/tests/test_ci_fuseki_archive.py:193: in test_compose_uses_the_ci_image_only_when_the_profile_is_selected
+    result = subprocess.run(
+reports/tests/test_ci_fuseki_archive.py:268: in observe
+    env = kwargs["env"]
+          ^^^^^^^^^^^^^
+E   KeyError: 'env'
+_ test_compose_rejects_missing_required_setting[OCOR_LOCAL_TERMINUSDB_PASSWORD] _
+reports/tests/test_ci_fuseki_archive.py:323: in test_compose_rejects_missing_required_setting
+    test_compose_uses_the_ci_image_only_when_the_profile_is_selected(tmp_path)
+reports/tests/test_ci_fuseki_archive.py:193: in test_compose_uses_the_ci_image_only_when_the_profile_is_selected
+    result = subprocess.run(
+reports/tests/test_ci_fuseki_archive.py:317: in omit
+    kwargs["env"] = kwargs["env"].copy()
+                    ^^^^^^^^^^^^^
+E   KeyError: 'env'
+_ test_compose_rejects_missing_required_setting[OCOR_LOCAL_KEYCLOAK_PASSWORD] __
+reports/tests/test_ci_fuseki_archive.py:323: in test_compose_rejects_missing_required_setting
+    test_compose_uses_the_ci_image_only_when_the_profile_is_selected(tmp_path)
+reports/tests/test_ci_fuseki_archive.py:193: in test_compose_uses_the_ci_image_only_when_the_profile_is_selected
+    result = subprocess.run(
+reports/tests/test_ci_fuseki_archive.py:317: in omit
+    kwargs["env"] = kwargs["env"].copy()
+                    ^^^^^^^^^^^^^
+E   KeyError: 'env'
+___ test_compose_rejects_missing_required_setting[OCOR_LOCAL_OPENBAO_TOKEN] ____
+reports/tests/test_ci_fuseki_archive.py:323: in test_compose_rejects_missing_required_setting
+    test_compose_uses_the_ci_image_only_when_the_profile_is_selected(tmp_path)
+reports/tests/test_ci_fuseki_archive.py:193: in test_compose_uses_the_ci_image_only_when_the_profile_is_selected
+    result = subprocess.run(
+reports/tests/test_ci_fuseki_archive.py:317: in omit
+    kwargs["env"] = kwargs["env"].copy()
+                    ^^^^^^^^^^^^^
+E   KeyError: 'env'
+_ test_compose_rejects_missing_required_setting[OCOR_LOCAL_POSTGRES_PASSWORD] __
+reports/tests/test_ci_fuseki_archive.py:323: in test_compose_rejects_missing_required_setting
+    test_compose_uses_the_ci_image_only_when_the_profile_is_selected(tmp_path)
+reports/tests/test_ci_fuseki_archive.py:193: in test_compose_uses_the_ci_image_only_when_the_profile_is_selected
+    result = subprocess.run(
+reports/tests/test_ci_fuseki_archive.py:317: in omit
+    kwargs["env"] = kwargs["env"].copy()
+                    ^^^^^^^^^^^^^
+E   KeyError: 'env'
+_ test_compose_rejects_missing_required_setting[OCOR_LOCAL_SEAWEEDFS_PASSWORD] _
+reports/tests/test_ci_fuseki_archive.py:323: in test_compose_rejects_missing_required_setting
+    test_compose_uses_the_ci_image_only_when_the_profile_is_selected(tmp_path)
+reports/tests/test_ci_fuseki_archive.py:193: in test_compose_uses_the_ci_image_only_when_the_profile_is_selected
+    result = subprocess.run(
+reports/tests/test_ci_fuseki_archive.py:317: in omit
+    kwargs["env"] = kwargs["env"].copy()
+                    ^^^^^^^^^^^^^
+E   KeyError: 'env'
+_ test_compose_rejects_missing_required_setting[OCOR_LOCAL_TEMPORAL_POSTGRES_PASSWORD] _
+reports/tests/test_ci_fuseki_archive.py:323: in test_compose_rejects_missing_required_setting
+    test_compose_uses_the_ci_image_only_when_the_profile_is_selected(tmp_path)
+reports/tests/test_ci_fuseki_archive.py:193: in test_compose_uses_the_ci_image_only_when_the_profile_is_selected
+    result = subprocess.run(
+reports/tests/test_ci_fuseki_archive.py:317: in omit
+    kwargs["env"] = kwargs["env"].copy()
+                    ^^^^^^^^^^^^^
+E   KeyError: 'env'
+_____ test_compose_rejects_missing_required_setting[OCOR_SPIRE_JOIN_TOKEN] _____
+reports/tests/test_ci_fuseki_archive.py:323: in test_compose_rejects_missing_required_setting
+    test_compose_uses_the_ci_image_only_when_the_profile_is_selected(tmp_path)
+reports/tests/test_ci_fuseki_archive.py:193: in test_compose_uses_the_ci_image_only_when_the_profile_is_selected
+    result = subprocess.run(
+reports/tests/test_ci_fuseki_archive.py:317: in omit
+    kwargs["env"] = kwargs["env"].copy()
+                    ^^^^^^^^^^^^^
+E   KeyError: 'env'
+___ test_compose_rejects_missing_required_setting[OCOR_SPIRE_BOOTSTRAP_DIR] ____
+reports/tests/test_ci_fuseki_archive.py:323: in test_compose_rejects_missing_required_setting
+    test_compose_uses_the_ci_image_only_when_the_profile_is_selected(tmp_path)
+reports/tests/test_ci_fuseki_archive.py:193: in test_compose_uses_the_ci_image_only_when_the_profile_is_selected
+    result = subprocess.run(
+reports/tests/test_ci_fuseki_archive.py:317: in omit
+    kwargs["env"] = kwargs["env"].copy()
+                    ^^^^^^^^^^^^^
+E   KeyError: 'env'
+__________ test_compose_rejects_wrong_rendered_selection[image-False] __________
+reports/tests/test_ci_fuseki_archive.py:348: in test_compose_rejects_wrong_rendered_selection
+    with pytest.raises(AssertionError, match="image" if field == "image" else "context"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'image'
+E     Actual message: "assert 'ocor/jena-fuseki:ci-6.2.0' == 'ocor/jena-fuseki:6.2.0'\n  \n  - ocor/jena-fuseki:6.2.0\n  + ocor/jena-fuseki:ci-6.2.0\n  ?                  +++"
+__________ test_compose_rejects_wrong_rendered_selection[image-True] ___________
+reports/tests/test_ci_fuseki_archive.py:348: in test_compose_rejects_wrong_rendered_selection
+    with pytest.raises(AssertionError, match="image" if field == "image" else "context"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'image'
+E     Actual message: "assert 'ocor/jena-fuseki:6.2.0' == 'ocor/jena-fuseki:ci-6.2.0'\n  \n  - ocor/jena-fuseki:ci-6.2.0\n  ?                  ---\n  + ocor/jena-fuseki:6.2.0"
+_________ test_compose_rejects_wrong_rendered_selection[context-False] _________
+reports/tests/test_ci_fuseki_archive.py:348: in test_compose_rejects_wrong_rendered_selection
+    with pytest.raises(AssertionError, match="image" if field == "image" else "context"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'context'
+E     Actual message: "assert PosixPath('<tmp>/pytest-129/test_compose_rejects_wrong_ren2/infra/fuseki') == (PosixPath('~/projects/ocor-detailed-design/.ocor/worktrees/rem-0082-compose-config') / 'infra/fuseki')\n +  where PosixPath('<tmp>/pytest-129/test_compose_rejects_wrong_ren2/infra/fuseki') = Path('<tmp>/pytest-129/test_compose_rejects_wrong_ren2/infra/fuseki')"
+_________ test_compose_rejects_wrong_rendered_selection[context-True] __________
+reports/tests/test_ci_fuseki_archive.py:348: in test_compose_rejects_wrong_rendered_selection
+    with pytest.raises(AssertionError, match="image" if field == "image" else "context"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'context'
+E     Actual message: "assert PosixPath('<tmp>/pytest-129/test_compose_rejects_wrong_ren3/infra/fuseki') == (PosixPath('~/projects/ocor-detailed-design/.ocor/worktrees/rem-0082-compose-config') / 'infra/fuseki')\n +  where PosixPath('<tmp>/pytest-129/test_compose_rejects_wrong_ren3/infra/fuseki') = Path('<tmp>/pytest-129/test_compose_rejects_wrong_ren3/infra/fuseki')"
+____________ test_compose_failure_is_bounded_and_redacted[exit=42] _____________
+reports/tests/test_ci_fuseki_archive.py:373: in test_compose_failure_is_bounded_and_redacted
+    test_compose_uses_the_ci_image_only_when_the_profile_is_selected(tmp_path)
+reports/tests/test_ci_fuseki_archive.py:197: in test_compose_uses_the_ci_image_only_when_the_profile_is_selected
+    fuseki = json.loads(result.stdout)["services"]["fuseki"]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/json/__init__.py:346: in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/json/decoder.py:338: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/json/decoder.py:356: in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+E   json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+____________ test_compose_failure_is_bounded_and_redacted[timeout] _____________
+reports/tests/test_ci_fuseki_archive.py:373: in test_compose_failure_is_bounded_and_redacted
+    test_compose_uses_the_ci_image_only_when_the_profile_is_selected(tmp_path)
+reports/tests/test_ci_fuseki_archive.py:193: in test_compose_uses_the_ci_image_only_when_the_profile_is_selected
+    result = subprocess.run(
+reports/tests/test_ci_fuseki_archive.py:365: in fail_render
+    raise subprocess.TimeoutExpired(command, 15, output=canary, stderr=canary)
+E   subprocess.TimeoutExpired: Command '['docker', 'compose', '-f', 'deploy/bootstrap/compose.yaml', 'config', '--no-interpolate', '--format', 'json']' timed out after 15 seconds
+__________ test_compose_failure_is_bounded_and_redacted[unavailable] ___________
+reports/tests/test_ci_fuseki_archive.py:373: in test_compose_failure_is_bounded_and_redacted
+    test_compose_uses_the_ci_image_only_when_the_profile_is_selected(tmp_path)
+reports/tests/test_ci_fuseki_archive.py:193: in test_compose_uses_the_ci_image_only_when_the_profile_is_selected
+    result = subprocess.run(
+reports/tests/test_ci_fuseki_archive.py:367: in fail_render
+    raise OSError(canary)
+E   OSError: <synthetic-canary-x100>
+_______ test_compose_failure_is_bounded_and_redacted[invalid-rendering] ________
+reports/tests/test_ci_fuseki_archive.py:373: in test_compose_failure_is_bounded_and_redacted
+    test_compose_uses_the_ci_image_only_when_the_profile_is_selected(tmp_path)
+reports/tests/test_ci_fuseki_archive.py:197: in test_compose_uses_the_ci_image_only_when_the_profile_is_selected
+    fuseki = json.loads(result.stdout)["services"]["fuseki"]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/json/__init__.py:346: in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/json/decoder.py:338: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/json/decoder.py:356: in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+E   json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+=========================== short test summary info ============================
+FAILED reports/tests/test_ci_fuseki_archive.py::test_compose_invocation_is_isolated_and_interpolated
+FAILED reports/tests/test_ci_fuseki_archive.py::test_compose_rejects_missing_required_setting[OCOR_LOCAL_TERMINUSDB_PASSWORD]
+FAILED reports/tests/test_ci_fuseki_archive.py::test_compose_rejects_missing_required_setting[OCOR_LOCAL_KEYCLOAK_PASSWORD]
+FAILED reports/tests/test_ci_fuseki_archive.py::test_compose_rejects_missing_required_setting[OCOR_LOCAL_OPENBAO_TOKEN]
+FAILED reports/tests/test_ci_fuseki_archive.py::test_compose_rejects_missing_required_setting[OCOR_LOCAL_POSTGRES_PASSWORD]
+FAILED reports/tests/test_ci_fuseki_archive.py::test_compose_rejects_missing_required_setting[OCOR_LOCAL_SEAWEEDFS_PASSWORD]
+FAILED reports/tests/test_ci_fuseki_archive.py::test_compose_rejects_missing_required_setting[OCOR_LOCAL_TEMPORAL_POSTGRES_PASSWORD]
+FAILED reports/tests/test_ci_fuseki_archive.py::test_compose_rejects_missing_required_setting[OCOR_SPIRE_JOIN_TOKEN]
+FAILED reports/tests/test_ci_fuseki_archive.py::test_compose_rejects_missing_required_setting[OCOR_SPIRE_BOOTSTRAP_DIR]
+FAILED reports/tests/test_ci_fuseki_archive.py::test_compose_rejects_wrong_rendered_selection[image-False]
+FAILED reports/tests/test_ci_fuseki_archive.py::test_compose_rejects_wrong_rendered_selection[image-True]
+FAILED reports/tests/test_ci_fuseki_archive.py::test_compose_rejects_wrong_rendered_selection[context-False]
+FAILED reports/tests/test_ci_fuseki_archive.py::test_compose_rejects_wrong_rendered_selection[context-True]
+FAILED reports/tests/test_ci_fuseki_archive.py::test_compose_failure_is_bounded_and_redacted[exit=42]
+FAILED reports/tests/test_ci_fuseki_archive.py::test_compose_failure_is_bounded_and_redacted[timeout]
+FAILED reports/tests/test_ci_fuseki_archive.py::test_compose_failure_is_bounded_and_redacted[unavailable]
+FAILED reports/tests/test_ci_fuseki_archive.py::test_compose_failure_is_bounded_and_redacted[invalid-rendering]
+17 failed, 27 passed in 1.06s

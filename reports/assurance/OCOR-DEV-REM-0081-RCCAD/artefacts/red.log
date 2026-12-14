@@ -1,0 +1,29 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___________________________ test_empty_then_present ____________________________
+reports/tests/test_rem0081_helm_ops_pod_discovery.py:70: in test_empty_then_present
+    assert initial(run((0, listing()), (0, listing("ops-7")))) == "ops-7"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+reports/tests/test_rem0081_helm_ops_pod_discovery.py:62: in initial
+    module.test_helm_profile_on_kubernetes_backs_up_restores_and_gates_readiness(
+ocor-runtime/tests/tasks/test_ocor_dev_0049.py:3322: in test_helm_profile_on_kubernetes_backs_up_restores_and_gates_readiness
+    ops = wait_for(lambda: pod_name(kind["namespace"], "ops"), 120, 2, "ops pod scheduled")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+reports/tests/test_rem0081_helm_ops_pod_discovery.py:58: in observe
+    raise Found(wait(predicate, timeout, interval, message))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ocor-runtime/tests/tasks/test_ocor_dev_0049.py:1417: in wait_for
+    last = predicate()
+           ^^^^^^^^^^^
+ocor-runtime/tests/tasks/test_ocor_dev_0049.py:3322: in <lambda>
+    ops = wait_for(lambda: pod_name(kind["namespace"], "ops"), 120, 2, "ops pod scheduled")
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ocor-runtime/tests/tasks/test_ocor_dev_0049.py:3189: in pod_name
+    return kubectl("-n", ns, "get", "pod", "-l", f"app.kubernetes.io/component={component}",
+ocor-runtime/tests/tasks/test_ocor_dev_0049.py:3084: in kubectl
+    assert result.returncode == 0, result.stdout + result.stderr
+           ^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: array index out of bounds: index 0, length 0
+=========================== short test summary info ============================
+FAILED reports/tests/test_rem0081_helm_ops_pod_discovery.py::test_empty_then_present
+1 failed in 0.41s

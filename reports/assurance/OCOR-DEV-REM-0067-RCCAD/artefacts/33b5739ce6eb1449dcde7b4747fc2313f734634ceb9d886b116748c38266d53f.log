@@ -1,0 +1,33 @@
+.....................FFFFFF                                              [100%]
+=================================== FAILURES ===================================
+E   assert 1 == 2
+     +  where 1 = CompletedProcess(args=['~/projects/ocor-detailed-design/.ocor/worktrees/rem-0067-fuseki-ci-label/ocor-runtime...c": "NOT_READY",\n    "terminusdb": "NOT_READY",\n    "typedb": "NOT_READY"\n  },\n  "status": "FAIL"\n}\n', stderr='').returncode
+~/projects/ocor-detailed-design/.ocor/worktrees/rem0067-r1-mutation/reports/tests/test_ci_fuseki_archive.py:226: assert 1 == 2
+E   assert 0 == 2
+     +  where 0 = CompletedProcess(args=['~/projects/ocor-detailed-design/.ocor/worktrees/rem-0067-fuseki-ci-label/ocor-runtime...e', 'ocor/jena-fuseki:ci-6.2.0'], returncode=0, stdout='{\n  "service_count": 14,\n  "status": "PASS"\n}\n', stderr='').returncode
+~/projects/ocor-detailed-design/.ocor/worktrees/rem0067-r1-mutation/reports/tests/test_ci_fuseki_archive.py:226: assert 0 == 2
+E   assert 0 == 2
+     +  where 0 = CompletedProcess(args=['~/projects/ocor-detailed-design/.ocor/worktrees/rem-0067-fuseki-ci-label/ocor-runtime...e', 'ocor/jena-fuseki:ci-6.2.0'], returncode=0, stdout='{\n  "service_count": 14,\n  "status": "PASS"\n}\n', stderr='').returncode
+~/projects/ocor-detailed-design/.ocor/worktrees/rem0067-r1-mutation/reports/tests/test_ci_fuseki_archive.py:226: assert 0 == 2
+E   Failed: unexpected ping to http://127.0.0.1:3030/$/ping
+~/projects/ocor-detailed-design/.ocor/worktrees/rem0067-r1-mutation/reports/tests/test_ci_fuseki_archive.py:249: Failed: unexpected ping to http://127.0.0.1:3030/$/ping
+E   AssertionError: assert {'errors': ['....json entry']} == {'errors': ['...ki:ci-6.2.0']}
+
+      Differing items:
+      {'errors': ['fuseki running image differs from the exact services.lock.json entry']} != {'errors': ['fuseki running image differs from the CI image ocor/jena-fuseki:ci-6.2.0']}
+      Use -v to get more diff
+~/projects/ocor-detailed-design/.ocor/worktrees/rem0067-r1-mutation/reports/tests/test_ci_fuseki_archive.py:253: AssertionError: assert {'errors': ['....json entry']} == {'errors': ['...ki:ci-6.2.0']}
+E   AssertionError: assert {'errors': ['....json entry']} == {'errors': ['...ki:ci-6.2.0']}
+
+      Differing items:
+      {'errors': ['fuseki running image differs from the exact services.lock.json entry']} != {'errors': ['fuseki running image differs from the CI image ocor/jena-fuseki:ci-6.2.0']}
+      Use -v to get more diff
+~/projects/ocor-detailed-design/.ocor/worktrees/rem0067-r1-mutation/reports/tests/test_ci_fuseki_archive.py:253: AssertionError: assert {'errors': ['....json entry']} == {'errors': ['...ki:ci-6.2.0']}
+=========================== short test summary info ============================
+FAILED reports/tests/test_ci_fuseki_archive.py::test_ci_label_requires_typed_health_check[options0]
+FAILED reports/tests/test_ci_fuseki_archive.py::test_ci_label_requires_typed_health_check[options1]
+FAILED reports/tests/test_ci_fuseki_archive.py::test_ci_label_requires_typed_health_check[options2]
+FAILED reports/tests/test_ci_fuseki_archive.py::test_ci_check_rejects_other_fuseki_images_before_ping[ocor/jena-fuseki:6.2.0]
+FAILED reports/tests/test_ci_fuseki_archive.py::test_ci_check_rejects_other_fuseki_images_before_ping[ocor/jena-fuseki:preserve-f5a11814]
+FAILED reports/tests/test_ci_fuseki_archive.py::test_ci_check_rejects_other_fuseki_images_before_ping[ocor/jena-fuseki:ci]
+6 failed, 21 passed in 0.68s
