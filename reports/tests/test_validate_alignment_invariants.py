@@ -393,6 +393,7 @@ class BoundaryChecks(unittest.TestCase):
 
         document = {"schema": V.BASELINE_SCHEMA}
         self.assertEqual(V.load_baseline(json.dumps(document)), ({}, {}))
+        bad: dict[str, Any]
         for bad in ({"modes": 1}, {"modes": [["D01", "ADVISORY"]]}, {"accepted_findings": []},
                     {"accepted_findings": {"S01:x": 4}}, {"modes": {"D02": None}}, {"note": False}):
             with self.subTest(bad=bad), self.assertRaises(V.ValidatorError):
@@ -474,6 +475,8 @@ class BoundaryChecks(unittest.TestCase):
                     self.assertEqual(V.manifest_entries(tree, "data"), expected)
 
     def test_typed_fields_and_non_finite_numbers(self) -> None:
+        value: Any
+        entry: dict[str, Any]
         for name, valid in V.EXPECTED_CLAIMS.items():
             for value in (None, [], {}, False, True, 0.0, 0, "0"):
                 if type(value) is type(valid):
@@ -495,7 +498,7 @@ class BoundaryChecks(unittest.TestCase):
 
         separators = ("\r", "\n", "\r\n")
         files = {f"d/a{x}b{y}c": f"value {i}\n" for i, (x, y) in enumerate(product(separators, repeat=2))}
-        repo = self.repository({}, files)
+        repo = self.repository({}, dict(files))
         diff = repo.difference()
         self.assertEqual(diff.changes, tuple(("A", name) for name in sorted(files)))
         self.assertEqual(diff.head.files("d", "c"), sorted(files))
@@ -510,8 +513,10 @@ class BoundaryChecks(unittest.TestCase):
         for oid in ("", "é" * 40, "g" * 40, good + "\n\n", good[:-1]):
             with self.subTest(oid=oid), self.assertRaises(V.ValidatorError):
                 V._oid(oid)
+        invalid_code: Any = 0.0
+        result: Any
         for result in (None, {}, [None], subprocess.CompletedProcess([], False, good, ""),
-                       subprocess.CompletedProcess([], 0.0, good, ""), subprocess.CompletedProcess([], 0, None, ""),
+                       subprocess.CompletedProcess([], invalid_code, good, ""), subprocess.CompletedProcess([], 0, None, ""),
                        subprocess.CompletedProcess([], 0, good, []), subprocess.CompletedProcess([], 1, good, "")):
             with self.subTest(result=result), patch.object(V, "run_git", return_value=result):
                 with self.assertRaises(V.ValidatorError):

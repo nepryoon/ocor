@@ -260,9 +260,14 @@ class DirectoryTree(Tree):
 
 def run_git(repo: Path, *args: str) -> subprocess.CompletedProcess[str]:
     try:
-        return subprocess.run(
+        result = subprocess.run(
             ["git", "-C", str(repo), "--literal-pathspecs", *args],
-            capture_output=True, text=True, encoding="utf-8", check=True, timeout=60,
+            capture_output=True, check=True, timeout=60,
+        )
+        # Git -z fields are literal names. Universal newline translation
+        # would conflate distinct paths before both listing and diffing.
+        return subprocess.CompletedProcess(
+            result.args, result.returncode, result.stdout.decode("utf-8"), result.stderr.decode("utf-8")
         )
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
         raise ValidatorError(f"git {args[0]} failed: {exc}") from exc
@@ -270,6 +275,9 @@ def run_git(repo: Path, *args: str) -> subprocess.CompletedProcess[str]:
 
 def _git(repo: Path, *args: str) -> str:
     result = run_git(repo, *args)
+    if (not isinstance(result, subprocess.CompletedProcess) or type(result.returncode) is not int
+            or not isinstance(result.stdout, str) or not isinstance(result.stderr, str)):
+        raise ValidatorError("invalid Git process response")
     if result.returncode:
         raise ValidatorError(f"git {args[0]} failed ({result.returncode})")
     return result.stdout
