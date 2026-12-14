@@ -20356,3 +20356,67 @@ E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
 Riprendere OCOR-DEV-REM-0074 dopo la revisione preventiva OCOR-DEV-REM-0074-aa8842417890-pre. Leggere l’esito sul commit aa8842417890e2396330bd04341176d58a1b655d in .ocor/worktrees/rem-0074-fable52-adoption su governed/ocor-dev-rem-0074-fable52-adoption, trattare i finding e ricontrollare i pin prima del gate e della campagna. Se è intervenuta la decisione OCOR-DEV-REM-0073-GUARD-SUBTESTS, verificare prima la priorità di REM-0073.
 
 E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-14T16:09:58Z — OCOR-DEV-REM-0073, misura dei sottocasi di pytest
+
+Iterazione 12 di stima 4 (stop a 3E), ciclo 0. Codex (OpenAI,
+designazione gpt-6.3-astra secondo ASTRA-63, CLI 0.177.3).
+Unico fornitore dell'implementazione OpenAI. Revisione preventiva
+e verifica indipendente richiedono altri fornitori.
+
+- Base `a40f406634b8aae79c1327f9809aa871417bb387`, PR #1003, tredici check verdi su
+  `2495d683bcddbf3ee4b75501d741a5f2c49c320b`. Run 49318745087, 49318745117, 49318745134, 49318745144, 49318745220, 49318745466.
+  Merge c93b2c2c dei soli tre file di stato nel candidato.
+  WIP `a9d78b32d96faf3b83ef54798f7f790a6522e6cb` su
+  `governed/ocor-dev-rem-0073-measured-weights` in `.ocor/worktrees/rem-0073-measured-weights`.
+  Sincronizzazione `governed/state-sync-rem0073-guards-20261214` in
+  `.ocor/worktrees/state-sync-rem0073-guards-20261214`.
+- OCOR-DEV-REM-0073-GUARD-SUBTESTS (2026-12-14), opzione 1,
+  decisa per conto del PO, modello claude-fable-5-2, effort max.
+  Testo a b5cb612e verificato per SHA-256. Disposition e intestazione
+  a `19ad7c04e060b2c382751e78faa585be4429f7d1`. Rimossa la dipendenza dalla scelta.
+- SHA normativi 8/8, preflight isolato PASS e harness 14/14.
+  I due inventari all'allineamento hanno restituito 75 e 87 teste,
+  29 corrispondenze. Il conftest compare solo fra i pin attivi di 0075.
+  Contratto 6378cb9e, RED 23f0e5ef con sei fallimenti,
+  SHA-256 `49f264e72efe5d5039a59d4660e63d83e058a2e86627a9b5bf33e003d3bf6b4c`, GREEN ae9dd3d4.
+  I sei casi passano. Suite collegata con 767 casi e 618 sottocasi.
+  Passo integrale di validation-closure con 1027 identità, 618 sottocasi
+  e 1645 dichiarati nel JUnit. Zero skip. Il lettore verifica prova,
+  digest, ordine e conteggi. Per le parti resta l'uguaglianza stretta.
+- Riqualifiche G2 a `275408916adf0a3b701439069007ede1f2a78c89`, solo regressione.
+  Bootstrap di sviluppo dei predecessori nel daemon privato, budget
+  pull 100, timeout interno 600 s, task 2700 s, polling 30 s.
+  Undici servizi READY. 14 casi per 0075 e 22 per REM-0038 con
+  unione esatta, zero skip e zero residui. Etichette host invariate.
+  Le due coppie rifiutano i raw mancanti o alterati. Quattro ingressi
+  mutati respinti su 592 misurati. Manifest G2 reversibile.
+  Confermate le altre sei triple con 943 vincoli. Deriva zero sui
+  1697 ingressi delle 75 teste. Sette nuove ammissioni puntuali.
+- PRE-CAMPAIGN-GATE eseguito sul WIP, massimo 2700 s, polling 30 s.
+  72 PASS, 0 FAIL, 7 NOT_EXECUTED.
+  Comandi, motivi e digest in `~/.ocor-codex/rem-0073/guard-6a30cd4d/gate/gates.json`,
+  SHA-256 `3ed8e784ef79639c6dfa9e110009796ccf7d2ecd02f462ab198f8227ecc68cb3`. Il validatore del piano
+  diretto dopo assestamento riporta 37 PASS e due NOT_EXECUTED.
+  Gli spazi finali alle righe 18 e 48 del diagnostico e546faf3
+  precedono il passo 12 e restano legati alla sua impronta.
+  Autocontrollo integrale ancora da completare. Revisione preventiva,
+  campagna, verifica e CI di REM-0073 NOT_EXECUTED.
+- NCP-THROUGHPUT-RULES punto 2. Richiesta normativa
+  OCOR-DEV-REM-0073-ITERATION-LIMIT a `dd417b2775637402c755b181bc5c8cd87645047b`.
+  Rilettura del preambolo a 2026-12-14T16:09:57Z, decisione assente.
+  Sospesa la sola REM-0073 prima dell'iterazione 13.
+  REM-0074 ha ricevuto BLOCKING_FINDINGS sulla revisione aa884241.
+  Le campagne G6 restano subordinate a PERCORSO-G6.
+- DR-STATUS-CLOSURE-SYNC, comando
+  `python ~/.ocor-codex/rem-0073/resume-440e9e5b/dr.py`.
+  221 voci, 144 intestazioni e 29 storiche.
+  Zero assenze, zero nuove differenze e nessun task integrato bloccato
+  da voci non aperte. Le 53 anomalie preesistenti restano da correggere
+  sui rispettivi branch alla prima occasione autorizzata.
+  Percorso locale di solo stato con tetto 2700 s e polling 30 s.
+  CI di solo stato con tetto 5400 s e polling 60 s.
+
+Riprendere OCOR-DEV-REM-0074 sul commit aa8842417890e2396330bd04341176d58a1b655d in .ocor/worktrees/rem-0074-fable52-adoption su governed/ocor-dev-rem-0074-fable52-adoption. Leggere e trattare i finding di OCOR-DEV-REM-0074-aa8842417890-pre (BLOCKING_FINDINGS), ricontrollare i pin prima dei gate. Verificare prima se una decisione su OCOR-DEV-REM-0073-ITERATION-LIMIT rende nuovamente eseguibile REM-0073.
+
+E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
