@@ -106,7 +106,123 @@ La decisione precede la prima campagna di G6. L'unità di A1 e le modifiche di B
 
 ## Evidenze
 
-La revisione della letteratura prevista per le decisioni normative non è ancora allegata: le raccomandazioni sono giudizio ingegneristico. Sarà aggiunta su questo branch prima della decisione. Per B1 è già verificata nel Project una fonte L2: Panickssery, Bowman, Feng, «LLM Evaluators Recognize and Favor Their Own Generations», NeurIPS 2024, sulla preferenza di un valutatore per le proprie generazioni.
+Revisione completa della letteratura, 2026-12-14, autore Claude. Le fonti alimentano la decisione; non la sostituiscono e non cambiano la baseline. Livelli: L1 revisione sistematica o almeno due studi indipendenti concordi; L2 studio controllato o benchmark replicabile; L3 singolo studio empirico; L4 risultato formale; L5 proposta senza valutazione. Soglia per una scelta «da integrare»: una L1 o L2, oppure una L4 su una proprietà di correttezza, oppure due L3 indipendenti.
+
+### Protocollo
+
+- Domande:
+  - A. Le soglie di prestazione e di tempo vanno ricavate da misure sull'ambiente di qualifica e fissate in un piano completo prima dei dati di accettazione?
+  - B. Il verdetto di un modello basta come evidenza di un'ispezione o di una dimostrazione? Quanto aggiunge un valutatore di un terzo fornitore?
+  - C. Come si rende verificabile la firma di un'evidenza prodotta da un'automazione: dove sta la chiave, chi firma, chi verifica?
+  - D è una questione di registrazione: nessuna ricerca.
+- Basi: motore di ricerca web per individuare i lavori. Metadati da Crossref, OpenAlex o pagina dell'editore (proceedings.neurips.cc, proceedings.mlr.press, aclanthology.org, usenix.org, ndss-symposium.org). arXiv e copie degli autori solo per trovare la versione di record o leggere l'abstract.
+- Ricerche: 32, su questi temi:
+  - variabilità delle misure e stato stazionario dei benchmark; configurazioni di misura in CI;
+  - preregistrazione, registered report e piani di analisi; test statistici dei canali temporali;
+  - LLM come giudici: preferenza per sé, bias di posizione e di superficie, errori correlati fra modelli; LLM per annotazione e revisione del codice; liste di controllo nella revisione;
+  - firma del software, firma basata sull'identità; sicurezza dei workflow di CI; fiducia nelle forge Git; tassonomie degli attacchi alla supply chain.
+- Inclusione: sedi con revisione paritaria pubblicate dal 2021-12-14; studi empirici, risultati formali o sistematizzazioni sui temi delle domande.
+- Esclusione: preprint senza versione di record trovata, tesi, documentazione di prodotto, blog, white paper, lavori fuori tema, lavori di cui non si è potuto leggere almeno l'abstract.
+- Snowballing: un giro in avanti su OpenAlex da una fonte per domanda:
+  - A, da LA-03: 25 articoli citanti, 1 incluso (LA-05);
+  - B, da LB-05: 206 citanti, filtrati per titolo (bias, self-preference, reliability, agreement) a 7, 2 inclusi (LB-07, LB-08);
+  - C, da LC-01: 32 citanti, 2 nuovi inclusi (LC-05, LC-06); LC-02, LC-03 e LC-10 compaiono fra i citanti ma erano già stati trovati con la ricerca.
+
+### Conteggi
+
+- Circa 320 risultati per titolo nelle ricerche (dieci per ricerca, con duplicati), più 64 dallo snowballing.
+- Esclusi sul titolo: documentazione di prodotto, blog e pagine di fornitori; nello snowballing 12 preprint (B 4, C 8) e i lavori fuori tema.
+- 32 candidati valutati sull'abstract: 29 inclusi (A 9, B 10, C 10), di cui 6 già nel registro delle evidenze del Project, e 3 esclusi:
+  - «Hunter», ICPE 2023: tema diverso (rilevazione di regressioni fra versioni, non taratura di una soglia di accettazione);
+  - Merrill et al., «Speranza», CCS 2023: tema diverso (riservatezza dell'identità del firmatario);
+  - uno studio di CCS 2026 sulla firma dei commit Git (doi:10.1145/3830454.3846532): metadati non letti, per il limite del servizio di lettura su Crossref e OpenAlex.
+- Non esaminati oltre il titolo, quindi non contati:
+  - la rassegna sugli attacchi alla supply chain del Journal of Information Security and Applications 2025 (doi:10.1016/j.jisa.2025.104324);
+  - «Experimental Evaluation Methodology for the Era of No Steady Performance», PACMPL 2026 (doi:10.1145/3839448);
+  - la rassegna di Badampudi et al. sulla code review, TOSEM 2023.
+
+### Fonti del quesito A
+
+| Id | Citazione | Versione di record | Livello | Che cosa sostiene | Applicabilità a OCOR |
+|---|---|---|---|---|---|
+| LA-01 | Brodeur, Cook, Hartley, Heyes, Journal of Political Economy Microeconomics 2(3), 2024, pp. 527–561 | doi:10.1086/730455 | L3 | Su 15.992 statistiche di test di esperimenti randomizzati: la sola preregistrazione non riduce p-hacking e bias di pubblicazione; un piano di analisi completo sì | Media, altro dominio: il manifest di A1 deve essere un piano completo (grandezze, metodo, regola di decisione), non un elenco di intenti |
+| LA-02 | Ernst, Baldassarre, Empirical Software Engineering 28(2):55, 2023 | doi:10.1007/s10664-022-10277-5 | L5 | Registered report nell'ingegneria del software: protocollo approvato prima dei risultati; adozione dal 2020 in tre conferenze e due riviste | Bassa–media: descrittivo, senza misura di efficacia |
+| LA-03 | Traini, Cortellessa, Di Pompeo, Tucci, Empirical Software Engineering 28(1):13, 2023 | doi:10.1007/s10664-022-10247-x | L3 | Una parte considerevole dei microbenchmark Java non raggiunge lo stato stazionario; il warm-up scelto dagli sviluppatori è spesso sbagliato, a volte di molto; la riconfigurazione dinamica migliora ma resta subottimale | Media: warm/cold e ripetizioni si ricavano dalle misure e si scrivono nel manifest. Java, microbenchmark |
+| LA-04 | Henning, Vogel, Perez-Wohlfeil, Ertl, Rabiser, FSE 2025 Companion (industry track) | doi:10.1145/3696630.3728563 | L3 | 2.366 esecuzioni in oltre tre mesi su AWS: coefficiente di variazione sotto il 3,7%, cicli giornalieri e settimanali sotto il 2,5%; per differenze del 5% o più l'ora dell'esecuzione conta poco | Media: una caratterizzazione unica regge se ambiente e configurazione restano gli stessi e la soglia ha margine sul rumore misurato. Cloud, stream processing |
+| LA-05 | Stanojević, Jovanović, Vujošević Janičić, ACM TOSEM, 2026 | doi:10.1145/3838807 (metadati da OpenAlex) | L3 | Due configurazioni di hardware, sistema e runtime per misure di tempo in CI, provate su cinque ambienti: deviazione mediana relativa media sotto 0,55% (single-thread) e sotto 2% (multi-thread) | Alta per il manifest: la configurazione di misura fa parte della soglia |
+| LA-06 | Dunsche et al., USENIX Security 2024, pp. 6687–6704 | usenix.org; artefatto con badge Available, Functional, Reproduced | L2 | Regola di decisione con errore di tipo I limitato qualunque sia il rumore; si sceglie fra falsi positivi e dimensione minima della fuga da rilevare | Media (TLS, non un gateway): sostiene la forma della soglia sul tempo come canale in 0064 e 0062 |
+| LA-07 | Geimer et al., CCS 2023, pp. 1690–1704 | doi:10.1145/3576915.3623112 | L3 | Gli strumenti statistici dinamici danno garanzie solo sui campioni misurati e possono mancare una fuga che non vi compare | Bassa (librerie crittografiche): il criterio sul tempo dichiara il proprio limite nel record |
+| LA-08 | Berndt, Baltes, Bach, ICSE-SEIP 2024 | doi:10.1145/3639477.3639741 | L3 | Limiti di tempo ricavati da media e varianza misurate: −80% di fallimenti per timeout; i tempi variano fra macchine e nel tempo | Alta per il principio: soglie dalla distribuzione misurata sull'ambiente di qualifica |
+| LA-09 | Silva, Gruber, Gokhale et al., IEEE TSE 2024 | doi:10.1109/TSE.2024.3462251 | L3 | Il 46,5% dei test instabili dipende dalle risorse disponibili (52 progetti, 27 configurazioni) | Media: l'ambiente di qualifica fa parte del manifest |
+
+### Fonti del quesito B
+
+| Id | Citazione | Versione di record | Livello | Che cosa sostiene | Applicabilità a OCOR |
+|---|---|---|---|---|---|
+| LB-01 | Panickssery, Bowman, Feng, NeurIPS 37, 2024 | proceedings.neurips.cc | L2 | I modelli riconoscono le proprie generazioni e le preferiscono; il legame fra riconoscimento e preferenza è sperimentalmente causale | Già regola del loop: verifier di fornitore diverso dall'autore. Testi, non codice |
+| LB-02 | Zheng et al. (13 autori), NeurIPS 36, 2023, Datasets and Benchmarks | proceedings.neurips.cc | L2 | Giudici forti concordano con le persone in oltre l'80% dei casi; bias di posizione, verbosità e autovalorizzazione | Con LB-01, L1 sul fenomeno generale |
+| LB-03 | Wang P. et al., ACL 2024 (Long Papers), pp. 9440–9450 | doi:10.18653/v1/2024.acl-long.511 | L2 | Cambiando l'ordine delle risposte cambia la valutazione del giudice; una calibrazione riduce il bias | Media: un confronto fatto da un modello va controllato per l'ordine. Testi |
+| LB-04 | Kim, Garg, Peng, Garg, ICML 2025, PMLR 267, pp. 30038–30066 | proceedings.mlr.press | L2 | Quando due modelli sbagliano, danno la stessa risposta sbagliata in circa il 60% dei casi; gli errori sono più correlati a parità di fornitore o architettura, e molto correlati anche fra fornitori diversi per i modelli più accurati | Alta per B2: un terzo fornitore aggiunge un'indipendenza limitata |
+| LB-05 | Wang R., Guo, Gao, Fan, Chong, Xia, ISSTA 2025, PACMSE 2(ISSTA), pp. 1955–1977 | doi:10.1145/3728963 | L2 | Giudici LLM su compiti di ingegneria del software: correlazione con le persone circa 0,81 nella traduzione e 0,69 nella generazione di codice; sostituibili solo per alcuni compiti | Media: il giudizio di un modello vale su compiti definiti, non come prova generale |
+| LB-06 | Ahmed, Devanbu, Treude, Pradel, MSR 2025, pp. 526–538 | doi:10.1109/MSR66628.2025.00086 | L3 | In alcuni dei dieci compiti l'accordo fra LLM e persone si avvicina o arriva a quello fra persone; un basso accordo fra modelli segnala compiti non adatti | Alta: un disaccordo fra implementatore e verifier su un caso è un segnale, non una media da fare |
+| LB-07 | Moon et al., Findings of EACL 2026, pp. 1364–1389 | doi:10.18653/v1/2026.findings-eacl.70 | L2 | Tutti i giudici esaminati alterano il giudizio di correttezza di codice equivalente per nomi, commenti o formattazione, in cinque linguaggi; generare test prima di giudicare non elimina il bias | Alta: l'esito di un'ispezione si ancora a riferimenti verificabili e, dove possibile, a un'esecuzione |
+| LB-08 | Amorim, Fortunato, Vale, Figueiredo, PROMISE 2026, pp. 31–40 | doi:10.1145/3803846.3807463 | L3 | Su 146 refactoring Java i modelli concordano con i revisori umani nel 91,8% e nell'82,9% dei casi, ma ragionano in superficie (stile, nomi) e mancano il contesto (stato condiviso, incapsulamento) | Alta: un accordo alto non prova un'ispezione corretta. Abstract letto dalla copia degli autori |
+| LB-09 | Wurzel Gonçalves, Fregnan, Baum, Schneider, Bacchelli, Empirical Software Engineering 27(4):99, 2022 | doi:10.1007/s10664-022-10123-8 | L2 | Esperimento controllato, nato come registered report: la lista di controllo sostiene efficacia ed efficienza nel compito complesso; nessun legame forte fra guida e prestazione complessiva | Bassa–media (revisori umani poco esperti): sostiene debolmente la lista di controllo di B1 |
+| LB-10 | Cihan et al., ICSE-SEIP 2025 | doi:10.1109/ICSE-SEIP66354.2025.00043 | L3 | Revisione automatica con LLM in azienda: 73,8% dei commenti risolti; tempo medio di chiusura delle pull request da 5 h 52 min a 8 h 20 min; revisioni errate o irrilevanti | Media: un passo di revisione in più costa tempo e porta falsi positivi (B2) |
+
+### Fonti del quesito C
+
+| Id | Citazione | Versione di record | Livello | Che cosa sostiene | Applicabilità a OCOR |
+|---|---|---|---|---|---|
+| LC-01 | Schorlemmer et al., IEEE S&P 2024 | doi:10.1109/SP54263.2024.00215 | L3 | In quattro registri l'obbligo fa crescere la quantità di firme, gli strumenti dedicati la qualità; la politica del registro conta più degli eventi esterni | Alta: una firma serve solo se lo strumento la produce e il validatore la impone (contro C3) |
+| LC-02 | Kalu, Singla, Okafor, Torres-Arias, Davis, USENIX Security 2025, pp. 81–100 | usenix.org | L3 | 18 interviste in 13 organizzazioni: ostacoli tecnici, organizzativi e umani alla firma; esperti in disaccordo sulla sua importanza | Media: contesto |
+| LC-03 | Kalu, Okorafor, Singla, Chen, Torres-Arias, Davis, USENIX Security 2026, pp. 5433–5452 | usenix.org | L3 | 17 interviste su Sigstore: componenti a maturità diversa, flessibilità d'integrazione come difficoltà comune. Le premesse dello studio richiamano problemi d'uso e rischi della gestione di chiavi e identità negli strumenti a chiave gestita dall'utente (OpenPGP) | Media, contro C2. Stesso gruppo di LC-02: non indipendente |
+| LC-04 | Newman, Meyers, Torres-Arias, CCS 2022, pp. 2353–2367 | doi:10.1145/3548606.3560596 | L3 | La gestione delle chiavi è onerosa e rischiosa e frena la firma; la firma legata a identità OIDC usa chiavi effimere e log di trasparenza; oltre 2,2 milioni di firme | Media: conferma il problema; la soluzione richiede servizi in rete, esclusi dall'air-gap di OCOR-DEV-0066 |
+| LC-05 | Okafor, Davis, Torres-Arias, ASE 2026, pp. 29–41 | doi:10.1145/3832783.3834333 | L4 (L3 per i costi) | Una firma basata sull'identità dice chi ha firmato, non in quali condizioni: con credenziali o fornitore d'identità compromessi passa la verifica. Politiche di verifica su identità, ambiente attestato e chiave, con analisi formale di correttezza; costo sotto 400 ms | Alta: il contenuto firmato lega identità del runner, commit, campagna e ambiente, e il validatore applica una politica. Abstract letto da arXiv 2406.15596 |
+| LC-06 | Yelgundhalli, Zielinski, Curtmola, Cappos, NDSS 2025 | doi:10.14722/ndss.2025.241008 | L3 | La forge Git è una terza parte fidata non verificabile; gittuf distribuisce politiche e verifica a ogni sviluppatore, con meno del 4% di spazio e meno di 0,59 s per push | Media: la verifica non deve dipendere da GitHub |
+| LC-07 | Koishybayev et al., USENIX Security 2022, pp. 2747–2763 | usenix.org | L3 | Su 447.238 workflow di CI: 99,8% con permessi eccessivi, 23,7% attivabili da una pull request con codice del repository, 97% con Action di autori non verificati | Alta: il runner esegue codice non fidato, quindi la chiave non deve stare sul runner; il runner può chiedere firme, quindi la firma attesta l'origine, non la correttezza |
+| LC-08 | Ladisa, Plate, Martinez, Barais, IEEE S&P 2023, pp. 1509–1526 | doi:10.1109/SP46215.2023.10179304 | L3 | 107 vettori d'attacco, 94 incidenti, 33 contromisure, validati con 17 esperti e 134 sviluppatori | Generale: inquadra il rischio, non sceglie fra le opzioni |
+| LC-09 | Okafor, Schorlemmer, Torres-Arias, Davis, SCORED 2022, pp. 15–24 | doi:10.1145/3560835.3564556 | L5 | Proprietà di progetto della supply chain: trasparenza, validità, separazione | Bassa: la separazione sostiene una chiave delle automazioni distinta dalla persona del PO |
+| LC-10 | Abu Ishgair, Gomez, Melara, Cardenas, Torres-Arias, EuroS&P 2026 | doi:10.1109/EuroSP68448.2026.00059 | L5 | Sistematizzazione di 76 lavori: obiettivi di sicurezza e schemi di difesa della supply chain | Generale. Abstract letto da arXiv 2405.14993 |
+
+### Sintesi
+
+A.
+- Principio «soglie ricavate da misure sull'ambiente di qualifica, con la configurazione di misura dichiarata»: una L2 (LA-06) e cinque L3 indipendenti (LA-03, LA-04, LA-05, LA-08, LA-09). Sopra la soglia.
+- Principio «piano completo prima dei dati di accettazione»: una L3 di altro dominio (LA-01) e una L5 (LA-02), sotto la soglia come letteratura. È però già norma: `DEC-170` e ASM-010.
+- Vuoto: nessuno studio confronta una caratterizzazione unica (A1) con una per campagna (A2). La scelta è giudizio ingegneristico. LA-04 e LA-05 indicano che una caratterizzazione regge finché ambiente e configurazione restano gli stessi; LA-08 e LA-09 che non regge se cambiano.
+- Tempo come canale (0064, come 0062): LA-06 e LA-07 indicano una soglia espressa come errore di tipo I e dimensione minima della differenza, con il limite dichiarato.
+- La raccomandazione A1 non cambia.
+
+B.
+- Principio «verifier di fornitore diverso dall'autore»: L1 complessiva (LB-01, LB-02). È già regola del loop.
+- Principio «il verdetto di un modello non basta come evidenza di un'ispezione»: due L2 (LB-07, LB-03) e due L3 indipendenti (LB-06, LB-08); LB-05 delimita i compiti in cui il giudizio di un modello regge. Sopra la soglia.
+- Principio «un terzo fornitore aggiunge un'indipendenza limitata»: una L2 (LB-04), con LB-10 sul costo di un passo di revisione in più. Sopra la soglia.
+- La raccomandazione B1 non cambia; B2 perde forza.
+
+C.
+- Principio «firma verificata contro una chiave fissata, chiave fuori dal runner, contenuto firmato che lega identità e ambiente»: una L4 su una proprietà di correttezza (LC-05) e tre L3 indipendenti (LC-01, LC-06, LC-07). Sopra la soglia.
+- Contro C2: LC-03 e LC-04 (chiavi gestite da persone come ostacolo e rischio), LC-09 (separazione). Contro C3: LC-01 e LC-05.
+- Vuoto: nessuno studio ammesso valuta un servizio di firma con chiave non esportabile (Transit o HSM) usato da una pipeline di CI. È giudizio ingegneristico, messo alla prova dall'esperimento della precisazione 6.
+- La raccomandazione C1 non cambia.
+
+### Precisazioni suggerite dalle evidenze
+
+Sono di Claude, non sono nelle opzioni e restano da confermare. Il PO può adottarle con la decisione o lasciarle ai contratti delle unità.
+
+1. A1: il manifest preregistrato fissa anche la configurazione di misura (hardware, impostazioni di sistema e di runtime, warm-up, ripetizioni) e una regola di decisione per ogni grandezza (LA-01, LA-03, LA-05). Un cambio di ambiente o di configurazione richiede una nuova caratterizzazione prima di qualificare (LA-08, LA-09).
+2. A1, criterio sul tempo come canale: errore di tipo I massimo e dimensione minima della differenza da rilevare, con il limite dichiarato nel record (LA-06, LA-07).
+3. A1, esperimento: nelle campagne di G6 nessuna richiesta di soglia aperta da una campagna; una grandezza per campagna rimisurata, con scarto entro la tolleranza fissata.
+4. B1: il verifier ripete i controlli dell'ispezione sui riferimenti citati e registra le proprie osservazioni, non solo l'accordo con l'esito (LB-07, LB-08). Un disaccordo fra l'esito dell'implementatore e quello del verifier su un caso non produce `GO` e va al PO (LB-06).
+5. C1: il contenuto firmato comprende identità del runner, SHA del commit, identificativo della campagna e digest dell'ambiente; il validatore controlla questi campi con una politica, oltre alla firma (LC-05). La chiave non esce da OpenBao e il runner non ne riceve copia (LC-07).
+6. C1, esperimento: il validatore respinge, anche senza rete, un record alterato dopo la firma e un record firmato fuori dall'identità del runner.
+
+### Scostamenti dal protocollo
+
+- Il protocollo è stato scritto dopo le prime otto ricerche, non prima.
+- I metadati sono stati verificati fonte per fonte durante la selezione (Crossref, OpenAlex o editore), non in un passaggio separato.
+- Per LB-08, LC-05 e LC-10 l'abstract è stato letto da una copia degli autori o da arXiv, perché la pagina dell'editore non lo riporta o non era leggibile.
+- Tre lavori pertinenti non sono stati esaminati oltre il titolo; sono elencati nei conteggi.
 
 ## Limiti dell'analisi
 
