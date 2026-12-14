@@ -20006,3 +20006,87 @@ REM-0073. REM-0074 resta al checkpoint A1. Nessuna campagna G6 avviata.
 Riprendere OCOR-DEV-REM-0073 ciclo 0, iterazione 8 da 8f1407182c5f545eecd82bbafd10b9ce66c53ec5 in .ocor/worktrees/rem-0073-measured-weights su governed/ocor-dev-rem-0073-measured-weights. Rimisurare i due inventari all’allineamento, preservare le sette regressioni se ingressi e predecessori coincidono. Eseguire da zero i 390 casi di 0049 con bootstrap CI, supervisore, limite 2700 s, trace e unione JUnit esatta. Depositare la tripla G4 con supersession di OCOR-DEV-0049-requalified-rem0081-cb34750a3c45. Verificare controprove, deriva zero, gate e autocontrolli prima della revisione preventiva.
 
 E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO. Nessuna modifica a inputs/.
+
+## 2026-12-14 — OCOR-DEV-REM-0073, iterazione 8 di stima 4 (stop a 3E), ciclo 0
+
+Codex (OpenAI, designazione gpt-6.3-astra), unico fornitore implementatore.
+Base #996 `93f30b467ad99d61351ab4b3c9d958a23eefadc0`, 13/13 check sul suo
+HEAD. Worktree `.ocor/worktrees/rem-0073-measured-weights` su
+`governed/ocor-dev-rem-0073-measured-weights`. Allineamento `f2eb177c`
+da `8f140718` con i soli tre file di stato. Le 75 teste accettate e gli 87
+task estesi confermano 28 intersezioni e otto regressioni. I predecessori
+delle sette regressioni depositate e i 1.397 ingressi coincidono. Checksum
+8/8. Il primo ambiente incompleto ha lasciato quattro controlli non eseguiti
+e una deriva sul referto rigenerato. Con ambiente isolato e report
+ripristinato, harness 14/14 e deriva zero su main.
+
+- Bootstrap CI in shell pulita, 11 READY. Osservazione Docker Hub durante
+  il bootstrap prima di pytest alle 10:39:08 UTC, 89 residui, attesa nulla,
+  nessuna corsia. Limite 2.700 s, polling del supervisore ogni 5 s.
+  0049 ha eseguito 390 casi da zero, ordine e unione esatti, zero skip,
+  errori e fallimenti in 2.676,889 s inclusi 797,799 s per Helm. Rimozione
+  kind provata e zero residui. Due eventi attesi e uno UNCLASSIFIED con
+  HTTP 503 su ocor-ops. Nessun relay unhealthy.
+- Deposito G4 `d4153d45`, 137 ingressi verificati, coppia originale
+  accettata, raw assente o alterato e ingresso mutato rifiutati. Inversione
+  dei soli 375 byte aggiunti al manifest. Deriva zero sui 1.697 ingressi.
+  PASS del validatore di backlog e di E1 ed E3 per i manifest. Resta FAIL
+  la diagnostica aggiuntiva evidence_manifest.py sul task 0049 per
+  cardinalità comandi/esiti, output identico sulla base e sul WIP.
+- PRE-CAMPAIGN-GATE sul WIP `303801df7c28e6dfd6e685c9739bd10c12f2aaa6`.
+  Dai workflow, 72 PASS, 0 FAIL, 7 NOT_EXECUTED per stack e campagna completa,
+  aggregazione e servizi CI, percorso non applicabile e acquisizione tool.
+  Dettaglio in remediation_status, local_gate_results. I guard hanno
+  eseguito 938 casi e 558 sottocasi senza skip. Tre test di budget verdi.
+- Autocontrollo parziale FAIL. Il generatore accetta JUnit in ISO-8859-1
+  e UTF-16, e una codifica ignota produce LookupError senza risposta JSON.
+  Riproduzione CLI confermata nella richiesta operativa
+  OCOR-DEV-REM-0073-GENERATOR-DECODING a `1f3c3302`. La decisione
+  OCOR-DEV-REM-0073-INPUT-DRIFT del 14 dicembre esclude ulteriori modifiche
+  a codice e test. Coinvolti i nuovi pin di 0075 e REM-0038. Ricontrollo
+  del preambolo alle 11:30:01 UTC senza disposition per la nuova richiesta.
+  Solo REM-0073 sospesa. Nessuna PR del candidato, revisione preventiva,
+  campagna completa, verifica indipendente e CI del candidato NOT_EXECUTED.
+- DR-STATUS-CLOSURE-SYNC, `python ~/.ocor-codex/rem-0073/resume-440e9e5b/dr.py`.
+  218 blocker, 141 intestazioni verificate e 29 storiche. Nessun file
+  assente o task integrato ancora bloccato. Le 53 differenze pregresse
+  sono identiche a quelle di #996. Nessuna nuova differenza.
+
+Se è decisa OCOR-DEV-REM-0073-GENERATOR-DECODING, riprendere prima REM-0073 da 303801df7c28e6dfd6e685c9739bd10c12f2aaa6 secondo la disposition. Altrimenti riprendere OCOR-DEV-REM-0074 ciclo 0, iterazione 3 da 2b74d8524848f418e07ba0d2dcb9cbcaf4b02e6d in .ocor/worktrees/rem-0074-fable52-adoption su governed/ocor-dev-rem-0074-fable52-adoption. Applicare B1 di OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION in commit distinti. Prima del codice fissare gli esiti e le chiavi dei controlli sulla base reale e riprodurre in RED le letture non valide, inclusi D02 e D03. Rimisurare i pin sul diff finale e riqualificare OCOR-DEV-0075 con ingressi misurati prima della revisione preventiva.
+
+E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO. Nessuna modifica a inputs/.
+
+## 2026-12-14T12:05:18Z — REM-0074, ciclo 0, iterazione 3, B1
+
+- Base cda6c877124cd41061d2e9b4a4a2dbf05592fcbb dopo PR #997, tredici check richiesti verdi su 281b157ef5129840ed863288c397b2fb5b164cce.
+  Branch governed/ocor-dev-rem-0074-fable52-adoption in .ocor/worktrees/rem-0074-fable52-adoption, WIP pubblicato 65640a76071307455fa1650537c8b4da6c32ad3b. Codex (OpenAI, designazione
+  gpt-6.3-astra secondo ASTRA-63) sul pacchetto di Claude Fable 5.2
+  (Anthropic). Implementatori esclusi da revisione e verifica.
+- Checksum 8/8, verifica 14/14, deriva zero su 1.697 ingressi alla base.
+  Preflight iniziale nello state sync privo di Python locale, poi PASS
+  con gli ambienti isolati Python 3.12.11. Bootstrap CI da shell pulita
+  con timeout 600 s PASS, 11 servizi READY. Teardown PASS senza residui.
+- Contratto bf86005b prima del RED 0828cfb4. 63 fallimenti inclusi
+  sottocasi. Due letture in cache corrette prima del GREEN 3baf4f59.
+  Controprove 800f130d, tre campi vuoti non respinti. GREEN 3aac74c347ee01868c39c543c29410363f4bb6b9,
+  32 test e 159 sottocasi senza skip. I 16 test originali conservano
+  lo stesso AST. Identità dei report Git e directory sui dati reali,
+  comprese le quattro chiavi consultive D07. Impronte e autocontrollo
+  in reports/assurance/OCOR-DEV-REM-0074-RCCAD/README.md sul branch. Ruff, mypy e lingua PASS, piano
+  37 PASS e due NOT_EXECUTED. Deriva WIP FAIL sul solo pin di 0075
+  previsto da A1. Riqualifica, gate completo, revisione preventiva,
+  campagna, verifica e CI del candidato NOT_EXECUTED.
+- G6-CAMPAIGN-EVIDENCE-D1-REGISTRATION (2026-12-14), opzione 1,
+  decisa per conto del PO, modello claude-fable-5-2, effort max.
+  Testo originale verificato a 9af75f5c9cf8393e273f700a4a20cfa46729dc63,
+  disposition c714a343c1a40a9d95e60a9c0d53bd6769e8099e. Unità governata dedicata prima delle campagne G6. Provare le risoluzioni esplicite, conservare il calcolo IN_REMEDIATION, ammettere i soli percorsi necessari, integrare il file della PR #992 con la disposition e riqualificare i pin misurati. CI completa, revisione preventiva e verifica indipendente. Allineare elenchi e due registrazioni nel successivo state sync. Classificatore invariato.
+- DR-STATUS-CLOSURE-SYNC con python ~/.ocor-codex/rem-0073/resume-440e9e5b/dr.py.
+  218 blocker, 141 intestazioni verificate, 29 storiche. Una nuova
+  differenza D1 corretta. Nessuna assenza o voce decisa che blocchi un
+  task integrato. Le 53 anomalie pregresse di #997 restano sui rispettivi
+  branch fuori perimetro, da correggere alla prima occasione autorizzata.
+  Riletto il preambolo a 2026-12-14T12:05:18Z, nessuna disposition di OCOR-DEV-REM-0073-GENERATOR-DECODING.
+
+Se è decisa OCOR-DEV-REM-0073-GENERATOR-DECODING, riprendere prima REM-0073 da 303801df7c28e6dfd6e685c9739bd10c12f2aaa6 secondo la disposition. Altrimenti riprendere OCOR-DEV-REM-0074 ciclo 0, iterazione 4 da 65640a76071307455fa1650537c8b4da6c32ad3b in .ocor/worktrees/rem-0074-fable52-adoption su governed/ocor-dev-rem-0074-fable52-adoption. Riallineare a origin/main senza riscrivere la storia, rimisurare i pin e riqualificare OCOR-DEV-0075 per sola regressione con ingressi misurati, supersession, deposito B2 e ammissioni puntuali. Verificare deriva e autocontrollo completo, poi PRE-CAMPAIGN-GATE e revisione preventiva prima della campagna.
+
+E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
