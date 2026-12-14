@@ -320,6 +320,7 @@ def test_compose_invocation_is_isolated_and_interpolated(tmp_path, monkeypatch, 
         env = kwargs["env"]
         assert kwargs["cwd"] == ROOT and kwargs["timeout"] == 15
         assert kwargs["capture_output"] is True
+        assert kwargs["encoding"] == "utf-8" and kwargs["errors"] == "strict"
         assert env["COMPOSE_DISABLE_ENV_FILE"] == "1"
         assert env["PATH"] == os.environ["PATH"]
         assert env["HOME"] == str(tmp_path)
@@ -401,7 +402,7 @@ def test_compose_rejects_wrong_rendered_selection(tmp_path, monkeypatch, field, 
         test_compose_uses_the_ci_image_only_when_the_profile_is_selected(tmp_path)
 
 
-@pytest.mark.parametrize("fault", ["exit=42", "timeout", "unavailable", "invalid-rendering"])
+@pytest.mark.parametrize("fault", ["exit=42", "timeout", "unavailable", "invalid-rendering", "process-error"])
 def test_compose_failure_is_bounded_and_redacted(tmp_path, monkeypatch, capsys, fault):
     import subprocess
 
@@ -415,6 +416,8 @@ def test_compose_failure_is_bounded_and_redacted(tmp_path, monkeypatch, capsys, 
         renderings.append(command)
         if fault == "timeout":
             raise subprocess.TimeoutExpired(command, 15, output=canary, stderr=canary)
+        if fault == "process-error":
+            raise subprocess.SubprocessError(canary)
         if fault == "unavailable":
             raise OSError(canary)
         return subprocess.CompletedProcess(command, 42 if fault == "exit=42" else 0,
@@ -461,3 +464,23 @@ def test_compose_stops_at_failing_stage(tmp_path, monkeypatch, capsys, stage, fa
             "encoding": "invalid encoding"}[fault] in message
     output = capsys.readouterr()
     assert private not in message + output.out + output.err
+
+
+@pytest.mark.parametrize("invalid", [
+    '"services": {},', '"extra": NaN,', '"extra": Infinity,', '"extra": -Infinity,',
+    '"extra": 1e500,', '"extra": ' + '[' * 1200 + ']' * 1200 + ',',
+], ids=["duplicate", "nan", "infinity", "negative-infinity", "overflow", "depth"])
+def test_compose_rejects_malformed_document_even_with_valid_fuseki(tmp_path, monkeypatch, invalid):
+    import subprocess
+
+    run = subprocess.run
+
+    def corrupt(command, **kwargs):
+        result = run(command, **kwargs)
+        if "config" in command:
+            result.stdout = result.stdout.replace("{", "{" + invalid, 1)
+        return result
+
+    monkeypatch.setattr(subprocess, "run", corrupt)
+    with pytest.raises(pytest.fail.Exception, match="base exit=0 invalid-rendering"):
+        test_compose_uses_the_ci_image_only_when_the_profile_is_selected(tmp_path)
