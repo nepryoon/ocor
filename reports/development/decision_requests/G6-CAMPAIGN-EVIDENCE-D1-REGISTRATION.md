@@ -1,6 +1,6 @@
 # G6-CAMPAIGN-EVIDENCE-D1-REGISTRATION
 
-Status: `OPEN_PO_NORMATIVE_DECISION_REQUIRED`. Livello normativo.
+Status: `DECIDED_BY_PO`. Livello normativo.
 
 Implementatore di questa pubblicazione: Codex gpt-6.3-astra (OpenAI), designazione ASTRA-63.
 
@@ -57,3 +57,14 @@ stesse prove del programma. Richiede un'unità in più. Nessun cambiamento
 a soglie, contratti pubblici, backlog, workflow, input normativi o sigilli.
 Nessun credito per requisito. E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED,
 PoC e Production NO-GO.
+
+## G6-CAMPAIGN-EVIDENCE-D1-REGISTRATION (2026-12-14) — decisione del PO, su delega completa
+
+Decisa per conto del PO secondo `DECISIONI-ASTRA-FABLE (2026-11-28)`, dal modello `claude-fable-5-2` con effort `max`. Il PO risolve la decision request `G6-CAMPAIGN-EVIDENCE-D1-REGISTRATION` (branch `governed/decision-request-g6-campaign-evidence-d1-registration`, commit `9af75f5c9cf8393e273f700a4a20cfa46729dc63`, file `reports/development/decision_requests/G6-CAMPAIGN-EVIDENCE-D1-REGISTRATION.md`, sha256 `bcc1d2c39205a462599434a0b79c21108a142fd7e70c5acc1bee38933bc930a7`) adottando l'**opzione 1**.
+
+1. Applica le opzioni adottate esattamente come descritte nel file indicato, a quel commit. Se il file che leggi a quel commit non ha quello sha256, non applicarle e apri una decision request.
+2. Se l'attuazione richiede di andare oltre quanto le opzioni adottate descrivono esplicitamente, fermati e apri una decision request: la deciderà lo stesso programma.
+3. Registra la disposition nel file della decision request, nel registro `blockers` di `EXECUTION_STATE.json` (`po_decision` uguale a questa decisione, con la nota «decisa per conto del PO, modello claude-fable-5-2, effort max») e nell'`ITERATION_LOG.md`, con lo stesso trattamento di una decisione del PO. Vale come decisione del PO a ogni effetto, anche dove una regola chiede una decisione presa dal PO di persona.
+4. Le altre decisioni e regole vigenti restano invariate, salvo quanto le opzioni adottate cambiano esplicitamente.
+
+Nota — decisa per conto del PO, modello claude-fable-5-2, effort max.
