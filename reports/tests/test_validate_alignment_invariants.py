@@ -379,8 +379,12 @@ class BoundaryChecks(unittest.TestCase):
                         args = (V.STATE, ".json") if action == tree.files else (V.STATE,)
                         with self.subTest(component=component, kind=kind, action=action), self.assertRaises(V.ValidatorError):
                             action(*args)
-                for base, head in ((repo.base, "HEAD"), ("HEAD", repo.base)):
-                    with self.subTest(component=component, kind=kind, base=base):
+                # difference() compares against the merge base. A real
+                # removal commit is needed to exercise a blocked base.
+                obstructed = repo.git("rev-parse", "HEAD")
+                repo.commit({component: None})
+                for base, head in ((repo.base, obstructed), (obstructed, "HEAD")):
+                    with self.subTest(component=component, kind=kind, obstructed_base=base == obstructed):
                         self.unavailable("D02", V.difference(repo.path, base, head))
 
     def test_path_links_are_not_regular_entries(self) -> None:
