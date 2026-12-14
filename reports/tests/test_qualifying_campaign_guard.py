@@ -1839,3 +1839,118 @@ def test_measured_isolation_can_raise_the_minimum():
     with pytest.raises(GUARD.CampaignError, match='isolation.*minimum_parts=4'):
         GUARD.check_partition_budget(nodes, 3)
     assert GUARD.check_partition_budget(nodes, 4)['parts'] == [[n] for n in nodes]
+
+
+def rewrite_weight_archive(meta, archive, member, transform):
+    """Keep provenance valid so faults reach the selected decoder."""
+    import hashlib
+    import json
+    import zipfile
+
+    if member is None:
+        archive.write_bytes(transform(archive.read_bytes()))
+    else:
+        with zipfile.ZipFile(archive) as source:
+            files = {path: source.read(path) for path in source.namelist()}
+        key = 'suite/' + member
+        files[key] = transform(files[key])
+        with zipfile.ZipFile(archive, 'w') as destination:
+            for path, data in files.items():
+                destination.writestr(path, data)
+    listing = json.loads(meta.read_bytes())
+    listing['artifacts'][0]['digest'] = 'sha256:' + hashlib.sha256(archive.read_bytes()).hexdigest()
+    meta.write_text(json.dumps(listing), encoding='utf-8')
+
+
+@pytest.mark.parametrize('prefix', [
+    b'', b'\xef\xbb\xbf', b'<?xml version="1.0" encoding="UTF-8"?>',
+    b"\xef\xbb\xbf<?xml version='1.0' encoding = 'utf-8'?>",
+])
+def test_weight_utf8_identity_and_original_digests(tmp_path, prefix):
+    import hashlib
+    import json
+    import zipfile
+    import generate_campaign_weights as weights
+
+    metadata, archives = measured_sources(tmp_path)
+    local = tmp_path / 'local.xml'
+    local.write_bytes(prefix + timing_xml([('test_a', '1'), ('test_local', '2')]).replace(
+        b'test_local', 'test_local_café'.encode()))
+    member = 'runtime_junit_post_approval.xml'
+    expected = {}
+    for meta, archive in zip(metadata, archives, strict=True):
+        rewrite_weight_archive(meta, archive, member,
+                               lambda raw: prefix + raw.replace(b'test_b', 'test_café'.encode()))
+        with zipfile.ZipFile(archive) as source:
+            expected[int(archive.stem)] = hashlib.sha256(source.read('suite/' + member)).hexdigest()
+    raw, deposits = weights.generate(metadata, archives, local)
+    data = json.loads(raw)
+    assert data['local']['junit_sha256'] == hashlib.sha256(local.read_bytes()).hexdigest()
+    assert {'tests.example::test_café', 'tests.example::test_local_café'} <= data['functions'].keys()
+    for group in data['groups'].values():
+        assert group['junit_sha256'] == expected[group['artifact_id']]
+        assert json.loads(deposits[group['projection_sha256']])['source']['junit_sha256'] == group['junit_sha256']
+
+
+@pytest.mark.parametrize(('channel', 'fault'), [
+    *((channel, fault) for channel in ('local', 'junit') for fault in (
+        'latin', 'unknown', 'utf16', 'nul', 'invalid', 'broken', 'double-bom')),
+    *((channel, fault) for channel in ('listing', 'result') for fault in (
+        'invalid', 'broken', 'recursive')),
+    ('archive', 'broken'), ('archive', 'compression'), ('archive', 'deflate'),
+])
+def test_weight_input_rejection_is_atomic(tmp_path, channel, fault):
+    import json
+    import subprocess
+    import generate_campaign_weights as weights
+
+    metadata, archives = measured_sources(tmp_path)
+    local = tmp_path / 'local.xml'
+    local.write_bytes(timing_xml([('test_a', '1')]))
+
+    def corrupt(raw):
+        if fault == 'latin':
+            return b'<?xml version="1.0" encoding = "ISO-8859-1"?>' + raw
+        if fault == 'unknown':
+            return b"<?xml version='1.0' encoding='no-such-codec'?>" + raw
+        if fault in ('utf16', 'nul'):
+            return raw.decode().encode('utf-16' if fault == 'utf16' else 'utf-16-le')
+        if fault == 'double-bom':
+            return b'\xef\xbb\xbf' * 2 + raw
+        if fault == 'invalid':
+            return raw + b'\xff'
+        if fault == 'recursive':
+            return b'[' * 5000 + b']' * 5000
+        if fault in ('compression', 'deflate'):
+            # Change only the compression method of the first stored member.
+            data = bytearray(raw)
+            for offset in (8, raw.index(b'PK\x01\x02') + 10):
+                data[offset] = 99 if fault == 'compression' else 8
+            return bytes(data)
+        assert fault == 'broken'
+        return raw[:1]
+
+    if channel in ('local', 'listing'):
+        path = local if channel == 'local' else metadata[-1]
+        path.write_bytes(corrupt(path.read_bytes()))
+    else:
+        member = {'result': 'campaign_result.json', 'junit': 'runtime_junit_post_approval.xml',
+                  'archive': None}[channel]
+        rewrite_weight_archive(metadata[-1], archives[-1], member, corrupt)
+
+    # Exercise --execute only in a disposable tree, including the output paths.
+    script = tmp_path / 'scripts/generate_campaign_weights.py'
+    script.parent.mkdir()
+    script.write_bytes(Path(weights.__file__).read_bytes())
+    target = script.with_name('campaign_test_weights.json')
+    target.write_bytes(b'original')
+    before = {p: p.read_bytes() for p in tmp_path.rglob('*') if p.is_file()}
+    result = subprocess.run([sys.executable, script, '--metadata', *metadata, '--archives',
+                             *archives, '--local-junit', local, '--execute'],
+                            capture_output=True, timeout=15, check=False)
+    assert result.returncode == 1
+    assert result.stderr == b''
+    assert json.loads(result.stdout)['status'] == 'FAIL'
+    assert {p: p.read_bytes() for p in tmp_path.rglob('*') if p.is_file()} == before
+    with pytest.raises(ValueError):
+        weights.generate(metadata, archives, local)
