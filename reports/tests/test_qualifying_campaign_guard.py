@@ -2469,3 +2469,181 @@ def test_parity_guard_tree_with_matching_receipt(guard_producer):
         proof.write_bytes(json.dumps(receipt, sort_keys=True, separators=(',', ':')).encode())
         with pytest.raises(GUARD.CampaignError):
             GUARD.check_junit(xml)
+
+
+# INPUT-PARITY. Local faults only, with live inventory checked separately.
+@pytest.mark.parametrize('bad', [
+    None, [], {}, dict(state(), State=[]), state(running='false'), state(running=1),
+    state(oom=None), state(oom=0), state(restarts=False), state(restarts=0.0),
+    state(restarts=-1), state(identity=''), dict(state(), State={'Running': True}),
+    dict(state(), State={**state()['State'], 'StartedAt': 7}),
+])
+def test_observation_snapshot_shape(bad):
+    for before, after in ((bad, bad), (state(), bad), (bad, state())):
+        with pytest.raises(GUARD.CampaignError):
+            GUARD.check_stack({'svc': before}, {'svc': after})
+
+
+def observation_row(kind):
+    project = 'ocor-poc' if kind else 'ocor-bootstrap'
+    label = 'io.x-k8s.kind.cluster' if kind else 'com.docker.compose.project'
+    return dict(state(identity='a' * 64), Name='/' + project + '-service-1',
+                State={**state()['State'], 'StartedAt': '2026-12-14T01:02:03.123Z'},
+                Config={'Labels': {label: project}}, NetworkSettings={'Networks': {'kind': {}}})
+
+
+def observation_read(monkeypatch, kind, listing, raw, properties=None):
+    from types import SimpleNamespace
+    replies = [listing, raw, properties, properties]
+
+    def read(*args, **kwargs):
+        return SimpleNamespace(stdout=replies.pop(0), returncode=0)
+    monkeypatch.setattr(GUARD.subprocess, 'run', read)
+    return GUARD.inspect_kubernetes_runtimes_raw() if kind else GUARD.inspect_stack()
+
+
+@pytest.mark.parametrize('kind', [True, False])
+@pytest.mark.parametrize('fault', [
+    'good', 'duplicate-id', 'duplicate-name', 'duplicate-listing', 'duplicate-key',
+    'wrong-id', 'wrong-name', 'missing', 'extra', 'non-list', 'wrong-label',
+    'bad-state', 'bad-count', 'invalid-utf8', 'nonfinite', 'surrogate', 'underflow',
+])
+def test_observation_docker(monkeypatch, kind, fault):
+    import json
+    row = observation_row(kind)
+    listing = row['Id'][:12] + '\n'
+    rows = [row]
+    if fault == 'duplicate-listing':
+        listing *= 2
+    if fault == 'duplicate-id':
+        rows.append(dict(row, Name=row['Name'] + '2'))
+    if fault in ('duplicate-name', 'extra'):
+        rows.append(dict(row, Id='b' * 64))
+        if fault == 'duplicate-name':
+            listing += 'b' * 12 + '\n'
+    if fault == 'missing':
+        rows.clear()
+    if fault == 'wrong-id':
+        row['Id'] = 'b' * 64
+    if fault == 'wrong-name':
+        row['Name'] = '/external'
+    if fault == 'wrong-label':
+        row['Config']['Labels'] = []
+    if fault == 'bad-state':
+        row['State']['Running'] = 'false'
+    if fault == 'bad-count':
+        row['RestartCount'] = False
+    raw = json.dumps(row if fault == 'non-list' else rows)
+    extras = {'duplicate-key': '"RestartCount":0', 'nonfinite': '"x":NaN',
+              'surrogate': r'"x":"\udfff"', 'underflow': '"x":1e-500'}
+    if fault in extras:
+        raw = raw.replace('{', '{' + extras[fault] + ',', 1)
+    if fault == 'invalid-utf8':
+        raw = b'\xff'
+    props = 'ActiveState=active\nNRestarts=0\nMainPID=1\n'
+    if fault == 'good':
+        assert len(observation_read(monkeypatch, kind, listing, raw, props)) == (2 if kind else 1)
+    else:
+        with pytest.raises(GUARD.CampaignError):
+            observation_read(monkeypatch, kind, listing, raw, props)
+
+
+@pytest.mark.parametrize('fault', [
+    'MainPID=1\nMainPID=1', 'MainPID=-1', 'MainPID=١', 'MainPID=+1', 'MainPID= 1',
+    'MainPID=1\nOther=yes', 'MainPID=1\njunk', 'MainPID=1\nActiveState=active',
+    'MainPID=1\nNRestarts=0', 'MainPID=1\n\n', '', 'MainPID=1_2',
+])
+def test_observation_systemctl(monkeypatch, fault):
+    import json
+    row = observation_row(True)
+    with pytest.raises(GUARD.CampaignError):
+        observation_read(monkeypatch, True, row['Id'], json.dumps([row]),
+                         'ActiveState=active\nNRestarts=0\n' + fault + '\n')
+
+
+@pytest.mark.parametrize('fault', [
+    dict(restarts=False), dict(pid=True), dict(active=[]), dict(active='broken'),
+    dict(admitted=1), dict(pid=-1), dict(restarts=float('nan')),
+])
+def test_observation_history_atomic(fault):
+    history = {}
+    good = dict(active='active', restarts=0, pid=1, admitted=True)
+    with pytest.raises(GUARD.CampaignError):
+        GUARD.check_kubernetes_runtimes(history, {'n:containerd': good, 'n:kubelet': dict(good, **fault)})
+    assert history == {}
+
+
+@pytest.mark.parametrize('bad', ['exit', 'restart', 'suffix', 'duplicate', 'log', 'error', 'code'])
+def test_observation_readiness_untrusted(bad):
+    def diagnostic(text):
+        return dict(exit_code=0, truncated=False, output=text)
+
+    snapshot = diagnostic('{"Health":{"Log":[{"ExitCode":1,"Output":"HTTP Error 503: x"}]}} 0')
+    logs = diagnostic('{"span":{"operation":"readiness_scan","status":"DENY",'
+                      '"reason_code":"RESTORE_UNTESTED","ready_reasons":["RESTORE_UNTESTED"]}}')
+    name = 'ocor-poc-demo-ocor-ops-1'
+    assert GUARD.classify_readiness_gate(name, snapshot, logs) == 'EXPECTED_READINESS_GATE'
+    if bad == 'exit':
+        snapshot['output'] = snapshot['output'].replace(':1,', ':true,')
+    if bad == 'restart':
+        snapshot['output'] = snapshot['output'][:-1] + 'false'
+    if bad == 'suffix':
+        snapshot['output'] += ' garbage'
+    if bad == 'duplicate':
+        logs['output'] = logs['output'].replace('"status"', '"status":false,"status"')
+    if bad == 'log':
+        logs['output'] += '\n{"span": NaN}'
+    if bad == 'error':
+        logs['error'] = 'read failed'
+    if bad == 'code':
+        logs['exit_code'] = False
+    assert GUARD.classify_readiness_gate(name, snapshot, logs) == 'UNCLASSIFIED'
+
+
+def test_observation_decode_and_redaction(tmp_path):
+    result = GUARD.health_command([sys.executable, '-c', 'import os;os.write(1,bytes([255]))'])
+    assert result.get('error') and result['output'] == ''
+    journal = GUARD.HealthJournal(tmp_path, ['s"\\ecret'])
+    journal.write({'text': 's"\\ecret'})
+    assert 'ecret' not in journal.path.read_text()
+
+
+@pytest.mark.parametrize('fault', ['read', 'wait', 'signal'])
+def test_observation_diagnostic_cleanup(monkeypatch, fault):
+    from unittest.mock import Mock
+    child = Mock(returncode=-9)
+    child.poll.return_value = None
+    child.wait.side_effect = [OSError('wait'), -9] if fault == 'wait' else [-9]
+    if fault == 'signal':
+        child.kill.side_effect = ProcessLookupError()
+    monkeypatch.setattr(GUARD.subprocess, 'Popen', lambda *args, **kwargs: child)
+    monkeypatch.setattr(GUARD.select, 'select', lambda *args: ([child.stdout], [], []))
+    monkeypatch.setattr(GUARD.os, 'read', Mock(side_effect=OSError('read')) if fault == 'read' else lambda *_: b'')
+    result = GUARD.health_command(['diagnostic'])
+    assert result.get('error') and child.wait.called and child.stdout.close.called
+
+
+@pytest.mark.parametrize('fault', ['gone', 'denied', 'wait', 'timeout'])
+def test_observation_stop(monkeypatch, fault):
+    from unittest.mock import Mock
+    child = Mock(pid=99999)
+    child.poll.return_value = None
+    signal = Mock()
+    monkeypatch.setattr(GUARD.os, 'killpg', signal)
+    if fault == 'gone':
+        signal.side_effect = ProcessLookupError()
+    if fault == 'denied':
+        signal.side_effect = [PermissionError(), None, None]
+    if fault == 'wait':
+        child.wait.side_effect = [OSError(), -9]
+    if fault == 'timeout':
+        child.wait.side_effect = [GUARD.subprocess.TimeoutExpired('pytest', 60), -9]
+    if fault in ('denied', 'wait'):
+        with pytest.raises(GUARD.CampaignError):
+            GUARD.stop(child, resume=True)
+    else:
+        GUARD.stop(child, resume=True)
+    assert child.wait.called
+    if fault in ('timeout', 'wait'):
+        assert child.wait.call_count == 2
+        assert signal.call_args.args[1] == GUARD.signal.SIGKILL
