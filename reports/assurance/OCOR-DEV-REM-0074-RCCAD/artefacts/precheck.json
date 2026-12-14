@@ -7,14 +7,18 @@
     "SELF-CHECK-ORACOLO (2026-11-14)"
   ],
   "inventory": {
-    "base": "e963d445dc0efaa13e134833587870800e3dc9e2",
+    "base": "f6a970e0b5351be02e5d0441ae3152993430a48e",
     "changed": [
       ".github/workflows/ocor-alignment-guard.yml",
       "reports/assurance/OCOR-DEV-REM-0074-RCCAD/OCOR-DEV-REM-0074.json",
       "reports/assurance/OCOR-DEV-REM-0074-RCCAD/README.md",
+      "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/campaign-result.json",
+      "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/distinct.log",
       "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/green-git.log",
+      "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/input-check.json",
       "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/precheck.json",
       "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/precheck.log",
+      "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/pull-observations.jsonl",
       "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/red-git.log",
       "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/scan.json",
       "reports/development/ALIGNMENT_BASELINE.json",
@@ -37,7 +41,7 @@
       "scripts/validate_alignment_invariants.py",
       "scripts/validate_ocor_development_plan.py"
     ],
-    "head": "36ed81b98a12a64a53cfca2c6fba83ef53c7fd9c",
+    "head": "7c394f010a01a456de1c7fcea59d02da8c1270db",
     "inventory": {
       "reports/tests/test_kind_teardown_observation.py": {
         "functions": [
@@ -135,6 +139,7 @@
           "AlignmentWorkflowAdmission.setUp",
           "AlignmentWorkflowAdmission.test_exact_guard_is_reported_separately_and_preserves_all_nine_digests",
           "AlignmentWorkflowAdmission.test_only_the_authorised_addition_is_accepted",
+          "AlignmentWorkflowAdmission.test_content_drift_is_decisive_with_a_valid_index",
           "AlignmentWorkflowAdmission.test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift",
           "AlignmentWorkflowAdmission.test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift.reject",
           "GuardBaselineConsolidation.test_the_working_tree_passes_the_current_proof",
@@ -404,178 +409,188 @@
             "(self.root / old).read_bytes col 20"
           ],
           [
-            "AlignmentWorkflowAdmission.test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift",
+            "AlignmentWorkflowAdmission.test_content_drift_is_decisive_with_a_valid_index",
+            1331,
+            "subprocess.run col 13"
+          ],
+          [
+            "AlignmentWorkflowAdmission.test_content_drift_is_decisive_with_a_valid_index",
             1332,
             "subprocess.run col 13"
           ],
           [
             "AlignmentWorkflowAdmission.test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift",
-            1333,
+            1360,
             "subprocess.run col 13"
           ],
           [
             "AlignmentWorkflowAdmission.test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift",
-            1351,
+            1361,
+            "subprocess.run col 13"
+          ],
+          [
+            "AlignmentWorkflowAdmission.test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift",
+            1379,
             "path.write_text col 13"
           ],
           [
             "AlignmentWorkflowAdmission.test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift",
-            1353,
+            1381,
             "subprocess.run col 13"
           ],
           [
             "AlignmentWorkflowAdmission.test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift",
-            1356,
+            1384,
             "subprocess.run col 13"
           ],
           [
             "GuardBaselineConsolidation.test_the_baseline_is_the_rem0041_integration_merge_and_an_ancestor",
-            1403,
+            1431,
             "Path(__file__).resolve col 16"
           ],
           [
             "GuardBaselineConsolidation.test_the_baseline_is_the_rem0041_integration_merge_and_an_ancestor",
-            1405,
+            1433,
             "subprocess.run col 9"
           ],
           [
             "Rem0063CiArgvLauncherGuardAdmission._working_campaign",
-            1472,
+            1500,
             "(Path(__file__).resolve().parents[2] / self.CAMPAIGN).read_text col 16"
           ],
           [
             "Rem0063CiArgvLauncherGuardAdmission._working_campaign",
-            1472,
+            1500,
             "Path(__file__).resolve col 17"
           ],
           [
             "Rem0063CiArgvLauncherGuardAdmission.test_every_other_difference_still_fails",
-            1519,
+            1547,
             "Path(__file__).resolve col 23"
           ],
           [
             "Rem0063PartCountGuardAdmission.test_exact_delta_normalises_to_the_baseline_literal",
-            1843,
+            1871,
             "Path(__file__).resolve col 16"
           ],
           [
             "Rem0063PartCountGuardAdmission.test_exact_delta_normalises_to_the_baseline_literal",
-            1845,
+            1873,
             "(root / path).read_text col 23"
           ],
           [
             "Rem0063PartCountGuardAdmission.test_every_other_difference_still_fails",
-            1854,
+            1882,
             "Path(__file__).resolve col 16"
           ],
           [
             "Rem0063PartCountGuardAdmission.test_every_other_difference_still_fails",
-            1857,
+            1885,
             "(root / path).read_text col 23"
           ],
           [
             "Rem0066GuardAdmission.test_the_exact_delta_is_admitted_and_normalised_to_the_baseline_bytes",
-            1891,
+            1919,
             "Path(__file__).resolve col 16"
           ],
           [
             "Rem0066GuardAdmission.test_the_exact_delta_is_admitted_and_normalised_to_the_baseline_bytes",
-            1893,
+            1921,
             "(root / path).read_text col 23"
           ],
           [
             "Rem0066GuardAdmission.test_every_other_byte_difference_still_fails",
-            1906,
+            1934,
             "Path(__file__).resolve col 16"
           ],
           [
             "Rem0066GuardAdmission.test_every_other_byte_difference_still_fails",
-            1907,
+            1935,
             "(root / '.github/workflows/ocor-delivery-activation.yml').read_text col 20"
           ],
           [
             "Rem0066GuardAdmission.test_every_other_byte_difference_still_fails",
-            1908,
+            1936,
             "(root / '.github/workflows/ocor-rccad.yml').read_text col 17"
           ],
           [
             "Rem0066GuardAdmission.test_every_other_byte_difference_still_fails",
-            1909,
+            1937,
             "(root / '.github/workflows/ocor-validation-closure.yml').read_text col 19"
           ],
           [
             "Rem0066GuardAdmission.test_every_other_byte_difference_still_fails",
-            1939,
+            1967,
             "(root / path).read_text col 43"
           ],
           [
             "Rem0066GuardPosition.test_every_fragment_stands_at_its_declared_offsets",
-            2012,
+            2040,
             "Path(__file__).resolve col 16"
           ],
           [
             "Rem0066GuardPosition.test_every_fragment_stands_at_its_declared_offsets",
-            2017,
+            2045,
             "(root / path).read_text col 55"
           ],
           [
             "Rem0066GuardPosition.test_a_moved_fragment_fails_the_guard",
-            2028,
+            2056,
             "Path(__file__).resolve col 16"
           ],
           [
             "Rem0066GuardPosition.test_a_moved_fragment_fails_the_guard",
-            2031,
+            2059,
             "(root / path).read_text col 20"
           ],
           [
             "Rem0066GuardPosition.test_the_classify_job_moved_before_the_aggregator_fails_the_guard",
-            2045,
+            2073,
             "Path(__file__).resolve col 16"
           ],
           [
             "Rem0066GuardPosition.test_the_classify_job_moved_before_the_aggregator_fails_the_guard",
-            2052,
+            2080,
             "(root / path).read_text col 24"
           ],
           [
             "_rem0066_candidate",
-            2074,
+            2102,
             "Path(__file__).resolve col 12"
           ],
           [
             "_rem0066_candidate",
-            2075,
+            2103,
             "(root / path).read_text col 12"
           ],
           [
             "Rem0066ProbeBranch.test_the_workflows_carry_the_trigger_line_exactly_when_this_guard_names_a_branch",
-            2183,
+            2211,
             "Path(__file__).resolve col 16"
           ],
           [
             "Rem0066ProbeBranch.test_the_workflows_carry_the_trigger_line_exactly_when_this_guard_names_a_branch",
-            2187,
+            2215,
             "(root / path).read_text col 20"
           ],
           [
             "Rem0068GuardAdmission.test_the_exact_delta_is_admitted_and_normalised_to_the_baseline_line",
-            2201,
+            2229,
             "Path(__file__).resolve col 16"
           ],
           [
             "Rem0068GuardAdmission.test_the_exact_delta_is_admitted_and_normalised_to_the_baseline_line",
-            2202,
+            2230,
             "(root / self.TOOLING).read_text col 19"
           ],
           [
             "Rem0068GuardAdmission.test_every_other_difference_of_the_real_workflow_still_fails",
-            2214,
+            2242,
             "Path(__file__).resolve col 16"
           ],
           [
             "Rem0068GuardAdmission.test_every_other_difference_of_the_real_workflow_still_fails",
-            2215,
+            2243,
             "(root / self.TOOLING).read_text col 19"
           ]
         ]
@@ -626,6 +641,12 @@
           "BoundaryChecks.test_d02_claims_and_methodology_types_on_both_sides",
           "BoundaryChecks.test_d03_malformed_base_record_does_not_authorise_rewrite",
           "BoundaryChecks.test_d03_malformed_manifest_never_becomes_an_empty_set",
+          "BoundaryChecks.rejected_snapshot",
+          "BoundaryChecks.test_s02_traceability_columns_rows_and_strict_quotes",
+          "BoundaryChecks.test_s03_s04_typed_state_and_config_fields",
+          "BoundaryChecks.test_s03_s04_typed_state_and_config_fields.snapshot",
+          "BoundaryChecks.test_s10_incomplete_register_entries",
+          "BoundaryChecks.test_s10_incomplete_register_entries.files",
           "BoundaryChecks.test_snapshot_fields_reject_implicit_coercion",
           "BoundaryChecks.test_permutations_and_round_trips",
           "BoundaryChecks.test_typed_fields_and_non_finite_numbers",
@@ -803,103 +824,133 @@
             "json.loads col 39"
           ],
           [
+            "BoundaryChecks.test_s03_s04_typed_state_and_config_fields",
+            593,
+            "json.loads col 31"
+          ],
+          [
+            "BoundaryChecks.test_s10_incomplete_register_entries",
+            607,
+            "files col 70"
+          ],
+          [
+            "BoundaryChecks.test_s10_incomplete_register_entries",
+            611,
+            "files col 51"
+          ],
+          [
+            "BoundaryChecks.test_s10_incomplete_register_entries",
+            613,
+            "files col 43"
+          ],
+          [
+            "BoundaryChecks.test_s10_incomplete_register_entries",
+            614,
+            "files col 39"
+          ],
+          [
+            "BoundaryChecks.test_s10_incomplete_register_entries",
+            615,
+            "files col 39"
+          ],
+          [
             "BoundaryChecks.test_permutations_and_round_trips",
-            518,
+            645,
             "tree.json col 38"
           ],
           [
             "BoundaryChecks.test_typed_fields_and_non_finite_numbers",
-            538,
+            665,
             "MemoryTree({'p': form % token}).json col 21"
           ],
           [
             "BoundaryChecks.test_git_names_round_trip_without_newline_translation",
-            548,
+            675,
             "diff.head.files col 26"
           ],
           [
             "BoundaryChecks.test_git_names_round_trip_without_newline_translation",
-            549,
+            676,
             "diff.head.read col 33"
           ],
           [
             "BoundaryChecks.test_git_names_round_trip_without_newline_translation",
-            550,
+            677,
             "diff.added_lines col 26"
           ],
           [
             "BoundaryChecks.test_git_response_types_and_object_ids",
-            567,
+            694,
             "V._git col 21"
           ],
           [
             "BoundaryChecks.test_nested_unicode_keys_and_values",
-            575,
+            702,
             "V._document col 42"
           ],
           [
             "BoundaryChecks.test_nested_unicode_keys_and_values",
-            575,
+            702,
             "json.loads col 72"
           ],
           [
             "BoundaryChecks.test_nested_unicode_keys_and_values",
-            578,
+            705,
             "V._document col 29"
           ],
           [
             "BoundaryChecks.test_added_lines_are_data_even_if_they_look_like_headers",
-            586,
+            713,
             "diff.added_lines col 26"
           ],
           [
             "BoundaryChecks.test_git_invalid_utf8_and_missing_blob",
-            595,
+            722,
             "V.GitTree(repo.path, 'HEAD').read col 13"
           ],
           [
             "BoundaryChecks.test_git_invalid_utf8_and_missing_blob",
-            597,
+            724,
             "V.difference(repo.path, repo.base, 'HEAD').added_lines col 13"
           ],
           [
             "BoundaryChecks.test_git_invalid_utf8_and_missing_blob",
-            601,
+            728,
             "tree.read col 13"
           ],
           [
             "BoundaryChecks.test_listing_and_process_failures_are_typed",
-            610,
+            737,
             "V.run_git col 21"
           ],
           [
             "BoundaryChecks.test_listing_and_process_failures_are_typed",
-            623,
+            750,
             "tree.files col 17"
           ],
           [
             "BoundaryChecks.test_listing_and_process_failures_are_typed",
-            626,
+            753,
             "tree.read col 17"
           ],
           [
             "BoundaryChecks.test_baseline_write_error_and_incomplete_snapshot",
-            636,
+            763,
             "json.loads col 31"
           ],
           [
             "BoundaryChecks.test_baseline_write_error_and_incomplete_snapshot",
-            637,
+            764,
             "output.exists col 26"
           ],
           [
             "BoundaryChecks.test_review_cli_ambiguous_or_indirect_sources",
-            732,
+            859,
             "direct.write_text col 9"
           ],
           [
             "BoundaryChecks.test_review_cli_ambiguous_or_indirect_sources",
-            743,
+            870,
             "json.loads col 30"
           ]
         ]
@@ -1433,21 +1484,21 @@
       }
     },
     "pins": {
-      "36ed81b98a12a64a53cfca2c6fba83ef53c7fd9c": [
+      "7c394f010a01a456de1c7fcea59d02da8c1270db": [
         [
           "OCOR-DEV-0075",
           "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0074.json",
           "reports/tests/test_kind_teardown_observation.py",
-          "e35736707a5c85d1a418d91aa6e3c96e8b9bd85fbd843710f32a2d62fa5fd32f"
+          "f1b44a22f4fefb943433424617bb68e4c7b09341737962791d7f61db4992210a"
         ],
         [
           "OCOR-DEV-0075",
           "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0074.json",
           "reports/tests/test_validate_alignment_invariants.py",
-          "31c51f3a03efcc6ec67dd42e7195c184938c82733bc5d4dfd2234b0c9f08ab14"
+          "c17963b66b5baee5c97ad905611357f3a8c6f58e684d09f17d07a796184ac669"
         ]
       ],
-      "e963d445dc0efaa13e134833587870800e3dc9e2": [
+      "f6a970e0b5351be02e5d0441ae3152993430a48e": [
         [
           "OCOR-DEV-0075",
           "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0082.json",
@@ -2023,18 +2074,17 @@
         "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
         "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
         "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
-        "types": "PASS Registro e colonna CSV confrontati per insieme con matrice e backlog.",
+        "types": "PASS Due ordini del CSV, sette CSV malformati e sei forme incompatibili di matrice e backlog. Il controllo distingue divergenza e indisponibilit\u00e0.",
         "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "check_requirement_universe",
-      "generated": 0,
-      "oracle": "Matrice di forma errata e intestazione duplicata. Nessun altro parser del registro nel guard.",
+      "generated": 15,
+      "oracle": "Due ordini del CSV, sette CSV malformati e sei forme incompatibili di matrice e backlog. Il controllo distingue divergenza e indisponibilit\u00e0.",
       "paths": "tree.json col 73 @ 404",
       "rereads": true,
       "tests": [
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_snapshot_fields_reject_implicit_coercion",
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listed_snapshot_file_disappears_or_is_invalid"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_s02_traceability_columns_rows_and_strict_quotes"
       ]
     },
     {
@@ -2042,18 +2092,17 @@
         "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
         "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
         "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
-        "types": "PASS Registro e colonna CSV confrontati per insieme con matrice e backlog.",
+        "types": "PASS Due ordini del CSV, sette CSV malformati e sei forme incompatibili di matrice e backlog. Il controllo distingue divergenza e indisponibilit\u00e0.",
         "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "check_requirement_universe",
-      "generated": 0,
-      "oracle": "Matrice di forma errata e intestazione duplicata. Nessun altro parser del registro nel guard.",
+      "generated": 15,
+      "oracle": "Due ordini del CSV, sette CSV malformati e sei forme incompatibili di matrice e backlog. Il controllo distingue divergenza e indisponibilit\u00e0.",
       "paths": "tree.read col 18 @ 405",
       "rereads": true,
       "tests": [
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_snapshot_fields_reject_implicit_coercion",
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listed_snapshot_file_disappears_or_is_invalid"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_s02_traceability_columns_rows_and_strict_quotes"
       ]
     },
     {
@@ -2061,18 +2110,17 @@
         "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
         "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
         "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
-        "types": "PASS Registro e colonna CSV confrontati per insieme con matrice e backlog.",
+        "types": "PASS Due ordini del CSV, sette CSV malformati e sei forme incompatibili di matrice e backlog. Il controllo distingue divergenza e indisponibilit\u00e0.",
         "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "check_requirement_universe",
-      "generated": 0,
-      "oracle": "Matrice di forma errata e intestazione duplicata. Nessun altro parser del registro nel guard.",
+      "generated": 15,
+      "oracle": "Due ordini del CSV, sette CSV malformati e sei forme incompatibili di matrice e backlog. Il controllo distingue divergenza e indisponibilit\u00e0.",
       "paths": "csv.DictReader col 14 @ 408",
       "rereads": true,
       "tests": [
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_snapshot_fields_reject_implicit_coercion",
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listed_snapshot_file_disappears_or_is_invalid"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_s02_traceability_columns_rows_and_strict_quotes"
       ]
     },
     {
@@ -2080,18 +2128,17 @@
         "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
         "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
         "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
-        "types": "PASS Registro e colonna CSV confrontati per insieme con matrice e backlog.",
+        "types": "PASS Due ordini del CSV, sette CSV malformati e sei forme incompatibili di matrice e backlog. Il controllo distingue divergenza e indisponibilit\u00e0.",
         "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "check_requirement_universe",
-      "generated": 0,
-      "oracle": "Matrice di forma errata e intestazione duplicata. Nessun altro parser del registro nel guard.",
+      "generated": 15,
+      "oracle": "Due ordini del CSV, sette CSV malformati e sei forme incompatibili di matrice e backlog. Il controllo distingue divergenza e indisponibilit\u00e0.",
       "paths": "tree.json col 40 @ 417",
       "rereads": true,
       "tests": [
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_snapshot_fields_reject_implicit_coercion",
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listed_snapshot_file_disappears_or_is_invalid"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_s02_traceability_columns_rows_and_strict_quotes"
       ]
     },
     {
@@ -2099,17 +2146,17 @@
         "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
         "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
         "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
-        "types": "PASS Stato, servizi, deviazioni, blocker e contesti verificati come array o oggetti prima di estrarre stringhe.",
+        "types": "PASS Dodici celle per cinque tipi incompatibili. Distingue servizi mancanti e deviazione aperta con stato risolto.",
         "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "check_state_satellites",
-      "generated": 4,
-      "oracle": "Due casi per S03 e due per S04. Nessuna sorgente di protezione remota in questo controllo.",
+      "generated": 60,
+      "oracle": "Dodici celle per cinque tipi incompatibili. Distingue servizi mancanti e deviazione aperta con stato risolto.",
       "paths": "tree.json col 13 @ 427",
       "rereads": true,
       "tests": [
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_snapshot_fields_reject_implicit_coercion"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_s03_s04_typed_state_and_config_fields"
       ]
     },
     {
@@ -2117,17 +2164,17 @@
         "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
         "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
         "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
-        "types": "PASS Stato, servizi, deviazioni, blocker e contesti verificati come array o oggetti prima di estrarre stringhe.",
+        "types": "PASS Dodici celle per cinque tipi incompatibili. Distingue servizi mancanti e deviazione aperta con stato risolto.",
         "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "check_state_satellites",
-      "generated": 4,
-      "oracle": "Due casi per S03 e due per S04. Nessuna sorgente di protezione remota in questo controllo.",
+      "generated": 60,
+      "oracle": "Dodici celle per cinque tipi incompatibili. Distingue servizi mancanti e deviazione aperta con stato risolto.",
       "paths": "tree.json col 63 @ 428",
       "rereads": true,
       "tests": [
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_snapshot_fields_reject_implicit_coercion"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_s03_s04_typed_state_and_config_fields"
       ]
     },
     {
@@ -2135,17 +2182,17 @@
         "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
         "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
         "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
-        "types": "PASS Stato, servizi, deviazioni, blocker e contesti verificati come array o oggetti prima di estrarre stringhe.",
+        "types": "PASS Dodici celle per cinque tipi incompatibili. Distingue servizi mancanti e deviazione aperta con stato risolto.",
         "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "check_state_satellites",
-      "generated": 4,
-      "oracle": "Due casi per S03 e due per S04. Nessuna sorgente di protezione remota in questo controllo.",
+      "generated": 60,
+      "oracle": "Dodici celle per cinque tipi incompatibili. Distingue servizi mancanti e deviazione aperta con stato risolto.",
       "paths": "tree.json col 26 @ 429",
       "rereads": true,
       "tests": [
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_snapshot_fields_reject_implicit_coercion"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_s03_s04_typed_state_and_config_fields"
       ]
     },
     {
@@ -2153,17 +2200,17 @@
         "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
         "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
         "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
-        "types": "PASS Stato, servizi, deviazioni, blocker e contesti verificati come array o oggetti prima di estrarre stringhe.",
+        "types": "PASS Dodici celle per cinque tipi incompatibili. Distingue servizi mancanti e deviazione aperta con stato risolto.",
         "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "check_state_satellites",
-      "generated": 4,
-      "oracle": "Due casi per S03 e due per S04. Nessuna sorgente di protezione remota in questo controllo.",
+      "generated": 60,
+      "oracle": "Dodici celle per cinque tipi incompatibili. Distingue servizi mancanti e deviazione aperta con stato risolto.",
       "paths": "tree.json col 29 @ 436",
       "rereads": true,
       "tests": [
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_snapshot_fields_reject_implicit_coercion"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_s03_s04_typed_state_and_config_fields"
       ]
     },
     {
@@ -2171,17 +2218,17 @@
         "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
         "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
         "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
-        "types": "PASS Stato, servizi, deviazioni, blocker e contesti verificati come array o oggetti prima di estrarre stringhe.",
+        "types": "PASS Undici celle per cinque tipi incompatibili. Context e protezione hanno finding distinti nel caso valido ma divergente.",
         "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "check_runner_config",
-      "generated": 4,
-      "oracle": "Due casi per S03 e due per S04. Nessuna sorgente di protezione remota in questo controllo.",
+      "generated": 55,
+      "oracle": "Undici celle per cinque tipi incompatibili. Context e protezione hanno finding distinti nel caso valido ma divergente. Il precheck.log verifica a parte 12 combinazioni di stato, protezione e identificativo.",
       "paths": "tree.json col 14 @ 447",
       "rereads": true,
       "tests": [
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_snapshot_fields_reject_implicit_coercion"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_s03_s04_typed_state_and_config_fields"
       ]
     },
     {
@@ -2189,17 +2236,17 @@
         "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
         "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
         "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
-        "types": "PASS Stato, servizi, deviazioni, blocker e contesti verificati come array o oggetti prima di estrarre stringhe.",
+        "types": "PASS Undici celle per cinque tipi incompatibili. Context e protezione hanno finding distinti nel caso valido ma divergente.",
         "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "check_runner_config",
-      "generated": 4,
-      "oracle": "Due casi per S03 e due per S04. Nessuna sorgente di protezione remota in questo controllo.",
+      "generated": 55,
+      "oracle": "Undici celle per cinque tipi incompatibili. Context e protezione hanno finding distinti nel caso valido ma divergente. Il precheck.log verifica a parte 12 combinazioni di stato, protezione e identificativo.",
       "paths": "tree.json col 13 @ 448",
       "rereads": true,
       "tests": [
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_snapshot_fields_reject_implicit_coercion"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_s03_s04_typed_state_and_config_fields"
       ]
     },
     {
@@ -2529,17 +2576,17 @@
         "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
         "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
         "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
-        "types": "FIXED Il corto circuito ometteva letture. Tipo di ogni voce, identificativo e unit\u00e0 sono controllati prima del filtro.",
+        "types": "FIXED Il corto circuito ometteva letture. Tipo di ogni voce, identificativo e unit\u00e0 sono controllati prima del filtro. Tre campi per due stringhe vuote dopo strip. Unit\u00e0 vuota ammessa per OPEN. Verifiche separate per campo assente e tipo errato.",
         "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "check_register_status",
-      "generated": 29,
-      "oracle": "Stato aggregato della fixture e valore lista al posto della voce REM. Tre stati per due campi per quattro tipi errati. Altre quattro mutazioni fuori dal prefisso REM.",
+      "generated": 35,
+      "oracle": "Tre campi per due stringhe vuote dopo strip. Unit\u00e0 vuota ammessa per OPEN. Verifiche separate per campo assente e tipo errato. Restano i controlli sui tipi e sulle unit\u00e0 integrate.",
       "paths": "tree.json col 31 @ 612",
       "rereads": true,
       "tests": [
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_snapshot_fields_reject_implicit_coercion",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_s10_incomplete_register_entries",
         "reports/tests/test_validate_alignment_invariants.py::SnapshotChecks::test_register_status_follows_merged_units",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_review_unconditional_register_fields"
       ]
@@ -2549,17 +2596,17 @@
         "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
         "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
         "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
-        "types": "FIXED Il corto circuito ometteva letture. Tipo di ogni voce, identificativo e unit\u00e0 sono controllati prima del filtro.",
+        "types": "FIXED Il corto circuito ometteva letture. Tipo di ogni voce, identificativo e unit\u00e0 sono controllati prima del filtro. Tre campi per due stringhe vuote dopo strip. Unit\u00e0 vuota ammessa per OPEN. Verifiche separate per campo assente e tipo errato.",
         "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "check_register_status",
-      "generated": 29,
-      "oracle": "Stato aggregato della fixture e valore lista al posto della voce REM. Tre stati per due campi per quattro tipi errati. Altre quattro mutazioni fuori dal prefisso REM.",
+      "generated": 35,
+      "oracle": "Tre campi per due stringhe vuote dopo strip. Unit\u00e0 vuota ammessa per OPEN. Verifiche separate per campo assente e tipo errato. Restano i controlli sui tipi e sulle unit\u00e0 integrate.",
       "paths": "tree.json col 25 @ 618",
       "rereads": true,
       "tests": [
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_snapshot_fields_reject_implicit_coercion",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_s10_incomplete_register_entries",
         "reports/tests/test_validate_alignment_invariants.py::SnapshotChecks::test_register_status_follows_merged_units",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_review_unconditional_register_fields"
       ]
@@ -2854,14 +2901,15 @@
       },
       "file": "reports/tests/test_kind_teardown_observation.py",
       "function": "_alignment_guard_sha256",
-      "generated": 15,
-      "oracle": "Due forme ammesse, sei sostituzioni errate e sette mutazioni di file o indice.",
+      "generated": 17,
+      "oracle": "Due forme ammesse, sei sostituzioni errate e sette mutazioni di file o indice. A1, indice originale e byte variati senza sostituzione o con sostituzione identica al disco. Confronti isolati per blob e SHA-256.",
       "paths": "path.stat col 12 @ 1188",
       "rereads": true,
       "tests": [
         "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_exact_guard_is_reported_separately_and_preserves_all_nine_digests",
         "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_only_the_authorised_addition_is_accepted",
-        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift"
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift",
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_content_drift_is_decisive_with_a_valid_index"
       ]
     },
     {
@@ -2874,14 +2922,15 @@
       },
       "file": "reports/tests/test_kind_teardown_observation.py",
       "function": "_alignment_guard_sha256",
-      "generated": 15,
-      "oracle": "Due forme ammesse, sei sostituzioni errate e sette mutazioni di file o indice.",
+      "generated": 17,
+      "oracle": "Due forme ammesse, sei sostituzioni errate e sette mutazioni di file o indice. A1, indice originale e byte variati senza sostituzione o con sostituzione identica al disco. Confronti isolati per blob e SHA-256.",
       "paths": "subprocess.check_output col 13 @ 1192",
       "rereads": true,
       "tests": [
         "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_exact_guard_is_reported_separately_and_preserves_all_nine_digests",
         "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_only_the_authorised_addition_is_accepted",
-        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift"
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift",
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_content_drift_is_decisive_with_a_valid_index"
       ]
     },
     {
@@ -2894,14 +2943,15 @@
       },
       "file": "reports/tests/test_kind_teardown_observation.py",
       "function": "_alignment_guard_sha256",
-      "generated": 15,
-      "oracle": "Due forme ammesse, sei sostituzioni errate e sette mutazioni di file o indice.",
+      "generated": 17,
+      "oracle": "Due forme ammesse, sei sostituzioni errate e sette mutazioni di file o indice. A1, indice originale e byte variati senza sostituzione o con sostituzione identica al disco. Confronti isolati per blob e SHA-256.",
       "paths": "path.read_bytes col 12 @ 1198",
       "rereads": true,
       "tests": [
         "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_exact_guard_is_reported_separately_and_preserves_all_nine_digests",
         "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_only_the_authorised_addition_is_accepted",
-        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift"
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift",
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_content_drift_is_decisive_with_a_valid_index"
       ]
     },
     {
@@ -2994,14 +3044,15 @@
       },
       "file": "reports/tests/test_kind_teardown_observation.py",
       "function": "AlignmentWorkflowAdmission.setUp",
-      "generated": 15,
-      "oracle": "Due forme ammesse, sei sostituzioni errate e sette mutazioni di file o indice.",
+      "generated": 17,
+      "oracle": "Due forme ammesse, sei sostituzioni errate e sette mutazioni di file o indice. A1, indice originale e byte variati senza sostituzione o con sostituzione identica al disco. Confronti isolati per blob e SHA-256.",
       "paths": "Path(__file__).resolve col 21 @ 1293",
       "rereads": true,
       "tests": [
         "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_exact_guard_is_reported_separately_and_preserves_all_nine_digests",
         "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_only_the_authorised_addition_is_accepted",
-        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift"
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift",
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_content_drift_is_decisive_with_a_valid_index"
       ]
     },
     {
@@ -3014,14 +3065,15 @@
       },
       "file": "reports/tests/test_kind_teardown_observation.py",
       "function": "AlignmentWorkflowAdmission.setUp",
-      "generated": 15,
-      "oracle": "Due forme ammesse, sei sostituzioni errate e sette mutazioni di file o indice.",
+      "generated": 17,
+      "oracle": "Due forme ammesse, sei sostituzioni errate e sette mutazioni di file o indice. A1, indice originale e byte variati senza sostituzione o con sostituzione identica al disco. Confronti isolati per blob e SHA-256.",
       "paths": "(self.root / self.PATH).read_bytes col 21 @ 1294",
       "rereads": true,
       "tests": [
         "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_exact_guard_is_reported_separately_and_preserves_all_nine_digests",
         "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_only_the_authorised_addition_is_accepted",
-        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift"
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift",
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_content_drift_is_decisive_with_a_valid_index"
       ]
     },
     {
@@ -3056,7 +3108,7 @@
       "function": "AlignmentWorkflowAdmission.test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift",
       "generated": 15,
       "oracle": "Due forme ammesse, sei sostituzioni errate e sette mutazioni di file o indice.",
-      "paths": "subprocess.run col 13 @ 1332",
+      "paths": "subprocess.run col 13 @ 1360",
       "rereads": true,
       "tests": [
         "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_exact_guard_is_reported_separately_and_preserves_all_nine_digests",
@@ -3076,7 +3128,7 @@
       "function": "AlignmentWorkflowAdmission.test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift",
       "generated": 15,
       "oracle": "Due forme ammesse, sei sostituzioni errate e sette mutazioni di file o indice.",
-      "paths": "subprocess.run col 13 @ 1333",
+      "paths": "subprocess.run col 13 @ 1361",
       "rereads": true,
       "tests": [
         "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_exact_guard_is_reported_separately_and_preserves_all_nine_digests",
@@ -3096,7 +3148,7 @@
       "function": "AlignmentWorkflowAdmission.test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift",
       "generated": 15,
       "oracle": "Due forme ammesse, sei sostituzioni errate e sette mutazioni di file o indice.",
-      "paths": "path.write_text col 13 @ 1351",
+      "paths": "path.write_text col 13 @ 1379",
       "rereads": true,
       "tests": [
         "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_exact_guard_is_reported_separately_and_preserves_all_nine_digests",
@@ -3116,7 +3168,7 @@
       "function": "AlignmentWorkflowAdmission.test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift",
       "generated": 15,
       "oracle": "Due forme ammesse, sei sostituzioni errate e sette mutazioni di file o indice.",
-      "paths": "subprocess.run col 13 @ 1353",
+      "paths": "subprocess.run col 13 @ 1381",
       "rereads": true,
       "tests": [
         "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_exact_guard_is_reported_separately_and_preserves_all_nine_digests",
@@ -3136,7 +3188,7 @@
       "function": "AlignmentWorkflowAdmission.test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift",
       "generated": 15,
       "oracle": "Due forme ammesse, sei sostituzioni errate e sette mutazioni di file o indice.",
-      "paths": "subprocess.run col 13 @ 1356",
+      "paths": "subprocess.run col 13 @ 1384",
       "rereads": true,
       "tests": [
         "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_exact_guard_is_reported_separately_and_preserves_all_nine_digests",
@@ -3154,14 +3206,15 @@
       },
       "file": "reports/tests/test_kind_teardown_observation.py",
       "function": "_alignment_guard_sha256",
-      "generated": 15,
-      "oracle": "Due forme ammesse, sei sostituzioni errate e sette mutazioni di file o indice.",
+      "generated": 17,
+      "oracle": "Due forme ammesse, sei sostituzioni errate e sette mutazioni di file o indice. A1, indice originale e byte variati senza sostituzione o con sostituzione identica al disco. Confronti isolati per blob e SHA-256.",
       "paths": "is_symlink/is_file @ 1186",
       "rereads": true,
       "tests": [
         "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_exact_guard_is_reported_separately_and_preserves_all_nine_digests",
         "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_only_the_authorised_addition_is_accepted",
-        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift"
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift",
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_content_drift_is_decisive_with_a_valid_index"
       ]
     },
     {
@@ -3251,15 +3304,55 @@
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_path_obstruction_is_not_optional_absence",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_path_links_are_not_regular_entries"
       ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Comandi Git sincroni in una directory temporanea rimossa anche in errore.",
+        "types": "PASS Indice di file regolare e impronte controllate separatamente.",
+        "utf8": "PASS Confronto sui byte integrali o decodifica stretta. I dati negativi delle fixture restano intenzionalmente opachi."
+      },
+      "file": "reports/tests/test_kind_teardown_observation.py",
+      "function": "AlignmentWorkflowAdmission.test_content_drift_is_decisive_with_a_valid_index",
+      "generated": 2,
+      "oracle": "Indice Git valido per entrambe le forme di sostituzione. Un byte diverso deve raggiungere il confronto delle impronte.",
+      "paths": "subprocess.run col 13 @ 1331",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_content_drift_is_decisive_with_a_valid_index"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Comandi Git sincroni in una directory temporanea rimossa anche in errore.",
+        "types": "PASS Indice di file regolare e impronte controllate separatamente.",
+        "utf8": "PASS Confronto sui byte integrali o decodifica stretta. I dati negativi delle fixture restano intenzionalmente opachi."
+      },
+      "file": "reports/tests/test_kind_teardown_observation.py",
+      "function": "AlignmentWorkflowAdmission.test_content_drift_is_decisive_with_a_valid_index",
+      "generated": 2,
+      "oracle": "Indice Git valido per entrambe le forme di sostituzione. Un byte diverso deve raggiungere il confronto delle impronte.",
+      "paths": "subprocess.run col 13 @ 1332",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_content_drift_is_decisive_with_a_valid_index"
+      ]
     }
   ],
   "rows_by_file": {
     ".github/workflows/ocor-alignment-guard.yml": 0,
     "reports/assurance/OCOR-DEV-REM-0074-RCCAD/OCOR-DEV-REM-0074.json": 0,
     "reports/assurance/OCOR-DEV-REM-0074-RCCAD/README.md": 0,
+    "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/campaign-result.json": 0,
+    "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/distinct.log": 0,
     "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/green-git.log": 0,
+    "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/input-check.json": 0,
     "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/precheck.json": 0,
     "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/precheck.log": 0,
+    "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/pull-observations.jsonl": 0,
     "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/red-git.log": 0,
     "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/scan.json": 0,
     "reports/development/ALIGNMENT_BASELINE.json": 0,
@@ -3276,7 +3369,7 @@
     "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0074.trace": 0,
     "reports/planning/OCOR_PLAN_RUN_STATE.json": 0,
     "reports/review/OCOR_FABLE52_AUDIT_2026-11-11.md": 0,
-    "reports/tests/test_kind_teardown_observation.py": 16,
+    "reports/tests/test_kind_teardown_observation.py": 18,
     "reports/tests/test_validate_alignment_invariants.py": 2,
     "reports/traceability/OCOR_TEST_REVERSE_TRACEABILITY_INDEX.json": 0,
     "scripts/validate_alignment_invariants.py": 68,

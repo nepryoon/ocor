@@ -39,14 +39,14 @@ for source, info in inventory.items():
     fns = [n.name for n in ast.walk(ast.parse(Path(source).read_bytes())) if isinstance(n, ast.FunctionDef)]
     assert sorted(fns) == sorted(x.split(".")[-1] for x in info["functions"])
     for fn, line, call in info["sites"]:
-        if source == "scripts/validate_alignment_invariants.py" or (source.endswith("test_kind_teardown_observation.py") and 1183 <= line <= 1356):
+        if source == "scripts/validate_alignment_invariants.py" or (source.endswith("test_kind_teardown_observation.py") and 1183 <= line <= 1384):
             assert (source, fn, f"{call} @ {line}") in sites
 collected = subprocess.check_output([sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider", *sorted(tests)], timeout=120).decode().splitlines()
 assert sorted(x.strip() for x in collected if "::" in x) == sorted(tests)
 ref = r["requalification"]
 g2 = read(ref["record"])
 roles = r["roles"]
-review = r["preventive_review"]
+review = r["cycle_0"]["preventive_review"]
 admission = r["evidence_paths_precheck"]
 package = r["package"]
 for name, entry in package["files"].items():
@@ -60,35 +60,35 @@ for gate in (r["gate_before_review"],r["pre_campaign_gate"]):
 checks = [
     sha(ref["record"]) == ref["sha256"],
     roles == g2["roles"],
-    roles["preventive_reviewer"] == review["reviewer"],
+    roles["preventive_reviewer"] == r["preventive_review"] == "PENDING_LOOP_ASSIGNMENT",
     review["request_id"] == review["reviewer"]["request_id"] == r["task_id"]+"-"+review["head_sha"][:12]+"-pre",
     review["verdict"] == "BLOCKING_FINDINGS" and review["counts"] == {"blocking":6,"advisory":2},
-    review["head_sha"] == r["gate_before_review"]["head"],
+    git("merge-base",review["head_sha"],r["cycle_0"]["candidate"]) == review["head_sha"],
     r["pre_campaign_gate"]["head"] == admission["head"] == r["commit"],
     r["pre_campaign_gate"]["base"] == r["base_sha"],
     len(set(admission["paths"])) == 14 and admission["status"] == "PASS" and len(admission["log_sha256"]) == 64,
     git("merge-base",review["head_sha"],r["reader_regression"]["green"]) == review["head_sha"],
     git("merge-base",r["commit"],r["reader_regression"]["green"]) == r["reader_regression"]["green"],
     len(package["files"]) == 12,
-    {i["provider"] for i in roles["implementers"]} | {review["reviewer"]["provider"]} == set(roles["verifier_excluded_providers"]) == {"OpenAI", "Anthropic", "Google"},
+    {i["provider"] for i in roles["implementers"]} == set(roles["verifier_excluded_providers"]) == {"OpenAI", "Anthropic"},
+    review["reviewer"]["provider"] == "Google",
     roles["implementers"][1]["agent"] == "Codex",
     roles["implementers"][1]["model"] == "gpt-6.3-astra",
     roles["implementers"][0]["agent"] == "Claude Fable 5.2",
     roles["verifier_status"] == "PENDING_INDEPENDENT_VERIFICATION",
     r["verification"] == "NOT_EXECUTED",
-    r["campaign"]["execution_commit"] == r["commit"],
-    r["campaign"]["status"] == "PASS",
-    r["campaign"]["counts"] == read(r["campaign"]["result"])["counts"],
-    r["campaign"]["union"] == read(r["campaign"]["result"])["union"],
-    read(r["campaign"]["result"])["head"] == r["commit"],
-    r["campaign"]["distinct"]["exit_code"] == 0,
-    "120 passed, 900 subtests passed" in Path(r["campaign"]["distinct"]["log"]).read_text(),
-    not any(r["campaign"]["host_residue"].values()),
+    r["campaign"] == "NOT_EXECUTED",
+    r["cycle_0"]["verdict"] == "NO_GO" and not r["cycle_0"]["credit_transferred"],
+    len(r["coverage_repair"]["red"]) == 10,
+    r["gate_before_review"]["head"] == r["commit"],
+    r["coverage_repair"]["green_exit"] == 0,
+    all(m["exit_code"] == 1 and m["test"] in tests for m in r["coverage_repair"]["red"]),
+    set(r["coverage_repair"]["dispositions"]) == {"VF-001", "VF-002"},
     r["execution"]["agent"] == roles["implementers"][1]["agent"],
     r["execution"]["provider"] == roles["implementers"][1]["provider"],
     r["execution"]["model"] == roles["implementers"][1]["model"],
-    r["repair_cycle"] == g2["repair_cycle"] == 0,
-    ref["execution_commit"] == r["path_regression"]["green"] == g2["commit"],
+    r["repair_cycle"] == g2["repair_cycle"] == 1,
+    ref["execution_commit"] == r["coverage_repair"]["green"] == g2["commit"],
     git("merge-base",r["path_regression"]["red"],g2["commit"]) == r["path_regression"]["red"],
     git("merge-base",r["reader_regression"]["green"],r["path_regression"]["contract"]) == r["reader_regression"]["green"],
     r["branch"] == g2["environment"]["branch"],
@@ -100,6 +100,18 @@ checks = [
     sha(g2["raw_output_path"]) == g2["raw_output_sha256"],
     sha(g2["input_measurement"]["trace_path"]) == g2["input_measurement"]["trace_sha256"],
 ]
+# Boundary of the S04 domain finding, independently of the shape rejections.
+from reports.tests.test_validate_alignment_invariants import MemoryTree, V, keys
+for identifier in ("OTHER", "GITHUB-BRANCH-PROTECTION-001"):
+    for status in ("OPEN", "RESOLVED", "RESOLVED_SERVER_SIDE"):
+        for protection in ("RESOLVED_SERVER_SIDE", "EXTERNAL_CONTROL_PENDING"):
+            tree = MemoryTree({
+                V.STATE: json.dumps({"blockers": [{"id": identifier, "status": status}]}),
+                V.RUNNER_CONFIG: json.dumps({"compensating_protection": {"status": protection}}),
+            })
+            expected = identifier != "OTHER" and status != "OPEN" and protection == "EXTERNAL_CONTROL_PENDING"
+            assert keys(V.check_runner_config(tree)) == (["S04:compensating-protection"] if expected else [])
+
 assert all(checks), [i for i,v in enumerate(checks) if not v]
 for item, path in [(r,p),(g2,ref["record"])]:
     subprocess.run([sys.executable,"scripts/check_execution_commit_inputs.py","--execution-commit",item["commit"],"--record",str(path)],check=True,timeout=120)
