@@ -277,3 +277,42 @@ Sul diff a tre punti con B le 75 teste confermano il solo pin del test di A1
 in 0075. Deriva WIP FAIL su quel pin. Piano PASS con 37 PASS e due
 NOT_EXECUTED. Lingua, Ruff e mypy PASS. Prima della revisione restano
 riqualifica e gate completo. Nessun trasferimento di credito.
+
+## Iterazione 4, ciclo 0 — regressione di OCOR-DEV-0075
+
+Il merge `fd2f5c95fac44279d362cadd26c8da0b037122e8` incorpora
+`50eaa908e31278a77dc20c6fff2913d448b7c56f` nel WIP `65640a76`.
+Sono cambiati soltanto i tre file di stato rispetto al WIP.
+Implementatori dell'unità Claude Fable 5.2 (Anthropic, PR #599) e
+Codex (OpenAI, designazione gpt-6.3-astra del PO). Codex ha eseguito
+questa regressione. Revisione preventiva e verifica indipendente pendenti.
+
+Alla base i due selettori concordano sui 75 record completati.
+L'intersezione dei loro ingressi con i 17 percorsi del diff prima
+del deposito conferma il solo pin di 0075 su
+`reports/tests/test_kind_teardown_observation.py`.
+Il gate di deriva rileva una sola divergenza su 1.697 ingressi.
+La regressione ripete i quattro comandi della testa di REM-0082 su un
+daemon Docker privato con l'immagine di sviluppo verificata. Il bootstrap
+CI del preflight è separato. Gli 11 servizi risultano READY in entrambe
+le esecuzioni. Il test di identità Fuseki passa in tutti i 14 casi,
+zero skip. Nessun residuo, etichette Fuseki invariate.
+
+Il record candidato `reports/evidence/G2/OCOR-DEV-0075.requalified-rem0074.json`
+conserva comandi, ambiente, riferimento al predecessore e hash del log e
+della traccia accanto al record. I 314 ingressi misurati corrispondono
+al commit di esecuzione. La sola nuova operazione rispetto alla traccia
+precedente è STAT sul modulo `reports/tests/test_validate_alignment_invariants.py`.
+Il solo hash cambiato fra i file già presenti è quello del test di
+teardown. Una copia temporanea dei file misurati è accettata da
+`_input_findings`. Invertendo il bit meno significativo del primo byte
+del test di teardown si ottiene un solo `input hash mismatch` per quel file.
+
+L'append al manifest G2 aggiunge 375 byte. La rimozione delle sole due
+nuove voci restituisce i byte della base. Il validatore del piano con
+`--base-ref origin/main --authorized-extension` ha rifiutato esattamente
+i tre percorsi del deposito prima della loro ammissione puntuale
+(SHA-256 del rapporto RED
+`945735223cbcd6bd8e30e05edfc31ecde52b14b367ccc5aacd5bfecd68734588`).
+Dopo l'assestamento 37 PASS, 0 FAIL, 2 NOT_EXECUTED per i due strumenti
+esterni facoltativi del piano. Nessun credito sui requisiti.
