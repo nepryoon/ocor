@@ -20532,3 +20532,65 @@ soltanto i tre file di stato. Nessun cambio a codice, test o depositi.
 
 Campagne G6 sospese. E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED,
 PoC e Production NO-GO.
+
+## 2026-12-14T18:05:09Z — REM-0074, iterazione 7, ciclo 0, parità delle letture Git
+
+- Base 43458a85b2f3e6d02bbb5131ade2a27276b5394a della PR #1006, 13 controlli richiesti verdi su
+  05a25fb984fc44f05541f62b28d0c863b926e0e0. Merge 5e4103ba nel candidato con i soli tre
+  file di stato. WIP 3e9f61e03da0756e81c85a99b589a6ce896a9bcf su governed/ocor-dev-rem-0074-fable52-adoption, worktree .ocor/worktrees/rem-0074-fable52-adoption.
+  Codex (OpenAI, designazione gpt-6.3-astra del PO), pacchetto della PR
+  #599 di Claude Fable 5.2 (Anthropic). Revisione preventiva già eseguita
+  da Antigravity CLI, gemini-4-carbon-high (Google), OCOR-DEV-REM-0074-aa8842417890-pre.
+  Tutti e tre i fornitori restano esclusi dalla verifica indipendente.
+- Checksum 8/8. Il Python della radice ha lasciato quattro controlli
+  NOT_EXECUTED e il report generato ha prodotto una deriva temporanea
+  su 0075 nel worktree di preflight. Con Python 3.12.11, 14 PASS e
+  zero derive su 1.697 ingressi. Preflight PASS. Bootstrap CI con
+  timeout 600 s e polling 20 s, 11 servizi READY, zero residui.
+- Autocontrollo B1, contratto 72ded4fa. Il lettore Git accettava un
+  link interrotto per S08 e trattava come assente un percorso non
+  attraversabile per D02. Primo RED ffc1e801. Quattro sottocasi residui
+  nella prima prova di correzione hanno mostrato che l'inversione dei
+  riferimenti conservava l'antenato comune. Nuovo RED dc9fa49d con
+  un commit di rimozione, 26 fallimenti inclusi i sottocasi,
+  SHA-256 815ef93c1eada828ba21bd3da0e19fe42f4b47fcad8933d78640224dfe2abcb2.
+  GREEN 4137278a7cc9eb9bf5f6546d8faa294c6d6c4b55, 52 sottocasi mirati. Suite dei due moduli con
+  120 casi e 900 sottocasi, zero skip. Rispetto a 521d8fff, esiti e
+  chiavi identici per i 17 controlli reali, nessun nuovo blocco.
+  D07 consultivo segnala quattro percorsi di controllo dell'adozione.
+- Inventario dei pin sulle 75 teste. La modifica del modulo di test
+  causa una sola deriva nel candidato. Riqualifica di 0075 con i comandi
+  storici su daemon privato, tetto 2.700 s e polling 20 s. Budget pull
+  2026-12-14T17:56:12.003188+00:00 100;w=3600, nessuna attesa. Undici servizi READY, 14 test PASS
+  senza skip. Etichette Fuseki invariate e zero residui. 314 file
+  misurati, nessuna deriva sui 1.698 ingressi e nessun sigillo riscritto.
+- Quattordici percorsi ammessi su 45b0db8b. Autocontrollo nel dossier
+  reports/assurance/OCOR-DEV-REM-0074-RCCAD/OCOR-DEV-REM-0074.json, 86 righe, 37 prove e
+  30 controlli di coerenza, zero errori. Impronta
+  dell'output aaa39acacab1a0be466628378fbc94bda551af74b79c6ad1eb7f4cf6ad1dad8e.
+  Gate locale sui commit 5e4103ba, 45b0db8b e sul WIP, tetto
+  2.700 s e polling 30 s. Sul WIP 62 PASS,
+  0 FAIL e 7 NOT_EXECUTED.
+  Impronta 4bc46c8e78d7ce466025c671dbb0b4c6beee23a96177ca7321fdd28958123989. La campagna completa,
+  il controllo distinto, la verifica e la CI del candidato restano
+  NOT_EXECUTED in questo passo di correzione.
+- DR-STATUS-CLOSURE-SYNC, comando
+  `python ~/.ocor-codex/rem-0073/resume-440e9e5b/dr.py`.
+  222 voci, 145 intestazioni e 29 storiche.
+  Nessun nuovo disallineamento e nessun task integrato ancora bloccato
+  da una richiesta chiusa. Le 53 differenze pregresse su altri branch
+  restano fuori perimetro. Una intestazione aggiornata.
+  PREAMBLE-RECHECK-BEFORE-STOP, rilettura alle 2026-12-14T18:02:42Z.
+  OCOR-DEV-REM-0073-INPUT-PARITY (2026-12-14), opzione 1,
+  decisa per conto del PO, modello claude-fable-5-2, effort max.
+  Testo originale 40a11efbe6009d3d2887ab526d0d1f492c30a2b4 verificato con SHA-256
+  ebd832c635d444f84178739c12d75183134236334f6ba6c07a4b806b15fe834d. Disposition 9dd55797a71f338f3d265096c0acb65ebe6841c0,
+  stato DECIDED_BY_PO. REM-0073 riprende la precedenza dopo il
+  checkpoint B1. Nessuna seconda unità di codice in questa iterazione.
+- Sincronizzazione governed/state-sync-rem0074-git-paths-20261214, worktree .ocor/worktrees/state-sync-rem0074-git-paths-20261214.
+  Percorso rapido locale massimo 2.700 s, CI massimo 5.400 s dalla
+  prima run, polling 30 s.
+
+Riprendere OCOR-DEV-REM-0073 dal commit 2e976caeb361ad473f17b25e8638152feb655a5d in .ocor/worktrees/rem-0073-measured-weights su governed/ocor-dev-rem-0073-measured-weights. Iterazione 14 di stima 4 senza limite numerico, ciclo 0. Opzione 1 di OCOR-DEV-REM-0073-INPUT-PARITY su 40a11efbe6009d3d2887ab526d0d1f492c30a2b4. Riallineare con merge ordinario, ripetere gli inventari e aggiornare il contratto prima del RED. Iniziare dai dati di campagna e tenere separati i commit di osservazione dello stack. Una sola coppia di riqualifiche sul risultato finale.
+
+E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
