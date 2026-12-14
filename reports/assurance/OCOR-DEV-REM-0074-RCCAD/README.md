@@ -110,3 +110,42 @@ deriva dall'inventario. Prima del merge il rollback lascia l'unità separata.
 Dopo il merge occorre un revert governato con nuova verifica dei gate.
 Nessuna migrazione di dati. E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED,
 PoC e Production NO-GO.
+
+## Iterazione 2, ciclo 0 — contratto A1 prima del RED
+
+Autorità `OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION` del 13 dicembre
+2026, richiesta a `d3f4bc27cd91425505d359d1965ef45ed7408421` con SHA-256
+`acb9008bb44f4f91b78f10b492d0f7d4ff15a454ff16fdc31c047b098844b90f`.
+Autori del pacchetto e dell'adozione invariati. Base di integrazione
+`baf358cd9958498c1a359b131f555d8371da6c19`, merge di allineamento
+`756808eb64954cdd5e0064fe1e488037bf3634f7`. Le dodici aggiunte hanno
+modo e blob identici alla sorgente e gli SHA-256 della tabella precedente.
+Il piano conserva le tredici ammissioni puntuali e il rapporto di main.
+
+Prima delle prove, sulle 75 teste correnti alla nuova base, 1.697 ingressi
+senza deriva. Confrontare le chiavi di `inputs` selezionate con i percorsi
+di `git diff --name-only baf358cd...3ee41ad1` più
+`reports/tests/test_kind_teardown_observation.py`. Un solo pin corrente,
+quello di quest'ultimo file, SHA-256
+`a60f5176de8cd723c802a50858a845a71ec09e443e04f5a77d2b89b3eb180c68`
+in `reports/evidence/G2/OCOR-DEV-0075.requalified-rem0082.json`.
+I due selettori concordano sui 75 percorsi. I 18 riferimenti in dieci REM
+esterne ai completati restano storici. Ripetere la misura sul diff finale.
+Riqualificare 0075 per sola regressione con ingressi misurati e supersession
+prima del gate del candidato. Depositi previsti in `reports/evidence/G2/`
+come `OCOR-DEV-0075.requalified-rem0074.json` e
+`OCOR-DEV-0075.requalified-rem0074.log`, con append al manifest e tracce
+B2 per digest. Nessun credito sui requisiti.
+
+L'oracolo A1 usa l'elenco di `82b71d0` e le costanti della decisione.
+La prova si limita a `reports/tests/test_kind_teardown_observation.py`.
+
+| Superficie | Accettazione | Rifiuto |
+| --- | --- | --- |
+| Insieme | Otto percorsi storici più il solo guard | Assenza, rinomina, aggiunta, perdita di un percorso storico |
+| Identità | File regolare, modo Git 100644, blob bd16fe7c8c9286b96de0e6efdf4062c33a212f20, SHA-256 in tabella | Link, modo eseguibile, indice difforme, singolo byte alterato anche in commento |
+| Sostituzioni in memoria | Stessi byte e identità del file su disco | Differenza nella sostituzione o nella sorgente, anche se l'altra copia è corretta |
+| Prova | Nove digest storici identici e impronta separata del guard | Variazione di workflow storico o supervisore fuori dalle normalizzazioni già autorizzate |
+
+B1 segue in un passo distinto con il proprio RED. La prova A1 non usa
+la storia Git di #599 e non modifica il workflow o le modalità dei controlli.
