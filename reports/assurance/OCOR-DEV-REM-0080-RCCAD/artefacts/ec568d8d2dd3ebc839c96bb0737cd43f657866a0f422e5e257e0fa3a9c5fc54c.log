@@ -1,0 +1,10 @@
+import json
+from pathlib import Path
+from scripts.validate_current_evidence_head import Store, select_current_heads
+paths=['reports/tests/test_classify_pull_request_ci_route.py','reports/tests/test_rem0032_relay_probe.py','scripts/validate_ocor_development_plan.py','reports/planning/OCOR_PLAN_RUN_STATE.json','reports/planning/OCOR_PLANNING_VALIDATION_REPORT.md']
+heads,errors=select_current_heads(Store(Path.cwd(),None))
+assert not errors
+inputs={t:json.loads(h.record.raw).get('inputs',{}) for t,h in heads.items()}
+hits={p:[t for t,i in inputs.items() if p in i] for p in paths}
+print(len(heads),sum(len(set(i)-{'inputs_tree'}) for i in inputs.values()),hits)
+assert not any(hits.values())
