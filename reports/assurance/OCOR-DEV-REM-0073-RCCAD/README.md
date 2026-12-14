@@ -461,3 +461,42 @@ residuals and historical assurance untouched. Revert the candidate on
 rollback. Local gates, preventive review, full campaign, independent
 verification and all required CI checks remain mandatory. No requirement
 credit or change to claims.
+
+## Seven regression deposits, iteration 7 of estimate 4, cycle 0
+
+Codex (OpenAI, PO designation gpt-6.3-astra) executed the regressions on
+`3227399c5404c9dadf145837ea78147d9a84ccc5`. Each row has an exact match
+between collected and executed JUnit identities, zero skips, zero failures
+and zero errors. The record in the listed directory contains the commands,
+predecessor, case digests, pull observation and trace digest.
+
+| Task | Directory | Cases | Measured files |
+| --- | --- | ---: | ---: |
+| 0004 | G0 | 10 | 128 |
+| 0005 | G0 | 6 | 129 |
+| 0050 | G5 | 198 | 144 |
+| 0082 | G2 | 10 | 133 |
+| 0075 | G2 | 14 | 313 |
+| 0079 | G2 | 17 | 271 |
+| REM-0038 | G2 | 22 | 279 |
+
+The last three rows share a single traced development bootstrap and the
+manifest and live checks in a disposable lane. All 11 services were READY.
+The host Fuseki labels stayed unchanged. Teardown left no owned resources.
+The four other task modules ran from the aligned worktree. The static-only
+import exception of 0004 is documented in its record.
+
+On `f5b90ae87bc6eed148d9e88a7b37db6899e45930` a detached worktree
+reproduced selection and pair validation for all seven records. For each
+pair, calling `check_task_record` after removing the log raised
+`FileNotFoundError`. Appending one byte to the original instead produced
+`raw manifest digest mismatch`. The unmodified pair passed on both sides
+of each experiment. With one space appended to B and K in the same copy,
+`check_records` rejected seven input mismatches after accepting all 1,397
+file bindings on the original. Removing 750, 1,516 and 375 bytes starting
+at the first indented object in G0, G2 and G5 respectively restored the
+corresponding main manifest exactly.
+
+This is a checkpoint. Only 0049 still has drift on B. Its replacement
+requires a new full module run before review. No historical run contributes
+counts to the new records. No sealed entries or requirement claims changed.
