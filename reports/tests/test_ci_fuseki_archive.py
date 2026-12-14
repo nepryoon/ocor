@@ -265,8 +265,12 @@ def test_compose_uses_the_ci_image_only_when_the_profile_is_selected(tmp_path):
             fuseki = document["services"]["fuseki"]
             if not isinstance(fuseki["image"], str) or not isinstance(fuseki["build"]["context"], str):
                 raise ValueError("invalid Fuseki fields")
-            assert fuseki["image"] == expected_image, f"{stage} image"
-            assert Path(fuseki["build"]["context"]) == ROOT / "infra/fuseki", f"{stage} context"
+            # Pytest rewrites bare asserts to print both operands, including
+            # arbitrary values from the rendered configuration.
+            if fuseki["image"] != expected_image:
+                raise AssertionError(f"{stage} image")
+            if Path(fuseki["build"]["context"]) != ROOT / "infra/fuseki":
+                raise AssertionError(f"{stage} context")
         except (ValueError, KeyError, TypeError, RecursionError):
             pytest.fail(f"{stage} exit=0 invalid-rendering", pytrace=False)
 
