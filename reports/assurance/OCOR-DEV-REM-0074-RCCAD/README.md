@@ -515,3 +515,28 @@ Rieseguendo la scansione sul candidato cambia il campo `head`.
 La verifica indipendente e la CI del candidato sono pendenti.
 Nessun credito sui requisiti. E1=0, E2=0, Verified=0,
 runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## Ciclo 1, contratto di riparazione prima del RED
+
+Il verdetto `OCOR-DEV-REM-0074-7fc65f19c229-0` del 14 dicembre 2026
+riguarda la copertura dei criteri A1 e B1. SHA-256 del verdetto
+`ec8d012a59ee947101f3c6e603157c01382b8a7638dcb794f80267c969056fe2`.
+Claude Code (claude-opus-5-5, Anthropic) condivide il fornitore con
+Claude Fable 5.2, autore della PR #599. Codex (OpenAI, designazione PO
+gpt-6.3-astra) cura adozione e riparazione. L'esito resta NO_GO.
+
+| Finding | Oracolo positivo | Controprova e causa necessaria |
+| --- | --- | --- |
+| VF-001 | Indice originale e byte correnti identici, con e senza sostituzione | Un byte di commento diverso con indice valido, senza sostituzione e con sostituzione uguale al disco, fallisce per content drift. Anche una sola impronta discordante basta. |
+| VF-002 S02 | Un requisito in tutte e quattro le fonti, ordine delle colonne ininfluente | Intestazioni, forma delle righe e virgolette errate rendono il controllo indisponibile. Una riga valida ma divergente produce il finding del CSV. |
+| VF-002 S03 e S04 | Fonti coerenti e disaccordi di dominio con chiavi attese | Oggetto, lista o stringa di tipo sbagliato bloccano nel punto di lettura corrispondente. |
+| VF-002 S10 | Stato aperto anche con unità vuota, oppure unità assegnata | Identificativo o stato vuoti e unità vuota in IN_REMEDIATION, anche con soli spazi, rendono la voce incompleta. |
+
+Per i dati illeggibili verificare insieme causa, NOT_EXECUTED e FAIL in
+modalità obbligatoria. Il RED usa copie temporanee con controlli rimossi.
+Il GREEN usa i controlli integri. Nessuna modifica al validatore o ai workflow.
+Alla base `f6a970e0b5351be02e5d0441ae3152993430a48e` solo la testa di
+0075 fissa un modulo toccato. La coppia candidata e la traccia già ammesse
+vanno rimisurate. Il dossier aggiorna i percorsi esistenti, con impronte
+dei mutanti e risultati nel record e nella tabella di autocontrollo. Campagna
+e revisione del ciclo 0 restano storiche nel commit `7fc65f19`.
