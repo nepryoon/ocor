@@ -116,6 +116,37 @@
     "toolchain_lock": "infra/toolchain.lock.json",
     "uv": "0.12.5"
   },
+  "independent_verification": {
+    "blocking_findings": 0,
+    "created_at": "2026-12-14T07:34:22Z",
+    "head_sha": "2fad99c856649326c3af81464872b98adfada495",
+    "independence_limits": "Anthropic also provided the different model that made the delegated Compose decision. The verifier checked the implementation against the decision without reconsidering the choice.",
+    "nonblocking_findings": [
+      {
+        "disposition": "The sealed REM-0067 assurance digest describes its execution tree. REM-0082 supersedes the test for the combined PR. Only current task 0075 pins it and received regression requalification under OCOR-DEV-REM-0081-COMPOSE-CONFIG option 1. No historical record changed.",
+        "historical_rem0067_sha256": "5a38b334b0c67557a76abf22a6b91a9ac15d1ca22a1a22713c3a45e66d218cfb",
+        "id": "VF-001",
+        "path": "reports/tests/test_ci_fuseki_archive.py",
+        "rem0082_sha256": "4bb0663cf511cdf7a44790577499b94a183bb105f17c8ad7a46c39997f4923df",
+        "severity": "low"
+      }
+    ],
+    "not_executed": [
+      "The verifier checked the 313 inputs and inputs tree without repeating the 0075 strace measurement.",
+      "PR checks follow the seal."
+    ],
+    "process": "Separate non-interactive process and clean context. Independent four-lane run on the candidate with an exact JUnit union of 60189 cases and zero skips. The verifier reproduced RED, passed 160 cases, killed all 15 mutants and replayed the 0075 regression.",
+    "repair_cycle": 0,
+    "request_id": "OCOR-DEV-REM-0082-2fad99c85664-0",
+    "verdict": "GO_FOR_EVIDENCE_SEAL",
+    "verdict_sha256": "38c4d183aa10f26594e336be30d1b4bd49ef853d298830f96a9894d161e066a8",
+    "verifier": {
+      "agent": "Claude Code",
+      "effort": "high",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic"
+    }
+  },
   "input_measurement": {
     "decision": "EVIDENCE-INPUTS-AND-RETENTION (2026-12-02), A1",
     "execution_commit": "5364b354be5dec021abe93ba51795ea03f2f4811",
@@ -598,17 +629,47 @@
         "provider": "OpenAI",
         "role": "implementer",
         "scope": "REM-0082 steps 1 and 2, preventive review follow-up, contract, Compose rendering, tests and measured 0075 regression"
+      },
+      {
+        "agent": "Codex",
+        "cli_version": "0.177.3",
+        "effort": "NOT_EXPOSED_BY_RUNTIME",
+        "model": "gpt-6.3-astra",
+        "model_basis": "ASTRA-63, PO designation",
+        "provider": "OpenAI",
+        "role": "implementer",
+        "scope": "REM-0082 step 3. Preflight, four-lane qualification, evidence and request for independent verification."
+      },
+      {
+        "agent": "Codex",
+        "effort": "NOT_EXPOSED_BY_RUNTIME",
+        "model": "gpt-6.3-astra",
+        "model_basis": "ASTRA-63, PO designation",
+        "provider": "OpenAI",
+        "role": "implementer",
+        "scope": "REM-0082 step 4, seal and integration of the three changes via PR #975."
       }
     ],
+    "reviewer": {
+      "model": "gemini-4-carbon-high",
+      "process": "Antigravity CLI",
+      "vendor": "Google"
+    },
+    "verifier": {
+      "agent": "Claude Code",
+      "effort": "high",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic"
+    },
     "verifier_excluded_providers": [
-      "xAI",
+      "Google",
       "OpenAI",
-      "Google"
+      "xAI"
     ],
-    "verifier_status": "PENDING_INDEPENDENT_VERIFICATION"
+    "verifier_status": "GO_FOR_EVIDENCE_SEAL"
   },
   "schema_version": "1.0",
-  "status": "CANDIDATE",
+  "status": "SEALED",
   "supersedes": "OCOR-DEV-0075-requalified-rem0081-cb34750a3c45",
   "task_id": "OCOR-DEV-0075",
   "tests_unchanged_from_base": true

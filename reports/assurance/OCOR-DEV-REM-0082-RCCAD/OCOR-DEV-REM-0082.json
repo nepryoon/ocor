@@ -41,7 +41,7 @@
     "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/review-red.log": "68787d7f0ad6ce643d6df431cc191275b46ecd9f37ef1b874114e8ac0eb979df",
     "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/scan.json": "5675a81f9970ed7feb427ae7ae74f4603f80204b6fb6179fc731cb973cafe8a0",
     "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/unicode-green.log": "0a599cad44dae365291a1311c3bab01fbdabb8ba5239d175415b6d6dc806f349",
-    "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0082.json": "9bd16cac33fe3871f79dfa3af4dd0eb15a7866def2c268e156fef8cba9baacf8",
+    "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0082.json": "16f3dbefd554e3a00917f5feb19af39c95f1de8b7a25fe8d182827916995501f",
     "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0082.log": "537b96fe2538678a5f46e530a14ed5b0e7da3cb0f162e8716efb2ac0076eb333",
     "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0082.trace": "b232f126c0a0e24b05c273ed3485e433745443866b5e7cb6c49b37a64cfff531"
   },
@@ -68,6 +68,32 @@
   ],
   "estimate_iterations": 3,
   "execution_input_check": {
+    "before_seal": {
+      "command": "python scripts/check_execution_commit_inputs.py --execution-commit 5364b354be5dec021abe93ba51795ea03f2f4811 --record reports/evidence/G2/OCOR-DEV-0075.requalified-rem0082.json --record reports/assurance/OCOR-DEV-REM-0082-RCCAD/OCOR-DEV-REM-0082.json",
+      "head": "2fad99c856649326c3af81464872b98adfada495",
+      "output": {
+        "checked_artifacts": 20,
+        "checked_inputs": 313,
+        "checked_records": 2,
+        "execution_commit": "5364b354be5dec021abe93ba51795ea03f2f4811",
+        "findings": [],
+        "head": "2fad99c856649326c3af81464872b98adfada495",
+        "records": [
+          {
+            "declared_commit": "5364b354be5dec021abe93ba51795ea03f2f4811",
+            "inputs_checked": 313,
+            "path": "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0082.json"
+          },
+          {
+            "declared_commit": "5364b354be5dec021abe93ba51795ea03f2f4811",
+            "inputs_checked": 0,
+            "path": "reports/assurance/OCOR-DEV-REM-0082-RCCAD/OCOR-DEV-REM-0082.json"
+          }
+        ],
+        "status": "PASS"
+      },
+      "stdout_sha256": "b903d59f53313d335c350b0c2bf26f44b87dfed722b7d5661da38f695d9ed53f"
+    },
     "candidate": {
       "command": "python scripts/check_execution_commit_inputs.py --execution-commit 5364b354be5dec021abe93ba51795ea03f2f4811 --record reports/evidence/G2/OCOR-DEV-0075.requalified-rem0082.json --record reports/assurance/OCOR-DEV-REM-0082-RCCAD/OCOR-DEV-REM-0082.json",
       "output": {
@@ -100,13 +126,12 @@
   },
   "implementer_this_iteration": {
     "agent": "Codex",
-    "cli_version": "0.177.3",
     "effort": "NOT_EXPOSED_BY_RUNTIME",
     "model": "gpt-6.3-astra",
     "model_basis": "ASTRA-63, PO designation",
     "provider": "OpenAI",
     "role": "implementer",
-    "scope": "REM-0082 step 3. Preflight, four-lane qualification, evidence and request for independent verification."
+    "scope": "REM-0082 step 4, seal and integration of the three changes via PR #975."
   },
   "implementers": [
     {
@@ -228,14 +253,59 @@
       "provider": "OpenAI",
       "role": "implementer",
       "scope": "REM-0082 steps 1 and 2, preventive review follow-up, contract, Compose rendering, tests and measured 0075 regression"
+    },
+    {
+      "agent": "Codex",
+      "cli_version": "0.177.3",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "model": "gpt-6.3-astra",
+      "model_basis": "ASTRA-63, PO designation",
+      "provider": "OpenAI",
+      "role": "implementer",
+      "scope": "REM-0082 step 3. Preflight, four-lane qualification, evidence and request for independent verification."
+    },
+    {
+      "agent": "Codex",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "model": "gpt-6.3-astra",
+      "model_basis": "ASTRA-63, PO designation",
+      "provider": "OpenAI",
+      "role": "implementer",
+      "scope": "REM-0082 step 4, seal and integration of the three changes via PR #975."
     }
   ],
   "independent_verification": {
-    "request_id": null,
-    "verdict": null,
-    "verifier": null
+    "blocking_findings": 0,
+    "created_at": "2026-12-14T07:34:22Z",
+    "head_sha": "2fad99c856649326c3af81464872b98adfada495",
+    "independence_limits": "Anthropic also provided the different model that made the delegated Compose decision. The verifier checked the implementation against the decision without reconsidering the choice.",
+    "nonblocking_findings": [
+      {
+        "disposition": "The sealed REM-0067 assurance digest describes its execution tree. REM-0082 supersedes the test for the combined PR. Only current task 0075 pins it and received regression requalification under OCOR-DEV-REM-0081-COMPOSE-CONFIG option 1. No historical record changed.",
+        "historical_rem0067_sha256": "5a38b334b0c67557a76abf22a6b91a9ac15d1ca22a1a22713c3a45e66d218cfb",
+        "id": "VF-001",
+        "path": "reports/tests/test_ci_fuseki_archive.py",
+        "rem0082_sha256": "4bb0663cf511cdf7a44790577499b94a183bb105f17c8ad7a46c39997f4923df",
+        "severity": "low"
+      }
+    ],
+    "not_executed": [
+      "The verifier checked the 313 inputs and inputs tree without repeating the 0075 strace measurement.",
+      "PR checks follow the seal."
+    ],
+    "process": "Separate non-interactive process and clean context. Independent four-lane run on the candidate with an exact JUnit union of 60189 cases and zero skips. The verifier reproduced RED, passed 160 cases, killed all 15 mutants and replayed the 0075 regression.",
+    "repair_cycle": 0,
+    "request_id": "OCOR-DEV-REM-0082-2fad99c85664-0",
+    "verdict": "GO_FOR_EVIDENCE_SEAL",
+    "verdict_sha256": "38c4d183aa10f26594e336be30d1b4bd49ef853d298830f96a9894d161e066a8",
+    "verifier": {
+      "agent": "Claude Code",
+      "effort": "high",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic"
+    }
   },
-  "iteration": 3,
+  "iteration": 4,
   "mutation_probe": {
     "command": "python -m pytest -q --tb=line reports/tests/test_ci_fuseki_archive.py -k \"invalid_shape or version_grammar\"",
     "commit": "5364b354be5dec021abe93ba51795ea03f2f4811",
@@ -2931,6 +3001,25 @@
         "provider": "OpenAI",
         "role": "implementer",
         "scope": "REM-0082 steps 1 and 2, preventive review follow-up, contract, Compose rendering, tests and measured 0075 regression"
+      },
+      {
+        "agent": "Codex",
+        "cli_version": "0.177.3",
+        "effort": "NOT_EXPOSED_BY_RUNTIME",
+        "model": "gpt-6.3-astra",
+        "model_basis": "ASTRA-63, PO designation",
+        "provider": "OpenAI",
+        "role": "implementer",
+        "scope": "REM-0082 step 3. Preflight, four-lane qualification, evidence and request for independent verification."
+      },
+      {
+        "agent": "Codex",
+        "effort": "NOT_EXPOSED_BY_RUNTIME",
+        "model": "gpt-6.3-astra",
+        "model_basis": "ASTRA-63, PO designation",
+        "provider": "OpenAI",
+        "role": "implementer",
+        "scope": "REM-0082 step 4, seal and integration of the three changes via PR #975."
       }
     ],
     "reviewer": {
@@ -2938,7 +3027,12 @@
       "process": "Antigravity CLI",
       "vendor": "Google"
     },
-    "verifier": null
+    "verifier": {
+      "agent": "Claude Code",
+      "effort": "high",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic"
+    }
   },
   "self_check": {
     "files": {
@@ -3800,9 +3894,18 @@
       "table_sha256": "4e80c8d93b07197396e34b00ed3f7e233c8753a10b48bdca386118dea05c912c",
       "tests": 21
     },
-    "scope": "Inventory of the combined PR. Only the Fuseki test receives the changed command response. The plan validator changes literal paths only. Other Python modules are identical to the separate REM-0067 and REM-0081 seals. All unmodified test consumers retain their historical scope."
+    "scope": "Inventory of the combined PR. Only the Fuseki test receives the changed command response. The plan validator changes literal paths only. Other Python modules are identical to the separate REM-0067 and REM-0081 seals. All unmodified test consumers retain their historical scope.",
+    "seal_scan": {
+      "command": "the scan command in self_check.scan followed by python ~/.ocor-codex/rem-0082/integration-20261214/seal.py",
+      "corrections": "None. Extended the regression role snapshots through step 4, including the preventive reviewer exclusion.",
+      "errors": [],
+      "head": "2fad99c856649326c3af81464872b98adfada495",
+      "output_sha256": "365bcce46188ee40ada3336b2c9d4798cf1c32faa67d361916439b0aff862686",
+      "role_checks": 38,
+      "rule": "RECORD-ROLES-COHERENCE-SCAN (2026-11-09)"
+    }
   },
-  "status": "CANDIDATE_AWAITING_INDEPENDENT_VERIFICATION",
+  "status": "SEALED",
   "task_id": "OCOR-DEV-REM-0082",
   "tests": {
     "green": {
