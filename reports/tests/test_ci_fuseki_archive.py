@@ -176,6 +176,7 @@ def test_typed_verifier_exposes_the_ci_label_option():
 
 def test_compose_uses_the_ci_image_only_when_the_profile_is_selected(tmp_path):
     import json
+    import math
     import os
     import re
     import subprocess
@@ -202,10 +203,12 @@ def test_compose_uses_the_ci_image_only_when_the_profile_is_selected(tmp_path):
         try:
             result = subprocess.run(
                 command, cwd=ROOT, env=env, capture_output=True, text=True,
-                timeout=15, check=False,
+                encoding="utf-8", errors="strict", timeout=15, check=False,
             )
         except subprocess.TimeoutExpired:
             pytest.fail(f"{stage} timeout after 15s", pytrace=False)
+        except subprocess.SubprocessError:
+            pytest.fail(f"{stage} process-error", pytrace=False)
         except OSError:
             pytest.fail(f"{stage} unavailable", pytrace=False)
         except UnicodeError:
@@ -223,6 +226,18 @@ def test_compose_uses_the_ci_image_only_when_the_profile_is_selected(tmp_path):
                 ) if reason in result.stderr.lower()), "unclassified")
             pytest.fail(f"{status} cause={cause}", pytrace=False)
         return result.stdout
+
+    def unique_fields(pairs):
+        fields = dict(pairs)
+        if len(fields) != len(pairs):
+            raise ValueError("duplicate key")
+        return fields
+
+    def finite(token):
+        number = float(token)
+        if not math.isfinite(number):
+            raise ValueError("non-finite number")
+        return number
 
     version = invoke(["docker", "compose", "version", "--short"], "Compose version").strip()
     if not re.fullmatch(r"v?[0-9]+[.][0-9]+[.][0-9]+(?:[-+][A-Za-z0-9.+-]+)?", version):
@@ -244,10 +259,14 @@ def test_compose_uses_the_ci_image_only_when_the_profile_is_selected(tmp_path):
         rendered = invoke([*compose, *overlay, "config", "--format", "json"], stage)
         print(f"{stage} exit=0")
         try:
-            fuseki = json.loads(rendered)["services"]["fuseki"]
+            document = json.loads(rendered, object_pairs_hook=unique_fields,
+                                  parse_constant=finite, parse_float=finite)
+            fuseki = document["services"]["fuseki"]
+            if not isinstance(fuseki["image"], str) or not isinstance(fuseki["build"]["context"], str):
+                raise ValueError("invalid Fuseki fields")
             assert fuseki["image"] == expected_image, f"{stage} image"
             assert Path(fuseki["build"]["context"]) == ROOT / "infra/fuseki", f"{stage} context"
-        except (ValueError, KeyError, TypeError):
+        except (ValueError, KeyError, TypeError, RecursionError):
             pytest.fail(f"{stage} exit=0 invalid-rendering", pytrace=False)
 
 
