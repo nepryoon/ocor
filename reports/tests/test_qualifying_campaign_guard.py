@@ -2129,3 +2129,153 @@ def test_supervisor_local_readers(tmp_path, reader):
         path.write_bytes(fault)
         with pytest.raises(GUARD.CampaignError):
             reader(path)
+
+
+# OCOR-DEV-REM-0073-GUARD-SUBTESTS. Exercise the installed pytest XML
+# producer in a disposable checkout, independently of the outer session.
+@pytest.fixture
+def guard_producer(tmp_path, monkeypatch):
+    import shutil
+    import subprocess
+
+    directory = tmp_path / 'reports/tests'
+    directory.mkdir(parents=True)
+    (tmp_path / '.ocor').mkdir()
+    shutil.copyfile(Path(__file__).with_name('conftest.py'), directory / 'conftest.py')
+    monkeypatch.setattr(GUARD, '__file__', str(tmp_path / 'scripts/run_qualifying_campaign.py'))
+    xml = directory / 'guards_junit.xml'
+    proof = tmp_path / '.ocor/guards_junit.proof.json'
+
+    def produce(body, status=0, output=xml, count=3):
+        (directory / 'test_sample.py').write_text(
+            'import pytest\nimport unittest\n'
+            'def test_one(): pass\n'
+            'class Sample(unittest.TestCase):\n'
+            '    def test_many(self):\n'
+            f'        for i in range({count}):\n'
+            '            with self.subTest(i=i):\n'
+            f'                {body}\n', encoding='utf-8')
+        result = subprocess.run(
+            [sys.executable, '-B', '-m', 'pytest', '-q', '-p', 'no:cacheprovider',
+             '--junitxml=' + str(output.relative_to(tmp_path)), 'reports/tests/test_sample.py'],
+            cwd=tmp_path, capture_output=True, text=True, timeout=30, check=False)
+        assert result.returncode == status, result.stdout + result.stderr
+
+    return xml, proof, produce
+
+
+@pytest.mark.parametrize('many', [False, True])
+def test_guard_producer_exact_totals(guard_producer, many):
+    import json
+    import xml.etree.ElementTree as ET
+
+    xml, proof, produce = guard_producer
+    if not many:
+        # Keep both identities, but do not enter a subtest.
+        produce('pass', output=xml.with_name('other.xml'))
+        assert not proof.exists()
+    produce('self.assertLess(i, 3)' if many else 'pass', count=3 if many else 0)
+    assert ET.parse(xml).getroot()[0].get('tests') == ('5' if many else '2')
+    assert GUARD.check_junit(xml) == dict(tests=2, errors=0, failures=0, skipped=0)
+    rows = json.loads(proof.read_bytes())['cases']
+    assert [(r['name'], r['calls'], r['subtests']) for r in rows] == [
+        ('test_one', 1, 0), ('test_many', 1, 3 if many else 0)]
+    if many:
+        for reader in (GUARD.junit_cases, lambda p: GUARD._junit_snapshot(p, part=True)):
+            with pytest.raises(GUARD.CampaignError):
+                reader(xml)
+        other = xml.with_name('runtime_junit_post_approval.xml')
+        other.write_bytes(xml.read_bytes())
+        with pytest.raises(GUARD.CampaignError):
+            GUARD.check_junit(other)
+    proof.unlink()
+    with pytest.raises(GUARD.CampaignError):
+        GUARD.check_junit(xml)
+
+
+@pytest.mark.parametrize(('body', 'status'), [
+    ('self.fail("broken")', 1), ('self.skipTest("missing")', 0),
+    ('raise KeyboardInterrupt()', 2),
+])
+def test_guard_producer_invalidates_stale_proof(guard_producer, body, status):
+    xml, proof, produce = guard_producer
+    proof.write_bytes(b'stale')
+    produce(body, status)
+    assert not proof.exists()
+    with pytest.raises(GUARD.CampaignError):
+        GUARD.check_junit(xml)
+
+
+def test_guard_producer_rejects_tampering(guard_producer):
+    import hashlib
+    import json
+    import os
+
+    xml, proof, produce = guard_producer
+    produce('pass')
+    raw, receipt = xml.read_bytes(), proof.read_bytes()
+
+    def encode(data):
+        return json.dumps(data, sort_keys=True, separators=(',', ':')).encode()
+
+    def reject(data, xml_bytes=raw):
+        xml.write_bytes(xml_bytes)
+        proof.write_bytes(data)
+        with pytest.raises(GUARD.CampaignError):
+            GUARD.check_junit(xml)
+
+    reject(receipt, raw + b'\n')
+    reject(b'{')
+    reject(receipt + b' ')
+    reject(b'{"cases":[],' + receipt[1:])
+    reject(receipt.replace(b'"subtests":3', b'"subtests":2'))
+    for fault in ('total', 'foreign', 'name', 'duplicate', 'missing', 'order', 'calls',
+                  'boolean', 'negative', 'float', 'field', 'extra', 'wrong-digest', 'overflow'):
+        data = json.loads(receipt)
+        del data['checksum']
+        rows = data['cases']
+        content = raw
+        if fault == 'total':
+            content = raw.replace(b'tests="5"', b'tests="99"')
+            assert content != raw
+            data['junit_sha256'] = hashlib.sha256(content).hexdigest()
+        elif fault == 'foreign':
+            rows[0]['classname'] += '.foreign'
+        elif fault == 'name':
+            rows[0]['name'] = 'another'
+        elif fault == 'duplicate':
+            rows[1] = rows[0]
+        elif fault == 'missing':
+            rows.pop()
+        elif fault == 'order':
+            rows.reverse()
+        elif fault == 'calls':
+            rows[0]['calls'] = True
+        elif fault == 'boolean':
+            rows[0]['subtests'] = False
+        elif fault == 'negative':
+            rows[0]['subtests'], rows[1]['subtests'] = -1, 4
+        elif fault == 'float':
+            rows[1]['subtests'] = 3.0
+        elif fault == 'field':
+            del rows[0]['calls']
+        elif fault == 'extra':
+            data['other'] = True
+        elif fault == 'wrong-digest':
+            data['junit_sha256'] = '0' * 64
+        else:
+            rows[0]['subtests'] = 10**100
+        data['checksum'] = hashlib.sha256(encode(data)).hexdigest()
+        reject(encode(data), content)
+    xml.write_bytes(raw)
+    proof.write_bytes(receipt)
+    for path in (xml, proof):
+        moved = path.with_suffix('.original')
+        path.rename(moved)
+        for link in (os.symlink, os.link):
+            link(moved, path)
+            with pytest.raises(GUARD.CampaignError):
+                GUARD.check_junit(xml)
+            path.unlink()
+        moved.rename(path)
+    assert GUARD.check_junit(xml)['tests'] == 2
