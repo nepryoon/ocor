@@ -907,3 +907,54 @@ Local faults exercise error handling only. Check real stack inventory
 twice and read the diagnostic stream on disposable resources. Revert
 supervisor, guard admission and tests together for rollback. No change
 to cadence, limits, qualification, teardown proof or claims.
+
+### Stack observation results
+
+Codex (OpenAI, PO designation gpt-6.3-astra) is the sole implementer
+since the last GO. This is diagnostic work under INPUT-PARITY option 1.
+Contract 6f07abf1 precedes RED c229460e. With Python 3.12.11, pytest
+9.1.1 and the command below, 76 cases failed and six passed (exit 1).
+The SHA-256 before redaction was
+`0427d9da93e462872b3b465369b6d9e85a05adedac10e00457a72b9d4b97ccaf`.
+
+`python -m pytest -q reports/tests/test_qualifying_campaign_guard.py -k test_observation_`
+
+On the intermediate repair, supplementary tests from 59ec4664 exposed
+loss of the primary error during shutdown (one failure, 90 passes with
+`--tb=short`). The first combined run had a syntax error. After that
+correction, the byte guard still rejected the changes as expected.
+On 1a600e07 the focused run passed 91 cases, exit 0. The guard reverses
+25 exact spans to d1a97178. Its four mutations per span and the unrelated
+byte rejection ran with all seven validation-closure modules. The JUnit
+and receipt matched on 1,181 ordered identities and 738 subtests, zero
+failures, errors or skips. All three partition budget tests passed.
+Fault injection exercises local error handling only.
+
+Live check on a fresh worktree at 1a600e07, clean shell, with
+`python scripts/bootstrap_ci_environment.py --execute --timeout 600`.
+The pinned kind v0.29.0 binary created a disposable ocor-poc cluster
+using the v1.33.4 digest from test_ocor_dev_0049.py on a dedicated
+Docker network. After attachment to ocor-bootstrap_ocor-bootstrap,
+two samples five seconds apart checked inspect_stack and check_stack
+against the same initial inventory and inspect_kubernetes_runtimes and
+check_kubernetes_runtimes against the same history. Both services were
+active and admitted with unchanged PIDs and zero restarts. Two runner
+samples were captured and the observer returned zero. The node and
+dedicated network were removed, then the CI bootstrap ran with
+`--teardown --execute`. No residual resources. This check gives no
+credit for a full campaign, the independent review or a requirement.
+
+The files below are in `artefacts/<sha256>.log`. The field
+`raw_output_redactions` covers home prefix replacement with a tilde
+and trimming trailing whitespace. The two summaries retain only the
+final counts and hashes or the live sample records and teardown result.
+
+| Diagnostic | SHA-256 |
+| --- | --- |
+| red | `bf8fc4c18406f438da80031627429c4680536bb4747212f2afa474cfddbca04f` |
+| more | `2994769ebe90c74d4cb74848754e4081ef992afae1a6fb6ed11fab1f5880b1d6` |
+| guard-red | `77ac362e2832393c61c690c3a1001099d70d4ef32b105545cec5e32033042eca` |
+| focused3 | `6ff8f06f899d471de856697729f2294c9648b984f4fac02fac299d1421d4b2f2` |
+| summary | `619816cb279d74fa914c03bba709f7e82c7588b8b5374c2315899c30a590f8d3` |
+| budget.log | `fbd0c07dac63f03318e2b6399504502d714be60bb57c0f095198e4f145f3c248` |
+| live-summary | `e7e8ece3caec61a4acf9a1a7457253d71b16b15509fc5c66df4511bd7de41c98` |
