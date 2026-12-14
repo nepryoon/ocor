@@ -31,6 +31,29 @@
     "python_packages_lock": "ocor-runtime/uv.lock",
     "toolchain_lock": "infra/toolchain.lock.json"
   },
+  "independent_verification": {
+    "blocking_findings": 0,
+    "created_at": "2026-12-14T00:21:22Z",
+    "head_sha": "5c1ac0b556516fbe4d6b762c3d720325e84088fc",
+    "independence_limits": "Anthropic also provided the different model that made the two delegated decisions. The verifier assessed implementation against those decisions, without reconsidering the choices.",
+    "nonblocking_findings": [],
+    "not_executed": [
+      "G15 alignment validator was absent from both trees.",
+      "The verifier did not replay the development bootstrap commands for 0075, 0079 and REM-0038. Standard CI bootstrap was used for the lanes and the 14 static 0075 tests ran separately.",
+      "PR checks follow the seal."
+    ],
+    "process": "Separate non-interactive process and clean context. Independent four-lane run on the candidate, 60189 passed, exact JUnit union and zero skips. Live kind discovery and timeout probe passed.",
+    "repair_cycle": 0,
+    "request_id": "OCOR-DEV-REM-0081-5c1ac0b55651-0",
+    "verdict": "GO_FOR_EVIDENCE_SEAL",
+    "verdict_sha256": "7957e1b54a82dfa6f0240721d68e915b1e0b243bd9fb7f1dae300618506a8f8a",
+    "verifier": {
+      "agent": "Claude Code",
+      "effort": "high",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic"
+    }
+  },
   "input_measurement": {
     "command": "strace -f -y -qq -s 0 -e trace=open,openat,openat2,stat,lstat,newfstatat,statx,getdents,getdents64,execve,execveat,chdir,fchdir -o \"$TRACE\" uv run pytest -q ocor-runtime/tests/tasks/test_ocor_dev_0005.py",
     "decision": "EVIDENCE-INPUTS-AND-RETENTION (2026-12-02), A1",
@@ -242,13 +265,13 @@
         "scope": "RED/GREEN, real Docker and measured requalifications"
       },
       {
-        "agent": "Codex CLI",
+        "agent": "Codex",
         "model": "gpt-6.3-astra",
         "provider": "OpenAI",
         "scope": "Post-#974 alignment and renewed measurements in a private Docker daemon"
       },
       {
-        "agent": "Codex CLI",
+        "agent": "Codex",
         "loop_iteration": 3,
         "model": "gpt-6.3-astra",
         "provider": "OpenAI",
@@ -256,7 +279,7 @@
         "scope": "Qualification, evidence and request for independent verification"
       },
       {
-        "agent": "Codex CLI",
+        "agent": "Codex",
         "loop_iteration": 5,
         "model": "gpt-6.3-astra",
         "provider": "OpenAI",
@@ -264,7 +287,7 @@
         "scope": "Repair 1, tests, replay and measured regressions"
       },
       {
-        "agent": "Codex CLI",
+        "agent": "Codex",
         "loop_iteration": 8,
         "model": "gpt-6.3-astra",
         "provider": "OpenAI",
@@ -272,7 +295,7 @@
         "scope": "Qualification, evidence and request for independent verification"
       },
       {
-        "agent": "Codex CLI",
+        "agent": "Codex",
         "loop_iteration": 1,
         "model": "gpt-6.3-astra",
         "provider": "OpenAI",
@@ -280,16 +303,19 @@
         "scope": "Seal and integration after the 12 December evening restart. Model designation under ASTRA-63."
       },
       {
-        "agent": "Codex CLI 0.177.3",
+        "agent": "Codex",
+        "cli_version": "0.177.3",
         "effort": "NOT_EXPOSED_BY_RUNTIME",
         "model": "gpt-6.3-astra",
-        "model_basis": "ASTRA-63, designazione del PO",
+        "model_basis": "ASTRA-63, PO designation",
         "provider": "OpenAI",
         "role": "reserve implementer",
-        "scope": "REM-0081 iterazione 1, contratto, prove e correzione Helm"
+        "scope": "REM-0081 step 1, contract, tests and Helm correction."
       },
       {
-        "agent": "Codex CLI 0.177.3",
+        "agent": "Codex",
+        "cli_version": "0.177.3",
+        "effort": "NOT_EXPOSED_BY_RUNTIME",
         "model": "gpt-6.3-astra",
         "model_basis": "ASTRA-63, PO designation",
         "provider": "OpenAI",
@@ -315,16 +341,48 @@
         "provider": "OpenAI",
         "role": "implementer",
         "scope": "REM-0081 step 4, JSON checks and fresh measurements."
+      },
+      {
+        "agent": "Codex",
+        "cli_version": "0.177.3",
+        "effort": "NOT_EXPOSED_BY_RUNTIME",
+        "model": "gpt-6.3-astra",
+        "model_basis": "ASTRA-63, PO designation",
+        "provider": "OpenAI",
+        "role": "implementer",
+        "scope": "REM-0081 step 5, review disposition, input checks, full campaign and candidate evidence."
+      },
+      {
+        "agent": "Codex",
+        "effort": "NOT_EXPOSED_BY_RUNTIME",
+        "model": "gpt-6.3-astra",
+        "model_basis": "ASTRA-63, PO designation",
+        "provider": "OpenAI",
+        "role": "implementer",
+        "scope": "REM-0081 step 6, seal and integration of both changes via PR #975."
       }
     ],
+    "reviewer": {
+      "agent": "Antigravity CLI",
+      "model": "gemini-4-carbon-high",
+      "provider": "Google",
+      "reserve": false
+    },
+    "verifier": {
+      "agent": "Claude Code",
+      "effort": "high",
+      "model": "claude-opus-5-5",
+      "provider": "Anthropic"
+    },
     "verifier_excluded_providers": [
+      "Google",
       "OpenAI",
       "xAI"
     ],
-    "verifier_status": "PENDING_INDEPENDENT_VERIFICATION"
+    "verifier_status": "GO_FOR_EVIDENCE_SEAL"
   },
   "schema_version": "1.0",
-  "status": "CANDIDATE",
+  "status": "SEALED",
   "supersedes": "OCOR-DEV-0005-requalified-evidence-inputs-a1-c3d0bd1f7deb",
   "supersession_scope": "Regression only after the Helm ops pod discovery change in test_ocor_dev_0049.py. No requirement credit.",
   "task_id": "OCOR-DEV-0005"
