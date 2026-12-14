@@ -1954,3 +1954,178 @@ def test_weight_input_rejection_is_atomic(tmp_path, channel, fault):
     assert {p: p.read_bytes() for p in tmp_path.rglob('*') if p.is_file()} == before
     with pytest.raises(ValueError):
         weights.generate(metadata, archives, local)
+
+
+# REM-0073-SUPERVISOR-INPUTS. Use the actual CLI and readers. Only collection
+# and coverage are fixtures, as in the original shard transfer tests.
+def supervisor_parts(tmp_path, monkeypatch):
+    parts, output = stub_aggregation(tmp_path, monkeypatch)
+    selections = write_parts(parts, NODEIDS, 3)
+    files = sorted(parts.rglob('runtime_junit_post_approval.xml'))
+    monkeypatch.setattr(sys, 'argv', ['campaign', '--execute', '--aggregate', str(parts),
+                                     '--shard-count', '3', '--output-dir', str(output)])
+    return files, selections, output
+
+
+def supervisor_failure(output, capsys):
+    import json
+    assert GUARD.main() == 1
+    result = json.loads((output / 'campaign_result.json').read_bytes())
+    assert result['status'] == 'FAIL' and result['mode'] == 'AGGREGATE' and result['error']
+    assert json.loads(capsys.readouterr().out)['status'] == 'FAIL'
+    assert not (output / 'runtime_junit_post_approval.xml').exists()
+    assert not (output / 'runtime_coverage_post_approval.json').exists()
+    return result['error']
+
+
+@pytest.mark.parametrize('order', [(0, 1, 2), (0, 2, 1), (1, 0, 2),
+                                   (1, 2, 0), (2, 0, 1), (2, 1, 0)])
+def test_supervisor_per_part_identities(tmp_path, monkeypatch, capsys, order):
+    import json
+    import xml.etree.ElementTree as ET
+    files, selections, output = supervisor_parts(tmp_path, monkeypatch)
+    payloads = [f.read_bytes() for f in files]
+    for path, index in zip(files, order, strict=True):
+        path.write_bytes(payloads[index])
+
+    def identity(node):
+        path, *classes, name = node.split('::')
+        return ('.'.join([path.removesuffix('.py').replace('/', '.'), *classes]), name)
+
+    expected = [sorted(map(identity, group)) for group in selections]
+    assert expected[0] == [identity(HELM)]
+    assert sorted(item for group in expected for item in group) == sorted(map(identity, NODEIDS))
+    if [expected[i] for i in order] != expected:
+        assert 'part' in supervisor_failure(output, capsys)
+        return
+    assert GUARD.main() == 0
+    suites = list(ET.parse(output / files[0].name).getroot())
+    actual = [sorted((c.attrib['classname'], c.attrib['name']) for c in suite) for suite in suites]
+    assert actual == expected
+    result = json.loads((output / 'campaign_result.json').read_bytes())
+    assert [int(s.attrib['tests']) for s in suites] == [len(group) for group in expected]
+    assert [p['tests'] for p in result['parts']] == [len(group) for group in expected]
+    assert result['counts'] == dict(tests=len(NODEIDS), failures=0, errors=0, skipped=0)
+
+
+@pytest.mark.parametrize('bom', [b'', b'\xef\xbb\xbf'])
+def test_supervisor_single_snapshot(tmp_path, monkeypatch, bom):
+    import xml.etree.ElementTree as ET
+    files, _, output = supervisor_parts(tmp_path, monkeypatch)
+    for path in files:
+        path.write_bytes(bom + b'<?xml version="1.0" encoding="UTF-8"?>' +
+                         path.read_bytes().replace(b'name="pytest"', 'name="città"'.encode()))
+    # Alter the backing file just after acquisition. A second parse would
+    # either fail or merge a different suite from the one just checked.
+    read = Path.read_bytes
+    acquired = []
+    def acquire(path):
+        data = read(path)
+        if path in files:
+            acquired.append(path)
+            path.write_bytes(b'<broken')
+        return data
+    monkeypatch.setattr(Path, 'read_bytes', acquire)
+    assert GUARD.main() == 0
+    assert acquired == files
+    assert [s.get('name') for s in ET.parse(output / files[0].name).getroot()] == [
+        f'città-part-{i}' for i in range(1, 4)]
+
+
+@pytest.mark.parametrize('fault', [
+    'utf16', 'nul', 'latin1', 'unknown', 'double-bom', 'invalid', 'broken',
+    'negative', 'total', 'wrapper', 'suite-time', 'case-time', 'missing-time',
+    'missing-tests', 'missing-errors', 'missing-skipped', 'missing-failures',
+    'error', 'failure', 'skipped', 'hidden', 'duplicate', 'extra-suite', 'blank',
+])
+def test_supervisor_invalid_shard_xml(tmp_path, monkeypatch, capsys, fault):
+    import xml.etree.ElementTree as ET
+    files, _, output = supervisor_parts(tmp_path, monkeypatch)
+    path = files[0]
+    raw = path.read_bytes()
+    root = ET.fromstring(raw)
+    suite = root[0]
+    case = suite[0]
+    if fault in ('utf16', 'nul'):
+        raw = raw.decode().encode('utf-16' if fault == 'utf16' else 'utf-16le')
+    elif fault in ('latin1', 'unknown'):
+        codec = 'iso-8859-1' if fault == 'latin1' else 'no-such-codec'
+        raw = f'<?xml version="1.0" encoding="{codec}"?>'.encode() + raw
+    elif fault == 'double-bom':
+        raw = b'\xef\xbb\xbf' * 2 + raw
+    elif fault == 'invalid':
+        raw = raw.replace(b'pytest', b'caf\xe9')
+    elif fault == 'broken':
+        raw = raw[:-2]
+    else:
+        if fault.startswith('missing-'):
+            key = fault.removeprefix('missing-')
+            del (case if key == 'time' else suite).attrib[key]
+        elif fault in ('negative', 'total'):
+            suite.set('tests', '-1' if fault == 'negative' else '99')
+        elif fault == 'wrapper':
+            root.set('tests', '0')
+        elif fault in ('suite-time', 'case-time'):
+            (case if fault == 'case-time' else suite).set('time', 'NaN')
+        elif fault in ('error', 'failure', 'skipped'):
+            ET.SubElement(case, fault)
+        elif fault == 'hidden':
+            ET.SubElement(ET.SubElement(case, 'properties'), 'failure')
+        elif fault == 'duplicate':
+            suite.append(case)
+            suite.set('tests', '2')
+        elif fault == 'extra-suite':
+            ET.SubElement(root, 'testsuite', tests='0')
+        else:
+            case.set('classname', ' ')
+        raw = ET.tostring(root)
+    path.write_bytes(raw)
+    supervisor_failure(output, capsys)
+
+
+@pytest.mark.parametrize('name', ['partition.json', 'campaign_result.json'])
+@pytest.mark.parametrize('bad', [
+    b'\xff', b'{', b'[]', b'{"a":1,"a":2}', b'{"extra":1e999}',
+    b'{"extra":"\\ud800"}', b'{"extra":' + b'[' * 20000 + b']' * 20000 + b'}',
+], ids=['bytes', 'syntax', 'array', 'duplicate', 'infinite', 'surrogate', 'depth'])
+def test_supervisor_invalid_json(tmp_path, monkeypatch, capsys, name, bad):
+    files, _, output = supervisor_parts(tmp_path, monkeypatch)
+    path = files[0].with_name(name)
+    if bad.startswith(b'{"'):
+        bad = path.read_bytes()[:-1] + b',' + bad[1:]
+    path.write_bytes(bad)
+    supervisor_failure(output, capsys)
+
+
+@pytest.mark.parametrize('name', ['partition.json', 'campaign_result.json', 'runtime_junit_post_approval.xml'])
+def test_supervisor_unreadable(tmp_path, monkeypatch, capsys, name):
+    files, _, output = supervisor_parts(tmp_path, monkeypatch)
+    original = Path.read_bytes
+    def read(path):
+        if path == files[0].with_name(name):
+            raise OSError('injected read failure')
+        return original(path)
+    monkeypatch.setattr(Path, 'read_bytes', read)
+    assert 'injected read failure' in supervisor_failure(output, capsys)
+
+
+@pytest.mark.parametrize('duration', [True, float('inf'), -1])
+def test_supervisor_invalid_duration(tmp_path, monkeypatch, capsys, duration):
+    import json
+    files, _, output = supervisor_parts(tmp_path, monkeypatch)
+    path = files[0].with_name('campaign_result.json')
+    path.write_text(json.dumps({**json.loads(path.read_bytes()), 'duration_seconds': duration}))
+    supervisor_failure(output, capsys)
+
+
+@pytest.mark.parametrize('reader', [GUARD.check_junit, GUARD.junit_cases])
+def test_supervisor_local_readers(tmp_path, reader):
+    path = tmp_path / 'local.xml'
+    raw = b'<testsuite tests="1"><testcase classname="a" name="b"/></testsuite>'
+    path.write_bytes(raw)
+    assert reader(path)
+    for fault in [raw.decode().encode('utf-16'), raw.replace(b'"1"', b'"99"'),
+                  raw.replace(b'/>', b'><error/></testcase>'), raw + b'!']:
+        path.write_bytes(fault)
+        with pytest.raises(GUARD.CampaignError):
+            reader(path)
