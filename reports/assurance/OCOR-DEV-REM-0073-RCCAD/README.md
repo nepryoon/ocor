@@ -846,3 +846,43 @@ positive paths on the real stack. Apply the same exact inversion to these
 changes. Perform one final pair of full G2 regression requalifications with
 B2 deposits and reversible insertion after both steps, and recheck the six
 other triples against their execution trees. No qualification credit here.
+
+### Data-reader results
+
+Contract c1c1ed3a, RED 933a810c, GREEN d1a97178. Python 3.12.11,
+pytest 9.1.1. The diagnostic command
+`python -m pytest -q reports/tests/test_qualifying_campaign_guard.py -k test_parity_`
+returned 1 with 25 failures and 30 passes. The original output SHA-256 was
+`3c194ed3fb6de35ed09fc11cc90aaee0eba1699749e054fe662be558038f88bf`.
+It returned 0 with 55 passes after the repair and 61 with additional
+profile and receipt probes. Before admission, the existing
+`GuardReportAdmission` test rejected the changed supervisor. Five exact
+spans now invert to 167c5935. Each span has four negative mutations.
+
+The full seven-module validation-closure command at lines 373–381 passed
+1089 cases and 638 subtests with zero skips. The receipt and XML agree on
+all ordered identities and 1727 total reports. The separate partition
+budget module passed all three cases. Regeneration from the four Actions
+archives reproduced all four projection files and the original profile
+byte for byte. The supervisor read all 2763 function keys.
+
+The following files are stored under `artefacts/<sha256>.log`.
+`raw_output_redactions` replaces the home prefix with a tilde and
+removes trailing whitespace. The guard summary contains the final
+pytest line, reader counts and independent XML and receipt hashes.
+
+| Diagnostic | SHA-256 |
+| --- | --- |
+| red | `7b8dfb872c742f8784e486340cfe1b303118d04811f008d5d7850217ee7cbd52` |
+| guard-red | `4346b48a0dc033d3ba0842d19ce4763c16d1669374f7a077c82e6775c8782c35` |
+| green | `f34fc07dd1622e9d239d4abf5d95e9f4f76a0fb803f569948976105ad4e30eef` |
+| focused | `7cc3e511320605462bef0cff4ebd2111eb0f133f35624112ed268de4be169ae6` |
+| real | `912a091a05fa4186c7391db1f9c197788fe925e0b96a947d974c23403ceb0197` |
+| check.log | `4ee646aa5e0f876e768b2484e50907e994a62066cc4a348aef326414f634e35f` |
+| budget.log | `46a7acae1858f79ad5fadd6872660ec16e70a9c61e378f865a8acc3c4ba36fc4` |
+
+This checkpoint cannot qualify the candidate. The two test inputs of
+0075 and the two script inputs of REM-0038 differ from their candidate
+records at ae9dd3d4. Both regressions remain pending until the separate
+stack step. The other six candidate input sets still match. No external
+review or qualification campaign has been requested for this checkpoint.
