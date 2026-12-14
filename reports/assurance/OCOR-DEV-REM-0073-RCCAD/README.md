@@ -808,3 +808,41 @@ found zero differences in 1697 inputs.
 No requirement credit. Pending work includes the full path and cell
 self-check, preventive review, qualification campaign, independent
 verification and candidate CI. A decision is required for iteration 13.
+
+## Campaign input parity contract, cycle 0, iteration 14
+
+OCOR-DEV-REM-0073-INPUT-PARITY, option 1, 2026-12-14.
+The SHA-256 of the decision request at 40a11efb is
+`ebd832c635d444f84178739c12d75183134236334f6ba6c07a4b806b15fe834d`.
+Codex (OpenAI, PO designation gpt-6.3-astra) aligned 2e976cae with
+4dcc75fd at 167c5935. Only the three state files changed. The inventory
+again found 75 selected heads, 87 task families and 29 intersections.
+All 1537 candidate input bindings and eight predecessors matched.
+Only the 0075 candidate measures the two guard tests. Only the REM-0038
+candidate measures the generator and supervisor. Repeat both inventories
+before integration and stop on additional pins.
+
+| Entry | Positive oracle | Required rejection |
+| --- | --- | --- |
+| Actions archive and calibration | Direct suites and cases, consistent optional wrapper counts, nanosecond times, distinct parameterised identities | Wrong totals, invalid times at any level, hidden containers, suites, cases or outcomes, ambiguous function key |
+| Local reader, part and aggregate | Same tree and identities, local optional attributes retained, measured guard subtests require the existing receipt | Same structural mutations and unreadable input, including a link cycle in either guard file |
+| JSON from listings, results, profiles and part files | Unicode scalar round trip and finite binary64 conversion with zero preserved, including signed zero | Isolated surrogates in keys or values, non-finite numbers, nonzero mantissa converted to zero |
+| Generator and supervisor CLI | Generated profiles load, four real projections and weight file reproduce exactly | Typed rejection and structured FAIL before accepted publication |
+| Historical byte guard | Reverse unique exact spans to supervisor SHA-256 `78207e7439e221a423fc45e84309c900e2d46631263fd0dc82c42fbb57fd644a` | Missing, moved, duplicated, changed span or unrelated byte |
+
+Use generated trees and paired reader checks, decimal arithmetic for the
+numeric oracle and fresh disposable CLI outputs. Generator errors are
+ValueError and supervisor boundary errors are CampaignError. Keep the
+low-level profile constructor's ValueError contract. Preserve all existing
+cases, timings, selection, isolation, provenance, CLI options and gates.
+Roll back the data changes and admission together by revert.
+
+Stack observation follows in a separate commit. Validate Docker, systemctl
+and observer data before use, including UTF-8, shape, types, finite values,
+unique identities and required fields. Test process release after signal,
+read and wait faults. Required failures remain fatal and diagnostics remain
+redacted, explicit and non-blocking. Retain the teardown proof and exercise
+positive paths on the real stack. Apply the same exact inversion to these
+changes. Perform one final pair of full G2 regression requalifications with
+B2 deposits and reversible insertion after both steps, and recheck the six
+other triples against their execution trees. No qualification credit here.
