@@ -306,14 +306,30 @@ class GitTree(Tree):
         self.ref = _oid(_git(repo, "rev-parse", "--verify", "--end-of-options", f"{ref}^{{commit}}"))
 
     def _entries(self, pathspec: str, *, recursive: bool = False) -> dict[str, tuple[str, str]]:
-        # Only a successful tree listing can establish absence. A missing blob
-        # named in that listing is an I/O failure, including for optional files.
+        entries = self._listing(pathspec, recursive=recursive)
+        if not entries and not recursive:
+            # ls-tree also returns an empty listing below a blob. Only a
+            # missing path beneath a real directory is optional absence.
+            for parent in Path(pathspec).parents:
+                if not parent.parts:
+                    break
+                name = parent.as_posix()
+                ancestor = self._listing(name, recursive=False)
+                if ancestor:
+                    if ancestor[name][0] != "040000 tree":
+                        raise ValidatorError(f"{name} is not a directory")
+                    break
+        return entries
+
+    def _listing(self, pathspec: str, *, recursive: bool) -> dict[str, tuple[str, str]]:
+        # Reject links and gitlinks before testing existence or filtering
+        # by suffix, just as DirectoryTree does during traversal.
         entries: dict[str, tuple[str, str]] = {}
         options = ["-r"] if recursive else []
         listing = _git(self.repo, "ls-tree", *options, "-z", "--full-tree", self.ref, "--", pathspec)
         for row in _fields(listing):
             header, _, path = row.partition("\t")
-            match = re.fullmatch(r"(040000 tree|100(?:644|755) blob|120000 blob|160000 commit) ([a-f0-9]{40})", header)
+            match = re.fullmatch(r"(040000 tree|100(?:644|755) blob) ([a-f0-9]{40})", header)
             expected = path.startswith(pathspec + "/") if recursive else path == pathspec
             if not match or not expected or path in entries:
                 raise ValidatorError("invalid Git tree listing")
