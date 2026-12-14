@@ -412,3 +412,29 @@ La prova dei quattordici percorsi è in `evidence_paths_precheck`.
 Il gate sul commit che include il presente dossier si registra nello
 state sync. La campagna completa, il verifier e la CI del candidato
 restano NOT_EXECUTED in questo passo. Nessun credito sui requisiti.
+
+## Iterazione 7, ciclo 0 — contratto B1 per i percorsi Git non attraversabili
+
+Il merge `5e4103ba` dalla base `43458a85` incorpora solo i tre file di stato.
+L'inventario delle 75 teste rileva sulla base un solo pin coinvolto,
+il modulo dei test del teardown in OCOR-DEV-0075. La sua riqualifica
+candidata misura anche il modulo dei test del validatore. Ogni modifica
+di quel modulo richiede una nuova misura.
+
+Una lettura facoltativa distingue l'assenza del percorso dalla presenza
+di un componente che ne impedisce l'attraversamento. Un esperimento
+su un repository temporaneo ha dato due risultati discordanti. Su Git,
+S08 considerava esistente un collegamento simbolico interrotto e
+`claims_of` restituiva un dizionario vuoto quando `reports/development`
+era un file. Su disco entrambe le letture erano rifiutate.
+
+Prima della correzione, confrontare i due lettori sullo stesso albero
+committato. L'oracolo è il tipo di voce costruita nella fixture, senza
+seguire link. Con directory regolari, un file valido è leggibile e un
+percorso mancante restituisce assenza. Con un antenato file o link,
+anche a più livelli di distanza, read, exists e files devono rifiutare.
+D02 deve risultare NOT_EXECUTED e il giudizio obbligatorio FAIL, in
+entrambe le direzioni del confronto. Verificare anche i link diretti e
+interrotti in S08 e nelle enumerazioni, anche quando il suffisso li
+escluderebbe dalla selezione. Conservare il confronto sui dati reali
+dei 17 controlli e tutti i casi precedenti.
