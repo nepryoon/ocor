@@ -1,0 +1,1065 @@
+{
+  "alignment": "f5728be7602d5360d0f011f94eba11189eac3790",
+  "artifact_digests": {
+    "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/execution-inputs.json": "045301b30062c3721462a80fe5088de9cafd61b7ad048cbe7771ea252bddae50",
+    "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/green.log": "2f441ef3f3540f9b4115f245f8f3382dcb73ff6c459f122d8f6eeac9c6dcb653",
+    "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/inventory.json": "a35bc5694bdbd744890b2f416f3a2d6ae4e15d5e3dd40608624fe12b5bc24e05",
+    "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/pins.log": "89ff6c6565d1dce97c22dacac221491df384d776f851b5d612b5eb2257bb7bb6",
+    "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/red-strict.log": "2b79707d56fd1cf0c699533876b33a4e72f87ef1e00f282f5a633b71e0e26c0c",
+    "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/red-unicode.log": "bb4028e95c9497f133ec7ff7627ea1eae02fedb955c7688560deae017dbaa96d",
+    "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/red.log": "4a653d6b2909cbba555d95c11aed8642ec1576714943d54c3bc40328ea9f085a",
+    "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/scan.json": "3f8e02c23542e4281ec76930a1cddfee9a25a297eed3a9c1ba62b5ebd4e419cf",
+    "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/unicode-green.log": "0a599cad44dae365291a1311c3bab01fbdabb8ba5239d175415b6d6dc806f349",
+    "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0082.json": "2b11df14d2252a3f20a0a3b0d55de3dc4eab1a89662d411628cef89d583aa01f",
+    "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0082.log": "cb8356ba5d0091412eba7970d5effbee118fb906138a5e5a39fb5df60f3e3a99",
+    "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0082.trace": "b232f126c0a0e24b05c273ed3485e433745443866b5e7cb6c49b37a64cfff531"
+  },
+  "base_sha": "cfa589247bea0f916232434ac74bf825ddc053ac",
+  "branch": "governed/ocor-dev-rem-0082-compose-config",
+  "candidate_ci": "NOT_EXECUTED",
+  "claims": {
+    "E1": 0,
+    "E2": 0,
+    "PoC_GO": "NO-GO",
+    "Production_readiness": "NO-GO",
+    "Verified": 0,
+    "runtime_conformance": "NOT_ESTABLISHED"
+  },
+  "commit": "180693f39bbfdbad492ba774fb806a9b922b5aa2",
+  "commit_role": "Execution commit of the measured 0075 regression, before the refreshed deposit.",
+  "compose_version": "5.8.1",
+  "contract": "reports/assurance/OCOR-DEV-REM-0082-RCCAD/README.md",
+  "created_at": "2026-12-14T03:28:04.862134+00:00",
+  "diagnostic_runs": [
+    "235a7079 and 59412454 predate the final Unicode checks. Neither contributes to the current measured regression."
+  ],
+  "estimate_iterations": 3,
+  "execution_input_check": {
+    "command": "python scripts/check_execution_commit_inputs.py --execution-commit 180693f39bbfdbad492ba774fb806a9b922b5aa2 --record reports/evidence/G2/OCOR-DEV-0075.requalified-rem0082.json",
+    "path": "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/execution-inputs.json",
+    "sha256": "045301b30062c3721462a80fe5088de9cafd61b7ad048cbe7771ea252bddae50",
+    "status": "PASS"
+  },
+  "implementers": [
+    {
+      "agent": "Grok Build",
+      "model": "grok-4.7",
+      "provider": "xAI",
+      "scope": "Original contract"
+    },
+    {
+      "agent": "Codex",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "model": "NOT_EXPOSED_BY_RUNTIME",
+      "provider": "OpenAI",
+      "scope": "RED/GREEN, real Docker and measured requalifications"
+    },
+    {
+      "agent": "Codex",
+      "model": "gpt-6.3-astra",
+      "provider": "OpenAI",
+      "scope": "Post-#974 alignment and renewed measurements in a private Docker daemon"
+    },
+    {
+      "agent": "Codex",
+      "loop_iteration": 3,
+      "model": "gpt-6.3-astra",
+      "provider": "OpenAI",
+      "role": "reserve implementer",
+      "scope": "Qualification, evidence and request for independent verification"
+    },
+    {
+      "agent": "Codex",
+      "loop_iteration": 5,
+      "model": "gpt-6.3-astra",
+      "provider": "OpenAI",
+      "role": "reserve implementer",
+      "scope": "Repair 1, tests, replay and measured regressions"
+    },
+    {
+      "agent": "Codex",
+      "loop_iteration": 8,
+      "model": "gpt-6.3-astra",
+      "provider": "OpenAI",
+      "role": "reserve implementer",
+      "scope": "Qualification, evidence and request for independent verification"
+    },
+    {
+      "agent": "Codex",
+      "loop_iteration": 1,
+      "model": "gpt-6.3-astra",
+      "provider": "OpenAI",
+      "role": "reserve implementer",
+      "scope": "Seal and integration after the 12 December evening restart. Model designation under ASTRA-63."
+    },
+    {
+      "agent": "Codex",
+      "cli_version": "0.177.3",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "model": "gpt-6.3-astra",
+      "model_basis": "ASTRA-63, PO designation",
+      "provider": "OpenAI",
+      "role": "reserve implementer",
+      "scope": "REM-0081 step 1, contract, tests and Helm correction."
+    },
+    {
+      "agent": "Codex",
+      "cli_version": "0.177.3",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "model": "gpt-6.3-astra",
+      "model_basis": "ASTRA-63, PO designation",
+      "provider": "OpenAI",
+      "role": "reserve implementer",
+      "scope": "REM-0081 step 2, traceability and measured G2 regressions"
+    },
+    {
+      "agent": "Codex",
+      "cli_version": "0.177.3",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "model": "gpt-6.3-astra",
+      "model_basis": "ASTRA-63, PO designation",
+      "provider": "OpenAI",
+      "role": "implementer",
+      "scope": "REM-0081 step 3, alignment and measured regressions."
+    },
+    {
+      "agent": "Codex",
+      "cli_version": "0.177.3",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "model": "gpt-6.3-astra",
+      "model_basis": "ASTRA-63, PO designation",
+      "provider": "OpenAI",
+      "role": "implementer",
+      "scope": "REM-0081 step 4, JSON checks and fresh measurements."
+    },
+    {
+      "agent": "Codex",
+      "cli_version": "0.177.3",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "model": "gpt-6.3-astra",
+      "model_basis": "ASTRA-63, PO designation",
+      "provider": "OpenAI",
+      "role": "implementer",
+      "scope": "REM-0081 step 5, review disposition, input checks, full campaign and candidate evidence."
+    },
+    {
+      "agent": "Codex",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "model": "gpt-6.3-astra",
+      "model_basis": "ASTRA-63, PO designation",
+      "provider": "OpenAI",
+      "role": "implementer",
+      "scope": "REM-0081 step 6, seal and integration of both changes via PR #975."
+    },
+    {
+      "agent": "Codex",
+      "cli_version": "0.177.3",
+      "model": "gpt-6.3-astra",
+      "model_basis": "ASTRA-63, PO designation",
+      "provider": "OpenAI",
+      "role": "implementer",
+      "scope": "REM-0082 step 1, contract, Compose rendering, tests and measured 0075 regression"
+    }
+  ],
+  "independent_verification": {
+    "request_id": null,
+    "verdict": null,
+    "verifier": null
+  },
+  "iteration": 1,
+  "normative_refs": [
+    "OCOR-DEV-REM-0081-COMPOSE-CONFIG (2026-12-14) option 1",
+    "OCOR-DEV-0075",
+    "FUSEKI-ETICHETTA-CI (2026-11-21)",
+    "EVIDENCE-INPUTS-AND-RETENTION (2026-12-02)"
+  ],
+  "parent_seal": "8ffaf2455063083e4093aabdf24a1d1a538262ff",
+  "preventive_review": {
+    "request_id": null,
+    "reviewer": null,
+    "verdict": null
+  },
+  "qualification": "NOT_EXECUTED",
+  "raw_output_redactions": [
+    "Replaced home with ~ and the temporary pytest root with <tmp> in diagnostic logs. Replaced the repeated synthetic marker with its repetition count."
+  ],
+  "regression_records": [
+    "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0082.json"
+  ],
+  "repair_cycle": 0,
+  "roles": {
+    "excluded_providers": [
+      "OpenAI",
+      "xAI"
+    ],
+    "implementers": [
+      {
+        "agent": "Grok Build",
+        "model": "grok-4.7",
+        "provider": "xAI",
+        "scope": "Original contract"
+      },
+      {
+        "agent": "Codex",
+        "effort": "NOT_EXPOSED_BY_RUNTIME",
+        "model": "NOT_EXPOSED_BY_RUNTIME",
+        "provider": "OpenAI",
+        "scope": "RED/GREEN, real Docker and measured requalifications"
+      },
+      {
+        "agent": "Codex",
+        "model": "gpt-6.3-astra",
+        "provider": "OpenAI",
+        "scope": "Post-#974 alignment and renewed measurements in a private Docker daemon"
+      },
+      {
+        "agent": "Codex",
+        "loop_iteration": 3,
+        "model": "gpt-6.3-astra",
+        "provider": "OpenAI",
+        "role": "reserve implementer",
+        "scope": "Qualification, evidence and request for independent verification"
+      },
+      {
+        "agent": "Codex",
+        "loop_iteration": 5,
+        "model": "gpt-6.3-astra",
+        "provider": "OpenAI",
+        "role": "reserve implementer",
+        "scope": "Repair 1, tests, replay and measured regressions"
+      },
+      {
+        "agent": "Codex",
+        "loop_iteration": 8,
+        "model": "gpt-6.3-astra",
+        "provider": "OpenAI",
+        "role": "reserve implementer",
+        "scope": "Qualification, evidence and request for independent verification"
+      },
+      {
+        "agent": "Codex",
+        "loop_iteration": 1,
+        "model": "gpt-6.3-astra",
+        "provider": "OpenAI",
+        "role": "reserve implementer",
+        "scope": "Seal and integration after the 12 December evening restart. Model designation under ASTRA-63."
+      },
+      {
+        "agent": "Codex",
+        "cli_version": "0.177.3",
+        "effort": "NOT_EXPOSED_BY_RUNTIME",
+        "model": "gpt-6.3-astra",
+        "model_basis": "ASTRA-63, PO designation",
+        "provider": "OpenAI",
+        "role": "reserve implementer",
+        "scope": "REM-0081 step 1, contract, tests and Helm correction."
+      },
+      {
+        "agent": "Codex",
+        "cli_version": "0.177.3",
+        "effort": "NOT_EXPOSED_BY_RUNTIME",
+        "model": "gpt-6.3-astra",
+        "model_basis": "ASTRA-63, PO designation",
+        "provider": "OpenAI",
+        "role": "reserve implementer",
+        "scope": "REM-0081 step 2, traceability and measured G2 regressions"
+      },
+      {
+        "agent": "Codex",
+        "cli_version": "0.177.3",
+        "effort": "NOT_EXPOSED_BY_RUNTIME",
+        "model": "gpt-6.3-astra",
+        "model_basis": "ASTRA-63, PO designation",
+        "provider": "OpenAI",
+        "role": "implementer",
+        "scope": "REM-0081 step 3, alignment and measured regressions."
+      },
+      {
+        "agent": "Codex",
+        "cli_version": "0.177.3",
+        "effort": "NOT_EXPOSED_BY_RUNTIME",
+        "model": "gpt-6.3-astra",
+        "model_basis": "ASTRA-63, PO designation",
+        "provider": "OpenAI",
+        "role": "implementer",
+        "scope": "REM-0081 step 4, JSON checks and fresh measurements."
+      },
+      {
+        "agent": "Codex",
+        "cli_version": "0.177.3",
+        "effort": "NOT_EXPOSED_BY_RUNTIME",
+        "model": "gpt-6.3-astra",
+        "model_basis": "ASTRA-63, PO designation",
+        "provider": "OpenAI",
+        "role": "implementer",
+        "scope": "REM-0081 step 5, review disposition, input checks, full campaign and candidate evidence."
+      },
+      {
+        "agent": "Codex",
+        "effort": "NOT_EXPOSED_BY_RUNTIME",
+        "model": "gpt-6.3-astra",
+        "model_basis": "ASTRA-63, PO designation",
+        "provider": "OpenAI",
+        "role": "implementer",
+        "scope": "REM-0081 step 6, seal and integration of both changes via PR #975."
+      },
+      {
+        "agent": "Codex",
+        "cli_version": "0.177.3",
+        "model": "gpt-6.3-astra",
+        "model_basis": "ASTRA-63, PO designation",
+        "provider": "OpenAI",
+        "role": "implementer",
+        "scope": "REM-0082 step 1, contract, Compose rendering, tests and measured 0075 regression"
+      }
+    ],
+    "reviewer": null,
+    "verifier": null
+  },
+  "self_check": {
+    "files": {
+      "ocor-runtime/tests/tasks/test_ocor_dev_0049.py": {
+        "consumers": 264,
+        "definitions": 225,
+        "rows": 0
+      },
+      "reports/tests/rem0067_fuseki_probe.py": {
+        "consumers": 2,
+        "definitions": 6,
+        "rows": 0
+      },
+      "reports/tests/rem0081_kind_probe.py": {
+        "consumers": 12,
+        "definitions": 3,
+        "rows": 0
+      },
+      "reports/tests/test_ci_fuseki_archive.py": {
+        "consumers": 30,
+        "definitions": 35,
+        "rows": 30
+      },
+      "reports/tests/test_rem0081_helm_ops_pod_discovery.py": {
+        "consumers": 14,
+        "definitions": 16,
+        "rows": 0
+      },
+      "scripts/bootstrap_ci_environment.py": {
+        "consumers": 24,
+        "definitions": 24,
+        "rows": 0
+      },
+      "scripts/validate_ocor_development_plan.py": {
+        "consumers": 13,
+        "definitions": 10,
+        "rows": 0
+      },
+      "scripts/verify_external_services.py": {
+        "consumers": 13,
+        "definitions": 24,
+        "rows": 0
+      }
+    },
+    "first_application_iteration": 1,
+    "generated_cases": {
+      "base_faults": 5,
+      "invalid_numbers_keys_depth": 6,
+      "malformed_version": 3,
+      "mandatory_value_omitted": 8,
+      "stage_faults": 6,
+      "unicode": 9,
+      "wrong_field_by_profile": 4
+    },
+    "inventory_command": "git diff --name-only origin/main HEAD -- '*.py' and AST walk for definitions and calls. Search for invoke, ci_resources, loads, run, subprocess and filesystem consumers.",
+    "result": "PASS within the changed scope. Independent oracles use real Compose, literal tag and path pairs, exact argv and strict UTF-8 round trips.",
+    "rows": [
+      {
+        "controls": {
+          "finite_numbers": "PASS on the pinned fixture. No new numeric domain or external numeric conversion in the delta.",
+          "input_decoding": "PASS on the checked-in fixture or the existing CLI output in the UTF-8 environment.",
+          "normative_records": "N/A because this guard makes no normative record.",
+          "resources": "PASS for the unchanged read or subprocess call on this fixture. No resource lifetime changed.",
+          "types_before_conversion": "PASS on the actual fixture via the original assertions. No new conversions in this consumer."
+        },
+        "file": "reports/tests/test_ci_fuseki_archive.py",
+        "function": "test_dockerfile_consumes_local_archive_and_keeps_digest_check",
+        "limits": "Historical fixture only. No credit for untested malformed variants of unrelated files or commands. The decision freezes this case.",
+        "oracle": "Existing assertion in test_dockerfile_consumes_local_archive_and_keeps_digest_check. This path receives no rendered Compose CLI document.",
+        "paths": [
+          "13 read_text \u2014 Unmodified fixture at line 13"
+        ],
+        "reads_external_data": true,
+        "tests": [
+          "reports/tests/test_ci_fuseki_archive.py::test_dockerfile_consumes_local_archive_and_keeps_digest_check"
+        ]
+      },
+      {
+        "controls": {
+          "finite_numbers": "PASS on the pinned fixture. No new numeric domain or external numeric conversion in the delta.",
+          "input_decoding": "PASS on the checked-in fixture or the existing CLI output in the UTF-8 environment.",
+          "normative_records": "N/A because this guard makes no normative record.",
+          "resources": "PASS for the unchanged read or subprocess call on this fixture. No resource lifetime changed.",
+          "types_before_conversion": "PASS on the actual fixture via the original assertions. No new conversions in this consumer."
+        },
+        "file": "reports/tests/test_ci_fuseki_archive.py",
+        "function": "test_every_full_stack_job_restores_exact_key_before_verified_build",
+        "limits": "Historical fixture only. No credit for untested malformed variants of unrelated files or commands. The decision freezes this case.",
+        "oracle": "Existing assertion in test_every_full_stack_job_restores_exact_key_before_verified_build. This path receives no rendered Compose CLI document.",
+        "paths": [
+          "21 safe_load \u2014 Unmodified fixture at line 21"
+        ],
+        "reads_external_data": true,
+        "tests": [
+          "reports/tests/test_ci_fuseki_archive.py::test_every_full_stack_job_restores_exact_key_before_verified_build"
+        ]
+      },
+      {
+        "controls": {
+          "finite_numbers": "PASS on the pinned fixture. No new numeric domain or external numeric conversion in the delta.",
+          "input_decoding": "PASS on the checked-in fixture or the existing CLI output in the UTF-8 environment.",
+          "normative_records": "N/A because this guard makes no normative record.",
+          "resources": "PASS for the unchanged read or subprocess call on this fixture. No resource lifetime changed.",
+          "types_before_conversion": "PASS on the actual fixture via the original assertions. No new conversions in this consumer."
+        },
+        "file": "reports/tests/test_ci_fuseki_archive.py",
+        "function": "test_every_full_stack_job_restores_exact_key_before_verified_build",
+        "limits": "Historical fixture only. No credit for untested malformed variants of unrelated files or commands. The decision freezes this case.",
+        "oracle": "Existing assertion in test_every_full_stack_job_restores_exact_key_before_verified_build. This path receives no rendered Compose CLI document.",
+        "paths": [
+          "21 read_text \u2014 Unmodified fixture at line 21"
+        ],
+        "reads_external_data": true,
+        "tests": [
+          "reports/tests/test_ci_fuseki_archive.py::test_every_full_stack_job_restores_exact_key_before_verified_build"
+        ]
+      },
+      {
+        "controls": {
+          "finite_numbers": "PASS on the pinned fixture. No new numeric domain or external numeric conversion in the delta.",
+          "input_decoding": "PASS on the checked-in fixture or the existing CLI output in the UTF-8 environment.",
+          "normative_records": "N/A because this guard makes no normative record.",
+          "resources": "PASS for the unchanged read or subprocess call on this fixture. No resource lifetime changed.",
+          "types_before_conversion": "PASS on the actual fixture via the original assertions. No new conversions in this consumer."
+        },
+        "file": "reports/tests/test_ci_fuseki_archive.py",
+        "function": "docker",
+        "limits": "Historical fixture only. No credit for untested malformed variants of unrelated files or commands. The decision freezes this case.",
+        "oracle": "Existing assertion in test_ci_build_checks_archive_and_removes_context. This path receives no rendered Compose CLI document.",
+        "paths": [
+          "78 read_bytes \u2014 Unmodified fixture at line 78"
+        ],
+        "reads_external_data": true,
+        "tests": [
+          "reports/tests/test_ci_fuseki_archive.py::test_ci_build_checks_archive_and_removes_context"
+        ]
+      },
+      {
+        "controls": {
+          "finite_numbers": "PASS on the pinned fixture. No new numeric domain or external numeric conversion in the delta.",
+          "input_decoding": "PASS on the checked-in fixture or the existing CLI output in the UTF-8 environment.",
+          "normative_records": "N/A because this guard makes no normative record.",
+          "resources": "PASS for the unchanged read or subprocess call on this fixture. No resource lifetime changed.",
+          "types_before_conversion": "PASS on the actual fixture via the original assertions. No new conversions in this consumer."
+        },
+        "file": "reports/tests/test_ci_fuseki_archive.py",
+        "function": "test_scope_gates_run_before_any_step_writes_into_the_worktree",
+        "limits": "Historical fixture only. No credit for untested malformed variants of unrelated files or commands. The decision freezes this case.",
+        "oracle": "Existing assertion in test_scope_gates_run_before_any_step_writes_into_the_worktree. This path receives no rendered Compose CLI document.",
+        "paths": [
+          "126 safe_load \u2014 Unmodified fixture at line 126"
+        ],
+        "reads_external_data": true,
+        "tests": [
+          "reports/tests/test_ci_fuseki_archive.py::test_scope_gates_run_before_any_step_writes_into_the_worktree"
+        ]
+      },
+      {
+        "controls": {
+          "finite_numbers": "PASS on the pinned fixture. No new numeric domain or external numeric conversion in the delta.",
+          "input_decoding": "PASS on the checked-in fixture or the existing CLI output in the UTF-8 environment.",
+          "normative_records": "N/A because this guard makes no normative record.",
+          "resources": "PASS for the unchanged read or subprocess call on this fixture. No resource lifetime changed.",
+          "types_before_conversion": "PASS on the actual fixture via the original assertions. No new conversions in this consumer."
+        },
+        "file": "reports/tests/test_ci_fuseki_archive.py",
+        "function": "test_scope_gates_run_before_any_step_writes_into_the_worktree",
+        "limits": "Historical fixture only. No credit for untested malformed variants of unrelated files or commands. The decision freezes this case.",
+        "oracle": "Existing assertion in test_scope_gates_run_before_any_step_writes_into_the_worktree. This path receives no rendered Compose CLI document.",
+        "paths": [
+          "126 read_text \u2014 Unmodified fixture at line 126"
+        ],
+        "reads_external_data": true,
+        "tests": [
+          "reports/tests/test_ci_fuseki_archive.py::test_scope_gates_run_before_any_step_writes_into_the_worktree"
+        ]
+      },
+      {
+        "controls": {
+          "finite_numbers": "PASS on the pinned fixture. No new numeric domain or external numeric conversion in the delta.",
+          "input_decoding": "PASS on the checked-in fixture or the existing CLI output in the UTF-8 environment.",
+          "normative_records": "N/A because this guard makes no normative record.",
+          "resources": "PASS for the unchanged read or subprocess call on this fixture. No resource lifetime changed.",
+          "types_before_conversion": "PASS on the actual fixture via the original assertions. No new conversions in this consumer."
+        },
+        "file": "reports/tests/test_ci_fuseki_archive.py",
+        "function": "test_ci_profile_replaces_only_the_fuseki_image_and_jvm_args",
+        "limits": "Historical fixture only. No credit for untested malformed variants of unrelated files or commands. The decision freezes this case.",
+        "oracle": "Existing assertion in test_ci_profile_replaces_only_the_fuseki_image_and_jvm_args. This path receives no rendered Compose CLI document.",
+        "paths": [
+          "155 ci_resources \u2014 Unmodified fixture at line 155"
+        ],
+        "reads_external_data": true,
+        "tests": [
+          "reports/tests/test_ci_fuseki_archive.py::test_ci_profile_replaces_only_the_fuseki_image_and_jvm_args"
+        ]
+      },
+      {
+        "controls": {
+          "finite_numbers": "PASS on the pinned fixture. No new numeric domain or external numeric conversion in the delta.",
+          "input_decoding": "PASS on the checked-in fixture or the existing CLI output in the UTF-8 environment.",
+          "normative_records": "N/A because this guard makes no normative record.",
+          "resources": "PASS for the unchanged read or subprocess call on this fixture. No resource lifetime changed.",
+          "types_before_conversion": "PASS on the actual fixture via the original assertions. No new conversions in this consumer."
+        },
+        "file": "reports/tests/test_ci_fuseki_archive.py",
+        "function": "test_ci_profile_replaces_only_the_fuseki_image_and_jvm_args",
+        "limits": "Historical fixture only. No credit for untested malformed variants of unrelated files or commands. The decision freezes this case.",
+        "oracle": "Existing assertion in test_ci_profile_replaces_only_the_fuseki_image_and_jvm_args. This path receives no rendered Compose CLI document.",
+        "paths": [
+          "156 loads \u2014 Unmodified fixture at line 156"
+        ],
+        "reads_external_data": true,
+        "tests": [
+          "reports/tests/test_ci_fuseki_archive.py::test_ci_profile_replaces_only_the_fuseki_image_and_jvm_args"
+        ]
+      },
+      {
+        "controls": {
+          "finite_numbers": "PASS on the pinned fixture. No new numeric domain or external numeric conversion in the delta.",
+          "input_decoding": "PASS on the checked-in fixture or the existing CLI output in the UTF-8 environment.",
+          "normative_records": "N/A because this guard makes no normative record.",
+          "resources": "PASS for the unchanged read or subprocess call on this fixture. No resource lifetime changed.",
+          "types_before_conversion": "PASS on the actual fixture via the original assertions. No new conversions in this consumer."
+        },
+        "file": "reports/tests/test_ci_fuseki_archive.py",
+        "function": "test_ci_profile_replaces_only_the_fuseki_image_and_jvm_args",
+        "limits": "Historical fixture only. No credit for untested malformed variants of unrelated files or commands. The decision freezes this case.",
+        "oracle": "Existing assertion in test_ci_profile_replaces_only_the_fuseki_image_and_jvm_args. This path receives no rendered Compose CLI document.",
+        "paths": [
+          "156 read_text \u2014 Unmodified fixture at line 156"
+        ],
+        "reads_external_data": true,
+        "tests": [
+          "reports/tests/test_ci_fuseki_archive.py::test_ci_profile_replaces_only_the_fuseki_image_and_jvm_args"
+        ]
+      },
+      {
+        "controls": {
+          "finite_numbers": "PASS on the pinned fixture. No new numeric domain or external numeric conversion in the delta.",
+          "input_decoding": "PASS on the checked-in fixture or the existing CLI output in the UTF-8 environment.",
+          "normative_records": "N/A because this guard makes no normative record.",
+          "resources": "PASS for the unchanged read or subprocess call on this fixture. No resource lifetime changed.",
+          "types_before_conversion": "PASS on the actual fixture via the original assertions. No new conversions in this consumer."
+        },
+        "file": "reports/tests/test_ci_fuseki_archive.py",
+        "function": "test_ci_profile_replaces_only_the_fuseki_image_and_jvm_args",
+        "limits": "Historical fixture only. No credit for untested malformed variants of unrelated files or commands. The decision freezes this case.",
+        "oracle": "Existing assertion in test_ci_profile_replaces_only_the_fuseki_image_and_jvm_args. This path receives no rendered Compose CLI document.",
+        "paths": [
+          "162 safe_load \u2014 Unmodified fixture at line 162"
+        ],
+        "reads_external_data": true,
+        "tests": [
+          "reports/tests/test_ci_fuseki_archive.py::test_ci_profile_replaces_only_the_fuseki_image_and_jvm_args"
+        ]
+      },
+      {
+        "controls": {
+          "finite_numbers": "PASS on the pinned fixture. No new numeric domain or external numeric conversion in the delta.",
+          "input_decoding": "PASS on the checked-in fixture or the existing CLI output in the UTF-8 environment.",
+          "normative_records": "N/A because this guard makes no normative record.",
+          "resources": "PASS for the unchanged read or subprocess call on this fixture. No resource lifetime changed.",
+          "types_before_conversion": "PASS on the actual fixture via the original assertions. No new conversions in this consumer."
+        },
+        "file": "reports/tests/test_ci_fuseki_archive.py",
+        "function": "test_ci_profile_replaces_only_the_fuseki_image_and_jvm_args",
+        "limits": "Historical fixture only. No credit for untested malformed variants of unrelated files or commands. The decision freezes this case.",
+        "oracle": "Existing assertion in test_ci_profile_replaces_only_the_fuseki_image_and_jvm_args. This path receives no rendered Compose CLI document.",
+        "paths": [
+          "162 read_text \u2014 Unmodified fixture at line 162"
+        ],
+        "reads_external_data": true,
+        "tests": [
+          "reports/tests/test_ci_fuseki_archive.py::test_ci_profile_replaces_only_the_fuseki_image_and_jvm_args"
+        ]
+      },
+      {
+        "controls": {
+          "finite_numbers": "PASS on the pinned fixture. No new numeric domain or external numeric conversion in the delta.",
+          "input_decoding": "PASS on the checked-in fixture or the existing CLI output in the UTF-8 environment.",
+          "normative_records": "N/A because this guard makes no normative record.",
+          "resources": "PASS for the unchanged read or subprocess call on this fixture. No resource lifetime changed.",
+          "types_before_conversion": "PASS on the actual fixture via the original assertions. No new conversions in this consumer."
+        },
+        "file": "reports/tests/test_ci_fuseki_archive.py",
+        "function": "test_typed_verifier_exposes_the_ci_label_option",
+        "limits": "Historical fixture only. No credit for untested malformed variants of unrelated files or commands. The decision freezes this case.",
+        "oracle": "Existing assertion in test_typed_verifier_exposes_the_ci_label_option. This path receives no rendered Compose CLI document.",
+        "paths": [
+          "170 run \u2014 Unmodified fixture at line 170"
+        ],
+        "reads_external_data": true,
+        "tests": [
+          "reports/tests/test_ci_fuseki_archive.py::test_typed_verifier_exposes_the_ci_label_option"
+        ]
+      },
+      {
+        "controls": {
+          "finite_numbers": "PASS through the rendering decoder for float overflow and non-finite constants. Version and argument checks consume text only.",
+          "input_decoding": "PASS under strict UTF-8 in the command runner. Local mutations are checked by the rendering consumer at line 262.",
+          "normative_records": "N/A because the local CLI selection check creates no normative record.",
+          "resources": "PASS through subprocess.run with captured streams and a 15 s timeout. Pytest owns the temporary directory.",
+          "types_before_conversion": "PASS for exact labels and string context before Path conversion. The version and commands use exact text or shape checks."
+        },
+        "file": "reports/tests/test_ci_fuseki_archive.py",
+        "function": "invoke",
+        "limits": "Compose CLI and test-only observers. The subprocess protocol is the standard library CompletedProcess, with no application port.",
+        "oracle": "15 s limit, nonzero exit, timeout, OS, decoding and subprocess failures. No retry.",
+        "paths": [
+          "204 run \u2014 CLI transport for version and both profiles"
+        ],
+        "reads_external_data": true,
+        "tests": [
+          "reports/tests/test_ci_fuseki_archive.py::test_compose_invocation_is_isolated_and_interpolated",
+          "reports/tests/test_ci_fuseki_archive.py::test_compose_rejects_missing_required_setting",
+          "reports/tests/test_ci_fuseki_archive.py::test_compose_failure_is_bounded_and_redacted",
+          "reports/tests/test_ci_fuseki_archive.py::test_compose_stops_at_failing_stage"
+        ]
+      },
+      {
+        "controls": {
+          "finite_numbers": "PASS through the rendering decoder for float overflow and non-finite constants. Version and argument checks consume text only.",
+          "input_decoding": "PASS under strict UTF-8 in the command runner. Local mutations are checked by the rendering consumer at line 262.",
+          "normative_records": "N/A because the local CLI selection check creates no normative record.",
+          "resources": "PASS through subprocess.run with captured streams and a 15 s timeout. Pytest owns the temporary directory.",
+          "types_before_conversion": "PASS for exact labels and string context before Path conversion. The version and commands use exact text or shape checks."
+        },
+        "file": "reports/tests/test_ci_fuseki_archive.py",
+        "function": "test_compose_uses_the_ci_image_only_when_the_profile_is_selected",
+        "limits": "Compose CLI and test-only observers. The subprocess protocol is the standard library CompletedProcess, with no application port.",
+        "oracle": "Reject empty, non-ASCII and malformed versions. Limit the displayed value to 48 characters.",
+        "paths": [
+          "242 invoke \u2014 CLI version"
+        ],
+        "reads_external_data": true,
+        "tests": [
+          "reports/tests/test_ci_fuseki_archive.py::test_compose_invocation_is_isolated_and_interpolated",
+          "reports/tests/test_ci_fuseki_archive.py::test_compose_stops_at_failing_stage",
+          "reports/tests/test_ci_fuseki_archive.py::test_compose_rejects_malformed_version",
+          "reports/tests/test_ci_fuseki_archive.py::test_compose_rejects_malformed_version"
+        ]
+      },
+      {
+        "controls": {
+          "finite_numbers": "PASS through the rendering decoder for float overflow and non-finite constants. Version and argument checks consume text only.",
+          "input_decoding": "PASS under strict UTF-8 in the command runner. Local mutations are checked by the rendering consumer at line 262.",
+          "normative_records": "N/A because the local CLI selection check creates no normative record.",
+          "resources": "PASS through subprocess.run with captured streams and a 15 s timeout. Pytest owns the temporary directory.",
+          "types_before_conversion": "PASS for exact labels and string context before Path conversion. The version and commands use exact text or shape checks."
+        },
+        "file": "reports/tests/test_ci_fuseki_archive.py",
+        "function": "test_compose_uses_the_ci_image_only_when_the_profile_is_selected",
+        "limits": "Compose CLI and test-only observers. The subprocess protocol is the standard library CompletedProcess, with no application port.",
+        "oracle": "The producer writes the temporary overlay. Verify the exact absolute argument and use Compose to exercise it.",
+        "paths": [
+          "251 ci_resources \u2014 CI overlay path"
+        ],
+        "reads_external_data": true,
+        "tests": [
+          "reports/tests/test_ci_fuseki_archive.py::test_compose_invocation_is_isolated_and_interpolated",
+          "reports/tests/test_ci_fuseki_archive.py::test_compose_rejects_wrong_rendered_selection",
+          "reports/tests/test_ci_fuseki_archive.py::test_compose_uses_the_ci_image_only_when_the_profile_is_selected"
+        ]
+      },
+      {
+        "controls": {
+          "finite_numbers": "PASS through the rendering decoder for float overflow and non-finite constants. Version and argument checks consume text only.",
+          "input_decoding": "PASS under strict UTF-8 in the command runner. Local mutations are checked by the rendering consumer at line 262.",
+          "normative_records": "N/A because the local CLI selection check creates no normative record.",
+          "resources": "PASS through subprocess.run with captured streams and a 15 s timeout. Pytest owns the temporary directory.",
+          "types_before_conversion": "PASS for exact labels and string context before Path conversion. The version and commands use exact text or shape checks."
+        },
+        "file": "reports/tests/test_ci_fuseki_archive.py",
+        "function": "test_compose_uses_the_ci_image_only_when_the_profile_is_selected",
+        "limits": "Compose CLI and test-only observers. The subprocess protocol is the standard library CompletedProcess, with no application port.",
+        "oracle": "Base before overlay. Remove each of eight inputs individually. Reject either image swap and either context mismatch.",
+        "paths": [
+          "259 invoke \u2014 Base and CI rendering"
+        ],
+        "reads_external_data": true,
+        "tests": [
+          "reports/tests/test_ci_fuseki_archive.py::test_compose_invocation_is_isolated_and_interpolated",
+          "reports/tests/test_ci_fuseki_archive.py::test_compose_rejects_missing_required_setting",
+          "reports/tests/test_ci_fuseki_archive.py::test_compose_rejects_wrong_rendered_selection",
+          "reports/tests/test_ci_fuseki_archive.py::test_compose_failure_is_bounded_and_redacted",
+          "reports/tests/test_ci_fuseki_archive.py::test_compose_stops_at_failing_stage",
+          "reports/tests/test_ci_fuseki_archive.py::test_compose_uses_the_ci_image_only_when_the_profile_is_selected"
+        ]
+      },
+      {
+        "controls": {
+          "finite_numbers": "PASS through the rendering decoder for float overflow and non-finite constants. Version and argument checks consume text only.",
+          "input_decoding": "FIXED the escaped surrogate class by strict UTF-8 re-encoding of the parsed tree.",
+          "normative_records": "N/A because the local CLI selection check creates no normative record.",
+          "resources": "PASS through subprocess.run with captured streams and a 15 s timeout. Pytest owns the temporary directory.",
+          "types_before_conversion": "PASS for exact labels and string context before Path conversion. The version and commands use exact text or shape checks."
+        },
+        "file": "reports/tests/test_ci_fuseki_archive.py",
+        "function": "test_compose_uses_the_ci_image_only_when_the_profile_is_selected",
+        "limits": "Compose CLI and test-only observers. The subprocess protocol is the standard library CompletedProcess, with no application port.",
+        "oracle": "Reject invalid text, duplicate keys, overflow, non-finite numbers, excessive nesting and lone surrogate escapes. Accept valid pairs.",
+        "paths": [
+          "262 loads \u2014 JSON consumer"
+        ],
+        "reads_external_data": true,
+        "tests": [
+          "reports/tests/test_ci_fuseki_archive.py::test_compose_rejects_wrong_rendered_selection",
+          "reports/tests/test_ci_fuseki_archive.py::test_compose_failure_is_bounded_and_redacted",
+          "reports/tests/test_ci_fuseki_archive.py::test_compose_rejects_malformed_document_even_with_valid_fuseki",
+          "reports/tests/test_ci_fuseki_archive.py::test_compose_checks_escaped_unicode",
+          "reports/tests/test_ci_fuseki_archive.py::test_compose_uses_the_ci_image_only_when_the_profile_is_selected"
+        ]
+      },
+      {
+        "controls": {
+          "finite_numbers": "PASS on the pinned fixture. No new numeric domain or external numeric conversion in the delta.",
+          "input_decoding": "PASS on the checked-in fixture or the existing CLI output in the UTF-8 environment.",
+          "normative_records": "N/A because this guard makes no normative record.",
+          "resources": "PASS for the unchanged read or subprocess call on this fixture. No resource lifetime changed.",
+          "types_before_conversion": "PASS on the actual fixture via the original assertions. No new conversions in this consumer."
+        },
+        "file": "reports/tests/test_ci_fuseki_archive.py",
+        "function": "test_typed_verifier_rejects_an_unsanctioned_ci_label",
+        "limits": "Historical fixture only. No credit for untested malformed variants of unrelated files or commands. The decision freezes this case.",
+        "oracle": "Existing assertion in test_typed_verifier_rejects_an_unsanctioned_ci_label. This path receives no rendered Compose CLI document.",
+        "paths": [
+          "279 run \u2014 Unmodified fixture at line 279"
+        ],
+        "reads_external_data": true,
+        "tests": [
+          "reports/tests/test_ci_fuseki_archive.py::test_typed_verifier_rejects_an_unsanctioned_ci_label"
+        ]
+      },
+      {
+        "controls": {
+          "finite_numbers": "PASS on the pinned fixture. No new numeric domain or external numeric conversion in the delta.",
+          "input_decoding": "PASS on the checked-in fixture or the existing CLI output in the UTF-8 environment.",
+          "normative_records": "N/A because this guard makes no normative record.",
+          "resources": "PASS for the unchanged read or subprocess call on this fixture. No resource lifetime changed.",
+          "types_before_conversion": "PASS on the actual fixture via the original assertions. No new conversions in this consumer."
+        },
+        "file": "reports/tests/test_ci_fuseki_archive.py",
+        "function": "test_ci_label_requires_typed_health_check",
+        "limits": "Historical fixture only. No credit for untested malformed variants of unrelated files or commands. The decision freezes this case.",
+        "oracle": "Existing assertion in test_ci_label_requires_typed_health_check. This path receives no rendered Compose CLI document.",
+        "paths": [
+          "294 run \u2014 Unmodified fixture at line 294"
+        ],
+        "reads_external_data": true,
+        "tests": [
+          "reports/tests/test_ci_fuseki_archive.py::test_ci_label_requires_typed_health_check"
+        ]
+      },
+      {
+        "controls": {
+          "finite_numbers": "PASS on the pinned fixture. No new numeric domain or external numeric conversion in the delta.",
+          "input_decoding": "PASS on the checked-in fixture or the existing CLI output in the UTF-8 environment.",
+          "normative_records": "N/A because this guard makes no normative record.",
+          "resources": "PASS for the unchanged read or subprocess call on this fixture. No resource lifetime changed.",
+          "types_before_conversion": "PASS on the actual fixture via the original assertions. No new conversions in this consumer."
+        },
+        "file": "reports/tests/test_ci_fuseki_archive.py",
+        "function": "test_ci_check_rejects_other_fuseki_images_before_ping",
+        "limits": "Historical fixture only. No credit for untested malformed variants of unrelated files or commands. The decision freezes this case.",
+        "oracle": "Existing assertion in test_ci_check_rejects_other_fuseki_images_before_ping. This path receives no rendered Compose CLI document.",
+        "paths": [
+          "323 loads \u2014 Unmodified fixture at line 323"
+        ],
+        "reads_external_data": true,
+        "tests": [
+          "reports/tests/test_ci_fuseki_archive.py::test_ci_check_rejects_other_fuseki_images_before_ping"
+        ]
+      },
+      {
+        "controls": {
+          "finite_numbers": "PASS on the pinned fixture. No new numeric domain or external numeric conversion in the delta.",
+          "input_decoding": "PASS on the checked-in fixture or the existing CLI output in the UTF-8 environment.",
+          "normative_records": "N/A because this guard makes no normative record.",
+          "resources": "PASS for the unchanged read or subprocess call on this fixture. No resource lifetime changed.",
+          "types_before_conversion": "PASS on the actual fixture via the original assertions. No new conversions in this consumer."
+        },
+        "file": "reports/tests/test_ci_fuseki_archive.py",
+        "function": "test_ci_check_rejects_other_fuseki_images_before_ping",
+        "limits": "Historical fixture only. No credit for untested malformed variants of unrelated files or commands. The decision freezes this case.",
+        "oracle": "Existing assertion in test_ci_check_rejects_other_fuseki_images_before_ping. This path receives no rendered Compose CLI document.",
+        "paths": [
+          "323 read_bytes \u2014 Unmodified fixture at line 323"
+        ],
+        "reads_external_data": true,
+        "tests": [
+          "reports/tests/test_ci_fuseki_archive.py::test_ci_check_rejects_other_fuseki_images_before_ping"
+        ]
+      },
+      {
+        "controls": {
+          "finite_numbers": "PASS through the rendering decoder for float overflow and non-finite constants. Version and argument checks consume text only.",
+          "input_decoding": "PASS under strict UTF-8 in the command runner. Local mutations are checked by the rendering consumer at line 262.",
+          "normative_records": "N/A because the local CLI selection check creates no normative record.",
+          "resources": "PASS through subprocess.run with captured streams and a 15 s timeout. Pytest owns the temporary directory.",
+          "types_before_conversion": "PASS for exact labels and string context before Path conversion. The version and commands use exact text or shape checks."
+        },
+        "file": "reports/tests/test_ci_fuseki_archive.py",
+        "function": "observe",
+        "limits": "Compose CLI and test-only observers. The subprocess protocol is the standard library CompletedProcess, with no application port.",
+        "oracle": "Forward to the real CLI and require the exact environment and argument order despite hostile parent settings.",
+        "paths": [
+          "360 run \u2014 Observe command"
+        ],
+        "reads_external_data": true,
+        "tests": [
+          "reports/tests/test_ci_fuseki_archive.py::test_compose_invocation_is_isolated_and_interpolated",
+          "reports/tests/test_ci_fuseki_archive.py::test_compose_rejects_missing_required_setting"
+        ]
+      },
+      {
+        "controls": {
+          "finite_numbers": "PASS through the rendering decoder for float overflow and non-finite constants. Version and argument checks consume text only.",
+          "input_decoding": "PASS under strict UTF-8 in the command runner. Local mutations are checked by the rendering consumer at line 262.",
+          "normative_records": "N/A because the local CLI selection check creates no normative record.",
+          "resources": "PASS through subprocess.run with captured streams and a 15 s timeout. Pytest owns the temporary directory.",
+          "types_before_conversion": "PASS for exact labels and string context before Path conversion. The version and commands use exact text or shape checks."
+        },
+        "file": "reports/tests/test_ci_fuseki_archive.py",
+        "function": "omit",
+        "limits": "Compose CLI and test-only observers. The subprocess protocol is the standard library CompletedProcess, with no application port.",
+        "oracle": "Each of eight real missing-setting responses names only the expected key.",
+        "paths": [
+          "393 run \u2014 Omit fixture"
+        ],
+        "reads_external_data": true,
+        "tests": [
+          "reports/tests/test_ci_fuseki_archive.py::test_compose_rejects_missing_required_setting"
+        ]
+      },
+      {
+        "controls": {
+          "finite_numbers": "PASS through the rendering decoder for float overflow and non-finite constants. Version and argument checks consume text only.",
+          "input_decoding": "PASS under strict UTF-8 in the command runner. Local mutations are checked by the rendering consumer at line 262.",
+          "normative_records": "N/A because the local CLI selection check creates no normative record.",
+          "resources": "PASS through subprocess.run with captured streams and a 15 s timeout. Pytest owns the temporary directory.",
+          "types_before_conversion": "PASS for exact labels and string context before Path conversion. The version and commands use exact text or shape checks."
+        },
+        "file": "reports/tests/test_ci_fuseki_archive.py",
+        "function": "change_one_field",
+        "limits": "Compose CLI and test-only observers. The subprocess protocol is the standard library CompletedProcess, with no application port.",
+        "oracle": "Run the CLI, then change only one field at a time in each of two profiles.",
+        "paths": [
+          "409 run \u2014 Mutate result"
+        ],
+        "reads_external_data": true,
+        "tests": [
+          "reports/tests/test_ci_fuseki_archive.py::test_compose_rejects_wrong_rendered_selection"
+        ]
+      },
+      {
+        "controls": {
+          "finite_numbers": "PASS through the rendering decoder for float overflow and non-finite constants. Version and argument checks consume text only.",
+          "input_decoding": "PASS under strict UTF-8 in the command runner. Local mutations are checked by the rendering consumer at line 262.",
+          "normative_records": "N/A because the local CLI selection check creates no normative record.",
+          "resources": "PASS through subprocess.run with captured streams and a 15 s timeout. Pytest owns the temporary directory.",
+          "types_before_conversion": "PASS for exact labels and string context before Path conversion. The version and commands use exact text or shape checks."
+        },
+        "file": "reports/tests/test_ci_fuseki_archive.py",
+        "function": "change_one_field",
+        "limits": "Compose CLI and test-only observers. The subprocess protocol is the standard library CompletedProcess, with no application port.",
+        "oracle": "Only decodes a successful local fixture to inject a mismatch. The consumer at line 262 validates the changed document.",
+        "paths": [
+          "411 loads \u2014 Mutation parser"
+        ],
+        "reads_external_data": true,
+        "tests": [
+          "reports/tests/test_ci_fuseki_archive.py::test_compose_rejects_wrong_rendered_selection",
+          "reports/tests/test_ci_fuseki_archive.py::test_compose_rejects_malformed_document_even_with_valid_fuseki",
+          "reports/tests/test_ci_fuseki_archive.py::test_compose_checks_escaped_unicode"
+        ]
+      },
+      {
+        "controls": {
+          "finite_numbers": "PASS through the rendering decoder for float overflow and non-finite constants. Version and argument checks consume text only.",
+          "input_decoding": "PASS under strict UTF-8 in the command runner. Local mutations are checked by the rendering consumer at line 262.",
+          "normative_records": "N/A because the local CLI selection check creates no normative record.",
+          "resources": "PASS through subprocess.run with captured streams and a 15 s timeout. Pytest owns the temporary directory.",
+          "types_before_conversion": "PASS for exact labels and string context before Path conversion. The version and commands use exact text or shape checks."
+        },
+        "file": "reports/tests/test_ci_fuseki_archive.py",
+        "function": "fail_render",
+        "limits": "Compose CLI and test-only observers. The subprocess protocol is the standard library CompletedProcess, with no application port.",
+        "oracle": "Forward the actual version probe. Fail the first rendering and check the diagnostic bound and absence of the canary.",
+        "paths": [
+          "436 run \u2014 Failure injection"
+        ],
+        "reads_external_data": true,
+        "tests": [
+          "reports/tests/test_ci_fuseki_archive.py::test_compose_failure_is_bounded_and_redacted"
+        ]
+      },
+      {
+        "controls": {
+          "finite_numbers": "PASS through the rendering decoder for float overflow and non-finite constants. Version and argument checks consume text only.",
+          "input_decoding": "PASS under strict UTF-8 in the command runner. Local mutations are checked by the rendering consumer at line 262.",
+          "normative_records": "N/A because the local CLI selection check creates no normative record.",
+          "resources": "PASS through subprocess.run with captured streams and a 15 s timeout. Pytest owns the temporary directory.",
+          "types_before_conversion": "PASS for exact labels and string context before Path conversion. The version and commands use exact text or shape checks."
+        },
+        "file": "reports/tests/test_ci_fuseki_archive.py",
+        "function": "interrupt",
+        "limits": "Compose CLI and test-only observers. The subprocess protocol is the standard library CompletedProcess, with no application port.",
+        "oracle": "Forward successful prefix calls. Assert the exact prefix up to the failed operation.",
+        "paths": [
+          "471 run \u2014 Stage fault"
+        ],
+        "reads_external_data": true,
+        "tests": [
+          "reports/tests/test_ci_fuseki_archive.py::test_compose_stops_at_failing_stage"
+        ]
+      },
+      {
+        "controls": {
+          "finite_numbers": "PASS through the rendering decoder for float overflow and non-finite constants. Version and argument checks consume text only.",
+          "input_decoding": "PASS under strict UTF-8 in the command runner. Local mutations are checked by the rendering consumer at line 262.",
+          "normative_records": "N/A because the local CLI selection check creates no normative record.",
+          "resources": "PASS through subprocess.run with captured streams and a 15 s timeout. Pytest owns the temporary directory.",
+          "types_before_conversion": "PASS for exact labels and string context before Path conversion. The version and commands use exact text or shape checks."
+        },
+        "file": "reports/tests/test_ci_fuseki_archive.py",
+        "function": "corrupt",
+        "limits": "Compose CLI and test-only observers. The subprocess protocol is the standard library CompletedProcess, with no application port.",
+        "oracle": "Insert a repeated key, invalid number or nested array in real output. The tested parser must reject each.",
+        "paths": [
+          "500 run \u2014 Malformed fixture"
+        ],
+        "reads_external_data": true,
+        "tests": [
+          "reports/tests/test_ci_fuseki_archive.py::test_compose_rejects_malformed_document_even_with_valid_fuseki"
+        ]
+      },
+      {
+        "controls": {
+          "finite_numbers": "PASS through the rendering decoder for float overflow and non-finite constants. Version and argument checks consume text only.",
+          "input_decoding": "PASS under strict UTF-8 in the command runner. Local mutations are checked by the rendering consumer at line 262.",
+          "normative_records": "N/A because the local CLI selection check creates no normative record.",
+          "resources": "PASS through subprocess.run with captured streams and a 15 s timeout. Pytest owns the temporary directory.",
+          "types_before_conversion": "PASS for exact labels and string context before Path conversion. The version and commands use exact text or shape checks."
+        },
+        "file": "reports/tests/test_ci_fuseki_archive.py",
+        "function": "add_member",
+        "limits": "Compose CLI and test-only observers. The subprocess protocol is the standard library CompletedProcess, with no application port.",
+        "oracle": "Inject a key or value at three positions with three escape variants. The oracle is strict UTF-8 re-encoding.",
+        "paths": [
+          "519 run \u2014 Escaped Unicode fixture"
+        ],
+        "reads_external_data": true,
+        "tests": [
+          "reports/tests/test_ci_fuseki_archive.py::test_compose_checks_escaped_unicode"
+        ]
+      },
+      {
+        "controls": {
+          "finite_numbers": "PASS through the rendering decoder for float overflow and non-finite constants. Version and argument checks consume text only.",
+          "input_decoding": "PASS under strict UTF-8 in the command runner. Local mutations are checked by the rendering consumer at line 262.",
+          "normative_records": "N/A because the local CLI selection check creates no normative record.",
+          "resources": "PASS through subprocess.run with captured streams and a 15 s timeout. Pytest owns the temporary directory.",
+          "types_before_conversion": "PASS for exact labels and string context before Path conversion. The version and commands use exact text or shape checks."
+        },
+        "file": "reports/tests/test_ci_fuseki_archive.py",
+        "function": "test_compose_checks_escaped_unicode",
+        "limits": "Compose CLI and test-only observers. The subprocess protocol is the standard library CompletedProcess, with no application port.",
+        "oracle": "Decode three literal JSON strings in memory. Compare the pair to its scalar and verify encoding failure for both isolated halves.",
+        "paths": [
+          "525 loads \u2014 Scalar oracle"
+        ],
+        "reads_external_data": false,
+        "tests": [
+          "reports/tests/test_ci_fuseki_archive.py::test_compose_checks_escaped_unicode"
+        ]
+      }
+    ],
+    "rules": [
+      "SELF-CHECK-CHECKLIST (2026-11-08)",
+      "SELF-CHECK-CLASS-COVERAGE (2026-11-08)",
+      "SELF-CHECK-PATH-INVENTORY (2026-11-09)",
+      "SELF-CHECK-CELL-SCAN (2026-11-09)",
+      "TEXT-FORM-AND-PORT-ANSWER-CLASSES (2026-11-09)",
+      "SELF-CHECK-ORACOLO (2026-11-14)",
+      "RECORD-ROLES-COHERENCE-SCAN (2026-11-09)"
+    ],
+    "scan": {
+      "cells": {
+        "FIXED": 1,
+        "N/A": 30,
+        "PASS": 119
+      },
+      "cells_checked": 150,
+      "collected": 66,
+      "command": "python -c \"import json; print(json.load(open('reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/scan.json'))['source'], end='')\" | python -",
+      "corrections": "The escaped Unicode checks were added before the final measurement. No pending reviewer or verifier was attributed a verdict.",
+      "errors": [],
+      "head": "180693f39bbfdbad492ba774fb806a9b922b5aa2",
+      "role_checks": 16,
+      "rows": 30,
+      "sha256": "fd1396364dc6549b4ca2042f5fe83ef2134ef8527abdb281bc9bcb2ab336fdc7",
+      "table_sha256": "b1f7eb9c519bcecbeab848c70d96925685cdeeaf1f7ddd1b37d0121b63bab8b1",
+      "tests": 18
+    },
+    "scope": "Inventory of the combined PR. Only the Fuseki test receives the changed command response. The plan validator changes literal paths only. Other Python modules are identical to the separate REM-0067 and REM-0081 seals. All unmodified test consumers retain their historical scope."
+  },
+  "status": "PREVENTIVE_REVIEW_PREPARATION",
+  "task_id": "OCOR-DEV-REM-0082",
+  "tests": {
+    "green": {
+      "command": "python -m pytest -q -s --tb=short reports/tests/test_ci_fuseki_archive.py",
+      "commit": "180693f39bbfdbad492ba774fb806a9b922b5aa2",
+      "exit_code": 0,
+      "failed": 0,
+      "log": "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/unicode-green.log",
+      "passed": 69,
+      "skipped": 0
+    },
+    "red": {
+      "command": "python -m pytest -q --tb=short reports/tests/test_ci_fuseki_archive.py",
+      "commit": "7d004f032d4c30496c3e28a4ceb9ade673cd84f9",
+      "exit_code": 1,
+      "failed": 17,
+      "log": "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/red.log",
+      "passed": 27,
+      "skipped": 0
+    },
+    "strict_red": {
+      "command": "python -m pytest -q --tb=line reports/tests/test_ci_fuseki_archive.py",
+      "commit": "6b8eeb6976c0a0158bce1a3072f3a68a2725795f",
+      "exit_code": 1,
+      "failed": 8,
+      "log": "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/red-strict.log",
+      "passed": 49,
+      "skipped": 0
+    },
+    "unicode_red": {
+      "command": "python -m pytest -q --tb=line reports/tests/test_ci_fuseki_archive.py -k 'escaped_unicode or malformed_version'",
+      "commit": "f716a84d76bd19a594d044cf78a10f0aa14e32e1",
+      "exit_code": 1,
+      "failed": 6,
+      "log": "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/red-unicode.log",
+      "passed": 6,
+      "skipped": 0
+    }
+  }
+}

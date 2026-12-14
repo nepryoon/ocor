@@ -2822,6 +2822,12 @@ def main() -> int:
         "reports/evidence/G2/OCOR-DEV-REM-0038.requalified-rem0067.trace",
         "reports/tests/rem0067_fuseki_probe.py",
         # REM-0082, isolated Compose rendering and measured 0075 regression.
+        "reports/assurance/OCOR-DEV-REM-0082-RCCAD/OCOR-DEV-REM-0082.json",
+        "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/execution-inputs.json",
+        "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/inventory.json",
+        "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/red-unicode.log",
+        "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/scan.json",
+        "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/unicode-green.log",
         "reports/assurance/OCOR-DEV-REM-0082-RCCAD/README.md",
         "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/green.log",
         "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/pins.log",

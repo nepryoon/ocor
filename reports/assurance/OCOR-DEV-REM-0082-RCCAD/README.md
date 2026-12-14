@@ -109,3 +109,19 @@ their original ID and teardown left no resources. The trace covers 313
 tracked files. Removing the two appended manifest entries restores the
 original bytes. A one-byte mutation of the test in a disposable copy
 produced exactly one input hash mismatch. No requirement credit.
+
+## Unicode follow-up before preventive review
+
+The check of decoded strings found that JSON escapes can survive strict
+transport decoding as isolated surrogates. At f716a84d six negative cases
+failed and six controls passed. At 180693f3 all 69 module cases passed
+with zero skips. The decoder now checks UTF-8 encodability of the entire
+decoded tree. The new cases cover nested keys and values, valid pairs,
+and empty, non-ASCII and malformed CLI version text.
+
+The 0075 candidate at 1adb4ef7 remains diagnostic in Git. Its execution
+predates this change. A new measurement on 180693f3 used the same four
+commands, with 79 downloads available at 03:25:31 UTC and no wait.
+All eleven services were READY, all fourteen identity cases passed and
+teardown reported no residual resources or host label changes. The new
+candidate supersedes only the sealed REM-0081 head of 0075.

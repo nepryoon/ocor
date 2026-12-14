@@ -1,0 +1,16 @@
+{
+  "result": {
+    "cells": {
+      "FIXED": 1,
+      "N/A": 30,
+      "PASS": 119
+    },
+    "collected": 66,
+    "errors": [],
+    "role_checks": 16,
+    "rows": 30,
+    "table_sha256": "b1f7eb9c519bcecbeab848c70d96925685cdeeaf1f7ddd1b37d0121b63bab8b1",
+    "tests": 18
+  },
+  "source": "from pathlib import Path\nimport json,hashlib,subprocess,sys\ndef sha(data):return hashlib.sha256(data).hexdigest()\ndef git(*a):return subprocess.check_output(['git',*a],text=True).strip()\np=Path('reports/assurance/OCOR-DEV-REM-0082-RCCAD/OCOR-DEV-REM-0082.json')\nr=json.loads(p.read_bytes())\ndef digest(o):return sha(json.dumps(o,sort_keys=True).encode())\nchecks=[r['roles']['implementers']==r['implementers'],r['roles']['excluded_providers']==sorted({x['provider'] for x in r['implementers']}),r['roles']['reviewer']==r['preventive_review']['reviewer']==None,r['roles']['verifier']==r['independent_verification']['verifier']==None,r['preventive_review']['request_id'] is None,r['independent_verification']['request_id'] is None,r['preventive_review']['verdict'] is None,r['independent_verification']['verdict'] is None,r['commit']==r['tests']['green']['commit'],r['branch']==git('branch','--show-current'),r['commit']==git('merge-base',r['commit'],'HEAD'),git('rev-parse',r['base_sha'])==git('merge-base','origin/main','HEAD')]\nfor path in r['regression_records']:\n q=json.loads(Path(path).read_bytes())\n checks.extend([q['roles']['implementers']==r['implementers'],sorted(q['roles']['verifier_excluded_providers'])==r['roles']['excluded_providers'],q['commit']==q['input_measurement']['execution_commit']==r['commit'],q['repair_cycle']==r['repair_cycle']])\nassert all(checks)\ncounts={'PASS':0,'FIXED':0,'N/A':0}\nnodes=set()\nrows=r['self_check']['rows']\nfor row in rows:\n assert all(row[k] for k in ['file','function','paths','tests','oracle'])\n assert row['function'] in Path(row['file']).read_text()\n assert set(row['controls'])==set('input_decoding types_before_conversion finite_numbers resources normative_records'.split())\n for k,v in row['controls'].items():\n  tag,why=v.split(' ',1)\n  assert len(why)>15 and why.endswith('.'),v\n  if k in ('input_decoding','types_before_conversion','finite_numbers') and row['reads_external_data']:assert tag!='N/A'\n  if tag=='FIXED':assert 'class' in why\n  counts[tag]+=1\n nodes.update(row['tests'])\nfound=subprocess.check_output([sys.executable,'-m','pytest','--collect-only','-q','-p','no:cacheprovider',*sorted(nodes)],timeout=120).decode().splitlines()\nnames=[x for x in found if '::' in x and not x.startswith(' ')]\nassert all(node in names or ('[' not in node and any(x.startswith(node+'[') for x in names)) for node in nodes)\nassert all(x in nodes or x.split('[',1)[0] in nodes for x in names)\nassert all(sha(Path(path).read_bytes())==d for path,d in r['artifact_digests'].items())\nprint(json.dumps(dict(role_checks=len(checks),rows=len(rows),cells=counts,tests=len(nodes),collected=len(names),errors=[],table_sha256=digest(rows)),sort_keys=True))\n"
+}
