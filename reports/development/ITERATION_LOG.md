@@ -20710,3 +20710,58 @@ E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
 Riprendere OCOR-DEV-REM-0073 dal WIP 933a3f33d9440f271b586a47a8f44b96e710a141 su governed/ocor-dev-rem-0073-measured-weights in .ocor/worktrees/rem-0073-measured-weights. Iterazione 16 di stima 4 senza limite numerico, ciclo 0. Riallineare con merge ordinario e rimisurare entrambi gli inventari. Per OCOR-DEV-REM-0073-INPUT-PARITY opzione 1 completare l’autocontrollo del modulo e le controprove, quindi una sola coppia finale di riqualifiche G2 integrali per 0075 e REM-0038 con ingressi misurati, supersession, B2 e manifest reversibile. Verificare le altre sei triple agli alberi di esecuzione e sul candidato. Ripetere tutti i gate prima della richiesta di revisione preventiva.
 
 E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-14T20:04:10Z — OCOR-DEV-REM-0073, confini del supervisore
+
+- Iterazione 16 di stima 4, senza limite numerico per
+  OCOR-DEV-REM-0073-ITERATION-LIMIT del 14 dicembre 2026. Ciclo 0.
+  Codex (OpenAI, designazione gpt-6.3-astra per ASTRA-63, CLI 0.177.3)
+  unico implementatore. Base 3b208e484db7bd409258bf6e2b6416d3871c63d5 dopo la PR #1009,
+  13 check verdi sulla testa 6a55949b5a84d0cb9cfc27c7b7f027c2a04bfc5c.
+  Merge ordinario dei soli tre file di stato sul WIP
+  1cc72bbe910b71230cc6e30bc27fa3553057a724, governed/ocor-dev-rem-0073-measured-weights
+  in .ocor/worktrees/rem-0073-measured-weights. Nessuna modifica a codice o sigilli.
+- Checksum 8/8. Il primo ambiente Python incompleto ha lasciato
+  controlli ineseguiti. Con ocor-runtime/.venv/bin/python 3.12.11,
+  verify.py ha dato 14 PASS. Ripristinato il report generato, deriva
+  su main zero su 1697 file. Preflight PASS. Bootstrap CI da shell
+  pulita sul WIP, 11 servizi READY in 15 container, teardown PASS
+  e zero residui. Tetti di 600 s per bootstrap e teardown, 2700 s
+  per gate e percorso rapido, 5400 s per CI dalla prima run.
+  Polling 30 s.
+- INPUT-PARITY opzione 1, SHA-256 verificato al commit 40a11efb.
+  Inventari 75 e 87, 29 intersezioni, 1537 riferimenti. Riscontro
+  di comandi, predecessori, coppie, trace e ingressi di 0004, 0005,
+  0049, 0050, 0079 e 0082 agli alberi di esecuzione e sul candidato.
+  Tutti i 943 riferimenti coincidono. Diagnostica conservata in
+  ~/.ocor-codex/rem-0073/step16-3b208e48, six.log SHA-256
+  4af20df56d444133188c2e6ff543f9c0b4eb62c13a1543e7dfb960fc12eaf9c2.
+- PRE-CAMPAIGN-GATE sul WIP, 68 PASS, 4 FAIL, 7 NOT_EXECUTED.
+  I due controlli di deriva e i due riscontri degli ingressi di
+  0075 e REM-0038 restano rossi fino alle riqualifiche finali.
+  Guard 1181 PASS e 738 sottocasi PASS, zero skip. Budget 3 PASS.
+  gate/gates.json SHA-256 0cf489db6eb6ac27b921c7ad39308ccd5c2c2c7a0f95957443f570ed758a5cf7.
+- SELF-CHECK-PATH-INVENTORY, 455 funzioni e 527 chiamate candidate
+  su sette file. Autocontrollo interrotto per tre lacune riprodotte.
+  I due launcher accettano specifiche di selezione malformate.
+  Un ciclo di link negli argomenti della CLI può lasciare un vecchio
+  PASS su disco anche se il processo fallisce. Il controllo kind
+  ammette il nodo con RestartCount pari a uno o contatori assenti.
+  Risposte sintetiche per la sola diagnosi. Scansione delle celle,
+  riqualifiche G2 finali, revisione preventiva, campagna, verifica e
+  CI del candidato NOT_EXECUTED.
+- OCOR-DEV-REM-0073-SUPERVISOR-BOUNDARIES aperta su
+  governed/decision-request-rem0073-supervisor-boundaries, commit
+  fa9473ed1fdb1a1333c2856c960f129d6515adc2, SHA-256
+  7018a3dccba7e100a5850353bf1d4dbbc9b4c7ac49afe5b62a7b94700e56d2c1. Raccomandata l'opzione 1.
+  Rilettura del preambolo alle 2026-12-14T20:04:10Z,
+  nessuna disposition. Sospesa la sola REM-0073.
+- DR-STATUS-CLOSURE-SYNC, python ~/.ocor-codex/rem-0073/resume-440e9e5b/dr.py.
+  223 voci, 146 intestazioni confrontate, 29 storiche. Nessun task
+  integrato bloccato da una voce chiusa. Le 53 differenze pregresse
+  sono invariate e fuori perimetro. Sincronizzazione
+  governed/state-sync-rem0073-boundaries-20261214 in .ocor/worktrees/state-sync-rem0073-boundaries-20261214.
+
+Controllare la disposition di OCOR-DEV-REM-0073-SUPERVISOR-BOUNDARIES. Se presente, riprendere OCOR-DEV-REM-0073 da 1cc72bbe910b71230cc6e30bc27fa3553057a724 secondo la decisione. Se ancora aperta, riprendere OCOR-DEV-REM-0074 dal WIP 3e9f61e03da0756e81c85a99b589a6ce896a9bcf in .ocor/worktrees/rem-0074-fable52-adoption su governed/ocor-dev-rem-0074-fable52-adoption, ciclo 0. Riallineare con merge ordinario, rimisurare pin, ammissioni e autocontrollo. Dopo il gate locale sul nuovo HEAD, eseguire la campagna completa in quattro corsie, il controllo distinto, il deposito e la richiesta di verifica indipendente. Nessuna seconda revisione preventiva.
+
+E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
