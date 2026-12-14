@@ -460,6 +460,106 @@ class BoundaryChecks(unittest.TestCase):
             with self.subTest(identifier=identifier, files=files):
                 self.unavailable(identifier, MemoryTree(files))
 
+    def test_permutations_and_round_trips(self) -> None:
+        from itertools import permutations
+
+        entries = [{"path": p, "sha256": str(i), "task_id": "T"} for i, p in enumerate(("a", "b", "é"))]
+        expected = {(e["path"], e["sha256"], "T") for e in entries}
+        for order in permutations(entries):
+            for ascii_only in (True, False):
+                data = {"artifacts": list(order), "extra": {"empty": [], "other": [None, False, 1, 1.5]}}
+                tree = MemoryTree({"data": json.dumps(data, ensure_ascii=ascii_only)})
+                with self.subTest(order=[e["path"] for e in order], ascii_only=ascii_only):
+                    self.assertEqual(tree.json("data"), data)
+                    self.assertEqual(V.manifest_entries(tree, "data"), expected)
+
+    def test_typed_fields_and_non_finite_numbers(self) -> None:
+        for name, valid in V.EXPECTED_CLAIMS.items():
+            for value in (None, [], {}, False, True, 0.0, 0, "0"):
+                if type(value) is type(valid):
+                    continue
+                with self.subTest(claim=name, value=value), self.assertRaises(V.ValidatorError):
+                    V.claims_of(MemoryTree({"p": json.dumps({"claims": {name: value}})}), "p")
+        for field in ("path", "sha256", "task_id"):
+            for value in (None, [], {}, False, 1, 1.0, ""):
+                entry = {"path": "p", "sha256": "1", "task_id": "T", field: value}
+                with self.subTest(field=field, value=value), self.assertRaises(V.ValidatorError):
+                    V.manifest_entries(MemoryTree({"p": json.dumps({"artifacts": [entry]})}), "p")
+        for token in ("NaN", "Infinity", "-Infinity", "1e999", "-1e999"):
+            for form in ('{"v":%s}', '{"v":[{"nested":%s}]}'):
+                with self.subTest(token=token, form=form), self.assertRaises(V.ValidatorError):
+                    MemoryTree({"p": form % token}).json("p")
+
+    def test_added_lines_are_data_even_if_they_look_like_headers(self) -> None:
+        paths = ("a", "d/b c", "d/é", "d/with\ttab", "d/with\nline")
+        content = "++ b/file\n@@ -0 +1 @@\n+more\n"
+        repo = self.repository({}, dict.fromkeys(paths, content))
+        diff = repo.difference()
+        self.assertEqual(diff.changes, tuple(("A", path) for path in sorted(paths)))
+        self.assertEqual(diff.added_lines(), [(p, line) for p in sorted(paths) for line in content.splitlines()])
+
+    def test_git_invalid_utf8_and_missing_blob(self) -> None:
+        repo = self.repository({"data": "{}"}, {})
+        tree = V.GitTree(repo.path, "HEAD")
+        path = repo.path / "data"
+        path.write_bytes(b"\xff")
+        repo.commit({})
+        with self.assertRaises(V.ValidatorError):
+            V.GitTree(repo.path, "HEAD").read("data")
+        with self.assertRaises(V.ValidatorError):
+            V.difference(repo.path, repo.base, "HEAD").added_lines()
+        oid = repo.git("rev-parse", f"{repo.base}:data")
+        (repo.path / ".git" / "objects" / oid[:2] / oid[2:]).unlink()
+        with self.assertRaises(V.ValidatorError):
+            tree.read("data")
+
+    def test_listing_and_process_failures_are_typed(self) -> None:
+        from unittest.mock import patch
+
+        repo = self.repository(BASE_FILES, {})
+        for fault in (ProcessLookupError(), subprocess.SubprocessError(), UnicodeDecodeError("utf8", b"\xff", 0, 1, "bad")):
+            with self.subTest(fault=fault), patch.object(subprocess, "run", side_effect=fault):
+                with self.assertRaises(V.ValidatorError):
+                    V.run_git(repo.path, "status")
+        original = V.run_git
+        for output in ("M\0", "?\0path\0", "M\0path", "M\0\0"):
+            def malformed(root: Path, *args: str) -> Any:
+                if args[0] == "diff":
+                    return subprocess.CompletedProcess(args, 0, output, "")
+                return original(root, *args)
+            with self.subTest(output=output), patch.object(V, "run_git", side_effect=malformed):
+                with self.assertRaises(V.ValidatorError):
+                    repo.difference()
+        tree = V.DirectoryTree(repo.path)
+        with patch.object(Path, "iterdir", side_effect=PermissionError()):
+            with self.assertRaises(V.ValidatorError):
+                tree.files("reports", ".json")
+        with patch.object(Path, "read_text", side_effect=PermissionError()):
+            with self.assertRaises(V.ValidatorError):
+                tree.read(V.STATE)
+
+    def test_baseline_write_error_and_incomplete_snapshot(self) -> None:
+        import contextlib
+        import io
+
+        repo = self.repository(BASE_FILES, {})
+        output = repo.path / "baseline"
+        with contextlib.redirect_stdout(io.StringIO()) as stream:
+            rc = V.main(["--root", str(repo.path), "--write-baseline", str(output)])
+        self.assertEqual((rc, json.loads(stream.getvalue())["status"]), (2, "NOT_EXECUTED"))
+        self.assertFalse(output.exists())
+
+    def test_listed_snapshot_file_disappears_or_is_invalid(self) -> None:
+        from unittest.mock import patch
+
+        for identifier, path in (("S05", ".github/workflows/a.yaml"), ("S07", "ocor-runtime/src/b.py")):
+            tree = MemoryTree({path: "", V.RUNTIME_PYPROJECT: "[project]"})
+            with self.subTest(identifier=identifier), patch.object(tree, "read", side_effect=lambda p: None if p == path else tree.entries[p]):
+                self.unavailable(identifier, tree)
+        self.unavailable("S07", MemoryTree({V.RUNTIME_PYPROJECT: "[project]", "ocor-runtime/src/b.py": "def ("}))
+        self.unavailable("S06", MemoryTree({V.RUNTIME_PYPROJECT: "[project"}))
+        self.unavailable("S02", MemoryTree({V.REGISTER: "", V.MATRIX: '{"rows":[]}', V.TRACE_CSV: "requirement_id,requirement_id\n", V.BACKLOG: '{"tasks":[]}'}))
+
 
 if __name__ == "__main__":
     unittest.main()
