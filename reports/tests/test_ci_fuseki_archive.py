@@ -261,6 +261,8 @@ def test_compose_uses_the_ci_image_only_when_the_profile_is_selected(tmp_path):
         try:
             document = json.loads(rendered, object_pairs_hook=unique_fields,
                                   parse_constant=finite, parse_float=finite)
+            # Escaped lone surrogates survive loads(), even in nested keys.
+            json.dumps(document, ensure_ascii=False).encode("utf-8")
             fuseki = document["services"]["fuseki"]
             if not isinstance(fuseki["image"], str) or not isinstance(fuseki["build"]["context"], str):
                 raise ValueError("invalid Fuseki fields")
