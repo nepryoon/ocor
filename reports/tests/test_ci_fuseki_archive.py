@@ -178,7 +178,6 @@ def test_compose_uses_the_ci_image_only_when_the_profile_is_selected(tmp_path):
     import json
     import math
     import os
-    import re
     import subprocess
     import sys
 
@@ -240,7 +239,7 @@ def test_compose_uses_the_ci_image_only_when_the_profile_is_selected(tmp_path):
         return number
 
     version = invoke(["docker", "compose", "version", "--short"], "Compose version").strip()
-    if not re.fullmatch(r"v?[0-9]+[.][0-9]+[.][0-9]+(?:[-+][A-Za-z0-9.+-]+)?", version):
+    if not _valid_compose_version(version):
         pytest.fail("Compose version exit=0 invalid version", pytrace=False)
     version = version[:48]
 
@@ -543,3 +542,127 @@ def test_compose_rejects_malformed_version(tmp_path, monkeypatch, version):
     monkeypatch.setattr(subprocess, "run", report)
     with pytest.raises(pytest.fail.Exception, match="invalid version"):
         test_compose_uses_the_ci_image_only_when_the_profile_is_selected(tmp_path)
+
+
+@pytest.mark.parametrize("overlay", [False, True])
+@pytest.mark.parametrize("path", [
+    "", "services", "services.fuseki", "services.fuseki.image",
+    "services.fuseki.build", "services.fuseki.build.context",
+])
+@pytest.mark.parametrize("fault", ["absent", "null", "array", "object", "bool", "number", "text"])
+def test_compose_rejects_invalid_shape(tmp_path, monkeypatch, capsys, overlay, path, fault):
+    import json
+    import subprocess
+
+    run = subprocess.run
+    stages = []
+    private = "private-canary"
+
+    def malformed(command, **kwargs):
+        result = run(command, **kwargs)
+        if "config" not in command:
+            return result
+        stages.append("CI" if command.count("-f") == 2 else "base")
+        if len(stages) != 1 + overlay:
+            return result
+        assert result.returncode == 0
+        # A wrapper makes deleting the root equivalent to an empty response.
+        wrapper = {"": json.loads(result.stdout)}
+        parent = wrapper
+        keys = [""] + (path.split(".") if path else [])
+        for key in keys[:-1]:
+            parent = parent[key]
+        if fault == "absent":
+            del parent[keys[-1]]
+        else:
+            parent[keys[-1]] = {
+                "null": None, "array": [], "object": {}, "bool": True,
+                "number": 123, "text": private,
+            }[fault]
+        result.stdout = json.dumps(wrapper[""]) if wrapper else ""
+        return result
+
+    monkeypatch.setattr(subprocess, "run", malformed)
+    stage = "CI" if overlay else "base"
+    if fault == "text" and path.endswith((".image", ".context")):
+        # Valid strings of the wrong value reach the original exact comparisons.
+        with pytest.raises(AssertionError, match=f"{stage} {path.split('.')[-1]}") as caught:
+            test_compose_uses_the_ci_image_only_when_the_profile_is_selected(tmp_path)
+    else:
+        with pytest.raises(pytest.fail.Exception) as caught:
+            test_compose_uses_the_ci_image_only_when_the_profile_is_selected(tmp_path)
+        assert str(caught.value).endswith(f" {stage} exit=0 invalid-rendering")
+    assert private not in str(caught.value)
+    assert stages == (["base", "CI"] if overlay else ["base"])
+    output = capsys.readouterr()
+    assert private not in output.out + output.err
+
+
+@pytest.mark.parametrize("stage", ["version", "base", "CI"])
+@pytest.mark.parametrize("stream", ["stdout", "stderr"])
+def test_compose_rejects_non_utf8_process_bytes(tmp_path, monkeypatch, capsys, stage, stream):
+    import subprocess
+    import sys
+
+    run = subprocess.run
+    stages = []
+
+    def emit_bytes(command, **kwargs):
+        current = ("version" if "version" in command else
+                   "CI" if command.count("-f") == 2 else "base")
+        stages.append(current)
+        if current == stage:
+            child = f"import sys; sys.{stream}.buffer.write(b'private-canary\\xff')"
+            return run([sys.executable, "-c", child], **kwargs)
+        return run(command, **kwargs)
+
+    monkeypatch.setattr(subprocess, "run", emit_bytes)
+    with pytest.raises(pytest.fail.Exception) as caught:
+        test_compose_uses_the_ci_image_only_when_the_profile_is_selected(tmp_path)
+    order = ["version", "base", "CI"]
+    assert stages == order[:order.index(stage) + 1]
+    assert str(caught.value).endswith(f" {stage} invalid encoding")
+    output = capsys.readouterr()
+    assert "private-canary" not in str(caught.value) + output.out + output.err
+
+
+def test_compose_version_grammar():
+    import itertools
+    import string
+
+    def recognises(token):
+        # Consume components from the left, independently of the expression.
+        rest = token.removeprefix("v")
+        for index in range(3):
+            digits = rest[:len(rest) - len(rest.lstrip(string.digits))]
+            if not digits:
+                return False
+            rest = rest[len(digits):]
+            if index < 2:
+                if not rest.startswith("."):
+                    return False
+                rest = rest[1:]
+        allowed = string.ascii_letters + string.digits + ".+-"
+        return not rest or (len(rest) > 1 and rest[0] in "+-" and
+                            all(char in allowed for char in rest[1:]))
+
+    cases = set()
+    for prefix, components, suffix in itertools.product(
+        ("", "v", "V", "vv"), itertools.product(("", "0", "12", "５"), repeat=3),
+        ("", "-", "+", "-rc.1+build", "+a-b", "-a_b"),
+    ):
+        cases.add(prefix + ".".join(components) + suffix)
+    for token in ("v5.8.1-rc+2", "0.12.3+build"):
+        for i in range(len(token)):
+            for char in (*map(chr, range(128)), "５", "é", "😀", ""):
+                cases.add(token[:i] + char + token[i + 1:])
+    for version in sorted(cases):
+        assert _valid_compose_version(version) is recognises(version), repr(version)
+    print(f"Version grammar cases={len(cases)}")
+
+
+def _valid_compose_version(version: str) -> bool:
+    """Display token grammar specified in the REM-0082 contract."""
+    import re
+
+    return re.fullmatch(r"v?[0-9]+[.][0-9]+[.][0-9]+(?:[-+][A-Za-z0-9.+-]+)?", version) is not None
