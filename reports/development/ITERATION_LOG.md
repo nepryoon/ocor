@@ -20477,3 +20477,58 @@ Riprendere OCOR-DEV-REM-0073 dal commit a9d78b32d96faf3b83ef54798f7f790a6522e6cb
 Riprendere OCOR-DEV-REM-0074 a 498a6687ea0fa7b579758842a5ad44fdbdef981f in .ocor/worktrees/rem-0074-fable52-adoption su governed/ocor-dev-rem-0074-fable52-adoption, ciclo 0, dopo REM-0073 o durante un suo blocco. Riallineare il candidato con merge ordinario, rimisurare i pin, ricontrollare ammissioni, autocontrollo e gate sull’HEAD risultante prima della campagna e del controllo distinto. Nessuna seconda revisione preventiva.
 
 E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-14 — REM-0073, iterazione 13 di stima 4, ciclo 0
+
+Codex (OpenAI, designazione gpt-6.3-astra secondo ASTRA-63, CLI 0.177.3).
+OCOR-DEV-REM-0073-ITERATION-LIMIT, opzione 1, già registrata con #1005.
+Conservato lo stop dopo due iterazioni senza avanzamento. Base
+`d8f54d4b486b60087aa1c1d2f8c9c1be68f5dd3b` con i 13 check di #1005
+verdi su `30585b45`. In `.ocor/worktrees/rem-0073-measured-weights`,
+branch `governed/ocor-dev-rem-0073-measured-weights`, il merge
+`2e976caeb361ad473f17b25e8638152feb655a5d` da `a9d78b32` porta
+soltanto i tre file di stato. Nessun cambio a codice, test o depositi.
+
+- Checksum 8/8, harness 14/14, preflight PASS. Nessuna deriva sui
+  1.697 ingressi di 75 task. Inventario esteso 87, 29 intersezioni.
+  Verificati comandi, predecessori, manifest, log e tracce delle otto
+  triple. 1.534 file e tre riferimenti all'albero degli input coincidono
+  ai commit dichiarati e sul candidato. Comandi e digest in
+  `test_results.execution_input_checks`.
+- PRE-CAMPAIGN-GATE sul merge, tetto 2.700 s e polling 30 s. 72 PASS,
+  zero FAIL, 7 NOT_EXECUTED con motivi nel rapporto
+  `~/.ocor-codex/rem-0073/step13-d8f54d4b/gate/gates.json`,
+  SHA-256 `8516e0422a12aa4b7c74df462dd92046680d0f47d4a8d1b0ad4180a8dcdb2465`.
+  Guard con 1.027 casi, 618 sottocasi e zero skip. Nessuna risorsa
+  dello stack avviata. I quattro ZIP originali riproducono byte per
+  byte profilo e proiezioni. L'oracolo sulle 240.756 osservazioni
+  storiche conferma il massimo corretto di 2.078,7403 s a undici parti.
+- SELF-CHECK-PATH-INVENTORY del 9 novembre. Ricerca AST sui sette
+  sorgenti Python del delta, 414 funzioni e 495 chiamate candidate da
+  classificare. Autocontrollo interrotto per difetti riprodotti su
+  JUnit, profilo, link, tipi Docker, decodifica e rilascio del processo.
+  Nessuna attestazione di completezza. Scansione delle celle, revisione
+  preventiva, campagna, verifica e CI di REM-0073 NOT_EXECUTED.
+- Richiesta normativa `OCOR-DEV-REM-0073-INPUT-PARITY` pubblicata su
+  `governed/decision-request-rem0073-input-parity` a
+  `40a11efbe6009d3d2887ab526d0d1f492c30a2b4`. Due opzioni. Ripetuto
+  il blocco Python della richiesta con lo stesso SHA-256 di uscita
+  `b2417ef8e341b4d8e7d5ba754b5ccc8768ff10d23cc1add2994971e7c02020aa`.
+  Preambolo ricontrollato alle 17:20:59 UTC, decisione assente.
+- DR-STATUS-CLOSURE-SYNC del 9 novembre, comando
+  `python ~/.ocor-codex/rem-0073/resume-440e9e5b/dr.py`. 222 voci,
+  145 intestazioni più 29 storiche. Nessun nuovo disallineamento,
+  nessun task integrato ancora bloccato da decisioni chiuse. Restano
+  53 differenze pregresse su altri branch, fuori dal perimetro di
+  questa sincronizzazione. Nessuna intestazione riscritta.
+- Sincronizzazione `governed/state-sync-rem0073-parity-20261214` in
+  `.ocor/worktrees/state-sync-rem0073-parity-20261214`. Percorso
+  locale massimo 2.700 s e CI massimo 5.400 s dalla prima run,
+  polling di 30 s. Verificare la decisione prima della ripresa.
+  Se disponibile, ripartire da `2e976cae` verificando la richiesta
+  e ripetere gli inventari prima del contratto e del RED. In attesa,
+  riprendere REM-0074 da `498a6687`, riallineare e rimisurare i pin
+  prima dei gate, senza seconda revisione preventiva.
+
+Campagne G6 sospese. E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED,
+PoC e Production NO-GO.
