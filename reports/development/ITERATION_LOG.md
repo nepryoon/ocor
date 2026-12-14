@@ -20055,3 +20055,38 @@ ripristinato, harness 14/14 e deriva zero su main.
 Se è decisa OCOR-DEV-REM-0073-GENERATOR-DECODING, riprendere prima REM-0073 da 303801df7c28e6dfd6e685c9739bd10c12f2aaa6 secondo la disposition. Altrimenti riprendere OCOR-DEV-REM-0074 ciclo 0, iterazione 3 da 2b74d8524848f418e07ba0d2dcb9cbcaf4b02e6d in .ocor/worktrees/rem-0074-fable52-adoption su governed/ocor-dev-rem-0074-fable52-adoption. Applicare B1 di OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION in commit distinti. Prima del codice fissare gli esiti e le chiavi dei controlli sulla base reale e riprodurre in RED le letture non valide, inclusi D02 e D03. Rimisurare i pin sul diff finale e riqualificare OCOR-DEV-0075 con ingressi misurati prima della revisione preventiva.
 
 E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO. Nessuna modifica a inputs/.
+
+## 2026-12-14T12:05:18Z — REM-0074, ciclo 0, iterazione 3, B1
+
+- Base cda6c877124cd41061d2e9b4a4a2dbf05592fcbb dopo PR #997, tredici check richiesti verdi su 281b157ef5129840ed863288c397b2fb5b164cce.
+  Branch governed/ocor-dev-rem-0074-fable52-adoption in .ocor/worktrees/rem-0074-fable52-adoption, WIP pubblicato 65640a76071307455fa1650537c8b4da6c32ad3b. Codex (OpenAI, designazione
+  gpt-6.3-astra secondo ASTRA-63) sul pacchetto di Claude Fable 5.2
+  (Anthropic). Implementatori esclusi da revisione e verifica.
+- Checksum 8/8, verifica 14/14, deriva zero su 1.697 ingressi alla base.
+  Preflight iniziale nello state sync privo di Python locale, poi PASS
+  con gli ambienti isolati Python 3.12.11. Bootstrap CI da shell pulita
+  con timeout 600 s PASS, 11 servizi READY. Teardown PASS senza residui.
+- Contratto bf86005b prima del RED 0828cfb4. 63 fallimenti inclusi
+  sottocasi. Due letture in cache corrette prima del GREEN 3baf4f59.
+  Controprove 800f130d, tre campi vuoti non respinti. GREEN 3aac74c347ee01868c39c543c29410363f4bb6b9,
+  32 test e 159 sottocasi senza skip. I 16 test originali conservano
+  lo stesso AST. Identità dei report Git e directory sui dati reali,
+  comprese le quattro chiavi consultive D07. Impronte e autocontrollo
+  in reports/assurance/OCOR-DEV-REM-0074-RCCAD/README.md sul branch. Ruff, mypy e lingua PASS, piano
+  37 PASS e due NOT_EXECUTED. Deriva WIP FAIL sul solo pin di 0075
+  previsto da A1. Riqualifica, gate completo, revisione preventiva,
+  campagna, verifica e CI del candidato NOT_EXECUTED.
+- G6-CAMPAIGN-EVIDENCE-D1-REGISTRATION (2026-12-14), opzione 1,
+  decisa per conto del PO, modello claude-fable-5-2, effort max.
+  Testo originale verificato a 9af75f5c9cf8393e273f700a4a20cfa46729dc63,
+  disposition c714a343c1a40a9d95e60a9c0d53bd6769e8099e. Unità governata dedicata prima delle campagne G6. Provare le risoluzioni esplicite, conservare il calcolo IN_REMEDIATION, ammettere i soli percorsi necessari, integrare il file della PR #992 con la disposition e riqualificare i pin misurati. CI completa, revisione preventiva e verifica indipendente. Allineare elenchi e due registrazioni nel successivo state sync. Classificatore invariato.
+- DR-STATUS-CLOSURE-SYNC con python ~/.ocor-codex/rem-0073/resume-440e9e5b/dr.py.
+  218 blocker, 141 intestazioni verificate, 29 storiche. Una nuova
+  differenza D1 corretta. Nessuna assenza o voce decisa che blocchi un
+  task integrato. Le 53 anomalie pregresse di #997 restano sui rispettivi
+  branch fuori perimetro, da correggere alla prima occasione autorizzata.
+  Riletto il preambolo a 2026-12-14T12:05:18Z, nessuna disposition di OCOR-DEV-REM-0073-GENERATOR-DECODING.
+
+Se è decisa OCOR-DEV-REM-0073-GENERATOR-DECODING, riprendere prima REM-0073 da 303801df7c28e6dfd6e685c9739bd10c12f2aaa6 secondo la disposition. Altrimenti riprendere OCOR-DEV-REM-0074 ciclo 0, iterazione 4 da 65640a76071307455fa1650537c8b4da6c32ad3b in .ocor/worktrees/rem-0074-fable52-adoption su governed/ocor-dev-rem-0074-fable52-adoption. Riallineare a origin/main senza riscrivere la storia, rimisurare i pin e riqualificare OCOR-DEV-0075 per sola regressione con ingressi misurati, supersession, deposito B2 e ammissioni puntuali. Verificare deriva e autocontrollo completo, poi PRE-CAMPAIGN-GATE e revisione preventiva prima della campagna.
+
+E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
