@@ -540,3 +540,24 @@ Alla base `f6a970e0b5351be02e5d0441ae3152993430a48e` solo la testa di
 vanno rimisurate. Il dossier aggiorna i percorsi esistenti, con impronte
 dei mutanti e risultati nel record e nella tabella di autocontrollo. Campagna
 e revisione del ciclo 0 restano storiche nel commit `7fc65f19`.
+
+## Iterazione 10, ciclo 1 — contratto delle controprove preventive
+
+Su `11e487ca32a7c0853a7e180ab76930979174b7e1`, dopo il solo allineamento
+di stato con #1012, l'inventario delle 75 teste conferma il vincolo di
+0075 sul modulo di prova. Ripetere la misura della regressione G2.
+Modificare solo il modulo di prova B1 e i depositi candidati già ammessi.
+Nessuna variazione al validatore, alle modalità o al workflow.
+
+| Caso | Accettazione | Rifiuto necessario |
+| --- | --- | --- |
+| P1, disco | Radice directory e lettura interna | File come radice, percorso assoluto e componente padre anche se il file esiste. Verificare il motivo specifico. |
+| P1, oggetti Git | Lettura del blob e lista dell'albero prima della chiusura | Lettura dell'albero come file e lista del blob come directory. Un errore Git generico non basta. |
+| P1, S08 | Collegamento interno risolto | Per ciascun documento, percorso assoluto o con componente padre rifiutato prima della ricerca. Verificare il motivo e il fallimento in modalità obbligatoria. |
+| P2, CLI | Tre revisioni valide, confronto e baseline osservabili | Svuotare un solo riferimento per volta. Richiedere uscita 2 del parser, motivo preciso e nessun report di esito. |
+
+Prima della correzione misurare la sopravvivenza delle sei rimozioni
+singole nel modulo completo su copie isolate. Ripeterle dopo i nuovi
+test e controllare anche le alternative delle condizioni composte.
+Verificare tutti i rami dei lettori e del parser con la copertura
+strumentata. Controllare i tipi esplicitamente su entrambi i moduli.
