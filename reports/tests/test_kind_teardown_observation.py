@@ -1248,6 +1248,80 @@ def current_guard_failures(overrides=None):
     return set()
 
 
+class AlignmentWorkflowAdmission(unittest.TestCase):
+    """REM-0074 A1. Use the PO's identity independently of the guard constants."""
+
+    PATH = '.github/workflows/ocor-alignment-guard.yml'
+    DIGEST = 'fe926757a2f13fc3f5ce1a7c2a68b0c79629602ac3ba9ec1a23f70c5d6a851b5'
+
+    def setUp(self):
+        self.root = Path(__file__).resolve().parents[2]
+        self.data = (self.root / self.PATH).read_bytes()
+        self.assertEqual(hashlib.sha256(self.data).hexdigest(), self.DIGEST)
+        self.text = self.data.decode()
+        self.edited = self.text.replace('# The validator', '# the validator', 1)
+        self.assertEqual(sum(a != b for a, b in zip(self.text, self.edited, strict=True)), 1)
+
+    def test_exact_guard_is_reported_separately_and_preserves_all_nine_digests(self):
+        historical = {p: hashlib.sha256(baseline_bytes(p)).hexdigest()
+                      for p in baseline_workflows() + [CAMPAIGN_PATH]}
+        self.assertEqual(len(historical), 9)
+        for changes in ({}, {self.PATH: self.text}):
+            proof = current_baseline_proof(changes)
+            self.assertEqual(proof['alignment_guard_sha256'], self.DIGEST)
+            self.assertEqual(proof['byte_identical_sha256'], historical)
+
+    def test_only_the_authorised_addition_is_accepted(self):
+        extra = WORKFLOW_DIR + '/renamed.yml'
+        old = WORKFLOW_DIR + '/ocor-rccad.yml'
+        old_text = (self.root / old).read_bytes().decode()
+        for change, overrides in [
+            ('absent', {self.PATH: None}),
+            ('renamed', {self.PATH: None, extra: self.text}),
+            ('extra', {extra: self.text}),
+            ('comment byte', {self.PATH: self.edited}),
+            ('old missing', {old: None}),
+            ('old modified', {old: old_text + '# drift\n'}),
+        ]:
+            with self.subTest(change=change):
+                self.assertEqual(current_guard_failures(overrides), {CURRENT_PROOF})
+
+    def test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / self.PATH
+            path.parent.mkdir(parents=True)
+            path.write_bytes(self.data)
+            path.chmod(0o644)
+            git = ['git', '-C', directory]
+            subprocess.run([*git, 'init', '-q'], check=True)
+            subprocess.run([*git, 'add', '--', self.PATH], check=True)
+
+            def reject(label):
+                with self.subTest(change=label), self.assertRaises(AssertionError):
+                    _alignment_guard_sha256(root, self.data)
+
+            self.assertEqual(_alignment_guard_sha256(root, self.data), self.DIGEST)
+            path.chmod(0o755)
+            reject('executable')
+            path.chmod(0o644)
+            target = path.rename(root / 'target')
+            reject('absent')
+            path.symlink_to(target)
+            reject('symlink')
+            path.unlink()
+            path.hardlink_to(target)
+            reject('hardlink')
+            path.unlink()
+            path.write_text(self.edited, encoding='utf-8')
+            reject('comment byte on disk')
+            subprocess.run([*git, 'add', '--', self.PATH], check=True)
+            path.write_bytes(self.data)
+            reject('indexed blob')
+            subprocess.run([*git, 'add', '--chmod=+x', '--', self.PATH], check=True)
+            reject('indexed mode')
+
+
 class GuardBaselineConsolidation(unittest.TestCase):
     """NORMATIVE-CONFORMANCE-PLAN (2026-10-30) point 9, REM-0038-GUARD-BASELINE-CONSOLIDATION option 1:
     one baseline (82b71d0) with byte identity. The probes of fact 6 of the decision request, accepted
