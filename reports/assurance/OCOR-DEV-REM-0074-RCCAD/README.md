@@ -316,3 +316,17 @@ i tre percorsi del deposito prima della loro ammissione puntuale
 `945735223cbcd6bd8e30e05edfc31ecde52b14b367ccc5aacd5bfecd68734588`).
 Dopo l'assestamento 37 PASS, 0 FAIL, 2 NOT_EXECUTED per i due strumenti
 esterni facoltativi del piano. Nessun credito sui requisiti.
+
+## Iterazione 5, ciclo 0 — identità dei nomi Git
+
+Alla base riallineata e9e5daba, due file di fixture con CR e LF nella
+stessa posizione hanno prodotto due volte il nome con LF e il contenuto
+del secondo file. La conversione universale dei fine riga precede la
+lettura dei campi Git terminati da NUL. Per B1 il lettore deve conservare
+ogni carattere UTF-8 dei nomi e distinguere i contenuti. L'oracolo
+confronta il dizionario di partenza con elenco, lettura, differenza e
+righe aggiunte per tutte le coppie di CR, LF e CRLF. Un esito di processo
+di forma errata o un identificativo Git malformato devono produrre
+ValidatorError. Il lettore JSON deve distinguere anche nelle strutture
+annidate un surrogato isolato da una coppia valida. Si ripete la misura
+di 0075 perché il suo candidato di iterazione 4 fissa il modulo di test.
