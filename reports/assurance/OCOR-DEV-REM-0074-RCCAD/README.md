@@ -269,7 +269,7 @@ Non eseguono calcoli su numeri del protocollo Git.
 | claims_of e _fence, D02 | FIXED, tipi dei sei campi noti e oggetto obbligatorio se presente | FIXED, JSON stretto su entrambi i lati | test_d02_claims_and_methodology_types_on_both_sides, test_typed_fields_and_non_finite_numbers, 42 combinazioni di tipo errato e dieci numeri non finiti |
 | manifest_entries e sealed_at_base, D03 | FIXED, tre stringhe non vuote, status facoltativo di tipo stringa | FIXED, stesso lettore JSON, nessuna ricaduta dopo errore | test_d03_malformed_base_record_does_not_authorise_rewrite, test_d03_malformed_manifest_never_becomes_an_empty_set, 21 campi errati e 12 permutazioni con andata e ritorno in test_permutations_and_round_trips |
 
-Rispetto ai dodici file della sorgente, solo due delta. Il validatore
+Alla fine dell’iterazione 3 i dodici file della sorgente avevano due delta. Le impronte di questa misura storica sono superate dalla misura dell’iterazione 6 in package.files. Il validatore
 ha SHA-256 `0fb8bf0c59f454dbf2bf7bcc246889603eb05e2c829889da9e5b1ff5b572501f`
 e il modulo di test `457fdd9b12904b67a76717802a17237ac6afcbc52a49b0909b5755a61917ce94`.
 Per gli altri dieci valgono le impronte della tabella di provenienza.
@@ -363,3 +363,52 @@ testuale in artefacts/precheck.log verifica ogni cella, la raccolta,
 i ruoli e i legami al commit. I conteggi per oracolo riguardano il
 gruppo condiviso dalle righe e non si sommano. La scansione non
 qualifica requisiti. Campagna completa e verifica indipendente pendenti.
+
+## Iterazione 6, ciclo 0 — correzioni dopo la revisione preventiva
+
+Il merge `6d0bf5e0` eredita dalla base `4b8916e6` i tre file di stato.
+Il record dell’unità riporta l’identità del revisore, l’impronta dell’esito e
+le disposition in `preventive_review`. Claude Fable 5.2 (Anthropic) ha scritto
+il pacchetto della PR #599. Codex (OpenAI, designazione gpt-6.3-astra del PO)
+ha eseguito le correzioni e le prove. Il revisore è Antigravity CLI
+(gemini-4-carbon-high, Google). I tre fornitori sono esclusi dalla verifica.
+
+Il commit RED `d0526552` aggiunge sei prove. La selezione
+`-k test_review_` sul modulo del validatore restituisce exit 1 con 94
+fallimenti inclusi i sottocasi. L’impronta del log è
+`47fef3377d745ea61da5ca8d070390bcd647cdf2f7e9b30c4756490fd0012298`.
+Sul commit `da0e5812d8edbe3e84fa27167d023d52006f9b6a` lo stesso
+modulo intero supera 41 casi e 277 sottocasi. Sui dati reali, il confronto
+tra il validatore sorgente e quello corretto usa la stessa base e lo
+stesso commit corretto con `--baseline-ref` sul commit corretto.
+Coincidono stato e chiavi ordinate dei finding di tutti i 17 controlli.
+
+| Lettura | Controllo introdotto | Controprova |
+| --- | --- | --- |
+| S06 e S07 | Tutti i reali TOML passano da `_finite` | Valori annidati non finiti, overflow e sintassi errata |
+| S09 e D02 | Cinque claim comuni obbligatori, Verified intero facoltativo, recinto della metodologia con E1 ed E2 | Chiavi mancanti ed estranee da entrambi i lati. Lo stato reale omette Verified |
+| Baseline | Schema chiuso, commit esadecimale se dichiarato, nomi noti e riferimenti non vuoti | Identificativi non ASCII, commit troncati, chiavi e riferimenti vuoti |
+| S10 | Validazione prima del filtro per stato e nome di unità | Tipi errati anche nelle voci non selezionate. Stringa vuota ammessa per le unità non assegnate |
+| S08 e CLI | Stessa destinazione su disco e Git, sorgenti esclusive, baseline locale regolare | Sei link, opzioni in conflitto e link simbolico |
+
+Le impronte correnti dei dodici file rispetto a `521d8fff` sono in
+`package.files`. Dieci coincidono. Le due modifiche B1 sono il validatore
+(`d1b2148f1b8d13f07f2a6d5681b7b172cba4e938fbcbaec6e98ed0d30f945772`)
+e il modulo di test
+(`678f898691c01f27c4d6e169b3a43eb11685c3d3906d117b344321189e2393ab`).
+Il workflow e la baseline sono immutati.
+
+Per 0075 la modifica del modulo di test ha prodotto una singola deriva
+sul candidato. La nuova regressione ha misurato 314 ingressi, 14 casi
+superati e zero skip. Il bootstrap CI del preflight e quello di sviluppo
+del predecessore hanno entrambi raggiunto 11 servizi READY. Il daemon
+privato non ha lasciato residui. La deriva finale è zero su 1.698 ingressi.
+
+Il record separa il gate di `aa884241` da quello di
+`8b0bad5ec18edf7b2560085a4d6177ff86bec9e5`. Ogni traccia conserva passo, origine,
+esito, impronta del comando e del log, oppure motivo di NOT_EXECUTED.
+Il secondo gate include i 118 test con 848 sottocasi dei due moduli.
+La prova dei quattordici percorsi è in `evidence_paths_precheck`.
+Il gate sul commit che include il presente dossier si registra nello
+state sync. La campagna completa, il verifier e la CI del candidato
+restano NOT_EXECUTED in questo passo. Nessun credito sui requisiti.
