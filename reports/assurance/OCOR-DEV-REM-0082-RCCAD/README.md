@@ -1,0 +1,65 @@
+# OCOR-DEV-REM-0082 — Fuseki Compose rendering
+
+## Contract before RED
+
+Iteration 1 of 3 estimated, repair cycle 0. Codex (OpenAI, PO designation
+gpt-6.3-astra). Decision OCOR-DEV-REM-0081-COMPOSE-CONFIG, option 1,
+14 December 2026. Checked the request at
+`226848a1eca8c60c37e93a4518be68b439320da4` against SHA-256
+`2c0c119c191d630369c5ee8fac66c0ffb6040730f5fc493ac4fb3348d13a4064`.
+PR #975 failed in the first Compose call on 8ffaf245. Its stderr and
+plugin version are unknown. No rerun or credit from that failure.
+The original case passes locally with Compose 5.8.1.
+
+The [inventory](artefacts/pins.log) compares main, the PR head and
+their aligned merge. For each commit use
+`select_current_heads(Store(Path.cwd(), commit))` from
+`scripts/validate_current_evidence_head.py`. Require 75 heads and no
+findings. Compare the input keys with the test module, plan validator,
+both derived plan files and G2 manifest. Only the test is pinned on
+the aligned merge, by 0075. The merge takes only the three state files
+from main. Stop on any new pin or conflict.
+
+## Oracle and cases
+
+Keep the original test ID in `reports/tests/test_ci_fuseki_archive.py`.
+Use the real Docker Compose CLI on the repository file, then the same
+file with the overlay produced by `bootstrap_ci_environment.ci_resources`.
+Both calls run `config --format json` from the root, with a 15 s timeout,
+captured streams, an isolated environment and implicit dotenv disabled.
+Pass only the eight OCOR settings in lines 99–106 of the tooling workflow,
+using an existing private temporary directory for SPIRE. Never read a
+credential file or pass the parent's Docker configuration or OCOR values.
+
+| Input | Independent expected outcome |
+|---|---|
+| Base, then overlay | Exact image ocor/jena-fuseki:6.2.0 then ocor/jena-fuseki:ci-6.2.0, both contexts equal to the absolute infra/fuseki directory |
+| Parent OCOR and Compose overrides | Neither rendering inherits them |
+| Each required variable omitted | Interpolation fails even with a parent value |
+| Base and CI labels swapped, or wrong context in either profile | Reject each mismatch independently |
+| Nonzero exit, timeout, invocation error or malformed output | Immediate failure, no fallback or configuration dump |
+
+Observe actual subprocess calls, preserving both profile comparisons.
+Use real Compose for positive and missing-variable cases. Exercise the
+image and context predicates against altered results. Only local error
+handling may use simulated failures. Report the plugin version and status,
+with bounded diagnostics restricted to safe categories and known names.
+A new CI failure requires diagnosis before further attempts.
+
+## Scope and completion
+
+Only this dossier, the test above, exact admissions in
+`scripts/validate_ocor_development_plan.py`, derived
+`reports/planning/OCOR_PLAN_RUN_STATE.json` and
+`reports/planning/OCOR_PLANNING_VALIDATION_REPORT.md`, and the following
+G2 deposits are in scope. Supersede the 0075 REM-0081 head for regression
+only with `OCOR-DEV-0075.requalified-rem0082.json`, its .log and .trace
+using measured inputs on the real stack. Append the JSON and log entries
+to `reports/evidence/G2/MANIFEST.json`. Preserve the previous bytes and
+both governed image tags. Revert this unit separately if necessary.
+
+Require local gates, preventive review, a fresh campaign without skips,
+independent verification of the combined delta, separate seal and all
+thirteen required checks on the exact new PR head. No change to workflows,
+bootstrap, limits, contracts, sealed evidence or claims. E1=0, E2=0,
+Verified=0, runtime NOT_ESTABLISHED, PoC and Production NO-GO.
