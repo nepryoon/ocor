@@ -153,7 +153,7 @@ def _unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 def _finite(text: str) -> float:
     number = float(text)
     if not math.isfinite(number):
-        raise ValidatorError("non-finite JSON number")
+        raise ValidatorError("non-finite number")
     return number
 
 
@@ -475,7 +475,10 @@ def runtime_requirements(tree: Tree) -> tuple[list[str], list[str]]:
     text = tree.read(RUNTIME_PYPROJECT)
     if text is None:
         raise ValidatorError(f"{RUNTIME_PYPROJECT} is absent")
-    document = tomllib.loads(text)
+    try:
+        document = tomllib.loads(text, parse_float=_finite)
+    except (ValueError, RecursionError, ValidatorError) as exc:
+        raise ValidatorError(f"{RUNTIME_PYPROJECT}: {exc}") from exc
     project = _object(document.get("project", {}))
     runtime = _strings(project.get("dependencies", []))
     other = _strings(_object(document.get("build-system", {})).get("requires", []))
@@ -537,15 +540,26 @@ def check_document_links(tree: Tree) -> Check:
             if re.match(r"^[a-z][a-z0-9+.-]*:", target) or target.startswith("#"):
                 continue
             path = target.split("#", 1)[0].removeprefix("./")
-            if path and not tree.exists(path):
+            relative = Path(path)
+            if relative.is_absolute() or ".." in relative.parts:
+                raise ValidatorError(f"path outside tree: {path}")
+            # Both readers address the same repository root. Keep the
+            # original spelling in the finding key for baseline parity.
+            if relative.parts and not tree.exists(relative.as_posix()):
                 check.add(f"{document}:{path}", "link target is absent")
     return check
 
 
 def _claims(document: dict[str, Any], field_name: str) -> dict[str, object]:
-    claims = _object(document.get(field_name, {}))
+    claims = _object(document.get(field_name))
+    # Execution state omits Verified. The register and terminal report
+    # carry it. Methodology has its own closed two-member schema.
+    required = {"E1", "E2"} if field_name == "evidence_fence" else EXPECTED_CLAIMS.keys() - {"Verified"}
+    allowed = required if field_name == "evidence_fence" else set(EXPECTED_CLAIMS)
+    if not required <= claims.keys() <= allowed:
+        raise ValidatorError(f"missing or unknown fields in {field_name}")
     for name, value in claims.items():
-        if name in EXPECTED_CLAIMS and type(value) is not type(EXPECTED_CLAIMS[name]):
+        if type(value) is not type(EXPECTED_CLAIMS[name]):
             raise ValidatorError(f"invalid type for {field_name}.{name}")
     return claims
 
@@ -560,7 +574,7 @@ def _fence(tree: Tree) -> dict[str, object] | None:
     if text is None:
         return None
     document = _document(text, METHODOLOGY)
-    return _claims(document, "evidence_fence") if "evidence_fence" in document else None
+    return _claims(document, "evidence_fence")
 
 
 def check_fence_parity(tree: Tree) -> Check:
@@ -580,14 +594,19 @@ def check_register_status(tree: Tree) -> Check:
     check = Check("S10", "conformance register statuses follow the remediation units of the execution state")
     units: dict[str, str] = {}
     for key, value in _object(tree.json(STATE).get("remediation_status", {})).items():
-        number = re.match(r"REM[_-](\d{4})", key)
+        unit_status = _string(_object(value).get("status", ""))
+        number = re.match(r"REM[_-]([0-9]{4})", key)
         if number is not None:
-            units[f"OCOR-DEV-REM-{number.group(1)}"] = _string(_object(value).get("status", ""))
+            units[f"OCOR-DEV-REM-{number.group(1)}"] = unit_status
     lagging = []
     for entry in _array(tree.json(NCR_REGISTER).get("entries", [])):
         status = _string(_object(entry).get("status"))
-        if status == "IN_REMEDIATION" and "MERGED" in units.get(_string(entry.get("remediation_unit")), ""):
-            lagging.append(_string(entry.get("id")))
+        identifier = _string(entry.get("id"))
+        unit = _string(entry.get("remediation_unit"))
+        if not identifier.strip() or not status.strip() or (status == "IN_REMEDIATION" and not unit.strip()):
+            raise ValidatorError("incomplete register entry")
+        if status == "IN_REMEDIATION" and "MERGED" in units.get(unit, ""):
+            lagging.append(identifier)
     lagging.sort()
     if lagging:
         check.add("in-remediation-with-merged-unit", f"{len(lagging)} entries, first {lagging[0]}, last {lagging[-1]}")
@@ -665,7 +684,7 @@ def check_claims_unchanged(diff: Difference) -> Check:
             else:
                 # A claim that only appears or disappears keeps the fence if its value is the fenced one.
                 present = after[name] if name in after else before[name]
-                changed = present != EXPECTED_CLAIMS.get(name, present)
+                changed = present != EXPECTED_CLAIMS[name]
             if changed:
                 check.add(f"{path}:{name}", f"{before.get(name)!r} at base, {after.get(name)!r} at head")
     before_fence, after_fence = _fence(diff.base), _fence(diff.head)
@@ -788,11 +807,21 @@ def load_baseline(text: str | None) -> tuple[dict[str, str], dict[str, str]]:
     document = _document(text, "baseline")
     if document.get("schema") != BASELINE_SCHEMA:
         raise ValidatorError("baseline has an unknown schema")
-    for field_name in ("note", "analysed_commit"):
-        if field_name in document:
-            _string(document[field_name])
+    if document.keys() - {"schema", "note", "analysed_commit", "modes", "accepted_findings"}:
+        raise ValidatorError("unknown baseline fields")
+    if "note" in document:
+        _string(document["note"])
+    if "analysed_commit" in document and not re.fullmatch(r"[a-f0-9]{40}", _string(document["analysed_commit"])):
+        raise ValidatorError("invalid baseline commit")
     modes = {key: _string(value) for key, value in _object(document.get("modes", {})).items()}
     accepted = {key: _string(value) for key, value in _object(document.get("accepted_findings", {})).items()}
+    identifiers = {key for key, _ in SNAPSHOT_CHECKS + DIFFERENCE_CHECKS}
+    if modes.keys() - identifiers:
+        raise ValidatorError("unknown baseline check")
+    for key, reference in accepted.items():
+        identifier, _, detail = key.partition(":")
+        if identifier not in identifiers or not detail.strip() or not reference.strip():
+            raise ValidatorError("invalid baseline finding or reference")
     if any(value not in (BLOCKING, ADVISORY) for value in modes.values()):
         raise ValidatorError("baseline modes must be BLOCKING or ADVISORY")
     return modes, accepted
@@ -864,18 +893,20 @@ def baseline_document(checks: Sequence[Check], commit: str, reference: str) -> d
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--root", type=Path, help="directory to read for the snapshot checks")
+    source = parser.add_mutually_exclusive_group(required=True)
+    baseline = parser.add_mutually_exclusive_group()
+    source.add_argument("--root", type=Path, help="directory to read for the snapshot checks")
     parser.add_argument("--repo", type=Path, default=Path.cwd(), help="git repository for revision reads (default: cwd)")
-    parser.add_argument("--head-ref", help="revision to examine; snapshot checks read it without a checkout")
+    source.add_argument("--head-ref", help="revision to examine; snapshot checks read it without a checkout")
     parser.add_argument("--base-ref", help="revision to compare with; enables the difference checks")
-    parser.add_argument("--baseline", type=Path, help="baseline file")
-    parser.add_argument("--baseline-ref", help=f"revision whose {BASELINE_PATH} is the baseline")
-    parser.add_argument("--write-baseline", type=Path, help="write a baseline with the current findings and exit")
+    baseline.add_argument("--baseline", type=Path, help="baseline file")
+    baseline.add_argument("--baseline-ref", help=f"revision whose {BASELINE_PATH} is the baseline")
+    baseline.add_argument("--write-baseline", type=Path, help="write a baseline with the current findings and exit")
     parser.add_argument("--reference", default="UNREGISTERED", help="reference recorded by --write-baseline")
     args = parser.parse_args(argv)
     try:
-        if args.root is None and args.head_ref is None:
-            parser.error("give --root or --head-ref")
+        if any(ref == "" for ref in (args.head_ref, args.base_ref, args.baseline_ref)):
+            parser.error("revision cannot be empty")
         if args.base_ref and not args.head_ref:
             parser.error("--base-ref needs --head-ref")
         tree: Tree = GitTree(args.repo, args.head_ref) if args.head_ref else DirectoryTree(args.root)
@@ -889,12 +920,17 @@ def main(argv: Sequence[str] | None = None) -> int:
             if any(check.not_executed for check in checks):
                 raise ValidatorError("cannot baseline incomplete checks")
             document = baseline_document(checks, context["head"], args.reference)
+            if not isinstance(tree, GitTree):
+                # A directory name is not an object ID.
+                del document["analysed_commit"]
+            load_baseline(json.dumps(document))
             args.write_baseline.write_text(json.dumps(document, indent=2, sort_keys=True) + "\n", encoding="utf-8")
             print(f"baseline written: {len(document['accepted_findings'])} finding(s)")
             return 0
         baseline_text: str | None = None
         if args.baseline is not None:
-            baseline_text = args.baseline.read_text(encoding="utf-8")
+            path = args.baseline.absolute()
+            baseline_text = DirectoryTree(Path(path.anchor)).require(path.relative_to(path.anchor).as_posix())
         elif args.baseline_ref:
             baseline_text = GitTree(args.repo, args.baseline_ref).require(BASELINE_PATH)
         modes, accepted = load_baseline(baseline_text)
