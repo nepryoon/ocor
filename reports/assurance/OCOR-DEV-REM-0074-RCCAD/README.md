@@ -474,3 +474,44 @@ deposito sono ammessi. Per i controlli locali si vedano
 `pre_campaign_gate` e il successivo state sync per il commit del
 dossier. Campagna completa, controllo distinto e verifica
 indipendente restano da eseguire. Nessun credito sui requisiti.
+
+## Iterazione 8, ciclo 0 — campagna di regressione
+
+La base è `e963d445dc0efaa13e134833587870800e3dc9e2`. Il merge
+`36ed81b98a12a64a53cfca2c6fba83ef53c7fd9c` eredita da #1010 i soli tre file
+di stato. Inventario su 75 teste correnti e riscontro separato con
+`discover_records`. Solo 0075 fissa file modificati. I 314 ingressi
+della riqualifica sono invariati rispetto al commit di esecuzione
+`4137278a7cc9eb9bf5f6546d8faa294c6d6c4b55`.
+L'ammissione dei 14 percorsi è passata prima della campagna.
+
+Codex (OpenAI, designazione gpt-6.3-astra del PO) ha eseguito questa
+iterazione. Il pacchetto della PR #599 è di Claude Fable 5.2 (Anthropic).
+La revisione preventiva di Antigravity CLI, gemini-4-carbon-high (Google),
+rimane quella di `OCOR-DEV-REM-0074-aa8842417890-pre`.
+I tre fornitori figurano nelle esclusioni della verifica indipendente.
+
+Il gate sul merge ha dato 62 PASS e 7 NOT_EXECUTED.
+Il record riporta ogni passo e il motivo di ogni mancata esecuzione.
+Il confronto Git ha coperto 17 controlli, con 31 rilievi già censiti,
+quattro nuovi rilievi consultivi e zero nuovi blocchi.
+Il primo bootstrap ha richiesto un worktree privo di credenziali
+pregresse. In un checkout nuovo sullo stesso commit sono risultati
+READY 11 servizi. Entrambi i teardown hanno lasciato zero residui.
+
+Quattro corsie in ambiente pulito, con bootstrap CI isolato per corsia.
+L'unione JUnit coincide con la raccolta di 60189 casi.
+Zero assenti, duplicati, inattesi, errori, fallimenti o skip.
+Durata complessiva 2993.583 s. Nessun residuo.
+Il controllo distinto dei due moduli ha eseguito 120 test e 900
+sottocasi con zero skip, fuori dal conteggio della campagna.
+I risultati e i controlli sui download sono in `artefacts/`.
+
+Per ripetere la scansione dalla radice usare
+`python - < reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/precheck.log`.
+Il file `input-check.json` conserva la scansione prima della campagna.
+Il file `scan.json` contiene quella del deposito prima del commit.
+Rieseguendo la scansione sul candidato cambia il campo `head`.
+La verifica indipendente e la CI del candidato sono pendenti.
+Nessun credito sui requisiti. E1=0, E2=0, Verified=0,
+runtime NOT_ESTABLISHED, PoC e Production NO-GO.
