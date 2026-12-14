@@ -19907,3 +19907,49 @@ Codex (OpenAI, designazione gpt-6.3-astra secondo ASTRA-63) ha confrontato il WI
 Se è decisa OCOR-DEV-REM-0073-INPUT-DRIFT, riprendere prima REM-0073 da 180f26071dd94b267242fee21d30d273879de16d secondo la disposition. Altrimenti riprendere OCOR-DEV-REM-0074 ciclo 0, iterazione 2 a 3ee41ad10c97a84d8bff81af93f8e1b9f035d1e5 in .ocor/worktrees/rem-0074-fable52-adoption su governed/ocor-dev-rem-0074-fable52-adoption. Verificare le preimmagini della PR #599, allineare a origin/main senza riscrivere la storia, rimisurare i pin e applicare A1 e B1 di OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION con RED prima del codice.
 
 E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO. Nessuna modifica a inputs/.
+
+## 2026-12-14 UTC — REM-0074, iterazione 2, ciclo 0, A1
+
+Codex (OpenAI, designazione gpt-6.3-astra del PO, CLI 0.177.3) riprende
+il pacchetto di Claude Fable 5.2 (Anthropic). Base
+`baf358cd9958498c1a359b131f555d8371da6c19` dopo la PR #994,
+13/13 check verdi sull'HEAD esatto. La PR #992 resta separata.
+Alle 09:37 UTC manca la decisione OCOR-DEV-REM-0073-INPUT-DRIFT.
+La precedenza torna a REM-0073 quando sarà eseguibile. Il DAG rende
+pronti 0060, 0062, 0063 e 0064, ancora soggetti a PERCORSO-G6.
+
+- Checksum 8/8. La venv di radice ha lasciato quattro controlli ineseguiti
+  e la rigenerazione del report ha generato una deriva temporanea nel
+  worktree di preflight. Ripristinato il solo output generato. Con la venv
+  runtime 3.12.11, harness 14/14, report invariato, preflight PASS,
+  deriva zero su 1.697 ingressi e 75 teste alla base.
+- SHA-256 della richiesta di ammissione verificato a d3f4bc27. Tutti i
+  dodici file della PR #599 corrispondono alla sorgente. Allineamento
+  756808eb senza riscrittura. Ricomposte le ammissioni puntuali e
+  rigenerati i due file del piano. L'invocazione con base predefinita
+  ha segnalato due FAIL. Con --base-ref origin/main --authorized-extension
+  il piano è stabile, 37 PASS e due strumenti opzionali NOT_EXECUTED.
+- Contratto 0db86666. RED c8a6a054 sull'insieme dei workflow,
+  GREEN 32ec90e4 con quattro casi e tredici sottocasi. Tre test aggiunti,
+  AST invariato per i 73 storici. Sedici prove del validatore importato verdi.
+  Il passo dei guard di validation-closure ha dato dapprima 806 PASS,
+  un FAIL TS2688 e uno skip TEST-INFRA-004. Ripetuto integralmente dopo
+  npm ci offline e build dell'SDK fissato. Passati 808 casi e 571 sottocasi.
+  Il JUnit include i sottocasi, 1.379 in totale con zero skip, error e failure.
+  Il primo confronto locale attendeva solo 808 e ha segnalato la differenza.
+  Nessuna modifica al controllo del repository.
+- WIP pubblicato su governed/ocor-dev-rem-0074-fable52-adoption a
+  `2b74d8524848f418e07ba0d2dcb9cbcaf4b02e6d`, worktree
+  `.ocor/worktrees/rem-0074-fable52-adoption`. RCCAD e lingua verdi.
+  Deriva FAIL sul solo ingresso test_kind_teardown_observation.py di
+  OCOR-DEV-0075, da riqualificare con supersession sul diff finale.
+  Stack, gate completo, revisione preventiva, campagna, verifica e CI del
+  candidato NOT_EXECUTED in questo passo. Nessuna PR del candidato.
+- DR-STATUS-CLOSURE-SYNC con `python ~/.ocor-codex/rem-0071/cycle0-disposition/dr.py`
+  prima e dopo. Su 215 voci, 138 intestazioni confrontate, 29 storiche,
+  zero file mancanti o task integrati ancora bloccati. Le 53 differenze
+  preesistenti restano sui rispettivi branch. Nessuna nuova differenza.
+
+Se è decisa OCOR-DEV-REM-0073-INPUT-DRIFT, riprendere prima REM-0073 da 180f26071dd94b267242fee21d30d273879de16d secondo la disposition. Altrimenti riprendere OCOR-DEV-REM-0074 ciclo 0, iterazione 3 da 2b74d8524848f418e07ba0d2dcb9cbcaf4b02e6d in .ocor/worktrees/rem-0074-fable52-adoption su governed/ocor-dev-rem-0074-fable52-adoption. Applicare B1 di OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION in commit distinti. Prima del codice fissare gli esiti e le chiavi dei controlli sulla base reale e riprodurre in RED le letture non valide, inclusi D02 e D03. Rimisurare i pin sul diff finale e riqualificare OCOR-DEV-0075 con ingressi misurati prima della revisione preventiva.
+
+E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO. Nessuna modifica a inputs/.
