@@ -2279,3 +2279,159 @@ def test_guard_producer_rejects_tampering(guard_producer):
             path.unlink()
         moved.rename(path)
     assert GUARD.check_junit(xml)['tests'] == 2
+
+
+# INPUT-PARITY. Mutations are made after creating a passing tree. Recompute
+# the Actions digest so an archive rejection cannot be a provenance error.
+PARITY_FAULTS = (
+    'tests', 'errors', 'failures', 'skipped', 'time', 'suite-time', 'case-time',
+    'testsuites', 'testsuite', 'testcase', 'failure', 'error', 'hidden-skip',
+    'class-bracket', 'class-separator', 'function-separator', 'blank-function',
+)
+
+
+def parity_tree(raw, fault):
+    import xml.etree.ElementTree as ET
+
+    root = ET.fromstring(raw)
+    if root.tag == 'testsuite':
+        wrapper = ET.Element('testsuites')
+        wrapper.append(root)
+        root = wrapper
+    suite = root[0]
+    case = suite.findall('testcase')[-1]
+    root.attrib.update(tests=str(len(list(root.iter('testcase')))), errors='0',
+                       failures='0', skipped='0', time='0.000000001')
+    if fault in ('tests', 'errors', 'failures', 'skipped'):
+        root.set(fault, '997')
+    elif fault in ('time', 'suite-time', 'case-time'):
+        {'time': root, 'suite-time': suite, 'case-time': case}[fault].set('time', '-0.1')
+    elif fault in ('testsuites', 'testsuite', 'testcase', 'failure', 'error', 'hidden-skip'):
+        ET.SubElement(ET.SubElement(case, 'properties'), 'skipped' if fault == 'hidden-skip' else fault)
+    elif fault in ('class-bracket', 'class-separator'):
+        case.set('classname', 'bad[' if fault == 'class-bracket' else 'bad::class')
+    elif fault in ('function-separator', 'blank-function'):
+        case.set('name', 'bad::function' if fault == 'function-separator' else ' [parameter]')
+    else:
+        assert fault is None
+    return ET.tostring(root)
+
+
+@pytest.mark.parametrize('fault', [None, *PARITY_FAULTS])
+def test_parity_weights_and_readers(tmp_path, fault):
+    import generate_campaign_weights as weights
+
+    metadata, archives = measured_sources(tmp_path)
+    local = tmp_path / 'local.xml'
+    local.write_bytes(parity_tree(timing_xml([('test_a', '1'), ('test_é[a::b]', '0')]), fault))
+    for reader in (GUARD.check_junit, GUARD.junit_cases, lambda p: GUARD._junit_snapshot(p, part=True)):
+        if fault is None:
+            assert reader(local)
+        else:
+            with pytest.raises(GUARD.CampaignError):
+                reader(local)
+    if fault is None:
+        raw, _ = weights.generate(metadata, archives, local)
+        assert GUARD.WeightProfile(raw).means['tests.example::test_é'] == 0.1
+    else:
+        with pytest.raises(ValueError):
+            weights.generate(metadata, archives, local)
+    for meta, archive in zip(metadata, archives, strict=True):
+        rewrite_weight_archive(meta, archive, 'runtime_junit_post_approval.xml',
+                               lambda raw: parity_tree(raw, fault))
+    if fault is None:
+        assert GUARD.WeightProfile(weights.generate(metadata, archives)[0]).means
+    else:
+        with pytest.raises(ValueError):
+            weights.generate(metadata, archives)
+
+
+@pytest.mark.parametrize('fault', PARITY_FAULTS)
+def test_parity_aggregate(tmp_path, monkeypatch, capsys, fault):
+    files, _, output = supervisor_parts(tmp_path, monkeypatch)
+    files[0].write_bytes(parity_tree(files[0].read_bytes(), fault))
+    supervisor_failure(output, capsys)
+
+
+@pytest.mark.parametrize('token', ['0e-9999', '-0.00e-500', '1e-323', '5e-324',
+                                   '1e-324', '-1e-9999', '1.2e9999', '0.001e-321'])
+def test_parity_binary64(tmp_path, monkeypatch, token):
+    from decimal import Decimal
+    import generate_campaign_weights as weights
+
+    exact = Decimal(token)
+    converted = float(exact)
+    valid = abs(converted) <= sys.float_info.max and exact.is_zero() == (converted == 0)
+    profile = _weight_fixture(tmp_path, monkeypatch)
+    raw = profile.read_bytes().replace(b'"mean": 0.02', b'"mean": ' + token.encode())
+    assert raw != profile.read_bytes()
+    profile.write_bytes(raw)
+    if valid:
+        assert weights.document(raw)['functions']['a::test_a']['mean'] == converted
+        assert GUARD.load_weights().means['a::test_a'] == 0.1
+        assert GUARD._part_document(profile)
+    else:
+        with pytest.raises(ValueError):
+            weights.document(raw)
+        for reader in (GUARD.load_weights, lambda: GUARD._part_document(profile)):
+            with pytest.raises(GUARD.CampaignError):
+                reader()
+
+
+@pytest.mark.parametrize('fragment', [
+    br'"\ud800":1', br'"extra":["\udfff"]', br'"x":{"\udfff":0}',
+    b'"x":-1e-9999', b'"x":1e-9999', b'"x":1e9999',
+])
+def test_parity_json_channels(tmp_path, monkeypatch, capsys, fragment):
+    import generate_campaign_weights as weights
+
+    def corrupt(raw):
+        return b'{' + fragment + b',' + raw[1:]
+
+    assert weights.document(br'{"\ud83d\ude00":"\ud83d\ude00"}') == {'😀': '😀'}
+    metadata, archives = measured_sources(tmp_path)
+    original = metadata[0].read_bytes()
+    metadata[0].write_bytes(corrupt(original))
+    with pytest.raises(ValueError):
+        weights.generate(metadata, archives)
+    metadata[0].write_bytes(original)
+    rewrite_weight_archive(metadata[0], archives[0], 'campaign_result.json', corrupt)
+    with pytest.raises(ValueError):
+        weights.generate(metadata, archives)
+    files, _, output = supervisor_parts(tmp_path, monkeypatch)
+    path = files[0].with_name('campaign_result.json')
+    path.write_bytes(corrupt(path.read_bytes()))
+    supervisor_failure(output, capsys)
+
+
+@pytest.mark.parametrize('channel', ['xml', 'proof'])
+def test_parity_guard_link_loop(guard_producer, channel):
+    xml, proof, produce = guard_producer
+    produce('pass')
+    assert GUARD.check_junit(xml)['tests'] == 2
+    path = xml if channel == 'xml' else proof
+    path.unlink()
+    path.symlink_to(path.name)
+    with pytest.raises(GUARD.CampaignError):
+        GUARD.check_junit(xml)
+
+
+@pytest.mark.parametrize('fault', ['tests', 'testsuite', 'class-bracket', 'unreadable'])
+def test_parity_generator_cli(tmp_path, capsys, monkeypatch, fault):
+    import json
+    import generate_campaign_weights as weights
+
+    metadata, archives = measured_sources(tmp_path)
+    local = tmp_path / 'local.xml'
+    if fault == 'unreadable':
+        local.symlink_to(local.name)
+    else:
+        local.write_bytes(parity_tree(timing_xml([('test_a', '1'), ('test_new', '2')]), fault))
+    script = tmp_path / 'scripts/generate_campaign_weights.py'
+    script.parent.mkdir()
+    monkeypatch.setattr(weights, '__file__', str(script))
+    monkeypatch.setattr(sys, 'argv', [str(script), '--metadata', *map(str, metadata),
+                                     '--archives', *map(str, archives), '--local-junit', str(local), '--execute'])
+    assert weights.main() == 1
+    assert json.loads(capsys.readouterr().out)['status'] == 'FAIL'
+    assert not list(script.parent.iterdir()) and not (tmp_path / 'reports').exists()
