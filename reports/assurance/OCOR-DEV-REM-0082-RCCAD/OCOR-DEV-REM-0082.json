@@ -1,17 +1,20 @@
 {
   "alignment": "f5728be7602d5360d0f011f94eba11189eac3790",
   "artifact_digests": {
-    "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/execution-inputs.json": "045301b30062c3721462a80fe5088de9cafd61b7ad048cbe7771ea252bddae50",
+    "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/execution-inputs.json": "5035cfc8daf5e9511a3345a551746b833504b62a480397fce3cc86cda719a1aa",
     "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/green.log": "2f441ef3f3540f9b4115f245f8f3382dcb73ff6c459f122d8f6eeac9c6dcb653",
-    "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/inventory.json": "a35bc5694bdbd744890b2f416f3a2d6ae4e15d5e3dd40608624fe12b5bc24e05",
+    "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/inventory.json": "e452f95fc32f644e519e4152cb88c2ab94e97e96f483a7b92cacbaf299c09b99",
+    "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/mutant.log": "f94674a2f37833b36b548a97a08ecb81d856259f979ddba6faacc1382dfd2ce5",
     "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/pins.log": "89ff6c6565d1dce97c22dacac221491df384d776f851b5d612b5eb2257bb7bb6",
     "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/red-strict.log": "2b79707d56fd1cf0c699533876b33a4e72f87ef1e00f282f5a633b71e0e26c0c",
     "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/red-unicode.log": "bb4028e95c9497f133ec7ff7627ea1eae02fedb955c7688560deae017dbaa96d",
     "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/red.log": "4a653d6b2909cbba555d95c11aed8642ec1576714943d54c3bc40328ea9f085a",
-    "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/scan.json": "3f8e02c23542e4281ec76930a1cddfee9a25a297eed3a9c1ba62b5ebd4e419cf",
+    "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/review-green.log": "8edc5482c89a476ff014ae5f0777c0bbdb32d0201cdd6a9c819bce6175a9c1ab",
+    "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/review-red.log": "68787d7f0ad6ce643d6df431cc191275b46ecd9f37ef1b874114e8ac0eb979df",
+    "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/scan.json": "5675a81f9970ed7feb427ae7ae74f4603f80204b6fb6179fc731cb973cafe8a0",
     "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/unicode-green.log": "0a599cad44dae365291a1311c3bab01fbdabb8ba5239d175415b6d6dc806f349",
-    "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0082.json": "2b11df14d2252a3f20a0a3b0d55de3dc4eab1a89662d411628cef89d583aa01f",
-    "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0082.log": "cb8356ba5d0091412eba7970d5effbee118fb906138a5e5a39fb5df60f3e3a99",
+    "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0082.json": "9bd16cac33fe3871f79dfa3af4dd0eb15a7866def2c268e156fef8cba9baacf8",
+    "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0082.log": "537b96fe2538678a5f46e530a14ed5b0e7da3cb0f162e8716efb2ac0076eb333",
     "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0082.trace": "b232f126c0a0e24b05c273ed3485e433745443866b5e7cb6c49b37a64cfff531"
   },
   "base_sha": "cfa589247bea0f916232434ac74bf825ddc053ac",
@@ -25,19 +28,20 @@
     "Verified": 0,
     "runtime_conformance": "NOT_ESTABLISHED"
   },
-  "commit": "180693f39bbfdbad492ba774fb806a9b922b5aa2",
+  "commit": "5364b354be5dec021abe93ba51795ea03f2f4811",
   "commit_role": "Execution commit of the measured 0075 regression, before the refreshed deposit.",
   "compose_version": "5.8.1",
   "contract": "reports/assurance/OCOR-DEV-REM-0082-RCCAD/README.md",
-  "created_at": "2026-12-14T03:28:04.862134+00:00",
+  "created_at": "2026-12-14T04:22:19.875491+00:00",
   "diagnostic_runs": [
-    "235a7079 and 59412454 predate the final Unicode checks. Neither contributes to the current measured regression."
+    "235a7079 and 59412454 predate the final Unicode checks. Neither contributes to the current measured regression.",
+    "The 180693f3 regression predates the new probes. The mutant run is a sensitivity check only."
   ],
   "estimate_iterations": 3,
   "execution_input_check": {
-    "command": "python scripts/check_execution_commit_inputs.py --execution-commit 180693f39bbfdbad492ba774fb806a9b922b5aa2 --record reports/evidence/G2/OCOR-DEV-0075.requalified-rem0082.json",
+    "command": "python scripts/check_execution_commit_inputs.py --execution-commit 5364b354be5dec021abe93ba51795ea03f2f4811 --record reports/evidence/G2/OCOR-DEV-0075.requalified-rem0082.json",
     "path": "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/execution-inputs.json",
-    "sha256": "045301b30062c3721462a80fe5088de9cafd61b7ad048cbe7771ea252bddae50",
+    "sha256": "5035cfc8daf5e9511a3345a551746b833504b62a480397fce3cc86cda719a1aa",
     "status": "PASS"
   },
   "implementers": [
@@ -154,11 +158,12 @@
     {
       "agent": "Codex",
       "cli_version": "0.177.3",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
       "model": "gpt-6.3-astra",
       "model_basis": "ASTRA-63, PO designation",
       "provider": "OpenAI",
       "role": "implementer",
-      "scope": "REM-0082 step 1, contract, Compose rendering, tests and measured 0075 regression"
+      "scope": "REM-0082 steps 1 and 2, preventive review follow-up, contract, Compose rendering, tests and measured 0075 regression"
     }
   ],
   "independent_verification": {
@@ -166,7 +171,23 @@
     "verdict": null,
     "verifier": null
   },
-  "iteration": 1,
+  "iteration": 2,
+  "mutation_probe": {
+    "command": "python -m pytest -q --tb=line reports/tests/test_ci_fuseki_archive.py -k \"invalid_shape or version_grammar\"",
+    "commit": "5364b354be5dec021abe93ba51795ea03f2f4811",
+    "deselected": 75,
+    "exit_code": 1,
+    "expected_failure": true,
+    "failed": 11,
+    "log": "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/mutant.log",
+    "mutations": [
+      "Remove the two-field type guard",
+      "Change the first decimal component from + to *"
+    ],
+    "passed": 74,
+    "patch_sha256": "f2d086e178628be5e354b4325b0562ae8af33a73cc4e7704a45be1643f28ecde",
+    "qualifying": false
+  },
   "normative_refs": [
     "OCOR-DEV-REM-0081-COMPOSE-CONFIG (2026-12-14) option 1",
     "OCOR-DEV-0075",
@@ -174,14 +195,713 @@
     "EVIDENCE-INPUTS-AND-RETENTION (2026-12-02)"
   ],
   "parent_seal": "8ffaf2455063083e4093aabdf24a1d1a538262ff",
+  "planned_deposits": [
+    "reports/assurance/OCOR-DEV-REM-0082-RCCAD/OCOR-DEV-REM-0082.json",
+    "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/precheck.json",
+    "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/precheck.log",
+    "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/campaign-result.json",
+    "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/distinct.log",
+    "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/pull-observations.jsonl",
+    "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/scan.json",
+    "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/execution-inputs.json"
+  ],
+  "pre_campaign_gate_before_review": {
+    "base": "cfa589247bea0f916232434ac74bf825ddc053ac",
+    "counts": {
+      "NOT_EXECUTED": 7,
+      "PASS": 59
+    },
+    "head": "078e35abe8aba6f78c8868500dcdd17e2f19817b",
+    "steps": [
+      {
+        "command_sha256": "96007b8893439f6350058fc9289fe3e72aedc563a6d803a25ccb99513991b01d",
+        "duration_seconds": 0.515,
+        "exit_code": 0,
+        "log_sha256": "6f5ea93e71c603c045329b68353d0c49119decd9b4d3c1d38de2cd92f2308e08",
+        "name": "frozen local environment",
+        "source": null,
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "df10a72098ea4360ddd31b5a61b1de79661cbd17a0945d61de78525221fb6778",
+        "duration_seconds": 0.016,
+        "exit_code": 0,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "name": "exact-head and toolchain identity",
+        "source": null,
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "9bfb1061990883c7d344a85f66e06d1ea0d0b596effe66fe9f0019534fd96b8e",
+        "duration_seconds": 0.416,
+        "exit_code": 0,
+        "log_sha256": "dd8df0c6c45b4b93324671704887a62944120f748487d4438b12ba03d8df99b7",
+        "name": "TypeScript locked build",
+        "source": "ocor-delivery-activation.yml: Build pinned TypeScript SDK and oracle",
+        "status": "PASS",
+        "working_directory": "ocor-runtime/sdk/typescript"
+      },
+      {
+        "command_sha256": "2057a18d2c20bfa90508630c9fdebf553eaa9a770328e1ca7261e1ed4f46a58c",
+        "duration_seconds": 0.008,
+        "exit_code": 0,
+        "log_sha256": "0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34",
+        "name": "normative checksum",
+        "source": null,
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "e3a83f09dc0b16b37c1a808c4b1297e0ab3e8f8d5df01b96f76d801bc1a45645",
+        "duration_seconds": 0.516,
+        "exit_code": 0,
+        "log_sha256": "61736e49983a32531b3c8362f960d943a8a7f7f437ca98e91c1f3c3f8762b413",
+        "name": "normative harness",
+        "source": null,
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "f021554c7794ab604fa41cd3cb0881e10333a71501bacbacb7258b61deff5631",
+        "duration_seconds": 7.839,
+        "exit_code": 0,
+        "log_sha256": "1bf32127dcb538064df57a4039b2e2cf517f720ebff5cca0f66c816c3c2d0820",
+        "name": "REM-0072 consumer compatibility and extra cases",
+        "source": null,
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "84309933a52aa91085f863293d43bd582c0520676922c525f33142b9e8882436",
+        "duration_seconds": 1.569,
+        "exit_code": 0,
+        "log_sha256": "8ec4c63091eb090d9d44fd2715360ecf659e60ef2642227e28528d2acbbb6de7",
+        "name": "input drift preflight",
+        "source": null,
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "0454ba32d3b719351c238e72f6889b8ad14c5984c6aec7a08ba02af8c616ab0c",
+        "duration_seconds": 1.067,
+        "exit_code": 0,
+        "log_sha256": "63d4e9fc47d14facd854ebea7f4a8c6032499c689e648b277f1ed8b9c9dd7940",
+        "name": "REM-0071 pinned OpenBao task suite",
+        "source": null,
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "acefd05192b1071ee81a25143fec3f01c496991bf1ec653233b953b6cc86f29e",
+        "duration_seconds": 5.834,
+        "exit_code": 0,
+        "log_sha256": "ee6dbd125bb20e1f9c1db34a04bee158dfda00c4aea526cedc2962b710550641",
+        "name": "REM-0080 partition and profile checks",
+        "source": null,
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "10d40467471dbccd0281ee8a38f7e0665ded3d93b8492903bd29ba9356ba8c27",
+        "duration_seconds": 2.171,
+        "exit_code": 0,
+        "log_sha256": "dc8f3e1f6eb583b05eb15a60ce13b6fdd43520b548300884c32b4b7f09d26128",
+        "name": "REM-0081 PodList counterexamples",
+        "source": null,
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "df9d87910f90b7a2f19892b3d0638f7ad74b4ce4f1728835c355257ceac08aa0",
+        "duration_seconds": 0.164,
+        "exit_code": 0,
+        "log_sha256": "8c04bc948ac25e4a1c40f9a0ccb7643c23775bf20f6736621e8af8c3c9a8faed",
+        "name": "traceability",
+        "source": null,
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "d81f138f06827803ddccdac5bd321f8c98176231ae0318130a6d7e76cc26982a",
+        "duration_seconds": 4.83,
+        "exit_code": 0,
+        "log_sha256": "5bbb1f6be6b101e2cdca2571bd905c9cbec788e4635f82c1b4753e382cb821a0",
+        "name": "mypy --strict (DEC-212 Phase 2.1: ocor-runtime/src and scripts)",
+        "source": "ocor-tooling-bootstrap.yml/type-and-lint-gate: mypy --strict (DEC-212 Phase 2.1: ocor-runtime/src and scripts)",
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "a0e3ed3d50f590907493cef09ea66c5b2e93004d9486d41e3d1f4e3531ebcc93",
+        "duration_seconds": 0.064,
+        "exit_code": 0,
+        "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+        "name": "ruff check, repository-wide (DEC-212 Phase 2.1)",
+        "source": "ocor-tooling-bootstrap.yml/type-and-lint-gate: ruff check, repository-wide (DEC-212 Phase 2.1)",
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "34aba1d7dcc5f82a74c22e31a198a25b46ef434b7330af5da75454921db2c51e",
+        "duration_seconds": 0.315,
+        "exit_code": 0,
+        "log_sha256": "ba42c897ff6d7e342bde2802ce6f09148ec02b4d55251d369f73271a5ec42e8a",
+        "name": "tsc --strict (DEC-212 Phase 2.3: TypeScript SDK)",
+        "source": "ocor-tooling-bootstrap.yml/type-and-lint-gate: tsc --strict (DEC-212 Phase 2.3: TypeScript SDK)",
+        "status": "PASS",
+        "working_directory": "ocor-runtime/sdk/typescript"
+      },
+      {
+        "command_sha256": "6742a9b5d7d8b3c3f61223a03eaace9d167090ffefce25c7ad302a54a4c5d980",
+        "duration_seconds": 3.023,
+        "exit_code": 0,
+        "log_sha256": "a07975b1f2b572c6eec15bfbc9bf63b913030c4fac14de5d72a8eece308bda15",
+        "name": "Contract generator reference-resolution remediation (OCOR-DEV-REM-0010)",
+        "source": "ocor-tooling-bootstrap.yml/type-and-lint-gate: Contract generator reference-resolution remediation (OCOR-DEV-REM-0010)",
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "dd22b7c788bd36d8e92f6c9b6dc4c2db73146ae60e1b350300b60797c86310d9",
+        "duration_seconds": 1.068,
+        "exit_code": 0,
+        "log_sha256": "bc0bb7302197eeeb699b3438e0af6a605a6bbcf9c700c00c7ec911f4a3eb1144",
+        "name": "NFR-022 cross-SDK conformance (DEC-212 Phase 2.3)",
+        "source": "ocor-tooling-bootstrap.yml/type-and-lint-gate: NFR-022 cross-SDK conformance (DEC-212 Phase 2.3)",
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "6e4abbd98ef1b12f33d6ba6357868c2dbfec57f37fc3746255939f885a536177",
+        "duration_seconds": 0.566,
+        "exit_code": 0,
+        "log_sha256": "5044517877b3e85f1d28d4fa91ebbb8994e826fa17241b35147c3aa67411b920",
+        "name": "Backlog generator reality-parity regression (DEC-212 Phase 2.4)",
+        "source": "ocor-tooling-bootstrap.yml/type-and-lint-gate: Backlog generator reality-parity regression (DEC-212 Phase 2.4)",
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "21ab359af8837ec21809d9e5038747555b819fb991a5348dcc25e33a4c609694",
+        "duration_seconds": 3.274,
+        "exit_code": 0,
+        "log_sha256": "674535567a68715a165b25d7686715e9ff364771c83a1a2e15cc1e082fe8bd80",
+        "name": "Runtime evidence validator fail-closed gate (OCOR-DEV-REM-0016)",
+        "source": "ocor-tooling-bootstrap.yml/type-and-lint-gate: Runtime evidence validator fail-closed gate (OCOR-DEV-REM-0016)",
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "5fdc3afe69d959ae43f582e6a55c5376b218c161cbfe39a8c9a0934c2e8cb86e",
+        "duration_seconds": 6.485,
+        "exit_code": 0,
+        "log_sha256": "cdf80b5ffd93b579ff6d687670812a7fb6c5caa55f35520030821ca73e0946bd",
+        "name": "Evidence input drift validator fail-closed gate (R3)",
+        "source": "ocor-tooling-bootstrap.yml/type-and-lint-gate: Evidence input drift validator fail-closed gate (R3)",
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "486f324377c3d2a113980f8ca76e697ce1b66c6bfb53505b2002111d2a5e454b",
+        "duration_seconds": 1.168,
+        "exit_code": 0,
+        "log_sha256": "06aac4fe83e97dc49a1cffe1f96ee3349cfaf15f6a26f107418b904e0f8af2b9",
+        "name": "Phase 3 language-migration benchmark harness guards (DEC-212 Phase 3)",
+        "source": "ocor-tooling-bootstrap.yml/type-and-lint-gate: Phase 3 language-migration benchmark harness guards (DEC-212 Phase 3)",
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "4ca6af0cf0620c5cb33386cb4a38976cb49d8be4ed7dbac59055ea1116d9bbc5",
+        "duration_seconds": 0.115,
+        "exit_code": 0,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "name": "Validate lock schemas and instances",
+        "source": "ocor-tooling-bootstrap.yml/tooling-policy: Validate lock schemas and instances",
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "4b73ddcc92cfcfeb2fff3bb1baa5731251568cd4e0d62dfdf7d62c191bea26a0",
+        "duration_seconds": 0.415,
+        "exit_code": 0,
+        "log_sha256": "078c12a79deea8473885360b95e21902904bf41d4aea69f4a9b0729db00cd44c",
+        "name": "Run positive and negative tooling acceptance",
+        "source": "ocor-tooling-bootstrap.yml/tooling-policy: Run positive and negative tooling acceptance",
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "44bfdb76876a0e56dc1af78fbe07a876ce00e9d4d657d7cd35f67790fb2a7f15",
+        "duration_seconds": 0.265,
+        "exit_code": 0,
+        "log_sha256": "22123d7caf84b219ad38614967780f0d8e4ace32f70bbb5f796edb934c9727de",
+        "name": "Validate manifests and Compose rendering",
+        "source": "ocor-tooling-bootstrap.yml/tooling-policy: Validate manifests and Compose rendering",
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "d6455219fe4e276846d5ca2903190a140eed0c2d73b7ce70ecf62e638338d0be",
+        "duration_seconds": 1.167,
+        "exit_code": 0,
+        "generated_tracked_outputs_restored": [
+          "reports/planning/OCOR_PLANNING_VALIDATION_REPORT.md",
+          "reports/planning/OCOR_PLAN_RUN_STATE.json"
+        ],
+        "log_sha256": "414acbbee490cb6a29abb15c5c352d66b9f05f16da20aa07775a9e275f5d9c77",
+        "name": "Validate RCCAD and immutable inputs",
+        "source": "ocor-tooling-bootstrap.yml/tooling-policy: Validate RCCAD and immutable inputs",
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "7a3185f58857963527463470c515cfd9252b59b66d1218b5c1561cc972189ebe",
+        "duration_seconds": 0.114,
+        "exit_code": 0,
+        "log_sha256": "29010fb596d6c0c0d15a8c03f8908ba8fbcf0da1fb82a00709882c53fe7bc59d",
+        "name": "Validate language policy (DEC-212)",
+        "source": "ocor-tooling-bootstrap.yml/tooling-policy: Validate language policy (DEC-212)",
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "26d1845543204d51dfd87d613b25920ef830079156e8cbaa4f16369c89cff3d2",
+        "duration_seconds": 2.97,
+        "exit_code": 0,
+        "log_sha256": "1adb722c255bcac2a63c1ed163de331db81aadfdc4f6c40732c3e9c502327fd8",
+        "name": "Validate evidence input drift against HEAD (R3)",
+        "source": "ocor-tooling-bootstrap.yml/tooling-policy: Validate evidence input drift against HEAD (R3)",
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "04707e9673f5c9582405a63eeccf5e072a00f12e3c95c28ac3bcfa53b5c5d01d",
+        "duration_seconds": 0.064,
+        "exit_code": 0,
+        "log_sha256": "336bdde5cfc4afe4ad58b6beada5802a0c8b9171cd913f5307d0864442e0bf3c",
+        "name": "Reject immutable-path and task-ledger regressions",
+        "source": "ocor-delivery-activation.yml/delivery-activation: Reject immutable-path and task-ledger regressions",
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "61cd3ddec8de9d926dac0579498e86bfdbafecfd700137bfa5ec44ca1c297a0b",
+        "duration_seconds": 0.365,
+        "exit_code": 0,
+        "generated_tracked_outputs_restored": [
+          "reports/planning/OCOR_PLANNING_VALIDATION_REPORT.md",
+          "reports/planning/OCOR_PLAN_RUN_STATE.json"
+        ],
+        "log_sha256": "5665215618845e6ae81d7a21000330cde6cb592b85f72c8561591b9e444d5119",
+        "name": "Validate approved development plan and runner",
+        "source": "ocor-delivery-activation.yml/delivery-activation: Validate approved development plan and runner",
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "80f9ae1e635ea0f1d2341db689a91c743ebaa170ebd1c3090cf47bce4f7b8f23",
+        "duration_seconds": 0.716,
+        "exit_code": 0,
+        "log_sha256": "d27b72b6b8ba0374193e7469bfc014a0bb9784af3b1faef03d9710ef6f614831",
+        "name": "Test repository protection and runner controls",
+        "source": "ocor-delivery-activation.yml/delivery-activation: Test repository protection and runner controls",
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "13559fbcee58a15e52625c7601b12e0ecd9b431f3cacebb93e2f056e5efc2d3d",
+        "duration_seconds": 0.465,
+        "exit_code": 0,
+        "log_sha256": "4c3c0073aba52d3117c8402efc84b1f160060c393bf7e025e6d13f9102848344",
+        "name": "Lint approved planning Markdown",
+        "source": "ocor-delivery-activation.yml/delivery-activation: Lint approved planning Markdown",
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "ba5dc05fae3595e9c9faedbeba432343436c986fb79c60bf676d87ba85cfdf6c",
+        "duration_seconds": 1.869,
+        "exit_code": 0,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "name": "Validate and render Mermaid DAG",
+        "source": "ocor-delivery-activation.yml/delivery-activation: Validate and render Mermaid DAG",
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "794d1f18a54813bee7ad68646323c29f2a747a65a4a89d06d8be8635294ada6f",
+        "duration_seconds": 0.114,
+        "exit_code": 0,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "name": "Meta-validate schema and validate methodology instance",
+        "source": "ocor-rccad.yml/rccad-methodology: Meta-validate schema and validate methodology instance",
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "94f0c22181b70c3a42773c19534cbaf8917552682fcac213ec73de13e94a4b9a",
+        "duration_seconds": 1.067,
+        "exit_code": 0,
+        "log_sha256": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
+        "name": "Validate RCCAD manifest, state, evidence and fitness functions",
+        "source": "ocor-rccad.yml/rccad-methodology: Validate RCCAD manifest, state, evidence and fitness functions",
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "7f3224804c52ec2874e20b708243f2794d131f0e5854172106a2fb1cdb640dc4",
+        "duration_seconds": 3.274,
+        "exit_code": 0,
+        "log_sha256": "419915150868ad84cb9cfcfcde95d2f7dddba4bd279e3109f3932c1f569ac5fe",
+        "name": "Run RCCAD positive and negative acceptance tests",
+        "source": "ocor-rccad.yml/rccad-methodology: Run RCCAD positive and negative acceptance tests",
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "7a3185f58857963527463470c515cfd9252b59b66d1218b5c1561cc972189ebe",
+        "duration_seconds": 0.114,
+        "exit_code": 0,
+        "log_sha256": "f9f8541c5a0a6659a6583a2ec262b45618390f3e0ba359ddffd1b43e733baaa2",
+        "name": "Validate language policy (DEC-212)",
+        "source": "ocor-rccad.yml/rccad-methodology: Validate language policy (DEC-212)",
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "8684fe3448ca440583dd54a5e091758c57d1bfac3acb9324ac7c693999768d3a",
+        "duration_seconds": 0.265,
+        "exit_code": 0,
+        "log_sha256": "5c1c9a18beaf6cae2dc7e57ce072e69f0fae9d4a487ff6773b137ffe575d8441",
+        "name": "Validate authoritative execution runner",
+        "source": "ocor-rccad.yml/rccad-methodology: Validate authoritative execution runner",
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "b058971056ac7060339d15d521fe823726e97af1a9926fcd8d67e8660780a4c8",
+        "duration_seconds": 3.524,
+        "exit_code": 0,
+        "log_sha256": "1dc556dbf58010c6dc0b15732f6e69c82ba64ee68a05fe1196fe5c1dbfb383cc",
+        "name": "Execute dynamic architecture fitness portfolio",
+        "source": "ocor-rccad.yml/rccad-methodology: Execute dynamic architecture fitness portfolio",
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "0981dd354277f3e49dc04d2e665e16fc44cda84d2865aff6ad71ab669b1a95bc",
+        "duration_seconds": 0.008,
+        "exit_code": 0,
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "name": "Prove immutable normative inputs",
+        "source": "ocor-rccad.yml/rccad-methodology: Prove immutable normative inputs",
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "6056af3d6688018e7b82cd532d234de699057214df90d8701db6c4ac00da2647",
+        "duration_seconds": 0.008,
+        "exit_code": 0,
+        "log_sha256": "3e0be73662e6e6fd830c107acfce112ad504b6b1ef865c6e74f6f08e70bcf70f",
+        "name": "Verify immutable source and report manifests",
+        "source": "ocor-validation-closure.yml/validation-closure: Verify immutable source and report manifests",
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "38b72669192013892f989298f691bbd9e81590719a15edb87d6abb002a068557",
+        "duration_seconds": 0.716,
+        "exit_code": 0,
+        "generated_tracked_outputs_restored": [
+          "reports/tests/post_remediation_verify.log",
+          "reports/tests/v12_approval_readiness_results.json",
+          "reports/tests/v12_verify_report_post_approval.json",
+          "reports/verify_report.json"
+        ],
+        "log_sha256": "abf173105c169b364e331941cc67d8cc0d536d0f3be6929c6263c0723a9d4866",
+        "name": "Run complete post-remediation document harness",
+        "source": "ocor-validation-closure.yml/validation-closure: Run complete post-remediation document harness",
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "00354be86b4d12d192b22d3f510b9457a95f0a0e73e4cc359b5150928a666b58",
+        "duration_seconds": 0.365,
+        "exit_code": 0,
+        "generated_tracked_outputs_restored": [
+          "reports/tests/openapi_31_validation_results.json"
+        ],
+        "log_sha256": "ea6c5eca432eef64c81bf3a2c7f6df5e41347fd50f65dba5f93a6924806d5d85",
+        "name": "Run governed OpenAPI 3.1 validation",
+        "source": "ocor-validation-closure.yml/validation-closure: Run governed OpenAPI 3.1 validation",
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "45ab2b77b83049f643c874dd4bb4b29235bd093c262840c19ae566f29e2f37c2",
+        "duration_seconds": 57.613,
+        "exit_code": 0,
+        "log_sha256": "019ef3d7c6b4b95d4ff0c30783624f2a9ce03f600d0823f6e3b12b47b59f3fac",
+        "name": "Execute conditional report guards and campaign supervisor tests",
+        "source": "ocor-validation-closure.yml/validation-closure: Execute conditional report guards and campaign supervisor tests",
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "3b876be7678a5347fe641d9558559b0a52360cc48cc0d87f828871f50b1de66b",
+        "duration_seconds": 0.666,
+        "exit_code": 0,
+        "generated_tracked_outputs_restored": [
+          "ocor-runtime/docs/governance_dossier/OCOR_ADD_v1.3_APPROVAL_SHA256SUMS",
+          "reports/tests/c5_openapi_validation_results.json",
+          "reports/tests/dec208_authoritative_promotion_results.json"
+        ],
+        "log_sha256": "2cde1c9e0de57103c4bf81e0b1c3a76a88b6a2773c994c4e9e4a4782fde0865a",
+        "name": "Verify DEC-208 authoritative promotion",
+        "source": "ocor-validation-closure.yml/validation-closure: Verify DEC-208 authoritative promotion",
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "2e85b6d11fc0f53b4a8e55964cd074113b8ff813660a0db59bf0fb4ab07f793e",
+        "duration_seconds": 2.823,
+        "exit_code": 0,
+        "log_sha256": "35ff25fc4026474b533cab7bbb223bdfde20c2abdf34bb4c51a6c7b8c698d5f4",
+        "name": "Execute contract and schema tests",
+        "source": "ocor-poc-ci.yml/contract: Execute contract and schema tests",
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "7ddfedc7f0666a4bb57d920b37e0f9b4a586e431c97681ee37b78fdb01268e1c",
+        "duration_seconds": 0.566,
+        "exit_code": 0,
+        "log_sha256": "ec9bc9c395754209c09abcd0ee47806137255e5c41860f336ed1f4975ec7bed4",
+        "name": "Execute runtime unit tests",
+        "source": "ocor-poc-ci.yml/unit: Execute runtime unit tests",
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "789753d182ddaa8b59d51f70519fe2b79b86f07d1629329c0362a75d1d4ebc58",
+        "duration_seconds": 0.165,
+        "exit_code": 0,
+        "log_sha256": "baaf234d6e1634b6a6f9429d7acf4375be15b4b5fbd1053b7e51c63a9f10fb71",
+        "name": "Validate governed-memory contract branches",
+        "source": "ocor-poc-ci.yml/fgm: Validate governed-memory contract branches",
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "bcdaf985596e1b993c64389c45198968f21d5059f057556e3eb097ab0cc4a6fe",
+        "duration_seconds": 3.625,
+        "exit_code": 0,
+        "log_sha256": "acacef23e37208a6d5524139e8e646af662df502ce2e9f874b4c2fe1d9d19a4e",
+        "name": "Reject missing, skipped or non-content-addressed evidence",
+        "source": "ocor-poc-ci.yml/evidence: Reject missing, skipped or non-content-addressed evidence",
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "527f167d85381d488f1740128864de36671338ca43215b7096c391e32d561349",
+        "duration_seconds": 2.422,
+        "exit_code": 0,
+        "log_sha256": "8de31aecc5be33dca62ae794d61cb575cf47a8120f3620974f46b389bc1434b3",
+        "name": "Run pinned in-repository scanners",
+        "source": "ocor-supply-chain.yml",
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "482a01e48916cea48056faa605599df2af6679e3ac0d582407e70cc6ad9c6c7c",
+        "duration_seconds": 0.114,
+        "exit_code": 0,
+        "log_sha256": "5d54becdcdc70501def3b2578aa9fc5b04ca1cd84707cd685724490657e7a1b2",
+        "name": "Classify pull request CI route",
+        "source": "ocor-rccad.yml",
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "482a01e48916cea48056faa605599df2af6679e3ac0d582407e70cc6ad9c6c7c",
+        "duration_seconds": 0.114,
+        "exit_code": 0,
+        "log_sha256": "5d54becdcdc70501def3b2578aa9fc5b04ca1cd84707cd685724490657e7a1b2",
+        "name": "Classify pull request CI route",
+        "source": "ocor-delivery-activation.yml",
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "482a01e48916cea48056faa605599df2af6679e3ac0d582407e70cc6ad9c6c7c",
+        "duration_seconds": 0.114,
+        "exit_code": 0,
+        "log_sha256": "5d54becdcdc70501def3b2578aa9fc5b04ca1cd84707cd685724490657e7a1b2",
+        "name": "Classify pull request CI route",
+        "source": "ocor-validation-closure.yml",
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "91a1a897d09fffae2e1768401f511d85ea9a03c31f23409639bbd6a59ac96a74",
+        "duration_seconds": 1.866,
+        "exit_code": 0,
+        "log_sha256": "0f822c411bb28d5135f3120cce11e6366f8c2c8591e3abb9a24f10ff321f2501",
+        "name": "0075 execution commit input bindings",
+        "source": null,
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "b4124e0736c4dbf2a0242665a5b9e54f66553a15a4dcfcb57a1238b20f1ca124",
+        "duration_seconds": 0.032,
+        "exit_code": 0,
+        "log_sha256": "6ca2a5f6854dfcc66bbaa9fa2d5d51fbc8b0f883e0ee0263887ab93da9e7d2f5",
+        "name": "0075 regression evidence",
+        "source": null,
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "cdfa8c8ed3c4443710a4ded0f03af0c16f49e4595338c3985153870cc1b8b90a",
+        "duration_seconds": 0.365,
+        "exit_code": 0,
+        "log_sha256": "7a366686fedf2d042ac164c915df6cc6604cba9c052a776ec3b5efbde2d8e69c",
+        "name": "0075 canonical manifest admission",
+        "source": null,
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "9b3ce7f3a2e466184ff9652e4abc0eabf154ea2e7f320a7c1e38de18ca12b4af",
+        "duration_seconds": 0.815,
+        "exit_code": 0,
+        "log_sha256": "9519600ea063d1a358b5e998dcf991b629d02e74f67174ded5ee2572139a692c",
+        "name": "0004 execution commit input bindings",
+        "source": null,
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "8923f63ad473b328f5e4860a421135825ca96b717df346cdc68d0180d0a38209",
+        "duration_seconds": 0.032,
+        "exit_code": 0,
+        "log_sha256": "aed486a5a7c9ee7898d495b6d110c20fcad9256f06bb7bc0c78e6954d454239f",
+        "name": "0004 runtime evidence",
+        "source": null,
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "0180d9aff190898c440e3f1ea2ac3ca689429e817893aa353c6086b85d8997b6",
+        "duration_seconds": 1.468,
+        "exit_code": 0,
+        "log_sha256": "e1f31d0d7c78c62feed6c73f3404f8e16553eb975ac080c9db506168fe58da08",
+        "name": "0004 canonical manifest",
+        "source": null,
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "164b0ab28e1e9de445ad75f1429ae7797708fd8719b86f2780db5a044453e962",
+        "duration_seconds": 1.519,
+        "exit_code": 0,
+        "log_sha256": "ff41e50c14126733fd05fa15f0e1822bd17c84aef9321a70c09e10d357ba185c",
+        "name": "canonical evidence heads",
+        "source": null,
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "command_sha256": "e9fa3e2050c2503ca57120d7386a0c20266d5583ad0f1ca8d7cfc7d6fa096b34",
+        "duration_seconds": 0.164,
+        "exit_code": 0,
+        "log_sha256": "7a366686fedf2d042ac164c915df6cc6604cba9c052a776ec3b5efbde2d8e69c",
+        "name": "canonical manifest admission",
+        "source": null,
+        "status": "PASS",
+        "working_directory": "."
+      },
+      {
+        "name": "private-stack provisioning, actual runtime shards, BA/EV and PostgreSQL jobs",
+        "reason": "Requires a disposable backend stack. Runtime qualification follows the preventive review.",
+        "source": null,
+        "status": "NOT_EXECUTED",
+        "working_directory": "."
+      },
+      {
+        "name": "generated closure report",
+        "reason": "Requires the full suite JUnit and qualified stack data.",
+        "source": null,
+        "status": "NOT_EXECUTED",
+        "working_directory": "."
+      },
+      {
+        "name": "GitHub cache, actions artifacts and required job aggregation",
+        "reason": "Requires GitHub Actions runners and prior jobs.",
+        "source": null,
+        "status": "NOT_EXECUTED",
+        "working_directory": "."
+      },
+      {
+        "name": "stack teardown",
+        "reason": "This local gate did not own or create a stack. The real sandbox teardown is recorded separately.",
+        "source": null,
+        "status": "NOT_EXECUTED",
+        "working_directory": "."
+      },
+      {
+        "name": "ocor-poc-ci backend job",
+        "reason": "Backend assumption runtime cases run in qualification.",
+        "source": null,
+        "status": "NOT_EXECUTED",
+        "working_directory": "."
+      },
+      {
+        "name": "state-only path",
+        "reason": "Full route selected for this candidate. Trial merge recorded separately.",
+        "source": null,
+        "status": "NOT_EXECUTED",
+        "working_directory": "."
+      },
+      {
+        "name": "qualification tool download",
+        "reason": "Readiness and downloader contracts run locally. Download belongs to real-stack qualification.",
+        "source": null,
+        "status": "NOT_EXECUTED",
+        "working_directory": "."
+      }
+    ],
+    "trace_sha256": "0a87f2a8e48135d5aceef8260bd7c47eec812f8a8f116b786ad239cfa571d395"
+  },
   "preventive_review": {
-    "request_id": null,
-    "reviewer": null,
-    "verdict": null
+    "counts": {
+      "advisory": 2,
+      "blocking": 3
+    },
+    "dispositions": {
+      "P1": "Added shape matrix and real child byte probes. Reproduced and removed operand disclosure at both exact comparisons.",
+      "P2": "Rechecked the 078e35ab trace against all local logs and deposited the step results with reasons for unavailable steps.",
+      "P3": "Defined the version language and checked 4551 tokens against a character scanner. Recorded generated counts per reviewed path.",
+      "P4": "Checked detached ancestry and recorded branch against the expected branch. Normalised effort, removed duplicate references and separated execution and scan revisions.",
+      "P5": "Enumerated exact future deposits for a disposable worktree precheck before the campaign."
+    },
+    "request_id": "OCOR-DEV-REM-0082-078e35abe8ab-pre",
+    "reviewer": {
+      "model": "gemini-4-carbon-high",
+      "process": "Antigravity CLI",
+      "vendor": "Google"
+    },
+    "sha256": "eea64d1f5d8c3d38f86e227ff46553447723b9508ed200edacb0c88067e6b721"
   },
   "qualification": "NOT_EXECUTED",
   "raw_output_redactions": [
-    "Replaced home with ~ and the temporary pytest root with <tmp> in diagnostic logs. Replaced the repeated synthetic marker with its repetition count."
+    "Replaced home with ~ and the temporary pytest root with <tmp> in diagnostic logs. Replaced the repeated synthetic marker with its repetition count.",
+    "Home replaced with ~ in the review and mutant logs.",
+    "Trimmed whitespace at line ends in review-red.log. Original SHA-256 2877e783eaed75070e3c4e3f0c062b5202064a52e738145a0c8d213bca6fe1d9."
   ],
   "regression_records": [
     "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0082.json"
@@ -189,6 +909,7 @@
   "repair_cycle": 0,
   "roles": {
     "excluded_providers": [
+      "Google",
       "OpenAI",
       "xAI"
     ],
@@ -306,14 +1027,19 @@
       {
         "agent": "Codex",
         "cli_version": "0.177.3",
+        "effort": "NOT_EXPOSED_BY_RUNTIME",
         "model": "gpt-6.3-astra",
         "model_basis": "ASTRA-63, PO designation",
         "provider": "OpenAI",
         "role": "implementer",
-        "scope": "REM-0082 step 1, contract, Compose rendering, tests and measured 0075 regression"
+        "scope": "REM-0082 steps 1 and 2, preventive review follow-up, contract, Compose rendering, tests and measured 0075 regression"
       }
     ],
-    "reviewer": null,
+    "reviewer": {
+      "model": "gemini-4-carbon-high",
+      "process": "Antigravity CLI",
+      "vendor": "Google"
+    },
     "verifier": null
   },
   "self_check": {
@@ -334,9 +1060,9 @@
         "rows": 0
       },
       "reports/tests/test_ci_fuseki_archive.py": {
-        "consumers": 30,
-        "definitions": 35,
-        "rows": 30
+        "consumers": 34,
+        "definitions": 42,
+        "rows": 34
       },
       "reports/tests/test_rem0081_helm_ops_pod_discovery.py": {
         "consumers": 14,
@@ -363,14 +1089,17 @@
     "generated_cases": {
       "base_faults": 5,
       "invalid_numbers_keys_depth": 6,
+      "invalid_shape": 84,
       "malformed_version": 3,
       "mandatory_value_omitted": 8,
+      "non_utf8_bytes": 6,
       "stage_faults": 6,
       "unicode": 9,
+      "version_grammar": 4551,
       "wrong_field_by_profile": 4
     },
     "inventory_command": "git diff --name-only origin/main HEAD -- '*.py' and AST walk for definitions and calls. Search for invoke, ci_resources, loads, run, subprocess and filesystem consumers.",
-    "result": "PASS within the changed scope. Independent oracles use real Compose, literal tag and path pairs, exact argv and strict UTF-8 round trips.",
+    "result": "PASS for the changed consumers. Counts overlap across paths. No qualification credit from local fault injection.",
     "rows": [
       {
         "controls": {
@@ -382,8 +1111,10 @@
         },
         "file": "reports/tests/test_ci_fuseki_archive.py",
         "function": "test_dockerfile_consumes_local_archive_and_keeps_digest_check",
+        "generated_cases": 0,
         "limits": "Historical fixture only. No credit for untested malformed variants of unrelated files or commands. The decision freezes this case.",
         "oracle": "Existing assertion in test_dockerfile_consumes_local_archive_and_keeps_digest_check. This path receives no rendered Compose CLI document.",
+        "oracle_outcome": "PASS",
         "paths": [
           "13 read_text \u2014 Unmodified fixture at line 13"
         ],
@@ -402,8 +1133,10 @@
         },
         "file": "reports/tests/test_ci_fuseki_archive.py",
         "function": "test_every_full_stack_job_restores_exact_key_before_verified_build",
+        "generated_cases": 0,
         "limits": "Historical fixture only. No credit for untested malformed variants of unrelated files or commands. The decision freezes this case.",
         "oracle": "Existing assertion in test_every_full_stack_job_restores_exact_key_before_verified_build. This path receives no rendered Compose CLI document.",
+        "oracle_outcome": "PASS",
         "paths": [
           "21 safe_load \u2014 Unmodified fixture at line 21"
         ],
@@ -422,8 +1155,10 @@
         },
         "file": "reports/tests/test_ci_fuseki_archive.py",
         "function": "test_every_full_stack_job_restores_exact_key_before_verified_build",
+        "generated_cases": 0,
         "limits": "Historical fixture only. No credit for untested malformed variants of unrelated files or commands. The decision freezes this case.",
         "oracle": "Existing assertion in test_every_full_stack_job_restores_exact_key_before_verified_build. This path receives no rendered Compose CLI document.",
+        "oracle_outcome": "PASS",
         "paths": [
           "21 read_text \u2014 Unmodified fixture at line 21"
         ],
@@ -442,8 +1177,10 @@
         },
         "file": "reports/tests/test_ci_fuseki_archive.py",
         "function": "docker",
+        "generated_cases": 0,
         "limits": "Historical fixture only. No credit for untested malformed variants of unrelated files or commands. The decision freezes this case.",
         "oracle": "Existing assertion in test_ci_build_checks_archive_and_removes_context. This path receives no rendered Compose CLI document.",
+        "oracle_outcome": "PASS",
         "paths": [
           "78 read_bytes \u2014 Unmodified fixture at line 78"
         ],
@@ -462,8 +1199,10 @@
         },
         "file": "reports/tests/test_ci_fuseki_archive.py",
         "function": "test_scope_gates_run_before_any_step_writes_into_the_worktree",
+        "generated_cases": 0,
         "limits": "Historical fixture only. No credit for untested malformed variants of unrelated files or commands. The decision freezes this case.",
         "oracle": "Existing assertion in test_scope_gates_run_before_any_step_writes_into_the_worktree. This path receives no rendered Compose CLI document.",
+        "oracle_outcome": "PASS",
         "paths": [
           "126 safe_load \u2014 Unmodified fixture at line 126"
         ],
@@ -482,8 +1221,10 @@
         },
         "file": "reports/tests/test_ci_fuseki_archive.py",
         "function": "test_scope_gates_run_before_any_step_writes_into_the_worktree",
+        "generated_cases": 0,
         "limits": "Historical fixture only. No credit for untested malformed variants of unrelated files or commands. The decision freezes this case.",
         "oracle": "Existing assertion in test_scope_gates_run_before_any_step_writes_into_the_worktree. This path receives no rendered Compose CLI document.",
+        "oracle_outcome": "PASS",
         "paths": [
           "126 read_text \u2014 Unmodified fixture at line 126"
         ],
@@ -502,8 +1243,10 @@
         },
         "file": "reports/tests/test_ci_fuseki_archive.py",
         "function": "test_ci_profile_replaces_only_the_fuseki_image_and_jvm_args",
+        "generated_cases": 0,
         "limits": "Historical fixture only. No credit for untested malformed variants of unrelated files or commands. The decision freezes this case.",
         "oracle": "Existing assertion in test_ci_profile_replaces_only_the_fuseki_image_and_jvm_args. This path receives no rendered Compose CLI document.",
+        "oracle_outcome": "PASS",
         "paths": [
           "155 ci_resources \u2014 Unmodified fixture at line 155"
         ],
@@ -522,8 +1265,10 @@
         },
         "file": "reports/tests/test_ci_fuseki_archive.py",
         "function": "test_ci_profile_replaces_only_the_fuseki_image_and_jvm_args",
+        "generated_cases": 0,
         "limits": "Historical fixture only. No credit for untested malformed variants of unrelated files or commands. The decision freezes this case.",
         "oracle": "Existing assertion in test_ci_profile_replaces_only_the_fuseki_image_and_jvm_args. This path receives no rendered Compose CLI document.",
+        "oracle_outcome": "PASS",
         "paths": [
           "156 loads \u2014 Unmodified fixture at line 156"
         ],
@@ -542,8 +1287,10 @@
         },
         "file": "reports/tests/test_ci_fuseki_archive.py",
         "function": "test_ci_profile_replaces_only_the_fuseki_image_and_jvm_args",
+        "generated_cases": 0,
         "limits": "Historical fixture only. No credit for untested malformed variants of unrelated files or commands. The decision freezes this case.",
         "oracle": "Existing assertion in test_ci_profile_replaces_only_the_fuseki_image_and_jvm_args. This path receives no rendered Compose CLI document.",
+        "oracle_outcome": "PASS",
         "paths": [
           "156 read_text \u2014 Unmodified fixture at line 156"
         ],
@@ -562,8 +1309,10 @@
         },
         "file": "reports/tests/test_ci_fuseki_archive.py",
         "function": "test_ci_profile_replaces_only_the_fuseki_image_and_jvm_args",
+        "generated_cases": 0,
         "limits": "Historical fixture only. No credit for untested malformed variants of unrelated files or commands. The decision freezes this case.",
         "oracle": "Existing assertion in test_ci_profile_replaces_only_the_fuseki_image_and_jvm_args. This path receives no rendered Compose CLI document.",
+        "oracle_outcome": "PASS",
         "paths": [
           "162 safe_load \u2014 Unmodified fixture at line 162"
         ],
@@ -582,8 +1331,10 @@
         },
         "file": "reports/tests/test_ci_fuseki_archive.py",
         "function": "test_ci_profile_replaces_only_the_fuseki_image_and_jvm_args",
+        "generated_cases": 0,
         "limits": "Historical fixture only. No credit for untested malformed variants of unrelated files or commands. The decision freezes this case.",
         "oracle": "Existing assertion in test_ci_profile_replaces_only_the_fuseki_image_and_jvm_args. This path receives no rendered Compose CLI document.",
+        "oracle_outcome": "PASS",
         "paths": [
           "162 read_text \u2014 Unmodified fixture at line 162"
         ],
@@ -602,8 +1353,10 @@
         },
         "file": "reports/tests/test_ci_fuseki_archive.py",
         "function": "test_typed_verifier_exposes_the_ci_label_option",
+        "generated_cases": 0,
         "limits": "Historical fixture only. No credit for untested malformed variants of unrelated files or commands. The decision freezes this case.",
         "oracle": "Existing assertion in test_typed_verifier_exposes_the_ci_label_option. This path receives no rendered Compose CLI document.",
+        "oracle_outcome": "PASS",
         "paths": [
           "170 run \u2014 Unmodified fixture at line 170"
         ],
@@ -622,17 +1375,20 @@
         },
         "file": "reports/tests/test_ci_fuseki_archive.py",
         "function": "invoke",
+        "generated_cases": 17,
         "limits": "Compose CLI and test-only observers. The subprocess protocol is the standard library CompletedProcess, with no application port.",
-        "oracle": "15 s limit, nonzero exit, timeout, OS, decoding and subprocess failures. No retry.",
+        "oracle": "Five base faults, six stage faults and six child byte failures. Require the exact failed stage, bounded output and absence of the marker.",
+        "oracle_outcome": "PASS",
         "paths": [
-          "204 run \u2014 CLI transport for version and both profiles"
+          "203 run \u2014 CLI transport for version and both profiles"
         ],
         "reads_external_data": true,
         "tests": [
           "reports/tests/test_ci_fuseki_archive.py::test_compose_invocation_is_isolated_and_interpolated",
           "reports/tests/test_ci_fuseki_archive.py::test_compose_rejects_missing_required_setting",
           "reports/tests/test_ci_fuseki_archive.py::test_compose_failure_is_bounded_and_redacted",
-          "reports/tests/test_ci_fuseki_archive.py::test_compose_stops_at_failing_stage"
+          "reports/tests/test_ci_fuseki_archive.py::test_compose_stops_at_failing_stage",
+          "reports/tests/test_ci_fuseki_archive.py::test_compose_rejects_non_utf8_process_bytes"
         ]
       },
       {
@@ -645,17 +1401,19 @@
         },
         "file": "reports/tests/test_ci_fuseki_archive.py",
         "function": "test_compose_uses_the_ci_image_only_when_the_profile_is_selected",
+        "generated_cases": 4551,
         "limits": "Compose CLI and test-only observers. The subprocess protocol is the standard library CompletedProcess, with no application port.",
-        "oracle": "Reject empty, non-ASCII and malformed versions. Limit the displayed value to 48 characters.",
+        "oracle": "Character scanner over prefixes, components, suffixes and character substitutions, independently of the regex.",
+        "oracle_outcome": "PASS",
         "paths": [
-          "242 invoke \u2014 CLI version"
+          "241 invoke \u2014 CLI version"
         ],
         "reads_external_data": true,
         "tests": [
           "reports/tests/test_ci_fuseki_archive.py::test_compose_invocation_is_isolated_and_interpolated",
           "reports/tests/test_ci_fuseki_archive.py::test_compose_stops_at_failing_stage",
           "reports/tests/test_ci_fuseki_archive.py::test_compose_rejects_malformed_version",
-          "reports/tests/test_ci_fuseki_archive.py::test_compose_rejects_malformed_version"
+          "reports/tests/test_ci_fuseki_archive.py::test_compose_version_grammar"
         ]
       },
       {
@@ -668,10 +1426,12 @@
         },
         "file": "reports/tests/test_ci_fuseki_archive.py",
         "function": "test_compose_uses_the_ci_image_only_when_the_profile_is_selected",
+        "generated_cases": 4,
         "limits": "Compose CLI and test-only observers. The subprocess protocol is the standard library CompletedProcess, with no application port.",
-        "oracle": "The producer writes the temporary overlay. Verify the exact absolute argument and use Compose to exercise it.",
+        "oracle": "Compare the overlay argument to its literal path and mutate both fields in both profiles.",
+        "oracle_outcome": "PASS",
         "paths": [
-          "251 ci_resources \u2014 CI overlay path"
+          "250 ci_resources \u2014 CI overlay path"
         ],
         "reads_external_data": true,
         "tests": [
@@ -690,10 +1450,12 @@
         },
         "file": "reports/tests/test_ci_fuseki_archive.py",
         "function": "test_compose_uses_the_ci_image_only_when_the_profile_is_selected",
+        "generated_cases": 12,
         "limits": "Compose CLI and test-only observers. The subprocess protocol is the standard library CompletedProcess, with no application port.",
-        "oracle": "Base before overlay. Remove each of eight inputs individually. Reject either image swap and either context mismatch.",
+        "oracle": "Remove eight settings one at a time and change one field per profile in four renderings.",
+        "oracle_outcome": "PASS",
         "paths": [
-          "259 invoke \u2014 Base and CI rendering"
+          "258 invoke \u2014 Base and CI rendering"
         ],
         "reads_external_data": true,
         "tests": [
@@ -715,10 +1477,12 @@
         },
         "file": "reports/tests/test_ci_fuseki_archive.py",
         "function": "test_compose_uses_the_ci_image_only_when_the_profile_is_selected",
+        "generated_cases": 99,
         "limits": "Compose CLI and test-only observers. The subprocess protocol is the standard library CompletedProcess, with no application port.",
-        "oracle": "Reject invalid text, duplicate keys, overflow, non-finite numbers, excessive nesting and lone surrogate escapes. Accept valid pairs.",
+        "oracle": "84 shape, six malformed JSON and nine escape cases. Accept scalar pairs only. Type errors are distinct from wrong string values. No diagnostic may expose an operand.",
+        "oracle_outcome": "PASS",
         "paths": [
-          "262 loads \u2014 JSON consumer"
+          "261 loads \u2014 JSON consumer"
         ],
         "reads_external_data": true,
         "tests": [
@@ -726,7 +1490,9 @@
           "reports/tests/test_ci_fuseki_archive.py::test_compose_failure_is_bounded_and_redacted",
           "reports/tests/test_ci_fuseki_archive.py::test_compose_rejects_malformed_document_even_with_valid_fuseki",
           "reports/tests/test_ci_fuseki_archive.py::test_compose_checks_escaped_unicode",
-          "reports/tests/test_ci_fuseki_archive.py::test_compose_uses_the_ci_image_only_when_the_profile_is_selected"
+          "reports/tests/test_ci_fuseki_archive.py::test_compose_uses_the_ci_image_only_when_the_profile_is_selected",
+          "reports/tests/test_ci_fuseki_archive.py::test_compose_rejects_invalid_shape",
+          "reports/tests/test_ci_fuseki_archive.py::test_compose_rejects_non_utf8_process_bytes"
         ]
       },
       {
@@ -739,10 +1505,12 @@
         },
         "file": "reports/tests/test_ci_fuseki_archive.py",
         "function": "test_typed_verifier_rejects_an_unsanctioned_ci_label",
+        "generated_cases": 0,
         "limits": "Historical fixture only. No credit for untested malformed variants of unrelated files or commands. The decision freezes this case.",
         "oracle": "Existing assertion in test_typed_verifier_rejects_an_unsanctioned_ci_label. This path receives no rendered Compose CLI document.",
+        "oracle_outcome": "PASS",
         "paths": [
-          "279 run \u2014 Unmodified fixture at line 279"
+          "282 run \u2014 Unmodified fixture at line 279"
         ],
         "reads_external_data": true,
         "tests": [
@@ -759,10 +1527,12 @@
         },
         "file": "reports/tests/test_ci_fuseki_archive.py",
         "function": "test_ci_label_requires_typed_health_check",
+        "generated_cases": 0,
         "limits": "Historical fixture only. No credit for untested malformed variants of unrelated files or commands. The decision freezes this case.",
         "oracle": "Existing assertion in test_ci_label_requires_typed_health_check. This path receives no rendered Compose CLI document.",
+        "oracle_outcome": "PASS",
         "paths": [
-          "294 run \u2014 Unmodified fixture at line 294"
+          "297 run \u2014 Unmodified fixture at line 294"
         ],
         "reads_external_data": true,
         "tests": [
@@ -779,10 +1549,12 @@
         },
         "file": "reports/tests/test_ci_fuseki_archive.py",
         "function": "test_ci_check_rejects_other_fuseki_images_before_ping",
+        "generated_cases": 0,
         "limits": "Historical fixture only. No credit for untested malformed variants of unrelated files or commands. The decision freezes this case.",
         "oracle": "Existing assertion in test_ci_check_rejects_other_fuseki_images_before_ping. This path receives no rendered Compose CLI document.",
+        "oracle_outcome": "PASS",
         "paths": [
-          "323 loads \u2014 Unmodified fixture at line 323"
+          "326 loads \u2014 Unmodified fixture at line 323"
         ],
         "reads_external_data": true,
         "tests": [
@@ -799,10 +1571,12 @@
         },
         "file": "reports/tests/test_ci_fuseki_archive.py",
         "function": "test_ci_check_rejects_other_fuseki_images_before_ping",
+        "generated_cases": 0,
         "limits": "Historical fixture only. No credit for untested malformed variants of unrelated files or commands. The decision freezes this case.",
         "oracle": "Existing assertion in test_ci_check_rejects_other_fuseki_images_before_ping. This path receives no rendered Compose CLI document.",
+        "oracle_outcome": "PASS",
         "paths": [
-          "323 read_bytes \u2014 Unmodified fixture at line 323"
+          "326 read_bytes \u2014 Unmodified fixture at line 323"
         ],
         "reads_external_data": true,
         "tests": [
@@ -819,10 +1593,12 @@
         },
         "file": "reports/tests/test_ci_fuseki_archive.py",
         "function": "observe",
+        "generated_cases": 0,
         "limits": "Compose CLI and test-only observers. The subprocess protocol is the standard library CompletedProcess, with no application port.",
-        "oracle": "Forward to the real CLI and require the exact environment and argument order despite hostile parent settings.",
+        "oracle": "Forward to the real CLI and require the exact environment and argument order despite hostile parent settings. One fixed environment and exact invocation sequence, no variable transformation.",
+        "oracle_outcome": "PASS",
         "paths": [
-          "360 run \u2014 Observe command"
+          "363 run \u2014 Observe command"
         ],
         "reads_external_data": true,
         "tests": [
@@ -840,10 +1616,12 @@
         },
         "file": "reports/tests/test_ci_fuseki_archive.py",
         "function": "omit",
+        "generated_cases": 8,
         "limits": "Compose CLI and test-only observers. The subprocess protocol is the standard library CompletedProcess, with no application port.",
         "oracle": "Each of eight real missing-setting responses names only the expected key.",
+        "oracle_outcome": "PASS",
         "paths": [
-          "393 run \u2014 Omit fixture"
+          "396 run \u2014 Omit fixture"
         ],
         "reads_external_data": true,
         "tests": [
@@ -860,10 +1638,12 @@
         },
         "file": "reports/tests/test_ci_fuseki_archive.py",
         "function": "change_one_field",
+        "generated_cases": 4,
         "limits": "Compose CLI and test-only observers. The subprocess protocol is the standard library CompletedProcess, with no application port.",
         "oracle": "Run the CLI, then change only one field at a time in each of two profiles.",
+        "oracle_outcome": "PASS",
         "paths": [
-          "409 run \u2014 Mutate result"
+          "412 run \u2014 Mutate result"
         ],
         "reads_external_data": true,
         "tests": [
@@ -880,10 +1660,12 @@
         },
         "file": "reports/tests/test_ci_fuseki_archive.py",
         "function": "change_one_field",
+        "generated_cases": 4,
         "limits": "Compose CLI and test-only observers. The subprocess protocol is the standard library CompletedProcess, with no application port.",
         "oracle": "Only decodes a successful local fixture to inject a mismatch. The consumer at line 262 validates the changed document.",
+        "oracle_outcome": "PASS",
         "paths": [
-          "411 loads \u2014 Mutation parser"
+          "414 loads \u2014 Mutation parser"
         ],
         "reads_external_data": true,
         "tests": [
@@ -902,10 +1684,12 @@
         },
         "file": "reports/tests/test_ci_fuseki_archive.py",
         "function": "fail_render",
+        "generated_cases": 5,
         "limits": "Compose CLI and test-only observers. The subprocess protocol is the standard library CompletedProcess, with no application port.",
         "oracle": "Forward the actual version probe. Fail the first rendering and check the diagnostic bound and absence of the canary.",
+        "oracle_outcome": "PASS",
         "paths": [
-          "436 run \u2014 Failure injection"
+          "439 run \u2014 Failure injection"
         ],
         "reads_external_data": true,
         "tests": [
@@ -922,10 +1706,12 @@
         },
         "file": "reports/tests/test_ci_fuseki_archive.py",
         "function": "interrupt",
+        "generated_cases": 6,
         "limits": "Compose CLI and test-only observers. The subprocess protocol is the standard library CompletedProcess, with no application port.",
         "oracle": "Forward successful prefix calls. Assert the exact prefix up to the failed operation.",
+        "oracle_outcome": "PASS",
         "paths": [
-          "471 run \u2014 Stage fault"
+          "474 run \u2014 Stage fault"
         ],
         "reads_external_data": true,
         "tests": [
@@ -942,10 +1728,12 @@
         },
         "file": "reports/tests/test_ci_fuseki_archive.py",
         "function": "corrupt",
+        "generated_cases": 6,
         "limits": "Compose CLI and test-only observers. The subprocess protocol is the standard library CompletedProcess, with no application port.",
         "oracle": "Insert a repeated key, invalid number or nested array in real output. The tested parser must reject each.",
+        "oracle_outcome": "PASS",
         "paths": [
-          "500 run \u2014 Malformed fixture"
+          "503 run \u2014 Malformed fixture"
         ],
         "reads_external_data": true,
         "tests": [
@@ -962,10 +1750,12 @@
         },
         "file": "reports/tests/test_ci_fuseki_archive.py",
         "function": "add_member",
+        "generated_cases": 9,
         "limits": "Compose CLI and test-only observers. The subprocess protocol is the standard library CompletedProcess, with no application port.",
         "oracle": "Inject a key or value at three positions with three escape variants. The oracle is strict UTF-8 re-encoding.",
+        "oracle_outcome": "PASS",
         "paths": [
-          "519 run \u2014 Escaped Unicode fixture"
+          "522 run \u2014 Escaped Unicode fixture"
         ],
         "reads_external_data": true,
         "tests": [
@@ -982,14 +1772,104 @@
         },
         "file": "reports/tests/test_ci_fuseki_archive.py",
         "function": "test_compose_checks_escaped_unicode",
+        "generated_cases": 9,
         "limits": "Compose CLI and test-only observers. The subprocess protocol is the standard library CompletedProcess, with no application port.",
         "oracle": "Decode three literal JSON strings in memory. Compare the pair to its scalar and verify encoding failure for both isolated halves.",
+        "oracle_outcome": "PASS",
         "paths": [
-          "525 loads \u2014 Scalar oracle"
+          "528 loads \u2014 Scalar oracle"
         ],
         "reads_external_data": false,
         "tests": [
           "reports/tests/test_ci_fuseki_archive.py::test_compose_checks_escaped_unicode"
+        ]
+      },
+      {
+        "controls": {
+          "finite_numbers": "PASS for the unchanged rendering decoder. The injected integer is finite and is rejected as a field value.",
+          "input_decoding": "PASS under strict UTF-8 in the command runner. Local mutations are checked by the rendering consumer at line 262.",
+          "normative_records": "N/A because the local CLI selection check creates no normative record.",
+          "resources": "PASS through subprocess.run with captured streams and a 15 s timeout. Pytest owns the temporary directory.",
+          "types_before_conversion": "PASS on valid fixture output before mutation. The test checks the rejection stage and marker absence."
+        },
+        "file": "reports/tests/test_ci_fuseki_archive.py",
+        "function": "malformed",
+        "generated_cases": 84,
+        "limits": "Compose CLI and test-only observers. The subprocess protocol is the standard library CompletedProcess, with no application port.",
+        "oracle": "Six paths times seven mutations in two profiles. Exact failure stage and redacted diagnostic.",
+        "oracle_outcome": "PASS",
+        "paths": [
+          "566 run \u2014 fixture mutation"
+        ],
+        "reads_external_data": true,
+        "tests": [
+          "reports/tests/test_ci_fuseki_archive.py::test_compose_rejects_invalid_shape"
+        ]
+      },
+      {
+        "controls": {
+          "finite_numbers": "PASS for the unchanged rendering decoder. The injected integer is finite and is rejected as a field value.",
+          "input_decoding": "PASS under strict UTF-8 in the command runner. Local mutations are checked by the rendering consumer at line 262.",
+          "normative_records": "N/A because the local CLI selection check creates no normative record.",
+          "resources": "PASS through subprocess.run with captured streams and a 15 s timeout. Pytest owns the temporary directory.",
+          "types_before_conversion": "PASS on valid fixture output before mutation. The test checks the rejection stage and marker absence."
+        },
+        "file": "reports/tests/test_ci_fuseki_archive.py",
+        "function": "malformed",
+        "generated_cases": 84,
+        "limits": "Compose CLI and test-only observers. The subprocess protocol is the standard library CompletedProcess, with no application port.",
+        "oracle": "Six paths times seven mutations in two profiles. Exact failure stage and redacted diagnostic.",
+        "oracle_outcome": "PASS",
+        "paths": [
+          "574 loads \u2014 fixture mutation"
+        ],
+        "reads_external_data": true,
+        "tests": [
+          "reports/tests/test_ci_fuseki_archive.py::test_compose_rejects_invalid_shape"
+        ]
+      },
+      {
+        "controls": {
+          "finite_numbers": "PASS for the unchanged rendering decoder. The injected integer is finite and is rejected as a field value.",
+          "input_decoding": "PASS under strict UTF-8 in the command runner. Local mutations are checked by the rendering consumer at line 262.",
+          "normative_records": "N/A because the local CLI selection check creates no normative record.",
+          "resources": "PASS through subprocess.run with captured streams and a 15 s timeout. Pytest owns the temporary directory.",
+          "types_before_conversion": "PASS on valid fixture output before mutation. The test checks the rejection stage and marker absence."
+        },
+        "file": "reports/tests/test_ci_fuseki_archive.py",
+        "function": "emit_bytes",
+        "generated_cases": 6,
+        "limits": "Compose CLI and test-only observers. The subprocess protocol is the standard library CompletedProcess, with no application port.",
+        "oracle": "Three stages times two streams. A local child writes byte FF and strict decoding must reject it.",
+        "oracle_outcome": "PASS",
+        "paths": [
+          "620 run \u2014 child bytes or prefix call"
+        ],
+        "reads_external_data": true,
+        "tests": [
+          "reports/tests/test_ci_fuseki_archive.py::test_compose_rejects_non_utf8_process_bytes"
+        ]
+      },
+      {
+        "controls": {
+          "finite_numbers": "PASS for the unchanged rendering decoder. The injected integer is finite and is rejected as a field value.",
+          "input_decoding": "PASS under strict UTF-8 in the command runner. Local mutations are checked by the rendering consumer at line 262.",
+          "normative_records": "N/A because the local CLI selection check creates no normative record.",
+          "resources": "PASS through subprocess.run with captured streams and a 15 s timeout. Pytest owns the temporary directory.",
+          "types_before_conversion": "PASS on valid fixture output before mutation. The test checks the rejection stage and marker absence."
+        },
+        "file": "reports/tests/test_ci_fuseki_archive.py",
+        "function": "emit_bytes",
+        "generated_cases": 6,
+        "limits": "Compose CLI and test-only observers. The subprocess protocol is the standard library CompletedProcess, with no application port.",
+        "oracle": "Three stages times two streams. A local child writes byte FF and strict decoding must reject it.",
+        "oracle_outcome": "PASS",
+        "paths": [
+          "621 run \u2014 child bytes or prefix call"
+        ],
+        "reads_external_data": true,
+        "tests": [
+          "reports/tests/test_ci_fuseki_archive.py::test_compose_rejects_non_utf8_process_bytes"
         ]
       }
     ],
@@ -1005,34 +1885,34 @@
     "scan": {
       "cells": {
         "FIXED": 1,
-        "N/A": 30,
-        "PASS": 119
+        "N/A": 34,
+        "PASS": 135
       },
-      "cells_checked": 150,
-      "collected": 66,
+      "cells_checked": 170,
+      "collected": 157,
       "command": "python -c \"import json; print(json.load(open('reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/scan.json'))['source'], end='')\" | python -",
-      "corrections": "The escaped Unicode checks were added before the final measurement. No pending reviewer or verifier was attributed a verdict.",
+      "corrections": "Reviewed all newly touched consumers. Removed duplicate test references and checked all generated counts.",
       "errors": [],
-      "head": "a88df5344ce62968986abac33d6270e3e8149f3d",
+      "head": "5364b354be5dec021abe93ba51795ea03f2f4811",
       "role_checks": 16,
-      "rows": 30,
-      "scope": "The scan reads the deposited record and collects every case named by the rows. The table digest is independent of scan metadata.",
-      "sha256": "fd1396364dc6549b4ca2042f5fe83ef2134ef8527abdb281bc9bcb2ab336fdc7",
-      "table_sha256": "b1f7eb9c519bcecbeab848c70d96925685cdeeaf1f7ddd1b37d0121b63bab8b1",
-      "tests": 18
+      "rows": 34,
+      "scope": "The head identifies the test code used for collection. Replay against the deposited record verifies its row digest independently of the enclosing commit.",
+      "sha256": "5675a81f9970ed7feb427ae7ae74f4603f80204b6fb6179fc731cb973cafe8a0",
+      "table_sha256": "4e80c8d93b07197396e34b00ed3f7e233c8753a10b48bdca386118dea05c912c",
+      "tests": 21
     },
     "scope": "Inventory of the combined PR. Only the Fuseki test receives the changed command response. The plan validator changes literal paths only. Other Python modules are identical to the separate REM-0067 and REM-0081 seals. All unmodified test consumers retain their historical scope."
   },
-  "status": "PREVENTIVE_REVIEW_PREPARATION",
+  "status": "PRE_CAMPAIGN_REVIEW_FOLLOW_UP",
   "task_id": "OCOR-DEV-REM-0082",
   "tests": {
     "green": {
       "command": "python -m pytest -q -s --tb=short reports/tests/test_ci_fuseki_archive.py",
-      "commit": "180693f39bbfdbad492ba774fb806a9b922b5aa2",
+      "commit": "5364b354be5dec021abe93ba51795ea03f2f4811",
       "exit_code": 0,
       "failed": 0,
-      "log": "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/unicode-green.log",
-      "passed": 69,
+      "log": "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/review-green.log",
+      "passed": 160,
       "skipped": 0
     },
     "red": {
@@ -1044,6 +1924,15 @@
       "passed": 27,
       "skipped": 0
     },
+    "review_red": {
+      "command": "python -m pytest -q -s --tb=line reports/tests/test_ci_fuseki_archive.py",
+      "commit": "56b57ecfc55cfde6de8cb7cee511151850a4462e",
+      "exit_code": 1,
+      "failed": 4,
+      "log": "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/review-red.log",
+      "passed": 156,
+      "skipped": 0
+    },
     "strict_red": {
       "command": "python -m pytest -q --tb=line reports/tests/test_ci_fuseki_archive.py",
       "commit": "6b8eeb6976c0a0158bce1a3072f3a68a2725795f",
@@ -1051,6 +1940,15 @@
       "failed": 8,
       "log": "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/red-strict.log",
       "passed": 49,
+      "skipped": 0
+    },
+    "unicode_green": {
+      "command": "python -m pytest -q -s --tb=short reports/tests/test_ci_fuseki_archive.py",
+      "commit": "180693f39bbfdbad492ba774fb806a9b922b5aa2",
+      "exit_code": 0,
+      "failed": 0,
+      "log": "reports/assurance/OCOR-DEV-REM-0082-RCCAD/artefacts/unicode-green.log",
+      "passed": 69,
       "skipped": 0
     },
     "unicode_red": {

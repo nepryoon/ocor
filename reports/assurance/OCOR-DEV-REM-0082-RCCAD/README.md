@@ -143,3 +143,21 @@ dump. Empty input and invalid UTF-8 bytes from a child process must
 stop the first affected stage. A copy without the field-type check
 must fail the new tests. No change to the accepted Compose language,
 the real profile checks or their limits.
+
+## Results after preventive review
+
+On 56b57ecf, pytest printed the synthetic operand for an unexpected
+string in each field and profile (four failures, 156 passed). Explicit
+AssertionError messages preserve both comparisons and identify only
+the affected stage and field. On 5364b354, the same 160 cases passed,
+including 84 shape mutations, six subprocess byte probes and one
+differential test of 4,551 tokens. A disposable mutation of the type
+guard and the first numeric component failed ten shape cases and the
+grammar test. That run supplies no qualification counts.
+
+The [record](OCOR-DEV-REM-0082.json) contains the PRE-CAMPAIGN-GATE
+trace at 078e35ab with 59 PASS and seven justified NOT_EXECUTED steps.
+It also records the new 0075 regression on 5364b354. Fourteen tests
+passed with eleven services READY and 313 measured inputs. No host
+label changed and teardown left no resources. The candidate
+is pending independent verification. No earlier counts carry over.
