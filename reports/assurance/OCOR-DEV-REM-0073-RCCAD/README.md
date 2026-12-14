@@ -886,3 +886,24 @@ This checkpoint cannot qualify the candidate. The two test inputs of
 records at ae9dd3d4. Both regressions remain pending until the separate
 stack step. The other six candidate input sets still match. No external
 review or qualification campaign has been requested for this checkpoint.
+
+### Stack observation contract before RED
+
+Iteration 15, cycle 0, Codex (OpenAI, PO designation gpt-6.3-astra).
+On a5892a92 the two inventories against adbd731b give 75 accepted and
+87 total heads, 29 intersections. Of 1,537 candidate bindings only the
+two tests for 0075 and the generator and supervisor for REM-0038 differ.
+The remaining six triples stay subject to the final execution-tree check.
+
+| Boundary | Positive oracle | Fault oracle |
+| --- | --- | --- |
+| Docker inventory | Each requested ID matches one row, distinct names and IDs, owned labels, typed counters, live running state and unchanged start | CampaignError before use on duplicate, missing, foreign, ambiguous, malformed, non-finite or invalid UTF-8 data |
+| kind and systemctl | Two service snapshots per owned node, three distinct named properties, nonnegative ASCII integers, unchanged v2 recovery | Reject invalid properties, types, ownership or runtime history before updating it |
+| Health observer | Redacted, bounded, strictly decoded records, valid HTTP 503 and DENY pair only | Diagnostic error or UNCLASSIFIED on broken stream, invalid measurement, truncated or malformed input, no effect on gate |
+| Release | SIGINT and optional resume followed by wait, bounded escalation, closed diagnostic pipes | Attempt remaining cleanup after signal, read or wait failure, preserve mandatory failure |
+| Guard | Restore d1a97178 SHA-256 100c2c573340c336580ab12316a1566a4b7c7dc1ea2c4742fecc8e1a42a01f6d before data inversion | Reject omission, movement, duplication, edits inside and outside |
+
+Local faults exercise error handling only. Check real stack inventory
+twice and read the diagnostic stream on disposable resources. Revert
+supervisor, guard admission and tests together for rollback. No change
+to cadence, limits, qualification, teardown proof or claims.
