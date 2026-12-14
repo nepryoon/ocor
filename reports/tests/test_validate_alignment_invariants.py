@@ -382,7 +382,8 @@ class BoundaryChecks(unittest.TestCase):
                 # difference() compares against the merge base. A real
                 # removal commit is needed to exercise a blocked base.
                 obstructed = repo.git("rev-parse", "HEAD")
-                repo.commit({component: None})
+                removal: dict[str, str | None] = {component: None}
+                repo.commit(removal)
                 for base, head in ((repo.base, obstructed), (obstructed, "HEAD")):
                     with self.subTest(component=component, kind=kind, obstructed_base=base == obstructed):
                         self.unavailable("D02", V.difference(repo.path, base, head))
@@ -521,11 +522,11 @@ class BoundaryChecks(unittest.TestCase):
         self.rejected_snapshot("S02", files, f"ValidatorError: {V.TRACE_CSV} is absent")
 
         complete = {**files, V.TRACE_CSV: "requirement_id\nFR-001\n"}
-        for path, key, row, field, content in (
+        for path, key, valid_row, field, content in (
             (V.MATRIX, "rows", {"requirement_id": "FR-001"}, "requirement_id", 1),
             (V.BACKLOG, "tasks", {"requirement_ids": ["FR-001"]}, "requirement_ids", [1]),
         ):
-            for values, expected in (({}, "an array"), ([False], "an object"), ([{**row, field: content}], "a string")):
+            for values, expected in (({}, "an array"), ([False], "an object"), ([{**valid_row, field: content}], "a string")):
                 with self.subTest(source=path, expected=expected):
                     self.rejected_snapshot("S02", {**complete, path: json.dumps({key: values})},
                                            f"ValidatorError: expected {expected}")
@@ -586,7 +587,8 @@ class BoundaryChecks(unittest.TestCase):
             ("S04", V.STATE, ("blockers", 0, "id"), "a string"),
             ("S04", V.STATE, ("blockers", 0, "status"), "a string"),
         ):
-            for bad in (None, False, 1, [], {}, "text"):
+            invalid_values: tuple[object, ...] = (None, False, 1, [], {}, "text")
+            for bad in invalid_values:
                 if type(bad) is {"an object": dict, "an array": list, "a string": str}[expected]:
                     continue
                 with self.subTest(rule=rule, source=path, field=parts, value=bad):
@@ -833,7 +835,8 @@ class BoundaryChecks(unittest.TestCase):
 
         valid = {"id": "NCR-C1-002", "status": "OPEN", "remediation_unit": ""}
         self.assertEqual(keys(V.check_register_status(tree({"status": "OPEN"}, valid))), [])
-        for bad in (False, None, [], {"status": 1}):
+        invalid_units: tuple[object, ...] = (False, None, [], {"status": 1})
+        for bad in invalid_units:
             with self.subTest(unit=bad):
                 self.unavailable("S10", tree(bad, valid))
         for status in ("OPEN", "IN_REMEDIATION", "REFUTED"):
@@ -849,6 +852,144 @@ class BoundaryChecks(unittest.TestCase):
         for tree in (V.DirectoryTree(repo.path), V.GitTree(repo.path, "HEAD")):
             with self.subTest(source=type(tree).__name__):
                 self.assertEqual(keys(V.check_document_links(tree)), ["S08:README.md:docs//missing"])
+
+    def test_boundary_oracle_directory_root_and_traversal(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "root"
+            root.mkdir()
+            (root / "inside").write_text("ok", encoding="utf-8")
+            outside = root.parent / "outside"
+            outside.write_text("not in tree", encoding="utf-8")
+            tree = V.DirectoryTree(root)
+            self.assertEqual(tree.read("inside"), "ok")
+            with self.assertRaises(V.ValidatorError) as caught:
+                V.DirectoryTree(outside)
+            self.assertIn(f"{outside} is not a directory", str(caught.exception))
+            for path in (str(outside), "../outside", "sub/../inside"):
+                for action in (tree.read, tree.exists, tree.files):
+                    args = (path, ".md") if action == tree.files else (path,)
+                    with self.subTest(path=path, action=action):
+                        with self.assertRaises(V.ValidatorError) as caught:
+                            action(*args)
+                        self.assertEqual(str(caught.exception), f"path outside tree: {path}")
+
+    def test_boundary_oracle_existing_blob_and_tree(self) -> None:
+        repo = self.repository({"docs/guide.md": "guide"}, {})
+        for tree in (V.DirectoryTree(repo.path), V.GitTree(repo.path, repo.head)):
+            with self.subTest(source=type(tree).__name__):
+                self.assertEqual(tree.read("docs/guide.md"), "guide")
+                self.assertEqual(tree.files("docs", ".md"), ["docs/guide.md"])
+                with self.assertRaises(V.ValidatorError) as caught:
+                    tree.read("docs")
+                self.assertEqual(str(caught.exception), "docs is not a regular file")
+                with self.assertRaises(V.ValidatorError) as caught:
+                    tree.files("docs/guide.md", ".md")
+                self.assertEqual(str(caught.exception), "docs/guide.md is not a directory")
+
+    def test_boundary_oracle_document_links_before_lookup(self) -> None:
+        for name in ("README.md", "AGENTS.md", "PLANS.md"):
+            tree = MemoryTree({name: "[plan](./docs/plan.md#intro)", "docs/plan.md": ""})
+            self.assertEqual(keys(V.check_document_links(tree)), [])
+            for target in ("/outside", "../outside", "dir/../../outside"):
+                with self.subTest(document=name, target=target):
+                    # The in-memory reader itself permits these names. Only S08 can reject them.
+                    files = {name: f"[external]({target}#section)", target: "exists"}
+                    self.rejected_snapshot("S08", files, f"ValidatorError: path outside tree: {target}")
+
+    def test_boundary_oracle_cli_revisions(self) -> None:
+        import contextlib
+        import io
+
+        baseline = {"schema": V.BASELINE_SCHEMA, "modes": {"S08": "BLOCKING"}}
+        repo = self.repository({**BASE_FILES, V.BASELINE_PATH: json.dumps(baseline)}, {"README.md": "[d](docs)"})
+        args = ["--repo", str(repo.path), "--head-ref", repo.head, "--base-ref", repo.base, "--baseline-ref", repo.base]
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(V.main(args), 0)
+        result = json.loads(output.getvalue())
+        self.assertEqual(result["context"], {"head": repo.head, "base": repo.base})
+        checks = {row["id"]: row for row in result["checks"]}
+        self.assertEqual((checks["S08"]["mode"], checks["S08"]["status"]), ("BLOCKING", "PASS"))
+        for index in range(1, 8):
+            self.assertEqual(checks[f"D{index:02}"]["status"], "PASS")
+        for flag in ("--head-ref", "--base-ref", "--baseline-ref"):
+            invalid = args.copy()
+            invalid[invalid.index(flag) + 1] = ""
+            with self.subTest(flag=flag), contextlib.redirect_stderr(io.StringIO()) as error:
+                with contextlib.redirect_stdout(io.StringIO()) as output, self.assertRaises(SystemExit) as caught:
+                    V.main(invalid)
+                self.assertEqual(caught.exception.code, 2)
+                self.assertIn("error: revision cannot be empty", error.getvalue())
+                self.assertEqual(output.getvalue(), "")
+
+    def test_recursive_listing_and_optional_parents(self) -> None:
+        repo = self.repository({"docs/nested/page.md": "ok", "docs/nested/other": ""}, {})
+        for tree in (V.DirectoryTree(repo.path), V.GitTree(repo.path, repo.head)):
+            with self.subTest(source=type(tree).__name__):
+                self.assertEqual(tree.files("docs", ".md"), ["docs/nested/page.md"])
+                self.assertIsNone(tree.read("missing/parent/file"))
+                self.assertIsNone(tree.read("missing/file"))
+                self.assertEqual(tree.files("docs/nested", ".txt"), [])
+
+    def test_missing_plan_and_fence_boundaries(self) -> None:
+        files = plan_tree(2, 2, "OCOR-DEV-0001, OCOR-DEV-0002").entries
+        del files[V.PLAN_MD]
+        self.rejected_snapshot("S01", files, f"ValidatorError: {V.PLAN_MD} is absent")
+        self.assertEqual(V.load_baseline(None), ({}, {}))
+        for blocker in ({"id": "OTHER", "status": "RESOLVED"},
+                        {"id": "GITHUB-BRANCH-PROTECTION-001", "status": "OPEN"}):
+            state = json.dumps({"blockers": [blocker]})
+            config = '{"compensating_protection":{"status":"EXTERNAL_CONTROL_PENDING"}}'
+            self.assertEqual(keys(V.check_runner_config(MemoryTree({V.STATE: state, V.RUNNER_CONFIG: config}))), [])
+        self.assertEqual(keys(V.check_claims_unchanged(self.repository({"doc": ""}, {}).difference())), [])
+        repo = self.repository(BASE_FILES, {V.METHODOLOGY: None})
+        self.assertEqual(keys(V.check_claims_unchanged(repo.difference())), [f"D02:{V.METHODOLOGY}:evidence_fence"])
+        for field in ("E1", "E2"):
+            with self.subTest(field=field):
+                fence = {"E1": 0, "E2": 0, field: 1}
+                tree = MemoryTree({V.METHODOLOGY: json.dumps({"evidence_fence": fence})})
+                self.assertEqual(keys(V.check_fence_parity(tree)), [f"S09:{V.METHODOLOGY}:{field}"])
+
+    def test_cli_writes_and_reloads_complete_baselines(self) -> None:
+        import contextlib
+        import io
+
+        files = {
+            **BASE_FILES, V.BACKLOG: '{"tasks":[],"graph_analysis":{"parallel_waves":0}}',
+            V.PLAN_MD: "0-task backlog. machine DAG has 0 waves.", V.MATRIX: '{"rows":[]}',
+            V.REGISTER: "", V.TRACE_CSV: "requirement_id\n", V.SERVICES_LOCK: '{"services":[]}',
+            V.INFRASTRUCTURE_STATE: "{}", V.METHOD_COMPLIANCE: "{}", V.RUNNER_CONFIG: "{}",
+            V.RUNTIME_PYPROJECT: "[project]\n", V.NCR_REGISTER: json.dumps({"claims": FENCE}),
+            "README.md": "[unresolved](not-here)",
+        }
+        repo = self.repository(files, {})
+        root = ["--root", str(repo.path)]
+        git = ["--repo", str(repo.path), "--head-ref", repo.head]
+        with contextlib.redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit) as caught:
+            V.main([*root, "--base-ref", repo.base])
+        self.assertEqual(caught.exception.code, 2)
+        self.assertIn("error: --base-ref needs --head-ref", err.getvalue())
+        with contextlib.redirect_stdout(io.StringIO()) as initial:
+            self.assertEqual(V.main(root), 0)
+        self.assertEqual(json.loads(initial.getvalue())["summary"]["advisory_new_findings"], 1)
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / "baseline.json"
+            for args in (root, git):
+                with self.subTest(source=args[0]), contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(V.main([*args, "--write-baseline", str(dest), "--reference", "review"]), 0)
+                    saved = json.loads(dest.read_bytes())
+                    if args == git:
+                        self.assertEqual(saved["analysed_commit"], repo.head)
+                    else:
+                        self.assertNotIn("analysed_commit", saved)
+                    self.assertEqual(saved["accepted_findings"], {"S08:README.md:not-here": "review"})
+                    with contextlib.redirect_stdout(io.StringIO()) as report:
+                        self.assertEqual(V.main([*args, "--baseline", str(dest)]), 0)
+                    result = json.loads(report.getvalue())
+                    self.assertEqual((result["summary"]["not_executed"], result["summary"]["baselined_findings"]), (0, 1))
+                    with contextlib.redirect_stdout(io.StringIO()) as failed:
+                        self.assertEqual(V.main([*args, "--write-baseline", tmp]), 2)
+                    self.assertEqual(json.loads(failed.getvalue())["status"], "NOT_EXECUTED")
+                    dest.unlink()
 
     def test_review_cli_ambiguous_or_indirect_sources(self) -> None:
         import contextlib
