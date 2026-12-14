@@ -503,3 +503,41 @@ def test_compose_rejects_malformed_document_even_with_valid_fuseki(tmp_path, mon
     monkeypatch.setattr(subprocess, "run", corrupt)
     with pytest.raises(pytest.fail.Exception, match="base exit=0 invalid-rendering"):
         test_compose_uses_the_ci_image_only_when_the_profile_is_selected(tmp_path)
+
+
+@pytest.mark.parametrize("escape", [r"\ud800", r"\udfff", r"\ud83d\ude00"])
+@pytest.mark.parametrize("member", ['"{0}":0', '"nested":[{{"{0}":0}}]', '"nested":[["{0}"]]'])
+def test_compose_checks_escaped_unicode(tmp_path, monkeypatch, escape, member):
+    import json
+    import subprocess
+
+    run = subprocess.run
+
+    def add_member(command, **kwargs):
+        result = run(command, **kwargs)
+        if "config" in command:
+            result.stdout = result.stdout.replace("{", "{" + member.format(escape) + ",", 1)
+        return result
+
+    monkeypatch.setattr(subprocess, "run", add_member)
+    scalar = json.loads(f'"{escape}"')
+    if scalar == "😀":
+        test_compose_uses_the_ci_image_only_when_the_profile_is_selected(tmp_path)
+    else:
+        with pytest.raises(UnicodeEncodeError):
+            scalar.encode("utf-8")
+        with pytest.raises(pytest.fail.Exception, match="base exit=0 invalid-rendering"):
+            test_compose_uses_the_ci_image_only_when_the_profile_is_selected(tmp_path)
+
+
+@pytest.mark.parametrize("version", ["", "５.8.1", "5.8.1 unexpected"])
+def test_compose_rejects_malformed_version(tmp_path, monkeypatch, version):
+    import subprocess
+
+    def report(command, **kwargs):
+        assert command == ["docker", "compose", "version", "--short"]
+        return subprocess.CompletedProcess(command, 0, version, "")
+
+    monkeypatch.setattr(subprocess, "run", report)
+    with pytest.raises(pytest.fail.Exception, match="invalid version"):
+        test_compose_uses_the_ci_image_only_when_the_profile_is_selected(tmp_path)
