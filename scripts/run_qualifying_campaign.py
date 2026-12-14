@@ -661,12 +661,55 @@ def _part_document(path: Path) -> dict[str, Any]:
         raise CampaignError(f"invalid {path.name}: {exc}") from exc
 
 
+def _guard_bytes(path: Path) -> bytes:
+    import stat
+
+    if path.resolve() != path or not path.is_file():
+        raise ValueError("invalid guard file")
+    with path.open("rb") as stream:
+        info = os.fstat(stream.fileno())
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+            raise ValueError("linked guard file")
+        return stream.read()
+
+
+def _guard_subtests(proof: Path, xml: bytes, cases: list[ET.Element]) -> int:
+    raw = _guard_bytes(proof)
+    data = weights.document(raw)
+
+    def encode() -> bytes:
+        return json.dumps(data, sort_keys=True, separators=(",", ":")).encode()
+
+    if (set(data) != {"cases", "junit_sha256", "checksum"} or raw != encode()
+            or data["junit_sha256"] != hashlib.sha256(xml).hexdigest()):
+        raise ValueError("invalid guard proof or JUnit digest")
+    checksum = data.pop("checksum")
+    rows = data["cases"]
+    if (checksum != hashlib.sha256(encode()).hexdigest()
+            or not isinstance(rows, list) or len(rows) != len(cases)):
+        raise ValueError("invalid guard checksum or case count")
+    total = 0
+    for row, case in zip(rows, cases, strict=True):
+        if (not isinstance(row, dict) or set(row) != {"classname", "name", "calls", "subtests"}
+                or any(not case.get(key, "").strip() or row[key] != case.get(key)
+                       for key in ("classname", "name"))
+                or type(row["calls"]) is not int or row["calls"] != 1
+                or type(row["subtests"]) is not int or row["subtests"] < 0):
+            raise ValueError("invalid guard case or report count")
+        total += row["subtests"]
+    return total
+
+
 def _junit_snapshot(
     path: Path, *, part: bool = False, required_modules: list[str] | None = None,
+    guard: bool = False,
 ) -> tuple[ET.Element, dict[str, int], list[tuple[str, str]]]:
     """Validate the same tree used for identities, totals and the merged output."""
     try:
-        text = path.read_bytes().decode("utf-8-sig")
+        checkout = Path(__file__).resolve().parents[1]
+        measured = guard and not part and path.absolute() == checkout / "reports/tests/guards_junit.xml"
+        raw = _guard_bytes(path.absolute()) if measured else path.read_bytes()
+        text = raw.decode("utf-8-sig")
         if "\x00" in text or text.startswith("\ufeff"):
             raise ValueError("invalid JUnit encoding")
         declaration = re.match(r"<\?xml[ \t\r\n]+([^?]*)\?>", text)
@@ -676,21 +719,22 @@ def _junit_snapshot(
                 raise ValueError("expected UTF-8 JUnit XML")
         root = ET.fromstring(text)
         suites = list(root) if root.tag == "testsuites" else [root]
-        if not suites or (part and len(suites) != 1):
+        if not suites or ((part or measured) and len(suites) != 1):
             raise CampaignError("nonqualifying JUnit: wrong suite count")
         cases: list[tuple[str, str]] = []
         allowed = {"properties", "system-out", "system-err"}
         for suite in suites:
             children = suite.findall("testcase")
+            extra = _guard_subtests(checkout / ".ocor/guards_junit.proof.json", raw, children) if measured else 0
             if (suite.tag != "testsuite" or not children
                     or any(child.tag not in allowed | {"testcase"} for child in suite)
-                    or suite.get("tests") != str(len(children))
-                    or any(suite.get(key, "" if part else "0") != "0"
+                    or suite.get("tests") != str(len(children) + extra)
+                    or any(suite.get(key, "" if part or measured else "0") != "0"
                            for key in ("errors", "failures", "skipped"))):
                 raise CampaignError("nonqualifying JUnit: incorrect suite or totals")
             for case in children:
                 identity = (case.get("classname", ""), case.get("name", ""))
-                if part and (not all(field.strip() for field in identity) or "time" not in case.attrib):
+                if (part or measured) and (not all(field.strip() for field in identity) or "time" not in case.attrib):
                     raise CampaignError("nonqualifying JUnit: missing identity or time")
                 if any(child.tag not in allowed for child in case):
                     raise CampaignError("nonqualifying JUnit case: " + "::".join(identity))
@@ -841,7 +885,7 @@ def check_stack(initial: dict[str, Any], current: dict[str, Any]) -> None:
 
 
 def check_junit(path: Path, *, required_modules: list[str] | None = None) -> dict[str, int]:
-    return _junit_snapshot(path, required_modules=required_modules)[1]
+    return _junit_snapshot(path, required_modules=required_modules, guard=True)[1]
 
 
 def verify_revision(repository: Path, expected_head: str) -> None:

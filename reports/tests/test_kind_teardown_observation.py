@@ -1344,6 +1344,53 @@ REM0063_ARGV_FRAGMENTS = (
 )
 
 
+# REM-0073-GUARD-SUBTESTS. New spans include one context line on
+# either side. Each preimage below comes from 6a30cd4d.
+GUARD_REPORT_SPANS = (
+    (32124, 33981, '85562ee3913a951be647978c87a7cb1131b84c29281a9a267bc509e5601e2a9e',
+     '\ndef _junit_snapshot(\n    path: Path, *, part: bool = False, required_modules: list[str] | None = None,\n) -> tuple[ET.Element, dict[str, int], list[tuple[str, str]]]:\n'),
+    (34065, 34408, '8f636c59152610a124352b356c681b6bf5ea3b11c100da9c81677fc3af0f83b9',
+     '    try:\n        text = path.read_bytes().decode("utf-8-sig")\n        if "\\x00" in text or text.startswith("\\ufeff"):\n'),
+    (34802, 35012, 'a98786d132235a7b7eecec243cd4351077e2e1ca7aaebba3e69cb7ec1d0cec2f',
+     '        suites = list(root) if root.tag == "testsuites" else [root]\n        if not suites or (part and len(suites) != 1):\n            raise CampaignError("nonqualifying JUnit: wrong suite count")\n'),
+    (35144, 35680, '4d220942958ccbfede61101fb578569864ccb4bae7ac70a38ac8b6c73cb5636c',
+     '            children = suite.findall("testcase")\n            if (suite.tag != "testsuite" or not children\n                    or any(child.tag not in allowed | {"testcase"} for child in suite)\n                    or suite.get("tests") != str(len(children))\n                    or any(suite.get(key, "" if part else "0") != "0"\n                           for key in ("errors", "failures", "skipped"))):\n'),
+    (35800, 36085, 'd447bca2e2285cbdb3d94e2e2d5b797d840522d5672f08a2731b3922bdb3a712',
+     '                identity = (case.get("classname", ""), case.get("name", ""))\n                if part and (not all(field.strip() for field in identity) or "time" not in case.attrib):\n                    raise CampaignError("nonqualifying JUnit: missing identity or time")\n'),
+    (46131, 46308, 'c94f7843887a8567ed817abf4c2bcd81dbe186afa8c7d625a1b7af295e4bda8c',
+     'def check_junit(path: Path, *, required_modules: list[str] | None = None) -> dict[str, int]:\n    return _junit_snapshot(path, required_modules=required_modules)[1]\n\n'),
+)
+GUARD_REPORT_PREIMAGE = '314043f5e6479b94aba31369e396bde827c95032025411e5e51aae799f90e849'
+
+
+def normalize_guard_report(text):
+    restored = text
+    for start, stop, digest, previous in reversed(GUARD_REPORT_SPANS):
+        fragment = text[start:stop]
+        if text.count(fragment) != 1 or hashlib.sha256(fragment.encode()).hexdigest() != digest:
+            raise AssertionError(f'Unexpected guard report span at {start}')
+        restored = restored[:start] + previous + restored[stop:]
+    if hashlib.sha256(restored.encode()).hexdigest() != GUARD_REPORT_PREIMAGE:
+        raise AssertionError('Supervisor drift outside guard report spans')
+    return restored
+
+
+class GuardReportAdmission(unittest.TestCase):
+    def test_exact_input_spans_and_unchanged_surroundings(self):
+        text = (Path(__file__).resolve().parents[2] / CAMPAIGN_PATH).read_bytes().decode()
+        restored = normalize_guard_report(text)
+        self.assertEqual(hashlib.sha256(restored.encode()).hexdigest(), GUARD_REPORT_PREIMAGE)
+        self.assertEqual(current_guard_failures({CAMPAIGN_PATH: text}), set())
+        for start, stop, *_ in GUARD_REPORT_SPANS:
+            block = text[start:stop]
+            missing = text[:start] + text[stop:]
+            for changed in (missing, missing + block, text + block,
+                            text[:start] + '!' + text[start + 1:]):
+                with self.subTest(offset=start, size=len(changed)):
+                    self.assertEqual(current_guard_failures({CAMPAIGN_PATH: changed}), {CURRENT_PROOF})
+        self.assertEqual(current_guard_failures({CAMPAIGN_PATH: '!' + text[1:]}), {CURRENT_PROOF})
+
+
 # REM-0073-SUPERVISOR-INPUTS. New spans include one context line on
 # either side. Each preimage below comes from b04ef371.
 SUPERVISOR_SPANS = (
@@ -1370,6 +1417,7 @@ SUPERVISOR_PREIMAGE = '36c316f033c67fb607d69c94ccef74bdc7bdd4c4168777eeda44223e2
 
 
 def normalize_supervisor_inputs(text):
+    text = normalize_guard_report(text)
     restored = text
     for start, stop, digest, previous in reversed(SUPERVISOR_SPANS):
         fragment = text[start:stop]
