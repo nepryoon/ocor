@@ -311,5 +311,155 @@ class BaselineAndReport(unittest.TestCase):
             V.load_baseline(json.dumps(dict(document, modes={"S05": "OFF"})))
 
 
+class BoundaryChecks(unittest.TestCase):
+    def repository(self, base: dict[str, str], head: dict[str, str | None]) -> Repository:
+        repository = Repository(base, head)
+        self.addCleanup(repository.close)
+        return repository
+
+    def unavailable(self, identifier: str, subject: Any) -> None:
+        function = dict(V.SNAPSHOT_CHECKS + V.DIFFERENCE_CHECKS)[identifier]
+        check = V.execute(identifier, function, subject)
+        self.assertTrue(check.not_executed, check)
+        result = V.report([check], {identifier: V.BLOCKING}, {}, {})
+        self.assertEqual((result["status"], result["checks"][0]["status"]), ("FAIL", "NOT_EXECUTED"))
+
+    def test_strict_json_on_disk_and_git(self) -> None:
+        repository = self.repository({"data": '{"v":1.5}'}, {})
+        directory = V.DirectoryTree(repository.path)
+        self.assertEqual(directory.json("data"), {"v": 1.5})
+        for raw in (b'{"v":"\xff"}', b'{"a":{"v":1,"v":0}}', b'{"v":NaN}', b'{"v":Infinity}',
+                    b'{"v":-Infinity}', b'{"v":1e9999}', b'{"v":"\\ud800"}', b'{"\\udfff":0}'):
+            (repository.path / "data").write_bytes(raw)
+            repository.commit({})
+            for tree in (directory, V.GitTree(repository.path, "HEAD")):
+                with self.subTest(raw=raw, source=type(tree).__name__), self.assertRaises(V.ValidatorError):
+                    tree.json("data")
+
+    def test_optional_absence_and_failed_directory_reads(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            tree = V.DirectoryTree(root)
+            self.assertIsNone(tree.read("missing"))
+            self.assertFalse(tree.exists("missing"))
+            self.assertEqual(tree.files("missing", ".py"), [])
+            (root / "folder").mkdir()
+            (root / "file").write_text("ok", encoding="utf-8")
+            (root / "broken").symlink_to(root / "missing")
+            for path in ("folder", "broken", "file/child"):
+                with self.subTest(path=path), self.assertRaises(V.ValidatorError):
+                    tree.read(path)
+            with self.assertRaises(V.ValidatorError):
+                tree.files("file", ".py")
+            with self.assertRaises(V.ValidatorError):
+                tree.exists("file/child")
+            with self.assertRaises(V.ValidatorError):
+                V.DirectoryTree(root / "missing")
+
+    def test_git_absence_listing_and_io_failure(self) -> None:
+        repository = self.repository({"docs/é a.md": "first"}, {"docs/é a.md": "second"})
+        tree = V.GitTree(repository.path, "HEAD")
+        self.assertIsNone(tree.read("absent"))
+        self.assertFalse(tree.exists("absent"))
+        self.assertTrue(tree.exists("docs"))
+        self.assertEqual(tree.files("docs", ".md"), ["docs/é a.md"])
+        self.assertEqual(repository.difference().changes, (("M", "docs/é a.md"),))
+        self.assertEqual(repository.difference().added_lines("docs"), [("docs/é a.md", "second")])
+        repository.close()
+        for read in (tree.read, tree.exists, lambda path: tree.files(path, ".md")):
+            with self.subTest(read=read), self.assertRaises(V.ValidatorError):
+                read("docs")
+
+    def test_git_process_errors_and_malformed_output(self) -> None:
+        from unittest.mock import patch
+
+        repo = self.repository(BASE_FILES, {})
+        for fault in (OSError("unavailable"), subprocess.TimeoutExpired("git", 1)):
+            with self.subTest(fault=fault), patch.object(subprocess, "run", side_effect=fault):
+                with self.assertRaises(V.ValidatorError):
+                    V.run_git(repo.path, "status")
+        invalid = subprocess.CompletedProcess([], 0, "bad output", "")
+        with patch.object(V, "run_git", return_value=invalid), self.assertRaises(V.ValidatorError):
+            V.GitTree(repo.path, "HEAD")
+        tree = V.GitTree(repo.path, "HEAD")
+        with patch.object(V, "run_git", return_value=invalid), self.assertRaises(V.ValidatorError):
+            tree.files("docs", ".md")
+        with patch.object(V, "run_git", return_value=invalid), self.assertRaises(V.ValidatorError):
+            tree.read("docs/a")
+
+    def test_bad_baseline_and_explicit_missing_baseline(self) -> None:
+        import contextlib
+        import io
+
+        document = {"schema": V.BASELINE_SCHEMA}
+        self.assertEqual(V.load_baseline(json.dumps(document)), ({}, {}))
+        for bad in ({"modes": 1}, {"modes": [["D01", "ADVISORY"]]}, {"accepted_findings": []},
+                    {"accepted_findings": {"S01:x": 4}}, {"modes": {"D02": None}}, {"note": False}):
+            with self.subTest(bad=bad), self.assertRaises(V.ValidatorError):
+                V.load_baseline(json.dumps(document | bad))
+        with self.assertRaises(V.ValidatorError):
+            V.load_baseline('{"schema":"ocor-alignment-baseline/1","modes":{},"modes":{}}')
+        repo = self.repository(BASE_FILES, {})
+        baseline = repo.path / "invalid"
+        baseline.write_bytes(b"\xff")
+        for args in (["--baseline", str(baseline)], ["--baseline-ref", repo.base]):
+            with self.subTest(args=args), contextlib.redirect_stdout(io.StringIO()) as output:
+                rc = V.main(["--repo", str(repo.path), "--head-ref", repo.head, *args])
+                self.assertEqual((rc, json.loads(output.getvalue())["status"]), (2, "NOT_EXECUTED"))
+
+    def test_d02_claims_and_methodology_types_on_both_sides(self) -> None:
+        for path, obj in (
+            (V.STATE, {"claims": dict(FENCE, E1=False)}),
+            (V.STATE, {"claims": dict(FENCE, E2=0.0)}),
+            (V.STATE, {"claims": []}),
+            (V.STATE, {"claims": {"PoC_GO": 0}}),
+            (V.METHODOLOGY, {"evidence_fence": {"E1": False, "E2": 0}}),
+            (V.METHODOLOGY, {"evidence_fence": None}),
+        ):
+            invalid = {**BASE_FILES, path: json.dumps(obj)}
+            with self.subTest(path=path, obj=obj):
+                self.unavailable("S09", MemoryTree(invalid))
+                for base, head in ((BASE_FILES, invalid), (invalid, BASE_FILES)):
+                    self.unavailable("D02", self.repository(base, {path: head[path]}).difference())
+
+    def test_d03_malformed_base_record_does_not_authorise_rewrite(self) -> None:
+        for raw in ("{", "[]", '{"status":false}', '{"status":"SEALED","status":"CANDIDATE"}'):
+            with self.subTest(raw=raw):
+                path = "reports/evidence/G1/sealed.json"
+                repo = self.repository({**BASE_FILES, path: raw}, {"reports/evidence/G1/sealed.log": "edit"})
+                self.unavailable("D03", repo.difference())
+        diff = self.repository({"reports/assurance/note.md": "a"}, {"reports/assurance/note.md": "b"}).difference()
+        self.assertEqual(keys(V.check_sealed_evidence(diff)), [])
+
+    def test_d03_malformed_manifest_never_becomes_an_empty_set(self) -> None:
+        path = "reports/evidence/G1/MANIFEST.json"
+        valid = '{"artifacts":[]}'
+        for raw in ("{", "[]", "{}", '{"artifacts":{}}', '{"artifacts":[null]}',
+                    '{"artifacts":[{"path":"p","task_id":"T"}]}',
+                    '{"artifacts":[{"path":"p","task_id":"T","sha256":1}]}'):
+            for before, after in ((valid, raw), (raw, valid)):
+                with self.subTest(before=before, after=after):
+                    repo = self.repository({path: before}, {path: after})
+                    self.unavailable("D03", repo.difference())
+
+    def test_snapshot_fields_reject_implicit_coercion(self) -> None:
+        plan = plan_tree(2, 2, "OCOR-DEV-0001, OCOR-DEV-0002")
+        services = {V.STATE: "{}", V.METHOD_COMPLIANCE: "{}", V.SERVICES_LOCK: '{"services":[{"id":"1"}]}',
+                    V.INFRASTRUCTURE_STATE: '{"services_ready":[1]}'}
+        for identifier, files in (
+            ("S01", {**plan.entries, V.BACKLOG: plan.entries[V.BACKLOG].replace('"parallel_waves": 2', '"parallel_waves": true')}),
+            ("S02", {V.REGISTER: "", V.MATRIX: '{"rows":{}}', V.TRACE_CSV: "requirement_id\n", V.BACKLOG: '{"tasks":[]}'}),
+            ("S03", services),
+            ("S03", {**services, V.INFRASTRUCTURE_STATE: "{}", V.METHOD_COMPLIANCE: '{"deviations":[{"status":2}]}'}),
+            ("S04", {V.STATE: '{"blockers":[false]}', V.RUNNER_CONFIG: "{}"}),
+            ("S04", {V.STATE: "{}", V.RUNNER_CONFIG: '{"mandatory_check_contexts":"a"}'}),
+            ("S06", {V.RUNTIME_PYPROJECT: "[project]\ndependencies=[1]"}),
+            ("S07", {V.RUNTIME_PYPROJECT: '[project]\ndependencies="abc"'}),
+            ("S10", {V.STATE: '{"remediation_status":{"REM_0001":[]}}', V.NCR_REGISTER: "{}"}),
+        ):
+            with self.subTest(identifier=identifier, files=files):
+                self.unavailable(identifier, MemoryTree(files))
+
+
 if __name__ == "__main__":
     unittest.main()
