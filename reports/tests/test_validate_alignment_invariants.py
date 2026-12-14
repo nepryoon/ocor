@@ -603,6 +603,101 @@ class BoundaryChecks(unittest.TestCase):
         self.unavailable("S06", MemoryTree({V.RUNTIME_PYPROJECT: "[project"}))
         self.unavailable("S02", MemoryTree({V.REGISTER: "", V.MATRIX: '{"rows":[]}', V.TRACE_CSV: "requirement_id,requirement_id\n", V.BACKLOG: '{"tasks":[]}'}))
 
+    def test_review_toml_checks_every_float_before_projection(self) -> None:
+        files = {"ocor-runtime/src/ocor_runtime/__init__.py": ""}
+        prefix = '[project]\ndependencies=["PyYAML==6.0.2"]\n[tool.nested]\ndata=[{x='
+        good = MemoryTree({**files, V.RUNTIME_PYPROJECT: prefix + "1e2}]"})
+        self.assertEqual(V.runtime_requirements(good), (["PyYAML==6.0.2"], []))
+        for token in ("nan", "+nan", "-nan", "inf", "+inf", "-inf", "1e999", "-1e999", "?"):
+            bad = MemoryTree({**files, V.RUNTIME_PYPROJECT: prefix + token + "}]"})
+            with self.subTest(token=token), self.assertRaises(V.ValidatorError):
+                V.runtime_requirements(bad)
+            for check in ("S06", "S07"):
+                with self.subTest(token=token, check=check):
+                    self.unavailable(check, bad)
+
+    def test_review_claims_closed_and_required_on_both_sides(self) -> None:
+        from types import SimpleNamespace
+
+        base = MemoryTree(BASE_FILES)
+        for path, field, valid in (
+            (V.STATE, "claims", FENCE),
+            (V.METHODOLOGY, "evidence_fence", {"E1": 0, "E2": 0}),
+        ):
+            invalid = [{}, {field: {}}, {field: {**valid, "MVP_GO": "GO"}}]
+            invalid.extend({field: {**valid, "E3": x}} for x in (0, False, 0.0, 99))
+            invalid.extend({field: {k: v for k, v in valid.items() if k != key}} for key in valid)
+            for row in invalid:
+                tree = MemoryTree({**BASE_FILES, path: json.dumps(row)})
+                with self.subTest(path=path, row=row):
+                    self.unavailable("S09", tree)
+                    for left, right in ((base, tree), (tree, base)):
+                        self.unavailable("D02", SimpleNamespace(base=left, head=right))
+        extended = MemoryTree({**BASE_FILES, V.STATE: json.dumps({"claims": dict(FENCE, Verified=0)})})
+        self.assertEqual(keys(V.check_claims_unchanged(SimpleNamespace(base=base, head=extended))), [])
+        self.assertEqual(keys(V.check_fence_parity(extended)), [])
+
+    def test_review_baseline_grammar(self) -> None:
+        good = V.baseline_document([], "c" * 40, "ref")
+        good["accepted_findings"] = {"S01:docs/è": "rapporto §1"}
+        self.assertEqual(V.load_baseline(json.dumps(good))[1], good["accepted_findings"])
+        for commit in ("", "c" * 39, "c" * 41, "c" * 40 + "\n", "z" * 40, "１" * 40):
+            with self.subTest(commit=commit), self.assertRaises(V.ValidatorError):
+                V.load_baseline(json.dumps(dict(good, analysed_commit=commit)))
+        for key in ("", "S01 ", "S00", "D08", "S１１", "S1", "S11", "D07\n"):
+            with self.subTest(mode=key), self.assertRaises(V.ValidatorError):
+                V.load_baseline(json.dumps(dict(good, modes={key: "BLOCKING"})))
+        for key, value in (("", "x"), ("S01:", "x"), ("S01:x", " "), ("D08:x", "ok"), ("S01", "ref")):
+            with self.subTest(key=key, value=value), self.assertRaises(V.ValidatorError):
+                V.load_baseline(json.dumps(dict(good, accepted_findings={key: value})))
+        with self.assertRaises(V.ValidatorError):
+            V.load_baseline(json.dumps(dict(good, unknown=True)))
+
+    def test_review_unconditional_register_fields(self) -> None:
+        def tree(unit: Any, entry: dict[str, Any]) -> MemoryTree:
+            return MemoryTree({
+                V.STATE: json.dumps({"remediation_status": {"OTHER": unit}}),
+                V.NCR_REGISTER: json.dumps({"entries": [entry]}),
+            })
+
+        valid = {"id": "NCR-C1-002", "status": "OPEN", "remediation_unit": ""}
+        self.assertEqual(keys(V.check_register_status(tree({"status": "OPEN"}, valid))), [])
+        for bad in (False, None, [], {"status": 1}):
+            with self.subTest(unit=bad):
+                self.unavailable("S10", tree(bad, valid))
+        for status in ("OPEN", "IN_REMEDIATION", "REFUTED"):
+            for field in ("id", "remediation_unit"):
+                for value in (None, [None], 123, False):
+                    entry = dict(valid, status=status, remediation_unit="OCOR-DEV-REM-0047")
+                    with self.subTest(status=status, field=field, value=value):
+                        self.unavailable("S10", tree({}, {**entry, field: value}))
+
+    def test_review_relative_link_parity(self) -> None:
+        names = ("docs//plan.md", "docs/./plan.md", ".", "./", "docs/", "docs//missing")
+        repo = self.repository({"docs/plan.md": "", "README.md": "\n".join(f"[p]({n})" for n in names)}, {})
+        for tree in (V.DirectoryTree(repo.path), V.GitTree(repo.path, "HEAD")):
+            with self.subTest(source=type(tree).__name__):
+                self.assertEqual(keys(V.check_document_links(tree)), ["S08:README.md:docs//missing"])
+
+    def test_review_cli_ambiguous_or_indirect_sources(self) -> None:
+        import contextlib
+        import io
+
+        repo = self.repository(BASE_FILES, {})
+        direct = repo.path / "data"
+        direct.write_text(json.dumps({"schema": V.BASELINE_SCHEMA}), encoding="utf-8")
+        link = repo.path / "link"
+        link.symlink_to(direct)
+        args = ["--repo", str(repo.path), "--head-ref", repo.head]
+        for extra in (["--root", str(repo.path)], ["--baseline", str(direct), "--baseline-ref", repo.head]):
+            with self.subTest(extra=extra), contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+                with self.assertRaises(SystemExit) as caught:
+                    V.main(args + extra)
+                self.assertEqual(caught.exception.code, 2)
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(V.main(args + ["--baseline", str(link)]), 2)
+            self.assertEqual(json.loads(output.getvalue())["status"], "NOT_EXECUTED")
+
 
 if __name__ == "__main__":
     unittest.main()
