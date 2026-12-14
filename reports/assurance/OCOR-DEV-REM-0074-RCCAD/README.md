@@ -149,3 +149,42 @@ La prova si limita a `reports/tests/test_kind_teardown_observation.py`.
 
 B1 segue in un passo distinto con il proprio RED. La prova A1 non usa
 la storia Git di #599 e non modifica il workflow o le modalità dei controlli.
+
+### Esito A1
+
+```bash
+p=reports/tests/test_kind_teardown_observation.py
+python -m pytest -q "$p"::AlignmentWorkflowAdmission \
+  "$p"::GuardBaselineConsolidation::test_the_current_proof_covers_every_workflow_and_the_supervisor
+```
+
+- RED `c8a6a05449f1720fc84c13b7a9f07dcf11e749ea`, uscita 1. Il
+  confronto respinge il nono percorso e accetta la sua assenza. La prova
+  diretta del nuovo helper lo trova ancora assente. Quattro fallimenti
+  inclusa la controprova di assenza. SHA-256 del log
+  `179f460a03a8f864081898999a854cbed45ba4755f47d2959dc297652a77e965`.
+- GREEN `32ec90e4685c030933725cf1f13942a5837be0bb`, uscita 0.
+  Quattro casi e tredici sottocasi, SHA-256 del log
+  `6a7e25fabaada99a5f54837ae5a358877caece84592e814d0f73e63604473295`.
+  Confronto AST dei metodi di test con la base, 73 invariati e tre aggiunti.
+  Le sedici prove importate del validatore passano, prima di B1.
+- Primo run dei sette moduli del passo guard di `validation-closure` sul
+  commit GREEN, diagnostico. 806 passati, un FAIL TS2688 per assenza dei
+  tipi Node e uno skip TEST-INFRA-004 per assenza dell'oracolo compilato.
+  SHA-256 del log
+  `12c8c00270467c423996aae55469404bbbf817abecfc8a642f4742433cd56fa5`.
+  In `ocor-runtime/sdk/typescript`, `npm ci --offline && npm run build`
+  con Node 20.20.2 e TypeScript 7.0.2. I due casi passano.
+- Ripetizione dell'intero passo locale di guardia con SDK compilato,
+  stessi sette moduli della riga 374, output fuori dal checkout.
+  808 casi e 571 sottocasi passati. `check_junit` conta entrambi,
+  1.379 in totale, zero failure, error o skip. SHA-256 del log
+  `01fdf69bcf123a14251bfb34af071a8e4505680de1ac870b03c0fa76446985e9`
+  e del JUnit
+  `32870ef0856f3da51928a29ea10ed392a30da5cff33c3110ba8d7872a1a18150`.
+
+La deriva sul WIP riguarda solo 0075. Il nuovo digest del modulo è
+`e35736707a5c85d1a418d91aa6e3c96e8b9bd85fbd843710f32a2d62fa5fd32f`.
+La riqualifica richiederà anche il deposito `.trace` omonimo. Nessun
+conteggio passa alla campagna. Il gate completo, la revisione preventiva,
+la verifica esterna e la CI del candidato restano NOT_EXECUTED.
