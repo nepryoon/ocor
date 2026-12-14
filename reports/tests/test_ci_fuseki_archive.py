@@ -468,7 +468,7 @@ def test_compose_stops_at_failing_stage(tmp_path, monkeypatch, capsys, stage, fa
 
 @pytest.mark.parametrize("invalid", [
     '"services": {},', '"extra": NaN,', '"extra": Infinity,', '"extra": -Infinity,',
-    '"extra": 1e500,', '"extra": ' + '[' * 1200 + ']' * 1200 + ',',
+    '"extra": 1e500,', '"extra": ' + '[' * 10000 + ']' * 10000 + ',',
 ], ids=["duplicate", "nan", "infinity", "negative-infinity", "overflow", "depth"])
 def test_compose_rejects_malformed_document_even_with_valid_fuseki(tmp_path, monkeypatch, invalid):
     import subprocess
