@@ -19953,3 +19953,56 @@ pronti 0060, 0062, 0063 e 0064, ancora soggetti a PERCORSO-G6.
 Se è decisa OCOR-DEV-REM-0073-INPUT-DRIFT, riprendere prima REM-0073 da 180f26071dd94b267242fee21d30d273879de16d secondo la disposition. Altrimenti riprendere OCOR-DEV-REM-0074 ciclo 0, iterazione 3 da 2b74d8524848f418e07ba0d2dcb9cbcaf4b02e6d in .ocor/worktrees/rem-0074-fable52-adoption su governed/ocor-dev-rem-0074-fable52-adoption. Applicare B1 di OCOR-DEV-REM-0074-ALIGNMENT-GUARD-ADMISSION in commit distinti. Prima del codice fissare gli esiti e le chiavi dei controlli sulla base reale e riprodurre in RED le letture non valide, inclusi D02 e D03. Rimisurare i pin sul diff finale e riqualificare OCOR-DEV-0075 con ingressi misurati prima della revisione preventiva.
 
 E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO. Nessuna modifica a inputs/.
+
+## 2026-12-14 UTC — REM-0073, iterazione 7 di stima 4, ciclo 0
+
+Codex, OpenAI, gpt-6.3-astra secondo ASTRA-63, CLI 0.177.3. Base
+`440e9e5bce950ffb3dc049224a8bdc8ab46074b4`, PR #995 con 13 check verdi.
+Il DAG rende pronti 0060, 0062, 0063 e 0064. L'ordine del PO antepone
+REM-0073. REM-0074 resta al checkpoint A1. Nessuna campagna G6 avviata.
+
+- OCOR-DEV-REM-0073-INPUT-DRIFT (2026-12-14), opzione 1, decisa per conto del PO, modello claude-fable-5-2, effort max. Digest della richiesta a bdf181d9 verificato. Disposition a d057d42b.
+- Merge f244fa76 da 180f2607. Manifest e stato di piano presi da main.
+  Ritirate solo le due triple provvisorie, senza trasferire esiti.
+  Inventari ripetuti su 75 teste e 87 task. Contratto e 18 ammissioni
+  puntuali nuove a 3227399c prima delle regressioni.
+- Checksum 8/8. La venv di radice ha lasciato quattro controlli ineseguiti.
+  Nella venv del runtime, verify 14/14 dopo il ripristino del report
+  generato, preflight PASS e deriva di base nulla su 1.697 ingressi.
+  Piano assestato con base origin/main, 37 PASS e 2 NOT_EXECUTED.
+  Il primo tentativo sulla base storica predefinita ha rilevato
+  l'hash del validatore da aggiornare e un diff fuori perimetro.
+- Regressioni su 3227399c5404c9dadf145837ea78147d9a84ccc5. 0004, 0005,
+  0050, 0082, 0075, 0079 e REM-0038 hanno superato 277 casi, unione
+  JUnit esatta, zero skip. Bootstrap development dei predecessori in
+  corsia privata, 11 servizi READY, nessun residuo e tag Fuseki invariati.
+  Docker Hub ha indicato 100 download disponibili a ogni misura.
+- Depositi f5b90ae8, 1.397 ingressi verificati, rifiuto di raw assente,
+  alterato e ingresso mutato per tutti e sette. La rimozione di 750,
+  1.516 e 375 byte ripristina G0, G2 e G5. Verifiche E1, E3, lingua,
+  RCCAD, tracciabilità inversa, ruff e mypy verdi. Deriva FAIL solo
+  per 0049 sul test di budget. Un log diagnostico precedente contiene
+  spazi finali alla riga 18 di e546faf3…log. Byte originali conservati.
+- WIP `8f1407182c5f545eecd82bbafd10b9ce66c53ec5` su
+  `governed/ocor-dev-rem-0073-measured-weights` in
+  `.ocor/worktrees/rem-0073-measured-weights`. Regressione 0049, gate
+  completo, revisione preventiva, campagna, verifica e CI del candidato
+  NOT_EXECUTED in questo passo. Nessuna PR del candidato.
+- G6-CAMPAIGN-EVIDENCE-STANDARD (2026-12-14), NORMATIVE, Product Owner, explicit instruction 2026-12-14. A1, B1, C1 e D1 con le precisazioni del PO. Digest della richiesta a 96ca37c6 verificato. Disposition eab742cf sul branch della PR #992. Dopo deposito, audit e compartimenti vengono B1+C1 e poi la caratterizzazione unica A1. La firma reale resta NOT_EXECUTED.
+- Applicata la clausola di arresto D1. Il classificatore restituisce
+  full/outside_closed_list sul registro. Il test esistente riconosce 81
+  risoluzioni e non ammette RESOLVED. Sulla base 21 test e 1.045 sottocasi
+  verdi. Sul merge di prova ced623b4 il piano rifiuta anche il file della
+  PR #992. Nessuna delle tre modifiche D1 applicata. Deposito del file
+  su main in attesa. Unica richiesta G6-CAMPAIGN-EVIDENCE-D1-REGISTRATION
+  a 9af75f5c, senza blocco di REM-0073.
+- DR-STATUS-CLOSURE-SYNC con
+  `python ~/.ocor-codex/rem-0073/resume-440e9e5b/dr.py` sulla disposition
+  locale della PR #992 prima della pubblicazione. 217 blocker, 140
+  intestazioni confrontate, 29 storiche. Nessun file assente né task
+  integrato ancora bloccato. Le 53 differenze pregresse sui rispettivi
+  branch restano invariate. Nessuna nuova differenza.
+
+Riprendere OCOR-DEV-REM-0073 ciclo 0, iterazione 8 da 8f1407182c5f545eecd82bbafd10b9ce66c53ec5 in .ocor/worktrees/rem-0073-measured-weights su governed/ocor-dev-rem-0073-measured-weights. Rimisurare i due inventari all’allineamento, preservare le sette regressioni se ingressi e predecessori coincidono. Eseguire da zero i 390 casi di 0049 con bootstrap CI, supervisore, limite 2700 s, trace e unione JUnit esatta. Depositare la tripla G4 con supersession di OCOR-DEV-0049-requalified-rem0081-cb34750a3c45. Verificare controprove, deriva zero, gate e autocontrolli prima della revisione preventiva.
+
+E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO. Nessuna modifica a inputs/.
