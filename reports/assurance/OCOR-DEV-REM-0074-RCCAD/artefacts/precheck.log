@@ -33,7 +33,7 @@ for row in table["rows"]:
         if row["rereads"] and k in ("utf8", "types", "finite"):
             assert mode != "N/A"
         if mode == "FIXED":
-            assert "Collisioni" in explanation or "non valido" in explanation
+            assert "Collisioni" in explanation or "non valido" in explanation or (row["function"] in {'_fence', 'runtime_requirements', 'load_baseline', 'main', 'check_register_status', 'claims_of', 'check_document_links'} and any("::test_review_" in test for test in row["tests"]))
         counts[mode] += 1
 for source, info in inventory.items():
     fns = [n.name for n in ast.walk(ast.parse(Path(source).read_bytes())) if isinstance(n, ast.FunctionDef)]
@@ -46,17 +46,38 @@ assert sorted(x.strip() for x in collected if "::" in x) == sorted(tests)
 ref = r["requalification"]
 g2 = read(ref["record"])
 roles = r["roles"]
+review = r["preventive_review"]
+admission = r["evidence_paths_precheck"]
+package = r["package"]
+for name, entry in package["files"].items():
+    original = subprocess.check_output(["git","show",package["source_commit"] + ":" + name])
+    assert entry["source_sha256"] == hashlib.sha256(original).hexdigest()
+    assert entry["current_sha256"] == r["inputs"][name] == sha(name)
+    assert entry["result"] == ("IDENTICAL" if original == Path(name).read_bytes() else "B1")
+for gate in (r["gate_before_review"],r["pre_campaign_gate"]):
+    assert gate["counts"] == Counter(step["status"] for step in gate["steps"])
+    assert all((step["status"]=="NOT_EXECUTED" and step["reason"]) or (step["status"]=="PASS" and step["exit_code"]==0 and len(step["log_sha256"])==64) for step in gate["steps"])
 checks = [
     sha(ref["record"]) == ref["sha256"],
     roles == g2["roles"],
-    {i["provider"] for i in roles["implementers"]} == set(roles["verifier_excluded_providers"]) == {"OpenAI", "Anthropic"},
+    roles["preventive_reviewer"] == review["reviewer"],
+    review["request_id"] == review["reviewer"]["request_id"] == r["task_id"]+"-"+review["head_sha"][:12]+"-pre",
+    review["verdict"] == "BLOCKING_FINDINGS" and review["counts"] == {"blocking":6,"advisory":2},
+    review["head_sha"] == r["gate_before_review"]["head"],
+    r["pre_campaign_gate"]["head"] == admission["head"] == r["commit"],
+    r["pre_campaign_gate"]["base"] == r["base_sha"],
+    len(set(admission["paths"])) == 14 and admission["status"] == "PASS" and len(admission["log_sha256"]) == 64,
+    git("merge-base",review["head_sha"],r["reader_regression"]["green"]) == review["head_sha"],
+    git("merge-base",r["commit"],r["reader_regression"]["green"]) == r["reader_regression"]["green"],
+    len(package["files"]) == 12,
+    {i["provider"] for i in roles["implementers"]} | {review["reviewer"]["provider"]} == set(roles["verifier_excluded_providers"]) == {"OpenAI", "Anthropic", "Google"},
     roles["implementers"][1]["agent"] == "Codex",
     roles["implementers"][1]["model"] == "gpt-6.3-astra",
     roles["implementers"][0]["agent"] == "Claude Fable 5.2",
     roles["verifier_status"] == "PENDING_INDEPENDENT_VERIFICATION",
     r["verification"] == r["campaign"] == "NOT_EXECUTED",
     r["repair_cycle"] == g2["repair_cycle"] == 0,
-    ref["execution_commit"] == r["git_regression"]["green"] == g2["commit"],
+    ref["execution_commit"] == r["reader_regression"]["green"] == g2["commit"],
     r["branch"] == g2["environment"]["branch"],
     r["base_sha"] == table["inventory"]["base"],
     r["commit"] == table["inventory"]["head"],

@@ -7,10 +7,16 @@
     "SELF-CHECK-ORACOLO (2026-11-14)"
   ],
   "inventory": {
-    "base": "264a196733a2714e37932a676ef441ad06f62df8",
+    "base": "4b8916e6562f2b0e6d55ae9c33392dd0af5a35f0",
     "changed": [
       ".github/workflows/ocor-alignment-guard.yml",
+      "reports/assurance/OCOR-DEV-REM-0074-RCCAD/OCOR-DEV-REM-0074.json",
       "reports/assurance/OCOR-DEV-REM-0074-RCCAD/README.md",
+      "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/green-git.log",
+      "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/precheck.json",
+      "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/precheck.log",
+      "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/red-git.log",
+      "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/scan.json",
       "reports/development/ALIGNMENT_BASELINE.json",
       "reports/development/decision_requests/FABLE52-ALIGNMENT-GUARD-ENFORCEMENT.md",
       "reports/development/decision_requests/FABLE52-EVIDENCE-TOOLS-VERSIONING.md",
@@ -31,7 +37,7 @@
       "scripts/validate_alignment_invariants.py",
       "scripts/validate_ocor_development_plan.py"
     ],
-    "head": "91c614c2807789e11f1b0fc97d882400d07f8c2e",
+    "head": "8b0bad5ec18edf7b2560085a4d6177ff86bec9e5",
     "inventory": {
       "reports/tests/test_kind_teardown_observation.py": {
         "functions": [
@@ -629,7 +635,14 @@
           "BoundaryChecks.test_listing_and_process_failures_are_typed",
           "BoundaryChecks.test_listing_and_process_failures_are_typed.malformed",
           "BoundaryChecks.test_baseline_write_error_and_incomplete_snapshot",
-          "BoundaryChecks.test_listed_snapshot_file_disappears_or_is_invalid"
+          "BoundaryChecks.test_listed_snapshot_file_disappears_or_is_invalid",
+          "BoundaryChecks.test_review_toml_checks_every_float_before_projection",
+          "BoundaryChecks.test_review_claims_closed_and_required_on_both_sides",
+          "BoundaryChecks.test_review_baseline_grammar",
+          "BoundaryChecks.test_review_unconditional_register_fields",
+          "BoundaryChecks.test_review_unconditional_register_fields.tree",
+          "BoundaryChecks.test_review_relative_link_parity",
+          "BoundaryChecks.test_review_cli_ambiguous_or_indirect_sources"
         ],
         "sites": [
           [
@@ -836,6 +849,16 @@
             "BoundaryChecks.test_baseline_write_error_and_incomplete_snapshot",
             593,
             "output.exists col 26"
+          ],
+          [
+            "BoundaryChecks.test_review_cli_ambiguous_or_indirect_sources",
+            688,
+            "direct.write_text col 9"
+          ],
+          [
+            "BoundaryChecks.test_review_cli_ambiguous_or_indirect_sources",
+            699,
+            "json.loads col 30"
           ]
         ]
       },
@@ -1105,132 +1128,132 @@
           ],
           [
             "runtime_requirements",
-            478,
-            "tomllib.loads col 16"
+            479,
+            "tomllib.loads col 20"
           ],
           [
             "check_runtime_imports",
-            505,
+            508,
             "tree.files col 15"
           ],
           [
             "check_runtime_imports",
-            510,
+            513,
             "ast.parse col 22"
           ],
           [
             "check_runtime_imports",
-            510,
+            513,
             "tree.require col 32"
           ],
           [
             "check_document_links",
-            533,
+            536,
             "tree.read col 16"
           ],
           [
             "check_document_links",
-            540,
-            "tree.exists col 29"
+            548,
+            "tree.exists col 39"
           ],
           [
             "claims_of",
-            554,
+            568,
             "tree.read col 12"
           ],
           [
             "claims_of",
-            555,
+            569,
             "_document col 44"
           ],
           [
             "_fence",
-            559,
+            573,
             "tree.read col 12"
           ],
           [
             "_fence",
-            562,
+            576,
             "_document col 16"
           ],
           [
             "check_fence_parity",
-            572,
+            586,
             "tree.json col 21"
           ],
           [
             "check_register_status",
-            582,
+            596,
             "tree.json col 31"
           ],
           [
             "check_register_status",
-            587,
+            602,
             "tree.json col 25"
           ],
           [
             "Difference.added_lines",
-            627,
+            646,
             "_git col 21"
           ],
           [
             "difference",
-            641,
+            660,
             "_git col 31"
           ],
           [
             "difference",
-            642,
+            661,
             "_git col 22"
           ],
           [
             "sealed_at_base",
-            679,
+            698,
             "diff.base.read col 12"
           ],
           [
             "sealed_at_base",
-            682,
+            701,
             "_document col 14"
           ],
           [
             "manifest_entries",
-            687,
+            706,
             "tree.json col 24"
           ],
           [
             "check_out_of_repo_tools",
-            717,
+            736,
             "diff.added_lines col 23"
           ],
           [
             "check_personal_data",
-            728,
+            747,
             "diff.added_lines col 23"
           ],
           [
             "check_workflow_changes",
-            745,
+            764,
             "diff.added_lines col 23"
           ],
           [
             "load_baseline",
-            788,
+            807,
             "_document col 16"
           ],
           [
             "main",
-            892,
+            927,
             "args.write_baseline.write_text col 13"
           ],
           [
             "main",
-            897,
-            "args.baseline.read_text col 29"
+            933,
+            "DirectoryTree(Path(path.anchor)).require col 29"
           ],
           [
             "main",
-            899,
+            935,
             "GitTree(args.repo, args.baseline_ref).require col 29"
           ]
         ]
@@ -1357,7 +1380,7 @@
       }
     },
     "pins": {
-      "264a196733a2714e37932a676ef441ad06f62df8": [
+      "4b8916e6562f2b0e6d55ae9c33392dd0af5a35f0": [
         [
           "OCOR-DEV-0075",
           "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0082.json",
@@ -1365,7 +1388,7 @@
           "a60f5176de8cd723c802a50858a845a71ec09e443e04f5a77d2b89b3eb180c68"
         ]
       ],
-      "91c614c2807789e11f1b0fc97d882400d07f8c2e": [
+      "8b0bad5ec18edf7b2560085a4d6177ff86bec9e5": [
         [
           "OCOR-DEV-0075",
           "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0074.json",
@@ -1376,7 +1399,7 @@
           "OCOR-DEV-0075",
           "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0074.json",
           "reports/tests/test_validate_alignment_invariants.py",
-          "82e42301978dbc79f9ca96881309d199b080e5cf55b2496f3a06c924f644b8ce"
+          "678f898691c01f27c4d6e169b3a43eb11685c3d3906d117b344321189e2393ab"
         ]
       ]
     }
@@ -2175,38 +2198,61 @@
     },
     {
       "cells": {
-        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "finite": "FIXED Il parser TOML accettava numeri non finiti in sezioni non proiettate. _finite ora controlla ogni reale.",
         "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
         "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
-        "types": "PASS Nomi dei file obbligatori dopo enumerazione. TOML con liste di stringhe e sorgenti Python analizzati come AST.",
+        "types": "FIXED Il parser TOML accettava numeri non finiti in sezioni non proiettate. _finite ora controlla ogni reale.",
         "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "runtime_requirements",
-      "generated": 2,
-      "oracle": "Due sparizioni dopo enumerazione, parsing TOML e AST invalidi. Nessuna importazione dal ramo analizzato.",
+      "generated": 11,
+      "oracle": "Due sparizioni dopo enumerazione, parsing TOML e AST invalidi. Nessuna importazione dal ramo analizzato. Un positivo e nove valori errati, anche annidati, provati con i due consumatori S06 e S07.",
       "paths": "tree.read col 12 @ 475",
       "rereads": true,
       "tests": [
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listed_snapshot_file_disappears_or_is_invalid",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_snapshot_fields_reject_implicit_coercion",
         "reports/tests/test_validate_alignment_invariants.py::SnapshotChecks::test_workflow_pins",
-        "reports/tests/test_validate_alignment_invariants.py::SnapshotChecks::test_dependency_pins_and_runtime_imports"
+        "reports/tests/test_validate_alignment_invariants.py::SnapshotChecks::test_dependency_pins_and_runtime_imports",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_review_toml_checks_every_float_before_projection"
       ]
     },
     {
       "cells": {
-        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "finite": "FIXED Il parser TOML accettava numeri non finiti in sezioni non proiettate. _finite ora controlla ogni reale.",
         "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
         "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
-        "types": "PASS Nomi dei file obbligatori dopo enumerazione. TOML con liste di stringhe e sorgenti Python analizzati come AST.",
+        "types": "FIXED Il parser TOML accettava numeri non finiti in sezioni non proiettate. _finite ora controlla ogni reale.",
         "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "runtime_requirements",
+      "generated": 11,
+      "oracle": "Due sparizioni dopo enumerazione, parsing TOML e AST invalidi. Nessuna importazione dal ramo analizzato. Un positivo e nove valori errati, anche annidati, provati con i due consumatori S06 e S07.",
+      "paths": "tomllib.loads col 20 @ 479",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listed_snapshot_file_disappears_or_is_invalid",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_snapshot_fields_reject_implicit_coercion",
+        "reports/tests/test_validate_alignment_invariants.py::SnapshotChecks::test_workflow_pins",
+        "reports/tests/test_validate_alignment_invariants.py::SnapshotChecks::test_dependency_pins_and_runtime_imports",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_review_toml_checks_every_float_before_projection"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS Nomi dei file obbligatori dopo enumerazione. TOML con liste di stringhe e sorgenti Python analizzati come AST.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "check_runtime_imports",
       "generated": 2,
       "oracle": "Due sparizioni dopo enumerazione, parsing TOML e AST invalidi. Nessuna importazione dal ramo analizzato.",
-      "paths": "tomllib.loads col 16 @ 478",
+      "paths": "tree.files col 15 @ 508",
       "rereads": true,
       "tests": [
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listed_snapshot_file_disappears_or_is_invalid",
@@ -2227,7 +2273,7 @@
       "function": "check_runtime_imports",
       "generated": 2,
       "oracle": "Due sparizioni dopo enumerazione, parsing TOML e AST invalidi. Nessuna importazione dal ramo analizzato.",
-      "paths": "tree.files col 15 @ 505",
+      "paths": "ast.parse col 22 @ 513",
       "rereads": true,
       "tests": [
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listed_snapshot_file_disappears_or_is_invalid",
@@ -2248,7 +2294,7 @@
       "function": "check_runtime_imports",
       "generated": 2,
       "oracle": "Due sparizioni dopo enumerazione, parsing TOML e AST invalidi. Nessuna importazione dal ramo analizzato.",
-      "paths": "ast.parse col 22 @ 510",
+      "paths": "tree.require col 32 @ 513",
       "rereads": true,
       "tests": [
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listed_snapshot_file_disappears_or_is_invalid",
@@ -2262,39 +2308,19 @@
         "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
         "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
         "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
-        "types": "PASS Nomi dei file obbligatori dopo enumerazione. TOML con liste di stringhe e sorgenti Python analizzati come AST.",
-        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
-      },
-      "file": "scripts/validate_alignment_invariants.py",
-      "function": "check_runtime_imports",
-      "generated": 2,
-      "oracle": "Due sparizioni dopo enumerazione, parsing TOML e AST invalidi. Nessuna importazione dal ramo analizzato.",
-      "paths": "tree.require col 32 @ 510",
-      "rereads": true,
-      "tests": [
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listed_snapshot_file_disappears_or_is_invalid",
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_snapshot_fields_reject_implicit_coercion",
-        "reports/tests/test_validate_alignment_invariants.py::SnapshotChecks::test_workflow_pins",
-        "reports/tests/test_validate_alignment_invariants.py::SnapshotChecks::test_dependency_pins_and_runtime_imports"
-      ]
-    },
-    {
-      "cells": {
-        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
-        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
-        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
-        "types": "PASS Solo link locali letti come percorsi relativi.",
+        "types": "FIXED Un percorso non normalizzato poteva avere esiti diversi. Le due sorgenti ricevono il medesimo percorso relativo.",
         "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "check_document_links",
-      "generated": 0,
-      "oracle": "Confronto tra collegamenti e file della fixture. Assenza facoltativa distinta da errore di accesso.",
-      "paths": "tree.read col 16 @ 533",
+      "generated": 6,
+      "oracle": "Confronto tra collegamenti e file della fixture. Assenza facoltativa distinta da errore di accesso. Sei destinazioni in un repository Git letto anche da disco.",
+      "paths": "tree.read col 16 @ 536",
       "rereads": true,
       "tests": [
         "reports/tests/test_validate_alignment_invariants.py::SnapshotChecks::test_document_links",
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_optional_absence_and_failed_directory_reads"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_optional_absence_and_failed_directory_reads",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_review_relative_link_parity"
       ]
     },
     {
@@ -2302,18 +2328,19 @@
         "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
         "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
         "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
-        "types": "PASS Solo link locali letti come percorsi relativi.",
+        "types": "FIXED Un percorso non normalizzato poteva avere esiti diversi. Le due sorgenti ricevono il medesimo percorso relativo.",
         "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "check_document_links",
-      "generated": 0,
-      "oracle": "Confronto tra collegamenti e file della fixture. Assenza facoltativa distinta da errore di accesso.",
-      "paths": "tree.exists col 29 @ 540",
+      "generated": 6,
+      "oracle": "Confronto tra collegamenti e file della fixture. Assenza facoltativa distinta da errore di accesso. Sei destinazioni in un repository Git letto anche da disco.",
+      "paths": "tree.exists col 39 @ 548",
       "rereads": true,
       "tests": [
         "reports/tests/test_validate_alignment_invariants.py::SnapshotChecks::test_document_links",
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_optional_absence_and_failed_directory_reads"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_optional_absence_and_failed_directory_reads",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_review_relative_link_parity"
       ]
     },
     {
@@ -2321,19 +2348,20 @@
         "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
         "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
         "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
-        "types": "PASS Oggetto e tipo esatto per ogni campo del recinto prima della parit\u00e0, su entrambi i lati.",
+        "types": "FIXED La forma aperta consentiva campi mancanti o sconosciuti. Sono obbligatori i cinque claim comuni. Verified \u00e8 opzionale e intero.",
         "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "claims_of",
-      "generated": 42,
-      "oracle": "Prodotto dei sei campi per i sette tipi o valori di tipo incompatibile.",
-      "paths": "tree.read col 12 @ 554",
+      "generated": 54,
+      "oracle": "Prodotto dei sei campi per i sette tipi o valori di tipo incompatibile. Esecuzione su entrambe le revisioni e su snapshot. Omissione a turno di ogni chiave e inserimento di valori estranei.",
+      "paths": "tree.read col 12 @ 568",
       "rereads": true,
       "tests": [
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_d02_claims_and_methodology_types_on_both_sides",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_typed_fields_and_non_finite_numbers",
-        "reports/tests/test_validate_alignment_invariants.py::DifferenceChecks::test_claim_change_and_fence_change"
+        "reports/tests/test_validate_alignment_invariants.py::DifferenceChecks::test_claim_change_and_fence_change",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_review_claims_closed_and_required_on_both_sides"
       ]
     },
     {
@@ -2341,19 +2369,20 @@
         "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
         "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
         "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
-        "types": "PASS Oggetto e tipo esatto per ogni campo del recinto prima della parit\u00e0, su entrambi i lati.",
+        "types": "FIXED La forma aperta consentiva campi mancanti o sconosciuti. Sono obbligatori i cinque claim comuni. Verified \u00e8 opzionale e intero.",
         "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "claims_of",
-      "generated": 42,
-      "oracle": "Prodotto dei sei campi per i sette tipi o valori di tipo incompatibile.",
-      "paths": "_document col 44 @ 555",
+      "generated": 54,
+      "oracle": "Prodotto dei sei campi per i sette tipi o valori di tipo incompatibile. Esecuzione su entrambe le revisioni e su snapshot. Omissione a turno di ogni chiave e inserimento di valori estranei.",
+      "paths": "_document col 44 @ 569",
       "rereads": true,
       "tests": [
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_d02_claims_and_methodology_types_on_both_sides",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_typed_fields_and_non_finite_numbers",
-        "reports/tests/test_validate_alignment_invariants.py::DifferenceChecks::test_claim_change_and_fence_change"
+        "reports/tests/test_validate_alignment_invariants.py::DifferenceChecks::test_claim_change_and_fence_change",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_review_claims_closed_and_required_on_both_sides"
       ]
     },
     {
@@ -2361,19 +2390,20 @@
         "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
         "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
         "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
-        "types": "PASS Oggetto e tipo esatto per ogni campo del recinto prima della parit\u00e0, su entrambi i lati.",
+        "types": "FIXED La forma aperta consentiva una metodologia senza recinto. Sono obbligatori i soli interi E1 ed E2.",
         "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "_fence",
-      "generated": 42,
-      "oracle": "Prodotto dei sei campi per i sette tipi o valori di tipo incompatibile.",
-      "paths": "tree.read col 12 @ 559",
+      "generated": 51,
+      "oracle": "Prodotto dei sei campi per i sette tipi o valori di tipo incompatibile. Confronto con il vincolo chiuso di methodology.schema.json, in entrambe le direzioni.",
+      "paths": "tree.read col 12 @ 573",
       "rereads": true,
       "tests": [
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_d02_claims_and_methodology_types_on_both_sides",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_typed_fields_and_non_finite_numbers",
-        "reports/tests/test_validate_alignment_invariants.py::DifferenceChecks::test_claim_change_and_fence_change"
+        "reports/tests/test_validate_alignment_invariants.py::DifferenceChecks::test_claim_change_and_fence_change",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_review_claims_closed_and_required_on_both_sides"
       ]
     },
     {
@@ -2381,19 +2411,20 @@
         "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
         "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
         "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
-        "types": "PASS Oggetto e tipo esatto per ogni campo del recinto prima della parit\u00e0, su entrambi i lati.",
+        "types": "FIXED La forma aperta consentiva una metodologia senza recinto. Sono obbligatori i soli interi E1 ed E2.",
         "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "_fence",
-      "generated": 42,
-      "oracle": "Prodotto dei sei campi per i sette tipi o valori di tipo incompatibile.",
-      "paths": "_document col 16 @ 562",
+      "generated": 51,
+      "oracle": "Prodotto dei sei campi per i sette tipi o valori di tipo incompatibile. Confronto con il vincolo chiuso di methodology.schema.json, in entrambe le direzioni.",
+      "paths": "_document col 16 @ 576",
       "rereads": true,
       "tests": [
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_d02_claims_and_methodology_types_on_both_sides",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_typed_fields_and_non_finite_numbers",
-        "reports/tests/test_validate_alignment_invariants.py::DifferenceChecks::test_claim_change_and_fence_change"
+        "reports/tests/test_validate_alignment_invariants.py::DifferenceChecks::test_claim_change_and_fence_change",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_review_claims_closed_and_required_on_both_sides"
       ]
     },
     {
@@ -2408,7 +2439,7 @@
       "function": "check_fence_parity",
       "generated": 42,
       "oracle": "Prodotto dei sei campi per i sette tipi o valori di tipo incompatibile.",
-      "paths": "tree.json col 21 @ 572",
+      "paths": "tree.json col 21 @ 586",
       "rereads": true,
       "tests": [
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_d02_claims_and_methodology_types_on_both_sides",
@@ -2421,18 +2452,19 @@
         "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
         "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
         "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
-        "types": "PASS Registro e stati di remediation letti con _object, _array e _string.",
+        "types": "FIXED Il corto circuito ometteva letture. Tipo di ogni voce, identificativo e unit\u00e0 sono controllati prima del filtro.",
         "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "check_register_status",
-      "generated": 1,
-      "oracle": "Stato aggregato della fixture e valore lista al posto della voce REM.",
-      "paths": "tree.json col 31 @ 582",
+      "generated": 29,
+      "oracle": "Stato aggregato della fixture e valore lista al posto della voce REM. Tre stati per due campi per quattro tipi errati. Altre quattro mutazioni fuori dal prefisso REM.",
+      "paths": "tree.json col 31 @ 596",
       "rereads": true,
       "tests": [
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_snapshot_fields_reject_implicit_coercion",
-        "reports/tests/test_validate_alignment_invariants.py::SnapshotChecks::test_register_status_follows_merged_units"
+        "reports/tests/test_validate_alignment_invariants.py::SnapshotChecks::test_register_status_follows_merged_units",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_review_unconditional_register_fields"
       ]
     },
     {
@@ -2440,18 +2472,19 @@
         "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
         "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
         "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
-        "types": "PASS Registro e stati di remediation letti con _object, _array e _string.",
+        "types": "FIXED Il corto circuito ometteva letture. Tipo di ogni voce, identificativo e unit\u00e0 sono controllati prima del filtro.",
         "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "check_register_status",
-      "generated": 1,
-      "oracle": "Stato aggregato della fixture e valore lista al posto della voce REM.",
-      "paths": "tree.json col 25 @ 587",
+      "generated": 29,
+      "oracle": "Stato aggregato della fixture e valore lista al posto della voce REM. Tre stati per due campi per quattro tipi errati. Altre quattro mutazioni fuori dal prefisso REM.",
+      "paths": "tree.json col 25 @ 602",
       "rereads": true,
       "tests": [
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_snapshot_fields_reject_implicit_coercion",
-        "reports/tests/test_validate_alignment_invariants.py::SnapshotChecks::test_register_status_follows_merged_units"
+        "reports/tests/test_validate_alignment_invariants.py::SnapshotChecks::test_register_status_follows_merged_units",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_review_unconditional_register_fields"
       ]
     },
     {
@@ -2466,7 +2499,7 @@
       "function": "Difference.added_lines",
       "generated": 26,
       "oracle": "Prodotto CR, LF e CRLF in due posizioni. Cinque OID non validi, otto risposte errate, quattro elenchi troncati o incoerenti.",
-      "paths": "_git col 21 @ 627",
+      "paths": "_git col 21 @ 646",
       "rereads": true,
       "tests": [
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_names_round_trip_without_newline_translation",
@@ -2489,7 +2522,7 @@
       "function": "difference",
       "generated": 26,
       "oracle": "Prodotto CR, LF e CRLF in due posizioni. Cinque OID non validi, otto risposte errate, quattro elenchi troncati o incoerenti.",
-      "paths": "_git col 31 @ 641",
+      "paths": "_git col 31 @ 660",
       "rereads": true,
       "tests": [
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_names_round_trip_without_newline_translation",
@@ -2512,7 +2545,7 @@
       "function": "difference",
       "generated": 26,
       "oracle": "Prodotto CR, LF e CRLF in due posizioni. Cinque OID non validi, otto risposte errate, quattro elenchi troncati o incoerenti.",
-      "paths": "_git col 22 @ 642",
+      "paths": "_git col 22 @ 661",
       "rereads": true,
       "tests": [
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_names_round_trip_without_newline_translation",
@@ -2535,7 +2568,7 @@
       "function": "sealed_at_base",
       "generated": 0,
       "oracle": "Confronto sul sigillo della base anche per il log associato. Assenza ammessa separatamente.",
-      "paths": "diff.base.read col 12 @ 679",
+      "paths": "diff.base.read col 12 @ 698",
       "rereads": true,
       "tests": [
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_d03_malformed_base_record_does_not_authorise_rewrite",
@@ -2554,7 +2587,7 @@
       "function": "sealed_at_base",
       "generated": 0,
       "oracle": "Confronto sul sigillo della base anche per il log associato. Assenza ammessa separatamente.",
-      "paths": "_document col 14 @ 682",
+      "paths": "_document col 14 @ 701",
       "rereads": true,
       "tests": [
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_d03_malformed_base_record_does_not_authorise_rewrite",
@@ -2573,7 +2606,7 @@
       "function": "manifest_entries",
       "generated": 33,
       "oracle": "Tre campi per sette valori errati. Sei permutazioni per due codifiche della stessa collezione.",
-      "paths": "tree.json col 24 @ 687",
+      "paths": "tree.json col 24 @ 706",
       "rereads": true,
       "tests": [
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_d03_malformed_manifest_never_becomes_an_empty_set",
@@ -2593,7 +2626,7 @@
       "function": "check_out_of_repo_tools",
       "generated": 26,
       "oracle": "Prodotto CR, LF e CRLF in due posizioni. Cinque OID non validi, otto risposte errate, quattro elenchi troncati o incoerenti.",
-      "paths": "diff.added_lines col 23 @ 717",
+      "paths": "diff.added_lines col 23 @ 736",
       "rereads": true,
       "tests": [
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_names_round_trip_without_newline_translation",
@@ -2616,7 +2649,7 @@
       "function": "check_personal_data",
       "generated": 26,
       "oracle": "Prodotto CR, LF e CRLF in due posizioni. Cinque OID non validi, otto risposte errate, quattro elenchi troncati o incoerenti.",
-      "paths": "diff.added_lines col 23 @ 728",
+      "paths": "diff.added_lines col 23 @ 747",
       "rereads": true,
       "tests": [
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_names_round_trip_without_newline_translation",
@@ -2639,7 +2672,7 @@
       "function": "check_workflow_changes",
       "generated": 26,
       "oracle": "Prodotto CR, LF e CRLF in due posizioni. Cinque OID non validi, otto risposte errate, quattro elenchi troncati o incoerenti.",
-      "paths": "diff.added_lines col 23 @ 745",
+      "paths": "diff.added_lines col 23 @ 764",
       "rereads": true,
       "tests": [
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_names_round_trip_without_newline_translation",
@@ -2655,19 +2688,20 @@
         "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
         "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
         "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
-        "types": "PASS Schema, modalit\u00e0 e accettazioni tipizzati. Assenza di baseline esplicita rifiutata.",
+        "types": "FIXED La baseline accettava campi estranei. Ora controlla esadecimali ASCII, identificativi noti e riferimenti non vuoti.",
         "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "load_baseline",
-      "generated": 6,
-      "oracle": "Andata e ritorno e sei varianti con campi incompatibili.",
-      "paths": "_document col 16 @ 788",
+      "generated": 26,
+      "oracle": "Andata e ritorno e sei varianti con campi incompatibili. Sei commit, otto identificativi, cinque coppie errate e un campo estraneo contro una baseline valida.",
+      "paths": "_document col 16 @ 807",
       "rereads": true,
       "tests": [
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_bad_baseline_and_explicit_missing_baseline",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_baseline_write_error_and_incomplete_snapshot",
-        "reports/tests/test_validate_alignment_invariants.py::BaselineAndReport::test_baseline_round_trip_and_rejections"
+        "reports/tests/test_validate_alignment_invariants.py::BaselineAndReport::test_baseline_round_trip_and_rejections",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_review_baseline_grammar"
       ]
     },
     {
@@ -2675,19 +2709,20 @@
         "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
         "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
         "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
-        "types": "PASS Schema, modalit\u00e0 e accettazioni tipizzati. Assenza di baseline esplicita rifiutata.",
+        "types": "FIXED Le sorgenti concorrenti e i link non erano rifiutati. Gruppi esclusivi e lettura locale mediante DirectoryTree.",
         "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "main",
-      "generated": 6,
-      "oracle": "Andata e ritorno e sei varianti con campi incompatibili.",
-      "paths": "args.write_baseline.write_text col 13 @ 892",
+      "generated": 9,
+      "oracle": "Andata e ritorno e sei varianti con campi incompatibili. Due combinazioni in conflitto e una baseline indiretta.",
+      "paths": "args.write_baseline.write_text col 13 @ 927",
       "rereads": true,
       "tests": [
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_bad_baseline_and_explicit_missing_baseline",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_baseline_write_error_and_incomplete_snapshot",
-        "reports/tests/test_validate_alignment_invariants.py::BaselineAndReport::test_baseline_round_trip_and_rejections"
+        "reports/tests/test_validate_alignment_invariants.py::BaselineAndReport::test_baseline_round_trip_and_rejections",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_review_cli_ambiguous_or_indirect_sources"
       ]
     },
     {
@@ -2695,19 +2730,20 @@
         "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
         "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
         "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
-        "types": "PASS Schema, modalit\u00e0 e accettazioni tipizzati. Assenza di baseline esplicita rifiutata.",
+        "types": "FIXED Le sorgenti concorrenti e i link non erano rifiutati. Gruppi esclusivi e lettura locale mediante DirectoryTree.",
         "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "main",
-      "generated": 6,
-      "oracle": "Andata e ritorno e sei varianti con campi incompatibili.",
-      "paths": "args.baseline.read_text col 29 @ 897",
+      "generated": 9,
+      "oracle": "Andata e ritorno e sei varianti con campi incompatibili. Due combinazioni in conflitto e una baseline indiretta.",
+      "paths": "DirectoryTree(Path(path.anchor)).require col 29 @ 933",
       "rereads": true,
       "tests": [
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_bad_baseline_and_explicit_missing_baseline",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_baseline_write_error_and_incomplete_snapshot",
-        "reports/tests/test_validate_alignment_invariants.py::BaselineAndReport::test_baseline_round_trip_and_rejections"
+        "reports/tests/test_validate_alignment_invariants.py::BaselineAndReport::test_baseline_round_trip_and_rejections",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_review_cli_ambiguous_or_indirect_sources"
       ]
     },
     {
@@ -2715,19 +2751,20 @@
         "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
         "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
         "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
-        "types": "PASS Schema, modalit\u00e0 e accettazioni tipizzati. Assenza di baseline esplicita rifiutata.",
+        "types": "FIXED Le sorgenti concorrenti e i link non erano rifiutati. Gruppi esclusivi e lettura locale mediante DirectoryTree.",
         "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "main",
-      "generated": 6,
-      "oracle": "Andata e ritorno e sei varianti con campi incompatibili.",
-      "paths": "GitTree(args.repo, args.baseline_ref).require col 29 @ 899",
+      "generated": 9,
+      "oracle": "Andata e ritorno e sei varianti con campi incompatibili. Due combinazioni in conflitto e una baseline indiretta.",
+      "paths": "GitTree(args.repo, args.baseline_ref).require col 29 @ 935",
       "rereads": true,
       "tests": [
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_bad_baseline_and_explicit_missing_baseline",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_baseline_write_error_and_incomplete_snapshot",
-        "reports/tests/test_validate_alignment_invariants.py::BaselineAndReport::test_baseline_round_trip_and_rejections"
+        "reports/tests/test_validate_alignment_invariants.py::BaselineAndReport::test_baseline_round_trip_and_rejections",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_review_cli_ambiguous_or_indirect_sources"
       ]
     },
     {
@@ -3091,7 +3128,13 @@
   ],
   "rows_by_file": {
     ".github/workflows/ocor-alignment-guard.yml": 0,
+    "reports/assurance/OCOR-DEV-REM-0074-RCCAD/OCOR-DEV-REM-0074.json": 0,
     "reports/assurance/OCOR-DEV-REM-0074-RCCAD/README.md": 0,
+    "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/green-git.log": 0,
+    "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/precheck.json": 0,
+    "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/precheck.log": 0,
+    "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/red-git.log": 0,
+    "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/scan.json": 0,
     "reports/development/ALIGNMENT_BASELINE.json": 0,
     "reports/development/decision_requests/FABLE52-ALIGNMENT-GUARD-ENFORCEMENT.md": 0,
     "reports/development/decision_requests/FABLE52-EVIDENCE-TOOLS-VERSIONING.md": 0,
