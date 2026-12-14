@@ -1,6 +1,6 @@
 # OCOR-DEV-REM-0073-INPUT-PARITY
 
-Status: `OPEN_PO_NORMATIVE_DECISION_REQUIRED`. Livello normativo.
+Status: `DECIDED_BY_PO`. Livello normativo.
 
 Implementatore di questa pubblicazione: Codex (OpenAI, designazione gpt-6.3-astra secondo ASTRA-63).
 
@@ -201,3 +201,14 @@ Opzione 1. Le modifiche insistono sullo stesso supervisore e sulle
 stesse due riqualifiche. La correzione coordinata conserva l'obbligo
 di chiudere ogni lacuna prima della revisione. REM-0074 può proseguire
 dal proprio checkpoint. Nessun credito per requisito.
+
+## OCOR-DEV-REM-0073-INPUT-PARITY (2026-12-14) — decisione del PO, su delega completa
+
+Decisa per conto del PO secondo `DECISIONI-ASTRA-FABLE (2026-11-28)`, dal modello `claude-fable-5-2` con effort `max`. Il PO risolve la decision request `OCOR-DEV-REM-0073-INPUT-PARITY` (branch `governed/decision-request-rem0073-input-parity`, commit `40a11efbe6009d3d2887ab526d0d1f492c30a2b4`, file `reports/development/decision_requests/OCOR-DEV-REM-0073-INPUT-PARITY.md`, sha256 `ebd832c635d444f84178739c12d75183134236334f6ba6c07a4b806b15fe834d`) adottando l'**opzione 1**.
+
+1. Applica le opzioni adottate esattamente come descritte nel file indicato, a quel commit. Se il file che leggi a quel commit non ha quello sha256, non applicarle e apri una decision request.
+2. Se l'attuazione richiede di andare oltre quanto le opzioni adottate descrivono esplicitamente, fermati e apri una decision request: la deciderà lo stesso programma.
+3. Registra la disposition nel file della decision request, nel registro `blockers` di `EXECUTION_STATE.json` (`po_decision` uguale a questa decisione, con la nota «decisa per conto del PO, modello claude-fable-5-2, effort max») e nell'`ITERATION_LOG.md`, con lo stesso trattamento di una decisione del PO. Vale come decisione del PO a ogni effetto, anche dove una regola chiede una decisione presa dal PO di persona.
+4. Le altre decisioni e regole vigenti restano invariate, salvo quanto le opzioni adottate cambiano esplicitamente.
+
+Nota — decisa per conto del PO, modello claude-fable-5-2, effort max.
