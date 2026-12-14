@@ -20594,3 +20594,62 @@ PoC e Production NO-GO.
 Riprendere OCOR-DEV-REM-0073 dal commit 2e976caeb361ad473f17b25e8638152feb655a5d in .ocor/worktrees/rem-0073-measured-weights su governed/ocor-dev-rem-0073-measured-weights. Iterazione 14 di stima 4 senza limite numerico, ciclo 0. Opzione 1 di OCOR-DEV-REM-0073-INPUT-PARITY su 40a11efbe6009d3d2887ab526d0d1f492c30a2b4. Riallineare con merge ordinario, ripetere gli inventari e aggiornare il contratto prima del RED. Iniziare dai dati di campagna e tenere separati i commit di osservazione dello stack. Una sola coppia di riqualifiche sul risultato finale.
 
 E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-14T18:45:44Z — OCOR-DEV-REM-0073, parità dei dati di campagna
+
+- Iterazione 14 di stima 4, senza limite numerico per decisione del PO
+  OCOR-DEV-REM-0073-ITERATION-LIMIT, ciclo 0. Avanzamento GREEN.
+  Codex (OpenAI, designazione gpt-6.3-astra per ASTRA-63, CLI 0.177.3).
+  Base `4dcc75fdd9f99eff7c4bce4e2196c581a44e318f`, PR #1007, 13 check obbligatori verdi
+  su `9d6d7c4968f4e62606b0c6cafb69165e410a3f34`, run 49357742927, 49357742954, 49357742994, 49357743032, 49357743035, 49357743044.
+- Opzione 1 di OCOR-DEV-REM-0073-INPUT-PARITY del 2026-12-14, già
+  registrata, decisa per conto del PO, modello claude-fable-5-2, effort max.
+  Testo 40a11efb con SHA-256
+  `ebd832c635d444f84178739c12d75183134236334f6ba6c07a4b806b15fe834d`.
+  Allineamento ordinario 167c5935 dei soli tre file di stato.
+  Inventari di 75 e 87 teste, 29 intersezioni, otto predecessori
+  e 1537 riferimenti agli ingressi riscontrati prima del RED.
+- Checksum 8/8. Il primo interprete della radice mancava di quattro
+  dipendenze. Con Python 3.12.11 dell'ambiente runtime il controllo
+  documentale passa 14/14. Deriva sulla base ricontrollata con entrambi
+  gli alberi puliti e Python 3.12.11, 0 su 1697. Preflight PASS.
+  Il bootstrap ha rifiutato il file di credenziali preesistente del WIP.
+  Da un worktree nuovo della base, shell pulita e
+  `scripts/bootstrap_ci_environment.py --execute --timeout 600`,
+  11 READY e teardown senza risorse residue.
+- Contratto c1c1ed3a e RED 933a810c con 25 fallimenti e 30 successi.
+  Impronta originale `3c194ed3fb6de35ed09fc11cc90aaee0eba1699749e054fe662be558038f88bf`.
+  GREEN `d1a971787ff5a12a3056c9f569d624dcebc943ae`, 55 casi e poi 61 con le controprove
+  aggiuntive. Controllo dei byte RED prima dell'ammissione dei cinque
+  frammenti. Il percorso dei sette moduli di validation-closure ha
+  eseguito 1089 casi e 638 sottocasi con zero skip, la prova del
+  budget tre casi con zero skip. Quattro depositi e profilo di
+  2763 chiavi identici agli originali sugli archivi CI.
+- WIP `15d5863c0e9fa0e2b805a7bcdaa1682f2857137c` su `governed/ocor-dev-rem-0073-measured-weights`
+  in `.ocor/worktrees/rem-0073-measured-weights`. Piano assestato con i sette percorsi esatti.
+  Gate diagnostici del WIP, 68 PASS, 4 FAIL,
+  7 NOT_EXECUTED. Passi falliti
+  input drift preflight, Validate evidence input drift against HEAD (R3), OCOR-DEV-0075 measured inputs, OCOR-DEV-REM-0038 measured inputs. Dettagli `~/.ocor-codex/rem-0073/step14-4dcc75fd/gate/gates.json`,
+  SHA-256 `a8977b21f8681ed8302792e18761511246436ba5e59bd3901d2f7c3935e254db`.
+  La deriva su 0075 riguarda i due test. Il confronto esteso rileva
+  anche generatore e supervisore per REM-0038. Le altre sei triple
+  mantengono gli stessi ingressi. I due record G2 precedenti non
+  qualificano il WIP. Nessuna riscrittura di record o manifest.
+  Campagna completa, revisione preventiva, verifica e CI del candidato
+  NOT_EXECUTED. Si eseguono dopo il passo separato sullo stack e la
+  coppia di riqualifiche prevista dalla decisione.
+- DR-STATUS-CLOSURE-SYNC con
+  `python ~/.ocor-codex/rem-0073/resume-440e9e5b/dr.py`.
+  222 voci, 145 intestazioni confrontate, 29 storiche. Nessun task
+  integrato bloccato da una richiesta chiusa. Nessuna differenza
+  nuova. Restano 53 anomalie pregresse di intestazione fuori
+  perimetro da trattare nel primo branch ammesso.
+  Sincronizzazione `governed/state-sync-rem0073-campaign-data-20261214` in
+  `.ocor/worktrees/state-sync-rem0073-campaign-data-20261214`.
+  Attese del bootstrap e teardown massimo 600 s ciascuno, suite,
+  gate e percorso rapido locale 2700 s ciascuno, CI 5400 s
+  dalla prima run, polling 30 s.
+
+Riprendere OCOR-DEV-REM-0073 dal WIP 15d5863c0e9fa0e2b805a7bcdaa1682f2857137c su governed/ocor-dev-rem-0073-measured-weights in .ocor/worktrees/rem-0073-measured-weights. Iterazione 15 di stima 4 senza limite numerico, ciclo 0. Riallineare con merge ordinario e ripetere i due inventari. Per OCOR-DEV-REM-0073-INPUT-PARITY opzione 1 eseguire il passo separato di osservazione dello stack. Prima RED su Docker, systemctl, diagnostica e rilascio processi, poi GREEN, inversione esatta a d1a97178 e positivi live. Una sola coppia finale di riqualifiche G2 per 0075 e REM-0038, verifica delle altre sei triple, autocontrollo completo e gate verdi prima della revisione preventiva.
+
+E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
