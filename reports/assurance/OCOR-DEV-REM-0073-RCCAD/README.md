@@ -500,3 +500,60 @@ corresponding main manifest exactly.
 This is a checkpoint. Only 0049 still has drift on B. Its replacement
 requires a new full module run before review. No historical run contributes
 counts to the new records. No sealed entries or requirement claims changed.
+
+## G4 regression, iteration 8 of estimate 4, cycle 0
+
+Codex (OpenAI, PO designation gpt-6.3-astra) aligned with #996 at
+`f2eb177cb05c273351b2c1cbf288c75db1678f63`. Only the three state files
+changed. The inventories of 75 accepted heads and 87 tasks yielded the
+same eight regression targets. All 28 intersections match the tables,
+including five P residuals in the original inventory. The seven earlier
+predecessors and 1,397 bindings still match their execution commit and
+the aligned files.
+
+The CI bootstrap in a clean shell reported 11 READY. The Docker Hub
+probe during bootstrap, before collection, returned 89 remaining at
+10:39:08 UTC on 14 December 2026. No wait or local lanes were needed.
+The ordered JUnit list matched the 390 distinct collected cases, with
+zero skips, failures or errors. The supervisor measured 2,676.889 s
+against 2,700 s, including 797.799 s for Helm. It confirmed the owned
+kind removal. Teardown and reset left no owned containers, networks or
+volumes. The observer saw two expected readiness gates and one
+UNCLASSIFIED event on ocor-ops with three consecutive HTTP 503 responses.
+The latter remains an open observation. No relay went unhealthy.
+The observer log SHA-256 is
+`914272b657d00d4bc2345bd56c6db5cebd801da29c858a1410e46361450fe408`.
+
+The G4 candidate at `d4153d4508d05992e93bd4e3efc4328ce211e0ba` supersedes
+only `OCOR-DEV-0049-requalified-rem0081-cb34750a3c45` for regression.
+Removing the 375 inserted bytes at the first indented object restores the
+base manifest. In a detached checkout, the original pair passed on both
+sides of missing and altered log trials, which failed as required.
+Appending one space to B caused one input mismatch. Output SHA-256
+`5c1d6de493b27decd21b5f6f6d6f78d2b3a506019deedeb40f81302699533d56`.
+
+```bash
+python scripts/check_execution_commit_inputs.py \
+  --execution-commit f2eb177cb05c273351b2c1cbf288c75db1678f63 \
+  --record reports/evidence/G4/OCOR-DEV-0049.requalified-rem0073.json
+```
+
+At the record commit the command passed on 137 files, output SHA-256
+`fd2c105a3ced6306110cd1c54ca3044797ddd33da2a9f3a16891355a0fc6a0ed`.
+The backlog validator, current head selection and G4 admission passed.
+Drift was zero for 1,697 inputs. The separate 0049 manifest diagnostic
+of iteration 5 still fails on both #996 and the record commit, with
+identical output SHA-256
+`c5bbe77ffc9e83aedaf2fdad32b8ac57893be70b669cc6a3c40a5e86b1d39edf`.
+
+### Generator self-check before review
+
+The CLI accepted ISO-8859-1 and UTF-16 JUnit and leaked a LookupError for
+an unknown encoding. The UTF-8 control passed and malformed XML returned
+a structured failure. The reproducer and options are in
+`reports/development/decision_requests/OCOR-DEV-REM-0073-GENERATOR-DECODING.md`
+at `1f3c33020d3735621f361eb4850d15b01407dde5`. The current restriction
+on additional code and test edits requires a decision before correction.
+0075 measures the test module and REM-0038 measures the generator. Neither
+is an input of this G4 record. Self-check remains incomplete. No review,
+full campaign, verification, seal or requirement credit is claimed.
