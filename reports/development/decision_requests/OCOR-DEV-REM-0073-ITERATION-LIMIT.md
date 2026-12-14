@@ -1,6 +1,6 @@
 # OCOR-DEV-REM-0073-ITERATION-LIMIT
 
-Status: `OPEN_PO_NORMATIVE_DECISION_REQUIRED`. Livello normativo per il limite di questa sola unità.
+Status: `DECIDED_BY_PO`. Livello normativo per il limite di questa sola unità.
 
 Implementatore di questa pubblicazione: Codex gpt-6.3-astra (OpenAI).
 
@@ -54,3 +54,14 @@ su nuove teste e richieste fuori perimetro, i file ammessi, i gate,
 le soglie, i limiti di tempo, i ruoli e i sigilli. Nessun credito per
 requisito. È sospesa solo REM-0073. REM-0074 può proseguire dal suo
 checkpoint. Restano invariati tutti i NO-GO.
+
+## OCOR-DEV-REM-0073-ITERATION-LIMIT (2026-12-14) — decisione del PO, su delega completa
+
+Decisa per conto del PO secondo `DECISIONI-ASTRA-FABLE (2026-11-28)`, dal modello `claude-fable-5-2` con effort `max`. Il PO risolve la decision request `OCOR-DEV-REM-0073-ITERATION-LIMIT` (branch `governed/decision-request-rem0073-iteration-limit`, commit `dd417b2775637402c755b181bc5c8cd87645047b`, file `reports/development/decision_requests/OCOR-DEV-REM-0073-ITERATION-LIMIT.md`, sha256 `1dbbdb18be092c5aaa447174708afdd826b5e45c341b05aea01a53a954d0d504`) adottando l'**opzione 1**.
+
+1. Applica le opzioni adottate esattamente come descritte nel file indicato, a quel commit. Se il file che leggi a quel commit non ha quello sha256, non applicarle e apri una decision request.
+2. Se l'attuazione richiede di andare oltre quanto le opzioni adottate descrivono esplicitamente, fermati e apri una decision request: la deciderà lo stesso programma.
+3. Registra la disposition nel file della decision request, nel registro `blockers` di `EXECUTION_STATE.json` (`po_decision` uguale a questa decisione, con la nota «decisa per conto del PO, modello claude-fable-5-2, effort max») e nell'`ITERATION_LOG.md`, con lo stesso trattamento di una decisione del PO. Vale come decisione del PO a ogni effetto, anche dove una regola chiede una decisione presa dal PO di persona.
+4. Le altre decisioni e regole vigenti restano invariate, salvo quanto le opzioni adottate cambiano esplicitamente.
+
+Nota — decisa per conto del PO, modello claude-fable-5-2, effort max.
