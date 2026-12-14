@@ -10,12 +10,15 @@ import argparse
 import hashlib
 import io
 import json
+import lzma
 import math
-import tempfile
 import re
 import statistics
+import struct
+import tempfile
 import xml.etree.ElementTree as ET
 import zipfile
+import zlib
 from collections import defaultdict
 from collections.abc import Sequence
 from fractions import Fraction
@@ -69,7 +72,23 @@ def nanoseconds(value: str) -> int:
 
 def observations(xml: bytes, parts: list[Document] | None = None) -> Samples:
     try:
-        root = ET.fromstring(xml)
+        # Decode once. Even with str input Expat can sniff a NUL-padded
+        # byte stream as UTF-16. Neither that nor a second BOM is XML here.
+        text = xml.decode("utf-8-sig")
+        require(
+            "\x00" not in text and not text.startswith("\ufeff"),
+            "invalid JUnit encoding",
+        )
+        declaration = re.match(r"<\?xml[ \t\r\n]+([^?]*)\?>", text)
+        if declaration:
+            encoding = re.search(
+                r"""\bencoding\s*=\s*['"]([^'"]*)['"]""", declaration[1]
+            )
+            require(
+                encoding is None or encoding[1].lower() == "utf-8",
+                "expected UTF-8 JUnit XML",
+            )
+        root = ET.fromstring(text)
     except ET.ParseError as exc:
         raise ValueError("invalid JUnit XML") from exc
     suites = list(root) if root.tag == "testsuites" else [root]
@@ -195,8 +214,12 @@ def aggregate_inputs(path: Path, record: Document) -> tuple[Document, bytes, Doc
         require(
             Path(summary).parent == Path(junit).parent, "mismatched XML and aggregate"
         )
-        xml = bundle.read(junit)
-        raw = bundle.read(summary)
+        try:
+            xml = bundle.read(junit)
+            raw = bundle.read(summary)
+        except RuntimeError as exc:
+            # Encrypted entries and unsupported compression methods.
+            raise ValueError("unreadable campaign archive member") from exc
     run = record["workflow_run"]
     source = dict(
         group=match[1],
@@ -342,6 +365,11 @@ def generate(
         TypeError,
         AttributeError,
         OverflowError,
+        RecursionError,
+        EOFError,
+        struct.error,
+        zlib.error,
+        lzma.LZMAError,
         zipfile.BadZipFile,
     ) as exc:
         raise ValueError("unreadable or invalid campaign input") from exc
