@@ -759,3 +759,52 @@ reuse. Invert only exact new supervisor spans to the previous bytes before
 the historical checks and mutate each span. Repeat the complete seven
 module validation-closure step. Roll back by reverting the unit together
 with its candidate deposits. No workflow, selection or claim changes.
+
+## Guard producer results, cycle 0
+
+Contract 6378cb9e, RED 23f0e5ef, GREEN ae9dd3d4. The six cases in
+`test_qualifying_campaign_guard.py` selected with `-k guard_producer`
+all failed before the change. The multiple-subtest case reproduced
+the incorrect suite error. The unredacted diagnostic SHA-256 was
+`49f264e72efe5d5039a59d4660e63d83e058a2e86627a9b5bf33e003d3bf6b4c`.
+All six passed after the repair. Focused diagnostics give no credit.
+The full validation-closure step at lines 373–381 passed under Python
+3.12.11 and pytest 9.1.1. The independent XML and receipt comparison
+found 1027 ordered cases, 1027 calls, 618 subtests and a total of 1645.
+The four linked modules (guard, lane, teardown and partition budget)
+passed 767 cases with 618 subtests. No skip. The historical inversion
+starts from SHA-256
+`314043f5e6479b94aba31369e396bde827c95032025411e5e51aae799f90e849`
+after reversing all new spans. No proof file is tracked.
+
+B2 diagnostic extracts are in `artefacts/<sha256>.log`.
+`raw_output_redactions` replaces the home prefix with a tilde and
+strips trailing whitespace. The proof extract contains counts and
+digests only. The result extract contains the final two lines.
+
+| Observation | SHA-256 |
+| --- | --- |
+| proof | `659fa46f09486b565ed5ab800304d6316856eef2fff54e1300db2f249dfe1f37` |
+| result | `b500e4813b78169c60d29c1d4fc8f469e47dc5bf9ce31006f08d16956515bd8d` |
+| red | `27c080e116326d34bd6caa9cda036c5dd5cad67566bdec5b248d29ac8ec6b6a6` |
+| green | `19f0988e42f60539e3c326fa7629a3f514d8277a11eb3cdeb795b0f7280958fe` |
+| task-results | `b24996a6d8584cbe3be7d67af45762e466a45a3b63b929a90b70732eb66362d2` |
+| assembly | `b61a6626fbfb58773ef9afecdc75b6935cd7681e4e8a2406caa76230e64cc845` |
+| counter.log | `962bf4e1f23d42c050e9674bb74e3dd35fd2fbbf3d426a0cca4f8687fc46f401` |
+| check.log | `198e183e09d17db6f9cadb7acf03d450286804e5019034e1d33652710167f49a` |
+
+G2 deposit 27540891 records fresh measurements from execution commit
+`ae9dd3d40739fccabe9a3ea2c9311f9231185266`. The two predecessor
+command sets used a private daemon with the locked image. Pull budget
+100, eleven typed services READY, 14 and 22 cases matched exactly with
+zero skips, no residual resources or changed host labels. Both traces
+reproduced. Of 592 files, only C, K, Q and S changed. Both missing and
+altered logs and each mutated input were rejected in a detached tree.
+Removing 1516 bytes restored the G2 manifest. All six other triples,
+commands, predecessors and 943 input bindings matched the previous
+candidate and their execution trees. The completed-head drift check
+found zero differences in 1697 inputs.
+
+No requirement credit. Pending work includes the full path and cell
+self-check, preventive review, qualification campaign, independent
+verification and candidate CI. A decision is required for iteration 13.
