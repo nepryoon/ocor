@@ -1344,6 +1344,75 @@ REM0063_ARGV_FRAGMENTS = (
 )
 
 
+# INPUT-PARITY. Restore exactly the stack spans from d1a97178
+# before applying any historical normalization.
+STACK_SPANS = (
+    (2142, 2652, '85d1df815b43be2160c19a10bc88b644fd195e5a1221c2c8697718bce131127d',
+     '    def write(self, record: dict[str, Any]) -> None:\n        text = (json.dumps({"observed_unix_ns": time.time_ns(), **record}, sort_keys=True) + "\\n")\n        data = redact(text, self.secrets).encode()\n        with self.lock:\n'),
+    (2855, 4266, '6414f7f7d942a20f7f995f859bb1fca641b5e4886ba7719687ea2f277255c185',
+     '            self.bytes_written += len(data)\n\n'),
+    (5648, 6145, '87328bebb41cb23835bdbf62a62640660a283a2d344349dbcb376d1223c2b001',
+     '        if process is not None:\n            if process.poll() is None:\n                process.kill()\n            process.wait(timeout=1)\n            result["exit_code"] = process.returncode\n            if process.stdout is not None:\n                process.stdout.close()\n    result["output"] = data.decode(errors="replace")\n    return result\n'),
+    (6147, 7053, 'a8673be1fb78be15adc2ef6a35e5c8f03111a144eab39585c51739701ee901eb',
+     'def observe_health_event(event: dict[str, Any], journal: HealthJournal) -> None:\n    actor = event.get("Actor", {})\n    attributes = actor.get("Attributes", {})\n    name, identity = attributes.get("name", ""), actor.get("ID", "")\n    if (event.get("Type") != "container" or event.get("Action") != "health_status: unhealthy"\n            or not isinstance(name, str) or not re.fullmatch(r"ocor-poc-[A-Za-z0-9_.-]+", name)\n            or not isinstance(identity, str) or not re.fullmatch(r"[0-9a-f]{64}", identity)):\n'),
+    (8410, 8923, 'dc99888df79c451a3144288add9457623e5bfaacb37ce99fd502679038a3ee1b',
+     '    ids = stack["output"].split()\n    if stack["exit_code"] == 0 and ids and all(re.fullmatch(r"[0-9a-f]{12,64}", value) for value in ids):\n        commands.append(["docker", "stats", "--no-stream", "--format", "{{json .}}", identity, *ids[:MANDATORY_CONTAINERS]])\n    else:\n        journal.write({"kind": "stack_inventory", **stack})\n        commands.append(["docker", "stats", "--no-stream", "--format", "{{json .}}", identity])\n'),
+    (9505, 9895, '6bc12bed9d45c572e9faabe97f0d1d1699cc7b75057a21c92de37bc5bc644ec5',
+     '\ndef classify_readiness_gate(name: str, state: dict[str, Any], logs: dict[str, Any]) -> str:\n'),
+    (10276, 11395, '43a57fb654ddedd828e81f82297201c8c7f59cdd4fc9cb40ab5635dd319be86b',
+     '    """\n    if (not re.fullmatch(r"ocor-poc-.+-ocor-ops-[A-Za-z0-9_.-]+", name)\n            or state.get("exit_code") != 0 or logs.get("exit_code") != 0\n            or state.get("truncated") or logs.get("truncated")):\n        return "UNCLASSIFIED"\n    try:\n        health, _ = json.JSONDecoder().raw_decode(state["output"])\n        entries = health["Health"]["Log"]\n        # Only the most recent failed health observation may identify this event.\n        latest = entries[-1]\n        if latest["ExitCode"] == 0 or "HTTP Error 503:" not in latest["Output"]:\n            return "UNCLASSIFIED"\n        for line in reversed(logs["output"].splitlines()):\n            # Docker --timestamps prefixes an RFC3339 timestamp; keep plain JSON\n            # usable for local deterministic diagnostic tests as well.\n            payload = line[line.find("{"):]\n            try:\n                entry = json.loads(payload)\n            except ValueError:\n                continue\n            trace = entry.get("span", {})\n'),
+    (11689, 11830, '320687bc72afc7d3a9bb1d09f1c36c3f2268070585b968ae51dd303e3dc61e17',
+     '                return "UNCLASSIFIED"\n    except (ValueError, KeyError, IndexError, TypeError, AttributeError):\n        pass\n'),
+    (12024, 12921, 'a45eecde0ddace2e1d15114f3db8ed9a1570aa729490ca9c471993920c9e7c2a',
+     '        if key in {"MemTotal", "MemAvailable", "MemFree", "SwapTotal", "SwapFree"}:\n            memory[key] = int(value.split()[0])\n    return {"kind": "runner_sample", "sample_interval_seconds": HEALTH_SAMPLE_SECONDS,\n            "load_average": list(os.getloadavg()), "cpu_count": os.cpu_count(),\n            "cpu_ticks": [int(value) for value in Path("/proc/stat").read_text().splitlines()[0].split()[1:]],\n            "memory_kib": memory}\n'),
+    (13761, 13979, '6aefeecea29df4f9910477784b41960f9979c86ced7d42df851d3f64ec590094',
+     '                journal.write(runner_health_sample())\n            except (OSError, ValueError) as exc:\n                journal.write({"kind": "observer_error", "error": str(exc)})\n'),
+    (15088, 15567, '2ced3ec4aa9c4082c933f984785b4e7a1fd20de8aceb0320cd3f3a78978f78b7',
+     '                    try:\n                        event = json.loads(line)\n                        if not isinstance(event, dict):\n                            raise ValueError("Docker event must be an object")\n                        observe_health_event(event, journal)\n                    except (ValueError, TypeError, AttributeError) as exc:\n                        journal.write({"kind": "observer_error", "error": str(exc)})\n'),
+    (16032, 16312, '6510503214cf4c652a7a06b798ff2fa1ab35bd432d482a528d30bbcc3e37e644',
+     '        if events is not None:\n            if events.poll() is None:\n                events.kill()\n            events.wait(timeout=1)\n            if events.stdout is not None:\n                events.stdout.close()\n        (output / "health-observer-status.json").write_text(json.dumps({\n'),
+    (17794, 17973, 'b5fd6fd840e1c7b4268c9a0222d18fd33734510dd411ff6bb170944ac44005c3',
+     '    try:\n        if process is not None:\n            if process.poll() is None:\n                process.terminate()\n            try:\n                process.wait(timeout=2)\n            except subprocess.TimeoutExpired:\n                os.killpg(process.pid, signal.SIGKILL)\n                process.wait(timeout=1)\n        artifacts = {path.name: hashlib.sha256(path.read_bytes()).hexdigest()\n'),
+    (18181, 18478, 'c3c36bb7e908e757c17a4620633610c43740e00321150f9c73d869b762037c50',
+     '            "status": "DIAGNOSTIC_ONLY", "observer_exit_code": process.returncode if process is not None else None,\n            "artifacts": artifacts, "interpretation": "REM-0017-CI-0049-RELAY-HEALTH (2026-10-14), option 1",\n        }, indent=2, sort_keys=True) + "\\n")\n'),
+    (48128, 49714, '41e1c91462f24e4efacc120b5286ac0558136fd54f25c61ef9221b0bf41be8d3',
+     '\ndef check_stack(initial: dict[str, Any], current: dict[str, Any]) -> None:\n    if not initial or initial.keys() != current.keys():\n        raise CampaignError("mandatory stack disappeared")\n    for name, before in initial.items():\n        after = current[name]\n        if (after["Id"] != before["Id"] or after["RestartCount"] != before["RestartCount"]\n                or after["State"].get("StartedAt") != before["State"].get("StartedAt")\n                or not after["State"]["Running"] or after["State"].get("OOMKilled")):\n            raise CampaignError(f"service restarted, stopped or OOM killed: {name}")\n'),
+    (50438, 55332, '13b61e8728689153fac7c36a9067224094f47e315eb083cefa829ed14cc8539b',
+     '\ndef inspect_stack() -> dict[str, Any]:\n    ids = subprocess.run(["docker", "ps", "-aq", "--filter", "label=com.docker.compose.project=ocor-bootstrap"], capture_output=True, text=True, timeout=10, check=True).stdout.split()\n    if not ids:\n        return {}\n    raw = subprocess.run(["docker", "inspect", *ids], capture_output=True, text=True, timeout=10, check=True).stdout\n    return {entry["Name"]: entry for entry in json.loads(raw)}\n\n'),
+    (55333, 56606, '1a5c59549eb68281ebad89cebe03d33a875f65fd0af672800186799a4d94e50a',
+     'def inspect_kubernetes_runtimes_raw() -> dict[str, dict[str, Any]]:\n    """Observe systemd inside only the disposable OCOR kind nodes.\n\n    A containerd restart does not change Docker\'s container RestartCount.\n    Nodes may appear and disappear as the Kubernetes fixture starts and tears down.\n    """\n    ids = kind_observer.run_probe(["docker", "ps", "-q", "--filter", "label=io.x-k8s.kind.cluster=ocor-poc"],\n                         capture_output=True, text=True, timeout=10, check=True).stdout.split()\n    if not ids:\n        return {}\n    raw = kind_observer.run_probe(["docker", "inspect", *ids], capture_output=True, text=True, timeout=10, check=True).stdout\n    current = {}\n    for node in json.loads(raw):\n        if (not node["Name"].startswith("/ocor-poc-")\n                or node["Config"]["Labels"].get("io.x-k8s.kind.cluster") != "ocor-poc"):\n            raise CampaignError("Kubernetes node outside owned scope")\n        for service in ("containerd", "kubelet"):\n            result = kind_observer.run_probe(["docker", "exec", node["Id"], "systemctl", "show", service,\n                                     "--property=ActiveState,MainPID,NRestarts"],\n                                    capture_output=True, text=True, timeout=10, check=True)\n            values = dict(line.split("=", 1) for line in result.stdout.splitlines() if "=" in line)\n            current[node["Id"] + ":" + service] = {\n                "restarts": int(values["NRestarts"]), "active": values["ActiveState"], "pid": int(values["MainPID"]),\n                # The immutable fixture connects this network only after\n                # kind create --wait succeeds, before any workload dispatch.\n                "admitted": "ocor-bootstrap_ocor-bootstrap" in node.get("NetworkSettings", {}).get("Networks", {})}\n    return current\n'),
+    (57180, 57605, '4214a71c0f7f3bdbecc0bd52e3b4a7b5eef2a36c2482c322abc783f48b7343e0',
+     'def check_kubernetes_runtimes(history: dict[str, dict[str, Any]], current: dict[str, dict[str, Any]]) -> None:\n    for identity, after in current.items():\n'),
+    (58127, 58256, '2d075ed8d2d7da4fca7f45cfaaa6081ef2b92f97188411de897dd65dc219bc30',
+     '        if not initializing_kubelet and after["active"] == "active" and after["pid"] > 0:\n            history[identity] = after\n\n'),
+    (58600, 58659, 'c692154be0061216e24149da7531d007a50e1d10ff5827ce4340e924dad53c7e',
+     '        del history[identity]\n\n'),
+    (59591, 60803, '8dc8cbc9137e78ae8293173267bb5eb7c313e8bf05598fc679f52ca981fabebf',
+     'def stop(process: subprocess.Popen[Any], *, resume: bool = False) -> None:\n    if process.poll() is not None:\n        return\n    os.killpg(process.pid, signal.SIGINT)\n    if resume:\n        os.killpg(process.pid, signal.SIGCONT)\n    try:\n        process.wait(timeout=60)\n    except subprocess.TimeoutExpired:\n        os.killpg(process.pid, signal.SIGKILL)\n        process.wait(timeout=10)\n\n'),
+    (65138, 65208, '5125e40e204d0883570025fec0278b0d54c9604f53c54a6765f0353a831d960e',
+     '    decision_required = False\n    try:\n'),
+    (69895, 70275, '3d1561b3040cd232627e2306b3bfe5930f1e3404318ed2efad3d475715ae336d',
+     '        frozen = False\n        if process is not None and process.poll() is None:\n            try:\n                os.killpg(process.pid, signal.SIGSTOP)\n                frozen = True\n            except ProcessLookupError:\n                pass\n        try:\n'),
+    (70419, 71522, 'd769b562f8799c03caa27dcfc2aeb4fd5e66a4475663cce856a768ec888ec18a',
+     '                redact_campaign_log(repository, output / "kubernetes-diagnostics.log")\n        finally:\n            if process is not None:\n                stop(process, resume=frozen)\n        collect_stack_diagnostics(repository, output / "docker-stats.log")\n        result = {"status": "FAIL", "error": str(exc), "po_decision_required": decision_required}\n        (output / "campaign_result.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\\n")\n'),
+    (71573, 71809, 'd4d8d4ddfee03c2575f4e71299e3edc3157bf4700318bf0aacd1dd745b0607ee',
+     '    finally:\n        if process is not None:\n            stop(process)\n        finish_health_observer(health_observer, output)\n        if observer_thread is not None:\n'),
+)
+STACK_PREIMAGE = '100c2c573340c336580ab12316a1566a4b7c7dc1ea2c4742fecc8e1a42a01f6d'
+
+
+def normalize_stack_observation(text):
+    restored = text
+    for start, stop, digest, previous in reversed(STACK_SPANS):
+        fragment = text[start:stop]
+        if text.count(fragment) != 1 or hashlib.sha256(fragment.encode()).hexdigest() != digest:
+            raise AssertionError(f'Unexpected stack span at {start}')
+        restored = restored[:start] + previous + restored[stop:]
+    if hashlib.sha256(restored.encode()).hexdigest() != STACK_PREIMAGE:
+        raise AssertionError('Supervisor drift outside stack spans')
+    return restored
+
+
 # INPUT-PARITY. Restore exactly the data-reader spans from 167c5935
 # before applying any historical normalization.
 PARITY_SPANS = (
@@ -1362,6 +1431,7 @@ PARITY_PREIMAGE = '78207e7439e221a423fc45e84309c900e2d46631263fd0dc82c42fbb57fd6
 
 
 def normalize_campaign_data(text):
+    text = normalize_stack_observation(text)
     restored = text
     for start, stop, digest, previous in reversed(PARITY_SPANS):
         fragment = text[start:stop]
@@ -2319,6 +2389,21 @@ class CampaignDataAdmission(unittest.TestCase):
         self.assertEqual(hashlib.sha256(restored.encode()).hexdigest(), PARITY_PREIMAGE)
         self.assertEqual(current_guard_failures({}), set())
         for start, stop, *_ in PARITY_SPANS:
+            block = text[start:stop]
+            missing = text[:start] + text[stop:]
+            for changed in (missing, missing + block, text + block, text[:start] + '!' + text[start + 1:]):
+                with self.subTest(offset=start, size=len(changed)):
+                    self.assertEqual(current_guard_failures({CAMPAIGN_PATH: changed}), {CURRENT_PROOF})
+        self.assertEqual(current_guard_failures({CAMPAIGN_PATH: '!' + text[1:]}), {CURRENT_PROOF})
+
+
+class StackObservationAdmission(unittest.TestCase):
+    def test_exact_stack_delta(self):
+        text = (Path(__file__).resolve().parents[2] / CAMPAIGN_PATH).read_bytes().decode()
+        restored = normalize_stack_observation(text)
+        self.assertEqual(hashlib.sha256(restored.encode()).hexdigest(), STACK_PREIMAGE)
+        self.assertEqual(current_guard_failures({}), set())
+        for start, stop, *_ in STACK_SPANS:
             block = text[start:stop]
             missing = text[:start] + text[stop:]
             for changed in (missing, missing + block, text + block, text[:start] + '!' + text[start + 1:]):

@@ -64,8 +64,12 @@ class HealthJournal:
         self.lock = threading.Lock()
 
     def write(self, record: dict[str, Any]) -> None:
-        text = (json.dumps({"observed_unix_ns": time.time_ns(), **record}, sort_keys=True) + "\n")
-        data = redact(text, self.secrets).encode()
+        # Redact before JSON escaping can split a credential across escape sequences.
+        safe = {key: redact(value, self.secrets) if isinstance(value, str) else value
+                for key, value in record.items()}
+        text = json.dumps({"observed_unix_ns": time.time_ns(), **safe}, sort_keys=True,
+                          ensure_ascii=False, allow_nan=False)
+        data = (redact(text, self.secrets) + "\n").encode()
         with self.lock:
             if self.bytes_written + len(data) > self.max_bytes:
                 self.truncated = True
@@ -73,6 +77,42 @@ class HealthJournal:
             with self.path.open("ab") as log:
                 log.write(data)
             self.bytes_written += len(data)
+
+
+def _release_diagnostic(process: subprocess.Popen[Any], *, observer: bool = False) -> list[str]:
+    """Bound retries even when the child disappears between polling and signalling."""
+    errors = []
+    try:
+        try:
+            if process.poll() is None:
+                if observer:
+                    process.terminate()
+                else:
+                    process.kill()
+        except (OSError, subprocess.SubprocessError) as exc:
+            errors.append(type(exc).__name__)
+        try:
+            process.wait(timeout=2 if observer else 1)
+        except (OSError, subprocess.SubprocessError) as exc:
+            errors.append(type(exc).__name__)
+            try:
+                if observer:
+                    os.killpg(process.pid, signal.SIGKILL)
+                else:
+                    process.kill()
+            except OSError as signal_error:
+                errors.append(type(signal_error).__name__)
+            try:
+                process.wait(timeout=1)
+            except (OSError, subprocess.SubprocessError) as wait_error:
+                errors.append(type(wait_error).__name__)
+    finally:
+        if not observer and process.stdout is not None:
+            try:
+                process.stdout.close()
+            except OSError as close_error:
+                errors.append(type(close_error).__name__)
+    return errors
 
 
 def health_command(command: list[str], *, timeout: float = 5, max_bytes: int = HEALTH_COMMAND_LIMIT) -> dict[str, Any]:
@@ -105,22 +145,34 @@ def health_command(command: list[str], *, timeout: float = 5, max_bytes: int = H
         result["error"] = str(exc)
     finally:
         if process is not None:
-            if process.poll() is None:
-                process.kill()
-            process.wait(timeout=1)
+            errors = _release_diagnostic(process)
+            if errors:
+                result["cleanup_errors"] = errors
+                result.setdefault("error", "COMMAND_CLEANUP")
             result["exit_code"] = process.returncode
-            if process.stdout is not None:
-                process.stdout.close()
-    result["output"] = data.decode(errors="replace")
+    try:
+        result["output"] = data.decode("utf-8")
+    except UnicodeError:
+        result["error"] = "INVALID_UTF8"
+    if result["exit_code"] != 0:
+        result.setdefault("error", "COMMAND_FAILED")
     return result
 
 
 def observe_health_event(event: dict[str, Any], journal: HealthJournal) -> None:
-    actor = event.get("Actor", {})
+    if not isinstance(event, dict):
+        journal.write({"kind": "observer_error", "error": "INVALID_EVENT"})
+        return
+    if event.get("Type") != "container" or event.get("Action") != "health_status: unhealthy":
+        return
+    actor = event.get("Actor")
+    if (not isinstance(actor, dict) or not isinstance(actor.get("Attributes"), dict)
+            or ("timeNano" in event and not _counter(event["timeNano"]))):
+        journal.write({"kind": "observer_error", "error": "INVALID_CONTAINER_EVENT"})
+        return
     attributes = actor.get("Attributes", {})
     name, identity = attributes.get("name", ""), actor.get("ID", "")
-    if (event.get("Type") != "container" or event.get("Action") != "health_status: unhealthy"
-            or not isinstance(name, str) or not re.fullmatch(r"ocor-poc-[A-Za-z0-9_.-]+", name)
+    if (not isinstance(name, str) or not re.fullmatch(r"ocor-poc-[A-Za-z0-9_.-]+", name)
             or not isinstance(identity, str) or not re.fullmatch(r"[0-9a-f]{64}", identity)):
         return
     # Persist the event first; inspect by immutable UUID before any slower logs
@@ -140,10 +192,10 @@ def observe_health_event(event: dict[str, Any], journal: HealthJournal) -> None:
             commands.append(["docker", "logs", "--timestamps", "--tail", "200", f"ocor-bootstrap-{upstream}-1"])
     stack = health_command(["docker", "ps", "-aq", "--filter", "label=com.docker.compose.project=ocor-bootstrap"])
     ids = stack["output"].split()
-    if stack["exit_code"] == 0 and ids and all(re.fullmatch(r"[0-9a-f]{12,64}", value) for value in ids):
+    if (_complete_diagnostic(stack) and ids and len(ids) == len(set(ids)) and all(re.fullmatch(r"[0-9a-f]{12,64}", value) for value in ids)):
         commands.append(["docker", "stats", "--no-stream", "--format", "{{json .}}", identity, *ids[:MANDATORY_CONTAINERS]])
     else:
-        journal.write({"kind": "stack_inventory", **stack})
+        journal.write({"kind": "stack_inventory", **stack, "inventory_error": "INVALID_STACK_INVENTORY"})
         commands.append(["docker", "stats", "--no-stream", "--format", "{{json .}}", identity])
     # Capture the state immediately, before inventory/stats can delay it.
     relay_logs = {}
@@ -157,6 +209,12 @@ def observe_health_event(event: dict[str, Any], journal: HealthJournal) -> None:
                    "affects_test_outcome": False})
 
 
+def _complete_diagnostic(record: dict[str, Any]) -> bool:
+    return (isinstance(record, dict) and type(record.get("exit_code")) is int
+            and record["exit_code"] == 0 and record.get("truncated") is False
+            and "error" not in record and isinstance(record.get("output"), str))
+
+
 def classify_readiness_gate(name: str, state: dict[str, Any], logs: dict[str, Any]) -> str:
     """PO readiness interpretation: classify only the approved ops /readyz gate.
 
@@ -165,32 +223,33 @@ def classify_readiness_gate(name: str, state: dict[str, Any], logs: dict[str, An
     Missing, truncated, malformed or contradictory diagnostics stay UNCLASSIFIED.
     This function is never consumed by a qualifying gate.
     """
-    if (not re.fullmatch(r"ocor-poc-.+-ocor-ops-[A-Za-z0-9_.-]+", name)
-            or state.get("exit_code") != 0 or logs.get("exit_code") != 0
-            or state.get("truncated") or logs.get("truncated")):
+    if (not isinstance(name, str) or not re.fullmatch(r"ocor-poc-.+-ocor-ops-[A-Za-z0-9_.-]+", name)
+            or not _complete_diagnostic(state) or not _complete_diagnostic(logs)):
         return "UNCLASSIFIED"
     try:
-        health, _ = json.JSONDecoder().raw_decode(state["output"])
+        # Docker template prints the JSON state and a separate restart count.
+        raw, count = state["output"].rstrip("\n").rsplit(" ", 1)
+        if not re.fullmatch("[0-9]+", count):
+            return "UNCLASSIFIED"
+        health = weights.document(raw.encode("utf-8"))
         entries = health["Health"]["Log"]
-        # Only the most recent failed health observation may identify this event.
+        if not isinstance(entries, list) or not entries:
+            return "UNCLASSIFIED"
         latest = entries[-1]
-        if latest["ExitCode"] == 0 or "HTTP Error 503:" not in latest["Output"]:
+        if (type(latest["ExitCode"]) is not int or latest["ExitCode"] == 0
+                or not isinstance(latest["Output"], str) or "HTTP Error 503:" not in latest["Output"]):
             return "UNCLASSIFIED"
         for line in reversed(logs["output"].splitlines()):
-            # Docker --timestamps prefixes an RFC3339 timestamp; keep plain JSON
-            # usable for local deterministic diagnostic tests as well.
-            payload = line[line.find("{"):]
-            try:
-                entry = json.loads(payload)
-            except ValueError:
+            if "{" not in line:
                 continue
+            entry = weights.document(line[line.index("{"):].encode("utf-8"))
             trace = entry.get("span", {})
             if trace.get("operation") == "readiness_scan":
                 if (trace.get("status") == "DENY" and trace.get("reason_code") == "RESTORE_UNTESTED"
                         and trace.get("ready_reasons") == ["RESTORE_UNTESTED"]):
                     return "EXPECTED_READINESS_GATE"
                 return "UNCLASSIFIED"
-    except (ValueError, KeyError, IndexError, TypeError, AttributeError):
+    except (ValueError, KeyError, IndexError, TypeError, AttributeError, RecursionError):
         pass
     return "UNCLASSIFIED"
 
@@ -200,10 +259,17 @@ def runner_health_sample() -> dict[str, Any]:
     for line in Path("/proc/meminfo").read_text().splitlines():
         key, value = line.split(":", 1)
         if key in {"MemTotal", "MemAvailable", "MemFree", "SwapTotal", "SwapFree"}:
+            if key in memory:
+                raise ValueError("duplicate memory sample")
             memory[key] = int(value.split()[0])
+    load, cpus = list(os.getloadavg()), os.cpu_count()
+    ticks = [int(value) for value in Path("/proc/stat").read_text().splitlines()[0].split()[1:]]
+    if (len(memory) != 5 or any(n < 0 for n in memory.values()) or len(ticks) < 4 or any(t < 0 for t in ticks)
+            or not _counter(cpus) or not cpus or len(load) != 3
+            or any(type(n) not in (int, float) or not math.isfinite(n) or n < 0 for n in load)):
+        raise ValueError("invalid runner health sample")
     return {"kind": "runner_sample", "sample_interval_seconds": HEALTH_SAMPLE_SECONDS,
-            "load_average": list(os.getloadavg()), "cpu_count": os.cpu_count(),
-            "cpu_ticks": [int(value) for value in Path("/proc/stat").read_text().splitlines()[0].split()[1:]],
+            "load_average": load, "cpu_count": cpus, "cpu_ticks": ticks,
             "memory_kib": memory}
 
 
@@ -226,7 +292,7 @@ def run_health_observer(output: Path, timeout: int, since: int) -> int:
         while not finished.is_set() and time.monotonic() < deadline:
             try:
                 journal.write(runner_health_sample())
-            except (OSError, ValueError) as exc:
+            except (OSError, ValueError, IndexError, TypeError, OverflowError) as exc:
                 journal.write({"kind": "observer_error", "error": str(exc)})
             finished.wait(HEALTH_SAMPLE_SECONDS)
 
@@ -250,11 +316,11 @@ def run_health_observer(output: Path, timeout: int, since: int) -> int:
                 while b"\n" in pending:
                     line, _, pending = pending.partition(b"\n")
                     try:
-                        event = json.loads(line)
-                        if not isinstance(event, dict):
-                            raise ValueError("Docker event must be an object")
+                        if len(line) > HEALTH_COMMAND_LIMIT:
+                            raise ValueError("Docker event line exceeds observer byte limit")
+                        event = weights.document(bytes(line))
                         observe_health_event(event, journal)
-                    except (ValueError, TypeError, AttributeError) as exc:
+                    except (ValueError, TypeError, AttributeError, RecursionError) as exc:
                         journal.write({"kind": "observer_error", "error": str(exc)})
                 if len(pending) > HEALTH_COMMAND_LIMIT:
                     raise ValueError("Docker event line exceeds observer byte limit")
@@ -266,11 +332,9 @@ def run_health_observer(output: Path, timeout: int, since: int) -> int:
         finished.set()
         sampler.join(timeout=1)
         if events is not None:
-            if events.poll() is None:
-                events.kill()
-            events.wait(timeout=1)
-            if events.stdout is not None:
-                events.stdout.close()
+            errors = _release_diagnostic(events)
+            if errors:
+                journal.write({"kind": "observer_error", "error": "EVENT_CLEANUP", "failures": errors})
         (output / "health-observer-status.json").write_text(json.dumps({
             "status": "DIAGNOSTIC_ONLY", "bytes_written": journal.bytes_written,
             "truncated": journal.truncated, "max_bytes": HEALTH_DATA_LIMIT,
@@ -298,19 +362,12 @@ def start_health_observer(output: Path, limit: int) -> subprocess.Popen[Any] | N
 def finish_health_observer(process: subprocess.Popen[Any] | None, output: Path) -> None:
     """Never raise into the qualifying gate, including on observer crashes."""
     try:
-        if process is not None:
-            if process.poll() is None:
-                process.terminate()
-            try:
-                process.wait(timeout=2)
-            except subprocess.TimeoutExpired:
-                os.killpg(process.pid, signal.SIGKILL)
-                process.wait(timeout=1)
+        errors = _release_diagnostic(process, observer=True) if process is not None else []
         artifacts = {path.name: hashlib.sha256(path.read_bytes()).hexdigest()
                      for path in output.glob("health-observer*") if path.is_file() and path.name != "health-observer-manifest.json"}
         (output / "health-observer-manifest.json").write_text(json.dumps({
             "status": "DIAGNOSTIC_ONLY", "observer_exit_code": process.returncode if process is not None else None,
-            "artifacts": artifacts, "interpretation": "REM-0017-CI-0049-RELAY-HEALTH (2026-10-14), option 1",
+            "cleanup_errors": errors, "artifacts": artifacts, "interpretation": "REM-0017-CI-0049-RELAY-HEALTH (2026-10-14), option 1",
         }, indent=2, sort_keys=True) + "\n")
     except (OSError, subprocess.SubprocessError) as exc:
         # Even inability to write diagnostic output cannot change pytest's result.
@@ -871,14 +928,34 @@ def aggregate(parts_dir: Path, suite_repository: Path, count: int, output: Path,
         raise CampaignError(str(exc)) from exc
 
 
+def _counter(value: Any) -> bool:
+    return type(value) is int and value >= 0
+
+
+def _running(entry: Any, *, kind: bool = False) -> None:
+    if not isinstance(entry, dict) or not isinstance(entry.get("State"), dict):
+        raise CampaignError("invalid Docker state")
+    state = entry["State"]
+    identity = entry.get("Id")
+    if (not isinstance(identity, str) or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*", identity)
+            or not _counter(entry.get("RestartCount", 0 if kind else None))
+            or state.get("Running") is not True or state.get("OOMKilled", False if kind else None) is not False
+            or ("StartedAt" in state and (not isinstance(state["StartedAt"], str) or not state["StartedAt"].strip()))):
+        raise CampaignError("invalid, stopped or OOM killed Docker service")
+
+
 def check_stack(initial: dict[str, Any], current: dict[str, Any]) -> None:
-    if not initial or initial.keys() != current.keys():
+    if (not isinstance(initial, dict) or not isinstance(current, dict)
+            or not initial or initial.keys() != current.keys()):
         raise CampaignError("mandatory stack disappeared")
     for name, before in initial.items():
+        if not isinstance(name, str) or not name.strip():
+            raise CampaignError("invalid stack identity")
         after = current[name]
+        _running(before)
+        _running(after)
         if (after["Id"] != before["Id"] or after["RestartCount"] != before["RestartCount"]
-                or after["State"].get("StartedAt") != before["State"].get("StartedAt")
-                or not after["State"]["Running"] or after["State"].get("OOMKilled")):
+                or after["State"].get("StartedAt") != before["State"].get("StartedAt")):
             raise CampaignError(f"service restarted, stopped or OOM killed: {name}")
 
 
@@ -895,40 +972,114 @@ def verify_revision(repository: Path, expected_head: str) -> None:
         raise CampaignError("candidate has tracked changes")
 
 
-def inspect_stack() -> dict[str, Any]:
-    ids = subprocess.run(["docker", "ps", "-aq", "--filter", "label=com.docker.compose.project=ocor-bootstrap"], capture_output=True, text=True, timeout=10, check=True).stdout.split()
+def _probe_output(command: list[str], *, kind: bool) -> str:
+    run = kind_observer.run_probe if kind else subprocess.run
+    try:
+        # Keep CalledProcessError and TimeoutExpired intact for the v2 observer.
+        result = run(command, capture_output=True, text=True, encoding="utf-8", errors="strict",
+                     timeout=10, check=True)
+        if type(result.returncode) is not int or result.returncode != 0 or not isinstance(result.stdout, str):
+            raise CampaignError("expected text from stack probe")
+        result.stdout.encode("utf-8")
+        return result.stdout
+    except UnicodeError as exc:
+        raise CampaignError("invalid UTF-8 from stack probe") from exc
+
+
+def _inventory(*, kind: bool) -> list[dict[str, Any]]:
+    project = "ocor-poc" if kind else "ocor-bootstrap"
+    label = "io.x-k8s.kind.cluster" if kind else "com.docker.compose.project"
+    listing = _probe_output(["docker", "ps", "-q" if kind else "-aq", "--filter",
+                             f"label={label}={project}"], kind=kind)
+    if listing and not re.fullmatch(r"(?:[a-zA-Z0-9_.-]+\n)*[a-zA-Z0-9_.-]+\n?", listing):
+        raise CampaignError("malformed Docker listing")
+    ids = listing.splitlines()
     if not ids:
-        return {}
-    raw = subprocess.run(["docker", "inspect", *ids], capture_output=True, text=True, timeout=10, check=True).stdout
-    return {entry["Name"]: entry for entry in json.loads(raw)}
+        return []
+    if len(set(ids)) != len(ids) or any(not i[0].isalnum() for i in ids):
+        raise CampaignError("invalid Docker inventory")
+    raw = _probe_output(["docker", "inspect", *ids], kind=kind)
+    try:
+        entries = json.loads(raw, object_pairs_hook=weights.unique, parse_float=weights._finite_float)
+        json.dumps(entries, allow_nan=False, ensure_ascii=False).encode("utf-8")
+    except (ValueError, RecursionError) as exc:
+        raise CampaignError("invalid Docker inspect JSON") from exc
+    if not isinstance(entries, list) or len(entries) != len(ids):
+        raise CampaignError("incomplete Docker inspection")
+    names: set[str] = set()
+    seen: set[str] = set()
+    for requested, entry in zip(ids, entries, strict=True):
+        # Only a running-only kind summary may omit the counters. A full
+        # network snapshot must carry both before bootstrap grace is possible.
+        _running(entry, kind=kind and isinstance(entry, dict) and "NetworkSettings" not in entry)
+        identity, name = entry["Id"], entry.get("Name")
+        config = entry.get("Config")
+        labels = config.get("Labels") if isinstance(config, dict) else None
+        if (not isinstance(name, str) or not re.fullmatch(rf"/{project}-[A-Za-z0-9_.-]+", name)
+                or not isinstance(labels, dict) or labels.get(label) != project
+                or name in names or identity in seen
+                or not (identity == requested or (re.fullmatch("[0-9a-f]{12}", requested)
+                        and re.fullmatch("[0-9a-f]{64}", identity) and identity.startswith(requested)))):
+            raise CampaignError("Docker identity mismatch or outside owned scope")
+        if not kind and (not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]+)?Z",
+                                           entry["State"].get("StartedAt", ""))
+                         or not re.fullmatch("[0-9a-f]{64}", identity)):
+            raise CampaignError("missing Docker start or invalid container ID")
+        names.add(name)
+        seen.add(identity)
+    return entries
+
+
+def inspect_stack() -> dict[str, Any]:
+    return {entry["Name"]: entry for entry in _inventory(kind=False)}
+
+
+def _properties(text: str) -> dict[str, Any]:
+    fields: dict[str, str] = {}
+    for line in text.removesuffix("\n").split("\n"):
+        key, sep, value = line.partition("=")
+        if not sep or key in fields:
+            raise CampaignError("malformed or duplicate systemctl property")
+        fields[key] = value
+    if (fields.keys() != {"NRestarts", "MainPID", "ActiveState"}
+            or any(not re.fullmatch("[0-9]{1,10}", fields[k]) for k in ("NRestarts", "MainPID"))):
+        raise CampaignError("missing or invalid systemctl property")
+    pid, restarts = int(fields["MainPID"]), int(fields["NRestarts"])
+    if pid > 2**31 - 1 or restarts > 2**32 - 1:
+        raise CampaignError("out-of-range systemctl counter")
+    return {"restarts": restarts, "active": fields["ActiveState"], "pid": pid}
+
+
+def _validate_runtime(identity: str, values: Any) -> None:
+    if (not isinstance(identity, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*:(containerd|kubelet)", identity)
+            or not isinstance(values, dict) or not _counter(values.get("pid"))
+            or not _counter(values.get("restarts")) or type(values.get("admitted", True)) is not bool
+            or values.get("active") not in ("active", "activating", "inactive", "failed", "deactivating",
+                                            "maintenance", "reloading", "refreshing")):
+        raise CampaignError("invalid Kubernetes service observation")
 
 
 def inspect_kubernetes_runtimes_raw() -> dict[str, dict[str, Any]]:
-    """Observe systemd inside only the disposable OCOR kind nodes.
-
-    A containerd restart does not change Docker's container RestartCount.
-    Nodes may appear and disappear as the Kubernetes fixture starts and tears down.
-    """
-    ids = kind_observer.run_probe(["docker", "ps", "-q", "--filter", "label=io.x-k8s.kind.cluster=ocor-poc"],
-                         capture_output=True, text=True, timeout=10, check=True).stdout.split()
-    if not ids:
-        return {}
-    raw = kind_observer.run_probe(["docker", "inspect", *ids], capture_output=True, text=True, timeout=10, check=True).stdout
+    """Observe systemd inside only the disposable OCOR kind nodes."""
     current = {}
-    for node in json.loads(raw):
-        if (not node["Name"].startswith("/ocor-poc-")
-                or node["Config"]["Labels"].get("io.x-k8s.kind.cluster") != "ocor-poc"):
-            raise CampaignError("Kubernetes node outside owned scope")
+    for node in _inventory(kind=True):
+        settings = node.get("NetworkSettings")
+        # No bootstrap grace without explicit evidence of network membership.
+        admitted = True
+        if "NetworkSettings" in node:
+            if not isinstance(settings, dict) or not isinstance(settings.get("Networks"), dict):
+                raise CampaignError("invalid kind network inventory")
+            networks = settings["Networks"]
+            if any(not name or not isinstance(net, dict) for name, net in networks.items()):
+                raise CampaignError("invalid kind network")
+            admitted = "ocor-bootstrap_ocor-bootstrap" in networks
         for service in ("containerd", "kubelet"):
-            result = kind_observer.run_probe(["docker", "exec", node["Id"], "systemctl", "show", service,
-                                     "--property=ActiveState,MainPID,NRestarts"],
-                                    capture_output=True, text=True, timeout=10, check=True)
-            values = dict(line.split("=", 1) for line in result.stdout.splitlines() if "=" in line)
-            current[node["Id"] + ":" + service] = {
-                "restarts": int(values["NRestarts"]), "active": values["ActiveState"], "pid": int(values["MainPID"]),
-                # The immutable fixture connects this network only after
-                # kind create --wait succeeds, before any workload dispatch.
-                "admitted": "ocor-bootstrap_ocor-bootstrap" in node.get("NetworkSettings", {}).get("Networks", {})}
+            identity = node["Id"] + ":" + service
+            values = _properties(_probe_output(["docker", "exec", node["Id"], "systemctl", "show", service,
+                                                "--property=ActiveState,MainPID,NRestarts"], kind=True))
+            values["admitted"] = admitted
+            _validate_runtime(identity, values)
+            current[identity] = values
     return current
 
 
@@ -949,6 +1100,12 @@ def qualification_kind_binary(repository: Path) -> Path:
 
 
 def check_kubernetes_runtimes(history: dict[str, dict[str, Any]], current: dict[str, dict[str, Any]]) -> None:
+    for snapshot in (current, history):
+        if not isinstance(snapshot, dict):
+            raise CampaignError("invalid Kubernetes service inventory")
+        for identity, values in snapshot.items():
+            _validate_runtime(identity, values)
+    updates = {}
     for identity, after in current.items():
         before = history.get(identity)
         initializing_kubelet = identity.endswith(":kubelet") and not after.get("admitted", True) and before is None
@@ -957,7 +1114,7 @@ def check_kubernetes_runtimes(history: dict[str, dict[str, Any]], current: dict[
                 or (before is not None and (after["active"] != "active" or after["pid"] != before["pid"]))):
             raise CampaignError(f"Kubernetes service restarted or failed: {identity}")
         if not initializing_kubelet and after["active"] == "active" and after["pid"] > 0:
-            history[identity] = after
+            updates[identity] = after
 
     # Absence in docker ps is not proof of an intended teardown. Every UUID
     # previously observed must have the same v2 remover/destroy proof.
@@ -966,6 +1123,7 @@ def check_kubernetes_runtimes(history: dict[str, dict[str, Any]], current: dict[
         kind_observer.confirm_missing_node(node)
     for identity in missing:
         del history[identity]
+    history.update(updates)
 
 
 def collect_kubernetes_diagnostics(output: Path) -> None:
@@ -984,16 +1142,42 @@ def collect_kubernetes_diagnostics(output: Path) -> None:
 
 
 def stop(process: subprocess.Popen[Any], *, resume: bool = False) -> None:
-    if process.poll() is not None:
-        return
-    os.killpg(process.pid, signal.SIGINT)
-    if resume:
-        os.killpg(process.pid, signal.SIGCONT)
+    failure: OSError | subprocess.SubprocessError | None = None
     try:
-        process.wait(timeout=60)
-    except subprocess.TimeoutExpired:
+        if process.poll() is not None:
+            return
+        os.killpg(process.pid, signal.SIGINT)
+        if resume:
+            os.killpg(process.pid, signal.SIGCONT)
+    except ProcessLookupError:
+        # Exit between poll and signal still requires reaping.
+        pass
+    except OSError as exc:
+        failure = exc
+    if failure is None:
+        try:
+            process.wait(timeout=60)
+            return
+        except subprocess.TimeoutExpired:
+            pass
+        except (OSError, subprocess.SubprocessError) as exc:
+            failure = exc
+    try:
         os.killpg(process.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+    except OSError as exc:
+        failure = exc
+        try:
+            process.kill()
+        except OSError:
+            pass
+    try:
         process.wait(timeout=10)
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise CampaignError("could not reap pytest process") from exc
+    if failure is not None:
+        raise CampaignError("pytest shutdown failed") from failure
 
 
 def main() -> int:
@@ -1058,6 +1242,7 @@ def main() -> int:
     observer_thread = None
     health_observer = None
     decision_required = False
+    shutdown_attempted = False
     try:
         if args.expected_head:
             verify_revision(suite_repository, args.expected_head)
@@ -1123,28 +1308,44 @@ def main() -> int:
         # Suspend the owned pytest process group immediately. Preserve the node
         # for diagnostics, then deliver SIGINT before resuming fixture teardown.
         frozen = False
-        if process is not None and process.poll() is None:
-            try:
+        cleanup_errors = []
+        try:
+            if process is not None and process.poll() is None:
                 os.killpg(process.pid, signal.SIGSTOP)
                 frozen = True
-            except ProcessLookupError:
-                pass
+        except ProcessLookupError:
+            pass
+        except OSError as signal_error:
+            cleanup_errors.append(type(signal_error).__name__)
         try:
             collect_kubernetes_diagnostics(output / "kubernetes-diagnostics.log")
             if (repository / ".ocor/bootstrap.env").exists():
                 redact_campaign_log(repository, output / "kubernetes-diagnostics.log")
+        except (OSError, ValueError, subprocess.SubprocessError, RuntimeError) as diagnostic_error:
+            cleanup_errors.append(type(diagnostic_error).__name__)
         finally:
             if process is not None:
-                stop(process, resume=frozen)
-        collect_stack_diagnostics(repository, output / "docker-stats.log")
+                shutdown_attempted = True
+                try:
+                    stop(process, resume=frozen)
+                except (CampaignError, OSError, subprocess.SubprocessError) as stop_error:
+                    cleanup_errors.append(str(stop_error))
+        try:
+            collect_stack_diagnostics(repository, output / "docker-stats.log")
+        except (OSError, ValueError, subprocess.SubprocessError, RuntimeError) as stack_error:
+            cleanup_errors.append(type(stack_error).__name__)
         result = {"status": "FAIL", "error": str(exc), "po_decision_required": decision_required}
+        if cleanup_errors:
+            result["cleanup_errors"] = cleanup_errors
         (output / "campaign_result.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
         print(json.dumps(result))
         return 1
     finally:
-        if process is not None:
-            stop(process)
-        finish_health_observer(health_observer, output)
+        try:
+            if process is not None and not shutdown_attempted:
+                stop(process)
+        finally:
+            finish_health_observer(health_observer, output)
         if observer_thread is not None:
             kind_observer.stop_sampler(observer_thread)
             (output / "kind-teardown-observations.json").write_text(json.dumps({
