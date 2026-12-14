@@ -640,3 +640,31 @@ corrected tree. Drift on the 75 accepted heads was zero.
 This closes the decoding check only. The module-wide review inventory,
 independent review, full campaign, verification and candidate CI remain
 pending. The eight regressions carry no requirement credit.
+
+## Supervisor inputs contract before RED, iteration 11 of estimate 4, cycle 0
+
+Codex (OpenAI, designation gpt-6.3-astra under ASTRA-63) applies option 1 of
+OCOR-DEV-REM-0073-SUPERVISOR-INPUTS, 14 December 2026. The request at
+`51a8bc875c3a109be53f9de380ab110ded04bbc1` has SHA-256
+`492bff59107a44ebc745ca7478a4e4a444eba01c6d4be0115e5cded4c3690e18`.
+Alignment `d2fdad753892512b994b5badd21f29b15d993101` brings only state from
+`ba3547a7916550497f2b8560ba8de5adfb6402b5`. The two inventories above still
+give 75 completed and 87 extended heads, 28 matches and 1537 candidate
+inputs. Only Q, K and S change. Repeat 0075 and REM-0038 with their full
+predecessor commands and fresh measured inputs. Before retaining the six
+other triples check commands, predecessors, pairs and inputs at execution
+and on the corrected tree. Repeat both inventories before integration.
+
+| Boundary | Positive oracle | Rejection oracle |
+| --- | --- | --- |
+| Local reader and CI shard | One immutable acquisition per XML per operation, exact suite case count, local optional attributes preserved | I/O, encoding and parse errors, false or absent tests, non-passing or hidden cases, invalid times, duplicates |
+| Transferred part | One pytest suite, explicit clean counters, nonempty identities and case times. Suite time optional as in existing fixtures | Missing required fields, negative or inconsistent counts, invalid content |
+| Both JSON inputs | One UTF-8 object with unique keys and finite values | Read, decode, recursion, malformed object, duplicate key, invalid duration or shard |
+| Aggregator | Independently derive case tuples from the fixture node IDs and compare all six permutations with the original assignment. Only identity succeeds | Keep global missing, duplicated and unexpected diagnoses first. Reject any per-part disagreement before merging or combining coverage |
+| CLI | UTF-8 with non-ASCII and at most one BOM, exact merged identities and totals from the checked trees | CampaignError, structured FAIL and nonzero exit. No accepted aggregate |
+| Byte proof | Invert only exact, unique and position-bound replacement spans to SHA-256 36c316f033c67fb607d69c94ccef74bdc7bdd4c4168777eeda44223e2dc5eb6f, then apply every historical check | Omission, duplication, move or single byte inside or outside |
+
+Tests in the two authorised reports modules use synthetic inputs for reader
+diagnostics only. No generator, lane launcher, selection, timing, workflow,
+stack diagnostics or claim changes. Roll back by reverting this delta and
+its matching candidate deposits together before integration.
