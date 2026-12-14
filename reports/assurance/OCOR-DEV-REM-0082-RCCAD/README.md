@@ -125,3 +125,21 @@ commands, with 79 downloads available at 03:25:31 UTC and no wait.
 All eleven services were READY, all fourteen identity cases passed and
 teardown reported no residual resources or host label changes. The new
 candidate supersedes only the sealed REM-0081 head of 0075.
+
+## Preventive review follow-up contract
+
+The version check recognises a display token, not SemVer precedence.
+After trimming outer whitespace it accepts an optional lowercase v,
+three nonempty ASCII decimal components separated by dots, and an
+optional suffix. The suffix starts with + or - and contains at least
+one additional ASCII letter, digit, dot, plus or minus. Compare the
+existing expression with a character scanner, varying every component,
+prefix, separator and suffix, including non-ASCII and control characters.
+
+At both renderings replace each required member with null, empty
+containers, boolean, number or an incompatible string, or omit it.
+Expect the exact stage and invalid-rendering without a configuration
+dump. Empty input and invalid UTF-8 bytes from a child process must
+stop the first affected stage. A copy without the field-type check
+must fail the new tests. No change to the accepted Compose language,
+the real profile checks or their limits.
