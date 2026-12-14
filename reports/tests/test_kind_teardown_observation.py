@@ -7,7 +7,7 @@ destroy event inside the declared bounded window. Crash, OOM, restart, PID chang
 live node without intent, expired window and missing event stay fatal.
 
 Invariance guard (NORMATIVE-CONFORMANCE-PLAN (2026-10-30) point 9,
-REM-0038-GUARD-BASELINE-CONSOLIDATION option 1, OCOR-DEV-REM-0045): every workflow and the
+REM-0038-GUARD-BASELINE-CONSOLIDATION option 1, OCOR-DEV-REM-0045): the eight historical workflows and the
 campaign supervisor must be byte-identical to the single baseline 82b71d0. The normalisation
 chain against 9b4d3be and 7cd5f7a is frozen history: it runs only on the content of 82b71d0.
 REM-0066-GUARD-ADMISSION (2026-11-15) option 1 normalises the three route workflows back to
@@ -1175,11 +1175,42 @@ def normalize_rem0068_workflow(path, text):
     return replaced
 
 
+ALIGNMENT_GUARD = '.github/workflows/ocor-alignment-guard.yml'
+ALIGNMENT_BLOB = 'bd16fe7c8c9286b96de0e6efdf4062c33a212f20'
+ALIGNMENT_SHA256 = 'fe926757a2f13fc3f5ce1a7c2a68b0c79629602ac3ba9ec1a23f70c5d6a851b5'
+
+
+def _alignment_guard_sha256(root, replacement):
+    """REM-0074 A1: the additional workflow has no historical normalisation."""
+    path = root / ALIGNMENT_GUARD
+    if any(p.is_symlink() for p in (root / '.github', path.parent, path)) or not path.is_file():
+        raise AssertionError('Expected regular alignment guard without links')
+    info = path.stat()
+    # Git records executability, not the checkout's group write bit.
+    if info.st_nlink != 1 or info.st_mode & 0o111:
+        raise AssertionError('Alignment guard linked or executable')
+    entry = subprocess.check_output(
+        ['git', '-C', str(root), 'ls-files', '--stage', '-z', '--', ALIGNMENT_GUARD],
+        timeout=10,
+    )
+    if entry != f'100644 {ALIGNMENT_BLOB} 0\t{ALIGNMENT_GUARD}\0'.encode():
+        raise AssertionError('Alignment guard index drift')
+    data = path.read_bytes()
+    if replacement is not None and replacement != data:
+        raise AssertionError('Alignment guard substitution drift')
+    header = f'blob {len(data)}\0'.encode()
+    blob = hashlib.sha1(header + data, usedforsecurity=False).hexdigest()
+    digest = hashlib.sha256(data).hexdigest()
+    if blob != ALIGNMENT_BLOB or digest != ALIGNMENT_SHA256:
+        raise AssertionError('Alignment guard content drift')
+    return digest
+
+
 def current_baseline_proof(overrides=None):
     """NORMATIVE-CONFORMANCE-PLAN (2026-10-30) point 9, REM-0038-GUARD-BASELINE-CONSOLIDATION option 1.
 
-    Every workflow and the campaign supervisor must be byte-identical to 82b71d0, and the set of
-    workflow files must equal that of 82b71d0 (a workflow added, removed or renamed fails). The
+    Historical workflows and the supervisor must be byte-identical to 82b71d0 after normalisation.
+    Only the exact alignment guard is added (REM-0074, A1, 2026-12-13). The
     observer keeps the window, cadence, sampler and kind binary of 82b71d0 and ten-second probe
     timeouts. The working-tree normalisations are the exact deltas already authorised:
     normalize_rem0066_workflow for the OCOR-DEV-REM-0066 route (REM-0066-GUARD-ADMISSION,
@@ -1204,11 +1235,14 @@ def current_baseline_proof(overrides=None):
         return file.read_bytes() if file.is_file() else None
 
     expected = baseline_workflows()
-    present = {str(p.relative_to(root)) for p in (root / WORKFLOW_DIR).rglob('*') if p.is_file()}
+    present = {str(p.relative_to(root)) for p in (root / WORKFLOW_DIR).rglob('*') if p.is_file() or p.is_symlink()}
     present |= {p for p in overrides if p.startswith(WORKFLOW_DIR + '/')}
     present -= {p for p, text in overrides.items() if text is None}
-    if sorted(present) != expected:
-        raise AssertionError('Workflow set drift from 82b71d0: ' + repr(sorted(set(expected) ^ present)))
+    required = set(expected) | {ALIGNMENT_GUARD}
+    if present != required:
+        raise AssertionError('Workflow set drift: ' + repr(sorted(required ^ present)))
+    substitute = overrides.get(ALIGNMENT_GUARD)
+    alignment_digest = _alignment_guard_sha256(root, None if substitute is None else substitute.encode())
     digests = {}
     for path in expected + [CAMPAIGN_PATH]:
         data = current(path)
@@ -1236,6 +1270,7 @@ def current_baseline_proof(overrides=None):
     if timeouts != {'10'}:
         raise AssertionError('Probe timeout drift: ' + repr(sorted(timeouts)))
     return {'baseline': GUARD_BASELINE, 'byte_identical_sha256': digests,
+            'alignment_guard_sha256': alignment_digest,
             'observer_constants': sorted(observer_constants(observer)), 'probe_timeouts': sorted(timeouts)}
 
 
