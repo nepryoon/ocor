@@ -557,3 +557,34 @@ on additional code and test edits requires a decision before correction.
 0075 measures the test module and REM-0038 measures the generator. Neither
 is an input of this G4 record. Self-check remains incomplete. No review,
 full campaign, verification, seal or requirement credit is claimed.
+
+## Decoding contract, iteration 9 of estimate 4, cycle 0
+
+OCOR-DEV-REM-0073-GENERATOR-DECODING (14 December 2026), option 1,
+authorises this addition to the input drift contract. The source at
+`1f3c33020d3735621f361eb4850d15b01407dde5` has SHA-256
+`cc77d2320bcdba162d3f154c8deaaeb08972f14875f6c8edc34a910e624aad3c`.
+Codex (OpenAI, PO designation gpt-6.3-astra) aligned to #998 at
+`9797b9e39b5ccd10872f38b515358a6df8454d36`. Only the three state
+files changed. The 75 accepted heads, 87 extended heads, 28 intersections
+and eight predecessors above reproduced. All 1,537 candidate bindings
+matched, including three Git tree IDs.
+
+| Boundary | Positive oracle | Required rejection |
+| --- | --- | --- |
+| Local and zipped JUnit | UTF-8 with optional single BOM, with or without a UTF-8 declaration, preserves café and original byte digests | Invalid UTF-8, UTF-16 including NULs, another or unknown declared encoding even on ASCII, malformed XML |
+| Actions and aggregate JSON | Original sources and four exact projection bytes | Invalid UTF-8, malformed syntax, excessive nesting |
+| ZIP | Original four archives reproduce the versioned weights | Unreadable structure, corrupt or unsupported member |
+
+Every rejected input raises ValueError from generate. An isolated CLI
+copy with --execute must exit nonzero with JSON FAIL, without changing
+existing weights or adding any deposit. The oracle uses fixture bytes,
+literal names and independent SHA-256 calculations. Restore by reverting
+the change in a new commit and keeping qualification blocked.
+
+Repeat all four measured commands of 0075 and REM-0038 against the
+corrected sources. Replace only their unsigned G2 triples and manifest
+pairs. For each of the other six require byte identity of the pair,
+trace and commands, the same main predecessor and matching input digests
+at execution and on the corrected tree. Recheck both inventories before
+integration. No additional paths or requirement credit.
