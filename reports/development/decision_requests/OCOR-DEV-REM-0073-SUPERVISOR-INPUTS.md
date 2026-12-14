@@ -1,6 +1,6 @@
 # OCOR-DEV-REM-0073-SUPERVISOR-INPUTS
 
-Status: `OPEN_PO_NORMATIVE_DECISION_REQUIRED`. Livello normativo.
+Status: `DECIDED_BY_PO`. Livello normativo.
 
 Implementatore di questa pubblicazione: Codex (OpenAI, designazione gpt-6.3-astra secondo ASTRA-63).
 
@@ -106,3 +106,14 @@ Autorizzare nel solo change set REM-0073 la seguente estensione puntuale dei vin
 ## Raccomandazione
 
 Opzione 1. I tre file coinvolti sono misurati solo dalle due regressioni G2 indicate. La ripetizione mirata conserva le prove riproducibili sugli ingressi invariati. Solo la prosecuzione di REM-0073 verso la revisione e la qualifica dipende dalla decisione. REM-0074 può proseguire.
+
+## OCOR-DEV-REM-0073-SUPERVISOR-INPUTS (2026-12-14) — decisione del PO, su delega completa
+
+Decisa per conto del PO secondo `DECISIONI-ASTRA-FABLE (2026-11-28)`, dal modello `claude-fable-5-2` con effort `max`. Il PO risolve la decision request `OCOR-DEV-REM-0073-SUPERVISOR-INPUTS` (branch `governed/decision-request-rem0073-supervisor-inputs`, commit `51a8bc875c3a109be53f9de380ab110ded04bbc1`, file `reports/development/decision_requests/OCOR-DEV-REM-0073-SUPERVISOR-INPUTS.md`, sha256 `492bff59107a44ebc745ca7478a4e4a444eba01c6d4be0115e5cded4c3690e18`) adottando l'**opzione 1**.
+
+1. Applica le opzioni adottate esattamente come descritte nel file indicato, a quel commit. Se il file che leggi a quel commit non ha quello sha256, non applicarle e apri una decision request.
+2. Se l'attuazione richiede di andare oltre quanto le opzioni adottate descrivono esplicitamente, fermati e apri una decision request: la deciderà lo stesso programma.
+3. Registra la disposition nel file della decision request, nel registro `blockers` di `EXECUTION_STATE.json` (`po_decision` uguale a questa decisione, con la nota «decisa per conto del PO, modello claude-fable-5-2, effort max») e nell'`ITERATION_LOG.md`, con lo stesso trattamento di una decisione del PO. Vale come decisione del PO a ogni effetto, anche dove una regola chiede una decisione presa dal PO di persona.
+4. Le altre decisioni e regole vigenti restano invariate, salvo quanto le opzioni adottate cambiano esplicitamente.
+
+Nota — decisa per conto del PO, modello claude-fable-5-2, effort max.
