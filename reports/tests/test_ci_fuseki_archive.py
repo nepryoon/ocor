@@ -176,8 +176,58 @@ def test_typed_verifier_exposes_the_ci_label_option():
 
 def test_compose_uses_the_ci_image_only_when_the_profile_is_selected(tmp_path):
     import json
+    import os
+    import re
     import subprocess
     import sys
+
+    # No inherited credentials, Docker config, Compose overrides or implicit .env.
+    spire = tmp_path / "spire"
+    spire.mkdir()
+    env = {
+        "PATH": os.environ["PATH"],
+        "HOME": str(tmp_path),
+        "COMPOSE_DISABLE_ENV_FILE": "1",
+        "OCOR_LOCAL_TERMINUSDB_PASSWORD": "x",
+        "OCOR_LOCAL_KEYCLOAK_PASSWORD": "x",
+        "OCOR_LOCAL_OPENBAO_TOKEN": "x",
+        "OCOR_LOCAL_POSTGRES_PASSWORD": "x",
+        "OCOR_LOCAL_SEAWEEDFS_PASSWORD": "x",
+        "OCOR_LOCAL_TEMPORAL_POSTGRES_PASSWORD": "x",
+        "OCOR_SPIRE_BOOTSTRAP_DIR": str(spire),
+        "OCOR_SPIRE_JOIN_TOKEN": "x",
+    }
+
+    def invoke(command, stage):
+        try:
+            result = subprocess.run(
+                command, cwd=ROOT, env=env, capture_output=True, text=True,
+                timeout=15, check=False,
+            )
+        except subprocess.TimeoutExpired:
+            pytest.fail(f"{stage} timeout after 15s", pytrace=False)
+        except OSError:
+            pytest.fail(f"{stage} unavailable", pytrace=False)
+        except UnicodeError:
+            pytest.fail(f"{stage} invalid encoding", pytrace=False)
+        status = f"{stage} exit={result.returncode}"
+        if result.returncode:
+            # Never include raw stderr or a rendered configuration in a failure.
+            cause = next((name for name in env if name.startswith("OCOR_")
+                          and name in result.stderr), None)
+            if not cause:
+                cause = next((reason for reason in (
+                    "unknown flag", "unknown command", "no such file or directory",
+                    "permission denied", "invalid interpolation", "invalid compose project",
+                    "validating", "yaml:", "required",
+                ) if reason in result.stderr.lower()), "unclassified")
+            pytest.fail(f"{status} cause={cause}", pytrace=False)
+        return result.stdout
+
+    version = invoke(["docker", "compose", "version", "--short"], "Compose version").strip()
+    if not re.fullmatch(r"v?[0-9]+[.][0-9]+[.][0-9]+(?:[-+][A-Za-z0-9.+-]+)?", version):
+        pytest.fail("Compose version exit=0 invalid version", pytrace=False)
+    version = version[:48]
 
     sys.path.insert(0, str(ROOT / "scripts"))
     import bootstrap_ci_environment as ci
@@ -190,13 +240,15 @@ def test_compose_uses_the_ci_image_only_when_the_profile_is_selected(tmp_path):
         (["-f", str(profile)], "ocor/jena-fuseki:ci-6.2.0"),
     ]
     for overlay, expected_image in scenarios:
-        result = subprocess.run(
-            [*compose, *overlay, "config", "--no-interpolate", "--format", "json"],
-            cwd=ROOT, capture_output=True, text=True, timeout=15, check=True,
-        )
-        fuseki = json.loads(result.stdout)["services"]["fuseki"]
-        assert fuseki["image"] == expected_image
-        assert Path(fuseki["build"]["context"]) == ROOT / "infra/fuseki"
+        stage = f"Compose {version} {'CI' if overlay else 'base'}"
+        rendered = invoke([*compose, *overlay, "config", "--format", "json"], stage)
+        print(f"{stage} exit=0")
+        try:
+            fuseki = json.loads(rendered)["services"]["fuseki"]
+            assert fuseki["image"] == expected_image, f"{stage} image"
+            assert Path(fuseki["build"]["context"]) == ROOT / "infra/fuseki", f"{stage} context"
+        except (ValueError, KeyError, TypeError):
+            pytest.fail(f"{stage} exit=0 invalid-rendering", pytrace=False)
 
 
 def test_typed_verifier_rejects_an_unsanctioned_ci_label():
@@ -376,3 +428,36 @@ def test_compose_failure_is_bounded_and_redacted(tmp_path, monkeypatch, capsys, 
     assert fault in message and "Compose " in message and "base" in message
     output = capsys.readouterr()
     assert "private-canary" not in message + output.out + output.err
+
+
+@pytest.mark.parametrize("stage", ["version", "CI"])
+@pytest.mark.parametrize("fault", ["nonzero", "invalid", "encoding"])
+def test_compose_stops_at_failing_stage(tmp_path, monkeypatch, capsys, stage, fault):
+    import subprocess
+
+    run = subprocess.run
+    attempted = []
+    private = "private-canary"
+
+    def interrupt(command, **kwargs):
+        current = ("version" if "version" in command else
+                   "CI" if command.count("-f") == 2 else "base")
+        attempted.append(current)
+        if current != stage:
+            return run(command, **kwargs)
+        if fault == "encoding":
+            raise UnicodeError(private)
+        return subprocess.CompletedProcess(
+            command, 7 if fault == "nonzero" else 0, private, f"unknown flag: {private}",
+        )
+
+    monkeypatch.setattr(subprocess, "run", interrupt)
+    with pytest.raises(pytest.fail.Exception) as caught:
+        test_compose_uses_the_ci_image_only_when_the_profile_is_selected(tmp_path)
+    assert attempted == (["version"] if stage == "version" else ["version", "base", "CI"])
+    message = str(caught.value)
+    assert stage in message and len(message) < 200
+    assert {"nonzero": "exit=7 cause=unknown flag", "invalid": "exit=0 invalid",
+            "encoding": "invalid encoding"}[fault] in message
+    output = capsys.readouterr()
+    assert private not in message + output.out + output.err
