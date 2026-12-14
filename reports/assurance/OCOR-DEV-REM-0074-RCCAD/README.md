@@ -188,3 +188,35 @@ La deriva sul WIP riguarda solo 0075. Il nuovo digest del modulo è
 La riqualifica richiederà anche il deposito `.trace` omonimo. Nessun
 conteggio passa alla campagna. Il gate completo, la revisione preventiva,
 la verifica esterna e la CI del candidato restano NOT_EXECUTED.
+
+## Iterazione 3, ciclo 0 — contratto B1 prima del RED
+
+Stessa autorità e stessi implementatori di A1. Si modificano solo il
+validatore di allineamento e il suo modulo di test, oltre al presente
+dossier. La base di integrazione è avanzata solo nei tre file di stato.
+Il pin di 0075 resta da riqualificare prima della revisione preventiva.
+
+| Lettura | Positivo | Negativo |
+| --- | --- | --- |
+| Directory e Git | Testo UTF-8, percorsi con spazi, assenza facoltativa | Byte invalidi, errore di accesso, oggetto mancante per voce censita, uscita Git non valida, timeout |
+| JSON e baseline | Oggetti con campi opzionali omessi, registrazioni esistenti | Chiavi duplicate anche annidate, non finiti anche per overflow, surrogati isolati, contenitori o valori incompatibili |
+| S01–S10 | Oracolo reale sotto indicato | Nessuna conversione di sequenze o identificativi di tipo errato, letture interrotte visibili |
+| D02 | Recinto identico e campi facoltativi validi | E1 falso o float, lista in claims, metodologia o dati malformati su entrambi i lati |
+| D03 | Append, candidato e allegato privo di record facoltativo | Record base illeggibile, status malformato, manifest modificato illeggibile da uno dei lati, elementi incompleti o di tipo errato |
+| Esito | Baseline omessa senza argomento | Baseline richiesta indisponibile, controllo obbligatorio indisponibile, errore dati o processo senza traceback né successo |
+
+Oracolo congelato a H = `2b74d8524848f418e07ba0d2dcb9cbcaf4b02e6d`,
+B = `cda6c877124cd41061d2e9b4a4a2dbf05592fcbb`. Eseguire
+`python -I scripts/validate_alignment_invariants.py` con
+`--repo . --base-ref B --head-ref H --baseline-ref H` e separatamente
+`--root . --baseline reports/development/ALIGNMENT_BASELINE.json`.
+Per ogni uscita confrontare il report e la lista ordinata delle quadruple
+`[id,status,mode,[key,...]]` in JSON compatto Python senza newline.
+Git, 17 controlli, SHA-256
+`6768d62d47b668f783f8b2885410ef91ff114580d0dd624632905e98b7f1a355`.
+Directory, dieci controlli, SHA-256
+`02621482810a79407fc153fca403fc686be9f35fa0f2fe0049dac74a0c4c4a6c`.
+Entrambe le uscite 0, 31 finding già registrati. D01–D03 PASS,
+quattro nuove chiavi consultive D07 nel confronto Git. Nessun controllo
+indisponibile. Un errore di lettura deve produrre ValidatorError tradotto
+in NOT_EXECUTED o un controllo NOT_EXECUTED, bloccante se obbligatorio.
