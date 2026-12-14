@@ -55,10 +55,21 @@ def unique(pairs: list[tuple[str, Any]]) -> Document:
     return dict(pairs)
 
 
+def _finite_float(token: str) -> float:
+    value = float(token)
+    mantissa = token.lower().partition("e")[0]
+    require(math.isfinite(value), "non-finite JSON number")
+    require(value != 0 or not re.search("[1-9]", mantissa), "JSON number underflow")
+    return value
+
+
 def document(raw: bytes) -> Document:
-    data = json.loads(raw.decode("utf-8"), object_pairs_hook=unique)
+    data = json.loads(
+        raw.decode("utf-8"), object_pairs_hook=unique, parse_float=_finite_float
+    )
     require(isinstance(data, dict), "expected a JSON object")
-    encode(data)  # Reject non-finite numbers, including overflow.
+    # UTF-8 round trip checks escaped surrogates in both keys and values.
+    json.dumps(data, ensure_ascii=False, allow_nan=False).encode("utf-8")
     return dict(data)
 
 
@@ -68,6 +79,40 @@ def nanoseconds(value: str) -> int:
     )
     whole, _, fraction = value.partition(".")
     return int(whole) * SECOND + int(fraction.ljust(9, "0"))
+
+
+def function_key(classname: str, name: str) -> str:
+    function = name.partition("[")[0]
+    require(
+        bool(classname.strip() and function.strip())
+        and "[" not in classname
+        and "::" not in classname
+        and "::" not in function
+        and not classname.endswith(":")
+        and not function.startswith(":"),
+        "ambiguous function identity",
+    )
+    return f"{classname}::{function}"
+
+
+def check_junit_tree(root: ET.Element, suites: int, cases: int) -> None:
+    """Check optional totals and account for all structural nodes, even in metadata."""
+    wrapped = root.tag == "testsuites"
+    if wrapped:
+        totals = dict(tests=cases, errors=0, failures=0, skipped=0)
+        require(
+            all(root.get(k, str(n)) == str(n) for k, n in totals.items()),
+            "incorrect wrapper totals",
+        )
+    expected = {"testsuites": int(wrapped), "testsuite": suites, "testcase": cases}
+    for node in root.iter():
+        tag = node.tag.rpartition("}")[2]
+        require(tag not in {"failure", "error", "skipped"}, "non-passing result")
+        if tag in expected:
+            expected[tag] -= 1
+            if "time" in node.attrib:
+                nanoseconds(node.attrib["time"])
+    require(not any(expected.values()), "nested suite or case")
 
 
 def observations(xml: bytes, parts: list[Document] | None = None) -> Samples:
@@ -135,25 +180,14 @@ def observations(xml: bytes, parts: list[Document] | None = None) -> Samples:
                 "non-passing case",
             )
             result[key] = nanoseconds(case.get("time", ""))
-    require(
-        len(list(root.iter("testcase"))) == len(result)
-        and not any(
-            node.tag in {"failure", "error", "skipped"} for node in root.iter()
-        ),
-        "unexpected JUnit content",
-    )
+    check_junit_tree(root, len(suites), len(result))
     return result
 
 
 def group_by_function(samples: Samples) -> dict[str, list[Identity]]:
     grouped: dict[str, list[Identity]] = defaultdict(list)
     for classname, name in samples:
-        function = name.partition("[")[0]
-        require(
-            bool(function.strip()) and "::" not in classname and "::" not in function,
-            "ambiguous function identity",
-        )
-        grouped[f"{classname}::{function}"].append((classname, name))
+        grouped[function_key(classname, name)].append((classname, name))
     return grouped
 
 

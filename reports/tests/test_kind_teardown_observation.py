@@ -1344,6 +1344,35 @@ REM0063_ARGV_FRAGMENTS = (
 )
 
 
+# INPUT-PARITY. Restore exactly the data-reader spans from 167c5935
+# before applying any historical normalization.
+PARITY_SPANS = (
+    (18654, 18941, '1c6707b22e2129b154b4e96f146e0d043ff3f5f4ae08695eaed9c3823d676746',
+     '        for key, stats in functions.items():\n            require(key.count("::") == 1 and all(field.strip() for field in key.split("::"))\n                    and "[" not in key, "invalid function key")\n            require(isinstance(stats, dict) and set(stats) == {"count", "mean", "maximum"}\n'),
+    (31737, 31869, '5413ceeffa4d6b657351df0094745bf4fd91c0d49612eba25070625b18d59293',
+     '    try:\n        data = weights.document(path.read_bytes())\n        # Escaped unpaired surrogates survive json.loads and ASCII serialisation.\n        json.dumps(data, ensure_ascii=False, allow_nan=False).encode("utf-8")\n        return data\n    except (OSError, ValueError, RecursionError, OverflowError) as exc:\n'),
+    (31994, 32225, '2b87df701bdfff0e5d9795fbda6b26a29983ccb918e5a8c75f534ca5acd57a80',
+     '\n    if path.resolve() != path or not path.is_file():\n        raise ValueError("invalid guard file")\n'),
+    (34009, 34302, 'b75265981e4223f341b79b5ee6cd08513c773ad862cbcf65ca70194bff32a609',
+     '    try:\n        checkout = Path(__file__).resolve().parents[1]\n        measured = guard and not part and path.absolute() == checkout / "reports/tests/guards_junit.xml"\n'),
+    (36221, 36664, 'b7ce484338a7706c6b5233a5cd8d14c7c78592c4b1d27f91c4cdbd51b473c800',
+     '                    raise CampaignError("nonqualifying JUnit case: " + "::".join(identity))\n                cases.append(identity)\n        counts = {"tests": len(cases), "failures": 0, "errors": 0, "skipped": 0}\n        if root.tag == "testsuites" and any(root.get(k, str(n)) != str(n) for k, n in counts.items()):\n            raise CampaignError("nonqualifying JUnit: incorrect wrapper totals")\n        if len(list(root.iter("testcase"))) != len(cases) or len(list(root.iter("testsuite"))) != len(suites):\n            raise CampaignError("nonqualifying JUnit: nested suite or case")\n        for node in root.iter():\n            if node.tag in {"failure", "error", "skipped"}:\n                raise CampaignError("nonqualifying JUnit: non-passing result")\n            if node.tag in {"testsuites", "testsuite", "testcase"} and "time" in node.attrib:\n                weights.nanoseconds(node.attrib["time"])\n        if len(set(cases)) != len(cases):\n'),
+)
+PARITY_PREIMAGE = '78207e7439e221a423fc45e84309c900e2d46631263fd0dc82c42fbb57fd644a'
+
+
+def normalize_campaign_data(text):
+    restored = text
+    for start, stop, digest, previous in reversed(PARITY_SPANS):
+        fragment = text[start:stop]
+        if text.count(fragment) != 1 or hashlib.sha256(fragment.encode()).hexdigest() != digest:
+            raise AssertionError(f'Unexpected campaign data span at {start}')
+        restored = restored[:start] + previous + restored[stop:]
+    if hashlib.sha256(restored.encode()).hexdigest() != PARITY_PREIMAGE:
+        raise AssertionError('Supervisor drift outside campaign data spans')
+    return restored
+
+
 # REM-0073-GUARD-SUBTESTS. New spans include one context line on
 # either side. Each preimage below comes from 6a30cd4d.
 GUARD_REPORT_SPANS = (
@@ -1364,6 +1393,7 @@ GUARD_REPORT_PREIMAGE = '314043f5e6479b94aba31369e396bde827c95032025411e5e51aae7
 
 
 def normalize_guard_report(text):
+    text = normalize_campaign_data(text)
     restored = text
     for start, stop, digest, previous in reversed(GUARD_REPORT_SPANS):
         fragment = text[start:stop]
@@ -2281,6 +2311,21 @@ class Rem0068GuardAdmission(unittest.TestCase):
         self.assertEqual(restored.count(REM0068_DRIFT_BLOCK), 0)
         self.assertEqual(restored.count(REM0068_HEAD_COMMAND), 0)
         self.assertEqual(current_guard_failures({self.TOOLING: restored}), {CURRENT_PROOF})
+
+class CampaignDataAdmission(unittest.TestCase):
+    def test_exact_input_parity_delta(self):
+        text = (Path(__file__).resolve().parents[2] / CAMPAIGN_PATH).read_bytes().decode()
+        restored = normalize_campaign_data(text)
+        self.assertEqual(hashlib.sha256(restored.encode()).hexdigest(), PARITY_PREIMAGE)
+        self.assertEqual(current_guard_failures({}), set())
+        for start, stop, *_ in PARITY_SPANS:
+            block = text[start:stop]
+            missing = text[:start] + text[stop:]
+            for changed in (missing, missing + block, text + block, text[:start] + '!' + text[start + 1:]):
+                with self.subTest(offset=start, size=len(changed)):
+                    self.assertEqual(current_guard_failures({CAMPAIGN_PATH: changed}), {CURRENT_PROOF})
+        self.assertEqual(current_guard_failures({CAMPAIGN_PATH: '!' + text[1:]}), {CURRENT_PROOF})
+
 
 class Rem0073MeasuredPartitionAdmission(unittest.TestCase):
     def test_only_exact_measured_partition_delta(self):

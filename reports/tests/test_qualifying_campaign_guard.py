@@ -2435,3 +2435,37 @@ def test_parity_generator_cli(tmp_path, capsys, monkeypatch, fault):
     assert weights.main() == 1
     assert json.loads(capsys.readouterr().out)['status'] == 'FAIL'
     assert not list(script.parent.iterdir()) and not (tmp_path / 'reports').exists()
+
+
+@pytest.mark.parametrize('bad', [br'a::test_\ud800', br'\udfff::test_b', b'a:::test_b',
+                                 b'a[::test_b', b'a::test_b[p]'])
+def test_parity_profile_key(tmp_path, monkeypatch, capsys, bad):
+    files, _, output = supervisor_parts(tmp_path, monkeypatch)
+    profile = _weight_fixture(tmp_path, monkeypatch)
+    raw = profile.read_bytes().replace(b'a::test_a', bad)
+    assert raw != profile.read_bytes() and files
+    profile.write_bytes(raw)
+    with pytest.raises(ValueError):
+        GUARD.WeightProfile(raw)
+    with pytest.raises(GUARD.CampaignError):
+        GUARD.load_weights()
+    assert 'weights profile' in supervisor_failure(output, capsys)
+
+
+def test_parity_guard_tree_with_matching_receipt(guard_producer):
+    import hashlib
+    import json
+
+    xml, proof, produce = guard_producer
+    produce('pass')
+    raw, receipt = xml.read_bytes(), json.loads(proof.read_bytes())
+    for fault in ('tests', 'errors', 'time', 'testsuites', 'testsuite', 'failure'):
+        data = parity_tree(raw, fault)
+        xml.write_bytes(data)
+        receipt.pop('checksum')
+        receipt['junit_sha256'] = hashlib.sha256(data).hexdigest()
+        payload = json.dumps(receipt, sort_keys=True, separators=(',', ':')).encode()
+        receipt['checksum'] = hashlib.sha256(payload).hexdigest()
+        proof.write_bytes(json.dumps(receipt, sort_keys=True, separators=(',', ':')).encode())
+        with pytest.raises(GUARD.CampaignError):
+            GUARD.check_junit(xml)

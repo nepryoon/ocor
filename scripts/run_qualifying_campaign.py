@@ -369,8 +369,8 @@ class WeightProfile:
         require(isinstance(functions, dict) and bool(functions), "missing measurements")
         self.means: dict[str, float] = {}
         for key, stats in functions.items():
-            require(key.count("::") == 1 and all(field.strip() for field in key.split("::"))
-                    and "[" not in key, "invalid function key")
+            classname, _, function = key.partition("::")
+            require(weights.function_key(classname, function) == key, "invalid function key")
             require(isinstance(stats, dict) and set(stats) == {"count", "mean", "maximum"}
                     and _positive_int(stats["count"]), "invalid measurement")
             mean = _seconds(stats["mean"])
@@ -653,10 +653,7 @@ def check_partition_budget(nodeids: list[str], count: int) -> dict[str, Any]:
 
 def _part_document(path: Path) -> dict[str, Any]:
     try:
-        data = weights.document(path.read_bytes())
-        # Escaped unpaired surrogates survive json.loads and ASCII serialisation.
-        json.dumps(data, ensure_ascii=False, allow_nan=False).encode("utf-8")
-        return data
+        return weights.document(path.read_bytes())
     except (OSError, ValueError, RecursionError, OverflowError) as exc:
         raise CampaignError(f"invalid {path.name}: {exc}") from exc
 
@@ -664,7 +661,11 @@ def _part_document(path: Path) -> dict[str, Any]:
 def _guard_bytes(path: Path) -> bytes:
     import stat
 
-    if path.resolve() != path or not path.is_file():
+    try:
+        resolved = path.resolve()
+    except RuntimeError as exc:
+        raise ValueError("unresolvable guard path") from exc
+    if resolved != path or not path.is_file():
         raise ValueError("invalid guard file")
     with path.open("rb") as stream:
         info = os.fstat(stream.fileno())
@@ -706,7 +707,10 @@ def _junit_snapshot(
 ) -> tuple[ET.Element, dict[str, int], list[tuple[str, str]]]:
     """Validate the same tree used for identities, totals and the merged output."""
     try:
-        checkout = Path(__file__).resolve().parents[1]
+        try:
+            checkout = Path(__file__).resolve().parents[1]
+        except RuntimeError as exc:
+            raise CampaignError("unresolvable checkout path") from exc
         measured = guard and not part and path.absolute() == checkout / "reports/tests/guards_junit.xml"
         raw = _guard_bytes(path.absolute()) if measured else path.read_bytes()
         text = raw.decode("utf-8-sig")
@@ -738,17 +742,11 @@ def _junit_snapshot(
                     raise CampaignError("nonqualifying JUnit: missing identity or time")
                 if any(child.tag not in allowed for child in case):
                     raise CampaignError("nonqualifying JUnit case: " + "::".join(identity))
+                if "classname" in case.attrib and "name" in case.attrib:
+                    weights.function_key(*identity)
                 cases.append(identity)
         counts = {"tests": len(cases), "failures": 0, "errors": 0, "skipped": 0}
-        if root.tag == "testsuites" and any(root.get(k, str(n)) != str(n) for k, n in counts.items()):
-            raise CampaignError("nonqualifying JUnit: incorrect wrapper totals")
-        if len(list(root.iter("testcase"))) != len(cases) or len(list(root.iter("testsuite"))) != len(suites):
-            raise CampaignError("nonqualifying JUnit: nested suite or case")
-        for node in root.iter():
-            if node.tag in {"failure", "error", "skipped"}:
-                raise CampaignError("nonqualifying JUnit: non-passing result")
-            if node.tag in {"testsuites", "testsuite", "testcase"} and "time" in node.attrib:
-                weights.nanoseconds(node.attrib["time"])
+        weights.check_junit_tree(root, len(suites), len(cases))
         if len(set(cases)) != len(cases):
             raise CampaignError("nonqualifying JUnit: duplicated tests")
         modules = {component for classname, _ in cases for component in classname.split(".")}
