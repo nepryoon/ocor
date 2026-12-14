@@ -668,3 +668,53 @@ Tests in the two authorised reports modules use synthetic inputs for reader
 diagnostics only. No generator, lane launcher, selection, timing, workflow,
 stack diagnostics or claim changes. Roll back by reverting this delta and
 its matching candidate deposits together before integration.
+
+### Supervisor results and per-part counterexamples
+
+Contract `f7091006` precedes RED `875f0b13`. The request reproducer at
+`b04ef371` returned the same fingerprint on the aligned supervisor.
+Exchanging two XML files attributed 43 cases to Helm. An incorrect
+counter produced a merged total of 173 for 75 actual cases. Both are now
+rejected before writing the merged file. In the six-way permutation
+test only the original mapping passed. Changing the backing files after
+acquisition did not change the snapshots used for the merge.
+
+```bash
+python -m pytest -q -p no:cacheprovider reports/tests/test_qualifying_campaign_guard.py -k 'test_supervisor_' --tb=short
+python -m pytest -q -p no:cacheprovider reports/tests/test_qualifying_campaign_guard.py reports/tests/test_local_lane_campaign.py reports/tests/test_kind_teardown_observation.py ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_partition_budget.py --tb=short
+```
+
+The first command gave 29 failures and 25 passes before repair, raw
+SHA-256 `3ae51a373f49d91182cdb869ee64b15cede3e88f65eaea5d33b8d3f7f7ebb9fc`.
+After repair all 54 passed. The second passed 760 tests and 594 subtests
+with no skips. Diagnostic outputs are in `artefacts/<sha256>.log`.
+`raw_output_redactions` normalises the home prefix to a tilde where
+present and removes trailing whitespace from diagnostic lines.
+
+| Observation | SHA-256 |
+| --- | --- |
+| before | `4676e58587db5b8d70087c67ca41456695ded2c1602cbec82bb1b9862dc85ca1` |
+| red | `bfc1b4c86bc16479ccddc7bc93e30213cd2501c94e94ce6c8280e9b07a7d4093` |
+| green | `6c4082031334483a3eec2b573b4463f3bc7b1107c6dbcb60e14637fde15e5b59` |
+| task-results | `1514cb3015f06d0d057adc41032bc29832a4699d5f975f5d4bf4945315f1156f` |
+| assembly | `b61a6626fbfb58773ef9afecdc75b6935cd7681e4e8a2406caa76230e64cc845` |
+| counter.log | `13290c89f7b6bd57d33fa1b632cbc073e6e1357889c42b6e7468e6bbabbb8245` |
+| check.log | `cdc8706a56c4ee654be9575661c67a78eb325e069cbebd4dfed2e066bbc79bc2` |
+
+Execution commit `694795b318aa3b853f27a05bf4b2b78053382d64`, deposit
+`95edebef`. The private daemon ran all four predecessor commands per
+record using the development bootstrap and the locked Fuseki image.
+Pull budget 100. All eleven services reached READY. The 14 identity
+cases and 22 REM-0038 cases matched the collections with no skips.
+No residual resources or changed host labels. Both traces reproduced
+exactly. Among 592 files, only K and Q for 0075 and S for REM-0038
+changed. The other six triples, predecessor digests, commands and 943
+inputs matched at execution and on the repaired tree. No drift on the
+75 completed tasks. In a detached checkout both selectors agreed, both
+pairs passed, missing and modified raw logs were refused, and appending
+a byte to K, Q and S produced three findings. Removing the 1516-byte
+insertion restored the original G2 manifest.
+
+These are diagnostic and regression results only. The final self-check,
+preventive review, full campaign, verification and candidate CI remain
+pending. No requirement credit.
