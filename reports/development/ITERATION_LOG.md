@@ -20825,3 +20825,51 @@ E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
 Leggere il verdetto di OCOR-DEV-REM-0074-7fc65f19c229-0 sul candidato 7fc65f19c22958de442000a986b89e0481e10793 in .ocor/worktrees/rem-0074-fable52-adoption, branch governed/ocor-dev-rem-0074-fable52-adoption, ciclo 0. Solo con GO_FOR_EVIDENCE_SEAL sullo stesso HEAD, sigillare e aprire la PR che sostituisce #599. Altrimenti trattare i finding secondo RCCAD. In attesa di un evento esterno su REM-0074, o alla fine della sua integrazione, riprendere OCOR-DEV-REM-0073 dal commit 1cc72bbe910b71230cc6e30bc27fa3553057a724 in .ocor/worktrees/rem-0073-measured-weights su governed/ocor-dev-rem-0073-measured-weights. Iterazione 17 di stima 4 senza limite numerico, ciclo 0. Rileggere OCOR-DEV-REM-0073-SUPERVISOR-BOUNDARIES opzione 1 al commit fa9473ed1fdb1a1333c2856c960f129d6515adc2. Riallineare, ripetere gli inventari e aggiornare il contratto prima del RED. Prima selezione e CLI, poi nodo kind in commit separato.
 
 E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-14T23:00:41Z — REM-0074, iterazione 9, ciclo 1, copertura A1 e B1
+
+- Base f6a970e0b5351be02e5d0441ae3152993430a48e dopo #1011, controlli obbligatori 13/13.
+  Branch governed/ocor-dev-rem-0074-fable52-adoption in .ocor/worktrees/rem-0074-fable52-adoption. Allineamento e92543f2 limitato ai tre file di stato.
+  Pacchetto di Claude Fable 5.2 (Anthropic), adozione e riparazione di
+  Codex (OpenAI, designazione gpt-6.3-astra del PO, CLI locale 0.170.0).
+- Verdetto OCOR-DEV-REM-0074-7fc65f19c229-0 NO_GO, SHA-256
+  ec8d012a59ee947101f3c6e603157c01382b8a7638dcb794f80267c969056fe2, riscontrato nel registro dei verdetti.
+  Claude Code (claude-opus-5-5, Anthropic) condivide il fornitore con
+  l'autore di #599. Entrambi i finding riguardano la copertura dei criteri.
+  Il nuovo ciclo richiede revisione e qualifica proprie.
+- Contratto 2d44acee, GREEN 85f19f29fb509f0959dbf0b59e8ca16613383250. VF-001, indice valido e byte del
+  commento alterato, con e senza sostituzione. VF-002, CSV, tipi di stato
+  e protezione, campi vuoti del registro. Dieci mutanti respinti.
+  Impronta dei RED 593133dcf37becaabb02d7325765b87c36e112f51706906242669d31c6d877bb.
+  Suite 124 PASS, 1038 sottocasi PASS, zero skip. Nessuna modifica
+  del validatore, dei workflow o dei criteri rispetto al ciclo 0.
+- Autocontrollo per percorso in reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/precheck.json,
+  88 righe, 41 test, 41 verifiche di coerenza, 12 combinazioni aggiuntive S04.
+
+| Percorso | UTF-8 | Tipi | Finiti | Risorse | Record normativi |
+| --- | --- | --- | --- | --- | --- |
+| A1 | PASS | PASS | PASS | PASS | N/A, sola verifica del workflow |
+| S02–S04 | PASS | PASS | PASS | PASS | N/A, sola lettura |
+| S10 | PASS | FIXED | PASS | PASS | N/A, sola lettura |
+
+- Checksum 8/8, harness 14 PASS, toolchain verificata. Bootstrap CI
+  con limite di 600 s e polling di 20 s. Primo avvio fermato sul file
+  locale di credenziali, poi 11 READY nel worktree nuovo e zero residui.
+  Regressione G2 di 0075, daemon privato, 14 PASS, 314 ingressi, 0 skip.
+  Docker Hub 2026-12-14T22:51:37.127384+00:00 93;w=3600, attesa 0 s. Etichette Fuseki invariate.
+  Deriva nulla su 1698 ingressi e 75 task.
+- Gate locale su 7c394f010a01a456de1c7fcea59d02da8c1270db e sul deposito 5e4b239efd37bf40b37e6d5f8bf02e3f1e1772e1,
+  limite 2700 s, polling 30 s. 62 PASS, 0 FAIL, 7 NOT_EXECUTED per
+  controlli di campagna, infrastruttura CI o percorso non selezionato.
+  Dossier reports/assurance/OCOR-DEV-REM-0074-RCCAD/OCOR-DEV-REM-0074.json, SHA-256 c56026ff2275fc068de8a55efd324295c1289b43d30de1dcd67cc89fa27afe9e.
+  Campagna completa, verifica indipendente e CI del ciclo 1 NOT_EXECUTED.
+- DR-STATUS-CLOSURE-SYNC, python ~/.ocor-codex/rem-0073/resume-440e9e5b/dr.py,
+  223 voci, 146 intestazioni, 29 storiche,
+  53 differenze pregresse su altri branch fuori perimetro, zero nuove
+  e nessun task integrato bloccato da una richiesta chiusa.
+  State sync governed/state-sync-rem0074-r1-20261214, .ocor/worktrees/state-sync-rem0074-r1-20261214.
+  Percorso rapido 2700 s, CI 5400 s dalla prima run, polling 30 s.
+
+Riprendere OCOR-DEV-REM-0074 dopo la revisione preventiva OCOR-DEV-REM-0074-5e4b239efd37-pre. Leggere l’esito sul commit 5e4b239efd37bf40b37e6d5f8bf02e3f1e1772e1 in .ocor/worktrees/rem-0074-fable52-adoption, branch governed/ocor-dev-rem-0074-fable52-adoption, ciclo 1. Disporre i finding, riallineare a origin/main, ricontrollare i pin e il gate. Prima della verifica indipendente servono una nuova campagna completa e il controllo distinto sul nuovo HEAD.
+
+E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
