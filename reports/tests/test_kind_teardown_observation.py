@@ -1344,6 +1344,59 @@ REM0063_ARGV_FRAGMENTS = (
 )
 
 
+# REM-0073-SUPERVISOR-INPUTS. New spans include one context line on
+# either side. Each preimage below comes from b04ef371.
+SUPERVISOR_SPANS = (
+    (31692, 35720, 'f31c9bbf527495de89f7b91de5e45c44338d0306c93446a8e40ac2b71475bf05',
+     '\ndef junit_cases(path: Path) -> list[tuple[str, str]]:\n    """Every executed case; a case with failure, error or skip is nonqualifying."""\n    check_junit(path)\n    cases = []\n    for case in ET.parse(path).getroot().iter("testcase"):\n        if any(child.tag in ("failure", "error", "skipped") for child in case):\n            raise CampaignError(f"nonqualifying JUnit case: {case.get(\'classname\')}::{case.get(\'name\')}")\n        cases.append((case.get("classname", ""), case.get("name", "")))\n    return cases\n\n'),
+    (37090, 37247, '7fc115c2aec48da37c65be05f6b25beaf02d8a9fe70b2e0b26394374e342f4f6',
+     '        for meta_path in sorted(parts_dir.rglob("partition.json")):\n            meta = weights.document(meta_path.read_bytes())\n            index = meta.get("shard_index")\n'),
+    (37800, 37901, 'b71cdb0f9871ef7e40032dc58f6e51790a9e7ee1af865c0442cfb5d905e7b1c6',
+     '        durations: list[float] = []\n        cases_by_part = []\n        for index in range(1, count + 1):\n'),
+    (38900, 39169, '3cf1eb54527acbb02a65d21950b60287d6ae896a4d97364b9ed46964b5e0190f',
+     '                raise CampaignError(f"part {index} selection differs from the deterministic partition")\n            result = weights.document((directory / "campaign_result.json").read_bytes())\n            if (result.get("status") != "PASS" or type(result.get("shard_index")) is not int\n'),
+    (39482, 39761, '2f05589afcecf5c12810b953de8ab9c52a3cdd4ab067ab3dee78f11d226c372c',
+     '            check_deadline(duration, limit=PART_LIMIT_SECONDS, threshold=PART_REBALANCE_SECONDS)\n            cases = junit_cases(directory / "runtime_junit_post_approval.xml")\n            cases_by_part.append(directory / "runtime_junit_post_approval.xml")\n            executed.extend(cases)\n'),
+    (41065, 41745, '7265cd132d022eec1ff78bb562ecea02ed47f0c4665344e81923bc226399dd33',
+     '        merged = ET.Element("testsuites")\n        for index, path in enumerate(cases_by_part, start=1):\n            root = ET.parse(path).getroot()\n            for suite_element in ([root] if root.tag == "testsuite" else list(root.iter("testsuite"))):\n                suite_element.set("name", f"{suite_element.get(\'name\', \'pytest\')}-part-{index}")\n                merged.append(suite_element)\n        ET.ElementTree(merged).write(output / "runtime_junit_post_approval.xml", encoding="utf-8", xml_declaration=True)\n'),
+    (43015, 43332, 'f6c82005f59e7963d6dd3450cee0d3f43db0fb2d80dcc75f19ad54f192376c5a',
+     '        return summary\n    except (CampaignError, OSError, ValueError, KeyError, TypeError, ET.ParseError, subprocess.SubprocessError) as exc:\n        (output / "campaign_result.json").write_text(json.dumps({"status": "FAIL", "mode": "AGGREGATE", "error": str(exc)}, indent=2, sort_keys=True) + "\\n")\n'),
+    (44054, 44219, 'f82334c05a8f05db7517f1f567067b1cd3a5cd53167a0be733299ea84f708a59',
+     'def check_junit(path: Path, *, required_modules: list[str] | None = None) -> dict[str, int]:\n    try:\n        tree = ET.parse(path).getroot()\n        suites = [tree] if tree.tag == "testsuite" else list(tree.iter("testsuite"))\n        counts = {key: sum(int(suite.get(key, "0")) for suite in suites) for key in ("tests", "failures", "errors", "skipped")}\n        if not counts["tests"] or any(counts[key] for key in ("failures", "errors", "skipped")) or list(tree.iter("skipped")):\n            raise CampaignError(f"nonqualifying JUnit: {counts}")\n        modules = {part for case in tree.iter("testcase") for part in case.get("classname", "").split(".")}\n        if missing := set(required_modules or []) - modules:\n            raise CampaignError(f"required guard not executed: {sorted(missing)}")\n        return counts\n    except (OSError, ET.ParseError, ValueError) as exc:\n        raise CampaignError("JUnit absent or invalid") from exc\n\n'),
+    (57818, 58383, 'c40ac457d8935fe92c188c2418e6493aedb66cdfbfa1cba2cd1ff593ee3f361b',
+     '            verify_revision(suite_repository, args.expected_head)\n        result = {"status": "PASS", "counts": check_junit(junit, required_modules=required_modules), "duration_seconds": time.monotonic() - start, "candidate_head": args.expected_head, "required_modules": required_modules, "po_decision_required": decision_required}\n        if sharded:\n            if sorted(junit_cases(junit)) != sorted(junit_identity(node) for node in selection):\n                raise CampaignError("part JUnit differs from its selection")\n'),
+)
+SUPERVISOR_PREIMAGE = '36c316f033c67fb607d69c94ccef74bdc7bdd4c4168777eeda44223e2dc5eb6f'
+
+
+def normalize_supervisor_inputs(text):
+    restored = text
+    for start, stop, digest, previous in reversed(SUPERVISOR_SPANS):
+        fragment = text[start:stop]
+        if text.count(fragment) != 1 or hashlib.sha256(fragment.encode()).hexdigest() != digest:
+            raise AssertionError(f'Unexpected supervisor input span at {start}')
+        restored = restored[:start] + previous + restored[stop:]
+    if hashlib.sha256(restored.encode()).hexdigest() != SUPERVISOR_PREIMAGE:
+        raise AssertionError('Supervisor drift outside input spans')
+    return restored
+
+
+class SupervisorInputsAdmission(unittest.TestCase):
+    def test_exact_input_spans_and_unchanged_surroundings(self):
+        text = (Path(__file__).resolve().parents[2] / CAMPAIGN_PATH).read_bytes().decode()
+        restored = normalize_supervisor_inputs(text)
+        self.assertEqual(hashlib.sha256(restored.encode()).hexdigest(), SUPERVISOR_PREIMAGE)
+        self.assertEqual(current_guard_failures({CAMPAIGN_PATH: text}), set())
+        for start, stop, *_ in SUPERVISOR_SPANS:
+            block = text[start:stop]
+            missing = text[:start] + text[stop:]
+            for changed in (missing, missing + block, text + block,
+                            text[:start] + '!' + text[start + 1:]):
+                with self.subTest(offset=start, size=len(changed)):
+                    self.assertEqual(current_guard_failures({CAMPAIGN_PATH: changed}), {CURRENT_PROOF})
+        self.assertEqual(current_guard_failures({CAMPAIGN_PATH: '!' + text[1:]}), {CURRENT_PROOF})
+
+
 # REM-0073 option 1. Offsets in the new and restored supervisor, then the
 # SHA-256 of the entire replacement including its immediate context.
 REM0073_FRAGMENTS = (
@@ -1367,6 +1420,7 @@ REM0073_FRAGMENTS = (
 def normalize_rem0073_measured_partition(text):
     """Invert only the approved ranges. Reconstruct their preimages from
     the existing 82b71d0 baseline plus the four frozen launcher changes."""
+    text = normalize_supervisor_inputs(text)
     previous = baseline_text(CAMPAIGN_PATH)
     for added, baseline in REM0063_ARGV_FRAGMENTS:
         assert previous.count(baseline) == 1

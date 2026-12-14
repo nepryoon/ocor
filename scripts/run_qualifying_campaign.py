@@ -651,15 +651,73 @@ def check_partition_budget(nodeids: list[str], count: int) -> dict[str, Any]:
                 unmeasured_fraction=allocation.unknown)
 
 
+def _part_document(path: Path) -> dict[str, Any]:
+    try:
+        data = weights.document(path.read_bytes())
+        # Escaped unpaired surrogates survive json.loads and ASCII serialisation.
+        json.dumps(data, ensure_ascii=False, allow_nan=False).encode("utf-8")
+        return data
+    except (OSError, ValueError, RecursionError, OverflowError) as exc:
+        raise CampaignError(f"invalid {path.name}: {exc}") from exc
+
+
+def _junit_snapshot(
+    path: Path, *, part: bool = False, required_modules: list[str] | None = None,
+) -> tuple[ET.Element, dict[str, int], list[tuple[str, str]]]:
+    """Validate the same tree used for identities, totals and the merged output."""
+    try:
+        text = path.read_bytes().decode("utf-8-sig")
+        if "\x00" in text or text.startswith("\ufeff"):
+            raise ValueError("invalid JUnit encoding")
+        declaration = re.match(r"<\?xml[ \t\r\n]+([^?]*)\?>", text)
+        if declaration:
+            encoding = re.search(r"""\bencoding\s*=\s*['"]([^'"]*)['"]""", declaration[1])
+            if encoding and encoding[1].lower() != "utf-8":
+                raise ValueError("expected UTF-8 JUnit XML")
+        root = ET.fromstring(text)
+        suites = list(root) if root.tag == "testsuites" else [root]
+        if not suites or (part and len(suites) != 1):
+            raise CampaignError("nonqualifying JUnit: wrong suite count")
+        cases: list[tuple[str, str]] = []
+        allowed = {"properties", "system-out", "system-err"}
+        for suite in suites:
+            children = suite.findall("testcase")
+            if (suite.tag != "testsuite" or not children
+                    or any(child.tag not in allowed | {"testcase"} for child in suite)
+                    or suite.get("tests") != str(len(children))
+                    or any(suite.get(key, "" if part else "0") != "0"
+                           for key in ("errors", "failures", "skipped"))):
+                raise CampaignError("nonqualifying JUnit: incorrect suite or totals")
+            for case in children:
+                identity = (case.get("classname", ""), case.get("name", ""))
+                if part and (not all(field.strip() for field in identity) or "time" not in case.attrib):
+                    raise CampaignError("nonqualifying JUnit: missing identity or time")
+                if any(child.tag not in allowed for child in case):
+                    raise CampaignError("nonqualifying JUnit case: " + "::".join(identity))
+                cases.append(identity)
+        counts = {"tests": len(cases), "failures": 0, "errors": 0, "skipped": 0}
+        if root.tag == "testsuites" and any(root.get(k, str(n)) != str(n) for k, n in counts.items()):
+            raise CampaignError("nonqualifying JUnit: incorrect wrapper totals")
+        if len(list(root.iter("testcase"))) != len(cases) or len(list(root.iter("testsuite"))) != len(suites):
+            raise CampaignError("nonqualifying JUnit: nested suite or case")
+        for node in root.iter():
+            if node.tag in {"failure", "error", "skipped"}:
+                raise CampaignError("nonqualifying JUnit: non-passing result")
+            if node.tag in {"testsuites", "testsuite", "testcase"} and "time" in node.attrib:
+                weights.nanoseconds(node.attrib["time"])
+        if len(set(cases)) != len(cases):
+            raise CampaignError("nonqualifying JUnit: duplicated tests")
+        modules = {component for classname, _ in cases for component in classname.split(".")}
+        if missing := set(required_modules or []) - modules:
+            raise CampaignError(f"required guard not executed: {sorted(missing)}")
+        return root, counts, cases
+    except (OSError, ET.ParseError, ValueError, LookupError, RecursionError, OverflowError) as exc:
+        raise CampaignError(f"JUnit absent or invalid: {exc}") from exc
+
+
 def junit_cases(path: Path) -> list[tuple[str, str]]:
     """Every executed case; a case with failure, error or skip is nonqualifying."""
-    check_junit(path)
-    cases = []
-    for case in ET.parse(path).getroot().iter("testcase"):
-        if any(child.tag in ("failure", "error", "skipped") for child in case):
-            raise CampaignError(f"nonqualifying JUnit case: {case.get('classname')}::{case.get('name')}")
-        cases.append((case.get("classname", ""), case.get("name", "")))
-    return cases
+    return _junit_snapshot(path)[2]
 
 
 def combine_coverage(suite: Path, files: list[Path], output: Path) -> None:
@@ -686,7 +744,7 @@ def aggregate(parts_dir: Path, suite_repository: Path, count: int, output: Path,
         found: dict[int, Path] = {}
         metadata: dict[int, dict[str, Any]] = {}
         for meta_path in sorted(parts_dir.rglob("partition.json")):
-            meta = weights.document(meta_path.read_bytes())
+            meta = _part_document(meta_path)
             index = meta.get("shard_index")
             if type(meta.get("shard_count")) is not int or meta["shard_count"] != count or type(index) is not int or not 1 <= index <= count or index in found:
                 raise CampaignError(f"invalid or repeated shard metadata: {meta_path}")
@@ -697,7 +755,7 @@ def aggregate(parts_dir: Path, suite_repository: Path, count: int, output: Path,
         executed: list[tuple[str, str]] = []
         parts: list[dict[str, Any]] = []
         durations: list[float] = []
-        cases_by_part = []
+        snapshots = []
         for index in range(1, count + 1):
             directory = found[index]
             if missing_files := [name for name in PART_ARTIFACTS if not (directory / name).is_file()]:
@@ -711,15 +769,15 @@ def aggregate(parts_dir: Path, suite_repository: Path, count: int, output: Path,
                 raise CampaignError(f"part {index} ran a different collection than this HEAD")
             if meta.get("selected") != expected[index - 1] or meta.get("partition_sha256") != partition_digest(expected):
                 raise CampaignError(f"part {index} selection differs from the deterministic partition")
-            result = weights.document((directory / "campaign_result.json").read_bytes())
+            result = _part_document(directory / "campaign_result.json")
             if (result.get("status") != "PASS" or type(result.get("shard_index")) is not int
                     or type(result.get("shard_count")) is not int
                     or result.get("shard_index") != index or result.get("shard_count") != count):
                 raise CampaignError(f"part {index} campaign is not PASS for this shard")
             duration = _seconds(result["duration_seconds"])
             check_deadline(duration, limit=PART_LIMIT_SECONDS, threshold=PART_REBALANCE_SECONDS)
-            cases = junit_cases(directory / "runtime_junit_post_approval.xml")
-            cases_by_part.append(directory / "runtime_junit_post_approval.xml")
+            root, _, cases = _junit_snapshot(directory / "runtime_junit_post_approval.xml", part=True)
+            snapshots.append((root, cases))
             executed.extend(cases)
             durations.append(duration)
             parts.append({"shard_index": index, "tests": len(cases), "duration_seconds": duration,
@@ -740,11 +798,13 @@ def aggregate(parts_dir: Path, suite_repository: Path, count: int, output: Path,
         if absent := set(required_modules) - modules:
             raise CampaignError(f"required guard not executed: {sorted(absent)}")
         merged = ET.Element("testsuites")
-        for index, path in enumerate(cases_by_part, start=1):
-            root = ET.parse(path).getroot()
-            for suite_element in ([root] if root.tag == "testsuite" else list(root.iter("testsuite"))):
-                suite_element.set("name", f"{suite_element.get('name', 'pytest')}-part-{index}")
-                merged.append(suite_element)
+        for index, (root, cases) in enumerate(snapshots, start=1):
+            if sorted(cases) != sorted(junit_identity(node) for node in expected[index - 1]):
+                raise CampaignError(f"part {index} JUnit differs from its selection")
+        for index, (root, _) in enumerate(snapshots, start=1):
+            suite_element = root if root.tag == "testsuite" else root[0]
+            suite_element.set("name", f"{suite_element.get('name', 'pytest')}-part-{index}")
+            merged.append(suite_element)
         ET.ElementTree(merged).write(output / "runtime_junit_post_approval.xml", encoding="utf-8", xml_declaration=True)
         check_junit(output / "runtime_junit_post_approval.xml", required_modules=required_modules)
         combine_coverage(suite, [found[index] / "runtime_coverage.data" for index in range(1, count + 1)], output)
@@ -762,7 +822,7 @@ def aggregate(parts_dir: Path, suite_repository: Path, count: int, output: Path,
                    "rebalance_required": longest > PART_REBALANCE_SECONDS}
         (output / "campaign_result.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
         return summary
-    except (CampaignError, OSError, ValueError, KeyError, TypeError, ET.ParseError, subprocess.SubprocessError) as exc:
+    except (CampaignError, OSError, ValueError, KeyError, TypeError, RecursionError, ET.ParseError, subprocess.SubprocessError) as exc:
         (output / "campaign_result.json").write_text(json.dumps({"status": "FAIL", "mode": "AGGREGATE", "error": str(exc)}, indent=2, sort_keys=True) + "\n")
         if isinstance(exc, CampaignError):
             raise
@@ -781,18 +841,7 @@ def check_stack(initial: dict[str, Any], current: dict[str, Any]) -> None:
 
 
 def check_junit(path: Path, *, required_modules: list[str] | None = None) -> dict[str, int]:
-    try:
-        tree = ET.parse(path).getroot()
-        suites = [tree] if tree.tag == "testsuite" else list(tree.iter("testsuite"))
-        counts = {key: sum(int(suite.get(key, "0")) for suite in suites) for key in ("tests", "failures", "errors", "skipped")}
-        if not counts["tests"] or any(counts[key] for key in ("failures", "errors", "skipped")) or list(tree.iter("skipped")):
-            raise CampaignError(f"nonqualifying JUnit: {counts}")
-        modules = {part for case in tree.iter("testcase") for part in case.get("classname", "").split(".")}
-        if missing := set(required_modules or []) - modules:
-            raise CampaignError(f"required guard not executed: {sorted(missing)}")
-        return counts
-    except (OSError, ET.ParseError, ValueError) as exc:
-        raise CampaignError("JUnit absent or invalid") from exc
+    return _junit_snapshot(path, required_modules=required_modules)[1]
 
 
 def verify_revision(repository: Path, expected_head: str) -> None:
@@ -1017,9 +1066,10 @@ def main() -> int:
             raise CampaignError(f"pytest exit code {process.returncode}")
         if args.expected_head:
             verify_revision(suite_repository, args.expected_head)
-        result = {"status": "PASS", "counts": check_junit(junit, required_modules=required_modules), "duration_seconds": time.monotonic() - start, "candidate_head": args.expected_head, "required_modules": required_modules, "po_decision_required": decision_required}
+        _, counts, cases = _junit_snapshot(junit, part=sharded, required_modules=required_modules)
+        result = {"status": "PASS", "counts": counts, "duration_seconds": time.monotonic() - start, "candidate_head": args.expected_head, "required_modules": required_modules, "po_decision_required": decision_required}
         if sharded:
-            if sorted(junit_cases(junit)) != sorted(junit_identity(node) for node in selection):
+            if sorted(cases) != sorted(junit_identity(node) for node in selection):
                 raise CampaignError("part JUnit differs from its selection")
             shutil.copyfile(suite_repository / "ocor-runtime/.coverage", output / "runtime_coverage.data")
             result.update({"shard_index": args.shard_index, "shard_count": args.shard_count, "limit_seconds": limit,
