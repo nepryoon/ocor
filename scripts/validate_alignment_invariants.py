@@ -10,7 +10,7 @@ Two families of checks, each with an identifier, a title and a PASS/FAIL outcome
   reject changes that the project rules forbid whatever their purpose.
 
 The tree under examination is read as data: nothing from it is imported or
-executed, and git revisions are read through ``git show`` without a checkout, so
+executed, and git revisions are read through ``git cat-file`` without a checkout, so
 that the validator of one revision can judge another revision.
 
 A baseline (``--baseline`` or ``--baseline-ref``) names the findings already
@@ -29,6 +29,8 @@ import ast
 import csv
 import io
 import json
+import math
+import stat
 import re
 import subprocess
 import sys
@@ -117,6 +119,55 @@ class Check:
         self.findings.append(Finding(f"{self.id}:{key}", detail))
 
 
+def _object(value: Any) -> dict[str, Any]:
+    if not isinstance(value, dict):
+        raise ValidatorError("expected an object")
+    return value
+
+
+def _array(value: Any) -> list[Any]:
+    if not isinstance(value, list):
+        raise ValidatorError("expected an array")
+    return value
+
+
+def _string(value: Any) -> str:
+    if not isinstance(value, str):
+        raise ValidatorError("expected a string")
+    return value
+
+
+def _strings(value: Any) -> list[str]:
+    return [_string(item) for item in _array(value)]
+
+
+def _unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValidatorError("duplicate JSON key")
+        result[key] = value
+    return result
+
+
+def _finite(text: str) -> float:
+    number = float(text)
+    if not math.isfinite(number):
+        raise ValidatorError("non-finite JSON number")
+    return number
+
+
+def _document(text: str, source: str) -> dict[str, Any]:
+    try:
+        data = json.loads(text, object_pairs_hook=_unique, parse_float=_finite, parse_constant=_finite)
+        # Escaped, unpaired surrogates survive even a strict UTF-8 decode.
+        if "\\u" in text:
+            json.dumps(data, ensure_ascii=False).encode("utf-8")
+        return _object(data)
+    except (ValueError, RecursionError, ValidatorError) as exc:
+        raise ValidatorError(f"{source}: {exc}") from exc
+
+
 class Tree:
     """Read-only view of one revision of the repository."""
 
@@ -129,68 +180,158 @@ class Tree:
     def files(self, prefix: str, suffix: str) -> list[str]:
         raise NotImplementedError
 
-    def json(self, path: str) -> Any:
+    def require(self, path: str) -> str:
         text = self.read(path)
         if text is None:
             raise ValidatorError(f"{path} is absent")
-        try:
-            return json.loads(text)
-        except json.JSONDecodeError as exc:
-            raise ValidatorError(f"{path} is not valid JSON: {exc}") from exc
+        return text
+
+    def json(self, path: str) -> dict[str, Any]:
+        return _document(self.require(path), path)
 
 
 class DirectoryTree(Tree):
     def __init__(self, root: Path) -> None:
-        self.root = root.resolve()
+        try:
+            self.root = root.resolve(strict=True)
+            if not stat.S_ISDIR(self.root.stat().st_mode):
+                raise ValidatorError(f"{root} is not a directory")
+        except (OSError, RuntimeError) as exc:
+            raise ValidatorError(f"cannot open {root}: {exc}") from exc
+
+    def _mode(self, path: str) -> int | None:
+        target = self.root
+        relative = Path(path)
+        if relative.is_absolute() or ".." in relative.parts:
+            raise ValidatorError(f"path outside tree: {path}")
+        try:
+            mode = self.root.stat().st_mode
+            for part in relative.parts:
+                target /= part
+                try:
+                    mode = target.lstat().st_mode
+                except FileNotFoundError:
+                    return None
+                if stat.S_ISLNK(mode):
+                    raise ValidatorError(f"unexpected link at {target}")
+            return mode
+        except (OSError, ValueError) as exc:
+            raise ValidatorError(f"cannot inspect {path}: {exc}") from exc
 
     def read(self, path: str) -> str | None:
-        target = self.root / path
-        if not target.is_file():
+        mode = self._mode(path)
+        if mode is None:
             return None
-        return target.read_text(encoding="utf-8", errors="replace")
+        if not stat.S_ISREG(mode):
+            raise ValidatorError(f"{path} is not a regular file")
+        try:
+            return (self.root / path).read_text(encoding="utf-8")
+        except (OSError, UnicodeError) as exc:
+            raise ValidatorError(f"cannot read {path}: {exc}") from exc
 
     def exists(self, path: str) -> bool:
-        return (self.root / path).exists()
+        return self._mode(path) is not None
 
     def files(self, prefix: str, suffix: str) -> list[str]:
-        base = self.root / prefix
-        if not base.is_dir():
+        mode = self._mode(prefix)
+        if mode is None:
             return []
-        found = (item.relative_to(self.root).as_posix() for item in base.rglob(f"*{suffix}") if item.is_file())
+        if not stat.S_ISDIR(mode):
+            raise ValidatorError(f"{prefix} is not a directory")
+        # glob suppresses traversal errors. Never turn a partial scan into success.
+        pending = [self.root / prefix]
+        found = []
+        try:
+            while pending:
+                for path in pending.pop().iterdir():
+                    kind = path.lstat().st_mode
+                    name = path.relative_to(self.root).as_posix()
+                    name.encode("utf-8")
+                    if stat.S_ISDIR(kind):
+                        pending.append(path)
+                    elif not stat.S_ISREG(kind):
+                        raise ValidatorError(f"unexpected entry in {prefix}")
+                    elif name.endswith(suffix):
+                        found.append(name)
+        except (OSError, UnicodeError) as exc:
+            raise ValidatorError(f"cannot enumerate {prefix}: {exc}") from exc
         return sorted(found)
 
 
 def run_git(repo: Path, *args: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
-        ["git", "-C", str(repo), *args],
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        check=False,
-    )
+    try:
+        return subprocess.run(
+            ["git", "-C", str(repo), "--literal-pathspecs", *args],
+            capture_output=True, text=True, encoding="utf-8", check=True, timeout=60,
+        )
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        raise ValidatorError(f"git {args[0]} failed: {exc}") from exc
+
+
+def _git(repo: Path, *args: str) -> str:
+    result = run_git(repo, *args)
+    if result.returncode:
+        raise ValidatorError(f"git {args[0]} failed ({result.returncode})")
+    return result.stdout
+
+
+def _oid(output: str) -> str:
+    if not SHA40.fullmatch(output.removesuffix("\n")):
+        raise ValidatorError("invalid Git object identifier")
+    return output.removesuffix("\n")
+
+
+def _fields(output: str) -> list[str]:
+    if not output:
+        return []
+    if not output.endswith("\0"):
+        raise ValidatorError("unterminated Git listing")
+    fields = output[:-1].split("\0")
+    if not all(fields):
+        raise ValidatorError("empty Git field")
+    return fields
 
 
 class GitTree(Tree):
     def __init__(self, repo: Path, ref: str) -> None:
         self.repo = repo
-        resolved = run_git(repo, "rev-parse", "--verify", f"{ref}^{{commit}}")
-        if resolved.returncode:
-            raise ValidatorError(f"revision {ref} is not available in {repo}")
-        self.ref = resolved.stdout.strip()
+        self.ref = _oid(_git(repo, "rev-parse", "--verify", "--end-of-options", f"{ref}^{{commit}}"))
+
+    def _entries(self, pathspec: str, *, recursive: bool = False) -> dict[str, tuple[str, str]]:
+        # Only a successful tree listing can establish absence. A missing blob
+        # named in that listing is an I/O failure, including for optional files.
+        entries: dict[str, tuple[str, str]] = {}
+        options = ["-r"] if recursive else []
+        listing = _git(self.repo, "ls-tree", *options, "-z", "--full-tree", self.ref, "--", pathspec)
+        for row in _fields(listing):
+            header, _, path = row.partition("\t")
+            match = re.fullmatch(r"(040000 tree|100(?:644|755) blob|120000 blob|160000 commit) ([a-f0-9]{40})", header)
+            expected = path.startswith(pathspec + "/") if recursive else path == pathspec
+            if not match or not expected or path in entries:
+                raise ValidatorError("invalid Git tree listing")
+            entries[path] = (match[1], match[2])
+        return entries
 
     def read(self, path: str) -> str | None:
-        shown = run_git(self.repo, "show", f"{self.ref}:{path}")
-        return None if shown.returncode else shown.stdout
+        entry = self._entries(path).get(path)
+        if entry is None:
+            return None
+        mode, oid = entry
+        if not mode.startswith("100"):
+            raise ValidatorError(f"{path} is not a regular file")
+        return _git(self.repo, "cat-file", "blob", oid)
 
     def exists(self, path: str) -> bool:
-        return run_git(self.repo, "cat-file", "-e", f"{self.ref}:{path.rstrip('/')}").returncode == 0
+        return bool(self._entries(path.rstrip("/")))
 
     def files(self, prefix: str, suffix: str) -> list[str]:
-        listed = run_git(self.repo, "ls-tree", "-r", "--name-only", self.ref, "--", prefix)
-        if listed.returncode:
+        name = prefix.rstrip("/")
+        parent = self._entries(name)
+        if not parent:
             return []
-        return sorted(line for line in listed.stdout.splitlines() if line.endswith(suffix))
+        if parent[name][0] != "040000 tree":
+            raise ValidatorError(f"{prefix} is not a directory")
+        return sorted(path for path in self._entries(name, recursive=True) if path.endswith(suffix))
 
 
 # --------------------------------------------------------------------------- snapshot checks
@@ -202,12 +343,16 @@ def check_plan_parity(tree: Tree) -> Check:
     plan = tree.read(PLAN_MD)
     if plan is None:
         raise ValidatorError(f"{PLAN_MD} is absent")
-    tasks = backlog["tasks"]
+    tasks = _array(backlog["tasks"])
+    for task in tasks:
+        _object(task)
     stated = re.search(r"(\d+)-task backlog", plan)
     if stated is None or int(stated.group(1)) != len(tasks):
         check.add("task-count", f"plan states {stated.group(1) if stated else 'no'} tasks, backlog has {len(tasks)}")
     waves = re.search(r"machine DAG has (\d+) waves", plan)
-    actual_waves = backlog["graph_analysis"]["parallel_waves"]
+    actual_waves = _object(backlog["graph_analysis"])["parallel_waves"]
+    if type(actual_waves) is not int:
+        raise ValidatorError("parallel_waves must be an integer")
     if waves is None or int(waves.group(1)) != actual_waves:
         check.add("waves", f"plan states {waves.group(1) if waves else 'no'} waves, backlog has {actual_waves}")
     for line in plan.splitlines():
@@ -216,7 +361,7 @@ def check_plan_parity(tree: Tree) -> Check:
             continue
         gate = row.group(1)
         listed = set(TASK_ID.findall(row.group(2)))
-        required = set(backlog["gates"][gate]["required_tasks"])
+        required = set(_strings(_object(_object(backlog["gates"])[gate])["required_tasks"]))
         if listed != required:
             check.add(f"gate:{gate}", f"plan lists {len(listed)} tasks for {gate}, backlog requires {len(required)}")
     return check
@@ -232,12 +377,20 @@ def register_requirements(tree: Tree) -> set[str]:
 def check_requirement_universe(tree: Tree) -> Check:
     check = Check("S02", "register, matrix, traceability plan and backlog name the same requirements")
     register = register_requirements(tree)
-    matrix = {row["requirement_id"] for row in tree.json(MATRIX)["rows"]}
+    matrix = {_string(_object(row)["requirement_id"]) for row in _array(tree.json(MATRIX)["rows"])}
     trace_text = tree.read(TRACE_CSV)
     if trace_text is None:
         raise ValidatorError(f"{TRACE_CSV} is absent")
-    trace = {row["requirement_id"] for row in csv.DictReader(io.StringIO(trace_text))}
-    backlog = {item for task in tree.json(BACKLOG)["tasks"] for item in task["requirement_ids"]}
+    reader = csv.DictReader(io.StringIO(trace_text), strict=True)
+    names = reader.fieldnames or []
+    if len(set(names)) != len(names) or "requirement_id" not in names:
+        raise ValidatorError("invalid traceability columns")
+    trace = set()
+    for row in reader:
+        if None in row or None in row.values():
+            raise ValidatorError("invalid traceability row")
+        trace.add(row["requirement_id"])
+    backlog = {item for task in _array(tree.json(BACKLOG)["tasks"]) for item in _strings(_object(task)["requirement_ids"])}
     for name, other in (("matrix", matrix), ("traceability-plan", trace), ("backlog", backlog)):
         if other != register:
             missing, extra = sorted(register - other), sorted(other - register)
@@ -248,18 +401,18 @@ def check_requirement_universe(tree: Tree) -> Check:
 def check_state_satellites(tree: Tree) -> Check:
     check = Check("S03", "satellite state files agree with the execution state and the locks")
     state = tree.json(STATE)
-    locked = {str(item.get("id")) for item in tree.json(SERVICES_LOCK)["services"]}
-    ready = {str(item) for item in tree.json(INFRASTRUCTURE_STATE).get("services_ready", [])}
+    locked = {_string(_object(item)["id"]) for item in _array(tree.json(SERVICES_LOCK)["services"])}
+    ready = set(_strings(tree.json(INFRASTRUCTURE_STATE).get("services_ready", [])))
     if ready != locked:
         check.add(
             "infrastructure-services",
             f"INFRASTRUCTURE_STATE lists {sorted(ready - locked)} not in the lock and lacks {sorted(locked - ready)}",
         )
-    remediation = {key.replace("_", "-"): value for key, value in state.get("remediation_status", {}).items()}
-    for deviation in tree.json(METHOD_COMPLIANCE).get("deviations", []):
-        identifier = str(deviation.get("id", ""))
-        status = str(deviation.get("status", ""))
-        closed = str((remediation.get(identifier) or {}).get("status", ""))
+    remediation = {key.replace("_", "-"): value for key, value in _object(state.get("remediation_status", {})).items()}
+    for deviation in _array(tree.json(METHOD_COMPLIANCE).get("deviations", [])):
+        identifier = _string(_object(deviation).get("id", ""))
+        status = _string(deviation.get("status", ""))
+        closed = _string(_object(remediation.get(identifier, {})).get("status", ""))
         if status.startswith("OPEN") and re.search(r"RESOLVED|CLOSED", closed):
             check.add(f"method-compliance:{identifier}", f"deviation is {status}, execution state records {closed}")
     return check
@@ -269,17 +422,17 @@ def check_runner_config(tree: Tree) -> Check:
     check = Check("S04", "delivery runner configuration agrees with the recorded server-side protection")
     config = tree.json(RUNNER_CONFIG)
     state = tree.json(STATE)
-    required = set(state.get("latest_ci_evidence", {}).get("required_checks", []))
-    declared = set(config.get("mandatory_check_contexts", []))
+    required = set(_strings(_object(state.get("latest_ci_evidence", {})).get("required_checks", [])))
+    declared = set(_strings(config.get("mandatory_check_contexts", [])))
     if required and declared != required:
         check.add("mandatory-check-contexts", f"runner declares {len(declared)} contexts, state records {len(required)}")
-    protection = str(config.get("compensating_protection", {}).get("status", ""))
-    server_side = any(
-        isinstance(item, dict)
-        and item.get("id") == "GITHUB-BRANCH-PROTECTION-001"
-        and str(item.get("status", "")).startswith("RESOLVED")
-        for item in state.get("blockers", [])
-    )
+    protection = _string(_object(config.get("compensating_protection", {})).get("status", ""))
+    server_side = False
+    for item in _array(state.get("blockers", [])):
+        identifier = _string(_object(item).get("id", ""))
+        status = _string(item.get("status", ""))
+        if identifier == "GITHUB-BRANCH-PROTECTION-001" and status.startswith("RESOLVED"):
+            server_side = True
     if server_side and protection == "EXTERNAL_CONTROL_PENDING":
         check.add("compensating-protection", "runner says EXTERNAL_CONTROL_PENDING, state records the ruleset as resolved")
     return check
@@ -304,7 +457,7 @@ def workflow_findings(path: str, lines: Iterable[str]) -> list[tuple[str, str]]:
 def check_workflow_pins(tree: Tree) -> Check:
     check = Check("S05", "workflows pin actions to commit SHAs and runners to fixed images")
     for path in tree.files(WORKFLOWS, ".yml") + tree.files(WORKFLOWS, ".yaml"):
-        text = tree.read(path) or ""
+        text = tree.require(path)
         for key, detail in dict(workflow_findings(path, text.splitlines())).items():
             check.add(key, detail)
     return check
@@ -315,11 +468,11 @@ def runtime_requirements(tree: Tree) -> tuple[list[str], list[str]]:
     if text is None:
         raise ValidatorError(f"{RUNTIME_PYPROJECT} is absent")
     document = tomllib.loads(text)
-    project = document.get("project", {})
-    runtime = [str(item) for item in project.get("dependencies", [])]
-    other = [str(item) for item in document.get("build-system", {}).get("requires", [])]
-    for group in project.get("optional-dependencies", {}).values():
-        other.extend(str(item) for item in group)
+    project = _object(document.get("project", {}))
+    runtime = _strings(project.get("dependencies", []))
+    other = _strings(_object(document.get("build-system", {})).get("requires", []))
+    for group in _object(project.get("optional-dependencies", {})).values():
+        other.extend(_strings(group))
     return runtime, other
 
 
@@ -346,7 +499,7 @@ def check_runtime_imports(tree: Tree) -> Check:
     imported: dict[str, str] = {}
     for path in sources:
         try:
-            module = ast.parse(tree.read(path) or "")
+            module = ast.parse(tree.require(path))
         except SyntaxError as exc:
             raise ValidatorError(f"{path} does not parse: {exc}") from exc
         for node in ast.walk(module):
@@ -381,11 +534,25 @@ def check_document_links(tree: Tree) -> Check:
     return check
 
 
+def _claims(document: dict[str, Any], field_name: str) -> dict[str, object]:
+    claims = _object(document.get(field_name, {}))
+    for name, value in claims.items():
+        if name in EXPECTED_CLAIMS and type(value) is not type(EXPECTED_CLAIMS[name]):
+            raise ValidatorError(f"invalid type for {field_name}.{name}")
+    return claims
+
+
 def claims_of(tree: Tree, path: str) -> dict[str, object]:
-    if tree.read(path) is None:
-        return {}
-    claims = tree.json(path).get("claims", {})
-    return dict(claims) if isinstance(claims, dict) else {}
+    text = tree.read(path)
+    return {} if text is None else _claims(_document(text, path), "claims")
+
+
+def _fence(tree: Tree) -> dict[str, object] | None:
+    text = tree.read(METHODOLOGY)
+    if text is None:
+        return None
+    document = _document(text, METHODOLOGY)
+    return _claims(document, "evidence_fence") if "evidence_fence" in document else None
 
 
 def check_fence_parity(tree: Tree) -> Check:
@@ -394,7 +561,7 @@ def check_fence_parity(tree: Tree) -> Check:
         for name, value in claims_of(tree, path).items():
             if name in EXPECTED_CLAIMS and value != EXPECTED_CLAIMS[name]:
                 check.add(f"{path}:{name}", f"value {value!r} differs from the fenced value {EXPECTED_CLAIMS[name]!r}")
-    fence = tree.json(METHODOLOGY).get("evidence_fence", {})
+    fence = _claims(tree.json(METHODOLOGY), "evidence_fence")
     for name in ("E1", "E2"):
         if fence.get(name) != 0:
             check.add(f"{METHODOLOGY}:{name}", f"value {fence.get(name)!r} differs from the fenced value 0")
@@ -404,15 +571,16 @@ def check_fence_parity(tree: Tree) -> Check:
 def check_register_status(tree: Tree) -> Check:
     check = Check("S10", "conformance register statuses follow the remediation units of the execution state")
     units: dict[str, str] = {}
-    for key, value in tree.json(STATE).get("remediation_status", {}).items():
+    for key, value in _object(tree.json(STATE).get("remediation_status", {})).items():
         number = re.match(r"REM[_-](\d{4})", key)
-        if number is not None and isinstance(value, dict):
-            units[f"OCOR-DEV-REM-{number.group(1)}"] = str(value.get("status", ""))
-    lagging = sorted(
-        str(entry.get("id"))
-        for entry in tree.json(NCR_REGISTER).get("entries", [])
-        if entry.get("status") == "IN_REMEDIATION" and "MERGED" in units.get(str(entry.get("remediation_unit")), "")
-    )
+        if number is not None:
+            units[f"OCOR-DEV-REM-{number.group(1)}"] = _string(_object(value).get("status", ""))
+    lagging = []
+    for entry in _array(tree.json(NCR_REGISTER).get("entries", [])):
+        status = _string(_object(entry).get("status"))
+        if status == "IN_REMEDIATION" and "MERGED" in units.get(_string(entry.get("remediation_unit")), ""):
+            lagging.append(_string(entry.get("id")))
+    lagging.sort()
     if lagging:
         check.add("in-remediation-with-merged-unit", f"{len(lagging)} entries, first {lagging[0]}, last {lagging[-1]}")
     return check
@@ -442,29 +610,31 @@ class Difference:
     changes: tuple[tuple[str, str], ...]
 
     def added_lines(self, *paths: str) -> list[tuple[str, str]]:
-        shown = run_git(self.repo, "diff", "--no-renames", "--unified=0", self.base.ref, self.head.ref, "--", *paths)
-        if shown.returncode:
-            raise ValidatorError(shown.stderr.strip() or "git diff failed")
-        current, lines = "", []
-        for line in shown.stdout.splitlines():
-            if line.startswith("+++ "):
-                current = line[6:] if line.startswith("+++ b/") else ""
-            elif line.startswith("+") and current:
-                lines.append((current, line[1:]))
+        lines: list[tuple[str, str]] = []
+        for status, path in self.changes:
+            if status == "D" or (paths and not any(path == p or path.startswith(p + "/") for p in paths)):
+                continue
+            # The NUL-delimited name-status listing owns the path. Do not
+            # infer it from quoted headers or from a line beginning with ++.
+            patch = _git(self.repo, "diff", "--no-renames", "--no-ext-diff", "--no-textconv",
+                         "--no-color", "--unified=0", self.base.ref, self.head.ref, "--", path)
+            in_hunk = False
+            for line in patch.split("\n"):
+                if line.startswith("@@ "):
+                    in_hunk = True
+                elif in_hunk and line.startswith("+"):
+                    lines.append((path, line[1:]))
         return lines
 
 
 def difference(repo: Path, base_ref: str, head_ref: str) -> Difference:
     head = GitTree(repo, head_ref)
-    merge_base = run_git(repo, "merge-base", base_ref, head.ref)
-    if merge_base.returncode:
-        raise ValidatorError(f"no merge base between {base_ref} and {head_ref}")
-    base = GitTree(repo, merge_base.stdout.strip())
-    listed = run_git(repo, "diff", "--no-renames", "--name-status", base.ref, head.ref)
-    if listed.returncode:
-        raise ValidatorError(listed.stderr.strip() or "git diff failed")
-    changes = tuple((line.split("\t", 1)[0], line.split("\t", 1)[1]) for line in listed.stdout.splitlines() if "\t" in line)
-    return Difference(repo, base, head, changes)
+    base_tip = GitTree(repo, base_ref)
+    base = GitTree(repo, _oid(_git(repo, "merge-base", base_tip.ref, head.ref)))
+    fields = _fields(_git(repo, "diff", "--no-renames", "--name-status", "-z", base.ref, head.ref))
+    if len(fields) % 2 or any(status not in {"A", "D", "M", "T"} for status in fields[::2]):
+        raise ValidatorError("invalid Git diff listing")
+    return Difference(repo, base, head, tuple(zip(fields[::2], fields[1::2], strict=True)))
 
 
 def check_immutable_surfaces(diff: Difference) -> Check:
@@ -490,8 +660,7 @@ def check_claims_unchanged(diff: Difference) -> Check:
                 changed = present != EXPECTED_CLAIMS.get(name, present)
             if changed:
                 check.add(f"{path}:{name}", f"{before.get(name)!r} at base, {after.get(name)!r} at head")
-    before_fence = diff.base.json(METHODOLOGY).get("evidence_fence") if diff.base.read(METHODOLOGY) else None
-    after_fence = diff.head.json(METHODOLOGY).get("evidence_fence") if diff.head.read(METHODOLOGY) else None
+    before_fence, after_fence = _fence(diff.base), _fence(diff.head)
     if before_fence != after_fence:
         check.add(f"{METHODOLOGY}:evidence_fence", f"{before_fence!r} at base, {after_fence!r} at head")
     return check
@@ -502,26 +671,17 @@ def sealed_at_base(diff: Difference, path: str) -> bool:
     text = diff.base.read(record_path)
     if text is None:
         return False
-    try:
-        record = json.loads(text)
-    except json.JSONDecodeError:
-        return False
-    return isinstance(record, dict) and str(record.get("status", "")).startswith("SEALED")
+    record = _document(text, record_path)
+    return _string(record.get("status", "")).startswith("SEALED")
 
 
 def manifest_entries(tree: Tree, path: str) -> set[tuple[str, str, str]]:
-    text = tree.read(path)
-    if text is None:
-        return set()
-    try:
-        artifacts = json.loads(text).get("artifacts", [])
-    except (json.JSONDecodeError, AttributeError):
-        return set()
-    return {
-        (str(item.get("path")), str(item.get("sha256")), str(item.get("task_id")))
-        for item in artifacts
-        if isinstance(item, dict)
-    }
+    artifacts = _array(tree.json(path).get("artifacts"))
+    entries = set()
+    for item in artifacts:
+        entry = _object(item)
+        entries.add((_string(entry.get("path")), _string(entry.get("sha256")), _string(entry.get("task_id"))))
+    return entries
 
 
 def check_sealed_evidence(diff: Difference) -> Check:
@@ -530,7 +690,7 @@ def check_sealed_evidence(diff: Difference) -> Check:
         evidence, assurance = path.startswith("reports/evidence/"), path.startswith("reports/assurance/")
         if not (evidence or assurance) or status == "A":
             continue
-        if path.endswith("/MANIFEST.json") and status == "M":
+        if path.endswith("/MANIFEST.json") and status != "D":
             lost = manifest_entries(diff.base, path) - manifest_entries(diff.head, path)
             for entry in sorted(lost)[:20]:
                 check.add(f"{path}:{entry[0]}", "manifest entry present at base is absent or altered at head")
@@ -604,7 +764,8 @@ def execute(identifier: str, check_function: Callable[[Any], Check], subject: An
     """Run one check; what it cannot read makes it NOT_EXECUTED, never PASS."""
     try:
         return check_function(subject)
-    except (ValidatorError, KeyError, TypeError, ValueError, AttributeError) as exc:
+    except (ValidatorError, KeyError, TypeError, ValueError, AttributeError, OSError,
+            subprocess.SubprocessError, csv.Error, RecursionError, OverflowError) as exc:
         failed = Check(identifier, check_function.__name__.removeprefix("check_").replace("_", " "))
         failed.not_executed = f"{type(exc).__name__}: {exc}"
         return failed
@@ -613,14 +774,14 @@ def execute(identifier: str, check_function: Callable[[Any], Check], subject: An
 def load_baseline(text: str | None) -> tuple[dict[str, str], dict[str, str]]:
     if text is None:
         return {}, {}
-    try:
-        document = json.loads(text)
-    except json.JSONDecodeError as exc:
-        raise ValidatorError(f"baseline is not valid JSON: {exc}") from exc
-    if not isinstance(document, dict) or document.get("schema") != BASELINE_SCHEMA:
+    document = _document(text, "baseline")
+    if document.get("schema") != BASELINE_SCHEMA:
         raise ValidatorError("baseline has an unknown schema")
-    modes = {str(key): str(value) for key, value in dict(document.get("modes", {})).items()}
-    accepted = {str(key): str(value) for key, value in dict(document.get("accepted_findings", {})).items()}
+    for field_name in ("note", "analysed_commit"):
+        if field_name in document:
+            _string(document[field_name])
+    modes = {key: _string(value) for key, value in _object(document.get("modes", {})).items()}
+    accepted = {key: _string(value) for key, value in _object(document.get("accepted_findings", {})).items()}
     if any(value not in (BLOCKING, ADVISORY) for value in modes.values()):
         raise ValidatorError("baseline modes must be BLOCKING or ADVISORY")
     return modes, accepted
@@ -714,6 +875,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             context["base"] = diff.base.ref
             checks.extend(execute(identifier, function, diff) for identifier, function in DIFFERENCE_CHECKS)
         if args.write_baseline is not None:
+            if any(check.not_executed for check in checks):
+                raise ValidatorError("cannot baseline incomplete checks")
             document = baseline_document(checks, context["head"], args.reference)
             args.write_baseline.write_text(json.dumps(document, indent=2, sort_keys=True) + "\n", encoding="utf-8")
             print(f"baseline written: {len(document['accepted_findings'])} finding(s)")
@@ -722,12 +885,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.baseline is not None:
             baseline_text = args.baseline.read_text(encoding="utf-8")
         elif args.baseline_ref:
-            baseline_text = GitTree(args.repo, args.baseline_ref).read(BASELINE_PATH)
+            baseline_text = GitTree(args.repo, args.baseline_ref).require(BASELINE_PATH)
         modes, accepted = load_baseline(baseline_text)
         result = report(checks, modes, accepted, context)
         print(json.dumps(result, indent=2, sort_keys=True))
         return 1 if result["status"] == "FAIL" else 0
-    except (ValidatorError, OSError) as exc:
+    except (ValidatorError, OSError, UnicodeError) as exc:
         print(json.dumps({"error": str(exc), "schema": SCHEMA, "status": "NOT_EXECUTED"}, indent=2, sort_keys=True))
         return 2
 
