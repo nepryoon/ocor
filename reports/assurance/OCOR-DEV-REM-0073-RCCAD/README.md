@@ -356,3 +356,41 @@ are under `artefacts/`.
 
 0049 remains NOT_COMPLETED. No 0049 record or G4 manifest change was
 made. The full local gate, preventive review and campaign remain pending.
+
+## Regression checkpoint, iteration 5 of estimate 4, repair cycle 0
+
+Codex (OpenAI, PO designation gpt-6.3-astra) merged main
+`90dda2f7e2daa0d2890b9cd0c948d2f578084555` into the work branch.
+Only the three state files changed. The 75 current heads on main still
+pin the budget test in 0004 and 0049 only. The 128 measured inputs of
+the existing 0004 candidate all match. Its original run stands.
+
+The fresh 0049 run on `d290ce7c3c2a1118b1dc609084022e31eec816bb`
+started at 02:02:10 UTC on 14 December 2026. Starting shortly after the
+quarter hour allowed the Helm case to observe the scheduled backup.
+The schedule, test order, limits and commands stayed unchanged. The
+previous interrupted attempt contributes no results.
+
+- `uv run pytest -q ocor-runtime/tests/tasks/test_ocor_dev_0049.py`
+  passed 390 cases in 2,216.06 seconds. Every JUnit identity matched
+  collection in order. There were no skips, errors or failures.
+- The supervisor measured 2,219.987 seconds against the 2,700 second
+  limit. The Helm case took 340.397 seconds. Both unhealthy events were
+  the expected readiness denial. The observer confirmed removal of the
+  owned kind node. Reset found no residual containers, networks or volumes.
+- The measured trace contains 137 files and seven directory listings.
+  All static imports were observed. The record, output and trace share
+  the stem `reports/evidence/G4/OCOR-DEV-0049.requalified-rem0073`.
+  Only the regression of `OCOR-DEV-0049-requalified-rem0071-786baeec93df`
+  is superseded. No requirement credit is claimed. Removing the 375 bytes
+  inserted before the first original object restores the G4 manifest.
+
+The 0049 backlog validation (`validate_runtime_evidence.py --non-skipped`)
+passed. The current-head and drift checks passed across 75 tasks and
+980 inputs. One additional diagnostic failed on both main and this branch.
+Running `ocor-runtime/tools/evidence_manifest.py validate` with
+`--task OCOR-DEV-0049 --non-skipped --manifest reports/evidence/G4/MANIFEST.json`
+reported `executed command/result cardinality mismatch`. The chain through
+REM-0071 reaches the unchanged REM-0032 record with 33 commands and 72
+cases. The mandatory workflow runs this check on 0004. The diagnostic
+remains a failure. No sealed record or validation rule was changed.
