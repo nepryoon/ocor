@@ -490,6 +490,44 @@ class BoundaryChecks(unittest.TestCase):
                 with self.subTest(token=token, form=form), self.assertRaises(V.ValidatorError):
                     MemoryTree({"p": form % token}).json("p")
 
+    def test_git_names_round_trip_without_newline_translation(self) -> None:
+        from itertools import product
+
+        separators = ("\r", "\n", "\r\n")
+        files = {f"d/a{x}b{y}c": f"value {i}\n" for i, (x, y) in enumerate(product(separators, repeat=2))}
+        repo = self.repository({}, files)
+        diff = repo.difference()
+        self.assertEqual(diff.changes, tuple(("A", name) for name in sorted(files)))
+        self.assertEqual(diff.head.files("d", "c"), sorted(files))
+        self.assertEqual({name: diff.head.read(name) for name in files}, files)
+        self.assertEqual(diff.added_lines(), [(name, files[name].rstrip("\n")) for name in sorted(files)])
+
+    def test_git_response_types_and_object_ids(self) -> None:
+        from unittest.mock import patch
+
+        good = "1" * 40
+        self.assertEqual(V._oid(good + "\n"), good)
+        for oid in ("", "é" * 40, "g" * 40, good + "\n\n", good[:-1]):
+            with self.subTest(oid=oid), self.assertRaises(V.ValidatorError):
+                V._oid(oid)
+        for result in (None, {}, [None], subprocess.CompletedProcess([], False, good, ""),
+                       subprocess.CompletedProcess([], 0.0, good, ""), subprocess.CompletedProcess([], 0, None, ""),
+                       subprocess.CompletedProcess([], 0, good, []), subprocess.CompletedProcess([], 1, good, "")):
+            with self.subTest(result=result), patch.object(V, "run_git", return_value=result):
+                with self.assertRaises(V.ValidatorError):
+                    V._git(Path("."), "rev-parse", "HEAD")
+
+    def test_nested_unicode_keys_and_values(self) -> None:
+        for encoded in (r'"\ud800"', r'"\udfff"', r'"\ud83d\ude00"'):
+            for pair in (encoded + ":1", '"key":' + encoded):
+                data = '{"nested":[{' + pair + '}]}'
+                with self.subTest(pair=pair):
+                    if encoded == r'"\ud83d\ude00"':
+                        self.assertEqual(V._document(data, "fixture"), json.loads(data))
+                    else:
+                        with self.assertRaises(V.ValidatorError):
+                            V._document(data, "fixture")
+
     def test_added_lines_are_data_even_if_they_look_like_headers(self) -> None:
         paths = ("a", "d/b c", "d/é", "d/with\ttab", "d/with\nline")
         content = "++ b/file\n@@ -0 +1 @@\n+more\n"
