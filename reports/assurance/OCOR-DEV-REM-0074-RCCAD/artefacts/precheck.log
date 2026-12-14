@@ -1,0 +1,72 @@
+import ast, hashlib, json, subprocess, sys
+from pathlib import Path
+from collections import Counter
+
+def git(*args):
+    return subprocess.check_output(["git", *args]).decode().strip()
+
+def read(p):
+    return json.loads(Path(p).read_bytes())
+
+def sha(p):
+    return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+
+if not __debug__:
+    raise RuntimeError("Run without -O")
+p = Path("reports/assurance/OCOR-DEV-REM-0074-RCCAD/OCOR-DEV-REM-0074.json")
+r = read(p)
+table = read(r["self_check"]["table"])
+counts = Counter()
+tests = set()
+inventory = table["inventory"]["inventory"]
+sites = set()
+for row in table["rows"]:
+    source, fn, path = row["file"], row["function"], row["paths"]
+    assert fn in inventory[source]["functions"] and path and row["tests"] and row["oracle"]
+    assert (source, fn, path) not in sites
+    sites.add((source, fn, path))
+    tests.update(row["tests"])
+    assert set(row["cells"]) == {"utf8", "types", "finite", "resources", "normative"}
+    for k, cell in row["cells"].items():
+        mode, explanation = cell.split(" ", 1)
+        assert mode in ("PASS", "FIXED", "N/A") and len(explanation.split()) >= 5 and explanation.endswith(".")
+        if row["rereads"] and k in ("utf8", "types", "finite"):
+            assert mode != "N/A"
+        if mode == "FIXED":
+            assert "Collisioni" in explanation or "non valido" in explanation
+        counts[mode] += 1
+for source, info in inventory.items():
+    fns = [n.name for n in ast.walk(ast.parse(Path(source).read_bytes())) if isinstance(n, ast.FunctionDef)]
+    assert sorted(fns) == sorted(x.split(".")[-1] for x in info["functions"])
+    for fn, line, call in info["sites"]:
+        if source == "scripts/validate_alignment_invariants.py" or (source.endswith("test_kind_teardown_observation.py") and 1183 <= line <= 1356):
+            assert (source, fn, f"{call} @ {line}") in sites
+collected = subprocess.check_output([sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider", *sorted(tests)], timeout=120).decode().splitlines()
+assert sorted(x.strip() for x in collected if "::" in x) == sorted(tests)
+ref = r["requalification"]
+g2 = read(ref["record"])
+roles = r["roles"]
+checks = [
+    sha(ref["record"]) == ref["sha256"],
+    roles == g2["roles"],
+    {i["provider"] for i in roles["implementers"]} == set(roles["verifier_excluded_providers"]) == {"OpenAI", "Anthropic"},
+    roles["implementers"][1]["agent"] == "Codex",
+    roles["implementers"][1]["model"] == "gpt-6.3-astra",
+    roles["implementers"][0]["agent"] == "Claude Fable 5.2",
+    roles["verifier_status"] == "PENDING_INDEPENDENT_VERIFICATION",
+    r["verification"] == r["campaign"] == "NOT_EXECUTED",
+    r["repair_cycle"] == g2["repair_cycle"] == 0,
+    ref["execution_commit"] == r["git_regression"]["green"] == g2["commit"],
+    r["branch"] == g2["environment"]["branch"],
+    r["base_sha"] == table["inventory"]["base"],
+    r["commit"] == table["inventory"]["head"],
+    r["self_check"]["table_sha256"] == sha(r["self_check"]["table"]),
+    r["claims"] == g2["claims"],
+    git("rev-parse","HEAD:inputs") == g2["inputs"]["inputs_tree"],
+    sha(g2["raw_output_path"]) == g2["raw_output_sha256"],
+    sha(g2["input_measurement"]["trace_path"]) == g2["input_measurement"]["trace_sha256"],
+]
+assert all(checks), [i for i,v in enumerate(checks) if not v]
+for item, path in [(r,p),(g2,ref["record"])]:
+    subprocess.run([sys.executable,"scripts/check_execution_commit_inputs.py","--execution-commit",item["commit"],"--record",str(path)],check=True,timeout=120)
+print(json.dumps(dict(head=git("rev-parse","HEAD"),rows=len(sites),cells=counts,tests=len(tests),role_checks=len(checks),errors=[],status="PASS"),sort_keys=True))

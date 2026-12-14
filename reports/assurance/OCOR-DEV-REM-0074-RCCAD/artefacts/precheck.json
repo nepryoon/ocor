@@ -1,0 +1,3117 @@
+{
+  "authority": [
+    "SELF-CHECK-PATH-INVENTORY (2026-11-09)",
+    "SELF-CHECK-CHECKLIST (2026-11-08)",
+    "SELF-CHECK-CLASS-COVERAGE (2026-11-08)",
+    "TEXT-FORM-AND-PORT-ANSWER-CLASSES (2026-11-09)",
+    "SELF-CHECK-ORACOLO (2026-11-14)"
+  ],
+  "inventory": {
+    "base": "264a196733a2714e37932a676ef441ad06f62df8",
+    "changed": [
+      ".github/workflows/ocor-alignment-guard.yml",
+      "reports/assurance/OCOR-DEV-REM-0074-RCCAD/README.md",
+      "reports/development/ALIGNMENT_BASELINE.json",
+      "reports/development/decision_requests/FABLE52-ALIGNMENT-GUARD-ENFORCEMENT.md",
+      "reports/development/decision_requests/FABLE52-EVIDENCE-TOOLS-VERSIONING.md",
+      "reports/development/decision_requests/FABLE52-LOOP-INSTRUCTIONS-AND-ARCHIVE.md",
+      "reports/development/decision_requests/FABLE52-PLAN-STATE-DOC-REFRESH.md",
+      "reports/development/decision_requests/FABLE52-POST-POC-PROGRAMME.md",
+      "reports/development/decision_requests/FABLE52-RUNTIME-PACKAGING-AND-CLI.md",
+      "reports/development/decision_requests/FABLE52-SCOPE-ALLOWLIST-DATA.md",
+      "reports/evidence/G2/MANIFEST.json",
+      "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0074.json",
+      "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0074.log",
+      "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0074.trace",
+      "reports/planning/OCOR_PLAN_RUN_STATE.json",
+      "reports/review/OCOR_FABLE52_AUDIT_2026-11-11.md",
+      "reports/tests/test_kind_teardown_observation.py",
+      "reports/tests/test_validate_alignment_invariants.py",
+      "reports/traceability/OCOR_TEST_REVERSE_TRACEABILITY_INDEX.json",
+      "scripts/validate_alignment_invariants.py",
+      "scripts/validate_ocor_development_plan.py"
+    ],
+    "head": "91c614c2807789e11f1b0fc97d882400d07f8c2e",
+    "inventory": {
+      "reports/tests/test_kind_teardown_observation.py": {
+        "functions": [
+          "Clock.__init__",
+          "Clock.now",
+          "Clock.sleep",
+          "Docker.__init__",
+          "Docker.run",
+          "state",
+          "TeardownObservation.inspect",
+          "TeardownObservation.test_removal_in_progress_running_then_stopped_then_absent",
+          "TeardownObservation.test_already_absent_with_bound_remover",
+          "TeardownObservation.test_docker29_absence_message_is_recognised",
+          "TeardownObservation.test_crash_node_present_without_intent_is_fatal",
+          "TeardownObservation.test_live_node_without_intent_is_fatal",
+          "TeardownObservation.test_destroy_without_bound_remover_is_fatal",
+          "TeardownObservation.test_oom_state_or_event_is_fatal",
+          "TeardownObservation.test_restart_state_or_event_is_fatal",
+          "TeardownObservation.test_window_expired_with_intent_is_fatal",
+          "TeardownObservation.test_missing_foreign_or_unowned_destroy_event_is_fatal",
+          "TeardownObservation.test_remover_outside_window_or_after_destroy_is_fatal",
+          "TeardownObservation.test_daemon_unavailable_or_identity_mismatch_is_fatal",
+          "TeardownObservation.test_pid_change_and_failed_service_remain_fatal",
+          "TeardownObservation.test_sampler_requires_exact_group_binary_and_arguments",
+          "ProbeTimeoutObservation.exercise",
+          "ProbeTimeoutObservation.exercise.run",
+          "ProbeTimeoutObservation.exercise.inspector",
+          "ProbeTimeoutObservation.test_inspect_and_exec_timeout_then_proven_absence_accepted",
+          "ProbeTimeoutObservation.test_timeout_node_present_at_window_expiry_rejected",
+          "ProbeTimeoutObservation.test_daemon_timeout_expires_without_removal_proof",
+          "ProbeTimeoutObservation.test_timeout_absence_without_destroy_or_remover_rejected",
+          "ProbeTimeoutObservation.test_timeout_oom_or_restart_state_and_event_rejected",
+          "ProbeTimeoutObservation.test_foreign_timeout_is_not_suppressed",
+          "ProbeTimeoutObservation.test_confirm_missing_node_timeout_enters_same_proof_path",
+          "ProbeTimeoutObservation.test_confirm_missing_node_timeout_enters_same_proof_path.run",
+          "booting",
+          "BootstrapExecProbe.exercise",
+          "BootstrapExecProbe.exercise.run",
+          "BootstrapExecProbe.test_failed_bootstrap_probe_then_success_inside_window_is_accepted",
+          "BootstrapExecProbe.test_admitted_node_with_zero_restarts_is_accepted",
+          "BootstrapExecProbe.test_probe_timeout_then_success_inside_window_is_accepted",
+          "BootstrapExecProbe.test_failed_probe_then_intended_removal_keeps_v2_proof_path",
+          "BootstrapExecProbe.test_disappearance_after_recovery_with_empty_history_is_rejected",
+          "BootstrapExecProbe.test_probe_failing_until_window_expiry_is_rejected",
+          "BootstrapExecProbe.test_probe_never_active_until_window_expiry_is_rejected",
+          "BootstrapExecProbe.test_oom_restart_or_pid_change_during_window_is_rejected",
+          "BootstrapExecProbe.test_admitted_node_with_service_restarts_is_rejected",
+          "BootstrapExecProbe.test_unadmitted_recovered_restart_still_fails_original_checks",
+          "BootstrapExecProbe.test_identity_mismatch_during_window_is_rejected",
+          "BootstrapExecProbe.test_other_exec_commands_are_not_retried",
+          "BootstrapExecProbe.test_other_exec_commands_are_not_retried.inspector",
+          "BootstrapExecProbe.test_failed_exec_records_bounded_redacted_stderr_and_exit_code",
+          "BootstrapExecProbe.test_successful_probes_carry_no_stderr_field",
+          "move_scope_gate_before_provisioning",
+          "normalize_rem0034_secret_scanner",
+          "retire_integrated_0049_pin",
+          "normalize_rem0038_campaign",
+          "normalize_rem0042_campaign",
+          "normalize_rem0038_workflow",
+          "normalize_rem0037_workflow",
+          "assert_governed_workflow",
+          "observation_only_proof",
+          "observation_only_proof.source",
+          "observation_only_proof.DiagnosticsOnly.visit_Call",
+          "observation_only_proof.DiagnosticsOnly.visit_Dict",
+          "observation_only_proof.assignments",
+          "observation_only_proof.value",
+          "ExecutionInvariants.test_integrated_0049_is_qualified_at_the_current_revision",
+          "ExecutionInvariants.test_workflow_invariant_rejects_every_unapproved_change",
+          "ExecutionInvariants.test_bootstrap_probe_change_is_observation_only_against_main",
+          "ExecutionInvariants.test_execution_ast_and_workflows_are_identical",
+          "bootstrap_probe_proof",
+          "bootstrap_probe_proof.read",
+          "bootstrap_probe_proof.old",
+          "bootstrap_probe_proof.DropExport.visit_Dict",
+          "bootstrap_probe_proof.constants",
+          "Rem0038GuardAdmission.failing_proofs",
+          "Rem0038GuardAdmission.test_the_exact_delta_is_admitted_and_normalised_to_the_baseline_literal",
+          "Rem0038GuardAdmission.test_every_other_campaign_difference_still_fails",
+          "Rem0038GuardAdmission.test_every_other_workflow_difference_still_fails",
+          "Rem0042GuardAdmission.test_the_exact_delta_is_admitted_and_normalised_to_the_baseline_literal",
+          "Rem0042GuardAdmission.test_every_other_campaign_difference_still_fails",
+          "Rem0037GuardAdmission.test_the_lane_guard_module_runs_in_the_validation_closure_guard_step",
+          "Rem0037GuardAdmission.test_the_exact_delta_is_admitted_and_normalised_to_the_baseline_command",
+          "Rem0037GuardAdmission.test_every_other_workflow_difference_still_fails",
+          "baseline_bytes",
+          "baseline_text",
+          "baseline_workflows",
+          "observer_constants",
+          "normalize_rem0068_workflow",
+          "_alignment_guard_sha256",
+          "current_baseline_proof",
+          "current_baseline_proof.current",
+          "current_guard_failures",
+          "AlignmentWorkflowAdmission.setUp",
+          "AlignmentWorkflowAdmission.test_exact_guard_is_reported_separately_and_preserves_all_nine_digests",
+          "AlignmentWorkflowAdmission.test_only_the_authorised_addition_is_accepted",
+          "AlignmentWorkflowAdmission.test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift",
+          "AlignmentWorkflowAdmission.test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift.reject",
+          "GuardBaselineConsolidation.test_the_working_tree_passes_the_current_proof",
+          "GuardBaselineConsolidation.test_relocations_of_admitted_fragments_are_rejected",
+          "GuardBaselineConsolidation.test_comment_only_edits_are_rejected",
+          "GuardBaselineConsolidation.test_a_workflow_absent_at_the_baseline_is_rejected",
+          "GuardBaselineConsolidation.test_the_baseline_is_the_rem0041_integration_merge_and_an_ancestor",
+          "GuardBaselineConsolidation.test_the_current_proof_covers_every_workflow_and_the_supervisor",
+          "GuardBaselineConsolidation.test_the_frozen_chain_reduces_the_baseline_to_9b4d3be_and_7cd5f7a",
+          "GuardBaselineConsolidation.test_a_workflow_removed_or_renamed_is_rejected",
+          "GuardBaselineConsolidation.test_observer_drift_is_rejected",
+          "normalize_rem0063_ci_argv_launcher",
+          "Rem0063CiArgvLauncherGuardAdmission._working_campaign",
+          "Rem0063CiArgvLauncherGuardAdmission.test_the_exact_delta_normalises_to_the_baseline_literal",
+          "Rem0063CiArgvLauncherGuardAdmission.test_every_other_difference_still_fails",
+          "rem0066_without_probe_trigger",
+          "fragment_offsets",
+          "_reverse_measured_part_job",
+          "normalize_rem0063_part_count",
+          "normalize_rem0066_workflow",
+          "Rem0063PartCountGuardAdmission.test_exact_delta_normalises_to_the_baseline_literal",
+          "Rem0063PartCountGuardAdmission.test_every_other_difference_still_fails",
+          "Rem0066GuardAdmission.test_the_exact_delta_is_admitted_and_normalised_to_the_baseline_bytes",
+          "Rem0066GuardAdmission.test_every_other_byte_difference_still_fails",
+          "_count_only_normalisation",
+          "_line_starts",
+          "rem0066_relocations",
+          "Rem0066GuardPosition.test_every_fragment_stands_at_its_declared_offsets",
+          "Rem0066GuardPosition.test_a_moved_fragment_fails_the_guard",
+          "Rem0066GuardPosition.test_the_classify_job_moved_before_the_aggregator_fails_the_guard",
+          "_rem0066_candidate",
+          "_rem0066_probed",
+          "Rem0066ProbeBranch._named",
+          "Rem0066ProbeBranch.test_one_line_of_this_guard_admits_the_probe_base",
+          "Rem0066ProbeBranch.test_the_trigger_line_stands_only_after_the_line_of_main",
+          "Rem0066ProbeBranch.test_only_a_probe_branch_of_the_unit_can_be_named",
+          "Rem0066ProbeBranch.test_a_moved_fragment_still_fails_on_the_probe_base",
+          "Rem0066ProbeBranch.test_the_workflows_carry_the_trigger_line_exactly_when_this_guard_names_a_branch",
+          "Rem0068GuardAdmission.test_the_exact_delta_is_admitted_and_normalised_to_the_baseline_line",
+          "Rem0068GuardAdmission.test_every_other_difference_of_the_real_workflow_still_fails",
+          "Rem0068GuardAdmission.test_restoring_the_baseline_workflow_fails_the_current_proof"
+        ],
+        "sites": [
+          [
+            "",
+            30,
+            "Path(__file__).resolve"
+          ],
+          [
+            "TeardownObservation.test_sampler_requires_exact_group_binary_and_arguments",
+            220,
+            "binary.write_text"
+          ],
+          [
+            "TeardownObservation.test_sampler_requires_exact_group_binary_and_arguments",
+            222,
+            "(pid / 'stat').write_text"
+          ],
+          [
+            "TeardownObservation.test_sampler_requires_exact_group_binary_and_arguments",
+            224,
+            "binary.resolve"
+          ],
+          [
+            "ProbeTimeoutObservation.exercise.run",
+            256,
+            "scenario.run"
+          ],
+          [
+            "BootstrapExecProbe.test_failed_exec_records_bounded_redacted_stderr_and_exit_code",
+            547,
+            "env.write_text"
+          ],
+          [
+            "observation_only_proof",
+            767,
+            "Path(__file__).resolve"
+          ],
+          [
+            "observation_only_proof.source",
+            772,
+            "subprocess.check_output"
+          ],
+          [
+            "observation_only_proof.DiagnosticsOnly.visit_Call",
+            779,
+            "ast.parse"
+          ],
+          [
+            "observation_only_proof",
+            792,
+            "ast.parse"
+          ],
+          [
+            "observation_only_proof",
+            792,
+            "ast.parse"
+          ],
+          [
+            "observation_only_proof.value",
+            809,
+            "ast.parse"
+          ],
+          [
+            "ExecutionInvariants.test_integrated_0049_is_qualified_at_the_current_revision",
+            828,
+            "Path(__file__).resolve"
+          ],
+          [
+            "ExecutionInvariants.test_integrated_0049_is_qualified_at_the_current_revision",
+            829,
+            "(root / '.github/workflows/ocor-validation-closure.yml').read_text"
+          ],
+          [
+            "ExecutionInvariants.test_workflow_invariant_rejects_every_unapproved_change",
+            850,
+            "Path(__file__).resolve"
+          ],
+          [
+            "ExecutionInvariants.test_workflow_invariant_rejects_every_unapproved_change",
+            852,
+            "subprocess.check_output"
+          ],
+          [
+            "ExecutionInvariants.test_workflow_invariant_rejects_every_unapproved_change",
+            875,
+            "subprocess.check_output"
+          ],
+          [
+            "bootstrap_probe_proof",
+            917,
+            "Path(__file__).resolve"
+          ],
+          [
+            "bootstrap_probe_proof.old",
+            925,
+            "subprocess.check_output"
+          ],
+          [
+            "bootstrap_probe_proof",
+            936,
+            "ast.parse"
+          ],
+          [
+            "bootstrap_probe_proof",
+            937,
+            "ast.parse"
+          ],
+          [
+            "bootstrap_probe_proof",
+            937,
+            "read"
+          ],
+          [
+            "bootstrap_probe_proof",
+            939,
+            "read"
+          ],
+          [
+            "bootstrap_probe_proof.constants",
+            942,
+            "ast.parse"
+          ],
+          [
+            "bootstrap_probe_proof",
+            947,
+            "read"
+          ],
+          [
+            "bootstrap_probe_proof",
+            948,
+            "ast.parse"
+          ],
+          [
+            "bootstrap_probe_proof",
+            948,
+            "read"
+          ],
+          [
+            "bootstrap_probe_proof",
+            956,
+            "read"
+          ],
+          [
+            "Rem0037GuardAdmission.test_the_lane_guard_module_runs_in_the_validation_closure_guard_step",
+            1073,
+            "Path(__file__).resolve"
+          ],
+          [
+            "Rem0037GuardAdmission.test_the_lane_guard_module_runs_in_the_validation_closure_guard_step",
+            1074,
+            "(root / self.CLOSURE).read_text"
+          ],
+          [
+            "baseline_bytes",
+            1125,
+            "Path(__file__).resolve"
+          ],
+          [
+            "baseline_bytes",
+            1126,
+            "subprocess.check_output"
+          ],
+          [
+            "baseline_workflows",
+            1134,
+            "Path(__file__).resolve"
+          ],
+          [
+            "baseline_workflows",
+            1135,
+            "subprocess.check_output"
+          ],
+          [
+            "observer_constants",
+            1140,
+            "ast.parse"
+          ],
+          [
+            "_alignment_guard_sha256",
+            1188,
+            "path.stat"
+          ],
+          [
+            "_alignment_guard_sha256",
+            1192,
+            "subprocess.check_output"
+          ],
+          [
+            "_alignment_guard_sha256",
+            1198,
+            "path.read_bytes"
+          ],
+          [
+            "current_baseline_proof",
+            1228,
+            "Path(__file__).resolve"
+          ],
+          [
+            "current_baseline_proof.current",
+            1235,
+            "file.read_bytes"
+          ],
+          [
+            "current_baseline_proof",
+            1238,
+            "(root / WORKFLOW_DIR).rglob"
+          ],
+          [
+            "current_baseline_proof",
+            1267,
+            "ast.parse"
+          ],
+          [
+            "AlignmentWorkflowAdmission.setUp",
+            1293,
+            "Path(__file__).resolve"
+          ],
+          [
+            "AlignmentWorkflowAdmission.setUp",
+            1294,
+            "(self.root / self.PATH).read_bytes"
+          ],
+          [
+            "AlignmentWorkflowAdmission.test_only_the_authorised_addition_is_accepted",
+            1312,
+            "(self.root / old).read_bytes"
+          ],
+          [
+            "AlignmentWorkflowAdmission.test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift",
+            1332,
+            "subprocess.run"
+          ],
+          [
+            "AlignmentWorkflowAdmission.test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift",
+            1333,
+            "subprocess.run"
+          ],
+          [
+            "AlignmentWorkflowAdmission.test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift",
+            1351,
+            "path.write_text"
+          ],
+          [
+            "AlignmentWorkflowAdmission.test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift",
+            1353,
+            "subprocess.run"
+          ],
+          [
+            "AlignmentWorkflowAdmission.test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift",
+            1356,
+            "subprocess.run"
+          ],
+          [
+            "GuardBaselineConsolidation.test_the_baseline_is_the_rem0041_integration_merge_and_an_ancestor",
+            1403,
+            "Path(__file__).resolve"
+          ],
+          [
+            "GuardBaselineConsolidation.test_the_baseline_is_the_rem0041_integration_merge_and_an_ancestor",
+            1405,
+            "subprocess.run"
+          ],
+          [
+            "Rem0063CiArgvLauncherGuardAdmission._working_campaign",
+            1472,
+            "(Path(__file__).resolve().parents[2] / self.CAMPAIGN).read_text"
+          ],
+          [
+            "Rem0063CiArgvLauncherGuardAdmission._working_campaign",
+            1472,
+            "Path(__file__).resolve"
+          ],
+          [
+            "Rem0063CiArgvLauncherGuardAdmission.test_every_other_difference_still_fails",
+            1519,
+            "Path(__file__).resolve"
+          ],
+          [
+            "Rem0063PartCountGuardAdmission.test_exact_delta_normalises_to_the_baseline_literal",
+            1843,
+            "Path(__file__).resolve"
+          ],
+          [
+            "Rem0063PartCountGuardAdmission.test_exact_delta_normalises_to_the_baseline_literal",
+            1845,
+            "(root / path).read_text"
+          ],
+          [
+            "Rem0063PartCountGuardAdmission.test_every_other_difference_still_fails",
+            1854,
+            "Path(__file__).resolve"
+          ],
+          [
+            "Rem0063PartCountGuardAdmission.test_every_other_difference_still_fails",
+            1857,
+            "(root / path).read_text"
+          ],
+          [
+            "Rem0066GuardAdmission.test_the_exact_delta_is_admitted_and_normalised_to_the_baseline_bytes",
+            1891,
+            "Path(__file__).resolve"
+          ],
+          [
+            "Rem0066GuardAdmission.test_the_exact_delta_is_admitted_and_normalised_to_the_baseline_bytes",
+            1893,
+            "(root / path).read_text"
+          ],
+          [
+            "Rem0066GuardAdmission.test_every_other_byte_difference_still_fails",
+            1906,
+            "Path(__file__).resolve"
+          ],
+          [
+            "Rem0066GuardAdmission.test_every_other_byte_difference_still_fails",
+            1907,
+            "(root / '.github/workflows/ocor-delivery-activation.yml').read_text"
+          ],
+          [
+            "Rem0066GuardAdmission.test_every_other_byte_difference_still_fails",
+            1908,
+            "(root / '.github/workflows/ocor-rccad.yml').read_text"
+          ],
+          [
+            "Rem0066GuardAdmission.test_every_other_byte_difference_still_fails",
+            1909,
+            "(root / '.github/workflows/ocor-validation-closure.yml').read_text"
+          ],
+          [
+            "Rem0066GuardAdmission.test_every_other_byte_difference_still_fails",
+            1939,
+            "(root / path).read_text"
+          ],
+          [
+            "Rem0066GuardPosition.test_every_fragment_stands_at_its_declared_offsets",
+            2012,
+            "Path(__file__).resolve"
+          ],
+          [
+            "Rem0066GuardPosition.test_every_fragment_stands_at_its_declared_offsets",
+            2017,
+            "(root / path).read_text"
+          ],
+          [
+            "Rem0066GuardPosition.test_a_moved_fragment_fails_the_guard",
+            2028,
+            "Path(__file__).resolve"
+          ],
+          [
+            "Rem0066GuardPosition.test_a_moved_fragment_fails_the_guard",
+            2031,
+            "(root / path).read_text"
+          ],
+          [
+            "Rem0066GuardPosition.test_the_classify_job_moved_before_the_aggregator_fails_the_guard",
+            2045,
+            "Path(__file__).resolve"
+          ],
+          [
+            "Rem0066GuardPosition.test_the_classify_job_moved_before_the_aggregator_fails_the_guard",
+            2052,
+            "(root / path).read_text"
+          ],
+          [
+            "_rem0066_candidate",
+            2074,
+            "Path(__file__).resolve"
+          ],
+          [
+            "_rem0066_candidate",
+            2075,
+            "(root / path).read_text"
+          ],
+          [
+            "Rem0066ProbeBranch.test_the_workflows_carry_the_trigger_line_exactly_when_this_guard_names_a_branch",
+            2183,
+            "Path(__file__).resolve"
+          ],
+          [
+            "Rem0066ProbeBranch.test_the_workflows_carry_the_trigger_line_exactly_when_this_guard_names_a_branch",
+            2187,
+            "(root / path).read_text"
+          ],
+          [
+            "Rem0068GuardAdmission.test_the_exact_delta_is_admitted_and_normalised_to_the_baseline_line",
+            2201,
+            "Path(__file__).resolve"
+          ],
+          [
+            "Rem0068GuardAdmission.test_the_exact_delta_is_admitted_and_normalised_to_the_baseline_line",
+            2202,
+            "(root / self.TOOLING).read_text"
+          ],
+          [
+            "Rem0068GuardAdmission.test_every_other_difference_of_the_real_workflow_still_fails",
+            2214,
+            "Path(__file__).resolve"
+          ],
+          [
+            "Rem0068GuardAdmission.test_every_other_difference_of_the_real_workflow_still_fails",
+            2215,
+            "(root / self.TOOLING).read_text"
+          ]
+        ]
+      },
+      "reports/tests/test_validate_alignment_invariants.py": {
+        "functions": [
+          "load_validator",
+          "MemoryTree.__init__",
+          "MemoryTree.read",
+          "MemoryTree.exists",
+          "MemoryTree.files",
+          "keys",
+          "plan_tree",
+          "SnapshotChecks.test_plan_parity_passes_when_text_and_backlog_agree",
+          "SnapshotChecks.test_plan_parity_reports_each_disagreement",
+          "SnapshotChecks.test_workflow_pins",
+          "SnapshotChecks.test_dependency_pins_and_runtime_imports",
+          "SnapshotChecks.test_document_links",
+          "SnapshotChecks.test_fence_parity",
+          "SnapshotChecks.test_fence_parity.tree",
+          "SnapshotChecks.test_register_status_follows_merged_units",
+          "SnapshotChecks.test_register_status_follows_merged_units.tree",
+          "SnapshotChecks.test_unreadable_input_is_not_executed_never_pass",
+          "Repository.__init__",
+          "Repository.git",
+          "Repository.commit",
+          "Repository.difference",
+          "Repository.close",
+          "DifferenceChecks.run_checks",
+          "DifferenceChecks.test_permitted_change_passes_every_blocking_check",
+          "DifferenceChecks.test_immutable_surfaces",
+          "DifferenceChecks.test_claim_change_and_fence_change",
+          "DifferenceChecks.test_sealed_evidence_is_append_only",
+          "DifferenceChecks.test_out_of_repo_tool_personal_data_workflow_and_control_surface",
+          "BaselineAndReport.finding",
+          "BaselineAndReport.test_new_finding_fails_only_in_a_blocking_check",
+          "BaselineAndReport.test_baselined_finding_does_not_fail_and_a_second_one_does",
+          "BaselineAndReport.test_baseline_round_trip_and_rejections",
+          "BoundaryChecks.repository",
+          "BoundaryChecks.unavailable",
+          "BoundaryChecks.test_strict_json_on_disk_and_git",
+          "BoundaryChecks.test_optional_absence_and_failed_directory_reads",
+          "BoundaryChecks.test_git_absence_listing_and_io_failure",
+          "BoundaryChecks.test_git_process_errors_and_malformed_output",
+          "BoundaryChecks.test_bad_baseline_and_explicit_missing_baseline",
+          "BoundaryChecks.test_d02_claims_and_methodology_types_on_both_sides",
+          "BoundaryChecks.test_d03_malformed_base_record_does_not_authorise_rewrite",
+          "BoundaryChecks.test_d03_malformed_manifest_never_becomes_an_empty_set",
+          "BoundaryChecks.test_snapshot_fields_reject_implicit_coercion",
+          "BoundaryChecks.test_permutations_and_round_trips",
+          "BoundaryChecks.test_typed_fields_and_non_finite_numbers",
+          "BoundaryChecks.test_git_names_round_trip_without_newline_translation",
+          "BoundaryChecks.test_git_response_types_and_object_ids",
+          "BoundaryChecks.test_nested_unicode_keys_and_values",
+          "BoundaryChecks.test_added_lines_are_data_even_if_they_look_like_headers",
+          "BoundaryChecks.test_git_invalid_utf8_and_missing_blob",
+          "BoundaryChecks.test_listing_and_process_failures_are_typed",
+          "BoundaryChecks.test_listing_and_process_failures_are_typed.malformed",
+          "BoundaryChecks.test_baseline_write_error_and_incomplete_snapshot",
+          "BoundaryChecks.test_listed_snapshot_file_disappears_or_is_invalid"
+        ],
+        "sites": [
+          [
+            "",
+            22,
+            "Path(__file__).resolve"
+          ],
+          [
+            "Repository.git",
+            161,
+            "subprocess.run"
+          ],
+          [
+            "Repository.commit",
+            171,
+            "target.write_text"
+          ],
+          [
+            "BoundaryChecks.test_strict_json_on_disk_and_git",
+            330,
+            "directory.json"
+          ],
+          [
+            "BoundaryChecks.test_strict_json_on_disk_and_git",
+            337,
+            "tree.json"
+          ],
+          [
+            "BoundaryChecks.test_optional_absence_and_failed_directory_reads",
+            343,
+            "tree.read"
+          ],
+          [
+            "BoundaryChecks.test_optional_absence_and_failed_directory_reads",
+            344,
+            "tree.exists"
+          ],
+          [
+            "BoundaryChecks.test_optional_absence_and_failed_directory_reads",
+            345,
+            "tree.files"
+          ],
+          [
+            "BoundaryChecks.test_optional_absence_and_failed_directory_reads",
+            347,
+            "(root / 'file').write_text"
+          ],
+          [
+            "BoundaryChecks.test_optional_absence_and_failed_directory_reads",
+            351,
+            "tree.read"
+          ],
+          [
+            "BoundaryChecks.test_optional_absence_and_failed_directory_reads",
+            353,
+            "tree.files"
+          ],
+          [
+            "BoundaryChecks.test_optional_absence_and_failed_directory_reads",
+            355,
+            "tree.exists"
+          ],
+          [
+            "BoundaryChecks.test_git_absence_listing_and_io_failure",
+            362,
+            "tree.read"
+          ],
+          [
+            "BoundaryChecks.test_git_absence_listing_and_io_failure",
+            363,
+            "tree.exists"
+          ],
+          [
+            "BoundaryChecks.test_git_absence_listing_and_io_failure",
+            364,
+            "tree.exists"
+          ],
+          [
+            "BoundaryChecks.test_git_absence_listing_and_io_failure",
+            365,
+            "tree.files"
+          ],
+          [
+            "BoundaryChecks.test_git_absence_listing_and_io_failure",
+            367,
+            "repository.difference().added_lines"
+          ],
+          [
+            "BoundaryChecks.test_git_absence_listing_and_io_failure",
+            369,
+            "tree.files"
+          ],
+          [
+            "BoundaryChecks.test_git_absence_listing_and_io_failure",
+            371,
+            "read"
+          ],
+          [
+            "BoundaryChecks.test_git_process_errors_and_malformed_output",
+            380,
+            "V.run_git"
+          ],
+          [
+            "BoundaryChecks.test_git_process_errors_and_malformed_output",
+            386,
+            "tree.files"
+          ],
+          [
+            "BoundaryChecks.test_git_process_errors_and_malformed_output",
+            388,
+            "tree.read"
+          ],
+          [
+            "BoundaryChecks.test_bad_baseline_and_explicit_missing_baseline",
+            409,
+            "json.loads"
+          ],
+          [
+            "BoundaryChecks.test_permutations_and_round_trips",
+            474,
+            "tree.json"
+          ],
+          [
+            "BoundaryChecks.test_typed_fields_and_non_finite_numbers",
+            494,
+            "MemoryTree({'p': form % token}).json"
+          ],
+          [
+            "BoundaryChecks.test_git_names_round_trip_without_newline_translation",
+            504,
+            "diff.head.files"
+          ],
+          [
+            "BoundaryChecks.test_git_names_round_trip_without_newline_translation",
+            505,
+            "diff.head.read"
+          ],
+          [
+            "BoundaryChecks.test_git_names_round_trip_without_newline_translation",
+            506,
+            "diff.added_lines"
+          ],
+          [
+            "BoundaryChecks.test_git_response_types_and_object_ids",
+            523,
+            "V._git"
+          ],
+          [
+            "BoundaryChecks.test_nested_unicode_keys_and_values",
+            531,
+            "V._document"
+          ],
+          [
+            "BoundaryChecks.test_nested_unicode_keys_and_values",
+            531,
+            "json.loads"
+          ],
+          [
+            "BoundaryChecks.test_nested_unicode_keys_and_values",
+            534,
+            "V._document"
+          ],
+          [
+            "BoundaryChecks.test_added_lines_are_data_even_if_they_look_like_headers",
+            542,
+            "diff.added_lines"
+          ],
+          [
+            "BoundaryChecks.test_git_invalid_utf8_and_missing_blob",
+            551,
+            "V.GitTree(repo.path, 'HEAD').read"
+          ],
+          [
+            "BoundaryChecks.test_git_invalid_utf8_and_missing_blob",
+            553,
+            "V.difference(repo.path, repo.base, 'HEAD').added_lines"
+          ],
+          [
+            "BoundaryChecks.test_git_invalid_utf8_and_missing_blob",
+            557,
+            "tree.read"
+          ],
+          [
+            "BoundaryChecks.test_listing_and_process_failures_are_typed",
+            566,
+            "V.run_git"
+          ],
+          [
+            "BoundaryChecks.test_listing_and_process_failures_are_typed",
+            579,
+            "tree.files"
+          ],
+          [
+            "BoundaryChecks.test_listing_and_process_failures_are_typed",
+            582,
+            "tree.read"
+          ],
+          [
+            "BoundaryChecks.test_baseline_write_error_and_incomplete_snapshot",
+            592,
+            "json.loads"
+          ],
+          [
+            "BoundaryChecks.test_baseline_write_error_and_incomplete_snapshot",
+            593,
+            "output.exists"
+          ]
+        ]
+      },
+      "scripts/validate_alignment_invariants.py": {
+        "functions": [
+          "Check.add",
+          "_object",
+          "_array",
+          "_string",
+          "_strings",
+          "_unique",
+          "_finite",
+          "_document",
+          "Tree.read",
+          "Tree.exists",
+          "Tree.files",
+          "Tree.require",
+          "Tree.json",
+          "DirectoryTree.__init__",
+          "DirectoryTree._mode",
+          "DirectoryTree.read",
+          "DirectoryTree.exists",
+          "DirectoryTree.files",
+          "run_git",
+          "_git",
+          "_oid",
+          "_fields",
+          "GitTree.__init__",
+          "GitTree._entries",
+          "GitTree.read",
+          "GitTree.exists",
+          "GitTree.files",
+          "check_plan_parity",
+          "register_requirements",
+          "check_requirement_universe",
+          "check_state_satellites",
+          "check_runner_config",
+          "workflow_findings",
+          "check_workflow_pins",
+          "runtime_requirements",
+          "requirement_name",
+          "check_dependency_pins",
+          "check_runtime_imports",
+          "check_document_links",
+          "_claims",
+          "claims_of",
+          "_fence",
+          "check_fence_parity",
+          "check_register_status",
+          "Difference.added_lines",
+          "difference",
+          "check_immutable_surfaces",
+          "check_claims_unchanged",
+          "sealed_at_base",
+          "manifest_entries",
+          "check_sealed_evidence",
+          "check_out_of_repo_tools",
+          "check_personal_data",
+          "check_workflow_changes",
+          "check_control_surfaces",
+          "execute",
+          "load_baseline",
+          "report",
+          "baseline_document",
+          "main"
+        ],
+        "sites": [
+          [
+            "_document",
+            162,
+            "json.loads"
+          ],
+          [
+            "Tree.require",
+            184,
+            "self.read"
+          ],
+          [
+            "Tree.json",
+            190,
+            "_document"
+          ],
+          [
+            "Tree.json",
+            190,
+            "self.require"
+          ],
+          [
+            "DirectoryTree.__init__",
+            196,
+            "root.resolve"
+          ],
+          [
+            "DirectoryTree.__init__",
+            197,
+            "self.root.stat"
+          ],
+          [
+            "DirectoryTree._mode",
+            208,
+            "self.root.stat"
+          ],
+          [
+            "DirectoryTree._mode",
+            212,
+            "target.lstat"
+          ],
+          [
+            "DirectoryTree.read",
+            222,
+            "self._mode"
+          ],
+          [
+            "DirectoryTree.read",
+            228,
+            "(self.root / path).read_text"
+          ],
+          [
+            "DirectoryTree.exists",
+            233,
+            "self._mode"
+          ],
+          [
+            "DirectoryTree.files",
+            236,
+            "self._mode"
+          ],
+          [
+            "DirectoryTree.files",
+            246,
+            "pending.pop().iterdir"
+          ],
+          [
+            "DirectoryTree.files",
+            247,
+            "path.lstat"
+          ],
+          [
+            "run_git",
+            263,
+            "subprocess.run"
+          ],
+          [
+            "_git",
+            277,
+            "run_git"
+          ],
+          [
+            "GitTree.__init__",
+            306,
+            "_git"
+          ],
+          [
+            "GitTree._entries",
+            313,
+            "_git"
+          ],
+          [
+            "GitTree.read",
+            324,
+            "self._entries"
+          ],
+          [
+            "GitTree.read",
+            330,
+            "_git"
+          ],
+          [
+            "GitTree.exists",
+            333,
+            "self._entries"
+          ],
+          [
+            "GitTree.files",
+            337,
+            "self._entries"
+          ],
+          [
+            "GitTree.files",
+            342,
+            "self._entries"
+          ],
+          [
+            "check_plan_parity",
+            350,
+            "tree.json"
+          ],
+          [
+            "check_plan_parity",
+            351,
+            "tree.read"
+          ],
+          [
+            "register_requirements",
+            379,
+            "tree.read"
+          ],
+          [
+            "check_requirement_universe",
+            388,
+            "tree.json"
+          ],
+          [
+            "check_requirement_universe",
+            389,
+            "tree.read"
+          ],
+          [
+            "check_requirement_universe",
+            392,
+            "csv.DictReader"
+          ],
+          [
+            "check_requirement_universe",
+            401,
+            "tree.json"
+          ],
+          [
+            "check_state_satellites",
+            411,
+            "tree.json"
+          ],
+          [
+            "check_state_satellites",
+            412,
+            "tree.json"
+          ],
+          [
+            "check_state_satellites",
+            413,
+            "tree.json"
+          ],
+          [
+            "check_state_satellites",
+            420,
+            "tree.json"
+          ],
+          [
+            "check_runner_config",
+            431,
+            "tree.json"
+          ],
+          [
+            "check_runner_config",
+            432,
+            "tree.json"
+          ],
+          [
+            "check_workflow_pins",
+            467,
+            "tree.files"
+          ],
+          [
+            "check_workflow_pins",
+            467,
+            "tree.files"
+          ],
+          [
+            "check_workflow_pins",
+            468,
+            "tree.require"
+          ],
+          [
+            "runtime_requirements",
+            475,
+            "tree.read"
+          ],
+          [
+            "runtime_requirements",
+            478,
+            "tomllib.loads"
+          ],
+          [
+            "check_runtime_imports",
+            505,
+            "tree.files"
+          ],
+          [
+            "check_runtime_imports",
+            510,
+            "ast.parse"
+          ],
+          [
+            "check_runtime_imports",
+            510,
+            "tree.require"
+          ],
+          [
+            "check_document_links",
+            533,
+            "tree.read"
+          ],
+          [
+            "check_document_links",
+            540,
+            "tree.exists"
+          ],
+          [
+            "claims_of",
+            554,
+            "tree.read"
+          ],
+          [
+            "claims_of",
+            555,
+            "_document"
+          ],
+          [
+            "_fence",
+            559,
+            "tree.read"
+          ],
+          [
+            "_fence",
+            562,
+            "_document"
+          ],
+          [
+            "check_fence_parity",
+            572,
+            "tree.json"
+          ],
+          [
+            "check_register_status",
+            582,
+            "tree.json"
+          ],
+          [
+            "check_register_status",
+            587,
+            "tree.json"
+          ],
+          [
+            "Difference.added_lines",
+            627,
+            "_git"
+          ],
+          [
+            "difference",
+            641,
+            "_git"
+          ],
+          [
+            "difference",
+            642,
+            "_git"
+          ],
+          [
+            "sealed_at_base",
+            679,
+            "diff.base.read"
+          ],
+          [
+            "sealed_at_base",
+            682,
+            "_document"
+          ],
+          [
+            "manifest_entries",
+            687,
+            "tree.json"
+          ],
+          [
+            "check_out_of_repo_tools",
+            717,
+            "diff.added_lines"
+          ],
+          [
+            "check_personal_data",
+            728,
+            "diff.added_lines"
+          ],
+          [
+            "check_workflow_changes",
+            745,
+            "diff.added_lines"
+          ],
+          [
+            "load_baseline",
+            788,
+            "_document"
+          ],
+          [
+            "main",
+            892,
+            "args.write_baseline.write_text"
+          ],
+          [
+            "main",
+            897,
+            "args.baseline.read_text"
+          ],
+          [
+            "main",
+            899,
+            "GitTree(args.repo, args.baseline_ref).require"
+          ]
+        ]
+      },
+      "scripts/validate_ocor_development_plan.py": {
+        "functions": [
+          "Validation.__init__",
+          "Validation.check",
+          "Validation.optional",
+          "load_json",
+          "sha256",
+          "graph_analysis",
+          "markdown_fallback",
+          "main",
+          "main.allowed"
+        ],
+        "sites": [
+          [
+            "",
+            20,
+            "Path(__file__).resolve"
+          ],
+          [
+            "load_json",
+            72,
+            "json.loads"
+          ],
+          [
+            "load_json",
+            72,
+            "path.read_text"
+          ],
+          [
+            "sha256",
+            76,
+            "path.read_bytes"
+          ],
+          [
+            "markdown_fallback",
+            120,
+            "path.read_text"
+          ],
+          [
+            "main",
+            142,
+            "path.exists"
+          ],
+          [
+            "main",
+            215,
+            "csv.DictReader"
+          ],
+          [
+            "main",
+            215,
+            "TRACE_PATH.open"
+          ],
+          [
+            "main",
+            225,
+            "(ROOT / 'docs/OCOR_LLD_v1.1.md').read_text"
+          ],
+          [
+            "main",
+            239,
+            "(ROOT / item['path']).exists"
+          ],
+          [
+            "main",
+            241,
+            "(PLAN / 'OCOR_DEPENDENCY_DAG.mmd').read_text"
+          ],
+          [
+            "main",
+            245,
+            "path.exists"
+          ],
+          [
+            "main",
+            250,
+            "subprocess.run"
+          ],
+          [
+            "main",
+            257,
+            "path.read_text"
+          ],
+          [
+            "main",
+            266,
+            "path.exists"
+          ],
+          [
+            "main",
+            269,
+            "subprocess.run"
+          ],
+          [
+            "main",
+            270,
+            "subprocess.run"
+          ],
+          [
+            "main",
+            272,
+            "subprocess.run"
+          ],
+          [
+            "main",
+            273,
+            "subprocess.run"
+          ],
+          [
+            "main",
+            2969,
+            "report_path.write_text"
+          ],
+          [
+            "main",
+            2978,
+            "STATE_PATH.write_text"
+          ]
+        ]
+      }
+    },
+    "pins": {
+      "264a196733a2714e37932a676ef441ad06f62df8": [
+        [
+          "OCOR-DEV-0075",
+          "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0082.json",
+          "reports/tests/test_kind_teardown_observation.py",
+          "a60f5176de8cd723c802a50858a845a71ec09e443e04f5a77d2b89b3eb180c68"
+        ]
+      ],
+      "91c614c2807789e11f1b0fc97d882400d07f8c2e": [
+        [
+          "OCOR-DEV-0075",
+          "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0074.json",
+          "reports/tests/test_kind_teardown_observation.py",
+          "e35736707a5c85d1a418d91aa6e3c96e8b9bd85fbd843710f32a2d62fa5fd32f"
+        ],
+        [
+          "OCOR-DEV-0075",
+          "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0074.json",
+          "reports/tests/test_validate_alignment_invariants.py",
+          "82e42301978dbc79f9ca96881309d199b080e5cf55b2496f3a06c924f644b8ce"
+        ]
+      ]
+    }
+  },
+  "rows": [
+    {
+      "cells": {
+        "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS Oggetto JSON con chiavi uniche e numeri finiti.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "_document",
+      "generated": 22,
+      "oracle": "Due lettori per otto documenti errati e sei casi Unicode annidati.",
+      "paths": "json.loads @ 162",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_strict_json_on_disk_and_git",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_nested_unicode_keys_and_values",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_typed_fields_and_non_finite_numbers"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS Oggetto JSON con chiavi uniche e numeri finiti.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "Tree.require",
+      "generated": 22,
+      "oracle": "Due lettori per otto documenti errati e sei casi Unicode annidati.",
+      "paths": "self.read @ 184",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_strict_json_on_disk_and_git",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_nested_unicode_keys_and_values",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_typed_fields_and_non_finite_numbers"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS Oggetto JSON con chiavi uniche e numeri finiti.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "Tree.json",
+      "generated": 22,
+      "oracle": "Due lettori per otto documenti errati e sei casi Unicode annidati.",
+      "paths": "_document @ 190",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_strict_json_on_disk_and_git",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_nested_unicode_keys_and_values",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_typed_fields_and_non_finite_numbers"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS Oggetto JSON con chiavi uniche e numeri finiti.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "Tree.json",
+      "generated": 22,
+      "oracle": "Due lettori per otto documenti errati e sei casi Unicode annidati.",
+      "paths": "self.require @ 190",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_strict_json_on_disk_and_git",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_nested_unicode_keys_and_values",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_typed_fields_and_non_finite_numbers"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS lstat distingue assenza, link, cartella e file regolare.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "DirectoryTree.__init__",
+      "generated": 11,
+      "oracle": "Tre forme errate di percorso e confronto disco/Git per otto documenti.",
+      "paths": "root.resolve @ 196",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_optional_absence_and_failed_directory_reads",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listing_and_process_failures_are_typed",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_strict_json_on_disk_and_git"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS lstat distingue assenza, link, cartella e file regolare.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "DirectoryTree.__init__",
+      "generated": 11,
+      "oracle": "Tre forme errate di percorso e confronto disco/Git per otto documenti.",
+      "paths": "self.root.stat @ 197",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_optional_absence_and_failed_directory_reads",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listing_and_process_failures_are_typed",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_strict_json_on_disk_and_git"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS lstat distingue assenza, link, cartella e file regolare.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "DirectoryTree._mode",
+      "generated": 11,
+      "oracle": "Tre forme errate di percorso e confronto disco/Git per otto documenti.",
+      "paths": "self.root.stat @ 208",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_optional_absence_and_failed_directory_reads",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listing_and_process_failures_are_typed",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_strict_json_on_disk_and_git"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS lstat distingue assenza, link, cartella e file regolare.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "DirectoryTree._mode",
+      "generated": 11,
+      "oracle": "Tre forme errate di percorso e confronto disco/Git per otto documenti.",
+      "paths": "target.lstat @ 212",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_optional_absence_and_failed_directory_reads",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listing_and_process_failures_are_typed",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_strict_json_on_disk_and_git"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS lstat distingue assenza, link, cartella e file regolare.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "DirectoryTree.read",
+      "generated": 11,
+      "oracle": "Tre forme errate di percorso e confronto disco/Git per otto documenti.",
+      "paths": "self._mode @ 222",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_optional_absence_and_failed_directory_reads",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listing_and_process_failures_are_typed",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_strict_json_on_disk_and_git"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS lstat distingue assenza, link, cartella e file regolare.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "DirectoryTree.read",
+      "generated": 11,
+      "oracle": "Tre forme errate di percorso e confronto disco/Git per otto documenti.",
+      "paths": "(self.root / path).read_text @ 228",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_optional_absence_and_failed_directory_reads",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listing_and_process_failures_are_typed",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_strict_json_on_disk_and_git"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS lstat distingue assenza, link, cartella e file regolare.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "DirectoryTree.exists",
+      "generated": 11,
+      "oracle": "Tre forme errate di percorso e confronto disco/Git per otto documenti.",
+      "paths": "self._mode @ 233",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_optional_absence_and_failed_directory_reads",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listing_and_process_failures_are_typed",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_strict_json_on_disk_and_git"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS lstat distingue assenza, link, cartella e file regolare.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "DirectoryTree.files",
+      "generated": 11,
+      "oracle": "Tre forme errate di percorso e confronto disco/Git per otto documenti.",
+      "paths": "self._mode @ 236",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_optional_absence_and_failed_directory_reads",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listing_and_process_failures_are_typed",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_strict_json_on_disk_and_git"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS lstat distingue assenza, link, cartella e file regolare.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "DirectoryTree.files",
+      "generated": 11,
+      "oracle": "Tre forme errate di percorso e confronto disco/Git per otto documenti.",
+      "paths": "pending.pop().iterdir @ 246",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_optional_absence_and_failed_directory_reads",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listing_and_process_failures_are_typed",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_strict_json_on_disk_and_git"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS lstat distingue assenza, link, cartella e file regolare.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "DirectoryTree.files",
+      "generated": 11,
+      "oracle": "Tre forme errate di percorso e confronto disco/Git per otto documenti.",
+      "paths": "path.lstat @ 247",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_optional_absence_and_failed_directory_reads",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listing_and_process_failures_are_typed",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_strict_json_on_disk_and_git"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "FIXED Risposta Git di forma o stato non valido. CompletedProcess, codice intero e canali testuali. _oid verifica 40 cifre esadecimali, _fields la terminazione NUL.",
+        "utf8": "FIXED Collisioni tra nomi distinti dovute alla conversione dei fine riga. Decodifica UTF-8 stretta dei byte senza traslazione."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "run_git",
+      "generated": 26,
+      "oracle": "Prodotto CR, LF e CRLF in due posizioni. Cinque OID non validi, otto risposte errate, quattro elenchi troncati o incoerenti.",
+      "paths": "subprocess.run @ 263",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_names_round_trip_without_newline_translation",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_response_types_and_object_ids",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_process_errors_and_malformed_output",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listing_and_process_failures_are_typed",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_invalid_utf8_and_missing_blob",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_added_lines_are_data_even_if_they_look_like_headers"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "FIXED Risposta Git di forma o stato non valido. CompletedProcess, codice intero e canali testuali. _oid verifica 40 cifre esadecimali, _fields la terminazione NUL.",
+        "utf8": "FIXED Collisioni tra nomi distinti dovute alla conversione dei fine riga. Decodifica UTF-8 stretta dei byte senza traslazione."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "_git",
+      "generated": 26,
+      "oracle": "Prodotto CR, LF e CRLF in due posizioni. Cinque OID non validi, otto risposte errate, quattro elenchi troncati o incoerenti.",
+      "paths": "run_git @ 277",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_names_round_trip_without_newline_translation",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_response_types_and_object_ids",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_process_errors_and_malformed_output",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listing_and_process_failures_are_typed",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_invalid_utf8_and_missing_blob",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_added_lines_are_data_even_if_they_look_like_headers"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "FIXED Risposta Git di forma o stato non valido. CompletedProcess, codice intero e canali testuali. _oid verifica 40 cifre esadecimali, _fields la terminazione NUL.",
+        "utf8": "FIXED Collisioni tra nomi distinti dovute alla conversione dei fine riga. Decodifica UTF-8 stretta dei byte senza traslazione."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "GitTree.__init__",
+      "generated": 26,
+      "oracle": "Prodotto CR, LF e CRLF in due posizioni. Cinque OID non validi, otto risposte errate, quattro elenchi troncati o incoerenti.",
+      "paths": "_git @ 306",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_names_round_trip_without_newline_translation",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_response_types_and_object_ids",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_process_errors_and_malformed_output",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listing_and_process_failures_are_typed",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_invalid_utf8_and_missing_blob",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_added_lines_are_data_even_if_they_look_like_headers"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "FIXED Risposta Git di forma o stato non valido. CompletedProcess, codice intero e canali testuali. _oid verifica 40 cifre esadecimali, _fields la terminazione NUL.",
+        "utf8": "FIXED Collisioni tra nomi distinti dovute alla conversione dei fine riga. Decodifica UTF-8 stretta dei byte senza traslazione."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "GitTree._entries",
+      "generated": 26,
+      "oracle": "Prodotto CR, LF e CRLF in due posizioni. Cinque OID non validi, otto risposte errate, quattro elenchi troncati o incoerenti.",
+      "paths": "_git @ 313",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_names_round_trip_without_newline_translation",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_response_types_and_object_ids",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_process_errors_and_malformed_output",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listing_and_process_failures_are_typed",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_invalid_utf8_and_missing_blob",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_added_lines_are_data_even_if_they_look_like_headers"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "FIXED Risposta Git di forma o stato non valido. CompletedProcess, codice intero e canali testuali. _oid verifica 40 cifre esadecimali, _fields la terminazione NUL.",
+        "utf8": "FIXED Collisioni tra nomi distinti dovute alla conversione dei fine riga. Decodifica UTF-8 stretta dei byte senza traslazione."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "GitTree.read",
+      "generated": 26,
+      "oracle": "Prodotto CR, LF e CRLF in due posizioni. Cinque OID non validi, otto risposte errate, quattro elenchi troncati o incoerenti.",
+      "paths": "self._entries @ 324",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_names_round_trip_without_newline_translation",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_response_types_and_object_ids",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_process_errors_and_malformed_output",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listing_and_process_failures_are_typed",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_invalid_utf8_and_missing_blob",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_added_lines_are_data_even_if_they_look_like_headers"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "FIXED Risposta Git di forma o stato non valido. CompletedProcess, codice intero e canali testuali. _oid verifica 40 cifre esadecimali, _fields la terminazione NUL.",
+        "utf8": "FIXED Collisioni tra nomi distinti dovute alla conversione dei fine riga. Decodifica UTF-8 stretta dei byte senza traslazione."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "GitTree.read",
+      "generated": 26,
+      "oracle": "Prodotto CR, LF e CRLF in due posizioni. Cinque OID non validi, otto risposte errate, quattro elenchi troncati o incoerenti.",
+      "paths": "_git @ 330",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_names_round_trip_without_newline_translation",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_response_types_and_object_ids",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_process_errors_and_malformed_output",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listing_and_process_failures_are_typed",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_invalid_utf8_and_missing_blob",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_added_lines_are_data_even_if_they_look_like_headers"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "FIXED Risposta Git di forma o stato non valido. CompletedProcess, codice intero e canali testuali. _oid verifica 40 cifre esadecimali, _fields la terminazione NUL.",
+        "utf8": "FIXED Collisioni tra nomi distinti dovute alla conversione dei fine riga. Decodifica UTF-8 stretta dei byte senza traslazione."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "GitTree.exists",
+      "generated": 26,
+      "oracle": "Prodotto CR, LF e CRLF in due posizioni. Cinque OID non validi, otto risposte errate, quattro elenchi troncati o incoerenti.",
+      "paths": "self._entries @ 333",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_names_round_trip_without_newline_translation",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_response_types_and_object_ids",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_process_errors_and_malformed_output",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listing_and_process_failures_are_typed",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_invalid_utf8_and_missing_blob",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_added_lines_are_data_even_if_they_look_like_headers"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "FIXED Risposta Git di forma o stato non valido. CompletedProcess, codice intero e canali testuali. _oid verifica 40 cifre esadecimali, _fields la terminazione NUL.",
+        "utf8": "FIXED Collisioni tra nomi distinti dovute alla conversione dei fine riga. Decodifica UTF-8 stretta dei byte senza traslazione."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "GitTree.files",
+      "generated": 26,
+      "oracle": "Prodotto CR, LF e CRLF in due posizioni. Cinque OID non validi, otto risposte errate, quattro elenchi troncati o incoerenti.",
+      "paths": "self._entries @ 337",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_names_round_trip_without_newline_translation",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_response_types_and_object_ids",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_process_errors_and_malformed_output",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listing_and_process_failures_are_typed",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_invalid_utf8_and_missing_blob",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_added_lines_are_data_even_if_they_look_like_headers"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "FIXED Risposta Git di forma o stato non valido. CompletedProcess, codice intero e canali testuali. _oid verifica 40 cifre esadecimali, _fields la terminazione NUL.",
+        "utf8": "FIXED Collisioni tra nomi distinti dovute alla conversione dei fine riga. Decodifica UTF-8 stretta dei byte senza traslazione."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "GitTree.files",
+      "generated": 26,
+      "oracle": "Prodotto CR, LF e CRLF in due posizioni. Cinque OID non validi, otto risposte errate, quattro elenchi troncati o incoerenti.",
+      "paths": "self._entries @ 342",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_names_round_trip_without_newline_translation",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_response_types_and_object_ids",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_process_errors_and_malformed_output",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listing_and_process_failures_are_typed",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_invalid_utf8_and_missing_blob",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_added_lines_are_data_even_if_they_look_like_headers"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS Conteggi interi distinti dai booleani. Elenchi di task e gate tipizzati.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "check_plan_parity",
+      "generated": 1,
+      "oracle": "Confronto indipendente con le righe del piano. Un caso con booleano.",
+      "paths": "tree.json @ 350",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_snapshot_fields_reject_implicit_coercion",
+        "reports/tests/test_validate_alignment_invariants.py::SnapshotChecks::test_plan_parity_reports_each_disagreement"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS Conteggi interi distinti dai booleani. Elenchi di task e gate tipizzati.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "check_plan_parity",
+      "generated": 1,
+      "oracle": "Confronto indipendente con le righe del piano. Un caso con booleano.",
+      "paths": "tree.read @ 351",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_snapshot_fields_reject_implicit_coercion",
+        "reports/tests/test_validate_alignment_invariants.py::SnapshotChecks::test_plan_parity_reports_each_disagreement"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS Registro e colonna CSV confrontati per insieme con matrice e backlog.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "register_requirements",
+      "generated": 0,
+      "oracle": "Matrice di forma errata e intestazione duplicata. Nessun altro parser del registro nel guard.",
+      "paths": "tree.read @ 379",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_snapshot_fields_reject_implicit_coercion",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listed_snapshot_file_disappears_or_is_invalid"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS Registro e colonna CSV confrontati per insieme con matrice e backlog.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "check_requirement_universe",
+      "generated": 0,
+      "oracle": "Matrice di forma errata e intestazione duplicata. Nessun altro parser del registro nel guard.",
+      "paths": "tree.json @ 388",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_snapshot_fields_reject_implicit_coercion",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listed_snapshot_file_disappears_or_is_invalid"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS Registro e colonna CSV confrontati per insieme con matrice e backlog.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "check_requirement_universe",
+      "generated": 0,
+      "oracle": "Matrice di forma errata e intestazione duplicata. Nessun altro parser del registro nel guard.",
+      "paths": "tree.read @ 389",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_snapshot_fields_reject_implicit_coercion",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listed_snapshot_file_disappears_or_is_invalid"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS Registro e colonna CSV confrontati per insieme con matrice e backlog.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "check_requirement_universe",
+      "generated": 0,
+      "oracle": "Matrice di forma errata e intestazione duplicata. Nessun altro parser del registro nel guard.",
+      "paths": "csv.DictReader @ 392",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_snapshot_fields_reject_implicit_coercion",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listed_snapshot_file_disappears_or_is_invalid"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS Registro e colonna CSV confrontati per insieme con matrice e backlog.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "check_requirement_universe",
+      "generated": 0,
+      "oracle": "Matrice di forma errata e intestazione duplicata. Nessun altro parser del registro nel guard.",
+      "paths": "tree.json @ 401",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_snapshot_fields_reject_implicit_coercion",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listed_snapshot_file_disappears_or_is_invalid"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS Stato, servizi, deviazioni, blocker e contesti verificati come array o oggetti prima di estrarre stringhe.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "check_state_satellites",
+      "generated": 4,
+      "oracle": "Due casi per S03 e due per S04. Nessuna sorgente di protezione remota in questo controllo.",
+      "paths": "tree.json @ 411",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_snapshot_fields_reject_implicit_coercion"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS Stato, servizi, deviazioni, blocker e contesti verificati come array o oggetti prima di estrarre stringhe.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "check_state_satellites",
+      "generated": 4,
+      "oracle": "Due casi per S03 e due per S04. Nessuna sorgente di protezione remota in questo controllo.",
+      "paths": "tree.json @ 412",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_snapshot_fields_reject_implicit_coercion"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS Stato, servizi, deviazioni, blocker e contesti verificati come array o oggetti prima di estrarre stringhe.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "check_state_satellites",
+      "generated": 4,
+      "oracle": "Due casi per S03 e due per S04. Nessuna sorgente di protezione remota in questo controllo.",
+      "paths": "tree.json @ 413",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_snapshot_fields_reject_implicit_coercion"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS Stato, servizi, deviazioni, blocker e contesti verificati come array o oggetti prima di estrarre stringhe.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "check_state_satellites",
+      "generated": 4,
+      "oracle": "Due casi per S03 e due per S04. Nessuna sorgente di protezione remota in questo controllo.",
+      "paths": "tree.json @ 420",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_snapshot_fields_reject_implicit_coercion"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS Stato, servizi, deviazioni, blocker e contesti verificati come array o oggetti prima di estrarre stringhe.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "check_runner_config",
+      "generated": 4,
+      "oracle": "Due casi per S03 e due per S04. Nessuna sorgente di protezione remota in questo controllo.",
+      "paths": "tree.json @ 431",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_snapshot_fields_reject_implicit_coercion"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS Stato, servizi, deviazioni, blocker e contesti verificati come array o oggetti prima di estrarre stringhe.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "check_runner_config",
+      "generated": 4,
+      "oracle": "Due casi per S03 e due per S04. Nessuna sorgente di protezione remota in questo controllo.",
+      "paths": "tree.json @ 432",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_snapshot_fields_reject_implicit_coercion"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS Nomi dei file obbligatori dopo enumerazione. TOML con liste di stringhe e sorgenti Python analizzati come AST.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "check_workflow_pins",
+      "generated": 2,
+      "oracle": "Due sparizioni dopo enumerazione, parsing TOML e AST invalidi. Nessuna importazione dal ramo analizzato.",
+      "paths": "tree.files @ 467",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listed_snapshot_file_disappears_or_is_invalid",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_snapshot_fields_reject_implicit_coercion",
+        "reports/tests/test_validate_alignment_invariants.py::SnapshotChecks::test_workflow_pins",
+        "reports/tests/test_validate_alignment_invariants.py::SnapshotChecks::test_dependency_pins_and_runtime_imports"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS Nomi dei file obbligatori dopo enumerazione. TOML con liste di stringhe e sorgenti Python analizzati come AST.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "check_workflow_pins",
+      "generated": 2,
+      "oracle": "Due sparizioni dopo enumerazione, parsing TOML e AST invalidi. Nessuna importazione dal ramo analizzato.",
+      "paths": "tree.files @ 467",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listed_snapshot_file_disappears_or_is_invalid",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_snapshot_fields_reject_implicit_coercion",
+        "reports/tests/test_validate_alignment_invariants.py::SnapshotChecks::test_workflow_pins",
+        "reports/tests/test_validate_alignment_invariants.py::SnapshotChecks::test_dependency_pins_and_runtime_imports"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS Nomi dei file obbligatori dopo enumerazione. TOML con liste di stringhe e sorgenti Python analizzati come AST.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "check_workflow_pins",
+      "generated": 2,
+      "oracle": "Due sparizioni dopo enumerazione, parsing TOML e AST invalidi. Nessuna importazione dal ramo analizzato.",
+      "paths": "tree.require @ 468",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listed_snapshot_file_disappears_or_is_invalid",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_snapshot_fields_reject_implicit_coercion",
+        "reports/tests/test_validate_alignment_invariants.py::SnapshotChecks::test_workflow_pins",
+        "reports/tests/test_validate_alignment_invariants.py::SnapshotChecks::test_dependency_pins_and_runtime_imports"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS Nomi dei file obbligatori dopo enumerazione. TOML con liste di stringhe e sorgenti Python analizzati come AST.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "runtime_requirements",
+      "generated": 2,
+      "oracle": "Due sparizioni dopo enumerazione, parsing TOML e AST invalidi. Nessuna importazione dal ramo analizzato.",
+      "paths": "tree.read @ 475",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listed_snapshot_file_disappears_or_is_invalid",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_snapshot_fields_reject_implicit_coercion",
+        "reports/tests/test_validate_alignment_invariants.py::SnapshotChecks::test_workflow_pins",
+        "reports/tests/test_validate_alignment_invariants.py::SnapshotChecks::test_dependency_pins_and_runtime_imports"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS Nomi dei file obbligatori dopo enumerazione. TOML con liste di stringhe e sorgenti Python analizzati come AST.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "runtime_requirements",
+      "generated": 2,
+      "oracle": "Due sparizioni dopo enumerazione, parsing TOML e AST invalidi. Nessuna importazione dal ramo analizzato.",
+      "paths": "tomllib.loads @ 478",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listed_snapshot_file_disappears_or_is_invalid",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_snapshot_fields_reject_implicit_coercion",
+        "reports/tests/test_validate_alignment_invariants.py::SnapshotChecks::test_workflow_pins",
+        "reports/tests/test_validate_alignment_invariants.py::SnapshotChecks::test_dependency_pins_and_runtime_imports"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS Nomi dei file obbligatori dopo enumerazione. TOML con liste di stringhe e sorgenti Python analizzati come AST.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "check_runtime_imports",
+      "generated": 2,
+      "oracle": "Due sparizioni dopo enumerazione, parsing TOML e AST invalidi. Nessuna importazione dal ramo analizzato.",
+      "paths": "tree.files @ 505",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listed_snapshot_file_disappears_or_is_invalid",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_snapshot_fields_reject_implicit_coercion",
+        "reports/tests/test_validate_alignment_invariants.py::SnapshotChecks::test_workflow_pins",
+        "reports/tests/test_validate_alignment_invariants.py::SnapshotChecks::test_dependency_pins_and_runtime_imports"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS Nomi dei file obbligatori dopo enumerazione. TOML con liste di stringhe e sorgenti Python analizzati come AST.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "check_runtime_imports",
+      "generated": 2,
+      "oracle": "Due sparizioni dopo enumerazione, parsing TOML e AST invalidi. Nessuna importazione dal ramo analizzato.",
+      "paths": "ast.parse @ 510",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listed_snapshot_file_disappears_or_is_invalid",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_snapshot_fields_reject_implicit_coercion",
+        "reports/tests/test_validate_alignment_invariants.py::SnapshotChecks::test_workflow_pins",
+        "reports/tests/test_validate_alignment_invariants.py::SnapshotChecks::test_dependency_pins_and_runtime_imports"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS Nomi dei file obbligatori dopo enumerazione. TOML con liste di stringhe e sorgenti Python analizzati come AST.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "check_runtime_imports",
+      "generated": 2,
+      "oracle": "Due sparizioni dopo enumerazione, parsing TOML e AST invalidi. Nessuna importazione dal ramo analizzato.",
+      "paths": "tree.require @ 510",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listed_snapshot_file_disappears_or_is_invalid",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_snapshot_fields_reject_implicit_coercion",
+        "reports/tests/test_validate_alignment_invariants.py::SnapshotChecks::test_workflow_pins",
+        "reports/tests/test_validate_alignment_invariants.py::SnapshotChecks::test_dependency_pins_and_runtime_imports"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS Solo link locali letti come percorsi relativi.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "check_document_links",
+      "generated": 0,
+      "oracle": "Confronto tra collegamenti e file della fixture. Assenza facoltativa distinta da errore di accesso.",
+      "paths": "tree.read @ 533",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::SnapshotChecks::test_document_links",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_optional_absence_and_failed_directory_reads"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS Solo link locali letti come percorsi relativi.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "check_document_links",
+      "generated": 0,
+      "oracle": "Confronto tra collegamenti e file della fixture. Assenza facoltativa distinta da errore di accesso.",
+      "paths": "tree.exists @ 540",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::SnapshotChecks::test_document_links",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_optional_absence_and_failed_directory_reads"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS Oggetto e tipo esatto per ogni campo del recinto prima della parit\u00e0, su entrambi i lati.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "claims_of",
+      "generated": 42,
+      "oracle": "Prodotto dei sei campi per i sette tipi o valori di tipo incompatibile.",
+      "paths": "tree.read @ 554",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_d02_claims_and_methodology_types_on_both_sides",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_typed_fields_and_non_finite_numbers",
+        "reports/tests/test_validate_alignment_invariants.py::DifferenceChecks::test_claim_change_and_fence_change"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS Oggetto e tipo esatto per ogni campo del recinto prima della parit\u00e0, su entrambi i lati.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "claims_of",
+      "generated": 42,
+      "oracle": "Prodotto dei sei campi per i sette tipi o valori di tipo incompatibile.",
+      "paths": "_document @ 555",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_d02_claims_and_methodology_types_on_both_sides",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_typed_fields_and_non_finite_numbers",
+        "reports/tests/test_validate_alignment_invariants.py::DifferenceChecks::test_claim_change_and_fence_change"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS Oggetto e tipo esatto per ogni campo del recinto prima della parit\u00e0, su entrambi i lati.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "_fence",
+      "generated": 42,
+      "oracle": "Prodotto dei sei campi per i sette tipi o valori di tipo incompatibile.",
+      "paths": "tree.read @ 559",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_d02_claims_and_methodology_types_on_both_sides",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_typed_fields_and_non_finite_numbers",
+        "reports/tests/test_validate_alignment_invariants.py::DifferenceChecks::test_claim_change_and_fence_change"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS Oggetto e tipo esatto per ogni campo del recinto prima della parit\u00e0, su entrambi i lati.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "_fence",
+      "generated": 42,
+      "oracle": "Prodotto dei sei campi per i sette tipi o valori di tipo incompatibile.",
+      "paths": "_document @ 562",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_d02_claims_and_methodology_types_on_both_sides",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_typed_fields_and_non_finite_numbers",
+        "reports/tests/test_validate_alignment_invariants.py::DifferenceChecks::test_claim_change_and_fence_change"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS Oggetto e tipo esatto per ogni campo del recinto prima della parit\u00e0, su entrambi i lati.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "check_fence_parity",
+      "generated": 42,
+      "oracle": "Prodotto dei sei campi per i sette tipi o valori di tipo incompatibile.",
+      "paths": "tree.json @ 572",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_d02_claims_and_methodology_types_on_both_sides",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_typed_fields_and_non_finite_numbers",
+        "reports/tests/test_validate_alignment_invariants.py::DifferenceChecks::test_claim_change_and_fence_change"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS Registro e stati di remediation letti con _object, _array e _string.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "check_register_status",
+      "generated": 1,
+      "oracle": "Stato aggregato della fixture e valore lista al posto della voce REM.",
+      "paths": "tree.json @ 582",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_snapshot_fields_reject_implicit_coercion",
+        "reports/tests/test_validate_alignment_invariants.py::SnapshotChecks::test_register_status_follows_merged_units"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS Registro e stati di remediation letti con _object, _array e _string.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "check_register_status",
+      "generated": 1,
+      "oracle": "Stato aggregato della fixture e valore lista al posto della voce REM.",
+      "paths": "tree.json @ 587",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_snapshot_fields_reject_implicit_coercion",
+        "reports/tests/test_validate_alignment_invariants.py::SnapshotChecks::test_register_status_follows_merged_units"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "FIXED Risposta Git di forma o stato non valido. CompletedProcess, codice intero e canali testuali. _oid verifica 40 cifre esadecimali, _fields la terminazione NUL.",
+        "utf8": "FIXED Collisioni tra nomi distinti dovute alla conversione dei fine riga. Decodifica UTF-8 stretta dei byte senza traslazione."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "Difference.added_lines",
+      "generated": 26,
+      "oracle": "Prodotto CR, LF e CRLF in due posizioni. Cinque OID non validi, otto risposte errate, quattro elenchi troncati o incoerenti.",
+      "paths": "_git @ 627",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_names_round_trip_without_newline_translation",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_response_types_and_object_ids",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_process_errors_and_malformed_output",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listing_and_process_failures_are_typed",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_invalid_utf8_and_missing_blob",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_added_lines_are_data_even_if_they_look_like_headers"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "FIXED Risposta Git di forma o stato non valido. CompletedProcess, codice intero e canali testuali. _oid verifica 40 cifre esadecimali, _fields la terminazione NUL.",
+        "utf8": "FIXED Collisioni tra nomi distinti dovute alla conversione dei fine riga. Decodifica UTF-8 stretta dei byte senza traslazione."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "difference",
+      "generated": 26,
+      "oracle": "Prodotto CR, LF e CRLF in due posizioni. Cinque OID non validi, otto risposte errate, quattro elenchi troncati o incoerenti.",
+      "paths": "_git @ 641",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_names_round_trip_without_newline_translation",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_response_types_and_object_ids",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_process_errors_and_malformed_output",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listing_and_process_failures_are_typed",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_invalid_utf8_and_missing_blob",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_added_lines_are_data_even_if_they_look_like_headers"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "FIXED Risposta Git di forma o stato non valido. CompletedProcess, codice intero e canali testuali. _oid verifica 40 cifre esadecimali, _fields la terminazione NUL.",
+        "utf8": "FIXED Collisioni tra nomi distinti dovute alla conversione dei fine riga. Decodifica UTF-8 stretta dei byte senza traslazione."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "difference",
+      "generated": 26,
+      "oracle": "Prodotto CR, LF e CRLF in due posizioni. Cinque OID non validi, otto risposte errate, quattro elenchi troncati o incoerenti.",
+      "paths": "_git @ 642",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_names_round_trip_without_newline_translation",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_response_types_and_object_ids",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_process_errors_and_malformed_output",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listing_and_process_failures_are_typed",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_invalid_utf8_and_missing_blob",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_added_lines_are_data_even_if_they_look_like_headers"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS Un record presente deve essere leggibile. Lo stato opzionale \u00e8 una stringa.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "sealed_at_base",
+      "generated": 0,
+      "oracle": "Confronto sul sigillo della base anche per il log associato. Assenza ammessa separatamente.",
+      "paths": "diff.base.read @ 679",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_d03_malformed_base_record_does_not_authorise_rewrite",
+        "reports/tests/test_validate_alignment_invariants.py::DifferenceChecks::test_sealed_evidence_is_append_only"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS Un record presente deve essere leggibile. Lo stato opzionale \u00e8 una stringa.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "sealed_at_base",
+      "generated": 0,
+      "oracle": "Confronto sul sigillo della base anche per il log associato. Assenza ammessa separatamente.",
+      "paths": "_document @ 682",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_d03_malformed_base_record_does_not_authorise_rewrite",
+        "reports/tests/test_validate_alignment_invariants.py::DifferenceChecks::test_sealed_evidence_is_append_only"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS Tre campi testuali non vuoti per identit\u00e0. D03 confronta tuple opache, anche le impronte brevi delle fixture storiche. La verifica crittografica spetta al gate di evidenza.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "manifest_entries",
+      "generated": 33,
+      "oracle": "Tre campi per sette valori errati. Sei permutazioni per due codifiche della stessa collezione.",
+      "paths": "tree.json @ 687",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_d03_malformed_manifest_never_becomes_an_empty_set",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_typed_fields_and_non_finite_numbers",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_permutations_and_round_trips"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "FIXED Risposta Git di forma o stato non valido. CompletedProcess, codice intero e canali testuali. _oid verifica 40 cifre esadecimali, _fields la terminazione NUL.",
+        "utf8": "FIXED Collisioni tra nomi distinti dovute alla conversione dei fine riga. Decodifica UTF-8 stretta dei byte senza traslazione."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "check_out_of_repo_tools",
+      "generated": 26,
+      "oracle": "Prodotto CR, LF e CRLF in due posizioni. Cinque OID non validi, otto risposte errate, quattro elenchi troncati o incoerenti.",
+      "paths": "diff.added_lines @ 717",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_names_round_trip_without_newline_translation",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_response_types_and_object_ids",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_process_errors_and_malformed_output",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listing_and_process_failures_are_typed",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_invalid_utf8_and_missing_blob",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_added_lines_are_data_even_if_they_look_like_headers"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "FIXED Risposta Git di forma o stato non valido. CompletedProcess, codice intero e canali testuali. _oid verifica 40 cifre esadecimali, _fields la terminazione NUL.",
+        "utf8": "FIXED Collisioni tra nomi distinti dovute alla conversione dei fine riga. Decodifica UTF-8 stretta dei byte senza traslazione."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "check_personal_data",
+      "generated": 26,
+      "oracle": "Prodotto CR, LF e CRLF in due posizioni. Cinque OID non validi, otto risposte errate, quattro elenchi troncati o incoerenti.",
+      "paths": "diff.added_lines @ 728",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_names_round_trip_without_newline_translation",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_response_types_and_object_ids",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_process_errors_and_malformed_output",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listing_and_process_failures_are_typed",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_invalid_utf8_and_missing_blob",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_added_lines_are_data_even_if_they_look_like_headers"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "FIXED Risposta Git di forma o stato non valido. CompletedProcess, codice intero e canali testuali. _oid verifica 40 cifre esadecimali, _fields la terminazione NUL.",
+        "utf8": "FIXED Collisioni tra nomi distinti dovute alla conversione dei fine riga. Decodifica UTF-8 stretta dei byte senza traslazione."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "check_workflow_changes",
+      "generated": 26,
+      "oracle": "Prodotto CR, LF e CRLF in due posizioni. Cinque OID non validi, otto risposte errate, quattro elenchi troncati o incoerenti.",
+      "paths": "diff.added_lines @ 745",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_names_round_trip_without_newline_translation",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_response_types_and_object_ids",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_process_errors_and_malformed_output",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listing_and_process_failures_are_typed",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_invalid_utf8_and_missing_blob",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_added_lines_are_data_even_if_they_look_like_headers"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS Schema, modalit\u00e0 e accettazioni tipizzati. Assenza di baseline esplicita rifiutata.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "load_baseline",
+      "generated": 6,
+      "oracle": "Andata e ritorno e sei varianti con campi incompatibili.",
+      "paths": "_document @ 788",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_bad_baseline_and_explicit_missing_baseline",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_baseline_write_error_and_incomplete_snapshot",
+        "reports/tests/test_validate_alignment_invariants.py::BaselineAndReport::test_baseline_round_trip_and_rejections"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS Schema, modalit\u00e0 e accettazioni tipizzati. Assenza di baseline esplicita rifiutata.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "main",
+      "generated": 6,
+      "oracle": "Andata e ritorno e sei varianti con campi incompatibili.",
+      "paths": "args.write_baseline.write_text @ 892",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_bad_baseline_and_explicit_missing_baseline",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_baseline_write_error_and_incomplete_snapshot",
+        "reports/tests/test_validate_alignment_invariants.py::BaselineAndReport::test_baseline_round_trip_and_rejections"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS Schema, modalit\u00e0 e accettazioni tipizzati. Assenza di baseline esplicita rifiutata.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "main",
+      "generated": 6,
+      "oracle": "Andata e ritorno e sei varianti con campi incompatibili.",
+      "paths": "args.baseline.read_text @ 897",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_bad_baseline_and_explicit_missing_baseline",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_baseline_write_error_and_incomplete_snapshot",
+        "reports/tests/test_validate_alignment_invariants.py::BaselineAndReport::test_baseline_round_trip_and_rejections"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS _document rifiuta costanti non finite e overflow prima di usare i campi.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Path rilascia i file. subprocess.run con timeout attende e rilascia Git. execute o main intercettano gli errori.",
+        "types": "PASS Schema, modalit\u00e0 e accettazioni tipizzati. Assenza di baseline esplicita rifiutata.",
+        "utf8": "PASS Lettura UTF-8 stretta, errori di dati ricondotti a ValidatorError o NOT_EXECUTED."
+      },
+      "file": "scripts/validate_alignment_invariants.py",
+      "function": "main",
+      "generated": 6,
+      "oracle": "Andata e ritorno e sei varianti con campi incompatibili.",
+      "paths": "GitTree(args.repo, args.baseline_ref).require @ 899",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_bad_baseline_and_explicit_missing_baseline",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_baseline_write_error_and_incomplete_snapshot",
+        "reports/tests/test_validate_alignment_invariants.py::BaselineAndReport::test_baseline_round_trip_and_rejections"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Git sincrono con check e file gestiti da Path. I repository temporanei sono rimossi tramite cleanup o context manager. Un errore interrompe il test.",
+        "types": "PASS Uguaglianza dei byte e delle nove impronte storiche, voce indice 100644 e SHA-256 e blob fissati dal PO.",
+        "utf8": "PASS Confronto sui byte integrali o decodifica stretta. I dati negativi delle fixture restano intenzionalmente opachi."
+      },
+      "file": "reports/tests/test_kind_teardown_observation.py",
+      "function": "_alignment_guard_sha256",
+      "generated": 15,
+      "oracle": "Due forme ammesse, sei sostituzioni errate e sette mutazioni di file o indice.",
+      "paths": "path.stat @ 1188",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_exact_guard_is_reported_separately_and_preserves_all_nine_digests",
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_only_the_authorised_addition_is_accepted",
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Git sincrono con check e file gestiti da Path. I repository temporanei sono rimossi tramite cleanup o context manager. Un errore interrompe il test.",
+        "types": "PASS Uguaglianza dei byte e delle nove impronte storiche, voce indice 100644 e SHA-256 e blob fissati dal PO.",
+        "utf8": "PASS Confronto sui byte integrali o decodifica stretta. I dati negativi delle fixture restano intenzionalmente opachi."
+      },
+      "file": "reports/tests/test_kind_teardown_observation.py",
+      "function": "_alignment_guard_sha256",
+      "generated": 15,
+      "oracle": "Due forme ammesse, sei sostituzioni errate e sette mutazioni di file o indice.",
+      "paths": "subprocess.check_output @ 1192",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_exact_guard_is_reported_separately_and_preserves_all_nine_digests",
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_only_the_authorised_addition_is_accepted",
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Git sincrono con check e file gestiti da Path. I repository temporanei sono rimossi tramite cleanup o context manager. Un errore interrompe il test.",
+        "types": "PASS Uguaglianza dei byte e delle nove impronte storiche, voce indice 100644 e SHA-256 e blob fissati dal PO.",
+        "utf8": "PASS Confronto sui byte integrali o decodifica stretta. I dati negativi delle fixture restano intenzionalmente opachi."
+      },
+      "file": "reports/tests/test_kind_teardown_observation.py",
+      "function": "_alignment_guard_sha256",
+      "generated": 15,
+      "oracle": "Due forme ammesse, sei sostituzioni errate e sette mutazioni di file o indice.",
+      "paths": "path.read_bytes @ 1198",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_exact_guard_is_reported_separately_and_preserves_all_nine_digests",
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_only_the_authorised_addition_is_accepted",
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Git sincrono con check e file gestiti da Path. I repository temporanei sono rimossi tramite cleanup o context manager. Un errore interrompe il test.",
+        "types": "PASS Uguaglianza dei byte e delle nove impronte storiche, voce indice 100644 e SHA-256 e blob fissati dal PO.",
+        "utf8": "PASS Confronto sui byte integrali o decodifica stretta. I dati negativi delle fixture restano intenzionalmente opachi."
+      },
+      "file": "reports/tests/test_kind_teardown_observation.py",
+      "function": "current_baseline_proof",
+      "generated": 15,
+      "oracle": "Due forme ammesse, sei sostituzioni errate e sette mutazioni di file o indice.",
+      "paths": "Path(__file__).resolve @ 1228",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_exact_guard_is_reported_separately_and_preserves_all_nine_digests",
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_only_the_authorised_addition_is_accepted",
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Git sincrono con check e file gestiti da Path. I repository temporanei sono rimossi tramite cleanup o context manager. Un errore interrompe il test.",
+        "types": "PASS Uguaglianza dei byte e delle nove impronte storiche, voce indice 100644 e SHA-256 e blob fissati dal PO.",
+        "utf8": "PASS Confronto sui byte integrali o decodifica stretta. I dati negativi delle fixture restano intenzionalmente opachi."
+      },
+      "file": "reports/tests/test_kind_teardown_observation.py",
+      "function": "current_baseline_proof.current",
+      "generated": 15,
+      "oracle": "Due forme ammesse, sei sostituzioni errate e sette mutazioni di file o indice.",
+      "paths": "file.read_bytes @ 1235",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_exact_guard_is_reported_separately_and_preserves_all_nine_digests",
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_only_the_authorised_addition_is_accepted",
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Git sincrono con check e file gestiti da Path. I repository temporanei sono rimossi tramite cleanup o context manager. Un errore interrompe il test.",
+        "types": "PASS Uguaglianza dei byte e delle nove impronte storiche, voce indice 100644 e SHA-256 e blob fissati dal PO.",
+        "utf8": "PASS Confronto sui byte integrali o decodifica stretta. I dati negativi delle fixture restano intenzionalmente opachi."
+      },
+      "file": "reports/tests/test_kind_teardown_observation.py",
+      "function": "current_baseline_proof",
+      "generated": 15,
+      "oracle": "Due forme ammesse, sei sostituzioni errate e sette mutazioni di file o indice.",
+      "paths": "(root / WORKFLOW_DIR).rglob @ 1238",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_exact_guard_is_reported_separately_and_preserves_all_nine_digests",
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_only_the_authorised_addition_is_accepted",
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Git sincrono con check e file gestiti da Path. I repository temporanei sono rimossi tramite cleanup o context manager. Un errore interrompe il test.",
+        "types": "PASS Uguaglianza dei byte e delle nove impronte storiche, voce indice 100644 e SHA-256 e blob fissati dal PO.",
+        "utf8": "PASS Confronto sui byte integrali o decodifica stretta. I dati negativi delle fixture restano intenzionalmente opachi."
+      },
+      "file": "reports/tests/test_kind_teardown_observation.py",
+      "function": "current_baseline_proof",
+      "generated": 15,
+      "oracle": "Due forme ammesse, sei sostituzioni errate e sette mutazioni di file o indice.",
+      "paths": "ast.parse @ 1267",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_exact_guard_is_reported_separately_and_preserves_all_nine_digests",
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_only_the_authorised_addition_is_accepted",
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Git sincrono con check e file gestiti da Path. I repository temporanei sono rimossi tramite cleanup o context manager. Un errore interrompe il test.",
+        "types": "PASS Uguaglianza dei byte e delle nove impronte storiche, voce indice 100644 e SHA-256 e blob fissati dal PO.",
+        "utf8": "PASS Confronto sui byte integrali o decodifica stretta. I dati negativi delle fixture restano intenzionalmente opachi."
+      },
+      "file": "reports/tests/test_kind_teardown_observation.py",
+      "function": "AlignmentWorkflowAdmission.setUp",
+      "generated": 15,
+      "oracle": "Due forme ammesse, sei sostituzioni errate e sette mutazioni di file o indice.",
+      "paths": "Path(__file__).resolve @ 1293",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_exact_guard_is_reported_separately_and_preserves_all_nine_digests",
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_only_the_authorised_addition_is_accepted",
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Git sincrono con check e file gestiti da Path. I repository temporanei sono rimossi tramite cleanup o context manager. Un errore interrompe il test.",
+        "types": "PASS Uguaglianza dei byte e delle nove impronte storiche, voce indice 100644 e SHA-256 e blob fissati dal PO.",
+        "utf8": "PASS Confronto sui byte integrali o decodifica stretta. I dati negativi delle fixture restano intenzionalmente opachi."
+      },
+      "file": "reports/tests/test_kind_teardown_observation.py",
+      "function": "AlignmentWorkflowAdmission.setUp",
+      "generated": 15,
+      "oracle": "Due forme ammesse, sei sostituzioni errate e sette mutazioni di file o indice.",
+      "paths": "(self.root / self.PATH).read_bytes @ 1294",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_exact_guard_is_reported_separately_and_preserves_all_nine_digests",
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_only_the_authorised_addition_is_accepted",
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Git sincrono con check e file gestiti da Path. I repository temporanei sono rimossi tramite cleanup o context manager. Un errore interrompe il test.",
+        "types": "PASS Uguaglianza dei byte e delle nove impronte storiche, voce indice 100644 e SHA-256 e blob fissati dal PO.",
+        "utf8": "PASS Confronto sui byte integrali o decodifica stretta. I dati negativi delle fixture restano intenzionalmente opachi."
+      },
+      "file": "reports/tests/test_kind_teardown_observation.py",
+      "function": "AlignmentWorkflowAdmission.test_only_the_authorised_addition_is_accepted",
+      "generated": 15,
+      "oracle": "Due forme ammesse, sei sostituzioni errate e sette mutazioni di file o indice.",
+      "paths": "(self.root / old).read_bytes @ 1312",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_exact_guard_is_reported_separately_and_preserves_all_nine_digests",
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_only_the_authorised_addition_is_accepted",
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Git sincrono con check e file gestiti da Path. I repository temporanei sono rimossi tramite cleanup o context manager. Un errore interrompe il test.",
+        "types": "PASS Uguaglianza dei byte e delle nove impronte storiche, voce indice 100644 e SHA-256 e blob fissati dal PO.",
+        "utf8": "PASS Confronto sui byte integrali o decodifica stretta. I dati negativi delle fixture restano intenzionalmente opachi."
+      },
+      "file": "reports/tests/test_kind_teardown_observation.py",
+      "function": "AlignmentWorkflowAdmission.test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift",
+      "generated": 15,
+      "oracle": "Due forme ammesse, sei sostituzioni errate e sette mutazioni di file o indice.",
+      "paths": "subprocess.run @ 1332",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_exact_guard_is_reported_separately_and_preserves_all_nine_digests",
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_only_the_authorised_addition_is_accepted",
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Git sincrono con check e file gestiti da Path. I repository temporanei sono rimossi tramite cleanup o context manager. Un errore interrompe il test.",
+        "types": "PASS Uguaglianza dei byte e delle nove impronte storiche, voce indice 100644 e SHA-256 e blob fissati dal PO.",
+        "utf8": "PASS Confronto sui byte integrali o decodifica stretta. I dati negativi delle fixture restano intenzionalmente opachi."
+      },
+      "file": "reports/tests/test_kind_teardown_observation.py",
+      "function": "AlignmentWorkflowAdmission.test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift",
+      "generated": 15,
+      "oracle": "Due forme ammesse, sei sostituzioni errate e sette mutazioni di file o indice.",
+      "paths": "subprocess.run @ 1333",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_exact_guard_is_reported_separately_and_preserves_all_nine_digests",
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_only_the_authorised_addition_is_accepted",
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Git sincrono con check e file gestiti da Path. I repository temporanei sono rimossi tramite cleanup o context manager. Un errore interrompe il test.",
+        "types": "PASS Uguaglianza dei byte e delle nove impronte storiche, voce indice 100644 e SHA-256 e blob fissati dal PO.",
+        "utf8": "PASS Confronto sui byte integrali o decodifica stretta. I dati negativi delle fixture restano intenzionalmente opachi."
+      },
+      "file": "reports/tests/test_kind_teardown_observation.py",
+      "function": "AlignmentWorkflowAdmission.test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift",
+      "generated": 15,
+      "oracle": "Due forme ammesse, sei sostituzioni errate e sette mutazioni di file o indice.",
+      "paths": "path.write_text @ 1351",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_exact_guard_is_reported_separately_and_preserves_all_nine_digests",
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_only_the_authorised_addition_is_accepted",
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Git sincrono con check e file gestiti da Path. I repository temporanei sono rimossi tramite cleanup o context manager. Un errore interrompe il test.",
+        "types": "PASS Uguaglianza dei byte e delle nove impronte storiche, voce indice 100644 e SHA-256 e blob fissati dal PO.",
+        "utf8": "PASS Confronto sui byte integrali o decodifica stretta. I dati negativi delle fixture restano intenzionalmente opachi."
+      },
+      "file": "reports/tests/test_kind_teardown_observation.py",
+      "function": "AlignmentWorkflowAdmission.test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift",
+      "generated": 15,
+      "oracle": "Due forme ammesse, sei sostituzioni errate e sette mutazioni di file o indice.",
+      "paths": "subprocess.run @ 1353",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_exact_guard_is_reported_separately_and_preserves_all_nine_digests",
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_only_the_authorised_addition_is_accepted",
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Git sincrono con check e file gestiti da Path. I repository temporanei sono rimossi tramite cleanup o context manager. Un errore interrompe il test.",
+        "types": "PASS Uguaglianza dei byte e delle nove impronte storiche, voce indice 100644 e SHA-256 e blob fissati dal PO.",
+        "utf8": "PASS Confronto sui byte integrali o decodifica stretta. I dati negativi delle fixture restano intenzionalmente opachi."
+      },
+      "file": "reports/tests/test_kind_teardown_observation.py",
+      "function": "AlignmentWorkflowAdmission.test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift",
+      "generated": 15,
+      "oracle": "Due forme ammesse, sei sostituzioni errate e sette mutazioni di file o indice.",
+      "paths": "subprocess.run @ 1356",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_exact_guard_is_reported_separately_and_preserves_all_nine_digests",
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_only_the_authorised_addition_is_accepted",
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Git sincrono con check e file gestiti da Path. I repository temporanei sono rimossi tramite cleanup o context manager. Un errore interrompe il test.",
+        "types": "PASS Uguaglianza dei byte e delle nove impronte storiche, voce indice 100644 e SHA-256 e blob fissati dal PO.",
+        "utf8": "PASS Confronto sui byte integrali o decodifica stretta. I dati negativi delle fixture restano intenzionalmente opachi."
+      },
+      "file": "reports/tests/test_kind_teardown_observation.py",
+      "function": "_alignment_guard_sha256",
+      "generated": 15,
+      "oracle": "Due forme ammesse, sei sostituzioni errate e sette mutazioni di file o indice.",
+      "paths": "is_symlink/is_file @ 1186",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_exact_guard_is_reported_separately_and_preserves_all_nine_digests",
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_only_the_authorised_addition_is_accepted",
+        "reports/tests/test_kind_teardown_observation.py::AlignmentWorkflowAdmission::test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Git sincrono con check e file gestiti da Path. I repository temporanei sono rimossi tramite cleanup o context manager. Un errore interrompe il test.",
+        "types": "PASS Il costruttore locale scrive le fixture, Git controlla il risultato e il validatore rilegge gli oggetti.",
+        "utf8": "PASS Confronto sui byte integrali o decodifica stretta. I dati negativi delle fixture restano intenzionalmente opachi."
+      },
+      "file": "reports/tests/test_validate_alignment_invariants.py",
+      "function": "Repository.git",
+      "generated": 9,
+      "oracle": "Nove percorsi di partenza e blob UTF-8 non valido.",
+      "paths": "subprocess.run @ 161",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_names_round_trip_without_newline_translation",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_invalid_utf8_and_missing_blob"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessuna conversione di reali. Nomi e contenuti restano dati testuali o byte esatti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS Git sincrono con check e file gestiti da Path. I repository temporanei sono rimossi tramite cleanup o context manager. Un errore interrompe il test.",
+        "types": "PASS Il costruttore locale scrive le fixture, Git controlla il risultato e il validatore rilegge gli oggetti.",
+        "utf8": "PASS Confronto sui byte integrali o decodifica stretta. I dati negativi delle fixture restano intenzionalmente opachi."
+      },
+      "file": "reports/tests/test_validate_alignment_invariants.py",
+      "function": "Repository.commit",
+      "generated": 9,
+      "oracle": "Nove percorsi di partenza e blob UTF-8 non valido.",
+      "paths": "target.write_text @ 171",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_names_round_trip_without_newline_translation",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_invalid_utf8_and_missing_blob"
+      ]
+    }
+  ],
+  "rows_by_file": {
+    ".github/workflows/ocor-alignment-guard.yml": 0,
+    "reports/assurance/OCOR-DEV-REM-0074-RCCAD/README.md": 0,
+    "reports/development/ALIGNMENT_BASELINE.json": 0,
+    "reports/development/decision_requests/FABLE52-ALIGNMENT-GUARD-ENFORCEMENT.md": 0,
+    "reports/development/decision_requests/FABLE52-EVIDENCE-TOOLS-VERSIONING.md": 0,
+    "reports/development/decision_requests/FABLE52-LOOP-INSTRUCTIONS-AND-ARCHIVE.md": 0,
+    "reports/development/decision_requests/FABLE52-PLAN-STATE-DOC-REFRESH.md": 0,
+    "reports/development/decision_requests/FABLE52-POST-POC-PROGRAMME.md": 0,
+    "reports/development/decision_requests/FABLE52-RUNTIME-PACKAGING-AND-CLI.md": 0,
+    "reports/development/decision_requests/FABLE52-SCOPE-ALLOWLIST-DATA.md": 0,
+    "reports/evidence/G2/MANIFEST.json": 0,
+    "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0074.json": 0,
+    "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0074.log": 0,
+    "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0074.trace": 0,
+    "reports/planning/OCOR_PLAN_RUN_STATE.json": 0,
+    "reports/review/OCOR_FABLE52_AUDIT_2026-11-11.md": 0,
+    "reports/tests/test_kind_teardown_observation.py": 16,
+    "reports/tests/test_validate_alignment_invariants.py": 2,
+    "reports/traceability/OCOR_TEST_REVERSE_TRACEABILITY_INDEX.json": 0,
+    "scripts/validate_alignment_invariants.py": 66,
+    "scripts/validate_ocor_development_plan.py": 0
+  },
+  "scope": "Tutti i lettori del validatore, A1 e le operazioni di Git nella fixture. Le chiamate dei test al soggetto e i dati sintetici non sono port autonomi. Nel validatore del piano cambiano solo stringhe letterali. Il workflow immutato rispetto al pacchetto \u00e8 verificato byte per byte da A1. Gli altri percorsi sono dati, senza codice di lettura.",
+  "search": "ast.walk e NodeVisitor su ClassDef, FunctionDef e Call nei file Python del diff. Per ciascun sito sono indicati funzione, riga e chiamata. Inclusa separatamente la prova dei link di A1."
+}

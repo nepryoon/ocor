@@ -1,0 +1,78 @@
+{
+  "artifact_digests": {
+    "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/green-git.log": "c10ebf452d7528ae9ea74a2c3f38f5a5d95d1ab358536d74ad4d8e290c19e644",
+    "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/precheck.json": "7069d8d604f1e0b3101e147c5208fc66d2c36d277a086191df9ceea34c3a7de7",
+    "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/precheck.log": "31a75f70d6d04f204b9aa4bc8139aeafe8d05ff98829e32686f9231e23735078",
+    "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/red-git.log": "2817dc5c6814994a61422d4aeabfd96c507487a65cc2b6b610ceb324efa69c1c"
+  },
+  "base_sha": "264a196733a2714e37932a676ef441ad06f62df8",
+  "branch": "governed/ocor-dev-rem-0074-fable52-adoption",
+  "campaign": "NOT_EXECUTED",
+  "claims": {
+    "E1": 0,
+    "E2": 0,
+    "PoC_GO": "NO-GO",
+    "Production_readiness": "NO-GO",
+    "Verified": 0,
+    "runtime_conformance": "NOT_ESTABLISHED"
+  },
+  "commit": "91c614c2807789e11f1b0fc97d882400d07f8c2e",
+  "git_regression": {
+    "command": "python -m pytest -q -p no:cacheprovider --tb=short reports/tests/test_validate_alignment_invariants.py",
+    "green": "6f4d0763c9bb786404062a4322214196abdf4bc0",
+    "green_passed": 35,
+    "green_subtests": 178,
+    "red": "801846c740b4da38688e27f89acac472f5637722",
+    "red_failures": 8,
+    "red_selection": "git_names or git_response or nested_unicode",
+    "skipped": 0
+  },
+  "inputs": {
+    ".github/workflows/ocor-alignment-guard.yml": "fe926757a2f13fc3f5ce1a7c2a68b0c79629602ac3ba9ec1a23f70c5d6a851b5",
+    "reports/development/ALIGNMENT_BASELINE.json": "70f618e46164ebce8ecf3f2b803cc0c099f980997a7fbd083480b02a8ce66dbc",
+    "reports/tests/test_kind_teardown_observation.py": "e35736707a5c85d1a418d91aa6e3c96e8b9bd85fbd843710f32a2d62fa5fd32f",
+    "reports/tests/test_validate_alignment_invariants.py": "82e42301978dbc79f9ca96881309d199b080e5cf55b2496f3a06c924f644b8ce",
+    "scripts/validate_alignment_invariants.py": "0861bbd9f73e0b3dbaec24afb4f9c1fabbef25e2e36c4a2cd815839daa1871ab",
+    "scripts/validate_ocor_development_plan.py": "d9920f0ab9c667da270279daf2c2939b0d18aeeac6a74cdfbbb71e261d687783"
+  },
+  "phase": "PRE_REVIEW",
+  "repair_cycle": 0,
+  "requalification": {
+    "execution_commit": "6f4d0763c9bb786404062a4322214196abdf4bc0",
+    "record": "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0074.json",
+    "sha256": "028b44bc88049c1d447b54d8d63b9f2d788aa930f4d7ad0fd61da81d199470f7",
+    "task_id": "OCOR-DEV-0075"
+  },
+  "roles": {
+    "implementers": [
+      {
+        "agent": "Claude Fable 5.2",
+        "provider": "Anthropic",
+        "role": "author of PR #599",
+        "source_commit": "521d8fff1aa31f8b33b032a258f70dc2b4bec4d4"
+      },
+      {
+        "agent": "Codex",
+        "cli_version": "0.177.3",
+        "effort": "NOT_EXPOSED_BY_RUNTIME",
+        "model": "gpt-6.3-astra",
+        "model_basis": "ASTRA-63, PO designation",
+        "provider": "OpenAI",
+        "role": "implementer",
+        "scope": "REM-0074, iterazione 1. Contratto, adozione, piano, tracciabilit\u00e0, diagnostica e richiesta. Iterazione 2, allineamento e A1. Iterazione 3, B1. Iterazione 4, misura e riqualifica di OCOR-DEV-0075. Iterazione 5, letture Git e nuova misura di OCOR-DEV-0075."
+      }
+    ],
+    "verifier_excluded_providers": [
+      "OpenAI",
+      "Anthropic"
+    ],
+    "verifier_status": "PENDING_INDEPENDENT_VERIFICATION"
+  },
+  "self_check": {
+    "table": "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/precheck.json",
+    "table_sha256": "7069d8d604f1e0b3101e147c5208fc66d2c36d277a086191df9ceea34c3a7de7"
+  },
+  "status": "IN_PROGRESS",
+  "task_id": "OCOR-DEV-REM-0074",
+  "verification": "NOT_EXECUTED"
+}

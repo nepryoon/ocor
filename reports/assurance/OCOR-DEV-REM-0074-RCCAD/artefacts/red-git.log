@@ -1,0 +1,94 @@
+F..                                                   [100%]
+=================================== FAILURES ===================================
+_____ BoundaryChecks.test_git_names_round_trip_without_newline_translation _____
+reports/tests/test_validate_alignment_invariants.py:500: in test_git_names_round_trip_without_newline_translation
+    self.assertEqual(diff.changes, tuple(("A", name) for name in sorted(files)))
+E   AssertionError: Tuples differ: (('A'[25 chars]a\nb\nc'), ('A', 'd/a\nb\nc'), ('A', 'd/a\nb\n[99 chars]nc')) != (('A'[25 chars]a\nb\r\nc'), ('A', 'd/a\nb\rc'), ('A', 'd/a\r\[111 chars]rc'))
+E   
+E   First differing element 1:
+E   ('A', 'd/a\nb\nc')
+E   ('A', 'd/a\nb\r\nc')
+E   
+E     (('A', 'd/a\nb\nc'),
+E   -  ('A', 'd/a\nb\nc'),
+E   +  ('A', 'd/a\nb\r\nc'),
+E   ?                ++
+E   
+E   +  ('A', 'd/a\nb\rc'),
+E   -  ('A', 'd/a\nb\nc'),
+E   +  ('A', 'd/a\r\nb\nc'),
+E   ?            ++
+E   
+E   +  ('A', 'd/a\r\nb\r\nc'),
+E   +  ('A', 'd/a\r\nb\rc'),
+E   -  ('A', 'd/a\nb\nc'),
+E   ?             ^
+E   
+E   +  ('A', 'd/a\rb\nc'),
+E   ?             ^
+E   
+E   -  ('A', 'd/a\nb\nc'),
+E   ?             ^
+E   
+E   +  ('A', 'd/a\rb\r\nc'),
+E   ?             ^ ++
+E   
+E   -  ('A', 'd/a\nb\nc'),
+E   -  ('A', 'd/a\nb\nc'),
+E   -  ('A', 'd/a\nb\nc'),
+E   -  ('A', 'd/a\nb\nc'))
+E   ?             ^  ^
+E   
+E   +  ('A', 'd/a\rb\rc'))
+E   ?             ^  ^
+_____ BoundaryChecks.test_git_response_types_and_object_ids (result=None) ______
+reports/tests/test_validate_alignment_invariants.py:518: in test_git_response_types_and_object_ids
+    V._git(Path("."), "rev-parse", "HEAD")
+scripts/validate_alignment_invariants.py:273: in _git
+    if result.returncode:
+       ^^^^^^^^^^^^^^^^^
+E   AttributeError: 'NoneType' object has no attribute 'returncode'
+______ BoundaryChecks.test_git_response_types_and_object_ids (result={}) _______
+reports/tests/test_validate_alignment_invariants.py:518: in test_git_response_types_and_object_ids
+    V._git(Path("."), "rev-parse", "HEAD")
+scripts/validate_alignment_invariants.py:273: in _git
+    if result.returncode:
+       ^^^^^^^^^^^^^^^^^
+E   AttributeError: 'dict' object has no attribute 'returncode'
+____ BoundaryChecks.test_git_response_types_and_object_ids (result=[None]) _____
+reports/tests/test_validate_alignment_invariants.py:518: in test_git_response_types_and_object_ids
+    V._git(Path("."), "rev-parse", "HEAD")
+scripts/validate_alignment_invariants.py:273: in _git
+    if result.returncode:
+       ^^^^^^^^^^^^^^^^^
+E   AttributeError: 'list' object has no attribute 'returncode'
+_ BoundaryChecks.test_git_response_types_and_object_ids (result=CompletedProcess(args=[], returncode=False, stdout='1111111111111111111111111111111111111111', stderr='')) _
+reports/tests/test_validate_alignment_invariants.py:517: in test_git_response_types_and_object_ids
+    with self.assertRaises(V.ValidatorError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: ValidatorError not raised
+_ BoundaryChecks.test_git_response_types_and_object_ids (result=CompletedProcess(args=[], returncode=0.0, stdout='1111111111111111111111111111111111111111', stderr='')) _
+reports/tests/test_validate_alignment_invariants.py:517: in test_git_response_types_and_object_ids
+    with self.assertRaises(V.ValidatorError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: ValidatorError not raised
+_ BoundaryChecks.test_git_response_types_and_object_ids (result=CompletedProcess(args=[], returncode=0, stderr='')) _
+reports/tests/test_validate_alignment_invariants.py:517: in test_git_response_types_and_object_ids
+    with self.assertRaises(V.ValidatorError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: ValidatorError not raised
+_ BoundaryChecks.test_git_response_types_and_object_ids (result=CompletedProcess(args=[], returncode=0, stdout='1111111111111111111111111111111111111111', stderr=[])) _
+reports/tests/test_validate_alignment_invariants.py:517: in test_git_response_types_and_object_ids
+    with self.assertRaises(V.ValidatorError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: ValidatorError not raised
+=========================== short test summary info ============================
+FAILED reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_names_round_trip_without_newline_translation
+SUBFAILED(result=None) reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_response_types_and_object_ids
+SUBFAILED(result={}) reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_response_types_and_object_ids
+SUBFAILED(result=[None]) reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_response_types_and_object_ids
+SUBFAILED(result=CompletedProcess(args=[], returncode=False, stdout='1111111111111111111111111111111111111111', stderr='')) reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_response_types_and_object_ids
+SUBFAILED(result=CompletedProcess(args=[], returncode=0.0, stdout='1111111111111111111111111111111111111111', stderr='')) reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_response_types_and_object_ids
+SUBFAILED(result=CompletedProcess(args=[], returncode=0, stderr='')) reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_response_types_and_object_ids
+SUBFAILED(result=CompletedProcess(args=[], returncode=0, stdout='1111111111111111111111111111111111111111', stderr=[])) reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_response_types_and_object_ids
+8 failed, 2 passed, 32 deselected, 12 subtests passed in 0.37s
