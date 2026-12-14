@@ -487,6 +487,133 @@ class BoundaryChecks(unittest.TestCase):
                     repo = self.repository({path: before}, {path: after})
                     self.unavailable("D03", repo.difference())
 
+    def rejected_snapshot(self, identifier: str, files: dict[str, str], reason: str) -> None:
+        tree = MemoryTree(files)
+        check = V.execute(identifier, dict(V.SNAPSHOT_CHECKS)[identifier], tree)
+        self.assertEqual(check.not_executed, reason)
+        self.unavailable(identifier, tree)
+
+    def test_s02_traceability_columns_rows_and_strict_quotes(self) -> None:
+        files = {
+            V.REGISTER: "| FR-001 | One |\n",
+            V.MATRIX: '{"rows":[{"requirement_id":"FR-001"}]}',
+            V.BACKLOG: '{"tasks":[{"requirement_ids":["FR-001"]}]}',
+        }
+        for header, row in (("requirement_id,note", 'FR-001,"x,y"'), ("note,requirement_id", '"x,y",FR-001')):
+            with self.subTest(header=header):
+                valid = {**files, V.TRACE_CSV: f"{header}\n{row}\n"}
+                self.assertEqual(keys(V.check_requirement_universe(MemoryTree(valid))), [])
+                different = {**valid, V.TRACE_CSV: valid[V.TRACE_CSV].replace("FR-001", "FR-002")}
+                self.assertEqual(keys(V.check_requirement_universe(MemoryTree(different))), ["S02:traceability-plan"])
+        columns = "ValidatorError: invalid traceability columns"
+        shape = "ValidatorError: invalid traceability row"
+        for csv_text, reason in (
+            ("requirement_id,note,note\nFR-001,x,y\n", columns),
+            ("requirement_id,requirement_id\nFR-001,FR-001\n", columns),
+            ("id,note\nFR-001,x\n", columns),
+            ("", columns),
+            ("requirement_id,note\nFR-001,x,y\n", shape),
+            ("requirement_id,note\nFR-001\n", shape),
+            ('requirement_id,note\nFR-001,"x\n', "Error: unexpected end of data"),
+        ):
+            with self.subTest(csv=csv_text):
+                self.rejected_snapshot("S02", {**files, V.TRACE_CSV: csv_text}, reason)
+        self.rejected_snapshot("S02", files, f"ValidatorError: {V.TRACE_CSV} is absent")
+
+        complete = {**files, V.TRACE_CSV: "requirement_id\nFR-001\n"}
+        for path, key, row, field, content in (
+            (V.MATRIX, "rows", {"requirement_id": "FR-001"}, "requirement_id", 1),
+            (V.BACKLOG, "tasks", {"requirement_ids": ["FR-001"]}, "requirement_ids", [1]),
+        ):
+            for values, expected in (({}, "an array"), ([False], "an object"), ([{**row, field: content}], "a string")):
+                with self.subTest(source=path, expected=expected):
+                    self.rejected_snapshot("S02", {**complete, path: json.dumps({key: values})},
+                                           f"ValidatorError: expected {expected}")
+        self.rejected_snapshot("S02", {**complete, V.BACKLOG: '{"tasks":[{"requirement_ids":"FR-001"}]}'},
+                               "ValidatorError: expected an array")
+        self.rejected_snapshot("S02", {k: v for k, v in complete.items() if k != V.REGISTER},
+                               f"ValidatorError: {V.REGISTER} is absent")
+
+    def test_s03_s04_typed_state_and_config_fields(self) -> None:
+        identifier = "GITHUB-BRANCH-PROTECTION-001"
+        entry = {"id": identifier, "status": "RESOLVED"}
+        state = {"remediation_status": {identifier: entry}, "blockers": [entry],
+                 "latest_ci_evidence": {"required_checks": ["unit"]}}
+        config = {"mandatory_check_contexts": ["unit"], "compensating_protection": {"status": "RESOLVED"}}
+        services = {"services": [{"id": "test"}]}
+        infra = {"services_ready": ["test"]}
+        method = {"deviations": [entry]}
+        data = {V.STATE: state, V.RUNNER_CONFIG: config, V.SERVICES_LOCK: services,
+                V.INFRASTRUCTURE_STATE: infra, V.METHOD_COMPLIANCE: method}
+
+        def snapshot(path: str, change: Any) -> dict[str, str]:
+            return {name: json.dumps(value) for name, value in {**data, path: change}.items()}
+
+        ok = MemoryTree(snapshot(V.STATE, state))
+        self.assertEqual(keys(V.check_state_satellites(ok)), [])
+        self.assertEqual(keys(V.check_runner_config(ok)), [])
+        missing = MemoryTree(snapshot(V.INFRASTRUCTURE_STATE, {"services_ready": []}))
+        self.assertEqual(keys(V.check_state_satellites(missing)), ["S03:infrastructure-services"])
+        stale = MemoryTree(snapshot(V.METHOD_COMPLIANCE, {"deviations": [dict(entry, status="OPEN")]}))
+        self.assertEqual(keys(V.check_state_satellites(stale)), [f"S03:method-compliance:{identifier}"])
+        pending = dict(config, mandatory_check_contexts=[], compensating_protection={"status": "EXTERNAL_CONTROL_PENDING"})
+        self.assertEqual(keys(V.check_runner_config(MemoryTree(snapshot(V.RUNNER_CONFIG, pending)))),
+                         ["S04:mandatory-check-contexts", "S04:compensating-protection"])
+
+        # Change only one cell per case. Valid neighbours keep earlier reads live.
+        for rule, path, parts, expected in (
+            ("S03", V.SERVICES_LOCK, ("services",), "an array"),
+            ("S03", V.SERVICES_LOCK, ("services", 0), "an object"),
+            ("S03", V.SERVICES_LOCK, ("services", 0, "id"), "a string"),
+            ("S03", V.INFRASTRUCTURE_STATE, ("services_ready",), "an array"),
+            ("S03", V.INFRASTRUCTURE_STATE, ("services_ready", 0), "a string"),
+            ("S03", V.STATE, ("remediation_status",), "an object"),
+            ("S03", V.STATE, ("remediation_status", identifier), "an object"),
+            ("S03", V.STATE, ("remediation_status", identifier, "status"), "a string"),
+            ("S03", V.METHOD_COMPLIANCE, ("deviations",), "an array"),
+            ("S03", V.METHOD_COMPLIANCE, ("deviations", 0), "an object"),
+            ("S03", V.METHOD_COMPLIANCE, ("deviations", 0, "id"), "a string"),
+            ("S03", V.METHOD_COMPLIANCE, ("deviations", 0, "status"), "a string"),
+            ("S04", V.STATE, ("latest_ci_evidence",), "an object"),
+            ("S04", V.STATE, ("latest_ci_evidence", "required_checks"), "an array"),
+            ("S04", V.STATE, ("latest_ci_evidence", "required_checks", 0), "a string"),
+            ("S04", V.RUNNER_CONFIG, ("mandatory_check_contexts",), "an array"),
+            ("S04", V.RUNNER_CONFIG, ("mandatory_check_contexts", 0), "a string"),
+            ("S04", V.RUNNER_CONFIG, ("compensating_protection",), "an object"),
+            ("S04", V.RUNNER_CONFIG, ("compensating_protection", "status"), "a string"),
+            ("S04", V.STATE, ("blockers",), "an array"),
+            ("S04", V.STATE, ("blockers", 0), "an object"),
+            ("S04", V.STATE, ("blockers", 0, "id"), "a string"),
+            ("S04", V.STATE, ("blockers", 0, "status"), "a string"),
+        ):
+            for bad in (None, False, 1, [], {}, "text"):
+                if type(bad) is {"an object": dict, "an array": list, "a string": str}[expected]:
+                    continue
+                with self.subTest(rule=rule, source=path, field=parts, value=bad):
+                    changed = json.loads(json.dumps(data[path]))
+                    parent = changed
+                    for part in parts[:-1]:
+                        parent = parent[part]
+                    parent[parts[-1]] = bad
+                    self.rejected_snapshot(rule, snapshot(path, changed), f"ValidatorError: expected {expected}")
+
+    def test_s10_incomplete_register_entries(self) -> None:
+        entry = {"id": "NCR-C1-002", "status": "IN_REMEDIATION", "remediation_unit": "OCOR-DEV-REM-0047"}
+
+        def files(row: Any) -> dict[str, str]:
+            return {V.STATE: "{}", V.NCR_REGISTER: json.dumps({"entries": [row]})}
+
+        for row in (entry, dict(entry, status="OPEN", remediation_unit="")):
+            self.assertEqual(keys(V.check_register_status(MemoryTree(files(row)))), [])
+        for field in entry:
+            for blank in ("", " \t"):
+                with self.subTest(field=field, blank=blank):
+                    self.rejected_snapshot("S10", files({**entry, field: blank}), "ValidatorError: incomplete register entry")
+            missing = {key: value for key, value in entry.items() if key != field}
+            self.rejected_snapshot("S10", files(missing), "ValidatorError: expected a string")
+        self.rejected_snapshot("S10", files(dict(entry, status=False)), "ValidatorError: expected a string")
+        self.rejected_snapshot("S10", files([]), "ValidatorError: expected an object")
+
     def test_snapshot_fields_reject_implicit_coercion(self) -> None:
         plan = plan_tree(2, 2, "OCOR-DEV-0001, OCOR-DEV-0002")
         services = {V.STATE: "{}", V.METHOD_COMPLIANCE: "{}", V.SERVICES_LOCK: '{"services":[{"id":"1"}]}',

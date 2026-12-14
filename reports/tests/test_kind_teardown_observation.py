@@ -1321,6 +1321,34 @@ class AlignmentWorkflowAdmission(unittest.TestCase):
             with self.subTest(change=change):
                 self.assertEqual(current_guard_failures(overrides), {CURRENT_PROOF})
 
+    def test_content_drift_is_decisive_with_a_valid_index(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            path = root / self.PATH
+            path.parent.mkdir(parents=True)
+            path.write_bytes(self.data)
+            git = ['git', '-C', directory]
+            subprocess.run([*git, 'init', '-q'], check=True)
+            subprocess.run([*git, 'add', '--', self.PATH], check=True)
+            for replacement in (None, self.data):
+                self.assertEqual(_alignment_guard_sha256(root, replacement), self.DIGEST)
+
+            edited = self.edited.encode()
+            path.write_bytes(edited)
+            for replacement in (None, edited):
+                with self.subTest(replaced=replacement is not None):
+                    with self.assertRaisesRegex(AssertionError, '^Alignment guard content drift$'):
+                        _alignment_guard_sha256(root, replacement)
+
+            # Each digest must be decisive even when the other matches.
+            with patch.dict(globals(), ALIGNMENT_SHA256=hashlib.sha256(edited).hexdigest()):
+                with self.assertRaisesRegex(AssertionError, '^Alignment guard content drift$'):
+                    _alignment_guard_sha256(root, None)
+            path.write_bytes(self.data)
+            with patch.dict(globals(), ALIGNMENT_SHA256=hashlib.sha256(edited).hexdigest()):
+                with self.assertRaisesRegex(AssertionError, '^Alignment guard content drift$'):
+                    _alignment_guard_sha256(root, None)
+
     def test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
