@@ -588,3 +588,55 @@ pairs. For each of the other six require byte identity of the pair,
 trace and commands, the same main predecessor and matching input digests
 at execution and on the corrected tree. Recheck both inventories before
 integration. No additional paths or requirement credit.
+
+### Decoding results and measured G2 regressions
+
+Contract `564800f1` preceded RED `dff63ee0`. Run from the repository root
+with the frozen Python 3.12.11 environment.
+
+```bash
+python -m pytest -q -p no:cacheprovider reports/tests/test_qualifying_campaign_guard.py -k 'weight_input_rejection or weight_utf8_identity' --tb=short
+python -m pytest -q -p no:cacheprovider reports/tests/test_qualifying_campaign_guard.py --tb=short
+```
+
+The first command failed ten of the 27 new cases. Six invalid JUnit
+documents reached successful writes in temporary copies. Two unknown
+encodings and two unreadable ZIP members escaped the CLI error boundary.
+The unredacted failure fingerprint is
+`c3e3e5c4245e1f9beae6946a987029e90c98083324d31ef2939b8a82ae48f19e`.
+At `3f538037f7abdf6ed40968617c3a96711ff35c68` the second command
+passed all 303 cases with zero skips. Repeating the generation in
+iteration 2 and comparing the bytes returned by generate with the
+checked-in weight file and each projection gave five exact matches.
+The following logs are under `artefacts/<sha256>.log`.
+`raw_output_redactions` replaces the home directory with a tilde and
+strips trailing whitespace in the diagnostic logs.
+
+| Observation | SHA-256 |
+| --- | --- |
+| red | `468f84b8ada8df1733deede016d4dc1696642f4dad0b49c68ed7f0fa45b173e1` |
+| green | `12506867ef5eafb74dcdfd5ec3b34a5fe841684e803532833b9db13e7ec483bc` |
+| reproduced | `a58337ae1796247ddcf3cbae9a8090a14879cf357fb58fbb0bb7bf38831a13fd` |
+| counter.log | `cf187b19437033bb7955d71c179ed0750a80e8b47034830d57f77435c43ec21c` |
+| check.log | `b35ab661ab6eb520d06ab10ed4813567a071d8906201109e206ee06e96e79750` |
+
+Record commit `67d512c7983bf5fd19775c3d2bfa87547d8dea34` refreshes
+the two G2 regressions. The four commands per record use the development
+bootstrap in one private lane, with the original governed Fuseki image.
+The pull budget was 100. All 11 services reached READY. The 14 identity
+cases and 22 REM-0038 cases matched the respective collections exactly
+without skips. Teardown left no owned resources or changes to host labels.
+Only the guard test hash in 0075 and the generator hash in REM-0038
+changed among 592 measured files. Both trace files reproduced exactly.
+
+In a detached copy, select_current_heads and the extended selector agreed
+on accepted heads. check_task_record accepted both pairs and rejected
+each missing or altered raw log. check_records rejected a space appended
+to each changed input. Removing the 1,516 inserted G2 manifest bytes
+restored the base. The other six triples, predecessors and command lists
+matched exactly, including all 943 inputs at execution and on the
+corrected tree. Drift on the 75 accepted heads was zero.
+
+This closes the decoding check only. The module-wide review inventory,
+independent review, full campaign, verification and candidate CI remain
+pending. The eight regressions carry no requirement credit.
