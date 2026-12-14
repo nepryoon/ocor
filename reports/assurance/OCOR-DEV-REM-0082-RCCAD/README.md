@@ -63,3 +63,49 @@ independent verification of the combined delta, separate seal and all
 thirteen required checks on the exact new PR head. No change to workflows,
 bootstrap, limits, contracts, sealed evidence or claims. E1=0, E2=0,
 Verified=0, runtime NOT_ESTABLISHED, PoC and Production NO-GO.
+
+## Rendering checks
+
+The original scenario order and expressions at lines 188–199 survive.
+The command now interpolates explicit synthetic values. The workflow
+already uses these values to check its Compose manifest. Capturing the
+version and a filtered cause makes an early command failure observable.
+Only the fixed cause vocabulary and known variable names can leave stderr.
+
+| Commit | Module command after python -m pytest | Outcome |
+|---|---|---|
+| 7d004f03 | -q --tb=short reports/tests/test_ci_fuseki_archive.py | 17 failed, 27 passed |
+| 235a7079 | -q --tb=short reports/tests/test_ci_fuseki_archive.py | 50 passed including six more process error paths |
+| 6b8eeb69 | -q --tb=line reports/tests/test_ci_fuseki_archive.py | 8 failed, 49 passed |
+| 59412454 | -q -s --tb=short reports/tests/test_ci_fuseki_archive.py | 57 passed, zero skips |
+
+The first RED includes four mutations where the old assertions already
+reject the wrong value but do not identify the field. The other failures
+cover missing process isolation and error handling. The second RED covers
+strict decoding, process faults, duplicate keys, non-finite numbers and
+decoder recursion. At 5ba85fc7 the 1,200-level fixture did not actually
+trigger decoder recursion. The first hardening attempt failed that case
+(56 passed). The 10,000-level fixture triggers RecursionError on this
+interpreter. No production limit changed.
+
+See [RED](artefacts/red.log), [second RED](artefacts/red-strict.log)
+and [GREEN](artefacts/green.log). Redactions replace the home directory
+with a tilde, the pytest temporary root with a placeholder and a repeated
+local test marker with its repetition count. The first guard run lacked
+the TypeScript dependencies and compiled oracle (one failure, one skip).
+After the locked SDK build the seven modules from validation-closure
+passed on 59412454 with 701 tests and 558 subtests. The JUnit validator
+reported zero failures, errors or skips. Earlier attempts give no credit.
+
+Docker Hub returned 100 downloads at 03:18:07 UTC on 14 December before
+the diagnostic run on 235a7079, and 89 at 03:21:26 before the fresh run
+on 59412454. Each exceeded the short-run minimum of 50 without waiting.
+The first run's 14 cases do not count towards the second.
+
+The 0075 regression on 59412454 ran four measured commands in a
+disposable Docker daemon. All eleven typed services were READY. All
+fourteen identity checks passed, with no skips. Both host labels retained
+their original ID and teardown left no resources. The trace covers 313
+tracked files. Removing the two appended manifest entries restores the
+original bytes. A one-byte mutation of the test in a disposable copy
+produced exactly one input hash mismatch. No requirement credit.
