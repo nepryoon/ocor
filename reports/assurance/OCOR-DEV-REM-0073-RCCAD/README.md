@@ -394,3 +394,70 @@ reported `executed command/result cardinality mismatch`. The chain through
 REM-0071 reaches the unchanged REM-0032 record with 33 commands and 72
 cases. The mandatory workflow runs this check on 0004. The diagnostic
 remains a failure. No sealed record or validation rule was changed.
+
+## Regression contract after PR #975, iteration 7 of estimate 4, cycle 0
+
+Codex (OpenAI, PO designation gpt-6.3-astra) applied option 1 of
+`OCOR-DEV-REM-0073-INPUT-DRIFT` of 14 December 2026. The request at
+`bdf181d970c8dfd5d470eafc13e6e101ed9714a9` has SHA-256
+`f9e5b696a7623aa286193ceb887bab9e97cbbaa0399087135bd415c680fcdc10`.
+Merge `f244fa76cbe165ee416af3e272610b39f5e5918f` retained the manifests
+and plan state from `440e9e5bce950ffb3dc049224a8bdc8ab46074b4`.
+It retired only the two unsigned triples from `180f2607`. The two
+predecessors and the 0049 test input changed. No counts carry forward.
+The interrupted 0049 run and the additional diagnostic failure stay on record.
+
+Both inventories in the original contract were repeated at alignment
+over the actual diff plus the planned deposits. Of 75 accepted heads,
+seven need a regression. The extended inventory covers 87 tasks and
+adds REM-0038. Q denotes `reports/tests/test_qualifying_campaign_guard.py`.
+The other letters retain their original definitions. Repeat both inventories
+before integration and stop for additional heads or inputs outside scope.
+
+| Predecessor | File | Recorded SHA-256 | Action |
+| --- | --- | --- | --- |
+| `OCOR-DEV-0004-requalified-rem0081-cb34750a3c45` | B | `5cce1cfb33c975fdc67140ebfeeef112539e57a3c93b2e7aaa42cc475e806bd0` | Repeat |
+| `OCOR-DEV-0005-requalified-rem0081-cb34750a3c45` | B | `5cce1cfb33c975fdc67140ebfeeef112539e57a3c93b2e7aaa42cc475e806bd0` | Repeat |
+| `OCOR-DEV-0049-requalified-rem0081-cb34750a3c45` | B | `5cce1cfb33c975fdc67140ebfeeef112539e57a3c93b2e7aaa42cc475e806bd0` | Repeat |
+| `OCOR-DEV-0050-requalified-rem0081-cb34750a3c45` | B | `5cce1cfb33c975fdc67140ebfeeef112539e57a3c93b2e7aaa42cc475e806bd0` | Repeat |
+| `OCOR-DEV-0075-requalified-rem0082-5364b354be5d` | K | `a60f5176de8cd723c802a50858a845a71ec09e443e04f5a77d2b89b3eb180c68` | Repeat |
+| `OCOR-DEV-0075-requalified-rem0082-5364b354be5d` | Q | `31287f60bb75c515c2a61429e64b9fe072c0c21c4903611d01939fc1a4fc2377` | Repeat |
+| `OCOR-DEV-0079-requalified-rem0081-cb34750a3c45` | B | `5cce1cfb33c975fdc67140ebfeeef112539e57a3c93b2e7aaa42cc475e806bd0` | Repeat |
+| `OCOR-DEV-0082-requalified-rem0081-cb34750a3c45` | B | `5cce1cfb33c975fdc67140ebfeeef112539e57a3c93b2e7aaa42cc475e806bd0` | Repeat |
+| `OCOR-DEV-REM-0018-requalified-rem0063-ci-argv-45c0a6b11a80` | S | `7b979f5ad76c980a3418214d793599f470ad4958f050457f809bfc2c9bfb0cd7` | Residual |
+| `OCOR-DEV-REM-0018-requalified-rem0063-ci-argv-45c0a6b11a80` | V | `1e9ae1aa23c1874f81ade2597e16082de72ac0c03b19b5032d2634f9d8ab3d0d` | Residual |
+| `OCOR-DEV-REM-0022-requalified-fuseki-20261121-dd0467f18816` | V | `c284752fc081be0a9e7ee63da42460aa3e54fd79a562c32ab8bc98d329123827` | Residual |
+| `OCOR-DEV-REM-0023-requalified-rem0063-ci-argv-45c0a6b11a80` | S | `7b979f5ad76c980a3418214d793599f470ad4958f050457f809bfc2c9bfb0cd7` | Residual |
+| `OCOR-DEV-REM-0023-requalified-rem0063-ci-argv-45c0a6b11a80` | V | `1e9ae1aa23c1874f81ade2597e16082de72ac0c03b19b5032d2634f9d8ab3d0d` | Residual |
+| `OCOR-DEV-REM-0036-requalified-rem0059-636975eaacd7` | V | `7bcb652ccbed7d5154d3231b386725dbb31bfe199c5a9ac053977e6828ce196b` | Residual |
+| `OCOR-DEV-REM-0037-requalified-rem0063-cycle12d-049a64961b80` | K | `a66158bb1d1f42c13abf4aed1a58a1a99191156edde328b090a15f923d6607b4` | Residual |
+| `OCOR-DEV-REM-0037-requalified-rem0063-cycle12d-049a64961b80` | V | `9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806` | Residual |
+| `OCOR-DEV-REM-0038-requalified-rem0081-cb34750a3c45` | B | `5cce1cfb33c975fdc67140ebfeeef112539e57a3c93b2e7aaa42cc475e806bd0` | Repeat |
+| `OCOR-DEV-REM-0038-requalified-rem0081-cb34750a3c45` | S | `14c1b60569eb1ff7d8c121d798130940ecade43df0e1fc92d196644dc8af854c` | Repeat |
+| `OCOR-DEV-REM-0047-requalified-rem0063-cycle12d-049a64961b80` | V | `9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806` | Residual |
+| `OCOR-DEV-REM-0053-requalified-rem0054-ff0508c04e5c` | V | `62661c88b7c864748d0ec8a31b9128dd8b6bb1a5ee7da34259966abdca1e6bf1` | Residual |
+| `OCOR-DEV-REM-0056-requalified-rem0063-cycle12d-049a64961b80` | V | `9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806` | Residual |
+| `OCOR-DEV-REM-0062-requalified-rem0063-cycle12d-049a64961b80` | V | `9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806` | Residual |
+| `OCOR-DEV-REM-0064-requalified-rem0063-cycle12d-049a64961b80` | V | `9e0f29d7805955c465a847c17b687fa31329ff2008ed725937285d5d2d255806` | Residual |
+
+Run the predecessor commands and backlog validations on the aligned
+sources. For 0004, 0005, 0049, 0050 and 0082 run the matching task
+module, including the service manifest for 0082. For 0075, 0079 and
+REM-0038 repeat the development bootstrap, manifest and typed live
+checks, then run respectively the Fuseki identity, 0079 and REM-0038
+test modules. Retain the CI bootstrap for the 0049 supervisor. Require
+exact collection and JUnit agreement with no skips, failures or errors.
+Trace subprocesses and static imports, bind hashes to the execution commit
+and retain textual deposits up to 2,097,152 bytes per file.
+
+For each Repeat row use its predecessor directory and task ID with
+the exact suffixes `.requalified-rem0073.json`, `.requalified-rem0073.log`
+and `.requalified-rem0073.trace`. Supersede only that regression. Insert
+only record and log pairs into G0, G2, G4 and G5. Removing those insertions
+must restore main byte for byte. Check unique selection including extended
+selection for REM-0038, raw integrity and zero drift. Require rejection of
+missing raw, altered raw and mutated input in isolated copies. Leave the
+residuals and historical assurance untouched. Revert the candidate on
+rollback. Local gates, preventive review, full campaign, independent
+verification and all required CI checks remain mandatory. No requirement
+credit or change to claims.
