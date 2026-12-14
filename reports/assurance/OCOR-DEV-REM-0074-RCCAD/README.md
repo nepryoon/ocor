@@ -220,3 +220,60 @@ Entrambe le uscite 0, 31 finding già registrati. D01–D03 PASS,
 quattro nuove chiavi consultive D07 nel confronto Git. Nessun controllo
 indisponibile. Un errore di lettura deve produrre ValidatorError tradotto
 in NOT_EXECUTED o un controllo NOT_EXECUTED, bloccante se obbligatorio.
+
+### Esito B1
+
+Codex (OpenAI, designazione gpt-6.3-astra del PO) ha eseguito il passo B1
+sull'importazione di Claude Fable 5.2 (Anthropic). Comando
+`python -m pytest -q reports/tests/test_validate_alignment_invariants.py`.
+Le impronte sotto sono SHA-256 dei log. I guasti di processo iniettati
+esercitano solo la gestione degli errori. Le letture Git usano anche
+repository temporanei reali.
+
+- Contratto `bf86005bbd65b2d8dfa27e5b25d81344e542aa1d`.
+  RED `0828cfb460e134de06fb40c1f3f11bf8e56a4b42`, exit 1, 63 fallimenti
+  inclusi sottocasi. Impronta
+  `018d8320e8b54440f5bc26b2f50145054ccec6213849c2673d11eef6a7039853`.
+- Diagnostica intermedia, due rifiuti mancanti a repository rimosso
+  per la cache del catalogo. Dopo la sua eliminazione, GREEN
+  `3baf4f59682c6146f6a873be1fa990fd5580957f`, 25 casi e 65 sottocasi.
+- Controprove `800f130d1c1ef18a98cee51f482b51d59a39a9b1`, exit 1,
+  tre fallimenti sui campi vuoti del manifest, impronta
+  `e5cf197ee0284ff6178b7d8c1f302eea83f5fee6ad0b8399dab3c8702205d3c5`.
+- GREEN `3aac74c347ee01868c39c543c29410363f4bb6b9` con
+  `--junitxml` esterno, exit 0, 32 casi e 159 sottocasi, zero skip.
+  Log `d9a829645ab2cc8adbde3eefbe3dbea7bef9786321b9dfbb44fac7ffabde5063`,
+  JUnit `ce0887e7b3149931307d18d86d092a9418602f6c3553bbeab0d44e91ecdc459b`.
+  Le 16 funzioni di test iniziali hanno AST identico alla sorgente.
+- Sui due comandi dell'oracolo coincidono sia le proiezioni sia i report
+  completi, confronto byte per byte. SHA-256 Git
+  `0dac287400287db17f1d7c6147775405c2a37f0f4971d1101b4412c4ff9e9cc8`,
+  directory `53ed7a74194c6c10f69f0fa2c212dec9ff75aec65f44a42c2a9c0ca1fbd375f3`.
+
+### Autocontrollo locale B1
+
+Percorsi in `scripts/validate_alignment_invariants.py`, prove nella classe
+`BoundaryChecks` del modulo omonimo. La decodifica e la verifica dei
+numeri JSON avvengono prima della lettura dei campi. I lettori non
+costruiscono record normativi. Le prove degli ingressi di processo
+riguardano testo UTF-8, nomi, codici di uscita e identificativi Git.
+Non eseguono calcoli su numeri del protocollo Git.
+
+| Percorso | Decodifica e tipi | Numeri e risorse | Oracolo e prova |
+| --- | --- | --- | --- |
+| DirectoryTree read, exists, files | FIXED, lstat e lettura stretta, assenza distinta | PASS, lettura con rilascio, errori di attraversamento visibili | test_optional_absence_and_failed_directory_reads, test_listing_and_process_failures_are_typed |
+| run_git, GitTree e difference | FIXED, controllo SHA e liste terminate da NUL | PASS, subprocess.run con timeout e uscita controllata | test_git_process_errors_and_malformed_output, test_git_absence_listing_and_io_failure, test_git_invalid_utf8_and_missing_blob, quattro liste errate in test_listing_and_process_failures_are_typed |
+| Difference.added_lines, D04–D06 | FIXED, nomi separati dal testo, decodifica stretta | PASS, stessa gestione di processo | test_added_lines_are_data_even_if_they_look_like_headers, cinque nomi per tre righe, confronto con il testo originale |
+| Tree.json, _document, load_baseline, main | FIXED, chiavi uniche e campi tipizzati | FIXED, rifiuto di non finiti e overflow, I/O gestito | test_strict_json_on_disk_and_git, 8 × 2, test_bad_baseline_and_explicit_missing_baseline, test_baseline_write_error_and_incomplete_snapshot |
+| S01–S10, CSV, TOML e AST | FIXED, forme controllate prima delle conversioni | PASS, interi distinti da bool, campi TOML di dipendenze solo stringhe | test_snapshot_fields_reject_implicit_coercion, test_listed_snapshot_file_disappears_or_is_invalid e dieci confronti reali |
+| claims_of e _fence, D02 | FIXED, tipi dei sei campi noti e oggetto obbligatorio se presente | FIXED, JSON stretto su entrambi i lati | test_d02_claims_and_methodology_types_on_both_sides, test_typed_fields_and_non_finite_numbers, 42 combinazioni di tipo errato e dieci numeri non finiti |
+| manifest_entries e sealed_at_base, D03 | FIXED, tre stringhe non vuote, status facoltativo di tipo stringa | FIXED, stesso lettore JSON, nessuna ricaduta dopo errore | test_d03_malformed_base_record_does_not_authorise_rewrite, test_d03_malformed_manifest_never_becomes_an_empty_set, 21 campi errati e 12 permutazioni con andata e ritorno in test_permutations_and_round_trips |
+
+Rispetto ai dodici file della sorgente, solo due delta. Il validatore
+ha SHA-256 `0fb8bf0c59f454dbf2bf7bcc246889603eb05e2c829889da9e5b1ff5b572501f`
+e il modulo di test `457fdd9b12904b67a76717802a17237ac6afcbc52a49b0909b5755a61917ce94`.
+Per gli altri dieci valgono le impronte della tabella di provenienza.
+Sul diff a tre punti con B le 75 teste confermano il solo pin del test di A1
+in 0075. Deriva WIP FAIL su quel pin. Piano PASS con 37 PASS e due
+NOT_EXECUTED. Lingua, Ruff e mypy PASS. Prima della revisione restano
+riqualifica e gate completo. Nessun trasferimento di credito.
