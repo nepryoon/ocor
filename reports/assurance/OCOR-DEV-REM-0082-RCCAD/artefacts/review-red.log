@@ -1,0 +1,77 @@
+.....{"operation": "Fuseki archive", "cache": "HIT", "cache_key": "fuseki-sha512-269d69a377a328ba54c02e28f29d6dd30bbc7d89615ea757ee834495a23a5e5d839f7a6128c58199b3cad68e81ce93302d55733547a57e1b8d1efc6ddde7cded", "source": "CONTENT_ADDRESSED_CACHE; original source NOT_EXECUTED", "verified_sha512": "269d69a377a328ba54c02e28f29d6dd30bbc7d89615ea757ee834495a23a5e5d839f7a6128c58199b3cad68e81ce93302d55733547a57e1b8d1efc6ddde7cded"}
+.{"operation": "Fuseki archive", "cache": "HIT", "cache_key": "fuseki-sha512-269d69a377a328ba54c02e28f29d6dd30bbc7d89615ea757ee834495a23a5e5d839f7a6128c58199b3cad68e81ce93302d55733547a57e1b8d1efc6ddde7cded", "source": "CONTENT_ADDRESSED_CACHE; original source NOT_EXECUTED", "verified_sha512": "269d69a377a328ba54c02e28f29d6dd30bbc7d89615ea757ee834495a23a5e5d839f7a6128c58199b3cad68e81ce93302d55733547a57e1b8d1efc6ddde7cded"}
+.............Compose 5.8.1 base exit=0
+Compose 5.8.1 CI exit=0
+.................Compose 5.8.1 base exit=0
+.Compose 5.8.1 base exit=0
+Compose 5.8.1 CI exit=0
+.Compose 5.8.1 base exit=0
+.Compose 5.8.1 base exit=0
+Compose 5.8.1 CI exit=0
+............Compose 5.8.1 base exit=0
+.Compose 5.8.1 base exit=0
+.Compose 5.8.1 base exit=0
+.Compose 5.8.1 base exit=0
+.Compose 5.8.1 base exit=0
+.Compose 5.8.1 base exit=0
+.Compose 5.8.1 base exit=0
+.Compose 5.8.1 base exit=0
+.Compose 5.8.1 base exit=0
+Compose 5.8.1 CI exit=0
+.Compose 5.8.1 base exit=0
+.Compose 5.8.1 base exit=0
+.Compose 5.8.1 base exit=0
+Compose 5.8.1 CI exit=0
+.Compose 5.8.1 base exit=0
+.Compose 5.8.1 base exit=0
+.Compose 5.8.1 base exit=0
+Compose 5.8.1 CI exit=0
+..................................................................................Compose 5.8.1 base exit=0
+FCompose 5.8.1 base exit=0
+Compose 5.8.1 CI exit=0
+F..Compose 5.8.1 base exit=0
+FCompose 5.8.1 base exit=0
+Compose 5.8.1 CI exit=0
+F......Version grammar cases=4551
+.
+=================================== FAILURES ===================================
+E   AssertionError: assert 'private-canary' not in 'Compose 5.8...ivate-canary'
+
+      'private-canary' is contained here:
+        Compose 5.8.1 base image
+        assert 'private-canary' == 'ocor/jena-fuseki:6.2.0'
+      ?         ++++++++++++++
+
+          - ocor/jena-fuseki:6.2.0
+          + private-canary
+~/projects/ocor-detailed-design/.ocor/worktrees/rem-0082-compose-config/reports/tests/test_ci_fuseki_archive.py:595: AssertionError: assert 'private-canary' not in 'Compose 5.8...ivate-canary'
+E   AssertionError: assert 'private-canary' not in 'Compose 5.8...ivate-canary'
+
+      'private-canary' is contained here:
+        Compose 5.8.1 CI image
+        assert 'private-canary' == 'ocor/jena-fuseki:ci-6.2.0'
+      ?         ++++++++++++++
+
+          - ocor/jena-fuseki:ci-6.2.0
+          + private-canary
+~/projects/ocor-detailed-design/.ocor/worktrees/rem-0082-compose-config/reports/tests/test_ci_fuseki_archive.py:595: AssertionError: assert 'private-canary' not in 'Compose 5.8...ivate-canary'
+E   assert 'private-canary' not in "Compose 5.8...ate-canary')"
+
+      'private-canary' is contained here:
+        osixPath('private-canary') == (PosixPath('~/projects/ocor-detailed-design/.ocor/worktrees/rem-0082-compose-config') / 'infra/fuseki')
+      ?           ++++++++++++++
+         +  where PosixPath('private-canary') = Path('private-canary')
+~/projects/ocor-detailed-design/.ocor/worktrees/rem-0082-compose-config/reports/tests/test_ci_fuseki_archive.py:595: assert 'private-canary' not in "Compose 5.8...ate-canary')"
+E   assert 'private-canary' not in "Compose 5.8...ate-canary')"
+
+      'private-canary' is contained here:
+        osixPath('private-canary') == (PosixPath('~/projects/ocor-detailed-design/.ocor/worktrees/rem-0082-compose-config') / 'infra/fuseki')
+      ?           ++++++++++++++
+         +  where PosixPath('private-canary') = Path('private-canary')
+~/projects/ocor-detailed-design/.ocor/worktrees/rem-0082-compose-config/reports/tests/test_ci_fuseki_archive.py:595: assert 'private-canary' not in "Compose 5.8...ate-canary')"
+=========================== short test summary info ============================
+FAILED reports/tests/test_ci_fuseki_archive.py::test_compose_rejects_invalid_shape[text-services.fuseki.image-False]
+FAILED reports/tests/test_ci_fuseki_archive.py::test_compose_rejects_invalid_shape[text-services.fuseki.image-True]
+FAILED reports/tests/test_ci_fuseki_archive.py::test_compose_rejects_invalid_shape[text-services.fuseki.build.context-False]
+FAILED reports/tests/test_ci_fuseki_archive.py::test_compose_rejects_invalid_shape[text-services.fuseki.build.context-True]
+4 failed, 156 passed in 11.07s
