@@ -718,3 +718,44 @@ insertion restored the original G2 manifest.
 These are diagnostic and regression results only. The final self-check,
 preventive review, full campaign, verification and candidate CI remain
 pending. No requirement credit.
+
+## Guard subtest contract before RED
+
+OCOR-DEV-REM-0073-GUARD-SUBTESTS (14 December 2026), option 1,
+source b5cb612efea05b59beba37a1b341f6b64a8e3746, SHA-256
+`12def36f0945eec32c5ef0c905f4b10fa763235a8e9f80176d6717a63f36e37e`.
+Iteration 12 of estimate 4, cycle 0. Codex (OpenAI, PO designation
+gpt-6.3-astra). Alignment c93b2c2c on a40f4066 changes only state.
+Both inventories return 75 completed and 87 extended heads, 29 matches.
+C denotes `reports/tests/conftest.py`. The additional match is
+
+| Record | File | SHA-256 | Action |
+| --- | --- | --- | --- |
+| `OCOR-DEV-0075-requalified-rem0082-5364b354be5d` | C | `aa70b60467004f7bb899106c2a62112a657a2dbe5cdb91e3d96fdf4d2ba24b94` | Repeat |
+
+Repeat both G2 regressions (C, K, Q and S) under the preceding contract.
+Recheck all six remaining triples. Stop on any further head. No other
+admission except exact diagnostic deposits under this dossier.
+
+Only `check_junit` for the checkout's `reports/tests/guards_junit.xml`
+requires a producer receipt, even with zero subtests. The pytest observer
+invalidates the old receipt on startup. It counts passing reports between
+setup and teardown for each collected identity, with exactly one ordinary
+call. After a successful, complete, unfiltered session and XML finalisation,
+atomically publish `.ocor/guards_junit.proof.json` outside Git. Its closed
+canonical JSON binds the ordered identities, calls and subtest counts to
+the final XML SHA-256 with a checksum over the payload. This detects
+corruption and cross-run substitution, assuming a trusted local producer.
+It does not authenticate a writer who can replace both files.
+
+The reader checks regular unlinked files, exact schema, ordered identities
+and totals from a single snapshot. Return the number of cases. The suite
+counter must equal cases plus proven subtests. All other readers and
+parts still use strict equality. Real pinned pytest fixtures with zero and
+multiple subtests supply the positive oracle. Reject failed, skipped or
+interrupted runs, missing, ambiguous, malformed, altered or unrelated
+proofs, altered XML, wrong identities or counts, links and cross-part
+reuse. Invert only exact new supervisor spans to the previous bytes before
+the historical checks and mutate each span. Repeat the complete seven
+module validation-closure step. Roll back by reverting the unit together
+with its candidate deposits. No workflow, selection or claim changes.
