@@ -2647,3 +2647,49 @@ def test_observation_stop(monkeypatch, fault):
     if fault in ('timeout', 'wait'):
         assert child.wait.call_count == 2
         assert signal.call_args.args[1] == GUARD.signal.SIGKILL
+
+
+def test_observation_failure_stays_structured_during_cleanup(tmp_path, monkeypatch):
+    from unittest.mock import Mock
+    output, json = stub_completed_campaign(tmp_path, monkeypatch, seconds=5401)
+    finish = Mock()
+    monkeypatch.setattr(GUARD, 'finish_health_observer', finish)
+    monkeypatch.setattr(GUARD, 'stop', Mock(side_effect=GUARD.CampaignError('stop failed')))
+    monkeypatch.setattr(GUARD, 'collect_stack_diagnostics', Mock(side_effect=OSError('unavailable')))
+    assert GUARD.main() == 1
+    result = json.loads((output / 'campaign_result.json').read_text())
+    assert result['status'] == 'FAIL' and '90-minute' in result['error']
+    assert 'stop failed' in str(result) and 'OSError' in str(result)
+    assert 'unit-private-value' not in (output / 'post_remediation_runtime.log').read_text()
+    finish.assert_called_once()
+
+
+@pytest.mark.parametrize('bad', [True, -1, float('inf'), float('nan')])
+def test_observation_sample_invalid_load(monkeypatch, bad):
+    monkeypatch.setattr(GUARD.os, 'getloadavg', lambda: (1.0, bad, 0.1))
+    with pytest.raises(ValueError):
+        GUARD.runner_health_sample()
+
+
+def test_observation_observer_cleanup_after_failed_signal(tmp_path):
+    import json
+    from unittest.mock import Mock
+    process = Mock(returncode=1)
+    process.poll.return_value = None
+    process.terminate.side_effect = ProcessLookupError()
+    GUARD.finish_health_observer(process, tmp_path)
+    assert process.wait.called
+    manifest = json.loads((tmp_path / 'health-observer-manifest.json').read_text())
+    assert manifest['status'] == 'DIAGNOSTIC_ONLY'
+    assert manifest['cleanup_errors'] == ['ProcessLookupError']
+
+
+@pytest.mark.parametrize('field,value', [('Actor', None), ('timeNano', False), ('timeNano', -1)])
+def test_observation_bad_event(tmp_path, monkeypatch, field, value):
+    import json
+    event = health_event()
+    event[field] = value
+    monkeypatch.setattr(GUARD, 'health_command', lambda *_: pytest.fail('must not inspect'))
+    journal = GUARD.HealthJournal(tmp_path, [])
+    GUARD.observe_health_event(event, journal)
+    assert json.loads(journal.path.read_text())['kind'] == 'observer_error'
