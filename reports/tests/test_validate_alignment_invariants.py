@@ -356,6 +356,46 @@ class BoundaryChecks(unittest.TestCase):
             with self.assertRaises(V.ValidatorError):
                 V.DirectoryTree(root / "missing")
 
+    def test_path_obstruction_is_not_optional_absence(self) -> None:
+        for component in ("reports", "reports/development"):
+            for kind in ("file", "link"):
+                repo = self.repository({"ok/data": "content"}, {})
+                target = repo.path / component
+                target.parent.mkdir(parents=True, exist_ok=True)
+                if kind == "file":
+                    target.write_text("not a directory", encoding="utf-8")
+                else:
+                    target.symlink_to(repo.path / "ok", target_is_directory=True)
+                repo.commit({})
+                for tree in (V.DirectoryTree(repo.path), V.GitTree(repo.path, "HEAD")):
+                    with self.subTest(component=component, kind=kind, source=type(tree).__name__):
+                        self.assertEqual(tree.read("ok/data"), "content")
+                        self.assertTrue(tree.exists("ok/data"))
+                        self.assertEqual(tree.files("ok", "data"), ["ok/data"])
+                        self.assertIsNone(tree.read("ok/missing/file"))
+                        self.assertFalse(tree.exists("ok/missing/file"))
+                        self.assertEqual(tree.files("ok/missing/file", ".json"), [])
+                    for action in (tree.read, tree.exists, tree.files):
+                        args = (V.STATE, ".json") if action == tree.files else (V.STATE,)
+                        with self.subTest(component=component, kind=kind, action=action), self.assertRaises(V.ValidatorError):
+                            action(*args)
+                for base, head in ((repo.base, "HEAD"), ("HEAD", repo.base)):
+                    with self.subTest(component=component, kind=kind, base=base):
+                        self.unavailable("D02", V.difference(repo.path, base, head))
+
+    def test_path_links_are_not_regular_entries(self) -> None:
+        for destination in ("present", "missing"):
+            repo = self.repository({"README.md": "[reference](docs/link)", "docs/present": "text"}, {})
+            (repo.path / "docs/link").symlink_to(destination)
+            repo.commit({})
+            for tree in (V.DirectoryTree(repo.path), V.GitTree(repo.path, "HEAD")):
+                with self.subTest(destination=destination, source=type(tree).__name__):
+                    self.unavailable("S08", tree)
+                for suffix in ("link", ".md"):
+                    with self.subTest(destination=destination, suffix=suffix, source=type(tree).__name__):
+                        with self.assertRaises(V.ValidatorError):
+                            tree.files("docs", suffix)
+
     def test_git_absence_listing_and_io_failure(self) -> None:
         repository = self.repository({"docs/é a.md": "first"}, {"docs/é a.md": "second"})
         tree = V.GitTree(repository.path, "HEAD")
