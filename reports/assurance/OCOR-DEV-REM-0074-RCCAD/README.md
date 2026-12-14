@@ -438,3 +438,39 @@ entrambe le direzioni del confronto. Verificare anche i link diretti e
 interrotti in S08 e nelle enumerazioni, anche quando il suffisso li
 escluderebbe dalla selezione. Conservare il confronto sui dati reali
 dei 17 controlli e tutti i casi precedenti.
+
+### Risultato della controprova sui percorsi
+
+Codex (OpenAI, designazione gpt-6.3-astra del PO) ha eseguito il passo.
+Claude Fable 5.2 (Anthropic) è autore del pacchetto della PR #599.
+Restano le esclusioni della revisione preventiva dell'iterazione 6.
+
+Il primo RED `ffc1e801` ha registrato 26 fallimenti. Dopo una prima
+modifica ne restavano quattro. Invertire i due riferimenti non inverte
+il confronto con l'antenato comune. La fixture ora crea un commit
+di rimozione dell'ostacolo per esercitare realmente una base bloccata.
+I due log diagnostici sono identificati in `path_regression`.
+
+Sul validatore originale del passo, il RED `dc9fa49d` riproduce 26
+fallimenti con il comando `python -m pytest -q --tb=short reports/tests/test_validate_alignment_invariants.py -k test_path_`.
+SHA-256 `815ef93c1eada828ba21bd3da0e19fe42f4b47fcad8933d78640224dfe2abcb2`.
+Il GREEN `4137278a` supera i due casi con 52 sottocasi. Il lettore
+controlla gli antenati quando Git non elenca il percorso e rifiuta
+link e gitlink prima di filtrare per suffisso. I due moduli completi
+superano 120 casi e 900 sottocasi, senza skip.
+
+Il confronto con `521d8fff` su base `43458a85` e testa `4137278a`
+conferma gli esiti e le chiavi dei finding per tutti i 17 controlli.
+D07 è consultivo e segnala i quattro percorsi di controllo autorizzati
+da A1 e B1 e dall'adozione del pacchetto. Nessun nuovo blocco.
+Le impronte attuali dei dodici file sono in `package.files`.
+
+Una sola deriva su 0075 prima della regressione, relativa al modulo
+di test del validatore. Nel preflight CI e nella regressione separata
+sul daemon privato, 11 servizi READY e zero residui. La regressione
+di 0075 supera 14 casi, senza skip, con 314 file misurati. Su
+`45b0db8b` la deriva è nulla su 1.698 ingressi. I 14 percorsi di
+deposito sono ammessi. Per i controlli locali si vedano
+`pre_campaign_gate` e il successivo state sync per il commit del
+dossier. Campagna completa, controllo distinto e verifica
+indipendente restano da eseguire. Nessun credito sui requisiti.
