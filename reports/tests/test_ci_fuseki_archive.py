@@ -253,3 +253,126 @@ def test_ci_check_rejects_other_fuseki_images_before_ping(monkeypatch, image):
     assert result.detail == {"errors": [
         "fuseki running image differs from the CI image ocor/jena-fuseki:ci-6.2.0"
     ]}
+
+
+def test_compose_invocation_is_isolated_and_interpolated(tmp_path, monkeypatch, capsys):
+    import os
+    import subprocess
+
+    run = subprocess.run
+    calls = []
+    for key in ("COMPOSE_FILE", "COMPOSE_ENV_FILES", "DOCKER_CONFIG", "OCOR_SPIRE_JOIN_TOKEN"):
+        monkeypatch.setenv(key, "parent-canary")
+
+    def observe(command, **kwargs):
+        env = kwargs["env"]
+        assert kwargs["cwd"] == ROOT and kwargs["timeout"] == 15
+        assert kwargs["capture_output"] is True
+        assert env["COMPOSE_DISABLE_ENV_FILE"] == "1"
+        assert env["PATH"] == os.environ["PATH"]
+        assert env["HOME"] == str(tmp_path)
+        spire = Path(env["OCOR_SPIRE_BOOTSTRAP_DIR"])
+        assert spire.is_dir() and spire.parent == tmp_path
+        assert set(env) == {
+            "PATH", "HOME", "COMPOSE_DISABLE_ENV_FILE", "OCOR_SPIRE_BOOTSTRAP_DIR",
+            "OCOR_LOCAL_TERMINUSDB_PASSWORD", "OCOR_LOCAL_KEYCLOAK_PASSWORD",
+            "OCOR_LOCAL_OPENBAO_TOKEN", "OCOR_LOCAL_POSTGRES_PASSWORD",
+            "OCOR_LOCAL_SEAWEEDFS_PASSWORD", "OCOR_LOCAL_TEMPORAL_POSTGRES_PASSWORD",
+            "OCOR_SPIRE_JOIN_TOKEN",
+        }
+        assert all(value == "x" for key, value in env.items()
+                   if key.startswith("OCOR_") and key != "OCOR_SPIRE_BOOTSTRAP_DIR")
+        calls.append(command)
+        return run(command, **kwargs)
+
+    monkeypatch.setattr(subprocess, "run", observe)
+    test_compose_uses_the_ci_image_only_when_the_profile_is_selected(tmp_path)
+    base = ["docker", "compose", "-f", "deploy/bootstrap/compose.yaml"]
+    render = ["config", "--format", "json"]
+    assert calls == [
+        ["docker", "compose", "version", "--short"],
+        base + render,
+        base + ["-f", str(tmp_path / ".ocor/ci-resources.yaml")] + render,
+    ]
+    output = capsys.readouterr().out
+    assert output.count("exit=0") == 2 and "parent-canary" not in output
+    assert os.environ["OCOR_SPIRE_JOIN_TOKEN"] == "parent-canary"
+
+
+@pytest.mark.parametrize("missing", [
+    "OCOR_LOCAL_TERMINUSDB_PASSWORD", "OCOR_LOCAL_KEYCLOAK_PASSWORD",
+    "OCOR_LOCAL_OPENBAO_TOKEN", "OCOR_LOCAL_POSTGRES_PASSWORD",
+    "OCOR_LOCAL_SEAWEEDFS_PASSWORD", "OCOR_LOCAL_TEMPORAL_POSTGRES_PASSWORD",
+    "OCOR_SPIRE_JOIN_TOKEN", "OCOR_SPIRE_BOOTSTRAP_DIR",
+])
+def test_compose_rejects_missing_required_setting(tmp_path, monkeypatch, missing):
+    import subprocess
+
+    run = subprocess.run
+    monkeypatch.setenv(missing, "must-not-satisfy-interpolation")
+    (tmp_path / ".env").write_text(f"{missing}=also-forbidden\n")
+
+    def omit(command, **kwargs):
+        if "config" in command:
+            kwargs["env"] = kwargs["env"].copy()
+            del kwargs["env"][missing]
+        return run(command, **kwargs)
+
+    monkeypatch.setattr(subprocess, "run", omit)
+    with pytest.raises(pytest.fail.Exception, match=rf"exit=[1-9]\d* .*{missing}"):
+        test_compose_uses_the_ci_image_only_when_the_profile_is_selected(tmp_path)
+
+
+@pytest.mark.parametrize("overlay", [False, True])
+@pytest.mark.parametrize("field", ["image", "context"])
+def test_compose_rejects_wrong_rendered_selection(tmp_path, monkeypatch, field, overlay):
+    import json
+    import subprocess
+
+    run = subprocess.run
+
+    def change_one_field(command, **kwargs):
+        result = run(command, **kwargs)
+        if "config" in command and command.count("-f") == 1 + overlay:
+            document = json.loads(result.stdout)
+            fuseki = document["services"]["fuseki"]
+            if field == "image":
+                fuseki["image"] = ("ocor/jena-fuseki:6.2.0" if overlay
+                                   else "ocor/jena-fuseki:ci-6.2.0")
+            else:
+                fuseki["build"]["context"] = str(tmp_path / "infra/fuseki")
+            result.stdout = json.dumps(document)
+        return result
+
+    monkeypatch.setattr(subprocess, "run", change_one_field)
+    with pytest.raises(AssertionError, match="image" if field == "image" else "context"):
+        test_compose_uses_the_ci_image_only_when_the_profile_is_selected(tmp_path)
+
+
+@pytest.mark.parametrize("fault", ["exit=42", "timeout", "unavailable", "invalid-rendering"])
+def test_compose_failure_is_bounded_and_redacted(tmp_path, monkeypatch, capsys, fault):
+    import subprocess
+
+    run = subprocess.run
+    canary = "private-canary" * 100
+    renderings = []
+
+    def fail_render(command, **kwargs):
+        if "config" not in command:
+            return run(command, **kwargs)
+        renderings.append(command)
+        if fault == "timeout":
+            raise subprocess.TimeoutExpired(command, 15, output=canary, stderr=canary)
+        if fault == "unavailable":
+            raise OSError(canary)
+        return subprocess.CompletedProcess(command, 42 if fault == "exit=42" else 0,
+                                           canary, canary)
+
+    monkeypatch.setattr(subprocess, "run", fail_render)
+    with pytest.raises(pytest.fail.Exception) as caught:
+        test_compose_uses_the_ci_image_only_when_the_profile_is_selected(tmp_path)
+    message = str(caught.value)
+    assert len(renderings) == 1 and len(message) < 200
+    assert fault in message and "Compose " in message and "base" in message
+    output = capsys.readouterr()
+    assert "private-canary" not in message + output.out + output.err
