@@ -3,7 +3,8 @@
     "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/green-git.log": "c10ebf452d7528ae9ea74a2c3f38f5a5d95d1ab358536d74ad4d8e290c19e644",
     "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/precheck.json": "133c3273328e834596cd707edb0e40f45b29c1e9dfdc35177f30e8c4c73f7fb8",
     "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/precheck.log": "31a75f70d6d04f204b9aa4bc8139aeafe8d05ff98829e32686f9231e23735078",
-    "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/red-git.log": "2817dc5c6814994a61422d4aeabfd96c507487a65cc2b6b610ceb324efa69c1c"
+    "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/red-git.log": "2817dc5c6814994a61422d4aeabfd96c507487a65cc2b6b610ceb324efa69c1c",
+    "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/scan.json": "379e0e1e2671b5559cd01b428c9ebe4af6c3f133a062e95f5ac1feeb45af925b"
   },
   "base_sha": "264a196733a2714e37932a676ef441ad06f62df8",
   "branch": "governed/ocor-dev-rem-0074-fable52-adoption",
@@ -69,6 +70,28 @@
     "verifier_status": "PENDING_INDEPENDENT_VERIFICATION"
   },
   "self_check": {
+    "pre_review_scan": {
+      "authority": [
+        "SELF-CHECK-CELL-SCAN (2026-11-09)",
+        "RECORD-ROLES-COHERENCE-SCAN (2026-11-09)",
+        "AUTOCONTROLLO-DIGEST-COMMIT (2026-11-11)"
+      ],
+      "cells": {
+        "FIXED": 30,
+        "N/A": 84,
+        "PASS": 306
+      },
+      "command": "python - < reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/precheck.log",
+      "correction": "La prima scansione ha distinto una collisione di indirizzo nella tabella. Aggiunta la colonna AST alle due chiamate tree.files sulla stessa riga. Nessun errore di ruolo. Verifica e revisione non ancora richieste.",
+      "errors": [],
+      "head": "6ad8cefe8170eddb558985c1e07f59dd7cb22402",
+      "output": "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/scan.json",
+      "role_checks": 18,
+      "rows": 84,
+      "status": "PASS",
+      "stdout_sha256": "9ab80d7cc08a99d63af4dba811c7f82ded224824f6533f9f96627d1aaa5015de",
+      "tests": 29
+    },
     "table": "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/precheck.json",
     "table_sha256": "133c3273328e834596cd707edb0e40f45b29c1e9dfdc35177f30e8c4c73f7fb8"
   },

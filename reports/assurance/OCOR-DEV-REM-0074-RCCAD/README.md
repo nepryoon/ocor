@@ -330,3 +330,36 @@ di forma errata o un identificativo Git malformato devono produrre
 ValidatorError. Il lettore JSON deve distinguere anche nelle strutture
 annidate un surrogato isolato da una coppia valida. Si ripete la misura
 di 0075 perché il suo candidato di iterazione 4 fissa il modulo di test.
+
+### Esito delle controprove e del deposito
+
+Il merge e9e5daba incorpora solo i tre file di stato da 264a1967. I pin
+delle 75 teste coincidono con l'inventario dell'iterazione precedente sia
+per la base che per il candidato. Il confronto usa il ruolo del commit
+(base o candidato), perché l'ordine lessicografico degli SHA è cambiato.
+
+Dopo il contratto b2957d56, RED su 801846c7 con otto fallimenti inclusi
+sette sottocasi. Su 6f4d0763 il lettore decodifica i byte Git senza
+normalizzare i percorsi. Uscita 0 su 35 test e 178 sottocasi. Anche
+le tre annotazioni mancanti nei casi B1 e i tipi dei nuovi dati di
+prova sono stati verificati con mypy strict sui due file. Nessuna
+asserzione preesistente cambia. Le impronte correnti dei due file
+del pacchetto con delta stanno in inputs del record dell'unità.
+
+L'unico scarto di 0075 prima della nuova esecuzione riguardava il
+modulo di test del validatore. Nuova misura a 6f4d0763 con i quattro
+comandi di regressione, 11 servizi READY, 14 casi passati, zero skip,
+314 ingressi, 375 byte aggiunti al manifest rispetto alla base. La
+traccia delle operazioni è identica, gli hash dei contenuti sono stati
+riletti. Nessun sigillo preesistente è cambiato. Nel worktree temporaneo
+i dieci percorsi del dossier hanno prodotto il rifiuto atteso, poi il
+solo hash del validatore del piano è stato assestato. Piano 37 PASS,
+due controlli opzionali NOT_EXECUTED. Nessun file di prova è confluito
+nel deposito.
+
+La tabella in artefacts/precheck.json copre le letture del validatore,
+le prove di identità del workflow e la fixture Git. Il programma
+testuale in artefacts/precheck.log verifica ogni cella, la raccolta,
+i ruoli e i legami al commit. I conteggi per oracolo riguardano il
+gruppo condiviso dalle righe e non si sommano. La scansione non
+qualifica requisiti. Campagna completa e verifica indipendente pendenti.
