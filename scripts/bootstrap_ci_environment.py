@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import subprocess
 import sys
@@ -18,9 +19,9 @@ import time
 from pathlib import Path
 from typing import Any, Callable, TypedDict
 
-from acquire_fuseki_archive import acquire, build_context
-from bootstrap_development_environment import replace_env, write_secret_file
-from ocor_bootstrap_lib import BootstrapError, load_json, root, run, validate_locks
+from acquire_fuseki_archive import SOURCES, acquire, build_context
+from bootstrap_development_environment import GENERATED_SECRET_KEYS, replace_env, write_secret_file
+from ocor_bootstrap_lib import BootstrapError, root, run, validate_locks
 from verify_external_services import CI_FUSEKI_IMAGE
 
 
@@ -540,11 +541,171 @@ def teardown(repository: Path) -> dict[str, object]:
     return {"status": "PASS", "operation": "teardown", "result": "REMOVED" if credentials else "ALREADY_REMOVED", "residual": residual}
 
 
+_TYPED_SERVICES = frozenset({
+    "terminusdb", "typedb", "fuseki", "opa-keycloak", "openbao", "spiffe-spire",
+    "postgresql", "kafka", "qdrant", "temporal", "seaweedfs",
+})
+_CONTROL_PLANE = "spiffe://ocor.test/ocor/control-plane"
+
+
+class _Rejected(BootstrapError):
+    """Only locally defined messages may cross the provisioning boundary."""
+
+
+def _response_object(text: str, label: str) -> dict[str, Any]:
+    def unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+        result = dict(pairs)
+        if len(result) != len(pairs):
+            raise ValueError
+        return result
+
+    try:
+        if not isinstance(text, str):
+            raise ValueError
+        value = json.loads(text, object_pairs_hook=unique)
+        if not isinstance(value, dict):
+            raise ValueError
+        json.dumps(value, ensure_ascii=False, allow_nan=False).encode("utf-8")
+        return value
+    except (ValueError, RecursionError):
+        raise _Rejected(f"invalid {label} JSON") from None
+
+
+def _typed_report(text: str) -> dict[str, Any]:
+    report = _response_object(text, "typed service health")
+    rows = report.get("services")
+    if (set(report) != {"status", "services"} or report["status"] != "PASS"
+            or not isinstance(rows, list) or len(rows) != len(_TYPED_SERVICES)):
+        raise _Rejected("typed service report incomplete or not PASS")
+    expected = set(_TYPED_SERVICES)
+    for row in rows:
+        if (not isinstance(row, dict) or set(row) != {"service", "status", "detail"}
+                or not isinstance(row["service"], str) or row["service"] not in expected
+                or row["status"] != "READY" or not isinstance(row["detail"], dict)):
+            raise _Rejected("invalid or unready typed service")
+        expected.remove(row["service"])
+    return report
+
+
+def _spiffe_path(value: object) -> bool:
+    return (isinstance(value, str) and re.fullmatch(r"(?:/[a-zA-Z0-9._-]+)+", value) is not None
+            and not {".", ".."}.intersection(value.split("/")))
+
+
+def _agent_parent(text: str) -> str:
+    agents = _response_object(text, "SPIRE agent").get("agents")
+    if isinstance(agents, list) and len(agents) == 1 and isinstance(agents[0], dict):
+        identity = agents[0].get("id")
+        if (isinstance(identity, dict) and identity.get("trust_domain") == "ocor.test"
+                and _spiffe_path(identity.get("path"))):
+            return "spiffe://ocor.test" + str(identity["path"])
+    raise _Rejected("unexpected SPIRE attested agent set")
+
+
+def _validate_svids(text: str) -> None:
+    entries = _response_object(text, "SPIRE material").get("svids")
+    if not isinstance(entries, list):
+        raise _Rejected("invalid SVID list")
+    seen: set[str] = set()
+    for entry in entries:
+        name = entry.get("spiffe_id") if isinstance(entry, dict) else None
+        if not isinstance(name, str) or not name.startswith("spiffe://") or name in seen:
+            raise _Rejected("invalid or ambiguous SVID identity")
+        domain, _, path = name[len("spiffe://"):].partition("/")
+        if not re.fullmatch(r"[a-z0-9._-]{1,255}", domain) or not _spiffe_path("/" + path):
+            raise _Rejected("invalid SVID identity")
+        seen.add(name)
+    if _CONTROL_PLANE not in seen:
+        raise _Rejected("control-plane SVID absent")
+
+
+def _provision_result(repository: Path, command: list[str], timeout: int) -> subprocess.CompletedProcess[str]:
+    result = run(command, cwd=repository, timeout=timeout)
+    if (type(result.returncode) is not int or not isinstance(result.stdout, str)
+            or not isinstance(result.stderr, str)):
+        raise _Rejected("invalid provisioning command response")
+    result.stdout.encode("utf-8")
+    result.stderr.encode("utf-8")
+    return result
+
+
+def _provision_execute(repository: Path, command: list[str], label: str, timeout: int) -> str:
+    result = _provision_result(repository, command, timeout)
+    print(json.dumps({"operation": label, "exit_code": result.returncode}), flush=True)
+    if result.returncode:
+        raise _Rejected(f"{label} failed")
+    return result.stdout
+
+
+def _regular(path: Path) -> bytes:
+    if path.is_symlink() or not path.is_file() or path.stat().st_nlink != 1:
+        raise _Rejected("expected a regular provisioning file")
+    return path.read_bytes()
+
+
+def _recipe(repository: Path) -> tuple[list[dict[str, Any]], dict[str, Any], str, bytes]:
+    lock = _response_object(_regular(repository / "infra/services.lock.json").decode("utf-8"), "services lock")
+    rows = lock.get("services")
+    if not isinstance(rows, list):
+        raise _Rejected("invalid service list")
+    images: dict[str, str] = {}
+    build: dict[str, Any] = {}
+    for service in rows:
+        name = service.get("id") if isinstance(service, dict) else None
+        if not isinstance(name, str) or not re.fullmatch("[a-z0-9-]+", name) or name in images:
+            raise _Rejected("invalid service identity")
+        if name == "fuseki":
+            if build or "image" in service or not isinstance(service.get("build"), dict) or not service["build"]:
+                raise _Rejected("invalid Fuseki build")
+            build = service["build"]
+        else:
+            image = service.get("image")
+            if not isinstance(image, str) or not re.fullmatch(r"[^\s@]+@sha256:[0-9a-f]{64}", image):
+                raise _Rejected("invalid service image")
+            images[name] = image
+    if ("spire-server" not in images or build.get("dockerfile") != "infra/fuseki/Dockerfile"
+            or not all(isinstance(build.get(key), str) and re.fullmatch(pattern, build[key]) for key, pattern in (
+                ("source_sha512", "[0-9a-f]{128}"), ("output_sha256", "[0-9a-f]{64}"),
+                ("base_image", r"[^\s@]+@sha256:[0-9a-f]{64}")))):
+        raise _Rejected("incomplete locked recipe")
+    recipe = _regular(repository / build["dockerfile"])
+    lines = recipe.decode("utf-8").splitlines()
+    bases = [line for line in lines if re.match(r"\s*FROM\b", line, re.I)]
+    digests = [line for line in lines if re.match(r"\s*ARG\s+FUSEKI_SHA512\b", line, re.I)]
+    if bases != ["FROM " + build["base_image"]] or digests != ["ARG FUSEKI_SHA512=" + build["source_sha512"]]:
+        raise _Rejected("Fuseki recipe differs from the locked base/source")
+    return rows, build, images["spire-server"], recipe
+
+
+def _validate_archive(repository: Path, archive: Path, result: dict[str, object], digest: str) -> None:
+    source = result.get("source") if isinstance(result, dict) else None
+    if (not isinstance(source, str) or result.get("cache") not in ("HIT", "MISS")
+            or (source not in SOURCES and not (result["cache"] == "HIT"
+                and source == "CONTENT_ADDRESSED_CACHE; original source NOT_EXECUTED"))
+            or result.get("cache_key") != "fuseki-sha512-" + digest or result.get("verified_sha512") != digest
+            or archive != repository / ".ocor/cache/fuseki/sha512" / digest / "apache-jena-fuseki.tar.gz"
+            or archive.is_symlink() or not archive.is_file()):
+        raise _Rejected("invalid Fuseki acquisition result")
+    json.dumps(result, ensure_ascii=False, allow_nan=False).encode("utf-8")
+
+
+def _credentials(repository: Path, env_file: Path) -> dict[str, str]:
+    if env_file != repository / ".ocor/bootstrap.env" or env_file.stat().st_mode & 0o077:
+        raise _Rejected("invalid CI credential file")
+    entries: dict[str, str] = {}
+    for line in _regular(env_file).decode("utf-8").splitlines():
+        key, _, value = line.partition("=")
+        if key in entries or not key or not value:
+            raise _Rejected("invalid CI credential entry")
+        entries[key] = value
+    if (set(entries) != {*GENERATED_SECRET_KEYS, "OCOR_SPIRE_BOOTSTRAP_DIR", "OCOR_SPIRE_JOIN_TOKEN"}
+            or entries["OCOR_SPIRE_BOOTSTRAP_DIR"] != str(repository / ".ocor/spire")):
+        raise _Rejected("invalid CI credential set")
+    return entries
+
+
 def prepare_ca(repository: Path, env_file: Path) -> None:
-    values = dict(line.split("=", 1) for line in env_file.read_text().splitlines() if "=" in line)
-    directory = Path(values["OCOR_SPIRE_BOOTSTRAP_DIR"]).resolve()
-    if directory != repository / ".ocor/spire":
-        raise BootstrapError("CI CA must be owned by this worktree")
+    directory = Path(_credentials(repository, env_file)["OCOR_SPIRE_BOOTSTRAP_DIR"])
     paths = [directory / "ca.key", directory / "ca.crt", directory]
     if any(path.is_symlink() for path in paths) or not all(path.exists() for path in paths):
         raise BootstrapError("invalid CI CA paths")
@@ -552,7 +713,7 @@ def prepare_ca(repository: Path, env_file: Path) -> None:
     # Restrict chown to the generated CA, leaving the runner-owned env file 0600.
     for path in paths:
         if (path.stat().st_uid, path.stat().st_gid) != (1000, 1000):
-            execute(repository, ["sudo", "-n", "chown", "1000:1000", str(path)], "CA ownership", 10)
+            _provision_execute(repository, ["sudo", "-n", "chown", "1000:1000", str(path)], "CA ownership", 10)
     # Modes were set before chown by write_secret_file; changing them after chown
     # would require an unnecessary second privileged operation on hosted runners.
 
@@ -566,7 +727,12 @@ def ci_resources(repository: Path) -> Path:
         "environment": {"JVM_ARGS": "-Xms128m -Xmx1G"},
         "image": CI_FUSEKI_IMAGE,
     }
-    profile.write_text(json.dumps({"services": {"fuseki": fuseki}}, indent=2, sort_keys=True) + "\n")
+    if profile.exists() and (not profile.is_file() or profile.stat().st_nlink != 1):
+        raise _Rejected("invalid CI resource profile")
+    content = json.dumps({"services": {"fuseki": fuseki}}, indent=2, sort_keys=True) + "\n"
+    profile.write_text(content, encoding="utf-8")
+    if _regular(profile) != content.encode("utf-8"):
+        raise _Rejected("CI resource profile mismatch")
     return profile
 
 
@@ -584,16 +750,29 @@ def running_jvm_args(processes: str) -> list[str]:
 
 
 def provision(repository: Path, timeout: int) -> dict[str, object]:
+    if type(timeout) is not int or not 1 <= timeout <= 600:
+        raise _Rejected("invalid provisioning timeout")
+    try:
+        return _provision(repository, timeout)
+    except _Rejected:
+        raise
+    except (OSError, ValueError, RuntimeError, TypeError, KeyError, IndexError, AttributeError,
+            OverflowError, subprocess.SubprocessError) as exc:
+        # External exceptions can embed argv, response bodies and credentials.
+        raise BootstrapError(f"provisioning operation failed ({type(exc).__name__})") from None
+
+
+def _provision(repository: Path, timeout: int) -> dict[str, object]:
     deadline = time.monotonic() + timeout
     def budget() -> int:
         seconds = int(deadline - time.monotonic())
         if seconds < 1:
-            raise BootstrapError("total provisioning budget exhausted")
+            raise _Rejected("total provisioning budget exhausted")
         return seconds
 
     def bounded_retry(command: list[str], *, operation_timeout: int, attempts: int = 5) -> subprocess.CompletedProcess[str]:
         for attempt in range(attempts):
-            result = run(command, cwd=repository, timeout=min(operation_timeout, budget()))
+            result = _provision_result(repository, command, min(operation_timeout, budget()))
             if result.returncode == 0:
                 return result
             if attempt + 1 < attempts:
@@ -601,75 +780,88 @@ def provision(repository: Path, timeout: int) -> dict[str, object]:
         return result
 
     errors = validate_locks(repository)
-    if errors:
-        raise BootstrapError("; ".join(errors))
+    if not isinstance(errors, list) or errors:
+        raise _Rejected("invalid bootstrap locks")
     env_file = repository / ".ocor/bootstrap.env"
-    if env_file.exists():
+    if env_file.parent.is_symlink() or env_file.is_symlink() or env_file.exists():
         raise BootstrapError("CI provisioning requires a fresh worktree-local credential file")
-    present = execute(repository, ["docker", "ps", "-aq", "--filter", "label=com.docker.compose.project=ocor-bootstrap"], "single stack guard", min(30, budget()))
+    present = _provision_execute(repository, ["docker", "ps", "-aq", "--filter", "label=com.docker.compose.project=ocor-bootstrap"], "single stack guard", min(30, budget()))
     if present.strip():
         raise BootstrapError("reset the existing ocor-bootstrap stack before CI provisioning")
-    services = load_json(repository / "infra/services.lock.json")["services"]
+    services, fuseki, server_image, recipe = _recipe(repository)
     for service in services:
         if "image" in service:
             result = bounded_retry(["docker", "pull", service["image"]], operation_timeout=timeout)
             if result.returncode:
                 raise BootstrapError(f"pinned pull failed: {service['id']}")
-    fuseki = next(service for service in services if service["id"] == "fuseki")["build"]
-    dockerfile = (repository / fuseki["dockerfile"]).read_text()
-    if f"FROM {fuseki['base_image']}\n" not in dockerfile or fuseki["source_sha512"] not in dockerfile:
-        raise BootstrapError("Fuseki recipe differs from the locked base/source")
     archive, acquisition = acquire(repository, timeout=budget())
+    _validate_archive(repository, archive, acquisition, fuseki["source_sha512"])
     with build_context(repository, archive) as context:
+        if (not isinstance(context, Path) or context.parent != repository / ".ocor"
+                or context.is_symlink() or _regular(context / "Dockerfile") != recipe):
+            raise _Rejected("invalid Fuseki build context")
         execute_logged(repository, ["docker", "build", "--progress=plain", "--pull", "-t", CI_FUSEKI_IMAGE, str(context)], "Fuseki recipe build", budget(), "ci_fuseki_build.log")
-    image_id = execute(repository, ["docker", "image", "inspect", CI_FUSEKI_IMAGE, "--format", "{{.Id}}"], "Fuseki identity capture", min(30, budget())).strip()
-    env_file = write_secret_file(repository)
+    image_id = _provision_execute(repository, ["docker", "image", "inspect", CI_FUSEKI_IMAGE, "--format", "{{.Id}}"], "Fuseki identity capture", min(30, budget())).strip()
+    if not re.fullmatch(r"sha256:[0-9a-f]{64}", image_id):
+        raise _Rejected("invalid Fuseki image identity")
     ca = repository / ".ocor/spire"
+    if ca.is_symlink() or any((ca / name).is_symlink() for name in ("ca.key", "ca.crt")):
+        raise _Rejected("invalid SPIRE CA location")
+    env_file = write_secret_file(repository)
+    entries = _credentials(repository, env_file)
+    if ca.is_symlink() or not all(_regular(ca / name) for name in ("ca.key", "ca.crt")):
+        raise _Rejected("invalid generated CA")
     ca.chmod(0o700)
     (ca / "ca.key").chmod(0o600)
     (ca / "ca.crt").chmod(0o600)
     prepare_ca(repository, env_file)
     resources = ci_resources(repository)
     compose = ["docker", "compose", "-p", "ocor-bootstrap", "--env-file", str(env_file), "-f", "deploy/bootstrap/compose.yaml", "-f", str(resources)]
-    server_image = next(service for service in services if service["id"] == "spire-server")["image"]
-    user = execute(repository, ["docker", "image", "inspect", server_image, "--format", "{{.Config.User}}"], "SPIRE image UID", min(30, budget())).strip()
+    user = _provision_execute(repository, ["docker", "image", "inspect", server_image, "--format", "{{.Config.User}}"], "SPIRE image UID", min(30, budget())).strip()
     if user != "1000:1000":
         raise BootstrapError("unexpected pinned SPIRE image UID")
-    execute(repository, compose + ["up", "--detach", "--wait", "--wait-timeout", str(budget()), "spire-server"], "SPIRE server", budget())
-    token = execute(repository, compose + ["exec", "-T", "spire-server", "/opt/spire/bin/spire-server", "token", "generate", "-socketPath", "/run/spire/sockets/server.sock"], "SPIRE token", min(30, budget()))
-    if "Token:" not in token:
-        raise BootstrapError("SPIRE token output invalid")
-    replace_env(env_file, "OCOR_SPIRE_JOIN_TOKEN", token.split("Token:", 1)[1].splitlines()[0].strip())
-    execute(repository, compose + ["up", "--detach", "--wait", "--wait-timeout", str(budget()), "--no-build"], "complete stack", budget())
+    _provision_execute(repository, compose + ["up", "--detach", "--wait", "--wait-timeout", str(budget()), "spire-server"], "SPIRE server", budget())
+    token = _provision_execute(repository, compose + ["exec", "-T", "spire-server", "/opt/spire/bin/spire-server", "token", "generate", "-socketPath", "/run/spire/sockets/server.sock"], "SPIRE token", min(30, budget()))
+    tokens = [line.strip() for line in token.splitlines() if "Token:" in line]
+    match = re.fullmatch(r"Token:[ \t]*([A-Za-z0-9._/-]+)", tokens[0]) if len(tokens) == 1 else None
+    if not match:
+        raise _Rejected("SPIRE token output invalid")
+    entries["OCOR_SPIRE_JOIN_TOKEN"] = match[1]
+    replace_env(env_file, "OCOR_SPIRE_JOIN_TOKEN", match[1])
+    if _credentials(repository, env_file) != entries:
+        raise _Rejected("SPIRE credential update failed")
+    _provision_execute(repository, compose + ["up", "--detach", "--wait", "--wait-timeout", str(budget()), "--no-build"], "complete stack", budget())
     # The pinned image contains a JRE, not jcmd, and PID 1 is Docker's init.
     # Bind the actual Java process to a flag probe in that same runtime.
-    processes = execute(repository, ["docker", "top", "ocor-bootstrap-fuseki-1", "-eo", "pid,args"], "Fuseki running JVM arguments", min(30, budget()))
+    processes = _provision_execute(repository, ["docker", "top", "ocor-bootstrap-fuseki-1", "-eo", "pid,args"], "Fuseki running JVM arguments", min(30, budget()))
     running_jvm_args(processes)
-    flags = execute(repository, ["docker", "exec", "ocor-bootstrap-fuseki-1", "java", "-Xms128m", "-Xmx1G", "-XX:+PrintFlagsFinal", "-version"], "Fuseki JVM heap flag probe", min(30, budget()))
-    if not re.search(r"\bMaxHeapSize\s*=\s*1073741824\b", flags):
+    flags = _provision_execute(repository, ["docker", "exec", "ocor-bootstrap-fuseki-1", "java", "-Xms128m", "-Xmx1G", "-XX:+PrintFlagsFinal", "-version"], "Fuseki JVM heap flag probe", min(30, budget()))
+    heap = [line for line in flags.splitlines() if re.search(r"\bMaxHeapSize\b", line)]
+    if len(heap) != 1 or not re.fullmatch(
+            r"\s*(?:size_t\s+)?MaxHeapSize\s*=\s*1073741824(?:\s+\{[^{}]*\})*\s*", heap[0]):
         raise BootstrapError("Fuseki heap is not bounded to 1 GiB inside its 2 GiB cgroup")
     agent = ["docker", "exec", "ocor-bootstrap-spire-agent-1", "/opt/spire/bin/spire-agent"]
     ready = bounded_retry(agent + ["healthcheck", "-socketPath", "/run/spire/sockets/agent.sock"], operation_timeout=10)
     if ready.returncode:
         raise BootstrapError("SPIRE agent did not become healthy")
     server = ["docker", "exec", "ocor-bootstrap-spire-server-1", "/opt/spire/bin/spire-server"]
-    agents = json.loads(execute(repository, server + ["agent", "list", "-socketPath", "/run/spire/sockets/server.sock", "-output", "json"], "SPIRE attested agent", min(30, budget())))["agents"]
-    if len(agents) != 1 or agents[0]["id"]["trust_domain"] != "ocor.test":
-        raise BootstrapError("unexpected SPIRE attested agent set")
-    identity = agents[0]["id"]
-    parent = f"spiffe://{identity['trust_domain']}{identity['path']}"
-    execute(repository, server + ["entry", "create", "-socketPath", "/run/spire/sockets/server.sock", "-parentID", parent, "-spiffeID", "spiffe://ocor.test/ocor/control-plane", "-selector", "unix:uid:0"], "control-plane workload entry", min(30, budget()))
+    parent = _agent_parent(_provision_execute(repository, server + ["agent", "list", "-socketPath", "/run/spire/sockets/server.sock", "-output", "json"], "SPIRE attested agent", min(30, budget())))
+    _provision_execute(repository, server + ["entry", "create", "-socketPath", "/run/spire/sockets/server.sock", "-parentID", parent, "-spiffeID", "spiffe://ocor.test/ocor/control-plane", "-selector", "unix:uid:0"], "control-plane workload entry", min(30, budget()))
     material = bounded_retry(agent + ["api", "fetch", "x509", "-socketPath", "/run/spire/sockets/agent.sock", "-output", "json"], operation_timeout=15)
-    if material.returncode or not any(item.get("spiffe_id") == "spiffe://ocor.test/ocor/control-plane" for item in json.loads(material.stdout).get("svids", [])):
-        raise BootstrapError("control-plane SVID absent")
+    if material.returncode:
+        raise _Rejected("SPIRE workload fetch failed")
+    _validate_svids(material.stdout)
     print(json.dumps({"operation": "control-plane SVID", "exit_code": 0}), flush=True)
     for script in ("deploy/bootstrap/init/initialize_services.py", "deploy/bootstrap/fixtures/load_fixtures.py"):
-        execute(repository, [sys.executable, script, "--env-file", str(env_file)], script, budget())
-    health = json.loads(execute(repository, [
+        _provision_execute(repository, [sys.executable, script, "--env-file", str(env_file)], script, budget())
+    health = _typed_report(_provision_execute(repository, [
         sys.executable, "scripts/verify_external_services.py", "--execute", "--typed",
         "--expected-fuseki-image", CI_FUSEKI_IMAGE,
     ], "typed service health", budget()))
-    return {"status": "PASS", "fuseki_built_image_id": image_id, "fuseki_lock_image_id": fuseki["output_sha256"], "fuseki_max_heap_bytes": 1073741824, "services": health, "fuseki_archive": acquisition, "provisioning_seconds": round(timeout - (deadline - time.monotonic()), 3)}
+    elapsed = timeout - (deadline - time.monotonic())
+    if not math.isfinite(elapsed) or elapsed < 0:
+        raise _Rejected("invalid provisioning duration")
+    return {"status": "PASS", "fuseki_built_image_id": image_id, "fuseki_lock_image_id": fuseki["output_sha256"], "fuseki_max_heap_bytes": 1073741824, "services": health, "fuseki_archive": acquisition, "provisioning_seconds": round(elapsed, 3)}
 
 
 def main() -> int:
@@ -700,7 +892,11 @@ def main() -> int:
         return 0
     except (BootstrapError, OSError, ValueError, subprocess.SubprocessError) as exc:
         print(json.dumps({"status": "FAIL", "error": str(exc)}))
-        collect_stack_diagnostics(repository, repository / "reports/tests/ci_bootstrap_diagnostics.log")
+        try:
+            collect_stack_diagnostics(repository, repository / "reports/tests/ci_bootstrap_diagnostics.log")
+        except (OSError, ValueError, RuntimeError, TypeError, KeyError, IndexError, AttributeError,
+                OverflowError, subprocess.SubprocessError):
+            print("bootstrap diagnostics unavailable", file=sys.stderr)
         return 1
 
 
