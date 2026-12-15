@@ -251,3 +251,13 @@ def test_portfolio_subtests_are_not_extra_testcases(builder: Any) -> None:
             )
     with pytest.raises(ValueError):
         builder.artifact(builder.Log(), "task-junit", "note", xml, summary)
+
+
+def test_interrupted_junit_is_only_a_diagnostic(builder: Any) -> None:
+    data = b'<testsuite tests="1" failures="0" errors="0" skipped="0"><testcase /></testsuite>'
+    log = builder.Log()
+    log.add("diagnostic-attempt1-junit", "diagnostic", 0, data)
+    assert log.identities == {"diagnostic-attempt1-junit": 0}
+    assert json.loads(log.bytes())["output"].encode() == data
+    with pytest.raises(ValueError):
+        builder.artifact(builder.Log(), "task-junit", "note", data)
