@@ -3817,6 +3817,14 @@ def provision_probe(tmp_path, monkeypatch):
         "top": "PID COMMAND\n41 java -Xms128m -Xmx1G\n", "flags": "size_t MaxHeapSize = 1073741824 {product}\n",
         "agent": _PROVISION_AGENT, "svid": _PROVISION_SVID, "health": json.dumps(_provision_report()),
     }
+    answers["steps"] = json.dumps({"status": "PASS", "steps": [
+        dict(step=name, result="ALREADY_INITIALIZED", detail={})
+        for name in ("graph_databases", "openbao_paths", "opa_policy", "keycloak_realm", "spire_trust")
+    ]})
+    answers["fixtures"] = json.dumps({"status": "PASS", "fixtures": [
+        dict(target=name, result="CREATED", operation_count=1, source_sha256="b"*64, verification_sha256="a"*64)
+        for name in ("typedb", "terminusdb")
+    ]})
     probe = SimpleNamespace(answers=answers, calls=[], stages=[], root=tmp_path, env=env, ca=ca,
                             acquisition=acquisition, context=context, fault=None, code={}, ci=ci)
 
@@ -3853,6 +3861,8 @@ def provision_probe(tmp_path, monkeypatch):
             ("{{.Id}}", "image"), ("{{.Config.User}}", "uid"), ("generate", "token"),
             ("top", "top"), ("-XX:+PrintFlagsFinal", "flags"), ("list", "agent"),
             ("fetch", "svid"), ("--typed", "health"), ("pull", "pull"),
+            ("deploy/bootstrap/init/initialize_services.py", "steps"),
+            ("deploy/bootstrap/fixtures/load_fixtures.py", "fixtures"),
         ) if marker in cmd), "other")
         probe.stages.append(stage)
         if probe.fault == stage:
@@ -4027,3 +4037,104 @@ def test_provision_response_diagnostics(provision_probe, monkeypatch, capsys):
     capture = capsys.readouterr()
     assert "synthetic-value" not in capture.out + capture.err
     assert json.loads(capture.out.splitlines()[-1])["error"] == first["error"]
+
+
+@pytest.mark.parametrize("stage,n", [("steps", 5), ("fixtures", 2)])
+def test_provision_response_intermediate_oracle(provision_probe, tmp_path, stage, n):
+    import json
+    from copy import deepcopy
+    p = provision_probe
+    original = json.loads(p.answers[stage])
+    assert len(original[stage]) == n
+    for i in range(n):
+        for j in range(n):
+            doc = deepcopy(original)
+            doc[stage][i] = doc[stage][j]
+            p.answers[stage] = json.dumps(doc)
+            if i == j:
+                assert p.invoke()["status"] == "PASS"
+            else:
+                with pytest.raises(p.ci.BootstrapError):
+                    p.invoke()
+                assert p.stages[-1] == stage
+            p.env.unlink()
+            for item in p.ca.iterdir():
+                item.unlink()
+            p.ca.rmdir()
+
+
+@pytest.mark.parametrize("stage,fault", [
+    *((stage, fault) for stage in ("steps", "fixtures")
+      for fault in ("duplicate", "FAIL", "DRIFT_DETECTED", "missing", "null", "wrong", "invalid")),
+    ("fixtures", "count"), ("fixtures", "negative"), ("fixtures", "hash"), ("steps", "detail"),
+])
+def test_provision_response_intermediate(provision_probe, stage, fault):
+    import json
+    p = provision_probe
+    result = json.loads(p.answers[stage])
+    row = result[stage][-1]
+    if fault == "FAIL":
+        result["status"] = "FAIL"
+    elif fault == "DRIFT_DETECTED":
+        row["result"] = fault
+    elif fault == "missing":
+        result[stage].pop()
+    elif fault == "null":
+        result[stage][-1] = None
+    elif fault == "wrong":
+        row["step" if stage == "steps" else "target"] = []
+    elif fault in ("count", "negative"):
+        row["operation_count"] = False if fault == "count" else -1
+    elif fault == "hash":
+        row["verification_sha256"] = "x"*64
+    elif fault == "detail":
+        row["detail"] = []
+    raw = json.dumps(result)
+    if fault == "duplicate":
+        raw = raw.replace("{", '{"status":"FAIL",', 1)
+    if fault == "invalid":
+        raw = raw[:-1]
+    p.answers[stage] = raw
+    with pytest.raises(p.ci.BootstrapError):
+        p.invoke()
+    assert p.stages[-1] == stage
+
+
+@pytest.mark.parametrize("fault", ["ps", "stats", "logs", "bad-id", "duplicate", "control"])
+def test_provision_response_diagnostic_reads(tmp_path, monkeypatch, fault):
+    import subprocess
+    import bootstrap_ci_environment as ci
+    from bootstrap_development_environment import GENERATED_SECRET_KEYS
+
+    (tmp_path / ".ocor").mkdir()
+    env = tmp_path / ".ocor/bootstrap.env"
+    env.write_text("".join(f"{key}=synthetic-value\n" for key in GENERATED_SECRET_KEYS)
+                   + f"OCOR_SPIRE_BOOTSTRAP_DIR={tmp_path}/.ocor/spire\nOCOR_SPIRE_JOIN_TOKEN=bootstrap-pending\n")
+    env.chmod(0o600)
+    log = tmp_path / "output"
+    calls = []
+
+    def reply(cmd, **kwargs):
+        calls.append(cmd[1])
+        ids = {"bad-id": "not-an-id", "duplicate": "abc123abc123\nabc123abc123"}.get(fault, "abc123abc123")
+        return subprocess.CompletedProcess(cmd, int(cmd[1] == fault),
+                                           ids if cmd[1] == "ps" else "synthetic-value", "synthetic-value")
+
+    monkeypatch.setattr(ci, "run", reply)
+    if fault == "control":
+        ci.collect_stack_diagnostics(tmp_path, log)
+        assert calls == ["ps", "stats", "logs"]
+        assert "[REDACTED]" in log.read_text()
+    else:
+        with pytest.raises(ci.BootstrapError):
+            ci.collect_stack_diagnostics(tmp_path, log)
+        assert calls[-1] == ("ps" if fault in ("bad-id", "duplicate") else fault)
+    assert not log.exists() or "synthetic-value" not in log.read_text()
+
+
+def test_provision_response_binary_recipe_roundtrip(tmp_path, capsys):
+    import bootstrap_ci_environment as ci
+    command = [sys.executable, "-c", "import sys; sys.stdout.buffer.write(bytes(range(256)))"]
+    ci.execute_logged(tmp_path, command, "build", 5, "ci_fuseki_build.log")
+    retained, = _retained_build_logs(capsys)
+    assert retained.encode("utf-8", errors="surrogateescape") == bytes(range(256))
