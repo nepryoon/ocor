@@ -3278,7 +3278,7 @@ def test_recorder_exit_after_requested_sigterm(tmp_path, monkeypatch, status):
 
 @pytest.mark.parametrize("fail_pytest", [False, True])
 @pytest.mark.parametrize("fault", [
-    "none", "env", "missing", "log", "xml", "rename", "late", "combined", "partial",
+    "none", "env", "missing", "empty", "changed", "log", "xml", "rename", "late", "combined", "partial",
 ])
 def test_publication_private_until_atomic_replace(tmp_path, monkeypatch, capsys, fail_pytest, fault):
     import os
@@ -3335,9 +3335,12 @@ def test_publication_private_until_atomic_replace(tmp_path, monkeypatch, capsys,
             if fault == "late":
                 opened.append(item.open("a"))
         if fault == "env":
-            (tmp_path / ".ocor/bootstrap.env").write_bytes(b"\\xff")
+            (tmp_path / ".ocor/bootstrap.env").write_bytes(b"\xff")
         if fault == "missing":
             (tmp_path / ".ocor/bootstrap.env").unlink()
+        if fault in {"empty", "changed"}:
+            (tmp_path / ".ocor/bootstrap.env").write_text(
+                "" if fault == "empty" else "OCOR_LOCAL_POSTGRES_PASSWORD=changed\n")
         return Mock(pid=99999, returncode=int(fail_pytest), poll=lambda: int(fail_pytest))
 
     monkeypatch.setattr(GUARD.subprocess, "Popen", launch)
@@ -3387,7 +3390,7 @@ def test_publication_private_until_atomic_replace(tmp_path, monkeypatch, capsys,
     expected = {xml, log}
     if fail_pytest and fault != "partial":
         expected |= {kube, docker}
-    if fault in {"missing", "env", "combined"}:
+    if fault in {"missing", "env", "empty", "changed", "combined"}:
         expected.clear()
     elif fault == "log":
         expected.remove(log)
