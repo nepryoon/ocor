@@ -1140,3 +1140,161 @@ usato nel record dall'esecuzione di una prova o dal semplice avvio.
 Restano separati i temporanei descritti nell'iterazione 2. Nessun credito
 per le parti residue. Prima della qualifica servono la decisione
 sull'estensione, la rimisurazione dopo REM-0074 e i controlli previsti.
+
+## REM-0075, iterazione 10 di stima 3, senza limite di iterazioni per decisione del PO
+
+Ciclo di riparazione 0. Codex (OpenAI, modello indicato da ASTRA-63
+`gpt-6.3-astra`) ha svolto la classificazione prescritta da
+OCOR-DEV-REM-0075-ITERATION-LIMIT (2026-12-13). Il riferimento per i
+numeri di riga è questo dossier a `4133ee2f53848e892a52959eb7f57c18754c3529`.
+Per ogni riga valgono percorso, SHA-256 e primo riscontro già riportati
+nella tabella iniziale. I riscontri nei record sono alla base `018c04106c8b`,
+salvo le revisioni esplicite sotto. Nessun programma storico eseguito.
+
+**Esito della classificazione.** Restano da trasferire funzioni da 146
+percorsi (145 impronte). Dieci percorsi sono esclusi. La coincidenza di
+byte riguarda le righe 265 e 267. Restano distinti i loro due impieghi.
+Per i programmi misti si trasferisce solo la trasformazione da dati o
+osservazioni a risultati citati. Restano fuori avvio di processi,
+gestione di credenziali, scritture di stato, modifiche del codice,
+attese, gestione del ciclo di vita dei servizi e invio di richieste.
+La presenza del percorso in un traceback, da sola, non attribuisce
+al programma la produzione del risultato.
+
+### Acquisizione e limiti
+
+Per ripetere il conteggio, estrarre le tre colonne fra backtick delle
+righe 111–315, scartare le sette righe ops e i nomi già trasferiti
+(`check_evidence.py`, `ast_compare.py`, `register_control_plane.py`,
+`supply_chain.py`, `supply_scan.py`). Nelle 156 righe rimaste verificare
+la presenza del percorso nella riga del riscontro con `git show`. Leggere
+solo sorgenti regolari, senza link, nella directory prevista. Confrontare
+il digest sui byte prima di leggere l'AST o il testo. Su questa macchina
+143 posizioni originali coincidono. Le altre 13 coincidono usando le
+fonti seguenti, senza ripristinare file nelle posizioni originali.
+
+| Riga | Provenienza alternativa, relativa alla directory del loop |
+| --- | --- |
+| 158, 207 | `rem-0019-marker/modules.py` e `rem-0019-marker/run_nodes.py` |
+| 188, 203 | `rem0019-assembly-20261014/qualification_reports.py` e `rem0019-codex-20261012/gates.py` |
+| 157 | Log `20261011T032130-implementer-claude.log`, riga 91, corpo del documento incorporato nel comando, dopo decodifica JSON |
+| 201 | Log `20261011T140510-implementer.log`, patch riga 11397, 96 righe aggiunte |
+| 202, 187 | Log `20261011T150510-implementer.log`, patch righe 12957 e 13762, rispettivamente 67 e 62 righe aggiunte |
+| 204, 205 | Stesso log, righe 46150–46168 e 46171–46191. Decodificare i backslash raddoppiati e la quotatura del confronto di disuguaglianza, senza valutare la shell |
+| 206 | Log `20261011T163939-implementer.log`, 38 righe dalla 13067 |
+| 159 | Log `20261012T022703-implementer.log`, 30 righe dalla 19063 |
+| 186 | Log `20261012T052244-implementer.log`, 534 righe dalla 15207 |
+
+Nei log in `logs/` contare dalla riga 1, conservare LF finale e togliere
+solo il primo `+` dalle righe aggiunte delle patch. Risultato complessivo
+25.276 righe con `bytes.splitlines()`. Il confronto prova l'identità col
+censimento iniziale. Dove il record non fissa la sorgente, rimane da
+dimostrare l'equivalenza di comportamento. I temporanei dell'iterazione 2
+restano separati da questi conteggi.
+
+### Confronti AST e consumatori
+
+| Righe | Esito | Output e riscontro indipendente |
+| --- | --- | --- |
+| 111 | PORT | `equivalence.json` nella directory dello script ha lo SHA-256 completo di `blockers[52].equivalence_proof.result_sha256`. Anche il digest dello script coincide. In `summary` tutti e tre i controlli respingono 34 casi su 34. Le sonde di divergenza restano distinte |
+| 115 | PORT | In `ast_iter3.txt` prendere le quattro righe contenenti `substitutions in tree` e quella che inizia con `RESULT`, unirle in ordine con spazio, barra verticale e spazio. Coincidono col suffisso di `existing_tests_ast_comparison.rename_comparison` di REM-0054. Sostituzioni 12, 18, 1, 2. Il dettaglio riga per riga non è nel campo |
+| 119 | PORT | `existing_tests_ast_comparison.modules` di REM-0060 è uguale come JSON ordinato per posizione a `rem-0060/iter7/ast_detail.json` per entrambi i moduli. La copia di iter6 differisce per il mission thread. Il consumatore indica la ripetizione a `0f86246` |
+| 120 | PORT | In G2, `OCOR-DEV-REM-0062.requalified-rem0063-cycle12.json`, rimisurati i due blob di `syntax_tree_comparison.module` a `sealed_commit` e `commit`. Con le definizioni per nome qualificato delle classi e `ast.dump` senza posizioni si ritrovano 11 corpi identici su 11, 3 aggiunte, nessuna rimozione. Ricostruendo stdout nell'ordine delle righe 62–80 della sorgente, con LF finale, coincide lo SHA-256 `dde3a13c07f67c6e5556c26870904a9be963b7b5c578cc20d6ed2902a0604728` di `syntax_tree_method` |
+
+### Produttori e consumatori
+
+Per le coppie record e log usare `git show <revisione>:<percorso>`,
+calcolare SHA-256 sui byte del log accanto al JSON e confrontare con
+`raw_output_sha256`. Per ciascun elemento di `requalifications`
+confrontare il digest dei byte di `record` con `record_sha256` alla
+**stessa revisione candidata**. I prefissi mostrati identificano il raw
+per la lettura, i confronti usano tutti i 64 caratteri. Si confrontano
+gli artefatti disponibili, senza generare di nuovo record o sigilli.
+
+| Righe | Esito | Revisione, output e consumatore |
+| --- | --- | --- |
+| 185 | PORT | `42992d67`, G6 0061, raw `35277c4e1de5`. Il builder produce coppia e voci di manifest, il record cita la ricostruzione e distingue 13 risultati di requisito |
+| 186 | PORT | REM-0019 `.r1-marker` e G4 0049 `.requalified-rem0019-r1-marker` leggono lo stesso raw `59dcafc26ca4`, identico byte per byte. I percorsi corrispondono alle righe 38–39 e 517–532. Il deposito finale viene dalla nuova campagna di `90b30fff`. Il sorgente storico censito nello stato non prova di aver prodotto quel deposito |
+| 187 | PORT | Righe 38–62, confronto di 119 isolati e cinque ordini da 390, digest degli artefatti in `qualification-complete.json` e binding in `integration-base-gate.json`. Il controllo della richiesta storica esige `qualification_complete` vero, mentre `qualified_for_final_merge` resta falso. Riscontro del contratto nel log del 20261011T150510 cercando `assert integration.get('qualification_complete')`. Output originale integrale non disponibile nella base, confronto dei byte NOT_EXECUTED |
+| 188 | PORT | Righe 35–54, conteggi JUnit ed esiti. Il builder di riga 186 richiede PASS e legge ogni risultato alle righe 372–374. Nel raw REM-0019 la voce `assurance-qualification-reports.json` contiene otto risultati, stato PASS e le quattro chiavi emesse. SHA-256 del testo decodificato `55af949a2dee6923171849b2182e33e02c36275e6189f6c5e97f41662406dcf9`, uguale alla voce di riga 886 del record |
+| 189 | PORT | `a40b82f8`, REM-0049, raw `1833199b7cea`, 10/10 |
+| 190 | PORT | `69bffc6b`, REM-0051 `repair-1.json`, codice `4adab1de743d`, raw `5dac88aebdf1`, 4/4 |
+| 191 | PORT | `0175e61e`, stesso nome del record ma codice `ce38113dd77c`, raw `8b1b8a60df40`, 4/4 |
+| 192 | PORT | `18516d76`, REM-0051 iniziale, raw `313f379fd89b`, 23/23 |
+| 193 | PORT | `5ed8fe10`, REM-0052, raw `438ee05cab27`, 13/13 |
+| 194 | PORT | `7853a59a`, REM-0053, raw `97455e0adc95`, 9/9 |
+| 195 | PORT | `84443cf9`, REM-0054 ciclo 0, raw `e6bfd303df60`, 11/11. La revisione storica precede il revert |
+| 196 | PORT | `ca877bcb`, REM-0054 ciclo 1, raw `b5f2e30ec07f`, 12/12 inclusa REM-0053 |
+| 197 | PORT | REM-0068, estrarre con `ast.literal_eval` la lista `POINTS`. Tutte le 26 triple coincidono in ordine con `assigned_cycle_2.analysis.points` su `point`, `disposition`, `note` da `1dc956b7` al sigillo. Solo 15 oggetti interi coincidono alla base, gli altri 11 hanno anche `after_the_preventive_review`. Il raw `4e02244b3595` appartiene al record, non è generato da questa assegnazione |
+| 198 | PORT | REM-0071, `roles.json` accanto allo script coincide con `seal_role_scan.stdout_sha256`, 29 confronti. Anche `command_sha256` coincide. Il digest `767b5c9ae644…` della regressione G4 di 0049 coincide con `regression.record_sha256` e compare nel manifest. Trasferire il controllo e il calcolo dei byte, senza autorità di sigillo |
+
+Le righe 189–196 coprono 86 riferimenti su 86. Per i candidati con
+successivo sigillo l'impronta di un JSON sigillato non può sostituire
+quella del candidato. La prova di riga 195 resta storica.
+
+### Diagnostica, raccolta e scansioni
+
+Le righe raggruppate condividono la destinazione funzionale. Ogni
+variante conserva il riscontro e il digest della propria riga, anche
+quando il file si chiama come quello di un'altra campagna. PORT
+indica il calcolo da coprire con prove differenziali. ESCLUSO indica
+l'assenza di un risultato da trasferire secondo il criterio del PO.
+
+| Righe | Esito | Risultato da trasferire o motivo dell'esclusione |
+| --- | --- | --- |
+| 142,168,200,265–268 | PORT | Righe comando, uscita, durata e digest di log prima dei traceback nelle qualifiche Fuseki e nelle prove di REM-0017. Conservare il risultato parziale come diagnostico, senza contarlo come successo |
+| 143–145,177 | PORT | Osservazioni delle sonde INFO-A, INFO-C e RVW-03 su isolamento, persistenza, quota, stop e autorizzazione. Risultati dei confronti usati negli audit di REM-0025–0027 e REM-0024, senza credito di qualifica |
+| 146–150,152–153 | PORT | Esito per mutante e sintesi dei sopravvissuti o del ripristino nei record G5 di 0051–0055 e 0058–0059. Conservare separatamente il risultato del controllo senza mutazione |
+| 151 | PORT | Separare esito e digest dei mutanti di 0056 dalla prima traccia diagnostica. La sorgente locale `6adc91b06…` differisce dal testo UTF-8 della voce `mutation-probe-script` nel raw G5, SHA-256 `ab7290dd19030852f79f93914965f3bd44d9871b1e235a04f7582e20b35a5d0b`. Il confronto deve distinguere le due versioni |
+| 154–155 | PORT | REM-0069, lettura dei codici di uscita registrati, inclusa la distinzione fra assente e vuoto per ciascun comando |
+| 156 | PORT | Verdetto sull'artefatto con plaintext mascherato, consumato nei campi `oracle_RED` e `oracle_GREEN` dal builder di riga 186 |
+| 157 | ESCLUSO | Inietta il 500 nella fixture. Il risultato citato è il test in `vf001-probe-red.xml`, prodotto da pytest. L'iniezione non calcola il verdetto |
+| 158,173,270 | PORT | Ordine effettivo, tempi, conteggi, residui e stato per modulo o isolato. I progressivi alimentano i confronti di REM-0019 |
+| 159 | PORT | `require_full` verifica identità, unione, assenza di errori, durata, risorse e report prima dei produttori 186 e 187 |
+| 160 | ESCLUSO | Il confronto senza backend usa il log e l'XML emessi da pytest. La shell controlla l'ambiente, avvia e riporta il codice di uscita senza confrontare i due insiemi |
+| 161–162 | PORT | Campioni memoria e carico per corsia e campi del limite di richieste. Conservare solo le osservazioni usate in REM-0056, senza credenziali |
+| 163–165 | ESCLUSO | Prototipo e due varianti di selezione REM-0068 elencati nell'azione storica per valutare opzioni. Sono gli oggetti della misura. Nessuno dei tre è il produttore della verifica del proprio comportamento |
+| 166 | PORT | Simbolizzazione della diagnosi offline di REM-0017, corrispondenza fra posizioni e simboli |
+| 167 | PORT | Baseline, hash e modifiche ammesse nel confronto del workflow in `pin-rebalance-20261015.json`, con digest della sorgente. Il traceback RED non è la prova positiva |
+| 169–170,176 | PORT | Ricalcolo distinto degli ingressi, log, conteggi e corrispondenze del candidato nei controlli REM-0019 e 0048 |
+| 171–172 | ESCLUSO | Test di regressione del watchdog e della pulizia fixture. Esercitano i guasti, pytest emette gli esiti. Nessun produttore autonomo del report |
+| 174–175 | PORT | Confronto di identità locale di Fuseki e osservazioni RED sulla receipt nei due cicli di 0049 |
+| 199 | PORT | `campaign_result.json` per il candidato Fuseki, con conteggi JUnit, durata ed esito del supervisore |
+| 201–203,206–207,271–272,274 | PORT | REM-0019, raccolta e unione della suite, provenienza e confronto delle risorse, esiti dei gate, profilo di avvio, risultati JUnit e di processo per nodo. Escludere la copia di credenziali |
+| 204 | ESCLUSO | Check della sola sincronizzazione di stato sull'igiene. Censito fra gli artefatti, il suo `hygiene-state-gates.json` non alimenta il gate di qualifica di riga 187 |
+| 205 | ESCLUSO | Osserva i check della PR di stato. I file `hygiene-state-ci-*` non sono risultati della campagna e non alimentano il record di riga 186 |
+| 208–209,212–214,216,220,222,228–229,234,239–241,246,251,264 | PORT | Riepilogo dei gate per fase, stato del comando, log e identità degli ingressi. Distinguere il controllo sull'unità dal controllo sul candidato in `gates.json` |
+| 210–211,215,217,221,223–224,230–231,235,242–243,247–248,252,255,258–259,262–263 | PORT | Proiezione JUnit ordinata per caso ed esito e impronta RED/GREEN. Trasferire il calcolo incorporato nelle shell, preservando la variante root o CI |
+| 218,225,232,236,244,249,253,256,260 | PORT | `commands.jsonl`, digest degli output e verifica dei conteggi. Separare le fasi dei run di qualifica dalle letture di JUnit |
+| 219,227,233,237,245,250,254,257,261 | PORT | Cattura `backend_images.json` e osservazioni di alimentazione e risorse utilizzate dai builder. Escludere gli avvii. Per esempio REM-0059 legge le immagini e i log alle righe 256–259 e 464 del suo builder |
+| 226,238 | PORT | Solo le osservazioni di memoria o alimentazione nel rerun C e nella fase seriale B2. Le esecuzioni restano a carico di `qualify_run.py` |
+| 269,275 | PORT | Prova di scomparsa del nodo e provenienza del remover, esito negativo e tempi. Distinguere il tentativo 4 dalla prova v2 del tentativo 5 |
+| 273 | ESCLUSO | Avvia `prepare.py` e `driver.py` e inoltra lo stato. Il file di avanzamento contiene orari e uscita, mentre i calcoli consumati sono nelle righe 271–272 |
+| 276 | PORT | Costruzione dell'indice inverso di REM-0046 dai dati curati |
+| 277,279,292 | PORT | Conteggio e rilievi sulle celle dei record di REM-0059, REM-0060 e REM-0063 |
+| 278,290 | PORT | Integrità dei riferimenti al registro e confronto di intestazioni e stati, mantenendo distinte le anomalie storiche |
+| 280,284–289,291,293–294,296 | PORT | Confronti di coerenza e ruoli fra record e revisioni, distinguendo riparazioni e riesami |
+| 281–283,295,297 | PORT | Confronti di ammissione, inventario dei percorsi e copertura dei controlli interni di REM-0062 e REM-0064 |
+| 298–300 | PORT | Scansioni combinate di REM-0068 e REM-0070. Conservare per ciascuna modalità ingressi, conteggi e motivi di rifiuto |
+
+### Stima aggiornata
+
+La partizione del residuo in ordine di tabella è 4/4 confronti AST,
+29/36 diagnostici, 14/14 produttori, 74/77 programmi di esecuzione e
+25/25 scanner. I conteggi misurano percorsi con almeno una funzione
+da portare. Nessuna deduplicazione per nome. La stima è di **24 iterazioni
+residue**, ciclo 0, senza limite di iterazioni per decisione del PO.
+Per i confronti AST si stima un passo, per i produttori cinque
+(0061, REM-0019, REM-0049/0051, REM-0052–0054, REM-0068/0071),
+per diagnostica e mutazioni quattro, per i programmi misti sei
+(JUnit, gate, osservazioni, comandi, indipendenza, teardown),
+per gli scanner tre e per i temporanei uno. Restano quattro passi
+per rimisurazione dopo REM-0074, revisione, qualifica e integrazione.
+Stima da rivedere dopo le prime prove differenziali. Un confronto di
+forma o un riferimento al solo percorso non chiude una variante.
+
+Il prossimo RED riguarda le righe 111, 115, 119 e 120. Separare il
+risultato stampato dal codice di uscita e confrontare anche un cambio
+del solo ordine delle funzioni o dei decorator. Nessun port in questo
+passo. Restano invariati E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED,
+PoC e Production NO-GO.
