@@ -339,6 +339,15 @@ def test_projection(tool: Any) -> None:
     previous = json.loads((G4 / "MANIFEST.json").read_bytes())
     pair = PAIR.read_bytes()
     raw = PAIR.with_suffix(".log").read_bytes()
+    # The current manifest has multiple generations. Never rewrite all of them.
+    with pytest.raises(ValueError):
+        tool.project(previous, pair, raw)
+    previous["artifacts"] = [
+        r
+        for r in previous["artifacts"]
+        if r["task_id"] not in ("OCOR-DEV-0049", "OCOR-DEV-0049-RAW")
+        or r["path"] in (PAIR.name, PAIR.with_suffix(".log").name)
+    ]
     manifest = json.loads(tool.project(previous, pair, raw))
     entries = [
         r
