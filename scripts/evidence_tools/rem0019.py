@@ -82,8 +82,23 @@ def _unique(items: list[tuple[str, Any]]) -> Row:
     return row
 
 
+def _finite(text: str) -> float:
+    number = float(text)
+    _require(math.isfinite(number), "non-finite number")
+    return number
+
+
+def _json(text: str) -> Any:
+    try:
+        return json.loads(
+            text, object_pairs_hook=_unique, parse_float=_finite, parse_constant=_finite
+        )
+    except RecursionError as exc:
+        raise ValueError("JSON depth") from exc
+
+
 def _object(data: bytes) -> Row:
-    row = json.loads(data.decode(), object_pairs_hook=_unique)
+    row = _json(data.decode())
     if not isinstance(row, dict):
         raise ValueError("JSON object")
     return row
@@ -108,7 +123,13 @@ def _zero(value: object) -> bool:
 
 def _junit(xml: bytes) -> tuple[ET.Element, dict[str, int]]:
     try:
-        root = ET.fromstring(xml)
+        text = xml.decode()
+        declaration = re.match(
+            r"""^\ufeff?<\?xml\s+[^?]*?encoding\s*=\s*["']([^"']+)""", text
+        )
+        if declaration and declaration[1].lower() != "utf-8":
+            raise ValueError("JUnit encoding")
+        root = ET.fromstring(text)
     except ET.ParseError as exc:
         raise ValueError("JUnit") from exc
     suites = list(root.iter("testsuite"))
@@ -488,7 +509,7 @@ def _logged_command(
         and lines[1].startswith("COMMAND "),
         "log header",
     )
-    args = json.loads(lines[1][8:])
+    args = _json(lines[1][8:])
     prefix = "uv run --project ocor-runtime --frozen --extra test --extra lint pytest".split()
     if label.startswith("probe-"):
         prefix.extend(["-p", "inject500"])
@@ -663,6 +684,20 @@ def marker_probes(captures: dict[str, bytes]) -> tuple[Row, Row, bytes, bytes]:
         family, label = key.split("-", 1)
         log, xml = captures[key + ".log"], captures[key + ".xml"]
         meta = _object(captures[key + ".json"])
+        _require(
+            set(meta)
+            == {
+                "command",
+                "counts",
+                "duration_seconds",
+                "exit_code",
+                "finished_at",
+                "head_sha",
+                "started_at",
+                "watchdog_error",
+            },
+            "probe fields",
+        )
         before = key == "vf001-probe-red"
         logged = _CYCLE0 if before else head
         module = _MODULE + "_rem0019_r1_red" if before else _MODULE
@@ -677,7 +712,6 @@ def marker_probes(captures: dict[str, bytes]) -> tuple[Row, Row, bytes, bytes]:
         _require(
             type(meta.get("exit_code")) is int
             and meta["exit_code"] == rc
-            and "watchdog_error" in meta
             and meta["watchdog_error"] is None,
             "exit",
         )
