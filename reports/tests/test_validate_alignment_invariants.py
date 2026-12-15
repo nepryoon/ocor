@@ -1011,5 +1011,94 @@ class BoundaryChecks(unittest.TestCase):
             self.assertEqual(json.loads(output.getvalue())["status"], "NOT_EXECUTED")
 
 
+    def cli_diff(self, changes: dict[str, str | None], expected_exit: int) -> dict[str, Any]:
+        import contextlib
+        import io
+
+        files = {
+            **BASE_FILES, V.BACKLOG: '{"tasks":[],"graph_analysis":{"parallel_waves":0}}',
+            V.PLAN_MD: "0-task backlog. machine DAG has 0 waves.", V.MATRIX: '{"rows":[]}',
+            V.REGISTER: "", V.TRACE_CSV: "requirement_id\n", V.SERVICES_LOCK: '{"services":[]}',
+            V.INFRASTRUCTURE_STATE: "{}", V.METHOD_COMPLIANCE: "{}", V.RUNNER_CONFIG: "{}",
+            V.RUNTIME_PYPROJECT: "[project]\n", V.NCR_REGISTER: json.dumps({"claims": FENCE}),
+            "reports/assurance/T/record.json": '{"status":"SEALED"}',
+            "reports/assurance/T/record.log": "raw\n",
+            "reports/assurance/T/draft.json": '{"status":"CANDIDATE"}',
+            V.BASELINE_PATH: json.dumps({"schema": V.BASELINE_SCHEMA, "modes": {
+                "D01": "BLOCKING", "D02": "BLOCKING", "D03": "BLOCKING", "S08": "ADVISORY",
+            }}),
+        }
+        repo = self.repository(files, changes)
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            rc = V.main(["--repo", str(repo.path), "--base-ref", repo.base, "--head-ref", repo.head,
+                         "--baseline-ref", repo.base])
+        result: dict[str, Any] = json.loads(output.getvalue())
+        self.assertEqual(result["context"], {"base": repo.base, "head": repo.head})
+        self.assertEqual((rc, result["status"]), (expected_exit, "FAIL" if expected_exit else "PASS"))
+        return {row["id"]: row for row in result["checks"] if row["status"] != "PASS"}
+
+    def test_cli_exit_tracks_blocking_findings_and_unavailable_checks(self) -> None:
+        self.assertEqual(self.cli_diff({"README.md": "note\n"}, 0), {})
+        for path, content, code, mode, rc in (
+            ("README.md", "[missing](absent)", "S08", "ADVISORY", 0),
+            ("inputs/normative/a.md", "edited\n", "D01", "BLOCKING", 1),
+        ):
+            with self.subTest(check=code):
+                failed = self.cli_diff({path: content}, rc)
+                self.assertEqual(set(failed), {code})
+                row = failed[code]
+                self.assertEqual((row["mode"], row["status"]), (mode, "FAIL"))
+                self.assertEqual([f["key"] for f in row["findings"]],
+                                 ["S08:README.md:absent" if code == "S08" else "D01:inputs/normative/a.md"])
+        with self.subTest(check="D02"):
+            unavailable = self.cli_diff({V.STATE: '{"claims":[]}'}, 1)
+            self.assertEqual(set(unavailable), {"S09", "D02"})
+            self.assertEqual(unavailable["D02"]["mode"], "BLOCKING")
+            for row in unavailable.values():
+                self.assertEqual((row["status"], row["not_executed"], row["findings"]),
+                                 ("NOT_EXECUTED", "ValidatorError: expected an object", []))
+
+    def test_cli_d03_protects_assurance_records_and_logs(self) -> None:
+        prefix = "reports/assurance/T/"
+        self.assertEqual(self.cli_diff({prefix + "draft.json": '{"status":"CANDIDATE","revision":2}'}, 0), {})
+        content: str | None
+        for name, content in (("record.json", '{"status":"CANDIDATE"}'), ("record.log", "altered\n"),
+                              ("draft.json", None)):
+            with self.subTest(name=name):
+                failed = self.cli_diff({prefix + name: content}, 1)
+                self.assertEqual(set(failed), {"D03"})
+                row = failed["D03"]
+                self.assertEqual((row["mode"], row["status"]), ("BLOCKING", "FAIL"))
+                self.assertEqual([f["key"] for f in row["findings"]], ["D03:" + prefix + name])
+
+    def test_git_listing_rejects_duplicate_and_unrequested_paths(self) -> None:
+        from unittest.mock import patch
+
+        tree = self.repository({"dir/a": "text"}, {}).difference().head
+        for recursive, spec in ((False, "dir/a"), (True, "dir")):
+            row = "100644 blob " + "1" * 40 + "\tdir/a\0"
+            for listing in (row + row, row.replace("dir/a", "directory/a")):
+                with self.subTest(spec=spec, listing=listing), patch.object(V, "_git", return_value=listing):
+                    with self.assertRaisesRegex(V.ValidatorError, "^invalid Git tree listing$"):
+                        tree._listing(spec, recursive=recursive)
+
+    def test_methodology_rejects_verified_even_when_zero(self) -> None:
+        extra = {V.METHODOLOGY: '{"evidence_fence":{"E1":0,"E2":0,"Verified":0}}'}
+        with self.assertRaisesRegex(V.ValidatorError, "^missing or unknown fields in evidence_fence$"):
+            V.check_fence_parity(MemoryTree(extra))
+        for base, head in ((BASE_FILES, extra), ({**BASE_FILES, **extra}, BASE_FILES)):
+            self.unavailable("D02", self.repository(base, {V.METHODOLOGY: head[V.METHODOLOGY]}).difference())
+
+    def test_open_entry_with_merged_unit_is_not_in_remediation(self) -> None:
+        for status, expected in (("OPEN", []), ("IN_REMEDIATION", ["S10:in-remediation-with-merged-unit"])):
+            entry = {"id": "NCR-C1-002", "status": status, "remediation_unit": "OCOR-DEV-REM-0047"}
+            tree = MemoryTree({
+                V.STATE: '{"remediation_status":{"REM_0047":{"status":"RESOLVED_VERIFIED_SEALED_MERGED"}}}',
+                V.NCR_REGISTER: json.dumps({"entries": [entry]}),
+            })
+            with self.subTest(status=status):
+                self.assertEqual(keys(V.check_register_status(tree)), expected)
+
+
 if __name__ == "__main__":
     unittest.main()

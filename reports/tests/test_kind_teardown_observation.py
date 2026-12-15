@@ -1349,6 +1349,25 @@ class AlignmentWorkflowAdmission(unittest.TestCase):
                 with self.assertRaisesRegex(AssertionError, '^Alignment guard content drift$'):
                     _alignment_guard_sha256(root, None)
 
+    def test_additional_dangling_workflow_counts_as_set_drift(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            # Read the real index and historical objects against an isolated file tree.
+            git_dir = subprocess.check_output(
+                ['git', '-C', str(self.root), 'rev-parse', '--absolute-git-dir'], text=True, timeout=10,
+            ).strip()
+            for name in (*baseline_workflows(), self.PATH, CAMPAIGN_PATH, OBSERVER_PATH):
+                target = root / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes((self.root / name).read_bytes())
+            with patch.dict(globals(), __file__=str(root / 'reports/tests/probe.py')), patch.dict(
+                os.environ, GIT_DIR=git_dir, GIT_WORK_TREE=directory,
+            ):
+                self.assertEqual(current_baseline_proof()['alignment_guard_sha256'], self.DIGEST)
+                (root / WORKFLOW_DIR / 'extra.yml').symlink_to('absent')
+                with self.assertRaisesRegex(AssertionError, r"^Workflow set drift: \['\.github/workflows/extra\.yml'\]$"):
+                    current_baseline_proof()
+
     def test_correct_in_memory_bytes_cannot_mask_filesystem_or_index_drift(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
