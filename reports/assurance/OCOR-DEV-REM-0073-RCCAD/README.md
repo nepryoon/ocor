@@ -1039,3 +1039,52 @@ records still match all 943 bindings at both commits.
    pinned kind node on the disposable stack. Fault injections are local
    diagnostics only. Rollback reverts the node change and its guard
    together, then the launcher test. Existing campaign limits still apply.
+
+### Results of A1 and B1 at 181e87756b805eade3a114203211e2774f7bad63
+
+All commands use the runtime environment and the prefix
+`python -m pytest -q --tb=short`. Q and K denote the files
+`reports/tests/test_qualifying_campaign_guard.py` and
+`reports/tests/test_kind_teardown_observation.py` respectively.
+The hashes below cover the captured pytest output.
+
+| Revision | Arguments | Exit and observations | SHA-256 |
+| --- | --- | --- | --- |
+| 1952ac26 | K::Rem0063CiArgvLauncherGuardAdmission::test_every_other_difference_still_fails | 1, count zero instead of one | dce60f9daa4459ce7997327db4c2a577d4b4b072d7a761b72d8220c1c93cce8e |
+| 81880df1 | K::Rem0063CiArgvLauncherGuardAdmission | 0, 2 passed and 10 subtests | 7e460687f56af8928078097f45c09d22718832b8e32b0155fd618320c7e5ca82 |
+| d2d271fb | Q -k 'boundary_kind_admission or kubernetes_runtime_inventory' | 1, 14 failed and 30 passed | 2df56797f251a7180db9b70bb927f00216b4fb68a9fb2383009e6c5131d36708 |
+| 181e8775 | Q -k 'boundary_kind_admission or kubernetes_runtime_inventory' | 0, 44 passed | ac7ae53736b41d67c1d8ae9b3b1edad9a39e6ef507e8a21af5558b215286ef9c |
+| 181e8775 | Q K | 0, 698 passed, 790 subtests passed, zero skips | 4e050dbb80517353f539f21c2457a4f09c968d429214fbc3caf3a8d7d4e393ab |
+
+The launcher occupies [25392, 30629) in the live file. The guard checks
+13 disjoint spans before restoring dc35b05f. The original source of Q
+at b6a70767 has SHA-256
+`b2020e7a66ee0b6246dcca33ff44a81854f3275a6af175037a41982370af7ab9`.
+Before the appended test only lines 635, 637, 642, 649 and 651 differ.
+Parse both files with Python 3.12.11, select top-level test functions
+in order and compare names and decorator dumps for the 137 originals.
+For each function in order traverse ast.walk, retaining Assert and
+calls to attributes raises or fail. Only in this list replace the one
+64-a constant at line 642 with node-id. The 349 ast.dump strings joined
+with LF without a final newline give the same SHA-256 on both sides,
+`5f538ab9b21e502ff565a68ac2af90d08f769c70970fa9bd00605b9f1c29991f`.
+Before inversion they differ. The new cases check exact full-ID probes
+for containerd and kubelet, and zero probes on every rejection.
+
+The initial CI bootstrap refused an existing local credential file.
+After teardown, a fresh detached checkout at 181e8775 ran
+`python scripts/bootstrap_ci_environment.py --execute --timeout 600`
+in a clean shell. All 11 services were READY. Using kind v0.29.0 and
+KIND_NODE_IMAGE from test_ocor_dev_0049.py, create ocor-poc with an
+isolated bridge ocor-poc-rem0073-181e8775. The pre-attachment check
+requires the standard kind bridge or an OCOR test bridge when the
+bootstrap network is absent. This prevents an unrelated network alone
+from granting bootstrap grace. inspect_kubernetes_runtimes returned
+both services with admitted false. After connecting the control plane
+to ocor-bootstrap_ocor-bootstrap two samples five seconds apart showed
+admission, active services with positive PIDs and zero restarts,
+and 15 stable containers. Live log SHA-256
+`7897066612e13dd90eb50e4538f1d2fc9e0980784db594ae64bd2fafc96216db`.
+The observer exited zero. The owned cluster and bridge were removed.
+Bootstrap teardown reported no residual containers, networks or volumes.
+The two measured G2 regressions remain pending. No campaign credit.
