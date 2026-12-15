@@ -239,7 +239,12 @@ def aggregate_inputs(path: Path, record: Document) -> tuple[Document, bytes, Doc
     match = re.fullmatch(r"ocor-(.+)-([0-9a-f]{40})", record["name"])
     if not match or match[1] not in GROUPS:
         raise ValueError("unknown CI group")
-    with zipfile.ZipFile(io.BytesIO(archive)) as bundle:
+    try:
+        bundle = zipfile.ZipFile(io.BytesIO(archive))
+    except NotImplementedError as exc:
+        # The central directory can require a newer extractor before read().
+        raise ValueError("unsupported campaign archive version") from exc
+    with bundle:
         names = bundle.namelist()
         (summary,) = [name for name in names if name.endswith("/campaign_result.json")]
         (junit,) = [
