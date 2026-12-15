@@ -4403,3 +4403,29 @@ def test_redaction_observer_change_after_start(tmp_path, monkeypatch, capsys, st
     _redaction_bytes(output, capsys, [*markers, binding, "synthetic-replacement"])
     assert calls == ([] if stage == "before" else ["logs"])
     assert json.loads((output / "health-observer-status.json").read_bytes())["error"] == "observer unavailable"
+
+
+def test_redaction_binding_oracle(tmp_path, monkeypatch):
+    """Exhaust orderings, first-read subsets and transpositions of the CI map."""
+    import hashlib
+    import itertools
+    import bootstrap_ci_environment as ci
+
+    _, json, env, values, _ = _redaction_setup(tmp_path, monkeypatch)
+    expected = hashlib.sha256(json.dumps(values, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    for order in itertools.permutations(values.items()):
+        assert GUARD._binding(dict(order)) == expected
+    for a, b in itertools.combinations(values, 2):
+        changed = dict(values)
+        changed[a], changed[b] = changed[b], changed[a]
+        assert GUARD._binding(changed) != expected
+    for n in range(len(values) + 1):
+        for subset in itertools.combinations(values, n):
+            env.write_text("".join(f"{key}={values[key]}\n" for key in subset))
+            if n == len(values):
+                assert GUARD._redaction_inputs(tmp_path) == ci._credentials(tmp_path, env) == values
+            else:
+                with pytest.raises(ci.BootstrapError):
+                    ci._credentials(tmp_path, env)
+                with pytest.raises(RuntimeError):
+                    GUARD._redaction_inputs(tmp_path)
