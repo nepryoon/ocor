@@ -728,3 +728,39 @@ del commit di deposito. Sul candidato cambia il campo `head`.
 Verifica indipendente e CI del candidato restano da eseguire.
 Nessun credito sui requisiti. E1=0, E2=0, Verified=0,
 runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## Iterazione 15, ciclo 3 — contratto prima dei test
+
+Il PO ha adottato l'opzione 1 di OCOR-DEV-REM-0074-CYCLE2-NO-GO
+il 15 dicembre 2026. La richiesta a
+`df53dddd17380256c318018065912e38c1b07578` ha SHA-256
+`4fb8fd9d5fd74024ceb590b0addcad2b351d7e3f4f82d813b7e5db7b78774eb5`.
+Il NO_GO su `99eb7e54a0fbee49435ce1e31ecda26ecb0ccfe1` resta storico.
+Claude Fable 5.2 (Anthropic) ha scritto il pacchetto della PR 599.
+Codex (OpenAI, designazione gpt-6.3-astra del PO) cura adozione e
+riparazioni. La nuova verifica richiede un altro fornitore rispetto a entrambi.
+
+Il merge `b70b18adee85732f4d3c0f2a1f3b48ab9afacfc1` eredita solo lo
+stato da `30d484168ae5672a743d75796f5b28ad67b2bf00`. Sulle 75 teste
+selezionate a ciascuna revisione, l'intersezione degli ingressi con il
+diff riguarda solo OCOR-DEV-0075. La testa integrata rem0082 fissa
+test_kind_teardown_observation.py, il candidato rem0074 fissa anche
+test_validate_alignment_invariants.py (SHA-256 prima delle aggiunte
+`97415d99fa49a07c55f127f30651c790ed909dd4a4ab73b0aa92fdd1d7329b27`).
+Si ripete solo questa regressione, nei percorsi esistenti.
+
+| Classe | Oracolo indipendente su commit sintetici, via V.main | Mutanti isolati |
+| --- | --- | --- |
+| VF-001 | In EXECUTION_STATE, NORMATIVE_CONFORMANCE_REGISTER e TERMINAL_BLOCKED_REPORT sotto reports/development, aggiunta, rimozione e sostituzione con E1, E2, Verified a zero, PoC_GO e Production_readiness NO-GO, runtime_conformance NOT_ESTABLISHED. Per ogni nome un valore difforme dello stesso tipo, compreso Verified a 5 anche come singola chiave opzionale. | Confronto unilaterale disattivato, esclusione separata di ciascuno dei tre percorsi. |
+| VF-002 | La base giudica la modifica di inputs/normative/SHA256SUMS anche se la testa ammette la chiave o declassa D01. Ammissione solo alla base e modifica lecita come controlli. | Lettura della baseline di testa. |
+| VF-003 | Suffisso SEALED protetto, CANDIDATE modificabile. Ammissione esatta distinta dal prefisso. D03 implicito bloccante. Generazione con base e rilettura contro delta lecito e vietato. Rami divergenti con modifica solo sulla punta di base e variazione indipendente sulla testa. | Uguaglianza SEALED, ammissione per prefisso, default senza D03, generazione consultiva, confronto con la punta. |
+
+Ogni rifiuto richiede uscita 1, FAIL e chiave bloccante esatta
+D02:percorso:nome, D01:percorso o D03:percorso. Ogni controllo ammesso
+richiede 0, PASS e zero nuovi blocchi. S09 e D07 restano distinti.
+Si registrano le impronte del singolo mutante e dell'asserzione fallita.
+Nessuna variazione al validatore, ai test preesistenti, ai workflow,
+alla baseline e ai sigilli. Rollback per abbandono delle aggiunte.
+Nessun trasferimento dei conteggi. Dopo i gate e la revisione preventiva
+servono campagna nuova, controllo distinto e verifica indipendente.
+Un nuovo NO_GO richiede escalation, senza ciclo 4 automatico.
