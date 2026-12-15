@@ -639,3 +639,43 @@ def test_probe_window(
     probes[name] = encode(json.loads(probes[name]) | {field: value})
     with pytest.raises(ValueError):
         tool.marker_probes(probes)
+
+
+def test_all_probe_substitutions(tool: Any, probes: dict[str, bytes]) -> None:
+    """Every other run's capture of the same kind must be distinguishable."""
+    reference = tool.marker_probes(probes)
+    assert tool.marker_probes(dict(reversed(probes.items()))) == reference
+    for target in probes:
+        for source in probes:
+            if target != source and Path(target).suffix == Path(source).suffix:
+                with pytest.raises(ValueError):
+                    tool.marker_probes(probes | {target: probes[source]})
+
+
+def test_all_red_swaps(tool: Any, red_rows: list[dict[str, Any]]) -> None:
+    for i in range(len(red_rows)):
+        for j in range(i):
+            rows = red_rows.copy()
+            rows[i], rows[j] = rows[j], rows[i]
+            with pytest.raises(ValueError):
+                tool.red_groups(rows)
+
+
+def test_consistent_skip_is_not_a_pass(tool: Any, probes: dict[str, bytes]) -> None:
+    from xml.etree import ElementTree
+
+    for key in ("marker-targeted-green", "marker-targeted-final", "vf001-probe-green"):
+        root = ElementTree.fromstring(probes[key + ".xml"])
+        suite = next(root.iter("testsuite"))
+        suite.set("skipped", "1")
+        ElementTree.SubElement(next(suite.iter("testcase")), "skipped")
+        meta = json.loads(probes[key + ".json"])
+        meta["counts"]["skipped"] = 1
+        with pytest.raises(ValueError):
+            tool.marker_probes(
+                probes
+                | {
+                    key + ".xml": ElementTree.tostring(root),
+                    key + ".json": encode(meta),
+                }
+            )
