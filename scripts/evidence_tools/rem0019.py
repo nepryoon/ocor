@@ -106,7 +106,7 @@ def _zero(value: object) -> bool:
     return type(value) is int and value == 0
 
 
-def _counts(xml: bytes) -> dict[str, int]:
+def _junit(xml: bytes) -> tuple[ET.Element, dict[str, int]]:
     try:
         root = ET.fromstring(xml)
     except ET.ParseError as exc:
@@ -130,7 +130,11 @@ def _counts(xml: bytes) -> dict[str, int]:
         totals["tests"] and totals["tests"] == len(list(root.iter("testcase"))),
         "test count",
     )
-    return totals
+    return root, totals
+
+
+def _counts(xml: bytes) -> dict[str, int]:
+    return _junit(xml)[1]
 
 
 def _commands(python: str, xml: str) -> list[list[str]]:
@@ -424,3 +428,279 @@ def project(previous: Row, record: bytes, raw: bytes) -> bytes:
     for row in rows:
         row.update(evidence_path=stem + ".json", raw_output_path=stem + ".log")
     return _encode(manifest)
+
+
+# Historical build_evidence.py, execution fragments only. The two probe
+# sections are NOT adjacent in the original raw (inject500.py lies between).
+_BASE = "df444af855e884d7783612b302e008b90105fe13"
+_CYCLE0 = "9099f7b6a677cc9695dec61150340911271bde5a"
+_CYCLE1 = "63a0a939d84402af4ed91acd77de2dac341ee976"
+_MODULE = "test_ocor_dev_0049"
+_BACKUP = "test_backup_seals_an_encrypted_signed_immutable_recovery_point"
+_RESTORE = "test_isolated_restore_replays_tombstones_and_passes_the_recovery_gate"
+_SEALS = "test_concurrent_seals_each_download_their_own_index_snapshot"
+_RED_CASES = {
+    "ready-alone": [
+        "test_readiness_turns_ready_only_with_a_signed_passed_restore_receipt"
+    ],
+    "publicdep-alone": [
+        "test_public_network_dependency_prevents_the_process_from_starting"
+    ],
+    "logs-alone": ["test_logs_and_traces_carry_governed_fields_and_no_secrets"],
+    "estop-alone": [
+        "test_emergency_stop_denies_mutative_capabilities_within_10_seconds"
+    ],
+    "fault-alone": [
+        "test_dependency_fault_blocks_readiness_and_degrades_posture[qdrant]"
+    ],
+    "coherent-alone": ["test_custodian_signed_coherent_receipt_is_accepted"],
+    "untested-after-restore": [
+        _BACKUP,
+        _RESTORE,
+        "test_ops_process_serves_health_and_blocks_readiness_until_restore_is_tested",
+    ],
+    "reopen-after-replay": [
+        _BACKUP,
+        _RESTORE,
+        "test_restore_replay_is_deterministic",
+        "test_mutative_path_reopens_only_by_a_human_bound_to_the_passed_receipt",
+    ],
+}
+_PROBES = {
+    "vf001-probe-red": ("RED", _CYCLE1),
+    "vf001-probe-green": ("GREEN", _CYCLE1),
+    "marker-targeted": ("RED", "ac71229709fdc0f8f64223725ada0ea4b9999691"),
+    "marker-targeted-green": ("GREEN", "2d6d2370fa1495bd2b23770665696e59cd548e01"),
+    "marker-targeted-final": (
+        "GREEN_REPEAT",
+        "9a38548752e56e6239313a9dbe32e5578e638777",
+    ),
+}
+
+
+def _logged_command(
+    log: bytes, head: str, label: str, module: str, names: list[str]
+) -> list[str]:
+    lines = log.decode().splitlines()
+    _require(
+        len(lines) >= 2
+        and lines[0] == "HEAD " + head
+        and lines[1].startswith("COMMAND "),
+        "log header",
+    )
+    args = json.loads(lines[1][8:])
+    prefix = "uv run --project ocor-runtime --frozen --extra test --extra lint pytest".split()
+    if label.startswith("probe-"):
+        prefix.extend(["-p", "inject500"])
+    prefix.extend(["-v", "-ra", "-p", "no:cacheprovider"])
+    nodes = [f"ocor-runtime/tests/tasks/{module}.py::{name}" for name in names]
+    i = len(prefix)
+    if (
+        not isinstance(args, list)
+        or not all(isinstance(a, str) for a in args)
+        or len(args) != i + 2 + len(nodes)
+    ):
+        raise ValueError("argv")
+    _require(args[:i] == prefix and args[i + 2 :] == nodes, "command")
+    folder, sep, filename = args[i + 1].removeprefix("--junitxml=").rpartition("/")
+    _require(
+        args[i + 1].startswith("--junitxml=")
+        and sep
+        and filename == label + ".xml"
+        and folder.startswith("/")
+        and not any(c.isspace() for c in folder)
+        and args[i] == "--basetemp=" + folder + "/bt-" + label,
+        "output paths",
+    )
+    return args
+
+
+def _time(value: object) -> datetime:
+    if not isinstance(value, str):
+        raise ValueError("timestamp")
+    stamp = datetime.fromisoformat(value)
+    _require(stamp.tzinfo is not None, "timezone")
+    return stamp
+
+
+def _window(meta: Row, root: ET.Element) -> None:
+    start, finish = _time(meta.get("started_at")), _time(meta.get("finished_at"))
+    suites = list(root.iter("testsuite"))
+    _require(
+        len(suites) == 1 and start <= _time(suites[0].get("timestamp")) <= finish,
+        "JUnit outside run",
+    )
+    elapsed = (finish - start).total_seconds()
+    # The historical record retains one decimal place.
+    duration = meta.get("duration_seconds")
+    if (
+        not isinstance(duration, (float, int))
+        or isinstance(duration, bool)
+        or not 0 <= duration <= (datetime.max - datetime.min).total_seconds()
+    ):
+        raise ValueError("duration")
+    _require(round(duration, 1) == round(elapsed, 1), "elapsed")
+
+
+def _execution(
+    xml: bytes,
+    module: str,
+    names: list[str],
+    outcomes: list[str],
+    meta: Row | None = None,
+) -> tuple[dict[str, int], Row]:
+    root, totals = _junit(xml)
+    if meta is not None:
+        _window(meta, root)
+    cases = list(root.iter("testcase"))
+    _require(
+        [c.get("name") for c in cases] == names
+        and all(c.get("classname") == "tests.tasks." + module for c in cases),
+        "case order",
+    )
+    observed = [
+        next(
+            (item.tag for item in c if item.tag in ("error", "failure", "skipped")),
+            "pass",
+        )
+        for c in cases
+    ]
+    _require(observed == outcomes, "outcomes")
+    failed = totals["errors"] + totals["failures"]
+    return totals, dict(
+        passed=totals["tests"] - failed, failed=failed, skipped=0, not_executed=0
+    )
+
+
+def _tdd_pair(
+    label: str, args: list[str], rc: int, log: bytes, xml: bytes
+) -> tuple[list[Row], Row]:
+    rows = [
+        dict(
+            label=label,
+            command=" ".join(args),
+            exit_code=rc,
+            sha256=_sha(log),
+            output=log.decode(),
+        ),
+        dict(
+            label=label + "-junit",
+            command="captured artifact: JUnit XML",
+            exit_code=0,
+            sha256=_sha(xml),
+            output=xml.decode(),
+        ),
+    ]
+    return rows, dict(
+        exit_code=rc, raw_sha256=rows[0]["sha256"], junit_sha256=rows[1]["sha256"]
+    )
+
+
+def _jsonl(rows: list[Row]) -> bytes:
+    return "".join(
+        json.dumps(r, sort_keys=True, ensure_ascii=False, allow_nan=False) + "\n"
+        for r in rows
+    ).encode()
+
+
+def red_groups(rows: list[Row]) -> tuple[list[Row], bytes]:
+    """Rebuild the eight cycle-0 groups from the sixteen captured JSONL rows."""
+    _require(
+        isinstance(rows, list) and len(rows) == 2 * len(_RED_CASES), "RED inventory"
+    )
+    groups = []
+    raw = []
+    module = _MODULE + "_rem0019_red"
+    for i, (group, order) in enumerate(_RED_CASES.items()):
+        pair = rows[2 * i : 2 * i + 2]
+        _require(
+            all(
+                isinstance(r, dict)
+                and isinstance(r.get("output"), str)
+                and type(r.get("exit_code")) is int
+                for r in pair
+            ),
+            "RED pair",
+        )
+        log, xml = (r["output"].encode() for r in pair)
+        args = _logged_command(log, _BASE, "red-" + group, module, order)
+        expected, fields = _tdd_pair("tdd-red-" + group, args, 1, log, xml)
+        _require(expected == pair, "RED capture")
+        # A teardown error produced a second testcase, not a second invocation.
+        names = order * 2 if group == "publicdep-alone" else order.copy()
+        outcomes = ["pass"] * (len(order) - 1) + ["failure"]
+        if group == "publicdep-alone":
+            outcomes.append("error")
+        elif group == "coherent-alone":
+            outcomes = ["error"]
+        _, result = _execution(xml, module, names, outcomes)
+        failing = [n for n, o in zip(names, outcomes, strict=True) if o != "pass"]
+        groups.append(
+            dict(
+                group=group,
+                order=order.copy(),
+                failing_cases=failing,
+                result=result,
+                **fields,
+            )
+        )
+        raw.extend(expected)
+    return groups, _jsonl(raw)
+
+
+def marker_probes(captures: dict[str, bytes]) -> tuple[Row, Row, bytes, bytes]:
+    """Project the historical probes. Preserve the RED checkout's actual log HEAD."""
+    required = {key + ext for key in _PROBES for ext in (".log", ".xml", ".json")}
+    _require(
+        isinstance(captures, dict)
+        and set(captures) == required
+        and all(isinstance(v, bytes) for v in captures.values()),
+        "probe inventory",
+    )
+    records: dict[str, Row] = {"vf001": {}, "marker": {}}
+    raw: dict[str, list[Row]] = {"vf001": [], "marker": []}
+    for key, (phase, head) in _PROBES.items():
+        family, label = key.split("-", 1)
+        log, xml = captures[key + ".log"], captures[key + ".xml"]
+        meta = _object(captures[key + ".json"])
+        before = key == "vf001-probe-red"
+        logged = _CYCLE0 if before else head
+        module = _MODULE + "_rem0019_r1_red" if before else _MODULE
+        node = _SEALS if family == "vf001" else _BACKUP
+        args = _logged_command(log, logged, label, module, [node])
+        _require(
+            meta.get("head_sha") == head and meta.get("command") == args,
+            "probe identity",
+        )
+        _require(not before or b"InvalidURL" in log, "VF-001 signature")
+        rc = int(phase == "RED")
+        _require(
+            type(meta.get("exit_code")) is int
+            and meta["exit_code"] == rc
+            and "watchdog_error" in meta
+            and meta["watchdog_error"] is None,
+            "exit",
+        )
+        totals, result = _execution(
+            xml, module, [node], ["failure" if rc else "pass"], meta
+        )
+        counts = meta.get("counts")
+        _require(
+            counts == totals and all(type(v) is int for v in counts.values()),
+            "probe counts",
+        )
+        pair, fields = _tdd_pair("tdd-" + key, args, rc, log, xml)
+        raw[family].extend(pair)
+        if family == "vf001":
+            fields.update(head_recorded_in_log=logged)
+        else:
+            fields.update(
+                head_sha=head, duration_seconds=round(meta["duration_seconds"], 1)
+            )
+        records[family][phase] = dict(label=label, result=result, node=node, **fields)
+    return (
+        records["vf001"],
+        records["marker"],
+        _jsonl(raw["vf001"]),
+        _jsonl(raw["marker"]),
+    )
