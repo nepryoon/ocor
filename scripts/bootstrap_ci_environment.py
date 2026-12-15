@@ -16,7 +16,7 @@ import sys
 import threading
 import time
 from pathlib import Path
-from typing import Any, TypedDict
+from typing import Any, Callable, TypedDict
 
 from acquire_fuseki_archive import acquire, build_context
 from bootstrap_development_environment import replace_env, write_secret_file
@@ -156,71 +156,196 @@ def session_resources(events: list[dict[str, Any]]) -> ResourceInventory:
     return {"containers": containers, "volumes": sorted(set(volumes)), "networks": networks}
 
 
+def _ownership_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("ambiguous ownership event")
+    return result
+
+
 class SessionRecorder:
-    """Observe resource ownership; never infer ownership from a global volume delta."""
+    """Bind disposal to this session, including failures during startup."""
 
     def __init__(self, repository: Path):
         self.repository = repository
         self.path = repository / ".ocor/campaign-resources.json"
-        self.since = str(int(time.time()))
-        self.before = session_inventory(repository)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.marker = self.path.with_suffix(".incomplete")
+        try:
+            self.marker.touch(exist_ok=False)
+        except FileExistsError as exc:
+            raise BootstrapError("incomplete ownership capture already exists") from exc
         self.events: list[dict[str, Any]] = []
         self.errors: list[str] = []
-        # Since covers events between the inventory and the listener becoming ready.
-        self.process = subprocess.Popen(["docker", "events", "--since", self.since, "--format", "{{json .}}"],
-                                        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-        self.thread = threading.Thread(target=self.observe, daemon=True)
-        self.thread.start()
+        self._finish_once = threading.Lock()
+        self.stopping = threading.Event()
+        self.cancel_read = threading.Event()
+        self.before: ResourceInventory = {"containers": {}, "networks": {}, "volumes": []}
+        self.thread: threading.Thread | None = None
+        started = False
+        try:
+            self.since = str(int(time.time()))
+            self.before = session_inventory(repository)
+            self.process = subprocess.Popen(
+                ["docker", "events", "--since", self.since, "--format", "{{json .}}"],
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            )
+            started = True
+            self.thread = threading.Thread(target=self._read_stream, daemon=True)
+            self.thread.start()
+        except Exception as exc:
+            self.errors.append(f"startup: {type(exc).__name__}")
+            if started:
+                self._release()
+            self._deposit("INTERRUPTED" if started else "NOT_STARTED")
+            raise BootstrapError("ownership capture failed during startup") from None
 
-    def observe(self) -> None:
+    def _read_stream(self) -> None:
+        # Never block close() behind a buffered readline if the child survives
+        # a failed signal or another process still holds a pipe open.
+        import os
+        import selectors
+
+        stdout, stderr = self.process.stdout, self.process.stderr
+        try:
+            assert stdout is not None and stderr is not None
+            pending = bytearray()
+            with selectors.DefaultSelector() as streams:
+                streams.register(stdout, selectors.EVENT_READ)
+                streams.register(stderr, selectors.EVENT_READ)
+                while not self.cancel_read.is_set():
+                    for key, _ in streams.select(timeout=0.1):
+                        data = os.read(key.fd, 65536)
+                        if not data:
+                            streams.unregister(key.fd)
+                            if key.fileobj is stdout:
+                                if pending or not self.stopping.is_set():
+                                    self.errors.append("ownership stream incomplete")
+                                return
+                        elif key.fileobj is stdout:
+                            pending.extend(data)
+                            *lines, tail = pending.split(b"\n")
+                            pending = tail
+                            self.observe(lines)
+                            if self.errors:
+                                return
+        except Exception as exc:
+            self.errors.append(f"stream: {type(exc).__name__}")
+
+    def observe(self, lines: list[bytearray] | None = None) -> None:
         try:
             assert self.process.stdout is not None
-            for line in self.process.stdout:
-                event = json.loads(line)
-                actor = event.get("Actor", {})
+            for line in self.process.stdout if lines is None else lines:
+                event = json.loads(line.decode("utf-8") if isinstance(line, (bytes, bytearray)) else line,
+                                   object_pairs_hook=_ownership_object)
+                if not isinstance(event, dict) or not isinstance(event.get("Type"), str) or not event["Type"]:
+                    raise ValueError("invalid event type")
+                if event["Type"] not in ("container", "volume", "network"):
+                    continue
+                actor = event["Actor"]
                 attributes = actor.get("Attributes", {})
-                if event.get("Type") in ("container", "volume", "network"):
-                    if not isinstance(actor.get("ID"), str) or not actor["ID"]:
-                        raise ValueError("ownership event has no resource identity")
-                    if event.get("Type") == "container" and event.get("Action") in ("create", "start"):
-                        if not isinstance(attributes.get("name"), str) or not attributes["name"]:
-                            raise ValueError("container ownership event has no name")
-                    if event.get("Type") == "volume" and event.get("Action") == "mount":
-                        if not isinstance(attributes.get("container"), str) or not attributes["container"]:
-                            raise ValueError("volume mount has no container binding")
-                # Persist only ownership identifiers; no arbitrary labels or env values.
-                if event.get("Type") in ("container", "volume", "network"):
-                    self.events.append({"Type": event["Type"], "Action": event.get("Action"),
-                                        "Actor": {"ID": actor.get("ID"), "Attributes": {
-                                            key: attributes[key] for key in ("name", "container") if key in attributes}}})
-        except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
-            self.errors.append(str(exc))
+                action = event["Action"]
+                if not isinstance(action, str) or not action or not isinstance(attributes, dict):
+                    raise ValueError("invalid ownership event")
+                if not isinstance(actor.get("ID"), str) or not actor["ID"]:
+                    raise ValueError("ownership event has no resource identity")
+                fields = {}
+                if ((event["Type"] == "container" and action in ("create", "start"))
+                        or (event["Type"] == "network" and action == "create")):
+                    fields["name"] = attributes["name"]
+                if event["Type"] == "volume" and action == "mount":
+                    fields["container"] = attributes["container"]
+                if any(not isinstance(value, str) or not value for value in fields.values()):
+                    raise ValueError("invalid ownership binding")
+                # Persist only ownership identifiers, never arbitrary labels or env values.
+                self.events.append({"Type": event["Type"], "Action": action,
+                                    "Actor": {"ID": actor["ID"], "Attributes": fields}})
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError) as exc:
+            self.errors.append(f"event: {type(exc).__name__}")
 
-    def finish(self) -> None:
-        if not self.thread.is_alive():
+    def _attempt(self, operation: str, call: Callable[[], object]) -> object:
+        try:
+            return call()
+        except Exception as exc:
+            # Release actions are independent. Never expose exception payloads.
+            self.errors.append(f"{operation}: {type(exc).__name__}")
+            return None
+
+    def _release(self) -> None:
+        child = self.process
+        thread = self.thread
+        if thread is not None and not self._attempt("thread state", thread.is_alive):
             self.errors.append("Docker ownership observer ended unexpectedly")
-        if self.process.poll() is not None:
+        self.stopping.set()
+        if self._attempt("poll", child.poll) is not None:
             self.errors.append("Docker ownership event stream ended unexpectedly")
         else:
-            self.process.terminate()
-        self.process.wait(timeout=10)
-        self.thread.join(timeout=10)
-        if self.thread.is_alive():
-            self.errors.append("Docker ownership recorder did not stop")
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        record = {"repository": str(self.repository.resolve()), "before_volumes": self.before["volumes"],
-                  "before_containers": list(self.before["containers"]), "before_networks": list(self.before["networks"]),
-                  "resources": session_resources(self.events), "errors": self.errors}
-        self.path.write_text(json.dumps(record, indent=2, sort_keys=True) + "\n")
+            self._attempt("terminate", child.terminate)
+        status = self._attempt("wait", lambda: child.wait(timeout=10))
+        if status is None:
+            self._attempt("kill", child.kill)
+            self._attempt("reap", lambda: child.wait(timeout=10))
+            self.cancel_read.set()
+        elif status not in (0, -15, 143):  # Docker CLI can map SIGTERM to 128 + 15.
+            self.errors.append("Docker ownership process failed")
+        if thread is not None:
+            self._attempt("join", lambda: thread.join(timeout=10))
+            if self._attempt("thread state", thread.is_alive) is not False:
+                self.errors.append("Docker ownership recorder did not stop")
+                self.cancel_read.set()
+                self._attempt("final join", lambda: thread.join(timeout=10))
+        for name, stream in (("stdout", child.stdout), ("stderr", child.stderr)):
+            if stream is not None:
+                self._attempt(name, stream.close)
+
+    def _deposit(self, capture: str) -> None:
+        import tempfile
+
+        try:
+            record = {"repository": str(self.repository.resolve()), "before_volumes": self.before["volumes"],
+                      "before_containers": list(self.before["containers"]), "before_networks": list(self.before["networks"]),
+                      "resources": session_resources(self.events.copy()), "errors": self.errors, "capture": capture}
+            out = tempfile.NamedTemporaryFile(dir=self.path.parent, mode="w", encoding="utf-8", delete=False)
+            temporary = Path(out.name)
+            try:
+                with out:
+                    out.write(json.dumps(record, indent=2, sort_keys=True) + "\n")
+                temporary.replace(self.path)
+            finally:
+                temporary.unlink(missing_ok=True)
+            self.marker.unlink()
+        except Exception:
+            raise BootstrapError("ownership capture could not be deposited") from None
+
+    def finish(self) -> None:
+        # A late caller must not replace another session's ledger or marker.
+        if not self._finish_once.acquire(blocking=False):
+            raise BootstrapError("ownership recorder already finished")
+        self._release()
+        self._deposit("INTERRUPTED" if self.errors else "COMPLETE")
         if self.errors:
             raise BootstrapError("ownership capture failed; session resources require diagnosis")
 
 
 def cleanup_session_resources(repository: Path) -> dict[str, list[str]]:
     path = repository / ".ocor/campaign-resources.json"
-    if not path.is_file():
+    try:
+        path.with_suffix(".incomplete").lstat()
+    except FileNotFoundError:
+        pass
+    else:
+        raise BootstrapError("incomplete ownership capture requires diagnosis")
+    try:
+        path.lstat()
+    except FileNotFoundError:
         return {"containers": [], "volumes": []}
+    if path.is_symlink() or not path.is_file():
+        raise BootstrapError("invalid ownership ledger")
     record = json.loads(path.read_text())
+    if not isinstance(record, dict) or (
+        "capture" in record and record["capture"] != "COMPLETE" and not record.get("errors")
+    ):
+        raise BootstrapError("incomplete ownership ledger")
     if record["repository"] != str(repository.resolve()):
         raise BootstrapError("resource ledger belongs to another worktree")
     resources = record["resources"]
