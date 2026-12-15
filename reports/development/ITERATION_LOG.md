@@ -21393,3 +21393,48 @@ E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
   dalla prima run con polling ogni 60 s.
 
 Riprendere OCOR-DEV-REM-0073 al passo 20 di stima 4, senza limite di iterazioni per decisione del PO, ciclo 0. Da 2c26cdc8c284d672fbde2dec725d38b5cdf71011 su governed/ocor-dev-rem-0073-measured-weights in .ocor/worktrees/rem-0073-measured-weights, riallineare con origin/main e ricontrollare entrambi gli inventari e le sei triple. Completare la tabella di autocontrollo per supervisore e consumatori residui prima della coppia finale di regressioni integrali misurate 0075 e REM-0038. Sostituire solo le due triple candidate G2, con B2 e manifest reversibile, poi ripetere i gate prima della revisione preventiva.
+
+## 2026-12-15T12:59:15Z — OCOR-DEV-REM-0073, passo 20 di stima 4, senza limite di iterazioni per decisione del PO, ciclo 0
+
+- OCOR-DEV-REM-0073-ITERATION-LIMIT, opzione 1.
+  Codex (OpenAI, designazione PO gpt-6.3-astra, CLI 0.177.3).
+  Base 28b68c643ae0cb6268337c00ef1687c7500ec6f8 dopo PR #1023, 13 check verdi.
+  WIP 0dd582199c086a9570cf27ce36cab121ee752b54 su governed/ocor-dev-rem-0073-measured-weights, .ocor/worktrees/rem-0073-measured-weights.
+  Merge di allineamento 3b8b09647edef672e767c6a777dfc6ee2c83e16a limitato ai tre file di stato.
+  Checksum 8/8, harness 14/14, preflight PASS. Nessuna deriva su main.
+- Contratto 23ba47200bccf65f93445a2250da5fbe86e907c8. RED a cf53a0ab7da50b46b1397bbc51635b959d414128
+  con 16 fallimenti, SHA-256 7152af97a6813ecfc6cba3167b710852b94663ee6c7a89793dfe72f78e82539d.
+  GREEN a f9061f5d7cf62ed2c03827469bbfe2d477fd781c. Il supervisore tenta separatamente i rilasci
+  e pubblica un solo risultato dopo i tentativi. I due moduli di guardia
+  superano 717 test e 802 sottocasi senza skip. Il primo avvio staccato
+  ignorava SIGINT e dimostra soltanto lo stato finale del processo.
+  Gate ripetuto con segnali predefiniti. Prova diagnostica con bootstrap CI
+  in shell pulita, 11 servizi READY, 15 container stabili, osservatore
+  terminato con codice 0, nessun errore del registro e teardown senza residui.
+- Inventari ripetuti sul WIP. 75 teste accettate, 87 estese, 29 intersezioni,
+  1537 ingressi in otto triple. Sei triple con 943 ingressi ricontrollate.
+  Tabella provvisoria di 99 righe e 64 selettori. Scansione finale delle celle,
+  riqualifiche G2, revisione preventiva, campagna, verifica e CI del candidato
+  NOT_EXECUTED. PRE-CAMPAIGN-GATE dopo assestamento con 68 PASS, 4 FAIL,
+  7 NOT_EXECUTED. I due controlli di deriva e i due confronti degli ingressi
+  richiedono le regressioni definitive 0075 e REM-0038. Guard con 1304 test
+  e 802 sottocasi superati, zero skip.
+  ~/.ocor-codex/rem-0073/step20-28b68c64/gate-final/gates.json, SHA-256 5b46e16cad25287b9cb45b6033295d56560315c3894741191e72168715953b17.
+- OCOR-DEV-REM-0073-FINALIZATION-BOUNDARIES, OPEN_PO_NORMATIVE_DECISION_REQUIRED.
+  governed/decision-request-rem0073-finalization-boundaries, commit 95a9cd01c9607dae9fa1ddecad063de152952885.
+  reports/development/decision_requests/OCOR-DEV-REM-0073-FINALIZATION-BOUNDARIES.md, SHA-256 b6f02643c2878b07d855055764402fb712b87816805b8b999c3fb2b9b300032b.
+  La controprova sintetica mostra che il registratore può omettere il registro
+  e che file grezzi possono restare pubblicabili se la redazione fallisce.
+  SHA-256 dell'uscita c574adb76b2b6452689e8480f3deac8abb041c164d69b8486280d9ed342b3a45.
+  Raccomandata l'opzione 1. Nessuna opzione applicata. Alle 2026-12-15T12:59:14Z
+  nessuna disposition nel preambolo. Si ferma soltanto REM-0073.
+- DR-STATUS-CLOSURE-SYNC con python ~/.ocor-codex/rem-0073/resume-440e9e5b/dr.py,
+  227 voci, 150 intestazioni, 29 storiche. Restano 53 differenze pregresse
+  fuori perimetro, nessuna nuova o assente. REM-0074 sospesa per indipendenza.
+  Task 0060, 0062, 0063 e 0064 subordinati ai prerequisiti G6.
+  E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+- Stato su governed/state-sync-rem0073-finalization-20261215 in .ocor/worktrees/state-sync-rem0073-finalization-20261215.
+  Percorso rapido entro 2700 s con polling ogni 30 s. CI entro 5400 s
+  dalla prima run con polling ogni 60 s.
+
+Controllare la disposition di OCOR-DEV-REM-0073-FINALIZATION-BOUNDARIES. Se presente, riprendere OCOR-DEV-REM-0073 da 0dd582199c086a9570cf27ce36cab121ee752b54 secondo la decisione. Se resta aperta, REM-0074 può ripartire solo con esclusioni OpenAI, Anthropic e Google garantite anche al subentro. Altrimenti procedere con REM-0075. Riprendere OCOR-DEV-REM-0075 da 4133ee2f53848e892a52959eb7f57c18754c3529 in .ocor/worktrees/rem-0075-evidence-tools, iterazione 10 di stima 3, senza limite di iterazioni per decisione del PO, ciclo 0. Prima di altri port classificare per risultato e provenienza i 156 percorsi residui, motivare ogni esclusione e confrontare i 14 produttori e i 4 confronti AST con i consumatori. Aggiornare la stima.
