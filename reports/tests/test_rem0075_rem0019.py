@@ -615,3 +615,27 @@ def test_swapped_green_runs(tool: Any, probes: dict[str, bytes]) -> None:
         probes[a], probes[b] = probes[b], probes[a]
     with pytest.raises(ValueError):
         tool.marker_probes(probes)
+
+
+def test_same_case_different_run(tool: Any, probes: dict[str, bytes]) -> None:
+    probes["marker-targeted-green.xml"] = probes["marker-targeted-final.xml"]
+    with pytest.raises(ValueError):
+        tool.marker_probes(probes)
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("started_at", "2026-10-11T07:02:49"),
+        ("finished_at", None),
+        ("duration_seconds", 1.0),
+        ("duration_seconds", 10**400),
+    ],
+)
+def test_probe_window(
+    tool: Any, probes: dict[str, bytes], field: str, value: Any
+) -> None:
+    name = "marker-targeted-green.json"
+    probes[name] = encode(json.loads(probes[name]) | {field: value})
+    with pytest.raises(ValueError):
+        tool.marker_probes(probes)
