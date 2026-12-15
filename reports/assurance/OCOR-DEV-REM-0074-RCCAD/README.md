@@ -799,3 +799,27 @@ identica, aggiorna solo la coppia candidata e le rispettive impronte.
 Nessun residuo. Campagna completa e verifica del ciclo 3 NOT_EXECUTED.
 Gli artefatti della campagna precedente restano storici al candidato
 `99eb7e54a0fbee49435ce1e31ecda26ecb0ccfe1`.
+
+## Iterazione 16, ciclo 3 — revisione preventiva del 15 dicembre 2026
+
+Il pacchetto della PR #599 è di Claude Fable 5.2 (Anthropic).
+Codex (OpenAI, designazione gpt-6.3-astra del PO) cura adozione,
+riparazioni e qualifica. Antigravity CLI, gemini-4-carbon-high
+(Google), ha esaminato `4e19a30b3766` senza rilievi bloccanti.
+Il verifier deve appartenere a un fornitore diverso da tutti e tre.
+
+- P1. Il solo delta sul test del ciclo 3 dopo la revisione è
+  l'annotazione locale di `changes`. Il confronto per cancellazione
+  della riga ripristina i byte esaminati. Il controllo strict sui due
+  moduli passa. Le dieci mutazioni e il positivo sono stati rieseguiti.
+- P2. Il campo `results` di `artefacts/scan.json` conserva le tre
+  uscite dei controlli, in ordine.
+- P3. Entrambi i record e la scansione includono Google fra i
+  fornitori esclusi dalla verifica. La revisione è consultiva.
+
+Il merge `af2cf35c9b43` importa dalla PR #1019 i soli tre file di stato.
+Il nuovo inventario sulla base `47b222ecb988` individua il solo
+OCOR-DEV-0075. La sua regressione a `2688f0320a08` misura 314 ingressi.
+La traccia ha la stessa impronta della precedente perché registra le
+operazioni e i percorsi. Il record candidato fissa i nuovi byte.
+Nessun risultato dei cicli precedenti entra nei conteggi del ciclo 3.
