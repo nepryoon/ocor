@@ -3204,3 +3204,53 @@ def test_recorder_real_local_child(tmp_path, monkeypatch, fault):
             if child.poll() is None:
                 child.kill()
                 child.wait(timeout=5)
+
+
+def test_recorder_old_handle_cannot_finish_a_new_capture(tmp_path, monkeypatch):
+    import bootstrap_ci_environment as ci
+    ledger, attempts, _, _ = _recorder_fixture(tmp_path, monkeypatch, ())
+    previous = ci.SessionRecorder(tmp_path)
+    previous.finish()
+    original = ledger.read_bytes()
+    _recorder_fixture(tmp_path, monkeypatch, ())
+    current = ci.SessionRecorder(tmp_path)
+    with pytest.raises(ci.BootstrapError):
+        previous.finish()
+    assert attempts.count("wait") == 1
+    assert ledger.read_bytes() == original and ledger.with_suffix(".incomplete").exists()
+    current.finish()
+
+
+@pytest.mark.parametrize("line", [
+    b"\xff", b"[]", b"{}", b'{"Type":"network","Actor":{"ID":"n"},"Action":"create"}',
+    b'{"Type":"volume","Action":"mount","Actor":{"ID":"v","Attributes":{"container":true}}}',
+    b'{"Type":"container","Action":"create","Actor":{"ID":"c","Attributes":{"name":1}}}',
+    b'{"Type":"volume","Action":"mount","Actor":{"ID":"a","ID":"b","Attributes":{"container":"c"}}}',
+    b'{"Type":"container","Action":"create","Actor":{"ID":"c","Attributes":{"name":"ocor-poc-a","name":"ocor-poc-b"}}}',
+])
+def test_recorder_rejects_unusable_ownership_bytes(tmp_path, monkeypatch, line):
+    import bootstrap_ci_environment as ci
+    _, _, _, read = _recorder_fixture(tmp_path, monkeypatch, ())
+    recorder = ci.SessionRecorder(tmp_path)
+    recorder.observe([bytearray(line)])
+    with pytest.raises(ci.BootstrapError, match="ownership"):
+        recorder.finish()
+    assert read()["capture"] == "INTERRUPTED"
+    assert read()["resources"] == {"containers": {}, "networks": {}, "volumes": []}
+
+
+def test_recorder_write_error_keeps_marker_and_blocks_teardown(tmp_path, monkeypatch):
+    import bootstrap_ci_environment as ci
+    ledger, attempts, _, _ = _recorder_fixture(tmp_path, monkeypatch, ())
+    recorder = ci.SessionRecorder(tmp_path)
+
+    def fail(*args, **kwargs):
+        raise OSError("private-marker")
+
+    monkeypatch.setattr(ci.json, "dumps", fail)
+    with pytest.raises(ci.BootstrapError, match="ownership"):
+        recorder.finish()
+    assert set(ledger.parent.iterdir()) == {ledger.with_suffix(".incomplete")}
+    with pytest.raises(ci.BootstrapError, match="incomplete"):
+        ci.cleanup_session_resources(tmp_path)
+    assert attempts.count("inventory") == 1
