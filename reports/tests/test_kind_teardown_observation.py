@@ -1434,7 +1434,32 @@ BOUNDARY_SPANS = (
 BOUNDARY_PREIMAGE = 'dc35b05f17fbb2bb4bf83dcfc33cb3303d5d9beccbed2b6ecb7505ba069c31ad'
 
 
+# INPUT-PARITY. Reverse only the finalisation changes before all previous proofs.
+FINALIZATION_SPANS = (
+    (67048, 67283, 'cee1d3e2031d0e2cb5a2f083d33aa049537e5b19c75ebc044f5b4eb376808c3b',
+     '    shutdown_attempted = False\n    try:\n'),
+    (71301, 71836, '541bf97eb6f815f70cfc053afb37c9823cb4135509a212b197d94ac3bf28d1e4',
+     '            result.update({"shard_index": args.shard_index, "shard_count": args.shard_count, "limit_seconds": limit,\n                           "rebalance_required": decision_required, "po_decision_required": False})\n        (output / "campaign_result.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\\n")\n        print(json.dumps(result))\n        return 0\n    except (CampaignError, kind_observer.TeardownObservationError, OSError, subprocess.SubprocessError, KeyError, ValueError) as exc:\n        # Suspend the owned pytest process group immediately. Preserve the node\n        # for diagnostics, then deliver SIGINT before resuming fixture teardown.\n        frozen = False\n        cleanup_errors = []\n'),
+    (73127, 75786, '32e49ad89bec3ff0648cdea36f09e804251f2f3fa705aa9e453c8f1f93849bd2',
+     '        result = {"status": "FAIL", "error": str(exc), "po_decision_required": decision_required}\n        if cleanup_errors:\n            result["cleanup_errors"] = cleanup_errors\n        (output / "campaign_result.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\\n")\n        print(json.dumps(result))\n        return 1\n    finally:\n        try:\n            if process is not None and not shutdown_attempted:\n                stop(process)\n        finally:\n            finish_health_observer(health_observer, output)\n        if observer_thread is not None:\n            kind_observer.stop_sampler(observer_thread)\n            (output / "kind-teardown-observations.json").write_text(json.dumps({\n                "removals": kind_observer.REMOVALS, "rejections": kind_observer.REJECTIONS,\n                "window_seconds": kind_observer.WINDOW_SECONDS,\n                "remover_observations": kind_observer.REMOVER_OBSERVATIONS,\n                "probe_observations": kind_observer.PROBE_OBSERVATIONS,\n                "bootstrap_recoveries": kind_observer.BOOTSTRAP_RECOVERIES,\n            }, indent=2, sort_keys=True) + "\\n")\n        recorder_error = None\n        if recorder is not None:\n            try:\n                recorder.finish()\n            except (OSError, ValueError, subprocess.SubprocessError, RuntimeError, KeyError, TypeError, AttributeError) as exc:\n                recorder_error = str(exc)\n                (output / "campaign_result.json").write_text(json.dumps({"status": "FAIL", "error": recorder_error}, indent=2, sort_keys=True) + "\\n")\n        if process is not None:\n            redact_campaign_log(repository, output / "post_remediation_runtime.log")\n            if junit.exists():\n                redact_campaign_log(repository, junit)\n        if recorder_error is not None:\n            print(json.dumps({"status": "FAIL", "error": recorder_error}))\n            return 1\n'),
+)
+FINALIZATION_PREIMAGE = '2e48e2fdf6eb61895a05dbe37126d30397ba2f2143b0e0afce40db726f482fdd'
+
+
+def normalize_finalization(text):
+    restored = text
+    for start, stop, digest, previous in reversed(FINALIZATION_SPANS):
+        fragment = text[start:stop]
+        if text.count(fragment) != 1 or hashlib.sha256(fragment.encode()).hexdigest() != digest:
+            raise AssertionError(f'Unexpected finalization span at {start}')
+        restored = restored[:start] + previous + restored[stop:]
+    if hashlib.sha256(restored.encode()).hexdigest() != FINALIZATION_PREIMAGE:
+        raise AssertionError('Supervisor drift outside finalization spans')
+    return restored
+
+
 def normalize_boundaries(text):
+    text = normalize_finalization(text)
     restored = text
     for start, stop, digest, previous in reversed(BOUNDARY_SPANS):
         fragment = text[start:stop]
@@ -2462,6 +2487,21 @@ class StackObservationAdmission(unittest.TestCase):
         self.assertEqual(hashlib.sha256(restored.encode()).hexdigest(), STACK_PREIMAGE)
         self.assertEqual(current_guard_failures({}), set())
         for start, stop, *_ in STACK_SPANS:
+            block = text[start:stop]
+            missing = text[:start] + text[stop:]
+            for changed in (missing, missing + block, text + block, text[:start] + '!' + text[start + 1:]):
+                with self.subTest(offset=start, size=len(changed)):
+                    self.assertEqual(current_guard_failures({CAMPAIGN_PATH: changed}), {CURRENT_PROOF})
+        self.assertEqual(current_guard_failures({CAMPAIGN_PATH: '!' + text[1:]}), {CURRENT_PROOF})
+
+
+class FinalizationAdmission(unittest.TestCase):
+    def test_exact_finalization_delta(self):
+        text = (Path(__file__).resolve().parents[2] / CAMPAIGN_PATH).read_bytes().decode()
+        restored = normalize_finalization(text)
+        self.assertEqual(hashlib.sha256(restored.encode()).hexdigest(), FINALIZATION_PREIMAGE)
+        self.assertEqual(current_guard_failures({}), set())
+        for start, stop, *_ in FINALIZATION_SPANS:
             block = text[start:stop]
             missing = text[:start] + text[stop:]
             for changed in (missing, missing + block, text + block, text[:start] + '!' + text[start + 1:]):

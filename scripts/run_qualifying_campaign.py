@@ -1284,7 +1284,11 @@ def _campaign(args: argparse.Namespace, output: Path) -> int:
     health_observer = None
     decision_required = False
     shutdown_attempted = False
+    cleanup_errors: list[str] = []
+    target = output / "campaign_result.json"
     try:
+        # A previous invocation must not appear successful during this run.
+        target.unlink(missing_ok=True)
         if args.expected_head:
             verify_revision(suite_repository, args.expected_head)
         if sharded:
@@ -1342,14 +1346,10 @@ def _campaign(args: argparse.Namespace, output: Path) -> int:
             shutil.copyfile(suite_repository / "ocor-runtime/.coverage", output / "runtime_coverage.data")
             result.update({"shard_index": args.shard_index, "shard_count": args.shard_count, "limit_seconds": limit,
                            "rebalance_required": decision_required, "po_decision_required": False})
-        (output / "campaign_result.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
-        print(json.dumps(result))
-        return 0
     except (CampaignError, kind_observer.TeardownObservationError, OSError, subprocess.SubprocessError, KeyError, ValueError) as exc:
         # Suspend the owned pytest process group immediately. Preserve the node
         # for diagnostics, then deliver SIGINT before resuming fixture teardown.
         frozen = False
-        cleanup_errors = []
         try:
             if process is not None and process.poll() is None:
                 os.killpg(process.pid, signal.SIGSTOP)
@@ -1376,40 +1376,51 @@ def _campaign(args: argparse.Namespace, output: Path) -> int:
         except (OSError, ValueError, subprocess.SubprocessError, RuntimeError) as stack_error:
             cleanup_errors.append(type(stack_error).__name__)
         result = {"status": "FAIL", "error": str(exc), "po_decision_required": decision_required}
-        if cleanup_errors:
-            result["cleanup_errors"] = cleanup_errors
-        (output / "campaign_result.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
-        print(json.dumps(result))
-        return 1
     finally:
-        try:
-            if process is not None and not shutdown_attempted:
+        # Each mandatory release is independent. Keep trying even when an
+        # earlier wait failed, without publishing an optimistic verdict.
+        if process is not None and not shutdown_attempted:
+            try:
                 stop(process)
-        finally:
-            finish_health_observer(health_observer, output)
+            except (CampaignError, OSError, subprocess.SubprocessError) as stop_error:
+                cleanup_errors.append(str(stop_error))
+        finish_health_observer(health_observer, output)
         if observer_thread is not None:
-            kind_observer.stop_sampler(observer_thread)
-            (output / "kind-teardown-observations.json").write_text(json.dumps({
-                "removals": kind_observer.REMOVALS, "rejections": kind_observer.REJECTIONS,
-                "window_seconds": kind_observer.WINDOW_SECONDS,
-                "remover_observations": kind_observer.REMOVER_OBSERVATIONS,
-                "probe_observations": kind_observer.PROBE_OBSERVATIONS,
-                "bootstrap_recoveries": kind_observer.BOOTSTRAP_RECOVERIES,
-            }, indent=2, sort_keys=True) + "\n")
-        recorder_error = None
+            try:
+                kind_observer.stop_sampler(observer_thread)
+            except (OSError, RuntimeError) as exc:
+                cleanup_errors.append(f"sampler: {type(exc).__name__}")
+            try:
+                (output / "kind-teardown-observations.json").write_text(json.dumps({
+                    "removals": kind_observer.REMOVALS, "rejections": kind_observer.REJECTIONS,
+                    "window_seconds": kind_observer.WINDOW_SECONDS,
+                    "remover_observations": kind_observer.REMOVER_OBSERVATIONS,
+                    "probe_observations": kind_observer.PROBE_OBSERVATIONS,
+                    "bootstrap_recoveries": kind_observer.BOOTSTRAP_RECOVERIES,
+                }, indent=2, sort_keys=True, allow_nan=False) + "\n")
+            except (OSError, TypeError, ValueError, RecursionError) as exc:
+                cleanup_errors.append(f"sampler export: {type(exc).__name__}")
         if recorder is not None:
             try:
                 recorder.finish()
             except (OSError, ValueError, subprocess.SubprocessError, RuntimeError, KeyError, TypeError, AttributeError) as exc:
-                recorder_error = str(exc)
-                (output / "campaign_result.json").write_text(json.dumps({"status": "FAIL", "error": recorder_error}, indent=2, sort_keys=True) + "\n")
+                cleanup_errors.append(f"recorder: {type(exc).__name__}")
         if process is not None:
-            redact_campaign_log(repository, output / "post_remediation_runtime.log")
-            if junit.exists():
-                redact_campaign_log(repository, junit)
-        if recorder_error is not None:
-            print(json.dumps({"status": "FAIL", "error": recorder_error}))
-            return 1
+            for path in (output / "post_remediation_runtime.log", junit):
+                try:
+                    if path != junit or junit.exists():
+                        redact_campaign_log(repository, path)
+                except (OSError, ValueError, RuntimeError) as exc:
+                    cleanup_errors.append(f"redaction {path.name}: {type(exc).__name__}")
+
+    if cleanup_errors:
+        if result["status"] == "PASS":
+            result = {"status": "FAIL", "error": "campaign cleanup failed",
+                      "po_decision_required": decision_required}
+        result["cleanup_errors"] = cleanup_errors
+    target.write_text(json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + "\n")
+    print(json.dumps(result, allow_nan=False))
+    return 0 if result["status"] == "PASS" else 1
 
 
 if __name__ == "__main__":
