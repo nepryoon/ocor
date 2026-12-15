@@ -1180,3 +1180,53 @@ that a failing recorder released its internal subprocess. Those
 boundaries require separate disposition before qualification. No
 change to resource ownership, pytest arguments, stack implementation,
 workflow, signals, timeouts, admission or sealed evidence.
+
+### Supervisor finalisation results
+
+Contract 23ba4720, tests cf53a0ab, implementation f9061f5d. Codex
+(OpenAI, PO designation gpt-6.3-astra), repair cycle 0. With Python
+3.12.11 run `python -m pytest -q --tb=short` with
+`reports/tests/test_qualifying_campaign_guard.py::test_finalization_attempts_every_release_before_publication`.
+All 16 failed before the change (exit 1, raw SHA-256
+`7152af97a6813ecfc6cba3167b710852b94663ee6c7a89793dfe72f78e82539d`).
+All 16 passed afterwards. The two complete guard modules Q and K ran
+717 tests and 802 subtests with zero skips. The first detached test
+run inherited ignored SIGINT. The suspended-child test checked the
+final process state only. It does not prove prompt signal delivery.
+The new guard reverses three finalisation spans to SHA-256
+`2e48e2fdf6eb61895a05dbe37126d30397ba2f2143b0e0afce40db726f482fdd`
+before the 13 boundary spans. Each new span has four negative mutations
+plus a shared external byte change.
+
+Diagnostic control at f9061f5d, clean shell, frozen test and lint extras,
+`python scripts/bootstrap_ci_environment.py --execute --timeout 600`.
+All 11 services READY. Use inspect_stack and check_stack before and
+after five seconds of SessionRecorder and start_health_observer, then
+finish_health_observer and recorder.finish. All 15 containers stable,
+observer exited zero, no recorder thread left alive and no ledger
+errors. Teardown with the same command plus --teardown left no owned
+resources. This is separate from the local failure fixtures.
+
+SELF-CHECK-PATH-INVENTORY (2026-11-09). The updated AST search at
+f9061f5d covers 473 definitions and 583 candidate calls across seven
+files. The supervisor table under
+`artefacts/d6d0931ecf6e5ee536068a2c22e8e157242be25beddb3a07833f9f0e512c745a.json`
+maps 66 definitions, 91 call sites, two embedded selection readers and
+six explicit finalisation calls. Its 64 distinct test selectors were
+checked against collection. OBSERVED describes the cited cases only.
+OPEN and REVIEW require follow-up, including direct coverage and
+diagnostic failures. A failed recorder termination can prevent its
+internal wait. A failed redaction can leave raw output under a directory
+uploaded even after failure. The supervisor returns FAIL in those
+cases. No claim that these residual risks are closed. No G2 refresh,
+final cell scan, review or campaign credit at this checkpoint.
+
+Text deposits under `artefacts/<sha256>.log` use the same home and
+trailing whitespace redactions as above.
+
+| Step | SHA-256 |
+| --- | --- |
+| red | f2f85feeb7d39e5827a3f6e6064dd1242831519fa79f6fd71ca2db15039f6aba |
+| green | 21326f9afa0de598f626c77f483f8c4cc4132aaf3a74ec11b1d929e98e85bbc3 |
+| qk | d1e426dfcbed359ee33f3bbf2a7ac165e22600d36d70631dbf2c249c88a6767b |
+| live/events | addbf48e3d6247f0a000a6d8fa554ae348fc5b9fad20062e68aa4bd4f4f8bda2 |
