@@ -21805,3 +21805,56 @@ Controllare la disposition di OCOR-DEV-REM-0073-BOOTSTRAP-RESPONSES. Se presente
   E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
 
 Riprendere OCOR-DEV-REM-0073 da a73e149abed4383a044f2a8bd927cfbd18d7670e in .ocor/worktrees/rem-0073-measured-weights su governed/ocor-dev-rem-0073-measured-weights, passo 26 di stima 4, senza limite di iterazioni per decisione del PO, ciclo 0. Applicare OCOR-DEV-REM-0073-BOOTSTRAP-RESPONSES (2026-12-15), opzione 1 a 51a4aacb. Riallineare a origin/main senza riscrivere la storia, ripetere i due inventari dei pin e i 943 legami. Stop su altri pin. Contratto, matrice e inventario dei consumatori prima del RED sulle risposte di provisioning in scripts/bootstrap_ci_environment.py, righe 586–672 e confini collegati. Solo aggiunte al guard. Prima chiudere l’autocontrollo, poi una sola coppia finale di regressioni 0075 e REM-0038.
+
+## 2026-12-15T18:58:21Z — OCOR-DEV-REM-0073, iterazione 26 di stima 4, senza limite di iterazioni per decisione del PO, ciclo 0
+
+- Implementatore unico Codex CLI 0.177.3 (OpenAI, designazione gpt-6.3-astra).
+  Base 7c81490f4f6c88801b22d40190d244fdfb7670a3 dalla PR #1032 con i 13 check verdi sull'HEAD esatto.
+  Worktree .ocor/worktrees/rem-0073-measured-weights su governed/ocor-dev-rem-0073-measured-weights, merge dei tre file di stato 8a4fc089f9e4e9cebed457330406f8902e652999.
+  Checkpoint 58c555efbd484bf9c33ff051ac3254ebb9d88a40, senza PR del candidato.
+  Verificati 75 head correnti e 87 estesi alla base prima del RED e
+  sul delta finale. Nessun pin nuovo. Sei triple con 943 legami intatti.
+- OCOR-DEV-REM-0073-BOOTSTRAP-RESPONSES (2026-12-15), opzione 1,
+  decisa per conto del PO, modello claude-fable-5-2, effort max.
+  Confermata la registrazione di #1032. Testo a 51a4aacb826664bd14642bbef02f3440c283f22c,
+  SHA-256 a4c853ce10b49ab11645f5a956aaae131746a38a5dc6567d6951015db8881aaf, disposition a 3809900996a986bc580ce94a316723ff2b3d8684.
+  Preambolo riletto a 2026-12-15T18:58:21Z. Contratto e matrice prima dei due RED
+  in reports/assurance/OCOR-DEV-REM-0073-RCCAD/README.md, commit a11e03dc71848bbe5c96686869166353dbd68291 e ee4513e617d09b20a59bbdc6a672bea01b9884e8.
+  Esito della prima lettura del verificatore in venv radice 8 PASS e
+  4 NOT_EXECUTED con deriva sul rapporto generato nel worktree isolato.
+  Con la venv del runtime e gli strumenti fissati, preflight PASS,
+  14 PASS e otto checksum validi. Zero deriva alla base su 1697 ingressi.
+- Primo RED 5772edc249d497afb6dc3e4da9e7beb46398e49b, 245 FAIL e 23 PASS, SHA-256 20b926527bdf6a0cb4a7390b7c662fb82f9cc2006fb1ef9bcd22854725c00331.
+  Primo GREEN 843fca434145bccad723ae6ddf215c7cebcd6d4f, 268 PASS.
+  Secondo RED b2a33fefef67406515824f8b3702dd046c657f23, 26 FAIL e 269 PASS, SHA-256 44bfc4fc0e8c4bfe4fe70ecab1e05b188e2d8a630364c412b3e14dad656910a3.
+  GREEN 40d9d5d651d2dea26c1086e7490e1d53790832e4, 295 PASS. Guard integrale con quattro moduli collegati
+  1765 PASS, 866 sottocasi PASS, zero skip. Prefisso storico invariato.
+  Dalla shell pulita di tre checkout isolati a merge e GREEN,
+  python scripts/bootstrap_ci_environment.py --execute --timeout 600,
+  poi stesso comando con --teardown. 11 READY, 15 container stabili,
+  heap 1073741824, SVID presente e nessun residuo. Prova entro 120 s,
+  bootstrap e teardown entro 600 s ciascuno, polling 30 s. Le prove
+  sintetiche coprono solo il comportamento locale.
+- SELF-CHECK-PATH-INVENTORY (2026-11-09), ricognizione AST aggiornata in
+  ~/.ocor-codex/rem0073-response26/sites.json, SHA-256 55c2cbea9ad1eddd9eb23be85e25cc2ee52e0412e7d6b4e97c51ed15f6f84879.
+  Otto file Python, 593 funzioni e 922 chiamate candidate al commit
+  40d9d5d651d2dea26c1086e7490e1d53790832e4. Autocontrollo complessivo e scansione delle celle ancora aperti.
+  Piano assestato con 37 PASS e 2 NOT_EXECUTED. PRE-CAMPAIGN-GATE
+  sul checkpoint, massimo 2700 s, polling 30 s. 68 PASS,
+  4 FAIL, 7 NOT_EXECUTED. Dettagli e motivi in
+  ~/.ocor-codex/rem0073-response26/gate/gates.json, SHA-256 d192e10f323475f9475ae4f8382c28d92f6ba6f6db2e87a3f87883c0100dbfc6.
+  Guard aggregato 1789 PASS e 866 sottocasi PASS. Deriva di 0075 rilevata
+  due volte, ingressi misurati di 0075 e REM-0038 da sostituire solo dopo
+  l'autocontrollo. Nessuna revisione, campagna o verifica avviata.
+  REM-0074 resta in attesa di verifier ammesso secondo CURSOR-FUORI-DAL-LOOP.
+- DR-STATUS-CLOSURE-SYNC (2026-11-09), python ~/.ocor-codex/rem-0073/resume-440e9e5b/dr.py.
+  229 voci, 152 intestazioni recenti e 29 storiche,
+  zero assenti e zero task integrati ancora elencati dai blocker non aperti.
+  Nessuna differenza nuova. Le 53 anomalie pregresse
+  restano rinviate al primo perimetro ammesso per i relativi file.
+  Stato su governed/state-sync-rem0073-response26-20261215 in .ocor/worktrees/state-sync-rem0073-response26-20261215.
+  Percorso rapido entro 2700 s, polling 30 s. CI entro 5400 s
+  dalla prima run, polling 60 s. E1=0, E2=0, Verified=0,
+  runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+Riprendere OCOR-DEV-REM-0073 dal WIP 58c555efbd484bf9c33ff051ac3254ebb9d88a40 su governed/ocor-dev-rem-0073-measured-weights in .ocor/worktrees/rem-0073-measured-weights, passo 27 di stima 4, senza limite di iterazioni per decisione del PO, ciclo 0. Unire origin/main senza riscritture, ripetere gli inventari 75 e 87 e verificare i 943 legami delle sei triple. Completare SELF-CHECK-PATH-INVENTORY e la matrice di autocontrollo sul delta complessivo, incluse le risposte di provisioning. Solo dopo, eseguire la coppia finale di regressioni integrali misurate di OCOR-DEV-0075 e OCOR-DEV-REM-0038 con supersession, B2 e manifest reversibile secondo OCOR-DEV-REM-0073-INPUT-DRIFT. Ripetere i gate prima della revisione preventiva.
