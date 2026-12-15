@@ -1574,3 +1574,39 @@ della riga 187 sui file originari rimane NOT_EXECUTED. Per la riga 186
 restano da portare la costruzione dei record e il resto del raw.
 Stima residua 22 iterazioni incluso questo lavoro residuo, da rimisurare
 dopo REM-0074. Nessuna modifica di sigilli, stato probatorio o claim.
+
+## REM-0019, proiezione TDD del marker storico
+
+REM-0075, iterazione 14 di stima 3, senza limite di iterazioni per
+decisione del PO, ciclo 0. Codex (OpenAI, designazione ASTRA-63
+`gpt-6.3-astra`). Contratto prima del RED sulla riga 186 a 4133ee2f.
+La copia di `rem-0019-r1m/build_evidence.py` ricavata dal log indicato
+nell'inventario ha SHA-256
+`f28c0a7f66ce9cccff6eec3af1f711b928c8a929689f4e40e0e60ea5ba2583dd`.
+
+L'unità di questo passo comprende le tre proiezioni di esecuzione TDD
+alle righe 136–180, secondo il formato JSONL di add_raw. Ingressi già
+acquisiti e redatti. Nessuna lettura implicita, esecuzione di comandi,
+riscrittura o pubblicazione di questi dati storici. Restituzione in
+memoria per il confronto, ValueError in caso di incoerenza.
+
+- Ricavare i gruppi RED da ordine, uscita, log e JUnit per ciascuno
+  degli otto gruppi. Oracolo indipendente per dati e 16 righe JSONL
+  nel record e raw del ciclo 0 a 9099f7b6, righe 7–22, disponibili
+  anche nel raw a 90b30fff. Conservare entrambe le occorrenze JUnit
+  di publicdep-alone, failure più errore di teardown sullo stesso caso.
+  Verificare anche la variante con solo errore e gli ordini misti.
+- Dai cinque terzetti JSON, log e JUnit archiviati a 90b30fff,
+  ricostruire RED e GREEN di VF-001, RED, GREEN e GREEN_REPEAT del
+  marker e separatamente le loro 4 e 6 righe JSONL. Confronto con
+  proiezione indipendente delle cinque esecuzioni. Il RED di VF-001
+  riporta 9099f7b6 nel log e 63a0a939 nei metadati. Solo questa coppia
+  è ammessa per quel probe. Per il marker distinguere ac712297,
+  2d6d2370 e 9a385487. Non assegnare i risultati al commit 6e1c4b05.
+- Controprove per assenza, duplicazione, scambio, identità, comando,
+  digest variato nel confronto, esito inatteso, contatori incoerenti,
+  skip, watchdog, durata non valida, firma InvalidURL mancante.
+  La proiezione non certifica la provenienza delle catture.
+  Le righe di script e di oracolo, il resto del raw e la composizione
+  dei due record restano passi separati della riga 186. Nessun credito
+  alla campagna successiva. Rollback per revert del passo.
