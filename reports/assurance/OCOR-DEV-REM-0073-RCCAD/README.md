@@ -1603,3 +1603,18 @@ stabilità dei container, poi --teardown --execute senza residui.
 Rollback con revert dei soli commit di questa correzione prima del
 deposito definitivo. Nessuna variazione di soglie, privilegi, ricette,
 workflow, sigilli o claim. Nessun credito dai test sintetici.
+
+### Rapporti intermedi e diagnostica · precisazione prima delle controprove
+
+Nel ciclo sui due script alla riga 666 della base, gli stdout sono JSON
+secondo initialize_services.py (StepOutcome, run e main) e
+load_fixtures.py (FixtureOutcome, run e main). Anche con exit zero
+l'insieme dei cinque step e dei due target deve corrispondere al produttore,
+senza duplicati e in ogni ordine, con stato PASS ed esiti CREATED oppure
+ALREADY_INITIALIZED. Oracolo indipendente per sostituzioni di una riga,
+forma dei dettagli, conteggio intero non negativo e digest esadecimali.
+Nessun passaggio alla fase successiva in caso di rifiuto.
+La diagnostica di errore verifica esito e identità prima di consumare
+ps, stats e logs, redige entrambi i flussi prima della scrittura e non
+può coprire la causa iniziale. Il log della build rimane una sequenza
+di byte. Controllare il round trip di tutti i valori di un byte.
