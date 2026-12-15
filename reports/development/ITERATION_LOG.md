@@ -22038,3 +22038,44 @@ Riprendere OCOR-DEV-REM-0073 dal WIP f2b0cf225b3db1aef28be74d4f51e917f5bbc83c su
   E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
 
 Controllare la disposition di OCOR-DEV-REM-0073-BOOTSTRAP-LOCK-BOUNDARIES. Se presente, riprendere OCOR-DEV-REM-0073 da 5635833ca313aa70aebe9e6f18a7b7fe4093d810 secondo la scelta, verificando commit e digest. Altrimenti lasciare REM-0074 in attesa secondo CURSOR-FUORI-DAL-LOOP e riprendere OCOR-DEV-REM-0075 da fed7ece6ab47273dc9db92585a25c0fd1953b79a in .ocor/worktrees/rem-0075-evidence-tools, iterazione 14 di stima 3, senza limite di iterazioni per decisione del PO, ciclo 0. Preflight su nuovo worktree con umask 022 per il checkout e credenziali locali fresche. Contratto e RED sulla parte residua della riga 186 a 4133ee2f, build_evidence.py di REM-0019. Separare i record del marker storico e le restanti righe del raw dalla campagna di 90b30fff. Non attribuire al builder storico il deposito della nuova campagna. Rimisurare dopo REM-0074.
+
+## 2026-12-15T22:08:52Z — OCOR-DEV-REM-0075, iterazione 14 di stima 3, senza limite di iterazioni per decisione del PO. Ciclo di riparazione 0.
+
+- Codex (OpenAI, designazione ASTRA-63 `gpt-6.3-astra`). Base di stato
+  6aa6d6d2f5b3a5c0ec3554927349331c7128ddbb, PR #1037 con 13 check verdi sull'HEAD esatto.
+  Base di lavoro 018c04106c8b0094253072518ef7d9ed6a0d1126, governed/ocor-dev-rem-0075-evidence-tools
+  in .ocor/worktrees/rem-0075-evidence-tools, da fed7ece6 a 42b74569296f93189747f822f62db8abde118e3d.
+  Dossier reports/assurance/OCOR-DEV-REM-0075-RCCAD/README.md, SHA-256 3e075de0fe9b3410fa492a3b4b6d992ae93f543582443f497925b5a57592cc40.
+- Contratto d6844e1b. RED 3795d93d, 34 FAIL per le funzioni mancanti.
+  RED 4bb2f468, 5 FAIL su tempi e scambio di JUnit. RED f681495e,
+  4 FAIL su struttura e decodifica. GREEN 13d9afb2b1045b9fa82668bb50f2986ec2ae9a75,
+  106 PASS mirati, 717 PASS di regressione documentale, zero skip.
+  Sei confronti coincidenti su 13 esecuzioni e 26 righe JSONL.
+  Riga 186 parziale. Il frammento di 16 righe è identico al ciclo 0. Il raw incorporato completo differisce in due righe esterne al frammento. Nessuna attribuzione del deposito di 90b30fff al builder storico. Stima residua 21 iterazioni.
+- Checksum 8/8, verifica 14 PASS, preflight con strumenti fissati PASS.
+  Bootstrap CI sul worktree di stato nuovo, timeout 600 s e polling
+  30 s, 11 servizi READY, 15 container controllati, teardown senza
+  residui. Deriva nulla su 1697 ingressi della base e 980 del WIP.
+  Ruff, mypy, teste, lingua, scope e RCCAD verdi. Piano con 37 PASS
+  e 2 NOT_EXECUTED. Campagna completa, revisione preventiva,
+  verifica e CI del WIP NOT_EXECUTED.
+- PREAMBLE-RECHECK-BEFORE-STOP alle 2026-12-15T22:08:52Z. Dopo il checkpoint
+  è disponibile OCOR-DEV-REM-0073-BOOTSTRAP-LOCK-BOUNDARIES (2026-12-15),
+  opzione 1, decisa per conto del PO, modello claude-fable-5-2, effort max.
+  Testo originale a 979dc3124aafa4d603cc2b6d1bb5147d54f2846a, SHA-256
+  421beb12e114ae189807a0371d2f12420620952daf0ffbe9cdec09dad82fedc4. Disposition su
+  governed/decision-request-rem0073-bootstrap-lock-boundaries a 67b17f63c5a53af6a6ac72fd41529777c713d2c2,
+  SHA-256 e18f415665757ac6c1831b6778967ff431e33da95d1336fe4c252bb858109886. Due opzioni riscontrate.
+  REM-0073 riprende la precedenza. Nessuna modifica al suo candidato.
+  REM-0074 attende un verifier ammesso secondo CURSOR-FUORI-DAL-LOOP.
+- DR-STATUS-CLOSURE-SYNC, python ~/.ocor-codex/rem-0073/resume-440e9e5b/dr.py,
+  231 voci, 154 intestazioni recenti e 29 storiche, zero assenti e
+  zero task integrati in voci non aperte. Le 53 differenze pregresse
+  restano rinviate al primo perimetro che ammetta i relativi file.
+  Intestazione e registro della nuova disposition allineati.
+- governed/state-sync-rem0075-marker14-20261215 in .ocor/worktrees/state-sync-rem0075-marker14-20261215.
+  Percorso rapido entro 2700 s, polling 30 s. CI entro 5400 s
+  dalla prima run, polling 60 s. E1=0, E2=0, Verified=0, runtime
+  NOT_ESTABLISHED, PoC e Production NO-GO.
+
+Riprendere OCOR-DEV-REM-0073 da 5635833ca313aa70aebe9e6f18a7b7fe4093d810 in .ocor/worktrees/rem-0073-measured-weights su governed/ocor-dev-rem-0073-measured-weights, passo 30 di stima 4, senza limite di iterazioni per decisione del PO, ciclo 0. Applicare OCOR-DEV-REM-0073-BOOTSTRAP-LOCK-BOUNDARIES (2026-12-15), opzione 1 a 979dc312, con i vincoli comuni. Riallineare a origin/main senza riscrivere la storia. Preflight su checkout fresco con umask 022. Rimisurare i pin delle 75 teste accettate e 87 estese, stop su ulteriori pin. Contratto, inventario e matrice prima del RED per CHECK_ONLY e provisioning in scripts/bootstrap_ci_environment.py. Solo aggiunte al guard. Autocontrollo completo prima della coppia finale di regressioni di 0075 e REM-0038. Riscontrare i 943 legami.
