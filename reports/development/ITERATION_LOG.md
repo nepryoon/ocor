@@ -21480,3 +21480,46 @@ Controllare la disposition di OCOR-DEV-REM-0073-FINALIZATION-BOUNDARIES. Se pres
 Riprendere OCOR-DEV-REM-0073, passo 21, ciclo 0, da 0dd582199c086a9570cf27ce36cab121ee752b54 in .ocor/worktrees/rem-0073-measured-weights su governed/ocor-dev-rem-0073-measured-weights. Applicare OCOR-DEV-REM-0073-FINALIZATION-BOUNDARIES (2026-12-15) opzione 1 a 95a9cd01. Riallineare senza riscrivere la storia e rimisurare i due inventari dei pin. Contratto prima del RED per SessionRecorder in scripts/bootstrap_ci_environment.py, righe 34–59 e 159–223, poi primo commit di correzione. RED distinto e secondo commit per la pubblicazione redatta. Una sola coppia finale di regressioni 0075 e REM-0038. Fermarsi su altri pin.
 
 Riprendere OCOR-DEV-REM-0075 da 027f31be8ab7f03064242d55875a6572539dbe33 in .ocor/worktrees/rem-0075-evidence-tools, iterazione 11 di stima 3, senza limite di iterazioni per decisione del PO, ciclo 0. Contratto e RED differenziali dei quattro confronti AST delle righe 111, 115, 119 e 120 del dossier a 4133ee2f. Distinguere gli output di iter6 e iter7 di REM-0060. Rimisurare dopo REM-0074.
+
+## 2026-12-15T14:25:08Z — OCOR-DEV-REM-0073, passo 21 di stima 4, senza limite di iterazioni per decisione del PO, ciclo 0
+
+- Codex, OpenAI, designazione gpt-6.3-astra. Base f36b1c16ef0497bfb03d3c117109a107bb6a84ee
+  dalla PR #1025, 13 check obbligatori verdi. Sul branch governed/ocor-dev-rem-0073-measured-weights
+  in .ocor/worktrees/rem-0073-measured-weights, merge a1063c388fb720c9f94a583f92d85cd651b02d59.
+  Confermata l'opzione 1 di OCOR-DEV-REM-0073-FINALIZATION-BOUNDARIES del
+  2026-12-15 a 95a9cd01, digest b6f02643c2878b07d855055764402fb712b87816805b8b999c3fb2b9b300032b,
+  decisa per conto del PO, modello claude-fable-5-2, effort max.
+  Disposition già registrata a 45acbf82. Inventari 75 e 87.
+  Solo REM-0038 fissa anche il bootstrap. Confermati i 943 legami
+  delle sei triple conservate, incluso inputs_tree di 0079.
+- Contratto e232d8c0. RED 22 su 22 a 14089f7f. Altri RED intermedi
+  sul riuso del registratore, identità ambigue e SIGTERM del client
+  Docker. Correzione 72a0835eb7f7a1191fe0d65262d082f568cf2875. GREEN 37 su 37.
+  Suite dei guard e delle lane, 1078 PASS, 802 sottocasi PASS, zero
+  skip. Il test del processo sospeso misura lo stato finale.
+  Diagnostica reale con bootstrap_ci_environment.py --execute --timeout 600
+  da shell pulita. 11 READY, 15 container stabili, uscita 143 dopo
+  SIGTERM, thread e pipe chiusi, ledger completo. Teardown a zero residui.
+  Tetto di 600 s per bootstrap e teardown, 90 s per il controllo e
+  2700 s per le suite mirate, polling 30 s. Checksum 8 su 8. La prima
+  verifica ha omesso quattro controlli per dipendenze assenti nella
+  venv di radice. Ripetuta nell'ambiente congelato, 14 PASS.
+- WIP 8955227062f873d1fea1616256e7e0a9a3003689. PRE-CAMPAIGN-GATE
+  68 PASS, 4 FAIL, 7 NOT_EXECUTED. Dettagli e motivi in
+  ~/.ocor-codex/rem-0073/step21-f36b1c16/gate/gates.json, SHA-256
+  12427632931ddc68ae2baa038e4777f17e8f0a1d322a3c4be3e4cd9a1e669fe4. Deriva 0075 rilevata due volte e
+  controlli degli ingressi di 0075 e REM-0038 falliti. La decisione
+  richiede una sola coppia finale dopo la seconda modifica. Nessuna
+  campagna né richiesta di revisione o verifica. Le due righe con spazi finali
+  del deposito e546faf3 sono anteriori al passo e restano invariate.
+- DR-STATUS-CLOSURE-SYNC (2026-11-09), python ~/.ocor-codex/rem-0073/resume-440e9e5b/dr.py.
+  227 voci, 150 intestazioni recenti, 29 storiche, zero assenti,
+  zero task integrati ancora elencati dai blocker non aperti.
+  Nessuna differenza nuova, zero correzioni. Le 53 differenze pregresse
+  restano rinviate al primo perimetro ammesso per i relativi file.
+  Stato su governed/state-sync-rem0073-recorder-20261215 in .ocor/worktrees/state-sync-rem0073-recorder-20261215.
+  Percorso rapido entro 2700 s con polling 30 s. Attesa CI massima
+  5400 s dalla prima run con polling 30 s. E1=0, E2=0, Verified=0,
+  runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+Riprendere OCOR-DEV-REM-0073, passo 22 di stima 4, senza limite di iterazioni per decisione del PO, ciclo 0, da 8955227062f873d1fea1616256e7e0a9a3003689 su governed/ocor-dev-rem-0073-measured-weights in .ocor/worktrees/rem-0073-measured-weights. Riallineare con merge, ripetere gli inventari e verificare OCOR-DEV-REM-0073-FINALIZATION-BOUNDARIES a 95a9cd01. Contratto e RED distinti prima della seconda correzione, pubblicazione atomica delle sole copie redatte da file grezzi privati. Provare argv diretto e launcher, inversioni AST e test storici, guasti combinati e stack reale. Una sola coppia finale di regressioni 0075 e REM-0038 con ingressi misurati sul risultato, poi gate completi prima della revisione. Fermarsi su altri pin.
