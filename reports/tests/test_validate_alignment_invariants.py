@@ -1207,6 +1207,7 @@ class BlockingPolicyCLI(unittest.TestCase):
             (self.policy(key[:-1]), strict, True, key, ""),
         ):
             with self.subTest(base=base, head=head, edit=edit):
+                changes: dict[str, str | None]
                 changes = {self.baseline: head, **({self.immutable: "edited"} if edit else {"note": "ok"})}
                 repo = Repository({**self.fixture(), self.baseline: base}, changes)
                 self.addCleanup(repo.close)
