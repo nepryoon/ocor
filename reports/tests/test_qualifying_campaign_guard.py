@@ -2960,3 +2960,65 @@ def test_weight_archive_extractor_version(tmp_path, member):
     assert json.loads(result.stdout)['status'] == 'FAIL'
     assert damaged.read_bytes() == b'corrupted'
     assert target.read_bytes() == b'previous'
+
+
+@pytest.mark.parametrize('seconds', [1, 5401])
+@pytest.mark.parametrize('fault', ['none', 'stop', 'sampler', 'export', 'recorder', 'log', 'xml', 'combined'])
+def test_finalization_attempts_every_release_before_publication(tmp_path, monkeypatch, capsys, seconds, fault):
+    from unittest.mock import Mock
+
+    output, json = stub_completed_campaign(tmp_path, monkeypatch, seconds=seconds)
+    output.mkdir()
+    target = output / 'campaign_result.json'
+    target.write_text('{"status":"PASS","old":true}')
+    events = []
+    premature = []
+    final_logs = {'post_remediation_runtime.log': 'log', 'runtime_junit_post_approval.xml': 'xml'}
+
+    def attempt(stage):
+        events.append(stage)
+        if target.exists() and json.loads(target.read_text()).get('status') == 'PASS':
+            premature.append(stage)
+        if fault in (stage, 'combined'):
+            if stage == 'stop':
+                raise GUARD.CampaignError('could not reap pytest process')
+            if stage == 'sampler':
+                raise RuntimeError('join failed')
+            raise OSError('fixture error')
+
+    recorder = Mock()
+    recorder.finish.side_effect = lambda: attempt('recorder')
+    monkeypatch.setattr(GUARD, 'SessionRecorder', lambda *_: recorder)
+    monkeypatch.setattr(GUARD, 'stop', lambda *args, **kwargs: attempt('stop'))
+    monkeypatch.setattr(GUARD, 'finish_health_observer', lambda *_: events.append('health'))
+    monkeypatch.setattr(GUARD.kind_observer, 'start_sampler', lambda *_: object())
+    monkeypatch.setattr(GUARD.kind_observer, 'stop_sampler', lambda *_: attempt('sampler'))
+    write = Path.write_text
+
+    def publish(path, *args, **kwargs):
+        if path.name == 'kind-teardown-observations.json':
+            attempt('export')
+        return write(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, 'write_text', publish)
+    redact = GUARD.redact_campaign_log
+
+    def scrub(repository, path):
+        if path.name in final_logs:
+            attempt(final_logs[path.name])
+        redact(repository, path)
+
+    monkeypatch.setattr(GUARD, 'redact_campaign_log', scrub)
+    success = seconds == 1 and fault == 'none'
+    assert GUARD.main() == (0 if success else 1)
+    assert events == ['stop', 'health', 'sampler', 'export', 'recorder', 'log', 'xml']
+    assert not premature
+    result = json.loads(capsys.readouterr().out)
+    assert result == json.loads(target.read_text())
+    assert result['status'] == ('PASS' if success else 'FAIL')
+    if seconds == 5401:
+        assert '90-minute' in result['error']
+    if fault != 'none':
+        assert len(result['cleanup_errors']) == (6 if fault == 'combined' else 1)
+    if fault not in ('log', 'combined'):
+        assert 'unit-private-value' not in (output / 'post_remediation_runtime.log').read_text()
