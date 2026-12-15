@@ -1330,3 +1330,54 @@ senza dipendenze dalla directory privata del loop.
 Per il riscontro reale usare le quattro destinazioni identificate al
 passo 10. Richiedere i byte integrali anche per il dettaglio delle righe
 di REM-0054 e per le due uscite di REM-0060. Nessun credito qualificante.
+
+### Risultato dei confronti
+
+Il contratto è a `d662ab5f`. RED a `a00b2fc5` con 19 fallimenti
+(18 interfacce non disponibili, un comando assente), 38 PASS, uscita 1.
+SHA-256 del log diagnostico locale
+`4ce684ffd26222107bf366778b35335c20c55615939f54f7eb0ea97675ba0393`.
+La prima implementazione supera i 57 casi. Con l'aggiunta delle prove
+di proprietà ho corretto un errore nella generazione delle coppie di
+decorator. La controprova sulla rimozione di un workflow non mutato resta
+RED sul primo port locale, prima del controllo dell'inventario. Prova
+a `d6afaafe`, 1 FAIL e 58 PASS, uscita 1, SHA-256
+`2141ecf6884ed9d502b841d020e110a3c18cae030aff5c861efbdd0b01ca05c3`.
+La prima versione locale dello strumento non è un commit separato.
+GREEN a `d541efcc`, 59 PASS senza skip. SHA-256 degli strumenti a quel commit
+
+- `ast_compare.py` — `f111e75a1220abd5c530bbd101d1a3ec5079a5ff5acb23383a888e4ad5b19ba9`
+- `guard_equivalence.py` — `ea66b3ffa843ea543e01c5636148554b52bf8c86731333a5347873e34244f597`
+
+Per ripetere i confronti usare la storia Git completa. Eseguire i due
+comandi del commit GREEN sui worktree della tabella, dall'esterno dei
+moduli in esame. Le fixture in `test_rem0075_ast_compare.py` preparano
+solo i percorsi necessari con indici separati. I cinque risultati hanno
+uscita 0 e coincidono byte per byte sia con l'esecuzione delle sorgenti
+misurate, sia con le impronte delle uscite storiche. Per REM-0063 il
+riscontro storico è l'impronta di stdout nel record.
+
+| Profilo | Revisione, ingresso e ordine | SHA-256 di stdout |
+| --- | --- | --- |
+| REM-0038 | e92bdef5, BASE letterale 82b71d0 (anche chiave del JSON) | `ea005446ad600a79091b54d39cf7d80c265b4b93e23aabdad7a208af96f4d153` |
+| REM-0054 | a1f27509 contro il genitore 060e1f5b, percorsi RENAME_PATHS | `f1350cf9858ab836acbdea4cd9348f76c41ecf2f751c84305236d43d19c1da46` |
+| REM-0060 iter6 | 20b7316c contro 913b43d, percorsi DETAIL_PATHS | `62d39318269af0817e435fce4e653d22e35e55153052c7728912f31f25fae0a3` |
+| REM-0060 iter7 | 0f862465 contro 913b43d, percorsi DETAIL_PATHS | `dbade9fad8dba7a20c7695bdacaf64886309b24f1f6afd5823bfc5818f749c6e` |
+| REM-0063 | 43fdba6d contro il modulo fissato a 7e9c16b4 | `dde3a13c07f67c6e5556c26870904a9be963b7b5c578cc20d6ed2902a0604728` |
+
+Controprova di provenienza per REM-0054. A ff0508c0 contro 78ba179
+lo script originario restituisce OTHER_DIFFERENCES, uscita 0, perché
+nel test REM-0053 cambia anche la gestione dello stop. Il confronto
+delle sole rinomine richiede l'intervallo specifico indicato sopra.
+
+| Percorso | Oracolo e prove | Esito |
+| --- | --- | --- |
+| REM-0038 | `test_guard_equality_and_divergence` ripete i 34 mutanti e le quattro sonde. Il port verifica SHA-256 dell'intero guard di e92bdef5 prima di compilare solo righe 560–810 e 896–940. La sorgente proviene dalla storia dello strumento. Gli input del worktree restano dati. | PASS, tutti e tre i controlli respingono i 34 casi. Le quattro sonde restano separate. Un inventario diverso dalla base, un link esterno o una mutazione inefficace impediscono la misura. |
+| REM-0054 | `test_comparison_properties`, quattro nomi per quattro posizioni sintattiche. | PASS, otto sostituzioni e otto casi invariati. |
+| REM-0060 | Stesso test, prodotto cartesiano di assert, raises e decorator con due valori ciascuno. | PASS, otto combinazioni. Come nell'originale, prevale l'ultima definizione omonima in ast.walk e si confrontano numero e appartenenza degli assert. |
+| REM-0063 | Stesso test, sei coppie ordinate di decorator. Invarianza per permutazione delle funzioni e sensibilità all'ordine dei decorator. | PASS, sei coppie. |
+
+Questi risultati riguardano strumenti diagnostici. La revisione preventiva,
+la campagna e la verifica indipendente dell'unità restano NOT_EXECUTED.
+Stima residua 23 iterazioni, a partire dal produttore di riga 185,
+con rimisurazione dopo REM-0074. Nessun cambiamento ai claim.
