@@ -533,7 +533,16 @@ def stub_completed_campaign(tmp_path, monkeypatch, *, seconds, recorder_error=Fa
     import bootstrap_ci_environment as ci
     (tmp_path / "scripts").mkdir()
     (tmp_path / ".ocor").mkdir()
-    (tmp_path / ".ocor/bootstrap.env").write_text("OCOR_LOCAL_POSTGRES_PASSWORD=unit-private-value\n")
+    env_file = tmp_path / ".ocor/bootstrap.env"
+    values = {key: f"synthetic-case-{index}-end"
+              for index, key in enumerate((*ci.GENERATED_SECRET_KEYS, "OCOR_SPIRE_JOIN_TOKEN"))}
+    values["OCOR_LOCAL_POSTGRES_PASSWORD"] = "unit-private-value"
+    values["OCOR_SPIRE_BOOTSTRAP_DIR"] = str(tmp_path / ".ocor/spire")
+    env_file.write_text("".join(f"{key}={value}\n" for key, value in values.items()))
+    env_file.chmod(0o600)
+    monkeypatch.setenv("OCOR_BOOTSTRAP_ENV", str(env_file))
+    monkeypatch.setenv("OCOR_LIVE_POSTGRES_DSN", "postgresql:" + "//ocor:" +
+                       values["OCOR_LOCAL_POSTGRES_PASSWORD"] + "@127.0.0.1:55433/ocor")
     output = tmp_path / "run"
     monkeypatch.setattr(GUARD, "__file__", str(tmp_path / "scripts/campaign.py"))
     monkeypatch.setattr(sys, "argv", ["campaign.py", "--execute", "--output-dir", str(output)])
@@ -4138,3 +4147,216 @@ def test_provision_response_binary_recipe_roundtrip(tmp_path, capsys):
     ci.execute_logged(tmp_path, command, "build", 5, "ci_fuseki_build.log")
     retained, = _retained_build_logs(capsys)
     assert retained.encode("utf-8", errors="surrogateescape") == bytes(range(256))
+
+
+def test_redaction_inverse_fixture_ast():
+    import ast
+    import hashlib
+
+    tree = ast.parse(Path(__file__).read_text())
+    tree.body = tree.body[:238]
+    fixture, = [n for n in tree.body if getattr(n, "name", "") == "stub_completed_campaign"]
+    start = next(i for i, n in enumerate(fixture.body) if ast.unparse(n).startswith("env_file = "))
+    end = next(i for i, n in enumerate(fixture.body) if ast.unparse(n).startswith("output = "))
+    assert hashlib.sha256(ast.dump(ast.Module(body=fixture.body[start:end], type_ignores=[])).encode()).hexdigest() == (
+        "46c5b957d0ffd703d6e8ec2189991c0d0a31bf76c151ed58e05dfddc557fb0db")
+    fixture.body[start:end] = ast.parse(
+        r'(tmp_path / ".ocor/bootstrap.env").write_text("OCOR_LOCAL_POSTGRES_PASSWORD=unit-private-value\n")'
+    ).body
+    assert sum(isinstance(n, ast.Call) and getattr(n.func, "id", "") == "stub_completed_campaign"
+               for n in ast.walk(tree)) == 12
+    assert hashlib.sha256(ast.dump(tree).encode()).hexdigest() == (
+        "49d721c517212909fe0e41d6e25c70c8153dc54bdff91f1ad6383f3122a696de")
+
+
+def _redaction_setup(root, monkeypatch):
+    output, json = stub_completed_campaign(root, monkeypatch, seconds=1)
+    env = root / ".ocor/bootstrap.env"
+    values = dict(line.split("=", 1) for line in env.read_text().splitlines())
+    markers = [v for k, v in values.items() if k.endswith(("PASSWORD", "TOKEN"))]
+    assert len(set(markers)) == 7
+    return output, json, env, values, markers
+
+
+def _redaction_bytes(output, capsys, markers):
+    streams = capsys.readouterr()
+    data = (streams.out + streams.err).encode() + b"".join(
+        path.read_bytes() for path in output.rglob("*") if path.is_file())
+    assert all(value.encode() not in data for value in markers)
+    return streams.out
+
+
+@pytest.mark.parametrize("fault", [*range(7), "valid", "no_exports", "empty", "extra", "duplicate",
+                                   "missing", "utf8", "permission", "symlink", "hardlink", "directory",
+                                   "read_error", "profile", "dsn", "spire", "parent_link"])
+def test_redaction_entry(tmp_path, monkeypatch, capsys, fault):
+    output, json, env, values, markers = _redaction_setup(tmp_path, monkeypatch)
+    if isinstance(fault, int):
+        del values[list(values)[fault]]
+    elif fault == "empty":
+        values[list(values)[0]] = ""
+    elif fault == "extra":
+        values["UNEXPECTED"] = markers[0]
+    elif fault == "spire":
+        values["OCOR_SPIRE_BOOTSTRAP_DIR"] += "-other"
+    env.write_text("".join(f"{k}={v}\n" for k, v in values.items()))
+    if fault == "duplicate":
+        env.write_text(env.read_text() + env.read_text().splitlines()[0] + "\n")
+    elif fault == "missing":
+        env.unlink()
+    elif fault == "directory":
+        env.unlink()
+        env.mkdir()
+    elif fault == "utf8":
+        env.write_bytes(env.read_bytes() + b"\xff")
+    elif fault == "permission":
+        env.chmod(0o640)
+    elif fault == "parent_link":
+        env.parent.symlink_to(env.parent.rename(tmp_path / "elsewhere"), target_is_directory=True)
+    elif fault in ("symlink", "hardlink"):
+        target = env.rename(env.with_name("elsewhere"))
+        (env.symlink_to if fault == "symlink" else env.hardlink_to)(target)
+    elif fault == "read_error":
+        original = Path.open
+
+        def denied(path, *args, **kwargs):
+            if path == env:
+                raise PermissionError(markers[0])
+            return original(path, *args, **kwargs)
+        monkeypatch.setattr(Path, "open", denied)
+    elif fault in ("profile", "dsn"):
+        monkeypatch.setenv("OCOR_BOOTSTRAP_ENV" if fault == "profile" else "OCOR_LIVE_POSTGRES_DSN", markers[1])
+    elif fault == "no_exports":
+        monkeypatch.delenv("OCOR_BOOTSTRAP_ENV")
+        monkeypatch.delenv("OCOR_LIVE_POSTGRES_DSN")
+    launched = []
+    launch = GUARD.subprocess.Popen
+
+    def produce(*args, **kwargs):
+        launched.append(True)
+        kwargs["stdout"].write(" ".join(markers))
+        return launch(*args, **kwargs)
+
+    monkeypatch.setattr(GUARD.subprocess, "Popen", produce)
+    ok = fault in ("valid", "no_exports")
+    rc = GUARD.main()
+    stdout = _redaction_bytes(output, capsys, markers)
+    reply = json.loads(stdout)
+    assert reply == json.loads((output / "campaign_result.json").read_bytes())
+    assert launched == ([True] if ok else [])
+    assert rc == int(not ok)
+    assert reply["status"] == ("PASS" if ok else "FAIL")
+    assert ("counts" in reply) == ok
+    if ok:
+        assert (output / "post_remediation_runtime.log").read_text().count("[REDACTED]") == 8
+
+
+@pytest.mark.parametrize("fault", ["reorder", "swap", "replace", "combined", "during", "last"])
+def test_redaction_snapshot(tmp_path, monkeypatch, capsys, fault):
+    import os
+    output, json, env, values, markers = _redaction_setup(tmp_path, monkeypatch)
+    lines = env.read_text().splitlines()
+    a, b = list(values)[:2]
+    if fault == "reorder":
+        lines.reverse()
+    elif fault in ("swap", "combined"):
+        # Identical sequence of values, different binding of the first two keys.
+        lines[:2] = [b + "=" + values[a], a + "=" + values[b]]
+    else:
+        lines[0] += "-new"
+    launch = GUARD.subprocess.Popen
+    scrub = GUARD.redact_campaign_log
+    replace = os.replace
+
+    def change():
+        env.write_text("\n".join(lines) + "\n")
+
+    def producer(*args, **kwargs):
+        process = launch(*args, **kwargs)
+        kwargs["stdout"].write(" ".join(markers))
+        if fault not in ("during", "last"):
+            change()
+        if fault == "combined":
+            process.returncode = 1
+        return process
+
+    def cleanup(*args, **kwargs):
+        if fault == "combined":
+            raise OSError(markers[0])
+
+    def redact_report(repo, path):
+        scrub(repo, path)
+        if fault == "during":
+            change()
+
+    def publish(source, target):
+        replace(source, target)
+        if fault == "last" and Path(target).name.endswith(".xml"):
+            change()
+
+    monkeypatch.setattr(GUARD.subprocess, "Popen", producer)
+    monkeypatch.setattr(GUARD, "stop", cleanup)
+    monkeypatch.setattr(GUARD, "redact_campaign_log", redact_report)
+    monkeypatch.setattr(os, "replace", publish)
+    rc = GUARD.main()
+    reply = json.loads(_redaction_bytes(output, capsys, markers))
+    ok = fault == "reorder"
+    assert reply == json.loads((output / "campaign_result.json").read_bytes())
+    assert rc == int(not ok)
+    assert ("counts" in reply) == ok
+    assert reply["status"] == ("PASS" if ok else "FAIL")
+
+
+@pytest.mark.parametrize("fault", ["valid", "absent", "partial", "different", "no_binding", "launch"])
+def test_redaction_observer(tmp_path, monkeypatch, capsys, fault):
+    import hashlib
+    import os
+    from unittest.mock import Mock
+
+    start = GUARD.start_health_observer
+    output, json, env, values, markers = _redaction_setup(tmp_path, monkeypatch)
+    output.mkdir()
+    binding = hashlib.sha256(json.dumps(values, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    before = dict(os.environ)
+    new_env = {}
+
+    def child(argv, **kwargs):
+        assert all(value not in str(argv) for value in [*markers, binding])
+        new_env.update(kwargs.get("env", {}))
+        if fault == "launch":
+            raise OSError(markers[0] + binding)
+        return Mock()
+
+    monkeypatch.setattr(GUARD.subprocess, "Popen", child)
+    start(output, 2700)
+    assert dict(os.environ) == before
+    if fault != "launch":
+        if fault == "absent":
+            env.unlink()
+        elif fault == "partial":
+            env.write_text("\n".join(env.read_text().splitlines()[1:]) + "\n")
+        elif fault == "different":
+            a, b = list(values)[:2]
+            values[a], values[b] = values[b], values[a]
+            env.write_text("".join(f"{k}={v}\n" for k, v in values.items()))
+        for key in new_env.keys() - before.keys():
+            if fault != "no_binding":
+                monkeypatch.setenv(key, new_env[key])
+        commands = []
+
+        def docker(argv, **kwargs):
+            assert binding not in os.environ.values()
+            commands.append(argv[1])
+            raise OSError(markers[0])
+
+        monkeypatch.setattr(GUARD.subprocess, "Popen", docker)
+        monkeypatch.setattr(GUARD.threading, "Thread", Mock())
+        monkeypatch.setattr(GUARD.signal, "signal", Mock())
+        assert GUARD.run_health_observer(output, 5, 1) == 0
+        assert commands == (["events"] if fault == "valid" else [])
+        if fault == "valid":
+            assert "[REDACTED]" in (output / "health-observer.jsonl").read_text()
+        else:
+            assert not (output / "health-observer.jsonl").exists()
+    _redaction_bytes(output, capsys, [*markers, binding])
+    assert (output / "health-observer-status.json").is_file()
