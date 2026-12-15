@@ -764,3 +764,38 @@ alla baseline e ai sigilli. Rollback per abbandono delle aggiunte.
 Nessun trasferimento dei conteggi. Dopo i gate e la revisione preventiva
 servono campagna nuova, controllo distinto e verifica indipendente.
 Un nuovo NO_GO richiede escalation, senza ciclo 4 automatico.
+
+### Controprove del ciclo 3
+
+Contratto `b3743efb`, test `0f5580fda7e93bbfdc238abbc0ccda7f7c9d7bfa`.
+Ogni mutante ha cambiato un solo frammento in una copia isolata.
+La classe BlockingPolicyCLI crea esclusivamente repository temporanei.
+La matrice D02 ha 120 celle, da tre percorsi per sei campi per tre
+operazioni per due esiti, più dodici transizioni della sola chiave
+Verified. Quando si rimuove l'intero stato o registro, il test esige
+anche l'elenco esatto dei controlli consultivi privi di ingresso.
+Gli avvisi S09 e D07 non sostituiscono il blocco atteso.
+
+| Mutante | Asserzioni fallite | Causa del RED |
+| --- | ---: | --- |
+| Confronto unilaterale assente | 42 | La CLI accetta valori fuori recinto presenti solo da un lato. |
+| Omissione dello stato | 20 | La CLI perde i blocchi D02 dello stato. |
+| Omissione del registro | 20 | La CLI perde i blocchi D02 del registro. |
+| Omissione del rapporto terminale | 20 | La CLI perde i blocchi D02 del rapporto. |
+| Baseline della testa | 3 | Due violazioni passano e l'ammissione della sola base è persa. |
+| Stato SEALED per uguaglianza | 1 | La modifica del record con suffisso passa. |
+| Ammissione per prefisso | 1 | Una chiave più lunga è accettata. |
+| D03 escluso dai modi impliciti | 3 | Manca un modo vincolante o passa la modifica vietata. |
+| Generazione consultiva | 1 | L'insieme dei modi bloccanti è vuoto. |
+| Punta invece dell'antenato | 2 | Il delta lecito viene bloccato e il rapporto identifica la base errata. |
+
+Sul sorgente integro i due moduli passano con 142 test e 1209
+sottocasi, zero skip. Il campo cycle_3_repair riporta sostituzioni,
+impronte dei mutanti e dei log, comandi e risultati. La regressione
+di OCOR-DEV-0075 al commit dei test ha misurato 314 ingressi nel
+daemon privato, 14 test passati e 11 servizi READY. Il deposito G2
+`a004b86bb522a05dc33205b2ce98022ba7bf0036` conserva la traccia
+identica, aggiorna solo la coppia candidata e le rispettive impronte.
+Nessun residuo. Campagna completa e verifica del ciclo 3 NOT_EXECUTED.
+Gli artefatti della campagna precedente restano storici al candidato
+`99eb7e54a0fbee49435ce1e31ecda26ecb0ccfe1`.

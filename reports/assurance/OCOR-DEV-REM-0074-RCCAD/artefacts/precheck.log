@@ -39,7 +39,7 @@ for source, info in inventory.items():
     fns = [n.name for n in ast.walk(ast.parse(Path(source).read_bytes())) if isinstance(n, ast.FunctionDef)]
     assert sorted(fns) == sorted(x.split(".")[-1] for x in info["functions"])
     for fn, line, call in info["sites"]:
-        if source == "scripts/validate_alignment_invariants.py" or (source.endswith("test_kind_teardown_observation.py") and 1183 <= line <= 1403):
+        if fn.startswith("BlockingPolicyCLI.") or source == "scripts/validate_alignment_invariants.py" or (source.endswith("test_kind_teardown_observation.py") and 1183 <= line <= 1403):
             assert (source, fn, f"{call} @ {line}") in sites
 collected = subprocess.check_output([sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider", *sorted(tests)], timeout=120).decode().splitlines()
 assert sorted(x.strip() for x in collected if "::" in x) == sorted(tests)
@@ -62,16 +62,16 @@ assert r["cycle_1"]["preventive_review"] == prior["preventive_review"]
 assert r["cycle_1"]["verdict"] == "NO_GO" and not r["cycle_1"]["credit_transferred"]
 assert r["cycle_1"]["record_sha256"] == hashlib.sha256(subprocess.check_output(
     ["git", "show", r["cycle_1"]["candidate"] + ":" + str(p)])).hexdigest()
+read_previous = json.loads(git("show", r["cycle_2"]["candidate"] + ":" + str(p)))
 checks = [
     sha(ref["record"]) == ref["sha256"],
     roles == g2["roles"],
-    roles["preventive_reviewer"] is None and r["preventive_review"]["reviewer"] is None,
-    r["preventive_review"]["verdict"] == "SKIPPED" and r["preventive_review"]["counts"] == {"blocking":0,"advisory":0},
-    r["preventive_review"]["head_sha"] == git("rev-parse", r["commit"]+"^") == r["pre_campaign_checkpoint"]["dossier_head"],
-    r["preventive_review"]["request_id"] == r["task_id"]+"-"+r["preventive_review"]["head_sha"][:12]+"-pre",
-    len(r["preventive_review"]["outcome_sha256"]) == 64 and not r["preventive_review"]["dispositions"],
-    r["base_sha"] == git("rev-parse", r["commit"]+"^2"),
-    r["pre_campaign_checkpoint"]["record_sha256"] == hashlib.sha256(subprocess.check_output(["git","show",r["commit"]+":"+str(p)])).hexdigest(),
+    roles["preventive_reviewer"] == r["preventive_review"] == "PENDING_LOOP_ASSIGNMENT",
+    r["cycle_2"]["verdict"] == "NO_GO" and not r["cycle_2"]["credit_transferred"],
+    r["cycle_2"]["record_sha256"] == hashlib.sha256(subprocess.check_output(
+        ["git","show", r["cycle_2"]["candidate"] + ":" + str(p)])).hexdigest(),
+    r["base_sha"] == git("rev-parse", r["execution"]["bootstrap_commit"]+"^2"),
+    r["cycle_2"]["candidate"] == git("rev-parse", r["execution"]["bootstrap_commit"]+"^1"),
     all(hashlib.sha256(subprocess.check_output(["git","show",r["cycle_1"]["candidate"]+":"+n])).hexdigest()==v for n,v in r["cycle_1"]["archived_artifacts"].items()),
     r["cycle_1"]["preventive_review"]["reviewer"]["provider"] == "Google",
     git("merge-base",r["cycle_1"]["candidate"],g2["commit"]) == r["cycle_1"]["candidate"],
@@ -93,19 +93,16 @@ checks = [
     roles["implementers"][0]["agent"] == "Claude Fable 5.2",
     roles["verifier_status"] == "PENDING_INDEPENDENT_VERIFICATION",
     r["verification"] == "NOT_EXECUTED",
-    r["campaign"]["execution_commit"] == r["commit"] == read(r["campaign"]["result"])["head"],
-    r["campaign"]["status"] == read(r["campaign"]["result"])["status"] == "PASS",
-    r["campaign"]["counts"] == read(r["campaign"]["result"])["counts"],
-    r["campaign"]["union"] == read(r["campaign"]["result"])["union"],
-    r["campaign"]["collection"] == read(r["campaign"]["result"])["collection"],
-    not any(r["campaign"]["host_residue"].values()),
-    r["campaign"]["distinct"]["exit_code"] == 0,
-    "137 passed, 1079 subtests passed" in Path(r["campaign"]["distinct"]["log"]).read_text(),
-    r["campaign"]["union"]["executed"] == r["campaign"]["union"]["collected"] == r["campaign"]["counts"]["tests"],
-    r["campaign"]["implementation"]["provider"] == r["execution"]["provider"],
-    r["campaign"]["implementation"]["model"] == r["execution"]["model"],
-    r["execution"]["bootstrap_commit"] == r["commit"] == r["campaign"]["execution_commit"],
-    r["cycle_2_repair"]["green"] == g2["commit"] == ref["execution_commit"],
+    r["campaign"] == "NOT_EXECUTED",
+    r["cycle_3_repair"]["green"] == g2["commit"] == ref["execution_commit"],
+    r["cycle_3_repair"]["contract"] == git("rev-parse", g2["commit"]+"^"),
+    r["cycle_3_repair"]["green_exit"] == 0,
+    "142 passed, 1209 subtests passed" in r["cycle_3_repair"]["green_log"],
+    set(r["cycle_3_repair"]["dispositions"]) == {"VF-001", "VF-002", "VF-003"},
+    [m["failed_assertions"] for m in r["cycle_3_repair"]["red"]] == [42,20,20,20,3,1,1,3,1,2],
+    all(m["exit_code"] == 1 and m["test"] in tests and m["test_sha256"] == sha(m["test"].split("::")[0])
+        for m in r["cycle_3_repair"]["red"]),
+    r["cycle_2_repair"]["green"] == read_previous["requalification"]["execution_commit"],
     len(r["cycle_2_repair"]["red"]) == 7,
     all(m["exit_code"] == 1 and m["test"] in tests for m in r["cycle_2_repair"]["red"]),
     [m["failed_assertions"] for m in r["cycle_2_repair"]["red"]] == [2,3,1,2,2,1,1],
@@ -114,14 +111,14 @@ checks = [
     set(r["cycle_2_repair"]["dispositions"]) == {"VF-001", "VF-002", "VF-003"},
     r["cycle_0"]["verdict"] == "NO_GO" and not r["cycle_0"]["credit_transferred"],
     len(r["coverage_repair"]["red"]) == 10,
-    r["gate_before_review"]["head"] == r["pre_campaign_checkpoint"]["commit"] == git("rev-parse",r["preventive_review"]["head_sha"]+"^"),
+    r["gate_before_review"]["head"] == r["commit"],
     r["coverage_repair"]["green_exit"] == 0,
     all(m["exit_code"] == 1 and m["test"] in tests for m in r["coverage_repair"]["red"]),
     set(r["coverage_repair"]["dispositions"]) == {"VF-001", "VF-002"},
     r["execution"]["agent"] == roles["implementers"][1]["agent"],
     r["execution"]["provider"] == roles["implementers"][1]["provider"],
     r["execution"]["model"] == roles["implementers"][1]["model"],
-    r["repair_cycle"] == g2["repair_cycle"] == 2,
+    r["repair_cycle"] == g2["repair_cycle"] == 3,
     prior["requalification"]["execution_commit"] == r["preventive_repair"]["green"],
     git("merge-base",r["coverage_repair"]["green"],g2["commit"]) == r["coverage_repair"]["green"],
     len(r["preventive_repair"]["before"]) == 6 and len(r["preventive_repair"]["after"]) == 13,
@@ -160,7 +157,7 @@ for stage, rev in (("before", prior["preventive_review"]["head_sha"]), ("after",
         assert hashlib.sha256("".join(lines).encode()).hexdigest() == mutant["mutant_sha256"]
         test = subprocess.check_output(["git", "show", rev + ":" + mutant["command"][-1]])
         assert hashlib.sha256(test).hexdigest() == mutant["test_sha256"]
-for mutant in r["cycle_2_repair"]["red"]:
+for mutant in r["cycle_2_repair"]["red"] + r["cycle_3_repair"]["red"]:
     original = Path(mutant["path"]).read_bytes()
     assert original.count(mutant["before"].encode()) == 1
     altered = original.replace(mutant["before"].encode(), mutant["after"].encode())

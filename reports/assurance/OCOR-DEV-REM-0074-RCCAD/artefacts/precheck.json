@@ -7,7 +7,7 @@
     "SELF-CHECK-ORACOLO (2026-11-14)"
   ],
   "inventory": {
-    "base": "d9109e86dd2308eb5fdb27877f46cd958c260087",
+    "base": "30d484168ae5672a743d75796f5b28ad67b2bf00",
     "changed": [
       ".github/workflows/ocor-alignment-guard.yml",
       "reports/assurance/OCOR-DEV-REM-0074-RCCAD/OCOR-DEV-REM-0074.json",
@@ -41,7 +41,7 @@
       "scripts/validate_alignment_invariants.py",
       "scripts/validate_ocor_development_plan.py"
     ],
-    "head": "61ba5d9da486fab38ef9e34095a7bef8817f5472",
+    "head": "a004b86bb522a05dc33205b2ce98022ba7bf0036",
     "inventory": {
       "reports/tests/test_kind_teardown_observation.py": {
         "functions": [
@@ -689,7 +689,15 @@
           "BoundaryChecks.test_cli_d03_protects_assurance_records_and_logs",
           "BoundaryChecks.test_git_listing_rejects_duplicate_and_unrequested_paths",
           "BoundaryChecks.test_methodology_rejects_verified_even_when_zero",
-          "BoundaryChecks.test_open_entry_with_merged_unit_is_not_in_remediation"
+          "BoundaryChecks.test_open_entry_with_merged_unit_is_not_in_remediation",
+          "BlockingPolicyCLI.policy",
+          "BlockingPolicyCLI.fixture",
+          "BlockingPolicyCLI.compare",
+          "BlockingPolicyCLI.test_claim_transitions",
+          "BlockingPolicyCLI.test_base_authority_and_exact_admission",
+          "BlockingPolicyCLI.test_seal_and_default_mode",
+          "BlockingPolicyCLI.test_generated_modes_with_base",
+          "BlockingPolicyCLI.test_divergent_base_tip"
         ],
         "sites": [
           [
@@ -1071,6 +1079,21 @@
             "BoundaryChecks.test_git_listing_rejects_duplicate_and_unrequested_paths",
             1083,
             "tree._listing col 25"
+          ],
+          [
+            "BlockingPolicyCLI.compare",
+            1147,
+            "json.loads col 18"
+          ],
+          [
+            "BlockingPolicyCLI.test_generated_modes_with_base",
+            1234,
+            "json.loads col 17"
+          ],
+          [
+            "BlockingPolicyCLI.test_generated_modes_with_base",
+            1234,
+            "policy.read_bytes col 28"
           ]
         ]
       },
@@ -1603,7 +1626,15 @@
       }
     },
     "pins": {
-      "61ba5d9da486fab38ef9e34095a7bef8817f5472": [
+      "30d484168ae5672a743d75796f5b28ad67b2bf00": [
+        [
+          "OCOR-DEV-0075",
+          "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0082.json",
+          "reports/tests/test_kind_teardown_observation.py",
+          "a60f5176de8cd723c802a50858a845a71ec09e443e04f5a77d2b89b3eb180c68"
+        ]
+      ],
+      "a004b86bb522a05dc33205b2ce98022ba7bf0036": [
         [
           "OCOR-DEV-0075",
           "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0074.json",
@@ -1614,15 +1645,7 @@
           "OCOR-DEV-0075",
           "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0074.json",
           "reports/tests/test_validate_alignment_invariants.py",
-          "97415d99fa49a07c55f127f30651c790ed909dd4a4ab73b0aa92fdd1d7329b27"
-        ]
-      ],
-      "d9109e86dd2308eb5fdb27877f46cd958c260087": [
-        [
-          "OCOR-DEV-0075",
-          "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0082.json",
-          "reports/tests/test_kind_teardown_observation.py",
-          "a60f5176de8cd723c802a50858a845a71ec09e443e04f5a77d2b89b3eb180c68"
+          "a4e44d6ccd2e72cd79287010ef1b16864c3b32b2b5a054b43be0a07073685633"
         ]
       ]
     }
@@ -2624,8 +2647,8 @@
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "claims_of",
-      "generated": 106,
-      "oracle": "Prodotto dei sei campi per i sette tipi o valori di tipo incompatibile. Esecuzione su entrambe le revisioni e su snapshot. Omissione a turno di ogni chiave e inserimento di valori estranei. Parit\u00e0 sul tipo costruito nella fixture. Due profondit\u00e0 per due tipi di ostacolo con entrambi i lettori e le due direzioni di D02, due destinazioni di link per S08 e due suffissi. 52 sottocasi complessivi, senza sommare le righe.",
+      "generated": 226,
+      "oracle": "Prodotto dei sei campi per i sette tipi o valori di tipo incompatibile. Esecuzione su entrambe le revisioni e su snapshot. Omissione a turno di ogni chiave e inserimento di valori estranei. Parit\u00e0 sul tipo costruito nella fixture. Due profondit\u00e0 per due tipi di ostacolo con entrambi i lettori e le due direzioni di D02, due destinazioni di link per S08 e due suffissi. 52 sottocasi complessivi, senza sommare le righe. Ogni file del recinto distingue aggiunta, eliminazione e sostituzione. Verified cambia anche da solo. Si controllano esplicitamente le indisponibilit\u00e0 consultive per i file rimossi.",
       "paths": "tree.read col 12 @ 584",
       "rereads": true,
       "tests": [
@@ -2634,7 +2657,8 @@
         "reports/tests/test_validate_alignment_invariants.py::DifferenceChecks::test_claim_change_and_fence_change",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_review_claims_closed_and_required_on_both_sides",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_path_obstruction_is_not_optional_absence",
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_path_links_are_not_regular_entries"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_path_links_are_not_regular_entries",
+        "reports/tests/test_validate_alignment_invariants.py::BlockingPolicyCLI::test_claim_transitions"
       ]
     },
     {
@@ -2647,8 +2671,8 @@
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "claims_of",
-      "generated": 106,
-      "oracle": "Prodotto dei sei campi per i sette tipi o valori di tipo incompatibile. Esecuzione su entrambe le revisioni e su snapshot. Omissione a turno di ogni chiave e inserimento di valori estranei. Parit\u00e0 sul tipo costruito nella fixture. Due profondit\u00e0 per due tipi di ostacolo con entrambi i lettori e le due direzioni di D02, due destinazioni di link per S08 e due suffissi. 52 sottocasi complessivi, senza sommare le righe.",
+      "generated": 226,
+      "oracle": "Prodotto dei sei campi per i sette tipi o valori di tipo incompatibile. Esecuzione su entrambe le revisioni e su snapshot. Omissione a turno di ogni chiave e inserimento di valori estranei. Parit\u00e0 sul tipo costruito nella fixture. Due profondit\u00e0 per due tipi di ostacolo con entrambi i lettori e le due direzioni di D02, due destinazioni di link per S08 e due suffissi. 52 sottocasi complessivi, senza sommare le righe. Ogni file del recinto distingue aggiunta, eliminazione e sostituzione. Verified cambia anche da solo. Si controllano esplicitamente le indisponibilit\u00e0 consultive per i file rimossi.",
       "paths": "_document col 44 @ 585",
       "rereads": true,
       "tests": [
@@ -2657,7 +2681,8 @@
         "reports/tests/test_validate_alignment_invariants.py::DifferenceChecks::test_claim_change_and_fence_change",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_review_claims_closed_and_required_on_both_sides",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_path_obstruction_is_not_optional_absence",
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_path_links_are_not_regular_entries"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_path_links_are_not_regular_entries",
+        "reports/tests/test_validate_alignment_invariants.py::BlockingPolicyCLI::test_claim_transitions"
       ]
     },
     {
@@ -2802,8 +2827,8 @@
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "difference",
-      "generated": 26,
-      "oracle": "Prodotto CR, LF e CRLF in due posizioni. Cinque OID non validi, otto risposte errate, quattro elenchi troncati o incoerenti.",
+      "generated": 28,
+      "oracle": "Prodotto CR, LF e CRLF in due posizioni. Cinque OID non validi, otto risposte errate, quattro elenchi troncati o incoerenti. Il confronto esclude il delta della sola base, conservando quello della testa.",
       "paths": "_git col 31 @ 676",
       "rereads": true,
       "tests": [
@@ -2812,7 +2837,8 @@
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_process_errors_and_malformed_output",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listing_and_process_failures_are_typed",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_invalid_utf8_and_missing_blob",
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_added_lines_are_data_even_if_they_look_like_headers"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_added_lines_are_data_even_if_they_look_like_headers",
+        "reports/tests/test_validate_alignment_invariants.py::BlockingPolicyCLI::test_divergent_base_tip"
       ]
     },
     {
@@ -2825,8 +2851,8 @@
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "difference",
-      "generated": 26,
-      "oracle": "Prodotto CR, LF e CRLF in due posizioni. Cinque OID non validi, otto risposte errate, quattro elenchi troncati o incoerenti.",
+      "generated": 28,
+      "oracle": "Prodotto CR, LF e CRLF in due posizioni. Cinque OID non validi, otto risposte errate, quattro elenchi troncati o incoerenti. Il confronto esclude il delta della sola base, conservando quello della testa.",
       "paths": "_git col 22 @ 677",
       "rereads": true,
       "tests": [
@@ -2835,7 +2861,8 @@
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_process_errors_and_malformed_output",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listing_and_process_failures_are_typed",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_invalid_utf8_and_missing_blob",
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_added_lines_are_data_even_if_they_look_like_headers"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_added_lines_are_data_even_if_they_look_like_headers",
+        "reports/tests/test_validate_alignment_invariants.py::BlockingPolicyCLI::test_divergent_base_tip"
       ]
     },
     {
@@ -2848,14 +2875,15 @@
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "sealed_at_base",
-      "generated": 4,
-      "oracle": "Confronto sul sigillo della base anche per il log associato. Assenza ammessa separatamente. Prova CLI di check_sealed_evidence. Il candidato \u00e8 modificabile. Per record SEALED, log alterato e cancellazione D03 riporta la chiave esatta, FAIL e uscita 1.",
+      "generated": 7,
+      "oracle": "Confronto sul sigillo della base anche per il log associato. Assenza ammessa separatamente. Prova CLI di check_sealed_evidence. Il candidato \u00e8 modificabile. Per record SEALED, log alterato e cancellazione D03 riporta la chiave esatta, FAIL e uscita 1. D03 protegge SEALED anche con suffisso, lasciando modificabile il candidato.",
       "paths": "diff.base.read col 12 @ 714",
       "rereads": true,
       "tests": [
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_d03_malformed_base_record_does_not_authorise_rewrite",
         "reports/tests/test_validate_alignment_invariants.py::DifferenceChecks::test_sealed_evidence_is_append_only",
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_cli_d03_protects_assurance_records_and_logs"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_cli_d03_protects_assurance_records_and_logs",
+        "reports/tests/test_validate_alignment_invariants.py::BlockingPolicyCLI::test_seal_and_default_mode"
       ]
     },
     {
@@ -2868,14 +2896,15 @@
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "sealed_at_base",
-      "generated": 4,
-      "oracle": "Confronto sul sigillo della base anche per il log associato. Assenza ammessa separatamente. Prova CLI di check_sealed_evidence. Il candidato \u00e8 modificabile. Per record SEALED, log alterato e cancellazione D03 riporta la chiave esatta, FAIL e uscita 1.",
+      "generated": 7,
+      "oracle": "Confronto sul sigillo della base anche per il log associato. Assenza ammessa separatamente. Prova CLI di check_sealed_evidence. Il candidato \u00e8 modificabile. Per record SEALED, log alterato e cancellazione D03 riporta la chiave esatta, FAIL e uscita 1. D03 protegge SEALED anche con suffisso, lasciando modificabile il candidato.",
       "paths": "_document col 14 @ 717",
       "rereads": true,
       "tests": [
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_d03_malformed_base_record_does_not_authorise_rewrite",
         "reports/tests/test_validate_alignment_invariants.py::DifferenceChecks::test_sealed_evidence_is_append_only",
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_cli_d03_protects_assurance_records_and_logs"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_cli_d03_protects_assurance_records_and_logs",
+        "reports/tests/test_validate_alignment_invariants.py::BlockingPolicyCLI::test_seal_and_default_mode"
       ]
     },
     {
@@ -2977,8 +3006,8 @@
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "load_baseline",
-      "generated": 29,
-      "oracle": "Andata e ritorno e sei varianti con campi incompatibili. Sei commit, otto identificativi, cinque coppie errate e un campo estraneo contro una baseline valida. Piano assente, assenza bilaterale e rimozione della metodologia, variazioni separate di E1 ed E2, protezione non risolta e baseline implicita. Scrittura e rilettura da directory e commit, anche con errore di destinazione.",
+      "generated": 36,
+      "oracle": "Andata e ritorno e sei varianti con campi incompatibili. Sei commit, otto identificativi, cinque coppie errate e un campo estraneo contro una baseline valida. Piano assente, assenza bilaterale e rimozione della metodologia, variazioni separate di E1 ed E2, protezione non risolta e baseline implicita. Scrittura e rilettura da directory e commit, anche con errore di destinazione. Vale solo la chiave esatta ammessa dalla base. La proposta non cambia il giudizio. I tre controlli sono bloccanti nella baseline scritta e riletta su entrambi i delta.",
       "paths": "_document col 16 @ 823",
       "rereads": true,
       "tests": [
@@ -2987,7 +3016,9 @@
         "reports/tests/test_validate_alignment_invariants.py::BaselineAndReport::test_baseline_round_trip_and_rejections",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_review_baseline_grammar",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_missing_plan_and_fence_boundaries",
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_cli_writes_and_reloads_complete_baselines"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_cli_writes_and_reloads_complete_baselines",
+        "reports/tests/test_validate_alignment_invariants.py::BlockingPolicyCLI::test_base_authority_and_exact_admission",
+        "reports/tests/test_validate_alignment_invariants.py::BlockingPolicyCLI::test_generated_modes_with_base"
       ]
     },
     {
@@ -3000,8 +3031,8 @@
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "main",
-      "generated": 22,
-      "oracle": "Andata e ritorno e sei varianti con campi incompatibili. Due combinazioni in conflitto e una baseline indiretta. Tre revisioni valorizzate e poi svuotate singolarmente, con errore del parser specifico. Scrittura e rilettura da directory e commit, anche con errore di destinazione. Uscita 0 per PASS anche con S08 consultivo. Uscita 1 per D01 e per D02 indisponibile. Verificati entrambi gli SHA, lo stato e la causa. Prova CLI di check_sealed_evidence. Il candidato \u00e8 modificabile. Per record SEALED, log alterato e cancellazione D03 riporta la chiave esatta, FAIL e uscita 1.",
+      "generated": 154,
+      "oracle": "Andata e ritorno e sei varianti con campi incompatibili. Due combinazioni in conflitto e una baseline indiretta. Tre revisioni valorizzate e poi svuotate singolarmente, con errore del parser specifico. Scrittura e rilettura da directory e commit, anche con errore di destinazione. Uscita 0 per PASS anche con S08 consultivo. Uscita 1 per D01 e per D02 indisponibile. Verificati entrambi gli SHA, lo stato e la causa. Prova CLI di check_sealed_evidence. Il candidato \u00e8 modificabile. Per record SEALED, log alterato e cancellazione D03 riporta la chiave esatta, FAIL e uscita 1. Ogni file del recinto distingue aggiunta, eliminazione e sostituzione. Verified cambia anche da solo. Si controllano esplicitamente le indisponibilit\u00e0 consultive per i file rimossi. Vale solo la chiave esatta ammessa dalla base. La proposta non cambia il giudizio. D03 protegge SEALED anche con suffisso, lasciando modificabile il candidato. I tre controlli sono bloccanti nella baseline scritta e riletta su entrambi i delta. Il confronto esclude il delta della sola base, conservando quello della testa.",
       "paths": "args.write_baseline.write_text col 13 @ 943",
       "rereads": true,
       "tests": [
@@ -3012,7 +3043,12 @@
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_boundary_oracle_cli_revisions",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_cli_writes_and_reloads_complete_baselines",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_cli_exit_tracks_blocking_findings_and_unavailable_checks",
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_cli_d03_protects_assurance_records_and_logs"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_cli_d03_protects_assurance_records_and_logs",
+        "reports/tests/test_validate_alignment_invariants.py::BlockingPolicyCLI::test_claim_transitions",
+        "reports/tests/test_validate_alignment_invariants.py::BlockingPolicyCLI::test_base_authority_and_exact_admission",
+        "reports/tests/test_validate_alignment_invariants.py::BlockingPolicyCLI::test_seal_and_default_mode",
+        "reports/tests/test_validate_alignment_invariants.py::BlockingPolicyCLI::test_generated_modes_with_base",
+        "reports/tests/test_validate_alignment_invariants.py::BlockingPolicyCLI::test_divergent_base_tip"
       ]
     },
     {
@@ -3025,8 +3061,8 @@
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "main",
-      "generated": 22,
-      "oracle": "Andata e ritorno e sei varianti con campi incompatibili. Due combinazioni in conflitto e una baseline indiretta. Tre revisioni valorizzate e poi svuotate singolarmente, con errore del parser specifico. Scrittura e rilettura da directory e commit, anche con errore di destinazione. Uscita 0 per PASS anche con S08 consultivo. Uscita 1 per D01 e per D02 indisponibile. Verificati entrambi gli SHA, lo stato e la causa. Prova CLI di check_sealed_evidence. Il candidato \u00e8 modificabile. Per record SEALED, log alterato e cancellazione D03 riporta la chiave esatta, FAIL e uscita 1.",
+      "generated": 154,
+      "oracle": "Andata e ritorno e sei varianti con campi incompatibili. Due combinazioni in conflitto e una baseline indiretta. Tre revisioni valorizzate e poi svuotate singolarmente, con errore del parser specifico. Scrittura e rilettura da directory e commit, anche con errore di destinazione. Uscita 0 per PASS anche con S08 consultivo. Uscita 1 per D01 e per D02 indisponibile. Verificati entrambi gli SHA, lo stato e la causa. Prova CLI di check_sealed_evidence. Il candidato \u00e8 modificabile. Per record SEALED, log alterato e cancellazione D03 riporta la chiave esatta, FAIL e uscita 1. Ogni file del recinto distingue aggiunta, eliminazione e sostituzione. Verified cambia anche da solo. Si controllano esplicitamente le indisponibilit\u00e0 consultive per i file rimossi. Vale solo la chiave esatta ammessa dalla base. La proposta non cambia il giudizio. D03 protegge SEALED anche con suffisso, lasciando modificabile il candidato. I tre controlli sono bloccanti nella baseline scritta e riletta su entrambi i delta. Il confronto esclude il delta della sola base, conservando quello della testa.",
       "paths": "DirectoryTree(Path(path.anchor)).require col 29 @ 949",
       "rereads": true,
       "tests": [
@@ -3037,7 +3073,12 @@
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_boundary_oracle_cli_revisions",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_cli_writes_and_reloads_complete_baselines",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_cli_exit_tracks_blocking_findings_and_unavailable_checks",
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_cli_d03_protects_assurance_records_and_logs"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_cli_d03_protects_assurance_records_and_logs",
+        "reports/tests/test_validate_alignment_invariants.py::BlockingPolicyCLI::test_claim_transitions",
+        "reports/tests/test_validate_alignment_invariants.py::BlockingPolicyCLI::test_base_authority_and_exact_admission",
+        "reports/tests/test_validate_alignment_invariants.py::BlockingPolicyCLI::test_seal_and_default_mode",
+        "reports/tests/test_validate_alignment_invariants.py::BlockingPolicyCLI::test_generated_modes_with_base",
+        "reports/tests/test_validate_alignment_invariants.py::BlockingPolicyCLI::test_divergent_base_tip"
       ]
     },
     {
@@ -3050,8 +3091,8 @@
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "main",
-      "generated": 22,
-      "oracle": "Andata e ritorno e sei varianti con campi incompatibili. Due combinazioni in conflitto e una baseline indiretta. Tre revisioni valorizzate e poi svuotate singolarmente, con errore del parser specifico. Scrittura e rilettura da directory e commit, anche con errore di destinazione. Uscita 0 per PASS anche con S08 consultivo. Uscita 1 per D01 e per D02 indisponibile. Verificati entrambi gli SHA, lo stato e la causa. Prova CLI di check_sealed_evidence. Il candidato \u00e8 modificabile. Per record SEALED, log alterato e cancellazione D03 riporta la chiave esatta, FAIL e uscita 1.",
+      "generated": 154,
+      "oracle": "Andata e ritorno e sei varianti con campi incompatibili. Due combinazioni in conflitto e una baseline indiretta. Tre revisioni valorizzate e poi svuotate singolarmente, con errore del parser specifico. Scrittura e rilettura da directory e commit, anche con errore di destinazione. Uscita 0 per PASS anche con S08 consultivo. Uscita 1 per D01 e per D02 indisponibile. Verificati entrambi gli SHA, lo stato e la causa. Prova CLI di check_sealed_evidence. Il candidato \u00e8 modificabile. Per record SEALED, log alterato e cancellazione D03 riporta la chiave esatta, FAIL e uscita 1. Ogni file del recinto distingue aggiunta, eliminazione e sostituzione. Verified cambia anche da solo. Si controllano esplicitamente le indisponibilit\u00e0 consultive per i file rimossi. Vale solo la chiave esatta ammessa dalla base. La proposta non cambia il giudizio. D03 protegge SEALED anche con suffisso, lasciando modificabile il candidato. I tre controlli sono bloccanti nella baseline scritta e riletta su entrambi i delta. Il confronto esclude il delta della sola base, conservando quello della testa.",
       "paths": "GitTree(args.repo, args.baseline_ref).require col 29 @ 951",
       "rereads": true,
       "tests": [
@@ -3062,7 +3103,12 @@
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_boundary_oracle_cli_revisions",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_cli_writes_and_reloads_complete_baselines",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_cli_exit_tracks_blocking_findings_and_unavailable_checks",
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_cli_d03_protects_assurance_records_and_logs"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_cli_d03_protects_assurance_records_and_logs",
+        "reports/tests/test_validate_alignment_invariants.py::BlockingPolicyCLI::test_claim_transitions",
+        "reports/tests/test_validate_alignment_invariants.py::BlockingPolicyCLI::test_base_authority_and_exact_admission",
+        "reports/tests/test_validate_alignment_invariants.py::BlockingPolicyCLI::test_seal_and_default_mode",
+        "reports/tests/test_validate_alignment_invariants.py::BlockingPolicyCLI::test_generated_modes_with_base",
+        "reports/tests/test_validate_alignment_invariants.py::BlockingPolicyCLI::test_divergent_base_tip"
       ]
     },
     {
@@ -3590,6 +3636,64 @@
       "tests": [
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_cli_d03_protects_assurance_records_and_logs"
       ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessun numero in ingresso viene convertito da valori non finiti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS La fixture usa un albero temporaneo e ripristina il contesto in uscita.",
+        "types": "PASS Il JSON della CLI deve corrispondere al codice di uscita, ai commit e alla singola causa attesa.",
+        "utf8": "PASS Git restituisce nomi e contenuti con provenienza controllata nella fixture."
+      },
+      "file": "reports/tests/test_validate_alignment_invariants.py",
+      "function": "BlockingPolicyCLI.compare",
+      "generated": 132,
+      "oracle": "Chiavi e stato della CLI derivano dalla matrice indipendente. Ogni file del recinto distingue aggiunta, eliminazione e sostituzione. Verified cambia anche da solo. Si controllano esplicitamente le indisponibilit\u00e0 consultive per i file rimossi. Vale solo la chiave esatta ammessa dalla base. La proposta non cambia il giudizio. D03 protegge SEALED anche con suffisso, lasciando modificabile il candidato. I tre controlli sono bloccanti nella baseline scritta e riletta su entrambi i delta. Il confronto esclude il delta della sola base, conservando quello della testa.",
+      "paths": "json.loads col 18 @ 1147",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BlockingPolicyCLI::test_claim_transitions",
+        "reports/tests/test_validate_alignment_invariants.py::BlockingPolicyCLI::test_base_authority_and_exact_admission",
+        "reports/tests/test_validate_alignment_invariants.py::BlockingPolicyCLI::test_seal_and_default_mode",
+        "reports/tests/test_validate_alignment_invariants.py::BlockingPolicyCLI::test_generated_modes_with_base",
+        "reports/tests/test_validate_alignment_invariants.py::BlockingPolicyCLI::test_divergent_base_tip"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessun numero in ingresso viene convertito da valori non finiti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS La fixture usa un albero temporaneo e ripristina il contesto in uscita.",
+        "types": "PASS Il JSON della CLI deve corrispondere al codice di uscita, ai commit e alla singola causa attesa.",
+        "utf8": "PASS Git restituisce nomi e contenuti con provenienza controllata nella fixture."
+      },
+      "file": "reports/tests/test_validate_alignment_invariants.py",
+      "function": "BlockingPolicyCLI.test_generated_modes_with_base",
+      "generated": 2,
+      "oracle": "Chiavi e stato della CLI derivano dalla matrice indipendente. I tre controlli sono bloccanti nella baseline scritta e riletta su entrambi i delta.",
+      "paths": "json.loads col 17 @ 1234",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BlockingPolicyCLI::test_generated_modes_with_base"
+      ]
+    },
+    {
+      "cells": {
+        "finite": "PASS Nessun numero in ingresso viene convertito da valori non finiti.",
+        "normative": "N/A Il controllo non emette record del kernel n\u00e9 decisioni di governo.",
+        "resources": "PASS La fixture usa un albero temporaneo e ripristina il contesto in uscita.",
+        "types": "PASS Il JSON della CLI deve corrispondere al codice di uscita, ai commit e alla singola causa attesa.",
+        "utf8": "PASS Git restituisce nomi e contenuti con provenienza controllata nella fixture."
+      },
+      "file": "reports/tests/test_validate_alignment_invariants.py",
+      "function": "BlockingPolicyCLI.test_generated_modes_with_base",
+      "generated": 2,
+      "oracle": "Chiavi e stato della CLI derivano dalla matrice indipendente. I tre controlli sono bloccanti nella baseline scritta e riletta su entrambi i delta.",
+      "paths": "policy.read_bytes col 28 @ 1234",
+      "rereads": true,
+      "tests": [
+        "reports/tests/test_validate_alignment_invariants.py::BlockingPolicyCLI::test_generated_modes_with_base"
+      ]
     }
   ],
   "rows_by_file": {
@@ -3620,7 +3724,7 @@
     "reports/planning/OCOR_PLAN_RUN_STATE.json": 0,
     "reports/review/OCOR_FABLE52_AUDIT_2026-11-11.md": 0,
     "reports/tests/test_kind_teardown_observation.py": 20,
-    "reports/tests/test_validate_alignment_invariants.py": 3,
+    "reports/tests/test_validate_alignment_invariants.py": 6,
     "reports/traceability/OCOR_TEST_REVERSE_TRACEABILITY_INDEX.json": 0,
     "scripts/validate_alignment_invariants.py": 69,
     "scripts/validate_ocor_development_plan.py": 0
