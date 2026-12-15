@@ -1337,3 +1337,103 @@ Verificare il registratore, i log e il teardown sullo stack effimero.
 Conservare nel dossier gli esiti redatti per digest. Rollback con revert
 coordinato di questa modifica, dei test e dei depositi candidati prima
 di ogni nuova qualifica. Invariati timer, workflow, gate, sigilli e claim.
+
+### Risultati della pubblicazione al passo 22
+
+Contratto 0a41cb5e. Python 3.12.11, pytest 9.1.1. Codex (OpenAI,
+designazione gpt-6.3-astra). Eseguire dalla radice con gli extra test
+e lint congelati. I test di guasto usano dati sintetici.
+
+- A fde233ec il comando
+  `python -m pytest -q --tb=short reports/tests/test_qualifying_campaign_guard.py -k test_publication_`
+  ha dato 20 fallimenti, exit 1, SHA-256 grezzo 744250fd58012c9b6b2ff672a0bdbba616f4a51ffbdda347cdaadac2cbbe0770.
+  Diciotto hanno osservato percorsi non privati, due hanno rilevato
+  l'assenza del parametro per il JUnit temporaneo. A b194a9ce sono
+  cambiati i percorsi nelle fixture e il valore atteso di argv[0] della
+  nuova prova diretta. A f69a0537 la prova distingue UTF-8 illecito,
+  ambiente vuoto e ambiente variato. Sulla prima modifica in lavorazione
+  sono fallite le quattro prove di ambiente vuoto o variato. La copia
+  ora verifica anche la stabilità dei valori da oscurare.
+- Dopo il primo intervento, 40 casi di pubblicazione e chiusura
+  superati. Il comando
+  `python -m pytest -q --tb=short reports/tests/test_qualifying_campaign_guard.py reports/tests/test_kind_teardown_observation.py reports/tests/test_local_lane_campaign.py`
+  a d3393590 ha dato 13 fallimenti per perdita della motivazione degli
+  errori di aggregazione. Il messaggio generico ora è limitato agli
+  errori esterni della parte e della suite intera. A
+  19351e441a5838c47fd35cfcd109ef61bdb715ad la stessa suite ha dato
+  `1103 passed, 866 subtests passed in 129.02s (0:02:09)`, zero skip. La selezione mirata
+  `-k 'test_publication_ or test_finalization_ or test_supervisor_per_part_identities or test_supervisor_unreadable or test_parity_profile_key'`
+  sul primo modulo ha dato 54 PASS.
+- Il guard inverte 16 intervalli sul testo corrente, con posizione,
+  molteplicità e SHA-256. La prova storica degli offset 25392 e 30629
+  e del blocco a 808ee7cc opera dopo questa sola inversione. La prova
+  di spostamento usa invece il blocco corrente. Sono invariati gli
+  altri controlli, incluse tutte le precedenti inversioni.
+- La prova AST seguente ricostruisce le fixture e i confronti del
+  primo modulo alla base. Oltre all'AST coincidono i byte salvo
+  spazi bianchi finali. Le nuove prove richiedono i nomi finali
+  esatti e i flag di entrambi i comandi su processi reali locali.
+
+```python
+import ast,hashlib,subprocess
+from pathlib import Path
+base='f4121c6b1df92decedfefef3923ef703dfff4ba5'
+p=Path('reports/tests/test_qualifying_campaign_guard.py')
+def tree(t):
+ return ast.dump(ast.parse(t)).encode()
+old=subprocess.check_output(['git','show',base+':'+str(p)])
+current=p.read_text().split('@pytest.mark.parametrize("fail_pytest", [False, True])')
+assert len(current)==2
+text=current[0]
+for new,original,count in (
+ ('(Path(stdout.name).parent / "runtime_junit_post_approval.xml")','(output / "runtime_junit_post_approval.xml")',1),
+ ("(Path(stdout.name).parent / 'runtime_junit_post_approval.xml').write_text(junit_xml(selected))","(output / 'runtime_junit_post_approval.xml').write_text(junit_xml(selected))",2),
+ ("(Path(stdout.name).parent / 'runtime_junit_post_approval.xml').write_text(junit_xml(chosen))","(long_output / 'runtime_junit_post_approval.xml').write_text(junit_xml(chosen))",1),
+ ('def _direct_pytest_command(output, selection, raw=None):','def _direct_pytest_command(output, selection):',1),
+ ('(raw or output) / "runtime_junit_post_approval.xml"','output / "runtime_junit_post_approval.xml"',1),
+ ('    raw_dirs = []\n','',1),
+ ('        raw_dirs.append(Path(stdout.name).parent)\n','',2),
+ ('selected, raw_dirs[0])','selected)',1),
+ ('chosen, raw_dirs[1])','chosen)',1)):
+ assert text.count(new)==count,new
+ text=text.replace(new,original)
+assert tree(old)==tree(text) and old.rstrip()==text.rstrip().encode()
+print('baseline',base,'restored AST SHA256',hashlib.sha256(tree(old)).hexdigest())
+print('historical bytes without trailing whitespace',hashlib.sha256(old.rstrip()).hexdigest())
+```
+
+Prova diagnostica in shell pulita con
+`python scripts/bootstrap_ci_environment.py --execute --timeout 600`.
+Prima prova a d3393590 con smontaggio riuscito. Al cambio di commit
+il riuso della stessa directory è stato rifiutato prima del provisioning
+per la presenza del file di credenziali precedente. Nessun credito
+per questo tentativo. Ripetizione in checkout nuovo a 19351e441a5838c47fd35cfcd109ef61bdb715ad.
+11 READY, 15 container stabili. Con SessionRecorder e osservatore
+sanitario attivi, raccogliere le diagnostiche Docker e Kubernetes
+in una directory privata e creare un log di prova. Per ciascun file,
+con il descrittore in append aperto, aggiungere il primo valore di
+_campaign_secrets, fare flush, invocare _publish_report e aggiungere
+ancora lo stesso valore al descrittore originario. Verificare che ogni
+copia contenga il marcatore di redazione e nessuno dei valori generati.
+Dopo cinque secondi ricontrollare lo stack, chiudere osservatore e
+registratore. Ledger completo, zero errori e pipe chiuse. Stesso comando
+con --teardown, nessun residuo. I file grezzi privati non sono depositi.
+
+Depositi testuali in `artefacts/<sha256>.log` con home sostituita da
+`~` e spazi finali rimossi. I risultati intermedi restano diagnostici.
+La coppia di regressioni misurate, il controllo complessivo dei percorsi,
+la revisione e le campagne restano aperti. Nessun credito per requisito.
+
+| Passaggio | SHA-256 |
+| --- | --- |
+| red | 744250fd58012c9b6b2ff672a0bdbba616f4a51ffbdda347cdaadac2cbbe0770 |
+| red2 | 872d844ac5e5d85681790c8ba78fab2d5a445f9fcf8427071bd02b1fa2e66be7 |
+| green-final | 9fee77d066b299d7786e3ede3c9aabdd4d130dc177abde4ba754cd11c218d5e6 |
+| admit | 5dd18ecbe78aed98a794c404c403dc2540cdf8b91f420beb1203f8d3bbd890e2 |
+| qk-first | 89b802b26970b8e66312cf82ef892c9d79ea50255aed13c7fd7fa76cd6551a26 |
+| focused | 4a590e94f2c4cb9d2e56911e8c9d2225b2b9383af534bf6d098d8cef064d2a22 |
+| qk | 6d4f423e275c3c55c2a123f81498c3ebee44d46d9655d22db404ca585b09a762 |
+| ast | 2402cc8107640c8c9242e690c33170cd53f8c32cc7576469acc5bfab9dd08b21 |
+| live-precondition/bootstrap | 9e0267b4e17ec03d77cd515fef730cd672f6df6ed4bb13e1cf3ef94db7f8d8f9 |
+| live/events | 16404e93fb7f4fe7cdc11b69ce739d75f864e17ce91415b49d9fa5f0b69cd457 |
+| live/teardown | 46f9cf0720690ac47cfc0e0702ed7d9abc8826721fb08aff552d7c960446501b |
