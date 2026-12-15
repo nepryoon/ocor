@@ -379,3 +379,40 @@ def test_projection(tool: Any) -> None:
         with pytest.raises(ValueError):
             tool.project(previous, pair, raw)
         previous[field].pop()
+
+
+@pytest.mark.parametrize("fault", ["exit", "counts", "arguments", "head", "duration"])
+def test_tampered_pass(tool: Any, capture: dict[str, Any], fault: str) -> None:
+    report = json.loads(tool.reports(**capture))
+    logs = {f"qualification-{r[0]}.log": r[-1] for r in capture["runs"]}
+    pytest_row = report["results"][2]
+    if fault == "exit":
+        pytest_row["exit_code"] = 1
+    elif fault == "counts":
+        pytest_row["counts"]["skipped"] = 1
+    elif fault == "arguments":
+        pytest_row["command"].pop()
+    elif fault == "head":
+        report["head_sha"] = ""
+    else:
+        pytest_row["duration_seconds"] = -1
+    with pytest.raises(ValueError):
+        tool.report_lines(encode(report), logs)
+
+
+def test_progress_recovery(tool: Any, sample: dict[str, Any]) -> None:
+    before = tool.complete(**sample)
+    sample["modules"].insert(0, dict(label="order-collection", ok=False))
+    assert tool.complete(**sample) == before
+    sample["modules"].reverse()
+    with pytest.raises(ValueError):
+        tool.complete(**sample)
+
+
+def test_duplicate_keys(tool: Any, sample: dict[str, Any]) -> None:
+    files = sample["files"]
+    files["check-final.json"] = files["check-final.json"].replace(
+        b"{", b'{"status":"FAIL",'
+    )
+    with pytest.raises(ValueError):
+        tool.complete(**sample)
