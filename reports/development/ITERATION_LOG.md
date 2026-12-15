@@ -21340,3 +21340,56 @@ E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
 Riprendere OCOR-DEV-REM-0073 al passo 19 di stima 4, senza limite numerico per decisione del PO, ciclo 0. Da cfe31a7728e6688d9b25b32c8158bff2fd02563f su governed/ocor-dev-rem-0073-measured-weights in .ocor/worktrees/rem-0073-measured-weights, riallineare con origin/main e ricontrollare entrambi gli inventari e le sei triple. Completare l’autocontrollo prima della coppia finale di regressioni integrali misurate 0075 e REM-0038. Sostituire solo le due triple candidate G2, con B2 e manifest reversibile, poi ripetere i gate prima della revisione preventiva.
 
 E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-15T12:14:40Z — OCOR-DEV-REM-0073, passo 19 di stima 4, senza limite di iterazioni per decisione del PO, ciclo 0
+
+- OCOR-DEV-REM-0073-ITERATION-LIMIT, opzione 1.
+  Codex (OpenAI, designazione PO gpt-6.3-astra, CLI 0.177.3).
+  Base c8cf23a726d816410db8900b65cb16ced0464346 dopo PR #1022, 13 check verdi
+  su 621872bd2e62ed9b7eddeb1d7e307280a9372e56, run 49531852077, 49531852088, 49531852098, 49531852131, 49531852171, 49531852252.
+  Ramo governed/ocor-dev-rem-0073-measured-weights in .ocor/worktrees/rem-0073-measured-weights.
+  Merge f8d901981aa10923e7bb13c29d91cfe7fd4d43ba limitato ai tre file di stato.
+  Checkpoint pubblicato 2c26cdc8c284d672fbde2dec725d38b5cdf71011. Nessuna PR del candidato.
+- OCOR-DEV-REM-0073-GENERATOR-DECODING, opzione 1. Contratto 3d4a4d9a,
+  RED ccb5a12b, due errori NotImplementedError in apertura dello ZIP,
+  SHA-256 a118dfe0fb1fb006eb2fff26b8745f1fef21697eb3adfbc3517ea2bbdfe6dfd8. GREEN 78f53859,
+  due prove superate, 386 controlli delle versioni sui due membri.
+  Versioni non supportate rifiutate con ValueError e JSON FAIL dalla CLI.
+  Esecuzione dei due moduli con 700 casi e 790 sottocasi senza skip.
+  Su 74b3efb8e893f8b71a5df761ba7d0f8558f0e2af, due prove superate anche con riuso
+  delle proiezioni e rifiuto del deposito alterato. Riprodotti gli stessi
+  byte dei pesi e delle quattro proiezioni B2 dagli archivi originali.
+- SELF-CHECK-PATH-INVENTORY. Tabella del generatore in
+  reports/assurance/OCOR-DEV-REM-0073-RCCAD/artefacts/451acf656db2e016a6fbea26e03cb5cd9b6f733a7492d8f1ea1e4f5d36541ac3.json.
+  18 funzioni, 22 punti, 91 casi raccolti. Restano gli altri moduli
+  e la scansione finale. Inventari su 75 teste ammesse e 87 estese,
+  29 intersezioni, sei triple conservate e 943 ingressi ricontrollati.
+- Checksum 8/8. Quattro controlli NOT_EXECUTED nella venv di radice,
+  poi 14 PASS nella venv del runtime e deriva verde su 1697 ingressi
+  della base pulita. Preflight PASS. Bootstrap CI in shell pulita
+  al commit 78f53859 con timeout 600 s, 11 servizi READY,
+  teardown senza residui. PRE-CAMPAIGN-GATE sul WIP con 68 PASS,
+  4 FAIL e 7 NOT_EXECUTED. Due controlli di deriva e due confronti
+  degli ingressi di 0075 e REM-0038 restano rossi. Guard del WIP
+  con 1287 casi e 790 sottocasi superati, zero skip.
+  ~/.ocor-codex/rem-0073/step19-c8cf23a7/gate/gates.json, SHA-256 90569b537bc95fca08c693519068cba9a6ca1e5255fc9e806d745a77ee76c8d4.
+  Campagna, revisione preventiva e verifica indipendente NOT_EXECUTED.
+- OCOR-DEV-REM-0074-CYCLE3-NO-GO (2026-12-15), opzione 1,
+  decisa per conto del PO, modello claude-fable-5-2, effort max.
+  Testo 57d76625689f3615c7a808b5672d72599cc355c5, SHA-256
+  0e2451d4bcf672cb7064a2f9e8e33af1a2eca9df85ed9ba84c68c3771c29441f. Disposition 63ebeeca194837096609770046a4b239b2803f48
+  su governed/decision-request-rem0074-cycle3-no-go. Il NO_GO per indipendenza
+  di OCOR-DEV-REM-0074-a378918827d4-3 resta storico, merito NOT_EXECUTED.
+  Candidato a378918827d43e44257a3169125dd5320a7f9681 e base
+  47b222ecb98896c4295d514d923bbf54f056ca03 invariati. Il selettore del loop consente il subentro di Anthropic e non applica tutte le esclusioni dei due record. Richiesta sospesa per indipendenza.
+  Conservare il candidato del ciclo 3 e la base. Presentare una sola verifica completa con suffisso -independence-recheck appena siano garantite le esclusioni OpenAI, Anthropic e Google anche al subentro. Nuova escalation prima di cambiare candidato o base o dopo un nuovo NO_GO. Nessun ciclo 4.
+- DR-STATUS-CLOSURE-SYNC con python ~/.ocor-codex/rem-0073/resume-440e9e5b/dr.py,
+  226 voci, 149 intestazioni, 29 storiche. Una disposition sincronizzata,
+  53 differenze pregresse fuori perimetro invariate, nessuna nuova o assente.
+  Task 0060, 0062, 0063 e 0064 subordinati ai prerequisiti G6.
+  E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+- Stato su governed/state-sync-rem0073-archive-20261215 in .ocor/worktrees/state-sync-rem0073-archive-20261215.
+  Percorso rapido entro 2700 s con polling ogni 30 s. CI entro 5400 s
+  dalla prima run con polling ogni 60 s.
+
+Riprendere OCOR-DEV-REM-0073 al passo 20 di stima 4, senza limite di iterazioni per decisione del PO, ciclo 0. Da 2c26cdc8c284d672fbde2dec725d38b5cdf71011 su governed/ocor-dev-rem-0073-measured-weights in .ocor/worktrees/rem-0073-measured-weights, riallineare con origin/main e ricontrollare entrambi gli inventari e le sei triple. Completare la tabella di autocontrollo per supervisore e consumatori residui prima della coppia finale di regressioni integrali misurate 0075 e REM-0038. Sostituire solo le due triple candidate G2, con B2 e manifest reversibile, poi ripetere i gate prima della revisione preventiva.
