@@ -416,3 +416,202 @@ def test_duplicate_keys(tool: Any, sample: dict[str, Any]) -> None:
     )
     with pytest.raises(ValueError):
         tool.complete(**sample)
+
+
+@pytest.fixture
+def red_rows(archive: dict[str, Any]) -> list[dict[str, Any]]:
+    lines = (
+        archive["historical-OCOR-DEV-REM-0019.log"]["output"].encode().splitlines(True)
+    )
+    block = b"".join(lines[6:22])
+    assert (
+        hashlib.sha256(block).hexdigest()
+        == "098cad5a567906455c6c968a874ba2d04bc9f8adf9f019427fe72077f1f3aac4"
+    )
+    return list(map(json.loads, lines[6:22]))
+
+
+def test_cycle_zero_projection(
+    tool: Any, archive: dict[str, Any], red_rows: list[dict[str, Any]]
+) -> None:
+    record = json.loads(archive["historical-OCOR-DEV-REM-0019.json"]["output"])
+    groups, raw = tool.red_groups(red_rows)
+    assert groups == record["tdd"]["RED"]["groups"]
+    assert (
+        hashlib.sha256(raw).hexdigest()
+        == "098cad5a567906455c6c968a874ba2d04bc9f8adf9f019427fe72077f1f3aac4"
+    )
+    assert groups[1]["failing_cases"] == groups[1]["order"] * 2
+
+
+def test_red_inventory(tool: Any, red_rows: list[dict[str, Any]]) -> None:
+    for i in range(len(red_rows)):
+        for change in ([], [red_rows[i], red_rows[i]], [red_rows[i - 1]]):
+            with pytest.raises(ValueError):
+                tool.red_groups(red_rows[:i] + change + red_rows[i + 1 :])
+
+
+@pytest.mark.parametrize(
+    "index,field,value",
+    [
+        (0, "command", "pytest"),
+        (0, "exit_code", True),
+        (0, "exit_code", 0),
+        (1, "exit_code", False),
+        (1, "sha256", "0" * 64),
+        (0, "output", "different"),
+        (1, "label", "other"),
+    ],
+)
+def test_red_pair(
+    tool: Any, red_rows: list[dict[str, Any]], index: int, field: str, value: Any
+) -> None:
+    red_rows[index][field] = value
+    with pytest.raises(ValueError):
+        tool.red_groups(red_rows)
+
+
+@pytest.mark.parametrize(
+    "index,old,new",
+    [
+        (0, "HEAD df", "HEAD 00"),
+        (0, "COMMAND ", "command "),
+        (1, "test_readiness", "test_another"),
+        (1, 'failures="1"', 'failures="0"'),
+        (3, "<error ", "<failure "),
+        (3, "tests.tasks.", "tests.fake."),
+    ],
+)
+def test_red_rehashed(
+    tool: Any, red_rows: list[dict[str, Any]], index: int, old: str, new: str
+) -> None:
+    row = red_rows[index]
+    assert old in row["output"]
+    row["output"] = row["output"].replace(old, new, 1)
+    row["sha256"] = hashlib.sha256(row["output"].encode()).hexdigest()
+    with pytest.raises(ValueError):
+        tool.red_groups(red_rows)
+
+
+@pytest.fixture
+def probes(archive: dict[str, Any]) -> dict[str, bytes]:
+    return {
+        name: row["output"].encode()
+        for name, row in archive.items()
+        if name.startswith(("marker-", "vf001-"))
+    }
+
+
+def test_marker_projections(tool: Any, probes: dict[str, bytes]) -> None:
+    vf, marker, vf_lines, marker_lines = tool.marker_probes(probes)
+    assert list(vf) == ["RED", "GREEN"]
+    assert list(marker) == ["RED", "GREEN", "GREEN_REPEAT"]
+    assert [r["duration_seconds"] for r in marker.values()] == [30.4, 55.3, 30.4]
+    expected = []
+    for label, phase, prefix in [
+        ("probe-red", "RED", "vf001"),
+        ("probe-green", "GREEN", "vf001"),
+        ("targeted", "RED", "marker"),
+        ("targeted-green", "GREEN", "marker"),
+        ("targeted-final", "GREEN_REPEAT", "marker"),
+    ]:
+        key = prefix + "-" + label
+        meta = json.loads(probes[key + ".json"])
+        log = probes[key + ".log"]
+        xml = probes[key + ".xml"]
+        fail = int(phase == "RED")
+        row = (vf if prefix == "vf001" else marker)[phase]
+        result = dict(
+            label=label,
+            exit_code=fail,
+            result=dict(passed=1 - fail, failed=fail, skipped=0, not_executed=0),
+            node=meta["command"][-1].split("::")[1],
+            raw_sha256=hashlib.sha256(log).hexdigest(),
+            junit_sha256=hashlib.sha256(xml).hexdigest(),
+        )
+        if prefix == "vf001":
+            result.update(head_recorded_in_log=log.decode().splitlines()[0][5:])
+        else:
+            result.update(
+                head_sha=meta["head_sha"],
+                duration_seconds=round(meta["duration_seconds"], 1),
+            )
+        assert row == result
+        for suffix, command, rc, data in [
+            ("", " ".join(meta["command"]), fail, log),
+            ("-junit", "captured artifact: JUnit XML", 0, xml),
+        ]:
+            obj = dict(
+                label="tdd-" + key + suffix,
+                command=command,
+                exit_code=rc,
+                sha256=hashlib.sha256(data).hexdigest(),
+                output=data.decode(),
+            )
+            expected.append(
+                (json.dumps(obj, sort_keys=True, ensure_ascii=False) + "\n").encode()
+            )
+    assert vf_lines == b"".join(expected[:4])
+    assert marker_lines == b"".join(expected[4:])
+    assert vf["RED"]["head_recorded_in_log"].startswith("9099f7b6")
+    assert marker["GREEN_REPEAT"]["head_sha"].startswith("9a385487")
+
+
+def test_probe_inventory(tool: Any, probes: dict[str, bytes]) -> None:
+    for name in probes:
+        with pytest.raises(ValueError):
+            tool.marker_probes({k: v for k, v in probes.items() if k != name})
+    with pytest.raises(ValueError):
+        tool.marker_probes(probes | {"extra.log": b""})
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("head_sha", "0" * 40),
+        ("exit_code", False),
+        ("exit_code", 1),
+        ("command", ["pytest"]),
+        ("duration_seconds", -1),
+        ("duration_seconds", True),
+        ("duration_seconds", float("inf")),
+        ("counts", dict(errors=False, tests=1, failures=0, skipped=0)),
+        ("watchdog_error", "timeout"),
+    ],
+)
+def test_probe_meta(
+    tool: Any, probes: dict[str, bytes], field: str, value: Any
+) -> None:
+    key = "marker-targeted-green.json"
+    probes[key] = encode(json.loads(probes[key]) | {field: value})
+    with pytest.raises(ValueError):
+        tool.marker_probes(probes)
+
+
+@pytest.mark.parametrize(
+    "key,old,new",
+    [
+        ("vf001-probe-red.log", b"InvalidURL", b"other"),
+        ("vf001-probe-red.log", b"9099f7b6", b"63a0a939"),
+        ("vf001-probe-green.log", b"inject500", b"other"),
+        ("marker-targeted-final.log", b"9a385487", b"2d6d2370"),
+        ("marker-targeted-green.xml", b"test_backup", b"test_other"),
+        ("marker-targeted.xml", b"failure", b"skipped"),
+        ("marker-targeted.json", b"{", b'{"exit_code":1,'),
+    ],
+)
+def test_probe_content(
+    tool: Any, probes: dict[str, bytes], key: str, old: bytes, new: bytes
+) -> None:
+    assert old in probes[key]
+    probes[key] = probes[key].replace(old, new)
+    with pytest.raises(ValueError):
+        tool.marker_probes(probes)
+
+
+def test_swapped_green_runs(tool: Any, probes: dict[str, bytes]) -> None:
+    for ext in (".log", ".xml", ".json"):
+        a, b = "marker-targeted-green" + ext, "marker-targeted-final" + ext
+        probes[a], probes[b] = probes[b], probes[a]
+    with pytest.raises(ValueError):
+        tool.marker_probes(probes)
