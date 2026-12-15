@@ -21948,3 +21948,49 @@ Controllare la disposition di OCOR-DEV-REM-0073-REDACTION-INPUTS. Se presente, r
   E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
 
 Riprendere OCOR-DEV-REM-0073 da 56ca0570de8529b40b15a902a4da2a5500284405 in .ocor/worktrees/rem-0073-measured-weights su governed/ocor-dev-rem-0073-measured-weights, passo 28 di stima 4, senza limite di iterazioni per decisione del PO, ciclo 0. Applicare OCOR-DEV-REM-0073-REDACTION-INPUTS (2026-12-15), opzione 1 a 9ba7363b. Riallineare a origin/main senza riscrivere la storia. Preflight su checkout fresco con umask 022 e credenziali locali nuove. Rimisurare i pin delle 75 teste accettate e 87 estese, stop su ulteriori pin. Contratto e inventario dei consumatori prima del RED sul confronto della mappa canonica per la redazione fra padre e osservatore, solo nel perimetro deciso. Concludere l’autocontrollo prima della coppia finale di regressioni di 0075 e REM-0038. Ricontrollare i 943 legami.
+
+## 2026-12-15T20:52:02Z — OCOR-DEV-REM-0073, iterazione 28 di stima 4, senza limite di iterazioni per decisione del PO, ciclo 0
+
+- Codex, OpenAI, designazione gpt-6.3-astra secondo ASTRA-63, CLI 0.177.3.
+  Base 9d977828d2446ab0a123b9206eb5fb62c7492907 dopo PR #1035, 13 check verdi sull'HEAD
+  a46acdad5029e98e203003c6b1a7768658c2644e. Merge dei soli tre file di stato
+  a5eff8ac3c8eea4c75851a50209c70a97baf0d6b. Branch governed/ocor-dev-rem-0073-measured-weights
+  in .ocor/worktrees/rem-0073-measured-weights, WIP f2b0cf225b3db1aef28be74d4f51e917f5bbc83c.
+- OCOR-DEV-REM-0073-REDACTION-INPUTS del 15 dicembre 2026, opzione 1,
+  decisa per conto del PO, modello claude-fable-5-2, effort max.
+  Confermati testo e digest a 9ba7363b e disposition a 658648c6, già
+  registrata nella PR #1035. Inventario su 75 teste accettate e 87
+  estese invariato, 943 legami delle sei triple ricontrollati.
+- Contratto 1b6ff4fa. RED 1072b6e6 con 24 FAIL, prima correzione
+  d5a5fd88. RED 00304c13 con 2 FAIL durante la raccolta, GREEN
+  b15120cd26340c3e04eb5e07c2df23b5fbf0d877, oracolo cd36575a. La mappa completa
+  vincola la pubblicazione e il processo diagnostico. Prova esaustiva
+  su 40320 ordini, 28 scambi e 256 sottoinsiemi. Cinque moduli interi,
+  1805 PASS e 950 sottocasi PASS, zero skip. Dossier reports/assurance/OCOR-DEV-REM-0073-RCCAD/README.md
+  con SHA-256 9af0486500fe95432407e8a00a8da4464a450b0d7133a9a628e84ee20db40404.
+- Checksum 8/8. Primo harness nell'ambiente della radice con 8 PASS
+  e 4 NOT_EXECUTED, poi 14 PASS con gli extra congelati del runtime.
+  Ripristinato il report rigenerato, deriva nulla sui 1697 ingressi
+  della base. Preflight PASS su checkout fresco con umask 022.
+  Bootstrap CI da shell pulita entro 600 s e teardown entro 240 s.
+  Undici servizi READY, 15 container, evento unhealthy reale di un
+  container diagnostico separato, sette marcatori sintetici oscurati,
+  profili incompleti o difformi senza journal. Zero residui.
+- Suite mirata e gate entro 2700 s ciascuno, polling 30 s. Gate sul
+  WIP, 68 PASS, 4 FAIL, 7 NOT_EXECUTED. I quattro errori riguardano
+  deriva e ingressi di 0075 e REM-0038 ancora da riqualificare.
+  Report ~/.ocor-codex/rem-0073/step28/gate/gates.json, SHA-256 17d0827d680fbe319ba31ff0dacce076438ab4b7deafb1b4c7f0271766da61d1.
+  Autocontrollo trasversale aperto, inventario AST di 621 funzioni
+  e 995 possibili letture o chiamate su otto file. Nessuna revisione,
+  qualifica, verifica o CI del candidato. REM-0074 attende un verifier
+  ammesso per CURSOR-FUORI-DAL-LOOP. Campagne G6 sospese.
+- DR-STATUS-CLOSURE-SYNC del 9 novembre 2026, python ~/.ocor-codex/rem-0073/resume-440e9e5b/dr.py,
+  230 voci, 153 intestazioni recenti e 29 storiche, zero assenti,
+  zero task integrati in voci non aperte. Zero nuove differenze e
+  zero correzioni. Rinviate 53 differenze pregresse nei file fuori
+  perimetro al primo branch ammesso. State sync governed/state-sync-rem0073-redaction28-20261215
+  in .ocor/worktrees/state-sync-rem0073-redaction28-20261215. Percorso rapido entro 2700 s,
+  polling 30 s. CI entro 5400 s dalla prima run, polling 60 s.
+  E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+Riprendere OCOR-DEV-REM-0073 dal WIP f2b0cf225b3db1aef28be74d4f51e917f5bbc83c su governed/ocor-dev-rem-0073-measured-weights in .ocor/worktrees/rem-0073-measured-weights, passo 29 di stima 4, senza limite di iterazioni per decisione del PO, ciclo 0. Riallineare a origin/main senza riscrivere la storia, rimisurare i pin e i 943 legami. Completare SELF-CHECK-PATH-INVENTORY, tabella e oracoli sul delta intero, partendo dalle 621 funzioni e 995 chiamate candidate del passo 28. Solo dopo l’autocontrollo ripetere integralmente le regressioni 0075 e REM-0038 con ingressi misurati, supersession, manifest reversibile e B2. Ripetere i gate prima della revisione preventiva. REM-0074 resta in attesa di un verifier ammesso.
