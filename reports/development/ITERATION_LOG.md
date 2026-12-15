@@ -21250,3 +21250,45 @@ E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
 Leggere il verdetto di OCOR-DEV-REM-0074-a378918827d4-3 sul candidato a378918827d43e44257a3169125dd5320a7f9681 in .ocor/worktrees/rem-0074-fable52-adoption, branch governed/ocor-dev-rem-0074-fable52-adoption, ciclo 3. Esclusi OpenAI, Anthropic e Google. Solo dopo GO_FOR_EVIDENCE_SEAL sullo stesso HEAD, sigillare e aprire la PR sostitutiva della #599. Richiedere i 13 check verdi sull’HEAD esatto. Con NO_GO aprire escalation, nessun ciclo 4 automatico. In attesa del verdetto, o dopo l’integrazione, Riprendere OCOR-DEV-REM-0073 da b6a7076761a170dd5c33c703efed521e351fbe28 in .ocor/worktrees/rem-0073-measured-weights su governed/ocor-dev-rem-0073-measured-weights. Riallineare, ricontrollare i pin e applicare OCOR-DEV-REM-0073-BOUNDARY-ORACLES A1 e B1 con prove storiche, inversione AST e test del nodo. Nessuna campagna G6.
 
 E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-15T10:55:26Z — REM-0074, iterazione 17, ciclo 3, escalation per indipendenza
+
+- Baseline a1ce7776415669042c7df0ad652c3ef352629776, PR #1020 integrata con 13 check verdi.
+  Worktree .ocor/worktrees/rem-0074-fable52-adoption, branch governed/ocor-dev-rem-0074-fable52-adoption,
+  HEAD locale e remoto a378918827d43e44257a3169125dd5320a7f9681, pulito e invariato.
+- Codex (OpenAI, designazione gpt-6.3-astra) registra il NO_GO
+  OCOR-DEV-REM-0074-a378918827d4-3, sha256
+  e9e24d1c4f0319e57230174f7f0ec14ef1ed9236a97142ee2561a29377ddb005 verificato sul registro dei verdetti.
+  VF-001 bloccante per assegnazione. Primo tentativo xAI senza verdetto.
+  L'assegnazione successiva ha contato solo OpenAI. Il verifier Claude Code
+  (claude-opus-5-5, Anthropic) condivide il fornitore con Claude Fable 5.2,
+  autore della PR #599. Entrambi i record dichiarano Fable e Codex come
+  implementatori e la revisione preventiva di Google. Tutti e tre i fornitori
+  sono esclusi. Merito NOT_EXECUTED. Nessun conteggio trasferito.
+- Verificata la decisione OCOR-DEV-REM-0074-CYCLE2-NO-GO al commit df53dddd,
+  sha256 4fb8fd9d5fd74024ceb590b0addcad2b351d7e3f4f82d813b7e5db7b78774eb5.
+  Nuova escalation OCOR-DEV-REM-0074-CYCLE3-NO-GO, governed/decision-request-rem0074-cycle3-no-go,
+  commit 57d76625689f3615c7a808b5672d72599cc355c5, sha256
+  0e2451d4bcf672cb7064a2f9e8e33af1a2eca9df85ed9ba84c68c3771c29441f. Due opzioni, raccomandata la prima per
+  ripristinare l'indipendenza sul medesimo candidato. Preambolo riletto a
+  2026-12-15T10:55:26Z, nessuna disposition. Nessun ciclo 4, nessun sigillo.
+  Campagna e CI del candidato NOT_EXECUTED in questo passo.
+- Checksum 8/8. Quattro controlli non eseguiti nella venv di radice e
+  deriva temporanea di 0075 sul referto generato nel worktree isolato.
+  Con la venv del runtime 14 PASS, referto tracciato ripristinato.
+  Deriva nulla su 1697 ingressi di 75 task. Preflight PASS, entrambe le
+  immagini Fuseki f5a11814 invariate. Bootstrap CI in shell pulita,
+  11 servizi READY, teardown senza residui.
+- DR-STATUS-CLOSURE-SYNC con python ~/.ocor-codex/rem-0073/resume-440e9e5b/dr.py,
+  226 voci, 149 intestazioni e 29 storiche. Restano 53 differenze pregresse
+  fuori perimetro, nessuna nuova, nessuna correzione, nessun task integrato
+  bloccato da richieste chiuse.
+- State sync governed/state-sync-rem0074-r3-escalation-20261215, .ocor/worktrees/state-sync-rem0074-r3-escalation-20261215.
+  Percorso rapido 2700 s, polling 30 s. CI 5400 s dalla prima run,
+  polling 60 s. Il DAG rende disponibili 0060, 0062, 0063 e 0064,
+  ancora subordinati ai prerequisiti G6. Solo REM-0074 è bloccata
+  direttamente dalla nuova richiesta.
+
+Riprendere OCOR-DEV-REM-0073 da b6a7076761a170dd5c33c703efed521e351fbe28 in .ocor/worktrees/rem-0073-measured-weights su governed/ocor-dev-rem-0073-measured-weights. Riallineare, ricontrollare i pin e applicare OCOR-DEV-REM-0073-BOUNDARY-ORACLES A1 e B1 con prove storiche, inversione AST e test del nodo.
+
+E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
