@@ -1446,7 +1446,58 @@ FINALIZATION_SPANS = (
 FINALIZATION_PREIMAGE = '2e48e2fdf6eb61895a05dbe37126d30397ba2f2143b0e0afce40db726f482fdd'
 
 
+# Reverse only the private publication delta before the historical checks.
+PUBLICATION_SPANS = (
+    (607, 651, '29c440a60fa66eb7c7fd41f0c9fa3c12b406a0c395d033d329973cde1ffeb58b',
+     'import sys\nimport threading\n'),
+    (27917, 28265, 'e70278b0ee8db9d7726193bb9a15880eac8977c16ba3ae4fada7803d890d165b',
+     '_PART_PYTEST_LAUNCHER = _SELECTION_READER + """\\\noutput = Path(sys.argv[2])\nsys.argv = ["pytest", "-v", "--cov=src", "--cov-report=term-missing",\n            "--cov-report=json:" + str(output / "runtime_coverage_post_approval.json"),\n            "--junitxml=" + str(output / "runtime_junit_post_approval.xml"), *selection]\nrunpy.run_module("pytest", run_name="__main__")\n'),
+    (29846, 30438, 'ab4afafd570a7d31071905801f11b4f6501b1658104e47312eaf72453c56467c',
+     '\ndef part_pytest_command(output: Path, selection: list[str], *, env: Mapping[str, str], spec_path: Path) -> list[str]:\n    """The direct pytest command, or a short launcher when that command does not fit."""\n    direct = [sys.executable, "-m", "pytest", "-v", "--cov=src", "--cov-report=term-missing",\n              f"--cov-report=json:{output / \'runtime_coverage_post_approval.json\'}",\n              f"--junitxml={output / \'runtime_junit_post_approval.xml\'}", *selection]\n    if command_vector_fits(direct, env):\n'),
+    (30460, 30677, 'b477797d3c55830009bc9ef096057b9e34cbfeb4a4f2353d84eae1ce78e88780',
+     '    digest = _write_selection_spec(spec_path, selection)\n    return [sys.executable, "-c", _PART_PYTEST_LAUNCHER.replace("EXPECTED_SHA256", digest), str(spec_path), str(output)]\n\n'),
+    (64766, 64996, 'ff770d3c6707ce0ca2e77e4f60de8c8d5a7dafbaf3e56cabc2c94ee89aab1e62',
+     '                else "AGGREGATE" if args.aggregate else "SHARD" if args.shard_index else "FULL")\n        failure = {"status": "FAIL", "mode": mode, "error": str(exc) or type(exc).__name__,\n                   "error_type": type(exc).__name__}\n'),
+    (66495, 68864, 'ee2a9956c59062024c55ef52726e19f307444432e48f86c270f761543559f11e',
+     '        return 0\n    junit = output / "runtime_junit_post_approval.xml"\n    sharded = args.shard_index is not None\n'),
+    (69430, 69581, '95c595ad119264254a648d613b281bc71a6fb50ab7426f9d128e079202f875a6',
+     '    cleanup_errors: list[str] = []\n    target = output / "campaign_result.json"\n    try:\n        # A previous invocation must not appear successful during this run.\n        target.unlink(missing_ok=True)\n        if args.expected_head:\n'),
+    (70790, 71013, '765ababa481e21a7d2645194b06edca172f1950520172b2f02df6c786f326db8',
+     '            required_modules = []\n            command = part_pytest_command(output, selection, env=pytest_environment(suite_repository / "ocor-runtime"), spec_path=output / "part-selection.json")\n        else:\n'),
+    (71452, 71646, 'ce1ea077a48cc592e5573ef5ea7bf722cefc5862ef154c0bc70a12f7c715dd50',
+     '        start = time.monotonic()\n        with (output / "post_remediation_runtime.log").open("w") as log:\n            process = subprocess.Popen(command, cwd=suite_repository / "ocor-runtime",\n'),
+    (72057, 72279, '72f5ac2bafb3960c78329c8c865e0eb53eab3272614fd69ebba4119f904a18bc',
+     '                current = inspect_kubernetes_runtimes()\n                with (output / "kubernetes-runtime.log").open("a") as runtime_log:\n                    runtime_log.write(json.dumps(current, sort_keys=True) + "\\n")\n'),
+    (74434, 74738, '824f770a7930776b045cfe03d4d72c942815b6fe4bc1568fe2741f3a8900a86a',
+     '        try:\n            collect_kubernetes_diagnostics(output / "kubernetes-diagnostics.log")\n            if (repository / ".ocor/bootstrap.env").exists():\n                redact_campaign_log(repository, output / "kubernetes-diagnostics.log")\n        except (OSError, ValueError, subprocess.SubprocessError, RuntimeError) as diagnostic_error:\n'),
+    (75120, 75433, '2ecd2aedc9ce1e99ba688bf31be39db78524925d30ccd58dd349ec67fb11f7fb',
+     '        try:\n            collect_stack_diagnostics(repository, output / "docker-stats.log")\n        except (OSError, ValueError, subprocess.SubprocessError, RuntimeError) as stack_error:\n'),
+    (76297, 76538, 'bd3542d58384ce61968245f511b3966bb983695dbc80153db0045211f61c1b17',
+     '            try:\n                (output / "kind-teardown-observations.json").write_text(json.dumps({\n                    "removals": kind_observer.REMOVALS, "rejections": kind_observer.REJECTIONS,\n'),
+    (76842, 77140, 'e9fd7c72d395c785316b72bff5c1c174fafd20ace3b1e39594ec11f1348c4d74',
+     '                }, indent=2, sort_keys=True, allow_nan=False) + "\\n")\n            except (OSError, TypeError, ValueError, RecursionError) as exc:\n                cleanup_errors.append(f"sampler export: {type(exc).__name__}")\n'),
+    (77425, 77844, '725fec72cd44ffa13603602eeff130fb923c41df8ba97890e9ae649b5ef88b0a',
+     '        if process is not None:\n            for path in (output / "post_remediation_runtime.log", junit):\n                try:\n                    if path != junit or junit.exists():\n                        redact_campaign_log(repository, path)\n                except (OSError, ValueError, RuntimeError) as exc:\n'),
+    (78138, 78869, '72a41cbef274352f0e7f376589bed5c36c39df3fa8daee3b77b4982b2b235f5a',
+     '        result["cleanup_errors"] = cleanup_errors\n    target.write_text(json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + "\\n")\n    print(json.dumps(result, allow_nan=False))\n    return 0 if result["status"] == "PASS" else 1\n\n'),
+)
+PUBLICATION_PREIMAGE = '1c86f58e332029c8af9d72e10bfc20b64026ddbca640789d9b23eb8c58e416bb'
+
+
+def normalize_publication(text):
+    restored = text
+    for start, stop, digest, previous in reversed(PUBLICATION_SPANS):
+        fragment = text[start:stop]
+        if text.count(fragment) != 1 or hashlib.sha256(fragment.encode()).hexdigest() != digest:
+            raise AssertionError(f'Unexpected publication span at {start}')
+        restored = restored[:start] + previous + restored[stop:]
+    if hashlib.sha256(restored.encode()).hexdigest() != PUBLICATION_PREIMAGE:
+        raise AssertionError('Supervisor drift outside publication spans')
+    return restored
+
+
 def normalize_finalization(text):
+    text = normalize_publication(text)
     restored = text
     for start, stop, digest, previous in reversed(FINALIZATION_SPANS):
         fragment = text[start:stop]
@@ -1696,12 +1747,18 @@ class Rem0063CiArgvLauncherGuardAdmission(unittest.TestCase):
         first, last = lines[0], lines[-1]
         self.assertEqual(campaign.count(first), 1)
         self.assertEqual(campaign.count(last), 1)
+        current_campaign = campaign
+        campaign = normalize_publication(current_campaign)
         start = campaign.index(first)
         stop = campaign.index(last) + len(last)
         self.assertEqual((start, stop), (25392, 30629))
         function_block = campaign[start:stop]
         self.assertEqual(hashlib.sha256(function_block.encode()).hexdigest(),
                          '808ee7ccd47ee99c3ff9fba8d16980d504a58ee2e776115db835f9dd453fb21f')
+        self.assertEqual(campaign.count(function_block), 1)
+        # Exercise the mutations against the live launcher, including the new paths.
+        campaign = current_campaign
+        function_block = campaign[campaign.index(first):campaign.index(last) + len(last)]
         self.assertEqual(campaign.count(function_block), 1)
         self.assertEqual(current_guard_failures({self.CAMPAIGN: campaign}), set())
         closure = baseline_text('.github/workflows/ocor-validation-closure.yml')
@@ -2555,3 +2612,19 @@ class Rem0073MeasuredPartitionAdmission(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class PublicationAdmission(unittest.TestCase):
+    def test_exact_publication_delta(self):
+        text = (Path(__file__).resolve().parents[2] / CAMPAIGN_PATH).read_bytes().decode()
+        restored = normalize_publication(text)
+        self.assertEqual(hashlib.sha256(restored.encode()).hexdigest(), PUBLICATION_PREIMAGE)
+        self.assertEqual(current_guard_failures({}), set())
+        for start, stop, *_ in PUBLICATION_SPANS:
+            block = text[start:stop]
+            missing = text[:start] + text[stop:]
+            for changed in (missing, missing + block, text + block, text[:start] + '!' + text[start + 1:]):
+                with self.subTest(offset=start, size=len(changed)):
+                    self.assertNotEqual(text, changed)
+                    self.assertEqual(current_guard_failures({CAMPAIGN_PATH: changed}), {CURRENT_PROOF})
+        self.assertEqual(current_guard_failures({CAMPAIGN_PATH: '!' + text[1:]}), {CURRENT_PROOF})

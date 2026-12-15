@@ -21,6 +21,7 @@ import signal
 import struct
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import xml.etree.ElementTree as ET
@@ -570,10 +571,10 @@ except (OSError, ValueError, RecursionError, OverflowError):
 """
 
 _PART_PYTEST_LAUNCHER = _SELECTION_READER + """\
-output = Path(sys.argv[2])
+output, junit = json.loads(sys.argv[2])
 sys.argv = ["pytest", "-v", "--cov=src", "--cov-report=term-missing",
-            "--cov-report=json:" + str(output / "runtime_coverage_post_approval.json"),
-            "--junitxml=" + str(output / "runtime_junit_post_approval.xml"), *selection]
+            "--cov-report=json:" + str(Path(output) / "runtime_coverage_post_approval.json"),
+            "--junitxml=" + junit, *selection]
 runpy.run_module("pytest", run_name="__main__")
 """
 
@@ -607,15 +608,18 @@ def collect_part_selection(directory: Path, selection: list[str], spec_path: Pat
     return nodeids
 
 
-def part_pytest_command(output: Path, selection: list[str], *, env: Mapping[str, str], spec_path: Path) -> list[str]:
+def part_pytest_command(output: Path, selection: list[str], *, env: Mapping[str, str], spec_path: Path,
+                        junit: Path | None = None) -> list[str]:
     """The direct pytest command, or a short launcher when that command does not fit."""
+    junit = junit or output / "runtime_junit_post_approval.xml"
     direct = [sys.executable, "-m", "pytest", "-v", "--cov=src", "--cov-report=term-missing",
               f"--cov-report=json:{output / 'runtime_coverage_post_approval.json'}",
-              f"--junitxml={output / 'runtime_junit_post_approval.xml'}", *selection]
+              f"--junitxml={junit}", *selection]
     if command_vector_fits(direct, env):
         return direct
     digest = _write_selection_spec(spec_path, selection)
-    return [sys.executable, "-c", _PART_PYTEST_LAUNCHER.replace("EXPECTED_SHA256", digest), str(spec_path), str(output)]
+    return [sys.executable, "-c", _PART_PYTEST_LAUNCHER.replace("EXPECTED_SHA256", digest), str(spec_path),
+            json.dumps([str(output), str(junit)])]
 
 
 def partition_units(nodeids: list[str]) -> list[list[str]]:
@@ -1243,7 +1247,7 @@ def main() -> int:
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError, OverflowError) as exc:
         mode = ("OBSERVE_HEALTH" if args.observe_health else "CHECK_ONLY" if not args.execute
                 else "AGGREGATE" if args.aggregate else "SHARD" if args.shard_index else "FULL")
-        failure = {"status": "FAIL", "mode": mode, "error": str(exc) or type(exc).__name__,
+        failure = {"status": "FAIL", "mode": mode, "error": type(exc).__name__,
                    "error_type": type(exc).__name__}
         if output is not None and args.execute and not args.observe_health:
             try:
@@ -1273,7 +1277,51 @@ def _campaign(args: argparse.Namespace, output: Path) -> int:
             verify_revision(suite_repository, args.expected_head)
         print(json.dumps(summary))
         return 0
-    junit = output / "runtime_junit_post_approval.xml"
+    # A private sibling keeps raw output outside the artifact tree and the
+    # sanitized snapshot on the destination filesystem for atomic replacement.
+    target = output / "campaign_result.json"
+    target.unlink(missing_ok=True)
+    for name in _PRIVATE_REPORTS:
+        (output / name).unlink(missing_ok=True)
+    with tempfile.TemporaryDirectory(dir=output.parent, prefix=".campaign-") as work:
+        result = _run_tests(args, output, Path(work), repository, suite_repository, required_modules)
+    target.write_text(json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + "\n")
+    print(json.dumps(result, allow_nan=False))
+    return 0 if result["status"] == "PASS" else 1
+
+
+_PRIVATE_REPORTS = (
+    "post_remediation_runtime.log", "runtime_junit_post_approval.xml",
+    "kubernetes-diagnostics.log", "docker-stats.log", "kubernetes-runtime.log",
+    "kind-teardown-observations.json",
+)
+
+
+def _campaign_secrets(repository: Path) -> list[str]:
+    lines = (repository / ".ocor/bootstrap.env").read_text(encoding="utf-8").splitlines()
+    values = [line.split("=", 1)[1] for line in lines
+              if "=" in line and line.split("=", 1)[0].endswith(("TOKEN", "PASSWORD"))]
+    if not values or not all(values):
+        raise CampaignError("missing redaction credentials")
+    return values
+
+
+def _publish_report(repository: Path, source: Path, output: Path, secrets: list[str]) -> None:
+    # Never rename the producer's inode. A descendant could still hold an
+    # open descriptor even after the pytest process has been reaped.
+    with tempfile.TemporaryDirectory(dir=source.parent) as stage:
+        snapshot = Path(stage) / (source.name if source.suffix != ".json" else "snapshot.json")
+        shutil.copyfile(source, snapshot)
+        redact_campaign_log(repository, snapshot)
+        safe = snapshot.read_text()
+        if not secrets or _campaign_secrets(repository) != secrets or redact(safe, secrets) != safe:
+            raise CampaignError("redaction inputs changed or output incomplete")
+        os.replace(snapshot, output / source.name)
+
+
+def _run_tests(args: argparse.Namespace, output: Path, private: Path, repository: Path,
+               suite_repository: Path, required_modules: list[str]) -> dict[str, Any]:
+    junit = private / "runtime_junit_post_approval.xml"
     sharded = args.shard_index is not None
     limit, threshold = (PART_LIMIT_SECONDS, PART_REBALANCE_SECONDS) if sharded else (FULL_SUITE_LIMIT_SECONDS, PO_DECISION_THRESHOLD_SECONDS)
     selection = ["tests/"]
@@ -1285,10 +1333,9 @@ def _campaign(args: argparse.Namespace, output: Path) -> int:
     decision_required = False
     shutdown_attempted = False
     cleanup_errors: list[str] = []
-    target = output / "campaign_result.json"
+    secrets: list[str] = []
     try:
-        # A previous invocation must not appear successful during this run.
-        target.unlink(missing_ok=True)
+        secrets = _campaign_secrets(repository)
         if args.expected_head:
             verify_revision(suite_repository, args.expected_head)
         if sharded:
@@ -1307,7 +1354,7 @@ def _campaign(args: argparse.Namespace, output: Path) -> int:
                 "weights_sha256": plan["weights_sha256"],
                 "shard_count": args.shard_count, "shard_index": args.shard_index}, indent=2, sort_keys=True) + "\n")
             required_modules = []
-            command = part_pytest_command(output, selection, env=pytest_environment(suite_repository / "ocor-runtime"), spec_path=output / "part-selection.json")
+            command = part_pytest_command(output, selection, env=pytest_environment(suite_repository / "ocor-runtime"), spec_path=output / "part-selection.json", junit=junit)
         else:
             command.extend(selection)
         initial = inspect_stack()
@@ -1318,7 +1365,7 @@ def _campaign(args: argparse.Namespace, output: Path) -> int:
         health_observer = start_health_observer(output, limit)
         kubernetes_history: dict[str, dict[str, Any]] = {}
         start = time.monotonic()
-        with (output / "post_remediation_runtime.log").open("w") as log:
+        with (private / "post_remediation_runtime.log").open("w") as log:
             process = subprocess.Popen(command, cwd=suite_repository / "ocor-runtime",
                                        env=pytest_environment(suite_repository / "ocor-runtime"),
                                        stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
@@ -1326,7 +1373,7 @@ def _campaign(args: argparse.Namespace, output: Path) -> int:
             while process.poll() is None:
                 check_stack(initial, inspect_stack())
                 current = inspect_kubernetes_runtimes()
-                with (output / "kubernetes-runtime.log").open("a") as runtime_log:
+                with (private / "kubernetes-runtime.log").open("a") as runtime_log:
                     runtime_log.write(json.dumps(current, sort_keys=True) + "\n")
                 check_kubernetes_runtimes(kubernetes_history, current)
                 decision_required = check_deadline(time.monotonic() - start, limit=limit, threshold=threshold) or decision_required
@@ -1359,9 +1406,9 @@ def _campaign(args: argparse.Namespace, output: Path) -> int:
         except OSError as signal_error:
             cleanup_errors.append(type(signal_error).__name__)
         try:
-            collect_kubernetes_diagnostics(output / "kubernetes-diagnostics.log")
-            if (repository / ".ocor/bootstrap.env").exists():
-                redact_campaign_log(repository, output / "kubernetes-diagnostics.log")
+            diagnostics = private / "kubernetes-diagnostics.log"
+            collect_kubernetes_diagnostics(diagnostics)
+            _publish_report(repository, diagnostics, output, secrets)
         except (OSError, ValueError, subprocess.SubprocessError, RuntimeError) as diagnostic_error:
             cleanup_errors.append(type(diagnostic_error).__name__)
         finally:
@@ -1372,7 +1419,10 @@ def _campaign(args: argparse.Namespace, output: Path) -> int:
                 except (CampaignError, OSError, subprocess.SubprocessError) as stop_error:
                     cleanup_errors.append(str(stop_error))
         try:
-            collect_stack_diagnostics(repository, output / "docker-stats.log")
+            stats = private / "docker-stats.log"
+            collect_stack_diagnostics(repository, stats)
+            if stats.exists():
+                _publish_report(repository, stats, output, secrets)
         except (OSError, ValueError, subprocess.SubprocessError, RuntimeError) as stack_error:
             cleanup_errors.append(type(stack_error).__name__)
         result = {"status": "FAIL", "error": str(exc), "po_decision_required": decision_required}
@@ -1391,14 +1441,16 @@ def _campaign(args: argparse.Namespace, output: Path) -> int:
             except (OSError, RuntimeError) as exc:
                 cleanup_errors.append(f"sampler: {type(exc).__name__}")
             try:
-                (output / "kind-teardown-observations.json").write_text(json.dumps({
+                observations = private / "kind-teardown-observations.json"
+                observations.write_text(json.dumps({
                     "removals": kind_observer.REMOVALS, "rejections": kind_observer.REJECTIONS,
                     "window_seconds": kind_observer.WINDOW_SECONDS,
                     "remover_observations": kind_observer.REMOVER_OBSERVATIONS,
                     "probe_observations": kind_observer.PROBE_OBSERVATIONS,
                     "bootstrap_recoveries": kind_observer.BOOTSTRAP_RECOVERIES,
                 }, indent=2, sort_keys=True, allow_nan=False) + "\n")
-            except (OSError, TypeError, ValueError, RecursionError) as exc:
+                _publish_report(repository, observations, output, secrets)
+            except (OSError, TypeError, ValueError, RuntimeError) as exc:
                 cleanup_errors.append(f"sampler export: {type(exc).__name__}")
         if recorder is not None:
             try:
@@ -1406,10 +1458,11 @@ def _campaign(args: argparse.Namespace, output: Path) -> int:
             except (OSError, ValueError, subprocess.SubprocessError, RuntimeError, KeyError, TypeError, AttributeError) as exc:
                 cleanup_errors.append(f"recorder: {type(exc).__name__}")
         if process is not None:
-            for path in (output / "post_remediation_runtime.log", junit):
+            for path in (private / "post_remediation_runtime.log", junit, private / "kubernetes-runtime.log"):
                 try:
-                    if path != junit or junit.exists():
-                        redact_campaign_log(repository, path)
+                    if path.name == "kubernetes-runtime.log" and not path.exists():
+                        continue
+                    _publish_report(repository, path, output, secrets)
                 except (OSError, ValueError, RuntimeError) as exc:
                     cleanup_errors.append(f"redaction {path.name}: {type(exc).__name__}")
 
@@ -1418,9 +1471,18 @@ def _campaign(args: argparse.Namespace, output: Path) -> int:
             result = {"status": "FAIL", "error": "campaign cleanup failed",
                       "po_decision_required": decision_required}
         result["cleanup_errors"] = cleanup_errors
-    target.write_text(json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + "\n")
-    print(json.dumps(result, allow_nan=False))
-    return 0 if result["status"] == "PASS" else 1
+    if result["status"] == "FAIL":
+        # Collection errors and exceptions from cleanup can include tool output.
+        try:
+            if not secrets or _campaign_secrets(repository) != secrets:
+                raise CampaignError("redaction inputs changed")
+            result["error"] = redact(result["error"], secrets)
+            if cleanup_errors:
+                result["cleanup_errors"] = [redact(message, secrets) for message in cleanup_errors]
+        except (OSError, ValueError, RuntimeError):
+            return {"status": "FAIL", "error": "campaign diagnostics redaction failed",
+                    "po_decision_required": decision_required}
+    return result
 
 
 if __name__ == "__main__":
