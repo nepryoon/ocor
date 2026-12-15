@@ -823,3 +823,19 @@ OCOR-DEV-0075. La sua regressione a `2688f0320a08` misura 314 ingressi.
 La traccia ha la stessa impronta della precedente perché registra le
 operazioni e i percorsi. Il record candidato fissa i nuovi byte.
 Nessun risultato dei cicli precedenti entra nei conteggi del ciclo 3.
+
+### Qualifica locale del ciclo 3
+
+Sul commit `1ae53605a2aa28567f4607bdb34cec8ee43fa890` le quattro corsie hanno
+eseguito tutti i 60189 casi raccolti in 2993.166 s.
+L'unione non presenta omissioni, duplicati o elementi inattesi.
+Nessun errore, fallimento o skip. Smontaggio completato senza residui.
+Il controllo distinto riporta 142 test e 1209 sottocasi superati.
+Il gate locale riporta 62 PASS e 7 NOT_EXECUTED.
+Le motivazioni dei controlli non eseguiti sono nel record.
+
+Il comando `python - < reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/precheck.log` ricontrolla i due
+record ai rispettivi commit di esecuzione. Il campo `results` di
+`artefacts/scan.json` contiene le tre uscite prima del deposito.
+La verifica indipendente è in attesa. E1=0, E2=0, Verified=0,
+runtime NOT_ESTABLISHED, PoC e Production NO-GO.
