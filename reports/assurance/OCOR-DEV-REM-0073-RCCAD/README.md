@@ -1112,3 +1112,40 @@ tree. Rejection must preserve the previous weights and emit no deposits.
 Reproduce all four original projections and weights exactly. Revert
 the generator change with its added test for rollback. No changes to
 the supervisor, test selection, campaign limits or historical cases.
+
+### Archive opening results and generator inventory
+
+Codex (OpenAI, PO designation gpt-6.3-astra), repair cycle 0. Contract
+3d4a4d9a preceded the failing test at ccb5a12b. Under Python 3.12.11,
+run `python -m pytest -q --tb=short reports/tests/test_qualifying_campaign_guard.py::test_weight_archive_extractor_version`.
+Both cases exposed NotImplementedError before member access. Original
+RED SHA-256 `a118dfe0fb1fb006eb2fff26b8745f1fef21697eb3adfbc3517ea2bbdfe6dfd8`.
+At 78f53859 both passed. The two full guard modules Q and K above
+passed 700 cases and 790 subtests, zero skips. At 74b3efb8
+both focused cases also exercised repeated writes and damaged existing
+projections. Across both members, 386 extraction version checks matched
+zipfile. Unsupported versions 64 and 255 also returned JSON FAIL from
+the CLI. The four original projections and the profile reproduced
+exactly using the iteration 2 inputs.
+
+SELF-CHECK-PATH-INVENTORY (2026-11-09). Enumerate definitions and call
+sites with ast.parse on the seven Python files from git diff --name-only
+origin/main HEAD. For the generator select JSON, UTF-8, XML, ZIP, path
+reads and resolution, and calls to sources, aggregate_inputs,
+checked_samples, document and observations. The generator covers 18
+functions and 22 sites. The table references the negative cases with
+full pytest selectors. Counts for shared inputs are not additive.
+Table under `artefacts/451acf656db2e016a6fbea26e03cb5cd9b6f733a7492d8f1ea1e4f5d36541ac3.json`.
+The other modules and final cell scan are pending. This checkpoint
+does not qualify the campaign or any requirement.
+
+The logs under `artefacts/<sha256>.log` use the home and trailing
+whitespace redactions above.
+
+| Step | SHA-256 |
+| --- | --- |
+| red | `2bafdd99e490eed7b9d6e2e5cf0b100240a0fd51c54136d49a3ebd847e77b3c4` |
+| green | `648f61b28a6ca4eb85ba2122b740c102b9a1ab7253ec32bb3c23bf9e19d5ad8c` |
+| qk | `4ec211a0d0d99ae53093d632811b5dd6ba68a9fde0cb48b464665f6e6b16cebe` |
+| writer | `3f0757e9439b62915b44675c18703deb8095dfc44e346d7a86d724b0131ff452` |
+| real | `a58337ae1796247ddcf3cbae9a8090a14879cf357fb58fbb0bb7bf38831a13fd` |
