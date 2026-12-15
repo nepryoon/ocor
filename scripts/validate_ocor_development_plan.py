@@ -1346,6 +1346,7 @@ def main() -> int:
         "reports/tests/test_rem0075_supply_chain.py",
         "scripts/evidence_tools/ast_compare.py",
         "scripts/evidence_tools/check_evidence.py",
+        "scripts/evidence_tools/guard_equivalence.py",
         "scripts/evidence_tools/register_control_plane.py",
         "scripts/evidence_tools/registration.py",
         "scripts/evidence_tools/supply_chain.py",
