@@ -1527,3 +1527,50 @@ revert dei commit del passo in ordine inverso.
   proiezioni non attribuisce al builder precedente la produzione del
   deposito. Restano separati la costruzione dei due record e il resto
   del raw storico, da esaminare nel prossimo passo.
+
+### Riscontri su REM-0019
+
+Comando `python -m pytest -q reports/tests/test_rem0075_rem0019.py --tb=short`.
+Contratto 81baf10e e prima esecuzione a 72efb522, uscita 1 per modulo
+assente, 52 errori, SHA-256
+`e9988b7202a4a7b9a4cffd46ee4779b9bbeef3d2e323f69fe974ca788bf41bc9`.
+A af803aeb isolata la precondizione del manifest con una sola generazione.
+La prova con suffisso `::test_projection` dà uscita 1 per la stessa
+assenza, SHA-256
+`2681bf4e530fd644072db2054b3b5664cd67c5e87b78890981e104927706d447`.
+
+Prima versione locale del modulo, SHA-256
+`29192682c4983fe3c1b3a23e0bae1dcb00154776b5764496d22cab96e19b104d`.
+Le controprove a 0badfce8 hanno rilevato che il produttore delle righe
+accettava un report PASS con skip, comando incompleto, HEAD vuoto o
+durata negativa. Uscita 1, 4 FAIL e 55 PASS, SHA-256
+`1c5cb9443a88c7a4d83d42a2dc98b33406f17979040c9175fa039bb9fc65d79c`.
+Ripetuti i controlli prima della serializzazione. GREEN cd71424b,
+59 PASS, zero skip, uscita 0, SHA-256
+`02bc550aedfadbb7352c57c8bb127a865a703c8465d6746962e72fdf03c2c0a7`.
+Modulo SHA-256
+`fc9ea28861c4f5427b53915de60220f462eb9304276ca6444866ac7b8c9de8da`.
+
+Per ripetere il confronto usare `git show` sul genitore di 90b30fff
+per il manifest iniziale, su 90b30fff per la coppia G4 r1-marker e
+gli oracoli. Chiamare `project` con il dizionario del manifest e i byte
+dei due file. Per `reports` e `report_lines` seguire la fixture capture
+e test_reports con quei byte. I tempi e gli argomenti sono dati acquisiti
+dal record, le uscite testuali e il JUnit dal raw. Il confronto verifica
+la trasformazione e non misura di nuovo la durata o l'esito dei comandi.
+
+| Oggetto | Byte | SHA-256 identico |
+| --- | ---: | --- |
+| Raw condiviso REM-0019 e 0049 | 7053249 | `59dcafc26ca4de88b41d44e3db74e78249be356a51fae517b0cd4b1be8e60823` |
+| Report con 48 casi | 4286 | `55af949a2dee6923171849b2182e33e02c36275e6189f6c5e97f41662406dcf9` |
+| Otto righe reports- in ordine, LF inclusi | 15840 | `170a81f06739a40a11c6ea83a2610d2ffb72ed56f8a90e5569185bc62f91fa6c` |
+| Manifest G4 | 201487 | `9cd9d3f32297daf9d76f818bb6de8e45fcbee7540c1fa9fea4c35e44a94cd90a` |
+
+La funzione complete confronta gli identificativi degli alberi e lo
+stato dei worktree forniti come osservazioni. Verifica sui dati di
+prova il legame dei due JSON e il rifiuto delle 24 omissioni singole.
+Nessuna acquisizione Git implicita o prova live. Il confronto integrale
+della riga 187 sui file originari rimane NOT_EXECUTED. Per la riga 186
+restano da portare la costruzione dei record e il resto del raw.
+Stima residua 22 iterazioni incluso questo lavoro residuo, da rimisurare
+dopo REM-0074. Nessuna modifica di sigilli, stato probatorio o claim.
