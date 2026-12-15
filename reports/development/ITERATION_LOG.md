@@ -21756,3 +21756,52 @@ Riprendere OCOR-DEV-REM-0073 dal WIP 37dca9e21349c63980b4d36a31f9a384c59a8133 su
   runtime NOT_ESTABLISHED, PoC e Production NO-GO.
 
 Controllare la disposition di OCOR-DEV-REM-0073-BOOTSTRAP-RESPONSES. Se presente, riprendere OCOR-DEV-REM-0073 da a73e149abed4383a044f2a8bd927cfbd18d7670e secondo la scelta, verificando commit e digest. Altrimenti REM-0074 resta in attesa di un verifier che escluda OpenAI, Anthropic e Google anche al subentro. In assenza di tale garanzia, riprendere OCOR-DEV-REM-0075 da 6dc8773a8c793a137fac4b826c3fb399f9a357d3 in .ocor/worktrees/rem-0075-evidence-tools, iterazione 12 di stima 3, senza limite di iterazioni per decisione del PO, ciclo 0. Contratto e RED differenziali del produttore di riga 185 a 4133ee2f, ocor-dev-0061/build_evidence.py. Verificare la sorgente e distinguere i 13 risultati, la coppia e le voci del manifest a 42992d67. Rimisurare dopo REM-0074.
+
+## 2026-12-15T18:17:56Z — OCOR-DEV-REM-0075, iterazione 12 di stima 3, senza limite di iterazioni per decisione del PO. Ciclo di riparazione 0.
+
+- Codex (OpenAI, designazione ASTRA-63 `gpt-6.3-astra`). Base di stato
+  0278fe514597c3cc6a610a095433eaa9fae506a4, base del lavoro 018c04106c8b0094253072518ef7d9ed6a0d1126.
+  governed/ocor-dev-rem-0075-evidence-tools in .ocor/worktrees/rem-0075-evidence-tools,
+  da 6dc8773a a e04a21870ba0ad6c8ebd85b0020f135b56f49f63. Dossier
+  reports/assurance/OCOR-DEV-REM-0075-RCCAD/README.md, SHA-256
+  c74429e7356b09fd6502dd75d5ff7a9b0a47d307fa3fd51168bbde4441059b4f. Stima residua 22 iterazioni.
+- Contratto ad752abe, RED bb611330, 49 errori di import e un comando
+  assente. RED c5b34134 e b2aee8a2 sul port locale, un fallimento
+  ciascuno. GREEN cef70b265387fb81935e5a8ab57d685f647bf639. Riconciliati 297 casi
+  e 103 sottocasi con la sintesi del solo portfolio. Il caso senza nome
+  del tentativo interrotto rimane diagnostico. Corretto il caricamento
+  anche da pytest diretto. Ricostruzione in memoria di 0061 da 39 file
+  privati e dai blob di 4ab9cafc. Identici a 42992d67 record, raw e
+  manifest con i 13 legami. Respinte 39 omissioni e 39 alterazioni.
+  Nessuna riscrittura o riqualifica di 0061.
+- Checksum 8/8. Prima verifica incompleta e deriva sul report generato.
+  Con uv 0.12.5 e Python 3.12.11 isolati, preflight PASS, 14 PASS
+  e zero deriva su 1697 ingressi della base e 980 del WIP. Su base pulita,
+  bootstrap_ci_environment.py --execute --timeout 600, 11 servizi READY,
+  15 container, teardown senza residui. Regressione 611 PASS inclusi
+  52 test mirati, zero skip. Ruff, mypy strict, teste, lingua, scope e
+  RCCAD verdi. Assestato il solo hash del validatore del piano,
+  37 PASS e 2 NOT_EXECUTED (markdownlint e mmdc esterni). Campagna,
+  revisione preventiva, verifica e CI del WIP NOT_EXECUTED.
+- CURSOR-FUORI-DAL-LOOP (2026-12-15), ASSETTO-S1 e ASTRA-63. Registrati i ruoli correnti.
+  REM-0074 attende una decisione del PO che nomini un verifier ammesso, esclusi OpenAI, Anthropic e Google. Nessuna richiesta di verifica, ciclo 4, escalation o sigillo durante questa attesa. Candidato a3789188 invariato.
+- DR-STATUS-CLOSURE-SYNC (2026-11-09), python ~/.ocor-codex/rem-0073/resume-440e9e5b/dr.py.
+  229 voci, 152 intestazioni recenti, 29 storiche, zero assenti,
+  zero task integrati ancora elencati dai blocker non aperti.
+  Nessuna differenza nuova o correzione. Restano 53 differenze pregresse.
+  PREAMBLE-RECHECK-BEFORE-STOP, rilettura a 2026-12-15T18:17:56Z.
+  OCOR-DEV-REM-0073-BOOTSTRAP-RESPONSES (2026-12-15), opzione 1,
+  decisa per conto del PO, modello claude-fable-5-2, effort max.
+  Testo originale a 51a4aacb826664bd14642bbef02f3440c283f22c, SHA-256
+  a4c853ce10b49ab11645f5a956aaae131746a38a5dc6567d6951015db8881aaf. Disposition su
+  governed/decision-request-rem0073-bootstrap-responses a 3809900996a986bc580ce94a316723ff2b3d8684,
+  SHA-256 07ff4af90ac470712cd8a80681ddde2a270bd315d3032f358c3113a58ba29c0d.
+  Risposte di provisioning da convalidare nel consumatore di REM-0073.
+  La decisione è arrivata dopo il push del checkpoint di REM-0075.
+  Nessuna modifica al candidato REM-0073 in questa unità.
+  Stato su governed/state-sync-rem0075-builder61-20261215
+  in .ocor/worktrees/state-sync-rem0075-builder61-20261215. Percorso rapido entro 2700 s,
+  polling 30 s. CI entro 5400 s dalla prima run, polling 60 s.
+  E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+Riprendere OCOR-DEV-REM-0073 da a73e149abed4383a044f2a8bd927cfbd18d7670e in .ocor/worktrees/rem-0073-measured-weights su governed/ocor-dev-rem-0073-measured-weights, passo 26 di stima 4, senza limite di iterazioni per decisione del PO, ciclo 0. Applicare OCOR-DEV-REM-0073-BOOTSTRAP-RESPONSES (2026-12-15), opzione 1 a 51a4aacb. Riallineare a origin/main senza riscrivere la storia, ripetere i due inventari dei pin e i 943 legami. Stop su altri pin. Contratto, matrice e inventario dei consumatori prima del RED sulle risposte di provisioning in scripts/bootstrap_ci_environment.py, righe 586–672 e confini collegati. Solo aggiunte al guard. Prima chiudere l’autocontrollo, poi una sola coppia finale di regressioni 0075 e REM-0038.
