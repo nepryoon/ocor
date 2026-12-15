@@ -1718,3 +1718,67 @@ e mutazioni interne ed esterne. Preimmagine SHA-256 del supervisore
 482910bd80be00f2dd73c6a1e32fa17498341cac992c89acb551b659a0cb2311.
 Rollback per revert del delta e dei suoi test insieme. Depositi testuali
 in artefacts per digest, ammissioni esatte nel piano. Claim invariati.
+
+### Risultati della redazione al passo 28
+
+Contratto 1b6ff4fa. Con Python 3.12.11, extra test e lint congelati,
+il comando `python -m pytest -q --tb=short reports/tests/test_qualifying_campaign_guard.py -k test_redaction_`
+a 1072b6e6 ha dato 24 FAIL e 12 PASS. In tutti e sette i casi di
+omissione il controllo dei byte ha rilevato il marcatore sintetico.
+Primo GREEN d5a5fd88. Il controllo dei tipi ha poi segnalato un nome
+non esportato. Ora i valori provengono dalla mappa chiusa già convalidata,
+escluso il solo percorso SPIRE. A 00304c13 con lo stesso comando e
+`-k test_redaction_observer_change_after_start` due FAIL su due.
+Il controllo in apertura lasciava scoperto il cambio fra due letture.
+Sul commit b15120cd26340c3e04eb5e07c2df23b5fbf0d877 l'osservatore
+verifica la mappa prima delle interrogazioni e delle scritture, e al
+primo errore sospende la raccolta dei contenuti. La perdita del canale
+diagnostico resta separata dall'esito dei test. La prova copre le
+riletture, senza ipotizzare un blocco atomico del filesystem fra esse.
+
+Sul commit cd36575ac898100c8aa0e64584e69926c9249d66 il primo comando
+ha dato 39 PASS. L'oracolo test_redaction_binding_oracle confronta la
+serializzazione JSON canonica di tutte le 40320 permutazioni con una
+sola impronta calcolata in memoria, distingue le 28 trasposizioni di
+valori e confronta i 256 sottoinsiemi con la validazione del bootstrap.
+La fixture ripristinata per AST coincide con quella iniziale nel modulo
+storico. Il guard kind inverte solo gli intervalli autorizzati.
+In Bash, `python -m pytest -q --tb=short reports/tests/{test_qualifying_campaign_guard,test_kind_teardown_observation,test_local_lane_campaign,test_ci_fuseki_archive,test_fuseki_archive_acquisition}.py`
+ha dato 1802 PASS al primo GREEN, 1804 PASS al secondo e
+1805 passed, 950 subtests passed in 83.27s (0:01:23) all'aggiunta dell'oracolo.
+Nessuno skip. Nessuna somma fra esecuzioni.
+
+Prova operativa a d5a5fd88 e b15120cd su checkout nuovi con umask 022
+e credenziali effimere, da shell pulita. Comandi
+`python scripts/bootstrap_ci_environment.py --execute --timeout 600`
+e `python scripts/bootstrap_ci_environment.py --teardown --execute`.
+Undici servizi READY e 15 container nello stack. Verificati su disco
+i due ingressi esportati come in CI. In un secondo checkout identico,
+profilo sintetico privato con sette marcatori distinti e percorso SPIRE
+locale. _publish_report oscura i sette valori e respinge ognuna delle
+sette omissioni senza pubblicazione. Il processo start_health_observer
+riceve un evento unhealthy reale da un container di prova ocor-poc-rem0073
+isolato senza rete con l'immagine Python fissata in compose.profiles.yaml,
+healthcheck false ogni secondo e un tentativo. I sette marcatori del log
+Docker risultano oscurati nel journal. Un figlio con file incompleto e
+uno con chiavi scambiate terminano senza journal, con sola indisponibilità.
+Container rimosso e teardown senza residui. Nessun dato di autenticazione
+o impronta della mappa conservati. Nessun credito qualificante.
+
+Depositi in `artefacts/<sha256>.log`. I RED conservano digest grezzo,
+exit code, nomi delle funzioni senza parametri e conteggi. Restano da
+completare autocontrollo trasversale e riqualifiche 0075 e REM-0038
+prima della revisione preventiva.
+
+| Passaggio | SHA-256 |
+| --- | --- |
+| pins | 00b6a8807575b5e1b4a32bd6275b0a048de8582d5c471ce2264383af32f00cff |
+| final-six | 83adfa96d7c1ca84ddc9afe86f528ef05cd8038dad616abaa0a658da4f5793ca |
+| red.projection | ff6230c18058a07236ce6d0b35ea20a2b2f09ff159a7fb17f3f1b0d197a75758 |
+| red2.projection | 76d4bd9c3f9e21aed139c96d2e399d5d4623a2a0f046b1a63e8d7a5749509dc7 |
+| green | 3f8b4d9e2d7d94ed500afc62b8ad6f67588a30842c0655063abd04ad8ba8cd4b |
+| final | 125872e0e81613a2f9db709dd5365855cd8344a3211248c9218b2850c1962ce1 |
+| oracle | 9f4039c592078c1d67d4c50deb091c235e1b3867624fce7411ce043508c952cb |
+| complete | 11460b99a77fa989b3b0f17667f9ed11edc61e7356663430d27a72e57e14048c |
+| livefinal/proof | 4f31d2d850a391c6fa2bfc3399f6a6f444452c8c5179eb9611ca905486cfd7a2 |
+| livefinal/teardown | ad016c68db4b29d6fcb3b5ed48d61165937639f5a25ceaa6a6c05bdcc295fb3a |
