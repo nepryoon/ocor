@@ -3271,3 +3271,148 @@ def test_recorder_exit_after_requested_sigterm(tmp_path, monkeypatch, status):
             recorder.finish()
         assert read()["errors"]
     assert attempts.count("terminate") == 1
+
+
+@pytest.mark.parametrize("fail_pytest", [False, True])
+@pytest.mark.parametrize("fault", [
+    "none", "env", "missing", "log", "xml", "rename", "late", "combined", "partial",
+])
+def test_publication_private_until_atomic_replace(tmp_path, monkeypatch, capsys, fail_pytest, fault):
+    import os
+    from unittest.mock import Mock
+
+    token = "unit-private-value"
+    output, json = stub_completed_campaign(tmp_path, monkeypatch, seconds=1)
+    output.mkdir()
+    xml = "runtime_junit_post_approval.xml"
+    log = "post_remediation_runtime.log"
+    kube = "kubernetes-diagnostics.log"
+    docker = "docker-stats.log"
+    destinations = {xml, log, kube, docker}
+    for name in destinations:
+        (output / name).write_text("stale")
+    raw = []
+    opened = []
+    replaced = []
+    violations = []
+
+    def observe():
+        for path in output.rglob("*"):
+            if path.is_file() and (token.encode() in path.read_bytes() or path.read_bytes() == b"stale"):
+                violations.append(path.name)
+
+    def producer(path):
+        raw.append(path)
+        if path.is_relative_to(output) or path.parent.stat().st_mode & 0o077:
+            violations.append("not private")
+        observe()
+
+    def diagnostic(path):
+        path.write_text(token + " detail")
+        producer(path)
+        if fault == "partial":
+            raise OSError(token)
+
+    monkeypatch.setattr(GUARD, "collect_kubernetes_diagnostics", diagnostic)
+    monkeypatch.setattr(GUARD, "collect_stack_diagnostics", lambda _, path: diagnostic(path))
+    recorder = Mock()
+    monkeypatch.setattr(GUARD, "SessionRecorder", lambda _: recorder)
+    if fault == "combined":
+        recorder.finish.side_effect = OSError(token)
+        monkeypatch.setattr(GUARD, "stop", Mock(side_effect=GUARD.CampaignError(token)))
+
+    def launch(argv, *, stdout, **kwargs):
+        path = Path(next(arg.split("=", 1)[1] for arg in argv if arg.startswith("--junitxml=")))
+        path.write_text('<testsuite tests="1"><testcase classname="tests.tasks.test_ocor_dev_0048">'
+                        '<system-out>' + token + '</system-out></testcase></testsuite>')
+        stdout.write(token)
+        stdout.flush()
+        for item in (Path(stdout.name), path):
+            producer(item)
+            if fault == "late":
+                opened.append(item.open("a"))
+        if fault == "env":
+            (tmp_path / ".ocor/bootstrap.env").write_bytes(b"\\xff")
+        if fault == "missing":
+            (tmp_path / ".ocor/bootstrap.env").unlink()
+        return Mock(pid=99999, returncode=int(fail_pytest), poll=lambda: int(fail_pytest))
+
+    monkeypatch.setattr(GUARD.subprocess, "Popen", launch)
+    original_scrub = GUARD.redact_campaign_log
+
+    def scrub(repository, path):
+        observe()
+        if fault == "combined" or (fault, path.name) in {("log", log), ("xml", xml)}:
+            path.write_text("partial " + token)
+            raise OSError(token)
+        original_scrub(repository, path)
+
+    monkeypatch.setattr(GUARD, "redact_campaign_log", scrub)
+    replace = os.replace
+
+    def publish(source, target, *args, **kwargs):
+        target = Path(target)
+        if target.parent == output and target.name in destinations:
+            observe()
+            assert token.encode() not in Path(source).read_bytes()
+            assert not target.exists()
+            if fault == "rename" and target.name == xml:
+                raise OSError(token)
+            replaced.append(target.name)
+        return replace(source, target, *args, **kwargs)
+
+    monkeypatch.setattr(os, "replace", publish)
+    try:
+        rc = GUARD.main()
+        for stream in opened:
+            stream.write(token)
+    finally:
+        for stream in opened:
+            stream.close()
+    observe()
+    stdout, stderr = capsys.readouterr()
+    assert not violations
+    assert token not in stdout + stderr
+    reply = json.loads(stdout)
+    assert reply == json.loads((output / "campaign_result.json").read_bytes())
+    success = not fail_pytest and fault in {"none", "late", "partial"}
+    assert rc == int(not success)
+    assert reply["status"] == ("PASS" if success else "FAIL")
+    assert ("counts" in reply) == success
+    recorder.finish.assert_called_once()
+    assert all(not path.exists() for path in raw)
+    expected = {xml, log}
+    if fail_pytest and fault != "partial":
+        expected |= {kube, docker}
+    if fault in {"missing", "env", "combined"}:
+        expected.clear()
+    elif fault == "log":
+        expected.remove(log)
+    elif fault in {"xml", "rename"}:
+        expected.remove(xml)
+    assert sorted(replaced) == sorted(expected)
+    assert {p.name for p in output.iterdir()} & destinations == expected
+    for name in expected:
+        assert "[REDACTED]" in (output / name).read_text()
+
+
+@pytest.mark.parametrize("launcher", [False, True])
+def test_publication_real_child_argv(tmp_path, monkeypatch, launcher):
+    import subprocess
+    import json
+
+    output = tmp_path / "out"
+    output.mkdir()
+    raw = tmp_path / "private" / "runtime_junit_post_approval.xml"
+    observed, marker = _argv_probe(tmp_path, monkeypatch)
+    selection = ["tests/test_order.py::test_two", "tests/test_order.py::test_one"]
+    monkeypatch.setattr(GUARD, "command_vector_fits", lambda *_: not launcher)
+    command = GUARD.part_pytest_command(output, selection, env={}, spec_path=output / "selection.json",
+                                       junit=raw)
+    subprocess.run(command, cwd=tmp_path, env=GUARD.pytest_environment(tmp_path), timeout=15, check=True)
+    assert marker.read_text() == "ran"
+    assert json.loads(observed.read_bytes()) == [
+        "pytest", "-v", "--cov=src", "--cov-report=term-missing",
+        f"--cov-report=json:{output / 'runtime_coverage_post_approval.json'}",
+        f"--junitxml={raw}", *selection,
+    ]
