@@ -1298,3 +1298,35 @@ risultato stampato dal codice di uscita e confrontare anche un cambio
 del solo ordine delle funzioni o dei decorator. Nessun port in questo
 passo. Restano invariati E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED,
 PoC e Production NO-GO.
+
+## REM-0075, iterazione 11 di stima 3, senza limite di iterazioni per decisione del PO
+
+Ciclo di riparazione 0. Codex (OpenAI, designazione ASTRA-63
+`gpt-6.3-astra`). Base del passo `027f31be`. Autorità e impronte delle
+quattro sorgenti come nell'inventario alle righe 111, 115, 119 e 120
+di `4133ee2f`, ricontrollate prima del port. Questa iterazione riguarda
+solo i confronti AST. Nessuna modifica alle prove di ammissione di CI.
+
+### Contratto prima del RED
+
+Dalla radice del worktree, Python 3.12.11. Estendere
+`scripts/evidence_tools/ast_compare.py` e
+`reports/tests/test_rem0075_ast_compare.py`. Unica nuova ammissione nel
+validatore del piano per `scripts/evidence_tools/guard_equivalence.py`,
+con assestamento dei due file del piano. Le differenze danno uscita 0,
+anche per OTHER_DIFFERENCES. Errori di lettura o sintassi danno uscita
+non zero. Vietato importare i moduli confrontati. Oracoli indipendenti
+dal port, con confronto di stdout byte per byte e controllo separato
+dell'uscita. I test usano dati sintetici o oggetti Git del repository,
+senza dipendenze dalla directory privata del loop.
+
+| Riga | Comando e risultato atteso | Controprova |
+| --- | --- | --- |
+| 111 | `guard_equivalence.py ROOT BASE` ripete i 34 casi e le quattro sonde storiche. ROOT alla revisione e92bdef5, BASE 82b71d0. SHA-256 del JSON completo con LF finale `ea005446ad600a79091b54d39cf7d80c265b4b93e23aabdad7a208af96f4d153`. Usare soltanto le definizioni delle prove storiche dal blob fissato di e92bdef5 con verifica dell'impronta. | Le due ricollocazioni e le due variazioni di commento discriminano i tre controlli. Rifiutare mutazioni senza effetto e input mancanti. |
+| 115 | `ast_compare.py --rename BASE PATH...` applica la mappa agli attributi e alle costanti stringa esatte, salvo le due costanti negative di 0048. Stampa conteggi e differenze di riga nell'ordine degli argomenti. | Un altro attributo, uno scambio di decorator o un hunk non uno a uno cambia il verdetto. |
+| 119 | `ast_compare.py --detail BASE PATH...` confronta per nome semplice in ordine di visita, comprese funzioni asincrone, helper e metodi. Assert per espressione e numero, raises e decorator come multinsiemi. JSON indentato di uno spazio, nell'ordine dei file. | Cambio di espressione, numero, raises o decorator. Invertire solo l'ordine dei decorator o delle funzioni non genera un delta. Distinguere le due revisioni di REM-0060. |
+| 120 | `ast_compare.py --execution ROOT` confronta il modulo di test di check_execution_commit_inputs con 7e9c16b4. Nome qualificato dalle classi, corpo intero con decorator, SHA-256 sui byte dei file. | Metodi omonimi, aggiunta, rimozione e cambio del solo ordine dei decorator. Lo scambio di funzioni indipendenti cambia il digest del file ma non quello dei singoli nodi. |
+
+Per il riscontro reale usare le quattro destinazioni identificate al
+passo 10. Richiedere i byte integrali anche per il dettaglio delle righe
+di REM-0054 e per le due uscite di REM-0060. Nessun credito qualificante.
