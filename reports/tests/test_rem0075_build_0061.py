@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import json
 import subprocess
 import sys
@@ -20,11 +21,13 @@ CODE = "4ab9cafc0935fc62e8a8862f582330522793a885"
 TOOL = ROOT / "scripts/evidence_tools/build_0061.py"
 
 
-@pytest.fixture
+@pytest.fixture(scope="module")
 def builder() -> Any:
-    from scripts.evidence_tools import build_0061
-
-    return build_0061
+    spec = importlib.util.spec_from_file_location("build_0061", TOOL)
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 @pytest.fixture

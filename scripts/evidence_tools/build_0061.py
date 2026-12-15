@@ -1,0 +1,669 @@
+"""Rebuild the first 0061 G6 deposit in memory from the original capture.
+
+Usage: python scripts/evidence_tools/build_0061.py ARCHIVE
+Only the original, digest-bound profile is supported. Never execute archived
+scripts, publish private capture bytes or overwrite the sealed repository.
+"""
+
+from __future__ import annotations
+
+import ast
+import hashlib
+import json
+import re
+import subprocess
+import sys
+import xml.etree.ElementTree as ET
+from collections import Counter
+from pathlib import Path
+from typing import Any
+
+type Row = dict[str, Any]
+TASK = "OCOR-DEV-0061"
+CODE = "4ab9cafc0935fc62e8a8862f582330522793a885"
+CREATED = "2026-10-26T09:15:09Z"
+ARCHIVE = "fb0a8cf80b6e36e3d3ea32e3fba196d0da64fe50ed46db941dc38915abe854dc"
+LABELS = (
+    "inputs",
+    "sync-lint",
+    "harness",
+    "drift",
+    "ruff",
+    "mypy",
+    "language",
+    "rccad",
+    "scope",
+    "plan",
+    "reports-portfolio",
+    "task-run-1",
+    "task-run-2",
+    "task-run-3",
+    "task-validation-command-project",
+)
+MODULE = "ocor-runtime/tests/conformance/fgm/test_fgm_01_10.py"
+FIXTURE_MODULES = [
+    "ocor-runtime/tests/tasks/test_ocor_dev_0051.py",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0052.py",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0053.py",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0054.py",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0055.py",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0057.py",
+    "ocor-runtime/tests/tasks/test_ocor_dev_0059.py",
+    "ocor-runtime/tests/tasks/test_ocor_dev_rem_0023.py",
+]
+RUNTIME_MODULES = [
+    f"ocor-runtime/src/ocor_runtime/memory/{n}.py"
+    for n in (
+        "model",
+        "stores",
+        "embeddings",
+        "retrieval",
+        "consolidation",
+        "lifecycle",
+        "context",
+        "operations",
+    )
+]
+INPUT_PATHS = [MODULE, *FIXTURE_MODULES, *RUNTIME_MODULES]
+
+
+ARTIFACTS = [
+    (
+        "full-suite-junit",
+        "full/runtime_junit_post_approval.xml",
+        "JUnit XML (parameterized names published as SHA256) of the governed serial full suite (scripts/run_qualifying_campaign.py --repository . --expected-head <code commit>)",
+    ),
+    (
+        "full-suite-campaign-result",
+        "full/campaign_result.json",
+        "run_qualifying_campaign.py result (75-min limit, stack guard, required modules)",
+    ),
+    (
+        "exact-junit-union",
+        "q/exact-junit-union.json",
+        "unsharded full JUnit exact multiset match with pytest --collect-only on the same HEAD: no missing/duplicate/extra/skipped test",
+    ),
+    (
+        "full-kind-teardown",
+        "full/kind-teardown-observations.json",
+        "repository kind v2 guard: destroy/remover proof and rejection observations",
+    ),
+    (
+        "task-junit",
+        "q/task-3.xml",
+        "JUnit XML of task-run-3 (third of three consecutive live runs of the FGM module)",
+    ),
+    (
+        "validation-command-junit",
+        "q/task-validation-command-project.xml",
+        "JUnit XML of the backlog validation command scoped to the runtime project",
+    ),
+    (
+        "reports-portfolio-junit",
+        "q/reports-portfolio.xml",
+        "JUnit XML of the reports/tests portfolio",
+    ),
+    (
+        "mutation-probe-result",
+        "q/mutation-probe.json",
+        "one mutant per FGM identifier removes the runtime control its case relies on, in a git-archive scratch of the code commit; M0 baseline 0 failed; each mutant must fail the FGM module",
+    ),
+    (
+        "mutation-probe-script",
+        "mutation_probe.py",
+        "exact mutation harness, archived for reproduction",
+    ),
+    (
+        "stack-summary",
+        "q/stack-summary.json",
+        "ocor-bootstrap services running, no OOM, zero restarts, before the task runs",
+    ),
+    (
+        "toolchain-lock-match",
+        "q/toolchain.json",
+        "infra/toolchain.lock.json tools matched by version and sha256 on the campaign PATH",
+    ),
+    (
+        "session-teardown-result",
+        "q/teardown.json",
+        "final documented bootstrap teardown: zero owned containers/volumes/networks",
+    ),
+    ("evidence-builder-script", "build_evidence.py", "exact evidence builder"),
+    ("gate-runner-script", "gates.py", "exact clean-shell gate runner"),
+]
+INTERRUPTED = [
+    (
+        "diagnostic-attempt1-campaign-result",
+        "attempts/attempt1-host-battery-critical/full/campaign_result.json",
+        "first locked-toolchain full suite: 75-minute limit reached at 3060/3202 cases with 0 failures/errors/skips",
+    ),
+    (
+        "diagnostic-attempt1-campaign-log",
+        "attempts/attempt1-host-battery-critical/full-suite.log",
+        "run_qualifying_campaign.py log of the first locked-toolchain full suite",
+    ),
+    (
+        "diagnostic-attempt1-junit",
+        "attempts/attempt1-host-battery-critical/full/runtime_junit_post_approval.xml",
+        "partial JUnit of the first locked-toolchain full suite (per-case times used for the timing analysis)",
+    ),
+    (
+        "diagnostic-attempt1-analysis",
+        "attempts/attempt1-host-battery-critical/attempt1-analysis.json",
+        "per-module timing against the same-host REM-0031 reference and the UPower battery history: critical battery 07:40-07:57Z explains the 1.9-8.4x slowdown of the live memory modules",
+    ),
+    (
+        "diagnostic-attempt1-power-supply",
+        "attempts/attempt1-host-battery-critical/power-supply-now.txt",
+        "power supply state read after the attempt (mains online, battery charging from 7%)",
+    ),
+]
+
+
+def sha(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def acquire(root: Path, name: str) -> bytes:
+    path = root
+    for part in name.split("/"):
+        if part in ("", ".", ".."):
+            raise ValueError
+        path = path / part
+        if path.is_symlink():
+            raise ValueError
+    if not path.is_file():
+        raise ValueError
+    with path.open("rb") as stream:
+        data = stream.read(2097153)
+    if len(data) > 2097152:
+        raise ValueError
+    return data
+
+
+def verify_sources(files: dict[str, bytes]) -> None:
+    digests = {k: sha(data) for k, data in files.items()}
+    if sha(json.dumps(digests, sort_keys=True).encode()) != ARCHIVE:
+        raise ValueError
+
+
+def capture(root: Path) -> dict[str, bytes]:
+    if root.is_symlink():
+        raise ValueError
+    paths = [
+        "q/commands.json",
+        "evidence_meta.json",
+        "red-absent.log",
+        "power-monitor.log",
+        "attempts/attempt0-host-toolchain/full-suite.log",
+        *(f"q/{label}.log" for label in LABELS),
+        *(path for _, path, _ in ARTIFACTS + INTERRUPTED),
+    ]
+    files = {path: acquire(root, path) for path in paths}
+    # Authenticate *all* bytes before parsing the first field. In particular,
+    # command labels cannot choose paths and no live secrets are required.
+    verify_sources(files)
+    return files
+
+
+def git(kind: str, path: str) -> bytes:
+    return subprocess.check_output(
+        ["git", "--no-replace-objects", "cat-file", kind, f"{CODE}:{path}"],
+        cwd=Path(__file__).resolve().parents[2],
+        stderr=subprocess.DEVNULL,
+        timeout=15,
+    )
+
+
+class Log:
+    def __init__(self) -> None:
+        self.lines: list[str] = []
+        self.sources: dict[str, str] = {}
+        self.identities: dict[str, int] = {}
+
+    def add(self, label: str, command: str, exit_code: int, data: bytes) -> str:
+        if label in self.sources:
+            raise ValueError
+        source = sha(data)
+        if label.endswith("junit"):
+            root = ET.fromstring(data)
+            total = 0
+            for case in root.iter("testcase"):
+                name = case.get("name", "")
+                if "[" in name:
+                    case.set(
+                        "name",
+                        name.split("[", 1)[0] + "[sha256:" + sha(name.encode()) + "]",
+                    )
+                    total += 1
+            self.identities[label] = total
+            data = ET.tostring(root, encoding="utf-8")
+        digest = sha(data)
+        self.lines.append(
+            json.dumps(
+                dict(
+                    label=label,
+                    command=command,
+                    exit_code=exit_code,
+                    sha256=digest,
+                    output=data.decode(),
+                ),
+                sort_keys=True,
+                ensure_ascii=False,
+            )
+        )
+        self.sources[label] = source
+        return digest
+
+    def bytes(self) -> bytes:
+        return ("\n".join(self.lines) + "\n").encode()
+
+
+def counts(outcomes: list[str]) -> dict[str, int]:
+    return dict(
+        passed=outcomes.count("passed"),
+        failed=outcomes.count("failed"),
+        skipped=outcomes.count("skipped"),
+        not_executed=0,
+    )
+
+
+def cases(data: bytes, *, subtests: int = 0) -> list[tuple[str, str]]:
+    root = ET.fromstring(data)
+    suites = [root] if root.tag == "testsuite" else list(root)
+    result = []
+    if not suites or (subtests and len(suites) != 1):
+        raise ValueError
+    for suite in suites:
+        actual: Counter[str] = Counter()
+        if suite.tag != "testsuite":
+            raise ValueError
+        for case in suite.findall("testcase"):
+            flags = [c.tag for c in case if c.tag in ("failure", "error", "skipped")]
+            if len(flags) > 1 or not case.get("name"):
+                raise ValueError
+            flag = flags[0] if flags else "passed"
+            actual[flag] += 1
+            result.append(
+                (
+                    case.attrib["name"],
+                    "failed" if flag in ("failure", "error") else flag,
+                )
+            )
+        if (
+            int(suite.attrib["tests"]) != actual.total() + subtests
+            or int(suite.attrib["failures"]) != actual["failure"]
+            or int(suite.attrib["errors"]) != actual["error"]
+            or int(suite.attrib["skipped"]) != actual["skipped"]
+        ):
+            raise ValueError
+    return result
+
+
+def bind(source: bytes, data: bytes) -> tuple[list[str], list[Row]]:
+    body = ast.parse(source).body
+    (campaign,) = [
+        n.value
+        for n in body
+        if isinstance(n, ast.AnnAssign)
+        and isinstance(n.target, ast.Name)
+        and n.target.id == "CAMPAIGN"
+    ]
+    if not isinstance(campaign, ast.Dict):
+        raise ValueError
+    bindings = ast.literal_eval(campaign)
+    if len(campaign.keys) != 10 or list(bindings) != [
+        f"FGM-{i:02}" for i in range(1, 11)
+    ]:
+        raise ValueError
+    functions = [
+        n for n in body if isinstance(n, ast.FunctionDef) and n.name.startswith("test_")
+    ]
+    live = {
+        n.name
+        for n in functions
+        if [a.arg for a in n.args.args] == ["campaign"]
+        and not (
+            n.args.kwonlyargs or n.args.posonlyargs or n.args.vararg or n.args.kwarg
+        )
+    }
+    names = {n.name for n in functions}
+    results = cases(data)
+    outcomes = dict(results)
+    if not (
+        len(names) == len(functions) == len(results) == 22
+        and names == outcomes.keys()
+        and len(live) == 20
+    ):
+        raise ValueError
+    rows = []
+    for fgm, (scenario, oracle, reqs) in bindings.items():
+        prefix = f"test_fgm_{fgm[4:]}_"
+        tests = sorted(t for t in live if t.startswith(prefix))
+        (positive,) = [t for t in tests if t.startswith(prefix + "positive_")]
+        (negative,) = [t for t in tests if t.startswith(prefix + "negative_")]
+        res = counts([outcomes[t] for t in tests])
+        for req in reqs:
+            rows.append(
+                dict(
+                    case_id=f"{TASK}-{fgm}-{req}",
+                    fgm_id=fgm,
+                    requirement_id=req,
+                    lld_v1_1_section_7_2=dict(scenario=scenario, oracle=oracle),
+                    positive_test=positive,
+                    negative_test=negative,
+                    real_backend_tests=tests,
+                    required_backend="real memory metadata/content/full-text/vector stack: PostgreSQL 16, Qdrant 1.15.1, OpenBao 2.6.2 transit",
+                    result=res,
+                    status="PASS" if res["passed"] == 2 else "FAIL",
+                )
+            )
+    if len(rows) != 13 or len({r["case_id"] for r in rows}) != 13:
+        raise ValueError
+    return sorted(names - live), rows
+
+
+def manifest(previous: Row, rows: list[Row], ev: bytes, raw: bytes) -> Row:
+    artifacts = [
+        a for a in previous["artifacts"] if a["task_id"] not in (TASK, TASK + "-RAW")
+    ]
+    results = [r for r in previous["requirement_results"] if r["task_id"] != TASK]
+    digest = sha(raw)
+    artifacts.extend(
+        [
+            dict(path=TASK + ".json", sha256=sha(ev), task_id=TASK),
+            dict(path=TASK + ".log", sha256=digest, task_id=TASK + "-RAW"),
+        ]
+    )
+    for row in rows:
+        results.append(
+            dict(
+                case_id=row["case_id"],
+                evidence_path=TASK + ".json",
+                fgm_id=row["fgm_id"],
+                raw_output_path=TASK + ".log",
+                raw_output_sha256=digest,
+                requirement_id=row["requirement_id"],
+                status=row["status"],
+                task_id=TASK,
+                tests=row["real_backend_tests"],
+            )
+        )
+    return dict(previous, artifacts=artifacts, requirement_results=results)
+
+
+def artifact(
+    log: Log, label: str, note: str, data: bytes, summary: bytes | None = None
+) -> Row:
+    cmd = f"captured artifact: {note}"
+    entry: Row = dict(
+        label=label,
+        command=cmd,
+        raw_sha256=log.add(label, cmd, 0, data),
+        status="PASS",
+        exit_code=0,
+    )
+    if label.endswith("junit"):
+        if label == "reports-portfolio-junit":
+            # Pytest included successful subtests only in the suite counter.
+            # Reconcile the original transcript without fabricating identities.
+            match = re.fullmatch(
+                rb"(\d+) passed, (\d+) subtests passed in [0-9]+\.[0-9]+s",
+                (summary or b"").strip().split(b"\n")[-1],
+            )
+            if not match:
+                raise ValueError
+            passed, subtests = map(int, match.groups())
+            result = counts([o for _, o in cases(data, subtests=subtests)])
+            if result["passed"] != passed:
+                raise ValueError
+            result["passed"] += subtests
+        else:
+            if summary is not None:
+                raise ValueError
+            result = counts([o for _, o in cases(data)])
+        entry["result"] = result
+        if result["failed"] or result["skipped"]:
+            entry["status"] = "FAIL"
+    elif label == "full-suite-campaign-result":
+        res = json.loads(data)
+        c = res["counts"]
+        if (
+            res["status"] != "PASS"
+            or res["candidate_head"] != CODE
+            or c["errors"]
+            or c["failures"]
+            or c["skipped"]
+        ):
+            entry["status"] = "FAIL"
+        entry["result"] = dict(
+            passed=c["tests"],
+            failed=c["errors"] + c["failures"],
+            skipped=c["skipped"],
+            not_executed=0,
+        )
+    elif label in ("session-teardown-result", "exact-junit-union"):
+        if json.loads(data)["status"] != "PASS":
+            entry["status"] = "FAIL"
+    elif label == "mutation-probe-result":
+        probe = json.loads(data)
+        total = len(probe["mutants"])
+        failed = len(probe["survivors"])
+        entry["result"] = dict(mutants=total, killed=total - failed, failed=failed)
+        if failed or probe["M0-baseline"]["exit_code"] != 0:
+            entry["status"] = "FAIL"
+    return entry
+
+
+def command_rows(files: dict[str, bytes], log: Log) -> list[Row]:
+    rows = json.loads(files["q/commands.json"])
+    worktree = rows[2]["command"][0].removesuffix("/ocor-runtime/.venv/bin/python")
+    home = Path(worktree).parents[4]
+    entries = []
+    for label, row in zip(LABELS, rows, strict=True):
+        if row["label"] != label or row["head_sha"] != CODE:
+            raise ValueError
+        cmd = (
+            " ".join(row["command"])
+            .replace(worktree, "<worktree>")
+            .replace(str(home), "~")
+        )
+        if row.get("environment"):
+            cmd = f"{row['environment']} {cmd}"
+        entry = {
+            k: row[k]
+            for k in ("label", "exit_code", "status", "duration_seconds", "head_sha")
+        }
+        entry.update(
+            command=cmd,
+            raw_sha256=log.add(label, cmd, row["exit_code"], files[f"q/{label}.log"]),
+        )
+        if row.get("restored_tracked_rewrites"):
+            entry["restored_tracked_rewrites"] = row["restored_tracked_rewrites"]
+        if "result" in row:
+            r = row["result"]
+            entry["result"] = dict(
+                passed=r["passed"],
+                failed=r["failed"] + r["errors"],
+                skipped=r["skipped"],
+                not_executed=0,
+            )
+        entries.append(entry)
+    return entries
+
+
+def build(root: Path) -> tuple[bytes, bytes, bytes]:
+    files = capture(root)
+    log = Log()
+    commands = command_rows(files, log)
+    commands.extend(
+        artifact(
+            log,
+            label,
+            note,
+            files[path],
+            files["q/reports-portfolio.log"]
+            if label == "reports-portfolio-junit"
+            else None,
+        )
+        for label, path, note in ARTIFACTS
+    )
+    observations: list[Row] = []
+    red_digest = log.add(
+        "tdd-red-module-absent",
+        "RED before the module existed (git archive of origin/main 607ed958899c): <worktree>/ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider ocor-runtime/tests/conformance/fgm/test_fgm_01_10.py",
+        4,
+        files["red-absent.log"],
+    )
+    observations.append(
+        {
+            "label": "diagnostic-attempt0-host-toolchain",
+            "note": "NOT_EXECUTED, never counted: a first full-suite start on the same code commit used host tools that do not match infra/toolchain.lock.json (uv 0.13.5, docker CLI 29.9.2, node 22) and lacked the locked kind/helm/kubectl; the implementer interrupted it with SIGINT before any result, tore the stack down and re-bootstrapped with the locked toolchain; the qualifying campaign is the later complete run",
+            "raw_sha256": log.add(
+                "diagnostic-attempt0-host-toolchain",
+                "interrupted non-qualifying start (never PASS or FAIL)",
+                1,
+                files["attempts/attempt0-host-toolchain/full-suite.log"],
+            ),
+        }
+    )
+    pm = files["power-monitor.log"]
+    pm_lines = pm.decode().splitlines()
+    off = [line.split()[0] for line in pm_lines if " ac=0 " in line]
+    observations.append(
+        {
+            "label": "full-suite-power-monitor",
+            "raw_sha256": log.add(
+                "full-suite-power-monitor",
+                "per-minute mains/battery/load samples during the qualifying full suite",
+                0,
+                pm,
+            ),
+            "note": f"context only, not a gate: mains online in {len(pm_lines) - len(off)} of {len(pm_lines)} per-minute samples; on battery at {', '.join(off) or 'none'} (battery not critical, >= 20%); the qualifying full suite PASS 3202/3202 in its archived campaign result.",
+        }
+    )
+    for label, path, note in INTERRUPTED:
+        observations.append(
+            {
+                "label": label,
+                "note": "NOT_EXECUTED (infrastructure interruption: host on critical battery), never counted as PASS or FAIL; the qualifying campaign is the complete repeat on mains power. "
+                + note,
+                "raw_sha256": log.add(
+                    label,
+                    f"diagnostic artifact: {note}",
+                    1 if label.endswith("result") else 0,
+                    files[path],
+                ),
+            }
+        )
+    raw = log.bytes()
+    blobs = {path: git("blob", path) for path in INPUT_PATHS}
+    structural, requirement_results = bind(blobs[MODULE], files["q/task-3.xml"])
+    tree = subprocess.check_output(
+        ["git", "--no-replace-objects", "rev-parse", CODE + ":inputs"],
+        cwd=Path(__file__).resolve().parents[2],
+        stderr=subprocess.DEVNULL,
+        timeout=15,
+    )
+    inputs = {
+        "inputs_tree": tree.decode().strip(),
+        **{p: sha(b) for p, b in blobs.items()},
+    }
+    meta = json.loads(files["evidence_meta.json"])
+    record = {
+        "schema_version": "1.0",
+        "task_id": TASK,
+        "repair_cycle": meta["repair_cycle"],
+        "status": "CANDIDATE_AWAITING_INDEPENDENT_VERIFICATION",
+        "result": "PASS",
+        "commit": CODE,
+        "created_at": CREATED,
+        "environment": meta["environment"],
+        "inputs": inputs,
+        "inputs_tree_definition": "git rev-parse <commit>:inputs (tree della directory inputs/ immutabile)",
+        "raw_output_format": "JSONL: una riga per comando/artefatto con label, command, exit_code, sha256 dei byte UTF-8 archiviati e output integrale; le credenziali locali generate (valori di .ocor/bootstrap.env) sono sostituite prima dell'archiviazione e dell'hash; DSN mostrato come <local generated credential>",
+        "raw_output_redactions": {},
+        "raw_output_sha256": sha(raw),
+        "commands": commands,
+        "parameterized_case_identity_publication": {
+            "authority": "REM-0019-SEALED-SYNTHETIC-SECRET-SCANNER (2026-10-15)",
+            "method": "All parametrized JUnit testcase names retain the test function name and replace the full parameterized identity by SHA256; only publication changes, original counts and local exact JUnit union unchanged",
+            "redacted_identity_counts": log.identities,
+            "acquired_source_sha256_before_publication_redaction": log.sources,
+        },
+        "backend_classification": "AST: a test whose only parameter is the campaign fixture (real PostgreSQL 16, Qdrant 1.15.1 and OpenBao 2.6.2) is a real_backend test; every FGM positive and negative case is one; the two structural tests take no fixture and are never counted as FGM results",
+        "structural_tests": structural,
+        "requirement_results": requirement_results,
+        "observations": observations,
+        "tdd": dict(meta["tdd"], red_raw_sha256=red_digest),
+        "sealed_dependencies": meta["sealed_dependencies"],
+        "session_teardown": json.loads(files["q/teardown.json"]),
+        "design": meta["design"],
+        "normative_interpretations": meta["normative_interpretations"],
+        "residual_risks": meta["residual_risks"],
+        "requirement_coverage_note": meta["requirement_coverage_note"],
+        "rollback_procedure_verified": meta["rollback"],
+        "roles": meta["roles"],
+        "reproducible_check": meta["reproducible_check"],
+        "claims": {
+            "E1": 0,
+            "E2": 0,
+            "PoC_GO": "NO-GO",
+            "Production_readiness": "NO_GO",
+            "runtime_conformance": "NOT_ESTABLISHED",
+        },
+    }
+    if any(c["status"] != "PASS" for c in commands) or any(
+        r["status"] != "PASS" for r in requirement_results
+    ):
+        record["result"] = "FAIL"
+    ev = (
+        json.dumps(record, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+    ).encode()
+    initial = dict(
+        artifacts=[],
+        created_at=CREATED,
+        gate="G6",
+        requirement_results=[],
+        schema_version="1.0",
+    )
+    index = manifest(initial, requirement_results, ev, raw)
+    return ev, raw, (json.dumps(index, indent=2, sort_keys=True) + "\n").encode()
+
+
+def main() -> int:
+    try:
+        _, archive = sys.argv
+        ev, raw, _ = build(Path(archive))
+        record = json.loads(ev)
+        result = next(
+            c["result"] for c in record["commands"] if c["label"] == "task-junit"
+        )
+        print(
+            json.dumps(
+                dict(
+                    result=record["result"],
+                    cases=sum(result.values()),
+                    requirement_results=len(record["requirement_results"]),
+                    raw_sha256=sha(raw),
+                    evidence_sha256=sha(ev),
+                )
+            )
+        )
+        return 0
+    except (
+        OSError,
+        ValueError,
+        KeyError,
+        TypeError,
+        ET.ParseError,
+        subprocess.SubprocessError,
+        StopIteration,
+        SyntaxError,
+    ):
+        print("Invalid 0061 archive or Git input", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())
