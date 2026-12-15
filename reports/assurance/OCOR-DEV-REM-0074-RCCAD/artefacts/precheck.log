@@ -60,7 +60,11 @@ for gate in (r["gate_before_review"],r["pre_campaign_gate"]):
 checks = [
     sha(ref["record"]) == ref["sha256"],
     roles == g2["roles"],
-    roles["preventive_reviewer"] == r["preventive_review"] == "PENDING_LOOP_ASSIGNMENT",
+    roles["preventive_reviewer"] == r["preventive_review"]["reviewer"],
+    r["preventive_review"]["counts"] == {"blocking": 2, "advisory": 3},
+    r["preventive_review"]["request_id"] == roles["preventive_reviewer"]["request_id"] == r["task_id"]+"-"+r["preventive_review"]["head_sha"][:12]+"-pre",
+    r["preventive_review"]["head_sha"] == r["previous_checkpoint"]["commit"],
+    git("merge-base",r["preventive_review"]["head_sha"],g2["commit"]) == r["preventive_review"]["head_sha"],
     review["request_id"] == review["reviewer"]["request_id"] == r["task_id"]+"-"+review["head_sha"][:12]+"-pre",
     review["verdict"] == "BLOCKING_FINDINGS" and review["counts"] == {"blocking":6,"advisory":2},
     git("merge-base",review["head_sha"],r["cycle_0"]["candidate"]) == review["head_sha"],
@@ -70,7 +74,9 @@ checks = [
     git("merge-base",review["head_sha"],r["reader_regression"]["green"]) == review["head_sha"],
     git("merge-base",r["commit"],r["reader_regression"]["green"]) == r["reader_regression"]["green"],
     len(package["files"]) == 12,
-    {i["provider"] for i in roles["implementers"]} == set(roles["verifier_excluded_providers"]) == {"OpenAI", "Anthropic"},
+    {i["provider"] for i in roles["implementers"]} == {"OpenAI", "Anthropic"},
+    set(roles["verifier_excluded_providers"]) == {"Google", "OpenAI", "Anthropic"},
+    roles["preventive_reviewer"]["provider"] == "Google",
     review["reviewer"]["provider"] == "Google",
     roles["implementers"][1]["agent"] == "Codex",
     roles["implementers"][1]["model"] == "gpt-6.3-astra",
@@ -80,7 +86,7 @@ checks = [
     r["campaign"] == "NOT_EXECUTED",
     r["cycle_0"]["verdict"] == "NO_GO" and not r["cycle_0"]["credit_transferred"],
     len(r["coverage_repair"]["red"]) == 10,
-    r["gate_before_review"]["head"] == r["commit"],
+    r["gate_before_review"]["head"] == git("rev-parse",r["previous_checkpoint"]["commit"]+"^"),
     r["coverage_repair"]["green_exit"] == 0,
     all(m["exit_code"] == 1 and m["test"] in tests for m in r["coverage_repair"]["red"]),
     set(r["coverage_repair"]["dispositions"]) == {"VF-001", "VF-002"},
@@ -88,7 +94,11 @@ checks = [
     r["execution"]["provider"] == roles["implementers"][1]["provider"],
     r["execution"]["model"] == roles["implementers"][1]["model"],
     r["repair_cycle"] == g2["repair_cycle"] == 1,
-    ref["execution_commit"] == r["coverage_repair"]["green"] == g2["commit"],
+    ref["execution_commit"] == r["preventive_repair"]["green"] == g2["commit"],
+    git("merge-base",r["coverage_repair"]["green"],g2["commit"]) == r["coverage_repair"]["green"],
+    len(r["preventive_repair"]["before"]) == 6 and len(r["preventive_repair"]["after"]) == 13,
+    all(m["exit_code"] == 0 for m in r["preventive_repair"]["before"]),
+    all(m["exit_code"] == 1 for m in r["preventive_repair"]["after"]),
     git("merge-base",r["path_regression"]["red"],g2["commit"]) == r["path_regression"]["red"],
     git("merge-base",r["reader_regression"]["green"],r["path_regression"]["contract"]) == r["reader_regression"]["green"],
     r["branch"] == g2["environment"]["branch"],
@@ -112,6 +122,16 @@ for identifier in ("OTHER", "GITHUB-BRANCH-PROTECTION-001"):
             expected = identifier != "OTHER" and status != "OPEN" and protection == "EXTERNAL_CONTROL_PENDING"
             assert keys(V.check_runner_config(tree)) == (["S04:compensating-protection"] if expected else [])
 
+repair = r["preventive_repair"]
+for stage, rev in (("before", r["preventive_review"]["head_sha"]), ("after", repair["green"])):
+    for mutant in repair[stage]:
+        lines = Path(repair["validator"]).read_text().splitlines(keepends=True)
+        index = mutant["line"] - 1
+        assert lines[index].strip() == mutant["before"]
+        lines[index] = lines[index].replace(mutant["before"], mutant["after"])
+        assert hashlib.sha256("".join(lines).encode()).hexdigest() == mutant["mutant_sha256"]
+        test = subprocess.check_output(["git", "show", rev + ":" + mutant["command"][-1]])
+        assert hashlib.sha256(test).hexdigest() == mutant["test_sha256"]
 assert all(checks), [i for i,v in enumerate(checks) if not v]
 for item, path in [(r,p),(g2,ref["record"])]:
     subprocess.run([sys.executable,"scripts/check_execution_commit_inputs.py","--execution-commit",item["commit"],"--record",str(path)],check=True,timeout=120)

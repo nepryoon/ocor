@@ -7,7 +7,7 @@
     "SELF-CHECK-ORACOLO (2026-11-14)"
   ],
   "inventory": {
-    "base": "f6a970e0b5351be02e5d0441ae3152993430a48e",
+    "base": "c1054efd04a05ff3f37d035153746a824b7fe1df",
     "changed": [
       ".github/workflows/ocor-alignment-guard.yml",
       "reports/assurance/OCOR-DEV-REM-0074-RCCAD/OCOR-DEV-REM-0074.json",
@@ -41,7 +41,7 @@
       "scripts/validate_alignment_invariants.py",
       "scripts/validate_ocor_development_plan.py"
     ],
-    "head": "7c394f010a01a456de1c7fcea59d02da8c1270db",
+    "head": "a385859dd084ed21664cf2c97bfabc4d083aa4a0",
     "inventory": {
       "reports/tests/test_kind_teardown_observation.py": {
         "functions": [
@@ -665,6 +665,13 @@
           "BoundaryChecks.test_review_unconditional_register_fields",
           "BoundaryChecks.test_review_unconditional_register_fields.tree",
           "BoundaryChecks.test_review_relative_link_parity",
+          "BoundaryChecks.test_boundary_oracle_directory_root_and_traversal",
+          "BoundaryChecks.test_boundary_oracle_existing_blob_and_tree",
+          "BoundaryChecks.test_boundary_oracle_document_links_before_lookup",
+          "BoundaryChecks.test_boundary_oracle_cli_revisions",
+          "BoundaryChecks.test_recursive_listing_and_optional_parents",
+          "BoundaryChecks.test_missing_plan_and_fence_boundaries",
+          "BoundaryChecks.test_cli_writes_and_reloads_complete_baselines",
           "BoundaryChecks.test_review_cli_ambiguous_or_indirect_sources"
         ],
         "sites": [
@@ -765,192 +772,277 @@
           ],
           [
             "BoundaryChecks.test_path_links_are_not_regular_entries",
-            401,
+            402,
             "tree.files col 29"
           ],
           [
             "BoundaryChecks.test_git_absence_listing_and_io_failure",
-            406,
+            407,
             "tree.read col 27"
           ],
           [
             "BoundaryChecks.test_git_absence_listing_and_io_failure",
-            407,
+            408,
             "tree.exists col 26"
           ],
           [
             "BoundaryChecks.test_git_absence_listing_and_io_failure",
-            408,
+            409,
             "tree.exists col 25"
           ],
           [
             "BoundaryChecks.test_git_absence_listing_and_io_failure",
-            409,
+            410,
             "tree.files col 26"
           ],
           [
             "BoundaryChecks.test_git_absence_listing_and_io_failure",
-            411,
+            412,
             "repository.difference().added_lines col 26"
           ],
           [
             "BoundaryChecks.test_git_absence_listing_and_io_failure",
-            413,
+            414,
             "tree.files col 59"
           ],
           [
             "BoundaryChecks.test_git_absence_listing_and_io_failure",
-            415,
+            416,
             "read col 17"
           ],
           [
             "BoundaryChecks.test_git_process_errors_and_malformed_output",
-            424,
+            425,
             "V.run_git col 21"
           ],
           [
             "BoundaryChecks.test_git_process_errors_and_malformed_output",
-            430,
+            431,
             "tree.files col 13"
           ],
           [
             "BoundaryChecks.test_git_process_errors_and_malformed_output",
-            432,
+            433,
             "tree.read col 13"
           ],
           [
             "BoundaryChecks.test_bad_baseline_and_explicit_missing_baseline",
-            453,
+            454,
             "json.loads col 39"
           ],
           [
             "BoundaryChecks.test_s03_s04_typed_state_and_config_fields",
-            593,
+            595,
             "json.loads col 31"
           ],
           [
             "BoundaryChecks.test_s10_incomplete_register_entries",
-            607,
+            609,
             "files col 70"
           ],
           [
             "BoundaryChecks.test_s10_incomplete_register_entries",
-            611,
+            613,
             "files col 51"
           ],
           [
             "BoundaryChecks.test_s10_incomplete_register_entries",
-            613,
+            615,
             "files col 43"
           ],
           [
             "BoundaryChecks.test_s10_incomplete_register_entries",
-            614,
+            616,
             "files col 39"
           ],
           [
             "BoundaryChecks.test_s10_incomplete_register_entries",
-            615,
+            617,
             "files col 39"
           ],
           [
             "BoundaryChecks.test_permutations_and_round_trips",
-            645,
+            647,
             "tree.json col 38"
           ],
           [
             "BoundaryChecks.test_typed_fields_and_non_finite_numbers",
-            665,
+            667,
             "MemoryTree({'p': form % token}).json col 21"
           ],
           [
             "BoundaryChecks.test_git_names_round_trip_without_newline_translation",
-            675,
+            677,
             "diff.head.files col 26"
           ],
           [
             "BoundaryChecks.test_git_names_round_trip_without_newline_translation",
-            676,
+            678,
             "diff.head.read col 33"
           ],
           [
             "BoundaryChecks.test_git_names_round_trip_without_newline_translation",
-            677,
+            679,
             "diff.added_lines col 26"
           ],
           [
             "BoundaryChecks.test_git_response_types_and_object_ids",
-            694,
+            696,
             "V._git col 21"
           ],
           [
             "BoundaryChecks.test_nested_unicode_keys_and_values",
-            702,
+            704,
             "V._document col 42"
           ],
           [
             "BoundaryChecks.test_nested_unicode_keys_and_values",
-            702,
+            704,
             "json.loads col 72"
           ],
           [
             "BoundaryChecks.test_nested_unicode_keys_and_values",
-            705,
+            707,
             "V._document col 29"
           ],
           [
             "BoundaryChecks.test_added_lines_are_data_even_if_they_look_like_headers",
-            713,
+            715,
             "diff.added_lines col 26"
           ],
           [
             "BoundaryChecks.test_git_invalid_utf8_and_missing_blob",
-            722,
+            724,
             "V.GitTree(repo.path, 'HEAD').read col 13"
           ],
           [
             "BoundaryChecks.test_git_invalid_utf8_and_missing_blob",
-            724,
+            726,
             "V.difference(repo.path, repo.base, 'HEAD').added_lines col 13"
           ],
           [
             "BoundaryChecks.test_git_invalid_utf8_and_missing_blob",
-            728,
+            730,
             "tree.read col 13"
           ],
           [
             "BoundaryChecks.test_listing_and_process_failures_are_typed",
-            737,
+            739,
             "V.run_git col 21"
           ],
           [
             "BoundaryChecks.test_listing_and_process_failures_are_typed",
-            750,
+            752,
             "tree.files col 17"
           ],
           [
             "BoundaryChecks.test_listing_and_process_failures_are_typed",
-            753,
+            755,
             "tree.read col 17"
           ],
           [
             "BoundaryChecks.test_baseline_write_error_and_incomplete_snapshot",
-            763,
+            765,
             "json.loads col 31"
           ],
           [
             "BoundaryChecks.test_baseline_write_error_and_incomplete_snapshot",
-            764,
+            766,
             "output.exists col 26"
           ],
           [
+            "BoundaryChecks.test_boundary_oracle_directory_root_and_traversal",
+            860,
+            "(root / 'inside').write_text col 13"
+          ],
+          [
+            "BoundaryChecks.test_boundary_oracle_directory_root_and_traversal",
+            862,
+            "outside.write_text col 13"
+          ],
+          [
+            "BoundaryChecks.test_boundary_oracle_directory_root_and_traversal",
+            864,
+            "tree.read col 30"
+          ],
+          [
+            "BoundaryChecks.test_boundary_oracle_existing_blob_and_tree",
+            880,
+            "tree.read col 34"
+          ],
+          [
+            "BoundaryChecks.test_boundary_oracle_existing_blob_and_tree",
+            881,
+            "tree.files col 34"
+          ],
+          [
+            "BoundaryChecks.test_boundary_oracle_existing_blob_and_tree",
+            883,
+            "tree.read col 21"
+          ],
+          [
+            "BoundaryChecks.test_boundary_oracle_existing_blob_and_tree",
+            886,
+            "tree.files col 21"
+          ],
+          [
+            "BoundaryChecks.test_boundary_oracle_cli_revisions",
+            908,
+            "json.loads col 18"
+          ],
+          [
+            "BoundaryChecks.test_recursive_listing_and_optional_parents",
+            928,
+            "tree.files col 34"
+          ],
+          [
+            "BoundaryChecks.test_recursive_listing_and_optional_parents",
+            929,
+            "tree.read col 35"
+          ],
+          [
+            "BoundaryChecks.test_recursive_listing_and_optional_parents",
+            930,
+            "tree.read col 35"
+          ],
+          [
+            "BoundaryChecks.test_recursive_listing_and_optional_parents",
+            931,
+            "tree.files col 34"
+          ],
+          [
+            "BoundaryChecks.test_cli_writes_and_reloads_complete_baselines",
+            973,
+            "json.loads col 26"
+          ],
+          [
+            "BoundaryChecks.test_cli_writes_and_reloads_complete_baselines",
+            979,
+            "json.loads col 29"
+          ],
+          [
+            "BoundaryChecks.test_cli_writes_and_reloads_complete_baselines",
+            979,
+            "dest.read_bytes col 40"
+          ],
+          [
+            "BoundaryChecks.test_cli_writes_and_reloads_complete_baselines",
+            987,
+            "json.loads col 30"
+          ],
+          [
+            "BoundaryChecks.test_cli_writes_and_reloads_complete_baselines",
+            991,
+            "json.loads col 38"
+          ],
+          [
             "BoundaryChecks.test_review_cli_ambiguous_or_indirect_sources",
-            859,
+            1000,
             "direct.write_text col 9"
           ],
           [
             "BoundaryChecks.test_review_cli_ambiguous_or_indirect_sources",
-            870,
+            1011,
             "json.loads col 30"
           ]
         ]
@@ -1484,7 +1576,7 @@
       }
     },
     "pins": {
-      "7c394f010a01a456de1c7fcea59d02da8c1270db": [
+      "a385859dd084ed21664cf2c97bfabc4d083aa4a0": [
         [
           "OCOR-DEV-0075",
           "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0074.json",
@@ -1495,10 +1587,10 @@
           "OCOR-DEV-0075",
           "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0074.json",
           "reports/tests/test_validate_alignment_invariants.py",
-          "c17963b66b5baee5c97ad905611357f3a8c6f58e684d09f17d07a796184ac669"
+          "383f8a79dfc1c9566bc080a593cdd6c2013c9da2d430c587b5311ecfcd3584ec"
         ]
       ],
-      "f6a970e0b5351be02e5d0441ae3152993430a48e": [
+      "c1054efd04a05ff3f37d035153746a824b7fe1df": [
         [
           "OCOR-DEV-0075",
           "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0082.json",
@@ -1599,14 +1691,15 @@
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "DirectoryTree.__init__",
-      "generated": 11,
-      "oracle": "Tre forme errate di percorso e confronto disco/Git per otto documenti.",
+      "generated": 21,
+      "oracle": "Tre forme errate di percorso e confronto disco/Git per otto documenti. Radice regolare e tre percorsi vietati per tre operazioni, con motivo distinto.",
       "paths": "root.resolve col 25 @ 196",
       "rereads": true,
       "tests": [
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_optional_absence_and_failed_directory_reads",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listing_and_process_failures_are_typed",
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_strict_json_on_disk_and_git"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_strict_json_on_disk_and_git",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_boundary_oracle_directory_root_and_traversal"
       ]
     },
     {
@@ -1619,14 +1712,15 @@
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "DirectoryTree.__init__",
-      "generated": 11,
-      "oracle": "Tre forme errate di percorso e confronto disco/Git per otto documenti.",
+      "generated": 21,
+      "oracle": "Tre forme errate di percorso e confronto disco/Git per otto documenti. Radice regolare e tre percorsi vietati per tre operazioni, con motivo distinto.",
       "paths": "self.root.stat col 33 @ 197",
       "rereads": true,
       "tests": [
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_optional_absence_and_failed_directory_reads",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listing_and_process_failures_are_typed",
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_strict_json_on_disk_and_git"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_strict_json_on_disk_and_git",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_boundary_oracle_directory_root_and_traversal"
       ]
     },
     {
@@ -1639,8 +1733,8 @@
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "DirectoryTree._mode",
-      "generated": 63,
-      "oracle": "Tre forme errate di percorso e confronto disco/Git per otto documenti. Parit\u00e0 sul tipo costruito nella fixture. Due profondit\u00e0 per due tipi di ostacolo con entrambi i lettori e le due direzioni di D02, due destinazioni di link per S08 e due suffissi. 52 sottocasi complessivi, senza sommare le righe.",
+      "generated": 73,
+      "oracle": "Tre forme errate di percorso e confronto disco/Git per otto documenti. Parit\u00e0 sul tipo costruito nella fixture. Due profondit\u00e0 per due tipi di ostacolo con entrambi i lettori e le due direzioni di D02, due destinazioni di link per S08 e due suffissi. 52 sottocasi complessivi, senza sommare le righe. Radice regolare e tre percorsi vietati per tre operazioni, con motivo distinto.",
       "paths": "self.root.stat col 20 @ 208",
       "rereads": true,
       "tests": [
@@ -1648,7 +1742,8 @@
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listing_and_process_failures_are_typed",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_strict_json_on_disk_and_git",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_path_obstruction_is_not_optional_absence",
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_path_links_are_not_regular_entries"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_path_links_are_not_regular_entries",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_boundary_oracle_directory_root_and_traversal"
       ]
     },
     {
@@ -1661,8 +1756,8 @@
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "DirectoryTree._mode",
-      "generated": 63,
-      "oracle": "Tre forme errate di percorso e confronto disco/Git per otto documenti. Parit\u00e0 sul tipo costruito nella fixture. Due profondit\u00e0 per due tipi di ostacolo con entrambi i lettori e le due direzioni di D02, due destinazioni di link per S08 e due suffissi. 52 sottocasi complessivi, senza sommare le righe.",
+      "generated": 73,
+      "oracle": "Tre forme errate di percorso e confronto disco/Git per otto documenti. Parit\u00e0 sul tipo costruito nella fixture. Due profondit\u00e0 per due tipi di ostacolo con entrambi i lettori e le due direzioni di D02, due destinazioni di link per S08 e due suffissi. 52 sottocasi complessivi, senza sommare le righe. Radice regolare e tre percorsi vietati per tre operazioni, con motivo distinto.",
       "paths": "target.lstat col 28 @ 212",
       "rereads": true,
       "tests": [
@@ -1670,7 +1765,8 @@
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listing_and_process_failures_are_typed",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_strict_json_on_disk_and_git",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_path_obstruction_is_not_optional_absence",
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_path_links_are_not_regular_entries"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_path_links_are_not_regular_entries",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_boundary_oracle_directory_root_and_traversal"
       ]
     },
     {
@@ -1683,14 +1779,16 @@
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "DirectoryTree.read",
-      "generated": 11,
-      "oracle": "Tre forme errate di percorso e confronto disco/Git per otto documenti.",
+      "generated": 25,
+      "oracle": "Tre forme errate di percorso e confronto disco/Git per otto documenti. Radice regolare e tre percorsi vietati per tre operazioni, con motivo distinto. Albero e blob esistenti di tipo incompatibile, su disco e nel commit.",
       "paths": "self._mode col 16 @ 222",
       "rereads": true,
       "tests": [
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_optional_absence_and_failed_directory_reads",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listing_and_process_failures_are_typed",
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_strict_json_on_disk_and_git"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_strict_json_on_disk_and_git",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_boundary_oracle_directory_root_and_traversal",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_boundary_oracle_existing_blob_and_tree"
       ]
     },
     {
@@ -1703,14 +1801,16 @@
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "DirectoryTree.read",
-      "generated": 11,
-      "oracle": "Tre forme errate di percorso e confronto disco/Git per otto documenti.",
+      "generated": 25,
+      "oracle": "Tre forme errate di percorso e confronto disco/Git per otto documenti. Radice regolare e tre percorsi vietati per tre operazioni, con motivo distinto. Albero e blob esistenti di tipo incompatibile, su disco e nel commit.",
       "paths": "(self.root / path).read_text col 20 @ 228",
       "rereads": true,
       "tests": [
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_optional_absence_and_failed_directory_reads",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listing_and_process_failures_are_typed",
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_strict_json_on_disk_and_git"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_strict_json_on_disk_and_git",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_boundary_oracle_directory_root_and_traversal",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_boundary_oracle_existing_blob_and_tree"
       ]
     },
     {
@@ -1723,14 +1823,15 @@
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "DirectoryTree.exists",
-      "generated": 11,
-      "oracle": "Tre forme errate di percorso e confronto disco/Git per otto documenti.",
+      "generated": 21,
+      "oracle": "Tre forme errate di percorso e confronto disco/Git per otto documenti. Radice regolare e tre percorsi vietati per tre operazioni, con motivo distinto.",
       "paths": "self._mode col 16 @ 233",
       "rereads": true,
       "tests": [
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_optional_absence_and_failed_directory_reads",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listing_and_process_failures_are_typed",
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_strict_json_on_disk_and_git"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_strict_json_on_disk_and_git",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_boundary_oracle_directory_root_and_traversal"
       ]
     },
     {
@@ -1743,14 +1844,17 @@
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "DirectoryTree.files",
-      "generated": 11,
-      "oracle": "Tre forme errate di percorso e confronto disco/Git per otto documenti.",
+      "generated": 27,
+      "oracle": "Tre forme errate di percorso e confronto disco/Git per otto documenti. Radice regolare e tre percorsi vietati per tre operazioni, con motivo distinto. Albero e blob esistenti di tipo incompatibile, su disco e nel commit. Ricorsione, suffisso e padre assente con entrambi i lettori.",
       "paths": "self._mode col 16 @ 236",
       "rereads": true,
       "tests": [
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_optional_absence_and_failed_directory_reads",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listing_and_process_failures_are_typed",
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_strict_json_on_disk_and_git"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_strict_json_on_disk_and_git",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_boundary_oracle_directory_root_and_traversal",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_boundary_oracle_existing_blob_and_tree",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_recursive_listing_and_optional_parents"
       ]
     },
     {
@@ -1763,14 +1867,17 @@
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "DirectoryTree.files",
-      "generated": 11,
-      "oracle": "Tre forme errate di percorso e confronto disco/Git per otto documenti.",
+      "generated": 27,
+      "oracle": "Tre forme errate di percorso e confronto disco/Git per otto documenti. Radice regolare e tre percorsi vietati per tre operazioni, con motivo distinto. Albero e blob esistenti di tipo incompatibile, su disco e nel commit. Ricorsione, suffisso e padre assente con entrambi i lettori.",
       "paths": "pending.pop().iterdir col 29 @ 246",
       "rereads": true,
       "tests": [
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_optional_absence_and_failed_directory_reads",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listing_and_process_failures_are_typed",
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_strict_json_on_disk_and_git"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_strict_json_on_disk_and_git",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_boundary_oracle_directory_root_and_traversal",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_boundary_oracle_existing_blob_and_tree",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_recursive_listing_and_optional_parents"
       ]
     },
     {
@@ -1783,14 +1890,17 @@
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "DirectoryTree.files",
-      "generated": 11,
-      "oracle": "Tre forme errate di percorso e confronto disco/Git per otto documenti.",
+      "generated": 27,
+      "oracle": "Tre forme errate di percorso e confronto disco/Git per otto documenti. Radice regolare e tre percorsi vietati per tre operazioni, con motivo distinto. Albero e blob esistenti di tipo incompatibile, su disco e nel commit. Ricorsione, suffisso e padre assente con entrambi i lettori.",
       "paths": "path.lstat col 28 @ 247",
       "rereads": true,
       "tests": [
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_optional_absence_and_failed_directory_reads",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_listing_and_process_failures_are_typed",
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_strict_json_on_disk_and_git"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_strict_json_on_disk_and_git",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_boundary_oracle_directory_root_and_traversal",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_boundary_oracle_existing_blob_and_tree",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_recursive_listing_and_optional_parents"
       ]
     },
     {
@@ -1872,8 +1982,8 @@
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "GitTree._listing",
-      "generated": 78,
-      "oracle": "Prodotto CR, LF e CRLF in due posizioni. Cinque OID non validi, otto risposte errate, quattro elenchi troncati o incoerenti. Parit\u00e0 sul tipo costruito nella fixture. Due profondit\u00e0 per due tipi di ostacolo con entrambi i lettori e le due direzioni di D02, due destinazioni di link per S08 e due suffissi. 52 sottocasi complessivi, senza sommare le righe.",
+      "generated": 82,
+      "oracle": "Prodotto CR, LF e CRLF in due posizioni. Cinque OID non validi, otto risposte errate, quattro elenchi troncati o incoerenti. Parit\u00e0 sul tipo costruito nella fixture. Due profondit\u00e0 per due tipi di ostacolo con entrambi i lettori e le due direzioni di D02, due destinazioni di link per S08 e due suffissi. 52 sottocasi complessivi, senza sommare le righe. Albero e blob esistenti di tipo incompatibile, su disco e nel commit.",
       "paths": "_git col 19 @ 329",
       "rereads": true,
       "tests": [
@@ -1884,7 +1994,8 @@
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_invalid_utf8_and_missing_blob",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_added_lines_are_data_even_if_they_look_like_headers",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_path_obstruction_is_not_optional_absence",
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_path_links_are_not_regular_entries"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_path_links_are_not_regular_entries",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_boundary_oracle_existing_blob_and_tree"
       ]
     },
     {
@@ -1897,8 +2008,8 @@
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "GitTree.read",
-      "generated": 78,
-      "oracle": "Prodotto CR, LF e CRLF in due posizioni. Cinque OID non validi, otto risposte errate, quattro elenchi troncati o incoerenti. Parit\u00e0 sul tipo costruito nella fixture. Due profondit\u00e0 per due tipi di ostacolo con entrambi i lettori e le due direzioni di D02, due destinazioni di link per S08 e due suffissi. 52 sottocasi complessivi, senza sommare le righe.",
+      "generated": 82,
+      "oracle": "Prodotto CR, LF e CRLF in due posizioni. Cinque OID non validi, otto risposte errate, quattro elenchi troncati o incoerenti. Parit\u00e0 sul tipo costruito nella fixture. Due profondit\u00e0 per due tipi di ostacolo con entrambi i lettori e le due direzioni di D02, due destinazioni di link per S08 e due suffissi. 52 sottocasi complessivi, senza sommare le righe. Albero e blob esistenti di tipo incompatibile, su disco e nel commit.",
       "paths": "self._entries col 17 @ 340",
       "rereads": true,
       "tests": [
@@ -1909,7 +2020,8 @@
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_invalid_utf8_and_missing_blob",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_added_lines_are_data_even_if_they_look_like_headers",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_path_obstruction_is_not_optional_absence",
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_path_links_are_not_regular_entries"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_path_links_are_not_regular_entries",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_boundary_oracle_existing_blob_and_tree"
       ]
     },
     {
@@ -1922,8 +2034,8 @@
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "GitTree.read",
-      "generated": 78,
-      "oracle": "Prodotto CR, LF e CRLF in due posizioni. Cinque OID non validi, otto risposte errate, quattro elenchi troncati o incoerenti. Parit\u00e0 sul tipo costruito nella fixture. Due profondit\u00e0 per due tipi di ostacolo con entrambi i lettori e le due direzioni di D02, due destinazioni di link per S08 e due suffissi. 52 sottocasi complessivi, senza sommare le righe.",
+      "generated": 82,
+      "oracle": "Prodotto CR, LF e CRLF in due posizioni. Cinque OID non validi, otto risposte errate, quattro elenchi troncati o incoerenti. Parit\u00e0 sul tipo costruito nella fixture. Due profondit\u00e0 per due tipi di ostacolo con entrambi i lettori e le due direzioni di D02, due destinazioni di link per S08 e due suffissi. 52 sottocasi complessivi, senza sommare le righe. Albero e blob esistenti di tipo incompatibile, su disco e nel commit.",
       "paths": "_git col 16 @ 346",
       "rereads": true,
       "tests": [
@@ -1934,7 +2046,8 @@
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_invalid_utf8_and_missing_blob",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_added_lines_are_data_even_if_they_look_like_headers",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_path_obstruction_is_not_optional_absence",
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_path_links_are_not_regular_entries"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_path_links_are_not_regular_entries",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_boundary_oracle_existing_blob_and_tree"
       ]
     },
     {
@@ -1972,8 +2085,8 @@
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "GitTree.files",
-      "generated": 78,
-      "oracle": "Prodotto CR, LF e CRLF in due posizioni. Cinque OID non validi, otto risposte errate, quattro elenchi troncati o incoerenti. Parit\u00e0 sul tipo costruito nella fixture. Due profondit\u00e0 per due tipi di ostacolo con entrambi i lettori e le due direzioni di D02, due destinazioni di link per S08 e due suffissi. 52 sottocasi complessivi, senza sommare le righe.",
+      "generated": 84,
+      "oracle": "Prodotto CR, LF e CRLF in due posizioni. Cinque OID non validi, otto risposte errate, quattro elenchi troncati o incoerenti. Parit\u00e0 sul tipo costruito nella fixture. Due profondit\u00e0 per due tipi di ostacolo con entrambi i lettori e le due direzioni di D02, due destinazioni di link per S08 e due suffissi. 52 sottocasi complessivi, senza sommare le righe. Albero e blob esistenti di tipo incompatibile, su disco e nel commit. Ricorsione, suffisso e padre assente con entrambi i lettori.",
       "paths": "self._entries col 18 @ 353",
       "rereads": true,
       "tests": [
@@ -1984,7 +2097,9 @@
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_invalid_utf8_and_missing_blob",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_added_lines_are_data_even_if_they_look_like_headers",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_path_obstruction_is_not_optional_absence",
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_path_links_are_not_regular_entries"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_path_links_are_not_regular_entries",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_boundary_oracle_existing_blob_and_tree",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_recursive_listing_and_optional_parents"
       ]
     },
     {
@@ -1997,8 +2112,8 @@
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "GitTree.files",
-      "generated": 78,
-      "oracle": "Prodotto CR, LF e CRLF in due posizioni. Cinque OID non validi, otto risposte errate, quattro elenchi troncati o incoerenti. Parit\u00e0 sul tipo costruito nella fixture. Due profondit\u00e0 per due tipi di ostacolo con entrambi i lettori e le due direzioni di D02, due destinazioni di link per S08 e due suffissi. 52 sottocasi complessivi, senza sommare le righe.",
+      "generated": 84,
+      "oracle": "Prodotto CR, LF e CRLF in due posizioni. Cinque OID non validi, otto risposte errate, quattro elenchi troncati o incoerenti. Parit\u00e0 sul tipo costruito nella fixture. Due profondit\u00e0 per due tipi di ostacolo con entrambi i lettori e le due direzioni di D02, due destinazioni di link per S08 e due suffissi. 52 sottocasi complessivi, senza sommare le righe. Albero e blob esistenti di tipo incompatibile, su disco e nel commit. Ricorsione, suffisso e padre assente con entrambi i lettori.",
       "paths": "self._entries col 40 @ 358",
       "rereads": true,
       "tests": [
@@ -2009,7 +2124,9 @@
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_invalid_utf8_and_missing_blob",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_added_lines_are_data_even_if_they_look_like_headers",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_path_obstruction_is_not_optional_absence",
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_path_links_are_not_regular_entries"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_path_links_are_not_regular_entries",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_boundary_oracle_existing_blob_and_tree",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_recursive_listing_and_optional_parents"
       ]
     },
     {
@@ -2022,13 +2139,14 @@
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "check_plan_parity",
-      "generated": 1,
-      "oracle": "Confronto indipendente con le righe del piano. Un caso con booleano.",
+      "generated": 2,
+      "oracle": "Confronto indipendente con le righe del piano. Un caso con booleano. Piano assente, assenza bilaterale e rimozione della metodologia, variazioni separate di E1 ed E2, protezione non risolta e baseline implicita.",
       "paths": "tree.json col 15 @ 366",
       "rereads": true,
       "tests": [
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_snapshot_fields_reject_implicit_coercion",
-        "reports/tests/test_validate_alignment_invariants.py::SnapshotChecks::test_plan_parity_reports_each_disagreement"
+        "reports/tests/test_validate_alignment_invariants.py::SnapshotChecks::test_plan_parity_reports_each_disagreement",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_missing_plan_and_fence_boundaries"
       ]
     },
     {
@@ -2041,13 +2159,14 @@
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "check_plan_parity",
-      "generated": 1,
-      "oracle": "Confronto indipendente con le righe del piano. Un caso con booleano.",
+      "generated": 2,
+      "oracle": "Confronto indipendente con le righe del piano. Un caso con booleano. Piano assente, assenza bilaterale e rimozione della metodologia, variazioni separate di E1 ed E2, protezione non risolta e baseline implicita.",
       "paths": "tree.read col 12 @ 367",
       "rereads": true,
       "tests": [
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_snapshot_fields_reject_implicit_coercion",
-        "reports/tests/test_validate_alignment_invariants.py::SnapshotChecks::test_plan_parity_reports_each_disagreement"
+        "reports/tests/test_validate_alignment_invariants.py::SnapshotChecks::test_plan_parity_reports_each_disagreement",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_missing_plan_and_fence_boundaries"
       ]
     },
     {
@@ -2223,12 +2342,13 @@
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "check_runner_config",
-      "generated": 55,
-      "oracle": "Undici celle per cinque tipi incompatibili. Context e protezione hanno finding distinti nel caso valido ma divergente. Il precheck.log verifica a parte 12 combinazioni di stato, protezione e identificativo.",
+      "generated": 56,
+      "oracle": "Undici celle per cinque tipi incompatibili. Context e protezione hanno finding distinti nel caso valido ma divergente. Il precheck.log verifica a parte 12 combinazioni di stato, protezione e identificativo. Piano assente, assenza bilaterale e rimozione della metodologia, variazioni separate di E1 ed E2, protezione non risolta e baseline implicita.",
       "paths": "tree.json col 14 @ 447",
       "rereads": true,
       "tests": [
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_s03_s04_typed_state_and_config_fields"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_s03_s04_typed_state_and_config_fields",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_missing_plan_and_fence_boundaries"
       ]
     },
     {
@@ -2241,12 +2361,13 @@
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "check_runner_config",
-      "generated": 55,
-      "oracle": "Undici celle per cinque tipi incompatibili. Context e protezione hanno finding distinti nel caso valido ma divergente. Il precheck.log verifica a parte 12 combinazioni di stato, protezione e identificativo.",
+      "generated": 56,
+      "oracle": "Undici celle per cinque tipi incompatibili. Context e protezione hanno finding distinti nel caso valido ma divergente. Il precheck.log verifica a parte 12 combinazioni di stato, protezione e identificativo. Piano assente, assenza bilaterale e rimozione della metodologia, variazioni separate di E1 ed E2, protezione non risolta e baseline implicita.",
       "paths": "tree.json col 13 @ 448",
       "rereads": true,
       "tests": [
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_s03_s04_typed_state_and_config_fields"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_s03_s04_typed_state_and_config_fields",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_missing_plan_and_fence_boundaries"
       ]
     },
     {
@@ -2429,8 +2550,8 @@
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "check_document_links",
-      "generated": 58,
-      "oracle": "Confronto tra collegamenti e file della fixture. Assenza facoltativa distinta da errore di accesso. Sei destinazioni in un repository Git letto anche da disco. Parit\u00e0 sul tipo costruito nella fixture. Due profondit\u00e0 per due tipi di ostacolo con entrambi i lettori e le due direzioni di D02, due destinazioni di link per S08 e due suffissi. 52 sottocasi complessivi, senza sommare le righe.",
+      "generated": 67,
+      "oracle": "Confronto tra collegamenti e file della fixture. Assenza facoltativa distinta da errore di accesso. Sei destinazioni in un repository Git letto anche da disco. Parit\u00e0 sul tipo costruito nella fixture. Due profondit\u00e0 per due tipi di ostacolo con entrambi i lettori e le due direzioni di D02, due destinazioni di link per S08 e due suffissi. 52 sottocasi complessivi, senza sommare le righe. Tre percorsi vietati per ciascuno dei tre documenti, prima della ricerca.",
       "paths": "tree.read col 16 @ 552",
       "rereads": true,
       "tests": [
@@ -2438,7 +2559,8 @@
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_optional_absence_and_failed_directory_reads",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_review_relative_link_parity",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_path_obstruction_is_not_optional_absence",
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_path_links_are_not_regular_entries"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_path_links_are_not_regular_entries",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_boundary_oracle_document_links_before_lookup"
       ]
     },
     {
@@ -2451,8 +2573,8 @@
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "check_document_links",
-      "generated": 58,
-      "oracle": "Confronto tra collegamenti e file della fixture. Assenza facoltativa distinta da errore di accesso. Sei destinazioni in un repository Git letto anche da disco. Parit\u00e0 sul tipo costruito nella fixture. Due profondit\u00e0 per due tipi di ostacolo con entrambi i lettori e le due direzioni di D02, due destinazioni di link per S08 e due suffissi. 52 sottocasi complessivi, senza sommare le righe.",
+      "generated": 67,
+      "oracle": "Confronto tra collegamenti e file della fixture. Assenza facoltativa distinta da errore di accesso. Sei destinazioni in un repository Git letto anche da disco. Parit\u00e0 sul tipo costruito nella fixture. Due profondit\u00e0 per due tipi di ostacolo con entrambi i lettori e le due direzioni di D02, due destinazioni di link per S08 e due suffissi. 52 sottocasi complessivi, senza sommare le righe. Tre percorsi vietati per ciascuno dei tre documenti, prima della ricerca.",
       "paths": "tree.exists col 39 @ 564",
       "rereads": true,
       "tests": [
@@ -2460,7 +2582,8 @@
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_optional_absence_and_failed_directory_reads",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_review_relative_link_parity",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_path_obstruction_is_not_optional_absence",
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_path_links_are_not_regular_entries"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_path_links_are_not_regular_entries",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_boundary_oracle_document_links_before_lookup"
       ]
     },
     {
@@ -2519,15 +2642,16 @@
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "_fence",
-      "generated": 51,
-      "oracle": "Prodotto dei sei campi per i sette tipi o valori di tipo incompatibile. Confronto con il vincolo chiuso di methodology.schema.json, in entrambe le direzioni.",
+      "generated": 52,
+      "oracle": "Prodotto dei sei campi per i sette tipi o valori di tipo incompatibile. Confronto con il vincolo chiuso di methodology.schema.json, in entrambe le direzioni. Piano assente, assenza bilaterale e rimozione della metodologia, variazioni separate di E1 ed E2, protezione non risolta e baseline implicita.",
       "paths": "tree.read col 12 @ 589",
       "rereads": true,
       "tests": [
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_d02_claims_and_methodology_types_on_both_sides",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_typed_fields_and_non_finite_numbers",
         "reports/tests/test_validate_alignment_invariants.py::DifferenceChecks::test_claim_change_and_fence_change",
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_review_claims_closed_and_required_on_both_sides"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_review_claims_closed_and_required_on_both_sides",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_missing_plan_and_fence_boundaries"
       ]
     },
     {
@@ -2540,15 +2664,16 @@
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "_fence",
-      "generated": 51,
-      "oracle": "Prodotto dei sei campi per i sette tipi o valori di tipo incompatibile. Confronto con il vincolo chiuso di methodology.schema.json, in entrambe le direzioni.",
+      "generated": 52,
+      "oracle": "Prodotto dei sei campi per i sette tipi o valori di tipo incompatibile. Confronto con il vincolo chiuso di methodology.schema.json, in entrambe le direzioni. Piano assente, assenza bilaterale e rimozione della metodologia, variazioni separate di E1 ed E2, protezione non risolta e baseline implicita.",
       "paths": "_document col 16 @ 592",
       "rereads": true,
       "tests": [
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_d02_claims_and_methodology_types_on_both_sides",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_typed_fields_and_non_finite_numbers",
         "reports/tests/test_validate_alignment_invariants.py::DifferenceChecks::test_claim_change_and_fence_change",
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_review_claims_closed_and_required_on_both_sides"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_review_claims_closed_and_required_on_both_sides",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_missing_plan_and_fence_boundaries"
       ]
     },
     {
@@ -2561,14 +2686,15 @@
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "check_fence_parity",
-      "generated": 42,
-      "oracle": "Prodotto dei sei campi per i sette tipi o valori di tipo incompatibile.",
+      "generated": 43,
+      "oracle": "Prodotto dei sei campi per i sette tipi o valori di tipo incompatibile. Piano assente, assenza bilaterale e rimozione della metodologia, variazioni separate di E1 ed E2, protezione non risolta e baseline implicita.",
       "paths": "tree.json col 21 @ 602",
       "rereads": true,
       "tests": [
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_d02_claims_and_methodology_types_on_both_sides",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_typed_fields_and_non_finite_numbers",
-        "reports/tests/test_validate_alignment_invariants.py::DifferenceChecks::test_claim_change_and_fence_change"
+        "reports/tests/test_validate_alignment_invariants.py::DifferenceChecks::test_claim_change_and_fence_change",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_missing_plan_and_fence_boundaries"
       ]
     },
     {
@@ -2817,15 +2943,17 @@
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "load_baseline",
-      "generated": 26,
-      "oracle": "Andata e ritorno e sei varianti con campi incompatibili. Sei commit, otto identificativi, cinque coppie errate e un campo estraneo contro una baseline valida.",
+      "generated": 29,
+      "oracle": "Andata e ritorno e sei varianti con campi incompatibili. Sei commit, otto identificativi, cinque coppie errate e un campo estraneo contro una baseline valida. Piano assente, assenza bilaterale e rimozione della metodologia, variazioni separate di E1 ed E2, protezione non risolta e baseline implicita. Scrittura e rilettura da directory e commit, anche con errore di destinazione.",
       "paths": "_document col 16 @ 823",
       "rereads": true,
       "tests": [
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_bad_baseline_and_explicit_missing_baseline",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_baseline_write_error_and_incomplete_snapshot",
         "reports/tests/test_validate_alignment_invariants.py::BaselineAndReport::test_baseline_round_trip_and_rejections",
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_review_baseline_grammar"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_review_baseline_grammar",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_missing_plan_and_fence_boundaries",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_cli_writes_and_reloads_complete_baselines"
       ]
     },
     {
@@ -2838,15 +2966,17 @@
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "main",
-      "generated": 9,
-      "oracle": "Andata e ritorno e sei varianti con campi incompatibili. Due combinazioni in conflitto e una baseline indiretta.",
+      "generated": 14,
+      "oracle": "Andata e ritorno e sei varianti con campi incompatibili. Due combinazioni in conflitto e una baseline indiretta. Tre revisioni valorizzate e poi svuotate singolarmente, con errore del parser specifico. Scrittura e rilettura da directory e commit, anche con errore di destinazione.",
       "paths": "args.write_baseline.write_text col 13 @ 943",
       "rereads": true,
       "tests": [
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_bad_baseline_and_explicit_missing_baseline",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_baseline_write_error_and_incomplete_snapshot",
         "reports/tests/test_validate_alignment_invariants.py::BaselineAndReport::test_baseline_round_trip_and_rejections",
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_review_cli_ambiguous_or_indirect_sources"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_review_cli_ambiguous_or_indirect_sources",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_boundary_oracle_cli_revisions",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_cli_writes_and_reloads_complete_baselines"
       ]
     },
     {
@@ -2859,15 +2989,17 @@
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "main",
-      "generated": 9,
-      "oracle": "Andata e ritorno e sei varianti con campi incompatibili. Due combinazioni in conflitto e una baseline indiretta.",
+      "generated": 14,
+      "oracle": "Andata e ritorno e sei varianti con campi incompatibili. Due combinazioni in conflitto e una baseline indiretta. Tre revisioni valorizzate e poi svuotate singolarmente, con errore del parser specifico. Scrittura e rilettura da directory e commit, anche con errore di destinazione.",
       "paths": "DirectoryTree(Path(path.anchor)).require col 29 @ 949",
       "rereads": true,
       "tests": [
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_bad_baseline_and_explicit_missing_baseline",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_baseline_write_error_and_incomplete_snapshot",
         "reports/tests/test_validate_alignment_invariants.py::BaselineAndReport::test_baseline_round_trip_and_rejections",
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_review_cli_ambiguous_or_indirect_sources"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_review_cli_ambiguous_or_indirect_sources",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_boundary_oracle_cli_revisions",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_cli_writes_and_reloads_complete_baselines"
       ]
     },
     {
@@ -2880,15 +3012,17 @@
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "main",
-      "generated": 9,
-      "oracle": "Andata e ritorno e sei varianti con campi incompatibili. Due combinazioni in conflitto e una baseline indiretta.",
+      "generated": 14,
+      "oracle": "Andata e ritorno e sei varianti con campi incompatibili. Due combinazioni in conflitto e una baseline indiretta. Tre revisioni valorizzate e poi svuotate singolarmente, con errore del parser specifico. Scrittura e rilettura da directory e commit, anche con errore di destinazione.",
       "paths": "GitTree(args.repo, args.baseline_ref).require col 29 @ 951",
       "rereads": true,
       "tests": [
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_bad_baseline_and_explicit_missing_baseline",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_baseline_write_error_and_incomplete_snapshot",
         "reports/tests/test_validate_alignment_invariants.py::BaselineAndReport::test_baseline_round_trip_and_rejections",
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_review_cli_ambiguous_or_indirect_sources"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_review_cli_ambiguous_or_indirect_sources",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_boundary_oracle_cli_revisions",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_cli_writes_and_reloads_complete_baselines"
       ]
     },
     {
@@ -3265,8 +3399,8 @@
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "GitTree._entries",
-      "generated": 78,
-      "oracle": "Prodotto CR, LF e CRLF in due posizioni. Cinque OID non validi, otto risposte errate, quattro elenchi troncati o incoerenti. Parit\u00e0 sul tipo costruito nella fixture. Due profondit\u00e0 per due tipi di ostacolo con entrambi i lettori e le due direzioni di D02, due destinazioni di link per S08 e due suffissi. 52 sottocasi complessivi, senza sommare le righe.",
+      "generated": 80,
+      "oracle": "Prodotto CR, LF e CRLF in due posizioni. Cinque OID non validi, otto risposte errate, quattro elenchi troncati o incoerenti. Parit\u00e0 sul tipo costruito nella fixture. Due profondit\u00e0 per due tipi di ostacolo con entrambi i lettori e le due direzioni di D02, due destinazioni di link per S08 e due suffissi. 52 sottocasi complessivi, senza sommare le righe. Ricorsione, suffisso e padre assente con entrambi i lettori.",
       "paths": "self._listing col 19 @ 309",
       "rereads": true,
       "tests": [
@@ -3277,7 +3411,8 @@
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_invalid_utf8_and_missing_blob",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_added_lines_are_data_even_if_they_look_like_headers",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_path_obstruction_is_not_optional_absence",
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_path_links_are_not_regular_entries"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_path_links_are_not_regular_entries",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_recursive_listing_and_optional_parents"
       ]
     },
     {
@@ -3290,8 +3425,8 @@
       },
       "file": "scripts/validate_alignment_invariants.py",
       "function": "GitTree._entries",
-      "generated": 78,
-      "oracle": "Prodotto CR, LF e CRLF in due posizioni. Cinque OID non validi, otto risposte errate, quattro elenchi troncati o incoerenti. Parit\u00e0 sul tipo costruito nella fixture. Due profondit\u00e0 per due tipi di ostacolo con entrambi i lettori e le due direzioni di D02, due destinazioni di link per S08 e due suffissi. 52 sottocasi complessivi, senza sommare le righe.",
+      "generated": 80,
+      "oracle": "Prodotto CR, LF e CRLF in due posizioni. Cinque OID non validi, otto risposte errate, quattro elenchi troncati o incoerenti. Parit\u00e0 sul tipo costruito nella fixture. Due profondit\u00e0 per due tipi di ostacolo con entrambi i lettori e le due direzioni di D02, due destinazioni di link per S08 e due suffissi. 52 sottocasi complessivi, senza sommare le righe. Ricorsione, suffisso e padre assente con entrambi i lettori.",
       "paths": "self._listing col 28 @ 317",
       "rereads": true,
       "tests": [
@@ -3302,7 +3437,8 @@
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_git_invalid_utf8_and_missing_blob",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_added_lines_are_data_even_if_they_look_like_headers",
         "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_path_obstruction_is_not_optional_absence",
-        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_path_links_are_not_regular_entries"
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_path_links_are_not_regular_entries",
+        "reports/tests/test_validate_alignment_invariants.py::BoundaryChecks::test_recursive_listing_and_optional_parents"
       ]
     },
     {

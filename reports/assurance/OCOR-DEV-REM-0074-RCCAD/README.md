@@ -561,3 +561,33 @@ singole nel modulo completo su copie isolate. Ripeterle dopo i nuovi
 test e controllare anche le alternative delle condizioni composte.
 Verificare tutti i rami dei lettori e del parser con la copertura
 strumentata. Controllare i tipi esplicitamente su entrambi i moduli.
+
+### Esito delle controprove del ciclo 1
+
+La revisione preventiva `OCOR-DEV-REM-0074-5e4b239efd37-pre` è di
+Antigravity CLI, gemini-4-carbon-high (Google). Claude Fable 5.2
+(Anthropic) ha scritto il pacchetto della PR #599. Codex (OpenAI,
+designazione gpt-6.3-astra del PO) ha eseguito le correzioni.
+I record candidati indicano tutti e tre i fornitori esclusi dalla verifica.
+
+Con il modulo precedente i sei mutanti passavano i 46 test e 465
+sottocasi. Al commit `3b3769b30d722ec4f130db861019b1c6df5ca521`
+il modulo aggiornato li rifiuta tutti, insieme alle sette varianti
+parziali. Per riprodurre le prove usare le righe, i comandi e le
+impronte di `preventive_repair`. I test controllano anche la causa
+del rifiuto. Il controllo sulle due revisioni del modulo e sui byte
+dei mutanti è in `artefacts/precheck.log`.
+
+I due moduli insieme superano 131 test e 1067 sottocasi senza skip.
+La copertura strumentata comprende le sei guardie e tutte le righe
+eseguibili dei lettori concreti e di main. Restano fuori tre metodi
+astratti, l'avvio da riga di comando e gli archi riportati nel record.
+Il controllo strict esplicito sul validatore e sul modulo B1 passa.
+Le sei segnalazioni iniziali riguardavano le fixture dei test.
+
+La riqualifica di regressione di 0075 misura 314 ingressi e 14 test.
+Il file `artefacts/scan.json` conserva i tre esiti nel campo `results`.
+Il gate su `a385859dd084ed21664cf2c97bfabc4d083aa4a0` riporta 62 PASS,
+zero FAIL e sette NOT_EXECUTED con il relativo motivo. I conteggi
+del ciclo 0 restano storici. Campagna completa, controllo distinto,
+verifica indipendente e CI del ciclo 1 restano NOT_EXECUTED.
