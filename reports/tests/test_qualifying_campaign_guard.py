@@ -3770,3 +3770,260 @@ def test_ownership_removal_intersection_oracle(tmp_path, monkeypatch):
             calls = _ownership_cleanup(tmp_path, patch, record, rows)
             assert not any(ci.cleanup_session_resources(tmp_path).values()), states
             assert calls == expected, states
+
+
+# REM-0073. Faults at the receiving boundary only, never service qualification.
+_PROVISION_NAMES = (
+    "terminusdb", "typedb", "fuseki", "opa-keycloak", "openbao", "spiffe-spire",
+    "postgresql", "kafka", "qdrant", "temporal", "seaweedfs",
+)
+_PROVISION_AGENT = '{"agents":[{"id":{"trust_domain":"ocor.test","path":"/agent"},"extra":1}]}'
+_PROVISION_SVID = '{"svids":[{"spiffe_id":"spiffe://ocor.test/ocor/control-plane","extra":{}}]}'
+
+
+def _provision_report(names=_PROVISION_NAMES):
+    return {"status": "PASS", "services": [
+        {"service": name, "status": "READY", "detail": {"observations": [1.25]}} for name in names
+    ]}
+
+
+@pytest.fixture
+def provision_probe(tmp_path, monkeypatch):
+    import json
+    import shutil
+    import subprocess
+    from contextlib import contextmanager
+    from types import SimpleNamespace
+    import bootstrap_ci_environment as ci
+    from acquire_fuseki_archive import SOURCES, cache_info
+    from bootstrap_development_environment import GENERATED_SECRET_KEYS
+
+    source = Path(__file__).resolve().parents[2]
+    for name in ("infra/services.lock.json", "infra/toolchain.lock.json", "infra/fuseki/Dockerfile"):
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source / name, tmp_path / name)
+    info = cache_info(tmp_path)
+    archive = tmp_path / info["path"] / "apache-jena-fuseki.tar.gz"
+    archive.parent.mkdir(parents=True)
+    archive.touch()
+    context = tmp_path / ".ocor/fuseki-build-test"
+    context.mkdir()
+    shutil.copyfile(tmp_path / "infra/fuseki/Dockerfile", context / "Dockerfile")
+    acquisition = dict(cache="HIT", cache_key=info["key"], source=SOURCES[0], verified_sha512=info["sha512"])
+    env = tmp_path / ".ocor/bootstrap.env"
+    ca = tmp_path / ".ocor/spire"
+    answers = {
+        "image": "sha256:" + "a" * 64, "uid": "1000:1000", "token": "Token: synthetic-value\n",
+        "top": "PID COMMAND\n41 java -Xms128m -Xmx1G\n", "flags": "size_t MaxHeapSize = 1073741824 {product}\n",
+        "agent": _PROVISION_AGENT, "svid": _PROVISION_SVID, "health": json.dumps(_provision_report()),
+    }
+    probe = SimpleNamespace(answers=answers, calls=[], stages=[], root=tmp_path, env=env, ca=ca,
+                            acquisition=acquisition, context=context, fault=None, code={}, ci=ci)
+
+    def invoke():
+        return ci.provision(tmp_path, 600)
+
+    def secrets(repository):
+        ca.mkdir()
+        for name in ("ca.key", "ca.crt"):
+            (ca / name).write_text("synthetic-value\n")
+        env.write_text("".join(f"{key}=synthetic-value\n" for key in GENERATED_SECRET_KEYS)
+                       + f"OCOR_SPIRE_BOOTSTRAP_DIR={ca}\nOCOR_SPIRE_JOIN_TOKEN=bootstrap-pending\n")
+        env.chmod(0o600)
+        if probe.fault == "duplicate":
+            env.write_text(env.read_text() + f"OCOR_SPIRE_BOOTSTRAP_DIR={ca}\n")
+        if probe.fault == "link":
+            (ca / "ca.key").unlink()
+            (ca / "ca.key").symlink_to(ca / "ca.crt")
+        return env
+
+    @contextmanager
+    def build(*args):
+        yield context
+        if probe.fault == "release":
+            raise OSError("synthetic-value")
+
+    def record(cmd, timeout):
+        probe.calls.append(([arg.replace(str(tmp_path), "<repo>").replace(sys.executable, "<python>")
+                             for arg in cmd], timeout))
+
+    def command(cmd, *, cwd, timeout):
+        record(cmd, timeout)
+        stage = next((name for marker, name in (
+            ("{{.Id}}", "image"), ("{{.Config.User}}", "uid"), ("generate", "token"),
+            ("top", "top"), ("-XX:+PrintFlagsFinal", "flags"), ("list", "agent"),
+            ("fetch", "svid"), ("--typed", "health"), ("pull", "pull"),
+        ) if marker in cmd), "other")
+        probe.stages.append(stage)
+        if probe.fault == stage:
+            raise OSError("synthetic-value")
+        if probe.fault == "wait" and stage == "token":
+            raise subprocess.TimeoutExpired(["synthetic-value"], 1)
+        return subprocess.CompletedProcess(cmd, probe.code.get(stage, 0), answers.get(stage, ""), "")
+
+    probe.invoke = invoke
+    monkeypatch.setattr(ci, "run", command)
+    monkeypatch.setattr(ci, "acquire", lambda *args, **kw: (archive, acquisition))
+    monkeypatch.setattr(ci, "build_context", build)
+    monkeypatch.setattr(ci, "execute_logged", lambda repo, cmd, label, timeout, log: record(cmd, timeout))
+    monkeypatch.setattr(ci, "write_secret_file", secrets)
+    monkeypatch.setattr(ci, "time", SimpleNamespace(monotonic=lambda: 0, sleep=lambda delay: None))
+    return probe
+
+
+def test_provision_response_parity(provision_probe):
+    import hashlib
+    import json
+    p = provision_probe
+    p.answers["health"] = json.dumps(_provision_report(reversed(_PROVISION_NAMES)))
+    out = p.invoke()
+    assert out["status"] == "PASS" and out["services"] == json.loads(p.answers["health"])
+    assert out["fuseki_max_heap_bytes"] == 1073741824
+    assert "OCOR_SPIRE_JOIN_TOKEN=synthetic-value\n" in p.env.read_text()
+    # Ignore host-specific CA ownership changes. The remaining argv and deadlines
+    # are from the unmodified provisioner with the same clock, paths and locks.
+    calls = [call for call in p.calls if call[0][0] != "sudo"]
+    assert hashlib.sha256(json.dumps(calls).encode()).hexdigest() == "219e4933b3ea93cfe2a953e992b50f03092796cb5bb70fa9781bf13aef162567"
+
+
+@pytest.mark.parametrize("index", range(11))
+@pytest.mark.parametrize("change", [*range(11), "omit", "extra", "DEGRADED", "UNREACHABLE", "NOT_PROVISIONED"])
+def test_provision_response_matrix(provision_probe, index, change):
+    import json
+    p = provision_probe
+    health = _provision_report()
+    rows = health["services"]
+    if isinstance(change, int):
+        rows[index] = rows[change]
+    elif change == "omit":
+        del rows[index]
+    elif change == "extra":
+        rows.append(rows[index])
+    else:
+        rows[index]["status"] = change
+    p.answers["health"] = json.dumps(health)
+    if change == index:
+        assert p.invoke()["services"] == health
+    else:
+        with pytest.raises(p.ci.BootstrapError):
+            p.invoke()
+    assert p.stages[-1] == "health"
+
+
+@pytest.mark.parametrize("stage", ["agent", "svid", "health"])
+@pytest.mark.parametrize("fragment", ["null", "[]", "false", "{}", '"x"', "{", '""', "1e999",
+                                      "NaN", "Infinity", "-Infinity", '"\\ud800"', '{"x":1,"x":1}'])
+def test_provision_response_json(provision_probe, stage, fragment):
+    p = provision_probe
+    if fragment in ("1e999", "NaN", "Infinity", "-Infinity", '"\\ud800"', '{"x":1,"x":1}'):
+        p.answers[stage] = p.answers[stage].replace("{", '{"more":[' + fragment + '],', 1)
+    else:
+        p.answers[stage] = fragment
+    with pytest.raises(p.ci.BootstrapError):
+        p.invoke()
+    assert p.stages[-1] == stage
+
+
+@pytest.mark.parametrize("stage,value", [
+    ("image", ""), ("image", "sha256:" + "a"*63), ("image", ("sha256:" + "a"*64 + "\n")*2),
+    ("uid", "1000:1000\n1000:1000"), ("token", "Token:"), ("token", "Token:  \n"),
+    ("token", "NotToken: x"), ("token", "Token: x\nToken: y"), ("token", "Token: x y"),
+    ("flags", "MaxHeapSize = 1073741824.1"), ("flags", "MaxHeapSize = 1073741824\nMaxHeapSize = 1"),
+    ("top", "java -Xms128m -Xmx1G\njava -Xms128m -Xmx1G"), ("agent", '{"agents":[null]}'),
+    ("svid", '{"svids":[null]}'), ("svid", _PROVISION_SVID.replace("}]", "},null]")),
+    ("svid", _PROVISION_SVID.replace("ocor.test", "wrong.test")),
+    ("svid", _PROVISION_SVID.replace("}]", '},{"spiffe_id":false}]')),
+    ("agent", _PROVISION_AGENT.replace("ocor.test", "other.test")),
+    *(("agent", _PROVISION_AGENT.replace('"/agent"', val))
+      for val in ("true", "1", '""', '"relative"', '"/../path"', '"/a//b"', '"/a%20b"', '"/a?"', '"/"')),
+])
+def test_provision_response_fields(provision_probe, stage, value):
+    p = provision_probe
+    p.answers[stage] = value
+    with pytest.raises(p.ci.BootstrapError):
+        p.invoke()
+    assert p.stages[-1] == stage
+
+
+@pytest.mark.parametrize("field,value", [
+    ("status", "FAIL"), ("services", None), ("extra", True), ("row", False),
+    ("row.detail", []), ("row.detail", None), ("row.service", "unexpected"),
+    ("row.service", []), ("row.status", True), ("row.extra", "not-a-service-field"),
+])
+def test_provision_response_health_shape(provision_probe, field, value):
+    import json
+    p = provision_probe
+    report = _provision_report()
+    if field.startswith("row."):
+        report["services"][-1][field[4:]] = value
+    elif field == "row":
+        report["services"][-1] = value
+    else:
+        report[field] = value
+    p.answers["health"] = json.dumps(report)
+    with pytest.raises(p.ci.BootstrapError):
+        p.invoke()
+    assert p.stages[-1] == "health"
+
+
+@pytest.mark.parametrize("fault", ["image", "wait", "release", "duplicate", "link", "recipe", "copy",
+                                   "digest", "profile", "lock", "bytes", "repeat", "nonzero", "boolean"])
+def test_provision_response_faults(provision_probe, monkeypatch, fault):
+    import json
+    p = provision_probe
+    p.fault = fault
+    lock = p.root / "infra/services.lock.json"
+    if fault == "recipe":
+        target = p.root / "infra/fuseki/Dockerfile"
+        target.write_text(target.read_text() + "\nFROM else\n")
+    elif fault == "copy":
+        (p.context / "Dockerfile").write_text("FROM else\n")
+    elif fault == "digest":
+        p.acquisition["verified_sha512"] = "0"*128
+    elif fault == "profile":
+        write = Path.write_text
+
+        def truncate(path, text, *args, **kwargs):
+            return write(path, text[:-4] if path.name == "ci-resources.yaml" else text, *args, **kwargs)
+
+        monkeypatch.setattr(Path, "write_text", truncate)
+    elif fault == "lock":
+        data = json.loads(lock.read_text())
+        data["services"].append(data["services"][0])
+        lock.write_text(json.dumps(data, sort_keys=True, indent=2) + "\n")
+    elif fault == "bytes":
+        lock.write_bytes(b"\xff")
+    elif fault == "repeat":
+        p.code["svid"] = 1
+    elif fault in ("nonzero", "boolean"):
+        p.code["health"] = 1 if fault == "nonzero" else False
+    with pytest.raises(p.ci.BootstrapError) as caught:
+        p.invoke()
+    assert "synthetic-value" not in str(caught.value)
+    if fault == "repeat":
+        assert p.stages.count("svid") == 5
+    if fault not in ("nonzero", "boolean"):
+        assert "health" not in p.stages
+
+
+def test_provision_response_diagnostics(provision_probe, monkeypatch, capsys):
+    import json
+    p = provision_probe
+    monkeypatch.setattr(p.ci, "root", lambda: p.root)
+    monkeypatch.setattr(sys, "argv", ["bootstrap_ci_environment.py", "--execute"])
+    p.code["health"] = 1
+    assert p.ci.main() == 1
+    first = json.loads(capsys.readouterr().out.splitlines()[-1])
+    assert first["status"] == "FAIL" and first["error"]
+    p.env.unlink()
+    import shutil
+    shutil.rmtree(p.ca)
+
+    def unavailable(*args):
+        raise OSError("synthetic-value")
+
+    monkeypatch.setattr(p.ci, "collect_stack_diagnostics", unavailable)
+    assert p.ci.main() == 1
+    capture = capsys.readouterr()
+    assert "synthetic-value" not in capture.out + capture.err
+    assert json.loads(capture.out.splitlines()[-1])["error"] == first["error"]
