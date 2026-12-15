@@ -1486,3 +1486,44 @@ il deposito iniziale di 0061. La futura riqualifica richiederà una campagna
 propria. Nessun credito di requisito o cambiamento dei claim. Revisione
 preventiva, campagna e verifica di REM-0075 NOT_EXECUTED. Stima residua
 22 iterazioni, da rimisurare dopo REM-0074.
+
+## REM-0075, iterazione 13 di stima 3, senza limite di iterazioni per decisione del PO
+
+Ciclo di riparazione 0. Codex (OpenAI, designazione ASTRA-63
+`gpt-6.3-astra`). Contratto prima del RED sulle righe 186–188 e 159
+del censimento a 4133ee2f. Verificate le quattro impronte della tabella
+con le acquisizioni alternative descritte sopra. Nessun programma
+estratto dai log viene eseguito.
+
+Le funzioni di `scripts/evidence_tools/rem0019.py` lavorano in memoria
+sulle catture. Un errore di forma o di identità interrompe la proiezione.
+Nessuna scrittura di record, invocazione di comandi archiviati o
+autorizzazione di merge. Controprove in
+`reports/tests/test_rem0075_rem0019.py`. Ammissioni nel piano solo per
+questi due file e assestamento del digest del validatore. Rollback per
+revert dei commit del passo in ordine inverso.
+
+- Riga 188, ricostruire gli otto risultati da label e comandi in ordine,
+  tempi, uscite, log, JUnit e nomi dei file ripristinati. Confrontare i
+  byte JSON con il testo di assurance-qualification-reports.json nel raw
+  del marker (SHA-256 del testo `55af949a2dee6923171849b2182e33e02c36275e6189f6c5e97f41662406dcf9`).
+  Un errore di comando o di test o uno skip produce FAIL. Rifiutare
+  conteggi incoerenti, comandi mancanti, duplicati o in altro ordine.
+- Righe 159 e 187, profilo precedente di 60c859a8. Da ingressi acquisiti
+  separatamente verificare HEAD, unione, tempo storico di 4500 s,
+  risorse, 11 e 5 gate, 7 alberi uguali sui tre commit, 119 isolati
+  numerati e cinque ordini da 390. Confrontare i digest di 7 artefatti
+  e 16 log, l'istante fornito e il legame dei due JSON. L'esito
+  qualification_complete vero lascia qualified_for_final_merge falso.
+  Mutare ogni famiglia di controlli. La cattura completa originale manca,
+  quindi il confronto integrale di questo profilo resta NOT_EXECUTED.
+- Riga 186, prima parte. Riprodurre il legame dei log dei comandi del
+  report e la sola proiezione del manifest G4 da coppia candidata e
+  manifest precedente. Oracolo differenziale esterno al produttore,
+  da 8c6543fb a 90b30fff. Due voci e 72 riferimenti di 0049, invariati
+  tutti gli altri byte dopo serializzazione canonica. Rifiutare coppia
+  incompleta, digest errato e righe mancanti o ambigue. La campagna
+  fresca di 90b30fff ha codice 6e1c4b05. La coincidenza di queste
+  proiezioni non attribuisce al builder precedente la produzione del
+  deposito. Restano separati la costruzione dei due record e il resto
+  del raw storico, da esaminare nel prossimo passo.
