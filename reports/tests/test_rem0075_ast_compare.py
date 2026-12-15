@@ -1,4 +1,4 @@
-"""OCOR-DEV-REM-0075. Golden CLI output for the two historical AST profiles."""
+"""OCOR-DEV-REM-0075. Golden CLI output for the historical AST profiles."""
 
 from __future__ import annotations
 
@@ -266,16 +266,23 @@ DETAIL_PATHS = (
     "ocor-runtime/tests/mission_thread/test_first_governed_slice.py",
     "ocor-runtime/tests/schemas/test_schema_integrity.py",
 )
-RENAME_PATHS = tuple("ocor-runtime/tests/tasks/" + name + ".py" for name in (
-    "test_ocor_dev_0048", "test_ocor_dev_rem_0053", "test_ocor_dev_0030", "c6_action_fixture"
-))
+RENAME_PATHS = tuple(
+    "ocor-runtime/tests/tasks/" + name + ".py"
+    for name in (
+        "test_ocor_dev_0048",
+        "test_ocor_dev_rem_0053",
+        "test_ocor_dev_0030",
+        "c6_action_fixture",
+    )
+)
 
 
 def history(root: Path, revision: str, *paths: str) -> None:
     # Private index, read-only access to the repository's full history.
     objects = subprocess.check_output(
         ["git", "rev-parse", "--path-format=absolute", "--git-path", "objects"],
-        cwd=TOOL.parent, timeout=10,
+        cwd=TOOL.parent,
+        timeout=10,
     )
     git(root, "init", "-q")
     (root / ".git/objects/info/alternates").write_bytes(objects)
@@ -295,10 +302,19 @@ def compare(root: Path, *args: str, tool: Path = TOOL, status: int = 0) -> bytes
     return result.stdout
 
 
-@pytest.mark.parametrize("revision,digest", [
-    ("20b7316c", "62d39318269af0817e435fce4e653d22e35e55153052c7728912f31f25fae0a3"),
-    ("0f862465", "dbade9fad8dba7a20c7695bdacaf64886309b24f1f6afd5823bfc5818f749c6e"),
-])
+@pytest.mark.parametrize(
+    "revision,digest",
+    [
+        (
+            "20b7316c",
+            "62d39318269af0817e435fce4e653d22e35e55153052c7728912f31f25fae0a3",
+        ),
+        (
+            "0f862465",
+            "dbade9fad8dba7a20c7695bdacaf64886309b24f1f6afd5823bfc5818f749c6e",
+        ),
+    ],
+)
 def test_detail_each_iteration(tmp_path: Path, revision: str, digest: str) -> None:
     history(tmp_path, revision, *DETAIL_PATHS)
     out = compare(tmp_path, "--detail", "913b43d", *DETAIL_PATHS)
@@ -308,15 +324,31 @@ def test_detail_each_iteration(tmp_path: Path, revision: str, digest: str) -> No
 def test_rename_exact_delta_and_kept_strings(tmp_path: Path) -> None:
     history(tmp_path, "a1f27509", *RENAME_PATHS)
     out = compare(tmp_path, "--rename", "HEAD^", *RENAME_PATHS)
-    assert hashlib.sha256(out).hexdigest() == "f1350cf9858ab836acbdea4cd9348f76c41ecf2f751c84305236d43d19c1da46"
+    assert (
+        hashlib.sha256(out).hexdigest()
+        == "f1350cf9858ab836acbdea4cd9348f76c41ecf2f751c84305236d43d19c1da46"
+    )
     assert out.endswith(b"RESULT ONLY_IDENTIFIER_SUBSTITUTIONS\n")
 
 
-@pytest.mark.parametrize("source,reason", [
-    (FIRST.replace("assert x", "assert x.other") + SECOND, b"tree equal after bijective mapping False"),
-    (FIRST.replace('@pytest.mark.parametrize("x", [1])\n@other', '@other\n@pytest.mark.parametrize("x", [1])') + SECOND, b"OTHER_DIFFERENCES"),
-    (FIRST + SECOND + "# another line\n", b"NON-1:1 HUNK"),
-])
+@pytest.mark.parametrize(
+    "source,reason",
+    [
+        (
+            FIRST.replace("assert x", "assert x.other") + SECOND,
+            b"tree equal after bijective mapping False",
+        ),
+        (
+            FIRST.replace(
+                '@pytest.mark.parametrize("x", [1])\n@other',
+                '@other\n@pytest.mark.parametrize("x", [1])',
+            )
+            + SECOND,
+            b"OTHER_DIFFERENCES",
+        ),
+        (FIRST + SECOND + "# another line\n", b"NON-1:1 HUNK"),
+    ],
+)
 def test_other_differences_exit_zero(repo: Path, source: str, reason: bytes) -> None:
     (repo / MODULE).write_text(PREFIX + source)
     out = compare(repo, "--rename", "HEAD", MODULE)
@@ -324,26 +356,59 @@ def test_other_differences_exit_zero(repo: Path, source: str, reason: bytes) -> 
     assert out.endswith(b"RESULT OTHER_DIFFERENCES\n")
 
 
-@pytest.mark.parametrize("after", [
-    PREFIX + SECOND + FIRST,
-    BASE.replace('@pytest.mark.parametrize("x", [1])\n@other', '@other\n@pytest.mark.parametrize("x", [1])'),
-    BASE.replace("assert x", "assert x, 'message'"),
-])
+@pytest.mark.parametrize(
+    "after",
+    [
+        PREFIX + SECOND + FIRST,
+        BASE.replace(
+            '@pytest.mark.parametrize("x", [1])\n@other',
+            '@other\n@pytest.mark.parametrize("x", [1])',
+        ),
+        BASE.replace("assert x", "assert x, 'message'"),
+    ],
+)
 def test_detail_ignores_order_and_assert_messages(repo: Path, after: str) -> None:
     (repo / MODULE).write_text(after)
-    row, = json.loads(compare(repo, "--detail", "HEAD", MODULE))
-    assert row == {"path": MODULE, "functions": [5, 5], "same_names": True, "differences": []}
+    (row,) = json.loads(compare(repo, "--detail", "HEAD", MODULE))
+    assert row == {
+        "path": MODULE,
+        "functions": [5, 5],
+        "same_names": True,
+        "differences": [],
+    }
 
 
 def test_detail_changed_helpers(repo: Path) -> None:
     after = BASE.replace("assert ignored()", "assert modified()", 1)
-    after = after.replace("assert extra()", "pass").replace("ValueError", "TypeError").replace("@other", "@new")
+    after = (
+        after.replace("assert extra()", "pass")
+        .replace("ValueError", "TypeError")
+        .replace("@other", "@new")
+    )
     (repo / MODULE).write_text(after)
-    row, = json.loads(compare(repo, "--detail", "HEAD", MODULE))
+    (row,) = json.loads(compare(repo, "--detail", "HEAD", MODULE))
     assert row["differences"] == [
-        {"function": "testExtra", "asserts": [1, 0], "changed_assert_lines_at_head": [], "raises_same": True, "decorators_same": True},
-        {"function": "test_alpha", "asserts": [2, 2], "changed_assert_lines_at_head": [], "raises_same": False, "decorators_same": False},
-        {"function": "test_async", "asserts": [1, 1], "changed_assert_lines_at_head": [3], "raises_same": True, "decorators_same": True},
+        {
+            "function": "testExtra",
+            "asserts": [1, 0],
+            "changed_assert_lines_at_head": [],
+            "raises_same": True,
+            "decorators_same": True,
+        },
+        {
+            "function": "test_alpha",
+            "asserts": [2, 2],
+            "changed_assert_lines_at_head": [],
+            "raises_same": False,
+            "decorators_same": False,
+        },
+        {
+            "function": "test_async",
+            "asserts": [1, 1],
+            "changed_assert_lines_at_head": [3],
+            "raises_same": True,
+            "decorators_same": True,
+        },
     ]
 
 
@@ -351,7 +416,10 @@ def test_execution_preserves_class_and_decorator_order(tmp_path: Path) -> None:
     history(tmp_path, "43fdba6d", EXECUTION)
     cmd = ("--execution", str(tmp_path))
     actual = compare(tmp_path, *cmd)
-    assert hashlib.sha256(actual).hexdigest() == "dde3a13c07f67c6e5556c26870904a9be963b7b5c578cc20d6ed2902a0604728"
+    assert (
+        hashlib.sha256(actual).hexdigest()
+        == "dde3a13c07f67c6e5556c26870904a9be963b7b5c578cc20d6ed2902a0604728"
+    )
     module = tmp_path / EXECUTION
     text = module.read_text()
     start = text.index("def _sha256")
@@ -361,10 +429,19 @@ def test_execution_preserves_class_and_decorator_order(tmp_path: Path) -> None:
     reordered = compare(tmp_path, *cmd)
     assert reordered != actual
     assert reordered.splitlines()[4:] == actual.splitlines()[4:]
-    module.write_text(text.replace("def _git(", "@b\n@a\ndef _git(").replace("def _record(", "def renamed(")
-                      + "\nclass Other:\n    async def _git(self):\n        pass\n")
+    module.write_text(
+        text.replace("def _git(", "@b\n@a\ndef _git(").replace(
+            "def _record(", "def renamed("
+        )
+        + "\nclass Other:\n    async def _git(self):\n        pass\n"
+    )
     out = compare(tmp_path, *cmd)
-    for line in (b"CHANGED _git", b"ADDED Other._git", b"ADDED renamed", b"REMOVED _record"):
+    for line in (
+        b"CHANGED _git",
+        b"ADDED Other._git",
+        b"ADDED renamed",
+        b"REMOVED _record",
+    ):
         assert line in out.splitlines()
     module.write_text("invalid !")
     compare(tmp_path, *cmd, status=1)
@@ -392,18 +469,113 @@ def test_profile_invalid_input(repo: Path, profile: str, bad: str) -> None:
 
 
 def test_guard_equality_and_divergence(tmp_path: Path) -> None:
-    history(tmp_path, "e92bdef5", "scripts/run_qualifying_campaign.py", "scripts/observe_kind_teardown.py", ".github/workflows")
+    history(
+        tmp_path,
+        "e92bdef5",
+        "scripts/run_qualifying_campaign.py",
+        "scripts/observe_kind_teardown.py",
+        ".github/workflows",
+    )
     args = (str(tmp_path), "82b71d0")
     out = compare(tmp_path, *args, tool=EQUIVALENCE)
-    assert hashlib.sha256(out).hexdigest() == "ea005446ad600a79091b54d39cf7d80c265b4b93e23aabdad7a208af96f4d153"
+    assert (
+        hashlib.sha256(out).hexdigest()
+        == "ea005446ad600a79091b54d39cf7d80c265b4b93e23aabdad7a208af96f4d153"
+    )
     cases = json.loads(out)["cases"]
     assert len(cases) == 38
-    assert all(c["G_old_rejects"] and c["G_ast_rejects"] and c["G_bytes_rejects"] for c in cases[:34])
-    assert [(c["G_old_rejects"], c["G_ast_rejects"], c["G_bytes_rejects"]) for c in cases[34:]] == [
-        (False, True, True), (False, True, True), (True, False, True), (False, False, True)
+    assert all(
+        c["G_old_rejects"] and c["G_ast_rejects"] and c["G_bytes_rejects"]
+        for c in cases[:34]
+    )
+    assert [
+        (c["G_old_rejects"], c["G_ast_rejects"], c["G_bytes_rejects"])
+        for c in cases[34:]
+    ] == [
+        (False, True, True),
+        (False, True, True),
+        (True, False, True),
+        (False, False, True),
     ]
     campaign = tmp_path / "scripts/run_qualifying_campaign.py"
-    campaign.write_text(campaign.read_text().replace("MANDATORY_CONTAINERS = 15", "MANDATORY_CONTAINERS = 16"))
+    campaign.write_text(
+        campaign.read_text().replace(
+            "MANDATORY_CONTAINERS = 15", "MANDATORY_CONTAINERS = 16"
+        )
+    )
     compare(tmp_path, *args, tool=EQUIVALENCE, status=1)
     campaign.unlink()
     compare(tmp_path, *args, tool=EQUIVALENCE, status=1)
+
+
+def test_guard_missing_unmutated_workflow(tmp_path: Path) -> None:
+    history(
+        tmp_path,
+        "e92bdef5",
+        "scripts/run_qualifying_campaign.py",
+        "scripts/observe_kind_teardown.py",
+        ".github/workflows",
+    )
+    (tmp_path / ".github/workflows/ocor-poc-ci.yml").unlink()
+    compare(tmp_path, str(tmp_path), "82b71d0", tool=EQUIVALENCE, status=1)
+
+
+def test_comparison_properties(repo: Path) -> None:
+    """Independent enumeration: expression membership vs whole decorated nodes."""
+    import itertools
+    import runpy
+
+    definitions = runpy.run_path(str(TOOL))["definitions"]
+    for first, second in itertools.permutations(("a", "b", "c"), 2):
+        fn = f"@{first}\n@{second}\nasync def method():\n    pass\n"
+        source = fn + "def helper():\n    pass\n"
+        assert definitions(source.encode()) == definitions(
+            (source[len(fn) :] + fn).encode()
+        )
+        assert (
+            definitions(source.encode())["method"]
+            != definitions(
+                fn.replace(f"@{first}\n@{second}", f"@{second}\n@{first}").encode()
+            )["method"]
+        )
+
+    for i, (name, _mapped) in enumerate(
+        [
+            ("R0_INFORMATIONAL", "R0_READ"),
+            ("R1_LOW", "R1_ANALYZE"),
+            ("R1_DERIVE", "R1_ANALYZE"),
+            ("R2_MUTATE", "R2_CONTROLLED"),
+        ]
+    ):
+        for j, template in enumerate(["x.{}", "'{}'", "'keep_{}'", "{}"]):
+            (repo / f"case{i}{j}.py").write_text(template.format(name) + "\n")
+    git(repo, "add", ".")
+    git(repo, "commit", "-qm", "all identifiers")
+    paths = sorted(p.name for p in repo.glob("case*.py"))
+    for i, target in enumerate(
+        ["R0_READ", "R1_ANALYZE", "R1_ANALYZE", "R2_CONTROLLED"]
+    ):
+        (repo / f"case{i}0.py").write_text(f"x.{target}\n")
+        (repo / f"case{i}1.py").write_text(f"'{target}'\n")
+    mapped_output = compare(repo, "--rename", "HEAD", *paths)
+    assert mapped_output.count(b"substitutions in tree 1;") == 8
+    assert mapped_output.count(b"substitutions in tree 0;") == 8
+    assert mapped_output.endswith(b"RESULT ONLY_IDENTIFIER_SUBSTITUTIONS\n")
+
+    for expression, error, deco in itertools.product(
+        ("ready()", "changed()"), ("ValueError", "OSError"), ("other", "new")
+    ):
+        (repo / MODULE).write_text(
+            BASE.replace("ready()", expression)
+            .replace("ValueError", error)
+            .replace("@other", "@" + deco)
+        )
+        (row,) = json.loads(compare(repo, "--detail", "HEAD", MODULE))
+        differences = {d["function"]: d for d in row["differences"]}
+        assert ("test_beta" in differences) == (expression != "ready()")
+        assert ("test_alpha" in differences) == (
+            error != "ValueError" or deco != "other"
+        )
+        if "test_alpha" in differences:
+            assert differences["test_alpha"]["raises_same"] == (error == "ValueError")
+            assert differences["test_alpha"]["decorators_same"] == (deco == "other")
