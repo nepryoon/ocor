@@ -958,3 +958,25 @@ final counts and hashes or the live sample records and teardown result.
 | summary | `619816cb279d74fa914c03bba709f7e82c7588b8b5374c2315899c30a590f8d3` |
 | budget.log | `fbd0c07dac63f03318e2b6399504502d714be60bb57c0f095198e4f145f3c248` |
 | live-summary | `e7e8ece3caec61a4acf9a1a7457253d71b16b15509fc5c66df4511bd7de41c98` |
+
+### Supervisor boundaries contract, 15 December 2026
+
+OCOR-DEV-REM-0073-SUPERVISOR-BOUNDARIES, option 1, source fa9473ed,
+SHA-256 `7018a3dccba7e100a5850353bf1d4dbbc9b4c7ac49afe5b62a7b94700e56d2c1`.
+Codex (OpenAI, PO designation gpt-6.3-astra), iteration 17, repair cycle 0.
+Alignment b9e21177 with 391166eb changed only the three state files.
+The inventories across 75 accepted and 87 extended heads reproduced
+29 intersections and the same eight records. Six still match on all
+943 bindings at both commits. Only 0075 and REM-0038 need their final
+measured regressions after both repairs. Recheck before integration.
+
+| Boundary | Positive oracle | Rejection oracle |
+| --- | --- | --- |
+| Collection and execution beyond ARG_MAX | The parent hashes its exact ordered JSON bytes. Each child reads once. Its pytest argv equals the direct tail, including non-ASCII and escapes. | Neither child enters pytest on substituted or reordered valid IDs, changed bytes, truncation, unreadable file, malformed UTF-8, surrogate, duplicate key or ID, extra key, empty or mistyped member. Exercise schema faults with matching digests too. |
+| CLI | Check-only produces one JSON result and writes nothing. Existing successful shard, aggregate and full commands retain their arguments. | Path cycles, I/O, decoding and launch errors give nonzero exit and JSON FAIL. Replace stale success where execution has a usable output. Observation alone cannot overwrite campaign results. |
+| Node in the separate follow-up commit | Listed Docker ID matches full ID, owned name and label, valid networks, running, no OOM and integer zero restarts. Confirm bootstrap and attached phases and a live sample. | Reject incomplete snapshots, foreign or mismatched identities and a Docker restart even when both systemd counters are zero. Compare fixture AST and assertions. |
+| Source guard | Invert only single, position-bound, hashed spans to `dc35b05f17fbb2bb4bf83dcfc33cb3303d5d9beccbed2b6ecb7505ba069c31ad` before historical proofs. | Omission, movement, duplication, internal and external edits fail. Record any historical assertion that reads the raw span outside the authorised lines. |
+
+Revert each supervisor change with its tests and guard spans for rollback.
+No change to the local lane launcher, selection, partition, deadlines,
+systemd probes, teardown proof, workflow, existing evidence or claims.
