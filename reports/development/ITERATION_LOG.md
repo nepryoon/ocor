@@ -21014,3 +21014,151 @@ E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
 Riprendere OCOR-DEV-REM-0074 dopo la revisione preventiva OCOR-DEV-REM-0074-98eb0bd292fb-pre. Leggere l’esito sul commit 98eb0bd292fb49efc297d33b9dc5f972c38bdf26 in .ocor/worktrees/rem-0074-fable52-adoption, branch governed/ocor-dev-rem-0074-fable52-adoption, ciclo 2. Disporre i finding, riallineare a origin/main, ricontrollare i pin e il gate. Prima della verifica indipendente servono una nuova campagna completa e il controllo distinto sul nuovo HEAD.
 
 E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-15T05:07:22Z — REM-0074, iterazione 13, ciclo 2, qualifica locale
+
+- Base d9109e86dd2308eb5fdb27877f46cd958c260087 della PR #1015, 13 check verdi su
+  4f2a350ffc50891e34646f60a6fc023cc6983f67. Il merge 61ba5d9da486fab38ef9e34095a7bef8817f5472
+  eredita soltanto i tre file di stato. Candidato 99eb7e54a0fbee49435ce1e31ecda26ecb0ccfe1,
+  branch governed/ocor-dev-rem-0074-fable52-adoption, worktree .ocor/worktrees/rem-0074-fable52-adoption.
+- Codex (OpenAI, designazione gpt-6.3-astra del PO) ha eseguito la
+  qualifica. Il pacchetto della PR #599 è di Claude Fable 5.2 (Anthropic).
+  Il loop ha registrato OCOR-DEV-REM-0074-98eb0bd292fb-pre come SKIPPED per indisponibilità
+  del revisore. Esclusi OpenAI e Anthropic per la verifica.
+  Il deposito aggiorna i ruoli dei due candidati e la sola impronta
+  del record di 0075 nel manifest. Nessun sigillo storico modificato.
+- Checksum 8/8. Nella venv di radice quattro controlli non eseguiti
+  per dipendenze assenti. Il referto parziale generato ha causato
+  una deriva di 0075. Harness nella venv del runtime 14 PASS,
+  referto tracciato ripristinato, deriva nulla sui 1697 ingressi di
+  75 task alla base e sui 1698 del candidato. Unica riqualifica
+  interessata, 0075 con 314 ingressi ricontrollati.
+  Piano PASS per i 14 percorsi. Bootstrap CI in shell pulita,
+  11 READY e teardown senza residui.
+- PRE-CAMPAIGN-GATE sul commit di esecuzione e sul deposito,
+  62 PASS, zero FAIL e sette NOT_EXECUTED motivati per ciascuno.
+  Il guard Git rileva quattro nuovi D07 consultivi e zero nuovi blocchi.
+  Scansione finale PASS, 92 righe, 54 test, 74 controlli di coerenza.
+- Campagna completa a quattro corsie in 2963.013 s.
+  Unione esatta di 60189 casi senza skip, errori o residui.
+  Controllo distinto di 137 test e 1079 sottocasi senza skip.
+  Prima della campagna 100 download disponibili dopo 900 s di attesa.
+  Prima del controllo distinto 100 disponibili dopo 600 s.
+  Alimentazione da rete, identità Fuseki invariata.
+- DR-STATUS-CLOSURE-SYNC, python ~/.ocor-codex/rem-0073/resume-440e9e5b/dr.py,
+  223 voci, 146 intestazioni, 29 storiche. Restano 53 differenze
+  pregresse fuori perimetro, nessuna nuova, nessuna correzione,
+  nessun task integrato bloccato da richieste chiuse.
+- State sync governed/state-sync-rem0074-verify-r2-20261215, .ocor/worktrees/state-sync-rem0074-verify-r2-20261215.
+  Percorso rapido 2700 s, CI 5400 s dalla prima run, polling 30 s.
+  Verifica indipendente e CI del candidato NOT_EXECUTED.
+  Richiesta al loop OCOR-DEV-REM-0074-99eb7e54a0fb-2.
+
+Leggere il verdetto di OCOR-DEV-REM-0074-99eb7e54a0fb-2 per il candidato 99eb7e54a0fbee49435ce1e31ecda26ecb0ccfe1 in .ocor/worktrees/rem-0074-fable52-adoption, branch governed/ocor-dev-rem-0074-fable52-adoption, ciclo 2. Solo con GO_FOR_EVIDENCE_SEAL sullo stesso HEAD, sigillare e aprire la PR che sostituisce #599. Con NO_GO al ciclo 2, escalation di questa unità secondo RCCAD senza ciclo 3 automatico. In attesa del verdetto, o dopo l’integrazione, riprendere OCOR-DEV-REM-0073 dal commit 1cc72bbe910b71230cc6e30bc27fa3553057a724 in .ocor/worktrees/rem-0073-measured-weights su governed/ocor-dev-rem-0073-measured-weights. Iterazione 17 di stima 4 senza limite numerico, ciclo 0. Rileggere OCOR-DEV-REM-0073-SUPERVISOR-BOUNDARIES opzione 1 al commit fa9473ed1fdb1a1333c2856c960f129d6515adc2. Riallineare, ripetere gli inventari e aggiornare il contratto prima del RED. Prima selezione e CLI, poi nodo kind in commit separato.
+
+E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-15T06:33:42Z — REM-0074, iterazione 14, ciclo 2, escalation
+
+- Baseline ea12b762b185711548ca081bcddb2beb352e867a, PR #1016 integrata con 13 controlli obbligatori verdi.
+  Worktree .ocor/worktrees/rem-0074-fable52-adoption, branch governed/ocor-dev-rem-0074-fable52-adoption,
+  HEAD locale e remoto 99eb7e54a0fbee49435ce1e31ecda26ecb0ccfe1, pulito e invariato.
+  Nessuna stima per REM-0074 nel registro di conformità.
+- Codex (OpenAI, designazione gpt-6.3-astra) registra il verdetto
+  OCOR-DEV-REM-0074-99eb7e54a0fb-2, sha256
+  ef72ff2485821daf7483f6ca284d80438b8f180c274cf1d4ed714a29cc7e5697. Claude Code
+  (claude-opus-5-5, Anthropic) ha dichiarato la coincidenza di
+  fornitore con Claude Fable 5.2, autore della PR #599. La richiesta
+  escludeva OpenAI e Anthropic. ADOZIONE-PR599-FABLE52 punto 5 include
+  Fable fra gli implementatori. Il NO_GO resta acquisito.
+- Ciclo 2 NO_GO. Mancano controprove D02 per i claim presenti su un solo lato e per due file, e D01 per una baseline proposta dalla testa. VF-003 consultivo.
+  Riscontro sui sorgenti, senza ripetere le mutazioni del verifier.
+  Budget ordinario esaurito. Nessun sigillo, nessuna modifica al
+  candidato. Campagna e CI del candidato NOT_EXECUTED in questo passo.
+- Richiesta normativa OCOR-DEV-REM-0074-CYCLE2-NO-GO,
+  governed/decision-request-rem0074-cycle2-no-go, commit df53dddd17380256c318018065912e38c1b07578,
+  sha256 4fb8fd9d5fd74024ceb590b0addcad2b351d7e3f4f82d813b7e5db7b78774eb5.
+  Due opzioni numerate, raccomandata la prima per la copertura di
+  classe. Rilettura del preambolo a 2026-12-15T06:33:42Z, nessuna disposition.
+- Checksum 8/8. Nella venv di radice quattro verifiche non eseguite,
+  deriva temporanea di 0075 sul referto generato nel worktree isolato.
+  Nella venv del runtime 14 PASS, referto tracciato ripristinato.
+  Deriva nulla su 1697 ingressi di 75 task. Preflight PASS, entrambe
+  le immagini Fuseki f5a11814 invariate. Bootstrap CI in shell pulita,
+  11 READY, teardown senza residui.
+- DR-STATUS-CLOSURE-SYNC con python ~/.ocor-codex/rem-0073/resume-440e9e5b/dr.py,
+  224 voci, 147 intestazioni e 29 storiche. Restano 53 differenze
+  pregresse fuori perimetro, nessuna nuova, nessuna correzione,
+  nessun task integrato bloccato da richieste chiuse.
+- State sync governed/state-sync-rem0074-cycle2-no-go-20261215, .ocor/worktrees/state-sync-rem0074-cycle2-no-go-20261215.
+  Percorso rapido 2700 s con polling 30 s, CI 5400 s dalla prima run
+  con polling 60 s. Solo REM-0074 attende la decisione.
+
+Riprendere OCOR-DEV-REM-0073 dal commit 1cc72bbe910b71230cc6e30bc27fa3553057a724 in .ocor/worktrees/rem-0073-measured-weights su governed/ocor-dev-rem-0073-measured-weights. Iterazione 17 di stima 4 senza limite numerico, ciclo 0. Rileggere OCOR-DEV-REM-0073-SUPERVISOR-BOUNDARIES opzione 1 al commit fa9473ed1fdb1a1333c2856c960f129d6515adc2. Riallineare, ripetere gli inventari e aggiornare il contratto prima del RED. Prima selezione e CLI, poi nodo kind in commit separato.
+
+E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-15T07:25:39Z — OCOR-DEV-REM-0073, consegna della selezione e CLI
+
+- Iterazione 17 di stima 4, senza limite numerico per
+  OCOR-DEV-REM-0073-ITERATION-LIMIT, ciclo di riparazione 0.
+  Unico implementatore Codex (OpenAI, designazione gpt-6.3-astra
+  secondo ASTRA-63, CLI 0.177.3). Base 391166eb2de02a4e45bcb9dadf685c6548c752da
+  dalla PR #1017, 13 check verdi sulla testa f1599647692f3eaa56b0fffaf222a419396e0079.
+  Run 49483023753, 49483023757, 49483023923, 49483023927, 49483023970, 49483024073.
+- governed/ocor-dev-rem-0073-measured-weights, .ocor/worktrees/rem-0073-measured-weights.
+  Merge b9e211770ea86c02964d276ac10b03d701918724 dei tre file di stato.
+  Decisione OCOR-DEV-REM-0073-SUPERVISOR-BOUNDARIES del 14 dicembre,
+  opzione 1 già registrata, decisa per conto del PO, modello
+  claude-fable-5-2, effort max. Verificato fa9473ed con SHA-256
+  7018a3dccba7e100a5850353bf1d4dbbc9b4c7ac49afe5b62a7b94700e56d2c1.
+  Inventari prima del contratto e sul WIP, 75 teste ammesse, 87 estese,
+  29 intersezioni, 1537 riferimenti. Riscontro delle sei triple su
+  943 ingressi ai commit di esecuzione e al checkpoint.
+- Integrità 8/8. Nella venv di radice quattro controlli non eseguiti
+  e deriva temporanea del referto di 0075. Nella venv del runtime
+  Python 3.12.11, 14 PASS e referto ripristinato. Su main nessuna
+  deriva su 1697 ingressi. Preflight PASS. Primo bootstrap rifiutato
+  per file credenziali preesistente. Teardown e nuova prova in worktree
+  fresco allo stesso commit con bootstrap_ci_environment.py --execute
+  --timeout 600, shell pulita. 15 container, teardown senza residui.
+  Entrambe le immagini Fuseki f5a11814 invariate.
+- Contratto 4b4875ff, RED c4137fe5 con 58 fallimenti e due successi,
+  SHA-256 36b88192b9051ae804246307576d28ca708e260d5a11255aac25eeac71294eae.
+  Correzione 457d03301fb57a1273695ab260365db34e55e3b3, 61 positivi e negativi verdi.
+  Ogni figlio verifica una singola lettura contro il digest del padre.
+  Errori di avvio e risoluzione producono FAIL JSON. Le otto inversioni
+  restituiscono dc35b05f. Due moduli integrali, 655 passati, 760 subtest
+  passati, un fallimento sul conteggio del blocco storico prima
+  dell’inversione. Nessuna modifica alle asserzioni storiche.
+- PRE-CAMPAIGN-GATE diagnostico su 9b18adb2, 66 PASS, 6 FAIL,
+  7 NOT_EXECUTED. Lo scanner ha rifiutato due exec nei test nuovi.
+  Corretti con processi figli e conteggio delle aperture del file.
+  WIP b6a7076761a170dd5c33c703efed521e351fbe28, 61 casi verdi,
+  SHA-256 c36249f9cdd7e7297a140fe94e5d7bbc371bb647fd1676167750d4259e89c550.
+  Gate ripetuto, 67 PASS, 5 FAIL, 7 NOT_EXECUTED.
+  Guard della CI con 1242 casi passati, 760 subtest passati, zero
+  skip e lo stesso unico fallimento. Gli altri quattro esiti rossi
+  riguardano la deriva e i due record 0075 e REM-0038 da rigenerare
+  solo sul codice definitivo. Scanner, ruff, mypy e RCCAD verdi.
+  Elenco, esiti, motivi e digest in ~/.ocor-codex/rem-0073/step17-391166eb/gate/gates.json
+  con SHA-256 da6d6ac8b118cb0f66a931dcbe125df971987887781c8dace07b40a5a9ef89b7.
+  Nessuna campagna, revisione preventiva, verifica o CI del candidato.
+- OCOR-DEV-REM-0073-BOUNDARY-ORACLES, governed/decision-request-rem0073-boundary-oracles,
+  commit 26b42cc3f5468dbd697841373a5f1d44d8c4727e, SHA-256 b6ac0a9dd659a182c56e96d9777c2a845b03c450b9f81dc3937366a67a3b9f6d.
+  Quattro opzioni, A1 e B1 raccomandate. Controprova del blocco
+  storico e confronto AST del valore atteso per docker exec.
+  Rilettura del preambolo a 2026-12-15T07:20:58Z, nessuna disposition
+  delle due richieste aperte di REM-0073 e REM-0074.
+- DR-STATUS-CLOSURE-SYNC del 9 novembre 2026 con
+  python ~/.ocor-codex/rem-0073/resume-440e9e5b/dr.py, 225 voci,
+  148 intestazioni, 29 storiche. Nessun errore nuovo, zero correzioni.
+  Restano 53 differenze pregresse sui rispettivi branch fuori perimetro.
+  Nessun task integrato bloccato da una richiesta chiusa.
+- State sync governed/state-sync-rem0073-boundary-oracles-20261215, .ocor/worktrees/state-sync-rem0073-boundary-oracles-20261215.
+  Gate e percorso rapido 2700 s, polling 30 s. CI 5400 s dalla prima
+  run con polling 30 s. Restano sospese le campagne G6.
+
+Verificare le disposition di OCOR-DEV-REM-0073-BOUNDARY-ORACLES e di OCOR-DEV-REM-0074-CYCLE2-NO-GO e riprendere la prima unità sbloccata. Se entrambe mancano, proseguire OCOR-DEV-REM-0075 da 4133ee2f53848e892a52959eb7f57c18754c3529 in .ocor/worktrees/rem-0075-evidence-tools su governed/ocor-dev-rem-0075-evidence-tools. Iterazione 10 di stima 3, senza limite di iterazioni per decisione del PO, ciclo 0. Classificare per risultato e provenienza i 156 percorsi residui e confrontare 14 produttori e 4 confronti AST con i consumatori prima di altri port. Rimisurare dopo REM-0074.
+
+E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
