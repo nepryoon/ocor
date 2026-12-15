@@ -1088,3 +1088,27 @@ and 15 stable containers. Live log SHA-256
 The observer exited zero. The owned cluster and bridge were removed.
 Bootstrap teardown reported no residual containers, networks or volumes.
 The two measured G2 regressions remain pending. No campaign credit.
+
+### Archive opening contract before RED, 15 December 2026
+
+Iteration 19 of estimate 4, no numerical limit by PO decision, repair
+cycle 0. Codex (OpenAI, PO designation gpt-6.3-astra). The state-only
+alignment f8d90198 preserves all six unaffected triples and 943 bindings.
+The inventory still has 29 intersections on 75 accepted and 87 extended
+heads. Only the two G2 regressions remain to be measured.
+
+OCOR-DEV-REM-0073-GENERATOR-DECODING, option 1, requires a ValueError
+at generate and a JSON FAIL at the CLI for unreadable archives. The
+member reader already translates unsupported compression. Opening
+the central directory can independently reject an unsupported minimum
+extractor version before either member is read.
+
+Use Python 3.12.11 zipfile as the oracle on stored members. Preserve
+the archive digest binding and test the supported maximum and the
+first and last unsupported byte values for each member. For every
+unsupported version the API must reject with ValueError. Exercise the
+CLI on both sides of the boundary, including --execute in a disposable
+tree. Rejection must preserve the previous weights and emit no deposits.
+Reproduce all four original projections and weights exactly. Revert
+the generator change with its added test for rollback. No changes to
+the supervisor, test selection, campaign limits or historical cases.
