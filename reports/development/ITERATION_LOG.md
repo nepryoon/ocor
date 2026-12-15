@@ -21292,3 +21292,51 @@ E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
 Riprendere OCOR-DEV-REM-0073 da b6a7076761a170dd5c33c703efed521e351fbe28 in .ocor/worktrees/rem-0073-measured-weights su governed/ocor-dev-rem-0073-measured-weights. Riallineare, ricontrollare i pin e applicare OCOR-DEV-REM-0073-BOUNDARY-ORACLES A1 e B1 con prove storiche, inversione AST e test del nodo.
 
 E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-15T11:33:13Z — OCOR-DEV-REM-0073, oracoli del launcher e del nodo kind
+
+- Iterazione 18 di stima 4, senza limite di iterazioni per decisione del PO
+  OCOR-DEV-REM-0073-ITERATION-LIMIT, ciclo di riparazione 0.
+  Codex (OpenAI, designazione gpt-6.3-astra del PO), unico implementatore.
+  Base 8561a2077e6d831f3c0f3ea7568fabbedda5d2b7 dopo PR #1021, 13 check verdi a d698838f96984f5f6ec6ac45f35621a627d195e8.
+  Merge di allineamento 1952ac2684eb1701bb8abd6177b270a8fc92ee0c dei soli tre file di stato.
+  WIP cfe31a7728e6688d9b25b32c8158bff2fd02563f su governed/ocor-dev-rem-0073-measured-weights in .ocor/worktrees/rem-0073-measured-weights.
+- OCOR-DEV-REM-0073-BOUNDARY-ORACLES del 15 dicembre 2026,
+  già registrata, decisa per conto del PO, modello claude-fable-5-2,
+  effort max. Confermato il digest a 26b42cc3. A1 riprodotto sul merge,
+  blocco storico assente prima dell'inversione. A 81880df1 entrambi
+  i casi e i dieci sottocasi passano mutando il sorgente corrente.
+  B1 a d2d271fb ha dato 14 fallimenti e 30 successi prima della
+  correzione. A 181e87756b805eade3a114203211e2774f7bad63 passano 44 casi mirati.
+  Inversione di un solo letterale in 349 controlli AST, stessi
+  137 test storici e decorator. I due moduli completi passano con
+  698 casi e 790 sottocasi senza skip. Comandi e impronte nel dossier
+  reports/assurance/OCOR-DEV-REM-0073-RCCAD/README.md sul branch dell'unità.
+- Checksum 8/8. Quattro controlli mancanti nella venv di radice,
+  14 PASS nella venv del runtime. Preflight PASS con gli strumenti
+  isolati verificati. Immagini Fuseki f5a11814 confermate.
+  Primo bootstrap rifiutato per credenziali locali già presenti.
+  Dopo teardown, bootstrap_ci_environment.py --execute --timeout 600
+  in shell pulita in un worktree nuovo a 181e8775, 11 servizi READY.
+  La rete kind o la rete di prova ocor-poc- documenta la fase prima
+  del collegamento. Sul nodo reale due servizi non ancora ammessi,
+  poi due campioni stabili dopo il collegamento. Teardown senza residui.
+- Inventari su 75 teste ammesse e 87 estese, 29 intersezioni.
+  Sei triple conservate e 943 ingressi verificati alle due revisioni.
+  PRE-CAMPAIGN-GATE sul WIP, 68 PASS, 4 FAIL,
+  7 NOT_EXECUTED. Restano i due controlli di deriva
+  e i due confronti degli ingressi di 0075 e REM-0038. Dettagli
+  ~/.ocor-codex/rem-0073/boundary-8561a207/gate/gates.json, SHA-256 ddea09a24988a13ea44f3857ce691e28253870569cacb085b86e14ff6a53b65c.
+  Nessuna campagna, revisione preventiva, verifica o CI del candidato.
+- DR-STATUS-CLOSURE-SYNC con python ~/.ocor-codex/rem-0073/resume-440e9e5b/dr.py,
+  226 voci, 149 intestazioni, 29 storiche. Invariate le 53 differenze
+  pregresse fuori perimetro, nessuna nuova o assente, nessuna correzione.
+  Preambolo riletto a 2026-12-15T11:33:13Z, manca la decisione sul ciclo 3 di REM-0074.
+  Restano subordinati ai prerequisiti G6 i task 0060, 0062, 0063 e 0064.
+- Stato su governed/state-sync-rem0073-boundaries-20261215 in .ocor/worktrees/state-sync-rem0073-boundaries-20261215.
+  Percorso rapido al massimo 2700 s, polling 30 s. CI al massimo
+  5400 s dalla prima run, polling 30 s.
+
+Riprendere OCOR-DEV-REM-0073 al passo 19 di stima 4, senza limite numerico per decisione del PO, ciclo 0. Da cfe31a7728e6688d9b25b32c8158bff2fd02563f su governed/ocor-dev-rem-0073-measured-weights in .ocor/worktrees/rem-0073-measured-weights, riallineare con origin/main e ricontrollare entrambi gli inventari e le sei triple. Completare l’autocontrollo prima della coppia finale di regressioni integrali misurate 0075 e REM-0038. Sostituire solo le due triple candidate G2, con B2 e manifest reversibile, poi ripetere i gate prima della revisione preventiva.
+
+E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
