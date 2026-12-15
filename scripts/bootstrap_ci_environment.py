@@ -41,21 +41,28 @@ def redact_campaign_log(repository: Path, path: Path) -> None:
 
 def collect_stack_diagnostics(repository: Path, output: Path) -> None:
     """Capture only this Compose project; redact generated credentials in logs."""
-    env_file = repository / ".ocor/bootstrap.env"
-    secrets = []
-    if env_file.exists():
-        secrets = [line.split("=", 1)[1] for line in env_file.read_text().splitlines()
-                   if "=" in line and line.split("=", 1)[0].endswith(("TOKEN", "PASSWORD"))]
-    ids = run(["docker", "ps", "-aq", "--filter", "label=com.docker.compose.project=ocor-bootstrap"], cwd=repository, timeout=10).stdout.split()
-    with output.open("w") as log:
+    def diagnostic(command: list[str], timeout: int) -> str:
+        result = _provision_result(repository, command, timeout)
+        if result.returncode:
+            raise _Rejected("Docker diagnostic command failed")
+        return result.stdout if command[1] == "ps" else result.stdout + result.stderr
+
+    ids = diagnostic(["docker", "ps", "-aq", "--filter",
+                      "label=com.docker.compose.project=ocor-bootstrap"], 10).split()
+    if len(set(ids)) != len(ids) or any(not re.fullmatch(r"[a-f0-9]{12}(?:[a-f0-9]{52})?", i) for i in ids):
+        raise _Rejected("invalid diagnostic container identity")
+    if output.is_symlink() or (output.exists() and (not output.is_file() or output.stat().st_nlink != 1)):
+        raise _Rejected("invalid diagnostic destination")
+    with output.open("w", encoding="utf-8") as log:
         if not ids:
             log.write("No ocor-bootstrap containers\n")
             return
-        stats = run(["docker", "stats", "--no-stream", *ids], cwd=repository, timeout=20)
-        log.write(stats.stdout + stats.stderr)
+        env = _credentials(repository, repository / ".ocor/bootstrap.env")
+        secrets = [value for key, value in env.items() if key.endswith(("TOKEN", "PASSWORD"))]
+        stats = diagnostic(["docker", "stats", "--no-stream", *ids], 20)
+        log.write(redact(stats, secrets))
         for identity in ids:
-            result = run(["docker", "logs", "--tail", "100", identity], cwd=repository, timeout=10)
-            text = result.stdout + result.stderr
+            text = diagnostic(["docker", "logs", "--tail", "100", identity], 10)
             log.write(f"\nContainer {identity}\n{redact(text, secrets)}")
 
 
@@ -587,6 +594,32 @@ def _typed_report(text: str) -> dict[str, Any]:
     return report
 
 
+def _setup_report(text: str, *, fixtures: bool) -> None:
+    collection, field = ("fixtures", "target") if fixtures else ("steps", "step")
+    expected = ({"terminusdb", "typedb"} if fixtures else
+                {"spire_trust", "keycloak_realm", "opa_policy", "openbao_paths", "graph_databases"})
+    report = _response_object(text, collection)
+    rows = report.get(collection)
+    if (set(report) != {"status", collection} or report["status"] != "PASS"
+            or not isinstance(rows, list) or len(rows) != len(expected)):
+        raise _Rejected(f"invalid {collection} report")
+    for row in rows:
+        key = row.get(field) if isinstance(row, dict) else None
+        if (not isinstance(key, str) or key not in expected
+                or row.get("result") not in ("CREATED", "ALREADY_INITIALIZED")):
+            raise _Rejected(f"invalid {collection} outcome")
+        expected.remove(key)
+        if fixtures:
+            count = row.get("operation_count")
+            if (set(row) != {"target", "result", "operation_count", "source_sha256", "verification_sha256"}
+                    or type(count) is not int or count < 0
+                    or not all(isinstance(row[k], str) and re.fullmatch("[0-9a-f]{64}", row[k])
+                               for k in ("source_sha256", "verification_sha256"))):
+                raise _Rejected("invalid fixture measurement")
+        elif set(row) != {"step", "result", "detail"} or not isinstance(row["detail"], dict):
+            raise _Rejected("invalid initialization detail")
+
+
 def _spiffe_path(value: object) -> bool:
     return (isinstance(value, str) and re.fullmatch(r"(?:/[a-zA-Z0-9._-]+)+", value) is not None
             and not {".", ".."}.intersection(value.split("/")))
@@ -852,8 +885,10 @@ def _provision(repository: Path, timeout: int) -> dict[str, object]:
         raise _Rejected("SPIRE workload fetch failed")
     _validate_svids(material.stdout)
     print(json.dumps({"operation": "control-plane SVID", "exit_code": 0}), flush=True)
-    for script in ("deploy/bootstrap/init/initialize_services.py", "deploy/bootstrap/fixtures/load_fixtures.py"):
-        _provision_execute(repository, [sys.executable, script, "--env-file", str(env_file)], script, budget())
+    for script, fixtures in (("deploy/bootstrap/init/initialize_services.py", False),
+                             ("deploy/bootstrap/fixtures/load_fixtures.py", True)):
+        response = _provision_execute(repository, [sys.executable, script, "--env-file", str(env_file)], script, budget())
+        _setup_report(response, fixtures=fixtures)
     health = _typed_report(_provision_execute(repository, [
         sys.executable, "scripts/verify_external_services.py", "--execute", "--typed",
         "--expected-fuseki-image", CI_FUSEKI_IMAGE,
