@@ -3022,3 +3022,185 @@ def test_finalization_attempts_every_release_before_publication(tmp_path, monkey
         assert len(result['cleanup_errors']) == (6 if fault == 'combined' else 1)
     if fault not in ('log', 'combined'):
         assert 'unit-private-value' not in (output / 'post_remediation_runtime.log').read_text()
+
+
+def _recorder_fixture(repository, monkeypatch, faults):
+    import json
+    import subprocess
+    from unittest.mock import Mock
+    import bootstrap_ci_environment as ci
+
+    ledger = repository / ".ocor/campaign-resources.json"
+    child, thread = Mock(), Mock()
+    attempts = []
+    observed = []
+
+    def step(name, result=None):
+        def call(*args, **kwargs):
+            attempts.append(name)
+            if name in ("inventory", "spawn", "start"):
+                observed.append(ledger.with_suffix(".incomplete").is_file())
+            if name in faults:
+                if name == "wait":
+                    raise subprocess.TimeoutExpired("synthetic", 10)
+                raise OSError("private-marker")
+            return result
+        return call
+
+    empty = {"containers": {}, "networks": {}, "volumes": []}
+    monkeypatch.setattr(ci, "session_inventory", step("inventory", empty))
+    monkeypatch.setattr(ci.subprocess, "Popen", step("spawn", child))
+    monkeypatch.setattr(ci.threading, "Thread", step("thread", thread))
+    thread.start.side_effect = step("start")
+    thread.is_alive.side_effect = [True, "alive" in faults, False]
+    thread.join.side_effect = step("join")
+    child.poll.side_effect = step("poll", 1 if "exited" in faults else None)
+    child.terminate.side_effect = step("terminate")
+    child.wait.side_effect = step("wait", -15)
+    child.kill.side_effect = step("kill")
+    child.stdout.close.side_effect = step("stdout")
+    child.stderr.close.side_effect = step("stderr")
+    return ledger, attempts, observed, lambda: json.loads(ledger.read_bytes())
+
+
+@pytest.mark.parametrize("faults", [
+    (), ("inventory",), ("spawn",), ("thread",), ("start",),
+    ("poll",), ("exited",), ("terminate",), ("wait",), ("join",),
+    ("alive",), ("stdout",), ("stderr",), ("wait", "kill"),
+    ("terminate", "wait", "kill", "join", "stdout", "stderr"),
+    ("start", "terminate", "wait", "join", "stdout", "stderr"),
+])
+def test_recorder_release_matrix(tmp_path, monkeypatch, faults):
+    import bootstrap_ci_environment as ci
+    ledger, attempts, observed, read = _recorder_fixture(tmp_path, monkeypatch, faults)
+    if faults:
+        with pytest.raises(ci.BootstrapError, match="ownership"):
+            ci.SessionRecorder(tmp_path).finish()
+    else:
+        ci.SessionRecorder(tmp_path).finish()
+    assert observed and all(observed)
+    record = read()
+    assert record["repository"] == str(tmp_path.resolve())
+    assert record["resources"] == {"containers": {}, "networks": {}, "volumes": []}
+    assert bool(record["errors"]) == bool(faults)
+    assert "private-marker" not in ledger.read_text()
+    assert not ledger.with_suffix(".incomplete").exists()
+    if "spawn" not in attempts or "spawn" in faults:
+        assert record["capture"] == "NOT_STARTED"
+        assert "wait" not in attempts
+    else:
+        assert record["capture"] == ("INTERRUPTED" if faults else "COMPLETE")
+        assert {"wait", "stdout", "stderr"} <= set(attempts)
+        if "thread" not in faults:
+            assert "join" in attempts
+        if "wait" in faults:
+            assert "kill" in attempts and attempts.count("wait") == 2
+        if "exited" in faults:
+            assert "terminate" not in attempts
+        if not faults:
+            assert attempts.count("wait") == 1 and "kill" not in attempts
+    if faults:
+        assert len(record["errors"]) >= len(faults)
+
+
+def test_recorder_interrupted_deposit_blocks_stale_ledger(tmp_path, monkeypatch):
+    import bootstrap_ci_environment as ci
+    ledger, attempts, _, read = _recorder_fixture(tmp_path, monkeypatch, ())
+    assert ci.cleanup_session_resources(tmp_path) == {"containers": [], "volumes": []}
+    ledger.parent.mkdir()
+    ledger.write_text('{"repository":"old"}')
+    recorder = ci.SessionRecorder(tmp_path)
+    assert read() == {"repository": "old"}
+    with pytest.raises(ci.BootstrapError, match="incomplete"):
+        ci.cleanup_session_resources(tmp_path)
+    with pytest.raises(ci.BootstrapError, match="incomplete"):
+        ci.SessionRecorder(tmp_path)
+    assert attempts == ["inventory", "spawn", "thread", "start"]
+
+    def reject(source, target):
+        import json
+        assert target == ledger and source.parent == ledger.parent
+        assert json.loads(source.read_text())["capture"] == "COMPLETE"
+        assert ledger.with_suffix(".incomplete").exists()
+        raise OSError("replace")
+
+    monkeypatch.setattr(Path, "replace", reject)
+    with pytest.raises(ci.BootstrapError, match="ownership"):
+        recorder.finish()
+    assert read() == {"repository": "old"}
+    assert set(ledger.parent.iterdir()) == {ledger, ledger.with_suffix(".incomplete")}
+    ledger.unlink()
+    with pytest.raises(ci.BootstrapError, match="incomplete"):
+        ci.cleanup_session_resources(tmp_path)
+    assert attempts.count("inventory") == 1
+
+
+@pytest.mark.parametrize("fault", ["normal", "bad-event", "early-exit", "partial-start", "partial-line"])
+def test_recorder_real_local_child(tmp_path, monkeypatch, fault):
+    import json
+    import subprocess
+    import time
+    import bootstrap_ci_environment as ci
+
+    event = {"Type": "container", "Action": "create", "Actor": {
+        "ID": "test-id", "Attributes": {"name": "ocor-spike-capture", "extra": "private-marker"}}}
+    line = json.dumps(event) + "\n"
+    if fault == "bad-event":
+        line = "private-marker\n"
+    if fault == "partial-line":
+        line += '{"Type":'
+    program = ("import sys,time;sys.stdout.write(" + repr(line) + ");sys.stdout.flush();"
+               + ("sys.exit(1)" if fault == "early-exit" else "time.sleep(30)"))
+    popen = subprocess.Popen
+    children = []
+    threads = []
+    original = ci.threading.Thread.start
+
+    def start(thread):
+        threads.append(thread)
+        original(thread)
+        if fault == "partial-start":
+            raise RuntimeError("private-marker")
+
+    def launch(argv, **kwargs):
+        assert argv[:3] == ["docker", "events", "--since"]
+        children.append(popen([sys.executable, "-c", program], **kwargs))
+        return children[-1]
+
+    monkeypatch.setattr(ci, "session_inventory", lambda _: {"containers": {}, "volumes": [], "networks": {}})
+    monkeypatch.setattr(ci.threading.Thread, "start", start)
+    monkeypatch.setattr(ci.subprocess, "Popen", launch)
+    try:
+        if fault == "partial-start":
+            with pytest.raises(ci.BootstrapError, match="ownership"):
+                ci.SessionRecorder(tmp_path)
+        else:
+            recorder = ci.SessionRecorder(tmp_path)
+            if fault == "early-exit":
+                children[0].wait(timeout=5)
+            limit = time.monotonic() + 5
+            while not recorder.events and not recorder.errors and time.monotonic() < limit:
+                time.sleep(0.01)
+            assert recorder.events or recorder.errors
+            if fault == "normal":
+                recorder.finish()
+            else:
+                with pytest.raises(ci.BootstrapError, match="ownership"):
+                    recorder.finish()
+        assert children[0].poll() is not None and not threads[0].is_alive()
+        assert children[0].stdout.closed and children[0].stderr.closed
+        path = tmp_path / ".ocor/campaign-resources.json"
+        record = json.loads(path.read_bytes())
+        assert "private-marker" not in path.read_text()
+        assert bool(record["errors"]) == (fault != "normal")
+        if fault == "normal":
+            assert record["resources"]["containers"] == {"test-id": "ocor-spike-capture"}
+            assert ci.cleanup_session_resources(tmp_path) == {"containers": [], "volumes": [], "networks": []}
+        else:
+            with pytest.raises(ci.BootstrapError):
+                ci.cleanup_session_resources(tmp_path)
+    finally:
+        for child in children:
+            if child.poll() is None:
+                child.kill()
+                child.wait(timeout=5)
