@@ -420,7 +420,7 @@ def _validate_record(record: dict[str, Any], repository: Path) -> bool:
     containers = _named_resources(resources["containers"], live=False)
     networks = _named_resources(resources.get("networks", {}), live=False)
     _identities(resources["volumes"])
-    if short and containers or not all(owned_test_name(name) for name in containers.values()):
+    if (short and containers) or not all(owned_test_name(name) for name in containers.values()):
         raise ValueError("unattributed container")
     for name in networks.values():
         if not owned_test_name(name) and not (name == "kind" and "ocor-poc-control-plane" in containers.values()):
@@ -432,8 +432,10 @@ def _validate_record(record: dict[str, Any], repository: Path) -> bool:
         state = record["capture"]
         if state not in ("COMPLETE", "INTERRUPTED", "NOT_STARTED") or (state == "COMPLETE") == bool(errors):
             raise ValueError("inconsistent capture")
-        if state == "NOT_STARTED" and any(resources.values()):
-            raise ValueError("resources before startup")
+        if state == "NOT_STARTED" and (
+            any(resources.values()) or len(errors) != 1 or not errors[0].startswith("startup: ")
+        ):
+            raise ValueError("inconsistent startup failure")
         for err in errors:
             if err not in {"Docker ownership observer ended unexpectedly", "Docker ownership event stream ended unexpectedly",
                            "Docker ownership process failed", "Docker ownership recorder did not stop", "ownership stream incomplete"} and not re.fullmatch(
@@ -473,7 +475,15 @@ def cleanup_session_resources(repository: Path) -> dict[str, list[str]]:
     eligible = {key: set(resources.get(key, {})) - set(record.get("before_" + key, []))
                 for key in ("containers", "volumes", "networks")}
 
+    errors = ["ownership capture failed"] if record.get("errors") else []
+
     def observe() -> dict[str, set[str]]:
+        try:
+            return remaining()
+        except BootstrapError as exc:
+            raise BootstrapError("; ".join([*errors, str(exc)])) from None
+
+    def remaining() -> dict[str, set[str]]:
         current = _snapshot(repository, short=short)
         for key, names in (("containers", current["containers"]), ("networks", current["networks"])):
             for identity in eligible[key].intersection(names):
@@ -485,7 +495,6 @@ def cleanup_session_resources(repository: Path) -> dict[str, list[str]]:
 
     # Disappearance never grants authority to a later object of the same name.
     present = observe()
-    errors = ["ownership capture failed"] if record.get("errors") else []
     for kind, command, label, timeout in (
         ("containers", ["docker", "rm", "--force"], "owned test container teardown", 60),
         ("volumes", ["docker", "volume", "rm"], "attributed session volume teardown", 30),
@@ -498,13 +507,13 @@ def cleanup_session_resources(repository: Path) -> dict[str, list[str]]:
                 errors.append(label + " failed")
         after = observe()
         if any(after[key] - present[key] for key in eligible):
-            raise BootstrapError("session inventory identity appeared during teardown")
+            raise BootstrapError("; ".join([*errors, "session inventory identity appeared during teardown"]))
         present = after
     residual = {key: sorted(values) for key, values in present.items()}
     print(json.dumps({"operation": "session resource residual", "residual": residual,
                       "errors": errors, "status": "FAIL" if errors or any(residual.values()) else "PASS"}), flush=True)
     if errors or any(residual.values()):
-        raise BootstrapError("session resources remain or cleanup failed")
+        raise BootstrapError("; ".join(["session resources remain or cleanup failed", *errors]))
     return residual
 
 
