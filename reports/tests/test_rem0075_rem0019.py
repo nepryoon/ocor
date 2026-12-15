@@ -679,3 +679,37 @@ def test_consistent_skip_is_not_a_pass(tool: Any, probes: dict[str, bytes]) -> N
                     key + ".json": encode(meta),
                 }
             )
+
+
+def test_probe_decoding(tool: Any, probes: dict[str, bytes]) -> None:
+    for key in probes:
+        with pytest.raises(ValueError):
+            tool.marker_probes(probes | {key: b"\xff" + probes[key]})
+
+
+@pytest.mark.parametrize(
+    "ext,mutant",
+    [
+        (".xml", b'<?xml version="1.0" encoding="unknown-charset"?><testsuites/>'),
+        (".json", b"[" * 12000 + b"]" * 12000),
+        (
+            ".log",
+            b"HEAD 2d6d2370fa1495bd2b23770665696e59cd548e01\nCOMMAND "
+            + b"[" * 12000
+            + b"]" * 12000,
+        ),
+    ],
+)
+def test_probe_malformed_capture(
+    tool: Any, probes: dict[str, bytes], ext: str, mutant: bytes
+) -> None:
+    with pytest.raises(ValueError):
+        tool.marker_probes(probes | {"marker-targeted-green" + ext: mutant})
+
+
+def test_probe_unexpected_field(tool: Any, probes: dict[str, bytes]) -> None:
+    key = "marker-targeted-green.json"
+    with pytest.raises(ValueError):
+        tool.marker_probes(
+            probes | {key: encode(json.loads(probes[key]) | {"unexpected": 1})}
+        )
