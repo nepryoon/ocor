@@ -21057,3 +21057,43 @@ E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
 Leggere il verdetto di OCOR-DEV-REM-0074-99eb7e54a0fb-2 per il candidato 99eb7e54a0fbee49435ce1e31ecda26ecb0ccfe1 in .ocor/worktrees/rem-0074-fable52-adoption, branch governed/ocor-dev-rem-0074-fable52-adoption, ciclo 2. Solo con GO_FOR_EVIDENCE_SEAL sullo stesso HEAD, sigillare e aprire la PR che sostituisce #599. Con NO_GO al ciclo 2, escalation di questa unità secondo RCCAD senza ciclo 3 automatico. In attesa del verdetto, o dopo l’integrazione, riprendere OCOR-DEV-REM-0073 dal commit 1cc72bbe910b71230cc6e30bc27fa3553057a724 in .ocor/worktrees/rem-0073-measured-weights su governed/ocor-dev-rem-0073-measured-weights. Iterazione 17 di stima 4 senza limite numerico, ciclo 0. Rileggere OCOR-DEV-REM-0073-SUPERVISOR-BOUNDARIES opzione 1 al commit fa9473ed1fdb1a1333c2856c960f129d6515adc2. Riallineare, ripetere gli inventari e aggiornare il contratto prima del RED. Prima selezione e CLI, poi nodo kind in commit separato.
 
 E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-15T06:33:42Z — REM-0074, iterazione 14, ciclo 2, escalation
+
+- Baseline ea12b762b185711548ca081bcddb2beb352e867a, PR #1016 integrata con 13 controlli obbligatori verdi.
+  Worktree .ocor/worktrees/rem-0074-fable52-adoption, branch governed/ocor-dev-rem-0074-fable52-adoption,
+  HEAD locale e remoto 99eb7e54a0fbee49435ce1e31ecda26ecb0ccfe1, pulito e invariato.
+  Nessuna stima per REM-0074 nel registro di conformità.
+- Codex (OpenAI, designazione gpt-6.3-astra) registra il verdetto
+  OCOR-DEV-REM-0074-99eb7e54a0fb-2, sha256
+  ef72ff2485821daf7483f6ca284d80438b8f180c274cf1d4ed714a29cc7e5697. Claude Code
+  (claude-opus-5-5, Anthropic) ha dichiarato la coincidenza di
+  fornitore con Claude Fable 5.2, autore della PR #599. La richiesta
+  escludeva OpenAI e Anthropic. ADOZIONE-PR599-FABLE52 punto 5 include
+  Fable fra gli implementatori. Il NO_GO resta acquisito.
+- Ciclo 2 NO_GO. Mancano controprove D02 per i claim presenti su un solo lato e per due file, e D01 per una baseline proposta dalla testa. VF-003 consultivo.
+  Riscontro sui sorgenti, senza ripetere le mutazioni del verifier.
+  Budget ordinario esaurito. Nessun sigillo, nessuna modifica al
+  candidato. Campagna e CI del candidato NOT_EXECUTED in questo passo.
+- Richiesta normativa OCOR-DEV-REM-0074-CYCLE2-NO-GO,
+  governed/decision-request-rem0074-cycle2-no-go, commit df53dddd17380256c318018065912e38c1b07578,
+  sha256 4fb8fd9d5fd74024ceb590b0addcad2b351d7e3f4f82d813b7e5db7b78774eb5.
+  Due opzioni numerate, raccomandata la prima per la copertura di
+  classe. Rilettura del preambolo a 2026-12-15T06:33:42Z, nessuna disposition.
+- Checksum 8/8. Nella venv di radice quattro verifiche non eseguite,
+  deriva temporanea di 0075 sul referto generato nel worktree isolato.
+  Nella venv del runtime 14 PASS, referto tracciato ripristinato.
+  Deriva nulla su 1697 ingressi di 75 task. Preflight PASS, entrambe
+  le immagini Fuseki f5a11814 invariate. Bootstrap CI in shell pulita,
+  11 READY, teardown senza residui.
+- DR-STATUS-CLOSURE-SYNC con python ~/.ocor-codex/rem-0073/resume-440e9e5b/dr.py,
+  224 voci, 147 intestazioni e 29 storiche. Restano 53 differenze
+  pregresse fuori perimetro, nessuna nuova, nessuna correzione,
+  nessun task integrato bloccato da richieste chiuse.
+- State sync governed/state-sync-rem0074-cycle2-no-go-20261215, .ocor/worktrees/state-sync-rem0074-cycle2-no-go-20261215.
+  Percorso rapido 2700 s con polling 30 s, CI 5400 s dalla prima run
+  con polling 60 s. Solo REM-0074 attende la decisione.
+
+Riprendere OCOR-DEV-REM-0073 dal commit 1cc72bbe910b71230cc6e30bc27fa3553057a724 in .ocor/worktrees/rem-0073-measured-weights su governed/ocor-dev-rem-0073-measured-weights. Iterazione 17 di stima 4 senza limite numerico, ciclo 0. Rileggere OCOR-DEV-REM-0073-SUPERVISOR-BOUNDARIES opzione 1 al commit fa9473ed1fdb1a1333c2856c960f129d6515adc2. Riallineare, ripetere gli inventari e aggiornare il contratto prima del RED. Prima selezione e CLI, poi nodo kind in commit separato.
+
+E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
