@@ -1247,7 +1247,8 @@ def main() -> int:
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError, OverflowError) as exc:
         mode = ("OBSERVE_HEALTH" if args.observe_health else "CHECK_ONLY" if not args.execute
                 else "AGGREGATE" if args.aggregate else "SHARD" if args.shard_index else "FULL")
-        failure = {"status": "FAIL", "mode": mode, "error": type(exc).__name__,
+        message = type(exc).__name__ if mode in {"FULL", "SHARD"} else str(exc) or type(exc).__name__
+        failure = {"status": "FAIL", "mode": mode, "error": message,
                    "error_type": type(exc).__name__}
         if output is not None and args.execute and not args.observe_health:
             try:
