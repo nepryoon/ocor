@@ -21162,3 +21162,46 @@ E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
 Verificare le disposition di OCOR-DEV-REM-0073-BOUNDARY-ORACLES e di OCOR-DEV-REM-0074-CYCLE2-NO-GO e riprendere la prima unità sbloccata. Se entrambe mancano, proseguire OCOR-DEV-REM-0075 da 4133ee2f53848e892a52959eb7f57c18754c3529 in .ocor/worktrees/rem-0075-evidence-tools su governed/ocor-dev-rem-0075-evidence-tools. Iterazione 10 di stima 3, senza limite di iterazioni per decisione del PO, ciclo 0. Classificare per risultato e provenienza i 156 percorsi residui e confrontare 14 produttori e 4 confronti AST con i consumatori prima di altri port. Rimisurare dopo REM-0074.
 
 E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-15T08:08:52Z — REM-0074, iterazione 15, ciclo 3, revisione preventiva
+
+- OCOR-DEV-REM-0074-CYCLE2-NO-GO del 15 dicembre 2026, opzione 1,
+  decisa per conto del PO, modello claude-fable-5-2, effort max.
+  Testo originale df53dddd17380256c318018065912e38c1b07578,
+  SHA-256 4fb8fd9d5fd74024ceb590b0addcad2b351d7e3f4f82d813b7e5db7b78774eb5.
+  Disposition 744c79ec01aeb1440aa295062f6efa0339719bb2,
+  SHA-256 6d1d4f3f6ddec77b0f9a8e5c61e600052d951f5136dae144f9e604d7139a6be1.
+  Resta il NO_GO di Claude Code, che condivide il fornitore Anthropic
+  con Claude Fable 5.2, autore del pacchetto della PR 599. Nessun
+  credito trasferito. Codex (OpenAI, designazione gpt-6.3-astra del PO)
+  cura adozione e riparazione. Richiesto un altro fornitore per il GO.
+- Base 30d484168ae5672a743d75796f5b28ad67b2bf00 dopo PR 1018. Merge di solo stato
+  b70b18adee85732f4d3c0f2a1f3b48ab9afacfc1. Branch governed/ocor-dev-rem-0074-fable52-adoption,
+  worktree .ocor/worktrees/rem-0074-fable52-adoption. Contratto b3743efb82bb3e08c4790f3e3df51bfef30367ca.
+  Solo aggiunte al modulo di test al commit 0f5580fda7e93bbfdc238abbc0ccda7f7c9d7bfa.
+  VF-001 con 120 transizioni D02. VF-002 con ammissioni e modi
+  proposti dalla testa. VF-003 con cinque controprove. Dieci mutanti
+  respinti. GREEN di 142 casi e 1209 sottocasi, zero skip.
+- Checksum 8/8. Quattro controlli indisponibili nella venv di radice
+  e deriva del referto generato. Referto ripristinato. Harness nella
+  venv del runtime 14 PASS. Bootstrap CI rifiutato per file locale
+  preesistente. Nuovo worktree isolato del merge, 11 READY, teardown
+  pulito. Regressione 0075 sotto daemon privato, 14 PASS, 314 ingressi.
+  Docker Hub 2026-12-15T07:58:59.062496+00:00 100;w=3600, attesa 0 s. Etichette Fuseki invariate.
+  Nessuna deriva sui 1698 ingressi dei 75 task.
+- Gate su a004b86bb522a05dc33205b2ce98022ba7bf0036 e sul deposito 4e19a30b37669673edc74100aa56a4b62a497b84,
+  62 PASS e 7 NOT_EXECUTED per campagna, CI e percorso non selezionato.
+  Autocontrollo 95 righe, 59 test e
+  68 controlli. Dossier reports/assurance/OCOR-DEV-REM-0074-RCCAD/OCOR-DEV-REM-0074.json,
+  SHA-256 64ed6e2757ebff04080a2b7a35087f9373abc30f2b2f228716779596f704c430. Campagna completa, verifica e CI
+  del candidato NOT_EXECUTED. PR 599 invariata.
+- DR-STATUS-CLOSURE-SYNC con python ~/.ocor-codex/rem-0073/resume-440e9e5b/dr.py,
+  225 voci, 148 intestazioni, 29 storiche.
+  Allineata una voce. Restano 53 differenze pregresse fuori perimetro.
+  Nessun task integrato bloccato da una richiesta chiusa.
+  State sync governed/state-sync-rem0074-r3-20261215, .ocor/worktrees/state-sync-rem0074-r3-20261215.
+  Gate e percorso rapido 2700 s, CI 5400 s dalla prima run, polling 30 s.
+
+Riprendere OCOR-DEV-REM-0074 dopo la revisione preventiva OCOR-DEV-REM-0074-4e19a30b3766-pre. Leggere l’esito su 4e19a30b37669673edc74100aa56a4b62a497b84 in .ocor/worktrees/rem-0074-fable52-adoption, branch governed/ocor-dev-rem-0074-fable52-adoption, ciclo 3. Disporre i finding, riallineare a origin/main, ricontrollare i pin e il gate. Eseguire campagna nuova e controllo distinto senza skip. Verifier di fornitore diverso da OpenAI e Anthropic. Nuovo NO_GO richiede escalation, nessun ciclo 4 automatico. REM-0073 attende OCOR-DEV-REM-0073-BOUNDARY-ORACLES. Nessuna campagna G6.
+
+E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
