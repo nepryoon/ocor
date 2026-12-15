@@ -559,7 +559,7 @@ def stub_completed_campaign(tmp_path, monkeypatch, *, seconds, recorder_error=Fa
             return 0
     def launch(*args, stdout, **kwargs):
         stdout.write("unit-private-value; 1 passed\n")
-        (output / "runtime_junit_post_approval.xml").write_text('<testsuite tests="1"><testcase classname="tests.tasks.test_ocor_dev_0048"/></testsuite>')
+        (Path(stdout.name).parent / "runtime_junit_post_approval.xml").write_text('<testsuite tests="1"><testcase classname="tests.tasks.test_ocor_dev_0048"/></testsuite>')
         return Process()
     monkeypatch.setattr(GUARD, "SessionRecorder", Recorder)
     monkeypatch.setattr(GUARD.subprocess, "Popen", launch)
@@ -1026,7 +1026,7 @@ def test_part_runs_only_its_verified_selection(tmp_path, monkeypatch):
         launched.append(command)
         assert kwargs['env'] == GUARD.pytest_environment(Path(kwargs['cwd']))
         stdout.write('ok\n')
-        (output / 'runtime_junit_post_approval.xml').write_text(junit_xml(selected))
+        (Path(stdout.name).parent / 'runtime_junit_post_approval.xml').write_text(junit_xml(selected))
         (Path(kwargs['cwd']) / '.coverage').write_text('data')
         class Process:
             pid = 99999
@@ -1114,10 +1114,10 @@ def _selection_past_arg_max(tmp_path, env, suite, marker):
     raise AssertionError('selection still fits in ARG_MAX')
 
 
-def _direct_pytest_command(output, selection):
+def _direct_pytest_command(output, selection, raw=None):
     return [sys.executable, '-m', 'pytest', '-v', '--cov=src', '--cov-report=term-missing',
             f'--cov-report=json:{output / "runtime_coverage_post_approval.json"}',
-            f'--junitxml={output / "runtime_junit_post_approval.xml"}', *selection]
+            f'--junitxml={(raw or output) / "runtime_junit_post_approval.xml"}', *selection]
 
 
 def test_selection_past_arg_max_is_collected_and_executed_with_the_same_identifiers(tmp_path, monkeypatch):
@@ -1142,13 +1142,15 @@ def test_selection_past_arg_max_is_collected_and_executed_with_the_same_identifi
         return list(NODEIDS) if selection == ['tests/'] else list(selection)
 
     monkeypatch.setattr(GUARD, 'collect_nodeids', collect)
+    raw_dirs = []
     launched = []
 
     def launch(command, *, stdout, **kwargs):
+        raw_dirs.append(Path(stdout.name).parent)
         launched.append(command)
         assert kwargs['env'] == GUARD.pytest_environment(Path(kwargs['cwd']))
         stdout.write('ok\n')
-        (output / 'runtime_junit_post_approval.xml').write_text(junit_xml(selected))
+        (Path(stdout.name).parent / 'runtime_junit_post_approval.xml').write_text(junit_xml(selected))
         (Path(kwargs['cwd']) / '.coverage').write_text('data')
 
         class Process:
@@ -1165,7 +1167,7 @@ def test_selection_past_arg_max_is_collected_and_executed_with_the_same_identifi
     suite.mkdir()
     assert GUARD.main() == 0
     assert calls == [['tests/'], selected]
-    assert launched[0] == _direct_pytest_command(output, selected)
+    assert launched[0] == _direct_pytest_command(output, selected, raw_dirs[0])
     assert launched[0][1] == '-m'
 
     monkeypatch.setattr(GUARD.subprocess, 'Popen', real_popen)
@@ -1197,9 +1199,10 @@ def test_selection_past_arg_max_is_collected_and_executed_with_the_same_identifi
         stdout = kwargs.get('stdout')
         if not hasattr(stdout, 'write'):
             return real_popen(command, **kwargs)
+        raw_dirs.append(Path(stdout.name).parent)
         launched.append(list(command))
         stdout.write('ok\n')
-        (long_output / 'runtime_junit_post_approval.xml').write_text(junit_xml(chosen))
+        (Path(stdout.name).parent / 'runtime_junit_post_approval.xml').write_text(junit_xml(chosen))
         (Path(kwargs['cwd']) / '.coverage').write_text('data')
 
         class Process:
@@ -1232,7 +1235,7 @@ def test_selection_past_arg_max_is_collected_and_executed_with_the_same_identifi
     monkeypatch.setattr(GUARD.subprocess, 'Popen', real_popen)
     completed = subprocess.run(command, cwd=suite, env=GUARD.pytest_environment(suite), capture_output=True, text=True, timeout=180, check=False)
     assert completed.returncode == 0, completed.stderr
-    direct = _direct_pytest_command(long_output, chosen)
+    direct = _direct_pytest_command(long_output, chosen, raw_dirs[1])
     # ``python -m pytest`` consumes ``-m`` and ``pytest``. The overflow launcher
     # must hand pytest that same tail. Leaving ``-m`` in sys.argv is a marker
     # expression and deselects the part.
@@ -3412,7 +3415,7 @@ def test_publication_real_child_argv(tmp_path, monkeypatch, launcher):
     subprocess.run(command, cwd=tmp_path, env=GUARD.pytest_environment(tmp_path), timeout=15, check=True)
     assert marker.read_text() == "ran"
     assert json.loads(observed.read_bytes()) == [
-        "pytest", "-v", "--cov=src", "--cov-report=term-missing",
+        "pytest" if launcher else str(tmp_path / "probe/pytest.py"), "-v", "--cov=src", "--cov-report=term-missing",
         f"--cov-report=json:{output / 'runtime_coverage_post_approval.json'}",
         f"--junitxml={raw}", *selection,
     ]
