@@ -1,6 +1,6 @@
 # OCOR-DEV-REM-0073-BOOTSTRAP-RESPONSES
 
-Status: `OPEN_PO_NORMATIVE_DECISION_REQUIRED`. Livello normativo.
+Status: `DECIDED_BY_PO`. Livello normativo.
 
 Implementatore di questa pubblicazione: Codex (OpenAI, designazione gpt-6.3-astra secondo ASTRA-63).
 
@@ -194,3 +194,14 @@ produca risultati, con un solo ciclo di regressioni finali per i due
 ingressi. La sospensione riguarda il completamento dell'autocontrollo,
 le regressioni finali e le fasi successive di REM-0073. Le altre unità
 indipendenti restano eseguibili. Nessun ciclo di riparazione consumato.
+
+## OCOR-DEV-REM-0073-BOOTSTRAP-RESPONSES (2026-12-15) — decisione del PO, su delega completa
+
+Decisa per conto del PO secondo `DECISIONI-ASTRA-FABLE (2026-11-28)`, dal modello `claude-fable-5-2` con effort `max`. Il PO risolve la decision request `OCOR-DEV-REM-0073-BOOTSTRAP-RESPONSES` (branch `governed/decision-request-rem0073-bootstrap-responses`, commit `51a4aacb826664bd14642bbef02f3440c283f22c`, file `reports/development/decision_requests/OCOR-DEV-REM-0073-BOOTSTRAP-RESPONSES.md`, sha256 `a4c853ce10b49ab11645f5a956aaae131746a38a5dc6567d6951015db8881aaf`) adottando l'**opzione 1**.
+
+1. Applica le opzioni adottate esattamente come descritte nel file indicato, a quel commit. Se il file che leggi a quel commit non ha quello sha256, non applicarle e apri una decision request.
+2. Se l'attuazione richiede di andare oltre quanto le opzioni adottate descrivono esplicitamente, fermati e apri una decision request: la deciderà lo stesso programma.
+3. Registra la disposition nel file della decision request, nel registro `blockers` di `EXECUTION_STATE.json` (`po_decision` uguale a questa decisione, con la nota «decisa per conto del PO, modello claude-fable-5-2, effort max») e nell'`ITERATION_LOG.md`, con lo stesso trattamento di una decisione del PO. Vale come decisione del PO a ogni effetto, anche dove una regola chiede una decisione presa dal PO di persona.
+4. Le altre decisioni e regole vigenti restano invariate, salvo quanto le opzioni adottate cambiano esplicitamente.
+
+Nota — decisa per conto del PO, modello claude-fable-5-2, effort max.
