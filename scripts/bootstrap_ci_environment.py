@@ -123,44 +123,132 @@ class ResourceInventory(TypedDict):
     networks: dict[str, str]
 
 
+def _ownership_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("ambiguous ownership object")
+    return result
+
+
+def _ownership_json(text: str) -> dict[str, Any]:
+    value = json.loads(text, object_pairs_hook=_ownership_object)
+    if not isinstance(value, dict):
+        raise ValueError("invalid ownership object")
+    # Reject NaN, infinities (including exponent overflow) and lone surrogates
+    # even inside Docker extensions that will not be retained.
+    json.dumps(value, allow_nan=False, ensure_ascii=False).encode("utf-8")
+    return value
+
+
+def _identity(value: object) -> str:
+    if not isinstance(value, str) or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*", value):
+        raise ValueError("invalid resource identity")
+    return value
+
+
+def _identities(values: object) -> list[str]:
+    if not isinstance(values, list):
+        raise ValueError("invalid resource list")
+    result = [_identity(item) for item in values]
+    if len(set(result)) != len(result):
+        raise ValueError("duplicate identity")
+    return result
+
+
+def _named_resources(values: object, *, live: bool) -> dict[str, str]:
+    if not isinstance(values, dict):
+        raise ValueError("invalid resource map")
+    result = {_identity(k): _identity(v) for k, v in values.items()}
+    # A name may be reused across a campaign, never within one snapshot.
+    if live and len(set(result.values())) != len(result):
+        raise ValueError("duplicate name")
+    return result
+
+
+def _docker_rows(text: str, field: str) -> dict[str, str]:
+    result = {}
+    for line in text.splitlines():
+        row = _ownership_json(line)
+        key = _identity(row.get("ID"))
+        if key in result:
+            raise ValueError("duplicate Docker identity")
+        result[key] = _identity(row.get(field))
+    return _named_resources(result, live=True)
+
+
 def session_inventory(repository: Path) -> ResourceInventory:
-    containers = execute(repository, ["docker", "ps", "-a", "--no-trunc", "--format", "{{json .}}"], "session container inventory", 10)
-    return {"containers": {row["ID"]: row["Names"] for line in containers.splitlines() if (row := json.loads(line))},
-            "volumes": execute(repository, ["docker", "volume", "ls", "-q"], "session volume inventory", 10).split(),
-            "networks": {row["ID"]: row["Name"] for line in execute(repository, ["docker", "network", "ls", "--no-trunc", "--format", "{{json .}}"], "session network inventory", 10).splitlines() if (row := json.loads(line))}}
+    try:
+        containers = execute(repository, ["docker", "ps", "-a", "--no-trunc", "--format", "{{json .}}"], "session container inventory", 10)
+        volumes = execute(repository, ["docker", "volume", "ls", "-q"], "session volume inventory", 10)
+        networks = execute(repository, ["docker", "network", "ls", "--no-trunc", "--format", "{{json .}}"], "session network inventory", 10)
+        return {"containers": _docker_rows(containers, "Names"), "volumes": _identities(volumes.splitlines()),
+                "networks": _docker_rows(networks, "Name")}
+    except (OSError, ValueError, TypeError, RecursionError, BootstrapError, subprocess.SubprocessError):
+        raise BootstrapError("session inventory acquisition failed") from None
+
+
+def _snapshot(repository: Path, *, short: bool = False) -> ResourceInventory:
+    try:
+        current = session_inventory(repository)
+        if short and set(current) == {"containers", "volumes"}:
+            current = {**current, "networks": {}}
+        if set(current) != {"containers", "volumes", "networks"}:
+            raise ValueError("incomplete inventory")
+        return {"containers": _named_resources(current["containers"], live=True),
+                "volumes": _identities(current["volumes"]),
+                "networks": _named_resources(current["networks"], live=True)}
+    except (OSError, KeyError, TypeError, ValueError, BootstrapError, subprocess.SubprocessError):
+        raise BootstrapError("invalid session inventory") from None
 
 
 def owned_test_name(name: str) -> bool:
     return bool(re.fullmatch(r"ocor-(?:spike|poc|c5-backbone)-[A-Za-z0-9_.-]+", name))
 
 
+def _event_binding(event: dict[str, Any]) -> dict[str, Any] | None:
+    kind = event["Type"]
+    if not isinstance(kind, str) or not kind.strip():
+        raise ValueError("invalid event type")
+    if kind not in ("container", "network", "volume"):
+        return None
+    action, actor = event["Action"], event["Actor"]
+    if not isinstance(action, str) or not action.strip() or not isinstance(actor, dict):
+        raise ValueError("invalid ownership event")
+    identity = _identity(actor["ID"])
+    attributes = actor.get("Attributes", {})
+    if not isinstance(attributes, dict):
+        raise ValueError("invalid attributes")
+    if (kind == "container" and action in ("create", "start")) or (kind == "network" and action == "create"):
+        fields = {"name": _identity(attributes["name"])}
+    elif kind == "volume" and action == "mount":
+        fields = {"container": _identity(attributes["container"])}
+    else:
+        return None
+    return {"Type": kind, "Action": action, "Actor": {"ID": identity, "Attributes": fields}}
+
+
 def session_resources(events: list[dict[str, Any]]) -> ResourceInventory:
-    """Bind anonymous volumes to test containers, even if mount precedes create."""
-    containers = {}
-    volumes = []
-    for event in events:
-        actor = event.get("Actor", {})
-        if event.get("Type") == "container" and event.get("Action") in ("create", "start"):
-            name = actor.get("Attributes", {}).get("name", "")
-            if owned_test_name(name):
-                containers[actor["ID"]] = name
-    for event in events:
-        actor = event.get("Actor", {})
-        if event.get("Type") == "volume" and event.get("Action") == "mount" and actor.get("Attributes", {}).get("container") in containers:
-            volumes.append(actor["ID"])
-    networks = {event["Actor"]["ID"]: event["Actor"].get("Attributes", {}).get("name", "")
-                for event in events if event.get("Type") == "network" and event.get("Action") == "create"
-                and (owned_test_name(event["Actor"].get("Attributes", {}).get("name", ""))
-                     or (event["Actor"].get("Attributes", {}).get("name") == "kind"
-                         and "ocor-poc-control-plane" in containers.values()))}
-    return {"containers": containers, "volumes": sorted(set(volumes)), "networks": networks}
-
-
-def _ownership_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
-    result = dict(pairs)
-    if len(result) != len(pairs):
-        raise ValueError("ambiguous ownership event")
-    return result
+    """Bind mounts independently of order. Conflicting names invalidate the capture."""
+    names: dict[str, dict[str, str]] = {"container": {}, "network": {}}
+    mounts = set()
+    try:
+        for raw in events:
+            event = _event_binding(raw)
+            if event is None:
+                continue
+            kind, actor = event["Type"], event["Actor"]
+            identity, fields = actor["ID"], actor["Attributes"]
+            if kind == "volume":
+                mounts.add((identity, fields["container"]))
+            elif names[kind].setdefault(identity, fields["name"]) != fields["name"]:
+                raise ValueError("conflicting ownership")
+    except (ValueError, KeyError, TypeError):
+        raise BootstrapError("invalid ownership event sequence") from None
+    containers = {key: name for key, name in names["container"].items() if owned_test_name(name)}
+    volumes = {key for key, owner in mounts if owner in containers}
+    networks = {key: name for key, name in names["network"].items()
+                if owned_test_name(name) or (name == "kind" and "ocor-poc-control-plane" in containers.values())}
+    return {"containers": containers, "volumes": sorted(volumes), "networks": networks}
 
 
 class SessionRecorder:
@@ -185,7 +273,7 @@ class SessionRecorder:
         started = False
         try:
             self.since = str(int(time.time()))
-            self.before = session_inventory(repository)
+            self.before = _snapshot(repository)
             self.process = subprocess.Popen(
                 ["docker", "events", "--since", self.since, "--format", "{{json .}}"],
                 stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -236,30 +324,10 @@ class SessionRecorder:
         try:
             assert self.process.stdout is not None
             for line in self.process.stdout if lines is None else lines:
-                event = json.loads(line.decode("utf-8") if isinstance(line, (bytes, bytearray)) else line,
-                                   object_pairs_hook=_ownership_object)
-                if not isinstance(event, dict) or not isinstance(event.get("Type"), str) or not event["Type"]:
-                    raise ValueError("invalid event type")
-                if event["Type"] not in ("container", "volume", "network"):
-                    continue
-                actor = event["Actor"]
-                attributes = actor.get("Attributes", {})
-                action = event["Action"]
-                if not isinstance(action, str) or not action or not isinstance(attributes, dict):
-                    raise ValueError("invalid ownership event")
-                if not isinstance(actor.get("ID"), str) or not actor["ID"]:
-                    raise ValueError("ownership event has no resource identity")
-                fields = {}
-                if ((event["Type"] == "container" and action in ("create", "start"))
-                        or (event["Type"] == "network" and action == "create")):
-                    fields["name"] = attributes["name"]
-                if event["Type"] == "volume" and action == "mount":
-                    fields["container"] = attributes["container"]
-                if any(not isinstance(value, str) or not value for value in fields.values()):
-                    raise ValueError("invalid ownership binding")
-                # Persist only ownership identifiers, never arbitrary labels or env values.
-                self.events.append({"Type": event["Type"], "Action": action,
-                                    "Actor": {"ID": actor["ID"], "Attributes": fields}})
+                event = _event_binding(_ownership_json(
+                    line.decode("utf-8") if isinstance(line, (bytes, bytearray)) else line))
+                if event is not None:
+                    self.events.append(event)
         except (OSError, ValueError, KeyError, TypeError, AttributeError, RecursionError) as exc:
             self.errors.append(f"event: {type(exc).__name__}")
 
@@ -302,9 +370,16 @@ class SessionRecorder:
         import tempfile
 
         try:
+            try:
+                resources = session_resources(self.events.copy())
+            except BootstrapError:
+                self.errors.append("event: BootstrapError")
+                capture = "INTERRUPTED"
+                resources = {"containers": {}, "networks": {}, "volumes": []}
             record = {"repository": str(self.repository.resolve()), "before_volumes": self.before["volumes"],
                       "before_containers": list(self.before["containers"]), "before_networks": list(self.before["networks"]),
-                      "resources": session_resources(self.events.copy()), "errors": self.errors, "capture": capture}
+                      "resources": resources, "errors": self.errors.copy(), "capture": capture}
+            _validate_record(record, self.repository)
             out = tempfile.NamedTemporaryFile(dir=self.path.parent, mode="w", encoding="utf-8", delete=False)
             temporary = Path(out.name)
             try:
@@ -327,60 +402,105 @@ class SessionRecorder:
             raise BootstrapError("ownership capture failed; session resources require diagnosis")
 
 
-def cleanup_session_resources(repository: Path) -> dict[str, list[str]]:
+def _validate_record(record: dict[str, Any], repository: Path) -> bool:
+    """Return whether this is the legacy volume-only format, after checking all fields."""
+    if record.get("repository") != str(repository.resolve()):
+        raise ValueError("wrong repository")
+    short = set(record) == {"repository", "before_volumes", "resources"}
+    required = {"repository", "resources", "before_containers", "before_volumes", "before_networks", "errors"}
+    if not short and set(record) not in (required, required | {"capture"}):
+        raise ValueError("invalid ledger fields")
+    resources = record["resources"]
+    expected = {"containers", "volumes"} if short else {"containers", "volumes", "networks"}
+    if not isinstance(resources, dict) or set(resources) != expected:
+        raise ValueError("invalid resource fields")
+    for key in expected:
+        if not (short and key == "containers"):
+            _identities(record["before_" + key])
+    containers = _named_resources(resources["containers"], live=False)
+    networks = _named_resources(resources.get("networks", {}), live=False)
+    _identities(resources["volumes"])
+    if short and containers or not all(owned_test_name(name) for name in containers.values()):
+        raise ValueError("unattributed container")
+    for name in networks.values():
+        if not owned_test_name(name) and not (name == "kind" and "ocor-poc-control-plane" in containers.values()):
+            raise ValueError("unattributed network")
+    errors = record.get("errors", [])
+    if not isinstance(errors, list) or any(not isinstance(err, str) or not err.strip() for err in errors):
+        raise ValueError("invalid capture errors")
+    if "capture" in record:
+        state = record["capture"]
+        if state not in ("COMPLETE", "INTERRUPTED", "NOT_STARTED") or (state == "COMPLETE") == bool(errors):
+            raise ValueError("inconsistent capture")
+        if state == "NOT_STARTED" and any(resources.values()):
+            raise ValueError("resources before startup")
+        for err in errors:
+            if err not in {"Docker ownership observer ended unexpectedly", "Docker ownership event stream ended unexpectedly",
+                           "Docker ownership process failed", "Docker ownership recorder did not stop", "ownership stream incomplete"} and not re.fullmatch(
+                r"(?:startup|event|stream|thread state|poll|terminate|wait|kill|reap|join|final join|stdout|stderr): [A-Za-z_][A-Za-z0-9_]*", err
+            ):
+                raise ValueError("invalid diagnostic")
+    return short
+
+
+def _read_ledger(repository: Path) -> tuple[dict[str, Any], bool] | None:
     path = repository / ".ocor/campaign-resources.json"
     try:
-        path.with_suffix(".incomplete").lstat()
-    except FileNotFoundError:
-        pass
-    else:
-        raise BootstrapError("incomplete ownership capture requires diagnosis")
-    try:
-        path.lstat()
-    except FileNotFoundError:
+        try:
+            path.with_suffix(".incomplete").lstat()
+        except FileNotFoundError:
+            pass
+        else:
+            raise BootstrapError("incomplete ownership capture requires diagnosis")
+        try:
+            path.lstat()
+        except FileNotFoundError:
+            return None
+        if path.is_symlink() or not path.is_file():
+            raise BootstrapError("invalid ownership ledger")
+        record = _ownership_json(path.read_bytes().decode("utf-8"))
+        return record, _validate_record(record, repository)
+    except (OSError, ValueError, KeyError, TypeError, RecursionError):
+        raise BootstrapError("invalid ownership ledger") from None
+
+
+def cleanup_session_resources(repository: Path) -> dict[str, list[str]]:
+    ledger = _read_ledger(repository)
+    if ledger is None:
         return {"containers": [], "volumes": []}
-    if path.is_symlink() or not path.is_file():
-        raise BootstrapError("invalid ownership ledger")
-    record = json.loads(path.read_text())
-    if not isinstance(record, dict) or (
-        "capture" in record and record["capture"] != "COMPLETE" and not record.get("errors")
-    ):
-        raise BootstrapError("incomplete ownership ledger")
-    if record["repository"] != str(repository.resolve()):
-        raise BootstrapError("resource ledger belongs to another worktree")
+    record, short = ledger
     resources = record["resources"]
-    current = session_inventory(repository)
-    containers = {identity: name for identity, name in resources["containers"].items()
-                  if identity not in record.get("before_containers", []) and identity in current["containers"]}
-    if any(not owned_test_name(name) or current["containers"][identity] != name for identity, name in containers.items()):
-        raise BootstrapError("session container ownership mismatch")
-    errors = list(record.get("errors", []))
-    for identity in containers:
-        try:
-            execute(repository, ["docker", "rm", "--force", "--volumes", identity], "owned test container teardown", 60)
-        except BootstrapError as exc:
-            errors.append(str(exc))
-    current = session_inventory(repository)
-    volumes = set(resources["volumes"]) - set(record["before_volumes"])
-    for volume in sorted(volumes & set(current["volumes"])):
-        try:
-            execute(repository, ["docker", "volume", "rm", volume], "attributed session volume teardown", 30)
-        except BootstrapError as exc:
-            errors.append(str(exc))
-    current = session_inventory(repository)
-    networks = {identity: name for identity, name in resources.get("networks", {}).items()
-                if identity not in record.get("before_networks", []) and identity in current.get("networks", {})}
-    if any(not (owned_test_name(name) or name == "kind") or current["networks"][identity] != name for identity, name in networks.items()):
-        raise BootstrapError("session network ownership mismatch")
-    for identity in networks:
-        try:
-            execute(repository, ["docker", "network", "rm", identity], "attributed test network teardown", 30)
-        except BootstrapError as exc:
-            errors.append(str(exc))
-    current = session_inventory(repository)
-    residual = {"containers": sorted(set(containers) & set(current["containers"])),
-                "volumes": sorted(volumes & set(current["volumes"])),
-                "networks": sorted(set(networks) & set(current.get("networks", {})))}
+    eligible = {key: set(resources.get(key, {})) - set(record.get("before_" + key, []))
+                for key in ("containers", "volumes", "networks")}
+
+    def observe() -> dict[str, set[str]]:
+        current = _snapshot(repository, short=short)
+        for key, names in (("containers", current["containers"]), ("networks", current["networks"])):
+            for identity in eligible[key].intersection(names):
+                if names[identity] != resources[key][identity]:
+                    raise BootstrapError("session inventory ownership mismatch")
+        return {"containers": eligible["containers"].intersection(current["containers"]),
+                "volumes": eligible["volumes"].intersection(current["volumes"]),
+                "networks": eligible["networks"].intersection(current["networks"])}
+
+    # Disappearance never grants authority to a later object of the same name.
+    present = observe()
+    errors = ["ownership capture failed"] if record.get("errors") else []
+    for kind, command, label, timeout in (
+        ("containers", ["docker", "rm", "--force"], "owned test container teardown", 60),
+        ("volumes", ["docker", "volume", "rm"], "attributed session volume teardown", 30),
+        ("networks", ["docker", "network", "rm"], "attributed test network teardown", 30),
+    ):
+        for identity in sorted(present[kind]):
+            try:
+                execute(repository, [*command, identity], label, timeout)
+            except (BootstrapError, OSError, ValueError, subprocess.SubprocessError):
+                errors.append(label + " failed")
+        after = observe()
+        if any(after[key] - present[key] for key in eligible):
+            raise BootstrapError("session inventory identity appeared during teardown")
+        present = after
+    residual = {key: sorted(values) for key, values in present.items()}
     print(json.dumps({"operation": "session resource residual", "residual": residual,
                       "errors": errors, "status": "FAIL" if errors or any(residual.values()) else "PASS"}), flush=True)
     if errors or any(residual.values()):
