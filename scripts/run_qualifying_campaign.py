@@ -542,29 +542,53 @@ def command_vector_fits(argv: list[str], env: Mapping[str, str]) -> bool:
 # A short process assigns the argv pytest would see after ``python -m pytest``.
 # The interpreter consumes ``-m`` and ``pytest``; copying that execve vector
 # into sys.argv makes ``-m`` a marker expression and deselects the part.
-_PART_PYTEST_LAUNCHER = """\
-import json, runpy, sys
+# The short commands carry only a parent-computed hex digest, never IDs.
+# The same snapshot must pass byte authentication and structural checks.
+_SELECTION_READER = """\
+import hashlib, json, runpy, sys
 from pathlib import Path
-spec_path, output = Path(sys.argv[1]), Path(sys.argv[2])
-selection = json.loads(spec_path.read_text(encoding="utf-8"))["selection"]
+
+try:
+    raw = Path(sys.argv[1]).read_bytes()
+    if hashlib.sha256(raw).hexdigest() != "EXPECTED_SHA256":
+        raise ValueError("digest")
+    document = json.loads(raw.decode("utf-8"))
+    if not isinstance(document, dict) or set(document) != {"selection"}:
+        raise ValueError("fields")
+    selection = document["selection"]
+    if (not isinstance(selection, list) or not selection
+            or any(not isinstance(item, str) or not item or "\\x00" in item for item in selection)
+            or len(set(selection)) != len(selection)):
+        raise ValueError("node IDs")
+    for item in selection:
+        item.encode("utf-8")
+    # The parent's unique representation also rejects repeated JSON keys.
+    if raw != (json.dumps(document, sort_keys=True) + "\\n").encode("utf-8"):
+        raise ValueError("representation")
+except (OSError, ValueError, RecursionError, OverflowError):
+    raise SystemExit("invalid part selection")
+"""
+
+_PART_PYTEST_LAUNCHER = _SELECTION_READER + """\
+output = Path(sys.argv[2])
 sys.argv = ["pytest", "-v", "--cov=src", "--cov-report=term-missing",
             "--cov-report=json:" + str(output / "runtime_coverage_post_approval.json"),
             "--junitxml=" + str(output / "runtime_junit_post_approval.xml"), *selection]
 runpy.run_module("pytest", run_name="__main__")
 """
 
-_PART_COLLECT_LAUNCHER = """\
-import json, runpy, sys
-from pathlib import Path
-selection = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))["selection"]
+_PART_COLLECT_LAUNCHER = _SELECTION_READER + """\
 sys.argv = ["pytest", "--collect-only", "-q", "-p", "no:cacheprovider", *selection]
 runpy.run_module("pytest", run_name="__main__")
 """
 
 
-def _write_selection_spec(spec_path: Path, selection: list[str]) -> None:
+def _write_selection_spec(spec_path: Path, selection: list[str]) -> str:
+    raw = (json.dumps({"selection": selection}, sort_keys=True) + "\n").encode("utf-8")
+    digest = hashlib.sha256(raw).hexdigest()
     spec_path.parent.mkdir(parents=True, exist_ok=True)
-    spec_path.write_text(json.dumps({"selection": selection}, sort_keys=True) + "\n", encoding="utf-8")
+    spec_path.write_bytes(raw)
+    return digest
 
 
 def collect_part_selection(directory: Path, selection: list[str], spec_path: Path) -> list[str]:
@@ -573,9 +597,9 @@ def collect_part_selection(directory: Path, selection: list[str], spec_path: Pat
     direct = [sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider", *selection]
     if command_vector_fits(direct, env):
         return collect_nodeids(directory, selection)
-    _write_selection_spec(spec_path, selection)
+    digest = _write_selection_spec(spec_path, selection)
     completed = subprocess.run(
-        [sys.executable, "-c", _PART_COLLECT_LAUNCHER, str(spec_path)],
+        [sys.executable, "-c", _PART_COLLECT_LAUNCHER.replace("EXPECTED_SHA256", digest), str(spec_path)],
         cwd=directory, env=env, capture_output=True, text=True, timeout=600, check=False)
     nodeids = [line for line in completed.stdout.splitlines() if "::" in line and not line.startswith(" ")]
     if completed.returncode or not nodeids or len(nodeids) != len(set(nodeids)):
@@ -590,8 +614,8 @@ def part_pytest_command(output: Path, selection: list[str], *, env: Mapping[str,
               f"--junitxml={output / 'runtime_junit_post_approval.xml'}", *selection]
     if command_vector_fits(direct, env):
         return direct
-    _write_selection_spec(spec_path, selection)
-    return [sys.executable, "-c", _PART_PYTEST_LAUNCHER, str(spec_path), str(output)]
+    digest = _write_selection_spec(spec_path, selection)
+    return [sys.executable, "-c", _PART_PYTEST_LAUNCHER.replace("EXPECTED_SHA256", digest), str(spec_path), str(output)]
 
 
 def partition_units(nodeids: list[str]) -> list[list[str]]:
@@ -1196,7 +1220,6 @@ def main() -> int:
     if args.observe_health:
         if not args.execute or not 1 <= args.observer_timeout <= FULL_SUITE_LIMIT_SECONDS + 60:
             parser.error("health observation requires --execute and a bounded timeout")
-        return run_health_observer(args.output_dir.resolve(), args.observer_timeout, args.observer_since or int(time.time()))
     if bool(args.repository) != bool(args.expected_head):
         parser.error("--repository and --expected-head must be supplied together")
     if args.shard_count is not None and args.shard_count < 2:
@@ -1207,6 +1230,29 @@ def main() -> int:
         parser.error("--aggregate requires --shard-count and --execute")
     if args.shard_count is not None and args.shard_index is None and not args.aggregate:
         parser.error("--shard-count requires --shard-index or --aggregate")
+    output = None
+    try:
+        if args.observe_health:
+            return run_health_observer(args.output_dir.resolve(), args.observer_timeout, args.observer_since or int(time.time()))
+        output = args.output_dir.resolve()
+        if args.execute:
+            output.mkdir(parents=True, exist_ok=True)
+        return _campaign(args, output)
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError, OverflowError) as exc:
+        mode = ("OBSERVE_HEALTH" if args.observe_health else "CHECK_ONLY" if not args.execute
+                else "AGGREGATE" if args.aggregate else "SHARD" if args.shard_index else "FULL")
+        failure = {"status": "FAIL", "mode": mode, "error": str(exc) or type(exc).__name__,
+                   "error_type": type(exc).__name__}
+        if output is not None and args.execute and not args.observe_health:
+            try:
+                (output / "campaign_result.json").write_text(json.dumps(failure, indent=2, sort_keys=True) + "\n")
+            except (OSError, ValueError) as write_error:
+                failure["summary_error"] = type(write_error).__name__
+        print(json.dumps(failure))
+        return 1
+
+
+def _campaign(args: argparse.Namespace, output: Path) -> int:
     repository = Path(__file__).resolve().parents[1]
     suite_repository = args.repository.resolve() if args.repository else repository
     required_modules = ["test_ocor_dev_0048"]
@@ -1217,19 +1263,12 @@ def main() -> int:
             verify_revision(suite_repository, args.expected_head)
         print(json.dumps({"status": "PASS", "mode": "CHECK_ONLY", "repository": str(suite_repository), "suite": "ocor-runtime/tests/", "limit_seconds": FULL_SUITE_LIMIT_SECONDS}))
         return 0
-    output = args.output_dir.resolve()
-    output.mkdir(parents=True, exist_ok=True)
     if args.aggregate:
-        try:
-            if args.expected_head:
-                verify_revision(suite_repository, args.expected_head)
-            summary = aggregate(args.aggregate.resolve(), suite_repository, args.shard_count, output, required_modules=required_modules)
-            if args.expected_head:
-                verify_revision(suite_repository, args.expected_head)
-        except (CampaignError, OSError, subprocess.SubprocessError) as exc:
-            (output / "campaign_result.json").write_text(json.dumps({"status": "FAIL", "mode": "AGGREGATE", "error": str(exc)}, indent=2, sort_keys=True) + "\n")
-            print(json.dumps({"status": "FAIL", "error": str(exc)}))
-            return 1
+        if args.expected_head:
+            verify_revision(suite_repository, args.expected_head)
+        summary = aggregate(args.aggregate.resolve(), suite_repository, args.shard_count, output, required_modules=required_modules)
+        if args.expected_head:
+            verify_revision(suite_repository, args.expected_head)
         print(json.dumps(summary))
         return 0
     junit = output / "runtime_junit_post_approval.xml"

@@ -2811,3 +2811,13 @@ def test_boundary_cli(tmp_path, monkeypatch, capsys, stale, fault):
         assert (target.read_bytes() if target.exists() else None) == (old if stale else None)
     else:
         assert json.loads(target.read_bytes())['status'] == 'FAIL'
+
+
+def test_boundary_check_only_success(tmp_path, monkeypatch, capsys):
+    import json
+    output = tmp_path / 'unused'
+    monkeypatch.setattr(sys, 'argv', ['campaign', '--output-dir', str(output)])
+    assert GUARD.main() == 0
+    reply = json.loads(capsys.readouterr().out)
+    assert reply['status'] == 'PASS' and reply['mode'] == 'CHECK_ONLY'
+    assert not output.exists()

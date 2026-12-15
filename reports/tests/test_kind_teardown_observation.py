@@ -1401,7 +1401,43 @@ STACK_SPANS = (
 STACK_PREIMAGE = '100c2c573340c336580ab12316a1566a4b7c7dc1ea2c4742fecc8e1a42a01f6d'
 
 
+# SUPERVISOR-BOUNDARIES. Restore exactly the selection and CLI spans from 1cc72bbe
+# before applying any historical normalization.
+BOUNDARY_SPANS = (
+    (26651, 28047, '59c6bd4204e5120ad127e94804f8bfc62954cc6958b0b7b0703b6ada3dbdc4b3',
+     '# into sys.argv makes ``-m`` a marker expression and deselects the part.\n_PART_PYTEST_LAUNCHER = """\\\nimport json, runpy, sys\nfrom pathlib import Path\nspec_path, output = Path(sys.argv[1]), Path(sys.argv[2])\nselection = json.loads(spec_path.read_text(encoding="utf-8"))["selection"]\nsys.argv = ["pytest", "-v", "--cov=src", "--cov-report=term-missing",\n'),
+    (28276, 28411, 'f148bab40f52d2ab7787326e782e6e0334b0a3eae8767d7680af49d142e0a14a',
+     '\n_PART_COLLECT_LAUNCHER = """\\\nimport json, runpy, sys\nfrom pathlib import Path\nselection = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))["selection"]\nsys.argv = ["pytest", "--collect-only", "-q", "-p", "no:cacheprovider", *selection]\n'),
+    (28464, 28777, '40dfd4f8efb118574f8dcac807a52dfe79339425c61f65d84ea409d1fe55079e',
+     '\ndef _write_selection_spec(spec_path: Path, selection: list[str]) -> None:\n    spec_path.parent.mkdir(parents=True, exist_ok=True)\n    spec_path.write_text(json.dumps({"selection": selection}, sort_keys=True) + "\\n", encoding="utf-8")\n\n'),
+    (29164, 29503, 'c18fd76482068b78d81c1fb2933664388bd00367fce1ed1e8dd5fa7ab4648961',
+     '        return collect_nodeids(directory, selection)\n    _write_selection_spec(spec_path, selection)\n    completed = subprocess.run(\n        [sys.executable, "-c", _PART_COLLECT_LAUNCHER, str(spec_path)],\n        cwd=directory, env=env, capture_output=True, text=True, timeout=600, check=False)\n'),
+    (30367, 30568, 'f15336770a5b97c5d1979a7ed9f22c4569c9f967d1db73ce103fef2693db549e',
+     '        return direct\n    _write_selection_spec(spec_path, selection)\n    return [sys.executable, "-c", _PART_PYTEST_LAUNCHER, str(spec_path), str(output)]\n\n'),
+    (63114, 63260, '3223cccbeb418da89c1a7919c526fcbef52d68785d10b4a1aa0374d85281d1ca',
+     '            parser.error("health observation requires --execute and a bounded timeout")\n        return run_health_observer(args.output_dir.resolve(), args.observer_timeout, args.observer_since or int(time.time()))\n    if bool(args.repository) != bool(args.expected_head):\n'),
+    (63918, 65282, 'd03e933a22f64cfaa811e2c9d1741881e8b9d95107990acc3808c8266d6502b4',
+     '        parser.error("--shard-count requires --shard-index or --aggregate")\n    repository = Path(__file__).resolve().parents[1]\n'),
+    (65875, 66277, 'f04c5e97bca14d4851844f353143e74f4e2cc043a6320ca3c2f1342903b82251',
+     '        return 0\n    output = args.output_dir.resolve()\n    output.mkdir(parents=True, exist_ok=True)\n    if args.aggregate:\n        try:\n            if args.expected_head:\n                verify_revision(suite_repository, args.expected_head)\n            summary = aggregate(args.aggregate.resolve(), suite_repository, args.shard_count, output, required_modules=required_modules)\n            if args.expected_head:\n                verify_revision(suite_repository, args.expected_head)\n        except (CampaignError, OSError, subprocess.SubprocessError) as exc:\n            (output / "campaign_result.json").write_text(json.dumps({"status": "FAIL", "mode": "AGGREGATE", "error": str(exc)}, indent=2, sort_keys=True) + "\\n")\n            print(json.dumps({"status": "FAIL", "error": str(exc)}))\n            return 1\n        print(json.dumps(summary))\n'),
+)
+BOUNDARY_PREIMAGE = 'dc35b05f17fbb2bb4bf83dcfc33cb3303d5d9beccbed2b6ecb7505ba069c31ad'
+
+
+def normalize_boundaries(text):
+    restored = text
+    for start, stop, digest, previous in reversed(BOUNDARY_SPANS):
+        fragment = text[start:stop]
+        if text.count(fragment) != 1 or hashlib.sha256(fragment.encode()).hexdigest() != digest:
+            raise AssertionError(f'Unexpected boundary span at {start}')
+        restored = restored[:start] + previous + restored[stop:]
+    if hashlib.sha256(restored.encode()).hexdigest() != BOUNDARY_PREIMAGE:
+        raise AssertionError('Supervisor drift outside boundary spans')
+    return restored
+
+
 def normalize_stack_observation(text):
+    text = normalize_boundaries(text)
     restored = text
     for start, stop, digest, previous in reversed(STACK_SPANS):
         fragment = text[start:stop]
@@ -2404,6 +2440,21 @@ class StackObservationAdmission(unittest.TestCase):
         self.assertEqual(hashlib.sha256(restored.encode()).hexdigest(), STACK_PREIMAGE)
         self.assertEqual(current_guard_failures({}), set())
         for start, stop, *_ in STACK_SPANS:
+            block = text[start:stop]
+            missing = text[:start] + text[stop:]
+            for changed in (missing, missing + block, text + block, text[:start] + '!' + text[start + 1:]):
+                with self.subTest(offset=start, size=len(changed)):
+                    self.assertEqual(current_guard_failures({CAMPAIGN_PATH: changed}), {CURRENT_PROOF})
+        self.assertEqual(current_guard_failures({CAMPAIGN_PATH: '!' + text[1:]}), {CURRENT_PROOF})
+
+
+class BoundaryAdmission(unittest.TestCase):
+    def test_exact_boundary_delta(self):
+        text = (Path(__file__).resolve().parents[2] / CAMPAIGN_PATH).read_bytes().decode()
+        restored = normalize_boundaries(text)
+        self.assertEqual(hashlib.sha256(restored.encode()).hexdigest(), BOUNDARY_PREIMAGE)
+        self.assertEqual(current_guard_failures({}), set())
+        for start, stop, *_ in BOUNDARY_SPANS:
             block = text[start:stop]
             missing = text[:start] + text[stop:]
             for changed in (missing, missing + block, text + block, text[:start] + '!' + text[start + 1:]):
