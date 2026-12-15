@@ -1610,3 +1610,52 @@ memoria per il confronto, ValueError in caso di incoerenza.
   Le righe di script e di oracolo, il resto del raw e la composizione
   dei due record restano passi separati della riga 186. Nessun credito
   alla campagna successiva. Rollback per revert del passo.
+
+### Riscontri sul marker storico
+
+Contratto d6844e1b. Comando dalla radice con Python 3.12.11,
+`python -m pytest -q reports/tests/test_rem0075_rem0019.py --tb=short`.
+Ogni RED ha dato uscita 1. Nessuno skip.
+
+| Test | Esito e classe del difetto | SHA-256 dell'uscita |
+| --- | --- | --- |
+| 3795d93d | 34 FAIL per le due proiezioni mancanti, 59 PASS | `5bb6e129214157c75c208923475f698940948d7d1d1302dbb7d66ea9e5a69b15` |
+| 4bb2f468 sul modulo locale `73d2e03ebbbd0bcebc912208d3287601d52b114a3e4078387df527a507c1e953` | 5 FAIL per scambio di JUnit verdi, intervalli incoerenti e overflow, 93 PASS | `ba80211a634e37a8912ceed4fe0e6388d0685a0788835e940727d94b3d9e5561` |
+| f681495e sul codice b7e0b4af | 4 FAIL per metadati estranei ed errori di profondità JSON e codifica XML, 102 PASS | `f5f9523b7b50683c2cabc7a01923e8943aaa2fc4d9d204040d11ede46fc869dd` |
+| GREEN 13d9afb2 | 106 PASS, uscita 0 | `7e633234331269d0922a5687060ebc92ba3a1ed621441e5a730be1efeafc26fa` |
+
+Modulo `scripts/evidence_tools/rem0019.py`, SHA-256
+`b01998d434d62a2731345163c6e9c9d56a545a2cabe298769343412773f81ac8`.
+Regressione `python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py --tb=short`,
+717 PASS, zero skip. Autocontrollo del passo nel modulo di test citato.
+
+| Percorso | Oracolo e test | Risultato |
+| --- | --- | --- |
+| red_groups | test_cycle_zero_projection confronta record e byte delle 16 righe. test_all_red_swaps scambia ciascuna coppia di righe | 120 scambi respinti, entrambe le occorrenze del caso con teardown conservate |
+| marker_probes | test_marker_projections calcola a parte le proiezioni dai contatori acquisiti. test_all_probe_substitutions sostituisce ogni file con ciascuno degli altri quattro dello stesso tipo | 60 sostituzioni respinte. Ordine inverso della mappa ininfluente |
+| _execution e _window | test_same_case_different_run, test_probe_window, test_consistent_skip_is_not_a_pass | Timestamp JUnit incluso fra avvio e fine con fuso, durata al decimo come nel record. Tre skip con contatori coerenti respinti |
+| _json e _junit | test_probe_decoding e test_probe_malformed_capture | 15 ingressi UTF-8 alterati, 2 JSON profondi e XML a codifica ignota respinti con ValueError |
+
+Per ripetere il confronto usare il raw G4 indicato al passo 13 e
+il record del ciclo 0. Le righe 7–22, LF inclusi, coincidono con
+quelle del raw originale di 9099f7b6. L'intero log incorporato ha
+digest diverso dall'originale, alle righe 298 e 304. Il confronto
+dei gruppi usa solo il frammento identico. Per i cinque probe gli
+oracoli sono calcolati dai terzetti storici incorporati. Non esiste
+qui una prova di identità con un deposito del builder completo.
+Serializzare i tre oggetti con indentazione 2, chiavi ordinate e LF
+finale. Per ciascun raw usare le righe UTF-8 prodotte, in ordine,
+senza concatenare le due sezioni separate dallo script inject500.
+
+| Frammento | Byte | SHA-256 del confronto coincidente |
+| --- | ---: | --- |
+| Gruppi RED | 4727 | `476e863461e960d53296bb96f690fabee557540ea7c94d60705553097fd9198d` |
+| 16 righe RED | 51079 | `098cad5a567906455c6c968a874ba2d04bc9f8adf9f019427fe72077f1f3aac4` |
+| Fasi VF-001 | 983 | `722dad6b36e8c67394bee84d2c769b8198910033de8d6b09715640ccdd4418df` |
+| 4 righe VF-001 | 15637 | `b7a18ef192137747bd5e45ff6268925179a1eb4c0bdc4d37853e233affdd3686` |
+| Fasi marker | 1547 | `246ec7f96fae4896f0d6ca7fff622b84ba86b77d9b94fad417dbe8e9ec3c08aa` |
+| 6 righe marker | 76987 | `09be13ef9864516ba87a33e7e45af5a6421c63eb973b52e717f6a84e38f480a7` |
+
+Riga 186 ancora parziale. Prossimo passo su script, oracoli e
+proiezione della riparazione. Stima residua 21 iterazioni da
+rimisurare dopo REM-0074. Nessuna qualifica o modifica dei sigilli.
