@@ -1,0 +1,30 @@
+........................................................................ [ 57%]
+................................................FFF...                   [100%]
+=================================== FAILURES ===================================
+____ test_ownership_unstarted_cannot_have_stream_errors[stream: ValueError] ____
+reports/tests/test_qualifying_campaign_guard.py:3686: in test_ownership_unstarted_cannot_have_stream_errors
+    with pytest.raises(ci.BootstrapError, match="invalid ownership ledger"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'invalid ownership ledger'
+E     Actual message: 'session resources remain or cleanup failed'
+----------------------------- Captured stdout call -----------------------------
+{"operation": "session resource residual", "residual": {"containers": [], "volumes": [], "networks": []}, "errors": ["ownership capture failed"], "status": "FAIL"}
+_ test_ownership_unstarted_cannot_have_stream_errors[Docker ownership observer ended unexpectedly] _
+reports/tests/test_qualifying_campaign_guard.py:3686: in test_ownership_unstarted_cannot_have_stream_errors
+    with pytest.raises(ci.BootstrapError, match="invalid ownership ledger"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'invalid ownership ledger'
+E     Actual message: 'session resources remain or cleanup failed'
+----------------------------- Captured stdout call -----------------------------
+{"operation": "session resource residual", "residual": {"containers": [], "volumes": [], "networks": []}, "errors": ["ownership capture failed"], "status": "FAIL"}
+_______________ test_ownership_combined_faults_retain_diagnosis ________________
+reports/tests/test_qualifying_campaign_guard.py:3710: in test_ownership_combined_faults_retain_diagnosis
+    assert reason in diagnostic
+E   assert 'ownership capture failed' in 'teardown credentials absent but owned resources remain; invalid session inventory{"operation": "teardown residual", "residual": {}, "errors": ["invalid session inventory"], "status": "FAIL"}\n'
+=========================== short test summary info ============================
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_unstarted_cannot_have_stream_errors[stream: ValueError]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_unstarted_cannot_have_stream_errors[Docker ownership observer ended unexpectedly]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_combined_faults_retain_diagnosis
+3 failed, 123 passed, 697 deselected in 0.50s

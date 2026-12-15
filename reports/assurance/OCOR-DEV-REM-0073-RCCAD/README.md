@@ -1476,3 +1476,73 @@ del delta e verifica manuale dei registri interrotti prima di una nuova sessione
 Perimetro operativo limitato alle righe 126–412 del bootstrap a 641fbcd3
 e ai relativi aiuti, con nuovi casi in coda al guard. Restano invariati
 i limiti e i controlli di campagna, i workflow, la selezione e i claim.
+
+### Risultati del controllo di proprietà al passo 24
+
+Contratto 096387850a4ad855c6ae199b068ecad20a09c1e2. Unico implementatore dal GO precedente
+Codex (OpenAI, designazione gpt-6.3-astra), CLI 0.177.3. Con Python
+3.12.11, extra test e lint congelati, dalla radice eseguire
+`python -m pytest -q --tb=short reports/tests/test_qualifying_campaign_guard.py -k test_ownership_`.
+
+- RED a 72fa28471c4a0ac4bcd5a2ffd8e71c3a5d726572, exit 1, 112 fallimenti e 8 PASS.
+  SHA-256 grezzo 0f759d68787295158ec702ab43d6107d999b736c51ed85d169d31a002003fc53.
+  Righe nulle accettate, collisioni ignorate, rimozioni iniziate
+  prima del controllo completo e diagnostica non protetta.
+  A 1c938fd7fe4aa47ca97ca076b0cd9d02e82fada0, exit 0 e 120 PASS.
+- Secondo RED a a383e89856bc2c77ffff5a93d123f749000a0f51, exit 1, 3 fallimenti e
+  123 PASS. SHA-256 grezzo dc7909d08b7a95756e296506df7ac81bf7fabc8b4a406c50bac13e7e93fa574b.
+  Due stati impossibili prima dell'avvio e una perdita della diagnosi
+  iniziale per guasti concomitanti.
+- GREEN a ad5af7dcc4e7a5b3891646582e303aa65a8fbf51, exit 0, 126 PASS.
+  Sullo stesso commit, col comando precedente senza filtro e con
+  `reports/tests/test_kind_teardown_observation.py` e
+  `reports/tests/test_local_lane_campaign.py` in aggiunta,
+  1229 PASS e 866 sottocasi PASS, zero skip.
+- A 8ecfabcb89f120abcb598adaf2162a27832ac7b7 due controprove sistematiche ulteriori.
+  Totale mirato 128 PASS, zero skip. I 697 casi fuori dal filtro
+  mirato restano nel guard integrale. L'originale del guard è un
+  prefisso identico. Nel bootstrap il prefisso fino alla riga 125
+  e il suffisso dalla riga 413 di 641fbcd3 sono identici.
+
+| Percorso | Oracolo indipendente | Prova in test_qualifying_campaign_guard.py | Esito |
+| --- | --- | --- | --- |
+| Attribuzione | Invarianza delle permutazioni con raddoppio e rimozione dell'owner | test_ownership_permutation_and_duplicate_oracle, 120 ordini con e senza owner | PASS |
+| Categorie di risorse | Tabella di verità su 9 bit, sola combinazione 011 ammessa per categoria | test_ownership_removal_intersection_oracle, 512 configurazioni | PASS |
+| Letture successive | Prefisso dei tre comandi per fase e classe di guasto | test_ownership_observation_stops_at_fault, 12 casi | PASS |
+| Inventario JSON | Stessi 20 errori nei due tipi di riga | test_ownership_inventory_rows, 40 casi | PASS |
+| Registro e primo inventario | Nessuna mutazione al primo errore anche nell'ultima categoria | test_ownership_invalid_before_any_removal, 44 casi | PASS |
+
+Sul commit GREEN, da checkout nuovo e shell pulita, eseguire
+`python scripts/bootstrap_ci_environment.py --execute --timeout 600`.
+11 servizi READY. Confrontare lo stato dei 15 container con inspect_stack
+e check_stack prima e dopo la prova. Creare un volume di controllo prima
+di SessionRecorder. Creare quindi una rete interna, un volume dati e un
+container con nome ocor-poc-rem0073 seguito da suffisso univoco e con
+l'immagine PostgreSQL del lock, nessuna porta pubblicata, entrypoint
+/bin/sleep 100, i due volumi montati. Attendere cinque secondi e
+chiamare finish. Verificare COMPLETE, identità esatte ed elenco iniziale.
+cleanup_session_resources ha rimosso solo i tre oggetti nuovi. Eliminato
+il volume di controllo nel finally della prova, inventario identico a
+quello iniziale. Ripetuto il comando con --teardown, nessun residuo.
+Il volume preesistente viene protetto anche separando la rimozione del
+container da quella esplicita dei volumi attribuiti. Le osservazioni
+distinte non offrono una transazione Docker contro sostituzioni concorrenti
+fra lettura e comando. Rimane il vincolo di una sola sessione di prova.
+
+Depositi diagnostici in `artefacts/<sha256>.log` con home sostituita da
+`~` e spazi finali rimossi. Nessun credito qualificante. L'autocontrollo
+complessivo e le due regressioni misurate restano aperti.
+
+| Passaggio | SHA-256 |
+| --- | --- |
+| pins | 44d72140888950f574db7b50669aa7afba4e6bff599851409812a2beb430fec8 |
+| six | 5077e48536124f611fc852d32ff6fc109a183c17cdc2a1faba9b960383191445 |
+| scope | 93d0e12e4a227531c0a27f5cbaea20ca87864a24b219747fa4c7de5df999cc33 |
+| red | 3947753c1687988f776d0352078e3a1a879bbac6b622dd58612f9ce1777c725c |
+| green | c956caf1dca18a91cf1d18870f620cc958246dfafebd403fd7d831925b6b26c4 |
+| red2 | dc7909d08b7a95756e296506df7ac81bf7fabc8b4a406c50bac13e7e93fa574b |
+| green-final | 69a6fe571691978051632cf50f042ee78ec96588db9a8d1843192d4d8f9338b3 |
+| qk | a9e6b32f6f095676a3a3469ee7129e82697ef61218f97d1358e8e15623c472a7 |
+| focused | 3c6f67b1653e481902b91713b024096ebc4d8fbea1fc7bc72173cf81087501f3 |
+| live/proof | 4bfab707d64db533e8e4b9eeb61abfa7cb6f6d778a414cc41d410375d9ca31ac |
+| live/teardown | 46f9cf0720690ac47cfc0e0702ed7d9abc8826721fb08aff552d7c960446501b |
