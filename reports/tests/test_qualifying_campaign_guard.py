@@ -632,23 +632,23 @@ def test_kubernetes_runtime_inventory_is_confined_to_owned_cluster(monkeypatch):
     def run(command, **kwargs):
         calls.append(command)
         if command[:2] == ['docker', 'ps']:
-            return SimpleNamespace(returncode=0, stdout='node-id\n')
+            return SimpleNamespace(returncode=0, stdout='aaaaaaaaaaaa\n')
         if command[:2] == ['docker', 'inspect']:
-            return SimpleNamespace(returncode=0, stdout='[{"Id":"node-id","Name":"/ocor-poc-control-plane","State":{"Running":true},"Config":{"Labels":{"io.x-k8s.kind.cluster":"ocor-poc"}}}]')
+            return SimpleNamespace(returncode=0, stdout='[{"Id":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","Name":"/ocor-poc-control-plane","State":{"Running":true,"OOMKilled":false},"RestartCount":0,"NetworkSettings":{"Networks":{"ocor-bootstrap_ocor-bootstrap":{}}},"Config":{"Labels":{"io.x-k8s.kind.cluster":"ocor-poc"}}}]')
         return SimpleNamespace(returncode=0, stdout='ActiveState=active\nMainPID=111\nNRestarts=0\n')
     monkeypatch.setattr(GUARD.subprocess, 'run', run)
     assert len(GUARD.inspect_kubernetes_runtimes()) == 2
     assert calls[0][-1] == 'label=io.x-k8s.kind.cluster=ocor-poc'
-    assert all(c[2] == 'node-id' for c in calls if c[:2] == ['docker', 'exec'])
+    assert all(c[2] == 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' for c in calls if c[:2] == ['docker', 'exec'])
 
 
 def test_kubernetes_runtime_inventory_rejects_foreign_name(monkeypatch):
     from types import SimpleNamespace
     def run(command, **kwargs):
         if command[:2] == ['docker', 'ps']:
-            return SimpleNamespace(returncode=0, stdout='foreign-id\n')
+            return SimpleNamespace(returncode=0, stdout='bbbbbbbbbbbb\n')
         if command[:2] == ['docker', 'inspect']:
-            return SimpleNamespace(returncode=0, stdout='[{"Id":"foreign-id","Name":"/open-webui","State":{"Running":true},"Config":{"Labels":{"io.x-k8s.kind.cluster":"ocor-poc"}}}]')
+            return SimpleNamespace(returncode=0, stdout='[{"Id":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","Name":"/open-webui","State":{"Running":true,"OOMKilled":false},"RestartCount":0,"NetworkSettings":{"Networks":{"ocor-bootstrap_ocor-bootstrap":{}}},"Config":{"Labels":{"io.x-k8s.kind.cluster":"ocor-poc"}}}]')
         pytest.fail('foreign container must never be entered')
     monkeypatch.setattr(GUARD.subprocess, 'run', run)
     with pytest.raises(GUARD.CampaignError, match='scope'):
@@ -2831,3 +2831,64 @@ def test_boundary_check_only_success(tmp_path, monkeypatch, capsys):
     reply = json.loads(capsys.readouterr().out)
     assert reply['status'] == 'PASS' and reply['mode'] == 'CHECK_ONLY'
     assert not output.exists()
+
+
+@pytest.mark.parametrize('attached', [False, True])
+@pytest.mark.parametrize('field, value', [
+    ('valid', None), ('Name', '/open-webui'), ('Config.Labels', {}),
+    ('prefix', 'b' * 12), ('Id', 'a' * 12), ('Id', 'A' * 64),
+    ('RestartCount', 1), ('RestartCount', None), ('RestartCount', False),
+    ('State.Running', False), ('State.Running', 1), ('State.Running', None),
+    ('State.OOMKilled', True), ('State.OOMKilled', 0), ('State.OOMKilled', None),
+    ('NetworkSettings', None), ('NetworkSettings.Networks', None),
+    ('NetworkSettings.Networks', {}), ('NetworkSettings.Networks.kind', []),
+    ('NetworkSettings.Networks. ', {}), ('NetworkSettings.Networks', {'unrelated': {}}),
+])
+def test_boundary_kind_admission(monkeypatch, attached, field, value):
+    """No service probe may precede the Docker identity and state checks."""
+    import json
+    from types import SimpleNamespace
+
+    row = observation_row(True)
+    if attached:
+        row['NetworkSettings']['Networks']['ocor-bootstrap_ocor-bootstrap'] = {}
+    listed = 'a' * 12
+    if field == 'prefix':
+        listed = value
+    elif field != 'valid':
+        target = row
+        *parents, key = field.split('.')
+        for parent in parents:
+            target = target[parent]
+        if value is None:
+            del target[key]
+        else:
+            target[key] = value
+        if field == 'Id':
+            listed = value
+
+    probes = []
+
+    def run(command, **kwargs):
+        if command[:2] == ['docker', 'ps']:
+            output = listed + '\n'
+        elif command[:2] == ['docker', 'inspect']:
+            assert command[2:] == [listed]
+            output = json.dumps([row])
+        else:
+            assert command[:2] == ['docker', 'exec']
+            probes.append(command[2:6])
+            output = 'ActiveState=active\nNRestarts=0\nMainPID=1\n'
+        return SimpleNamespace(returncode=0, stdout=output)
+
+    monkeypatch.setattr(GUARD.subprocess, 'run', run)
+    if field != 'valid':
+        with pytest.raises(GUARD.CampaignError):
+            GUARD.inspect_kubernetes_runtimes()
+        assert probes == []
+        return
+    snapshot = GUARD.inspect_kubernetes_runtimes()
+    services = ('containerd', 'kubelet')
+    assert probes == [['a' * 64, 'systemctl', 'show', service] for service in services]
+    assert set(snapshot) == {'a' * 64 + ':' + service for service in services}
+    assert all(value['admitted'] is attached for value in snapshot.values())
