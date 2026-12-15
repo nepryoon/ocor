@@ -57,15 +57,30 @@ HEALTH_SAMPLE_SECONDS = 5
 class HealthJournal:
     """Bounded, immediately redacted diagnostic data shared by observer threads."""
 
-    def __init__(self, output: Path, secrets: list[str], *, max_bytes: int = HEALTH_DATA_LIMIT):
+    def __init__(self, output: Path, secrets: list[str], *, max_bytes: int = HEALTH_DATA_LIMIT,
+                 source: tuple[Path, dict[str, str]] | None = None):
         self.path = output / "health-observer.jsonl"
         self.secrets = secrets
         self.max_bytes = max_bytes
         self.bytes_written = 0
         self.truncated = False
         self.lock = threading.Lock()
+        self.source = source
+        self.unavailable = threading.Event()
+
+    def available(self) -> bool:
+        # Latch a discrepancy. A later successful read cannot restore trust
+        # in a Docker response that was in flight at the time.
+        if self.source is not None and not self.unavailable.is_set():
+            try:
+                _check_inputs(*self.source)
+            except (OSError, ValueError, RuntimeError):
+                self.unavailable.set()
+        return not self.unavailable.is_set()
 
     def write(self, record: dict[str, Any]) -> None:
+        if not self.available():
+            return
         # Redact before JSON escaping can split a credential across escape sequences.
         safe = {key: redact(value, self.secrets) if isinstance(value, str) else value
                 for key, value in record.items()}
@@ -181,6 +196,8 @@ def observe_health_event(event: dict[str, Any], journal: HealthJournal) -> None:
     # or stats. Do not read Env/configuration, which can contain credentials.
     journal.write({"kind": "unhealthy_event", "identity": identity, "name": name,
                    "docker_time_ns": event.get("timeNano")})
+    if not journal.available():
+        return
     health_state = health_command([
         "docker", "inspect", "--format", '{{json .State}} {{json .RestartCount}}', identity])
     journal.write({"kind": "docker_diagnostic", **health_state})
@@ -192,6 +209,8 @@ def observe_health_event(event: dict[str, Any], journal: HealthJournal) -> None:
             # Fixed PoC recipe uses this dedicated project's service name.
             commands.append(["docker", "inspect", "--format", '{{json .State}} {{json .RestartCount}}', f"ocor-bootstrap-{upstream}-1"])
             commands.append(["docker", "logs", "--timestamps", "--tail", "200", f"ocor-bootstrap-{upstream}-1"])
+    if not journal.available():
+        return
     stack = health_command(["docker", "ps", "-aq", "--filter", "label=com.docker.compose.project=ocor-bootstrap"])
     ids = stack["output"].split()
     if (_complete_diagnostic(stack) and ids and len(ids) == len(set(ids)) and all(re.fullmatch(r"[0-9a-f]{12,64}", value) for value in ids)):
@@ -202,6 +221,8 @@ def observe_health_event(event: dict[str, Any], journal: HealthJournal) -> None:
     # Capture the state immediately, before inventory/stats can delay it.
     relay_logs = {}
     for command in commands:
+        if not journal.available():
+            return
         diagnostic = health_command(command)
         journal.write({"kind": "docker_diagnostic", **diagnostic})
         if command[:2] == ["docker", "logs"] and command[-1] == identity:
@@ -288,7 +309,7 @@ def run_health_observer(output: Path, timeout: int, since: int) -> int:
     except (OSError, ValueError, RuntimeError):
         _observer_unavailable(output)
         return 0
-    journal = HealthJournal(output, _secret_values(credentials))
+    journal = HealthJournal(output, _secret_values(credentials), source=(repository, credentials))
     finished = threading.Event()
     signal.signal(signal.SIGTERM, lambda *_: finished.set())
     start = time.monotonic()
@@ -341,8 +362,9 @@ def run_health_observer(output: Path, timeout: int, since: int) -> int:
             errors = _release_diagnostic(events)
             if errors:
                 journal.write({"kind": "observer_error", "error": "EVENT_CLEANUP", "failures": errors})
+        status = {"error": "observer unavailable"} if not journal.available() else {}
         (output / "health-observer-status.json").write_text(json.dumps({
-            "status": "DIAGNOSTIC_ONLY", "bytes_written": journal.bytes_written,
+            **status, "status": "DIAGNOSTIC_ONLY", "bytes_written": journal.bytes_written,
             "truncated": journal.truncated, "max_bytes": HEALTH_DATA_LIMIT,
             "command_max_bytes": HEALTH_COMMAND_LIMIT, "command_timeout_seconds": 5,
             "sample_interval_seconds": HEALTH_SAMPLE_SECONDS, "timeout_seconds": timeout,
@@ -1334,7 +1356,7 @@ def _redaction_inputs(repository: Path) -> dict[str, str]:
 
 
 def _secret_values(credentials: dict[str, str]) -> list[str]:
-    return [credentials[key] for key in (*bootstrap_ci.GENERATED_SECRET_KEYS, "OCOR_SPIRE_JOIN_TOKEN")]
+    return [value for key, value in credentials.items() if key != "OCOR_SPIRE_BOOTSTRAP_DIR"]
 
 
 def _check_inputs(repository: Path, credentials: dict[str, str]) -> None:
