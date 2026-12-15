@@ -2892,3 +2892,48 @@ def test_boundary_kind_admission(monkeypatch, attached, field, value):
     assert probes == [['a' * 64, 'systemctl', 'show', service] for service in services]
     assert set(snapshot) == {'a' * 64 + ':' + service for service in services}
     assert all(value['admitted'] is attached for value in snapshot.values())
+
+
+@pytest.mark.parametrize('member', ['campaign_result.json', 'runtime_junit_post_approval.xml'])
+def test_weight_archive_extractor_version(tmp_path, member):
+    import json
+    import subprocess
+    import zipfile
+    import generate_campaign_weights as weights
+
+    metadata, archives = measured_sources(tmp_path)
+    archive = archives[-1]
+    with zipfile.ZipFile(archive) as source:
+        entries = [(name, source.read(name)) for name in source.namelist()]
+    script = tmp_path / 'scripts/generate_campaign_weights.py'
+    script.parent.mkdir()
+    script.write_bytes(Path(weights.__file__).read_bytes())
+    target = script.with_name('campaign_test_weights.json')
+    target.write_bytes(b'original')
+    limit = zipfile.MAX_EXTRACT_VERSION
+    for version in range(limit, 256):
+        with zipfile.ZipFile(archive, 'w') as bundle:
+            for name, data in entries:
+                info = zipfile.ZipInfo(name)
+                if name == 'suite/' + member:
+                    info.extract_version = version
+                bundle.writestr(info, data)
+        rewrite_weight_archive(metadata[-1], archive, None, lambda raw: raw)
+        if version == limit:
+            with zipfile.ZipFile(archive) as bundle:
+                assert bundle.getinfo('suite/' + member).extract_version == limit
+            assert len(weights.generate(metadata, archives)[1]) == 4
+        else:
+            with pytest.raises(NotImplementedError):
+                zipfile.ZipFile(archive)
+            with pytest.raises(ValueError):
+                weights.generate(metadata, archives)
+        if version in (limit, limit + 1, 255):
+            before = {p: p.read_bytes() for p in tmp_path.rglob('*') if p.is_file()}
+            result = subprocess.run([sys.executable, script, '--metadata', *metadata, '--archives',
+                                     *archives, *(['--execute'] if version > limit else [])],
+                                    capture_output=True, timeout=15, check=False)
+            assert result.returncode == int(version > limit)
+            assert result.stderr == b''
+            assert json.loads(result.stdout)['status'] == ('FAIL' if version > limit else 'PASS')
+            assert {p: p.read_bytes() for p in tmp_path.rglob('*') if p.is_file()} == before
