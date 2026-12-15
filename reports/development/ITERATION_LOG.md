@@ -20930,3 +20930,42 @@ E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
 Riprendere OCOR-DEV-REM-0074 ciclo 1 dal WIP 3f48224101fda45dd93aefc7e05a93035beb1061 in .ocor/worktrees/rem-0074-fable52-adoption, branch governed/ocor-dev-rem-0074-fable52-adoption. P1–P5 trattati, nessuna nuova revisione preventiva. Riallineare a origin/main, ricontrollare i pin, l’ammissione dei percorsi e il gate sull’HEAD risultante. Prima della verifica indipendente eseguire la campagna completa a quattro corsie e poi il controllo distinto dei due moduli, su quel commit. Depositare gli esiti, ripetere scansione e gate sul candidato, poi chiedere la verifica al loop con esclusioni OpenAI, Anthropic e Google. Riprendere OCOR-DEV-REM-0073 dal commit 1cc72bbe910b71230cc6e30bc27fa3553057a724 in .ocor/worktrees/rem-0073-measured-weights su governed/ocor-dev-rem-0073-measured-weights. Iterazione 17 di stima 4 senza limite numerico, ciclo 0. Rileggere OCOR-DEV-REM-0073-SUPERVISOR-BOUNDARIES opzione 1 al commit fa9473ed1fdb1a1333c2856c960f129d6515adc2. Riallineare, ripetere gli inventari e aggiornare il contratto prima del RED. Prima selezione e CLI, poi nodo kind in commit separato.
 
 E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-15T01:31:25Z — REM-0074, iterazione 11, ciclo 1, qualifica locale
+
+- Base 87b14f182259cdbf98892588873497e1411a4cc7 della PR #1013, 13 check verdi su
+  e757c98d6b775b6b42382bf6925ca0555a102816. Il merge 881581de1b25d9235ac760a521f4e66f207621a8
+  eredita soltanto i tre file di stato. Candidato 32f9b603be2105bcb28e2a305349316c0556861c,
+  branch governed/ocor-dev-rem-0074-fable52-adoption, worktree .ocor/worktrees/rem-0074-fable52-adoption.
+- Codex (OpenAI, designazione gpt-6.3-astra del PO) ha eseguito la
+  qualifica. Il pacchetto della PR #599 è di Claude Fable 5.2 (Anthropic).
+  Resta la revisione preventiva di Antigravity CLI, gemini-4-carbon-high
+  (Google), OCOR-DEV-REM-0074-5e4b239efd37-pre. Esclusi i tre fornitori.
+- Checksum 8/8. Nella venv di radice quattro controlli non eseguiti
+  per dipendenze assenti. Il referto parziale generato ha causato
+  una deriva di 0075. Harness nella venv del runtime 14 PASS,
+  referto tracciato ripristinato, deriva nulla sui 1698 ingressi di
+  75 task. Confermato il solo pin di 0075, 314 ingressi ricontrollati.
+  Piano PASS per i 14 percorsi. Bootstrap CI in shell pulita,
+  11 READY e teardown senza residui.
+- PRE-CAMPAIGN-GATE sul commit di esecuzione e sul deposito,
+  62 PASS, zero FAIL e sette NOT_EXECUTED motivati per ciascuno.
+  Il guard Git rileva quattro nuovi D07 consultivi e zero nuovi blocchi.
+  Scansione finale PASS, 88 righe, 48 test, 61 controlli di coerenza.
+- Campagna completa a quattro corsie in 2967.327 s.
+  Unione esatta di 60189 casi senza skip, errori o residui.
+  Controllo distinto di 131 test e 1067 sottocasi senza skip.
+  Budget anonimo prima delle esecuzioni 99 e 100, attesa nulla.
+  Alimentazione da rete, identità Fuseki invariata.
+- DR-STATUS-CLOSURE-SYNC, python ~/.ocor-codex/rem-0073/resume-440e9e5b/dr.py,
+  223 voci, 146 intestazioni, 29 storiche. Restano 53 differenze
+  pregresse fuori perimetro, nessuna nuova, nessuna correzione,
+  nessun task integrato bloccato da richieste chiuse.
+- State sync governed/state-sync-rem0074-r1-verify-20261215, .ocor/worktrees/state-sync-rem0074-r1-verify-20261215.
+  Percorso rapido 2700 s, CI 5400 s dalla prima run, polling 30 s.
+  Verifica indipendente e CI del candidato NOT_EXECUTED.
+  Richiesta al loop OCOR-DEV-REM-0074-32f9b603be21-1.
+
+Leggere il verdetto di OCOR-DEV-REM-0074-32f9b603be21-1 per il candidato 32f9b603be2105bcb28e2a305349316c0556861c in .ocor/worktrees/rem-0074-fable52-adoption, branch governed/ocor-dev-rem-0074-fable52-adoption, ciclo 1. Solo con GO_FOR_EVIDENCE_SEAL sullo stesso HEAD, sigillare e aprire la PR che sostituisce #599. Altrimenti trattare i finding secondo RCCAD. In attesa del verdetto, o dopo l’integrazione, riprendere OCOR-DEV-REM-0073 dal commit 1cc72bbe910b71230cc6e30bc27fa3553057a724 in .ocor/worktrees/rem-0073-measured-weights su governed/ocor-dev-rem-0073-measured-weights. Iterazione 17 di stima 4 senza limite numerico, ciclo 0. Rileggere OCOR-DEV-REM-0073-SUPERVISOR-BOUNDARIES opzione 1 al commit fa9473ed1fdb1a1333c2856c960f129d6515adc2. Riallineare, ripetere gli inventari e aggiornare il contratto prima del RED. Prima selezione e CLI, poi nodo kind in commit separato.
+
+E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
