@@ -1266,3 +1266,46 @@ attribuzione e il riconoscimento dei ledger storici. Controllare anche
 un figlio Python locale, Docker events sullo stack effimero e il teardown.
 Solo la prova reale riguarda lo stack. Il secondo intervento sulla
 pubblicazione dei file richiederà un contratto e un RED propri.
+
+### Risultati del registratore al passo 21
+
+Contratto e232d8c0, prove 14089f7f, 99fe4d4e e 76766481, correzione
+72a0835eb7f7a1191fe0d65262d082f568cf2875. Interprete Python 3.12.11,
+pytest 9.1.1. Eseguire dalla radice con gli extra test e lint congelati.
+
+- `python -m pytest -q --tb=short reports/tests/test_qualifying_campaign_guard.py -k test_recorder_`
+  ha dato 22 fallimenti alla prima esecuzione (exit 1, impronta grezza
+  602322498a64ed689977948dc5b14e2ab7170f163806f679b08238636c304c87).
+  Due prove incrementali sul codice in lavorazione hanno mostrato
+  3 fallimenti su 32 (riuso del registratore e chiavi duplicate) e
+  1 su 37 (uscita 143). I due passaggi intermedi non sono commit
+  di esecuzione. Dopo la correzione 37 PASS, zero skip.
+- `python -m pytest -q --tb=short reports/tests/test_qualifying_campaign_guard.py reports/tests/test_kind_teardown_observation.py reports/tests/test_local_lane_campaign.py`
+  ha dato `1078 passed, 802 subtests passed in 125.93s (0:02:05)`. Il lancio staccato può ereditare SIGINT
+  ignorato. Il caso del processo sospeso controlla lo stato finale.
+- Prova diagnostica con alimentazione esterna e shell pulita su worktree
+  isolato. Eseguire `python scripts/bootstrap_ci_environment.py --execute --timeout 600`.
+  Con 11 servizi READY, verificare i 15 container con inspect_stack
+  e check_stack prima e dopo cinque secondi di SessionRecorder e
+  start_health_observer. Chiamare finish_health_observer e finish.
+  Il client Docker 29.7.2 ha restituito 143 dopo il SIGTERM richiesto,
+  come nella prova preliminare che ha motivato il terzo RED.
+  Uscita già osservata prima del segnale, errore di segnale, 1 e 137
+  restano rifiutati. Pipe chiuse, thread terminato, ledger COMPLETE
+  senza errori, marcatore rimosso. Ripetere il comando con --teardown.
+  Zero container, volumi o reti residui attribuiti.
+- La pubblicazione dei file redatti e la coppia di riqualifiche restano
+  da eseguire. Nessun credito di campagna, revisione o requisito.
+
+Depositi testuali in `artefacts/<sha256>.log` con home sostituita da
+`~` e spazi finali rimossi. I guasti usano solo valori sintetici.
+
+| Passaggio | SHA-256 |
+| --- | --- |
+| red | fad0a78459986ddc4897b7d46e9788a82700916af01604806023a0b4060b4dc3 |
+| red2 | f506378241dc409493b2322cb2d485f929b7ef0c54d6c59fbf7d326b2ce99b3e |
+| red3 | bc99a1b4573c60ffdd45c7f39a0aec011c7d930c8db005b2554ebc2d528c8944 |
+| green-final | 14ebbd2bb55cadfdd7c87dde7a2a49c8a78d21719b96be97a29daf0e4209debe |
+| qk | aed446fab22e50a49bed17738c76aadcc493ef13bd497e70459e8044476b5db4 |
+| live/events | 7bf9e973296c859c219ec188d9c1e4972248bb60cf20150288616cc4c28f4682 |
+| live/teardown | 46f9cf0720690ac47cfc0e0702ed7d9abc8826721fb08aff552d7c960446501b |
