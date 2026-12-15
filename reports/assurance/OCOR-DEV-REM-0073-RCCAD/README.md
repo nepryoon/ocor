@@ -1004,3 +1004,10 @@ raw-source assertion at line 1659 requires that old block even before
 inversion. OCOR-DEV-REM-0073-BOUNDARY-ORACLES covers this assertion and
 the expected Docker ID in the historical fixture. No change to either
 assertion. The node repair, final two regressions and campaign are pending.
+
+The static scanner on 9b18adb2 rejected both in-process executions in
+the new diagnostic. The revised test launches the short Python command
+as a child, observes file opens with a Python audit hook and records the
+pytest entry point and arguments with the existing probe. Rejection
+requires a nonzero exit, the expected message and absence of both probe
+outputs. Scanner policy and supervisor bytes remain unchanged.

@@ -2707,8 +2707,18 @@ def test_boundary_delivery(tmp_path, monkeypatch, collect, fault):
     import hashlib
     import json
     from types import SimpleNamespace
-    from unittest.mock import patch
-
+    launch = GUARD.subprocess.run
+    observed, marker = _argv_probe(tmp_path, monkeypatch)
+    (tmp_path / 'probe/sitecustomize.py').write_text(
+        'import sys\n'
+        'selection_path = sys.argv[1]\n'
+        'def record(event, args):\n'
+        '    if event == "open" and args[0] == selection_path:\n'
+        '        print("selection open", file=sys.stderr)\n'
+        'sys.addaudithook(record)\n'
+    )
+    with (tmp_path / 'probe/pytest.py').open('a') as probe:
+        probe.write('assert __name__ == "__main__"\n')
     spec = tmp_path / 'selection.json'
     ids = ['a::test_a[é]', 'b::test_b[\\]']
     raw = (json.dumps({'selection': ids}) + '\n').encode()
@@ -2754,18 +2764,18 @@ def test_boundary_delivery(tmp_path, monkeypatch, collect, fault):
             spec.mkdir()
         if fault == 'loop':
             spec.symlink_to(spec.name)
-    monkeypatch.setattr(sys, 'argv', command[1:2] + command[3:])
-    with patch('runpy.run_module') as run:
-        if fault == 'ok':
-            with patch.object(Path, 'read_bytes', autospec=True, side_effect=Path.read_bytes) as read:
-                exec(program, {})
-                read.assert_called_once_with(spec)
-            run.assert_called_once_with('pytest', run_name='__main__')
-            assert sys.argv == expected
-        else:
-            with pytest.raises(SystemExit, match='invalid part selection'):
-                exec(program, {})
-            run.assert_not_called()
+    assert command[2].count(hashlib.sha256(raw).hexdigest()) == 1
+    result = launch([*command[:2], program, *command[3:]], cwd=tmp_path,
+                    env=GUARD.pytest_environment(tmp_path), capture_output=True, timeout=10)
+    assert result.stderr.splitlines().count(b'selection open') == 1
+    if fault == 'ok':
+        assert result.returncode == 0, result.stderr
+        assert marker.read_text() == 'ran'
+        assert json.loads(observed.read_bytes()) == expected
+    else:
+        assert result.returncode != 0
+        assert b'invalid part selection' in result.stderr.splitlines()
+        assert not marker.exists() and not observed.exists()
 
 
 @pytest.mark.parametrize('stale', [True, False])
