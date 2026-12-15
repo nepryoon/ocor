@@ -653,3 +653,33 @@ Mutanti soltanto in un worktree temporaneo. Per ogni RED si richiede
 un'asserzione fallita nel caso mirato. Il GREEN usa il validatore integro.
 Restano invariati workflow, controlli, baseline, sigilli e claim. Per il
 rollback si ripristinano con un nuovo commit test e depositi del ciclo 1.
+
+### Esito delle controprove del ciclo 2
+
+Al commit `3d1a29ea1126707478282fd7c4c7aa67b7cde43d` la suite dei
+due moduli ha eseguito 137 test e 1079 sottocasi senza skip.
+Il validatore e il workflow sono invariati rispetto al ciclo 1.
+Le copie temporanee hanno prodotto i seguenti RED.
+
+| Mutazione | Asserzioni fallite | Riscontro |
+| --- | ---: | --- |
+| Uscita sempre zero | 2 | Il report resta FAIL per D01 e D02 ma la CLI non blocca più il chiamante. |
+| Omissione delle assurance | 3 | Modifica del record sigillato, modifica del log e cancellazione passano indebitamente. |
+| Omissione dei link interrotti | 1 | La copia con il link in più supera il confronto. |
+| Percorso Git inatteso ammesso | 2 | Elenco puntuale e ricorsivo accettano una voce estranea. |
+| Percorso Git duplicato ammesso | 2 | Entrambi gli elenchi perdono la seconda voce. |
+| Campo Verified ammesso in metodologia | 1 | Il valore zero è accettato malgrado la forma chiusa. |
+| Omissione dello stato in S10 | 1 | La voce OPEN genera un finding indebito. |
+
+Le due prime prove del link si erano fermate su un errore Git della
+fixture e non contano come RED. La prova finale legge l'indice reale,
+confronta una copia integra e ripete il controllo dopo la sola aggiunta
+del link. Il record conserva per ogni mutante sostituzione, impronta,
+test e digest del log. Il comando `python - < reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/precheck.log`
+ricontrolla inventario, impronte, identità dei test e legami ai commit.
+
+La regressione di 0075 ha misurato 314 ingressi nel daemon isolato.
+I 14 casi sono passati, con 11 servizi READY e nessun residuo.
+La campagna del ciclo 1 resta storica al commit
+`32f9b603be2105bcb28e2a305349316c0556861c`. Il ciclo 2 richiede la
+revisione preventiva del loop prima della nuova campagna.
