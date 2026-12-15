@@ -2937,3 +2937,26 @@ def test_weight_archive_extractor_version(tmp_path, member):
             assert result.stderr == b''
             assert json.loads(result.stdout)['status'] == ('FAIL' if version > limit else 'PASS')
             assert {p: p.read_bytes() for p in tmp_path.rglob('*') if p.is_file()} == before
+
+    # Return to a supported archive. Check the real writer and reuse of
+    # existing projections, including a previously corrupted deposit.
+    with zipfile.ZipFile(archive, 'w') as bundle:
+        for name, data in entries:
+            bundle.writestr(name, data)
+    rewrite_weight_archive(metadata[-1], archive, None, lambda raw: raw)
+    expected, deposits = weights.generate(metadata, archives)
+    directory = tmp_path / 'reports/assurance/OCOR-DEV-REM-0073-RCCAD/artefacts'
+    command = [sys.executable, script, '--metadata', *metadata, '--archives', *archives, '--execute']
+    for _ in range(2):
+        result = subprocess.run(command, capture_output=True, timeout=15, check=True)
+        assert json.loads(result.stdout)['written'] is True
+        assert target.read_bytes() == expected
+        assert {p.stem: p.read_bytes() for p in directory.iterdir()} == deposits
+    target.write_bytes(b'previous')
+    damaged = directory / (min(deposits) + '.json')
+    damaged.write_bytes(b'corrupted')
+    result = subprocess.run(command, capture_output=True, timeout=15, check=False)
+    assert result.returncode == 1 and not result.stderr
+    assert json.loads(result.stdout)['status'] == 'FAIL'
+    assert damaged.read_bytes() == b'corrupted'
+    assert target.read_bytes() == b'previous'
