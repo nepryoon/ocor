@@ -1675,3 +1675,46 @@ Depositi testuali in `artefacts/<sha256>.log`.
 | observations | 36124cec5b728c31241a7ec4ffed5f74bca9621ab25d33c338b68e42959df669 |
 | green2final/live/proof | 32ceb8f2bebad7eb38571db555d2730f3bd32cb0c7e933991d395262c5c516e3 |
 | green2final/live/teardown | 46f9cf0720690ac47cfc0e0702ed7d9abc8826721fb08aff552d7c960446501b |
+
+## Passo 28 di stima 4, senza limite di iterazioni per decisione del PO, ciclo 0
+
+Contratto prima del RED, OCOR-DEV-REM-0073-REDACTION-INPUTS del
+15 dicembre 2026, opzione 1. Testo a 9ba7363b13e06786d59cc041e37cb9e02c37f0e1,
+SHA-256 0c46586fdbf64a29af2748c536f8b2d4e44fee3c9567826ea6b5c337b36aba8d.
+Codex (OpenAI, designazione gpt-6.3-astra secondo ASTRA-63).
+Base 9d977828d2446ab0a123b9206eb5fb62c7492907, merge di solo stato
+a5eff8ac3c8eea4c75851a50209c70a97baf0d6b. Le intersezioni dei percorsi
+del delta con gli inputs delle 75 teste accettate e 87 estese coincidono
+con il passo 27. Per questa modifica si ripetono a fine autocontrollo
+0075 per i due test e REM-0038 per il supervisore. Predecessori come
+da INPUT-DRIFT. Le sei triple conservate hanno ancora 943 legami validi.
+
+### Inventario e oracoli della redazione
+
+I workflow ocor-rccad, ocor-delivery-activation e ocor-validation-closure
+esportano il percorso assoluto locale e il DSN di loopback sulla porta
+55433. In scripts/run_qualifying_campaign.py la via FULL e quella SHARD
+condividono _run_tests. CHECK_ONLY e AGGREGATE non producono questi log.
+Il bootstrap è l'autorità per le sei chiavi generate, la chiave di join,
+il percorso SPIRE e la forma del file. Il supervisore lega ogni pubblicazione
+alla mappa completa iniziale, compresi nomi e associazioni. Nessuna modifica
+a bootstrap, comandi, workflow, tempi, selezione o partizione.
+
+| Consumatore | Positivo | Negativo e osservabile |
+| --- | --- | --- |
+| _run_tests prima dei produttori | file CI completo privato, esportazioni assenti o esatte | ciascuna omissione, valore vuoto, duplicato, estraneo, percorso, accesso, link, codifica, permessi, DSN o SPIRE errato impediscono la produzione, un FAIL senza conteggi |
+| _publish_report per log, JUnit, diagnostica Docker e Kubernetes, osservazioni kind e risultato finale | ordine delle righe irrilevante, sette marcatori oscurati | scambio a parità di lista, sostituzione durante la pubblicazione, errore combinato di processo e cleanup, nessun marcatore negli artefatti o nei flussi |
+| start_health_observer, anche con due argomenti da run_local_lane_campaign dopo lane_service_environment | impronta SHA-256 del JSON ordinato compatto della mappa, solo ambiente privato del figlio | nessuna impronta in argv, ambiente globale, output, errori o processi successivi |
+| run_health_observer prima del campionatore e di Docker | acquisizione locale completa coincidente, journal oscurato | ambiente assente, difforme o file non valido producono solo indisponibilità diagnostica, zero letture Docker, nessun veto sulla campagna |
+
+Oracolo indipendente su marcatori sintetici e tutti i byte pubblicabili.
+Prova su stack effimero con bootstrap CI da shell pulita, timeout 600 s,
+teardown verificato. I guasti locali non danno credito di conformità.
+Nel guard di campagna solo costruzione della fixture e ambiente
+in stub_completed_campaign, inversione AST alle 238 istruzioni di modulo
+e ai 12 chiamanti originari. Nuove prove in coda. Nel guard kind inversione
+puntuale prima di normalize_publication, impronte, conteggi, posizioni
+e mutazioni interne ed esterne. Preimmagine SHA-256 del supervisore
+482910bd80be00f2dd73c6a1e32fa17498341cac992c89acb551b659a0cb2311.
+Rollback per revert del delta e dei suoi test insieme. Depositi testuali
+in artefacts per digest, ammissioni esatte nel piano. Claim invariati.
