@@ -3422,3 +3422,255 @@ def test_publication_real_child_argv(tmp_path, monkeypatch, launcher):
         f"--cov-report=json:{output / 'runtime_coverage_post_approval.json'}",
         f"--junitxml={raw}", *selection,
     ]
+
+
+def _ownership_input(root):
+    return dict(repository=str(root.resolve()), capture="COMPLETE", errors=[],
+                before_containers=[], before_volumes=[], before_networks=[],
+                resources=dict(containers={"c": "ocor-poc-demo"}, volumes=["v"], networks={"n": "ocor-poc-net"}))
+
+
+def _ownership_cleanup(root, monkeypatch, record, observations):
+    import json
+    import bootstrap_ci_environment as ci
+
+    folder = root / ".ocor"
+    folder.mkdir(exist_ok=True)
+    (folder / "campaign-resources.json").write_bytes(record if isinstance(record, bytes) else json.dumps(record).encode())
+    calls = []
+    steps = iter(observations)
+
+    def read(_):
+        row = next(steps)
+        if isinstance(row, Exception):
+            raise row
+        return row
+
+    monkeypatch.setattr(ci, "session_inventory", read)
+    monkeypatch.setattr(ci, "execute", lambda _, cmd, *args: calls.append(cmd) or "")
+    return calls
+
+
+@pytest.mark.parametrize("kind", ["containers", "networks"])
+@pytest.mark.parametrize("bad", [
+    "null", "false", "[]", "{}", "0", "1", "\n", '{"ID":"a"}', '{"ID":"a","NAME":false}',
+    '{"ID":true,"NAME":"x"}', '{"ID":"","NAME":"x"}', '{"ID":"-f","NAME":"x"}',
+    '{"ID":"a","NAME":" "}', '{"ID":"a","ID":"b","NAME":"x"}',
+    '{"ID":"a","NAME":"x","info":{"a":1,"a":2}}', '{"ID":"a","NAME":"x","info":[NaN]}',
+    '{"ID":"a","NAME":"x","info":[1e999]}', '{"ID":"a","NAME":"x","info":-Infinity}',
+    '{"ID":"a","NAME":"x"}\n{"ID":"a","NAME":"y"}', '{"ID":"a","NAME":"x"}\n{"ID":"b","NAME":"x"}',
+])
+def test_ownership_inventory_rows(tmp_path, monkeypatch, kind, bad):
+    import bootstrap_ci_environment as ci
+    values = {"containers": "", "volumes": "", "networks": ""}
+    values[kind] = bad.replace("NAME", "Names" if kind == "containers" else "Name")
+    rows = iter(values.values())
+    monkeypatch.setattr(ci, "execute", lambda *_: next(rows))
+    with pytest.raises(ci.BootstrapError, match="inventory"):
+        ci.session_inventory(tmp_path)
+
+
+@pytest.mark.parametrize("volumes", ["v\nv\n", "a b", " --force", "\n", "v\n\n", "v/other"])
+def test_ownership_inventory_volume_names(tmp_path, monkeypatch, volumes):
+    import bootstrap_ci_environment as ci
+    rows = iter(["", volumes, ""])
+    monkeypatch.setattr(ci, "execute", lambda *_: next(rows))
+    with pytest.raises(ci.BootstrapError):
+        ci.session_inventory(tmp_path)
+
+
+def test_ownership_inventory_extensions_and_command_failure(tmp_path, monkeypatch):
+    import bootstrap_ci_environment as ci
+    rows = iter(['{"ID":"c","Names":"example","Info":{"size":1.5}}\n', "v\n", '{"ID":"n","Name":"kind","Labels":null}'])
+    monkeypatch.setattr(ci, "execute", lambda *_: next(rows))
+    assert ci.session_inventory(tmp_path) == dict(containers={"c": "example"}, volumes=["v"], networks={"n": "kind"})
+
+    def fault(*_):
+        raise UnicodeDecodeError("utf-8", b"\xff", 0, 1, "private-marker")
+
+    monkeypatch.setattr(ci, "execute", fault)
+    with pytest.raises(ci.BootstrapError) as raised:
+        ci.session_inventory(tmp_path)
+    assert "private-marker" not in str(raised.value)
+
+
+@pytest.mark.parametrize("change", [
+    "duplicate-before", "duplicate-capture", "duplicate-id", "invalid-bytes", "nonfinite",
+    "wrong-root", "extra", "no-capture-partial", "short-with-container", "short-with-extra",
+    "no-repository", "no-resources", "no-errors", "no-before_containers", "no-before_volumes",
+    "no-before_networks", "unknown-state", "interrupted-clean", "not-started-owned", "complete-errors",
+    "bad-errors", "empty-error", "object-error", "untyped-error", "before-string", "before-number",
+    "before-repeat", "resources-list", "missing-networks", "extra-resources", "bad-containers",
+    "bad-volumes", "repeat-volume", "volume-option", "bad-networks", "bad-name", "foreign", "unbound-kind",
+    "network-mismatch", "container-mismatch", "empty-id", "bad-id", "empty-volume", "duplicate-name-current",
+])
+def test_ownership_invalid_before_any_removal(tmp_path, monkeypatch, change, capsys):
+    import json
+    import bootstrap_ci_environment as ci
+    record = _ownership_input(tmp_path)
+    resources = record["resources"]
+    current = _ownership_input(tmp_path)["resources"]
+    raw = json.dumps(record).encode()
+    corrupt = {
+        "duplicate-before": raw.replace(b'"before_containers":', b'"before_containers":["c"],"before_containers":'),
+        "duplicate-capture": raw.replace(b'"capture":', b'"capture":"INTERRUPTED","capture":'),
+        "duplicate-id": raw.replace(b'"c":', b'"c":"other","c":'),
+        "invalid-bytes": raw + b"\xff",
+        "nonfinite": raw.replace(b"[]", b"[1e999]", 1),
+    }
+    mutations = {
+        "wrong-root": dict(repository="private-marker"), "extra": dict(extra=1),
+        "unknown-state": dict(capture="done"), "interrupted-clean": dict(capture="INTERRUPTED"),
+        "not-started-owned": dict(capture="NOT_STARTED", errors=["startup: OSError"]),
+        "complete-errors": dict(errors=["event: ValueError"]), "bad-errors": dict(errors={}),
+        "empty-error": dict(capture="INTERRUPTED", errors=[""]), "object-error": dict(errors=[{}]),
+        "untyped-error": dict(capture="INTERRUPTED", errors=["private-marker"]),
+        "before-string": dict(before_volumes="v"), "before-number": dict(before_networks=[True]),
+        "before-repeat": dict(before_containers=["c", "c"]), "resources-list": dict(resources=[]),
+    }
+    if change in corrupt:
+        record = corrupt[change]
+    elif change in mutations:
+        record.update(mutations[change])
+    elif change == "no-capture-partial":
+        del record["capture"], record["before_networks"]
+    elif change.startswith("no-"):
+        del record[change[3:]]
+    elif change.startswith("short-"):
+        record = dict(repository=str(tmp_path), before_volumes=[], resources=dict(containers={}, volumes=["v"]))
+        if change == "short-with-container":
+            record["resources"]["containers"]["c"] = "ocor-poc-demo"
+        else:
+            record["errors"] = []
+    elif change == "missing-networks":
+        del resources["networks"]
+    elif change == "network-mismatch":
+        current["networks"]["n"] = "other"
+    elif change == "container-mismatch":
+        current["containers"]["c"] = "other"
+    elif change == "duplicate-name-current":
+        current["containers"]["d"] = "ocor-poc-demo"
+    else:
+        resources.update({
+            "extra-resources": dict(extra=[]), "bad-containers": dict(containers=[]),
+            "bad-volumes": dict(volumes=None), "repeat-volume": dict(volumes=["v", "v"]),
+            "volume-option": dict(volumes=["--force"]), "bad-networks": dict(networks=False),
+            "bad-name": dict(networks={"n": True}), "foreign": dict(networks={"absent": "foreign"}),
+            "unbound-kind": dict(networks={"absent": "kind"}), "empty-id": dict(networks={"": "ocor-poc-net"}),
+            "bad-id": dict(networks={"-d": "ocor-poc-net"}), "empty-volume": dict(volumes=[""]),
+        }[change])
+    calls = _ownership_cleanup(tmp_path, monkeypatch, record, [current] * 4)
+    with pytest.raises(ci.BootstrapError) as raised:
+        ci.cleanup_session_resources(tmp_path)
+    assert not calls
+    assert "private-marker" not in capsys.readouterr().out + str(raised.value)
+
+
+def _ownership_observations(root):
+    rows = [_ownership_input(root)["resources"] for _ in range(4)]
+    for index, key in enumerate(("containers", "volumes", "networks"), 1):
+        for row in rows[index:]:
+            row[key].clear()
+    return rows
+
+
+_OWNERSHIP_COMMANDS = [["docker", "rm", "--force", "c"], ["docker", "volume", "rm", "v"],
+                       ["docker", "network", "rm", "n"]]
+
+
+@pytest.mark.parametrize("phase", range(4))
+@pytest.mark.parametrize("fault", ["shape", "io", "collision"])
+def test_ownership_observation_stops_at_fault(tmp_path, monkeypatch, phase, fault, capsys):
+    import bootstrap_ci_environment as ci
+    rows = _ownership_observations(tmp_path)
+    if fault == "shape":
+        rows[phase]["volumes"] = None
+    elif fault == "io":
+        rows[phase] = OSError("private-marker")
+    else:
+        rows[phase]["networks"] = {"x": "net", "y": "net"}
+    calls = _ownership_cleanup(tmp_path, monkeypatch, _ownership_input(tmp_path), rows)
+    monkeypatch.setattr(ci, "owned_resources", lambda _: {})
+    with pytest.raises(ci.BootstrapError) as raised:
+        ci.teardown(tmp_path)
+    assert calls == _OWNERSHIP_COMMANDS[:phase]
+    out = capsys.readouterr().out
+    assert "private-marker" not in out + str(raised.value)
+    assert '"status": "FAIL"' in out and "inventory" in out
+
+
+@pytest.mark.parametrize("mode", ["current", "historical", "interrupted", "not-started", "before", "absent",
+                                  "late-network", "appeared", "residual", "foreign", "historical-error"])
+def test_ownership_allowed_commands(tmp_path, monkeypatch, mode, capsys):
+    import bootstrap_ci_environment as ci
+    record = _ownership_input(tmp_path)
+    rows = _ownership_observations(tmp_path)
+    expected = _OWNERSHIP_COMMANDS
+    if mode.startswith("historical"):
+        del record["capture"]
+        if mode == "historical-error":
+            record["errors"] = ["private-marker"]
+    elif mode == "interrupted":
+        record.update(capture="INTERRUPTED", errors=["event: ValueError"])
+    elif mode == "not-started":
+        record.update(capture="NOT_STARTED", errors=["startup: OSError"], resources=rows[-1])
+        expected = []
+    elif mode in ("before", "absent", "foreign"):
+        if mode == "before":
+            record.update(before_containers=["c"], before_volumes=["v"], before_networks=["n"])
+        if mode == "foreign":
+            record["resources"] = rows[-1]
+        rows = [rows[-1] if mode == "absent" else rows[0]] * 4
+        expected = []
+    elif mode == "late-network":
+        rows[2]["networks"]["n"] = "ocor-poc-renamed"
+        expected = expected[:2]
+    elif mode == "appeared":
+        rows[0]["volumes"] = []
+        expected = expected[:1]
+    elif mode == "residual":
+        rows[-1]["containers"]["c"] = "ocor-poc-demo"
+    calls = _ownership_cleanup(tmp_path, monkeypatch, record, rows)
+    if mode in ("interrupted", "not-started", "late-network", "appeared", "residual", "historical-error"):
+        with pytest.raises(ci.BootstrapError) as raised:
+            ci.cleanup_session_resources(tmp_path)
+        assert "private-marker" not in str(raised.value)
+    else:
+        assert not any(ci.cleanup_session_resources(tmp_path).values())
+    assert calls == expected
+    assert "private-marker" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("bad", [b'{"Type":"image","x":[1e999]}', b'{"Type":"image","x":NaN}',
+                                 b'{"Type":"volume","Action":"mount","Actor":{"ID":"v","Attributes":{"container":" "}}}',
+                                 b'{"Type":"container","Action":"create","Actor":{"ID":"--force","Attributes":{"name":"ocor-poc-demo"}}}'])
+def test_ownership_event_rejected_before_deposit(tmp_path, monkeypatch, bad):
+    import bootstrap_ci_environment as ci
+    _, _, _, read = _recorder_fixture(tmp_path, monkeypatch, ())
+    recorder = ci.SessionRecorder(tmp_path)
+    recorder.observe([bytearray(bad)])
+    with pytest.raises(ci.BootstrapError):
+        recorder.finish()
+    assert read()["capture"] == "INTERRUPTED"
+    assert not any(read()["resources"].values())
+
+
+@pytest.mark.parametrize("kind", ["container", "network"])
+def test_ownership_event_binding(tmp_path, monkeypatch, kind):
+    import json
+    import bootstrap_ci_environment as ci
+    _, _, _, read = _recorder_fixture(tmp_path, monkeypatch, ())
+    recorder = ci.SessionRecorder(tmp_path)
+    events = [
+        dict(Type="volume", Action="mount", Actor=dict(ID="v", Attributes=dict(container="c"))),
+        dict(Type="network", Action="create", Actor=dict(ID="n", Attributes=dict(name="kind"))),
+        dict(Type="container", Action="start", Actor=dict(ID="c", Attributes=dict(name="ocor-poc-control-plane"))),
+    ]
+    expected = dict(containers={"c": "ocor-poc-control-plane"}, volumes=["v"], networks={"n": "kind"})
+    assert ci.session_resources(events * 2) == expected
+    recorder.observe([bytearray(json.dumps(e).encode()) for e in events + [
+        dict(Type=kind, Action="create", Actor=dict(ID=kind[0], Attributes=dict(name="other")))]])
+    with pytest.raises(ci.BootstrapError):
+        recorder.finish()
+    assert not any(read()["resources"].values())
+    assert read()["capture"] == "INTERRUPTED"
