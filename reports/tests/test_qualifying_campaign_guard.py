@@ -3674,3 +3674,55 @@ def test_ownership_event_binding(tmp_path, monkeypatch, kind):
         recorder.finish()
     assert not any(read()["resources"].values())
     assert read()["capture"] == "INTERRUPTED"
+
+
+@pytest.mark.parametrize("error", ["stream: ValueError", "Docker ownership observer ended unexpectedly"])
+def test_ownership_unstarted_cannot_have_stream_errors(tmp_path, monkeypatch, error):
+    import bootstrap_ci_environment as ci
+    record = _ownership_input(tmp_path)
+    rows = _ownership_observations(tmp_path)
+    record.update(errors=[error], capture="NOT_STARTED", resources=rows[-1])
+    calls = _ownership_cleanup(tmp_path, monkeypatch, record, rows)
+    with pytest.raises(ci.BootstrapError, match="invalid ownership ledger"):
+        ci.cleanup_session_resources(tmp_path)
+    assert not calls
+
+
+def test_ownership_combined_faults_retain_diagnosis(tmp_path, monkeypatch, capsys):
+    import bootstrap_ci_environment as ci
+    record = _ownership_input(tmp_path)
+    record.update(capture="INTERRUPTED", errors=["event: ValueError"])
+    rows = _ownership_observations(tmp_path)
+    rows[1] = OSError("private-marker")
+    calls = _ownership_cleanup(tmp_path, monkeypatch, record, rows)
+
+    def fail(_, cmd, *args):
+        calls.append(cmd)
+        raise ci.BootstrapError("private-marker")
+
+    monkeypatch.setattr(ci, "execute", fail)
+    monkeypatch.setattr(ci, "owned_resources", lambda _: {})
+    with pytest.raises(ci.BootstrapError) as raised:
+        ci.teardown(tmp_path)
+    assert calls == _OWNERSHIP_COMMANDS[:1]
+    diagnostic = str(raised.value) + capsys.readouterr().out
+    for reason in ("ownership capture failed", "owned test container teardown failed", "inventory"):
+        assert reason in diagnostic
+    assert "private-marker" not in diagnostic
+
+
+@pytest.mark.parametrize("target", ["ledger", "marker", "directory"])
+def test_ownership_rejects_nonregular_or_linked_inputs(tmp_path, monkeypatch, target):
+    import bootstrap_ci_environment as ci
+    calls = _ownership_cleanup(tmp_path, monkeypatch, _ownership_input(tmp_path), _ownership_observations(tmp_path))
+    ledger = tmp_path / ".ocor/campaign-resources.json"
+    if target == "marker":
+        ledger.with_suffix(".incomplete").symlink_to(tmp_path / "absent")
+    elif target == "ledger":
+        ledger.symlink_to(ledger.rename(tmp_path / "other"))
+    else:
+        ledger.unlink()
+        ledger.mkdir()
+    with pytest.raises(ci.BootstrapError):
+        ci.cleanup_session_resources(tmp_path)
+    assert not calls
