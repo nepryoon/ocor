@@ -631,3 +631,25 @@ del commit di deposito. Sul candidato cambia il campo `head`.
 Verifica indipendente e CI del candidato restano da eseguire.
 Nessun credito sui requisiti. E1=0, E2=0, Verified=0,
 runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## Iterazione 12, ciclo 2 — contratto prima delle controprove
+
+Il verdetto `OCOR-DEV-REM-0074-32f9b603be21-1` è NO_GO. Claude Code
+(Anthropic) condivide il fornitore con Claude Fable 5.2, autore della
+PR #599. Si conserva il limite dichiarato nel verdetto. Codex (OpenAI,
+designazione gpt-6.3-astra del PO) cura la riparazione. L'allineamento
+`04f95f6bc6f9a9e019b17f0171b976d6758b9b68` eredita dalla PR #1014
+solo i tre file di stato. Sulla base `5e9256d16770664bfbdd7db521a76fc92969e43a`
+l'unico task coinvolto è 0075. Il suo record candidato misura entrambi
+i moduli di test. Si ripete la misura negli stessi percorsi del ciclo 1.
+
+| Finding | Oracolo indipendente | Mutazione che deve fallire |
+| --- | --- | --- |
+| VF-001 | Su due commit Git temporanei, uscita 0 e PASS per modifica ammessa e per il solo avviso S08. Uscita 1 e FAIL sia per D01 con modifica di un input sintetico sia per D02 NOT_EXECUTED con claims di tipo lista. | Uscita sempre zero dopo il report. |
+| VF-002 | D03 blocca separatamente modifica del record sigillato, modifica del suo log e cancellazione di un file di assurance. Ammette la modifica di un candidato. Controllare la chiave esatta e l'uscita della CLI. | Omissione di reports/assurance/ da D03. |
+| VF-003 | Un link interrotto aggiuntivo cambia l'inventario. Liste Git fuori percorso o duplicate sono invalide. Verified è estraneo al recinto della metodologia. OPEN resta distinto da IN_REMEDIATION anche a unità integrata. | Rimozione separata di ogni condizione. |
+
+Mutanti soltanto in un worktree temporaneo. Per ogni RED si richiede
+un'asserzione fallita nel caso mirato. Il GREEN usa il validatore integro.
+Restano invariati workflow, controlli, baseline, sigilli e claim. Per il
+rollback si ripristinano con un nuovo commit test e depositi del ciclo 1.
