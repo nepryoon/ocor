@@ -1149,3 +1149,34 @@ whitespace redactions above.
 | qk | `4ec211a0d0d99ae53093d632811b5dd6ba68a9fde0cb48b464665f6e6b16cebe` |
 | writer | `3f0757e9439b62915b44675c18703deb8095dfc44e346d7a86d724b0131ff452` |
 | real | `a58337ae1796247ddcf3cbae9a8090a14879cf357fb58fbb0bb7bf38831a13fd` |
+
+### Supervisor finalisation contract before RED
+
+Iteration 20 of estimate 4, no numerical limit by PO decision, repair
+cycle 0. Codex (OpenAI, PO designation gpt-6.3-astra). The merge at
+3b8b0964 changed the three state files only. The two inventories still
+identify 75 accepted heads, 87 extended heads and 29 intersections.
+All 943 bindings in the six unaffected triples match. The four pending
+input differences concern 0075 and REM-0038 only.
+
+INPUT-PARITY option 1, common stack controls, lines 891–1169 at 2e976cae,
+requires cleanup even after signal, wait or read errors. The last wait
+and sampler export currently precede recorder closure and redaction.
+Exercise the supervisor with the existing local failure fixture. Compare
+each run to an ordered list of cleanup calls independent of their
+success. Cross completion within and beyond the deadline with a failed
+stop, sampler join, observation write, recorder finish, either redaction,
+combined failures and the intact control. A cleanup error must leave
+one FAIL on stdout and in the result, preserve the original rejection
+and attempt every remaining release and redaction exactly once. No
+intermediate successful result. Health observation stays diagnostic.
+Check a real stack separately. Roll back the supervisor together with
+its exact byte inversion and the new counterexamples. Keep all earlier
+mutants and controls.
+
+This step covers the supervisor's obligations as caller. It cannot
+certify that an unsuccessful redaction removed sensitive content or
+that a failing recorder released its internal subprocess. Those
+boundaries require separate disposition before qualification. No
+change to resource ownership, pytest arguments, stack implementation,
+workflow, signals, timeouts, admission or sealed evidence.
