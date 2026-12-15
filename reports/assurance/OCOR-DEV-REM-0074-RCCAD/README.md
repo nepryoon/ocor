@@ -683,3 +683,48 @@ I 14 casi sono passati, con 11 servizi READY e nessun residuo.
 La campagna del ciclo 1 resta storica al commit
 `32f9b603be2105bcb28e2a305349316c0556861c`. Il ciclo 2 richiede la
 revisione preventiva del loop prima della nuova campagna.
+
+## Iterazione 13, ciclo 2 — qualifica del 15 dicembre 2026
+
+Il merge `61ba5d9da486fab38ef9e34095a7bef8817f5472` incorpora dalla PR #1015
+solo i tre file di stato. Base `d9109e86dd2308eb5fdb27877f46cd958c260087`.
+L'inventario delle 75 teste correnti conferma come unico task
+interessato OCOR-DEV-0075. I 314 ingressi della riqualifica sono
+stati ricontrollati sul suo commit di esecuzione. Il piano ammette
+i 14 percorsi di evidenza. La scansione prima della campagna è
+in `artefacts/input-check.json`.
+
+Codex (OpenAI, designazione gpt-6.3-astra del PO) ha eseguito la
+qualifica. Il pacchetto della PR #599 è di Claude Fable 5.2 (Anthropic).
+Il loop ha registrato `OCOR-DEV-REM-0074-98eb0bd292fb-pre` come `SKIPPED` per indisponibilità
+del revisore. L'esito consultivo non dà credito. La verifica indipendente
+esclude OpenAI e Anthropic. Il deposito aggiorna i ruoli nei due record
+candidati e la sola impronta di quel candidato nel manifest di G2.
+Il raw e la traccia di 0075 restano invariati.
+
+Il gate locale riporta 62 PASS e 7 NOT_EXECUTED motivati nel record.
+I 17 controlli di allineamento su Git rilevano 31 voci già censite
+e quattro rilievi D07 consultivi, senza nuovi blocchi. Le modifiche
+segnalate riguardano il workflow del guard, la baseline, il validatore
+di allineamento e le ammissioni puntuali del piano. Le azioni su
+GitHub riservate al PO restano successive al merge.
+Il bootstrap CI ha restituito 11 servizi READY. Il reset e lo
+smontaggio delle quattro corsie hanno lasciato zero residui.
+
+La campagna completa ha impiegato 2963.013 s. L'unione JUnit
+coincide con i 60189 casi raccolti. Zero assenti, duplicati,
+inattesi, fallimenti, errori o skip. Il controllo distinto dei due
+moduli ha superato 137 test e 1079 sottocasi senza skip e resta fuori
+dal totale della campagna. I dati sono in `artefacts/campaign-result.json`,
+`artefacts/distinct.log` e `artefacts/pull-observations.jsonl`.
+Il record conserva le impronte del ciclo 1 nel campo
+`cycle_1.archived_artifacts` al commit di quel candidato.
+Nessun conteggio trasferito.
+
+Dalla radice si ripete la scansione con
+`python - < reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/precheck.log`.
+Il campo `results` di `artefacts/scan.json` contiene gli esiti prima
+del commit di deposito. Sul candidato cambia il campo `head`.
+Verifica indipendente e CI del candidato restano da eseguire.
+Nessun credito sui requisiti. E1=0, E2=0, Verified=0,
+runtime NOT_ESTABLISHED, PoC e Production NO-GO.
