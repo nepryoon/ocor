@@ -1437,3 +1437,42 @@ la revisione e le campagne restano aperti. Nessun credito per requisito.
 | live-precondition/bootstrap | 9e0267b4e17ec03d77cd515fef730cd672f6df6ed4bb13e1cf3ef94db7f8d8f9 |
 | live/events | 16404e93fb7f4fe7cdc11b69ce739d75f864e17ce91415b49d9fa5f0b69cd457 |
 | live/teardown | 46f9cf0720690ac47cfc0e0702ed7d9abc8826721fb08aff552d7c960446501b |
+
+### Contratto di proprietà prima dello smontaggio, passo 24
+
+Iterazione 24 di stima 4, senza limite di iterazioni per decisione del PO,
+ciclo 0. Implementazione Codex (OpenAI, designazione gpt-6.3-astra).
+OCOR-DEV-REM-0073-OWNERSHIP-INPUTS, opzione 1 del 15 dicembre 2026,
+testo 7140b4b70823a4f5f0bb1c7e0729da9d8ef7ef01, SHA-256
+a64ee385d91770da49429902565d6c20972055b42bef3cd97fc733bc48591af7.
+Allineamento 12a70c64f6949811d60b42d871c77e83ed750633 da 641fbcd3
+con 56aa9078, solo tre file di stato. Inventario per intersezione dei
+percorsi modificati con inputs delle teste, prima tramite select_current_heads
+e poi discover_records e select_most_recent. Fra 75 e 87 teste i due file
+di questa correzione sono fissati solo da 0075 (test) e REM-0038 (bootstrap).
+Verificati 943 legami delle altre sei triple. Ripetere prima dell'integrazione.
+Le due regressioni complete, con deposito B2 e supersession, restano
+da eseguire una volta sul codice finale.
+
+Oracolo indipendente dal parser. Sul registro di prova con c, v e n,
+è eleggibile solo l'identità attribuita, presente, con nome identico,
+assente all'avvio. Il test intercetta e confronta l'intera sequenza di
+comandi. Niente rimozione implicita di volumi col container. Su ciascuna
+osservazione successiva il prefisso già eseguito è irreversibile.
+Un ingresso invalido interrompe il percorso con BootstrapError redatto.
+Nessun dato letto estende l'autorità. Il ripristino avviene per revert
+del delta e verifica manuale dei registri interrotti prima di una nuova sessione.
+
+| Confine | Positivo | Negativo ed esito atteso |
+| --- | --- | --- |
+| Inventario iniziale e successivi | output vuoto o righe Docker con estensioni | riga nulla o vuota, campo mancante, collisione, errore di lettura, tipo errato, identità ambigua. Nessuna rimozione dipendente |
+| Decodifica | UTF-8 e JSON univoco | byte invalidi, doppioni, costanti o esponente non finiti anche annidati. Rifiuto prima dell'uso |
+| Attribuzione e deposito | mount anticipato, ripetizioni, rete kind col control plane | associazioni discordi, ID non validi, evento mutilato. Nessuna attribuzione ambigua |
+| Registro corrente | COMPLETE senza errori, INTERRUPTED con errori e pulizia limitata, NOT_STARTED con errore senza risorse | campi mancanti o extra, stato incoerente, forme errate anche tardive. Zero comandi |
+| Compatibilità | produttore a 28b68c64 senza capture e forma ridotta dei due test storici | registro parziale o risorse senza inventario iniziale. Zero comandi |
+| Rilettura | protezione di risorse preesistenti, assenti e non attribuite | altro repository, marcatore, link, nome variato, errore intermedio, residuo. Fallimento conservato anche nel teardown generale |
+| Stack effimero | 11 servizi READY, prova su risorse create e attribuite, salute stabile e zero residui | nessun credito da fixture sintetiche o da un avvio fallito |
+
+Perimetro operativo limitato alle righe 126–412 del bootstrap a 641fbcd3
+e ai relativi aiuti, con nuovi casi in coda al guard. Restano invariati
+i limiti e i controlli di campagna, i workflow, la selezione e i claim.
