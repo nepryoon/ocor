@@ -956,14 +956,14 @@ def _counter(value: Any) -> bool:
     return type(value) is int and value >= 0
 
 
-def _running(entry: Any, *, kind: bool = False) -> None:
+def _running(entry: Any) -> None:
     if not isinstance(entry, dict) or not isinstance(entry.get("State"), dict):
         raise CampaignError("invalid Docker state")
     state = entry["State"]
     identity = entry.get("Id")
     if (not isinstance(identity, str) or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*", identity)
-            or not _counter(entry.get("RestartCount", 0 if kind else None))
-            or state.get("Running") is not True or state.get("OOMKilled", False if kind else None) is not False
+            or not _counter(entry.get("RestartCount"))
+            or state.get("Running") is not True or state.get("OOMKilled") is not False
             or ("StartedAt" in state and (not isinstance(state["StartedAt"], str) or not state["StartedAt"].strip()))):
         raise CampaignError("invalid, stopped or OOM killed Docker service")
 
@@ -1033,9 +1033,7 @@ def _inventory(*, kind: bool) -> list[dict[str, Any]]:
     names: set[str] = set()
     seen: set[str] = set()
     for requested, entry in zip(ids, entries, strict=True):
-        # Only a running-only kind summary may omit the counters. A full
-        # network snapshot must carry both before bootstrap grace is possible.
-        _running(entry, kind=kind and isinstance(entry, dict) and "NetworkSettings" not in entry)
+        _running(entry)
         identity, name = entry["Id"], entry.get("Name")
         config = entry.get("Config")
         labels = config.get("Labels") if isinstance(config, dict) else None
@@ -1045,6 +1043,19 @@ def _inventory(*, kind: bool) -> list[dict[str, Any]]:
                 or not (identity == requested or (re.fullmatch("[0-9a-f]{12}", requested)
                         and re.fullmatch("[0-9a-f]{64}", identity) and identity.startswith(requested)))):
             raise CampaignError("Docker identity mismatch or outside owned scope")
+        if kind:
+            if not re.fullmatch("[0-9a-f]{64}", identity) or entry["RestartCount"] != 0:
+                raise CampaignError("invalid or restarted kind container")
+            settings = entry.get("NetworkSettings")
+            networks = settings.get("Networks") if isinstance(settings, dict) else None
+            if (not isinstance(networks, dict) or not networks
+                    or any(not name.strip() or not isinstance(net, dict) for name, net in networks.items())):
+                raise CampaignError("invalid kind network inventory")
+            # Before attachment require evidence of the kind bridge or an
+            # isolated OCOR test network. An unrelated bridge gives no grace.
+            if not any(name in ("kind", "ocor-bootstrap_ocor-bootstrap")
+                       or name.startswith("ocor-poc-") for name in networks):
+                raise CampaignError("kind node outside owned network scope")
         if not kind and (not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]+)?Z",
                                            entry["State"].get("StartedAt", ""))
                          or not re.fullmatch("[0-9a-f]{64}", identity)):
@@ -1087,16 +1098,7 @@ def inspect_kubernetes_runtimes_raw() -> dict[str, dict[str, Any]]:
     """Observe systemd inside only the disposable OCOR kind nodes."""
     current = {}
     for node in _inventory(kind=True):
-        settings = node.get("NetworkSettings")
-        # No bootstrap grace without explicit evidence of network membership.
-        admitted = True
-        if "NetworkSettings" in node:
-            if not isinstance(settings, dict) or not isinstance(settings.get("Networks"), dict):
-                raise CampaignError("invalid kind network inventory")
-            networks = settings["Networks"]
-            if any(not name or not isinstance(net, dict) for name, net in networks.items()):
-                raise CampaignError("invalid kind network")
-            admitted = "ocor-bootstrap_ocor-bootstrap" in networks
+        admitted = "ocor-bootstrap_ocor-bootstrap" in node["NetworkSettings"]["Networks"]
         for service in ("containerd", "kubelet"):
             identity = node["Id"] + ":" + service
             values = _properties(_probe_output(["docker", "exec", node["Id"], "systemctl", "show", service,

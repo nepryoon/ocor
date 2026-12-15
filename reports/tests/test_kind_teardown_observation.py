@@ -1401,7 +1401,7 @@ STACK_SPANS = (
 STACK_PREIMAGE = '100c2c573340c336580ab12316a1566a4b7c7dc1ea2c4742fecc8e1a42a01f6d'
 
 
-# SUPERVISOR-BOUNDARIES. Restore exactly the selection and CLI spans from 1cc72bbe
+# SUPERVISOR-BOUNDARIES. Restore exactly the selection, node and CLI spans from 1cc72bbe
 # before applying any historical normalization.
 BOUNDARY_SPANS = (
     (26651, 28047, '59c6bd4204e5120ad127e94804f8bfc62954cc6958b0b7b0703b6ada3dbdc4b3',
@@ -1414,11 +1414,21 @@ BOUNDARY_SPANS = (
      '        return collect_nodeids(directory, selection)\n    _write_selection_spec(spec_path, selection)\n    completed = subprocess.run(\n        [sys.executable, "-c", _PART_COLLECT_LAUNCHER, str(spec_path)],\n        cwd=directory, env=env, capture_output=True, text=True, timeout=600, check=False)\n'),
     (30367, 30568, 'f15336770a5b97c5d1979a7ed9f22c4569c9f967d1db73ce103fef2693db549e',
      '        return direct\n    _write_selection_spec(spec_path, selection)\n    return [sys.executable, "-c", _PART_PYTEST_LAUNCHER, str(spec_path), str(output)]\n\n'),
-    (63114, 63260, '3223cccbeb418da89c1a7919c526fcbef52d68785d10b4a1aa0374d85281d1ca',
+    (49305, 49420, '0605e7c5d9d5e5d9692e6254083ce5a46a53855df5d54e567a1a02e373e7a04c',
+     '\ndef _running(entry: Any, *, kind: bool = False) -> None:\n    if not isinstance(entry, dict) or not isinstance(entry.get("State"), dict):\n'),
+    (49530, 49891, '797a9feda5be36d09a368b9b767cd5cef691b22b85aad2159b25b2103763f72e',
+     '    if (not isinstance(identity, str) or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*", identity)\n            or not _counter(entry.get("RestartCount", 0 if kind else None))\n            or state.get("Running") is not True or state.get("OOMKilled", False if kind else None) is not False\n            or ("StartedAt" in state and (not isinstance(state["StartedAt"], str) or not state["StartedAt"].strip()))):\n'),
+    (53405, 53545, '7f794c564f3e310f6ccfc8b185a0782098c9aee7f615a7fa6b8a11ef04ede094',
+     '    for requested, entry in zip(ids, entries, strict=True):\n        # Only a running-only kind summary may omit the counters. A full\n        # network snapshot must carry both before bootstrap grace is possible.\n        _running(entry, kind=kind and isinstance(entry, dict) and "NetworkSettings" not in entry)\n        identity, name = entry["Id"], entry.get("Name")\n'),
+    (54083, 55224, '56e488e099029af596688e9b965e5b60807dcd19c90c5e8e11abd19a55c1e19d',
+     '            raise CampaignError("Docker identity mismatch or outside owned scope")\n        if not kind and (not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]+)?Z",\n'),
+    (57233, 57412, '9ae2ede505a5a787d193abe0ea96fa5b7e4e9653eb3d6c3b83877ed4e8658a95',
+     '    for node in _inventory(kind=True):\n        settings = node.get("NetworkSettings")\n        # No bootstrap grace without explicit evidence of network membership.\n        admitted = True\n        if "NetworkSettings" in node:\n            if not isinstance(settings, dict) or not isinstance(settings.get("Networks"), dict):\n                raise CampaignError("invalid kind network inventory")\n            networks = settings["Networks"]\n            if any(not name or not isinstance(net, dict) for name, net in networks.items()):\n                raise CampaignError("invalid kind network")\n            admitted = "ocor-bootstrap_ocor-bootstrap" in networks\n        for service in ("containerd", "kubelet"):\n'),
+    (63235, 63381, '3223cccbeb418da89c1a7919c526fcbef52d68785d10b4a1aa0374d85281d1ca',
      '            parser.error("health observation requires --execute and a bounded timeout")\n        return run_health_observer(args.output_dir.resolve(), args.observer_timeout, args.observer_since or int(time.time()))\n    if bool(args.repository) != bool(args.expected_head):\n'),
-    (63918, 65282, 'd03e933a22f64cfaa811e2c9d1741881e8b9d95107990acc3808c8266d6502b4',
+    (64039, 65403, 'd03e933a22f64cfaa811e2c9d1741881e8b9d95107990acc3808c8266d6502b4',
      '        parser.error("--shard-count requires --shard-index or --aggregate")\n    repository = Path(__file__).resolve().parents[1]\n'),
-    (65875, 66277, 'f04c5e97bca14d4851844f353143e74f4e2cc043a6320ca3c2f1342903b82251',
+    (65996, 66398, 'f04c5e97bca14d4851844f353143e74f4e2cc043a6320ca3c2f1342903b82251',
      '        return 0\n    output = args.output_dir.resolve()\n    output.mkdir(parents=True, exist_ok=True)\n    if args.aggregate:\n        try:\n            if args.expected_head:\n                verify_revision(suite_repository, args.expected_head)\n            summary = aggregate(args.aggregate.resolve(), suite_repository, args.shard_count, output, required_modules=required_modules)\n            if args.expected_head:\n                verify_revision(suite_repository, args.expected_head)\n        except (CampaignError, OSError, subprocess.SubprocessError) as exc:\n            (output / "campaign_result.json").write_text(json.dumps({"status": "FAIL", "mode": "AGGREGATE", "error": str(exc)}, indent=2, sort_keys=True) + "\\n")\n            print(json.dumps({"status": "FAIL", "error": str(exc)}))\n            return 1\n        print(json.dumps(summary))\n'),
 )
 BOUNDARY_PREIMAGE = 'dc35b05f17fbb2bb4bf83dcfc33cb3303d5d9beccbed2b6ecb7505ba069c31ad'
