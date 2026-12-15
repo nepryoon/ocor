@@ -2693,3 +2693,121 @@ def test_observation_bad_event(tmp_path, monkeypatch, field, value):
     journal = GUARD.HealthJournal(tmp_path, [])
     GUARD.observe_health_event(event, journal)
     assert json.loads(journal.path.read_text())['kind'] == 'observer_error'
+
+
+# SUPERVISOR-BOUNDARIES. Observe the actual short command at the point
+# where the parent hands it off, without executing any selected test.
+@pytest.mark.parametrize('collect', [True, False])
+@pytest.mark.parametrize('fault', [
+    'ok', 'replace', 'reorder', 'space', 'truncated', 'missing', 'directory', 'loop',
+    'encoding', 'duplicate-key', 'extra-key', 'empty', 'string', 'duplicate', 'blank',
+    'number', 'null', 'bool', 'object', 'array', 'surrogate', 'nonfinite', 'nul',
+])
+def test_boundary_delivery(tmp_path, monkeypatch, collect, fault):
+    import hashlib
+    import json
+    from types import SimpleNamespace
+    from unittest.mock import patch
+
+    spec = tmp_path / 'selection.json'
+    ids = ['a::test_a[é]', 'b::test_b[\\]']
+    raw = (json.dumps({'selection': ids}) + '\n').encode()
+    calls = []
+    monkeypatch.setattr(GUARD, 'command_vector_fits', lambda *args: False)
+
+    def capture(argv, **kwargs):
+        calls.append(argv)
+        return SimpleNamespace(stdout='\n'.join(ids), returncode=0)
+
+    monkeypatch.setattr(GUARD.subprocess, 'run', capture)
+    if collect:
+        assert GUARD.collect_part_selection(tmp_path, ids, spec) == ids
+        command, = calls
+        expected = ['pytest', '--collect-only', '-q', '-p', 'no:cacheprovider', *ids]
+    else:
+        command = GUARD.part_pytest_command(tmp_path, ids, env={}, spec_path=spec)
+        expected = ['pytest', *_direct_pytest_command(tmp_path, ids)[3:]]
+    assert command[:2] == [sys.executable, '-c']
+    assert spec.read_bytes() == raw
+    altered = {
+        'replace': json.dumps({'selection': ['a::other']}).encode() + b'\n',
+        'reorder': json.dumps({'selection': ids[::-1]}).encode() + b'\n',
+        'space': raw + b' ', 'truncated': raw[:-3], 'encoding': b'\xff',
+        'duplicate-key': b'{"selection":["x"],"selection":["y"]}\n',
+        'extra-key': b'{"extra":1,"selection":["y"]}\n',
+        'nonfinite': b'{"selection":[NaN]}\n',
+    }
+    for key, value in {'empty': [], 'string': 'ab', 'duplicate': ids * 2, 'blank': [''],
+                       'number': [1], 'null': [None], 'bool': [True], 'object': [{}],
+                       'array': [[]], 'surrogate': [chr(0xd800)], 'nul': ['a\0b']}.items():
+        altered[key] = (json.dumps({'selection': value}) + '\n').encode()
+    program = command[2]
+    if fault in altered:
+        spec.write_bytes(altered[fault])
+        if fault not in {'replace', 'reorder', 'space'}:
+            # Exercise strict decoding even if the invalid bytes have a matching digest.
+            program = program.replace(hashlib.sha256(raw).hexdigest(),
+                                      hashlib.sha256(altered[fault]).hexdigest())
+    elif fault != 'ok':
+        spec.unlink()
+        if fault == 'directory':
+            spec.mkdir()
+        if fault == 'loop':
+            spec.symlink_to(spec.name)
+    monkeypatch.setattr(sys, 'argv', command[1:2] + command[3:])
+    with patch('runpy.run_module') as run:
+        if fault == 'ok':
+            with patch.object(Path, 'read_bytes', autospec=True, side_effect=Path.read_bytes) as read:
+                exec(program, {})
+                read.assert_called_once_with(spec)
+            run.assert_called_once_with('pytest', run_name='__main__')
+            assert sys.argv == expected
+        else:
+            with pytest.raises(SystemExit, match='invalid part selection'):
+                exec(program, {})
+            run.assert_not_called()
+
+
+@pytest.mark.parametrize('stale', [True, False])
+@pytest.mark.parametrize('fault', ['repository', 'aggregate', 'output', 'check', 'decode', 'launch', 'observer'])
+def test_boundary_cli(tmp_path, monkeypatch, capsys, stale, fault):
+    import json
+    import subprocess
+    loop = tmp_path / 'cycle'
+    loop.symlink_to(loop.name)
+    output = tmp_path / 'output'
+    output.mkdir()
+    target = output / 'campaign_result.json'
+    old = b'{"status":"PASS","old":true}\n'
+    if stale:
+        target.write_bytes(old)
+    argv = ['campaign', '--output-dir', str(loop if fault == 'output' else output)]
+    if fault != 'check':
+        argv.append('--execute')
+    if fault == 'aggregate':
+        argv.extend(['--aggregate', str(loop), '--shard-count', '11'])
+    elif fault == 'observer':
+        argv.append('--observe-health')
+
+        def broken(*args):
+            raise OSError('observer failed')
+        monkeypatch.setattr(GUARD, 'run_health_observer', broken)
+    elif fault != 'output':
+        argv.extend(['--repository', str(loop if fault in ('check', 'repository') else tmp_path),
+                     '--expected-head', 'a' * 40])
+        if fault in ('decode', 'launch'):
+            argv.extend(['--aggregate', str(tmp_path), '--shard-count', '11'])
+
+            def failed(*args, **kwargs):
+                if fault == 'decode':
+                    b'\xff'.decode()
+                raise subprocess.SubprocessError('launch failed')
+            monkeypatch.setattr(GUARD.subprocess, 'run', failed)
+    monkeypatch.setattr(sys, 'argv', argv)
+    assert GUARD.main() != 0
+    reply = json.loads(capsys.readouterr().out)
+    assert reply['status'] == 'FAIL' and reply['error']
+    if fault in ('check', 'output', 'observer'):
+        assert (target.read_bytes() if target.exists() else None) == (old if stale else None)
+    else:
+        assert json.loads(target.read_bytes())['status'] == 'FAIL'
