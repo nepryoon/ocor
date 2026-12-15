@@ -1100,5 +1100,155 @@ class BoundaryChecks(unittest.TestCase):
                 self.assertEqual(keys(V.check_register_status(tree)), expected)
 
 
+class BlockingPolicyCLI(unittest.TestCase):
+    """Literal policy oracle. Each comparison goes through the public CLI on real Git objects."""
+
+    state = "reports/development/EXECUTION_STATE.json"
+    register = "reports/development/NORMATIVE_CONFORMANCE_REGISTER.json"
+    terminal = "reports/development/TERMINAL_BLOCKED_REPORT.json"
+    baseline = "reports/development/ALIGNMENT_BASELINE.json"
+    immutable = "inputs/normative/SHA256SUMS"
+    record = "reports/evidence/G1/record.json"
+    fence = {"E1": 0, "E2": 0, "Verified": 0, "PoC_GO": "NO-GO",
+             "Production_readiness": "NO-GO", "runtime_conformance": "NOT_ESTABLISHED"}
+
+    @staticmethod
+    def policy(accepted: str = "", mode: str = "BLOCKING") -> str:
+        return json.dumps({"schema": "ocor-alignment-baseline/1", "modes": {"D01": mode},
+                           "accepted_findings": {accepted: "review"} if accepted else {}})
+
+    def fixture(self) -> dict[str, str]:
+        claims = json.dumps({"claims": self.fence})
+        return {
+            self.state: claims, self.register: claims, self.terminal: claims,
+            self.immutable: "original", self.baseline: self.policy(),
+            "docs/development_methodology/methodology.json": '{"evidence_fence":{"E1":0,"E2":0}}',
+            "docs/development_plan/OCOR_IMPLEMENTATION_BACKLOG.json": '{"tasks":[],"graph_analysis":{"parallel_waves":0}}',
+            "docs/development_plan/OCOR_AI_FIRST_DEVELOPMENT_PLAN.md": "0-task backlog. machine DAG has 0 waves.",
+            "reports/traceability/OCOR_IRB_ADD_LLD_v1.1_Matrix.json": '{"rows":[]}',
+            "ocor-runtime/docs/governance_dossier/registers/OCOR_Requirement_Register_v1.1_APPROVED.md": "",
+            "docs/development_plan/OCOR_TRACEABILITY_PLAN.csv": "requirement_id\n",
+            "infra/services.lock.json": '{"services":[]}',
+            "reports/development/INFRASTRUCTURE_STATE.json": "{}",
+            "reports/development/METHOD_COMPLIANCE.json": "{}",
+            "docs/development_plan/OCOR_DELIVERY_RUNNER_CONFIG.json": "{}",
+            "ocor-runtime/pyproject.toml": "[project]\n",
+        }
+
+    def compare(self, repo: Repository, blocked: str = "", *, accepted: str = "",
+                advisory: tuple[str, ...] = (), tip: str = "", policy_file: Path | None = None,
+                unavailable: tuple[str, ...] = ()) -> None:
+        import contextlib
+        import io
+
+        policy = ["--baseline", str(policy_file)] if policy_file else ["--baseline-ref", tip or repo.base]
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            rc = V.main(["--repo", str(repo.path), "--base-ref", tip or repo.base, "--head-ref", repo.head, *policy])
+        result = json.loads(output.getvalue())
+        self.assertEqual((rc, result["status"]), (1, "FAIL") if blocked else (0, "PASS"))
+        self.assertEqual(result["context"], {"base": repo.base, "head": repo.head})
+        checks = result["checks"]
+        self.assertCountEqual([row["id"] for row in checks if row["mode"] == "BLOCKING"], ["D01", "D02", "D03"])
+        self.assertCountEqual([row["id"] for row in checks if row["status"] == "NOT_EXECUTED"], unavailable)
+        expected = [(key, "ADVISORY", "FAIL", False, "") for key in advisory]
+        if blocked:
+            expected.append((blocked, "BLOCKING", "FAIL", False, ""))
+        if accepted:
+            expected.append((accepted, "BLOCKING", "BASELINED", True, "review"))
+        self.assertCountEqual(
+            [(f["key"], row["mode"], row["status"], f["baselined"], f["reference"])
+             for row in checks for f in row["findings"]], expected,
+        )
+        self.assertEqual(result["summary"], {
+            "checks": 17, "blocking_new_findings": int(bool(blocked)), "baselined_findings": int(bool(accepted)),
+            "advisory_new_findings": len(advisory), "not_executed": len(unavailable),
+        })
+
+    def test_claim_transitions(self) -> None:
+        outside = {"E1": 1, "E2": 2, "Verified": 5, "PoC_GO": "GO",
+                   "Production_readiness": "GO", "runtime_conformance": "ESTABLISHED"}
+        normal = json.dumps({"claims": self.fence})
+        optional = json.dumps({"claims": {k: v for k, v in self.fence.items() if k != "Verified"}})
+        for path in (self.state, self.register, self.terminal):
+            # Removing a whole state or register also removes required advisory snapshot inputs.
+            missing = {self.state: ("S03", "S04", "S10"), self.register: ("S10",)}.get(path, ())
+            for name, value in outside.items():
+                key = f"{path}:{name}"
+                changed = json.dumps({"claims": {**self.fence, name: value}})
+                transitions = [("add", None, normal), ("remove", normal, None), ("replace", normal, json.dumps({"claims": self.fence}, indent=2))]
+                if name == "Verified":
+                    transitions.extend([("add-key", optional, normal), ("remove-key", normal, optional)])
+                for operation, before, after in transitions:
+                    for forbidden in (False, True):
+                        with self.subTest(path=path, claim=name, operation=operation, forbidden=forbidden):
+                            removing = operation.startswith("remove")
+                            base = self.fixture()
+                            if before is None:
+                                del base[path]
+                            else:
+                                base[path] = changed if forbidden and removing else before
+                            head = changed if forbidden and not removing else after
+                            repo = Repository(base, {path: head})
+                            try:
+                                self.compare(repo, "D02:" + key if forbidden else "",
+                                             advisory=("S09:" + key,) if head == changed else (),
+                                             unavailable=missing if head is None else ())
+                            finally:
+                                repo.close()
+
+    def test_base_authority_and_exact_admission(self) -> None:
+        key = "D01:" + self.immutable
+        strict, admitted = self.policy(), self.policy(key)
+        for base, head, edit, blocked, accepted in (
+            (strict, admitted, True, key, ""),
+            (strict, self.policy(mode="ADVISORY"), True, key, ""),
+            (admitted, strict, True, "", key),
+            (strict, admitted, False, "", ""),
+            (self.policy(key[:-1]), strict, True, key, ""),
+        ):
+            with self.subTest(base=base, head=head, edit=edit):
+                changes = {self.baseline: head, **({self.immutable: "edited"} if edit else {"note": "ok"})}
+                repo = Repository({**self.fixture(), self.baseline: base}, changes)
+                self.addCleanup(repo.close)
+                self.compare(repo, blocked, accepted=accepted, advisory=("D07:" + self.baseline,))
+
+    def test_seal_and_default_mode(self) -> None:
+        for status in ("CANDIDATE", "SEALED", "SEALED_VERIFIED"):
+            with self.subTest(status=status):
+                base = {**self.fixture(), self.record: json.dumps({"status": status})}
+                repo = Repository(base, {self.record: '{"status":"changed"}'})
+                self.addCleanup(repo.close)
+                self.compare(repo, "" if status == "CANDIDATE" else "D03:" + self.record)
+
+    def test_generated_modes_with_base(self) -> None:
+        import contextlib
+        import io
+
+        repo = Repository(self.fixture(), {"note": "permitted"})
+        self.addCleanup(repo.close)
+        policy = repo.path / "generated.json"
+        with contextlib.redirect_stdout(io.StringIO()):
+            rc = V.main(["--repo", str(repo.path), "--base-ref", repo.base, "--head-ref", repo.head,
+                         "--write-baseline", str(policy)])
+        self.assertEqual(rc, 0)
+        saved = json.loads(policy.read_bytes())
+        self.assertEqual(saved["analysed_commit"], repo.head)
+        self.assertEqual(saved["accepted_findings"], {})
+        self.assertEqual({k for k, v in saved["modes"].items() if v == "BLOCKING"}, {"D01", "D02", "D03"})
+        self.compare(repo, policy_file=policy)
+        repo.commit({self.immutable: "forbidden"})
+        repo.head = repo.git("rev-parse", "HEAD")
+        self.compare(repo, "D01:" + self.immutable, policy_file=policy)
+
+    def test_divergent_base_tip(self) -> None:
+        for edit in (False, True):
+            with self.subTest(edit=edit):
+                repo = Repository(self.fixture(), {self.immutable: "edited"} if edit else {"note": "ok"})
+                self.addCleanup(repo.close)
+                repo.git("checkout", "-q", "-b", "base-tip", repo.base)
+                repo.commit({"inputs/base-only": "unrelated"})
+                self.compare(repo, "D01:" + self.immutable if edit else "", tip=repo.git("rev-parse", "HEAD"))
+
+
 if __name__ == "__main__":
     unittest.main()
