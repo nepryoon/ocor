@@ -1230,3 +1230,39 @@ trailing whitespace redactions as above.
 | green | 21326f9afa0de598f626c77f483f8c4cc4132aaf3a74ec11b1d929e98e85bbc3 |
 | qk | d1e426dfcbed359ee33f3bbf2a7ac165e22600d36d70631dbf2c249c88a6767b |
 | live/events | addbf48e3d6247f0a000a6d8fa554ae348fc5b9fad20062e68aa4bd4f4f8bda2 |
+
+### Contratto del registratore prima del RED
+
+REM-0073, passo 21 di stima 4, ciclo 0. Implementatore Codex (OpenAI,
+designazione gpt-6.3-astra). FINALIZATION-BOUNDARIES del 15 dicembre 2026,
+opzione 1, testo 95a9cd01c9607dae9fa1ddecad063de152952885, SHA-256
+b6f02643c2878b07d855055764402fb712b87816805b8b999c3fb2b9b300032b.
+Merge a1063c388fb720c9f94a583f92d85cd651b02d59 con f36b1c16.
+Ripetuti entrambi gli inventari della sezione Pin inventory sulla base
+e sul merge, includendo il bootstrap. Fra 75 teste accettate e 87 estese
+il solo nuovo percorso, scripts/bootstrap_ci_environment.py, è fissato
+dalla sola REM-0038 estesa. Confermate le sei triple senza deriva.
+Ripetere 0075 e REM-0038 una sola volta dopo il secondo intervento.
+
+Oracolo indipendente in reports/tests/test_qualifying_campaign_guard.py.
+Confrontare le operazioni osservate, il processo, il thread, le pipe e
+i file leggibili dal teardown. Nessun test ricava gli esiti attesi dalla
+funzione in prova.
+
+| Confine | Esito richiesto |
+| --- | --- |
+| Nessuna sessione | Nessuna risorsa, nessuna mutazione |
+| Prima dell'inventario e fino al deposito | Marcatore esclusivo di cattura incompleta. Il teardown rifiuta anche un ledger precedente. Vietata la sovrapposizione |
+| Inventario o Popen falliti | Nessun avvio, errore persistente distinguibile dal guasto dopo la creazione del figlio |
+| Costruzione o avvio parziale del thread | Raccogliere il figlio, tentare join se avviato e chiudere entrambe le pipe |
+| Stream valido e chiusura ordinaria | Ledger atomico dei soli identificativi attribuiti, senza dati arbitrari. Nessuna risorsa esterna |
+| Evento malformato, lettura interrotta o EOF anticipato | Cattura fallita, nessun dato grezzo nella diagnosi |
+| Poll, segnale, wait, kill, join o chiusura falliti anche insieme | Tentare le altre operazioni indipendenti, recupero limitato dopo timeout, conservare ogni errore, nessun PASS |
+| Scrittura o sostituzione fallita | Nessun ledger parziale consumabile. Il marcatore continua a impedire un falso successo |
+
+I due chiamanti sono main del supervisore e il worker di
+run_local_lane_campaign.py. Conservare il formato dei campi di
+attribuzione e il riconoscimento dei ledger storici. Controllare anche
+un figlio Python locale, Docker events sullo stack effimero e il teardown.
+Solo la prova reale riguarda lo stack. Il secondo intervento sulla
+pubblicazione dei file richiederà un contratto e un RED propri.
