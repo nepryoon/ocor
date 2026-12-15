@@ -32,6 +32,7 @@ from pathlib import Path
 from typing import Any
 
 import generate_campaign_weights as weights
+import bootstrap_ci_environment as bootstrap_ci
 import observe_kind_teardown as kind_observer
 
 from bootstrap_ci_environment import SessionRecorder, collect_stack_diagnostics, redact, redact_campaign_log
@@ -278,12 +279,16 @@ def run_health_observer(output: Path, timeout: int, since: int) -> int:
     """Separate process: errors here are diagnostic and never gate decisions."""
     output.mkdir(parents=True, exist_ok=True)
     repository = Path(__file__).resolve().parents[1]
-    secrets = []
-    env_file = repository / ".ocor/bootstrap.env"
-    if env_file.is_file():
-        secrets = [line.split("=", 1)[1] for line in env_file.read_text().splitlines()
-                   if "=" in line and line.split("=", 1)[0].endswith(("TOKEN", "PASSWORD"))]
-    journal = HealthJournal(output, secrets)
+    # Consume the private binding before starting any thread or Docker process.
+    expected = os.environ.pop(_OBSERVER_BINDING, None)
+    try:
+        credentials = _redaction_inputs(repository)
+        if expected != _binding(credentials):
+            raise CampaignError("observer credentials differ")
+    except (OSError, ValueError, RuntimeError):
+        _observer_unavailable(output)
+        return 0
+    journal = HealthJournal(output, _secret_values(credentials))
     finished = threading.Event()
     signal.signal(signal.SIGTERM, lambda *_: finished.set())
     start = time.monotonic()
@@ -345,18 +350,36 @@ def run_health_observer(output: Path, timeout: int, since: int) -> int:
     return 0
 
 
-def start_health_observer(output: Path, limit: int) -> subprocess.Popen[Any] | None:
+_OBSERVER_BINDING = "OCOR_HEALTH_REDACTION_BINDING"
+
+
+def _binding(credentials: dict[str, str]) -> str:
+    canonical = json.dumps(credentials, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(canonical.encode()).hexdigest()
+
+
+def _observer_unavailable(output: Path) -> None:
+    message = {"status": "OBSERVER_START_FAILED_DIAGNOSTIC_ONLY", "error": "observer unavailable"}
     try:
+        (output / "health-observer-status.json").write_text(json.dumps(message, sort_keys=True) + "\n")
+    except OSError:
+        print(json.dumps(message), file=sys.stderr)
+
+
+def start_health_observer(output: Path, limit: int,
+                          credentials: dict[str, str] | None = None) -> subprocess.Popen[Any] | None:
+    try:
+        # The local lane launcher also uses this port, without a campaign snapshot.
+        if credentials is None:
+            credentials = _redaction_inputs(Path(__file__).resolve().parents[1])
+        environment = {**os.environ, _OBSERVER_BINDING: _binding(credentials)}
         return subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "--execute", "--observe-health",
                                  "--output-dir", str(output), "--observer-timeout", str(limit + 60),
                                  "--observer-since", str(int(time.time()))],
-                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
-    except (OSError, subprocess.SubprocessError) as exc:
-        try:
-            (output / "health-observer-status.json").write_text(json.dumps({
-                "status": "OBSERVER_START_FAILED_DIAGNOSTIC_ONLY", "error": str(exc)}, indent=2, sort_keys=True) + "\n")
-        except OSError:
-            print(json.dumps({"health_observer_error": str(exc), "status": "DIAGNOSTIC_ONLY"}), file=sys.stderr)
+                                env=environment, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                start_new_session=True)
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError):
+        _observer_unavailable(output)
         return None
 
 
@@ -372,7 +395,7 @@ def finish_health_observer(process: subprocess.Popen[Any] | None, output: Path) 
         }, indent=2, sort_keys=True) + "\n")
     except (OSError, subprocess.SubprocessError) as exc:
         # Even inability to write diagnostic output cannot change pytest's result.
-        print(json.dumps({"health_observer_error": str(exc), "status": "DIAGNOSTIC_ONLY"}), file=sys.stderr)
+        print(json.dumps({"health_observer_error": type(exc).__name__, "status": "DIAGNOSTIC_ONLY"}), file=sys.stderr)
 
 WEIGHTS_PATH = Path(__file__).with_name("campaign_test_weights.json")
 DEFAULT_TEST_WEIGHT = 0.1  # Minimum measured seconds per case.
@@ -1298,16 +1321,30 @@ _PRIVATE_REPORTS = (
 )
 
 
-def _campaign_secrets(repository: Path) -> list[str]:
-    lines = (repository / ".ocor/bootstrap.env").read_text(encoding="utf-8").splitlines()
-    values = [line.split("=", 1)[1] for line in lines
-              if "=" in line and line.split("=", 1)[0].endswith(("TOKEN", "PASSWORD"))]
-    if not values or not all(values):
-        raise CampaignError("missing redaction credentials")
+def _redaction_inputs(repository: Path) -> dict[str, str]:
+    env_file = repository / ".ocor/bootstrap.env"
+    if env_file.parent.is_symlink() or os.environ.get("OCOR_BOOTSTRAP_ENV", str(env_file)) != str(env_file):
+        raise CampaignError("unexpected bootstrap path")
+    values = bootstrap_ci._credentials(repository, env_file)
+    password = values["OCOR_LOCAL_POSTGRES_PASSWORD"]
+    dsn = f"postgresql://ocor:{password}@127.0.0.1:55433/ocor"
+    if os.environ.get("OCOR_LIVE_POSTGRES_DSN", dsn) != dsn:
+        raise CampaignError("inconsistent bootstrap DSN")
     return values
 
 
-def _publish_report(repository: Path, source: Path, output: Path, secrets: list[str]) -> None:
+def _secret_values(credentials: dict[str, str]) -> list[str]:
+    return [credentials[key] for key in (*bootstrap_ci.GENERATED_SECRET_KEYS, "OCOR_SPIRE_JOIN_TOKEN")]
+
+
+def _check_inputs(repository: Path, credentials: dict[str, str]) -> None:
+    if _redaction_inputs(repository) != credentials:
+        raise CampaignError("redaction inputs changed")
+
+
+def _publish_report(repository: Path, source: Path, output: Path, credentials: dict[str, str]) -> None:
+    _check_inputs(repository, credentials)
+    secrets = _secret_values(credentials)
     # Never rename the producer's inode. A descendant could still hold an
     # open descriptor even after the pytest process has been reaped.
     with tempfile.TemporaryDirectory(dir=source.parent) as stage:
@@ -1315,7 +1352,8 @@ def _publish_report(repository: Path, source: Path, output: Path, secrets: list[
         shutil.copyfile(source, snapshot)
         redact_campaign_log(repository, snapshot)
         safe = snapshot.read_text()
-        if not secrets or _campaign_secrets(repository) != secrets or redact(safe, secrets) != safe:
+        _check_inputs(repository, credentials)
+        if redact(safe, secrets) != safe:
             raise CampaignError("redaction inputs changed or output incomplete")
         os.replace(snapshot, output / source.name)
 
@@ -1334,9 +1372,10 @@ def _run_tests(args: argparse.Namespace, output: Path, private: Path, repository
     decision_required = False
     shutdown_attempted = False
     cleanup_errors: list[str] = []
-    secrets: list[str] = []
+    # No producer (including the failure diagnostics) may start without a complete map.
+    credentials = _redaction_inputs(repository)
+    secrets = _secret_values(credentials)
     try:
-        secrets = _campaign_secrets(repository)
         if args.expected_head:
             verify_revision(suite_repository, args.expected_head)
         if sharded:
@@ -1363,7 +1402,7 @@ def _run_tests(args: argparse.Namespace, output: Path, private: Path, repository
             raise CampaignError(f"expected {MANDATORY_CONTAINERS} mandatory containers, found {len(initial)}")
         check_stack(initial, initial)
         recorder = SessionRecorder(repository)
-        health_observer = start_health_observer(output, limit)
+        health_observer = start_health_observer(output, limit, credentials)
         kubernetes_history: dict[str, dict[str, Any]] = {}
         start = time.monotonic()
         with (private / "post_remediation_runtime.log").open("w") as log:
@@ -1409,7 +1448,7 @@ def _run_tests(args: argparse.Namespace, output: Path, private: Path, repository
         try:
             diagnostics = private / "kubernetes-diagnostics.log"
             collect_kubernetes_diagnostics(diagnostics)
-            _publish_report(repository, diagnostics, output, secrets)
+            _publish_report(repository, diagnostics, output, credentials)
         except (OSError, ValueError, subprocess.SubprocessError, RuntimeError) as diagnostic_error:
             cleanup_errors.append(type(diagnostic_error).__name__)
         finally:
@@ -1423,7 +1462,7 @@ def _run_tests(args: argparse.Namespace, output: Path, private: Path, repository
             stats = private / "docker-stats.log"
             collect_stack_diagnostics(repository, stats)
             if stats.exists():
-                _publish_report(repository, stats, output, secrets)
+                _publish_report(repository, stats, output, credentials)
         except (OSError, ValueError, subprocess.SubprocessError, RuntimeError) as stack_error:
             cleanup_errors.append(type(stack_error).__name__)
         result = {"status": "FAIL", "error": str(exc), "po_decision_required": decision_required}
@@ -1450,7 +1489,7 @@ def _run_tests(args: argparse.Namespace, output: Path, private: Path, repository
                     "probe_observations": kind_observer.PROBE_OBSERVATIONS,
                     "bootstrap_recoveries": kind_observer.BOOTSTRAP_RECOVERIES,
                 }, indent=2, sort_keys=True, allow_nan=False) + "\n")
-                _publish_report(repository, observations, output, secrets)
+                _publish_report(repository, observations, output, credentials)
             except (OSError, TypeError, ValueError, RuntimeError) as exc:
                 cleanup_errors.append(f"sampler export: {type(exc).__name__}")
         if recorder is not None:
@@ -1463,7 +1502,7 @@ def _run_tests(args: argparse.Namespace, output: Path, private: Path, repository
                 try:
                     if path.name == "kubernetes-runtime.log" and not path.exists():
                         continue
-                    _publish_report(repository, path, output, secrets)
+                    _publish_report(repository, path, output, credentials)
                 except (OSError, ValueError, RuntimeError) as exc:
                     cleanup_errors.append(f"redaction {path.name}: {type(exc).__name__}")
 
@@ -1472,17 +1511,16 @@ def _run_tests(args: argparse.Namespace, output: Path, private: Path, repository
             result = {"status": "FAIL", "error": "campaign cleanup failed",
                       "po_decision_required": decision_required}
         result["cleanup_errors"] = cleanup_errors
+    # Recheck even after the last replace and on the successful path.
+    try:
+        _check_inputs(repository, credentials)
+    except (OSError, ValueError, RuntimeError):
+        return {"status": "FAIL", "error": "campaign diagnostics redaction failed",
+                "po_decision_required": decision_required}
     if result["status"] == "FAIL":
-        # Collection errors and exceptions from cleanup can include tool output.
-        try:
-            if not secrets or _campaign_secrets(repository) != secrets:
-                raise CampaignError("redaction inputs changed")
-            result["error"] = redact(result["error"], secrets)
-            if cleanup_errors:
-                result["cleanup_errors"] = [redact(message, secrets) for message in cleanup_errors]
-        except (OSError, ValueError, RuntimeError):
-            return {"status": "FAIL", "error": "campaign diagnostics redaction failed",
-                    "po_decision_required": decision_required}
+        result["error"] = redact(result["error"], secrets)
+        if cleanup_errors:
+            result["cleanup_errors"] = [redact(message, secrets) for message in cleanup_errors]
     return result
 
 

@@ -1484,7 +1484,57 @@ PUBLICATION_SPANS = (
 PUBLICATION_PREIMAGE = '1c86f58e332029c8af9d72e10bfc20b64026ddbca640789d9b23eb8c58e416bb'
 
 
+# Reverse only the redaction input changes before the publication proof.
+REDACTION_SPANS = (
+    (843, 981, '480b150c2fff98f7e2eda0a5cafcc7fa210b35db7989bc080055ef70ce013adf',
+     'import generate_campaign_weights as weights\nimport observe_kind_teardown as kind_observer\n'),
+    (13186, 13745, '678539fe0b1bc22b3186db403efd9f843923f1ec84525a2559d9f16b2e91c804',
+     '    repository = Path(__file__).resolve().parents[1]\n    secrets = []\n    env_file = repository / ".ocor/bootstrap.env"\n    if env_file.is_file():\n        secrets = [line.split("=", 1)[1] for line in env_file.read_text().splitlines()\n                   if "=" in line and line.split("=", 1)[0].endswith(("TOKEN", "PASSWORD"))]\n    journal = HealthJournal(output, secrets)\n    finished = threading.Event()\n'),
+    (16921, 18052, '6220287bb096c8a58e5a2e5fb2552c6e5d676913a12bd3adda9b9451fa2d3c35',
+     '\ndef start_health_observer(output: Path, limit: int) -> subprocess.Popen[Any] | None:\n    try:\n        return subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "--execute", "--observe-health",\n'),
+    (18153, 18523, 'c7a296558bf47b9418bc46df01b9d31310994a9d10a8fbfe4d4c1bdd54c12a8f',
+     '                                 "--observer-since", str(int(time.time()))],\n                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)\n    except (OSError, subprocess.SubprocessError) as exc:\n        try:\n            (output / "health-observer-status.json").write_text(json.dumps({\n                "status": "OBSERVER_START_FAILED_DIAGNOSTIC_ONLY", "error": str(exc)}, indent=2, sort_keys=True) + "\\n")\n        except OSError:\n            print(json.dumps({"health_observer_error": str(exc), "status": "DIAGNOSTIC_ONLY"}), file=sys.stderr)\n        return None\n'),
+    (19434, 19637, '7a869cac44df8fe70e92f0a62394a4b1972b9c029654c7f7139e8e979c5e8b44',
+     '        # Even inability to write diagnostic output cannot change pytest\'s result.\n        print(json.dumps({"health_observer_error": str(exc), "status": "DIAGNOSTIC_ONLY"}), file=sys.stderr)\n\n'),
+    (68405, 68996, '4f9692eee1fea08f6ef377e981d0b322ff1372272b2fdd36b6db3d9397338836',
+     '\ndef _campaign_secrets(repository: Path) -> list[str]:\n    lines = (repository / ".ocor/bootstrap.env").read_text(encoding="utf-8").splitlines()\n    values = [line.split("=", 1)[1] for line in lines\n              if "=" in line and line.split("=", 1)[0].endswith(("TOKEN", "PASSWORD"))]\n    if not values or not all(values):\n        raise CampaignError("missing redaction credentials")\n    return values\n'),
+    (68997, 69614, '1c9fb1f80033189adb6f1e0ee618f8cde5812212557a24bd5c97dd9bb47e60e1',
+     "\ndef _publish_report(repository: Path, source: Path, output: Path, secrets: list[str]) -> None:\n    # Never rename the producer's inode. A descendant could still hold an\n"),
+    (69937, 70143, '0d73195957e7eb3a9d861f8407d424c2f14be8b6b4b6ce77483a90b2e7f9a804',
+     '        safe = snapshot.read_text()\n        if not secrets or _campaign_secrets(repository) != secrets or redact(safe, secrets) != safe:\n            raise CampaignError("redaction inputs changed or output incomplete")\n'),
+    (71036, 71289, 'd7cc5be3be56817e871ec7039204e95a12600dd57dbae0705feccc1911fa5ee6',
+     '    cleanup_errors: list[str] = []\n    secrets: list[str] = []\n    try:\n        secrets = _campaign_secrets(repository)\n        if args.expected_head:\n'),
+    (72991, 73173, '4c1cc560433d3cdb6a79304fd11a22d3368063dea0ba44d30844b717c8e49bda',
+     '        recorder = SessionRecorder(repository)\n        health_observer = start_health_observer(output, limit)\n        kubernetes_history: dict[str, dict[str, Any]] = {}\n'),
+    (76233, 76463, '983c76fba6fbe37e8032b58e1860baca497c7da56fa1ad414446fa9caadf7727',
+     '            collect_kubernetes_diagnostics(diagnostics)\n            _publish_report(repository, diagnostics, output, secrets)\n        except (OSError, ValueError, subprocess.SubprocessError, RuntimeError) as diagnostic_error:\n'),
+    (76964, 77162, '62627268b8bdd3892b2fab5b95b9306cc218a8364e1cc14b35359272904f6e84',
+     '            if stats.exists():\n                _publish_report(repository, stats, output, secrets)\n        except (OSError, ValueError, subprocess.SubprocessError, RuntimeError) as stack_error:\n'),
+    (78571, 78794, '3d48a5b8efd95403142648288dd38ad36c5800cc3d6e6e4545f06f44b89a547a',
+     '                }, indent=2, sort_keys=True, allow_nan=False) + "\\n")\n                _publish_report(repository, observations, output, secrets)\n            except (OSError, TypeError, ValueError, RuntimeError) as exc:\n'),
+    (79406, 79581, '857d47a34470a5cbccc3775d9bec808a12e1eebb51a4a5a6d75a97f6a3dbaf8c',
+     '                        continue\n                    _publish_report(repository, path, output, secrets)\n                except (OSError, ValueError, RuntimeError) as exc:\n'),
+    (79875, 80477, 'b62ce46531804a8642fe2f81b1ef577058508ec84f18e7c3d5346413315f787c',
+     '        result["cleanup_errors"] = cleanup_errors\n    if result["status"] == "FAIL":\n        # Collection errors and exceptions from cleanup can include tool output.\n        try:\n            if not secrets or _campaign_secrets(repository) != secrets:\n                raise CampaignError("redaction inputs changed")\n            result["error"] = redact(result["error"], secrets)\n            if cleanup_errors:\n                result["cleanup_errors"] = [redact(message, secrets) for message in cleanup_errors]\n        except (OSError, ValueError, RuntimeError):\n            return {"status": "FAIL", "error": "campaign diagnostics redaction failed",\n                    "po_decision_required": decision_required}\n    return result\n'),
+)
+REDACTION_PREIMAGE = '482910bd80be00f2dd73c6a1e32fa17498341cac992c89acb551b659a0cb2311'
+REDACTION_POSTIMAGE = 'dd98349862d3063e4f8dda9ab61c1a2ee60a5d6760b5819f53abfe1d6a6657c8'
+
+def normalize_redaction(text):
+    restored = text
+    for start, stop, digest, previous in reversed(REDACTION_SPANS):
+        block = text[start:stop]
+        if hashlib.sha256(block.encode()).hexdigest() != digest or text.count(block) != 1:
+            raise AssertionError(f'Unexpected redaction span at {start}')
+        restored = restored[:start] + previous + restored[stop:]
+    if (hashlib.sha256(text.encode()).hexdigest() != REDACTION_POSTIMAGE
+            or hashlib.sha256(restored.encode()).hexdigest() != REDACTION_PREIMAGE):
+        raise AssertionError('Supervisor drift outside redaction spans')
+    return restored
+
+
 def normalize_publication(text):
+    text = normalize_redaction(text)
     restored = text
     for start, stop, digest, previous in reversed(PUBLICATION_SPANS):
         fragment = text[start:stop]
@@ -2617,6 +2667,21 @@ class PublicationAdmission(unittest.TestCase):
         self.assertEqual(hashlib.sha256(restored.encode()).hexdigest(), PUBLICATION_PREIMAGE)
         self.assertEqual(current_guard_failures({}), set())
         for start, stop, *_ in PUBLICATION_SPANS:
+            block = text[start:stop]
+            missing = text[:start] + text[stop:]
+            for changed in (missing, missing + block, text + block, text[:start] + '!' + text[start + 1:]):
+                with self.subTest(offset=start, size=len(changed)):
+                    self.assertNotEqual(text, changed)
+                    self.assertEqual(current_guard_failures({CAMPAIGN_PATH: changed}), {CURRENT_PROOF})
+        self.assertEqual(current_guard_failures({CAMPAIGN_PATH: '!' + text[1:]}), {CURRENT_PROOF})
+
+
+class RedactionAdmission(unittest.TestCase):
+    def test_exact_redaction_delta(self):
+        text = (Path(__file__).resolve().parents[2] / CAMPAIGN_PATH).read_bytes().decode()
+        self.assertEqual(hashlib.sha256(normalize_redaction(text).encode()).hexdigest(), REDACTION_PREIMAGE)
+        self.assertEqual(current_guard_failures({}), set())
+        for start, stop, *_ in REDACTION_SPANS:
             block = text[start:stop]
             missing = text[:start] + text[stop:]
             for changed in (missing, missing + block, text + block, text[:start] + '!' + text[start + 1:]):
