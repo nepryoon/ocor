@@ -21903,3 +21903,48 @@ Riprendere OCOR-DEV-REM-0073 dal WIP 58c555efbd484bf9c33ff051ac3254ebb9d88a40 su
   runtime NOT_ESTABLISHED, PoC e Production NO-GO.
 
 Controllare la disposition di OCOR-DEV-REM-0073-REDACTION-INPUTS. Se presente, riprendere OCOR-DEV-REM-0073 da 56ca0570de8529b40b15a902a4da2a5500284405 secondo la scelta, verificando commit e digest. Altrimenti lasciare REM-0074 in attesa secondo CURSOR-FUORI-DAL-LOOP e riprendere OCOR-DEV-REM-0075 da e04a21870ba0ad6c8ebd85b0020f135b56f49f63 in .ocor/worktrees/rem-0075-evidence-tools, iterazione 13 di stima 3, senza limite di iterazioni per decisione del PO, ciclo 0. Contratto e RED per i produttori REM-0019 alle righe 186–188 del dossier a 4133ee2f. Verificare le tre impronte, separare il deposito .r1-marker dalla campagna di 90b30fff e il risultato qualification_complete da qualified_for_final_merge. Rimisurare dopo REM-0074.
+
+## 2026-12-15T20:16:29Z — OCOR-DEV-REM-0075, iterazione 13 di stima 3, senza limite di iterazioni per decisione del PO. Ciclo di riparazione 0.
+
+- Codex (OpenAI, designazione ASTRA-63 `gpt-6.3-astra`). Base di stato
+  8689d8009f0bbb0b1f2b2403455e7fd0adc3b0ef, PR #1034 con 13 check verdi sull'HEAD esatto.
+  Base del lavoro 018c04106c8b0094253072518ef7d9ed6a0d1126, governed/ocor-dev-rem-0075-evidence-tools
+  in .ocor/worktrees/rem-0075-evidence-tools, da e04a2187 a fed7ece6ab47273dc9db92585a25c0fd1953b79a.
+  Dossier reports/assurance/OCOR-DEV-REM-0075-RCCAD/README.md, SHA-256 50cf6480ac94b493454ec43dc5c7bf87b608ee0a74d775744966764fe127d96c.
+- Contratto 81baf10e e RED 72efb522, 52 errori di import. A af803aeb
+  distinta l'ambiguità del manifest attuale. RED 0badfce8, 4 FAIL su
+  report incoerente. GREEN cd71424b5e6a99f06bcdfa2d98329b2d685301f8, 59 PASS mirati, 670 PASS
+  nella regressione documentale, nessuno skip. Identici al deposito
+  90b30fff il report, otto righe dei comandi e il manifest G4.
+  Raw dei due record identici. Riga 186 parziale, confronto integrale
+  della 187 NOT_EXECUTED per cattura originale incompleta.
+- Checksum 8/8, verifica 14 PASS, toolchain isolata e preflight PASS.
+  Deriva nulla su 1697 ingressi della base e 980 del WIP. Ruff, mypy
+  strict, teste, lingua, scope e RCCAD verdi. Assestato il solo hash
+  del validatore del piano, 37 PASS e 2 NOT_EXECUTED per gli strumenti
+  esterni. Nessun avvio di campagna, revisione, verifica o CI del WIP.
+- Bootstrap CI su base pulita con limite 600 s e polling 30 s. Fuseki
+  non ha potuto leggere config.ttl del checkout creato con umask 077.
+  Corretto il permesso locale del file pubblico. Il secondo avvio ha
+  rifiutato le credenziali residue del primo. Nessun ulteriore tentativo.
+  Controlli live NOT_EXECUTED. Entrambi i teardown senza residui.
+- DR-STATUS-CLOSURE-SYNC, python ~/.ocor-codex/rem-0073/resume-440e9e5b/dr.py,
+  230 voci, 153 intestazioni recenti e 29 storiche, zero assenti e
+  zero task integrati in voci non aperte. Le 53 differenze pregresse
+  restano rinviate al primo perimetro che ammetta i relativi file.
+  Nessuna differenza nuova o correzione. Preambolo riletto a 2026-12-15T20:16:29Z,
+  OCOR-DEV-REM-0073-REDACTION-INPUTS (2026-12-15), opzione 1,
+  decisa per conto del PO, modello claude-fable-5-2, effort max.
+  Testo originale a 9ba7363b13e06786d59cc041e37cb9e02c37f0e1, SHA-256
+  0c46586fdbf64a29af2748c536f8b2d4e44fee3c9567826ea6b5c337b36aba8d. Disposition su
+  governed/decision-request-rem0073-redaction-inputs a 658648c697f07c2025bce2754a726fdcaca9572d,
+  SHA-256 c30830e80e845bae0020e3190a6b0091931951046a9cd50c226a9d8f7e58bf77. Due opzioni riscontrate.
+  Decisione arrivata dopo il push del checkpoint di REM-0075.
+  Nessuna modifica al candidato REM-0073. REM-0074 attende un
+  verifier ammesso secondo CURSOR-FUORI-DAL-LOOP.
+- governed/state-sync-rem0075-rem0019-20261215 in .ocor/worktrees/state-sync-rem0075-rem0019-20261215.
+  Percorso rapido entro 2700 s, polling 30 s. CI entro 5400 s
+  dalla prima run, polling 60 s. Stima residua 22 iterazioni.
+  E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+Riprendere OCOR-DEV-REM-0073 da 56ca0570de8529b40b15a902a4da2a5500284405 in .ocor/worktrees/rem-0073-measured-weights su governed/ocor-dev-rem-0073-measured-weights, passo 28 di stima 4, senza limite di iterazioni per decisione del PO, ciclo 0. Applicare OCOR-DEV-REM-0073-REDACTION-INPUTS (2026-12-15), opzione 1 a 9ba7363b. Riallineare a origin/main senza riscrivere la storia. Preflight su checkout fresco con umask 022 e credenziali locali nuove. Rimisurare i pin delle 75 teste accettate e 87 estese, stop su ulteriori pin. Contratto e inventario dei consumatori prima del RED sul confronto della mappa canonica per la redazione fra padre e osservatore, solo nel perimetro deciso. Concludere l’autocontrollo prima della coppia finale di regressioni di 0075 e REM-0038. Ricontrollare i 943 legami.
