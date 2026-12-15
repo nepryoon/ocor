@@ -21438,3 +21438,45 @@ Riprendere OCOR-DEV-REM-0073 al passo 20 di stima 4, senza limite di iterazioni 
   dalla prima run con polling ogni 60 s.
 
 Controllare la disposition di OCOR-DEV-REM-0073-FINALIZATION-BOUNDARIES. Se presente, riprendere OCOR-DEV-REM-0073 da 0dd582199c086a9570cf27ce36cab121ee752b54 secondo la decisione. Se resta aperta, REM-0074 può ripartire solo con esclusioni OpenAI, Anthropic e Google garantite anche al subentro. Altrimenti procedere con REM-0075. Riprendere OCOR-DEV-REM-0075 da 4133ee2f53848e892a52959eb7f57c18754c3529 in .ocor/worktrees/rem-0075-evidence-tools, iterazione 10 di stima 3, senza limite di iterazioni per decisione del PO, ciclo 0. Prima di altri port classificare per risultato e provenienza i 156 percorsi residui, motivare ogni esclusione e confrontare i 14 produttori e i 4 confronti AST con i consumatori. Aggiornare la stima.
+
+## 2026-12-15T13:47:07Z — OCOR-DEV-REM-0075, iterazione 10 di stima 3, senza limite di iterazioni per decisione del PO. Ciclo di riparazione 0.
+
+- Codex (OpenAI, designazione ASTRA-63 `gpt-6.3-astra`). Base di stato
+  cff15ca382da3260dc2e2e1a0f8bbb2c8657198f, base del lavoro 018c04106c8b0094253072518ef7d9ed6a0d1126.
+  governed/ocor-dev-rem-0075-evidence-tools in .ocor/worktrees/rem-0075-evidence-tools,
+  da 4133ee2f a 027f31be8ab7f03064242d55875a6572539dbe33. Solo dossier
+  reports/assurance/OCOR-DEV-REM-0075-RCCAD/README.md, SHA-256
+  1b4ded53bbe35cfad020baa9c332eb83fad973c5c8de22235cfffa3ef05c57a6.
+- Classificati 156 percorsi, 143 in sede e 13 da copie o log a digest
+  identico. Da trasferire funzioni da 146 percorsi, dieci esclusi con
+  motivazione. Quattro confronti AST e 14 produttori esaminati. Verificati
+  86 riferimenti su 86 alle revisioni candidate. Byte del riepilogo di
+  ammissione di REM-0019 NOT_EXECUTED. Stima residua 24 iterazioni.
+- Checksum 8/8. Con la prima virtualenv verifica incompleta e deriva sul
+  report generato. Con Python 3.12.11 e dipendenze del progetto 14 PASS,
+  deriva zero su 1697 ingressi della base e 980 del WIP. Il bootstrap ha
+  rifiutato credenziali preesistenti. Nel worktree di stato pulito
+  bootstrap_ci_environment.py --execute --timeout 600 PASS. Il controllo
+  esterno senza tag CI ha respinto Fuseki. Con il tag CI previsto dal
+  bootstrap, 11 READY e teardown senza residui. Regressione mirata 538 PASS,
+  zero skip, quattro mutanti dell'inventario respinti. Ruff, mypy, teste,
+  lingua, scope e RCCAD verdi. Piano 37 PASS e 2 NOT_EXECUTED.
+  Suite completa, revisione e qualifica del WIP NOT_EXECUTED.
+- PREAMBLE-RECHECK-BEFORE-STOP alle 2026-12-15T13:43:33Z.
+  OCOR-DEV-REM-0073-FINALIZATION-BOUNDARIES (2026-12-15), opzione 1,
+  decisa per conto del PO, modello claude-fable-5-2, effort max.
+  Testo 95a9cd01c9607dae9fa1ddecad063de152952885 verificato con SHA-256
+  b6f02643c2878b07d855055764402fb712b87816805b8b999c3fb2b9b300032b. Disposition su
+  governed/decision-request-rem0073-finalization-boundaries, commit 45acbf825bf48c98e7c88e06a72fe49080b15849,
+  SHA-256 7a09f10009bfeb4fbaedfeb33f4f2b4af45c50f7302012bc9dbead185dd2470e. Stato DECIDED_BY_PO,
+  ripresa al prossimo passo senza modifiche al codice di REM-0073 qui.
+- DR-STATUS-CLOSURE-SYNC, 227 voci, 150 intestazioni e 29 storiche,
+  53 differenze pregresse fuori perimetro, nessuna nuova. Stato su
+  governed/state-sync-rem0075-inventory-20261215 in .ocor/worktrees/state-sync-rem0075-inventory-20261215.
+  Percorso rapido entro 2700 s, polling ogni 30 s. CI entro 5400 s
+  dalla prima run, polling ogni 60 s. E1=0, E2=0, Verified=0,
+  runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+Riprendere OCOR-DEV-REM-0073, passo 21, ciclo 0, da 0dd582199c086a9570cf27ce36cab121ee752b54 in .ocor/worktrees/rem-0073-measured-weights su governed/ocor-dev-rem-0073-measured-weights. Applicare OCOR-DEV-REM-0073-FINALIZATION-BOUNDARIES (2026-12-15) opzione 1 a 95a9cd01. Riallineare senza riscrivere la storia e rimisurare i due inventari dei pin. Contratto prima del RED per SessionRecorder in scripts/bootstrap_ci_environment.py, righe 34–59 e 159–223, poi primo commit di correzione. RED distinto e secondo commit per la pubblicazione redatta. Una sola coppia finale di regressioni 0075 e REM-0038. Fermarsi su altri pin.
+
+Riprendere OCOR-DEV-REM-0075 da 027f31be8ab7f03064242d55875a6572539dbe33 in .ocor/worktrees/rem-0075-evidence-tools, iterazione 11 di stima 3, senza limite di iterazioni per decisione del PO, ciclo 0. Contratto e RED differenziali dei quattro confronti AST delle righe 111, 115, 119 e 120 del dossier a 4133ee2f. Distinguere gli output di iter6 e iter7 di REM-0060. Rimisurare dopo REM-0074.
