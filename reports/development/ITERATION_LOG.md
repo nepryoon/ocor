@@ -21622,3 +21622,38 @@ Riprendere OCOR-DEV-REM-0073, passo 23 di stima 4, senza limite di iterazioni pe
   runtime NOT_ESTABLISHED, PoC e Production NO-GO.
 
 Controllare la disposition di OCOR-DEV-REM-0073-OWNERSHIP-INPUTS. Se presente, riprendere OCOR-DEV-REM-0073 da 641fbcd30ef1f00e6f3bd17b59fe689d79e3765e secondo la scelta, verificando commit e digest. Altrimenti REM-0074 resta in attesa di un verifier che escluda OpenAI, Anthropic e Google anche al subentro. In assenza di tale garanzia, riprendere OCOR-DEV-REM-0075 da 027f31be8ab7f03064242d55875a6572539dbe33 in .ocor/worktrees/rem-0075-evidence-tools, iterazione 11 di stima 3, senza limite di iterazioni per decisione del PO, ciclo 0. Contratto e RED differenziali dei quattro confronti AST delle righe 111, 115, 119 e 120 del dossier a 4133ee2f. Distinguere gli output di iter6 e iter7 di REM-0060. Rimisurare dopo REM-0074.
+
+## 2026-12-15T16:26:01Z — OCOR-DEV-REM-0075, iterazione 11 di stima 3, senza limite di iterazioni per decisione del PO. Ciclo di riparazione 0.
+
+- Codex (OpenAI, designazione ASTRA-63 `gpt-6.3-astra`). Base di stato
+  a90de7d09a2dd0afeb5a4c10fc2a9fbb6af11c1e, base del lavoro 018c04106c8b0094253072518ef7d9ed6a0d1126.
+  governed/ocor-dev-rem-0075-evidence-tools in .ocor/worktrees/rem-0075-evidence-tools,
+  da 027f31be a 6dc8773a8c793a137fac4b826c3fb399f9a357d3. Dossier
+  reports/assurance/OCOR-DEV-REM-0075-RCCAD/README.md, SHA-256
+  6fad6a8b956f7dc47758bcbffdf258ed8834287be9f7421a4d908630b330fc6c. Stima residua 23 iterazioni.
+- Contratto d662ab5f, RED a00b2fc5, 19 fallimenti e 38 PASS.
+  Corretto il generatore delle permutazioni. RED aggiuntivo sul port
+  locale per un workflow mancante, 1 FAIL e 58 PASS. GREEN d541efccc0c13ece8c0fa3952b8913bc86702a04.
+  Riscontri integrali delle cinque uscite storiche, incluse le iterazioni
+  6 e 7 di REM-0060. Per REM-0054 la sola rinomina si misura dal genitore
+  di a1f27509. Confronti mirati 59 PASS inclusi nei 559 PASS della
+  regressione, zero skip. Nessuna modifica ai controlli CI originali.
+- Checksum 8/8. Primo ambiente incompleto, deriva sul report generato.
+  Con uv 0.12.5 e Python 3.12.11 del progetto, preflight PASS, 14 PASS
+  e zero deriva su 1697 ingressi della base e 980 del WIP. Su base pulita,
+  bootstrap_ci_environment.py --execute --timeout 600, 11 READY e 15
+  container, teardown senza residui. Ruff, mypy strict, teste, lingua,
+  scope e RCCAD verdi. Assestato il solo hash del validatore del piano,
+  37 PASS e 2 NOT_EXECUTED (markdownlint e mmdc esterni). Campagna,
+  revisione preventiva, verifica e CI del WIP NOT_EXECUTED.
+- DR-STATUS-CLOSURE-SYNC (2026-11-09), python ~/.ocor-codex/rem-0073/resume-440e9e5b/dr.py.
+  228 voci, 151 intestazioni recenti, 29 storiche, zero assenti,
+  zero task integrati ancora elencati dai blocker non aperti.
+  Nessuna differenza nuova o correzione. Restano 53 differenze pregresse.
+  Ricontrollo del preambolo a 2026-12-15T16:26:01Z, nessuna disposition
+  di OCOR-DEV-REM-0073-OWNERSHIP-INPUTS. Stato su governed/state-sync-rem0075-ast-20261215
+  in .ocor/worktrees/state-sync-rem0075-ast-20261215. Percorso rapido entro 2700 s,
+  polling 30 s. CI entro 5400 s dalla prima run, polling 60 s.
+  E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+Controllare la disposition di OCOR-DEV-REM-0073-OWNERSHIP-INPUTS. Se presente, riprendere REM-0073 da 641fbcd30ef1f00e6f3bd17b59fe689d79e3765e dopo verifica del commit e del digest della richiesta. Altrimenti REM-0074 può riprendere solo con esclusioni OpenAI, Anthropic e Google garantite anche al subentro. In assenza di tale garanzia, Riprendere OCOR-DEV-REM-0075 da 6dc8773a8c793a137fac4b826c3fb399f9a357d3 in .ocor/worktrees/rem-0075-evidence-tools, iterazione 12 di stima 3, senza limite di iterazioni per decisione del PO, ciclo 0. Contratto e RED differenziali del produttore di riga 185 a 4133ee2f, ocor-dev-0061/build_evidence.py. Verificare la sorgente e distinguere i 13 risultati, la coppia e le voci del manifest a 42992d67. Rimisurare dopo REM-0074.
