@@ -1618,3 +1618,60 @@ La diagnostica di errore verifica esito e identità prima di consumare
 ps, stats e logs, redige entrambi i flussi prima della scrittura e non
 può coprire la causa iniziale. Il log della build rimane una sequenza
 di byte. Controllare il round trip di tutti i valori di un byte.
+
+### Risultati del passo 26
+
+Contratti a11e03dc71848bbe5c96686869166353dbd68291 e ee4513e617d09b20a59bbdc6a672bea01b9884e8.
+Codex CLI 0.177.3 (OpenAI, designazione gpt-6.3-astra), Python 3.12.11,
+extra test e lint congelati. Comando mirato dalla radice
+`python -m pytest -q --tb=short reports/tests/test_qualifying_campaign_guard.py -k test_provision_response`.
+Gli altri 825 casi del modulo restano nella regressione integrale.
+
+| Fase | Commit | Exit | Esito |
+| --- | --- | --- | --- |
+| RED | 5772edc249d497afb6dc3e4da9e7beb46398e49b | 1 | 245 FAIL, 23 PASS |
+| GREEN | 843fca434145bccad723ae6ddf215c7cebcd6d4f | 0 | 268 PASS |
+| RED rapporti intermedi e diagnostica | b2a33fefef67406515824f8b3702dd046c657f23 | 1 | 26 FAIL, 269 PASS |
+| GREEN complessivo | 40d9d5d651d2dea26c1086e7490e1d53790832e4 | 0 | 295 PASS |
+
+SHA-256 dei due stdout con stderr unito, in ordine,
+20b926527bdf6a0cb4a7390b7c662fb82f9cc2006fb1ef9bcd22854725c00331 e
+44bfc4fc0e8c4bfe4fe70ecab1e05b188e2d8a630364c412b3e14dad656910a3. I due depositi RED riportano le impronte delle
+righe di fallimento e il conteggio. Le identità dei casi con valori
+sintetici restano fuori dai depositi.
+
+| Lettura | Oracolo nel guard | Risultato sul commit GREEN complessivo |
+| --- | --- | --- |
+| Rapporto finale | test_provision_response_matrix, 121 sostituzioni con sole 11 diagonali ammesse, 22 aggiunte e omissioni, 33 cambi di stato | 176 PASS |
+| Ordine e comandi | test_provision_response_parity, ordine inverso e digest di argv e timeout a tempo fisso prima del RED, escluso chown condizionale dell'host | PASS |
+| JSON di salute, agente, SVID | test_provision_response_json, 13 varianti per risposta | 39 PASS |
+| Inizializzazione | test_provision_response_intermediate_oracle, 25 sostituzioni | 5 accettate e 20 respinte |
+| Fixture | test_provision_response_intermediate_oracle, 4 sostituzioni | 2 accettate e 2 respinte |
+| Diagnostica Docker | test_provision_response_diagnostic_reads e test_provision_response_diagnostics | 7 PASS |
+| Log build | test_provision_response_binary_recipe_roundtrip | 256 valori ricostruiti |
+
+Sul commit 40d9d5d651d2dea26c1086e7490e1d53790832e4, comando integrale
+`python -m pytest -q --tb=short reports/tests/{test_qualifying_campaign_guard,test_kind_teardown_observation,test_local_lane_campaign,test_ci_fuseki_archive,test_fuseki_archive_acquisition}.py` in Bash,
+1765 PASS, 866 sottocasi PASS, zero skip. Guard preesistente identico
+come prefisso rispetto al merge. In checkout effimeri separati,
+da shell pulita, lo stesso comando di bootstrap del contratto ha
+restituito gli undici servizi READY e lo SVID atteso, con heap
+1073741824, 15 container stabili e zero residui dopo teardown.
+Il deposito observations distingue merge, primo GREEN e GREEN finale.
+Sono osservazioni diagnostiche. Autocontrollo del delta complessivo,
+regressioni finali, revisione e qualifica restano aperti.
+
+Depositi testuali in `artefacts/<sha256>.log`.
+
+| Controllo | SHA-256 |
+| --- | --- |
+| six | b1688fe71413f7c85756faf4ab94dd53f370fda4c2faefd6a2899b9363737ab0 |
+| pins | 00b6a8807575b5e1b4a32bd6275b0a048de8582d5c471ce2264383af32f00cff |
+| red.projection | e3f104300c5e5102c44120af2d0f9bf3dd9b9bc0034112f4ae54f8d66b769de7 |
+| red2.projection | 660e6e4665709c8c05658b7a8354ead5f9834e4e39b8981a23955dd381949dc6 |
+| green | c87998ac82c5576185281a85ef04223f2789eaba1b19a4b36d7c9965b90b6cfb |
+| green2 | b8ece4f4607716fcf851151267d2d5f4c5ecbb22da9e9d1595124fc1bb7f307b |
+| qk2 | 334fc92a74d85b6ed669a4c67b1736c8d03a08f0c3597cb962b676b779f22f94 |
+| observations | 36124cec5b728c31241a7ec4ffed5f74bca9621ab25d33c338b68e42959df669 |
+| green2final/live/proof | 32ceb8f2bebad7eb38571db555d2730f3bd32cb0c7e933991d395262c5c516e3 |
+| green2final/live/teardown | 46f9cf0720690ac47cfc0e0702ed7d9abc8826721fb08aff552d7c960446501b |
