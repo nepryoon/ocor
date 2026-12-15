@@ -1654,9 +1654,21 @@ class Rem0063CiArgvLauncherGuardAdmission(unittest.TestCase):
 
     def test_every_other_difference_still_fails(self):
         campaign = self._working_campaign()
-        function_block = REM0063_ARGV_FRAGMENTS[2][0]
+        historical = REM0063_ARGV_FRAGMENTS[2][0]
+        self.assertEqual(normalize_boundaries(campaign).count(historical), 1)
         self.assertEqual(campaign.count('import struct\n'), 1)
+        lines = historical.splitlines(keepends=True)
+        first, last = lines[0], lines[-1]
+        self.assertEqual(campaign.count(first), 1)
+        self.assertEqual(campaign.count(last), 1)
+        start = campaign.index(first)
+        stop = campaign.index(last) + len(last)
+        self.assertEqual((start, stop), (25392, 30629))
+        function_block = campaign[start:stop]
+        self.assertEqual(hashlib.sha256(function_block.encode()).hexdigest(),
+                         '808ee7ccd47ee99c3ff9fba8d16980d504a58ee2e776115db835f9dd453fb21f')
         self.assertEqual(campaign.count(function_block), 1)
+        self.assertEqual(current_guard_failures({self.CAMPAIGN: campaign}), set())
         closure = baseline_text('.github/workflows/ocor-validation-closure.yml')
         cases = [
             ('comment appended', {self.CAMPAIGN: campaign + '# note\n'}),
