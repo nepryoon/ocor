@@ -1546,3 +1546,60 @@ complessivo e le due regressioni misurate restano aperti.
 | focused | 3c6f67b1653e481902b91713b024096ebc4d8fbea1fc7bc72173cf81087501f3 |
 | live/proof | 4bfab707d64db533e8e4b9eeb61abfa7cb6f6d778a414cc41d410375d9ca31ac |
 | live/teardown | 46f9cf0720690ac47cfc0e0702ed7d9abc8826721fb08aff552d7c960446501b |
+
+## Passo 26 · Contratto delle risposte di provisioning
+
+Iterazione 26 di stima 4, senza limite di iterazioni per decisione del PO,
+ciclo 0. Unico implementatore finora Codex (OpenAI, designazione
+gpt-6.3-astra secondo ASTRA-63). Decisione
+OCOR-DEV-REM-0073-BOOTSTRAP-RESPONSES del 15 dicembre 2026, opzione 1,
+testo a 51a4aacb826664bd14642bbef02f3440c283f22c, SHA-256
+a4c853ce10b49ab11645f5a956aaae131746a38a5dc6567d6951015db8881aaf.
+Base 7c81490f4f6c88801b22d40190d244fdfb7670a3, merge di solo stato
+8a4fc089f9e4e9cebed457330406f8902e652999. Prima del RED, selezione
+con select_current_heads su 75 teste e discover_records con
+select_most_recent su 87 alla base. Intersezione di inputs con il delta
+identica al passo 25. Sul bootstrap solo REM-0038, sul guard solo 0075.
+Ricontrollati tutti i 943 legami delle altre sei triple al merge.
+Ripetere prima dell'integrazione. Le due regressioni finali restano
+subordinate alla chiusura dell'autocontrollo.
+
+### Consumatori alla base del RED
+
+Inventario con `git grep -n bootstrap_ci_environment -- '*.py' '*.yml'`.
+In scripts/bootstrap_ci_environment.py, provision consuma le risposte
+alle righe 586–672. main emette l'oggetto finale e l'exit code.
+I workflow ocor-delivery-activation (150, 314), ocor-rccad (148, 302)
+e ocor-validation-closure (151, 304, 601) acquisiscono log ed esito.
+scripts/run_local_lane_campaign.py usa LANE_BOOTSTRAP e bootstrap_summary
+(599) per stato, servizi e durata. reports/tests/rem0067_fuseki_probe.py
+esegue la CLI. test_fuseki_archive_acquisition.py chiama provision per la
+deadline. test_ci_fuseki_archive.py, test_qualifying_campaign_guard.py
+e test_local_lane_campaign.py verificano aiuti, comandi e composizione.
+run_qualifying_campaign.py usa registratore e diagnostica, mentre
+observe_kind_teardown.py importa redact e validate_ocor_development_plan.py
+ammette il percorso. Queste interfacce restano compatibili. Il produttore
+verify_external_services.py (89–95, 423–438, 484–489) definisce nomi,
+righe e stato. Nessuna modifica ai produttori o al teardown.
+
+### Matrice e criteri di arresto
+
+| Ingresso | Positivo e oracolo | Controprove e limite degli effetti |
+| --- | --- | --- |
+| Lock e ricetta | Lock validati, campi usati tipizzati, identità uniche, FROM e ARG coerenti con il lock | Duplicati, tipi confusi, sorgente diversa, file illeggibile. Nessun uso del valore rifiutato |
+| Acquisizione e build | SHA-512 e provenienza coerenti, ricetta copiata identica, log byte per byte anche con UTF-8 invalido | Errore di avvio, attesa, rilascio, copia alterata. Nessuna identità acquisita dopo errore |
+| Immagini e CA | Un solo sha256 locale esadecimale a 64 cifre, UID 1000:1000, file locali regolari, profilo scritto identico | Riga duplicata, valore incompleto, alias o scrittura incompleta. Nessun uso a valle |
+| Token e JVM | Un campo Token non vuoto, processo Java unico con i due limiti, MaxHeapSize unico a 1073741824 | Campi mancanti, ripetuti o confusi con altri, heap frazionario. Nessuna registrazione dopo errore |
+| SPIRE | Un agente ocor.test con percorso SPIFFE valido e lista SVID con identità di controllo. Estensioni valide conservate | Path ambiguo, righe malformate anche dopo la voce attesa, identità assente. Nessun caricamento delle fixture |
+| Risposte JSON | UTF-8 scalare, oggetti a chiavi uniche, numeri finiti, anche nelle estensioni | Unicode isolato, overflow, chiavi ripetute a ogni livello, tipi errati. Nessun PASS |
+| Salute | Exit zero e PASS, undici righe ServiceHealth esatte e READY con detail oggetto. Invarianza per permutazione | Matrice 11×11 delle sostituzioni, sole diagonali accettate. Undici omissioni, aggiunte e tre stati negativi per nome. Nessun PASS parziale |
+| Processo ed errori | Parità della sequenza dei comandi validi con il merge, timeout e tentativi invariati | Errori di lettura, tipo, attesa e diagnostica. BootstrapError privo di dati grezzi, FAIL ed exit non zero. Conservare il motivo primario |
+
+Test sintetici aggiunti soltanto in coda al guard, per il rifiuto locale.
+Controllare il prefisso dei comandi fino al guasto. Sulla prova reale
+usare checkout isolato, shell pulita, bootstrap_ci_environment.py con
+--execute --timeout 600, controllare undici servizi, heap, identità e
+stabilità dei container, poi --teardown --execute senza residui.
+Rollback con revert dei soli commit di questa correzione prima del
+deposito definitivo. Nessuna variazione di soglie, privilegi, ricette,
+workflow, sigilli o claim. Nessun credito dai test sintetici.
