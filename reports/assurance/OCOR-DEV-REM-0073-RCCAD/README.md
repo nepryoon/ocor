@@ -1011,3 +1011,31 @@ as a child, observes file opens with a Python audit hook and records the
 pytest entry point and arguments with the existing probe. Rejection
 requires a nonzero exit, the expected message and absence of both probe
 outputs. Scanner policy and supervisor bytes remain unchanged.
+
+### Boundary oracles and kind admission
+
+OCOR-DEV-REM-0073-BOUNDARY-ORACLES, A1 and B1, 2026-12-15.
+Source 26b42cc3f5468dbd697841373a5f1d44d8c4727e, SHA-256
+`b6ac0a9dd659a182c56e96d9777c2a845b03c450b9f81dc3937366a67a3b9f6d`.
+Codex (OpenAI, PO designation gpt-6.3-astra), iteration 18 of estimate 4,
+no numerical limit by PO decision, repair cycle 0. Alignment 1952ac26
+contains only state from 8561a207. The two inventories again find 29
+intersections across 75 accepted and 87 extended heads. The six other
+records still match all 943 bindings at both commits.
+
+1. The launcher appears once in the restored dc35b05f source. Check the
+   unique first and last lines, exact offset, length, digest and single
+   occurrence in the current source. Check acceptance before moving that
+   current block to the end and running all historical mutations.
+2. Keep the two inventory cases and their decorators. Restore only the
+   owned ID literal in the assertion for the AST comparison. List 12
+   characters, inspect 64 and require two service probes to the full ID.
+   Exercise both phases, before and after the network connection. Reject
+   foreign or inconsistent identity, absent or invalid network evidence,
+   invalid state or any Docker restart before entering that container.
+3. Invert the node edits by unique checked spans before the historical
+   proofs. Exercise deletion, displacement, duplication and changes
+   inside and outside the spans. Check both phases against an owned
+   pinned kind node on the disposable stack. Fault injections are local
+   diagnostics only. Rollback reverts the node change and its guard
+   together, then the launcher test. Existing campaign limits still apply.
