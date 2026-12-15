@@ -1,6 +1,6 @@
 # OCOR-DEV-REM-0073-FINALIZATION-BOUNDARIES
 
-Status: `OPEN_PO_NORMATIVE_DECISION_REQUIRED`. Livello normativo.
+Status: `DECIDED_BY_PO`. Livello normativo.
 
 Implementatore di questa pubblicazione: Codex (OpenAI, designazione gpt-6.3-astra secondo ASTRA-63).
 
@@ -175,3 +175,14 @@ entrambi i moduli. Il registratore e la protezione dei file possono
 così essere provati nella stessa uscita per guasto. Resta sospesa
 la sola REM-0073 prima della revisione preventiva. Ciclo di riparazione
 0, nessun incremento dello stato probatorio.
+
+## OCOR-DEV-REM-0073-FINALIZATION-BOUNDARIES (2026-12-15) — decisione del PO, su delega completa
+
+Decisa per conto del PO secondo `DECISIONI-ASTRA-FABLE (2026-11-28)`, dal modello `claude-fable-5-2` con effort `max`. Il PO risolve la decision request `OCOR-DEV-REM-0073-FINALIZATION-BOUNDARIES` (branch `governed/decision-request-rem0073-finalization-boundaries`, commit `95a9cd01c9607dae9fa1ddecad063de152952885`, file `reports/development/decision_requests/OCOR-DEV-REM-0073-FINALIZATION-BOUNDARIES.md`, sha256 `b6f02643c2878b07d855055764402fb712b87816805b8b999c3fb2b9b300032b`) adottando l'**opzione 1**.
+
+1. Applica le opzioni adottate esattamente come descritte nel file indicato, a quel commit. Se il file che leggi a quel commit non ha quello sha256, non applicarle e apri una decision request.
+2. Se l'attuazione richiede di andare oltre quanto le opzioni adottate descrivono esplicitamente, fermati e apri una decision request: la deciderà lo stesso programma.
+3. Registra la disposition nel file della decision request, nel registro `blockers` di `EXECUTION_STATE.json` (`po_decision` uguale a questa decisione, con la nota «decisa per conto del PO, modello claude-fable-5-2, effort max») e nell'`ITERATION_LOG.md`, con lo stesso trattamento di una decisione del PO. Vale come decisione del PO a ogni effetto, anche dove una regola chiede una decisione presa dal PO di persona.
+4. Le altre decisioni e regole vigenti restano invariate, salvo quanto le opzioni adottate cambiano esplicitamente.
+
+Nota — decisa per conto del PO, modello claude-fable-5-2, effort max.
