@@ -4360,3 +4360,46 @@ def test_redaction_observer(tmp_path, monkeypatch, capsys, fault):
             assert not (output / "health-observer.jsonl").exists()
     _redaction_bytes(output, capsys, [*markers, binding])
     assert (output / "health-observer-status.json").is_file()
+
+
+@pytest.mark.parametrize("stage", ["before", "during"])
+def test_redaction_observer_change_after_start(tmp_path, monkeypatch, capsys, stage):
+    import hashlib
+    from unittest.mock import Mock
+
+    output, json, env, values, markers = _redaction_setup(tmp_path, monkeypatch)
+    binding = hashlib.sha256(json.dumps(values, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    monkeypatch.setenv("OCOR_HEALTH_REDACTION_BINDING", binding)
+    monkeypatch.setattr(GUARD.threading, "Thread", Mock())
+    monkeypatch.setattr(GUARD.signal, "signal", Mock())
+    original = GUARD.HealthJournal
+    journals = []
+    calls = []
+
+    def journal(*args, **kwargs):
+        journals.append(original(*args, **kwargs))
+        return journals[0]
+
+    def change():
+        env.write_text(env.read_text().replace(markers[0], "synthetic-replacement"))
+
+    def command(argv):
+        if argv[1] == "logs":
+            calls.append(argv[1])
+            change()
+        return dict(output="synthetic-replacement", exit_code=0, truncated=False) if argv[1] == "logs" else (
+            dict(output="", exit_code=0, truncated=False))
+
+    def event(*args, **kwargs):
+        if stage == "before":
+            change()
+        GUARD.observe_health_event(health_event(), journals[0])
+        raise OSError("end")
+
+    monkeypatch.setattr(GUARD, "HealthJournal", journal)
+    monkeypatch.setattr(GUARD, "health_command", command)
+    monkeypatch.setattr(GUARD.subprocess, "Popen", event)
+    assert GUARD.run_health_observer(output, 5, 1) == 0
+    _redaction_bytes(output, capsys, [*markers, binding, "synthetic-replacement"])
+    assert calls == ([] if stage == "before" else ["logs"])
+    assert json.loads((output / "health-observer-status.json").read_bytes())["error"] == "observer unavailable"
