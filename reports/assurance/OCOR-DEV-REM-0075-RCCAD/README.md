@@ -1430,3 +1430,59 @@ duplicate, coppia incompleta e fixture errata. Controllare nomi parametrizzati
 prima e dopo l'hash, conteggi, mutanti, unione, teardown e conservazione
 delle voci estranee. Ammissioni puntuali dei due percorsi nel validatore
 e assestamento del piano. Rollback per revert dei soli commit di questo passo.
+
+### Riscontri sul produttore di 0061
+
+Il contratto precede il codice a `ad752abe`. Con
+`python -m pytest -q reports/tests/test_rem0075_build_0061.py --tb=short`
+il RED di `bb611330` ha 49 errori di import e un comando assente, uscita 1,
+SHA-256 `2274b255764c547f7e6f2b1ff32568561a46ba4f725b12c4864ea552717a72ce`.
+Il confronto locale ha poi rilevato due differenze rispetto alla sorgente.
+
+- Il portfolio include 103 sottocasi riusciti nel totale di 400. Sono 297
+  elementi testcase. Il log pytest originale fornisce entrambi i numeri.
+  Il nuovo controllo li riconcilia soltanto per questo artefatto. RED a
+  `c5b34134` sul port locale, 1 FAIL e 50 PASS, uscita 1, SHA-256
+  `eb75181ea62230dbb258fa3c8291f013bc561a771b463ba79ea103d5675b77e5`.
+- Il JUnit interrotto per batteria contiene un caso senza nome. La sola
+  trasformazione per archiviazione lo conserva. Il calcolo dei risultati
+  lo rifiuta. RED a `b2aee8a2` sul port locale, 1 FAIL e 51 PASS, uscita 1,
+  SHA-256 `9a92fa582fd2d82c5cd6b9d8dd234feedee0e96cc1cca3a0fe70dddb268f189c`.
+
+GREEN a `cef70b26`, 52 PASS. Corretto anche il caricamento del modulo di
+prova per l'esecuzione con pytest senza prefisso python -m. SHA-256 di
+`scripts/evidence_tools/build_0061.py`
+`fcfae4512ffe3b5ef4d5e91480576a114ce91402bd2e10197dfd7e703e67a4ac`.
+
+| Percorso | Oracolo e controlli | Esito |
+| --- | --- | --- |
+| Acquisizione, digest e Git | Cattura privata originale, 39 percorsi. In memoria per ciascun percorso aggiungere un byte e poi, separatamente, togliere la voce. Chiamare verify_sources sulle 78 varianti. test_archive_boundary controlla anche link, dimensione e uscita dalla radice. | 78 rifiuti. La ricostruzione integra coincide sui tre oggetti del contratto. |
+| Comandi, artefatti, osservazioni | Decodificare le 37 righe JSONL e ricalcolare con hashlib.sha256 le impronte di output.encode(). Confrontare anche le 29 associazioni dei comandi e le 7 delle osservazioni per label, oltre al RED. test_raw_publication controlla la trasformazione dei nomi e la doppia acquisizione. | 37/37, nessuna collisione. Il test di sintesi del portfolio rifiuta quattro alterazioni e l'uso sul task. |
+| AST e JUnit | test_bindings_in_both_orders_and_manifest confronta due permutazioni con i 13 risultati del record e le 13 righe del manifest. test_outcome_propagates_only_to_related_rows genera 10 × 3 esiti. test_bad_identity_or_count altera 7 proprietà. | 2 ordini equivalenti, 30 propagazioni esatte, 7 rifiuti. Due strutturali fuori dai risultati. |
+| Aggregazione | test_artifact_status confronta cinque coppie di esiti per HEAD della campagna, unione, teardown, sopravvissuti e baseline. La seconda applicazione della proiezione del manifest deve essere identica. | 10 esiti attesi e idempotenza verificata. |
+
+Riproduzione integrale dalla radice, con la directory di cattura originale
+come primo argomento. Il produttore non crea alcun file. La verifica
+usa la storia Git completa e confronta i byte senza normalizzazioni.
+
+```python
+import subprocess
+import sys
+from pathlib import Path
+from scripts.evidence_tools.build_0061 import build
+
+paths = ("OCOR-DEV-0061.json", "OCOR-DEV-0061.log", "MANIFEST.json")
+for path, data in zip(paths, build(Path(sys.argv[1])), strict=True):
+    ref = "42992d6713dbdc52ae9cb6f7bc8d3fd1684d832f:reports/evidence/G6/" + path
+    assert data == subprocess.check_output(["git", "show", ref], timeout=15)
+```
+
+Confronto integrale PASS, rispettivamente 51 779, 1 748 953 e 8 250 byte.
+Il CLI ha restituito il riepilogo storico con 22 casi, 13 risultati e i
+due digest della coppia, uscita 0. I dati originari prima delle redazioni
+restano esterni. Senza di essi si possono ripetere le prove sui dati pubblici
+ma non ricostruire gli ingressi privati. Questo profilo serve a riprodurre
+il deposito iniziale di 0061. La futura riqualifica richiederà una campagna
+propria. Nessun credito di requisito o cambiamento dei claim. Revisione
+preventiva, campagna e verifica di REM-0075 NOT_EXECUTED. Stima residua
+22 iterazioni, da rimisurare dopo REM-0074.
