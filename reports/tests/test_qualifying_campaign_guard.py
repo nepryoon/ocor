@@ -3254,3 +3254,20 @@ def test_recorder_write_error_keeps_marker_and_blocks_teardown(tmp_path, monkeyp
     with pytest.raises(ci.BootstrapError, match="incomplete"):
         ci.cleanup_session_resources(tmp_path)
     assert attempts.count("inventory") == 1
+
+
+@pytest.mark.parametrize("status", [0, -15, 143, 1, 137])
+def test_recorder_exit_after_requested_sigterm(tmp_path, monkeypatch, status):
+    import bootstrap_ci_environment as ci
+    _, attempts, _, read = _recorder_fixture(tmp_path, monkeypatch, ())
+    recorder = ci.SessionRecorder(tmp_path)
+    recorder.process.wait.side_effect = None
+    recorder.process.wait.return_value = status
+    if status in (0, -15, 143):
+        recorder.finish()
+        assert not read()["errors"]
+    else:
+        with pytest.raises(ci.BootstrapError):
+            recorder.finish()
+        assert read()["errors"]
+    assert attempts.count("terminate") == 1
