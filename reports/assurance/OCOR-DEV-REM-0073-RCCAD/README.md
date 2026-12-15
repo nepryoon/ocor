@@ -1309,3 +1309,31 @@ Depositi testuali in `artefacts/<sha256>.log` con home sostituita da
 | qk | aed446fab22e50a49bed17738c76aadcc493ef13bd497e70459e8044476b5db4 |
 | live/events | 7bf9e973296c859c219ec188d9c1e4972248bb60cf20150288616cc4c28f4682 |
 | live/teardown | 46f9cf0720690ac47cfc0e0702ed7d9abc8826721fb08aff552d7c960446501b |
+
+### Contratto di pubblicazione, passo 22 di stima 4, senza limite di iterazioni per decisione del PO, ciclo 0
+
+OCOR-DEV-REM-0073-FINALIZATION-BOUNDARIES, opzione 1 del 15 dicembre
+2026, seconda correzione. Base f4121c6b dopo il merge di 57060a66.
+Codex (OpenAI, designazione gpt-6.3-astra). Inventari di 75 e 87
+teste, stessi pin della fase precedente. Restano da rimisurare solo
+0075 e REM-0038. Nessun credito prima delle regressioni finali.
+
+L'oracolo osserva argv, descrittori e file, anche prima della fine del
+figlio. Usa marcatori sintetici e attese indipendenti dalla redazione.
+
+| Condizione | Esito osservabile |
+| --- | --- |
+| Comando diretto e launcher oltre ARG_MAX | Stessi argomenti effettivi salvo JUnit temporaneo. Coverage, selezione, raccolta e nomi finali identici |
+| Figlio attivo o terminato con scrittore tardivo | Grezzi in directory privata esterna all'output. Nessun descrittore del produttore può alterare la copia pubblicata |
+| Esito positivo | Sostituzione atomica dei soli byte redatti. JUnit presente, con identità e conteggi preservati |
+| Fallimento pytest, timeout o errore di chiusura | Un solo FAIL. Redazione anche della diagnostica Kubernetes e Docker, nessun marcatore nei messaggi |
+| Ambiente assente o illeggibile, lettura, redazione, scrittura o sostituzione fallita, anche con errori di rilascio | Nessun PASS o credito parziale. Nessun grezzo o file parziale pubblicabile. Rilasci indipendenti e cancellazione dei temporanei |
+| Osservatore sanitario | Diagnostica separata e non bloccante |
+| Deriva del supervisore o delle prove storiche | Inversione esatta degli intervalli prima di normalize_finalization e confronto AST delle sole variazioni autorizzate nelle fixture e negli argv. Rifiuto di blocchi assenti, duplicati, spostati, alterati e di modifiche esterne |
+
+Eseguire le prove di pubblicazione in test_qualifying_campaign_guard.py
+prima e dopo, poi i guard storici e le lane, con processi locali reali.
+Verificare il registratore, i log e il teardown sullo stack effimero.
+Conservare nel dossier gli esiti redatti per digest. Rollback con revert
+coordinato di questa modifica, dei test e dei depositi candidati prima
+di ogni nuova qualifica. Invariati timer, workflow, gate, sigilli e claim.
