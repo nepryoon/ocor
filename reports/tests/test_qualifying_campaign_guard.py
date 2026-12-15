@@ -3726,3 +3726,47 @@ def test_ownership_rejects_nonregular_or_linked_inputs(tmp_path, monkeypatch, ta
     with pytest.raises(ci.BootstrapError):
         ci.cleanup_session_resources(tmp_path)
     assert not calls
+
+
+def test_ownership_permutation_and_duplicate_oracle():
+    from itertools import permutations
+    import bootstrap_ci_environment as ci
+
+    events = [
+        dict(Type="volume", Action="mount", Actor=dict(ID="v", Attributes=dict(container="c"))),
+        dict(Type="volume", Action="mount", Actor=dict(ID="other", Attributes=dict(container="x"))),
+        dict(Type="container", Action="create", Actor=dict(ID="x", Attributes=dict(name="foreign"))),
+        dict(Type="container", Action="start", Actor=dict(ID="c", Attributes=dict(name="ocor-poc-control-plane"))),
+        dict(Type="network", Action="create", Actor=dict(ID="n", Attributes=dict(name="kind"))),
+    ]
+    expected = dict(containers={"c": "ocor-poc-control-plane"}, volumes=["v"], networks={"n": "kind"})
+    for order in permutations(events):
+        assert ci.session_resources(list(order) * 2) == expected
+        without_owner = [e for e in order if e["Actor"]["ID"] != "c"]
+        assert ci.session_resources(without_owner) == dict(containers={}, volumes=[], networks={})
+
+
+def test_ownership_removal_intersection_oracle(tmp_path, monkeypatch):
+    from itertools import product
+    import bootstrap_ci_environment as ci
+
+    # The three bits specify initial presence, an event binding and
+    # current presence. Only the pattern 011 grants removal.
+    for states in product(range(8), repeat=3):
+        record = _ownership_input(tmp_path)
+        rows = [_ownership_input(tmp_path)["resources"] for _ in range(4)]
+        expected = []
+        for phase, (kind, key, bits) in enumerate(zip(("containers", "volumes", "networks"), "cvn", states)):
+            if bits & 4:
+                record["before_" + kind].append(key)
+            if not bits & 2:
+                record["resources"][kind].clear()
+            if bits == 3:
+                expected.append(_OWNERSHIP_COMMANDS[phase])
+            for i, row in enumerate(rows):
+                if not bits & 1 or (bits == 3 and i > phase):
+                    row[kind].clear()
+        with monkeypatch.context() as patch:
+            calls = _ownership_cleanup(tmp_path, patch, record, rows)
+            assert not any(ci.cleanup_session_resources(tmp_path).values()), states
+            assert calls == expected, states
