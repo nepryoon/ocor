@@ -1381,3 +1381,52 @@ Questi risultati riguardano strumenti diagnostici. La revisione preventiva,
 la campagna e la verifica indipendente dell'unità restano NOT_EXECUTED.
 Stima residua 23 iterazioni, a partire dal produttore di riga 185,
 con rimisurazione dopo REM-0074. Nessun cambiamento ai claim.
+
+## REM-0075, iterazione 12 di stima 3, senza limite di iterazioni per decisione del PO
+
+### Contratto del produttore di 0061 prima del RED
+
+Ciclo di riparazione 0. Codex (OpenAI, designazione ASTRA-63
+`gpt-6.3-astra`). Alla riga 185 di `4133ee2f` il file
+`ocor-dev-0061/build_evidence.py` di Claude Code (Anthropic)
+ha SHA-256 `2c67899efb3b8c1ff86b3cc2bc0007f3db89a065ae36efa7538c7c422700bacc`.
+Corrisponde sia ai byte locali sia all'artefatto evidence-builder-script
+del log a `42992d6713dbdc52ae9cb6f7bc8d3fd1684d832f`.
+
+Il profilo storico di `scripts/evidence_tools/build_0061.py` ricostruisce
+in memoria il primo deposito G6. Riceve la directory privata della campagna.
+Legge i 15 log dei comandi, 14 artefatti, RED e 7 osservazioni. I 37 digest
+prima della pubblicazione coincidono con quelli dichiarati nel candidato.
+Includendo q/commands.json ed evidence_meta.json, SHA-256 del dizionario
+percorso relativo → SHA-256 serializzato con json.dumps(sort_keys=True)
+in UTF-8 senza newline è
+`fb0a8cf80b6e36e3d3ea32e3fba196d0da64fe50ed46db941dc38915abe854dc`.
+Profili diversi, link, ingressi mancanti o byte alterati sono rifiutati.
+Gli script archiviati sono dati. Nessuna lettura di credenziali, nessuna
+esecuzione dei dati. Le sostituzioni di segreti storiche sono zero.
+Ricostruire il prefisso del worktree dal comando harness. Usare il tempo
+di creazione registrato 2026-10-26T09:15:09Z, il tree inputs e i 17 blob
+di `4ab9cafc0935fc62e8a8862f582330522793a885`. Nessun record o log
+pubblicato è input del produttore.
+
+Oracolo esterno a 42992d67, sotto reports/evidence/G6, confronto integrale
+con git show. Il comando restituisce solo il riepilogo storico su stdout,
+uscita 0. Dati non validi comportano uscita 2 senza contenuto privato.
+La coppia e il manifest restano in memoria per confronto. Nessun aggiornamento
+del deposito storico, nessun credito di campagna, nessuna riqualifica di 0061.
+
+| Oggetto | SHA-256 atteso |
+| --- | --- |
+| OCOR-DEV-0061.json | `8b0a02684056bc72dc8b0c3aedebfe6f81da7ec79d58796dcddbea59423b0f34` |
+| OCOR-DEV-0061.log | `35277c4e1de5de7cd3bfc0593e37e6d3a0613f4e9ed6d47aad606574e079c7ab` |
+| MANIFEST.json | `effb28436b5d5c9e42d169bdb04d25430d16661817706d0a0b014658961eb597` |
+
+Controprove in `reports/tests/test_rem0075_build_0061.py`. Dai 22 casi
+di task-junit e dal modulo AST, confrontare con il record pubblicato tutti
+i 13 risultati ordinati, inclusi i 3 legami aggiuntivi, i 2 test strutturali
+esclusi e le 13 righe del manifest. Permutare i casi, propagare failure,
+error e skip alle sole coppie coinvolte. Rifiutare identità mancanti o
+duplicate, coppia incompleta e fixture errata. Controllare nomi parametrizzati
+prima e dopo l'hash, conteggi, mutanti, unione, teardown e conservazione
+delle voci estranee. Ammissioni puntuali dei due percorsi nel validatore
+e assestamento del piano. Rollback per revert dei soli commit di questo passo.
