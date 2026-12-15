@@ -980,3 +980,27 @@ measured regressions after both repairs. Recheck before integration.
 Revert each supervisor change with its tests and guard spans for rollback.
 No change to the local lane launcher, selection, partition, deadlines,
 systemd probes, teardown proof, workflow, existing evidence or claims.
+
+### Selection and CLI checkpoint
+
+Contract 4b4875ff, RED c4137fe5, implementation 457d0330.
+The command `python -m pytest -q --tb=short reports/tests/test_qualifying_campaign_guard.py -k test_boundary_`
+returned 1 with 58 failures and two passes on RED, then 0 with 61
+passes including the additional check-only success case. SHA-256 of
+the original outputs, in order, was
+`36b88192b9051ae804246307576d28ca708e260d5a11255aac25eeac71294eae`
+and `4059c6adf29d5a639ae5702eae7a1d60e64e4bca3c02a73734f458bfaa40a383`.
+These are local diagnostics with intercepted dispatch and injected
+file and process faults. They give no campaign or requirement credit.
+
+Running both complete modules with
+`python -m pytest -q --tb=short reports/tests/test_qualifying_campaign_guard.py reports/tests/test_kind_teardown_observation.py`
+returned 1 with 655 passes, 760 passing subtests, zero skips and
+one failure. SHA-256 of the output was
+`5f2ad3642f730ea03c78825a7a2245c5b6e3a116e48132fa420084743e31928b`.
+The actual ARG_MAX case passed. The eight checked spans restore the
+exact old supervisor, including the 4,141-byte launcher block. The
+raw-source assertion at line 1659 requires that old block even before
+inversion. OCOR-DEV-REM-0073-BOUNDARY-ORACLES covers this assertion and
+the expected Docker ID in the historical fixture. No change to either
+assertion. The node repair, final two regressions and campaign are pending.
