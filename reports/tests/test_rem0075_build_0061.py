@@ -221,3 +221,33 @@ def test_no_partial_output(tmp_path: Path) -> None:
     )
     assert result.returncode == 2 and not result.stdout
     assert result.stderr == b"Invalid 0061 archive or Git input\n"
+
+
+def test_portfolio_subtests_are_not_extra_testcases(builder: Any) -> None:
+    raw = [json.loads(row) for row in (G6 / f"{TASK}.log").read_bytes().splitlines()]
+    outputs = {row["label"]: row["output"].encode() for row in raw}
+    xml = outputs["reports-portfolio-junit"]
+    summary = outputs["reports-portfolio"]
+    assert len(list(ET.fromstring(xml).iter("testcase"))) == 297
+    assert b"297 passed, 103 subtests passed" in summary
+    row = builder.artifact(
+        builder.Log(), "reports-portfolio-junit", "note", xml, summary
+    )
+    assert row["result"] == {
+        "passed": 400,
+        "failed": 0,
+        "skipped": 0,
+        "not_executed": 0,
+    }
+    for fault in (
+        b"",
+        summary.replace(b"103", b"102"),
+        summary.replace(b"297", b"298"),
+        summary.replace(b"subtests passed", b"subtests failed"),
+    ):
+        with pytest.raises(ValueError):
+            builder.artifact(
+                builder.Log(), "reports-portfolio-junit", "note", xml, fault
+            )
+    with pytest.raises(ValueError):
+        builder.artifact(builder.Log(), "task-junit", "note", xml, summary)
