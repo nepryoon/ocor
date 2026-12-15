@@ -591,3 +591,43 @@ Il gate su `a385859dd084ed21664cf2c97bfabc4d083aa4a0` riporta 62 PASS,
 zero FAIL e sette NOT_EXECUTED con il relativo motivo. I conteggi
 del ciclo 0 restano storici. Campagna completa, controllo distinto,
 verifica indipendente e CI del ciclo 1 restano NOT_EXECUTED.
+
+## Iterazione 11, ciclo 1 — qualifica del 15 dicembre 2026
+
+Il merge `881581de1b25d9235ac760a521f4e66f207621a8` incorpora dalla PR #1013
+solo i tre file di stato. Base `87b14f182259cdbf98892588873497e1411a4cc7`.
+L'inventario delle 75 teste correnti conferma come unico task
+interessato OCOR-DEV-0075. I 314 ingressi della riqualifica sono
+stati ricontrollati sul suo commit di esecuzione. Il piano ammette
+i 14 percorsi di evidenza. La scansione prima della campagna è
+in `artefacts/input-check.json`.
+
+Codex (OpenAI, designazione gpt-6.3-astra del PO) ha eseguito la
+qualifica. Il pacchetto della PR #599 è di Claude Fable 5.2 (Anthropic).
+Resta la revisione preventiva di Antigravity CLI, gemini-4-carbon-high
+(Google), `OCOR-DEV-REM-0074-5e4b239efd37-pre`.
+La verifica indipendente esclude i tre fornitori.
+
+Il gate locale riporta 62 PASS e 7 NOT_EXECUTED motivati nel record.
+I 17 controlli di allineamento su Git rilevano 31 voci già censite
+e quattro rilievi D07 consultivi, senza nuovi blocchi.
+Il bootstrap CI ha restituito 11 servizi READY. Il reset e lo
+smontaggio delle quattro corsie hanno lasciato zero residui.
+
+La campagna completa ha impiegato 2967.327 s. L'unione JUnit
+coincide con i 60189 casi raccolti. Zero assenti, duplicati,
+inattesi, fallimenti, errori o skip. Il controllo distinto dei due
+moduli ha superato 131 test e 1067 sottocasi senza skip e resta fuori
+dal totale della campagna. I dati sono in `artefacts/campaign-result.json`,
+`artefacts/distinct.log` e `artefacts/pull-observations.jsonl`.
+Il record conserva le impronte del ciclo 0 nel campo
+`cycle_0.archived_artifacts` al commit di quel candidato.
+Nessun conteggio trasferito.
+
+Dalla radice si ripete la scansione con
+`python - < reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/precheck.log`.
+Il campo `results` di `artefacts/scan.json` contiene gli esiti prima
+del commit di deposito. Sul candidato cambia il campo `head`.
+Verifica indipendente e CI del candidato restano da eseguire.
+Nessun credito sui requisiti. E1=0, E2=0, Verified=0,
+runtime NOT_ESTABLISHED, PoC e Production NO-GO.

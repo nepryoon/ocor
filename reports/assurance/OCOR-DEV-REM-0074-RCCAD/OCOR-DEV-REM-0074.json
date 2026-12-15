@@ -1,18 +1,150 @@
 {
   "artifact_digests": {
-    "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/campaign-result.json": "194e7a78b114d8ce1520ba368046a1ff1df3b00b288682b246b40c07744cdf87",
-    "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/distinct.log": "779ef3032a4168df95eb6f61f9246c08ce2fcd427e706b87f5ba8d3b49af9b39",
+    "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/campaign-result.json": "2a09eae1cbed4acee21623348fa4fe227d97781be4f53bdac94147d48c19f312",
+    "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/distinct.log": "7eeb6c2e5321dec7442f9a1cc75e1c9b64332b05598dc4ce04e1058a1cc45601",
     "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/green-git.log": "c10ebf452d7528ae9ea74a2c3f38f5a5d95d1ab358536d74ad4d8e290c19e644",
-    "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/input-check.json": "5670efbd3b2b99a2790b0cb14e7e1a5893e86763876715c80c90bb0871c573da",
-    "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/precheck.json": "d125506054c1b903d96147d6c39aa80c9a43d032f7fb429fefa49931b08cd264",
-    "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/precheck.log": "74a20f37ea34403cdf8f8c769584f00edc08c6b454a742d2ccaffe61a08c00cd",
-    "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/pull-observations.jsonl": "13eaece0403ea2068e13ecadb3437704e7971fcfaffc0b1fb61e16b28f41db8d",
+    "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/input-check.json": "76ef4d04ec5d7c6fbff71d10edeaf331109f897c9119b943d1fe3ca0a5fbb2a6",
+    "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/precheck.json": "4c634ee71adce95139b2ddff7b62fabbf84a1e7c6f97b48ccbe85b26592c3746",
+    "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/precheck.log": "8957cdc2fb34d4b5872209a5ec735adac313bc8f239742ed0024a933da680ad5",
+    "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/pull-observations.jsonl": "8f46cc60cdb8682d2b98aa02d7ef493ffab012fd35e67baa7774ae502bc050d3",
     "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/red-git.log": "2817dc5c6814994a61422d4aeabfd96c507487a65cc2b6b610ceb324efa69c1c",
-    "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/scan.json": "a75c72114adbf6913f6a5cfdaa6a4192edb10713a3a8fac59e80735f149f6f26"
+    "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/scan.json": "6bbc14d6b4c53504177559f7f9d3cbde155125f39db9676fbf7ff5381b031993"
   },
-  "base_sha": "c1054efd04a05ff3f37d035153746a824b7fe1df",
+  "base_sha": "87b14f182259cdbf98892588873497e1411a4cc7",
   "branch": "governed/ocor-dev-rem-0074-fable52-adoption",
-  "campaign": "NOT_EXECUTED",
+  "campaign": {
+    "alignment": {
+      "advisory_new_findings": 4,
+      "baselined_findings": 31,
+      "blocking_new_findings": 0,
+      "checks": 17,
+      "not_executed": 0
+    },
+    "collection": {
+      "collected": 60189,
+      "collected_sha256": "069cd0951e594217766383e7900bb4ec26a83a462eac2f64223f4f9d8819b24b",
+      "lane_cases": [
+        1271,
+        22174,
+        20935,
+        15809
+      ],
+      "lane_estimated_seconds": [
+        1821.184,
+        1821.149,
+        1821.149,
+        1821.148
+      ],
+      "lower_bound_seconds": 1329.129,
+      "partition_sha256": "217c2d070f8832bba12e92539623516e1e9a2da8133846792d58a75db3f0d245"
+    },
+    "command": "python scripts/run_local_lane_campaign.py --execute <new-directory> --expected-head 881581de1b25d9235ac760a521f4e66f207621a8 --tool-bin <locked-tools> --tool-bin <locked-node-bin>",
+    "counts": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 60189
+    },
+    "distinct": {
+      "command": "python -m pytest -q -p no:cacheprovider --tb=short reports/tests/test_kind_teardown_observation.py reports/tests/test_validate_alignment_invariants.py",
+      "exit_code": 0,
+      "limit_seconds": 2700,
+      "log": "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/distinct.log",
+      "passed": 131,
+      "skipped": 0,
+      "subtests": 1067
+    },
+    "elapsed_seconds": 2967.327,
+    "execution_commit": "881581de1b25d9235ac760a521f4e66f207621a8",
+    "fuseki_tags_unchanged": [
+      "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1",
+      "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1"
+    ],
+    "host_residue": {
+      "containers": [],
+      "networks": [],
+      "root_image": false,
+      "volumes": []
+    },
+    "implementation": {
+      "agent": "Codex",
+      "model": "gpt-6.3-astra",
+      "model_basis": "ASTRA-63, PO designation",
+      "provider": "OpenAI"
+    },
+    "limit_seconds": 5400,
+    "observations": "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/pull-observations.jsonl",
+    "observed_threshold_seconds": 3600,
+    "original_sha256": "ff92c6286382795b1a97ee3f180e491566c97c2a042baa115efe9b7cc9c19c3d",
+    "pull_budget": [
+      {
+        "readings": 1,
+        "stage": "full",
+        "threshold": 95,
+        "wait_seconds": 0
+      },
+      {
+        "readings": 1,
+        "stage": "distinct",
+        "threshold": 50,
+        "wait_seconds": 0
+      }
+    ],
+    "qualifying_scope": true,
+    "reset": {
+      "compose_exit_code": 0,
+      "owned_resources_remaining": {
+        "containers": [],
+        "networks": [],
+        "volumes": []
+      },
+      "status": "PASS"
+    },
+    "result": "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/campaign-result.json",
+    "stack_log_sha256": {
+      "bootstrap": "f2ec6f6ff4dee5679a8321cb363bf36cb7386d565326a89c5776cd2ee047ab70",
+      "down": "ad016c68db4b29d6fcb3b5ed48d61165937639f5a25ceaa6a6c05bdcc295fb3a",
+      "health": "d81b313079af95585b126190d50ead384595fb206418cf4c2a88af9c7604348e",
+      "preflight": "9359a716e0075bc636ce4bada7cec6a97381070f120873c3aab0bfa181d74781",
+      "reset": "111f609ffa736972687122c67d04e58c4c937e11046f4672dd452a91b834558d"
+    },
+    "status": "PASS",
+    "teardown": [
+      {
+        "lane": 1,
+        "sandbox_found": true,
+        "status": "PASS"
+      },
+      {
+        "lane": 2,
+        "sandbox_found": true,
+        "status": "PASS"
+      },
+      {
+        "lane": 3,
+        "sandbox_found": true,
+        "status": "PASS"
+      },
+      {
+        "lane": 4,
+        "sandbox_found": true,
+        "status": "PASS"
+      }
+    ],
+    "union": {
+      "collected": 60189,
+      "duplicated": [],
+      "executed": 60189,
+      "lanes": [
+        1271,
+        22174,
+        20935,
+        15809
+      ],
+      "missing": [],
+      "unexpected": []
+    }
+  },
   "claims": {
     "E1": 0,
     "E2": 0,
@@ -21,7 +153,7 @@
     "Verified": 0,
     "runtime_conformance": "NOT_ESTABLISHED"
   },
-  "commit": "a385859dd084ed21664cf2c97bfabc4d083aa4a0",
+  "commit": "881581de1b25d9235ac760a521f4e66f207621a8",
   "coverage_repair": {
     "contract": "2d44acee698d0e629a282e671344d2ec277b551a",
     "coverage": {
@@ -175,6 +307,12 @@
     "subtests": 1038
   },
   "cycle_0": {
+    "archived_artifacts": {
+      "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/campaign-result.json": "194e7a78b114d8ce1520ba368046a1ff1df3b00b288682b246b40c07744cdf87",
+      "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/distinct.log": "779ef3032a4168df95eb6f61f9246c08ce2fcd427e706b87f5ba8d3b49af9b39",
+      "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/input-check.json": "5670efbd3b2b99a2790b0cb14e7e1a5893e86763876715c80c90bb0871c573da",
+      "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/pull-observations.jsonl": "13eaece0403ea2068e13ecadb3437704e7971fcfaffc0b1fb61e16b28f41db8d"
+    },
     "campaign_commit": "36ed81b98a12a64a53cfca2c6fba83ef53c7fd9c",
     "candidate": "7fc65f19c22958de442000a986b89e0481e10793",
     "credit_transferred": false,
@@ -223,7 +361,7 @@
       "origin/main",
       "--authorized-extension"
     ],
-    "head": "a385859dd084ed21664cf2c97bfabc4d083aa4a0",
+    "head": "881581de1b25d9235ac760a521f4e66f207621a8",
     "log_sha256": "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba",
     "paths": [
       "reports/assurance/OCOR-DEV-REM-0074-RCCAD/OCOR-DEV-REM-0074.json",
@@ -246,15 +384,25 @@
   "execution": {
     "agent": "Codex",
     "bootstrap": "python scripts/bootstrap_ci_environment.py --execute --timeout 600",
-    "bootstrap_commit": "91650e206396fcfe9a56b22e6c43a900cc0a1935",
+    "bootstrap_commit": "881581de1b25d9235ac760a521f4e66f207621a8",
     "cli_version": "0.177.3",
     "cpu": "Intel Core Ultra 9 275HX",
-    "diagnostic": "Bootstrap CI sul commit di contratto in worktree pulito. Teardown PASS, nessun residuo.",
+    "diagnostic": "Il primo harness nella venv di radice ha lasciato quattro controlli non eseguiti. Referto generato ripristinato dopo la ripetizione nella venv del runtime bloccata. Tutti i 14 controlli passano e la deriva sul checkout pulito \u00e8 nulla. Bootstrap CI e teardown nel worktree isolato del commit di campagna.",
+    "iteration": 11,
     "model": "gpt-6.3-astra",
     "model_basis": "ASTRA-63, PO designation",
+    "power_supply_after": [
+      "1",
+      "Full"
+    ],
+    "power_supply_before": [
+      "1",
+      "Full"
+    ],
     "preflight": "PASS",
     "provider": "OpenAI",
     "ram_kib": 64199636,
+    "repair_cycle": 1,
     "services_ready": 11,
     "shell": "clean",
     "threads": 24,
@@ -977,12 +1125,6 @@
     "red_selection": "git_names or git_response or nested_unicode",
     "skipped": 0
   },
-  "historical_artifacts_cycle_0": [
-    "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/campaign-result.json",
-    "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/distinct.log",
-    "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/input-check.json",
-    "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/pull-observations.jsonl"
-  ],
   "inputs": {
     ".github/workflows/ocor-alignment-guard.yml": "fe926757a2f13fc3f5ce1a7c2a68b0c79629602ac3ba9ec1a23f70c5d6a851b5",
     "reports/development/ALIGNMENT_BASELINE.json": "70f618e46164ebce8ecf3f2b803cc0c099f980997a7fbd083480b02a8ce66dbc",
@@ -999,7 +1141,7 @@
     "scripts/validate_alignment_invariants.py": "58efc8d77cb06bea57eec101945194b8933343f810cd2435ad6b38ab7a7a3033",
     "scripts/validate_ocor_development_plan.py": "d9920f0ab9c667da270279daf2c2939b0d18aeeac6a74cdfbbb71e261d687783"
   },
-  "iteration": 10,
+  "iteration": 11,
   "package": {
     "files": {
       ".github/workflows/ocor-alignment-guard.yml": {
@@ -1218,29 +1360,36 @@
     "suite_sha256": "3171a57820608f5c096d093dba9a2c4a9958d1290e0dbeb0fe08281298e34de4",
     "suite_subtests": 900
   },
-  "phase": "PRE_CAMPAIGN",
-  "pre_campaign_gate": {
+  "phase": "QUALIFIED_LOCALLY",
+  "pre_campaign_checkpoint": {
     "base": "c1054efd04a05ff3f37d035153746a824b7fe1df",
+    "commit": "a385859dd084ed21664cf2c97bfabc4d083aa4a0",
+    "dossier_head": "3f48224101fda45dd93aefc7e05a93035beb1061",
+    "record_sha256": "6369450aae81b0d4d97856b1d8b05b0ca0db001a1ac980d83ab69b7e1b8efcd3",
+    "scan_sha256": "a75c72114adbf6913f6a5cfdaa6a4192edb10713a3a8fac59e80735f149f6f26"
+  },
+  "pre_campaign_gate": {
+    "base": "87b14f182259cdbf98892588873497e1411a4cc7",
     "counts": {
       "NOT_EXECUTED": 7,
       "PASS": 62
     },
-    "head": "a385859dd084ed21664cf2c97bfabc4d083aa4a0",
-    "raw_sha256": "9545a2d7b46298d0c1758592b86a5a542b08d4db25668297ec706aebc96a2dbd",
+    "head": "881581de1b25d9235ac760a521f4e66f207621a8",
+    "raw_sha256": "bf69eec10dc5d7bad859bb17b5e8d5818fb1ed56eab63a221d3accdd2547837b",
     "steps": [
       {
         "command_sha256": "96007b8893439f6350058fc9289fe3e72aedc563a6d803a25ccb99513991b01d",
         "duration_seconds": 0.516,
         "exit_code": 0,
-        "log_sha256": "f92e9677acd31ee664bf98506627b2ed1185d10db8e5d9ae45c29159ea2a1c5f",
+        "log_sha256": "79c1847029249231c2a49a8a722b26e65b69d0aee485a71d5e4e485a3171505b",
         "name": "frozen local environment",
         "source": null,
         "status": "PASS",
         "working_directory": "."
       },
       {
-        "command_sha256": "1582061dc777649a270adce0bf199aa3e29658aa9ddbeda6c582f8bc42698cc7",
-        "duration_seconds": 0.032,
+        "command_sha256": "0b727eb3092518087d8ae0897a39ad6a13255931d5112d2d28d65278d4e9b06c",
+        "duration_seconds": 0.016,
         "exit_code": 0,
         "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "name": "exact-head and toolchain identity",
@@ -1252,7 +1401,7 @@
         "command_sha256": "9bfb1061990883c7d344a85f66e06d1ea0d0b596effe66fe9f0019534fd96b8e",
         "duration_seconds": 0.465,
         "exit_code": 0,
-        "log_sha256": "09b7afce6775e36eea1325693c64e43f21e213d9d8aa06016b388e78876f3d77",
+        "log_sha256": "f1ff3f88af028a4fc9f8869e8958c6e2d5c7e3dabc2655a7d6564c8496fdd5d1",
         "name": "TypeScript locked build",
         "source": "ocor-delivery-activation.yml: Build pinned TypeScript SDK and oracle",
         "status": "PASS",
@@ -1280,9 +1429,9 @@
       },
       {
         "command_sha256": "f021554c7794ab604fa41cd3cb0881e10333a71501bacbacb7258b61deff5631",
-        "duration_seconds": 8.437,
+        "duration_seconds": 8.184,
         "exit_code": 0,
-        "log_sha256": "04fe0c6bc7cd4a5b39fdee06d635aeca52cc5b085c6375919140e8dcf53df9ca",
+        "log_sha256": "f980c9f5dd621450feca7ec367fa68919abfab0963cb59e54fedcbcbba798cd2",
         "name": "REM-0072 consumer compatibility and extra cases",
         "source": null,
         "status": "PASS",
@@ -1290,7 +1439,7 @@
       },
       {
         "command_sha256": "84309933a52aa91085f863293d43bd582c0520676922c525f33142b9e8882436",
-        "duration_seconds": 1.517,
+        "duration_seconds": 1.567,
         "exit_code": 0,
         "log_sha256": "9365c7e742bf6f3edcdef59f520dbacdf2208c609eea259c57b191352804ae39",
         "name": "input drift preflight",
@@ -1300,9 +1449,9 @@
       },
       {
         "command_sha256": "0454ba32d3b719351c238e72f6889b8ad14c5984c6aec7a08ba02af8c616ab0c",
-        "duration_seconds": 1.218,
+        "duration_seconds": 1.368,
         "exit_code": 0,
-        "log_sha256": "5504b278ab9b7e96203dad86c36000e66842b7591f56de778d1e3d55ea4902ad",
+        "log_sha256": "aae073e94c0564f6150c19a2093c15b8a7f187cc4357353b84d8c2a44ef40759",
         "name": "REM-0071 pinned OpenBao task suite",
         "source": null,
         "status": "PASS",
@@ -1310,9 +1459,9 @@
       },
       {
         "command_sha256": "acefd05192b1071ee81a25143fec3f01c496991bf1ec653233b953b6cc86f29e",
-        "duration_seconds": 5.88,
+        "duration_seconds": 5.981,
         "exit_code": 0,
-        "log_sha256": "111bdc5582c9409d50c0f864e89e3ba992b5123d55c848f1bdc71ba9750607b0",
+        "log_sha256": "c66cb2b5cffbc96938b50d3dedb2a3e4cab91b993a6c45dd886d02e972e06028",
         "name": "REM-0080 partition and profile checks",
         "source": null,
         "status": "PASS",
@@ -1320,9 +1469,9 @@
       },
       {
         "command_sha256": "10d40467471dbccd0281ee8a38f7e0665ded3d93b8492903bd29ba9356ba8c27",
-        "duration_seconds": 2.019,
+        "duration_seconds": 2.171,
         "exit_code": 0,
-        "log_sha256": "9e62fa1f6fedfc050fe0b43a821137eb881fe72088369989821556ae30bb89d2",
+        "log_sha256": "dc8f3e1f6eb583b05eb15a60ce13b6fdd43520b548300884c32b4b7f09d26128",
         "name": "REM-0081 PodList counterexamples",
         "source": null,
         "status": "PASS",
@@ -1330,19 +1479,19 @@
       },
       {
         "command_sha256": "38ab79a6c3629ed9f3535afdda45c0230ca830e675870287d4d0d2846a2b189d",
-        "duration_seconds": 21.919,
+        "duration_seconds": 22.17,
         "exit_code": 0,
-        "log_sha256": "b17ceaeab4b7963d54aff7b7d395777c12c03e02c5d113ff39e1527948d68d62",
+        "log_sha256": "00523aa9e16593fa69cf1275bcb422e2f36f053444fd43197e7aa4a964274b5f",
         "name": "REM-0074 suite",
         "source": null,
         "status": "PASS",
         "working_directory": "."
       },
       {
-        "command_sha256": "d3e01bfaa3c4df34c9c746501a3d176705794fd684ea2fc9eb8a4239b5a9e0fb",
-        "duration_seconds": 2.17,
+        "command_sha256": "3c3adef61f22c0cbde764bf09d70d5a515af15ee5e6ae6ab2354601dde68b0d0",
+        "duration_seconds": 2.22,
         "exit_code": 0,
-        "log_sha256": "a33d5cf2bc8e513da7eab41aa656c0dd3d4d72ac9d1912d8e9a1a02de41dd15c",
+        "log_sha256": "0e23ee59d117359978ee4f8d2800385a0c5e63bf1312cd81cbca20f816d4cb03",
         "name": "REM-0074 Git objects",
         "source": null,
         "status": "PASS",
@@ -1350,7 +1499,7 @@
       },
       {
         "command_sha256": "b59a06ca2949994dda61f7e0b8fd5c8b5fa32c71a9fca1fb3bdcb07b8f4924aa",
-        "duration_seconds": 0.615,
+        "duration_seconds": 0.566,
         "exit_code": 0,
         "log_sha256": "53ed7a74194c6c10f69f0fa2c212dec9ff75aec65f44a42c2a9c0ca1fbd375f3",
         "name": "REM-0074 directory",
@@ -1362,7 +1511,7 @@
         "command_sha256": "df9d87910f90b7a2f19892b3d0638f7ad74b4ce4f1728835c355257ceac08aa0",
         "duration_seconds": 0.165,
         "exit_code": 0,
-        "log_sha256": "4b49e271cac71044b64ed021903af165237700d948b0939e21d816d36e6d4e11",
+        "log_sha256": "8d8d000eded83fbea47c355028485d533f5b90d985eb067b5a34c7e78b637471",
         "name": "traceability",
         "source": null,
         "status": "PASS",
@@ -1370,7 +1519,7 @@
       },
       {
         "command_sha256": "d81f138f06827803ddccdac5bd321f8c98176231ae0318130a6d7e76cc26982a",
-        "duration_seconds": 4.728,
+        "duration_seconds": 6.483,
         "exit_code": 0,
         "log_sha256": "88ba87cf0c22fa443ee78833e01c40d90f000074de7356b231a8abbaec85ca25",
         "name": "mypy --strict (DEC-212 Phase 2.1: ocor-runtime/src and scripts)",
@@ -1380,7 +1529,7 @@
       },
       {
         "command_sha256": "a0e3ed3d50f590907493cef09ea66c5b2e93004d9486d41e3d1f4e3531ebcc93",
-        "duration_seconds": 0.066,
+        "duration_seconds": 0.065,
         "exit_code": 0,
         "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
         "name": "ruff check, repository-wide (DEC-212 Phase 2.1)",
@@ -1390,9 +1539,9 @@
       },
       {
         "command_sha256": "34aba1d7dcc5f82a74c22e31a198a25b46ef434b7330af5da75454921db2c51e",
-        "duration_seconds": 0.315,
+        "duration_seconds": 0.466,
         "exit_code": 0,
-        "log_sha256": "bf694448554fb53ebd8c66a666d6576ea5b78c16710271c76435aef2d18f788c",
+        "log_sha256": "047f1325e9921bfafd4a943387ed135c4e7a40bf892a3c1cdfe7e1b2f346800d",
         "name": "tsc --strict (DEC-212 Phase 2.3: TypeScript SDK)",
         "source": "ocor-tooling-bootstrap.yml/type-and-lint-gate: tsc --strict (DEC-212 Phase 2.3: TypeScript SDK)",
         "status": "PASS",
@@ -1400,9 +1549,9 @@
       },
       {
         "command_sha256": "6742a9b5d7d8b3c3f61223a03eaace9d167090ffefce25c7ad302a54a4c5d980",
-        "duration_seconds": 3.022,
+        "duration_seconds": 4.023,
         "exit_code": 0,
-        "log_sha256": "7a43c3bbc6e06cd023a4e30b9c19dfda2731771c4529db969c1186acdd6a64d2",
+        "log_sha256": "16c4845d40f4dc0e2a5822467357039edfecafcc95997022b76ccfb7e0529b53",
         "name": "Contract generator reference-resolution remediation (OCOR-DEV-REM-0010)",
         "source": "ocor-tooling-bootstrap.yml/type-and-lint-gate: Contract generator reference-resolution remediation (OCOR-DEV-REM-0010)",
         "status": "PASS",
@@ -1410,9 +1559,9 @@
       },
       {
         "command_sha256": "dd22b7c788bd36d8e92f6c9b6dc4c2db73146ae60e1b350300b60797c86310d9",
-        "duration_seconds": 1.117,
+        "duration_seconds": 1.269,
         "exit_code": 0,
-        "log_sha256": "bc0bb7302197eeeb699b3438e0af6a605a6bbcf9c700c00c7ec911f4a3eb1144",
+        "log_sha256": "6a8ee765aa85750ad3157354082112da148050828ccd0a44a85396fbcd87f37c",
         "name": "NFR-022 cross-SDK conformance (DEC-212 Phase 2.3)",
         "source": "ocor-tooling-bootstrap.yml/type-and-lint-gate: NFR-022 cross-SDK conformance (DEC-212 Phase 2.3)",
         "status": "PASS",
@@ -1420,9 +1569,9 @@
       },
       {
         "command_sha256": "6e4abbd98ef1b12f33d6ba6357868c2dbfec57f37fc3746255939f885a536177",
-        "duration_seconds": 0.516,
+        "duration_seconds": 0.616,
         "exit_code": 0,
-        "log_sha256": "2f2d71b76cb38573f465395fbaa020a42b0f73978d2d0b4ab0cbbc4a1187078e",
+        "log_sha256": "6aaf5c7c57932a0d534b0098cf2bce350988ffa414620556025f7801d4d3ee30",
         "name": "Backlog generator reality-parity regression (DEC-212 Phase 2.4)",
         "source": "ocor-tooling-bootstrap.yml/type-and-lint-gate: Backlog generator reality-parity regression (DEC-212 Phase 2.4)",
         "status": "PASS",
@@ -1430,9 +1579,9 @@
       },
       {
         "command_sha256": "21ab359af8837ec21809d9e5038747555b819fb991a5348dcc25e33a4c609694",
-        "duration_seconds": 3.223,
+        "duration_seconds": 3.925,
         "exit_code": 0,
-        "log_sha256": "0a988915e097bf90c7284b56e8486f89e538bb72037dcda1b76b5091e5f24718",
+        "log_sha256": "4ec33382bceaeb7ca59fd8a8bebb8040d7be022baf4ecca8cfbdceca6880db6d",
         "name": "Runtime evidence validator fail-closed gate (OCOR-DEV-REM-0016)",
         "source": "ocor-tooling-bootstrap.yml/type-and-lint-gate: Runtime evidence validator fail-closed gate (OCOR-DEV-REM-0016)",
         "status": "PASS",
@@ -1440,9 +1589,9 @@
       },
       {
         "command_sha256": "5fdc3afe69d959ae43f582e6a55c5376b218c161cbfe39a8c9a0934c2e8cb86e",
-        "duration_seconds": 6.383,
+        "duration_seconds": 7.235,
         "exit_code": 0,
-        "log_sha256": "67bf45d89be67d24df9a0ad2776c50ab1597543e058275c7d97da5fb04668729",
+        "log_sha256": "403ae0792537e84b9f08d57c23b7c9e8e2d301d73822987791db34395dd1adf8",
         "name": "Evidence input drift validator fail-closed gate (R3)",
         "source": "ocor-tooling-bootstrap.yml/type-and-lint-gate: Evidence input drift validator fail-closed gate (R3)",
         "status": "PASS",
@@ -1450,9 +1599,9 @@
       },
       {
         "command_sha256": "486f324377c3d2a113980f8ca76e697ce1b66c6bfb53505b2002111d2a5e454b",
-        "duration_seconds": 1.117,
+        "duration_seconds": 1.217,
         "exit_code": 0,
-        "log_sha256": "c9e80de5bd8dab36bca689948166455067b277f7bb233cf6c0daa4155adc4565",
+        "log_sha256": "ee7282975560e3a4c0833d64c72c71da6e59ba035b44d3d0b78cb24ade3fb6f8",
         "name": "Phase 3 language-migration benchmark harness guards (DEC-212 Phase 3)",
         "source": "ocor-tooling-bootstrap.yml/type-and-lint-gate: Phase 3 language-migration benchmark harness guards (DEC-212 Phase 3)",
         "status": "PASS",
@@ -1470,9 +1619,9 @@
       },
       {
         "command_sha256": "4b73ddcc92cfcfeb2fff3bb1baa5731251568cd4e0d62dfdf7d62c191bea26a0",
-        "duration_seconds": 0.416,
+        "duration_seconds": 0.415,
         "exit_code": 0,
-        "log_sha256": "eb1d68404a3e92838194dc11a541bed57ff9e0b1bab2798aba4cc71cd0132c37",
+        "log_sha256": "6df8d927934bb22ca6da541f953349b71bbbfc0f2a9f34b34fbc5d7273118285",
         "name": "Run positive and negative tooling acceptance",
         "source": "ocor-tooling-bootstrap.yml/tooling-policy: Run positive and negative tooling acceptance",
         "status": "PASS",
@@ -1480,9 +1629,9 @@
       },
       {
         "command_sha256": "44bfdb76876a0e56dc1af78fbe07a876ce00e9d4d657d7cd35f67790fb2a7f15",
-        "duration_seconds": 0.215,
+        "duration_seconds": 0.265,
         "exit_code": 0,
-        "log_sha256": "cf8f1ab5d0a4b423509416e7da93bb2de805cd0d4bf036cbdfce8e69a9b604e9",
+        "log_sha256": "26d00f7feb4699989d5722b063632d581150a4d3c89f65d3362e07ba462d0b6c",
         "name": "Validate manifests and Compose rendering",
         "source": "ocor-tooling-bootstrap.yml/tooling-policy: Validate manifests and Compose rendering",
         "status": "PASS",
@@ -1506,7 +1655,7 @@
         "command_sha256": "7a3185f58857963527463470c515cfd9252b59b66d1218b5c1561cc972189ebe",
         "duration_seconds": 0.114,
         "exit_code": 0,
-        "log_sha256": "b1c3a9eb2409fc799e809bf75756116fd96e438ae122ec031908add8ca881d7d",
+        "log_sha256": "c5319c912823888084c13f9685cecc5c38f000ba27e2af76dc90f8873e173a1d",
         "name": "Validate language policy (DEC-212)",
         "source": "ocor-tooling-bootstrap.yml/tooling-policy: Validate language policy (DEC-212)",
         "status": "PASS",
@@ -1514,7 +1663,7 @@
       },
       {
         "command_sha256": "26d1845543204d51dfd87d613b25920ef830079156e8cbaa4f16369c89cff3d2",
-        "duration_seconds": 3.023,
+        "duration_seconds": 2.972,
         "exit_code": 0,
         "log_sha256": "db9e7cf45b43e8c45a51f895ff07f30a3b3b2e7b9dcadab70d5f843f033428ba",
         "name": "Validate evidence input drift against HEAD (R3)",
@@ -1523,7 +1672,7 @@
         "working_directory": "."
       },
       {
-        "command_sha256": "3a586ed7f13fa2c8085ce1b18d78dcdfe8e35f5ccac8d0317713c2eb5917e4a6",
+        "command_sha256": "83366809ea70a558c1161aaaf2540d9ad5661efce2f866629d79bfec0a84c6e9",
         "duration_seconds": 0.064,
         "exit_code": 0,
         "log_sha256": "d75189c53a89fbddcaba379b4c08b269fecb67def4c1088adf17e8afb89a325f",
@@ -1533,7 +1682,7 @@
         "working_directory": "."
       },
       {
-        "command_sha256": "5750dd400c6dfde03eba876c7852972c5efdb2f18e9bc2d3d875ba32d2736536",
+        "command_sha256": "e131dc94e0404ffb49338c904d88f7ecfe884c21d60d37536e976a62d78c81f6",
         "duration_seconds": 0.365,
         "exit_code": 0,
         "generated_tracked_outputs_restored": [
@@ -1548,9 +1697,9 @@
       },
       {
         "command_sha256": "80f9ae1e635ea0f1d2341db689a91c743ebaa170ebd1c3090cf47bce4f7b8f23",
-        "duration_seconds": 0.666,
+        "duration_seconds": 0.867,
         "exit_code": 0,
-        "log_sha256": "2c6212101c6086d52df9ad5dee10c9cb9108ec518c977cd55f65addaef8f67e7",
+        "log_sha256": "57f349ccc61d88b4d124a9fbe61599da3c02265ec21265c669af0e83c9004b63",
         "name": "Test repository protection and runner controls",
         "source": "ocor-delivery-activation.yml/delivery-activation: Test repository protection and runner controls",
         "status": "PASS",
@@ -1558,7 +1707,7 @@
       },
       {
         "command_sha256": "13559fbcee58a15e52625c7601b12e0ecd9b431f3cacebb93e2f056e5efc2d3d",
-        "duration_seconds": 0.465,
+        "duration_seconds": 0.616,
         "exit_code": 0,
         "log_sha256": "4c3c0073aba52d3117c8402efc84b1f160060c393bf7e025e6d13f9102848344",
         "name": "Lint approved planning Markdown",
@@ -1567,8 +1716,8 @@
         "working_directory": "."
       },
       {
-        "command_sha256": "f6882abc94e02c44019dd44af83da8dcee19e707f921eda0b7c33fc27a9f608c",
-        "duration_seconds": 1.921,
+        "command_sha256": "b03d2f4b6d82fa65ac7cb1c8c53766ccd37eb65a1ecedca27eac811db9c4a528",
+        "duration_seconds": 2.118,
         "exit_code": 0,
         "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "name": "Validate and render Mermaid DAG",
@@ -1587,8 +1736,8 @@
         "working_directory": "."
       },
       {
-        "command_sha256": "ff7c630cc2b5b386a6941fd62028965dd4ab15bb7106ecdfc84c14e879eab43b",
-        "duration_seconds": 1.017,
+        "command_sha256": "9cfea134d77907725153a57443b41c5748558baa54dff185dfd2a15fb9fe92f4",
+        "duration_seconds": 1.166,
         "exit_code": 0,
         "log_sha256": "0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f",
         "name": "Validate RCCAD manifest, state, evidence and fitness functions",
@@ -1598,9 +1747,9 @@
       },
       {
         "command_sha256": "7f3224804c52ec2874e20b708243f2794d131f0e5854172106a2fb1cdb640dc4",
-        "duration_seconds": 3.325,
+        "duration_seconds": 3.673,
         "exit_code": 0,
-        "log_sha256": "f4f78e2597c531397ed0aec8faf000ab02f68d89931400d0df3495af749439e2",
+        "log_sha256": "1663600348ebce4a7996c7ac7bd1894a90e8130012c9e993b2c6b5074d4a48db",
         "name": "Run RCCAD positive and negative acceptance tests",
         "source": "ocor-rccad.yml/rccad-methodology: Run RCCAD positive and negative acceptance tests",
         "status": "PASS",
@@ -1618,7 +1767,7 @@
       },
       {
         "command_sha256": "8684fe3448ca440583dd54a5e091758c57d1bfac3acb9324ac7c693999768d3a",
-        "duration_seconds": 0.265,
+        "duration_seconds": 0.264,
         "exit_code": 0,
         "log_sha256": "5c1c9a18beaf6cae2dc7e57ce072e69f0fae9d4a487ff6773b137ffe575d8441",
         "name": "Validate authoritative execution runner",
@@ -1628,16 +1777,16 @@
       },
       {
         "command_sha256": "b058971056ac7060339d15d521fe823726e97af1a9926fcd8d67e8660780a4c8",
-        "duration_seconds": 3.575,
+        "duration_seconds": 3.475,
         "exit_code": 0,
-        "log_sha256": "bd6c497d8a6a24a0ac509242d5b9305af42021155031963d769763dca94478c0",
+        "log_sha256": "1dc556dbf58010c6dc0b15732f6e69c82ba64ee68a05fe1196fe5c1dbfb383cc",
         "name": "Execute dynamic architecture fitness portfolio",
         "source": "ocor-rccad.yml/rccad-methodology: Execute dynamic architecture fitness portfolio",
         "status": "PASS",
         "working_directory": "."
       },
       {
-        "command_sha256": "c7259f65b564639993776ba5ab33904f4fe4b5cd9d2cd197b22d80c023a50990",
+        "command_sha256": "8d6a46fc155a97d11ed5d74f3cd16535414a2d2ca2194b4eb6b21b7109927caa",
         "duration_seconds": 0.008,
         "exit_code": 0,
         "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
@@ -1648,7 +1797,7 @@
       },
       {
         "command_sha256": "6056af3d6688018e7b82cd532d234de699057214df90d8701db6c4ac00da2647",
-        "duration_seconds": 0.008,
+        "duration_seconds": 0.01,
         "exit_code": 0,
         "log_sha256": "3e0be73662e6e6fd830c107acfce112ad504b6b1ef865c6e74f6f08e70bcf70f",
         "name": "Verify immutable source and report manifests",
@@ -1687,9 +1836,9 @@
       },
       {
         "command_sha256": "45ab2b77b83049f643c874dd4bb4b29235bd093c262840c19ae566f29e2f37c2",
-        "duration_seconds": 68.261,
+        "duration_seconds": 68.305,
         "exit_code": 0,
-        "log_sha256": "337256f6292cff591f4a864b34a8aee8362e655e3dc6139dbd654a41e66114f4",
+        "log_sha256": "096315d15e0fe365eb9fd69badbbe071e556cb69d8554e23427d438ee3c517c0",
         "name": "Execute conditional report guards and campaign supervisor tests",
         "source": "ocor-validation-closure.yml/validation-closure: Execute conditional report guards and campaign supervisor tests",
         "status": "PASS",
@@ -1714,7 +1863,7 @@
         "command_sha256": "2e85b6d11fc0f53b4a8e55964cd074113b8ff813660a0db59bf0fb4ab07f793e",
         "duration_seconds": 2.873,
         "exit_code": 0,
-        "log_sha256": "3b2ba534cc358821dfaee561fbfc59ee87b0493f98d3693fa6078decf576b644",
+        "log_sha256": "8e33103174253448e81edf2cc1b6bdb6c98008920be55532e5702295d7a1ec63",
         "name": "Execute contract and schema tests",
         "source": "ocor-poc-ci.yml/contract: Execute contract and schema tests",
         "status": "PASS",
@@ -1732,7 +1881,7 @@
       },
       {
         "command_sha256": "789753d182ddaa8b59d51f70519fe2b79b86f07d1629329c0362a75d1d4ebc58",
-        "duration_seconds": 0.164,
+        "duration_seconds": 0.165,
         "exit_code": 0,
         "log_sha256": "baaf234d6e1634b6a6f9429d7acf4375be15b4b5fbd1053b7e51c63a9f10fb71",
         "name": "Validate governed-memory contract branches",
@@ -1742,7 +1891,7 @@
       },
       {
         "command_sha256": "bcdaf985596e1b993c64389c45198968f21d5059f057556e3eb097ab0cc4a6fe",
-        "duration_seconds": 3.675,
+        "duration_seconds": 3.676,
         "exit_code": 0,
         "log_sha256": "acacef23e37208a6d5524139e8e646af662df502ce2e9f874b4c2fe1d9d19a4e",
         "name": "Reject missing, skipped or non-content-addressed evidence",
@@ -1752,7 +1901,7 @@
       },
       {
         "command_sha256": "527f167d85381d488f1740128864de36671338ca43215b7096c391e32d561349",
-        "duration_seconds": 2.472,
+        "duration_seconds": 2.222,
         "exit_code": 0,
         "log_sha256": "8de31aecc5be33dca62ae794d61cb575cf47a8120f3620974f46b389bc1434b3",
         "name": "Run pinned in-repository scanners",
@@ -1764,7 +1913,7 @@
         "command_sha256": "482a01e48916cea48056faa605599df2af6679e3ac0d582407e70cc6ad9c6c7c",
         "duration_seconds": 0.064,
         "exit_code": 0,
-        "log_sha256": "e92f7f455c8c0ea13b92931044b72c5abff0ebfbb2c0b9e0d871308d0e0736c5",
+        "log_sha256": "ddd6a7e140e5f084b50bced394552f1667302cc20c6c8d0dd598e8c234489fae",
         "name": "Classify pull request CI route",
         "source": "ocor-rccad.yml",
         "status": "PASS",
@@ -1774,7 +1923,7 @@
         "command_sha256": "482a01e48916cea48056faa605599df2af6679e3ac0d582407e70cc6ad9c6c7c",
         "duration_seconds": 0.064,
         "exit_code": 0,
-        "log_sha256": "e92f7f455c8c0ea13b92931044b72c5abff0ebfbb2c0b9e0d871308d0e0736c5",
+        "log_sha256": "ddd6a7e140e5f084b50bced394552f1667302cc20c6c8d0dd598e8c234489fae",
         "name": "Classify pull request CI route",
         "source": "ocor-delivery-activation.yml",
         "status": "PASS",
@@ -1784,7 +1933,7 @@
         "command_sha256": "482a01e48916cea48056faa605599df2af6679e3ac0d582407e70cc6ad9c6c7c",
         "duration_seconds": 0.064,
         "exit_code": 0,
-        "log_sha256": "e92f7f455c8c0ea13b92931044b72c5abff0ebfbb2c0b9e0d871308d0e0736c5",
+        "log_sha256": "ddd6a7e140e5f084b50bced394552f1667302cc20c6c8d0dd598e8c234489fae",
         "name": "Classify pull request CI route",
         "source": "ocor-validation-closure.yml",
         "status": "PASS",
@@ -1792,9 +1941,9 @@
       },
       {
         "command_sha256": "1827089bea9c4912e6c39745f3b03fe1dfa79dadde9b7a4290d6dcf25445dd3c",
-        "duration_seconds": 1.92,
+        "duration_seconds": 1.916,
         "exit_code": 0,
-        "log_sha256": "2592ca87f347608dbcee89cb15c55ad5c89a5cd999dd2290c0bb9aaa3834b074",
+        "log_sha256": "fdf56af0a836e975d16b40f2f6b153c384af8f32780baee64a6ac8843f182c17",
         "name": "0075 execution commit input bindings",
         "source": null,
         "status": "PASS",
@@ -1822,9 +1971,9 @@
       },
       {
         "command_sha256": "9b3ce7f3a2e466184ff9652e4abc0eabf154ea2e7f320a7c1e38de18ca12b4af",
-        "duration_seconds": 0.816,
+        "duration_seconds": 0.815,
         "exit_code": 0,
-        "log_sha256": "22fdde630f1126d513ccb945c55bd919307b55b9825c0495ef3179cb94cae29e",
+        "log_sha256": "3c2dc40ac666470eef591718214a7d484d9122d7a35214b55a6c3e193a320f3e",
         "name": "0004 execution commit input bindings",
         "source": null,
         "status": "PASS",
@@ -1842,7 +1991,7 @@
       },
       {
         "command_sha256": "0180d9aff190898c440e3f1ea2ac3ca689429e817893aa353c6086b85d8997b6",
-        "duration_seconds": 1.519,
+        "duration_seconds": 1.518,
         "exit_code": 0,
         "log_sha256": "e1f31d0d7c78c62feed6c73f3404f8e16553eb975ac080c9db506168fe58da08",
         "name": "0004 canonical manifest",
@@ -1852,7 +2001,7 @@
       },
       {
         "command_sha256": "164b0ab28e1e9de445ad75f1429ae7797708fd8719b86f2780db5a044453e962",
-        "duration_seconds": 1.519,
+        "duration_seconds": 1.369,
         "exit_code": 0,
         "log_sha256": "43c7a24b0f707135711eb41c95e028ff8043530245e71c36e897a085a4e3650c",
         "name": "canonical evidence heads",
@@ -2432,7 +2581,7 @@
     "verifier_status": "PENDING_INDEPENDENT_VERIFICATION"
   },
   "self_check": {
-    "before_campaign": "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/scan.json",
+    "before_campaign": "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/input-check.json",
     "cycle_1_scan": {
       "cells": {
         "FIXED": 52,
@@ -2447,10 +2596,26 @@
       "stdout_sha256": "53dc881b287d50f607b2ee9710ed5925300ed3ab8461161822e4019780c64627",
       "tests": 48
     },
+    "qualification_scan": {
+      "cells": {
+        "FIXED": 52,
+        "N/A": 88,
+        "PASS": 300
+      },
+      "command": "python - < reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/precheck.log",
+      "correction": "Controllo sul deposito della campagna e sui due record ai rispettivi commit di esecuzione.",
+      "errors": [],
+      "head": "881581de1b25d9235ac760a521f4e66f207621a8",
+      "role_checks": 61,
+      "rows": 88,
+      "status": "PASS",
+      "stdout_sha256": "37e1e0d07b38ba7f403c600fb039890c8ab56e807a84fdfe6fcd7a29fda94200",
+      "tests": 48
+    },
     "table": "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/precheck.json",
-    "table_sha256": "d125506054c1b903d96147d6c39aa80c9a43d032f7fb429fefa49931b08cd264"
+    "table_sha256": "4c634ee71adce95139b2ddff7b62fabbf84a1e7c6f97b48ccbe85b26592c3746"
   },
-  "status": "CANDIDATE_AWAITING_QUALIFICATION",
+  "status": "CANDIDATE_AWAITING_INDEPENDENT_VERIFICATION",
   "task_id": "OCOR-DEV-REM-0074",
   "verification": "NOT_EXECUTED"
 }
