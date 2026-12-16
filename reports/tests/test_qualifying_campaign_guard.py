@@ -4429,3 +4429,839 @@ def test_redaction_binding_oracle(tmp_path, monkeypatch):
                     ci._credentials(tmp_path, env)
                 with pytest.raises(RuntimeError):
                     GUARD._redaction_inputs(tmp_path)
+
+
+_LOCK_TOOL_IDS = ("docker", "git", "github-cli", "java", "node", "python", "ruff", "typescript", "uv")
+_LOCK_SERVICE_IDS = (
+    "fuseki", "kafka", "keycloak", "opa", "openbao", "postgresql", "qdrant", "seaweedfs",
+    "spire-agent", "spire-server", "temporal", "temporal-admin-tools", "terminusdb", "typedb",
+)
+_LOCK_REPRO_VARIANTS = (
+    "original", "missing", "utf8", "syntax", "root", "empty", "id", "excess",
+    "duplicate", "surrogate", "nan", "infinity", "negative-infinity",
+)
+
+
+def _lock_source_root():
+    return Path(__file__).resolve().parents[2]
+
+
+def _lock_canonical_bytes(doc):
+    import json
+    return (json.dumps(doc, indent=2, sort_keys=True) + "\n").encode("utf-8")
+
+
+def _lock_write_doc(path, doc):
+    path.write_bytes(_lock_canonical_bytes(doc))
+
+
+def _lock_load_docs(root):
+    import json
+    return {name: json.loads((root / f"infra/{name}.lock.json").read_text(encoding="utf-8"))
+            for name in ("toolchain", "services")}
+
+
+def _lock_snapshot(root):
+    return {str(path.relative_to(root)): path.read_bytes()
+            for path in sorted((root / "infra").rglob("*")) if path.is_file()}
+
+
+def _lock_reset_copy(root):
+    import shutil
+    source = _lock_source_root()
+    for name in ("infra/toolchain.lock.json", "infra/services.lock.json", "infra/fuseki/Dockerfile"):
+        (root / name).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source / name, root / name)
+
+
+@pytest.fixture
+def lock_probe(tmp_path, monkeypatch):
+    import shutil
+    import subprocess
+    from types import SimpleNamespace
+    import bootstrap_ci_environment as ci
+    source = _lock_source_root()
+    for name in ("infra/toolchain.lock.json", "infra/services.lock.json", "infra/fuseki/Dockerfile"):
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(source / name, tmp_path / name)
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True, timeout=10)
+    monkeypatch.setattr(ci, "root", lambda: tmp_path)
+    return SimpleNamespace(root=tmp_path, ci=ci, docs=_lock_load_docs(tmp_path),
+                           toolchain=tmp_path / "infra/toolchain.lock.json",
+                           services=tmp_path / "infra/services.lock.json",
+                           recipe=tmp_path / "infra/fuseki/Dockerfile")
+
+
+def _lock_prepare_reproduction(root, name, variant):
+    import copy
+    import json
+    source = _lock_source_root()
+    for lock_name in ("toolchain", "services"):
+        (root / f"infra/{lock_name}.lock.json").write_bytes(
+            (source / f"infra/{lock_name}.lock.json").read_bytes())
+    (root / "infra/fuseki/Dockerfile").write_bytes((source / "infra/fuseki/Dockerfile").read_bytes())
+    path = root / f"infra/{name}.lock.json"
+    original = (source / f"infra/{name}.lock.json").read_bytes()
+    key = "tools" if name == "toolchain" else "services"
+    data = json.loads(original)
+    if variant == "empty":
+        data[key] = []
+    elif variant == "id":
+        data[key][0]["id"] = 42
+    elif variant == "excess":
+        data["extra"] = 1
+    elif variant == "duplicate":
+        data[key].append(copy.deepcopy(data[key][0]))
+    elif variant == "surrogate":
+        data[key][0]["license"] = "\ud800"
+    elif variant in ("nan", "infinity", "negative-infinity"):
+        target = data[key][0]
+        if name == "services":
+            target = target["build"]
+            field = "output_image"
+        else:
+            field = "version_pattern"
+        target[field] = float(variant.replace("negative-", "-"))
+    if variant == "original":
+        assert _lock_canonical_bytes(data) == original
+        path.write_bytes(original)
+    elif variant == "missing":
+        path.unlink()
+    elif variant == "utf8":
+        path.write_bytes(b"\xff")
+    elif variant == "syntax":
+        path.write_bytes(b"{")
+    elif variant == "root":
+        path.write_bytes(b"[]\n")
+    else:
+        path.write_bytes(_lock_canonical_bytes(data))
+    return path
+
+
+def _lock_check_only(probe, monkeypatch, capsys):
+    import json
+    import sys as _sys
+    monkeypatch.setattr(_sys, "argv", ["bootstrap_ci_environment.py"])
+    code = probe.ci.main()
+    captured = capsys.readouterr()
+    lines = [line for line in captured.out.splitlines() if line.strip()]
+    return code, json.loads(lines[-1]), captured
+
+
+@pytest.mark.parametrize("lock", ("toolchain", "services"))
+@pytest.mark.parametrize("variant", _LOCK_REPRO_VARIANTS)
+def test_lock_cli_entry_matrix(lock_probe, monkeypatch, capsys, lock, variant):
+    path = _lock_prepare_reproduction(lock_probe.root, lock, variant)
+    before = _lock_snapshot(lock_probe.root)
+    code, reply, captured = _lock_check_only(lock_probe, monkeypatch, capsys)
+    assert "Traceback" not in captured.out + captured.err
+    assert _lock_snapshot(lock_probe.root) == before
+    if variant == "original":
+        assert code == 0 and reply == {"mode": "CHECK_ONLY", "status": "PASS", "errors": []}
+    else:
+        assert code == 1 and reply["status"] == "FAIL" and reply["mode"] == "CHECK_ONLY"
+        assert reply["errors"] and all(isinstance(item, str) and item for item in reply["errors"])
+        assert "ud800" not in captured.out + captured.err
+    if path.exists():
+        assert path.is_file()
+
+
+def test_lock_reproduction_digest(lock_probe):
+    import hashlib
+    import subprocess
+    import sys
+    script = _lock_source_root() / "scripts/bootstrap_ci_environment.py"
+    outputs = []
+    for _ in range(2):
+        lines = []
+        for name in ("toolchain", "services"):
+            for variant in _LOCK_REPRO_VARIANTS:
+                _lock_prepare_reproduction(lock_probe.root, name, variant)
+                result = subprocess.run([sys.executable, str(script)], cwd=lock_probe.root,
+                                        capture_output=True, timeout=20)
+                assert b"Traceback" not in result.stderr
+                assert result.stdout, f"{name} {variant} produced no JSON"
+                import json
+                status = json.loads(result.stdout)["status"]
+                marker = "TRACEBACK" if b"Traceback" in result.stderr else "-"
+                lines.append(f"{name} {variant} {result.returncode} {status} {marker}")
+        outputs.append("\n".join(lines).encode() + b"\n")
+    assert outputs[0] == outputs[1]
+    text = outputs[0].decode()
+    assert text.count(" 0 PASS -") == 2
+    assert text.count(" 1 FAIL -") == 24
+    assert "NO_JSON" not in text and "TRACEBACK" not in text
+    unsigned = hashlib.sha256(outputs[0]).hexdigest()
+    assert len(unsigned) == 64
+
+
+@pytest.mark.parametrize("lock", ("toolchain", "services"))
+@pytest.mark.parametrize("variant", [v for v in _LOCK_REPRO_VARIANTS if v != "original"])
+def test_lock_execute_rejects_before_any_command(lock_probe, monkeypatch, lock, variant):
+    calls = []
+    _lock_prepare_reproduction(lock_probe.root, lock, variant)
+
+    def docker(*args, **kwargs):
+        calls.append((args, kwargs))
+        raise AssertionError("Docker must not run before lock admission")
+
+    monkeypatch.setattr(lock_probe.ci, "run", docker)
+    with pytest.raises(lock_probe.ci.BootstrapError) as caught:
+        lock_probe.ci.provision(lock_probe.root, 600)
+    assert "lock" in str(caught.value).lower()
+    assert calls == []
+
+
+def _lock_mutate_doc(docs, lock, case):
+    import copy
+    toolchain = docs["toolchain"]
+    services = docs["services"]
+    tools = toolchain["tools"]
+    servs = services["services"]
+    if lock == "toolchain":
+        if case == "schema_version_type":
+            toolchain["schema_version"] = 1
+        elif case == "schema_version_value":
+            toolchain["schema_version"] = "2.0"
+        elif case == "architecture_type":
+            toolchain["architecture"] = 0
+        elif case == "architecture_value":
+            toolchain["architecture"] = "aarch64"
+        elif case == "acquired_at_type":
+            toolchain["acquired_at"] = 123
+        elif case == "acquired_at_value":
+            toolchain["acquired_at"] = "not-a-time"
+        elif case == "root_missing_tools":
+            toolchain.pop("tools")
+        elif case == "root_extra":
+            toolchain["extra"] = 1
+        elif case == "tools_not_list":
+            toolchain["tools"] = {}
+        elif case == "tools_empty":
+            toolchain["tools"] = []
+        elif case == "tool_not_object":
+            tools[0] = None
+        elif case == "tool_missing_integrity":
+            tools[0].pop("integrity")
+        elif case == "tool_extra_field":
+            tools[0]["extra"] = "x"
+        elif case == "tool_id_type":
+            tools[0]["id"] = 42
+        elif case == "tool_id_pattern":
+            tools[0]["id"] = "Bad_Id"
+        elif case == "tool_duplicate_id":
+            tools[1]["id"] = "docker"
+        elif case == "tool_duplicate_entry":
+            tools.append(copy.deepcopy(tools[0]))
+        elif case == "tool_version_type":
+            tools[0]["version"] = 2
+        elif case == "tool_version_empty":
+            tools[0]["version"] = ""
+        elif case == "tool_license_type":
+            tools[0]["license"] = None
+        elif case == "tool_license_empty":
+            tools[0]["license"] = ""
+        elif case == "tool_official_source_int":
+            tools[0]["official_source"] = 1
+        elif case == "tool_official_source_false":
+            tools[0]["official_source"] = False
+        elif case == "tool_official_source_str":
+            tools[0]["official_source"] = "true"
+        elif case == "tool_source_file":
+            tools[0]["source"] = "file:///tmp/tool"
+        elif case == "tool_source_type":
+            tools[0]["source"] = 5
+        elif case == "tool_integrity_type":
+            tools[0]["integrity"] = 123
+        elif case == "tool_integrity_short":
+            tools[0]["integrity"] = "a" * 63
+        elif case == "tool_integrity_upper":
+            tools[0]["integrity"] = "A" * 64
+        elif case == "tool_provider_unknown":
+            tools[0]["provider"] = "cloud"
+        elif case == "tool_provider_type":
+            tools[0]["provider"] = 1
+        elif case == "tool_provider_missing":
+            tools[0].pop("provider")
+        elif case == "container_image_mismatch":
+            tools[3]["container_image"] = "other/image@sha256:" + "b" * 64
+        elif case == "container_image_type":
+            tools[3]["container_image"] = 5
+        elif case == "container_image_format":
+            tools[3]["container_image"] = "eclipse-temurin:21"
+        elif case == "container_version_env_type":
+            tools[3]["version_env"] = 5
+        elif case == "container_version_env_pattern":
+            tools[3]["version_env"] = "java_version"
+        elif case == "host_command_type":
+            tools[0]["command"] = 5
+        elif case == "host_command_pattern":
+            tools[0]["command"] = "has space"
+        elif case == "host_version_args_type":
+            tools[0]["version_args"] = "--version"
+        elif case == "host_version_args_empty":
+            tools[0]["version_args"] = []
+        elif case == "host_version_args_item_type":
+            tools[0]["version_args"] = [1]
+        elif case == "host_version_args_item_bool":
+            tools[0]["version_args"] = [True]
+        elif case == "host_version_pattern_type":
+            tools[0]["version_pattern"] = 1
+        elif case == "host_version_pattern_empty":
+            tools[0]["version_pattern"] = ""
+        elif case == "host_version_pattern_invalid":
+            tools[0]["version_pattern"] = "("
+        elif case == "container_extra_command":
+            tools[3]["command"] = "java"
+        elif case == "host_extra_image":
+            tools[0]["container_image"] = "x@sha256:" + "a" * 64
+        elif case == "tool_version_args_nan":
+            tools[0]["version_args"] = [float("nan")]
+        elif case == "tool_version_pattern_nan":
+            tools[0]["version_pattern"] = float("inf")
+        else:
+            raise AssertionError(case)
+    else:
+        if case == "schema_version_type":
+            services["schema_version"] = 1
+        elif case == "schema_version_value":
+            services["schema_version"] = "2.0"
+        elif case == "architecture_type":
+            services["architecture"] = 0
+        elif case == "architecture_value":
+            services["architecture"] = "aarch64"
+        elif case == "acquired_at_type":
+            services["acquired_at"] = 123
+        elif case == "acquired_at_value":
+            services["acquired_at"] = "not-a-time"
+        elif case == "root_missing_services":
+            services.pop("services")
+        elif case == "root_extra":
+            services["extra"] = 1
+        elif case == "services_not_list":
+            services["services"] = {}
+        elif case == "services_empty":
+            services["services"] = []
+        elif case == "service_not_object":
+            servs[0] = None
+        elif case == "service_missing_license":
+            servs[0].pop("license")
+        elif case == "service_extra_field":
+            servs[0]["extra"] = "x"
+        elif case == "service_id_type":
+            servs[0]["id"] = 42
+        elif case == "service_id_pattern":
+            servs[0]["id"] = "Bad_Id"
+        elif case == "service_duplicate_id":
+            servs[1]["id"] = "fuseki"
+        elif case == "service_duplicate_entry":
+            servs.append(copy.deepcopy(servs[0]))
+        elif case == "service_version_type":
+            servs[0]["version"] = 2
+        elif case == "service_version_empty":
+            servs[0]["version"] = ""
+        elif case == "service_license_type":
+            servs[0]["license"] = None
+        elif case == "service_license_empty":
+            servs[0]["license"] = ""
+        elif case == "service_official_source_int":
+            servs[0]["official_source"] = 1
+        elif case == "service_official_source_false":
+            servs[0]["official_source"] = False
+        elif case == "service_source_file":
+            servs[0]["source"] = "file:///tmp/service"
+        elif case == "service_source_type":
+            servs[0]["source"] = 5
+        elif case == "service_image_type":
+            servs[1]["image"] = 5
+        elif case == "service_image_format":
+            servs[1]["image"] = "postgres:16"
+        elif case == "service_both_image_build":
+            servs[1]["build"] = copy.deepcopy(servs[0]["build"])
+        elif case == "service_neither_image_build":
+            servs[1].pop("image")
+        elif case == "service_build_not_object":
+            servs[0]["build"] = "x"
+        elif case == "build_missing_field":
+            servs[0]["build"].pop("source_sha512")
+        elif case == "build_extra_field":
+            servs[0]["build"]["extra"] = 1
+        elif case == "build_base_image_type":
+            servs[0]["build"]["base_image"] = 5
+        elif case == "build_base_image_format":
+            servs[0]["build"]["base_image"] = "eclipse-temurin:21"
+        elif case == "build_dockerfile_type":
+            servs[0]["build"]["dockerfile"] = 5
+        elif case == "build_dockerfile_format":
+            servs[0]["build"]["dockerfile"] = "../Dockerfile"
+        elif case == "build_output_image_type":
+            servs[0]["build"]["output_image"] = 5
+        elif case == "build_output_image_format":
+            servs[0]["build"]["output_image"] = "UPPER/image:tag"
+        elif case == "build_output_sha256_type":
+            servs[0]["build"]["output_sha256"] = 5
+        elif case == "build_output_sha256_short":
+            servs[0]["build"]["output_sha256"] = "a" * 63
+        elif case == "build_output_sha256_upper":
+            servs[0]["build"]["output_sha256"] = "A" * 64
+        elif case == "build_source_sha512_type":
+            servs[0]["build"]["source_sha512"] = 5
+        elif case == "build_source_sha512_short":
+            servs[0]["build"]["source_sha512"] = "a" * 127
+        elif case == "build_source_sha512_upper":
+            servs[0]["build"]["source_sha512"] = "A" * 128
+        elif case == "build_output_image_nan":
+            servs[0]["build"]["output_image"] = float("nan")
+        elif case == "build_extra_nested":
+            servs[0]["build"]["output_image"] = ["x"]
+        else:
+            raise AssertionError(case)
+
+_LOCK_STRICT_CASES = tuple(
+    ("toolchain", name) for name in (
+        "schema_version_type", "schema_version_value", "architecture_type", "architecture_value",
+        "acquired_at_type", "acquired_at_value", "root_missing_tools", "root_extra",
+        "tools_not_list", "tools_empty", "tool_not_object", "tool_missing_integrity",
+        "tool_extra_field", "tool_id_type", "tool_id_pattern", "tool_duplicate_id",
+        "tool_duplicate_entry", "tool_version_type", "tool_version_empty", "tool_license_type",
+        "tool_license_empty", "tool_official_source_int", "tool_official_source_false",
+        "tool_official_source_str", "tool_source_file", "tool_source_type",
+        "tool_integrity_type", "tool_integrity_short", "tool_integrity_upper",
+        "tool_provider_unknown", "tool_provider_type", "tool_provider_missing",
+        "container_image_mismatch", "container_image_type", "container_image_format",
+        "container_version_env_type", "container_version_env_pattern", "host_command_type",
+        "host_command_pattern", "host_version_args_type", "host_version_args_empty",
+        "host_version_args_item_type", "host_version_args_item_bool", "host_version_pattern_type",
+        "host_version_pattern_empty", "host_version_pattern_invalid", "container_extra_command",
+        "host_extra_image", "tool_version_args_nan", "tool_version_pattern_nan",
+    )
+) + tuple(
+    ("services", name) for name in (
+        "schema_version_type", "schema_version_value", "architecture_type", "architecture_value",
+        "acquired_at_type", "acquired_at_value", "root_missing_services", "root_extra",
+        "services_not_list", "services_empty", "service_not_object", "service_missing_license",
+        "service_extra_field", "service_id_type", "service_id_pattern", "service_duplicate_id",
+        "service_duplicate_entry", "service_version_type", "service_version_empty",
+        "service_license_type", "service_license_empty", "service_official_source_int",
+        "service_official_source_false", "service_source_file", "service_source_type",
+        "service_image_type", "service_image_format", "service_both_image_build",
+        "service_neither_image_build", "service_build_not_object", "build_missing_field",
+        "build_extra_field", "build_base_image_type", "build_base_image_format",
+        "build_dockerfile_type", "build_dockerfile_format", "build_output_image_type",
+        "build_output_image_format", "build_output_sha256_type", "build_output_sha256_short",
+        "build_output_sha256_upper", "build_source_sha512_type", "build_source_sha512_short",
+        "build_source_sha512_upper", "build_output_image_nan", "build_extra_nested",
+    )
+)
+
+
+@pytest.mark.parametrize("lock,case", _LOCK_STRICT_CASES)
+def test_lock_strict_document_mutations(lock_probe, monkeypatch, capsys, lock, case):
+    import copy
+    docs = copy.deepcopy(lock_probe.docs)
+    _lock_mutate_doc(docs, lock, case)
+    _lock_write_doc(lock_probe.toolchain, docs["toolchain"])
+    _lock_write_doc(lock_probe.services, docs["services"])
+    before = _lock_snapshot(lock_probe.root)
+    code, reply, captured = _lock_check_only(lock_probe, monkeypatch, capsys)
+    assert "Traceback" not in captured.out + captured.err
+    assert code == 1 and reply["mode"] == "CHECK_ONLY" and reply["status"] == "FAIL"
+    assert reply["errors"] and all(isinstance(item, str) and item for item in reply["errors"])
+    assert _lock_snapshot(lock_probe.root) == before
+
+
+_LOCK_RAW_CASES = (
+    "indent4", "compact", "no_trailing_newline", "extra_trailing_newline",
+    "unsorted_keys", "bom", "duplicate_root_key", "duplicate_nested_key",
+    "nan_literal", "infinity_literal", "lone_surrogate", "control_char",
+    "trailing_document", "nested_bad_type",
+)
+
+
+def _lock_raw_bytes(root, lock, case):
+    import json
+    source = _lock_source_root()
+    original = (source / f"infra/{lock}.lock.json").read_bytes()
+    doc = json.loads(original)
+    canonical = _lock_canonical_bytes(doc)
+    if case == "indent4":
+        return (json.dumps(doc, indent=4, sort_keys=True) + "\n").encode()
+    if case == "compact":
+        return json.dumps(doc, sort_keys=True, separators=(",", ":")).encode()
+    if case == "no_trailing_newline":
+        return canonical[:-1]
+    if case == "extra_trailing_newline":
+        return canonical + b"\n"
+    if case == "unsorted_keys":
+        return json.dumps({k: doc[k] for k in reversed(list(doc))}, indent=2).encode() + b"\n"
+    if case == "bom":
+        return b"\xef\xbb\xbf" + canonical
+    if case == "duplicate_root_key":
+        return canonical.replace(b'{\n  "acquired_at"', b'{\n  "schema_version": "1.0",\n  "acquired_at"', 1)
+    if case == "duplicate_nested_key":
+        if lock == "toolchain":
+            return canonical.replace(b'"id": "docker"', b'"id": "docker",\n      "id": "docker"', 1)
+        return canonical.replace(b'"id": "fuseki"', b'"id": "fuseki",\n      "id": "fuseki"', 1)
+    if case == "nan_literal":
+        if lock == "toolchain":
+            return canonical.replace(b'"version": "29.7.2"', b'"version": NaN', 1)
+        return canonical.replace(b'"version": "6.2.0"', b'"version": NaN', 1)
+    if case == "infinity_literal":
+        if lock == "toolchain":
+            return canonical.replace(b'"version": "29.7.2"', b'"version": Infinity', 1)
+        return canonical.replace(b'"version": "6.2.0"', b'"version": Infinity', 1)
+    if case == "lone_surrogate":
+        return canonical.replace(b'"license": "Apache-2.0"',
+                                 b'"license": "Apache-2.0\\ud800"', 1)
+    if case == "control_char":
+        return canonical.replace(b'"license": "Apache-2.0"',
+                                 b'"license": "Apache-2.0\nX"', 1)
+    if case == "trailing_document":
+        return canonical + b"{}\n"
+    if case == "nested_bad_type":
+        if lock == "toolchain":
+            return canonical.replace(b'"--version"', b'{"x": 1}', 1)
+        return canonical.replace(b'"output_image": "ocor/jena-fuseki:6.2.0"',
+                                 b'"output_image": ["ocor/jena-fuseki:6.2.0"]', 1)
+    raise AssertionError(case)
+
+
+@pytest.mark.parametrize("lock", ("toolchain", "services"))
+@pytest.mark.parametrize("case", _LOCK_RAW_CASES)
+def test_lock_nested_json_and_canonical_failures(lock_probe, monkeypatch, capsys, lock, case):
+    _lock_prepare_reproduction(lock_probe.root, lock, "original")
+    path = lock_probe.root / f"infra/{lock}.lock.json"
+    path.write_bytes(_lock_raw_bytes(lock_probe.root, lock, case))
+    before = _lock_snapshot(lock_probe.root)
+    code, reply, captured = _lock_check_only(lock_probe, monkeypatch, capsys)
+    assert "Traceback" not in captured.out + captured.err
+    assert code == 1 and reply["status"] == "FAIL" and reply["mode"] == "CHECK_ONLY"
+    assert "ud800" not in captured.out + captured.err
+    assert _lock_snapshot(lock_probe.root) == before
+
+
+@pytest.mark.parametrize("lock", ("toolchain", "services"))
+def test_lock_accepts_valid_unicode_scalar(lock_probe, monkeypatch, capsys, lock):
+    _lock_prepare_reproduction(lock_probe.root, lock, "original")
+    source = _lock_source_root()
+    canonical = (source / f"infra/{lock}.lock.json").read_bytes()
+    if lock == "toolchain":
+        raw = canonical.replace(b'"license": "Apache-2.0"',
+                                b'"license": "Apache-2.0\\ud83d\\ude00"', 1)
+    else:
+        raw = canonical.replace(b'"license": "Apache-2.0"',
+                                b'"license": "Apache-2.0\\ud83d\\ude00"', 1)
+    (lock_probe.root / f"infra/{lock}.lock.json").write_bytes(raw)
+    code, reply, captured = _lock_check_only(lock_probe, monkeypatch, capsys)
+    assert "Traceback" not in captured.out + captured.err
+    assert code == 0 and reply["status"] == "PASS" and reply["errors"] == []
+
+
+def test_lock_identity_oracle(lock_probe, monkeypatch, capsys):
+    import copy
+    import random
+    base = {lock: _lock_load_docs(lock_probe.root)[lock] for lock in ("toolchain", "services")}
+    assert tuple(item["id"] for item in base["toolchain"]["tools"]) == _LOCK_TOOL_IDS
+    assert tuple(item["id"] for item in base["services"]["services"]) == _LOCK_SERVICE_IDS
+
+    def verdict(docs):
+        _lock_write_doc(lock_probe.toolchain, docs["toolchain"])
+        _lock_write_doc(lock_probe.services, docs["services"])
+        code, reply, captured = _lock_check_only(lock_probe, monkeypatch, capsys)
+        assert "Traceback" not in captured.out + captured.err
+        return code, reply
+
+    def fresh():
+        return copy.deepcopy(base)
+
+    rng = random.Random(20261216)
+    for lock, key, ids in (("toolchain", "tools", _LOCK_TOOL_IDS),
+                           ("services", "services", _LOCK_SERVICE_IDS)):
+        for order in (list(reversed(ids)),
+                      ids[1:] + ids[:1],
+                      ids[len(ids) // 2:] + ids[:len(ids) // 2],
+                      *[rng.sample(ids, len(ids)) for _ in range(4)]):
+            docs = fresh()
+            by_id = {item["id"]: item for item in docs[lock][key]}
+            docs[lock][key] = [copy.deepcopy(by_id[name]) for name in order]
+            code, reply = verdict(docs)
+            assert code == 0 and reply["status"] == "PASS" and reply["errors"] == []
+    for lock, key, ids in (("toolchain", "tools", _LOCK_TOOL_IDS),
+                           ("services", "services", _LOCK_SERVICE_IDS)):
+        for position in range(len(ids)):
+            docs = fresh()
+            docs[lock][key].pop(position)
+            code, reply = verdict(docs)
+            assert code == 1 and reply["status"] == "FAIL"
+            docs = fresh()
+            docs[lock][key][position]["id"] = "synthetic-replacement"
+            code, reply = verdict(docs)
+            assert code == 1 and reply["status"] == "FAIL"
+            docs = fresh()
+            replacement = "kafka" if lock == "toolchain" else "docker"
+            docs[lock][key][position]["id"] = replacement
+            code, reply = verdict(docs)
+            assert code == 1 and reply["status"] == "FAIL"
+        docs = fresh()
+        docs[lock][key].append(copy.deepcopy(docs[lock][key][0]))
+        code, reply = verdict(docs)
+        assert code == 1 and reply["status"] == "FAIL"
+
+
+@pytest.mark.parametrize("stage", (
+    "validate_valid_change", "validate_invalid_change",
+    "admission_then_services_change", "admission_then_recipe_change",
+    "direct_recipe_mismatch", "provision_reread_change",
+    "provision_after_recipe_change",
+))
+def test_lock_variation_between_reads(lock_probe, monkeypatch, capsys, stage):
+    ci = lock_probe.ci
+    if stage == "validate_valid_change":
+        original = ci.validate_locks
+        def changed(repository):
+            docs = _lock_load_docs(lock_probe.root)
+            docs["services"]["services"].reverse()
+            _lock_write_doc(lock_probe.services, docs["services"])
+            errors = original(repository)
+            assert errors == []
+            return errors
+        monkeypatch.setattr(ci, "validate_locks", changed)
+        code, reply, captured = _lock_check_only(lock_probe, monkeypatch, capsys)
+        assert "Traceback" not in captured.out + captured.err
+        assert code == 1 and reply["status"] == "FAIL"
+    elif stage == "validate_invalid_change":
+        original = ci.validate_locks
+        def corrupt(repository):
+            lock_probe.toolchain.write_bytes(b"{")
+            return original(repository)
+        monkeypatch.setattr(ci, "validate_locks", corrupt)
+        code, reply, captured = _lock_check_only(lock_probe, monkeypatch, capsys)
+        assert "Traceback" not in captured.out + captured.err
+        assert code == 1 and reply["status"] == "FAIL"
+    elif stage == "admission_then_services_change":
+        original = ci._admit_locks
+        def change(repository):
+            admitted = original(repository)
+            docs = _lock_load_docs(lock_probe.root)
+            docs["services"]["services"].reverse()
+            _lock_write_doc(lock_probe.services, docs["services"])
+            return admitted
+        monkeypatch.setattr(ci, "_admit_locks", change)
+        code, reply, captured = _lock_check_only(lock_probe, monkeypatch, capsys)
+        assert "Traceback" not in captured.out + captured.err
+        assert code == 1 and reply["status"] == "FAIL"
+    elif stage == "admission_then_recipe_change":
+        original = ci._admit_locks
+        def change(repository):
+            admitted = original(repository)
+            lock_probe.recipe.write_text("FROM scratch\n", encoding="utf-8")
+            return admitted
+        monkeypatch.setattr(ci, "_admit_locks", change)
+        code, reply, captured = _lock_check_only(lock_probe, monkeypatch, capsys)
+        assert "Traceback" not in captured.out + captured.err
+        assert code == 1 and reply["status"] == "FAIL"
+    elif stage == "direct_recipe_mismatch":
+        docs = _lock_load_docs(lock_probe.root)
+        docs["services"]["services"].reverse()
+        wrong = _lock_canonical_bytes(docs["services"])
+        with pytest.raises(ci.BootstrapError):
+            ci._recipe(lock_probe.root, wrong)
+    elif stage in ("provision_reread_change", "provision_after_recipe_change"):
+        original = ci._admit_locks
+        calls = []
+        def change(repository):
+            admitted = original(repository)
+            docs = _lock_load_docs(lock_probe.root)
+            docs["services"]["services"].reverse()
+            _lock_write_doc(lock_probe.services, docs["services"])
+            return admitted
+        monkeypatch.setattr(ci, "_admit_locks", change)
+        if stage == "provision_after_recipe_change":
+            original_recipe = ci._admit_recipe
+            def recipe_change(repository, admitted):
+                result = original_recipe(repository, admitted)
+                docs = _lock_load_docs(lock_probe.root)
+                docs["services"]["services"].reverse()
+                _lock_write_doc(lock_probe.services, docs["services"])
+                return result
+            monkeypatch.setattr(ci, "_admit_recipe", recipe_change)
+        monkeypatch.setattr(ci, "run", lambda *a, **kw: calls.append((a, kw)))
+        with pytest.raises(ci.BootstrapError) as caught:
+            ci.provision(lock_probe.root, 600)
+        assert "lock" in str(caught.value).lower()
+        assert calls == []
+
+
+@pytest.mark.parametrize("fault", (
+    "missing_toolchain", "missing_services", "missing_recipe", "directory_toolchain",
+    "directory_recipe", "symlink_toolchain", "symlink_services", "hardlink_toolchain",
+    "oserror_read",
+))
+def test_lock_unavailable_inputs(lock_probe, monkeypatch, capsys, fault):
+    ci = lock_probe.ci
+    if fault == "missing_toolchain":
+        lock_probe.toolchain.unlink()
+    elif fault == "missing_services":
+        lock_probe.services.unlink()
+    elif fault == "missing_recipe":
+        lock_probe.recipe.unlink()
+    elif fault == "directory_toolchain":
+        lock_probe.toolchain.unlink()
+        lock_probe.toolchain.mkdir()
+    elif fault == "directory_recipe":
+        lock_probe.recipe.unlink()
+        lock_probe.recipe.mkdir()
+    elif fault in ("symlink_toolchain", "symlink_services"):
+        target = lock_probe.root / "infra/copy.lock.json"
+        path = lock_probe.toolchain if fault == "symlink_toolchain" else lock_probe.services
+        target.write_bytes(path.read_bytes())
+        path.unlink()
+        path.symlink_to(target)
+    elif fault == "hardlink_toolchain":
+        target = lock_probe.root / "infra/hard.lock.json"
+        target.hardlink_to(lock_probe.toolchain)
+    elif fault == "oserror_read":
+        original = ci._regular
+        def fail(path):
+            if path == lock_probe.toolchain:
+                raise OSError("synthetic-secret-lock-content")
+            return original(path)
+        monkeypatch.setattr(ci, "_regular", fail)
+    code, reply, captured = _lock_check_only(lock_probe, monkeypatch, capsys)
+    assert "Traceback" not in captured.out + captured.err
+    assert "synthetic-secret-lock-content" not in captured.out + captured.err
+    assert code == 1 and reply["status"] == "FAIL" and reply["mode"] == "CHECK_ONLY"
+
+
+@pytest.mark.parametrize("fault", (
+    "missing_toolchain_and_bad_services", "bad_toolchain_and_missing_recipe",
+    "surrogate_and_duplicate", "execute_invalid_lock_and_missing_env",
+    "execute_recipe_mismatch_and_missing_env",
+))
+def test_lock_combined_faults(lock_probe, monkeypatch, capsys, fault):
+    import copy
+    import json
+    import sys as _sys
+    ci = lock_probe.ci
+    calls = []
+    diagnostics = []
+    monkeypatch.setattr(ci, "run", lambda *a, **kw: calls.append((a, kw)))
+    monkeypatch.setattr(ci, "collect_stack_diagnostics",
+                        lambda *a, **kw: diagnostics.append((a, kw)))
+    if fault == "missing_toolchain_and_bad_services":
+        lock_probe.toolchain.unlink()
+        lock_probe.services.write_bytes(b"\xff")
+        code, reply, captured = _lock_check_only(lock_probe, monkeypatch, capsys)
+        assert code == 1 and reply["status"] == "FAIL"
+    elif fault == "bad_toolchain_and_missing_recipe":
+        lock_probe.toolchain.write_bytes(b"{")
+        lock_probe.recipe.unlink()
+        code, reply, captured = _lock_check_only(lock_probe, monkeypatch, capsys)
+        assert code == 1 and reply["status"] == "FAIL"
+    elif fault == "surrogate_and_duplicate":
+        docs = copy.deepcopy(lock_probe.docs)
+        docs["toolchain"]["tools"][0]["license"] = "\ud800"
+        docs["services"]["services"].append(copy.deepcopy(docs["services"]["services"][0]))
+        _lock_write_doc(lock_probe.toolchain, docs["toolchain"])
+        _lock_write_doc(lock_probe.services, docs["services"])
+        code, reply, captured = _lock_check_only(lock_probe, monkeypatch, capsys)
+        assert code == 1 and reply["status"] == "FAIL"
+    elif fault == "execute_invalid_lock_and_missing_env":
+        _lock_prepare_reproduction(lock_probe.root, "toolchain", "id")
+        monkeypatch.setattr(_sys, "argv", ["bootstrap_ci_environment.py", "--execute"])
+        code = ci.main()
+        captured = capsys.readouterr()
+        reply = json.loads(captured.out.splitlines()[-1])
+        assert code == 1 and reply["status"] == "FAIL"
+        assert "lock" in reply["error"].lower()
+    else:
+        lock_probe.recipe.write_text("FROM scratch\n", encoding="utf-8")
+        monkeypatch.setattr(_sys, "argv", ["bootstrap_ci_environment.py", "--execute"])
+        code = ci.main()
+        captured = capsys.readouterr()
+        reply = json.loads(captured.out.splitlines()[-1])
+        assert code == 1 and reply["status"] == "FAIL"
+        assert "recipe" in reply["error"].lower() or "lock" in reply["error"].lower()
+    assert "Traceback" not in captured.out + captured.err
+    assert calls == [] and diagnostics == []
+
+
+@pytest.mark.parametrize("mode", ("CHECK_ONLY", "EXECUTE"))
+@pytest.mark.parametrize("change", (
+    "wrong_from", "wrong_arg", "duplicate_from", "missing_arg",
+    "invalid_utf8", "symlink", "directory", "missing",
+))
+def test_lock_recipe_consistency_both_modes(lock_probe, monkeypatch, capsys, mode, change):
+    import json
+    import sys as _sys
+    source = _lock_source_root()
+    recipe = (source / "infra/fuseki/Dockerfile").read_bytes()
+    base_image = "eclipse-temurin@sha256:db1689535962d757a5adabf57387584ed543d38c0b9d1fe870123ea362ad73b0"
+    base_sha = "ba65f5867d2d4741b2ed9e2af5a0d4fbb447909894ab2a0c6bc4dac8997f4fe339c87b13c48d45d054977769f0f8bf763ea346b1f7792d5cdc458041bd43a132"
+    if change == "wrong_from":
+        lock_probe.recipe.write_bytes(recipe.replace(base_image.encode(), b"other@sha256:" + b"0" * 64))
+    elif change == "wrong_arg":
+        lock_probe.recipe.write_bytes(recipe.replace(base_sha.encode(), b"0" * 128))
+    elif change == "duplicate_from":
+        lock_probe.recipe.write_bytes(recipe + b"\nFROM " + base_image.encode() + b"\n")
+    elif change == "missing_arg":
+        lock_probe.recipe.write_bytes(b"\n".join(line for line in recipe.splitlines()
+                                                 if not line.startswith(b"ARG ")) + b"\n")
+    elif change == "invalid_utf8":
+        lock_probe.recipe.write_bytes(b"\xff")
+    elif change == "symlink":
+        other = lock_probe.root / "infra/fuseki/other"
+        other.write_bytes(recipe)
+        lock_probe.recipe.unlink()
+        lock_probe.recipe.symlink_to(other)
+    elif change == "directory":
+        lock_probe.recipe.unlink()
+        lock_probe.recipe.mkdir()
+    elif change == "missing":
+        lock_probe.recipe.unlink()
+    calls = []
+    diagnostics = []
+    ci = lock_probe.ci
+    monkeypatch.setattr(ci, "run", lambda *a, **kw: calls.append((a, kw)))
+    monkeypatch.setattr(ci, "collect_stack_diagnostics",
+                        lambda *a, **kw: diagnostics.append((a, kw)))
+    if mode == "CHECK_ONLY":
+        code, reply, captured = _lock_check_only(lock_probe, monkeypatch, capsys)
+    else:
+        monkeypatch.setattr(_sys, "argv", ["bootstrap_ci_environment.py", "--execute"])
+        code = ci.main()
+        captured = capsys.readouterr()
+        reply = json.loads(captured.out.splitlines()[-1])
+    assert "Traceback" not in captured.out + captured.err
+    assert code == 1 and reply["status"] == "FAIL"
+    if mode == "CHECK_ONLY":
+        assert reply["mode"] == "CHECK_ONLY" and reply["errors"]
+    assert "ud800" not in captured.out + captured.err
+    assert calls == [] and diagnostics == []
+
+
+@pytest.mark.parametrize("newline", (b"\n", b"\r\n"))
+def test_lock_recipe_consistency_valid_check_only(lock_probe, monkeypatch, capsys, newline):
+    source = _lock_source_root()
+    recipe = (source / "infra/fuseki/Dockerfile").read_bytes()
+    if newline != b"\n":
+        recipe = recipe.replace(b"\n", newline)
+    lock_probe.recipe.write_bytes(recipe)
+    code, reply, captured = _lock_check_only(lock_probe, monkeypatch, capsys)
+    assert "Traceback" not in captured.out + captured.err
+    assert code == 0 and reply == {"mode": "CHECK_ONLY", "status": "PASS", "errors": []}
+
+
+def test_lock_cli_repository_unavailable(lock_probe, monkeypatch, capsys):
+    import json
+    import sys as _sys
+    def fail():
+        raise lock_probe.ci.BootstrapError("synthetic-secret-repository")
+    monkeypatch.setattr(lock_probe.ci, "root", fail)
+    monkeypatch.setattr(_sys, "argv", ["bootstrap_ci_environment.py"])
+    code = lock_probe.ci.main()
+    captured = capsys.readouterr()
+    reply = json.loads(captured.out.splitlines()[-1])
+    assert code == 1 and reply["status"] == "FAIL"
+    assert "synthetic-secret-repository" not in captured.out + captured.err
+    assert "Traceback" not in captured.out + captured.err
