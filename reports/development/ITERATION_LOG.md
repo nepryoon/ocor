@@ -22079,3 +22079,34 @@ Controllare la disposition di OCOR-DEV-REM-0073-BOOTSTRAP-LOCK-BOUNDARIES. Se pr
   NOT_ESTABLISHED, PoC e Production NO-GO.
 
 Riprendere OCOR-DEV-REM-0073 da 5635833ca313aa70aebe9e6f18a7b7fe4093d810 in .ocor/worktrees/rem-0073-measured-weights su governed/ocor-dev-rem-0073-measured-weights, passo 30 di stima 4, senza limite di iterazioni per decisione del PO, ciclo 0. Applicare OCOR-DEV-REM-0073-BOOTSTRAP-LOCK-BOUNDARIES (2026-12-15), opzione 1 a 979dc312, con i vincoli comuni. Riallineare a origin/main senza riscrivere la storia. Preflight su checkout fresco con umask 022. Rimisurare i pin delle 75 teste accettate e 87 estese, stop su ulteriori pin. Contratto, inventario e matrice prima del RED per CHECK_ONLY e provisioning in scripts/bootstrap_ci_environment.py. Solo aggiunte al guard. Autocontrollo completo prima della coppia finale di regressioni di 0075 e REM-0038. Riscontrare i 943 legami.
+
+## 2026-12-16T17:54:02Z — OCOR-DEV-REM-0073, passo 30 di stima 4, senza limite di iterazioni per decisione del PO, ciclo 0
+
+- OpenCode, modello opencode-go/deepseek-v4.1-flash#max, fornitore DeepSeek, subentra a Codex
+  (OpenAI, gpt-6.3-astra, iterazioni 1–29) secondo OPENCODE-RUOLI del 16 dicembre 2026.
+  Base 3ddc1e8190eb195bf845d831ea2b8924c98cc418 dopo l'integrazione della PR #1038. Branch governed/ocor-dev-rem-0073-measured-weights
+  in .ocor/worktrees/rem-0073-measured-weights, HEAD ce05453aaf27c3c8ba9c040f8486ebf8cc7360d1; merge di allineamento cc08db96727351e3c3d375a68819ebb099882bec
+  con i soli tre file di stato. Decisione OCOR-DEV-REM-0073-BOOTSTRAP-LOCK-BOUNDARIES,
+  opzione 1, testo a 979dc3124aafa4d603cc2b6d1bb5147d54f2846a, SHA-256 421beb12;
+  disposition a 67b17f63c5a53af6a6ac72fd41529777c713d2c2.
+- Inventari ripetuti a 75 teste accettate e 87 estese: per il delta del passo 30
+  solo OCOR-DEV-0075 fissa il guard e OCOR-DEV-REM-0038 estesa fissa il bootstrap;
+  nessun nuovo pin. Confermati 943 legami delle sei triple conservate.
+  Contratto a484d4ca; RED caec23ba con 98 FAIL e 120 PASS su 218 casi;
+  GREEN 3b01c88e con 218 PASS, zero skip. Regressione collegata 2032 PASS e
+  952 sottocasi in 88,03 s, zero skip. Ruff e mypy PASS. Prova diagnostica su
+  stack effimero: CHECK_ONLY PASS, bootstrap con 11 READY e 15 container,
+  teardown senza residui, immagine governata invariata. Nessun credito qualificante.
+- Decisione di redazione dei log: home sostituita da ~ e spazi finali rimossi nei
+  log live. Depositi testuali in artefacts; ammissioni puntuali nel validatore del
+  piano e assestamento del digest a ce05453a. La richiesta #1038, rimasta aperta da
+  un'iterazione interrotta, è stata integrata con i 13 check verdi sull'HEAD esatto.
+- Autocontrollo: aggiunte le righe del delta per i percorsi di ammissione dei lock,
+  inclusi decodifica rigorosa, chiavi uniche, numeri finiti, scalari Unicode,
+  tipi e forme chiusi, identità esatte, riletture, ricetta e traduzione errori.
+  Tabella trasversale completa, scansione meccanica delle celle, regressioni finali
+  misurate di 0075 e REM-0038, gate locale, revisione preventiva, campagna e
+  verifica restano aperti. REM-0074 attende un verifier ammesso.
+  E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+Riprendere OCOR-DEV-REM-0073 da ce05453aaf27c3c8ba9c040f8486ebf8cc7360d1 in .ocor/worktrees/rem-0073-measured-weights su governed/ocor-dev-rem-0073-measured-weights, passo 31 di stima 4, senza limite di iterazioni per decisione del PO, ciclo 0. Completare l'autocontrollo trasversale e la scansione meccanica delle celle sul delta; eseguire le regressioni finali misurate di OCOR-DEV-0075 e OCOR-DEV-REM-0038 con supersession, manifest reversibile e B2; riscontrare i 943 legami delle altre sei triple; eseguire PRE-CAMPAIGN-GATE e chiedere la revisione preventiva. Applicare OCOR-DEV-REM-0073-INPUT-DRIFT del 14 dicembre 2026, opzione 1, per predecessori e depositi.
