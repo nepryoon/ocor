@@ -1,0 +1,156 @@
+FFFFFFFFFFFFFFFF                                                         [100%]
+=================================== FAILURES ===================================
+_____ test_finalization_attempts_every_release_before_publication[none-1] ______
+reports/tests/test_qualifying_campaign_guard.py:3015: in test_finalization_attempts_every_release_before_publication
+    assert not premature
+E   AssertionError: assert not ['stop', 'sampler', 'export', 'recorder', 'log', 'xml']
+----------------------------- Captured stdout call -----------------------------
+{"status": "PASS", "counts": {"tests": 1, "failures": 0, "errors": 0, "skipped": 0}, "duration_seconds": 1, "candidate_head": null, "required_modules": ["test_ocor_dev_0048"], "po_decision_required": false}
+____ test_finalization_attempts_every_release_before_publication[none-5401] ____
+reports/tests/test_qualifying_campaign_guard.py:3015: in test_finalization_attempts_every_release_before_publication
+    assert not premature
+E   AssertionError: assert not ['stop']
+----------------------------- Captured stdout call -----------------------------
+{"status": "FAIL", "error": "90-minute campaign limit reached", "po_decision_required": false}
+_____ test_finalization_attempts_every_release_before_publication[stop-1] ______
+reports/tests/test_qualifying_campaign_guard.py:3014: in test_finalization_attempts_every_release_before_publication
+    assert events == ['stop', 'health', 'sampler', 'export', 'recorder', 'log', 'xml']
+E   AssertionError: assert ['stop', 'health'] == ['stop', 'hea...', 'log', ...]
+E
+E     Right contains 5 more items, first extra item: 'sampler'
+E     Use -v to get more diff
+----------------------------- Captured stdout call -----------------------------
+{"status": "PASS", "counts": {"tests": 1, "failures": 0, "errors": 0, "skipped": 0}, "duration_seconds": 1, "candidate_head": null, "required_modules": ["test_ocor_dev_0048"], "po_decision_required": false}
+{"status": "FAIL", "mode": "FULL", "error": "could not reap pytest process", "error_type": "CampaignError"}
+____ test_finalization_attempts_every_release_before_publication[stop-5401] ____
+reports/tests/test_qualifying_campaign_guard.py:3015: in test_finalization_attempts_every_release_before_publication
+    assert not premature
+E   AssertionError: assert not ['stop']
+----------------------------- Captured stdout call -----------------------------
+{"status": "FAIL", "error": "90-minute campaign limit reached", "po_decision_required": false, "cleanup_errors": ["could not reap pytest process"]}
+____ test_finalization_attempts_every_release_before_publication[sampler-1] ____
+reports/tests/test_qualifying_campaign_guard.py:3014: in test_finalization_attempts_every_release_before_publication
+    assert events == ['stop', 'health', 'sampler', 'export', 'recorder', 'log', 'xml']
+E   AssertionError: assert ['stop', 'health', 'sampler'] == ['stop', 'hea...', 'log', ...]
+E
+E     Right contains 4 more items, first extra item: 'export'
+E     Use -v to get more diff
+----------------------------- Captured stdout call -----------------------------
+{"status": "PASS", "counts": {"tests": 1, "failures": 0, "errors": 0, "skipped": 0}, "duration_seconds": 1, "candidate_head": null, "required_modules": ["test_ocor_dev_0048"], "po_decision_required": false}
+{"status": "FAIL", "mode": "FULL", "error": "join failed", "error_type": "RuntimeError"}
+__ test_finalization_attempts_every_release_before_publication[sampler-5401] ___
+reports/tests/test_qualifying_campaign_guard.py:3014: in test_finalization_attempts_every_release_before_publication
+    assert events == ['stop', 'health', 'sampler', 'export', 'recorder', 'log', 'xml']
+E   AssertionError: assert ['stop', 'health', 'sampler'] == ['stop', 'hea...', 'log', ...]
+E
+E     Right contains 4 more items, first extra item: 'export'
+E     Use -v to get more diff
+----------------------------- Captured stdout call -----------------------------
+{"status": "FAIL", "error": "90-minute campaign limit reached", "po_decision_required": false}
+{"status": "FAIL", "mode": "FULL", "error": "join failed", "error_type": "RuntimeError"}
+____ test_finalization_attempts_every_release_before_publication[export-1] _____
+reports/tests/test_qualifying_campaign_guard.py:3014: in test_finalization_attempts_every_release_before_publication
+    assert events == ['stop', 'health', 'sampler', 'export', 'recorder', 'log', 'xml']
+E   AssertionError: assert ['stop', 'hea...er', 'export'] == ['stop', 'hea...', 'log', ...]
+E
+E     Right contains 3 more items, first extra item: 'recorder'
+E     Use -v to get more diff
+----------------------------- Captured stdout call -----------------------------
+{"status": "PASS", "counts": {"tests": 1, "failures": 0, "errors": 0, "skipped": 0}, "duration_seconds": 1, "candidate_head": null, "required_modules": ["test_ocor_dev_0048"], "po_decision_required": false}
+{"status": "FAIL", "mode": "FULL", "error": "fixture error", "error_type": "OSError"}
+___ test_finalization_attempts_every_release_before_publication[export-5401] ___
+reports/tests/test_qualifying_campaign_guard.py:3014: in test_finalization_attempts_every_release_before_publication
+    assert events == ['stop', 'health', 'sampler', 'export', 'recorder', 'log', 'xml']
+E   AssertionError: assert ['stop', 'hea...er', 'export'] == ['stop', 'hea...', 'log', ...]
+E
+E     Right contains 3 more items, first extra item: 'recorder'
+E     Use -v to get more diff
+----------------------------- Captured stdout call -----------------------------
+{"status": "FAIL", "error": "90-minute campaign limit reached", "po_decision_required": false}
+{"status": "FAIL", "mode": "FULL", "error": "fixture error", "error_type": "OSError"}
+___ test_finalization_attempts_every_release_before_publication[recorder-1] ____
+reports/tests/test_qualifying_campaign_guard.py:3015: in test_finalization_attempts_every_release_before_publication
+    assert not premature
+E   AssertionError: assert not ['stop', 'sampler', 'export', 'recorder']
+----------------------------- Captured stdout call -----------------------------
+{"status": "PASS", "counts": {"tests": 1, "failures": 0, "errors": 0, "skipped": 0}, "duration_seconds": 1, "candidate_head": null, "required_modules": ["test_ocor_dev_0048"], "po_decision_required": false}
+{"status": "FAIL", "error": "fixture error"}
+__ test_finalization_attempts_every_release_before_publication[recorder-5401] __
+reports/tests/test_qualifying_campaign_guard.py:3015: in test_finalization_attempts_every_release_before_publication
+    assert not premature
+E   AssertionError: assert not ['stop']
+----------------------------- Captured stdout call -----------------------------
+{"status": "FAIL", "error": "90-minute campaign limit reached", "po_decision_required": false}
+{"status": "FAIL", "error": "fixture error"}
+______ test_finalization_attempts_every_release_before_publication[log-1] ______
+reports/tests/test_qualifying_campaign_guard.py:3014: in test_finalization_attempts_every_release_before_publication
+    assert events == ['stop', 'health', 'sampler', 'export', 'recorder', 'log', 'xml']
+E   AssertionError: assert ['stop', 'hea...order', 'log'] == ['stop', 'hea...', 'log', ...]
+E
+E     Right contains one more item: 'xml'
+E     Use -v to get more diff
+----------------------------- Captured stdout call -----------------------------
+{"status": "PASS", "counts": {"tests": 1, "failures": 0, "errors": 0, "skipped": 0}, "duration_seconds": 1, "candidate_head": null, "required_modules": ["test_ocor_dev_0048"], "po_decision_required": false}
+{"status": "FAIL", "mode": "FULL", "error": "fixture error", "error_type": "OSError"}
+____ test_finalization_attempts_every_release_before_publication[log-5401] _____
+reports/tests/test_qualifying_campaign_guard.py:3014: in test_finalization_attempts_every_release_before_publication
+    assert events == ['stop', 'health', 'sampler', 'export', 'recorder', 'log', 'xml']
+E   AssertionError: assert ['stop', 'hea...order', 'log'] == ['stop', 'hea...', 'log', ...]
+E
+E     Right contains one more item: 'xml'
+E     Use -v to get more diff
+----------------------------- Captured stdout call -----------------------------
+{"status": "FAIL", "error": "90-minute campaign limit reached", "po_decision_required": false}
+{"status": "FAIL", "mode": "FULL", "error": "fixture error", "error_type": "OSError"}
+______ test_finalization_attempts_every_release_before_publication[xml-1] ______
+reports/tests/test_qualifying_campaign_guard.py:3015: in test_finalization_attempts_every_release_before_publication
+    assert not premature
+E   AssertionError: assert not ['stop', 'sampler', 'export', 'recorder', 'log', 'xml']
+----------------------------- Captured stdout call -----------------------------
+{"status": "PASS", "counts": {"tests": 1, "failures": 0, "errors": 0, "skipped": 0}, "duration_seconds": 1, "candidate_head": null, "required_modules": ["test_ocor_dev_0048"], "po_decision_required": false}
+{"status": "FAIL", "mode": "FULL", "error": "fixture error", "error_type": "OSError"}
+____ test_finalization_attempts_every_release_before_publication[xml-5401] _____
+reports/tests/test_qualifying_campaign_guard.py:3015: in test_finalization_attempts_every_release_before_publication
+    assert not premature
+E   AssertionError: assert not ['stop']
+----------------------------- Captured stdout call -----------------------------
+{"status": "FAIL", "error": "90-minute campaign limit reached", "po_decision_required": false}
+{"status": "FAIL", "mode": "FULL", "error": "fixture error", "error_type": "OSError"}
+___ test_finalization_attempts_every_release_before_publication[combined-1] ____
+reports/tests/test_qualifying_campaign_guard.py:3014: in test_finalization_attempts_every_release_before_publication
+    assert events == ['stop', 'health', 'sampler', 'export', 'recorder', 'log', 'xml']
+E   AssertionError: assert ['stop', 'health'] == ['stop', 'hea...', 'log', ...]
+E
+E     Right contains 5 more items, first extra item: 'sampler'
+E     Use -v to get more diff
+----------------------------- Captured stdout call -----------------------------
+{"status": "PASS", "counts": {"tests": 1, "failures": 0, "errors": 0, "skipped": 0}, "duration_seconds": 1, "candidate_head": null, "required_modules": ["test_ocor_dev_0048"], "po_decision_required": false}
+{"status": "FAIL", "mode": "FULL", "error": "could not reap pytest process", "error_type": "CampaignError"}
+__ test_finalization_attempts_every_release_before_publication[combined-5401] __
+reports/tests/test_qualifying_campaign_guard.py:3014: in test_finalization_attempts_every_release_before_publication
+    assert events == ['stop', 'health', 'sampler', 'export', 'recorder', 'log', 'xml']
+E   AssertionError: assert ['stop', 'health', 'sampler'] == ['stop', 'hea...', 'log', ...]
+E
+E     Right contains 4 more items, first extra item: 'export'
+E     Use -v to get more diff
+----------------------------- Captured stdout call -----------------------------
+{"status": "FAIL", "error": "90-minute campaign limit reached", "po_decision_required": false, "cleanup_errors": ["could not reap pytest process"]}
+{"status": "FAIL", "mode": "FULL", "error": "join failed", "error_type": "RuntimeError"}
+=========================== short test summary info ============================
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_finalization_attempts_every_release_before_publication[none-1]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_finalization_attempts_every_release_before_publication[none-5401]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_finalization_attempts_every_release_before_publication[stop-1]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_finalization_attempts_every_release_before_publication[stop-5401]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_finalization_attempts_every_release_before_publication[sampler-1]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_finalization_attempts_every_release_before_publication[sampler-5401]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_finalization_attempts_every_release_before_publication[export-1]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_finalization_attempts_every_release_before_publication[export-5401]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_finalization_attempts_every_release_before_publication[recorder-1]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_finalization_attempts_every_release_before_publication[recorder-5401]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_finalization_attempts_every_release_before_publication[log-1]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_finalization_attempts_every_release_before_publication[log-5401]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_finalization_attempts_every_release_before_publication[xml-1]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_finalization_attempts_every_release_before_publication[xml-5401]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_finalization_attempts_every_release_before_publication[combined-1]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_finalization_attempts_every_release_before_publication[combined-5401]
+16 failed in 0.67s
