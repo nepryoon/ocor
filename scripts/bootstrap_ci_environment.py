@@ -11,13 +11,15 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import platform
 import re
 import subprocess
 import sys
 import threading
 import time
+from datetime import datetime
 from pathlib import Path
-from typing import Any, Callable, TypedDict
+from typing import Any, Callable, NoReturn, TypedDict
 
 from acquire_fuseki_archive import SOURCES, acquire, build_context
 from bootstrap_development_environment import GENERATED_SECRET_KEYS, replace_env, write_secret_file
@@ -559,6 +561,202 @@ class _Rejected(BootstrapError):
     """Only locally defined messages may cross the provisioning boundary."""
 
 
+class _LockRejected(_Rejected):
+    """Lock and recipe admission failed before any provisioning action."""
+
+
+_LOCK_TOOL_IDS = frozenset({
+    "docker", "git", "github-cli", "java", "node", "python", "ruff", "typescript", "uv",
+})
+_LOCK_SERVICE_IDS = frozenset({
+    "fuseki", "kafka", "keycloak", "opa", "openbao", "postgresql", "qdrant", "seaweedfs",
+    "spire-agent", "spire-server", "temporal", "temporal-admin-tools", "terminusdb", "typedb",
+})
+_LOCK_SHA256 = re.compile(r"^[0-9a-f]{64}$")
+_LOCK_SHA512 = re.compile(r"^[0-9a-f]{128}$")
+_LOCK_IMAGE = re.compile(r"^[^\s@]+@sha256:([0-9a-f]{64})$")
+_LOCK_ID = re.compile(r"^[a-z0-9-]+$")
+_LOCK_SOURCE = re.compile(r"^https://")
+_LOCK_COMMAND = re.compile(r"^[a-zA-Z0-9._-]+$")
+_LOCK_VERSION_ENV = re.compile(r"^[A-Z][A-Z0-9_]*$")
+_LOCK_DOCKERFILE = re.compile(r"^infra/[A-Za-z0-9_./-]+$")
+_LOCK_OUTPUT_IMAGE = re.compile(r"^[a-z0-9_./-]+:[a-zA-Z0-9_.-]+$")
+
+
+def _lock_fail() -> NoReturn:
+    raise _LockRejected("invalid bootstrap locks") from None
+
+
+def _lock_str(value: object) -> str:
+    if not isinstance(value, str) or type(value) is not str:
+        _lock_fail()
+    return value
+
+
+def _lock_dict(value: object) -> dict[str, Any]:
+    if not isinstance(value, dict) or type(value) is not dict:
+        _lock_fail()
+    return value
+
+
+def _lock_list(value: object) -> list[Any]:
+    if not isinstance(value, list) or type(value) is not list:
+        _lock_fail()
+    return value
+
+
+def _lock_strict_json(data: bytes) -> dict[str, Any]:
+    def unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+        result = dict(pairs)
+        if len(result) != len(pairs):
+            raise ValueError
+        return result
+
+    def constant(value: str) -> Any:
+        raise ValueError
+
+    def finite(value: str) -> float:
+        number = float(value)
+        if not math.isfinite(number):
+            raise ValueError
+        return number
+
+    try:
+        text = data.decode("utf-8")
+        value = json.loads(text, object_pairs_hook=unique, parse_constant=constant, parse_float=finite)
+        if type(value) is not dict:
+            _lock_fail()
+        canonical = json.dumps(value, indent=2, sort_keys=True) + "\n"
+        if canonical != text or canonical.encode("utf-8") != data:
+            _lock_fail()
+        json.dumps(value, ensure_ascii=False, allow_nan=False).encode("utf-8")
+    except (UnicodeDecodeError, ValueError, TypeError, RecursionError, OverflowError):
+        _lock_fail()
+    return value
+
+
+def _lock_root(doc: dict[str, Any], key: str) -> None:
+    if set(doc) != {"schema_version", "architecture", "acquired_at", key}:
+        _lock_fail()
+    if _lock_str(doc["schema_version"]) != "1.0":
+        _lock_fail()
+    if _lock_str(doc["architecture"]) != platform.machine():
+        _lock_fail()
+    acquired = _lock_str(doc["acquired_at"])
+    try:
+        datetime.fromisoformat(acquired.replace("Z", "+00:00"))
+    except ValueError:
+        _lock_fail()
+
+
+def _lock_ids(items: list[Any], expected: frozenset[str], count: int) -> None:
+    if len(items) != count:
+        _lock_fail()
+    ids = [_lock_str(_lock_dict(item).get("id")) for item in items]
+    if len(set(ids)) != count or set(ids) != expected:
+        _lock_fail()
+
+
+def _lock_tools(doc: dict[str, Any]) -> None:
+    _lock_root(doc, "tools")
+    items = _lock_list(doc["tools"])
+    common = {"id", "version", "source", "official_source", "license", "provider", "integrity"}
+    for raw in items:
+        item = _lock_dict(raw)
+        provider = _lock_str(item.get("provider"))
+        if provider == "container":
+            if set(item) != common | {"container_image", "version_env"}:
+                _lock_fail()
+            match = _LOCK_IMAGE.fullmatch(_lock_str(item["container_image"]))
+            if match is None or match.group(1) != _lock_str(item["integrity"]):
+                _lock_fail()
+            if _LOCK_VERSION_ENV.fullmatch(_lock_str(item["version_env"])) is None:
+                _lock_fail()
+        elif provider in ("host", "repository"):
+            if set(item) != common | {"command", "version_args", "version_pattern"}:
+                _lock_fail()
+            if _LOCK_COMMAND.fullmatch(_lock_str(item["command"])) is None:
+                _lock_fail()
+            args = _lock_list(item["version_args"])
+            if not args or any(type(argument) is not str for argument in args):
+                _lock_fail()
+            pattern = _lock_str(item["version_pattern"])
+            if not pattern:
+                _lock_fail()
+            try:
+                re.compile(pattern)
+            except re.error:
+                _lock_fail()
+        else:
+            _lock_fail()
+        if _LOCK_ID.fullmatch(_lock_str(item["id"])) is None:
+            _lock_fail()
+        if not _lock_str(item["version"]) or not _lock_str(item["license"]):
+            _lock_fail()
+        if item["official_source"] is not True:
+            _lock_fail()
+        if _LOCK_SOURCE.match(_lock_str(item["source"])) is None:
+            _lock_fail()
+        if _LOCK_SHA256.fullmatch(_lock_str(item["integrity"])) is None:
+            _lock_fail()
+    _lock_ids(items, _LOCK_TOOL_IDS, len(_LOCK_TOOL_IDS))
+
+
+def _lock_services(doc: dict[str, Any]) -> None:
+    _lock_root(doc, "services")
+    items = _lock_list(doc["services"])
+    common = {"id", "version", "source", "official_source", "license"}
+    build_fields = {"base_image", "dockerfile", "output_image", "output_sha256", "source_sha512"}
+    for raw in items:
+        item = _lock_dict(raw)
+        has_image = "image" in item
+        has_build = "build" in item
+        if has_image == has_build:
+            _lock_fail()
+        if has_image:
+            if set(item) != common | {"image"}:
+                _lock_fail()
+            if _LOCK_IMAGE.fullmatch(_lock_str(item["image"])) is None:
+                _lock_fail()
+        else:
+            if set(item) != common | {"build"}:
+                _lock_fail()
+            build = _lock_dict(item["build"])
+            if set(build) != build_fields:
+                _lock_fail()
+            if _LOCK_IMAGE.fullmatch(_lock_str(build["base_image"])) is None:
+                _lock_fail()
+            if _LOCK_DOCKERFILE.fullmatch(_lock_str(build["dockerfile"])) is None:
+                _lock_fail()
+            if _LOCK_OUTPUT_IMAGE.fullmatch(_lock_str(build["output_image"])) is None:
+                _lock_fail()
+            if _LOCK_SHA256.fullmatch(_lock_str(build["output_sha256"])) is None:
+                _lock_fail()
+            if _LOCK_SHA512.fullmatch(_lock_str(build["source_sha512"])) is None:
+                _lock_fail()
+        if _LOCK_ID.fullmatch(_lock_str(item["id"])) is None:
+            _lock_fail()
+        if not _lock_str(item["version"]) or not _lock_str(item["license"]):
+            _lock_fail()
+        if item["official_source"] is not True:
+            _lock_fail()
+        if _LOCK_SOURCE.match(_lock_str(item["source"])) is None:
+            _lock_fail()
+    _lock_ids(items, _LOCK_SERVICE_IDS, len(_LOCK_SERVICE_IDS))
+
+
+def _verify_admitted(repository: Path, admitted: dict[str, bytes]) -> None:
+    try:
+        for name in ("toolchain", "services"):
+            if _regular(repository / f"infra/{name}.lock.json") != admitted[name]:
+                raise _LockRejected("bootstrap locks changed between reads")
+    except _LockRejected:
+        raise
+    except (BootstrapError, OSError, ValueError, TypeError, KeyError, IndexError, AttributeError,
+            OverflowError, RecursionError, subprocess.SubprocessError):
+        _lock_fail()
+
+
 def _response_object(text: str, label: str) -> dict[str, Any]:
     def unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
         result = dict(pairs)
@@ -676,8 +874,11 @@ def _regular(path: Path) -> bytes:
     return path.read_bytes()
 
 
-def _recipe(repository: Path) -> tuple[list[dict[str, Any]], dict[str, Any], str, bytes]:
-    lock = _response_object(_regular(repository / "infra/services.lock.json").decode("utf-8"), "services lock")
+def _recipe(repository: Path, admitted_services: bytes | None = None) -> tuple[list[dict[str, Any]], dict[str, Any], str, bytes]:
+    raw = _regular(repository / "infra/services.lock.json")
+    if admitted_services is not None and raw != admitted_services:
+        raise _Rejected("bootstrap locks changed between reads")
+    lock = _response_object(raw.decode("utf-8"), "services lock")
     rows = lock.get("services")
     if not isinstance(rows, list):
         raise _Rejected("invalid service list")
@@ -708,6 +909,49 @@ def _recipe(repository: Path) -> tuple[list[dict[str, Any]], dict[str, Any], str
     if bases != ["FROM " + build["base_image"]] or digests != ["ARG FUSEKI_SHA512=" + build["source_sha512"]]:
         raise _Rejected("Fuseki recipe differs from the locked base/source")
     return rows, build, images["spire-server"], recipe
+
+
+def _admit_locks(repository: Path) -> dict[str, bytes]:
+    admitted: dict[str, bytes] = {}
+    try:
+        for name in ("toolchain", "services"):
+            admitted[name] = _regular(repository / f"infra/{name}.lock.json")
+        _lock_tools(_lock_strict_json(admitted["toolchain"]))
+        _lock_services(_lock_strict_json(admitted["services"]))
+    except _LockRejected:
+        raise
+    except (BootstrapError, OSError, ValueError, TypeError, KeyError, IndexError, AttributeError,
+            OverflowError, RecursionError, subprocess.SubprocessError):
+        _lock_fail()
+    try:
+        errors = validate_locks(repository)
+        if type(errors) is not list or errors or any(type(item) is not str for item in errors):
+            _lock_fail()
+    except _LockRejected:
+        raise
+    except (BootstrapError, OSError, ValueError, TypeError, KeyError, IndexError, AttributeError,
+            OverflowError, RecursionError, subprocess.SubprocessError):
+        _lock_fail()
+    _verify_admitted(repository, admitted)
+    return admitted
+
+
+def _admit_recipe(repository: Path, admitted: dict[str, bytes]) -> tuple[list[dict[str, Any]], dict[str, Any], str, bytes]:
+    try:
+        return _recipe(repository, admitted["services"])
+    except _LockRejected:
+        raise
+    except _Rejected as exc:
+        raise _LockRejected(str(exc)) from None
+    except (BootstrapError, OSError, ValueError, TypeError, KeyError, IndexError, AttributeError,
+            OverflowError, RecursionError, subprocess.SubprocessError):
+        _lock_fail()
+
+
+def _check_bootstrap_locks(repository: Path) -> list[str]:
+    admitted = _admit_locks(repository)
+    _admit_recipe(repository, admitted)
+    return []
 
 
 def _validate_archive(repository: Path, archive: Path, result: dict[str, object], digest: str) -> None:
@@ -812,22 +1056,24 @@ def _provision(repository: Path, timeout: int) -> dict[str, object]:
                 time.sleep(min(2 ** attempt, budget()))
         return result
 
-    errors = validate_locks(repository)
-    if not isinstance(errors, list) or errors:
-        raise _Rejected("invalid bootstrap locks")
+    budget()
+    admitted = _admit_locks(repository)
+    services, fuseki, server_image, recipe = _admit_recipe(repository, admitted)
+    _verify_admitted(repository, admitted)
     env_file = repository / ".ocor/bootstrap.env"
     if env_file.parent.is_symlink() or env_file.is_symlink() or env_file.exists():
         raise BootstrapError("CI provisioning requires a fresh worktree-local credential file")
     present = _provision_execute(repository, ["docker", "ps", "-aq", "--filter", "label=com.docker.compose.project=ocor-bootstrap"], "single stack guard", min(30, budget()))
     if present.strip():
         raise BootstrapError("reset the existing ocor-bootstrap stack before CI provisioning")
-    services, fuseki, server_image, recipe = _recipe(repository)
+    _verify_admitted(repository, admitted)
     for service in services:
         if "image" in service:
             result = bounded_retry(["docker", "pull", service["image"]], operation_timeout=timeout)
             if result.returncode:
                 raise BootstrapError(f"pinned pull failed: {service['id']}")
     archive, acquisition = acquire(repository, timeout=budget())
+    _verify_admitted(repository, admitted)
     _validate_archive(repository, archive, acquisition, fuseki["source_sha512"])
     with build_context(repository, archive) as context:
         if (not isinstance(context, Path) or context.parent != repository / ".ocor"
@@ -907,7 +1153,11 @@ def main() -> int:
     args = parser.parse_args()
     if not 1 <= args.timeout <= 600:
         parser.error("timeout must be between 1 and 600 seconds")
-    repository = root()
+    try:
+        repository = root()
+    except (BootstrapError, OSError, ValueError, subprocess.SubprocessError):
+        print(json.dumps({"status": "FAIL", "error": "invalid bootstrap repository"}))
+        return 1
     if args.teardown:
         if not args.execute:
             print(json.dumps({"mode": "CHECK_ONLY", "operation": "teardown", "status": "PASS"}))
@@ -919,12 +1169,21 @@ def main() -> int:
             print(json.dumps({"status": "FAIL", "operation": "teardown", "error": str(exc)}))
             return 1
     if not args.execute:
-        errors = validate_locks(repository)
+        try:
+            errors = _check_bootstrap_locks(repository)
+        except (BootstrapError, OSError, ValueError, TypeError, KeyError, IndexError, AttributeError,
+                OverflowError, RecursionError, subprocess.SubprocessError) as exc:
+            message = str(exc) if isinstance(exc, _Rejected) else "invalid bootstrap locks"
+            print(json.dumps({"mode": "CHECK_ONLY", "status": "FAIL", "errors": [message]}))
+            return 1
         print(json.dumps({"mode": "CHECK_ONLY", "status": "FAIL" if errors else "PASS", "errors": errors}))
         return int(bool(errors))
     try:
         print(json.dumps(provision(repository, args.timeout), indent=2, sort_keys=True))
         return 0
+    except _LockRejected as exc:
+        print(json.dumps({"status": "FAIL", "error": str(exc)}))
+        return 1
     except (BootstrapError, OSError, ValueError, subprocess.SubprocessError) as exc:
         print(json.dumps({"status": "FAIL", "error": str(exc)}))
         try:
