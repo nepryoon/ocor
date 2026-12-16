@@ -1901,3 +1901,81 @@ Rollback reverts the bootstrap helper/entry-point edits, the appended guard tail
 the README/artefact deposits and the exact plan allowlist admissions together.
 No change to `ocor_bootstrap_lib.py`, other consumers, locks, images, workflows,
 selection, existing tests, thresholds, sealed evidence or claims.
+
+### Step 30 results: RED, GREEN, CLI and disposable stack
+
+Contract `a484d4ca`, RED tests `caec23ba`, GREEN implementation `3b01c88e`,
+followed by a non-destructive alignment merge `cc08db96` of `origin/main`
+`3ddc1e81` (state files only). Implementer: OpenCode, model
+`opencode-go/deepseek-v4.1-flash#max`, provider DeepSeek. `OPENCODE-RUOLI`
+(2026-12-16): the previous implementer of this unit was Codex (OpenAI,
+`gpt-6.3-astra`, iterations 1–29); both providers remain declared. The
+decision request disposition is on branch
+`governed/decision-request-rem0073-bootstrap-lock-boundaries` at `67b17f63`;
+the interrupted state sync PR #1038 that registered it was integrated as
+`3ddc1e81`.
+
+RED used the frozen runtime `ocor-runtime/.venv/bin/python` (Python 3.12.11):
+`python -m pytest -q --tb=line -p no:cacheprovider reports/tests/test_qualifying_campaign_guard.py -k 'test_lock_'`
+on `caec23ba` with the old bootstrap script: exit 1, 98 failed, 120 passed,
+1159 deselected in 1.05s. Raw output SHA-256
+`de938cd9de75fcbb62b8103b183a819ea3b2f9d7d2e924da896f5e1bd0a30ad7`.
+The failure classes were the eight tracebacks without JSON (missing, invalid
+UTF-8, syntax and non-object root for both locks), twelve improper PASSes
+(empty list, numeric id, lone surrogate and the three non-finite numbers for
+both locks), unchecked recipe in CHECK_ONLY, missing lock error translation in
+execute mode, and absent or incorrect read-consistency rejections.
+
+GREEN on `3b01c88e` with the same command: 218 passed, 0 failed, 0 skipped in
+3.35s. Related regression with
+`reports/tests/{test_qualifying_campaign_guard,test_bootstrap_lock_validation,test_fuseki_archive_acquisition,test_ci_fuseki_archive,test_local_lane_campaign,test_kind_teardown_observation}.py`:
+2032 passed, 952 subtests passed, zero skips in 88.03s. `ruff check` on the
+changed script and test module and `mypy` on `scripts/bootstrap_ci_environment.py`
+both exited 0. The reproduced decision-request matrix (26 cases) is deterministic
+across two runs and gives 2 PASS, 24 FAIL, zero NO_JSON and zero tracebacks.
+
+Disposable stack diagnostic, clean shell, detached worktree of `3b01c88e`,
+`umask 022`, frozen runtime synced offline, archive copy SHA-512
+`ba65f5867d2d4741b2ed9e2af5a0d4fbb447909894ab2a0c6bc4dac8997f4fe339c87b13c48d45d054977769f0f8bf763ea346b1f7792d5cdc458041bd43a132`
+checked before use. `scripts/bootstrap_ci_environment.py` CHECK_ONLY returned
+exit 0 with `{"mode": "CHECK_ONLY", "status": "PASS", "errors": []}`.
+`scripts/bootstrap_ci_environment.py --execute --timeout 600` returned exit 0
+with 11 services READY and 15 containers. `scripts/bootstrap_ci_environment.py
+--teardown --execute` returned exit 0 with zero residual containers, volumes
+and networks. The governed `ocor/jena-fuseki:6.2.0` image ID was unchanged
+before and after (`sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1`).
+This is diagnostic only: no qualification, requirement or campaign credit.
+
+Self-check rows for the step 30 delta (SELF-CHECK-CHECKLIST, CLASS-COVERAGE,
+TEXT-FORM-AND-PORT-ANSWER-CLASSES, SELF-CHECK-ORACOLO):
+
+| Path | Reads and checks | Negative tests covering the class | Oracle / residual |
+| --- | --- | --- | --- |
+| `scripts/bootstrap_ci_environment.py::_lock_strict_json` | Lock files as bytes: strict UTF-8, unique keys at any depth, finite numbers, Unicode scalars, canonical bytes | `test_lock_nested_json_and_canonical_failures` (28 cases), `test_lock_accepts_valid_unicode_scalar` (2), `test_lock_reproduction_digest` | Independent test generation with Python `json` and literal canonical oracle; invalid UTF-8, duplicate keys, `NaN`/`Infinity`/overflow, lone surrogate and control characters rejected; valid surrogate pair accepted |
+| `scripts/bootstrap_ci_environment.py::_lock_root`, `_lock_ids`, `_lock_tools`, `_lock_services` | Closed root/tool/service shapes, exact JSON types before conversion, formats, unique identities, exact base sets of 9 tools and 14 services | `test_lock_strict_document_mutations` (96 cases), `test_lock_identity_oracle` | Independent oracle on literal identity tuples; every single omission, substitution, duplicate and cross-set replacement rejected; reverse, rotations and seeded random permutations accepted |
+| `scripts/bootstrap_ci_environment.py::_admit_locks`, `_verify_admitted`, `_admit_recipe`, `_recipe`, `_check_bootstrap_locks` | Reread equality of admitted lock bytes, preserved `validate_locks` refusals, recipe consistency without Docker, typed `_LockRejected` | `test_lock_variation_between_reads` (7), `test_lock_unavailable_inputs` (9), `test_lock_combined_faults` (5), `test_lock_execute_rejects_before_any_command` (24), `test_lock_recipe_consistency_both_modes` (16), `test_lock_recipe_consistency_valid_check_only` (2) | Independent fixtures from local lock copies; x7 read variation, 23×23 unavailable/symlink/hardlink/link errors, combined faults, no mutation and no Docker call before rejection |
+| `scripts/bootstrap_ci_environment.py::main`, `_provision`, `_admit_recipe` error translation | CHECK_ONLY and execute JSON `FAIL`/`PASS`, exit codes, no traceback or raw payload, expired-deadline precedence, no diagnostics on lock failure | `test_lock_cli_entry_matrix` (26), `test_lock_reproduction_digest`, `test_lock_cli_repository_unavailable`, `test_lock_execute_rejects_before_any_command`, `test_lock_combined_faults` | Real CLI on local git copies and in-process modes; 2 PASS/24 FAIL deterministic; expired deadline test unchanged and passing |
+
+Deposits, content-addressed under `artefacts/<sha256>.log`; `raw_output_redactions`
+home prefix replaced by `~` and trailing whitespace removed in live logs, none
+needed in the other logs:
+
+| Passaggio | SHA-256 |
+| --- | --- |
+| red.projection | cc4b17d7e221c12a31546f9ca3006a9b51540bac02d47b25c1a07de966fac52a |
+| green | 7f6fc8871512d0070541bfa318092bf6c864436457fddec5bca3bcd5a640c381 |
+| related | f0ddad38fec9f916c7f6b88175ba8fbd17538472391a10ac94edbe4e1700a75a |
+| inventory | ef59a169a7ea65738435f6708caa07f94d94e9d2046b34b02675b37691d6a4d7 |
+| six | 56d270927b82aec4fc40e2e5c5088b43854ef547e9a88fccf5ab3f7a0d160029 |
+| live.check | 46223f65be4a0cb79fdb8491f58e30108f153f448961718054a262b4acd74311 |
+| live.bootstrap | fc033a1790304b7a8017cfb6701bcbf5c15cb901f455a483ce2eb8b37f59b249 |
+| live.teardown | ad016c68db4b29d6fcb3b5ed48d61165937639f5a25ceaa6a6c05bdcc295fb3a |
+
+Remaining before preventive review: complete the full cross-delta self-check
+table and mechanical cell scan, then the single final measured regressions of
+`OCOR-DEV-0075` and `OCOR-DEV-REM-0038` (expected after this fix: 0075 fixes
+`reports/tests/test_kind_teardown_observation.py` and
+`reports/tests/test_qualifying_campaign_guard.py`; REM-0038 fixes
+`scripts/bootstrap_ci_environment.py` and possibly the two requalification
+scripts only if their measured inputs changed), recheck the 943 bindings and
+run the local pre-campaign gate before requesting the preventive review.
