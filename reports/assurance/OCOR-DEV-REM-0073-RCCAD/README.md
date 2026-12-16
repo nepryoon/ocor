@@ -2056,3 +2056,46 @@ Remaining before preventive review and qualification: run the local
 PRE-CAMPAIGN-GATE, then request the preventive review of the final head. The
 campaign, independent verification, candidate CI and seal are still
 `NOT_EXECUTED` at this checkpoint.
+
+## Step 31 qualification · 16 December 2026
+
+Iteration 32 of estimate 4, without a numerical iteration limit by PO decision,
+repair cycle 0. Implementer: OpenCode, model `opencode-go/deepseek-v4.1-flash#max`,
+provider DeepSeek, under `OPENCODE-RUOLI` (2026-12-16). The previous implementers
+remain declared: Codex (OpenAI, `gpt-6.3-astra`, iterations 1–29) and OpenCode
+(DeepSeek, iterations 30–31). Preventive review `OCOR-DEV-REM-0073-4394cebcaf1a-pre` on head
+`4394cebcaf1a8dd42e50e2bf9e8f0bbc44907c8f` returned `SKIPPED`: nessun revisore disponibile: né di fornitore diverso dagli implementatori (codex (openai),deepseek (deepseek)) e dal verifier previsto (kimi), né di riserva (Cursor con cursor-grok-4.6-xhigh)
+Outcome SHA-256 `10210ea74230d6ea76743397db5181622dda56db898936eaee8304949484210c`. No blocking or advisory finding was raised;
+the reason is recorded and the work proceeded as required by `PRE-CAMPAIGN-REVIEW`.
+
+The planned evidence paths were admitted to the plan allowlist in `72b1250523e6`
+(the six paths in the record; the plan self-hash was updated to the validator
+SHA-256). The allowlist precheck on `72b1250523e6` passed with the authorized
+planning-only diff `PASS`, exit 0, validator stdout SHA-256 `c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba`.
+`PRE-CAMPAIGN-GATE` on `72b1250523e6` (base `824a7648`) reported 72 PASS, 0 FAIL
+and 7 NOT_EXECUTED (stack/GitHub-only steps, with reasons in the record);
+`gates.json` SHA-256 `16bec016b3c7ed8f8c4333a1bf3df9a6ccdc15a3586b46f72539bc1396196c84`.
+
+The qualifying four-lane local campaign ran on execution head `72b1250523e6748f50dad772adf9236dcfe5949e` from a
+clean shell with four isolated Docker daemons, each using the versioned
+`scripts/bootstrap_ci_environment.py --execute --timeout 600` and teardown; no
+credentials were sourced from outside the lanes. Admission was `FOUR_LANE`
+(memory mode `FOUR_LANE`, thresholds 25681.2 / 14340.6 MiB with
+guard 3000 MiB; MemAvailable at start 57397860 KiB).
+The pull-budget probe before launch read 100 remaining
+at `2026-12-16T19:14:12+00:00` (threshold 95; no wait); the host reset reported zero
+owned resources. Result: PASS, 60189 cases, zero failures, errors or
+skips, exact JUnit union with collection (`069cd0951e594217766383e7900bb4ec26a83a462eac2f64223f4f9d8819b24b`),
+lanes [1271, 22174, 20935, 15809] in 2962.943 s of the 5400 s cap
+(margin 2437.057 s), power MAINS at start and
+MAINS at end. All four lane teardowns passed with no
+host residue; both governed Fuseki tags keep `sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1`.
+
+The distinct check on the same execution head ran 1463 tests of the
+three changed test modules with zero skips in 143.23 s (cap 2700 s;
+pull-budget probe 100 at `2026-12-16T20:04:51+00:00`, threshold 50).
+The record `reports/assurance/OCOR-DEV-REM-0073-RCCAD/OCOR-DEV-REM-0073.json` and
+the cleaned textual artefacts (campaign result, distinct log, pull observations,
+precheck files) are deposited with this contract update; the candidate awaits
+independent verification on the deposit HEAD. No requirement credit is claimed.
+
