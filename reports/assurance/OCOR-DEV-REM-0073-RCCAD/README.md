@@ -1979,3 +1979,80 @@ table and mechanical cell scan, then the single final measured regressions of
 `scripts/bootstrap_ci_environment.py` and possibly the two requalification
 scripts only if their measured inputs changed), recheck the 943 bindings and
 run the local pre-campaign gate before requesting the preventive review.
+
+## Step 31 · Cross-delta self-check table and final measured G2 regressions
+
+Iteration 31 of estimate 4, without a numerical iteration limit by PO decision,
+repair cycle 0. Implementer: OpenCode, model `opencode-go/deepseek-v4.1-flash#max`,
+provider DeepSeek, under `OPENCODE-RUOLI` (2026-12-16). Previous implementers
+remain declared: Codex (OpenAI, `gpt-6.3-astra`, iterations 1–29) and OpenCode
+(DeepSeek, iteration 30). The branch was realigned with `origin/main` `824a7648`
+non-destructively: the merge at `7cde79b7` changes only the three state files.
+The candidate does not carry state.
+
+### Full cross-delta self-check table and mechanical scan
+
+The inventory was repeated on the aligned code with
+`python ~/.ocor-codex/rem-0073/step31/extend.py`: 8 changed Python files,
+670 definitions, 1,149 candidate data-consumer calls, and 385 table rows; the
+inventory output SHA-256 is
+`0fb3472038bb9fb894e0fe038cf31f3190bb52382d338ed4fa48908dabc21aa4`.
+The complete table is the content-addressed artifact
+`reports/assurance/OCOR-DEV-REM-0073-RCCAD/artefacts/4f0e3674a5984883ded50afe4ea8deab0f5b5bdea16b4bb23f1185827a135581.json`
+(SHA-256 `4f0e3674a5984883ded50afe4ea8deab0f5b5bdea16b4bb23f1185827a135581`),
+committed at `cc1164cb83dd9fb147a49931f3915711fc0df9a6`. It covers the eight
+files `ocor-runtime/tests/tasks/test_ocor_dev_rem_0063_partition_budget.py`,
+`reports/tests/conftest.py`, `reports/tests/test_kind_teardown_observation.py`,
+`reports/tests/test_qualifying_campaign_guard.py`,
+`scripts/bootstrap_ci_environment.py`, `scripts/generate_campaign_weights.py`,
+`scripts/run_qualifying_campaign.py` and `scripts/validate_ocor_development_plan.py`.
+The two earlier partial generator and supervisor checkpoints remain historical;
+this table is the full unit table (SELF-CHECK-CHECKLIST, CLASS-COVERAGE,
+PATH-INVENTORY, ORACOLO, TEXT-FORM-AND-PORT-ANSWER-CLASSES).
+
+The mechanical cell scan
+`python3 ~/.ocor-codex/rem-0073/step31/scan.py reports/assurance/OCOR-DEV-REM-0073-RCCAD/artefacts/4f0e3674a5984883ded50afe4ea8deab0f5b5bdea16b4bb23f1185827a135581.json`
+ran on head `cc1164cb83dd9fb147a49931f3915711fc0df9a6`, exited 0 and
+collected all 276 cited pytest selectors with `pytest --collect-only -q`.
+Result: 385 rows, 1,925 cells, PASS 1,540, N/A 385 (all with a reason and only
+for normative records outside the kernel), FIXED 0, errors empty, status PASS.
+Output SHA-256 `c9e14c4ae62c05afab324dbcc1a2b6bab840ff9e2eac8117b016510c06ef7b14`.
+Every row declares file, function, paths, observed controls, tests and oracle or
+explains why no dedicated differential oracle exists; stored-data paths never use
+N/A for decoding, types or finite numbers.
+
+### Final measured regressions of OCOR-DEV-0075 and OCOR-DEV-REM-0038
+
+Both regressions ran once in the same clean-shell private Docker daemon on
+execution head `7cde79b7b1c75c58f2b38176fa1dc82b0491e26d`, with detached
+checkout, the governed Fuseki image ID unchanged
+(`sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1`),
+all 11 services READY and zero residual containers, networks or volumes after
+teardown. The pull budget probe before execution read 100 remaining at
+`2026-12-16T18:26:22.853185+00:00`. The measured-input trace reduction is the
+A1 rule of `EVIDENCE-INPUTS-AND-RETENTION` (2026-12-02): 314 input entries for
+0075 (313 files plus `inputs_tree`) and 280 for REM-0038 (279 files plus
+`inputs_tree`), with the same trace digests as the predecessor records for the
+unchanged executed file population. The commands are exactly the predecessor
+commands, include the development bootstrap, manifest and typed live checks,
+and passed with zero skips, failures or errors.
+
+| Task | Record ID | Supersedes | Cases | Raw log SHA-256 | Trace SHA-256 | Changed inputs vs previous candidate |
+| --- | --- | --- | ---: | --- | --- | --- |
+| OCOR-DEV-0075 | `OCOR-DEV-0075-requalified-rem0073-7cde79b7b1c7` | `OCOR-DEV-0075-requalified-rem0082-5364b354be5d` | 14 | `f0234f4e0d18efadac6d12c921eb09944bfa2008044646655409d6115f4e270b` | `b232f126c0a0e24b05c273ed3485e433745443866b5e7cb6c49b37a64cfff531` | `reports/tests/test_kind_teardown_observation.py`, `reports/tests/test_qualifying_campaign_guard.py` |
+| OCOR-DEV-REM-0038 | `OCOR-DEV-REM-0038-requalified-rem0073-7cde79b7b1c7` | `OCOR-DEV-REM-0038-requalified-rem0081-cb34750a3c45` | 22 | `4a69792acf9fff1653b14bdde1a2c5a60ca386a667abdcd67c2f983e4ba56b10` | `7b8ddc20209ac16005b01842627668ee1d2aff365bf3218d63efa9a6c62c76c7` | `scripts/bootstrap_ci_environment.py`, `scripts/generate_campaign_weights.py`, `scripts/run_qualifying_campaign.py` |
+
+Both records are regression-only (`qualifies_requirements: false`), carry the
+declared implementers and the excluded verifier providers `DeepSeek` and
+`OpenAI`, and are inserted by reversible record/log pairs in
+`reports/evidence/G2/MANIFEST.json`. The other six requalification triples
+still match all 943 input bindings at the execution head; the check
+`python3 ~/.ocor-codex/rem-0073/step31/six.py` exited 0 with stdout SHA-256
+`6886f13b9655474b8b5c06a381216c2b8895edbc6ea718a4b6d31ebda3ba24ce`.
+The current-head selector, input drift validator and runtime evidence validator
+for both tasks pass on the new records.
+
+Remaining before preventive review and qualification: run the local
+PRE-CAMPAIGN-GATE, then request the preventive review of the final head. The
+campaign, independent verification, candidate CI and seal are still
+`NOT_EXECUTED` at this checkpoint.
