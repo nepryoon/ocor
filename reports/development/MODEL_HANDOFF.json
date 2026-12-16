@@ -9,11 +9,12 @@
   "authority": "CI-CAMPAIGN-MEASURED-WEIGHTS (2026-12-12), opzione 1",
   "background_processes_remaining": [],
   "base_sha": "3ddc1e8190eb195bf845d831ea2b8924c98cc418",
-  "baseline_commit": "3ddc1e8190eb195bf845d831ea2b8924c98cc418",
+  "baseline_commit": "824a7648dbd50b7dd90410d9dec008ff0feb8b06",
   "blocked_actions": [
-    "Completare autocontrollo trasversale e scansione meccanica delle celle",
-    "Regressioni finali misurate di OCOR-DEV-0075 e OCOR-DEV-REM-0038",
-    "Gate locale, revisione preventiva, campagna e verifica indipendente"
+    "Revisione preventiva in attesa",
+    "Campagna completa a quattro corsie",
+    "Verifica indipendente",
+    "Sigillo, CI del candidato e integrazione"
   ],
   "blocked_by": [],
   "blocking_decision_request": null,
@@ -37,8 +38,8 @@
   "candidate_branch_evidence": "governed/ocor-dev-rem-0073-measured-weights",
   "candidate_branch_status": "WIP_SELF_CHECK_COMPLETION_PENDING",
   "candidate_ci": {
-    "head_sha": "ce05453aaf27c3c8ba9c040f8486ebf8cc7360d1",
-    "reason": "Step 31 self-check, regressions and preventive review pending",
+    "head_sha": "4394cebcaf1a8dd42e50e2bf9e8f0bbc44907c8f",
+    "reason": "Step 31 preventive review, campaign and verification pending",
     "status": "NOT_EXECUTED"
   },
   "candidate_code_head": "3b01c88e",
@@ -54,7 +55,7 @@
     "reports/evidence/G5/OCOR-DEV-0050.requalified-rem0073.json"
   ],
   "candidate_evidence_reference": "ce05453aaf27c3c8ba9c040f8486ebf8cc7360d1:reports/assurance/OCOR-DEV-REM-0073-RCCAD/README.md",
-  "candidate_head": "ce05453aaf27c3c8ba9c040f8486ebf8cc7360d1",
+  "candidate_head": "4394cebcaf1a8dd42e50e2bf9e8f0bbc44907c8f",
   "candidate_local_branch": "governed/ocor-dev-rem-0073-measured-weights",
   "candidate_remote_head": "ce05453aaf27c3c8ba9c040f8486ebf8cc7360d1",
   "candidate_worktree": ".ocor/worktrees/rem-0073-measured-weights",
@@ -1853,6 +1854,46 @@
   "execution_commit": null,
   "executor": "Codex (OpenAI), designazione gpt-6.3-astra secondo ASTRA-63",
   "existing_tests_changed": true,
+  "final_regressions": {
+    "checksums": "8/8",
+    "execution_commit": "7cde79b7b1c75c58f2b38176fa1dc82b0491e26d",
+    "governed_label_before_after": "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1",
+    "preserved_bindings": 943,
+    "preserved_triples": 6,
+    "pull_budget": {
+      "probe_utc_and_remaining": "2026-12-16T18:26:22.853185+00:00 100;w=3600",
+      "wait_seconds": 0
+    },
+    "records": {
+      "OCOR-DEV-0075": {
+        "cases": 14,
+        "execution_commit": "7cde79b7b1c75c58f2b38176fa1dc82b0491e26d",
+        "raw_log_sha256": "f0234f4e0d18efadac6d12c921eb09944bfa2008044646655409d6115f4e270b",
+        "record_id": "OCOR-DEV-0075-requalified-rem0073-7cde79b7b1c7",
+        "record_sha256": "02fa35c92d6ceb8d0e563c475bf9d4c4736f1dbc789d03da5b079b2222d6baf0",
+        "supersedes": "OCOR-DEV-0075-requalified-rem0082-5364b354be5d",
+        "trace_sha256": "b232f126c0a0e24b05c273ed3485e433745443866b5e7cb6c49b37a64cfff531"
+      },
+      "OCOR-DEV-REM-0038": {
+        "cases": 22,
+        "execution_commit": "7cde79b7b1c75c58f2b38176fa1dc82b0491e26d",
+        "raw_log_sha256": "4a69792acf9fff1653b14bdde1a2c5a60ca386a667abdcd67c2f983e4ba56b10",
+        "record_id": "OCOR-DEV-REM-0038-requalified-rem0073-7cde79b7b1c7",
+        "record_sha256": "95a2003c5653b3225ea3f86edaa250d678eabb162abf8337df287135d3beb0ea",
+        "supersedes": "OCOR-DEV-REM-0038-requalified-rem0081-cb34750a3c45",
+        "trace_sha256": "7b8ddc20209ac16005b01842627668ee1d2aff365bf3218d63efa9a6c62c76c7"
+      }
+    },
+    "residual": {
+      "containers": [],
+      "networks": [],
+      "volumes": []
+    },
+    "services_ready": 11,
+    "six_stdout_sha256": "6886f13b9655474b8b5c06a381216c2b8895edbc6ea718a4b6d31ebda3ba24ce",
+    "status": "PASS",
+    "verify": "14/14"
+  },
   "finalization_boundaries_disposition": {
     "branch": "governed/decision-request-rem0073-finalization-boundaries",
     "commit": "45acbf825bf48c98e7c88e06a72fe49080b15849",
@@ -2300,7 +2341,7 @@
     "verify": "14/14"
   },
   "generator_self_check": "reports/assurance/OCOR-DEV-REM-0073-RCCAD/artefacts/451acf656db2e016a6fbea26e03cb5cd9b6f733a7492d8f1ea1e4f5d36541ac3.json",
-  "head_sha": "ce05453aaf27c3c8ba9c040f8486ebf8cc7360d1",
+  "head_sha": "4394cebcaf1a8dd42e50e2bf9e8f0bbc44907c8f",
   "head_sha_role": "WIP",
   "historical_assumptions_before_rem0066_ammissione_scan_20261205": [
     "La fase A resta valida: contratto e matrice al commit 66c14f60e440f287a88c5e01a0ab30259e303a26, checkpoint 76ba26712f10267c29664eadb58c9aaf959e161a.",
@@ -16621,7 +16662,7 @@
     ]
   },
   "inventory_sha256": "3fe9f93e277488b99025906dda4b440adc736d8ac56c7efc0bbbcab6a12db698",
-  "iteration": 30,
+  "iteration": 31,
   "iteration_13_json_branch_checkpoint": {
     "green_log_sha256": "f6a16fcc295e454fb3cddafbc6501f7f4ef5ac469bb360271ee467cbc8eb908b",
     "if_then_sites": 48,
@@ -16908,7 +16949,111 @@
     },
     "verify_request_id": "OCOR-DEV-REM-0060-a9fdaf02017b-1"
   },
-  "iteration_note": "Iterazione 30 di stima 4, senza limite di iterazioni per decisione del PO, ciclo 0.",
+  "iteration_30_gates": {
+    "head_sha": "ce05453aaf27c3c8ba9c040f8486ebf8cc7360d1",
+    "reason": "PRE-CAMPAIGN-GATE is scheduled in step 31 after self-check completion and final measured regressions",
+    "status": "NOT_EXECUTED"
+  },
+  "iteration_30_results": {
+    "campaign": "NOT_EXECUTED",
+    "candidate_drift": {
+      "checked_inputs": 1697,
+      "checked_tasks": 75,
+      "drifted_inputs": 2,
+      "drifted_tasks": [
+        "OCOR-DEV-0075"
+      ],
+      "reason": "Final measured regressions for OCOR-DEV-0075 and OCOR-DEV-REM-0038 pending after self-check.",
+      "status": "FAIL"
+    },
+    "checksums": "8/8",
+    "final_regressions": "NOT_EXECUTED",
+    "green": {
+      "commit": "3b01c88e",
+      "exit_code": 0,
+      "failed": 0,
+      "passed": 218,
+      "raw_sha256": "7f6fc8871512d0070541bfa318092bf6c864436457fddec5bca3bcd5a640c381",
+      "skipped": 0
+    },
+    "inventory": {
+      "accepted": 75,
+      "accepted_hits": {
+        "OCOR-DEV-0075": [
+          "reports/tests/test_qualifying_campaign_guard.py"
+        ]
+      },
+      "extended": 87,
+      "extended_hits": {
+        "OCOR-DEV-0075": [
+          "reports/tests/test_qualifying_campaign_guard.py"
+        ],
+        "OCOR-DEV-REM-0038": [
+          "scripts/bootstrap_ci_environment.py"
+        ]
+      },
+      "new_pins": 0,
+      "preserved_bindings": 943,
+      "preserved_triples": 6,
+      "six_stdout_sha256": "56d270927b82aec4fc40e2e5c5088b43854ef547e9a88fccf5ab3f7a0d160029",
+      "stdout_sha256": "ef59a169a7ea65738435f6708caa07f94d94e9d2046b34b02675b37691d6a4d7"
+    },
+    "live": {
+      "bootstrap_sha256": "fc033a1790304b7a8017cfb6701bcbf5c15cb901f455a483ce2eb8b37f59b249",
+      "check": "PASS_DIAGNOSTIC_ONLY",
+      "check_sha256": "46223f65be4a0cb79fdb8491f58e30108f153f448961718054a262b4acd74311",
+      "commit": "3b01c88e",
+      "containers_stable": 15,
+      "governed_image_unchanged": true,
+      "qualification_credit": false,
+      "residual_resources": 0,
+      "services_ready": 11,
+      "teardown_sha256": "ad016c68db4b29d6fcb3b5ed48d61165937639f5a25ceaa6a6c05bdcc295fb3a"
+    },
+    "mypy": "PASS",
+    "plan": {
+      "counts": {
+        "NOT_EXECUTED": 2,
+        "PASS": 37
+      },
+      "settled_sha256": "7f38a047d4ffda331d8beff8b090237f87b439124b69df76bc67aa2bff29b3a0",
+      "verdict": "PASS"
+    },
+    "prereview": "NOT_EXECUTED",
+    "red": {
+      "command": "ocor-runtime/.venv/bin/python -m pytest -q --tb=line -p no:cacheprovider reports/tests/test_qualifying_campaign_guard.py -k 'test_lock_'",
+      "commit": "caec23ba",
+      "exit_code": 1,
+      "failed": 98,
+      "passed": 120,
+      "projection_sha256": "cc4b17d7e221c12a31546f9ca3006a9b51540bac02d47b25c1a07de966fac52a",
+      "raw_sha256": "de938cd9de75fcbb62b8103b183a819ea3b2f9d7d2e924da896f5e1bd0a30ad7",
+      "skipped": 0
+    },
+    "related": {
+      "exit_code": 0,
+      "passed": 2032,
+      "raw_sha256": "f0ddad38fec9f916c7f6b88175ba8fbd17538472391a10ac94edbe4e1700a75a",
+      "seconds": 88.03,
+      "skipped": 0,
+      "subtests": 952
+    },
+    "ruff": "PASS",
+    "self_check": {
+      "candidate_calls": 1114,
+      "cell_scan": "NOT_EXECUTED",
+      "class_coverage": "PASS",
+      "delta_rows": "PASS",
+      "files": 8,
+      "functions": 621,
+      "module_wide": "IN_PROGRESS",
+      "oracolo": "PASS",
+      "text_form": "PASS"
+    },
+    "verification": "NOT_EXECUTED",
+    "verify": "14/14"
+  },
+  "iteration_note": "Iterazione 31 di stima 4, senza limite di iterazioni per decisione del PO, ciclo 0.",
   "kind_admission_commit": "181e87756b805eade3a114203211e2774f7bad63",
   "kind_admission_red": "d2d271fb21b6f09d47feb2ed577dca64673efaa6",
   "latest_ci_evidence": {
@@ -16955,15 +17100,52 @@
   },
   "launcher_guard_commit": "81880df13b80ac36633961c56ebdada94bad7964",
   "local_gate_results": {
-    "head_sha": "ce05453aaf27c3c8ba9c040f8486ebf8cc7360d1",
-    "reason": "PRE-CAMPAIGN-GATE is scheduled in step 31 after self-check completion and final measured regressions",
-    "status": "NOT_EXECUTED"
+    "base_sha": "824a7648dbd50b7dd90410d9dec008ff0feb8b06",
+    "counts": {
+      "FAIL": 0,
+      "NOT_EXECUTED": 7,
+      "PASS": 72
+    },
+    "head_sha": "4394cebcaf1a8dd42e50e2bf9e8f0bbc44907c8f",
+    "not_executed": [
+      {
+        "name": "private-stack provisioning, actual runtime shards, BA/EV and PostgreSQL jobs",
+        "reason": "Requires a disposable backend stack. Runtime qualification follows the preventive review."
+      },
+      {
+        "name": "generated closure report",
+        "reason": "Requires the full suite JUnit and qualified stack data."
+      },
+      {
+        "name": "GitHub cache, actions artifacts and required job aggregation",
+        "reason": "Requires GitHub Actions runners and prior jobs."
+      },
+      {
+        "name": "stack teardown",
+        "reason": "This local gate did not own or create a stack. The real sandbox teardown is recorded separately."
+      },
+      {
+        "name": "ocor-poc-ci backend job",
+        "reason": "Backend assumption runtime cases run in qualification."
+      },
+      {
+        "name": "state-only path",
+        "reason": "Full route selected for this candidate. No state-only route for this diff."
+      },
+      {
+        "name": "qualification tool download",
+        "reason": "Readiness and downloader contracts run locally. Download belongs to real-stack qualification."
+      }
+    ],
+    "path": "~/.ocor-codex/rem-0073/step31/gate/gates.json",
+    "sha256": "82e7e578fb4f01e91b4692209ee2e977a7fb75a14bfaa2bd6d24cbbc5ba2ab0e",
+    "status": "PASS"
   },
   "measured_against": "3ddc1e8190eb195bf845d831ea2b8924c98cc418",
   "merge_commit": null,
   "merit_review": "NOT_EXECUTED",
-  "next_action": "Riprendere OCOR-DEV-REM-0073 da ce05453aaf27c3c8ba9c040f8486ebf8cc7360d1 in .ocor/worktrees/rem-0073-measured-weights su governed/ocor-dev-rem-0073-measured-weights, passo 31 di stima 4, senza limite di iterazioni per decisione del PO, ciclo 0. Completare l'autocontrollo trasversale e la scansione meccanica delle celle sul delta; eseguire le regressioni finali misurate di OCOR-DEV-0075 e OCOR-DEV-REM-0038 con supersession, manifest reversibile e B2; riscontrare i 943 legami delle altre sei triple; eseguire PRE-CAMPAIGN-GATE e chiedere la revisione preventiva. Applicare OCOR-DEV-REM-0073-INPUT-DRIFT del 14 dicembre 2026, opzione 1, per predecessori e depositi.",
-  "next_executable_action": "Riprendere OCOR-DEV-REM-0073 da ce05453aaf27c3c8ba9c040f8486ebf8cc7360d1 in .ocor/worktrees/rem-0073-measured-weights su governed/ocor-dev-rem-0073-measured-weights, passo 31 di stima 4, senza limite di iterazioni per decisione del PO, ciclo 0. Completare l'autocontrollo trasversale e la scansione meccanica delle celle sul delta; eseguire le regressioni finali misurate di OCOR-DEV-0075 e OCOR-DEV-REM-0038 con supersession, manifest reversibile e B2; riscontrare i 943 legami delle altre sei triple; eseguire PRE-CAMPAIGN-GATE e chiedere la revisione preventiva. Applicare OCOR-DEV-REM-0073-INPUT-DRIFT del 14 dicembre 2026, opzione 1, per predecessori e depositi.",
+  "next_action": "riprendere OCOR-DEV-REM-0073 dopo la revisione preventiva OCOR-DEV-REM-0073-4394cebcaf1a-pre",
+  "next_executable_action": "riprendere OCOR-DEV-REM-0073 dopo la revisione preventiva OCOR-DEV-REM-0073-4394cebcaf1a-pre",
   "next_task": "OCOR-DEV-REM-0073",
   "next_worktree": ".ocor/worktrees/rem-0073-measured-weights",
   "ownership_commit": "ad5af7dcc4e7a5b3891646582e303aa65a8fbf51",
@@ -17318,17 +17500,7 @@
   },
   "pending_registration": {},
   "pending_repairs": [],
-  "pending_requalifications": {
-    "OCOR-DEV-0075": [
-      "reports/tests/test_kind_teardown_observation.py",
-      "reports/tests/test_qualifying_campaign_guard.py"
-    ],
-    "OCOR-DEV-REM-0038": [
-      "scripts/bootstrap_ci_environment.py",
-      "scripts/generate_campaign_weights.py",
-      "scripts/run_qualifying_campaign.py"
-    ]
-  },
+  "pending_requalifications": {},
   "pending_verification": null,
   "percorso_g6_registration_20261210": {
     "baseline_commit": "f1a984adba55a05abcf8733ef123518e679b6d3d",
@@ -17443,10 +17615,52 @@
     "task": "PERCORSO-G6-REGISTRAZIONE-GOVERNATA",
     "worktree": ".ocor/worktrees/percorso-g6-registration-20261210"
   },
-  "phase": "SELF_CHECK_COMPLETION_AND_FINAL_REGRESSIONS",
+  "phase": "PRE_CAMPAIGN_REVIEW_PENDING",
   "po_decisions_pending": [],
-  "pre_campaign_gate": "NOT_EXECUTED",
-  "pre_campaign_review": "NOT_EXECUTED",
+  "pre_campaign_gate": "PASS",
+  "pre_campaign_gate_result": {
+    "base_sha": "824a7648dbd50b7dd90410d9dec008ff0feb8b06",
+    "counts": {
+      "FAIL": 0,
+      "NOT_EXECUTED": 7,
+      "PASS": 72
+    },
+    "head_sha": "4394cebcaf1a8dd42e50e2bf9e8f0bbc44907c8f",
+    "not_executed": [
+      {
+        "name": "private-stack provisioning, actual runtime shards, BA/EV and PostgreSQL jobs",
+        "reason": "Requires a disposable backend stack. Runtime qualification follows the preventive review."
+      },
+      {
+        "name": "generated closure report",
+        "reason": "Requires the full suite JUnit and qualified stack data."
+      },
+      {
+        "name": "GitHub cache, actions artifacts and required job aggregation",
+        "reason": "Requires GitHub Actions runners and prior jobs."
+      },
+      {
+        "name": "stack teardown",
+        "reason": "This local gate did not own or create a stack. The real sandbox teardown is recorded separately."
+      },
+      {
+        "name": "ocor-poc-ci backend job",
+        "reason": "Backend assumption runtime cases run in qualification."
+      },
+      {
+        "name": "state-only path",
+        "reason": "Full route selected for this candidate. No state-only route for this diff."
+      },
+      {
+        "name": "qualification tool download",
+        "reason": "Readiness and downloader contracts run locally. Download belongs to real-stack qualification."
+      }
+    ],
+    "path": "~/.ocor-codex/rem-0073/step31/gate/gates.json",
+    "sha256": "82e7e578fb4f01e91b4692209ee2e977a7fb75a14bfaa2bd6d24cbbc5ba2ab0e",
+    "status": "PASS"
+  },
+  "pre_campaign_review": "REQUESTED",
   "pre_merge_inventory": {
     "affected_tasks": [
       "OCOR-DEV-0004",
@@ -17573,8 +17787,11 @@
     "result": "SECTION_PRESENT",
     "sections": 232
   },
-  "prereview_request_id": null,
-  "prereview_status": "NOT_EXECUTED",
+  "prereview": "REQUESTED",
+  "prereview_request_id": "OCOR-DEV-REM-0073-4394cebcaf1a-pre",
+  "prereview_request_path": "~/.ocor-codex/prereview_request.json",
+  "prereview_request_sha256": "b10ab212dfa1b1e4a733ea04fa91e9dbbcb814d5828e5f5c38cfd974ff089b51",
+  "prereview_status": "REQUESTED",
   "previous_checkpoint_for_unit_a": {
     "commit": "e12e10551f19be1d0de30d23b3c39ecbaede9ab4",
     "path": "reports/development/MODEL_HANDOFF.json"
@@ -33988,7 +34205,7 @@
       "url": "https://github.com/nepryoon/ocor/pull/962"
     }
   },
-  "rem0073_resume": "Riprendere OCOR-DEV-REM-0073 da ce05453aaf27c3c8ba9c040f8486ebf8cc7360d1 in .ocor/worktrees/rem-0073-measured-weights su governed/ocor-dev-rem-0073-measured-weights, passo 31 di stima 4, senza limite di iterazioni per decisione del PO, ciclo 0. Completare l'autocontrollo trasversale e la scansione meccanica delle celle sul delta; eseguire le regressioni finali misurate di OCOR-DEV-0075 e OCOR-DEV-REM-0038 con supersession, manifest reversibile e B2; riscontrare i 943 legami delle altre sei triple; eseguire PRE-CAMPAIGN-GATE e chiedere la revisione preventiva. Applicare OCOR-DEV-REM-0073-INPUT-DRIFT del 14 dicembre 2026, opzione 1, per predecessori e depositi.",
+  "rem0073_resume": "riprendere OCOR-DEV-REM-0073 dopo la revisione preventiva OCOR-DEV-REM-0073-4394cebcaf1a-pre",
   "rem0075_resume": "Riprendere OCOR-DEV-REM-0075 da 42b74569296f93189747f822f62db8abde118e3d in .ocor/worktrees/rem-0075-evidence-tools, iterazione 15 di stima 3, senza limite di iterazioni per decisione del PO, ciclo 0. Riga 186 a 4133ee2f, builder storico di REM-0019. Contratto, inventario e RED per script inject500 e red_oracle, osservazioni e digest di riparazione, dopo i frammenti TDD. Distinguere il deposito di 90b30fff. Rimisurare dopo REM-0074.",
   "rem_0070_decision_iteration_40": {
     "analysis_stdout_sha256": "c12c9961d42c1cdda84123eb5ac952e787f93269d7f9ede4bdeeffa864b15a98",
@@ -34189,6 +34406,11 @@
   ],
   "required_requalification": "Rimisurare dopo REM-0074",
   "requirement_ids": [],
+  "requirements_status": null,
+  "resolved_requalifications": [
+    "OCOR-DEV-0075",
+    "OCOR-DEV-REM-0038"
+  ],
   "results": {
     "bootstrap": "PASS",
     "checksum_passed": 8,
@@ -34264,7 +34486,7 @@
     "verify_passed": 14
   },
   "resume_steps": [
-    "Riprendere OCOR-DEV-REM-0073 da ce05453aaf27c3c8ba9c040f8486ebf8cc7360d1 in .ocor/worktrees/rem-0073-measured-weights su governed/ocor-dev-rem-0073-measured-weights, passo 31 di stima 4, senza limite di iterazioni per decisione del PO, ciclo 0. Completare l'autocontrollo trasversale e la scansione meccanica delle celle sul delta; eseguire le regressioni finali misurate di OCOR-DEV-0075 e OCOR-DEV-REM-0038 con supersession, manifest reversibile e B2; riscontrare i 943 legami delle altre sei triple; eseguire PRE-CAMPAIGN-GATE e chiedere la revisione preventiva. Applicare OCOR-DEV-REM-0073-INPUT-DRIFT del 14 dicembre 2026, opzione 1, per predecessori e depositi."
+    "riprendere OCOR-DEV-REM-0073 dopo la revisione preventiva OCOR-DEV-REM-0073-4394cebcaf1a-pre"
   ],
   "roles": {
     "excluded_providers": [
@@ -34577,18 +34799,32 @@
   "selection_cli_commit": "457d03301fb57a1273695ab260365db34e55e3b3",
   "selection_cli_test_commit": "b6a7076761a170dd5c33c703efed521e351fbe28",
   "self_check": {
-    "candidate_calls": 1114,
-    "cell_scan": "NOT_EXECUTED",
+    "candidate_calls": 1149,
+    "cell_scan": "PASS",
+    "cells": 1925,
     "class_coverage": "PASS",
+    "counts": {
+      "FIXED": 0,
+      "N/A": 385,
+      "PASS": 1540
+    },
     "delta_rows": "PASS",
     "files": 8,
-    "functions": 621,
-    "module_wide": "IN_PROGRESS",
+    "functions": 670,
+    "inventory_stdout_sha256": "0fb3472038bb9fb894e0fe038cf31f3190bb52382d338ed4fa48908dabc21aa4",
+    "module_wide": "PASS",
     "oracolo": "PASS",
+    "rows": 385,
+    "scan_head": "cc1164cb83dd9fb147a49931f3915711fc0df9a6",
+    "scan_status": "PASS",
+    "scan_stdout_sha256": "c9e14c4ae62c05afab324dbcc1a2b6bab840ff9e2eac8117b016510c06ef7b14",
+    "table": "reports/assurance/OCOR-DEV-REM-0073-RCCAD/artefacts/4f0e3674a5984883ded50afe4ea8deab0f5b5bdea16b4bb23f1185827a135581.json",
+    "table_sha256": "4f0e3674a5984883ded50afe4ea8deab0f5b5bdea16b4bb23f1185827a135581",
+    "tests": 276,
     "text_form": "PASS"
   },
   "self_check_findings": [],
-  "self_check_status": "IN_PROGRESS_DELTA_ROWS_RECORDED",
+  "self_check_status": "PASS_TABLE_AND_SCAN",
   "single_module_timeout": {
     "branch": "governed/decision-request-rem0063-single-module-timeout",
     "commit": "8eacec7f39620fe8af9cf0ee57bc8fc1d20ae741",
@@ -39566,15 +39802,53 @@
     "candidate_drift": {
       "checked_inputs": 1697,
       "checked_tasks": 75,
-      "drifted_inputs": 2,
-      "drifted_tasks": [
-        "OCOR-DEV-0075"
-      ],
-      "reason": "Final measured regressions for OCOR-DEV-0075 and OCOR-DEV-REM-0038 pending after self-check.",
-      "status": "FAIL"
+      "drifted_inputs": 0,
+      "drifted_tasks": [],
+      "findings": [],
+      "status": "PASS",
+      "stdout_sha256": "8ec4c63091eb090d9d44fd2715360ecf659e60ef2642227e28528d2acbbb6de7"
     },
     "checksums": "8/8",
-    "final_regressions": "NOT_EXECUTED",
+    "final_regressions": {
+      "checksums": "8/8",
+      "execution_commit": "7cde79b7b1c75c58f2b38176fa1dc82b0491e26d",
+      "governed_label_before_after": "sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1",
+      "preserved_bindings": 943,
+      "preserved_triples": 6,
+      "pull_budget": {
+        "probe_utc_and_remaining": "2026-12-16T18:26:22.853185+00:00 100;w=3600",
+        "wait_seconds": 0
+      },
+      "records": {
+        "OCOR-DEV-0075": {
+          "cases": 14,
+          "execution_commit": "7cde79b7b1c75c58f2b38176fa1dc82b0491e26d",
+          "raw_log_sha256": "f0234f4e0d18efadac6d12c921eb09944bfa2008044646655409d6115f4e270b",
+          "record_id": "OCOR-DEV-0075-requalified-rem0073-7cde79b7b1c7",
+          "record_sha256": "02fa35c92d6ceb8d0e563c475bf9d4c4736f1dbc789d03da5b079b2222d6baf0",
+          "supersedes": "OCOR-DEV-0075-requalified-rem0082-5364b354be5d",
+          "trace_sha256": "b232f126c0a0e24b05c273ed3485e433745443866b5e7cb6c49b37a64cfff531"
+        },
+        "OCOR-DEV-REM-0038": {
+          "cases": 22,
+          "execution_commit": "7cde79b7b1c75c58f2b38176fa1dc82b0491e26d",
+          "raw_log_sha256": "4a69792acf9fff1653b14bdde1a2c5a60ca386a667abdcd67c2f983e4ba56b10",
+          "record_id": "OCOR-DEV-REM-0038-requalified-rem0073-7cde79b7b1c7",
+          "record_sha256": "95a2003c5653b3225ea3f86edaa250d678eabb162abf8337df287135d3beb0ea",
+          "supersedes": "OCOR-DEV-REM-0038-requalified-rem0081-cb34750a3c45",
+          "trace_sha256": "7b8ddc20209ac16005b01842627668ee1d2aff365bf3218d63efa9a6c62c76c7"
+        }
+      },
+      "residual": {
+        "containers": [],
+        "networks": [],
+        "volumes": []
+      },
+      "services_ready": 11,
+      "six_stdout_sha256": "6886f13b9655474b8b5c06a381216c2b8895edbc6ea718a4b6d31ebda3ba24ce",
+      "status": "PASS",
+      "verify": "14/14"
+    },
     "green": {
       "commit": "3b01c88e",
       "exit_code": 0,
@@ -39626,7 +39900,8 @@
       "settled_sha256": "7f38a047d4ffda331d8beff8b090237f87b439124b69df76bc67aa2bff29b3a0",
       "verdict": "PASS"
     },
-    "prereview": "NOT_EXECUTED",
+    "prereview": "REQUESTED",
+    "prereview_request_id": "OCOR-DEV-REM-0073-4394cebcaf1a-pre",
     "red": {
       "command": "ocor-runtime/.venv/bin/python -m pytest -q --tb=line -p no:cacheprovider reports/tests/test_qualifying_campaign_guard.py -k 'test_lock_'",
       "commit": "caec23ba",
@@ -39647,14 +39922,28 @@
     },
     "ruff": "PASS",
     "self_check": {
-      "candidate_calls": 1114,
-      "cell_scan": "NOT_EXECUTED",
+      "candidate_calls": 1149,
+      "cell_scan": "PASS",
+      "cells": 1925,
       "class_coverage": "PASS",
+      "counts": {
+        "FIXED": 0,
+        "N/A": 385,
+        "PASS": 1540
+      },
       "delta_rows": "PASS",
       "files": 8,
-      "functions": 621,
-      "module_wide": "IN_PROGRESS",
+      "functions": 670,
+      "inventory_stdout_sha256": "0fb3472038bb9fb894e0fe038cf31f3190bb52382d338ed4fa48908dabc21aa4",
+      "module_wide": "PASS",
       "oracolo": "PASS",
+      "rows": 385,
+      "scan_head": "cc1164cb83dd9fb147a49931f3915711fc0df9a6",
+      "scan_status": "PASS",
+      "scan_stdout_sha256": "c9e14c4ae62c05afab324dbcc1a2b6bab840ff9e2eac8117b016510c06ef7b14",
+      "table": "reports/assurance/OCOR-DEV-REM-0073-RCCAD/artefacts/4f0e3674a5984883ded50afe4ea8deab0f5b5bdea16b4bb23f1185827a135581.json",
+      "table_sha256": "4f0e3674a5984883ded50afe4ea8deab0f5b5bdea16b4bb23f1185827a135581",
+      "tests": 276,
       "text_form": "PASS"
     },
     "verification": "NOT_EXECUTED",
@@ -39662,11 +39951,11 @@
   },
   "title": "Pesi misurati e ammissione delle parti prima della campagna CI",
   "unit": "OCOR-DEV-REM-0073",
-  "unit_head": "ce05453aaf27c3c8ba9c040f8486ebf8cc7360d1",
-  "unit_iteration": 30,
+  "unit_head": "4394cebcaf1a8dd42e50e2bf9e8f0bbc44907c8f",
+  "unit_iteration": 31,
   "unit_status": "OPEN_IMPLEMENTATION_REQUIRED",
   "unresolved_blockers": [],
-  "updated_at": "2026-12-16T17:54:02Z",
+  "updated_at": "2026-12-16T18:39:51Z",
   "verification": "NOT_EXECUTED",
   "verification_mode": "REMEDIATION",
   "verification_request_id": null,

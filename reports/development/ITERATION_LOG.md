@@ -22110,3 +22110,31 @@ Riprendere OCOR-DEV-REM-0073 da 5635833ca313aa70aebe9e6f18a7b7fe4093d810 in .oco
   E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
 
 Riprendere OCOR-DEV-REM-0073 da ce05453aaf27c3c8ba9c040f8486ebf8cc7360d1 in .ocor/worktrees/rem-0073-measured-weights su governed/ocor-dev-rem-0073-measured-weights, passo 31 di stima 4, senza limite di iterazioni per decisione del PO, ciclo 0. Completare l'autocontrollo trasversale e la scansione meccanica delle celle sul delta; eseguire le regressioni finali misurate di OCOR-DEV-0075 e OCOR-DEV-REM-0038 con supersession, manifest reversibile e B2; riscontrare i 943 legami delle altre sei triple; eseguire PRE-CAMPAIGN-GATE e chiedere la revisione preventiva. Applicare OCOR-DEV-REM-0073-INPUT-DRIFT del 14 dicembre 2026, opzione 1, per predecessori e depositi.
+
+## 2026-12-16T18:39:51Z — OCOR-DEV-REM-0073, passo 31 di stima 4, senza limite di iterazioni per decisione del PO, ciclo 0
+
+- OpenCode, modello opencode-go/deepseek-v4.1-flash#max, fornitore DeepSeek (OPENCODE-RUOLI, 2026-12-16).
+  Merge di solo stato con origin/main 824a7648dbd50b7dd90410d9dec008ff0feb8b06 in 7cde79b7b1c75c58f2b38176fa1dc82d0491e26d;
+  branch governed/ocor-dev-rem-0073-measured-weights, HEAD 4394cebcaf1a8dd42e50e2bf9e8f0bbc44907c8f (cc1164cb e 4394cebc).
+- Autocontrollo trasversale completo su 8 file Python modificati: 670 definizioni,
+  1.149 chiamate candidate, 385 righe, 1.925 celle; tabella a
+  reports/assurance/OCOR-DEV-REM-0073-RCCAD/artefacts/4f0e3674a5984883ded50afe4ea8deab0f5b5bdea16b4bb23f1185827a135581.json
+  (SHA-256 4f0e3674a5984883ded50afe4ea8deab0f5b5bdea16b4bb23f1185827a135581).
+  Scansione meccanica PASS a cc1164cb83dd9fb147a49931f3915711fc0df9a6: 276 selettori raccolti,
+  PASS 1.540, N/A 385 motivati, FIXED 0, errori zero; stdout SHA-256
+  c9e14c4ae62c05afab324dbcc1a2b6bab840ff9e2eac8117b016510c06ef7b14.
+- Regressioni finali misurate di OCOR-DEV-0075 (14 casi) e OCOR-DEV-REM-0038 (22 casi)
+  su HEAD di esecuzione 7cde79b7b1c75c58f2b38176fa1dc82d0491e26d, stack development con 11 servizi READY,
+  nessun residuo, immagine governata invariata; record
+  OCOR-DEV-0075-requalified-rem0073-7cde79b7b1c7 e OCOR-DEV-REM-0038-requalified-rem0073-7cde79b7b1c7,
+  log/trace e manifest G2 aggiornati, sei altre triple con 943 legami confermati.
+- PRE-CAMPAIGN-GATE sul HEAD 4394cebcaf1a8dd42e50e2bf9e8f0bbc44907c8f:
+  72 PASS, 0 FAIL, 7 NOT_EXECUTED; gates.json SHA-256
+  82e7e578fb4f01e91b4692209ee2e977a7fb75a14bfaa2bd6d24cbbc5ba2ab0e.
+  Drift PASS su 1697 ingressi e 75 task; selezione teste e validatori runtime PASS.
+- Revisione preventiva richiesta: OCOR-DEV-REM-0073-4394cebcaf1a-pre, richiesta
+  ~/.ocor-codex/prereview_request.json SHA-256 b10ab212dfa1b1e4a733ea04fa91e9dbbcb814d5828e5f5c38cfd974ff089b51.
+  Campagna, verifica indipendente, CI del candidato e sigillo NOT_EXECUTED.
+  E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+riprendere OCOR-DEV-REM-0073 dopo la revisione preventiva OCOR-DEV-REM-0073-4394cebcaf1a-pre
