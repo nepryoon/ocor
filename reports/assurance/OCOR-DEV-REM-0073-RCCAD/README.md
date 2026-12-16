@@ -1782,3 +1782,122 @@ prima della revisione preventiva.
 | complete | 11460b99a77fa989b3b0f17667f9ed11edc61e7356663430d27a72e57e14048c |
 | livefinal/proof | 4f31d2d850a391c6fa2bfc3399f6a6f444452c8c5179eb9611ca905486cfd7a2 |
 | livefinal/teardown | ad016c68db4b29d6fcb3b5ed48d61165937639f5a25ceaa6a6c05bdcc295fb3a |
+
+## Step 30 · Lock admission contract, 16 December 2026
+
+Iteration 30 of estimate 4, without a numerical iteration limit by PO decision,
+repair cycle 0. Implementer: OpenCode, model `opencode-go/deepseek-v4.1-flash#max`,
+provider DeepSeek. This iteration takes over the unit from Codex (OpenAI,
+`gpt-6.3-astra`), which implemented iterations 1–29, under `OPENCODE-RUOLI`
+(2026-12-16). The handover rechecked the published branch HEAD, the decision
+text and digest, the merge result, both normative checksum and harness results,
+the two pin inventories, the preserved bindings and the inherited working tree
+before writing anything. No earlier implementer or provider is removed from the
+unit declarations.
+
+Authority: `OCOR-DEV-REM-0073-BOOTSTRAP-LOCK-BOUNDARIES` (15 December 2026),
+option 1, text at
+`979dc3124aafa4d603cc2b6d1bb5147d54f2846a` (SHA-256
+`421beb12e114ae189807a0371d2f12420620952daf0ffbe9cdec09dad82fedc4`); the
+disposition is recorded on branch
+`governed/decision-request-rem0073-bootstrap-lock-boundaries` at
+`67b17f63c5a53af6a6ac72fd41529777c713d2c2` (status `DECIDED_BY_PO`). The
+decision adopts option 1 and its common constraints. Option 1 extends this
+unit only for the two lock entry points in `scripts/bootstrap_ci_environment.py`
+and supersedes the earlier exclusions of `BOOTSTRAP-RESPONSES` and
+`REDACTION-INPUTS` for those entry points only.
+
+### Handover checks and realignment
+
+- Published candidate head before this iteration: `5635833ca313aa70aebe9e6f18a7b7fe4093d810`.
+  Non-destructive merge of `origin/main` `6aa6d6d2f5b3a5c0ec3554927349331c7128ddbb`
+  gives `688971a3b3e084c306e24615ba2c350316d206a7`; it changes only the three
+  state files (`EXECUTION_STATE.json`, `MODEL_HANDOFF.json`, `ITERATION_LOG.md`).
+- `sha256sum -c inputs/normative/SHA256SUMS`: 8/8 OK. In a detached worktree at
+  the merged head, `scripts/verify.py --json` with the frozen runtime extra:
+  14 PASS, 0 FAIL, 0 NOT_EXECUTED; the generated report was restored.
+- Pin inventory at `688971a3` with `select_current_heads` over 75 accepted heads
+  and `discover_records` plus `select_most_recent` over 87 extended heads,
+  intersected with the paths this step can change
+  (`scripts/bootstrap_ci_environment.py`,
+  `reports/tests/test_qualifying_campaign_guard.py`,
+  `reports/assurance/OCOR-DEV-REM-0073-RCCAD/README.md`): accepted 1
+  (`OCOR-DEV-0075` fixes the guard test); extended 2 (adds `OCOR-DEV-REM-0038`
+  for the bootstrap script). No other pin, no new pin. Inventory stdout
+  SHA-256 `ef59a169a7ea65738435f6708caa07f94d94e9d2046b34b02675b37691d6a4d7`.
+- Preserved triples at `688971a3` (`step28/six.py`): the six unaffected
+  requalification triples still match all 943 input bindings. Stdout SHA-256
+  `56d270927b82aec4fc40e2e5c5088b43854ef547e9a88fccf5ab3f7a0d160029`.
+  Only `OCOR-DEV-0075` and `OCOR-DEV-REM-0038` still require their single final
+  measured regressions after the self-check.
+
+### Consumer inventory before RED
+
+`git grep -n bootstrap_ci_environment -- '*.py' '*.yml'` and the module's
+definition scan identify these consumers. This step changes only the two lock
+entry points, the `main` error translation and local helpers in
+`scripts/bootstrap_ci_environment.py`.
+
+| Consumer | Uses | Effect of this step |
+| --- | --- | --- |
+| `main` CHECK_ONLY (`--execute` absent) | `validate_locks(repository)` then prints `{mode, status, errors}` | Now admits locks and recipe with the shared strict local validation; failures emit JSON `FAIL` and exit 1 without traceback or raw content |
+| `_provision` before provisioning (execute mode) | `validate_locks(repository)`, later `_recipe(repository)` | Now admits locks and recipe before any Docker command; expired deadline keeps precedence; reread lock bytes must equal admitted bytes |
+| `_recipe` | rereads `infra/services.lock.json` and `infra/fuseki/Dockerfile` | Optional admitted services bytes; rejects changed bytes before use; unchanged return shape |
+| `main` execute error path | catches `BootstrapError`, `OSError`, `ValueError`, `SubprocessError` and runs diagnostics | A `_LockRejected` lock/recipe admission failure prints JSON `FAIL` and exits 1 without diagnostics or Docker calls; other failures unchanged |
+| `ocor_bootstrap_lib.validate_locks` | shared library, unchanged | Still called with all its refusals; never modified |
+| `bootstrap_development_environment.py` (line 93), `preflight_environment.py` (line 75), `verify_external_services.py` (line 477) | other direct consumers of `validate_locks` | Unchanged |
+| `run_local_lane_campaign.py`, `rem0067_fuseki_probe.py`, workflows, `test_fuseki_archive_acquisition.py`, `test_ci_fuseki_archive.py`, `test_local_lane_campaign.py`, `test_qualifying_campaign_guard.py`, `test_bootstrap_lock_validation.py` | depend on CLI output shape, command sequence, timeouts and typed errors | Success shape, valid command order, budgets, retry and teardown unchanged; new tests append only to the tail of the guard |
+
+### Lock admission contract and acceptance matrix
+
+The strict local admission runs on raw bytes before any conversion. Both lock
+files must be regular non-symlink files with link count 1. Each must decode as
+strict UTF-8 and equal the canonical JSON bytes (`indent=2`, sorted keys,
+trailing LF). Parsing rejects duplicate object keys at every depth, non-finite
+numbers (`NaN`, `Infinity`, `-Infinity`, overflow), and any lone surrogate; valid
+Unicode scalar pairs are accepted. Before any field use, types and closed shapes
+are checked with exact JSON types (a boolean is never accepted as an integer or
+as `official_source`): root keys, schema version `"1.0"`, host architecture,
+acquisition timestamp, provider-specific tool fields, image/build modes,
+patterns for ids, sources, images, digests, version arguments and patterns, and
+build recipe fields. The exact identity sets are the nine tools and fourteen
+services of base `6dfc2caf7e9f211ba1013bcbc9df4124b7283992`:
+tools `docker, git, github-cli, java, node, python, ruff, typescript, uv`;
+services `fuseki, kafka, keycloak, opa, openbao, postgresql, qdrant, seaweedfs,
+spire-agent, spire-server, temporal, temporal-admin-tools, terminusdb, typedb`.
+List order is free; missing, extra, duplicate, substituted or mistyped
+identities are rejected. `validate_locks` is then called and every non-empty
+refusal is rejected. After that, both lock files are reread and compared byte for
+byte with the admitted bytes. `_recipe` checks the Fuseki recipe (regular
+Dockerfile, exact `FROM` base image and `ARG FUSEKI_SHA512` lines, locked build
+formats) without invoking Docker; when passed admitted services bytes it
+compares its reread services lock against them. In provisioning, `_recipe` is
+validated before the first Docker command and the copied build-context Dockerfile
+is still compared with the admitted recipe bytes. Lock and recipe admission
+errors use the typed `_LockRejected` subclass of `BootstrapError`; success
+shapes, valid command sequence, deadlines, retry budget and teardown are
+unchanged. `budget()` is checked before lock admission so an already expired
+deadline keeps the precedence required by
+`reports/tests/test_fuseki_archive_acquisition.py` lines 326–333.
+
+| Entry point | Positive oracle | Rejection oracle and limits |
+| --- | --- | --- |
+| CHECK_ONLY CLI | Base locks and recipe (any order of the two item lists) give exit 0, `{mode: "CHECK_ONLY", status: "PASS", errors: []}`, no mutation, no Docker call | Missing, unreadable, non-regular, symlink, hardlink, directory, invalid UTF-8, syntax, non-canonical bytes, root/type/shape errors, duplicate keys at any depth, lone surrogate, non-finite numbers, empty/extra/duplicate/substituted identities, invalid recipe: exit 1, JSON `status: FAIL`, no traceback, no raw content, files unchanged |
+| Provisioning admission | Valid admitted inputs reach the existing command sequence and hash parity; expired deadline keeps its error; recipe bytes and admitted services bytes are used | Same malformed matrix in execute mode gives typed `BootstrapError` / JSON `FAIL` and no Docker command before rejection; change between admission reads, reread services mismatch, recipe mismatch or change of build-context Dockerfile rejects before use; combined faults keep typed failure |
+| Independent oracle | Literal base identity tuples; reverse, rotations and deterministic random permutations accepted; valid Unicode scalar pair accepted | Every single omission and identity substitution rejected, plus duplicate entries and duplicate ids; identity sets never derived from production helpers |
+| CLI local copies | Real script on local git-initialized copies, both valid and invalid inputs, snapshot equality before/after | Every reproduced variant of the decision request (2 locks × 13 variants) yields the expected exit and JSON; none yields traceback or improper PASS |
+| Live disposable stack | Clean shell, isolated checkout, `bootstrap_ci_environment.py --execute --timeout 600`, 11 services READY, 15 containers stable, then `--teardown --execute`, zero residual resources | Diagnostic only; no requirement or campaign credit |
+
+Tests are appended only at the tail of
+`reports/tests/test_qualifying_campaign_guard.py` with full pytest selectors.
+The independent oracle for identities and permutations is built inside the tests
+from literal tuples and the two lock copies. Planned test functions:
+`test_lock_cli_entry_matrix`, `test_lock_execute_rejects_before_any_command`,
+`test_lock_strict_document_mutations`, `test_lock_nested_json_and_canonical_failures`,
+`test_lock_identity_oracle`, `test_lock_variation_between_reads`,
+`test_lock_unavailable_inputs`, `test_lock_combined_faults`,
+`test_lock_recipe_consistency_both_modes` and `test_lock_reproduction_digest`.
+Rollback reverts the bootstrap helper/entry-point edits, the appended guard tail,
+the README/artefact deposits and the exact plan allowlist admissions together.
+No change to `ocor_bootstrap_lib.py`, other consumers, locks, images, workflows,
+selection, existing tests, thresholds, sealed evidence or claims.
