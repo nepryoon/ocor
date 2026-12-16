@@ -68,12 +68,11 @@
   "id": "OCOR-DEV-REM-0073",
   "implementer_this_iteration": {
     "agent": "OpenCode",
-    "effort": "max",
-    "model": "opencode-go/deepseek-v4.1-flash#max",
-    "model_basis": "OPENCODE-RUOLI (2026-12-16)",
-    "provider": "DeepSeek",
+    "model": "opencode-go/subq-savant-1.4-free",
+    "model_basis": "SUBQ-IMPLEMENTATORE (2026-12-16)",
+    "provider": "Subquadratic",
     "role": "principal implementer",
-    "scope": "REM-0073 iterazione 32, campagna completa a quattro corsie, controllo distinto, deposito dell'evidenza e richiesta di verifica indipendente."
+    "scope": "REM-0073 iterazione 32, sigillo del candidato verificato e richiesta di integrazione."
   },
   "implementers": [
     {
@@ -388,9 +387,84 @@
       "provider": "DeepSeek",
       "role": "principal implementer",
       "scope": "REM-0073 iterazione 32, campagna completa a quattro corsie, controllo distinto, deposito dell'evidenza e richiesta di verifica indipendente."
+    },
+    {
+      "agent": "OpenCode",
+      "model": "opencode-go/subq-savant-1.4-free",
+      "model_basis": "SUBQ-IMPLEMENTATORE (2026-12-16)",
+      "provider": "Subquadratic",
+      "role": "principal implementer",
+      "scope": "REM-0073 iterazione 32, sigillo del candidato verificato e richiesta di integrazione."
     }
   ],
-  "independent_verification": "NOT_EXECUTED",
+  "independent_verification": {
+    "candidate_json_sha256": "9be263fe508098cf63bdff492ef96c43546f0efbc2b7c98d8f02214adee8d434",
+    "excluded_verifier_vendors": [
+      "OpenAI",
+      "DeepSeek",
+      "Subquadratic"
+    ],
+    "findings": [],
+    "full_campaign": {
+      "duration_seconds": 2962.943,
+      "errors": 0,
+      "failures": 0,
+      "lanes_run": 4,
+      "power_end": "MAINS",
+      "power_start": "MAINS",
+      "skipped": 0,
+      "status": "PASS",
+      "tests": 60189
+    },
+    "head_sha": "293dc969b15671e8d2e29f2f62cb8a0982aff3b0",
+    "implementers": [
+      {
+        "effort": "NOT_EXPOSED_BY_RUNTIME",
+        "model": "gpt-6.3-astra",
+        "process": "Codex",
+        "provider": "OpenAI",
+        "scopes": [
+          "Iterations 1-29: inventory, contract, measurements, generators, consumers, regressions and the candidate deposits."
+        ]
+      },
+      {
+        "effort": "max",
+        "model": "opencode-go/deepseek-v4.1-flash#max",
+        "process": "OpenCode",
+        "provider": "DeepSeek",
+        "scopes": [
+          "Iterations 30-32: two CI locks and recipe admission, cross-delta self-check, measured G2 regressions, local gate, preventive-review request, four-lane campaign and distinct check."
+        ]
+      },
+      {
+        "model": "opencode-go/subq-savant-1.4-free",
+        "process": "OpenCode",
+        "provider": "Subquadratic",
+        "scopes": [
+          "Iteration 32 seal: read the independent verdict, sealed this record and requested candidate integration."
+        ]
+      }
+    ],
+    "not_executed": [
+      "G15: validatore degli invarianti di allineamento assente da origin/main; il PRE-VERIFY-GATE lo dichiara NOT_EXECUTED e non è stato considerato superato.",
+      "CI di pull request del candidato: non ancora avviata; i 13 check richiesti seguono il sigillo e l'apertura della PR. Il validator RCCAD locale è PASS_LOCAL_PRECHECK con dynamic_assurance=CI_REQUIRED, non qualifica dinamica rivendicata.",
+      "Bootstrap di sviluppo dei record storici: non rieseguito perché VERIFIER-ENV-STANDARD-BOOTSTRAP ammette soltanto la procedura CI versionata. Tutti i moduli di test delle otto riqualifiche sono invece stati rieseguiti nella campagna reale, con i validatori e i controlli di integrità associati."
+    ],
+    "request_id": "OCOR-DEV-REM-0073-293dc969b156-0",
+    "status": "PERFORMED",
+    "verdict_created_at": "2026-12-16T22:06:24Z",
+    "verdict_file_sha256": "c59b55c59584f70714c088381653bdbc918ce11fe360512823fff5dcf5340033",
+    "verdict_head_sha": "293dc969b15671e8d2e29f2f62cb8a0982aff3b0",
+    "verdict_request_id": "OCOR-DEV-REM-0073-293dc969b156-0",
+    "verdict_status": "GO_FOR_EVIDENCE_SEAL",
+    "verifier": {
+      "effort": "max",
+      "independence_limits": "Processo e contesto separati. Verifier OpenCode Kimi K3.1 Pro (Moonshot AI); implementatori Codex gpt-6.3-astra (OpenAI) e OpenCode deepseek-v4.1-flash#max (DeepSeek), tutti di fornitori diversi dal mio. Implementatore e verifier usano lo stesso programma OpenCode con modelli di fornitori diversi. Revisione preventiva SKIPPED per assenza di revisore disponibile, senza finding e senza leggerne artefatti. Le analisi e il testo delle decisioni preparato da Claude (Anthropic) non sono stati usati come prova. Nessun limite di indipendenza per condivisione del fornitore.",
+      "model": "opencode-go/kimi-k3.1-pro#max",
+      "process": "OpenCode, esecuzione non interattiva in processo e contesto pulito",
+      "provider": "Moonshot AI"
+    }
+  },
   "iteration": 32,
   "normative_refs": [
     "CI-CAMPAIGN-MEASURED-WEIGHTS (2026-12-12) option 1",
@@ -2187,9 +2261,9 @@
     "tests": 276,
     "text_form": "PASS"
   },
-  "status": "CANDIDATE_AWAITING_INDEPENDENT_VERIFICATION",
+  "status": "SEALED",
   "task_id": "OCOR-DEV-REM-0073",
   "title": "Measured CI campaign weights",
-  "verification_status": "NOT_EXECUTED",
+  "verification_status": "GO_FOR_EVIDENCE_SEAL",
   "worktree": ".ocor/worktrees/rem-0073-measured-weights"
 }
