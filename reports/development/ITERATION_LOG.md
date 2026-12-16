@@ -21994,3 +21994,47 @@ Riprendere OCOR-DEV-REM-0073 da 56ca0570de8529b40b15a902a4da2a5500284405 in .oco
   E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
 
 Riprendere OCOR-DEV-REM-0073 dal WIP f2b0cf225b3db1aef28be74d4f51e917f5bbc83c su governed/ocor-dev-rem-0073-measured-weights in .ocor/worktrees/rem-0073-measured-weights, passo 29 di stima 4, senza limite di iterazioni per decisione del PO, ciclo 0. Riallineare a origin/main senza riscrivere la storia, rimisurare i pin e i 943 legami. Completare SELF-CHECK-PATH-INVENTORY, tabella e oracoli sul delta intero, partendo dalle 621 funzioni e 995 chiamate candidate del passo 28. Solo dopo l’autocontrollo ripetere integralmente le regressioni 0075 e REM-0038 con ingressi misurati, supersession, manifest reversibile e B2. Ripetere i gate prima della revisione preventiva. REM-0074 resta in attesa di un verifier ammesso.
+
+## 2026-12-15T21:34:33Z — OCOR-DEV-REM-0073, passo 29 di stima 4, senza limite di iterazioni per decisione del PO, ciclo 0
+
+- Codex, OpenAI, CLI 0.177.3, designazione gpt-6.3-astra secondo ASTRA-63.
+  Base 6dfc2caf7e9f211ba1013bcbc9df4124b7283992 dopo PR #1036, tredici check verdi su
+  c8a59826b362630acd75984d1d0f569fb04a35a4. Sul branch governed/ocor-dev-rem-0073-measured-weights
+  in .ocor/worktrees/rem-0073-measured-weights il merge 5635833ca313aa70aebe9e6f18a7b7fe4093d810
+  aggiorna i soli tre file di stato da f2b0cf22. Nessun cambio operativo.
+- Otto checksum validi. Primo ambiente con quattro controlli non eseguiti,
+  poi 14 PASS con Python 3.12.11 e gli extra congelati. Ripristinato il
+  report generato, zero derive sui 1697 ingressi di main. Preflight PASS.
+  Bootstrap CI su checkout isolato da shell pulita, undici servizi READY,
+  teardown senza residui. Limiti 600 e 240 s, polling 30 s.
+- SELF-CHECK-PATH-INVENTORY del 9 novembre 2026. Due inventari dei pin
+  su 75 e 87 teste invariati. Sei triple con 943 legami riscontrati.
+  In ~/.ocor-codex/rem-0073/step29, sites.py riproduce 621 funzioni e 995 chiamate.
+  extend.py aggiunge 156 chiamate e scarta 37 join di stringhe letterali,
+  lasciando 1114 candidati in otto file, di cui 163 nel bootstrap.
+  SHA-256 di extended.json 28f9c88eadbb053d4d9af0c7a2cf387190212db3831e1cf006c71abc18cdbaa4.
+  Tabella ancora aperta, scansione delle celle NOT_EXECUTED.
+- OCOR-DEV-REM-0073-BOOTSTRAP-LOCK-BOUNDARIES, livello normativo, opzione 1 raccomandata.
+  governed/decision-request-rem0073-bootstrap-lock-boundaries, commit 979dc3124aafa4d603cc2b6d1bb5147d54f2846a,
+  SHA-256 421beb12e114ae189807a0371d2f12420620952daf0ffbe9cdec09dad82fedc4.
+  Due esecuzioni della prova CHECK_ONLY sulle copie dei lock concordano.
+  Su 26 casi, due positivi, quattro rifiuti strutturati, dodici PASS
+  impropri e otto traceback. Nessuna prova di avvio con lock alterati.
+  PREAMBLE-RECHECK-BEFORE-STOP alle 2026-12-15T21:34:33Z, nessuna disposition.
+- Gate locale sul WIP entro 2700 s, polling 30 s, 68 PASS, 4 FAIL,
+  7 NOT_EXECUTED. Due verifiche della deriva di 0075 e due degli
+  ingressi di 0075 e REM-0038 restano rosse fino alla riqualifica.
+  Guard con 1829 casi e 950 sottocasi passati, zero skip.
+  ~/.ocor-codex/rem-0073/step29/gate/gates.json, SHA-256 ba451a478367f94383c2ce38c07213f3bbb1b996c7d3d24e80f0a6c558e900a6.
+  Nessuna campagna, revisione, verifica o CI del candidato.
+- DR-STATUS-CLOSURE-SYNC del 9 novembre 2026, python ~/.ocor-codex/rem-0073/resume-440e9e5b/dr.py,
+  231 voci, 154 intestazioni recenti e 29 storiche,
+  nessun file assente, nessun task integrato in blocker non aperti.
+  Nessuna correzione o nuova differenza. Restano 53 anomalie pregresse
+  su file fuori perimetro, da correggere sul primo branch ammesso.
+  Sincronizzazione governed/state-sync-rem0073-lock29-20261215 in .ocor/worktrees/state-sync-rem0073-lock29-20261215.
+  Percorso rapido entro 2700 s con polling 30 s. CI entro 5400 s
+  dalla prima run con polling 60 s. REM-0074 attende un verifier ammesso.
+  E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+Controllare la disposition di OCOR-DEV-REM-0073-BOOTSTRAP-LOCK-BOUNDARIES. Se presente, riprendere OCOR-DEV-REM-0073 da 5635833ca313aa70aebe9e6f18a7b7fe4093d810 secondo la scelta, verificando commit e digest. Altrimenti lasciare REM-0074 in attesa secondo CURSOR-FUORI-DAL-LOOP e riprendere OCOR-DEV-REM-0075 da fed7ece6ab47273dc9db92585a25c0fd1953b79a in .ocor/worktrees/rem-0075-evidence-tools, iterazione 14 di stima 3, senza limite di iterazioni per decisione del PO, ciclo 0. Preflight su nuovo worktree con umask 022 per il checkout e credenziali locali fresche. Contratto e RED sulla parte residua della riga 186 a 4133ee2f, build_evidence.py di REM-0019. Separare i record del marker storico e le restanti righe del raw dalla campagna di 90b30fff. Non attribuire al builder storico il deposito della nuova campagna. Rimisurare dopo REM-0074.
