@@ -22176,3 +22176,18 @@ riprendere OCOR-DEV-REM-0073 dopo la revisione preventiva OCOR-DEV-REM-0073-4394
   documentale sullo stesso branch per sottoporre i 13 check obbligatori all'HEAD esatto.
 
 leggere il verdetto di OCOR-DEV-REM-0073-293dc969b156-0 in ~/.ocor-codex/verdicts/OCOR-DEV-REM-0073-293dc969b156-0.json. Con GO_FOR_EVIDENCE_SEAL, sigillare il record, aprire la PR del candidato su governed/ocor-dev-rem-0073-measured-weights e integrare dopo i 13 check obbligatori verdi sull'HEAD esatto; con NO_GO, disporre i finding secondo i budget e le regole vigenti. Verifier previsto: OpenCode Kimi K3.1 Pro (Moonshot AI); esclusi OpenAI e DeepSeek. Campagna completa PASS sul commit di esecuzione 72b1250523e6; record e artefatti depositati in 293dc969b156; verifica indipendente richiesta su OCOR-DEV-REM-0073-293dc969b156-0. E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-16T23:56:58Z — state sync: OCOR-DEV-REM-0073 qualificata, verificata, sigillata e integrata (PR #1042)
+
+- OpenCode, modello opencode-go/subq-savant-1.4-free, fornitore Subquadratic (SUBQ-IMPLEMENTATORE, 2026-12-16).
+  Ripresa della state sync governed/state-sync-rem0073-step32-20261216 (PR #1041) dopo la chiusura dell'unità e merge di origin/main
+  44d48e149d86ccad401bccc38863206f1e436575 nel branch.
+- OCOR-DEV-REM-0073: campagna qualificante a quattro corsie PASS sul commit di esecuzione 72b1250523e6 (60189 casi,
+  zero failure/errori/skip, 2962.943 s su 5400 s); verdetto OCOR-DEV-REM-0073-293dc969b156-0 GO_FOR_EVIDENCE_SEAL di
+  OpenCode Kimi K3.1 Pro (Moonshot AI), SHA-256 c59b55c59584f70714c088381653bdbc918ce11fe360512823fff5dcf5340033; sigillo 36ffaebdb22c5765ec1e39b8e1c2e37593c76f20;
+  PR #1042 integrata con merge 44d48e149d86ccad401bccc38863206f1e436575 il 2026-12-16T23:07:15Z, 13/13 check obbligatori verdi sull'HEAD esatto
+  (run 49919142356, 49919142410, 49919142456, 49919142489, 49919142594, 49919142684).
+- remediation_status.REM_0073_CAMPAIGN_MEASURED_WEIGHTS: RESOLVED_VERIFIED_SEALED_MERGED; latest_ci_evidence aggiornata
+  con i run della PR #1042; baseline_commit 44d48e149d86ccad401bccc38863206f1e436575.
+- Prossima azione: Presentare la richiesta di verifica `-independence-recheck` di OCOR-DEV-REM-0074 sull'HEAD a378918827d43e44257a3169125dd5320a7f9681 (verifier Kimi K3.1 Pro, Moonshot AI, nominato da OPENCODE-RUOLI), poi riprendere OCOR-DEV-REM-0075 da 42b74569296f93189747f822f62db8abde118e3d. E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+- Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
