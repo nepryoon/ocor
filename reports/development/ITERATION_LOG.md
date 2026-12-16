@@ -22168,4 +22168,11 @@ riprendere OCOR-DEV-REM-0073 dopo la revisione preventiva OCOR-DEV-REM-0073-4394
   231 voci, 154 intestazioni lette, 29 storiche, zero assenti e zero task integrati in voci non aperte.
   Restano 53 differenze pregresse, rinviiate al primo perimetro che ammetta i relativi file; nessuna correzione o nuova differenza.
 
+
+- Primo tentativo CI della PR #1041 sull'HEAD 13a979f1cbdc766061f9b79e1fbab6c5b939bbf5: integration-postgresql
+  fallito in 18 s prima di qualsiasi passo di test per pull del servizio postgres da Docker Hub non autorizzato
+  (unauthorized: incorrect username or password); mandatory-gates dipendente fallito di conseguenza. Nessun finding di
+  prodotto e nessuna prova di qualifica attribuita. Il connettore GitHub non consente il rerun del run; nuovo commit
+  documentale sullo stesso branch per sottoporre i 13 check obbligatori all'HEAD esatto.
+
 leggere il verdetto di OCOR-DEV-REM-0073-293dc969b156-0 in ~/.ocor-codex/verdicts/OCOR-DEV-REM-0073-293dc969b156-0.json. Con GO_FOR_EVIDENCE_SEAL, sigillare il record, aprire la PR del candidato su governed/ocor-dev-rem-0073-measured-weights e integrare dopo i 13 check obbligatori verdi sull'HEAD esatto; con NO_GO, disporre i finding secondo i budget e le regole vigenti. Verifier previsto: OpenCode Kimi K3.1 Pro (Moonshot AI); esclusi OpenAI e DeepSeek. Campagna completa PASS sul commit di esecuzione 72b1250523e6; record e artefatti depositati in 293dc969b156; verifica indipendente richiesta su OCOR-DEV-REM-0073-293dc969b156-0. E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
