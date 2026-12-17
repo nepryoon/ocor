@@ -29033,7 +29033,7 @@
       "terminal_disposition": "BLOCKED_NO_CYCLE_5"
     }
   },
-  "baseline_commit": "00a675b20d0716409a65326728d34227463f9af1",
+  "baseline_commit": "c9cb3c344fa6cfcd9d395cc5871b2c977ddf66b2",
   "blockers": [
     {
       "id": "GITHUB-BRANCH-PROTECTION-001",
@@ -44221,6 +44221,38 @@
       "title": "Ammissione dei lock nel bootstrap CI",
       "unit_branch": "governed/ocor-dev-rem-0073-measured-weights",
       "unit_head": "5635833ca313aa70aebe9e6f18a7b7fe4093d810"
+    },
+    {
+      "blocked_tasks": [
+        "OCOR-DEV-REM-0074"
+      ],
+      "created_at": "2026-12-17T04:02:23Z",
+      "decision_level": "NORMATIVE",
+      "evidence": {
+        "branch": "governed/decision-request-rem0074-integration-fork",
+        "commit": "e34b9037f1625c848c874f4a137df0776b337bb2",
+        "path": "reports/development/decision_requests/REM-0074-INTEGRATION-FORK.md",
+        "sha256": "2240b4d8aab3c63d642bbeae814f3bb6e78a022bf5dd363e98cecc8d551d71e8"
+      },
+      "id": "REM-0074-INTEGRATION-FORK",
+      "options": [
+        "1. Aggiornare la riconciliazione.",
+        "2. Rigenerare il record del candidato.",
+        "3. Ritirare il record del candidato."
+      ],
+      "po_decision": null,
+      "published_by": {
+        "agent": "OpenCode",
+        "model": "opencode-go/subq-savant-1.4-free",
+        "provider": "Subquadratic"
+      },
+      "question": "Come sbloccare l'integrazione di OCOR-DEV-REM-0074 quando il gate delle teste correnti rifiuta OCOR-DEV-0075 con TWO_SUCCESSORS sul risultato del merge con origin/main?",
+      "recommendation": "1",
+      "status": "OPEN_PO_NORMATIVE_DECISION_REQUIRED",
+      "summary": "Sul risultato del merge di origin/main nel candidato sigillato di OCOR-DEV-REM-0074 il gate delle teste correnti rifiuta OCOR-DEV-0075 con TWO_SUCCESSORS: due record correnti nominano lo stesso predecessore. La decisione sceglie come sbloccare l'integrazione senza riscrivere record sigillati.",
+      "title": "REM-0074, biforcazione della testa corrente di OCOR-DEV-0075 dopo l'allineamento a origin/main",
+      "unit_branch": "governed/ocor-dev-rem-0074-fable52-adoption",
+      "unit_head": "a378918827d43e44257a3169125dd5320a7f9681"
     }
   ],
   "checkpoint_before_rem0080_20261213": {
@@ -88756,8 +88788,8 @@
     "verifier_for_reserve_implementer_tasks": "First eligible provider in the verifier order; all implementers and providers declared in evidence/request; actual process/model/provider in the verdict"
   },
   "mandate_phase_status": "NORMATIVE_CONFORMANCE_PLAN_APPROVED_REMEDIATION_UNITS_IN_ORDER_G6_BEHIND_POINT_11",
-  "next_action": "Presentare la richiesta di verifica `-independence-recheck` di OCOR-DEV-REM-0074 sull'HEAD a378918827d43e44257a3169125dd5320a7f9681 (verifier Kimi K3.1 Pro, Moonshot AI, nominato da OPENCODE-RUOLI), poi riprendere OCOR-DEV-REM-0075 da 42b74569296f93189747f822f62db8abde118e3d. E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
-  "next_executable_action": "Presentare la richiesta di verifica `-independence-recheck` di OCOR-DEV-REM-0074 sull'HEAD a378918827d43e44257a3169125dd5320a7f9681 (verifier Kimi K3.1 Pro, Moonshot AI, nominato da OPENCODE-RUOLI), poi riprendere OCOR-DEV-REM-0075 da 42b74569296f93189747f822f62db8abde118e3d. E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
+  "next_action": "Riprendere OCOR-DEV-REM-0075 da b56eff84e360082b6361011aedaef90d80ebafac in .ocor/worktrees/rem-0075-evidence-tools, iterazione 17 di stima 3, senza limite di iterazioni per decisione del PO, ciclo 0: portare i restanti script del marker (modules.py, run_nodes.py) e il resto del raw della riga 186. OCOR-DEV-REM-0074 resta in attesa della decisione REM-0074-INTEGRATION-FORK, registrata nei blocker. E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
+  "next_executable_action": "Riprendere OCOR-DEV-REM-0075 da b56eff84e360082b6361011aedaef90d80ebafac in .ocor/worktrees/rem-0075-evidence-tools, iterazione 17 di stima 3, senza limite di iterazioni per decisione del PO, ciclo 0: portare i restanti script del marker (modules.py, run_nodes.py) e il resto del raw della riga 186. OCOR-DEV-REM-0074 resta in attesa della decisione REM-0074-INTEGRATION-FORK, registrata nei blocker. E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
   "ocor_dev_0055_status": {
     "branch": "task/OCOR-DEV-0055-retention-expiry-revocation-forgetting-legal-hold",
     "candidate_head": "48705277f453d8574eb6fe66c1b035e2f8a506f1",
@@ -135237,8 +135269,10 @@
       "alignment_commit": "af2cf35c9b43f56010d56cd75e643074273069ae",
       "authority": "FABLE52-REALIGNMENT e ADOZIONE-PR599-FABLE52 (2026-11-11), PERCORSO-G6 (2026-12-10) \u00a72b",
       "base_sha": "47b222ecb98896c4295d514d923bbf54f056ca03",
-      "blocked_by": [],
-      "blocking_decision_request": null,
+      "blocked_by": [
+        "REM-0074-INTEGRATION-FORK"
+      ],
+      "blocking_decision_request": "REM-0074-INTEGRATION-FORK",
       "branch": "governed/ocor-dev-rem-0074-fable52-adoption",
       "campaign": {
         "alignment": {
@@ -139137,7 +139171,7 @@
         "verification": "NOT_EXECUTED"
       },
       "measured_against": "47b222ecb98896c4295d514d923bbf54f056ca03",
-      "next_action": "Integrare OCOR-DEV-REM-0074: la PR #1043 \u00e8 aperta dal branch governed/ocor-dev-rem-0074-fable52-adoption con il record sigillato su a378918827d43e44257a3169125dd5320a7f9681. Allineare il branch a origin/main con un merge non distruttivo, risolvere reports/planning/OCOR_PLAN_RUN_STATE.json con il validatore, rieseguire PRE-CAMPAIGN-GATE, la campagna a quattro corsie e il controllo distinto sull'HEAD allineato, depositare un record di riqualifica con supersession del record sigillato e chiedere una nuova verifica.",
+      "next_action": "OCOR-DEV-REM-0074 resta in attesa della decisione REM-0074-INTEGRATION-FORK: la richiesta e pubblicata sul branch governed/decision-request-rem0074-integration-fork (PR #1045) e registrata nei blocker. Il candidato sigillato a378918827d43e44257a3169125dd5320a7f9681 non si allinea, non si pubblica e non si integra finche la decisione non e presa. Dopo la decisione: allineamento a origin/main, PRE-CAMPAIGN-GATE, campagna a quattro corsie e controllo distinto sull'HEAD allineato, record di riqualifica con supersession e nuova verifica.",
       "phase": "CYCLE_3_INDEPENDENCE_RECHECK_SUSPENDED",
       "post_adoption": "Registrare le disposition delle sette richieste e le azioni GitHub riservate al PO dopo il merge. Nessun aggiornamento della baseline.",
       "pre_campaign_gate": "PASS",
@@ -139280,7 +139314,7 @@
       "source_pr": 599,
       "status": "GO_RECEIVED_INTEGRATION_PENDING_REALIGNMENT",
       "title": "Adozione della PR #599 e del controllo di allineamento",
-      "updated_at": "2026-12-17T02:53:21Z",
+      "updated_at": "2026-12-17T04:02:23Z",
       "verification": "NO_GO",
       "verifier_hold_authority": "CURSOR-FUORI-DAL-LOOP (2026-12-15)",
       "verify_request_id": "OCOR-DEV-REM-0074-a378918827d4-3",
@@ -139438,7 +139472,7 @@
       ],
       "estimate_iterations": 3,
       "estimated_remaining_iterations": 21,
-      "head_sha": "4d4120b5d3c00ff0112c52b2e8929d5259e1876f",
+      "head_sha": "b56eff84e360082b6361011aedaef90d80ebafac",
       "historical_sources": "Richiesta e pattern D04 di Claude Fable 5.2 (Anthropic), PR #599. Riscontri storici xAI nei log di REM-0068/0069. Nessun comando temporaneo eseguito. Port AST di Codex (OpenAI), confronto con le varianti REM-0051 e REM-0053. Sei copie dello scanner supply identiche al corpo del workflow. Port tipizzato di Codex (OpenAI). Nove sorgenti SPIRE ricondotte a due digest. Port tipizzato di Codex (OpenAI).",
       "id": "OCOR-DEV-REM-0075",
       "implementers": [
@@ -139575,6 +139609,14 @@
           "provider": "Subquadratic",
           "role": "primary implementer",
           "scope": "REM-0075, iterazione 15. Port dell'oracolo di backup e contratto sugli script della riga 186."
+        },
+        {
+          "agent": "OpenCode",
+          "effort": "NOT_EXPOSED_BY_RUNTIME",
+          "model": "opencode-go/subq-savant-1.4-free",
+          "provider": "Subquadratic",
+          "role": "primary implementer",
+          "scope": "REM-0075, iterazione 16. Proiezione marker_repair dal log della riparazione del marker, dal WIP e dalla mappa delle asserzioni."
         }
       ],
       "inventory": {
@@ -139601,7 +139643,7 @@
         "unmeasured_verifier": 21
       },
       "inventory_head": "4c11bf494dfb1bfd98dfa3076512bc05156acf6a",
-      "iteration": 15,
+      "iteration": 16,
       "iteration_10_results": {
         "checksum_passed": 8,
         "ci": "NOT_EXECUTED",
@@ -139893,6 +139935,53 @@
         },
         "test_module_sha256": "4123a29280bd712a45fa090ca6367cca6102ac437e1c502db17f9f86df668892"
       },
+      "iteration_16_results": {
+        "checksum_passed": 8,
+        "ci": "NOT_EXECUTED",
+        "combined": {
+          "command": "ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py --tb=short",
+          "exit_code": 0,
+          "passed": 737,
+          "skipped": 0
+        },
+        "commit": "b56eff84e360082b6361011aedaef90d80ebafac",
+        "full_suite": "NOT_EXECUTED",
+        "gates": {
+          "kind_teardown_guard": {
+            "passed": 74,
+            "subtests": 558
+          },
+          "language": "PASS",
+          "mypy_strict": "PASS",
+          "plan": {
+            "base": "018c04106c8b0094253072518ef7d9ed6a0d1126",
+            "counts": {
+              "NOT_EXECUTED": 2,
+              "PASS": 37
+            },
+            "verdict": "PASS"
+          },
+          "ruff": "PASS"
+        },
+        "green": {
+          "command": "ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0019.py -k marker_repair --tb=line",
+          "exit_code": 0,
+          "passed": 19,
+          "raw_sha256": "8c1d95d02287a1b1bd8a7301c415f32c0bcc12d964d3e52cefa7f76213228eb2",
+          "sha256_normalisation": "la sola durata finale della riga di riepilogo e tolta"
+        },
+        "module_sha256": "d730be907e65b325f2d0e17510bf1449aef70fee637e17330507e84e2d147fec",
+        "red": {
+          "command": "ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0019.py -k marker_repair --tb=line",
+          "exit_code": 1,
+          "failed": 19,
+          "first_run_raw_sha256": "278205a7e90105942f7118940a3de8baac4e7a74d1b5e145227566ee037ad370",
+          "raw_sha256": "ecacedd2ac144ad7ee15188dbef6111be7d0bfdebe154c9fde08ca676a0bf56d",
+          "reason": "AttributeError: module 'rem0019' has no attribute 'marker_repair'",
+          "sha256_normalisation": "la sola durata finale della riga di riepilogo e tolta"
+        },
+        "test_module_sha256": "e36377644a032ac20db0d9de42ca9a40f60e6206613a41714a900a14ce720e93"
+      },
       "iteration_9_results": {
         "accepted_heads": 75,
         "checksum_passed": 8,
@@ -139980,8 +140069,8 @@
         },
         "verify_passed": 14
       },
-      "iteration_note": "iterazione 15 di stima 3, senza limite di iterazioni per decisione del PO. Ciclo di riparazione 0.",
-      "next_action": "Riprendere OCOR-DEV-REM-0075 da 4d4120b5d3c00ff0112c52b2e8929d5259e1876f in .ocor/worktrees/rem-0075-evidence-tools, iterazione 16 di stima 3, senza limite di iterazioni per decisione del PO, ciclo 0. Portare inject500.py, il cui sorgente non \u00e8 disponibile sulla macchina: ricostruirlo dai log o dichiararlo non misurabile; poi la proiezione della riparazione. Rimisurare l'inventario dopo l'integrazione di REM-0074.",
+      "iteration_note": "iterazione 16 di stima 3, senza limite di iterazioni per decisione del PO. Ciclo di riparazione 0.",
+      "next_action": "Riprendere OCOR-DEV-REM-0075 da b56eff84e360082b6361011aedaef90d80ebafac in .ocor/worktrees/rem-0075-evidence-tools, iterazione 17 di stima 3, senza limite di iterazioni per decisione del PO, ciclo 0. Portare i restanti script del marker (modules.py, run_nodes.py) e il resto del raw della riga 186. Rimisurare l'inventario dopo l'integrazione di REM-0074.",
       "phase": "HISTORICAL_REM0019_MARKER_TDD",
       "prior_status_before_20261213": "BLOCKED_ITERATION_LIMIT_PO_DECISION_REQUIRED",
       "registration": "Disposition Fable gi\u00e0 decisa. Registrazione dopo adozione della PR #599. Rimisurare prima di integrare.",
@@ -140156,7 +140245,7 @@
       },
       "supply_head": "7b9fa036043900e841011d5db3a8b4556cabef83",
       "title": "Versionamento degli strumenti di evidenza e redazione alla fonte",
-      "updated_at": "2026-12-17T02:53:21Z",
+      "updated_at": "2026-12-17T04:02:23Z",
       "worktree": ".ocor/worktrees/rem-0075-evidence-tools"
     },
     "REM_0076_WORKFLOW_PINNING": {
@@ -158022,7 +158111,7 @@
     "reason": "REM-0072 integrata. Riprende la coda governata.",
     "status": "NOT_TERMINAL"
   },
-  "updated_at": "2026-12-16T23:56:58Z",
+  "updated_at": "2026-12-17T04:02:23Z",
   "verification_queue": [
     {
       "head_sha": "6abdaf37bd5a87fffdaf14652782cf813e7c93ad",
