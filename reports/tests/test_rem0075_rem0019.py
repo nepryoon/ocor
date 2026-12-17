@@ -2312,3 +2312,21 @@ def test_fixture_cleanup_ok_rejects_invalid_outcomes(tool: Any) -> None:
     ):
         with pytest.raises(ValueError):
             tool.fixture_cleanup_ok(bad)
+
+
+def test_clean_clone_branch_ok(tool: Any) -> None:
+    branch = "governed/ocor-dev-rem-0019-evidence-stage"
+    assert tool.clean_clone_branch_ok(branch, branch) is True
+    assert tool.clean_clone_branch_ok(branch, "governed/other") is False
+    assert tool.clean_clone_branch_ok(branch, "") is False
+    assert tool.clean_clone_branch_ok(branch, branch + "\n") is False
+    for bad in (
+        ("", branch),
+        (None, branch),
+        (branch, None),
+        (branch, 3),
+        (branch, ["governed/x"]),
+        (3, branch),
+    ):
+        with pytest.raises(ValueError):
+            tool.clean_clone_branch_ok(*bad)

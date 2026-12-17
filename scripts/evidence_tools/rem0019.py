@@ -2541,3 +2541,21 @@ def fixture_cleanup_ok(outcome: Row) -> bool:
         if type(value) is not bool:
             raise ValueError(field)
     return cluster == preexisting and volume == preexisting and (preexisting or not attachment)
+
+
+def clean_clone_branch_ok(declared: object, observed: object) -> bool:
+    """Compare the record's environment branch with the clone's branch.
+
+    Ports the only assertion that differs between
+    rem0019-assembly-20261014/check.py, which compares the recorded branch
+    with a hard-coded name, and check_clean_clone.py, which compares it with
+    ``git branch --show-current``: a record is accepted only when its declared
+    branch equals the branch read from the clone. A detached HEAD reads as an
+    empty branch and is rejected, as the historical assertion would fail. The
+    git read stays outside: the observed value is passed in as data.
+    """
+    if type(declared) is not str or not declared:
+        raise ValueError("declared branch")
+    if type(observed) is not str:
+        raise ValueError("observed branch")
+    return bool(observed) and declared == observed

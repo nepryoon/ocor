@@ -2734,3 +2734,94 @@ Comando dalla radice con Python 3.12.11:
 
 Nessun credito alla campagna successiva; sigilli, stato probatorio e claim invariati.
 
+
+## REM-0075, iterazione 27 di stima 3, senza limite di iterazioni per decisione del PO
+
+Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa iterazione;
+i lavori precedenti sono di Codex (OpenAI, `gpt-6.3-astra`).
+Iterazione 27, ciclo 0. Inventario residuo rimisurato e contratto prima del RED
+sul prossimo script del raw del marker, in ordine di tabella, con sorgente
+presente e digest coincidente.
+
+### Inventario residuo rimisurato
+
+Comando: estrazione delle tre colonne fra backtick delle righe 111–315 di
+questo dossier, scarto delle sette righe `ops` e dei cinque nomi già trasferiti
+(`check_evidence.py`, `ast_compare.py`, `register_control_plane.py`,
+`supply_chain.py`, `supply_scan.py`), verifica della presenza di ciascun
+percorso nella posizione originale `~/.ocor-codex/<percorso>` con
+`os.path.isfile` senza link e confronto dello SHA-256 dichiarato.
+
+Esito: 205 righe di tabella, 156 residue; 143 presenti nella posizione
+originale con digest coincidente; 13 assenti dalla posizione originale e
+coperte dalle fonti alternative dichiarate (2 dai file
+`rem-0019-marker/modules.py` e `run_nodes.py`, 2 da
+`rem0019-assembly-20261014/qualification_reports.py` e
+`rem0019-codex-20261012/gates.py`, 9 dai log del 20261011–20261012); nessun
+digest difforme. Coincide con la misura registrata all'iterazione 10 e
+rimisurata alle iterazioni 25 e 26.
+
+### Sorgente
+
+- `rem0019-assembly-20261014/check_clean_clone.py`, riga 170 dell'inventario,
+  SHA-256
+  `cf6327f7178380d826b0146cc9222c76932fe4a4979053681cff0634e4fd3cf5`,
+  presente nella posizione originale con digest coincidente; riscontro
+  `assurance/OCOR-DEV-REM-0019-RCCAD/OCOR-DEV-REM-0019.r1-marker.json:4455`,
+  dove il comando `check_clean_clone.py . 90b30fff…` ha esito 0 con riepilogo
+  «PASS full 2224, isolated 119, modules 1950, regression_0050 198;
+  source_head 6e1c4b05…».
+- È il primo script del raw del marker non ancora portato, in ordine di tabella,
+  con sorgente presente e digest coincidente. Il file è lungo 128 righe come
+  `check.py`, già portato all'iterazione 25, e `diff check.py
+  check_clean_clone.py` mostra una sola riga diversa, la 48: `check.py`
+  confronta il branch del record con il nome fisso
+  `governed/ocor-dev-rem-0019-evidence-stage`, mentre `check_clean_clone.py` lo
+  confronta con `git branch --show-current`. Qui si porta quindi la sola
+  identità del branch, l'unica logica non comune.
+
+### Port
+
+Solo logica pura: nessun processo, Git, Docker, filesystem, rete o tempo reale;
+il branch osservato è un dato in ingresso.
+
+- `clean_clone_branch_ok(declared, observed)`: vero solo quando il branch
+  dichiarato dal record coincide con quello letto dal clone. Un HEAD staccato
+  si legge come branch vuoto e viene rifiutato, come fallirebbe l'asserzione
+  storica. `declared` deve essere una stringa non vuota, `observed` una
+  stringa; ogni altro tipo è rifiutato con `ValueError`.
+
+### Oracoli
+
+Coincidenza: vera. Branch diverso, branch vuoto osservato (HEAD staccato) e
+branch dichiarato con un a capo finale: falsi. Controprove: `declared` vuoto o
+non stringa, `observed` non stringa (per esempio `None`, intero o lista),
+rifiutati con `ValueError`.
+
+### Limiti
+
+Non esegue `git`, non legge il repository né il record, e non attesta la
+provenienza del branch osservato: riproduce la sola condizione dell'asserzione
+al digest dichiarato. Il resto del controllo del clone pulito è la logica
+comune già portata con `check.py` all'iterazione 25. Rollback per revert del
+passo.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0019.py -k 'clean_clone_branch_ok' --tb=line`.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (funzione assente, modulo al commit precedente) | uscita 1, 1 FAILED con `AttributeError` | grezza `eb9ca0a778033bfe5262dc814295d4a872fb2db184748d81a49d4863c2c493f6` |
+| GREEN | uscita 0, 1 PASS | grezza `af3ba4a1e7d42e8b6ee206ac26fa5bd28995b5ef460558a6fb4ec34a9901b3de`; modulo intero: 169 PASS, zero skip |
+
+- Regressione `ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py --tb=short`: 780 PASS, zero skip.
+- `ruff 0.13.1` sui due file: PASS. `mypy --strict` sul modulo: PASS.
+  `validate_language_policy.py`: PASS. `validate_rccad.py`: PASS_LOCAL_PRECHECK.
+  `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension`:
+  PASS, 37 controlli PASS e 2 NOT_EXECUTED. `validate_evidence_input_drift.py --root .`:
+  PASS, nessun finding.
+- Guard dell'aggregato: `test_kind_teardown_observation.py`, 74 PASS e 558 sottocasi.
+
+Nessun credito alla campagna successiva; sigilli, stato probatorio e claim invariati.
