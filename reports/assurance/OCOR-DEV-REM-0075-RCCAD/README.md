@@ -1659,3 +1659,89 @@ senza concatenare le due sezioni separate dallo script inject500.
 Riga 186 ancora parziale. Prossimo passo su script, oracoli e
 proiezione della riparazione. Stima residua 21 iterazioni da
 rimisurare dopo REM-0074. Nessuna qualifica o modifica dei sigilli.
+
+## REM-0075, iterazione 15 di stima 3, senza limite di iterazioni per decisione del PO
+
+Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa iterazione;
+i lavori precedenti della riga 186 sono di Codex (OpenAI, `gpt-6.3-astra`).
+Contratto prima del RED sugli script della riparazione del marker storico.
+
+### Contratto dello script `red_oracle.py`
+
+Sorgente `/home/luca/.ocor-codex/rem-0019-marker/red_oracle.py`, 639 byte, SHA-256
+`dcd6da6c93174dca1ebfa637dff9d2fdb5afd663c2b254105b8d5d98e345a0f1`: coincide con la
+riga dell'inventario. Lo script esegue `runpy` del modulo di test di 0049, costruisce un
+artefatto di backup con plaintext `PGDMP tenant-a evt-del` codificato in base64 e
+travestito da chunk `vault:v1:`, con i metadati `bytes`, `plaintext_sha256` e
+`ciphertext_sha256`, e chiama `_assert_encrypted_backup_artifact(blob, meta, {})`.
+Se il controllo solleva `AssertionError` stampa `GREEN: disguised plaintext rejected`;
+altrimenti solleva l'`AssertionError` di RED.
+
+Il port `backup_oracle(check)` riceve il controllo dal chiamante, ricostruisce blob e
+metadati con le stesse espressioni, e:
+- restituisce la riga GREEN esatta, con LF finale, solo se `check` rifiuta con
+  `AssertionError`;
+- solleva `ValueError` con il messaggio RED esatto se `check` accetta;
+- lascia propagare ogni altra eccezione, che è un difetto del controllo e non un esito;
+- rifiuta con `ValueError` un `check` non chiamabile.
+
+Non esegue comandi, non legge file, non importa il modulo di test e non attesta la
+provenienza delle catture.
+
+### Evidenza storica e digest
+
+Le due uscite storiche sono incorporate in
+`reports/assurance/OCOR-DEV-REM-0019-RCCAD/OCOR-DEV-REM-0019.r1-marker.log`,
+artefatto `historical-marker-repair.log`:
+
+| Sezione | SHA-256 dichiarato | Contenuto |
+| --- | --- | --- |
+| `red-oracle.log` | `99f3b687be85e63b45b516f12b94a151f9b3e339778b9a9664ab0b6ea3ffac45` | traceback con `AssertionError: RED: lexical backup oracle accepted base64 plaintext disguised as vault:v1 chunk without authenticated decryption` |
+| `green-oracle.log` | `d2d9d9bc3c91d9ebcb8ac0234ef6446195a389c0f5b51976ba70942c67f6b6f1` | `GREEN: disguised plaintext rejected` |
+
+Il digest della sezione verde è stato riprodotto dal test calcolando lo SHA-256 della
+sola riga con LF finale: `d2d9d9bc…6f1`. Il traceback rosso non è riproducibile dal
+port, perché cita percorso e riga dello script originale; il test confronta il solo
+messaggio.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0019.py -k backup_oracle`.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (funzione assente) | uscita 1, `AttributeError: module 'rem0019' has no attribute 'backup_oracle'` | `e81aa0e0e32de5430f05718a04a3d9fc56cda9016dcb5e7358c072145e649c48` |
+| GREEN | uscita 0, 1 PASS | `89f1e1af9e36838ca840f13f9c971ccc459e64c698bbc87883d1c7968f1c5a5b` |
+
+Il primo tentativo di test è stato corretto prima del GREEN perché il controllo finto
+validava i dati ma non li rifiutava: un difetto del test, non un RED valido.
+
+- Regressione `python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py --tb=short`: 718 PASS, zero skip.
+- `ruff 0.13.1` sui due file: PASS. `mypy --strict` sul modulo: PASS.
+  `validate_language_policy.py`: PASS.
+- `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension`:
+  PASS, 37 controlli PASS e 2 NOT_EXECUTED.
+- Guard dell'aggregato: `test_kind_teardown_observation.py`, 74 PASS e 558 sottocasi.
+
+Modulo `scripts/evidence_tools/rem0019.py`, SHA-256
+`078190a17108a6560e50681c09e2783f41ec79f8170d71125ea7c06c82641412`;
+modulo di test SHA-256 `4123a29280bd712a45fa090ca6367cca6102ac437e1c502db17f9f86df668892`.
+
+### `inject500.py` e deposito `90b30fff`
+
+`inject500.py` è citato dall'inventario come `rem-0019-r1/inject500.py` con SHA-256
+`dcee7743cca046e1f94edc0bac203757bf501657a78ab980048737dfe7519841`. Il file non è
+presente sulla macchina: la ricerca in `~/.ocor-codex` e nei progetti non lo trova, e
+nei log non compare il suo sorgente. L'unico uso documentato è il plugin pytest
+`-p inject500` nel comando delle sonde VF-001 (`_logged_command`). Senza byte non si
+porta né si misura: resta al prossimo passo.
+
+`90b30fff` è il digest di un deposito di raw, non un commit. Nel raw del ciclo 0 la
+sezione RED è identificata dal commit `9099f7b6`, mentre il deposito raccoglie le due
+sezioni delle sonde separate dall'uscita di `inject500`, come già registrato al passo
+precedente: non vanno concatenate. Il deposito non è attribuito al builder storico e
+questo passo non lo usa come prova: l'evidenza dell'oracolo viene dal log di
+riparazione del marker.
+
+Nessun credito alla campagna successiva. Rollback per revert del passo.

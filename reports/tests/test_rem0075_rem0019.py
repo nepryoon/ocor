@@ -713,3 +713,56 @@ def test_probe_unexpected_field(tool: Any, probes: dict[str, bytes]) -> None:
         tool.marker_probes(
             probes | {key: encode(json.loads(probes[key]) | {"unexpected": 1})}
         )
+
+
+def test_backup_oracle(tool: Any) -> None:
+    import base64
+
+    data = b"PGDMP tenant-a evt-del"
+    blob = json.dumps(
+        {
+            "key": "ocor-poc-backup-enc",
+            "chunks": ["vault:v1:" + base64.b64encode(data).decode()],
+        }
+    ).encode()
+    expected = (
+        blob,
+        {
+            "bytes": len(data),
+            "plaintext_sha256": hashlib.sha256(data).hexdigest(),
+            "ciphertext_sha256": hashlib.sha256(blob).hexdigest(),
+        },
+        {},
+    )
+    seen: list[tuple[Any, ...]] = []
+
+    def oracle(*args: Any) -> None:
+        seen.append(args)
+        assert args == expected
+        raise AssertionError("disguised plaintext rejected")
+
+    green = tool.backup_oracle(oracle)
+    assert seen == [expected]
+    assert green == b"GREEN: disguised plaintext rejected\n"
+    assert (
+        hashlib.sha256(green).hexdigest()
+        == "d2d9d9bc3c91d9ebcb8ac0234ef6446195a389c0f5b51976ba70942c67f6b6f1"
+    )
+
+    def accept(*args: Any) -> None:
+        return None
+
+    with pytest.raises(ValueError) as caught:
+        tool.backup_oracle(accept)
+    assert str(caught.value) == (
+        "RED: lexical backup oracle accepted base64 plaintext disguised "
+        "as vault:v1 chunk without authenticated decryption"
+    )
+
+    def broken(*args: Any) -> None:
+        raise RuntimeError("driver")
+
+    with pytest.raises(RuntimeError):
+        tool.backup_oracle(broken)
+    with pytest.raises(ValueError):
+        tool.backup_oracle(None)

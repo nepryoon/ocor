@@ -7,11 +7,13 @@ The October review profile must not be used to qualify later campaigns.
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 import math
 import re
 import xml.etree.ElementTree as ET
+from collections.abc import Callable
 from datetime import datetime
 from pathlib import PurePosixPath
 from typing import Any
@@ -737,4 +739,38 @@ def marker_probes(captures: dict[str, bytes]) -> tuple[Row, Row, bytes, bytes]:
         records["marker"],
         _jsonl(raw["vf001"]),
         _jsonl(raw["marker"]),
+    )
+
+
+_ORACLE_DATA = b"PGDMP tenant-a evt-del"
+
+
+def backup_oracle(check: Callable[[bytes, Row, Row], None]) -> bytes:
+    """Replay rem-0019-marker/red_oracle.py against a caller-supplied checker.
+
+    The checker must reject, by AssertionError, base64 plaintext disguised as a
+    ``vault:v1:`` chunk. Return the historical GREEN line only then; an accepted
+    artifact is the RED condition of the original script. Other exceptions are
+    the checker's own defects and propagate unchanged.
+    """
+    _require(callable(check), "checker")
+    data = _ORACLE_DATA
+    blob = json.dumps(
+        {
+            "key": "ocor-poc-backup-enc",
+            "chunks": ["vault:v1:" + base64.b64encode(data).decode()],
+        }
+    ).encode()
+    meta = dict(
+        bytes=len(data),
+        plaintext_sha256=_sha(data),
+        ciphertext_sha256=_sha(blob),
+    )
+    try:
+        check(blob, meta, {})
+    except AssertionError:
+        return b"GREEN: disguised plaintext rejected\n"
+    raise ValueError(
+        "RED: lexical backup oracle accepted base64 plaintext disguised as "
+        "vault:v1 chunk without authenticated decryption"
     )
