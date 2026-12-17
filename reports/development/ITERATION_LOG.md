@@ -22412,3 +22412,27 @@ leggere il verdetto di OCOR-DEV-REM-0073-293dc969b156-0 in ~/.ocor-codex/verdict
 - Prossima azione: riprendere da 67a52b4e, iterazione 27, ricalcolando l'inventario
   residuo e portando il prossimo script del marker con sorgente presente.
 - Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-17T11:33:00Z — ACCELERAZIONE-POC: pubblicate due decision request
+
+- OpenCode, modello opencode-go/subq-savant-1.4-free, fornitore Subquadratic
+  (SUBQ-IMPLEMENTATORE, 2026-12-16). Decisione ACCELERAZIONE-POC (2026-12-17).
+- Pubblicate, ciascuna sul proprio branch e con una pull request in bozza, due
+  decision request richieste dalla decisione prima di proseguire
+  OCOR-DEV-REM-0075:
+  - REM-0074-INTEGRATION-FORK-REFORMULATION, branch
+    governed/decision-request-rem0074-integration-fork-reformulation, commit
+    a695ad4d6a9412dbd622404151eeda645ba2b29f, sha256
+    c69ac3c3d6470e603be783ab083389c5e1ba2b0f44f00444b61fb1901f3f3298, PR #1052:
+    riformulazione dopo il rinvio del 2026-12-17, con le misure eseguite sul merge
+    locale di origin/main con il candidato sigillato di OCOR-DEV-REM-0074 e la
+    soluzione completa fra le opzioni;
+  - REM-0075-TRANSFER-PERIMETER, branch
+    governed/decision-request-rem0075-transfer-perimeter, commit
+    fb1a8db958f240412242e6e75d07d8314395d760, sha256
+    bfa15c3102f14915a463d944bed7bec73fb603ec4927dc64449cb6b742d59992, PR #1053:
+    perimetro del trasferimento degli strumenti di evidenza, con le misure del
+    contratto all'HEAD 96615f16 e tre opzioni.
+- Le due voci sono registrate in blockers con stato
+  OPEN_PO_NORMATIVE_DECISION_REQUIRED. Nessuna opzione e' attuata.
+- Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.

@@ -44253,6 +44253,70 @@
       "title": "REM-0074, biforcazione della testa corrente di OCOR-DEV-0075 dopo l'allineamento a origin/main",
       "unit_branch": "governed/ocor-dev-rem-0074-fable52-adoption",
       "unit_head": "a378918827d43e44257a3169125dd5320a7f9681"
+    },
+    {
+      "blocked_tasks": [
+        "OCOR-DEV-REM-0074"
+      ],
+      "created_at": "2026-12-17T11:33:00Z",
+      "decision_level": "NORMATIVE",
+      "evidence": {
+        "branch": "governed/decision-request-rem0074-integration-fork-reformulation",
+        "commit": "a695ad4d6a9412dbd622404151eeda645ba2b29f",
+        "path": "reports/development/decision_requests/REM-0074-INTEGRATION-FORK-REFORMULATION.md",
+        "sha256": "c69ac3c3d6470e603be783ab083389c5e1ba2b0f44f00444b61fb1901f3f3298"
+      },
+      "id": "REM-0074-INTEGRATION-FORK-REFORMULATION",
+      "options": [
+        "1. Regola generale con riqualificazione sull'HEAD allineato.",
+        "2. Sola riconciliazione con prova rigenerata, deriva accettata come nota.",
+        "3. Rigenerare il record del candidato sull'HEAD allineato.",
+        "4. Ritirare il record del candidato.",
+        "5. Nessun cambiamento."
+      ],
+      "po_decision": null,
+      "published_by": {
+        "agent": "OpenCode",
+        "model": "opencode-go/subq-savant-1.4-free",
+        "provider": "Subquadratic"
+      },
+      "question": "Come sbloccare l'integrazione di OCOR-DEV-REM-0074 quando, sul risultato del merge con origin/main, il gate delle teste correnti e quello della deriva rifiutano OCOR-DEV-0075 con TWO_SUCCESSORS e poi con un hash di input difforme?",
+      "recommendation": "Option 1: regola generale per le integrazioni con una riqualifica successiva sulla base, con riconciliazione aggiornata e riqualificazione sull'HEAD allineato.",
+      "status": "OPEN_PO_NORMATIVE_DECISION_REQUIRED",
+      "summary": "La richiesta precedente e' stata rinviata perche' mancava la soluzione completa. La nuova richiesta riporta le misure eseguite sul merge locale di origin/main con il candidato sigillato di OCOR-DEV-REM-0074: entrambi i gate falliscono; aggiornare la sola riconciliazione toglie la biforcazione ma non la deriva dell'input su reports/tests/test_kind_teardown_observation.py, che entrambe le parti hanno cambiato. Fra le opzioni c'e' la regola generale con la riqualificazione sull'HEAD allineato.",
+      "title": "REM-0074, biforcazione della testa corrente di OCOR-DEV-0075: regola generale per le integrazioni con una riqualifica successiva sulla base",
+      "unit_branch": "governed/ocor-dev-rem-0074-fable52-adoption",
+      "unit_head": "a378918827d43e44257a3169125dd5320a7f9681"
+    },
+    {
+      "blocked_tasks": [],
+      "created_at": "2026-12-17T11:33:00Z",
+      "decision_level": "NORMATIVE",
+      "evidence": {
+        "branch": "governed/decision-request-rem0075-transfer-perimeter",
+        "commit": "fb1a8db958f240412242e6e75d07d8314395d760",
+        "path": "reports/development/decision_requests/REM-0075-TRANSFER-PERIMETER.md",
+        "sha256": "bfa15c3102f14915a463d944bed7bec73fb603ec4927dc64449cb6b742d59992"
+      },
+      "id": "REM-0075-TRANSFER-PERIMETER",
+      "options": [
+        "1. Trasferimento completo.",
+        "2. Trasferire con prove solo cio' che e' citato o serve alle campagne, copie identiche per il resto.",
+        "3. Priorita' al consumatore, copie per tutto, port su richiesta."
+      ],
+      "po_decision": null,
+      "published_by": {
+        "agent": "OpenCode",
+        "model": "opencode-go/subq-savant-1.4-free",
+        "provider": "Subquadratic"
+      },
+      "question": "Quale perimetro deve avere il trasferimento degli strumenti di evidenza in scripts/evidence_tools/ quando, delle 156 sorgenti residue, una sola e' citata dalla testa corrente di un task completato e nessuna serve oggi a un record di G6 o G7?",
+      "recommendation": "Option 3: copie identiche con indice di provenienza per tutte, port con prove su richiesta quando una campagna o una testa corrente cita una sorgente.",
+      "status": "OPEN_PO_NORMATIVE_DECISION_REQUIRED",
+      "summary": "Le misure sul contratto di OCOR-DEV-REM-0075 mostrano 156 righe residue, 14 sorgenti assenti dalla posizione originale, zero digest difformi, e una sola sorgente citata da una testa corrente. Il trasferimento e' al costo di circa 137-145 iterazioni stimate. La decisione sceglie se continuare il port completo, depositare copie senza prove per il non citato, o legare ogni port a una citazione reale.",
+      "title": "REM-0075, perimetro del trasferimento degli strumenti di evidenza",
+      "unit_branch": "governed/ocor-dev-rem-0075-evidence-tools",
+      "unit_head": "96615f167aa06e7f931fdc0f4484583a6473c448"
     }
   ],
   "checkpoint_before_rem0080_20261213": {
@@ -88788,8 +88852,8 @@
     "verifier_for_reserve_implementer_tasks": "First eligible provider in the verifier order; all implementers and providers declared in evidence/request; actual process/model/provider in the verdict"
   },
   "mandate_phase_status": "NORMATIVE_CONFORMANCE_PLAN_APPROVED_REMEDIATION_UNITS_IN_ORDER_G6_BEHIND_POINT_11",
-  "next_action": "Riprendere OCOR-DEV-REM-0075 da 67a52b4e in .ocor/worktrees/rem-0075-evidence-tools, iterazione 27 di stima 3, senza limite di iterazioni per decisione del PO, ciclo 0: ricalcolare l'inventario residuo sulle righe 111-315 del contratto e portare il prossimo script del marker con sorgente presente e digest corrispondente, con RED/GREEN e i gate. OCOR-DEV-REM-0074 resta in attesa della decisione REM-0074-INTEGRATION-FORK, rinviata per riformulazione. E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
-  "next_executable_action": "Riprendere OCOR-DEV-REM-0075 da 67a52b4e in .ocor/worktrees/rem-0075-evidence-tools, iterazione 27 di stima 3, senza limite di iterazioni per decisione del PO, ciclo 0: ricalcolare l'inventario residuo sulle righe 111-315 del contratto e portare il prossimo script del marker con sorgente presente e digest corrispondente, con RED/GREEN e i gate. OCOR-DEV-REM-0074 resta in attesa della decisione REM-0074-INTEGRATION-FORK, rinviata per riformulazione. E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
+  "next_action": "Riprendere OCOR-DEV-REM-0075 da 96615f16 in .ocor/worktrees/rem-0075-evidence-tools, iterazione 37 di stima 3, senza limite di iterazioni per decisione del PO, ciclo 0: ricalcolare l'inventario residuo sulle righe 111-315 del contratto e portare il prossimo script del marker con sorgente presente e digest corrispondente, con RED/GREEN e i gate. Pubblicate le due decision request di ACCELERAZIONE-POC (2026-12-17): REM-0074-INTEGRATION-FORK-REFORMULATION e REM-0075-TRANSFER-PERIMETER. E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
+  "next_executable_action": "Riprendere OCOR-DEV-REM-0075 da 96615f16 in .ocor/worktrees/rem-0075-evidence-tools, iterazione 37 di stima 3, senza limite di iterazioni per decisione del PO, ciclo 0: ricalcolare l'inventario residuo sulle righe 111-315 del contratto e portare il prossimo script del marker con sorgente presente e digest corrispondente, con RED/GREEN e i gate. Pubblicate le due decision request di ACCELERAZIONE-POC (2026-12-17): REM-0074-INTEGRATION-FORK-REFORMULATION e REM-0075-TRANSFER-PERIMETER. E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
   "ocor_dev_0055_status": {
     "branch": "task/OCOR-DEV-0055-retention-expiry-revocation-forgetting-legal-hold",
     "candidate_head": "48705277f453d8574eb6fe66c1b035e2f8a506f1",
@@ -158439,7 +158503,7 @@
     "reason": "REM-0072 integrata. Riprende la coda governata.",
     "status": "NOT_TERMINAL"
   },
-  "updated_at": "2026-12-17T08:55:00Z",
+  "updated_at": "2026-12-17T11:33:00Z",
   "verification_queue": [
     {
       "head_sha": "6abdaf37bd5a87fffdaf14652782cf813e7c93ad",
