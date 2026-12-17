@@ -3623,3 +3623,143 @@ def in_place_document(outcomes: object) -> bytes:
             "equivalence_reason": reason,
         }
     return _encode(checked)
+
+
+def replacement_digest(old: object, new: object) -> str:
+    """The digest of one mutant replacement of 0059's archived-tree probe.
+
+    Ports ``hashlib.sha256((a + '\\0' + b).encode()).hexdigest()`` of
+    ocor-dev-0059/repair1/mutation_probe.py, SHA-256
+    0de9938219feaf430e14f5d0f3409e62804206462a95a3b8bfaaa0de21035fee:
+    the old fragment is a non-empty string and the replacement a string,
+    which may be empty.
+    """
+    fragment = _text(old, "fragment")
+    if type(new) is not str:
+        raise ValueError("replacement")
+    return _sha((fragment + "\0" + new).encode())
+
+
+def _archive_attempt(value: object) -> tuple[int, str]:
+    if not isinstance(value, (list, tuple)) or len(value) != 2:
+        raise ValueError("attempt")
+    code, stdout = value
+    if type(stdout) is not str:
+        raise ValueError("stdout")
+    return _integer(code, "exit code"), stdout
+
+
+def _digest_text(value: object, field: str) -> str:
+    if type(value) is not str or re.fullmatch(r"[0-9a-f]{64}", value) is None:
+        raise ValueError(field)
+    return value
+
+
+def archive_probe_outcome(
+    exit_code: object, stdout: object, replacement: object
+) -> Row:
+    """The recorded outcome of one archived-tree probe run of 0059.
+
+    Ports the results row of ocor-dev-0059/repair1/mutation_probe.py: the
+    mutant is killed when the suite exits non-zero, the summary is the last
+    line of stripped stdout or the empty string, the first failure is the
+    first line starting with ``FAILED`` or the empty string, and the digest of
+    the replacement pair is recorded. ``equivalent`` is always false: the
+    source declares no equivalence.
+    """
+    code = _integer(exit_code, "exit code")
+    if type(stdout) is not str:
+        raise ValueError("stdout")
+    digest = _digest_text(replacement, "replacement")
+    lines = stdout.strip().splitlines()
+    failing = next(
+        (line for line in stdout.splitlines() if line.startswith("FAILED")), ""
+    )
+    return {
+        "killed": code != 0,
+        "equivalent": False,
+        "exit_code": code,
+        "summary": lines[-1] if lines else "",
+        "first_failure": failing,
+        "replacement_sha256": digest,
+    }
+
+
+def archive_probe_document(outcomes: object) -> bytes:
+    """The probe document written by 0059's source, in canonical order.
+
+    Ports ``out.write_text(json.dumps(results, indent=2, sort_keys=True))``
+    of ocor-dev-0059/repair1/mutation_probe.py: every row is validated closed
+    (the six fields, killed consistent with the exit code, no equivalence,
+    a digest of 64 lowercase hex characters) and serialized sorted by name
+    with a final newline.
+    """
+    rows = _row(outcomes, "outcomes")
+    checked: Row = {}
+    fields = {
+        "killed",
+        "equivalent",
+        "exit_code",
+        "summary",
+        "first_failure",
+        "replacement_sha256",
+    }
+    for name, outcome in rows.items():
+        if type(name) is not str or not name:
+            raise ValueError("outcome name")
+        row = _row(outcome, "outcome")
+        if set(row) != fields:
+            raise ValueError("outcome")
+        code = _integer(row["exit_code"], "exit code")
+        killed = row["killed"]
+        if type(killed) is not bool or killed is not (code != 0):
+            raise ValueError("killed")
+        if row["equivalent"] is not False:
+            raise ValueError("equivalent")
+        summary = row["summary"]
+        if type(summary) is not str:
+            raise ValueError("summary")
+        failing = row["first_failure"]
+        if type(failing) is not str or (failing and not failing.startswith("FAILED")):
+            raise ValueError("first failure")
+        digest = _digest_text(row["replacement_sha256"], "replacement")
+        checked[name] = {
+            "killed": killed,
+            "equivalent": False,
+            "exit_code": code,
+            "summary": summary,
+            "first_failure": failing,
+            "replacement_sha256": digest,
+        }
+    return _encode(checked)
+
+
+def archive_probe(
+    source: object, mutants: object, run: Callable[[str, str], object]
+) -> bytes:
+    """The archived-tree mutation probe of 0059, baseline required to pass.
+
+    Ports the loop of ocor-dev-0059/repair1/mutation_probe.py: the table is
+    walked in order, each mutant is applied to the original source (never to
+    an already mutated text) and run; then the unmutated source is run as the
+    baseline and a non-zero exit is a failure. The process stays outside:
+    ``run`` receives a name and the source and returns ``(exit_code, stdout)``.
+    Returns the source document.
+    """
+    if type(source) is not str:
+        raise ValueError("source")
+    table = _row(mutants, "mutants")
+    if not callable(run):
+        raise ValueError("run")
+    results: Row = {}
+    for name, value in table.items():
+        if type(name) is not str or not name:
+            raise ValueError("mutant name")
+        old, new = _mutant(value)
+        code, stdout = _archive_attempt(run(name, mutant_source(source, old, new)))
+        results[name] = archive_probe_outcome(
+            code, stdout, replacement_digest(old, new)
+        )
+    baseline, _ = _archive_attempt(run("baseline", source))
+    _require(baseline == 0, "baseline")
+    return archive_probe_document(results)

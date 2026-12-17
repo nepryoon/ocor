@@ -3590,3 +3590,179 @@ def test_in_place_probe_matches_the_source_loop(tool: Any) -> None:
         assert tool.in_place_document(rows) == (
             json.dumps(expected, indent=2, sort_keys=True) + "\n"
         ).encode()
+
+
+def test_replacement_digest(tool: Any) -> None:
+    assert tool.replacement_digest("alpha", "A") == hashlib.sha256(b"alpha\x00A").hexdigest()
+    assert tool.replacement_digest("x", "") == hashlib.sha256(b"x\x00").hexdigest()
+    for bad in (
+        (None, "A"),
+        ("", "A"),
+        ("a", None),
+        (b"a", "A"),
+        ("a", b"A"),
+    ):
+        with pytest.raises(ValueError):
+            tool.replacement_digest(*bad)
+
+
+def test_archive_probe_outcome(tool: Any) -> None:
+    digest = hashlib.sha256(b"alpha\x00A").hexdigest()
+    assert tool.archive_probe_outcome(1, "noise\nFAILED x\n1 failed\n", digest) == {
+        "exit_code": 1,
+        "killed": True,
+        "equivalent": False,
+        "summary": "1 failed",
+        "first_failure": "FAILED x",
+        "replacement_sha256": digest,
+    }
+    empty = tool.archive_probe_outcome(0, "", digest)
+    assert empty == {
+        "exit_code": 0,
+        "killed": False,
+        "equivalent": False,
+        "summary": "",
+        "first_failure": "",
+        "replacement_sha256": digest,
+    }
+    assert tool.archive_probe_outcome(1, "ERROR x\n", digest)["first_failure"] == ""
+    for bad in (
+        {"exit_code": True, "stdout": "", "replacement": digest},
+        {"exit_code": 1.0, "stdout": "", "replacement": digest},
+        {"exit_code": "1", "stdout": "", "replacement": digest},
+        {"exit_code": 1, "stdout": None, "replacement": digest},
+        {"exit_code": 1, "stdout": b"x", "replacement": digest},
+        {"exit_code": 1, "stdout": "", "replacement": digest.upper()},
+        {"exit_code": 1, "stdout": "", "replacement": digest[:63]},
+        {"exit_code": 1, "stdout": "", "replacement": None},
+    ):
+        valid = dict(exit_code=1, stdout="", replacement=digest)
+        with pytest.raises(ValueError):
+            tool.archive_probe_outcome(**(valid | bad))
+
+
+def test_archive_probe_document(tool: Any) -> None:
+    rows = {
+        "b": {
+            "exit_code": 1,
+            "killed": True,
+            "equivalent": False,
+            "summary": "1 failed",
+            "first_failure": "FAILED b",
+            "replacement_sha256": "b" * 64,
+        },
+        "a": {
+            "exit_code": 0,
+            "killed": False,
+            "equivalent": False,
+            "summary": "",
+            "first_failure": "",
+            "replacement_sha256": "a" * 64,
+        },
+    }
+    assert tool.archive_probe_document(rows) == encode(rows)
+    assert tool.archive_probe_document({}) == b"{}\n"
+    for bad in (
+        None,
+        {"": rows["a"]},
+        {"m": None},
+        {"m": {k: v for k, v in rows["a"].items() if k != "equivalent"}},
+        {"m": rows["a"] | {"exit_code": True}},
+        {"m": rows["a"] | {"killed": 0}},
+        {"m": rows["b"] | {"killed": False}},
+        {"m": rows["a"] | {"equivalent": True}},
+        {"m": rows["a"] | {"first_failure": ["FAILED"]}},
+        {"m": rows["a"] | {"summary": None}},
+        {"m": rows["a"] | {"replacement_sha256": "x"}},
+        {"m": rows["a"] | {"extra": 0}},
+    ):
+        with pytest.raises(ValueError):
+            tool.archive_probe_document(bad)
+
+
+def test_archive_probe(tool: Any) -> None:
+    source = "alpha\nbeta\n"
+    calls: list[tuple[str, str]] = []
+
+    def run(name: str, text: str) -> tuple[int, str]:
+        calls.append((name, text))
+        if name == "baseline":
+            return 0, "1 passed\n"
+        if name == "kill":
+            return 1, f"FAILED {name}\n"
+        return 0, "1 passed\n"
+
+    document = tool.archive_probe(
+        source, {"keep": ("alpha", "A"), "kill": ("beta", "B")}, run
+    )
+    assert calls == [
+        ("keep", "A\nbeta\n"),
+        ("kill", "alpha\nB\n"),
+        ("baseline", "alpha\nbeta\n"),
+    ]
+    rows = json.loads(document)
+    assert list(rows) == ["keep", "kill"]
+    assert rows["keep"]["killed"] is False
+    assert rows["kill"]["killed"] is True
+    assert rows["kill"]["first_failure"] == "FAILED kill"
+    assert tool.archive_probe(source, {}, run) == b"{}\n"
+    for bad in (
+        "not a mapping",
+        {1: ("alpha", "A")},
+        {"m": ("absent", "X")},
+        {"m": ("alpha",)},
+        {"": ("alpha", "A")},
+        {"m": ("", "A")},
+        {"m": ("alpha", None)},
+    ):
+        with pytest.raises(ValueError):
+            tool.archive_probe(source, bad, run)
+    with pytest.raises(ValueError):
+        tool.archive_probe(source, {"m": ("alpha", "A")}, None)
+    with pytest.raises(ValueError):
+        tool.archive_probe(source, {"m": ("alpha", "A")}, lambda name, text: {"exit_code": 0})
+    with pytest.raises(ValueError):
+        tool.archive_probe(source, {}, lambda name, text: (1, "FAILED baseline\n"))
+    with pytest.raises(ValueError):
+        tool.archive_probe(None, {}, run)
+
+
+def test_archive_probe_matches_the_source_loop(tool: Any) -> None:
+    """Differential proof for the 0059 mutation-probe variant, row 153.
+
+    The oracle is the loop of ocor-dev-0059/repair1/mutation_probe.py
+    transcribed from the source, not the port: the unique-fragment assertion,
+    the replacement on the original text, the summary as the last line of
+    stripped stdout, the first ``FAILED`` line, the fixed ``equivalent`` false,
+    the replacement digest over ``old + NUL + new`` and the source document
+    expression ``json.dumps(results, indent=2, sort_keys=True)`` plus a final
+    newline. The oracle imports no production code.
+    """
+    source = "alpha\nbeta\ngamma\n"
+    table = {"a": ("alpha", "A"), "b": ("beta", ""), "c": ("gamma", "G")}
+    outputs = {"a": (1, "FAILED a\nnoise"), "b": (0, "1 passed"), "c": (2, "")}
+
+    def run(name: str, text: str) -> tuple[int, str]:
+        if name == "baseline":
+            assert text == source
+            return 0, "1 passed\n"
+        return outputs[name]
+
+    expected: dict[str, Any] = {}
+    original = source
+    for name, (old, new) in table.items():
+        assert original.count(old) == 1, name
+        code, out = outputs[name]
+        tail = (out.strip().splitlines() or [""])[-1]
+        failing = next((line for line in out.splitlines() if line.startswith("FAILED")), "")
+        expected[name] = {
+            "killed": code != 0,
+            "equivalent": False,
+            "exit_code": code,
+            "summary": tail,
+            "first_failure": failing,
+            "replacement_sha256": hashlib.sha256((old + "\0" + new).encode()).hexdigest(),
+        }
+    document = tool.archive_probe(source, table, run)
+    assert json.loads(document) == expected
+    assert document == (json.dumps(expected, indent=2, sort_keys=True) + "\n").encode()
