@@ -6857,3 +6857,224 @@ def role_scan_cycle10_contract(
         "phase": "A_COMPLETE_CONTRACT_ONLY",
         "production_review_not_performed": True,
     }
+
+
+def role_scan_cycle10_phase_a_review2(
+    record: object,
+    *,
+    prereviews: Mapping[str, bytes],
+    branch: object,
+    changed_paths: object,
+    external: Mapping[str, bytes],
+) -> Row:
+    """Role-coherence scan of the REM-0063 cycle-10 second contract review.
+
+    Ported from row 285 of the OCOR-DEV-REM-0075 inventory,
+    ``rem-0063/cycle10-phase-a-review2/scan_roles.py``, SHA-256
+    ``75dde34a23472632846b3636207fb8490e9dc361342e8bbfa59117f081401320``.
+    The source reads a record file, one prereview file per historical contract
+    review, the current Git branch, the paths changed by Git since the cycle
+    start and two external campaign files, and prints a summary. Only the
+    comparison is transferred: the caller supplies the decoded record, the raw
+    bytes of each prereview document by request id, the observed branch, the
+    observed changed path lines and the bytes of the external files, and
+    receives the source's summary document. It does not read the scan
+    metadata, run Git or exit.
+
+    Every malformed value the source would have failed on later raises
+    ``ValueError`` here: the typed error of the module.
+    """
+    document = _scan_mapping(record, "record")
+    reviews_input = _scan_bytes_mapping(prereviews, "prereviews")
+    branch_text = _scan_string(branch, "branch")
+    changed = _scan_strings(changed_paths, "changed_paths")
+    external_files = _scan_bytes_mapping(external, "external")
+    head = _scan_string(_scan_field(document, "commit", "record"), "commit")
+    checks: list[tuple[str, bool]] = []
+    cycle = _scan_mapping(
+        _scan_field(document, "repair_cycle_10", "record"), "repair_cycle_10"
+    )
+    roles = _scan_mapping(_scan_field(document, "roles", "record"), "roles")
+    contract_reviewer = _scan_mapping(
+        _scan_field(cycle, "contract_reviewer", "repair_cycle_10"),
+        "repair_cycle_10.contract_reviewer",
+    )
+    role_contract_reviewer = _scan_mapping(
+        _scan_field(roles, "contract_reviewer", "roles"), "roles.contract_reviewer"
+    )
+    for key in CYCLE10_CONTRACT_REVIEWER_KEYS:
+        checks.append(
+            (
+                "current contract reviewer " + key,
+                _scan_field(
+                    contract_reviewer, key, "repair_cycle_10.contract_reviewer"
+                )
+                == _scan_field(role_contract_reviewer, key, "roles.contract_reviewer"),
+            )
+        )
+    implementer = _scan_mapping(
+        _scan_field(document, "implementer", "record"), "implementer"
+    )
+    listed = _scan_mappings(
+        _scan_field(roles, "implementers", "roles"), "roles.implementers"
+    )
+    if not listed:
+        raise ValueError("roles.implementers is empty")
+    for key in ("agent", "model", "provider"):
+        checks.append(
+            (
+                "current implementer " + key,
+                _scan_field(implementer, key, "implementer")
+                == _scan_field(listed[-1], key, "roles.implementers[-1]"),
+            )
+        )
+    environment = _scan_mapping(
+        _scan_field(document, "environment", "record"), "environment"
+    )
+    red = _scan_mapping(
+        _scan_field(cycle, "red", "repair_cycle_10"), "repair_cycle_10.red"
+    )
+    commands = _scan_mappings(_scan_field(document, "commands", "record"), "commands")
+    if not commands:
+        raise ValueError("commands is empty")
+    checks.extend(
+        [
+            (
+                "execution commit",
+                _scan_field(cycle, "test_contract_commit", "repair_cycle_10")
+                == head,
+            ),
+            (
+                "RED execution commit",
+                _scan_field(red, "execution_commit", "repair_cycle_10.red") == head,
+            ),
+            (
+                "RED command",
+                _scan_field(red, "command", "repair_cycle_10.red")
+                == _scan_field(commands[0], "command", "commands[0]"),
+            ),
+            (
+                "actual branch",
+                _scan_field(environment, "branch", "environment") == branch_text,
+            ),
+            (
+                "review number",
+                _scan_field(
+                    cycle, "contract_review_number_requested", "repair_cycle_10"
+                )
+                == 2
+                and _scan_field(
+                    cycle, "maximum_contract_reviews", "repair_cycle_10"
+                )
+                == 2,
+            ),
+        ]
+    )
+    providers = {
+        _scan_string(item.get("provider"), "roles.implementers[].provider")
+        for item in listed
+    }
+    excluded = _scan_strings(
+        _scan_field(roles, "verifier_excluded_providers", "roles"),
+        "roles.verifier_excluded_providers",
+    )
+    for provider in sorted(providers):
+        checks.append(("exclude implementer " + provider, provider in excluded))
+    checks.append(
+        (
+            "exclude contract reviewer",
+            _scan_field(
+                contract_reviewer, "provider", "repair_cycle_10.contract_reviewer"
+            )
+            in excluded,
+        )
+    )
+    contract_reviews = _scan_mappings(
+        _scan_field(cycle, "contract_reviews", "repair_cycle_10"),
+        "repair_cycle_10.contract_reviews",
+    )
+    for review in contract_reviews:
+        request_id = _scan_string(
+            _scan_field(review, "request_id", "repair_cycle_10.contract_reviews[]"),
+            "repair_cycle_10.contract_reviews[].request_id",
+        )
+        if request_id not in reviews_input:
+            raise ValueError(f"prereview {request_id} is missing")
+        raw = reviews_input[request_id]
+        source = _object(raw)
+        agent = _scan_mapping(
+            _scan_field(source, "reviewer", "prereview"), "prereview.reviewer"
+        )
+        for label, okay in (
+            (
+                "sha256",
+                hashlib.sha256(raw).hexdigest()
+                == _scan_field(
+                    review, "sha256", "repair_cycle_10.contract_reviews[]"
+                ),
+            ),
+            (
+                "head",
+                _scan_field(source, "head_sha", "prereview")
+                == _scan_field(
+                    review, "reviewed_head", "repair_cycle_10.contract_reviews[]"
+                ),
+            ),
+            (
+                "verdict",
+                _scan_field(source, "verdict", "prereview")
+                == _scan_field(review, "result", "repair_cycle_10.contract_reviews[]"),
+            ),
+            (
+                "model",
+                _scan_field(agent, "model", "prereview.reviewer")
+                == _scan_field(review, "model", "repair_cycle_10.contract_reviews[]"),
+            ),
+            (
+                "provider",
+                agent.get("provider", agent.get("vendor"))
+                == _scan_field(
+                    review, "provider", "repair_cycle_10.contract_reviews[]"
+                ),
+            ),
+        ):
+            checks.append(("previous contract review " + label, okay))
+    for name, key in (("matrix.raw.log", "raw_sha256"), ("matrix.xml", "junit_sha256")):
+        if name not in external_files:
+            raise ValueError(f"external {name} is missing")
+        checks.append(
+            (
+                "external digest " + name,
+                hashlib.sha256(external_files[name]).hexdigest()
+                == _scan_field(red, key, "repair_cycle_10.red"),
+            )
+        )
+    status = _scan_string(_scan_field(document, "status", "record"), "status")
+    qualifies = _scan_field(document, "qualifies_requirements", "record")
+    if not isinstance(qualifies, bool):
+        raise ValueError("qualifies_requirements is not a boolean")
+    limits = _scan_mapping(
+        _scan_field(cycle, "limits", "repair_cycle_10"), "repair_cycle_10.limits"
+    )
+    checks.extend(
+        [
+            ("draft status", status == "IN_PROGRESS" and not qualifies),
+            (
+                "full suite not executed",
+                _scan_field(limits, "full_campaign", "repair_cycle_10.limits")
+                == "NOT_EXECUTED",
+            ),
+            ("production unchanged", not "\n".join(changed).strip()),
+        ]
+    )
+    errors = [name for name, okay in checks if not okay]
+    return {
+        "head": head,
+        "compared_fields": len(checks),
+        "errors": errors,
+        "status": "PASS" if not errors else "FAIL",
+        "implementer_providers": sorted(providers),
+        "excluded_verifier_providers": excluded,
+        "phase": "A_SECOND_CONTRACT_REVIEW_ONLY",
+        "production_review_not_performed": True,
+    }
