@@ -1820,3 +1820,101 @@ proiettata coincide con `tdd.BACKUP_CIPHERTEXT_MARKER` del record.
 Restano della riga 186 gli altri script del marker e il resto del raw storico.
 `inject500.py` resta non misurabile, senza byte. Nessun credito alla campagna
 successiva. Rollback per revert del passo.
+
+## REM-0075, iterazione 17 di stima 3, senza limite di iterazioni per decisione del PO
+
+Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa iterazione;
+i lavori precedenti della riga 186 sono di Codex (OpenAI, `gpt-6.3-astra`).
+Iterazione 17, ciclo 0. Contratto prima del RED sugli script di esecuzione del
+marker storico: `modules.py` e `run_nodes.py`.
+
+### Sorgenti
+
+Le copie che hanno prodotto gli esiti archiviati stanno nel raw G4
+`OCOR-DEV-0049.requalified-rem0019-r1-marker.log`, voci `campaign-modules.py`
+(SHA-256 `db2b698aa012d4228dcceb62b3f2316b8a5c6b31be7642b01eb1403c327371b1`) e
+`campaign-run_nodes.py` (SHA-256
+`68977e5c206ef99c61c639a7a38c3b9c9df0d1090f64a79ee48c47cad62873d7`). I file
+locali `rem-0019-marker/modules.py` (riga 158 dell'inventario, SHA-256
+`033ee2b6b02632edbaf9e1c71c75b7b676bf16ca56e506a273b9e96f8d30197d`) e
+`run_nodes.py` (riga 207, `9487bc76b3406a91178f5e8bbc724187818ce2c3ab77254818a985cc01828b58`)
+sono revisioni successive: `modules.py` aggiunge il glob di `rem-0019-r1` e
+prosegue dopo un ordine fallito, `run_nodes.py` aggiunge il campionatore
+watchdog, la redazione dei segreti e l'asserzione sugli undici servizi.
+Queste differenze non entrano nel port e non si eseguono.
+
+### Port
+
+Solo logica pura, senza processi, Docker, filesystem, rete o tempo reale. Il
+comportamento è quello comune alle due copie per il calcolo, con le validazioni
+di forma del profilo di questo modulo (UTF-8 rigido, tipi prima delle
+conversioni, numeri finiti, campi chiusi).
+
+- `module_case_times(xmls)`: da ogni JUnit valido (`_junit`) somma per nome di
+  caso i tempi dichiarati, con default `0`, e restituisce la media per caso.
+  Rifiuta una lista vuota, un XML non valido, un tempo non finito o negativo.
+- `module_alignment(nodes, times, now)`: `nodes` sono i node id dell'ordine.
+  Esige un solo caso Helm
+  (`test_helm_profile_on_kubernetes_backs_up_restores_and_gates_readiness`) e
+  restituisce `helm_case_position`, `predicted_helm_case_start_offset_seconds`
+  (somma dei tempi medi dei casi che lo precedono più 8, oppure 1440 alla prima
+  corsa senza tempi) e `delay_seconds` = `(550 - (now + 20 + previsti)) % 900`,
+  arrotondati al decimo, con `prediction_source` come nello script. Rifiuta un
+  caso mancante o duplicato, un tempo mancante o non finito, un `now` non finito.
+- `resource_residue(before, after)`: per ciascuna chiave (`containers`,
+  `networks`, `volumes`) la differenza insiemistica ordinata `after - before`.
+  Rifiuta chiavi diverse o valori che non sono stringhe non vuote.
+- `module_progress(label, exit_code, counts, duration_seconds, residue)`:
+  restituisce `(ok, riga JSONL)`. `ok` è vero solo con uscita 0, 390 casi, zero
+  failure, errori e skip e residuo tutto vuoto. `counts` ha esattamente le
+  quattro chiavi JUnit, intere e non booleane; la durata è finita e non negativa.
+- `modules_done(failed)`: `PASS\n` se non ci sono falliti, altrimenti
+  `FAILED <etichette separate da spazio>\n`.
+- `run_limit(label)`: 4500 secondi per `full`, 900 per `iso-*`, 2700 altrimenti.
+- `run_command(label, order, out)`: il comando `uv run … pytest` con
+  `--basetemp` e `--junitxml` sotto `out`, `-p inject500` per `probe-*` e la
+  selezione: righe dell'ordine, `ocor-runtime/tests/` per `full`, i cinque moduli
+  dei report, altrimenti il modulo di 0049 con `-k` per `focused*`.
+- `run_result(command, started_at, finished_at, duration_seconds, exit_code,
+  watchdog_error, head_sha, xml)`: compone il JSON canonico del risultato di una
+  corsa, con i conteggi JUnit se l'XML esiste. Valida tipi, istanti non vuoti,
+  durata finita non negativa, esito intero non booleano, `head_sha` esadecimale
+  di 40 caratteri.
+
+### Oracoli
+
+Dal raw G4, già acquisito e redatto, senza nuova esecuzione: i cinque
+`order-*-order`, i cinque `order-*-junit` e i cinque `order-*-alignment` (la
+posizione del caso Helm deve coincidere con quella archiviata per tutti e
+cinque); le cinque righe di `campaign-modules.progress` (ogni riga deve essere
+riprodotta byte per byte dai suoi valori); `full-metadata` (i conteggi ricavati
+da `full-junit` e il comando devono coincidere con quelli archiviati);
+`campaign-full-resources-before.json` e `campaign-full-resources-after.json`
+(il residuo deve essere vuoto, come l'audit archiviato). I confronti usano le
+righe del raw, non i file della workstation.
+
+### Limiti
+
+Non esegue il testo trovato, non legge file, non attesta la provenienza delle
+catture e non dà credito alla campagna successiva. Il residuo di risorse è
+calcolato su elenchi forniti dal chiamante, non osservato. Rollback per revert
+del passo.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0019.py -k 'module or run_ or resource' --tb=line`.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (funzioni assenti, modulo al commit precedente) | uscita 1, 8 FAILED con `AttributeError`, 1 PASS preesistente | grezza `d3236acfcae928b64bb7b26ee4f13caf2604ec3cbcb7e3dc5d583879156cca28`; normalizzata (senza la durata finale) `caf849cc592acd639a2eb68a3aff4d317db86f3d76aa8ba8a55410434a0dd35e` |
+| GREEN | uscita 0, 9 PASS | modulo intero: 134 PASS, zero skip |
+
+- Regressione `ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py`: 745 PASS, zero skip.
+- `ruff 0.13.1` sui due file: PASS. `ruff format --check` non è un gate e anche le versioni al commit precedente non sono formattate: non eseguito come criterio. `mypy --strict` sul modulo: PASS.
+- `validate_language_policy.py`: PASS. `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension`: PASS, 37 controlli PASS e 2 NOT_EXECUTED; i due file di piano sono stati riscritti dal validatore.
+- Guard dell'aggregato: `test_kind_teardown_observation.py`, 74 PASS e 558 sottocasi.
+
+Confronti eseguiti sui dati del raw G4: le cinque posizioni del caso Helm coincidono con quelle archiviate; le cinque righe di `campaign-modules.progress` sono riprodotte byte per byte; i conteggi di `full-junit` coincidono con `full-metadata` (2224 casi, zero failure, errori e skip); il comando di `full` coincide con `full-metadata.command`; il residuo fra `campaign-full-resources-before.json` e `campaign-session-resources-after.json` è vuoto per le tre chiavi.
+
+Nessuna prova di identità con una copia autenticata dei sorgenti locali: le due revisioni successive differiscono come dichiarato sopra e il port copre la sola logica comune. Nessun credito alla campagna successiva. Rollback per revert del passo.

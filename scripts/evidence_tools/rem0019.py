@@ -923,3 +923,250 @@ def marker_repair(
         "historical_evidence": MARKER_EVIDENCE,
     }
     return entry, sections
+
+
+MODULE_HELM_CASE = "test_helm_profile_on_kubernetes_backs_up_restores_and_gates_readiness"
+MODULE_TARGET_SECONDS = 550
+MODULE_TICK_SECONDS = 900
+MODULE_FIRST_RUN_SECONDS = 1440
+MODULE_EXPECTED_CASES = 390
+MODULE_MEAN_SOURCE = (
+    "mean per-case JUnit time of previous module runs (cycle 0 and cycle 1)"
+)
+MODULE_FIRST_SOURCE = "first run: 1440 s observed in the 0049 stability runs"
+RUN_FULL_LIMIT_SECONDS = 4500
+RUN_LIMIT_SECONDS = 2700
+RUN_ISOLATED_LIMIT_SECONDS = 900
+RUN_MODULE = "ocor-runtime/tests/tasks/test_ocor_dev_0049.py"
+RUN_FOCUSED = (
+    "tied_epoch or checkpoint or recovery_point or time_branches or backup_seals "
+    "or isolated_restore or coherent or incoherent or memory_branch"
+)
+
+
+def _text(value: object, field: str) -> str:
+    _require(isinstance(value, str) and value, field)
+    return str(value)
+
+
+def _integer(value: object, field: str) -> int:
+    _require(type(value) is int, field)
+    return int(value) if type(value) is int else 0
+
+
+def _strings(value: object, field: str) -> list[str]:
+    _require(isinstance(value, list), field)
+    assert isinstance(value, list)
+    return [_text(item, field) for item in value]
+
+
+def module_case_times(xmls: list[bytes]) -> Row:
+    """Mean per-case JUnit time of the module runs, in the given order.
+
+    Each capture must be a valid JUnit document. A case declared in several
+    runs gets the mean of its declared times.
+    """
+    _require(isinstance(xmls, list) and xmls, "xmls")
+    totals: dict[str, list[float]] = {}
+    for xml in xmls:
+        _require(isinstance(xml, bytes), "xml")
+        root, _ = _junit(xml)
+        for case in root.iter("testcase"):
+            name = _text(case.get("name"), "case name")
+            value = _finite(case.get("time", "0"))
+            _require(value >= 0, "case time")
+            totals.setdefault(name, []).append(value)
+    return {name: sum(values) / len(values) for name, values in totals.items()}
+
+
+def module_alignment(nodes: list[str], times: Row, now: float) -> Row:
+    """Predict the start offset of the Helm case and the alignment delay.
+
+    The Helm case must appear exactly once. Without previous times the first
+    run offset (1440 s) is declared; otherwise the offset is the sum of the
+    mean times of the cases before it plus 8 s. The delay waits for the
+    predicted start to fall ``MODULE_TARGET_SECONDS`` after a tick.
+    """
+    _require(type(now) in (float, int) and math.isfinite(now), "now")
+    _require(isinstance(times, dict), "times")
+    _require(isinstance(nodes, list) and nodes, "nodes")
+    names: list[str] = []
+    for node in nodes:
+        text = _text(node, "node")
+        _require("::" in text, "node id")
+        names.append(_text(text.split("::", 1)[1], "case name"))
+    _require(names.count(MODULE_HELM_CASE) == 1, "helm case")
+    position = names.index(MODULE_HELM_CASE)
+    source = MODULE_FIRST_SOURCE
+    predicted = float(MODULE_FIRST_RUN_SECONDS)
+    if times:
+        predicted = 8.0
+        for name in names[:position]:
+            value = times.get(name)
+            if value is None or not _duration(value):
+                raise ValueError("case time")
+            predicted += value
+        source = MODULE_MEAN_SOURCE
+    delay = (MODULE_TARGET_SECONDS - (now + 20 + predicted)) % MODULE_TICK_SECONDS
+    return {
+        "delay_seconds": round(delay, 1),
+        "helm_case_position": position,
+        "predicted_helm_case_start_offset_seconds": round(predicted, 1),
+        "prediction_source": source,
+        "target_seconds_after_tick": MODULE_TARGET_SECONDS,
+    }
+
+
+def resource_residue(before: Row, after: Row) -> Row:
+    """New Docker resources per kind: ``after`` minus ``before``, sorted."""
+    _require(set(before) == set(after), "resource keys")
+    residue: Row = {}
+    for key in after:
+        residue[key] = sorted(
+            set(_strings(after[key], key)) - set(_strings(before[key], key))
+        )
+    return residue
+
+
+def module_progress(
+    label: str, exit_code: int, counts: Row, duration_seconds: float, residue: Row
+) -> tuple[bool, bytes]:
+    """The progress row of one module run and whether it qualifies.
+
+    A run qualifies only with exit 0, the expected case count, no failures,
+    errors or skips, and an empty residue.
+    """
+    _text(label, "label")
+    _integer(exit_code, "exit")
+    _require(
+        isinstance(counts, dict)
+        and set(counts) == {"tests", "failures", "errors", "skipped"},
+        "counts",
+    )
+    assert isinstance(counts, dict)
+    for key, value in counts.items():
+        _integer(value, key)
+    _require(_duration(duration_seconds), "duration")
+    _require(isinstance(residue, dict), "residue")
+    for key, value in residue.items():
+        _strings(value, key)
+    ok = (
+        exit_code == 0
+        and counts["tests"] == MODULE_EXPECTED_CASES
+        and not any(counts[k] for k in ("failures", "errors", "skipped"))
+        and not any(residue.values())
+    )
+    row: Row = {
+        "counts": counts,
+        "duration_seconds": round(duration_seconds, 1),
+        "exit": exit_code,
+        "label": label,
+        "ok": ok,
+        "residue": residue,
+    }
+    return ok, (json.dumps(row, sort_keys=True, allow_nan=False) + "\n").encode()
+
+
+def modules_done(failed: list[str]) -> bytes:
+    """The final module status line: PASS or the failed labels."""
+    _require(isinstance(failed, list), "failed")
+    labels = [_text(item, "label") for item in failed]
+    if not labels:
+        return b"PASS\n"
+    return ("FAILED " + " ".join(labels) + "\n").encode()
+
+
+def run_limit(label: str) -> int:
+    """The wall-clock limit of one node run: full, isolated or ordinary."""
+    text = _text(label, "label")
+    if text == "full":
+        return RUN_FULL_LIMIT_SECONDS
+    if text.startswith("iso-"):
+        return RUN_ISOLATED_LIMIT_SECONDS
+    return RUN_LIMIT_SECONDS
+
+
+def run_command(label: str, order: list[str] | None, out: str) -> list[str]:
+    """The pytest command of one node run.
+
+    ``out`` is the run directory; an order selects its node ids, otherwise the
+    label selects the default selection. Probe labels load ``inject500``.
+    """
+    text = _text(label, "label")
+    _require("/" not in text, "label")
+    directory = _text(out, "out")
+    _require(not directory.endswith("/"), "out")
+    command = [
+        "uv",
+        "run",
+        "--project",
+        "ocor-runtime",
+        "--frozen",
+        "--extra",
+        "test",
+        "--extra",
+        "lint",
+        "pytest",
+        "-v",
+        "-ra",
+        "-p",
+        "no:cacheprovider",
+        f"--basetemp={directory}/bt-{text}",
+        f"--junitxml={directory}/{text}.xml",
+    ]
+    if text.startswith("probe-"):
+        command[10:10] = ["-p", "inject500"]
+    if order is not None:
+        command += _strings(order, "order")
+    elif text == "full":
+        command.append("ocor-runtime/tests/")
+    elif text == "reports":
+        command += [f"reports/tests/test_{name}.py" for name in REPORT_TESTS]
+    else:
+        command.append(RUN_MODULE)
+        if text.startswith("focused"):
+            command += ["-k", RUN_FOCUSED]
+    return command
+
+
+def run_result(
+    command: list[str],
+    started_at: str,
+    finished_at: str,
+    duration_seconds: float,
+    exit_code: int,
+    watchdog_error: str | None,
+    head_sha: str,
+    xml: bytes | None,
+) -> bytes:
+    """Compose the canonical result document of one node run.
+
+    Counts are read from the JUnit capture when one exists. Types and ranges
+    are checked before composition; nothing is inferred.
+    """
+    _require(isinstance(command, list), "command")
+    for item in command:
+        _text(item, "command")
+    _text(started_at, "started_at")
+    _text(finished_at, "finished_at")
+    _require(_duration(duration_seconds), "duration")
+    _integer(exit_code, "exit")
+    _require(
+        watchdog_error is None
+        or (isinstance(watchdog_error, str) and watchdog_error),
+        "watchdog",
+    )
+    _require(_oid(head_sha), "head")
+    result: Row = {
+        "command": command,
+        "duration_seconds": duration_seconds,
+        "exit_code": exit_code,
+        "finished_at": finished_at,
+        "head_sha": head_sha,
+        "started_at": started_at,
+        "watchdog_error": watchdog_error,
+    }
+    if xml is not None:
+        _require(isinstance(xml, bytes), "xml")
+        result["counts"] = _counts(xml)
+    return _encode(result)

@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import json
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any
 
@@ -939,3 +940,226 @@ def test_marker_repair_assertion_map_faults(
     mutate(changed)
     with pytest.raises(ValueError):
         tool.marker_repair(repair["log"], repair["wip"], encode(changed))
+
+
+ORDERS = (
+    "order-collection",
+    "order-reverse",
+    "order-seed-190001",
+    "order-seed-190002",
+    "order-seed-190003",
+)
+HELM = "test_helm_profile_on_kubernetes_backs_up_restores_and_gates_readiness"
+
+
+@pytest.fixture(scope="module")
+def order_xmls(archive: dict[str, Any]) -> list[bytes]:
+    return [archive[label + "-junit"]["output"].encode() for label in ORDERS]
+
+
+def test_module_case_times(
+    tool: Any, order_xmls: list[bytes]
+) -> None:
+    times = tool.module_case_times(order_xmls)
+    expected: dict[str, list[float]] = {}
+    for xml in order_xmls:
+        for case in ET.fromstring(xml).iter("testcase"):
+            expected.setdefault(case.get("name"), []).append(float(case.get("time")))
+    assert times == {k: sum(v) / len(v) for k, v in expected.items()}
+    assert len(times) == 390
+    assert times[HELM] == pytest.approx(594.8246)
+    for bad in ([], [b"<testsuites/>"], [order_xmls[0], b"\xff"]):
+        with pytest.raises(ValueError):
+            tool.module_case_times(bad)
+
+
+def test_module_alignment(
+    tool: Any, archive: dict[str, Any], order_xmls: list[bytes]
+) -> None:
+    done: list[bytes] = []
+    for index, label in enumerate(ORDERS):
+        nodes = archive[label + "-order"]["output"].splitlines()
+        times = tool.module_case_times(done) if done else {}
+        alignment = tool.module_alignment(nodes, times, 123.0)
+        archived = json.loads(archive[label + "-alignment"]["output"])
+        # The archived prediction also averaged captures of other directories,
+        # which are not archived; the position is the reproducible part.
+        assert alignment["helm_case_position"] == archived["helm_case_position"]
+        assert alignment["target_seconds_after_tick"] == archived[
+            "target_seconds_after_tick"
+        ]
+        predicted = alignment["predicted_helm_case_start_offset_seconds"]
+        assert alignment["delay_seconds"] == round((550 - (123.0 + 20 + predicted)) % 900, 1)
+        if times:
+            assert alignment["prediction_source"] == archived["prediction_source"]
+            assert predicted == round(
+                sum(
+                    times[n.split("::", 1)[1]]
+                    for n in nodes[: alignment["helm_case_position"]]
+                )
+                + 8,
+                1,
+            )
+        else:
+            assert alignment["prediction_source"] == (
+                "first run: 1440 s observed in the 0049 stability runs"
+            )
+            assert predicted == 1440.0
+        done.append(order_xmls[index])
+
+
+def test_module_alignment_faults(
+    tool: Any, archive: dict[str, Any], order_xmls: list[bytes]
+) -> None:
+    nodes = archive["order-collection-order"]["output"].splitlines()
+    times = tool.module_case_times(order_xmls)
+    helm = next(n for n in nodes if HELM in n)
+    for bad_nodes in (
+        [],
+        [nodes[0].split("::")[0]],
+        [n for n in nodes if HELM not in n],
+        nodes + [helm],
+    ):
+        with pytest.raises(ValueError):
+            tool.module_alignment(bad_nodes, times, 0.0)
+    for bad_times in (
+        {k: v for k, v in times.items() if k != nodes[0].split("::", 1)[1]},
+        times | {nodes[0].split("::", 1)[1]: float("nan")},
+        times | {nodes[0].split("::", 1)[1]: -1.0},
+        times | {nodes[0].split("::", 1)[1]: True},
+    ):
+        with pytest.raises(ValueError):
+            tool.module_alignment(nodes, bad_times, 0.0)
+    with pytest.raises(ValueError):
+        tool.module_alignment(nodes, times, float("inf"))
+
+
+def test_resource_residue(tool: Any, archive: dict[str, Any]) -> None:
+    before = json.loads(archive["campaign-full-resources-before.json"]["output"])
+    after = json.loads(archive["campaign-session-resources-after.json"]["output"])
+    assert set(before) == {"containers", "networks", "volumes"}
+    assert tool.resource_residue(before, after) == {
+        "containers": [],
+        "networks": [],
+        "volumes": [],
+    }
+    assert tool.resource_residue(
+        {"containers": ["a", "a"], "networks": [], "volumes": []},
+        {"containers": ["b", "a"], "networks": [], "volumes": []},
+    ) == {"containers": ["b"], "networks": [], "volumes": []}
+    for bad_before, bad_after in (
+        ({"containers": []}, {"networks": []}),
+        ({"containers": ["a"]}, {"containers": [1]}),
+        ({"containers": ["a"]}, {"containers": [""]}),
+        ({"containers": "a"}, {"containers": []}),
+    ):
+        with pytest.raises(ValueError):
+            tool.resource_residue(bad_before, bad_after)
+
+
+def test_module_progress(tool: Any, archive: dict[str, Any]) -> None:
+    lines = archive["campaign-modules.progress"]["output"].encode().splitlines(True)
+    assert len(lines) == 5
+    for line in lines:
+        row = json.loads(line)
+        ok, rendered = tool.module_progress(
+            row["label"], row["exit"], row["counts"], row["duration_seconds"], row["residue"]
+        )
+        assert ok is True and row["ok"] is True
+        assert rendered == line
+    row = json.loads(lines[0])
+    for counts, residue in (
+        (row["counts"] | {"tests": 389}, row["residue"]),
+        (row["counts"] | {"skipped": 1}, row["residue"]),
+        (row["counts"] | {"failures": 1}, row["residue"]),
+        (row["counts"], {"containers": ["c"], "networks": [], "volumes": []}),
+    ):
+        ok, _ = tool.module_progress("x", 0, counts, 1.0, residue)
+        assert ok is False
+    assert tool.module_progress("x", 1, row["counts"], 1.0, row["residue"])[0] is False
+    for args in (
+        ("", 0, row["counts"], 1.0, row["residue"]),
+        ("x", True, row["counts"], 1.0, row["residue"]),
+        ("x", 0, row["counts"] | {"extra": 0}, 1.0, row["residue"]),
+        ("x", 0, row["counts"], float("nan"), row["residue"]),
+        ("x", 0, row["counts"], -1.0, row["residue"]),
+    ):
+        with pytest.raises(ValueError):
+            tool.module_progress(*args)
+    assert tool.modules_done([]) == b"PASS\n"
+    assert (
+        tool.modules_done(["order-seed-190002", "order-seed-190003"])
+        == b"FAILED order-seed-190002 order-seed-190003\n"
+    )
+    with pytest.raises(ValueError):
+        tool.modules_done([""])
+
+
+def test_run_limit(tool: Any) -> None:
+    assert tool.run_limit("full") == 4500
+    assert tool.run_limit("iso-001") == 900
+    for label in ("order-collection", "probe-x", "focused-y", "reports"):
+        assert tool.run_limit(label) == 2700
+    with pytest.raises(ValueError):
+        tool.run_limit("")
+
+
+def test_run_command(tool: Any, archive: dict[str, Any]) -> None:
+    meta = json.loads(archive["full-metadata"]["output"])
+    out = meta["command"][14].split("=", 1)[1].rsplit("/", 1)[0]
+    assert tool.run_command("full", None, out) == meta["command"]
+    order = archive["order-collection-order"]["output"].splitlines()
+    ordered = tool.run_command("order-collection", order, out)
+    assert ordered[:14] == meta["command"][:14]
+    assert ordered[14].endswith("/bt-order-collection")
+    assert ordered[15].endswith("/order-collection.xml")
+    assert ordered[16:] == order
+    probe = tool.run_command("probe-x", None, out)
+    assert probe[:10] == meta["command"][:10]
+    assert probe[10:12] == ["-p", "inject500"]
+    assert tool.run_command("reports", None, out)[16:] == [
+        "reports/tests/test_generate_contracts_reference_resolution.py",
+        "reports/tests/test_language_migration_benchmark_harness.py",
+        "reports/tests/test_backlog_generator_reality_parity.py",
+        "reports/tests/test_runtime_evidence_validator.py",
+        "reports/tests/test_evidence_input_drift.py",
+    ]
+    focused = tool.run_command("focused-x", None, out)
+    assert focused[16] == "ocor-runtime/tests/tasks/test_ocor_dev_0049.py"
+    assert focused[17] == "-k"
+    for args in (("", None, out), ("x/y", None, out), ("x", [""], out), ("x", None, "")):
+        with pytest.raises(ValueError):
+            tool.run_command(*args)
+
+
+def test_run_result(tool: Any, archive: dict[str, Any]) -> None:
+    meta = json.loads(archive["full-metadata"]["output"])
+    xml = archive["full-junit"]["output"].encode()
+    fields = (
+        meta["command"],
+        meta["started_at"],
+        meta["finished_at"],
+        meta["duration_seconds"],
+        meta["exit_code"],
+        meta["watchdog_error"],
+        meta["head_sha"],
+    )
+    rendered = tool.run_result(*fields, xml)
+    result = json.loads(rendered)
+    assert rendered == encode(result)
+    for key in ("command", "counts", "duration_seconds", "exit_code", "finished_at", "head_sha", "started_at", "watchdog_error"):
+        assert result[key] == meta[key]
+    assert "counts" not in json.loads(tool.run_result(*fields, None))
+    for index, value in (
+        (3, float("nan")),
+        (3, -1.0),
+        (4, True),
+        (6, "abc"),
+        (1, ""),
+    ):
+        changed = list(fields)
+        changed[index] = value
+        with pytest.raises(ValueError):
+            tool.run_result(*changed, xml)
+    with pytest.raises(ValueError):
+        tool.run_result(*fields, b"<testsuites/>")
