@@ -6169,3 +6169,168 @@ modulo di test SHA-256
 Nessuna campagna in questa iterazione: il perimetro del trasferimento è ancora
 aperto, la campagna qualificante si esegue quando l'unità è completa. Nessun
 credito alla campagna successiva; sigilli, stato probatorio e claim invariati.
+
+## REM-0075, iterazione 55 di stima 3, senza limite di iterazioni per decisione del PO
+
+Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa iterazione;
+i lavori precedenti sono di Codex (OpenAI, `gpt-6.3-astra`) e di OpenCode con
+SubQ Savant 1.4. Iterazione 55, ciclo 0. Il `next_action` dello stato nominava
+`96615f16`: il branch è a `ffb79c6a`, che lo contiene (`git merge-base
+--is-ancestor` esito 0), ventidue commit più avanti. Passaggio di mano
+ricontrollato prima dell'uso: HEAD `ffb79c6a`, worktree pulito e allineato al
+remoto; la suite ereditata degli strumenti di evidenza ha 1045 casi, come
+registra l'iterazione 54, e dopo le modifiche il run completo dà 1062 PASS, con
+i 17 nuovi.
+
+La decisione `REM-0075-TRANSFER-PERIMETER (2026-12-17)` ha adottato l'opzione 1,
+il trasferimento completo delle righe residue, una per iterazione. Questa
+iterazione prosegue il trasferimento. Scelta della riga: la successiva della
+tabella dopo la 162 fra quelle classificate PORT e con sorgente presente, cioè
+la riga 166 `rem0017-offline-diagnosis-20261012/analyze_core.py`, con digest
+coincidente.
+
+### Inventario residuo rimisurato
+
+Comando: lettura delle righe 111–315 di questo dossier, scarto delle sette righe
+`ops`, verifica della presenza di ciascun percorso nella posizione originale
+`~/.ocor-codex/<percorso>` con `os.path.isfile` senza link e confronto dello
+SHA-256 dichiarato.
+
+Esito: 205 righe di tabella, 198 dopo lo scarto delle sette righe `ops`; 184
+presenti nella posizione originale con digest coincidente; 14 assenti, nessun
+digest difforme. Tredici assenze sono quelle già coperte dalle fonti
+alternative dichiarate all'iterazione 10; la quattordicesima è la riga 133
+`rem-0019-r1m/check_evidence.py`, non elencata là, della cui assenza do atto
+senza attribuirle una copia. La misura coincide con quella delle iterazioni
+25–54.
+
+### Sorgente
+
+- `rem0017-offline-diagnosis-20261012/analyze_core.py`, riga 166
+  dell'inventario, SHA-256
+  `37b32902aaabfcd24ab4d474cc52c9e6f4d3c67e95da5d2aa273282530d67a80`,
+  73 righe, 3975 byte, file regolare senza link nella posizione originale, con
+  digest coincidente; riscontro `development/EXECUTION_STATE.json:92646`.
+- La classificazione dell'iterazione 10 assegna la riga alla classe PORT:
+  «Simbolizzazione della diagnosi offline di REM-0017, corrispondenza fra
+  posizioni e simboli». Il sorgente legge l'ELF fissato di `containerd`, trova
+  in `.data.rel.ro` il puntatore a `pclntab`, decodifica la tabella delle
+  funzioni e i nomi, legge il core attraverso i suoi program header, percorre
+  la catena dei frame pointer e scrive un documento JSON con i valori
+  osservati. Restano fuori la lettura dei file, il percorso della macchina, il
+  processo e la scrittura.
+
+### Port
+
+Modulo `scripts/evidence_tools/rem0017.py`. Solo la trasformazione da byte e
+valori già osservati al documento; nessun processo, nessun file, nessun Git,
+nessuna scrittura.
+
+- `sections(data)`: la mappa `S` del sorgente, nome → intestazione di sezione
+  (`<IIQQQQIIQQ`), con `e_shoff` a 0x28 e `e_shentsize`, `e_shnum`,
+  `e_shstrndx` a 0x3a; i nomi si risolvono nella string table.
+- `segments(data)`: i program header (`<IIQQQQQQ`), con `e_phoff` a 0x20 e la
+  geometria a 0x36.
+- `pclntab_pointer(data, relro)`: l'unico magic a 8 byte allineati in
+  `.data.rel.ro`, sul range del sorgente.
+- `function_table(data, pcln)`: le otto parole da `pcln + 8` (`nfunc`,
+  `nfiles`, `textStart`, `funcnameOffset`, `cuOffset`, `filetabOffset`,
+  `pctabOffset`, `pclnOffset`) e le `nfunc + 1` voci `<II`, con chiavi non
+  decrescenti.
+- `symbol(table, address)`: la funzione del sorgente, con `None` fuori da
+  `[textStart + keys[0], textStart + keys[-1])`, il nome letto a
+  `pcln + funcnameOffset + nameoff` e l'offset `hex(offset - entry)`.
+- `memory_reader(core)`: la `read(address, size)` del sorgente, con esattamente
+  un `PT_LOAD` che contiene l'intero intervallo, dimensione di file compresa.
+- `file_offset(headers, address)`: la posizione nel file di un indirizzo
+  virtuale, con lo stesso abbinamento esatto del controllo dell'istruzione.
+- `frame_chain(read, frame_pointer, symbolize, limit=12)`: il percorso del
+  sorgente, con la condizione `fp < next < fp + 65536` e `next % 8 == 0` e il
+  limite di dodici frame.
+- `uvarint(data, offset)`: il decodificatore del sorgente, dieci byte al
+  massimo con overflow esplicito.
+- `go_build_version(data, buildinfo)`: la versione Go dal build info inline
+  (magic, flag `& 2`, lunghezza varint a `bo + 32`).
+- `symbolization_document(...)`: il documento `result` del sorgente dai valori
+  osservati: fault, byte dell'istruzione verificati alla posizione del file,
+  catena dei frame, `pclntab_file_offset` e le due letture di memoria al fault.
+
+### Oracoli
+
+Dal corpo del sorgente, senza importare codice di produzione:
+
+- `test_sections_are_the_source_section_map` e
+  `test_pclntab_pointer_is_the_unique_magic_word`: i campi impacchettati si
+  rileggono, il magic si trova nella posizione attesa e un secondo magic è
+  rifiutato.
+- `test_function_table_entries_and_sorted_keys` e
+  `test_function_table_refuses_unsorted_keys`: le voci e le chiavi attese, il
+  rifiuto di chiavi non ordinate, del troncamento e di `pcln` booleano.
+- `test_symbol_is_the_source_mapping`: la trascrizione del corpo `symbol` per
+  quattro indirizzi, il limite stretto a `keys[-1]`, `None` sotto `textStart`
+  e sopra il limite.
+- `test_memory_reader_is_the_source_read` e
+  `test_memory_reader_refuses_ambiguous_segments`: la lettura nei due segmenti,
+  il rifiuto dell'intervallo che attraversa un confine, dell'indirizzo non
+  mappato, del core non ELF e del core con due segmenti sovrapposti.
+- `test_file_offset_is_the_source_match`: la posizione 0x190, nessun segmento
+  e l'ambiguità.
+- `test_frame_chain_is_the_source_walk` e
+  `test_frame_chain_limit_and_refusals`: la catena di tre frame, la fermata su
+  puntatore non allineato, indietro o oltre la finestra, il limite e i rifiuti.
+- `test_uvarint_is_the_source_decoder`: uno e due byte, valore massimo,
+  overflow, troncamento e offset booleano.
+- `test_go_build_version_is_the_inline_version`: la versione, una versione più
+  lunga, il magic corrotto, il flag assente, il troncamento e la sezione non
+  valida.
+- `test_symbolization_document_is_the_source_document`: il documento atteso
+  trascritto dal sorgente, campo per campo.
+- `test_symbolization_document_refuses_wrong_inputs`: ogni parametro con tipo o
+  valore errato e un `pc` che non cade sui byte attesi.
+- `test_symbolization_document_is_deterministic_and_does_not_mutate`: due
+  chiamate uguali danno lo stesso documento, i byte del core restano quelli e
+  la tabella non cambia.
+
+### Limiti
+
+Riproduce soltanto la simbolizzazione su dati già acquisiti. Non legge file,
+non esegue `gdb`, non avvia processi, non prende Git e non scrive il JSON di
+uscita: i risultati sono diagnostici, senza credito di qualifica. Rollback per
+revert del passo.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0017.py --tb=short`.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (modulo assente, insieme di test definitivo) | uscita 1, 17 ERROR (`FileNotFoundError` sul percorso del modulo) | grezza `3e5cda3a208aeda0ad7c18bb35329299887fe39440f9e1d1bff73267bee5f845` |
+| GREEN | uscita 0, 17 PASS | grezza `55edd56c0eccfcf8072c4acb116f54fe16913c3f9a3632fd2e04010dac72002b`; modulo intero: 17 PASS, zero skip |
+
+- Regressione `ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py --tb=short`:
+  1062 PASS, zero skip (erano 1045: 17 casi nuovi; uscita grezza
+  `9b19a9807b1ca286ea389f6cc9ac942d5d7529095467947c98b45b069fc2c682`).
+- `ruff 0.13.1` sui due file: PASS. `mypy --strict` sul modulo: PASS.
+  `validate_language_policy.py`: PASS. `validate_rccad.py`:
+  PASS_LOCAL_PRECHECK.
+- `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension`:
+  PASS dopo l'ammissione dei due percorsi nuovi nell'elenco di `extension_paths`
+  del validatore e l'assestamento del file di piano con il validatore stesso;
+  37 controlli PASS e 2 NOT_EXECUTED (markdownlint e Mermaid esterni), una
+  seconda esecuzione lascia il file identico byte per byte (uscita grezza
+  `c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba`).
+- `validate_evidence_input_drift.py --root .`: PASS, 75 task, 980 input,
+  nessuna deriva.
+- Guard dell'aggregato (`test_kind_teardown_observation.py`,
+  `test_qualifying_campaign_guard.py`): 217 PASS, 558 sottocasi.
+- `sha256sum -c inputs/normative/SHA256SUMS`: 8/8 OK.
+
+Modulo `scripts/evidence_tools/rem0017.py`, SHA-256
+`a7df2b35ae7745faadd25b55e0adb497575aea7dc440c697c9b35cb3281c09a5`;
+modulo di test SHA-256
+`958f6457c5e8d886713266211e0b1dceeb06cb44c8a9cb0c535189b287e569f7`.
+
+Nessuna campagna in questa iterazione: il perimetro del trasferimento è ancora
+aperto, la campagna qualificante si esegue quando l'unità è completa. Nessun
+credito alla campagna successiva; sigilli, stato probatorio e claim invariati.
