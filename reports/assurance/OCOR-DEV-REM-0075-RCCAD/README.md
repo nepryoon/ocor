@@ -7526,6 +7526,172 @@ Modulo `scripts/evidence_tools/rem0019.py`, SHA-256
 modulo di test SHA-256
 `8779a4364a6c620decf0140749839b32a4e00a7a0ca7eeed8f81388be34a5706`.
 
+## REM-0075, iterazione 64 di stima 3, senza limite di iterazioni per decisione del PO
+
+Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa
+iterazione; i lavori precedenti sono di Codex (OpenAI, `gpt-6.3-astra`) e di
+OpenCode con SubQ Savant 1.4. Iterazione 64, ciclo 0. Il passaggio di mano si
+ricontrolla prima dell'uso: HEAD `37611342`, worktree pulito e allineato al
+remoto; lo stato versionato citava `96615f16`, che il branch ha già superato, e
+valgono i fatti del branch.
+
+La decisione `REM-0075-TRANSFER-PERIMETER (2026-12-17)` ha adottato l'opzione
+1, il trasferimento completo delle righe residue, una per iterazione. Questa
+iterazione prosegue il trasferimento. Scelta della riga: la riga successiva del
+gruppo `280,284–289,291,293–294,296` della classificazione, PORT, con sorgente
+presente in posizione originale e non ancora trasferita. È la riga 291
+`rem-0063/cycle13-review-fix-20261120/role-scan.py`, che prosegue il port dei
+confronti sui record. I numeri di riga dell'inventario sono quelli di riga di
+questo dossier, come nelle iterazioni precedenti.
+
+### Inventario residuo rimisurato
+
+Comando: lettura delle righe 111–315 di questo dossier, scarto delle sette
+righe `ops`, verifica della presenza di ciascun percorso nella posizione
+originale `~/.ocor-codex/<percorso>` con `os.path.isfile` senza link e
+confronto dello SHA-256 dichiarato.
+
+Esito: 205 righe di tabella, 198 dopo lo scarto delle sette righe `ops`; 184
+presenti nella posizione originale con digest coincidente; 14 assenti, nessun
+digest difforme. Le quattordici assenze sono quelle già registrate
+all'iterazione 61: tredici coperte dalle fonti alternative dichiarate
+all'iterazione 10 e la riga 133 `rem-0019-r1m/check_evidence.py`, non elencata
+là, della cui assenza do atto senza attribuirle una copia.
+
+### Sorgenti
+
+- `rem-0063/cycle13-review-fix-20261120/role-scan.py`, riga 291 dell'inventario,
+  SHA-256
+  `d737d7ff5efa0ded69541d7d266e1a8a74744c0083b24e8c33483edf958803ba`, 70
+  righe, file regolare senza link nella posizione originale, con digest
+  coincidente; riscontro
+  `assurance/OCOR-DEV-REM-0063-RCCAD/OCOR-DEV-REM-0063.json:1034`.
+- La classificazione dell'iterazione 10 assegna il gruppo
+  `280,284–289,291,293–294,296` alla classe PORT: «Confronti di coerenza e
+  ruoli fra record e revisioni, distinguendo riparazioni e riesami». Il
+  sorgente legge il record con `git show` dall'argomento head, legge due file
+  di revisione preventiva dalla directory del loop ed esegue tre comandi Git,
+  poi stampa un riepilogo. Confronta: fornitori e modelli elencati negli
+  implementatori; implementatore del ciclo 13 contro ownership e ownership
+  contro ruoli; il proprietario del codice; revisore preventivo e verifier
+  assegnati con le rispettive voci del record; riserva, limiti di indipendenza,
+  fornitori esclusi ed eccezione autorizzata; la storia delle revisioni,
+  top-level contro ruoli, compresi revisore, esito, head e identificativi; i
+  digest e il contenuto dei due documenti di revisione con il loro campo di
+  identità; l'uguaglianza dell'albero del codice del ciclo 13 con l'head, la
+  discendenza della baseline di valutazione, il commit storico B1 e l'head del
+  log del gate. Restano fuori la lettura dei file e degli argomenti, la stampa e
+  il codice di uscita.
+
+### Port
+
+Solo logica pura, senza processi, Docker, filesystem, rete o tempo reale.
+Modulo `scripts/evidence_tools/rem0019.py`.
+
+- `role_scan_cycle13(record, *, design_review, design_review_sha256, pre_campaign_review, pre_campaign_review_sha256, code_tree_returncode, ancestor_returncode, historical_b1_code, gate_trace_head=None)`:
+  porta l'intero confronto di `main`. Il chiamante fornisce il record già
+  decodificato, i due documenti di revisione preventiva già decodificati con i
+  digest dei loro byte, i codici di uscita del diff dell'albero del codice e del
+  controllo di antenanza, l'uscita di `rev-parse` del commit storico B1 e,
+  quando il record ha una ricevuta del gate, l'head letto dal suo log locale.
+  Il risultato è la mappa `{"compared_fields", "errors"}` con lo stesso
+  conteggio e gli stessi errori del sorgente
+  (`{"where", "actual", "expected"}`), nello stesso ordine.
+- Costanti `CYCLE13_RECORD_PATH`, `CYCLE13_DESIGN_REVIEW`,
+  `CYCLE13_PRE_CAMPAIGN_REVIEW`, `CYCLE13_PROVIDERS`, `CYCLE13_MODELS`,
+  `CYCLE13_ROLE_ASSIGNMENTS`, `CYCLE13_OWNER`, `CYCLE13_OWNER_KEYS`,
+  `CYCLE13_IMPLEMENTER_KEYS`, `CYCLE13_IDENTITY_KEYS` e `CYCLE13_B1_COMMIT`,
+  con i valori del sorgente.
+- Ogni valore malformato che il sorgente avrebbe fatto fallire più tardi
+  (record o documento non oggetto, chiave obbligatoria assente, voce della
+  storia senza identificativo, codice di uscita non intero o booleano, digest o
+  percorso non stringa) qui solleva `ValueError`, l'errore tipizzato del modulo.
+  I due digest sono controllati come 64 cifre esadecimali minuscole prima del
+  confronto.
+
+### Test
+
+Dal corpo del sorgente, senza importare codice di produzione
+(`reports/tests/test_rem0075_rem0019.py`):
+
+- `test_role_scan_cycle13`: su un record sintetico che soddisfa ogni
+  confronto, con i fatti esterni sintetici, verifica `errors` vuoto, il
+  conteggio uguale a quello dell'oracolo e le costanti.
+- `test_role_scan_cycle13_rejects_malformed_input`: record non oggetto, vuoto o
+  privo delle chiavi usate; documenti di revisione non oggetto; digest vuoto,
+  non esadecimale, di 63 o 65 caratteri, maiuscolo, non stringa; codici di
+  uscita booleani, stringa, float o assenti; percorso storico non stringa; head
+  del gate assente quando richiesto; voce degli implementatori non oggetto;
+  voce della storia top-level senza revisore; identificativo della storia non
+  stringa; elenco del revisore pre-campagna non oggetto.
+- `test_role_scan_cycle13_matches_the_source_expressions`: l'oracolo trascrive
+  il sorgente e, su ventiquattro mutazioni (fornitori degli implementatori,
+  modelli dichiarati, implementatore del ciclo 13 contro ownership, revisore e
+  verifier assegnati, flag di riserva, limiti di indipendenza, fornitori
+  esclusi, modello e fornitore del verifier, storia dei ruoli e top-level,
+  conteggi e campi del ciclo 13, ricevuta del gate), confronta conteggio ed
+  errori con il port. Quindici casi mutano i fatti esterni: i due documenti, i
+  loro digest, i due codici di uscita, il commit storico B1 e l'head del log del
+  gate. Ogni mutazione produce almeno un errore.
+
+### Limiti
+
+Non esegue il sorgente né legge il record reale di REM-0063: il confronto gira
+su un record sintetico e su fatti esterni sintetici. Non riproduce la stampa
+né il codice di uscita. Il record sintetico è una sola scena; le mutazioni
+coprono un campo per classe. Rollback per revert del passo.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0019.py -k 'role_scan_cycle13' --tb=line`.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (funzione assente, modulo al commit precedente) | uscita 1, 3 FAILED con `AttributeError`, 243 deselected | grezza `20cb0352703f4ffd18e8ef5803cf685c408aad691024d3488bee9a8ac0ffbcf3` |
+| GREEN | uscita 0, 3 PASS | grezza `b10792ddc19f76e2f6d735fd41687d08f73795674a91081402417ca5e5556a9b`; modulo intero: 246 PASS, zero skip (`493caee8224a2cfd1ef92e43f9b5e68db8984ac73b59c38e51f7dbc27ec19152`) |
+
+- Regressione `ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py --tb=short`:
+  1141 PASS, zero skip (uscita grezza
+  `54ecc0ecd0f9a45a9e3546e37efc626a011c5aaf4297c4f51cadb45e46202d93`).
+- `ruff 0.13.1` sui due file: PASS (uscita grezza
+  `82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18`).
+  `mypy 2.3.1 --strict` sul modulo: PASS (uscita grezza
+  `5d4b6d285b77932e3d08212c3b4974d0a803f98ec60408ac6ccf6a063fa6c19e`).
+- `validate_language_policy.py`: PASS (uscita grezza
+  `ca6cb78dcbe21415365ecd6578a2eb0bf3d22bdcd7ddbae94e31fe19f67cd29d`).
+  `validate_rccad.py`: PASS_LOCAL_PRECHECK (uscita grezza
+  `0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f`).
+- `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension`:
+  PASS, 37 controlli PASS e 2 NOT_EXECUTED (markdownlint e Mermaid
+  esterni), uscita grezza
+  `c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba`.
+- `validate_evidence_input_drift.py --root .`: PASS, 75 task e 980 input
+  controllati, nessuna deriva (uscita grezza
+  `7e3cb72f0929d9a046f65080f61a7c7a79927d8f8cea143841c1a001d7efe0df`).
+- Guard dell'aggregato `validation-closure` (i sette moduli del passo del
+  workflow): 659 PASS, 558 sottocasi, 2 skip (uscita grezza
+  `622102ba923d059c9fb6ccef463248737295bc04334f7e12df368e847ec99621`).
+  L'host ha Node 22.24.0 invece di 20.20.2 e `tsc` 7.0.2 non è disponibile in
+  questo ambiente: i due skip sono `NOT_EXECUTED` per infrastruttura, non
+  superati.
+- `validate_current_evidence_head.py --root .`: PASS (uscita grezza
+  `fdc2e563d580cad33cd7ac48b21debbc91d97995446662f17993e5934448e8b5`).
+  `scripts/validate_alignment_invariants.py` non esiste in questo branch:
+  `NOT_EXECUTED`.
+- `sha256sum -c inputs/normative/SHA256SUMS`: 8/8 OK (uscita grezza
+  `0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34`).
+
+Modulo `scripts/evidence_tools/rem0019.py`, SHA-256
+`534c21024c89d5ae9d85b6720e2451e204c9b4202753021c345a10aaad882b9b`;
+modulo di test SHA-256
+`ee19d7966bebf1fcc79068e380d688f82ea42626cf44a5c3acd17773d42abc9a`.
+
+Nessuna campagna in questa iterazione: il perimetro del trasferimento è
+adottato (opzione 1) e la campagna qualificante si esegue quando l'unità è
+completa. Nessun credito alla campagna successiva; sigilli, stato probatorio e
+claim invariati.
+
 Nessuna campagna in questa iterazione: il perimetro del trasferimento è
 adottato (opzione 1) e la campagna qualificante si esegue quando l'unità è
 completa. Nessun credito alla campagna successiva; sigilli, stato probatorio e

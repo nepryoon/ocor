@@ -6146,3 +6146,542 @@ def test_role_scan_cycle12c_matches_the_source_expressions(tool: Any) -> None:
         result = tool.role_scan_cycle12c(record, **changed_external)
         assert (result["compared_fields"], result["errors"]) == expected
         assert result["errors"]
+
+
+CYCLE13_DESIGN = "OCOR-DEV-REM-0063-010f1f6faba3-pre"
+CYCLE13_CAMPAIGN = "OCOR-DEV-REM-0063-0856cece3435-pre"
+CYCLE13_LIMITS = "same provider, different model"
+
+
+def _cycle13_record() -> dict[str, Any]:
+    implementers = [
+        {
+            "agent": "Grok Build",
+            "provider": "xAI",
+            "model": "grok-4.7",
+            "effort": "xhigh",
+            "scope": "unit",
+        },
+        {
+            "agent": "Codex",
+            "provider": "OpenAI",
+            "model": "gpt-6.2-astra",
+            "effort": "ultra",
+            "scope": "unit",
+        },
+        {
+            "agent": "DeepSeek",
+            "provider": "DeepSeek",
+            "model": "deepseek-v4-pro",
+            "effort": "max",
+            "scope": "unit",
+        },
+        {
+            "agent": "DeepSeek",
+            "provider": "DeepSeek",
+            "model": "deepseek-flash",
+            "effort": "max",
+            "scope": "unit",
+        },
+        {
+            "agent": "Codex",
+            "provider": "OpenAI",
+            "model": "gpt-6.1-sol",
+            "effort": "max",
+            "scope": "unit",
+        },
+    ]
+    roles = {
+        "implementers": implementers,
+        "preventive_reviewer": {
+            "agent": "Claude Code",
+            "model": "claude-fable-5-2",
+            "provider": "Anthropic",
+            "effort": "max",
+            "reserve": False,
+            "request_id": CYCLE13_DESIGN,
+            "reviewed_head": "a" * 40,
+            "outcome_sha256": "1" * 64,
+            "independence_limits": CYCLE13_LIMITS,
+        },
+        "final_verifier": {
+            "agent": "Claude Code",
+            "model": "claude-opus-5-5",
+            "provider": "Anthropic",
+            "effort": "max",
+            "independence_limits": CYCLE13_LIMITS,
+        },
+        "verifier_excluded_providers": ["DeepSeek", "OpenAI", "xAI"],
+        "preventive_review_history": [
+            {
+                "request_id": CYCLE13_DESIGN,
+                "agent": "Claude Code",
+                "model": "claude-fable-5-2",
+                "provider": "Anthropic",
+                "reserve": False,
+                "result": "BLOCKING_FINDINGS",
+                "reviewed_head": "a" * 40,
+                "outcome_sha256": "1" * 64,
+            },
+            {
+                "request_id": CYCLE13_CAMPAIGN,
+                "agent": "Claude Code",
+                "model": "claude-fable-5-2",
+                "provider": "Anthropic",
+                "reserve": False,
+                "result": "NO_BLOCKING_FINDINGS",
+                "reviewed_head": "b" * 40,
+                "outcome_sha256": "2" * 64,
+            },
+        ],
+    }
+    stage = {
+        "implementer": {
+            "agent": "Codex",
+            "provider": "OpenAI",
+            "model": "gpt-6.2-astra",
+            "effort": "ultra",
+            "scope": "unit",
+        },
+        "pre_campaign_reviewer": {
+            "agent": "Claude Code",
+            "model": "claude-fable-5-2",
+            "provider": "Anthropic",
+            "effort": "max",
+        },
+        "assigned_final_verifier": {
+            "agent": "Claude Code",
+            "model": "claude-opus-5-5",
+            "provider": "Anthropic",
+            "effort": "max",
+        },
+        "cycle13_inventory": {"code_head": "c" * 40},
+        "evaluation_contexts_A1": {"code_head": "d" * 40},
+        "evaluation_progress_B1": {
+            "code_head": "e" * 40,
+            "gate_receipt": {"head": "f" * 40, "local_log": "gate.json"},
+        },
+        "post_review_correction": {"code_head": "c" * 40},
+    }
+    top_history = [
+        {
+            "request_id": CYCLE13_DESIGN,
+            "result": "BLOCKING_FINDINGS",
+            "reviewed_head": "a" * 40,
+            "outcome_sha256": "1" * 64,
+            "reviewer": {
+                "agent": "Claude Code",
+                "model": "claude-fable-5-2",
+                "provider": "Anthropic",
+                "reserve": False,
+            },
+        },
+        {
+            "request_id": CYCLE13_CAMPAIGN,
+            "result": "NO_BLOCKING_FINDINGS",
+            "reviewed_head": "b" * 40,
+            "outcome_sha256": "2" * 64,
+            "reviewer": {
+                "agent": "Claude Code",
+                "model": "claude-fable-5-2",
+                "provider": "Anthropic",
+                "reserve": False,
+            },
+        },
+    ]
+    return {
+        "implementer": {
+            "agent": "Codex",
+            "provider": "OpenAI",
+            "model": "gpt-6.2-astra",
+            "effort": "ultra",
+            "scope": "unit",
+        },
+        "roles": roles,
+        "repair_cycle_13": stage,
+        "preventive_review_history": top_history,
+    }
+
+
+def _cycle13_external(record: dict[str, Any]) -> dict[str, Any]:
+    design = {
+        "verdict": "BLOCKING_FINDINGS",
+        "head_sha": "a" * 40,
+        "reviewer": {
+            "process": "Claude Code, preventive",
+            "model": "claude-fable-5-2",
+            "vendor": "Anthropic",
+        },
+    }
+    campaign = {
+        "verdict": "NO_BLOCKING_FINDINGS",
+        "head_sha": "b" * 40,
+        "reviewer": {"model": "claude-fable-5-2"},
+    }
+    history = {x["request_id"]: x for x in record["preventive_review_history"]}
+    return dict(
+        design_review=design,
+        design_review_sha256=history[CYCLE13_DESIGN]["outcome_sha256"],
+        pre_campaign_review=campaign,
+        pre_campaign_review_sha256=history[CYCLE13_CAMPAIGN]["outcome_sha256"],
+        code_tree_returncode=0,
+        ancestor_returncode=0,
+        historical_b1_code=record["repair_cycle_13"]["evaluation_progress_B1"][
+            "code_head"
+        ],
+        gate_trace_head=record["repair_cycle_13"]["evaluation_progress_B1"][
+            "gate_receipt"
+        ]["head"],
+    )
+
+
+def _cycle13_oracle(
+    record: dict[str, Any], **external: Any
+) -> tuple[int, list[dict[str, Any]]]:
+    j = record
+    r = j["roles"]
+    stage = j["repair_cycle_13"]
+    errors: list[dict[str, Any]] = []
+    compared: list[str] = []
+
+    def equal(label: str, value: Any, required: Any) -> None:
+        compared.append(label)
+        if value != required:
+            errors.append({"where": label, "actual": value, "expected": required})
+
+    provider_set = {x["provider"] for x in r["implementers"]}
+    equal("implementer providers", sorted(provider_set), ["DeepSeek", "OpenAI", "xAI"])
+    equal(
+        "declared models",
+        sorted({x["model"] for x in r["implementers"]}),
+        sorted(
+            [
+                "grok-4.7",
+                "deepseek-flash",
+                "deepseek-v4-pro",
+                "gpt-6.1-sol",
+                "gpt-6.2-astra",
+            ]
+        ),
+    )
+    for key in ("agent", "provider", "model", "effort", "scope"):
+        equal(
+            "cycle 13 vs ownership " + key,
+            stage["implementer"][key],
+            j["implementer"][key],
+        )
+        equal(
+            "ownership vs roles " + key,
+            j["implementer"][key],
+            next(x[key] for x in r["implementers"] if x["model"] == "gpt-6.2-astra"),
+        )
+    equal(
+        "code owner",
+        [j["implementer"][k] for k in ("agent", "model", "provider", "effort")],
+        ["Codex", "gpt-6.2-astra", "OpenAI", "ultra"],
+    )
+    for who, stage_key, model in [
+        ("preventive_reviewer", "pre_campaign_reviewer", "claude-fable-5-2"),
+        ("final_verifier", "assigned_final_verifier", "claude-opus-5-5"),
+    ]:
+        for key in stage[stage_key]:
+            equal(who + "." + key, stage[stage_key][key], r[who][key])
+        equal(
+            who + " assignment",
+            [r[who][k] for k in ("agent", "model", "provider", "effort")],
+            ["Claude Code", model, "Anthropic", "max"],
+        )
+    equal("preventive reviewer reserve", r["preventive_reviewer"]["reserve"], False)
+    equal(
+        "independence disclosure",
+        r["preventive_reviewer"]["independence_limits"],
+        r["final_verifier"]["independence_limits"],
+    )
+    equal(
+        "excluded implementers",
+        provider_set.issubset(r["verifier_excluded_providers"]),
+        True,
+    )
+    equal(
+        "authorised provider exception",
+        r["final_verifier"]["provider"] == r["preventive_reviewer"]["provider"]
+        and r["final_verifier"]["provider"] not in r["verifier_excluded_providers"],
+        True,
+    )
+    equal(
+        "distinct reviewed models",
+        r["final_verifier"]["model"] != r["preventive_reviewer"]["model"],
+        True,
+    )
+    a = {x["request_id"]: x for x in j["preventive_review_history"]}
+    b = {x["request_id"]: x for x in r["preventive_review_history"]}
+    equal("history identifiers", sorted(a), sorted(b))
+    for key in a.keys() & b.keys():
+        for k in ("agent", "model", "provider", "reserve"):
+            equal(key + "." + k, a[key]["reviewer"].get(k), b[key].get(k))
+        for k in ("result", "reviewed_head"):
+            equal(key + "." + k, a[key][k], b[key][k])
+    review = "OCOR-DEV-REM-0063-010f1f6faba3-pre"
+    actual = external["design_review"]
+    equal(
+        "design review digest",
+        a[review]["outcome_sha256"],
+        external["design_review_sha256"],
+    )
+    equal("design review decision", a[review]["result"], actual["verdict"])
+    equal("design review head", a[review]["reviewed_head"], actual["head_sha"])
+    for k, src in [("agent", "process"), ("model", "model"), ("provider", "vendor")]:
+        value = actual["reviewer"].get(k, actual["reviewer"].get(src))
+        if k == "agent":
+            value = value.split(",", 1)[0].strip()
+        equal("design review identity " + k, a[review]["reviewer"][k], value)
+    review13 = "OCOR-DEV-REM-0063-0856cece3435-pre"
+    act = external["pre_campaign_review"]
+    equal(
+        "pre-campaign SHA256",
+        a[review13]["outcome_sha256"],
+        external["pre_campaign_review_sha256"],
+    )
+    equal("pre-campaign verdict", a[review13]["result"], act["verdict"])
+    equal("pre-campaign reviewed head", a[review13]["reviewed_head"], act["head_sha"])
+    equal(
+        "pre-campaign actual model",
+        a[review13]["reviewer"]["model"],
+        act["reviewer"]["model"],
+    )
+    code = stage["cycle13_inventory"]["code_head"]
+    equal("cycle 13 code tree", external["code_tree_returncode"], 0)
+    equal("prior code baseline is an ancestor", external["ancestor_returncode"], 0)
+    if "evaluation_progress_B1" in stage:
+        b1 = stage["evaluation_progress_B1"]
+        equal(
+            "historical B1 measured code", b1["code_head"], external["historical_b1_code"]
+        )
+        equal("current measured code", stage["post_review_correction"]["code_head"], code)
+        if "gate_receipt" in b1:
+            gate = b1["gate_receipt"]
+            equal("gate trace head", external["gate_trace_head"], gate["head"])
+    return len(compared), errors
+
+
+def test_role_scan_cycle13(tool: Any) -> None:
+    record = _cycle13_record()
+    external = _cycle13_external(record)
+    result = tool.role_scan_cycle13(record, **external)
+    assert result == {
+        "compared_fields": _cycle13_oracle(record, **external)[0],
+        "errors": [],
+    }
+    assert tool.CYCLE13_RECORD_PATH == (
+        "reports/assurance/OCOR-DEV-REM-0063-RCCAD/OCOR-DEV-REM-0063.json"
+    )
+    assert tool.CYCLE13_DESIGN_REVIEW == CYCLE13_DESIGN
+    assert tool.CYCLE13_PRE_CAMPAIGN_REVIEW == CYCLE13_CAMPAIGN
+    assert tool.CYCLE13_PROVIDERS == ["DeepSeek", "OpenAI", "xAI"]
+    assert tool.CYCLE13_MODELS == [
+        "deepseek-flash",
+        "deepseek-v4-pro",
+        "gpt-6.1-sol",
+        "gpt-6.2-astra",
+        "grok-4.7",
+    ]
+    assert tool.CYCLE13_ROLE_ASSIGNMENTS == (
+        ("preventive_reviewer", "pre_campaign_reviewer", "claude-fable-5-2"),
+        ("final_verifier", "assigned_final_verifier", "claude-opus-5-5"),
+    )
+    assert tool.CYCLE13_OWNER == ["Codex", "gpt-6.2-astra", "OpenAI", "ultra"]
+    assert tool.CYCLE13_IMPLEMENTER_KEYS == (
+        "agent",
+        "provider",
+        "model",
+        "effort",
+        "scope",
+    )
+    assert tool.CYCLE13_IDENTITY_KEYS == (
+        ("agent", "process"),
+        ("model", "model"),
+        ("provider", "vendor"),
+    )
+    assert tool.CYCLE13_B1_COMMIT == "a1bb900b"
+
+
+def test_role_scan_cycle13_rejects_malformed_input(tool: Any) -> None:
+    record = _cycle13_record()
+    external = _cycle13_external(record)
+    for bad_record in (None, {}, [], "", 3, {"implementer": {}}):
+        with pytest.raises(ValueError):
+            tool.role_scan_cycle13(bad_record, **external)
+    for bad_document in (None, [], "x", 3):
+        with pytest.raises(ValueError):
+            tool.role_scan_cycle13(record, **{**external, "design_review": bad_document})
+        with pytest.raises(ValueError):
+            tool.role_scan_cycle13(
+                record, **{**external, "pre_campaign_review": bad_document}
+            )
+    for bad_digest in ("", "z" * 64, "0" * 63, "0" * 65, "A" * 64, None, 3):
+        with pytest.raises(ValueError):
+            tool.role_scan_cycle13(
+                record, **{**external, "design_review_sha256": bad_digest}
+            )
+        with pytest.raises(ValueError):
+            tool.role_scan_cycle13(
+                record, **{**external, "pre_campaign_review_sha256": bad_digest}
+            )
+    for bad_exit in (True, False, "0", None, 0.0):
+        with pytest.raises(ValueError):
+            tool.role_scan_cycle13(
+                record, **{**external, "code_tree_returncode": bad_exit}
+            )
+        with pytest.raises(ValueError):
+            tool.role_scan_cycle13(
+                record, **{**external, "ancestor_returncode": bad_exit}
+            )
+    for bad_code in ("", None, 3):
+        with pytest.raises(ValueError):
+            tool.role_scan_cycle13(
+                record, **{**external, "historical_b1_code": bad_code}
+            )
+    with pytest.raises(ValueError):
+        tool.role_scan_cycle13(record, **{**external, "gate_trace_head": None})
+    broken = _cycle13_record()
+    broken["roles"]["implementers"] = [None]
+    with pytest.raises(ValueError):
+        tool.role_scan_cycle13(broken, **external)
+    broken = _cycle13_record()
+    broken["preventive_review_history"][0]["reviewer"] = None
+    with pytest.raises(ValueError):
+        tool.role_scan_cycle13(broken, **external)
+    broken = _cycle13_record()
+    broken["roles"]["preventive_review_history"][0]["request_id"] = 3
+    with pytest.raises(ValueError):
+        tool.role_scan_cycle13(broken, **external)
+    broken = _cycle13_record()
+    broken["repair_cycle_13"]["pre_campaign_reviewer"] = []
+    with pytest.raises(ValueError):
+        tool.role_scan_cycle13(broken, **external)
+
+
+def test_role_scan_cycle13_matches_the_source_expressions(tool: Any) -> None:
+    """Differential proof for the role scan of REM-0063, row 291.
+
+    The oracle transcribes rem-0063/cycle13-review-fix-20261120/role-scan.py:
+    the same comparisons over implementer, roles, review history, the
+    cycle-13 block and the two review documents. It imports no production
+    code and never runs the source.
+    """
+    record = _cycle13_record()
+    external = _cycle13_external(record)
+    assert tool.role_scan_cycle13(record, **external)["errors"] == []
+
+    def mutate(path: tuple[Any, ...], value: Any) -> dict[str, Any]:
+        changed = __import__("copy").deepcopy(record)
+        target: Any = changed
+        for key in path[:-1]:
+            target = target[key]
+        target[path[-1]] = value
+        return changed
+
+    mutations = [
+        (("implementer", "agent"), "Grok Build"),
+        (("implementer", "scope"), "other"),
+        (("roles", "implementers", 0, "provider"), "OpenAI"),
+        (("roles", "implementers", 2, "model"), "deepseek-flash"),
+        (("roles", "implementers", 1, "effort"), "max"),
+        (("repair_cycle_13", "implementer", "model"), "gpt-6.3-astra"),
+        (("repair_cycle_13", "pre_campaign_reviewer", "model"), "claude-opus-5-5"),
+        (("repair_cycle_13", "assigned_final_verifier", "agent"), "Codex"),
+        (("roles", "preventive_reviewer", "reserve"), True),
+        (("roles", "preventive_reviewer", "independence_limits"), "other"),
+        (("roles", "final_verifier", "independence_limits"), "other"),
+        (("roles", "verifier_excluded_providers"), ["DeepSeek", "OpenAI"]),
+        (("roles", "final_verifier", "provider"), "xAI"),
+        (("roles", "final_verifier", "model"), "claude-fable-5-2"),
+        (("preventive_review_history", 0, "result"), "NO_BLOCKING_FINDINGS"),
+        (("preventive_review_history", 0, "reviewed_head"), "0" * 40),
+        (("preventive_review_history", 0, "outcome_sha256"), "0" * 64),
+        (("preventive_review_history", 0, "reviewer", "model"), "claude-opus-5-5"),
+        (("roles", "preventive_review_history", 1, "reserve"), True),
+        (("roles", "preventive_review_history", 1, "result"), "BLOCKING_FINDINGS"),
+        (("repair_cycle_13", "cycle13_inventory", "code_head"), "0" * 40),
+        (("repair_cycle_13", "post_review_correction", "code_head"), "1" * 40),
+        (("repair_cycle_13", "evaluation_progress_B1", "code_head"), "2" * 40),
+        (("repair_cycle_13", "evaluation_progress_B1", "gate_receipt", "head"), "3" * 40),
+    ]
+    for path, value in mutations:
+        changed = mutate(path, value)
+        expected = _cycle13_oracle(changed, **external)
+        result = tool.role_scan_cycle13(changed, **external)
+        assert (result["compared_fields"], result["errors"]) == expected, path
+        assert result["errors"], path
+
+    # The external facts are compared too: the two review documents, their
+    # digests, the two Git exit codes and the head read from the local log.
+    changed_externals = [
+        {**external, "design_review": {**external["design_review"], "verdict": "GO"}},
+        {**external, "design_review": {**external["design_review"], "head_sha": "9" * 40}},
+        {
+            **external,
+            "design_review": {
+                **external["design_review"],
+                "reviewer": {
+                    "process": "Other, agent",
+                    "model": "claude-fable-5-2",
+                    "vendor": "Anthropic",
+                },
+            },
+        },
+        {
+            **external,
+            "design_review": {
+                **external["design_review"],
+                "reviewer": {
+                    "process": "Claude Code, preventive",
+                    "model": "claude-opus-5-5",
+                    "vendor": "Anthropic",
+                },
+            },
+        },
+        {
+            **external,
+            "design_review": {
+                **external["design_review"],
+                "reviewer": {
+                    "process": "Claude Code, preventive",
+                    "model": "claude-fable-5-2",
+                    "vendor": "xAI",
+                },
+            },
+        },
+        {**external, "design_review_sha256": "0" * 64},
+        {
+            **external,
+            "pre_campaign_review": {
+                **external["pre_campaign_review"],
+                "verdict": "BLOCKING_FINDINGS",
+            },
+        },
+        {
+            **external,
+            "pre_campaign_review": {
+                **external["pre_campaign_review"],
+                "head_sha": "9" * 40,
+            },
+        },
+        {
+            **external,
+            "pre_campaign_review": {
+                **external["pre_campaign_review"],
+                "reviewer": {"model": "claude-opus-5-5"},
+            },
+        },
+        {**external, "pre_campaign_review_sha256": "0" * 64},
+        {**external, "code_tree_returncode": 1},
+        {**external, "ancestor_returncode": 1},
+        {**external, "historical_b1_code": "0" * 40},
+        {**external, "gate_trace_head": "0" * 40},
+    ]
+    for changed_external in changed_externals:
+        expected = _cycle13_oracle(record, **changed_external)
+        result = tool.role_scan_cycle13(record, **changed_external)
+        assert (result["compared_fields"], result["errors"]) == expected
+        assert result["errors"]

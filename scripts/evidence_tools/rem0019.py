@@ -5648,3 +5648,365 @@ def role_scan_cycle12c(
     same("table omits removed counter name", "_mcp_bounds" in table_text, False)
 
     return {"compared_fields": compared[0], "errors": errors}
+
+
+CYCLE13_RECORD_PATH = (
+    "reports/assurance/OCOR-DEV-REM-0063-RCCAD/OCOR-DEV-REM-0063.json"
+)
+CYCLE13_DESIGN_REVIEW = "OCOR-DEV-REM-0063-010f1f6faba3-pre"
+CYCLE13_PRE_CAMPAIGN_REVIEW = "OCOR-DEV-REM-0063-0856cece3435-pre"
+CYCLE13_PROVIDERS = ["DeepSeek", "OpenAI", "xAI"]
+CYCLE13_MODELS = [
+    "deepseek-flash",
+    "deepseek-v4-pro",
+    "gpt-6.1-sol",
+    "gpt-6.2-astra",
+    "grok-4.7",
+]
+CYCLE13_ROLE_ASSIGNMENTS = (
+    ("preventive_reviewer", "pre_campaign_reviewer", "claude-fable-5-2"),
+    ("final_verifier", "assigned_final_verifier", "claude-opus-5-5"),
+)
+CYCLE13_OWNER = ["Codex", "gpt-6.2-astra", "OpenAI", "ultra"]
+CYCLE13_OWNER_KEYS = ("agent", "model", "provider", "effort")
+CYCLE13_IMPLEMENTER_KEYS = ("agent", "provider", "model", "effort", "scope")
+CYCLE13_IDENTITY_KEYS = (
+    ("agent", "process"),
+    ("model", "model"),
+    ("provider", "vendor"),
+)
+CYCLE13_B1_COMMIT = "a1bb900b"
+
+
+def _scan_int(value: object, field: str) -> int:
+    if type(value) is not int:
+        raise ValueError(f"{field} is not an integer")
+    return value
+
+
+def _scan_history(value: list[Mapping[str, object]], field: str) -> dict[str, Mapping[str, object]]:
+    entries: dict[str, Mapping[str, object]] = {}
+    for item in value:
+        request_id = _scan_string(
+            _scan_field(item, "request_id", f"{field}[]"), f"{field}[].request_id"
+        )
+        entries[request_id] = item
+    return entries
+
+
+def _scan_history_entry(
+    history: Mapping[str, Mapping[str, object]], request_id: str
+) -> Mapping[str, object]:
+    if request_id not in history:
+        raise ValueError(f"request {request_id} is missing from the review history")
+    return history[request_id]
+
+
+def role_scan_cycle13(
+    record: object,
+    *,
+    design_review: object,
+    design_review_sha256: object,
+    pre_campaign_review: object,
+    pre_campaign_review_sha256: object,
+    code_tree_returncode: object,
+    ancestor_returncode: object,
+    historical_b1_code: object,
+    gate_trace_head: object = None,
+) -> Row:
+    """Role and commit assertions of the REM-0063 cycle-13 review fix.
+
+    Ported from row 291 of the OCOR-DEV-REM-0075 inventory,
+    ``rem-0063/cycle13-review-fix-20261120/role-scan.py``, SHA-256
+    ``d737d7ff5efa0ded69541d7d266e1a8a74744c0083b24e8c33483edf958803ba``.
+    The source reads the record with ``git show``, reads two prereview files
+    from the home directory and runs three Git commands, then prints a
+    summary. Only the comparison is transferred: the caller supplies the
+    decoded record, the two decoded prereview documents with the digests of
+    their bytes, the exit codes of the code-tree diff and of the ancestry
+    check, the ``rev-parse`` output of the historical B1 commit and, when
+    the record has a gate receipt, the head read from its local log. It
+    receives the number of compared fields and the errors, with the same
+    labels and the same order as the source.
+
+    Every malformed value the source would have failed on later raises
+    ``ValueError`` here: the typed error of the module.
+    """
+    document = _scan_mapping(record, "record")
+    design_digest = _digest_text(design_review_sha256, "design_review_sha256")
+    campaign_digest = _digest_text(
+        pre_campaign_review_sha256, "pre_campaign_review_sha256"
+    )
+    design = _scan_mapping(design_review, "design_review")
+    campaign = _scan_mapping(pre_campaign_review, "pre_campaign_review")
+    tree_exit = _scan_int(code_tree_returncode, "code_tree_returncode")
+    ancestor_exit = _scan_int(ancestor_returncode, "ancestor_returncode")
+    b1_measured = _scan_string(historical_b1_code, "historical_b1_code")
+    errors: list[dict[str, object]] = []
+    compared = [0]
+
+    def equal(label: str, value: object, required: object) -> None:
+        compared[0] += 1
+        if value != required:
+            errors.append({"where": label, "actual": value, "expected": required})
+
+    roles = _scan_mapping(_scan_field(document, "roles", "record"), "roles")
+    stage = _scan_mapping(
+        _scan_field(document, "repair_cycle_13", "record"), "repair_cycle_13"
+    )
+    ownership = _scan_mapping(
+        _scan_field(document, "implementer", "record"), "implementer"
+    )
+    implementers = _scan_mappings(
+        _scan_field(roles, "implementers", "roles"), "roles.implementers"
+    )
+    provider_set = {
+        _scan_string(
+            _scan_field(item, "provider", "roles.implementers[]"),
+            "roles.implementers[].provider",
+        )
+        for item in implementers
+    }
+    equal("implementer providers", sorted(provider_set), list(CYCLE13_PROVIDERS))
+    equal(
+        "declared models",
+        sorted(
+            {
+                _scan_string(
+                    _scan_field(item, "model", "roles.implementers[]"),
+                    "roles.implementers[].model",
+                )
+                for item in implementers
+            }
+        ),
+        sorted(CYCLE13_MODELS),
+    )
+    stage_implementer = _scan_mapping(
+        _scan_field(stage, "implementer", "repair_cycle_13"),
+        "repair_cycle_13.implementer",
+    )
+    astra = next(
+        (item for item in implementers if item.get("model") == "gpt-6.2-astra"), None
+    )
+    if astra is None:
+        raise ValueError("roles.implementers has no gpt-6.2-astra entry")
+    for key in CYCLE13_IMPLEMENTER_KEYS:
+        equal(
+            "cycle 13 vs ownership " + key,
+            _scan_field(stage_implementer, key, "repair_cycle_13.implementer"),
+            _scan_field(ownership, key, "implementer"),
+        )
+        equal(
+            "ownership vs roles " + key,
+            _scan_field(ownership, key, "implementer"),
+            _scan_field(astra, key, "roles.implementers[]"),
+        )
+    equal(
+        "code owner",
+        [_scan_field(ownership, k, "implementer") for k in CYCLE13_OWNER_KEYS],
+        list(CYCLE13_OWNER),
+    )
+    for who, stage_key, model in CYCLE13_ROLE_ASSIGNMENTS:
+        stage_role = _scan_mapping(
+            _scan_field(stage, stage_key, "repair_cycle_13"),
+            f"repair_cycle_13.{stage_key}",
+        )
+        role = _scan_mapping(_scan_field(roles, who, "roles"), f"roles.{who}")
+        for key in stage_role:
+            equal(f"{who}.{key}", stage_role[key], _scan_field(role, key, f"roles.{who}"))
+        equal(
+            who + " assignment",
+            [_scan_field(role, k, f"roles.{who}") for k in CYCLE13_OWNER_KEYS],
+            ["Claude Code", model, "Anthropic", "max"],
+        )
+    reviewer = _scan_mapping(
+        _scan_field(roles, "preventive_reviewer", "roles"), "roles.preventive_reviewer"
+    )
+    verifier = _scan_mapping(
+        _scan_field(roles, "final_verifier", "roles"), "roles.final_verifier"
+    )
+    equal(
+        "preventive reviewer reserve",
+        _scan_field(reviewer, "reserve", "roles.preventive_reviewer"),
+        False,
+    )
+    equal(
+        "independence disclosure",
+        _scan_field(reviewer, "independence_limits", "roles.preventive_reviewer"),
+        _scan_field(verifier, "independence_limits", "roles.final_verifier"),
+    )
+    excluded = frozenset(
+        _scan_strings(
+            _scan_field(roles, "verifier_excluded_providers", "roles"),
+            "roles.verifier_excluded_providers",
+        )
+    )
+    equal("excluded implementers", provider_set.issubset(excluded), True)
+    verifier_provider = _scan_string(
+        _scan_field(verifier, "provider", "roles.final_verifier"),
+        "roles.final_verifier.provider",
+    )
+    reviewer_provider = _scan_string(
+        _scan_field(reviewer, "provider", "roles.preventive_reviewer"),
+        "roles.preventive_reviewer.provider",
+    )
+    equal(
+        "authorised provider exception",
+        verifier_provider == reviewer_provider and verifier_provider not in excluded,
+        True,
+    )
+    equal(
+        "distinct reviewed models",
+        _scan_field(verifier, "model", "roles.final_verifier")
+        != _scan_field(reviewer, "model", "roles.preventive_reviewer"),
+        True,
+    )
+
+    roles_history = _scan_history(
+        _scan_mappings(
+            _scan_field(roles, "preventive_review_history", "roles"),
+            "roles.preventive_review_history",
+        ),
+        "roles.preventive_review_history",
+    )
+    top_history = _scan_history(
+        _scan_mappings(
+            _scan_field(document, "preventive_review_history", "record"),
+            "preventive_review_history",
+        ),
+        "preventive_review_history",
+    )
+    equal("history identifiers", sorted(top_history), sorted(roles_history))
+    for key in top_history.keys() & roles_history.keys():
+        left, right = top_history[key], roles_history[key]
+        left_reviewer = _scan_mapping(
+            _scan_field(left, "reviewer", "preventive_review_history[]"),
+            "preventive_review_history[].reviewer",
+        )
+        for k in ("agent", "model", "provider", "reserve"):
+            equal(key + "." + k, left_reviewer.get(k), right.get(k))
+        for k in ("result", "reviewed_head"):
+            equal(
+                key + "." + k,
+                _scan_field(left, k, "preventive_review_history[]"),
+                _scan_field(right, k, "roles.preventive_review_history[]"),
+            )
+
+    design_entry = _scan_history_entry(top_history, CYCLE13_DESIGN_REVIEW)
+    equal(
+        "design review digest",
+        _scan_field(design_entry, "outcome_sha256", "roles.preventive_review_history[]"),
+        design_digest,
+    )
+    equal(
+        "design review decision",
+        _scan_field(design_entry, "result", "roles.preventive_review_history[]"),
+        _scan_field(design, "verdict", "design_review"),
+    )
+    equal(
+        "design review head",
+        _scan_field(design_entry, "reviewed_head", "roles.preventive_review_history[]"),
+        _scan_field(design, "head_sha", "design_review"),
+    )
+    design_entry_reviewer = _scan_mapping(
+        _scan_field(design_entry, "reviewer", "roles.preventive_review_history[]"),
+        "roles.preventive_review_history[].reviewer",
+    )
+    design_reviewer = _scan_mapping(
+        _scan_field(design, "reviewer", "design_review"), "design_review.reviewer"
+    )
+    for k, src in CYCLE13_IDENTITY_KEYS:
+        value = design_reviewer.get(k, design_reviewer.get(src))
+        if k == "agent":
+            value = _scan_string(value, "design_review.reviewer.agent").split(",", 1)[
+                0
+            ].strip()
+        equal(
+            "design review identity " + k,
+            _scan_field(design_entry_reviewer, k, "roles.preventive_review_history[]"),
+            value,
+        )
+
+    campaign_entry = _scan_history_entry(top_history, CYCLE13_PRE_CAMPAIGN_REVIEW)
+    equal(
+        "pre-campaign SHA256",
+        _scan_field(campaign_entry, "outcome_sha256", "roles.preventive_review_history[]"),
+        campaign_digest,
+    )
+    equal(
+        "pre-campaign verdict",
+        _scan_field(campaign_entry, "result", "roles.preventive_review_history[]"),
+        _scan_field(campaign, "verdict", "pre_campaign_review"),
+    )
+    equal(
+        "pre-campaign reviewed head",
+        _scan_field(campaign_entry, "reviewed_head", "roles.preventive_review_history[]"),
+        _scan_field(campaign, "head_sha", "pre_campaign_review"),
+    )
+    campaign_entry_reviewer = _scan_mapping(
+        _scan_field(campaign_entry, "reviewer", "roles.preventive_review_history[]"),
+        "roles.preventive_review_history[].reviewer",
+    )
+    campaign_reviewer = _scan_mapping(
+        _scan_field(campaign, "reviewer", "pre_campaign_review"),
+        "pre_campaign_review.reviewer",
+    )
+    equal(
+        "pre-campaign actual model",
+        _scan_field(campaign_entry_reviewer, "model", "roles.preventive_review_history[]"),
+        _scan_field(campaign_reviewer, "model", "pre_campaign_review.reviewer"),
+    )
+
+    inventory = _scan_mapping(
+        _scan_field(stage, "cycle13_inventory", "repair_cycle_13"),
+        "repair_cycle_13.cycle13_inventory",
+    )
+    code = _scan_string(
+        _scan_field(inventory, "code_head", "repair_cycle_13.cycle13_inventory"),
+        "repair_cycle_13.cycle13_inventory.code_head",
+    )
+    equal("cycle 13 code tree", tree_exit, 0)
+    contexts = _scan_mapping(
+        _scan_field(stage, "evaluation_contexts_A1", "repair_cycle_13"),
+        "repair_cycle_13.evaluation_contexts_A1",
+    )
+    _scan_string(
+        _scan_field(contexts, "code_head", "repair_cycle_13.evaluation_contexts_A1"),
+        "repair_cycle_13.evaluation_contexts_A1.code_head",
+    )
+    equal("prior code baseline is an ancestor", ancestor_exit, 0)
+    if "evaluation_progress_B1" in stage:
+        b1 = _scan_mapping(
+            stage["evaluation_progress_B1"],
+            "repair_cycle_13.evaluation_progress_B1",
+        )
+        equal(
+            "historical B1 measured code",
+            _scan_field(b1, "code_head", "repair_cycle_13.evaluation_progress_B1"),
+            b1_measured,
+        )
+        correction = _scan_mapping(
+            _scan_field(stage, "post_review_correction", "repair_cycle_13"),
+            "repair_cycle_13.post_review_correction",
+        )
+        equal(
+            "current measured code",
+            _scan_field(
+                correction, "code_head", "repair_cycle_13.post_review_correction"
+            ),
+            code,
+        )
+        if "gate_receipt" in b1:
+            gate = _scan_mapping(
+                b1["gate_receipt"],
+                "repair_cycle_13.evaluation_progress_B1.gate_receipt",
+            )
+            equal(
+                "gate trace head",
+                _scan_string(gate_trace_head, "gate_trace_head"),
+                _scan_field(
+                    gate, "head", "repair_cycle_13.evaluation_progress_B1.gate_receipt"
+                ),
+            )
+
+    return {"compared_fields": compared[0], "errors": errors}
