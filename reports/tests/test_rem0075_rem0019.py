@@ -2452,3 +2452,91 @@ def test_observed_nodes_missing(tool: Any) -> None:
     ):
         with pytest.raises(ValueError):
             tool.observed_nodes_missing(*bad)
+
+
+def test_command_record(tool: Any) -> None:
+    log = b"boot failed\n"
+    record = tool.command_record("bootstrap", ["python", "prepare.py"], 1, 12.5, log)
+    assert record == {
+        "command": ["python", "prepare.py"],
+        "duration_seconds": 12.5,
+        "exit_code": 1,
+        "label": "bootstrap",
+        "raw_sha256": hashlib.sha256(log).hexdigest(),
+    }
+    assert tool.command_record("reset", ["python"], 0, 0, b"")["raw_sha256"] == (
+        hashlib.sha256(b"").hexdigest()
+    )
+    valid = dict(label="reset", command=["python"], exit_code=0, duration_seconds=0, log=b"")
+    for bad in (
+        {"label": ""},
+        {"label": "a/b"},
+        {"label": "."},
+        {"label": None},
+        {"command": []},
+        {"command": "python"},
+        {"command": [""]},
+        {"command": [1]},
+        {"exit_code": True},
+        {"exit_code": 0.0},
+        {"exit_code": "0"},
+        {"duration_seconds": -1},
+        {"duration_seconds": float("nan")},
+        {"duration_seconds": float("inf")},
+        {"duration_seconds": True},
+        {"log": "text"},
+        {"log": None},
+    ):
+        with pytest.raises(ValueError):
+            tool.command_record(**(valid | bad))
+
+
+def test_progress_stage(tool: Any) -> None:
+    assert tool.progress_stage("bootstrap", 1234.5) == encode(
+        {"stage": "bootstrap", "started_at": 1234.5}
+    )
+    assert tool.progress_stage("x", 0) == tool.progress_stage("x", 0)
+    valid = dict(label="x", started_at=1.0)
+    for bad in (
+        {"label": ""},
+        {"label": 1},
+        {"started_at": -1},
+        {"started_at": float("nan")},
+        {"started_at": float("inf")},
+        {"started_at": "1"},
+        {"started_at": True},
+    ):
+        with pytest.raises(ValueError):
+            tool.progress_stage(**(valid | bad))
+
+
+def test_commands_document(tool: Any) -> None:
+    first = tool.command_record("reset", ["python"], 0, 1.0, b"ok\n")
+    failed = tool.command_record("bootstrap", ["python", "b.py"], 1, 2.5, b"no\n")
+    assert tool.commands_document([], first) == encode([first])
+    assert json.loads(tool.commands_document([first], failed)) == [first, failed]
+    assert json.loads(tool.commands_document([first], failed))[0] == first
+    valid = dict(records=[first], record=failed)
+    for bad in (
+        {"records": {}},
+        {"records": [{}]},
+        {"records": [dict(first, extra=1)]},
+        {"records": [dict(first, exit_code=True)]},
+        {"records": [dict(first, raw_sha256="0" * 63)]},
+        {"record": {}},
+        {"record": dict(failed, command="python")},
+    ):
+        with pytest.raises(ValueError):
+            tool.commands_document(**(valid | bad))
+
+
+def test_stage_failure(tool: Any) -> None:
+    assert tool.stage_failure(tool.command_record("reset", ["python"], 0, 1.0, b"")) is None
+    assert (
+        tool.stage_failure(tool.command_record("bootstrap", ["python"], 2, 1.0, b""))
+        == "bootstrap failed"
+    )
+    record = tool.command_record("x", ["p"], 0, 1.0, b"")
+    for bad in ({}, [], {"label": "x"}, dict(record, exit_code=True)):
+        with pytest.raises(ValueError):
+            tool.stage_failure(bad)

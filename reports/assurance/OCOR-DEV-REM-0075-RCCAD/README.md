@@ -2957,3 +2957,131 @@ l'oracolo.
 - Guard dell'aggregato: `test_kind_teardown_observation.py`, 74 PASS e 558 sottocasi.
 
 Nessun credito alla campagna successiva; sigilli, stato probatorio e claim invariati.
+
+## REM-0075, iterazione 29 di stima 3, senza limite di iterazioni per decisione del PO
+
+Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa iterazione;
+i lavori precedenti sono di Codex (OpenAI, `gpt-6.3-astra`).
+Iterazione 29, ciclo 0. Inventario residuo rimisurato e contratto prima del RED
+sul primo script residuo in ordine di tabella, con sorgente presente e digest
+coincidente.
+
+### Inventario residuo rimisurato
+
+Comando: estrazione delle tre colonne fra backtick delle righe 111–315 di
+questo dossier, scarto delle sette righe `ops` e dei cinque nomi già trasferiti
+(`check_evidence.py`, `ast_compare.py`, `register_control_plane.py`,
+`supply_chain.py`, `supply_scan.py`), verifica della presenza di ciascun
+percorso nella posizione originale `~/.ocor-codex/<percorso>` con
+`os.path.isfile` senza link e confronto dello SHA-256 dichiarato.
+
+Esito: 205 righe di tabella, 156 residue; 143 presenti nella posizione
+originale con digest coincidente; 13 assenti dalla posizione originale e
+coperte dalle fonti alternative dichiarate (2 dai file
+`rem-0019-marker/modules.py` e `run_nodes.py`, 2 da
+`rem0019-assembly-20261014/qualification_reports.py` e
+`rem0019-codex-20261012/gates.py`, 9 dai log del 20261011–20261012); nessun
+digest difforme. Coincide con la misura registrata all'iterazione 10 e
+rimisurata alle iterazioni 25–28.
+
+Gli script del raw del marker con sorgente presente e digest coincidente sono
+esauriti: `red_oracle.py` (riga 156) è stato portato all'iterazione 15,
+`modules.py` e `run_nodes.py` (righe 158 e 207) con le copie che hanno prodotto
+gli esiti all'iterazione 17, `check.py` (169), `test_fixture_cleanup.py` (172),
+`check_clean_clone.py` (170) e `test_watchdog_removal.py` (171) alle iterazioni
+25–28; `inject500.py` (157) resta escluso, senza byte. La riga 142 è quindi la
+prima riga residua in ordine di tabella non ancora coperta.
+
+### Sorgente
+
+- `fuseki-identity-20261008/finish_qualification.py`, riga 142
+  dell'inventario, SHA-256
+  `88c09f18fb857843d49de4de60308cf5851a255558e3e282b92dceafe172fba2`,
+  presente nella posizione originale con digest coincidente; riscontro
+  `assurance/FUSEKI-LOCAL-IDENTITY-20261008/qualification.log:1234`.
+- La classificazione dell'iterazione 10 raggruppa la riga con le righe 168,
+  200 e 265–268: «Righe comando, uscita, durata e digest di log prima dei
+  traceback nelle qualifiche Fuseki e nelle prove di REM-0017. Conservare il
+  risultato parziale come diagnostico, senza contarlo come successo». Lo script
+  avvia una sequenza di comandi e, per ciascuno, scrive il record con
+  etichetta, comando, codice di uscita, durata e SHA-256 del log, poi
+  aggiorna il documento canonico `commands.json` prima di propagare il
+  fallimento; in `finally` smonta l'ambiente e scrive lo stato finale. Restano
+  fuori l'avvio dei processi, l'ambiente, le credenziali, le attese, il ciclo
+  di vita dei servizi e ogni scrittura di stato del repository.
+
+### Port
+
+Solo logica pura: nessun processo, Git, Docker, filesystem, rete o tempo
+reale; l'ora, la durata e l'esito arrivano come dati in ingresso.
+
+- `command_record(label, command, exit_code, duration_seconds, log)`: il
+  record di un passo, con le cinque chiavi storiche (`label`, `command`,
+  `exit_code`, `duration_seconds`, `raw_sha256`) e il digest dei byte del log.
+  `label` è non vuota e non contiene `/`, perché nomina `<label>.log`;
+  `command` è una lista non vuota di stringhe non vuote; `exit_code` è un
+  intero non booleano; `duration_seconds` è un numero finito non negativo
+  (intero o decimale); `log` è esattamente `bytes`.
+- `progress_stage(label, started_at)`: il marcatore canonico scritto prima del
+  passo, `{"stage": label, "started_at": started_at}` con un a capo finale e le
+  chiavi ordinate. `started_at` è un numero finito non negativo.
+- `commands_document(records, record)`: il documento canonico `commands.json`
+  dopo l'aggiunta di un record. I record precedenti restano nell'ordine dato e
+  il nuovo è l'ultimo, così un passo fallito resta nella storia come
+  diagnostico. Ogni record, vecchio o nuovo, deve avere esattamente le cinque
+  chiavi con i tipi e le forme del record di `command_record`, e il digest di
+  64 cifre esadecimali.
+- `stage_failure(record)`: `None` se il codice di uscita è zero, altrimenti
+  `<label> failed`, il messaggio che lo script solleva dopo aver scritto il
+  record. Valida il record come `commands_document`.
+
+### Oracoli
+
+Dal sorgente e dalle righe del riscontro:
+
+- `command_record`: il record del passo di bootstrap del raw ha
+  `raw_sha256` uguale allo SHA-256 dei byte del suo log, `exit_code` intero e
+  `duration_seconds` non negativo; il digest cambia se cambia un solo byte del
+  log.
+- `progress_stage`: stesse chiavi e stesso ordine canonico di
+  `progress.json` del sorgente (`sort_keys`), con a capo finale; due chiamate
+  con gli stessi dati danno gli stessi byte.
+- `commands_document`: un documento vuoto più un record dà una lista di un
+  elemento; l'aggiunta conserva byte per byte i record precedenti e non li
+  riordina; un record con codice di uscita diverso da zero resta nel
+  documento.
+- `stage_failure`: codice zero dà `None`; codice non zero dà
+  `<label> failed`; un record malformato è rifiutato.
+
+Controprove: per ogni funzione, `label` vuota o con `/`, `command` vuota o con
+elementi non stringa, `exit_code` booleano o stringa, durata negativa, NaN o
+infinita, `log` non bytes, `records` non lista, record con chiave mancante o in
+più, digest di forma errata, `started_at` non finito, sono rifiutati con
+`ValueError`.
+
+### Limiti
+
+Non esegue i comandi, non legge il repository e non attesta la provenienza
+degli esiti o dei log: riproduce la sola composizione dei record al digest
+dichiarato. Lo smontaggio effettivo e la scrittura dello stato finale restano
+nel sorgente e si provano sul suo stack. Rollback per revert del passo.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0019.py -k 'command_record or progress_stage or commands_document or stage_failure' --tb=line`.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (funzioni assenti, modulo al commit precedente) | uscita 1, 4 FAILED con `AttributeError` | grezza `eac8c43f2973be7f775056c797e033e38f05f003e73408b7b3ceec2d3fa15e35` |
+| GREEN | uscita 0, 4 PASS | grezza `1e782b60c65d88bfa9f5ac48df6ce13ff3efd7ec95702d0f30e02aa3e4317e29`; modulo intero: 178 PASS, zero skip |
+
+- Regressione `ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py --tb=short`: 789 PASS, zero skip.
+- `ruff 0.13.1` sui due file: PASS. `mypy --strict` sul modulo: PASS.
+  `validate_language_policy.py`: PASS. `validate_rccad.py`: PASS_LOCAL_PRECHECK.
+  `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension`:
+  PASS, 37 controlli PASS e 2 NOT_EXECUTED. `validate_evidence_input_drift.py --root .`:
+  PASS, nessun finding.
+- Guard dell'aggregato: `test_kind_teardown_observation.py`, 74 PASS e 558 sottocasi.
+
+Nessun credito alla campagna successiva; sigilli, stato probatorio e claim invariati.

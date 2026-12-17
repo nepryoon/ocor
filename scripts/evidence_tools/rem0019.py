@@ -2710,3 +2710,90 @@ def observed_nodes_missing(snapshot: object, observed: object, removals: object)
         if any(node + ":" + service not in services for service in RUNTIME_SERVICES):
             missing.append(node)
     return sorted(missing)
+
+
+COMMAND_FIELDS = ("command", "duration_seconds", "exit_code", "label", "raw_sha256")
+
+
+def _command_row(value: object) -> Row:
+    row = _row(value, "record")
+    if set(row) != set(COMMAND_FIELDS):
+        raise ValueError("record fields")
+    label = _text(row["label"], "label")
+    _require("/" not in label and label not in (".", ".."), "label")
+    command = row["command"]
+    _require(isinstance(command, list) and command, "command")
+    assert isinstance(command, list)
+    for item in command:
+        _text(item, "command")
+    _integer(row["exit_code"], "exit")
+    _require(_duration(row["duration_seconds"]), "duration")
+    _require(_digest(row["raw_sha256"]), "raw_sha256")
+    return {field: row[field] for field in COMMAND_FIELDS}
+
+
+def command_record(
+    label: str,
+    command: list[str],
+    exit_code: int,
+    duration_seconds: float,
+    log: bytes,
+) -> Row:
+    """One stage record: exit code, duration and raw log digest.
+
+    Ports the record composition of finish_qualification.run: the record is
+    written to the history even when the stage fails, and the failure is
+    raised afterwards (``stage_failure``). ``label`` names ``<label>.log``, so
+    it cannot contain a path separator. Types are checked before hashing.
+    """
+    text = _text(label, "label")
+    _require("/" not in text and text not in (".", ".."), "label")
+    _require(isinstance(command, list) and command, "command")
+    for item in command:
+        _text(item, "command")
+    _integer(exit_code, "exit")
+    _require(_duration(duration_seconds), "duration")
+    _require(type(log) is bytes, "log")
+    return {
+        "command": list(command),
+        "duration_seconds": duration_seconds,
+        "exit_code": exit_code,
+        "label": text,
+        "raw_sha256": _sha(log),
+    }
+
+
+def progress_stage(label: str, started_at: float) -> bytes:
+    """The canonical progress marker written before a stage runs.
+
+    Ports the ``progress.json`` write of finish_qualification.run: sorted
+    keys, one trailing newline and a finite non-negative moment.
+    """
+    text = _text(label, "label")
+    _require(_duration(started_at), "started_at")
+    return _encode({"stage": text, "started_at": started_at})
+
+
+def commands_document(records: object, record: object) -> bytes:
+    """The canonical commands document after appending one record.
+
+    Ports the ``commands.json`` update of finish_qualification.run: previous
+    records keep their order and the new one is last, so a failed stage stays
+    in the history as a diagnostic. Every record has exactly the five fields.
+    """
+    _require(isinstance(records, list), "records")
+    assert isinstance(records, list)
+    rows = [_command_row(item) for item in records]
+    return _encode([*rows, _command_row(record)])
+
+
+def stage_failure(record: object) -> str | None:
+    """The error raised after a stage record is persisted, or None on success.
+
+    Ports the ``RuntimeError(label + ' failed')`` of finish_qualification.run:
+    the record is validated first, so a partial document cannot be mistaken
+    for a success.
+    """
+    row = _command_row(record)
+    label, exit_code = row["label"], row["exit_code"]
+    return None if exit_code == 0 else f"{label} failed"
