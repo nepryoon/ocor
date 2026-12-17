@@ -19,6 +19,24 @@ source samples every five seconds until a stop file exists::
       sleep 5
     done
 
+Row 162, ``rem-0056/iter2/ratelimit.py``, SHA-256
+``873678663953c9c25c359e37641466a01e8c064441a843bf04221cd91c3cee85``, prints
+the Docker Hub pull quota of the host as one JSON line::
+
+    tok = json.load(urllib.request.urlopen(TOKEN_URL, timeout=20))["token"]
+    req = urllib.request.Request(MANIFEST_URL, method="HEAD", headers={"Authorization": f"Bearer {tok}"})
+    try:
+        h, code = urllib.request.urlopen(req, timeout=20).headers, 200
+    except urllib.error.HTTPError as exc:
+        h, code = exc.headers, exc.code
+    print(json.dumps({"at": datetime.now(UTC).isoformat(), "http": code,
+                      "limit": h.get("ratelimit-limit"),
+                      "remaining": h.get("ratelimit-remaining")}, sort_keys=True))
+
+Only the transformation from already observed values to that line is
+transferred: the caller obtains the token, performs the request and passes the
+time and the response. No network, credential, process or clock is used here.
+
 Only the transformation from already read texts to the sampled line is
 transferred. The caller reads ``/proc/meminfo``, ``/proc/loadavg``, the cgroup
 files and the lane names; this module reads no file, runs no process, waits for
@@ -29,7 +47,9 @@ with ``ValueError`` instead of being copied into the line.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+import json
+from collections.abc import Mapping, Sequence
+from datetime import datetime
 from decimal import Decimal, InvalidOperation
 
 
@@ -176,4 +196,77 @@ def sample_line(
         segments.append(lane_segment(*lane))
     return f"{epoch} {available} {load}" + "".join(
         " " + segment for segment in segments
+    )
+
+
+def _timestamp(value: object) -> datetime:
+    if not isinstance(value, datetime):
+        raise ValueError("at: not a datetime")
+    if value.tzinfo is None or value.utcoffset() is None:
+        raise ValueError("at: not timezone-aware")
+    return value
+
+
+def _header(headers: Mapping[object, object], name: str) -> str | None:
+    """One header value, matched as HTTP does: case-insensitively.
+
+    A repeated header is refused instead of being joined: the source would
+    keep only the last one in its case-insensitive mapping.
+    """
+    found: list[object] = []
+    for key, value in headers.items():
+        if type(key) is not str:
+            raise ValueError("headers: a key is not a string")
+        if key.lower() == name:
+            found.append(value)
+    if len(found) > 1:
+        raise ValueError(f"headers: {name} appears more than once")
+    if not found:
+        return None
+    return _text(found[0], name)
+
+
+def rate_limit_window(value: object, name: str = "ratelimit") -> tuple[int, int]:
+    """A ``<count>;w=<seconds>`` limit header as two integers.
+
+    The source keeps the header text verbatim; the fields are separated here
+    only to check them, and the text itself is what the observation reports.
+    """
+    text = _text(value, name)
+    count, separator, window = text.partition(";w=")
+    if (
+        not separator
+        or not count.isascii()
+        or not count.isdigit()
+        or not window.isascii()
+        or not window.isdigit()
+    ):
+        raise ValueError(f"{name}: not <count>;w=<seconds>")
+    return int(count, 10), int(window, 10)
+
+
+def rate_limit_observation(
+    at: object, http: object, headers: object
+) -> str:
+    """The JSON line the source prints, with the time supplied by the caller.
+
+    ``headers`` stands for the response headers: a mapping of strings, matched
+    case-insensitively. A missing ``ratelimit-limit`` or ``ratelimit-remaining``
+    is ``None`` in the output, as ``h.get`` gives it. The two limit values are
+    reported verbatim after a shape check.
+    """
+    stamp = _timestamp(at)
+    if type(http) is not int or not 100 <= http <= 599:
+        raise ValueError("http: not an HTTP status code")
+    if not isinstance(headers, Mapping):
+        raise ValueError("headers: not a mapping")
+    limit = _header(headers, "ratelimit-limit")
+    remaining = _header(headers, "ratelimit-remaining")
+    if limit is not None:
+        rate_limit_window(limit, "ratelimit-limit")
+    if remaining is not None:
+        rate_limit_window(remaining, "ratelimit-remaining")
+    return json.dumps(
+        {"at": stamp.isoformat(), "http": http, "limit": limit, "remaining": remaining},
+        sort_keys=True,
     )

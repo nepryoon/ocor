@@ -1,13 +1,17 @@
 """Oracles for the per-lane memory sampler of REM-0056.
 
-Row 161 of the OCOR-DEV-REM-0075 inventory, ``rem-0056/iter2/memsample.sh``.
-The ``awk`` and ``cut`` expressions of the source are transcribed in the
-oracles below; nothing outside the standard library is imported.
+Row 161 of the OCOR-DEV-REM-0075 inventory, ``rem-0056/iter2/memsample.sh``,
+and row 162, ``rem-0056/iter2/ratelimit.py``. The ``awk`` and ``cut``
+expressions of the first source and the JSON line of the second are
+transcribed in the oracles below; nothing outside the standard library is
+imported.
 """
 
 from __future__ import annotations
 
 import importlib.util
+import json
+from datetime import UTC, datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
@@ -221,3 +225,132 @@ def test_sample_line_is_deterministic_and_does_not_mutate(tools: Any) -> None:
     assert first == second
     assert lanes == [("lane-1", "1\n", "2\n", STAT)]
     assert Decimal("0.08") == Decimal(_source_load(LOADAVG))
+
+
+AT = datetime(2026, 11, 7, 10, 11, 34, 215950, tzinfo=UTC)
+
+
+def _source_ratelimit(at: datetime, code: int, headers: dict[str, str]) -> str:
+    """The print of the source, with the clock given and the headers as HTTP."""
+
+    def get(name: str) -> str | None:
+        matched = [value for key, value in headers.items() if key.lower() == name]
+        assert len(matched) <= 1
+        return matched[0] if matched else None
+
+    return json.dumps(
+        {
+            "at": at.isoformat(),
+            "http": code,
+            "limit": get("ratelimit-limit"),
+            "remaining": get("ratelimit-remaining"),
+        },
+        sort_keys=True,
+    )
+
+
+def test_rate_limit_observation_is_the_source_json_line(tools: Any) -> None:
+    headers = {"RateLimit-Limit": "100;w=3600", "ratelimit-remaining": "43;w=3600"}
+    assert tools.rate_limit_observation(AT, 200, headers) == _source_ratelimit(
+        AT, 200, headers
+    )
+    assert tools.rate_limit_observation(AT, 200, headers) == (
+        '{"at": "2026-11-07T10:11:34.215950+00:00", "http": 200, '
+        '"limit": "100;w=3600", "remaining": "43;w=3600"}'
+    )
+    throttled = {"ratelimit-limit": "100;w=3600", "ratelimit-remaining": "0;w=3600"}
+    assert tools.rate_limit_observation(AT, 429, throttled) == _source_ratelimit(
+        AT, 429, throttled
+    )
+
+
+def test_missing_headers_are_null_as_get_returns_them(tools: Any) -> None:
+    line = tools.rate_limit_observation(AT, 200, {})
+    assert line == _source_ratelimit(AT, 200, {})
+    assert json.loads(line) == {
+        "at": "2026-11-07T10:11:34.215950+00:00",
+        "http": 200,
+        "limit": None,
+        "remaining": None,
+    }
+
+
+def test_the_time_is_rendered_by_isoformat_and_the_header_text_is_verbatim(
+    tools: Any,
+) -> None:
+    at = datetime(2026, 1, 2, 3, 4, 5, tzinfo=timezone(timedelta(hours=2)))
+    headers = {"ratelimit-limit": "0100;w=3600", "ratelimit-remaining": "0;w=60"}
+    line = tools.rate_limit_observation(at, 200, headers)
+    assert line == _source_ratelimit(at, 200, headers)
+    assert json.loads(line)["limit"] == "0100;w=3600"
+
+
+def test_rate_limit_window_is_the_two_fields(tools: Any) -> None:
+    assert tools.rate_limit_window("100;w=3600") == (100, 3600)
+    assert tools.rate_limit_window("0;w=0") == (0, 0)
+    with pytest.raises(ValueError):
+        tools.rate_limit_window("100")
+
+
+@pytest.mark.parametrize(
+    "at",
+    [
+        None,
+        "2026-11-07T10:11:34+00:00",
+        datetime(2026, 11, 7, 10, 11, 34),
+        1700000000,
+        True,
+    ],
+)
+def test_rate_limit_observation_refuses_a_malformed_time(
+    tools: Any, at: Any
+) -> None:
+    with pytest.raises(ValueError):
+        tools.rate_limit_observation(at, 200, {})
+
+
+@pytest.mark.parametrize("http", [None, True, 99, 600, "200", 200.0])
+def test_rate_limit_observation_refuses_a_malformed_status(
+    tools: Any, http: Any
+) -> None:
+    with pytest.raises(ValueError):
+        tools.rate_limit_observation(AT, http, {})
+
+
+@pytest.mark.parametrize(
+    "headers",
+    [
+        None,
+        [],
+        "ratelimit-limit: 100;w=3600",
+        {1: "100;w=3600"},
+        {"ratelimit-limit": None},
+        {"ratelimit-limit": 100},
+        {"ratelimit-limit": ""},
+        {"ratelimit-limit": "100"},
+        {"ratelimit-limit": "100;w="},
+        {"ratelimit-limit": ";w=3600"},
+        {"ratelimit-limit": "x;w=3600"},
+        {"ratelimit-limit": "100;w=x"},
+        {"ratelimit-limit": "100;w=-1"},
+        {"ratelimit-limit": "100;w=1;w=2"},
+        {"ratelimit-remaining": "nan;w=3600"},
+        {"ratelimit-limit": "100;w=3600", "RateLimit-Limit": "100;w=3600"},
+        {"ratelimit-limit": " 100;w=3600"},
+    ],
+)
+def test_rate_limit_observation_refuses_malformed_headers(
+    tools: Any, headers: Any
+) -> None:
+    with pytest.raises(ValueError):
+        tools.rate_limit_observation(AT, 200, headers)
+
+
+def test_rate_limit_observation_is_deterministic_and_does_not_mutate(
+    tools: Any,
+) -> None:
+    headers = {"ratelimit-limit": "100;w=3600"}
+    first = tools.rate_limit_observation(AT, 200, headers)
+    second = tools.rate_limit_observation(AT, 200, headers)
+    assert first == second
+    assert headers == {"ratelimit-limit": "100;w=3600"}

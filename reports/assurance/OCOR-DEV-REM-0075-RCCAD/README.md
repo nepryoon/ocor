@@ -6029,3 +6029,143 @@ modulo di test SHA-256
 Nessuna campagna in questa iterazione: il perimetro del trasferimento è ancora
 aperto, la campagna qualificante si esegue quando l'unità è completa. Nessun
 credito alla campagna successiva; sigilli, stato probatorio e claim invariati.
+
+## REM-0075, iterazione 54 di stima 3, senza limite di iterazioni per decisione del PO
+
+Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa iterazione;
+i lavori precedenti sono di Codex (OpenAI, `gpt-6.3-astra`) e di OpenCode con
+SubQ Savant 1.4. Iterazione 54, ciclo 0. Il `next_action` dello stato nominava
+`96615f16`: il branch è a `de7a6a58`, che lo contiene, venti commit più avanti.
+Passaggio di mano ricontrollato prima dell'uso: HEAD `de7a6a58`, worktree pulito
+e allineato al remoto; la suite ereditata degli strumenti di evidenza ha 1012
+casi, come registra l'iterazione 53, e dopo le modifiche il run completo dà
+1045 PASS, con i 33 nuovi.
+
+La decisione `REM-0075-TRANSFER-PERIMETER (2026-12-17)` ha adottato l'opzione 1,
+il trasferimento completo delle righe residue, una per iterazione. Questa
+iterazione prosegue il trasferimento. Scelta della riga: la successiva della
+tabella dopo la 161 fra quelle classificate PORT e con sorgente presente, cioè
+la riga 162 `rem-0056/iter2/ratelimit.py`, con digest coincidente.
+
+### Inventario residuo rimisurato
+
+Comando: lettura delle righe 111–315 di questo dossier, scarto delle sette righe
+`ops`, verifica della presenza di ciascun percorso nella posizione originale
+`~/.ocor-codex/<percorso>` con `os.path.isfile` senza link e confronto dello
+SHA-256 dichiarato.
+
+Esito: 205 righe di tabella, 198 dopo lo scarto delle sette righe `ops`; 184
+presenti nella posizione originale con digest coincidente; 14 assenti, nessun
+digest difforme. Tredici assenze sono quelle già coperte dalle fonti
+alternative dichiarate all'iterazione 10; la quattordicesima è la riga 133
+`rem-0019-r1m/check_evidence.py`, non elencata là, della cui assenza do atto
+senza attribuirle una copia. La misura coincide con quella delle iterazioni
+25–53.
+
+### Sorgente
+
+- `rem-0056/iter2/ratelimit.py`, riga 162 dell'inventario, SHA-256
+  `873678663953c9c25c359e37641466a01e8c064441a843bf04221cd91c3cee85`,
+  10 righe, 840 byte, file regolare senza link nella posizione originale, con
+  digest coincidente; riscontro `assurance/OCOR-DEV-REM-0056-RCCAD/OCOR-DEV-REM-0056.log:128`.
+- La classificazione dell'iterazione 10 assegna la riga alla classe PORT:
+  «Campioni memoria e carico per corsia e campi del limite di richieste.
+  Conservare solo le osservazioni usate in REM-0056, senza credenziali».
+  Il sorgente legge la quota di pull di Docker Hub dell'indirizzo: ottiene un
+  token anonimo, esegue una HEAD sul manifest di prova e stampa una riga JSON
+  con istante, codice HTTP e le due intestazioni `ratelimit-limit` e
+  `ratelimit-remaining`. Restano fuori la rete, il token, la credenziale, la
+  lettura dell'ora reale e la gestione degli errori di trasporto.
+
+### Port
+
+Modulo `scripts/evidence_tools/rem0056.py` esteso. Solo la trasformazione da
+valori già osservati alla riga stampata; nessuna rete, nessun processo, nessuna
+credenziale e nessun orologio.
+
+- `rate_limit_window(value, name="ratelimit")`: i due campi interi di
+  un'intestazione `<count>;w=<seconds>`, come `100;w=3600` dà `(100, 3600)`.
+  Il testo resta quello del sorgente, conservato alla lettera nella riga; i
+  campi si separano solo per verificarli. Rifiuta con `ValueError` un valore
+  vuoto, non testuale, senza `;w=`, con conteggio o finestra non decimali ASCII,
+  o negativi.
+- `rate_limit_observation(at, http, headers)`: la riga
+  `json.dumps({...}, sort_keys=True)` del sorgente. `at` è un `datetime` con
+  fuso orario, reso con `isoformat()`; `http` è il codice di stato intero fra
+  100 e 599; `headers` è una mappatura di stringhe, confrontata senza
+  distinzione fra maiuscole e minuscole come fa la mappa delle intestazioni
+  HTTP. Un'intestazione assente vale `None` nel JSON, come il `h.get` del
+  sorgente. Rifiuta con `ValueError`: un istante non `datetime` o senza fuso,
+  un codice booleano o fuori intervallo, intestazioni non mappate o con chiavi o
+  valori non testuali, un'intestazione ripetuta con grafie diverse e i valori
+  di limite non conformi.
+
+### Oracoli
+
+Dal corpo del sorgente, senza importare codice di produzione:
+
+- `test_rate_limit_observation_is_the_source_json_line`: il dizionario del
+  sorgente trascritto con `json.dumps(..., sort_keys=True)` e la ricerca delle
+  intestazioni senza distinzione di maiuscole, confrontato con il port su una
+  risposta 200 e su una 429, più la riga letterale attesa.
+- `test_missing_headers_are_null_as_get_returns_them`: nessuna intestazione dà
+  `null` per entrambi i campi, come `h.get` su una mappa vuota.
+- `test_the_time_is_rendered_by_isoformat_and_the_header_text_is_verbatim`:
+  l'istante con fuso non UTC reso da `isoformat()`, il testo `0100;w=3600`
+  conservato con lo zero iniziale.
+- `test_rate_limit_window_is_the_two_fields`: i due campi, lo zero e il
+  rifiuto di un valore senza finestra.
+- `test_rate_limit_observation_refuses_a_malformed_time`,
+  `test_rate_limit_observation_refuses_a_malformed_status` e
+  `test_rate_limit_observation_refuses_malformed_headers`: istante assente,
+  testuale, senza fuso, numerico o booleano; stato booleano, 99, 600, testuale
+  o decimale; intestazioni assenti, non mappate, non testuali, vuote,
+  malformate, con `NaN`, negative, con seconda finestra, ripetute o con spazio
+  iniziale.
+- `test_rate_limit_observation_is_deterministic_and_does_not_mutate`: due
+  chiamate uguali danno lo stesso risultato e la mappa resta invariata.
+
+### Limiti
+
+Riproduce soltanto la costruzione della riga e la validazione dei valori. Non
+esegue richieste HTTP, non ottiene token, non legge l'ora, non gestisce errori
+di rete e non scrive file: i risultati sono diagnostici, senza credito di
+qualifica. Rollback per revert del passo.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0056.py --tb=short`.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (modulo all'HEAD `de7a6a58` privo delle funzioni nuove, insieme di test definitivo) | uscita 1, 33 falliti e 61 passati | grezza `6016e6582b584c4327975547948ca0e1a460564b337cca5902112f2fd894f8b6` |
+| GREEN | uscita 0, 94 PASS | grezza `63004c338718e7642f4ea58a4bea2c01b4518bfca15bb2f17457f02a94900a4e`; modulo intero: 94 PASS, zero skip |
+
+- Regressione `ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py --tb=short`:
+  1045 PASS, zero skip (erano 1012: 33 casi nuovi; uscita grezza
+  `bc7dcde919c3b5befd5e70e6e9589d40870852d18574e1cc88be0fbe0b62a066`).
+- `ruff 0.13.1` sui due file: PASS. `mypy --strict` sul modulo: PASS.
+  `validate_language_policy.py`: PASS. `validate_rccad.py`:
+  PASS_LOCAL_PRECHECK.
+- `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension`:
+  PASS, 37 controlli PASS e 2 NOT_EXECUTED (markdownlint e Mermaid esterni);
+  nessun file di piano è cambiato, quindi l'assestamento era già quello
+  dell'iterazione 53 (uscita grezza
+  `c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba`).
+- `validate_evidence_input_drift.py --root .`: PASS, 75 task, 980 input,
+  nessuna deriva (uscita grezza
+  `7e3cb72f0929d9a046f65080f61a7c7a79927d8f8cea143841c1a001d7efe0df`).
+- Guard dell'aggregato (`test_kind_teardown_observation.py`,
+  `test_qualifying_campaign_guard.py`): 217 PASS, 558 sottocasi (uscita grezza
+  `fedb75ec681ec4c24de6195f9c23a8c393142191c4ac6620a982edc89263cff4`).
+- `sha256sum -c inputs/normative/SHA256SUMS`: 8/8 OK.
+
+Modulo `scripts/evidence_tools/rem0056.py`, SHA-256
+`6b3413b9b4c30b24762d066e4c7dc7db26987ca04a7c80386673ac73b1e43b32`;
+modulo di test SHA-256
+`e5a94ff4d90ec2aa70650807148b0194348b50bc4a65e808eedcb9addb7b55c2`.
+
+Nessuna campagna in questa iterazione: il perimetro del trasferimento è ancora
+aperto, la campagna qualificante si esegue quando l'unità è completa. Nessun
+credito alla campagna successiva; sigilli, stato probatorio e claim invariati.
