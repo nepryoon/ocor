@@ -1056,5 +1056,38 @@ def rem0051r2_typed_status(log_text: str) -> dict[str, str]:
     return statuses
 
 
+# -- REM-0052 producer profile (inventory row 193) -----------------------------
+# Ported from ~/.ocor-codex/rem-0052-tools/build_evidence.py, 724 lines, SHA-256
+# 6b9385384dc284099fa7a72d15e1f6b5de18bccce17b20e3655ecc74a247d04d.
+# Only the pure projection of the unit's listed tests to the entries that back a
+# test path is ported. The campaign orchestration, Git and filesystem access,
+# credential loading, record and manifest writes, sealing, and the helpers that
+# depend on the three campaign runs (nodes_result, previous_of, record_base,
+# inputs_for, why) are excluded and stay in the source record. The JUnit loop,
+# the counter, the node identities, the per-module selection, the redaction, the
+# result, the typed status and the manifest insertion are shared variants,
+# proven against this source by differential tests.
+
+
+def rem0052_listed_for(
+    path: str, listed: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """The source's listed-test entries whose path field names the test path."""
+    if not isinstance(path, str) or not path:
+        raise ValueError("expected the test path")
+    if not isinstance(listed, list):
+        raise ValueError("expected the listed tests")
+    out: list[dict[str, Any]] = []
+    for item in listed:
+        if not isinstance(item, dict):
+            raise ValueError("expected listed test entries")
+        value = item.get("path")
+        if not isinstance(value, str) or not value:
+            raise ValueError("expected a path in each listed test")
+        if path in [part.strip() for part in value.split(",")]:
+            out.append(dict(item))
+    return out
+
+
 if __name__ == "__main__":
     sys.exit(main())

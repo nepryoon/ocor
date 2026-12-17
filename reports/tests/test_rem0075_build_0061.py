@@ -793,3 +793,121 @@ def test_rem0051r2_typed_status_matches_the_source(builder: Any) -> None:
     ):
         with pytest.raises(ValueError):
             builder.rem0051r2_typed_status(bad_text)
+
+
+# -- REM-0052 producer profile (inventory row 193) -----------------------------
+
+
+def _source_rem0052_listed_for(
+    path: str, listed: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """The REM-0052 realigned-test selector, transcribed from its body."""
+    return [x for x in listed if path in [p.strip() for p in x["path"].split(",")]]
+
+
+def test_rem0052_listed_for_matches_the_source(builder: Any) -> None:
+    listed = [
+        {"path": "a.py", "kind": "REALIGN"},
+        {"path": "b.py, c.py", "kind": "ADAPT_CONSTRUCTION"},
+        {"path": " a.py ", "kind": "OTHER"},
+        {"path": "d.py,,e.py", "kind": "EMPTY_PART"},
+    ]
+    for path in ("a.py", "b.py", "c.py", "d.py", "e.py", "missing"):
+        assert builder.rem0052_listed_for(path, listed) == _source_rem0052_listed_for(
+            path, listed
+        )
+    assert builder.rem0052_listed_for("a.py", listed) == [listed[0], listed[2]]
+    assert builder.rem0052_listed_for("missing", listed) == []
+    assert listed == [
+        {"path": "a.py", "kind": "REALIGN"},
+        {"path": "b.py, c.py", "kind": "ADAPT_CONSTRUCTION"},
+        {"path": " a.py ", "kind": "OTHER"},
+        {"path": "d.py,,e.py", "kind": "EMPTY_PART"},
+    ]
+    bad_paths: tuple[Any, ...] = (None, 1, True, b"a.py", [])
+    for bad_path in bad_paths:
+        with pytest.raises(ValueError):
+            builder.rem0052_listed_for(bad_path, listed)
+    bad_listed_values: tuple[Any, ...] = (
+        None,
+        "a.py",
+        [None],
+        [{}],
+        [{"path": 1}],
+        [{"path": ""}],
+    )
+    for bad_listed in bad_listed_values:
+        with pytest.raises(ValueError):
+            builder.rem0052_listed_for("a.py", bad_listed)
+
+
+def test_rem0052_shared_variants_match_the_earlier_profiles(builder: Any) -> None:
+    """The 0052 source repeats transformations already ported from rows 189-191."""
+    documents = [
+        _junit_document([(c, n, ch)])
+        for c in ("", "a.b", "ocor.dev.foo")
+        for n in ("", "t[1]", "case[x-y]")
+        for ch in ([], ["failure"], ["skipped"], ["error"], ["failure", "skipped"])
+    ]
+    for document in documents:
+        assert builder.rem0049_junit_cases(document) == _source_rem0051_junit_cases(
+            document
+        )
+    case_rows = [("a", "b", o) for o in ("PASS", "FAIL", "SKIPPED", "OTHER", "PASS")]
+    assert builder.rem0049_counts(case_rows) == _source_rem0051_counts(case_rows)
+    for name in ("t", "t[1]", "t[a][b]", "t[x\ny]", "[only]"):
+        assert builder.rem0049_base_name(name) == __import__("re").sub(
+            r"\[.*", "", name
+        )
+    for classname in (
+        "test_x",
+        "ocor-runtime.tests.tasks.test_x",
+        "tests.tasks.test_x.Cls",
+        "a.test_b.c",
+    ):
+        for name in ("", "t", "t[1]", "t[x-y]"):
+            assert builder.rem0051_node_id(
+                classname, name
+            ) == _source_rem0051_node_id(classname, name)
+            assert builder.rem0051_report_node(
+                classname, name
+            ) == _source_rem0051_report_node(classname, name)
+    module_rows = [
+        ("tests.tasks.test_a.T", "t1", "PASS"),
+        ("tests.tasks.test_b.T", "t2", "FAIL"),
+        ("test_a", "t3", "SKIPPED"),
+    ]
+    for module in ("test_a", "test_b", "test_ab", "test_a.T", "missing"):
+        assert builder.rem0051r1_module_cases(
+            module_rows, module
+        ) == _source_rem0051r1_module_cases(module_rows, module)
+    expected_counts = _source_rem0051_counts(case_rows)
+    assert builder.rem0051_result_for(case_rows) == (
+        expected_counts,
+        "PASS"
+        if expected_counts["failed"] == expected_counts["skipped"] == 0
+        and expected_counts["passed"]
+        else "FAIL",
+    )
+    secrets = {"OCOR_LOCAL_PASSWORD@bootstrap": "s3cret-value"}
+    for data in (
+        b"",
+        b"plain",
+        b"OCOR_LOCAL_PASSWORD=s3cret-value",
+        b"postgresql://ocor:pw@host/db",
+    ):
+        assert builder.rem0051_redact(data, secrets) == _source_rem0051_redact(
+            data, secrets
+        )
+    original = '{\n  "artifacts": [],\n  "zeta": 1\n}\n'
+    assert builder.rem0051_manifest_prepend(
+        original, "T.requalified.json", "T", b"record", b"raw"
+    ) == _source_rem0051_manifest_prepend(
+        original, "T.requalified.json", "T", b"record", b"raw"
+    )
+    typed = json.dumps(
+        {"status": "PASS", "services": [{"service": "a", "status": "READY"}]}
+    )
+    assert builder.rem0051r2_typed_status(typed) == _source_rem0051r2_typed_status(
+        typed
+    )
