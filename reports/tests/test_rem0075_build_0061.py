@@ -911,3 +911,106 @@ def test_rem0052_shared_variants_match_the_earlier_profiles(builder: Any) -> Non
     assert builder.rem0051r2_typed_status(typed) == _source_rem0051r2_typed_status(
         typed
     )
+
+
+# -- REM-0053 producer profile (inventory row 194) -----------------------------
+
+
+def test_rem0053_shared_variants_match_the_earlier_profiles(builder: Any) -> None:
+    """The 0053 source repeats transformations already ported from rows 189-193."""
+    documents = [
+        _junit_document([(c, n, ch)])
+        for c in ("", "a.b", "ocor.dev.foo")
+        for n in ("", "t[1]", "case[x-y]")
+        for ch in ([], ["failure"], ["skipped"], ["error"], ["failure", "skipped"])
+    ]
+    for document in documents:
+        assert builder.rem0049_junit_cases(document) == _source_rem0051_junit_cases(
+            document
+        )
+    case_rows = [("a", "b", o) for o in ("PASS", "FAIL", "SKIPPED", "OTHER", "PASS")]
+    assert builder.rem0049_counts(case_rows) == _source_rem0051_counts(case_rows)
+    for name in ("t", "t[1]", "t[a][b]", "t[x\ny]", "[only]"):
+        assert builder.rem0049_base_name(name) == __import__("re").sub(
+            r"\[.*", "", name
+        )
+    for classname in (
+        "test_x",
+        "ocor-runtime.tests.tasks.test_x",
+        "tests.tasks.test_x.Cls",
+        "a.test_b.c",
+    ):
+        for name in ("", "t", "t[1]", "t[x-y]"):
+            assert builder.rem0051_node_id(
+                classname, name
+            ) == _source_rem0051_node_id(classname, name)
+            assert builder.rem0051_report_node(
+                classname, name
+            ) == _source_rem0051_report_node(classname, name)
+    module_rows = [
+        ("tests.tasks.test_a.T", "t1", "PASS"),
+        ("tests.tasks.test_b.T", "t2", "FAIL"),
+        ("test_a", "t3", "SKIPPED"),
+    ]
+    for module in ("test_a", "test_b", "test_ab", "test_a.T", "missing"):
+        assert builder.rem0051r1_module_cases(
+            module_rows, module
+        ) == _source_rem0051r1_module_cases(module_rows, module)
+    expected_counts = _source_rem0051_counts(case_rows)
+    assert builder.rem0051_result_for(case_rows) == (
+        expected_counts,
+        "PASS"
+        if expected_counts["failed"] == expected_counts["skipped"] == 0
+        and expected_counts["passed"]
+        else "FAIL",
+    )
+    secrets = {"OCOR_LOCAL_PASSWORD@bootstrap": "s3cret-value"}
+    for data in (
+        b"",
+        b"plain",
+        b"OCOR_LOCAL_PASSWORD=s3cret-value",
+        b"postgresql://ocor:pw@host/db",
+    ):
+        assert builder.rem0051_redact(data, secrets) == _source_rem0051_redact(
+            data, secrets
+        )
+    original = '{\n  "artifacts": [],\n  "zeta": 1\n}\n'
+    assert builder.rem0051_manifest_prepend(
+        original, "T.requalified.json", "T", b"record", b"raw"
+    ) == _source_rem0051_manifest_prepend(
+        original, "T.requalified.json", "T", b"record", b"raw"
+    )
+    typed = json.dumps(
+        {"status": "PASS", "services": [{"service": "a", "status": "READY"}]}
+    )
+    assert builder.rem0051r2_typed_status(typed) == _source_rem0051r2_typed_status(
+        typed
+    )
+    power_documents = [
+        ["t1 ac=1 bat=87", "t2 ac=0 bat=86", "t3 ac=0 bat=85", "t4 ac=1 bat=85"],
+        ["t1 ac=0 bat=80", "t2 ac=0 bat=79", "t3 ac=1 bat=79"],
+        ["", "t1 ac=0 bat=80", "   ", "t2 ac=0 bat=70"],
+    ]
+    for lines in power_documents:
+        assert builder.rem0051r2_power_summary(
+            lines
+        ) == _source_rem0051r2_power_summary(lines)
+    digest = "0" * 64
+    mem_documents = [
+        ["t1 67108864 40000000"],
+        ["t1 67108864 40000000", "t2 67108864 30000000"],
+        ["t1 67108864 2000000", "t2 67108864 3072001"],
+    ]
+    for mem_lines in mem_documents:
+        assert builder.rem0051r2_mem_observation(
+            mem_lines, digest
+        ) == _source_rem0051r2_mem_observation(mem_lines, digest)
+    listed = [
+        {"path": "a.py", "kind": "REALIGN"},
+        {"path": "b.py, c.py", "kind": "ADAPT_CONSTRUCTION"},
+        {"path": " a.py ", "kind": "OTHER"},
+    ]
+    for path in ("a.py", "b.py", "c.py", "missing"):
+        assert builder.rem0052_listed_for(
+            path, listed
+        ) == _source_rem0052_listed_for(path, listed)
