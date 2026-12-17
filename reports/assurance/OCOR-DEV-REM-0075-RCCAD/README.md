@@ -5879,3 +5879,153 @@ modulo di test SHA-256
 Nessuna campagna in questa iterazione: il perimetro del trasferimento è ancora
 aperto, la campagna qualificante si esegue quando l'unità è completa. Nessun
 credito alla campagna successiva; sigilli, stato probatorio e claim invariati.
+
+## REM-0075, iterazione 53 di stima 3, senza limite di iterazioni per decisione del PO
+
+Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa iterazione;
+i lavori precedenti sono di Codex (OpenAI, `gpt-6.3-astra`) e di OpenCode con
+SubQ Savant 1.4. Iterazione 53, ciclo 0. Passaggio di mano ricontrollato prima
+dell'uso: HEAD `1e05fd22`, worktree pulito e allineato al remoto; la suite
+ereditata degli strumenti di evidenza ha 951 casi, come registra
+l'iterazione 52, e dopo le modifiche il run completo dà 1012 PASS, con i 61
+nuovi.
+
+La decisione `REM-0075-TRANSFER-PERIMETER (2026-12-17)` ha adottato l'opzione 1,
+il trasferimento completo delle righe residue, una per iterazione. La famiglia
+`produce` è esaurita: questa iterazione porta la prima riga residua in ordine di
+tabella fra quelle classificate PORT e con sorgente presente, la riga 161,
+`rem-0056/iter2/memsample.sh`, della famiglia `inspect`.
+
+### Inventario residuo rimisurato
+
+Comando: lettura delle righe 111–315 di questo dossier, scarto delle sette righe
+`ops`, verifica della presenza di ciascun percorso nella posizione originale
+`~/.ocor-codex/<percorso>` con `os.path.isfile` senza link e confronto dello
+SHA-256 dichiarato.
+
+Esito: 205 righe di tabella, 198 dopo lo scarto delle sette righe `ops`; 184
+presenti nella posizione originale con digest coincidente; 14 assenti, nessun
+digest difforme. Tredici assenze sono quelle già coperte dalle fonti
+alternative dichiarate all'iterazione 10; la quattordicesima è la riga 133
+`rem-0019-r1m/check_evidence.py`, non elencata là, della cui assenza do atto
+senza attribuirle una copia. La misura coincide con quella delle iterazioni
+25–52.
+
+### Sorgente
+
+- `rem-0056/iter2/memsample.sh`, riga 161 dell'inventario, SHA-256
+  `3ce411df9bd9984be5a759ae8e2676a019de28ef10001bfdff60feb807f994a3`,
+  16 righe, 921 byte, file regolare senza link nella posizione originale, con
+  digest coincidente; riscontro `assurance/OCOR-DEV-REM-0056-RCCAD/OCOR-DEV-REM-0056.log:127`.
+- La classificazione dell'iterazione 10 assegna la riga alla classe PORT:
+  «Campioni memoria e carico per corsia e campi del limite di richieste.
+  Conservare solo le osservazioni usate in REM-0056, senza credenziali».
+  Il sorgente campiona ogni 5 s fino al file di stop: l'epoca, `MemAvailable`
+  da `/proc/meminfo`, il carico a 1 minuto da `/proc/loadavg` e, per ogni
+  sandbox di corsia, `nome:memory.current:memory.peak:anon:shmem` dai file del
+  cgroup. Restano fuori il ciclo, l'attesa, `docker`, la lettura del filesystem
+  e delle variabili d'ambiente.
+
+### Port
+
+Modulo nuovo `scripts/evidence_tools/rem0056.py`. Solo la trasformazione da
+testi già letti alla riga campionata; nessun processo, filesystem, Docker,
+attesa o tempo reale.
+
+- `lane_name(inspected)`: il nome della corsia come lo stampa il sorgente,
+  cioè `tr -d /` sul nome ispezionato. Rifiuta con `ValueError` un nome vuoto
+  dopo la rimozione, o che contenga `:` o spazi, che renderebbero ambiguo il
+  segmento.
+- `mem_available_kb(meminfo)`: il secondo campo della riga che contiene
+  `MemAvailable`, come `awk '/MemAvailable/{print $2}'`. Il file reale ha una
+  sola riga: più di una, o un valore non intero decimale ASCII, è rifiutato con
+  `ValueError` invece di essere unito.
+- `load_one_minute(loadavg)`: il primo campo separato da spazio di
+  `/proc/loadavg`, restituito alla lettera dopo la verifica che sia un numero
+  decimale finito e non negativo. `NaN`, `Infinity`, i negativi e i campi vuoti
+  sono rifiutati.
+- `memory_stat_value(stat, key)`: il secondo campo delle righe di
+  `memory.stat` il cui primo campo è `key`, come `awk '$1==key{print $2}'`;
+  `None` quando la chiave manca, come il campo vuoto della shell. Una chiave
+  ripetuta o un valore non intero è rifiutato.
+- `lane_segment(name, current, peak, stat)`: il segmento
+  `nome:current:peak:anon:shmem` di una corsia, con i campi vuoti dove il
+  sorgente non stampa nulla.
+- `sample_line(epoch, meminfo, loadavg, lanes)`: la riga accodata dal
+  sorgente, `epoca MemAvailable carico segmenti`, senza a capo finale.
+  `lanes` è una sequenza di tuple `(nome, memory.current, memory.peak,
+  memory.stat)`, con `None` per un file che il chiamante non è riuscito a
+  leggere.
+
+### Oracoli
+
+Dal corpo del sorgente, senza importare codice di produzione:
+
+- `test_mem_available_is_the_second_field_of_the_awk_line`,
+  `test_load_is_the_first_field_kept_literally` e
+  `test_memory_stat_reads_the_two_keys_like_awk`: le espressioni `awk` e `cut`
+  trascritte, confrontate con il port su testi realistici, su zeri e su
+  chiavi assenti.
+- `test_sample_line_is_the_source_line_with_two_lanes`: il corpo del ciclo
+  trascritto, con il caso di due corsie (una completa, una con file
+  illeggibili) e il caso senza corsie, confrontato byte per byte con una
+  stringa scritta a mano.
+- `test_lane_name_removes_every_slash` e
+  `test_lane_segment_is_the_source_segment`: la rimozione di tutti gli slash,
+  il segmento completo e quello con campi vuoti.
+- `test_mem_available_refuses_absent_ambiguous_or_malformed`,
+  `test_load_refuses_malformed_or_non_finite`,
+  `test_memory_stat_refuses_malformed`, `test_lane_name_refuses_malformed`,
+  `test_lane_segment_refuses_malformed_fields`,
+  `test_sample_line_refuses_a_malformed_epoch` e
+  `test_sample_line_refuses_malformed_lanes`: riga assente, doppia o
+  malformata, `NaN` e `Infinity`, negativi, decimali dove servono interi,
+  booleani al posto dei numeri, tipi sbagliati, nomi vuoti o ambigui,
+  sequenze di corsie non valide.
+- `test_sample_line_is_deterministic_and_does_not_mutate`: due chiamate
+  uguali danno lo stesso risultato e la lista di corsie resta invariata.
+
+### Limiti
+
+Riproduce soltanto il calcolo della riga campionata e la validazione dei testi.
+Non legge `/proc` o i cgroup, non avvia `docker`, non attende e non scrive il
+file di uscita: i risultati sono diagnostici, senza credito di qualifica.
+Rollback per revert del passo.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0056.py --tb=short`.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (modulo assente, insieme di test definitivo) | uscita 1, 61 ERROR (`FileNotFoundError` sul percorso del modulo) | grezza `205d5941fd7cd9cc7a37ece6ca6cfc083a09351f01b9bd7d26ea80cde857bdb4` |
+| GREEN | uscita 0, 61 PASS | grezza `17e5d8fbe3b40e8ab1164460cdbc97a8f039df0eb27bcee6d6483cabe3357cf9`; modulo intero: 61 PASS, zero skip |
+
+- Regressione `ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py --tb=short`:
+  1012 PASS, zero skip (erano 951: 61 casi nuovi; uscita grezza
+  `7b540246650a39121c1a2dc3b743baa1a40110904fce2576db3cc4f2ddd1507e`).
+- `ruff 0.13.1` sui tre file (i due nuovi e il validatore del piano): PASS.
+  `mypy --strict` sul modulo: PASS. `validate_language_policy.py`: PASS.
+  `validate_rccad.py`: PASS_LOCAL_PRECHECK.
+- `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension`:
+  PASS dopo l'ammissione dei due percorsi nuovi nell'elenco di `extension_paths`
+  del validatore e l'assestamento dei due file di piano con il validatore
+  stesso; 37 controlli PASS e 2 NOT_EXECUTED (markdownlint e Mermaid esterni),
+  una seconda esecuzione lascia i due file identici byte per byte (uscita
+  grezza `c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba`).
+- `validate_evidence_input_drift.py --root .`: PASS, 75 task, 980 input,
+  nessuna deriva.
+- Guard dell'aggregato (`test_kind_teardown_observation.py`,
+  `test_qualifying_campaign_guard.py`): 217 PASS, 558 sottocasi (uscita grezza
+  `df0250c6e896faaa38806cc59e81d3d886f76bb490d9aa33261b61633c2ae852`).
+- `sha256sum -c inputs/normative/SHA256SUMS`: 8/8 OK.
+
+Modulo `scripts/evidence_tools/rem0056.py`, SHA-256
+`9ab749c451885f0626182a4f760cd435fc3bfcc7ebc9d984456d5a3ffa50a289`;
+modulo di test SHA-256
+`0c5e4e025a2ed635422f96e7eabc3f2e119b3e637e8455c3151eb11f221421ae`.
+
+Nessuna campagna in questa iterazione: il perimetro del trasferimento è ancora
+aperto, la campagna qualificante si esegue quando l'unità è completa. Nessun
+credito alla campagna successiva; sigilli, stato probatorio e claim invariati.
