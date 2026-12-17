@@ -22278,3 +22278,50 @@ leggere il verdetto di OCOR-DEV-REM-0073-293dc969b156-0 in ~/.ocor-codex/verdict
 - Prossima azione: riprendere da 0ca93d35, iterazione 19: composizione dei record
   del marker e redirezione del manifest, poi il resto del raw della riga 186.
 - Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-17T05:35:37Z — REM-0075 iterazione 19: composizione dei record del marker e redirezione del manifest
+
+- OpenCode, modello opencode-go/subq-savant-1.4-free, fornitore Subquadratic
+  (SUBQ-IMPLEMENTATORE, 2026-12-16). Implementatore di questa iterazione; i lavori
+  precedenti della riga 186 sono di Codex (OpenAI, gpt-6.3-astra).
+- OCOR-DEV-REM-0075, branch governed/ocor-dev-rem-0075-evidence-tools, commit
+  528e34a6b4e83631bfd169fbc147df23fe988e5a: portati in
+  scripts/evidence_tools/rem0019.py record_common, marker_requalified_record,
+  marker_rem_record e redirect_manifest. RED 4 FAILED (AttributeError), GREEN 4 PASS;
+  modulo 143 PASS, zero skip; regressione 754 PASS; ruff, mypy strict, language policy,
+  piano (37 PASS, 2 NOT_EXECUTED), RCCAD, deriva degli input e guard dell'aggregato
+  (74 PASS, 558 sottocasi) verdi.
+- Oracoli: identità, ingressi, previous_inputs, changed_inputs, not_claimed e prefisso
+  del residuo uguali al record sigillato del marker; una voce sintetica del manifest G4
+  ricostruita dai dati reali torna identica; il manifest completo è rifiutato perché
+  ambiguo (più voci per 0049), comportamento più restrittivo registrato nel dossier.
+- Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-17T05:55:01Z — REM-0075 iterazione 20: blocco full_regression dai pezzi archiviati
+
+- OpenCode, modello opencode-go/subq-savant-1.4-free, fornitore Subquadratic
+  (SUBQ-IMPLEMENTATORE, 2026-12-16).
+- OCOR-DEV-REM-0075, commit eef80b1483d02a3be23c9f0778f55773ddf450a2: portata
+  full_regression in scripts/evidence_tools/rem0019.py. RED 1 FAILED (AttributeError),
+  GREEN 1 PASS; modulo 144 PASS, zero skip; regressione 755 PASS; stessi gate verdi.
+- Oracolo: il blocco full_regression del record archiviato di 0049 è ricostruito per
+  intero dal raw conservato (622 voci), con i 91 artefatti, l'unione, le risorse, i
+  campi del comando e i rapporti; confronto di uguaglianza dell'intero blocco.
+- Limite registrato: le voci del ciclo ATTEMPTS della sorgente non hanno oracolo
+  archiviato; la loro proiezione segue la sola logica della sorgente.
+- Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-17T06:07:13Z — REM-0075 iterazione 21: proiezione dei tentativi non qualificanti
+
+- OpenCode, modello opencode-go/subq-savant-1.4-free, fornitore Subquadratic
+  (SUBQ-IMPLEMENTATORE, 2026-12-16).
+- OCOR-DEV-REM-0075, commit f0b6e0be5e0da08d9c8ff150e1d77dc813b27374: portati
+  attempt_descriptors (unione dei tentativi fissi con quelli del ciclo marker
+  diagnosticati, file laterali saltati, diagnosi obbligatoria, ciclo 1) e
+  attempts_projection (voce composta da result, log, JUnit facoltativo ed extra,
+  digest da raw_entry, validazione chiusa). RED 2 FAILED (AttributeError), GREEN 2 PASS;
+  modulo 146 PASS, zero skip; regressione 757 PASS; stessi gate verdi.
+- Nessun oracolo archiviato per questa proiezione, come già registrato all'iterazione
+  20: i test usano dati sintetici e le regole della sorgente, con controprove sui
+  campi chiusi, i tipi, i numeri finiti e i digest.
+- Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.

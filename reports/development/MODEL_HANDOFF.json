@@ -9,7 +9,7 @@
   "authority": "CI-CAMPAIGN-MEASURED-WEIGHTS (2026-12-12), opzione 1",
   "background_processes_remaining": [],
   "base_sha": "824a7648dbd50b7dd90410d9dec008ff0feb8b06",
-  "baseline_commit": "1d8ee18e894ec14abe23d9bb6839ec47aff5143c",
+  "baseline_commit": "6360f08323300216b629867c66b160703eb46268",
   "blocked_actions": [],
   "blocked_by": [],
   "blocking_decision_request": null,
@@ -17323,8 +17323,8 @@
   "measured_against": "3ddc1e8190eb195bf845d831ea2b8924c98cc418",
   "merge_commit": "44d48e149d86ccad401bccc38863206f1e436575",
   "merit_review": "NOT_EXECUTED",
-  "next_action": "Riprendere OCOR-DEV-REM-0075 da 0ca93d35cb11881859fed5c84bdec0dbe5695109 in .ocor/worktrees/rem-0075-evidence-tools, iterazione 19 di stima 3, senza limite di iterazioni per decisione del PO, ciclo 0: portare la composizione dei record del marker (campi comuni, record REM-0019 e riqualifica di 0049) e la redirezione del manifest, poi completare il resto del raw della riga 186. Rimisurare l'inventario dopo l'integrazione di REM-0074. OCOR-DEV-REM-0074 resta in attesa della decisione REM-0074-INTEGRATION-FORK, registrata nei blocker. E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
-  "next_executable_action": "Riprendere OCOR-DEV-REM-0075 da 0ca93d35cb11881859fed5c84bdec0dbe5695109 in .ocor/worktrees/rem-0075-evidence-tools, iterazione 19 di stima 3, senza limite di iterazioni per decisione del PO, ciclo 0: portare la composizione dei record del marker (campi comuni, record REM-0019 e riqualifica di 0049) e la redirezione del manifest, poi completare il resto del raw della riga 186. Rimisurare l'inventario dopo l'integrazione di REM-0074. OCOR-DEV-REM-0074 resta in attesa della decisione REM-0074-INTEGRATION-FORK, registrata nei blocker. E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
+  "next_action": "Riprendere OCOR-DEV-REM-0075 da f0b6e0be in .ocor/worktrees/rem-0075-evidence-tools, iterazione 22 di stima 3, senza limite di iterazioni per decisione del PO, ciclo 0: completare il resto del raw della riga 186 (cattura degli artefatti, comandi dei gate, preparazione della regressione completa e rapporti), poi il resto degli script del marker. Rimisurare l'inventario dopo l'integrazione di REM-0074. OCOR-DEV-REM-0074 resta in attesa della decisione REM-0074-INTEGRATION-FORK, rinviata per riformulazione. E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
+  "next_executable_action": "Riprendere OCOR-DEV-REM-0075 da f0b6e0be in .ocor/worktrees/rem-0075-evidence-tools, iterazione 22 di stima 3, senza limite di iterazioni per decisione del PO, ciclo 0: completare il resto del raw della riga 186 (cattura degli artefatti, comandi dei gate, preparazione della regressione completa e rapporti), poi il resto degli script del marker. Rimisurare l'inventario dopo l'integrazione di REM-0074. OCOR-DEV-REM-0074 resta in attesa della decisione REM-0074-INTEGRATION-FORK, rinviata per riformulazione. E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
   "next_task": "OCOR-DEV-REM-0073",
   "next_worktree": ".ocor/worktrees/rem-0073-measured-weights",
   "ownership_commit": "ad5af7dcc4e7a5b3891646582e303aa65a8fbf51",
@@ -34450,7 +34450,73 @@
     },
     "updated_at": "2026-12-17T05:02:00Z"
   },
-  "rem0075_resume": "Riprendere OCOR-DEV-REM-0075 da 0ca93d35cb11881859fed5c84bdec0dbe5695109 in .ocor/worktrees/rem-0075-evidence-tools, iterazione 19 di stima 3, senza limite di iterazioni per decisione del PO, ciclo 0. Restano della riga 186 la composizione dei record del marker e la redirezione del manifest, poi il resto del raw storico; inject500.py resta non misurabile, senza byte.",
+  "rem0075_iteration19": {
+    "commit": "528e34a6b4e83631bfd169fbc147df23fe988e5a",
+    "implementer": {
+      "agent": "OpenCode",
+      "model": "opencode-go/subq-savant-1.4-free",
+      "provider": "Subquadratic"
+    },
+    "module_passed": 143,
+    "regression": {
+      "passed": 754,
+      "skipped": 0
+    },
+    "updated_at": "2026-12-17T06:35:37Z"
+  },
+  "rem0075_iteration20": {
+    "commit": "eef80b1483d02a3be23c9f0778f55773ddf450a2",
+    "green": {
+      "exit_code": 0,
+      "normalised_sha256": "423b1d0e014eb1eab96f4420f7b344c2615be505dd574b756ac884826ca74f2d",
+      "passed": 1,
+      "raw_sha256": "d7d22b03a9b08687132e647ed1dd01c33a3860facb27a5b2cc5a2f3d51dda988"
+    },
+    "implementer": {
+      "agent": "OpenCode",
+      "model": "opencode-go/subq-savant-1.4-free",
+      "provider": "Subquadratic"
+    },
+    "module_passed": 144,
+    "red": {
+      "exit_code": 1,
+      "failed": 1,
+      "normalised_sha256": "c730980b463ed49831575f236eb4d98f594acc0a6db166e09945b9b6f1bebab3",
+      "raw_sha256": "d3262d0b41013b983e11a09a17faacd8011b7f0fa2f183eec88e6f7ee0d9cc58",
+      "sha256_normalisation": "la sola durata finale della riga di riepilogo e tolta"
+    },
+    "regression": {
+      "passed": 755,
+      "skipped": 0
+    },
+    "updated_at": "2026-12-17T06:55:01Z"
+  },
+  "rem0075_iteration21": {
+    "commit": "f0b6e0be5e0da08d9c8ff150e1d77dc813b27374",
+    "green": {
+      "exit_code": 0,
+      "normalised_sha256": "c620b625158fd586af6e809407f910994b88053b7c26fea85cb23476de41a7b6",
+      "passed": 2
+    },
+    "implementer": {
+      "agent": "OpenCode",
+      "model": "opencode-go/subq-savant-1.4-free",
+      "provider": "Subquadratic"
+    },
+    "module_passed": 146,
+    "red": {
+      "exit_code": 1,
+      "failed": 2,
+      "normalised_sha256": "d1b9dd1505cbb53425673782f8c9f7d78d01ef8ea2162156ce498be2026fbdf6",
+      "sha256_normalisation": "la sola durata finale della riga di riepilogo e tolta; il raw non e stato conservato prima della correzione"
+    },
+    "regression": {
+      "passed": 757,
+      "skipped": 0
+    },
+    "updated_at": "2026-12-17T06:07:13Z"
+  },
+  "rem0075_resume": "Riprendere OCOR-DEV-REM-0075 da f0b6e0be in .ocor/worktrees/rem-0075-evidence-tools, iterazione 22 di stima 3, senza limite di iterazioni per decisione del PO, ciclo 0. Restano della riga 186 la cattura degli artefatti, i comandi dei gate, la preparazione della regressione completa e i rapporti accettati; inject500.py resta non misurabile, senza byte.",
   "rem_0070_decision_iteration_40": {
     "analysis_stdout_sha256": "c12c9961d42c1cdda84123eb5ac952e787f93269d7f9ede4bdeeffa864b15a98",
     "ci": "NOT_EXECUTED",
@@ -40351,7 +40417,7 @@
   "unit_iteration": 32,
   "unit_status": "RESOLVED_VERIFIED_SEALED_MERGED",
   "unresolved_blockers": [],
-  "updated_at": "2026-12-17T05:02:00Z",
+  "updated_at": "2026-12-17T06:07:13Z",
   "verification": "GO_FOR_EVIDENCE_SEAL (OCOR-DEV-REM-0073-293dc969b156-0; OpenCode Kimi K3.1 Pro #max, Moonshot AI), sigillo 36ffaebdb22c5765ec1e39b8e1c2e37593c76f20, PR #1042 integrata con merge 44d48e149d86ccad401bccc38863206f1e436575 il 2026-12-16T23:07:15Z, 13/13 check obbligatori verdi sull'HEAD esatto",
   "verification_base_sha": "824a7648dbd50b7dd90410d9dec008ff0feb8b06",
   "verification_execution_commit": "72b1250523e6748f50dad772adf9236dcfe5949e",
