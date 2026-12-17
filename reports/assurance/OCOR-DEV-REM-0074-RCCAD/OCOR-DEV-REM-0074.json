@@ -1516,6 +1516,64 @@
     "red_selection": "git_names or git_response or nested_unicode",
     "skipped": 0
   },
+  "independent_verification": {
+    "candidate_json_sha256": "eab8711162dbb28f784a1d2c52818bbfd7facaef7e346df1581b6b51c5feed2c",
+    "excluded_verifier_vendors": [
+      "OpenAI",
+      "Anthropic",
+      "Google"
+    ],
+    "findings": [],
+    "full_campaign": {
+      "duration_seconds": 2930.49,
+      "errors": 0,
+      "failures": 0,
+      "lanes_run": 4,
+      "power_end": "MAINS",
+      "power_start": "MAINS",
+      "skipped": 0,
+      "status": "PASS",
+      "tests": 60189
+    },
+    "head_sha": "a378918827d43e44257a3169125dd5320a7f9681",
+    "implementers": [
+      {
+        "effort": "max",
+        "model": "claude-fable-5-2",
+        "process": "Claude Fable 5.2",
+        "provider": "Anthropic",
+        "scopes": [
+          "Autore del pacchetto della PR #599 (521d8fff), adottato dall'unita'."
+        ]
+      },
+      {
+        "effort": "NOT_EXPOSED_BY_RUNTIME",
+        "model": "gpt-6.3-astra",
+        "process": "Codex",
+        "provider": "OpenAI",
+        "scopes": [
+          "Iterazioni 1-16: contratto, adozione, allineamento, A1, B1, misure, qualifica e cicli di riparazione 1-3."
+        ]
+      }
+    ],
+    "not_executed": [
+      "CI di pull request del candidato: non ancora avviata; i 13 check richiesti seguono il sigillo e l'apertura della PR."
+    ],
+    "request_id": "OCOR-DEV-REM-0074-a378918827d4-3-independence-recheck-2",
+    "status": "PERFORMED",
+    "verdict_created_at": "2026-12-17T02:24:26Z",
+    "verdict_file_sha256": "5ad30966131fbd7717fc8167b56831c4ae37b5049856fb30e1332015dfb2fe63",
+    "verdict_head_sha": "a378918827d43e44257a3169125dd5320a7f9681",
+    "verdict_request_id": "OCOR-DEV-REM-0074-a378918827d4-3-independence-recheck-2",
+    "verdict_status": "GO_FOR_EVIDENCE_SEAL",
+    "verifier": {
+      "effort": "max",
+      "independence_limits": "Processo e contesto separati nello stesso programma OpenCode; nessuna condivisione di memoria conversazionale con l'implementatore. Verifier Moonshot AI, distinto da Anthropic e OpenAI (autori del codice), Google (revisione preventiva) e Subquadratic (ruolo dichiarato dal loop e publisher della richiesta); nessun commit Subquadratic/DeepSeek nel diff. La revisione preventiva e le analisi non sono state lette. G15 del pre-verify-gate non \u00e8 contato come superato: entrambi i comandi del validatore di allineamento sono stati invece rieseguiti da me sull'HEAD. Ambiente preparato dal loop ma hash, preflight, provisioning, campagne, mutanti, evidenza e unioni ricontrollati direttamente; nessuno strumento esterno all'ambiente standard o fornito dall'implementatore.",
+      "model": "opencode-go/kimi-k3.1-pro#max",
+      "process": "OpenCode, sessione non interattiva con contesto pulito",
+      "provider": "Moonshot AI"
+    }
+  },
   "inputs": {
     ".github/workflows/ocor-alignment-guard.yml": "fe926757a2f13fc3f5ce1a7c2a68b0c79629602ac3ba9ec1a23f70c5d6a851b5",
     "reports/development/ALIGNMENT_BASELINE.json": "70f618e46164ebce8ecf3f2b803cc0c099f980997a7fbd083480b02a8ce66dbc",
@@ -3670,7 +3728,7 @@
       "Anthropic",
       "Google"
     ],
-    "verifier_status": "PENDING_INDEPENDENT_VERIFICATION"
+    "verifier_status": "GO_FOR_EVIDENCE_SEAL"
   },
   "self_check": {
     "before_campaign": "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/input-check.json",
@@ -3750,7 +3808,7 @@
     "table": "reports/assurance/OCOR-DEV-REM-0074-RCCAD/artefacts/precheck.json",
     "table_sha256": "72e2db49ca0c697dcde0bdfd92e3fcb12b51db039210ef922bc288b36eba05d6"
   },
-  "status": "CANDIDATE_AWAITING_INDEPENDENT_VERIFICATION",
+  "status": "SEALED",
   "task_id": "OCOR-DEV-REM-0074",
-  "verification": "NOT_EXECUTED"
+  "verification": null
 }
