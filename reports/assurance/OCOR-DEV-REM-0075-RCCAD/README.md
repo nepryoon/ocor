@@ -6755,3 +6755,149 @@ modulo di test SHA-256
 Nessuna campagna in questa iterazione: il perimetro del trasferimento è ancora
 aperto, la campagna qualificante si esegue quando l'unità è completa. Nessun
 credito alla campagna successiva; sigilli, stato probatorio e claim invariati.
+
+## REM-0075, iterazione 59 di stima 3, senza limite di iterazioni per decisione del PO
+
+Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa
+iterazione; i lavori precedenti sono di Codex (OpenAI, `gpt-6.3-astra`) e di
+OpenCode con SubQ Savant 1.4. Iterazione 59, ciclo 0. Il passaggio di mano si
+ricontrolla prima dell'uso: HEAD `ee6b863f`, worktree pulito e allineato al
+remoto; lo stato versionato citava `96615f16`, che il branch ha già superato, e
+valgono i fatti del branch.
+
+La decisione `REM-0075-TRANSFER-PERIMETER (2026-12-17)` ha adottato l'opzione
+1, il trasferimento completo delle righe residue, una per iterazione. Questa
+iterazione prosegue il trasferimento. Scelta della riga: la successiva della
+tabella dopo la 174 fra quelle classificate PORT e con sorgente presente. La
+riga 175 `repair0049c8/red_probe.py` è la successiva del gruppo `174–175` della
+classificazione, presente in posizione originale con digest coincidente.
+
+### Inventario residuo rimisurato
+
+Comando: lettura delle righe 111–315 di questo dossier, scarto delle sette
+righe `ops`, verifica della presenza di ciascun percorso nella posizione
+originale `~/.ocor-codex/<percorso>` con `os.path.isfile` senza link e
+confronto dello SHA-256 dichiarato.
+
+Esito: 205 righe di tabella, 198 dopo lo scarto delle sette righe `ops`; 184
+presenti nella posizione originale con digest coincidente; 14 assenti, nessun
+digest difforme. Tredici assenze sono quelle già coperte dalle fonti
+alternative dichiarate all'iterazione 10; la quattordicesima è la riga 133
+`rem-0019-r1m/check_evidence.py`, non elencata là, della cui assenza do atto
+senza attribuirle una copia.
+
+### Sorgenti
+
+- `repair0049c8/red_probe.py`, riga 175 dell'inventario, SHA-256
+  `fe9353cdfc0ebbb5fd89a3a42c92fcabe9fc0ad0880dab7eff5b6b569b6c5d82`,
+  31 righe, file regolare senza link nella posizione originale, con digest
+  coincidente; riscontro `evidence/G4/OCOR-DEV-0049.json:1238`.
+- La classificazione dell'iterazione 10 assegna il gruppo `174–175` alla classe
+  PORT: «Confronto di identità locale di Fuseki e osservazioni RED sulla
+  receipt nei due cicli di 0049». Il sorgente carica il compose del PoC,
+  estrae il contenuto dell'agente ops, lo scrive in un file temporaneo e lo
+  importa, costruisce il documento di memoria e il gate di recovery, definisce
+  sei receipt (canonica, scambio centrale, id estraneo non finale, omissione,
+  aggiunta, duplicazione), chiama per ciascuna
+  `agent.receipt_checkpoint_inconsistencies(receipt, memory)` e stampa il
+  documento con il percorso dell'albero. Restano fuori la lettura del compose,
+  la scrittura e l'import del modulo dell'agente, l'esecuzione dell'agente di
+  0049 e la stampa del percorso: richiedono il codice di produzione e il
+  filesystem temporaneo.
+
+### Port
+
+Solo logica pura, senza processi, Docker, filesystem, rete o tempo reale.
+Modulo `scripts/evidence_tools/rem0019.py`.
+
+- `receipt_event_ids_digest(ids)`: porta
+  `hashlib.sha256(json.dumps(ids, separators=(",", ":")).encode()).hexdigest()`.
+  `ids` è una lista di stringhe non vuote, eventualmente vuota; il testo JSON
+  mantiene `ensure_ascii=True` e i separatori compatti del sorgente.
+- `receipt_case_event_ids(sealed)`: porta la mappa `cases`: `canonical` è la
+  lista sigillata, `addition` la estende con `evt-del-d`, gli altri quattro
+  casi sono le liste fisse del sorgente, indipendenti dal valore sigillato. I
+  valori coincidono con quelli del sorgente; l'identità delle liste no.
+- `receipt_probe_memory(sealed)`: porta il documento `memory`: stato
+  `PRESENT`, tre voci di journal a epoch 9 con ultimo evento `evt-del-c` e il
+  digest della lista sigillata, epoch di cancellazione allineate e due item
+  vivi. Come nel sorgente, `entries`, le epoch e `last_event_id` sono valori
+  fissi e solo il digest dipende dalla lista sigillata.
+- `receipt_probe_gate()`: porta il documento `gate`: il controllo di deriva o
+  epoch stantia e il watermark passano sui conteggi allineati. Ogni chiamata
+  restituisce una struttura nuova, così il chiamante non può mutare il valore
+  condiviso.
+
+Ogni funzione rifiuta con `ValueError` un valore che il sorgente avrebbe
+lasciato fallire più tardi (per esempio un elemento non stringa o vuoto): è
+l'errore tipizzato del modulo, non un allentamento.
+
+### Oracoli
+
+Dal corpo del sorgente, senza importare codice di produzione:
+
+- `test_receipt_event_ids_digest`: il digest indipendente di più liste,
+  compresa quella vuota e una con caratteri non ASCII, e i rifiuti.
+- `test_receipt_case_event_ids`: la mappa esatta, con `canonical` e
+  `addition` che seguono la lista sigillata e gli altri casi fissi, più i
+  rifiuti.
+- `test_receipt_probe_memory`: il documento esatto con il digest indipendente,
+  i valori fissi su un'altra lista e i rifiuti.
+- `test_receipt_probe_gate`: il documento esatto, l'uguaglianza fra due
+  chiamate, la diversità di oggetto e l'immunità della chiamata successiva
+  dalla mutazione della precedente.
+- `test_receipt_probe_matches_the_source_expressions`: l'oracolo trascrive la
+  lista sigillata, la lambda del digest, i documenti `memory` e `gate` e la
+  mappa `cases`. Su quattro liste confronta digest, memoria, gate e casi.
+
+### Limiti
+
+Non esegue l'agente di 0049 né importa codice di produzione, non legge il
+compose e non riproduce gli esiti di `receipt_checkpoint_inconsistencies`:
+quelli richiedono l'agente reale. Il gate e la memoria sono i valori fissi di
+una sola scena del probe. Rollback per revert del passo.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0019.py -k 'receipt' --tb=line`.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (funzioni assenti, modulo al commit precedente) | uscita 1, 5 FAILED con `AttributeError`, 226 deselected | grezza `80caf81d3cc7d2080052ddd3f4bbe9c9d1d2489424a6cb977401295c09e64e19` |
+| GREEN | uscita 0, 5 PASS | grezza `e6b5766db8d57e115784e93d3f49c5733c1d1d123bd27556fe34cc6ef712b3c4`; modulo intero: 231 PASS, zero skip |
+
+La RED è registrata prima di una correzione di solo stile nel test nuovo
+(`lambda` assegnata sostituita da `def`, segnalata da ruff): il comportamento
+non cambia e la GREEN qui sopra è quella dopo la correzione.
+
+- Regressione `ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py --tb=short`:
+  1126 PASS, zero skip (uscita grezza
+  `085bb311157fe5c1af1331c221730f51d877ee3bc616f35cfab8f47bbf5f4238`).
+- `ruff 0.13.1` sui due file: PASS. `mypy 2.3.1 --strict` sul modulo: PASS.
+  `validate_language_policy.py`: PASS. `validate_rccad.py`:
+  PASS_LOCAL_PRECHECK.
+- `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension`:
+  PASS, 37 controlli PASS e 2 NOT_EXECUTED (markdownlint e Mermaid
+  esterni), uscita grezza
+  `c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba`.
+- `validate_evidence_input_drift.py --root .`: PASS, 75 task e 980 input
+  controllati, nessuna deriva (uscita grezza
+  `7e3cb72f0929d9a046f65080f61a7c7a79927d8f8cea143841c1a001d7efe0df`).
+- Guard dell'aggregato `validation-closure` (i sette moduli del passo del
+  workflow più il modulo del budget di partizione di 0049): 662 PASS, 558
+  sottocasi, 2 skip condizionali: `TEST-INFRA-004` richiede Node 20.20.2 e
+  `tsc`, assenti in questa shell. `NOT_EXECUTED` in locale, non superati.
+  Uscita grezza
+  `a2650e015cbcbd8b00b23259a6e1b74e8a0f39f2010635faa725f087aa057d6a`.
+- `sha256sum -c inputs/normative/SHA256SUMS`: 8/8 OK.
+
+Modulo `scripts/evidence_tools/rem0019.py`, SHA-256
+`1660e303a231c7c9554e74271b76f66c744b369f5ac05dece05e53cf4a6327ed`;
+modulo di test SHA-256
+`a5d8f9add623395375970b6b20be151beb6b2673e03fd161175bea64ec5eb4a3`.
+
+Nessuna campagna in questa iterazione: il perimetro del trasferimento è
+adottato (opzione 1) e la campagna qualificante si esegue quando l'unità è
+completa. Nessun credito alla campagna successiva; sigilli, stato probatorio e
+claim invariati.

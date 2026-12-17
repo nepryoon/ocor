@@ -4191,3 +4191,156 @@ def test_fuseki_identity_matches_the_source_expressions(tool: Any) -> None:
             assert row == document
             assert tool.fuseki_identity_document(row).decode() == text + "\n"
             assert tool.fuseki_identity_exit_code(row) == code
+
+
+RED_PROBE_SEALED = ["evt-del-B", "evt-del-a", "evt-del-c"]
+
+
+def _red_probe_digest(ids: list[str]) -> str:
+    return hashlib.sha256(json.dumps(ids, separators=(",", ":")).encode()).hexdigest()
+
+
+def test_receipt_event_ids_digest(tool: Any) -> None:
+    for ids in (
+        RED_PROBE_SEALED,
+        [],
+        ["z"],
+        ["evt-del-B", "evt-del-a", "evt-del-c", "evt-del-d"],
+        ["non ASCII \u00e8", "evt-del-a"],
+    ):
+        assert tool.receipt_event_ids_digest(ids) == _red_probe_digest(ids)
+    for bad in (None, {}, "", "evt-del-a", [1], [""], ["a", 1], ("a",), ["a", None]):
+        with pytest.raises(ValueError):
+            tool.receipt_event_ids_digest(bad)
+
+
+def test_receipt_case_event_ids(tool: Any) -> None:
+    assert tool.receipt_case_event_ids(RED_PROBE_SEALED) == {
+        "canonical": RED_PROBE_SEALED,
+        "middle_swap": ["evt-del-a", "evt-del-B", "evt-del-c"],
+        "foreign_nonfinal": ["evt-del-FOREIGN", "evt-del-a", "evt-del-c"],
+        "omission": ["evt-del-B", "evt-del-c"],
+        "addition": RED_PROBE_SEALED + ["evt-del-d"],
+        "duplication": ["evt-del-B", "evt-del-B", "evt-del-c"],
+    }
+    other = ["e3", "e1", "e2"]
+    cases = tool.receipt_case_event_ids(other)
+    assert cases["canonical"] == other
+    assert cases["addition"] == other + ["evt-del-d"]
+    assert cases["middle_swap"] == ["evt-del-a", "evt-del-B", "evt-del-c"]
+    for bad in (None, {}, "", [1], [""], ["a", None], ("a",)):
+        with pytest.raises(ValueError):
+            tool.receipt_case_event_ids(bad)
+
+
+def test_receipt_probe_memory(tool: Any) -> None:
+    assert tool.receipt_probe_memory(RED_PROBE_SEALED) == {
+        "status": "PRESENT",
+        "journalCheckpoints": {
+            "entries": 3,
+            "max_deletion_epoch": 9,
+            "last_event_id": "evt-del-c",
+            "event_ids_digest": _red_probe_digest(RED_PROBE_SEALED),
+        },
+        "deletionEpochs": {"journal_max": 9, "metadata_max": 9},
+        "liveItems": {"count": 2, "ids_digest": "b" * 64, "scope_digest": "c" * 64},
+    }
+    other = tool.receipt_probe_memory(["x", "y", "z"])
+    assert other["journalCheckpoints"]["event_ids_digest"] == _red_probe_digest(
+        ["x", "y", "z"]
+    )
+    assert other["journalCheckpoints"]["entries"] == 3
+    assert other["journalCheckpoints"]["last_event_id"] == "evt-del-c"
+    for bad in (None, {}, "", [1], [""], ["a", None]):
+        with pytest.raises(ValueError):
+            tool.receipt_probe_memory(bad)
+
+
+def test_receipt_probe_gate(tool: Any) -> None:
+    expected = {
+        "projection_drift_or_stale_deletion_epoch": {
+            "pass": True,
+            "detail": {
+                "journal_max": 9,
+                "metadata_max": 9,
+                "missing_live": [],
+                "version_drift": [],
+            },
+        },
+        "watermark": {"pass": True, "detail": {"index_items": 2, "live_metadata_items": 2}},
+    }
+    gate = tool.receipt_probe_gate()
+    assert gate == expected
+    assert tool.receipt_probe_gate() == gate
+    assert tool.receipt_probe_gate() is not gate
+    gate["watermark"]["detail"]["index_items"] = 0
+    gate["projection_drift_or_stale_deletion_epoch"]["detail"]["missing_live"].append(
+        "evt"
+    )
+    fresh = tool.receipt_probe_gate()
+    assert fresh == expected
+    assert fresh["watermark"]["detail"]["index_items"] == 2
+    assert fresh["projection_drift_or_stale_deletion_epoch"]["detail"][
+        "missing_live"
+    ] == []
+
+
+def test_receipt_probe_matches_the_source_expressions(tool: Any) -> None:
+    """Differential proof for the receipt probe of 0049, row 175.
+
+    The oracle transcribes repair0049c8/red_probe.py: the sealed list, the
+    digest ``hashlib.sha256(json.dumps(ids, separators=(",", ":")).encode())``,
+    the memory document, the recovery gate and the six counterexample cases.
+    It imports no production code and never imports the 0049 agent.
+    """
+
+    def oracle(sealed: list[str]) -> tuple[Any, dict[str, Any], dict[str, Any], dict[str, Any]]:
+        def digest(ids: list[str]) -> str:
+            return hashlib.sha256(json.dumps(ids, separators=(",", ":")).encode()).hexdigest()
+        memory = {
+            "status": "PRESENT",
+            "journalCheckpoints": {
+                "entries": 3,
+                "max_deletion_epoch": 9,
+                "last_event_id": "evt-del-c",
+                "event_ids_digest": digest(sealed),
+            },
+            "deletionEpochs": {"journal_max": 9, "metadata_max": 9},
+            "liveItems": {"count": 2, "ids_digest": "b" * 64, "scope_digest": "c" * 64},
+        }
+        gate = {
+            "projection_drift_or_stale_deletion_epoch": {
+                "pass": True,
+                "detail": {
+                    "journal_max": 9,
+                    "metadata_max": 9,
+                    "missing_live": [],
+                    "version_drift": [],
+                },
+            },
+            "watermark": {
+                "pass": True,
+                "detail": {"index_items": 2, "live_metadata_items": 2},
+            },
+        }
+        cases = {
+            "canonical": sealed,
+            "middle_swap": ["evt-del-a", "evt-del-B", "evt-del-c"],
+            "foreign_nonfinal": ["evt-del-FOREIGN", "evt-del-a", "evt-del-c"],
+            "omission": ["evt-del-B", "evt-del-c"],
+            "addition": sealed + ["evt-del-d"],
+            "duplication": ["evt-del-B", "evt-del-B", "evt-del-c"],
+        }
+        return digest, memory, gate, cases
+
+    for sealed in (
+        RED_PROBE_SEALED,
+        ["s1"],
+        ["s3", "s1", "s2", "s0"],
+        ["non ASCII \u00e8", "x"],
+    ):
+        digest, memory, gate, cases = oracle(sealed)
+        assert tool.receipt_event_ids_digest(sealed) == digest(sealed)
+        assert tool.receipt_probe_memory(sealed) == memory
+        assert tool.receipt_probe_gate() == gate
+        assert tool.receipt_case_event_ids(sealed) == cases

@@ -4026,3 +4026,83 @@ def fuseki_identity_document(identity: object) -> bytes:
 def fuseki_identity_exit_code(identity: object) -> int:
     """``sys.exit(0 if observed == expected else 1)`` of the Fuseki check."""
     return 0 if _fuseki_identity(identity)["status"] == "PASS" else 1
+
+
+def receipt_event_ids_digest(ids: object) -> str:
+    """Digest of a receipt's replayed event ids.
+
+    Ports ``hashlib.sha256(json.dumps(ids, separators=(",", ":")).encode())
+    .hexdigest()`` of repair0049c8/red_probe.py. The ids arrive as data: a
+    list of non-empty strings, possibly empty. The JSON text keeps the
+    source's default ``ensure_ascii=True`` and the compact separators.
+    """
+    values = _strings(ids, "event ids")
+    return hashlib.sha256(json.dumps(values, separators=(",", ":")).encode()).hexdigest()
+
+
+def receipt_case_event_ids(sealed: object) -> Row:
+    """The six counterexample event-id lists of the 0049 receipt probe.
+
+    Ports the ``cases`` mapping of repair0049c8/red_probe.py: the sealed
+    list is ``canonical`` and, extended with ``evt-del-d``, ``addition``;
+    the other four cases are the source's fixed lists, unchanged by the
+    sealed value. Values are equal to the source's; list identity is not
+    preserved. A sealed value that is not a list of non-empty strings is
+    rejected with ``ValueError`` instead of the source's later failure.
+    """
+    ids = _strings(sealed, "sealed event ids")
+    return {
+        "canonical": list(ids),
+        "middle_swap": ["evt-del-a", "evt-del-B", "evt-del-c"],
+        "foreign_nonfinal": ["evt-del-FOREIGN", "evt-del-a", "evt-del-c"],
+        "omission": ["evt-del-B", "evt-del-c"],
+        "addition": [*ids, "evt-del-d"],
+        "duplication": ["evt-del-B", "evt-del-B", "evt-del-c"],
+    }
+
+
+def receipt_probe_memory(sealed: object) -> Row:
+    """The sealed-memory document the 0049 receipt probe feeds the agent.
+
+    Ports the ``memory`` literal of repair0049c8/red_probe.py: three journal
+    entries at deletion epoch 9 with the last event ``evt-del-c`` and the
+    digest of the sealed list, matching deletion epochs, and two live items.
+    As in the source, ``entries``, the epochs and ``last_event_id`` are
+    fixed values and only the digest depends on the sealed list.
+    """
+    ids = _strings(sealed, "sealed event ids")
+    return {
+        "status": "PRESENT",
+        "journalCheckpoints": {
+            "entries": 3,
+            "max_deletion_epoch": 9,
+            "last_event_id": "evt-del-c",
+            "event_ids_digest": receipt_event_ids_digest(ids),
+        },
+        "deletionEpochs": {"journal_max": 9, "metadata_max": 9},
+        "liveItems": {"count": 2, "ids_digest": "b" * 64, "scope_digest": "c" * 64},
+    }
+
+
+def receipt_probe_gate() -> Row:
+    """The recovery gate the 0049 receipt probe feeds the agent.
+
+    Ports the ``gate`` literal of repair0049c8/red_probe.py: the projection
+    drift check and the watermark both pass on matching counts. Each call
+    returns a fresh structure, so a caller cannot mutate the shared value.
+    """
+    return {
+        "projection_drift_or_stale_deletion_epoch": {
+            "pass": True,
+            "detail": {
+                "journal_max": 9,
+                "metadata_max": 9,
+                "missing_live": [],
+                "version_drift": [],
+            },
+        },
+        "watermark": {
+            "pass": True,
+            "detail": {"index_items": 2, "live_metadata_items": 2},
+        },
+    }
