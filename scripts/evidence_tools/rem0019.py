@@ -3348,3 +3348,134 @@ def probe_document(outcomes: object) -> bytes:
             raise ValueError("summary")
         checked[name] = {"exit_code": code, "killed": killed, "summary": summary}
     return _encode(checked)
+
+
+def denial_mutants(labels: object) -> Row:
+    """The denial-guard mutant table of ocor-dev-0056/repair1/mutation_probe.py.
+
+    Ports the table comprehension, SHA-256
+    6adc91b060d2b1f69ab1fa8c7222fe6aeccd62757b21486cbe8a9c9b01d1e67e: each
+    label becomes ``omit-<label>`` with the guard call as the fragment and
+    ``nullcontext()`` as the replacement; the guard call carries the tombstone
+    argument only for the deletionMetadata and deletionParticipant labels.
+    Labels are non-empty distinct strings, kept in the given order.
+    """
+    if not isinstance(labels, list):
+        raise ValueError("labels")
+    table: Row = {}
+    for label in labels:
+        text = _text(label, "label")
+        name = f"omit-{text}"
+        if name in table:
+            raise ValueError("label")
+        argument = (
+            ", tombstone)"
+            if text.startswith(("deletionMetadata", "deletionParticipant"))
+            else ")"
+        )
+        table[name] = (f'self._denials.guard("{text}"' + argument, "nullcontext()")
+    return table
+
+
+def probe_mutant(
+    source: object, old: object, new: object, imports: object = None
+) -> str:
+    """One mutant of the 0056 probe: an optional import rewrite, then the fragment.
+
+    Ports the loop body of ocor-dev-0056/repair1/mutation_probe.py: the
+    fragment must occur exactly once in the original source, then the import
+    pair (when given, and itself unique) and the fragment are replaced on the
+    original text, never on a text already mutated by a previous mutant.
+    """
+    if type(source) is not str:
+        raise ValueError("source")
+    fragment = _text(old, "fragment")
+    if type(new) is not str:
+        raise ValueError("replacement")
+    _require(source.count(fragment) == 1, "mutant fragment")
+    text = source
+    if imports is not None:
+        if not isinstance(imports, (list, tuple)) or len(imports) != 2:
+            raise ValueError("imports")
+        old_import, new_import = imports
+        old_text = _text(old_import, "import fragment")
+        if type(new_import) is not str:
+            raise ValueError("import replacement")
+        _require(text.count(old_text) == 1, "import fragment")
+        text = text.replace(old_text, new_import)
+    return text.replace(fragment, new)
+
+
+def probe_kill(exit_code: object, raw: object) -> bool:
+    """Kill classification of ocor-dev-0056/repair1/mutation_probe.py.
+
+    A kill must be exit code 1 with an assertion or expected-exception
+    failure (AssertionError, DID NOT RAISE or FAILED in the combined output),
+    never a collection or import failure.
+    """
+    code = _integer(exit_code, "exit code")
+    if type(raw) is not str:
+        raise ValueError("raw")
+    return (
+        code == 1
+        and ("AssertionError" in raw or "DID NOT RAISE" in raw or "FAILED" in raw)
+        and "ERROR collecting" not in raw
+    )
+
+
+def probe_entry(exit_code: object, raw: object) -> Row:
+    """One result row of ocor-dev-0056/repair1/mutation_probe.py.
+
+    Ports ``{'killed', 'exit_code', 'raw_sha256', 'summary'}``: the kill
+    classification, the exit code, the SHA-256 of the combined output and its
+    last non-blank line. The source would raise IndexError on blank output;
+    the port rejects it with ValueError.
+    """
+    code = _integer(exit_code, "exit code")
+    if type(raw) is not str:
+        raise ValueError("raw")
+    lines = raw.strip().splitlines()
+    if not lines:
+        raise ValueError("summary")
+    return {
+        "killed": probe_kill(code, raw),
+        "exit_code": code,
+        "raw_sha256": _sha(raw.encode()),
+        "summary": lines[-1],
+    }
+
+
+def probe_entries_document(entries: object) -> bytes:
+    """The probe document of ocor-dev-0056/repair1/mutation_probe.py, canonical.
+
+    Ports ``(d/'mutation-probe.json').write_text(json.dumps(results,
+    indent=2, sort_keys=True)+'\\n')``: the rows are validated closed (kill
+    flag consistent with the exit code, hexadecimal raw digest, non-empty
+    summary) and serialized sorted by name with a final newline.
+    """
+    rows = _row(entries, "entries")
+    checked: Row = {}
+    for name, entry in rows.items():
+        _text(name, "entry name")
+        row = _row(entry, "entry")
+        if set(row) != {"killed", "exit_code", "raw_sha256", "summary"}:
+            raise ValueError("entry")
+        killed = row["killed"]
+        code = _integer(row["exit_code"], "exit code")
+        if type(killed) is not bool or (killed and code != 1):
+            raise ValueError("killed")
+        digest = row["raw_sha256"]
+        if (
+            type(digest) is not str
+            or len(digest) != 64
+            or any(character not in "0123456789abcdef" for character in digest)
+        ):
+            raise ValueError("raw_sha256")
+        summary = _text(row["summary"], "summary")
+        checked[name] = {
+            "killed": killed,
+            "exit_code": code,
+            "raw_sha256": digest,
+            "summary": summary,
+        }
+    return _encode(checked)

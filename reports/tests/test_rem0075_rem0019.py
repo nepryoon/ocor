@@ -3177,3 +3177,208 @@ def test_mutation_probe_matches_the_source_loop(tool: Any) -> None:
         oracle({"dup": ("a", "z")})
     with pytest.raises(ValueError):
         tool.mutation_probe(source, {"dup": ("a", "z")}, attempt)
+
+
+DENIAL_LABELS = [
+    "deletionCheckpoint.denied",
+    "deletionMetadata.purge.denied",
+    "deletionMetadata.residue.denied",
+    "deletionParticipant.purge.denied",
+    "deletionParticipant.residue.denied",
+    "deletionRestore.reconcile.denied",
+    "deletionRestore.serve.denied",
+]
+
+
+def test_denial_mutants(tool: Any) -> None:
+    table = tool.denial_mutants(DENIAL_LABELS)
+    assert list(table) == ["omit-" + label for label in DENIAL_LABELS]
+    assert table["omit-deletionCheckpoint.denied"] == (
+        'self._denials.guard("deletionCheckpoint.denied")',
+        "nullcontext()",
+    )
+    for label in ("deletionMetadata.purge.denied", "deletionParticipant.residue.denied"):
+        assert table["omit-" + label] == (
+            f'self._denials.guard("{label}", tombstone)',
+            "nullcontext()",
+        )
+    assert tool.denial_mutants([]) == {}
+    for bad in (None, {}, "label", 1):
+        with pytest.raises(ValueError):
+            tool.denial_mutants(bad)
+    for label in ("", None, 1, b"x"):
+        with pytest.raises(ValueError):
+            tool.denial_mutants([label])
+    with pytest.raises(ValueError):
+        tool.denial_mutants(["a", "a"])
+
+
+def test_probe_mutant(tool: Any) -> None:
+    source = "import os\nfrom contextlib import contextmanager\nbody = 1\n"
+    imports = (
+        "from contextlib import contextmanager",
+        "from contextlib import contextmanager, nullcontext",
+    )
+    assert tool.probe_mutant(source, "body = 1", "body = 2", imports) == (
+        "import os\nfrom contextlib import contextmanager, nullcontext\nbody = 2\n"
+    )
+    assert tool.probe_mutant(source, "body = 1", "body = 2") == (
+        "import os\nfrom contextlib import contextmanager\nbody = 2\n"
+    )
+    for source_bad, old, new in (("a", "b", "z"), ("aa", "a", "z"), ("", "a", "z")):
+        with pytest.raises(ValueError):
+            tool.probe_mutant(source_bad, old, new)
+    for bad in (
+        {"source": None},
+        {"source": b"a"},
+        {"old": ""},
+        {"old": None},
+        {"new": None},
+        {"imports": ("a",)},
+        {"imports": ("", "b")},
+        {"imports": ("a", None)},
+        {"imports": ("a", "b")},
+    ):
+        valid = dict(source=source, old="body = 1", new="body = 2", imports=imports)
+        with pytest.raises(ValueError):
+            tool.probe_mutant(**(valid | bad))
+
+
+def test_probe_kill(tool: Any) -> None:
+    assert tool.probe_kill(1, "AssertionError: x") is True
+    assert tool.probe_kill(1, "DID NOT RAISE") is True
+    assert tool.probe_kill(1, "FAILED tests/a.py::b") is True
+    assert tool.probe_kill(0, "FAILED") is False
+    assert tool.probe_kill(2, "AssertionError") is False
+    assert tool.probe_kill(1, "1 passed") is False
+    assert tool.probe_kill(1, "FAILED\nERROR collecting tests/a.py") is False
+    assert tool.probe_kill(1, "") is False
+    for bad in (
+        {"exit_code": True},
+        {"exit_code": 1.0},
+        {"exit_code": "1"},
+        {"raw": None},
+        {"raw": b"x"},
+    ):
+        valid = dict(exit_code=1, raw="FAILED")
+        with pytest.raises(ValueError):
+            tool.probe_kill(**(valid | bad))
+
+
+def test_probe_entry(tool: Any) -> None:
+    raw = "noise\nAssertionError: boom\n"
+    assert tool.probe_entry(1, raw) == {
+        "killed": True,
+        "exit_code": 1,
+        "raw_sha256": hashlib.sha256(raw.encode()).hexdigest(),
+        "summary": "AssertionError: boom",
+    }
+    assert tool.probe_entry(0, "1 passed\n") == {
+        "killed": False,
+        "exit_code": 0,
+        "raw_sha256": hashlib.sha256(b"1 passed\n").hexdigest(),
+        "summary": "1 passed",
+    }
+    with pytest.raises(ValueError):
+        tool.probe_entry(1, " \n")
+    for bad in (
+        {"exit_code": True},
+        {"exit_code": 1.5},
+        {"raw": None},
+        {"raw": b"x"},
+    ):
+        valid = dict(exit_code=1, raw="FAILED")
+        with pytest.raises(ValueError):
+            tool.probe_entry(**(valid | bad))
+
+
+def test_probe_entries_document(tool: Any) -> None:
+    rows = {
+        "b": {"killed": True, "exit_code": 1, "raw_sha256": "a" * 64, "summary": "x"},
+        "a": {"killed": False, "exit_code": 0, "raw_sha256": "b" * 64, "summary": "y"},
+    }
+    assert tool.probe_entries_document(rows) == encode(rows)
+    assert tool.probe_entries_document({}) == b"{}\n"
+    for bad in (
+        None,
+        {"": {"killed": False, "exit_code": 0, "raw_sha256": "b" * 64, "summary": "y"}},
+        {"m": None},
+        {"m": {"killed": False, "exit_code": 0, "raw_sha256": "b" * 64}},
+        {"m": {"killed": 0, "exit_code": 0, "raw_sha256": "b" * 64, "summary": "y"}},
+        {"m": {"killed": True, "exit_code": 0, "raw_sha256": "b" * 64, "summary": "y"}},
+        {"m": {"killed": False, "exit_code": True, "raw_sha256": "b" * 64, "summary": "y"}},
+        {"m": {"killed": False, "exit_code": 0, "raw_sha256": "B" * 64, "summary": "y"}},
+        {"m": {"killed": False, "exit_code": 0, "raw_sha256": "b" * 63, "summary": "y"}},
+        {"m": {"killed": False, "exit_code": 0, "raw_sha256": "b" * 64, "summary": ""}},
+        {"m": {"killed": False, "exit_code": 0, "raw_sha256": "b" * 64, "summary": "y", "extra": 0}},
+    ):
+        with pytest.raises(ValueError):
+            tool.probe_entries_document(bad)
+
+
+def test_denial_probe_matches_the_source_loop(tool: Any) -> None:
+    """Differential proof for the 0056 mutation-probe variant, row 151.
+
+    The oracle is the code of ocor-dev-0056/repair1/mutation_probe.py
+    transcribed from the source, not the port: the table comprehension with
+    the tombstone argument, the unique-fragment assertion, the import rewrite
+    before the replacement, the kill classification and the result row. The
+    document is the source expression
+    ``json.dumps(results, indent=2, sort_keys=True)`` plus a final newline.
+    The oracle imports no production code.
+    """
+    labels = ["deletionMetadata.purge.denied", "deletionRestore.serve.denied"]
+    source = (
+        "from contextlib import contextmanager\n"
+        "a = self._denials.guard(\"deletionMetadata.purge.denied\", tombstone)\n"
+        "b = self._denials.guard(\"deletionRestore.serve.denied\")\n"
+    )
+    oracle_table = {
+        f"omit-{label}": (
+            f'self._denials.guard("{label}"'
+            + (", tombstone)" if label.startswith(("deletionMetadata", "deletionParticipant")) else ")"),
+            "nullcontext()",
+        )
+        for label in labels
+    }
+    assert tool.denial_mutants(labels) == oracle_table
+
+    runs = [
+        (0, "1 passed\n"),
+        (1, "AssertionError: boom\n"),
+        (1, "FAILED tests/x.py::t\n"),
+        (1, "FAILED\nERROR collecting tests/x.py\n"),
+        (2, "AssertionError: other\n"),
+        (1, "no marker\n"),
+    ]
+    oracle_rows: dict[str, Any] = {}
+    for name, (old, new) in oracle_table.items():
+        assert source.count(old) == 1, name
+        mutant = source.replace(
+            "from contextlib import contextmanager",
+            "from contextlib import contextmanager, nullcontext",
+        ).replace(old, new)
+        assert tool.probe_mutant(
+            source,
+            old,
+            new,
+            ("from contextlib import contextmanager", "from contextlib import contextmanager, nullcontext"),
+        ) == mutant
+        for exit_code, raw in runs:
+            killed = (
+                exit_code == 1
+                and ("AssertionError" in raw or "DID NOT RAISE" in raw or "FAILED" in raw)
+                and "ERROR collecting" not in raw
+            )
+            row = {
+                "killed": killed,
+                "exit_code": exit_code,
+                "raw_sha256": hashlib.sha256(raw.encode()).hexdigest(),
+                "summary": raw.strip().splitlines()[-1],
+            }
+            assert tool.probe_kill(exit_code, raw) is killed
+            assert tool.probe_entry(exit_code, raw) == row
+            oracle_rows[f"{name}-{exit_code}-{len(raw)}"] = row
+    assert tool.probe_entries_document(oracle_rows) == (
+        json.dumps(oracle_rows, indent=2, sort_keys=True) + "\n"
+    ).encode()

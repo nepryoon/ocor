@@ -3730,3 +3730,135 @@ Comando dalla radice con Python 3.12.11:
 - Guard dell'aggregato: `test_kind_teardown_observation.py`, 74 PASS e 558 sottocasi.
 
 Nessun credito alla campagna successiva; sigilli, stato probatorio e claim invariati.
+
+## REM-0075, iterazione 35 di stima 3, senza limite di iterazioni per decisione del PO
+
+Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa iterazione;
+i lavori precedenti sono di Codex (OpenAI, `gpt-6.3-astra`).
+Iterazione 35, ciclo 0. Inventario residuo rimisurato e contratto prima del RED
+sulla riga 151, la prima riga residua in ordine di tabella dopo il port delle
+righe 146–150: la variante del probe di mutazione di 0056, che separa esito e
+digest dei mutanti dalla prima traccia diagnostica.
+Passaggio di mano ricontrollato prima dell'uso: HEAD `f2c0d0d0`, worktree
+pulito, modulo ereditato 196 test raccolti, inventario rieseguito e coincidente
+con quello ereditato.
+
+### Inventario residuo rimisurato
+
+Comando: estrazione delle tre colonne fra backtick delle righe 111–315 di
+questo dossier, scarto delle sette righe `ops` e dei cinque nomi già trasferiti
+(`check_evidence.py`, `ast_compare.py`, `register_control_plane.py`,
+`supply_chain.py`, `supply_scan.py`), verifica della presenza di ciascun
+percorso nella posizione originale `~/.ocor-codex/<percorso>` con
+`os.path.isfile` senza link e confronto dello SHA-256 dichiarato.
+
+Esito: 205 righe di tabella, 156 residue; 143 presenti nella posizione
+originale con digest coincidente; 13 assenti dalla posizione originale e
+coperte dalle fonti alternative dichiarate (2 dai file
+`rem-0019-marker/modules.py` e `run_nodes.py`, 2 da
+`rem0019-assembly-20261014/qualification_reports.py` e
+`rem0019-codex-20261012/gates.py`, 9 dai log del 20261011–20261012); nessun
+digest difforme. Coincide con la misura registrata all'iterazione 10 e
+rimisurata alle iterazioni 25–34.
+
+### Sorgente
+
+- `ocor-dev-0056/repair1/mutation_probe.py`, riga 151 dell'inventario,
+  SHA-256 `6adc91b060d2b1f69ab1fa8c7222fe6aeccd62757b21486cbe8a9c9b01d1e67e`,
+  presente nella posizione originale con digest coincidente; riscontro
+  `evidence/G5/OCOR-DEV-0056.log:69`.
+- La sorgente locale differisce dal testo UTF-8 archiviato della voce
+  `mutation-probe-script` nel raw G5, SHA-256
+  `ab7290dd19030852f79f93914965f3bd44d9871b1e235a04f7582e20b35a5d0b`, come
+  già registra la disposition di riga 151. Le due versioni hanno lo stesso
+  ciclo (asserzione di unicità del frammento, riscrittura della riga
+  d'import, sostituzione sul testo originale), la stessa espressione di
+  uccisione e la stessa riga di risultato, con `raw_sha256` e sintesi; la
+  tabella dei mutanti è l'unica differenza: il raw ha in più
+  `allow-arbitrary-reason`, `skip-access-acknowledgement`,
+  `skip-denial-after-access` e `keep-receipt-after-audit-outage`, e una
+  sostituzione diversa per `hide-audit-outage`. Il port copre la sola logica
+  comune; le tabelle sono dato del task.
+
+### Port
+
+Solo logica pura: nessun processo, Git, Docker, filesystem, rete o tempo
+reale; ogni uscita del probe arriva come dato in ingresso.
+
+- `denial_mutants(labels)`: la tabella dei mutanti dei controlli di diniego,
+  `omit-<label>` con il frammento `self._denials.guard("<label>"` e
+  sostituzione `nullcontext()`. L'argomento `tombstone` compare solo per le
+  etichette `deletionMetadata` e `deletionParticipant`. Le etichette sono
+  stringhe non vuote e distinte, nell'ordine dato.
+- `probe_mutant(source, old, new, imports=None)`: una mutazione applicata al
+  sorgente originale. Il frammento deve comparire una sola volta; se è data
+  una coppia d'import, anch'essa deve comparire una sola volta e si sostituisce
+  prima del frammento. Ogni mutante parte sempre dal testo originale.
+- `probe_kill(exit_code, raw)`: la classificazione dell'uccisione. Vera solo
+  con uscita 1 e un fallimento d'asserzione o di eccezione attesa
+  (`AssertionError`, `DID NOT RAISE` o `FAILED` nell'uscita combinata), mai
+  per un errore di raccolta o di import (`ERROR collecting`).
+- `probe_entry(exit_code, raw)`: la riga di risultato, con `killed`,
+  `exit_code`, `raw_sha256` dell'uscita combinata e `summary`, l'ultima riga
+  non vuota. La sorgente andrebbe in `IndexError` su uscita vuota; il port la
+  rifiuta con `ValueError`.
+- `probe_entries_document(entries)`: il documento scritto dal sorgente,
+  `json.dumps(results, indent=2, sort_keys=True)` più a capo finale, con le
+  righe validate chiuse (unione di campi esatta, `killed` booleano e coerente
+  con l'uscita, digest esadecimale di 64 caratteri, sintesi non vuota).
+
+Un tipo sbagliato è rifiutato con `ValueError`.
+
+### Oracoli
+
+- Tabella: le sette etichette del sorgente, con `tombstone` solo per le due
+  famiglie `deletionMetadata` e `deletionParticipant`, frammento e
+  sostituzione esatti; lista vuota ammessa, tabella vuota.
+- Uccisione: uscita 1 con `AssertionError`, `DID NOT RAISE` o `FAILED` è
+  vera; uscita 0 con `FAILED`, uscita 2, uscita 1 senza marcatore e uscita 1
+  con `ERROR collecting` sono false.
+- Riga: il digest è quello calcolato sui byte dell'uscita e la sintesi è
+  l'ultima riga non vuota; uscita di soli spazi rifiutata.
+- Prova differenziale `test_denial_probe_matches_the_source_loop`: l'oracolo
+  trascrive dal sorgente la comprensione della tabella, il ciclo con
+  l'asserzione di unicità, la riscrittura dell'import, la sostituzione e
+  l'espressione di uccisione, e confronta il port su sei uscite sintetiche
+  (verde, ucciso per asserzione, ucciso per `FAILED`, errore di raccolta,
+  uscita 2, nessun marcatore); il documento è confrontato con
+  `json.dumps(..., indent=2, sort_keys=True)`. L'oracolo non importa codice di
+  produzione.
+
+### Limiti
+
+Non esegue il probe, non legge il repository e non attesta la provenienza
+delle catture. Le tracce diagnostiche per mutante (`mutant-<name>.log`) restano
+fuori dal port: la riga le identifica con `raw_sha256`. Il port segue la
+sorgente locale al digest dichiarato, non la copia archiviata del raw G5, che
+differisce per la sola tabella dei mutanti. Nessun credito di qualifica.
+Rollback per revert del passo.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0019.py -k 'denial_mutants or probe_mutant or probe_kill or probe_entry or probe_entries_document or denial_probe_matches' --tb=line`.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (funzioni assenti, modulo al commit precedente) | uscita 1, 6 FAILED con `AttributeError` | grezza `164109ae5a08398c8edb23e4b7f628c80fd8448b2cc458143134fb1bfe8c888d` |
+| GREEN | uscita 0, 6 PASS | grezza `098c1417c9a3403d628d13f584344e0cbbce6143bd09afbcbf93f9e70bff3b55`; modulo intero: 202 PASS, zero skip |
+
+Una prima esecuzione del GREEN è fallita per un'aspettativa errata del test
+nuovo (`imports=None` elencato fra i valori da rifiutare, mentre è il
+predefinito che disattiva la riscrittura dell'import), corretta senza toccare
+il modulo di produzione.
+
+- Regressione `ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py --tb=short`: 813 PASS, zero skip.
+- `ruff 0.13.1` sui due file: PASS. `mypy --strict` sul modulo: PASS.
+  `validate_language_policy.py`: PASS. `validate_rccad.py`: PASS_LOCAL_PRECHECK.
+  `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension`:
+  PASS, 37 controlli PASS e 2 NOT_EXECUTED; i due file di piano riscritti dal
+  validatore sono stati ripristinati, fuori dal change set.
+  `validate_evidence_input_drift.py --root .`: PASS, nessun finding.
+- Guard dell'aggregato: `test_kind_teardown_observation.py`, 74 PASS e 558 sottocasi.
+
+Nessun credito alla campagna successiva; sigilli, stato probatorio e claim invariati.
