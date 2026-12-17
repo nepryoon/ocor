@@ -22352,3 +22352,21 @@ leggere il verdetto di OCOR-DEV-REM-0073-293dc969b156-0 in ~/.ocor-codex/verdict
 - La riga 186 ha ora le catture ausiliarie. Nessun oracolo archiviato per queste voci:
   i test usano dati sintetici e le regole della sorgente.
 - Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-17T07:39:42Z — REM-0075 iterazione 24: documento dei gate e copie conservate dei report
+
+- OpenCode, modello opencode-go/subq-savant-1.4-free, fornitore Subquadratic
+  (SUBQ-IMPLEMENTATORE, 2026-12-16). Implementatore di questa iterazione; i lavori
+  precedenti sono di Codex (OpenAI, gpt-6.3-astra).
+- OCOR-DEV-REM-0075, branch governed/ocor-dev-rem-0075-evidence-tools, commit
+  1bbd9407: portati in scripts/evidence_tools/rem0019.py gate_result e gates_document
+  (riga 203, gates.py) e generated_reports (parte residua della riga 188,
+  qualification_reports.py). RED 3 FAILED (AttributeError, uscita sha256
+  0a07d20d…5be1), GREEN 3 PASS; modulo 154 PASS, zero skip; regressione 765 PASS;
+  ruff, mypy strict, language policy, piano (37 PASS, 2 NOT_EXECUTED), RCCAD, deriva
+  degli input e guard dell'aggregato (74 PASS, 558 sottocasi) verdi.
+- Nessun oracolo archiviato per queste voci: i test usano dati sintetici e le regole
+  della sorgente.
+- Prossima azione: riprendere da 1bbd9407, iterazione 25, ricalcolando l'inventario
+  residuo e portando il prossimo script del marker con sorgente presente.
+- Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
