@@ -1857,3 +1857,135 @@ def test_attempts_projection(tool: Any) -> None:
         args = dict(descriptors=[descriptor], captures=captures, secrets=secrets)
         with pytest.raises(ValueError):
             tool.attempts_projection(**(args | bad))
+
+
+GATE_ROLE = (
+    "staging component precheck; final-head gate acceptance is separately "
+    "hash-bound in verify_request.qualification_acceptance"
+)
+
+
+def test_gate_commands(tool: Any) -> None:
+    logs = {
+        "gate-inputs.log": b"inputs: 8/8\n",
+        "gate-ruff.log": b"All checks passed!\n",
+        "gate-plan.log": b"PASS\n",
+    }
+    gates = [
+        {
+            "label": "inputs",
+            "command": "sha256sum -c inputs/normative/SHA256SUMS",
+            "exit_code": 0,
+            "log": "gate-inputs.log",
+        },
+        {
+            "label": "ruff",
+            "command": "ruff check .",
+            "exit_code": 0,
+            "log": "gate-ruff.log",
+            "note": "ruff 0.13.1",
+        },
+        {
+            "label": "plan",
+            "command": "scripts/validate_ocor_development_plan.py",
+            "exit_code": 0,
+            "log": "gate-plan.log",
+        },
+    ]
+    assert tool.gate_commands(gates, logs) == [
+        {
+            "label": "gate-inputs",
+            "command": "sha256sum -c inputs/normative/SHA256SUMS",
+            "exit_code": 0,
+            "raw_sha256": hashlib.sha256(b"inputs: 8/8\n").hexdigest(),
+            "status": "PASS",
+            "qualification_role": GATE_ROLE,
+        },
+        {
+            "label": "gate-ruff",
+            "command": "ruff check .",
+            "exit_code": 0,
+            "raw_sha256": hashlib.sha256(b"All checks passed!\n").hexdigest(),
+            "status": "PASS",
+            "qualification_role": GATE_ROLE,
+            "note": "ruff 0.13.1",
+        },
+        {
+            "label": "gate-plan",
+            "command": "scripts/validate_ocor_development_plan.py",
+            "exit_code": 0,
+            "raw_sha256": hashlib.sha256(b"PASS\n").hexdigest(),
+            "status": "PASS",
+            "qualification_role": GATE_ROLE,
+        },
+    ]
+    for bad in (
+        {"gates": []},
+        {"gates": "x"},
+        {"gates": [gates[0], gates[0]]},
+        {"gates": [{**gates[0], "exit_code": 1}]},
+        {"gates": [{**gates[0], "exit_code": True}]},
+        {"gates": [{**gates[0], "label": ""}]},
+        {"gates": [{**gates[0], "command": ""}]},
+        {"gates": [{**gates[0], "log": ""}]},
+        {"gates": [{**gates[0], "extra": 1}]},
+        {"gates": [{**gates[0], "note": ""}]},
+        {"gates": [{**gates[0], "note": 1}]},
+        {"gates": [1]},
+        {"logs": {**logs, "gate-inputs.log": "text"}},
+        {"logs": {k: v for k, v in logs.items() if k != "gate-plan.log"}},
+        {"logs": logs | {"gate-extra.log": b"x"}},
+    ):
+        with pytest.raises(ValueError):
+            tool.gate_commands(**(dict(gates=gates, logs=logs) | bad))
+
+
+PREPARATION_STEPS = ("presync", "reset", "bootstrap-ci", "sync", "health")
+
+
+def test_full_preparation(tool: Any) -> None:
+    steps = {
+        name: {
+            "command": ["scripts/prepare.py", name],
+            "exit_code": 0,
+            "log": f"{name}\n".encode(),
+        }
+        for name in reversed(PREPARATION_STEPS)
+    }
+    environment = encode(
+        {"containers": [{"name": "postgresql", "running": True, "restarts": 0}]}
+    )
+    assert tool.full_preparation(steps, environment) == {
+        "preparation": [
+            {
+                "label": name,
+                "command": f"scripts/prepare.py {name}",
+                "exit_code": 0,
+                "raw_sha256": hashlib.sha256(f"{name}\n".encode()).hexdigest(),
+            }
+            for name in PREPARATION_STEPS
+        ],
+        "environment": json.loads(environment),
+        "environment_sha256": hashlib.sha256(environment).hexdigest(),
+    }
+    first = steps["presync"]
+    for bad in (
+        {"steps": {}},
+        {"steps": {k: v for k, v in steps.items() if k != "health"}},
+        {"steps": steps | {"extra": first}},
+        {"steps": steps | {"presync": {**first, "exit_code": 1}}},
+        {"steps": steps | {"presync": {**first, "exit_code": True}}},
+        {"steps": steps | {"presync": {**first, "command": []}}},
+        {"steps": steps | {"presync": {**first, "command": ["x", 1]}}},
+        {"steps": steps | {"presync": {**first, "log": "text"}}},
+        {"steps": steps | {"presync": {**first, "extra": 1}}},
+        {"steps": steps | {"presync": 1}},
+        {"environment_raw": "text"},
+        {"environment_raw": b"[]"},
+        {"environment_raw": b"not json"},
+        {"environment_raw": b'{"x": NaN}'},
+    ):
+        with pytest.raises(ValueError):
+            tool.full_preparation(
+                **(dict(steps=steps, environment_raw=environment) | bad)
+            )

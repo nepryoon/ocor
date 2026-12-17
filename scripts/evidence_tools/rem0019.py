@@ -2099,3 +2099,105 @@ def attempts_projection(
             )["sha256"]
         rows.append(entry)
     return rows
+
+
+GATE_ROLE = (
+    "staging component precheck; final-head gate acceptance is separately "
+    "hash-bound in verify_request.qualification_acceptance"
+)
+
+PREPARATION_STEPS = ("presync", "reset", "bootstrap-ci", "sync", "health")
+
+
+def gate_commands(gates: list[Row], logs: Mapping[str, bytes]) -> list[Row]:
+    """Project the gate command entries captured in the marker raw document.
+
+    ``gates`` are the already acquired gate descriptors (label, command,
+    exit code, log name and an optional note) and ``logs`` maps each log name
+    to its already redacted bytes. Every gate must have passed; digests are
+    computed from the supplied bytes. Nothing is executed here.
+    """
+    _require(isinstance(gates, list) and gates, "gates")
+    _require(isinstance(logs, Mapping), "gate logs")
+    rows = []
+    labels: set[str] = set()
+    log_names: set[str] = set()
+    for value in gates:
+        gate = _row(value, "gate")
+        if not set(gate) <= {"label", "command", "exit_code", "log", "note"}:
+            raise ValueError("gate")
+        label = gate.get("label")
+        if not isinstance(label, str) or not label or label in labels:
+            raise ValueError("gate label")
+        labels.add(label)
+        command = gate.get("command")
+        if not isinstance(command, str) or not command:
+            raise ValueError("gate command")
+        exit_code = gate.get("exit_code")
+        if type(exit_code) is not int:
+            raise ValueError("gate exit")
+        _require(exit_code == 0, "gate exit")
+        log_name = gate.get("log")
+        if not isinstance(log_name, str) or not log_name:
+            raise ValueError("gate log")
+        log_names.add(log_name)
+        data = logs.get(log_name)
+        if type(data) is not bytes:
+            raise ValueError("gate log data")
+        entry: Row = {
+            "label": f"gate-{label}",
+            "command": command,
+            "exit_code": exit_code,
+            "raw_sha256": _sha(data),
+            "status": "PASS",
+            "qualification_role": GATE_ROLE,
+        }
+        if "note" in gate:
+            note = gate["note"]
+            if not isinstance(note, str) or not note:
+                raise ValueError("gate note")
+            entry["note"] = note
+        rows.append(entry)
+    _require(set(logs) == log_names, "gate logs")
+    return rows
+
+
+def full_preparation(steps: Mapping[str, Row], environment_raw: bytes) -> Row:
+    """Project the fresh-stack preparation of the full regression.
+
+    ``steps`` maps each of the five preparation steps, in any order, to its
+    command words, exit code and log bytes; ``environment_raw`` is the
+    captured environment document. Every step must have succeeded. The
+    returned preparation is in the source's fixed order, with digests from
+    the supplied bytes; nothing is read or executed here.
+    """
+    _require(isinstance(steps, Mapping), "preparation steps")
+    _require(set(steps) == set(PREPARATION_STEPS), "preparation steps")
+    _require(type(environment_raw) is bytes, "environment")
+    rows = []
+    for step in PREPARATION_STEPS:
+        value = steps[step]
+        row = _row(value, "preparation step")
+        if not set(row) <= {"command", "exit_code", "log"}:
+            raise ValueError("preparation step")
+        command = _words(row.get("command"), "preparation command")
+        exit_code = row.get("exit_code")
+        if type(exit_code) is not int:
+            raise ValueError("preparation exit")
+        _require(exit_code == 0, "preparation exit")
+        log = row.get("log")
+        if type(log) is not bytes:
+            raise ValueError("preparation log")
+        rows.append(
+            {
+                "label": step,
+                "command": " ".join(command),
+                "exit_code": exit_code,
+                "raw_sha256": _sha(log),
+            }
+        )
+    return {
+        "preparation": rows,
+        "environment": _object(environment_raw),
+        "environment_sha256": _sha(environment_raw),
+    }

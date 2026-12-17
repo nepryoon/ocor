@@ -2298,3 +2298,90 @@ La scoperta dei tentativi nella cartella storica è modellata sugli elenchi
 forniti: il port non tocca il filesystem. Il port verifica la forma e i legami
 dei dati acquisiti, non la loro provenienza, e non esegue il testo trovato.
 Nessun credito alla campagna successiva. Rollback per revert del passo.
+
+## REM-0075, iterazione 22 di stima 3, senza limite di iterazioni per decisione del PO
+
+Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa iterazione;
+i lavori precedenti della riga 186 sono di Codex (OpenAI, `gpt-6.3-astra`).
+Iterazione 22, ciclo 0. Contratto prima del RED sui comandi dei gate e sulla
+preparazione dello stack della regressione completa, settimo passo della riga 186.
+
+### Sorgente e contratto
+
+La sorgente è la copia di `rem-0019-r1m/build_evidence.py` ricavata dal log
+`20261012T052244-implementer.log`, 534 righe dalla 15207, SHA-256
+`f28c0a7f66ce9cccff6eec3af1f711b928c8a929689f4e40e0e60ea5ba2583dd`.
+Le parti portate sono il blocco dei gate (righe 334–341) e la preparazione
+della regressione completa (righe 344–356). Come per i passi precedenti:
+ingressi già acquisiti, nessuna lettura implicita, nessun processo avviato,
+restituzione in memoria, `ValueError` per ogni incoerenza. Il profilo del
+modulo vale per ogni funzione: UTF-8 rigido, tipi prima delle conversioni,
+numeri finiti, campi chiusi.
+
+- `gate_commands(gates, logs)`: `gates` è la lista non vuota dei descrittori
+  dei gate, ciascuno con `label`, `command`, `exit_code`, `log` e, facoltativo,
+  `note`; `logs` è la mappa dei nomi di log ai byte già redatti. Etichette
+  distinte e non vuote, comando e nome di log non vuoti, uscita intera non
+  booleana e zero per ogni gate: un gate fallito interrompe, come l'asserzione
+  della sorgente. `logs` ha esattamente i log dei gate. Restituisce le voci
+  nell'ordine di ingresso: etichetta `gate-<label>`, comando, uscita, digest
+  SHA-256 dei byte, `status` `PASS`, il testo fisso di `qualification_role` e
+  la `note` solo se presente.
+- `full_preparation(steps, environment_raw)`: `steps` è la mappa, in
+  qualunque ordine, dei cinque passi (`presync`, `reset`, `bootstrap-ci`,
+  `sync`, `health`) ai loro `command` (lista di parole), `exit_code` intero
+  non booleano e `log` in byte; ogni passo deve essere riuscito.
+  `environment_raw` è il documento JSON dell'ambiente catturato, in byte.
+  Restituisce `preparation` nell'ordine fisso della sorgente con etichetta,
+  comando unito da spazi, uscita e digest del log, `environment` decodificato
+  con il parser del modulo e `environment_sha256`.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0019.py -k 'gate_commands or full_preparation' --tb=short`.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (funzioni assenti, modulo al commit precedente) | uscita 1, 2 FAILED con `AttributeError` | grezza `90970c1e1efbc12573bc9498478ebd6f3f71bf3945bb0c1383a3cd6fef498bab`; normalizzata (senza la durata finale) `45d1b6eee5a89fe458f27160d7450ccd4c3ecd945eaf29253e44ee9f5afe956b` |
+| GREEN | uscita 0, 2 PASS | grezza `ee2b982b40446ea65fe306ad0fa0acfa3badba8ccdff33d0459a1a848a96aedd`; normalizzata `a4da25a066754c8adff45d6b67d0a93a95ae9b19b3e40c5beeea214f753d0989` |
+
+- Modulo `test_rem0075_rem0019.py`: 148 PASS, zero skip.
+- Regressione `ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py --tb=short`: 759 PASS, zero skip.
+- `ruff 0.13.1` sui due file: PASS. `mypy --strict` sul modulo: PASS.
+  `validate_language_policy.py`: PASS.
+- `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension`:
+  PASS, 37 controlli PASS e 2 NOT_EXECUTED; i due file di piano restano invariati.
+- `validate_rccad.py`: `PASS_LOCAL_PRECHECK`. `validate_evidence_input_drift.py --root .`:
+  PASS, nessuna deriva.
+- Guard dell'aggregato: `test_kind_teardown_observation.py`, 74 PASS e 558 sottocasi.
+
+Modulo `scripts/evidence_tools/rem0019.py`, SHA-256
+`99f5ecc5e932e3b335e1d6543b1a711c86e03120cb7c6da5c724ae31893374e8`;
+modulo di test SHA-256 `4879a01831f966bed6bcb78ee50db69d85f76d15e84c6e38418803c02be153d4`.
+
+### Oracoli
+
+Nessun oracolo archiviato per questi due blocchi: il raw G4 depositato ha 622
+voci e non contiene voci `gate-*`, `full-prepare-*` o `full-environment`.
+I test usano dati sintetici e le regole della sorgente: prefisso delle
+etichette, digest calcolati dai byte forniti, testo fisso del ruolo di
+qualificazione, nota facoltativa, ordine fisso dei cinque passi e ambiente
+decodificato. Le controprove coprono: lista dei gate vuota o non lista, gate
+duplicato o non mappa, etichetta, comando o log vuoti, campo in più, uscita
+non zero o booleana, nota vuota o non stringa, log mancante, in più o non in
+byte; passo mancante, in più o non mappa, campo in più, comando vuoto o con
+elementi non stringa, uscita non zero o booleana, log non in byte, ambiente
+non in byte, non oggetto, non JSON o con valori non finiti.
+
+### Limiti
+
+Non esegue i comandi, non legge file e non attesta la provenienza delle
+catture. Il conteggio JUnit del run pieno (passati uguali ai conteggi attesi,
+zero falliti, saltati e non eseguiti) è già coperto da `full_regression`, che
+confronta JUnit, metadati e unione della raccolta. La scelta di quali
+artefatti entrino nella cattura resta del chiamante, come nella sorgente.
+Restano della riga 186 la cattura degli artefatti, le voci dei tentativi dei
+rapporti e il controllo della toolchain di qualificazione; poi il resto degli
+script del marker. Nessun credito alla campagna successiva. Rollback per
+revert del passo.
