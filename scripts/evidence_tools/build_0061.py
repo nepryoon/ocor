@@ -1122,5 +1122,65 @@ def rem0054_listed_for(
     return rem0052_listed_for(path, entries)
 
 
+# -- REM-0054 repair cycle 1 producer profile (inventory row 196) -------------
+# Ported from ~/.ocor-codex/rem-0054-tools/build_evidence_cycle1.py, 816 lines,
+# SHA-256 5022d4ba50e42bebc9a420cef3811dd39c51b5403dce47830c93d32ad5423a6c.
+# Only the pure selection of the requalification records and of the tasks the
+# drift validator must list is ported: the source prefers an explicit
+# requalification record, excludes the sealed record it computes by hand, and
+# keeps the plan order. The campaign assembly, Git and filesystem access,
+# credential loading, record and manifest writes, sealing, and the helpers
+# that depend on the campaign runs (previous_of, why, record_base, inputs_for,
+# nodes_result) are excluded and stay in the source record.
+
+
+def rem0054_requalification_gates(classification: object) -> dict[str, str]:
+    """The gate of each planned requalification, preferring its new record."""
+    if not isinstance(classification, list):
+        raise ValueError("expected the planned requalifications")
+    gates: dict[str, str] = {}
+    for entry in classification:
+        if not isinstance(entry, dict):
+            raise ValueError("expected requalification entries")
+        task_id = entry.get("task_id")
+        if not isinstance(task_id, str) or not task_id:
+            raise ValueError("expected a task identifier")
+        if task_id in gates:
+            raise ValueError(f"duplicate task {task_id}")
+        requalification = entry.get("requalification_record")
+        if requalification is None:
+            selected = entry.get("latest_record")
+        elif isinstance(requalification, str) and requalification:
+            selected = requalification
+        else:
+            raise ValueError(f"expected a requalification record for {task_id}")
+        if not isinstance(selected, str) or not selected:
+            raise ValueError(f"expected a record path for {task_id}")
+        parts = selected.split("/")
+        if len(parts) < 3:
+            raise ValueError(f"expected a gate in the record path of {task_id}")
+        gate = parts[2]
+        if len(gate) < 2 or gate[0] != "G" or not gate[1:].isdigit():
+            raise ValueError(f"expected a gate in the record path of {task_id}")
+        gates[task_id] = gate
+    return gates
+
+
+def rem0054_expected_drift(gates: object, not_selected: object) -> list[str]:
+    """The tasks the drift validator must list, excluding the unselected one."""
+    if not isinstance(gates, dict):
+        raise ValueError("expected the requalification gates")
+    for task_id, gate in gates.items():
+        if not isinstance(task_id, str) or not task_id:
+            raise ValueError("expected a task identifier")
+        if not isinstance(gate, str) or not gate:
+            raise ValueError(f"expected a gate for {task_id}")
+    if not isinstance(not_selected, str) or not not_selected:
+        raise ValueError("expected the task the drift validator does not select")
+    if not_selected not in gates:
+        raise ValueError(f"the unselected task {not_selected} is not planned")
+    return sorted(task_id for task_id in gates if task_id != not_selected)
+
+
 if __name__ == "__main__":
     sys.exit(main())

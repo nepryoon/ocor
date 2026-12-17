@@ -1079,3 +1079,97 @@ def test_rem0053_shared_variants_match_the_earlier_profiles(builder: Any) -> Non
         assert builder.rem0052_listed_for(
             path, listed
         ) == _source_rem0052_listed_for(path, listed)
+
+
+# -- REM-0054 repair cycle 1 producer profile (inventory row 196) -------------
+
+
+def _source_rem0054_cycle1_requalification_gates(
+    classification: list[dict[str, Any]],
+) -> dict[str, str]:
+    """The REM-0054 cycle-1 gate map, transcribed from its module-level body."""
+    return {
+        c["task_id"]: (
+            c.get("requalification_record") or c["latest_record"]
+        ).split("/")[2]
+        for c in classification
+    }
+
+
+def _source_rem0054_cycle1_expected_drift(
+    gates: dict[str, str], not_selected: str
+) -> list[str]:
+    """The REM-0054 cycle-1 expected drift set, transcribed from its body."""
+    assert not_selected in gates
+    return sorted(t for t in gates if t != not_selected)
+
+
+def test_rem0054_cycle1_requalification_gates_prefer_the_new_record(
+    builder: Any,
+) -> None:
+    classification: list[dict[str, Any]] = [
+        {
+            "task_id": "OCOR-DEV-REM-0053",
+            "latest_record": "reports/evidence/G4/OCOR-DEV-REM-0053.json",
+            "requalification_record": "reports/evidence/G4/OCOR-DEV-REM-0053.requalified.json",
+        },
+        {
+            "task_id": "OCOR-DEV-0005",
+            "latest_record": "reports/evidence/G0/OCOR-DEV-0005.json",
+        },
+        {
+            "task_id": "OCOR-DEV-0050",
+            "latest_record": "reports/evidence/G5/OCOR-DEV-0050.json",
+            "requalification_record": None,
+        },
+    ]
+    gates = builder.rem0054_requalification_gates(classification)
+    assert gates == _source_rem0054_cycle1_requalification_gates(classification)
+    assert list(gates) == ["OCOR-DEV-REM-0053", "OCOR-DEV-0005", "OCOR-DEV-0050"]
+    assert builder.rem0054_expected_drift(
+        gates, "OCOR-DEV-REM-0053"
+    ) == _source_rem0054_cycle1_expected_drift(gates, "OCOR-DEV-REM-0053")
+    assert builder.rem0054_expected_drift(gates, "OCOR-DEV-REM-0053") == [
+        "OCOR-DEV-0005",
+        "OCOR-DEV-0050",
+    ]
+    assert classification[0]["requalification_record"].endswith("requalified.json")
+
+    bad_classifications: tuple[Any, ...] = (
+        None,
+        "x",
+        {},
+        [None],
+        [{}],
+        [{"task_id": 1, "latest_record": "reports/evidence/G0/a.json"}],
+        [{"task_id": "", "latest_record": "reports/evidence/G0/a.json"}],
+        [{"task_id": "T", "latest_record": None}],
+        [{"task_id": "T", "latest_record": 1}],
+        [{"task_id": "T", "latest_record": ""}],
+        [{"task_id": "T", "latest_record": "reports/evidence/G0/a.json", "requalification_record": 1}],
+        [{"task_id": "T", "latest_record": "reports/evidence/G0/a.json", "requalification_record": ""}],
+        [{"task_id": "T", "latest_record": "G0/a.json"}],
+        [{"task_id": "T", "latest_record": "reports/evidence/0/a.json"}],
+        [{"task_id": "T", "latest_record": "reports/evidence/G/a.json"}],
+        [
+            {"task_id": "T", "latest_record": "reports/evidence/G0/a.json"},
+            {"task_id": "T", "latest_record": "reports/evidence/G1/b.json"},
+        ],
+    )
+    for bad in bad_classifications:
+        with pytest.raises(ValueError):
+            builder.rem0054_requalification_gates(bad)
+
+    bad_gates: tuple[Any, ...] = (
+        None,
+        [],
+        {"T": 1},
+        {1: "G0"},
+        {"": "G0"},
+    )
+    for bad in bad_gates:
+        with pytest.raises(ValueError):
+            builder.rem0054_expected_drift(bad, "T")
+    for bad_not_selected in (None, 1, "", "absent"):
+        with pytest.raises(ValueError):
+            builder.rem0054_expected_drift({"T": "G0"}, bad_not_selected)
