@@ -7051,3 +7051,339 @@ def test_role_scan_cycle9_matches_the_source_expressions(tool: Any) -> None:
         "'0000000000000000000000000000000000000000' != "
         "'1284f91e1c4e110706ca654a27d193d60c7f9152'"
     ]
+
+
+COHERENCE_KEYS = {"agent", "iterations", "model", "provider", "role"}
+COHERENCE_ITALIAN = (
+    r"\b(della|delle|degli|che|una|sono|nella|questo|questa|iterazione|decisione)\b"
+)
+
+
+def _coherence_record() -> dict[str, Any]:
+    request = {
+        "id": "REM-0075-TRANSFER-PERIMETER",
+        "path": "reports/development/decision_requests/REM-0075-TRANSFER-PERIMETER.md",
+        "commit": "a" * 40,
+        "sha256": hashlib.sha256(b"request at publication").hexdigest(),
+        "disposition_commit": "c" * 40,
+        "disposition_sha256": hashlib.sha256(b"request at disposition").hexdigest(),
+    }
+    return {
+        "implementers": [
+            {
+                "agent": "OpenCode",
+                "iterations": "1-36",
+                "model": "subq-savant-1.4",
+                "provider": "Subquadratic",
+                "role": "implementer",
+            },
+            {
+                "agent": "Codex",
+                "iterations": "1-35",
+                "model": "gpt-6.3-astra",
+                "provider": "OpenAI",
+                "role": "analyst",
+            },
+        ],
+        "roles": {
+            "implementers": [
+                {
+                    "agent": "OpenCode",
+                    "model": "subq-savant-1.4",
+                    "provider": "Subquadratic",
+                },
+                {"agent": "Codex", "model": "gpt-6.3-astra", "provider": "OpenAI"},
+            ],
+            "preventive_reviewer": {
+                "agent": "Antigravity CLI",
+                "model": "gemini-4-carbon-high",
+                "provider": "Google",
+                "reserve_reviewer": False,
+            },
+        },
+        "preventive_review": {
+            "reviewer": {
+                "agent": "Antigravity CLI",
+                "model": "gemini-4-carbon-high",
+                "provider": "Google",
+            },
+            "reserve_reviewer": False,
+        },
+        "decided_requests": [request],
+        "tdd": {"red": {"commit": "e" * 40}, "green": {"commit": "f" * 40}},
+        "input_robustness_self_check": {
+            "refactor": "1" * 40,
+            "red": ["2" * 40],
+            "green": ["3" * 40],
+        },
+        "requalifications_planned": {
+            "classification": [
+                {
+                    "task_id": "OCOR-DEV-0005",
+                    "latest_record": "reports/evidence/G0/OCOR-DEV-0005.json",
+                }
+            ]
+        },
+        "note": "English record text with one sentence.",
+    }
+
+
+def _coherence_observations(
+    record: dict[str, Any],
+) -> tuple[dict[tuple[str, str], bytes], dict[str, bytes], set[str], set[str]]:
+    request = record["decided_requests"][0]
+    objects = {
+        (request["commit"], request["path"]): b"request at publication",
+        (request["disposition_commit"], request["path"]): b"request at disposition",
+    }
+    head_files = {request["path"]: b"request at disposition"}
+    ancestors = {"e" * 40, "f" * 40, "1" * 40, "2" * 40, "3" * 40}
+    existing = {"reports/evidence/G0/OCOR-DEV-0005.json"}
+    return objects, head_files, ancestors, existing
+
+
+def _coherence_oracle(
+    record: dict[str, Any],
+    objects: dict[tuple[str, str], bytes],
+    head_files: dict[str, bytes],
+    ancestors: set[str],
+    existing: set[str],
+) -> tuple[int, list[str]]:
+    """Transcribes rem-0060/iter6/coherence_scan.py without running it.
+
+    Git shows, head files, ancestors and existing paths are the observations
+    the caller supplies in place of subprocess and filesystem access. The
+    source condition ``"NCP-" not in o[:0]`` is always true, because
+    ``o[:0]`` is the empty string: the oracle keeps that effective behaviour.
+    """
+    italian = __import__("re").compile(COHERENCE_ITALIAN)
+    errors: list[str] = []
+    compared = 0
+    identities = set()
+    for imp in record.get("implementers", []):
+        compared += 1
+        if set(imp) != COHERENCE_KEYS:
+            errors.append(
+                f"implementer keys {sorted(imp)} differ from {sorted(COHERENCE_KEYS)}"
+            )
+        identities.add((imp.get("agent"), imp.get("model"), imp.get("provider")))
+    roles = record.get("roles") or {}
+    for imp in roles.get("implementers", []):
+        compared += 1
+        if (imp.get("agent"), imp.get("model"), imp.get("provider")) not in identities:
+            errors.append(f"roles.implementers {imp} not in implementers")
+    pr = record.get("preventive_review") or {}
+    if pr and roles.get("preventive_reviewer"):
+        compared += 1
+        a, b = pr.get("reviewer", {}), roles["preventive_reviewer"]
+        for k in ("agent", "model", "provider"):
+            if a.get(k) != b.get(k):
+                errors.append(
+                    f"preventive reviewer {k}: {a.get(k)!r} vs roles {b.get(k)!r}"
+                )
+        if pr.get("reserve_reviewer") != b.get("reserve_reviewer"):
+            errors.append(
+                "reserve flag of the preventive reviewer differs "
+                "between preventive_review and roles"
+            )
+    for d in record.get("decided_requests", []):
+        for commit, digest in (
+            (d["commit"], d["sha256"]),
+            (d["disposition_commit"], d["disposition_sha256"]),
+        ):
+            compared += 1
+            shown = objects.get((commit, d["path"]))
+            if shown is None or hashlib.sha256(shown).hexdigest() != digest:
+                errors.append(
+                    f"{d['id']}: {d['path']} at {commit[:12]} "
+                    f"does not have sha256 {digest[:12]}"
+                )
+            if len(commit) != 40 or len(digest) != 64:
+                errors.append(f"{d['id']}: abbreviated commit or digest")
+        compared += 1
+        head = head_files.get(d["path"], b"")
+        if hashlib.sha256(head).hexdigest() != d["disposition_sha256"]:
+            errors.append(
+                f"{d['id']}: the file on the head is not byte-identical "
+                "to the disposition commit"
+            )
+    commits = {
+        k: v["commit"]
+        for k, v in record.get("tdd", {}).items()
+        if isinstance(v, dict) and "commit" in v
+    }
+    sc = record.get("input_robustness_self_check", {})
+    for k in ("refactor",):
+        if sc.get(k):
+            commits[f"self_check.{k}"] = sc[k]
+    for k in ("red", "green"):
+        for i, c in enumerate(sc.get(k, [])):
+            commits[f"self_check.{k}[{i}]"] = c
+    for k, c in commits.items():
+        compared += 1
+        if c not in ancestors:
+            errors.append(f"{k}: commit {c} not in the history of the head")
+    for c in record.get("requalifications_planned", {}).get("classification", []):
+        compared += 1
+        if c["latest_record"] not in existing:
+            errors.append(f"{c['task_id']}: latest record {c['latest_record']} missing")
+
+    def walk(o: Any, path: str) -> None:
+        nonlocal compared
+        if isinstance(o, dict):
+            for k, v in o.items():
+                walk(v, f"{path}.{k}")
+        elif isinstance(o, list):
+            for i, v in enumerate(o):
+                walk(v, f"{path}[{i}]")
+        elif isinstance(o, str) and " " in o:
+            compared += 1
+            if italian.search(o):
+                errors.append(
+                    f"{path}: free text not in the language of the record: {o[:80]!r}"
+                )
+
+    walk(
+        {k: v for k, v in record.items() if k not in ("acceptance_criteria_results",)},
+        "record",
+    )
+    return compared, errors
+
+
+def test_coherence_scan(tool: Any) -> None:
+    record = _coherence_record()
+    objects, head_files, ancestors, existing = _coherence_observations(record)
+    result = tool.coherence_scan(
+        record,
+        objects=objects,
+        head_files=head_files,
+        ancestors=ancestors,
+        existing_paths=existing,
+    )
+    assert result == {
+        "fields_compared": _coherence_oracle(
+            record, objects, head_files, ancestors, existing
+        )[0],
+        "errors": [],
+    }
+    assert tool.COHERENCE_KEYS == frozenset(COHERENCE_KEYS)
+
+
+def test_coherence_scan_rejects_malformed_input(tool: Any) -> None:
+    record = _coherence_record()
+    objects, head_files, ancestors, existing = _coherence_observations(record)
+
+    def scan(
+        value: object = record,
+        obj: object = objects,
+        hf: object = head_files,
+        anc: object = ancestors,
+        ex: object = existing,
+    ) -> Any:
+        return tool.coherence_scan(
+            value, objects=obj, head_files=hf, ancestors=anc, existing_paths=ex
+        )
+
+    for bad_record in (None, [], "", 3):
+        with pytest.raises(ValueError):
+            scan(bad_record)
+    for bad_objects in (None, [], {("only-one",): b"x"}, {("a" * 40, "p"): "text"}):
+        with pytest.raises(ValueError):
+            scan(obj=bad_objects)
+    for bad_head_files in (None, [], {"p": "text"}):
+        with pytest.raises(ValueError):
+            scan(hf=bad_head_files)
+    for bad_ancestors in (None, "a" * 40, [1]):
+        with pytest.raises(ValueError):
+            scan(anc=bad_ancestors)
+    for bad_existing in (None, "path", [1]):
+        with pytest.raises(ValueError):
+            scan(ex=bad_existing)
+    broken = _coherence_record()
+    broken["implementers"] = [None]
+    with pytest.raises(ValueError):
+        scan(broken)
+    broken = _coherence_record()
+    broken["roles"] = {"implementers": [None]}
+    with pytest.raises(ValueError):
+        scan(broken)
+    broken = _coherence_record()
+    broken["decided_requests"][0]["commit"] = 7
+    with pytest.raises(ValueError):
+        scan(broken)
+    broken = _coherence_record()
+    broken["tdd"]["red"]["commit"] = 7
+    with pytest.raises(ValueError):
+        scan(broken)
+    broken = _coherence_record()
+    broken["input_robustness_self_check"]["green"] = [None]
+    with pytest.raises(ValueError):
+        scan(broken)
+    broken = _coherence_record()
+    broken["requalifications_planned"]["classification"][0]["latest_record"] = 7
+    with pytest.raises(ValueError):
+        scan(broken)
+
+
+def test_coherence_scan_matches_the_source_expressions(tool: Any) -> None:
+    """Differential proof for the coherence scan of REM-0060, row 280.
+
+    The oracle transcribes rem-0060/iter6/coherence_scan.py: the same
+    comparisons over the implementers, the roles, the preventive review, the
+    decided requests, the TDD and self-check commits, the planned
+    requalifications and the language of the free texts. It imports no
+    production code and never runs the source.
+    """
+    record = _coherence_record()
+    objects, head_files, ancestors, existing = _coherence_observations(record)
+
+    def mutate(path: tuple[Any, ...], value: Any) -> dict[str, Any]:
+        changed = __import__("copy").deepcopy(record)
+        target: Any = changed
+        for key in path[:-1]:
+            target = target[key]
+        target[path[-1]] = value
+        return changed
+
+    def probe(
+        changed: dict[str, Any],
+        obj: dict[tuple[str, str], bytes] = objects,
+        hf: dict[str, bytes] = head_files,
+        anc: set[str] = ancestors,
+        ex: set[str] = existing,
+    ) -> None:
+        expected = _coherence_oracle(changed, obj, hf, anc, ex)
+        result = tool.coherence_scan(
+            changed, objects=obj, head_files=hf, ancestors=anc, existing_paths=ex
+        )
+        assert (result["fields_compared"], result["errors"]) == expected
+        assert result["errors"], changed
+
+    assert _coherence_oracle(record, objects, head_files, ancestors, existing)[1] == []
+    mutations = [
+        (("implementers", 0, "extra"), "x"),
+        (("roles", "implementers", 0, "provider"), "Other"),
+        (("preventive_review", "reviewer", "model"), "gemini-4-carbon-low"),
+        (("preventive_review", "reserve_reviewer"), True),
+        (("decided_requests", 0, "sha256"), "0" * 64),
+        (("decided_requests", 0, "commit"), "a" * 12),
+        (("decided_requests", 0, "disposition_sha256"), "0" * 64),
+        (("decided_requests", 0, "path"), "reports/development/decision_requests/OTHER.md"),
+        (("tdd", "red", "commit"), "9" * 40),
+        (("input_robustness_self_check", "green"), ["9" * 40]),
+        (("note",), "Questo testo è in italiano con una decisione."),
+        (
+            ("requalifications_planned", "classification", 0, "latest_record"),
+            "reports/evidence/G0/absent.json",
+        ),
+    ]
+    for path, value in mutations:
+        probe(mutate(path, value))
+
+    request = record["decided_requests"][0]
+    without_object = dict(objects)
+    del without_object[(request["commit"], request["path"])]
+    probe(record, obj=without_object)
+    probe(record, hf={})
+    probe(record, anc=set())
+    probe(record, ex=set())

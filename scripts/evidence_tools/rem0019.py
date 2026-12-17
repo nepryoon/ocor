@@ -6311,3 +6311,247 @@ def role_scan_cycle9(record: object, head: object) -> Row:
     same("cycle9 review not invented", not_invented, True)
 
     return {"head": head_text, "compared_fields": compared[0], "errors": errors}
+
+
+COHERENCE_KEYS: frozenset[str] = frozenset(
+    {"agent", "iterations", "model", "provider", "role"}
+)
+COHERENCE_ITALIAN = re.compile(
+    r"\b(della|delle|degli|che|una|sono|nella|questo|questa|iterazione|decisione)\b"
+)
+
+
+def _scan_bytes_mapping(value: object, field: str) -> Mapping[str, bytes]:
+    if not isinstance(value, Mapping):
+        raise ValueError(f"{field} is not an object")
+    checked: dict[str, bytes] = {}
+    for key, item in value.items():
+        if not isinstance(key, str):
+            raise ValueError(f"{field} key is not a string")
+        if not isinstance(item, bytes):
+            raise ValueError(f"{field} value is not bytes")
+        checked[key] = item
+    return checked
+
+
+def _scan_objects(value: object, field: str) -> Mapping[tuple[str, str], bytes]:
+    if not isinstance(value, Mapping):
+        raise ValueError(f"{field} is not an object")
+    checked: dict[tuple[str, str], bytes] = {}
+    for key, item in value.items():
+        if (
+            not isinstance(key, tuple)
+            or len(key) != 2
+            or not all(isinstance(part, str) for part in key)
+        ):
+            raise ValueError(f"{field} key is not a commit and path pair")
+        if not isinstance(item, bytes):
+            raise ValueError(f"{field} value is not bytes")
+        checked[(key[0], key[1])] = item
+    return checked
+
+
+def _scan_names(value: object, field: str) -> set[str]:
+    if isinstance(value, (str, bytes)) or not isinstance(value, Collection):
+        raise ValueError(f"{field} is not a collection of strings")
+    names: set[str] = set()
+    for item in value:
+        if not isinstance(item, str):
+            raise ValueError(f"{field} contains a non-string")
+        names.add(item)
+    return names
+
+
+def coherence_scan(
+    record: object,
+    *,
+    objects: Mapping[tuple[str, str], bytes],
+    head_files: Mapping[str, bytes],
+    ancestors: Collection[str],
+    existing_paths: Collection[str],
+) -> Row:
+    """Record-roles coherence scan of the REM-0060 iteration-6 record.
+
+    Ported from row 280 of the OCOR-DEV-REM-0075 inventory,
+    ``rem-0060/iter6/coherence_scan.py``, SHA-256
+    ``fa17106063c170651cfe60201342097dbe47fcd69922129de962c3cdb3c498ff``.
+    The source reads a record file and runs Git and filesystem probes; only
+    the comparison is transferred. The caller supplies the decoded record, the
+    bytes of every ``git show <commit>:<path>`` the record cites, the bytes of
+    the cited files on the head, the commits in the history of the head and
+    the paths that exist as regular files.
+
+    Every malformed value the source would have failed on later raises
+    ``ValueError`` here: the typed error of the module.
+    """
+    document = _scan_mapping(record, "record")
+    shown = _scan_objects(objects, "objects")
+    heads = _scan_bytes_mapping(head_files, "head_files")
+    history = _scan_names(ancestors, "ancestors")
+    existing = _scan_names(existing_paths, "existing_paths")
+    errors: list[str] = []
+    compared = [0]
+    identities: set[tuple[object, object, object]] = set()
+    for implementer in _scan_mappings(
+        document.get("implementers", []), "implementers"
+    ):
+        compared[0] += 1
+        if set(implementer) != COHERENCE_KEYS:
+            errors.append(
+                f"implementer keys {sorted(implementer)} differ from "
+                f"{sorted(COHERENCE_KEYS)}"
+            )
+        identities.add(
+            (
+                implementer.get("agent"),
+                implementer.get("model"),
+                implementer.get("provider"),
+            )
+        )
+    roles = _scan_mapping(document.get("roles") or {}, "roles")
+    for implementer in _scan_mappings(
+        roles.get("implementers", []), "roles.implementers"
+    ):
+        compared[0] += 1
+        identity = (
+            implementer.get("agent"),
+            implementer.get("model"),
+            implementer.get("provider"),
+        )
+        if identity not in identities:
+            errors.append(f"roles.implementers {implementer} not in implementers")
+    review = _scan_mapping(
+        document.get("preventive_review") or {}, "preventive_review"
+    )
+    role = roles.get("preventive_reviewer")
+    if review and role:
+        compared[0] += 1
+        reviewer = _scan_mapping(
+            review.get("reviewer", {}), "preventive_review.reviewer"
+        )
+        authority = _scan_mapping(role, "roles.preventive_reviewer")
+        for key in ("agent", "model", "provider"):
+            if reviewer.get(key) != authority.get(key):
+                errors.append(
+                    f"preventive reviewer {key}: {reviewer.get(key)!r} vs roles "
+                    f"{authority.get(key)!r}"
+                )
+        if review.get("reserve_reviewer") != authority.get("reserve_reviewer"):
+            errors.append(
+                "reserve flag of the preventive reviewer differs between "
+                "preventive_review and roles"
+            )
+    for item in _scan_mappings(
+        document.get("decided_requests", []), "decided_requests"
+    ):
+        request = _scan_string(
+            _scan_field(item, "id", "decided_requests[]"), "decided_requests[].id"
+        )
+        path = _scan_string(
+            _scan_field(item, "path", "decided_requests[]"),
+            "decided_requests[].path",
+        )
+        for commit_key, digest_key in (
+            ("commit", "sha256"),
+            ("disposition_commit", "disposition_sha256"),
+        ):
+            commit = _scan_string(
+                _scan_field(item, commit_key, "decided_requests[]"),
+                f"decided_requests[].{commit_key}",
+            )
+            digest = _scan_string(
+                _scan_field(item, digest_key, "decided_requests[]"),
+                f"decided_requests[].{digest_key}",
+            )
+            compared[0] += 1
+            content = shown.get((commit, path))
+            if content is None or hashlib.sha256(content).hexdigest() != digest:
+                errors.append(
+                    f"{request}: {path} at {commit[:12]} does not have sha256 "
+                    f"{digest[:12]}"
+                )
+            if len(commit) != 40 or len(digest) != 64:
+                errors.append(f"{request}: abbreviated commit or digest")
+        compared[0] += 1
+        disposition = _scan_string(
+            _scan_field(item, "disposition_sha256", "decided_requests[]"),
+            "decided_requests[].disposition_sha256",
+        )
+        if hashlib.sha256(heads.get(path, b"")).hexdigest() != disposition:
+            errors.append(
+                f"{request}: the file on the head is not byte-identical to the "
+                "disposition commit"
+            )
+    commits: dict[str, str] = {}
+    for key, value in _scan_mapping(document.get("tdd", {}), "tdd").items():
+        if isinstance(value, Mapping) and "commit" in value:
+            commits[key] = _scan_string(value["commit"], f"tdd.{key}.commit")
+    self_check = _scan_mapping(
+        document.get("input_robustness_self_check", {}),
+        "input_robustness_self_check",
+    )
+    refactor = self_check.get("refactor")
+    if refactor:
+        commits["self_check.refactor"] = _scan_string(
+            refactor, "input_robustness_self_check.refactor"
+        )
+    for kind in ("red", "green"):
+        for index, entry_commit in enumerate(
+            _scan_list(
+                self_check.get(kind, []), f"input_robustness_self_check.{kind}"
+            )
+        ):
+            commits[f"self_check.{kind}[{index}]"] = _scan_string(
+                entry_commit, f"input_robustness_self_check.{kind}[]"
+            )
+    for label, commit in commits.items():
+        compared[0] += 1
+        if commit not in history:
+            errors.append(f"{label}: commit {commit} not in the history of the head")
+    planned = _scan_mapping(
+        document.get("requalifications_planned", {}), "requalifications_planned"
+    )
+    for entry in _scan_mappings(
+        planned.get("classification", []),
+        "requalifications_planned.classification",
+    ):
+        compared[0] += 1
+        task = _scan_string(
+            _scan_field(
+                entry, "task_id", "requalifications_planned.classification[]"
+            ),
+            "requalifications_planned.classification[].task_id",
+        )
+        latest = _scan_string(
+            _scan_field(
+                entry, "latest_record", "requalifications_planned.classification[]"
+            ),
+            "requalifications_planned.classification[].latest_record",
+        )
+        if latest not in existing:
+            errors.append(f"{task}: latest record {latest} missing")
+
+    def walk(value: object, path: str) -> None:
+        if isinstance(value, Mapping):
+            for key, item in value.items():
+                walk(item, f"{path}.{key}")
+        elif isinstance(value, list):
+            for index, item in enumerate(value):
+                walk(item, f"{path}[{index}]")
+        elif isinstance(value, str) and " " in value:
+            compared[0] += 1
+            if COHERENCE_ITALIAN.search(value):
+                errors.append(
+                    f"{path}: free text not in the language of the record: "
+                    f"{value[:80]!r}"
+                )
+
+    walk(
+        {
+            key: value
+            for key, value in document.items()
+            if key != "acceptance_criteria_results"
+        },
+        "record",
+    )
+    return {"fields_compared": compared[0], "errors": errors}
