@@ -5724,3 +5724,158 @@ modulo di test SHA-256
 Nessuna campagna in questa iterazione: il perimetro del trasferimento è ancora
 aperto, la campagna qualificante si esegue quando l'unità è completa. Nessun
 credito alla campagna successiva; sigilli, stato probatorio e claim invariati.
+
+## REM-0075, iterazione 52 di stima 3, senza limite di iterazioni per decisione del PO
+
+Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa iterazione;
+i lavori precedenti sono di Codex (OpenAI, `gpt-6.3-astra`) e di OpenCode con
+SubQ Savant 1.4. Iterazione 52, ciclo 0. Passaggio di mano ricontrollato prima
+dell'uso: HEAD `1a665cc8`, worktree pulito e allineato al remoto; la suite
+ereditata degli strumenti di evidenza ha 893 casi, come registra
+l'iterazione 51, e dopo le modifiche il run completo dà 951 PASS, con i 58
+nuovi.
+
+La decisione `REM-0075-TRANSFER-PERIMETER (2026-12-17)` ha adottato l'opzione 1,
+il trasferimento completo delle righe residue, una per iterazione. Questa
+iterazione prosegue il trasferimento. Scelta della riga: la successiva della
+famiglia `produce` non coperta da una sezione di port del dossier e con sorgente
+presente, cioè la riga 198 `rem-0071/cycle0-disposition/seal.py`, con digest
+coincidente. Le righe 187 e 188 (`rem-0019-r1m/complete_qualification.py` e
+`rem-0019-r1m/qualification_reports.py`) sono assenti dalla posizione originale
+e restano fra le 14 assenze già registrate.
+
+### Inventario residuo rimisurato
+
+Comando: lettura delle righe 111–315 di questo dossier, scarto delle sette righe
+`ops`, verifica della presenza di ciascun percorso nella posizione originale
+`~/.ocor-codex/<percorso>` con `os.path.isfile` senza link e confronto dello
+SHA-256 dichiarato.
+
+Esito: 205 righe di tabella, 198 dopo lo scarto delle sette righe `ops`; 184
+presenti nella posizione originale con digest coincidente; 14 assenti, nessun
+digest difforme. Tredici assenze sono quelle già coperte dalle fonti
+alternative dichiarate all'iterazione 10; la quattordicesima è la riga 133
+`rem-0019-r1m/check_evidence.py`, non elencata là, della cui assenza do atto
+senza attribuirle una copia. La misura coincide con quella delle iterazioni
+25–51.
+
+### Sorgente
+
+- `rem-0071/cycle0-disposition/seal.py`, riga 198 dell'inventario, SHA-256
+  `5f58e547971b91605dc34c01567aefa1c49853f0b3a20864dc3656e5697292ce`,
+  92 righe, file regolare senza link nella posizione originale, con digest
+  coincidente; riscontro `assurance/OCOR-DEV-REM-0071-RCCAD/OCOR-DEV-REM-0071.json:1608`.
+- La classificazione dell'iterazione 10 assegna la riga alla famiglia
+  `produce`: «Generazione di record, lettura JUnit, raw, manifest e sigilli».
+  Per i programmi misti si trasferisce solo la trasformazione da dati o
+  osservazioni a risultati citati. Restano fuori l'orchestrazione del sigillo,
+  l'accesso a Git e al filesystem, la lettura delle variabili d'ambiente e delle
+  credenziali, la costruzione dei record dei ruoli e della verifica, le
+  scritture di stato e di manifest e la sigillatura.
+
+### Port
+
+Modulo nuovo `scripts/evidence_tools/rem0071.py`. Solo la mappa delle righe dei
+log RED e il raccoglitore dei controlli eseguiti; nessun processo, filesystem,
+Git o tempo reale.
+
+- `marker_lines(lines, marker)`: le due comprensioni del sorgente
+  `[i for i,line in enumerate(lines,1) if 'reports/tests/'+marker+'.py' in line]`
+  e
+  `[i for i,line in enumerate(lines,1) if '::'+marker in line or 'in '+marker in line]`,
+  in un dizionario con `module_lines` e `function_lines`, numerati da 1. Il
+  marker è confrontato alla lettera, non come espressione regolare, e una riga
+  può stare in entrambe le mappe. Rifiuta con `ValueError` righe che non sono una
+  sequenza di stringhe e un marker vuoto o non testuale, compresi i booleani.
+- `redaction_entry(lines, sha256, marker, expected_module_lines, expected_function_lines)`:
+  la voce `dict(sha256=..., module_lines=..., function_lines=...)` che il
+  sorgente accoda dopo `assert len(nodes)==32 and len(funcs)==4`. I valori
+  attesi predefiniti sono 32 e 4, come nel sorgente. Rifiuta con `ValueError`
+  conteggi diversi, un digest che non è 64 cifre esadecimali minuscole e valori
+  attesi negativi, non interi o booleani.
+- `checked(name, values)`: il nome di un controllo con almeno due valori tutti
+  uguali, come il `check(name,*values)` del sorgente che li verifica e accoda il
+  nome alla lista poi scritta in `roles.json`. L'uguaglianza è tipizzata: un
+  booleano non vale come intero e un intero non vale come decimale, a
+  differenza del `==` del sorgente. Rifiuta con `ValueError` meno di due valori,
+  valori diversi e un nome vuoto o non testuale.
+
+### Oracoli
+
+Dal corpo del sorgente, senza importare codice di produzione:
+
+- `test_marker_lines_matches_the_two_source_comprehensions` e
+  `test_a_line_that_carries_both_shapes_belongs_to_both_maps`: le due
+  comprensioni trascritte su un log ridotto alle forme del sorgente, con le
+  posizioni attese scritte a mano, il caso vuoto e la riga che porta entrambe
+  le forme.
+- `test_the_marker_is_literal_and_not_a_regular_expression`: con il marker
+  `a.b` solo la riga che contiene `a.b` è contata, non `axb`.
+- `test_the_source_constants_are_the_ones_the_seal_asserts`: marker, prefisso e
+  conteggi attesi 32 e 4.
+- `test_redaction_entry_is_the_source_dictionary_with_the_full_log`: un log con
+  esattamente 32 righe di modulo e 4 di funzione restituisce il dizionario del
+  sorgente, con le liste attese.
+- `test_redaction_entry_refuses_counts_other_than_32_and_4` e
+  `test_redaction_entry_accepts_other_expected_counts`: 31 righe di modulo,
+  3 di funzione e log vuoto rifiutati con i valori predefiniti; conteggi
+  espliciti uguali a quelli osservati accettati.
+- `test_redaction_entry_refuses_a_malformed_digest`: assente, non testuale,
+  booleano, vuoto, 63 e 65 caratteri, carattere non esadecimale, maiuscole,
+  `z`, non ASCII, bytes e lista rifiutati.
+- `test_marker_lines_refuses_malformed_lines`,
+  `test_marker_lines_refuses_a_malformed_marker`,
+  `test_redaction_entry_refuses_malformed_expected_counts`,
+  `test_checked_refuses_fewer_than_two_values_different_values_or_malformed_values`
+  e `test_checked_refuses_a_malformed_name`: i tipi sbagliati, i booleani al
+  posto dei numeri o delle stringhe, i valori diversi e i campi vuoti sono
+  rifiutati con `ValueError`.
+- `test_checked_returns_the_name_of_equal_values` e
+  `test_redaction_entry_is_deterministic_and_returns_new_objects`: uguaglianza
+  accettata per stringhe e `None`, determinismo, e mutare il primo risultato non
+  cambia il secondo.
+
+### Limiti
+
+Riproduce soltanto la mappa delle righe e la validazione dei dati. Non legge i
+log, non esegue il sigillo, non scrive record o manifest e non attesta che le
+posizioni coincidano con quelle dei due log reali: i risultati sono
+diagnostici, senza credito di qualifica. Rollback per revert del passo.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0071.py --tb=short`.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (al commit `1a665cc8`, modulo assente, insieme di test definitivo) | uscita 1, 58 ERROR (`FileNotFoundError` sul percorso del modulo) | grezza `4251f4586fdcf3e469e54e9a4276b939cdb4deb72e9aae1d8a4f52e62c6dd2c9` |
+| GREEN | uscita 0, 58 PASS | grezza `d9d02cdeba121605e7748b08caa6cbc2621670d7ab4e4da2313278bda6cb681f`; modulo intero: 58 PASS, zero skip |
+
+- Regressione `ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py --tb=short`:
+  951 PASS, zero skip (erano 893: 58 casi nuovi; uscita grezza
+  `9d769f21fec87aa0a8a951970f5489eea6f56f2792bcf3f88eb7aec9e69ba6d2`).
+- `ruff 0.13.1` sui tre file (i due nuovi e il validatore del piano): PASS.
+  `mypy --strict` sul modulo: PASS. `validate_language_policy.py`: PASS.
+  `validate_rccad.py`: PASS_LOCAL_PRECHECK.
+- `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension`:
+  PASS dopo l'ammissione dei due percorsi nuovi nell'elenco di `extension_paths`
+  del validatore e l'assestamento dei due file di piano con il validatore
+  stesso; 37 controlli PASS e 2 NOT_EXECUTED (markdownlint e Mermaid esterni),
+  una seconda esecuzione lascia i due file identici byte per byte (uscita
+  grezza `c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba`).
+- `validate_evidence_input_drift.py --root .`: PASS, 75 task, 980 input,
+  nessuna deriva.
+- Guard dell'aggregato (`test_kind_teardown_observation.py`,
+  `test_qualifying_campaign_guard.py`): 217 PASS, 558 sottocasi (uscita grezza
+  `aaee3fb1f15a4c6c337aa3041efdcff5ea4de8701871c2512d1552651be95311`).
+- `sha256sum -c inputs/normative/SHA256SUMS`: 8/8 OK.
+
+Modulo `scripts/evidence_tools/rem0071.py`, SHA-256
+`708e9727533abd9396d8fabf9ea25da4c42ee481a2b0768e81ec2cd4e3d433be`;
+modulo di test SHA-256
+`85d94993de29d3cb978702ee58fcdba4141e49a442d0019fad5c15d5453b8a79`.
+
+Nessuna campagna in questa iterazione: il perimetro del trasferimento è ancora
+aperto, la campagna qualificante si esegue quando l'unità è completa. Nessun
+credito alla campagna successiva; sigilli, stato probatorio e claim invariati.
