@@ -22214,3 +22214,31 @@ leggere il verdetto di OCOR-DEV-REM-0073-293dc969b156-0 in ~/.ocor-codex/verdict
   aperta. L'integrazione richiede l'allineamento a origin/main (merge non di soli
   metadati), una nuova campagna qualificante e una nuova verifica.
 - Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-17T04:02:23Z — REM-0075 iterazione 16 e attesa di REM-0074
+
+- OpenCode, modello opencode-go/subq-savant-1.4-free, fornitore Subquadratic
+  (SUBQ-IMPLEMENTATORE, 2026-12-16). Implementatore di questa iterazione; i lavori
+  precedenti della riga 186 sono di Codex (OpenAI, gpt-6.3-astra).
+- OCOR-DEV-REM-0075, branch governed/ocor-dev-rem-0075-evidence-tools, commit
+  b56eff84e360082b6361011aedaef90d80ebafac: portata la proiezione marker_repair in
+  scripts/evidence_tools/rem0019.py. Verifica le 28 sezioni del
+  historical-marker-repair.log contro i digest dichiarati e l'ordine atteso, incrocia la
+  corrispondenza del WIP con assertion-map.json (digest, 72 funzioni, 2 asserzioni
+  sostituite) e i 390 casi raccolti con collection-identity.json, e proietta la voce
+  tdd.BACKUP_CIPHERTEXT_MARKER del record di 0019. RED 19 FAILED con AttributeError
+  (uscita normalizzata sha256 ecacedd2…b56d), GREEN 19 PASS (sha256 8c1d95d0…8eb2).
+  Regressione 737 PASS, zero skip; ruff, mypy strict, language policy, validatore del
+  piano (37 PASS, 2 NOT_EXECUTED) e guard dell'aggregato (74 PASS, 558 sottocasi)
+  verdi. Nessuna PR né CI per questo passo.
+- OCOR-DEV-REM-0074: resta in attesa della decisione REM-0074-INTEGRATION-FORK. La
+  richiesta è pubblicata sul branch governed/decision-request-rem0074-integration-fork
+  (commit e34b9037f1625c848c874f4a137df0776b337bb2, sha256 del file
+  2240b4d8aab3c63d642bbeae814f3bb6e78a022bf5dd363e98cecc8d551d71e8, PR #1045) e in
+  questo state sync è registrata nel registro `blockers`. Il candidato sigillato
+  a378918827d43e44257a3169125dd5320a7f9681 non si allinea, non si pubblica e non si
+  integra finché la decisione non è presa.
+- Prossima azione: riprendere OCOR-DEV-REM-0075 da b56eff84 in
+  .ocor/worktrees/rem-0075-evidence-tools, iterazione 17: portare i restanti script del
+  marker (modules.py, run_nodes.py) e il resto del raw della riga 186.
+- Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
