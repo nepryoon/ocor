@@ -22370,3 +22370,45 @@ leggere il verdetto di OCOR-DEV-REM-0073-293dc969b156-0 in ~/.ocor-codex/verdict
 - Prossima azione: riprendere da 1bbd9407, iterazione 25, ricalcolando l'inventario
   residuo e portando il prossimo script del marker con sorgente presente.
 - Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-17T09:14:02Z — REM-0075 iterazione 25: unione JUnit del candidato ricalcolata
+
+- OpenCode, modello opencode-go/subq-savant-1.4-free, fornitore Subquadratic
+  (SUBQ-IMPLEMENTATORE, 2026-12-16). Implementatore di questa iterazione; i lavori
+  precedenti sono di Codex (OpenAI, gpt-6.3-astra).
+- OCOR-DEV-REM-0075, branch governed/ocor-dev-rem-0075-evidence-tools, commit
+  f262be1d: inventario residuo rimisurato (205 righe, 156 residue, 143 presenti in
+  posizione originale con digest coincidente, 13 coperte dalle fonti alternative,
+  nessun digest difforme) e portati in scripts/evidence_tools/rem0019.py
+  case_identity, junit_identities e collection_union dal sesto passo della riga 186
+  (rem0019-assembly-20261014/check.py). RED 3 FAILED (AttributeError), GREEN 3 PASS;
+  modulo 157 PASS, zero skip; regressione 768 PASS; gate verdi.
+- La voce `union` archiviata del record si ricalcola dai 2224 node id raccolti e dal
+  JUnit completo: nessuna mancante, in più o duplicata, esatta. Controprove
+  deterministiche per voce tolta, duplicata e sostituita.
+- Prossima azione: riprendere da f262be1d, iterazione 26, ricalcolando l'inventario
+  residuo e portando il prossimo script del marker con sorgente presente.
+- Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-17T09:40:00Z — REM-0075 iterazione 26: invarianti di proprietà della fixture kind
+
+- OpenCode, modello opencode-go/subq-savant-1.4-free, fornitore Subquadratic
+  (SUBQ-IMPLEMENTATORE, 2026-12-16). Implementatore di questa iterazione; i lavori
+  precedenti sono di Codex (OpenAI, gpt-6.3-astra).
+- OCOR-DEV-REM-0075, branch governed/ocor-dev-rem-0075-evidence-tools, commit
+  67a52b4e: portati in scripts/evidence_tools/rem0019.py fixture_lifecycle e
+  fixture_cleanup_ok dal settimo script del raw del marker con sorgente presente e
+  digest coincidente, rem0019-kind-fix-20261013/test_fixture_cleanup.py (riga 172,
+  SHA-256 e6b0bf5c…, riscontro r1-marker.log:551, test_sources di
+  tdd.KIND_NODE_AND_FIXTURE). RED 11 FAILED (AttributeError, uscita sha256
+  7edfb492…), GREEN 11 PASS (uscita sha256 a2c0b9ec…); modulo 168 PASS, zero skip;
+  regressione 779 PASS; ruff 0.13.1, mypy strict, language policy, piano (37 PASS,
+  2 NOT_EXECUTED), RCCAD, deriva degli input e guard dell'aggregato (74 PASS, 558
+  sottocasi) verdi.
+- Il modello riproduce gli otto casi del sorgente: cluster e volume tornano al
+  valore iniziale, un cluster non preesistente non lascia attacco ed emette la
+  cancellazione, un cluster preesistente si conserva. La distribuzione storica del
+  RED del raw non è riprodotta; i file JSON del probe live non sono nel repository.
+- Prossima azione: riprendere da 67a52b4e, iterazione 27, ricalcolando l'inventario
+  residuo e portando il prossimo script del marker con sorgente presente.
+- Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
