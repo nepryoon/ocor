@@ -7696,3 +7696,162 @@ Nessuna campagna in questa iterazione: il perimetro del trasferimento è
 adottato (opzione 1) e la campagna qualificante si esegue quando l'unità è
 completa. Nessun credito alla campagna successiva; sigilli, stato probatorio e
 claim invariati.
+
+## REM-0075, iterazione 65 di stima 3, senza limite di iterazioni per decisione del PO
+
+Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa
+iterazione; i lavori precedenti sono di Codex (OpenAI, `gpt-6.3-astra`) e di
+OpenCode con SubQ Savant 1.4. Iterazione 65, ciclo 0. Il passaggio di mano si
+ricontrolla prima dell'uso: HEAD `7b146f1a`, worktree pulito; lo stato
+versionato citava `96615f16`, che il branch ha già superato, e valgono i fatti
+del branch.
+
+La decisione `REM-0075-TRANSFER-PERIMETER (2026-12-17)` ha adottato l'opzione
+1, il trasferimento completo delle righe residue, una per iterazione. Questa
+iterazione prosegue il trasferimento. Scelta della riga: la riga successiva del
+gruppo `280,284–289,291,293–294,296` della classificazione, PORT, con sorgente
+presente in posizione originale e non ancora trasferita. È la riga 293
+`rem-0063/cycle9/role_scan_cycle9.py`, che prosegue il port dei confronti sui
+record. I numeri di riga dell'inventario sono quelli di riga di questo dossier,
+come nelle iterazioni precedenti.
+
+### Inventario residuo rimisurato
+
+Comando: lettura delle righe 111–315 di questo dossier, scarto delle sette
+righe `ops`, verifica della presenza di ciascun percorso nella posizione
+originale `~/.ocor-codex/<percorso>` con `os.path.isfile` senza link e
+confronto dello SHA-256 dichiarato.
+
+Esito: 205 righe di tabella, 198 dopo lo scarto delle sette righe `ops`; 184
+presenti nella posizione originale con digest coincidente; 14 assenti, nessun
+digest difforme. Le quattordici assenze sono quelle già registrate
+all'iterazione 61: tredici coperte dalle fonti alternative dichiarate
+all'iterazione 10 e la riga 133 `rem-0019-r1m/check_evidence.py`, non elencata
+là, della cui assenza do atto senza attribuirle una copia.
+
+### Sorgenti
+
+- `rem-0063/cycle9/role_scan_cycle9.py`, riga 293 dell'inventario, SHA-256
+  `ffaac62a4713f12e9e4fffa0bcdc5243c1045617eab22933262c3b50fcc1da6d`, 173
+  righe, file regolare senza link nella posizione originale, con digest
+  coincidente; riscontro
+  `assurance/OCOR-DEV-REM-0063-RCCAD/OCOR-DEV-REM-0063.json:3949`.
+- La classificazione dell'iterazione 10 assegna il gruppo
+  `280,284–289,291,293–294,296` alla classe PORT: «Confronti di coerenza e
+  ruoli fra record e revisioni, distinguendo riparazioni e riesami». Il
+  sorgente legge dalla riga di comando il record JSON e un head e confronta
+  fatti che il record enuncia in più punti: la revisione preventiva con la voce
+  dei ruoli e con le costanti del sorgente (identificativo, esito, head
+  revisionato, agente, modello, fornitore, riserva, limiti di indipendenza); la
+  storia della revisione in testa con quella dei ruoli, compresi duplicati,
+  ripetizione della revisione corrente e insieme degli identificativi;
+  l'implementatore in testa con l'elenco dei ruoli e le costanti, la presenza
+  di una sola voce del ciclo 9 e di almeno due voci DeepSeek; i fornitori
+  esclusi, che devono contenere ogni fornitore coinvolto, non OpenAI e i
+  quattro richiesti (xAI, Google, DeepSeek, Anthropic); il commit, l'head, i
+  commit dei cicli 9 e 8, lo stato, i claim, il controllo del diff del gate
+  pre-campagna e quello del gate locale del ciclo 9, e che la revisione del
+  ciclo 9 non sia inventata. Stampa head, numero di campi confrontati ed
+  errori, ed esce 1 se ce ne sono. Restano fuori la lettura dei file e degli
+  argomenti, la stampa e il codice di uscita.
+
+### Port
+
+Solo logica pura, senza processi, Docker, filesystem, rete o tempo reale.
+Modulo `scripts/evidence_tools/rem0019.py`.
+
+- `role_scan_cycle9(record, head)`: porta l'intero confronto di `main`. Il
+  chiamante fornisce il record già decodificato e l'head. Il risultato è la
+  mappa `{"head", "compared_fields", "errors"}` con lo stesso conteggio e gli
+  stessi errori del sorgente, nello stesso ordine. Non legge i metadati della
+  scansione, come il sorgente.
+- Costanti `CYCLE9_CODE_HEAD`, `CYCLE9_CYCLE8_CODE` e `CYCLE9_REVIEW_ID`, con i
+  valori del sorgente.
+- Ogni valore malformato che il sorgente avrebbe fatto fallire più tardi
+  (record o documento non oggetto, chiave obbligatoria assente, voce di elenco
+  non oggetto, voce della storia senza identificativo, digest o percorso non
+  stringa, fornitore non stringa, scope della voce del ciclo 9 non stringa) qui
+  solleva `ValueError`, l'errore tipizzato del modulo. Il confronto degli head
+  resta un confronto di stringhe, come nel sorgente.
+
+### Test
+
+Dal corpo del sorgente, senza importare codice di produzione
+(`reports/tests/test_rem0075_rem0019.py`):
+
+- `test_role_scan_cycle9`: su un record sintetico che soddisfa ogni confronto,
+  verifica `errors` vuoto, il conteggio uguale a quello dell'oracolo e le
+  costanti.
+- `test_role_scan_cycle9_rejects_malformed_input`: record non oggetto, vuoto o
+  privo delle chiavi usate; head non stringa o vuoto; voce degli implementatori
+  non oggetto; revisore della storia in testa senza le chiavi confrontate;
+  gate locale del ciclo 9 non oggetto; elenco dei fornitori esclusi con un
+  elemento non stringa.
+- `test_role_scan_cycle9_matches_the_source_expressions`: l'oracolo trascrive
+  il sorgente e, su ventidue mutazioni (identificativo della revisione, modello
+  e riserva del revisore, limiti di indipendenza, head revisionato della storia,
+  agente e riserva del revisore della storia, esito della storia nei ruoli,
+  storia duplicata, storia dei ruoli svuotata, fornitori esclusi mancanti o con
+  OpenAI, fornitore di una voce dei ruoli, scope della voce del ciclo 9 senza
+  la frase attesa o senza `cycle 9`, modello dell'implementatore, commit dei
+  cicli 9 e 8, claim E1, stato, esito del diff del gate pre-campagna e del gate
+  locale), confronta conteggio ed errori con il port; ogni mutazione produce
+  almeno un errore. Un head errato produce il solo errore di `argv head`.
+
+### Limiti
+
+Non esegue il sorgente né legge il record reale di REM-0063: il confronto gira
+su un record sintetico. Non riproduce la stampa né il codice di uscita. Il
+record sintetico è una sola scena; le mutazioni coprono un campo per classe.
+Rollback per revert del passo.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0019.py -k 'role_scan_cycle9' --tb=line`.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (funzione assente, modulo al commit precedente) | uscita 1, 3 FAILED con `AttributeError`, 246 deselected | grezza `8db48635acec9a814210a829a4f5876ab64a58fa1b9ad05b4553198b72974250` |
+| GREEN | uscita 0, 3 PASS | grezza `62d602810d99e74dd3e21f007a287b100d57beccaa34f9a5fd0b4d726d7ee114`; modulo intero: 249 PASS, zero skip (`b557c6fb026fbf4a8ef8e0ea67b1124b5ed2863c03bafa640c3efe11b3f4623f`) |
+
+- Regressione `ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py --tb=short`:
+  1144 PASS, zero skip (uscita grezza
+  `a68df34d9e517d28f4fe4e2e141f9b2e2c65a6dfd782c148afdeab11660f1ac9`).
+- `ruff 0.13.1` sui due file: PASS (uscita grezza
+  `5b18764a3ac409af2bbfec2a8c1d4dd48a0c2e610932de4b08d75f5429a6fc46`).
+  `mypy 2.3.1 --strict` sul modulo: PASS (uscita grezza
+  `5d4b6d285b77932e3d08212c3b4974d0a803f98ec60408ac6ccf6a063fa6c19e`).
+- `validate_language_policy.py`: PASS (uscita grezza
+  `ca6cb78dcbe21415365ecd6578a2eb0bf3d22bdcd7ddbae94e31fe19f67cd29d`).
+  `validate_rccad.py`: PASS_LOCAL_PRECHECK (uscita grezza
+  `0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f`).
+- `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension`:
+  PASS, 37 controlli PASS e 2 NOT_EXECUTED (markdownlint e Mermaid
+  esterni), uscita grezza
+  `c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba`.
+- `validate_evidence_input_drift.py --root .`: PASS, 75 task e 980 input
+  controllati, nessuna deriva (uscita grezza
+  `7e3cb72f0929d9a046f65080f61a7c7a79927d8f8cea143841c1a001d7efe0df`).
+- Guard dell'aggregato `validation-closure` (i sette moduli del passo del
+  workflow): 659 PASS, 558 sottocasi, 2 skip (uscita grezza
+  `395fab334c13d37e168d7267bcc23af762f38a6ae550161df521368211b8b337`).
+  L'host ha Node 22.24.0 invece di 20.20.2 e `tsc` 7.0.2 non è disponibile in
+  questo ambiente: i due skip sono `NOT_EXECUTED` per infrastruttura, non
+  superati.
+- `validate_current_evidence_head.py --root .`: PASS (uscita grezza
+  `fdc2e563d580cad33cd7ac48b21debbc91d97995446662f17993e5934448e8b5`).
+  `scripts/validate_alignment_invariants.py` non esiste in questo branch:
+  `NOT_EXECUTED`.
+- `sha256sum -c inputs/normative/SHA256SUMS`: 8/8 OK (uscita grezza
+  `0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34`).
+
+Modulo `scripts/evidence_tools/rem0019.py`, SHA-256
+`25f474fda7aa9150eeea17d1da22760604ee61b9e696c6ffc788bc0cd95d73b7`;
+modulo di test SHA-256
+`77ebd97a976e5f5af0ff5ffaeab9208d2cffd43f04ad1e474db1e2c37a223c96`.
+
+Nessuna campagna in questa iterazione: il perimetro del trasferimento è
+adottato (opzione 1) e la campagna qualificante si esegue quando l'unità è
+completa. Nessun credito alla campagna successiva; sigilli, stato probatorio e
+claim invariati.

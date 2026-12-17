@@ -6010,3 +6010,304 @@ def role_scan_cycle13(
             )
 
     return {"compared_fields": compared[0], "errors": errors}
+
+
+CYCLE9_CODE_HEAD = "1284f91e1c4e110706ca654a27d193d60c7f9152"
+CYCLE9_CYCLE8_CODE = "53c2e3d50f7d3d74677dde695dd89bdd079961f0"
+CYCLE9_REVIEW_ID = "OCOR-DEV-REM-0063-23e92ef60dd8-pre"
+
+
+def role_scan_cycle9(record: object, head: object) -> Row:
+    """Role-coherence scan of the REM-0063 cycle-9 record.
+
+    Ported from row 293 of the OCOR-DEV-REM-0075 inventory,
+    ``rem-0063/cycle9/role_scan_cycle9.py``, SHA-256
+    ``ffaac62a4713f12e9e4fffa0bcdc5243c1045617eab22933262c3b50fcc1da6d``.
+    The source reads a record file and a head from the command line, compares
+    facts the record states in more than one place and prints a summary. Only
+    the comparison is transferred: the caller supplies the decoded record and
+    the head, and receives the head, the number of compared fields and the
+    errors. It does not read the scan metadata.
+
+    Every malformed value the source would have failed on later raises
+    ``ValueError`` here: the typed error of the module.
+    """
+    document = _scan_mapping(record, "record")
+    head_text = _scan_string(head, "head")
+    errors: list[str] = []
+    compared = [0]
+
+    def same(label: str, left: object, right: object) -> None:
+        _scan_same(label, left, right, errors, compared)
+
+    roles = _scan_mapping(_scan_field(document, "roles", "record"), "roles")
+    review = _scan_mapping(
+        _scan_field(document, "preventive_review", "record"), "preventive_review"
+    )
+    role = _scan_mapping(
+        _scan_field(roles, "preventive_reviewer", "roles"),
+        "roles.preventive_reviewer",
+    )
+    reviewer = _scan_mapping(
+        _scan_field(review, "reviewer", "preventive_review"), "preventive_review.reviewer"
+    )
+    same(
+        "request_id",
+        _scan_field(review, "request_id", "preventive_review"),
+        _scan_field(role, "request_id", "roles.preventive_reviewer"),
+    )
+    same(
+        "request_id source",
+        _scan_field(review, "request_id", "preventive_review"),
+        CYCLE9_REVIEW_ID,
+    )
+    same(
+        "result",
+        _scan_field(review, "result", "preventive_review"),
+        _scan_field(role, "result", "roles.preventive_reviewer"),
+    )
+    same(
+        "result source",
+        _scan_field(review, "result", "preventive_review"),
+        "BLOCKING_FINDINGS",
+    )
+    same(
+        "reviewed_head",
+        _scan_field(review, "reviewed_head", "preventive_review"),
+        _scan_field(role, "reviewed_head", "roles.preventive_reviewer"),
+    )
+    for label in ("agent", "model", "provider", "reserve", "independence_limits"):
+        same(
+            f"reviewer.{label}",
+            _scan_field(reviewer, label, "preventive_review.reviewer"),
+            _scan_field(role, label, "roles.preventive_reviewer"),
+        )
+    same(
+        "reviewer.agent source",
+        _scan_field(reviewer, "agent", "preventive_review.reviewer"),
+        "Cursor CLI",
+    )
+    same(
+        "reviewer.model source",
+        _scan_field(reviewer, "model", "preventive_review.reviewer"),
+        "cursor-grok-4.6-xhigh",
+    )
+    same(
+        "reviewer.provider source",
+        _scan_field(reviewer, "provider", "preventive_review.reviewer"),
+        "xAI",
+    )
+    same(
+        "reviewer.reserve source",
+        _scan_field(reviewer, "reserve", "preventive_review.reviewer"),
+        True,
+    )
+
+    history = _scan_mappings(
+        _scan_field(document, "preventive_review_history", "record"),
+        "preventive_review_history",
+    )
+    role_history = _scan_mappings(
+        _scan_field(roles, "preventive_review_history", "roles"),
+        "roles.preventive_review_history",
+    )
+    by_request: dict[str, Mapping[str, object]] = {}
+    for item in role_history:
+        compared[0] += 1
+        request_id = _scan_string(
+            _scan_field(item, "request_id", "roles.preventive_review_history[]"),
+            "roles.preventive_review_history[].request_id",
+        )
+        if request_id in by_request:
+            errors.append(f"duplicate role history {request_id}")
+        by_request[request_id] = item
+    seen: set[str] = set()
+    for item in history:
+        compared[0] += 1
+        request_id = _scan_string(
+            _scan_field(item, "request_id", "preventive_review_history[]"),
+            "preventive_review_history[].request_id",
+        )
+        if request_id in seen:
+            errors.append(f"duplicate history request {request_id}")
+        seen.add(request_id)
+        if request_id == _scan_field(review, "request_id", "preventive_review"):
+            errors.append("history request id repeats the current review")
+        other = by_request.get(request_id)
+        if other is None:
+            errors.append(f"history request {request_id} missing from roles")
+            continue
+        same(
+            f"history {request_id} result",
+            _scan_field(item, "result", "preventive_review_history[]"),
+            _scan_field(other, "result", "roles.preventive_review_history[]"),
+        )
+        same(
+            f"history {request_id} reviewed_head",
+            _scan_field(item, "reviewed_head", "preventive_review_history[]"),
+            _scan_field(other, "reviewed_head", "roles.preventive_review_history[]"),
+        )
+        item_reviewer = _scan_mapping(
+            _scan_field(item, "reviewer", "preventive_review_history[]"),
+            "preventive_review_history[].reviewer",
+        )
+        for label in ("agent", "model", "provider"):
+            same(
+                f"history {request_id} {label}",
+                _scan_field(item_reviewer, label, "preventive_review_history[].reviewer"),
+                _scan_field(other, label, "roles.preventive_review_history[]"),
+            )
+        same(
+            f"history {request_id} reserve",
+            _scan_field(item_reviewer, "reserve", "preventive_review_history[].reviewer"),
+            _scan_field(other, "reserve", "roles.preventive_review_history[]"),
+        )
+    compared[0] += 1
+    if set(by_request) != seen:
+        errors.append(
+            f"history request ids differ roles_only={sorted(set(by_request) - seen)} "
+            f"top_only={sorted(seen - set(by_request))}"
+        )
+
+    implementer = _scan_mapping(
+        _scan_field(document, "implementer", "record"), "implementer"
+    )
+    listed = _scan_mappings(_scan_field(roles, "implementers", "roles"), "roles.implementers")
+    matched = [
+        item
+        for item in listed
+        if item.get("agent") == implementer.get("agent")
+        and item.get("model") == implementer.get("model")
+        and item.get("provider") == implementer.get("provider")
+    ]
+    compared[0] += 1
+    if not matched:
+        errors.append("top-level implementer identity is absent from roles.implementers")
+    same("implementer.agent", implementer.get("agent"), "Grok Build")
+    same("implementer.model", implementer.get("model"), "grok-4.7")
+    same("implementer.provider", implementer.get("provider"), "xAI")
+    cycle9 = []
+    for item in listed:
+        if (
+            item.get("agent") == "Grok Build"
+            and item.get("model") == "grok-4.7"
+            and item.get("provider") == "xAI"
+        ):
+            scope = item.get("scope", "")
+            if not isinstance(scope, str):
+                raise ValueError("roles.implementers[].scope is not a string")
+            if "cycle 9" in scope:
+                cycle9.append(item)
+    compared[0] += 1
+    if len(cycle9) != 1:
+        errors.append(f"cycle-9 implementer entries: {len(cycle9)}")
+    deepseek = [item for item in listed if item.get("provider") == "DeepSeek"]
+    compared[0] += 1
+    if len(deepseek) < 2:
+        errors.append(f"DeepSeek implementer entries: {len(deepseek)}")
+    excluded = _scan_strings(
+        _scan_field(roles, "verifier_excluded_providers", "roles"),
+        "roles.verifier_excluded_providers",
+    )
+    providers = {
+        _scan_string(item.get("provider"), "roles.implementers[].provider") for item in listed
+    }
+    providers.add(
+        _scan_string(reviewer.get("provider"), "preventive_review.reviewer.provider")
+    )
+    for item in history:
+        item_reviewer = _scan_mapping(
+            _scan_field(item, "reviewer", "preventive_review_history[]"),
+            "preventive_review_history[].reviewer",
+        )
+        providers.add(
+            _scan_string(
+                item_reviewer.get("provider"),
+                "preventive_review_history[].reviewer.provider",
+            )
+        )
+    for provider in sorted(providers):
+        same(f"excluded contains {provider}", provider in excluded, True)
+    same("OpenAI excluded", "OpenAI" in excluded, False)
+    for required in ("xAI", "Google", "DeepSeek", "Anthropic"):
+        same(f"excluded required {required}", required in excluded, True)
+
+    same("commit", _scan_field(document, "commit", "record"), CYCLE9_CODE_HEAD)
+    same("argv head", head_text, CYCLE9_CODE_HEAD)
+    repair9 = _scan_mapping(
+        _scan_field(document, "repair_cycle_9", "record"), "repair_cycle_9"
+    )
+    repair8 = _scan_mapping(
+        _scan_field(document, "repair_cycle_8", "record"), "repair_cycle_8"
+    )
+    same(
+        "repair_cycle_9.code_commit",
+        _scan_field(repair9, "code_commit", "repair_cycle_9"),
+        CYCLE9_CODE_HEAD,
+    )
+    same(
+        "repair_cycle_8.code_commit",
+        _scan_field(repair8, "code_commit", "repair_cycle_8"),
+        CYCLE9_CYCLE8_CODE,
+    )
+    same("status", _scan_field(document, "status", "record"), "CANDIDATE")
+    claims = _scan_mapping(_scan_field(document, "claims", "record"), "claims")
+    same("claims.E1", claims.get("E1"), 0)
+    same("claims.E2", claims.get("E2"), 0)
+    same("claims.Verified", claims.get("Verified"), 0)
+    same("claims.runtime", claims.get("runtime_conformance"), "NOT_ESTABLISHED")
+    same("claims.PoC_GO", claims.get("PoC_GO"), "NO-GO")
+    same("claims.Production_readiness", claims.get("Production_readiness"), "NO-GO")
+    pre_campaign = _scan_mapping(
+        _scan_field(document, "pre_campaign_gate", "record"), "pre_campaign_gate"
+    )
+    gate = _scan_mapping(
+        _scan_field(pre_campaign, "git_diff_check", "pre_campaign_gate"),
+        "pre_campaign_gate.git_diff_check",
+    )
+    same(
+        "pre_campaign git_diff status",
+        _scan_field(gate, "status", "pre_campaign_gate.git_diff_check"),
+        "NOT_GREEN",
+    )
+    same(
+        "pre_campaign git_diff disposition",
+        _scan_field(gate, "disposition", "pre_campaign_gate.git_diff_check"),
+        "OPEN_PO_DECISION_REQUIRED",
+    )
+    local_gate = _scan_mapping(
+        _scan_field(repair9, "local_gate", "repair_cycle_9"), "repair_cycle_9.local_gate"
+    )
+    cycle9_gate = _scan_mapping(
+        _scan_field(local_gate, "git_diff_check", "repair_cycle_9.local_gate"),
+        "repair_cycle_9.local_gate.git_diff_check",
+    )
+    same(
+        "cycle9 git_diff status",
+        _scan_field(cycle9_gate, "status", "repair_cycle_9.local_gate.git_diff_check"),
+        "NOT_GREEN",
+    )
+    same(
+        "cycle9 git_diff disposition",
+        _scan_field(
+            cycle9_gate, "disposition", "repair_cycle_9.local_gate.git_diff_check"
+        ),
+        "OPEN_PO_DECISION_REQUIRED",
+    )
+    same(
+        "cycle9 local gate",
+        _scan_field(local_gate, "status", "repair_cycle_9.local_gate"),
+        "NOT_RUN",
+    )
+    not_invented = (
+        "has not returned"
+        in _scan_string(
+            _scan_field(cycle9[0], "scope", "roles.implementers[cycle 9]"),
+            "roles.implementers[cycle 9].scope",
+        )
+        if cycle9
+        else False
+    )
+    same("cycle9 review not invented", not_invented, True)
+
+    return {"head": head_text, "compared_fields": compared[0], "errors": errors}
