@@ -3481,3 +3481,135 @@ Comando dalla radice con Python 3.12.11:
 - Guard dell'aggregato: `test_kind_teardown_observation.py`, 74 PASS e 558 sottocasi.
 
 Nessun credito alla campagna successiva; sigilli, stato probatorio e claim invariati.
+
+## REM-0075, iterazione 33 di stima 3, senza limite di iterazioni per decisione del PO
+
+Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa iterazione;
+i lavori precedenti sono di Codex (OpenAI, `gpt-6.3-astra`).
+Iterazione 33, ciclo 0. Inventario residuo rimisurato e contratto prima del RED
+sulla riga 146, la prima riga residua in ordine di tabella non ancora coperta.
+Passaggio di mano ricontrollato prima dell'uso: HEAD `510b9102`, worktree pulito,
+modulo ereditato 191 PASS, inventario rieseguito e coincidente con quello
+ereditato.
+
+### Inventario residuo rimisurato
+
+Comando: estrazione delle tre colonne fra backtick delle righe 111–315 di
+questo dossier, scarto delle sette righe `ops` e dei cinque nomi già trasferiti
+(`check_evidence.py`, `ast_compare.py`, `register_control_plane.py`,
+`supply_chain.py`, `supply_scan.py`), verifica della presenza di ciascun
+percorso nella posizione originale `~/.ocor-codex/<percorso>` con
+`os.path.isfile` senza link e confronto dello SHA-256 dichiarato.
+
+Esito: 205 righe di tabella, 156 residue; 143 presenti nella posizione
+originale con digest coincidente; 13 assenti dalla posizione originale e
+coperte dalle fonti alternative dichiarate (2 dai file
+`rem-0019-marker/modules.py` e `run_nodes.py`, 2 da
+`rem0019-assembly-20261014/qualification_reports.py` e
+`rem0019-codex-20261012/gates.py`, 9 dai log del 20261011–20261012); nessun
+digest difforme. Coincide con la misura registrata all'iterazione 10 e
+rimisurata alle iterazioni 25–32.
+
+Dopo il port della riga 145 all'iterazione 32, la riga 146 è la prima riga
+residua in ordine di tabella non ancora coperta.
+
+### Sorgente
+
+- `ocor-dev-0051-repair1/campaign/mutation_probe.py`, riga 146 dell'inventario,
+  SHA-256
+  `76805faa60ffc7b1fba70528994822b41fd7cc79f1bca717747ba760dd425fce`,
+  presente nella posizione originale con digest coincidente; riscontro
+  `evidence/G5/OCOR-DEV-0051.json:146`.
+- La classificazione dell'iterazione 10 assegna le righe 146–150 e 152–153 alla
+  classe PORT: «Esito per mutante e sintesi dei sopravvissuti o del ripristino
+  nei record G5 di 0051–0055 e 0058–0059. Conservare separatamente il risultato
+  del controllo senza mutazione». Lo script di 0051 legge il sorgente di
+  `memory/stores.py`, porta una tabella di 22 mutanti `vecchio -> nuovo`,
+  pretende che ogni frammento vecchio compaia esattamente una volta, scrive il
+  testo mutato, esegue la suite del task, registra codice di uscita, uccisione e
+  sintesi, ripristina l'originale in `finally`, scrive il documento dei
+  risultati ordinato e stampa `ALL_KILLED` o `SURVIVORS`.
+
+### Port
+
+Solo logica pura: nessun processo, thread, Docker, filesystem, rete o tempo
+reale; l'esecuzione della suite arriva come funzione del chiamante e le sue
+uscite come dati.
+
+- `mutant_source(source, old, new)`: applica un mutante al sorgente originale.
+  `old` è un frammento non vuoto che deve comparire esattamente una volta;
+  `new` può essere vuoto. Il rifiuto per frammento assente o ripetuto è
+  l'asserzione del sorgente tradotta in `ValueError`.
+- `probe_result(exit_code, stdout, stderr)`: il record di un'esecuzione.
+  `killed` è vero se e solo se il codice di uscita è diverso da zero; la sintesi
+  è l'ultima riga non vuota di stdout, oppure gli ultimi 200 caratteri di
+  stderr quando stdout non ha righe.
+- `mutation_probe(source, mutants, run)`: il record del probe. Esegue prima il
+  controllo senza mutazione e lo conserva separatamente, fuori dal verdetto;
+  poi applica ogni mutante al sorgente originale, mai al testo già mutato, e lo
+  esegue nell'ordine della tabella. Restituisce `control`, `mutants`,
+  `survivors` nell'ordine della tabella e `verdict`, `ALL_KILLED` quando nessun
+  mutante sopravvive, `SURVIVORS` altrimenti. `run(nome, sorgente)` restituisce
+  la riga del tentativo con `exit_code`, `stdout` e `stderr`.
+- `probe_document(outcomes)`: il documento scritto dal sorgente, con le voci
+  validate chiuse e serializzate in ordine di nome, indentate di due spazi e con
+  un a capo finale.
+
+Ogni funzione rifiuta con `ValueError` tipi sbagliati, booleani al posto di
+interi, stringhe vuote dove la norma chiede un frammento o un nome, coppie di
+mutante non di due stringhe, righe di tentativo con chiavi mancanti o in più e
+`killed` incoerente con il codice di uscita.
+
+### Oracoli
+
+Dal corpo del sorgente:
+
+- `mutant_source`: la sostituzione su un frammento unico; il rifiuto per
+  frammento assente e per frammento ripetuto, che è il caso dell'asserzione.
+- `probe_result`: la tabella di verità di `killed` sui codici 0, 1 e 2; la
+  scelta fra ultima riga di stdout e coda di 200 caratteri di stderr, con
+  stdout vuoto, di soli spazi e con riga finale vuota.
+- `mutation_probe`: la sequenza delle chiamate registrata dal runner di prova è
+  controllo, poi ogni mutante, ciascuno costruito sull'originale; un mutante
+  sopravvissuto cambia il verdetto; l'insieme vuoto di mutanti dà `ALL_KILLED`,
+  come l'`all` su un dizionario vuoto del sorgente.
+- `probe_document`: uguaglianza con `json.dumps(rows, indent=2, sort_keys=True)
+  + "\n"`, la stessa espressione del sorgente, e il caso vuoto `{}`.
+
+Controprove: per ogni funzione, tipi sbagliati (`None`, bool al posto di
+intero, float al posto di intero, bytes al posto di stringhe, tuple di lunghezza
+sbagliata, mapping con chiavi non ammesse) sono rifiutati con `ValueError`.
+
+### Limiti
+
+Non esegue la suite, non scrive né muta alcun file e non legge il repository:
+riproduce i soli predicati sui dati, al digest dichiarato. Non attesta che i
+mutanti reali siano stati uccisi né che il difetto esista nel runtime corrente:
+i risultati sono diagnostici, senza credito di qualifica. Le righe 147–155 e
+177 restano da portare. Rollback per revert del passo.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0019.py -k 'mutant_source or probe_result or mutation_probe or probe_document' --tb=line`.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (funzioni assenti, modulo al commit precedente) | uscita 1, 4 FAILED con `AttributeError` | grezza `09bf724326453a7bffe47e48e39a05e8ba1de4ea08fde360f60ca98e0090404d` |
+| GREEN | uscita 0, 4 PASS | grezza `21a5920cae7b389927634410f92e12579063b95609d25b28b524bccc8d0af34b`; modulo intero: 195 PASS, zero skip |
+
+- Il primo tentativo di GREEN ha mostrato un'attesa errata del test: lo
+  scarto del frammento `beta` lascia il newline che lo segue. Il tentativo è
+  diagnostico e non conta; è stato corretto il test, non il codice, e il GREEN
+  sopra è la riesecuzione.
+- Regressione `ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py --tb=short`:
+  806 PASS, zero skip.
+- `ruff 0.13.1` sui due file: PASS. `mypy --strict` sul modulo: PASS.
+  `validate_language_policy.py`: PASS. `validate_rccad.py`: PASS_LOCAL_PRECHECK.
+  `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension`:
+  PASS, 37 controlli PASS e 2 NOT_EXECUTED. `validate_evidence_input_drift.py --root .`:
+  PASS, nessun finding.
+- Guard dell'aggregato: `test_kind_teardown_observation.py`, 74 PASS e 558
+  sottocasi.
+
+Nessun credito alla campagna successiva; sigilli, stato probatorio e claim invariati.

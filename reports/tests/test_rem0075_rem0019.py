@@ -2995,3 +2995,127 @@ def test_pre_stop_lease_after_reset(tool: Any) -> None:
     ):
         with pytest.raises(ValueError):
             tool.pre_stop_lease_after_reset(**(valid | bad))
+
+
+def test_mutant_source(tool: Any) -> None:
+    assert tool.mutant_source("a = 1\nb = 2\n", "a = 1", "a = 9") == "a = 9\nb = 2\n"
+    assert tool.mutant_source("x\ny\n", "x\n", "") == "y\n"
+    assert tool.mutant_source("anchor", "anchor", "anchor + more") == "anchor + more"
+    for source, old in (("a", "b"), ("aa", "a"), ("", "a")):
+        with pytest.raises(ValueError):
+            tool.mutant_source(source, old, "z")
+    for bad in (
+        {"source": None},
+        {"source": b"a"},
+        {"source": 1},
+        {"old": ""},
+        {"old": None},
+        {"old": b"a"},
+        {"new": None},
+        {"new": b"z"},
+    ):
+        valid = dict(source="a", old="a", new="z")
+        with pytest.raises(ValueError):
+            tool.mutant_source(**(valid | bad))
+
+
+def test_probe_result(tool: Any) -> None:
+    assert tool.probe_result(0, "1 passed\n", "") == {
+        "exit_code": 0,
+        "killed": False,
+        "summary": "1 passed",
+    }
+    assert tool.probe_result(1, "", "") == {
+        "exit_code": 1,
+        "killed": True,
+        "summary": "",
+    }
+    assert tool.probe_result(2, "x\ny\n", "z") == {
+        "exit_code": 2,
+        "killed": True,
+        "summary": "y",
+    }
+    long = "e" * 250
+    assert tool.probe_result(1, "  \n", long)["summary"] == long[-200:]
+    for bad in (
+        {"exit_code": True},
+        {"exit_code": 0.0},
+        {"exit_code": "0"},
+        {"stdout": None},
+        {"stdout": b"x"},
+        {"stderr": 1},
+    ):
+        valid = dict(exit_code=0, stdout="ok", stderr="")
+        with pytest.raises(ValueError):
+            tool.probe_result(**(valid | bad))
+
+
+def test_mutation_probe(tool: Any) -> None:
+    source = "alpha\nbeta\n"
+    mutants = {"m1": ("alpha", "wrong"), "m2": ("beta", "")}
+    calls: list[tuple[str, str]] = []
+
+    def run(name: str, text: str) -> dict[str, Any]:
+        calls.append((name, text))
+        return {"exit_code": 1, "stdout": f"ran {name}", "stderr": ""}
+
+    row = tool.mutation_probe(source, mutants, run)
+    assert row["control"] == {"exit_code": 1, "killed": True, "summary": "ran control"}
+    assert row["mutants"] == {
+        "m1": {"exit_code": 1, "killed": True, "summary": "ran m1"},
+        "m2": {"exit_code": 1, "killed": True, "summary": "ran m2"},
+    }
+    assert row["verdict"] == "ALL_KILLED" and row["survivors"] == []
+    assert calls == [("control", source), ("m1", "wrong\nbeta\n"), ("m2", "alpha\n\n")]
+
+    def survivor(name: str, text: str) -> dict[str, Any]:
+        return {"exit_code": 0 if name == "m2" else 1, "stdout": name, "stderr": ""}
+
+    row = tool.mutation_probe(source, mutants, survivor)
+    assert row["verdict"] == "SURVIVORS" and row["survivors"] == ["m2"]
+    empty = tool.mutation_probe(source, {}, run)
+    assert empty["mutants"] == {} and empty["verdict"] == "ALL_KILLED"
+    for bad_mutants in (
+        None,
+        [],
+        {"m": ("a",)},
+        {"m": "ab"},
+        {"m": (1, "b")},
+        {"m": ("a", 1)},
+        {"m": ("a", "b", "c")},
+    ):
+        with pytest.raises(ValueError):
+            tool.mutation_probe(source, bad_mutants, run)
+    with pytest.raises(ValueError):
+        tool.mutation_probe(source, mutants, None)
+    for bad_attempt in (
+        None,
+        {},
+        {"exit_code": 0, "stdout": ""},
+        {"exit_code": True, "stdout": "", "stderr": ""},
+        {"exit_code": 0, "stdout": None, "stderr": ""},
+        {"exit_code": 0, "stdout": "", "stderr": "", "extra": 1},
+    ):
+        with pytest.raises(ValueError):
+            tool.mutation_probe(source, {"m": ("a", "b")}, lambda n, t: bad_attempt)
+
+
+def test_probe_document(tool: Any) -> None:
+    rows = {
+        "b": {"exit_code": 1, "killed": True, "summary": "x"},
+        "a": {"exit_code": 0, "killed": False, "summary": ""},
+    }
+    assert tool.probe_document(rows) == encode(rows)
+    assert tool.probe_document({}) == b"{}\n"
+    for bad in (
+        None,
+        {"": {"exit_code": 0, "killed": False, "summary": ""}},
+        {"m": None},
+        {"m": {"exit_code": 0, "killed": True, "summary": ""}},
+        {"m": {"exit_code": True, "killed": True, "summary": ""}},
+        {"m": {"exit_code": 0, "killed": False}},
+        {"m": {"exit_code": 0, "killed": False, "summary": 1}},
+        {"m": {"exit_code": 0, "killed": False, "summary": "", "extra": 0}},
+    ):
+        with pytest.raises(ValueError):
+            tool.probe_document(bad)

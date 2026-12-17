@@ -3234,3 +3234,117 @@ def pre_stop_lease_after_reset(
         "pre_stop_lease_reenabled": text == "ACCEPTED",
         "lease_epoch_is_current": issued == controller,
     }
+
+
+def mutant_source(source: object, old: object, new: object) -> str:
+    """One mutant of a probe table applied to its original source.
+
+    Ports the loop body of ocor-dev-0051-repair1/campaign/mutation_probe.py,
+    SHA-256 76805faa60ffc7b1fba70528994822b41fd7cc79f1bca717747ba760dd425fce:
+    the fragment must occur exactly once in the original source, and the
+    replacement is always applied to the original, never to a text already
+    mutated by a previous mutant.
+    """
+    if type(source) is not str:
+        raise ValueError("source")
+    fragment = _text(old, "fragment")
+    if type(new) is not str:
+        raise ValueError("replacement")
+    _require(source.count(fragment) == 1, "mutant fragment")
+    return source.replace(fragment, new)
+
+
+def probe_result(exit_code: object, stdout: object, stderr: object) -> Row:
+    """The recorded outcome of one probe run.
+
+    Ports the result row of ocor-dev-0051-repair1/campaign/mutation_probe.py:
+    the mutant is killed when the suite exits non-zero, and the summary is the
+    last non-blank line of stdout, or the tail of stderr (200 characters) when
+    stdout has no line.
+    """
+    code = _integer(exit_code, "exit code")
+    if type(stdout) is not str:
+        raise ValueError("stdout")
+    if type(stderr) is not str:
+        raise ValueError("stderr")
+    lines = stdout.strip().splitlines()
+    return {
+        "exit_code": code,
+        "killed": code != 0,
+        "summary": lines[-1] if lines else stderr[-200:],
+    }
+
+
+def _attempt(value: object) -> Row:
+    row = _row(value, "attempt")
+    if set(row) != {"exit_code", "stdout", "stderr"}:
+        raise ValueError("attempt")
+    return probe_result(row["exit_code"], row["stdout"], row["stderr"])
+
+
+def _mutant(value: object) -> tuple[str, str]:
+    if not isinstance(value, (list, tuple)) or len(value) != 2:
+        raise ValueError("mutant")
+    old, new = value
+    if type(old) is not str or not old or type(new) is not str:
+        raise ValueError("mutant")
+    return old, new
+
+
+def mutation_probe(
+    source: object, mutants: object, run: Callable[[str, str], object]
+) -> Row:
+    """The mutation-probe record of a G5 task, with its control kept apart.
+
+    Ports the loop of ocor-dev-0051-repair1/campaign/mutation_probe.py: the
+    unmutated source is run first and its outcome is preserved separately, it
+    does not count towards the verdict. Each mutant is applied to the original
+    source and run in table order; the verdict is ALL_KILLED when every mutant
+    is killed, SURVIVORS otherwise, with the surviving names in table order.
+    ``run`` is the caller's runner: it receives a name and the source to test
+    and returns the attempt row (exit code, stdout and stderr); the process
+    stays outside.
+    """
+    if type(source) is not str:
+        raise ValueError("source")
+    table = _row(mutants, "mutants")
+    if not callable(run):
+        raise ValueError("run")
+    control = _attempt(run("control", source))
+    outcomes: Row = {}
+    for name, value in table.items():
+        old, new = _mutant(value)
+        outcomes[name] = _attempt(run(name, mutant_source(source, old, new)))
+    survivors = [name for name, outcome in outcomes.items() if not outcome["killed"]]
+    return {
+        "control": control,
+        "mutants": outcomes,
+        "verdict": "SURVIVORS" if survivors else "ALL_KILLED",
+        "survivors": survivors,
+    }
+
+
+def probe_document(outcomes: object) -> bytes:
+    """The probe result document written by the source, in canonical order.
+
+    Ports ``out.write_text(json.dumps(results, indent=2, sort_keys=True))`` of
+    ocor-dev-0051-repair1/campaign/mutation_probe.py: the per-mutant rows are
+    validated closed (exit code, killed consistent with it, summary) and
+    serialized sorted by name with a final newline.
+    """
+    rows = _row(outcomes, "outcomes")
+    checked: Row = {}
+    for name, outcome in rows.items():
+        _text(name, "outcome name")
+        row = _row(outcome, "outcome")
+        if set(row) != {"exit_code", "killed", "summary"}:
+            raise ValueError("outcome")
+        code = _integer(row["exit_code"], "exit code")
+        killed = row["killed"]
+        if type(killed) is not bool or killed is not (code != 0):
+            raise ValueError("killed")
+        summary = row["summary"]
+        if type(summary) is not str:
+            raise ValueError("summary")
+        checked[name] = {"exit_code": code, "killed": killed, "summary": summary}
+    return _encode(checked)
