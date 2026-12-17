@@ -29033,7 +29033,7 @@
       "terminal_disposition": "BLOCKED_NO_CYCLE_5"
     }
   },
-  "baseline_commit": "c9cb3c344fa6cfcd9d395cc5871b2c977ddf66b2",
+  "baseline_commit": "1d8ee18e894ec14abe23d9bb6839ec47aff5143c",
   "blockers": [
     {
       "id": "GITHUB-BRANCH-PROTECTION-001",
@@ -88788,8 +88788,8 @@
     "verifier_for_reserve_implementer_tasks": "First eligible provider in the verifier order; all implementers and providers declared in evidence/request; actual process/model/provider in the verdict"
   },
   "mandate_phase_status": "NORMATIVE_CONFORMANCE_PLAN_APPROVED_REMEDIATION_UNITS_IN_ORDER_G6_BEHIND_POINT_11",
-  "next_action": "Riprendere OCOR-DEV-REM-0075 da b56eff84e360082b6361011aedaef90d80ebafac in .ocor/worktrees/rem-0075-evidence-tools, iterazione 17 di stima 3, senza limite di iterazioni per decisione del PO, ciclo 0: portare i restanti script del marker (modules.py, run_nodes.py) e il resto del raw della riga 186. OCOR-DEV-REM-0074 resta in attesa della decisione REM-0074-INTEGRATION-FORK, registrata nei blocker. E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
-  "next_executable_action": "Riprendere OCOR-DEV-REM-0075 da b56eff84e360082b6361011aedaef90d80ebafac in .ocor/worktrees/rem-0075-evidence-tools, iterazione 17 di stima 3, senza limite di iterazioni per decisione del PO, ciclo 0: portare i restanti script del marker (modules.py, run_nodes.py) e il resto del raw della riga 186. OCOR-DEV-REM-0074 resta in attesa della decisione REM-0074-INTEGRATION-FORK, registrata nei blocker. E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
+  "next_action": "Riprendere OCOR-DEV-REM-0075 da 0ca93d35cb11881859fed5c84bdec0dbe5695109 in .ocor/worktrees/rem-0075-evidence-tools, iterazione 19 di stima 3, senza limite di iterazioni per decisione del PO, ciclo 0: portare la composizione dei record del marker (campi comuni, record REM-0019 e riqualifica di 0049) e la redirezione del manifest, poi completare il resto del raw della riga 186. Rimisurare l'inventario dopo l'integrazione di REM-0074. OCOR-DEV-REM-0074 resta in attesa della decisione REM-0074-INTEGRATION-FORK, registrata nei blocker. E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
+  "next_executable_action": "Riprendere OCOR-DEV-REM-0075 da 0ca93d35cb11881859fed5c84bdec0dbe5695109 in .ocor/worktrees/rem-0075-evidence-tools, iterazione 19 di stima 3, senza limite di iterazioni per decisione del PO, ciclo 0: portare la composizione dei record del marker (campi comuni, record REM-0019 e riqualifica di 0049) e la redirezione del manifest, poi completare il resto del raw della riga 186. Rimisurare l'inventario dopo l'integrazione di REM-0074. OCOR-DEV-REM-0074 resta in attesa della decisione REM-0074-INTEGRATION-FORK, registrata nei blocker. E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
   "ocor_dev_0055_status": {
     "branch": "task/OCOR-DEV-0055-retention-expiry-revocation-forgetting-legal-hold",
     "candidate_head": "48705277f453d8574eb6fe66c1b035e2f8a506f1",
@@ -139472,7 +139472,7 @@
       ],
       "estimate_iterations": 3,
       "estimated_remaining_iterations": 21,
-      "head_sha": "b56eff84e360082b6361011aedaef90d80ebafac",
+      "head_sha": "0ca93d35cb11881859fed5c84bdec0dbe5695109",
       "historical_sources": "Richiesta e pattern D04 di Claude Fable 5.2 (Anthropic), PR #599. Riscontri storici xAI nei log di REM-0068/0069. Nessun comando temporaneo eseguito. Port AST di Codex (OpenAI), confronto con le varianti REM-0051 e REM-0053. Sei copie dello scanner supply identiche al corpo del workflow. Port tipizzato di Codex (OpenAI). Nove sorgenti SPIRE ricondotte a due digest. Port tipizzato di Codex (OpenAI).",
       "id": "OCOR-DEV-REM-0075",
       "implementers": [
@@ -139643,7 +139643,7 @@
         "unmeasured_verifier": 21
       },
       "inventory_head": "4c11bf494dfb1bfd98dfa3076512bc05156acf6a",
-      "iteration": 16,
+      "iteration": 18,
       "iteration_10_results": {
         "checksum_passed": 8,
         "ci": "NOT_EXECUTED",
@@ -139982,6 +139982,98 @@
         },
         "test_module_sha256": "e36377644a032ac20db0d9de42ca9a40f60e6206613a41714a900a14ce720e93"
       },
+      "iteration_17_results": {
+        "commit": "cf8fd7ba1621cab53b633f40e53c122cda1c0600",
+        "gates": {
+          "kind_teardown_guard": {
+            "passed": 74,
+            "subtests": 558
+          },
+          "language": "PASS",
+          "mypy_strict": "PASS",
+          "plan": {
+            "base": "018c04106c8b0094253072518ef7d9ed6a0d1126",
+            "counts": {
+              "NOT_EXECUTED": 2,
+              "PASS": 37
+            },
+            "verdict": "PASS"
+          },
+          "ruff": "PASS"
+        },
+        "green": {
+          "command": "ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0019.py -k 'module or run_ or resource' --tb=line",
+          "exit_code": 0,
+          "passed": 9
+        },
+        "module_passed": 134,
+        "module_sha256": "090f0ab17b9d85e59b455938298984a6de094b908ef775269de0f919469815bc",
+        "red": {
+          "command": "ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0019.py -k 'module or run_ or resource' --tb=line",
+          "exit_code": 1,
+          "failed": 8,
+          "normalised_sha256": "caf849cc592acd639a2eb68a3aff4d317db86f3d76aa8ba8a55410434a0dd35e",
+          "raw_sha256": "d3236acfcae928b64bb7b26ee4f13caf2604ec3cbcb7e3dc5d583879156cca28",
+          "sha256_normalisation": "la sola durata finale della riga di riepilogo e tolta"
+        },
+        "regression": {
+          "passed": 745,
+          "skipped": 0
+        },
+        "test_module_sha256": "b979dd1ba6cd7e5616197576955d8bdf4a4dd3fd9c9129c5ef0c8191e4ab95dd",
+        "updated_at": "2026-12-17T04:39:00Z"
+      },
+      "iteration_18_results": {
+        "archived_oracles": {
+          "raw_entry_reproduced_rows": 619,
+          "raw_round_trip_bytes": 7053249,
+          "raw_rows": 622,
+          "raw_sha256": "59dcafc26ca4de88b41d44e3db74e78249be356a51fae517b0cd4b1be8e60823",
+          "requirement_passed": 1950,
+          "requirement_results": 72
+        },
+        "commit": "0ca93d35cb11881859fed5c84bdec0dbe5695109",
+        "gates": {
+          "drift": "PASS",
+          "kind_teardown_guard": {
+            "passed": 74,
+            "subtests": 558
+          },
+          "language": "PASS",
+          "mypy_strict": "PASS",
+          "plan": {
+            "base": "018c04106c8b0094253072518ef7d9ed6a0d1126",
+            "counts": {
+              "NOT_EXECUTED": 2,
+              "PASS": 37
+            },
+            "verdict": "PASS"
+          },
+          "rccad": "PASS_LOCAL_PRECHECK",
+          "ruff": "PASS"
+        },
+        "green": {
+          "command": "ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0019.py -k 'raw_ or redact or requirement_results' --tb=line",
+          "exit_code": 0,
+          "passed": 5
+        },
+        "module_passed": 139,
+        "module_sha256": "f244158ff4622e49f8dbf5e76840750d56b5035be1c185d425fd7418d2cb8af8",
+        "red": {
+          "command": "ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0019.py -k 'raw_ or redact or requirement_results' --tb=line",
+          "exit_code": 1,
+          "failed": 5,
+          "normalised_sha256": "30c85e55cfca680053973a5652420f5f558455501956441e10f3582e022da0bf",
+          "raw_sha256": "88d9b1731af4d5303d446ec42d7385826b42bcb8c0b2214c704cd19264dd7c42",
+          "sha256_normalisation": "la sola durata finale della riga di riepilogo e tolta"
+        },
+        "regression": {
+          "passed": 750,
+          "skipped": 0
+        },
+        "test_module_sha256": "57679990f9fa91decbf0697232d6786c2147025f4de90d88fe6dbbfb6a734a2e",
+        "updated_at": "2026-12-17T05:02:00Z"
+      },
       "iteration_9_results": {
         "accepted_heads": 75,
         "checksum_passed": 8,
@@ -140069,8 +140161,8 @@
         },
         "verify_passed": 14
       },
-      "iteration_note": "iterazione 16 di stima 3, senza limite di iterazioni per decisione del PO. Ciclo di riparazione 0.",
-      "next_action": "Riprendere OCOR-DEV-REM-0075 da b56eff84e360082b6361011aedaef90d80ebafac in .ocor/worktrees/rem-0075-evidence-tools, iterazione 17 di stima 3, senza limite di iterazioni per decisione del PO, ciclo 0. Portare i restanti script del marker (modules.py, run_nodes.py) e il resto del raw della riga 186. Rimisurare l'inventario dopo l'integrazione di REM-0074.",
+      "iteration_note": "iterazione 18 di stima 3, senza limite di iterazioni per decisione del PO. Ciclo di riparazione 0.",
+      "next_action": "Riprendere OCOR-DEV-REM-0075 da 0ca93d35cb11881859fed5c84bdec0dbe5695109 in .ocor/worktrees/rem-0075-evidence-tools, iterazione 19 di stima 3, senza limite di iterazioni per decisione del PO, ciclo 0: portare la composizione dei record del marker (campi comuni, record REM-0019 e riqualifica di 0049) e la redirezione del manifest, poi completare il resto del raw della riga 186. Rimisurare l'inventario dopo l'integrazione di REM-0074. OCOR-DEV-REM-0074 resta in attesa della decisione REM-0074-INTEGRATION-FORK, registrata nei blocker. E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
       "phase": "HISTORICAL_REM0019_MARKER_TDD",
       "prior_status_before_20261213": "BLOCKED_ITERATION_LIMIT_PO_DECISION_REQUIRED",
       "registration": "Disposition Fable gi\u00e0 decisa. Registrazione dopo adozione della PR #599. Rimisurare prima di integrare.",
@@ -140245,7 +140337,7 @@
       },
       "supply_head": "7b9fa036043900e841011d5db3a8b4556cabef83",
       "title": "Versionamento degli strumenti di evidenza e redazione alla fonte",
-      "updated_at": "2026-12-17T04:02:23Z",
+      "updated_at": "2026-12-17T05:02:00Z",
       "worktree": ".ocor/worktrees/rem-0075-evidence-tools"
     },
     "REM_0076_WORKFLOW_PINNING": {
@@ -158111,7 +158203,7 @@
     "reason": "REM-0072 integrata. Riprende la coda governata.",
     "status": "NOT_TERMINAL"
   },
-  "updated_at": "2026-12-17T04:02:23Z",
+  "updated_at": "2026-12-17T05:02:00Z",
   "verification_queue": [
     {
       "head_sha": "6abdaf37bd5a87fffdaf14652782cf813e7c93ad",
