@@ -22325,3 +22325,30 @@ leggere il verdetto di OCOR-DEV-REM-0073-293dc969b156-0 in ~/.ocor-codex/verdict
   20: i test usano dati sintetici e le regole della sorgente, con controprove sui
   campi chiusi, i tipi, i numeri finiti e i digest.
 - Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-17T06:53:04Z — REM-0075 iterazione 22: comandi dei gate e preparazione della regressione completa
+
+- OpenCode, modello opencode-go/subq-savant-1.4-free, fornitore Subquadratic
+  (SUBQ-IMPLEMENTATORE, 2026-12-16).
+- OCOR-DEV-REM-0075, commit f01ba51d73f59b95abf3777b2deb9ffa1e03fcab: portati
+  gate_commands e full_preparation in scripts/evidence_tools/rem0019.py. RED 2 FAILED
+  (AttributeError), GREEN 2 PASS; modulo 148 PASS, zero skip; regressione 759 PASS;
+  ruff, mypy strict, language policy, piano (37 PASS, 2 NOT_EXECUTED), RCCAD, deriva
+  degli input e guard dell'aggregato (74 PASS, 558 sottocasi) verdi.
+- Oracoli: nessuna voce gate-*, full-prepare-* o full-environment nel raw G4
+  depositato; i test usano dati sintetici e le regole della sorgente.
+- Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-17T07:02:42Z — REM-0075 iterazione 23: catture ausiliarie della riga 186
+
+- OpenCode, modello opencode-go/subq-savant-1.4-free, fornitore Subquadratic
+  (SUBQ-IMPLEMENTATORE, 2026-12-16).
+- OCOR-DEV-REM-0075, commit cffdea1ed712c9032fcf1800e1d3cfef1f3c9b0d: portati
+  artifact_capture (digest degli artefatti catturati, con redazione), reports_attempt_capture
+  (voci ordinate del tentativo dei rapporti, uscita 1 per i file falliti) e toolchain_check
+  (version_match e digest_match esattamente veri). RED 3 FAILED (AttributeError), GREEN 3 PASS;
+  modulo 151 PASS, zero skip; regressione 762 PASS; stessi gate verdi, deriva PASS con 980
+  ingressi.
+- La riga 186 ha ora le catture ausiliarie. Nessun oracolo archiviato per queste voci:
+  i test usano dati sintetici e le regole della sorgente.
+- Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
