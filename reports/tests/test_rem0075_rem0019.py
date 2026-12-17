@@ -2177,3 +2177,67 @@ def test_generated_reports(tool: Any) -> None:
     ):
         with pytest.raises(ValueError):
             tool.generated_reports(bad)
+
+
+def test_case_identity(tool: Any) -> None:
+    assert tool.case_identity(
+        "ocor-runtime/tests/tasks/test_x.py::TestA::test_b"
+    ) == ("tests.tasks.test_x.TestA", "test_b")
+    assert tool.case_identity("tests/acceptance_ev/test_ev.py::test_ev") == (
+        "tests.acceptance_ev.test_ev",
+        "test_ev",
+    )
+    for bad in ("", "no-separator", "x.txt::t", "a.py::", "a.py::b::", 3, None, ["a.py::b"]):
+        with pytest.raises(ValueError):
+            tool.case_identity(bad)
+
+
+def test_junit_identities(tool: Any) -> None:
+    xml = (
+        b'<testsuites><testsuite tests="2" failures="0" errors="0" skipped="0">'
+        b'<testcase classname="a.B" name="test_x"/>'
+        b'<testcase classname="a.C" name="test_y"/></testsuite></testsuites>'
+    )
+    assert tool.junit_identities(xml) == [("a.B", "test_x"), ("a.C", "test_y")]
+    for bad in (
+        b"<testsuites>",
+        b'<testsuite tests="1" failures="0" errors="0" skipped="0">'
+        b'<testcase name="test_x"/></testsuite>',
+        b'<testsuite tests="1" failures="0" errors="0" skipped="0">'
+        b'<testcase classname="a.B"/></testsuite>',
+        "<testsuites/>",
+    ):
+        with pytest.raises(ValueError):
+            tool.junit_identities(bad)
+
+
+def test_collection_union(tool: Any, archive: dict[str, Any]) -> None:
+    nodes = json.loads(archive["campaign-full-collected.json"]["output"])
+    xml = archive["full-junit"]["output"].encode()
+    assert len(nodes) == 2224
+    assert tool.collection_union(nodes, xml) == {
+        "collected": 2224,
+        "executed": 2224,
+        "missing": [],
+        "unexpected": [],
+        "duplicated": [],
+        "exact": True,
+    }
+    absent = tool.collection_union([*nodes, "tests/xxx/test_absent.py::test_absent"], xml)
+    assert absent["exact"] is False and absent["collected"] == 2225
+    assert absent["missing"] == [["tests.xxx.test_absent", "test_absent"]]
+    short = tool.collection_union(nodes[:-1], xml)
+    assert short["exact"] is False and short["collected"] == 2223
+    assert short["unexpected"] == [list(tool.case_identity(nodes[-1]))]
+    repeated = tool.collection_union([*nodes, nodes[0]], xml)
+    assert repeated["exact"] is False and repeated["collected"] == 2225
+    assert repeated["duplicated"] == [list(tool.case_identity(nodes[0]))]
+    replaced = tool.collection_union(
+        [*nodes[:-1], "tests/xxx/test_zzz.py::test_not_there"], xml
+    )
+    assert replaced["exact"] is False
+    assert replaced["missing"] == [["tests.xxx.test_zzz", "test_not_there"]]
+    assert replaced["unexpected"] == [list(tool.case_identity(nodes[-1]))]
+    for bad in ([], [1], [""], "node", [*nodes, ""]):
+        with pytest.raises(ValueError):
+            tool.collection_union(bad, xml)

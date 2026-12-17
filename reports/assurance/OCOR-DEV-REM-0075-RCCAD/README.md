@@ -2540,3 +2540,95 @@ Comando dalla radice con Python 3.12.11:
 - Guard dell'aggregato: `test_kind_teardown_observation.py`, 74 PASS e 558 sottocasi.
 
 Nessun credito alla campagna successiva; sigilli, stato probatorio e claim invariati.
+
+## REM-0075, iterazione 25 di stima 3, senza limite di iterazioni per decisione del PO
+
+Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa iterazione;
+i lavori precedenti sono di Codex (OpenAI, `gpt-6.3-astra`).
+Iterazione 25, ciclo 0. Inventario residuo rimisurato e contratto prima del RED
+sul sesto passo della riga 186: il ricalcolo distinto dell'unione JUnit del
+candidato da `check.py`.
+
+### Inventario residuo rimisurato
+
+Comando: estrazione delle tre colonne fra backtick delle righe 111–315 di
+questo dossier, scarto delle sette righe `ops` e dei cinque nomi già trasferiti
+(`check_evidence.py`, `ast_compare.py`, `register_control_plane.py`,
+`supply_chain.py`, `supply_scan.py`), verifica della presenza di ciascun
+percorso nella posizione originale `~/.ocor-codex/<percorso>` con
+`os.path.isfile` senza link e confronto dello SHA-256 dichiarato.
+
+Esito: 205 righe di tabella, 156 residue; 143 presenti nella posizione
+originale con digest coincidente; 13 assenti dalla posizione originale e
+coperte dalle fonti alternative dichiarate (2 dai file
+`rem-0019-marker/modules.py` e `run_nodes.py`, 2 da
+`rem0019-assembly-20261014/qualification_reports.py` e
+`rem0019-codex-20261012/gates.py`, 9 dai log del 20261011–20261012); nessun
+digest difforme. Coincide con la misura registrata all'iterazione 10.
+
+### Sorgente
+
+- `rem0019-assembly-20261014/check.py`, riga 169 dell'inventario, SHA-256
+  `5767440f0cfb4ae96280419dd69d494e0bff16e1bf8f87c071fa2e14f962ec51`,
+  presente nella posizione originale con digest coincidente; riscontro
+  `assurance/OCOR-DEV-REM-0019-RCCAD/OCOR-DEV-REM-0019.r1-marker.json:6500`.
+  La copia incorporata nel raw del marker è `assurance-check.py`, stesso digest.
+- È il primo script del raw del marker non ancora portato, in ordine di tabella,
+  con sorgente presente e digest coincidente. `check_clean_clone.py` (riga 170)
+  ne è una revisione quasi identica: qui si porta la sola logica comune.
+
+### Port
+
+Solo logica pura, senza processi, Git, Docker, filesystem, rete o tempo reale.
+
+- `case_identity(node)`: dalla riga di un node id raccolto
+  `ocor-runtime/<percorso>.py::<classe>::<test>` ricava la coppia
+  (modulo puntato, nome del test), togliendo il solo prefisso
+  `ocor-runtime/`. Percorso non `.py`, parti vuote, assenza del separatore e
+  tipi diversi dalla stringa sono rifiutati.
+- `junit_identities(xml)`: da un JUnit valido per `_junit` restituisce in ordine
+  di documento la coppia (classname, name) di ogni caso. Un caso senza classe o
+  nome, o un XML non valido, è rifiutato.
+- `collection_union(collected, xml)`: confronta come multiinsiemi i node id
+  raccolti con i casi eseguiti e restituisce `collected`, `executed`,
+  `missing`, `unexpected`, `duplicated` ed `exact`. È il ricalcolo indipendente
+  della voce `union` archiviata, che il record storico riceve già calcolata.
+
+### Oracoli
+
+Il raw G4 conserva `campaign-full-collected.json` (2224 node id) e `full-junit`
+(XML completo della suite). Il ricalcolo deve dare 2224 raccolti, 2224 eseguiti,
+nessuna voce mancante, in più o duplicata, ed `exact` vero. Controprove
+deterministiche sullo stesso dato: una voce tolta, una duplicata e una
+sostituita devono produrre rispettivamente una mancante, una duplicata e una
+mancante più una in più, con `exact` falso. Sono rifiutati: XML non valido,
+caso senza classe o nome, lista vuota e node id malformato.
+
+### Limiti
+
+Non esegue la campagna, non legge il repository né il worktree e non attesta la
+provenienza delle catture. Il confronto dell'ordine dei moduli di 0049 e i
+controlli sui record restano fuori. Rollback per revert del passo.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0019.py -k 'case_identity or junit_identities or collection_union' --tb=line`.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (funzioni assenti, modulo al commit precedente) | uscita 1, 3 FAILED con `AttributeError` | grezza `3b9baa4d58e720a71feb1b886dcd58d821ffcf9528b471e02b5918a29d5be4f5` |
+| GREEN | uscita 0, 3 PASS | grezza `52e154b8f6e3f35f7189ee6187e8abe3fd7dde632f26e18ccbcb0ec8faf56647`; modulo intero: 157 PASS, zero skip |
+
+Due esecuzioni intermedie sono fallite per aspettative errate dei test nuovi
+(mancante e in più invertiti), corrette senza toccare il modulo di produzione.
+
+- Regressione `ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py --tb=short`: 768 PASS, zero skip.
+- `ruff 0.13.1` sui due file: PASS. `mypy --strict` sul modulo: PASS.
+  `validate_language_policy.py`: PASS. `validate_rccad.py`: PASS_LOCAL_PRECHECK.
+  `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension`:
+  PASS, 37 controlli PASS e 2 NOT_EXECUTED. `validate_evidence_input_drift.py --root .`:
+  PASS, nessun finding.
+- Guard dell'aggregato: `test_kind_teardown_observation.py`, 74 PASS e 558 sottocasi.
+
+Nessun credito alla campagna successiva; sigilli, stato probatorio e claim invariati.

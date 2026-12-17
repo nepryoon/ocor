@@ -14,6 +14,7 @@ import json
 import math
 import re
 import xml.etree.ElementTree as ET
+from collections import Counter
 from collections.abc import Callable, Collection, Mapping
 from datetime import datetime
 from pathlib import PurePosixPath
@@ -2395,3 +2396,69 @@ def toolchain_check(tools: object) -> None:
         tool = _row(value, "qualification tool")
         _require(tool.get("version_match") is True, "toolchain version")
         _require(tool.get("digest_match") is True, "toolchain digest")
+
+
+def case_identity(node: str) -> tuple[str, str]:
+    """Project a collected pytest node id to its (module, test) identity.
+
+    Ports the ``identity`` helper of rem0019-assembly-20261014/check.py: the
+    ``ocor-runtime/`` prefix is dropped, the ``.py`` suffix becomes part of the
+    dotted module, the class parts stay joined to it and the last part is the
+    test name. Malformed ids are rejected instead of raising IndexError.
+    """
+    if type(node) is not str or not node:
+        raise ValueError("node")
+    path, *parts = node.removeprefix("ocor-runtime/").split("::")
+    if not path.endswith(".py") or not parts or any(not part for part in parts):
+        raise ValueError("node identity")
+    return (".".join([path[:-3].replace("/", "."), *parts[:-1]]), parts[-1])
+
+
+def junit_identities(xml: bytes) -> list[tuple[str, str]]:
+    """Return the (classname, name) identity of every JUnit case, in order.
+
+    ``_junit`` validates the document and its declared counts; this function
+    only reads the identity attributes used to compare collected nodes with
+    executed cases. A case without class name or name is rejected.
+    """
+    if type(xml) is not bytes:
+        raise ValueError("JUnit")
+    root, _ = _junit(xml)
+    cases: list[tuple[str, str]] = []
+    for case in root.iter("testcase"):
+        classname, name = case.get("classname"), case.get("name")
+        if not classname or not name:
+            raise ValueError("JUnit case identity")
+        cases.append((classname, name))
+    return cases
+
+
+def collection_union(collected: list[str], xml: bytes) -> Row:
+    """Recompute the exact JUnit union of a collected node list.
+
+    The historical check compared the multiset of collected node identities
+    with the multiset of executed cases, independently of the ``union`` block
+    already archived in the record. ``missing`` and ``unexpected`` follow the
+    multiset difference, ``duplicated`` lists every identity repeated on either
+    side, and ``exact`` is true only when the two multisets are equal.
+    """
+    if type(collected) is not list or not collected:
+        raise ValueError("collected nodes")
+    nodes = [case_identity(node) for node in collected]
+    cases = junit_identities(xml)
+    if not cases:
+        raise ValueError("executed cases")
+    node_counts, case_counts = Counter(nodes), Counter(cases)
+    duplicated = sorted(
+        identity
+        for identity in node_counts | case_counts
+        if max(node_counts[identity], case_counts[identity]) > 1
+    )
+    return {
+        "collected": len(nodes),
+        "executed": len(cases),
+        "missing": [list(identity) for identity in sorted(node_counts - case_counts)],
+        "unexpected": [list(identity) for identity in sorted(case_counts - node_counts)],
+        "duplicated": [list(identity) for identity in duplicated],
+        "exact": node_counts == case_counts,
+    }
