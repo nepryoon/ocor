@@ -4535,3 +4535,61 @@ Copiata dal checkout principale (181 MiB, fuori dal repository), la campagna
 | Residuo sull'host | zero container, zero volumi, zero reti, immagine radice assente |
 | Alimentazione | MAINS all'inizio e alla fine (host Lenovo Legion Pro 5 16IAX10H, 24 thread, 61 GiB) |
 | SHA-256 di `campaign_result.json` e del log | `3e53199f790d6b2fa354568bbeb4e124664c747ec7bc253982769149f6d5b53f` |
+
+## REM-0075, iterazione 42 di stima 3, senza limite di iterazioni per decisione del PO
+
+Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa iterazione;
+i lavori precedenti sono di Codex (OpenAI, `gpt-6.3-astra`) e di OpenCode con
+SubQ Savant 1.4.
+Iterazione 42, ciclo 0. Passaggio di mano ricontrollato prima dell'uso: HEAD
+`089c18d4`, worktree pulito e allineato al remoto. Il port è concluso
+all'iterazione 40 e la campagna qualificante a quattro corsie
+`0fef0fea6139-1797514399` è PASS (iterazione 41). L'unità non è ancora pronta
+per la verifica: manca il record di assurance e, per il suo autocontrollo,
+serve prima l'inventario dei percorsi.
+
+### Inventario dei percorsi per l'autocontrollo
+
+Regola: `SELF-CHECK-PATH-INVENTORY (2026-11-09)`, punto 1. Comando eseguito
+dalla radice del worktree, senza importare né eseguire i moduli:
+
+`ocor-runtime/.venv/bin/python ~/.ocor-codex/rem-0075/iteration42/inventory.py --json`
+
+Lo script analizza con `ast` gli otto moduli di `scripts/evidence_tools/` e i
+sette moduli `reports/tests/test_rem0075_*.py`, segue le chiamate locali fino
+ai punti che leggono dati esterni (file, JSON, processi, elenco di cartelle,
+standard input, argomenti) e associa a ogni percorso i test che ne nominano la
+funzione.
+
+| Misura | Valore |
+| --- | ---: |
+| Funzioni analizzate | 291 |
+| Percorsi che ricevono dati esterni | 87 |
+| Percorsi senza un test che ne nomini la funzione | 46 |
+| File | 21 |
+| JSON | 43 |
+| Processi | 56 |
+| Elenco di cartelle | 5 |
+| Argomenti della riga di comando | 2 |
+| Standard input | 1 |
+
+Uscita JSON: SHA-256
+`a5d3e63a636d6c9f3ad24586c3587d0ed95ef78c0d059ed3609e009635226892`.
+Percorsi per modulo: `ast_compare.py` 4, `build_0061.py` 7,
+`check_evidence.py` 29, `guard_equivalence.py` 13,
+`register_control_plane.py` 4, `registration.py` 5, `rem0019.py` 21,
+`supply_chain.py` 4.
+
+### Limiti
+
+L'inventario è un'informazione: non è la tabella dell'autocontrollo e non dà
+credito. La classificazione di ogni percorso (decodifica rigida, tipi prima
+delle conversioni, numeri finiti, processi e risorse, record normativi, testo
+di forma fissata, risposte dei port), con l'esito e il test che lo prova, è il
+passo successivo, prima della richiesta di verifica. I 46 percorsi senza un
+test che ne nomini la funzione vanno risolti caso per caso: un test indiretto
+del chiamante, un test nuovo, oppure il motivo verificabile per cui il
+controllo non si applica.
+
+Nessun credito alla campagna successiva; sigilli, stato probatorio e claim
+invariati.
