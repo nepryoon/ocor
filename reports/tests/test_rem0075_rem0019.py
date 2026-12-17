@@ -2241,3 +2241,74 @@ def test_collection_union(tool: Any, archive: dict[str, Any]) -> None:
     for bad in ([], [1], [""], "node", [*nodes, ""]):
         with pytest.raises(ValueError):
             tool.collection_union(bad, xml)
+
+
+@pytest.mark.parametrize(
+    ("preexisting", "fail_at", "interrupt", "exception"),
+    [
+        (False, "create", False, "RuntimeError"),
+        (False, "create", True, "InterruptedSetup"),
+        (False, "attach", True, "InterruptedSetup"),
+        (False, "image", False, "RuntimeError"),
+        (False, "namespace", False, "RuntimeError"),
+        (False, "helm", False, "RuntimeError"),
+        (False, None, False, None),
+        (True, None, False, None),
+    ],
+)
+def test_fixture_lifecycle_cases(
+    tool: Any, preexisting: bool, fail_at: str | None, interrupt: bool, exception: str | None
+) -> None:
+    outcome = tool.fixture_lifecycle(preexisting, fail_at, interrupt)
+    assert outcome["preexisting"] is preexisting
+    assert outcome["stage"] == fail_at
+    assert outcome["exception"] == exception
+    assert outcome["cluster_present"] is preexisting
+    assert outcome["volume_present"] is preexisting
+    assert outcome["cluster_delete_issued"] is (not preexisting)
+    if not preexisting:
+        assert outcome["attachment_present"] is False
+    assert tool.fixture_cleanup_ok(outcome) is True
+
+
+def test_fixture_lifecycle_preexisting_cluster_skips_creation(tool: Any) -> None:
+    outcome = tool.fixture_lifecycle(True, "create")
+    assert outcome["exception"] is None
+    assert outcome["cluster_present"] is True
+    assert outcome["cluster_delete_issued"] is False
+    assert tool.fixture_cleanup_ok(outcome) is True
+
+
+def test_fixture_lifecycle_rejects_invalid_inputs(tool: Any) -> None:
+    for args in (
+        (1,),
+        ("no",),
+        (None,),
+        (False, "bogus"),
+        (False, 3),
+        (False, None, True),
+        (False, "helm", 1),
+        (False, "helm", "yes"),
+    ):
+        with pytest.raises(ValueError):
+            tool.fixture_lifecycle(*args)
+
+
+def test_fixture_cleanup_ok_rejects_invalid_outcomes(tool: Any) -> None:
+    good = tool.fixture_lifecycle(False, "helm")
+    assert tool.fixture_cleanup_ok(good) is True
+    leaked = dict(good, cluster_present=True)
+    assert tool.fixture_cleanup_ok(leaked) is False
+    attached = dict(good, attachment_present=True)
+    assert tool.fixture_cleanup_ok(attached) is False
+    for bad in (
+        None,
+        {},
+        dict(good, preexisting=1),
+        dict(good, cluster_present="yes"),
+        dict(good, volume_present=None),
+        dict(good, attachment_present=0),
+        {k: v for k, v in good.items() if k != "preexisting"},
+    ):
+        with pytest.raises(ValueError):
+            tool.fixture_cleanup_ok(bad)

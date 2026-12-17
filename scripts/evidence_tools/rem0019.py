@@ -2462,3 +2462,82 @@ def collection_union(collected: list[str], xml: bytes) -> Row:
         "duplicated": [list(identity) for identity in duplicated],
         "exact": node_counts == case_counts,
     }
+
+
+FIXTURE_STAGES = ("create", "attach", "image", "namespace", "helm")
+
+
+def fixture_lifecycle(
+    preexisting: bool, fail_at: str | None = None, interrupt: bool = False
+) -> Row:
+    """Model the ownership invariants of the kind fixture of OCOR-DEV-0049.
+
+    Ports the deterministic model of
+    rem0019-kind-fix-20261013/test_fixture_cleanup.py: setup creates the
+    cluster, attaches the node to the bootstrap network, loads the images,
+    creates the namespace and installs the chart; the ``finally`` clause
+    deletes the cluster only when the fixture created it. The historical test
+    remounts the real fixture with mocked orchestration; this function returns
+    only the expected observation: exception, final resources and cluster
+    deletion. A fault at the creation stage fires only when the cluster is not
+    preexisting, as in the source.
+    """
+    if type(preexisting) is not bool:
+        raise ValueError("preexisting")
+    if fail_at is not None and (type(fail_at) is not str or fail_at not in FIXTURE_STAGES):
+        raise ValueError("stage")
+    if type(interrupt) is not bool:
+        raise ValueError("interrupt")
+    if interrupt and fail_at is None:
+        raise ValueError("interrupt without stage")
+    cluster = volume = preexisting
+    attachment = False
+    exception: str | None = None
+    for stage in FIXTURE_STAGES:
+        if stage == "create":
+            if not preexisting:
+                cluster = volume = True
+        elif stage == "attach":
+            attachment = True
+        if stage == fail_at and not (stage == "create" and preexisting):
+            exception = "InterruptedSetup" if interrupt else "RuntimeError"
+            break
+    if not preexisting:
+        cluster = volume = attachment = False
+    outcome: Row = {
+        "preexisting": preexisting,
+        "stage": fail_at,
+        "exception": exception,
+        "cluster_present": cluster,
+        "volume_present": volume,
+        "attachment_present": attachment,
+        "cluster_delete_issued": not preexisting,
+    }
+    outcome["cleanup_ok"] = fixture_cleanup_ok(outcome)
+    return outcome
+
+
+def fixture_cleanup_ok(outcome: Row) -> bool:
+    """Recompute the fixture ownership invariant from an outcome row.
+
+    Cluster and volume must be back to their initial presence, and an owned
+    cluster must not leave the node attached to the bootstrap network. A
+    stored ``cleanup_ok`` field is never trusted: the invariant is derived
+    again from the typed fields.
+    """
+    if type(outcome) is not dict:
+        raise ValueError("outcome")
+    preexisting = outcome.get("preexisting")
+    cluster = outcome.get("cluster_present")
+    volume = outcome.get("volume_present")
+    attachment = outcome.get("attachment_present")
+    values = (
+        (preexisting, "preexisting"),
+        (cluster, "cluster"),
+        (volume, "volume"),
+        (attachment, "attachment"),
+    )
+    for value, field in values:
+        if type(value) is not bool:
+            raise ValueError(field)
+    return cluster == preexisting and volume == preexisting and (preexisting or not attachment)

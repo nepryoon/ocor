@@ -2632,3 +2632,105 @@ Due esecuzioni intermedie sono fallite per aspettative errate dei test nuovi
 - Guard dell'aggregato: `test_kind_teardown_observation.py`, 74 PASS e 558 sottocasi.
 
 Nessun credito alla campagna successiva; sigilli, stato probatorio e claim invariati.
+
+## REM-0075, iterazione 26 di stima 3, senza limite di iterazioni per decisione del PO
+
+Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa iterazione;
+i lavori precedenti sono di Codex (OpenAI, `gpt-6.3-astra`).
+Iterazione 26, ciclo 0. Inventario residuo rimisurato e contratto prima del RED
+sul prossimo script del raw del marker, in ordine di tabella, con sorgente
+presente e digest coincidente.
+
+### Inventario residuo rimisurato
+
+Comando: estrazione delle tre colonne fra backtick delle righe 111–315 di
+questo dossier, scarto delle sette righe `ops` e dei cinque nomi già trasferiti
+(`check_evidence.py`, `ast_compare.py`, `register_control_plane.py`,
+`supply_chain.py`, `supply_scan.py`), verifica della presenza di ciascun
+percorso nella posizione originale `~/.ocor-codex/<percorso>` con
+`os.path.isfile` senza link e confronto dello SHA-256 dichiarato.
+
+Esito: 205 righe di tabella, 156 residue; 143 presenti nella posizione
+originale con digest coincidente; 13 assenti dalla posizione originale e
+coperte dalle fonti alternative dichiarate (2 dai file
+`rem-0019-marker/modules.py` e `run_nodes.py`, 2 da
+`rem0019-assembly-20261014/qualification_reports.py` e
+`rem0019-codex-20261012/gates.py`, 9 dai log del 20261011–20261012); nessun
+digest difforme. Coincide con la misura registrata all'iterazione 10 e
+rimisurata all'iterazione 25.
+
+### Sorgente
+
+- `rem0019-kind-fix-20261013/test_fixture_cleanup.py`, riga 172
+  dell'inventario, SHA-256
+  `e6b0bf5c224c3c3aad8aa299db6d04d04b81f5c28d6a397702a35a416e1640cb`,
+  presente nella posizione originale con digest coincidente; riscontro
+  `assurance/OCOR-DEV-REM-0019-RCCAD/OCOR-DEV-REM-0019.r1-marker.log:551`.
+  Il file è elencato fra i `test_sources` del blocco
+  `tdd.KIND_NODE_AND_FIXTURE` del raw del marker.
+- È il primo script del raw del marker non ancora portato, in ordine di
+  tabella, con sorgente presente e digest coincidente. Il test rimonta la
+  fixture `kind` di `test_ocor_dev_0049.py` con i mock delle sole
+  orchestrazioni e verifica le invarianti di proprietà delle risorse.
+
+### Port
+
+Solo il modello puro delle invarianti che il test verifica; nessun processo,
+filesystem, Docker, Git o tempo reale.
+
+- `fixture_lifecycle(preexisting, fail_at=None, interrupt=False)`: simula i
+  passi della fixture nell'ordine reale del sorgente (creazione del cluster,
+  attacco alla rete di bootstrap, caricamento delle immagini, namespace,
+  helm) e il suo `finally` (cancellazione del cluster solo se creato). I
+  guasti si attivano dove il test li inietta: la creazione solo se il cluster
+  non è preesistente, l'attacco sempre, gli altri passi quando raggiunti.
+  Restituisce l'eccezione sollevata (`RuntimeError` o `InterruptedSetup`),
+  la fase, le risorse finali (cluster, volume, attacco), la cancellazione del
+  cluster emessa e l'esito dell'invariante.
+- `fixture_cleanup_ok(outcome)`: l'invariante del test, cioè che cluster e
+  volume finali coincidano con `preexisting` e che un cluster non
+  preesistente non lasci attacco.
+
+Un tipo sbagliato, una fase sconosciuta, o `interrupt` senza `fail_at`, è
+rifiutato con `ValueError`.
+
+### Oracoli
+
+Gli otto casi del test sorgente, con le loro asserzioni: i sei casi con un
+guasto (creazione, creazione interrotta, attacco interrotto, immagine,
+namespace, helm) sollevano l'eccezione attesa, riportano cluster e volume al
+valore iniziale, non lasciano attacco e hanno emesso la cancellazione del
+cluster; il caso di successo restituisce il contesto con il namespace e alla
+chiusura pulisce; il caso con cluster preesistente conserva cluster e volume
+e non emette la cancellazione. Controprove: `preexisting` diverso da un
+booleano, `fail_at` non stringa o fuori elenco, `interrupt` non booleano e
+`interrupt` senza `fail_at`.
+
+### Limiti
+
+Non esegue la fixture, non legge il repository e non attesta la provenienza
+delle catture. Riproduce la semantica di proprietà del sorgente letto al digest
+dichiarato, non la distribuzione storica del RED registrata nel raw
+(«5 failing cleanup assertions, 3 passing controls»). I file JSON del probe
+live non sono nel repository. Rollback per revert del passo.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0019.py -k 'fixture_lifecycle or fixture_cleanup_ok' --tb=line`.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (funzioni assenti, modulo al commit precedente) | uscita 1, 11 FAILED con `AttributeError` | grezza `7edfb4925f263505cec31127aba5a92d579eee8b9da806b825ffef9b92b2fee6` |
+| GREEN | uscita 0, 11 PASS | grezza `a2c0b9ecb851f04e31511a78982513c3295e82ecd6f888b59344e16d853a2a91`; modulo intero: 168 PASS, zero skip |
+
+- Regressione `ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py --tb=short`: 779 PASS, zero skip.
+- `ruff 0.13.1` sui due file: PASS. `mypy --strict` sul modulo: PASS.
+  `validate_language_policy.py`: PASS. `validate_rccad.py`: PASS_LOCAL_PRECHECK.
+  `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension`:
+  PASS, 37 controlli PASS e 2 NOT_EXECUTED. `validate_evidence_input_drift.py --root .`:
+  PASS, nessun finding.
+- Guard dell'aggregato: `test_kind_teardown_observation.py`, 74 PASS e 558 sottocasi.
+
+Nessun credito alla campagna successiva; sigilli, stato probatorio e claim invariati.
+
