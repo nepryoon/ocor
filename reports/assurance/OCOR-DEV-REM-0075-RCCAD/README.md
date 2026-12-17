@@ -4454,3 +4454,53 @@ in `pyproject.toml`, lo stesso meccanismo delle due esclusioni già presenti
 Lo strumento resta diagnostico: la copia prova che il confronto storico è
 riprodotto al digest dichiarato, non qualifica alcun requisito. Rollback per
 revert del passo.
+
+## REM-0075, iterazione 41 di stima 3, senza limite di iterazioni per decisione del PO
+
+Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa iterazione;
+i lavori precedenti sono di Codex (OpenAI, `gpt-6.3-astra`) e di OpenCode con
+SubQ Savant 1.4.
+Iterazione 41, ciclo 0. Chiusura dei finding della revisione preventiva
+`OCOR-DEV-REM-0075-d3c9905d2023-pre` (head revisionato `d3c9905d`, esito
+`BLOCKING_FINDINGS`: 4 bloccanti, 0 consultivi). Revisore: OpenCode con
+`opencode-go/deepseek-v4.1-flash#max` (DeepSeek). SHA-256 del file di esito:
+`f1ab32f14161abebef0cfd9fa7eb0c8b162280d77ef36b9de97330485b88d856`.
+Il testo dei finding non si copia nel repository.
+
+### Disposition dei finding bloccanti
+
+| Finding | Classe | Disposition in `047c6d4a` |
+| --- | --- | --- |
+| P1 | Gate mypy | Corretto. L'esclusione aggiunta in `pyproject.toml` per `scripts/evidence_tools/guard_equivalence.py` è tolta: il file di configurazione torna identico alla base `018c04106c8b`. Il modulo resta nel gate; le 34 righe che mypy segnalava nel blocco storico copiato ricevono commenti `# type: ignore[codice]` puntuali. Un commento non entra nell'albero sintattico, quindi la prova di identità con il blob fissato resta invariata e superata (`pinned_proofs`, test `test_guard_equality_and_divergence`). `mypy` strict: PASS su 168 file |
+| P2 | Riqualifiche, deriva degli input | Corretto come conseguenza di P1. Con `pyproject.toml` identico alla base, i record correnti di `OCOR-DEV-0004` e `OCOR-DEV-0049` tornano allineati: `validate_evidence_input_drift.py --root .` sull'head `047c6d4a` dà PASS, 980 input, 75 task, nessuna deriva. Nessun record di riqualifica aggiunto |
+| P3 | Redazione della home | Corretto. Alla riga 1671 il percorso `/home/luca/.ocor-codex/rem-0019-marker/red_oracle.py` è scritto `~/.ocor-codex/rem-0019-marker/red_oracle.py`; nessun altro percorso della home resta nel record |
+| P4 | Robustezza degli input | Corretto in `scripts/evidence_tools/supply_chain.py`: lettura `.py` con UTF-8 rigido tradotta in finding tipizzato `PYTHON_ENCODING_ERROR` (e `FILE_UNREADABLE` per gli errori di sistema); le tabelle `package` del lock sono validate da `packages_of`, con finding `LOCK_MALFORMED` per una forma errata; `main` legge la configurazione con `required` e traduce le eccezioni residue in un esito JSON `ERROR` con codice 2, senza traceback. Sette test negativi nuovi: non UTF-8, tre forme errate di `package`, tre variabili d'ambiente mancanti |
+
+### RED e GREEN delle prove nuove
+
+Comando: `ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_supply_chain.py`.
+
+| Passo | Esito |
+| --- | --- |
+| RED (codice al head `d3c9905d`) | 7 FAILED: `UnicodeDecodeError` non gestita, `LOCK_UNREADABLE` al posto della forma errata, `KeyError` per la variabile mancante |
+| GREEN (codice di `047c6d4a`) | 26 PASS; modulo intero, zero skip |
+
+La suite degli strumenti di evidenza è 840 PASS, zero skip (era 833: sette
+casi nuovi).
+
+### Gate sull'head finale
+
+| Passo | Esito |
+| --- | --- |
+| `sha256sum -c inputs/normative/SHA256SUMS` | PASS, 8/8 |
+| suite degli strumenti di evidenza | 840 PASS, zero skip |
+| `ruff 0.13.1` | PASS |
+| `mypy` strict (configurazione del repository) | PASS, 168 file |
+| `validate_language_policy.py` | PASS |
+| `validate_rccad.py` | `PASS_LOCAL_PRECHECK` |
+| `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension` | PASS, 37 PASS e 2 NOT_EXECUTED (markdownlint e Mermaid esterni); file di piano invariati |
+| `validate_evidence_input_drift.py --root .` | PASS, 980 input, 75 task, nessuna deriva |
+| guard dell'aggregato `validation-closure` (otto moduli) | 662 PASS, 605 sottocasi, 2 skip condizionali: `TEST-INFRA-004` richiede Node 20.20.2 e `tsc`, assenti in questa shell (Node di sistema 22.24.0). `NOT_EXECUTED` in locale, non superati |
+| scanner di supply chain del workflow `ocor-supply-chain` (versione 1.1.0) | PASS, zero finding bloccanti, tre finding sospesi del registro autorizzato `REM0034-140`, `-141`, `-175` |
+
+Nessun credito alla campagna successiva; sigilli, stato probatorio e claim invariati.
