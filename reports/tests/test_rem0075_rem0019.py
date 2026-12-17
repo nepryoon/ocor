@@ -4344,3 +4344,338 @@ def test_receipt_probe_matches_the_source_expressions(tool: Any) -> None:
         assert tool.receipt_probe_memory(sealed) == memory
         assert tool.receipt_probe_gate() == gate
         assert tool.receipt_case_event_ids(sealed) == cases
+
+
+CYCLE11_CODE_HEAD = "c03073f7dfad399f6e07ae45ac9a8780ee0f8f97"
+CYCLE11_ARGV_REQUEST = "1ffdbaaf23a82753df87c136989c51e23bffe40b"
+CYCLE11_INOTIFY_REQUEST = "3b1ecc02b8e732ee8d2bdc5c9a5c8b64385aa56c"
+
+
+def _cycle11_record() -> dict[str, Any]:
+    """Synthetic REM-0063 cycle-11 record that satisfies every comparison."""
+    role_history = [
+        {
+            "request_id": "OCOR-DEV-REM-0063-bbb-pre",
+            "result": "BLOCKING_FINDINGS",
+            "reviewed_head": "b" * 40,
+            "agent": "Codex",
+            "model": "gpt-6.3-astra",
+            "provider": "OpenAI",
+            "reserve": False,
+        }
+    ]
+    return {
+        "implementer": {
+            "agent": "Grok Build",
+            "model": "grok-4.7",
+            "provider": "xAI",
+            "scope": "unit",
+        },
+        "roles": {
+            "implementers": [
+                {
+                    "agent": "Grok Build",
+                    "model": "grok-4.7",
+                    "provider": "xAI",
+                    "scope": "unit",
+                },
+                {
+                    "agent": "Codex",
+                    "model": "gpt-6.3-astra",
+                    "provider": "OpenAI",
+                    "scope": "unit",
+                },
+            ],
+            "verifier_excluded_providers": ["xAI", "OpenAI", "Anthropic"],
+            "preventive_reviewer": {"provider": "Anthropic"},
+            "preventive_review_history": role_history,
+            "final_verifier": {"provider": "Moonshot AI"},
+        },
+        "preventive_review_history": [
+            {
+                "request_id": "OCOR-DEV-REM-0063-bbb-pre",
+                "result": "BLOCKING_FINDINGS",
+                "reviewed_head": "b" * 40,
+                "reviewer": {
+                    "agent": "Codex",
+                    "model": "gpt-6.3-astra",
+                    "provider": "OpenAI",
+                    "reserve": False,
+                },
+            }
+        ],
+        "claims": {
+            "E1": 0,
+            "E2": 0,
+            "Verified": 0,
+            "runtime_conformance": "NOT_ESTABLISHED",
+            "PoC_GO": "NO-GO",
+            "Production_readiness": "NO-GO",
+        },
+        "status": "CANDIDATE",
+        "repair_cycle_11": {
+            "record_alignment": {
+                "code_head": CYCLE11_CODE_HEAD,
+                "decisions_marked": [
+                    "REM-0063-CYCLE10-LANE-ARGV-LIMIT",
+                    "REM-0063-CYCLE10-INOTIFY-INSTANCES",
+                ],
+                "commit_3ae28472": {
+                    "campaign_red": {
+                        "campaign": "8037040f14cc-1794928763",
+                        "status": "FAIL",
+                    }
+                },
+                "git_diff_check": {"exit_code": 0},
+            }
+        },
+        "repair_cycle_10": {
+            "lane_argv_decision_request": {
+                "status": "DECIDED_AND_APPLIED",
+                "adopted_option": "1",
+                "commit": CYCLE11_ARGV_REQUEST,
+                "sha256": "1" * 64,
+            },
+            "inotify_instances_decision": {
+                "status": "DECIDED_AND_APPLIED",
+                "adopted_option": "1",
+                "request_commit": CYCLE11_INOTIFY_REQUEST,
+                "request_sha256": "2" * 64,
+            },
+            "decisions_applied": [
+                {
+                    "id": "REM-0063-CYCLE10-LANE-ARGV-LIMIT adopted",
+                    "adopted_options": ["1"],
+                    "request_commit": CYCLE11_ARGV_REQUEST,
+                    "request_sha256": "1" * 64,
+                },
+                {
+                    "id": "REM-0063-CYCLE10-INOTIFY-INSTANCES adopted",
+                    "adopted_options": ["1"],
+                    "request_commit": CYCLE11_INOTIFY_REQUEST,
+                    "request_sha256": "2" * 64,
+                },
+            ],
+        },
+    }
+
+
+def _cycle11_oracle(record: dict[str, Any], head: str) -> tuple[int, list[str]]:
+    """Transcription of rem-0063/cycle11/role_scan_cycle11.py, without the tool."""
+    errors: list[str] = []
+    compared = [0]
+
+    def same(label: str, left: object, right: object) -> None:
+        compared[0] += 1
+        if left != right:
+            errors.append(f"{label} disagrees: {left!r} != {right!r}")
+
+    implementer = record["implementer"]
+    listed = record["roles"]["implementers"]
+    matched = [
+        item
+        for item in listed
+        if item.get("agent") == implementer.get("agent")
+        and item.get("model") == implementer.get("model")
+        and item.get("provider") == implementer.get("provider")
+        and item.get("scope") == implementer.get("scope")
+    ]
+    same("cycle11 implementer scope is listed once", len(matched), 1)
+    same("implementer.agent", implementer.get("agent"), "Grok Build")
+    same("implementer.model", implementer.get("model"), "grok-4.7")
+    same("implementer.provider", implementer.get("provider"), "xAI")
+
+    excluded = set(record["roles"]["verifier_excluded_providers"])
+    implementer_providers = {item.get("provider") for item in listed}
+    reviewer_providers = {
+        item["provider"] for item in record["roles"]["preventive_review_history"]
+    }
+    reviewer_providers.add(record["roles"]["preventive_reviewer"]["provider"])
+    assigned = record["roles"]["final_verifier"]["provider"]
+    for provider in sorted(implementer_providers):
+        same(f"excluded contains implementer {provider}", provider in excluded, True)
+    for provider in sorted(reviewer_providers):
+        if provider == assigned:
+            same(
+                f"assigned verifier {provider} is not an implementer",
+                provider in implementer_providers,
+                False,
+            )
+            same(
+                f"assigned verifier {provider} stays out of the excluded list",
+                provider in excluded,
+                False,
+            )
+        else:
+            same(f"excluded contains reviewer {provider}", provider in excluded, True)
+
+    history = record["preventive_review_history"]
+    role_history = record["roles"]["preventive_review_history"]
+    by_request = {}
+    for item in role_history:
+        compared[0] += 1
+        if item["request_id"] in by_request:
+            errors.append(f"duplicate role history {item['request_id']}")
+        by_request[item["request_id"]] = item
+    seen: set[str] = set()
+    for item in history:
+        compared[0] += 1
+        request_id = item["request_id"]
+        if request_id in seen:
+            errors.append(f"duplicate history request {request_id}")
+        seen.add(request_id)
+        other = by_request.get(request_id)
+        if other is None:
+            errors.append(f"history request {request_id} missing from roles")
+            continue
+        same(f"history {request_id} result", item["result"], other["result"])
+        same(
+            f"history {request_id} reviewed_head",
+            item["reviewed_head"],
+            other["reviewed_head"],
+        )
+        reviewer = item["reviewer"]
+        for label in ("agent", "model", "provider", "reserve"):
+            same(f"history {request_id} {label}", reviewer[label], other[label])
+    same("history request ids", set(by_request), seen)
+
+    claims = record["claims"]
+    same("claims.E1", claims.get("E1"), 0)
+    same("claims.E2", claims.get("E2"), 0)
+    same("claims.Verified", claims.get("Verified"), 0)
+    same("claims.runtime", claims.get("runtime_conformance"), "NOT_ESTABLISHED")
+    same("claims.PoC_GO", claims.get("PoC_GO"), "NO-GO")
+    same("claims.Production_readiness", claims.get("Production_readiness"), "NO-GO")
+    same("status", record["status"], "CANDIDATE")
+
+    alignment = record["repair_cycle_11"]["record_alignment"]
+    same("alignment code head", alignment["code_head"], CYCLE11_CODE_HEAD)
+    same("argv head", head, CYCLE11_CODE_HEAD)
+    lane = record["repair_cycle_10"]["lane_argv_decision_request"]
+    inotify = record["repair_cycle_10"]["inotify_instances_decision"]
+    applied = {
+        item["id"].split(" ", 1)[0]: item
+        for item in record["repair_cycle_10"]["decisions_applied"]
+    }
+    same("lane status", lane["status"], "DECIDED_AND_APPLIED")
+    same("lane option", lane["adopted_option"], "1")
+    same("lane request", lane["commit"], CYCLE11_ARGV_REQUEST)
+    argv = applied["REM-0063-CYCLE10-LANE-ARGV-LIMIT"]
+    same("lane applied option", argv["adopted_options"], ["1"])
+    same("lane applied request", argv["request_commit"], lane["commit"])
+    same("lane applied sha", argv["request_sha256"], lane["sha256"])
+    same("inotify status", inotify["status"], "DECIDED_AND_APPLIED")
+    same("inotify option", inotify["adopted_option"], "1")
+    same("inotify request", inotify["request_commit"], CYCLE11_INOTIFY_REQUEST)
+    note = applied["REM-0063-CYCLE10-INOTIFY-INSTANCES"]
+    same("inotify applied option", note["adopted_options"], ["1"])
+    same("inotify applied request", note["request_commit"], inotify["request_commit"])
+    same("inotify applied sha", note["request_sha256"], inotify["request_sha256"])
+    same(
+        "decisions marked",
+        alignment["decisions_marked"],
+        [
+            "REM-0063-CYCLE10-LANE-ARGV-LIMIT",
+            "REM-0063-CYCLE10-INOTIFY-INSTANCES",
+        ],
+    )
+    same(
+        "campaign red id",
+        alignment["commit_3ae28472"]["campaign_red"]["campaign"],
+        "8037040f14cc-1794928763",
+    )
+    same(
+        "campaign red status",
+        alignment["commit_3ae28472"]["campaign_red"]["status"],
+        "FAIL",
+    )
+    same("diff check exit", alignment["git_diff_check"]["exit_code"], 0)
+    return compared[0], errors
+
+
+def test_role_scan_cycle11(tool: Any) -> None:
+    record = _cycle11_record()
+    result = tool.role_scan_cycle11(record, CYCLE11_CODE_HEAD)
+    assert result == {
+        "head": CYCLE11_CODE_HEAD,
+        "compared_fields": _cycle11_oracle(record, CYCLE11_CODE_HEAD)[0],
+        "errors": [],
+    }
+    assert tool.CYCLE11_CODE_HEAD == CYCLE11_CODE_HEAD
+    assert tool.CYCLE11_ARGV_REQUEST == CYCLE11_ARGV_REQUEST
+    assert tool.CYCLE11_INOTIFY_REQUEST == CYCLE11_INOTIFY_REQUEST
+
+
+def test_role_scan_cycle11_rejects_malformed_input(tool: Any) -> None:
+    record = _cycle11_record()
+    for bad_record in (None, {}, [], "", 3, {"implementer": {}}):
+        with pytest.raises(ValueError):
+            tool.role_scan_cycle11(bad_record, CYCLE11_CODE_HEAD)
+    for bad_head in (None, "", 3, ["a"]):
+        with pytest.raises(ValueError):
+            tool.role_scan_cycle11(record, bad_head)
+    broken = _cycle11_record()
+    broken["roles"]["implementers"] = [None]
+    with pytest.raises(ValueError):
+        tool.role_scan_cycle11(broken, CYCLE11_CODE_HEAD)
+    broken = _cycle11_record()
+    broken["preventive_review_history"][0]["reviewer"] = {"agent": "Codex"}
+    with pytest.raises(ValueError):
+        tool.role_scan_cycle11(broken, CYCLE11_CODE_HEAD)
+    broken = _cycle11_record()
+    broken["repair_cycle_10"]["decisions_applied"][0]["id"] = 7
+    with pytest.raises(ValueError):
+        tool.role_scan_cycle11(broken, CYCLE11_CODE_HEAD)
+
+
+def test_role_scan_cycle11_matches_the_source_expressions(tool: Any) -> None:
+    """Differential proof for the role scan of REM-0063, row 176.
+
+    The oracle transcribes rem-0063/cycle11/role_scan_cycle11.py: the same
+    comparisons over implementer, roles, review history, claims and record
+    alignment. It imports no production code and never runs the source.
+    """
+    record = _cycle11_record()
+    assert tool.role_scan_cycle11(record, CYCLE11_CODE_HEAD)["errors"] == []
+
+    def mutate(path: tuple[Any, ...], value: Any) -> dict[str, Any]:
+        changed = __import__("copy").deepcopy(record)
+        target: Any = changed
+        for key in path[:-1]:
+            target = target[key]
+        target[path[-1]] = value
+        return changed
+
+    mutations = [
+        (("implementer", "model"), "grok-4.6"),
+        (("roles", "verifier_excluded_providers"), ["OpenAI", "Anthropic"]),
+        (("preventive_review_history", 0, "reviewer", "reserve"), True),
+        (("preventive_review_history", 0, "result"), "PASS"),
+        (("claims", "E2"), 1),
+        (("status",), "VERIFIED"),
+        (("repair_cycle_11", "record_alignment", "code_head"), "0" * 40),
+        (("repair_cycle_10", "lane_argv_decision_request", "commit"), "3" * 40),
+        (
+            ("repair_cycle_11", "record_alignment", "decisions_marked"),
+            ["REM-0063-CYCLE10-INOTIFY-INSTANCES", "REM-0063-CYCLE10-LANE-ARGV-LIMIT"],
+        ),
+        (
+            ("repair_cycle_11", "record_alignment", "commit_3ae28472", "campaign_red", "status"),
+            "PASS",
+        ),
+        (("repair_cycle_11", "record_alignment", "git_diff_check", "exit_code"), 1),
+    ]
+    for path, value in mutations:
+        changed = mutate(path, value)
+        expected = _cycle11_oracle(changed, CYCLE11_CODE_HEAD)
+        result = tool.role_scan_cycle11(changed, CYCLE11_CODE_HEAD)
+        assert (result["compared_fields"], result["errors"]) == expected, path
+        assert result["errors"], path
+
+    wrong_head = tool.role_scan_cycle11(record, "0" * 40)
+    assert wrong_head["errors"] == _cycle11_oracle(record, "0" * 40)[1]
+    assert wrong_head["errors"] == [
+        "argv head disagrees: "
+        "'0000000000000000000000000000000000000000' != "
+        "'c03073f7dfad399f6e07ae45ac9a8780ee0f8f97'"
+    ]

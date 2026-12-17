@@ -4106,3 +4106,328 @@ def receipt_probe_gate() -> Row:
             "detail": {"index_items": 2, "live_metadata_items": 2},
         },
     }
+
+
+CYCLE11_CODE_HEAD = "c03073f7dfad399f6e07ae45ac9a8780ee0f8f97"
+CYCLE11_ARGV_REQUEST = "1ffdbaaf23a82753df87c136989c51e23bffe40b"
+CYCLE11_INOTIFY_REQUEST = "3b1ecc02b8e732ee8d2bdc5c9a5c8b64385aa56c"
+
+
+def _scan_string(value: object, field: str) -> str:
+    if not isinstance(value, str) or not value:
+        raise ValueError(f"{field} is not a non-empty string")
+    return value
+
+
+def _scan_mapping(value: object, field: str) -> Mapping[str, object]:
+    if not isinstance(value, Mapping):
+        raise ValueError(f"{field} is not an object")
+    return value
+
+
+def _scan_list(value: object, field: str) -> list[object]:
+    if not isinstance(value, list):
+        raise ValueError(f"{field} is not a list")
+    return value
+
+
+def _scan_field(value: Mapping[str, object], key: str, field: str) -> object:
+    if key not in value:
+        raise ValueError(f"{field}.{key} is missing")
+    return value[key]
+
+
+def _scan_mappings(value: object, field: str) -> list[Mapping[str, object]]:
+    return [_scan_mapping(item, f"{field}[]") for item in _scan_list(value, field)]
+
+
+def _scan_strings(value: object, field: str) -> list[str]:
+    return [_scan_string(item, f"{field}[]") for item in _scan_list(value, field)]
+
+
+def _scan_same(
+    label: str, left: object, right: object, errors: list[str], compared: list[int]
+) -> None:
+    compared[0] += 1
+    if left != right:
+        errors.append(f"{label} disagrees: {left!r} != {right!r}")
+
+
+def _scan_applied(
+    value: Mapping[str, Mapping[str, object]], key: str
+) -> Mapping[str, object]:
+    if key not in value:
+        raise ValueError(f"applied decision {key} is missing")
+    return value[key]
+
+
+def role_scan_cycle11(record: object, head: object) -> Row:
+    """Role-coherence scan of the REM-0063 cycle-11 record alignment.
+
+    Ported from row 176 of the OCOR-DEV-REM-0075 inventory,
+    ``rem-0063/cycle11/role_scan_cycle11.py``, SHA-256
+    ``81e7a6fa12c51817d443782a168aa42f66e0910690dbe50b62873d3d3dda7119``.
+    The source reads a record file and a head from the command line, compares
+    facts the record states in more than one place and prints a summary. Only
+    the comparison is transferred: the caller supplies the decoded record and
+    the head, and receives the head, the number of compared fields and the
+    errors. The scan does not read the input-robustness self-check metadata.
+
+    Every malformed value the source would have failed on later raises
+    ``ValueError`` here: the typed error of the module.
+    """
+    document = _scan_mapping(record, "record")
+    head_text = _scan_string(head, "head")
+    errors: list[str] = []
+    compared = [0]
+
+    def same(label: str, left: object, right: object) -> None:
+        _scan_same(label, left, right, errors, compared)
+
+    roles = _scan_mapping(_scan_field(document, "roles", "record"), "roles")
+    implementer = _scan_mapping(
+        _scan_field(document, "implementer", "record"), "implementer"
+    )
+    listed = _scan_mappings(
+        _scan_field(roles, "implementers", "roles"), "roles.implementers"
+    )
+    matched = [
+        item
+        for item in listed
+        if item.get("agent") == implementer.get("agent")
+        and item.get("model") == implementer.get("model")
+        and item.get("provider") == implementer.get("provider")
+        and item.get("scope") == implementer.get("scope")
+    ]
+    same("cycle11 implementer scope is listed once", len(matched), 1)
+    same("implementer.agent", implementer.get("agent"), "Grok Build")
+    same("implementer.model", implementer.get("model"), "grok-4.7")
+    same("implementer.provider", implementer.get("provider"), "xAI")
+
+    excluded = set(
+        _scan_strings(
+            _scan_field(roles, "verifier_excluded_providers", "roles"),
+            "roles.verifier_excluded_providers",
+        )
+    )
+    implementer_providers = {
+        _scan_string(item.get("provider"), "roles.implementers[].provider")
+        for item in listed
+    }
+    role_history = _scan_mappings(
+        _scan_field(roles, "preventive_review_history", "roles"),
+        "roles.preventive_review_history",
+    )
+    reviewer_providers = {
+        _scan_string(
+            _scan_field(item, "provider", "roles.preventive_review_history[]"),
+            "roles.preventive_review_history[].provider",
+        )
+        for item in role_history
+    }
+    preventive = _scan_mapping(
+        _scan_field(roles, "preventive_reviewer", "roles"),
+        "roles.preventive_reviewer",
+    )
+    reviewer_providers.add(
+        _scan_string(
+            _scan_field(preventive, "provider", "roles.preventive_reviewer"),
+            "roles.preventive_reviewer.provider",
+        )
+    )
+    final_verifier = _scan_mapping(
+        _scan_field(roles, "final_verifier", "roles"), "roles.final_verifier"
+    )
+    assigned = _scan_string(
+        _scan_field(final_verifier, "provider", "roles.final_verifier"),
+        "roles.final_verifier.provider",
+    )
+    for provider in sorted(implementer_providers):
+        same(f"excluded contains implementer {provider}", provider in excluded, True)
+    for provider in sorted(reviewer_providers):
+        if provider == assigned:
+            same(
+                f"assigned verifier {provider} is not an implementer",
+                provider in implementer_providers,
+                False,
+            )
+            same(
+                f"assigned verifier {provider} stays out of the excluded list",
+                provider in excluded,
+                False,
+            )
+        else:
+            same(f"excluded contains reviewer {provider}", provider in excluded, True)
+
+    history = _scan_mappings(
+        _scan_field(document, "preventive_review_history", "record"),
+        "preventive_review_history",
+    )
+    by_request: dict[str, Mapping[str, object]] = {}
+    for item in role_history:
+        compared[0] += 1
+        request_id = _scan_string(
+            _scan_field(item, "request_id", "roles.preventive_review_history[]"),
+            "roles.preventive_review_history[].request_id",
+        )
+        if request_id in by_request:
+            errors.append(f"duplicate role history {request_id}")
+        by_request[request_id] = item
+    seen: set[str] = set()
+    for item in history:
+        compared[0] += 1
+        request_id = _scan_string(
+            _scan_field(item, "request_id", "preventive_review_history[]"),
+            "preventive_review_history[].request_id",
+        )
+        if request_id in seen:
+            errors.append(f"duplicate history request {request_id}")
+        seen.add(request_id)
+        other = by_request.get(request_id)
+        if other is None:
+            errors.append(f"history request {request_id} missing from roles")
+            continue
+        same(
+            f"history {request_id} result",
+            _scan_field(item, "result", "preventive_review_history[]"),
+            _scan_field(other, "result", "roles.preventive_review_history[]"),
+        )
+        same(
+            f"history {request_id} reviewed_head",
+            _scan_field(item, "reviewed_head", "preventive_review_history[]"),
+            _scan_field(other, "reviewed_head", "roles.preventive_review_history[]"),
+        )
+        reviewer = _scan_mapping(
+            _scan_field(item, "reviewer", "preventive_review_history[]"),
+            "preventive_review_history[].reviewer",
+        )
+        for label in ("agent", "model", "provider", "reserve"):
+            same(
+                f"history {request_id} {label}",
+                _scan_field(reviewer, label, "preventive_review_history[].reviewer"),
+                _scan_field(other, label, "roles.preventive_review_history[]"),
+            )
+    same("history request ids", set(by_request), seen)
+
+    claims = _scan_mapping(_scan_field(document, "claims", "record"), "claims")
+    same("claims.E1", claims.get("E1"), 0)
+    same("claims.E2", claims.get("E2"), 0)
+    same("claims.Verified", claims.get("Verified"), 0)
+    same("claims.runtime", claims.get("runtime_conformance"), "NOT_ESTABLISHED")
+    same("claims.PoC_GO", claims.get("PoC_GO"), "NO-GO")
+    same("claims.Production_readiness", claims.get("Production_readiness"), "NO-GO")
+    same("status", _scan_field(document, "status", "record"), "CANDIDATE")
+
+    repair11 = _scan_mapping(
+        _scan_field(document, "repair_cycle_11", "record"), "repair_cycle_11"
+    )
+    alignment = _scan_mapping(
+        _scan_field(repair11, "record_alignment", "repair_cycle_11"),
+        "repair_cycle_11.record_alignment",
+    )
+    same(
+        "alignment code head",
+        _scan_field(alignment, "code_head", "repair_cycle_11.record_alignment"),
+        CYCLE11_CODE_HEAD,
+    )
+    same("argv head", head_text, CYCLE11_CODE_HEAD)
+    repair10 = _scan_mapping(
+        _scan_field(document, "repair_cycle_10", "record"), "repair_cycle_10"
+    )
+    lane = _scan_mapping(
+        _scan_field(repair10, "lane_argv_decision_request", "repair_cycle_10"),
+        "repair_cycle_10.lane_argv_decision_request",
+    )
+    inotify = _scan_mapping(
+        _scan_field(repair10, "inotify_instances_decision", "repair_cycle_10"),
+        "repair_cycle_10.inotify_instances_decision",
+    )
+    applied: dict[str, Mapping[str, object]] = {}
+    for item in _scan_mappings(
+        _scan_field(repair10, "decisions_applied", "repair_cycle_10"),
+        "repair_cycle_10.decisions_applied",
+    ):
+        ident = _scan_string(
+            _scan_field(item, "id", "repair_cycle_10.decisions_applied[]"),
+            "repair_cycle_10.decisions_applied[].id",
+        )
+        applied[ident.split(" ", 1)[0]] = item
+    same(
+        "lane status",
+        _scan_field(lane, "status", "lane_argv_decision_request"),
+        "DECIDED_AND_APPLIED",
+    )
+    same(
+        "lane option",
+        _scan_field(lane, "adopted_option", "lane_argv_decision_request"),
+        "1",
+    )
+    same(
+        "lane request",
+        _scan_field(lane, "commit", "lane_argv_decision_request"),
+        CYCLE11_ARGV_REQUEST,
+    )
+    argv = _scan_applied(applied, "REM-0063-CYCLE10-LANE-ARGV-LIMIT")
+    same("lane applied option", _scan_field(argv, "adopted_options", "argv"), ["1"])
+    same(
+        "lane applied request",
+        _scan_field(argv, "request_commit", "argv"),
+        _scan_field(lane, "commit", "lane_argv_decision_request"),
+    )
+    same(
+        "lane applied sha",
+        _scan_field(argv, "request_sha256", "argv"),
+        _scan_field(lane, "sha256", "lane_argv_decision_request"),
+    )
+    same(
+        "inotify status",
+        _scan_field(inotify, "status", "inotify_instances_decision"),
+        "DECIDED_AND_APPLIED",
+    )
+    same(
+        "inotify option",
+        _scan_field(inotify, "adopted_option", "inotify_instances_decision"),
+        "1",
+    )
+    same(
+        "inotify request",
+        _scan_field(inotify, "request_commit", "inotify_instances_decision"),
+        CYCLE11_INOTIFY_REQUEST,
+    )
+    note = _scan_applied(applied, "REM-0063-CYCLE10-INOTIFY-INSTANCES")
+    same("inotify applied option", _scan_field(note, "adopted_options", "note"), ["1"])
+    same(
+        "inotify applied request",
+        _scan_field(note, "request_commit", "note"),
+        _scan_field(inotify, "request_commit", "inotify_instances_decision"),
+    )
+    same(
+        "inotify applied sha",
+        _scan_field(note, "request_sha256", "note"),
+        _scan_field(inotify, "request_sha256", "inotify_instances_decision"),
+    )
+    same(
+        "decisions marked",
+        _scan_field(alignment, "decisions_marked", "repair_cycle_11.record_alignment"),
+        [
+            "REM-0063-CYCLE10-LANE-ARGV-LIMIT",
+            "REM-0063-CYCLE10-INOTIFY-INSTANCES",
+        ],
+    )
+    commit_3ae = _scan_mapping(
+        _scan_field(alignment, "commit_3ae28472", "repair_cycle_11.record_alignment"),
+        "repair_cycle_11.record_alignment.commit_3ae28472",
+    )
+    red = _scan_mapping(
+        _scan_field(commit_3ae, "campaign_red", "commit_3ae28472"),
+        "commit_3ae28472.campaign_red",
+    )
+    same("campaign red id", _scan_field(red, "campaign", "campaign_red"), "8037040f14cc-1794928763")
+    same("campaign red status", _scan_field(red, "status", "campaign_red"), "FAIL")
+    diff_check = _scan_mapping(
+        _scan_field(alignment, "git_diff_check", "repair_cycle_11.record_alignment"),
+        "repair_cycle_11.record_alignment.git_diff_check",
+    )
+    same("diff check exit", _scan_field(diff_check, "exit_code", "git_diff_check"), 0)
+
+    return {"head": head_text, "compared_fields": compared[0], "errors": errors}
