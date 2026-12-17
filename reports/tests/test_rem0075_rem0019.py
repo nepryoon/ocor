@@ -4679,3 +4679,321 @@ def test_role_scan_cycle11_matches_the_source_expressions(tool: Any) -> None:
         "'0000000000000000000000000000000000000000' != "
         "'c03073f7dfad399f6e07ae45ac9a8780ee0f8f97'"
     ]
+
+
+CYCLE12_REQUEST = "OCOR-DEV-REM-0063-88ce3e0f2c59-pre"
+CYCLE12_REVIEWED = "88ce3e0f2c59392a1e92b0e5e9b99ce278ac0906"
+CYCLE12_OUTCOME = "d73e3da48da111a1093aee70cb55f7c270798a787a8308b9b16987b795ea5859"
+CYCLE12_FINGERPRINT = "43fdba6d6bfd93bd215ea37cc3d28ea462341839"
+CYCLE12_GREEN = "b1cd08324fa3f64a2c5f95fd4c4a9596a9c302ac"
+CYCLE12_PRODUCTION_BRANCH = "5ffc19bddca6bf0176575191e6bc3f0d4ea717d8"
+
+
+def _cycle12_record() -> dict[str, Any]:
+    """Synthetic REM-0063 cycle-12 record that satisfies every comparison."""
+    implementer = {
+        "agent": "Grok Build",
+        "model": "grok-4.7",
+        "provider": "xAI",
+        "scope": f"evidence at {CYCLE12_GREEN}",
+    }
+    reviewer = {
+        "agent": "Cursor CLI",
+        "model": "cursor-grok-4.6-xhigh",
+        "provider": "xAI",
+        "reserve": True,
+        "request_id": CYCLE12_REQUEST,
+        "status": "NO_BLOCKING_FINDINGS",
+    }
+    return {
+        "implementer": implementer,
+        "commit": CYCLE12_FINGERPRINT,
+        "roles": {
+            "implementers": [
+                implementer,
+                {
+                    "agent": "Codex",
+                    "model": "gpt-6.3-astra",
+                    "provider": "OpenAI",
+                    "scope": "unit",
+                },
+            ],
+            "preventive_reviewer": reviewer,
+            "historical_preventive_reviewer_before_cycle12_record": {
+                "model": "claude-fable-5-2",
+                "provider": "Anthropic",
+            },
+            "final_verifier": {
+                "agent": "Claude Code",
+                "model": "claude-opus-5-5",
+                "provider": "Anthropic",
+            },
+            "verifier_excluded_providers": ["xAI", "OpenAI"],
+            "preventive_review_history": [
+                {
+                    "request_id": CYCLE12_REQUEST,
+                    "result": "NO_BLOCKING_FINDINGS",
+                    "reviewed_head": CYCLE12_REVIEWED,
+                    "agent": "Cursor CLI",
+                    "model": "cursor-grok-4.6-xhigh",
+                    "provider": "xAI",
+                    "reserve": True,
+                    "outcome_sha256": CYCLE12_OUTCOME,
+                }
+            ],
+        },
+        "preventive_review_history": [
+            {
+                "request_id": CYCLE12_REQUEST,
+                "result": "NO_BLOCKING_FINDINGS",
+                "reviewed_head": CYCLE12_REVIEWED,
+                "reviewer": {
+                    "agent": "Cursor CLI",
+                    "model": "cursor-grok-4.6-xhigh",
+                    "provider": "xAI",
+                    "reserve": True,
+                },
+                "outcome_sha256": CYCLE12_OUTCOME,
+            }
+        ],
+        "repair_cycle_11": {
+            "preventive_review": {
+                "request_id": CYCLE12_REQUEST,
+                "result": "NO_BLOCKING_FINDINGS",
+                "reviewed_head": CYCLE12_REVIEWED,
+                "outcome_sha256": CYCLE12_OUTCOME,
+            },
+            "record_alignment": {
+                "code_head": CYCLE11_CODE_HEAD,
+                "git_diff_check": {"exit_code": 0},
+            },
+        },
+        "claims": {
+            "E1": 0,
+            "E2": 0,
+            "Verified": 0,
+            "runtime_conformance": "NOT_ESTABLISHED",
+            "PoC_GO": "NO-GO",
+            "Production_readiness": "NO-GO",
+        },
+        "status": "CANDIDATE",
+        "repair_cycle_12": {
+            "visit_key": "(node, base, registry identity)",
+            "vf008": "TRACKED_NOT_FIXED",
+            "qualifying_campaign": "NOT_EXECUTED",
+            "green": {
+                "commit": CYCLE12_GREEN,
+                "production_unmoved": True,
+                "production_branch": CYCLE12_PRODUCTION_BRANCH,
+            },
+        },
+    }
+
+
+def _cycle12_oracle(record: dict[str, Any]) -> tuple[int, list[str]]:
+    """Transcription of rem-0063/cycle12/role_scan_cycle12.py, without the tool."""
+    errors: list[str] = []
+    compared = [0]
+
+    def same(label: str, left: object, right: object) -> None:
+        compared[0] += 1
+        if left != right:
+            errors.append(f"{label} disagrees: {left!r} != {right!r}")
+
+    implementer = record["implementer"]
+    listed = record["roles"]["implementers"]
+    matched = [
+        item
+        for item in listed
+        if item.get("agent") == implementer.get("agent")
+        and item.get("model") == implementer.get("model")
+        and item.get("provider") == implementer.get("provider")
+        and item.get("scope") == implementer.get("scope")
+    ]
+    same("cycle12 implementer scope is listed once", len(matched), 1)
+    same("implementer.agent", implementer.get("agent"), "Grok Build")
+    same("implementer.model", implementer.get("model"), "grok-4.7")
+    same("implementer.provider", implementer.get("provider"), "xAI")
+    same("fingerprint commit", record.get("commit"), CYCLE12_FINGERPRINT)
+    same("scope names the green", CYCLE12_GREEN in implementer.get("scope", ""), True)
+
+    reviewer = record["roles"]["preventive_reviewer"]
+    same("reviewer.agent", reviewer.get("agent"), "Cursor CLI")
+    same("reviewer.model", reviewer.get("model"), "cursor-grok-4.6-xhigh")
+    same("reviewer.provider", reviewer.get("provider"), "xAI")
+    same("reviewer.reserve", reviewer.get("reserve"), True)
+    same("reviewer.request", reviewer.get("request_id"), CYCLE12_REQUEST)
+    same("reviewer.status", reviewer.get("status"), "NO_BLOCKING_FINDINGS")
+
+    historical = record["roles"]["historical_preventive_reviewer_before_cycle12_record"]
+    same("historical reviewer model", historical.get("model"), "claude-fable-5-2")
+    same("historical reviewer provider", historical.get("provider"), "Anthropic")
+
+    verifier = record["roles"]["final_verifier"]
+    same("verifier.agent", verifier.get("agent"), "Claude Code")
+    same("verifier.model", verifier.get("model"), "claude-opus-5-5")
+    same("verifier.provider", verifier.get("provider"), "Anthropic")
+    same(
+        "verifier differs from reviewer",
+        verifier.get("provider") != reviewer.get("provider"),
+        True,
+    )
+
+    excluded = set(record["roles"]["verifier_excluded_providers"])
+    same("xAI excluded", "xAI" in excluded, True)
+    same("Anthropic not excluded", "Anthropic" in excluded, False)
+
+    by_request = {
+        item["request_id"]: item
+        for item in record["roles"]["preventive_review_history"]
+    }
+    top = {item["request_id"]: item for item in record["preventive_review_history"]}
+    same("history ids", set(by_request), set(top))
+    same("cycle11 request in roles history", CYCLE12_REQUEST in by_request, True)
+    role_item = by_request[CYCLE12_REQUEST]
+    top_item = top[CYCLE12_REQUEST]
+    same("history result", role_item["result"], "NO_BLOCKING_FINDINGS")
+    same("history result matches", role_item["result"], top_item["result"])
+    same("history head", role_item["reviewed_head"], CYCLE12_REVIEWED)
+    same("history head matches", role_item["reviewed_head"], top_item["reviewed_head"])
+    same("history agent", role_item["agent"], top_item["reviewer"]["agent"])
+    same("history model", role_item["model"], top_item["reviewer"]["model"])
+    same("history provider", role_item["provider"], top_item["reviewer"]["provider"])
+    same("history reserve", role_item["reserve"], top_item["reviewer"]["reserve"])
+    same("outcome sha", top_item["outcome_sha256"], CYCLE12_OUTCOME)
+    prior = record["repair_cycle_11"]["preventive_review"]
+    same("cycle11 block request", prior["request_id"], CYCLE12_REQUEST)
+    same("cycle11 block result", prior["result"], "NO_BLOCKING_FINDINGS")
+    same("cycle11 block head", prior["reviewed_head"], CYCLE12_REVIEWED)
+    same("cycle11 block outcome", prior["outcome_sha256"], CYCLE12_OUTCOME)
+
+    claims = record["claims"]
+    same("claims.E1", claims.get("E1"), 0)
+    same("claims.E2", claims.get("E2"), 0)
+    same("claims.Verified", claims.get("Verified"), 0)
+    same("claims.runtime", claims.get("runtime_conformance"), "NOT_ESTABLISHED")
+    same("claims.PoC_GO", claims.get("PoC_GO"), "NO-GO")
+    same("claims.Production_readiness", claims.get("Production_readiness"), "NO-GO")
+    same("status", record["status"], "CANDIDATE")
+
+    cycle12 = record["repair_cycle_12"]
+    same("visit key", cycle12["visit_key"], "(node, base, registry identity)")
+    same("vf008", cycle12["vf008"], "TRACKED_NOT_FIXED")
+    same("campaign", cycle12["qualifying_campaign"], "NOT_EXECUTED")
+    same("green", cycle12["green"]["commit"], CYCLE12_GREEN)
+    same("production unmoved", cycle12["green"]["production_unmoved"], True)
+    same(
+        "production branch",
+        cycle12["green"]["production_branch"],
+        CYCLE12_PRODUCTION_BRANCH,
+    )
+    same(
+        "cycle11 code head",
+        record["repair_cycle_11"]["record_alignment"]["code_head"],
+        CYCLE11_CODE_HEAD,
+    )
+    same(
+        "cycle11 diff exit",
+        record["repair_cycle_11"]["record_alignment"]["git_diff_check"]["exit_code"],
+        0,
+    )
+    return compared[0], errors
+
+
+def test_role_scan_cycle12(tool: Any) -> None:
+    record = _cycle12_record()
+    result = tool.role_scan_cycle12(record)
+    assert result == {
+        "compared_fields": _cycle12_oracle(record)[0],
+        "errors": [],
+    }
+    assert tool.CYCLE12_REQUEST == CYCLE12_REQUEST
+    assert tool.CYCLE12_REVIEWED == CYCLE12_REVIEWED
+    assert tool.CYCLE12_OUTCOME == CYCLE12_OUTCOME
+    assert tool.CYCLE12_FINGERPRINT == CYCLE12_FINGERPRINT
+    assert tool.CYCLE12_GREEN == CYCLE12_GREEN
+    assert tool.CYCLE12_PRODUCTION_BRANCH == CYCLE12_PRODUCTION_BRANCH
+
+
+def test_role_scan_cycle12_rejects_malformed_input(tool: Any) -> None:
+    for bad_record in (None, {}, [], "", 3, {"implementer": {}}):
+        with pytest.raises(ValueError):
+            tool.role_scan_cycle12(bad_record)
+    broken = _cycle12_record()
+    broken["roles"]["implementers"] = [None]
+    with pytest.raises(ValueError):
+        tool.role_scan_cycle12(broken)
+    broken = _cycle12_record()
+    broken["roles"]["verifier_excluded_providers"] = [1]
+    with pytest.raises(ValueError):
+        tool.role_scan_cycle12(broken)
+    broken = _cycle12_record()
+    broken["roles"]["preventive_review_history"][0].pop("request_id")
+    with pytest.raises(ValueError):
+        tool.role_scan_cycle12(broken)
+    broken = _cycle12_record()
+    broken["preventive_review_history"][0]["reviewer"] = {"agent": "Codex"}
+    with pytest.raises(ValueError):
+        tool.role_scan_cycle12(broken)
+    broken = _cycle12_record()
+    broken["claims"] = []
+    with pytest.raises(ValueError):
+        tool.role_scan_cycle12(broken)
+    broken = _cycle12_record()
+    broken["repair_cycle_12"]["green"] = None
+    with pytest.raises(ValueError):
+        tool.role_scan_cycle12(broken)
+    broken = _cycle12_record()
+    broken["roles"]["preventive_review_history"] = []
+    with pytest.raises(ValueError):
+        tool.role_scan_cycle12(broken)
+    broken = _cycle12_record()
+    broken["preventive_review_history"] = []
+    with pytest.raises(ValueError):
+        tool.role_scan_cycle12(broken)
+    broken = _cycle12_record()
+    broken["implementer"]["scope"] = None
+    with pytest.raises(ValueError):
+        tool.role_scan_cycle12(broken)
+
+
+def test_role_scan_cycle12_matches_the_source_expressions(tool: Any) -> None:
+    """Differential proof for the role scan of REM-0063, row 287.
+
+    The oracle transcribes rem-0063/cycle12/role_scan_cycle12.py: the same
+    comparisons over implementer, roles, review history, claims and record
+    alignment. It imports no production code and never runs the source.
+    """
+    record = _cycle12_record()
+    assert tool.role_scan_cycle12(record)["errors"] == []
+
+    def mutate(path: tuple[Any, ...], value: Any) -> dict[str, Any]:
+        changed = __import__("copy").deepcopy(record)
+        target: Any = changed
+        for key in path[:-1]:
+            target = target[key]
+        target[path[-1]] = value
+        return changed
+
+    mutations = [
+        (("implementer", "model"), "grok-4.6"),
+        (("implementer", "scope"), "no green named"),
+        (("commit",), "0" * 40),
+        (("roles", "preventive_reviewer", "reserve"), False),
+        (("roles", "verifier_excluded_providers"), ["OpenAI", "Anthropic"]),
+        (("roles", "preventive_review_history", 0, "result"), "BLOCKING_FINDINGS"),
+        (("preventive_review_history", 0, "reviewed_head"), "0" * 40),
+        (("preventive_review_history", 0, "reviewer", "model"), "cursor-grok-4.6"),
+        (("claims", "E1"), 1),
+        (("status",), "VERIFIED"),
+        (("repair_cycle_11", "preventive_review", "outcome_sha256"), "1" * 64),
+        (("repair_cycle_12", "green", "commit"), "0" * 40),
+        (("repair_cycle_11", "record_alignment", "code_head"), "0" * 40),
+        (("repair_cycle_11", "record_alignment", "git_diff_check", "exit_code"), 1),
+    ]
+    for path, value in mutations:
+        changed = mutate(path, value)
+        expected = _cycle12_oracle(changed)
+        result = tool.role_scan_cycle12(changed)
+        assert (result["compared_fields"], result["errors"]) == expected, path
+        assert result["errors"], path
