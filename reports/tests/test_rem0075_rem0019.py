@@ -1163,3 +1163,158 @@ def test_run_result(tool: Any, archive: dict[str, Any]) -> None:
             tool.run_result(*changed, xml)
     with pytest.raises(ValueError):
         tool.run_result(*fields, b"<testsuites/>")
+
+
+RAW = PAIR.with_suffix(".log")
+
+
+def _raw_row(label: str, **changes: Any) -> dict[str, Any]:
+    output = changes.pop("output", "x")
+    row: dict[str, Any] = {
+        "label": label,
+        "command": "cmd",
+        "exit_code": 0,
+        "sha256": hashlib.sha256(output.encode()).hexdigest(),
+        "output": output,
+    }
+    row.update(changes)
+    return row
+
+
+def test_raw_document(tool: Any, archive: dict[str, Any]) -> None:
+    raw = RAW.read_bytes()
+    rows = list(archive.values())
+    assert tool.raw_document(rows) == raw
+    assert tool.raw_document(rows[:3]) == b"\n".join(raw.splitlines()[:3]) + b"\n"
+    row = _raw_row("a")
+    assert tool.raw_document([row]) == (
+        json.dumps(row, sort_keys=True, ensure_ascii=False) + "\n"
+    ).encode()
+    surrogate = {
+        "label": "a",
+        "command": "c",
+        "exit_code": 0,
+        "sha256": hashlib.sha256(b"x").hexdigest(),
+        "output": "\ud800",
+    }
+    for bad in (
+        [],
+        [_raw_row("a"), _raw_row("a")],
+        [_raw_row("a", sha256="0" * 64)],
+        [{"label": "a", "command": "c", "exit_code": 0, "sha256": "0" * 64}],
+        [_raw_row("a", extra=1)],
+        [_raw_row("")],
+        [_raw_row("a", exit_code=True)],
+        [_raw_row("a", exit_code=0.0)],
+        [_raw_row("a", command="")],
+        [_raw_row("a", sha256="A" * 64)],
+        [surrogate],
+    ):
+        with pytest.raises(ValueError):
+            tool.raw_document(bad)
+
+
+def test_raw_entries(tool: Any, archive: dict[str, Any]) -> None:
+    raw = RAW.read_bytes()
+    rows = tool.raw_entries(raw)
+    assert rows == list(archive.values())
+    assert len(rows) == 622
+    assert tool.raw_document(rows) == raw
+    assert hashlib.sha256(raw).hexdigest() == json.loads(PAIR.read_bytes())[
+        "raw_output_sha256"
+    ]
+    duplicate = b'{"label":"a","label":"b","command":"c","exit_code":0,"sha256":"'
+    for bad in (
+        b"",
+        b"\n",
+        raw.rstrip(b"\n"),
+        b" " + raw,
+        raw.replace(b'"exit_code": 0', b'"exit_code": 0.0', 1),
+        b"\xff\n",
+        (json.dumps(archive["full"], indent=2) + "\n").encode(),
+        duplicate + b"0" * 64 + b'","output":"x"}\n',
+    ):
+        with pytest.raises(ValueError):
+            tool.raw_entries(bad)
+
+
+def test_raw_entry(tool: Any, archive: dict[str, Any]) -> None:
+    clean = [r for r in archive.values() if "postgresql://ocor:" not in r["output"]]
+    assert len(clean) == 619
+    for row in clean[:5] + clean[-5:]:
+        assert (
+            tool.raw_entry(
+                row["label"], row["command"], row["exit_code"], row["output"].encode(), {}
+            )
+            == row
+        )
+    dirty = next(r for r in archive.values() if "postgresql://ocor:" in r["output"])
+    changed = tool.raw_entry(
+        dirty["label"], dirty["command"], dirty["exit_code"], dirty["output"].encode(), {}
+    )
+    assert changed["output"] != dirty["output"]
+    assert "<redacted:dsn-password>" in changed["output"]
+    assert changed["sha256"] == hashlib.sha256(changed["output"].encode()).hexdigest()
+    for args in (
+        ("", "c", 0, b"x", {}),
+        ("a", "", 0, b"x", {}),
+        ("a", "c", True, b"x", {}),
+        ("a", "c", 0, "x", {}),
+    ):
+        with pytest.raises(ValueError):
+            tool.raw_entry(*args)
+
+
+def test_redact(tool: Any) -> None:
+    data = b"token s3cr3t and s3cr3t, dsn postgresql://ocor:pw@127.0.0.1:55433/ocor"
+    assert tool.redact(data, {"TOKEN": "s3cr3t"}) == (
+        b"token <redacted:TOKEN> and <redacted:TOKEN>, "
+        b"dsn postgresql://ocor:<redacted:dsn-password>@127.0.0.1:55433/ocor",
+        {"TOKEN": 2},
+    )
+    assert tool.redact("café".encode(), {"A": "café"}) == (b"<redacted:A>", {"A": 1})
+    assert tool.redact(b"abcdefghij", {"A": "abcdefgh", "B": "abcdefghij"}) == (
+        b"<redacted:B>",
+        {"B": 1},
+    )
+    assert tool.redact(b"none", {}) == (b"none", {})
+    for bad_data, bad_secrets in (
+        (b"caf\xe9", {}),
+        (bytearray(b"x"), {}),
+        (b"x", {"": "a"}),
+        (b"x", {"A": ""}),
+        (b"x", {"A": 1}),
+        (b"x", {"A": "aa", "B": "aa"}),
+        (b"x", ["A"]),
+    ):
+        with pytest.raises(ValueError):
+            tool.redact(bad_data, bad_secrets)
+
+
+def test_requirement_results(tool: Any, archive: dict[str, Any]) -> None:
+    sealed = json.loads((G4 / "OCOR-DEV-0049.json").read_bytes())
+    marker = json.loads(PAIR.read_bytes())
+    per: dict[str, int] = {}
+    for label in ORDERS:
+        root = ET.fromstring(archive[label + "-junit"]["output"].encode())
+        for case in root.iter("testcase"):
+            name = case.get("name", "").split("[", 1)[0]
+            per[name] = per.get(name, 0) + 1
+    before = json.dumps(sealed["requirement_results"], sort_keys=True)
+    result = tool.requirement_results(sealed["requirement_results"], per)
+    assert result == marker["requirement_results"]
+    assert sum(r["result"]["passed"] for r in result) == 1950
+    assert json.dumps(sealed["requirement_results"], sort_keys=True) == before
+    first = sealed["requirement_results"][0]
+    name = first["command"].rsplit("(", 1)[1].rstrip(")")
+    for bad in (
+        {k: v for k, v in per.items() if k != name},
+        per | {name: 0},
+        per | {name: True},
+        per | {name: 1.0},
+    ):
+        with pytest.raises(ValueError):
+            tool.requirement_results(sealed["requirement_results"], bad)
+    for bad_sealed in ([], [first, first], [{**first, "command": "no name"}]):
+        with pytest.raises(ValueError):
+            tool.requirement_results(bad_sealed, per)

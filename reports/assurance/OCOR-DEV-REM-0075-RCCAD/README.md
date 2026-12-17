@@ -1918,3 +1918,122 @@ Comando dalla radice con Python 3.12.11:
 Confronti eseguiti sui dati del raw G4: le cinque posizioni del caso Helm coincidono con quelle archiviate; le cinque righe di `campaign-modules.progress` sono riprodotte byte per byte; i conteggi di `full-junit` coincidono con `full-metadata` (2224 casi, zero failure, errori e skip); il comando di `full` coincide con `full-metadata.command`; il residuo fra `campaign-full-resources-before.json` e `campaign-session-resources-after.json` è vuoto per le tre chiavi.
 
 Nessuna prova di identità con una copia autenticata dei sorgenti locali: le due revisioni successive differiscono come dichiarato sopra e il port copre la sola logica comune. Nessun credito alla campagna successiva. Rollback per revert del passo.
+
+## REM-0075, iterazione 18 di stima 3, senza limite di iterazioni per decisione del PO
+
+Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa iterazione;
+i lavori precedenti della riga 186 sono di Codex (OpenAI, `gpt-6.3-astra`).
+Iterazione 18, ciclo 0. Contratto prima del RED sul documento raw e sulla
+proiezione dei risultati di requisito dei record del marker storico, quarto
+passo della riga 186 dopo le proiezioni TDD, lo script `red_oracle.py`, la
+proiezione `marker_repair` e le decisioni di `modules.py` e `run_nodes.py`.
+
+### Sorgenti
+
+Il raw condiviso è
+`reports/evidence/G4/OCOR-DEV-0049.requalified-rem0019-r1-marker.log`,
+7.053.249 byte, 622 righe JSONL, SHA-256
+`59dcafc26ca4de88b41d44e3db74e78249be356a51fae517b0cd4b1be8e60823`.
+È lo stesso file depositato accanto a
+`reports/assurance/OCOR-DEV-REM-0019-RCCAD/OCOR-DEV-REM-0019.r1-marker.json`
+e a `reports/evidence/G4/OCOR-DEV-0049.requalified-rem0019-r1-marker.json`:
+entrambi i record dichiarano quel `raw_output_sha256`. Il record sigillato
+`reports/evidence/G4/OCOR-DEV-0049.json` fornisce le voci
+`requirement_results` di partenza; il record del marker fornisce il valore
+atteso della proiezione.
+
+### Contratto del documento raw
+
+Ingressi già acquisiti, nessuna lettura implicita. Il profilo del modulo vale
+per ogni funzione: UTF-8 rigido, tipi prima delle conversioni, numeri finiti,
+campi chiusi, `ValueError` per ogni rifiuto.
+
+- `redact(data, secrets)`: `data` è `bytes` esatti; `secrets` è una mappa di
+  nomi in valori `str` non vuoti, senza valori duplicati. Decodifica `data` in
+  UTF-8 rigido, sostituisce ogni occorrenza di un valore con
+  `<redacted:NOME>`, i valori più lunghi prima e a parità di lunghezza per nome,
+  poi la password del DSN PostgreSQL (`postgresql://ocor:<qualcosa>@` diventa
+  `postgresql://ocor:<redacted:dsn-password>@`). Restituisce i byte UTF-8
+  risultanti e il conteggio per nome, ordinato per nome; la sostituzione del DSN
+  non entra nel conteggio, come nello script storico. Non promette
+  idempotenza su un testo già redatto: un segnaposto può contenere una forma
+  simile al DSN.
+- `raw_entry(label, command, exit_code, data, secrets)`: compone una riga del
+  raw con i cinque campi `label`, `command`, `exit_code`, `sha256` e `output`.
+  `label` e `command` sono stringhe non vuote, `exit_code` è un intero non
+  booleano, `output` è il testo redatto e `sha256` è lo SHA-256 dei suoi byte
+  UTF-8.
+- `raw_document(entries)`: da una lista non vuota di righe valida i cinque
+  campi esatti, i loro tipi, l'unicità di `label` e la corrispondenza fra
+  `sha256` e i byte di `output`, e restituisce il documento JSONL canonico:
+  una riga per voce con chiavi ordinate e caratteri non ASCII conservati,
+  unita da LF con LF finale.
+- `raw_entries(document)`: l'inverso. Il documento è `bytes` esatti, non
+  vuoto, termina con LF; ogni riga si decodifica in UTF-8 rigido, si legge con
+  il parser del modulo (chiavi duplicate e numeri non finiti rifiutati) e si
+  valida come in `raw_document`. Restituisce le righe solo se il documento
+  coincide byte per byte con quello riserializzato, cioè se è canonico.
+
+### Contratto della proiezione dei risultati di requisito
+
+- `requirement_results(sealed, per_function)`: `sealed` è la lista non vuota
+  delle voci `requirement_results` del record sigillato, ciascuna con un campo
+  `command` che termina con `(nome)`. `per_function` è la mappa dei conteggi
+  JUnit per funzione, con valori interi non booleani e non negativi. Per ogni
+  voce, il nome si estrae dal comando, non si ripete, deve avere un conteggio
+  positivo in `per_function`, e la voce restituita è shallow copy della voce con
+  `result` uguale a `{"passed": conteggio, "failed": 0, "skipped": 0,
+  "not_executed": 0}` e `status` uguale a `PASS`. La lista d'ingresso non si
+  modifica.
+
+### Oracoli
+
+- Documento raw: `raw_entries` seguito da `raw_document` deve restituire i 622
+  byte originali uno a uno; lo SHA-256 del documento deve coincidere con
+  `raw_output_sha256` dei due record. 619 righe su 622 non contengono forme di
+  DSN e `raw_entry` con segreti vuoti le riproduce identiche; le tre rimanenti
+  contengono testo già redatto che la sola regola del DSN cambia, quindi non si
+  usano come oracolo di `raw_entry`.
+- Risultati di requisito: i cinque JUnit degli ordini archiviati nel raw danno
+  i conteggi per funzione; la funzione applicata alle 72 voci del record
+  sigillato deve restituire esattamente le 72 voci del record del marker, con
+  1950 casi passati in totale (390 per cinque run).
+- `redact`: nessun oracolo archiviato, perché i valori dei segreti non sono nel
+  repository e il raw fu redatto prima del deposito; contano le prove unitarie
+  con segreti sintetici e la forma dei segnaposto.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0019.py -k 'raw_ or redact or requirement_results' --tb=line`.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (funzioni assenti, modulo al commit precedente) | uscita 1, 5 FAILED con `AttributeError` | grezza `88d9b1731af4d5303d446ec42d7385826b42bcb8c0b2214c704cd19264dd7c42`; normalizzata (senza la durata finale) `30c85e55cfca680053973a5652420f5f558455501956441e10f3582e022da0bf` |
+| GREEN | uscita 0, 5 PASS | modulo intero: 139 PASS, zero skip |
+
+- Regressione `ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py --tb=short`: 750 PASS, zero skip.
+- `ruff 0.13.1` sui due file: PASS. `mypy --strict` sul modulo: PASS.
+  `validate_language_policy.py`: PASS.
+- `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension`:
+  PASS, 37 controlli PASS e 2 NOT_EXECUTED; i due file di piano restano invariati.
+- Guard dell'aggregato: `test_kind_teardown_observation.py`, 74 PASS e 558 sottocasi.
+
+Confronti eseguiti sui dati archiviati: `raw_entries` seguito da `raw_document`
+restituisce i 7.053.249 byte originali, 622 righe, con SHA-256
+`59dcafc2…823` uguale a `raw_output_sha256` dei due record. 619 righe su 622
+sono riprodotte identiche da `raw_entry` con segreti vuoti; le tre righe con
+testo già redatto in forma di DSN cambiano solo per la sostituzione dichiarata.
+La proiezione dei risultati di requisito, con i conteggi per funzione dei
+cinque JUnit di ordine, restituisce esattamente le 72 voci del record del
+marker, 1950 casi passati.
+
+### Limiti
+
+Non esegue il testo trovato, non legge file, non attesta la provenienza delle
+catture e non dà credito alla campagna successiva. `raw_document` e
+`raw_entries` verificano la forma e il legame dei digest, non chi ha prodotto il
+raw. La redazione con segreti reali non è riproducibile. Lo script storico
+decodificava con sostituzione dei byte non validi; qui la decodifica è rigida,
+come nel profilo del modulo. Restano della riga 186 la composizione dei record e
+la redirezione del manifest. Rollback per revert del passo.

@@ -13,7 +13,7 @@ import json
 import math
 import re
 import xml.etree.ElementTree as ET
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from datetime import datetime
 from pathlib import PurePosixPath
 from typing import Any
@@ -1170,3 +1170,158 @@ def run_result(
         _require(isinstance(xml, bytes), "xml")
         result["counts"] = _counts(xml)
     return _encode(result)
+
+
+RAW_FIELDS = ("label", "command", "exit_code", "sha256", "output")
+
+
+def redact(data: bytes, secrets: Mapping[str, str]) -> tuple[bytes, Row]:
+    """Replace given secret values and the PostgreSQL DSN password.
+
+    Values are replaced longest first, then by name. The DSN substitution is
+    not counted, as in the historical builder. Not idempotent on text that was
+    already redacted: a placeholder may itself look like a DSN.
+    """
+    _require(type(data) is bytes, "raw data")
+    _require(isinstance(secrets, Mapping), "secrets")
+    values: list[tuple[str, str]] = []
+    for name, value in secrets.items():
+        _require(
+            isinstance(name, str)
+            and name
+            and isinstance(value, str)
+            and value,
+            "secret",
+        )
+        values.append((name, value))
+    _require(len({value for _, value in values}) == len(values), "duplicate secret")
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise ValueError("raw UTF-8") from exc
+    counts: dict[str, int] = {}
+    for name, value in sorted(values, key=lambda item: (-len(item[1]), item[0])):
+        count = text.count(value)
+        if count:
+            counts[name] = count
+            text = text.replace(value, f"<redacted:{name}>")
+    text = re.sub(
+        r"postgresql://ocor:[^@\s]+@",
+        "postgresql://ocor:<redacted:dsn-password>@",
+        text,
+    )
+    return text.encode("utf-8"), dict(sorted(counts.items()))
+
+
+def raw_entry(
+    label: str, command: str, exit_code: int, data: bytes, secrets: Mapping[str, str]
+) -> Row:
+    """Compose one raw JSONL row from captured, not yet redacted output."""
+    _require(isinstance(label, str) and label, "raw label")
+    _require(isinstance(command, str) and command, "raw command")
+    _require(type(exit_code) is int, "raw exit code")
+    output, _ = redact(data, secrets)
+    return {
+        "label": label,
+        "command": command,
+        "exit_code": exit_code,
+        "sha256": _sha(output),
+        "output": output.decode("utf-8"),
+    }
+
+
+def _raw_row(row: object) -> Row:
+    if not isinstance(row, dict) or set(row) != set(RAW_FIELDS):
+        raise ValueError("raw fields")
+    label, command, exit_code, digest, output = (row[k] for k in RAW_FIELDS)
+    if not isinstance(label, str) or not label:
+        raise ValueError("raw label")
+    if not isinstance(command, str) or not command:
+        raise ValueError("raw command")
+    if type(exit_code) is not int:
+        raise ValueError("raw exit code")
+    if not isinstance(digest, str) or re.fullmatch("[0-9a-f]{64}", digest) is None:
+        raise ValueError("raw digest")
+    if not isinstance(output, str):
+        raise ValueError("raw output")
+    try:
+        encoded = output.encode("utf-8")
+    except UnicodeEncodeError as exc:
+        raise ValueError("raw output") from exc
+    if _sha(encoded) != digest:
+        raise ValueError("raw digest")
+    result: Row = {k: row[k] for k in RAW_FIELDS}
+    return result
+
+
+def raw_document(entries: list[Row]) -> bytes:
+    """Serialise validated raw rows as the archived canonical JSONL document."""
+    _require(isinstance(entries, list) and entries, "raw entries")
+    rows = [_raw_row(row) for row in entries]
+    _require(len({row["label"] for row in rows}) == len(rows), "raw duplicate label")
+    lines = []
+    for row in rows:
+        try:
+            lines.append(
+                json.dumps(row, sort_keys=True, ensure_ascii=False).encode("utf-8")
+            )
+        except UnicodeEncodeError as exc:
+            raise ValueError("raw output") from exc
+    return b"\n".join(lines) + b"\n"
+
+
+def raw_entries(document: bytes) -> list[Row]:
+    """Parse a canonical raw JSONL document back into validated rows."""
+    _require(type(document) is bytes and document.endswith(b"\n"), "raw document")
+    rows = []
+    for line in document.split(b"\n")[:-1]:
+        _require(line, "raw line")
+        try:
+            text = line.decode("utf-8")
+        except UnicodeDecodeError as exc:
+            raise ValueError("raw UTF-8") from exc
+        row = _json(text)
+        _require(isinstance(row, dict), "raw row")
+        rows.append(_raw_row(row))
+    _require(raw_document(rows) == document, "raw document not canonical")
+    return rows
+
+
+def requirement_results(
+    sealed: list[Row], per_function: dict[str, int]
+) -> list[Row]:
+    """Project requirement results of a record from per-function JUnit counts."""
+    _require(isinstance(sealed, list) and sealed, "requirement results")
+    _require(isinstance(per_function, dict) and per_function, "per-function counts")
+    for name, count in per_function.items():
+        _require(
+            isinstance(name, str) and name and type(count) is int and count >= 0,
+            "per-function counts",
+        )
+    results = []
+    names = set()
+    for entry in sealed:
+        _require(isinstance(entry, dict), "requirement entry")
+        command = entry.get("command")
+        if not (isinstance(command, str) and command.endswith(")") and "(" in command):
+            raise ValueError("requirement command")
+        name = command.rsplit("(", 1)[1].rstrip(")")
+        if not name or name in names:
+            raise ValueError("requirement name")
+        names.add(name)
+        passed = per_function.get(name)
+        if passed is None or type(passed) is bool or passed <= 0:
+            raise ValueError("requirement count")
+        results.append(
+            {
+                **entry,
+                "result": {
+                    "passed": passed,
+                    "failed": 0,
+                    "skipped": 0,
+                    "not_executed": 0,
+                },
+                "status": "PASS",
+            }
+        )
+    return results
