@@ -20,6 +20,12 @@ exclude = [
   # Phase 2.4 (backlog/DAG regeneration); left out of this gate's scope until
   # that drift is fixed. Already ruff-clean.
   "^scripts/build_ocor_development_plan\\.py$",
+  # OCOR-DEV-REM-0075: the two audited ranges of the pinned historical guard
+  # (reports/tests/test_kind_teardown_observation.py at e92bdef5) are copied
+  # verbatim so that nothing is executed from data at runtime. The copy is
+  # untyped historical test code; it is digest-bound and AST-identical to the
+  # pinned blob, so it cannot be annotated without breaking the identity proof.
+  "^scripts/evidence_tools/guard_equivalence\\.py$",
 ]
 
 [[tool.mypy.overrides]]

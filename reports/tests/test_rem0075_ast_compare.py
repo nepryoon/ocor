@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import json
 import subprocess
@@ -466,6 +467,18 @@ def test_profile_invalid_input(repo: Path, profile: str, bad: str) -> None:
     git(repo, "add", "broken.py")
     git(repo, "commit", "-qm", "broken")
     compare(repo, profile, "HEAD", bad, status=1)
+
+
+def test_guard_equivalence_never_executes_code_read_at_runtime() -> None:
+    tree = ast.parse(EQUIVALENCE.read_text(encoding="utf-8"))
+    dynamic = sorted(
+        node.func.id
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id in {"eval", "exec"}
+    )
+    assert dynamic == []
 
 
 def test_guard_equality_and_divergence(tmp_path: Path) -> None:
