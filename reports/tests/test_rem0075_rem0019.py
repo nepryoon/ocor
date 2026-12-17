@@ -2081,3 +2081,99 @@ def test_toolchain_check(tool: Any) -> None:
     ):
         with pytest.raises(ValueError):
             tool.toolchain_check(bad)
+
+
+def test_gate_result(tool: Any) -> None:
+    row = tool.gate_result(
+        "inputs", ["sha256sum", "-c", "inputs/normative/SHA256SUMS"], 0, "gate-a-inputs.log"
+    )
+    assert row == {
+        "label": "inputs",
+        "command": "sha256sum -c inputs/normative/SHA256SUMS",
+        "exit_code": 0,
+        "log": "gate-a-inputs.log",
+    }
+    assert tool.gate_result("plan", ["python", "plan.py"], 1, "plan.log", "a note") == {
+        "label": "plan",
+        "command": "python plan.py",
+        "exit_code": 1,
+        "log": "plan.log",
+        "note": "a note",
+    }
+    good = dict(label="inputs", command=["git"], exit_code=0, log="gate.log")
+    for bad in (
+        {"label": ""},
+        {"label": None},
+        {"command": []},
+        {"command": "git"},
+        {"command": ["git", ""]},
+        {"command": [1]},
+        {"exit_code": True},
+        {"exit_code": "0"},
+        {"log": ""},
+        {"log": None},
+        {"note": ""},
+    ):
+        with pytest.raises(ValueError):
+            tool.gate_result(**(good | bad))
+
+
+def test_gates_document(tool: Any) -> None:
+    rows = [
+        tool.gate_result("inputs", ["sha256sum", "-c", "inputs/normative/SHA256SUMS"], 0, "gate-a-inputs.log"),
+        tool.gate_result("ruff", ["ruff", "check", "."], 0, "gate-a-ruff.log", "locked ruff"),
+    ]
+    porcelain = " M reports/verify_report.json\n"
+    document = tool.gates_document(HEAD, TASK, rows, porcelain, "")
+    assert document == encode(
+        {
+            "head_sha": HEAD,
+            "base_sha": TASK,
+            "gates": rows,
+            "porcelain_before_restore": porcelain,
+            "porcelain_after_restore": "",
+        }
+    )
+    assert json.loads(tool.gates_document(HEAD, TASK, rows, "", ""))["gates"] == rows
+    good = dict(head=HEAD, base=TASK, gates=rows, porcelain_before="", porcelain_after="")
+    for bad in (
+        {"head": "A" * 40},
+        {"head": ""},
+        {"base": "b" * 39},
+        {"gates": []},
+        {"gates": "x"},
+        {"gates": [rows[0], rows[0]]},
+        {"gates": [{**rows[0], "extra": 1}]},
+        {"gates": [{k: v for k, v in rows[0].items() if k != "log"}]},
+        {"gates": [{**rows[0], "exit_code": True}]},
+        {"gates": [{**rows[0], "command": ""}]},
+        {"gates": [{**rows[0], "note": ""}]},
+        {"porcelain_before": None},
+        {"porcelain_after": 1},
+    ):
+        with pytest.raises(ValueError):
+            tool.gates_document(**(good | bad))
+
+
+def test_generated_reports(tool: Any) -> None:
+    changed = [
+        "reports/tests/c5_openapi_validation_results.json",
+        "reports/tests/openapi_31_validation_results.json",
+    ]
+    assert tool.generated_reports(changed) == {
+        "qualification-generated-c5_openapi_validation_results.json": changed[0],
+        "qualification-generated-openapi_31_validation_results.json": changed[1],
+    }
+    assert tool.generated_reports([]) == {}
+    for bad in (
+        "x",
+        [1],
+        [""],
+        ["reports/other/result.json"],
+        ["reports/tests/"],
+        ["reports/tests/../result.json"],
+        ["reports/tests/result.txt"],
+        ["reports/tests/result.json", "reports/tests/result.json"],
+    ):
+        with pytest.raises(ValueError):
+            tool.generated_reports(bad)

@@ -280,6 +280,29 @@ def report_lines(report: bytes, logs: dict[str, bytes]) -> bytes:
     return ("\n".join(lines) + "\n").encode()
 
 
+GENERATED_PREFIX = "qualification-generated-"
+_REPORT_OUTPUT = re.compile(r"reports/tests/[\w.-]+\.json")
+
+
+def generated_reports(changed: list[str]) -> Row:
+    """Map changed tracked report outputs to their preserved copies.
+
+    ``changed`` is the already acquired output of ``git diff --name-only`` in
+    the historical worktree. Only report JSON files under ``reports/tests`` are
+    accepted, each preserved name must be unique, and nothing is copied or
+    restored here.
+    """
+    _require(isinstance(changed, list), "changed paths")
+    row: Row = {}
+    for path in changed:
+        if not isinstance(path, str) or not _REPORT_OUTPUT.fullmatch(path):
+            raise ValueError("changed path")
+        name = GENERATED_PREFIX + PurePosixPath(path).name
+        _require(name not in row, "duplicate changed path")
+        row[name] = path
+    return row
+
+
 def _full(worker: Row, meta: Row, audit: Row, report: Row) -> None:
     _require(
         worker["status"] == audit["status"] == report["status"] == "PASS", "full status"
@@ -2160,6 +2183,87 @@ def gate_commands(gates: list[Row], logs: Mapping[str, bytes]) -> list[Row]:
         rows.append(entry)
     _require(set(logs) == log_names, "gate logs")
     return rows
+
+
+GATE_FIELDS = ("label", "command", "exit_code", "log", "note")
+
+
+def gate_result(
+    label: str, command: list[str], exit_code: int, log: str, note: str | None = None
+) -> Row:
+    """Project one executed gate to its result row.
+
+    ``label`` names the gate, ``command`` is its word list, ``exit_code`` its
+    observed code and ``log`` the captured log name; ``note`` is optional and,
+    when given, must be a non-empty string. The command words are joined as the
+    historical document did. Nothing is executed here.
+    """
+    if not isinstance(label, str) or not label:
+        raise ValueError("gate label")
+    words = _words(command, "gate command")
+    if type(exit_code) is not int:
+        raise ValueError("gate exit")
+    if not isinstance(log, str) or not log:
+        raise ValueError("gate log")
+    row: Row = {
+        "label": label,
+        "command": " ".join(words),
+        "exit_code": exit_code,
+        "log": log,
+    }
+    if note is not None:
+        if not isinstance(note, str) or not note:
+            raise ValueError("gate note")
+        row["note"] = note
+    return row
+
+
+def gates_document(
+    head: str, base: str, gates: list[Row], porcelain_before: str, porcelain_after: str
+) -> bytes:
+    """Compose the historical gates JSON document from acquired gate rows.
+
+    ``gates`` are result rows already projected from executed commands, with
+    unique labels; the two porcelain strings are the observed worktree
+    statuses before restoring generated files and after it. Nothing is
+    executed or read here.
+    """
+    if not _oid(head) or not _oid(base):
+        raise ValueError("head or base")
+    if not isinstance(gates, list) or not gates:
+        raise ValueError("gates")
+    if not isinstance(porcelain_before, str) or not isinstance(porcelain_after, str):
+        raise ValueError("porcelain")
+    rows = []
+    labels: set[str] = set()
+    for value in gates:
+        row = _row(value, "gate")
+        if not set(row) <= set(GATE_FIELDS):
+            raise ValueError("gate")
+        label = row.get("label")
+        if not isinstance(label, str) or not label or label in labels:
+            raise ValueError("gate label")
+        labels.add(label)
+        command = row.get("command")
+        if not isinstance(command, str) or not command:
+            raise ValueError("gate command")
+        if type(row.get("exit_code")) is not int:
+            raise ValueError("gate exit")
+        log = row.get("log")
+        if not isinstance(log, str) or not log:
+            raise ValueError("gate log")
+        if "note" in row and (not isinstance(row["note"], str) or not row["note"]):
+            raise ValueError("gate note")
+        rows.append(dict(row))
+    return _encode(
+        {
+            "head_sha": head,
+            "base_sha": base,
+            "gates": rows,
+            "porcelain_before_restore": porcelain_before,
+            "porcelain_after_restore": porcelain_after,
+        }
+    )
 
 
 def full_preparation(steps: Mapping[str, Row], environment_raw: bytes) -> Row:

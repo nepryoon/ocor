@@ -2468,3 +2468,75 @@ catture. La mappa degli artefatti conserva l'ordine fornito, come la sorgente;
 la serializzazione canonica la ordina quando serve. Il controllo della
 toolchain non verifica i digest: li riceve già calcolati dal chiamante.
 Nessun credito alla campagna successiva. Rollback per revert del passo.
+
+## REM-0075, iterazione 24 di stima 3, senza limite di iterazioni per decisione del PO
+
+Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa iterazione;
+i lavori precedenti sono di Codex (OpenAI, `gpt-6.3-astra`).
+Iterazione 24, ciclo 0. Contratto prima del RED sulle due voci successive
+dell'inventario: `gates.py` (riga 203) e la parte residua di
+`qualification_reports.py` (riga 188).
+
+### Sorgenti
+
+- `rem0019-codex-20261012/gates.py`, SHA-256
+  `33f3998e331065eb8f93217eed7ed7bfc5adea7b06d831dd17cfcf9433bd29a5`,
+  provenienza alternativa dichiarata nella tabella di acquisizione.
+- `rem0019-assembly-20261014/qualification_reports.py`, SHA-256
+  `7a70f0e354b821e32cc30d77bb78c417a36fefdb61cb60b3d70ddbd757263f61`.
+  Il documento `qualification-reports.json` era già riprodotto da `reports` e
+  `report_lines`; mancava soltanto la mappa delle copie conservate.
+
+### Port
+
+Solo logica pura, senza processi, Docker, filesystem, rete o tempo reale.
+
+- `gate_result(label, command, exit_code, log, note=None)`: da un gate già
+  eseguito compone la riga del documento (`label`, `command` unito da spazi,
+  `exit_code`, `log`, `note` facoltativa). Etichetta, comando e log sono
+  stringhe non vuote, l'uscita è un intero non booleano, la nota se presente
+  è una stringa non vuota.
+- `gates_document(head, base, gates, porcelain_before, porcelain_after)`: compone
+  il JSON canonico `gates-final.json` con `head_sha`, `base_sha`, le righe dei
+  gate, `porcelain_before_restore` e `porcelain_after_restore`. Gli head sono
+  identificativi esadecimali di 40 caratteri; le righe hanno campi chiusi,
+  etichette uniche e la forma di `gate_result`; i due stati del worktree sono
+  stringhe, registrate senza interpretazione.
+- `generated_reports(changed)`: dalla lista dei percorsi modificati restituisce
+  la mappa fra ciascun nome conservato `qualification-generated-<nome>` e il
+  percorso del file JSON sotto `reports/tests/`. Un percorso fuori da quella
+  forma, o un nome conservato duplicato, è rifiutato. La lettura, la copia e il
+  ripristino eseguiti dallo script storico restano fuori dal port.
+
+### Oracoli
+
+Nessuna voce `gates-final.json` è nel raw del marker, e nessuna copia
+`qualification-generated-*` è archiviata: i test usano dati sintetici e le
+regole della sorgente, con controprove su campi chiusi, tipi, etichette
+duplicate e percorsi non ammessi. Il confronto del documento dei report
+resta quello dell'iterazione 13 (`55af949a…`).
+
+### Limiti
+
+Non esegue i gate, non legge il worktree, non attesta lo stato `porcelain` e
+non ripristina file. Rollback per revert del passo.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0019.py -k 'gate_result or gates_document or generated_reports' --tb=line`.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (funzioni assenti, modulo al commit precedente) | uscita 1, 3 FAILED con `AttributeError` | grezza `0a07d20d9d42879ce6124e5e64cce7fc9c9479630baa3b3abdf1784da6745be1` |
+| GREEN | uscita 0, 3 PASS | modulo intero: 154 PASS, zero skip |
+
+- Regressione `ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py`: 765 PASS, zero skip.
+- `ruff 0.13.1` sui due file: PASS. `mypy --strict` sul modulo: PASS.
+- `validate_language_policy.py`: PASS. `validate_rccad.py`: PASS_LOCAL_PRECHECK.
+  `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension`:
+  PASS, 37 controlli PASS e 2 NOT_EXECUTED. `validate_evidence_input_drift.py --root .`:
+  PASS, nessun finding.
+- Guard dell'aggregato: `test_kind_teardown_observation.py`, 74 PASS e 558 sottocasi.
+
+Nessun credito alla campagna successiva; sigilli, stato probatorio e claim invariati.
