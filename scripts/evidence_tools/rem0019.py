@@ -8,6 +8,7 @@ The October review profile must not be used to qualify later campaigns.
 from __future__ import annotations
 
 import base64
+import copy
 import hashlib
 import json
 import math
@@ -1325,3 +1326,432 @@ def requirement_results(
             }
         )
     return results
+
+
+COMMON_FIELDS = (
+    "change_set",
+    "claims",
+    "commit",
+    "created_at",
+    "environment",
+    "full_regression",
+    "independent_verification",
+    "inputs_tree_definition",
+    "raw_output_format",
+    "raw_output_redactions",
+    "raw_output_sha256",
+    "roles",
+    "schema_version",
+)
+_DIGEST = re.compile("[0-9a-f]{64}")
+_MARKER_GREEN = (
+    "le dipendenze sono coperte dalle esecuzioni isolate dei 119 casi e dai 5 run "
+    "del modulo sul candidato finale"
+)
+_MARKER_REASON = (
+    "OCOR-DEV-REM-0019 modifica {path}, input del record sigillato di "
+    "OCOR-DEV-0049; il record sigillato, il suo raw e il verdetto restano storici "
+    "e invariati"
+)
+
+
+def _digest(value: object) -> bool:
+    return isinstance(value, str) and _DIGEST.fullmatch(value) is not None
+
+
+def _path(value: object) -> bool:
+    return (
+        isinstance(value, str)
+        and bool(value)
+        and not value.startswith("/")
+        and all(part not in ("", ".", "..") for part in value.split("/"))
+    )
+
+
+def _row(value: object, field: str) -> Row:
+    if not isinstance(value, dict) or not all(
+        isinstance(key, str) for key in value
+    ):
+        raise ValueError(field)
+    return {key: value[key] for key in value}
+
+
+def _mapping(value: object, field: str) -> Row:
+    row = _row(value, field)
+    if not row:
+        raise ValueError(field)
+    return row
+
+
+def _texts(value: object, field: str) -> list[str]:
+    if not isinstance(value, list):
+        raise ValueError(field)
+    result: list[str] = []
+    for item in value:
+        if not isinstance(item, str) or not item:
+            raise ValueError(field)
+        result.append(item)
+    return result
+
+
+def _command(value: object) -> Row:
+    row = _row(value, "command")
+    status, exit_code = row.get("status"), row.get("exit_code")
+    if status not in ("PASS", "FAIL") or type(exit_code) is not int:
+        raise ValueError("command")
+    if (exit_code == 0) != (status == "PASS"):
+        raise ValueError("command outcome")
+    return row
+
+
+def _command_list(value: object, field: str) -> list[Row]:
+    if not isinstance(value, list):
+        raise ValueError(field)
+    return [_command(row) for row in value]
+
+
+def _repair(value: object) -> Row:
+    row = _row(value, "repair")
+    cycle = row.get("repair_cycle")
+    if type(cycle) is not int or cycle < 1:
+        raise ValueError("repair cycle")
+    if not isinstance(row.get("fix"), dict) or not row["fix"]:
+        raise ValueError("repair fix")
+    return row
+
+
+def _requirement(value: object) -> Row:
+    row = _row(value, "requirement entry")
+    result = row.get("result")
+    if row.get("status") != "PASS" or not isinstance(result, dict):
+        raise ValueError("requirement")
+    passed = result.get("passed")
+    if type(passed) is not int or passed <= 0:
+        raise ValueError("passed")
+    if not all(_zero(result.get(key)) for key in ("failed", "skipped", "not_executed")):
+        raise ValueError("requirement counts")
+    return row
+
+
+def _common(common: Row) -> Row:
+    _require(isinstance(common, dict), "common")
+    _require(set(common) == set(COMMON_FIELDS), "common fields")
+    _require(common["schema_version"] == "1.0", "schema version")
+    _require(_oid(common["commit"]), "commit")
+    _require(_digest(common["raw_output_sha256"]), "raw digest")
+    for field in ("created_at", "inputs_tree_definition", "raw_output_format"):
+        _require(isinstance(common[field], str) and common[field], field)
+    for field in ("change_set", "environment", "full_regression", "independent_verification", "roles"):
+        _require(isinstance(common[field], dict), field)
+    redactions = common["raw_output_redactions"]
+    _require(isinstance(redactions, dict), "raw redactions")
+    for name, count in redactions.items():
+        _require(isinstance(name, str) and name, "redaction name")
+        _require(type(count) is int and count >= 0, "redaction count")
+    return {field: common[field] for field in COMMON_FIELDS}
+
+
+def record_common(
+    raw: bytes,
+    *,
+    created_at: str,
+    commit: str,
+    claims: Mapping[str, object],
+    roles: Mapping[str, object],
+    change_set: Row,
+    inputs_tree_definition: str,
+    full_regression: Row,
+    raw_output_format: str,
+    raw_output_redactions: Mapping[str, int],
+    independent_verification: Row,
+    environment: Row,
+) -> Row:
+    """Compose the thirteen fields shared by the two marker-cycle records."""
+    _require(type(raw) is bytes, "raw")
+    _require(isinstance(created_at, str) and created_at, "created_at")
+    _require(_oid(commit), "commit")
+    _require(isinstance(claims, dict) and claims, "claims")
+    for value in claims.values():
+        _require(
+            (isinstance(value, str) and value) or type(value) is int, "claim value"
+        )
+    _require(isinstance(roles, dict) and roles, "roles")
+    for role, value in roles.items():
+        _require(isinstance(role, str) and role, "role name")
+        _require(isinstance(value, str) and value, "role value")
+    _require(isinstance(raw_output_redactions, dict), "raw redactions")
+    redactions = dict(raw_output_redactions)
+    for name, count in redactions.items():
+        _require(isinstance(name, str) and name, "redaction name")
+        _require(type(count) is int and count >= 0, "redaction count")
+    _require(isinstance(inputs_tree_definition, str) and inputs_tree_definition, "tree definition")
+    _require(isinstance(raw_output_format, str) and raw_output_format, "raw format")
+    verification = _mapping(independent_verification, "independent verification")
+    _require(isinstance(verification.get("status"), str) and verification["status"], "verification status")
+    _require(isinstance(verification.get("verifier"), str) and verification["verifier"], "verifier")
+    return {
+        "change_set": _mapping(change_set, "change set"),
+        "claims": dict(claims),
+        "commit": commit,
+        "created_at": created_at,
+        "environment": _mapping(environment, "environment"),
+        "full_regression": _mapping(full_regression, "full regression"),
+        "independent_verification": verification,
+        "inputs_tree_definition": inputs_tree_definition,
+        "raw_output_format": raw_output_format,
+        "raw_output_redactions": dict(sorted(redactions.items())),
+        "raw_output_sha256": _sha(raw),
+        "roles": dict(roles),
+        "schema_version": "1.0",
+    }
+
+
+def marker_requalified_record(
+    common: Row,
+    *,
+    sealed: bytes,
+    sealed_path: str,
+    sealed_base: str,
+    sealed_go: str,
+    old_requalification: bytes,
+    old_requalification_path: str,
+    repair: Row,
+    test_path: str,
+    inputs: Row,
+    module_commands: list[Row],
+    isolated_command: Row,
+    assertion_command: Row,
+    full_command: Row,
+    gate_commands: list[Row],
+    requirement_results: list[Row],
+    prior_attempts: list[Row],
+    residual_risks: list[str],
+    rollback_procedure_verified: str,
+    reproducible_check: Row,
+) -> Row:
+    """Compose the 0049 requalification record of the marker cycle."""
+    base = _common(common)
+    _require(type(sealed) is bytes and type(old_requalification) is bytes, "records")
+    sealed_row = _object(sealed)
+    _require("record_id" not in sealed_row, "sealed record id")
+    old = _object(old_requalification)
+    old_id = old.get("record_id")
+    _require(isinstance(old_id, str) and old_id, "old record id")
+    _require(isinstance(sealed_path, str) and sealed_path, "sealed path")
+    _require(isinstance(old_requalification_path, str) and old_requalification_path, "old path")
+    _require(_oid(sealed_base), "sealed base")
+    _require(
+        isinstance(sealed_go, str)
+        and re.fullmatch("OCOR-DEV-0049-[0-9a-f]{7}", sealed_go) is not None,
+        "sealed GO",
+    )
+    repair_row = _repair(repair)
+    _require(_path(test_path), "test path")
+    previous = _mapping(sealed_row.get("inputs"), "sealed inputs")
+    for path, digest in previous.items():
+        _require(
+            _path(path) and (_oid(digest) if path == "inputs_tree" else _digest(digest)),
+            "previous input",
+        )
+    _require(isinstance(inputs, dict) and set(inputs) == set(previous), "input keys")
+    for path, digest in inputs.items():
+        _require(
+            _path(path) and (_oid(digest) if path == "inputs_tree" else _digest(digest)),
+            "input",
+        )
+    _require(test_path in previous, "test path input")
+    _require(inputs["inputs_tree"] == previous.get("inputs_tree"), "inputs tree")
+    changed = sorted(
+        path
+        for path in previous
+        if path != "inputs_tree" and inputs[path] != previous[path]
+    )
+    _require(changed == [test_path], "changed inputs")
+    sealed_residual = _texts(sealed_row.get("residual_risks"), "sealed residual risks")
+    marker_residual = _texts(residual_risks, "residual risks")
+    _require(len(marker_residual) >= 5, "residual risks")
+    not_claimed = _texts(sealed_row.get("not_claimed"), "not claimed")
+    _require(isinstance(rollback_procedure_verified, str) and rollback_procedure_verified, "rollback")
+    results = [_requirement(row) for row in requirement_results] if isinstance(requirement_results, list) else []
+    _require(results, "requirement results")
+    if not isinstance(prior_attempts, list):
+        raise ValueError("prior attempts")
+    attempts = [_row(row, "prior attempt") for row in prior_attempts]
+    commands = [
+        *_command_list(module_commands, "module commands"),
+        _command(isolated_command),
+        _command(assertion_command),
+        _command(full_command),
+        *_command_list(gate_commands, "gate commands"),
+    ]
+    return {
+        **base,
+        "record_id": f"OCOR-DEV-0049-requalified-rem0019-r1-marker-{base['commit'][:12]}",
+        "task_id": "OCOR-DEV-0049",
+        "status": "CANDIDATE_AWAITING_INDEPENDENT_VERIFICATION",
+        "result": "PASS",
+        "repair_cycle": repair_row["repair_cycle"],
+        "repair": repair_row,
+        "supersedes": (
+            f"{sealed_path}@sha256:{_sha(sealed)} (sigillato in {sealed_base}, GO "
+            f"{sealed_go}; nessun record_id); {old_requalification_path}@sha256:"
+            f"{_sha(old_requalification)} ({old_id}, candidato del ciclo 0 non "
+            "sigillato, NO_GO)"
+        ),
+        "requalification": {
+            "reason": _MARKER_REASON.format(path=test_path),
+            "previous_inputs": dict(previous),
+            "changed_inputs": changed,
+        },
+        "inputs": dict(inputs),
+        "commands": commands,
+        "requirement_results": results,
+        "prior_attempts": [dict(row) for row in attempts],
+        "not_claimed": not_claimed,
+        "residual_risks": [*sealed_residual, *marker_residual[:5]],
+        "rollback_procedure_verified": rollback_procedure_verified,
+        "reproducible_check": _mapping(reproducible_check, "reproducible check"),
+    }
+
+
+def marker_rem_record(
+    common: Row,
+    *,
+    old_rem: bytes,
+    repair: Row,
+    red_groups: list[Row],
+    vf001: Row,
+    marker_tdd: Row,
+    design: Row,
+    independence: Row,
+    test_path: str,
+    test_sha256: str,
+    inputs_tree: str,
+    module_commands: list[Row],
+    isolated_command: Row,
+    assertion_command: Row,
+    full_command: Row,
+    gate_commands: list[Row],
+    requalifications: list[Row],
+    normative_interpretation: str,
+    residual_risks: list[str],
+    findings_scope: str,
+    rollback_procedure_verified: str,
+    reproducible_check: Row,
+) -> Row:
+    """Compose the REM-0019 marker-cycle record."""
+    base = _common(common)
+    _require(type(old_rem) is bytes, "old record")
+    old = _object(old_rem)
+    old_id = old.get("record_id")
+    _require(isinstance(old_id, str) and old_id, "old record id")
+    origin = old.get("origin_finding")
+    if not isinstance(origin, (str, dict)) or not origin:
+        raise ValueError("origin finding")
+    tdd = _mapping(old.get("tdd"), "old tdd")
+    old_red = _mapping(tdd.get("RED"), "old RED")
+    old_normative = _texts(old.get("normative_interpretations"), "old interpretations")
+    repair_row = _repair(repair)
+    _require(_path(test_path), "test path")
+    _require(_digest(test_sha256), "test digest")
+    _require(_oid(inputs_tree), "inputs tree")
+    _require(isinstance(red_groups, list) and all(isinstance(g, dict) for g in red_groups), "RED groups")
+    _require(isinstance(vf001, dict), "VF-001")
+    _require(isinstance(marker_tdd, dict), "marker TDD")
+    _require(isinstance(normative_interpretation, str) and normative_interpretation, "interpretation")
+    risks = _texts(residual_risks, "residual risks")
+    _require(isinstance(findings_scope, str) and findings_scope, "findings scope")
+    _require(isinstance(rollback_procedure_verified, str) and rollback_procedure_verified, "rollback")
+    _require(isinstance(requalifications, list) and all(isinstance(r, dict) for r in requalifications), "requalifications")
+    commands = [
+        *_command_list(module_commands, "module commands"),
+        _command(isolated_command),
+        _command(assertion_command),
+        _command(full_command),
+        *_command_list(gate_commands, "gate commands"),
+    ]
+    return {
+        **base,
+        "record_id": f"OCOR-DEV-REM-0019-r1-marker-{base['commit'][:12]}",
+        "task_id": "OCOR-DEV-REM-0019",
+        "status": "CANDIDATE_AWAITING_INDEPENDENT_VERIFICATION",
+        "result": "PASS",
+        "repair_cycle": repair_row["repair_cycle"],
+        "repair": repair_row,
+        "supersedes": (
+            "reports/assurance/OCOR-DEV-REM-0019-RCCAD/OCOR-DEV-REM-0019.json"
+            f"@sha256:{_sha(old_rem)} ({old_id}, candidato del ciclo 0 non "
+            "sigillato, NO_GO)"
+        ),
+        "origin_finding": copy.deepcopy(origin),
+        "findings_scope": findings_scope,
+        "inputs": {test_path: test_sha256, "inputs_tree": inputs_tree},
+        "design": _mapping(design, "design"),
+        "independence": _mapping(independence, "independence"),
+        "tdd": {
+            "RED": {**old_red, "groups": [dict(g) for g in red_groups]},
+            "GREEN": _MARKER_GREEN,
+            "REFACTOR": "nessuno oltre la correzione",
+            "VF-001": dict(vf001),
+            "BACKUP-CIPHERTEXT-MARKER": dict(marker_tdd),
+        },
+        "commands": commands,
+        "requalifications": [dict(r) for r in requalifications],
+        "normative_interpretations": [*old_normative, normative_interpretation],
+        "residual_risks": risks,
+        "rollback_procedure_verified": rollback_procedure_verified,
+        "reproducible_check": _mapping(reproducible_check, "reproducible check"),
+    }
+
+
+def redirect_manifest(
+    manifest: Row, *, json_name: str, json_data: bytes, raw_data: bytes
+) -> Row:
+    """Redirect the 0049 evidence entries of a G4 manifest to a new pair.
+
+    Unlike the historical script, which overwrote every entry of the task, this
+    port refuses an ambiguous manifest: exactly one artifact per task id.
+    """
+    _require(isinstance(manifest, dict), "manifest")
+    _require(
+        _path(json_name)
+        and "/" not in json_name
+        and json_name.endswith(".json")
+        and len(json_name) > len(".json"),
+        "json name",
+    )
+    _require(type(json_data) is bytes and type(raw_data) is bytes, "data")
+    _object(json_data)
+    raw_name = json_name[: -len(".json")] + ".log"
+    artifacts = manifest.get("artifacts")
+    results = manifest.get("requirement_results")
+    if not isinstance(artifacts, list) or not artifacts:
+        raise ValueError("artifacts")
+    if not isinstance(results, list) or not results:
+        raise ValueError("requirement results")
+    for entry in artifacts:
+        _require(isinstance(entry, dict), "artifact")
+        _require(isinstance(entry.get("task_id"), str) and entry["task_id"], "artifact task")
+        _require(_path(entry.get("path")), "artifact path")
+        _require(_digest(entry.get("sha256")), "artifact digest")
+    for entry in results:
+        _require(isinstance(entry, dict), "requirement result")
+        _require(isinstance(entry.get("task_id"), str) and entry["task_id"], "result task")
+        _require(isinstance(entry.get("evidence_path"), str), "evidence path")
+        _require(isinstance(entry.get("raw_output_path"), str), "raw path")
+    for task in ("OCOR-DEV-0049", "OCOR-DEV-0049-RAW"):
+        _require(sum(1 for e in artifacts if e["task_id"] == task) == 1, task)
+    _require(
+        sum(1 for e in results if e["task_id"] == "OCOR-DEV-0049") >= 1,
+        "requalification results",
+    )
+    updated = copy.deepcopy(manifest)
+    for entry in updated["artifacts"]:
+        if entry["task_id"] == "OCOR-DEV-0049":
+            entry.update(path=json_name, sha256=_sha(json_data))
+        elif entry["task_id"] == "OCOR-DEV-0049-RAW":
+            entry.update(path=raw_name, sha256=_sha(raw_data))
+    for entry in updated["requirement_results"]:
+        if entry["task_id"] == "OCOR-DEV-0049":
+            entry.update(evidence_path=json_name, raw_output_path=raw_name)
+    return updated

@@ -1318,3 +1318,321 @@ def test_requirement_results(tool: Any, archive: dict[str, Any]) -> None:
     for bad_sealed in ([], [first, first], [{**first, "command": "no name"}]):
         with pytest.raises(ValueError):
             tool.requirement_results(bad_sealed, per)
+
+
+REM0 = ROOT / "reports/assurance/OCOR-DEV-REM-0019-RCCAD/OCOR-DEV-REM-0019.json"
+REM_MARKER = (
+    ROOT / "reports/assurance/OCOR-DEV-REM-0019-RCCAD/OCOR-DEV-REM-0019.r1-marker.json"
+)
+SEALED = G4 / "OCOR-DEV-0049.json"
+OLD_REQ = G4 / "OCOR-DEV-0049.requalified-rem0019.json"
+MANIFEST = G4 / "MANIFEST.json"
+TEST_PATH = "ocor-runtime/tests/tasks/test_ocor_dev_0049.py"
+COMMAND = {"label": "module", "exit_code": 0, "status": "PASS"}
+
+
+def common(tool: Any) -> dict[str, Any]:
+    pair = json.loads(PAIR.read_bytes())
+    cycle0 = json.loads(REM0.read_bytes())
+    fields = {
+        key: pair[key]
+        for key in (
+            "change_set",
+            "claims",
+            "commit",
+            "created_at",
+            "environment",
+            "full_regression",
+            "independent_verification",
+            "raw_output_format",
+            "roles",
+        )
+    }
+    fields["inputs_tree_definition"] = cycle0["inputs_tree_definition"]
+    fields["raw_output_redactions"] = cycle0["raw_output_redactions"]
+    return tool.record_common(PAIR.with_suffix(".log").read_bytes(), **fields)  # type: ignore[no-any-return]
+
+
+def test_record_common(tool: Any) -> None:
+    pair = json.loads(PAIR.read_bytes())
+    raw = PAIR.with_suffix(".log").read_bytes()
+    result = common(tool)
+    assert set(result) == set(tool.COMMON_FIELDS)
+    assert result["schema_version"] == "1.0"
+    assert result["raw_output_sha256"] == pair["raw_output_sha256"]
+    assert result["raw_output_sha256"] == hashlib.sha256(raw).hexdigest()
+    assert result["claims"] == pair["claims"]
+    cycle0 = json.loads(REM0.read_bytes())
+    assert result["raw_output_redactions"] == dict(
+        sorted(cycle0["raw_output_redactions"].items())
+    )
+    fields = dict(result)
+    del fields["schema_version"], fields["raw_output_sha256"]
+    for key, value in (
+        ("commit", "A" * 40),
+        ("created_at", ""),
+        ("created_at", 1),
+        ("claims", {"E1": True}),
+        ("claims", {"E1": 1.0}),
+        ("claims", {}),
+        ("roles", {"x": 1}),
+        ("raw_output_redactions", {"X": -1}),
+        ("raw_output_redactions", {"X": True}),
+        ("environment", []),
+        ("change_set", "x"),
+    ):
+        with pytest.raises(ValueError):
+            tool.record_common(raw, **(fields | {key: value}))
+    with pytest.raises(ValueError):
+        tool.record_common("raw", **fields)
+
+
+def test_marker_requalified_record(tool: Any) -> None:
+    pair = json.loads(PAIR.read_bytes())
+    sealed_bytes = SEALED.read_bytes()
+    sealed = json.loads(sealed_bytes)
+    old_bytes = OLD_REQ.read_bytes()
+    old = json.loads(old_bytes)
+    repair = {"repair_cycle": 1, "fix": {"VF-001": "x"}}
+    marker_residual = ["a", "b", "c", "d", "e", "f"]
+    record = tool.marker_requalified_record(
+        common(tool),
+        sealed=sealed_bytes,
+        sealed_path="reports/evidence/G4/OCOR-DEV-0049.json",
+        sealed_base="df444af855e884d7783612b302e008b90105fe13",
+        sealed_go="OCOR-DEV-0049-b14e4bf",
+        old_requalification=old_bytes,
+        old_requalification_path=(
+            "reports/evidence/G4/OCOR-DEV-0049.requalified-rem0019.json"
+        ),
+        repair=repair,
+        test_path=TEST_PATH,
+        inputs=pair["inputs"],
+        module_commands=[COMMAND],
+        isolated_command={"label": "isolated-runs", "exit_code": 0, "status": "PASS"},
+        assertion_command={"label": "assertion-identity", "exit_code": 0, "status": "PASS"},
+        full_command={"label": "full-runtime", "exit_code": 0, "status": "PASS"},
+        gate_commands=[{"label": "gate-ruff", "exit_code": 0, "status": "PASS"}],
+        requirement_results=pair["requirement_results"],
+        prior_attempts=[{"label": "attempt"}],
+        residual_risks=marker_residual,
+        rollback_procedure_verified=pair["rollback_procedure_verified"],
+        reproducible_check=pair["reproducible_check"],
+    )
+    assert record["record_id"] == pair["record_id"]
+    assert record["task_id"] == "OCOR-DEV-0049"
+    assert record["status"] == "CANDIDATE_AWAITING_INDEPENDENT_VERIFICATION"
+    assert record["result"] == "PASS"
+    assert record["repair_cycle"] == 1
+    assert record["repair"] == repair
+    expected = (
+        "reports/evidence/G4/OCOR-DEV-0049.json@sha256:"
+        + hashlib.sha256(sealed_bytes).hexdigest()
+        + " (sigillato in df444af855e884d7783612b302e008b90105fe13, "
+        "GO OCOR-DEV-0049-b14e4bf; nessun record_id); "
+        "reports/evidence/G4/OCOR-DEV-0049.requalified-rem0019.json@sha256:"
+        + hashlib.sha256(old_bytes).hexdigest()
+        + f" ({old['record_id']}, candidato del ciclo 0 non sigillato, NO_GO)"
+    )
+    assert record["supersedes"] == expected
+    requalification = record["requalification"]
+    assert requalification["previous_inputs"] == sealed["inputs"]
+    assert requalification["changed_inputs"] == pair["requalification"]["changed_inputs"]
+    assert requalification["changed_inputs"] == [TEST_PATH]
+    assert record["inputs"] == pair["inputs"]
+    assert record["residual_risks"] == sealed["residual_risks"] + marker_residual[:5]
+    assert record["not_claimed"] == sealed["not_claimed"]
+    assert record["requirement_results"] == pair["requirement_results"]
+    assert record["commands"] == [
+        COMMAND,
+        {"label": "isolated-runs", "exit_code": 0, "status": "PASS"},
+        {"label": "assertion-identity", "exit_code": 0, "status": "PASS"},
+        {"label": "full-runtime", "exit_code": 0, "status": "PASS"},
+        {"label": "gate-ruff", "exit_code": 0, "status": "PASS"},
+    ]
+    assert pair["requalification"]["changed_inputs"] == [TEST_PATH]
+    args = dict(
+        sealed=sealed_bytes,
+        sealed_path="reports/evidence/G4/OCOR-DEV-0049.json",
+        sealed_base="df444af855e884d7783612b302e008b90105fe13",
+        sealed_go="OCOR-DEV-0049-b14e4bf",
+        old_requalification=old_bytes,
+        old_requalification_path=(
+            "reports/evidence/G4/OCOR-DEV-0049.requalified-rem0019.json"
+        ),
+        repair=repair,
+        test_path=TEST_PATH,
+        inputs=pair["inputs"],
+        module_commands=[COMMAND],
+        isolated_command={"label": "isolated-runs", "exit_code": 0, "status": "PASS"},
+        assertion_command={"label": "assertion-identity", "exit_code": 0, "status": "PASS"},
+        full_command={"label": "full-runtime", "exit_code": 0, "status": "PASS"},
+        gate_commands=[{"label": "gate-ruff", "exit_code": 0, "status": "PASS"}],
+        requirement_results=pair["requirement_results"],
+        prior_attempts=[],
+        residual_risks=marker_residual,
+        rollback_procedure_verified=pair["rollback_procedure_verified"],
+        reproducible_check=pair["reproducible_check"],
+    )
+    other = "ocor-runtime/tests/tasks/test_ocor_dev_0050.py"
+    unchanged = dict(pair["inputs"])
+    unchanged[TEST_PATH] = sealed["inputs"][TEST_PATH]
+    for bad in (
+        {"sealed": b"{}"},
+        {"sealed": sealed_bytes.replace(b'"inputs"', b'"inputz"', 1)},
+        {"old_requalification": (json.dumps({k: v for k, v in old.items() if k != "record_id"}, indent=2, sort_keys=True) + "\n").encode()},
+        {"test_path": "/" + TEST_PATH},
+        {"inputs": unchanged},
+        {"inputs": pair["inputs"] | {other: "0" * 64}},
+        {"inputs": pair["inputs"] | {TEST_PATH: "Z" * 64}},
+        {"inputs": pair["inputs"] | {"inputs_tree": "0" * 40}},
+        {"inputs": pair["inputs"] | {"inputs_tree": "Z" * 40}},
+        {"module_commands": [{"label": "module", "exit_code": 1, "status": "PASS"}]},
+        {"gate_commands": [{"label": "gate", "exit_code": 0, "status": "FAIL"}]},
+        {"requirement_results": [{**pair["requirement_results"][0], "result": {"passed": 0, "failed": 1, "skipped": 0, "not_executed": 0}}]},
+        {"requirement_results": [{**pair["requirement_results"][0], "status": "FAIL"}]},
+        {"residual_risks": ["a"]},
+        {"repair": {"repair_cycle": 0}},
+        {"repair": {"fix": {}}},
+    ):
+        with pytest.raises(ValueError):
+            tool.marker_requalified_record(common(tool), **(args | bad))
+
+
+def test_marker_rem_record(tool: Any) -> None:
+    old_bytes = REM0.read_bytes()
+    old = json.loads(old_bytes)
+    marker = json.loads(REM_MARKER.read_bytes())
+    pair = json.loads(PAIR.read_bytes())
+    groups = [{"group": "ready-alone"}]
+    vf001 = {"probe": "p"}
+    marker_tdd = {"method": "m"}
+    args = dict(
+        old_rem=old_bytes,
+        repair={"repair_cycle": 1, "fix": {"VF-001": "x"}},
+        red_groups=groups,
+        vf001=vf001,
+        marker_tdd=marker_tdd,
+        design=marker["design"],
+        independence=marker["independence"],
+        test_path=TEST_PATH,
+        test_sha256=pair["inputs"][TEST_PATH],
+        inputs_tree=pair["inputs"]["inputs_tree"],
+        module_commands=[COMMAND],
+        isolated_command={"label": "isolated-runs", "exit_code": 0, "status": "PASS"},
+        assertion_command={"label": "assertion-identity", "exit_code": 0, "status": "PASS"},
+        full_command={"label": "full-runtime", "exit_code": 0, "status": "PASS"},
+        gate_commands=[{"label": "gate-ruff", "exit_code": 0, "status": "PASS"}],
+        requalifications=[{"task_id": "OCOR-DEV-0050", "record_id": "r"}],
+        normative_interpretation="new reading",
+        residual_risks=["r1", "r2"],
+        findings_scope=marker["findings_scope"],
+        rollback_procedure_verified=marker["rollback_procedure_verified"],
+        reproducible_check=marker["reproducible_check"],
+    )
+    record = tool.marker_rem_record(common(tool), **args)
+    assert record["record_id"] == marker["record_id"]
+    assert record["task_id"] == "OCOR-DEV-REM-0019"
+    assert record["status"] == "CANDIDATE_AWAITING_INDEPENDENT_VERIFICATION"
+    assert record["result"] == "PASS"
+    assert record["supersedes"].startswith(
+        "reports/assurance/OCOR-DEV-REM-0019-RCCAD/OCOR-DEV-REM-0019.json@sha256:"
+        + hashlib.sha256(old_bytes).hexdigest()
+        + f" ({old['record_id']}, candidato del ciclo 0 non sigillato, NO_GO)"
+    )
+    assert record["origin_finding"] == old["origin_finding"] == marker["origin_finding"]
+    assert record["inputs"] == marker["inputs"] == {
+        TEST_PATH: pair["inputs"][TEST_PATH],
+        "inputs_tree": pair["inputs"]["inputs_tree"],
+    }
+    assert record["tdd"]["RED"] == {**old["tdd"]["RED"], "groups": groups}
+    assert record["tdd"]["GREEN"].startswith("le dipendenze sono coperte")
+    assert record["tdd"]["VF-001"] == vf001
+    assert record["tdd"]["BACKUP-CIPHERTEXT-MARKER"] == marker_tdd
+    assert record["normative_interpretations"] == (
+        old["normative_interpretations"] + ["new reading"]
+    )
+    assert record["residual_risks"] == ["r1", "r2"]
+    assert record["commands"] == [
+        COMMAND,
+        {"label": "isolated-runs", "exit_code": 0, "status": "PASS"},
+        {"label": "assertion-identity", "exit_code": 0, "status": "PASS"},
+        {"label": "full-runtime", "exit_code": 0, "status": "PASS"},
+        {"label": "gate-ruff", "exit_code": 0, "status": "PASS"},
+    ]
+    for bad in (
+        {"old_rem": b"{}"},
+        {"old_rem": (json.dumps({k: v for k, v in old.items() if k != "record_id"}, indent=2, sort_keys=True) + "\n").encode()},
+        {"old_rem": (json.dumps({k: v for k, v in old.items() if k != "origin_finding"}, indent=2, sort_keys=True) + "\n").encode()},
+        {"old_rem": (json.dumps({k: v for k, v in old.items() if k != "tdd"}, indent=2, sort_keys=True) + "\n").encode()},
+        {"test_path": ""},
+        {"test_sha256": "0" * 63},
+        {"inputs_tree": "0" * 39},
+        {"module_commands": [{"label": "module", "exit_code": 0, "status": "FAIL"}]},
+        {"normative_interpretation": ""},
+        {"residual_risks": "r"},
+        {"residual_risks": [1]},
+    ):
+        with pytest.raises(ValueError):
+            tool.marker_rem_record(common(tool), **(args | bad))
+
+
+def test_redirect_manifest(tool: Any) -> None:
+    manifest = json.loads(MANIFEST.read_bytes())
+    data, raw = PAIR.read_bytes(), PAIR.with_suffix(".log").read_bytes()
+    artifact = next(a for a in manifest["artifacts"] if a["path"] == PAIR.name)
+    raw_entry = next(
+        a for a in manifest["artifacts"] if a["path"] == PAIR.with_suffix(".log").name
+    )
+    result = next(
+        r for r in manifest["requirement_results"] if r["task_id"] == "OCOR-DEV-0049"
+    ) | {
+        "evidence_path": PAIR.name,
+        "raw_output_path": PAIR.with_suffix(".log").name,
+    }
+    decoy = {"path": "other.json", "sha256": "0" * 64, "task_id": "OCOR-DEV-9999"}
+    other = {
+        **result,
+        "task_id": "OCOR-DEV-9999",
+        "evidence_path": "keep.json",
+        "raw_output_path": "keep.log",
+    }
+    small = {
+        key: manifest[key]
+        for key in ("schema_version", "gate", "created_at")
+    } | {"artifacts": [decoy, artifact, raw_entry], "requirement_results": [result, other]}
+    assert tool.redirect_manifest(
+        small, json_name=PAIR.name, json_data=data, raw_data=raw
+    ) == small
+    mutated = json.loads(json.dumps(small))
+    mutated["artifacts"][1].update(path="old.json", sha256="1" * 64)
+    mutated["artifacts"][2].update(path="old.log", sha256="2" * 64)
+    mutated["requirement_results"][0].update(
+        evidence_path="old.json", raw_output_path="old.log"
+    )
+    assert tool.redirect_manifest(
+        mutated, json_name=PAIR.name, json_data=data, raw_data=raw
+    ) == small
+    with pytest.raises(ValueError):
+        tool.redirect_manifest(manifest, json_name=PAIR.name, json_data=data, raw_data=raw)
+    for bad in (
+        {"json_name": "sub/" + PAIR.name},
+        {"json_name": PAIR.name.replace(".json", ".txt")},
+        {"json_data": "x"},
+        {"raw_data": "x"},
+    ):
+        with pytest.raises(ValueError):
+            tool.redirect_manifest(small, **(dict(json_name=PAIR.name, json_data=data, raw_data=raw) | bad))
+    for broken in (
+        {**small, "artifacts": [*small["artifacts"], artifact]},
+        {**small, "artifacts": [decoy, artifact]},
+        {**small, "artifacts": [decoy, {**artifact, "sha256": "0" * 63}, raw_entry]},
+        {**small, "artifacts": [decoy, {k: v for k, v in artifact.items() if k != "task_id"}, raw_entry]},
+        {**small, "artifacts": [decoy, artifact, {k: v for k, v in raw_entry.items() if k != "sha256"}]},
+        {**small, "artifacts": [{**decoy, "task_id": 1}, artifact, raw_entry]},
+        {**small, "requirement_results": [other]},
+        {**small, "requirement_results": [{k: v for k, v in result.items() if k != "task_id"}]},
+        {k: v for k, v in small.items() if k != "artifacts"},
+    ):
+        with pytest.raises(ValueError):
+            tool.redirect_manifest(broken, json_name=PAIR.name, json_data=data, raw_data=raw)

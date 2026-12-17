@@ -2037,3 +2037,94 @@ raw. La redazione con segreti reali non è riproducibile. Lo script storico
 decodificava con sostituzione dei byte non validi; qui la decodifica è rigida,
 come nel profilo del modulo. Restano della riga 186 la composizione dei record e
 la redirezione del manifest. Rollback per revert del passo.
+
+## REM-0075, iterazione 19 di stima 3, senza limite di iterazioni per decisione del PO
+
+Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa iterazione;
+i lavori precedenti della riga 186 sono di Codex (OpenAI, `gpt-6.3-astra`).
+Iterazione 19, ciclo 0. Contratto prima del RED sulla composizione dei due record
+del marker e sulla redirezione del manifest, quinto passo della riga 186.
+
+### Sorgente e contratto
+
+La sorgente è la copia di `rem-0019-r1m/build_evidence.py` ricavata dal log
+`20261012T052244-implementer.log`, 534 righe dalla 15207, SHA-256
+`f28c0a7f66ce9cccff6eec3af1f711b928c8a929689f4e40e0e60ea5ba2583dd`.
+Le parti portate sono `record_common` (righe 458–472), `requalified` (473–490),
+`rem` (491–515) e la redirezione del manifest G4 di 0049 (521–532).
+Come per i passi precedenti: ingressi già acquisiti, nessuna lettura implicita,
+nessun processo avviato, restituzione in memoria, `ValueError` per ogni incoerenza.
+Il profilo del modulo vale per ogni funzione: UTF-8 rigido, tipi prima delle
+conversioni, numeri finiti, campi chiusi.
+
+- `record_common(raw, ...)`: compone i tredici campi comuni ai due record.
+  `raw_output_sha256` è calcolato dai byte del raw passati; `schema_version` è
+  `1.0`. I campi sono un insieme chiuso; `commit` è un id Git di 40 cifre
+  esadecimali; i claim hanno valore stringa non vuota o intero; le redazioni sono
+  una mappa nome → intero non negativo, restituita ordinata per nome.
+- `marker_requalified_record(common, ...)`: compone il record di riqualifica di
+  0049. L'identità del record deriva dai primi 12 caratteri del commit; `supersedes`
+  è composto dallo SHA-256 del record sigillato e del candidato del ciclo 0, con i
+  loro identificativi; `requalification.previous_inputs` è l'insieme degli ingressi
+  del sigillato e `changed_inputs` è **calcolato** confrontando i nuovi ingressi con
+  quelli, escluso `inputs_tree`, e deve valere esattamente il modulo di test.
+  L'albero di `inputs/` deve restare quello del sigillato. `residual_risks` è il
+  residuo del sigillato più i primi cinque del marker; `not_claimed` è quello del
+  sigillato. Ogni comando dichiara un esito coerente con il proprio codice di
+  uscita; ogni voce di requisito è `PASS` con zero falliti, saltati e non eseguiti.
+- `marker_rem_record(common, ...)`: compone il record REM-0019. Conserva il
+  `origin_finding`, le chiavi del RED storico e le interpretazioni normative,
+  aggiungendo una sola interpretazione; sostituisce il solo gruppo RED;
+  `supersedes` è composto dallo SHA-256 del record del ciclo 0 e dal suo
+  identificativo; gli ingressi sono il modulo di test e l'albero di `inputs/`.
+- `redirect_manifest(manifest, json_name, json_data, raw_data)`: redirige le voci
+  del manifest G4 del task 0049 e del suo raw ai nuovi file, e le voci di
+  `requirement_results` del task ai nuovi percorsi, calcolando i digest dai byte.
+  Tutto il resto resta intatto.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0019.py -k 'record_common or marker_requalified_record or marker_rem_record or redirect_manifest' --tb=line`.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (funzioni assenti, modulo al commit precedente) | uscita 1, 4 FAILED con `AttributeError` | grezza `a781da1248647819a7d89645781fbd70d3ed05fdc92d1260c5a33a25937a27be`; normalizzata (senza la durata finale) `1f6d278a1a0ece165b0503c76f6168c1affd2df102fb66fa33019b1d32e20aa8` |
+| GREEN | uscita 0, 4 PASS | modulo intero: 143 PASS, zero skip |
+
+- Regressione `ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py --tb=short`: 754 PASS, zero skip.
+- `ruff 0.13.1` sui due file: PASS. `mypy --strict` sul modulo: PASS.
+  `validate_language_policy.py`: PASS.
+- `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension`:
+  PASS, 37 controlli PASS e 2 NOT_EXECUTED.
+- `validate_rccad.py`: `PASS_LOCAL_PRECHECK`. `validate_evidence_input_drift.py --root .`:
+  PASS, nessuna deriva.
+- Guard dell'aggregato: `test_kind_teardown_observation.py`, 74 PASS e 558 sottocasi.
+
+### Oracoli
+
+I record sigillati del marker sono un oracolo solo per le derivazioni che non sono
+state riscritte dopo:
+- record di riqualifica di 0049: l'identità `OCOR-DEV-0049-requalified-rem0019-r1-marker-6e1c4b050ac6`,
+  gli ingressi, `previous_inputs` uguali agli ingressi del sigillato, `changed_inputs`
+  uguali al solo modulo di test, `not_claimed` e il prefisso del residuo uguali al
+  sigillato;
+- record REM-0019: l'identità `OCOR-DEV-REM-0019-r1-marker-6e1c4b050ac6`, il
+  prefisso di `supersedes` con lo SHA-256 del record del ciclo 0, `origin_finding`
+  e gli ingressi uguali al record archiviato;
+- manifest G4: una voce sintetica costruita dalle voci reali del manifest attuale,
+  riportata ai valori del file depositato, torna identica; il manifest completo è
+  invece rifiutato, perché oggi ha più voci per il task 0049 (vedi i limiti).
+
+### Limiti
+
+Il deposito sigillato non è prova di essere stato prodotto da questa versione
+della sorgente: `supersedes`, `requalification` e altre parti dei record finali
+sono state riscritte da passi successivi, quindi il confronto con l'archivio vale
+soltanto per le derivazioni elencate sopra. Il manifest attuale contiene sette
+voci di artefatto e sei del raw per il task 0049, più 72 voci di
+`requirement_results`: la sorgente storica sovrascriveva ogni voce del task,
+mentre il port rifiuta un manifest ambiguo invece di sovrascrivere la storia
+(comportamento più restrittivo, registrato qui). La redirezione non è quindi
+eseguita sul manifest completo. Nessun credito alla campagna successiva.
+Rollback per revert del passo.
