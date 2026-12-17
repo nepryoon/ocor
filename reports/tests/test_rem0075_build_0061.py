@@ -640,3 +640,122 @@ def test_rem0051_shared_variants_match_the_row_189_profiles(builder: Any) -> Non
         import re as re_module
 
         assert builder.rem0049_base_name(name) == re_module.sub(r"\[.*", "", name)
+
+
+def _source_rem0051r2_power_summary(lines: list[str]) -> tuple[bool, dict[str, Any]]:
+    """The REM-0051 repair-2 power summary, transcribed from its body."""
+    MAINS = all(" ac=1 " in line for line in lines if line.strip())
+    POWER_READINGS = [line.split() for line in lines if line.strip()]
+    BATTERY_INTERVALS, _cur = [], None
+    for ts, ac, bat in POWER_READINGS:
+        if ac == "ac=0":
+            _cur = _cur or {"first_battery_reading": ts, "battery_capacity_start": bat.removeprefix("bat=")}
+            _cur.update({"last_battery_reading": ts, "battery_capacity_end": bat.removeprefix("bat=")})
+        elif _cur:
+            BATTERY_INTERVALS.append(_cur)
+            _cur = None
+    if _cur:
+        BATTERY_INTERVALS.append(_cur)
+    POWER_SUMMARY = {
+        "readings": len(POWER_READINGS),
+        "mains_readings": sum(1 for r in POWER_READINGS if r[1] == "ac=1"),
+        "battery_readings": sum(1 for r in POWER_READINGS if r[1] == "ac=0"),
+        "battery_intervals": BATTERY_INTERVALS,
+        "battery_capacity_first": POWER_READINGS[0][2].removeprefix("bat="),
+        "battery_capacity_last": POWER_READINGS[-1][2].removeprefix("bat="),
+    }
+    return MAINS, POWER_SUMMARY
+
+
+def test_rem0051r2_power_summary_matches_the_source(builder: Any) -> None:
+    documents = [
+        ["2026-12-17T10:00:00Z ac=1 bat=87"],
+        ["t1 ac=1 bat=87", "t2 ac=1 bat=86", "t3 ac=1 bat=86"],
+        ["t1 ac=1 bat=87", "t2 ac=0 bat=86", "t3 ac=0 bat=85", "t4 ac=1 bat=85"],
+        ["t1 ac=0 bat=80", "t2 ac=0 bat=79", "t3 ac=1 bat=79", "t4 ac=0 bat=78"],
+        ["", "t1 ac=0 bat=80", "   ", "t2 ac=0 bat=70"],
+        ["t1 ac=0 bat=80", "t2 ac=1 bat=80", "t3 ac=0 bat=75", "t4 ac=0 bat=70", "t5 ac=1 bat=70"],
+    ]
+    for lines in documents:
+        assert builder.rem0051r2_power_summary(lines) == _source_rem0051r2_power_summary(lines)
+    mains, summary = builder.rem0051r2_power_summary(documents[2])
+    assert mains is False and summary["battery_intervals"] == [
+        {"first_battery_reading": "t2", "battery_capacity_start": "86", "last_battery_reading": "t3", "battery_capacity_end": "85"}
+    ]
+    for bad_lines in (None, "t1 ac=1 bat=87", [1], ["t1 ac=1"], ["t1 ac=2 bat=1"], ["t1 ac=1"]):
+        with pytest.raises(ValueError):
+            builder.rem0051r2_power_summary(bad_lines)
+
+
+def _source_rem0051r2_mem_observation(raw_lines: list[str], log_sha256: str) -> dict[str, Any]:
+    """The REM-0051 repair-2 memory observation, transcribed from its body."""
+    mem_lines = [line.split() for line in raw_lines if line.strip()]
+    mem_avail = [int(x[2]) for x in mem_lines]
+    return {
+        "interval_seconds": 5,
+        "samples": len(mem_lines),
+        "mem_total_kib": int(mem_lines[0][1]),
+        "mem_available_start_mib": round(mem_avail[0] / 1024, 1),
+        "mem_available_min_mib": round(min(mem_avail) / 1024, 1),
+        "peak_two_lane_occupancy_mib": round((mem_avail[0] - min(mem_avail)) / 1024, 1),
+        "guard_mib": 3000,
+        "guard_respected": min(mem_avail) / 1024 > 3000,
+        "log_sha256": log_sha256,
+    }
+
+
+def test_rem0051r2_mem_observation_matches_the_source(builder: Any) -> None:
+    digest = "0" * 64
+    documents = [
+        ["t1 67108864 40000000"],
+        ["t1 67108864 40000000", "t2 67108864 30000000", "t3 67108864 35000000"],
+        ["t1 67108864 2000000", "t2 67108864 3072000"],
+        ["t1 67108864 3072001", "t2 67108864 3072000"],
+        ["t1 67108864 40000000 cpu 1 2", "t2 67108864 39999999 cpu 2 2"],
+    ]
+    for mem_lines in documents:
+        assert builder.rem0051r2_mem_observation(mem_lines, digest) == _source_rem0051r2_mem_observation(mem_lines, digest)
+    observed = builder.rem0051r2_mem_observation(documents[1], digest)
+    assert observed["mem_total_kib"] == 67108864
+    assert observed["mem_available_start_mib"] == 39062.5
+    assert observed["mem_available_min_mib"] == 29296.9
+    assert observed["peak_two_lane_occupancy_mib"] == 9765.6
+    assert observed["guard_respected"] is True
+    for bad_lines in (None, "t1 1 2", ["t1 67108864"], ["t1 67108864 x"], []):
+        with pytest.raises(ValueError):
+            builder.rem0051r2_mem_observation(bad_lines, digest)
+    for bad_digest in (None, "", "sha256:" + digest, ("ab" * 32).upper(), digest[:-1] + "g", 1):
+        with pytest.raises(ValueError):
+            builder.rem0051r2_mem_observation(documents[0], bad_digest)
+
+
+def _source_rem0051r2_typed_status(log_text: str) -> dict[str, str]:
+    """The REM-0051 repair-2 typed service status, transcribed from its body."""
+    payload = json.loads(log_text)
+    assert payload["status"] == "PASS"
+    return {item["service"]: item["status"] for item in payload["services"]}
+
+
+def test_rem0051r2_typed_status_matches_the_source(builder: Any) -> None:
+    documents = [
+        json.dumps({"status": "PASS", "services": []}),
+        json.dumps({"status": "PASS", "services": [{"service": "a", "status": "READY"}]}),
+        json.dumps({"status": "PASS", "services": [{"service": "a", "status": "READY"}, {"service": "b", "status": "READY"}, {"service": "a", "status": "DOWN"}]}),
+    ]
+    for text in documents:
+        assert builder.rem0051r2_typed_status(text) == _source_rem0051r2_typed_status(text)
+    assert builder.rem0051r2_typed_status(documents[2]) == {"a": "DOWN", "b": "READY"}
+    for bad_text in (
+        None,
+        1,
+        b"{}",
+        "not json",
+        "[]",
+        json.dumps({"status": "FAIL", "services": []}),
+        json.dumps({"status": "PASS"}),
+        json.dumps({"status": "PASS", "services": [{"service": 1, "status": "READY"}]}),
+        json.dumps({"status": "PASS", "services": [{"service": "a"}]}),
+        json.dumps({"status": "PASS", "services": ["a"]}),
+    ):
+        with pytest.raises(ValueError):
+            builder.rem0051r2_typed_status(bad_text)

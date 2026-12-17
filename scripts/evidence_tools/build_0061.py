@@ -916,5 +916,128 @@ def rem0051_manifest_prepend(
     return json.dumps(manifest, indent=2, sort_keys=sort) + "\n"
 
 
+# -- REM-0051 repair-2 producer profile (inventory row 191) --------------------
+# Ported from ~/.ocor-codex/rem-0051-r2-tools/build_evidence.py, 764 lines,
+# SHA-256 8a0d7e684a76600c6157a15126ea3549d4761fbf7ce8e1dc2b728168fb07b782.
+# Only the pure projections of observations to cited results are ported: the
+# power summary of the campaign readings, the memory observation of the host
+# samples, and the typed service status of a verification log. The JUnit loop,
+# the outcome counter, the node identity, the redaction and the manifest
+# insertion are repeated from rows 189 and 190 and are proven against this
+# source by differential tests. Excluded and left in the source record: the
+# campaign orchestration, Git and filesystem access, credential loading, the
+# writes of records and manifests, the sealing, and nodes_result, which maps
+# unit node lists over the three campaign runs. Every function rejects a wrong
+# type with ValueError, never mutates its arguments and never touches the
+# filesystem or a process.
+
+_DIGEST_HEX = re.compile(r"[0-9a-f]{64}")
+
+
+def rem0051r2_power_summary(lines: list[str]) -> tuple[bool, dict[str, object]]:
+    """The source's mains flag and power summary of the campaign readings."""
+    if not isinstance(lines, list) or not all(isinstance(line, str) for line in lines):
+        raise ValueError("expected the power log lines")
+    readings = [line.split() for line in lines if line.strip()]
+    if not readings:
+        raise ValueError("no power readings")
+    for reading in readings:
+        if (
+            len(reading) != 3
+            or reading[1] not in ("ac=0", "ac=1")
+            or not reading[2].startswith("bat=")
+        ):
+            raise ValueError("malformed power reading")
+    mains = all(" ac=1 " in line for line in lines if line.strip())
+    intervals: list[dict[str, str]] = []
+    current: dict[str, str] | None = None
+    for timestamp, source, battery in readings:
+        if source == "ac=0":
+            if current is None:
+                current = {
+                    "first_battery_reading": timestamp,
+                    "battery_capacity_start": battery.removeprefix("bat="),
+                }
+            current.update(
+                {
+                    "last_battery_reading": timestamp,
+                    "battery_capacity_end": battery.removeprefix("bat="),
+                }
+            )
+        elif current is not None:
+            intervals.append(current)
+            current = None
+    if current is not None:
+        intervals.append(current)
+    summary: dict[str, object] = {
+        "readings": len(readings),
+        "mains_readings": sum(1 for reading in readings if reading[1] == "ac=1"),
+        "battery_readings": sum(1 for reading in readings if reading[1] == "ac=0"),
+        "battery_intervals": intervals,
+        "battery_capacity_first": readings[0][2].removeprefix("bat="),
+        "battery_capacity_last": readings[-1][2].removeprefix("bat="),
+    }
+    return mains, summary
+
+
+def rem0051r2_mem_observation(
+    lines: list[str], log_sha256: str
+) -> dict[str, object]:
+    """The source's memory observation of the host samples of the campaign."""
+    if not isinstance(lines, list) or not all(isinstance(line, str) for line in lines):
+        raise ValueError("expected the memory log lines")
+    if not isinstance(log_sha256, str) or _DIGEST_HEX.fullmatch(log_sha256) is None:
+        raise ValueError("expected the raw log digest")
+    samples = [line.split() for line in lines if line.strip()]
+    if not samples:
+        raise ValueError("no memory samples")
+    for sample in samples:
+        if len(sample) < 3:
+            raise ValueError("malformed memory sample")
+    try:
+        available = [int(sample[2]) for sample in samples]
+        total = int(samples[0][1])
+    except ValueError as error:
+        raise ValueError("non-numeric memory sample") from error
+    return {
+        "interval_seconds": 5,
+        "samples": len(samples),
+        "mem_total_kib": total,
+        "mem_available_start_mib": round(available[0] / 1024, 1),
+        "mem_available_min_mib": round(min(available) / 1024, 1),
+        "peak_two_lane_occupancy_mib": round((available[0] - min(available)) / 1024, 1),
+        "guard_mib": 3000,
+        "guard_respected": min(available) / 1024 > 3000,
+        "log_sha256": log_sha256,
+    }
+
+
+def rem0051r2_typed_status(log_text: str) -> dict[str, str]:
+    """The source's service statuses of a passing typed verification log."""
+    if not isinstance(log_text, str):
+        raise ValueError("expected the typed check log text")
+    try:
+        payload = json.loads(log_text)
+    except json.JSONDecodeError as error:
+        raise ValueError("invalid typed check log JSON") from error
+    if not isinstance(payload, dict):
+        raise ValueError("expected a typed check log object")
+    if payload.get("status") != "PASS":
+        raise ValueError("the typed check did not pass")
+    services = payload.get("services")
+    if not isinstance(services, list):
+        raise ValueError("expected a services list")
+    statuses: dict[str, str] = {}
+    for item in services:
+        if not isinstance(item, dict):
+            raise ValueError("expected service entries")
+        service = item.get("service")
+        status = item.get("status")
+        if not isinstance(service, str) or not isinstance(status, str):
+            raise ValueError("expected string service and status")
+        statuses[service] = status
+    return statuses
+
+
 if __name__ == "__main__":
     sys.exit(main())

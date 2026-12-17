@@ -4872,3 +4872,145 @@ Nessuna campagna in questa iterazione: il perimetro del trasferimento è ancora
 aperto, la campagna qualificante si esegue quando l'unità è completa.
 Nessun credito alla campagna successiva; sigilli, stato probatorio e claim
 invariati.
+
+## REM-0075, iterazione 45 di stima 3, senza limite di iterazioni per decisione del PO
+
+Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa iterazione;
+i lavori precedenti sono di Codex (OpenAI, `gpt-6.3-astra`) e di OpenCode con
+SubQ Savant 1.4. Iterazione 45, ciclo 0. Passaggio di mano ricontrollato prima
+dell'uso: HEAD `412ec3b4`, worktree pulito e allineato al remoto, modulo degli
+strumenti di evidenza 64 PASS e zero skip prima delle modifiche.
+
+La decisione `REM-0075-TRANSFER-PERIMETER (2026-12-17)` ha adottato l'opzione 1,
+il trasferimento completo delle righe residue, una per iterazione. Questa
+iterazione prosegue il trasferimento. Scelta della riga: la prima riga della
+famiglia `produce` non coperta da una sezione di port del dossier dopo la 190,
+con sorgente presente e digest coincidente.
+
+### Inventario residuo rimisurato
+
+Comando: lettura delle righe 111–315 di questo dossier, scarto delle sette righe
+`ops`, verifica della presenza di ciascun percorso nella posizione originale
+`~/.ocor-codex/<percorso>` con `os.path.isfile` senza link e confronto dello
+SHA-256 dichiarato.
+
+Esito: 205 righe di tabella, 198 dopo lo scarto delle sette righe `ops`; 184
+presenti nella posizione originale con digest coincidente; 14 assenti, nessun
+digest difforme. Tredici assenze sono quelle già coperte dalle fonti
+alternative dichiarate all'iterazione 10; la quattordicesima è la riga 133
+`rem-0019-r1m/check_evidence.py`, non elencata là, della cui assenza do atto
+senza attribuirle una copia. La misura coincide con quella delle iterazioni
+25–44.
+
+### Sorgente
+
+- `rem-0051-r2-tools/build_evidence.py`, riga 191 dell'inventario (la successiva
+  alla 190 di `rem-0051-tools/build_evidence.py`), SHA-256
+  `8a0d7e684a76600c6157a15126ea3549d4761fbf7ce8e1dc2b728168fb07b782`,
+  764 righe, file regolare senza link nella posizione originale, con digest
+  coincidente; riscontro `development/EXECUTION_STATE.json:112734`.
+- La classificazione dell'iterazione 10 assegna la riga alla famiglia
+  `produce`: «Generazione di record, lettura JUnit, raw, manifest e sigilli».
+  Per i programmi misti si trasferisce solo la trasformazione da dati o
+  osservazioni a risultati citati. Restano fuori l'orchestrazione della
+  campagna, l'accesso a Git e al filesystem, il caricamento di credenziali, le
+  scritture di stato e di manifest e la sigillatura.
+
+### Port
+
+Funzioni pure aggiunte a `scripts/evidence_tools/build_0061.py`, nella sezione
+`REM-0051 repair-2 producer profile (inventory row 191)`. Nessuna legge il
+filesystem, avvia processi o muta i propri argomenti.
+
+- `rem0051r2_power_summary(lines)`: il flag di alimentazione a rete e il
+  riepilogo delle letture di `power.log`. Il flag è vero solo se ogni riga non
+  vuota contiene ` ac=1 `, come la ricerca testuale del sorgente. Il riepilogo
+  conta letture, letture a rete e a batteria, gli intervalli di batteria
+  consecutivi (prima e ultima lettura, capacità iniziale e finale) e la
+  capacità della prima e dell'ultima lettura.
+- `rem0051r2_mem_observation(lines, log_sha256)`: l'osservazione della memoria
+  dai campioni di `/proc/meminfo`. Riporta intervallo di 5 s, numero di
+  campioni, `MemTotal` del primo campione in KiB, `MemAvailable` iniziale e
+  minimo in MiB arrotondati a un decimale, l'occupazione di picco come
+  differenza fra iniziale e minimo, la guardia di 3000 MiB, se è rispettata e
+  il digest del log grezzo.
+- `rem0051r2_typed_status(log_text)`: gli stati dei servizi di un log di
+  verifica tipizzato, letti come JSON. Richiede `status` uguale a `PASS`, una
+  lista `services` di oggetti con `service` e `status` stringa, e restituisce la
+  mappa servizio → stato; un servizio ripetuto conserva l'ultimo stato, come il
+  dizionario del sorgente.
+
+Le trasformazioni ripetute identiche alle righe 189 e 190 (`junit_cases`,
+`counts`, `base_name`, `node_id`, `report_node`, `module_cases`, `result_for`,
+`redact`, `manifest_prepend`) non si duplicano: restano le funzioni `rem0049_*` e
+`rem0051_*`, provate contro la trascrizione del corpo del sorgente 191 da test
+differenziali.
+
+Esclusa e lasciata nel record del sorgente `nodes_result`, che mappa le liste di
+nodi dell'unità sulle tre esecuzioni della campagna e dipende dal numero di run.
+Esclusi anche la costruzione dei record (`record_base`, `inputs_for`), già
+coperta dal profilo di `rem0019.py` per le parti pure, e la riga JSONL dei raw,
+già realizzata da `raw_entry` e `redact` di `rem0019.py`.
+
+Ogni funzione rifiuta con `ValueError` tipi sbagliati (booleani al posto di
+interi, bytes al posto di testo, contenitori sbagliati), righe di potenza o di
+memoria malformate, una lista vuota di letture (il sorgente solleva
+`IndexError`), un digest che non è 64 cifre esadecimali minuscole e un log
+tipizzato non JSON, senza `status` `PASS` o con voci malformate.
+
+### Oracoli
+
+Dal corpo del sorgente, senza importare codice di produzione:
+
+- `test_rem0051r2_power_summary_matches_the_source`: confronto con la
+  trascrizione del sorgente su 6 documenti, compresi un solo campione, intervalli
+  di batteria multipli, un intervallo aperto alla fine, righe vuote o di soli
+  spazi e righe con campi extra; casi negativi per 6 tipi o righe malformate.
+- `test_rem0051r2_mem_observation_matches_the_source`: confronto su 5 documenti,
+  compresi campioni con campi extra, il limite della guardia a 3072000 KiB
+  esatto e superato; casi negativi per righe malformate o non numeriche e per
+  6 digest non validi.
+- `test_rem0051r2_typed_status_matches_the_source`: confronto su 3 documenti,
+  compresi nessun servizio e un servizio ripetuto; casi negativi per testo non
+  JSON, non oggetto, stato diverso da `PASS`, lista assente e voci malformate o
+  non stringa.
+
+### Limiti
+
+Le funzioni riproducono soltanto le proiezioni sui dati. Non eseguono la
+campagna, non leggono Git né il repository, non caricano credenziali e non
+scrivono record o manifest: l'evidenza resta quella del sorgente, al digest
+dichiarato. I risultati sono diagnostici, senza credito di qualifica. Rollback
+per revert del passo.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_build_0061.py -k rem0051r2 --tb=short`.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (funzioni assenti, modulo al commit `412ec3b4`) | uscita 1, 3 FAILED con `AttributeError`, 64 deselected | grezza `137ce39d880369e64c015cd0a2534a80a0f95260bb05a0e5f5a2b03014221b75` |
+| GREEN | uscita 0, 3 PASS, 64 deselected | grezza `4f0c0d124ddd3167b33e5eb60f9a2382a99b953c190f2c54842cbe59f598f423`; modulo intero: 67 PASS, zero skip |
+
+Due difetti del test stesso sono stati corretti prima del GREEN definitivo (una
+lettura di `mains` su un documento misto e le righe di memoria passate già
+divise); il RED sopra è quello rieseguito con il codice di test finale.
+
+### Gate sull'head di lavoro
+
+| Passo | Esito |
+| --- | --- |
+| `sha256sum -c inputs/normative/SHA256SUMS` | PASS, 8/8 |
+| suite degli strumenti di evidenza (`reports/tests/test_rem0075_*.py`, `test_rem0034_secret_registry.py`) | 855 PASS, zero skip (erano 852: tre casi nuovi) |
+| `ruff 0.13.1` sui due file | PASS |
+| `mypy` (configurazione del repository, strict) | PASS, 2 file |
+| `validate_language_policy.py` | PASS |
+| `validate_rccad.py` | `PASS_LOCAL_PRECHECK` |
+| `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension` | PASS, 37 PASS e 2 NOT_EXECUTED (markdownlint e Mermaid esterni); file di piano invariati |
+| `validate_evidence_input_drift.py --root .` | PASS, 75 task, nessuna deriva |
+| guard dell'aggregato (`test_kind_teardown_observation.py`, `test_qualifying_campaign_guard.py`) | 217 PASS, 558 sottocasi |
+
+Nessuna campagna in questa iterazione: il perimetro del trasferimento è ancora
+aperto, la campagna qualificante si esegue quando l'unità è completa. Nessun
+credito alla campagna successiva; sigilli, stato probatorio e claim invariati.
