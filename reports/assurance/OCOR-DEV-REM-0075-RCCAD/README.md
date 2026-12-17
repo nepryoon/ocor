@@ -4363,3 +4363,94 @@ Comando dalla radice con Python 3.12.11:
 - Guard dell'aggregato: `test_kind_teardown_observation.py`, 74 PASS e 558 sottocasi.
 
 Nessun credito alla campagna successiva; sigilli, stato probatorio e claim invariati.
+
+## REM-0075, iterazione 40 di stima 3, senza limite di iterazioni per decisione del PO
+
+Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa iterazione;
+i lavori precedenti sono di Codex (OpenAI, `gpt-6.3-astra`) e di OpenCode con
+SubQ Savant 1.4.
+Iterazione 40, ciclo 0. Inventario residuo: le righe 154–155 e 177, portate alle
+iterazioni 38–39, erano le ultime righe dichiarate da portare; la rimisura non ne
+trova altre. Il lavoro passa alla chiusura dell'unità: `PRE-CAMPAIGN-GATE`
+sull'HEAD `949763d0`.
+Passaggio di mano ricontrollato prima dell'uso: HEAD `949763d0`, worktree pulito,
+suite degli strumenti di evidenza 832 PASS, zero skip, prima delle modifiche.
+
+### Inventario residuo rimisurato
+
+Comando: lettura delle righe 111–315 di questo dossier, scarto delle sette righe
+`ops`, verifica della presenza di ciascun percorso nella posizione originale
+`~/.ocor-codex/<percorso>` con `os.path.isfile` senza link e confronto dello
+SHA-256 dichiarato.
+
+Esito: 198 righe dopo lo scarto delle righe `ops`; 184 presenti nella posizione
+originale con digest coincidente; 14 assenti, nessun digest difforme. Tredici
+assenze sono quelle già coperte dalle fonti alternative dichiarate
+all'iterazione 10; la quattordicesima è la riga 133 `rem-0019-r1m/check_evidence.py`,
+non elencata là, della cui assenza do atto senza attribuirle una copia. Le
+iterazioni 37–39 hanno portato le ultime righe dichiarate residue (153, 154–155,
+177): nessuna riga resta da portare.
+
+### PRE-CAMPAIGN-GATE
+
+Passi dei workflow obbligatori che non eseguono la suite runtime, eseguiti in
+locale sull'HEAD `949763d0` con l'ambiente del lock (Python 3.12.11,
+`ruff 0.13.1`):
+
+| Passo | Esito |
+| --- | --- |
+| `sha256sum -c inputs/normative/SHA256SUMS` | PASS, 8/8 |
+| suite degli strumenti di evidenza (`reports/tests/test_rem0075_*.py`, `test_rem0034_secret_registry.py`) | 832 PASS, zero skip |
+| `ruff check .` | PASS |
+| `mypy` (configurazione del repository, strict) | dopo la correzione PASS su 167 file; prima 46 errori nel solo blocco copiato |
+| `validate_language_policy.py` | PASS |
+| `validate_rccad.py` | `PASS_LOCAL_PRECHECK` |
+| `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension` | PASS, 37 PASS e 2 NOT_EXECUTED (markdownlint e Mermaid esterni), file di piano invariati |
+| `validate_evidence_input_drift.py --root .` | PASS, 980 input, 75 task, nessuna deriva |
+| guard dell'aggregato `validation-closure` (sette moduli) | 659 PASS, 558 sottocasi, 2 skip condizionali: `TEST-INFRA-004` richiede Node 20.20.2 e `tsc`; in questa shell mancano e il Node di sistema è 22.24.0, non la versione del lock. I due casi sono `NOT_EXECUTED` in locale, con il motivo, non superati |
+| scanner di supply chain del workflow `ocor-supply-chain` (versione 1.1.0, stesso ambiente) | inizialmente FAIL: `DYNAMIC_CODE_EXECUTION`, gravità HIGH, `scripts/evidence_tools/guard_equivalence.py:65` (la sola `exec` del frammento storico). Dopo la correzione PASS, zero finding bloccanti, tre finding sospesi del registro autorizzato `REM0034-140`, `-141`, `-175` |
+
+### Correzione: copia statica delle prove storiche
+
+Lo scanner statico rifiuta ogni chiamata `exec`/`eval`. Lo strumento
+`guard_equivalence.py` eseguiva i due intervalli verificati del guard storico
+(righe 559–810 e 896–940) con `exec(compile(...))`. La correzione elimina
+l'esecuzione di codice letto dai dati: i due intervalli sono copiati alla lettera
+nel modulo e, prima dell'uso, lo strumento verifica lo SHA-256 del blob fissato e
+che l'albero sintattico di ogni definizione copiata coincida con quello del blob.
+Nient'altro viene eseguito. Due nomi locali al livello del modulo riproducono i
+globali con cui il modulo storico veniva eseguito: `subprocess = ProofGit`, che
+limita le chiamate `git show`, e la redirezione di `__file__` alla radice del
+worktree storico, fatta da `pinned_proofs` dopo la verifica.
+
+L'esecuzione precedente tagliava le righe in base zero (560–810): la copia
+include ora anche la riga 559 (`SCOPE_STEP`), costante non usata dalle due prove.
+Il digest dell'uscita fissato dal test è invariato, quindi il confronto storico
+non cambia.
+
+- RED: `test_guard_equivalence_never_executes_code_read_at_runtime` nel modulo di
+  test, che pretende zero chiamate `eval`/`exec` nello strumento; fingerprint
+  `AssertionError: ['exec']`, log
+  `~/.ocor-codex/rem-0075/iteration40/red.log`, SHA-256
+  `e7fac8225b5b5239ac204dbb30ea1dc6904c3ff788df9b7b559f2c6268e0935a`.
+- GREEN: lo stesso test più `test_guard_equality_and_divergence` (digest
+  dell'uscita `ea005446…` invariato) 2 PASS, log
+  `~/.ocor-codex/rem-0075/iteration40/green.log`, SHA-256
+  `d5371dd3e825f4ad253c2525163c118eabe310a967d3126b8e38ff65e0a5790b`;
+  modulo `test_rem0075_ast_compare.py`: 60 PASS; suite intera degli strumenti di
+  evidenza: 833 PASS, zero skip.
+
+### Tipizzazione
+
+Le definizioni copiate sono codice di test storico non tipizzato. Annotarle
+cambierebbe l'albero sintattico e romperebbe la prova di identità con il blob
+fissato. Il modulo è quindi escluso dal gate `mypy` strict con una voce motivata
+in `pyproject.toml`, lo stesso meccanismo delle due esclusioni già presenti
+(`scripts/preflight_environment.py`, `scripts/build_ocor_development_plan.py`).
+`mypy` sull'intero repository passa; `ruff` e la policy dei linguaggi passano.
+
+### Limiti
+
+Lo strumento resta diagnostico: la copia prova che il confronto storico è
+riprodotto al digest dichiarato, non qualifica alcun requisito. Rollback per
+revert del passo.
