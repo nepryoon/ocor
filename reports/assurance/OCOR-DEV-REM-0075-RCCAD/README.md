@@ -2825,3 +2825,135 @@ Comando dalla radice con Python 3.12.11:
 - Guard dell'aggregato: `test_kind_teardown_observation.py`, 74 PASS e 558 sottocasi.
 
 Nessun credito alla campagna successiva; sigilli, stato probatorio e claim invariati.
+
+
+## REM-0075, iterazione 28 di stima 3, senza limite di iterazioni per decisione del PO
+
+Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa iterazione;
+i lavori precedenti sono di Codex (OpenAI, `gpt-6.3-astra`).
+Iterazione 28, ciclo 0. Inventario residuo rimisurato e contratto prima del RED
+sul prossimo script del raw del marker, in ordine di tabella, con sorgente
+presente e digest coincidente.
+
+### Inventario residuo rimisurato
+
+Comando: estrazione delle tre colonne fra backtick delle righe 111–315 di
+questo dossier, scarto delle sette righe `ops` e dei cinque nomi già trasferiti
+(`check_evidence.py`, `ast_compare.py`, `register_control_plane.py`,
+`supply_chain.py`, `supply_scan.py`), verifica della presenza di ciascun
+percorso nella posizione originale `~/.ocor-codex/<percorso>` con
+`os.path.isfile` senza link e confronto dello SHA-256 dichiarato.
+
+Esito: 205 righe di tabella, 156 residue; 143 presenti nella posizione
+originale con digest coincidente; 13 assenti dalla posizione originale e
+coperte dalle fonti alternative dichiarate (2 dai file
+`rem-0019-marker/modules.py` e `run_nodes.py`, 2 da
+`rem0019-assembly-20261014/qualification_reports.py` e
+`rem0019-codex-20261012/gates.py`, 9 dai log del 20261011–20261012); nessun
+digest difforme. Coincide con la misura registrata all'iterazione 10 e
+rimisurata alle iterazioni 25, 26 e 27.
+
+### Sorgente
+
+- `rem0019-codex-20261012/test_watchdog_removal.py`, riga 171
+  dell'inventario, SHA-256
+  `1c00e26a4c39c99cca3a03a36164b0ccc9fce70c6dd1180b84dd5ac36b38c0eb`,
+  presente nella posizione originale con digest coincidente; riscontro
+  `development/EXECUTION_STATE.json:92776`.
+- È il primo script del raw del marker non ancora portato, in ordine di
+  tabella, con sorgente presente e digest coincidente. È il test locale del
+  watchdog di rimozione del nodo kind: usa `unittest.mock` su
+  `subprocess.run` e dichiara che i mock coprono solo la gestione locale dei
+  guasti. La logica di produzione che esercita sta in
+  `scripts/observe_kind_teardown.py` (`absent_node`,
+  `inspect_kubernetes_runtimes`, `_require_observed_nodes`,
+  `confirm_missing_node`) e in `scripts/run_qualifying_campaign.py`
+  (`check_kubernetes_runtimes`). Qui si portano i soli predicati puri.
+
+### Port
+
+Solo logica pura: nessun processo, Git, Docker, filesystem, rete o tempo
+reale; ogni risposta del demone arriva come dato in ingresso.
+
+- `absent_node(node, returncode, stdout, stderr)`: vero solo quando
+  `docker inspect` di un nodo posseduto esce 1, stampa `[]` e nomina nei
+  messaggi d'errore, in qualunque combinazione di maiuscole, `no such
+  object: <id>` o `no such container: <id>`. Riproduce
+  `observe_kind_teardown.absent_node`.
+- `destroy_event_kind(event, node)`: classifica una riga di `docker events`
+  per il nodo: `OOM_OR_RESTART` se è un evento `container` del nodo con
+  azione `oom` o `restart`; `OWNED_DESTROY` se è `container`/`destroy` dello
+  stesso `Actor.ID`, con nome `ocor-poc-*` ed etichetta di cluster
+  `ocor-poc`; `IGNORED` in ogni altro caso. Riproduce le due condizioni del
+  ciclo di eventi di `confirm_missing_node`.
+- `runtime_check(identity, after, before)`: una riga di
+  `check_kubernetes_runtimes`. Restituisce `failure` (il testo dell'errore,
+  oppure `None`) e `recorded` (se la riga entra nella storia). Fallisce per
+  riavvii, stato `failed`, nodo ammesso non attivo o con PID non positivo,
+  e per una riga già in storia che perde lo stato attivo o cambia PID. Il
+  kubelet in inizializzazione, non ammesso e senza storia, non si registra.
+- `missing_identities(history, current)`: le identità presenti nella storia
+  e assenti dallo snapshot corrente, raggruppate per UUID di nodo, in ordine.
+  È la parte pura del ramo che, per ogni nodo, pretende la prova v2 prima di
+  rimuoverlo dalla storia.
+- `observed_nodes_missing(snapshot, observed, removals)`: gli UUID osservati
+  in questa ispezione che mancano dallo snapshot fresco senza una rimozione
+  già provata. Riproduce `_require_observed_nodes`: nessun nodo osservato può
+  sparire in silenzio dopo un recupero del probe.
+
+### Oracoli
+
+Dal sorgente e dai suoi otto scenari:
+
+- `absent_node`: il caso `removed` (uscita 1, `[]`, messaggio del demone) è
+  vero; uscita 0 con il nodo, `[]` senza il messaggio, messaggio su un altro
+  UUID e uscita 1 con output non vuoto sono falsi.
+- `destroy_event_kind`: l'evento del sorgente è `OWNED_DESTROY`; un UUID
+  diverso (`foreign_event`) e un cluster diverso (`unowned_event`) sono
+  `IGNORED`; un evento `oom` o `restart` dello stesso nodo è
+  `OOM_OR_RESTART`.
+- `runtime_check`: lo snapshot sano non fallisce e si registra; `failed`,
+  `restarted` (NRestarts 1) e `pid_changed` falliscono; un nodo non ammesso
+  in inizializzazione non si registra.
+- `missing_identities`: storia vuota e snapshot uguale danno nessun nodo;
+  un'identità sparita dà il suo nodo; identità di due servizi dello stesso
+  nodo danno un nodo solo.
+- `observed_nodes_missing`: nessuna mancanza se lo snapshot contiene ogni
+  servizio; un nodo senza una delle due voci è segnalato; un nodo già in
+  `removals` non lo è.
+
+Controprove: per ogni funzione, tipi sbagliati (`None`, bool al posto di
+intero, interi al posto delle stringhe, liste al posto dei mapping) sono
+rifiutati con `ValueError`.
+
+### Limiti
+
+Non esegue Docker, non legge il repository e non attesta la provenienza
+delle risposte del demone: riproduce i soli predicati al digest dichiarato.
+L'attesa della finestra di 30 s, il campionamento del remover e la politica di
+ripetizione del probe restano nel supervisore e si provano sul suo stack.
+Rollback per revert del passo.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0019.py -k 'absent_node or destroy_event_kind or runtime_check or missing_identities or observed_nodes_missing' --tb=line`.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (funzioni assenti, modulo al commit precedente) | uscita 1, 5 FAILED con `AttributeError` | grezza `6479765d550d127e86eae4123b46079eaad68803ef27095fdd21ff04ce7005ff` |
+| GREEN | uscita 0, 5 PASS | grezza `84c58ad1528dbfde80f33267090343bced2ac139bd5dc79030ebec02df6a3c35`; modulo intero: 174 PASS, zero skip |
+
+Una esecuzione intermedia è fallita per un'aspettativa errata del test nuovo
+(`recorded` vero su una riga che deve fallire), corretta senza toccare
+l'oracolo.
+
+- Regressione `ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py --tb=short`: 785 PASS, zero skip.
+- `ruff 0.13.1` sui due file: PASS. `mypy --strict` sul modulo: PASS.
+  `validate_language_policy.py`: PASS. `validate_rccad.py`: PASS_LOCAL_PRECHECK.
+  `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension`:
+  PASS, 37 controlli PASS e 2 NOT_EXECUTED. `validate_evidence_input_drift.py --root .`:
+  PASS, nessun finding.
+- Guard dell'aggregato: `test_kind_teardown_observation.py`, 74 PASS e 558 sottocasi.
+
+Nessun credito alla campagna successiva; sigilli, stato probatorio e claim invariati.

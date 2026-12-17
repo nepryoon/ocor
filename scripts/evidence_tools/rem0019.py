@@ -2559,3 +2559,154 @@ def clean_clone_branch_ok(declared: object, observed: object) -> bool:
     if type(observed) is not str:
         raise ValueError("observed branch")
     return bool(observed) and declared == observed
+
+
+RUNTIME_SERVICES = ("containerd", "kubelet")
+
+
+def absent_node(node: object, returncode: object, stdout: object, stderr: object) -> bool:
+    """Docker inspect proof that an owned node UUID no longer exists.
+
+    Ports observe_kind_teardown.absent_node: the command must have exited 1
+    with an empty JSON list and an error naming the same UUID, in any case.
+    """
+    node_id = _text(node, "node id")
+    if type(returncode) is not int:
+        raise ValueError("returncode")
+    if type(stdout) is not str or type(stderr) is not str:
+        raise ValueError("output")
+    text = stderr.lower()
+    return (
+        returncode == 1
+        and stdout.strip() == "[]"
+        and ("no such object: " + node_id in text or "no such container: " + node_id in text)
+    )
+
+
+def destroy_event_kind(event: object, node: object) -> str:
+    """Classify one docker event line for an owned kind node.
+
+    Ports the two conditions of the event loop in
+    observe_kind_teardown.confirm_missing_node: an oom or restart event of
+    the node is fatal, and only a destroy event of the same Actor.ID with an
+    ocur-poc name and cluster label proves the intended removal.
+    """
+    row = _row(event, "event")
+    node_id = _text(node, "node id")
+    for key in ("Type", "Action"):
+        if key in row and type(row[key]) is not str:
+            raise ValueError(key)
+    actor = row.get("Actor", {})
+    if type(actor) is not dict:
+        raise ValueError("actor")
+    actor_id = actor.get("ID", "")
+    if type(actor_id) is not str:
+        raise ValueError("actor id")
+    attributes = actor.get("Attributes", {})
+    if type(attributes) is not dict or any(
+        type(key) is not str or type(value) is not str
+        for key, value in attributes.items()
+    ):
+        raise ValueError("attributes")
+    if row.get("Type") == "container" and actor_id == node_id and row.get("Action") in ("oom", "restart"):
+        return "OOM_OR_RESTART"
+    if (
+        row.get("Type") == "container"
+        and row.get("Action") == "destroy"
+        and actor_id == node_id
+        and attributes.get("name", "").startswith("ocor-poc-")
+        and attributes.get("io.x-k8s.kind.cluster") == "ocor-poc"
+    ):
+        return "OWNED_DESTROY"
+    return "IGNORED"
+
+
+def _runtime_snapshot(value: object, field: str) -> Row:
+    row = _row(value, field)
+    restarts = row.get("restarts")
+    active = row.get("active")
+    pid = row.get("pid")
+    admitted = row.get("admitted", True)
+    if type(restarts) is not int or restarts < 0:
+        raise ValueError(field + " restarts")
+    if type(active) is not str or not active:
+        raise ValueError(field + " active")
+    if type(pid) is not int:
+        raise ValueError(field + " pid")
+    if type(admitted) is not bool:
+        raise ValueError(field + " admitted")
+    return {"restarts": restarts, "active": active, "pid": pid, "admitted": admitted}
+
+
+def runtime_check(identity: object, after: object, before: object) -> Row:
+    """One service row of run_qualifying_campaign.check_kubernetes_runtimes.
+
+    Returns the failure text, or None, and whether the row enters the
+    history. A kubelet still initialising, not admitted and without history,
+    neither fails nor is recorded.
+    """
+    name = _text(identity, "identity")
+    current = _runtime_snapshot(after, "after")
+    previous = None if before is None else _runtime_snapshot(before, "before")
+    initializing = name.endswith(":kubelet") and not current["admitted"] and previous is None
+    failure = None
+    if (
+        current["restarts"] != 0
+        or current["active"] == "failed"
+        or (current["admitted"] and (current["active"] != "active" or current["pid"] <= 0))
+        or (previous is not None and (current["active"] != "active" or current["pid"] != previous["pid"]))
+    ):
+        failure = "Kubernetes service restarted or failed: " + name
+    recorded = failure is None and not initializing and current["active"] == "active" and current["pid"] > 0
+    return {"failure": failure, "recorded": recorded}
+
+
+def _identity_rows(value: object, field: str) -> Row:
+    row = _row(value, field)
+    for key, entry in row.items():
+        if not key or ":" not in key:
+            raise ValueError(field + " identity")
+        _row(entry, field + " entry")
+    return row
+
+
+def missing_identities(history: object, current: object) -> Row:
+    """Node UUIDs whose service identities disappeared, with those identities.
+
+    The pure part of the history branch of check_kubernetes_runtimes: before
+    an identity leaves the history, the caller must prove the v2 removal of
+    each returned node.
+    """
+    previous = _identity_rows(history, "history")
+    now = _identity_rows(current, "current")
+    grouped: dict[str, list[str]] = {}
+    for identity in sorted(set(previous) - set(now)):
+        grouped.setdefault(identity.split(":", 1)[0], []).append(identity)
+    nodes = sorted(grouped)
+    return {"nodes": nodes, "identities": {node: sorted(grouped[node]) for node in nodes}}
+
+
+def observed_nodes_missing(snapshot: object, observed: object, removals: object) -> list[str]:
+    """Observed node UUIDs absent from the fresh snapshot without removal proof.
+
+    Ports observe_kind_teardown._require_observed_nodes: after a recovered
+    probe no observed node may disappear silently, and a node already proven
+    removed by the v2 path is exempt.
+    """
+    services = _row(snapshot, "snapshot")
+    seen = _row(observed, "observed")
+    if not isinstance(removals, list):
+        raise ValueError("removals")
+    proven: set[str] = set()
+    for entry in removals:
+        row = _row(entry, "removal")
+        proven.add(_text(row.get("node_id"), "removal node"))
+    missing = []
+    for node in seen:
+        if not node:
+            raise ValueError("observed node")
+        if node in proven:
+            continue
+        if any(node + ":" + service not in services for service in RUNTIME_SERVICES):
+            missing.append(node)
+    return sorted(missing)

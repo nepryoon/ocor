@@ -2330,3 +2330,125 @@ def test_clean_clone_branch_ok(tool: Any) -> None:
     ):
         with pytest.raises(ValueError):
             tool.clean_clone_branch_ok(*bad)
+
+
+def test_absent_node(tool: Any) -> None:
+    node = "a" * 64
+    assert tool.absent_node(node, 1, "[]\n", "Error: No such object: " + node) is True
+    assert tool.absent_node(node, 1, "[]", "error: no such container: " + node) is True
+    assert tool.absent_node(node, 0, "[]", "Error: No such object: " + node) is False
+    assert tool.absent_node(node, 1, "", "Error: No such object: " + node) is False
+    assert tool.absent_node(node, 1, "[]", "Error: No such object: " + "b" * 64) is False
+    assert tool.absent_node(node, 1, "[]", "Cannot connect to the Docker daemon") is False
+    for bad in (
+        (None, 1, "[]", ""),
+        (node, True, "[]", ""),
+        (node, 1, None, ""),
+        (node, 1, "[]", 3),
+        ("", 1, "[]", ""),
+    ):
+        with pytest.raises(ValueError):
+            tool.absent_node(*bad)
+
+
+def test_destroy_event_kind(tool: Any) -> None:
+    node = "a" * 64
+    owned = {
+        "Type": "container",
+        "Action": "destroy",
+        "timeNano": 1,
+        "Actor": {
+            "ID": node,
+            "Attributes": {"name": "ocor-poc-control-plane", "io.x-k8s.kind.cluster": "ocor-poc"},
+        },
+    }
+    assert tool.destroy_event_kind(owned, node) == "OWNED_DESTROY"
+    foreign = json.loads(json.dumps(owned))
+    foreign["Actor"]["ID"] = "b" * 64
+    assert tool.destroy_event_kind(foreign, node) == "IGNORED"
+    unowned = json.loads(json.dumps(owned))
+    unowned["Actor"]["Attributes"]["io.x-k8s.kind.cluster"] = "other"
+    assert tool.destroy_event_kind(unowned, node) == "IGNORED"
+    unnamed = json.loads(json.dumps(owned))
+    unnamed["Actor"]["Attributes"]["name"] = "other"
+    assert tool.destroy_event_kind(unnamed, node) == "IGNORED"
+    for action in ("oom", "restart"):
+        event = json.loads(json.dumps(owned))
+        event["Action"] = action
+        assert tool.destroy_event_kind(event, node) == "OOM_OR_RESTART"
+    assert tool.destroy_event_kind({"Type": "network"}, node) == "IGNORED"
+    for bad in (
+        ({"Type": 3}, node),
+        (owned, None),
+        ([], node),
+        ({"Type": "container", "Action": "destroy", "Actor": []}, node),
+        ({"Type": "container", "Action": "destroy", "Actor": {"ID": node, "Attributes": {"name": 3}}}, node),
+    ):
+        with pytest.raises(ValueError):
+            tool.destroy_event_kind(*bad)
+
+
+def test_runtime_check(tool: Any) -> None:
+    healthy = {"restarts": 0, "active": "active", "pid": 111, "admitted": True}
+    first = tool.runtime_check("a" * 64 + ":containerd", healthy, None)
+    assert first["failure"] is None and first["recorded"] is True
+    for changed in ({"restarts": 1}, {"active": "failed"}, {"active": "inactive"}, {"pid": 0}):
+        after = dict(healthy)
+        after.update(changed)
+        row = tool.runtime_check("a" * 64 + ":containerd", after, None)
+        assert row["failure"], (changed, row)
+        assert row["recorded"] is False
+    moved = dict(healthy)
+    moved["pid"] = 222
+    row = tool.runtime_check("a" * 64 + ":containerd", moved, dict(healthy))
+    assert row["failure"] and row["recorded"] is False
+    initializing = {"restarts": 0, "active": "inactive", "pid": 0, "admitted": False}
+    row = tool.runtime_check("a" * 64 + ":kubelet", initializing, None)
+    assert row["failure"] is None and row["recorded"] is False
+    for bad in (
+        (None, healthy, None),
+        ("x:containerd", [], None),
+        ("x:containerd", {"restarts": True, "active": "active", "pid": 1}, None),
+        ("x:containerd", {"restarts": 0, "active": "active", "pid": "1"}, None),
+        ("x:containerd", {"restarts": 0, "active": "active", "pid": 1, "admitted": "yes"}, None),
+        ("x:containerd", healthy, {"pid": 1}),
+    ):
+        with pytest.raises(ValueError):
+            tool.runtime_check(*bad)
+
+
+def test_missing_identities(tool: Any) -> None:
+    node_a, node_b = "a" * 64, "b" * 64
+    empty_row: dict[str, Any] = {}
+    assert tool.missing_identities({}, {}) == {"nodes": [], "identities": {}}
+    history = {
+        node_a + ":containerd": empty_row,
+        node_a + ":kubelet": empty_row,
+        node_b + ":containerd": empty_row,
+    }
+    current = {node_b + ":containerd": empty_row}
+    assert tool.missing_identities(history, current) == {
+        "nodes": [node_a],
+        "identities": {node_a: [node_a + ":containerd", node_a + ":kubelet"]},
+    }
+    for bad in ((None, {}), ({}, None), ({3: empty_row}, {}), ({node_a + ":containerd": 3}, {})):
+        with pytest.raises(ValueError):
+            tool.missing_identities(*bad)
+
+
+def test_observed_nodes_missing(tool: Any) -> None:
+    node = "a" * 64
+    snapshot: dict[str, Any] = {node + ":containerd": {}, node + ":kubelet": {}}
+    assert tool.observed_nodes_missing(snapshot, {node: 1}, []) == []
+    assert tool.observed_nodes_missing({node + ":containerd": {}}, {node: 1}, []) == [node]
+    assert tool.observed_nodes_missing({}, {node: 1}, [{"node_id": node}]) == []
+    assert tool.observed_nodes_missing({}, {node: 1}, [{"node_id": "b" * 64}]) == [node]
+    for bad in (
+        (None, {}, []),
+        ({}, None, []),
+        ({}, {}, None),
+        ({}, {3: 1}, []),
+        ({}, {}, [{"node_id": 3}]),
+    ):
+        with pytest.raises(ValueError):
+            tool.observed_nodes_missing(*bad)
