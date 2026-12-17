@@ -5588,3 +5588,139 @@ Comando dalla radice con Python 3.12.11:
 Nessuna campagna in questa iterazione: il perimetro del trasferimento è ancora
 aperto, la campagna qualificante si esegue quando l'unità è completa. Nessun
 credito alla campagna successiva; sigilli, stato probatorio e claim invariati.
+
+## REM-0075, iterazione 51 di stima 3, senza limite di iterazioni per decisione del PO
+
+Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa iterazione;
+i lavori precedenti sono di Codex (OpenAI, `gpt-6.3-astra`) e di OpenCode con
+SubQ Savant 1.4. Iterazione 51, ciclo 0. Passaggio di mano ricontrollato prima
+dell'uso: HEAD `268a5bd0`, worktree pulito e allineato al remoto; la suite
+ereditata degli strumenti di evidenza ha 861 casi, tutti verdi nel run finale
+insieme ai 32 nuovi (893 PASS, zero skip).
+
+La decisione `REM-0075-TRANSFER-PERIMETER (2026-12-17)` ha adottato l'opzione 1,
+il trasferimento completo delle righe residue, una per iterazione. Questa
+iterazione prosegue il trasferimento. Scelta della riga: la successiva della
+famiglia `produce` non coperta da una sezione di port del dossier, cioè la riga
+197 `rem-0068-ciclo2/record_cycle2.py`, con sorgente presente e digest
+coincidente.
+
+### Inventario residuo rimisurato
+
+Comando: lettura delle righe 111–315 di questo dossier, scarto delle sette righe
+`ops`, verifica della presenza di ciascun percorso nella posizione originale
+`~/.ocor-codex/<percorso>` con `os.path.isfile` senza link e confronto dello
+SHA-256 dichiarato.
+
+Esito: 205 righe di tabella, 198 dopo lo scarto delle sette righe `ops`; 184
+presenti nella posizione originale con digest coincidente; 14 assenti, nessun
+digest difforme. Tredici assenze sono quelle già coperte dalle fonti
+alternative dichiarate all'iterazione 10; la quattordicesima è la riga 133
+`rem-0019-r1m/check_evidence.py`, non elencata là, della cui assenza do atto
+senza attribuirle una copia. La misura coincide con quella delle iterazioni
+25–50.
+
+### Sorgente
+
+- `rem-0068-ciclo2/record_cycle2.py`, riga 197 dell'inventario, SHA-256
+  `b0a71d3e95b2d5bef0d3513b6e97df8f35679a00c8874ddda7c4b2bf2bd85657`,
+  477 righe, file regolare senza link nella posizione originale, con digest
+  coincidente; riscontro `development/EXECUTION_STATE.json:23808`.
+- La classificazione dell'iterazione 10 assegna la riga alla famiglia
+  `produce` con esito PORT: «Riprodurre la trasformazione da dati o
+  osservazioni a risultati citati. Estrarre con `ast.literal_eval` la lista
+  `POINTS`. Tutte le 26 triple coincidono in ordine con
+  `assigned_cycle_2.analysis.points` su `point`, `disposition`, `note` da
+  `1dc956b7` al sigillo. Solo 15 oggetti interi coincidono alla base, gli
+  altri 11 hanno anche `after_the_preventive_review`. Il raw `4e02244b3595`
+  appartiene al record, non è generato da questa assegnazione».
+- Restano fuori, come per i programmi misti, l'orchestrazione, l'accesso a Git
+  e al filesystem, le letture di credenziali e le scritture del record.
+
+### Port
+
+Modulo nuovo `scripts/evidence_tools/rem0068.py`. Solo la proiezione dei punti
+di analisi su dati già acquisiti; nessun processo, filesystem, Git o tempo
+reale.
+
+- `analysis_points(points)`: la proiezione del sorgente
+  `[{"disposition": d, "note": n, "point": p} for p, d, n in POINTS]`. Ogni
+  voce è una terna di stringhe non vuote, l'ordine è conservato e la voce
+  risultante ha esattamente i tre campi. Rifiuta con `ValueError` un valore che
+  non è una sequenza di terne, una voce che non è una terna, un campo non
+  testuale o vuoto, compresi i booleani al posto delle stringhe.
+- `record_points(entries)`: i tre campi di ogni voce del record, in ordine, come
+  terne. Le chiavi ulteriori della voce, come `after_the_preventive_review`,
+  sono ignorate. Rifiuta voci non mappanti, campi mancanti, non testuali o
+  vuoti.
+- `points_coincide(points, entries)`: vero se e solo se la proiezione delle
+  terne coincide in ordine con quella delle voci del record.
+
+### Oracoli
+
+Dal corpo del sorgente, senza importare codice di produzione:
+
+- `test_points_projection_matches_the_source_comprehension`: trascrive tre
+  triple della tabella e la comprensione del sorgente
+  `[{"disposition": d, "note": n, "point": p} for p, d, n in POINTS]`,
+  e confronta l'esito, l'ordine dei punti e il caso vuoto.
+- `test_record_points_ignores_the_extra_key_and_keeps_the_order`: una voce con
+  `after_the_preventive_review` e una senza vengono proiettate sui soli tre
+  campi, nell'ordine.
+- `test_points_coincide_accepts_the_same_sequence` e
+  `test_points_coincide_rejects_every_divergence`: sequenza identica
+  accettata; permutazione, sostituzione di una nota, omissione, aggiunta,
+  duplicazione e rinominazione di un punto rifiutate.
+- `test_analysis_points_rejects_malformed_input`,
+  `test_record_points_rejects_malformed_input` e
+  `test_points_coincide_rejects_malformed_input_on_either_side`: i tipi
+  sbagliati, le terne di lunghezza errata, i booleani al posto delle stringhe e
+  i campi vuoti sono rifiutati con `ValueError`.
+- `test_the_projection_is_deterministic_and_returns_new_objects`: due chiamate
+  uguali danno lo stesso esito, e mutare il primo risultato non cambia il
+  secondo.
+
+### Limiti
+
+Riproduce soltanto la proiezione e la validazione dei dati. Non legge il
+record né alcun file, non esegue il programma e non attesta che le 26 triple
+del sorgente coincidano davvero con quelle del record: i risultati sono
+diagnostici, senza credito di qualifica. Rollback per revert del passo.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0068.py --tb=short`.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (al commit `268a5bd0`, modulo assente) | uscita 1, 32 ERROR (`FileNotFoundError` sul percorso del modulo) | grezza `d56696c7bbb9967d54a75e08c0ecb6646dac339ad9cc7c0574cb090be5587138` |
+| GREEN | uscita 0, 32 PASS | grezza `5fc4e88642ca0cf99ce1b1155ffd20642f488f43a0af14d1940531cd77757eea`; modulo intero: 32 PASS, zero skip |
+
+- Regressione `ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py --tb=short`:
+  893 PASS, zero skip (uscita grezza
+  `9365cb10c5e4e4506384a3598a3b12d9eb7ce10c128713a5efad1ccd85200fb5`).
+- `ruff 0.13.1` sui tre file (i due nuovi e il validatore del piano): PASS.
+  `mypy --strict` sul modulo: PASS. `validate_language_policy.py`: PASS.
+  `validate_rccad.py`: PASS_LOCAL_PRECHECK.
+- `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension`:
+  PASS dopo l'ammissione dei due percorsi nuovi nell'elenco di `extension_paths`
+  del validatore e l'assestamento dei due file di piano con il validatore
+  stesso; 37 controlli PASS e 2 NOT_EXECUTED (markdownlint e Mermaid esterni),
+  una seconda esecuzione lascia i due file identici byte per byte (uscita
+  grezza `c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba`).
+- `validate_evidence_input_drift.py --root .`: PASS, 75 task, 980 input,
+  nessuna deriva.
+- Guard dell'aggregato (`test_kind_teardown_observation.py`,
+  `test_qualifying_campaign_guard.py`): 217 PASS, 558 sottocasi (uscita grezza
+  `a891e18e3c9f58bc8c0379c19106ffb69b9e6a9bc1c09dc11617b1864ddd9d38`).
+- `sha256sum -c inputs/normative/SHA256SUMS`: 8/8 OK.
+
+Modulo `scripts/evidence_tools/rem0068.py`, SHA-256
+`5424862a5cd9dc5df17b360d648d2c1b9b4fd9f05fe911306801d1cb1775667c`;
+modulo di test SHA-256
+`3959a2afb083a78eb2443e00e90f09c89c3a21ece701259ae3a1245a2339e926`.
+
+Nessuna campagna in questa iterazione: il perimetro del trasferimento è ancora
+aperto, la campagna qualificante si esegue quando l'unità è completa. Nessun
+credito alla campagna successiva; sigilli, stato probatorio e claim invariati.
