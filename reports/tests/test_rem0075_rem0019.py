@@ -6,6 +6,7 @@ import hashlib
 import importlib.util
 import json
 import xml.etree.ElementTree as ET
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -7387,3 +7388,397 @@ def test_coherence_scan_matches_the_source_expressions(tool: Any) -> None:
     probe(record, hf={})
     probe(record, anc=set())
     probe(record, ex=set())
+
+
+CYCLE10_BRANCH = "governed/ocor-dev-rem-0063-mcp-profile"
+CYCLE10_REVIEW_ID = "OCOR-DEV-REM-0063-5c1d2e3f4a5b-pre"
+CYCLE10_SECOND_REVIEW_ID = "OCOR-DEV-REM-0063-6d2e3f4a5b6c-pre"
+CYCLE10_CONTRACT_REVIEWER = {
+    "agent": "Claude Code",
+    "model": "claude-fable-5-2",
+    "provider": "Anthropic",
+    "reserve": False,
+    "assignment": "contract review of the cycle 10 design",
+    "status": "COMPLETED",
+}
+CYCLE10_IMPLEMENTERS = [
+    {"agent": "Grok Build", "model": "grok-4.7", "provider": "xAI"},
+    {"agent": "Codex", "model": "gpt-6.3-astra", "provider": "OpenAI"},
+]
+CYCLE10_VERIFIER = {
+    "agent": "Claude Code",
+    "model": "claude-opus-5-5",
+    "provider": "Anthropic",
+    "effort": "max",
+    "assignment": "VERIFIER-CLAUDE-REM0063 (2026-11-16)",
+    "independence_limits": [
+        "The preventive reviewer is of the same provider, with another model."
+    ],
+}
+
+
+def _cycle10_prereviews() -> dict[str, bytes]:
+    return {
+        CYCLE10_REVIEW_ID: encode(
+            {
+                "head_sha": "1" * 40,
+                "verdict": "BLOCKING_FINDINGS",
+                "reviewer": {"model": "claude-fable-5-2", "provider": "Anthropic"},
+                "findings": [
+                    {"id": "P1", "severity": "blocking"},
+                    {"id": "P2", "severity": "advisory"},
+                ],
+            }
+        ),
+        CYCLE10_SECOND_REVIEW_ID: encode(
+            {
+                "head_sha": "2" * 40,
+                "verdict": "ACCEPTED",
+                "reviewer": {"model": "claude-fable-5-2", "vendor": "Anthropic"},
+                "findings": [],
+            }
+        ),
+    }
+
+
+def _cycle10_external() -> dict[str, bytes]:
+    return {"matrix.raw.log": b"raw red log\n", "matrix.xml": b"<testsuite/>\n"}
+
+
+def _cycle10_record() -> dict[str, Any]:
+    prereviews = _cycle10_prereviews()
+    diagnoses = (
+        (CYCLE10_REVIEW_ID, "1" * 40, "BLOCKING_FINDINGS"),
+        (CYCLE10_SECOND_REVIEW_ID, "2" * 40, "ACCEPTED"),
+    )
+    reviews = []
+    for request_id, reviewed_head, result in diagnoses:
+        findings = json.loads(prereviews[request_id])["findings"]
+        reviews.append(
+            {
+                "request_id": request_id,
+                "sha256": hashlib.sha256(prereviews[request_id]).hexdigest(),
+                "reviewed_head": reviewed_head,
+                "result": result,
+                "model": "claude-fable-5-2",
+                "provider": "Anthropic",
+                "dispositions": [{"id": item["id"]} for item in findings],
+                "finding_counts": dict(
+                    Counter(item["severity"] for item in findings)
+                ),
+            }
+        )
+    external = _cycle10_external()
+    return {
+        "commit": "d" * 40,
+        "commands": [{"command": "pytest -q reports/tests/test_ocor_dev_rem_0063.py"}],
+        "environment": {
+            "branch": CYCLE10_BRANCH,
+            "jsonschema": "4.26.0",
+            "referencing": "0.37.0",
+        },
+        "implementer": dict(CYCLE10_IMPLEMENTERS[-1]),
+        "roles": {
+            "contract_reviewer": dict(CYCLE10_CONTRACT_REVIEWER),
+            "implementers": [dict(item) for item in CYCLE10_IMPLEMENTERS],
+            "final_verifier": dict(CYCLE10_VERIFIER),
+            "verifier_excluded_providers": ["OpenAI", "xAI"],
+        },
+        "repair_cycle_10": {
+            "contract_reviewer": dict(CYCLE10_CONTRACT_REVIEWER),
+            "contract_reviews": reviews,
+            "contract_reviews_completed": 2,
+            "maximum_contract_reviews": 2,
+            "test_contract_commit": "d" * 40,
+            "red": {
+                "execution_commit": "d" * 40,
+                "command": "pytest -q reports/tests/test_ocor_dev_rem_0063.py",
+                "raw_sha256": hashlib.sha256(external["matrix.raw.log"]).hexdigest(),
+                "junit_sha256": hashlib.sha256(external["matrix.xml"]).hexdigest(),
+            },
+            "limits": {"full_campaign": "NOT_EXECUTED"},
+        },
+    }
+
+
+def _cycle10_contract_oracle(
+    record: dict[str, Any],
+    prereviews: dict[str, bytes],
+    branch: str,
+    external: dict[str, bytes],
+) -> tuple[int, list[str]]:
+    """Transcribes the comparisons of rem-0063/cycle10-contract-final/scan_roles.py."""
+    d = record
+    p = d["repair_cycle_10"]
+    checks: list[tuple[str, bool]] = []
+    for k in ("agent", "model", "provider", "reserve", "assignment", "status"):
+        checks.append(
+            (
+                "contract reviewer " + k,
+                p["contract_reviewer"][k] == d["roles"]["contract_reviewer"][k],
+            )
+        )
+    for k in ("agent", "model", "provider"):
+        checks.append(
+            (
+                "implementer " + k,
+                d["implementer"][k] == d["roles"]["implementers"][-1][k],
+            )
+        )
+    for review in p["contract_reviews"]:
+        source = prereviews[review["request_id"]]
+        r = json.loads(source)
+        agent = r["reviewer"]
+        for k, okay in [
+            ("sha256", hashlib.sha256(source).hexdigest() == review["sha256"]),
+            ("head", r["head_sha"] == review["reviewed_head"]),
+            ("verdict", r["verdict"] == review["result"]),
+            ("model", agent["model"] == review["model"]),
+            (
+                "provider",
+                agent.get("provider", agent.get("vendor")) == review["provider"],
+            ),
+            (
+                "complete dispositions",
+                {x["id"] for x in review["dispositions"]}
+                == {x["id"] for x in r["findings"]},
+            ),
+            (
+                "finding counts",
+                dict(Counter(x["severity"] for x in r["findings"]))
+                == review["finding_counts"],
+            ),
+        ]:
+            checks.append((review["request_id"] + " " + k, okay))
+    providers = {x["provider"] for x in d["roles"]["implementers"]}
+    verifier = d["roles"]["final_verifier"]
+    checks.extend(
+        [
+            (
+                "exact excluded implementer providers",
+                set(d["roles"]["verifier_excluded_providers"]) == providers,
+            ),
+            ("no Anthropic implementation", "Anthropic" not in providers),
+            ("assigned verifier agent", verifier["agent"] == "Claude Code"),
+            ("assigned verifier model", verifier["model"] == "claude-opus-5-5"),
+            ("assigned verifier provider", verifier["provider"] == "Anthropic"),
+            ("assigned verifier effort", verifier["effort"] == "max"),
+            (
+                "assigned verifier decision",
+                verifier["assignment"] == "VERIFIER-CLAUDE-REM0063 (2026-11-16)",
+            ),
+            (
+                "assigned reviewer model",
+                p["contract_reviewer"]["model"] == "claude-fable-5-2",
+            ),
+            (
+                "different reviewer/verifier models",
+                verifier["model"] != p["contract_reviewer"]["model"],
+            ),
+            (
+                "same-provider limit declared",
+                bool(verifier["independence_limits"])
+                and verifier["provider"] == p["contract_reviewer"]["provider"],
+            ),
+            ("execution commit", p["test_contract_commit"] == d["commit"]),
+            ("RED commit", p["red"]["execution_commit"] == d["commit"]),
+            ("RED command", p["red"]["command"] == d["commands"][0]["command"]),
+            ("actual branch", d["environment"]["branch"] == branch),
+            (
+                "two completed contract reviews",
+                p["contract_reviews_completed"]
+                == len(p["contract_reviews"])
+                == p["maximum_contract_reviews"]
+                == 2,
+            ),
+            ("full suite absent", p["limits"]["full_campaign"] == "NOT_EXECUTED"),
+            ("new environment jsonschema", d["environment"]["jsonschema"] == "4.26.0"),
+            ("new environment referencing", d["environment"]["referencing"] == "0.37.0"),
+        ]
+    )
+    for name, key in [("matrix.raw.log", "raw_sha256"), ("matrix.xml", "junit_sha256")]:
+        checks.append(
+            (
+                "external " + name,
+                hashlib.sha256(external[name]).hexdigest() == p["red"][key],
+            )
+        )
+    return len(checks), [name for name, okay in checks if not okay]
+
+
+def test_role_scan_cycle10_contract(tool: Any) -> None:
+    record = _cycle10_record()
+    prereviews = _cycle10_prereviews()
+    external = _cycle10_external()
+    result = tool.role_scan_cycle10_contract(
+        record, prereviews=prereviews, branch=CYCLE10_BRANCH, external=external
+    )
+    assert result == {
+        "head": record["commit"],
+        "compared_fields": _cycle10_contract_oracle(
+            record, prereviews, CYCLE10_BRANCH, external
+        )[0],
+        "errors": [],
+        "status": "PASS",
+        "implementer_providers": ["OpenAI", "xAI"],
+        "excluded_verifier_providers": ["OpenAI", "xAI"],
+        "assigned_verifier": record["roles"]["final_verifier"],
+        "phase": "A_COMPLETE_CONTRACT_ONLY",
+        "production_review_not_performed": True,
+    }
+
+
+def test_role_scan_cycle10_contract_rejects_malformed_input(tool: Any) -> None:
+    record = _cycle10_record()
+    prereviews = _cycle10_prereviews()
+    external = _cycle10_external()
+
+    def scan(
+        value: object = record,
+        reviews: object = prereviews,
+        branch: object = CYCLE10_BRANCH,
+        files: object = external,
+    ) -> Any:
+        return tool.role_scan_cycle10_contract(
+            value, prereviews=reviews, branch=branch, external=files
+        )
+
+    for bad_record in (None, [], "", 3):
+        with pytest.raises(ValueError):
+            scan(bad_record)
+    for bad_reviews in (None, [], {"x": "text"}, {1: b"x"}):
+        with pytest.raises(ValueError):
+            scan(reviews=bad_reviews)
+    for bad_branch in (None, 3, ""):
+        with pytest.raises(ValueError):
+            scan(branch=bad_branch)
+    for bad_files in (None, [], {"matrix.xml": "text"}):
+        with pytest.raises(ValueError):
+            scan(files=bad_files)
+    broken = _cycle10_record()
+    del broken["repair_cycle_10"]
+    with pytest.raises(ValueError):
+        scan(broken)
+    broken = _cycle10_record()
+    broken["roles"]["implementers"] = []
+    with pytest.raises(ValueError):
+        scan(broken)
+    broken = _cycle10_record()
+    broken["roles"]["implementers"][0]["provider"] = 7
+    with pytest.raises(ValueError):
+        scan(broken)
+    broken = _cycle10_record()
+    broken["roles"]["verifier_excluded_providers"] = "OpenAI"
+    with pytest.raises(ValueError):
+        scan(broken)
+    broken = _cycle10_record()
+    broken["repair_cycle_10"]["contract_reviews"][0]["request_id"] = 7
+    with pytest.raises(ValueError):
+        scan(broken)
+    broken = _cycle10_record()
+    broken["repair_cycle_10"]["contract_reviews"][0]["dispositions"] = [None]
+    with pytest.raises(ValueError):
+        scan(broken)
+    broken = _cycle10_record()
+    broken["commands"] = []
+    with pytest.raises(ValueError):
+        scan(broken)
+    missing = dict(prereviews)
+    del missing[CYCLE10_REVIEW_ID]
+    with pytest.raises(ValueError):
+        scan(reviews=missing)
+    for bad_document in (b"not json", b"[]", b'{"reviewer": 1}'):
+        bad_reviews = dict(prereviews)
+        bad_reviews[CYCLE10_REVIEW_ID] = bad_document
+        with pytest.raises(ValueError):
+            scan(reviews=bad_reviews)
+    broken_review = dict(prereviews)
+    changed = json.loads(prereviews[CYCLE10_REVIEW_ID])
+    changed["findings"] = [None]
+    broken_review[CYCLE10_REVIEW_ID] = encode(changed)
+    with pytest.raises(ValueError):
+        scan(reviews=broken_review)
+
+
+def test_role_scan_cycle10_contract_matches_the_source_expressions(tool: Any) -> None:
+    """Differential proof for the contract role scan of REM-0063, row 284.
+
+    The oracle transcribes rem-0063/cycle10-contract-final/scan_roles.py: the
+    same comparisons over the contract reviewer, the implementer, every
+    contract review with its prereview document, the verifier assignment and
+    the two external campaign files. It imports no production code and never
+    runs the source.
+    """
+    record = _cycle10_record()
+    prereviews = _cycle10_prereviews()
+    external = _cycle10_external()
+
+    def mutate(path: tuple[Any, ...], value: Any) -> dict[str, Any]:
+        changed = __import__("copy").deepcopy(record)
+        target: Any = changed
+        for key in path[:-1]:
+            target = target[key]
+        target[path[-1]] = value
+        return changed
+
+    def probe(
+        changed: dict[str, Any],
+        reviews: dict[str, bytes] = prereviews,
+        branch: str = CYCLE10_BRANCH,
+        files: dict[str, bytes] = external,
+    ) -> None:
+        expected = _cycle10_contract_oracle(changed, reviews, branch, files)
+        result = tool.role_scan_cycle10_contract(
+            changed, prereviews=reviews, branch=branch, external=files
+        )
+        assert (result["compared_fields"], result["errors"]) == expected
+        assert result["errors"], changed
+
+    assert (
+        _cycle10_contract_oracle(record, prereviews, CYCLE10_BRANCH, external)[1]
+        == []
+    )
+    mutations = [
+        (("roles", "contract_reviewer", "model"), "claude-sonnet-5-5"),
+        (("implementer", "model"), "gpt-6.2-astra"),
+        (("repair_cycle_10", "contract_reviews", 0, "sha256"), "0" * 64),
+        (("repair_cycle_10", "contract_reviews", 0, "reviewed_head"), "9" * 40),
+        (("repair_cycle_10", "contract_reviews", 0, "result"), "ACCEPTED"),
+        (("repair_cycle_10", "contract_reviews", 0, "model"), "claude-opus-5-5"),
+        (("repair_cycle_10", "contract_reviews", 0, "provider"), "OpenAI"),
+        (("repair_cycle_10", "contract_reviews", 0, "dispositions"), []),
+        (("repair_cycle_10", "contract_reviews", 0, "finding_counts"), {"blocking": 2}),
+        (("roles", "verifier_excluded_providers"), ["OpenAI"]),
+        (("roles", "implementers", 1, "provider"), "Anthropic"),
+        (("roles", "final_verifier", "agent"), "Cursor"),
+        (("roles", "final_verifier", "model"), "claude-fable-5-2"),
+        (("roles", "final_verifier", "provider"), "Google"),
+        (("roles", "final_verifier", "effort"), "high"),
+        (("roles", "final_verifier", "assignment"), "other"),
+        (("roles", "final_verifier", "independence_limits"), []),
+        (("repair_cycle_10", "contract_reviewer", "model"), "claude-opus-5-5"),
+        (("repair_cycle_10", "test_contract_commit"), "e" * 40),
+        (("repair_cycle_10", "red", "execution_commit"), "e" * 40),
+        (("repair_cycle_10", "red", "command"), "other"),
+        (("environment", "branch"), "main"),
+        (("repair_cycle_10", "contract_reviews_completed"), 1),
+        (("repair_cycle_10", "maximum_contract_reviews"), 3),
+        (("repair_cycle_10", "limits", "full_campaign"), "PASS"),
+        (("environment", "jsonschema"), "4.26.1"),
+        (("environment", "referencing"), "0.37.1"),
+    ]
+    for path, value in mutations:
+        probe(mutate(path, value))
+    changed_reviews = dict(prereviews)
+    changed = json.loads(prereviews[CYCLE10_REVIEW_ID])
+    changed["reviewer"]["model"] = "claude-opus-5-5"
+    changed_reviews[CYCLE10_REVIEW_ID] = encode(changed)
+    probe(record, reviews=changed_reviews)
+    changed_reviews = dict(prereviews)
+    changed = json.loads(prereviews[CYCLE10_REVIEW_ID])
+    changed["findings"].append({"id": "P3", "severity": "blocking"})
+    changed_reviews[CYCLE10_REVIEW_ID] = encode(changed)
+    probe(record, reviews=changed_reviews)
+    changed_external = dict(external)
+    changed_external["matrix.raw.log"] = b"other"
+    probe(record, files=changed_external)
