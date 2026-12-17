@@ -26,6 +26,10 @@ REGISTRY_SHA256 = "49be7cbfa028625a62d181a097359c22c0ae6928bc269cfeae4fd81d97ea4
 MAX_BYTES = 2_000_000
 
 
+class ScanError(ValueError):
+    """Typed failure of the scanner's own inputs or configuration."""
+
+
 class Entry(TypedDict):
     decision: str
     element: int
@@ -101,7 +105,30 @@ def write(
 def scan_python(root: Path, output: Path) -> list[Finding]:
     static_findings: list[Finding] = []
     for path, relative in candidates(root, output, {".py"}):
-        source = path.read_text(encoding="utf-8")
+        try:
+            source = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError as exc:
+            static_findings.append(
+                {
+                    "detail": f"invalid UTF-8 at byte {exc.start}",
+                    "line": 0,
+                    "path": relative,
+                    "rule_id": "PYTHON_ENCODING_ERROR",
+                    "severity": "HIGH",
+                }
+            )
+            continue
+        except OSError as exc:
+            static_findings.append(
+                {
+                    "detail": str(exc),
+                    "line": 0,
+                    "path": relative,
+                    "rule_id": "FILE_UNREADABLE",
+                    "severity": "CRITICAL",
+                }
+            )
+            continue
         try:
             tree = ast.parse(source, filename=relative)
         except SyntaxError as exc:
@@ -260,6 +287,23 @@ def scan_secrets(root: Path, output: Path) -> tuple[list[Finding], list[Finding]
     return findings, suspended
 
 
+def packages_of(lock: dict[str, object], findings: list[Finding]) -> list[dict[str, object]]:
+    """The lock's package tables, or a typed finding when the shape is wrong."""
+    packages = lock.get("package", [])
+    if not isinstance(packages, list) or not all(
+        isinstance(item, dict) for item in packages
+    ):
+        findings.append(
+            {
+                "path": "ocor-runtime/uv.lock",
+                "rule_id": "LOCK_MALFORMED",
+                "severity": "CRITICAL",
+            }
+        )
+        return []
+    return [item for item in packages if isinstance(item, dict)]
+
+
 def dependencies(lock_path: Path) -> tuple[list[Finding], list[dict[str, object]]]:
     dependency_findings: list[Finding] = []
     components: list[dict[str, object]] = []
@@ -283,8 +327,8 @@ def dependencies(lock_path: Path) -> tuple[list[Finding], list[dict[str, object]
         )
         lock = {"package": []}
     for package in sorted(
-        lock.get("package", []),
-        key=lambda item: (item.get("name", ""), item.get("version", "")),
+        packages_of(lock, dependency_findings),
+        key=lambda item: (str(item.get("name", "")), str(item.get("version", ""))),
     ):
         name = str(package.get("name", ""))
         package_version = str(package.get("version", ""))
@@ -308,11 +352,12 @@ def dependencies(lock_path: Path) -> tuple[list[Finding], list[dict[str, object]
                 }
             )
         artifacts: list[dict[str, object]] = []
-        if isinstance(package.get("sdist"), dict):
-            artifacts.append(package["sdist"])
-        artifacts.extend(
-            item for item in package.get("wheels", []) if isinstance(item, dict)
-        )
+        sdist = package.get("sdist")
+        if isinstance(sdist, dict):
+            artifacts.append(sdist)
+        wheels = package.get("wheels", [])
+        if isinstance(wheels, list):
+            artifacts.extend(item for item in wheels if isinstance(item, dict))
         source = package.get("source", {})
         registry_package = isinstance(source, dict) and "registry" in source
         hashes = sorted(
@@ -372,19 +417,39 @@ def make_sbom(
     }
 
 
+def required(name: str) -> str:
+    value = os.environ.get(name)
+    if not value:
+        raise ScanError(f"missing environment variable: {name}")
+    return value
+
+
 def main() -> int:
-    root = Path(os.environ["OCOR_SCAN_ROOT"]).resolve()
-    output = Path(os.environ["OCOR_SCAN_OUTPUT"]).resolve()
-    version = os.environ["OCOR_SCANNER_VERSION"]
-    output.mkdir(parents=True, exist_ok=True)
-    static_findings = scan_python(root, output)
-    write(output, version, "static", static_findings)
-    secret_findings, suspended_findings = scan_secrets(root, output)
-    write(output, version, "secrets", secret_findings, suspended_findings)
-    lock = root / "ocor-runtime/uv.lock"
-    dependency_findings, components = dependencies(lock)
-    write(output, version, "dependencies", dependency_findings)
-    dump(output / "sbom.cdx.json", make_sbom(lock, version, components))
+    try:
+        root = Path(required("OCOR_SCAN_ROOT")).resolve()
+        output = Path(required("OCOR_SCAN_OUTPUT")).resolve()
+        version = required("OCOR_SCANNER_VERSION")
+    except ScanError as exc:
+        print(json.dumps({"error": str(exc), "result": "ERROR"}, sort_keys=True))
+        return 2
+    try:
+        output.mkdir(parents=True, exist_ok=True)
+        static_findings = scan_python(root, output)
+        write(output, version, "static", static_findings)
+        secret_findings, suspended_findings = scan_secrets(root, output)
+        write(output, version, "secrets", secret_findings, suspended_findings)
+        lock = root / "ocor-runtime/uv.lock"
+        dependency_findings, components = dependencies(lock)
+        write(output, version, "dependencies", dependency_findings)
+        dump(output / "sbom.cdx.json", make_sbom(lock, version, components))
+    except (OSError, ValueError, KeyError, IndexError, TypeError) as exc:
+        print(
+            json.dumps(
+                {"error": f"{type(exc).__name__}: {exc}", "result": "ERROR"},
+                sort_keys=True,
+            )
+        )
+        return 2
     blockers = len(static_findings) + len(secret_findings) + len(dependency_findings)
     summary: dict[str, object] = {
         "blocking_findings": blockers,

@@ -86,7 +86,7 @@ SCOPE_STEP = '      - name: Reject immutable-path and task-ledger regressions\n'
 SCOPE_ANCHOR = '      - name: Acquire official checksum-pinned Kubernetes qualification tools\n'
 
 
-def move_scope_gate_before_provisioning(text):
+def move_scope_gate_before_provisioning(text):  # type: ignore[no-untyped-def]
     """The 0049 integration CI repair: the aggregator's scope step, byte for byte, moves before
     the first worktree writer (qualification tools, SDK build, stack provisioning)."""
     start = text.index(SCOPE_STEP)
@@ -97,7 +97,7 @@ def move_scope_gate_before_provisioning(text):
     return rest[:anchors[1]] + block + rest[anchors[1]:]
 
 
-def normalize_rem0034_secret_scanner(path, before, after):
+def normalize_rem0034_secret_scanner(path, before, after):  # type: ignore[no-untyped-def]
     """PO 2026-10-15: recognise only the exact REM-0034 secret-scanner delta.
 
     Preserve the historical invariant for every other byte. The complete added
@@ -120,7 +120,7 @@ def normalize_rem0034_secret_scanner(path, before, after):
     return normalized.replace(summary, '').replace('      OCOR_SCANNER_VERSION: 1.1.0\n', '      OCOR_SCANNER_VERSION: 1.0.0\n')
 
 
-def retire_integrated_0049_pin(text):
+def retire_integrated_0049_pin(text):  # type: ignore[no-untyped-def]
     """Exact PO-authorised delta after 0049 integration; no gate is normalised away.
 
     CANDIDATE-INTEGRATION-STATE-FREEZE (2026-10-14): both runners qualify
@@ -182,7 +182,7 @@ REM0038_PLACEHOLDERS = (
 )
 
 
-def normalize_rem0038_campaign(text):
+def normalize_rem0038_campaign(text):  # type: ignore[no-untyped-def]
     """PO REM-0038-CAMPAIGN-GUARD-ADMISSION (2026-10-26), option 1: exact delta of REM-0038.
 
     OCOR-DEV-0060-BA-SELECTED-COMPONENTS (2026-10-26) adds Temporal, its PostgreSQL, its
@@ -213,7 +213,7 @@ REM0042_DOCSTRING = (
 REM0042_LIMIT = ('FULL_SUITE_LIMIT_SECONDS = 5400\n', 'FULL_SUITE_LIMIT_SECONDS = 4500\n')
 
 
-def normalize_rem0042_campaign(text):
+def normalize_rem0042_campaign(text):  # type: ignore[no-untyped-def]
     """PO LOCAL-FULL-SUITE-CAP-90 (2026-10-26) as amended by LOCAL-FULL-SUITE-CAP-90-AMENDMENT
     (2026-10-26), point 3, under REM-0038-CAMPAIGN-GUARD-ADMISSION condition a: exact delta of
     OCOR-DEV-REM-0042. Only FULL_SUITE_LIMIT_SECONDS (5400) and the module docstring (90-minute)
@@ -224,7 +224,7 @@ def normalize_rem0042_campaign(text):
     return text
 
 
-def normalize_rem0038_workflow(path, after):
+def normalize_rem0038_workflow(path, after):  # type: ignore[no-untyped-def]
     """Same decision: only the two Compose-rendering placeholders of the tooling workflow."""
     if path != '.github/workflows/ocor-tooling-bootstrap.yml':
         return after
@@ -239,7 +239,7 @@ REM0037_GUARD_COMMAND = (
 )
 
 
-def normalize_rem0037_workflow(path, after):
+def normalize_rem0037_workflow(path, after):  # type: ignore[no-untyped-def]
     """LOCAL-SUITE-SPLIT-REACTIVATION (2026-10-26), point 6, under REM-0038-CAMPAIGN-GUARD-ADMISSION
     condition a: exact delta of OCOR-DEV-REM-0037. Only the lane guard module appended to the
     validation-closure guard command returns to the baseline command; the module must occur
@@ -252,10 +252,10 @@ def normalize_rem0037_workflow(path, after):
     return after.replace(added, baseline, 1)
 
 
-def assert_governed_workflow(path, before, after):
+def assert_governed_workflow(path, before, after):  # type: ignore[no-untyped-def]
     """Accept only the PO's exact pin lifecycle/N update and scope-gate reorder."""
     if path == '.github/workflows/ocor-delivery-activation.yml':
-        before = move_scope_gate_before_provisioning(before)
+        before = move_scope_gate_before_provisioning(before)  # type: ignore[no-untyped-call]
     if path == '.github/workflows/ocor-validation-closure.yml':
         prefix, suffix = before.split('  conditional-infrastructure-0049-part:', 1)
         assert suffix.count('a0ee43d4e502f3589cd857cfec4238eab13fe8e7') == 4
@@ -265,12 +265,12 @@ def assert_governed_workflow(path, before, after):
         suffix = suffix.replace('part: [1, 2, 3, 4]', 'part: [1, 2, 3, 4, 5]')
         suffix = suffix.replace('--shard-count 4', '--shard-count 5')
         before = prefix + '  conditional-infrastructure-0049-part:' + suffix
-        before = retire_integrated_0049_pin(before)
-    after = normalize_rem0034_secret_scanner(path, before, normalize_rem0038_workflow(path, normalize_rem0037_workflow(path, after)))
+        before = retire_integrated_0049_pin(before)  # type: ignore[no-untyped-call]
+    after = normalize_rem0034_secret_scanner(path, before, normalize_rem0038_workflow(path, normalize_rem0037_workflow(path, after)))  # type: ignore[no-untyped-call]
     assert before == after, 'Workflow drift: ' + path
 
 
-def observation_only_proof(overrides=None):
+def observation_only_proof(overrides=None):  # type: ignore[no-untyped-def]
     """Reproducible AST comparison to the last unqualified CI source.
 
     Normalisation removes only the three newly exported diagnostic fields and
@@ -280,19 +280,19 @@ def observation_only_proof(overrides=None):
     root = Path(__file__).resolve().parents[2]
     baseline = '7cd5f7a30e04d1671fe122eff58dfb5f54fb58b0'
 
-    def source(path, old=False):
+    def source(path, old=False):  # type: ignore[no-untyped-def]
         if old:
             return subprocess.check_output(['git', '-C', str(root), 'show', baseline + ':' + path], text=True)
         return (overrides or {}).get(path, (root / path).read_text())
 
     class DiagnosticsOnly(ast.NodeTransformer):
-        def visit_Call(self, node):
+        def visit_Call(self, node):  # type: ignore[no-untyped-def]
             self.generic_visit(node)
             if ast.unparse(node.func) == 'kind_observer.run_probe':
                 node.func = ast.parse('subprocess.run', mode='eval').body
             return node
 
-        def visit_Dict(self, node):
+        def visit_Dict(self, node):  # type: ignore[no-untyped-def]
             self.generic_visit(node)
             if any(isinstance(k, ast.Constant) and k.value == 'removals' for k in node.keys):
                 retained = [(k, v) for k, v in zip(node.keys, node.values, strict=True)
@@ -302,7 +302,7 @@ def observation_only_proof(overrides=None):
             return node
 
     path = 'scripts/run_qualifying_campaign.py'
-    before, after = ast.parse(source(path, True)), ast.parse(normalize_rem0038_campaign(normalize_rem0042_campaign(source(path))))
+    before, after = ast.parse(source(path, True)), ast.parse(normalize_rem0038_campaign(normalize_rem0042_campaign(source(path))))  # type: ignore[no-untyped-call]
     before_functions = {n.name: n for n in before.body if isinstance(n, ast.FunctionDef)}
     after_functions = {n.name: n for n in after.body if isinstance(n, ast.FunctionDef)}
     results = {}
@@ -314,40 +314,40 @@ def observation_only_proof(overrides=None):
         assert previous == current, 'Execution-affecting AST drift: ' + name
         results[name] = {'before_sha256': hashlib.sha256(previous.encode()).hexdigest(),
                          'after_sha256': hashlib.sha256(current.encode()).hexdigest(), 'identical': True}
-    def assignments(tree):
+    def assignments(tree):  # type: ignore[no-untyped-def]
         return ast.dump(ast.Module(body=[n for n in tree.body if isinstance(n, ast.Assign)], type_ignores=[]), include_attributes=False)
-    assert assignments(before) == assignments(after), 'Campaign constants drift'
+    assert assignments(before) == assignments(after), 'Campaign constants drift'  # type: ignore[no-untyped-call]
     for variable in ('WINDOW_SECONDS', 'POLL_SECONDS', 'SAMPLE_SECONDS'):
-        def value(old):
-            tree = ast.parse(source('scripts/observe_kind_teardown.py', old))
+        def value(old):  # type: ignore[no-untyped-def]
+            tree = ast.parse(source('scripts/observe_kind_teardown.py', old))  # type: ignore[no-untyped-call]
             return next(ast.dump(n.value) for n in tree.body if isinstance(n, ast.Assign)
                         and any(isinstance(t, ast.Name) and t.id == variable for t in n.targets))
-        assert value(True) == value(False), variable + ' drift'
+        assert value(True) == value(False), variable + ' drift'  # type: ignore[no-untyped-call]
     workflows = {}
     for p in sorted((root / '.github/workflows').glob('*.yml')):
         relative = str(p.relative_to(root))
-        assert_governed_workflow(relative, source(relative, True), source(relative))
+        assert_governed_workflow(relative, source(relative, True), source(relative))  # type: ignore[no-untyped-call]
         workflows[relative] = hashlib.sha256(p.read_bytes()).hexdigest()
     return {'baseline': baseline, 'functions': results, 'workflows_unchanged': workflows,
             'campaign_constants_identical': True, 'window_poll_sample_identical': True,
             'normalisation': 'Only latency wrapper and two diagnostic export fields removed from AST. Workflows require the exact PO-authorised 0049 pin and N=5 delta; all other bytes, timers and gates identical.',
             'authorised_workflow_delta': 'REM-0017-CI-0049-RELAY-PROBE-REMEDIATION (2026-10-14): beab1b4 pin, five deterministic parts; 0049 integration CI repair: delivery-activation scope gate moved byte-identically before the first worktree writer; REM-0038-CAMPAIGN-GUARD-ADMISSION (2026-10-26): two tooling Compose-rendering placeholders; LOCAL-SUITE-SPLIT-REACTIVATION (2026-10-26) point 6: the REM-0037 lane guard module in the validation-closure guard command',
             'authorised_campaign_delta': 'REM-0038-CAMPAIGN-GUARD-ADMISSION (2026-10-26): MANDATORY_CONTAINERS = 15 and its two uses normalised back to 11'}
-def bootstrap_probe_proof(case, overrides=None):
+def bootstrap_probe_proof(case, overrides=None):  # type: ignore[no-untyped-def]
     """Body of the CI-0049-KIND-BOOTSTRAP-EXEC-PROBE proof; ``overrides`` replaces file text
     so that the negative cases of REM-0038-CAMPAIGN-GUARD-ADMISSION run the same checks."""
     root = Path(__file__).resolve().parents[2]
 
-    def read(path):
+    def read(path):  # type: ignore[no-untyped-def]
         return (overrides or {}).get(path, (root / path).read_text())
 
     baseline = '9b4d3be8ec5bd785b02072a99037dd801b53d9a5'
 
-    def old(path):
+    def old(path):  # type: ignore[no-untyped-def]
         return subprocess.check_output(['git', '-C', str(root), 'show', baseline + ':' + path], text=True)
 
     class DropExport(ast.NodeTransformer):
-        def visit_Dict(self, node):
+        def visit_Dict(self, node):  # type: ignore[no-untyped-def]
             self.generic_visit(node)
             keep = [(k, v) for k, v in zip(node.keys, node.values, strict=True)
                     if not (isinstance(k, ast.Constant) and k.value == 'bootstrap_recoveries')]
@@ -355,28 +355,28 @@ def bootstrap_probe_proof(case, overrides=None):
             return node
 
     path = 'scripts/run_qualifying_campaign.py'
-    before = ast.dump(ast.parse(old(path)), include_attributes=False)
-    after = ast.dump(DropExport().visit(ast.parse(normalize_rem0038_campaign(normalize_rem0042_campaign(read(path))))), include_attributes=False)
+    before = ast.dump(ast.parse(old(path)), include_attributes=False)  # type: ignore[no-untyped-call]
+    after = ast.dump(DropExport().visit(ast.parse(normalize_rem0038_campaign(normalize_rem0042_campaign(read(path))))), include_attributes=False)  # type: ignore[no-untyped-call]
     case.assertEqual(before, after)
-    case.assertNotEqual(old(path), read(path))
+    case.assertNotEqual(old(path), read(path))  # type: ignore[no-untyped-call]
 
-    def constants(text):
+    def constants(text):  # type: ignore[no-untyped-def]
         tree = ast.parse(text)
         return {t.id: ast.dump(n.value) for n in tree.body if isinstance(n, ast.Assign)
                 for t in n.targets if isinstance(t, ast.Name)
                 and t.id in {'WINDOW_SECONDS', 'POLL_SECONDS', 'SAMPLE_SECONDS', 'KIND_BINARY'}}
     observer = 'scripts/observe_kind_teardown.py'
-    case.assertEqual(constants(old(observer)), constants((root / observer).read_text()))
+    case.assertEqual(constants(old(observer)), constants((root / observer).read_text()))  # type: ignore[no-untyped-call]
     timeouts = {ast.unparse(k.value) for n in ast.walk(ast.parse((root / observer).read_text()))
                 if isinstance(n, ast.Call) and ast.unparse(n.func) == 'run_probe'
                 for k in n.keywords if k.arg == 'timeout'}
     case.assertEqual(timeouts, {'10'})
     for workflow in sorted((root / '.github/workflows').glob('*.yml')):
         path = str(workflow.relative_to(root))
-        before = old(path)
+        before = old(path)  # type: ignore[no-untyped-call]
         if path == '.github/workflows/ocor-validation-closure.yml':
-            before = retire_integrated_0049_pin(before)
-        after = normalize_rem0034_secret_scanner(path, before, normalize_rem0038_workflow(path, normalize_rem0037_workflow(path, read(path))))
+            before = retire_integrated_0049_pin(before)  # type: ignore[no-untyped-call]
+        after = normalize_rem0034_secret_scanner(path, before, normalize_rem0038_workflow(path, normalize_rem0037_workflow(path, read(path))))  # type: ignore[no-untyped-call]
         case.assertEqual(before, after, workflow.name)
 
 

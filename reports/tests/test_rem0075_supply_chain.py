@@ -241,3 +241,58 @@ name = "unversioned"
         sbom["metadata"]["properties"][0]["value"]
         == hashlib.sha256((tree / LOCK).read_bytes()).hexdigest()
     )
+
+
+def run_tool(tree: Path, environment: dict[str, str]) -> subprocess.CompletedProcess[bytes]:
+    return subprocess.run(
+        [sys.executable, str(TOOL)],
+        cwd=tree,
+        env=environment,
+        capture_output=True,
+        timeout=30,
+    )
+
+
+def tool_environment() -> dict[str, str]:
+    environment = os.environ.copy()
+    environment.update(
+        {
+            "OCOR_SCAN_ROOT": ".",
+            "OCOR_SCAN_OUTPUT": "out/typed",
+            "OCOR_SCANNER_VERSION": "1.1.0-test",
+        }
+    )
+    return environment
+
+
+def test_non_utf8_python_source_is_a_typed_finding(tree: Path) -> None:
+    put(tree / "bad.py", b"\xff\xfe")
+    result = run_tool(tree, tool_environment())
+    assert result.returncode == 1
+    assert result.stderr == b""
+    static = json.loads((tree / "out/typed/static.json").read_bytes())
+    assert [f["rule_id"] for f in static["findings"]] == ["PYTHON_ENCODING_ERROR"]
+
+
+@pytest.mark.parametrize("shape", ['["not-a-table"]', "{a = 1}", '"text"'])
+def test_malformed_package_tables_are_a_typed_finding(tree: Path, shape: str) -> None:
+    put(tree / LOCK, f"version = 1\npackage = {shape}\n".encode())
+    result = run_tool(tree, tool_environment())
+    assert result.returncode == 1
+    assert result.stderr == b""
+    dependencies = json.loads((tree / "out/typed/dependencies.json").read_bytes())
+    assert [f["rule_id"] for f in dependencies["findings"]] == ["LOCK_MALFORMED"]
+
+
+@pytest.mark.parametrize(
+    "missing", ["OCOR_SCAN_ROOT", "OCOR_SCAN_OUTPUT", "OCOR_SCANNER_VERSION"]
+)
+def test_missing_configuration_is_a_typed_error(tree: Path, missing: str) -> None:
+    environment = tool_environment()
+    del environment[missing]
+    result = run_tool(tree, environment)
+    assert result.returncode == 2
+    assert result.stderr == b""
+    payload = json.loads(result.stdout)
+    assert payload["result"] == "ERROR"
+    assert missing in payload["error"]

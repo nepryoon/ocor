@@ -1668,7 +1668,7 @@ Contratto prima del RED sugli script della riparazione del marker storico.
 
 ### Contratto dello script `red_oracle.py`
 
-Sorgente `/home/luca/.ocor-codex/rem-0019-marker/red_oracle.py`, 639 byte, SHA-256
+Sorgente `~/.ocor-codex/rem-0019-marker/red_oracle.py`, 639 byte, SHA-256
 `dcd6da6c93174dca1ebfa637dff9d2fdb5afd663c2b254105b8d5d98e345a0f1`: coincide con la
 riga dell'inventario. Lo script esegue `runpy` del modulo di test di 0049, costruisce un
 artefatto di backup con plaintext `PGDMP tenant-a evt-del` codificato in base64 e
