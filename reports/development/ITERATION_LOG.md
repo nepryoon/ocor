@@ -22191,3 +22191,26 @@ leggere il verdetto di OCOR-DEV-REM-0073-293dc969b156-0 in ~/.ocor-codex/verdict
   con i run della PR #1042; baseline_commit 44d48e149d86ccad401bccc38863206f1e436575.
 - Prossima azione: Presentare la richiesta di verifica `-independence-recheck` di OCOR-DEV-REM-0074 sull'HEAD a378918827d43e44257a3169125dd5320a7f9681 (verifier Kimi K3.1 Pro, Moonshot AI, nominato da OPENCODE-RUOLI), poi riprendere OCOR-DEV-REM-0075 da 42b74569296f93189747f822f62db8abde118e3d. E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
 - Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-17T02:53:21Z — REM-0075 iterazione 15 e GO di REM-0074
+
+- OpenCode, modello opencode-go/subq-savant-1.4-free, fornitore Subquadratic
+  (SUBQ-IMPLEMENTATORE, 2026-12-16). Implementatore di questa iterazione; i lavori
+  precedenti della riga 186 sono di Codex (OpenAI, gpt-6.3-astra).
+- OCOR-DEV-REM-0075, branch governed/ocor-dev-rem-0075-evidence-tools, commit
+  4d4120b5d3c00ff0112c52b2e8929d5259e1876f: port backup_oracle dello script
+  rem-0019-marker/red_oracle.py (sorgente sha256
+  dcd6da6c93174dca1ebfa637dff9d2fdb5afd663c2b254105b8d5d98e345a0f1, coerente con
+  l'inventario). RED con AttributeError, uscita sha256 e81aa0e0…649c48; GREEN con uscita
+  sha256 89f1e1af…5a5b; il digest storico della sezione verde
+  (d2d9d9bc3c91d9ebcb8ac0234ef6446195a389c0f5b51976ba70942c67f6b6f1) è riprodotto dal
+  test. Regressione 718 PASS, zero skip; ruff, mypy strict, language e piano PASS; guard
+  dell'aggregato 74 PASS e 558 sottocasi. inject500.py non è presente sulla macchina:
+  nessun byte, non portato. Il deposito raw 90b30fff è distinto dal commit RED 9099f7b6.
+- OCOR-DEV-REM-0074: verdetto OCOR-DEV-REM-0074-a378918827d4-3-independence-recheck-2
+  GO_FOR_EVIDENCE_SEAL di OpenCode Kimi K3.1 Pro (Moonshot AI), file sha256
+  5ad30966131fbd7717fc8167b56831c4ae37b5049856fb30e1332015dfb2fe63, sull'HEAD
+  a378918827d43e44257a3169125dd5320a7f9681. Il record è sigillato e la PR #1043 è
+  aperta. L'integrazione richiede l'allineamento a origin/main (merge non di soli
+  metadati), una nuova campagna qualificante e una nuova verifica.
+- Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
