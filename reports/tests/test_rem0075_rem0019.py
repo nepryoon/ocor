@@ -7054,6 +7054,400 @@ def test_role_scan_cycle9_matches_the_source_expressions(tool: Any) -> None:
     ]
 
 
+CYCLE9_REPAIR_CODE_HEAD = "3c2a95f4f00553b181e4ba2d54f69a7d7bd76d4c"
+CYCLE9_REPAIR_CYCLE8_CODE = "53c2e3d50f7d3d74677dde695dd89bdd079961f0"
+CYCLE9_REPAIR_REVIEW_ID = "OCOR-DEV-REM-0063-3c1fa6fa53a6-pre"
+CYCLE9_REPAIR_PRIOR_ID = "OCOR-DEV-REM-0063-23e92ef60dd8-pre"
+CYCLE9_REPAIR_D2_ID = "OCOR-DEV-REM-0063-d2e922ecb7c3-pre"
+
+
+def _cycle9_repair_record() -> dict[str, Any]:
+    """Synthetic REM-0063 cycle-9 record that satisfies the repair scan."""
+    reviewer = {
+        "agent": "Claude Code",
+        "model": "claude-fable-5-2",
+        "provider": "Anthropic",
+        "reserve": False,
+        "independence_limits": ["same model as an implementer of cycle 7"],
+    }
+    history_reviewer_xai = {
+        "agent": "Cursor CLI",
+        "model": "cursor-grok-4.6-xhigh",
+        "provider": "xAI",
+        "reserve": True,
+    }
+    history_reviewer_anthropic = {
+        "agent": "Claude Code",
+        "model": "claude-fable-5-2",
+        "provider": "Anthropic",
+        "reserve": False,
+    }
+    role_history = [
+        {
+            "request_id": CYCLE9_REPAIR_PRIOR_ID,
+            "result": "BLOCKING_FINDINGS",
+            "reviewed_head": "b" * 40,
+            **history_reviewer_xai,
+        },
+        {
+            "request_id": CYCLE9_REPAIR_D2_ID,
+            "result": "BLOCKING_FINDINGS",
+            "reviewed_head": "c" * 40,
+            **history_reviewer_anthropic,
+        },
+    ]
+    implementer = {"agent": "Grok Build", "model": "grok-4.7", "provider": "xAI"}
+    return {
+        "preventive_review": {
+            "request_id": CYCLE9_REPAIR_REVIEW_ID,
+            "result": "BLOCKING_FINDINGS",
+            "reviewed_head": "a" * 40,
+            "reviewer": reviewer,
+        },
+        "roles": {
+            "preventive_reviewer": {
+                **reviewer,
+                "request_id": CYCLE9_REPAIR_REVIEW_ID,
+                "result": "BLOCKING_FINDINGS",
+                "reviewed_head": "a" * 40,
+            },
+            "preventive_review_history": role_history,
+            "implementers": [
+                {
+                    **implementer,
+                    "scope": (
+                        "cycle 9 implementation; review "
+                        f"{CYCLE9_REPAIR_REVIEW_ID} recorded"
+                    ),
+                },
+                {**implementer, "scope": "previous cycle"},
+                {
+                    "agent": "DeepSeek",
+                    "model": "deepseek-v4-pro",
+                    "provider": "DeepSeek",
+                },
+                {
+                    "agent": "DeepSeek",
+                    "model": "deepseek-flash",
+                    "provider": "DeepSeek",
+                },
+                {
+                    "agent": "Claude Code",
+                    "model": "claude-opus-5-5",
+                    "provider": "Anthropic",
+                },
+            ],
+            "verifier_excluded_providers": ["xAI", "DeepSeek", "Anthropic", "Google"],
+        },
+        "preventive_review_history": [
+            {
+                "request_id": CYCLE9_REPAIR_PRIOR_ID,
+                "result": "BLOCKING_FINDINGS",
+                "reviewed_head": "b" * 40,
+                "reviewer": history_reviewer_xai,
+            },
+            {
+                "request_id": CYCLE9_REPAIR_D2_ID,
+                "result": "BLOCKING_FINDINGS",
+                "reviewed_head": "c" * 40,
+                "reviewer": history_reviewer_anthropic,
+            },
+        ],
+        "implementer": implementer,
+        "commit": CYCLE9_REPAIR_CODE_HEAD,
+        "repair_cycle_9": {
+            "code_commit": CYCLE9_REPAIR_CODE_HEAD,
+            "local_gate": {
+                "status": "PASS",
+                "git_diff_check": {
+                    "status": "NOT_GREEN",
+                    "disposition": "OPEN_PO_DECISION_REQUIRED",
+                },
+            },
+        },
+        "repair_cycle_8": {"code_commit": CYCLE9_REPAIR_CYCLE8_CODE},
+        "status": "CANDIDATE",
+        "claims": {
+            "E1": 0,
+            "E2": 0,
+            "Verified": 0,
+            "runtime_conformance": "NOT_ESTABLISHED",
+            "PoC_GO": "NO-GO",
+            "Production_readiness": "NO-GO",
+        },
+        "pre_campaign_gate": {
+            "git_diff_check": {
+                "status": "NOT_GREEN",
+                "disposition": "OPEN_PO_DECISION_REQUIRED",
+            }
+        },
+    }
+
+
+def _cycle9_repair_oracle(record: dict[str, Any], head: str) -> tuple[int, list[str]]:
+    """Transcription of rem-0063/cycle9/role_scan_cycle9_repair.py, without the tool."""
+    errors: list[str] = []
+    compared = [0]
+
+    def same(label: str, left: object, right: object) -> None:
+        compared[0] += 1
+        if left != right:
+            errors.append(f"{label} disagrees: {left!r} != {right!r}")
+
+    review = record["preventive_review"]
+    role = record["roles"]["preventive_reviewer"]
+    reviewer = review["reviewer"]
+    same("request_id", review["request_id"], role["request_id"])
+    same("request_id source", review["request_id"], CYCLE9_REPAIR_REVIEW_ID)
+    same("result", review["result"], role["result"])
+    same("result source", review["result"], "BLOCKING_FINDINGS")
+    same("reviewed_head", review["reviewed_head"], role["reviewed_head"])
+    for label in ("agent", "model", "provider", "reserve", "independence_limits"):
+        same(f"reviewer.{label}", reviewer[label], role[label])
+    same("reviewer.agent source", reviewer["agent"], "Claude Code")
+    same("reviewer.model source", reviewer["model"], "claude-fable-5-2")
+    same("reviewer.provider source", reviewer["provider"], "Anthropic")
+    same("reviewer.reserve source", reviewer["reserve"], False)
+
+    history = record["preventive_review_history"]
+    role_history = record["roles"]["preventive_review_history"]
+    by_request = {}
+    for item in role_history:
+        compared[0] += 1
+        if item["request_id"] in by_request:
+            errors.append(f"duplicate role history {item['request_id']}")
+        by_request[item["request_id"]] = item
+    seen: set[str] = set()
+    for item in history:
+        compared[0] += 1
+        if item["request_id"] in seen:
+            errors.append(f"duplicate history request {item['request_id']}")
+        seen.add(item["request_id"])
+        if item["request_id"] == review["request_id"]:
+            errors.append("history request id repeats the current review")
+        other = by_request.get(item["request_id"])
+        if other is None:
+            errors.append(f"history request {item['request_id']} missing from roles")
+            continue
+        same(f"history {item['request_id']} result", item["result"], other["result"])
+        same(
+            f"history {item['request_id']} reviewed_head",
+            item["reviewed_head"],
+            other["reviewed_head"],
+        )
+        for label in ("agent", "model", "provider"):
+            same(
+                f"history {item['request_id']} {label}",
+                item["reviewer"][label],
+                other[label],
+            )
+        same(
+            f"history {item['request_id']} reserve",
+            item["reviewer"]["reserve"],
+            other["reserve"],
+        )
+    compared[0] += 1
+    if set(by_request) != seen:
+        errors.append(
+            f"history request ids differ roles_only={sorted(set(by_request) - seen)} "
+            f"top_only={sorted(seen - set(by_request))}"
+        )
+    for required in (CYCLE9_REPAIR_PRIOR_ID, CYCLE9_REPAIR_D2_ID):
+        same(f"history contains {required}", required in seen, True)
+
+    implementer = record["implementer"]
+    listed = record["roles"]["implementers"]
+    matched = [
+        item
+        for item in listed
+        if item.get("agent") == implementer.get("agent")
+        and item.get("model") == implementer.get("model")
+        and item.get("provider") == implementer.get("provider")
+    ]
+    compared[0] += 1
+    if not matched:
+        errors.append("top-level implementer identity is absent from roles.implementers")
+    same("implementer.agent", implementer.get("agent"), "Grok Build")
+    same("implementer.model", implementer.get("model"), "grok-4.7")
+    same("implementer.provider", implementer.get("provider"), "xAI")
+    cycle9 = [
+        item
+        for item in listed
+        if item.get("agent") == "Grok Build"
+        and item.get("model") == "grok-4.7"
+        and item.get("provider") == "xAI"
+        and "cycle 9" in item.get("scope", "")
+    ]
+    compared[0] += 1
+    if len(cycle9) != 1:
+        errors.append(f"cycle-9 implementer entries: {len(cycle9)}")
+    deepseek = [item for item in listed if item.get("provider") == "DeepSeek"]
+    compared[0] += 1
+    if len(deepseek) < 2:
+        errors.append(f"DeepSeek implementer entries: {len(deepseek)}")
+    excluded = record["roles"]["verifier_excluded_providers"]
+    providers = {item.get("provider") for item in listed}
+    providers.add(reviewer.get("provider"))
+    for item in history:
+        providers.add(item["reviewer"]["provider"])
+    for provider in sorted(providers):
+        same(f"excluded contains {provider}", provider in excluded, True)
+    same("OpenAI excluded", "OpenAI" in excluded, False)
+    for required in ("xAI", "Google", "DeepSeek", "Anthropic"):
+        same(f"excluded required {required}", required in excluded, True)
+
+    same("commit", record["commit"], CYCLE9_REPAIR_CODE_HEAD)
+    same("argv head", head, CYCLE9_REPAIR_CODE_HEAD)
+    same(
+        "repair_cycle_9.code_commit",
+        record["repair_cycle_9"]["code_commit"],
+        CYCLE9_REPAIR_CODE_HEAD,
+    )
+    same(
+        "repair_cycle_8.code_commit",
+        record["repair_cycle_8"]["code_commit"],
+        CYCLE9_REPAIR_CYCLE8_CODE,
+    )
+    same("status", record["status"], "CANDIDATE")
+    claims = record["claims"]
+    same("claims.E1", claims.get("E1"), 0)
+    same("claims.E2", claims.get("E2"), 0)
+    same("claims.Verified", claims.get("Verified"), 0)
+    same("claims.runtime", claims.get("runtime_conformance"), "NOT_ESTABLISHED")
+    same("claims.PoC_GO", claims.get("PoC_GO"), "NO-GO")
+    same("claims.Production_readiness", claims.get("Production_readiness"), "NO-GO")
+    gate = record["pre_campaign_gate"]["git_diff_check"]
+    same("pre_campaign git_diff status", gate["status"], "NOT_GREEN")
+    same(
+        "pre_campaign git_diff disposition",
+        gate["disposition"],
+        "OPEN_PO_DECISION_REQUIRED",
+    )
+    cycle9_gate = record["repair_cycle_9"]["local_gate"]["git_diff_check"]
+    same("cycle9 git_diff status", cycle9_gate["status"], "NOT_GREEN")
+    same(
+        "cycle9 git_diff disposition",
+        cycle9_gate["disposition"],
+        "OPEN_PO_DECISION_REQUIRED",
+    )
+    same("cycle9 local gate", record["repair_cycle_9"]["local_gate"]["status"], "PASS")
+    same(
+        "cycle9 review recorded",
+        CYCLE9_REPAIR_REVIEW_ID in cycle9[0]["scope"] if cycle9 else False,
+        True,
+    )
+    return compared[0], errors
+
+
+def test_role_scan_cycle9_repair(tool: Any) -> None:
+    record = _cycle9_repair_record()
+    result = tool.role_scan_cycle9_repair(record, CYCLE9_REPAIR_CODE_HEAD)
+    assert result == {
+        "head": CYCLE9_REPAIR_CODE_HEAD,
+        "compared_fields": _cycle9_repair_oracle(record, CYCLE9_REPAIR_CODE_HEAD)[0],
+        "errors": [],
+    }
+    assert tool.CYCLE9_REPAIR_CODE_HEAD == CYCLE9_REPAIR_CODE_HEAD
+    assert tool.CYCLE9_REPAIR_CYCLE8_CODE == CYCLE9_REPAIR_CYCLE8_CODE
+    assert tool.CYCLE9_REPAIR_REVIEW_ID == CYCLE9_REPAIR_REVIEW_ID
+    assert tool.CYCLE9_REPAIR_PRIOR_ID == CYCLE9_REPAIR_PRIOR_ID
+    assert tool.CYCLE9_REPAIR_D2_ID == CYCLE9_REPAIR_D2_ID
+
+
+def test_role_scan_cycle9_repair_rejects_malformed_input(tool: Any) -> None:
+    record = _cycle9_repair_record()
+    for bad_record in (None, {}, [], "", 3, {"preventive_review": {}}):
+        with pytest.raises(ValueError):
+            tool.role_scan_cycle9_repair(bad_record, CYCLE9_REPAIR_CODE_HEAD)
+    for bad_head in (None, "", 3, ["a"]):
+        with pytest.raises(ValueError):
+            tool.role_scan_cycle9_repair(record, bad_head)
+    broken = _cycle9_repair_record()
+    broken["roles"]["implementers"] = [None]
+    with pytest.raises(ValueError):
+        tool.role_scan_cycle9_repair(broken, CYCLE9_REPAIR_CODE_HEAD)
+    broken = _cycle9_repair_record()
+    broken["preventive_review_history"][0]["reviewer"] = {"agent": "Codex"}
+    with pytest.raises(ValueError):
+        tool.role_scan_cycle9_repair(broken, CYCLE9_REPAIR_CODE_HEAD)
+    broken = _cycle9_repair_record()
+    broken["repair_cycle_9"]["local_gate"] = None
+    with pytest.raises(ValueError):
+        tool.role_scan_cycle9_repair(broken, CYCLE9_REPAIR_CODE_HEAD)
+    broken = _cycle9_repair_record()
+    broken["roles"]["verifier_excluded_providers"] = [1]
+    with pytest.raises(ValueError):
+        tool.role_scan_cycle9_repair(broken, CYCLE9_REPAIR_CODE_HEAD)
+    broken = _cycle9_repair_record()
+    broken["roles"]["implementers"][0]["scope"] = 3
+    with pytest.raises(ValueError):
+        tool.role_scan_cycle9_repair(broken, CYCLE9_REPAIR_CODE_HEAD)
+
+
+def test_role_scan_cycle9_repair_matches_the_source_expressions(tool: Any) -> None:
+    """Differential proof for the cycle-9 repair scan, row 294.
+
+    The oracle transcribes rem-0063/cycle9/role_scan_cycle9_repair.py: the same
+    comparisons over the preventive review, its role entry, the two review
+    histories, the implementers and the record facts. It imports no production
+    code and never runs the source.
+    """
+    record = _cycle9_repair_record()
+    assert tool.role_scan_cycle9_repair(record, CYCLE9_REPAIR_CODE_HEAD)["errors"] == []
+
+    def mutate(path: tuple[Any, ...], value: Any) -> dict[str, Any]:
+        changed = __import__("copy").deepcopy(record)
+        target: Any = changed
+        for key in path[:-1]:
+            target = target[key]
+        target[path[-1]] = value
+        return changed
+
+    duplicate_history = __import__("copy").deepcopy(record["preventive_review_history"][0])
+    mutations = [
+        (("preventive_review", "request_id"), "OCOR-DEV-REM-0063-zzz-pre"),
+        (("preventive_review", "reviewer", "model"), "claude-opus-5-5"),
+        (("preventive_review", "reviewer", "reserve"), True),
+        (("preventive_review", "reviewer", "independence_limits"), []),
+        (("preventive_review_history", 0, "reviewed_head"), "d" * 40),
+        (("preventive_review_history", 0, "reviewer", "agent"), "Codex"),
+        (("preventive_review_history", 0, "reviewer", "reserve"), False),
+        (("preventive_review_history", 0, "request_id"), CYCLE9_REPAIR_REVIEW_ID),
+        (("preventive_review_history",), [duplicate_history, duplicate_history]),
+        (("roles", "preventive_review_history"), []),
+        (("roles", "preventive_review_history", 0, "result"), "PASS"),
+        (("roles", "verifier_excluded_providers"), ["xAI", "DeepSeek", "Anthropic"]),
+        (
+            ("roles", "verifier_excluded_providers"),
+            ["xAI", "DeepSeek", "Anthropic", "Google", "OpenAI"],
+        ),
+        (("roles", "implementers", 2, "provider"), "Other"),
+        (("roles", "implementers", 0, "scope"), "cycle 9 implementation"),
+        (("roles", "implementers", 0, "scope"), "other"),
+        (("implementer", "model"), "grok-4.6"),
+        (("repair_cycle_9", "code_commit"), "0" * 40),
+        (("repair_cycle_8", "code_commit"), "0" * 40),
+        (("claims", "E1"), 1),
+        (("status",), "VERIFIED"),
+        (("pre_campaign_gate", "git_diff_check", "status"), "PASS"),
+        (("repair_cycle_9", "local_gate", "status"), "NOT_RUN"),
+    ]
+    for path, value in mutations:
+        changed = mutate(path, value)
+        expected = _cycle9_repair_oracle(changed, CYCLE9_REPAIR_CODE_HEAD)
+        result = tool.role_scan_cycle9_repair(changed, CYCLE9_REPAIR_CODE_HEAD)
+        assert (result["compared_fields"], result["errors"]) == expected, path
+        assert result["errors"], path
+
+    wrong_head = tool.role_scan_cycle9_repair(record, "0" * 40)
+    assert wrong_head["errors"] == _cycle9_repair_oracle(record, "0" * 40)[1]
+    assert wrong_head["errors"] == [
+        "argv head disagrees: "
+        "'0000000000000000000000000000000000000000' != "
+        "'3c2a95f4f00553b181e4ba2d54f69a7d7bd76d4c'"
+    ]
+
+
 COHERENCE_KEYS = {"agent", "iterations", "model", "provider", "role"}
 COHERENCE_ITALIAN = (
     r"\b(della|delle|degli|che|una|sono|nella|questo|questa|iterazione|decisione)\b"
