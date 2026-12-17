@@ -665,5 +665,118 @@ def main() -> int:
         return 2
 
 
+# -- REM-0049 producer profile (inventory row 189) -----------------------------
+# Ported from ~/.ocor-codex/rem-0049-tools/build_evidence.py, 610 lines, SHA-256
+# 01f646046f909ec1d44107cc30e281356b5feb9649427f8178e563542aea2654.
+# Only the pure transformations from data and observations to cited results are
+# ported: JUnit reading and counting, case identity, the failure excerpt and the
+# manifest insertion. Campaign orchestration, Git and file access, credential
+# loading, state and manifest writes are excluded and stay in the source record.
+# Every function rejects a wrong type with ValueError; it never mutates its
+# arguments and never touches the filesystem.
+
+
+def rem0049_junit_cases(xml_text: str) -> list[tuple[str, str, str]]:
+    """(classname, name, outcome) per testcase, exactly as the source loop."""
+    if not isinstance(xml_text, str):
+        raise ValueError("expected the JUnit XML text")
+    try:
+        root = ET.fromstring(xml_text)
+    except ET.ParseError as error:
+        raise ValueError("invalid JUnit XML") from error
+    out: list[tuple[str, str, str]] = []
+    for case in root.iter("testcase"):
+        classname, name = case.get("classname", ""), case.get("name", "")
+        outcome = "PASS"
+        for child in case:
+            if child.tag in ("failure", "error"):
+                outcome = "FAIL"
+            elif child.tag == "skipped":
+                outcome = "SKIPPED"
+        out.append((classname, name, outcome))
+    return out
+
+
+def rem0049_counts(cases: list[tuple[str, str, str]]) -> dict[str, int]:
+    """The source Counter over the third field, with not_executed fixed to 0."""
+    if not isinstance(cases, list):
+        raise ValueError("expected a list of cases")
+    for case in cases:
+        if (
+            not isinstance(case, tuple)
+            or len(case) != 3
+            or not all(isinstance(part, str) for part in case)
+        ):
+            raise ValueError("expected (classname, name, outcome) strings")
+    counter = Counter(outcome for *_, outcome in cases)
+    return {
+        "passed": counter["PASS"],
+        "failed": counter["FAIL"],
+        "skipped": counter["SKIPPED"],
+        "not_executed": 0,
+    }
+
+
+def rem0049_node_id(classname: str, name: str) -> str:
+    """The source's pytest node id for a JUnit testcase."""
+    if not isinstance(classname, str) or not isinstance(name, str):
+        raise ValueError("expected strings")
+    return "ocor-runtime/" + classname.replace(".", "/") + ".py::" + name
+
+
+def rem0049_base_name(name: str) -> str:
+    """The source's parametrisation stripping."""
+    if not isinstance(name, str):
+        raise ValueError("expected a test name")
+    return re.sub(r"\[.*", "", name)
+
+
+def rem0049_excerpt(text: str) -> bytes:
+    """The source's failure lines and final counters, as UTF-8 bytes."""
+    if not isinstance(text, str):
+        raise ValueError("expected the pytest output text")
+    return (
+        "".join(
+            line + "\n"
+            for line in text.splitlines()
+            if line.startswith(("FAILED ", "ERROR "))
+            or re.match(r"^=*\s*\d+ (failed|passed|error)", line)
+        )
+    ).encode()
+
+
+def rem0049_manifest_prepend(
+    manifest: dict[str, Any],
+    new_name: str,
+    task_id: str,
+    data: bytes,
+    raw: bytes,
+) -> dict[str, Any]:
+    """A copy of the manifest with the record and its raw log prepended."""
+    if not isinstance(manifest, dict) or not isinstance(manifest.get("artifacts"), list):
+        raise ValueError("expected a manifest with an artifacts list")
+    if not isinstance(new_name, str) or not new_name.endswith(".json"):
+        raise ValueError("expected the record file name")
+    if not isinstance(task_id, str) or not task_id:
+        raise ValueError("expected a task id")
+    if not isinstance(data, bytes) or not isinstance(raw, bytes):
+        raise ValueError("expected the record and raw bytes")
+    artifacts = manifest["artifacts"]
+    for artifact in artifacts:
+        if not isinstance(artifact, dict) or not isinstance(artifact.get("path"), str):
+            raise ValueError("expected artifact entries with a path")
+        if artifact["path"] in (new_name, new_name.removesuffix(".json") + ".log"):
+            raise ValueError("the record is already listed")
+    entries = [
+        {"path": new_name, "sha256": sha(data), "task_id": task_id},
+        {
+            "path": new_name.removesuffix(".json") + ".log",
+            "sha256": sha(raw),
+            "task_id": task_id + "-RAW",
+        },
+    ]
+    return dict(manifest, artifacts=entries + artifacts)
+
+
 if __name__ == "__main__":
     sys.exit(main())

@@ -264,3 +264,149 @@ def test_interrupted_junit_is_only_a_diagnostic(builder: Any) -> None:
     assert json.loads(log.bytes())["output"].encode() == data
     with pytest.raises(ValueError):
         builder.artifact(builder.Log(), "task-junit", "note", data)
+
+
+# -- REM-0049 producer profile (inventory row 189) -----------------------------
+
+
+def _junit_document(cases: list[tuple[str | None, str | None, list[str]]]) -> str:
+    suite = ET.Element("testsuite")
+    for classname, name, children in cases:
+        case = ET.SubElement(suite, "testcase")
+        if classname is not None:
+            case.set("classname", classname)
+        if name is not None:
+            case.set("name", name)
+        for child in children:
+            ET.SubElement(case, child)
+    return ET.tostring(suite, encoding="unicode")
+
+
+def _source_junit_cases(xml_text: str) -> list[tuple[str, str, str]]:
+    """The REM-0049 source loop, transcribed from its body."""
+    out = []
+    for case in ET.fromstring(xml_text).iter("testcase"):
+        outcome = "PASS"
+        for child in case:
+            if child.tag in ("failure", "error"):
+                outcome = "FAIL"
+            elif child.tag == "skipped":
+                outcome = "SKIPPED"
+        out.append((case.get("classname", ""), case.get("name", ""), outcome))
+    return out
+
+
+def test_rem0049_junit_cases_matches_the_source_loop(builder: Any) -> None:
+    classnames = ["", "a.b", "ocor.dev.foo"]
+    names = ["", "t[1]", "case[x-y]"]
+    children = [[], ["failure"], ["skipped"], ["error"], ["failure", "skipped"], ["skipped", "failure"], ["system-out"]]
+    documents = [
+        _junit_document([(c, n, ch)])
+        for c in classnames
+        for n in names
+        for ch in children
+    ] + [
+        _junit_document([(None, None, [])]),
+        _junit_document([("x", "y", []), ("x", "y", ["failure"]), ("", "", ["skipped"])]),
+    ]
+    for document in documents:
+        assert builder.rem0049_junit_cases(document) == _source_junit_cases(document)
+    with pytest.raises(ValueError):
+        builder.rem0049_junit_cases("<testsuite>")
+    with pytest.raises(ValueError):
+        builder.rem0049_junit_cases(b"<testsuite />")
+
+
+def test_rem0049_counts_matches_the_source_counter(builder: Any) -> None:
+    outcomes = ["PASS", "FAIL", "SKIPPED", "OTHER", "PASS"]
+    from collections import Counter
+
+    counter = Counter(outcomes)
+    expected = {"passed": counter["PASS"], "failed": counter["FAIL"], "skipped": counter["SKIPPED"], "not_executed": 0}
+    cases = [(f"c{i}", f"n{i}", o) for i, o in enumerate(outcomes)]
+    assert builder.rem0049_counts(cases) == expected
+    assert builder.rem0049_counts([]) == {"passed": 0, "failed": 0, "skipped": 0, "not_executed": 0}
+    for bad in ((), "PASS", [("a", "b")], [("a", "b", 1)], [None]):
+        bad_any: Any = bad
+        with pytest.raises(ValueError):
+            builder.rem0049_counts(bad_any)
+
+
+def test_rem0049_case_identity_matches_the_source(builder: Any) -> None:
+    for classname in ("", "a.b", "pkg.mod.Class"):
+        for name in ("", "t", "t[1]", "t[a-b]"):
+            assert builder.rem0049_node_id(classname, name) == "ocor-runtime/" + classname.replace(".", "/") + ".py::" + name
+    for name in ("t", "t[1]", "t[a][b]", "t[x\ny]", "[only]"):
+        assert builder.rem0049_base_name(name) == __import__("re").sub(r"\[.*", "", name)
+    bad_values: tuple[Any, ...] = (None, 1, True, b"x", [])
+    for bad in bad_values:
+        bad_any: Any = bad
+        with pytest.raises(ValueError):
+            builder.rem0049_node_id(bad_any, "t")
+        with pytest.raises(ValueError):
+            builder.rem0049_node_id("a", bad_any)
+        with pytest.raises(ValueError):
+            builder.rem0049_base_name(bad_any)
+
+
+def test_rem0049_excerpt_matches_the_source_regex(builder: Any) -> None:
+    import re as re_module
+
+    texts = [
+        "",
+        "FAILED a.py::t - AssertionError\nERROR b.py::u - ValueError\n",
+        "================ 3 failed, 2 passed in 1.0s ================\n",
+        "===== 1 passed, 1 skipped in 0.1s =====",
+        "no summary here\n",
+        "FAILED without newline",
+        "= 12 errors in 3s",
+    ]
+    for text in texts:
+        expected = (
+            "".join(
+                line + "\n"
+                for line in text.splitlines()
+                if line.startswith(("FAILED ", "ERROR ")) or re_module.match(r"^=*\s*\d+ (failed|passed|error)", line)
+            )
+        ).encode()
+        assert builder.rem0049_excerpt(text) == expected
+    bad_texts: tuple[Any, ...] = (None, 1, b"text", [])
+    for bad in bad_texts:
+        bad_any: Any = bad
+        with pytest.raises(ValueError):
+            builder.rem0049_excerpt(bad_any)
+
+
+def test_rem0049_manifest_prepend_prepends_a_copy(builder: Any) -> None:
+    manifest = {"artifacts": [{"path": "old.json", "sha256": "0" * 64, "task_id": "OLD"}], "other": 1}
+    data, raw = b"record", b"raw"
+    result = builder.rem0049_manifest_prepend(manifest, "T.requalified.json", "T", data, raw)
+    assert manifest == {"artifacts": [{"path": "old.json", "sha256": "0" * 64, "task_id": "OLD"}], "other": 1}
+    assert result["other"] == 1
+    assert result["artifacts"] == [
+        {"path": "T.requalified.json", "sha256": hashlib.sha256(data).hexdigest(), "task_id": "T"},
+        {"path": "T.requalified.log", "sha256": hashlib.sha256(raw).hexdigest(), "task_id": "T-RAW"},
+        {"path": "old.json", "sha256": "0" * 64, "task_id": "OLD"},
+    ]
+    bad_manifests: tuple[Any, ...] = (
+        None,
+        {},
+        {"artifacts": {}},
+        {"artifacts": ["old.json"]},
+        {"artifacts": [{"sha256": "0"}]},
+        {"artifacts": [{"path": "T.requalified.json"}]},
+        {"artifacts": [{"path": "T.requalified.log"}]},
+    )
+    for bad_manifest in bad_manifests:
+        bad_any: Any = bad_manifest
+        with pytest.raises(ValueError):
+            builder.rem0049_manifest_prepend(bad_any, "T.requalified.json", "T", data, raw)
+    for bad_name, bad_task, bad_data in (
+        ("T.requalified.log", "T", data),
+        ("T.requalified.json", "", data),
+        ("T.requalified.json", "T", "record"),
+    ):
+        with pytest.raises(ValueError):
+            builder.rem0049_manifest_prepend({"artifacts": []}, bad_name, bad_task, bad_data, raw)
+    with pytest.raises(ValueError):
+        builder.rem0049_manifest_prepend({"artifacts": []}, "T.requalified.json", "T", data, "raw")

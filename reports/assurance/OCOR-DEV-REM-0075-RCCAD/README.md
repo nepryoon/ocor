@@ -4593,3 +4593,135 @@ controllo non si applica.
 
 Nessun credito alla campagna successiva; sigilli, stato probatorio e claim
 invariati.
+
+## REM-0075, iterazione 43 di stima 3, senza limite di iterazioni per decisione del PO
+
+Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa iterazione;
+i lavori precedenti sono di Codex (OpenAI, `gpt-6.3-astra`) e di OpenCode con
+SubQ Savant 1.4. Iterazione 43, ciclo 0. Passaggio di mano ricontrollato prima
+dell'uso: HEAD `f95feeb1`, worktree pulito e allineato al remoto, suite degli
+strumenti di evidenza 840 PASS e zero skip prima delle modifiche.
+
+La decisione `REM-0075-TRANSFER-PERIMETER (2026-12-17)` ha adottato l'opzione 1,
+il trasferimento completo delle righe residue, una per iterazione. Questa
+iterazione prosegue il trasferimento. Scelta della riga: la prima riga della
+famiglia `produce` non coperta da una sezione di port del dossier. Le righe
+185-188 lo sono (185 dal builder di 0061, 186-188 dalle proiezioni di REM-0019);
+la riga 189 non compare in nessuna sezione successiva all'iterazione 10, con
+sorgente presente e digest coincidente.
+
+### Inventario residuo rimisurato
+
+Comando: lettura delle righe 111–315 di questo dossier, scarto delle sette righe
+`ops`, verifica della presenza di ciascun percorso nella posizione originale
+`~/.ocor-codex/<percorso>` con `os.path.isfile` senza link e confronto dello
+SHA-256 dichiarato.
+
+Esito: 205 righe di tabella, 198 dopo lo scarto delle sette righe `ops`; 184
+presenti nella posizione originale con digest coincidente; 14 assenti, nessun
+digest difforme. Tredici assenze sono quelle già coperte dalle fonti
+alternative dichiarate all'iterazione 10; la quattordicesima è la riga 133
+`rem-0019-r1m/check_evidence.py`, non elencata là, della cui assenza do atto
+senza attribuirle una copia. La misura coincide con quella delle iterazioni
+25–42.
+
+### Sorgente
+
+- `rem-0049-tools/build_evidence.py`, riga 189 dell'inventario, SHA-256
+  `01f646046f909ec1d44107cc30e281356b5feb9649427f8178e563542aea2654`,
+  610 righe, file regolare senza link nella posizione originale, con digest
+  coincidente; riscontro `development/EXECUTION_STATE.json:111560`.
+- La classificazione dell'iterazione 10 assegna la riga alla famiglia
+  `produce`: «Generazione di record, lettura JUnit, raw, manifest e sigilli».
+  Per i programmi misti si trasferisce solo la trasformazione da dati o
+  osservazioni a risultati citati. Restano fuori l'orchestrazione della
+  campagna, l'accesso a Git e al filesystem, il caricamento di credenziali, le
+  scritture di stato e di manifest e la sigillatura.
+
+### Port
+
+Funzioni pure aggiunte a `scripts/evidence_tools/build_0061.py`, nella sezione
+`REM-0049 producer profile (inventory row 189)`. Nessuna legge il filesystem,
+avvia processi o muta i propri argomenti.
+
+- `rem0049_junit_cases(xml_text)`: una tupla `(classname, name, outcome)` per
+  ogni `testcase`, nell'ordine del documento. `outcome` è `PASS`, `FAIL` per
+  `failure` o `error` e `SKIPPED` per `skipped`; come nel sorgente, con più figli
+  vince l'ultimo nell'ordine. Gli attributi mancanti valgono `""`, come
+  `case.get(nome, "")`. Un XML malformato dà `ValueError`.
+- `rem0049_counts(cases)`: il `Counter` del sorgente sul terzo campo, con
+  `passed`, `failed`, `skipped` e `not_executed` fissato a 0; un esito non
+  previsto non è contato.
+- `rem0049_node_id(classname, name)`: `ocor-runtime/` più `classname` con i
+  punti sostituiti da barre, `.py::` e `name`.
+- `rem0049_base_name(name)`: `re.sub(r"\[.*", "", name)`.
+- `rem0049_excerpt(text)`: le righe che iniziano con `FAILED ` o `ERROR ` o che
+  corrispondono a `^=*\s*\d+ (failed|passed|error)`, unite con a capo finale e
+  codificate in UTF-8.
+- `rem0049_manifest_prepend(manifest, new_name, task_id, data, raw)`: una copia
+  del manifest con davanti le due voci del record e del suo raw, con
+  `sha256` dei byte e `task_id` e `task_id-RAW`. Il manifest ricevuto non
+  cambia; un percorso già elencato o una voce senza `path` danno `ValueError`.
+
+Ogni funzione rifiuta con `ValueError` tipi sbagliati (booleani al posto di
+interi o stringhe, bytes al posto di testo, contenitori sbagliati).
+
+### Oracoli
+
+Dal corpo del sorgente, senza importare codice di produzione:
+
+- `test_rem0049_junit_cases_matches_the_source_loop`: trascrive il ciclo del
+  sorgente e lo confronta sul prodotto di tre `classname`, tre `name` e sette
+  combinazioni di figli (compresi `failure` più `skipped` nei due ordini), più
+  un caso senza attributi e un documento con più casi.
+- `test_rem0049_counts_matches_the_source_counter`: confronto con
+  `collections.Counter` sugli stessi esiti, compresi uno sconosciuto e la lista
+  vuota.
+- `test_rem0049_case_identity_matches_the_source`: confronto con le espressioni
+  del sorgente per 12 coppie e 5 nomi, compresi parametri multipli e un nome
+  con a capo.
+- `test_rem0049_excerpt_matches_the_source_regex`: confronto con la stessa
+  espressione regolare su sette testi, compresi vuoto, righe `FAILED`/`ERROR`,
+  riepiloghi con `=` e senza, e una riga senza a capo finale.
+- `test_rem0049_manifest_prepend_prepends_a_copy`: valore atteso esplicito,
+  immutabilità dell'argomento e sette manifest non validi o già elencati.
+
+Controprove: per ogni funzione, tipi sbagliati e valori fuori forma sono
+rifiutati con `ValueError`.
+
+### Limiti
+
+Le funzioni riproducono soltanto i predicati e le trasformazioni sui dati. Non
+eseguono la campagna, non leggono Git né il repository, non caricano
+credenziali e non scrivono record o manifest: l'evidenza resta quella del
+sorgente, al digest dichiarato. I risultati sono diagnostici, senza credito di
+qualifica. Rollback per revert del passo.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_build_0061.py -k rem0049 --tb=short`.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (funzioni assenti, modulo al commit `f95feeb1`) | uscita 1, 5 FAILED con `AttributeError`, 52 deselected | grezza `974d10236f008fc64d2acaedb9ef2614a15a5dd33fd81f931ef0dac7993df596` |
+| GREEN | uscita 0, 5 PASS, 52 deselected | grezza `8692b33696646b7cb95bacacedf62d30da69176012ff1cd7636cc75a37cae068`; modulo intero: 57 PASS, zero skip |
+
+### Gate sull'head di lavoro
+
+| Passo | Esito |
+| --- | --- |
+| `sha256sum -c inputs/normative/SHA256SUMS` | PASS, 8/8 |
+| suite degli strumenti di evidenza (`reports/tests/test_rem0075_*.py`, `test_rem0034_secret_registry.py`) | 845 PASS, zero skip (erano 840: cinque casi nuovi) |
+| `ruff 0.13.1` sui due file | PASS |
+| `mypy` (configurazione del repository, strict) | PASS, 168 file |
+| `validate_language_policy.py` | PASS |
+| `validate_rccad.py` | `PASS_LOCAL_PRECHECK` |
+| `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension` | PASS, 37 PASS e 2 NOT_EXECUTED (markdownlint e Mermaid esterni); file di piano invariati |
+| `validate_evidence_input_drift.py --root .` | PASS, 980 input, 75 task, nessuna deriva |
+| guard dell'aggregato (`test_kind_teardown_observation.py`, `test_qualifying_campaign_guard.py`) | 217 PASS, 558 sottocasi |
+
+Nessuna campagna in questa iterazione: il perimetro del trasferimento è ancora
+aperto, la campagna qualificante si esegue quando l'unità è completa.
+Nessun credito alla campagna successiva; sigilli, stato probatorio e claim
+invariati.
