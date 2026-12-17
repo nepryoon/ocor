@@ -3862,3 +3862,144 @@ il modulo di produzione.
 - Guard dell'aggregato: `test_kind_teardown_observation.py`, 74 PASS e 558 sottocasi.
 
 Nessun credito alla campagna successiva; sigilli, stato probatorio e claim invariati.
+
+## REM-0075, iterazione 36 di stima 3, senza limite di iterazioni per decisione del PO
+
+Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa iterazione;
+i lavori precedenti sono di Codex (OpenAI, `gpt-6.3-astra`).
+Iterazione 36, ciclo 0. Inventario residuo rimisurato e contratto prima del RED
+sulla riga 152, la prima riga residua in ordine di tabella dopo il port della
+riga 151: la variante del probe di mutazione di 0058, che lavora in place sul
+sorgente congelato e conserva separatamente il controllo senza mutazione.
+Passaggio di mano ricontrollato prima dell'uso: HEAD `724038a0`, worktree
+pulito, modulo ereditato con 202 test preesistenti, tutti verdi nel run
+finale insieme ai 5 nuovi (207 PASS), inventario rieseguito e coincidente
+con quello ereditato.
+
+### Inventario residuo rimisurato
+
+Comando: lettura delle righe 111–315 di questo dossier, scarto delle sette
+righe `ops` e dei cinque nomi già trasferiti (`check_evidence.py`,
+`ast_compare.py`, `register_control_plane.py`, `supply_chain.py`,
+`supply_scan.py`), verifica della presenza di ciascun percorso nella
+posizione originale `~/.ocor-codex/<percorso>` con `os.path.isfile` senza link
+e confronto dello SHA-256 dichiarato.
+
+Esito: 198 righe dopo lo scarto delle righe `ops`; 184 presenti nella
+posizione originale con digest coincidente; 14 assenti, nessun digest
+difforme. Tredici assenze sono quelle già coperte dalle fonti alternative
+dichiarate all'iterazione 10; la quattordicesima è la riga 133
+`rem-0019-r1m/check_evidence.py`, non elencata là, della cui assenza do atto
+senza attribuirle una copia: la famiglia `check_evidence.py` è già stata
+portata da altre copie presenti. La misura coincide con quella registrata
+all'iterazione 10 per le righe elencate e rimisurata alle iterazioni 25–35.
+
+### Sorgente
+
+- `ocor-dev-0058/repair2/mutation_probe.py`, riga 152 dell'inventario,
+  SHA-256
+  `a1ca988489126e7cf47e832d2f8c0ac695d7f14bcd77d59bbe8ede977cd2d1b9`,
+  52 righe, presente nella posizione originale con digest coincidente;
+  riscontro `evidence/G5/OCOR-DEV-0058.json:137`.
+- La classificazione dell'iterazione 10 assegna la riga 152 alla classe PORT:
+  «Esito per mutante e sintesi dei sopravvissuti o del ripristino nei record
+  G5 di 0051–0055 e 0058–0059. Conservare separatamente il risultato del
+  controllo senza mutazione». Lo script di 0058 legge il sorgente di
+  `memory/promotion.py`, porta una tabella di 19 mutanti `(nome, vecchio,
+  nuovo)`, pretende che ogni frammento vecchio compaia esattamente una volta,
+  scrive il testo mutato in place, esegue la suite del task, registra codice di
+  uscita, uccisione, prima riga di fallimento, equivalenza dichiarata e sua
+  motivazione, ripristina l'originale in `finally` e verifica il digest,
+  scrive il documento dei risultati ordinato.
+
+### Port
+
+Solo logica pura: nessun processo, thread, Docker, filesystem, rete o tempo
+reale; l'esecuzione della suite arriva come funzione del chiamante e le sue
+uscite come dati.
+
+- `first_failure(stdout)`: la prima riga dell'uscita che inizia con `FAILED` o
+  `ERROR`, come lista di zero o un elemento, la stessa comprensione del
+  sorgente. `stdout` è una stringa.
+- `in_place_outcome(name, exit_code, stdout, equivalents)`: la voce del probe
+  in place, con i cinque campi del sorgente: `exit_code`, `killed` (vero se e
+  solo se il codice di uscita è diverso da zero), `first_failure`,
+  `equivalent` (vero solo se il nome è dichiarato equivalente e l'uscita è
+  zero) e `equivalence_reason` (la motivazione dichiarata, presente anche
+  quando il mutante è ucciso). `equivalents` è una mappa di nomi in
+  motivazioni non vuote.
+- `in_place_probe(source, mutants, run, equivalents)`: il documento delle
+  esecuzioni. Ogni mutante è una terna `(nome, vecchio, nuovo)`, applicata
+  sempre al sorgente originale con `mutant_source`; `run(nome, sorgente)`
+  restituisce la riga del tentativo con esattamente `exit_code` e `stdout`.
+  Restituisce la mappa nome → voce nell'ordine della tabella. I nomi sono
+  unici.
+- `in_place_document(outcomes)`: il documento scritto dal sorgente, con le
+  voci validate chiuse e serializzate in ordine di nome, indentate di due
+  spazi e con un a capo finale.
+
+Ogni funzione rifiuta con `ValueError` tipi sbagliati, booleani al posto di
+interi, stringhe vuote dove la norma chiede un nome o una motivazione, terne di
+mutante non di tre elementi, nomi ripetuti, righe di tentativo con chiavi
+mancanti o in più e `killed` incoerente con il codice di uscita.
+
+### Oracoli
+
+Dal corpo del sorgente:
+
+- `first_failure`: tabella di verità su uscita senza righe utili, una riga
+  `FAILED`, una riga `ERROR`, più righe utili (vince la prima), riga `failed`
+  minuscola ignorata.
+- `in_place_outcome`: la tabella di verità di `equivalent` per nome
+  dichiarato e non dichiarato, con codice zero e diverso da zero; la
+  motivazione presente anche con mutante ucciso.
+- `in_place_probe`: la sequenza delle chiamate registrata dal runner di prova
+  è un tentativo per mutante, ciascuno costruito sull'originale; un nome
+  ripetuto e un frammento assente o ripetuto sono rifiutati.
+- `in_place_document`: uguaglianza con
+  `json.dumps(rows, indent=2, sort_keys=True) + "\n"`, la stessa espressione
+  del sorgente, e il caso vuoto `{}`.
+- Prova differenziale `test_in_place_probe_matches_the_source_loop`:
+  l'oracolo trascrive dal sorgente il ciclo con l'asserzione di unicità, la
+  sostituzione sull'originale, la comprensione della prima riga di fallimento,
+  l'espressione di equivalenza e `json.dumps(..., indent=2, sort_keys=True)`,
+  e confronta il port su tre tabelle sintetiche; l'oracolo non importa codice
+  di produzione.
+
+Controprove: per ogni funzione, tipi sbagliati (`None`, bool al posto di
+intero, float al posto di intero, bytes al posto di stringhe, tuple di
+lunghezza sbagliata, mapping con chiavi non ammesse) sono rifiutati con
+`ValueError`.
+
+### Limiti
+
+Non esegue la suite, non scrive né muta alcun file e non legge il repository:
+riproduce i soli predicati sui dati, al digest dichiarato. Non attesta che i
+mutanti reali siano stati uccisi né che il difetto esista nel runtime
+corrente: i risultati sono diagnostici, senza credito di qualifica. Le righe
+153–155 e 177 restano da portare. Rollback per revert del passo.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0019.py -k 'first_failure or in_place' --tb=line`.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (funzioni assenti, modulo al commit precedente) | uscita 1, 5 FAILED con `AttributeError`, 202 deselected | grezza `cf732d2c2f17b55feb46a11a5bd348a3242724f9d2a44f26291ba42c914e9564` |
+| GREEN | uscita 0, 5 PASS, 202 deselected | grezza `76e67aa6fdf9c32914708f1212de0c6c0023e5036c4b09084cfe003d8e91c65b`; modulo intero: 207 PASS, zero skip |
+
+- Regressione `ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py --tb=short`: 818 PASS, zero skip.
+- `ruff 0.13.1` sui due file: PASS. `mypy --strict` sul modulo: PASS.
+  `validate_language_policy.py`: PASS. `validate_rccad.py`: PASS_LOCAL_PRECHECK.
+  `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension`:
+  PASS, 37 controlli PASS e 2 NOT_EXECUTED; i due file di piano invariati.
+  `validate_evidence_input_drift.py --root .`: PASS, 980 input, nessuna deriva.
+- Guard dell'aggregato: `test_kind_teardown_observation.py`, 74 PASS e 558 sottocasi.
+
+Modulo `scripts/evidence_tools/rem0019.py`, SHA-256
+`a3210749725eee16648b6119ace155bbf55153a405757366c8e8ae17aa14b470`;
+modulo di test SHA-256
+`4b465d8e08dca433767edbd65eb18912f268a0d7cdfd29747548a156767c8fda`.
+
+Nessun credito alla campagna successiva; sigilli, stato probatorio e claim invariati.

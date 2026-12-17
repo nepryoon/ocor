@@ -3479,3 +3479,147 @@ def probe_entries_document(entries: object) -> bytes:
             "summary": summary,
         }
     return _encode(checked)
+
+
+def first_failure(stdout: object) -> list[str]:
+    """First failing line of a probe run, as the source selects it.
+
+    Ports ``[l for l in p.stdout.splitlines() if l.startswith(('FAILED',
+    'ERROR'))][:1]`` of ocor-dev-0058/repair2/mutation_probe.py, SHA-256
+    a1ca988489126e7cf47e832d2f8c0ac695d7f14bcd77d59bbe8ede977cd2d1b9.
+    """
+    if type(stdout) is not str:
+        raise ValueError("stdout")
+    return [
+        line for line in stdout.splitlines() if line.startswith(("FAILED", "ERROR"))
+    ][:1]
+
+
+def _equivalents(value: object) -> dict[str, str]:
+    row = _row(value, "equivalents")
+    declared: dict[str, str] = {}
+    for name, reason in row.items():
+        _text(name, "equivalent name")
+        declared[name] = _text(reason, "equivalence reason")
+    return declared
+
+
+def in_place_outcome(
+    name: object, exit_code: object, stdout: object, equivalents: object
+) -> Row:
+    """One mutant row of ocor-dev-0058/repair2/mutation_probe.py.
+
+    Ports ``out[name] = {'exit_code', 'killed', 'first_failure',
+    'equivalent', 'equivalence_reason'}``: equivalence is accepted only for
+    a declared name whose run exited zero, while the declared reason is
+    recorded even when the mutant was killed.
+    """
+    mutant = _text(name, "mutant name")
+    code = _integer(exit_code, "exit code")
+    declared = _equivalents(equivalents)
+    return {
+        "exit_code": code,
+        "killed": code != 0,
+        "first_failure": first_failure(stdout),
+        "equivalent": mutant in declared and code == 0,
+        "equivalence_reason": declared.get(mutant),
+    }
+
+
+def _in_place_mutant(value: object) -> tuple[str, str, str]:
+    if not isinstance(value, (list, tuple)) or len(value) != 3:
+        raise ValueError("mutant")
+    name, old, new = value
+    if type(new) is not str:
+        raise ValueError("replacement")
+    return _text(name, "mutant name"), _text(old, "fragment"), new
+
+
+def _in_place_attempt(value: object) -> Row:
+    row = _row(value, "attempt")
+    if set(row) != {"exit_code", "stdout"}:
+        raise ValueError("attempt")
+    code = _integer(row["exit_code"], "exit code")
+    if type(row["stdout"]) is not str:
+        raise ValueError("stdout")
+    return {"exit_code": code, "stdout": row["stdout"]}
+
+
+def in_place_probe(
+    source: object,
+    mutants: object,
+    run: Callable[[str, str], object],
+    equivalents: object,
+) -> Row:
+    """The in-place mutation record of ocor-dev-0058/repair2/mutation_probe.py.
+
+    Each mutant of the table is applied to the original source, never to a
+    text already mutated, and run in table order through ``run``, which
+    returns the attempt row (exit code and stdout). The restoration of the
+    file is orchestration and stays outside; the source is immutable here.
+    """
+    if type(source) is not str:
+        raise ValueError("source")
+    if not isinstance(mutants, list):
+        raise ValueError("mutants")
+    if not callable(run):
+        raise ValueError("run")
+    declared = _equivalents(equivalents)
+    table = [_in_place_mutant(item) for item in mutants]
+    names = [name for name, _, _ in table]
+    _require(len(set(names)) == len(names), "mutant name")
+    outcomes: Row = {}
+    for name, old, new in table:
+        attempt = _in_place_attempt(run(name, mutant_source(source, old, new)))
+        outcomes[name] = in_place_outcome(
+            name, attempt["exit_code"], attempt["stdout"], declared
+        )
+    return outcomes
+
+
+def in_place_document(outcomes: object) -> bytes:
+    """The in-place probe document of 0058, in canonical order.
+
+    Ports ``Path(sys.argv[1]).write_text(json.dumps(out, indent=2,
+    sort_keys=True) + "\\n")``: rows are validated closed, the kill flag and
+    the equivalence flag must be consistent with the exit code and the
+    declared reason, then serialized sorted by name with a final newline.
+    """
+    rows = _row(outcomes, "outcomes")
+    checked: Row = {}
+    for name, outcome in rows.items():
+        _text(name, "outcome name")
+        row = _row(outcome, "outcome")
+        if set(row) != {
+            "exit_code",
+            "killed",
+            "first_failure",
+            "equivalent",
+            "equivalence_reason",
+        }:
+            raise ValueError("outcome")
+        code = _integer(row["exit_code"], "exit code")
+        killed = row["killed"]
+        if type(killed) is not bool or killed is not (code != 0):
+            raise ValueError("killed")
+        failure = row["first_failure"]
+        if not isinstance(failure, list) or len(failure) > 1:
+            raise ValueError("first_failure")
+        for item in failure:
+            _text(item, "first failure")
+        equivalent = row["equivalent"]
+        if type(equivalent) is not bool:
+            raise ValueError("equivalent")
+        reason = row["equivalence_reason"]
+        if reason is not None:
+            _text(reason, "equivalence reason")
+        if equivalent != (reason is not None and code == 0):
+            raise ValueError("equivalent")
+        checked[name] = {
+            "exit_code": code,
+            "killed": killed,
+            "first_failure": list(failure),
+            "equivalent": equivalent,
+            "equivalence_reason": reason,
+        }
+    return _encode(checked)

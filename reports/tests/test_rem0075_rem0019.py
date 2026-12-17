@@ -3382,3 +3382,211 @@ def test_denial_probe_matches_the_source_loop(tool: Any) -> None:
     assert tool.probe_entries_document(oracle_rows) == (
         json.dumps(oracle_rows, indent=2, sort_keys=True) + "\n"
     ).encode()
+
+
+EQUIVALENTS = {"declared": "the removed check is unreachable defence in depth"}
+
+
+def test_first_failure(tool: Any) -> None:
+    assert tool.first_failure("noise\nFAILED tests/a.py::b\nERROR x\n") == [
+        "FAILED tests/a.py::b"
+    ]
+    assert tool.first_failure("ERROR collecting tests/a.py\nFAILED y\n") == [
+        "ERROR collecting tests/a.py"
+    ]
+    assert tool.first_failure("failed lower\n1 passed\n") == []
+    assert tool.first_failure("") == []
+    for bad in (None, b"FAILED", 1, ["FAILED"]):
+        with pytest.raises(ValueError):
+            tool.first_failure(bad)
+
+
+def test_in_place_outcome(tool: Any) -> None:
+    assert tool.in_place_outcome("declared", 0, "FAILED x\n", EQUIVALENTS) == {
+        "exit_code": 0,
+        "killed": False,
+        "first_failure": ["FAILED x"],
+        "equivalent": True,
+        "equivalence_reason": "the removed check is unreachable defence in depth",
+    }
+    assert tool.in_place_outcome("declared", 1, "", EQUIVALENTS) == {
+        "exit_code": 1,
+        "killed": True,
+        "first_failure": [],
+        "equivalent": False,
+        "equivalence_reason": "the removed check is unreachable defence in depth",
+    }
+    assert tool.in_place_outcome("other", 0, "ok\n", EQUIVALENTS) == {
+        "exit_code": 0,
+        "killed": False,
+        "first_failure": [],
+        "equivalent": False,
+        "equivalence_reason": None,
+    }
+    for bad in (
+        {"name": ""},
+        {"name": None},
+        {"exit_code": True},
+        {"exit_code": 1.0},
+        {"exit_code": "1"},
+        {"stdout": None},
+        {"stdout": b"x"},
+        {"equivalents": None},
+        {"equivalents": {"": "reason"}},
+        {"equivalents": {"declared": ""}},
+        {"equivalents": {"declared": 1}},
+    ):
+        valid = dict(name="declared", exit_code=0, stdout="", equivalents=EQUIVALENTS)
+        with pytest.raises(ValueError):
+            tool.in_place_outcome(**(valid | bad))
+
+
+def test_in_place_probe(tool: Any) -> None:
+    source = "alpha\nbeta\ngamma\n"
+    calls: list[tuple[str, str]] = []
+
+    def run(name: str, text: str) -> dict[str, Any]:
+        calls.append((name, text))
+        if name == "keep":
+            return {"exit_code": 0, "stdout": "1 passed\n"}
+        return {"exit_code": 1, "stdout": f"FAILED {name}\n"}
+
+    rows = tool.in_place_probe(
+        source,
+        [("keep", "alpha", "A"), ("kill", "beta", "B")],
+        run,
+        {"keep": "declared equivalent"},
+    )
+    assert calls == [("keep", "A\nbeta\ngamma\n"), ("kill", "alpha\nB\ngamma\n")]
+    assert list(rows) == ["keep", "kill"]
+    assert rows["keep"]["equivalent"] is True
+    assert rows["kill"] == {
+        "exit_code": 1,
+        "killed": True,
+        "first_failure": ["FAILED kill"],
+        "equivalent": False,
+        "equivalence_reason": None,
+    }
+    assert tool.in_place_probe(source, [], run, {}) == {}
+    for mutants in (
+        [("dup", "alpha", "A"), ("dup", "beta", "B")],
+        [("m", "absent", "X")],
+        [("m", "a", "X")],
+        [("m", "alpha")],
+        [("", "alpha", "A")],
+        [(1, "alpha", "A")],
+        [("m", "", "A")],
+        [("m", "alpha", None)],
+        "not a list",
+    ):
+        with pytest.raises(ValueError):
+            tool.in_place_probe(source, mutants, run, {})
+    for bad_run in (None, 1):
+        with pytest.raises(ValueError):
+            tool.in_place_probe(source, [("m", "alpha", "A")], bad_run, {})
+    with pytest.raises(ValueError):
+        tool.in_place_probe(source, [("m", "alpha", "A")], lambda name, text: {"exit_code": 0}, {})
+
+
+def test_in_place_document(tool: Any) -> None:
+    rows = {
+        "b": {
+            "exit_code": 1,
+            "killed": True,
+            "first_failure": ["FAILED b"],
+            "equivalent": False,
+            "equivalence_reason": None,
+        },
+        "a": {
+            "exit_code": 0,
+            "killed": False,
+            "first_failure": [],
+            "equivalent": True,
+            "equivalence_reason": "reason",
+        },
+    }
+    assert tool.in_place_document(rows) == encode(rows)
+    assert tool.in_place_document({}) == b"{}\n"
+    for bad in (
+        None,
+        {"": rows["a"]},
+        {"m": None},
+        {"m": {k: v for k, v in rows["a"].items() if k != "equivalent"}},
+        {"m": rows["a"] | {"exit_code": True}},
+        {"m": rows["a"] | {"killed": 0}},
+        {"m": rows["b"] | {"killed": False}},
+        {"m": rows["a"] | {"equivalent": False}},
+        {"m": rows["a"] | {"first_failure": ["", ""]}},
+        {"m": rows["a"] | {"first_failure": "FAILED"}},
+        {"m": rows["a"] | {"equivalence_reason": None}},
+        {"m": rows["a"] | {"equivalence_reason": ""}},
+        {"m": rows["a"] | {"extra": 0}},
+    ):
+        with pytest.raises(ValueError):
+            tool.in_place_document(bad)
+
+
+def test_in_place_probe_matches_the_source_loop(tool: Any) -> None:
+    """Differential proof for the 0058 mutation-probe variant, row 152.
+
+    The oracle is the loop of ocor-dev-0058/repair2/mutation_probe.py
+    transcribed from the source, not the port: the unique-fragment assertion,
+    the replacement on the original text, the first-failure comprehension,
+    the equivalence expression and the source document expression
+    ``json.dumps(out, indent=2, sort_keys=True)`` plus a final newline.
+    The oracle imports no production code.
+    """
+    source = "alpha\nbeta\ngamma\n"
+
+    def run(name: str, text: str) -> tuple[int, str]:
+        if name == "survivor":
+            return 0, "1 passed\n"
+        if name == "declared":
+            return 0, "FAILED declared\nnoise\n"
+        return 1, f"FAILED {name}\nERROR tail\n"
+
+    def attempt(name: str, text: str) -> dict[str, Any]:
+        code, out = run(name, text)
+        return {"exit_code": code, "stdout": out}
+
+    def oracle(
+        mutants: list[tuple[str, str, str]], equivalent: dict[str, str]
+    ) -> dict[str, Any]:
+        original = source
+        results: dict[str, Any] = {}
+        for name, old, new in mutants:
+            assert original.count(old) == 1, name
+            p = attempt(name, original.replace(old, new))
+            first = [
+                line
+                for line in p["stdout"].splitlines()
+                if line.startswith(("FAILED", "ERROR"))
+            ][:1]
+            results[name] = {
+                "exit_code": p["exit_code"],
+                "killed": p["exit_code"] != 0,
+                "first_failure": first,
+                "equivalent": name in equivalent and p["exit_code"] == 0,
+                "equivalence_reason": equivalent.get(name),
+            }
+        return results
+
+    for mutants, equivalent in (
+        (
+            [
+                ("survivor", "alpha", "A"),
+                ("declared", "beta", "B"),
+                ("killed", "gamma", "G"),
+            ],
+            {"declared": "declared reason", "killed": "never accepted while killed"},
+        ),
+        ([("survivor", "beta", "")], {}),
+        ([], {}),
+    ):
+        expected = oracle(mutants, equivalent)
+        rows = tool.in_place_probe(source, mutants, attempt, equivalent)
+        assert list(rows) == [name for name, _, _ in mutants]
+        assert rows == expected
+        assert tool.in_place_document(rows) == (
+            json.dumps(expected, indent=2, sort_keys=True) + "\n"
+        ).encode()
