@@ -4504,3 +4504,34 @@ casi nuovi).
 | scanner di supply chain del workflow `ocor-supply-chain` (versione 1.1.0) | PASS, zero finding bloccanti, tre finding sospesi del registro autorizzato `REM0034-140`, `-141`, `-175` |
 
 Nessun credito alla campagna successiva; sigilli, stato probatorio e claim invariati.
+
+### Campagna qualificante sull'head finale
+
+Comando dalla radice del worktree, con l'ambiente del lock e i link degli
+strumenti del lock:
+
+`ocor-runtime/.venv/bin/python scripts/run_local_lane_campaign.py --execute ~/.ocor-codex/rem-0075/campaign-iter41-full --expected-head 0fef0fea6139c9c2418163510875d0195a37eee6 --tool-bin ~/.ocor-codex/impl-env/rem-0063/bin --tool-bin ~/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin`
+
+Prima dell'avvio, letto in sola lettura il budget anonimo di Docker Hub:
+`ratelimit-remaining: 100;w=3600` (soglia 95 per la campagna completa,
+PULL-BUDGET-CORSIE-SOGLIE). Il primo avvio, sulla stessa head, si è fermato
+subito con `No such file or directory: .ocor/tools`: la directory dei link
+degli strumenti condivisa dal checkout principale mancava nel worktree.
+Copiata dal checkout principale (181 MiB, fuori dal repository), la campagna
+è ripartita. Il primo avvio non ha eseguito test né consumato pull.
+
+| Campo | Valore |
+| --- | --- |
+| Esito | PASS, qualificante (`qualifying_scope` vero) |
+| Identificativo campagna | `0fef0fea6139-1797514399` |
+| Head | `0fef0fea6139c9c2418163510875d0195a37eee6` |
+| Corsie ammesse ed eseguite | FOUR_LANE, 4 (`MemAvailable` 57.366.152 KiB, soglia 25.681,2 MiB) |
+| Casi raccolti ed eseguiti | 60.189 = 60.189, unione esatta; nessun caso mancante, duplicato o in più |
+| Esiti | 0 failed, 0 error, 0 skipped |
+| Durata complessiva | 3000,744 s (tetto 5400 s; notifica 3600 s non superata) |
+| Corsie (casi) | 1271, 22174, 20935, 15809; partizione `217c2d070f8832bba12e92539623516e1e9a2da8133846792d58a75db3f0d245` |
+| Supervisione | nessun riavvio o arresto; returncode 0 per tutte le corsie; nessun po_decision_required |
+| Teardown | PASS per le quattro corsie, sandbox trovati e rimossi |
+| Residuo sull'host | zero container, zero volumi, zero reti, immagine radice assente |
+| Alimentazione | MAINS all'inizio e alla fine (host Lenovo Legion Pro 5 16IAX10H, 24 thread, 61 GiB) |
+| SHA-256 di `campaign_result.json` e del log | `3e53199f790d6b2fa354568bbeb4e124664c747ec7bc253982769149f6d5b53f` |
