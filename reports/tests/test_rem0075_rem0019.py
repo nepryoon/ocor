@@ -766,3 +766,176 @@ def test_backup_oracle(tool: Any) -> None:
         tool.backup_oracle(broken)
     with pytest.raises(ValueError):
         tool.backup_oracle(None)
+
+
+ASSURANCE19 = ROOT / "reports/assurance/OCOR-DEV-REM-0019-RCCAD"
+REPAIR_LOG = "historical-marker-repair.log"
+REPAIR_WIP = "historical-marker-repair-WIP.json"
+
+
+@pytest.fixture(scope="module")
+def marker19() -> dict[str, Any]:
+    raw = (ASSURANCE19 / "OCOR-DEV-REM-0019.r1-marker.log").read_bytes()
+    return {row["label"]: row for row in map(json.loads, raw.splitlines())}
+
+
+@pytest.fixture
+def repair(marker19: dict[str, Any]) -> dict[str, bytes]:
+    return {
+        "log": marker19[REPAIR_LOG]["output"].encode(),
+        "wip": marker19[REPAIR_WIP]["output"].encode(),
+        "assertion_map": (ASSURANCE19 / "assertion-map.json").read_bytes(),
+    }
+
+
+def replace_section(log: bytes, name: str, mutate: Any) -> bytes:
+    lines = log.split(b"\n")
+    starts = [i for i, line in enumerate(lines) if line.startswith(b"=== ")]
+    for k, start in enumerate(starts):
+        if lines[start].startswith(b"=== " + name.encode() + b" sha256 "):
+            end = starts[k + 1] if k + 1 < len(starts) else len(lines)
+            return b"\n".join(lines[:start] + mutate(lines[start:end]) + lines[end:])
+    raise AssertionError(name)
+
+
+def encode_section(name: str, value: Any) -> list[bytes]:
+    content = encode(value)[:-1]
+    header = (
+        b"=== "
+        + name.encode()
+        + b" sha256 "
+        + hashlib.sha256(content).hexdigest().encode()
+        + b" ==="
+    )
+    return [header, *content.split(b"\n")]
+
+
+def swap_sections(log: bytes, first: str, second: str) -> bytes:
+    lines = log.split(b"\n")
+    starts = [i for i, line in enumerate(lines) if line.startswith(b"=== ")]
+    bounds = {}
+    for k, start in enumerate(starts):
+        end = starts[k + 1] if k + 1 < len(starts) else len(lines)
+        bounds[lines[start].split(b" ")[1].decode()] = (start, end)
+    a, b = bounds[first], bounds[second]
+    assert a[0] < b[0]
+    return b"\n".join(
+        lines[: a[0]] + lines[b[0] : b[1]] + lines[a[1] : b[0]]
+        + lines[a[0] : a[1]] + lines[b[1] :]
+    )
+
+
+def test_marker_repair(tool: Any, repair: dict[str, bytes]) -> None:
+    record = json.loads((ASSURANCE19 / "OCOR-DEV-REM-0019.r1-marker.json").read_bytes())
+    assert hashlib.sha256(repair["log"]).hexdigest() == (
+        "06799e2525982e86e1399482543e91e4c6713e9f52f1eb4142390c72bb363932"
+    )
+    assert hashlib.sha256(repair["wip"]).hexdigest() == (
+        "264d0d91d7979bbfb852a13a31585922ba552eb897ba4fbd73f45f8240e5607c"
+    )
+    entry, sections = tool.marker_repair(
+        repair["log"], repair["wip"], repair["assertion_map"]
+    )
+    assert entry == record["tdd"]["BACKUP_CIPHERTEXT_MARKER"]
+    assert len(sections) == 28
+    artifacts = record["full_regression"]["artifacts"]
+    anchored = 0
+    for name, content in sections.items():
+        key = "marker-" + name if name.startswith("targeted") else name
+        if key in artifacts:
+            assert artifacts[key] == hashlib.sha256(content).hexdigest()
+            anchored += 1
+    assert anchored == 9
+
+
+@pytest.mark.parametrize(
+    "fault",
+    ["tampered", "duplicate", "missing", "swapped", "collected", "node_sets"],
+)
+def test_marker_repair_log_faults(
+    tool: Any, repair: dict[str, bytes], fault: str
+) -> None:
+    log = repair["log"]
+    if fault == "tampered":
+        bad = replace_section(
+            log, "targeted.log", lambda block: block[:-1] + [block[-1] + b"X"]
+        )
+    elif fault == "duplicate":
+        bad = replace_section(log, "gates-marker-wip.json", lambda block: block + block)
+    elif fault == "missing":
+        bad = replace_section(log, "collection-identity.json", lambda block: [])
+    elif fault == "swapped":
+        bad = swap_sections(log, "targeted-green.json", "targeted-final.log")
+    elif fault == "collected":
+        bad = replace_section(
+            log,
+            "collection-identity.json",
+            lambda block: encode_section(
+                "collection-identity.json",
+                {"current_count": 391, "node_sets_identical": True, "previous_count": 390},
+            ),
+        )
+    else:
+        bad = replace_section(
+            log,
+            "collection-identity.json",
+            lambda block: encode_section(
+                "collection-identity.json",
+                {"current_count": 390, "node_sets_identical": False, "previous_count": 390},
+            ),
+        )
+    with pytest.raises(ValueError):
+        tool.marker_repair(bad, repair["wip"], repair["assertion_map"])
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("sha256", "0" * 64),
+        ("test_functions", 73),
+        ("collected_cases", 389),
+        ("path", "reports/other.json"),
+        ("authorized_replaced_assertions", 1),
+        ("other_assertions", "CHANGED"),
+        ("collected_cases", True),
+    ],
+)
+def test_marker_repair_wip_faults(
+    tool: Any, repair: dict[str, bytes], field: str, value: Any
+) -> None:
+    wip = json.loads(repair["wip"])
+    wip["assertion_correspondence"][field] = value
+    with pytest.raises(ValueError):
+        tool.marker_repair(repair["log"], encode(wip), repair["assertion_map"])
+
+
+def test_marker_repair_wip_shape(tool: Any, repair: dict[str, bytes]) -> None:
+    extra = json.loads(repair["wip"])
+    extra["assertion_correspondence"]["extra"] = 1
+    missing = json.loads(repair["wip"])
+    del missing["assertion_correspondence"]["collected_cases"]
+    for wip in (extra, missing):
+        with pytest.raises(ValueError):
+            tool.marker_repair(repair["log"], encode(wip), repair["assertion_map"])
+
+
+@pytest.mark.parametrize(
+    "mutate",
+    [
+        lambda m: m.__setitem__("test_functions", 71),
+        lambda m: m["tests"].__setitem__("test_admission_branches_of_the_posture", 5),
+        lambda m: m["tests"]["test_backup_seals_an_encrypted_signed_immutable_recovery_point"][
+            "removed_assertions"
+        ].pop(),
+        lambda m: m.__setitem__(
+            "authorized_assertion_change", "REM-0019-BACKUP-CIPHERTEXT-MARKER, option 1"
+        ),
+    ],
+)
+def test_marker_repair_assertion_map_faults(
+    tool: Any, repair: dict[str, bytes], mutate: Any
+) -> None:
+    changed = json.loads(repair["assertion_map"])
+    mutate(changed)
+    with pytest.raises(ValueError):
+        tool.marker_repair(repair["log"], repair["wip"], encode(changed))

@@ -1745,3 +1745,78 @@ questo passo non lo usa come prova: l'evidenza dell'oracolo viene dal log di
 riparazione del marker.
 
 Nessun credito alla campagna successiva. Rollback per revert del passo.
+
+## REM-0075, iterazione 16 di stima 3, senza limite di iterazioni per decisione del PO
+
+Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa iterazione;
+i lavori precedenti della riga 186 sono di Codex (OpenAI, `gpt-6.3-astra`).
+Contratto prima del RED sulla proiezione della riparazione del marker storico,
+terzo passo della riga 186 dopo le proiezioni TDD e lo script `red_oracle.py`.
+
+### Contratto della proiezione `marker_repair`
+
+Ingressi già acquisiti e redatti, nessuna lettura implicita: il log
+`historical-marker-repair.log` (SHA-256
+`06799e2525982e86e1399482543e91e4c6713e9f52f1eb4142390c72bb363932`), il
+`historical-marker-repair-WIP.json` (SHA-256
+`264d0d91d7979bbfb852a13a31585922ba552eb897ba4fbd73f45f8240e5607c`) e
+`assertion-map.json` (SHA-256
+`bf4ab69ac90858670ed1364f8a866882ffb6c07a1858b822dae399341527a027`), tutti
+estranti dal log di assurance `OCOR-DEV-REM-0019.r1-marker.log` o dal dossier
+di 0019. La proiezione restituisce la voce `tdd.BACKUP_CIPHERTEXT_MARKER` del
+record e la mappa delle sezioni verificate:
+- ogni sezione `=== nome sha256 digest ===` del log è delimitata dalla
+  successiva intestazione (anche quella senza digest) e il suo contenuto deve
+  avere esattamente il digest dichiarato;
+- le sezioni con digest sono esattamente le 28 attese, nell'ordine atteso,
+  senza duplicati né mancanze;
+- la corrispondenza del WIP ha esattamente i sei campi attesi, tipizzati:
+  percorso uguale a `assertion-map.json`, digest uguale allo SHA-256 dei byte
+  dell'assertion map, `other_assertions` uguale a
+  `UNCHANGED_OR_CARRIER_RENAME`, conteggi interi e non booleani;
+- `collected_cases` coincide con `current_count` e `previous_count` di
+  `collection-identity.json`, con `node_sets_identical` vero;
+- `test_functions`, il numero di voci di `tests` e il conteggio delle
+  asserzioni rimosse coincidono con la mappa delle asserzioni, e
+  l'autorizzazione è quella della decisione del PO senza il prefisso `PO `.
+
+Rifiuta con `ValueError` un digest di sezione errato, una sezione duplicata,
+mancante o in altro ordine, un conteggio o un digest disallineato fra i tre
+documenti, un campo in più o in meno, un tipo errato e un JSON non conforme.
+Non esegue comandi, non legge file e non attesta la provenienza delle catture.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0019.py -k marker_repair --tb=line`.
+
+| Passo | Esito | SHA-256 dell'uscita normalizzata |
+| --- | --- | --- |
+| RED (funzione assente) | uscita 1, 19 FAILED, `AttributeError: module 'rem0019' has no attribute 'marker_repair'` | `ecacedd2ac144ad7ee15188dbef6111be7d0bfdebe154c9fde08ca676a0bf56d` |
+| GREEN | uscita 0, 19 PASS | `8c1d95d02287a1b1bd8a7301c415f32c0bcc12d964d3e52cefa7f76213228eb2` |
+
+La normalizzazione toglie la sola durata finale della riga di riepilogo, che
+varia a ogni esecuzione: il RED grezzo della prima corsa ha SHA-256
+`278205a7e90105942f7118940a3de8baac4e7a74d1b5e145227566ee037ad370`. Il RED è
+stato ripetuto sui byte finali dei test, con il modulo riportato al commit
+precedente, e ha dato lo stesso digest normalizzato.
+
+- Regressione `python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py --tb=short`: 737 PASS, zero skip.
+- `ruff 0.13.1` sui due file: PASS. `mypy --strict` sul modulo: PASS.
+  `validate_language_policy.py`: PASS.
+- `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension`:
+  PASS, 37 controlli PASS e 2 NOT_EXECUTED.
+- Guard dell'aggregato: `test_kind_teardown_observation.py`, 74 PASS e 558 sottocasi.
+
+Modulo `scripts/evidence_tools/rem0019.py`, SHA-256
+`d730be907e65b325f2d0e17510bf1449aef70fee637e17330507e84e2d147fec`;
+modulo di test SHA-256 `e36377644a032ac20db0d9de42ca9a40f60e6206613a41714a900a14ce720e93`.
+
+La mappa delle sezioni verificate è ancorata al record: delle 28 sezioni, le 9
+`marker-targeted*` coincidono con le voci omonime di
+`full_regression.artifacts` di `OCOR-DEV-REM-0019.r1-marker.json`. La voce
+proiettata coincide con `tdd.BACKUP_CIPHERTEXT_MARKER` del record.
+
+Restano della riga 186 gli altri script del marker e il resto del raw storico.
+`inject500.py` resta non misurabile, senza byte. Nessun credito alla campagna
+successiva. Rollback per revert del passo.

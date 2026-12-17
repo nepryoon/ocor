@@ -774,3 +774,152 @@ def backup_oracle(check: Callable[[bytes, Row, Row], None]) -> bytes:
         "RED: lexical backup oracle accepted base64 plaintext disguised as "
         "vault:v1 chunk without authenticated decryption"
     )
+
+
+MARKER_SECTIONS = (
+    "red-oracle.log",
+    "green-oracle.log",
+    "targeted.log",
+    "targeted.xml",
+    "targeted.json",
+    "targeted-green.log",
+    "targeted-green.xml",
+    "targeted-green.json",
+    "targeted-final.log",
+    "targeted-final.xml",
+    "targeted-final.json",
+    "requal-0050-corrected.log",
+    "requal-0050-corrected.xml",
+    "bootstrap-results.json",
+    "bootstrap-retry-results.json",
+    "initialization-results.json",
+    "fuseki-tag-restored.json",
+    "inherited-driver-stop.json",
+    "toolchain.json",
+    "collection-identity.json",
+    "drift-red-0050.json",
+    "drift-green.json",
+    "gates-marker-wip.json",
+    "reports-result.json",
+    "reports-corrected-results.json",
+    "reports-provisioned-result.json",
+    "reports-provisioned.log",
+    "reports-provisioned.xml",
+)
+MARKER_CORRESPONDENCE = (
+    "authorized_replaced_assertions",
+    "collected_cases",
+    "other_assertions",
+    "path",
+    "sha256",
+    "test_functions",
+)
+MARKER_ASSERTION_MAP = "reports/assurance/OCOR-DEV-REM-0019-RCCAD/assertion-map.json"
+MARKER_AUTHORIZATION = "REM-0019-BACKUP-CIPHERTEXT-MARKER (2026-10-11), option 1"
+MARKER_EVIDENCE = "marker-repair-WIP.json and marker-repair.log archived with content hashes"
+_UNCHANGED = "UNCHANGED_OR_CARRIER_RENAME"
+
+
+def _sections(log: bytes) -> Row:
+    """Split a repair log into digest-verified ``=== name sha256 digest ===`` sections.
+
+    Return each section's content, anchored to its declared digest.
+    """
+    sections: Row = {}
+    order: list[str] = []
+    name: str | None = None
+    digest = ""
+    body: list[bytes] = []
+
+    def flush() -> None:
+        nonlocal name
+        if name is None:
+            return
+        content = b"\n".join(body)
+        _require(_sha(content) == digest, "section digest")
+        sections[name] = content
+        name = None
+
+    for line in log.split(b"\n"):
+        header = re.fullmatch(rb"=== (.+?) sha256 ([0-9a-f]{64}) ===", line)
+        if header or re.fullmatch(rb"=== .+ ===", line):
+            flush()
+            if header:
+                name = header.group(1).decode()
+                digest = header.group(2).decode()
+                _require(name not in sections, "duplicate section")
+                order.append(name)
+                body = []
+        elif name is not None:
+            body.append(line)
+    flush()
+    _require(tuple(order) == MARKER_SECTIONS, "section order")
+    return sections
+
+
+def marker_repair(
+    log: bytes, wip: bytes, assertion_map: bytes
+) -> tuple[Row, Row]:
+    """Project the historical marker repair entry from its archived artefacts.
+
+    Every section of the repair log must match its declared digest. The
+    assertion correspondence must match the archived assertion map, and the
+    collected case count must match the archived collection identity.
+    """
+    sections = _sections(log)
+    raw = _object(wip)
+    _require("assertion_correspondence" in raw, "correspondence")
+    correspondence = raw["assertion_correspondence"]
+    _require(isinstance(correspondence, dict), "correspondence")
+    _require(set(correspondence) == set(MARKER_CORRESPONDENCE), "fields")
+    for field in ("authorized_replaced_assertions", "collected_cases", "test_functions"):
+        _require(type(correspondence[field]) is int, field)
+    _require(correspondence["path"] == MARKER_ASSERTION_MAP, "path")
+    _require(correspondence["sha256"] == _sha(assertion_map), "assertion map digest")
+    _require(correspondence["other_assertions"] == _UNCHANGED, "other assertions")
+    identity = _object(sections["collection-identity.json"])
+    _require(
+        set(identity) == {"current_count", "node_sets_identical", "previous_count"},
+        "identity shape",
+    )
+    _require(
+        identity["node_sets_identical"] is True
+        and type(identity["current_count"]) is int
+        and identity["current_count"]
+        == identity["previous_count"]
+        == correspondence["collected_cases"],
+        "collected cases",
+    )
+    data = _object(assertion_map)
+    _require(
+        set(data) == {"authorized_assertion_change", "baseline", "head", "test_functions", "tests"},
+        "assertion map shape",
+    )
+    _require(
+        type(data["test_functions"]) is int
+        and data["test_functions"] == correspondence["test_functions"],
+        "test functions",
+    )
+    authorization = data["authorized_assertion_change"]
+    _require(authorization == "PO " + MARKER_AUTHORIZATION, "authorization")
+    tests = data["tests"]
+    _require(isinstance(tests, dict) and len(tests) == data["test_functions"], "tests")
+    changed = [row for row in tests.values() if row != _UNCHANGED]
+    removed = 0
+    for row in changed:
+        _require(isinstance(row, dict) and "removed_assertions" in row, "changed test")
+        assertions = row["removed_assertions"]
+        _require(
+            isinstance(assertions, list)
+            and assertions
+            and all(isinstance(a, str) and a for a in assertions),
+            "removed assertions",
+        )
+        removed += len(assertions)
+    _require(removed == correspondence["authorized_replaced_assertions"], "replaced")
+    entry = {
+        "authorization": authorization[3:],
+        "correspondence": correspondence,
+        "historical_evidence": MARKER_EVIDENCE,
+    }
+    return entry, sections
