@@ -820,7 +820,20 @@ def rem0051_report_node(classname: str, name: str) -> str:
 
 
 def rem0051_module_cases(cases: list[tuple[str, str, str]], module: str) -> list[tuple[str, str, str]]:
-    """The source's per-module selection, with the node id of each case."""
+    """The source's per-module selection, with the node id of each case (suffix form)."""
+    return _rem0051_select_module(cases, module, whole_part=False)
+
+
+def rem0051r1_module_cases(
+    cases: list[tuple[str, str, str]], module: str
+) -> list[tuple[str, str, str]]:
+    """The repair-1/2 selection: the module must be a whole classname part."""
+    return _rem0051_select_module(cases, module, whole_part=True)
+
+
+def _rem0051_select_module(
+    cases: list[tuple[str, str, str]], module: str, *, whole_part: bool
+) -> list[tuple[str, str, str]]:
     if not isinstance(module, str):
         raise ValueError("expected the module name")
     if not isinstance(cases, list):
@@ -834,7 +847,11 @@ def rem0051_module_cases(cases: list[tuple[str, str, str]], module: str) -> list
         ):
             raise ValueError("expected (classname, name, outcome) strings")
         classname, name, outcome = case
-        if module in classname.split("."):
+        if whole_part:
+            selected = module in classname.split(".")
+        else:
+            selected = classname.endswith(module)
+        if selected:
             out.append((rem0051_node_id(classname, name), name, outcome))
     return out
 

@@ -495,7 +495,7 @@ def test_rem0051_module_cases_matches_the_source(builder: Any) -> None:
         return [
             (_source_rem0051_node_id(cls, name), name, outcome)
             for cls, name, outcome in cases
-            if module in cls.split(".")
+            if cls.endswith(module)
         ]
 
     cases = [
@@ -503,8 +503,10 @@ def test_rem0051_module_cases_matches_the_source(builder: Any) -> None:
         ("tests.tasks.test_b.T", "t2", "FAIL"),
         ("test_a", "t3", "SKIPPED"),
         ("x.test_ab.C", "t4", "PASS"),
+        ("x.mytest_a.C", "t5", "PASS"),
+        ("x.test_a.mytest_b", "t6", "PASS"),
     ]
-    for module in ("test_a", "test_b", "test_ab", "missing"):
+    for module in ("test_a", "test_b", "test_ab", "test_a.T", "missing"):
         assert builder.rem0051_module_cases(cases, module) == source(cases, module)
     assert builder.rem0051_module_cases([], "test_a") == []
     for bad_cases in (None, "x", [("a",)]):
@@ -512,6 +514,38 @@ def test_rem0051_module_cases_matches_the_source(builder: Any) -> None:
             builder.rem0051_module_cases(bad_cases, "test_a")
     with pytest.raises(ValueError):
         builder.rem0051_module_cases(cases, None)
+
+
+def _source_rem0051r1_module_cases(
+    cases: list[tuple[str, str, str]], module: str
+) -> list[tuple[str, str, str]]:
+    """The REM-0051 repair-1 per-module selection, transcribed from its body."""
+    return [
+        (_source_rem0051_node_id(cls, name), name, outcome)
+        for cls, name, outcome in cases
+        if module in cls.split(".")
+    ]
+
+
+def test_rem0051r1_module_cases_matches_the_source(builder: Any) -> None:
+    cases = [
+        ("tests.tasks.test_a.T", "t1", "PASS"),
+        ("tests.tasks.test_b.T", "t2", "FAIL"),
+        ("test_a", "t3", "SKIPPED"),
+        ("x.test_ab.C", "t4", "PASS"),
+        ("x.mytest_a.C", "t5", "PASS"),
+        ("x.test_a.mytest_b", "t6", "PASS"),
+    ]
+    for module in ("test_a", "test_b", "test_ab", "test_a.T", "missing"):
+        assert builder.rem0051r1_module_cases(cases, module) == _source_rem0051r1_module_cases(
+            cases, module
+        )
+    assert builder.rem0051r1_module_cases([], "test_a") == []
+    for bad_cases in (None, "x", [("a",)]):
+        with pytest.raises(ValueError):
+            builder.rem0051r1_module_cases(bad_cases, "test_a")
+    with pytest.raises(ValueError):
+        builder.rem0051r1_module_cases(cases, None)
 
 
 def test_rem0051_result_for_matches_the_source(builder: Any) -> None:

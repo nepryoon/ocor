@@ -5014,3 +5014,111 @@ divise); il RED sopra è quello rieseguito con il codice di test finale.
 Nessuna campagna in questa iterazione: il perimetro del trasferimento è ancora
 aperto, la campagna qualificante si esegue quando l'unità è completa. Nessun
 credito alla campagna successiva; sigilli, stato probatorio e claim invariati.
+
+## REM-0075, iterazione 46 di stima 3, senza limite di iterazioni per decisione del PO
+
+Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa iterazione;
+i lavori precedenti sono di Codex (OpenAI, `gpt-6.3-astra`) e di OpenCode con
+SubQ Savant 1.4. Iterazione 46, ciclo 0. Passaggio di mano ricontrollato prima
+dell'uso: HEAD `62d4a41e`, worktree pulito e allineato al remoto, modulo
+`test_rem0075_build_0061.py` 67 PASS e zero skip prima delle modifiche.
+
+La decisione `REM-0075-TRANSFER-PERIMETER (2026-12-17)` ha adottato l'opzione 1,
+il trasferimento completo delle righe residue, una per iterazione. Questa
+iterazione prosegue il trasferimento. Scelta della riga: la prima riga
+`produce` non coperta da una sezione di port del dossier, cioè la riga 190
+`rem-0051-r1-tools/build_evidence.py`, con sorgente presente e digest
+coincidente. Le righe 191 e 192 sono coperte dalle iterazioni 44 e 45. La
+numerazione «riga 190» usata dall'iterazione 44 per `rem-0051-tools` non
+corrisponde alla posizione di quella riga nella tabella (192): è un errore di
+numerazione del dossier, registrato qui senza effetto sul port.
+
+### Inventario residuo rimisurato
+
+Comando: lettura delle righe 111–315 di questo dossier, scarto delle sette righe
+`ops`, verifica della presenza di ciascun percorso nella posizione originale
+`~/.ocor-codex/<percorso>` con `os.path.isfile` senza link e confronto dello
+SHA-256 dichiarato.
+
+Esito: 205 righe di tabella, 198 dopo lo scarto delle sette righe `ops`; 184
+presenti nella posizione originale con digest coincidente; 14 assenti, nessun
+digest difforme. Tredici assenze sono quelle già coperte dalle fonti
+alternative dichiarate all'iterazione 10; la quattordicesima è la riga 133
+`rem-0019-r1m/check_evidence.py`, non elencata là, della cui assenza do atto
+senza attribuirle una copia. La misura coincide con quella delle iterazioni
+25–45.
+
+### Sorgente
+
+- `rem-0051-r1-tools/build_evidence.py`, riga 190 dell'inventario, SHA-256
+  `0fedf2836c228db987eb3a90a1c6dca2653f97706819802fa1cd0c5cc8a1c82f`,
+  659 righe, file regolare senza link nella posizione originale, con digest
+  coincidente; riscontro `development/EXECUTION_STATE.json:112630`.
+- La classificazione dell'iterazione 10 assegna la riga alla famiglia
+  `produce`: «Generazione di record, lettura JUnit, raw, manifest e sigilli».
+  Per i programmi misti si trasferisce solo la trasformazione da dati o
+  osservazioni a risultati citati. Restano fuori l'orchestrazione della
+  campagna, l'accesso a Git e al filesystem, il caricamento di credenziali, le
+  scritture di stato e di manifest e la sigillatura.
+
+### Port
+
+Confronto dei corpi delle funzioni del sorgente con quelli già portati dalle
+righe 189, 191 e 192: sono identici `base_name`, `counts`, `junit_cases`,
+`manifest_prepend`, `node_id`, `report_node`, `redact`, `result_for`, `sha` e
+`typed_status` (portata dalla riga 191 come `rem0051r2_typed_status`, stesso
+corpo); restano esclusi `add_raw`, `record_base`, `inputs_for` e
+`nodes_result`, come nelle righe 191 e 192. L'unica differenza è in
+`module_cases`: la riga 192 seleziona con `classname.endswith(module)`, le
+righe 190 e 191 con `module in classname.split(".")`. La funzione condivisa
+`rem0051_module_cases` seguiva la seconda forma pur essendo nella sezione della
+riga 192: è un difetto di classe, non un caso isolato, e si corregge qui.
+
+- `rem0051_module_cases` (riga 192): forma a suffisso, `classname.endswith(module)`.
+- `rem0051r1_module_cases` (righe 190 e 191): forma a parte intera,
+  `module in classname.split(".")`.
+- Le due condividono `_rem0051_select_module`, con la validazione dei tipi già
+  esistente: nessun argomento mutato, nessun accesso al filesystem.
+- Nessun'altra funzione nuova: la riga 190 non aggiunge trasformazioni oltre
+  quelle già portate. `typed_status` differisce dal proprio contesto solo per
+  gli ingressi (il log tipizzato) e resta la funzione della riga 191, provata
+  contro il corpo identico.
+
+### Oracoli
+
+Dal corpo dei sorgenti, senza importare codice di produzione:
+
+- `test_rem0051_module_cases_matches_the_source`: trascrizione corretta al
+  corpo della riga 192 (`endswith`), con i casi che distinguono le due forme
+  (`x.mytest_a.C` con modulo `test_a`, `x.test_a.mytest_b` con `test_b`) e i
+  negativi su casi e modulo di tipo sbagliato.
+- `test_rem0051r1_module_cases_matches_the_source`: trascrizione del corpo
+  della riga 190, con gli stessi casi e gli stessi negativi.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_build_0061.py -k module_cases --tb=short`.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (forma della riga 192 non ancora corretta e `rem0051r1_module_cases` assente, codice al commit `62d4a41e`) | uscita 1, 2 FAILED (`AssertionError` e `AttributeError`), 66 deselected | grezza `9bba1cd918babf63e0f62bc112ba68e0b508326a82101ab9578f4a07992af92f` |
+| GREEN | uscita 0, 2 PASS, 66 deselected | grezza `8596aa08bcbc2d2a524c640d2e609f1938cd69bc6c953191ece248edd1a4c6fc`; modulo intero: 68 PASS, zero skip |
+
+### Gate sull'head di lavoro
+
+| Passo | Esito |
+| --- | --- |
+| `sha256sum -c inputs/normative/SHA256SUMS` | PASS, 8/8 |
+| suite degli strumenti di evidenza (`reports/tests/test_rem0075_*.py`, `test_rem0034_secret_registry.py`) | 856 PASS, zero skip (erano 855: un caso nuovo) |
+| `ruff check` sui due file | PASS |
+| `mypy` (configurazione del repository, strict) | PASS, 2 file |
+| `validate_language_policy.py` | PASS |
+| `validate_rccad.py` | `PASS_LOCAL_PRECHECK` |
+| `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension` | PASS, 37 PASS e 2 NOT_EXECUTED (markdownlint e Mermaid esterni); file di piano invariati |
+| `validate_evidence_input_drift.py --root .` | PASS, 75 task, nessuna deriva |
+| guard dell'aggregato (`test_kind_teardown_observation.py`, `test_qualifying_campaign_guard.py`) | 217 PASS, 558 sottocasi |
+
+Nessuna campagna in questa iterazione: il perimetro del trasferimento è ancora
+aperto, la campagna qualificante si esegue quando l'unità è completa. Nessun
+credito alla campagna successiva; sigilli, stato probatorio e claim invariati.
