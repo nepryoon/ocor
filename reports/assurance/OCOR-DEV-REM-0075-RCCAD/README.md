@@ -5354,3 +5354,116 @@ Comando dalla radice con Python 3.12.11:
 Nessuna campagna in questa iterazione: il perimetro del trasferimento è ancora
 aperto, la campagna qualificante si esegue quando l'unità è completa. Nessun
 credito alla campagna successiva; sigilli, stato probatorio e claim invariati.
+
+## REM-0075, iterazione 49 di stima 3, senza limite di iterazioni per decisione del PO
+
+Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa iterazione;
+i lavori precedenti sono di Codex (OpenAI, `gpt-6.3-astra`) e di OpenCode con
+SubQ Savant 1.4. Iterazione 49, ciclo 0. Passaggio di mano ricontrollato prima
+dell'uso: HEAD `e32a94cc`, worktree pulito e allineato al remoto, modulo
+`test_rem0075_build_0061.py` 71 PASS e zero skip prima delle modifiche.
+
+La decisione `REM-0075-TRANSFER-PERIMETER (2026-12-17)` ha adottato l'opzione 1,
+il trasferimento completo delle righe residue, una per iterazione. Questa
+iterazione prosegue il trasferimento. Scelta della riga: la prima riga della
+famiglia `produce` non coperta da una sezione di port del dossier, cioè la riga
+195 `rem-0054-tools/build_evidence.py`, con sorgente presente e digest
+coincidente.
+
+### Inventario residuo rimisurato
+
+Comando: lettura delle righe 111–315 di questo dossier, scarto delle sette righe
+`ops`, verifica della presenza di ciascun percorso nella posizione originale
+`~/.ocor-codex/<percorso>` con `os.path.isfile` senza link e confronto dello
+SHA-256 dichiarato.
+
+Esito: 205 righe di tabella, 198 dopo lo scarto delle sette righe `ops`; 184
+presenti nella posizione originale con digest coincidente; 14 assenti, nessun
+digest difforme. Tredici assenze sono quelle già coperte dalle fonti
+alternative dichiarate all'iterazione 10; la quattordicesima è la riga 133
+`rem-0019-r1m/check_evidence.py`, non elencata là, della cui assenza do atto
+senza attribuirle una copia. La misura coincide con quella delle iterazioni
+25–48.
+
+### Sorgente
+
+- `rem-0054-tools/build_evidence.py`, riga 195 dell'inventario, SHA-256
+  `a81b92ef2b502d1f63e2585d90de52d5c5d108079fda089a874b519d423edfc4`,
+  731 righe, file regolare senza link nella posizione originale, con digest
+  coincidente; riscontro `development/EXECUTION_STATE.json:114547`.
+- La classificazione dell'iterazione 10 assegna la riga alla famiglia
+  `produce`: «Generazione di record, lettura JUnit, raw, manifest e sigilli».
+  Per i programmi misti si trasferisce solo la trasformazione da dati o
+  osservazioni a risultati citati. Restano fuori l'orchestrazione della
+  campagna, l'accesso a Git e al filesystem, il caricamento di credenziali, le
+  scritture di stato e di manifest e la sigillatura.
+
+### Port
+
+Confronto dei corpi delle funzioni del sorgente con quelli già portati dalle
+righe 189–194: sono identici `sha`, `junit_cases`, `counts`, `base_name`,
+`node_id`, `report_node`, `result_for`, `module_cases`, `redact`,
+`typed_status`, `manifest_prepend` e le parti pure del riepilogo di potenza e
+dell'osservazione di memoria; restano esclusi `git`, `file_at_commit`,
+`add_raw`, `inputs_for`, `record_base`, `previous_of`, `why` e `nodes_result`,
+come nelle righe 189–194. Fra le funzioni portate l'unica differenza rispetto
+alle righe 193 e 194 è in `listed_for`: il sorgente concatena tre categorie,
+`adapted`, `adapted_by_decision` e `realigned`, prima di selezionare le voci che
+nominano il percorso.
+
+- `rem0052_listed_for` (riga 193) riceve già l'elenco delle voci come argomento
+  e non esamina la categoria: resta la sola funzione di selezione.
+- `rem0054_listed_for` (riga 195) compone le tre categorie nell'ordine del
+  sorgente, con la validazione dei tipi di percorso e mappa e di ciascuna
+  categoria come lista, e delega la selezione a `rem0052_listed_for`.
+- Nessun'altra funzione nuova: la riga 195 non aggiunge trasformazioni oltre a
+  questa composizione.
+
+### Oracoli
+
+Dal corpo del sorgente, senza importare codice di produzione:
+
+- `test_rem0054_listed_for_keeps_the_three_categories_in_source_order`:
+  trascrive il corpo della riga 195 e confronta l'esito sulle mappe di prova.
+  Copre l'ordine delle tre categorie (una voce di `adapted_by_decision` che
+  precede una di `realigned` sullo stesso percorso), il percorso presente in
+  più categorie e quello assente, la non modifica della mappa in ingresso, e i
+  negativi: percorso di tipo sbagliato o vuoto, mappa non dizionario, categoria
+  mancante o non lista, voce non dizionario, voce senza percorso o con percorso
+  non testuale.
+
+### Limiti
+
+Le funzioni riproducono soltanto i predicati e le trasformazioni sui dati. Non
+eseguono la campagna, non leggono Git né il repository, non caricano
+credenziali e non scrivono record o manifest: l'evidenza resta quella del
+sorgente, al digest dichiarato. I risultati sono diagnostici, senza credito di
+qualifica. Rollback per revert del passo.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_build_0061.py -k rem0054 --tb=short`.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (al commit `e32a94cc`) | uscita 1, 1 FAILED (`AttributeError`: `rem0054_listed_for` assente), 71 deselected | grezza `9fc65510a6e7a0b2f55ba145bd8dd1e0211b6f4c5de62aa00b6caacfa7815129` |
+| GREEN | uscita 0, 1 PASS, 71 deselected | grezza `8da2c5f98b29217fdab07eeab06afccda0e4761b7a87aaad45ea5f211209e8e1`; modulo intero: 72 PASS, zero skip (`b1f3720fd772db28b02e5e873adcb29375a7ac7729848e4c1c9d9c4a2623998f`) |
+
+### Gate sull'head di lavoro
+
+| Passo | Esito |
+| --- | --- |
+| `sha256sum -c inputs/normative/SHA256SUMS` | PASS, 8/8 |
+| suite degli strumenti di evidenza (`reports/tests/test_rem0075_*.py`, `test_rem0034_secret_registry.py`) | 860 PASS, zero skip (erano 859: un caso nuovo; uscita grezza `99d5d7450cfd52a66596d454bdf80acf479895d64b888bbfa9d1ea99101eb758`) |
+| `ruff check` sui due file | PASS (ruff 0.13.1) |
+| `mypy` (configurazione del repository, strict) | PASS, 2 file |
+| `validate_language_policy.py` | PASS |
+| `validate_rccad.py` | `PASS_LOCAL_PRECHECK` |
+| `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension` | PASS, 37 PASS e 2 NOT_EXECUTED (markdownlint e Mermaid esterni); file di piano invariati |
+| `validate_evidence_input_drift.py --root .` | PASS, 75 task, nessuna deriva |
+| guard dell'aggregato (`test_kind_teardown_observation.py`, `test_qualifying_campaign_guard.py`) | 217 PASS, 558 sottocasi |
+
+Nessuna campagna in questa iterazione: il perimetro del trasferimento è ancora
+aperto, la campagna qualificante si esegue quando l'unità è completa. Nessun
+credito alla campagna successiva; sigilli, stato probatorio e claim invariati.

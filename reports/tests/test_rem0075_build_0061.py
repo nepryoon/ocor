@@ -841,6 +841,71 @@ def test_rem0052_listed_for_matches_the_source(builder: Any) -> None:
             builder.rem0052_listed_for("a.py", bad_listed)
 
 
+# -- REM-0054 producer profile (inventory row 195) -----------------------------
+
+
+def _source_rem0054_listed_for(
+    path: str, listed: dict[str, list[dict[str, Any]]]
+) -> list[dict[str, Any]]:
+    """The REM-0054 three-category listed-test selector, transcribed from its body."""
+    return [
+        x
+        for x in [
+            *listed["adapted"],
+            *listed["adapted_by_decision"],
+            *listed["realigned"],
+        ]
+        if path in [p.strip() for p in x["path"].split(",")]
+    ]
+
+
+def test_rem0054_listed_for_keeps_the_three_categories_in_source_order(
+    builder: Any,
+) -> None:
+    listed: dict[str, list[dict[str, Any]]] = {
+        "adapted": [{"path": "b.py, c.py", "kind": "ADAPT_CONSTRUCTION"}],
+        "adapted_by_decision": [
+            {"path": "a.py", "kind": "ADAPTED_BY_DECISION"},
+            {"path": " a.py ", "kind": "ADAPTED_BY_DECISION"},
+        ],
+        "realigned": [{"path": "a.py", "kind": "REALIGN"}],
+    }
+    for path in ("a.py", "b.py", "c.py", "missing"):
+        assert builder.rem0054_listed_for(
+            path, listed
+        ) == _source_rem0054_listed_for(path, listed)
+    assert builder.rem0054_listed_for("a.py", listed) == [
+        listed["adapted_by_decision"][0],
+        listed["adapted_by_decision"][1],
+        listed["realigned"][0],
+    ]
+    assert builder.rem0054_listed_for("missing", listed) == []
+    assert list(listed) == ["adapted", "adapted_by_decision", "realigned"]
+    assert listed["adapted_by_decision"] == [
+        {"path": "a.py", "kind": "ADAPTED_BY_DECISION"},
+        {"path": " a.py ", "kind": "ADAPTED_BY_DECISION"},
+    ]
+    bad_paths: tuple[Any, ...] = (None, 1, True, b"a.py", [])
+    for bad_path in bad_paths:
+        with pytest.raises(ValueError):
+            builder.rem0054_listed_for(bad_path, listed)
+    bad_mappings: tuple[Any, ...] = (
+        None,
+        [{"path": "a.py"}],
+        "a.py",
+        {"adapted": [], "adapted_by_decision": []},
+        {"adapted": [], "adapted_by_decision": [], "realigned": None},
+        {"adapted": None, "adapted_by_decision": [], "realigned": []},
+        {"adapted": [], "adapted_by_decision": "x", "realigned": []},
+        {"adapted": [None], "adapted_by_decision": [], "realigned": []},
+        {"adapted": [{}], "adapted_by_decision": [], "realigned": []},
+        {"adapted": [], "adapted_by_decision": [], "realigned": [{"path": 1}]},
+    )
+    for bad_mapping in bad_mappings:
+        with pytest.raises(ValueError):
+            builder.rem0054_listed_for("a.py", bad_mapping)
+
+
 def test_rem0052_shared_variants_match_the_earlier_profiles(builder: Any) -> None:
     """The 0052 source repeats transformations already ported from rows 189-191."""
     documents = [

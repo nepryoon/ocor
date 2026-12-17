@@ -1089,5 +1089,38 @@ def rem0052_listed_for(
     return out
 
 
+# -- REM-0054 producer profile (inventory row 195) -----------------------------
+# Ported from ~/.ocor-codex/rem-0054-tools/build_evidence.py, 731 lines,
+# SHA-256 a81b92ef2b502d1f63e2585d90de52d5c5d108079fda089a874b519d423edfc4.
+# Only the pure projection of the unit's listed tests to the entries that back a
+# test path is new: the source concatenates three categories before selecting.
+# The campaign orchestration, Git and filesystem access, credential loading,
+# record and manifest writes, sealing, and the helpers that depend on the
+# campaign runs (nodes_result, previous_of, record_base, inputs_for, why) are
+# excluded and stay in the source record. The JUnit loop, the counter, the node
+# identities, the per-module selection, the redaction, the result, the typed
+# status and the manifest insertion are shared variants, proven against their
+# sources by differential tests.
+
+LISTED_CATEGORIES = ("adapted", "adapted_by_decision", "realigned")
+
+
+def rem0054_listed_for(
+    path: str, listed: dict[str, Any]
+) -> list[dict[str, Any]]:
+    """The source's listed tests across the three categories, in source order."""
+    if not isinstance(path, str) or not path:
+        raise ValueError("expected the test path")
+    if not isinstance(listed, dict):
+        raise ValueError("expected the listed tests by category")
+    entries: list[dict[str, Any]] = []
+    for category in LISTED_CATEGORIES:
+        bucket = listed.get(category)
+        if not isinstance(bucket, list):
+            raise ValueError(f"expected a list for {category}")
+        entries.extend(bucket)
+    return rem0052_listed_for(path, entries)
+
+
 if __name__ == "__main__":
     sys.exit(main())
