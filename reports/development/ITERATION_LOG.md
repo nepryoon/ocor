@@ -22138,3 +22138,56 @@ Riprendere OCOR-DEV-REM-0073 da ce05453aaf27c3c8ba9c040f8486ebf8cc7360d1 in .oco
   E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
 
 riprendere OCOR-DEV-REM-0073 dopo la revisione preventiva OCOR-DEV-REM-0073-4394cebcaf1a-pre
+
+## 2026-12-16T20:16:18Z — OCOR-DEV-REM-0073, iterazione 32 di stima 4, senza limite di iterazioni per decisione del PO, ciclo 0
+
+- OpenCode, modello opencode-go/deepseek-v4.1-flash#max, fornitore DeepSeek (OPENCODE-RUOLI, 2026-12-16).
+  Branch governed/ocor-dev-rem-0073-measured-weights, HEAD candidato 293dc969b15671e8d2e29f2f62cb8a0982aff3b0; commit di esecuzione della qualifica 72b1250523e6748f50dad772adf9236dcfe5949e; base 824a7648dbd50b7dd90410d9dec008ff0feb8b06.
+- Revisione preventiva unica OCOR-DEV-REM-0073-4394cebcaf1a-pre sul commit 4394cebcaf1a8dd42e50e2bf9e8f0bbc44907c8f:
+  SKIPPED, nessun revisore disponibile di fornitore diverso dagli implementatori e dal verifier previsto; nessun finding.
+  Esito ~/.ocor-codex/prereviews/OCOR-DEV-REM-0073-4394cebcaf1a-pre.json SHA-256 10210ea74230d6ea76743397db5181622dda56db898936eaee8304949484210c.
+- Percorsi di evidenza pianificati ammessi all'allowlist del piano nel commit 72b1250523e6 (record e cinque artefatti)
+  con aggiornamento del self-hash del validatore; precheck allowlist PASS, exit 0, stdout SHA-256
+  c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba.
+- PRE-CAMPAIGN-GATE sul HEAD finale 293dc969b15671e8d2e29f2f62cb8a0982aff3b0: 72 PASS, 0 FAIL, 7 NOT_EXECUTED motivati; gates.json SHA-256 94ec2ea13eea5a3cb9704c9aae020a31d95a3fdab8fc746205400e4c68bd362e.
+- Campagna qualificante locale a quattro corsie sul commit di esecuzione 72b1250523e6748f50dad772adf9236dcfe5949e, shell pulita e quattro daemon Docker isolati:
+  PASS, 60189 casi, zero failure/errori/skip, unione JUnit esatta con la raccolta, 2962.943 s su 5400 s
+  (margine 2437.057 s), ammissione FOUR_LANE (MemAvailable 57397860 KiB),
+  energia MAINS all'inizio e alla fine, pull-budget 100 prima dell'avvio (soglia 95, nessuna attesa),
+  teardown pulito e zero residui, etichette Fuseki governate invariate (sha256:f5a11814be3a91bccb54a38afc1e0bfceeb9bacd6071a3d06741aae5ff8940c1).
+- Controllo distinto dei tre moduli di test modificati: 1463 PASS, 950 sottocasi, zero skip, 143.23 s su 2700 s;
+  pull-budget 100 (soglia 50).
+- Record e artefatti testuali depositati nel commit 293dc969b15671e8d2e29f2f62cb8a0982aff3b0: OCOR-DEV-REM-0073.json SHA-256 9be263fe508098cf63bdff492ef96c43546f0efbc2b7c98d8f02214adee8d434, README SHA-256 a55322b8931f3af5366640a433f10ed77ab015a0c3e9a9f6ebf581ae5c3924ea.
+  Controllo meccanico degli input di esecuzione PASS; scansione meccanica dei ruoli del record PASS (167 controlli).
+- Richiesta di verifica indipendente OCOR-DEV-REM-0073-293dc969b156-0: ~/.ocor-codex/verify_request.json SHA-256 a8a0e1ba2c91904bf0e4c2c49d4c91734c1a76c4196f6be22ef0185ea39c7b93.
+  Implementatori dichiarati: Codex (OpenAI, gpt-6.3-astra, iterazioni 1-29) e OpenCode (DeepSeek, iterazioni 30-32).
+  Verifier previsto: OpenCode con Kimi K3.1 Pro (Moonshot AI); esclusi OpenAI e DeepSeek.
+  Sigillo, CI del candidato e integrazione NOT_EXECUTED. E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+- DR-STATUS-CLOSURE-SYNC (2026-11-09), python3 ~/.ocor-codex/rem-0073/resume-440e9e5b/dr.py:
+  231 voci, 154 intestazioni lette, 29 storiche, zero assenti e zero task integrati in voci non aperte.
+  Restano 53 differenze pregresse, rinviiate al primo perimetro che ammetta i relativi file; nessuna correzione o nuova differenza.
+
+
+- Primo tentativo CI della PR #1041 sull'HEAD 13a979f1cbdc766061f9b79e1fbab6c5b939bbf5: integration-postgresql
+  fallito in 18 s prima di qualsiasi passo di test per pull del servizio postgres da Docker Hub non autorizzato
+  (unauthorized: incorrect username or password); mandatory-gates dipendente fallito di conseguenza. Nessun finding di
+  prodotto e nessuna prova di qualifica attribuita. Il connettore GitHub non consente il rerun del run; nuovo commit
+  documentale sullo stesso branch per sottoporre i 13 check obbligatori all'HEAD esatto.
+
+leggere il verdetto di OCOR-DEV-REM-0073-293dc969b156-0 in ~/.ocor-codex/verdicts/OCOR-DEV-REM-0073-293dc969b156-0.json. Con GO_FOR_EVIDENCE_SEAL, sigillare il record, aprire la PR del candidato su governed/ocor-dev-rem-0073-measured-weights e integrare dopo i 13 check obbligatori verdi sull'HEAD esatto; con NO_GO, disporre i finding secondo i budget e le regole vigenti. Verifier previsto: OpenCode Kimi K3.1 Pro (Moonshot AI); esclusi OpenAI e DeepSeek. Campagna completa PASS sul commit di esecuzione 72b1250523e6; record e artefatti depositati in 293dc969b156; verifica indipendente richiesta su OCOR-DEV-REM-0073-293dc969b156-0. E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-16T23:56:58Z — state sync: OCOR-DEV-REM-0073 qualificata, verificata, sigillata e integrata (PR #1042)
+
+- OpenCode, modello opencode-go/subq-savant-1.4-free, fornitore Subquadratic (SUBQ-IMPLEMENTATORE, 2026-12-16).
+  Ripresa della state sync governed/state-sync-rem0073-step32-20261216 (PR #1041) dopo la chiusura dell'unità e merge di origin/main
+  44d48e149d86ccad401bccc38863206f1e436575 nel branch.
+- OCOR-DEV-REM-0073: campagna qualificante a quattro corsie PASS sul commit di esecuzione 72b1250523e6 (60189 casi,
+  zero failure/errori/skip, 2962.943 s su 5400 s); verdetto OCOR-DEV-REM-0073-293dc969b156-0 GO_FOR_EVIDENCE_SEAL di
+  OpenCode Kimi K3.1 Pro (Moonshot AI), SHA-256 c59b55c59584f70714c088381653bdbc918ce11fe360512823fff5dcf5340033; sigillo 36ffaebdb22c5765ec1e39b8e1c2e37593c76f20;
+  PR #1042 integrata con merge 44d48e149d86ccad401bccc38863206f1e436575 il 2026-12-16T23:07:15Z, 13/13 check obbligatori verdi sull'HEAD esatto
+  (run 49919142356, 49919142410, 49919142456, 49919142489, 49919142594, 49919142684).
+- remediation_status.REM_0073_CAMPAIGN_MEASURED_WEIGHTS: RESOLVED_VERIFIED_SEALED_MERGED; latest_ci_evidence aggiornata
+  con i run della PR #1042; baseline_commit 44d48e149d86ccad401bccc38863206f1e436575.
+- Prossima azione: Presentare la richiesta di verifica `-independence-recheck` di OCOR-DEV-REM-0074 sull'HEAD a378918827d43e44257a3169125dd5320a7f9681 (verifier Kimi K3.1 Pro, Moonshot AI, nominato da OPENCODE-RUOLI), poi riprendere OCOR-DEV-REM-0075 da 42b74569296f93189747f822f62db8abde118e3d. E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+- Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
