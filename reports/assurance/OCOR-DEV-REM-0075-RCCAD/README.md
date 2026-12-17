@@ -9315,3 +9315,165 @@ Nessuna campagna in questa iterazione: il perimetro del trasferimento è
 adottato (opzione 1) e la campagna qualificante si esegue quando l'unità è
 completa. Nessun credito alla campagna successiva; sigilli, stato probatorio e
 claim invariati.
+
+## REM-0075, iterazione 75 di stima 3, senza limite di iterazioni per decisione del PO
+
+Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa
+iterazione; i lavori precedenti sono di Codex (OpenAI, `gpt-6.3-astra`) e di
+OpenCode con SubQ Savant 1.4. Iterazione 75, ciclo 0. HEAD di partenza
+`12c1abe2`, worktree pulito e allineato al remoto.
+
+La decisione `REM-0075-TRANSFER-PERIMETER (2026-12-17)` ha adottato l'opzione
+1, il trasferimento completo delle righe residue, una per iterazione. Questa
+iterazione prosegue il trasferimento. Scelta della riga: la quinta riga del
+gruppo `281–283,295,297` della classificazione, PORT, con sorgente presente in
+posizione originale e non ancora trasferita. È la riga 297
+`rem-0064/scan_self_check.py`, l'autocontrollo delle celle di REM-0064.
+
+### Inventario residuo rimisurato
+
+Comando: lettura delle righe 111–315 di questo dossier, scarto delle sette
+righe `ops`, verifica della presenza di ciascun percorso nella posizione
+originale `~/.ocor-codex/<percorso>` con `os.path.isfile` senza link e
+confronto dello SHA-256 dichiarato.
+
+Esito: 205 righe di tabella, 198 dopo lo scarto delle sette righe `ops`; 184
+presenti nella posizione originale con digest coincidente; 14 assenti, nessun
+digest difforme. Le quattordici assenze sono quelle già registrate
+all'iterazione 61: tredici coperte dalle fonti alternative dichiarate
+all'iterazione 10 e la riga 133 `rem-0019-r1m/check_evidence.py`, non elencata
+là, della cui assenza do atto senza attribuirle una copia.
+
+### Sorgenti
+
+- `rem-0064/scan_self_check.py`, riga 297 dell'inventario, SHA-256
+  `750b816fe226e74c5cd4e7c624c6d12ab9d231226094dbe5ea6a2334e06baac3`,
+  89 righe, 3392 byte, file regolare senza link nella posizione originale,
+  con digest coincidente; riscontro
+  `assurance/OCOR-DEV-REM-0064-RCCAD/OCOR-DEV-REM-0064.json:6`.
+- La classificazione dell'iterazione 10 assegna il gruppo
+  `281–283,295,297` alla classe PORT: «Confronti di ammissione, inventario dei
+  percorsi e copertura dei controlli interni di REM-0062 e REM-0064».
+- Il sorgente legge `self_check.table` del record dell'unità. Per ogni riga
+  esige i sei campi `file`, `function`, `paths`, `tests`, `checks`,
+  `rereads_stored_data`, almeno un test in forma `percorso::funzione`, le sei
+  chiavi di controllo esatte e valori non vuoti con genere `PASS`, `FIXED` o
+  `N/A`; una cella `N/A` richiede una frase di almeno 40 caratteri con un
+  punto, una `FIXED` richiede la classe fra parentesi, e una cella `N/A` su un
+  percorso che rilegge dati memorizzati è un errore. Esegue
+  `pytest --collect-only` sui test citati, distinti e ordinati, e stampa un
+  riepilogo JSON ordinato con celle, test citati, codice di uscita della
+  raccolta, conteggi, errori e stato; esce 1 se ci sono errori.
+
+### Port
+
+Solo logica pura, senza processi, Git, filesystem, rete o tempo reale.
+Modulo `scripts/evidence_tools/rem0064.py`.
+
+- `scan_self_check(record, collect_exit)`: porta il ciclo di `main()` del
+  sorgente. Il chiamante fornisce il record decodificato e il codice di uscita
+  della raccolta; il risultato è il riepilogo che il sorgente stampa
+  `{"cells", "cited_tests", "collect_exit", "counts", "errors", "rows",
+  "status"}`, con gli stessi messaggi d'errore e nello stesso ordine. Non legge
+  file, non esegue pytest, non stampa e non riproduce il codice di uscita.
+- Costanti `SELF_CHECK_CHECK_KEYS`, `SELF_CHECK_REREAD_KEYS` e
+  `SELF_CHECK_ROW_KEYS`, con i valori del sorgente.
+- Validazione: il record non oggetto, `self_check` o `table` assenti o del
+  tipo sbagliato, una riga non oggetto e un `collect_exit` non intero (un
+  booleano non è un intero) sollevano `ValueError`, l'errore tipizzato del
+  modulo. Una riga con `tests` o `checks` del tipo sbagliato è riportata come
+  errore del riepilogo, senza fermare la scansione.
+
+### Test
+
+Dal corpo del sorgente, senza importare codice di produzione
+(`reports/tests/test_rem0075_rem0064.py`):
+
+- `test_scan_self_check`: su una riga coerente verifica il caso positivo, le
+  costanti, sei celle, i conteggi, un test citato e lo stato `PASS`.
+- `test_scan_self_check_reports_failures`: diciotto mutazioni, una per
+  ciascun campo mancante, per un campo vuoto, per le varianti di `tests`, per
+  chiavi di controllo mancanti o in più, per valore vuoto, genere sconosciuto,
+  `N/A` senza frase, `N/A` senza punto, `FIXED` senza classe e `N/A` su un
+  percorso che rilegge dati, producono gli stessi errori dell'oracolo e lo
+  stato `FAIL`.
+- `test_scan_self_check_rejects_malformed_input`: record non oggetto o senza
+  `self_check`, `self_check` o `table` del tipo sbagliato, riga non oggetto,
+  `collect_exit` non intero.
+- `test_scan_self_check_matches_the_source_expressions`: l'oracolo trascrive
+  il sorgente e su una matrice generata dal prodotto fra due celle variabili
+  (otto stati ciascuna), quattro varianti dei test, il flag di rilettura e una
+  o due righe confronta l'esito con il port, 1024 casi eseguiti. L'oracolo
+  non importa codice di produzione e non esegue il sorgente.
+
+### Limiti
+
+Non esegue il sorgente né legge il repository: il confronto gira su dati
+sintetici. Non riproduce la stampa né il codice di uscita, e la raccolta dei
+test resta al chiamante. Una riga il cui `tests` non è una lista riceve
+l'errore «has no tests» senza che i suoi elementi siano percorsi, mentre il
+sorgente itererebbe un valore iterabile di altro tipo: è l'unico scarto
+consapevole, dovuto al rifiuto dei tipi prima delle conversioni. La matrice
+copre una sola scena per combinazione; le varianti dell'oracolo non sono
+generate. Rollback per revert del passo.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0064.py -k scan_self_check --tb=short`.
+Gli SHA-256 delle uscite sono calcolati sul file che raccoglie stdout e stderr.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (modulo all'HEAD precedente `12c1abe2`, test nuovi) | uscita 1, 4 falliti con `AttributeError` | grezza `ee1af364656327f66cfb03970992a3265ddf4c335014a8b115271ca3f54c4534` |
+| GREEN | uscita 0, 4 PASS | grezza `1c950af792bc158fa2eaad275aa495f454f01a01db6a728df48a5c3e5f386030` |
+
+- Modulo di test completo: 12 PASS (uscita grezza
+  `c16c68f86ee0c4e8cfd0af3f76078be45441ee151395fbde5800145c08e189b5`).
+- Regressione `ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py --tb=short`:
+  1177 PASS, zero skip (uscita grezza
+  `cda1b46dc509f70caaf05cdf5e65f22da0746b49b86956f92419447e4a4650de`).
+- `ruff 0.13.1` sui due file: PASS (uscita grezza
+  `82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18`).
+  `mypy 2.3.1 --strict` sul modulo: PASS (uscita grezza
+  `5d4b6d285b77932e3d08212c3b4974d0a803f98ec60408ac6ccf6a063fa6c19e`).
+- `validate_language_policy.py`: PASS (uscita grezza
+  `ca6cb78dcbe21415365ecd6578a2eb0bf3d22bdcd7ddbae94e31fe19f67cd29d`).
+  `validate_rccad.py`: PASS_LOCAL_PRECHECK (uscita grezza
+  `0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f`).
+- `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension`:
+  PASS, 37 controlli PASS e 2 NOT_EXECUTED (markdownlint e Mermaid
+  esterni), file di piano invariati, uscita grezza
+  `c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba`.
+- `validate_evidence_input_drift.py --root .`: PASS, 75 task e 980 input
+  controllati, nessuna deriva (uscita grezza
+  `7e3cb72f0929d9a046f65080f61a7c7a79927d8f8cea143841c1a001d7efe0df`).
+- Guard dell'aggregato `validation-closure`, comando del percorso rapido
+  (`pytest reports/tests -m "not requires_live_stack"` con i cinque
+  `--ignore`), con Node 20.20.2 e TypeScript 7.0.2 della toolchain locale nel
+  PATH: 3588 PASS, 3613 sottocasi, 3 FAIL (uscita grezza
+  `95d5a1ce118a6b5dac0369f559bde9b43c5b717cd7e137d41e54c097d2441f92`).
+  I tre fallimenti sono `test_five_ignores_partition_live_stack_from_the_reports_collection`,
+  `test_ncr_plan_006_conforms` e
+  `test_everything_else_is_identical_to_the_0049_task_stage`. Non è PASS.
+  Gli stessi tre test, eseguiti all'HEAD `12c1abe2` senza le modifiche di
+  questa iterazione, falliscono allo stesso modo (3 falliti, uscita grezza
+  `b1814145453f3c8230a8a333165e591d7a0bf4ff1c9905d51832de78845783a0`):
+  sono preesistenti sul branch, che è 431 commit dietro `origin/main`, e non
+  dipendono da questa modifica.
+- `validate_current_evidence_head.py --root .`: PASS (uscita grezza
+  `fdc2e563d580cad33cd7ac48b21debbc91d97995446662f17993e5934448e8b5`).
+  `scripts/validate_alignment_invariants.py` non esiste in questo branch:
+  `NOT_EXECUTED`.
+- `sha256sum -c inputs/normative/SHA256SUMS`: 8/8 OK (uscita grezza
+  `0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34`).
+
+Modulo `scripts/evidence_tools/rem0064.py`, SHA-256
+`5f8137c52a6ace3fa63bd997b4f9374b9c02e7c412e2bee4972196fd7471d44d`;
+modulo di test SHA-256
+`1a2dc754318112ed5631c30e31deaead9e367b4341acf7f4f806a83146b54709`.
+
+Nessuna campagna in questa iterazione: il perimetro del trasferimento è
+adottato (opzione 1) e la campagna qualificante si esegue quando l'unità è
+completa. Nessun credito alla campagna successiva; sigilli, stato probatorio e
+claim invariati.

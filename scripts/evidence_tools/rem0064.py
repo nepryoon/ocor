@@ -291,6 +291,31 @@ def scan_roles(record: object, outcome: object) -> Row:
     }
 
 
+SELF_CHECK_CHECK_KEYS = frozenset(
+    {
+        "boundary_digests",
+        "complete_normative_records",
+        "finite_numbers",
+        "processes_and_resources",
+        "strict_decoding",
+        "types_before_conversions",
+    }
+)
+SELF_CHECK_REREAD_KEYS = (
+    "strict_decoding",
+    "types_before_conversions",
+    "finite_numbers",
+)
+SELF_CHECK_ROW_KEYS = (
+    "file",
+    "function",
+    "paths",
+    "tests",
+    "checks",
+    "rereads_stored_data",
+)
+
+
 PATH_INVENTORY_BASE = "41abc9cc28f1cba91b51401bcbb1bee9acdcd93b"
 PATH_INVENTORY_HELPERS = frozenset(
     {
@@ -461,5 +486,96 @@ def path_inventory(
         "errors": errors,
         "functions_examined": functions_examined,
         "rows_by_file": dict(sorted(rows.items())),
+        "status": "PASS" if not errors else "FAIL",
+    }
+
+
+def _collect_exit(value: object) -> int:
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ValueError("collect_exit is not an integer")
+    return value
+
+
+def scan_self_check(record: object, collect_exit: object) -> Row:
+    """Check the self-check table declared by the REM-0064 unit record.
+
+    Ported from row 297 of the OCOR-DEV-REM-0075 inventory,
+    ``rem-0064/scan_self_check.py``, SHA-256
+    ``750b816fe226e74c5cd4e7c624c6d12ab9d231226094dbe5ea6a2334e06baac3``.
+    The source reads the unit record, runs ``pytest --collect-only`` on the
+    cited tests and prints a sorted report. Only the transformation is
+    transferred: the caller supplies the decoded record and the collection
+    exit code, and receives the report the source prints, with its errors and
+    status. It does not read files, does not run pytest, does not print and
+    does not reproduce the exit code.
+
+    A row whose ``tests`` or ``checks`` is not of the expected shape is
+    reported as an error instead of stopping the scan. Malformed record
+    structures raise ``ValueError`` here: the typed error of the module.
+    """
+    document = _scan_mapping(record, "record")
+    self_check = _scan_mapping(
+        _scan_field(document, "self_check", "record"), "self_check"
+    )
+    table = _scan_mappings(
+        _scan_field(self_check, "table", "self_check"), "self_check.table"
+    )
+    exit_code = _collect_exit(collect_exit)
+    errors: list[str] = []
+    counts = {"PASS": 0, "FIXED": 0, "N/A": 0}
+    cells = 0
+    cited: list[str] = []
+    for index, row in enumerate(table):
+        for key in SELF_CHECK_ROW_KEYS:
+            if key not in row or row[key] in ("", None, [], {}):
+                errors.append(f"row {index} missing {key}")
+        tests = row.get("tests") or []
+        if not isinstance(tests, list) or not tests:
+            errors.append(f"row {index} has no tests")
+        if isinstance(tests, list):
+            for test in tests:
+                if not isinstance(test, str) or "::" not in test:
+                    errors.append(
+                        f"row {index} test is not path::function: {test!r}"
+                    )
+                else:
+                    cited.append(test)
+        checks = row.get("checks") or {}
+        if not isinstance(checks, Mapping):
+            errors.append(f"row {index} checks is not an object")
+            continue
+        for name in checks:
+            if not isinstance(name, str):
+                raise ValueError(f"row {index} check name is not a string")
+        if set(checks) != SELF_CHECK_CHECK_KEYS:
+            errors.append(f"row {index} check keys {sorted(checks)}")
+        for name, value in checks.items():
+            cells += 1
+            if not isinstance(value, str) or not value:
+                errors.append(f"row {index} {name} empty")
+                continue
+            kind = value.split(":", 1)[0].split(" ", 1)[0]
+            if kind not in counts:
+                errors.append(f"row {index} {name} kind {kind!r}")
+                continue
+            counts[kind] += 1
+            if kind == "N/A" and (len(value) < 40 or "." not in value):
+                errors.append(f"row {index} {name} N/A without a sentence")
+            if kind == "FIXED" and "(" not in value:
+                errors.append(f"row {index} {name} FIXED does not name a class")
+            if (
+                row.get("rereads_stored_data")
+                and name in SELF_CHECK_REREAD_KEYS
+                and kind == "N/A"
+            ):
+                errors.append(f"row {index} {name} is N/A on a reread path")
+    unique = sorted(set(cited))
+    return {
+        "cells": cells,
+        "cited_tests": len(unique),
+        "collect_exit": exit_code,
+        "counts": counts,
+        "errors": errors,
+        "rows": len(table),
         "status": "PASS" if not errors else "FAIL",
     }

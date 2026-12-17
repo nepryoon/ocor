@@ -737,3 +737,245 @@ def test_path_inventory_matches_the_source_expressions(tool: Any) -> None:
             cases += 1
     assert cases + skipped_note_cases == 64 * len(mutations)
     assert skipped_note_cases == 84
+
+
+SELF_CHECK_KEYS = {
+    "boundary_digests",
+    "complete_normative_records",
+    "finite_numbers",
+    "processes_and_resources",
+    "strict_decoding",
+    "types_before_conversions",
+}
+SELF_CHECK_REREAD_KEYS = (
+    "strict_decoding",
+    "types_before_conversions",
+    "finite_numbers",
+)
+SELF_CHECK_ROW_KEYS = (
+    "file",
+    "function",
+    "paths",
+    "tests",
+    "checks",
+    "rereads_stored_data",
+)
+SELF_CHECK_TEST = "reports/tests/test_demo.py::test_one"
+SELF_CHECK_VALUES = {
+    "valid": "PASS: all digests recomputed",
+    "empty": "",
+    "unknown": "MAYBE: unknown kind",
+    "na short": "N/A: breve",
+    "na no dot": "N/A: " + "x" * 50,
+    "na valid": "N/A: " + "x" * 40 + ".",
+    "fixed no class": "FIXED: closed",
+    "fixed class": "FIXED: closed (decoding)",
+}
+
+
+def _self_check_row(
+    values: tuple[str, str] = ("valid", "valid"),
+    tests_state: str = "valid",
+    rereads: bool = False,
+) -> dict[str, Any]:
+    keys = sorted(SELF_CHECK_KEYS)
+    checks = {key: SELF_CHECK_VALUES["valid"] for key in keys}
+    checks[keys[0]] = SELF_CHECK_VALUES[values[0]]
+    checks[keys[1]] = SELF_CHECK_VALUES[values[1]]
+    tests: dict[str, Any] = {
+        "valid": [SELF_CHECK_TEST],
+        "empty": [],
+        "no separator": ["not-a-node-id"],
+        "non string": [3],
+    }
+    return {
+        "file": "scripts/demo.py",
+        "function": "demo",
+        "paths": "scripts/demo.py",
+        "tests": tests[tests_state],
+        "checks": checks,
+        "rereads_stored_data": rereads,
+    }
+
+
+def _self_check_oracle(record: Any, collect_exit: int) -> dict[str, Any]:
+    table = record["self_check"]["table"]
+    errors: list[str] = []
+    counts = {"PASS": 0, "FIXED": 0, "N/A": 0}
+    cells = 0
+    cited: list[str] = []
+    for index, row in enumerate(table):
+        for key in SELF_CHECK_ROW_KEYS:
+            if key not in row or row[key] in ("", None, [], {}):
+                errors.append(f"row {index} missing {key}")
+        tests = row.get("tests") or []
+        if not isinstance(tests, list) or not tests:
+            errors.append(f"row {index} has no tests")
+        if isinstance(tests, list):
+            for test in tests:
+                if not isinstance(test, str) or "::" not in test:
+                    errors.append(
+                        f"row {index} test is not path::function: {test!r}"
+                    )
+                else:
+                    cited.append(test)
+        checks = row.get("checks") or {}
+        if not isinstance(checks, dict):
+            errors.append(f"row {index} checks is not an object")
+            continue
+        if set(checks) != SELF_CHECK_KEYS:
+            errors.append(f"row {index} check keys {sorted(checks)}")
+        for name, value in checks.items():
+            cells += 1
+            if not isinstance(value, str) or not value:
+                errors.append(f"row {index} {name} empty")
+                continue
+            kind = value.split(":", 1)[0].split(" ", 1)[0]
+            if kind not in counts:
+                errors.append(f"row {index} {name} kind {kind!r}")
+                continue
+            counts[kind] += 1
+            if kind == "N/A" and (len(value) < 40 or "." not in value):
+                errors.append(f"row {index} {name} N/A without a sentence")
+            if kind == "FIXED" and "(" not in value:
+                errors.append(f"row {index} {name} FIXED does not name a class")
+            if (
+                row.get("rereads_stored_data")
+                and name in SELF_CHECK_REREAD_KEYS
+                and kind == "N/A"
+            ):
+                errors.append(f"row {index} {name} is N/A on a reread path")
+    unique = sorted(set(cited))
+    return {
+        "cells": cells,
+        "cited_tests": len(unique),
+        "collect_exit": collect_exit,
+        "counts": counts,
+        "errors": errors,
+        "rows": len(table),
+        "status": "PASS" if not errors else "FAIL",
+    }
+
+
+def test_scan_self_check(tool: Any) -> None:
+    record = {"self_check": {"table": [_self_check_row()]}}
+    expected = _self_check_oracle(record, 0)
+    assert expected["errors"] == []
+    result = tool.scan_self_check(record, 0)
+    assert result == expected
+    assert result["cells"] == 6
+    assert result["counts"] == {"PASS": 6, "FIXED": 0, "N/A": 0}
+    assert result["cited_tests"] == 1
+    assert result["rows"] == 1
+    assert result["collect_exit"] == 0
+    assert result["status"] == "PASS"
+    assert tool.SELF_CHECK_CHECK_KEYS == frozenset(SELF_CHECK_KEYS)
+    assert tool.SELF_CHECK_REREAD_KEYS == SELF_CHECK_REREAD_KEYS
+
+
+def test_scan_self_check_reports_failures(tool: Any) -> None:
+    mutations: list[tuple[str, Any]] = [
+        ("missing", "file"),
+        ("missing", "function"),
+        ("missing", "paths"),
+        ("missing", "tests"),
+        ("missing", "checks"),
+        ("missing", "rereads_stored_data"),
+        ("empty", "function"),
+        ("tests", "empty"),
+        ("tests", "no separator"),
+        ("tests", "non string"),
+        ("checks", "missing key"),
+        ("checks", "extra key"),
+        ("value", ""),
+        ("value", "MAYBE: unknown kind"),
+        ("value", "N/A: breve"),
+        ("value", "N/A: " + "x" * 50),
+        ("value", "FIXED: closed"),
+        ("rereads", True),
+    ]
+    for kind, value in mutations:
+        row = _self_check_row()
+        if kind == "missing":
+            del row[value]
+        elif kind == "empty":
+            row[value] = ""
+        elif kind == "tests":
+            row["tests"] = {
+                "empty": [],
+                "no separator": ["not-a-node-id"],
+                "non string": [3],
+            }[value]
+        elif kind == "checks":
+            checks = row["checks"]
+            if value == "missing key":
+                del checks[sorted(checks)[0]]
+            else:
+                checks["extra_key"] = "PASS: extra"
+        elif kind == "value":
+            checks = row["checks"]
+            checks[sorted(checks)[0]] = value
+        elif kind == "rereads":
+            row["rereads_stored_data"] = value
+            checks = row["checks"]
+            checks["strict_decoding"] = "N/A: " + "x" * 40 + "."
+        record = {"self_check": {"table": [row]}}
+        expected = _self_check_oracle(record, 1)
+        result = tool.scan_self_check(record, 1)
+        assert result == expected, (kind, value)
+        assert result["errors"], (kind, value)
+        assert result["status"] == "FAIL", (kind, value)
+
+
+def test_scan_self_check_rejects_malformed_input(tool: Any) -> None:
+    record = {"self_check": {"table": [_self_check_row()]}}
+    for bad in (None, [], "", 3, {}):
+        with pytest.raises(ValueError):
+            tool.scan_self_check(bad, 0)
+    broken = copy.deepcopy(record)
+    del broken["self_check"]
+    with pytest.raises(ValueError):
+        tool.scan_self_check(broken, 0)
+    broken = copy.deepcopy(record)
+    broken["self_check"] = []
+    with pytest.raises(ValueError):
+        tool.scan_self_check(broken, 0)
+    broken = copy.deepcopy(record)
+    broken["self_check"]["table"] = {}
+    with pytest.raises(ValueError):
+        tool.scan_self_check(broken, 0)
+    broken = copy.deepcopy(record)
+    broken["self_check"]["table"] = [None]
+    with pytest.raises(ValueError):
+        tool.scan_self_check(broken, 0)
+    for bad_exit in (None, "0", True, 0.0):
+        with pytest.raises(ValueError):
+            tool.scan_self_check(record, bad_exit)
+
+
+def test_scan_self_check_matches_the_source_expressions(tool: Any) -> None:
+    value_states = (
+        "valid",
+        "empty",
+        "unknown",
+        "na short",
+        "na no dot",
+        "na valid",
+        "fixed no class",
+        "fixed class",
+    )
+    test_states = ("valid", "empty", "no separator", "non string")
+    cases = 0
+    for values in itertools.product(value_states, repeat=2):
+        for tests_state in test_states:
+            for rereads in (False, True):
+                for rows in (1, 2):
+                    table = [_self_check_row(values, tests_state, rereads)]
+                    if rows == 2:
+                        table.append(_self_check_row())
+                    record = {"self_check": {"table": table}}
+                    expected = _self_check_oracle(record, 2)
+                    result = tool.scan_self_check(record, 2)
+                    assert result == expected, (values, tests_state, rereads, rows)
+                    cases += 1
+    assert cases == 8 * 8 * 4 * 2 * 2
