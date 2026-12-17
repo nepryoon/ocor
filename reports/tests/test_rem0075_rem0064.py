@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import ast
 import copy
 import importlib.util
+import itertools
 import json
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -368,3 +371,369 @@ def test_scan_roles_matches_the_source_expressions(tool: Any) -> None:
     changed_outcome = copy.deepcopy(outcome)
     changed_outcome["request_id"] = "OCOR-DEV-REM-0064-zzz-pre"
     probe(changed_outcome)
+
+
+PATH_INVENTORY_BASE = "41abc9cc28f1cba91b51401bcbb1bee9acdcd93b"
+PATH_INVENTORY_HELPERS = {
+    "accept_head",
+    "read_repository_text",
+    "line_text",
+    "observed_head",
+    "_py_text",
+    "_has",
+}
+PATH_INVENTORY_PROBE = (
+    "def accept_head():\n"
+    "    read_repository_text()\n"
+    "    line_text()\n"
+    "\n"
+    "def helper():\n"
+    "    pass\n"
+    "\n"
+    "class ProbeNcrClaimIdentityMissionTest:\n"
+    "    def observed_head(self):\n"
+    "        _has()\n"
+    "        _py_text()\n"
+)
+PATH_INVENTORY_TESTS = (
+    "def _load_probe():\n"
+    "    pass\n"
+    "\n"
+    "def helper():\n"
+    "    pass\n"
+    "\n"
+    "class ProbeNcrClaimIdentityMissionTest:\n"
+    "    def test_a(self):\n"
+    "        pass\n"
+    "    def test_b(self):\n"
+    "        pass\n"
+)
+PATH_INVENTORY_DIFF = ["alpha.py", "docs/readme.md", "alpha.py"]
+PATH_INVENTORY_UNTRACKED = ["beta.py", "docs/readme.md"]
+PATH_INVENTORY_NOTE = "Not in the table: this source only reads configuration."
+
+
+def _path_inventory_functions(source: str) -> list[str]:
+    found: list[str] = []
+    for node in ast.parse(source).body:
+        if isinstance(node, ast.FunctionDef):
+            found.append(node.name)
+        elif isinstance(node, ast.ClassDef):
+            found.extend(
+                f"{node.name}.{item.name}"
+                for item in node.body
+                if isinstance(item, ast.FunctionDef)
+            )
+    return found
+
+
+def _path_inventory_facts(
+    diff: list[str], untracked: list[str], probe: str, tests: str
+) -> dict[str, Any]:
+    calls = Counter(
+        node.func.id
+        for node in ast.walk(ast.parse(probe))
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id in PATH_INVENTORY_HELPERS
+    )
+    probe_functions = _path_inventory_functions(probe)
+    test_functions = [
+        name
+        for name in _path_inventory_functions(tests)
+        if name.startswith("ProbeNcrClaimIdentityMissionTest.") or name == "_load_probe"
+    ]
+    return {
+        "base": PATH_INVENTORY_BASE,
+        "calls": dict(sorted(calls.items())),
+        "change_set": sorted(set(diff + untracked)),
+        "consumption_points_examined": sum(calls.values()),
+        "functions_examined": len(probe_functions) + len(test_functions),
+        "probe_functions": probe_functions,
+        "test_functions": test_functions,
+        "validator_functions_added": 0,
+    }
+
+
+def _path_inventory_record(
+    facts: dict[str, Any], table_files: list[str], notes: dict[str, str]
+) -> dict[str, Any]:
+    rows = Counter(table_files)
+    return {
+        "self_check": {"table": [{"file": name} for name in table_files]},
+        "path_inventory": {
+            "base": facts["base"],
+            "calls": copy.deepcopy(facts["calls"]),
+            "consumption_points_examined": facts["consumption_points_examined"],
+            "file_notes": dict(notes),
+            "functions_examined": facts["functions_examined"],
+            "probe_functions": list(facts["probe_functions"]),
+            "rows_by_file": dict(sorted(rows.items())),
+            "test_functions": list(facts["test_functions"]),
+        },
+    }
+
+
+def _path_inventory_inputs() -> tuple[
+    dict[str, Any], list[str], list[str], str, str
+]:
+    facts = _path_inventory_facts(
+        PATH_INVENTORY_DIFF,
+        PATH_INVENTORY_UNTRACKED,
+        PATH_INVENTORY_PROBE,
+        PATH_INVENTORY_TESTS,
+    )
+    record = _path_inventory_record(
+        facts, ["alpha.py"], {"beta.py": PATH_INVENTORY_NOTE}
+    )
+    return (
+        record,
+        list(PATH_INVENTORY_DIFF),
+        list(PATH_INVENTORY_UNTRACKED),
+        PATH_INVENTORY_PROBE,
+        PATH_INVENTORY_TESTS,
+    )
+
+
+def _path_inventory_oracle(
+    record: dict[str, Any],
+    diff: list[str],
+    untracked: list[str],
+    probe: str,
+    tests: str,
+) -> dict[str, Any]:
+    """Transcribes rem-0064/path_inventory.py without running it.
+
+    The record, the two path lists and the two sources are the data the
+    source would have read from its fixed paths and from Git.
+    """
+    facts = _path_inventory_facts(diff, untracked, probe, tests)
+    table = record["self_check"]["table"]
+    inventory = record["path_inventory"]
+    errors: list[str] = []
+    rows = Counter(row["file"] for row in table)
+    if inventory.get("base") != facts["base"]:
+        errors.append("base differs")
+    if inventory.get("functions_examined") != facts["functions_examined"]:
+        errors.append(
+            f"functions_examined record {inventory.get('functions_examined')} "
+            f"computed {facts['functions_examined']}"
+        )
+    if inventory.get("consumption_points_examined") != facts[
+        "consumption_points_examined"
+    ]:
+        errors.append(
+            "consumption_points_examined "
+            f"record {inventory.get('consumption_points_examined')} "
+            f"computed {facts['consumption_points_examined']}"
+        )
+    if inventory.get("calls") != facts["calls"]:
+        errors.append(f"calls differ: {facts['calls']}")
+    if inventory.get("probe_functions") != facts["probe_functions"]:
+        errors.append("probe_functions differ")
+    if inventory.get("test_functions") != facts["test_functions"]:
+        errors.append("test_functions differ")
+    declared_rows = inventory.get("rows_by_file")
+    if declared_rows != dict(sorted(rows.items())):
+        errors.append(f"rows_by_file computed {dict(sorted(rows.items()))}")
+    notes = inventory.get("file_notes") or {}
+    for path in facts["change_set"]:
+        if not path.endswith(".py"):
+            continue
+        if rows[path] > 0:
+            continue
+        note = notes.get(path)
+        if not isinstance(note, str) or len(note) < 40 or "." not in note:
+            errors.append(f"source file without a row or a sentence: {path}")
+    return {
+        "calls": facts["calls"],
+        "change_set_files": len(facts["change_set"]),
+        "consumption_points_examined": facts["consumption_points_examined"],
+        "errors": errors,
+        "functions_examined": facts["functions_examined"],
+        "rows_by_file": dict(sorted(rows.items())),
+        "status": "PASS" if not errors else "FAIL",
+    }
+
+
+def test_path_inventory(tool: Any) -> None:
+    record, diff, untracked, probe, tests = _path_inventory_inputs()
+    expected = _path_inventory_oracle(record, diff, untracked, probe, tests)
+    assert expected["errors"] == []
+    result = tool.path_inventory(record, diff, untracked, probe, tests)
+    assert result == expected
+    assert result["change_set_files"] == 3
+    assert result["consumption_points_examined"] == 4
+    assert result["functions_examined"] == 6
+    assert result["rows_by_file"] == {"alpha.py": 1}
+    assert result["status"] == "PASS"
+    assert tool.change_set(diff, untracked) == [
+        "alpha.py",
+        "beta.py",
+        "docs/readme.md",
+    ]
+    assert tool.PATH_INVENTORY_BASE == PATH_INVENTORY_BASE
+    assert tool.PATH_INVENTORY_HELPERS == frozenset(PATH_INVENTORY_HELPERS)
+
+
+def test_path_inventory_reports_failures(tool: Any) -> None:
+    record, diff, untracked, probe, tests = _path_inventory_inputs()
+    mutations: list[tuple[str, Any]] = [
+        ("base", "0" * 40),
+        ("calls", {"accept_head": 99}),
+        ("functions_examined", 7),
+        ("consumption_points_examined", 5),
+        ("probe_functions", []),
+        ("test_functions", []),
+        ("rows_by_file", {}),
+        ("file_notes", {"beta.py": "too short"}),
+        ("file_notes", {"beta.py": "x" * 60}),
+        ("file_notes", {}),
+    ]
+    for key, value in mutations:
+        changed = copy.deepcopy(record)
+        changed["path_inventory"][key] = value
+        expected = _path_inventory_oracle(changed, diff, untracked, probe, tests)
+        result = tool.path_inventory(changed, diff, untracked, probe, tests)
+        assert result == expected, key
+        assert result["errors"], key
+        assert result["status"] == "FAIL", key
+
+
+def test_path_inventory_rejects_malformed_input(tool: Any) -> None:
+    record, diff, untracked, probe, tests = _path_inventory_inputs()
+    for bad in (None, [], "", 3, {}):
+        with pytest.raises(ValueError):
+            tool.path_inventory(bad, diff, untracked, probe, tests)
+    broken = copy.deepcopy(record)
+    del broken["self_check"]
+    with pytest.raises(ValueError):
+        tool.path_inventory(broken, diff, untracked, probe, tests)
+    broken = copy.deepcopy(record)
+    broken["self_check"]["table"] = {}
+    with pytest.raises(ValueError):
+        tool.path_inventory(broken, diff, untracked, probe, tests)
+    broken = copy.deepcopy(record)
+    broken["self_check"]["table"] = [None]
+    with pytest.raises(ValueError):
+        tool.path_inventory(broken, diff, untracked, probe, tests)
+    broken = copy.deepcopy(record)
+    broken["self_check"]["table"] = [{"file": 3}]
+    with pytest.raises(ValueError):
+        tool.path_inventory(broken, diff, untracked, probe, tests)
+    broken = copy.deepcopy(record)
+    broken["path_inventory"] = []
+    with pytest.raises(ValueError):
+        tool.path_inventory(broken, diff, untracked, probe, tests)
+    broken = copy.deepcopy(record)
+    broken["path_inventory"]["file_notes"] = ["x"]
+    with pytest.raises(ValueError):
+        tool.path_inventory(broken, diff, untracked, probe, tests)
+    for bad_diff in (None, "alpha.py", [1], [""]):
+        with pytest.raises(ValueError):
+            tool.path_inventory(record, bad_diff, untracked, probe, tests)
+    for bad_untracked in (None, "beta.py", [1], [""]):
+        with pytest.raises(ValueError):
+            tool.path_inventory(record, diff, bad_untracked, probe, tests)
+    for bad_source in (None, 3, ["def f(): pass"], "def ("):
+        with pytest.raises(ValueError):
+            tool.path_inventory(record, diff, untracked, bad_source, tests)
+        with pytest.raises(ValueError):
+            tool.path_inventory(record, diff, untracked, probe, bad_source)
+
+
+def test_path_inventory_matches_the_source_expressions(tool: Any) -> None:
+    paths = ["alpha.py", "beta.py", "notes.md"]
+    states = ("absent", "diff", "untracked", "both")
+    mutations: list[tuple[str, Any]] = [
+        ("correct", None),
+        ("base", "0" * 40),
+        ("calls", {"accept_head": 99}),
+        ("functions", 99),
+        ("consumption", 99),
+        ("probe functions", []),
+        ("test functions", []),
+        ("rows", {"alpha.py": 9}),
+        ("short note", "too short"),
+        ("note without a dot", "x" * 60),
+        ("no note", None),
+    ]
+    cases = 0
+    skipped_note_cases = 0
+    for combination in itertools.product(states, repeat=len(paths)):
+        diff = [
+            path
+            for path, state in zip(paths, combination)
+            if state in ("diff", "both")
+        ]
+        untracked = [
+            path
+            for path, state in zip(paths, combination)
+            if state in ("untracked", "both")
+        ]
+        facts = _path_inventory_facts(
+            diff, untracked, PATH_INVENTORY_PROBE, PATH_INVENTORY_TESTS
+        )
+        table_files = [path for path in facts["change_set"] if path.endswith(".py")][
+            :1
+        ]
+        notes = {
+            path: PATH_INVENTORY_NOTE
+            for path in facts["change_set"]
+            if path.endswith(".py") and path not in table_files
+        }
+        note_target = next(
+            (
+                path
+                for path in facts["change_set"]
+                if path.endswith(".py") and path not in table_files
+            ),
+            None,
+        )
+        for label, value in mutations:
+            if label in ("short note", "note without a dot", "no note"):
+                if note_target is None:
+                    skipped_note_cases += 1
+                    continue
+                value = (
+                    {} if label == "no note" else {note_target: value}
+                )
+            record = _path_inventory_record(facts, table_files, notes)
+            if label == "base":
+                record["path_inventory"]["base"] = value
+            elif label == "calls":
+                record["path_inventory"]["calls"] = value
+            elif label == "functions":
+                record["path_inventory"]["functions_examined"] = value
+            elif label == "consumption":
+                record["path_inventory"]["consumption_points_examined"] = value
+            elif label == "probe functions":
+                record["path_inventory"]["probe_functions"] = value
+            elif label == "test functions":
+                record["path_inventory"]["test_functions"] = value
+            elif label == "rows":
+                record["path_inventory"]["rows_by_file"] = value
+            elif label != "correct":
+                record["path_inventory"]["file_notes"] = value
+            expected = _path_inventory_oracle(
+                record,
+                diff,
+                untracked,
+                PATH_INVENTORY_PROBE,
+                PATH_INVENTORY_TESTS,
+            )
+            result = tool.path_inventory(
+                record,
+                diff,
+                untracked,
+                PATH_INVENTORY_PROBE,
+                PATH_INVENTORY_TESTS,
+            )
+            assert result == expected, (combination, label)
+            if label == "correct":
+                assert result["errors"] == [], combination
+            else:
+                assert result["errors"], (combination, label)
+            cases += 1
+    assert cases + skipped_note_cases == 64 * len(mutations)
+    assert skipped_note_cases == 84

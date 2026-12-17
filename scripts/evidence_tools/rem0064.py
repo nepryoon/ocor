@@ -7,7 +7,9 @@ publishes artifacts.
 
 from __future__ import annotations
 
+import ast
 import json
+from collections import Counter
 from collections.abc import Mapping
 from typing import Any
 
@@ -285,5 +287,179 @@ def scan_roles(record: object, outcome: object) -> Row:
     return {
         "errors": errors,
         "fields_compared": compared[0],
+        "status": "PASS" if not errors else "FAIL",
+    }
+
+
+PATH_INVENTORY_BASE = "41abc9cc28f1cba91b51401bcbb1bee9acdcd93b"
+PATH_INVENTORY_HELPERS = frozenset(
+    {
+        "accept_head",
+        "read_repository_text",
+        "line_text",
+        "observed_head",
+        "_py_text",
+        "_has",
+    }
+)
+PATH_INVENTORY_TEST_PREFIX = "ProbeNcrClaimIdentityMissionTest."
+PATH_INVENTORY_TEST_LOADER = "_load_probe"
+
+
+def _inventory_paths(value: object, field: str) -> list[str]:
+    if not isinstance(value, list):
+        raise ValueError(f"{field} is not a list")
+    paths: list[str] = []
+    for item in value:
+        if not isinstance(item, str) or not item:
+            raise ValueError(f"{field}[] is not a non-empty string")
+        paths.append(item)
+    return paths
+
+
+def change_set(diff_paths: object, untracked_paths: object) -> list[str]:
+    """Sorted union of the changed and untracked paths.
+
+    Ported from ``rem-0064/path_inventory.py``. The source runs
+    ``git diff --name-only`` against a fixed base and ``git ls-files --others
+    --exclude-standard``; the caller supplies the two decoded lists here.
+    """
+    diff = _inventory_paths(diff_paths, "diff_paths")
+    untracked = _inventory_paths(untracked_paths, "untracked_paths")
+    return sorted(set(diff + untracked))
+
+
+def _functions(source: object, field: str) -> list[str]:
+    text = _scan_text(source, field)
+    try:
+        tree = ast.parse(text)
+    except SyntaxError as exc:
+        raise ValueError(f"{field} is not Python source: {exc}") from exc
+    found: list[str] = []
+    for node in tree.body:
+        if isinstance(node, ast.FunctionDef):
+            found.append(node.name)
+        elif isinstance(node, ast.ClassDef):
+            for item in node.body:
+                if isinstance(item, ast.FunctionDef):
+                    found.append(f"{node.name}.{item.name}")
+    return found
+
+
+def _consumption_points(source: object, field: str) -> dict[str, int]:
+    text = _scan_text(source, field)
+    try:
+        tree = ast.parse(text)
+    except SyntaxError as exc:
+        raise ValueError(f"{field} is not Python source: {exc}") from exc
+    calls: Counter[str] = Counter()
+    for node in ast.walk(tree):
+        if (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name)
+            and node.func.id in PATH_INVENTORY_HELPERS
+        ):
+            calls[node.func.id] += 1
+    return dict(sorted(calls.items()))
+
+
+def path_inventory(
+    record: object,
+    diff_paths: object,
+    untracked_paths: object,
+    probe_source: object,
+    tests_source: object,
+) -> Row:
+    """Check the path inventory declared by the REM-0064 unit record.
+
+    Ported from row 295 of the OCOR-DEV-REM-0075 inventory,
+    ``rem-0064/path_inventory.py``, SHA-256
+    ``ad6c0bc4fca5366fe01ca93755e1eb5dc43c200af4133b4459a18b2533dcfac7``.
+    The source runs Git against a fixed base, parses a fixed probe and a
+    fixed test file, reads the unit record and prints a sorted report. Only
+    the transformation is transferred: the caller supplies the two path
+    lists, both sources already decoded and the decoded record, and
+    receives the report the source prints, with its errors and status. It
+    does not run Git, does not read files, does not print and does not
+    reproduce the exit code.
+
+    Malformed structures raise ``ValueError`` here: the typed error of the
+    module.
+    """
+    document = _scan_mapping(record, "record")
+    paths = change_set(diff_paths, untracked_paths)
+    calls = _consumption_points(probe_source, "probe_source")
+    probe_functions = _functions(probe_source, "probe_source")
+    test_functions = [
+        name
+        for name in _functions(tests_source, "tests_source")
+        if name.startswith(PATH_INVENTORY_TEST_PREFIX)
+        or name == PATH_INVENTORY_TEST_LOADER
+    ]
+    functions_examined = len(probe_functions) + len(test_functions)
+    consumption_points_examined = sum(calls.values())
+
+    self_check = _scan_mapping(
+        _scan_field(document, "self_check", "record"), "self_check"
+    )
+    table = _scan_mappings(
+        _scan_field(self_check, "table", "self_check"), "self_check.table"
+    )
+    rows: Counter[str] = Counter()
+    for row in table:
+        rows[
+            _scan_string(
+                _scan_field(row, "file", "self_check.table[]"),
+                "self_check.table[].file",
+            )
+        ] += 1
+
+    inventory = _scan_mapping(
+        _scan_field(document, "path_inventory", "record"), "path_inventory"
+    )
+    errors: list[str] = []
+    if inventory.get("base") != PATH_INVENTORY_BASE:
+        errors.append("base differs")
+    if inventory.get("functions_examined") != functions_examined:
+        errors.append(
+            "functions_examined "
+            f"record {inventory.get('functions_examined')} "
+            f"computed {functions_examined}"
+        )
+    if inventory.get("consumption_points_examined") != consumption_points_examined:
+        errors.append(
+            "consumption_points_examined "
+            f"record {inventory.get('consumption_points_examined')} "
+            f"computed {consumption_points_examined}"
+        )
+    if inventory.get("calls") != calls:
+        errors.append(f"calls differ: {calls}")
+    if inventory.get("probe_functions") != probe_functions:
+        errors.append("probe_functions differ")
+    if inventory.get("test_functions") != test_functions:
+        errors.append("test_functions differ")
+    declared_rows = inventory.get("rows_by_file")
+    if declared_rows != dict(sorted(rows.items())):
+        errors.append(f"rows_by_file computed {dict(sorted(rows.items()))}")
+
+    notes = inventory.get("file_notes") or {}
+    if not isinstance(notes, Mapping):
+        raise ValueError("path_inventory.file_notes is not an object")
+    for path in paths:
+        if not path.endswith(".py"):
+            continue
+        if rows[path] > 0:
+            continue
+        note = notes.get(path)
+        if not isinstance(note, str) or len(note) < 40 or "." not in note:
+            errors.append(f"source file without a row or a sentence: {path}")
+
+    return {
+        "calls": calls,
+        "change_set_files": len(paths),
+        "consumption_points_examined": consumption_points_examined,
+        "errors": errors,
+        "functions_examined": functions_examined,
+        "rows_by_file": dict(sorted(rows.items())),
         "status": "PASS" if not errors else "FAIL",
     }

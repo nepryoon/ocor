@@ -9149,3 +9149,169 @@ Nessuna campagna in questa iterazione: il perimetro del trasferimento è
 adottato (opzione 1) e la campagna qualificante si esegue quando l'unità è
 completa. Nessun credito alla campagna successiva; sigilli, stato probatorio e
 claim invariati.
+
+## REM-0075, iterazione 74 di stima 3, senza limite di iterazioni per decisione del PO
+
+Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa
+iterazione; i lavori precedenti sono di Codex (OpenAI, `gpt-6.3-astra`) e di
+OpenCode con SubQ Savant 1.4. Iterazione 74, ciclo 0. HEAD di partenza
+`e0c6800a`, worktree pulito e allineato al remoto.
+
+La decisione `REM-0075-TRANSFER-PERIMETER (2026-12-17)` ha adottato l'opzione
+1, il trasferimento completo delle righe residue, una per iterazione. Questa
+iterazione prosegue il trasferimento. Scelta della riga: la quarta riga del
+gruppo `281–283,295,297` della classificazione, PORT, con sorgente presente in
+posizione originale e non ancora trasferita. È la riga 295
+`rem-0064/path_inventory.py`, l'inventario dei percorsi dell'autocontrollo di
+REM-0064. I numeri di riga dell'inventario sono quelli di riga di questo
+dossier, come nelle iterazioni precedenti.
+
+### Inventario residuo rimisurato
+
+Comando: lettura delle righe 111–315 di questo dossier, scarto delle sette
+righe `ops`, verifica della presenza di ciascun percorso nella posizione
+originale `~/.ocor-codex/<percorso>` con `os.path.isfile` senza link e
+confronto dello SHA-256 dichiarato.
+
+Esito: 205 righe di tabella, 198 dopo lo scarto delle sette righe `ops`; 184
+presenti nella posizione originale con digest coincidente; 14 assenti, nessun
+digest difforme. Le quattordici assenze sono quelle già registrate
+all'iterazione 61: tredici coperte dalle fonti alternative dichiarate
+all'iterazione 10 e la riga 133 `rem-0019-r1m/check_evidence.py`, non elencata
+là, della cui assenza do atto senza attribuirle una copia.
+
+### Sorgenti
+
+- `rem-0064/path_inventory.py`, riga 295 dell'inventario, SHA-256
+  `ad6c0bc4fca5366fe01ca93755e1eb5dc43c200af4133b4459a18b2533dcfac7`,
+  137 righe, 5037 byte, file regolare senza link nella posizione originale,
+  con digest coincidente; riscontro
+  `assurance/OCOR-DEV-REM-0064-RCCAD/OCOR-DEV-REM-0064.json:1297`.
+- La classificazione dell'iterazione 10 assegna il gruppo
+  `281–283,295,297` alla classe PORT: «Confronti di ammissione, inventario dei
+  percorsi e copertura dei controlli interni di REM-0062 e REM-0064».
+- Il sorgente esegue `git diff --name-only` contro la base fissa
+  `41abc9cc28f1cba91b51401bcbb1bee9acdcd93b` e `git ls-files --others
+  --exclude-standard`, unisce i percorsi in un insieme ordinato; conta le
+  chiamate agli aiutanti della sonda `scripts/probe_ncr_claim_identity_mission.py`
+  (`HELPERS`) e le funzioni di quella sonda e di
+  `reports/tests/test_normative_conformance_register.py`, filtrate per la
+  classe `ProbeNcrClaimIdentityMissionTest` e per `_load_probe`; confronta
+  quei valori, `calls`, `rows_by_file` e la base con la sezione
+  `path_inventory` del record; per ogni file `.py` del change set senza riga
+  nella tabella `self_check.table` esige una nota di almeno 40 caratteri con
+  un punto; stampa un riepilogo JSON ordinato con gli errori e lo stato, ed
+  esce 1 se ci sono errori.
+
+### Port
+
+Solo logica pura, senza processi, Git, filesystem, rete o tempo reale.
+Modulo `scripts/evidence_tools/rem0064.py`.
+
+- `change_set(diff_paths, untracked_paths)`: porta la trasformazione di
+  `change_set()` del sorgente. Il chiamante fornisce i due elenchi già
+  decodificati; il risultato è l'unione ordinata senza duplicati. Non esegue
+  Git e non legge file.
+- `path_inventory(record, diff_paths, untracked_paths, probe_source,
+  tests_source)`: porta `compute()` e il confronto di `main()`. Il chiamante
+  fornisce i due elenchi, i due sorgenti già decodificati e il record
+  decodificato; il risultato è il riepilogo che il sorgente stampa
+  `{"calls", "change_set_files", "consumption_points_examined", "errors",
+  "functions_examined", "rows_by_file", "status"}`, con gli stessi messaggi
+  d'errore e nello stesso ordine. Non esegue Git, non legge file, non stampa e
+  non riproduce il codice di uscita.
+- Costanti `PATH_INVENTORY_BASE`, `PATH_INVENTORY_HELPERS`,
+  `PATH_INVENTORY_TEST_PREFIX` e `PATH_INVENTORY_TEST_LOADER`, con i valori
+  del sorgente.
+- Aiutanti di validazione (`_inventory_paths`, `_functions`,
+  `_consumption_points`): elenchi non lista o con elementi non stringa o
+  vuoti, sorgenti che non sono testo o non sono Python valido sollevano
+  `ValueError`, l'errore tipizzato del modulo; un record non oggetto, senza
+  `self_check` o `path_inventory`, una tabella non elenco con righe non
+  oggetto o senza `file` stringa e un `file_notes` non oggetto sono parimenti
+  rifiutati.
+
+### Test
+
+Dal corpo del sorgente, senza importare codice di produzione
+(`reports/tests/test_rem0075_rem0064.py`):
+
+- `test_path_inventory`: sui due elenchi con duplicati, due sorgenti
+  sintetici e un record coerente con una riga di tabella e una nota, verifica
+  il caso positivo, i conteggi, l'ordine del change set, le costanti e
+  l'aiutante `change_set`.
+- `test_path_inventory_reports_failures`: dieci mutazioni del record, una per
+  campo confrontato (base, chiamate, funzioni, punti di consumo, funzioni della
+  sonda, funzioni dei test, righe per file, nota breve, nota senza punto, nota
+  assente), producono gli stessi errori dell'oracolo e lo stato `FAIL`.
+- `test_path_inventory_rejects_malformed_input`: record non oggetto o senza
+  `self_check`, tabella non elenco, riga non oggetto o con `file` non stringa,
+  `path_inventory` non oggetto, `file_notes` non oggetto, elenchi non lista o
+  con elementi non stringa o vuoti, sorgenti non testo o Python non valido.
+- `test_path_inventory_matches_the_source_expressions`: l'oracolo trascrive
+  il sorgente e su una matrice generata dal prodotto fra lo stato di tre
+  percorsi (assente, nel diff, fra i non tracciati, in entrambi) e undici
+  varianti del record confronta l'esito con il port, 620 casi eseguiti più
+  84 casi di nota non applicabili perché nessun percorso li richiede. L'oracolo
+  non importa codice di produzione e non esegue il sorgente.
+
+### Limiti
+
+Non esegue il sorgente né legge il repository: il confronto gira su dati
+sintetici. Non riproduce la stampa né il codice di uscita. La lettura dei file,
+l'esecuzione di Git e il conteggio delle chiamate sui sorgenti reali restano al
+chiamante. La matrice copre una sola scena per combinazione di percorsi e
+varianti; le varianti dell'oracolo non sono generate. Rollback per revert del
+passo.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0064.py --tb=short`.
+Gli SHA-256 delle uscite sono calcolati sul file che raccoglie stdout e stderr.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (modulo all'HEAD precedente `e0c6800a`, test nuovi) | uscita 1, 4 falliti con `AttributeError`, 4 passati | grezza `4b96ce77d3828a5b12f7e8b461bac1334461d5028f3f1444cce9d5f8e61d9629` |
+| GREEN | uscita 0, 8 PASS | grezza `253b5cef82a41f8f53519eb9c6e6ef1930bc1b66748d4d51bb12aa8bfcf084d2` |
+
+- Regressione `ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py --tb=short`:
+  1173 PASS, zero skip (uscita grezza
+  `de6ad9b6c2c51ac28d0bbfcbc6dd7665b769866b91c3f468b5d89c88b39a5f60`).
+- `ruff 0.13.1` sui due file: PASS (uscita grezza
+  `82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18`).
+  `mypy 2.3.1 --strict` sul modulo: PASS (uscita grezza
+  `5d4b6d285b77932e3d08212c3b4974d0a803f98ec60408ac6ccf6a063fa6c19e`).
+- `validate_language_policy.py`: PASS (uscita grezza
+  `ca6cb78dcbe21415365ecd6578a2eb0bf3d22bdcd7ddbae94e31fe19f67cd29d`).
+  `validate_rccad.py`: PASS_LOCAL_PRECHECK (uscita grezza
+  `0043e5c71880b8696f14cc449b0e908f5418b4864e06a71d3fb4d4f212543c3f`).
+- `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension`:
+  PASS, 37 controlli PASS e 2 NOT_EXECUTED (markdownlint e Mermaid
+  esterni), file di piano invariati, uscita grezza
+  `c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba`.
+- `validate_evidence_input_drift.py --root .`: PASS, 75 task e 980 input
+  controllati, nessuna deriva (uscita grezza
+  `7e3cb72f0929d9a046f65080f61a7c7a79927d8f8cea143841c1a001d7efe0df`).
+- Guard dell'aggregato `validation-closure` (i sette moduli del passo del
+  workflow): 659 PASS, 558 sottocasi, 2 skip (uscita grezza
+  `44ea4804aa923e1d085f6696ed662b93e164dec95a9cca5802215812a6c8969f`).
+  I due skip sono `NOT_EXECUTED` per infrastruttura: `tsc` assente dal PATH e
+  Node.js 22.24.0 invece di 20.20.2 per il benchmark fra linguaggi; non sono
+  superati.
+- `validate_current_evidence_head.py --root .`: PASS (uscita grezza
+  `fdc2e563d580cad33cd7ac48b21debbc91d97995446662f17993e5934448e8b5`).
+  `scripts/validate_alignment_invariants.py` non esiste in questo branch:
+  `NOT_EXECUTED`.
+- `sha256sum -c inputs/normative/SHA256SUMS`: 8/8 OK (uscita grezza
+  `0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34`).
+
+Modulo `scripts/evidence_tools/rem0064.py`, SHA-256
+`f568d174017e83cd576f2aff99d7ea48b8e18be351e5ab5394076b0d625db800`;
+modulo di test SHA-256
+`a3c9518921bc04ee72d82c455b3d0a9d959879fd96c10e712d29a08c040fe2fd`.
+
+Nessuna campagna in questa iterazione: il perimetro del trasferimento è
+adottato (opzione 1) e la campagna qualificante si esegue quando l'unità è
+completa. Nessun credito alla campagna successiva; sigilli, stato probatorio e
+claim invariati.
