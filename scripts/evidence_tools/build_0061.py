@@ -778,5 +778,143 @@ def rem0049_manifest_prepend(
     return dict(manifest, artifacts=entries + artifacts)
 
 
+# -- REM-0051 producer profile (inventory row 190) -----------------------------
+# Ported from ~/.ocor-codex/rem-0051-tools/build_evidence.py, 675 lines, SHA-256
+# f7f3750de95a2bd5fd944bb5bf9b07565c19dcc6204cef217a941aef6d5a447a.
+# Only the pure transformations from data and observations to cited results are
+# ported: case identity (with and without the ocor-runtime prefix), per-module
+# selection, the PASS/FAIL result of matched cases, the credential and DSN
+# redaction, and the manifest insertion that preserves the original key order.
+# The JUnit loop, the outcome counter and the parametrisation stripping are
+# repeated verbatim from row 189 and are proven against this source by a
+# differential test. Campaign orchestration, Git and file access, credential
+# loading, state and manifest writes are excluded and stay in the source record.
+# Every function rejects a wrong type with ValueError; it never mutates its
+# arguments and never touches the filesystem.
+
+
+def rem0051_node_id(classname: str, name: str) -> str:
+    """The source's pytest node id, prefixing ocor-runtime when absent."""
+    if not isinstance(classname, str) or not isinstance(name, str):
+        raise ValueError("expected strings")
+    parts = classname.split(".")
+    if parts[0] != "ocor-runtime":
+        parts = ["ocor-runtime", *parts]
+    try:
+        k = next(i for i, p in enumerate(parts) if p.startswith("test_"))
+    except StopIteration as error:
+        raise ValueError("no test module part in the classname") from error
+    return "/".join(parts[: k + 1]) + ".py::" + "::".join(parts[k + 1 :] + [name])
+
+
+def rem0051_report_node(classname: str, name: str) -> str:
+    """The source's report node id: no ocor-runtime prefix is inserted."""
+    if not isinstance(classname, str) or not isinstance(name, str):
+        raise ValueError("expected strings")
+    parts = classname.split(".")
+    try:
+        k = next(i for i, p in enumerate(parts) if p.startswith("test_"))
+    except StopIteration as error:
+        raise ValueError("no test module part in the classname") from error
+    return "/".join(parts[: k + 1]) + ".py::" + "::".join(parts[k + 1 :] + [name])
+
+
+def rem0051_module_cases(cases: list[tuple[str, str, str]], module: str) -> list[tuple[str, str, str]]:
+    """The source's per-module selection, with the node id of each case."""
+    if not isinstance(module, str):
+        raise ValueError("expected the module name")
+    if not isinstance(cases, list):
+        raise ValueError("expected a list of cases")
+    out: list[tuple[str, str, str]] = []
+    for case in cases:
+        if (
+            not isinstance(case, tuple)
+            or len(case) != 3
+            or not all(isinstance(part, str) for part in case)
+        ):
+            raise ValueError("expected (classname, name, outcome) strings")
+        classname, name, outcome = case
+        if module in classname.split("."):
+            out.append((rem0051_node_id(classname, name), name, outcome))
+    return out
+
+
+def rem0051_result_for(cases: list[tuple[str, str, str]]) -> tuple[dict[str, int], str]:
+    """The source's counts and PASS/FAIL status for the matched cases."""
+    counts = rem0049_counts(cases)
+    return counts, "PASS" if counts["failed"] == counts["skipped"] == 0 and counts["passed"] else "FAIL"
+
+
+def rem0051_redact(data: bytes, secrets: dict[str, str]) -> tuple[bytes, dict[str, int]]:
+    """The source's credential and DSN redaction, with the counts it records."""
+    if not isinstance(data, bytes):
+        raise ValueError("expected the raw bytes")
+    if not isinstance(secrets, dict):
+        raise ValueError("expected the secrets mapping")
+    for key, value in secrets.items():
+        if not isinstance(key, str) or not isinstance(value, str) or not key or not value:
+            raise ValueError("expected non-empty string secret names and values")
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError as error:
+        raise ValueError("the raw output is not valid UTF-8") from error
+    redactions: dict[str, int] = {}
+    for key, value in secrets.items():
+        name = key.split("@", 1)[0]
+        n = text.count(value)
+        if n:
+            redactions[name] = redactions.get(name, 0) + n
+            text = text.replace(value, f"<redacted:{name}>")
+    text, n = re.subn(
+        r"\b((?:OCOR_LOCAL|OCOR_SPIRE_JOIN)[A-Z0-9_]*)=([^\s\"',<]{8,})",
+        r"\1=<redacted:\1>",
+        text,
+    )
+    if n:
+        redactions["lane-env-assignment"] = redactions.get("lane-env-assignment", 0) + n
+    text = re.sub(
+        r"postgresql://(ocor|temporal):[^@\s]+@",
+        r"postgresql://\1:<redacted:dsn-password>@",
+        text,
+    )
+    return text.encode("utf-8"), redactions
+
+
+def rem0051_manifest_prepend(
+    original: str,
+    new_name: str,
+    task_id: str,
+    data: bytes,
+    raw: bytes,
+) -> str:
+    """The source's manifest insertion, keeping the original key order when unsorted."""
+    if not isinstance(original, str):
+        raise ValueError("expected the manifest text")
+    if not isinstance(new_name, str) or not new_name.endswith(".json"):
+        raise ValueError("expected the record file name")
+    if not isinstance(task_id, str) or not task_id:
+        raise ValueError("expected a task id")
+    if not isinstance(data, bytes) or not isinstance(raw, bytes):
+        raise ValueError("expected the record and raw bytes")
+    try:
+        manifest = json.loads(original)
+    except json.JSONDecodeError as error:
+        raise ValueError("invalid manifest JSON") from error
+    if not isinstance(manifest, dict) or not isinstance(manifest.get("artifacts"), list):
+        raise ValueError("expected a manifest with an artifacts list")
+    stem = new_name.removesuffix(".json")
+    for artifact in manifest["artifacts"]:
+        if not isinstance(artifact, dict) or not isinstance(artifact.get("path"), str):
+            raise ValueError("expected artifact entries with a path")
+        if artifact["path"] in (new_name, f"{stem}.log"):
+            raise ValueError("the record is already listed")
+    manifest["artifacts"] = [
+        {"path": new_name, "sha256": sha(data), "task_id": task_id},
+        {"path": f"{stem}.log", "sha256": sha(raw), "task_id": f"{task_id}-RAW"},
+    ] + manifest["artifacts"]
+    sort = original == json.dumps(json.loads(original), indent=2, sort_keys=True) + "\n"
+    return json.dumps(manifest, indent=2, sort_keys=sort) + "\n"
+
+
 if __name__ == "__main__":
     sys.exit(main())

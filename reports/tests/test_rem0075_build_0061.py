@@ -410,3 +410,233 @@ def test_rem0049_manifest_prepend_prepends_a_copy(builder: Any) -> None:
             builder.rem0049_manifest_prepend({"artifacts": []}, bad_name, bad_task, bad_data, raw)
     with pytest.raises(ValueError):
         builder.rem0049_manifest_prepend({"artifacts": []}, "T.requalified.json", "T", data, "raw")
+
+
+# -- REM-0051 producer profile (inventory row 190) -----------------------------
+
+
+def _source_rem0051_node_id(classname: str, name: str) -> str:
+    """The REM-0051 source expression, transcribed from its body."""
+    parts = classname.split(".")
+    if parts[0] != "ocor-runtime":
+        parts = ["ocor-runtime", *parts]
+    k = next(i for i, p in enumerate(parts) if p.startswith("test_"))
+    return "/".join(parts[: k + 1]) + ".py::" + "::".join(parts[k + 1 :] + [name])
+
+
+def _source_rem0051_report_node(classname: str, name: str) -> str:
+    """The REM-0051 report-node expression, transcribed from its body."""
+    parts = classname.split(".")
+    k = next(i for i, p in enumerate(parts) if p.startswith("test_"))
+    return "/".join(parts[: k + 1]) + ".py::" + "::".join(parts[k + 1 :] + [name])
+
+
+def _source_rem0051_counts(cases: list[tuple[str, str, str]]) -> dict[str, int]:
+    """The REM-0051 source Counter, transcribed from its body."""
+    from collections import Counter
+
+    c = Counter(o for *_, o in cases)
+    return {"passed": c["PASS"], "failed": c["FAIL"], "skipped": c["SKIPPED"], "not_executed": 0}
+
+
+def _source_rem0051_junit_cases(xml_text: str) -> list[tuple[str, str, str]]:
+    """The REM-0051 JUnit loop, transcribed from its body."""
+    out = []
+    for case in ET.fromstring(xml_text).iter("testcase"):
+        outcome = "PASS"
+        for child in case:
+            if child.tag in ("failure", "error"):
+                outcome = "FAIL"
+            elif child.tag == "skipped":
+                outcome = "SKIPPED"
+        out.append((case.get("classname", ""), case.get("name", ""), outcome))
+    return out
+
+
+def test_rem0051_node_id_matches_the_source(builder: Any) -> None:
+    classnames = [
+        "ocor-runtime.tests.tasks.test_x",
+        "tests.tasks.test_x.Cls",
+        "ocor-runtime.test_x",
+        "a.test_b.c",
+    ]
+    for classname in classnames:
+        for name in ("", "t", "t[1]", "t[x-y]"):
+            assert builder.rem0051_node_id(classname, name) == _source_rem0051_node_id(classname, name)
+    bad_values: tuple[Any, ...] = (None, 1, True, b"x", [])
+    for bad in bad_values:
+        with pytest.raises(ValueError):
+            builder.rem0051_node_id(bad, "t")
+        with pytest.raises(ValueError):
+            builder.rem0051_node_id("a.test_b", bad)
+    # the source raises StopIteration when no part starts with test_
+    for classname in ("a.b", "ocor-runtime"):
+        with pytest.raises(ValueError):
+            builder.rem0051_node_id(classname, "t")
+
+
+def test_rem0051_report_node_matches_the_source(builder: Any) -> None:
+    classnames = ["test_x", "tests.tasks.test_x.Cls", "a.test_b.c", "test_a.test_b"]
+    for classname in classnames:
+        for name in ("", "t", "t[1]", "t[x-y]"):
+            assert builder.rem0051_report_node(classname, name) == _source_rem0051_report_node(classname, name)
+    bad_values: tuple[Any, ...] = (None, 1, True, b"x", [])
+    for bad in bad_values:
+        with pytest.raises(ValueError):
+            builder.rem0051_report_node(bad, "t")
+        with pytest.raises(ValueError):
+            builder.rem0051_report_node("test_a", bad)
+    with pytest.raises(ValueError):
+        builder.rem0051_report_node("a.b", "t")
+
+
+def test_rem0051_module_cases_matches_the_source(builder: Any) -> None:
+    def source(cases: list[tuple[str, str, str]], module: str) -> list[tuple[str, str, str]]:
+        return [
+            (_source_rem0051_node_id(cls, name), name, outcome)
+            for cls, name, outcome in cases
+            if module in cls.split(".")
+        ]
+
+    cases = [
+        ("tests.tasks.test_a.T", "t1", "PASS"),
+        ("tests.tasks.test_b.T", "t2", "FAIL"),
+        ("test_a", "t3", "SKIPPED"),
+        ("x.test_ab.C", "t4", "PASS"),
+    ]
+    for module in ("test_a", "test_b", "test_ab", "missing"):
+        assert builder.rem0051_module_cases(cases, module) == source(cases, module)
+    assert builder.rem0051_module_cases([], "test_a") == []
+    for bad_cases in (None, "x", [("a",)]):
+        with pytest.raises(ValueError):
+            builder.rem0051_module_cases(bad_cases, "test_a")
+    with pytest.raises(ValueError):
+        builder.rem0051_module_cases(cases, None)
+
+
+def test_rem0051_result_for_matches_the_source(builder: Any) -> None:
+    for outcomes in ([], ["PASS"], ["PASS", "PASS"], ["FAIL"], ["SKIPPED"], ["OTHER"], ["PASS", "SKIPPED"]):
+        cases = [(f"c{i}", f"n{i}", o) for i, o in enumerate(outcomes)]
+        expected_counts = _source_rem0051_counts(cases)
+        expected = (
+            expected_counts,
+            "PASS"
+            if expected_counts["failed"] == expected_counts["skipped"] == 0 and expected_counts["passed"]
+            else "FAIL",
+        )
+        assert builder.rem0051_result_for(cases) == expected
+    for bad in (None, "PASS", [("a", "b")], [("a", "b", 1)]):
+        with pytest.raises(ValueError):
+            builder.rem0051_result_for(bad)
+
+
+def _source_rem0051_redact(data: bytes, secrets: dict[str, str]) -> tuple[bytes, dict[str, int]]:
+    """The REM-0051 redaction, transcribed from its body with a local state."""
+    import re as re_module
+
+    redactions: dict[str, int] = {}
+    text = data.decode("utf-8")
+    for key, value in secrets.items():
+        name = key.split("@", 1)[0]
+        n = text.count(value)
+        if n:
+            redactions[name] = redactions.get(name, 0) + n
+            text = text.replace(value, f"<redacted:{name}>")
+    text, n = re_module.subn(r"\b((?:OCOR_LOCAL|OCOR_SPIRE_JOIN)[A-Z0-9_]*)=([^\s\"',<]{8,})", r"\1=<redacted:\1>", text)
+    if n:
+        redactions["lane-env-assignment"] = redactions.get("lane-env-assignment", 0) + n
+    text = re_module.sub(r"postgresql://(ocor|temporal):[^@\s]+@", r"postgresql://\1:<redacted:dsn-password>@", text)
+    return text.encode("utf-8"), redactions
+
+
+def test_rem0051_redact_matches_the_source(builder: Any) -> None:
+    secrets = {
+        "OCOR_LOCAL_PASSWORD@bootstrap": "s3cret-value",
+        "OCOR_SPIRE_JOIN_TOKEN@dev": "join-token-123",
+        "OCOR_LOCAL_PASSWORD@other": "s3cret-value",
+    }
+    texts = [
+        b"",
+        b"plain text",
+        b"line OCOR_LOCAL_PASSWORD=s3cret-value end",
+        b"postgresql://ocor:pw@host/db postgresql://temporal:tp@h/x",
+        b"OCOR_LOCAL_X=abcdefgh OCOR_SPIRE_JOIN_Y=short OCOR_OTHER=abcdefgh",
+        b"s3cret-value s3cret-value join-token-123",
+        "riga con àccenti e s3cret-value".encode(),
+    ]
+    for data in texts:
+        original = dict(secrets)
+        assert builder.rem0051_redact(data, secrets) == _source_rem0051_redact(data, secrets)
+        assert secrets == original
+    out, counts = builder.rem0051_redact(b"a s3cret-value b OCOR_LOCAL_Z=12345678", secrets)
+    assert out == b"a <redacted:OCOR_LOCAL_PASSWORD> b OCOR_LOCAL_Z=<redacted:OCOR_LOCAL_Z>"
+    assert counts == {"OCOR_LOCAL_PASSWORD": 1, "lane-env-assignment": 1}
+    bad_data_values: tuple[Any, ...] = (None, "text", 1, [])
+    for bad_data in bad_data_values:
+        with pytest.raises(ValueError):
+            builder.rem0051_redact(bad_data, secrets)
+    bad_secrets_values: tuple[Any, ...] = (None, [], {1: "x"}, {"k": 1}, {"k": None}, {"k": ""})
+    for bad_secrets in bad_secrets_values:
+        with pytest.raises(ValueError):
+            builder.rem0051_redact(b"data", bad_secrets)
+    with pytest.raises(ValueError):
+        builder.rem0051_redact(b"\xff\xfe", {})
+
+
+def _source_rem0051_manifest_prepend(original: str, new_name: str, task_id: str, data: bytes, raw: bytes) -> str:
+    """The REM-0051 manifest block, transcribed without the filesystem."""
+    manifest = json.loads(original)
+    stem = new_name.removesuffix(".json")
+    assert not any(a["path"] in (new_name, f"{stem}.log") for a in manifest["artifacts"])
+    manifest["artifacts"] = [
+        {"path": new_name, "sha256": hashlib.sha256(data).hexdigest(), "task_id": task_id},
+        {"path": f"{stem}.log", "sha256": hashlib.sha256(raw).hexdigest(), "task_id": f"{task_id}-RAW"},
+    ] + manifest["artifacts"]
+    sort = original == json.dumps(json.loads(original), indent=2, sort_keys=True) + "\n"
+    return json.dumps(manifest, indent=2, sort_keys=sort) + "\n"
+
+
+def test_rem0051_manifest_prepend_preserves_the_key_order(builder: Any) -> None:
+    unsorted = '{\n  "artifacts": [\n    {\n      "path": "old.json",\n      "sha256": "0",\n      "task_id": "OLD"\n    }\n  ],\n  "zeta": 1,\n  "alpha": 2\n}\n'
+    sorted_text = '{\n  "alpha": 2,\n  "artifacts": []\n}\n'
+    for original in (unsorted, sorted_text):
+        result = builder.rem0051_manifest_prepend(original, "T.requalified.json", "T", b"record", b"raw")
+        assert result == _source_rem0051_manifest_prepend(original, "T.requalified.json", "T", b"record", b"raw")
+    parsed = json.loads(builder.rem0051_manifest_prepend(unsorted, "T.requalified.json", "T", b"record", b"raw"))
+    assert list(parsed) == ["artifacts", "zeta", "alpha"]
+    assert parsed["artifacts"][0] == {
+        "path": "T.requalified.json",
+        "sha256": hashlib.sha256(b"record").hexdigest(),
+        "task_id": "T",
+    }
+    assert parsed["artifacts"][1]["task_id"] == "T-RAW"
+    for bad_original in (None, 1, "[]", '{"no_artifacts": []}', '{"artifacts": [{"sha256": "0"}]}'):
+        with pytest.raises(ValueError):
+            builder.rem0051_manifest_prepend(bad_original, "T.requalified.json", "T", b"record", b"raw")
+    already = '{"artifacts": [{"path": "T.requalified.log"}]}'
+    with pytest.raises(ValueError):
+        builder.rem0051_manifest_prepend(already, "T.requalified.json", "T", b"record", b"raw")
+    with pytest.raises(ValueError):
+        builder.rem0051_manifest_prepend(sorted_text, "T.requalified.log", "T", b"record", b"raw")
+    with pytest.raises(ValueError):
+        builder.rem0051_manifest_prepend(sorted_text, "T.requalified.json", "", b"record", b"raw")
+    with pytest.raises(ValueError):
+        builder.rem0051_manifest_prepend(sorted_text, "T.requalified.json", "T", "record", b"raw")
+
+
+def test_rem0051_shared_variants_match_the_row_189_profiles(builder: Any) -> None:
+    """The 0051 source repeats three transformations of row 189: same expressions."""
+    documents = [
+        _junit_document([(c, n, ch)])
+        for c in ("", "a.b", "ocor.dev.foo")
+        for n in ("", "t[1]", "case[x-y]")
+        for ch in ([], ["failure"], ["skipped"], ["error"], ["failure", "skipped"], ["skipped", "failure"])
+    ]
+    for document in documents:
+        assert builder.rem0049_junit_cases(document) == _source_rem0051_junit_cases(document)
+    cases = [("a", "b", o) for o in ("PASS", "FAIL", "SKIPPED", "OTHER", "PASS")]
+    assert builder.rem0049_counts(cases) == _source_rem0051_counts(cases)
+    for name in ("t", "t[1]", "t[a][b]", "t[x\ny]", "[only]"):
+        import re as re_module
+
+        assert builder.rem0049_base_name(name) == re_module.sub(r"\[.*", "", name)
