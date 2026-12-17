@@ -13,6 +13,9 @@ takes no Git.
 from __future__ import annotations
 
 import ast
+import hashlib
+import json
+import re
 from collections.abc import Mapping, Sequence
 
 Row = dict[str, str]
@@ -32,6 +35,47 @@ SCANS_ANCESTRY_COMMITS = (
     "readme_sentence",
     "tests_after_green",
 )
+
+CYCLE2_RECORD = "reports/assurance/OCOR-DEV-REM-0068-RCCAD/OCOR-DEV-REM-0068.json"
+CYCLE2_ROLE_KEYS = frozenset({"effort", "model", "process", "vendor"})
+CYCLE2_ITALIAN = re.compile(
+    r"\b(della|delle|degli|che|non è|perché|questo|questa|sono|anche|oppure|verifica|campagna)\b"
+)
+CYCLE2_ATTEMPT_FIELDS = (
+    "status",
+    "admission_level",
+    "mode",
+    "lanes_admitted",
+    "lanes_run",
+    "total_duration_seconds",
+    "qualifying_scope",
+    "selection_scope",
+)
+
+
+def _cycle2_bytes(value: object, field: str) -> bytes:
+    if not isinstance(value, bytes):
+        raise ValueError(f"{field} is not bytes")
+    return value
+
+
+def _cycle2_optional_bytes(value: object, field: str) -> bytes | None:
+    if value is None:
+        return None
+    return _cycle2_bytes(value, field)
+
+
+def _cycle2_texts(value: object, trail: str = "") -> list[tuple[str, str]]:
+    found: list[tuple[str, str]] = []
+    if isinstance(value, str):
+        found.append((trail, value))
+    elif isinstance(value, Mapping):
+        for key, item in value.items():
+            found.extend(_cycle2_texts(item, f"{trail}/{key}"))
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            found.extend(_cycle2_texts(item, f"{trail}/{index}"))
+    return found
 
 
 def _triples(values: object, name: str) -> list[tuple[str, str, str]]:
@@ -477,6 +521,365 @@ def scans_roles(record: object, ancestors: object) -> ScanRow:
         "compared": compared,
         "errors": errors,
         "execution_commit": commit,
+        "section": "RECORD-ROLES-COHERENCE-SCAN (2026-11-09)",
+    }
+
+
+def scans_roles_cycle2(
+    record: object,
+    verdict_file: object,
+    campaign_result: object,
+    analysis_file: object,
+    prereview_outcome: object,
+    measure_file: object,
+    decision_blob: object,
+    git_facts: object,
+) -> ScanRow:
+    """Compare the cycle-2 facts of the REM-0068 record.
+
+    Ported from row 299 of the OCOR-DEV-REM-0075 inventory,
+    ``rem-0068-ciclo2/scans3.py``, SHA-256
+    ``aac05fac8ac283c42791491d7d82c31973d194f9d4c014bb0884bfb070437e40``,
+    the ``roles`` mode. The source runs the cycle-1 comparisons of
+    ``scans2.roles`` and then the cycle-2 comparisons: cycle 2 against cycle 1,
+    the verdict under repair against its file, the analysis against its file,
+    the candidate against Git commits and the tree, the preventive-review
+    outcome against its file, the environment measure, the decisions and the
+    language of the free text. Only the cycle-2 part is transferred here: the
+    cycle-1 part belongs to ``scans2.py``, which is not an inventory row.
+    ``scans_roles`` ports the different cycle-1 script ``record/scans.py``.
+
+    The caller supplies already acquired data: the decoded record, the raw
+    bytes of the files (``None`` when the file is absent), and ``git_facts``,
+    a mapping with ``head``, ``ancestors`` (the commits established as
+    ancestors of ``head``), the two ``diff --name-only`` outputs, the
+    ``status --porcelain`` lines, ``blobs`` (``<commit>:<path>`` to bytes),
+    ``working_tree`` (path to bytes of the checkout) and ``blob_ids``
+    (``<commit>:<path>`` to git object id). ``decision_blob`` is ``git show``
+    of the decision commit and file. This function runs no process, reads no
+    file, takes no Git, prints nothing and does not reproduce the exit code.
+    The ``compared`` count covers only the cycle-2 comparisons; the source
+    adds it to the cycle-1 count and reports that sum in
+    ``compared_of_cycle_1``.
+
+    When the verdict or analysis file is absent the source appends the error
+    and then stops with ``FileNotFoundError``; here the dependent comparisons
+    are skipped and the report is returned. Malformed structures raise
+    ``ValueError``, the typed error of the module.
+    """
+    document = _scans_mapping(record, "record")
+    commit = _scans_commit(document)
+    first = _scans_mapping(
+        _scans_field(document, "assigned_cycle_1", "record"), "assigned_cycle_1"
+    )
+    cycle = _scans_mapping(
+        _scans_field(document, "assigned_cycle_2", "record"), "assigned_cycle_2"
+    )
+    facts = _scans_mapping(git_facts, "git_facts")
+    head = _scans_string(_scans_field(facts, "head", "git_facts"), "git_facts.head")
+    ancestors = set(
+        _scans_strings(_scans_field(facts, "ancestors", "git_facts"), "git_facts.ancestors")
+    )
+    diff_campaign = _scans_strings(
+        _scans_field(facts, "diff_campaign_head_to_verified_head", "git_facts"),
+        "git_facts.diff_campaign_head_to_verified_head",
+    )
+    diff_verified = _scans_strings(
+        _scans_field(facts, "diff_verified_head_to_head", "git_facts"),
+        "git_facts.diff_verified_head_to_head",
+    )
+    porcelain = _scans_strings(
+        _scans_field(facts, "status_porcelain", "git_facts"), "git_facts.status_porcelain"
+    )
+    blobs_source = _scans_mapping(_scans_field(facts, "blobs", "git_facts"), "git_facts.blobs")
+    blobs = {
+        key: _cycle2_bytes(value, f"git_facts.blobs[{key}]")
+        for key, value in blobs_source.items()
+    }
+    tree_source = _scans_mapping(
+        _scans_field(facts, "working_tree", "git_facts"), "git_facts.working_tree"
+    )
+    working_tree = {
+        key: _cycle2_bytes(value, f"git_facts.working_tree[{key}]")
+        for key, value in tree_source.items()
+    }
+    ids_source = _scans_mapping(
+        _scans_field(facts, "blob_ids", "git_facts"), "git_facts.blob_ids"
+    )
+    blob_ids = {
+        key: _scans_string(value, f"git_facts.blob_ids[{key}]")
+        for key, value in ids_source.items()
+    }
+    decision_bytes = _cycle2_bytes(decision_blob, "decision_blob")
+    verdict_bytes = _cycle2_optional_bytes(verdict_file, "verdict_file")
+    campaign_bytes = _cycle2_optional_bytes(campaign_result, "campaign_result")
+    analysis_bytes = _cycle2_optional_bytes(analysis_file, "analysis_file")
+    outcome_bytes = _cycle2_optional_bytes(prereview_outcome, "prereview_outcome")
+    measure_bytes = _cycle2_optional_bytes(measure_file, "measure_file")
+
+    errors: list[str] = []
+    compared = 0
+
+    def same(name: str, left: object, right: object) -> None:
+        nonlocal compared
+        compared += 1
+        if left != right:
+            errors.append(f"cycle 2: {name}: {left!r} != {right!r}")
+
+    def true(name: str, value: object) -> None:
+        same(name, bool(value), True)
+
+    def blob_id(reference: str) -> str:
+        if reference not in blob_ids:
+            raise ValueError(f"git_facts.blob_ids has no {reference}")
+        return blob_ids[reference]
+
+    implementer = _scans_mapping(
+        _scans_field(cycle, "implementer", "assigned_cycle_2"), "implementer"
+    )
+    implementers = [
+        _scans_mapping(item, "implementers_of_the_unit[]")
+        for item in _scans_sequence(
+            _scans_field(cycle, "implementers_of_the_unit", "assigned_cycle_2"),
+            "implementers_of_the_unit",
+        )
+    ]
+    if not implementers:
+        raise ValueError("implementers_of_the_unit is empty")
+    analysis = _scans_mapping(_scans_field(cycle, "analysis", "assigned_cycle_2"), "analysis")
+    analyst = _scans_mapping(_scans_field(analysis, "analyst", "analysis"), "analysis.analyst")
+    review = _scans_mapping(
+        _scans_field(cycle, "preventive_review", "assigned_cycle_2"), "preventive_review"
+    )
+    reviewer = _scans_mapping(
+        _scans_field(review, "reviewer", "preventive_review"), "preventive_review.reviewer"
+    )
+    verifier = _scans_mapping(
+        _scans_field(cycle, "verifier", "assigned_cycle_2"), "verifier"
+    )
+    excluded = set(
+        _scans_strings(
+            _scans_field(verifier, "excluded_vendors", "verifier"), "verifier.excluded_vendors"
+        )
+    )
+    first_implementer = _scans_mapping(
+        _scans_field(first, "implementer", "assigned_cycle_1"), "assigned_cycle_1.implementer"
+    )
+    first_analysis = _scans_mapping(
+        _scans_field(first, "analysis", "assigned_cycle_1"), "assigned_cycle_1.analysis"
+    )
+    first_review = _scans_mapping(
+        _scans_field(first, "preventive_review", "assigned_cycle_1"),
+        "assigned_cycle_1.preventive_review",
+    )
+    first_verifier = _scans_mapping(
+        _scans_field(first, "verifier", "assigned_cycle_1"), "assigned_cycle_1.verifier"
+    )
+
+    same(
+        "assigned cycle number",
+        _scans_integer(_scans_field(cycle, "assigned_cycle", "assigned_cycle_2"), "assigned_cycle_2.assigned_cycle"),
+        _scans_integer(_scans_field(first, "assigned_cycle", "assigned_cycle_1"), "assigned_cycle_1.assigned_cycle") + 1,
+    )
+    roles_source = _scans_field(cycle, "roles_source", "assigned_cycle_2")
+    same("source of the roles", roles_source, _scans_field(_scans_mapping(_scans_field(cycle, "decisions", "assigned_cycle_2"), "decisions"), "roles", "decisions"))
+    same("source of the roles in both cycles", roles_source, _scans_field(first, "roles_source", "assigned_cycle_1"))
+    same("implementer in both cycles", implementer, first_implementer)
+    same("implementer and last implementer of the unit", implementer, implementers[-1])
+    same("implementers of the unit in both cycles", implementers, _scans_sequence(_scans_field(first, "implementers_of_the_unit", "assigned_cycle_1"), "assigned_cycle_1.implementers_of_the_unit"))
+    same("analyst in both cycles", analyst, _scans_mapping(_scans_field(first_analysis, "analyst", "analysis"), "analysis.analyst"))
+    same(
+        "analyst and preventive reviewer are the same model",
+        {key: _scans_field(analyst, key, "analysis.analyst") for key in sorted(CYCLE2_ROLE_KEYS)},
+        reviewer,
+    )
+    same("preventive reviewer in both cycles", reviewer, _scans_mapping(_scans_field(first_review, "reviewer", "preventive_review"), "preventive_review.reviewer"))
+    same("reserve flag of the reviewer in both cycles", _scans_field(review, "reviewer_is_reserve", "preventive_review"), _scans_field(first_review, "reviewer_is_reserve", "preventive_review"))
+    same("assignment of the reviewer", _scans_field(review, "assignment", "preventive_review"), roles_source)
+    for name in ("implementer",):
+        same(f"keys of {name}", set(implementer), CYCLE2_ROLE_KEYS)
+    same("keys of the analyst", set(analyst), CYCLE2_ROLE_KEYS)
+    same("keys of the reviewer", set(reviewer), CYCLE2_ROLE_KEYS)
+    for key in sorted(CYCLE2_ROLE_KEYS):
+        same(f"assigned verifier {key} in both cycles", _scans_field(verifier, key, "verifier"), _scans_field(first_verifier, key, "verifier"))
+    same("reserve verifier in both cycles", _scans_field(verifier, "reserve", "verifier"), _scans_field(first_verifier, "reserve", "verifier"))
+    same("excluded vendors in both cycles", _scans_field(verifier, "excluded_vendors", "verifier"), _scans_field(first_verifier, "excluded_vendors", "verifier"))
+    vendors = {
+        _scans_string(_scans_field(item, "vendor", "implementers_of_the_unit[]"), "implementers_of_the_unit[].vendor")
+        for item in implementers
+    } | {
+        _scans_string(_scans_field(reviewer, "vendor", "preventive_review.reviewer"), "preventive_review.reviewer.vendor"),
+        _scans_string(_scans_field(analyst, "vendor", "analysis.analyst"), "analysis.analyst.vendor"),
+    }
+    true("excluded vendors contain every implementer, the analyst and the reviewer", vendors <= excluded)
+    true("the assigned verifier vendor is not excluded", _scans_field(verifier, "vendor", "verifier") not in excluded)
+
+    under = _scans_mapping(
+        _scans_field(cycle, "verdict_under_repair", "assigned_cycle_2"),
+        "verdict_under_repair",
+    )
+    under_id = _scans_string(_scans_field(under, "id", "verdict_under_repair"), "verdict_under_repair.id")
+    if "-" not in under_id:
+        raise ValueError("verdict_under_repair.id has no repair cycle suffix")
+    under_head = _scans_string(_scans_field(under, "head_sha", "verdict_under_repair"), "verdict_under_repair.head_sha")
+    under_verifier = _scans_mapping(_scans_field(under, "verifier", "verdict_under_repair"), "verdict_under_repair.verifier")
+    true("verdict file present", verdict_bytes is not None)
+    if verdict_bytes is not None:
+        verdict = _scans_mapping(json.loads(verdict_bytes.decode("utf-8")), "verdict_file")
+        same("digest of the verdict file", _scans_field(under, "file_sha256", "verdict_under_repair"), hashlib.sha256(verdict_bytes).hexdigest())
+        same("verdict", _scans_field(under, "verdict", "verdict_under_repair"), _scans_field(verdict, "verdict", "verdict_file"))
+        same("request id of the verdict", under_id, _scans_field(verdict, "request_id", "verdict_file"))
+        same("head of the verdict", under_head, _scans_field(verdict, "head_sha", "verdict_file"))
+        same("creation time of the verdict", _scans_field(under, "created_at", "verdict_under_repair"), _scans_field(verdict, "created_at", "verdict_file"))
+        verdict_findings = _scans_sequence(_scans_field(verdict, "findings", "verdict_file"), "verdict_file.findings")
+        same("findings of the verdict", _scans_field(under, "findings", "verdict_under_repair"), len(verdict_findings))
+        same("blocking findings of the verdict", _scans_field(under, "blocking_findings", "verdict_under_repair"), sum(1 for item in verdict_findings if _scans_mapping(item, "verdict_file.findings[]").get("blocking")))
+        verdict_verifier = _scans_mapping(_scans_field(verdict, "verifier", "verdict_file"), "verdict_file.verifier")
+        same("verifier model of the verdict", _scans_field(under_verifier, "model", "verdict_under_repair.verifier"), _scans_field(verdict_verifier, "model", "verdict_file.verifier"))
+        true("verifier process of the verdict", _scans_string(_scans_field(verdict_verifier, "process", "verdict_file.verifier"), "verdict_file.verifier.process").startswith(_scans_string(_scans_field(under_verifier, "process", "verdict_under_repair.verifier"), "verdict_under_repair.verifier.process")))
+        reserve = _scans_mapping(_scans_field(verifier, "reserve", "verifier"), "verifier.reserve")
+        same("effective verifier is the declared reserve vendor", _scans_field(under_verifier, "vendor", "verdict_under_repair.verifier"), _scans_field(reserve, "vendor", "verifier.reserve"))
+        same("effective verifier process is the declared reserve process", _scans_field(under_verifier, "process", "verdict_under_repair.verifier"), _scans_field(reserve, "process", "verifier.reserve"))
+        same("reserve flag of the effective verifier", _scans_field(under, "verifier_is_reserve", "verdict_under_repair"), _scans_field(under_verifier, "vendor", "verdict_under_repair.verifier") != _scans_field(verifier, "vendor", "verifier"))
+        true("request id carries the verified head", under_head[:12] in under_id)
+        same("repair cycle of the verdict id", under_id.rsplit("-", 1)[1], str(_scans_integer(_scans_field(first_verifier, "repair_cycle", "assigned_cycle_1.verifier"), "assigned_cycle_1.verifier.repair_cycle")))
+        under_cycle = _scans_integer(_scans_field(under, "repair_cycle", "verdict_under_repair"), "verdict_under_repair.repair_cycle")
+        same("repair cycle that follows the verdict", under_cycle, _scans_integer(_scans_field(first_verifier, "repair_cycle", "assigned_cycle_1.verifier"), "assigned_cycle_1.verifier.repair_cycle") + 1)
+        same("repair cycle of the verifier entry", _scans_integer(_scans_field(verifier, "repair_cycle", "verifier"), "verifier.repair_cycle"), under_cycle)
+        commit_role = _scans_field(document, "commit_role", "record")
+        if not isinstance(commit_role, (str, list)):
+            raise ValueError("record.commit_role is neither text nor a list")
+        true("verdict id in commit_role", under_id in commit_role)
+        same("not executed items of the verdict", len(_scans_sequence(_scans_field(under, "not_executed_in_the_verdict", "verdict_under_repair"), "not_executed_in_the_verdict")), len(_scans_sequence(_scans_field(verdict, "not_executed", "verdict_file"), "verdict_file.not_executed")))
+        attempt = _scans_mapping(_scans_field(under, "campaign_attempt", "verdict_under_repair"), "campaign_attempt")
+        same("diagnostic attempt head", _scans_field(attempt, "executed_on", "campaign_attempt"), under_head)
+        true("diagnostic attempt has no executed lane", _scans_field(attempt, "lanes_run", "campaign_attempt") == 0 and _scans_field(attempt, "tests_executed", "campaign_attempt") == 0)
+        if campaign_bytes is not None:
+            attempt_result = _scans_mapping(_scans_field(attempt, "campaign_result", "campaign_attempt"), "campaign_attempt.campaign_result")
+            same("digest of the diagnostic campaign result", _scans_field(attempt_result, "sha256", "campaign_attempt.campaign_result"), hashlib.sha256(campaign_bytes).hexdigest())
+            data = _scans_mapping(json.loads(campaign_bytes.decode("utf-8")), "campaign_result")
+            for key in CYCLE2_ATTEMPT_FIELDS:
+                same(f"diagnostic attempt {key}", _scans_field(attempt, key, "campaign_attempt"), _scans_field(data, key, "campaign_result"))
+            same("diagnostic attempt id", _scans_field(attempt, "campaign_id", "campaign_attempt"), _scans_field(data, "campaign", "campaign_result"))
+
+        true("analysis file present", analysis_bytes is not None)
+        if analysis_bytes is not None:
+            same("digest of the analysis", _scans_field(analysis, "sha256", "analysis"), hashlib.sha256(analysis_bytes).hexdigest())
+            analysed_head = _scans_string(_scans_field(analysis, "analysed_head", "analysis"), "analysis.analysed_head")
+            true("the analysis names the analysed head", f"HEAD analizzato: {analysed_head}".encode() in analysis_bytes)
+            same("analysed head and verified head", analysed_head, under_head)
+            points = _scans_sequence(_scans_field(analysis, "points", "analysis"), "analysis.points")
+            entries = [_scans_mapping(item, "analysis.points[]") for item in points]
+            true("every analysis point has a disposition", all(item.get("point") and item.get("disposition") and isinstance(item.get("note"), str) for item in entries))
+            sections = set(re.findall(r"^## ([A-I])\. ", analysis_bytes.decode("utf-8"), re.M))
+            covered = {_scans_string(_scans_field(item, "point", "analysis.points[]"), "analysis.points[].point")[0] for item in entries}
+            same("sections of the analysis with a disposition", sorted(covered), sorted(sections))
+
+    candidate = _scans_mapping(_scans_field(cycle, "candidate", "assigned_cycle_2"), "candidate")
+    same("execution commit of the cycle and commit of the record", _scans_field(candidate, "execution_commit", "candidate"), commit)
+    same("execution commit in both cycles", _scans_field(candidate, "execution_commit", "candidate"), _scans_field(first, "execution_commit", "assigned_cycle_1"))
+    same("verified head", _scans_field(candidate, "verified_head", "candidate"), under_head)
+    first_campaign = _scans_mapping(_scans_field(first, "qualifying_campaign", "assigned_cycle_1"), "assigned_cycle_1.qualifying_campaign")
+    same("campaign head of cycle 1", _scans_field(candidate, "campaign_head_of_cycle_1", "candidate"), _scans_field(first_campaign, "executed_on", "qualifying_campaign"))
+    same("gate head of cycle 1", _scans_field(candidate, "campaign_head_of_cycle_1", "candidate"), _scans_field(_scans_mapping(_scans_field(first, "pre_campaign_gate", "assigned_cycle_1"), "assigned_cycle_1.pre_campaign_gate"), "head", "pre_campaign_gate"))
+    checks = _scans_mapping(_scans_field(cycle, "checks_on_the_candidate", "assigned_cycle_2"), "checks_on_the_candidate")
+    verified_head = _scans_string(_scans_field(candidate, "verified_head", "candidate"), "candidate.verified_head")
+    same("head of the checks on the candidate", _scans_field(checks, "head", "checks_on_the_candidate"), verified_head)
+    same("measured head of the input check", _scans_field(_scans_mapping(_scans_field(checks, "execution_input_check", "checks_on_the_candidate"), "execution_input_check"), "measured_head", "execution_input_check"), verified_head)
+    same("delta from the campaign head to the verified head", diff_campaign, _scans_field(candidate, "delta_campaign_head_to_verified_head", "candidate"))
+    working = [line[3:] for line in porcelain]
+    true("only the record differs from the verified head", set(diff_verified) | set(working) <= {CYCLE2_RECORD})
+    same("recorded delta from the verified head", _scans_field(candidate, "delta_verified_head_to_this_commit", "candidate"), [CYCLE2_RECORD])
+    digests = _scans_mapping(_scans_field(candidate, "digests_at_the_verified_head", "candidate"), "candidate.digests_at_the_verified_head")
+    for path, digest in digests.items():
+        reference = f"{verified_head}:{path}"
+        if reference not in blobs:
+            raise ValueError(f"git_facts.blobs has no {reference}")
+        if path not in working_tree:
+            raise ValueError(f"git_facts.working_tree has no {path}")
+        same(f"digest at the verified head of {path}", digest, hashlib.sha256(blobs[reference]).hexdigest())
+        same(f"digest in the working tree of {path}", digest, hashlib.sha256(working_tree[path]).hexdigest())
+    if SCANS_SCRIPT not in digests:
+        raise ValueError("candidate digests have no script digest")
+    same("script digest and input digest of the record", digests[SCANS_SCRIPT], _scans_field(_scans_mapping(_scans_field(document, "inputs", "record"), "record.inputs"), SCANS_SCRIPT, "record.inputs"))
+    for name in ("execution_commit", "campaign_head_of_cycle_1", "verified_head"):
+        value = _scans_string(_scans_field(candidate, name, "candidate"), f"candidate.{name}")
+        compared += 1
+        if value not in ancestors:
+            errors.append(f"cycle 2: {name} is not an ancestor of HEAD")
+    same("flags of an unchanged candidate", [_scans_field(candidate, name, "candidate") for name in ("production_changed_in_this_cycle", "tests_changed_in_this_cycle", "contract_changed_in_this_cycle")], [False, False, False])
+    campaign = _scans_mapping(_scans_field(cycle, "qualifying_campaign", "assigned_cycle_2"), "qualifying_campaign")
+    historical = _scans_strings(_scans_field(campaign, "historical_campaigns_not_transferred", "qualifying_campaign"), "qualifying_campaign.historical_campaigns_not_transferred")
+    same("the campaign of cycle 1 is listed as not transferred", _scans_field(first_campaign, "campaign_id", "qualifying_campaign") in historical, True)
+    same("the earlier campaigns stay listed as not transferred", set(_scans_strings(_scans_field(first_campaign, "historical_campaigns_not_transferred", "qualifying_campaign"), "qualifying_campaign.historical_campaigns_not_transferred")) <= set(historical), True)
+    gate = cycle.get("pre_campaign_gate")
+    executed_on = campaign.get("executed_on")
+    if executed_on:
+        executed_on = _scans_string(executed_on, "qualifying_campaign.executed_on")
+        true("the campaign of the cycle has a gate", isinstance(gate, dict))
+        same("campaign head and gate head", executed_on, gate["head"] if isinstance(gate, dict) else None)
+        true("the campaign ran on the code of the execution commit", blob_id(f"{executed_on}:{SCANS_SCRIPT}") == blob_id(f"{commit}:{SCANS_SCRIPT}"))
+    if isinstance(gate, dict):
+        gate_head = _scans_string(_scans_field(gate, "head", "pre_campaign_gate"), "pre_campaign_gate.head")
+        true("the gate ran on the code of the execution commit", blob_id(f"{gate_head}:{SCANS_SCRIPT}") == blob_id(f"{commit}:{SCANS_SCRIPT}"))
+        compared += 1
+        if gate_head not in ancestors:
+            errors.append("cycle 2: the gate head is not an ancestor of HEAD")
+
+    outcome_id = review.get("request_id")
+    if outcome_id:
+        outcome_id = _scans_string(outcome_id, "preventive_review.request_id")
+        reviewed_head = _scans_string(_scans_field(review, "reviewed_head", "preventive_review"), "preventive_review.reviewed_head")
+        true("review id carries the reviewed head", reviewed_head[:12] in outcome_id)
+        outcome_digest = review.get("outcome_sha256")
+        if outcome_bytes is not None and outcome_digest:
+            outcome = _scans_mapping(json.loads(outcome_bytes.decode("utf-8")), "prereview_outcome")
+            same("digest of the review outcome", outcome_digest, hashlib.sha256(outcome_bytes).hexdigest())
+            same("verdict of the review outcome", _scans_field(review, "verdict", "preventive_review"), _scans_field(outcome, "verdict", "prereview_outcome"))
+            same("head of the review outcome", reviewed_head, _scans_field(outcome, "head_sha", "prereview_outcome"))
+            outcome_findings = _scans_sequence(_scans_field(outcome, "findings", "prereview_outcome"), "prereview_outcome.findings")
+            counts = _scans_mapping(_scans_field(review, "counts", "preventive_review"), "preventive_review.counts")
+            same("blocking findings of the review outcome", _scans_field(counts, "blocking", "preventive_review.counts"), sum(1 for item in outcome_findings if _scans_field(_scans_mapping(item, "prereview_outcome.findings[]"), "severity", "prereview_outcome.findings[]") == "blocking"))
+            same("blocking count and dispositions", _scans_field(counts, "blocking", "preventive_review.counts"), len(_scans_mapping(review.get("blocking_dispositions", {}), "preventive_review.blocking_dispositions")))
+            review_reviewer = _scans_mapping(_scans_field(review, "reviewer", "preventive_review"), "preventive_review.reviewer")
+            outcome_reviewer = _scans_mapping(_scans_field(outcome, "reviewer", "prereview_outcome"), "prereview_outcome.reviewer")
+            same("reviewer model of the review outcome", _scans_field(review_reviewer, "model", "preventive_review.reviewer"), _scans_field(outcome_reviewer, "model", "prereview_outcome.reviewer"))
+            same("reviewer vendor of the review outcome", _scans_field(review_reviewer, "vendor", "preventive_review.reviewer"), _scans_field(outcome_reviewer, "vendor", "prereview_outcome.reviewer"))
+
+    environment = _scans_mapping(_scans_field(cycle, "environment", "assigned_cycle_2"), "environment")
+    if measure_bytes is not None:
+        same("digest of the space measure", _scans_field(_scans_mapping(_scans_field(environment, "measure", "environment"), "environment.measure"), "sha256", "environment.measure"), hashlib.sha256(measure_bytes).hexdigest())
+        space = _scans_mapping(json.loads(measure_bytes.decode("utf-8")), "measure")
+        filesystems = [_scans_mapping(item, "measure.filesystems[]") for item in _scans_sequence(_scans_field(space, "filesystems", "measure"), "measure.filesystems")]
+        tmp = next((item for item in filesystems if item.get("path") == "/tmp"), None)
+        if tmp is None:
+            raise ValueError("measure has no /tmp filesystem")
+        same("quota left in /tmp", _scans_field(_scans_mapping(_scans_field(environment, "tmp", "environment"), "environment.tmp"), "user_quota_left_bytes", "environment.tmp"), _scans_field(_scans_mapping(_scans_field(tmp, "user_quota", "measure.filesystems[]"), "user_quota"), "left_bytes", "user_quota"))
+        same("bytes of the work directories in /tmp", _scans_field(_scans_mapping(_scans_field(environment, "tmp_use", "environment"), "environment.tmp_use"), "bytes", "environment.tmp_use"), _scans_field(_scans_mapping(_scans_field(space, "verifier_work_directories_in_tmp", "measure"), "verifier_work_directories_in_tmp"), "bytes", "verifier_work_directories_in_tmp"))
+    need = _scans_mapping(_scans_field(environment, "need_estimate", "environment"), "environment.need_estimate")
+    four_lanes = _scans_integer(_scans_field(need, "four_lanes_bytes", "need_estimate"), "need_estimate.four_lanes_bytes")
+    quota_left = _scans_integer(_scans_field(_scans_mapping(_scans_field(environment, "tmp", "environment"), "environment.tmp"), "user_quota_left_bytes", "environment.tmp"), "environment.tmp.user_quota_left_bytes")
+    available = _scans_integer(_scans_field(_scans_mapping(_scans_field(environment, "var_tmp", "environment"), "environment.var_tmp"), "available_bytes", "environment.var_tmp"), "environment.var_tmp.available_bytes")
+    same("the estimate exceeds the quota left", _scans_field(need, "exceeds_the_quota_left_in_tmp", "need_estimate"), four_lanes > quota_left)
+    same("the estimate fits /var/tmp", _scans_field(need, "fits_var_tmp", "need_estimate"), four_lanes < available)
+
+    same("claims", _scans_field(cycle, "claims_unchanged", "assigned_cycle_2"), _scans_field(document, "claims", "record"))
+    same("claims in both cycles", _scans_field(cycle, "claims_unchanged", "assigned_cycle_2"), _scans_field(first, "claims_unchanged", "assigned_cycle_1"))
+    same("vf004", _scans_field(cycle, "vf004_schema_conformance", "assigned_cycle_2"), "NOT_CORRECTED")
+    decisions = _scans_mapping(_scans_field(cycle, "decisions", "assigned_cycle_2"), "decisions")
+    first_decisions = _scans_mapping(_scans_field(first, "decisions", "assigned_cycle_1"), "assigned_cycle_1.decisions")
+    kept = ("class_closure", "e1_manifest_role", "e1_unlisted_unreadable")
+    same("decisions kept from cycle 1", [_scans_field(decisions, key, "decisions") for key in kept], [_scans_field(first_decisions, key, "assigned_cycle_1.decisions") for key in kept])
+    decision = _scans_mapping(_scans_field(decisions, "campaign_directory", "decisions"), "decisions.campaign_directory")
+    same("digest of the campaign directory decision file", _scans_field(decision, "file_sha256", "decisions.campaign_directory"), hashlib.sha256(decision_bytes).hexdigest())
+    italian = [trail for trail, text in _cycle2_texts(cycle) if CYCLE2_ITALIAN.search(text)]
+    same("free text of the cycle in the language of the record", italian, [])
+
+    return {
+        "compared": compared,
+        "errors": errors,
+        "execution_commit": commit,
+        "head": head,
         "section": "RECORD-ROLES-COHERENCE-SCAN (2026-11-09)",
     }
 

@@ -7,7 +7,9 @@ imported by the oracles.
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
+import json
 from pathlib import Path
 from typing import Any
 
@@ -496,3 +498,400 @@ def test_scans_paths_accepts_a_written_reason_instead_of_a_row(tools: Any) -> No
 def test_scans_paths_rejects_malformed_input(tools: Any, arguments: tuple[Any, ...]) -> None:
     with pytest.raises(ValueError):
         tools.scans_paths(*arguments)
+
+
+# Row 299: rem-0068-ciclo2/scans3.py.
+C2_SCRIPT = "scripts/validate_current_evidence_head.py"
+C2_RECORD = "reports/assurance/OCOR-DEV-REM-0068-RCCAD/OCOR-DEV-REM-0068.json"
+C2_EXEC = "a" * 40
+C2_CAMPAIGN = "b" * 40
+C2_VERIFIED = "c" * 40
+C2_GATE = "d" * 40
+C2_HEAD = "e" * 40
+C2_DECISION_COMMIT = "f" * 40
+C2_DECISION_FILE = "reports/development/decision_requests/example.md"
+C2_ANALYSIS_PATH = "/tmp/rem0068-analysis.md"
+C2_ATTEMPT_PATH = "/tmp/rem0068-attempt.json"
+C2_MEASURE_PATH = "/tmp/rem0068-space.json"
+C2_SCRIPT_BYTES = b"# script\n"
+C2_SCRIPT_DIGEST = hashlib.sha256(C2_SCRIPT_BYTES).hexdigest()
+C2_DECISION_BYTES = b"decision\n"
+C2_VERDICT_ID = f"OCOR-DEV-REM-0068-{C2_VERIFIED[:12]}-1"
+C2_CLAIMS = {"E1": 0, "E2": 0, "Verified": 0}
+C2_ATTEMPT_FIELDS = (
+    "status",
+    "admission_level",
+    "mode",
+    "lanes_admitted",
+    "lanes_run",
+    "total_duration_seconds",
+    "qualifying_scope",
+    "selection_scope",
+)
+
+
+def c2_identity(model: str = "m", process: str = "p", vendor: str = "v") -> dict[str, str]:
+    return {"effort": "high", "model": model, "process": process, "vendor": vendor}
+
+
+def c2_attempt() -> dict[str, Any]:
+    data: dict[str, Any] = {
+        "status": "FAIL",
+        "admission_level": "SERIAL",
+        "mode": "full",
+        "lanes_admitted": 1,
+        "lanes_run": 0,
+        "total_duration_seconds": 1.5,
+        "qualifying_scope": "none",
+        "selection_scope": "none",
+    }
+    attempt: dict[str, Any] = {
+        "executed_on": C2_VERIFIED,
+        "lanes_run": 0,
+        "tests_executed": 0,
+        "campaign_id": "diagnostic",
+        "campaign_result": {"path": C2_ATTEMPT_PATH, "sha256": ""},
+    }
+    attempt.update(data)
+    payload = dict(data, campaign="diagnostic")
+    raw = (json.dumps(payload, indent=2, sort_keys=True) + "\n").encode()
+    attempt["campaign_result"]["sha256"] = hashlib.sha256(raw).hexdigest()
+    return attempt, raw
+
+
+def c2_verdict(attempt: dict[str, Any]) -> tuple[dict[str, Any], bytes]:
+    verdict = {
+        "verdict": "NO_GO",
+        "request_id": C2_VERDICT_ID,
+        "head_sha": C2_VERIFIED,
+        "created_at": "2026-12-17T00:00:00Z",
+        "findings": [
+            {"id": "VF-001", "blocking": True, "severity": "high"},
+            {"id": "VF-002", "blocking": False, "severity": "low"},
+        ],
+        "not_executed": ["one control"],
+        "verifier": {"model": "vm", "process": "rp-extra", "vendor": "rv"},
+    }
+    raw = (json.dumps(verdict, indent=2, sort_keys=True) + "\n").encode()
+    return verdict, raw
+
+
+def c2_analysis() -> tuple[dict[str, Any], bytes]:
+    raw = (
+        f"HEAD analizzato: {C2_VERIFIED}\n"
+        "## A. Scope\n"
+        "## C. Evidence\n"
+        "Text without any Italian marker.\n"
+    ).encode()
+    entry = {
+        "path": C2_ANALYSIS_PATH,
+        "sha256": hashlib.sha256(raw).hexdigest(),
+        "analysed_head": C2_VERIFIED,
+        "points": [
+            {"point": "A. Scope", "disposition": "FOLLOWED", "note": "Applied."},
+            {"point": "C.4 Evidence", "disposition": "AGREED", "note": "Kept."},
+        ],
+    }
+    return entry, raw
+
+
+def c2_measure() -> tuple[dict[str, Any], bytes]:
+    space = {
+        "filesystems": [
+            {"path": "/tmp", "user_quota": {"left_bytes": 100}},
+        ],
+        "verifier_work_directories_in_tmp": {"bytes": 40},
+    }
+    raw = (json.dumps(space, indent=2, sort_keys=True) + "\n").encode()
+    entry = {"path": C2_MEASURE_PATH, "sha256": hashlib.sha256(raw).hexdigest()}
+    return entry, raw
+
+
+def c2_inputs() -> dict[str, Any]:
+    attempt, attempt_raw = c2_attempt()
+    verdict, verdict_raw = c2_verdict(attempt)
+    analysis, analysis_raw = c2_analysis()
+    measure, measure_raw = c2_measure()
+    analyst = c2_identity()
+    analysis["analyst"] = analyst
+    implementer = c2_identity("im", "ip", "iv")
+    verifier = dict(
+        c2_identity("vm", "vp", "vv"),
+        reserve={"process": "rp", "vendor": "rv"},
+        excluded_vendors=["iv", "rv", "v"],
+        repair_cycle=1,
+    )
+    cycle_verifier = dict(verifier, repair_cycle=2)
+    first: dict[str, Any] = {
+        "assigned_cycle": 1,
+        "roles_source": "roles decision",
+        "implementer": implementer,
+        "implementers_of_the_unit": [implementer],
+        "analysis": {"analyst": analyst},
+        "preventive_review": {
+            "assignment": "roles decision",
+            "reviewer": dict(analyst),
+            "reviewer_is_reserve": False,
+        },
+        "verifier": verifier,
+        "execution_commit": C2_EXEC,
+        "qualifying_campaign": {
+            "campaign_id": "campaign-1",
+            "executed_on": C2_CAMPAIGN,
+            "historical_campaigns_not_transferred": [],
+        },
+        "pre_campaign_gate": {"head": C2_CAMPAIGN},
+        "claims_unchanged": C2_CLAIMS,
+        "decisions": {
+            "class_closure": "closed",
+            "e1_manifest_role": "manifest",
+            "e1_unlisted_unreadable": "unlisted",
+            "roles": "roles decision",
+        },
+    }
+    cycle: dict[str, Any] = {
+        "assigned_cycle": 2,
+        "roles_source": "roles decision",
+        "implementer": implementer,
+        "implementers_of_the_unit": [implementer],
+        "analysis": analysis,
+        "preventive_review": {
+            "assignment": "roles decision",
+            "request_id": "",
+            "reviewer": dict(analyst),
+            "reviewer_is_reserve": False,
+        },
+        "verifier": cycle_verifier,
+        "verdict_under_repair": {
+            "id": C2_VERDICT_ID,
+            "file_sha256": hashlib.sha256(verdict_raw).hexdigest(),
+            "verdict": verdict["verdict"],
+            "head_sha": C2_VERIFIED,
+            "created_at": verdict["created_at"],
+            "findings": len(verdict["findings"]),
+            "blocking_findings": 1,
+            "verifier": {"model": "vm", "process": "rp", "vendor": "rv"},
+            "verifier_is_reserve": True,
+            "repair_cycle": 2,
+            "not_executed_in_the_verdict": ["one control"],
+            "campaign_attempt": attempt,
+        },
+        "candidate": {
+            "execution_commit": C2_EXEC,
+            "verified_head": C2_VERIFIED,
+            "campaign_head_of_cycle_1": C2_CAMPAIGN,
+            "delta_campaign_head_to_verified_head": ["runtime/a.py"],
+            "delta_verified_head_to_this_commit": [C2_RECORD],
+            "digests_at_the_verified_head": {C2_SCRIPT: C2_SCRIPT_DIGEST},
+            "production_changed_in_this_cycle": False,
+            "tests_changed_in_this_cycle": False,
+            "contract_changed_in_this_cycle": False,
+        },
+        "checks_on_the_candidate": {
+            "head": C2_VERIFIED,
+            "execution_input_check": {"measured_head": C2_VERIFIED},
+        },
+        "qualifying_campaign": {
+            "executed_on": None,
+            "historical_campaigns_not_transferred": ["campaign-1"],
+        },
+        "pre_campaign_gate": None,
+        "environment": {
+            "measure": measure,
+            "tmp": {"user_quota_left_bytes": 100},
+            "tmp_use": {"bytes": 40},
+            "need_estimate": {
+                "four_lanes_bytes": 120,
+                "exceeds_the_quota_left_in_tmp": True,
+                "fits_var_tmp": True,
+            },
+            "var_tmp": {"available_bytes": 200},
+        },
+        "claims_unchanged": C2_CLAIMS,
+        "vf004_schema_conformance": "NOT_CORRECTED",
+        "decisions": {
+            "campaign_directory": {
+                "commit": C2_DECISION_COMMIT,
+                "file": C2_DECISION_FILE,
+                "file_sha256": hashlib.sha256(C2_DECISION_BYTES).hexdigest(),
+            },
+            "class_closure": "closed",
+            "e1_manifest_role": "manifest",
+            "e1_unlisted_unreadable": "unlisted",
+            "roles": "roles decision",
+        },
+    }
+    record = {
+        "assigned_cycle_1": first,
+        "assigned_cycle_2": cycle,
+        "claims": C2_CLAIMS,
+        "commit": C2_EXEC,
+        "commit_role": f"{C2_VERDICT_ID} written by the verifier",
+        "inputs": {C2_SCRIPT: C2_SCRIPT_DIGEST},
+    }
+    facts = {
+        "head": C2_HEAD,
+        "ancestors": [C2_CAMPAIGN, C2_EXEC, C2_VERIFIED],
+        "diff_campaign_head_to_verified_head": ["runtime/a.py"],
+        "diff_verified_head_to_head": [C2_RECORD],
+        "status_porcelain": ["M  " + C2_RECORD],
+        "blobs": {
+            f"{C2_VERIFIED}:{C2_SCRIPT}": C2_SCRIPT_BYTES,
+            f"{C2_DECISION_COMMIT}:{C2_DECISION_FILE}": C2_DECISION_BYTES,
+        },
+        "working_tree": {C2_SCRIPT: C2_SCRIPT_BYTES},
+        "blob_ids": {
+            f"{C2_EXEC}:{C2_SCRIPT}": "1" * 40,
+            f"{C2_GATE}:{C2_SCRIPT}": "1" * 40,
+        },
+    }
+    return {
+        "record": record,
+        "verdict_file": verdict_raw,
+        "campaign_result": attempt_raw,
+        "analysis_file": analysis_raw,
+        "prereview_outcome": None,
+        "measure_file": measure_raw,
+        "decision_blob": C2_DECISION_BYTES,
+        "git_facts": facts,
+    }
+
+
+def c2_report(tools: Any, inputs: dict[str, Any]) -> dict[str, Any]:
+    return tools.scans_roles_cycle2(**inputs)
+
+
+def test_scans_roles_cycle2_accepts_a_coherent_record(tools: Any) -> None:
+    report = c2_report(tools, c2_inputs())
+    assert report["errors"] == []
+    assert report["compared"] == 89
+    assert report["execution_commit"] == C2_EXEC
+    assert report["head"] == C2_HEAD
+    assert report["section"] == "RECORD-ROLES-COHERENCE-SCAN (2026-11-09)"
+
+
+def _c2_mutate(inputs: dict[str, Any], change: Any) -> dict[str, Any]:
+    change(inputs)
+    return inputs
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        pytest.param(lambda i: i["record"]["assigned_cycle_2"].update(assigned_cycle=3), id="cycle-number"),
+        pytest.param(lambda i: i["record"]["assigned_cycle_2"].update(roles_source="other"), id="roles-source"),
+        pytest.param(lambda i: i["record"]["assigned_cycle_2"].update(implementer=c2_identity("x", "x", "x")), id="implementer"),
+        pytest.param(lambda i: i["record"]["assigned_cycle_1"]["implementers_of_the_unit"].append(c2_identity("z", "z", "z")), id="implementers"),
+        pytest.param(lambda i: i["record"]["assigned_cycle_2"]["analysis"]["analyst"].update(model="other"), id="analyst"),
+        pytest.param(lambda i: i["record"]["assigned_cycle_2"]["preventive_review"].update(reviewer_is_reserve=True), id="reviewer-reserve"),
+        pytest.param(lambda i: i["record"]["assigned_cycle_2"]["preventive_review"].update(assignment="other"), id="reviewer-assignment"),
+        pytest.param(lambda i: i["record"]["assigned_cycle_2"]["implementer"].pop("effort"), id="implementer-keys"),
+        pytest.param(lambda i: i["record"]["assigned_cycle_2"]["verifier"].update(repair_cycle=3), id="verifier-cycle"),
+        pytest.param(lambda i: i["record"]["assigned_cycle_2"]["verifier"].update(reserve={"process": "x", "vendor": "y"}), id="verifier-reserve"),
+        pytest.param(lambda i: i["record"]["assigned_cycle_2"]["verifier"]["excluded_vendors"].remove("iv"), id="excluded-vendors"),
+        pytest.param(lambda i: i["record"]["assigned_cycle_2"]["verifier"].update(vendor="iv"), id="verifier-vendor-excluded"),
+        pytest.param(lambda i: i.update(verdict_file=None), id="verdict-file-absent"),
+        pytest.param(lambda i: i.update(verdict_file=i["verdict_file"] + b" "), id="verdict-digest"),
+        pytest.param(lambda i: i["record"]["assigned_cycle_2"]["verdict_under_repair"].update(verdict="GO"), id="verdict"),
+        pytest.param(lambda i: i["record"]["assigned_cycle_2"]["verdict_under_repair"].update(id="other-1"), id="verdict-id"),
+        pytest.param(lambda i: i["record"]["assigned_cycle_2"]["verdict_under_repair"].update(findings=1), id="verdict-findings"),
+        pytest.param(lambda i: i["record"]["assigned_cycle_2"]["verdict_under_repair"].update(blocking_findings=0), id="verdict-blocking"),
+        pytest.param(lambda i: i["record"]["assigned_cycle_2"]["verdict_under_repair"]["verifier"].update(model="other"), id="verdict-verifier-model"),
+        pytest.param(lambda i: i["record"]["assigned_cycle_2"]["verdict_under_repair"].update(repair_cycle=3), id="verdict-repair-cycle"),
+        pytest.param(lambda i: i["record"].update(commit_role=""), id="commit-role"),
+        pytest.param(lambda i: i["record"]["assigned_cycle_2"]["verdict_under_repair"].update(not_executed_in_the_verdict=[]), id="verdict-not-executed"),
+        pytest.param(lambda i: i["record"]["assigned_cycle_2"]["verdict_under_repair"]["campaign_attempt"].update(executed_on=C2_HEAD), id="attempt-head"),
+        pytest.param(lambda i: i["record"]["assigned_cycle_2"]["verdict_under_repair"]["campaign_attempt"].update(lanes_run=1), id="attempt-lanes"),
+        pytest.param(lambda i: i.update(campaign_result=i["campaign_result"] + b" "), id="attempt-digest"),
+        pytest.param(lambda i: i["record"]["assigned_cycle_2"]["verdict_under_repair"]["campaign_attempt"].update(campaign_id="other"), id="attempt-id"),
+        pytest.param(lambda i: i.update(analysis_file=None), id="analysis-absent"),
+        pytest.param(lambda i: i.update(analysis_file=b"## A. Scope\n"), id="analysis-digest"),
+        pytest.param(lambda i: i["record"]["assigned_cycle_2"]["analysis"]["points"].pop(), id="analysis-sections"),
+        pytest.param(lambda i: i["record"]["assigned_cycle_2"]["analysis"].update(analysed_head=C2_HEAD), id="analysis-head"),
+        pytest.param(lambda i: i["record"]["assigned_cycle_2"]["candidate"].update(execution_commit=C2_HEAD), id="candidate-execution"),
+        pytest.param(lambda i: i["record"]["assigned_cycle_2"]["candidate"].update(campaign_head_of_cycle_1=C2_HEAD), id="candidate-campaign-head"),
+        pytest.param(lambda i: i["record"]["assigned_cycle_2"]["checks_on_the_candidate"].update(head=C2_HEAD), id="checks-head"),
+        pytest.param(lambda i: i["git_facts"]["diff_campaign_head_to_verified_head"].append("runtime/b.py"), id="candidate-delta"),
+        pytest.param(lambda i: i["git_facts"].update(diff_verified_head_to_head=[C2_RECORD, "runtime/b.py"]), id="candidate-record-only"),
+        pytest.param(lambda i: i["record"]["assigned_cycle_2"]["candidate"].update(delta_verified_head_to_this_commit=[]), id="candidate-recorded-delta"),
+        pytest.param(lambda i: i["git_facts"]["blobs"].update({f"{C2_VERIFIED}:{C2_SCRIPT}": b"# other\n"}), id="candidate-digest"),
+        pytest.param(lambda i: i["git_facts"]["working_tree"].update({C2_SCRIPT: b"# other\n"}), id="candidate-working-digest"),
+        pytest.param(lambda i: i["record"]["inputs"].update({C2_SCRIPT: "0" * 64}), id="candidate-input-digest"),
+        pytest.param(lambda i: i["git_facts"].update(ancestors=[]), id="candidate-ancestors"),
+        pytest.param(lambda i: i["record"]["assigned_cycle_2"]["candidate"].update(tests_changed_in_this_cycle=True), id="candidate-flags"),
+        pytest.param(lambda i: i["record"]["assigned_cycle_2"]["qualifying_campaign"].update(historical_campaigns_not_transferred=[]), id="campaign-historical"),
+        pytest.param(lambda i: i["record"]["assigned_cycle_2"].update(claims_unchanged={"E1": 1}), id="claims"),
+        pytest.param(lambda i: i["record"]["assigned_cycle_2"].update(vf004_schema_conformance="PASS"), id="vf004"),
+        pytest.param(lambda i: i["record"]["assigned_cycle_2"]["decisions"].update(class_closure="other"), id="kept-decisions"),
+        pytest.param(lambda i: i.update(decision_blob=b"other\n"), id="decision-digest"),
+        pytest.param(lambda i: i["record"]["assigned_cycle_2"]["analysis"]["points"][0].update(note="questo testo non è inglese"), id="language"),
+    ],
+)
+def test_scans_roles_cycle2_reports_each_divergence(tools: Any, change: Any) -> None:
+    report = c2_report(tools, _c2_mutate(c2_inputs(), change))
+    assert report["errors"]
+
+
+def test_scans_roles_cycle2_requires_every_ancestor(tools: Any) -> None:
+    inputs = c2_inputs()
+    inputs["git_facts"]["ancestors"] = []
+    report = c2_report(tools, inputs)
+    assert sum(1 for error in report["errors"] if "is not an ancestor" in error) == 3
+
+
+def test_scans_roles_cycle2_checks_the_gate_when_present(tools: Any) -> None:
+    inputs = c2_inputs()
+    cycle = inputs["record"]["assigned_cycle_2"]
+    cycle["qualifying_campaign"]["executed_on"] = C2_GATE
+    cycle["pre_campaign_gate"] = {"head": C2_GATE}
+    inputs["git_facts"]["ancestors"].append(C2_GATE)
+    report = c2_report(tools, inputs)
+    assert report["errors"] == []
+    inputs["git_facts"]["blob_ids"][f"{C2_HEAD}:{C2_SCRIPT}"] = "1" * 40
+    inputs["record"]["assigned_cycle_2"]["pre_campaign_gate"]["head"] = C2_HEAD
+    report = c2_report(tools, inputs)
+    assert any("campaign head and gate head" in error for error in report["errors"])
+
+
+def test_scans_roles_cycle2_checks_the_review_outcome_when_present(tools: Any) -> None:
+    inputs = c2_inputs()
+    outcome = {
+        "verdict": "BLOCKING_FINDINGS",
+        "head_sha": C2_VERIFIED,
+        "findings": [{"severity": "blocking"}, {"severity": "advisory"}],
+        "reviewer": {"model": "m", "vendor": "v"},
+    }
+    raw = (json.dumps(outcome, indent=2, sort_keys=True) + "\n").encode()
+    review = inputs["record"]["assigned_cycle_2"]["preventive_review"]
+    review.update(
+        request_id=f"OCOR-DEV-REM-0068-{C2_VERIFIED[:12]}-pre",
+        reviewed_head=C2_VERIFIED,
+        outcome_sha256=hashlib.sha256(raw).hexdigest(),
+        verdict="BLOCKING_FINDINGS",
+        counts={"blocking": 1},
+        blocking_dispositions={"P1": "fixed"},
+    )
+    inputs["prereview_outcome"] = raw
+    assert c2_report(tools, inputs)["errors"] == []
+    inputs["prereview_outcome"] = raw.replace(b"BLOCKING_FINDINGS", b"OTHER", 1)
+    assert any("digest of the review outcome" in error for error in c2_report(tools, inputs)["errors"])
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        {"record": None},
+        {"git_facts": None},
+        {"git_facts": {"head": C2_HEAD}},
+        {"verdict_file": "text"},
+        {"analysis_file": 3},
+        {"measure_file": [1]},
+        {"decision_blob": None},
+        {"record": {"assigned_cycle_1": {}, "assigned_cycle_2": {}}},
+    ],
+)
+def test_scans_roles_cycle2_rejects_malformed_input(tools: Any, arguments: dict[str, Any]) -> None:
+    inputs = c2_inputs()
+    inputs.update(arguments)
+    with pytest.raises(ValueError):
+        c2_report(tools, inputs)
