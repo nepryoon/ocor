@@ -3903,3 +3903,128 @@ def test_exit_read_matches_the_source_loop(tool: Any) -> None:
         assert tool.exit_read_document(
             tool.exit_read_rows(base, files.get)
         ) == oracle(base, files)
+
+
+def rvw03_results() -> dict[str, Any]:
+    """The eleven results the RVW-03 probe sets, in the shape it prints."""
+    return {
+        "P1_forged_grant_unregistered_approvers": "REFUSED:GRANT_NOT_REGISTERED",
+        "P2_workload_principal_as_approver_at_grant": "AUTHORIZED",
+        "P2_grant_signature_has_requester_param": False,
+        "P3_expired_grant_with_caller_backdated_at": "REFUSED:GRANT_EXPIRED",
+        "P3_grant_at_caller_future_dated": "AUTHORIZED",
+        "P4_ttl_16min": "REFUSED:ValueError",
+        "P4_renew_api_present": True,
+        "P5_expiry_boundary_exact": "REFUSED:GRANT_EXPIRED",
+        "P5_revoked": "REFUSED:GRANT_REVOKED",
+        "X1_capability_outside_scope": "REFUSED:CAPABILITY_DENIED",
+        "X2_grant_has_named_capabilities_field": False,
+    }
+
+
+def test_rvw03_outcome(tool: Any) -> None:
+    assert tool.rvw03_outcome(None) == "AUTHORIZED"
+    assert tool.rvw03_outcome("GRANT_NOT_REGISTERED") == "REFUSED:GRANT_NOT_REGISTERED"
+    for bad in ("", 0, True, b"x", [], {}):
+        with pytest.raises(ValueError):
+            tool.rvw03_outcome(bad)
+
+
+def test_requester_parameter_present(tool: Any) -> None:
+    assert tool.requester_parameter_present(["self", "requester", "at"]) is True
+    assert tool.requester_parameter_present(["self", "at"]) is False
+    assert tool.requester_parameter_present([]) is False
+    for bad in (
+        None,
+        "requester",
+        ("requester",),
+        ["requester", ""],
+        ["requester", 0],
+        [True],
+    ):
+        with pytest.raises(ValueError):
+            tool.requester_parameter_present(bad)
+
+
+def test_renew_api_present(tool: Any) -> None:
+    assert tool.renew_api_present(["grant", "renew_grant"]) is True
+    assert tool.renew_api_present(["grant", "extend_ttl"]) is True
+    assert tool.renew_api_present(["grant", "revoke"]) is False
+    assert tool.renew_api_present([]) is False
+    for bad in (None, "renew", ["renew", ""], ["renew", 0], [False]):
+        with pytest.raises(ValueError):
+            tool.renew_api_present(bad)
+
+
+def test_rvw03_ttl_outcome(tool: Any) -> None:
+    assert tool.rvw03_ttl_outcome(True) == "CONSTRUCTED"
+    assert tool.rvw03_ttl_outcome(False) == "REFUSED:ValueError"
+    for bad in (None, 0, 1, "true", [], {}):
+        with pytest.raises(ValueError):
+            tool.rvw03_ttl_outcome(bad)
+
+
+def test_rvw03_document(tool: Any) -> None:
+    results = rvw03_results()
+    assert tool.rvw03_document(results) == encode(results)
+    assert tool.rvw03_document(dict(reversed(list(results.items())))) == encode(results)
+    without_key = dict(results)
+    without_key.pop("P5_revoked")
+    for bad in (
+        None,
+        [],
+        {},
+        {**results, "extra": "AUTHORIZED"},
+        without_key,
+        {**results, "P1_forged_grant_unregistered_approvers": ""},
+        {**results, "P1_forged_grant_unregistered_approvers": "AUTHORIZED "},
+        {**results, "P1_forged_grant_unregistered_approvers": "REFUSED"},
+        {**results, "P1_forged_grant_unregistered_approvers": "REFUSED:"},
+        {**results, "P1_forged_grant_unregistered_approvers": "REFUSED:two words"},
+        {**results, "P1_forged_grant_unregistered_approvers": True},
+        {**results, "P2_workload_principal_as_approver_at_grant": 0},
+        {**results, "P2_grant_signature_has_requester_param": "false"},
+        {**results, "P2_grant_signature_has_requester_param": 0},
+        {**results, "P4_renew_api_present": 1},
+        {**results, "P4_ttl_16min": "CONSTRUCTEDX"},
+        {**results, "P4_ttl_16min": True},
+    ):
+        with pytest.raises(ValueError):
+            tool.rvw03_document(bad)
+
+
+def test_rvw03_matches_the_source_expressions(tool: Any) -> None:
+    """Differential proof for the RVW-03 probe, row 177.
+
+    The oracle transcribes the expressions of
+    rvw03-audit-20261012/probe.py: ``"AUTHORIZED"`` or ``"REFUSED:" +
+    e.reason_code`` from ``outcome``, ``"requester" in
+    ctl.grant.__code__.co_varnames``, ``any("renew" in n or "extend" in n for
+    n in dir(ctl))``, the try/except around the sixteen-minute grant and
+    ``json.dumps(results, indent=2, sort_keys=True)``. It imports no
+    production code.
+    """
+
+    def oracle_outcome(error: str | None) -> str:
+        if error is None:
+            return "AUTHORIZED"
+        return "REFUSED:" + error
+
+    for error in (None, "A", "GRANT_EXPIRED", "ValueError"):
+        assert tool.rvw03_outcome(error) == oracle_outcome(error)
+
+    for names in ([], ["requester"], ["self", "at"], ["requester", "x"]):
+        assert tool.requester_parameter_present(names) == ("requester" in names)
+    for names in ([], ["renew"], ["extend_grant"], ["revoke", "renewed"]):
+        assert tool.renew_api_present(names) == any(
+            "renew" in name or "extend" in name for name in names
+        )
+
+    for constructed in (True, False):
+        expected = "CONSTRUCTED" if constructed else "REFUSED:ValueError"
+        assert tool.rvw03_ttl_outcome(constructed) == expected
+
+    results = rvw03_results()
+    assert tool.rvw03_document(results) == (
+        json.dumps(results, indent=2, sort_keys=True) + "\n"
+    ).encode()

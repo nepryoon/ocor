@@ -4246,3 +4246,120 @@ Comando dalla radice con Python 3.12.11:
 - Guard dell'aggregato: `test_kind_teardown_observation.py`, 74 PASS e 558 sottocasi.
 
 Nessun credito alla campagna successiva; sigilli, stato probatorio e claim invariati.
+
+## REM-0075, iterazione 39 di stima 3, senza limite di iterazioni per decisione del PO
+
+Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa iterazione;
+i lavori precedenti sono di Codex (OpenAI, `gpt-6.3-astra`).
+Iterazione 39, ciclo 0. Inventario residuo rimisurato e contratto prima del RED
+sulla riga 177, l'ultima riga residua dichiarata dai limiti dell'iterazione 38:
+la sonda RVW-03 di `c6/safety.py` (break-glass) sull'HEAD sottoposto ad audit.
+Passaggio di mano ricontrollato prima dell'uso: HEAD `fd80efed`, worktree
+pulito, inventario rieseguito e coincidente con quello ereditato.
+
+### Inventario residuo rimisurato
+
+Comando: lettura delle righe 111–315 di questo dossier, scarto delle sette
+righe `ops`, verifica della presenza di ciascun percorso nella posizione
+originale `~/.ocor-codex/<percorso>` con `os.path.isfile` senza link e
+confronto dello SHA-256 dichiarato.
+
+Esito: 198 righe dopo lo scarto delle righe `ops`; 184 presenti nella
+posizione originale con digest coincidente; 14 assenti, nessun digest
+difforme. Tredici assenze sono quelle già coperte dalle fonti alternative
+dichiarate all'iterazione 10; la quattordicesima è la riga 133
+`rem-0019-r1m/check_evidence.py`, non elencata là, della cui assenza do atto
+senza attribuirle una copia. La misura coincide con quella rimisurata alle
+iterazioni 25–38.
+
+### Sorgente
+
+- `rvw03-audit-20261012/probe.py`, riga 177 dell'inventario, SHA-256
+  `350797f5344adf50a23f61c93dc7cace9374a8c66283f9e6797c2571c15593ec`,
+  48 righe, presente nella posizione originale, file regolare senza link,
+  con digest coincidente; riscontro
+  `assurance/OCOR-DEV-REM-0024-RCCAD/OCOR-DEV-REM-0024.json:611`.
+- La sonda importa `ocor_runtime` e costruisce un registro di identità, un
+  `BreakGlassController` e un `EmergencyStopController`, poi registra in un
+  dizionario l'esito di ogni scenario (P1–P5, X1, X2) e stampa
+  `json.dumps(results, indent=2, sort_keys=True)`. Restano fuori le
+  semantiche di autorizzazione, che sono comportamento di produzione di
+  `ocor_runtime` e non si riproducono qui: si portano solo la formattazione
+  degli esiti, i predicati di appartenenza e il documento.
+
+### Port
+
+Solo logica pura: nessun processo, Git, Docker, filesystem, rete o tempo
+reale; l'esecuzione degli scenari arriva come dato e le osservazioni come
+valori del chiamante.
+
+- `rvw03_outcome(error)`: `"AUTHORIZED"` se non c'è errore (`None`),
+  altrimenti `"REFUSED:"` più il reason code ricevuto, la stessa espressione
+  di `outcome`.
+- `requester_parameter_present(names)`: vero se e solo se `"requester"` è fra
+  i nomi ricevuti, come `"requester" in ctl.grant.__code__.co_varnames`.
+- `renew_api_present(names)`: vero se un nome contiene `renew` o `extend`,
+  come `any("renew" in n or "extend" in n for n in dir(ctl))`.
+- `rvw03_ttl_outcome(constructed)`: `"CONSTRUCTED"` se la costruzione del
+  grant di 16 minuti non solleva eccezioni, `"REFUSED:ValueError"` se le
+  solleva, come il try/except del sorgente.
+- `rvw03_document(results)`: il documento stampato, con le undici chiavi
+  chiuse che la sonda imposta (sette esiti, tre bandiere e il risultato TTL):
+  ogni esito è `AUTHORIZED` oppure `REFUSED:<reason code>`, le bandiere sono
+  booleani veri e il TTL è uno dei due valori ammessi. È
+  `json.dumps(results, indent=2, sort_keys=True)` più a capo finale.
+
+Ogni funzione rifiuta con `ValueError` tipi sbagliati, booleani al posto di
+interi o di stringhe, stringhe vuote dove la norma chiede un nome o un codice,
+chiavi mancanti o in più e valori fuori dalla grammatica ammessa.
+
+### Oracoli
+
+Dal corpo del sorgente:
+
+- `rvw03_outcome`: `None` dà `AUTHORIZED`; ogni codice non vuoto dà
+  `REFUSED:` più il codice.
+- `requester_parameter_present` e `renew_api_present`: confronto con le
+  espressioni di appartenenza e di `any` trascritte dal sorgente su più
+  elenchi di nomi.
+- `rvw03_ttl_outcome`: tabella di verità con `True` e `False`.
+- `rvw03_document`: uguaglianza con
+  `json.dumps(results, indent=2, sort_keys=True) + "\n"`; l'inversione
+  dell'ordine delle chiavi dà gli stessi byte perché la stampa è ordinata; una
+  mappa vuota è rifiutata, perché la sonda imposta sempre le undici chiavi.
+- Prova differenziale `test_rvw03_matches_the_source_expressions`: l'oracolo
+  trascrive dal sorgente `outcome`, le due espressioni di appartenenza, il
+  try/except del grant di 16 minuti e `json.dumps(..., indent=2,
+  sort_keys=True)`; non importa codice di produzione.
+
+Controprove: per ogni funzione, tipi sbagliati (`None`, bool al posto di
+booleano o di intero, intero al posto di stringa, bytes al posto di stringhe,
+liste o mappe al posto di stringhe) sono rifiutati con `ValueError`.
+
+### Limiti
+
+Non importa né esegue `ocor_runtime`, non costruisce il registro, i
+controller o le richieste, e non attesta gli esiti reali degli scenari: le
+osservazioni arrivano dal chiamante e i risultati sono diagnostici, senza
+credito di qualifica. Non legge il repository né il record di 0024 che cita la
+sonda. Rollback per revert del passo.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0019.py -k 'rvw03 or requester_parameter_present or renew_api_present' --tb=line`.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (funzioni assenti, modulo al commit precedente) | uscita 1, 6 FAILED con `AttributeError`, 215 deselected | grezza `4559d0fc29c272e39aba53a35232003cf0140293bf029bb90ce15b6615066a3c` |
+| GREEN | uscita 0, 6 PASS, 215 deselected | grezza `c7c85a3c74f31beb256b58345a8242f985bf00b9fb891b22392366a9f0274eb8`; modulo intero: 221 PASS, zero skip |
+
+- Regressione `ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py --tb=short`: 832 PASS, zero skip.
+- `ruff 0.13.1` sui due file: PASS. `mypy --strict` sul modulo: PASS.
+  `validate_language_policy.py`: PASS. `validate_rccad.py`: PASS_LOCAL_PRECHECK.
+  `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension`:
+  PASS, 37 controlli PASS e 2 NOT_EXECUTED; i due file di piano invariati.
+  `validate_evidence_input_drift.py --root .`: PASS, nessun finding.
+- Guard dell'aggregato: `test_kind_teardown_observation.py`, 74 PASS e 558 sottocasi.
+
+Nessun credito alla campagna successiva; sigilli, stato probatorio e claim invariati.

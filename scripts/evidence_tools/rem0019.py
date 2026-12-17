@@ -3846,3 +3846,91 @@ def exit_read_document(rows: object) -> bytes:
             }
         )
     return _encode(checked)
+
+
+_RVW03_OUTCOMES = (
+    "P1_forged_grant_unregistered_approvers",
+    "P2_workload_principal_as_approver_at_grant",
+    "P3_expired_grant_with_caller_backdated_at",
+    "P3_grant_at_caller_future_dated",
+    "P5_expiry_boundary_exact",
+    "P5_revoked",
+    "X1_capability_outside_scope",
+)
+_RVW03_FLAGS = (
+    "P2_grant_signature_has_requester_param",
+    "P4_renew_api_present",
+    "X2_grant_has_named_capabilities_field",
+)
+_RVW03_TTL = "P4_ttl_16min"
+_RVW03_REASON = re.compile(r"[A-Za-z0-9_.-]+")
+
+
+def rvw03_outcome(error: str | None) -> str:
+    """The ``outcome`` helper of the RVW-03 probe on an observed error.
+
+    Ports rvw03-audit-20261012/probe.py: ``"AUTHORIZED"`` when the call
+    raises nothing, ``"REFUSED:" + e.reason_code`` when it raises
+    SafetyError. The call arrives as data: None means no error, a string is
+    the reason code.
+    """
+    if error is None:
+        return "AUTHORIZED"
+    return "REFUSED:" + _text(error, "error")
+
+
+def requester_parameter_present(names: object) -> bool:
+    """``"requester" in ctl.grant.__code__.co_varnames`` of the RVW-03 probe."""
+    return "requester" in _texts(names, "names")
+
+
+def renew_api_present(names: object) -> bool:
+    """``any("renew" in n or "extend" in n for n in dir(ctl))`` of the probe."""
+    return any("renew" in name or "extend" in name for name in _texts(names, "names"))
+
+
+def rvw03_ttl_outcome(constructed: bool) -> str:
+    """The ``P4_ttl_16min`` result: a sixteen-minute grant at construction.
+
+    Ports the try/except of the probe around
+    ``BreakGlassGrant(..., ttl=timedelta(minutes=16))``: "CONSTRUCTED" when
+    nothing is raised, "REFUSED:ValueError" when ValueError is.
+    """
+    if type(constructed) is not bool:
+        raise ValueError("constructed")
+    return "CONSTRUCTED" if constructed else "REFUSED:ValueError"
+
+
+def _rvw03_value(key: str, value: object) -> None:
+    if key in _RVW03_OUTCOMES:
+        if not isinstance(value, str):
+            raise ValueError(key)
+        if value != "AUTHORIZED":
+            if not value.startswith("REFUSED:"):
+                raise ValueError(key)
+            if _RVW03_REASON.fullmatch(value[len("REFUSED:") :]) is None:
+                raise ValueError(key)
+    elif key in _RVW03_FLAGS:
+        if type(value) is not bool:
+            raise ValueError(key)
+    elif value not in ("CONSTRUCTED", "REFUSED:ValueError"):
+        raise ValueError(key)
+
+
+def rvw03_document(results: object) -> bytes:
+    """The probe's printed document: validated results in canonical order.
+
+    Ports ``print(json.dumps(results, indent=2, sort_keys=True))`` of
+    rvw03-audit-20261012/probe.py. The mapping carries exactly the eleven
+    keys the probe sets: seven outcome strings, three booleans and the TTL
+    result. An outcome is "AUTHORIZED" or "REFUSED:<reason code>"; the TTL
+    result is "CONSTRUCTED" or "REFUSED:ValueError".
+    """
+    row = _row(results, "results")
+    if set(row) != set(_RVW03_OUTCOMES) | set(_RVW03_FLAGS) | {_RVW03_TTL}:
+        raise ValueError("results")
+    checked: Row = {}
+    for key in sorted(row):
+        _rvw03_value(key, row[key])
+        checked[key] = row[key]
+    return _encode(checked)
