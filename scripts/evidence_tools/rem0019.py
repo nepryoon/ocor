@@ -2883,3 +2883,197 @@ def shared_aggregate_sequence(quarantine: object, publish_error: object) -> Row:
         "tenant_b_event_quarantined_by_tenant_a_sequence": error is not None
         and "OUT_OF_ORDER" in error,
     }
+
+
+def _integers(value: object, field: str) -> list[int]:
+    _require(isinstance(value, list), field)
+    assert isinstance(value, list)
+    return [_integer(item, field) for item in value]
+
+
+def _optional_int(value: object, field: str) -> int | None:
+    return None if value is None else _integer(value, field)
+
+
+def _optional_texts(value: object, field: str) -> list[str | None]:
+    _require(isinstance(value, list), field)
+    assert isinstance(value, list)
+    return [_optional_text(item, field) for item in value]
+
+
+def _two_outcomes(value: object, field: str) -> list[str | None]:
+    outcomes = _optional_texts(value, field)
+    if len(outcomes) != 2:
+        raise ValueError(field)
+    return outcomes
+
+
+def restart_replay(
+    publish_error: object,
+    records_on_topic: object,
+    seen_keys_before_restart: object,
+    seen_keys_after_restart_before_replay: object,
+) -> Row:
+    """The INFO-C R1 record: replay of a durable event after a restart.
+
+    Ports the R1 observation of infoc-audit-20261012/probe_c5.py: a new
+    CanonicalEventBackbone bound to the same broker and topic replays an
+    already-published envelope with the same idempotency key. The record keeps
+    the publish error, the records actually on the topic and the process-local
+    seen-key counters before and after the restart; a topic with more than one
+    record shows that the replay was published again.
+    """
+    error = _optional_text(publish_error, "publish error")
+    records = _integer(records_on_topic, "records on topic")
+    _require(records >= 0, "records on topic")
+    before = _integer(seen_keys_before_restart, "seen keys before restart")
+    _require(before >= 0, "seen keys before restart")
+    after = _integer(
+        seen_keys_after_restart_before_replay, "seen keys after restart"
+    )
+    _require(after >= 0, "seen keys after restart")
+    return {
+        "publish_error": error,
+        "records_on_topic": records,
+        "duplicate_published": records > 1,
+        "seen_keys_before_restart": before,
+        "seen_keys_after_restart_before_replay": after,
+    }
+
+
+def restart_stale_sequence(
+    publish_error: object,
+    sequences_in_offset_order: object,
+    control_same_instance: object,
+) -> Row:
+    """The INFO-C R2 record: stale sequence for an aggregate after a restart.
+
+    Ports the R2 observation of infoc-audit-20261012/probe_c5.py: after a
+    restart, an envelope with a lower sequence than the durable one for the
+    same aggregate is published. ``stale_sequence_published`` is true only
+    when publishing raised no error; the control on the same instance records
+    ``ACCEPTED`` or the refusal reason code.
+    """
+    error = _optional_text(publish_error, "publish error")
+    sequences = _integers(sequences_in_offset_order, "sequence")
+    for sequence in sequences:
+        _require(sequence >= 0, "sequence")
+    control = _optional_text(control_same_instance, "control same instance")
+    return {
+        "publish_error": error,
+        "sequences_on_topic_in_offset_order": sequences,
+        "stale_sequence_published": error is None,
+        "control_same_instance": control,
+    }
+
+
+def concurrent_same_key(outcomes: object, records_on_topic: object) -> Row:
+    """The INFO-C K1 record: two concurrent publishes of one envelope.
+
+    Ports the K1 observation of infoc-audit-20261012/probe_c5.py: two threads
+    publish the same envelope, with the same idempotency key, at the same time.
+    ``outcomes`` holds the reason code or exception name of each call, ``None``
+    when it succeeded, and more than one record on the topic shows that the key
+    did not deduplicate the concurrent pair.
+    """
+    results = _two_outcomes(outcomes, "outcome")
+    records = _integer(records_on_topic, "records on topic")
+    _require(records >= 0, "records on topic")
+    return {
+        "outcomes": results,
+        "records_on_topic": records,
+        "duplicate_published": records > 1,
+    }
+
+
+def concurrent_sequences(
+    outcomes: object,
+    sequences_in_offset_order: object,
+    last_sequence_after: object,
+) -> Row:
+    """The INFO-C K2 record: concurrent sequences 5 and 4 for one aggregate.
+
+    Ports the K2 observation of infoc-audit-20261012/probe_c5.py: after
+    sequence 3, two threads publish sequences 5 and 4 for the same aggregate.
+    ``both_accepted`` is true only when neither call raised, and
+    ``last_sequence_after`` is the in-memory last sequence of the aggregate.
+    """
+    results = _two_outcomes(outcomes, "outcome")
+    sequences = _integers(sequences_in_offset_order, "sequence")
+    for sequence in sequences:
+        _require(sequence >= 0, "sequence")
+    last = _optional_int(last_sequence_after, "last sequence")
+    if last is not None:
+        _require(last >= 0, "last sequence")
+    return {
+        "outcomes": results,
+        "sequences_on_topic_in_offset_order": sequences,
+        "both_accepted": all(outcome is None for outcome in results),
+        "last_sequence_after": last,
+    }
+
+
+def quota_forced_interleaving(
+    quota: object,
+    outcomes: object,
+    records_on_topic: object,
+    max_in_flight_counter_value: object,
+    final_counter: object,
+) -> Row:
+    """The INFO-C Q1 record: per-tenant quota with a forced interleaving.
+
+    Ports the Q1 observation of infoc-audit-20261012/probe_c5.py: with a
+    per-tenant quota of one, two publishes are preempted between the unlocked
+    read and the write of the in-flight counter. ``quota_exceeded`` is true
+    only when the topic holds more records than the quota and no call was
+    refused with BACKPRESSURE_EXCEEDED: the quota was bypassed in silence.
+    ``max_in_flight_counter_value`` is the highest value the instrument saw
+    and ``final_counter`` the counter left after the run.
+    """
+    limit = _integer(quota, "quota")
+    _require(limit > 0, "quota")
+    results = _optional_texts(outcomes, "outcome")
+    records = _integer(records_on_topic, "records on topic")
+    _require(records >= 0, "records on topic")
+    peak = _integer(max_in_flight_counter_value, "max in flight")
+    _require(peak >= 0, "max in flight")
+    counter = _row(final_counter, "final counter")
+    final = {tenant: _integer(value, "final counter") for tenant, value in counter.items()}
+    for value in final.values():
+        _require(value >= 0, "final counter")
+    return {
+        "quota": limit,
+        "outcomes": results,
+        "records_on_topic": records,
+        "max_in_flight_counter_value": peak,
+        "quota_exceeded": records > limit
+        and "BACKPRESSURE_EXCEEDED" not in results,
+        "final_counter": final,
+    }
+
+
+def quota_natural_scheduling(quota: object, outcomes: object) -> Row:
+    """The INFO-C Q2 record: per-tenant quota under natural scheduling.
+
+    Ports the Q2 observation of infoc-audit-20261012/probe_c5.py: eight
+    concurrent publishes against a per-tenant quota of one, with a tiny GIL
+    switch interval and no instrument. ``admitted_over_quota`` is the probe's
+    note: more admissions than the quota, with overlapping publishes, would
+    show the race.
+    """
+    limit = _integer(quota, "quota")
+    _require(limit > 0, "quota")
+    results = _optional_texts(outcomes, "outcome")
+    admitted = results.count(None)
+    return {
+        "quota": limit,
+        "attempts": len(results),
+        "admitted": admitted,
+        "refused_backpressure": results.count("BACKPRESSURE_EXCEEDED"),
+        "other_outcomes": [
+            outcome
+            for outcome in results
+            if outcome not in (None, "BACKPRESSURE_EXCEEDED")
+        ],
+        "admitted_over_quota": admitted > limit,
+    }

@@ -3212,3 +3212,140 @@ corretta senza toccare l'oracolo del sorgente.
 - Guard dell'aggregato: `test_kind_teardown_observation.py`, 74 PASS e 558 sottocasi.
 
 Nessun credito alla campagna successiva; sigilli, stato probatorio e claim invariati.
+
+## REM-0075, iterazione 31 di stima 3, senza limite di iterazioni per decisione del PO
+
+Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa iterazione; i lavori
+precedenti del branch sono di Codex (OpenAI, `gpt-6.3-astra`) e di OpenCode con SubQ Savant
+1.4 (Subquadratic) nelle iterazioni 22–30.
+Iterazione 31, ciclo 0. Inventario residuo rimisurato e contratto prima del RED
+sulla riga 144, la prima riga residua in ordine di tabella non ancora coperta.
+Passaggio di mano ricontrollato prima dell'uso: HEAD `0bb8d6a6`, worktree pulito,
+inventario rieseguito e coincidente con quello ereditato.
+
+### Inventario residuo rimisurato
+
+Comando: estrazione delle tre colonne fra backtick delle righe 111–315 di
+questo dossier, scarto delle sette righe `ops` e dei cinque nomi già trasferiti
+(`check_evidence.py`, `ast_compare.py`, `register_control_plane.py`,
+`supply_chain.py`, `supply_scan.py`), verifica della presenza di ciascun
+percorso nella posizione originale `~/.ocor-codex/<percorso>` con
+`os.path.isfile` senza link e confronto dello SHA-256 dichiarato.
+
+Esito: 205 righe di tabella, 156 residue; 143 presenti nella posizione
+originale con digest coincidente; 13 assenti dalla posizione originale e
+coperte dalle fonti alternative dichiarate (2 dai file
+`rem-0019-marker/modules.py` e `run_nodes.py`, 2 da
+`rem0019-assembly-20261014/qualification_reports.py` e
+`rem0019-codex-20261012/gates.py`, 9 dai log del 20261011–20261012); nessun
+digest difforme. Coincide con la misura registrata all'iterazione 10 e
+rimisurata alle iterazioni 25–30.
+
+Dopo il port della riga 143 all'iterazione 30, la riga 144 è la prima riga
+residua in ordine di tabella non ancora coperta.
+
+### Sorgente
+
+- `infoc-audit-20261012/probe_c5.py`, riga 144 dell'inventario, SHA-256
+  `d8a619866382d41f93542607aa898331558758f808ed8bcd6f463475c1461dce`,
+  presente nella posizione originale con digest coincidente; riscontro
+  `development/EXECUTION_STATE.json:98600`.
+- La classificazione dell'iterazione 10 raggruppa la riga con le righe 143, 145
+  e 177: «Osservazioni delle sonde INFO-A, INFO-C e RVW-03 su isolamento,
+  persistenza, quota, stop e autorizzazione. Risultati dei confronti usati
+  negli audit di REM-0025–0027 e REM-0024, senza credito di qualifica». La
+  sonda avvia un broker Kafka reale, poi misura: R1 il replay dello stesso
+  envelope con la stessa chiave dopo un riavvio; R2 la sequenza arretrata per
+  lo stesso aggregato dopo un riavvio; K1 due pubblicazioni concorrenti dello
+  stesso envelope; K2 due pubblicazioni concorrenti, sequenze 5 e 4, sullo
+  stesso aggregato; Q1 quota per tenant 1 con interleaving forzato alla lettura
+  del contatore in volo; Q2 quota per tenant 1 con otto pubblicazioni
+  concorrenti e scheduling naturale. Restano fuori l'avvio del broker, la
+  pubblicazione, i consumi reali, la distruzione dell'ambiente e ogni attesa:
+  le osservazioni arrivano come dati in ingresso.
+
+### Port
+
+Solo logica pura: nessun processo, Kafka, Docker, filesystem, rete o tempo
+reale; le osservazioni raccolte dalla sonda arrivano come dati in ingresso.
+
+- `restart_replay(publish_error, records_on_topic, seen_keys_before_restart, seen_keys_after_restart_before_replay)`:
+  il record R1. `publish_error` è `None` o una stringa non vuota, i tre
+  conteggi interi non negativi. `duplicate_published` è vero con più di un
+  record sul topic; i contatori delle chiavi viste restano nel record.
+- `restart_stale_sequence(publish_error, sequences_in_offset_order, control_same_instance)`:
+  il record R2. `stale_sequence_published` è vero solo senza errore; il
+  controllo sulla stessa istanza è `None`, `ACCEPTED` o un reason code.
+- `concurrent_same_key(outcomes, records_on_topic)`: il record K1.
+  `outcomes` ha esattamente due voci, ciascuna `None` o un reason code o nome
+  di eccezione; `duplicate_published` è vero con più di un record.
+- `concurrent_sequences(outcomes, sequences_in_offset_order, last_sequence_after)`:
+  il record K2. `both_accepted` è vero solo con entrambe le voci `None`;
+  `last_sequence_after` è `None` o un intero non negativo.
+- `quota_forced_interleaving(quota, outcomes, records_on_topic, max_in_flight_counter_value, final_counter)`:
+  il record Q1. `quota` è un intero positivo, `final_counter` una mappa
+  tenant → intero non negativo. `quota_exceeded` è vero solo con più record del
+  topic della quota e nessun rifiuto `BACKPRESSURE_EXCEEDED`: con quota 1 è la
+  formula del sorgente.
+- `quota_natural_scheduling(quota, outcomes)`: il record Q2. Conta ammessi
+  (`None`), rifiuti `BACKPRESSURE_EXCEEDED` e altri esiti; `admitted_over_quota`
+  è la condizione che la nota del sorgente indica come prova della corsa.
+
+Ogni funzione rifiuta con `ValueError` tipi sbagliati, booleani al posto di
+interi, interi negativi dove servono conteggi o sequenze, stringhe vuote dove
+serve un motivo o un reason code, elementi non stringa nelle liste degli esiti,
+`outcomes` con un numero di voci diverso da due dove la sonda fa due chiamate,
+consegne con chiavi mancanti o in più nel contatore finale.
+
+### Oracoli
+
+Dal sorgente, righe 112–117, 131–141, 148, 156–161, 173–177 e 190–195, e dal
+riscontro:
+
+- `restart_replay`: `duplicate_published` è la formula `n > 1` su quattro
+  valori del numero di record (0, 1, 2, 3).
+- `restart_stale_sequence`: `stale_sequence_published` è `errore is None` per
+  errore assente e presente.
+- `concurrent_same_key`: `duplicate_published` è la formula `n > 1` su tre
+  valori del numero di record.
+- `concurrent_sequences`: `both_accepted` è la formula `outcomes == [None, None]`
+  per coppia accettata e rifiutata.
+- `quota_forced_interleaving`: tabella di verità sulle due condizioni (record
+  oltre la quota, rifiuto presente), quattro combinazioni confrontate con la
+  formula del sorgente.
+- `quota_natural_scheduling`: conteggio per costrutto degli ammessi, dei rifiuti
+  e degli altri esiti su una lista mista.
+
+Controprove: per ogni funzione, tipi sbagliati (`None` dove serve un valore,
+bool al posto di intero, float al posto di intero, interi al posto delle
+stringhe, mapping al posto di liste, liste al posto dei record, stringhe vuote)
+sono rifiutati con `ValueError`.
+
+### Limiti
+
+Non esegue Kafka, non avvia il backbone e non legge il repository: riproduce
+i soli predicati sui dati osservati, al digest dichiarato. Non attesta che il
+broker reale abbia prodotto quelle osservazioni né che il difetto osservato
+esista nel runtime corrente: i risultati sono diagnostici, senza credito di
+qualifica. Le righe 145 e 177 restano da portare. Rollback per revert del
+passo.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0019.py -k 'restart_replay or restart_stale_sequence or concurrent_same_key or concurrent_sequences or quota_forced_interleaving or quota_natural_scheduling' --tb=line`.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (funzioni assenti, modulo al commit precedente) | uscita 1, 6 FAILED con `AttributeError` | grezza `053e071ce34fe13a60f2e8959f1b09510b901445104be08c45d2a4daabb00f74` |
+| GREEN | uscita 0, 6 PASS | grezza `8909860922928a6e50e79b4d3672758d3aa53655ad2f635afb0a2e73f0a9f3ab`; modulo intero: 187 PASS, zero skip |
+
+- Regressione `ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py --tb=short`: 798 PASS, zero skip.
+- `ruff 0.13.1` sui due file: PASS. `mypy --strict` sul modulo: PASS.
+  `validate_language_policy.py`: PASS. `validate_rccad.py`: PASS_LOCAL_PRECHECK.
+  `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension`:
+  PASS, 37 controlli PASS e 2 NOT_EXECUTED. `validate_evidence_input_drift.py --root .`:
+  PASS, nessun finding.
+- Guard dell'aggregato: `test_kind_teardown_observation.py`, 74 PASS e 558 sottocasi.
+
+Nessun credito alla campagna successiva; sigilli, stato probatorio e claim invariati.

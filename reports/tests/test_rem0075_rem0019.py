@@ -2647,3 +2647,179 @@ def test_shared_aggregate_sequence(tool: Any) -> None:
     ):
         with pytest.raises(ValueError):
             tool.shared_aggregate_sequence(**(valid | bad))
+
+
+def test_restart_replay(tool: Any) -> None:
+    assert tool.restart_replay(None, 1, 1, 0) == {
+        "duplicate_published": False,
+        "publish_error": None,
+        "records_on_topic": 1,
+        "seen_keys_after_restart_before_replay": 0,
+        "seen_keys_before_restart": 1,
+    }
+    for records in (0, 1, 2, 3):
+        assert tool.restart_replay(None, records, 1, 0)["duplicate_published"] is (
+            records > 1
+        )
+    valid = dict(
+        publish_error=None,
+        records_on_topic=1,
+        seen_keys_before_restart=1,
+        seen_keys_after_restart_before_replay=0,
+    )
+    for bad in (
+        {"publish_error": 1},
+        {"publish_error": ""},
+        {"records_on_topic": True},
+        {"records_on_topic": -1},
+        {"records_on_topic": 1.0},
+        {"seen_keys_before_restart": True},
+        {"seen_keys_before_restart": -1},
+        {"seen_keys_after_restart_before_replay": "0"},
+    ):
+        with pytest.raises(ValueError):
+            tool.restart_replay(**(valid | bad))
+
+
+def test_restart_stale_sequence(tool: Any) -> None:
+    assert tool.restart_stale_sequence(None, [5, 4], "ACCEPTED") == {
+        "control_same_instance": "ACCEPTED",
+        "publish_error": None,
+        "sequences_on_topic_in_offset_order": [5, 4],
+        "stale_sequence_published": True,
+    }
+    for error in (None, "Error('OUT_OF_ORDER')"):
+        record = tool.restart_stale_sequence(error, [5], None)
+        assert record["stale_sequence_published"] is (error is None)
+        assert record["control_same_instance"] is None
+    valid = dict(publish_error=None, sequences_in_offset_order=[5], control_same_instance=None)
+    for bad in (
+        {"publish_error": 1},
+        {"publish_error": ""},
+        {"sequences_in_offset_order": "5"},
+        {"sequences_in_offset_order": [True]},
+        {"sequences_in_offset_order": [-1]},
+        {"sequences_in_offset_order": [5.0]},
+        {"control_same_instance": 1},
+        {"control_same_instance": ""},
+    ):
+        with pytest.raises(ValueError):
+            tool.restart_stale_sequence(**(valid | bad))
+
+
+def test_concurrent_same_key(tool: Any) -> None:
+    assert tool.concurrent_same_key([None, "DUPLICATE"], 1) == {
+        "duplicate_published": False,
+        "outcomes": [None, "DUPLICATE"],
+        "records_on_topic": 1,
+    }
+    for records in (0, 1, 2):
+        assert tool.concurrent_same_key([None, None], records)[
+            "duplicate_published"
+        ] is (records > 1)
+    valid = dict(outcomes=[None, None], records_on_topic=1)
+    for bad in (
+        {"outcomes": "ok"},
+        {"outcomes": [None]},
+        {"outcomes": [None, None, None]},
+        {"outcomes": [""]},
+        {"outcomes": [1, None]},
+        {"records_on_topic": True},
+        {"records_on_topic": -1},
+        {"records_on_topic": 1.0},
+    ):
+        with pytest.raises(ValueError):
+            tool.concurrent_same_key(**(valid | bad))
+
+
+def test_concurrent_sequences(tool: Any) -> None:
+    assert tool.concurrent_sequences([None, None], [3, 5, 4], 5) == {
+        "both_accepted": True,
+        "last_sequence_after": 5,
+        "outcomes": [None, None],
+        "sequences_on_topic_in_offset_order": [3, 5, 4],
+    }
+    assert tool.concurrent_sequences([None, "OUT_OF_ORDER"], [], None) == {
+        "both_accepted": False,
+        "last_sequence_after": None,
+        "outcomes": [None, "OUT_OF_ORDER"],
+        "sequences_on_topic_in_offset_order": [],
+    }
+    valid = dict(outcomes=[None, None], sequences_in_offset_order=[], last_sequence_after=None)
+    for bad in (
+        {"outcomes": [None]},
+        {"outcomes": [None, 1]},
+        {"sequences_in_offset_order": [True]},
+        {"sequences_in_offset_order": [-1]},
+        {"last_sequence_after": True},
+        {"last_sequence_after": -1},
+    ):
+        with pytest.raises(ValueError):
+            tool.concurrent_sequences(**(valid | bad))
+
+
+def test_quota_forced_interleaving(tool: Any) -> None:
+    assert tool.quota_forced_interleaving(
+        1, [None, "BACKPRESSURE_EXCEEDED"], 1, 2, {"tenant-a": 0}
+    ) == {
+        "final_counter": {"tenant-a": 0},
+        "max_in_flight_counter_value": 2,
+        "outcomes": [None, "BACKPRESSURE_EXCEEDED"],
+        "quota": 1,
+        "quota_exceeded": False,
+        "records_on_topic": 1,
+    }
+    for records in (1, 2):
+        for outcomes in ([None, None], [None, "BACKPRESSURE_EXCEEDED"]):
+            expected = records > 1 and "BACKPRESSURE_EXCEEDED" not in outcomes
+            assert tool.quota_forced_interleaving(
+                1, outcomes, records, 2, {"tenant-a": 0}
+            )["quota_exceeded"] is expected
+    valid = dict(
+        quota=1,
+        outcomes=[None, None],
+        records_on_topic=1,
+        max_in_flight_counter_value=1,
+        final_counter={"tenant-a": 0},
+    )
+    for bad in (
+        {"quota": True},
+        {"quota": 0},
+        {"quota": -1},
+        {"outcomes": [None, 1]},
+        {"records_on_topic": True},
+        {"records_on_topic": -1},
+        {"max_in_flight_counter_value": True},
+        {"max_in_flight_counter_value": -1},
+        {"final_counter": []},
+        {"final_counter": {"tenant-a": True}},
+        {"final_counter": {"tenant-a": -1}},
+    ):
+        with pytest.raises(ValueError):
+            tool.quota_forced_interleaving(**(valid | bad))
+
+
+def test_quota_natural_scheduling(tool: Any) -> None:
+    assert tool.quota_natural_scheduling(
+        1, [None, "BACKPRESSURE_EXCEEDED", "TIMEOUT"]
+    ) == {
+        "admitted": 1,
+        "admitted_over_quota": False,
+        "attempts": 3,
+        "other_outcomes": ["TIMEOUT"],
+        "quota": 1,
+        "refused_backpressure": 1,
+    }
+    record = tool.quota_natural_scheduling(1, [None, None])
+    assert record["admitted"] == 2 and record["admitted_over_quota"] is True
+    valid = dict(quota=1, outcomes=[None])
+    for bad in (
+        {"quota": True},
+        {"quota": 0},
+        {"quota": -1},
+        {"outcomes": "ok"},
+        {"outcomes": [""]},
+        {"outcomes": [1]},
+    ):
+        with pytest.raises(ValueError):
+            tool.quota_natural_scheduling(**(valid | bad))
