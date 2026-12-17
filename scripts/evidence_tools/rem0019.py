@@ -1920,3 +1920,182 @@ def full_regression(
         "reports_acceptance": reports,
         "resource_audit": dict(resources),
     }
+
+
+_DESCRIPTOR_FIELDS = ("label", "order", "repair_cycle", "status", "diagnosis", "extras")
+
+
+def _attempt_extra(value: object) -> list[str]:
+    if not isinstance(value, (list, tuple)) or len(value) != 3:
+        raise ValueError("attempt extra")
+    key, name, what = value
+    for item in (key, name, what):
+        if not isinstance(item, str) or not item:
+            raise ValueError("attempt extra")
+    return [key, name, what]
+
+
+def _attempt_descriptor(value: object, cycle: int | None) -> Row:
+    row = _row(value, "attempt descriptor")
+    if set(row) != set(_DESCRIPTOR_FIELDS):
+        raise ValueError("attempt descriptor")
+    for field in ("label", "order", "status", "diagnosis"):
+        if not isinstance(row[field], str) or not row[field]:
+            raise ValueError("attempt descriptor")
+    repair_cycle = row["repair_cycle"]
+    if type(repair_cycle) is not int or repair_cycle < 0:
+        raise ValueError("attempt cycle")
+    if cycle is not None and repair_cycle != cycle:
+        raise ValueError("attempt cycle")
+    extras = row["extras"]
+    if not isinstance(extras, list):
+        raise ValueError("attempt extras")
+    return {**row, "extras": [_attempt_extra(extra) for extra in extras]}
+
+
+def attempt_descriptors(
+    fixed: list[Row], marker_entries: list[str], diagnoses: Mapping[str, Row]
+) -> list[Row]:
+    """Merge the fixed attempt descriptors with the diagnosed marker attempts.
+
+    ``marker_entries`` are the names found in the attempts directory: the
+    diagnosis documents and the alignment/residue side files are skipped, as
+    the historical builder did. Every remaining name needs a diagnosis with
+    order, status, diagnosis and optional extras; the merged attempt is a
+    cycle-1 descriptor.
+    """
+    _require(isinstance(fixed, list) and fixed, "attempt descriptors")
+    _require(isinstance(marker_entries, list), "marker entries")
+    _require(isinstance(diagnoses, Mapping), "attempt diagnoses")
+    rows = [_attempt_descriptor(descriptor, None) for descriptor in fixed]
+    for name in marker_entries:
+        _require(
+            isinstance(name, str) and name.endswith(".json"), "marker entry"
+        )
+    for name in sorted(marker_entries):
+        stem = name.removesuffix(".json")
+        if name.endswith(".diagnosis.json") or stem.endswith(
+            ("-alignment", "-residue")
+        ):
+            continue
+        meta = diagnoses.get(stem)
+        if meta is None:
+            raise ValueError("undiagnosed attempt")
+        meta = _row(meta, "attempt diagnosis")
+        if not set(meta) <= {"order", "status", "diagnosis", "extras"}:
+            raise ValueError("attempt diagnosis")
+        rows.append(
+            _attempt_descriptor(
+                {
+                    "label": stem,
+                    "order": meta.get("order"),
+                    "repair_cycle": 1,
+                    "status": meta.get("status"),
+                    "diagnosis": meta.get("diagnosis"),
+                    "extras": meta.get("extras", []),
+                },
+                1,
+            )
+        )
+    labels = [row["label"] for row in rows]
+    _require(len(set(labels)) == len(labels), "attempt label")
+    return rows
+
+
+def attempts_projection(
+    descriptors: list[Row],
+    captures: Mapping[str, Mapping[str, bytes]],
+    secrets: Mapping[str, str],
+) -> list[Row]:
+    """Project the non-qualifying attempts of the marker record.
+
+    Each descriptor names one attempt; ``captures`` maps its label to the
+    already acquired bytes: ``result`` (the run-nodes result document),
+    ``log``, optionally ``junit``, and one entry per extra named by the
+    descriptor. Digests come from :func:`raw_entry` on those bytes; nothing is
+    read or executed here.
+    """
+    _require(isinstance(descriptors, list) and descriptors, "attempt descriptors")
+    _require(isinstance(captures, Mapping) and captures, "attempt captures")
+    rows = []
+    labels = set()
+    for value in descriptors:
+        descriptor = _attempt_descriptor(value, None)
+        label = descriptor["label"]
+        if label in labels:
+            raise ValueError("attempt label")
+        labels.add(label)
+        captured = captures.get(label)
+        if not isinstance(captured, Mapping):
+            raise ValueError("attempt captures")
+        result_raw, log = captured.get("result"), captured.get("log")
+        if type(result_raw) is not bytes or type(log) is not bytes:
+            raise ValueError("attempt capture")
+        result = _object(result_raw)
+        command = _words(result.get("command"), "command")
+        exit_code = result.get("exit_code")
+        if type(exit_code) is not int:
+            raise ValueError("exit code")
+        if not _duration(result.get("duration_seconds")):
+            raise ValueError("duration")
+        watchdog = result.get("watchdog_error")
+        if watchdog is not None and not isinstance(watchdog, str):
+            raise ValueError("watchdog")
+        xml = captured.get("junit")
+        counts: Row = {}
+        failing: list[str] = []
+        if xml is not None:
+            if type(xml) is not bytes:
+                raise ValueError("attempt JUnit")
+            root, totals = _junit(xml)
+            counts = {
+                "passed": totals["tests"]
+                - totals["failures"]
+                - totals["errors"]
+                - totals["skipped"],
+                "failed": totals["failures"] + totals["errors"],
+                "skipped": totals["skipped"],
+                "not_executed": 0,
+            }
+            for case in root.iter("testcase"):
+                if any(child.tag in ("failure", "error") for child in case):
+                    name = case.get("name")
+                    if not name:
+                        raise ValueError("case name")
+                    failing.append(name)
+        entry: Row = {
+            "label": label,
+            "order": descriptor["order"],
+            "repair_cycle": descriptor["repair_cycle"],
+            "status": descriptor["status"],
+            "exit_code": exit_code,
+            "result": counts,
+            "duration_seconds": round(result["duration_seconds"], 1),
+            "watchdog_error": watchdog,
+            "failing_cases": failing,
+            "diagnosis": descriptor["diagnosis"],
+            "raw_sha256": raw_entry(
+                label,
+                "non-qualifying attempt: " + " ".join(command[:13]),
+                exit_code,
+                log,
+                secrets,
+            )["sha256"],
+        }
+        if xml is not None:
+            entry["junit_sha256"] = raw_entry(
+                f"{label}-junit",
+                "captured artifact: JUnit XML of the non-qualifying attempt",
+                0,
+                xml,
+                secrets,
+            )["sha256"]
+        for key, name, what in descriptor["extras"]:
+            data = captured.get(name)
+            if type(data) is not bytes:
+                raise ValueError("attempt extra capture")
+            entry[f"{key.replace('-', '_')}_sha256"] = raw_entry(
+                f"{label}-{key}", f"captured artifact: {what}", 0, data, secrets
+            )["sha256"]
+        rows.append(entry)
+    return rows

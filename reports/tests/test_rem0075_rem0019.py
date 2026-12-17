@@ -1703,3 +1703,157 @@ def test_full_regression(tool: Any, archive: dict[str, Any]) -> None:
     ):
         with pytest.raises(ValueError):
             tool.full_regression(**(args | bad))
+
+
+def test_attempt_descriptors(tool: Any) -> None:
+    fixed = [
+        {
+            "label": "attempt1-order-reverse",
+            "order": "order-reverse",
+            "repair_cycle": 0,
+            "status": "FAIL_INFRASTRUCTURE",
+            "diagnosis": "containerd terminated",
+            "extras": [["containerd-journal", "journal.txt", "containerd lines"]],
+        }
+    ]
+    diagnosis = {
+        "order": "order-seed-190002",
+        "status": "FAIL_INFRASTRUCTURE",
+        "diagnosis": "fuseki OOM kill",
+        "extras": [["kernel-oom", "oom.txt", "kernel lines"]],
+    }
+    entries = [
+        "attempt2-a.json",
+        "attempt2-a.diagnosis.json",
+        "attempt2-a-residue.json",
+        "attempt2-b-alignment.json",
+    ]
+    assert tool.attempt_descriptors(
+        fixed, entries, {"attempt2-a": diagnosis}
+    ) == [
+        fixed[0],
+        {
+            "label": "attempt2-a",
+            "order": "order-seed-190002",
+            "repair_cycle": 1,
+            "status": "FAIL_INFRASTRUCTURE",
+            "diagnosis": "fuseki OOM kill",
+            "extras": [["kernel-oom", "oom.txt", "kernel lines"]],
+        },
+    ]
+    assert tool.attempt_descriptors(
+        [fixed[0]], ["attempt2-a-residue.json"], {}
+    ) == [fixed[0]]
+    for bad in (
+        {"fixed": []},
+        {"fixed": [{**fixed[0], "repair_cycle": True}]},
+        {"fixed": [{**fixed[0], "extras": [["k", "n"]]}]},
+        {"fixed": [{**fixed[0], "extras": [["", "n", "w"]]}]},
+        {"fixed": [{**fixed[0], "label": ""}]},
+        {"fixed": [{**fixed[0], "extra": []}]},
+        {"marker_entries": ["attempt2-c.json"]},
+        {"marker_entries": [1]},
+        {"marker_entries": ["attempt2-a.txt"]},
+        {"diagnoses": {"attempt2-a": {**diagnosis, "status": ""}}},
+        {"diagnoses": {"attempt2-a": {**diagnosis, "unexpected": 1}}},
+        {"fixed": [fixed[0], fixed[0]]},
+    ):
+        args = dict(
+            fixed=fixed, marker_entries=entries, diagnoses={"attempt2-a": diagnosis}
+        )
+        with pytest.raises(ValueError):
+            tool.attempt_descriptors(**(args | bad))
+
+
+def test_attempts_projection(tool: Any) -> None:
+    result = {
+        "command": ["pytest", "-q", "module.py"],
+        "exit_code": 1,
+        "duration_seconds": 12.34,
+        "watchdog_error": "halted",
+    }
+    junit = (
+        b"<testsuite tests='2' failures='1' errors='0' skipped='1'>"
+        b"<testcase name='a'><failure/></testcase>"
+        b"<testcase name='b'><skipped/></testcase>"
+        b"</testsuite>"
+    )
+    log, extra = b"line sekret\n", b"journal\n"
+    descriptor = {
+        "label": "attempt1-order-reverse",
+        "order": "order-reverse",
+        "repair_cycle": 0,
+        "status": "FAIL_INFRASTRUCTURE",
+        "diagnosis": "containerd terminated",
+        "extras": [["containerd-journal", "journal.txt", "containerd lines"]],
+    }
+    captures = {
+        "attempt1-order-reverse": {
+            "result": encode(result),
+            "junit": junit,
+            "log": log,
+            "journal.txt": extra,
+        }
+    }
+    secrets = {"token": "sekret"}
+    assert tool.attempts_projection([descriptor], captures, secrets) == [
+        {
+            "label": "attempt1-order-reverse",
+            "order": "order-reverse",
+            "repair_cycle": 0,
+            "status": "FAIL_INFRASTRUCTURE",
+            "exit_code": 1,
+            "result": {"passed": 0, "failed": 1, "skipped": 1, "not_executed": 0},
+            "duration_seconds": 12.3,
+            "watchdog_error": "halted",
+            "failing_cases": ["a"],
+            "diagnosis": "containerd terminated",
+            "raw_sha256": tool.raw_entry(
+                "attempt1-order-reverse",
+                "non-qualifying attempt: pytest -q module.py",
+                1,
+                log,
+                secrets,
+            )["sha256"],
+            "junit_sha256": tool.raw_entry(
+                "attempt1-order-reverse-junit",
+                "captured artifact: JUnit XML of the non-qualifying attempt",
+                0,
+                junit,
+                secrets,
+            )["sha256"],
+            "containerd_journal_sha256": tool.raw_entry(
+                "attempt1-order-reverse-containerd-journal",
+                "captured artifact: containerd lines",
+                0,
+                extra,
+                secrets,
+            )["sha256"],
+        }
+    ]
+    bare = tool.attempts_projection(
+        [{**descriptor, "extras": []}],
+        {"attempt1-order-reverse": {"result": encode(result), "log": b"x"}},
+        {},
+    )
+    assert bare[0]["result"] == {} and bare[0]["failing_cases"] == []
+    assert "junit_sha256" not in bare[0]
+    for bad in (
+        {"descriptors": []},
+        {"descriptors": [descriptor, descriptor]},
+        {"captures": {}},
+        {"captures": {"attempt1-order-reverse": {"result": encode(result)}}},
+        {"captures": {"attempt1-order-reverse": {"result": encode(result), "log": "x"}}},
+        {"captures": {"attempt1-order-reverse": {"result": b"{}", "log": b"x"}}},
+        {"captures": {"attempt1-order-reverse": {"result": encode(result | {"exit_code": True}), "log": b"x"}}},
+        {"captures": {"attempt1-order-reverse": {"result": encode(result | {"command": []}), "log": b"x"}}},
+        {"captures": {"attempt1-order-reverse": {"result": encode(result | {"duration_seconds": float("nan")}), "log": b"x"}}},
+        {"captures": {"attempt1-order-reverse": {"result": encode(result | {"duration_seconds": -1}), "log": b"x"}}},
+        {"captures": {"attempt1-order-reverse": {"result": encode(result | {"watchdog_error": 1}), "log": b"x"}}},
+        {"captures": {"attempt1-order-reverse": {"result": encode(result), "log": b"x", "junit": b"<testsuite/>"}}},
+        {"captures": {"attempt1-order-reverse": {"result": encode(result), "log": b"x"}}},
+        {"secrets": {"token": ""}},
+    ):
+        args = dict(descriptors=[descriptor], captures=captures, secrets=secrets)
+        with pytest.raises(ValueError):
+            tool.attempts_projection(**(args | bad))

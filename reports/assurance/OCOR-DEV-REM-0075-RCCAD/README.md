@@ -2218,3 +2218,83 @@ non qualificanti resta senza oracolo archiviato e sarà trattata a parte,
 seguendo la sola logica della sorgente. Il port verifica la forma e i legami
 dei dati acquisiti, non la loro provenienza, e non esegue il testo trovato.
 Nessun credito alla campagna successiva. Rollback per revert del passo.
+
+## REM-0075, iterazione 21 di stima 3, senza limite di iterazioni per decisione del PO
+
+Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa iterazione;
+i lavori precedenti della riga 186 sono di Codex (OpenAI, `gpt-6.3-astra`).
+Iterazione 21, ciclo 0. Contratto prima del RED sulla proiezione dei tentativi
+non qualificanti della riga 186, passo successivo a `full_regression`.
+
+### Sorgente e contratto
+
+La sorgente è la copia di `rem-0019-r1m/build_evidence.py` ricavata dal log
+`20261012T052244-implementer.log`, 534 righe dalla 15207, SHA-256
+`f28c0a7f66ce9cccff6eec3af1f711b928c8a929689f4e40e0e60ea5ba2583dd`.
+Le parti portate sono la lista `ATTEMPTS` (righe 287–312), l'unione dei
+tentativi del ciclo marker scoperti nella cartella `attempts/` con la loro
+diagnosi obbligatoria (313–322) e il ciclo che compone le voci (323–336).
+Come per i passi precedenti: ingressi già acquisiti, nessuna lettura implicita,
+nessun processo avviato, restituzione in memoria, `ValueError` per ogni
+incoerenza. Il profilo del modulo vale per ogni funzione: UTF-8 rigido, tipi
+prima delle conversioni, numeri finiti, campi chiusi.
+
+- `attempt_descriptors(fixed, marker_entries, diagnoses)`: unisce i descrittori
+  fissi ai tentativi del ciclo marker. Ogni nome della cartella deve essere un
+  `.json`; i documenti di diagnosi e i file laterali `-alignment` e `-residue`
+  sono saltati, come faceva il glob storico; ogni nome rimasto richiede una
+  diagnosi con `order`, `status`, `diagnosis` ed `extras` facoltativi, e nessun
+  altro campo. Il descrittore fuso ha `repair_cycle` 1. Le etichette devono
+  essere distinte.
+- `attempts_projection(descriptors, captures, secrets)`: compone le voci. Per
+  ogni descrittore, le catture contengono `result` (documento del run-nodes),
+  `log`, `junit` facoltativo e una voce per ogni extra nominato. Il comando, il
+  codice di uscita, la durata finita non negativa e il watchdog sono validati;
+  il JUnit dà i conteggi (passati, falliti, saltati, zero non eseguiti) e i casi
+  falliti; senza JUnit i conteggi sono vuoti e la chiave `junit_sha256` manca,
+  come nella sorgente. I digest vengono da `raw_entry` sui byte archiviati e
+  sulle stesse etichette e descrizioni della sorgente
+  (`non-qualifying attempt: <primi 13 argomenti>`,
+  `captured artifact: JUnit XML of the non-qualifying attempt`,
+  `captured artifact: <descrizione dell'extra>`), quindi la redazione dei
+  segreti è quella comune.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0019.py -k 'attempt_descriptors or attempts_projection' --tb=line`.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (funzioni assenti, modulo al commit precedente) | uscita 1, 2 FAILED con `AttributeError` | normalizzata (senza la durata finale) `d1b9dd1505cbb53425673782f8c9f7d78d01ef8ea2162156ce498be2026fbdf6` |
+| GREEN | uscita 0, 2 PASS | normalizzata `c620b625158fd586af6e809407f910994b88053b7c26fea85cb23476de41a7b6` |
+
+- Modulo `test_rem0075_rem0019.py`: 146 PASS, zero skip.
+- Regressione `ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py --tb=short`: 757 PASS, zero skip.
+- `ruff 0.13.1` sui due file: PASS. `mypy --strict` sul modulo: PASS.
+  `validate_language_policy.py`: PASS.
+- `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension`:
+  PASS, 37 controlli PASS e 2 NOT_EXECUTED.
+- `validate_rccad.py`: `PASS_LOCAL_PRECHECK`. `validate_evidence_input_drift.py --root .`:
+  PASS, nessuna deriva.
+- Guard dell'aggregato: `test_kind_teardown_observation.py`, 74 PASS e 558 sottocasi.
+
+### Oracoli
+
+Nessun oracolo archiviato: nel raw conservato non ci sono voci prodotte dalla
+proiezione dei tentativi, come già registrato al passo `full_regression`.
+I test usano dati sintetici e le regole della sorgente: forma della voce,
+digest calcolati da `raw_entry` sugli stessi byte, salto dei file laterali,
+diagnosi obbligatoria, conteggi e casi falliti dal JUnit, assenza di JUnit.
+Le controprove coprono: descrittore con campo in più, ciclo booleano o
+negativo, extra non ternario, etichetta vuota o duplicata, nome non `.json`,
+diagnosi mancante, con campo in più o con `status` vuoto, risultato non JSON,
+codice di uscita booleano, comando vuoto, durata NaN o negativa, watchdog non
+stringa, JUnit malformato, log o extra mancanti o non byte, segreto vuoto.
+
+### Limiti
+
+La scoperta dei tentativi nella cartella storica è modellata sugli elenchi
+forniti: il port non tocca il filesystem. Il port verifica la forma e i legami
+dei dati acquisiti, non la loro provenienza, e non esegue il testo trovato.
+Nessun credito alla campagna successiva. Rollback per revert del passo.
