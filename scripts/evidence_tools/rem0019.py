@@ -1755,3 +1755,168 @@ def redirect_manifest(
         if entry["task_id"] == "OCOR-DEV-0049":
             entry.update(evidence_path=json_name, raw_output_path=raw_name)
     return updated
+
+
+def _timestamp(value: object, field: str) -> datetime:
+    if not isinstance(value, str) or not value:
+        raise ValueError(field)
+    try:
+        parsed = datetime.fromisoformat(value)
+    except ValueError as exc:
+        raise ValueError(field) from exc
+    if parsed.tzinfo is None:
+        raise ValueError(field)
+    return parsed
+
+
+def _junit_counts(value: object) -> Row:
+    row = _mapping(value, "JUnit counts")
+    if set(row) != {"tests", "errors", "failures", "skipped"}:
+        raise ValueError("JUnit counts")
+    for count in row.values():
+        if type(count) is not int or count < 0:
+            raise ValueError("JUnit counts")
+    return row
+
+
+def _words(value: object, field: str) -> list[str]:
+    if not isinstance(value, list) or not value:
+        raise ValueError(field)
+    for word in value:
+        if not isinstance(word, str) or not word:
+            raise ValueError(field)
+    return list(value)
+
+
+def full_regression(
+    *,
+    metadata_raw: bytes,
+    attempt_raw: bytes,
+    full_log: bytes,
+    junit_xml: bytes,
+    artifacts: Mapping[str, bytes],
+    reports_raw: bytes,
+    reports_logs: Mapping[str, bytes],
+) -> Row:
+    """Compose the full-regression block of the marker record.
+
+    The caller supplies the already acquired artefacts: the archived metadata
+    and attempt documents, the full-run log and JUnit XML, the captured
+    artefacts by label, the qualification reports document and the logs of its
+    commands. The block is derived and cross-checked; nothing is read here.
+    """
+    _require(type(metadata_raw) is bytes, "metadata")
+    _require(type(attempt_raw) is bytes, "attempt")
+    _require(type(full_log) is bytes and full_log, "full log")
+    _require(type(junit_xml) is bytes, "JUnit")
+    _require(type(reports_raw) is bytes, "reports")
+    metadata = _object(metadata_raw)
+    attempt = _object(attempt_raw)
+    command_line = _words(metadata.get("command"), "command")
+    head = metadata.get("head_sha")
+    _require(_oid(head), "head")
+    _require(attempt.get("head_sha") == head, "attempt head")
+    _require(_zero(metadata.get("exit_code")), "exit")
+    _require(_duration(metadata.get("duration_seconds")), "duration")
+    started = _timestamp(metadata.get("started_at"), "started_at")
+    finished = _timestamp(metadata.get("finished_at"), "finished_at")
+    _require(started <= finished, "timestamps")
+    counts = _junit_counts(metadata.get("counts"))
+    _require(counts["tests"] > 0, "test count")
+    _require(
+        counts["errors"] == counts["failures"] == counts["skipped"] == 0, "counts"
+    )
+    union = _mapping(attempt.get("union"), "collection union")
+    size = union.get("collected")
+    _require(
+        type(size) is int and size > 0 and union.get("executed") == size,
+        "collection union",
+    )
+    for field in ("missing", "unexpected", "duplicated"):
+        _require(union.get(field) == [], field)
+    resources = _mapping(attempt.get("resources"), "resources")
+    _require(resources.get("status") == "PASS", "resources status")
+    new = _mapping(resources.get("new_resources"), "new resources")
+    _require(set(new) == {"containers", "networks", "volumes"}, "new resources")
+    _require(all(value == [] for value in new.values()), "new resources")
+    valid = attempt.get("valid_attempt")
+    if not isinstance(valid, str) or re.fullmatch("attempt-[1-9][0-9]*", valid) is None:
+        raise ValueError("valid attempt")
+    _, totals = _junit(junit_xml)
+    _require(
+        totals["errors"] == totals["failures"] == totals["skipped"] == 0
+        and totals["tests"] == size == counts["tests"],
+        "JUnit totals",
+    )
+    _require(
+        not isinstance(artifacts, (str, bytes))
+        and isinstance(artifacts, Mapping)
+        and artifacts,
+        "artifacts",
+    )
+    digests = {}
+    for name, data in artifacts.items():
+        _require(isinstance(name, str) and name, "artifact name")
+        _require(type(data) is bytes, "artifact data")
+        digests[name] = _sha(data)
+    reports = _object(reports_raw)
+    _require(reports.get("status") == "PASS", "reports status")
+    _require(_oid(reports.get("head_sha")), "reports head")
+    _texts(reports.get("generated_reports_restored"), "restored reports")
+    results = reports.get("results")
+    if not isinstance(results, list) or not results:
+        raise ValueError("reports results")
+    _require(
+        not isinstance(reports_logs, (str, bytes)) and isinstance(reports_logs, Mapping),
+        "reports logs",
+    )
+    labels: list[str] = []
+    for row in results:
+        entry = _row(row, "report result")
+        label = entry.get("label")
+        if not isinstance(label, str) or not label:
+            raise ValueError("report label")
+        labels.append(label)
+        _require(_zero(entry.get("exit_code")), "report exit")
+        _require(_duration(entry.get("duration_seconds")), "report duration")
+        _words(entry.get("command"), "report command")
+        _require(isinstance(entry.get("log"), str) and entry["log"], "report log")
+        _require(_digest(entry.get("raw_sha256")), "report digest")
+    _require(len(set(labels)) == len(labels), "report labels")
+    _require(set(reports_logs) == set(labels), "report logs")
+    for label in labels:
+        _require(type(reports_logs[label]) is bytes, "report log data")
+        _require(
+            _sha(reports_logs[label])
+            == next(r["raw_sha256"] for r in results if r["label"] == label),
+            "report log digest",
+        )
+    return {
+        "artifacts": dict(sorted(digests.items())),
+        "collection_union": dict(union),
+        "command": {
+            "command": " ".join(command_line),
+            "duration_seconds": metadata["duration_seconds"],
+            "exit_code": 0,
+            "finished_at": metadata["finished_at"],
+            "head_sha": head,
+            "junit_sha256": _sha(junit_xml),
+            "label": "full-runtime",
+            "metadata_sha256": _sha(metadata_raw),
+            "raw_sha256": _sha(full_log),
+            "result": {
+                "failed": totals["failures"],
+                "not_executed": totals["errors"],
+                "passed": totals["tests"]
+                - totals["errors"]
+                - totals["failures"]
+                - totals["skipped"],
+                "skipped": totals["skipped"],
+            },
+            "started_at": metadata["started_at"],
+            "status": "PASS",
+            "valid_attempt": int(valid.split("-", 1)[1]),
+        },
+        "reports_acceptance": reports,
+        "resource_audit": dict(resources),
+    }

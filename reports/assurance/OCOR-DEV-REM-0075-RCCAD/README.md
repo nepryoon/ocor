@@ -2128,3 +2128,93 @@ mentre il port rifiuta un manifest ambiguo invece di sovrascrivere la storia
 (comportamento più restrittivo, registrato qui). La redirezione non è quindi
 eseguita sul manifest completo. Nessun credito alla campagna successiva.
 Rollback per revert del passo.
+
+## REM-0075, iterazione 20 di stima 3, senza limite di iterazioni per decisione del PO
+
+Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa iterazione;
+i lavori precedenti della riga 186 sono di Codex (OpenAI, `gpt-6.3-astra`).
+Iterazione 20, ciclo 0. Contratto prima del RED sul blocco `full_regression`
+del record, sesto passo della riga 186.
+
+### Sorgente e contratto
+
+La sorgente è la copia di `rem-0019-r1m/build_evidence.py` ricavata dal log
+`20261012T052244-implementer.log`, 534 righe dalla 15207, SHA-256
+`f28c0a7f66ce9cccff6eec3af1f711b928c8a929689f4e40e0e60ea5ba2583dd`.
+Il blocco `full_regression` è stato riscritto dopo quel log: il record
+archiviato non ha `preparation`, `environment`, `environment_sha256` e
+`worker`, ma `artifacts`, `collection_union`, `command`,
+`reports_acceptance` e `resource_audit`. Il port segue la struttura fissata
+dal record archiviato, che è l'oracolo, e non inventa la selezione degli
+artefatti. Come per i passi precedenti: ingressi già acquisiti, nessuna
+lettura implicita, nessun processo avviato, restituzione in memoria,
+`ValueError` per ogni incoerenza.
+
+- `full_regression(metadata_raw, attempt_raw, full_log, junit_xml, artifacts,
+  reports_raw, reports_logs)`: compone il blocco dai byte acquisiti.
+  - `metadata_raw`: il documento dei metadati del run pieno. Comando non
+    vuoto, `head_sha` di 40 cifre esadecimali, uscita 0, durata finita non
+    negativa, istanti ISO 8601 con fuso e ordinati, conteggi JUnit interi con
+    zero errori, fallimenti e saltati e almeno un test.
+  - `attempt_raw`: il documento del tentativo. Stessa testa dei metadati,
+    unione della raccolta con raccolti uguali agli eseguiti e nessun caso
+    mancante, in più o duplicato, risorse nuove vuote con stato `PASS`,
+    `valid_attempt` nella forma `attempt-N`.
+  - `junit_xml`: il JUnit del run. Zero errori, fallimenti e saltati; il
+    numero dei test coincide con l'unione e con i conteggi dei metadati. Il
+    risultato del comando è `passed`, `failed`, `skipped` e `not_executed`.
+  - `artifacts`: mappa etichetta → byte degli artefatti catturati. Le
+    etichette sono distinte e non vuote; i digest si calcolano dai byte e
+    l'uscita è ordinata. Quali etichette entrino è una scelta del chiamante:
+    la versione finale le prendeva da un elenco esplicito che il repository
+    non conserva come sorgente.
+  - `reports_raw` e `reports_logs`: il documento dei rapporti di qualifica e i
+    log dei suoi comandi. Stato `PASS`, testa di 40 cifre, elenco dei rapporti
+    ripristinati non vuoto, risultati con etichetta distinta, uscita 0, durata
+    finita, comando, log non vuoto e digest; i log sono esattamente quelli dei
+    risultati e il loro SHA-256 è quello dichiarato.
+  - Il comando del blocco ha etichetta `full-runtime`, stato `PASS` e i tre
+    digest `raw_sha256`, `junit_sha256`, `metadata_sha256` calcolati dai byte.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0019.py -k full_regression --tb=line`.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (funzione assente, modulo al commit precedente) | uscita 1, 1 FAILED con `AttributeError` | grezza `d3262d0b41013b983e11a09a17faacd8011b7f0fa2f183eec88e6f7ee0d9cc58`; normalizzata (senza la durata finale) `c730980b463ed49831575f236eb4d98f594acc0a6db166e09945b9b6f1bebab3` |
+| GREEN | uscita 0, 1 PASS | grezza `d7d22b03a9b08687132e647ed1dd01c33a3860facb27a5b2cc5a2f3d51dda988`; normalizzata `423b1d0e014eb1eab96f4420f7b344c2615be505dd574b756ac884826ca74f2d` |
+
+- Modulo `test_rem0075_rem0019.py`: 144 PASS, zero skip.
+- Regressione `ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py --tb=short`: 755 PASS, zero skip.
+- `ruff 0.13.1` sui due file: PASS. `mypy --strict` sul modulo: PASS.
+  `validate_language_policy.py`: PASS.
+- `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension`:
+  PASS, 37 controlli PASS e 2 NOT_EXECUTED.
+- `validate_rccad.py`: `PASS_LOCAL_PRECHECK`. `validate_evidence_input_drift.py --root .`:
+  PASS, nessuna deriva.
+- Guard dell'aggregato: `test_kind_teardown_observation.py`, 74 PASS e 558 sottocasi.
+
+Modulo `scripts/evidence_tools/rem0019.py`, SHA-256
+`d27f75f3af1f292356a4f2694924ac02c3e4cf7801aca0a39bb538816d5d34e2`;
+modulo di test SHA-256 `dfe88fa97de835a3bc6d013746e15582fe3d1fbe675d767b067acb8f8c4535ae`.
+
+### Oracoli
+
+Il blocco `full_regression` del record archiviato di 0049, letto dal raw
+`OCOR-DEV-0049.requalified-rem0019-r1-marker.log` (622 voci), è ricostruito
+per intero: i 91 artefatti hanno come digest lo SHA-256 della voce omonima del
+raw, l'unione e le risorse vengono dalla voce `full-attempt-result`, i campi
+del comando da `full-metadata` e dai digest di `full`, `full-junit` e
+`full-metadata`, i rapporti dalla voce `assurance-qualification-reports.json`
+con i log `reports-*`. Il confronto è di uguaglianza dell'intero blocco.
+
+### Limiti
+
+Nel raw archiviato non ci sono voci prodotte dal ciclo `ATTEMPTS` della
+sorgente (per esempio `attempt1-order-reverse`): la proiezione dei tentativi
+non qualificanti resta senza oracolo archiviato e sarà trattata a parte,
+seguendo la sola logica della sorgente. Il port verifica la forma e i legami
+dei dati acquisiti, non la loro provenienza, e non esegue il testo trovato.
+Nessun credito alla campagna successiva. Rollback per revert del passo.

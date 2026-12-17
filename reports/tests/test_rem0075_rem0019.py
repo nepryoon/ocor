@@ -1636,3 +1636,70 @@ def test_redirect_manifest(tool: Any) -> None:
     ):
         with pytest.raises(ValueError):
             tool.redirect_manifest(broken, json_name=PAIR.name, json_data=data, raw_data=raw)
+
+
+def test_full_regression(tool: Any, archive: dict[str, Any]) -> None:
+    expected = json.loads(PAIR.read_bytes())["full_regression"]
+    artifacts = {
+        label: archive[label]["output"].encode() for label in expected["artifacts"]
+    }
+    assert {
+        label: hashlib.sha256(data).hexdigest() for label, data in artifacts.items()
+    } == expected["artifacts"]
+    reports_logs = {
+        row["label"]: archive["reports-" + row["label"]]["output"].encode()
+        for row in expected["reports_acceptance"]["results"]
+    }
+    args = dict(
+        metadata_raw=archive["full-metadata"]["output"].encode(),
+        attempt_raw=archive["full-attempt-result"]["output"].encode(),
+        full_log=archive["full"]["output"].encode(),
+        junit_xml=archive["full-junit"]["output"].encode(),
+        artifacts=artifacts,
+        reports_raw=archive["assurance-qualification-reports.json"]["output"].encode(),
+        reports_logs=reports_logs,
+    )
+    block = tool.full_regression(**args)
+    assert block == expected
+    assert block["command"]["raw_sha256"] == archive["full"]["sha256"]
+    assert block["command"]["junit_sha256"] == archive["full-junit"]["sha256"]
+    assert block["command"]["metadata_sha256"] == archive["full-metadata"]["sha256"]
+    metadata = json.loads(args["metadata_raw"])
+    attempt = json.loads(args["attempt_raw"])
+    reports = json.loads(args["reports_raw"])
+    xml = args["junit_xml"]
+    cut = xml.index(b"</testcase>")
+    failure = xml[:cut] + b"<failure/>" + xml[cut:]
+    first = reports["results"][0]["label"]
+    for bad in (
+        {"metadata_raw": b"{}"},
+        {"metadata_raw": b"not json"},
+        {"metadata_raw": encode(metadata | {"exit_code": 1})},
+        {"metadata_raw": encode(metadata | {"command": "x"})},
+        {"metadata_raw": encode(metadata | {"head_sha": "z" * 40})},
+        {"metadata_raw": encode(metadata | {"started_at": "2026-10-13T15:20:12"})},
+        {"metadata_raw": encode(metadata | {"duration_seconds": float("nan")})},
+        {"attempt_raw": encode(attempt | {"head_sha": "0" * 40})},
+        {"attempt_raw": encode(attempt | {"union": {**attempt["union"], "executed": 1}})},
+        {"attempt_raw": encode(attempt | {"union": {**attempt["union"], "missing": ["x"]}})},
+        {"attempt_raw": encode(attempt | {"resources": {**attempt["resources"], "status": "FAIL"}})},
+        {"attempt_raw": encode(attempt | {"resources": {**attempt["resources"], "new_resources": {**attempt["resources"]["new_resources"], "volumes": ["v"]}}})},
+        {"attempt_raw": encode(attempt | {"valid_attempt": "attempt-0"})},
+        {"junit_xml": b"<testsuite tests='1'></testsuite>"},
+        {"junit_xml": failure},
+        {"artifacts": {}},
+        {"artifacts": {"": b"x"}},
+        {"artifacts": {"label": "text"}},
+        {"reports_raw": encode(reports | {"status": "FAIL"})},
+        {"reports_raw": encode(reports | {"head_sha": "z" * 40})},
+        {"reports_raw": encode(reports | {"results": []})},
+        {"reports_raw": encode(reports | {"results": [{**reports["results"][0], "exit_code": 1}]})},
+        {"reports_logs": {}},
+        {"reports_logs": {k: v for k, v in reports_logs.items() if k != first}},
+        {"reports_logs": reports_logs | {first: b"x"}},
+        {"full_log": ""},
+        {"full_log": "x"},
+        {"junit_xml": "x"},
+    ):
+        with pytest.raises(ValueError):
+            tool.full_regression(**(args | bad))
