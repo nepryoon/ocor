@@ -4028,3 +4028,166 @@ def test_rvw03_matches_the_source_expressions(tool: Any) -> None:
     assert tool.rvw03_document(results) == (
         json.dumps(results, indent=2, sort_keys=True) + "\n"
     ).encode()
+
+
+FUSEKI_SCOPE = "READ_ONLY_ARTIFACT_ID; not an executed bootstrap"
+
+
+def _fuseki_lock(digest: str = "a" * 64) -> dict[str, Any]:
+    return {
+        "services": [
+            {"id": "postgres", "build": {"output_sha256": "0" * 64}},
+            {"id": "fuseki", "build": {"output_sha256": digest}},
+        ]
+    }
+
+
+def test_fuseki_expected_image_id(tool: Any) -> None:
+    assert tool.fuseki_expected_image_id(_fuseki_lock()) == "sha256:" + "a" * 64
+    assert (
+        tool.fuseki_expected_image_id(_fuseki_lock("0123456789abcdef" * 4))
+        == "sha256:" + "0123456789abcdef" * 4
+    )
+    for bad in (
+        None,
+        [],
+        {},
+        {"services": []},
+        {"services": {}},
+        {"services": [None]},
+        {"services": [{"id": "fuseki"}]},
+        {"services": [{"id": "", "build": {"output_sha256": "a" * 64}}]},
+        {"services": [{"id": 1, "build": {"output_sha256": "a" * 64}}]},
+        {"services": [{"id": "fuseki", "build": {}}]},
+        {"services": [{"id": "fuseki", "build": {"output_sha256": "A" * 64}}]},
+        {"services": [{"id": "fuseki", "build": {"output_sha256": "a" * 63}}]},
+        {"services": [{"id": "fuseki", "build": {"output_sha256": "g" * 64}}]},
+        {"services": [{"id": "fuseki", "build": {"output_sha256": 1}}]},
+        {"services": [{"id": "other", "build": {"output_sha256": "a" * 64}}]},
+        {
+            "services": [
+                {"id": "fuseki", "build": {"output_sha256": "a" * 64}},
+                {"id": "fuseki", "build": {"output_sha256": "a" * 64}},
+            ]
+        },
+    ):
+        with pytest.raises(ValueError):
+            tool.fuseki_expected_image_id(bad)
+
+
+def test_fuseki_identity(tool: Any) -> None:
+    lock = _fuseki_lock()
+    expected = "sha256:" + "a" * 64
+    assert tool.fuseki_identity(lock, expected) == {
+        "expected_image_id": expected,
+        "observed_image_id": expected,
+        "scope": FUSEKI_SCOPE,
+        "status": "PASS",
+    }
+    other = "sha256:" + "b" * 64
+    assert tool.fuseki_identity(lock, other) == {
+        "expected_image_id": expected,
+        "observed_image_id": other,
+        "scope": FUSEKI_SCOPE,
+        "status": "FAIL",
+    }
+    for bad in (None, 0, False, b"sha256:x", "", " sha256:x", "sha256:x ", "sh a", "x\n"):
+        with pytest.raises(ValueError):
+            tool.fuseki_identity(lock, bad)
+    with pytest.raises(ValueError):
+        tool.fuseki_identity(None, expected)
+
+
+def test_fuseki_identity_document(tool: Any) -> None:
+    row = {
+        "expected_image_id": "sha256:" + "a" * 64,
+        "observed_image_id": "sha256:" + "b" * 64,
+        "scope": FUSEKI_SCOPE,
+        "status": "FAIL",
+    }
+    assert tool.fuseki_identity_document(row) == encode(row)
+    same = dict(
+        row, observed_image_id=row["expected_image_id"], status="PASS"
+    )
+    assert tool.fuseki_identity_document(same) == encode(same)
+    for bad in (
+        None,
+        [],
+        {},
+        {key: row[key] for key in row if key != "status"},
+        dict(row, extra=0),
+        dict(row, status="pass"),
+        dict(row, status=1),
+        dict(row, expected_image_id=""),
+        dict(row, observed_image_id=""),
+        dict(row, scope=""),
+        dict(row, scope="OTHER"),
+        dict(row, status="PASS"),
+        dict(same, status="FAIL"),
+    ):
+        with pytest.raises(ValueError):
+            tool.fuseki_identity_document(bad)
+
+
+def test_fuseki_identity_exit_code(tool: Any) -> None:
+    base = {
+        "expected_image_id": "sha256:" + "a" * 64,
+        "observed_image_id": "sha256:" + "a" * 64,
+        "scope": FUSEKI_SCOPE,
+    }
+    assert tool.fuseki_identity_exit_code(dict(base, status="PASS")) == 0
+    assert (
+        tool.fuseki_identity_exit_code(
+            dict(base, observed_image_id="sha256:" + "b" * 64, status="FAIL")
+        )
+        == 1
+    )
+    for bad in (
+        None,
+        dict(base),
+        dict(base, status="PASS", observed_image_id="sha256:" + "b" * 64),
+        dict(base, status="OK"),
+    ):
+        with pytest.raises(ValueError):
+            tool.fuseki_identity_exit_code(bad)
+
+
+def test_fuseki_identity_matches_the_source_expressions(tool: Any) -> None:
+    """Differential proof for the local Fuseki identity check, row 174.
+
+    The oracle transcribes
+    repair0049c7/resume-20261007T1128/check_local_fuseki_identity.py:
+    ``next(s for s in lock['services'] if s['id'] == 'fuseki')``,
+    ``'sha256:' + entry['build']['output_sha256']``, the PASS/FAIL comparison
+    with the stripped docker observation, the printed document
+    ``json.dumps({...}, indent=2, sort_keys=True)`` and ``sys.exit(0 if
+    observed == expected else 1)``. It imports no production code.
+    """
+
+    def oracle(
+        lock: dict[str, Any], observed: str
+    ) -> tuple[str, dict[str, Any], str, int]:
+        entry = next(s for s in lock["services"] if s["id"] == "fuseki")
+        expected = "sha256:" + entry["build"]["output_sha256"]
+        document = {
+            "status": "PASS" if observed == expected else "FAIL",
+            "expected_image_id": expected,
+            "observed_image_id": observed,
+            "scope": "READ_ONLY_ARTIFACT_ID; not an executed bootstrap",
+        }
+        return (
+            expected,
+            document,
+            json.dumps(document, indent=2, sort_keys=True),
+            0 if observed == expected else 1,
+        )
+
+    for digest in ("a" * 64, "0123456789abcdef" * 4):
+        lock = _fuseki_lock(digest)
+        for observed in ("sha256:" + digest, "sha256:" + "f" * 64, "docker-error"):
+            expected, document, text, code = oracle(lock, observed)
+            row = tool.fuseki_identity(lock, observed)
+            assert row["expected_image_id"] == expected
+            assert row == document
+            assert tool.fuseki_identity_document(row).decode() == text + "\n"
+            assert tool.fuseki_identity_exit_code(row) == code

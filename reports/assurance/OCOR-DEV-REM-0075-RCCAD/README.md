@@ -6593,3 +6593,165 @@ modulo di test SHA-256
 Nessuna campagna in questa iterazione: il perimetro del trasferimento è ancora
 aperto, la campagna qualificante si esegue quando l'unità è completa. Nessun
 credito alla campagna successiva; sigilli, stato probatorio e claim invariati.
+
+## REM-0075, iterazione 58 di stima 3, senza limite di iterazioni per decisione del PO
+
+Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa
+iterazione; i lavori precedenti sono di Codex (OpenAI, `gpt-6.3-astra`) e di
+OpenCode con SubQ Savant 1.4. Iterazione 58, ciclo 0. Il passaggio di mano si
+ricontrolla prima dell'uso: HEAD `7d7857f9`, worktree pulito e allineato al
+remoto.
+
+La decisione `REM-0075-TRANSFER-PERIMETER (2026-12-17)` ha adottato l'opzione
+1, il trasferimento completo delle righe residue, una per iterazione. Questa
+iterazione prosegue il trasferimento. Scelta della riga: la successiva della
+tabella dopo la 168 fra quelle classificate PORT e con sorgente presente. La
+riga 173 `rem0019-resume-20261012-attempt5/modules.py` è già coperta
+dall'iterazione 17; la riga 174
+`repair0049c7/resume-20261007T1128/check_local_fuseki_identity.py` è la prima
+non coperta, con digest coincidente.
+
+### Inventario residuo rimisurato
+
+Comando: lettura delle righe 111–315 di questo dossier, scarto delle sette
+righe `ops`, verifica della presenza di ciascun percorso nella posizione
+originale `~/.ocor-codex/<percorso>` con `os.path.isfile` senza link e
+confronto dello SHA-256 dichiarato.
+
+Esito: 205 righe di tabella, 198 dopo lo scarto delle sette righe `ops`; 184
+presenti nella posizione originale con digest coincidente; 14 assenti, nessun
+digest difforme. Tredici assenze sono quelle già coperte dalle fonti
+alternative dichiarate all'iterazione 10; la quattordicesima è la riga 133
+`rem-0019-r1m/check_evidence.py`, non elencata là, della cui assenza do atto
+senza attribuirle una copia.
+
+### Sorgenti
+
+- `rem0019-resume-20261012-attempt5/modules.py`, riga 173 dell'inventario,
+  SHA-256 `db2b698aa012d4228dcceb62b3f2316b8a5c6b31be7642b01eb1403c327371b1`,
+  presente nella posizione originale con digest coincidente; riscontro
+  `development/EXECUTION_STATE.json:28984`.
+  - La classificazione dell'iterazione 10 raggruppa la riga con le righe 158 e
+    270: «Ordine effettivo, tempi, conteggi, residui e stato per modulo o
+    isolato. I progressivi alimentano i confronti di REM-0019». L'iterazione 17
+    ha portato il comportamento comune alle copie della riga 158
+    (`module_case_times`, `module_alignment`, `resource_residue`,
+    `module_progress`, `modules_done`, `run_limit`, `run_command`,
+    `run_result`).
+  - Confronto con la copia `rem-0019-marker/modules.py`: due sole differenze,
+    entrambe di orchestrazione. La riga 26 aggiunge il glob di `rem-0019-r1`;
+    le righe 64–65, dopo un ordine fallito, escono invece di proseguire. Il
+    calcolo puro è identico: nessun port nuovo per questa riga.
+- `repair0049c7/resume-20261007T1128/check_local_fuseki_identity.py`, riga 174
+  dell'inventario, SHA-256
+  `8e7181f15726636732a96a14933a6f20cb3d092f74a4e8a8027493fc14ae56df`,
+  8 righe, file regolare senza link nella posizione originale, con digest
+  coincidente; riscontro `development/EXECUTION_STATE.json:26688`.
+- La classificazione dell'iterazione 10 assegna la riga 174 alla classe PORT:
+  «Confronto di identità locale di Fuseki e osservazioni RED sulla receipt nei
+  due cicli di 0049». Il sorgente legge il lock dei servizi, trova la voce
+  `fuseki`, compone `sha256:` più `build.output_sha256`, confronta con
+  l'identità osservata di `ocor/jena-fuseki:6.2.0`, stampa il documento ed esce
+  0 o 1. Restano fuori l'esecuzione di Docker e della shell.
+
+### Port
+
+Solo logica pura, senza processi, Docker, filesystem, rete o tempo reale.
+Modulo `scripts/evidence_tools/rem0019.py`.
+
+- `fuseki_expected_image_id(lock)`: valida il lock (mappa con `services` lista
+  non vuota; per ogni voce `id` stringa non vuota e `build` mappa con
+  `output_sha256` esadecimale minuscolo di 64 caratteri), esige una sola voce
+  `fuseki` e restituisce `sha256:` più il suo digest. Una voce mancante o
+  duplicata è rifiutata invece del primo elemento di `next` o di uno
+  `StopIteration`.
+- `fuseki_identity(lock, observed)`: `observed` è l'uscita già catturata di
+  `docker image inspect … --format '{{.Id}}'`, ripulita dal chiamante: stringa
+  non vuota senza spazi. Restituisce il documento con `status` `PASS` o `FAIL`,
+  `expected_image_id`, `observed_image_id` e `scope`
+  `READ_ONLY_ARTIFACT_ID; not an executed bootstrap`.
+- `fuseki_identity_document(identity)`: valida il documento chiuso (quattro
+  campi esatti, `status` in `PASS`/`FAIL` coerente con l'uguaglianza dei due
+  identificativi, `scope` uguale alla costante) e lo serializza con
+  `json.dumps(indent=2, sort_keys=True)` più LF, come `print`.
+- `fuseki_identity_exit_code(identity)`: 0 per `PASS`, 1 per `FAIL`, dopo la
+  stessa validazione.
+
+### Oracoli
+
+Dal corpo del sorgente, senza importare codice di produzione:
+
+- `test_fuseki_expected_image_id`: il digest atteso dal lock di esempio e una
+  seconda impronta, con la forma `sha256:<64 esadecimali>`.
+- `test_fuseki_identity`: i due documenti, `PASS` con osservazione uguale e
+  `FAIL` con osservazione diversa.
+- `test_fuseki_identity_document` e `test_fuseki_identity_exit_code`: il testo
+  canonico e i codici 0 e 1.
+- `test_fuseki_identity_matches_the_source_expressions`: l'oracolo trascrive
+  `next(s for s in lock['services'] if s['id'] == 'fuseki')`,
+  `'sha256:' + entry['build']['output_sha256']`, il confronto,
+  `json.dumps({...}, indent=2, sort_keys=True)` e
+  `sys.exit(0 if observed == expected else 1)`. Su due lock e tre
+  osservazioni ciascuno confronta documento, testo e codice.
+- Casi negativi: lock non mappa, `services` assente, vuota o non lista; voce
+  non mappa; `id` assente, non stringa o vuoto; `build` assente o senza
+  `output_sha256`; digest maiuscolo, corto, non esadecimale o non stringa;
+  voce `fuseki` assente o duplicata; osservazione non stringa, vuota o con
+  spazi; documento con campi mancanti o in più, `status` non ammesso o
+  incoerente, identificativi vuoti, `scope` diverso.
+
+### Limiti
+
+Non esegue Docker, non legge il lock né il repository e non attesta la
+provenienza dell'identità osservata. Il ripristino dell'etichetta governata di
+Fuseki è un'operazione d'ambiente, fuori dal port. Rollback per revert del
+passo.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0019.py -k 'fuseki' --tb=line`.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (funzioni assenti, modulo al commit precedente) | uscita 1, 5 FAILED con `AttributeError`, 221 deselected | grezza `3665a8c3ceec01021491f2e1790acef1321be8ee7e1c68c985cde3e02414876b` |
+| GREEN | uscita 0, 226 PASS | grezza `96a54af23720cd4218904c7a07ae5e8f77d93a43ff995947c85aa20b7d3d904b`; modulo intero: 226 PASS, zero skip |
+
+Due esecuzioni intermedie sono fallite per aspettative errate dei test nuovi
+(`status` non aggiornato in una copia e LF finale mancante nel confronto con
+`print`), corrette senza toccare il modulo di produzione.
+
+- Regressione `ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py --tb=short`:
+  1121 PASS, zero skip (uscita grezza
+  `553494f4ef1b7c1a8936706f24ea86bee0ce76074c4b3832ad8cdf0e3eb012c0`).
+- `ruff 0.13.1` sui due file: PASS. `mypy 2.3.1 --strict` sul modulo: PASS.
+  `validate_language_policy.py`: PASS. `validate_rccad.py`:
+  PASS_LOCAL_PRECHECK.
+- `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension`:
+  PASS, 37 controlli PASS e 2 NOT_EXECUTED (markdownlint e Mermaid
+  esterni), uscita grezza
+  `c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba`.
+- `validate_evidence_input_drift.py --root .`: PASS, 75 task e 980 input
+  controllati, nessuna deriva (uscita grezza
+  `7e3cb72f0929d9a046f65080f61a7c7a79927d8f8cea143841c1a001d7efe0df`).
+- Guard dell'aggregato `validation-closure` (i sette moduli del passo del
+  workflow): 659 PASS, 558 sottocasi, 2 skip condizionali: `TEST-INFRA-004`
+  richiede Node 20.20.2 e `tsc`, assenti in questa shell. `NOT_EXECUTED` in
+  locale, non superati. Uscita grezza
+  `d41a65c0e6773d3823af74ce9bfd0903c760fdbc09353f0819b91bf394bb3468`.
+- Scanner di supply chain del workflow `ocor-supply-chain`, eseguito in
+  locale con il modulo portato `scripts/evidence_tools/supply_chain.py`:
+  PASS, zero finding bloccanti, tre finding sospesi dalla decisione
+  `REM-0019-SEALED-SYNTHETIC-SECRET-SCANNER`. Uscita grezza
+  `8de31aecc5be33dca62ae794d61cb575cf47a8120f3620974f46b389bc1434b3`.
+- `sha256sum -c inputs/normative/SHA256SUMS`: 8/8 OK, uscita grezza
+  `0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34`.
+
+Modulo `scripts/evidence_tools/rem0019.py`, SHA-256
+`739981bc68cfc130a7516538acfb98067c42633ce476da82f18cbf8e8caf4bdb`;
+modulo di test SHA-256
+`3fd3c2fe381335ae857be9f70838ca8ee2d2ff9d7b82f020a0f367927677b051`.
+
+Nessuna campagna in questa iterazione: il perimetro del trasferimento è ancora
+aperto, la campagna qualificante si esegue quando l'unità è completa. Nessun
+credito alla campagna successiva; sigilli, stato probatorio e claim invariati.

@@ -3934,3 +3934,95 @@ def rvw03_document(results: object) -> bytes:
         _rvw03_value(key, row[key])
         checked[key] = row[key]
     return _encode(checked)
+
+
+FUSEKI_SCOPE = "READ_ONLY_ARTIFACT_ID; not an executed bootstrap"
+_FUSEKI_IDENTITY_FIELDS = frozenset(
+    {"expected_image_id", "observed_image_id", "scope", "status"}
+)
+
+
+def fuseki_expected_image_id(lock: object) -> str:
+    """The Fuseki image id the services lock expects.
+
+    Ports the lookup of
+    repair0049c7/resume-20261007T1128/check_local_fuseki_identity.py:
+    ``next(s for s in lock['services'] if s['id'] == 'fuseki')`` and
+    ``'sha256:' + entry['build']['output_sha256']``. The lock arrives as
+    data; every service is validated (a non-empty string id and a
+    64-character lowercase hexadecimal build digest) and exactly one Fuseki
+    entry must exist, so a missing or duplicated entry is rejected instead
+    of silently taking the first or raising StopIteration.
+    """
+    services = _row(lock, "lock").get("services")
+    if not isinstance(services, list) or not services:
+        raise ValueError("services")
+    found: list[str] = []
+    for value in services:
+        service = _row(value, "service")
+        name = _text(service.get("id"), "service id")
+        build = _row(service.get("build"), "build")
+        digest = build.get("output_sha256")
+        if not _digest(digest):
+            raise ValueError("output sha256")
+        if name == "fuseki":
+            found.append(str(digest))
+    if len(found) != 1:
+        raise ValueError("fuseki entry")
+    return "sha256:" + found[0]
+
+
+def fuseki_identity(lock: object, observed: object) -> Row:
+    """The local Fuseki identity document from the lock and an observation.
+
+    The observation is the already captured
+    ``docker image inspect ocor/jena-fuseki:6.2.0 --format '{{.Id}}'`` output,
+    stripped by the caller: a non-empty string without whitespace. The
+    document carries the PASS/FAIL comparison, both ids and the source's
+    read-only scope note.
+    """
+    image = _text(observed, "observed image id")
+    if any(character.isspace() for character in image):
+        raise ValueError("observed image id")
+    expected = fuseki_expected_image_id(lock)
+    return {
+        "expected_image_id": expected,
+        "observed_image_id": image,
+        "scope": FUSEKI_SCOPE,
+        "status": "PASS" if image == expected else "FAIL",
+    }
+
+
+def _fuseki_identity(value: object) -> Row:
+    row = _row(value, "identity")
+    if set(row) != _FUSEKI_IDENTITY_FIELDS:
+        raise ValueError("identity")
+    status = _text(row["status"], "status")
+    if status not in ("PASS", "FAIL"):
+        raise ValueError("status")
+    expected = _text(row["expected_image_id"], "expected image id")
+    observed = _text(row["observed_image_id"], "observed image id")
+    if _text(row["scope"], "scope") != FUSEKI_SCOPE:
+        raise ValueError("scope")
+    if (status == "PASS") != (expected == observed):
+        raise ValueError("status")
+    return {
+        "expected_image_id": expected,
+        "observed_image_id": observed,
+        "scope": FUSEKI_SCOPE,
+        "status": status,
+    }
+
+
+def fuseki_identity_document(identity: object) -> bytes:
+    """The printed identity document of the local Fuseki check.
+
+    Ports ``print(json.dumps({...}, indent=2, sort_keys=True))``: the row is
+    validated closed and serialized in canonical order with a final newline.
+    """
+    return _encode(_fuseki_identity(identity))
+
+
+def fuseki_identity_exit_code(identity: object) -> int:
+    """``sys.exit(0 if observed == expected else 1)`` of the Fuseki check."""
+    return 0 if _fuseki_identity(identity)["status"] == "PASS" else 1
