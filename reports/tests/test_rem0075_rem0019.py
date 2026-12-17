@@ -1989,3 +1989,95 @@ def test_full_preparation(tool: Any) -> None:
             tool.full_preparation(
                 **(dict(steps=steps, environment_raw=environment) | bad)
             )
+
+
+def test_artifact_capture(tool: Any) -> None:
+    artifacts = {
+        "full.json": b'{"status": "PASS"}\n',
+        "full-worker-result.json": b"token s3cr3t\n",
+    }
+    secrets = {"token": "s3cr3t"}
+    assert tool.artifact_capture(artifacts, secrets) == {
+        name: tool.raw_entry(
+            f"full-artifact-{name}", f"captured artifact: {name}", 0, data, secrets
+        )["sha256"]
+        for name, data in artifacts.items()
+    }
+    assert tool.artifact_capture(artifacts, secrets)["full-worker-result.json"] == (
+        hashlib.sha256(b"token <redacted:token>\n").hexdigest()
+    )
+    for bad in (
+        {"artifacts": {}},
+        {"artifacts": "x"},
+        {"artifacts": {"": b"x"}},
+        {"artifacts": {"label": "text"}},
+        {"artifacts": {"label": None}},
+        {"secrets": {"token": ""}},
+    ):
+        with pytest.raises(ValueError):
+            tool.artifact_capture(**(dict(artifacts=artifacts, secrets=secrets) | bad))
+
+
+def test_reports_attempt_capture(tool: Any) -> None:
+    artifacts = {
+        "qualification-reports-pytest.log": b"one failure\n",
+        "qualification-reports.json": b'{"status": "FAIL"}\n',
+        "diagnosis.json": b'{"cause": "stack"}\n',
+        "qualification-reports.xml": b"<testsuite/>\n",
+    }
+    failing = {"qualification-reports-pytest.log", "qualification-reports.json", "diagnosis.json"}
+    secrets = {"token": "s3cr3t"}
+    rows = tool.reports_attempt_capture(artifacts, failing, secrets)
+    assert [row["label"] for row in rows] == [
+        f"reports-attempt1-{name}" for name in sorted(artifacts)
+    ]
+    assert [row["exit_code"] for row in rows] == [
+        1 if name in failing else 0 for name in sorted(artifacts)
+    ]
+    assert [row["command"] for row in rows] == [
+        f"non-qualifying reports environment attempt: {name}"
+        for name in sorted(artifacts)
+    ]
+    assert [row["sha256"] for row in rows] == [
+        hashlib.sha256(artifacts[name]).hexdigest() for name in sorted(artifacts)
+    ]
+    for bad in (
+        {"artifacts": {}},
+        {"artifacts": "x"},
+        {"artifacts": {"": b"x"}},
+        {"artifacts": {"label": "text"}},
+        {"failing": "qualification-reports.json"},
+        {"failing": {"unknown"}},
+        {"failing": {1}},
+        {"secrets": {"token": ""}},
+    ):
+        with pytest.raises(ValueError):
+            tool.reports_attempt_capture(
+                **(dict(artifacts=artifacts, failing=failing, secrets=secrets) | bad)
+            )
+
+
+def test_toolchain_check(tool: Any) -> None:
+    assert (
+        tool.toolchain_check(
+            [
+                {"id": "helm", "version_match": True, "digest_match": True},
+                {"id": "kind", "version_match": True, "digest_match": True},
+            ]
+        )
+        is None
+    )
+    for bad in (
+        [],
+        "x",
+        [1],
+        [{}],
+        [{"version_match": True}],
+        [{"digest_match": True}],
+        [{"version_match": False, "digest_match": True}],
+        [{"version_match": True, "digest_match": False}],
+        [{"version_match": 1, "digest_match": True}],
+        [{"version_match": True, "digest_match": "true"}],
+    ):
+        with pytest.raises(ValueError):
+            tool.toolchain_check(bad)

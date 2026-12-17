@@ -2385,3 +2385,86 @@ Restano della riga 186 la cattura degli artefatti, le voci dei tentativi dei
 rapporti e il controllo della toolchain di qualificazione; poi il resto degli
 script del marker. Nessun credito alla campagna successiva. Rollback per
 revert del passo.
+
+## REM-0075, iterazione 23 di stima 3, senza limite di iterazioni per decisione del PO
+
+Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa iterazione;
+i lavori precedenti della riga 186 sono di Codex (OpenAI, `gpt-6.3-astra`).
+Iterazione 23, ciclo 0. Contratto prima del RED sulle ultime catture ausiliarie
+della riga 186: cattura degli artefatti, voci del tentativo dei rapporti non
+qualificante e controllo della toolchain di qualificazione.
+
+### Sorgente e contratto
+
+La sorgente è la copia di `rem-0019-r1m/build_evidence.py` ricavata dal log
+`20261012T052244-implementer.log`, 534 righe dalla 15207, SHA-256
+`f28c0a7f66ce9cccff6eec3af1f711b928c8a929689f4e40e0e60ea5ba2583dd`.
+Le parti portate sono la cattura degli artefatti (righe 362–371), le voci del
+tentativo dell'ambiente dei rapporti (377–382) e il controllo della toolchain
+(383–384). Come per i passi precedenti: ingressi già acquisiti, nessuna lettura
+implicita, nessun processo avviato, restituzione in memoria, `ValueError` per
+ogni incoerenza. Il profilo del modulo vale per ogni funzione: UTF-8 rigido,
+tipi prima delle conversioni, numeri finiti, campi chiusi.
+
+- `artifact_capture(artifacts, secrets)`: `artifacts` è la mappa non vuota dei
+  nomi dei file catturati ai loro byte già acquisiti; `secrets` sono i valori
+  da redigere prima dell'hash. Ogni nome è una stringa non vuota e ogni dato è
+  in byte. Restituisce la mappa nome → SHA-256 dell'uscita redatta, con
+  etichetta `full-artifact-<nome>`, comando `captured artifact: <nome>` e
+  uscita 0, come la sorgente.
+- `reports_attempt_capture(artifacts, failing, secrets)`: compone le voci del
+  tentativo dell'ambiente dei rapporti. I file sono ordinati per nome, come
+  faceva `sorted(iterdir())`; `failing` nomina i file il cui comando è fallito
+  ed è un sottoinsieme dei nomi presenti. Ogni voce ha etichetta
+  `reports-attempt1-<nome>`, comando
+  `non-qualifying reports environment attempt: <nome>`, uscita 1 per i file
+  falliti e 0 per gli altri, e digest della cattura redatta.
+- `toolchain_check(tools)`: richiede che ogni voce non vuota della toolchain
+  qualificante abbia `version_match` e `digest_match` esattamente `true`.
+  Un valore mancante, falso o non booleano è rifiutato. La sorgente usava una
+  asserzione; il port la rende un errore tipizzato e non produce alcun dato.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0019.py -k 'artifact_capture or reports_attempt_capture or toolchain_check' --tb=short`.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (funzioni assenti, modulo al commit precedente) | uscita 1, 3 FAILED con `AttributeError` | grezza `03ef38aea062acbb3c879d60ef9bb11cc81bfa3eb9c04336c67aea9557047edd`; normalizzata (senza la durata finale) `8ea4784e1f834045cb91e1af3d59c7feacccaa9f75e9fe809a70dc410dc79720` |
+| GREEN | uscita 0, 3 PASS | grezza `fef5a3f3f05e87807b347aafe142a54f78b5b904c9d39ede075c29f584568151`; normalizzata `84e593215305604b6e63beaf2cfe81593111d96ea6514199598e16d587a9642b` |
+
+- Modulo `test_rem0075_rem0019.py`: 151 PASS, zero skip.
+- Regressione `ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py --tb=short`: 762 PASS, zero skip.
+- `ruff 0.13.1` sui due file: PASS. `mypy --strict` sul modulo: PASS.
+  `validate_language_policy.py`: PASS.
+- `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension`:
+  PASS, 37 controlli PASS e 2 NOT_EXECUTED.
+- `validate_rccad.py`: `PASS_LOCAL_PRECHECK`. `validate_evidence_input_drift.py --root .`:
+  PASS, 980 ingressi, 75 task, nessuna deriva.
+- Guard dell'aggregato: `test_kind_teardown_observation.py`, 74 PASS e 558 sottocasi.
+
+Modulo `scripts/evidence_tools/rem0019.py`, SHA-256
+`ef9619fe36daa73e7ed34e8cb7f56fe5182022afece6b56dcd16cdc8297dbbb8`;
+modulo di test SHA-256 `fde76ca1d3bb52380b8a71b64f732e801d92ec8bc36a42751217f5ffd654520b`.
+
+### Oracoli
+
+Nessun oracolo archiviato per queste voci: nel raw G4 depositato non ci sono
+etichette `full-artifact-*`, `reports-attempt1-*` o voci della toolchain.
+I test usano dati sintetici e le regole della sorgente: etichette e comandi
+costruiti dai nomi, digest dei byte redatti, ordine alfabetico delle voci del
+tentativo, uscita 1 per i soli file falliti e controllo congiunto dei due
+flag. Le controprove coprono: mappa vuota o non mappa, nome vuoto o non
+stringa, dato non in byte, segreto vuoto; insieme dei file falliti che non è
+una collezione, è una stringa, nomina un file assente o non è fatto di
+stringhe; toolchain vuota o non lista, voce non mappa, flag mancante, falso,
+intero o stringa.
+
+### Limiti
+
+Non legge file, non esegue comandi e non attesta la provenienza delle
+catture. La mappa degli artefatti conserva l'ordine fornito, come la sorgente;
+la serializzazione canonica la ordina quando serve. Il controllo della
+toolchain non verifica i digest: li riceve già calcolati dal chiamante.
+Nessun credito alla campagna successiva. Rollback per revert del passo.

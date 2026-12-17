@@ -14,7 +14,7 @@ import json
 import math
 import re
 import xml.etree.ElementTree as ET
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Collection, Mapping
 from datetime import datetime
 from pathlib import PurePosixPath
 from typing import Any
@@ -2201,3 +2201,93 @@ def full_preparation(steps: Mapping[str, Row], environment_raw: bytes) -> Row:
         "environment": _object(environment_raw),
         "environment_sha256": _sha(environment_raw),
     }
+
+
+def artifact_capture(
+    artifacts: Mapping[str, bytes], secrets: Mapping[str, str]
+) -> Row:
+    """Project the captured artefacts of the full regression to their digests.
+
+    ``artifacts`` maps each captured file name to its already acquired bytes;
+    ``secrets`` are the values redacted before hashing, as in the historical
+    builder. Nothing is read or executed here.
+    """
+    _require(
+        not isinstance(artifacts, (str, bytes))
+        and isinstance(artifacts, Mapping)
+        and artifacts,
+        "artifacts",
+    )
+    rows: Row = {}
+    for name, data in artifacts.items():
+        if not isinstance(name, str) or not name:
+            raise ValueError("artifact name")
+        if type(data) is not bytes:
+            raise ValueError("artifact data")
+        rows[name] = raw_entry(
+            f"full-artifact-{name}", f"captured artifact: {name}", 0, data, secrets
+        )["sha256"]
+    return rows
+
+
+def reports_attempt_capture(
+    artifacts: Mapping[str, bytes],
+    failing: Collection[str],
+    secrets: Mapping[str, str],
+) -> list[Row]:
+    """Project the raw entries of a non-qualifying reports environment attempt.
+
+    ``artifacts`` maps each file of the attempt to its acquired bytes and
+    ``failing`` names the files whose command failed. Entries are ordered by
+    file name, as the historical builder did; nothing is read here.
+    """
+    _require(
+        not isinstance(artifacts, (str, bytes))
+        and isinstance(artifacts, Mapping)
+        and artifacts,
+        "reports attempt artifacts",
+    )
+    _require(
+        not isinstance(failing, (str, bytes)) and isinstance(failing, Collection),
+        "reports attempt failing artifacts",
+    )
+    names = set()
+    for name in artifacts:
+        if not isinstance(name, str) or not name:
+            raise ValueError("reports attempt artifact")
+        names.add(name)
+    failed = set()
+    for name in failing:
+        if not isinstance(name, str) or name not in names:
+            raise ValueError("reports attempt failing artifact")
+        failed.add(name)
+    rows = []
+    for name in sorted(artifacts):
+        data = artifacts[name]
+        if type(data) is not bytes:
+            raise ValueError("reports attempt data")
+        rows.append(
+            raw_entry(
+                f"reports-attempt1-{name}",
+                f"non-qualifying reports environment attempt: {name}",
+                1 if name in failed else 0,
+                data,
+                secrets,
+            )
+        )
+    return rows
+
+
+def toolchain_check(tools: object) -> None:
+    """Require every qualification tool to match its version and digest.
+
+    The historical builder asserted both flags for each entry of the captured
+    qualification toolchain document. Only an actual boolean true is accepted;
+    a missing, false or non-boolean value is rejected.
+    """
+    if not isinstance(tools, list) or not tools:
+        raise ValueError("qualification toolchain")
+    for value in tools:
+        tool = _row(value, "qualification tool")
+        _require(tool.get("version_match") is True, "toolchain version")
+        _require(tool.get("digest_match") is True, "toolchain digest")
