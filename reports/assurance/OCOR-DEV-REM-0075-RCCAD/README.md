@@ -6334,3 +6334,117 @@ modulo di test SHA-256
 Nessuna campagna in questa iterazione: il perimetro del trasferimento è ancora
 aperto, la campagna qualificante si esegue quando l'unità è completa. Nessun
 credito alla campagna successiva; sigilli, stato probatorio e claim invariati.
+
+## REM-0075, iterazione 56 di stima 3, senza limite di iterazioni per decisione del PO
+
+Iterazione 56, ciclo 0. OpenCode con SubQ Savant 1.4 (Subquadratic) in questa
+iterazione; i lavori precedenti sono di Codex (OpenAI, `gpt-6.3-astra`) e di
+OpenCode con SubQ Savant 1.4. Inventario residuo rimisurato e contratto prima
+del RED, poi port della riga 167.
+
+### Inventario residuo rimisurato
+
+Rimisurati i 205 percorsi della tabella iniziale sulle posizioni originali:
+188 presenti con digest coincidente, 13 assenti ma coperti dalle fonti
+alternative dichiarate all'iterazione 10, 4 assenti senza fonte alternativa
+(la riga 133 `rem-0019-r1m/check_evidence.py` e le tre righe ops 180–182,
+escluse dal conteggio del residuo), nessun digest difforme. La misura
+coincide con quella delle iterazioni 25–55.
+
+### Sorgente
+
+- `rem0017-pin-rebalance-20261015/check_workflow.py`, riga 167
+  dell'inventario, SHA-256
+  `d4e939ac32e43dd22ce77729d527d0b87f65635bb9e5c39a21a3865003cc2f66`,
+  21 righe, 1948 byte, file regolare senza link nella posizione originale, con
+  digest coincidente; riscontro
+  `assurance/OCOR-DEV-REM-0017-RCCAD/pin-rebalance-20261015.log:786`.
+- La classificazione dell'iterazione 10 assegna la riga alla classe PORT:
+  «Baseline, hash e modifiche ammesse nel confronto del workflow in
+  `pin-rebalance-20261015.json`, con digest della sorgente. Il traceback RED
+  non è la prova positiva». Il sorgente confronta il workflow di validazione
+  con la revisione `0f38a88`: ammette solo il cambio del pin del candidato
+  0049 e l'assegnazione deterministica a cinque parti, controlla con YAML la
+  matrice, i riferimenti del candidato e `--shard-count`, l'uguaglianza del
+  timeout, l'invarianza di tre script dell'harness e stampa un riepilogo JSON.
+  Restano fuori Git, il worktree, la lettura dei file e la stampa.
+
+### Port
+
+Modulo `scripts/evidence_tools/rem0017.py`. Solo il confronto su testi e
+strutture già acquisiti; nessun processo, nessun file, nessun Git.
+
+- `pin_rebalance_expected(old)`: il testo atteso, cioè la sola parte dopo
+  `  conditional-infrastructure-0049-part:` con le quattro sostituzioni
+  ammesse (pin `a0ee43d4…` → `beab1b4c…`, `matrix.part }}/4` → `…/5`,
+  `part: [1, 2, 3, 4]` → `[1, 2, 3, 4, 5]`, `--shard-count 4` → `5`).
+- `check_pin_rebalance_jobs(jobs, old_jobs)`: la matrice vale
+  `[1, 2, 3, 4, 5]`; ogni passo con `with.path` `.ocor/candidate-0049` porta il
+  pin nuovo; ogni `run` che contiene `--shard-count` contiene `--shard-count 5`;
+  il timeout della parte è uguale a quello della baseline.
+- `pin_rebalance_document(old, current, jobs, old_jobs)`: il testo corrente
+  deve coincidere con quello atteso, i controlli strutturali devono passare e
+  il documento restituito è il riepilogo JSON del sorgente, con il digest
+  SHA-256 del testo corrente.
+- `check_pin_harness(baseline, head)`: i tre script dell'harness coincidono
+  byte per byte.
+
+### Oracoli
+
+Dal documento sigillato, senza importare codice di produzione per calcolare il
+valore atteso:
+
+- `test_pin_rebalance_expected_matches_the_recorded_workflow_digest`: il
+  workflow di `0f38a88` letto da Git, trasformato dalle quattro sostituzioni
+  ammesse, ha lo SHA-256 registrato in `workflow_delta.workflow_sha256` di
+  `pin-rebalance-20261015.json`.
+- `test_pin_rebalance_document_is_the_recorded_green_document`: il documento
+  restituito coincide campo per campo con `workflow_delta`.
+- Casi negativi: pin non aggiornato, parti a quattro, `--shard-count 4`,
+  timeout cambiato, riferimento del candidato errato, modifica estranea al
+  workflow, marcatore assente, testi vuoti o non stringa; per i controlli
+  strutturali matrice assente o con tipo errato, passo o `with` o `run` di
+  tipo errato, timeout booleano; per l'harness byte diversi e percorso
+  mancante.
+
+### Limiti
+
+Solo il confronto su testi e strutture già acquisiti. Non legge Git, non legge
+file e non esegue processi. Rollback per revert del passo.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0017.py --tb=short`.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (funzioni assenti, insieme di test definitivo) | uscita 1, 24 FAILED (`AttributeError`), 17 PASS | grezza `1684f1d5c289d36a6edbc7d89e641bbd332b13120a320803205818654fbfa410` |
+| GREEN | uscita 0, 41 PASS | grezza `d1d73c93dea7c0ad35fe5d6f89d35bb25e1c1c16ae7fcc7a998e6746e83d24d2`; modulo intero: 41 PASS, zero skip |
+
+- Suite degli strumenti di evidenza
+  (`reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py`):
+  1086 PASS, zero skip (erano 1062: 24 casi nuovi).
+- `ruff 0.13.1` sui due file: PASS. `mypy --strict` sul modulo: PASS.
+  `validate_language_policy.py`: PASS. `validate_rccad.py`: `PASS_LOCAL_PRECHECK`.
+- `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension`:
+  PASS, 37 PASS e 2 NOT_EXECUTED (markdownlint e Mermaid esterni).
+- `validate_evidence_input_drift.py --root .`: PASS, nessuna deriva.
+  `sha256sum -c inputs/normative/SHA256SUMS`: PASS, 8/8.
+- Guard dell'aggregato `validation-closure` (sette moduli del passo 374 del
+  workflow): 659 PASS, 558 sottocasi, 2 skip condizionali: `TEST-INFRA-004`
+  richiede Node 20.20.2 e `tsc`, assenti in questa shell. `NOT_EXECUTED` in
+  locale, non superati.
+- Scanner di supply chain del workflow `ocor-supply-chain`: `NOT_EXECUTED` in
+  questa iterazione, perché non esiste un esecutore locale del passo inline e
+  questo cambio non introduce dipendenze né file di supply chain. Lo esegue la
+  CI.
+
+Modulo `scripts/evidence_tools/rem0017.py`, SHA-256
+`e033f343302f4264e225f3a580f60ed7f3cede6ccc457a8d7e34b68fa2736334`;
+modulo di test SHA-256
+`05e02923c0b6861a7ac13dd70befb34aadea4c0b0db5c3c835c0d396d7569dd9`.
+
+Nessuna campagna in questa iterazione: il perimetro del trasferimento è ancora
+aperto, la campagna qualificante si esegue quando l'unità è completa. Nessun
+credito alla campagna successiva; sigilli, stato probatorio e claim invariati.

@@ -15,13 +15,23 @@ results are diagnostic, without qualification credit.
 The source asserts its way through malformed data (``assert`` and
 ``struct.error``). The port keeps the same accepted domain and refuses every
 other input with ``ValueError``.
+
+It also carries the pure part of the 0049 pin rebalance check (row 167,
+``rem0017-pin-rebalance-20261015/check_workflow.py``, SHA-256
+``d4e939ac32e43dd22ce77729d527d0b87f65635bb9e5c39a21a3865003cc2f66``):
+given the workflow text at the baseline and at the head, it requires that the
+only difference is the candidate pin and the deterministic five-part
+assignment, checks the parsed matrix, candidate references, shard count and
+timeout, and returns the JSON summary recorded in the evidence. Git, file
+reads and the worktree stay outside.
 """
 
 from __future__ import annotations
 
 import bisect
+import hashlib
 import struct
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -487,3 +497,136 @@ def symbolization_document(
         "ordinary_gdb_backtrace": ORDINARY_GDB_BACKTRACE,
         "frame_chain_limit": FRAME_CHAIN_LIMIT,
     }
+
+
+PIN_BASELINE = "0f38a88"
+PIN_CANDIDATE_OLD = "a0ee43d4e502f3589cd857cfec4238eab13fe8e7"
+PIN_CANDIDATE_NEW = "beab1b4cc16d0678ce5554fcebd6495b328f5342"
+PIN_PART_MARKER = "  conditional-infrastructure-0049-part:"
+PIN_CANDIDATE_PATH = ".ocor/candidate-0049"
+PIN_PART_JOB = "conditional-infrastructure-0049-part"
+PIN_FULL_JOB = "conditional-infrastructure-0049"
+PIN_PARTS = (1, 2, 3, 4, 5)
+PIN_REPLACEMENTS = (
+    (PIN_CANDIDATE_OLD, PIN_CANDIDATE_NEW),
+    ("matrix.part }}/4", "matrix.part }}/5"),
+    ("part: [1, 2, 3, 4]", "part: [1, 2, 3, 4, 5]"),
+    ("--shard-count 4", "--shard-count 5"),
+)
+PIN_PERMITTED_CHANGES = (
+    "0049 pin a0ee43d -> beab1b4",
+    "0049 deterministic parts 4 ->5",
+)
+PIN_UNCHANGED = (
+    "harness",
+    "part/fulls timer and thresholds",
+    "exact-union gate",
+    "all other jobs and workflow steps",
+    "readiness",
+    "runtime/tests",
+    "kind observer",
+)
+PIN_HARNESS_PATHS = (
+    "scripts/run_qualifying_campaign.py",
+    "scripts/observe_kind_teardown.py",
+    "scripts/bootstrap_ci_environment.py",
+)
+
+
+def _mapping(value: object, name: str) -> Mapping[str, object]:
+    if not isinstance(value, Mapping) or not all(type(key) is str for key in value):
+        raise ValueError(f"{name}: not a string-keyed mapping")
+    return value
+
+
+def pin_rebalance_expected(old: object) -> str:
+    text = _text(old, "old workflow")
+    parts = text.split(PIN_PART_MARKER, 1)
+    if len(parts) != 2:
+        raise ValueError("old workflow: marker missing")
+    pre, suffix = parts
+    for before, after in PIN_REPLACEMENTS:
+        suffix = suffix.replace(before, after)
+    return pre + PIN_PART_MARKER + suffix
+
+
+def _pin_jobs(value: object, name: str) -> Mapping[str, object]:
+    jobs = _mapping(value, name)
+    for key in (PIN_PART_JOB, PIN_FULL_JOB):
+        if key not in jobs:
+            raise ValueError(f"{name}: {key} missing")
+    return jobs
+
+
+def check_pin_rebalance_jobs(jobs: object, old_jobs: object) -> None:
+    current = _pin_jobs(jobs, "jobs")
+    previous = _pin_jobs(old_jobs, "old jobs")
+    part = _mapping(current[PIN_PART_JOB], PIN_PART_JOB)
+    strategy = _mapping(part.get("strategy"), "strategy")
+    matrix = _mapping(strategy.get("matrix"), "matrix")
+    parts = matrix.get("part")
+    if (
+        type(parts) is not list
+        or any(type(number) is not int for number in parts)
+        or tuple(parts) != PIN_PARTS
+    ):
+        raise ValueError("matrix part: not [1, 2, 3, 4, 5]")
+    for key in (PIN_PART_JOB, PIN_FULL_JOB):
+        job = _mapping(current[key], key)
+        steps = job.get("steps")
+        if type(steps) is not list:
+            raise ValueError(f"{key}: steps is not a list")
+        for raw in steps:
+            step = _mapping(raw, f"{key} step")
+            observed_with = step.get("with", {})
+            with_ = _mapping({} if observed_with is None else observed_with, f"{key} with")
+            if (
+                with_.get("path") == PIN_CANDIDATE_PATH
+                and with_.get("ref") != PIN_CANDIDATE_NEW
+            ):
+                raise ValueError(f"{key}: candidate ref is not the new pin")
+            run = step.get("run", "")
+            if type(run) is not str:
+                raise ValueError(f"{key}: run is not a string")
+            if "--shard-count" in run and "--shard-count 5" not in run:
+                raise ValueError(f"{key}: shard count is not five")
+    old_part = _mapping(previous[PIN_PART_JOB], f"old {PIN_PART_JOB}")
+    timeout = part.get("timeout-minutes")
+    old_timeout = old_part.get("timeout-minutes")
+    if (
+        type(timeout) is not int
+        or type(old_timeout) is not int
+        or timeout != old_timeout
+    ):
+        raise ValueError("timeout: changed or not an integer")
+
+
+def pin_rebalance_document(
+    old: object, current: object, jobs: object, old_jobs: object
+) -> dict[str, object]:
+    previous = _text(old, "old workflow")
+    present = _text(current, "current workflow")
+    if present != pin_rebalance_expected(previous):
+        raise ValueError(
+            "only candidate pin and deterministic N=5 assignment may change"
+        )
+    check_pin_rebalance_jobs(jobs, old_jobs)
+    return {
+        "baseline": PIN_BASELINE,
+        "permitted_changes": list(PIN_PERMITTED_CHANGES),
+        "status": "PASS",
+        "unchanged": list(PIN_UNCHANGED),
+        "workflow_sha256": hashlib.sha256(present.encode()).hexdigest(),
+    }
+
+
+def check_pin_harness(baseline: object, head: object) -> None:
+    before = _mapping(baseline, "baseline harness")
+    after = _mapping(head, "head harness")
+    for path in PIN_HARNESS_PATHS:
+        original = before.get(path)
+        current = after.get(path)
+        if type(original) is not bytes or type(current) is not bytes:
+            raise ValueError(f"harness: {path}: not bytes")
+        if original != current:
+            raise ValueError(f"harness: {path}: changed")

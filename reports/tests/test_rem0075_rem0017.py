@@ -11,13 +11,16 @@ expected value.
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import struct
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
 
 import pytest
+import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 TOOL = ROOT / "scripts/evidence_tools/rem0017.py"
@@ -487,3 +490,205 @@ def test_symbolization_document_is_deterministic_and_does_not_mutate(
     assert first == second
     assert core == _core()
     assert table.entries == ((0, 0x18), (0x20, 0x20), (0x100, 0x28))
+
+
+PIN_BASELINE = "0f38a88"
+PIN_WORKFLOW = ".github/workflows/ocor-validation-closure.yml"
+PIN_OLD_CANDIDATE = "a0ee43d4e502f3589cd857cfec4238eab13fe8e7"
+PIN_NEW_CANDIDATE = "beab1b4cc16d0678ce5554fcebd6495b328f5342"
+PIN_PART_MARKER = "  conditional-infrastructure-0049-part:"
+PIN_RECORDED_SHA256 = (
+    "1d6e3f8d937efd0eff02b6ccba42e5a86b0408a3920e72d30d4ad13291f1d0d9"
+)
+PIN_RECORDED_DOCUMENT: dict[str, Any] = {
+    "baseline": PIN_BASELINE,
+    "permitted_changes": [
+        "0049 pin a0ee43d -> beab1b4",
+        "0049 deterministic parts 4 ->5",
+    ],
+    "status": "PASS",
+    "unchanged": [
+        "harness",
+        "part/fulls timer and thresholds",
+        "exact-union gate",
+        "all other jobs and workflow steps",
+        "readiness",
+        "runtime/tests",
+        "kind observer",
+    ],
+    "workflow_sha256": PIN_RECORDED_SHA256,
+}
+
+
+def _pin_old() -> str:
+    """The validation-closure workflow at the recorded baseline, from Git."""
+    completed = subprocess.run(
+        ["git", "show", f"{PIN_BASELINE}:{PIN_WORKFLOW}"],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    return completed.stdout
+
+
+def _pin_source_expected(old: str) -> str:
+    """A transcription of the source: the four permitted substitutions."""
+    pre, suffix = old.split(PIN_PART_MARKER, 1)
+    suffix = suffix.replace(PIN_OLD_CANDIDATE, PIN_NEW_CANDIDATE)
+    suffix = suffix.replace("matrix.part }}/4", "matrix.part }}/5")
+    suffix = suffix.replace("part: [1, 2, 3, 4]", "part: [1, 2, 3, 4, 5]")
+    suffix = suffix.replace("--shard-count 4", "--shard-count 5")
+    return pre + PIN_PART_MARKER + suffix
+
+
+def _pin_jobs(text: str) -> dict[str, Any]:
+    return yaml.safe_load(text)["jobs"]
+
+
+PIN_PART_JOB = "conditional-infrastructure-0049-part"
+PIN_FULL_JOB = "conditional-infrastructure-0049"
+
+
+def _pin_copy(jobs: dict[str, Any]) -> dict[str, Any]:
+    return {key: dict(value) for key, value in jobs.items()}
+
+
+def _pin_part(jobs: dict[str, Any], key: str, value: Any) -> dict[str, Any]:
+    copy = _pin_copy(jobs)
+    copy[PIN_PART_JOB][key] = value
+    return copy
+
+
+def _pin_mutate(jobs: dict[str, Any], key: str, value: Any) -> dict[str, Any]:
+    copy = _pin_copy(jobs)
+    copy[PIN_PART_JOB]["strategy"]["matrix"][key] = value
+    return copy
+
+
+def _pin_steps(jobs: dict[str, Any], job: str, value: Any) -> dict[str, Any]:
+    copy = _pin_copy(jobs)
+    copy[job]["steps"] = value
+    return copy
+
+
+def test_pin_rebalance_expected_matches_the_recorded_workflow_digest(
+    tools: Any,
+) -> None:
+    expected = tools.pin_rebalance_expected(_pin_old())
+    assert expected == _pin_source_expected(_pin_old())
+    assert hashlib.sha256(expected.encode()).hexdigest() == PIN_RECORDED_SHA256
+
+
+def test_pin_rebalance_document_is_the_recorded_green_document(tools: Any) -> None:
+    old = _pin_old()
+    current = _pin_source_expected(old)
+    document = tools.pin_rebalance_document(
+        old, current, _pin_jobs(current), _pin_jobs(old)
+    )
+    assert document == PIN_RECORDED_DOCUMENT
+
+
+def test_pin_rebalance_refuses_other_workflow_changes(tools: Any) -> None:
+    old = _pin_old()
+    current = _pin_source_expected(old) + "\n# an extra line\n"
+    with pytest.raises(ValueError, match="only candidate pin"):
+        tools.pin_rebalance_document(old, current, _pin_jobs(current), _pin_jobs(old))
+
+
+def test_pin_rebalance_requires_the_marker(tools: Any) -> None:
+    old = _pin_old().replace(PIN_PART_MARKER, "  another-marker:", 1)
+    with pytest.raises(ValueError, match="marker"):
+        tools.pin_rebalance_expected(old)
+
+
+@pytest.mark.parametrize(
+    ("before", "after"),
+    [
+        (PIN_OLD_CANDIDATE, PIN_NEW_CANDIDATE),
+        ("matrix.part }}/4", "matrix.part }}/5"),
+        ("part: [1, 2, 3, 4]", "part: [1, 2, 3, 4, 5]"),
+        ("--shard-count 4", "--shard-count 5"),
+    ],
+)
+def test_pin_rebalance_requires_each_substitution(
+    tools: Any, before: str, after: str
+) -> None:
+    old = _pin_old()
+    # Undo one substitution in the expected text: the exact comparison refuses it.
+    current = _pin_source_expected(old).replace(after, before, 1)
+    with pytest.raises(ValueError, match="only candidate pin"):
+        tools.pin_rebalance_document(old, current, _pin_jobs(current), _pin_jobs(old))
+
+
+@pytest.mark.parametrize(
+    ("mutate", "message"),
+    [
+        (lambda jobs: _pin_mutate(jobs, "part", [1, 2, 3, 4]), "matrix part"),
+        (lambda jobs: _pin_steps(jobs, "conditional-infrastructure-0049", [{"with": {"path": ".ocor/candidate-0049", "ref": PIN_OLD_CANDIDATE}}]), "ref"),
+        (lambda jobs: _pin_steps(jobs, "conditional-infrastructure-0049", [{"run": "python x --shard-count 4"}]), "shard"),
+        (lambda jobs: _pin_part(jobs, "timeout-minutes", 74), "timeout"),
+    ],
+)
+def test_pin_rebalance_checks_the_jobs_structure(
+    tools: Any, mutate: Any, message: str
+) -> None:
+    old = _pin_old()
+    current = _pin_source_expected(old)
+    jobs = mutate(_pin_jobs(current))
+    with pytest.raises(ValueError, match=message):
+        tools.check_pin_rebalance_jobs(jobs, _pin_jobs(old))
+
+
+@pytest.mark.parametrize(
+    "mutate",
+    [
+        lambda jobs: "not a mapping",
+        lambda jobs: {k: v for k, v in jobs.items() if k != PIN_PART_JOB},
+        lambda jobs: _pin_part(jobs, "strategy", None),
+        lambda jobs: _pin_part(jobs, "strategy", {"matrix": {"part": "1,2,3,4,5"}}),
+        lambda jobs: _pin_mutate(jobs, "part", [1, 2, 3, 4, True]),
+        lambda jobs: _pin_steps(jobs, "conditional-infrastructure-0049", "not a list"),
+        lambda jobs: _pin_steps(jobs, "conditional-infrastructure-0049", ["not a mapping"]),
+        lambda jobs: _pin_steps(jobs, "conditional-infrastructure-0049", [{"with": ["path", ".ocor/candidate-0049"]}]),
+        lambda jobs: _pin_steps(jobs, "conditional-infrastructure-0049", [{"run": 5}]),
+        lambda jobs: _pin_part(jobs, "timeout-minutes", True),
+    ],
+)
+def test_pin_rebalance_refuses_malformed_jobs(tools: Any, mutate: Any) -> None:
+    old = _pin_old()
+    current = _pin_source_expected(old)
+    jobs = mutate(_pin_jobs(current))
+    with pytest.raises(ValueError):
+        tools.check_pin_rebalance_jobs(jobs, _pin_jobs(old))
+
+
+def test_pin_rebalance_refuses_empty_or_non_text(tools: Any) -> None:
+    old = _pin_old()
+    for value in ("", 5, None, b"text"):
+        with pytest.raises(ValueError, match="workflow"):
+            tools.pin_rebalance_expected(value)
+    with pytest.raises(ValueError, match="workflow"):
+        tools.pin_rebalance_document(old, "", _pin_jobs(old), _pin_jobs(old))
+
+
+def test_pin_harness_requires_identical_bytes(tools: Any) -> None:
+    baseline = {
+        path: b"same bytes"
+        for path in (
+            "scripts/run_qualifying_campaign.py",
+            "scripts/observe_kind_teardown.py",
+            "scripts/bootstrap_ci_environment.py",
+        )
+    }
+    tools.check_pin_harness(baseline, dict(baseline))
+    changed = dict(baseline)
+    changed["scripts/observe_kind_teardown.py"] = b"same byteS"
+    with pytest.raises(ValueError, match="observe_kind_teardown"):
+        tools.check_pin_harness(baseline, changed)
+    missing = dict(baseline)
+    del missing["scripts/bootstrap_ci_environment.py"]
+    with pytest.raises(ValueError, match="bootstrap_ci_environment"):
+        tools.check_pin_harness(baseline, missing)
+    with pytest.raises(ValueError, match="harness"):
+        tools.check_pin_harness(baseline, {"scripts/run_qualifying_campaign.py": "text"})
