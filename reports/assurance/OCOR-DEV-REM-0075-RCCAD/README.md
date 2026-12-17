@@ -3613,3 +3613,120 @@ Comando dalla radice con Python 3.12.11:
   sottocasi.
 
 Nessun credito alla campagna successiva; sigilli, stato probatorio e claim invariati.
+
+## REM-0075, iterazione 34 di stima 3, senza limite di iterazioni per decisione del PO
+
+Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa iterazione;
+i lavori precedenti sono di Codex (OpenAI, `gpt-6.3-astra`).
+Iterazione 34, ciclo 0. Inventario residuo rimisurato e contratto prima del RED
+sulla famiglia dei probe di mutazione, righe 147–150: quattro copie dello stesso
+script con la sola tabella dei mutanti, i percorsi e pochi dettagli diagnostici
+diversi.
+Passaggio di mano ricontrollato prima dell'uso: HEAD `24023467`, worktree pulito,
+modulo ereditato 195 PASS, inventario rieseguito e coincidente con quello
+ereditato.
+
+### Inventario residuo rimisurato
+
+Comando: estrazione delle tre colonne fra backtick delle righe 111–315 di
+questo dossier, scarto delle sette righe `ops` e dei cinque nomi già trasferiti
+(`check_evidence.py`, `ast_compare.py`, `register_control_plane.py`,
+`supply_chain.py`, `supply_scan.py`), verifica della presenza di ciascun
+percorso nella posizione originale `~/.ocor-codex/<percorso>` con
+`os.path.isfile` senza link e confronto dello SHA-256 dichiarato.
+
+Esito: 205 righe di tabella, 156 residue; 143 presenti nella posizione
+originale con digest coincidente; 13 assenti dalla posizione originale e
+coperte dalle fonti alternative dichiarate (2 dai file
+`rem-0019-marker/modules.py` e `run_nodes.py`, 2 da
+`rem0019-assembly-20261014/qualification_reports.py` e
+`rem0019-codex-20261012/gates.py`, 9 dai log del 20261011–20261012); nessun
+digest difforme. Coincide con la misura registrata all'iterazione 10 e
+rimisurata alle iterazioni 25–33.
+
+Dopo il port della riga 146 all'iterazione 33, le righe 147–150 sono le prime
+righe residue in ordine di tabella non ancora coperte. Le righe 147–150 sono
+quattro copie dello stesso script, `mutation_probe.py` dei task 0052, 0053,
+0054 e 0055: si dispongono insieme come variante condivisa.
+
+### Sorgenti
+
+| Riga | Percorso | SHA-256 | Riscontro |
+| ---: | --- | --- | --- |
+| 147 | `ocor-dev-0052/mutation_probe.py` | `a64f0fb50c776f6043c36e655766db5049ca323dd94874d42380d314b769718f` | `evidence/G5/OCOR-DEV-0052.json:74` |
+| 148 | `ocor-dev-0053-repair2/mutation_probe.py` | `19eed033499af33e8354ba99e09b2ded83b55825bc7efbb6a023ae44fe6e48e0` | `evidence/G5/OCOR-DEV-0053.json:140` |
+| 149 | `ocor-dev-0054/mutation_probe.py` | `5c07c5bb62fe1b82c662baf835c5c9d15efa1e3e22124bf7b536cd9f608ff3a2` | `evidence/G5/OCOR-DEV-0054.json:74` |
+| 150 | `ocor-dev-0055-r1/mutation_probe.py` | `1942358be09cfb4c9689687646b405ddf4d062803bea0aa2fb8c5a05933aad7b` | `evidence/G5/OCOR-DEV-0055.json:74` |
+
+Tutti e quattro sono presenti nella posizione originale, file regolari senza
+link, con SHA-256 coincidente.
+
+Confronto con `ocor-dev-0051-repair1/campaign/mutation_probe.py` (riga 146, già
+portata all'iterazione 33). `diff` mostra differenze solo in queste posizioni:
+
+- riga 1, docstring, e riga 2, import inutilizzato `shutil` nelle sole copie
+  0054 e 0055;
+- riga 5, percorso del sorgente sotto mutazione;
+- righe 8–29, la tabella `MUTANTS`, contro le righe 8–30 (0052), 8–56 (0053),
+  8–52 (0054) e 8–59 (0055);
+- riga 35, il messaggio dell'asserzione sulla molteplicità del frammento: nome
+  nei primi tre script, nome e conteggio in 0054 e 0055;
+- riga 37, l'argomento di pytest: modulo del task, con `-x` in 0054 e 0055.
+
+Ogni altra riga coincide. Nessuna di queste differenze è logica pura: la
+tabella è dato del task, e il messaggio dell'asserzione non entra in alcun
+record. Il record di 0052 conserva del resto l'esito del run reale
+(`tdd/mutation_probe`: 23 mutanti di `retrieval.py`, tutti uccisi), non una
+verifica del testo dello script.
+
+### Port
+
+Nessuna funzione nuova. La variante condivisa portata all'iterazione 33
+(`mutant_source`, `probe_result`, `mutation_probe`, `probe_document`) copre le
+quattro righe: applica ogni mutante al sorgente originale, esige che il
+frammento vecchio compaia una sola volta, esegue prima il controllo senza
+mutazione e lo tiene fuori dal verdetto, sceglie la sintesi fra l'ultima riga
+non vuota di stdout e gli ultimi 200 caratteri di stderr, e serializza il
+documento in ordine di nome.
+
+### Prova differenziale
+
+Le regole del dossier richiedono una prova differenziale per una variante
+condivisa. Il test nuovo `test_mutation_probe_matches_the_source_loop` trascrive
+come oracolo indipendente il ciclo dei quattro sorgenti, con le loro stesse
+espressioni (asserzione sul conteggio, sostituzione sul testo originale,
+selezione della sintesi, documento `json.dumps(..., indent=2, sort_keys=True)`
+con a capo finale), e lo confronta con il port su tre tabelle sintetiche, una
+con un sopravvissuto, una con tutti uccisi e una vuota; controlla anche che il
+controllo resti separato e che il frammento ripetuto sia rifiutato da entrambi,
+con `AssertionError` nell'oracolo e `ValueError` nel port.
+
+Nessun RED: nessun codice di produzione cambia e il test nuovo non descrive un
+difetto dell'implementazione esistente. La sua prima esecuzione è già verde, e
+si registra come prova, non come ciclo RED/GREEN.
+
+### Limiti
+
+La prova dimostra che il port esprime lo stesso calcolo dei quattro script al
+digest dichiarato, non che i loro run storici siano stati eseguiti né che i
+mutanti reali siano stati uccisi. Nessun credito di qualifica. Le righe 151–155
+e 177 restano da portare. Rollback per revert del passo.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0019.py -k 'mutation_probe_matches_the_source_loop' --tb=line`.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| Prova differenziale (nessun codice nuovo) | uscita 0, 1 PASS | grezza `f9fea7e2f9c9134bde34360dadd13b9e0e313edfebf4d0ba942ecfb62df1968e`; modulo intero: 196 PASS, zero skip |
+
+- Regressione `ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py --tb=short`: 807 PASS, zero skip.
+- `ruff 0.13.1` sui due file: PASS. `mypy --strict` sul modulo: PASS.
+  `validate_language_policy.py`: PASS. `validate_rccad.py`: PASS_LOCAL_PRECHECK.
+  `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension`:
+  PASS, 37 controlli PASS e 2 NOT_EXECUTED. `validate_evidence_input_drift.py --root .`:
+  PASS, nessun finding.
+- Guard dell'aggregato: `test_kind_teardown_observation.py`, 74 PASS e 558 sottocasi.
+
+Nessun credito alla campagna successiva; sigilli, stato probatorio e claim invariati.

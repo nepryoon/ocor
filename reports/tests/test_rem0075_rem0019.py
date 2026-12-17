@@ -3119,3 +3119,61 @@ def test_probe_document(tool: Any) -> None:
     ):
         with pytest.raises(ValueError):
             tool.probe_document(bad)
+
+
+def test_mutation_probe_matches_the_source_loop(tool: Any) -> None:
+    """Differential proof for the shared mutation-probe variant, rows 146-150.
+
+    The oracle is the loop of the recorded scripts transcribed from the
+    sources (0051, 0052, 0053, 0054 and 0055), not the port: it asserts the
+    fragment is unique, mutates the original text, runs it, and keeps the last
+    non-blank stdout line or the 200-character stderr tail. The document is
+    the source expression ``json.dumps(results, indent=2, sort_keys=True)``
+    plus a final newline. The oracle imports no production code.
+    """
+    source = "alpha\nbeta\ngamma\n"
+
+    def run(name: str, text: str) -> tuple[int, str, str]:
+        if name == "control":
+            return 0, "control ok\n", ""
+        if name == "survivor":
+            return 0, "", "boom" + "e" * 250
+        return 1, f"killed {name}\n\n", ""
+
+    def attempt(name: str, text: str) -> dict[str, Any]:
+        code, out, err = run(name, text)
+        return {"exit_code": code, "stdout": out, "stderr": err}
+
+    def outcome(name: str, text: str) -> dict[str, Any]:
+        code, out, err = run(name, text)
+        tail = out.strip().splitlines()[-1] if out.strip() else err[-200:]
+        return {"exit_code": code, "killed": code != 0, "summary": tail}
+
+    def oracle(mutants: dict[str, tuple[str, str]]) -> dict[str, Any]:
+        original = source
+        results: dict[str, Any] = {}
+        for name, (old, new) in mutants.items():
+            assert original.count(old) == 1, name
+            results[name] = outcome(name, original.replace(old, new))
+        return results
+
+    for mutants in (
+        {"killed": ("alpha", "A"), "survivor": ("beta", "")},
+        {"killed": ("gamma", "G")},
+        {},
+    ):
+        results = oracle(mutants)
+        row = tool.mutation_probe(source, mutants, attempt)
+        assert row["control"] == outcome("control", source)
+        assert row["mutants"] == results
+        assert tool.probe_document(row["mutants"]) == (
+            json.dumps(results, indent=2, sort_keys=True) + "\n"
+        ).encode()
+        survivors = [name for name, out in results.items() if not out["killed"]]
+        assert row["survivors"] == survivors
+        assert row["verdict"] == ("SURVIVORS" if survivors else "ALL_KILLED")
+
+    with pytest.raises(AssertionError):
+        oracle({"dup": ("a", "z")})
+    with pytest.raises(ValueError):
+        tool.mutation_probe(source, {"dup": ("a", "z")}, attempt)
