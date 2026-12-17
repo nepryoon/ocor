@@ -4004,6 +4004,123 @@ modulo di test SHA-256
 
 Nessun credito alla campagna successiva; sigilli, stato probatorio e claim invariati.
 
+## REM-0075, iterazione 38 di stima 3, senza limite di iterazioni per decisione del PO
+
+Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa iterazione;
+i lavori precedenti sono di Codex (OpenAI, `gpt-6.3-astra`).
+Iterazione 38, ciclo 0. Inventario residuo rimisurato e contratto prima del RED
+sulla riga 154, la prima riga residua in ordine di tabella dopo il port della
+riga 153: la lettura dei codici di uscita registrati di REM-0069, che distingue
+assente e vuoto per ciascun comando. La riga 155 è la stessa script con la sola
+directory di base diversa: si portano insieme come variante condivisa.
+Passaggio di mano ricontrollato prima dell'uso: HEAD `b4942593`, worktree
+pulito, modulo ereditato 212 PASS, inventario rieseguito e coincidente con
+quello ereditato.
+
+### Inventario residuo rimisurato
+
+Comando: lettura delle righe 111–315 di questo dossier, scarto delle sette
+righe `ops`, verifica della presenza di ciascun percorso nella posizione
+originale `~/.ocor-codex/<percorso>` con `os.path.isfile` senza link e
+confronto dello SHA-256 dichiarato.
+
+Esito: 198 righe dopo lo scarto delle righe `ops`; 184 presenti nella
+posizione originale con digest coincidente; 14 assenti, nessun digest
+difforme. Tredici assenze sono quelle già coperte dalle fonti alternative
+dichiarate all'iterazione 10; la quattordicesima è la riga 133
+`rem-0019-r1m/check_evidence.py`, non elencata là, della cui assenza do atto
+senza attribuirle una copia. La misura coincide con quella rimisurata alle
+iterazioni 25–37.
+
+### Sorgenti
+
+| Riga | Percorso | SHA-256 | Riscontro |
+| ---: | --- | --- | --- |
+| 154 | `ocor-dev-rem-0069/pregate-80a2c854/record_exit_read.py` | `a75a106f44eec739a18ce9aa8b880b6c495d8dfea1ad1fda875c8d8bb668b7e9` | `assurance/OCOR-DEV-REM-0069-RCCAD/OCOR-DEV-REM-0069.json:607` |
+| 155 | `ocor-dev-rem-0069/pregate-eaae5f0/record_exit_read.py` | `8824cd1e0b5c159d736b4e03a26e49c13eed3a0c4caf13d36e626185e2b84fa5` | `assurance/OCOR-DEV-REM-0069-RCCAD/OCOR-DEV-REM-0069.json:1792` |
+
+Entrambi sono presenti nella posizione originale, file regolari senza link,
+con SHA-256 coincidente, 16 righe. `diff` mostra una sola differenza, la riga 4,
+la directory di base: ogni altra riga coincide. La classificazione
+dell'iterazione 10 assegna le righe 154–155 alla classe PORT: «REM-0069, lettura
+dei codici di uscita registrati, inclusa la distinzione fra assente e vuoto per
+ciascun comando».
+
+### Port
+
+Solo logica pura: nessun processo, Git, Docker, filesystem, rete o tempo
+reale; la lettura arriva come funzione del chiamante e il suo esito come dato.
+
+- `exit_read_rows(base, read)`: le tre righe di `guards`, `mermaid` e `plan`,
+  nell'ordine del sorgente. Per ciascun nome il percorso è
+  `str(PurePosixPath(base) / f"{name}.exit")`, uguale su Linux al `Path` del
+  sorgente; `read(percorso)` restituisce il testo del file, che si conserva
+  senza spazi ai bordi, oppure `None` se il file è assente. La riga ha i quattro
+  campi del sorgente: `content`, `exit_file_absent`, `name` e `path`.
+- `exit_read_document(rows)`: il documento stampato dal sorgente,
+  `json.dumps(rows, indent=2, sort_keys=True)` più a capo finale, con le righe
+  validate chiuse (i quattro campi esatti, bandiera booleana coerente con il
+  contenuto, nome e percorso non vuoti).
+
+Ogni funzione rifiuta con `ValueError` tipi sbagliati, booleani al posto di
+stringhe o di booleani, stringhe vuote dove la norma chiede un nome o un
+percorso e righe con chiavi mancanti o in più.
+
+### Oracoli
+
+Dal corpo del sorgente:
+
+- `exit_read_rows`: la sequenza dei percorsi passati al lettore è quella dei
+  tre nomi; un file presente e vuoto dà contenuto vuoto con bandiera falsa,
+  uno assente dà `None` con bandiera vera; il percorso normalizza la barra
+  finale della base.
+- `exit_read_document`: uguaglianza con
+  `json.dumps(rows, indent=2, sort_keys=True) + "\n"`, la stessa espressione
+  del sorgente, e il caso vuoto `[]`.
+- Prova differenziale `test_exit_read_matches_the_source_loop`: l'oracolo
+  trascrive dal sorgente il ciclo sui tre nomi, `out / f"{name}.exit"`, la
+  presenza da dizionario, `.strip()` per i file presenti, `None` per gli
+  assenti e `json.dumps(..., indent=2, sort_keys=True)`; confronta il port su
+  tre basi, compresa una con barra finale, una con un file vuoto e una senza
+  file. L'oracolo non importa codice di produzione.
+
+Controprove: per ogni funzione, tipi sbagliati (`None`, bool al posto di
+booleano, intero al posto di stringa, bytes al posto di stringhe, lista al
+posto di stringa) sono rifiutati con `ValueError`.
+
+### Limiti
+
+Non legge il filesystem, non esegue i comandi e non legge il repository:
+riproduce i soli predicati sui dati, al digest dichiarato. Non attesta che i
+codici di uscita registrati siano quelli reali della campagna: le letture
+arrivano dal chiamante e i risultati sono diagnostici, senza credito di
+qualifica. La riga 177 resta da portare. Rollback per revert del passo.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0019.py -k 'exit_read' --tb=line`.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (funzioni assenti, modulo al commit precedente) | uscita 1, 3 FAILED con `AttributeError`, 212 deselected | grezza `0d4b22abd28bc530376e0bdf536034d362b6a484f132cc75495813158b6cee9d` |
+| GREEN | uscita 0, 3 PASS, 212 deselected | grezza `19c0beca7c211618b677dd36f4b4d6719e17fb3ffcff907d41e14d8ee4c993e4`; modulo intero: 215 PASS, zero skip |
+
+- Regressione `ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py --tb=short`: 826 PASS, zero skip.
+- `ruff 0.13.1` sui due file: PASS. `mypy --strict` sul modulo: PASS.
+  `validate_language_policy.py`: PASS. `validate_rccad.py`: PASS_LOCAL_PRECHECK.
+  `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension`:
+  PASS, 37 controlli PASS e 2 NOT_EXECUTED; i due file di piano invariati.
+  `validate_evidence_input_drift.py --root .`: PASS, 980 input, nessuna deriva.
+- Guard dell'aggregato: `test_kind_teardown_observation.py`, 74 PASS e 558 sottocasi.
+
+Modulo `scripts/evidence_tools/rem0019.py`, SHA-256
+`4df1f496fc464d3e1b5ee563f45a2371b6be520a3530ea885332a5a052f6997e`;
+modulo di test SHA-256
+`27763875edf35b49ae1d0aaaa0c00f442dbdcba5a593ef5fde44c4401a0f553f`.
+
+Nessun credito alla campagna successiva; sigilli, stato probatorio e claim invariati.
+
 ## REM-0075, iterazione 37 di stima 3, senza limite di iterazioni per decisione del PO
 
 Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa iterazione;

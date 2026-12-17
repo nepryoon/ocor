@@ -3763,3 +3763,86 @@ def archive_probe(
     baseline, _ = _archive_attempt(run("baseline", source))
     _require(baseline == 0, "baseline")
     return archive_probe_document(results)
+
+
+_EXIT_READ_NAMES = ("guards", "mermaid", "plan")
+
+
+def exit_read_rows(base: object, read: Callable[[str], object]) -> list[Row]:
+    """The three recorded exit codes of REM-0069's pregate, read under base.
+
+    Ports the loop of ocor-dev-rem-0069/pregate-80a2c854/record_exit_read.py
+    (SHA-256 a75a106f44eec739a18ce9aa8b880b6c495d8dfea1ad1fda875c8d8bb668b7e9;
+    the pregate-eaae5f0 copy differs only in the base directory): for guards,
+    mermaid and plan the source checks ``path.is_file()``, reads
+    ``path.read_text(encoding="utf-8").strip()`` when present and records None
+    otherwise, with the absence flag. The filesystem stays outside: ``read``
+    receives ``str(base / f"{name}.exit")`` and returns the text, or None when
+    the file is absent. The path is built with PurePosixPath, equal on Linux
+    to the source's Path.
+    """
+    root = _text(base, "base")
+    if not callable(read):
+        raise ValueError("read")
+    rows: list[Row] = []
+    for name in _EXIT_READ_NAMES:
+        path = str(PurePosixPath(root) / f"{name}.exit")
+        content = read(path)
+        if content is None:
+            rows.append(
+                {
+                    "content": None,
+                    "exit_file_absent": True,
+                    "name": name,
+                    "path": path,
+                }
+            )
+        elif type(content) is str:
+            rows.append(
+                {
+                    "content": content.strip(),
+                    "exit_file_absent": False,
+                    "name": name,
+                    "path": path,
+                }
+            )
+        else:
+            raise ValueError("content")
+    return rows
+
+
+def exit_read_document(rows: object) -> bytes:
+    """The exit-read document of REM-0069's pregate, in canonical order.
+
+    Ports ``print(json.dumps(rows, indent=2, sort_keys=True))`` of
+    ocor-dev-rem-0069/pregate-80a2c854/record_exit_read.py: every row is
+    validated closed (exactly the four fields, a boolean absence flag
+    consistent with the content, a non-empty name and path) and serialized
+    sorted with two-space indentation and a final newline.
+    """
+    if not isinstance(rows, list):
+        raise ValueError("rows")
+    checked: list[Row] = []
+    for row in rows:
+        item = _row(row, "row")
+        if set(item) != {"content", "exit_file_absent", "name", "path"}:
+            raise ValueError("row")
+        name = _text(item["name"], "name")
+        path = _text(item["path"], "path")
+        absent = item["exit_file_absent"]
+        if type(absent) is not bool:
+            raise ValueError("exit file absent")
+        content = item["content"]
+        if content is not None and type(content) is not str:
+            raise ValueError("content")
+        if absent is not (content is None):
+            raise ValueError("content")
+        checked.append(
+            {
+                "content": content,
+                "exit_file_absent": absent,
+                "name": name,
+                "path": path,
+            }
+        )
+    return _encode(checked)

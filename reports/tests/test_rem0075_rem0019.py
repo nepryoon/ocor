@@ -3766,3 +3766,140 @@ def test_archive_probe_matches_the_source_loop(tool: Any) -> None:
     document = tool.archive_probe(source, table, run)
     assert json.loads(document) == expected
     assert document == (json.dumps(expected, indent=2, sort_keys=True) + "\n").encode()
+
+
+def test_exit_read_rows(tool: Any) -> None:
+    base = "/work/pregate"
+    files = {
+        "/work/pregate/guards.exit": " 1 \n",
+        "/work/pregate/mermaid.exit": "",
+    }
+    seen: list[str] = []
+
+    def read(path: str) -> str | None:
+        seen.append(path)
+        return files.get(path)
+
+    assert tool.exit_read_rows(base, read) == [
+        {
+            "content": "1",
+            "exit_file_absent": False,
+            "name": "guards",
+            "path": "/work/pregate/guards.exit",
+        },
+        {
+            "content": "",
+            "exit_file_absent": False,
+            "name": "mermaid",
+            "path": "/work/pregate/mermaid.exit",
+        },
+        {
+            "content": None,
+            "exit_file_absent": True,
+            "name": "plan",
+            "path": "/work/pregate/plan.exit",
+        },
+    ]
+    assert seen == [
+        "/work/pregate/guards.exit",
+        "/work/pregate/mermaid.exit",
+        "/work/pregate/plan.exit",
+    ]
+    assert tool.exit_read_rows("/work/pregate/", read)[2]["path"] == "/work/pregate/plan.exit"
+    for bad_base in (None, "", b"/work"):
+        with pytest.raises(ValueError):
+            tool.exit_read_rows(bad_base, read)
+    with pytest.raises(ValueError):
+        tool.exit_read_rows(base, None)
+    for bad_content in (0, 1, True, b"x", []):
+        with pytest.raises(ValueError):
+            tool.exit_read_rows(base, lambda path: bad_content)
+
+
+def test_exit_read_document(tool: Any) -> None:
+    rows = [
+        {
+            "content": "1",
+            "exit_file_absent": False,
+            "name": "guards",
+            "path": "/w/guards.exit",
+        },
+        {
+            "content": None,
+            "exit_file_absent": True,
+            "name": "mermaid",
+            "path": "/w/mermaid.exit",
+        },
+    ]
+    assert tool.exit_read_document(rows) == encode(rows)
+    assert tool.exit_read_document([]) == b"[]\n"
+    for bad in (
+        None,
+        {},
+        [None],
+        [{"content": "1", "exit_file_absent": False, "name": "", "path": "/w/a.exit"}],
+        [{"content": "1", "exit_file_absent": False, "name": "a", "path": ""}],
+        [{"content": None, "exit_file_absent": False, "name": "a", "path": "/w/a.exit"}],
+        [{"content": "", "exit_file_absent": True, "name": "a", "path": "/w/a.exit"}],
+        [{"content": 1, "exit_file_absent": False, "name": "a", "path": "/w/a.exit"}],
+        [{"content": None, "exit_file_absent": 0, "name": "a", "path": "/w/a.exit"}],
+        [
+            {
+                "content": None,
+                "exit_file_absent": True,
+                "name": "a",
+                "path": "/w/a.exit",
+                "extra": 0,
+            }
+        ],
+        [{"content": None, "exit_file_absent": True, "name": "a"}],
+    ):
+        with pytest.raises(ValueError):
+            tool.exit_read_document(bad)
+
+
+def test_exit_read_matches_the_source_loop(tool: Any) -> None:
+    """Differential proof for the REM-0069 exit reads, rows 154-155.
+
+    The oracle is the loop of
+    ocor-dev-rem-0069/pregate-80a2c854/record_exit_read.py, identical to the
+    pregate-eaae5f0 copy except the base directory, transcribed from the
+    source, not the port: the three fixed names, ``out / f"{name}.exit"``,
+    presence from ``is_file``, ``read_text(encoding="utf-8").strip()`` for
+    present files, None for absent ones and
+    ``json.dumps(rows, indent=2, sort_keys=True)``. The oracle imports no
+    production code.
+    """
+
+    def oracle(base: str, files: dict[str, str]) -> bytes:
+        out = Path(base)
+        rows: list[dict[str, Any]] = []
+        for name in ("guards", "mermaid", "plan"):
+            path = out / f"{name}.exit"
+            exists = str(path) in files
+            content = files[str(path)].strip() if exists else None
+            rows.append(
+                {
+                    "content": content,
+                    "exit_file_absent": not exists,
+                    "name": name,
+                    "path": str(path),
+                }
+            )
+        return (json.dumps(rows, indent=2, sort_keys=True) + "\n").encode()
+
+    for base, files in (
+        (
+            "/w/pregate-80a2c854",
+            {
+                "/w/pregate-80a2c854/guards.exit": " 0\n",
+                "/w/pregate-80a2c854/mermaid.exit": "",
+                "/w/pregate-80a2c854/plan.exit": "1",
+            },
+        ),
+        ("/w/pregate-eaae5f0", {"/w/pregate-eaae5f0/plan.exit": "2\n"}),
+        ("/w/x/", {}),
+    ):
+        assert tool.exit_read_document(
+            tool.exit_read_rows(base, files.get)
+        ) == oracle(base, files)
