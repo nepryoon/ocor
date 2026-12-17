@@ -3349,3 +3349,135 @@ Comando dalla radice con Python 3.12.11:
 - Guard dell'aggregato: `test_kind_teardown_observation.py`, 74 PASS e 558 sottocasi.
 
 Nessun credito alla campagna successiva; sigilli, stato probatorio e claim invariati.
+
+## REM-0075, iterazione 32 di stima 3, senza limite di iterazioni per decisione del PO
+
+Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa iterazione;
+i lavori precedenti sono di Codex (OpenAI, `gpt-6.3-astra`).
+Iterazione 32, ciclo 0. Inventario residuo rimisurato e contratto prima del RED
+sulla riga 145, la prima riga residua in ordine di tabella non ancora coperta.
+Passaggio di mano ricontrollato prima dell'uso: HEAD `dc8813f1`, worktree pulito,
+inventario rieseguito e coincidente con quello ereditato.
+
+### Inventario residuo rimisurato
+
+Comando: estrazione delle tre colonne fra backtick delle righe 111–315 di
+questo dossier, scarto delle sette righe `ops` e dei cinque nomi già trasferiti
+(`check_evidence.py`, `ast_compare.py`, `register_control_plane.py`,
+`supply_chain.py`, `supply_scan.py`), verifica della presenza di ciascun
+percorso nella posizione originale `~/.ocor-codex/<percorso>` con
+`os.path.isfile` senza link e confronto dello SHA-256 dichiarato.
+
+Esito: 205 righe di tabella, 156 residue; 143 presenti nella posizione
+originale con digest coincidente; 13 assenti dalla posizione originale e
+coperte dalle fonti alternative dichiarate (2 dai file
+`rem-0019-marker/modules.py` e `run_nodes.py`, 2 da
+`rem0019-assembly-20261014/qualification_reports.py` e
+`rem0019-codex-20261012/gates.py`, 9 dai log del 20261011–20261012); nessun
+digest difforme. Coincide con la misura registrata all'iterazione 10 e
+rimisurata alle iterazioni 25–31.
+
+Dopo il port della riga 144 all'iterazione 31, la riga 145 è la prima riga
+residua in ordine di tabella non ancora coperta.
+
+### Sorgente
+
+- `infoc-audit-20261012/probe_c8.py`, riga 145 dell'inventario, SHA-256
+  `fa02e6ff0109367130427d6a99efef907b25f33dd5665959913242516029bf75`, presente
+  nella posizione originale con digest coincidente; riscontro
+  `development/EXECUTION_STATE.json:98600`.
+- La classificazione dell'iterazione 10 raggruppa la riga con le righe 143, 144
+  e 177: «Osservazioni delle sonde INFO-A, INFO-C e RVW-03 su isolamento,
+  persistenza, quota, stop e autorizzazione. Risultati dei confronti usati
+  negli audit di REM-0025–0027 e REM-0024, senza credito di qualifica». La
+  sonda avvia un `ToolCallRuntime` reale con i suoi collaboratori in processo e
+  misura: C8-0 lo stop accettato prima di `invoke`, che deve essere rifiutato;
+  C8-1 lo stop accettato dentro `Budget.consume`, cioè dopo `guard_dispatch` e
+  prima di `sandbox.execute`, con l'istante del primo effetto, l'epoch della
+  ricevuta e quello del controller; C8-2 lo stop accettato mentre gira la prima
+  chiamata di tool della stessa espressione, con il ritardo fra l'accettazione
+  e il successivo effetto; C8-3 una lease emessa prima dello stop e usata dopo
+  il reset a doppio controllo con la nuova epoch. Restano fuori l'avvio del
+  runtime, i thread che attivano lo stop, la sandbox, il budget e ogni attesa:
+  le osservazioni arrivano come dati in ingresso.
+
+### Port
+
+Solo logica pura: nessun processo, thread, Docker, filesystem, rete o tempo
+reale; le osservazioni raccolte dalla sonda arrivano come dati in ingresso.
+
+- `stop_before_invoke(outcome, effects)`: il record C8-0. `outcome` è
+  `ACCEPTED` o un reason code, `effects` un conteggio intero non negativo.
+  `refused_before_effect` è vero solo con esito diverso da `ACCEPTED` e nessun
+  effetto.
+- `stop_after_dispatch(outcome, effects, effect_monotonic, stop_accepted_monotonic, receipt_stop_epoch, controller_epoch, controller_status)`:
+  il record C8-1. `effect_monotonic` è `None` senza effetti e un tempo finito
+  non negativo con almeno un effetto; `stop_accepted_monotonic` un tempo finito
+  non negativo. `effect_after_stop_acceptance` confronta i due istanti, e
+  `receipt_epoch_matches_controller` è vero solo con ricevuta presente uguale
+  all'epoch del controller.
+- `stop_during_tool_call(outcome, result, effects, effect_monotonic, stop_accepted_monotonic, total_seconds, controller_status)`:
+  il record C8-2. `result` è `None` o una lista di testi non vuoti;
+  `stop_accepted_monotonic` è `None` se lo stop non è stato accettato.
+  `seconds_from_stop_acceptance_to_tool_effect` è la differenza arrotondata a
+  tre decimali, `None` senza uno dei due istanti; `next_effect_within_10s`
+  applica il bersaglio di ADD v1.3 §5.5: vero se nessun effetto segue lo stop,
+  oppure se il primo effetto successivo arriva entro 10 s.
+- `pre_stop_lease_after_reset(outcome, effects, lease_issued_at_epoch, controller_epoch, receipt_stop_epoch)`:
+  il record C8-3. `pre_stop_lease_reenabled` è la formula del sorgente
+  (`outcome == "ACCEPTED"`), `lease_epoch_is_current` confronta l'epoch della
+  lease con quella del controller.
+
+Ogni funzione rifiuta con `ValueError` tipi sbagliati, booleani al posto di
+interi, interi negativi dove servono conteggi o epoch, numeri non finiti,
+stringhe vuote dove serve uno status o un esito, effetti incoerenti con
+l'istante del primo effetto e consegne con chiavi mancanti o in più.
+
+### Oracoli
+
+Dal sorgente, righe 88–97, 100–119, 122–147 e 149–168, e dal riscontro:
+
+- `stop_before_invoke`: tabella di verità su due esiti e due conteggi,
+  confrontata con la formula del sorgente.
+- `stop_after_dispatch`: il confronto degli istanti per coppie ordinate e
+  invertite; la corrispondenza delle epoch per ricevuta assente, uguale e
+  diversa.
+- `stop_during_tool_call`: la differenza arrotondata su coppie note, il caso
+  senza istanti e il bersaglio dei 10 s sul confine (9,999 / 10,0 / 10,001) e su
+  un effetto anteriore allo stop.
+- `pre_stop_lease_after_reset`: `pre_stop_lease_reenabled` per i due esiti e
+  `lease_epoch_is_current` per epoch uguali e diverse.
+
+Controprove: per ogni funzione, tipi sbagliati (`None` dove serve un valore,
+bool al posto di intero, float al posto di intero, interi al posto delle
+stringhe, mapping al posto di liste, stringhe vuote, numeri non finiti) sono
+rifiutati con `ValueError`.
+
+### Limiti
+
+Non esegue il runtime, non avvia thread, sandbox o broker e non legge il
+repository: riproduce i soli predicati sulle osservazioni, al digest
+dichiarato. Non attesta che il runtime reale abbia prodotto quelle
+osservazioni né che il difetto osservato esista nel runtime corrente: i
+risultati sono diagnostici, senza credito di qualifica. Le righe 146–155 e 177
+restano da portare. Rollback per revert del passo.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0019.py -k 'stop_before_invoke or stop_after_dispatch or stop_during_tool_call or pre_stop_lease_after_reset' --tb=line`.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (funzioni assenti, modulo al commit precedente) | uscita 1, 4 FAILED con `AttributeError` | grezza `f8218ec6f95c431cd0dce7a456c0924cccf8572227a92547c061951b80a417b6` |
+| GREEN | uscita 0, 4 PASS | grezza `ea1fe1918574f8f0fe6e73dcc5610d5b66d2de0e2b2ee635e56c91e51815932f`; modulo intero: 191 PASS, zero skip |
+
+- Regressione `ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py --tb=short`: 802 PASS, zero skip.
+- `ruff 0.13.1` sui due file: PASS. `mypy --strict` sul modulo: PASS.
+  `validate_language_policy.py`: PASS. `validate_rccad.py`: PASS_LOCAL_PRECHECK.
+  `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension`:
+  PASS, 37 controlli PASS e 2 NOT_EXECUTED. `validate_evidence_input_drift.py --root .`:
+  PASS, nessun finding.
+- Guard dell'aggregato: `test_kind_teardown_observation.py`, 74 PASS e 558 sottocasi.
+
+Nessun credito alla campagna successiva; sigilli, stato probatorio e claim invariati.

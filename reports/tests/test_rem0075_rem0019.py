@@ -2823,3 +2823,175 @@ def test_quota_natural_scheduling(tool: Any) -> None:
     ):
         with pytest.raises(ValueError):
             tool.quota_natural_scheduling(**(valid | bad))
+
+
+def test_stop_before_invoke(tool: Any) -> None:
+    assert tool.stop_before_invoke("STOP_BOUND_DENIED", 0) == {
+        "effects": 0,
+        "outcome": "STOP_BOUND_DENIED",
+        "refused_before_effect": True,
+    }
+    for outcome in ("ACCEPTED", "STOP_BOUND_DENIED"):
+        for effects in (0, 1):
+            assert tool.stop_before_invoke(outcome, effects)[
+                "refused_before_effect"
+            ] is (outcome != "ACCEPTED" and effects == 0)
+    valid = dict(outcome="STOP_BOUND_DENIED", effects=0)
+    for bad in (
+        {"outcome": 1},
+        {"outcome": ""},
+        {"effects": True},
+        {"effects": -1},
+        {"effects": 0.0},
+    ):
+        with pytest.raises(ValueError):
+            tool.stop_before_invoke(**(valid | bad))
+
+
+def test_stop_after_dispatch(tool: Any) -> None:
+    assert tool.stop_after_dispatch("ACCEPTED", 1, 10.0, 5.0, 0, 1, "STOPPING") == {
+        "controller_epoch": 1,
+        "controller_status": "STOPPING",
+        "effect_after_stop_acceptance": True,
+        "effects": 1,
+        "outcome": "ACCEPTED",
+        "receipt_epoch_matches_controller": False,
+        "receipt_stop_epoch": 0,
+    }
+    for effect, accepted in ((10.0, 5.0), (5.0, 10.0), (5.0, 5.0)):
+        assert tool.stop_after_dispatch(
+            "ACCEPTED", 1, effect, accepted, 0, 1, "STOPPING"
+        )["effect_after_stop_acceptance"] is (effect > accepted)
+    for receipt in (None, 1, 2):
+        assert tool.stop_after_dispatch(
+            "ACCEPTED", 0, None, 5.0, receipt, 1, "STOPPING"
+        )["receipt_epoch_matches_controller"] is (receipt == 1)
+    valid = dict(
+        outcome="ACCEPTED",
+        effects=1,
+        effect_monotonic=10.0,
+        stop_accepted_monotonic=5.0,
+        receipt_stop_epoch=0,
+        controller_epoch=1,
+        controller_status="STOPPING",
+    )
+    for bad in (
+        {"outcome": 1},
+        {"outcome": ""},
+        {"effects": True},
+        {"effects": -1},
+        {"effects": 1, "effect_monotonic": None},
+        {"effects": 0, "effect_monotonic": 1.0},
+        {"effect_monotonic": -1.0},
+        {"effect_monotonic": float("nan")},
+        {"stop_accepted_monotonic": None},
+        {"stop_accepted_monotonic": -1.0},
+        {"receipt_stop_epoch": True},
+        {"receipt_stop_epoch": -1},
+        {"controller_epoch": True},
+        {"controller_epoch": -1},
+        {"controller_status": ""},
+    ):
+        with pytest.raises(ValueError):
+            tool.stop_after_dispatch(**(valid | bad))
+
+
+def test_stop_during_tool_call(tool: Any) -> None:
+    assert tool.stop_during_tool_call(
+        "ACCEPTED",
+        ["looked up svc", "restarted svc"],
+        1,
+        16.0,
+        5.5,
+        11.0,
+        "STOPPING",
+    ) == {
+        "controller_status": "STOPPING",
+        "effects": 1,
+        "next_effect_within_10s": False,
+        "outcome": "ACCEPTED",
+        "result": ["looked up svc", "restarted svc"],
+        "seconds_from_stop_acceptance_to_tool_effect": 10.5,
+        "stop_accepted": True,
+        "total_seconds": 11.0,
+    }
+    for effect, within in ((15.499, True), (15.5, True), (15.501, False)):
+        assert tool.stop_during_tool_call(
+            "ACCEPTED", None, 1, effect, 5.5, 1.0, "STOPPING"
+        )["next_effect_within_10s"] is within
+    assert tool.stop_during_tool_call(
+        "ACCEPTED", None, 1, 5.499, 5.5, 1.0, "STOPPING"
+    )["next_effect_within_10s"] is True
+    empty = tool.stop_during_tool_call("ACCEPTED", None, 0, None, None, 0.5, "RUNNING")
+    assert empty["seconds_from_stop_acceptance_to_tool_effect"] is None
+    assert empty["stop_accepted"] is False
+    valid = dict(
+        outcome="ACCEPTED",
+        result=None,
+        effects=1,
+        effect_monotonic=16.0,
+        stop_accepted_monotonic=5.5,
+        total_seconds=11.0,
+        controller_status="STOPPING",
+    )
+    for bad in (
+        {"outcome": 1},
+        {"outcome": ""},
+        {"result": "looked up"},
+        {"result": [""]},
+        {"result": [1]},
+        {"effects": True},
+        {"effects": -1},
+        {"effects": 0},
+        {"effects": 2, "effect_monotonic": None},
+        {"effect_monotonic": None},
+        {"effect_monotonic": -1.0},
+        {"stop_accepted_monotonic": -1.0},
+        {"total_seconds": True},
+        {"total_seconds": -1.0},
+        {"total_seconds": float("inf")},
+        {"controller_status": ""},
+    ):
+        with pytest.raises(ValueError):
+            tool.stop_during_tool_call(**(valid | bad))
+
+
+def test_pre_stop_lease_after_reset(tool: Any) -> None:
+    assert tool.pre_stop_lease_after_reset("ACCEPTED", 1, 0, 2, 2) == {
+        "controller_epoch": 2,
+        "effects": 1,
+        "lease_epoch_is_current": False,
+        "lease_issued_at_epoch": 0,
+        "outcome": "ACCEPTED",
+        "pre_stop_lease_reenabled": True,
+        "receipt_stop_epoch": 2,
+    }
+    for outcome in ("ACCEPTED", "STOP_BOUND_DENIED"):
+        assert tool.pre_stop_lease_after_reset(outcome, 0, 0, 2, None)[
+            "pre_stop_lease_reenabled"
+        ] is (outcome == "ACCEPTED")
+    for issued, controller in ((0, 0), (0, 2), (2, 2)):
+        assert tool.pre_stop_lease_after_reset(
+            "STOP_BOUND_DENIED", 0, issued, controller, None
+        )["lease_epoch_is_current"] is (issued == controller)
+    valid = dict(
+        outcome="ACCEPTED",
+        effects=1,
+        lease_issued_at_epoch=0,
+        controller_epoch=2,
+        receipt_stop_epoch=2,
+    )
+    for bad in (
+        {"outcome": 1},
+        {"outcome": ""},
+        {"effects": True},
+        {"effects": -1},
+        {"lease_issued_at_epoch": True},
+        {"lease_issued_at_epoch": -1},
+        {"controller_epoch": True},
+        {"controller_epoch": -1},
+        {"receipt_stop_epoch": True},
+        {"receipt_stop_epoch": -1},
+    ):
+        with pytest.raises(ValueError):
+            tool.pre_stop_lease_after_reset(**(valid | bad))
