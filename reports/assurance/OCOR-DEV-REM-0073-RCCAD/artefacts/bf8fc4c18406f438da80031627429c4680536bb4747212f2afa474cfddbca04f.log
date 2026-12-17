@@ -1,0 +1,3099 @@
+FFFFFFFFFFFFFF..FFFFFFFFFF.FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF. [ 87%]
+FFF.FFFFF.                                                               [100%]
+=================================== FAILURES ===================================
+____________________ test_observation_snapshot_shape[None] _____________________
+
+bad = None
+
+    @pytest.mark.parametrize('bad', [
+        None, [], {}, dict(state(), State=[]), state(running='false'), state(running=1),
+        state(oom=None), state(oom=0), state(restarts=False), state(restarts=0.0),
+        state(restarts=-1), state(identity=''), dict(state(), State={'Running': True}),
+        dict(state(), State={**state()['State'], 'StartedAt': 7}),
+    ])
+    def test_observation_snapshot_shape(bad):
+        for before, after in ((bad, bad), (state(), bad), (bad, state())):
+            with pytest.raises(GUARD.CampaignError):
+>               GUARD.check_stack({'svc': before}, {'svc': after})
+
+reports/tests/test_qualifying_campaign_guard.py:2484:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+initial = {'svc': None}, current = {'svc': None}
+
+    def check_stack(initial: dict[str, Any], current: dict[str, Any]) -> None:
+        if not initial or initial.keys() != current.keys():
+            raise CampaignError("mandatory stack disappeared")
+        for name, before in initial.items():
+            after = current[name]
+>           if (after["Id"] != before["Id"] or after["RestartCount"] != before["RestartCount"]
+                ^^^^^^^^^^^
+                    or after["State"].get("StartedAt") != before["State"].get("StartedAt")
+                    or not after["State"]["Running"] or after["State"].get("OOMKilled")):
+E                   TypeError: 'NoneType' object is not subscriptable
+
+scripts/run_qualifying_campaign.py:879: TypeError
+____________________ test_observation_snapshot_shape[bad1] _____________________
+
+bad = []
+
+    @pytest.mark.parametrize('bad', [
+        None, [], {}, dict(state(), State=[]), state(running='false'), state(running=1),
+        state(oom=None), state(oom=0), state(restarts=False), state(restarts=0.0),
+        state(restarts=-1), state(identity=''), dict(state(), State={'Running': True}),
+        dict(state(), State={**state()['State'], 'StartedAt': 7}),
+    ])
+    def test_observation_snapshot_shape(bad):
+        for before, after in ((bad, bad), (state(), bad), (bad, state())):
+            with pytest.raises(GUARD.CampaignError):
+>               GUARD.check_stack({'svc': before}, {'svc': after})
+
+reports/tests/test_qualifying_campaign_guard.py:2484:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+initial = {'svc': []}, current = {'svc': []}
+
+    def check_stack(initial: dict[str, Any], current: dict[str, Any]) -> None:
+        if not initial or initial.keys() != current.keys():
+            raise CampaignError("mandatory stack disappeared")
+        for name, before in initial.items():
+            after = current[name]
+>           if (after["Id"] != before["Id"] or after["RestartCount"] != before["RestartCount"]
+                ^^^^^^^^^^^
+                    or after["State"].get("StartedAt") != before["State"].get("StartedAt")
+                    or not after["State"]["Running"] or after["State"].get("OOMKilled")):
+E                   TypeError: list indices must be integers or slices, not str
+
+scripts/run_qualifying_campaign.py:879: TypeError
+____________________ test_observation_snapshot_shape[bad2] _____________________
+
+bad = {}
+
+    @pytest.mark.parametrize('bad', [
+        None, [], {}, dict(state(), State=[]), state(running='false'), state(running=1),
+        state(oom=None), state(oom=0), state(restarts=False), state(restarts=0.0),
+        state(restarts=-1), state(identity=''), dict(state(), State={'Running': True}),
+        dict(state(), State={**state()['State'], 'StartedAt': 7}),
+    ])
+    def test_observation_snapshot_shape(bad):
+        for before, after in ((bad, bad), (state(), bad), (bad, state())):
+            with pytest.raises(GUARD.CampaignError):
+>               GUARD.check_stack({'svc': before}, {'svc': after})
+
+reports/tests/test_qualifying_campaign_guard.py:2484:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+initial = {'svc': {}}, current = {'svc': {}}
+
+    def check_stack(initial: dict[str, Any], current: dict[str, Any]) -> None:
+        if not initial or initial.keys() != current.keys():
+            raise CampaignError("mandatory stack disappeared")
+        for name, before in initial.items():
+            after = current[name]
+>           if (after["Id"] != before["Id"] or after["RestartCount"] != before["RestartCount"]
+                ^^^^^^^^^^^
+                    or after["State"].get("StartedAt") != before["State"].get("StartedAt")
+                    or not after["State"]["Running"] or after["State"].get("OOMKilled")):
+E                   KeyError: 'Id'
+
+scripts/run_qualifying_campaign.py:879: KeyError
+____________________ test_observation_snapshot_shape[bad3] _____________________
+
+bad = {'Id': 'abc', 'RestartCount': 0, 'State': []}
+
+    @pytest.mark.parametrize('bad', [
+        None, [], {}, dict(state(), State=[]), state(running='false'), state(running=1),
+        state(oom=None), state(oom=0), state(restarts=False), state(restarts=0.0),
+        state(restarts=-1), state(identity=''), dict(state(), State={'Running': True}),
+        dict(state(), State={**state()['State'], 'StartedAt': 7}),
+    ])
+    def test_observation_snapshot_shape(bad):
+        for before, after in ((bad, bad), (state(), bad), (bad, state())):
+            with pytest.raises(GUARD.CampaignError):
+>               GUARD.check_stack({'svc': before}, {'svc': after})
+
+reports/tests/test_qualifying_campaign_guard.py:2484:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+initial = {'svc': {'Id': 'abc', 'RestartCount': 0, 'State': []}}
+current = {'svc': {'Id': 'abc', 'RestartCount': 0, 'State': []}}
+
+    def check_stack(initial: dict[str, Any], current: dict[str, Any]) -> None:
+        if not initial or initial.keys() != current.keys():
+            raise CampaignError("mandatory stack disappeared")
+        for name, before in initial.items():
+            after = current[name]
+            if (after["Id"] != before["Id"] or after["RestartCount"] != before["RestartCount"]
+>                   or after["State"].get("StartedAt") != before["State"].get("StartedAt")
+                       ^^^^^^^^^^^^^^^^^^
+                    or not after["State"]["Running"] or after["State"].get("OOMKilled")):
+E                   AttributeError: 'list' object has no attribute 'get'
+
+scripts/run_qualifying_campaign.py:880: AttributeError
+____________________ test_observation_snapshot_shape[bad4] _____________________
+
+bad = {'Id': 'abc', 'RestartCount': 0, 'State': {'Running': 'false', 'OOMKilled': False}}
+
+    @pytest.mark.parametrize('bad', [
+        None, [], {}, dict(state(), State=[]), state(running='false'), state(running=1),
+        state(oom=None), state(oom=0), state(restarts=False), state(restarts=0.0),
+        state(restarts=-1), state(identity=''), dict(state(), State={'Running': True}),
+        dict(state(), State={**state()['State'], 'StartedAt': 7}),
+    ])
+    def test_observation_snapshot_shape(bad):
+        for before, after in ((bad, bad), (state(), bad), (bad, state())):
+>           with pytest.raises(GUARD.CampaignError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2483: Failed
+____________________ test_observation_snapshot_shape[bad5] _____________________
+
+bad = {'Id': 'abc', 'RestartCount': 0, 'State': {'Running': 1, 'OOMKilled': False}}
+
+    @pytest.mark.parametrize('bad', [
+        None, [], {}, dict(state(), State=[]), state(running='false'), state(running=1),
+        state(oom=None), state(oom=0), state(restarts=False), state(restarts=0.0),
+        state(restarts=-1), state(identity=''), dict(state(), State={'Running': True}),
+        dict(state(), State={**state()['State'], 'StartedAt': 7}),
+    ])
+    def test_observation_snapshot_shape(bad):
+        for before, after in ((bad, bad), (state(), bad), (bad, state())):
+>           with pytest.raises(GUARD.CampaignError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2483: Failed
+____________________ test_observation_snapshot_shape[bad6] _____________________
+
+bad = {'Id': 'abc', 'RestartCount': 0, 'State': {'Running': True, 'OOMKilled': None}}
+
+    @pytest.mark.parametrize('bad', [
+        None, [], {}, dict(state(), State=[]), state(running='false'), state(running=1),
+        state(oom=None), state(oom=0), state(restarts=False), state(restarts=0.0),
+        state(restarts=-1), state(identity=''), dict(state(), State={'Running': True}),
+        dict(state(), State={**state()['State'], 'StartedAt': 7}),
+    ])
+    def test_observation_snapshot_shape(bad):
+        for before, after in ((bad, bad), (state(), bad), (bad, state())):
+>           with pytest.raises(GUARD.CampaignError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2483: Failed
+____________________ test_observation_snapshot_shape[bad7] _____________________
+
+bad = {'Id': 'abc', 'RestartCount': 0, 'State': {'Running': True, 'OOMKilled': 0}}
+
+    @pytest.mark.parametrize('bad', [
+        None, [], {}, dict(state(), State=[]), state(running='false'), state(running=1),
+        state(oom=None), state(oom=0), state(restarts=False), state(restarts=0.0),
+        state(restarts=-1), state(identity=''), dict(state(), State={'Running': True}),
+        dict(state(), State={**state()['State'], 'StartedAt': 7}),
+    ])
+    def test_observation_snapshot_shape(bad):
+        for before, after in ((bad, bad), (state(), bad), (bad, state())):
+>           with pytest.raises(GUARD.CampaignError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2483: Failed
+____________________ test_observation_snapshot_shape[bad8] _____________________
+
+bad = {'Id': 'abc', 'RestartCount': False, 'State': {'Running': True, 'OOMKilled': False}}
+
+    @pytest.mark.parametrize('bad', [
+        None, [], {}, dict(state(), State=[]), state(running='false'), state(running=1),
+        state(oom=None), state(oom=0), state(restarts=False), state(restarts=0.0),
+        state(restarts=-1), state(identity=''), dict(state(), State={'Running': True}),
+        dict(state(), State={**state()['State'], 'StartedAt': 7}),
+    ])
+    def test_observation_snapshot_shape(bad):
+        for before, after in ((bad, bad), (state(), bad), (bad, state())):
+>           with pytest.raises(GUARD.CampaignError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2483: Failed
+____________________ test_observation_snapshot_shape[bad9] _____________________
+
+bad = {'Id': 'abc', 'RestartCount': 0.0, 'State': {'Running': True, 'OOMKilled': False}}
+
+    @pytest.mark.parametrize('bad', [
+        None, [], {}, dict(state(), State=[]), state(running='false'), state(running=1),
+        state(oom=None), state(oom=0), state(restarts=False), state(restarts=0.0),
+        state(restarts=-1), state(identity=''), dict(state(), State={'Running': True}),
+        dict(state(), State={**state()['State'], 'StartedAt': 7}),
+    ])
+    def test_observation_snapshot_shape(bad):
+        for before, after in ((bad, bad), (state(), bad), (bad, state())):
+>           with pytest.raises(GUARD.CampaignError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2483: Failed
+____________________ test_observation_snapshot_shape[bad10] ____________________
+
+bad = {'Id': 'abc', 'RestartCount': -1, 'State': {'Running': True, 'OOMKilled': False}}
+
+    @pytest.mark.parametrize('bad', [
+        None, [], {}, dict(state(), State=[]), state(running='false'), state(running=1),
+        state(oom=None), state(oom=0), state(restarts=False), state(restarts=0.0),
+        state(restarts=-1), state(identity=''), dict(state(), State={'Running': True}),
+        dict(state(), State={**state()['State'], 'StartedAt': 7}),
+    ])
+    def test_observation_snapshot_shape(bad):
+        for before, after in ((bad, bad), (state(), bad), (bad, state())):
+>           with pytest.raises(GUARD.CampaignError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2483: Failed
+____________________ test_observation_snapshot_shape[bad11] ____________________
+
+bad = {'Id': '', 'RestartCount': 0, 'State': {'Running': True, 'OOMKilled': False}}
+
+    @pytest.mark.parametrize('bad', [
+        None, [], {}, dict(state(), State=[]), state(running='false'), state(running=1),
+        state(oom=None), state(oom=0), state(restarts=False), state(restarts=0.0),
+        state(restarts=-1), state(identity=''), dict(state(), State={'Running': True}),
+        dict(state(), State={**state()['State'], 'StartedAt': 7}),
+    ])
+    def test_observation_snapshot_shape(bad):
+        for before, after in ((bad, bad), (state(), bad), (bad, state())):
+>           with pytest.raises(GUARD.CampaignError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2483: Failed
+____________________ test_observation_snapshot_shape[bad12] ____________________
+
+bad = {'Id': 'abc', 'RestartCount': 0, 'State': {'Running': True}}
+
+    @pytest.mark.parametrize('bad', [
+        None, [], {}, dict(state(), State=[]), state(running='false'), state(running=1),
+        state(oom=None), state(oom=0), state(restarts=False), state(restarts=0.0),
+        state(restarts=-1), state(identity=''), dict(state(), State={'Running': True}),
+        dict(state(), State={**state()['State'], 'StartedAt': 7}),
+    ])
+    def test_observation_snapshot_shape(bad):
+        for before, after in ((bad, bad), (state(), bad), (bad, state())):
+>           with pytest.raises(GUARD.CampaignError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2483: Failed
+____________________ test_observation_snapshot_shape[bad13] ____________________
+
+bad = {'Id': 'abc', 'RestartCount': 0, 'State': {'Running': True, 'OOMKilled': False, 'StartedAt': 7}}
+
+    @pytest.mark.parametrize('bad', [
+        None, [], {}, dict(state(), State=[]), state(running='false'), state(running=1),
+        state(oom=None), state(oom=0), state(restarts=False), state(restarts=0.0),
+        state(restarts=-1), state(identity=''), dict(state(), State={'Running': True}),
+        dict(state(), State={**state()['State'], 'StartedAt': 7}),
+    ])
+    def test_observation_snapshot_shape(bad):
+        for before, after in ((bad, bad), (state(), bad), (bad, state())):
+>           with pytest.raises(GUARD.CampaignError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2483: Failed
+__________________ test_observation_docker[duplicate-id-True] __________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018cad07a0>
+kind = True, fault = 'duplicate-id'
+
+    @pytest.mark.parametrize('kind', [True, False])
+    @pytest.mark.parametrize('fault', [
+        'good', 'duplicate-id', 'duplicate-name', 'duplicate-listing', 'duplicate-key',
+        'wrong-id', 'wrong-name', 'missing', 'extra', 'non-list', 'wrong-label',
+        'bad-state', 'bad-count', 'invalid-utf8', 'nonfinite', 'surrogate', 'underflow',
+    ])
+    def test_observation_docker(monkeypatch, kind, fault):
+        import json
+        row = observation_row(kind)
+        listing = row['Id'][:12] + '\n'
+        rows = [row]
+        if fault == 'duplicate-listing':
+            listing *= 2
+        if fault == 'duplicate-id':
+            rows.append(dict(row, Name=row['Name'] + '2'))
+        if fault in ('duplicate-name', 'extra'):
+            rows.append(dict(row, Id='b' * 64))
+            if fault == 'duplicate-name':
+                listing += 'b' * 12 + '\n'
+        if fault == 'missing':
+            rows.clear()
+        if fault == 'wrong-id':
+            row['Id'] = 'b' * 64
+        if fault == 'wrong-name':
+            row['Name'] = '/external'
+        if fault == 'wrong-label':
+            row['Config']['Labels'] = []
+        if fault == 'bad-state':
+            row['State']['Running'] = 'false'
+        if fault == 'bad-count':
+            row['RestartCount'] = False
+        raw = json.dumps(row if fault == 'non-list' else rows)
+        extras = {'duplicate-key': '"RestartCount":0', 'nonfinite': '"x":NaN',
+                  'surrogate': r'"x":"\udfff"', 'underflow': '"x":1e-500'}
+        if fault in extras:
+            raw = raw.replace('{', '{' + extras[fault] + ',', 1)
+        if fault == 'invalid-utf8':
+            raw = b'\xff'
+        props = 'ActiveState=active\nNRestarts=0\nMainPID=1\n'
+        if fault == 'good':
+            assert len(observation_read(monkeypatch, kind, listing, raw, props)) == (2 if kind else 1)
+        else:
+            with pytest.raises(GUARD.CampaignError):
+>               observation_read(monkeypatch, kind, listing, raw, props)
+
+reports/tests/test_qualifying_campaign_guard.py:2548:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+reports/tests/test_qualifying_campaign_guard.py:2502: in observation_read
+    return GUARD.inspect_kubernetes_runtimes_raw() if kind else GUARD.inspect_stack()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/run_qualifying_campaign.py:923: in inspect_kubernetes_runtimes_raw
+    result = kind_observer.run_probe(["docker", "exec", node["Id"], "systemctl", "show", service,
+scripts/observe_kind_teardown.py:163: in run_probe
+    result: subprocess.CompletedProcess[str] = subprocess.run(command, **options)
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+args = (['docker', 'exec', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'systemctl', 'show', 'containerd', ...],)
+kwargs = {'capture_output': True, 'text': True, 'timeout': 10, 'check': True}
+
+    def read(*args, **kwargs):
+>       return SimpleNamespace(stdout=replies.pop(0), returncode=0)
+                                      ^^^^^^^^^^^^^^
+E       IndexError: pop from empty list
+
+reports/tests/test_qualifying_campaign_guard.py:2500: IndexError
+_________________ test_observation_docker[duplicate-id-False] __________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018cad9c70>
+kind = False, fault = 'duplicate-id'
+
+    @pytest.mark.parametrize('kind', [True, False])
+    @pytest.mark.parametrize('fault', [
+        'good', 'duplicate-id', 'duplicate-name', 'duplicate-listing', 'duplicate-key',
+        'wrong-id', 'wrong-name', 'missing', 'extra', 'non-list', 'wrong-label',
+        'bad-state', 'bad-count', 'invalid-utf8', 'nonfinite', 'surrogate', 'underflow',
+    ])
+    def test_observation_docker(monkeypatch, kind, fault):
+        import json
+        row = observation_row(kind)
+        listing = row['Id'][:12] + '\n'
+        rows = [row]
+        if fault == 'duplicate-listing':
+            listing *= 2
+        if fault == 'duplicate-id':
+            rows.append(dict(row, Name=row['Name'] + '2'))
+        if fault in ('duplicate-name', 'extra'):
+            rows.append(dict(row, Id='b' * 64))
+            if fault == 'duplicate-name':
+                listing += 'b' * 12 + '\n'
+        if fault == 'missing':
+            rows.clear()
+        if fault == 'wrong-id':
+            row['Id'] = 'b' * 64
+        if fault == 'wrong-name':
+            row['Name'] = '/external'
+        if fault == 'wrong-label':
+            row['Config']['Labels'] = []
+        if fault == 'bad-state':
+            row['State']['Running'] = 'false'
+        if fault == 'bad-count':
+            row['RestartCount'] = False
+        raw = json.dumps(row if fault == 'non-list' else rows)
+        extras = {'duplicate-key': '"RestartCount":0', 'nonfinite': '"x":NaN',
+                  'surrogate': r'"x":"\udfff"', 'underflow': '"x":1e-500'}
+        if fault in extras:
+            raw = raw.replace('{', '{' + extras[fault] + ',', 1)
+        if fault == 'invalid-utf8':
+            raw = b'\xff'
+        props = 'ActiveState=active\nNRestarts=0\nMainPID=1\n'
+        if fault == 'good':
+            assert len(observation_read(monkeypatch, kind, listing, raw, props)) == (2 if kind else 1)
+        else:
+>           with pytest.raises(GUARD.CampaignError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2547: Failed
+_________________ test_observation_docker[duplicate-name-True] _________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018cadb8c0>
+kind = True, fault = 'duplicate-name'
+
+    @pytest.mark.parametrize('kind', [True, False])
+    @pytest.mark.parametrize('fault', [
+        'good', 'duplicate-id', 'duplicate-name', 'duplicate-listing', 'duplicate-key',
+        'wrong-id', 'wrong-name', 'missing', 'extra', 'non-list', 'wrong-label',
+        'bad-state', 'bad-count', 'invalid-utf8', 'nonfinite', 'surrogate', 'underflow',
+    ])
+    def test_observation_docker(monkeypatch, kind, fault):
+        import json
+        row = observation_row(kind)
+        listing = row['Id'][:12] + '\n'
+        rows = [row]
+        if fault == 'duplicate-listing':
+            listing *= 2
+        if fault == 'duplicate-id':
+            rows.append(dict(row, Name=row['Name'] + '2'))
+        if fault in ('duplicate-name', 'extra'):
+            rows.append(dict(row, Id='b' * 64))
+            if fault == 'duplicate-name':
+                listing += 'b' * 12 + '\n'
+        if fault == 'missing':
+            rows.clear()
+        if fault == 'wrong-id':
+            row['Id'] = 'b' * 64
+        if fault == 'wrong-name':
+            row['Name'] = '/external'
+        if fault == 'wrong-label':
+            row['Config']['Labels'] = []
+        if fault == 'bad-state':
+            row['State']['Running'] = 'false'
+        if fault == 'bad-count':
+            row['RestartCount'] = False
+        raw = json.dumps(row if fault == 'non-list' else rows)
+        extras = {'duplicate-key': '"RestartCount":0', 'nonfinite': '"x":NaN',
+                  'surrogate': r'"x":"\udfff"', 'underflow': '"x":1e-500'}
+        if fault in extras:
+            raw = raw.replace('{', '{' + extras[fault] + ',', 1)
+        if fault == 'invalid-utf8':
+            raw = b'\xff'
+        props = 'ActiveState=active\nNRestarts=0\nMainPID=1\n'
+        if fault == 'good':
+            assert len(observation_read(monkeypatch, kind, listing, raw, props)) == (2 if kind else 1)
+        else:
+            with pytest.raises(GUARD.CampaignError):
+>               observation_read(monkeypatch, kind, listing, raw, props)
+
+reports/tests/test_qualifying_campaign_guard.py:2548:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+reports/tests/test_qualifying_campaign_guard.py:2502: in observation_read
+    return GUARD.inspect_kubernetes_runtimes_raw() if kind else GUARD.inspect_stack()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/run_qualifying_campaign.py:923: in inspect_kubernetes_runtimes_raw
+    result = kind_observer.run_probe(["docker", "exec", node["Id"], "systemctl", "show", service,
+scripts/observe_kind_teardown.py:163: in run_probe
+    result: subprocess.CompletedProcess[str] = subprocess.run(command, **options)
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+args = (['docker', 'exec', 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'systemctl', 'show', 'containerd', ...],)
+kwargs = {'capture_output': True, 'text': True, 'timeout': 10, 'check': True}
+
+    def read(*args, **kwargs):
+>       return SimpleNamespace(stdout=replies.pop(0), returncode=0)
+                                      ^^^^^^^^^^^^^^
+E       IndexError: pop from empty list
+
+reports/tests/test_qualifying_campaign_guard.py:2500: IndexError
+________________ test_observation_docker[duplicate-name-False] _________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018cad8a40>
+kind = False, fault = 'duplicate-name'
+
+    @pytest.mark.parametrize('kind', [True, False])
+    @pytest.mark.parametrize('fault', [
+        'good', 'duplicate-id', 'duplicate-name', 'duplicate-listing', 'duplicate-key',
+        'wrong-id', 'wrong-name', 'missing', 'extra', 'non-list', 'wrong-label',
+        'bad-state', 'bad-count', 'invalid-utf8', 'nonfinite', 'surrogate', 'underflow',
+    ])
+    def test_observation_docker(monkeypatch, kind, fault):
+        import json
+        row = observation_row(kind)
+        listing = row['Id'][:12] + '\n'
+        rows = [row]
+        if fault == 'duplicate-listing':
+            listing *= 2
+        if fault == 'duplicate-id':
+            rows.append(dict(row, Name=row['Name'] + '2'))
+        if fault in ('duplicate-name', 'extra'):
+            rows.append(dict(row, Id='b' * 64))
+            if fault == 'duplicate-name':
+                listing += 'b' * 12 + '\n'
+        if fault == 'missing':
+            rows.clear()
+        if fault == 'wrong-id':
+            row['Id'] = 'b' * 64
+        if fault == 'wrong-name':
+            row['Name'] = '/external'
+        if fault == 'wrong-label':
+            row['Config']['Labels'] = []
+        if fault == 'bad-state':
+            row['State']['Running'] = 'false'
+        if fault == 'bad-count':
+            row['RestartCount'] = False
+        raw = json.dumps(row if fault == 'non-list' else rows)
+        extras = {'duplicate-key': '"RestartCount":0', 'nonfinite': '"x":NaN',
+                  'surrogate': r'"x":"\udfff"', 'underflow': '"x":1e-500'}
+        if fault in extras:
+            raw = raw.replace('{', '{' + extras[fault] + ',', 1)
+        if fault == 'invalid-utf8':
+            raw = b'\xff'
+        props = 'ActiveState=active\nNRestarts=0\nMainPID=1\n'
+        if fault == 'good':
+            assert len(observation_read(monkeypatch, kind, listing, raw, props)) == (2 if kind else 1)
+        else:
+>           with pytest.raises(GUARD.CampaignError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2547: Failed
+_______________ test_observation_docker[duplicate-listing-True] ________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018cada930>
+kind = True, fault = 'duplicate-listing'
+
+    @pytest.mark.parametrize('kind', [True, False])
+    @pytest.mark.parametrize('fault', [
+        'good', 'duplicate-id', 'duplicate-name', 'duplicate-listing', 'duplicate-key',
+        'wrong-id', 'wrong-name', 'missing', 'extra', 'non-list', 'wrong-label',
+        'bad-state', 'bad-count', 'invalid-utf8', 'nonfinite', 'surrogate', 'underflow',
+    ])
+    def test_observation_docker(monkeypatch, kind, fault):
+        import json
+        row = observation_row(kind)
+        listing = row['Id'][:12] + '\n'
+        rows = [row]
+        if fault == 'duplicate-listing':
+            listing *= 2
+        if fault == 'duplicate-id':
+            rows.append(dict(row, Name=row['Name'] + '2'))
+        if fault in ('duplicate-name', 'extra'):
+            rows.append(dict(row, Id='b' * 64))
+            if fault == 'duplicate-name':
+                listing += 'b' * 12 + '\n'
+        if fault == 'missing':
+            rows.clear()
+        if fault == 'wrong-id':
+            row['Id'] = 'b' * 64
+        if fault == 'wrong-name':
+            row['Name'] = '/external'
+        if fault == 'wrong-label':
+            row['Config']['Labels'] = []
+        if fault == 'bad-state':
+            row['State']['Running'] = 'false'
+        if fault == 'bad-count':
+            row['RestartCount'] = False
+        raw = json.dumps(row if fault == 'non-list' else rows)
+        extras = {'duplicate-key': '"RestartCount":0', 'nonfinite': '"x":NaN',
+                  'surrogate': r'"x":"\udfff"', 'underflow': '"x":1e-500'}
+        if fault in extras:
+            raw = raw.replace('{', '{' + extras[fault] + ',', 1)
+        if fault == 'invalid-utf8':
+            raw = b'\xff'
+        props = 'ActiveState=active\nNRestarts=0\nMainPID=1\n'
+        if fault == 'good':
+            assert len(observation_read(monkeypatch, kind, listing, raw, props)) == (2 if kind else 1)
+        else:
+>           with pytest.raises(GUARD.CampaignError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2547: Failed
+_______________ test_observation_docker[duplicate-listing-False] _______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018cadb530>
+kind = False, fault = 'duplicate-listing'
+
+    @pytest.mark.parametrize('kind', [True, False])
+    @pytest.mark.parametrize('fault', [
+        'good', 'duplicate-id', 'duplicate-name', 'duplicate-listing', 'duplicate-key',
+        'wrong-id', 'wrong-name', 'missing', 'extra', 'non-list', 'wrong-label',
+        'bad-state', 'bad-count', 'invalid-utf8', 'nonfinite', 'surrogate', 'underflow',
+    ])
+    def test_observation_docker(monkeypatch, kind, fault):
+        import json
+        row = observation_row(kind)
+        listing = row['Id'][:12] + '\n'
+        rows = [row]
+        if fault == 'duplicate-listing':
+            listing *= 2
+        if fault == 'duplicate-id':
+            rows.append(dict(row, Name=row['Name'] + '2'))
+        if fault in ('duplicate-name', 'extra'):
+            rows.append(dict(row, Id='b' * 64))
+            if fault == 'duplicate-name':
+                listing += 'b' * 12 + '\n'
+        if fault == 'missing':
+            rows.clear()
+        if fault == 'wrong-id':
+            row['Id'] = 'b' * 64
+        if fault == 'wrong-name':
+            row['Name'] = '/external'
+        if fault == 'wrong-label':
+            row['Config']['Labels'] = []
+        if fault == 'bad-state':
+            row['State']['Running'] = 'false'
+        if fault == 'bad-count':
+            row['RestartCount'] = False
+        raw = json.dumps(row if fault == 'non-list' else rows)
+        extras = {'duplicate-key': '"RestartCount":0', 'nonfinite': '"x":NaN',
+                  'surrogate': r'"x":"\udfff"', 'underflow': '"x":1e-500'}
+        if fault in extras:
+            raw = raw.replace('{', '{' + extras[fault] + ',', 1)
+        if fault == 'invalid-utf8':
+            raw = b'\xff'
+        props = 'ActiveState=active\nNRestarts=0\nMainPID=1\n'
+        if fault == 'good':
+            assert len(observation_read(monkeypatch, kind, listing, raw, props)) == (2 if kind else 1)
+        else:
+>           with pytest.raises(GUARD.CampaignError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2547: Failed
+_________________ test_observation_docker[duplicate-key-True] __________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018cadacc0>
+kind = True, fault = 'duplicate-key'
+
+    @pytest.mark.parametrize('kind', [True, False])
+    @pytest.mark.parametrize('fault', [
+        'good', 'duplicate-id', 'duplicate-name', 'duplicate-listing', 'duplicate-key',
+        'wrong-id', 'wrong-name', 'missing', 'extra', 'non-list', 'wrong-label',
+        'bad-state', 'bad-count', 'invalid-utf8', 'nonfinite', 'surrogate', 'underflow',
+    ])
+    def test_observation_docker(monkeypatch, kind, fault):
+        import json
+        row = observation_row(kind)
+        listing = row['Id'][:12] + '\n'
+        rows = [row]
+        if fault == 'duplicate-listing':
+            listing *= 2
+        if fault == 'duplicate-id':
+            rows.append(dict(row, Name=row['Name'] + '2'))
+        if fault in ('duplicate-name', 'extra'):
+            rows.append(dict(row, Id='b' * 64))
+            if fault == 'duplicate-name':
+                listing += 'b' * 12 + '\n'
+        if fault == 'missing':
+            rows.clear()
+        if fault == 'wrong-id':
+            row['Id'] = 'b' * 64
+        if fault == 'wrong-name':
+            row['Name'] = '/external'
+        if fault == 'wrong-label':
+            row['Config']['Labels'] = []
+        if fault == 'bad-state':
+            row['State']['Running'] = 'false'
+        if fault == 'bad-count':
+            row['RestartCount'] = False
+        raw = json.dumps(row if fault == 'non-list' else rows)
+        extras = {'duplicate-key': '"RestartCount":0', 'nonfinite': '"x":NaN',
+                  'surrogate': r'"x":"\udfff"', 'underflow': '"x":1e-500'}
+        if fault in extras:
+            raw = raw.replace('{', '{' + extras[fault] + ',', 1)
+        if fault == 'invalid-utf8':
+            raw = b'\xff'
+        props = 'ActiveState=active\nNRestarts=0\nMainPID=1\n'
+        if fault == 'good':
+            assert len(observation_read(monkeypatch, kind, listing, raw, props)) == (2 if kind else 1)
+        else:
+>           with pytest.raises(GUARD.CampaignError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2547: Failed
+_________________ test_observation_docker[duplicate-key-False] _________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018cadab70>
+kind = False, fault = 'duplicate-key'
+
+    @pytest.mark.parametrize('kind', [True, False])
+    @pytest.mark.parametrize('fault', [
+        'good', 'duplicate-id', 'duplicate-name', 'duplicate-listing', 'duplicate-key',
+        'wrong-id', 'wrong-name', 'missing', 'extra', 'non-list', 'wrong-label',
+        'bad-state', 'bad-count', 'invalid-utf8', 'nonfinite', 'surrogate', 'underflow',
+    ])
+    def test_observation_docker(monkeypatch, kind, fault):
+        import json
+        row = observation_row(kind)
+        listing = row['Id'][:12] + '\n'
+        rows = [row]
+        if fault == 'duplicate-listing':
+            listing *= 2
+        if fault == 'duplicate-id':
+            rows.append(dict(row, Name=row['Name'] + '2'))
+        if fault in ('duplicate-name', 'extra'):
+            rows.append(dict(row, Id='b' * 64))
+            if fault == 'duplicate-name':
+                listing += 'b' * 12 + '\n'
+        if fault == 'missing':
+            rows.clear()
+        if fault == 'wrong-id':
+            row['Id'] = 'b' * 64
+        if fault == 'wrong-name':
+            row['Name'] = '/external'
+        if fault == 'wrong-label':
+            row['Config']['Labels'] = []
+        if fault == 'bad-state':
+            row['State']['Running'] = 'false'
+        if fault == 'bad-count':
+            row['RestartCount'] = False
+        raw = json.dumps(row if fault == 'non-list' else rows)
+        extras = {'duplicate-key': '"RestartCount":0', 'nonfinite': '"x":NaN',
+                  'surrogate': r'"x":"\udfff"', 'underflow': '"x":1e-500'}
+        if fault in extras:
+            raw = raw.replace('{', '{' + extras[fault] + ',', 1)
+        if fault == 'invalid-utf8':
+            raw = b'\xff'
+        props = 'ActiveState=active\nNRestarts=0\nMainPID=1\n'
+        if fault == 'good':
+            assert len(observation_read(monkeypatch, kind, listing, raw, props)) == (2 if kind else 1)
+        else:
+>           with pytest.raises(GUARD.CampaignError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2547: Failed
+____________________ test_observation_docker[wrong-id-True] ____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018cad0ec0>
+kind = True, fault = 'wrong-id'
+
+    @pytest.mark.parametrize('kind', [True, False])
+    @pytest.mark.parametrize('fault', [
+        'good', 'duplicate-id', 'duplicate-name', 'duplicate-listing', 'duplicate-key',
+        'wrong-id', 'wrong-name', 'missing', 'extra', 'non-list', 'wrong-label',
+        'bad-state', 'bad-count', 'invalid-utf8', 'nonfinite', 'surrogate', 'underflow',
+    ])
+    def test_observation_docker(monkeypatch, kind, fault):
+        import json
+        row = observation_row(kind)
+        listing = row['Id'][:12] + '\n'
+        rows = [row]
+        if fault == 'duplicate-listing':
+            listing *= 2
+        if fault == 'duplicate-id':
+            rows.append(dict(row, Name=row['Name'] + '2'))
+        if fault in ('duplicate-name', 'extra'):
+            rows.append(dict(row, Id='b' * 64))
+            if fault == 'duplicate-name':
+                listing += 'b' * 12 + '\n'
+        if fault == 'missing':
+            rows.clear()
+        if fault == 'wrong-id':
+            row['Id'] = 'b' * 64
+        if fault == 'wrong-name':
+            row['Name'] = '/external'
+        if fault == 'wrong-label':
+            row['Config']['Labels'] = []
+        if fault == 'bad-state':
+            row['State']['Running'] = 'false'
+        if fault == 'bad-count':
+            row['RestartCount'] = False
+        raw = json.dumps(row if fault == 'non-list' else rows)
+        extras = {'duplicate-key': '"RestartCount":0', 'nonfinite': '"x":NaN',
+                  'surrogate': r'"x":"\udfff"', 'underflow': '"x":1e-500'}
+        if fault in extras:
+            raw = raw.replace('{', '{' + extras[fault] + ',', 1)
+        if fault == 'invalid-utf8':
+            raw = b'\xff'
+        props = 'ActiveState=active\nNRestarts=0\nMainPID=1\n'
+        if fault == 'good':
+            assert len(observation_read(monkeypatch, kind, listing, raw, props)) == (2 if kind else 1)
+        else:
+>           with pytest.raises(GUARD.CampaignError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2547: Failed
+___________________ test_observation_docker[wrong-id-False] ____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018cad67e0>
+kind = False, fault = 'wrong-id'
+
+    @pytest.mark.parametrize('kind', [True, False])
+    @pytest.mark.parametrize('fault', [
+        'good', 'duplicate-id', 'duplicate-name', 'duplicate-listing', 'duplicate-key',
+        'wrong-id', 'wrong-name', 'missing', 'extra', 'non-list', 'wrong-label',
+        'bad-state', 'bad-count', 'invalid-utf8', 'nonfinite', 'surrogate', 'underflow',
+    ])
+    def test_observation_docker(monkeypatch, kind, fault):
+        import json
+        row = observation_row(kind)
+        listing = row['Id'][:12] + '\n'
+        rows = [row]
+        if fault == 'duplicate-listing':
+            listing *= 2
+        if fault == 'duplicate-id':
+            rows.append(dict(row, Name=row['Name'] + '2'))
+        if fault in ('duplicate-name', 'extra'):
+            rows.append(dict(row, Id='b' * 64))
+            if fault == 'duplicate-name':
+                listing += 'b' * 12 + '\n'
+        if fault == 'missing':
+            rows.clear()
+        if fault == 'wrong-id':
+            row['Id'] = 'b' * 64
+        if fault == 'wrong-name':
+            row['Name'] = '/external'
+        if fault == 'wrong-label':
+            row['Config']['Labels'] = []
+        if fault == 'bad-state':
+            row['State']['Running'] = 'false'
+        if fault == 'bad-count':
+            row['RestartCount'] = False
+        raw = json.dumps(row if fault == 'non-list' else rows)
+        extras = {'duplicate-key': '"RestartCount":0', 'nonfinite': '"x":NaN',
+                  'surrogate': r'"x":"\udfff"', 'underflow': '"x":1e-500'}
+        if fault in extras:
+            raw = raw.replace('{', '{' + extras[fault] + ',', 1)
+        if fault == 'invalid-utf8':
+            raw = b'\xff'
+        props = 'ActiveState=active\nNRestarts=0\nMainPID=1\n'
+        if fault == 'good':
+            assert len(observation_read(monkeypatch, kind, listing, raw, props)) == (2 if kind else 1)
+        else:
+>           with pytest.raises(GUARD.CampaignError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2547: Failed
+__________________ test_observation_docker[wrong-name-False] ___________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018cad6300>
+kind = False, fault = 'wrong-name'
+
+    @pytest.mark.parametrize('kind', [True, False])
+    @pytest.mark.parametrize('fault', [
+        'good', 'duplicate-id', 'duplicate-name', 'duplicate-listing', 'duplicate-key',
+        'wrong-id', 'wrong-name', 'missing', 'extra', 'non-list', 'wrong-label',
+        'bad-state', 'bad-count', 'invalid-utf8', 'nonfinite', 'surrogate', 'underflow',
+    ])
+    def test_observation_docker(monkeypatch, kind, fault):
+        import json
+        row = observation_row(kind)
+        listing = row['Id'][:12] + '\n'
+        rows = [row]
+        if fault == 'duplicate-listing':
+            listing *= 2
+        if fault == 'duplicate-id':
+            rows.append(dict(row, Name=row['Name'] + '2'))
+        if fault in ('duplicate-name', 'extra'):
+            rows.append(dict(row, Id='b' * 64))
+            if fault == 'duplicate-name':
+                listing += 'b' * 12 + '\n'
+        if fault == 'missing':
+            rows.clear()
+        if fault == 'wrong-id':
+            row['Id'] = 'b' * 64
+        if fault == 'wrong-name':
+            row['Name'] = '/external'
+        if fault == 'wrong-label':
+            row['Config']['Labels'] = []
+        if fault == 'bad-state':
+            row['State']['Running'] = 'false'
+        if fault == 'bad-count':
+            row['RestartCount'] = False
+        raw = json.dumps(row if fault == 'non-list' else rows)
+        extras = {'duplicate-key': '"RestartCount":0', 'nonfinite': '"x":NaN',
+                  'surrogate': r'"x":"\udfff"', 'underflow': '"x":1e-500'}
+        if fault in extras:
+            raw = raw.replace('{', '{' + extras[fault] + ',', 1)
+        if fault == 'invalid-utf8':
+            raw = b'\xff'
+        props = 'ActiveState=active\nNRestarts=0\nMainPID=1\n'
+        if fault == 'good':
+            assert len(observation_read(monkeypatch, kind, listing, raw, props)) == (2 if kind else 1)
+        else:
+>           with pytest.raises(GUARD.CampaignError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2547: Failed
+____________________ test_observation_docker[missing-True] _____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018c9a7da0>
+kind = True, fault = 'missing'
+
+    @pytest.mark.parametrize('kind', [True, False])
+    @pytest.mark.parametrize('fault', [
+        'good', 'duplicate-id', 'duplicate-name', 'duplicate-listing', 'duplicate-key',
+        'wrong-id', 'wrong-name', 'missing', 'extra', 'non-list', 'wrong-label',
+        'bad-state', 'bad-count', 'invalid-utf8', 'nonfinite', 'surrogate', 'underflow',
+    ])
+    def test_observation_docker(monkeypatch, kind, fault):
+        import json
+        row = observation_row(kind)
+        listing = row['Id'][:12] + '\n'
+        rows = [row]
+        if fault == 'duplicate-listing':
+            listing *= 2
+        if fault == 'duplicate-id':
+            rows.append(dict(row, Name=row['Name'] + '2'))
+        if fault in ('duplicate-name', 'extra'):
+            rows.append(dict(row, Id='b' * 64))
+            if fault == 'duplicate-name':
+                listing += 'b' * 12 + '\n'
+        if fault == 'missing':
+            rows.clear()
+        if fault == 'wrong-id':
+            row['Id'] = 'b' * 64
+        if fault == 'wrong-name':
+            row['Name'] = '/external'
+        if fault == 'wrong-label':
+            row['Config']['Labels'] = []
+        if fault == 'bad-state':
+            row['State']['Running'] = 'false'
+        if fault == 'bad-count':
+            row['RestartCount'] = False
+        raw = json.dumps(row if fault == 'non-list' else rows)
+        extras = {'duplicate-key': '"RestartCount":0', 'nonfinite': '"x":NaN',
+                  'surrogate': r'"x":"\udfff"', 'underflow': '"x":1e-500'}
+        if fault in extras:
+            raw = raw.replace('{', '{' + extras[fault] + ',', 1)
+        if fault == 'invalid-utf8':
+            raw = b'\xff'
+        props = 'ActiveState=active\nNRestarts=0\nMainPID=1\n'
+        if fault == 'good':
+            assert len(observation_read(monkeypatch, kind, listing, raw, props)) == (2 if kind else 1)
+        else:
+>           with pytest.raises(GUARD.CampaignError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2547: Failed
+____________________ test_observation_docker[missing-False] ____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018c9a5ee0>
+kind = False, fault = 'missing'
+
+    @pytest.mark.parametrize('kind', [True, False])
+    @pytest.mark.parametrize('fault', [
+        'good', 'duplicate-id', 'duplicate-name', 'duplicate-listing', 'duplicate-key',
+        'wrong-id', 'wrong-name', 'missing', 'extra', 'non-list', 'wrong-label',
+        'bad-state', 'bad-count', 'invalid-utf8', 'nonfinite', 'surrogate', 'underflow',
+    ])
+    def test_observation_docker(monkeypatch, kind, fault):
+        import json
+        row = observation_row(kind)
+        listing = row['Id'][:12] + '\n'
+        rows = [row]
+        if fault == 'duplicate-listing':
+            listing *= 2
+        if fault == 'duplicate-id':
+            rows.append(dict(row, Name=row['Name'] + '2'))
+        if fault in ('duplicate-name', 'extra'):
+            rows.append(dict(row, Id='b' * 64))
+            if fault == 'duplicate-name':
+                listing += 'b' * 12 + '\n'
+        if fault == 'missing':
+            rows.clear()
+        if fault == 'wrong-id':
+            row['Id'] = 'b' * 64
+        if fault == 'wrong-name':
+            row['Name'] = '/external'
+        if fault == 'wrong-label':
+            row['Config']['Labels'] = []
+        if fault == 'bad-state':
+            row['State']['Running'] = 'false'
+        if fault == 'bad-count':
+            row['RestartCount'] = False
+        raw = json.dumps(row if fault == 'non-list' else rows)
+        extras = {'duplicate-key': '"RestartCount":0', 'nonfinite': '"x":NaN',
+                  'surrogate': r'"x":"\udfff"', 'underflow': '"x":1e-500'}
+        if fault in extras:
+            raw = raw.replace('{', '{' + extras[fault] + ',', 1)
+        if fault == 'invalid-utf8':
+            raw = b'\xff'
+        props = 'ActiveState=active\nNRestarts=0\nMainPID=1\n'
+        if fault == 'good':
+            assert len(observation_read(monkeypatch, kind, listing, raw, props)) == (2 if kind else 1)
+        else:
+>           with pytest.raises(GUARD.CampaignError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2547: Failed
+_____________________ test_observation_docker[extra-True] ______________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018c9a5d90>
+kind = True, fault = 'extra'
+
+    @pytest.mark.parametrize('kind', [True, False])
+    @pytest.mark.parametrize('fault', [
+        'good', 'duplicate-id', 'duplicate-name', 'duplicate-listing', 'duplicate-key',
+        'wrong-id', 'wrong-name', 'missing', 'extra', 'non-list', 'wrong-label',
+        'bad-state', 'bad-count', 'invalid-utf8', 'nonfinite', 'surrogate', 'underflow',
+    ])
+    def test_observation_docker(monkeypatch, kind, fault):
+        import json
+        row = observation_row(kind)
+        listing = row['Id'][:12] + '\n'
+        rows = [row]
+        if fault == 'duplicate-listing':
+            listing *= 2
+        if fault == 'duplicate-id':
+            rows.append(dict(row, Name=row['Name'] + '2'))
+        if fault in ('duplicate-name', 'extra'):
+            rows.append(dict(row, Id='b' * 64))
+            if fault == 'duplicate-name':
+                listing += 'b' * 12 + '\n'
+        if fault == 'missing':
+            rows.clear()
+        if fault == 'wrong-id':
+            row['Id'] = 'b' * 64
+        if fault == 'wrong-name':
+            row['Name'] = '/external'
+        if fault == 'wrong-label':
+            row['Config']['Labels'] = []
+        if fault == 'bad-state':
+            row['State']['Running'] = 'false'
+        if fault == 'bad-count':
+            row['RestartCount'] = False
+        raw = json.dumps(row if fault == 'non-list' else rows)
+        extras = {'duplicate-key': '"RestartCount":0', 'nonfinite': '"x":NaN',
+                  'surrogate': r'"x":"\udfff"', 'underflow': '"x":1e-500'}
+        if fault in extras:
+            raw = raw.replace('{', '{' + extras[fault] + ',', 1)
+        if fault == 'invalid-utf8':
+            raw = b'\xff'
+        props = 'ActiveState=active\nNRestarts=0\nMainPID=1\n'
+        if fault == 'good':
+            assert len(observation_read(monkeypatch, kind, listing, raw, props)) == (2 if kind else 1)
+        else:
+            with pytest.raises(GUARD.CampaignError):
+>               observation_read(monkeypatch, kind, listing, raw, props)
+
+reports/tests/test_qualifying_campaign_guard.py:2548:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+reports/tests/test_qualifying_campaign_guard.py:2502: in observation_read
+    return GUARD.inspect_kubernetes_runtimes_raw() if kind else GUARD.inspect_stack()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/run_qualifying_campaign.py:923: in inspect_kubernetes_runtimes_raw
+    result = kind_observer.run_probe(["docker", "exec", node["Id"], "systemctl", "show", service,
+scripts/observe_kind_teardown.py:163: in run_probe
+    result: subprocess.CompletedProcess[str] = subprocess.run(command, **options)
+                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+args = (['docker', 'exec', 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', 'systemctl', 'show', 'containerd', ...],)
+kwargs = {'capture_output': True, 'text': True, 'timeout': 10, 'check': True}
+
+    def read(*args, **kwargs):
+>       return SimpleNamespace(stdout=replies.pop(0), returncode=0)
+                                      ^^^^^^^^^^^^^^
+E       IndexError: pop from empty list
+
+reports/tests/test_qualifying_campaign_guard.py:2500: IndexError
+_____________________ test_observation_docker[extra-False] _____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018c9a6780>
+kind = False, fault = 'extra'
+
+    @pytest.mark.parametrize('kind', [True, False])
+    @pytest.mark.parametrize('fault', [
+        'good', 'duplicate-id', 'duplicate-name', 'duplicate-listing', 'duplicate-key',
+        'wrong-id', 'wrong-name', 'missing', 'extra', 'non-list', 'wrong-label',
+        'bad-state', 'bad-count', 'invalid-utf8', 'nonfinite', 'surrogate', 'underflow',
+    ])
+    def test_observation_docker(monkeypatch, kind, fault):
+        import json
+        row = observation_row(kind)
+        listing = row['Id'][:12] + '\n'
+        rows = [row]
+        if fault == 'duplicate-listing':
+            listing *= 2
+        if fault == 'duplicate-id':
+            rows.append(dict(row, Name=row['Name'] + '2'))
+        if fault in ('duplicate-name', 'extra'):
+            rows.append(dict(row, Id='b' * 64))
+            if fault == 'duplicate-name':
+                listing += 'b' * 12 + '\n'
+        if fault == 'missing':
+            rows.clear()
+        if fault == 'wrong-id':
+            row['Id'] = 'b' * 64
+        if fault == 'wrong-name':
+            row['Name'] = '/external'
+        if fault == 'wrong-label':
+            row['Config']['Labels'] = []
+        if fault == 'bad-state':
+            row['State']['Running'] = 'false'
+        if fault == 'bad-count':
+            row['RestartCount'] = False
+        raw = json.dumps(row if fault == 'non-list' else rows)
+        extras = {'duplicate-key': '"RestartCount":0', 'nonfinite': '"x":NaN',
+                  'surrogate': r'"x":"\udfff"', 'underflow': '"x":1e-500'}
+        if fault in extras:
+            raw = raw.replace('{', '{' + extras[fault] + ',', 1)
+        if fault == 'invalid-utf8':
+            raw = b'\xff'
+        props = 'ActiveState=active\nNRestarts=0\nMainPID=1\n'
+        if fault == 'good':
+            assert len(observation_read(monkeypatch, kind, listing, raw, props)) == (2 if kind else 1)
+        else:
+>           with pytest.raises(GUARD.CampaignError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2547: Failed
+____________________ test_observation_docker[non-list-True] ____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018cad50d0>
+kind = True, fault = 'non-list'
+
+    @pytest.mark.parametrize('kind', [True, False])
+    @pytest.mark.parametrize('fault', [
+        'good', 'duplicate-id', 'duplicate-name', 'duplicate-listing', 'duplicate-key',
+        'wrong-id', 'wrong-name', 'missing', 'extra', 'non-list', 'wrong-label',
+        'bad-state', 'bad-count', 'invalid-utf8', 'nonfinite', 'surrogate', 'underflow',
+    ])
+    def test_observation_docker(monkeypatch, kind, fault):
+        import json
+        row = observation_row(kind)
+        listing = row['Id'][:12] + '\n'
+        rows = [row]
+        if fault == 'duplicate-listing':
+            listing *= 2
+        if fault == 'duplicate-id':
+            rows.append(dict(row, Name=row['Name'] + '2'))
+        if fault in ('duplicate-name', 'extra'):
+            rows.append(dict(row, Id='b' * 64))
+            if fault == 'duplicate-name':
+                listing += 'b' * 12 + '\n'
+        if fault == 'missing':
+            rows.clear()
+        if fault == 'wrong-id':
+            row['Id'] = 'b' * 64
+        if fault == 'wrong-name':
+            row['Name'] = '/external'
+        if fault == 'wrong-label':
+            row['Config']['Labels'] = []
+        if fault == 'bad-state':
+            row['State']['Running'] = 'false'
+        if fault == 'bad-count':
+            row['RestartCount'] = False
+        raw = json.dumps(row if fault == 'non-list' else rows)
+        extras = {'duplicate-key': '"RestartCount":0', 'nonfinite': '"x":NaN',
+                  'surrogate': r'"x":"\udfff"', 'underflow': '"x":1e-500'}
+        if fault in extras:
+            raw = raw.replace('{', '{' + extras[fault] + ',', 1)
+        if fault == 'invalid-utf8':
+            raw = b'\xff'
+        props = 'ActiveState=active\nNRestarts=0\nMainPID=1\n'
+        if fault == 'good':
+            assert len(observation_read(monkeypatch, kind, listing, raw, props)) == (2 if kind else 1)
+        else:
+            with pytest.raises(GUARD.CampaignError):
+>               observation_read(monkeypatch, kind, listing, raw, props)
+
+reports/tests/test_qualifying_campaign_guard.py:2548:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+reports/tests/test_qualifying_campaign_guard.py:2502: in observation_read
+    return GUARD.inspect_kubernetes_runtimes_raw() if kind else GUARD.inspect_stack()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def inspect_kubernetes_runtimes_raw() -> dict[str, dict[str, Any]]:
+        """Observe systemd inside only the disposable OCOR kind nodes.
+
+        A containerd restart does not change Docker's container RestartCount.
+        Nodes may appear and disappear as the Kubernetes fixture starts and tears down.
+        """
+        ids = kind_observer.run_probe(["docker", "ps", "-q", "--filter", "label=io.x-k8s.kind.cluster=ocor-poc"],
+                             capture_output=True, text=True, timeout=10, check=True).stdout.split()
+        if not ids:
+            return {}
+        raw = kind_observer.run_probe(["docker", "inspect", *ids], capture_output=True, text=True, timeout=10, check=True).stdout
+        current = {}
+        for node in json.loads(raw):
+>           if (not node["Name"].startswith("/ocor-poc-")
+                    ^^^^^^^^^^^^
+                    or node["Config"]["Labels"].get("io.x-k8s.kind.cluster") != "ocor-poc"):
+E                   TypeError: string indices must be integers, not 'str'
+
+scripts/run_qualifying_campaign.py:919: TypeError
+___________________ test_observation_docker[non-list-False] ____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018cad5880>
+kind = False, fault = 'non-list'
+
+    @pytest.mark.parametrize('kind', [True, False])
+    @pytest.mark.parametrize('fault', [
+        'good', 'duplicate-id', 'duplicate-name', 'duplicate-listing', 'duplicate-key',
+        'wrong-id', 'wrong-name', 'missing', 'extra', 'non-list', 'wrong-label',
+        'bad-state', 'bad-count', 'invalid-utf8', 'nonfinite', 'surrogate', 'underflow',
+    ])
+    def test_observation_docker(monkeypatch, kind, fault):
+        import json
+        row = observation_row(kind)
+        listing = row['Id'][:12] + '\n'
+        rows = [row]
+        if fault == 'duplicate-listing':
+            listing *= 2
+        if fault == 'duplicate-id':
+            rows.append(dict(row, Name=row['Name'] + '2'))
+        if fault in ('duplicate-name', 'extra'):
+            rows.append(dict(row, Id='b' * 64))
+            if fault == 'duplicate-name':
+                listing += 'b' * 12 + '\n'
+        if fault == 'missing':
+            rows.clear()
+        if fault == 'wrong-id':
+            row['Id'] = 'b' * 64
+        if fault == 'wrong-name':
+            row['Name'] = '/external'
+        if fault == 'wrong-label':
+            row['Config']['Labels'] = []
+        if fault == 'bad-state':
+            row['State']['Running'] = 'false'
+        if fault == 'bad-count':
+            row['RestartCount'] = False
+        raw = json.dumps(row if fault == 'non-list' else rows)
+        extras = {'duplicate-key': '"RestartCount":0', 'nonfinite': '"x":NaN',
+                  'surrogate': r'"x":"\udfff"', 'underflow': '"x":1e-500'}
+        if fault in extras:
+            raw = raw.replace('{', '{' + extras[fault] + ',', 1)
+        if fault == 'invalid-utf8':
+            raw = b'\xff'
+        props = 'ActiveState=active\nNRestarts=0\nMainPID=1\n'
+        if fault == 'good':
+            assert len(observation_read(monkeypatch, kind, listing, raw, props)) == (2 if kind else 1)
+        else:
+            with pytest.raises(GUARD.CampaignError):
+>               observation_read(monkeypatch, kind, listing, raw, props)
+
+reports/tests/test_qualifying_campaign_guard.py:2548:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+reports/tests/test_qualifying_campaign_guard.py:2502: in observation_read
+    return GUARD.inspect_kubernetes_runtimes_raw() if kind else GUARD.inspect_stack()
+                                                                ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def inspect_stack() -> dict[str, Any]:
+        ids = subprocess.run(["docker", "ps", "-aq", "--filter", "label=com.docker.compose.project=ocor-bootstrap"], capture_output=True, text=True, timeout=10, check=True).stdout.split()
+        if not ids:
+            return {}
+        raw = subprocess.run(["docker", "inspect", *ids], capture_output=True, text=True, timeout=10, check=True).stdout
+>       return {entry["Name"]: entry for entry in json.loads(raw)}
+                ^^^^^^^^^^^^^
+E       TypeError: string indices must be integers, not 'str'
+
+scripts/run_qualifying_campaign.py:903: TypeError
+__________________ test_observation_docker[wrong-label-True] ___________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018cad8950>
+kind = True, fault = 'wrong-label'
+
+    @pytest.mark.parametrize('kind', [True, False])
+    @pytest.mark.parametrize('fault', [
+        'good', 'duplicate-id', 'duplicate-name', 'duplicate-listing', 'duplicate-key',
+        'wrong-id', 'wrong-name', 'missing', 'extra', 'non-list', 'wrong-label',
+        'bad-state', 'bad-count', 'invalid-utf8', 'nonfinite', 'surrogate', 'underflow',
+    ])
+    def test_observation_docker(monkeypatch, kind, fault):
+        import json
+        row = observation_row(kind)
+        listing = row['Id'][:12] + '\n'
+        rows = [row]
+        if fault == 'duplicate-listing':
+            listing *= 2
+        if fault == 'duplicate-id':
+            rows.append(dict(row, Name=row['Name'] + '2'))
+        if fault in ('duplicate-name', 'extra'):
+            rows.append(dict(row, Id='b' * 64))
+            if fault == 'duplicate-name':
+                listing += 'b' * 12 + '\n'
+        if fault == 'missing':
+            rows.clear()
+        if fault == 'wrong-id':
+            row['Id'] = 'b' * 64
+        if fault == 'wrong-name':
+            row['Name'] = '/external'
+        if fault == 'wrong-label':
+            row['Config']['Labels'] = []
+        if fault == 'bad-state':
+            row['State']['Running'] = 'false'
+        if fault == 'bad-count':
+            row['RestartCount'] = False
+        raw = json.dumps(row if fault == 'non-list' else rows)
+        extras = {'duplicate-key': '"RestartCount":0', 'nonfinite': '"x":NaN',
+                  'surrogate': r'"x":"\udfff"', 'underflow': '"x":1e-500'}
+        if fault in extras:
+            raw = raw.replace('{', '{' + extras[fault] + ',', 1)
+        if fault == 'invalid-utf8':
+            raw = b'\xff'
+        props = 'ActiveState=active\nNRestarts=0\nMainPID=1\n'
+        if fault == 'good':
+            assert len(observation_read(monkeypatch, kind, listing, raw, props)) == (2 if kind else 1)
+        else:
+            with pytest.raises(GUARD.CampaignError):
+>               observation_read(monkeypatch, kind, listing, raw, props)
+
+reports/tests/test_qualifying_campaign_guard.py:2548:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+reports/tests/test_qualifying_campaign_guard.py:2502: in observation_read
+    return GUARD.inspect_kubernetes_runtimes_raw() if kind else GUARD.inspect_stack()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def inspect_kubernetes_runtimes_raw() -> dict[str, dict[str, Any]]:
+        """Observe systemd inside only the disposable OCOR kind nodes.
+
+        A containerd restart does not change Docker's container RestartCount.
+        Nodes may appear and disappear as the Kubernetes fixture starts and tears down.
+        """
+        ids = kind_observer.run_probe(["docker", "ps", "-q", "--filter", "label=io.x-k8s.kind.cluster=ocor-poc"],
+                             capture_output=True, text=True, timeout=10, check=True).stdout.split()
+        if not ids:
+            return {}
+        raw = kind_observer.run_probe(["docker", "inspect", *ids], capture_output=True, text=True, timeout=10, check=True).stdout
+        current = {}
+        for node in json.loads(raw):
+            if (not node["Name"].startswith("/ocor-poc-")
+>                   or node["Config"]["Labels"].get("io.x-k8s.kind.cluster") != "ocor-poc"):
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                   AttributeError: 'list' object has no attribute 'get'
+
+scripts/run_qualifying_campaign.py:920: AttributeError
+__________________ test_observation_docker[wrong-label-False] __________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018cadb2f0>
+kind = False, fault = 'wrong-label'
+
+    @pytest.mark.parametrize('kind', [True, False])
+    @pytest.mark.parametrize('fault', [
+        'good', 'duplicate-id', 'duplicate-name', 'duplicate-listing', 'duplicate-key',
+        'wrong-id', 'wrong-name', 'missing', 'extra', 'non-list', 'wrong-label',
+        'bad-state', 'bad-count', 'invalid-utf8', 'nonfinite', 'surrogate', 'underflow',
+    ])
+    def test_observation_docker(monkeypatch, kind, fault):
+        import json
+        row = observation_row(kind)
+        listing = row['Id'][:12] + '\n'
+        rows = [row]
+        if fault == 'duplicate-listing':
+            listing *= 2
+        if fault == 'duplicate-id':
+            rows.append(dict(row, Name=row['Name'] + '2'))
+        if fault in ('duplicate-name', 'extra'):
+            rows.append(dict(row, Id='b' * 64))
+            if fault == 'duplicate-name':
+                listing += 'b' * 12 + '\n'
+        if fault == 'missing':
+            rows.clear()
+        if fault == 'wrong-id':
+            row['Id'] = 'b' * 64
+        if fault == 'wrong-name':
+            row['Name'] = '/external'
+        if fault == 'wrong-label':
+            row['Config']['Labels'] = []
+        if fault == 'bad-state':
+            row['State']['Running'] = 'false'
+        if fault == 'bad-count':
+            row['RestartCount'] = False
+        raw = json.dumps(row if fault == 'non-list' else rows)
+        extras = {'duplicate-key': '"RestartCount":0', 'nonfinite': '"x":NaN',
+                  'surrogate': r'"x":"\udfff"', 'underflow': '"x":1e-500'}
+        if fault in extras:
+            raw = raw.replace('{', '{' + extras[fault] + ',', 1)
+        if fault == 'invalid-utf8':
+            raw = b'\xff'
+        props = 'ActiveState=active\nNRestarts=0\nMainPID=1\n'
+        if fault == 'good':
+            assert len(observation_read(monkeypatch, kind, listing, raw, props)) == (2 if kind else 1)
+        else:
+>           with pytest.raises(GUARD.CampaignError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2547: Failed
+___________________ test_observation_docker[bad-state-True] ____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018c9a73e0>
+kind = True, fault = 'bad-state'
+
+    @pytest.mark.parametrize('kind', [True, False])
+    @pytest.mark.parametrize('fault', [
+        'good', 'duplicate-id', 'duplicate-name', 'duplicate-listing', 'duplicate-key',
+        'wrong-id', 'wrong-name', 'missing', 'extra', 'non-list', 'wrong-label',
+        'bad-state', 'bad-count', 'invalid-utf8', 'nonfinite', 'surrogate', 'underflow',
+    ])
+    def test_observation_docker(monkeypatch, kind, fault):
+        import json
+        row = observation_row(kind)
+        listing = row['Id'][:12] + '\n'
+        rows = [row]
+        if fault == 'duplicate-listing':
+            listing *= 2
+        if fault == 'duplicate-id':
+            rows.append(dict(row, Name=row['Name'] + '2'))
+        if fault in ('duplicate-name', 'extra'):
+            rows.append(dict(row, Id='b' * 64))
+            if fault == 'duplicate-name':
+                listing += 'b' * 12 + '\n'
+        if fault == 'missing':
+            rows.clear()
+        if fault == 'wrong-id':
+            row['Id'] = 'b' * 64
+        if fault == 'wrong-name':
+            row['Name'] = '/external'
+        if fault == 'wrong-label':
+            row['Config']['Labels'] = []
+        if fault == 'bad-state':
+            row['State']['Running'] = 'false'
+        if fault == 'bad-count':
+            row['RestartCount'] = False
+        raw = json.dumps(row if fault == 'non-list' else rows)
+        extras = {'duplicate-key': '"RestartCount":0', 'nonfinite': '"x":NaN',
+                  'surrogate': r'"x":"\udfff"', 'underflow': '"x":1e-500'}
+        if fault in extras:
+            raw = raw.replace('{', '{' + extras[fault] + ',', 1)
+        if fault == 'invalid-utf8':
+            raw = b'\xff'
+        props = 'ActiveState=active\nNRestarts=0\nMainPID=1\n'
+        if fault == 'good':
+            assert len(observation_read(monkeypatch, kind, listing, raw, props)) == (2 if kind else 1)
+        else:
+>           with pytest.raises(GUARD.CampaignError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2547: Failed
+___________________ test_observation_docker[bad-state-False] ___________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018c9a5640>
+kind = False, fault = 'bad-state'
+
+    @pytest.mark.parametrize('kind', [True, False])
+    @pytest.mark.parametrize('fault', [
+        'good', 'duplicate-id', 'duplicate-name', 'duplicate-listing', 'duplicate-key',
+        'wrong-id', 'wrong-name', 'missing', 'extra', 'non-list', 'wrong-label',
+        'bad-state', 'bad-count', 'invalid-utf8', 'nonfinite', 'surrogate', 'underflow',
+    ])
+    def test_observation_docker(monkeypatch, kind, fault):
+        import json
+        row = observation_row(kind)
+        listing = row['Id'][:12] + '\n'
+        rows = [row]
+        if fault == 'duplicate-listing':
+            listing *= 2
+        if fault == 'duplicate-id':
+            rows.append(dict(row, Name=row['Name'] + '2'))
+        if fault in ('duplicate-name', 'extra'):
+            rows.append(dict(row, Id='b' * 64))
+            if fault == 'duplicate-name':
+                listing += 'b' * 12 + '\n'
+        if fault == 'missing':
+            rows.clear()
+        if fault == 'wrong-id':
+            row['Id'] = 'b' * 64
+        if fault == 'wrong-name':
+            row['Name'] = '/external'
+        if fault == 'wrong-label':
+            row['Config']['Labels'] = []
+        if fault == 'bad-state':
+            row['State']['Running'] = 'false'
+        if fault == 'bad-count':
+            row['RestartCount'] = False
+        raw = json.dumps(row if fault == 'non-list' else rows)
+        extras = {'duplicate-key': '"RestartCount":0', 'nonfinite': '"x":NaN',
+                  'surrogate': r'"x":"\udfff"', 'underflow': '"x":1e-500'}
+        if fault in extras:
+            raw = raw.replace('{', '{' + extras[fault] + ',', 1)
+        if fault == 'invalid-utf8':
+            raw = b'\xff'
+        props = 'ActiveState=active\nNRestarts=0\nMainPID=1\n'
+        if fault == 'good':
+            assert len(observation_read(monkeypatch, kind, listing, raw, props)) == (2 if kind else 1)
+        else:
+>           with pytest.raises(GUARD.CampaignError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2547: Failed
+___________________ test_observation_docker[bad-count-True] ____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018c9a67e0>
+kind = True, fault = 'bad-count'
+
+    @pytest.mark.parametrize('kind', [True, False])
+    @pytest.mark.parametrize('fault', [
+        'good', 'duplicate-id', 'duplicate-name', 'duplicate-listing', 'duplicate-key',
+        'wrong-id', 'wrong-name', 'missing', 'extra', 'non-list', 'wrong-label',
+        'bad-state', 'bad-count', 'invalid-utf8', 'nonfinite', 'surrogate', 'underflow',
+    ])
+    def test_observation_docker(monkeypatch, kind, fault):
+        import json
+        row = observation_row(kind)
+        listing = row['Id'][:12] + '\n'
+        rows = [row]
+        if fault == 'duplicate-listing':
+            listing *= 2
+        if fault == 'duplicate-id':
+            rows.append(dict(row, Name=row['Name'] + '2'))
+        if fault in ('duplicate-name', 'extra'):
+            rows.append(dict(row, Id='b' * 64))
+            if fault == 'duplicate-name':
+                listing += 'b' * 12 + '\n'
+        if fault == 'missing':
+            rows.clear()
+        if fault == 'wrong-id':
+            row['Id'] = 'b' * 64
+        if fault == 'wrong-name':
+            row['Name'] = '/external'
+        if fault == 'wrong-label':
+            row['Config']['Labels'] = []
+        if fault == 'bad-state':
+            row['State']['Running'] = 'false'
+        if fault == 'bad-count':
+            row['RestartCount'] = False
+        raw = json.dumps(row if fault == 'non-list' else rows)
+        extras = {'duplicate-key': '"RestartCount":0', 'nonfinite': '"x":NaN',
+                  'surrogate': r'"x":"\udfff"', 'underflow': '"x":1e-500'}
+        if fault in extras:
+            raw = raw.replace('{', '{' + extras[fault] + ',', 1)
+        if fault == 'invalid-utf8':
+            raw = b'\xff'
+        props = 'ActiveState=active\nNRestarts=0\nMainPID=1\n'
+        if fault == 'good':
+            assert len(observation_read(monkeypatch, kind, listing, raw, props)) == (2 if kind else 1)
+        else:
+>           with pytest.raises(GUARD.CampaignError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2547: Failed
+___________________ test_observation_docker[bad-count-False] ___________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018c9a76b0>
+kind = False, fault = 'bad-count'
+
+    @pytest.mark.parametrize('kind', [True, False])
+    @pytest.mark.parametrize('fault', [
+        'good', 'duplicate-id', 'duplicate-name', 'duplicate-listing', 'duplicate-key',
+        'wrong-id', 'wrong-name', 'missing', 'extra', 'non-list', 'wrong-label',
+        'bad-state', 'bad-count', 'invalid-utf8', 'nonfinite', 'surrogate', 'underflow',
+    ])
+    def test_observation_docker(monkeypatch, kind, fault):
+        import json
+        row = observation_row(kind)
+        listing = row['Id'][:12] + '\n'
+        rows = [row]
+        if fault == 'duplicate-listing':
+            listing *= 2
+        if fault == 'duplicate-id':
+            rows.append(dict(row, Name=row['Name'] + '2'))
+        if fault in ('duplicate-name', 'extra'):
+            rows.append(dict(row, Id='b' * 64))
+            if fault == 'duplicate-name':
+                listing += 'b' * 12 + '\n'
+        if fault == 'missing':
+            rows.clear()
+        if fault == 'wrong-id':
+            row['Id'] = 'b' * 64
+        if fault == 'wrong-name':
+            row['Name'] = '/external'
+        if fault == 'wrong-label':
+            row['Config']['Labels'] = []
+        if fault == 'bad-state':
+            row['State']['Running'] = 'false'
+        if fault == 'bad-count':
+            row['RestartCount'] = False
+        raw = json.dumps(row if fault == 'non-list' else rows)
+        extras = {'duplicate-key': '"RestartCount":0', 'nonfinite': '"x":NaN',
+                  'surrogate': r'"x":"\udfff"', 'underflow': '"x":1e-500'}
+        if fault in extras:
+            raw = raw.replace('{', '{' + extras[fault] + ',', 1)
+        if fault == 'invalid-utf8':
+            raw = b'\xff'
+        props = 'ActiveState=active\nNRestarts=0\nMainPID=1\n'
+        if fault == 'good':
+            assert len(observation_read(monkeypatch, kind, listing, raw, props)) == (2 if kind else 1)
+        else:
+>           with pytest.raises(GUARD.CampaignError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2547: Failed
+__________________ test_observation_docker[invalid-utf8-True] __________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018c9a9640>
+kind = True, fault = 'invalid-utf8'
+
+    @pytest.mark.parametrize('kind', [True, False])
+    @pytest.mark.parametrize('fault', [
+        'good', 'duplicate-id', 'duplicate-name', 'duplicate-listing', 'duplicate-key',
+        'wrong-id', 'wrong-name', 'missing', 'extra', 'non-list', 'wrong-label',
+        'bad-state', 'bad-count', 'invalid-utf8', 'nonfinite', 'surrogate', 'underflow',
+    ])
+    def test_observation_docker(monkeypatch, kind, fault):
+        import json
+        row = observation_row(kind)
+        listing = row['Id'][:12] + '\n'
+        rows = [row]
+        if fault == 'duplicate-listing':
+            listing *= 2
+        if fault == 'duplicate-id':
+            rows.append(dict(row, Name=row['Name'] + '2'))
+        if fault in ('duplicate-name', 'extra'):
+            rows.append(dict(row, Id='b' * 64))
+            if fault == 'duplicate-name':
+                listing += 'b' * 12 + '\n'
+        if fault == 'missing':
+            rows.clear()
+        if fault == 'wrong-id':
+            row['Id'] = 'b' * 64
+        if fault == 'wrong-name':
+            row['Name'] = '/external'
+        if fault == 'wrong-label':
+            row['Config']['Labels'] = []
+        if fault == 'bad-state':
+            row['State']['Running'] = 'false'
+        if fault == 'bad-count':
+            row['RestartCount'] = False
+        raw = json.dumps(row if fault == 'non-list' else rows)
+        extras = {'duplicate-key': '"RestartCount":0', 'nonfinite': '"x":NaN',
+                  'surrogate': r'"x":"\udfff"', 'underflow': '"x":1e-500'}
+        if fault in extras:
+            raw = raw.replace('{', '{' + extras[fault] + ',', 1)
+        if fault == 'invalid-utf8':
+            raw = b'\xff'
+        props = 'ActiveState=active\nNRestarts=0\nMainPID=1\n'
+        if fault == 'good':
+            assert len(observation_read(monkeypatch, kind, listing, raw, props)) == (2 if kind else 1)
+        else:
+            with pytest.raises(GUARD.CampaignError):
+>               observation_read(monkeypatch, kind, listing, raw, props)
+
+reports/tests/test_qualifying_campaign_guard.py:2548:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+reports/tests/test_qualifying_campaign_guard.py:2502: in observation_read
+    return GUARD.inspect_kubernetes_runtimes_raw() if kind else GUARD.inspect_stack()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/run_qualifying_campaign.py:918: in inspect_kubernetes_runtimes_raw
+    for node in json.loads(raw):
+                ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+s = b'\xff', cls = None, object_hook = None, parse_float = None
+parse_int = None, parse_constant = None, object_pairs_hook = None, kw = {}
+
+    def loads(s, *, cls=None, object_hook=None, parse_float=None,
+            parse_int=None, parse_constant=None, object_pairs_hook=None, **kw):
+        """Deserialize ``s`` (a ``str``, ``bytes`` or ``bytearray`` instance
+        containing a JSON document) to a Python object.
+
+        ``object_hook`` is an optional function that will be called with the
+        result of any object literal decode (a ``dict``). The return value of
+        ``object_hook`` will be used instead of the ``dict``. This feature
+        can be used to implement custom decoders (e.g. JSON-RPC class hinting).
+
+        ``object_pairs_hook`` is an optional function that will be called with the
+        result of any object literal decoded with an ordered list of pairs.  The
+        return value of ``object_pairs_hook`` will be used instead of the ``dict``.
+        This feature can be used to implement custom decoders.  If ``object_hook``
+        is also defined, the ``object_pairs_hook`` takes priority.
+
+        ``parse_float``, if specified, will be called with the string
+        of every JSON float to be decoded. By default this is equivalent to
+        float(num_str). This can be used to use another datatype or parser
+        for JSON floats (e.g. decimal.Decimal).
+
+        ``parse_int``, if specified, will be called with the string
+        of every JSON int to be decoded. By default this is equivalent to
+        int(num_str). This can be used to use another datatype or parser
+        for JSON integers (e.g. float).
+
+        ``parse_constant``, if specified, will be called with one of the
+        following strings: -Infinity, Infinity, NaN.
+        This can be used to raise an exception if invalid JSON numbers
+        are encountered.
+
+        To use a custom ``JSONDecoder`` subclass, specify it with the ``cls``
+        kwarg; otherwise ``JSONDecoder`` is used.
+        """
+        if isinstance(s, str):
+            if s.startswith('\ufeff'):
+                raise JSONDecodeError("Unexpected UTF-8 BOM (decode using utf-8-sig)",
+                                      s, 0)
+        else:
+            if not isinstance(s, (bytes, bytearray)):
+                raise TypeError(f'the JSON object must be str, bytes or bytearray, '
+                                f'not {s.__class__.__name__}')
+>           s = s.decode(detect_encoding(s), 'surrogatepass')
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte
+
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/json/__init__.py:341: UnicodeDecodeError
+_________________ test_observation_docker[invalid-utf8-False] __________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018c9a67e0>
+kind = False, fault = 'invalid-utf8'
+
+    @pytest.mark.parametrize('kind', [True, False])
+    @pytest.mark.parametrize('fault', [
+        'good', 'duplicate-id', 'duplicate-name', 'duplicate-listing', 'duplicate-key',
+        'wrong-id', 'wrong-name', 'missing', 'extra', 'non-list', 'wrong-label',
+        'bad-state', 'bad-count', 'invalid-utf8', 'nonfinite', 'surrogate', 'underflow',
+    ])
+    def test_observation_docker(monkeypatch, kind, fault):
+        import json
+        row = observation_row(kind)
+        listing = row['Id'][:12] + '\n'
+        rows = [row]
+        if fault == 'duplicate-listing':
+            listing *= 2
+        if fault == 'duplicate-id':
+            rows.append(dict(row, Name=row['Name'] + '2'))
+        if fault in ('duplicate-name', 'extra'):
+            rows.append(dict(row, Id='b' * 64))
+            if fault == 'duplicate-name':
+                listing += 'b' * 12 + '\n'
+        if fault == 'missing':
+            rows.clear()
+        if fault == 'wrong-id':
+            row['Id'] = 'b' * 64
+        if fault == 'wrong-name':
+            row['Name'] = '/external'
+        if fault == 'wrong-label':
+            row['Config']['Labels'] = []
+        if fault == 'bad-state':
+            row['State']['Running'] = 'false'
+        if fault == 'bad-count':
+            row['RestartCount'] = False
+        raw = json.dumps(row if fault == 'non-list' else rows)
+        extras = {'duplicate-key': '"RestartCount":0', 'nonfinite': '"x":NaN',
+                  'surrogate': r'"x":"\udfff"', 'underflow': '"x":1e-500'}
+        if fault in extras:
+            raw = raw.replace('{', '{' + extras[fault] + ',', 1)
+        if fault == 'invalid-utf8':
+            raw = b'\xff'
+        props = 'ActiveState=active\nNRestarts=0\nMainPID=1\n'
+        if fault == 'good':
+            assert len(observation_read(monkeypatch, kind, listing, raw, props)) == (2 if kind else 1)
+        else:
+            with pytest.raises(GUARD.CampaignError):
+>               observation_read(monkeypatch, kind, listing, raw, props)
+
+reports/tests/test_qualifying_campaign_guard.py:2548:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+reports/tests/test_qualifying_campaign_guard.py:2502: in observation_read
+    return GUARD.inspect_kubernetes_runtimes_raw() if kind else GUARD.inspect_stack()
+                                                                ^^^^^^^^^^^^^^^^^^^^^
+scripts/run_qualifying_campaign.py:903: in inspect_stack
+    return {entry["Name"]: entry for entry in json.loads(raw)}
+                                              ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+s = b'\xff', cls = None, object_hook = None, parse_float = None
+parse_int = None, parse_constant = None, object_pairs_hook = None, kw = {}
+
+    def loads(s, *, cls=None, object_hook=None, parse_float=None,
+            parse_int=None, parse_constant=None, object_pairs_hook=None, **kw):
+        """Deserialize ``s`` (a ``str``, ``bytes`` or ``bytearray`` instance
+        containing a JSON document) to a Python object.
+
+        ``object_hook`` is an optional function that will be called with the
+        result of any object literal decode (a ``dict``). The return value of
+        ``object_hook`` will be used instead of the ``dict``. This feature
+        can be used to implement custom decoders (e.g. JSON-RPC class hinting).
+
+        ``object_pairs_hook`` is an optional function that will be called with the
+        result of any object literal decoded with an ordered list of pairs.  The
+        return value of ``object_pairs_hook`` will be used instead of the ``dict``.
+        This feature can be used to implement custom decoders.  If ``object_hook``
+        is also defined, the ``object_pairs_hook`` takes priority.
+
+        ``parse_float``, if specified, will be called with the string
+        of every JSON float to be decoded. By default this is equivalent to
+        float(num_str). This can be used to use another datatype or parser
+        for JSON floats (e.g. decimal.Decimal).
+
+        ``parse_int``, if specified, will be called with the string
+        of every JSON int to be decoded. By default this is equivalent to
+        int(num_str). This can be used to use another datatype or parser
+        for JSON integers (e.g. float).
+
+        ``parse_constant``, if specified, will be called with one of the
+        following strings: -Infinity, Infinity, NaN.
+        This can be used to raise an exception if invalid JSON numbers
+        are encountered.
+
+        To use a custom ``JSONDecoder`` subclass, specify it with the ``cls``
+        kwarg; otherwise ``JSONDecoder`` is used.
+        """
+        if isinstance(s, str):
+            if s.startswith('\ufeff'):
+                raise JSONDecodeError("Unexpected UTF-8 BOM (decode using utf-8-sig)",
+                                      s, 0)
+        else:
+            if not isinstance(s, (bytes, bytearray)):
+                raise TypeError(f'the JSON object must be str, bytes or bytearray, '
+                                f'not {s.__class__.__name__}')
+>           s = s.decode(detect_encoding(s), 'surrogatepass')
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 0: invalid start byte
+
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/json/__init__.py:341: UnicodeDecodeError
+___________________ test_observation_docker[nonfinite-True] ____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018c9a7800>
+kind = True, fault = 'nonfinite'
+
+    @pytest.mark.parametrize('kind', [True, False])
+    @pytest.mark.parametrize('fault', [
+        'good', 'duplicate-id', 'duplicate-name', 'duplicate-listing', 'duplicate-key',
+        'wrong-id', 'wrong-name', 'missing', 'extra', 'non-list', 'wrong-label',
+        'bad-state', 'bad-count', 'invalid-utf8', 'nonfinite', 'surrogate', 'underflow',
+    ])
+    def test_observation_docker(monkeypatch, kind, fault):
+        import json
+        row = observation_row(kind)
+        listing = row['Id'][:12] + '\n'
+        rows = [row]
+        if fault == 'duplicate-listing':
+            listing *= 2
+        if fault == 'duplicate-id':
+            rows.append(dict(row, Name=row['Name'] + '2'))
+        if fault in ('duplicate-name', 'extra'):
+            rows.append(dict(row, Id='b' * 64))
+            if fault == 'duplicate-name':
+                listing += 'b' * 12 + '\n'
+        if fault == 'missing':
+            rows.clear()
+        if fault == 'wrong-id':
+            row['Id'] = 'b' * 64
+        if fault == 'wrong-name':
+            row['Name'] = '/external'
+        if fault == 'wrong-label':
+            row['Config']['Labels'] = []
+        if fault == 'bad-state':
+            row['State']['Running'] = 'false'
+        if fault == 'bad-count':
+            row['RestartCount'] = False
+        raw = json.dumps(row if fault == 'non-list' else rows)
+        extras = {'duplicate-key': '"RestartCount":0', 'nonfinite': '"x":NaN',
+                  'surrogate': r'"x":"\udfff"', 'underflow': '"x":1e-500'}
+        if fault in extras:
+            raw = raw.replace('{', '{' + extras[fault] + ',', 1)
+        if fault == 'invalid-utf8':
+            raw = b'\xff'
+        props = 'ActiveState=active\nNRestarts=0\nMainPID=1\n'
+        if fault == 'good':
+            assert len(observation_read(monkeypatch, kind, listing, raw, props)) == (2 if kind else 1)
+        else:
+>           with pytest.raises(GUARD.CampaignError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2547: Failed
+___________________ test_observation_docker[nonfinite-False] ___________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018cadb950>
+kind = False, fault = 'nonfinite'
+
+    @pytest.mark.parametrize('kind', [True, False])
+    @pytest.mark.parametrize('fault', [
+        'good', 'duplicate-id', 'duplicate-name', 'duplicate-listing', 'duplicate-key',
+        'wrong-id', 'wrong-name', 'missing', 'extra', 'non-list', 'wrong-label',
+        'bad-state', 'bad-count', 'invalid-utf8', 'nonfinite', 'surrogate', 'underflow',
+    ])
+    def test_observation_docker(monkeypatch, kind, fault):
+        import json
+        row = observation_row(kind)
+        listing = row['Id'][:12] + '\n'
+        rows = [row]
+        if fault == 'duplicate-listing':
+            listing *= 2
+        if fault == 'duplicate-id':
+            rows.append(dict(row, Name=row['Name'] + '2'))
+        if fault in ('duplicate-name', 'extra'):
+            rows.append(dict(row, Id='b' * 64))
+            if fault == 'duplicate-name':
+                listing += 'b' * 12 + '\n'
+        if fault == 'missing':
+            rows.clear()
+        if fault == 'wrong-id':
+            row['Id'] = 'b' * 64
+        if fault == 'wrong-name':
+            row['Name'] = '/external'
+        if fault == 'wrong-label':
+            row['Config']['Labels'] = []
+        if fault == 'bad-state':
+            row['State']['Running'] = 'false'
+        if fault == 'bad-count':
+            row['RestartCount'] = False
+        raw = json.dumps(row if fault == 'non-list' else rows)
+        extras = {'duplicate-key': '"RestartCount":0', 'nonfinite': '"x":NaN',
+                  'surrogate': r'"x":"\udfff"', 'underflow': '"x":1e-500'}
+        if fault in extras:
+            raw = raw.replace('{', '{' + extras[fault] + ',', 1)
+        if fault == 'invalid-utf8':
+            raw = b'\xff'
+        props = 'ActiveState=active\nNRestarts=0\nMainPID=1\n'
+        if fault == 'good':
+            assert len(observation_read(monkeypatch, kind, listing, raw, props)) == (2 if kind else 1)
+        else:
+>           with pytest.raises(GUARD.CampaignError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2547: Failed
+___________________ test_observation_docker[surrogate-True] ____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018cad65a0>
+kind = True, fault = 'surrogate'
+
+    @pytest.mark.parametrize('kind', [True, False])
+    @pytest.mark.parametrize('fault', [
+        'good', 'duplicate-id', 'duplicate-name', 'duplicate-listing', 'duplicate-key',
+        'wrong-id', 'wrong-name', 'missing', 'extra', 'non-list', 'wrong-label',
+        'bad-state', 'bad-count', 'invalid-utf8', 'nonfinite', 'surrogate', 'underflow',
+    ])
+    def test_observation_docker(monkeypatch, kind, fault):
+        import json
+        row = observation_row(kind)
+        listing = row['Id'][:12] + '\n'
+        rows = [row]
+        if fault == 'duplicate-listing':
+            listing *= 2
+        if fault == 'duplicate-id':
+            rows.append(dict(row, Name=row['Name'] + '2'))
+        if fault in ('duplicate-name', 'extra'):
+            rows.append(dict(row, Id='b' * 64))
+            if fault == 'duplicate-name':
+                listing += 'b' * 12 + '\n'
+        if fault == 'missing':
+            rows.clear()
+        if fault == 'wrong-id':
+            row['Id'] = 'b' * 64
+        if fault == 'wrong-name':
+            row['Name'] = '/external'
+        if fault == 'wrong-label':
+            row['Config']['Labels'] = []
+        if fault == 'bad-state':
+            row['State']['Running'] = 'false'
+        if fault == 'bad-count':
+            row['RestartCount'] = False
+        raw = json.dumps(row if fault == 'non-list' else rows)
+        extras = {'duplicate-key': '"RestartCount":0', 'nonfinite': '"x":NaN',
+                  'surrogate': r'"x":"\udfff"', 'underflow': '"x":1e-500'}
+        if fault in extras:
+            raw = raw.replace('{', '{' + extras[fault] + ',', 1)
+        if fault == 'invalid-utf8':
+            raw = b'\xff'
+        props = 'ActiveState=active\nNRestarts=0\nMainPID=1\n'
+        if fault == 'good':
+            assert len(observation_read(monkeypatch, kind, listing, raw, props)) == (2 if kind else 1)
+        else:
+>           with pytest.raises(GUARD.CampaignError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2547: Failed
+___________________ test_observation_docker[surrogate-False] ___________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018cad6ab0>
+kind = False, fault = 'surrogate'
+
+    @pytest.mark.parametrize('kind', [True, False])
+    @pytest.mark.parametrize('fault', [
+        'good', 'duplicate-id', 'duplicate-name', 'duplicate-listing', 'duplicate-key',
+        'wrong-id', 'wrong-name', 'missing', 'extra', 'non-list', 'wrong-label',
+        'bad-state', 'bad-count', 'invalid-utf8', 'nonfinite', 'surrogate', 'underflow',
+    ])
+    def test_observation_docker(monkeypatch, kind, fault):
+        import json
+        row = observation_row(kind)
+        listing = row['Id'][:12] + '\n'
+        rows = [row]
+        if fault == 'duplicate-listing':
+            listing *= 2
+        if fault == 'duplicate-id':
+            rows.append(dict(row, Name=row['Name'] + '2'))
+        if fault in ('duplicate-name', 'extra'):
+            rows.append(dict(row, Id='b' * 64))
+            if fault == 'duplicate-name':
+                listing += 'b' * 12 + '\n'
+        if fault == 'missing':
+            rows.clear()
+        if fault == 'wrong-id':
+            row['Id'] = 'b' * 64
+        if fault == 'wrong-name':
+            row['Name'] = '/external'
+        if fault == 'wrong-label':
+            row['Config']['Labels'] = []
+        if fault == 'bad-state':
+            row['State']['Running'] = 'false'
+        if fault == 'bad-count':
+            row['RestartCount'] = False
+        raw = json.dumps(row if fault == 'non-list' else rows)
+        extras = {'duplicate-key': '"RestartCount":0', 'nonfinite': '"x":NaN',
+                  'surrogate': r'"x":"\udfff"', 'underflow': '"x":1e-500'}
+        if fault in extras:
+            raw = raw.replace('{', '{' + extras[fault] + ',', 1)
+        if fault == 'invalid-utf8':
+            raw = b'\xff'
+        props = 'ActiveState=active\nNRestarts=0\nMainPID=1\n'
+        if fault == 'good':
+            assert len(observation_read(monkeypatch, kind, listing, raw, props)) == (2 if kind else 1)
+        else:
+>           with pytest.raises(GUARD.CampaignError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2547: Failed
+___________________ test_observation_docker[underflow-True] ____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018c9a8320>
+kind = True, fault = 'underflow'
+
+    @pytest.mark.parametrize('kind', [True, False])
+    @pytest.mark.parametrize('fault', [
+        'good', 'duplicate-id', 'duplicate-name', 'duplicate-listing', 'duplicate-key',
+        'wrong-id', 'wrong-name', 'missing', 'extra', 'non-list', 'wrong-label',
+        'bad-state', 'bad-count', 'invalid-utf8', 'nonfinite', 'surrogate', 'underflow',
+    ])
+    def test_observation_docker(monkeypatch, kind, fault):
+        import json
+        row = observation_row(kind)
+        listing = row['Id'][:12] + '\n'
+        rows = [row]
+        if fault == 'duplicate-listing':
+            listing *= 2
+        if fault == 'duplicate-id':
+            rows.append(dict(row, Name=row['Name'] + '2'))
+        if fault in ('duplicate-name', 'extra'):
+            rows.append(dict(row, Id='b' * 64))
+            if fault == 'duplicate-name':
+                listing += 'b' * 12 + '\n'
+        if fault == 'missing':
+            rows.clear()
+        if fault == 'wrong-id':
+            row['Id'] = 'b' * 64
+        if fault == 'wrong-name':
+            row['Name'] = '/external'
+        if fault == 'wrong-label':
+            row['Config']['Labels'] = []
+        if fault == 'bad-state':
+            row['State']['Running'] = 'false'
+        if fault == 'bad-count':
+            row['RestartCount'] = False
+        raw = json.dumps(row if fault == 'non-list' else rows)
+        extras = {'duplicate-key': '"RestartCount":0', 'nonfinite': '"x":NaN',
+                  'surrogate': r'"x":"\udfff"', 'underflow': '"x":1e-500'}
+        if fault in extras:
+            raw = raw.replace('{', '{' + extras[fault] + ',', 1)
+        if fault == 'invalid-utf8':
+            raw = b'\xff'
+        props = 'ActiveState=active\nNRestarts=0\nMainPID=1\n'
+        if fault == 'good':
+            assert len(observation_read(monkeypatch, kind, listing, raw, props)) == (2 if kind else 1)
+        else:
+>           with pytest.raises(GUARD.CampaignError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2547: Failed
+___________________ test_observation_docker[underflow-False] ___________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018c9aa9c0>
+kind = False, fault = 'underflow'
+
+    @pytest.mark.parametrize('kind', [True, False])
+    @pytest.mark.parametrize('fault', [
+        'good', 'duplicate-id', 'duplicate-name', 'duplicate-listing', 'duplicate-key',
+        'wrong-id', 'wrong-name', 'missing', 'extra', 'non-list', 'wrong-label',
+        'bad-state', 'bad-count', 'invalid-utf8', 'nonfinite', 'surrogate', 'underflow',
+    ])
+    def test_observation_docker(monkeypatch, kind, fault):
+        import json
+        row = observation_row(kind)
+        listing = row['Id'][:12] + '\n'
+        rows = [row]
+        if fault == 'duplicate-listing':
+            listing *= 2
+        if fault == 'duplicate-id':
+            rows.append(dict(row, Name=row['Name'] + '2'))
+        if fault in ('duplicate-name', 'extra'):
+            rows.append(dict(row, Id='b' * 64))
+            if fault == 'duplicate-name':
+                listing += 'b' * 12 + '\n'
+        if fault == 'missing':
+            rows.clear()
+        if fault == 'wrong-id':
+            row['Id'] = 'b' * 64
+        if fault == 'wrong-name':
+            row['Name'] = '/external'
+        if fault == 'wrong-label':
+            row['Config']['Labels'] = []
+        if fault == 'bad-state':
+            row['State']['Running'] = 'false'
+        if fault == 'bad-count':
+            row['RestartCount'] = False
+        raw = json.dumps(row if fault == 'non-list' else rows)
+        extras = {'duplicate-key': '"RestartCount":0', 'nonfinite': '"x":NaN',
+                  'surrogate': r'"x":"\udfff"', 'underflow': '"x":1e-500'}
+        if fault in extras:
+            raw = raw.replace('{', '{' + extras[fault] + ',', 1)
+        if fault == 'invalid-utf8':
+            raw = b'\xff'
+        props = 'ActiveState=active\nNRestarts=0\nMainPID=1\n'
+        if fault == 'good':
+            assert len(observation_read(monkeypatch, kind, listing, raw, props)) == (2 if kind else 1)
+        else:
+>           with pytest.raises(GUARD.CampaignError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2547: Failed
+_______________ test_observation_systemctl[MainPID=1\nMainPID=1] _______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018c9aa150>
+fault = 'MainPID=1\nMainPID=1'
+
+    @pytest.mark.parametrize('fault', [
+        'MainPID=1\nMainPID=1', 'MainPID=-1', 'MainPID=١', 'MainPID=+1', 'MainPID= 1',
+        'MainPID=1\nOther=yes', 'MainPID=1\njunk', 'MainPID=1\nActiveState=active',
+        'MainPID=1\nNRestarts=0', 'MainPID=1\n\n', '', 'MainPID=1_2',
+    ])
+    def test_observation_systemctl(monkeypatch, fault):
+        import json
+        row = observation_row(True)
+>       with pytest.raises(GUARD.CampaignError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2559: Failed
+____________________ test_observation_systemctl[MainPID=-1] ____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018cad01a0>
+fault = 'MainPID=-1'
+
+    @pytest.mark.parametrize('fault', [
+        'MainPID=1\nMainPID=1', 'MainPID=-1', 'MainPID=١', 'MainPID=+1', 'MainPID= 1',
+        'MainPID=1\nOther=yes', 'MainPID=1\njunk', 'MainPID=1\nActiveState=active',
+        'MainPID=1\nNRestarts=0', 'MainPID=1\n\n', '', 'MainPID=1_2',
+    ])
+    def test_observation_systemctl(monkeypatch, fault):
+        import json
+        row = observation_row(True)
+>       with pytest.raises(GUARD.CampaignError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2559: Failed
+__________________ test_observation_systemctl[MainPID=\u0661] __________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018cad8230>
+fault = 'MainPID=١'
+
+    @pytest.mark.parametrize('fault', [
+        'MainPID=1\nMainPID=1', 'MainPID=-1', 'MainPID=١', 'MainPID=+1', 'MainPID= 1',
+        'MainPID=1\nOther=yes', 'MainPID=1\njunk', 'MainPID=1\nActiveState=active',
+        'MainPID=1\nNRestarts=0', 'MainPID=1\n\n', '', 'MainPID=1_2',
+    ])
+    def test_observation_systemctl(monkeypatch, fault):
+        import json
+        row = observation_row(True)
+>       with pytest.raises(GUARD.CampaignError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2559: Failed
+____________________ test_observation_systemctl[MainPID=+1] ____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018c9a7830>
+fault = 'MainPID=+1'
+
+    @pytest.mark.parametrize('fault', [
+        'MainPID=1\nMainPID=1', 'MainPID=-1', 'MainPID=١', 'MainPID=+1', 'MainPID= 1',
+        'MainPID=1\nOther=yes', 'MainPID=1\njunk', 'MainPID=1\nActiveState=active',
+        'MainPID=1\nNRestarts=0', 'MainPID=1\n\n', '', 'MainPID=1_2',
+    ])
+    def test_observation_systemctl(monkeypatch, fault):
+        import json
+        row = observation_row(True)
+>       with pytest.raises(GUARD.CampaignError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2559: Failed
+____________________ test_observation_systemctl[MainPID= 1] ____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018c9a59a0>
+fault = 'MainPID= 1'
+
+    @pytest.mark.parametrize('fault', [
+        'MainPID=1\nMainPID=1', 'MainPID=-1', 'MainPID=١', 'MainPID=+1', 'MainPID= 1',
+        'MainPID=1\nOther=yes', 'MainPID=1\njunk', 'MainPID=1\nActiveState=active',
+        'MainPID=1\nNRestarts=0', 'MainPID=1\n\n', '', 'MainPID=1_2',
+    ])
+    def test_observation_systemctl(monkeypatch, fault):
+        import json
+        row = observation_row(True)
+>       with pytest.raises(GUARD.CampaignError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2559: Failed
+_______________ test_observation_systemctl[MainPID=1\nOther=yes] _______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018c9aa8d0>
+fault = 'MainPID=1\nOther=yes'
+
+    @pytest.mark.parametrize('fault', [
+        'MainPID=1\nMainPID=1', 'MainPID=-1', 'MainPID=١', 'MainPID=+1', 'MainPID= 1',
+        'MainPID=1\nOther=yes', 'MainPID=1\njunk', 'MainPID=1\nActiveState=active',
+        'MainPID=1\nNRestarts=0', 'MainPID=1\n\n', '', 'MainPID=1_2',
+    ])
+    def test_observation_systemctl(monkeypatch, fault):
+        import json
+        row = observation_row(True)
+>       with pytest.raises(GUARD.CampaignError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2559: Failed
+_________________ test_observation_systemctl[MainPID=1\njunk] __________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018c9a9520>
+fault = 'MainPID=1\njunk'
+
+    @pytest.mark.parametrize('fault', [
+        'MainPID=1\nMainPID=1', 'MainPID=-1', 'MainPID=١', 'MainPID=+1', 'MainPID= 1',
+        'MainPID=1\nOther=yes', 'MainPID=1\njunk', 'MainPID=1\nActiveState=active',
+        'MainPID=1\nNRestarts=0', 'MainPID=1\n\n', '', 'MainPID=1_2',
+    ])
+    def test_observation_systemctl(monkeypatch, fault):
+        import json
+        row = observation_row(True)
+>       with pytest.raises(GUARD.CampaignError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2559: Failed
+__________ test_observation_systemctl[MainPID=1\nActiveState=active] ___________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018c9b3980>
+fault = 'MainPID=1\nActiveState=active'
+
+    @pytest.mark.parametrize('fault', [
+        'MainPID=1\nMainPID=1', 'MainPID=-1', 'MainPID=١', 'MainPID=+1', 'MainPID= 1',
+        'MainPID=1\nOther=yes', 'MainPID=1\njunk', 'MainPID=1\nActiveState=active',
+        'MainPID=1\nNRestarts=0', 'MainPID=1\n\n', '', 'MainPID=1_2',
+    ])
+    def test_observation_systemctl(monkeypatch, fault):
+        import json
+        row = observation_row(True)
+>       with pytest.raises(GUARD.CampaignError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2559: Failed
+______________ test_observation_systemctl[MainPID=1\nNRestarts=0] ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018c9b3a70>
+fault = 'MainPID=1\nNRestarts=0'
+
+    @pytest.mark.parametrize('fault', [
+        'MainPID=1\nMainPID=1', 'MainPID=-1', 'MainPID=١', 'MainPID=+1', 'MainPID= 1',
+        'MainPID=1\nOther=yes', 'MainPID=1\njunk', 'MainPID=1\nActiveState=active',
+        'MainPID=1\nNRestarts=0', 'MainPID=1\n\n', '', 'MainPID=1_2',
+    ])
+    def test_observation_systemctl(monkeypatch, fault):
+        import json
+        row = observation_row(True)
+>       with pytest.raises(GUARD.CampaignError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2559: Failed
+__________________ test_observation_systemctl[MainPID=1\n\n] ___________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018c9b16d0>
+fault = 'MainPID=1\n\n'
+
+    @pytest.mark.parametrize('fault', [
+        'MainPID=1\nMainPID=1', 'MainPID=-1', 'MainPID=١', 'MainPID=+1', 'MainPID= 1',
+        'MainPID=1\nOther=yes', 'MainPID=1\njunk', 'MainPID=1\nActiveState=active',
+        'MainPID=1\nNRestarts=0', 'MainPID=1\n\n', '', 'MainPID=1_2',
+    ])
+    def test_observation_systemctl(monkeypatch, fault):
+        import json
+        row = observation_row(True)
+>       with pytest.raises(GUARD.CampaignError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2559: Failed
+_________________________ test_observation_systemctl[] _________________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018c9b1430>
+fault = ''
+
+    @pytest.mark.parametrize('fault', [
+        'MainPID=1\nMainPID=1', 'MainPID=-1', 'MainPID=١', 'MainPID=+1', 'MainPID= 1',
+        'MainPID=1\nOther=yes', 'MainPID=1\njunk', 'MainPID=1\nActiveState=active',
+        'MainPID=1\nNRestarts=0', 'MainPID=1\n\n', '', 'MainPID=1_2',
+    ])
+    def test_observation_systemctl(monkeypatch, fault):
+        import json
+        row = observation_row(True)
+        with pytest.raises(GUARD.CampaignError):
+>           observation_read(monkeypatch, True, row['Id'], json.dumps([row]),
+                             'ActiveState=active\nNRestarts=0\n' + fault + '\n')
+
+reports/tests/test_qualifying_campaign_guard.py:2560:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+reports/tests/test_qualifying_campaign_guard.py:2502: in observation_read
+    return GUARD.inspect_kubernetes_runtimes_raw() if kind else GUARD.inspect_stack()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def inspect_kubernetes_runtimes_raw() -> dict[str, dict[str, Any]]:
+        """Observe systemd inside only the disposable OCOR kind nodes.
+
+        A containerd restart does not change Docker's container RestartCount.
+        Nodes may appear and disappear as the Kubernetes fixture starts and tears down.
+        """
+        ids = kind_observer.run_probe(["docker", "ps", "-q", "--filter", "label=io.x-k8s.kind.cluster=ocor-poc"],
+                             capture_output=True, text=True, timeout=10, check=True).stdout.split()
+        if not ids:
+            return {}
+        raw = kind_observer.run_probe(["docker", "inspect", *ids], capture_output=True, text=True, timeout=10, check=True).stdout
+        current = {}
+        for node in json.loads(raw):
+            if (not node["Name"].startswith("/ocor-poc-")
+                    or node["Config"]["Labels"].get("io.x-k8s.kind.cluster") != "ocor-poc"):
+                raise CampaignError("Kubernetes node outside owned scope")
+            for service in ("containerd", "kubelet"):
+                result = kind_observer.run_probe(["docker", "exec", node["Id"], "systemctl", "show", service,
+                                         "--property=ActiveState,MainPID,NRestarts"],
+                                        capture_output=True, text=True, timeout=10, check=True)
+                values = dict(line.split("=", 1) for line in result.stdout.splitlines() if "=" in line)
+                current[node["Id"] + ":" + service] = {
+>                   "restarts": int(values["NRestarts"]), "active": values["ActiveState"], "pid": int(values["MainPID"]),
+                                                                                                      ^^^^^^^^^^^^^^^^^
+                    # The immutable fixture connects this network only after
+                    # kind create --wait succeeds, before any workload dispatch.
+                    "admitted": "ocor-bootstrap_ocor-bootstrap" in node.get("NetworkSettings", {}).get("Networks", {})}
+E               KeyError: 'MainPID'
+
+scripts/run_qualifying_campaign.py:928: KeyError
+___________________ test_observation_systemctl[MainPID=1_2] ____________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018c9b33b0>
+fault = 'MainPID=1_2'
+
+    @pytest.mark.parametrize('fault', [
+        'MainPID=1\nMainPID=1', 'MainPID=-1', 'MainPID=١', 'MainPID=+1', 'MainPID= 1',
+        'MainPID=1\nOther=yes', 'MainPID=1\njunk', 'MainPID=1\nActiveState=active',
+        'MainPID=1\nNRestarts=0', 'MainPID=1\n\n', '', 'MainPID=1_2',
+    ])
+    def test_observation_systemctl(monkeypatch, fault):
+        import json
+        row = observation_row(True)
+>       with pytest.raises(GUARD.CampaignError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2559: Failed
+___________________ test_observation_history_atomic[fault0] ____________________
+
+fault = {'restarts': False}
+
+    @pytest.mark.parametrize('fault', [
+        dict(restarts=False), dict(pid=True), dict(active=[]), dict(active='broken'),
+        dict(admitted=1), dict(pid=-1), dict(restarts=float('nan')),
+    ])
+    def test_observation_history_atomic(fault):
+        history = {}
+        good = dict(active='active', restarts=0, pid=1, admitted=True)
+>       with pytest.raises(GUARD.CampaignError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2571: Failed
+___________________ test_observation_history_atomic[fault1] ____________________
+
+fault = {'pid': True}
+
+    @pytest.mark.parametrize('fault', [
+        dict(restarts=False), dict(pid=True), dict(active=[]), dict(active='broken'),
+        dict(admitted=1), dict(pid=-1), dict(restarts=float('nan')),
+    ])
+    def test_observation_history_atomic(fault):
+        history = {}
+        good = dict(active='active', restarts=0, pid=1, admitted=True)
+>       with pytest.raises(GUARD.CampaignError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2571: Failed
+___________________ test_observation_history_atomic[fault2] ____________________
+
+fault = {'active': []}
+
+    @pytest.mark.parametrize('fault', [
+        dict(restarts=False), dict(pid=True), dict(active=[]), dict(active='broken'),
+        dict(admitted=1), dict(pid=-1), dict(restarts=float('nan')),
+    ])
+    def test_observation_history_atomic(fault):
+        history = {}
+        good = dict(active='active', restarts=0, pid=1, admitted=True)
+        with pytest.raises(GUARD.CampaignError):
+            GUARD.check_kubernetes_runtimes(history, {'n:containerd': good, 'n:kubelet': dict(good, **fault)})
+>       assert history == {}
+E       AssertionError: assert {'n:container...itted': True}} == {}
+E
+E         Left contains 1 more item:
+E         {'n:containerd': {'active': 'active',
+E                           'admitted': True,
+E                           'pid': 1,
+E                           'restarts': 0}}
+E         Use -v to get more diff
+
+reports/tests/test_qualifying_campaign_guard.py:2573: AssertionError
+___________________ test_observation_history_atomic[fault3] ____________________
+
+fault = {'active': 'broken'}
+
+    @pytest.mark.parametrize('fault', [
+        dict(restarts=False), dict(pid=True), dict(active=[]), dict(active='broken'),
+        dict(admitted=1), dict(pid=-1), dict(restarts=float('nan')),
+    ])
+    def test_observation_history_atomic(fault):
+        history = {}
+        good = dict(active='active', restarts=0, pid=1, admitted=True)
+        with pytest.raises(GUARD.CampaignError):
+            GUARD.check_kubernetes_runtimes(history, {'n:containerd': good, 'n:kubelet': dict(good, **fault)})
+>       assert history == {}
+E       AssertionError: assert {'n:container...itted': True}} == {}
+E
+E         Left contains 1 more item:
+E         {'n:containerd': {'active': 'active',
+E                           'admitted': True,
+E                           'pid': 1,
+E                           'restarts': 0}}
+E         Use -v to get more diff
+
+reports/tests/test_qualifying_campaign_guard.py:2573: AssertionError
+___________________ test_observation_history_atomic[fault4] ____________________
+
+fault = {'admitted': 1}
+
+    @pytest.mark.parametrize('fault', [
+        dict(restarts=False), dict(pid=True), dict(active=[]), dict(active='broken'),
+        dict(admitted=1), dict(pid=-1), dict(restarts=float('nan')),
+    ])
+    def test_observation_history_atomic(fault):
+        history = {}
+        good = dict(active='active', restarts=0, pid=1, admitted=True)
+>       with pytest.raises(GUARD.CampaignError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE CampaignError
+
+reports/tests/test_qualifying_campaign_guard.py:2571: Failed
+___________________ test_observation_history_atomic[fault5] ____________________
+
+fault = {'pid': -1}
+
+    @pytest.mark.parametrize('fault', [
+        dict(restarts=False), dict(pid=True), dict(active=[]), dict(active='broken'),
+        dict(admitted=1), dict(pid=-1), dict(restarts=float('nan')),
+    ])
+    def test_observation_history_atomic(fault):
+        history = {}
+        good = dict(active='active', restarts=0, pid=1, admitted=True)
+        with pytest.raises(GUARD.CampaignError):
+            GUARD.check_kubernetes_runtimes(history, {'n:containerd': good, 'n:kubelet': dict(good, **fault)})
+>       assert history == {}
+E       AssertionError: assert {'n:container...itted': True}} == {}
+E
+E         Left contains 1 more item:
+E         {'n:containerd': {'active': 'active',
+E                           'admitted': True,
+E                           'pid': 1,
+E                           'restarts': 0}}
+E         Use -v to get more diff
+
+reports/tests/test_qualifying_campaign_guard.py:2573: AssertionError
+___________________ test_observation_history_atomic[fault6] ____________________
+
+fault = {'restarts': nan}
+
+    @pytest.mark.parametrize('fault', [
+        dict(restarts=False), dict(pid=True), dict(active=[]), dict(active='broken'),
+        dict(admitted=1), dict(pid=-1), dict(restarts=float('nan')),
+    ])
+    def test_observation_history_atomic(fault):
+        history = {}
+        good = dict(active='active', restarts=0, pid=1, admitted=True)
+        with pytest.raises(GUARD.CampaignError):
+            GUARD.check_kubernetes_runtimes(history, {'n:containerd': good, 'n:kubelet': dict(good, **fault)})
+>       assert history == {}
+E       AssertionError: assert {'n:container...itted': True}} == {}
+E
+E         Left contains 1 more item:
+E         {'n:containerd': {'active': 'active',
+E                           'admitted': True,
+E                           'pid': 1,
+E                           'restarts': 0}}
+E         Use -v to get more diff
+
+reports/tests/test_qualifying_campaign_guard.py:2573: AssertionError
+__________________ test_observation_readiness_untrusted[exit] __________________
+
+bad = 'exit'
+
+    @pytest.mark.parametrize('bad', ['exit', 'restart', 'suffix', 'duplicate', 'log', 'error', 'code'])
+    def test_observation_readiness_untrusted(bad):
+        def diagnostic(text):
+            return dict(exit_code=0, truncated=False, output=text)
+
+        snapshot = diagnostic('{"Health":{"Log":[{"ExitCode":1,"Output":"HTTP Error 503: x"}]}} 0')
+        logs = diagnostic('{"span":{"operation":"readiness_scan","status":"DENY",'
+                          '"reason_code":"RESTORE_UNTESTED","ready_reasons":["RESTORE_UNTESTED"]}}')
+        name = 'ocor-poc-demo-ocor-ops-1'
+        assert GUARD.classify_readiness_gate(name, snapshot, logs) == 'EXPECTED_READINESS_GATE'
+        if bad == 'exit':
+            snapshot['output'] = snapshot['output'].replace(':1,', ':true,')
+        if bad == 'restart':
+            snapshot['output'] = snapshot['output'][:-1] + 'false'
+        if bad == 'suffix':
+            snapshot['output'] += ' garbage'
+        if bad == 'duplicate':
+            logs['output'] = logs['output'].replace('"status"', '"status":false,"status"')
+        if bad == 'log':
+            logs['output'] += '\n{"span": NaN}'
+        if bad == 'error':
+            logs['error'] = 'read failed'
+        if bad == 'code':
+            logs['exit_code'] = False
+>       assert GUARD.classify_readiness_gate(name, snapshot, logs) == 'UNCLASSIFIED'
+E       AssertionError: assert 'EXPECTED_READINESS_GATE' == 'UNCLASSIFIED'
+E
+E         - UNCLASSIFIED
+E         + EXPECTED_READINESS_GATE
+
+reports/tests/test_qualifying_campaign_guard.py:2600: AssertionError
+________________ test_observation_readiness_untrusted[restart] _________________
+
+bad = 'restart'
+
+    @pytest.mark.parametrize('bad', ['exit', 'restart', 'suffix', 'duplicate', 'log', 'error', 'code'])
+    def test_observation_readiness_untrusted(bad):
+        def diagnostic(text):
+            return dict(exit_code=0, truncated=False, output=text)
+
+        snapshot = diagnostic('{"Health":{"Log":[{"ExitCode":1,"Output":"HTTP Error 503: x"}]}} 0')
+        logs = diagnostic('{"span":{"operation":"readiness_scan","status":"DENY",'
+                          '"reason_code":"RESTORE_UNTESTED","ready_reasons":["RESTORE_UNTESTED"]}}')
+        name = 'ocor-poc-demo-ocor-ops-1'
+        assert GUARD.classify_readiness_gate(name, snapshot, logs) == 'EXPECTED_READINESS_GATE'
+        if bad == 'exit':
+            snapshot['output'] = snapshot['output'].replace(':1,', ':true,')
+        if bad == 'restart':
+            snapshot['output'] = snapshot['output'][:-1] + 'false'
+        if bad == 'suffix':
+            snapshot['output'] += ' garbage'
+        if bad == 'duplicate':
+            logs['output'] = logs['output'].replace('"status"', '"status":false,"status"')
+        if bad == 'log':
+            logs['output'] += '\n{"span": NaN}'
+        if bad == 'error':
+            logs['error'] = 'read failed'
+        if bad == 'code':
+            logs['exit_code'] = False
+>       assert GUARD.classify_readiness_gate(name, snapshot, logs) == 'UNCLASSIFIED'
+E       AssertionError: assert 'EXPECTED_READINESS_GATE' == 'UNCLASSIFIED'
+E
+E         - UNCLASSIFIED
+E         + EXPECTED_READINESS_GATE
+
+reports/tests/test_qualifying_campaign_guard.py:2600: AssertionError
+_________________ test_observation_readiness_untrusted[suffix] _________________
+
+bad = 'suffix'
+
+    @pytest.mark.parametrize('bad', ['exit', 'restart', 'suffix', 'duplicate', 'log', 'error', 'code'])
+    def test_observation_readiness_untrusted(bad):
+        def diagnostic(text):
+            return dict(exit_code=0, truncated=False, output=text)
+
+        snapshot = diagnostic('{"Health":{"Log":[{"ExitCode":1,"Output":"HTTP Error 503: x"}]}} 0')
+        logs = diagnostic('{"span":{"operation":"readiness_scan","status":"DENY",'
+                          '"reason_code":"RESTORE_UNTESTED","ready_reasons":["RESTORE_UNTESTED"]}}')
+        name = 'ocor-poc-demo-ocor-ops-1'
+        assert GUARD.classify_readiness_gate(name, snapshot, logs) == 'EXPECTED_READINESS_GATE'
+        if bad == 'exit':
+            snapshot['output'] = snapshot['output'].replace(':1,', ':true,')
+        if bad == 'restart':
+            snapshot['output'] = snapshot['output'][:-1] + 'false'
+        if bad == 'suffix':
+            snapshot['output'] += ' garbage'
+        if bad == 'duplicate':
+            logs['output'] = logs['output'].replace('"status"', '"status":false,"status"')
+        if bad == 'log':
+            logs['output'] += '\n{"span": NaN}'
+        if bad == 'error':
+            logs['error'] = 'read failed'
+        if bad == 'code':
+            logs['exit_code'] = False
+>       assert GUARD.classify_readiness_gate(name, snapshot, logs) == 'UNCLASSIFIED'
+E       AssertionError: assert 'EXPECTED_READINESS_GATE' == 'UNCLASSIFIED'
+E
+E         - UNCLASSIFIED
+E         + EXPECTED_READINESS_GATE
+
+reports/tests/test_qualifying_campaign_guard.py:2600: AssertionError
+_______________ test_observation_readiness_untrusted[duplicate] ________________
+
+bad = 'duplicate'
+
+    @pytest.mark.parametrize('bad', ['exit', 'restart', 'suffix', 'duplicate', 'log', 'error', 'code'])
+    def test_observation_readiness_untrusted(bad):
+        def diagnostic(text):
+            return dict(exit_code=0, truncated=False, output=text)
+
+        snapshot = diagnostic('{"Health":{"Log":[{"ExitCode":1,"Output":"HTTP Error 503: x"}]}} 0')
+        logs = diagnostic('{"span":{"operation":"readiness_scan","status":"DENY",'
+                          '"reason_code":"RESTORE_UNTESTED","ready_reasons":["RESTORE_UNTESTED"]}}')
+        name = 'ocor-poc-demo-ocor-ops-1'
+        assert GUARD.classify_readiness_gate(name, snapshot, logs) == 'EXPECTED_READINESS_GATE'
+        if bad == 'exit':
+            snapshot['output'] = snapshot['output'].replace(':1,', ':true,')
+        if bad == 'restart':
+            snapshot['output'] = snapshot['output'][:-1] + 'false'
+        if bad == 'suffix':
+            snapshot['output'] += ' garbage'
+        if bad == 'duplicate':
+            logs['output'] = logs['output'].replace('"status"', '"status":false,"status"')
+        if bad == 'log':
+            logs['output'] += '\n{"span": NaN}'
+        if bad == 'error':
+            logs['error'] = 'read failed'
+        if bad == 'code':
+            logs['exit_code'] = False
+>       assert GUARD.classify_readiness_gate(name, snapshot, logs) == 'UNCLASSIFIED'
+E       AssertionError: assert 'EXPECTED_READINESS_GATE' == 'UNCLASSIFIED'
+E
+E         - UNCLASSIFIED
+E         + EXPECTED_READINESS_GATE
+
+reports/tests/test_qualifying_campaign_guard.py:2600: AssertionError
+_________________ test_observation_readiness_untrusted[error] __________________
+
+bad = 'error'
+
+    @pytest.mark.parametrize('bad', ['exit', 'restart', 'suffix', 'duplicate', 'log', 'error', 'code'])
+    def test_observation_readiness_untrusted(bad):
+        def diagnostic(text):
+            return dict(exit_code=0, truncated=False, output=text)
+
+        snapshot = diagnostic('{"Health":{"Log":[{"ExitCode":1,"Output":"HTTP Error 503: x"}]}} 0')
+        logs = diagnostic('{"span":{"operation":"readiness_scan","status":"DENY",'
+                          '"reason_code":"RESTORE_UNTESTED","ready_reasons":["RESTORE_UNTESTED"]}}')
+        name = 'ocor-poc-demo-ocor-ops-1'
+        assert GUARD.classify_readiness_gate(name, snapshot, logs) == 'EXPECTED_READINESS_GATE'
+        if bad == 'exit':
+            snapshot['output'] = snapshot['output'].replace(':1,', ':true,')
+        if bad == 'restart':
+            snapshot['output'] = snapshot['output'][:-1] + 'false'
+        if bad == 'suffix':
+            snapshot['output'] += ' garbage'
+        if bad == 'duplicate':
+            logs['output'] = logs['output'].replace('"status"', '"status":false,"status"')
+        if bad == 'log':
+            logs['output'] += '\n{"span": NaN}'
+        if bad == 'error':
+            logs['error'] = 'read failed'
+        if bad == 'code':
+            logs['exit_code'] = False
+>       assert GUARD.classify_readiness_gate(name, snapshot, logs) == 'UNCLASSIFIED'
+E       AssertionError: assert 'EXPECTED_READINESS_GATE' == 'UNCLASSIFIED'
+E
+E         - UNCLASSIFIED
+E         + EXPECTED_READINESS_GATE
+
+reports/tests/test_qualifying_campaign_guard.py:2600: AssertionError
+__________________ test_observation_readiness_untrusted[code] __________________
+
+bad = 'code'
+
+    @pytest.mark.parametrize('bad', ['exit', 'restart', 'suffix', 'duplicate', 'log', 'error', 'code'])
+    def test_observation_readiness_untrusted(bad):
+        def diagnostic(text):
+            return dict(exit_code=0, truncated=False, output=text)
+
+        snapshot = diagnostic('{"Health":{"Log":[{"ExitCode":1,"Output":"HTTP Error 503: x"}]}} 0')
+        logs = diagnostic('{"span":{"operation":"readiness_scan","status":"DENY",'
+                          '"reason_code":"RESTORE_UNTESTED","ready_reasons":["RESTORE_UNTESTED"]}}')
+        name = 'ocor-poc-demo-ocor-ops-1'
+        assert GUARD.classify_readiness_gate(name, snapshot, logs) == 'EXPECTED_READINESS_GATE'
+        if bad == 'exit':
+            snapshot['output'] = snapshot['output'].replace(':1,', ':true,')
+        if bad == 'restart':
+            snapshot['output'] = snapshot['output'][:-1] + 'false'
+        if bad == 'suffix':
+            snapshot['output'] += ' garbage'
+        if bad == 'duplicate':
+            logs['output'] = logs['output'].replace('"status"', '"status":false,"status"')
+        if bad == 'log':
+            logs['output'] += '\n{"span": NaN}'
+        if bad == 'error':
+            logs['error'] = 'read failed'
+        if bad == 'code':
+            logs['exit_code'] = False
+>       assert GUARD.classify_readiness_gate(name, snapshot, logs) == 'UNCLASSIFIED'
+E       AssertionError: assert 'EXPECTED_READINESS_GATE' == 'UNCLASSIFIED'
+E
+E         - UNCLASSIFIED
+E         + EXPECTED_READINESS_GATE
+
+reports/tests/test_qualifying_campaign_guard.py:2600: AssertionError
+____________________ test_observation_decode_and_redaction _____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-luca/pytest-398/test_observation_decode_and_re0')
+
+    def test_observation_decode_and_redaction(tmp_path):
+        result = GUARD.health_command([sys.executable, '-c', 'import os;os.write(1,bytes([255]))'])
+>       assert result.get('error') and result['output'] == ''
+E       AssertionError: assert (None)
+E        +  where None = <built-in method get of dict object at 0x7f018bd65880>('error')
+E        +    where <built-in method get of dict object at 0x7f018bd65880> = {'command': ['~/projects/ocor-detailed-design/.ocor/worktrees/rem-0073-measured-weights/ocor-runtime/.venv/bin/python', '-c', 'import os;os.write(1,bytes([255]))'], 'output': '�', 'exit_code': 0, 'truncated': False}.get
+
+reports/tests/test_qualifying_campaign_guard.py:2605: AssertionError
+__________________ test_observation_diagnostic_cleanup[wait] ___________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018c9a4290>
+fault = 'wait'
+
+    @pytest.mark.parametrize('fault', ['read', 'wait', 'signal'])
+    def test_observation_diagnostic_cleanup(monkeypatch, fault):
+        from unittest.mock import Mock
+        child = Mock(returncode=-9)
+        child.poll.return_value = None
+        child.wait.side_effect = [OSError('wait'), -9] if fault == 'wait' else [-9]
+        if fault == 'signal':
+            child.kill.side_effect = ProcessLookupError()
+        monkeypatch.setattr(GUARD.subprocess, 'Popen', lambda *args, **kwargs: child)
+        monkeypatch.setattr(GUARD.select, 'select', lambda *args: ([child.stdout], [], []))
+        monkeypatch.setattr(GUARD.os, 'read', Mock(side_effect=OSError('read')) if fault == 'read' else lambda *_: b'')
+>       result = GUARD.health_command(['diagnostic'])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+reports/tests/test_qualifying_campaign_guard.py:2622:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+scripts/run_qualifying_campaign.py:110: in health_command
+    process.wait(timeout=1)
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/unittest/mock.py:1139: in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/unittest/mock.py:1143: in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <Mock name='mock.wait' id='139644645969024'>, args = ()
+kwargs = {'timeout': 1}
+
+    def _execute_mock_call(self, /, *args, **kwargs):
+        # separate from _increment_mock_call so that awaited functions are
+        # executed separately from their call, also AsyncMock overrides this method
+
+        effect = self.side_effect
+        if effect is not None:
+            if _is_exception(effect):
+                raise effect
+            elif not _callable(effect):
+                result = next(effect)
+                if _is_exception(result):
+>                   raise result
+E                   OSError: wait
+
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/unittest/mock.py:1202: OSError
+_________________ test_observation_diagnostic_cleanup[signal] __________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018c9c8bf0>
+fault = 'signal'
+
+    @pytest.mark.parametrize('fault', ['read', 'wait', 'signal'])
+    def test_observation_diagnostic_cleanup(monkeypatch, fault):
+        from unittest.mock import Mock
+        child = Mock(returncode=-9)
+        child.poll.return_value = None
+        child.wait.side_effect = [OSError('wait'), -9] if fault == 'wait' else [-9]
+        if fault == 'signal':
+            child.kill.side_effect = ProcessLookupError()
+        monkeypatch.setattr(GUARD.subprocess, 'Popen', lambda *args, **kwargs: child)
+        monkeypatch.setattr(GUARD.select, 'select', lambda *args: ([child.stdout], [], []))
+        monkeypatch.setattr(GUARD.os, 'read', Mock(side_effect=OSError('read')) if fault == 'read' else lambda *_: b'')
+>       result = GUARD.health_command(['diagnostic'])
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+reports/tests/test_qualifying_campaign_guard.py:2622:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+scripts/run_qualifying_campaign.py:109: in health_command
+    process.kill()
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/unittest/mock.py:1139: in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/unittest/mock.py:1143: in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <Mock name='mock.kill' id='139644630765680'>, args = (), kwargs = {}
+
+    def _execute_mock_call(self, /, *args, **kwargs):
+        # separate from _increment_mock_call so that awaited functions are
+        # executed separately from their call, also AsyncMock overrides this method
+
+        effect = self.side_effect
+        if effect is not None:
+            if _is_exception(effect):
+>               raise effect
+E               ProcessLookupError
+
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/unittest/mock.py:1198: ProcessLookupError
+_________________________ test_observation_stop[gone] __________________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018cc11160>
+fault = 'gone'
+
+    @pytest.mark.parametrize('fault', ['gone', 'denied', 'wait', 'timeout'])
+    def test_observation_stop(monkeypatch, fault):
+        from unittest.mock import Mock
+        child = Mock(pid=99999)
+        child.poll.return_value = None
+        signal = Mock()
+        monkeypatch.setattr(GUARD.os, 'killpg', signal)
+        if fault == 'gone':
+            signal.side_effect = ProcessLookupError()
+        if fault == 'denied':
+            signal.side_effect = [PermissionError(), None, None]
+        if fault == 'wait':
+            child.wait.side_effect = [OSError(), -9]
+        if fault == 'timeout':
+            child.wait.side_effect = [GUARD.subprocess.TimeoutExpired('pytest', 60), -9]
+        if fault in ('denied', 'wait'):
+            with pytest.raises(GUARD.CampaignError):
+                GUARD.stop(child, resume=True)
+        else:
+>           GUARD.stop(child, resume=True)
+
+reports/tests/test_qualifying_campaign_guard.py:2645:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+scripts/run_qualifying_campaign.py:989: in stop
+    os.killpg(process.pid, signal.SIGINT)
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/unittest/mock.py:1139: in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/unittest/mock.py:1143: in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <Mock id='139644634334080'>, args = (99999, <Signals.SIGINT: 2>)
+kwargs = {}
+
+    def _execute_mock_call(self, /, *args, **kwargs):
+        # separate from _increment_mock_call so that awaited functions are
+        # executed separately from their call, also AsyncMock overrides this method
+
+        effect = self.side_effect
+        if effect is not None:
+            if _is_exception(effect):
+>               raise effect
+E               ProcessLookupError
+
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/unittest/mock.py:1198: ProcessLookupError
+________________________ test_observation_stop[denied] _________________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018c9c8800>
+fault = 'denied'
+
+    @pytest.mark.parametrize('fault', ['gone', 'denied', 'wait', 'timeout'])
+    def test_observation_stop(monkeypatch, fault):
+        from unittest.mock import Mock
+        child = Mock(pid=99999)
+        child.poll.return_value = None
+        signal = Mock()
+        monkeypatch.setattr(GUARD.os, 'killpg', signal)
+        if fault == 'gone':
+            signal.side_effect = ProcessLookupError()
+        if fault == 'denied':
+            signal.side_effect = [PermissionError(), None, None]
+        if fault == 'wait':
+            child.wait.side_effect = [OSError(), -9]
+        if fault == 'timeout':
+            child.wait.side_effect = [GUARD.subprocess.TimeoutExpired('pytest', 60), -9]
+        if fault in ('denied', 'wait'):
+            with pytest.raises(GUARD.CampaignError):
+>               GUARD.stop(child, resume=True)
+
+reports/tests/test_qualifying_campaign_guard.py:2643:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+scripts/run_qualifying_campaign.py:989: in stop
+    os.killpg(process.pid, signal.SIGINT)
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/unittest/mock.py:1139: in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/unittest/mock.py:1143: in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <Mock id='139644630762416'>, args = (99999, <Signals.SIGINT: 2>)
+kwargs = {}
+
+    def _execute_mock_call(self, /, *args, **kwargs):
+        # separate from _increment_mock_call so that awaited functions are
+        # executed separately from their call, also AsyncMock overrides this method
+
+        effect = self.side_effect
+        if effect is not None:
+            if _is_exception(effect):
+                raise effect
+            elif not _callable(effect):
+                result = next(effect)
+                if _is_exception(result):
+>                   raise result
+E                   PermissionError
+
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/unittest/mock.py:1202: PermissionError
+_________________________ test_observation_stop[wait] __________________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f018c9ce3f0>
+fault = 'wait'
+
+    @pytest.mark.parametrize('fault', ['gone', 'denied', 'wait', 'timeout'])
+    def test_observation_stop(monkeypatch, fault):
+        from unittest.mock import Mock
+        child = Mock(pid=99999)
+        child.poll.return_value = None
+        signal = Mock()
+        monkeypatch.setattr(GUARD.os, 'killpg', signal)
+        if fault == 'gone':
+            signal.side_effect = ProcessLookupError()
+        if fault == 'denied':
+            signal.side_effect = [PermissionError(), None, None]
+        if fault == 'wait':
+            child.wait.side_effect = [OSError(), -9]
+        if fault == 'timeout':
+            child.wait.side_effect = [GUARD.subprocess.TimeoutExpired('pytest', 60), -9]
+        if fault in ('denied', 'wait'):
+            with pytest.raises(GUARD.CampaignError):
+>               GUARD.stop(child, resume=True)
+
+reports/tests/test_qualifying_campaign_guard.py:2643:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+scripts/run_qualifying_campaign.py:993: in stop
+    process.wait(timeout=60)
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/unittest/mock.py:1139: in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/unittest/mock.py:1143: in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <Mock name='mock.wait' id='139644630792096'>, args = ()
+kwargs = {'timeout': 60}
+
+    def _execute_mock_call(self, /, *args, **kwargs):
+        # separate from _increment_mock_call so that awaited functions are
+        # executed separately from their call, also AsyncMock overrides this method
+
+        effect = self.side_effect
+        if effect is not None:
+            if _is_exception(effect):
+                raise effect
+            elif not _callable(effect):
+                result = next(effect)
+                if _is_exception(result):
+>                   raise result
+E                   OSError
+
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/unittest/mock.py:1202: OSError
+=========================== short test summary info ============================
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_snapshot_shape[None]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_snapshot_shape[bad1]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_snapshot_shape[bad2]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_snapshot_shape[bad3]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_snapshot_shape[bad4]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_snapshot_shape[bad5]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_snapshot_shape[bad6]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_snapshot_shape[bad7]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_snapshot_shape[bad8]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_snapshot_shape[bad9]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_snapshot_shape[bad10]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_snapshot_shape[bad11]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_snapshot_shape[bad12]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_snapshot_shape[bad13]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_docker[duplicate-id-True]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_docker[duplicate-id-False]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_docker[duplicate-name-True]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_docker[duplicate-name-False]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_docker[duplicate-listing-True]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_docker[duplicate-listing-False]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_docker[duplicate-key-True]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_docker[duplicate-key-False]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_docker[wrong-id-True]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_docker[wrong-id-False]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_docker[wrong-name-False]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_docker[missing-True]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_docker[missing-False]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_docker[extra-True]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_docker[extra-False]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_docker[non-list-True]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_docker[non-list-False]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_docker[wrong-label-True]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_docker[wrong-label-False]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_docker[bad-state-True]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_docker[bad-state-False]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_docker[bad-count-True]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_docker[bad-count-False]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_docker[invalid-utf8-True]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_docker[invalid-utf8-False]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_docker[nonfinite-True]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_docker[nonfinite-False]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_docker[surrogate-True]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_docker[surrogate-False]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_docker[underflow-True]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_docker[underflow-False]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_systemctl[MainPID=1\nMainPID=1]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_systemctl[MainPID=-1]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_systemctl[MainPID=\u0661]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_systemctl[MainPID=+1]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_systemctl[MainPID= 1]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_systemctl[MainPID=1\nOther=yes]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_systemctl[MainPID=1\njunk]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_systemctl[MainPID=1\nActiveState=active]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_systemctl[MainPID=1\nNRestarts=0]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_systemctl[MainPID=1\n\n]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_systemctl[]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_systemctl[MainPID=1_2]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_history_atomic[fault0]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_history_atomic[fault1]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_history_atomic[fault2]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_history_atomic[fault3]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_history_atomic[fault4]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_history_atomic[fault5]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_history_atomic[fault6]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_readiness_untrusted[exit]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_readiness_untrusted[restart]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_readiness_untrusted[suffix]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_readiness_untrusted[duplicate]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_readiness_untrusted[error]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_readiness_untrusted[code]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_decode_and_redaction
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_diagnostic_cleanup[wait]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_diagnostic_cleanup[signal]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_stop[gone]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_stop[denied]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_stop[wait]
+76 failed, 6 passed, 424 deselected in 2.19s

@@ -1,0 +1,764 @@
+{
+  "commit": "74b3efb8e893f8b71a5df761ba7d0f8558f0e2af",
+  "implementer": "Codex (OpenAI, PO designation gpt-6.3-astra)",
+  "inventory": {
+    "functions": {
+      "_finite_float": [
+        58,
+        63
+      ],
+      "aggregate_inputs": [
+        236,
+        273
+      ],
+      "check_junit_tree": [
+        98,
+        115
+      ],
+      "checked_samples": [
+        276,
+        318
+      ],
+      "digest": [
+        43,
+        44
+      ],
+      "document": [
+        66,
+        73
+      ],
+      "encode": [
+        47,
+        50
+      ],
+      "function_key": [
+        84,
+        95
+      ],
+      "generate": [
+        331,
+        414
+      ],
+      "group_by_function": [
+        187,
+        191
+      ],
+      "main": [
+        417,
+        459
+      ],
+      "nanoseconds": [
+        76,
+        81
+      ],
+      "observations": [
+        118,
+        184
+      ],
+      "projection": [
+        194,
+        204
+      ],
+      "require": [
+        38,
+        40
+      ],
+      "sources": [
+        207,
+        233
+      ],
+      "statistics_by_function": [
+        321,
+        328
+      ],
+      "unique": [
+        53,
+        55
+      ]
+    },
+    "sha256": "65dd1fe0f7c332365c129feb3287e68f5bf637b5a921e417ba7b26c984a7e834",
+    "sites": [
+      [
+        "document",
+        67,
+        11,
+        "json.loads"
+      ],
+      [
+        "document",
+        68,
+        8,
+        "raw.decode"
+      ],
+      [
+        "observations",
+        122,
+        15,
+        "xml.decode"
+      ],
+      [
+        "observations",
+        136,
+        15,
+        "ET.fromstring"
+      ],
+      [
+        "sources",
+        212,
+        22,
+        "document"
+      ],
+      [
+        "sources",
+        212,
+        31,
+        "path.read_bytes"
+      ],
+      [
+        "aggregate_inputs",
+        237,
+        14,
+        "path.read_bytes"
+      ],
+      [
+        "aggregate_inputs",
+        243,
+        17,
+        "zipfile.ZipFile"
+      ],
+      [
+        "aggregate_inputs",
+        248,
+        16,
+        "bundle.namelist"
+      ],
+      [
+        "aggregate_inputs",
+        257,
+        18,
+        "bundle.read"
+      ],
+      [
+        "aggregate_inputs",
+        258,
+        18,
+        "bundle.read"
+      ],
+      [
+        "aggregate_inputs",
+        273,
+        24,
+        "document"
+      ],
+      [
+        "checked_samples",
+        307,
+        14,
+        "observations"
+      ],
+      [
+        "generate",
+        336,
+        18,
+        "sources"
+      ],
+      [
+        "generate",
+        342,
+        34,
+        "aggregate_inputs"
+      ],
+      [
+        "generate",
+        343,
+        22,
+        "checked_samples"
+      ],
+      [
+        "generate",
+        381,
+        18,
+        "local.read_bytes"
+      ],
+      [
+        "generate",
+        382,
+        51,
+        "observations"
+      ],
+      [
+        "main",
+        427,
+        22,
+        "Path(__file__).resolve"
+      ],
+      [
+        "main",
+        434,
+        19,
+        "path.exists"
+      ],
+      [
+        "main",
+        436,
+        24,
+        "path.read_bytes"
+      ],
+      [
+        "main",
+        440,
+        25,
+        "path.open"
+      ]
+    ]
+  },
+  "rows": [
+    {
+      "boundary": "JSON",
+      "checks": {
+        "binding": "PASS archive digest and recorded source hashes checked against the archive fixtures.",
+        "failure": "PASS invalid source rejected before weight publication.",
+        "finite_numbers": "PASS through document, nanoseconds and encode with allow_nan disabled.",
+        "normative_record": "N/A. The generator produces timing data and no governance record.",
+        "resources": "PASS bounded file contexts and temporary directory, no child process in generator.",
+        "strict_utf8": "PASS through document or observations, ZIP and projection bytes compared without text conversion.",
+        "types": "PASS for selected metadata, totals, identities and summaries."
+      },
+      "file": "scripts/generate_campaign_weights.py",
+      "function": "document",
+      "generated": 24,
+      "observation": "Decode UTF-8 once. Reject repeated keys, escaped surrogates, non-finite numbers and underflow. Check selected run, repository and artifact IDs and head before use.",
+      "oracle": "Reverse listings and permute the four sources. Digests bind selected bytes.",
+      "paths": "json.loads @ 67:11",
+      "shared_matrix": true,
+      "tests": [
+        "reports/tests/test_qualifying_campaign_guard.py::test_parity_json_channels",
+        "reports/tests/test_qualifying_campaign_guard.py::test_weight_input_rejection_is_atomic",
+        "reports/tests/test_qualifying_campaign_guard.py::test_campaign_weights_generator_rejects_bad_source",
+        "reports/tests/test_qualifying_campaign_guard.py::test_campaign_weights_generator_permutation_and_median"
+      ]
+    },
+    {
+      "boundary": "JSON",
+      "checks": {
+        "binding": "PASS archive digest and recorded source hashes checked against the archive fixtures.",
+        "failure": "PASS invalid source rejected before weight publication.",
+        "finite_numbers": "PASS through document, nanoseconds and encode with allow_nan disabled.",
+        "normative_record": "N/A. The generator produces timing data and no governance record.",
+        "resources": "PASS bounded file contexts and temporary directory, no child process in generator.",
+        "strict_utf8": "PASS through document or observations, ZIP and projection bytes compared without text conversion.",
+        "types": "PASS for selected metadata, totals, identities and summaries."
+      },
+      "file": "scripts/generate_campaign_weights.py",
+      "function": "document",
+      "generated": 24,
+      "observation": "Decode UTF-8 once. Reject repeated keys, escaped surrogates, non-finite numbers and underflow. Check selected run, repository and artifact IDs and head before use.",
+      "oracle": "Reverse listings and permute the four sources. Digests bind selected bytes.",
+      "paths": "raw.decode @ 68:8",
+      "shared_matrix": true,
+      "tests": [
+        "reports/tests/test_qualifying_campaign_guard.py::test_parity_json_channels",
+        "reports/tests/test_qualifying_campaign_guard.py::test_weight_input_rejection_is_atomic",
+        "reports/tests/test_qualifying_campaign_guard.py::test_campaign_weights_generator_rejects_bad_source",
+        "reports/tests/test_qualifying_campaign_guard.py::test_campaign_weights_generator_permutation_and_median"
+      ]
+    },
+    {
+      "boundary": "JUnit",
+      "checks": {
+        "binding": "PASS archive digest and recorded source hashes checked against the archive fixtures.",
+        "failure": "PASS invalid source rejected before weight publication.",
+        "finite_numbers": "PASS through document, nanoseconds and encode with allow_nan disabled.",
+        "normative_record": "N/A. The generator produces timing data and no governance record.",
+        "resources": "PASS bounded file contexts and temporary directory, no child process in generator.",
+        "strict_utf8": "PASS through document or observations, ZIP and projection bytes compared without text conversion.",
+        "types": "PASS for selected metadata, totals, identities and summaries."
+      },
+      "file": "scripts/generate_campaign_weights.py",
+      "function": "observations",
+      "generated": 24,
+      "observation": "UTF-8 with one optional BOM. Reject malformed or hidden results and wrong totals. Times are decimal strings converted to integer nanoseconds. Compare case sets and calibrate only on common positive means.",
+      "oracle": "Every archive permutation gives the same projection. Local calibration preserves existing CI weights.",
+      "paths": "xml.decode @ 122:15",
+      "shared_matrix": true,
+      "tests": [
+        "reports/tests/test_qualifying_campaign_guard.py::test_weight_input_rejection_is_atomic",
+        "reports/tests/test_qualifying_campaign_guard.py::test_parity_weights_and_readers",
+        "reports/tests/test_qualifying_campaign_guard.py::test_weight_utf8_identity_and_original_digests",
+        "reports/tests/test_qualifying_campaign_guard.py::test_campaign_weights_generator_rejects_bad_source",
+        "reports/tests/test_qualifying_campaign_guard.py::test_campaign_weights_generator_permutation_and_median"
+      ]
+    },
+    {
+      "boundary": "JUnit",
+      "checks": {
+        "binding": "PASS archive digest and recorded source hashes checked against the archive fixtures.",
+        "failure": "PASS invalid source rejected before weight publication.",
+        "finite_numbers": "PASS through document, nanoseconds and encode with allow_nan disabled.",
+        "normative_record": "N/A. The generator produces timing data and no governance record.",
+        "resources": "PASS bounded file contexts and temporary directory, no child process in generator.",
+        "strict_utf8": "PASS through document or observations, ZIP and projection bytes compared without text conversion.",
+        "types": "PASS for selected metadata, totals, identities and summaries."
+      },
+      "file": "scripts/generate_campaign_weights.py",
+      "function": "observations",
+      "generated": 24,
+      "observation": "UTF-8 with one optional BOM. Reject malformed or hidden results and wrong totals. Times are decimal strings converted to integer nanoseconds. Compare case sets and calibrate only on common positive means.",
+      "oracle": "Every archive permutation gives the same projection. Local calibration preserves existing CI weights.",
+      "paths": "ET.fromstring @ 136:15",
+      "shared_matrix": true,
+      "tests": [
+        "reports/tests/test_qualifying_campaign_guard.py::test_weight_input_rejection_is_atomic",
+        "reports/tests/test_qualifying_campaign_guard.py::test_parity_weights_and_readers",
+        "reports/tests/test_qualifying_campaign_guard.py::test_weight_utf8_identity_and_original_digests",
+        "reports/tests/test_qualifying_campaign_guard.py::test_campaign_weights_generator_rejects_bad_source",
+        "reports/tests/test_qualifying_campaign_guard.py::test_campaign_weights_generator_permutation_and_median"
+      ]
+    },
+    {
+      "boundary": "JSON",
+      "checks": {
+        "binding": "PASS archive digest and recorded source hashes checked against the archive fixtures.",
+        "failure": "PASS invalid source rejected before weight publication.",
+        "finite_numbers": "PASS through document, nanoseconds and encode with allow_nan disabled.",
+        "normative_record": "N/A. The generator produces timing data and no governance record.",
+        "resources": "PASS bounded file contexts and temporary directory, no child process in generator.",
+        "strict_utf8": "PASS through document or observations, ZIP and projection bytes compared without text conversion.",
+        "types": "PASS for selected metadata, totals, identities and summaries."
+      },
+      "file": "scripts/generate_campaign_weights.py",
+      "function": "sources",
+      "generated": 24,
+      "observation": "Decode UTF-8 once. Reject repeated keys, escaped surrogates, non-finite numbers and underflow. Check selected run, repository and artifact IDs and head before use.",
+      "oracle": "Reverse listings and permute the four sources. Digests bind selected bytes.",
+      "paths": "document @ 212:22",
+      "shared_matrix": true,
+      "tests": [
+        "reports/tests/test_qualifying_campaign_guard.py::test_parity_json_channels",
+        "reports/tests/test_qualifying_campaign_guard.py::test_weight_input_rejection_is_atomic",
+        "reports/tests/test_qualifying_campaign_guard.py::test_campaign_weights_generator_rejects_bad_source",
+        "reports/tests/test_qualifying_campaign_guard.py::test_campaign_weights_generator_permutation_and_median"
+      ]
+    },
+    {
+      "boundary": "JSON",
+      "checks": {
+        "binding": "PASS archive digest and recorded source hashes checked against the archive fixtures.",
+        "failure": "PASS invalid source rejected before weight publication.",
+        "finite_numbers": "PASS through document, nanoseconds and encode with allow_nan disabled.",
+        "normative_record": "N/A. The generator produces timing data and no governance record.",
+        "resources": "PASS bounded file contexts and temporary directory, no child process in generator.",
+        "strict_utf8": "PASS through document or observations, ZIP and projection bytes compared without text conversion.",
+        "types": "PASS for selected metadata, totals, identities and summaries."
+      },
+      "file": "scripts/generate_campaign_weights.py",
+      "function": "sources",
+      "generated": 24,
+      "observation": "Decode UTF-8 once. Reject repeated keys, escaped surrogates, non-finite numbers and underflow. Check selected run, repository and artifact IDs and head before use.",
+      "oracle": "Reverse listings and permute the four sources. Digests bind selected bytes.",
+      "paths": "path.read_bytes @ 212:31",
+      "shared_matrix": true,
+      "tests": [
+        "reports/tests/test_qualifying_campaign_guard.py::test_parity_json_channels",
+        "reports/tests/test_qualifying_campaign_guard.py::test_weight_input_rejection_is_atomic",
+        "reports/tests/test_qualifying_campaign_guard.py::test_campaign_weights_generator_rejects_bad_source",
+        "reports/tests/test_qualifying_campaign_guard.py::test_campaign_weights_generator_permutation_and_median"
+      ]
+    },
+    {
+      "boundary": "ZIP",
+      "checks": {
+        "binding": "PASS archive digest and recorded source hashes checked against the archive fixtures.",
+        "failure": "PASS invalid source rejected before weight publication.",
+        "finite_numbers": "PASS through document, nanoseconds and encode with allow_nan disabled.",
+        "normative_record": "N/A. The generator produces timing data and no governance record.",
+        "resources": "PASS bounded file contexts and temporary directory, no child process in generator.",
+        "strict_utf8": "PASS through document or observations, ZIP and projection bytes compared without text conversion.",
+        "types": "PASS for selected metadata, totals, identities and summaries."
+      },
+      "file": "scripts/generate_campaign_weights.py",
+      "function": "aggregate_inputs",
+      "generated": 386,
+      "observation": "Verify the SHA-256 before opening. Require one pair in the same directory. Separate opening, member and decoding failures, including unsupported ZIP versions. Use the same validated JSON and JUnit readers.",
+      "oracle": "Python zipfile on both stored members, extractor versions 63 through 255. One accepted and 192 rejected per member.",
+      "paths": "path.read_bytes @ 237:14",
+      "shared_matrix": true,
+      "tests": [
+        "reports/tests/test_qualifying_campaign_guard.py::test_weight_archive_extractor_version",
+        "reports/tests/test_qualifying_campaign_guard.py::test_weight_input_rejection_is_atomic",
+        "reports/tests/test_qualifying_campaign_guard.py::test_campaign_weights_generator_rejects_bad_source"
+      ]
+    },
+    {
+      "boundary": "ZIP",
+      "checks": {
+        "binding": "PASS archive digest and recorded source hashes checked against the archive fixtures.",
+        "failure": "FIXED unsupported ZIP extraction versions on open and member read.",
+        "finite_numbers": "PASS through document, nanoseconds and encode with allow_nan disabled.",
+        "normative_record": "N/A. The generator produces timing data and no governance record.",
+        "resources": "PASS bounded file contexts and temporary directory, no child process in generator.",
+        "strict_utf8": "PASS through document or observations, ZIP and projection bytes compared without text conversion.",
+        "types": "PASS for selected metadata, totals, identities and summaries."
+      },
+      "file": "scripts/generate_campaign_weights.py",
+      "function": "aggregate_inputs",
+      "generated": 386,
+      "observation": "Verify the SHA-256 before opening. Require one pair in the same directory. Separate opening, member and decoding failures, including unsupported ZIP versions. Use the same validated JSON and JUnit readers.",
+      "oracle": "Python zipfile on both stored members, extractor versions 63 through 255. One accepted and 192 rejected per member.",
+      "paths": "zipfile.ZipFile @ 243:17",
+      "shared_matrix": true,
+      "tests": [
+        "reports/tests/test_qualifying_campaign_guard.py::test_weight_archive_extractor_version",
+        "reports/tests/test_qualifying_campaign_guard.py::test_weight_input_rejection_is_atomic",
+        "reports/tests/test_qualifying_campaign_guard.py::test_campaign_weights_generator_rejects_bad_source"
+      ]
+    },
+    {
+      "boundary": "ZIP",
+      "checks": {
+        "binding": "PASS archive digest and recorded source hashes checked against the archive fixtures.",
+        "failure": "PASS invalid source rejected before weight publication.",
+        "finite_numbers": "PASS through document, nanoseconds and encode with allow_nan disabled.",
+        "normative_record": "N/A. The generator produces timing data and no governance record.",
+        "resources": "PASS bounded file contexts and temporary directory, no child process in generator.",
+        "strict_utf8": "PASS through document or observations, ZIP and projection bytes compared without text conversion.",
+        "types": "PASS for selected metadata, totals, identities and summaries."
+      },
+      "file": "scripts/generate_campaign_weights.py",
+      "function": "aggregate_inputs",
+      "generated": 386,
+      "observation": "Verify the SHA-256 before opening. Require one pair in the same directory. Separate opening, member and decoding failures, including unsupported ZIP versions. Use the same validated JSON and JUnit readers.",
+      "oracle": "Python zipfile on both stored members, extractor versions 63 through 255. One accepted and 192 rejected per member.",
+      "paths": "bundle.namelist @ 248:16",
+      "shared_matrix": true,
+      "tests": [
+        "reports/tests/test_qualifying_campaign_guard.py::test_weight_archive_extractor_version",
+        "reports/tests/test_qualifying_campaign_guard.py::test_weight_input_rejection_is_atomic",
+        "reports/tests/test_qualifying_campaign_guard.py::test_campaign_weights_generator_rejects_bad_source"
+      ]
+    },
+    {
+      "boundary": "ZIP",
+      "checks": {
+        "binding": "PASS archive digest and recorded source hashes checked against the archive fixtures.",
+        "failure": "PASS invalid source rejected before weight publication.",
+        "finite_numbers": "PASS through document, nanoseconds and encode with allow_nan disabled.",
+        "normative_record": "N/A. The generator produces timing data and no governance record.",
+        "resources": "PASS bounded file contexts and temporary directory, no child process in generator.",
+        "strict_utf8": "PASS through document or observations, ZIP and projection bytes compared without text conversion.",
+        "types": "PASS for selected metadata, totals, identities and summaries."
+      },
+      "file": "scripts/generate_campaign_weights.py",
+      "function": "aggregate_inputs",
+      "generated": 386,
+      "observation": "Verify the SHA-256 before opening. Require one pair in the same directory. Separate opening, member and decoding failures, including unsupported ZIP versions. Use the same validated JSON and JUnit readers.",
+      "oracle": "Python zipfile on both stored members, extractor versions 63 through 255. One accepted and 192 rejected per member.",
+      "paths": "bundle.read @ 257:18",
+      "shared_matrix": true,
+      "tests": [
+        "reports/tests/test_qualifying_campaign_guard.py::test_weight_archive_extractor_version",
+        "reports/tests/test_qualifying_campaign_guard.py::test_weight_input_rejection_is_atomic",
+        "reports/tests/test_qualifying_campaign_guard.py::test_campaign_weights_generator_rejects_bad_source"
+      ]
+    },
+    {
+      "boundary": "ZIP",
+      "checks": {
+        "binding": "PASS archive digest and recorded source hashes checked against the archive fixtures.",
+        "failure": "PASS invalid source rejected before weight publication.",
+        "finite_numbers": "PASS through document, nanoseconds and encode with allow_nan disabled.",
+        "normative_record": "N/A. The generator produces timing data and no governance record.",
+        "resources": "PASS bounded file contexts and temporary directory, no child process in generator.",
+        "strict_utf8": "PASS through document or observations, ZIP and projection bytes compared without text conversion.",
+        "types": "PASS for selected metadata, totals, identities and summaries."
+      },
+      "file": "scripts/generate_campaign_weights.py",
+      "function": "aggregate_inputs",
+      "generated": 386,
+      "observation": "Verify the SHA-256 before opening. Require one pair in the same directory. Separate opening, member and decoding failures, including unsupported ZIP versions. Use the same validated JSON and JUnit readers.",
+      "oracle": "Python zipfile on both stored members, extractor versions 63 through 255. One accepted and 192 rejected per member.",
+      "paths": "bundle.read @ 258:18",
+      "shared_matrix": true,
+      "tests": [
+        "reports/tests/test_qualifying_campaign_guard.py::test_weight_archive_extractor_version",
+        "reports/tests/test_qualifying_campaign_guard.py::test_weight_input_rejection_is_atomic",
+        "reports/tests/test_qualifying_campaign_guard.py::test_campaign_weights_generator_rejects_bad_source"
+      ]
+    },
+    {
+      "boundary": "JSON",
+      "checks": {
+        "binding": "PASS archive digest and recorded source hashes checked against the archive fixtures.",
+        "failure": "PASS invalid source rejected before weight publication.",
+        "finite_numbers": "PASS through document, nanoseconds and encode with allow_nan disabled.",
+        "normative_record": "N/A. The generator produces timing data and no governance record.",
+        "resources": "PASS bounded file contexts and temporary directory, no child process in generator.",
+        "strict_utf8": "PASS through document or observations, ZIP and projection bytes compared without text conversion.",
+        "types": "PASS for selected metadata, totals, identities and summaries."
+      },
+      "file": "scripts/generate_campaign_weights.py",
+      "function": "aggregate_inputs",
+      "generated": 24,
+      "observation": "Decode UTF-8 once. Reject repeated keys, escaped surrogates, non-finite numbers and underflow. Check selected run, repository and artifact IDs and head before use.",
+      "oracle": "Reverse listings and permute the four sources. Digests bind selected bytes.",
+      "paths": "document @ 273:24",
+      "shared_matrix": true,
+      "tests": [
+        "reports/tests/test_qualifying_campaign_guard.py::test_parity_json_channels",
+        "reports/tests/test_qualifying_campaign_guard.py::test_weight_input_rejection_is_atomic",
+        "reports/tests/test_qualifying_campaign_guard.py::test_campaign_weights_generator_rejects_bad_source",
+        "reports/tests/test_qualifying_campaign_guard.py::test_campaign_weights_generator_permutation_and_median"
+      ]
+    },
+    {
+      "boundary": "JUnit",
+      "checks": {
+        "binding": "PASS archive digest and recorded source hashes checked against the archive fixtures.",
+        "failure": "PASS invalid source rejected before weight publication.",
+        "finite_numbers": "PASS through document, nanoseconds and encode with allow_nan disabled.",
+        "normative_record": "N/A. The generator produces timing data and no governance record.",
+        "resources": "PASS bounded file contexts and temporary directory, no child process in generator.",
+        "strict_utf8": "PASS through document or observations, ZIP and projection bytes compared without text conversion.",
+        "types": "PASS for selected metadata, totals, identities and summaries."
+      },
+      "file": "scripts/generate_campaign_weights.py",
+      "function": "checked_samples",
+      "generated": 24,
+      "observation": "UTF-8 with one optional BOM. Reject malformed or hidden results and wrong totals. Times are decimal strings converted to integer nanoseconds. Compare case sets and calibrate only on common positive means.",
+      "oracle": "Every archive permutation gives the same projection. Local calibration preserves existing CI weights.",
+      "paths": "observations @ 307:14",
+      "shared_matrix": true,
+      "tests": [
+        "reports/tests/test_qualifying_campaign_guard.py::test_weight_input_rejection_is_atomic",
+        "reports/tests/test_qualifying_campaign_guard.py::test_parity_weights_and_readers",
+        "reports/tests/test_qualifying_campaign_guard.py::test_weight_utf8_identity_and_original_digests",
+        "reports/tests/test_qualifying_campaign_guard.py::test_campaign_weights_generator_rejects_bad_source",
+        "reports/tests/test_qualifying_campaign_guard.py::test_campaign_weights_generator_permutation_and_median"
+      ]
+    },
+    {
+      "boundary": "JSON",
+      "checks": {
+        "binding": "PASS archive digest and recorded source hashes checked against the archive fixtures.",
+        "failure": "PASS invalid source rejected before weight publication.",
+        "finite_numbers": "PASS through document, nanoseconds and encode with allow_nan disabled.",
+        "normative_record": "N/A. The generator produces timing data and no governance record.",
+        "resources": "PASS bounded file contexts and temporary directory, no child process in generator.",
+        "strict_utf8": "PASS through document or observations, ZIP and projection bytes compared without text conversion.",
+        "types": "PASS for selected metadata, totals, identities and summaries."
+      },
+      "file": "scripts/generate_campaign_weights.py",
+      "function": "generate",
+      "generated": 24,
+      "observation": "Decode UTF-8 once. Reject repeated keys, escaped surrogates, non-finite numbers and underflow. Check selected run, repository and artifact IDs and head before use.",
+      "oracle": "Reverse listings and permute the four sources. Digests bind selected bytes.",
+      "paths": "sources @ 336:18",
+      "shared_matrix": true,
+      "tests": [
+        "reports/tests/test_qualifying_campaign_guard.py::test_parity_json_channels",
+        "reports/tests/test_qualifying_campaign_guard.py::test_weight_input_rejection_is_atomic",
+        "reports/tests/test_qualifying_campaign_guard.py::test_campaign_weights_generator_rejects_bad_source",
+        "reports/tests/test_qualifying_campaign_guard.py::test_campaign_weights_generator_permutation_and_median"
+      ]
+    },
+    {
+      "boundary": "ZIP",
+      "checks": {
+        "binding": "PASS archive digest and recorded source hashes checked against the archive fixtures.",
+        "failure": "PASS invalid source rejected before weight publication.",
+        "finite_numbers": "PASS through document, nanoseconds and encode with allow_nan disabled.",
+        "normative_record": "N/A. The generator produces timing data and no governance record.",
+        "resources": "PASS bounded file contexts and temporary directory, no child process in generator.",
+        "strict_utf8": "PASS through document or observations, ZIP and projection bytes compared without text conversion.",
+        "types": "PASS for selected metadata, totals, identities and summaries."
+      },
+      "file": "scripts/generate_campaign_weights.py",
+      "function": "generate",
+      "generated": 386,
+      "observation": "Verify the SHA-256 before opening. Require one pair in the same directory. Separate opening, member and decoding failures, including unsupported ZIP versions. Use the same validated JSON and JUnit readers.",
+      "oracle": "Python zipfile on both stored members, extractor versions 63 through 255. One accepted and 192 rejected per member.",
+      "paths": "aggregate_inputs @ 342:34",
+      "shared_matrix": true,
+      "tests": [
+        "reports/tests/test_qualifying_campaign_guard.py::test_weight_archive_extractor_version",
+        "reports/tests/test_qualifying_campaign_guard.py::test_weight_input_rejection_is_atomic",
+        "reports/tests/test_qualifying_campaign_guard.py::test_campaign_weights_generator_rejects_bad_source"
+      ]
+    },
+    {
+      "boundary": "JUnit",
+      "checks": {
+        "binding": "PASS archive digest and recorded source hashes checked against the archive fixtures.",
+        "failure": "PASS invalid source rejected before weight publication.",
+        "finite_numbers": "PASS through document, nanoseconds and encode with allow_nan disabled.",
+        "normative_record": "N/A. The generator produces timing data and no governance record.",
+        "resources": "PASS bounded file contexts and temporary directory, no child process in generator.",
+        "strict_utf8": "PASS through document or observations, ZIP and projection bytes compared without text conversion.",
+        "types": "PASS for selected metadata, totals, identities and summaries."
+      },
+      "file": "scripts/generate_campaign_weights.py",
+      "function": "generate",
+      "generated": 24,
+      "observation": "UTF-8 with one optional BOM. Reject malformed or hidden results and wrong totals. Times are decimal strings converted to integer nanoseconds. Compare case sets and calibrate only on common positive means.",
+      "oracle": "Every archive permutation gives the same projection. Local calibration preserves existing CI weights.",
+      "paths": "checked_samples @ 343:22",
+      "shared_matrix": true,
+      "tests": [
+        "reports/tests/test_qualifying_campaign_guard.py::test_weight_input_rejection_is_atomic",
+        "reports/tests/test_qualifying_campaign_guard.py::test_parity_weights_and_readers",
+        "reports/tests/test_qualifying_campaign_guard.py::test_weight_utf8_identity_and_original_digests",
+        "reports/tests/test_qualifying_campaign_guard.py::test_campaign_weights_generator_rejects_bad_source",
+        "reports/tests/test_qualifying_campaign_guard.py::test_campaign_weights_generator_permutation_and_median"
+      ]
+    },
+    {
+      "boundary": "JUnit",
+      "checks": {
+        "binding": "PASS archive digest and recorded source hashes checked against the archive fixtures.",
+        "failure": "PASS invalid source rejected before weight publication.",
+        "finite_numbers": "PASS through document, nanoseconds and encode with allow_nan disabled.",
+        "normative_record": "N/A. The generator produces timing data and no governance record.",
+        "resources": "PASS bounded file contexts and temporary directory, no child process in generator.",
+        "strict_utf8": "PASS through document or observations, ZIP and projection bytes compared without text conversion.",
+        "types": "PASS for selected metadata, totals, identities and summaries."
+      },
+      "file": "scripts/generate_campaign_weights.py",
+      "function": "generate",
+      "generated": 24,
+      "observation": "UTF-8 with one optional BOM. Reject malformed or hidden results and wrong totals. Times are decimal strings converted to integer nanoseconds. Compare case sets and calibrate only on common positive means.",
+      "oracle": "Every archive permutation gives the same projection. Local calibration preserves existing CI weights.",
+      "paths": "local.read_bytes @ 381:18",
+      "shared_matrix": true,
+      "tests": [
+        "reports/tests/test_qualifying_campaign_guard.py::test_weight_input_rejection_is_atomic",
+        "reports/tests/test_qualifying_campaign_guard.py::test_parity_weights_and_readers",
+        "reports/tests/test_qualifying_campaign_guard.py::test_weight_utf8_identity_and_original_digests",
+        "reports/tests/test_qualifying_campaign_guard.py::test_campaign_weights_generator_rejects_bad_source",
+        "reports/tests/test_qualifying_campaign_guard.py::test_campaign_weights_generator_permutation_and_median"
+      ]
+    },
+    {
+      "boundary": "JUnit",
+      "checks": {
+        "binding": "PASS archive digest and recorded source hashes checked against the archive fixtures.",
+        "failure": "PASS invalid source rejected before weight publication.",
+        "finite_numbers": "PASS through document, nanoseconds and encode with allow_nan disabled.",
+        "normative_record": "N/A. The generator produces timing data and no governance record.",
+        "resources": "PASS bounded file contexts and temporary directory, no child process in generator.",
+        "strict_utf8": "PASS through document or observations, ZIP and projection bytes compared without text conversion.",
+        "types": "PASS for selected metadata, totals, identities and summaries."
+      },
+      "file": "scripts/generate_campaign_weights.py",
+      "function": "generate",
+      "generated": 24,
+      "observation": "UTF-8 with one optional BOM. Reject malformed or hidden results and wrong totals. Times are decimal strings converted to integer nanoseconds. Compare case sets and calibrate only on common positive means.",
+      "oracle": "Every archive permutation gives the same projection. Local calibration preserves existing CI weights.",
+      "paths": "observations @ 382:51",
+      "shared_matrix": true,
+      "tests": [
+        "reports/tests/test_qualifying_campaign_guard.py::test_weight_input_rejection_is_atomic",
+        "reports/tests/test_qualifying_campaign_guard.py::test_parity_weights_and_readers",
+        "reports/tests/test_qualifying_campaign_guard.py::test_weight_utf8_identity_and_original_digests",
+        "reports/tests/test_qualifying_campaign_guard.py::test_campaign_weights_generator_rejects_bad_source",
+        "reports/tests/test_qualifying_campaign_guard.py::test_campaign_weights_generator_permutation_and_median"
+      ]
+    },
+    {
+      "boundary": "publication",
+      "checks": {
+        "binding": "PASS archive digest and recorded source hashes checked against the archive fixtures.",
+        "failure": "PASS invalid source rejected before weight publication.",
+        "finite_numbers": "PASS through document, nanoseconds and encode with allow_nan disabled.",
+        "normative_record": "N/A. The generator produces timing data and no governance record.",
+        "resources": "PASS bounded file contexts and temporary directory, no child process in generator.",
+        "strict_utf8": "PASS through document or observations, ZIP and projection bytes compared without text conversion.",
+        "types": "PASS for selected metadata, totals, identities and summaries."
+      },
+      "file": "scripts/generate_campaign_weights.py",
+      "function": "main",
+      "generated": 6,
+      "observation": "Compare existing bytes to the expected canonical projection, including its address. Refuse mismatches and invalid inputs. Use exclusive creation and replace weights from a temporary directory.",
+      "oracle": "Repeat a successful write, then change an existing projection. Two source members, three publication attempts each.",
+      "paths": "Path(__file__).resolve @ 427:22",
+      "shared_matrix": true,
+      "tests": [
+        "reports/tests/test_qualifying_campaign_guard.py::test_weight_archive_extractor_version",
+        "reports/tests/test_qualifying_campaign_guard.py::test_parity_generator_cli",
+        "reports/tests/test_qualifying_campaign_guard.py::test_weight_input_rejection_is_atomic"
+      ]
+    },
+    {
+      "boundary": "publication",
+      "checks": {
+        "binding": "PASS archive digest and recorded source hashes checked against the archive fixtures.",
+        "failure": "PASS invalid source rejected before weight publication.",
+        "finite_numbers": "PASS through document, nanoseconds and encode with allow_nan disabled.",
+        "normative_record": "N/A. The generator produces timing data and no governance record.",
+        "resources": "PASS bounded file contexts and temporary directory, no child process in generator.",
+        "strict_utf8": "PASS through document or observations, ZIP and projection bytes compared without text conversion.",
+        "types": "PASS for selected metadata, totals, identities and summaries."
+      },
+      "file": "scripts/generate_campaign_weights.py",
+      "function": "main",
+      "generated": 6,
+      "observation": "Compare existing bytes to the expected canonical projection, including its address. Refuse mismatches and invalid inputs. Use exclusive creation and replace weights from a temporary directory.",
+      "oracle": "Repeat a successful write, then change an existing projection. Two source members, three publication attempts each.",
+      "paths": "path.exists @ 434:19",
+      "shared_matrix": true,
+      "tests": [
+        "reports/tests/test_qualifying_campaign_guard.py::test_weight_archive_extractor_version",
+        "reports/tests/test_qualifying_campaign_guard.py::test_parity_generator_cli",
+        "reports/tests/test_qualifying_campaign_guard.py::test_weight_input_rejection_is_atomic"
+      ]
+    },
+    {
+      "boundary": "publication",
+      "checks": {
+        "binding": "PASS archive digest and recorded source hashes checked against the archive fixtures.",
+        "failure": "PASS invalid source rejected before weight publication.",
+        "finite_numbers": "PASS through document, nanoseconds and encode with allow_nan disabled.",
+        "normative_record": "N/A. The generator produces timing data and no governance record.",
+        "resources": "PASS bounded file contexts and temporary directory, no child process in generator.",
+        "strict_utf8": "PASS through document or observations, ZIP and projection bytes compared without text conversion.",
+        "types": "PASS for selected metadata, totals, identities and summaries."
+      },
+      "file": "scripts/generate_campaign_weights.py",
+      "function": "main",
+      "generated": 6,
+      "observation": "Compare existing bytes to the expected canonical projection, including its address. Refuse mismatches and invalid inputs. Use exclusive creation and replace weights from a temporary directory.",
+      "oracle": "Repeat a successful write, then change an existing projection. Two source members, three publication attempts each.",
+      "paths": "path.read_bytes @ 436:24",
+      "shared_matrix": true,
+      "tests": [
+        "reports/tests/test_qualifying_campaign_guard.py::test_weight_archive_extractor_version",
+        "reports/tests/test_qualifying_campaign_guard.py::test_parity_generator_cli",
+        "reports/tests/test_qualifying_campaign_guard.py::test_weight_input_rejection_is_atomic"
+      ]
+    },
+    {
+      "boundary": "publication",
+      "checks": {
+        "binding": "PASS archive digest and recorded source hashes checked against the archive fixtures.",
+        "failure": "PASS invalid source rejected before weight publication.",
+        "finite_numbers": "PASS through document, nanoseconds and encode with allow_nan disabled.",
+        "normative_record": "N/A. The generator produces timing data and no governance record.",
+        "resources": "PASS bounded file contexts and temporary directory, no child process in generator.",
+        "strict_utf8": "PASS through document or observations, ZIP and projection bytes compared without text conversion.",
+        "types": "PASS for selected metadata, totals, identities and summaries."
+      },
+      "file": "scripts/generate_campaign_weights.py",
+      "function": "main",
+      "generated": 6,
+      "observation": "Compare existing bytes to the expected canonical projection, including its address. Refuse mismatches and invalid inputs. Use exclusive creation and replace weights from a temporary directory.",
+      "oracle": "Repeat a successful write, then change an existing projection. Two source members, three publication attempts each.",
+      "paths": "path.open @ 440:25",
+      "shared_matrix": true,
+      "tests": [
+        "reports/tests/test_qualifying_campaign_guard.py::test_weight_archive_extractor_version",
+        "reports/tests/test_qualifying_campaign_guard.py::test_parity_generator_cli",
+        "reports/tests/test_qualifying_campaign_guard.py::test_weight_input_rejection_is_atomic"
+      ]
+    }
+  ],
+  "scope": "Generator only. Shared matrices are counted once. Full unit self-check and cell scan pending."
+}

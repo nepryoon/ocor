@@ -1249,7 +1249,8 @@ def current_baseline_proof(overrides=None):
         if data is not None and path in REM0066_WORKFLOWS:
             data = normalize_rem0066_workflow(path, data.decode()).encode()
         if path == CAMPAIGN_PATH and data is not None:
-            data = normalize_rem0063_ci_argv_launcher(data.decode()).encode()
+            restored = normalize_rem0073_measured_partition(data.decode())
+            data = normalize_rem0063_ci_argv_launcher(restored).encode()
         if path == REM0068_TOOLING and data is not None:
             text = data.decode()
             if text.count(REM0068_DRIFT_BLOCK) != 1 or text.count(REM0068_HEAD_COMMAND) != 1:
@@ -1499,6 +1500,431 @@ REM0063_ARGV_FRAGMENTS = (
 )
 
 
+# INPUT-PARITY. Restore exactly the stack spans from d1a97178
+# before applying any historical normalization.
+STACK_SPANS = (
+    (2142, 2652, '85d1df815b43be2160c19a10bc88b644fd195e5a1221c2c8697718bce131127d',
+     '    def write(self, record: dict[str, Any]) -> None:\n        text = (json.dumps({"observed_unix_ns": time.time_ns(), **record}, sort_keys=True) + "\\n")\n        data = redact(text, self.secrets).encode()\n        with self.lock:\n'),
+    (2855, 4266, '6414f7f7d942a20f7f995f859bb1fca641b5e4886ba7719687ea2f277255c185',
+     '            self.bytes_written += len(data)\n\n'),
+    (5648, 6145, '87328bebb41cb23835bdbf62a62640660a283a2d344349dbcb376d1223c2b001',
+     '        if process is not None:\n            if process.poll() is None:\n                process.kill()\n            process.wait(timeout=1)\n            result["exit_code"] = process.returncode\n            if process.stdout is not None:\n                process.stdout.close()\n    result["output"] = data.decode(errors="replace")\n    return result\n'),
+    (6147, 7053, 'a8673be1fb78be15adc2ef6a35e5c8f03111a144eab39585c51739701ee901eb',
+     'def observe_health_event(event: dict[str, Any], journal: HealthJournal) -> None:\n    actor = event.get("Actor", {})\n    attributes = actor.get("Attributes", {})\n    name, identity = attributes.get("name", ""), actor.get("ID", "")\n    if (event.get("Type") != "container" or event.get("Action") != "health_status: unhealthy"\n            or not isinstance(name, str) or not re.fullmatch(r"ocor-poc-[A-Za-z0-9_.-]+", name)\n            or not isinstance(identity, str) or not re.fullmatch(r"[0-9a-f]{64}", identity)):\n'),
+    (8410, 8923, 'dc99888df79c451a3144288add9457623e5bfaacb37ce99fd502679038a3ee1b',
+     '    ids = stack["output"].split()\n    if stack["exit_code"] == 0 and ids and all(re.fullmatch(r"[0-9a-f]{12,64}", value) for value in ids):\n        commands.append(["docker", "stats", "--no-stream", "--format", "{{json .}}", identity, *ids[:MANDATORY_CONTAINERS]])\n    else:\n        journal.write({"kind": "stack_inventory", **stack})\n        commands.append(["docker", "stats", "--no-stream", "--format", "{{json .}}", identity])\n'),
+    (9505, 9895, '6bc12bed9d45c572e9faabe97f0d1d1699cc7b75057a21c92de37bc5bc644ec5',
+     '\ndef classify_readiness_gate(name: str, state: dict[str, Any], logs: dict[str, Any]) -> str:\n'),
+    (10276, 11395, '43a57fb654ddedd828e81f82297201c8c7f59cdd4fc9cb40ab5635dd319be86b',
+     '    """\n    if (not re.fullmatch(r"ocor-poc-.+-ocor-ops-[A-Za-z0-9_.-]+", name)\n            or state.get("exit_code") != 0 or logs.get("exit_code") != 0\n            or state.get("truncated") or logs.get("truncated")):\n        return "UNCLASSIFIED"\n    try:\n        health, _ = json.JSONDecoder().raw_decode(state["output"])\n        entries = health["Health"]["Log"]\n        # Only the most recent failed health observation may identify this event.\n        latest = entries[-1]\n        if latest["ExitCode"] == 0 or "HTTP Error 503:" not in latest["Output"]:\n            return "UNCLASSIFIED"\n        for line in reversed(logs["output"].splitlines()):\n            # Docker --timestamps prefixes an RFC3339 timestamp; keep plain JSON\n            # usable for local deterministic diagnostic tests as well.\n            payload = line[line.find("{"):]\n            try:\n                entry = json.loads(payload)\n            except ValueError:\n                continue\n            trace = entry.get("span", {})\n'),
+    (11689, 11830, '320687bc72afc7d3a9bb1d09f1c36c3f2268070585b968ae51dd303e3dc61e17',
+     '                return "UNCLASSIFIED"\n    except (ValueError, KeyError, IndexError, TypeError, AttributeError):\n        pass\n'),
+    (12024, 12921, 'a45eecde0ddace2e1d15114f3db8ed9a1570aa729490ca9c471993920c9e7c2a',
+     '        if key in {"MemTotal", "MemAvailable", "MemFree", "SwapTotal", "SwapFree"}:\n            memory[key] = int(value.split()[0])\n    return {"kind": "runner_sample", "sample_interval_seconds": HEALTH_SAMPLE_SECONDS,\n            "load_average": list(os.getloadavg()), "cpu_count": os.cpu_count(),\n            "cpu_ticks": [int(value) for value in Path("/proc/stat").read_text().splitlines()[0].split()[1:]],\n            "memory_kib": memory}\n'),
+    (13761, 13979, '6aefeecea29df4f9910477784b41960f9979c86ced7d42df851d3f64ec590094',
+     '                journal.write(runner_health_sample())\n            except (OSError, ValueError) as exc:\n                journal.write({"kind": "observer_error", "error": str(exc)})\n'),
+    (15088, 15567, '2ced3ec4aa9c4082c933f984785b4e7a1fd20de8aceb0320cd3f3a78978f78b7',
+     '                    try:\n                        event = json.loads(line)\n                        if not isinstance(event, dict):\n                            raise ValueError("Docker event must be an object")\n                        observe_health_event(event, journal)\n                    except (ValueError, TypeError, AttributeError) as exc:\n                        journal.write({"kind": "observer_error", "error": str(exc)})\n'),
+    (16032, 16312, '6510503214cf4c652a7a06b798ff2fa1ab35bd432d482a528d30bbcc3e37e644',
+     '        if events is not None:\n            if events.poll() is None:\n                events.kill()\n            events.wait(timeout=1)\n            if events.stdout is not None:\n                events.stdout.close()\n        (output / "health-observer-status.json").write_text(json.dumps({\n'),
+    (17794, 17973, 'b5fd6fd840e1c7b4268c9a0222d18fd33734510dd411ff6bb170944ac44005c3',
+     '    try:\n        if process is not None:\n            if process.poll() is None:\n                process.terminate()\n            try:\n                process.wait(timeout=2)\n            except subprocess.TimeoutExpired:\n                os.killpg(process.pid, signal.SIGKILL)\n                process.wait(timeout=1)\n        artifacts = {path.name: hashlib.sha256(path.read_bytes()).hexdigest()\n'),
+    (18181, 18478, 'c3c36bb7e908e757c17a4620633610c43740e00321150f9c73d869b762037c50',
+     '            "status": "DIAGNOSTIC_ONLY", "observer_exit_code": process.returncode if process is not None else None,\n            "artifacts": artifacts, "interpretation": "REM-0017-CI-0049-RELAY-HEALTH (2026-10-14), option 1",\n        }, indent=2, sort_keys=True) + "\\n")\n'),
+    (48128, 49714, '41e1c91462f24e4efacc120b5286ac0558136fd54f25c61ef9221b0bf41be8d3',
+     '\ndef check_stack(initial: dict[str, Any], current: dict[str, Any]) -> None:\n    if not initial or initial.keys() != current.keys():\n        raise CampaignError("mandatory stack disappeared")\n    for name, before in initial.items():\n        after = current[name]\n        if (after["Id"] != before["Id"] or after["RestartCount"] != before["RestartCount"]\n                or after["State"].get("StartedAt") != before["State"].get("StartedAt")\n                or not after["State"]["Running"] or after["State"].get("OOMKilled")):\n            raise CampaignError(f"service restarted, stopped or OOM killed: {name}")\n'),
+    (50438, 55332, '13b61e8728689153fac7c36a9067224094f47e315eb083cefa829ed14cc8539b',
+     '\ndef inspect_stack() -> dict[str, Any]:\n    ids = subprocess.run(["docker", "ps", "-aq", "--filter", "label=com.docker.compose.project=ocor-bootstrap"], capture_output=True, text=True, timeout=10, check=True).stdout.split()\n    if not ids:\n        return {}\n    raw = subprocess.run(["docker", "inspect", *ids], capture_output=True, text=True, timeout=10, check=True).stdout\n    return {entry["Name"]: entry for entry in json.loads(raw)}\n\n'),
+    (55333, 56606, '1a5c59549eb68281ebad89cebe03d33a875f65fd0af672800186799a4d94e50a',
+     'def inspect_kubernetes_runtimes_raw() -> dict[str, dict[str, Any]]:\n    """Observe systemd inside only the disposable OCOR kind nodes.\n\n    A containerd restart does not change Docker\'s container RestartCount.\n    Nodes may appear and disappear as the Kubernetes fixture starts and tears down.\n    """\n    ids = kind_observer.run_probe(["docker", "ps", "-q", "--filter", "label=io.x-k8s.kind.cluster=ocor-poc"],\n                         capture_output=True, text=True, timeout=10, check=True).stdout.split()\n    if not ids:\n        return {}\n    raw = kind_observer.run_probe(["docker", "inspect", *ids], capture_output=True, text=True, timeout=10, check=True).stdout\n    current = {}\n    for node in json.loads(raw):\n        if (not node["Name"].startswith("/ocor-poc-")\n                or node["Config"]["Labels"].get("io.x-k8s.kind.cluster") != "ocor-poc"):\n            raise CampaignError("Kubernetes node outside owned scope")\n        for service in ("containerd", "kubelet"):\n            result = kind_observer.run_probe(["docker", "exec", node["Id"], "systemctl", "show", service,\n                                     "--property=ActiveState,MainPID,NRestarts"],\n                                    capture_output=True, text=True, timeout=10, check=True)\n            values = dict(line.split("=", 1) for line in result.stdout.splitlines() if "=" in line)\n            current[node["Id"] + ":" + service] = {\n                "restarts": int(values["NRestarts"]), "active": values["ActiveState"], "pid": int(values["MainPID"]),\n                # The immutable fixture connects this network only after\n                # kind create --wait succeeds, before any workload dispatch.\n                "admitted": "ocor-bootstrap_ocor-bootstrap" in node.get("NetworkSettings", {}).get("Networks", {})}\n    return current\n'),
+    (57180, 57605, '4214a71c0f7f3bdbecc0bd52e3b4a7b5eef2a36c2482c322abc783f48b7343e0',
+     'def check_kubernetes_runtimes(history: dict[str, dict[str, Any]], current: dict[str, dict[str, Any]]) -> None:\n    for identity, after in current.items():\n'),
+    (58127, 58256, '2d075ed8d2d7da4fca7f45cfaaa6081ef2b92f97188411de897dd65dc219bc30',
+     '        if not initializing_kubelet and after["active"] == "active" and after["pid"] > 0:\n            history[identity] = after\n\n'),
+    (58600, 58659, 'c692154be0061216e24149da7531d007a50e1d10ff5827ce4340e924dad53c7e',
+     '        del history[identity]\n\n'),
+    (59591, 60803, '8dc8cbc9137e78ae8293173267bb5eb7c313e8bf05598fc679f52ca981fabebf',
+     'def stop(process: subprocess.Popen[Any], *, resume: bool = False) -> None:\n    if process.poll() is not None:\n        return\n    os.killpg(process.pid, signal.SIGINT)\n    if resume:\n        os.killpg(process.pid, signal.SIGCONT)\n    try:\n        process.wait(timeout=60)\n    except subprocess.TimeoutExpired:\n        os.killpg(process.pid, signal.SIGKILL)\n        process.wait(timeout=10)\n\n'),
+    (65138, 65208, '5125e40e204d0883570025fec0278b0d54c9604f53c54a6765f0353a831d960e',
+     '    decision_required = False\n    try:\n'),
+    (69895, 70275, '3d1561b3040cd232627e2306b3bfe5930f1e3404318ed2efad3d475715ae336d',
+     '        frozen = False\n        if process is not None and process.poll() is None:\n            try:\n                os.killpg(process.pid, signal.SIGSTOP)\n                frozen = True\n            except ProcessLookupError:\n                pass\n        try:\n'),
+    (70419, 71522, 'd769b562f8799c03caa27dcfc2aeb4fd5e66a4475663cce856a768ec888ec18a',
+     '                redact_campaign_log(repository, output / "kubernetes-diagnostics.log")\n        finally:\n            if process is not None:\n                stop(process, resume=frozen)\n        collect_stack_diagnostics(repository, output / "docker-stats.log")\n        result = {"status": "FAIL", "error": str(exc), "po_decision_required": decision_required}\n        (output / "campaign_result.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\\n")\n'),
+    (71573, 71809, 'd4d8d4ddfee03c2575f4e71299e3edc3157bf4700318bf0aacd1dd745b0607ee',
+     '    finally:\n        if process is not None:\n            stop(process)\n        finish_health_observer(health_observer, output)\n        if observer_thread is not None:\n'),
+)
+STACK_PREIMAGE = '100c2c573340c336580ab12316a1566a4b7c7dc1ea2c4742fecc8e1a42a01f6d'
+
+
+# SUPERVISOR-BOUNDARIES. Restore exactly the selection, node and CLI spans from 1cc72bbe
+# before applying any historical normalization.
+BOUNDARY_SPANS = (
+    (26651, 28047, '59c6bd4204e5120ad127e94804f8bfc62954cc6958b0b7b0703b6ada3dbdc4b3',
+     '# into sys.argv makes ``-m`` a marker expression and deselects the part.\n_PART_PYTEST_LAUNCHER = """\\\nimport json, runpy, sys\nfrom pathlib import Path\nspec_path, output = Path(sys.argv[1]), Path(sys.argv[2])\nselection = json.loads(spec_path.read_text(encoding="utf-8"))["selection"]\nsys.argv = ["pytest", "-v", "--cov=src", "--cov-report=term-missing",\n'),
+    (28276, 28411, 'f148bab40f52d2ab7787326e782e6e0334b0a3eae8767d7680af49d142e0a14a',
+     '\n_PART_COLLECT_LAUNCHER = """\\\nimport json, runpy, sys\nfrom pathlib import Path\nselection = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))["selection"]\nsys.argv = ["pytest", "--collect-only", "-q", "-p", "no:cacheprovider", *selection]\n'),
+    (28464, 28777, '40dfd4f8efb118574f8dcac807a52dfe79339425c61f65d84ea409d1fe55079e',
+     '\ndef _write_selection_spec(spec_path: Path, selection: list[str]) -> None:\n    spec_path.parent.mkdir(parents=True, exist_ok=True)\n    spec_path.write_text(json.dumps({"selection": selection}, sort_keys=True) + "\\n", encoding="utf-8")\n\n'),
+    (29164, 29503, 'c18fd76482068b78d81c1fb2933664388bd00367fce1ed1e8dd5fa7ab4648961',
+     '        return collect_nodeids(directory, selection)\n    _write_selection_spec(spec_path, selection)\n    completed = subprocess.run(\n        [sys.executable, "-c", _PART_COLLECT_LAUNCHER, str(spec_path)],\n        cwd=directory, env=env, capture_output=True, text=True, timeout=600, check=False)\n'),
+    (30367, 30568, 'f15336770a5b97c5d1979a7ed9f22c4569c9f967d1db73ce103fef2693db549e',
+     '        return direct\n    _write_selection_spec(spec_path, selection)\n    return [sys.executable, "-c", _PART_PYTEST_LAUNCHER, str(spec_path), str(output)]\n\n'),
+    (49305, 49420, '0605e7c5d9d5e5d9692e6254083ce5a46a53855df5d54e567a1a02e373e7a04c',
+     '\ndef _running(entry: Any, *, kind: bool = False) -> None:\n    if not isinstance(entry, dict) or not isinstance(entry.get("State"), dict):\n'),
+    (49530, 49891, '797a9feda5be36d09a368b9b767cd5cef691b22b85aad2159b25b2103763f72e',
+     '    if (not isinstance(identity, str) or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*", identity)\n            or not _counter(entry.get("RestartCount", 0 if kind else None))\n            or state.get("Running") is not True or state.get("OOMKilled", False if kind else None) is not False\n            or ("StartedAt" in state and (not isinstance(state["StartedAt"], str) or not state["StartedAt"].strip()))):\n'),
+    (53405, 53545, '7f794c564f3e310f6ccfc8b185a0782098c9aee7f615a7fa6b8a11ef04ede094',
+     '    for requested, entry in zip(ids, entries, strict=True):\n        # Only a running-only kind summary may omit the counters. A full\n        # network snapshot must carry both before bootstrap grace is possible.\n        _running(entry, kind=kind and isinstance(entry, dict) and "NetworkSettings" not in entry)\n        identity, name = entry["Id"], entry.get("Name")\n'),
+    (54083, 55224, '56e488e099029af596688e9b965e5b60807dcd19c90c5e8e11abd19a55c1e19d',
+     '            raise CampaignError("Docker identity mismatch or outside owned scope")\n        if not kind and (not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]+)?Z",\n'),
+    (57233, 57412, '9ae2ede505a5a787d193abe0ea96fa5b7e4e9653eb3d6c3b83877ed4e8658a95',
+     '    for node in _inventory(kind=True):\n        settings = node.get("NetworkSettings")\n        # No bootstrap grace without explicit evidence of network membership.\n        admitted = True\n        if "NetworkSettings" in node:\n            if not isinstance(settings, dict) or not isinstance(settings.get("Networks"), dict):\n                raise CampaignError("invalid kind network inventory")\n            networks = settings["Networks"]\n            if any(not name or not isinstance(net, dict) for name, net in networks.items()):\n                raise CampaignError("invalid kind network")\n            admitted = "ocor-bootstrap_ocor-bootstrap" in networks\n        for service in ("containerd", "kubelet"):\n'),
+    (63235, 63381, '3223cccbeb418da89c1a7919c526fcbef52d68785d10b4a1aa0374d85281d1ca',
+     '            parser.error("health observation requires --execute and a bounded timeout")\n        return run_health_observer(args.output_dir.resolve(), args.observer_timeout, args.observer_since or int(time.time()))\n    if bool(args.repository) != bool(args.expected_head):\n'),
+    (64039, 65403, 'd03e933a22f64cfaa811e2c9d1741881e8b9d95107990acc3808c8266d6502b4',
+     '        parser.error("--shard-count requires --shard-index or --aggregate")\n    repository = Path(__file__).resolve().parents[1]\n'),
+    (65996, 66398, 'f04c5e97bca14d4851844f353143e74f4e2cc043a6320ca3c2f1342903b82251',
+     '        return 0\n    output = args.output_dir.resolve()\n    output.mkdir(parents=True, exist_ok=True)\n    if args.aggregate:\n        try:\n            if args.expected_head:\n                verify_revision(suite_repository, args.expected_head)\n            summary = aggregate(args.aggregate.resolve(), suite_repository, args.shard_count, output, required_modules=required_modules)\n            if args.expected_head:\n                verify_revision(suite_repository, args.expected_head)\n        except (CampaignError, OSError, subprocess.SubprocessError) as exc:\n            (output / "campaign_result.json").write_text(json.dumps({"status": "FAIL", "mode": "AGGREGATE", "error": str(exc)}, indent=2, sort_keys=True) + "\\n")\n            print(json.dumps({"status": "FAIL", "error": str(exc)}))\n            return 1\n        print(json.dumps(summary))\n'),
+)
+BOUNDARY_PREIMAGE = 'dc35b05f17fbb2bb4bf83dcfc33cb3303d5d9beccbed2b6ecb7505ba069c31ad'
+
+
+# INPUT-PARITY. Reverse only the finalisation changes before all previous proofs.
+FINALIZATION_SPANS = (
+    (67048, 67283, 'cee1d3e2031d0e2cb5a2f083d33aa049537e5b19c75ebc044f5b4eb376808c3b',
+     '    shutdown_attempted = False\n    try:\n'),
+    (71301, 71836, '541bf97eb6f815f70cfc053afb37c9823cb4135509a212b197d94ac3bf28d1e4',
+     '            result.update({"shard_index": args.shard_index, "shard_count": args.shard_count, "limit_seconds": limit,\n                           "rebalance_required": decision_required, "po_decision_required": False})\n        (output / "campaign_result.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\\n")\n        print(json.dumps(result))\n        return 0\n    except (CampaignError, kind_observer.TeardownObservationError, OSError, subprocess.SubprocessError, KeyError, ValueError) as exc:\n        # Suspend the owned pytest process group immediately. Preserve the node\n        # for diagnostics, then deliver SIGINT before resuming fixture teardown.\n        frozen = False\n        cleanup_errors = []\n'),
+    (73127, 75786, '32e49ad89bec3ff0648cdea36f09e804251f2f3fa705aa9e453c8f1f93849bd2',
+     '        result = {"status": "FAIL", "error": str(exc), "po_decision_required": decision_required}\n        if cleanup_errors:\n            result["cleanup_errors"] = cleanup_errors\n        (output / "campaign_result.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\\n")\n        print(json.dumps(result))\n        return 1\n    finally:\n        try:\n            if process is not None and not shutdown_attempted:\n                stop(process)\n        finally:\n            finish_health_observer(health_observer, output)\n        if observer_thread is not None:\n            kind_observer.stop_sampler(observer_thread)\n            (output / "kind-teardown-observations.json").write_text(json.dumps({\n                "removals": kind_observer.REMOVALS, "rejections": kind_observer.REJECTIONS,\n                "window_seconds": kind_observer.WINDOW_SECONDS,\n                "remover_observations": kind_observer.REMOVER_OBSERVATIONS,\n                "probe_observations": kind_observer.PROBE_OBSERVATIONS,\n                "bootstrap_recoveries": kind_observer.BOOTSTRAP_RECOVERIES,\n            }, indent=2, sort_keys=True) + "\\n")\n        recorder_error = None\n        if recorder is not None:\n            try:\n                recorder.finish()\n            except (OSError, ValueError, subprocess.SubprocessError, RuntimeError, KeyError, TypeError, AttributeError) as exc:\n                recorder_error = str(exc)\n                (output / "campaign_result.json").write_text(json.dumps({"status": "FAIL", "error": recorder_error}, indent=2, sort_keys=True) + "\\n")\n        if process is not None:\n            redact_campaign_log(repository, output / "post_remediation_runtime.log")\n            if junit.exists():\n                redact_campaign_log(repository, junit)\n        if recorder_error is not None:\n            print(json.dumps({"status": "FAIL", "error": recorder_error}))\n            return 1\n'),
+)
+FINALIZATION_PREIMAGE = '2e48e2fdf6eb61895a05dbe37126d30397ba2f2143b0e0afce40db726f482fdd'
+
+
+# Reverse only the private publication delta before the historical checks.
+PUBLICATION_SPANS = (
+    (607, 651, '29c440a60fa66eb7c7fd41f0c9fa3c12b406a0c395d033d329973cde1ffeb58b',
+     'import sys\nimport threading\n'),
+    (27917, 28265, 'e70278b0ee8db9d7726193bb9a15880eac8977c16ba3ae4fada7803d890d165b',
+     '_PART_PYTEST_LAUNCHER = _SELECTION_READER + """\\\noutput = Path(sys.argv[2])\nsys.argv = ["pytest", "-v", "--cov=src", "--cov-report=term-missing",\n            "--cov-report=json:" + str(output / "runtime_coverage_post_approval.json"),\n            "--junitxml=" + str(output / "runtime_junit_post_approval.xml"), *selection]\nrunpy.run_module("pytest", run_name="__main__")\n'),
+    (29846, 30438, 'ab4afafd570a7d31071905801f11b4f6501b1658104e47312eaf72453c56467c',
+     '\ndef part_pytest_command(output: Path, selection: list[str], *, env: Mapping[str, str], spec_path: Path) -> list[str]:\n    """The direct pytest command, or a short launcher when that command does not fit."""\n    direct = [sys.executable, "-m", "pytest", "-v", "--cov=src", "--cov-report=term-missing",\n              f"--cov-report=json:{output / \'runtime_coverage_post_approval.json\'}",\n              f"--junitxml={output / \'runtime_junit_post_approval.xml\'}", *selection]\n    if command_vector_fits(direct, env):\n'),
+    (30460, 30677, 'b477797d3c55830009bc9ef096057b9e34cbfeb4a4f2353d84eae1ce78e88780',
+     '    digest = _write_selection_spec(spec_path, selection)\n    return [sys.executable, "-c", _PART_PYTEST_LAUNCHER.replace("EXPECTED_SHA256", digest), str(spec_path), str(output)]\n\n'),
+    (64766, 65087, 'cc59b0fc42c2754023897fb8517a2230a5fa3680e45c3e87a7d65cf43193aa24',
+     '                else "AGGREGATE" if args.aggregate else "SHARD" if args.shard_index else "FULL")\n        failure = {"status": "FAIL", "mode": mode, "error": str(exc) or type(exc).__name__,\n                   "error_type": type(exc).__name__}\n'),
+    (66586, 68955, 'ee2a9956c59062024c55ef52726e19f307444432e48f86c270f761543559f11e',
+     '        return 0\n    junit = output / "runtime_junit_post_approval.xml"\n    sharded = args.shard_index is not None\n'),
+    (69521, 69672, '95c595ad119264254a648d613b281bc71a6fb50ab7426f9d128e079202f875a6',
+     '    cleanup_errors: list[str] = []\n    target = output / "campaign_result.json"\n    try:\n        # A previous invocation must not appear successful during this run.\n        target.unlink(missing_ok=True)\n        if args.expected_head:\n'),
+    (70881, 71104, '765ababa481e21a7d2645194b06edca172f1950520172b2f02df6c786f326db8',
+     '            required_modules = []\n            command = part_pytest_command(output, selection, env=pytest_environment(suite_repository / "ocor-runtime"), spec_path=output / "part-selection.json")\n        else:\n'),
+    (71543, 71737, 'ce1ea077a48cc592e5573ef5ea7bf722cefc5862ef154c0bc70a12f7c715dd50',
+     '        start = time.monotonic()\n        with (output / "post_remediation_runtime.log").open("w") as log:\n            process = subprocess.Popen(command, cwd=suite_repository / "ocor-runtime",\n'),
+    (72148, 72370, '72f5ac2bafb3960c78329c8c865e0eb53eab3272614fd69ebba4119f904a18bc',
+     '                current = inspect_kubernetes_runtimes()\n                with (output / "kubernetes-runtime.log").open("a") as runtime_log:\n                    runtime_log.write(json.dumps(current, sort_keys=True) + "\\n")\n'),
+    (74525, 74829, '824f770a7930776b045cfe03d4d72c942815b6fe4bc1568fe2741f3a8900a86a',
+     '        try:\n            collect_kubernetes_diagnostics(output / "kubernetes-diagnostics.log")\n            if (repository / ".ocor/bootstrap.env").exists():\n                redact_campaign_log(repository, output / "kubernetes-diagnostics.log")\n        except (OSError, ValueError, subprocess.SubprocessError, RuntimeError) as diagnostic_error:\n'),
+    (75211, 75524, '2ecd2aedc9ce1e99ba688bf31be39db78524925d30ccd58dd349ec67fb11f7fb',
+     '        try:\n            collect_stack_diagnostics(repository, output / "docker-stats.log")\n        except (OSError, ValueError, subprocess.SubprocessError, RuntimeError) as stack_error:\n'),
+    (76388, 76629, 'bd3542d58384ce61968245f511b3966bb983695dbc80153db0045211f61c1b17',
+     '            try:\n                (output / "kind-teardown-observations.json").write_text(json.dumps({\n                    "removals": kind_observer.REMOVALS, "rejections": kind_observer.REJECTIONS,\n'),
+    (76933, 77231, 'e9fd7c72d395c785316b72bff5c1c174fafd20ace3b1e39594ec11f1348c4d74',
+     '                }, indent=2, sort_keys=True, allow_nan=False) + "\\n")\n            except (OSError, TypeError, ValueError, RecursionError) as exc:\n                cleanup_errors.append(f"sampler export: {type(exc).__name__}")\n'),
+    (77516, 77935, '725fec72cd44ffa13603602eeff130fb923c41df8ba97890e9ae649b5ef88b0a',
+     '        if process is not None:\n            for path in (output / "post_remediation_runtime.log", junit):\n                try:\n                    if path != junit or junit.exists():\n                        redact_campaign_log(repository, path)\n                except (OSError, ValueError, RuntimeError) as exc:\n'),
+    (78229, 78960, '72a41cbef274352f0e7f376589bed5c36c39df3fa8daee3b77b4982b2b235f5a',
+     '        result["cleanup_errors"] = cleanup_errors\n    target.write_text(json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + "\\n")\n    print(json.dumps(result, allow_nan=False))\n    return 0 if result["status"] == "PASS" else 1\n\n'),
+)
+PUBLICATION_PREIMAGE = '1c86f58e332029c8af9d72e10bfc20b64026ddbca640789d9b23eb8c58e416bb'
+
+
+# Reverse only the redaction input changes before the publication proof.
+REDACTION_SPANS = (
+    (843, 981, '480b150c2fff98f7e2eda0a5cafcc7fa210b35db7989bc080055ef70ce013adf',
+     'import generate_campaign_weights as weights\nimport observe_kind_teardown as kind_observer\n'),
+    (1889, 2108, '15bcf86f9329c64b558d02d51b3730f4721df7f148cc23669dd9cf1c7b8da7af',
+     '\n    def __init__(self, output: Path, secrets: list[str], *, max_bytes: int = HEALTH_DATA_LIMIT):\n        self.path = output / "health-observer.jsonl"\n'),
+    (2236, 2983, 'aa385f77bd145dfd9bc42ffc271b884e63d4f0735024da38c5b8ef9691928f73',
+     '        self.lock = threading.Lock()\n\n    def write(self, record: dict[str, Any]) -> None:\n        # Redact before JSON escaping can split a credential across escape sequences.\n'),
+    (8010, 8154, '888cf6bcde81e456d87fd42f1f1c9a3e43c22a16247b5e3863783859378d2659',
+     '                   "docker_time_ns": event.get("timeNano")})\n    health_state = health_command([\n'),
+    (8931, 9206, '45bad232111028bd040014d6f6b7dd832590ad3c34c729a82c1ccdd1ebddcc8a',
+     '            commands.append(["docker", "logs", "--timestamps", "--tail", "200", f"ocor-bootstrap-{upstream}-1"])\n    stack = health_command(["docker", "ps", "-aq", "--filter", "label=com.docker.compose.project=ocor-bootstrap"])\n'),
+    (9813, 9942, '0b3f526a4baaece098e22b8412935d7a33b45854880794429ecdf021305fa11c',
+     '    for command in commands:\n        diagnostic = health_command(command)\n'),
+    (13973, 14566, '00bfabb0058e7a59cd8293480767eb55da6e16a647e854db56cffa0a8191cee7',
+     '    repository = Path(__file__).resolve().parents[1]\n    secrets = []\n    env_file = repository / ".ocor/bootstrap.env"\n    if env_file.is_file():\n        secrets = [line.split("=", 1)[1] for line in env_file.read_text().splitlines()\n                   if "=" in line and line.split("=", 1)[0].endswith(("TOKEN", "PASSWORD"))]\n    journal = HealthJournal(output, secrets)\n    finished = threading.Event()\n'),
+    (17174, 17604, '00b46e1652b7dba2099582bc940e97d609e06d9b811ffec32a727a61118e1f97',
+     '                journal.write({"kind": "observer_error", "error": "EVENT_CLEANUP", "failures": errors})\n        (output / "health-observer-status.json").write_text(json.dumps({\n            "status": "DIAGNOSTIC_ONLY", "bytes_written": journal.bytes_written,\n            "truncated": journal.truncated, "max_bytes": HEALTH_DATA_LIMIT,\n'),
+    (17838, 18969, '6220287bb096c8a58e5a2e5fb2552c6e5d676913a12bd3adda9b9451fa2d3c35',
+     '\ndef start_health_observer(output: Path, limit: int) -> subprocess.Popen[Any] | None:\n    try:\n        return subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "--execute", "--observe-health",\n'),
+    (19070, 19440, 'c7a296558bf47b9418bc46df01b9d31310994a9d10a8fbfe4d4c1bdd54c12a8f',
+     '                                 "--observer-since", str(int(time.time()))],\n                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)\n    except (OSError, subprocess.SubprocessError) as exc:\n        try:\n            (output / "health-observer-status.json").write_text(json.dumps({\n                "status": "OBSERVER_START_FAILED_DIAGNOSTIC_ONLY", "error": str(exc)}, indent=2, sort_keys=True) + "\\n")\n        except OSError:\n            print(json.dumps({"health_observer_error": str(exc), "status": "DIAGNOSTIC_ONLY"}), file=sys.stderr)\n        return None\n'),
+    (20351, 20554, '7a869cac44df8fe70e92f0a62394a4b1972b9c029654c7f7139e8e979c5e8b44',
+     '        # Even inability to write diagnostic output cannot change pytest\'s result.\n        print(json.dumps({"health_observer_error": str(exc), "status": "DIAGNOSTIC_ONLY"}), file=sys.stderr)\n\n'),
+    (69322, 69913, '4f9692eee1fea08f6ef377e981d0b322ff1372272b2fdd36b6db3d9397338836',
+     '\ndef _campaign_secrets(repository: Path) -> list[str]:\n    lines = (repository / ".ocor/bootstrap.env").read_text(encoding="utf-8").splitlines()\n    values = [line.split("=", 1)[1] for line in lines\n              if "=" in line and line.split("=", 1)[0].endswith(("TOKEN", "PASSWORD"))]\n    if not values or not all(values):\n        raise CampaignError("missing redaction credentials")\n    return values\n'),
+    (69914, 70521, '4f6c855c64da0fd67495045bd5c6262fa5d91626729d2f1f72d3183492a12401',
+     "\ndef _publish_report(repository: Path, source: Path, output: Path, secrets: list[str]) -> None:\n    # Never rename the producer's inode. A descendant could still hold an\n"),
+    (70844, 71050, '0d73195957e7eb3a9d861f8407d424c2f14be8b6b4b6ce77483a90b2e7f9a804',
+     '        safe = snapshot.read_text()\n        if not secrets or _campaign_secrets(repository) != secrets or redact(safe, secrets) != safe:\n            raise CampaignError("redaction inputs changed or output incomplete")\n'),
+    (71943, 72196, 'd7cc5be3be56817e871ec7039204e95a12600dd57dbae0705feccc1911fa5ee6',
+     '    cleanup_errors: list[str] = []\n    secrets: list[str] = []\n    try:\n        secrets = _campaign_secrets(repository)\n        if args.expected_head:\n'),
+    (73898, 74080, '4c1cc560433d3cdb6a79304fd11a22d3368063dea0ba44d30844b717c8e49bda',
+     '        recorder = SessionRecorder(repository)\n        health_observer = start_health_observer(output, limit)\n        kubernetes_history: dict[str, dict[str, Any]] = {}\n'),
+    (77140, 77370, '983c76fba6fbe37e8032b58e1860baca497c7da56fa1ad414446fa9caadf7727',
+     '            collect_kubernetes_diagnostics(diagnostics)\n            _publish_report(repository, diagnostics, output, secrets)\n        except (OSError, ValueError, subprocess.SubprocessError, RuntimeError) as diagnostic_error:\n'),
+    (77871, 78069, '62627268b8bdd3892b2fab5b95b9306cc218a8364e1cc14b35359272904f6e84',
+     '            if stats.exists():\n                _publish_report(repository, stats, output, secrets)\n        except (OSError, ValueError, subprocess.SubprocessError, RuntimeError) as stack_error:\n'),
+    (79478, 79701, '3d48a5b8efd95403142648288dd38ad36c5800cc3d6e6e4545f06f44b89a547a',
+     '                }, indent=2, sort_keys=True, allow_nan=False) + "\\n")\n                _publish_report(repository, observations, output, secrets)\n            except (OSError, TypeError, ValueError, RuntimeError) as exc:\n'),
+    (80313, 80488, '857d47a34470a5cbccc3775d9bec808a12e1eebb51a4a5a6d75a97f6a3dbaf8c',
+     '                        continue\n                    _publish_report(repository, path, output, secrets)\n                except (OSError, ValueError, RuntimeError) as exc:\n'),
+    (80782, 81384, 'b62ce46531804a8642fe2f81b1ef577058508ec84f18e7c3d5346413315f787c',
+     '        result["cleanup_errors"] = cleanup_errors\n    if result["status"] == "FAIL":\n        # Collection errors and exceptions from cleanup can include tool output.\n        try:\n            if not secrets or _campaign_secrets(repository) != secrets:\n                raise CampaignError("redaction inputs changed")\n            result["error"] = redact(result["error"], secrets)\n            if cleanup_errors:\n                result["cleanup_errors"] = [redact(message, secrets) for message in cleanup_errors]\n        except (OSError, ValueError, RuntimeError):\n            return {"status": "FAIL", "error": "campaign diagnostics redaction failed",\n                    "po_decision_required": decision_required}\n    return result\n'),
+)
+REDACTION_PREIMAGE = '482910bd80be00f2dd73c6a1e32fa17498341cac992c89acb551b659a0cb2311'
+REDACTION_POSTIMAGE = 'ff6c80e1a30cf73f955c986340babd26aa5367da57930e9ec18ebb3843bfc6f3'
+
+def normalize_redaction(text):
+    restored = text
+    for start, stop, digest, previous in reversed(REDACTION_SPANS):
+        block = text[start:stop]
+        if hashlib.sha256(block.encode()).hexdigest() != digest or text.count(block) != 1:
+            raise AssertionError(f'Unexpected redaction span at {start}')
+        restored = restored[:start] + previous + restored[stop:]
+    if (hashlib.sha256(text.encode()).hexdigest() != REDACTION_POSTIMAGE
+            or hashlib.sha256(restored.encode()).hexdigest() != REDACTION_PREIMAGE):
+        raise AssertionError('Supervisor drift outside redaction spans')
+    return restored
+
+
+def normalize_publication(text):
+    text = normalize_redaction(text)
+    restored = text
+    for start, stop, digest, previous in reversed(PUBLICATION_SPANS):
+        fragment = text[start:stop]
+        if text.count(fragment) != 1 or hashlib.sha256(fragment.encode()).hexdigest() != digest:
+            raise AssertionError(f'Unexpected publication span at {start}')
+        restored = restored[:start] + previous + restored[stop:]
+    if hashlib.sha256(restored.encode()).hexdigest() != PUBLICATION_PREIMAGE:
+        raise AssertionError('Supervisor drift outside publication spans')
+    return restored
+
+
+def normalize_finalization(text):
+    text = normalize_publication(text)
+    restored = text
+    for start, stop, digest, previous in reversed(FINALIZATION_SPANS):
+        fragment = text[start:stop]
+        if text.count(fragment) != 1 or hashlib.sha256(fragment.encode()).hexdigest() != digest:
+            raise AssertionError(f'Unexpected finalization span at {start}')
+        restored = restored[:start] + previous + restored[stop:]
+    if hashlib.sha256(restored.encode()).hexdigest() != FINALIZATION_PREIMAGE:
+        raise AssertionError('Supervisor drift outside finalization spans')
+    return restored
+
+
+def normalize_boundaries(text):
+    text = normalize_finalization(text)
+    restored = text
+    for start, stop, digest, previous in reversed(BOUNDARY_SPANS):
+        fragment = text[start:stop]
+        if text.count(fragment) != 1 or hashlib.sha256(fragment.encode()).hexdigest() != digest:
+            raise AssertionError(f'Unexpected boundary span at {start}')
+        restored = restored[:start] + previous + restored[stop:]
+    if hashlib.sha256(restored.encode()).hexdigest() != BOUNDARY_PREIMAGE:
+        raise AssertionError('Supervisor drift outside boundary spans')
+    return restored
+
+
+def normalize_stack_observation(text):
+    text = normalize_boundaries(text)
+    restored = text
+    for start, stop, digest, previous in reversed(STACK_SPANS):
+        fragment = text[start:stop]
+        if text.count(fragment) != 1 or hashlib.sha256(fragment.encode()).hexdigest() != digest:
+            raise AssertionError(f'Unexpected stack span at {start}')
+        restored = restored[:start] + previous + restored[stop:]
+    if hashlib.sha256(restored.encode()).hexdigest() != STACK_PREIMAGE:
+        raise AssertionError('Supervisor drift outside stack spans')
+    return restored
+
+
+# INPUT-PARITY. Restore exactly the data-reader spans from 167c5935
+# before applying any historical normalization.
+PARITY_SPANS = (
+    (18654, 18941, '1c6707b22e2129b154b4e96f146e0d043ff3f5f4ae08695eaed9c3823d676746',
+     '        for key, stats in functions.items():\n            require(key.count("::") == 1 and all(field.strip() for field in key.split("::"))\n                    and "[" not in key, "invalid function key")\n            require(isinstance(stats, dict) and set(stats) == {"count", "mean", "maximum"}\n'),
+    (31737, 31869, '5413ceeffa4d6b657351df0094745bf4fd91c0d49612eba25070625b18d59293',
+     '    try:\n        data = weights.document(path.read_bytes())\n        # Escaped unpaired surrogates survive json.loads and ASCII serialisation.\n        json.dumps(data, ensure_ascii=False, allow_nan=False).encode("utf-8")\n        return data\n    except (OSError, ValueError, RecursionError, OverflowError) as exc:\n'),
+    (31994, 32225, '2b87df701bdfff0e5d9795fbda6b26a29983ccb918e5a8c75f534ca5acd57a80',
+     '\n    if path.resolve() != path or not path.is_file():\n        raise ValueError("invalid guard file")\n'),
+    (34009, 34302, 'b75265981e4223f341b79b5ee6cd08513c773ad862cbcf65ca70194bff32a609',
+     '    try:\n        checkout = Path(__file__).resolve().parents[1]\n        measured = guard and not part and path.absolute() == checkout / "reports/tests/guards_junit.xml"\n'),
+    (36221, 36664, 'b7ce484338a7706c6b5233a5cd8d14c7c78592c4b1d27f91c4cdbd51b473c800',
+     '                    raise CampaignError("nonqualifying JUnit case: " + "::".join(identity))\n                cases.append(identity)\n        counts = {"tests": len(cases), "failures": 0, "errors": 0, "skipped": 0}\n        if root.tag == "testsuites" and any(root.get(k, str(n)) != str(n) for k, n in counts.items()):\n            raise CampaignError("nonqualifying JUnit: incorrect wrapper totals")\n        if len(list(root.iter("testcase"))) != len(cases) or len(list(root.iter("testsuite"))) != len(suites):\n            raise CampaignError("nonqualifying JUnit: nested suite or case")\n        for node in root.iter():\n            if node.tag in {"failure", "error", "skipped"}:\n                raise CampaignError("nonqualifying JUnit: non-passing result")\n            if node.tag in {"testsuites", "testsuite", "testcase"} and "time" in node.attrib:\n                weights.nanoseconds(node.attrib["time"])\n        if len(set(cases)) != len(cases):\n'),
+)
+PARITY_PREIMAGE = '78207e7439e221a423fc45e84309c900e2d46631263fd0dc82c42fbb57fd644a'
+
+
+def normalize_campaign_data(text):
+    text = normalize_stack_observation(text)
+    restored = text
+    for start, stop, digest, previous in reversed(PARITY_SPANS):
+        fragment = text[start:stop]
+        if text.count(fragment) != 1 or hashlib.sha256(fragment.encode()).hexdigest() != digest:
+            raise AssertionError(f'Unexpected campaign data span at {start}')
+        restored = restored[:start] + previous + restored[stop:]
+    if hashlib.sha256(restored.encode()).hexdigest() != PARITY_PREIMAGE:
+        raise AssertionError('Supervisor drift outside campaign data spans')
+    return restored
+
+
+# REM-0073-GUARD-SUBTESTS. New spans include one context line on
+# either side. Each preimage below comes from 6a30cd4d.
+GUARD_REPORT_SPANS = (
+    (32124, 33981, '85562ee3913a951be647978c87a7cb1131b84c29281a9a267bc509e5601e2a9e',
+     '\ndef _junit_snapshot(\n    path: Path, *, part: bool = False, required_modules: list[str] | None = None,\n) -> tuple[ET.Element, dict[str, int], list[tuple[str, str]]]:\n'),
+    (34065, 34408, '8f636c59152610a124352b356c681b6bf5ea3b11c100da9c81677fc3af0f83b9',
+     '    try:\n        text = path.read_bytes().decode("utf-8-sig")\n        if "\\x00" in text or text.startswith("\\ufeff"):\n'),
+    (34802, 35012, 'a98786d132235a7b7eecec243cd4351077e2e1ca7aaebba3e69cb7ec1d0cec2f',
+     '        suites = list(root) if root.tag == "testsuites" else [root]\n        if not suites or (part and len(suites) != 1):\n            raise CampaignError("nonqualifying JUnit: wrong suite count")\n'),
+    (35144, 35680, '4d220942958ccbfede61101fb578569864ccb4bae7ac70a38ac8b6c73cb5636c',
+     '            children = suite.findall("testcase")\n            if (suite.tag != "testsuite" or not children\n                    or any(child.tag not in allowed | {"testcase"} for child in suite)\n                    or suite.get("tests") != str(len(children))\n                    or any(suite.get(key, "" if part else "0") != "0"\n                           for key in ("errors", "failures", "skipped"))):\n'),
+    (35800, 36085, 'd447bca2e2285cbdb3d94e2e2d5b797d840522d5672f08a2731b3922bdb3a712',
+     '                identity = (case.get("classname", ""), case.get("name", ""))\n                if part and (not all(field.strip() for field in identity) or "time" not in case.attrib):\n                    raise CampaignError("nonqualifying JUnit: missing identity or time")\n'),
+    (46131, 46308, 'c94f7843887a8567ed817abf4c2bcd81dbe186afa8c7d625a1b7af295e4bda8c',
+     'def check_junit(path: Path, *, required_modules: list[str] | None = None) -> dict[str, int]:\n    return _junit_snapshot(path, required_modules=required_modules)[1]\n\n'),
+)
+GUARD_REPORT_PREIMAGE = '314043f5e6479b94aba31369e396bde827c95032025411e5e51aae799f90e849'
+
+
+def normalize_guard_report(text):
+    text = normalize_campaign_data(text)
+    restored = text
+    for start, stop, digest, previous in reversed(GUARD_REPORT_SPANS):
+        fragment = text[start:stop]
+        if text.count(fragment) != 1 or hashlib.sha256(fragment.encode()).hexdigest() != digest:
+            raise AssertionError(f'Unexpected guard report span at {start}')
+        restored = restored[:start] + previous + restored[stop:]
+    if hashlib.sha256(restored.encode()).hexdigest() != GUARD_REPORT_PREIMAGE:
+        raise AssertionError('Supervisor drift outside guard report spans')
+    return restored
+
+
+class GuardReportAdmission(unittest.TestCase):
+    def test_exact_input_spans_and_unchanged_surroundings(self):
+        text = (Path(__file__).resolve().parents[2] / CAMPAIGN_PATH).read_bytes().decode()
+        restored = normalize_guard_report(text)
+        self.assertEqual(hashlib.sha256(restored.encode()).hexdigest(), GUARD_REPORT_PREIMAGE)
+        self.assertEqual(current_guard_failures({CAMPAIGN_PATH: text}), set())
+        for start, stop, *_ in GUARD_REPORT_SPANS:
+            block = text[start:stop]
+            missing = text[:start] + text[stop:]
+            for changed in (missing, missing + block, text + block,
+                            text[:start] + '!' + text[start + 1:]):
+                with self.subTest(offset=start, size=len(changed)):
+                    self.assertEqual(current_guard_failures({CAMPAIGN_PATH: changed}), {CURRENT_PROOF})
+        self.assertEqual(current_guard_failures({CAMPAIGN_PATH: '!' + text[1:]}), {CURRENT_PROOF})
+
+
+# REM-0073-SUPERVISOR-INPUTS. New spans include one context line on
+# either side. Each preimage below comes from b04ef371.
+SUPERVISOR_SPANS = (
+    (31692, 35720, 'f31c9bbf527495de89f7b91de5e45c44338d0306c93446a8e40ac2b71475bf05',
+     '\ndef junit_cases(path: Path) -> list[tuple[str, str]]:\n    """Every executed case; a case with failure, error or skip is nonqualifying."""\n    check_junit(path)\n    cases = []\n    for case in ET.parse(path).getroot().iter("testcase"):\n        if any(child.tag in ("failure", "error", "skipped") for child in case):\n            raise CampaignError(f"nonqualifying JUnit case: {case.get(\'classname\')}::{case.get(\'name\')}")\n        cases.append((case.get("classname", ""), case.get("name", "")))\n    return cases\n\n'),
+    (37090, 37247, '7fc115c2aec48da37c65be05f6b25beaf02d8a9fe70b2e0b26394374e342f4f6',
+     '        for meta_path in sorted(parts_dir.rglob("partition.json")):\n            meta = weights.document(meta_path.read_bytes())\n            index = meta.get("shard_index")\n'),
+    (37800, 37901, 'b71cdb0f9871ef7e40032dc58f6e51790a9e7ee1af865c0442cfb5d905e7b1c6',
+     '        durations: list[float] = []\n        cases_by_part = []\n        for index in range(1, count + 1):\n'),
+    (38900, 39169, '3cf1eb54527acbb02a65d21950b60287d6ae896a4d97364b9ed46964b5e0190f',
+     '                raise CampaignError(f"part {index} selection differs from the deterministic partition")\n            result = weights.document((directory / "campaign_result.json").read_bytes())\n            if (result.get("status") != "PASS" or type(result.get("shard_index")) is not int\n'),
+    (39482, 39761, '2f05589afcecf5c12810b953de8ab9c52a3cdd4ab067ab3dee78f11d226c372c',
+     '            check_deadline(duration, limit=PART_LIMIT_SECONDS, threshold=PART_REBALANCE_SECONDS)\n            cases = junit_cases(directory / "runtime_junit_post_approval.xml")\n            cases_by_part.append(directory / "runtime_junit_post_approval.xml")\n            executed.extend(cases)\n'),
+    (41065, 41745, '7265cd132d022eec1ff78bb562ecea02ed47f0c4665344e81923bc226399dd33',
+     '        merged = ET.Element("testsuites")\n        for index, path in enumerate(cases_by_part, start=1):\n            root = ET.parse(path).getroot()\n            for suite_element in ([root] if root.tag == "testsuite" else list(root.iter("testsuite"))):\n                suite_element.set("name", f"{suite_element.get(\'name\', \'pytest\')}-part-{index}")\n                merged.append(suite_element)\n        ET.ElementTree(merged).write(output / "runtime_junit_post_approval.xml", encoding="utf-8", xml_declaration=True)\n'),
+    (43015, 43332, 'f6c82005f59e7963d6dd3450cee0d3f43db0fb2d80dcc75f19ad54f192376c5a',
+     '        return summary\n    except (CampaignError, OSError, ValueError, KeyError, TypeError, ET.ParseError, subprocess.SubprocessError) as exc:\n        (output / "campaign_result.json").write_text(json.dumps({"status": "FAIL", "mode": "AGGREGATE", "error": str(exc)}, indent=2, sort_keys=True) + "\\n")\n'),
+    (44054, 44219, 'f82334c05a8f05db7517f1f567067b1cd3a5cd53167a0be733299ea84f708a59',
+     'def check_junit(path: Path, *, required_modules: list[str] | None = None) -> dict[str, int]:\n    try:\n        tree = ET.parse(path).getroot()\n        suites = [tree] if tree.tag == "testsuite" else list(tree.iter("testsuite"))\n        counts = {key: sum(int(suite.get(key, "0")) for suite in suites) for key in ("tests", "failures", "errors", "skipped")}\n        if not counts["tests"] or any(counts[key] for key in ("failures", "errors", "skipped")) or list(tree.iter("skipped")):\n            raise CampaignError(f"nonqualifying JUnit: {counts}")\n        modules = {part for case in tree.iter("testcase") for part in case.get("classname", "").split(".")}\n        if missing := set(required_modules or []) - modules:\n            raise CampaignError(f"required guard not executed: {sorted(missing)}")\n        return counts\n    except (OSError, ET.ParseError, ValueError) as exc:\n        raise CampaignError("JUnit absent or invalid") from exc\n\n'),
+    (57818, 58383, 'c40ac457d8935fe92c188c2418e6493aedb66cdfbfa1cba2cd1ff593ee3f361b',
+     '            verify_revision(suite_repository, args.expected_head)\n        result = {"status": "PASS", "counts": check_junit(junit, required_modules=required_modules), "duration_seconds": time.monotonic() - start, "candidate_head": args.expected_head, "required_modules": required_modules, "po_decision_required": decision_required}\n        if sharded:\n            if sorted(junit_cases(junit)) != sorted(junit_identity(node) for node in selection):\n                raise CampaignError("part JUnit differs from its selection")\n'),
+)
+SUPERVISOR_PREIMAGE = '36c316f033c67fb607d69c94ccef74bdc7bdd4c4168777eeda44223e2dc5eb6f'
+
+
+def normalize_supervisor_inputs(text):
+    text = normalize_guard_report(text)
+    restored = text
+    for start, stop, digest, previous in reversed(SUPERVISOR_SPANS):
+        fragment = text[start:stop]
+        if text.count(fragment) != 1 or hashlib.sha256(fragment.encode()).hexdigest() != digest:
+            raise AssertionError(f'Unexpected supervisor input span at {start}')
+        restored = restored[:start] + previous + restored[stop:]
+    if hashlib.sha256(restored.encode()).hexdigest() != SUPERVISOR_PREIMAGE:
+        raise AssertionError('Supervisor drift outside input spans')
+    return restored
+
+
+class SupervisorInputsAdmission(unittest.TestCase):
+    def test_exact_input_spans_and_unchanged_surroundings(self):
+        text = (Path(__file__).resolve().parents[2] / CAMPAIGN_PATH).read_bytes().decode()
+        restored = normalize_supervisor_inputs(text)
+        self.assertEqual(hashlib.sha256(restored.encode()).hexdigest(), SUPERVISOR_PREIMAGE)
+        self.assertEqual(current_guard_failures({CAMPAIGN_PATH: text}), set())
+        for start, stop, *_ in SUPERVISOR_SPANS:
+            block = text[start:stop]
+            missing = text[:start] + text[stop:]
+            for changed in (missing, missing + block, text + block,
+                            text[:start] + '!' + text[start + 1:]):
+                with self.subTest(offset=start, size=len(changed)):
+                    self.assertEqual(current_guard_failures({CAMPAIGN_PATH: changed}), {CURRENT_PROOF})
+        self.assertEqual(current_guard_failures({CAMPAIGN_PATH: '!' + text[1:]}), {CURRENT_PROOF})
+
+
+# REM-0073 option 1. Offsets in the new and restored supervisor, then the
+# SHA-256 of the entire replacement including its immediate context.
+REM0073_FRAGMENTS = (
+    (489, 527, 489, 515, 'dabfff0c6bbace5dcb8153ba2eb7f08f61dd58b632a560c8778eff89f367c621'),
+    (714, 803, 702, 763, '66d5db9cb8f9bdcba443c25bdea960ae65a8f80eccfedfd893d217d82b185417'),
+    (826, 917, 786, 833, '8c48da9225663828894448c1a4472ae9d2a6867f0c3dcbe0eb296d6e7ddaa088'),
+    (15679, 15933, 15595, 16277, '1817c9671da833050efc87195dfe92dcf174dc823f22f3d3e9caadccc35fedcb'),
+    (16004, 19915, 16348, 23200, '8eb241ef7bf4832782ffc34cd4bdacdd497b770462a36141ce21168b60131ae1'),
+    (20671, 21065, 23956, 24136, '06a1c8f12096a879758fa19b51102951492c0ecfb3e39777c66fc0bde9f37fcf'),
+    (26799, 31692, 29870, 31550, 'f2d0711d9011c1deae53876814285393d0ae37294f334e6e3de57f823c94c117'),
+    (33344, 34127, 33202, 33816, '556cce74399943834c77ffb8629e29f24e89868a6f5f14d0263458722c74ec26'),
+    (34543, 35280, 34232, 34631, 'c859c3f63773a2887438e8c92f80c1ec183af76938cb6d3446a03e8a80e6e0b6'),
+    (35402, 36098, 34753, 35305, '0e5a4919e8b0977bbfaf2718b861e555c942aca05b48eea9dd136cf611326b94'),
+    (36331, 36631, 35538, 35753, 'db8a3aacbbd5a39dd3e558abc99a47fe000381b8ecc3f6a779aad5c75b370597'),
+    (38325, 38992, 37447, 37689, '1d482339fb8a0a110cb3e86b4dedc1f789bcf37a98bcdbd9593406aa71a6542b'),
+    (51858, 52102, 50555, 50753, '75f9a0a6b184daf252f89bacffeb808ec3df58bb468d060505a534e1c0953ccf'),
+    (52489, 52840, 51140, 51430, '0eebade05725bcd8d0b4df7a89c2305157e9c3ff2f9af719b2827631cf7446b7'),
+)
+
+
+def normalize_rem0073_measured_partition(text):
+    """Invert only the approved ranges. Reconstruct their preimages from
+    the existing 82b71d0 baseline plus the four frozen launcher changes."""
+    text = normalize_supervisor_inputs(text)
+    previous = baseline_text(CAMPAIGN_PATH)
+    for added, baseline in REM0063_ARGV_FRAGMENTS:
+        assert previous.count(baseline) == 1
+        previous = previous.replace(baseline, added, 1)
+    expected = '14c1b60569eb1ff7d8c121d798130940ecade43df0e1fc92d196644dc8af854c'
+    assert hashlib.sha256(previous.encode()).hexdigest() == expected
+    restored = text
+    for start, stop, old_start, old_stop, digest in reversed(REM0073_FRAGMENTS):
+        fragment = text[start:stop]
+        assert hashlib.sha256(fragment.encode()).hexdigest() == digest, f'Unexpected REM-0073 fragment at {start}'
+        assert text.count(fragment) == 1
+        restored = restored[:start] + previous[old_start:old_stop] + restored[stop:]
+    assert hashlib.sha256(restored.encode()).hexdigest() == expected
+    return restored
+
+
 def normalize_rem0063_ci_argv_launcher(text):
     """REM-0063-CI-ARGV-LAUNCHER (2026-11-20) option 1: only the counted launcher
     fragments, each present once, return to the bytes of 82b71d0."""
@@ -1519,7 +1945,7 @@ class Rem0063CiArgvLauncherGuardAdmission(unittest.TestCase):
         return (Path(__file__).resolve().parents[2] / self.CAMPAIGN).read_text(encoding='utf-8')
 
     def test_the_exact_delta_normalises_to_the_baseline_literal(self):
-        campaign = self._working_campaign()
+        campaign = normalize_rem0073_measured_partition(self._working_campaign())
         self.assertEqual(GUARD_BASELINE, '82b71d0db410bcdb8124e8ec8a8235631ecfa1fa')
         self.assertEqual(CURRENT_PROOF, 'bytes-82b71d0')
         for added, baseline in REM0063_ARGV_FRAGMENTS:
@@ -1532,9 +1958,27 @@ class Rem0063CiArgvLauncherGuardAdmission(unittest.TestCase):
 
     def test_every_other_difference_still_fails(self):
         campaign = self._working_campaign()
-        function_block = REM0063_ARGV_FRAGMENTS[2][0]
+        historical = REM0063_ARGV_FRAGMENTS[2][0]
+        self.assertEqual(normalize_boundaries(campaign).count(historical), 1)
         self.assertEqual(campaign.count('import struct\n'), 1)
+        lines = historical.splitlines(keepends=True)
+        first, last = lines[0], lines[-1]
+        self.assertEqual(campaign.count(first), 1)
+        self.assertEqual(campaign.count(last), 1)
+        current_campaign = campaign
+        campaign = normalize_publication(current_campaign)
+        start = campaign.index(first)
+        stop = campaign.index(last) + len(last)
+        self.assertEqual((start, stop), (25392, 30629))
+        function_block = campaign[start:stop]
+        self.assertEqual(hashlib.sha256(function_block.encode()).hexdigest(),
+                         '808ee7ccd47ee99c3ff9fba8d16980d504a58ee2e776115db835f9dd453fb21f')
         self.assertEqual(campaign.count(function_block), 1)
+        # Exercise the mutations against the live launcher, including the new paths.
+        campaign = current_campaign
+        function_block = campaign[campaign.index(first):campaign.index(last) + len(last)]
+        self.assertEqual(campaign.count(function_block), 1)
+        self.assertEqual(current_guard_failures({self.CAMPAIGN: campaign}), set())
         closure = baseline_text('.github/workflows/ocor-validation-closure.yml')
         cases = [
             ('comment appended', {self.CAMPAIGN: campaign + '# note\n'}),
@@ -2295,6 +2739,125 @@ class Rem0068GuardAdmission(unittest.TestCase):
         self.assertEqual(restored.count(REM0068_DRIFT_BLOCK), 0)
         self.assertEqual(restored.count(REM0068_HEAD_COMMAND), 0)
         self.assertEqual(current_guard_failures({self.TOOLING: restored}), {CURRENT_PROOF})
+
+class CampaignDataAdmission(unittest.TestCase):
+    def test_exact_input_parity_delta(self):
+        text = (Path(__file__).resolve().parents[2] / CAMPAIGN_PATH).read_bytes().decode()
+        restored = normalize_campaign_data(text)
+        self.assertEqual(hashlib.sha256(restored.encode()).hexdigest(), PARITY_PREIMAGE)
+        self.assertEqual(current_guard_failures({}), set())
+        for start, stop, *_ in PARITY_SPANS:
+            block = text[start:stop]
+            missing = text[:start] + text[stop:]
+            for changed in (missing, missing + block, text + block, text[:start] + '!' + text[start + 1:]):
+                with self.subTest(offset=start, size=len(changed)):
+                    self.assertEqual(current_guard_failures({CAMPAIGN_PATH: changed}), {CURRENT_PROOF})
+        self.assertEqual(current_guard_failures({CAMPAIGN_PATH: '!' + text[1:]}), {CURRENT_PROOF})
+
+
+class StackObservationAdmission(unittest.TestCase):
+    def test_exact_stack_delta(self):
+        text = (Path(__file__).resolve().parents[2] / CAMPAIGN_PATH).read_bytes().decode()
+        restored = normalize_stack_observation(text)
+        self.assertEqual(hashlib.sha256(restored.encode()).hexdigest(), STACK_PREIMAGE)
+        self.assertEqual(current_guard_failures({}), set())
+        for start, stop, *_ in STACK_SPANS:
+            block = text[start:stop]
+            missing = text[:start] + text[stop:]
+            for changed in (missing, missing + block, text + block, text[:start] + '!' + text[start + 1:]):
+                with self.subTest(offset=start, size=len(changed)):
+                    self.assertEqual(current_guard_failures({CAMPAIGN_PATH: changed}), {CURRENT_PROOF})
+        self.assertEqual(current_guard_failures({CAMPAIGN_PATH: '!' + text[1:]}), {CURRENT_PROOF})
+
+
+class FinalizationAdmission(unittest.TestCase):
+    def test_exact_finalization_delta(self):
+        text = (Path(__file__).resolve().parents[2] / CAMPAIGN_PATH).read_bytes().decode()
+        restored = normalize_finalization(text)
+        self.assertEqual(hashlib.sha256(restored.encode()).hexdigest(), FINALIZATION_PREIMAGE)
+        self.assertEqual(current_guard_failures({}), set())
+        for start, stop, *_ in FINALIZATION_SPANS:
+            block = text[start:stop]
+            missing = text[:start] + text[stop:]
+            for changed in (missing, missing + block, text + block, text[:start] + '!' + text[start + 1:]):
+                with self.subTest(offset=start, size=len(changed)):
+                    self.assertEqual(current_guard_failures({CAMPAIGN_PATH: changed}), {CURRENT_PROOF})
+        self.assertEqual(current_guard_failures({CAMPAIGN_PATH: '!' + text[1:]}), {CURRENT_PROOF})
+
+
+class BoundaryAdmission(unittest.TestCase):
+    def test_exact_boundary_delta(self):
+        text = (Path(__file__).resolve().parents[2] / CAMPAIGN_PATH).read_bytes().decode()
+        restored = normalize_boundaries(text)
+        self.assertEqual(hashlib.sha256(restored.encode()).hexdigest(), BOUNDARY_PREIMAGE)
+        self.assertEqual(current_guard_failures({}), set())
+        for start, stop, *_ in BOUNDARY_SPANS:
+            block = text[start:stop]
+            missing = text[:start] + text[stop:]
+            for changed in (missing, missing + block, text + block, text[:start] + '!' + text[start + 1:]):
+                with self.subTest(offset=start, size=len(changed)):
+                    self.assertEqual(current_guard_failures({CAMPAIGN_PATH: changed}), {CURRENT_PROOF})
+        self.assertEqual(current_guard_failures({CAMPAIGN_PATH: '!' + text[1:]}), {CURRENT_PROOF})
+
+
+class Rem0073MeasuredPartitionAdmission(unittest.TestCase):
+    def test_only_exact_measured_partition_delta(self):
+        text = (Path(__file__).resolve().parents[2] / CAMPAIGN_PATH).read_text()
+        restored = normalize_rem0073_measured_partition(text)
+        self.assertEqual(hashlib.sha256(restored.encode()).hexdigest(),
+                         '14c1b60569eb1ff7d8c121d798130940ecade43df0e1fc92d196644dc8af854c')
+        self.assertEqual(normalize_rem0063_ci_argv_launcher(restored), baseline_text(CAMPAIGN_PATH))
+        self.assertEqual(current_guard_failures({}), set())
+        for start, stop, *_ in REM0073_FRAGMENTS:
+            fragment = text[start:stop]
+            missing = text[:start] + text[stop:]
+            for changed in (missing, missing + fragment, text + fragment, text[:start] + '# note\n' + text[start:]):
+                self.assertEqual(current_guard_failures({CAMPAIGN_PATH: changed}), {CURRENT_PROOF})
+        for before, replacement in [
+            ('DEFAULT_TEST_WEIGHT = 0.1', 'DEFAULT_TEST_WEIGHT = 0.01'),
+            ('PART_LIMIT_SECONDS = 2700', 'PART_LIMIT_SECONDS = 2701'),
+            ('"-m", "pytest", "-v"', '"-m", "pytest", "-q"'),
+            ('if missing_files :=', 'if False and (missing_files :='),
+            ('2430', '2431'),
+        ]:
+            self.assertIn(before, text)
+            self.assertEqual(current_guard_failures({CAMPAIGN_PATH: text.replace(before, replacement, 1)}),
+                             {CURRENT_PROOF})
+        path = '.github/workflows/ocor-validation-closure.yml'
+        self.assertEqual(current_guard_failures({path: (Path(__file__).resolve().parents[2] / path).read_text() + '# note\n'}),
+                         {CURRENT_PROOF})
+
+
+class PublicationAdmission(unittest.TestCase):
+    def test_exact_publication_delta(self):
+        text = (Path(__file__).resolve().parents[2] / CAMPAIGN_PATH).read_bytes().decode()
+        restored = normalize_publication(text)
+        self.assertEqual(hashlib.sha256(restored.encode()).hexdigest(), PUBLICATION_PREIMAGE)
+        self.assertEqual(current_guard_failures({}), set())
+        for start, stop, *_ in PUBLICATION_SPANS:
+            block = text[start:stop]
+            missing = text[:start] + text[stop:]
+            for changed in (missing, missing + block, text + block, text[:start] + '!' + text[start + 1:]):
+                with self.subTest(offset=start, size=len(changed)):
+                    self.assertNotEqual(text, changed)
+                    self.assertEqual(current_guard_failures({CAMPAIGN_PATH: changed}), {CURRENT_PROOF})
+        self.assertEqual(current_guard_failures({CAMPAIGN_PATH: '!' + text[1:]}), {CURRENT_PROOF})
+
+
+class RedactionAdmission(unittest.TestCase):
+    def test_exact_redaction_delta(self):
+        text = (Path(__file__).resolve().parents[2] / CAMPAIGN_PATH).read_bytes().decode()
+        self.assertEqual(hashlib.sha256(normalize_redaction(text).encode()).hexdigest(), REDACTION_PREIMAGE)
+        self.assertEqual(current_guard_failures({}), set())
+        for start, stop, *_ in REDACTION_SPANS:
+            block = text[start:stop]
+            missing = text[:start] + text[stop:]
+            for changed in (missing, missing + block, text + block, text[:start] + '!' + text[start + 1:]):
+                with self.subTest(offset=start, size=len(changed)):
+                    self.assertNotEqual(text, changed)
+                    self.assertEqual(current_guard_failures({CAMPAIGN_PATH: changed}), {CURRENT_PROOF})
+        self.assertEqual(current_guard_failures({CAMPAIGN_PATH: '!' + text[1:]}), {CURRENT_PROOF})
+
 
 if __name__ == '__main__':
     unittest.main()

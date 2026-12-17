@@ -1,0 +1,39 @@
+........................................................................ [ 79%]
+..........F........                                                      [100%]
+=================================== FAILURES ===================================
+___________ test_observation_failure_stays_structured_during_cleanup ___________
+scripts/run_qualifying_campaign.py:1278: in main
+    decision_required = check_deadline(time.monotonic() - start, limit=limit, threshold=threshold) or decision_required
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/run_qualifying_campaign.py:465: in check_deadline
+    raise CampaignError(f"{limit // 60}-minute campaign limit reached")
+E   ocor_campaign_guard.CampaignError: 90-minute campaign limit reached
+
+During handling of the above exception, another exception occurred:
+reports/tests/test_qualifying_campaign_guard.py:2659: in test_observation_failure_stays_structured_during_cleanup
+    assert GUARD.main() == 1
+           ^^^^^^^^^^^^
+scripts/run_qualifying_campaign.py:1318: in main
+    stop(process)
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/unittest/mock.py:1139: in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/unittest/mock.py:1143: in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/unittest/mock.py:1198: in _execute_mock_call
+    raise effect
+scripts/run_qualifying_campaign.py:1310: in main
+    stop(process, resume=frozen)
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/unittest/mock.py:1139: in __call__
+    return self._mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/unittest/mock.py:1143: in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/unittest/mock.py:1198: in _execute_mock_call
+    raise effect
+E   ocor_campaign_guard.CampaignError: stop failed
+=========================== short test summary info ============================
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_observation_failure_stays_structured_during_cleanup
+1 failed, 90 passed, 424 deselected in 0.48s

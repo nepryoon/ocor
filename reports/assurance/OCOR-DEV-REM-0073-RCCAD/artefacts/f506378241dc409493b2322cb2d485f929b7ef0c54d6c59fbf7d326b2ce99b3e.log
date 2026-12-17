@@ -1,0 +1,23 @@
+......................F......FF.                                         [100%]
+=================================== FAILURES ===================================
+_____________ test_recorder_old_handle_cannot_finish_a_new_capture _____________
+reports/tests/test_qualifying_campaign_guard.py:3219: in test_recorder_old_handle_cannot_finish_a_new_capture
+    assert attempts.count("wait") == 1
+E   AssertionError: assert 2 == 1
+E    +  where 2 = <built-in method count of list object at 0x7d88e9b83480>('wait')
+E    +    where <built-in method count of list object at 0x7d88e9b83480> = ['inventory', 'spawn', 'thread', 'start', 'poll', 'terminate', ...].count
+_ test_recorder_rejects_unusable_ownership_bytes[{"Type":"volume","Action":"mount","Actor":{"ID":"a","ID":"b","Attributes":{"container":"c"}}}] _
+reports/tests/test_qualifying_campaign_guard.py:3236: in test_recorder_rejects_unusable_ownership_bytes
+    with pytest.raises(ci.BootstrapError, match="ownership"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+_ test_recorder_rejects_unusable_ownership_bytes[{"Type":"container","Action":"create","Actor":{"ID":"c","Attributes":{"name":"ocor-poc-a","name":"ocor-poc-b"}}}] _
+reports/tests/test_qualifying_campaign_guard.py:3236: in test_recorder_rejects_unusable_ownership_bytes
+    with pytest.raises(ci.BootstrapError, match="ownership"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+=========================== short test summary info ============================
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_recorder_old_handle_cannot_finish_a_new_capture
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_recorder_rejects_unusable_ownership_bytes[{"Type":"volume","Action":"mount","Actor":{"ID":"a","ID":"b","Attributes":{"container":"c"}}}]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_recorder_rejects_unusable_ownership_bytes[{"Type":"container","Action":"create","Actor":{"ID":"c","Attributes":{"name":"ocor-poc-a","name":"ocor-poc-b"}}}]
+3 failed, 29 passed, 636 deselected in 0.60s
