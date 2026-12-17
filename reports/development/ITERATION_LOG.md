@@ -22242,3 +22242,39 @@ leggere il verdetto di OCOR-DEV-REM-0073-293dc969b156-0 in ~/.ocor-codex/verdict
   .ocor/worktrees/rem-0075-evidence-tools, iterazione 17: portare i restanti script del
   marker (modules.py, run_nodes.py) e il resto del raw della riga 186.
 - Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-17T04:39:00Z — REM-0075 iterazione 17: decisioni di esecuzione del marker
+
+- OpenCode, modello opencode-go/subq-savant-1.4-free, fornitore Subquadratic
+  (SUBQ-IMPLEMENTATORE, 2026-12-16). Implementatore di questa iterazione; i lavori
+  precedenti della riga 186 sono di Codex (OpenAI, gpt-6.3-astra).
+- OCOR-DEV-REM-0075, branch governed/ocor-dev-rem-0075-evidence-tools, commit
+  cf8fd7ba1621cab53b633f40e53c122cda1c0600: portate in
+  scripts/evidence_tools/rem0019.py le sole decisioni pure di modules.py e
+  run_nodes.py (tempi medi per caso, previsione dell'allineamento Helm, residuo
+  delle risorse, riga di progresso e stato finale, limite del run, comando pytest,
+  risultato canonico del run). Nessuna funzione legge file o avvia processi.
+  RED 8 FAILED (AttributeError), GREEN 9 PASS; modulo 134 PASS, zero skip;
+  regressione 745 PASS; ruff, mypy strict, language policy, piano (37 PASS,
+  2 NOT_EXECUTED) e guard dell'aggregato (74 PASS, 558 sottocasi) verdi.
+- Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-17T05:02:00Z — REM-0075 iterazione 18: documento raw e risultati di requisito
+
+- OpenCode, modello opencode-go/subq-savant-1.4-free, fornitore Subquadratic
+  (SUBQ-IMPLEMENTATORE, 2026-12-16). Implementatore di questa iterazione; i lavori
+  precedenti della riga 186 sono di Codex (OpenAI, gpt-6.3-astra).
+- OCOR-DEV-REM-0075, branch governed/ocor-dev-rem-0075-evidence-tools, commit
+  0ca93d35cb11881859fed5c84bdec0dbe5695109: portate in
+  scripts/evidence_tools/rem0019.py redact, raw_entry, raw_document, raw_entries
+  e requirement_results. RED 5 FAILED (AttributeError), GREEN 5 PASS; modulo
+  139 PASS, zero skip; regressione 750 PASS; ruff, mypy strict, language policy,
+  piano (37 PASS, 2 NOT_EXECUTED), RCCAD, deriva degli input e guard
+  dell'aggregato (74 PASS, 558 sottocasi) verdi.
+- Oracoli archiviati: 622 righe del raw ricostruite byte per byte (7.053.249
+  byte, SHA-256 59dcafc2…823 uguale a raw_output_sha256 dei due record); 619
+  righe riprodotte identiche da raw_entry con segreti vuoti; le 72 voci di
+  requisito del record del marker riprodotte esattamente, 1950 casi passati.
+- Prossima azione: riprendere da 0ca93d35, iterazione 19: composizione dei record
+  del marker e redirezione del manifest, poi il resto del raw della riga 186.
+- Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
