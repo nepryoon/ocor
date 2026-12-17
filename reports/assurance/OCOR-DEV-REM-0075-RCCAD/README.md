@@ -6913,11 +6913,12 @@ valgono i fatti del branch.
 
 La decisione `REM-0075-TRANSFER-PERIMETER (2026-12-17)` ha adottato l'opzione
 1, il trasferimento completo delle righe residue, una per iterazione. Questa
-iterazione prosegue il trasferimento. Scelta della riga: la successiva della
-tabella dopo la 175 fra quelle classificate PORT e con sorgente presente. La
-riga 176 `rem-0063/cycle11/role_scan_cycle11.py` è la successiva del gruppo
-`169–170,176` della classificazione, presente in posizione originale con
-digest coincidente.
+iterazione prosegue il trasferimento. Scelta della riga: una riga del gruppo
+`280,284–289,291,293–294,296` della classificazione, PORT, con sorgente
+presente in posizione originale e non ancora trasferita. È la riga 286
+`rem-0063/cycle11/role_scan_cycle11.py`, che prosegue il port dei confronti
+sui record. I numeri di riga dell'inventario sono quelli di riga di questo
+dossier, come nelle iterazioni precedenti.
 
 ### Inventario residuo rimisurato
 
@@ -6935,14 +6936,14 @@ là, della cui assenza do atto senza attribuirle una copia.
 
 ### Sorgenti
 
-- `rem-0063/cycle11/role_scan_cycle11.py`, riga 176 dell'inventario, SHA-256
+- `rem-0063/cycle11/role_scan_cycle11.py`, riga 286 dell'inventario, SHA-256
   `81e7a6fa12c51817d443782a168aa42f66e0910690dbe50b62873d3d3dda7119`,
   175 righe, file regolare senza link nella posizione originale, con digest
   coincidente; riscontro
   `assurance/OCOR-DEV-REM-0063-RCCAD/OCOR-DEV-REM-0063.json:3977`.
-- La classificazione dell'iterazione 10 assegna il gruppo `169–170,176` alla
-  classe PORT: «Ricalcolo distinto degli ingressi, log, conteggi e
-  corrispondenze del candidato nei controlli REM-0019 e 0048». Il sorgente
+- La classificazione dell'iterazione 10 assegna il gruppo
+  `280,284–289,291,293–294,296` alla classe PORT: «Confronti di coerenza e
+  ruoli fra record e revisioni, distinguendo riparazioni e riesami». Il sorgente
   legge il record JSON e l'head dalla riga di comando, confronta fatti che il
   record enuncia in più punti (implementatore elencato nei ruoli, fornitori
   esclusi dalla verifica, storia della revisione preventiva, claim, stato,
@@ -7037,9 +7038,18 @@ Comando dalla radice con Python 3.12.11:
   `0a2036313a8b8deca46e664d2621879f4e0191c98eb287e2aeeb7171aae53c34`).
 
 Modulo `scripts/evidence_tools/rem0019.py`, SHA-256
-`1c8dbf8a882c6dc68d411cb5264a783b6800e43cbecc9371754e7dfe00d7fc05`;
+`c50a3cf6f09da16dd2ec20d43b40b38c41fbe8d7b89ee1af585f3463f91f721e`;
 modulo di test SHA-256
-`03f67d856b6a4b8f52ea6602a6104fc370558138589b78998e47aba6155b86fd`.
+`5321b4216375ee2bb8286a49855e99aa84791c21f54a94e897a947118796eb56`.
+
+Correzione di citazione, senza cambiamento di comportamento: il primo commit
+di questa iterazione indicava la sorgente come «riga 176», cioè l'indice di
+tabella, mentre il record numera le righe dell'inventario con il numero di
+riga del dossier. Le citazioni nel docstring del modulo e del test sono
+corrette in «riga 286»; i due digest qui sopra sono quelli dopo la correzione.
+I tre test del port restano PASS (uscita grezza
+`3abcc21ae44dac7dd3239b256b4d2cfe6fc267566a5b39f2a251d8a88ab2e53c`) e il
+modulo intero resta 234 PASS (`d205626b6ded1fd63fe9137937c7c110fb6e384255cace38d04aff44e9b5af7e`).
 
 Nessuna campagna in questa iterazione: il perimetro del trasferimento è
 adottato (opzione 1) e la campagna qualificante si esegue quando l'unità è

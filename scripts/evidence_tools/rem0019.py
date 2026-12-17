@@ -4164,7 +4164,7 @@ def _scan_applied(
 def role_scan_cycle11(record: object, head: object) -> Row:
     """Role-coherence scan of the REM-0063 cycle-11 record alignment.
 
-    Ported from row 176 of the OCOR-DEV-REM-0075 inventory,
+    Ported from row 286 of the OCOR-DEV-REM-0075 inventory,
     ``rem-0063/cycle11/role_scan_cycle11.py``, SHA-256
     ``81e7a6fa12c51817d443782a168aa42f66e0910690dbe50b62873d3d3dda7119``.
     The source reads a record file and a head from the command line, compares

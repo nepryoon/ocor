@@ -4629,7 +4629,7 @@ def test_role_scan_cycle11_rejects_malformed_input(tool: Any) -> None:
 
 
 def test_role_scan_cycle11_matches_the_source_expressions(tool: Any) -> None:
-    """Differential proof for the role scan of REM-0063, row 176.
+    """Differential proof for the role scan of REM-0063, row 286.
 
     The oracle transcribes rem-0063/cycle11/role_scan_cycle11.py: the same
     comparisons over implementer, roles, review history, claims and record
