@@ -6448,3 +6448,148 @@ modulo di test SHA-256
 Nessuna campagna in questa iterazione: il perimetro del trasferimento è ancora
 aperto, la campagna qualificante si esegue quando l'unità è completa. Nessun
 credito alla campagna successiva; sigilli, stato probatorio e claim invariati.
+
+## REM-0075, iterazione 57 di stima 3, senza limite di iterazioni per decisione del PO
+
+Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa iterazione;
+i lavori precedenti sono di Codex (OpenAI, `gpt-6.3-astra`) e di OpenCode con
+SubQ Savant 1.4. Iterazione 57, ciclo 0. Il passaggio di mano si ricontrolla
+prima dell'uso: HEAD `8066b25e`, worktree pulito e allineato al remoto.
+
+La decisione `REM-0075-TRANSFER-PERIMETER (2026-12-17)` ha adottato l'opzione 1,
+il trasferimento completo delle righe residue, una per iterazione. Questa
+iterazione prosegue il trasferimento. Scelta della riga: la successiva della
+tabella dopo la 167 fra quelle classificate PORT e con sorgente presente, cioè
+la riga 168 `rem0017-realign-20261009/phase2.py`, con digest coincidente.
+
+### Inventario residuo rimisurato
+
+Comando: lettura delle righe 111–315 di questo dossier, scarto delle sette righe
+`ops`, verifica della presenza di ciascun percorso nella posizione originale
+`~/.ocor-codex/<percorso>` con `os.path.isfile` senza link e confronto dello
+SHA-256 dichiarato.
+
+Esito: 205 righe di tabella, 198 dopo lo scarto delle sette righe `ops`; 184
+presenti nella posizione originale con digest coincidente; 14 assenti, nessun
+digest difforme. Tredici assenze sono quelle già coperte dalle fonti
+alternative dichiarate all'iterazione 10; la quattordicesima è la riga 133
+`rem-0019-r1m/check_evidence.py`, non elencata là, della cui assenza do atto
+senza attribuirle una copia.
+
+### Sorgente
+
+- `rem0017-realign-20261009/phase2.py`, riga 168 dell'inventario, SHA-256
+  `d6e1c84899bc5d5aec38872d6c1bd7fa9f31327cbb554af03e441354cb3e1d29`,
+  57 righe, 4063 byte, file regolare senza link nella posizione originale, con
+  digest coincidente; riscontro
+  `assurance/OCOR-DEV-REM-0017-RCCAD/repair-1-realign.log:7310`.
+- La classificazione dell'iterazione 10 assegna la riga alla classe PORT:
+  «Righe comando, uscita, durata e digest di log prima dei traceback nelle
+  qualifiche Fuseki e nelle prove di REM-0017. Conservare il risultato
+  parziale come diagnostico, senza contarlo come successo». Il sorgente
+  orchestra la seconda fase del riallineamento di REM-0017: esegue comandi
+  (SDK TypeScript della base e del candidato, sincronizzazione, bootstrap,
+  controllo di salute, campagna del candidato, guasto Fuseki, smontaggio),
+  scrive per ogni comando un log e un record con riga di comando, codice di
+  uscita, durata e digest del log, accumula i record in `commands.json`,
+  aggiorna `progress.json` e `completed.json`, e nel `finally` smonta lo stack
+  e rietichetta Fuseki. Restano fuori l'avvio dei processi, le variabili
+  d'ambiente, le credenziali, la lettura e scrittura dei file, lo spostamento
+  delle directory, la gestione dello stack e Docker.
+
+### Port
+
+Modulo `scripts/evidence_tools/rem0017.py`. Solo la trasformazione da valori
+già osservati al documento; nessun processo, nessun file, nessun Git,
+nessuna scrittura.
+
+- `run_record(label, command, exit_code, duration_seconds, log)`: il record
+  del sorgente, con `label`, `command` normalizzato a lista, `exit_code`,
+  `duration_seconds` normalizzato a numero in virgola mobile e `raw_sha256`
+  calcolato sui byte del log.
+- `run_error(record)`: `None` per un comando riuscito, altrimenti il messaggio
+  `label + ' failed'` del sorgente; il record resta conservato come
+  diagnostico e non vale come successo.
+- `run_document(records)`: il testo di `commands.json`, cioè la lista dei
+  record in JSON con indentazione 2, chiavi ordinate e LF finale.
+- `progress_document(stage, started_at)`: il testo di `progress.json` scritto
+  prima del comando, con `stage` e `started_at`.
+- `finished_document(finished_at)`: il testo finale di `progress.json`, con
+  `stage` `FINISHED_PHASE2` e `finished_at`.
+- `completion_document(error=None)`: il testo di `completed.json`,
+  `{"status": "PASS"}` senza errore e `{"status": "FAIL", "error": ...}` con
+  l'eccezione del sorgente.
+
+### Oracoli
+
+Dal corpo del sorgente, senza importare codice di produzione:
+
+- `test_run_record_is_the_source_record`: i cinque campi trascritti dalle righe
+  17–18, con il digest calcolato a parte sui byte del log.
+- `test_run_document_is_the_source_commands_document`: il testo coincide con
+  `json.dumps(records, indent=2, sort_keys=True)` più LF, e si rilegge nella
+  lista dei record.
+- `test_run_document_keeps_a_failed_record_as_diagnostic`: un comando fallito
+  resta nel documento con il suo codice, durata e digest, e `run_error`
+  restituisce il messaggio, non `None`.
+- `test_progress_documents_are_the_source_texts` e
+  `test_completion_documents_are_the_source_texts`: i quattro testi trascritti
+  dalle righe 13, 49, 51 e 57.
+- Casi negativi: `label` vuota, non stringa o `None`; `command` non sequenza,
+  vuota o con elementi non stringa; `exit_code` booleano, stringa o float;
+  `duration_seconds` booleano, negativo, NaN, infinito o stringa; `log` non
+  `bytes`; record con campi mancanti, in più, non mapping o digest non
+  esadecimale minuscolo; `records` non lista o con un elemento malformato;
+  `stage` vuoto o non stringa; istante booleano o non finito; `error` che non è
+  un'eccezione.
+
+### Limiti
+
+Riproduce soltanto la trasformazione dei record e dei documenti di stato su
+dati già osservati. Non avvia comandi, non legge né scrive file, non tocca
+l'ambiente, le credenziali o Docker: i risultati sono diagnostici, senza
+credito di qualifica. Rollback per revert del passo.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0017.py --tb=short`.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (funzioni assenti, insieme di test definitivo) | uscita 1, 30 FAILED (`AttributeError`), 41 PASS | grezza `f44c9badffb3a358397ea3bf40ff6e0f7cce764618675af07bb69f5edf11b7a0` |
+| GREEN | uscita 0, 71 PASS | grezza `1dda39b33b4de1d0ea6dab39385ba3656ca17007d013692d0b1a170985c18a6c`; modulo intero: 71 PASS, zero skip |
+
+- Regressione `ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py --tb=short`:
+  1116 PASS, zero skip (erano 1086: 30 casi nuovi; uscita grezza
+  `c4b6466ec917495ba793aa336ffa3dcb0ac38a05abcd893b433a479dc1cce6af`).
+- `ruff 0.13.1` sui due file: PASS. `mypy --strict` sul modulo: PASS.
+  `validate_language_policy.py`: PASS. `validate_rccad.py`:
+  PASS_LOCAL_PRECHECK.
+- `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension`:
+  PASS, 37 controlli PASS e 2 NOT_EXECUTED (markdownlint e Mermaid
+  esterni), uscita grezza
+  `c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba`.
+- `validate_evidence_input_drift.py --root .`: PASS, 75 task e 980 input
+  controllati, nessuna deriva (uscita grezza
+  `7e3cb72f0929d9a046f65080f61a7c7a79927d8f8cea143841c1a001d7efe0df`).
+- Guard dell'aggregato `validation-closure` (i sette moduli del passo del
+  workflow): 659 PASS, 558 sottocasi, 2 skip condizionali: `TEST-INFRA-004`
+  richiede Node 20.20.2 e `tsc`, assenti in questa shell. `NOT_EXECUTED` in
+  locale, non superati. Uscita grezza
+  `fdb38c9bff9358740713dff42805d6491c3dca4d76620b1bdbfa7f35bcb0c24c`.
+- Scanner di supply chain del workflow `ocor-supply-chain`, eseguito in
+  locale estraendo il passo inline: PASS, zero finding bloccanti, tre
+  finding sospesi dalla decisione `REM-0019-SEALED-SYNTHETIC-SECRET-SCANNER`.
+  Uscita grezza
+  `8de31aecc5be33dca62ae794d61cb575cf47a8120f3620974f46b389bc1434b3`.
+- `sha256sum -c inputs/normative/SHA256SUMS`: 8/8 OK.
+
+Modulo `scripts/evidence_tools/rem0017.py`, SHA-256
+`4b81660f377f988b04f51d2079843f698e70a5c16a007ea129a0c620a24df50a`;
+modulo di test SHA-256
+`6913baad86e9ee935f70990c0327f0379ef871ff7febc082330d524919e4b9b6`.
+
+Nessuna campagna in questa iterazione: il perimetro del trasferimento è ancora
+aperto, la campagna qualificante si esegue quando l'unità è completa. Nessun
+credito alla campagna successiva; sigilli, stato probatorio e claim invariati.

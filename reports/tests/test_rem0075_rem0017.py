@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import hashlib
 import importlib.util
+import json
 import struct
 import subprocess
 import sys
@@ -692,3 +693,120 @@ def test_pin_harness_requires_identical_bytes(tools: Any) -> None:
         tools.check_pin_harness(baseline, missing)
     with pytest.raises(ValueError, match="harness"):
         tools.check_pin_harness(baseline, {"scripts/run_qualifying_campaign.py": "text"})
+
+
+# Row 168: the run records of rem0017-realign-20261009/phase2.py.
+
+PHASE2_COMMAND = ["python", "scripts/run_qualifying_campaign.py", "--execute"]
+PHASE2_LOG = b"part 1: PASS\nTraceback (most recent call last):\nRuntimeError: failed\n"
+
+
+def _phase2_record(**overrides: Any) -> dict[str, Any]:
+    record: dict[str, Any] = {
+        "command": list(PHASE2_COMMAND),
+        "label": "candidate-full",
+        "exit_code": 0,
+        "duration_seconds": 12.5,
+        "raw_sha256": hashlib.sha256(PHASE2_LOG).hexdigest(),
+    }
+    record.update(overrides)
+    return record
+
+
+def test_run_record_is_the_source_record(tools: Any) -> None:
+    record = tools.run_record("candidate-full", PHASE2_COMMAND, 0, 12.5, PHASE2_LOG)
+    assert record == _phase2_record()
+
+
+def test_run_document_is_the_source_commands_document(tools: Any) -> None:
+    first = _phase2_record()
+    second = _phase2_record(label="candidate-teardown", exit_code=1)
+    document = tools.run_document([first, second])
+    assert document == json.dumps([first, second], indent=2, sort_keys=True) + "\n"
+    assert json.loads(document) == [first, second]
+
+
+def test_run_document_keeps_a_failed_record_as_diagnostic(tools: Any) -> None:
+    record = _phase2_record(exit_code=1)
+    document = tools.run_document([record])
+    assert json.loads(document) == [record]
+    assert tools.run_error(record) == "candidate-full failed"
+    assert tools.run_error(_phase2_record()) is None
+
+
+def test_progress_documents_are_the_source_texts(tools: Any) -> None:
+    assert tools.progress_document("candidate-full", 1700000000.25) == (
+        json.dumps({"stage": "candidate-full", "started_at": 1700000000.25}, indent=2)
+        + "\n"
+    )
+    assert tools.finished_document(1700000001.5) == (
+        json.dumps({"stage": "FINISHED_PHASE2", "finished_at": 1700000001.5}, indent=2)
+        + "\n"
+    )
+
+
+def test_completion_documents_are_the_source_texts(tools: Any) -> None:
+    assert tools.completion_document() == json.dumps({"status": "PASS"}, indent=2) + "\n"
+    error = RuntimeError("candidate-full failed")
+    assert tools.completion_document(error) == (
+        json.dumps({"status": "FAIL", "error": str(error)}, indent=2) + "\n"
+    )
+
+
+@pytest.mark.parametrize(
+    ("arguments", "message"),
+    [
+        (("", PHASE2_COMMAND, 0, 1.0, PHASE2_LOG), "label"),
+        ((5, PHASE2_COMMAND, 0, 1.0, PHASE2_LOG), "label"),
+        (("run", "python", 0, 1.0, PHASE2_LOG), "command"),
+        (("run", [], 0, 1.0, PHASE2_LOG), "command"),
+        (("run", ["python", 5], 0, 1.0, PHASE2_LOG), "command"),
+        (("run", PHASE2_COMMAND, True, 1.0, PHASE2_LOG), "exit code"),
+        (("run", PHASE2_COMMAND, "0", 1.0, PHASE2_LOG), "exit code"),
+        (("run", PHASE2_COMMAND, 0, True, PHASE2_LOG), "duration"),
+        (("run", PHASE2_COMMAND, 0, -1.0, PHASE2_LOG), "duration"),
+        (("run", PHASE2_COMMAND, 0, float("nan"), PHASE2_LOG), "duration"),
+        (("run", PHASE2_COMMAND, 0, float("inf"), PHASE2_LOG), "duration"),
+        (("run", PHASE2_COMMAND, 0, "1.0", PHASE2_LOG), "duration"),
+        (("run", PHASE2_COMMAND, 0, 1.0, "log text"), "log"),
+        (("run", PHASE2_COMMAND, 0, 1.0, bytearray(b"x")), "log"),
+    ],
+)
+def test_run_record_refuses_wrong_inputs(
+    tools: Any, arguments: Any, message: str
+) -> None:
+    with pytest.raises(ValueError, match=message):
+        tools.run_record(*arguments)
+
+
+@pytest.mark.parametrize(
+    "records",
+    [
+        "not a list",
+        [None],
+        [_phase2_record(exit_code=True)],
+        [{key: value for key, value in _phase2_record().items() if key != "label"}],
+        {**_phase2_record(), "extra": 1},
+        [_phase2_record(raw_sha256="0" * 63)],
+        [_phase2_record(raw_sha256="A" * 64)],
+        [_phase2_record(duration_seconds=float("nan"))],
+        [_phase2_record(command=[1, 2])],
+        [_phase2_record(command=("python", 5))],
+    ],
+)
+def test_run_document_refuses_malformed_records(tools: Any, records: Any) -> None:
+    with pytest.raises(ValueError):
+        tools.run_document(records)
+
+
+def test_progress_and_completion_refuse_wrong_inputs(tools: Any) -> None:
+    for stage in ("", 5, None):
+        with pytest.raises(ValueError, match="stage"):
+            tools.progress_document(stage, 1.0)
+    for moment in (True, -1.0, float("nan"), float("inf"), "now"):
+        with pytest.raises(ValueError):
+            tools.progress_document("run", moment)
+        with pytest.raises(ValueError):
+            tools.finished_document(moment)
+    with pytest.raises(ValueError, match="error"):
+        tools.completion_document("failed")

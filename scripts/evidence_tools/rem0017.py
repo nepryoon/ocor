@@ -24,12 +24,22 @@ only difference is the candidate pin and the deterministic five-part
 assignment, checks the parsed matrix, candidate references, shard count and
 timeout, and returns the JSON summary recorded in the evidence. Git, file
 reads and the worktree stay outside.
+
+It also carries the run records of the second realignment phase (row 168,
+``rem0017-realign-20261009/phase2.py``, SHA-256
+``d6e1c84899bc5d5aec38872d6c1bd7fa9f31327cbb554af03e441354cb3e1d29``):
+the record of a command with its exit code, duration and log digest, the
+accumulated commands document, the progress and completion documents, and the
+diagnostic outcome of a failed command. Process launch, environment,
+credentials, files, the worktree and Docker stay outside.
 """
 
 from __future__ import annotations
 
 import bisect
 import hashlib
+import json
+import math
 import struct
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
@@ -630,3 +640,120 @@ def check_pin_harness(baseline: object, head: object) -> None:
             raise ValueError(f"harness: {path}: not bytes")
         if original != current:
             raise ValueError(f"harness: {path}: changed")
+
+
+RUN_RECORD_FIELDS = frozenset(
+    {"command", "label", "exit_code", "duration_seconds", "raw_sha256"}
+)
+HEXADECIMAL = frozenset("0123456789abcdef")
+
+
+def _seconds(value: object, name: str) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError(f"{name}: not a number")
+    number = float(value)
+    if not math.isfinite(number) or number < 0:
+        raise ValueError(f"{name}: not a finite non-negative number")
+    return number
+
+
+def _command(value: object) -> list[str]:
+    if not isinstance(value, (list, tuple)) or not value:
+        raise ValueError("command: not a non-empty sequence")
+    if any(type(item) is not str for item in value):
+        raise ValueError("command: not a sequence of strings")
+    return list(value)
+
+
+def _log(value: object) -> bytes:
+    if type(value) is not bytes:
+        raise ValueError("log: not bytes")
+    return value
+
+
+def _run_entry(value: object) -> dict[str, object]:
+    record = _mapping(value, "record")
+    if set(record) != RUN_RECORD_FIELDS:
+        raise ValueError("record: unexpected fields")
+    digest = _text(record["raw_sha256"], "raw sha256")
+    if len(digest) != 64 or any(char not in HEXADECIMAL for char in digest):
+        raise ValueError("raw sha256: not 64 lowercase hexadecimal characters")
+    return {
+        "command": _command(record["command"]),
+        "label": _text(record["label"], "label"),
+        "exit_code": _integer(record["exit_code"], "exit code"),
+        "duration_seconds": _seconds(record["duration_seconds"], "duration seconds"),
+        "raw_sha256": digest,
+    }
+
+
+def _json_document(payload: object, *, sort_keys: bool) -> str:
+    try:
+        text = json.dumps(payload, indent=2, sort_keys=sort_keys, allow_nan=False)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"document: not canonical JSON: {exc}") from exc
+    return text + "\n"
+
+
+def run_record(
+    label: object,
+    command: object,
+    exit_code: object,
+    duration_seconds: object,
+    log: object,
+) -> dict[str, object]:
+    name = _text(label, "label")
+    argv = _command(command)
+    code = _integer(exit_code, "exit code")
+    duration = _seconds(duration_seconds, "duration seconds")
+    digest = hashlib.sha256(_log(log)).hexdigest()
+    return {
+        "command": argv,
+        "label": name,
+        "exit_code": code,
+        "duration_seconds": duration,
+        "raw_sha256": digest,
+    }
+
+
+def run_error(record: object) -> str | None:
+    entry = _run_entry(record)
+    label = _text(entry["label"], "label")
+    code = _integer(entry["exit_code"], "exit code")
+    return None if code == 0 else label + " failed"
+
+
+def run_document(records: object) -> str:
+    if not isinstance(records, (list, tuple)):
+        raise ValueError("records: not a list")
+    return _json_document([_run_entry(item) for item in records], sort_keys=True)
+
+
+def progress_document(stage: object, started_at: object) -> str:
+    return _json_document(
+        {
+            "stage": _text(stage, "stage"),
+            "started_at": _seconds(started_at, "started at"),
+        },
+        sort_keys=False,
+    )
+
+
+def finished_document(finished_at: object) -> str:
+    return _json_document(
+        {
+            "stage": "FINISHED_PHASE2",
+            "finished_at": _seconds(finished_at, "finished at"),
+        },
+        sort_keys=False,
+    )
+
+
+def completion_document(error: object = None) -> str:
+    if error is None:
+        payload: dict[str, object] = {"status": "PASS"}
+    elif isinstance(error, BaseException):
+        payload = {"status": "FAIL", "error": str(error)}
+    else:
+        raise ValueError("error: not an exception")
+    return _json_document(payload, sort_keys=False)
