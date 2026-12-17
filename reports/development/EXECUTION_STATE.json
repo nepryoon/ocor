@@ -29033,7 +29033,7 @@
       "terminal_disposition": "BLOCKED_NO_CYCLE_5"
     }
   },
-  "baseline_commit": "44d48e149d86ccad401bccc38863206f1e436575",
+  "baseline_commit": "00a675b20d0716409a65326728d34227463f9af1",
   "blockers": [
     {
       "id": "GITHUB-BRANCH-PROTECTION-001",
@@ -135237,9 +135237,7 @@
       "alignment_commit": "af2cf35c9b43f56010d56cd75e643074273069ae",
       "authority": "FABLE52-REALIGNMENT e ADOZIONE-PR599-FABLE52 (2026-11-11), PERCORSO-G6 (2026-12-10) \u00a72b",
       "base_sha": "47b222ecb98896c4295d514d923bbf54f056ca03",
-      "blocked_by": [
-        "REM-0074 attende una decisione del PO che nomini un verifier ammesso, esclusi OpenAI, Anthropic e Google. Nessuna richiesta di verifica, ciclo 4, escalation o sigillo durante questa attesa."
-      ],
+      "blocked_by": [],
       "blocking_decision_request": null,
       "branch": "governed/ocor-dev-rem-0074-fable52-adoption",
       "campaign": {
@@ -135539,6 +135537,19 @@
         "hold_authority": "CURSOR-FUORI-DAL-LOOP (2026-12-15)",
         "reason": "REM-0074 attende una decisione del PO che nomini un verifier ammesso, esclusi OpenAI, Anthropic e Google. Nessuna richiesta di verifica, ciclo 4, escalation o sigillo durante questa attesa.",
         "status": "NOT_EXECUTED"
+      },
+      "independent_verification": {
+        "created_at": "2026-12-17T02:24:26Z",
+        "head_sha": "a378918827d43e44257a3169125dd5320a7f9681",
+        "request_id": "OCOR-DEV-REM-0074-a378918827d4-3-independence-recheck-2",
+        "verdict": "GO_FOR_EVIDENCE_SEAL",
+        "verdict_file_sha256": "5ad30966131fbd7717fc8167b56831c4ae37b5049856fb30e1332015dfb2fe63",
+        "verifier": {
+          "effort": "max",
+          "model": "opencode-go/kimi-k3.1-pro#max",
+          "process": "OpenCode",
+          "provider": "Moonshot AI"
+        }
       },
       "inventory": {
         "accepted_heads": 75,
@@ -139126,7 +139137,7 @@
         "verification": "NOT_EXECUTED"
       },
       "measured_against": "47b222ecb98896c4295d514d923bbf54f056ca03",
-      "next_action": "REM-0074 attende una decisione del PO che nomini un verifier ammesso, esclusi OpenAI, Anthropic e Google. Nessuna richiesta di verifica, ciclo 4, escalation o sigillo durante questa attesa.",
+      "next_action": "Integrare OCOR-DEV-REM-0074: la PR #1043 \u00e8 aperta dal branch governed/ocor-dev-rem-0074-fable52-adoption con il record sigillato su a378918827d43e44257a3169125dd5320a7f9681. Allineare il branch a origin/main con un merge non distruttivo, risolvere reports/planning/OCOR_PLAN_RUN_STATE.json con il validatore, rieseguire PRE-CAMPAIGN-GATE, la campagna a quattro corsie e il controllo distinto sull'HEAD allineato, depositare un record di riqualifica con supersession del record sigillato e chiedere una nuova verifica.",
       "phase": "CYCLE_3_INDEPENDENCE_RECHECK_SUSPENDED",
       "post_adoption": "Registrare le disposition delle sette richieste e le azioni GitHub riservate al PO dopo il merge. Nessun aggiornamento della baseline.",
       "pre_campaign_gate": "PASS",
@@ -139267,9 +139278,9 @@
       "source_head": "521d8fff1aa31f8b33b032a258f70dc2b4bec4d4",
       "source_merge": "8b7fed8978bfcb8b791fce92d4631cdbab0bb5cc",
       "source_pr": 599,
-      "status": "AWAITING_INDEPENDENT_VERIFIER",
+      "status": "GO_RECEIVED_INTEGRATION_PENDING_REALIGNMENT",
       "title": "Adozione della PR #599 e del controllo di allineamento",
-      "updated_at": "2026-12-15T12:14:40Z",
+      "updated_at": "2026-12-17T02:53:21Z",
       "verification": "NO_GO",
       "verifier_hold_authority": "CURSOR-FUORI-DAL-LOOP (2026-12-15)",
       "verify_request_id": "OCOR-DEV-REM-0074-a378918827d4-3",
@@ -139427,7 +139438,7 @@
       ],
       "estimate_iterations": 3,
       "estimated_remaining_iterations": 21,
-      "head_sha": "42b74569296f93189747f822f62db8abde118e3d",
+      "head_sha": "4d4120b5d3c00ff0112c52b2e8929d5259e1876f",
       "historical_sources": "Richiesta e pattern D04 di Claude Fable 5.2 (Anthropic), PR #599. Riscontri storici xAI nei log di REM-0068/0069. Nessun comando temporaneo eseguito. Port AST di Codex (OpenAI), confronto con le varianti REM-0051 e REM-0053. Sei copie dello scanner supply identiche al corpo del workflow. Port tipizzato di Codex (OpenAI). Nove sorgenti SPIRE ricondotte a due digest. Port tipizzato di Codex (OpenAI).",
       "id": "OCOR-DEV-REM-0075",
       "implementers": [
@@ -139556,6 +139567,14 @@
           "provider": "OpenAI",
           "role": "primary implementer",
           "scope": "REM-0075, iterazione 14. Gruppi RED e probe VF-001 e marker di REM-0019."
+        },
+        {
+          "agent": "OpenCode",
+          "effort": "NOT_EXPOSED_BY_RUNTIME",
+          "model": "opencode-go/subq-savant-1.4-free",
+          "provider": "Subquadratic",
+          "role": "primary implementer",
+          "scope": "REM-0075, iterazione 15. Port dell'oracolo di backup e contratto sugli script della riga 186."
         }
       ],
       "inventory": {
@@ -139582,7 +139601,7 @@
         "unmeasured_verifier": 21
       },
       "inventory_head": "4c11bf494dfb1bfd98dfa3076512bc05156acf6a",
-      "iteration": 14,
+      "iteration": 15,
       "iteration_10_results": {
         "checksum_passed": 8,
         "ci": "NOT_EXECUTED",
@@ -139830,6 +139849,50 @@
         "verification": "NOT_EXECUTED",
         "verify_passed": 14
       },
+      "iteration_15_results": {
+        "checksum_passed": 8,
+        "ci": "NOT_EXECUTED",
+        "combined": {
+          "command": "python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py --tb=short",
+          "exit_code": 0,
+          "passed": 718,
+          "skipped": 0
+        },
+        "commit": "4d4120b5d3c00ff0112c52b2e8929d5259e1876f",
+        "full_suite": "NOT_EXECUTED",
+        "gates": {
+          "kind_teardown_guard": {
+            "passed": 74,
+            "subtests": 558
+          },
+          "language": "PASS",
+          "mypy_strict": "PASS",
+          "plan": {
+            "base": "018c04106c8b0094253072518ef7d9ed6a0d1126",
+            "counts": {
+              "NOT_EXECUTED": 2,
+              "PASS": 37
+            },
+            "verdict": "PASS"
+          },
+          "ruff": "PASS"
+        },
+        "green": {
+          "command": "python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0019.py -k backup_oracle",
+          "exit_code": 0,
+          "passed": 1,
+          "raw_sha256": "89f1e1af9e36838ca840f13f9c971ccc459e64c698bbc87883d1c7968f1c5a5b"
+        },
+        "inject500": "ABSENT_ON_MACHINE_NO_BYTES_NOT_PORTED",
+        "module_sha256": "078190a17108a6560e50681c09e2783f41ec79f8170d71125ea7c06c82641412",
+        "red": {
+          "command": "python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0019.py -k backup_oracle",
+          "exit_code": 1,
+          "raw_sha256": "e81aa0e0e32de5430f05718a04a3d9fc56cda9016dcb5e7358c072145e649c48",
+          "reason": "AttributeError: module 'rem0019' has no attribute 'backup_oracle'"
+        },
+        "test_module_sha256": "4123a29280bd712a45fa090ca6367cca6102ac437e1c502db17f9f86df668892"
+      },
       "iteration_9_results": {
         "accepted_heads": 75,
         "checksum_passed": 8,
@@ -139917,8 +139980,8 @@
         },
         "verify_passed": 14
       },
-      "iteration_note": "iterazione 14 di stima 3, senza limite di iterazioni per decisione del PO. Ciclo di riparazione 0.",
-      "next_action": "Riprendere OCOR-DEV-REM-0075 da 42b74569296f93189747f822f62db8abde118e3d in .ocor/worktrees/rem-0075-evidence-tools, iterazione 15 di stima 3, senza limite di iterazioni per decisione del PO, ciclo 0. Riga 186 a 4133ee2f, builder storico di REM-0019. Contratto, inventario e RED per script inject500 e red_oracle, osservazioni e digest di riparazione, dopo i frammenti TDD. Distinguere il deposito di 90b30fff. Rimisurare dopo REM-0074.",
+      "iteration_note": "iterazione 15 di stima 3, senza limite di iterazioni per decisione del PO. Ciclo di riparazione 0.",
+      "next_action": "Riprendere OCOR-DEV-REM-0075 da 4d4120b5d3c00ff0112c52b2e8929d5259e1876f in .ocor/worktrees/rem-0075-evidence-tools, iterazione 16 di stima 3, senza limite di iterazioni per decisione del PO, ciclo 0. Portare inject500.py, il cui sorgente non \u00e8 disponibile sulla macchina: ricostruirlo dai log o dichiararlo non misurabile; poi la proiezione della riparazione. Rimisurare l'inventario dopo l'integrazione di REM-0074.",
       "phase": "HISTORICAL_REM0019_MARKER_TDD",
       "prior_status_before_20261213": "BLOCKED_ITERATION_LIMIT_PO_DECISION_REQUIRED",
       "registration": "Disposition Fable gi\u00e0 decisa. Registrazione dopo adozione della PR #599. Rimisurare prima di integrare.",
@@ -140093,7 +140156,7 @@
       },
       "supply_head": "7b9fa036043900e841011d5db3a8b4556cabef83",
       "title": "Versionamento degli strumenti di evidenza e redazione alla fonte",
-      "updated_at": "2026-12-15T22:08:52Z",
+      "updated_at": "2026-12-17T02:53:21Z",
       "worktree": ".ocor/worktrees/rem-0075-evidence-tools"
     },
     "REM_0076_WORKFLOW_PINNING": {
