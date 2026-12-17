@@ -5049,3 +5049,602 @@ def role_scan_cycle12_review(record: object) -> Row:
     )
 
     return {"compared_fields": compared[0], "errors": errors}
+
+
+CYCLE12C_REQUEST = "OCOR-DEV-REM-0063-49fc2d1adf0b-pre"
+CYCLE12C_REVIEWED = "49fc2d1adf0b5fa5107087675264addf4279002f"
+CYCLE12C_OUTCOME = "ae501632a3a46ae5e17dca796f16a5c10878054c3b9bff3d0571a7cf2b59f8e0"
+CYCLE12C_REQUEST_11 = "OCOR-DEV-REM-0063-88ce3e0f2c59-pre"
+CYCLE12C_REVIEWED_11 = "88ce3e0f2c59392a1e92b0e5e9b99ce278ac0906"
+CYCLE12C_OUTCOME_11 = (
+    "d73e3da48da111a1093aee70cb55f7c270798a787a8308b9b16987b795ea5859"
+)
+CYCLE12C_CAMPAIGN = "a3bd36d3ab51ba79e5ca8cec795237206c0944ce"
+CYCLE12C_GREEN = "b1cd08324fa3f64a2c5f95fd4c4a9596a9c302ac"
+CYCLE12C_CODE_HEAD = "da754e862a2c2fba621cf5d4534fcc5396299b6a"
+CYCLE12C_CODE11 = "c03073f7dfad399f6e07ae45ac9a8780ee0f8f97"
+CYCLE12C_PRODUCTION = "5ffc19bddca6bf0176575191e6bc3f0d4ea717d8"
+CYCLE12C_SCHEMA_RED = (
+    "8d09f40dd57b693205a471b89c981788fda300ba47ec4c32cea9e155c1963032"
+)
+CYCLE12C_SCHEMA_COMMIT = "bc6af772c09eabad698e4ac97fec425556a4466f"
+CYCLE12C_CHECK_HEAD = "0c48624c879e3c898de146e8da5fb2a88aee1263"
+CYCLE12C_CHECK_STDOUT = (
+    "854fff56efe802b6f5df48f61c5a222381f2959fbf56c7017cebe4d7744760b9"
+)
+CYCLE12C_DRIFT_STDOUT = (
+    "5c5e08181a50370d7f004a509ed546069e831f29b7859efeb155abf8ee23bbed"
+)
+CYCLE12C_PLAN_LOG = "c0753802bc31d2d19a9a5b77de8467f7b382f8b05832abf72af1a624819b6cba"
+CYCLE12C_CELL_STDOUT = (
+    "93704190aae4b0d84a48a8bc838a35438c402806dd783825be0091bb98e7ecb4"
+)
+CYCLE12C_FROZEN = "673656f343d7df4fe25ca206fef307a7103dd464"
+CYCLE12C_ALLOWLIST = "2b8a9c333c95b6a12608fd7973413d5f56e99843"
+CYCLE12C_REGRESSION = (
+    "reports/evidence/G2/OCOR-DEV-REM-0062.requalified-rem0063-cycle12c.json"
+)
+CYCLE12C_REGRESSION_ID = (
+    "OCOR-DEV-REM-0062-requalified-rem0063-cycle12c-673656f343d7"
+)
+CYCLE12C_REGRESSION_SHA = (
+    "c9711e036190aaed5f8c1121260460222e0a3983a064222d845c146af03d2338"
+)
+CYCLE12C_DECISION = "REM-0063-CYCLE12-REGRESSION-DRIFT"
+CYCLE12C_DISPOSITION = "302ad1e71e5c6dcf1d055af20982934467fec13a"
+CYCLE12C_DISTINCT_ID = "a3bd36d3ab51-1795093212"
+CYCLE12C_SIXTEEN = (
+    "reports/evidence/G2/OCOR-DEV-REM-0037.requalified-rem0063-cycle12c.json",
+    "reports/evidence/G2/OCOR-DEV-REM-0037.requalified-rem0063-cycle12c.log",
+    "reports/evidence/G2/OCOR-DEV-REM-0047.requalified-rem0063-cycle12c.json",
+    "reports/evidence/G2/OCOR-DEV-REM-0047.requalified-rem0063-cycle12c.log",
+    "reports/evidence/G2/OCOR-DEV-REM-0056.requalified-rem0063-cycle12c.json",
+    "reports/evidence/G2/OCOR-DEV-REM-0056.requalified-rem0063-cycle12c.log",
+    "reports/evidence/G2/OCOR-DEV-REM-0064.requalified-rem0063-cycle12c.json",
+    "reports/evidence/G2/OCOR-DEV-REM-0064.requalified-rem0063-cycle12c.log",
+    "reports/evidence/G0/OCOR-DEV-0005.requalified-rem0063-cycle12c.json",
+    "reports/evidence/G0/OCOR-DEV-0005.requalified-rem0063-cycle12c.log",
+    "reports/evidence/G5/OCOR-DEV-0050.requalified-rem0063-cycle12c.json",
+    "reports/evidence/G5/OCOR-DEV-0050.requalified-rem0063-cycle12c.log",
+    "reports/evidence/G2/OCOR-DEV-0082.requalified-rem0063-cycle12c.json",
+    "reports/evidence/G2/OCOR-DEV-0082.requalified-rem0063-cycle12c.log",
+    "reports/evidence/G2/OCOR-DEV-REM-0062.requalified-rem0063-cycle12c.json",
+    "reports/evidence/G2/OCOR-DEV-REM-0062.requalified-rem0063-cycle12c.log",
+)
+
+
+def _scan_paths(value: object) -> frozenset[str]:
+    if isinstance(value, (str, bytes)) or not isinstance(value, Collection):
+        raise ValueError("existing_paths is not a collection of strings")
+    paths: set[str] = set()
+    for item in value:
+        paths.add(_scan_string(item, "existing_paths[]"))
+    return frozenset(paths)
+
+
+def _scan_text(value: Mapping[str, object], key: str, field: str) -> str:
+    item = value.get(key, "")
+    if not isinstance(item, str):
+        raise ValueError(f"{field}.{key} is not a string")
+    return item
+
+
+def role_scan_cycle12c(
+    record: object,
+    *,
+    regression: object,
+    regression_sha256: object,
+    existing_paths: object,
+    preserved_stdout_sha256: object,
+) -> Row:
+    """Role-coherence scan after the REM-0063 cycle-12c record realignment.
+
+    Ported from row 289 of the OCOR-DEV-REM-0075 inventory,
+    ``rem-0063/cycle12/role_scan_cycle12c.py``, SHA-256
+    ``6a0fc24d6d67c3661113da0d58c980da41266ba16a0f28f1ac980ef65b5e4041``.
+    The source reads the record, the regression record and the preserved
+    stdout from the filesystem and prints a summary. Only the comparison is
+    transferred: the caller supplies the decoded record, the decoded
+    regression record and the digests of the two files, and the set of
+    repository paths that exist. It receives the number of compared fields
+    and the errors, with the same labels and the same order as the source.
+
+    Every malformed value the source would have failed on later raises
+    ``ValueError`` here: the typed error of the module.
+    """
+    document = _scan_mapping(record, "record")
+    regression_document = _scan_mapping(regression, "regression")
+    regression_digest = _digest_text(regression_sha256, "regression_sha256")
+    preserved_digest = _digest_text(preserved_stdout_sha256, "preserved_stdout_sha256")
+    existing = _scan_paths(existing_paths)
+    errors: list[str] = []
+    compared = [0]
+
+    def same(label: str, left: object, right: object) -> None:
+        _scan_same(label, left, right, errors, compared)
+
+    implementer = _scan_mapping(
+        _scan_field(document, "implementer", "record"), "implementer"
+    )
+    roles = _scan_mapping(_scan_field(document, "roles", "record"), "roles")
+    listed = _scan_mappings(
+        _scan_field(roles, "implementers", "roles"), "roles.implementers"
+    )
+    matched = [
+        item
+        for item in listed
+        if item.get("agent") == implementer.get("agent")
+        and item.get("model") == implementer.get("model")
+        and item.get("provider") == implementer.get("provider")
+        and item.get("scope") == implementer.get("scope")
+    ]
+    scope = _scan_string(
+        _scan_field(implementer, "scope", "implementer"), "implementer.scope"
+    )
+    same("cycle12c implementer scope is listed once", len(matched), 1)
+    same("implementer.agent", implementer.get("agent"), "Grok Build")
+    same("implementer.model", implementer.get("model"), "grok-4.7")
+    same("implementer.provider", implementer.get("provider"), "xAI")
+    same("campaign fingerprint", document.get("commit"), CYCLE12C_CAMPAIGN)
+    same("scope names the code head", CYCLE12C_CODE_HEAD in scope, True)
+    same(
+        "scope names no production change",
+        "No production file changes in this commit." in scope,
+        True,
+    )
+    same("scope names VF-003", "VF-003 is not corrected." in scope, True)
+    same("scope names VF-008", "VF-008 is not corrected." in scope, True)
+    same(
+        "scope names the surrogate",
+        "The lone-surrogate refusal of P5 is not applied." in scope,
+        True,
+    )
+    same("scope names the allowlist commit", CYCLE12C_ALLOWLIST in scope, True)
+    same("scope names cycle12c", "cycle12c" in scope, True)
+    historical_top = _scan_mapping(
+        _scan_field(
+            document,
+            "historical_top_level_implementer_before_cycle12c_realignment",
+            "record",
+        ),
+        "historical_top_level_implementer_before_cycle12c_realignment",
+    )
+    historical_scope = _scan_field(
+        historical_top, "scope", "historical_top_level_implementer_before_cycle12c_realignment"
+    )
+    same("historical scope differs", historical_scope != scope, True)
+    commit_role = document.get("commit_role", "")
+    if not isinstance(commit_role, str):
+        raise ValueError("commit_role is not a string")
+    same("commit role names the campaign", CYCLE12C_CAMPAIGN in commit_role, True)
+    same("commit role names the check head", CYCLE12C_CHECK_HEAD in commit_role, True)
+
+    reviewer = _scan_mapping(
+        _scan_field(roles, "preventive_reviewer", "roles"), "roles.preventive_reviewer"
+    )
+    same("reviewer.agent", reviewer.get("agent"), "Claude Code")
+    same("reviewer.model", reviewer.get("model"), "claude-fable-5-2")
+    same("reviewer.provider", reviewer.get("provider"), "Anthropic")
+    same("reviewer.reserve", reviewer.get("reserve"), False)
+    same("reviewer.request", reviewer.get("request_id"), CYCLE12C_REQUEST)
+    same("reviewer.status", reviewer.get("status"), "BLOCKING_FINDINGS")
+    same("reviewer.head", reviewer.get("reviewed_head"), CYCLE12C_REVIEWED)
+    same("reviewer.outcome", reviewer.get("outcome_sha256"), CYCLE12C_OUTCOME)
+
+    historical = _scan_mapping(
+        _scan_field(
+            roles,
+            "historical_preventive_reviewer_before_cycle12_review_disposal",
+            "roles",
+        ),
+        "roles.historical_preventive_reviewer_before_cycle12_review_disposal",
+    )
+    same("historical reviewer agent", historical.get("agent"), "Cursor CLI")
+    same(
+        "historical reviewer model",
+        historical.get("model"),
+        "cursor-grok-4.6-xhigh",
+    )
+    same("historical reviewer provider", historical.get("provider"), "xAI")
+    same("historical reviewer reserve", historical.get("reserve"), True)
+    same(
+        "historical reviewer request",
+        historical.get("request_id"),
+        CYCLE12C_REQUEST_11,
+    )
+
+    verifier = _scan_mapping(
+        _scan_field(roles, "final_verifier", "roles"), "roles.final_verifier"
+    )
+    same("verifier.agent", verifier.get("agent"), "Claude Code")
+    same("verifier.model", verifier.get("model"), "claude-opus-5-5")
+    same("verifier.provider", verifier.get("provider"), "Anthropic")
+    same(
+        "verifier same provider different model",
+        verifier.get("provider") == reviewer.get("provider")
+        and verifier.get("model") != reviewer.get("model"),
+        True,
+    )
+    limits = verifier.get("independence_limits", "")
+    if not isinstance(limits, str):
+        raise ValueError("roles.final_verifier.independence_limits is not a string")
+    same("limits name the same provider", "same provider" in limits, True)
+    same("limits name a different model", "different model" in limits, True)
+
+    excluded = set(
+        _scan_strings(
+            _scan_field(roles, "verifier_excluded_providers", "roles"),
+            "roles.verifier_excluded_providers",
+        )
+    )
+    same("xAI excluded", "xAI" in excluded, True)
+    same("Anthropic not excluded", "Anthropic" in excluded, False)
+
+    by_request: dict[str, Mapping[str, object]] = {}
+    for item in _scan_mappings(
+        _scan_field(roles, "preventive_review_history", "roles"),
+        "roles.preventive_review_history",
+    ):
+        request_id = _scan_string(
+            _scan_field(item, "request_id", "roles.preventive_review_history[]"),
+            "roles.preventive_review_history[].request_id",
+        )
+        by_request[request_id] = item
+    top: dict[str, Mapping[str, object]] = {}
+    for item in _scan_mappings(
+        _scan_field(document, "preventive_review_history", "record"),
+        "preventive_review_history",
+    ):
+        request_id = _scan_string(
+            _scan_field(item, "request_id", "preventive_review_history[]"),
+            "preventive_review_history[].request_id",
+        )
+        top[request_id] = item
+    same("history ids", set(by_request), set(top))
+    same("cycle12 request in roles history", CYCLE12C_REQUEST in by_request, True)
+    same(
+        "cycle11 request in roles history", CYCLE12C_REQUEST_11 in by_request, True
+    )
+    if CYCLE12C_REQUEST not in by_request or CYCLE12C_REQUEST not in top:
+        raise ValueError(
+            f"request {CYCLE12C_REQUEST} is missing from the review history"
+        )
+    role_item = by_request[CYCLE12C_REQUEST]
+    top_item = top[CYCLE12C_REQUEST]
+    same(
+        "history result",
+        _scan_field(role_item, "result", "roles.preventive_review_history[]"),
+        "BLOCKING_FINDINGS",
+    )
+    same(
+        "history result matches",
+        _scan_field(role_item, "result", "roles.preventive_review_history[]"),
+        _scan_field(top_item, "result", "preventive_review_history[]"),
+    )
+    same(
+        "history head",
+        _scan_field(role_item, "reviewed_head", "roles.preventive_review_history[]"),
+        CYCLE12C_REVIEWED,
+    )
+    same(
+        "history head matches",
+        _scan_field(role_item, "reviewed_head", "roles.preventive_review_history[]"),
+        _scan_field(top_item, "reviewed_head", "preventive_review_history[]"),
+    )
+    top_reviewer = _scan_mapping(
+        _scan_field(top_item, "reviewer", "preventive_review_history[]"),
+        "preventive_review_history[].reviewer",
+    )
+    same(
+        "history agent",
+        _scan_field(role_item, "agent", "roles.preventive_review_history[]"),
+        _scan_field(top_reviewer, "agent", "preventive_review_history[].reviewer"),
+    )
+    same(
+        "history model",
+        _scan_field(role_item, "model", "roles.preventive_review_history[]"),
+        _scan_field(top_reviewer, "model", "preventive_review_history[].reviewer"),
+    )
+    same(
+        "history provider",
+        _scan_field(role_item, "provider", "roles.preventive_review_history[]"),
+        _scan_field(
+            top_reviewer, "provider", "preventive_review_history[].reviewer"
+        ),
+    )
+    same(
+        "history reserve",
+        _scan_field(role_item, "reserve", "roles.preventive_review_history[]"),
+        _scan_field(top_reviewer, "reserve", "preventive_review_history[].reviewer"),
+    )
+    same(
+        "outcome sha",
+        _scan_field(top_item, "outcome_sha256", "preventive_review_history[]"),
+        CYCLE12C_OUTCOME,
+    )
+    cycle11 = by_request.get(CYCLE12C_REQUEST_11)
+    cycle11_top = top.get(CYCLE12C_REQUEST_11)
+    if cycle11 is None or cycle11_top is None:
+        raise ValueError(
+            f"request {CYCLE12C_REQUEST_11} is missing from the review history"
+        )
+    same(
+        "cycle11 history result",
+        _scan_field(cycle11, "result", "roles.preventive_review_history[]"),
+        "NO_BLOCKING_FINDINGS",
+    )
+    same(
+        "cycle11 history result matches",
+        _scan_field(cycle11, "result", "roles.preventive_review_history[]"),
+        _scan_field(cycle11_top, "result", "preventive_review_history[]"),
+    )
+    same(
+        "cycle11 history head",
+        _scan_field(cycle11, "reviewed_head", "roles.preventive_review_history[]"),
+        CYCLE12C_REVIEWED_11,
+    )
+    same(
+        "cycle11 outcome",
+        _scan_field(cycle11_top, "outcome_sha256", "preventive_review_history[]"),
+        CYCLE12C_OUTCOME_11,
+    )
+    repair11 = _scan_mapping(
+        _scan_field(document, "repair_cycle_11", "record"), "repair_cycle_11"
+    )
+    prior = _scan_mapping(
+        _scan_field(repair11, "preventive_review", "repair_cycle_11"),
+        "repair_cycle_11.preventive_review",
+    )
+    same(
+        "cycle11 block request",
+        _scan_field(prior, "request_id", "repair_cycle_11.preventive_review"),
+        CYCLE12C_REQUEST_11,
+    )
+    same(
+        "cycle11 block result",
+        _scan_field(prior, "result", "repair_cycle_11.preventive_review"),
+        "NO_BLOCKING_FINDINGS",
+    )
+    same(
+        "cycle11 block head",
+        _scan_field(prior, "reviewed_head", "repair_cycle_11.preventive_review"),
+        CYCLE12C_REVIEWED_11,
+    )
+    same(
+        "cycle11 block outcome",
+        _scan_field(prior, "outcome_sha256", "repair_cycle_11.preventive_review"),
+        CYCLE12C_OUTCOME_11,
+    )
+
+    claims = _scan_mapping(_scan_field(document, "claims", "record"), "claims")
+    same("claims.E1", claims.get("E1"), 0)
+    same("claims.E2", claims.get("E2"), 0)
+    same("claims.Verified", claims.get("Verified"), 0)
+    same("claims.runtime", claims.get("runtime_conformance"), "NOT_ESTABLISHED")
+    same("claims.PoC_GO", claims.get("PoC_GO"), "NO-GO")
+    same("claims.Production_readiness", claims.get("Production_readiness"), "NO-GO")
+    same("status", _scan_field(document, "status", "record"), "CANDIDATE")
+
+    cycle12 = _scan_mapping(
+        _scan_field(document, "repair_cycle_12", "record"), "repair_cycle_12"
+    )
+    green = _scan_mapping(
+        _scan_field(cycle12, "green", "repair_cycle_12"), "repair_cycle_12.green"
+    )
+    same(
+        "visit key",
+        _scan_field(cycle12, "visit_key", "repair_cycle_12"),
+        "(node, base, registry identity)",
+    )
+    same("vf008", _scan_field(cycle12, "vf008", "repair_cycle_12"), "TRACKED_NOT_FIXED")
+    same("green", _scan_field(green, "commit", "repair_cycle_12.green"), CYCLE12C_GREEN)
+    same(
+        "production unmoved",
+        _scan_field(green, "production_unmoved", "repair_cycle_12.green"),
+        True,
+    )
+    same(
+        "production branch",
+        _scan_field(green, "production_branch", "repair_cycle_12.green"),
+        CYCLE12C_PRODUCTION,
+    )
+    red = _scan_mapping(
+        _scan_field(cycle12, "red", "repair_cycle_12"), "repair_cycle_12.red"
+    )
+    schema = _scan_mapping(
+        _scan_field(red, "schema_graph", "repair_cycle_12.red"),
+        "repair_cycle_12.red.schema_graph",
+    )
+    same("schema red sha", schema.get("raw_sha256"), CYCLE12C_SCHEMA_RED)
+    same("schema red commit", schema.get("commit"), CYCLE12C_SCHEMA_COMMIT)
+    disposal = _scan_mapping(
+        _scan_field(cycle12, "review_disposal", "repair_cycle_12"),
+        "repair_cycle_12.review_disposal",
+    )
+    same("disposal head", disposal.get("head"), CYCLE12C_CODE_HEAD)
+    drift = _scan_mapping(
+        _scan_field(disposal, "drift", "repair_cycle_12.review_disposal"),
+        "repair_cycle_12.review_disposal.drift",
+    )
+    same(
+        "disposal drift stays the historical FAIL",
+        _scan_field(drift, "status", "drift"),
+        "FAIL",
+    )
+    alignment = _scan_mapping(
+        _scan_field(repair11, "record_alignment", "repair_cycle_11"),
+        "repair_cycle_11.record_alignment",
+    )
+    same(
+        "cycle11 code head",
+        _scan_field(alignment, "code_head", "repair_cycle_11.record_alignment"),
+        CYCLE12C_CODE11,
+    )
+    campaign = _scan_mapping(
+        _scan_field(cycle12, "qualifying_campaign", "repair_cycle_12"),
+        "repair_cycle_12.qualifying_campaign",
+    )
+    same(
+        "campaign code head",
+        _scan_field(campaign, "code_head", "qualifying_campaign"),
+        CYCLE12C_CODE_HEAD,
+    )
+    same(
+        "campaign production",
+        _scan_field(campaign, "production_branch", "qualifying_campaign"),
+        CYCLE12C_PRODUCTION,
+    )
+    distinct = _scan_mapping(
+        _scan_field(campaign, "distinct_check", "qualifying_campaign"),
+        "qualifying_campaign.distinct_check",
+    )
+    same("distinct status", _scan_field(distinct, "status", "distinct_check"), "PASS")
+    same(
+        "distinct id",
+        _scan_field(distinct, "campaign_id", "distinct_check"),
+        CYCLE12C_DISTINCT_ID,
+    )
+
+    same(
+        "regression path",
+        _scan_field(cycle12, "regression_record", "repair_cycle_12"),
+        CYCLE12C_REGRESSION,
+    )
+    same(
+        "regression id",
+        _scan_field(cycle12, "regression_record_id", "repair_cycle_12"),
+        CYCLE12C_REGRESSION_ID,
+    )
+    same(
+        "regression sha",
+        _scan_field(cycle12, "regression_record_sha256", "repair_cycle_12"),
+        CYCLE12C_REGRESSION_SHA,
+    )
+    same(
+        "regression commit",
+        _scan_field(cycle12, "regression_record_commit", "repair_cycle_12"),
+        CYCLE12C_FROZEN,
+    )
+    same(
+        "regression file id",
+        _scan_field(regression_document, "record_id", "regression"),
+        CYCLE12C_REGRESSION_ID,
+    )
+    same(
+        "regression file commit",
+        _scan_field(regression_document, "commit", "regression"),
+        CYCLE12C_FROZEN,
+    )
+    same("regression file sha", regression_digest, CYCLE12C_REGRESSION_SHA)
+
+    decisions = [
+        item
+        for item in _scan_mappings(
+            _scan_field(cycle12, "decisions", "repair_cycle_12"),
+            "repair_cycle_12.decisions",
+        )
+        if item.get("id") == CYCLE12C_DECISION
+    ]
+    same("drift decision listed once", len(decisions), 1)
+    if decisions:
+        same("drift decision option", decisions[0].get("adopted_option"), "1")
+        same(
+            "drift decision disposition",
+            decisions[0].get("disposition"),
+            CYCLE12C_DISPOSITION,
+        )
+    request = _scan_mapping(
+        _scan_field(disposal, "decision_request", "review_disposal"),
+        "review_disposal.decision_request",
+    )
+    same("drift request status", request.get("status"), "DECIDED_BY_PO")
+    same("drift request option", request.get("adopted_option"), "1")
+    dispositions = _scan_mappings(
+        _scan_field(top_item, "dispositions", "preventive_review_history[]"),
+        "preventive_review_history[].dispositions",
+    )
+
+    def finding(name: str) -> Mapping[str, object]:
+        for item in dispositions:
+            if item.get("finding") == name:
+                return item
+        raise ValueError(f"finding {name} is missing")
+
+    p3 = finding("P3")
+    p5 = finding("P5")
+    same("P3 disposition", p3.get("disposition"), "CLOSED")
+    same(
+        "P3 names the disposition commit",
+        CYCLE12C_DISPOSITION in _scan_text(p3, "row", "dispositions[]"),
+        True,
+    )
+    same("P5 disposition", p5.get("disposition"), "NOT_APPLIED")
+    same(
+        "P5 names the structural test",
+        "test_cycle12_vf003_generator_enters_resources_only_through_the_profile"
+        in _scan_text(p5, "row", "dispositions[]"),
+        True,
+    )
+    same(
+        "P5 names the refusal",
+        "is not applied" in _scan_text(p5, "row", "dispositions[]"),
+        True,
+    )
+
+    precheck = _scan_mapping(
+        _scan_field(document, "allowlist_precheck", "record"), "allowlist_precheck"
+    )
+    same("precheck verdict", precheck.get("verdict"), "PASS")
+    same("precheck exit", precheck.get("exit_code"), 0)
+    same("precheck log", precheck.get("log_sha256"), CYCLE12C_PLAN_LOG)
+    same("precheck fingerprint", precheck.get("fingerprint"), CYCLE12C_FROZEN)
+    same("precheck head", precheck.get("head"), CYCLE12C_CHECK_HEAD)
+    paths = precheck.get("paths", ())
+    if isinstance(paths, (str, bytes)) or not isinstance(paths, (list, tuple)):
+        raise ValueError("allowlist_precheck.paths is not a sequence")
+    same("precheck paths", tuple(paths), CYCLE12C_SIXTEEN)
+    for rel in CYCLE12C_SIXTEEN:
+        same(f"path exists {rel}", rel in existing, True)
+
+    check = _scan_mapping(
+        _scan_field(cycle12, "execution_commit_input_check_cycle12c", "repair_cycle_12"),
+        "repair_cycle_12.execution_commit_input_check_cycle12c",
+    )
+    same("check head", check.get("head"), CYCLE12C_CHECK_HEAD)
+    same("check stdout", check.get("stdout_sha256"), CYCLE12C_CHECK_STDOUT)
+    same("check pass", check.get("pass"), 8)
+    same("check fail", check.get("fail"), 30)
+    same("check file sha", preserved_digest, CYCLE12C_CHECK_STDOUT)
+    drift_after = _scan_mapping(
+        _scan_field(cycle12, "drift_after_cycle12c_records", "repair_cycle_12"),
+        "repair_cycle_12.drift_after_cycle12c_records",
+    )
+    same("drift status", drift_after.get("status"), "PASS")
+    same("drift stdout", drift_after.get("stdout_sha256"), CYCLE12C_DRIFT_STDOUT)
+    same("drift inputs", drift_after.get("drifted_inputs"), 0)
+
+    self_check = _scan_mapping(
+        _scan_field(document, "input_robustness_self_check", "record"),
+        "input_robustness_self_check",
+    )
+    cell = _scan_mapping(
+        _scan_field(self_check, "cell_scan", "input_robustness_self_check"),
+        "input_robustness_self_check.cell_scan",
+    )
+    same("cell head", cell.get("head"), CYCLE12C_CODE_HEAD)
+    same("cell errors", cell.get("errors"), 0)
+    same("cell rows", cell.get("rows"), 91)
+    same("cell stdout", cell.get("stdout_sha256"), CYCLE12C_CELL_STDOUT)
+    table = _scan_mappings(
+        _scan_field(self_check, "table", "input_robustness_self_check"),
+        "input_robustness_self_check.table",
+    )
+    functions = [
+        _scan_string(_scan_field(row, "function", "table[]"), "table[].function")
+        for row in table
+    ]
+    same("walkable row", functions.count("assert_walkable_schema_resource"), 1)
+    table_text = json.dumps(table)
+    same("table omits removed counter name", "_mcp_bounds" in table_text, False)
+
+    return {"compared_fields": compared[0], "errors": errors}
