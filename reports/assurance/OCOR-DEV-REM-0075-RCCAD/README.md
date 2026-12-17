@@ -3085,3 +3085,130 @@ Comando dalla radice con Python 3.12.11:
 - Guard dell'aggregato: `test_kind_teardown_observation.py`, 74 PASS e 558 sottocasi.
 
 Nessun credito alla campagna successiva; sigilli, stato probatorio e claim invariati.
+
+## REM-0075, iterazione 30 di stima 3, senza limite di iterazioni per decisione del PO
+
+Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa iterazione;
+i lavori precedenti sono di Codex (OpenAI, `gpt-6.3-astra`).
+Iterazione 30, ciclo 0. Inventario residuo rimisurato e contratto prima del RED
+sulla riga 143, la prima riga residua in ordine di tabella non ancora coperta.
+
+### Inventario residuo rimisurato
+
+Comando: estrazione delle tre colonne fra backtick delle righe 111–315 di
+questo dossier, scarto delle sette righe `ops` e dei cinque nomi già trasferiti
+(`check_evidence.py`, `ast_compare.py`, `register_control_plane.py`,
+`supply_chain.py`, `supply_scan.py`), verifica della presenza di ciascun
+percorso nella posizione originale `~/.ocor-codex/<percorso>` con
+`os.path.isfile` senza link e confronto dello SHA-256 dichiarato.
+
+Esito: 205 righe di tabella, 156 residue; 143 presenti nella posizione
+originale con digest coincidente; 13 assenti dalla posizione originale e
+coperte dalle fonti alternative dichiarate (2 dai file
+`rem-0019-marker/modules.py` e `run_nodes.py`, 2 da
+`rem0019-assembly-20261014/qualification_reports.py` e
+`rem0019-codex-20261012/gates.py`, 9 dai log del 20261011–20261012); nessun
+digest difforme. Coincide con la misura registrata all'iterazione 10 e
+rimisurata alle iterazioni 25–29.
+
+Dopo il port della riga 142 all'iterazione 29, la riga 143 è la prima riga
+residua in ordine di tabella non ancora coperta.
+
+### Sorgente
+
+- `infoa-audit-20261012/probe.py`, riga 143 dell'inventario, SHA-256
+  `c14b939e09193667d2a8ea7c0e724df243c55d526f2042d5113bd5a3f3b3ceab`,
+  presente nella posizione originale con digest coincidente; riscontro
+  `development/EXECUTION_STATE.json:98438`.
+- La classificazione dell'iterazione 10 raggruppa la riga con le righe 144–145
+  e 177: «Osservazioni delle sonde INFO-A, INFO-C e RVW-03 su isolamento,
+  persistenza, quota, stop e autorizzazione. Risultati dei confronti usati
+  negli audit di REM-0025–0027 e REM-0024, senza credito di qualifica». La
+  sonda pubblica due envelope di due Governed Context diversi con la stessa
+  chiave di idempotenza su un broker Kafka reale e registra: P1 se il secondo
+  evento sparisce in silenzio; P2 lo stesso attraverso il coordinatore delle
+  operazioni, con backpressure e replay; P3 se lo stato di sequenza per
+  aggregato, indicizzato dal solo `aggregate_ref`, fa mettere in quarantena
+  l'evento del tenant B a causa della sequenza del tenant A. Restano fuori
+  l'avvio del broker, la pubblicazione, i consumi reali, la distruzione
+  dell'ambiente e ogni attesa: le osservazioni arrivano come dati in ingresso.
+
+### Port
+
+Solo logica pura: nessun processo, Kafka, Docker, filesystem, rete o tempo
+reale; le osservazioni raccolte dalla sonda arrivano come dati in ingresso.
+
+- `idempotency_cross_context(publish_error, quarantine, deliveries, tenant_b_event_id)`:
+  il record P1. `publish_error` è `None` o una stringa non vuota (la
+  rappresentazione dell'eccezione), `quarantine` la lista dei reason code
+  correnti, `deliveries` la lista delle consegne con `event_id` e
+  `governed_context_digest`, `tenant_b_event_id` l'evento del secondo
+  envelope. `tenant_b_event_dropped_silently` è vero solo senza errore, senza
+  voci in quarantena e se nessuna consegna ha l'evento del tenant B.
+  `delivered_gcs` proietta i digest delle consegne.
+- `operations_cross_context(consume_error, delivered_event_ids, dead_letters)`:
+  il record P2. `consume_error` è `None` o una stringa non vuota,
+  `delivered_event_ids` la lista degli eventi consegnati e `dead_letters` un
+  intero non negativo. `tenant_b_event_dropped_silently` è vero solo con un
+  errore che contiene `received 2` e nessuna dead letter: il tema conteneva
+  due eventi dei tre attesi, quindi il secondo envelope è sparito senza errore
+  né quarantena.
+- `shared_aggregate_sequence(quarantine, publish_error)`: il record P3.
+  `last_quarantine_reason` è l'ultimo reason code, `None` senza voci.
+  `tenant_b_event_quarantined_by_tenant_a_sequence` è vero solo con un errore
+  che contiene `OUT_OF_ORDER`.
+
+Ogni funzione rifiuta con `ValueError` tipi sbagliati, stringhe vuote dove
+serve un identificativo o un reason code, elementi non stringa nelle liste,
+`dead_letters` booleano o negativo, consegne con chiavi mancanti o in più.
+
+### Oracoli
+
+Dal sorgente, righe 47–53, 68–74 e 86–90, e dal riscontro:
+
+- `idempotency_cross_context`: tabella di verità sulle tre condizioni (errore
+  presente o assente, quarantena vuota o no, evento B consegnato o no), otto
+  combinazioni confrontate con la formula esplicita; il record conserva i
+  digest consegnati nell'ordine.
+- `operations_cross_context`: errore assente, errore con `received 2`, errore
+  diverso, per zero e una dead letter, sei combinazioni.
+- `shared_aggregate_sequence`: errore assente, `OUT_OF_ORDER`, errore diverso,
+  per quarantena vuota e piena, sei combinazioni; `last_quarantine_reason`
+  segue la lista.
+
+Controprove: per ogni funzione, tipi sbagliati (`None` dove serve un valore,
+bool al posto di intero, interi al posto delle stringhe, mapping al posto di
+liste, liste al posto dei record) sono rifiutati con `ValueError`.
+
+### Limiti
+
+Non esegue Kafka, non avvia il backbone e non legge il repository: riproduce
+i soli predicati sui dati osservati, al digest dichiarato. Non attesta che il
+broker reale abbia prodotto quelle osservazioni né che il difetto osservato
+esista nel runtime corrente: i risultati sono diagnostici, senza credito di
+qualifica. Le righe 144, 145 e 177 restano da portare. Rollback per revert del
+passo.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0019.py -k 'idempotency_cross_context or operations_cross_context or shared_aggregate_sequence' --tb=line`.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (funzioni assenti, modulo al commit precedente) | uscita 1, 3 FAILED con `AttributeError` | grezza `d9a5a67e6a2838aeb8a2212fe2f953c8c2be85b7e53615b27c847413f9ca4ea4` |
+| GREEN | uscita 0, 3 PASS | grezza `c04245cd15305505ea2d5e5c0de83f3a4083b04d6249ab898cd8aefd8a5f9609`; modulo intero: 181 PASS, zero skip |
+
+Una esecuzione intermedia è fallita per un'aspettativa errata del test nuovo
+(la formula della tabella dava l'evento B consegnato solo con lista vuota),
+corretta senza toccare l'oracolo del sorgente.
+
+- Regressione `ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py --tb=short`: 792 PASS, zero skip.
+- `ruff 0.13.1` sui due file: PASS. `mypy --strict` sul modulo: PASS.
+  `validate_language_policy.py`: PASS. `validate_rccad.py`: PASS_LOCAL_PRECHECK.
+  `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension`:
+  PASS, 37 controlli PASS e 2 NOT_EXECUTED. `validate_evidence_input_drift.py --root .`:
+  PASS, nessun finding.
+- Guard dell'aggregato: `test_kind_teardown_observation.py`, 74 PASS e 558 sottocasi.
+
+Nessun credito alla campagna successiva; sigilli, stato probatorio e claim invariati.

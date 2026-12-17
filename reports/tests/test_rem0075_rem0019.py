@@ -2540,3 +2540,110 @@ def test_stage_failure(tool: Any) -> None:
     for bad in ({}, [], {"label": "x"}, dict(record, exit_code=True)):
         with pytest.raises(ValueError):
             tool.stage_failure(bad)
+
+
+def test_idempotency_cross_context(tool: Any) -> None:
+    delivery = {"event_id": "event-a", "governed_context_digest": "urn:sha256:" + "a" * 64}
+    other = {"event_id": "event-b", "governed_context_digest": "urn:sha256:" + "b" * 64}
+    assert tool.idempotency_cross_context(None, [], [delivery], other["event_id"]) == {
+        "delivered_gcs": [delivery["governed_context_digest"]],
+        "publish_b_error": None,
+        "quarantine_after_b": [],
+        "tenant_b_event_dropped_silently": True,
+    }
+    for error in (None, "Error('boom')"):
+        for reasons in ([], ["DUPLICATE"]):
+            for delivered in ([], [delivery], [other]):
+                expected = (
+                    error is None
+                    and not reasons
+                    and all(row["event_id"] != other["event_id"] for row in delivered)
+                )
+                record = tool.idempotency_cross_context(
+                    error, reasons, delivered, other["event_id"]
+                )
+                assert record["tenant_b_event_dropped_silently"] is expected
+    assert (
+        tool.idempotency_cross_context(None, [], [other], other["event_id"])[
+            "tenant_b_event_dropped_silently"
+        ]
+        is False
+    )
+    assert tool.idempotency_cross_context(None, [], [delivery, other], other["event_id"])[
+        "delivered_gcs"
+    ] == [delivery["governed_context_digest"], other["governed_context_digest"]]
+    valid = dict(
+        publish_error=None, quarantine=[], deliveries=[delivery], tenant_b_event_id="event-b"
+    )
+    for bad in (
+        {"publish_error": 1},
+        {"publish_error": ""},
+        {"quarantine": "DUPLICATE"},
+        {"quarantine": [""]},
+        {"quarantine": [1]},
+        {"deliveries": {}},
+        {"deliveries": [{}]},
+        {"deliveries": [dict(delivery, extra=1)]},
+        {"deliveries": [dict(delivery, event_id="")]},
+        {"deliveries": [dict(delivery, governed_context_digest=1)]},
+        {"tenant_b_event_id": ""},
+        {"tenant_b_event_id": None},
+    ):
+        with pytest.raises(ValueError):
+            tool.idempotency_cross_context(**(valid | bad))
+
+
+def test_operations_cross_context(tool: Any) -> None:
+    assert tool.operations_cross_context(
+        "Error('requested 3 events, received 2')", ["event-a", "event-c"], 0
+    ) == {
+        "consume_3_error": "Error('requested 3 events, received 2')",
+        "dead_letters": 0,
+        "delivered_event_ids": ["event-a", "event-c"],
+        "tenant_b_event_dropped_silently": True,
+    }
+    for error in (None, "Error('requested 3 events, received 2')", "Error('timeout')"):
+        for dead in (0, 1):
+            expected = error is not None and "received 2" in error and dead == 0
+            record = tool.operations_cross_context(error, [], dead)
+            assert record["tenant_b_event_dropped_silently"] is expected
+    valid = dict(consume_error=None, delivered_event_ids=[], dead_letters=0)
+    for bad in (
+        {"consume_error": 1},
+        {"consume_error": ""},
+        {"delivered_event_ids": "event-a"},
+        {"delivered_event_ids": [""]},
+        {"delivered_event_ids": [1]},
+        {"dead_letters": True},
+        {"dead_letters": -1},
+        {"dead_letters": 0.0},
+        {"dead_letters": "0"},
+    ):
+        with pytest.raises(ValueError):
+            tool.operations_cross_context(**(valid | bad))
+
+
+def test_shared_aggregate_sequence(tool: Any) -> None:
+    assert tool.shared_aggregate_sequence(
+        ["DUPLICATE", "OUT_OF_ORDER"], "Error('OUT_OF_ORDER for aggregate')"
+    ) == {
+        "last_quarantine_reason": "OUT_OF_ORDER",
+        "publish_tenant_b_seq1_error": "Error('OUT_OF_ORDER for aggregate')",
+        "tenant_b_event_quarantined_by_tenant_a_sequence": True,
+    }
+    for error in (None, "Error('OUT_OF_ORDER for aggregate')", "Error('timeout')"):
+        for reasons in ([], ["DUPLICATE"]):
+            expected = error is not None and "OUT_OF_ORDER" in error
+            record = tool.shared_aggregate_sequence(reasons, error)
+            assert record["tenant_b_event_quarantined_by_tenant_a_sequence"] is expected
+            assert record["last_quarantine_reason"] == (reasons[-1] if reasons else None)
+    valid = dict(quarantine=[], publish_error=None)
+    for bad in (
+        {"quarantine": "DUPLICATE"},
+        {"quarantine": [""]},
+        {"quarantine": [1]},
+        {"publish_error": 1},
+        {"publish_error": ""},
+    ):
+        with pytest.raises(ValueError):
+            tool.shared_aggregate_sequence(**(valid | bad))

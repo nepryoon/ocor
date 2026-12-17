@@ -2797,3 +2797,89 @@ def stage_failure(record: object) -> str | None:
     row = _command_row(record)
     label, exit_code = row["label"], row["exit_code"]
     return None if exit_code == 0 else f"{label} failed"
+
+
+DELIVERY_FIELDS = ("event_id", "governed_context_digest")
+
+
+def _optional_text(value: object, field: str) -> str | None:
+    return None if value is None else _text(value, field)
+
+
+def _delivery(value: object) -> Row:
+    row = _row(value, "delivery")
+    if set(row) != set(DELIVERY_FIELDS):
+        raise ValueError("delivery fields")
+    return {field: _text(row[field], "delivery " + field) for field in DELIVERY_FIELDS}
+
+
+def idempotency_cross_context(
+    publish_error: object,
+    quarantine: object,
+    deliveries: object,
+    tenant_b_event_id: object,
+) -> Row:
+    """The INFO-A P1 record: one idempotency key from two governed contexts.
+
+    Ports the P1 observation of infoa-audit-20261012/probe.py: the second
+    envelope is dropped silently only when publishing raised no error, the
+    quarantine is empty and no delivery carries its event id. The delivered
+    governed context digests are projected in delivery order.
+    """
+    error = _optional_text(publish_error, "publish error")
+    reasons = _texts(quarantine, "quarantine")
+    _require(isinstance(deliveries, list), "deliveries")
+    assert isinstance(deliveries, list)
+    rows = [_delivery(item) for item in deliveries]
+    target = _text(tenant_b_event_id, "tenant b event")
+    return {
+        "publish_b_error": error,
+        "quarantine_after_b": reasons,
+        "delivered_gcs": [row["governed_context_digest"] for row in rows],
+        "tenant_b_event_dropped_silently": error is None
+        and not reasons
+        and all(row["event_id"] != target for row in rows),
+    }
+
+
+def operations_cross_context(
+    consume_error: object,
+    delivered_event_ids: object,
+    dead_letters: object,
+) -> Row:
+    """The INFO-A P2 record: the same key through the operations coordinator.
+
+    Ports the P2 observation of infoa-audit-20261012/probe.py: the topic held
+    two of the three expected events, so the second envelope is dropped
+    silently only when consuming raised an error that reports two received
+    events and no dead letter was produced.
+    """
+    error = _optional_text(consume_error, "consume error")
+    ids = _texts(delivered_event_ids, "delivered event")
+    count = _integer(dead_letters, "dead letters")
+    _require(count >= 0, "dead letters")
+    return {
+        "consume_3_error": error,
+        "delivered_event_ids": ids,
+        "dead_letters": count,
+        "tenant_b_event_dropped_silently": error is not None
+        and "received 2" in error
+        and count == 0,
+    }
+
+
+def shared_aggregate_sequence(quarantine: object, publish_error: object) -> Row:
+    """The INFO-A P3 record: sequence state keyed by aggregate reference only.
+
+    Ports the P3 observation of infoa-audit-20261012/probe.py: the tenant B
+    event is quarantined by the tenant A sequence only when publishing it
+    raised an error that names OUT_OF_ORDER.
+    """
+    reasons = _texts(quarantine, "quarantine")
+    error = _optional_text(publish_error, "publish error")
+    return {
+        "publish_tenant_b_seq1_error": error,
+        "last_quarantine_reason": reasons[-1] if reasons else None,
+        "tenant_b_event_quarantined_by_tenant_a_sequence": error is not None
+        and "OUT_OF_ORDER" in error,
+    }
