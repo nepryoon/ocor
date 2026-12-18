@@ -11573,3 +11573,130 @@ Modulo `scripts/evidence_tools/repair7.py`, SHA-256
 Nessuna campagna in questa iterazione: la campagna qualificante si esegue
 quando l'unità è completa. Nessun credito alla campagna successiva; sigilli,
 stato probatorio e claim invariati.
+
+## REM-0075, iterazione 89 di stima 3, senza limite di iterazioni per decisione del PO
+
+Ciclo di riparazione 0. OpenCode con il modello della rotazione
+`opencode-go/subq-savant-1.4-free` (SUBQ-IMPLEMENTATORE, 2026-12-16;
+fornitore Subquadratic). Base del passo `d676d69e`. Il trasferimento
+completo delle righe residue, una per iterazione, adottato con l'opzione 1 di
+REM-0075-TRANSFER-PERIMETER (2026-12-17), non ha più righe da portare:
+questa iterazione chiude la fase di trasferimento e prepara la qualifica.
+
+### Perché non resta alcuna riga
+
+La regola delle ultime iterazioni è: prima riga della classe PORT, in ordine
+di tabella, non ancora coperta da una sezione del dossier, con sorgente
+presente nella posizione originale e digest coincidente. L'iterazione 88 ha
+portato la riga 176 dichiarandola la prima residua dopo la 115.
+
+- Prima della 176 non resta nulla: ogni iterazione dalla 80 in poi dichiara
+  di aver preso la prima riga residua, e le righe 111, 115 e 176 sono state
+  portate alle iterazioni 86–88.
+- Dopo la 176: le righe 177 e 185–198 hanno le loro sezioni di port
+  (iterazioni 39 e 43–52); le righe 178–184 sono le sette righe `ops`;
+  le righe 199–275 non potevano essere residue all'iterazione 80, che
+  dichiarò prima residua la riga 277; le righe 276–300 sono state chiuse
+  dalle iterazioni 60–85; le righe 301–315 sono le righe `spire` e `supply`,
+  coperte dai quattro nomi della matrice già trasferiti
+  (`register_control_plane.py`, `supply_chain.py`, `supply_scan.py`).
+
+### Controllo meccanico dell'inventario
+
+Comando, dalla radice del worktree, in sola lettura:
+
+```bash
+python3 - <<'EOF'
+import ast, glob, os, re
+lines = open('reports/assurance/OCOR-DEV-REM-0075-RCCAD/README.md', encoding='utf-8').read().splitlines()
+inv = {}
+for i, l in enumerate(lines[110:315], start=111):
+    if l.startswith('| ') and not l.startswith('| ---') and not l.startswith('| Famiglia'):
+        parts = [p.strip() for p in l.strip('|').split('|')]
+        if len(parts) == 4:
+            inv[i] = (parts[0], parts[1].strip('`'))
+def expand(spec):
+    out = set()
+    for part in spec.split(','):
+        part = part.strip()
+        if not part: continue
+        m = re.match(r'^(\d+)\u2013(\d+)$', part)
+        if m: out.update(range(int(m.group(1)), int(m.group(2)) + 1))
+        elif part.isdigit(): out.add(int(part))
+    return out
+port = set(); excl = set()
+for l in lines:
+    m = re.match(r'^\| ([\d,\u2013\- ]+) \| (PORT|ESCLUSO) \|', l)
+    if m: (port if m.group(2) == 'PORT' else excl).update(expand(m.group(1)))
+ops = {L for L in inv if inv[L][0] == 'ops'}
+tail = '\n'.join(lines[315:])
+tools = ''.join(open(p, encoding='utf-8').read() for p in glob.glob('scripts/evidence_tools/*.py'))
+home = os.path.expanduser('~')
+by_path = by_name = 0; no_name = []
+for L in sorted(port):
+    path = inv[L][1]
+    if path in tail:
+        by_path += 1; continue
+    src = os.path.join(home, '.ocor-codex', path)
+    names = []
+    if os.path.isfile(src):
+        try:
+            names = [n.name for n in ast.parse(open(src, 'rb').read()).body
+                     if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))]
+        except SyntaxError:
+            pass
+    if [n for n in names if re.search(r'\b' + re.escape(n) + r'\b', tools)]:
+        by_name += 1
+    else:
+        no_name.append((L, path))
+print('righe', len(inv), 'ops', len(ops), 'PORT', len(port), 'ESCLUSO', len(excl),
+      'altre', len(inv) - len(ops) - len(port) - len(excl))
+print('PORT con percorso citato', by_path, 'con nome nei moduli', by_name, 'senza', len(no_name))
+EOF
+```
+
+Esito: 205 righe di tabella; 7 `ops`; 42 altre (40 con i quattro nomi della
+matrice e 2 copie identiche di `supply_scan.py`, coperte all'iterazione 3);
+146 righe PORT; 10 righe ESCLUSO. Delle 146 righe PORT, 68 hanno il percorso
+citato in una sezione successiva del dossier. Delle 78 restanti, 22 hanno
+almeno un nome di primo livello presente nei moduli della matrice. Delle 56
+senza nome: 30 sono script shell, 17 sono script Python senza definizioni di
+primo livello (il calcolo è in codice inline, coperto dalle voci di gruppo
+della classificazione), 7 non hanno la sorgente nella posizione originale e
+sono fra le 13 coperte dalle fonti alternative dichiarate all'iterazione 10,
+e 2, le righe 269 e 274, hanno le funzioni di osservazione del teardown del
+nodo portate in `rem0019.py` (`observe_kind_teardown.absent_node`,
+`confirm_missing_node`, `_require_observed_nodes`), come dice la sezione che
+le porta.
+
+Il confronto dei nomi non prova da solo la copertura: la prova è la sequenza
+delle dichiarazioni delle iterazioni precedenti e le sezioni di port che
+ciascuna cita. Nessuna riga della classe PORT resta quindi da trasferire.
+
+### Gate sull'HEAD `d676d69e`, tutti verdi
+
+- Moduli degli strumenti di evidenza e registro dei segreti
+  (`reports/tests/test_rem0075_*.py`, `reports/tests/test_rem0034_secret_registry.py`):
+  1779 PASS, zero skip (36,28 s).
+- Guard dell'aggregato `validation-closure` (i sette moduli del passo del
+  workflow), con Node 20.20.2 e TypeScript 7.0.2 della toolchain locale nel
+  PATH: 661 PASS, 558 sottocasi, zero skip (52,12 s).
+- `ruff 0.13.1 check .`: PASS. `mypy` strict: PASS su 182 file.
+- `validate_language_policy.py`: PASS. `validate_rccad.py`:
+  PASS_LOCAL_PRECHECK.
+- `validate_ocor_development_plan.py --base-ref 018c04106c8b0094253072518ef7d9ed6a0d1126 --authorized-extension`:
+  PASS (37 PASS, 2 NOT_EXECUTED, markdownlint e Mermaid esterni non
+  eseguibili), nessun file di piano riscritto.
+- `validate_evidence_input_drift.py --root .`: PASS.
+  `validate_current_evidence_head.py --root .`: PASS.
+  `sha256sum -c inputs/normative/SHA256SUMS`: 8/8 OK.
+
+### Prossima fase
+
+La qualifica dell'unità: record RCCAD, `PRE-CAMPAIGN-GATE`, revisione
+preventiva e campagna completa sull'HEAD finale, poi la richiesta di
+verifica. L'unica revisione preventiva registrata è quella di
+`d3c9905d2023`, con `BLOCKING_FINDINGS` e superata da oltre cento commit:
+questa iterazione chiede una revisione nuova sull'HEAD, e la campagna non
+parte nella stessa iterazione. Nessun credito alla campagna successiva;
+sigilli, stato probatorio e claim invariati.
