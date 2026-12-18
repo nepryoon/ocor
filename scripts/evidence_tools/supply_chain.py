@@ -15,7 +15,20 @@ import re
 import tomllib
 from collections.abc import Iterator
 from pathlib import Path
-from typing import TypedDict
+from typing import Any, TypedDict
+
+def _reject_non_finite(token: str) -> Any:
+    """Reject NaN and Infinity in JSON input: they are not JSON numbers."""
+    raise ValueError(f"non-finite JSON number: {token}")
+
+
+def _loads(text: str | bytes, **options: Any) -> Any:
+    return json.loads(text, parse_constant=_reject_non_finite, **options)
+
+
+def _load(stream: Any, **options: Any) -> Any:
+    return json.load(stream, parse_constant=_reject_non_finite, **options)
+
 
 Finding = dict[str, object]
 Span = tuple[str, int, int]
@@ -184,7 +197,7 @@ def unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
 def registry_entries() -> list[Entry]:
     cwd = Path.cwd()
     checkout = next((p for p in (cwd, *cwd.parents) if (p / ".git").exists()), cwd)
-    registry = json.loads(
+    registry = _loads(
         (checkout / REGISTRY).read_text(encoding="utf-8"),
         object_pairs_hook=unique_object,
     )
@@ -203,12 +216,12 @@ def authorized_spans(
     spans: dict[Span, Entry] = {}
     if hashlib.sha256(path.read_bytes()).hexdigest() != entries[0]["file_sha256"]:
         raise ValueError("sealed record digest differs")
-    document = json.loads(source, object_pairs_hook=unique_object)
+    document = _loads(source, object_pairs_hook=unique_object)
     # The immutable file hash fixes its structure. Locate the unique raw JSON
     # string token whose decoded value equals the field/index/element value;
     # only pattern matches wholly inside that exact token can be suspended.
     tokens = [
-        (m.start(), m.end(), json.loads(m.group()))
+        (m.start(), m.end(), _loads(m.group()))
         for m in re.finditer(r'"(?:[^"\\]|\\.)*"', source)
     ]
     for entry in entries:

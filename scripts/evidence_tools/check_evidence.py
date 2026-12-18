@@ -21,6 +21,19 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+def _reject_non_finite(token: str) -> Any:
+    """Reject NaN and Infinity in JSON input: they are not JSON numbers."""
+    raise ValueError(f"non-finite JSON number: {token}")
+
+
+def _loads(text: str | bytes, **options: Any) -> Any:
+    return json.loads(text, parse_constant=_reject_non_finite, **options)
+
+
+def _load(stream: Any, **options: Any) -> Any:
+    return json.load(stream, parse_constant=_reject_non_finite, **options)
+
+
 LEGACY = "0050-repair1"
 SIGNATURES = {
     "0051-repair1": ("15 failed, 6 passed", "FAILED"),
@@ -295,7 +308,7 @@ def prior_verdict(
     output = next(
         e["output"] for e in entries if e["label"] == "previous-external-verdict"
     )
-    verdict = json.loads(output)
+    verdict = _loads(output)
     prior = record["repair_of"]
     if (
         sha(output.encode()) != prior["verdict_sha256"]
@@ -339,16 +352,16 @@ def check_campaign(
     errors: list[str],
 ) -> int:
     if uses_campaign(profile):
-        campaign = json.loads(outputs["full-suite-campaign-result"])
+        campaign = _loads(outputs["full-suite-campaign-result"])
         if (
             campaign.get("status") != "PASS"
             or campaign.get("candidate_head") != record["commit"]
             or campaign["counts"]["tests"] != totals["tests"]
         ):
             errors.append("full-suite campaign not PASS on the commit")
-    elif json.loads(outputs["full-suite-runner-result"]).get("status") != "PASS":
+    elif _loads(outputs["full-suite-runner-result"]).get("status") != "PASS":
         errors.append("full-suite runner not PASS")
-    probe = json.loads(outputs["mutation-probe-result"])
+    probe = _loads(outputs["mutation-probe-result"])
     equivalent: set[str] = set()
     if profile in ("0056-repair1", "0057"):
         command = next(
@@ -446,7 +459,7 @@ def check_raw(
 ) -> dict[str, str]:
     if sha(raw) != record["raw_output_sha256"]:
         errors.append("raw_output_sha256 mismatch")
-    entries = [json.loads(line) for line in raw.decode().splitlines()]
+    entries = [_loads(line) for line in raw.decode().splitlines()]
     if profile != LEGACY:
         return diagnostic_outputs(repo, entries, record, errors, profile)
     red = [entry for entry in entries if entry["label"] == "tdd-red"]
@@ -564,7 +577,7 @@ def check_preservation(
     if profile == "0053-repair2":
         bases.append("origin/main")
     for base in bases:
-        original = json.loads(repo.blob(base, MANIFEST))
+        original = _loads(repo.blob(base, MANIFEST))
         for key in ("artifacts", "requirement_results"):
             expected = original[key]
             if profile in FIXED or profile in ("0051-repair1", "0053-repair2"):
@@ -608,7 +621,7 @@ def runtime_accepts(task: str, manifest: bytes, data: bytes, raw: bytes) -> bool
     # Never load scripts from the repo argument.
     validator = Path(__file__).resolve().parents[1] / "validate_runtime_evidence.py"
     if not bounded_references(
-        task, json.loads(manifest), json.loads(data), validator.parents[1]
+        task, _loads(manifest), _loads(data), validator.parents[1]
     ):
         return False
     with tempfile.TemporaryDirectory() as name:
@@ -927,7 +940,7 @@ def history_cases(text: str, redacted: bool = True) -> Cases:
 
 
 def shared_log(raw: bytes, errors: list[str]) -> list[Record]:
-    entries = [json.loads(line) for line in raw.decode().splitlines()]
+    entries = [_loads(line) for line in raw.decode().splitlines()]
     for e in entries:
         if sha(e["output"].encode()) != e["sha256"]:
             errors.append(f"raw entry self-hash mismatch {e['label']}")
@@ -1069,7 +1082,7 @@ def verify_successors(
             for p in (path, path[:-4] + "log")
         ):
             errors.append(f"{task}: sealed record or raw changed")
-        prior = json.loads(sealed)
+        prior = _loads(sealed)
         if record["supersedes"] != str(
             prior.get("record_id") or prior.get("commit")
         ) or record["requalification"]["superseded_evidence_sha256"] != sha(sealed):
@@ -1078,8 +1091,8 @@ def verify_successors(
         if prefix and ids != {r["case_id"] for r in prior["requirement_results"]}:
             errors.append(f"{task}: requirement cases differ from the sealed record")
         mp = folder + "MANIFEST.json"
-        current = json.loads(repo.blob(head, mp))
-        base = json.loads(repo.blob("origin/main", mp))
+        current = _loads(repo.blob(head, mp))
+        base = _loads(repo.blob("origin/main", mp))
         artifacts = {a["task_id"]: a for a in current["artifacts"]}
         if (
             artifacts[task]["path"] != new
@@ -1282,7 +1295,7 @@ def check_remediation(repo: Repository, head: str, profile: str) -> Record:
             for task, (gate, name, _, _) in h.pairs.items()
         }
     )
-    rem = json.loads(repo.blob(head, paths[rid]))
+    rem = _loads(repo.blob(head, paths[rid]))
     commit = repo.resolve(rem["commit"] + "^{commit}")
     errors: list[str] = []
     if not repo.is_ancestor(commit, head):
@@ -1310,7 +1323,7 @@ def check_remediation(repo: Repository, head: str, profile: str) -> Record:
     records: Entries = {}
     for task, path in paths.items():
         data = repo.blob(head, path)
-        record = records[task] = json.loads(data)
+        record = records[task] = _loads(data)
         verify_pair(repo, head, commit, path, record, raw, errors, task, commands)
         if h.branch:
             if record["environment"]["branch"] != h.branch:
@@ -1325,7 +1338,7 @@ def check_remediation(repo: Repository, head: str, profile: str) -> Record:
     cases = history_cases(by_label["task-junit"]["output"], profile != "rem-0020")
     full = history_cases(by_label["full-suite-junit"]["output"], profile != "rem-0020")
     if h.branch:
-        union = json.loads(by_label["full-collection-union"]["output"])
+        union = _loads(by_label["full-collection-union"]["output"])
         if (
             union["status"] != "PASS"
             or union["collected"] != len(full)
@@ -1348,7 +1361,7 @@ def check_remediation(repo: Repository, head: str, profile: str) -> Record:
     if repair:
         repair_red(repo, rem, by_label, errors)
     count = verify_mutants(
-        h, json.loads(by_label["mutation-probe-result"]["output"]), rem, repair, errors
+        h, _loads(by_label["mutation-probe-result"]["output"]), rem, repair, errors
     )
     if not full or any(o != "PASS" for _, _, o in full):
         errors.append("full suite not all PASS")
@@ -1467,7 +1480,7 @@ def marker_runtime(
     if full is None:
         errors.append("mandatory full regression absent")
     else:
-        nodes = json.loads(by_label["full-artifact-full-collected.json"]["output"])
+        nodes = _loads(by_label["full-artifact-full-collected.json"]["output"])
         xml = ET.fromstring(by_label["full-runtime-junit"]["output"])
         expected: Counter[tuple[str, str]] = Counter()
         for node in nodes:
@@ -1478,8 +1491,8 @@ def marker_runtime(
         actual = Counter(
             (c.get("classname"), c.get("name")) for c in xml.iter("testcase")
         )
-        worker = json.loads(by_label["full-artifact-full-worker-result.json"]["output"])
-        meta = json.loads(by_label["full-artifact-full.json"]["output"])
+        worker = _loads(by_label["full-artifact-full-worker-result.json"]["output"])
+        meta = _loads(by_label["full-artifact-full.json"]["output"])
         if actual != expected or any(v != 1 for v in expected.values()):
             errors.append("full collection/JUnit union mismatch")
         if any(
@@ -1509,14 +1522,14 @@ def marker_runtime(
         }:
             errors.append("full regression counts mismatch")
 
-    audit = json.loads(by_label["full-artifact-full-resource-audit.json"]["output"])
+    audit = _loads(by_label["full-artifact-full-resource-audit.json"]["output"])
     if (
         audit["status"] != "PASS"
         or any(audit["owned_residue"].values())
         or any(audit["bootstrap_residue"].values())
     ):
         errors.append("full runtime teardown left owned resources")
-    reports = json.loads(by_label["full-artifact-qualification-reports.json"]["output"])
+    reports = _loads(by_label["full-artifact-qualification-reports.json"]["output"])
     if reports["status"] != "PASS" or any(
         row["exit_code"] for row in reports["results"]
     ):
@@ -1649,9 +1662,9 @@ def order_runs(
 
 def check_orders(repo: Repository, head: str, marker: bool) -> Record:
     rem_path, req_path = (REM, REQ) if marker else (OLD_REM, OLD_REQ)
-    rem = json.loads(repo.blob(head, rem_path))
+    rem = _loads(repo.blob(head, rem_path))
     req_data = repo.blob(head, req_path)
-    req = json.loads(req_data)
+    req = _loads(req_data)
     errors: list[str] = []
     commit = repo.resolve(rem["commit"] + "^{commit}")
     if req["commit"] != commit:
@@ -1693,8 +1706,8 @@ def check_orders(repo: Repository, head: str, marker: bool) -> Record:
     sealed = repo.blob(BASE, SEALED)
     if repo.blob(head, SEALED) != sealed or sha(sealed) not in req["supersedes"]:
         errors.append("sealed 0049 record changed or not named by supersedes")
-    manifest = json.loads(repo.blob(head, path))
-    before = json.loads(repo.blob(task_ref, path))
+    manifest = _loads(repo.blob(head, path))
+    before = _loads(repo.blob(task_ref, path))
     mine = {e["task_id"]: e for e in manifest["artifacts"]}
     for suffix, data, name, label in (
         ("", req_data, req_path, "entry"),
@@ -1736,10 +1749,10 @@ def check(repo: Repository, revision: str, profile: str) -> dict[str, Any]:
         return report
     task = "OCOR-DEV-" + profile[:4]
     data = repo.blob(head, f"{GATE}/{task}.json")
-    record = json.loads(data)
+    record = _loads(data)
     raw = repo.blob(head, f"{GATE}/{task}.log")
     manifest_bytes = repo.blob(head, MANIFEST)
-    manifest = json.loads(manifest_bytes)
+    manifest = _loads(manifest_bytes)
     errors: list[str] = []
     check_inputs(repo, head, record, errors, task)
     outputs = check_raw(repo, profile, raw, record, errors)

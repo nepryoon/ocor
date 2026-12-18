@@ -6,11 +6,26 @@ entry. A failed fetch does not undo creation: tear down before a new run.
 
 from __future__ import annotations
 
+from typing import Any
+
 import argparse
 import json
 import subprocess
 import sys
 import time
+
+def _reject_non_finite(token: str) -> Any:
+    """Reject NaN and Infinity in JSON input: they are not JSON numbers."""
+    raise ValueError(f"non-finite JSON number: {token}")
+
+
+def _loads(text: str | bytes, **options: Any) -> Any:
+    return json.loads(text, parse_constant=_reject_non_finite, **options)
+
+
+def _load(stream: Any, **options: Any) -> Any:
+    return json.load(stream, parse_constant=_reject_non_finite, **options)
+
 
 SERVER = [
     "docker",
@@ -48,7 +63,7 @@ def server(*args: str) -> str:
 def attested_parent(wait: bool) -> str:
     delays = DELAYS if wait else ()
     for attempt in range(len(delays) + 1):
-        agents = json.loads(server("agent", "list", *SOCKET, "-output", "json"))[
+        agents = _loads(server("agent", "list", *SOCKET, "-output", "json"))[
             "agents"
         ]
         if not isinstance(agents, list):
@@ -67,7 +82,7 @@ def fetch_workload() -> None:
     for attempt in range(len(DELAYS) + 1):
         result = subprocess.run(FETCH, capture_output=True, text=True, timeout=15)
         if result.returncode == 0:
-            svids = json.loads(result.stdout).get("svids", [])
+            svids = _loads(result.stdout).get("svids", [])
             if not isinstance(svids, list):
                 raise ValueError("invalid SVID list")
             if any(item.get("spiffe_id") == WORKLOAD for item in svids):

@@ -12,11 +12,26 @@ takes no Git.
 
 from __future__ import annotations
 
+from typing import Any
+
 import ast
 import hashlib
 import json
 import re
 from collections.abc import Mapping, Sequence
+
+def _reject_non_finite(token: str) -> Any:
+    """Reject NaN and Infinity in JSON input: they are not JSON numbers."""
+    raise ValueError(f"non-finite JSON number: {token}")
+
+
+def _loads(text: str | bytes, **options: Any) -> Any:
+    return json.loads(text, parse_constant=_reject_non_finite, **options)
+
+
+def _load(stream: Any, **options: Any) -> Any:
+    return json.load(stream, parse_constant=_reject_non_finite, **options)
+
 
 Row = dict[str, str]
 ScanRow = dict[str, object]
@@ -725,7 +740,7 @@ def scans_roles_cycle2(
     under_verifier = _scans_mapping(_scans_field(under, "verifier", "verdict_under_repair"), "verdict_under_repair.verifier")
     true("verdict file present", verdict_bytes is not None)
     if verdict_bytes is not None:
-        verdict = _scans_mapping(json.loads(verdict_bytes.decode("utf-8")), "verdict_file")
+        verdict = _scans_mapping(_loads(verdict_bytes.decode("utf-8")), "verdict_file")
         same("digest of the verdict file", _scans_field(under, "file_sha256", "verdict_under_repair"), hashlib.sha256(verdict_bytes).hexdigest())
         same("verdict", _scans_field(under, "verdict", "verdict_under_repair"), _scans_field(verdict, "verdict", "verdict_file"))
         same("request id of the verdict", under_id, _scans_field(verdict, "request_id", "verdict_file"))
@@ -757,7 +772,7 @@ def scans_roles_cycle2(
         if campaign_bytes is not None:
             attempt_result = _scans_mapping(_scans_field(attempt, "campaign_result", "campaign_attempt"), "campaign_attempt.campaign_result")
             same("digest of the diagnostic campaign result", _scans_field(attempt_result, "sha256", "campaign_attempt.campaign_result"), hashlib.sha256(campaign_bytes).hexdigest())
-            data = _scans_mapping(json.loads(campaign_bytes.decode("utf-8")), "campaign_result")
+            data = _scans_mapping(_loads(campaign_bytes.decode("utf-8")), "campaign_result")
             for key in CYCLE2_ATTEMPT_FIELDS:
                 same(f"diagnostic attempt {key}", _scans_field(attempt, key, "campaign_attempt"), _scans_field(data, key, "campaign_result"))
             same("diagnostic attempt id", _scans_field(attempt, "campaign_id", "campaign_attempt"), _scans_field(data, "campaign", "campaign_result"))
@@ -833,7 +848,7 @@ def scans_roles_cycle2(
         true("review id carries the reviewed head", reviewed_head[:12] in outcome_id)
         outcome_digest = review.get("outcome_sha256")
         if outcome_bytes is not None and outcome_digest:
-            outcome = _scans_mapping(json.loads(outcome_bytes.decode("utf-8")), "prereview_outcome")
+            outcome = _scans_mapping(_loads(outcome_bytes.decode("utf-8")), "prereview_outcome")
             same("digest of the review outcome", outcome_digest, hashlib.sha256(outcome_bytes).hexdigest())
             same("verdict of the review outcome", _scans_field(review, "verdict", "preventive_review"), _scans_field(outcome, "verdict", "prereview_outcome"))
             same("head of the review outcome", reviewed_head, _scans_field(outcome, "head_sha", "prereview_outcome"))
@@ -849,7 +864,7 @@ def scans_roles_cycle2(
     environment = _scans_mapping(_scans_field(cycle, "environment", "assigned_cycle_2"), "environment")
     if measure_bytes is not None:
         same("digest of the space measure", _scans_field(_scans_mapping(_scans_field(environment, "measure", "environment"), "environment.measure"), "sha256", "environment.measure"), hashlib.sha256(measure_bytes).hexdigest())
-        space = _scans_mapping(json.loads(measure_bytes.decode("utf-8")), "measure")
+        space = _scans_mapping(_loads(measure_bytes.decode("utf-8")), "measure")
         filesystems = [_scans_mapping(item, "measure.filesystems[]") for item in _scans_sequence(_scans_field(space, "filesystems", "measure"), "measure.filesystems")]
         tmp = next((item for item in filesystems if item.get("path") == "/tmp"), None)
         if tmp is None:

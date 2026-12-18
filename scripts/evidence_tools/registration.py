@@ -15,6 +15,19 @@ import subprocess
 import sys
 from typing import Any
 
+def _reject_non_finite(token: str) -> Any:
+    """Reject NaN and Infinity in JSON input: they are not JSON numbers."""
+    raise ValueError(f"non-finite JSON number: {token}")
+
+
+def _loads(text: str | bytes, **options: Any) -> Any:
+    return json.loads(text, parse_constant=_reject_non_finite, **options)
+
+
+def _load(stream: Any, **options: Any) -> Any:
+    return json.load(stream, parse_constant=_reject_non_finite, **options)
+
+
 HOME = re.compile(r"/home/[\w.-]+")
 LOCAL = r"[\w.!#$%&'*+?^~{|}\x60-]"
 EMAIL = re.compile(rf"(?<!{LOCAL}){LOCAL}+@[\w-]+(?:\.[\w-]+)+")
@@ -163,7 +176,7 @@ def main() -> int:
     parser.add_argument("mode", choices=("prepare", "check", "compare"))
     mode = parser.parse_args().mode
     try:
-        data = json.loads(sys.stdin.buffer.read().decode(), object_pairs_hook=unique)
+        data = _loads(sys.stdin.buffer.read().decode(), object_pairs_hook=unique)
         if not isinstance(data, dict):
             raise ValueError
         encode(data)  # Reject non-finite numbers and unpaired surrogate escapes.

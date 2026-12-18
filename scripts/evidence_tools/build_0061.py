@@ -18,6 +18,19 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
+def _reject_non_finite(token: str) -> Any:
+    """Reject NaN and Infinity in JSON input: they are not JSON numbers."""
+    raise ValueError(f"non-finite JSON number: {token}")
+
+
+def _loads(text: str | bytes, **options: Any) -> Any:
+    return json.loads(text, parse_constant=_reject_non_finite, **options)
+
+
+def _load(stream: Any, **options: Any) -> Any:
+    return json.load(stream, parse_constant=_reject_non_finite, **options)
+
+
 type Row = dict[str, Any]
 TASK = "OCOR-DEV-0061"
 CODE = "4ab9cafc0935fc62e8a8862f582330522793a885"
@@ -435,7 +448,7 @@ def artifact(
         if result["failed"] or result["skipped"]:
             entry["status"] = "FAIL"
     elif label == "full-suite-campaign-result":
-        res = json.loads(data)
+        res = _loads(data)
         c = res["counts"]
         if (
             res["status"] != "PASS"
@@ -452,10 +465,10 @@ def artifact(
             not_executed=0,
         )
     elif label in ("session-teardown-result", "exact-junit-union"):
-        if json.loads(data)["status"] != "PASS":
+        if _loads(data)["status"] != "PASS":
             entry["status"] = "FAIL"
     elif label == "mutation-probe-result":
-        probe = json.loads(data)
+        probe = _loads(data)
         total = len(probe["mutants"])
         failed = len(probe["survivors"])
         entry["result"] = dict(mutants=total, killed=total - failed, failed=failed)
@@ -465,7 +478,7 @@ def artifact(
 
 
 def command_rows(files: dict[str, bytes], log: Log) -> list[Row]:
-    rows = json.loads(files["q/commands.json"])
+    rows = _loads(files["q/commands.json"])
     worktree = rows[2]["command"][0].removesuffix("/ocor-runtime/.venv/bin/python")
     home = Path(worktree).parents[4]
     entries = []
@@ -578,7 +591,7 @@ def build(root: Path) -> tuple[bytes, bytes, bytes]:
         "inputs_tree": tree.decode().strip(),
         **{p: sha(b) for p, b in blobs.items()},
     }
-    meta = json.loads(files["evidence_meta.json"])
+    meta = _loads(files["evidence_meta.json"])
     record = {
         "schema_version": "1.0",
         "task_id": TASK,
@@ -606,7 +619,7 @@ def build(root: Path) -> tuple[bytes, bytes, bytes]:
         "observations": observations,
         "tdd": dict(meta["tdd"], red_raw_sha256=red_digest),
         "sealed_dependencies": meta["sealed_dependencies"],
-        "session_teardown": json.loads(files["q/teardown.json"]),
+        "session_teardown": _loads(files["q/teardown.json"]),
         "design": meta["design"],
         "normative_interpretations": meta["normative_interpretations"],
         "residual_risks": meta["residual_risks"],
@@ -644,7 +657,7 @@ def main() -> int:
     try:
         _, archive = sys.argv
         ev, raw, _ = build(Path(archive))
-        record = json.loads(ev)
+        record = _loads(ev)
         result = next(
             c["result"] for c in record["commands"] if c["label"] == "task-junit"
         )
@@ -923,7 +936,7 @@ def rem0051_manifest_prepend(
     if not isinstance(data, bytes) or not isinstance(raw, bytes):
         raise ValueError("expected the record and raw bytes")
     try:
-        manifest = json.loads(original)
+        manifest = _loads(original)
     except json.JSONDecodeError as error:
         raise ValueError("invalid manifest JSON") from error
     if not isinstance(manifest, dict) or not isinstance(manifest.get("artifacts"), list):
@@ -938,7 +951,7 @@ def rem0051_manifest_prepend(
         {"path": new_name, "sha256": sha(data), "task_id": task_id},
         {"path": f"{stem}.log", "sha256": sha(raw), "task_id": f"{task_id}-RAW"},
     ] + manifest["artifacts"]
-    sort = original == json.dumps(json.loads(original), indent=2, sort_keys=True) + "\n"
+    sort = original == json.dumps(_loads(original), indent=2, sort_keys=True) + "\n"
     return json.dumps(manifest, indent=2, sort_keys=sort) + "\n"
 
 
@@ -1043,7 +1056,7 @@ def rem0051r2_typed_status(log_text: str) -> dict[str, str]:
     if not isinstance(log_text, str):
         raise ValueError("expected the typed check log text")
     try:
-        payload = json.loads(log_text)
+        payload = _loads(log_text)
     except json.JSONDecodeError as error:
         raise ValueError("invalid typed check log JSON") from error
     if not isinstance(payload, dict):

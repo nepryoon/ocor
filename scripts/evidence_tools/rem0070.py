@@ -16,11 +16,26 @@ does not reproduce the exit code.
 
 from __future__ import annotations
 
+from typing import Any
+
 import hashlib
 import json
 import re
 from collections import Counter
 from collections.abc import Callable, Mapping
+
+def _reject_non_finite(token: str) -> Any:
+    """Reject NaN and Infinity in JSON input: they are not JSON numbers."""
+    raise ValueError(f"non-finite JSON number: {token}")
+
+
+def _loads(text: str | bytes, **options: Any) -> Any:
+    return json.loads(text, parse_constant=_reject_non_finite, **options)
+
+
+def _load(stream: Any, **options: Any) -> Any:
+    return json.load(stream, parse_constant=_reject_non_finite, **options)
+
 
 Row = dict[str, str]
 ScanRow = dict[str, object]
@@ -362,7 +377,7 @@ def scan_digests(
             receipt_ok = True
     if receipt_ok:
         try:
-            receipt = json.loads(_scan_decode(archive[gate_path], gate_path))
+            receipt = _loads(_scan_decode(archive[gate_path], gate_path))
         except json.JSONDecodeError as error:
             raise ValueError(f"{gate_path} is not valid JSON") from error
         receipt_document = _scan_mapping(receipt, gate_path)

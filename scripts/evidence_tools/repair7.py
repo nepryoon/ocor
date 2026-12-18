@@ -23,7 +23,20 @@ from __future__ import annotations
 
 import hashlib
 import json
-from typing import Mapping, TypedDict
+from typing import Any, Mapping, TypedDict
+
+def _reject_non_finite(token: str) -> Any:
+    """Reject NaN and Infinity in JSON input: they are not JSON numbers."""
+    raise ValueError(f"non-finite JSON number: {token}")
+
+
+def _loads(text: str | bytes, **options: Any) -> Any:
+    return json.loads(text, parse_constant=_reject_non_finite, **options)
+
+
+def _load(stream: Any, **options: Any) -> Any:
+    return json.load(stream, parse_constant=_reject_non_finite, **options)
+
 
 EVIDENCE = "reports/evidence/G4/OCOR-DEV-0048.json"
 RAW = "reports/evidence/G4/OCOR-DEV-0048.log"
@@ -150,7 +163,7 @@ def raw_entries(raw: object) -> list[dict[str, str]]:
     entries: list[dict[str, str]] = []
     for number, line in enumerate(text.splitlines(), start=1):
         try:
-            value = json.loads(line)
+            value = _loads(line)
         except json.JSONDecodeError:
             raise ValueError(f"raw: line {number} is not JSON") from None
         row = _mapping(value, f"raw line {number}")
