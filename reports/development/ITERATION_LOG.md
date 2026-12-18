@@ -22214,3 +22214,343 @@ leggere il verdetto di OCOR-DEV-REM-0073-293dc969b156-0 in ~/.ocor-codex/verdict
   aperta. L'integrazione richiede l'allineamento a origin/main (merge non di soli
   metadati), una nuova campagna qualificante e una nuova verifica.
 - Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-17T04:02:23Z — REM-0075 iterazione 16 e attesa di REM-0074
+
+- OpenCode, modello opencode-go/subq-savant-1.4-free, fornitore Subquadratic
+  (SUBQ-IMPLEMENTATORE, 2026-12-16). Implementatore di questa iterazione; i lavori
+  precedenti della riga 186 sono di Codex (OpenAI, gpt-6.3-astra).
+- OCOR-DEV-REM-0075, branch governed/ocor-dev-rem-0075-evidence-tools, commit
+  b56eff84e360082b6361011aedaef90d80ebafac: portata la proiezione marker_repair in
+  scripts/evidence_tools/rem0019.py. Verifica le 28 sezioni del
+  historical-marker-repair.log contro i digest dichiarati e l'ordine atteso, incrocia la
+  corrispondenza del WIP con assertion-map.json (digest, 72 funzioni, 2 asserzioni
+  sostituite) e i 390 casi raccolti con collection-identity.json, e proietta la voce
+  tdd.BACKUP_CIPHERTEXT_MARKER del record di 0019. RED 19 FAILED con AttributeError
+  (uscita normalizzata sha256 ecacedd2…b56d), GREEN 19 PASS (sha256 8c1d95d0…8eb2).
+  Regressione 737 PASS, zero skip; ruff, mypy strict, language policy, validatore del
+  piano (37 PASS, 2 NOT_EXECUTED) e guard dell'aggregato (74 PASS, 558 sottocasi)
+  verdi. Nessuna PR né CI per questo passo.
+- OCOR-DEV-REM-0074: resta in attesa della decisione REM-0074-INTEGRATION-FORK. La
+  richiesta è pubblicata sul branch governed/decision-request-rem0074-integration-fork
+  (commit e34b9037f1625c848c874f4a137df0776b337bb2, sha256 del file
+  2240b4d8aab3c63d642bbeae814f3bb6e78a022bf5dd363e98cecc8d551d71e8, PR #1045) e in
+  questo state sync è registrata nel registro `blockers`. Il candidato sigillato
+  a378918827d43e44257a3169125dd5320a7f9681 non si allinea, non si pubblica e non si
+  integra finché la decisione non è presa.
+- Prossima azione: riprendere OCOR-DEV-REM-0075 da b56eff84 in
+  .ocor/worktrees/rem-0075-evidence-tools, iterazione 17: portare i restanti script del
+  marker (modules.py, run_nodes.py) e il resto del raw della riga 186.
+- Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-17T04:39:00Z — REM-0075 iterazione 17: decisioni di esecuzione del marker
+
+- OpenCode, modello opencode-go/subq-savant-1.4-free, fornitore Subquadratic
+  (SUBQ-IMPLEMENTATORE, 2026-12-16). Implementatore di questa iterazione; i lavori
+  precedenti della riga 186 sono di Codex (OpenAI, gpt-6.3-astra).
+- OCOR-DEV-REM-0075, branch governed/ocor-dev-rem-0075-evidence-tools, commit
+  cf8fd7ba1621cab53b633f40e53c122cda1c0600: portate in
+  scripts/evidence_tools/rem0019.py le sole decisioni pure di modules.py e
+  run_nodes.py (tempi medi per caso, previsione dell'allineamento Helm, residuo
+  delle risorse, riga di progresso e stato finale, limite del run, comando pytest,
+  risultato canonico del run). Nessuna funzione legge file o avvia processi.
+  RED 8 FAILED (AttributeError), GREEN 9 PASS; modulo 134 PASS, zero skip;
+  regressione 745 PASS; ruff, mypy strict, language policy, piano (37 PASS,
+  2 NOT_EXECUTED) e guard dell'aggregato (74 PASS, 558 sottocasi) verdi.
+- Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-17T05:02:00Z — REM-0075 iterazione 18: documento raw e risultati di requisito
+
+- OpenCode, modello opencode-go/subq-savant-1.4-free, fornitore Subquadratic
+  (SUBQ-IMPLEMENTATORE, 2026-12-16). Implementatore di questa iterazione; i lavori
+  precedenti della riga 186 sono di Codex (OpenAI, gpt-6.3-astra).
+- OCOR-DEV-REM-0075, branch governed/ocor-dev-rem-0075-evidence-tools, commit
+  0ca93d35cb11881859fed5c84bdec0dbe5695109: portate in
+  scripts/evidence_tools/rem0019.py redact, raw_entry, raw_document, raw_entries
+  e requirement_results. RED 5 FAILED (AttributeError), GREEN 5 PASS; modulo
+  139 PASS, zero skip; regressione 750 PASS; ruff, mypy strict, language policy,
+  piano (37 PASS, 2 NOT_EXECUTED), RCCAD, deriva degli input e guard
+  dell'aggregato (74 PASS, 558 sottocasi) verdi.
+- Oracoli archiviati: 622 righe del raw ricostruite byte per byte (7.053.249
+  byte, SHA-256 59dcafc2…823 uguale a raw_output_sha256 dei due record); 619
+  righe riprodotte identiche da raw_entry con segreti vuoti; le 72 voci di
+  requisito del record del marker riprodotte esattamente, 1950 casi passati.
+- Prossima azione: riprendere da 0ca93d35, iterazione 19: composizione dei record
+  del marker e redirezione del manifest, poi il resto del raw della riga 186.
+- Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-17T05:35:37Z — REM-0075 iterazione 19: composizione dei record del marker e redirezione del manifest
+
+- OpenCode, modello opencode-go/subq-savant-1.4-free, fornitore Subquadratic
+  (SUBQ-IMPLEMENTATORE, 2026-12-16). Implementatore di questa iterazione; i lavori
+  precedenti della riga 186 sono di Codex (OpenAI, gpt-6.3-astra).
+- OCOR-DEV-REM-0075, branch governed/ocor-dev-rem-0075-evidence-tools, commit
+  528e34a6b4e83631bfd169fbc147df23fe988e5a: portati in
+  scripts/evidence_tools/rem0019.py record_common, marker_requalified_record,
+  marker_rem_record e redirect_manifest. RED 4 FAILED (AttributeError), GREEN 4 PASS;
+  modulo 143 PASS, zero skip; regressione 754 PASS; ruff, mypy strict, language policy,
+  piano (37 PASS, 2 NOT_EXECUTED), RCCAD, deriva degli input e guard dell'aggregato
+  (74 PASS, 558 sottocasi) verdi.
+- Oracoli: identità, ingressi, previous_inputs, changed_inputs, not_claimed e prefisso
+  del residuo uguali al record sigillato del marker; una voce sintetica del manifest G4
+  ricostruita dai dati reali torna identica; il manifest completo è rifiutato perché
+  ambiguo (più voci per 0049), comportamento più restrittivo registrato nel dossier.
+- Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-17T05:55:01Z — REM-0075 iterazione 20: blocco full_regression dai pezzi archiviati
+
+- OpenCode, modello opencode-go/subq-savant-1.4-free, fornitore Subquadratic
+  (SUBQ-IMPLEMENTATORE, 2026-12-16).
+- OCOR-DEV-REM-0075, commit eef80b1483d02a3be23c9f0778f55773ddf450a2: portata
+  full_regression in scripts/evidence_tools/rem0019.py. RED 1 FAILED (AttributeError),
+  GREEN 1 PASS; modulo 144 PASS, zero skip; regressione 755 PASS; stessi gate verdi.
+- Oracolo: il blocco full_regression del record archiviato di 0049 è ricostruito per
+  intero dal raw conservato (622 voci), con i 91 artefatti, l'unione, le risorse, i
+  campi del comando e i rapporti; confronto di uguaglianza dell'intero blocco.
+- Limite registrato: le voci del ciclo ATTEMPTS della sorgente non hanno oracolo
+  archiviato; la loro proiezione segue la sola logica della sorgente.
+- Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-17T06:07:13Z — REM-0075 iterazione 21: proiezione dei tentativi non qualificanti
+
+- OpenCode, modello opencode-go/subq-savant-1.4-free, fornitore Subquadratic
+  (SUBQ-IMPLEMENTATORE, 2026-12-16).
+- OCOR-DEV-REM-0075, commit f0b6e0be5e0da08d9c8ff150e1d77dc813b27374: portati
+  attempt_descriptors (unione dei tentativi fissi con quelli del ciclo marker
+  diagnosticati, file laterali saltati, diagnosi obbligatoria, ciclo 1) e
+  attempts_projection (voce composta da result, log, JUnit facoltativo ed extra,
+  digest da raw_entry, validazione chiusa). RED 2 FAILED (AttributeError), GREEN 2 PASS;
+  modulo 146 PASS, zero skip; regressione 757 PASS; stessi gate verdi.
+- Nessun oracolo archiviato per questa proiezione, come già registrato all'iterazione
+  20: i test usano dati sintetici e le regole della sorgente, con controprove sui
+  campi chiusi, i tipi, i numeri finiti e i digest.
+- Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-17T06:53:04Z — REM-0075 iterazione 22: comandi dei gate e preparazione della regressione completa
+
+- OpenCode, modello opencode-go/subq-savant-1.4-free, fornitore Subquadratic
+  (SUBQ-IMPLEMENTATORE, 2026-12-16).
+- OCOR-DEV-REM-0075, commit f01ba51d73f59b95abf3777b2deb9ffa1e03fcab: portati
+  gate_commands e full_preparation in scripts/evidence_tools/rem0019.py. RED 2 FAILED
+  (AttributeError), GREEN 2 PASS; modulo 148 PASS, zero skip; regressione 759 PASS;
+  ruff, mypy strict, language policy, piano (37 PASS, 2 NOT_EXECUTED), RCCAD, deriva
+  degli input e guard dell'aggregato (74 PASS, 558 sottocasi) verdi.
+- Oracoli: nessuna voce gate-*, full-prepare-* o full-environment nel raw G4
+  depositato; i test usano dati sintetici e le regole della sorgente.
+- Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-17T07:02:42Z — REM-0075 iterazione 23: catture ausiliarie della riga 186
+
+- OpenCode, modello opencode-go/subq-savant-1.4-free, fornitore Subquadratic
+  (SUBQ-IMPLEMENTATORE, 2026-12-16).
+- OCOR-DEV-REM-0075, commit cffdea1ed712c9032fcf1800e1d3cfef1f3c9b0d: portati
+  artifact_capture (digest degli artefatti catturati, con redazione), reports_attempt_capture
+  (voci ordinate del tentativo dei rapporti, uscita 1 per i file falliti) e toolchain_check
+  (version_match e digest_match esattamente veri). RED 3 FAILED (AttributeError), GREEN 3 PASS;
+  modulo 151 PASS, zero skip; regressione 762 PASS; stessi gate verdi, deriva PASS con 980
+  ingressi.
+- La riga 186 ha ora le catture ausiliarie. Nessun oracolo archiviato per queste voci:
+  i test usano dati sintetici e le regole della sorgente.
+- Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-17T07:39:42Z — REM-0075 iterazione 24: documento dei gate e copie conservate dei report
+
+- OpenCode, modello opencode-go/subq-savant-1.4-free, fornitore Subquadratic
+  (SUBQ-IMPLEMENTATORE, 2026-12-16). Implementatore di questa iterazione; i lavori
+  precedenti sono di Codex (OpenAI, gpt-6.3-astra).
+- OCOR-DEV-REM-0075, branch governed/ocor-dev-rem-0075-evidence-tools, commit
+  1bbd9407: portati in scripts/evidence_tools/rem0019.py gate_result e gates_document
+  (riga 203, gates.py) e generated_reports (parte residua della riga 188,
+  qualification_reports.py). RED 3 FAILED (AttributeError, uscita sha256
+  0a07d20d…5be1), GREEN 3 PASS; modulo 154 PASS, zero skip; regressione 765 PASS;
+  ruff, mypy strict, language policy, piano (37 PASS, 2 NOT_EXECUTED), RCCAD, deriva
+  degli input e guard dell'aggregato (74 PASS, 558 sottocasi) verdi.
+- Nessun oracolo archiviato per queste voci: i test usano dati sintetici e le regole
+  della sorgente.
+- Prossima azione: riprendere da 1bbd9407, iterazione 25, ricalcolando l'inventario
+  residuo e portando il prossimo script del marker con sorgente presente.
+- Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-17T09:14:02Z — REM-0075 iterazione 25: unione JUnit del candidato ricalcolata
+
+- OpenCode, modello opencode-go/subq-savant-1.4-free, fornitore Subquadratic
+  (SUBQ-IMPLEMENTATORE, 2026-12-16). Implementatore di questa iterazione; i lavori
+  precedenti sono di Codex (OpenAI, gpt-6.3-astra).
+- OCOR-DEV-REM-0075, branch governed/ocor-dev-rem-0075-evidence-tools, commit
+  f262be1d: inventario residuo rimisurato (205 righe, 156 residue, 143 presenti in
+  posizione originale con digest coincidente, 13 coperte dalle fonti alternative,
+  nessun digest difforme) e portati in scripts/evidence_tools/rem0019.py
+  case_identity, junit_identities e collection_union dal sesto passo della riga 186
+  (rem0019-assembly-20261014/check.py). RED 3 FAILED (AttributeError), GREEN 3 PASS;
+  modulo 157 PASS, zero skip; regressione 768 PASS; gate verdi.
+- La voce `union` archiviata del record si ricalcola dai 2224 node id raccolti e dal
+  JUnit completo: nessuna mancante, in più o duplicata, esatta. Controprove
+  deterministiche per voce tolta, duplicata e sostituita.
+- Prossima azione: riprendere da f262be1d, iterazione 26, ricalcolando l'inventario
+  residuo e portando il prossimo script del marker con sorgente presente.
+- Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-17T09:40:00Z — REM-0075 iterazione 26: invarianti di proprietà della fixture kind
+
+- OpenCode, modello opencode-go/subq-savant-1.4-free, fornitore Subquadratic
+  (SUBQ-IMPLEMENTATORE, 2026-12-16). Implementatore di questa iterazione; i lavori
+  precedenti sono di Codex (OpenAI, gpt-6.3-astra).
+- OCOR-DEV-REM-0075, branch governed/ocor-dev-rem-0075-evidence-tools, commit
+  67a52b4e: portati in scripts/evidence_tools/rem0019.py fixture_lifecycle e
+  fixture_cleanup_ok dal settimo script del raw del marker con sorgente presente e
+  digest coincidente, rem0019-kind-fix-20261013/test_fixture_cleanup.py (riga 172,
+  SHA-256 e6b0bf5c…, riscontro r1-marker.log:551, test_sources di
+  tdd.KIND_NODE_AND_FIXTURE). RED 11 FAILED (AttributeError, uscita sha256
+  7edfb492…), GREEN 11 PASS (uscita sha256 a2c0b9ec…); modulo 168 PASS, zero skip;
+  regressione 779 PASS; ruff 0.13.1, mypy strict, language policy, piano (37 PASS,
+  2 NOT_EXECUTED), RCCAD, deriva degli input e guard dell'aggregato (74 PASS, 558
+  sottocasi) verdi.
+- Il modello riproduce gli otto casi del sorgente: cluster e volume tornano al
+  valore iniziale, un cluster non preesistente non lascia attacco ed emette la
+  cancellazione, un cluster preesistente si conserva. La distribuzione storica del
+  RED del raw non è riprodotta; i file JSON del probe live non sono nel repository.
+- Prossima azione: riprendere da 67a52b4e, iterazione 27, ricalcolando l'inventario
+  residuo e portando il prossimo script del marker con sorgente presente.
+- Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-17T11:33:00Z — ACCELERAZIONE-POC: pubblicate due decision request
+
+- OpenCode, modello opencode-go/subq-savant-1.4-free, fornitore Subquadratic
+  (SUBQ-IMPLEMENTATORE, 2026-12-16). Decisione ACCELERAZIONE-POC (2026-12-17).
+- Pubblicate, ciascuna sul proprio branch e con una pull request in bozza, due
+  decision request richieste dalla decisione prima di proseguire
+  OCOR-DEV-REM-0075:
+  - REM-0074-INTEGRATION-FORK-REFORMULATION, branch
+    governed/decision-request-rem0074-integration-fork-reformulation, commit
+    a695ad4d6a9412dbd622404151eeda645ba2b29f, sha256
+    c69ac3c3d6470e603be783ab083389c5e1ba2b0f44f00444b61fb1901f3f3298, PR #1052:
+    riformulazione dopo il rinvio del 2026-12-17, con le misure eseguite sul merge
+    locale di origin/main con il candidato sigillato di OCOR-DEV-REM-0074 e la
+    soluzione completa fra le opzioni;
+  - REM-0075-TRANSFER-PERIMETER, branch
+    governed/decision-request-rem0075-transfer-perimeter, commit
+    fb1a8db958f240412242e6e75d07d8314395d760, sha256
+    bfa15c3102f14915a463d944bed7bec73fb603ec4927dc64449cb6b742d59992, PR #1053:
+    perimetro del trasferimento degli strumenti di evidenza, con le misure del
+    contratto all'HEAD 96615f16 e tre opzioni.
+- Le due voci sono registrate in blockers con stato
+  OPEN_PO_NORMATIVE_DECISION_REQUIRED. Nessuna opzione e' attuata.
+- Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-18T07:00:00Z - REM-0075 riparazione 1: parita' dei port e decision request
+
+- Implementatore: OpenCode, modello opencode-go/subq-savant-1.4-free, fornitore Subquadratic
+  (SUBQ-IMPLEMENTATORE, 2026-12-16). Verdetto `NO_GO` `OCOR-DEV-REM-0075-803ee4035f07-0`
+  (verifier OpenCode con Kimi K3.1 Pro, Moonshot AI) sull'HEAD 803ee403; analisi successiva di
+  Claude Code, claude-fable-5-2, effort max (Anthropic).
+- Riparati con RED/GREEN, nel worktree .ocor/worktrees/rem-0075-evidence-tools:
+  - `scripts/evidence_tools/check_evidence.py` `verify_mutants`: ripristinato il rifiuto del
+    probe vuoto della sorgente; `results` validato solo nel ramo di riparazione, l'unico in cui
+    la sorgente lo legge; probe non oggetto respinto con l'errore tipizzato invece di
+    AttributeError.
+  - `scripts/evidence_tools/rem0046.py` `remediation_bindings`: `requirement_id` nullo o
+    assente non produce legame, come la sorgente che converte None in stringa; un tipo diverso
+    resta rifiutato. Motivo: i record sigillati di REM-0044 e REM-0045 hanno casi legati a un
+    elemento normativo con identificativo nullo.
+  - Test: `reports/tests/test_rem0075_check_evidence.py` e `reports/tests/test_rem0075_rem0046.py`,
+    con asserzioni esatte al posto di `assert errors`.
+- RED all'HEAD 803ee403 senza la correzione: 9 failed, 361 passed. GREEN: 370 passed.
+  Suite dei test REM-0075: 1774 passed, zero skip. mypy e ruff PASS sui file cambiati.
+- Commit della riparazione: ccf1447c651d73f1285fff54236717a72dc91f42, pubblicato sul branch
+  dell'unita'.
+- Pubblicata la decision request REM-0075-EVIDENCE-AND-PARITY (tre quesiti collegati: legame
+  campagna/HEAD, prova live dei dinieghi SPIRE, regola di parita' dei port), branch
+  governed/decision-request-rem0075-evidence-and-parity, commit
+  ca603b0d0167d0aeb474e2c9143e1a94e62bfff2, sha256
+  0ff6e18e3e28afe316aaa14aa64dc7dc158dcf3f1dba56a5ef155cab495562b3, PR #1055. Registrata
+  in blockers con stato OPEN_PO_NORMATIVE_DECISION_REQUIRED. Nessuna opzione attuata.
+- Prossima azione: riprova differenziale di ogni strumento cambiato, indice di provenienza e
+  correzioni del dossier; la suite completa attende la decisione.
+- Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-18T10:35:00Z — REM-0075: inventario dell'autocontrollo completo e correzioni del dossier
+
+- Implementatore: OpenCode, modello opencode-go/subq-savant-1.4-free, fornitore Subquadratic
+  (SUBQ-IMPLEMENTATORE, 2026-12-16).
+- OCOR-DEV-REM-0075, branch governed/ocor-dev-rem-0075-evidence-tools, commit 862aa3a6:
+  depositato reports/tests/rem0075_self_check_inventory.py (dall'iterazione 42; solo
+  formattazione e annotazioni di tipo, uscita JSON identica d24059f6); inventario eseguito su
+  22 strumenti e 22 moduli di test: 619 funzioni, 119 percorsi con dati esterni, 52 senza un
+  test che ne nomini la funzione; corrette le affermazioni superate su remediation_bindings,
+  la sezione 42 duplicata e l'ordine storico 38/37; VF-005 non riprodotto; allowlist e file
+  di piano assestati (seconda esecuzione PASS, terza stabile).
+- Suite REM-0075 1813 PASS, zero skip; ruff 0.13.1 e mypy strict PASS; RCCAD
+  PASS_LOCAL_PRECHECK; guard dell'aggregato 659 PASS, 558 sottocasi, 2 skip per Node 20.20.2
+  e tsc assenti dalla shell.
+- Prossima azione: record OCOR-DEV-REM-0075.json con la tabella dell'autocontrollo e le
+  scansioni; campagna e verifica attendono la decisione su REM-0075-EVIDENCE-AND-PARITY.
+- Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-18T15:32:59Z - REM-0075: NO_GO ripetuto nella classe dei depositi; nessun ciclo 2; aperta REM-0075-REDESIGN
+
+- Implementatore: OpenCode, modello opencode-go/subq-savant-1.4-free, fornitore Subquadratic
+  (SUBQ-IMPLEMENTATORE, 2026-12-16). Verifier dei due verdetti: OpenCode con Kimi K3.1 Pro
+  (Moonshot AI). Analisi dopo il NO_GO: Claude Code, claude-fable-5-2, effort max (Anthropic).
+- OCOR-DEV-REM-0075, branch governed/ocor-dev-rem-0075-evidence-tools, HEAD
+  22c7474bf015d08a4ffd023e5f3400591fc6622b: il verdetto OCOR-DEV-REM-0075-22c7474bf015-1 e'
+  NO_GO (un bloccante high, due non bloccanti low). Il bloccante VF-001 e' della stessa classe
+  DEPOSITI-REDATTI del bloccante VF-003 del verdetto OCOR-DEV-REM-0075-803ee4035f07-0: per
+  DECISIONI-AL-PO (2026-11-16), punto 2, non c'e' un ciclo di riparazione 2 e l'unita' torna al
+  progetto. La campagna non si trasferisce.
+- Pubblicata la richiesta REM-0075-REDESIGN, branch governed/decision-request-rem0075-redesign,
+  commit 79b17fc04afad21b9037968b8acd6dad669710c7, sha256
+  248bcdd591bb7a2e0152ac477b78e573eeafd283dc76a81a01ca906ebd5e5ccc, PR #1058. Affianca i
+  finding per classe, riporta la causa comune e propone due opzioni per il quesito A (deposito
+  unico e controllo fail-closed; correzione dei soli casi) e tre per il quesito B (segnaposto
+  stabile per gli identificativi SPIFFE con join token; valori conservati dichiarati non
+  segreti; artefatti non depositati), ciascuna con il contratto, un esempio dal produttore al
+  consumatore e il costo stimato.
+- Registrata in blockers con stato OPEN_PO_NORMATIVE_DECISION_REQUIRED. Nessuna opzione attuata.
+  L'analisi post-NO_GO e' letta per intero; se ne seguono la fermata e la richiesta unica, e non
+  le parti che essa stessa segna come ipotesi non confermate.
+- Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-18T16:17:58Z - Pubblicate G6-PRE-CAMPAIGN-ORDER e G7-QUALIFICATION-PERIMETER
+
+- Implementatore: OpenCode, modello opencode-go/subq-savant-1.4-free, fornitore Subquadratic
+  (SUBQ-IMPLEMENTATORE, 2026-12-16).
+- In attuazione di RIORDINO-G6 (2026-12-18) e PERIMETRO-G7 (2026-12-18): pubblicate due
+  decision request. G6-PRE-CAMPAIGN-ORDER, branch governed/decision-request-g6-pre-campaign-order,
+  commit 70b3359280236f94fed52f5633ab41c174ecb12e, sha256
+  2e3ef8e2ab9525cd601b211866734923485492ef0d46f24a1185469d7e3e9ddc. G7-QUALIFICATION-PERIMETER,
+  branch governed/decision-request-g7-qualification-perimeter, commit
+  4247e608bc579a8e963132791427c0f21a1ac82e, sha256
+  1997dcdd203ca51fc1bbde5e8369fb5449d91271f9d9b29d30cd002848a7e5ba.
+- Entrambe registrate nel registro blockers con stato OPEN_PO_NORMATIVE_DECISION_REQUIRED e quattro
+  opzioni numerate, nel formato prescritto; nessuna opzione attuata.
+- Misure: 13 unita' non integrate prima delle campagne di G6, con 54 iterazioni stimate (8 stime
+  senza fonte, dichiarate); 285 requisiti, di cui 192 PoC esatti, 25 misti con PoC e 68 senza PoC,
+  tutti con coppia post-PoC; nessuna campagna di G6 dipende da uno dei 68.
+- Gate locali di state sync sull'HEAD del branch: 16 PASS (inputs 8/8, verify.py, drift, language,
+  ruff, plan, rccad, cinque validazioni runtime evidence, mypy, current evidence head, registry
+  check, change scope). Suite completa NOT_EXECUTED: checkpoint di solo stato, nessuna modifica a
+  codice o test.
+- Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-18T21:40:00Z - REM-0075-REDESIGN decisa: A1 e B1; verifica di REM-0075 in attesa del verifier
+
+- Implementatore: OpenCode, modello opencode-go/subq-savant-1.4-free, fornitore Subquadratic
+  (SUBQ-IMPLEMENTATORE, 2026-12-16).
+- Registrate nel registro blockers le dispositioni gia' presenti nel preambolo:
+  REM-0075-REDESIGN (A1, B1), REM-0075-EVIDENCE-AND-PARITY (A1, B1, C1),
+  REM-0075-TRANSFER-PERIMETER (1), REM-0074-INTEGRATION-FORK-REFORMULATION (1) e
+  G6-PRE-CAMPAIGN-ORDER (3, ordine vigente di PERCORSO-G6). G7-QUALIFICATION-PERIMETER
+  resta rinviata per riformulazione e non e' registrata come decisa.
+- OCOR-DEV-REM-0075: la decisione REM-0075-REDESIGN e' attuata dal candidato all'HEAD
+  1792138c5cb6565d8f617feebe6e09b452e93f0c (campagna qualificante al commit
+  43b95364b67fa2511283676e317fb44af12a64c1). La verifica
+  OCOR-DEV-REM-0075-1792138c5cb6-1 e' parcheggiata: verifier OpenCode/Kimi K3.1 Pro
+  (Moonshot AI) senza quota al 2026-12-18 22:07 circa. Il branch
+  governed/ocor-dev-rem-0075-evidence-tools non si modifica durante l'attesa.
+- OCOR-DEV-REM-0074: sbloccata l'integrazione secondo
+  REM-0074-INTEGRATION-FORK-REFORMULATION (2026-12-17), opzione 1; e' il prossimo
+  lavoro eseguibile registrato nello stato.
+- Gate locali di state sync: `scripts/run_state_only_ci_path.py` (base origin/main) uscita 0,
+  tutti i gate del percorso rapido PASS, compresi i cinque programmi tracciati; suite completa
+  NOT_EXECUTED (checkpoint di solo stato, nessuna modifica a codice o test).
+- Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.

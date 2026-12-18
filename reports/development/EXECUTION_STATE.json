@@ -43,7 +43,7 @@
       "sha256": "07ff4af90ac470712cd8a80681ddde2a270bd315d3032f358c3113a58ba29c0d"
     },
     "boundary_oracles_authority": "OCOR-DEV-REM-0073-BOUNDARY-ORACLES",
-    "branch": "governed/ocor-dev-rem-0073-measured-weights",
+    "branch": "governed/ocor-dev-rem-0075-evidence-tools",
     "campaign": "PASS",
     "candidate_branch": "governed/ocor-dev-rem-0073-measured-weights",
     "candidate_branch_evidence": "governed/ocor-dev-rem-0073-measured-weights",
@@ -27257,7 +27257,7 @@
     "verified_head": null,
     "verify_request_id": null,
     "weights_sha256": "65a2e28fe98172b290b9d4185da295e838e468ce63bb16573ce8e6d2bead2d38",
-    "worktree": ".ocor/worktrees/rem-0073-measured-weights",
+    "worktree": ".ocor/worktrees/rem-0075-evidence-tools",
     "worktree_status": "CLEAN"
   },
   "backlog_escalations": {
@@ -29033,7 +29033,7 @@
       "terminal_disposition": "BLOCKED_NO_CYCLE_5"
     }
   },
-  "baseline_commit": "00a675b20d0716409a65326728d34227463f9af1",
+  "baseline_commit": "25a8478137b702c047df396a345b665cb1f3dc11",
   "blockers": [
     {
       "id": "GITHUB-BRANCH-PROTECTION-001",
@@ -44221,6 +44221,245 @@
       "title": "Ammissione dei lock nel bootstrap CI",
       "unit_branch": "governed/ocor-dev-rem-0073-measured-weights",
       "unit_head": "5635833ca313aa70aebe9e6f18a7b7fe4093d810"
+    },
+    {
+      "blocked_tasks": [
+        "OCOR-DEV-REM-0074"
+      ],
+      "created_at": "2026-12-17T04:02:23Z",
+      "decision_level": "NORMATIVE",
+      "evidence": {
+        "branch": "governed/decision-request-rem0074-integration-fork",
+        "commit": "e34b9037f1625c848c874f4a137df0776b337bb2",
+        "path": "reports/development/decision_requests/REM-0074-INTEGRATION-FORK.md",
+        "sha256": "2240b4d8aab3c63d642bbeae814f3bb6e78a022bf5dd363e98cecc8d551d71e8"
+      },
+      "id": "REM-0074-INTEGRATION-FORK",
+      "options": [
+        "1. Aggiornare la riconciliazione.",
+        "2. Rigenerare il record del candidato.",
+        "3. Ritirare il record del candidato."
+      ],
+      "po_decision": null,
+      "published_by": {
+        "agent": "OpenCode",
+        "model": "opencode-go/subq-savant-1.4-free",
+        "provider": "Subquadratic"
+      },
+      "question": "Come sbloccare l'integrazione di OCOR-DEV-REM-0074 quando il gate delle teste correnti rifiuta OCOR-DEV-0075 con TWO_SUCCESSORS sul risultato del merge con origin/main?",
+      "recommendation": "1",
+      "status": "OPEN_PO_NORMATIVE_DECISION_REQUIRED",
+      "summary": "Sul risultato del merge di origin/main nel candidato sigillato di OCOR-DEV-REM-0074 il gate delle teste correnti rifiuta OCOR-DEV-0075 con TWO_SUCCESSORS: due record correnti nominano lo stesso predecessore. La decisione sceglie come sbloccare l'integrazione senza riscrivere record sigillati.",
+      "title": "REM-0074, biforcazione della testa corrente di OCOR-DEV-0075 dopo l'allineamento a origin/main",
+      "unit_branch": "governed/ocor-dev-rem-0074-fable52-adoption",
+      "unit_head": "a378918827d43e44257a3169125dd5320a7f9681"
+    },
+    {
+      "blocked_tasks": [],
+      "created_at": "2026-12-17T11:33:00Z",
+      "decided_at": "2026-12-18",
+      "decision_level": "NORMATIVE",
+      "disposition_summary": "Integrazione di OCOR-DEV-REM-0074 sbloccata: allineamento non distruttivo a origin/main, gate e campagna sull'HEAD allineato, record di riqualifica con supersession, nuova verifica.",
+      "evidence": {
+        "branch": "governed/decision-request-rem0074-integration-fork-reformulation",
+        "commit": "a695ad4d6a9412dbd622404151eeda645ba2b29f",
+        "path": "reports/development/decision_requests/REM-0074-INTEGRATION-FORK-REFORMULATION.md",
+        "sha256": "c69ac3c3d6470e603be783ab083389c5e1ba2b0f44f00444b61fb1901f3f3298"
+      },
+      "id": "REM-0074-INTEGRATION-FORK-REFORMULATION",
+      "options": [
+        "1. Regola generale con riqualificazione sull'HEAD allineato.",
+        "2. Sola riconciliazione con prova rigenerata, deriva accettata come nota.",
+        "3. Rigenerare il record del candidato sull'HEAD allineato.",
+        "4. Ritirare il record del candidato.",
+        "5. Nessun cambiamento."
+      ],
+      "po_decision": "REM-0074-INTEGRATION-FORK-REFORMULATION (2026-12-17): opzione 1. Testo integrale nel preambolo del loop.",
+      "previously_blocked_tasks": [
+        "OCOR-DEV-REM-0074"
+      ],
+      "published_by": {
+        "agent": "OpenCode",
+        "model": "opencode-go/subq-savant-1.4-free",
+        "provider": "Subquadratic"
+      },
+      "question": "Come sbloccare l'integrazione di OCOR-DEV-REM-0074 quando, sul risultato del merge con origin/main, il gate delle teste correnti e quello della deriva rifiutano OCOR-DEV-0075 con TWO_SUCCESSORS e poi con un hash di input difforme?",
+      "recommendation": "Option 1: regola generale per le integrazioni con una riqualifica successiva sulla base, con riconciliazione aggiornata e riqualificazione sull'HEAD allineato.",
+      "status": "DECIDED_BY_PO",
+      "summary": "La richiesta precedente e' stata rinviata perche' mancava la soluzione completa. La nuova richiesta riporta le misure eseguite sul merge locale di origin/main con il candidato sigillato di OCOR-DEV-REM-0074: entrambi i gate falliscono; aggiornare la sola riconciliazione toglie la biforcazione ma non la deriva dell'input su reports/tests/test_kind_teardown_observation.py, che entrambe le parti hanno cambiato. Fra le opzioni c'e' la regola generale con la riqualificazione sull'HEAD allineato.",
+      "title": "REM-0074, biforcazione della testa corrente di OCOR-DEV-0075: regola generale per le integrazioni con una riqualifica successiva sulla base",
+      "unit_branch": "governed/ocor-dev-rem-0074-fable52-adoption",
+      "unit_head": "a378918827d43e44257a3169125dd5320a7f9681"
+    },
+    {
+      "blocked_tasks": [],
+      "created_at": "2026-12-17T11:33:00Z",
+      "decided_at": "2026-12-18",
+      "decision_level": "NORMATIVE",
+      "disposition_summary": "Perimetro del trasferimento degli strumenti di evidenza fissato; attuazione nel candidato dell'unit\u00e0.",
+      "evidence": {
+        "branch": "governed/decision-request-rem0075-transfer-perimeter",
+        "commit": "fb1a8db958f240412242e6e75d07d8314395d760",
+        "path": "reports/development/decision_requests/REM-0075-TRANSFER-PERIMETER.md",
+        "sha256": "bfa15c3102f14915a463d944bed7bec73fb603ec4927dc64449cb6b742d59992"
+      },
+      "id": "REM-0075-TRANSFER-PERIMETER",
+      "options": [
+        "1. Trasferimento completo.",
+        "2. Trasferire con prove solo cio' che e' citato o serve alle campagne, copie identiche per il resto.",
+        "3. Priorita' al consumatore, copie per tutto, port su richiesta."
+      ],
+      "po_decision": "REM-0075-TRANSFER-PERIMETER (2026-12-17): opzione 1. Testo integrale nel preambolo del loop.",
+      "published_by": {
+        "agent": "OpenCode",
+        "model": "opencode-go/subq-savant-1.4-free",
+        "provider": "Subquadratic"
+      },
+      "question": "Quale perimetro deve avere il trasferimento degli strumenti di evidenza in scripts/evidence_tools/ quando, delle 156 sorgenti residue, una sola e' citata dalla testa corrente di un task completato e nessuna serve oggi a un record di G6 o G7?",
+      "recommendation": "Option 3: copie identiche con indice di provenienza per tutte, port con prove su richiesta quando una campagna o una testa corrente cita una sorgente.",
+      "status": "DECIDED_BY_PO",
+      "summary": "Le misure sul contratto di OCOR-DEV-REM-0075 mostrano 156 righe residue, 14 sorgenti assenti dalla posizione originale, zero digest difformi, e una sola sorgente citata da una testa corrente. Il trasferimento e' al costo di circa 137-145 iterazioni stimate. La decisione sceglie se continuare il port completo, depositare copie senza prove per il non citato, o legare ogni port a una citazione reale.",
+      "title": "REM-0075, perimetro del trasferimento degli strumenti di evidenza",
+      "unit_branch": "governed/ocor-dev-rem-0075-evidence-tools",
+      "unit_head": "96615f167aa06e7f931fdc0f4484583a6473c448"
+    },
+    {
+      "blocked_tasks": [],
+      "created_at": "2026-12-18T07:00:00Z",
+      "decided_at": "2026-12-18",
+      "decision_level": "NORMATIVE",
+      "disposition_summary": "Registrata; l'attuazione e' nel candidato all'HEAD 1792138c5cb6, in attesa della verifica OCOR-DEV-REM-0075-1792138c5cb6-1.",
+      "evidence": {
+        "branch": "governed/decision-request-rem0075-evidence-and-parity",
+        "commit": "ca603b0d0167d0aeb474e2c9143e1a94e62bfff2",
+        "path": "reports/development/decision_requests/REM-0075-EVIDENCE-AND-PARITY.md",
+        "sha256": "0ff6e18e3e28afe316aaa14aa64dc7dc158dcf3f1dba56a5ef155cab495562b3"
+      },
+      "id": "REM-0075-EVIDENCE-AND-PARITY",
+      "options": [
+        "A1. Modello a due commit con commit di esecuzione dichiarato, diff limitato ai percorsi di evidenza.",
+        "A2. Autorizzazione puntuale del commit documentale 803ee403.",
+        "A3. Nessun cambiamento: campagna solo sull'HEAD esatto, esito fuori dal repository.",
+        "B1. Procedura versionata su stack SPIRE usa e getta per i tre stati, profili once e wait.",
+        "B2. Limite dichiarato e prova live differita alle campagne G6.",
+        "B3. Estensione dello stack standard con fault injection.",
+        "C1. Regola di parita' con tabella delle divergenze e test.",
+        "C2. Rigore mantenuto con eccezioni nominate e test.",
+        "C3. Nessun cambiamento."
+      ],
+      "po_decision": "REM-0075-EVIDENCE-AND-PARITY (2026-12-18): opzioni A1, B1 e C1. Testo integrale nel preambolo del loop.",
+      "previously_blocked_tasks": [
+        "OCOR-DEV-REM-0075"
+      ],
+      "published_by": {
+        "agent": "OpenCode",
+        "model": "opencode-go/subq-savant-1.4-free",
+        "provider": "Subquadratic"
+      },
+      "question": "Come si chiudono i tre quesiti che il verdetto ha lasciato aperti: come la campagna si lega all'HEAD verificato quando registrarla lo sposta, come si provano dal vivo i dinieghi SPIRE su uno stack che non offre quegli stati, e che cosa un port puo' rifiutare in piu' della sorgente quando la sorgente accetta forme presenti nell'evidenza sigillata?",
+      "recommendation": "Option A1 (B1, C1): due commit con commit di esecuzione dichiarato e controllo dei digest; prova live SPIRE su stack usa e getta; parita' dei port con tabella delle divergenze.",
+      "status": "DECIDED_BY_PO",
+      "summary": "Il NO_GO OCOR-DEV-REM-0075-803ee4035f07-0 ha quattro finding bloccanti: probe di mutazione vuoto accettato, campagna di un HEAD diverso, impronte finali e indice di provenienza mancanti, dinieghi SPIRE solo simulati. La riparazione con RED/GREEN e' avviata (head ccf1447c). La richiesta offre per ciascun quesito le opzioni, fra cui la soluzione completa: modello a due commit con commit di esecuzione dichiarato, procedura live su stack usa e getta, parita' dei port con tabella delle divergenze.",
+      "title": "REM-0075, legame fra campagna e HEAD verificato, prova live dei dinieghi SPIRE e parita' dei port",
+      "unit_branch": "governed/ocor-dev-rem-0075-evidence-tools",
+      "unit_head": "ccf1447c651d73f1285fff54236717a72dc91f42"
+    },
+    {
+      "blocked_tasks": [],
+      "created_at": "2026-12-18T15:32:59Z",
+      "decided_at": "2026-12-18",
+      "decision_level": "NORMATIVE",
+      "disposition_summary": "A1 e B1 attuate dal candidato all'HEAD 1792138c5cb6: campagna qualificante al commit 43b95364 e record rigenerato. In attesa della verifica OCOR-DEV-REM-0075-1792138c5cb6-1.",
+      "evidence": {
+        "branch": "governed/decision-request-rem0075-redesign",
+        "commit": "79b17fc04afad21b9037968b8acd6dad669710c7",
+        "path": "reports/development/decision_requests/REM-0075-REDESIGN.md",
+        "sha256": "248bcdd591bb7a2e0152ac477b78e573eeafd283dc76a81a01ca906ebd5e5ccc"
+      },
+      "id": "REM-0075-REDESIGN",
+      "options": [
+        "A1. Deposito unico, indice esatto e controllo fail-closed con prova positiva.",
+        "A2. Correzione dei soli casi dei due verdetti.",
+        "B1. Segnaposto stabile per gli identificativi SPIFFE con join token.",
+        "B2. Valori conservati, classe dichiarata non segreta.",
+        "B3. Artefatti non depositati."
+      ],
+      "po_decision": "REM-0075-REDESIGN (2026-12-18): opzione A1 (deposito unico versionato, indice esatto e controllo fail-closed con prova positiva) e opzione B1 (segnaposto stabile con classe dichiarata per gli identificativi SPIFFE di agente attestato). Testo integrale nel preambolo del loop.",
+      "previously_blocked_tasks": [
+        "OCOR-DEV-REM-0075"
+      ],
+      "published_by": {
+        "agent": "OpenCode",
+        "model": "opencode-go/subq-savant-1.4-free",
+        "provider": "Subquadratic"
+      },
+      "question": "Come si riprogetta il deposito dell'evidenza di OCOR-DEV-REM-0075, dopo che due verdetti consecutivi hanno trovato un bloccante nella classe DEPOSITI-REDATTI, e come si trattano gli identificativi SPIFFE che incorporano il join token?",
+      "recommendation": "Option A1 (B1): deposito unico con indice esatto e controllo fail-closed; segnaposto stabile per gli identificativi SPIFFE con join token.",
+      "status": "DECIDED_BY_PO",
+      "summary": "I verdetti OCOR-DEV-REM-0075-803ee4035f07-0 e OCOR-DEV-REM-0075-22c7474bf015-1 hanno un bloccante nella stessa classe DEPOSITI-REDATTI: indice di provenienza incompleto, poi byte non redatti, artefatti senza provenienza e scansione, controllo dei digest che verifica solo le voci presenti. La causa comune e' l'assenza di una procedura di deposito versionata, con un controllo fail-closed e con tracce generate. La richiesta offre due opzioni per il deposito e tre per gli identificativi con join token, ciascuna con contratto, esempio e costo.",
+      "title": "REM-0075, riprogettazione del deposito dell'evidenza e del controllo dell'indice",
+      "unit_branch": "governed/ocor-dev-rem-0075-evidence-tools",
+      "unit_head": "22c7474bf015d08a4ffd023e5f3400591fc6622b"
+    },
+    {
+      "blocked_tasks": [],
+      "created_at": "2026-12-18T16:17:58Z",
+      "decided_at": "2026-12-18",
+      "decision_level": "NORMATIVE",
+      "disposition_summary": "Ordine delle unita' pre-campagna confermato senza riordino.",
+      "evidence": {
+        "branch": "governed/decision-request-g6-pre-campaign-order",
+        "commit": "70b3359280236f94fed52f5633ab41c174ecb12e",
+        "path": "reports/development/decision_requests/G6-PRE-CAMPAIGN-ORDER.md",
+        "sha256": "2e3ef8e2ab9525cd601b211866734923485492ef0d46f24a1185469d7e3e9ddc"
+      },
+      "id": "G6-PRE-CAMPAIGN-ORDER",
+      "options": [
+        "1. (a) D1 e il contratto di B1/C1 in testa, poi le tre unita' di 0062 e il resto di B1/C1; una sola caratterizzazione A1 sul codice finale; 0062 prima campagna.",
+        "2. (b) Come (a), con A1 e la decisione sulle soglie divise per campagna, cosi' 0062 parte appena le sue unita' sono integrate.",
+        "3. (c) L'ordine vigente di PERCORSO-G6 (2026-12-10), senza riordino.",
+        "4. (d) La soluzione completa come la valuta l'implementatore: (a) resa esplicita."
+      ],
+      "po_decision": "G6-PRE-CAMPAIGN-ORDER (2026-12-18): opzione 3, l'ordine vigente di PERCORSO-G6 (2026-12-10). Testo integrale nel preambolo del loop.",
+      "published_by": {
+        "agent": "OpenCode",
+        "model": "opencode-go/subq-savant-1.4-free",
+        "provider": "Subquadratic"
+      },
+      "question": "In quale ordine eseguire le tredici unita' non ancora integrate prima delle campagne di G6, per anticipare la prima campagna qualificante, a cominciare da OCOR-DEV-0062?",
+      "recommendation": "Option 1: (a), D1 e B1/C1 in testa per anticipare la chiave di firma, le unita' di 0062 subito dopo, A1 per ultima sul codice finale.",
+      "status": "DECIDED_BY_PO",
+      "summary": "Nessun task G6/G7 nomina le unita' b-g nelle sue hard_dependencies; il registro blocca 0060, 0063, 0064 e 0065 su NCP-U15, 0060, 0063 e 0065 su NCP-U16 e 0063 su NCP-U17. Le tredici unita' hanno stime solo in parte: 2, 5, 5, 8, 4, 8 dal registro o dalle decisioni, le altre dal giudizio dell'implementatore. Poiche' PERCORSO-G6 vieta campagne h prima di tutte le b-g, le opzioni differiscono per il rischio, per le fermate e per quando la chiave di firma puo' essere creata, non per il numero di unita'.",
+      "title": "G6, ordine delle unita' non ancora integrate prima delle campagne"
+    },
+    {
+      "blocked_tasks": [],
+      "created_at": "2026-12-18T16:17:58Z",
+      "decision_level": "NORMATIVE",
+      "evidence": {
+        "branch": "governed/decision-request-g7-qualification-perimeter",
+        "commit": "4247e608bc579a8e963132791427c0f21a1ac82e",
+        "path": "reports/development/decision_requests/G7-QUALIFICATION-PERIMETER.md",
+        "sha256": "1997dcdd203ca51fc1bbde5e8369fb5449d91271f9d9b29d30cd002848a7e5ba"
+      },
+      "id": "G7-QUALIFICATION-PERIMETER",
+      "options": [
+        "1. (a) G7 qualifica i requisiti il cui rilascio comprende il PoC; gli altri restano nel registro con stato esplicito e coppia post-PoC.",
+        "2. (b) Come (a), ma i non PoC gia' implementati e con evidenza esistente si qualificano comunque in G7.",
+        "3. (c) Il perimetro vigente di 285 requisiti qualificati.",
+        "4. (d) La soluzione completa come la valuta l'implementatore: (a) resa esplicita."
+      ],
+      "po_decision": null,
+      "published_by": {
+        "agent": "OpenCode",
+        "model": "opencode-go/subq-savant-1.4-free",
+        "provider": "Subquadratic"
+      },
+      "question": "Quali requisiti deve qualificare G7 per il candidato PoC-GO, rispetto al rilascio che il registro dei requisiti assegna a ciascuno dei 285?",
+      "recommendation": "Option 1: (a), segue il rilascio del Register e BR-012 senza inventare un perimetro nuovo.",
+      "status": "OPEN_PO_NORMATIVE_DECISION_REQUIRED",
+      "summary": "Il backlog chiede a 0067 un registro di 285 righe qualificate e a 0069 285 risultati, mentre il piano parla di requisiti P0/PoC. Nel piano di tracciabilita' 192 requisiti hanno release PoC esatta, 25 un rilascio misto che contiene il PoC e 68 nessun PoC; la regola per classificare i misti non e' scritta. Tutti i 93 non esattamente PoC hanno una coppia post-PoC. Nessuna campagna di G6 dipende da uno dei 68; 65 di essi sono assegnati a 0067.",
+      "title": "G7, perimetro della qualifica rispetto al rilascio dei requisiti"
     }
   ],
   "checkpoint_before_rem0080_20261213": {
@@ -88756,8 +88995,8 @@
     "verifier_for_reserve_implementer_tasks": "First eligible provider in the verifier order; all implementers and providers declared in evidence/request; actual process/model/provider in the verdict"
   },
   "mandate_phase_status": "NORMATIVE_CONFORMANCE_PLAN_APPROVED_REMEDIATION_UNITS_IN_ORDER_G6_BEHIND_POINT_11",
-  "next_action": "Presentare la richiesta di verifica `-independence-recheck` di OCOR-DEV-REM-0074 sull'HEAD a378918827d43e44257a3169125dd5320a7f9681 (verifier Kimi K3.1 Pro, Moonshot AI, nominato da OPENCODE-RUOLI), poi riprendere OCOR-DEV-REM-0075 da 42b74569296f93189747f822f62db8abde118e3d. E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
-  "next_executable_action": "Presentare la richiesta di verifica `-independence-recheck` di OCOR-DEV-REM-0074 sull'HEAD a378918827d43e44257a3169125dd5320a7f9681 (verifier Kimi K3.1 Pro, Moonshot AI, nominato da OPENCODE-RUOLI), poi riprendere OCOR-DEV-REM-0075 da 42b74569296f93189747f822f62db8abde118e3d. E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
+  "next_action": "OCOR-DEV-REM-0074: riprendere l'integrazione del candidato con GO (a378918827d43e44257a3169125dd5320a7f9681) dopo REM-0074-INTEGRATION-FORK-REFORMULATION (2026-12-17), opzione 1: allineamento non distruttivo a origin/main, PRE-CAMPAIGN-GATE, campagna a quattro corsie e controllo distinto sull'HEAD allineato, record di riqualifica con supersession, nuova verifica. In parallelo OCOR-DEV-REM-0075 resta in attesa del verifier per OCOR-DEV-REM-0075-1792138c5cb6-1 (Kimi senza quota al 2026-12-18 22:07): branch invariato fino al verdetto. E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
+  "next_executable_action": "OCOR-DEV-REM-0074: riprendere l'integrazione del candidato con GO (a378918827d43e44257a3169125dd5320a7f9681) dopo REM-0074-INTEGRATION-FORK-REFORMULATION (2026-12-17), opzione 1: allineamento non distruttivo a origin/main, PRE-CAMPAIGN-GATE, campagna a quattro corsie e controllo distinto sull'HEAD allineato, record di riqualifica con supersession, nuova verifica. In parallelo OCOR-DEV-REM-0075 resta in attesa del verifier per OCOR-DEV-REM-0075-1792138c5cb6-1 (Kimi senza quota al 2026-12-18 22:07): branch invariato fino al verdetto. E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
   "ocor_dev_0055_status": {
     "branch": "task/OCOR-DEV-0055-retention-expiry-revocation-forgetting-legal-hold",
     "candidate_head": "48705277f453d8574eb6fe66c1b035e2f8a506f1",
@@ -139137,7 +139376,7 @@
         "verification": "NOT_EXECUTED"
       },
       "measured_against": "47b222ecb98896c4295d514d923bbf54f056ca03",
-      "next_action": "Integrare OCOR-DEV-REM-0074: la PR #1043 \u00e8 aperta dal branch governed/ocor-dev-rem-0074-fable52-adoption con il record sigillato su a378918827d43e44257a3169125dd5320a7f9681. Allineare il branch a origin/main con un merge non distruttivo, risolvere reports/planning/OCOR_PLAN_RUN_STATE.json con il validatore, rieseguire PRE-CAMPAIGN-GATE, la campagna a quattro corsie e il controllo distinto sull'HEAD allineato, depositare un record di riqualifica con supersession del record sigillato e chiedere una nuova verifica.",
+      "next_action": "OCOR-DEV-REM-0074: allineare il branch governed/ocor-dev-rem-0074-fable52-adoption a origin/main senza rebase o force-push, eseguire PRE-CAMPAIGN-GATE, la campagna a quattro corsie e il controllo distinto sull'HEAD allineato, rigenerare i record di riqualifica con supersession, poi chiedere una nuova verifica indipendente.",
       "phase": "CYCLE_3_INDEPENDENCE_RECHECK_SUSPENDED",
       "post_adoption": "Registrare le disposition delle sette richieste e le azioni GitHub riservate al PO dopo il merge. Nessun aggiornamento della baseline.",
       "pre_campaign_gate": "PASS",
@@ -139280,7 +139519,7 @@
       "source_pr": 599,
       "status": "GO_RECEIVED_INTEGRATION_PENDING_REALIGNMENT",
       "title": "Adozione della PR #599 e del controllo di allineamento",
-      "updated_at": "2026-12-17T02:53:21Z",
+      "updated_at": "2026-12-17T04:02:23Z",
       "verification": "NO_GO",
       "verifier_hold_authority": "CURSOR-FUORI-DAL-LOOP (2026-12-15)",
       "verify_request_id": "OCOR-DEV-REM-0074-a378918827d4-3",
@@ -139321,6 +139560,8 @@
       },
       "authority": "FABLE52-EVIDENCE-TOOLS-VERSIONING (2026-12-10), PERCORSO-G6 \u00a73, CONTINUITA-OPERATIVA \u00a71",
       "base_sha": "018c04106c8b0094253072518ef7d9ed6a0d1126",
+      "blocked_by": [],
+      "blocking_decision_request": null,
       "branch": "governed/ocor-dev-rem-0075-evidence-tools",
       "builder_0061": {
         "additional_tests": [
@@ -139437,8 +139678,8 @@
         "OCOR-DEV-REM-0075-ITERATION-LIMIT (2026-12-13)"
       ],
       "estimate_iterations": 3,
-      "estimated_remaining_iterations": 21,
-      "head_sha": "4d4120b5d3c00ff0112c52b2e8929d5259e1876f",
+      "estimated_remaining_iterations": 16,
+      "head_sha": "ccf1447c651d73f1285fff54236717a72dc91f42",
       "historical_sources": "Richiesta e pattern D04 di Claude Fable 5.2 (Anthropic), PR #599. Riscontri storici xAI nei log di REM-0068/0069. Nessun comando temporaneo eseguito. Port AST di Codex (OpenAI), confronto con le varianti REM-0051 e REM-0053. Sei copie dello scanner supply identiche al corpo del workflow. Port tipizzato di Codex (OpenAI). Nove sorgenti SPIRE ricondotte a due digest. Port tipizzato di Codex (OpenAI).",
       "id": "OCOR-DEV-REM-0075",
       "implementers": [
@@ -139575,6 +139816,14 @@
           "provider": "Subquadratic",
           "role": "primary implementer",
           "scope": "REM-0075, iterazione 15. Port dell'oracolo di backup e contratto sugli script della riga 186."
+        },
+        {
+          "agent": "OpenCode",
+          "effort": "NOT_EXPOSED_BY_RUNTIME",
+          "model": "opencode-go/subq-savant-1.4-free",
+          "provider": "Subquadratic",
+          "role": "primary implementer",
+          "scope": "REM-0075, iterazione 16. Proiezione marker_repair dal log della riparazione del marker, dal WIP e dalla mappa delle asserzioni."
         }
       ],
       "inventory": {
@@ -139601,7 +139850,7 @@
         "unmeasured_verifier": 21
       },
       "inventory_head": "4c11bf494dfb1bfd98dfa3076512bc05156acf6a",
-      "iteration": 15,
+      "iteration": 38,
       "iteration_10_results": {
         "checksum_passed": 8,
         "ci": "NOT_EXECUTED",
@@ -139893,6 +140142,418 @@
         },
         "test_module_sha256": "4123a29280bd712a45fa090ca6367cca6102ac437e1c502db17f9f86df668892"
       },
+      "iteration_16_results": {
+        "checksum_passed": 8,
+        "ci": "NOT_EXECUTED",
+        "combined": {
+          "command": "ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py --tb=short",
+          "exit_code": 0,
+          "passed": 737,
+          "skipped": 0
+        },
+        "commit": "b56eff84e360082b6361011aedaef90d80ebafac",
+        "full_suite": "NOT_EXECUTED",
+        "gates": {
+          "kind_teardown_guard": {
+            "passed": 74,
+            "subtests": 558
+          },
+          "language": "PASS",
+          "mypy_strict": "PASS",
+          "plan": {
+            "base": "018c04106c8b0094253072518ef7d9ed6a0d1126",
+            "counts": {
+              "NOT_EXECUTED": 2,
+              "PASS": 37
+            },
+            "verdict": "PASS"
+          },
+          "ruff": "PASS"
+        },
+        "green": {
+          "command": "ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0019.py -k marker_repair --tb=line",
+          "exit_code": 0,
+          "passed": 19,
+          "raw_sha256": "8c1d95d02287a1b1bd8a7301c415f32c0bcc12d964d3e52cefa7f76213228eb2",
+          "sha256_normalisation": "la sola durata finale della riga di riepilogo e tolta"
+        },
+        "module_sha256": "d730be907e65b325f2d0e17510bf1449aef70fee637e17330507e84e2d147fec",
+        "red": {
+          "command": "ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0019.py -k marker_repair --tb=line",
+          "exit_code": 1,
+          "failed": 19,
+          "first_run_raw_sha256": "278205a7e90105942f7118940a3de8baac4e7a74d1b5e145227566ee037ad370",
+          "raw_sha256": "ecacedd2ac144ad7ee15188dbef6111be7d0bfdebe154c9fde08ca676a0bf56d",
+          "reason": "AttributeError: module 'rem0019' has no attribute 'marker_repair'",
+          "sha256_normalisation": "la sola durata finale della riga di riepilogo e tolta"
+        },
+        "test_module_sha256": "e36377644a032ac20db0d9de42ca9a40f60e6206613a41714a900a14ce720e93"
+      },
+      "iteration_17_results": {
+        "commit": "cf8fd7ba1621cab53b633f40e53c122cda1c0600",
+        "gates": {
+          "kind_teardown_guard": {
+            "passed": 74,
+            "subtests": 558
+          },
+          "language": "PASS",
+          "mypy_strict": "PASS",
+          "plan": {
+            "base": "018c04106c8b0094253072518ef7d9ed6a0d1126",
+            "counts": {
+              "NOT_EXECUTED": 2,
+              "PASS": 37
+            },
+            "verdict": "PASS"
+          },
+          "ruff": "PASS"
+        },
+        "green": {
+          "command": "ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0019.py -k 'module or run_ or resource' --tb=line",
+          "exit_code": 0,
+          "passed": 9
+        },
+        "module_passed": 134,
+        "module_sha256": "090f0ab17b9d85e59b455938298984a6de094b908ef775269de0f919469815bc",
+        "red": {
+          "command": "ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0019.py -k 'module or run_ or resource' --tb=line",
+          "exit_code": 1,
+          "failed": 8,
+          "normalised_sha256": "caf849cc592acd639a2eb68a3aff4d317db86f3d76aa8ba8a55410434a0dd35e",
+          "raw_sha256": "d3236acfcae928b64bb7b26ee4f13caf2604ec3cbcb7e3dc5d583879156cca28",
+          "sha256_normalisation": "la sola durata finale della riga di riepilogo e tolta"
+        },
+        "regression": {
+          "passed": 745,
+          "skipped": 0
+        },
+        "test_module_sha256": "b979dd1ba6cd7e5616197576955d8bdf4a4dd3fd9c9129c5ef0c8191e4ab95dd",
+        "updated_at": "2026-12-17T04:39:00Z"
+      },
+      "iteration_18_results": {
+        "archived_oracles": {
+          "raw_entry_reproduced_rows": 619,
+          "raw_round_trip_bytes": 7053249,
+          "raw_rows": 622,
+          "raw_sha256": "59dcafc26ca4de88b41d44e3db74e78249be356a51fae517b0cd4b1be8e60823",
+          "requirement_passed": 1950,
+          "requirement_results": 72
+        },
+        "commit": "0ca93d35cb11881859fed5c84bdec0dbe5695109",
+        "gates": {
+          "drift": "PASS",
+          "kind_teardown_guard": {
+            "passed": 74,
+            "subtests": 558
+          },
+          "language": "PASS",
+          "mypy_strict": "PASS",
+          "plan": {
+            "base": "018c04106c8b0094253072518ef7d9ed6a0d1126",
+            "counts": {
+              "NOT_EXECUTED": 2,
+              "PASS": 37
+            },
+            "verdict": "PASS"
+          },
+          "rccad": "PASS_LOCAL_PRECHECK",
+          "ruff": "PASS"
+        },
+        "green": {
+          "command": "ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0019.py -k 'raw_ or redact or requirement_results' --tb=line",
+          "exit_code": 0,
+          "passed": 5
+        },
+        "module_passed": 139,
+        "module_sha256": "f244158ff4622e49f8dbf5e76840750d56b5035be1c185d425fd7418d2cb8af8",
+        "red": {
+          "command": "ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0019.py -k 'raw_ or redact or requirement_results' --tb=line",
+          "exit_code": 1,
+          "failed": 5,
+          "normalised_sha256": "30c85e55cfca680053973a5652420f5f558455501956441e10f3582e022da0bf",
+          "raw_sha256": "88d9b1731af4d5303d446ec42d7385826b42bcb8c0b2214c704cd19264dd7c42",
+          "sha256_normalisation": "la sola durata finale della riga di riepilogo e tolta"
+        },
+        "regression": {
+          "passed": 750,
+          "skipped": 0
+        },
+        "test_module_sha256": "57679990f9fa91decbf0697232d6786c2147025f4de90d88fe6dbbfb6a734a2e",
+        "updated_at": "2026-12-17T05:02:00Z"
+      },
+      "iteration_19_results": {
+        "commit": "528e34a6b4e83631bfd169fbc147df23fe988e5a",
+        "gates": {
+          "drift": "PASS",
+          "kind_teardown_guard": {
+            "passed": 74,
+            "subtests": 558
+          },
+          "language": "PASS",
+          "mypy_strict": "PASS",
+          "plan": {
+            "base": "018c04106c8b0094253072518ef7d9ed6a0d1126",
+            "counts": {
+              "NOT_EXECUTED": 2,
+              "PASS": 37
+            },
+            "verdict": "PASS"
+          },
+          "rccad": "PASS_LOCAL_PRECHECK",
+          "ruff": "PASS"
+        },
+        "green": {
+          "exit_code": 0,
+          "passed": 4
+        },
+        "implementer": {
+          "agent": "OpenCode",
+          "model": "opencode-go/subq-savant-1.4-free",
+          "provider": "Subquadratic"
+        },
+        "module_passed": 143,
+        "module_sha256": "22d0049d9a0ea1ef56288e5bb0e62b64b6ee1767c4c1278556193869940e8fca",
+        "red": {
+          "exit_code": 1,
+          "failed": 4,
+          "normalised_sha256": "1f6d278a1a0ece165b0503c76f6168c1affd2df102fb66fa33019b1d32e20aa8",
+          "raw_sha256": "a781da1248647819a7d89645781fbd70d3ed05fdc92d1260c5a33a25937a27be",
+          "sha256_normalisation": "la sola durata finale della riga di riepilogo e tolta"
+        },
+        "regression": {
+          "passed": 754,
+          "skipped": 0
+        },
+        "test_module_sha256": "ed297539a2528acebe7d5ac24859532dcaa6a36ea0cafc7552f0b93453b017d6",
+        "updated_at": "2026-12-17T06:35:37Z"
+      },
+      "iteration_20_results": {
+        "commit": "eef80b1483d02a3be23c9f0778f55773ddf450a2",
+        "gates": {
+          "drift": "PASS",
+          "kind_teardown_guard": {
+            "passed": 74,
+            "subtests": 558
+          },
+          "language": "PASS",
+          "mypy_strict": "PASS",
+          "plan": {
+            "base": "018c04106c8b0094253072518ef7d9ed6a0d1126",
+            "counts": {
+              "NOT_EXECUTED": 2,
+              "PASS": 37
+            },
+            "verdict": "PASS"
+          },
+          "rccad": "PASS_LOCAL_PRECHECK",
+          "ruff": "PASS"
+        },
+        "green": {
+          "exit_code": 0,
+          "normalised_sha256": "423b1d0e014eb1eab96f4420f7b344c2615be505dd574b756ac884826ca74f2d",
+          "passed": 1,
+          "raw_sha256": "d7d22b03a9b08687132e647ed1dd01c33a3860facb27a5b2cc5a2f3d51dda988"
+        },
+        "implementer": {
+          "agent": "OpenCode",
+          "model": "opencode-go/subq-savant-1.4-free",
+          "provider": "Subquadratic"
+        },
+        "module_passed": 144,
+        "module_sha256": "d27f75f3af1f292356a4f2694924ac02c3e4cf7801aca0a39bb538816d5d34e2",
+        "red": {
+          "exit_code": 1,
+          "failed": 1,
+          "normalised_sha256": "c730980b463ed49831575f236eb4d98f594acc0a6db166e09945b9b6f1bebab3",
+          "raw_sha256": "d3262d0b41013b983e11a09a17faacd8011b7f0fa2f183eec88e6f7ee0d9cc58",
+          "sha256_normalisation": "la sola durata finale della riga di riepilogo e tolta"
+        },
+        "regression": {
+          "passed": 755,
+          "skipped": 0
+        },
+        "test_module_sha256": "dfe88fa97de835a3bc6d013746e15582fe3d1fbe675d767b067acb8f8c4535ae",
+        "updated_at": "2026-12-17T06:55:01Z"
+      },
+      "iteration_21_results": {
+        "commit": "f0b6e0be5e0da08d9c8ff150e1d77dc813b27374",
+        "gates": {
+          "drift": "PASS",
+          "kind_teardown_guard": {
+            "passed": 74,
+            "subtests": 558
+          },
+          "language": "PASS",
+          "mypy_strict": "PASS",
+          "plan": {
+            "base": "018c04106c8b0094253072518ef7d9ed6a0d1126",
+            "counts": {
+              "NOT_EXECUTED": 2,
+              "PASS": 37
+            },
+            "verdict": "PASS"
+          },
+          "rccad": "PASS_LOCAL_PRECHECK",
+          "ruff": "PASS"
+        },
+        "green": {
+          "exit_code": 0,
+          "normalised_sha256": "c620b625158fd586af6e809407f910994b88053b7c26fea85cb23476de41a7b6",
+          "passed": 2
+        },
+        "implementer": {
+          "agent": "OpenCode",
+          "model": "opencode-go/subq-savant-1.4-free",
+          "provider": "Subquadratic"
+        },
+        "module_passed": 146,
+        "module_sha256": "28a6570701a01bfe30c59fbfc1d952683630751dcdf008537e3d61e7482f45f9",
+        "red": {
+          "exit_code": 1,
+          "failed": 2,
+          "normalised_sha256": "d1b9dd1505cbb53425673782f8c9f7d78d01ef8ea2162156ce498be2026fbdf6",
+          "sha256_normalisation": "la sola durata finale della riga di riepilogo e tolta; il raw non e stato conservato prima della correzione"
+        },
+        "regression": {
+          "passed": 757,
+          "skipped": 0
+        },
+        "test_module_sha256": "b5f7274731bc77f4e787eed49a6f3ef2aa99e9f783516053c7704a8a4a6a5518",
+        "updated_at": "2026-12-17T06:07:13Z"
+      },
+      "iteration_22_results": {
+        "commit": "f01ba51d73f59b95abf3777b2deb9ffa1e03fcab",
+        "gates": {
+          "drift": "PASS",
+          "kind_teardown_guard": {
+            "passed": 74,
+            "subtests": 558
+          },
+          "language": "PASS",
+          "mypy_strict": "PASS",
+          "plan": {
+            "base": "018c04106c8b0094253072518ef7d9ed6a0d1126",
+            "counts": {
+              "NOT_EXECUTED": 2,
+              "PASS": 37
+            },
+            "verdict": "PASS"
+          },
+          "rccad": "PASS_LOCAL_PRECHECK",
+          "ruff": "PASS"
+        },
+        "green": {
+          "exit_code": 0,
+          "normalised_sha256": "a4da25a066754c8adff45d6b67d0a93a95ae9b19b3e40c5beeea214f753d0989",
+          "passed": 2,
+          "raw_sha256": "ee2b982b40446ea65fe306ad0fa0acfa3badba8ccdff33d0459a1a848a96aedd"
+        },
+        "implementer": {
+          "agent": "OpenCode",
+          "model": "opencode-go/subq-savant-1.4-free",
+          "provider": "Subquadratic"
+        },
+        "module_passed": 148,
+        "module_sha256": "99f5ecc5e932e3b335e1d6543b1a711c86e03120cb7c6da5c724ae31893374e8",
+        "red": {
+          "exit_code": 1,
+          "failed": 2,
+          "normalised_sha256": "45d1b6eee5a89fe458f27160d7450ccd4c3ecd945eaf29253e44ee9f5afe956b",
+          "raw_sha256": "90970c1e1efbc12573bc9498478ebd6f3f71bf3945bb0c1383a3cd6fef498bab",
+          "sha256_normalisation": "la sola durata finale della riga di riepilogo e tolta"
+        },
+        "regression": {
+          "passed": 759,
+          "skipped": 0
+        },
+        "test_module_sha256": "4879a01831f966bed6bcb78ee50db69d85f76d15e84c6e38418803c02be153d4",
+        "updated_at": "2026-12-17T06:53:04Z"
+      },
+      "iteration_23_results": {
+        "commit": "cffdea1ed712c9032fcf1800e1d3cfef1f3c9b0d",
+        "gates": {
+          "drift": "PASS",
+          "kind_teardown_guard": {
+            "passed": 74,
+            "subtests": 558
+          },
+          "language": "PASS",
+          "mypy_strict": "PASS",
+          "plan": {
+            "base": "018c04106c8b0094253072518ef7d9ed6a0d1126",
+            "counts": {
+              "NOT_EXECUTED": 2,
+              "PASS": 37
+            },
+            "verdict": "PASS"
+          },
+          "rccad": "PASS_LOCAL_PRECHECK",
+          "ruff": "PASS"
+        },
+        "green": {
+          "exit_code": 0,
+          "normalised_sha256": "84e593215305604b6e63beaf2cfe81593111d96ea6514199598e16d587a9642b",
+          "passed": 3,
+          "raw_sha256": "fef5a3f3f05e87807b347aafe142a54f78b5b904c9d39ede075c29f584568151"
+        },
+        "implementer": {
+          "agent": "OpenCode",
+          "model": "opencode-go/subq-savant-1.4-free",
+          "provider": "Subquadratic"
+        },
+        "module_passed": 151,
+        "module_sha256": "ef9619fe36daa73e7ed34e8cb7f56fe5182022afece6b56dcd16cdc8297dbbb8",
+        "red": {
+          "exit_code": 1,
+          "failed": 3,
+          "normalised_sha256": "8ea4784e1f834045cb91e1af3d59c7feacccaa9f75e9fe809a70dc410dc79720",
+          "raw_sha256": "03ef38aea062acbb3c879d60ef9bb11cc81bfa3eb9c04336c67aea9557047edd",
+          "sha256_normalisation": "la sola durata finale della riga di riepilogo e tolta"
+        },
+        "regression": {
+          "passed": 762,
+          "skipped": 0
+        },
+        "test_module_sha256": "fde76ca1d3bb52380b8a71b64f732e801d92ec8bc36a42751217f5ffd654520b",
+        "updated_at": "2026-12-17T07:02:42Z"
+      },
+      "iteration_38_results": {
+        "combined": {
+          "command": "pytest reports/tests/test_rem0075_*.py",
+          "failed": 0,
+          "passed": 1774,
+          "skipped": 0
+        },
+        "decision_request": {
+          "branch": "governed/decision-request-rem0075-evidence-and-parity",
+          "commit": "ca603b0d0167d0aeb474e2c9143e1a94e62bfff2",
+          "id": "REM-0075-EVIDENCE-AND-PARITY",
+          "path": "reports/development/decision_requests/REM-0075-EVIDENCE-AND-PARITY.md",
+          "pr": 1055,
+          "sha256": "0ff6e18e3e28afe316aaa14aa64dc7dc158dcf3f1dba56a5ef155cab495562b3"
+        },
+        "green": {
+          "command": "pytest reports/tests/test_rem0075_check_evidence.py reports/tests/test_rem0075_rem0046.py",
+          "failed": 0,
+          "passed": 370
+        },
+        "head": "ccf1447c651d73f1285fff54236717a72dc91f42",
+        "implementer": {
+          "agent": "OpenCode",
+          "model": "opencode-go/subq-savant-1.4-free",
+          "provider": "Subquadratic"
+        },
+        "mypy": "PASS (check_evidence.py, rem0046.py)",
+        "next": "Steps 3 and 5 of the repair: differential re-proof of every changed tool, provenance index, dossier corrections. The full suite and the SPIRE live steps wait for the decision.",
+        "no_go_verdict": "OCOR-DEV-REM-0075-803ee4035f07-0",
+        "post_nogo_analysis": "~/.ocor-codex/analisi/OCOR-DEV-REM-0075-803ee4035f07-0-post-nogo.md (Claude Code claude-fable-5-2, effort max, Anthropic)",
+        "red": {
+          "command": "pytest reports/tests/test_rem0075_check_evidence.py reports/tests/test_rem0075_rem0046.py at 803ee403 without the code fix",
+          "failed": 9,
+          "passed": 361
+        },
+        "ruff": "PASS (four changed files)"
+      },
       "iteration_9_results": {
         "accepted_heads": 75,
         "checksum_passed": 8,
@@ -139980,10 +140641,25 @@
         },
         "verify_passed": 14
       },
-      "iteration_note": "iterazione 15 di stima 3, senza limite di iterazioni per decisione del PO. Ciclo di riparazione 0.",
-      "next_action": "Riprendere OCOR-DEV-REM-0075 da 4d4120b5d3c00ff0112c52b2e8929d5259e1876f in .ocor/worktrees/rem-0075-evidence-tools, iterazione 16 di stima 3, senza limite di iterazioni per decisione del PO, ciclo 0. Portare inject500.py, il cui sorgente non \u00e8 disponibile sulla macchina: ricostruirlo dai log o dichiararlo non misurabile; poi la proiezione della riparazione. Rimisurare l'inventario dopo l'integrazione di REM-0074.",
-      "phase": "HISTORICAL_REM0019_MARKER_TDD",
+      "iteration_note": "iterazione successiva alla 38 di stima 3, senza limite di iterazioni per decisione del PO. Ciclo di riparazione 1 chiuso con NO_GO OCOR-DEV-REM-0075-22c7474bf015-1; nessun ciclo 2 per DECISIONI-AL-PO (2026-11-16), punto 2; unita' bloccata sulla richiesta REM-0075-REDESIGN.",
+      "next_action": "OCOR-DEV-REM-0075: attendere il verifier per OCOR-DEV-REM-0075-1792138c5cb6-1 (HEAD 1792138c5cb6565d8f617feebe6e09b452e93f0c, campagna qualificante al commit 43b95364); il branch governed/ocor-dev-rem-0075-evidence-tools non si modifica durante l'attesa. Con GO_FOR_EVIDENCE_SEAL sigillare e integrare; con NO_GO seguire le regole vigenti sui cicli.",
+      "phase": "REPAIR_1_PARITY_AND_EVIDENCE",
       "prior_status_before_20261213": "BLOCKED_ITERATION_LIMIT_PO_DECISION_REQUIRED",
+      "redesign_decision_request": {
+        "analysis": "~/.ocor-codex/analisi/OCOR-DEV-REM-0075-22c7474bf015-1-post-nogo.md",
+        "no_go_verdicts": [
+          {
+            "head": "803ee4035f07b83a74b4fbfbc236ba2a61f562ec",
+            "request_id": "OCOR-DEV-REM-0075-803ee4035f07-0"
+          },
+          {
+            "head": "22c7474bf015d08a4ffd023e5f3400591fc6622b",
+            "request_id": "OCOR-DEV-REM-0075-22c7474bf015-1"
+          }
+        ],
+        "reason": "Bloccante ripetuto nella classe DEPOSITI-REDATTI: tetto dei cicli di DECISIONI-AL-PO (2026-11-16), punto 2.",
+        "request_id": "REM-0075-REDESIGN"
+      },
       "registration": "Disposition Fable gi\u00e0 decisa. Registrazione dopo adozione della PR #599. Rimisurare prima di integrare.",
       "registration_checkpoint": {
         "distinct_remaining_sha256": 155,
@@ -140044,7 +140720,7 @@
         "sha256": "fc9ea28861c4f5427b53915de60220f462eb9304276ca6444866ac7b8c9de8da",
         "tool": "scripts/evidence_tools/rem0019.py"
       },
-      "repair_cycle": 0,
+      "repair_cycle": 1,
       "results": {
         "bootstrap": "PASS",
         "checksum_passed": 8,
@@ -140138,7 +140814,7 @@
         "tool": "scripts/evidence_tools/register_control_plane.py"
       },
       "spire_head": "a444de822100cb00f307ca4553ca793b04405008",
-      "status": "IN_PROGRESS",
+      "status": "IMPLEMENTED_AWAITING_INDEPENDENT_VERIFICATION",
       "supply_comparison": {
         "limitations": "Profilo storico su checkout pulito. Versione indicata dal chiamante. Nessuna modifica al workflow o al registro REM-0034.",
         "report": "reports/assurance/OCOR-DEV-REM-0075-RCCAD/README.md",
@@ -140156,7 +140832,7 @@
       },
       "supply_head": "7b9fa036043900e841011d5db3a8b4556cabef83",
       "title": "Versionamento degli strumenti di evidenza e redazione alla fonte",
-      "updated_at": "2026-12-17T02:53:21Z",
+      "updated_at": "2026-12-18T15:32:59Z",
       "worktree": ".ocor/worktrees/rem-0075-evidence-tools"
     },
     "REM_0076_WORKFLOW_PINNING": {
@@ -158022,7 +158698,7 @@
     "reason": "REM-0072 integrata. Riprende la coda governata.",
     "status": "NOT_TERMINAL"
   },
-  "updated_at": "2026-12-16T23:56:58Z",
+  "updated_at": "2026-12-18T21:30:00Z",
   "verification_queue": [
     {
       "head_sha": "6abdaf37bd5a87fffdaf14652782cf813e7c93ad",
