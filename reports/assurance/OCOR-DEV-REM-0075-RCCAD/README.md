@@ -13243,3 +13243,63 @@ nessun'altra voce è cambiata.
 
 Nessun credito alla campagna successiva; sigilli, stato probatorio e claim invariati.
 E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## Riparazione 1 (2026-12-18), seconda revisione preventiva e campagna qualificante
+
+Implementatore: OpenCode, modello `opencode-go/subq-savant-1.4-free`, fornitore
+Subquadratic (`SUBQ-IMPLEMENTATORE`, 2026-12-16).
+
+La revisione preventiva `OCOR-DEV-REM-0075-09b0da7e8227-pre` (OpenCode,
+`opencode-go/deepseek-v4.1-flash#max`, DeepSeek) ha dato cinque finding bloccanti
+(P1-P5) e sei consultivi (P6-P11). Disposition:
+
+- P1 (inputs stantii e controllo meccanico di un altro stato): corretto. Gli inputs
+  sono ricalcolati al commit di esecuzione `b4e461cf54e3b86c951722a4821901878a6d744c`
+  per tutti i 50 percorsi dichiarati, compreso `test_rem0075_record_tools.py`; la
+  traccia `execution_input_check` e' l'esito reale del comando su questo record.
+- P2 (percorsi della home non redatti negli artefatti live): corretto. Gli otto
+  artefatti che li contenevano sono redatti (prefisso della home sostituito con `~`,
+  due occorrenze ciascuno, sedici in tutto); il nono non ne aveva. La sostituzione e'
+  registrata in `provenance_index.redaction` e ogni artefatto e' ri-scansionato.
+- P3 (provenienza e scansione degli artefatti assenti): corretto.
+  `provenance_index.artefacts` riporta per ogni artefatto il digest originale (primo
+  commit `7c310d2f`), il digest depositato, il comando e l'esito della scansione e la
+  dichiarazione che la copia depositata e' redatta e non identica in byte.
+- P4 (scansione delle celle `FAIL`, 22 righe senza test): corretto. L'attribuzione
+  segue tutti i moduli che un test dichiara (percorsi `evidence_tools/<nome>.py`,
+  costanti `<nome>.py` e nomi nudi delle parametrizzazioni): la scansione e' `PASS`
+  con 0 errori, 135 righe, 810 celle.
+- P5 (oracolo non nominato per riga): corretto. Ogni riga porta il campo `oracle`:
+  75 righe nominano un test oracolo con il numero di casi raccolti e l'esito JUnit,
+  60 dichiarano in una frase che nessun test oracolo le copre.
+- P6 (traccia ruoli stantia): corretto. La scansione normalizza le chiavi di identita'
+  (`process`/`agent`, `vendor`/`provider`) e i conteggi a zero: `PASS`.
+- P7 (traccia dei digest stantia): corretto. La scansione dei digest e' rieseguita:
+  76 controlli, `PASS`.
+- P8 (`contract_sha256` di una versione precedente del dossier): corretto con
+  l'impronta del dossier all'head di registrazione.
+- P9 (affermazioni del dossier non aggiornate): corretto (indice a 48 file, tre
+  `REVIEW`, P4/P5/P12/P14 chiusi).
+- P10 (base dell'inventario dei percorsi): corretto: base al commit di esecuzione, e
+  una nota per i due moduli di supporto sotto `reports/tests/`.
+- P11 (celle N/A sulla riga `check_junit`): corretto: la riga dichiara `PASS` per
+  tipi e numeri finiti, perche' i contatori JUnit si leggono come testo decimale.
+
+Campagna qualificante sull'HEAD di esecuzione `b4e461cf54e3b86c951722a4821901878a6d744c`
+(quattro corsie, orchestratore versionato `scripts/run_local_lane_campaign.py`):
+`PASS`, 60189 casi, 0 failure, 0 errori, 0 skip; unione esatta dei JUnit delle
+quattro corsie (1271 + 22174 + 20935 + 15809) senza casi mancanti, duplicati o in
+piu'; 3026,617 s sotto il tetto di 5400 s; smontaggio delle quattro corsie `PASS`
+senza residui; alimentazione da rete elettrica all'inizio
+(`2026-12-18T12:34:01Z`) e alla fine (`2026-12-18T13:24:28Z`). Il risultato e'
+depositato in `artefacts/campaign-result.json`.
+
+Modello a due commit di `REM-0075-EVIDENCE-AND-PARITY (2026-12-18)` A1: il record
+dichiara il commit di esecuzione `b4e461cf54e3b86c951722a4821901878a6d744c`, i suoi
+inputs sono calcolati a quel commit e il controllo
+`scripts/check_execution_commit_inputs.py --execution-commit b4e461cf...` da' `PASS`;
+il record, il dossier e gli artefatti sono committati all'head di verifica successivo,
+e il diff fra i due commit e' limitato ai percorsi di evidenza dell'unita'.
+
+Sigilli, stato probatorio e claim invariati. E1=0, E2=0, Verified=0, runtime
+NOT_ESTABLISHED, PoC e Production NO-GO.
