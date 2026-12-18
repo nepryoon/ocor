@@ -10001,3 +10001,179 @@ Nessuna campagna in questa iterazione: il perimetro del trasferimento è
 adottato (opzione 1) e la campagna qualificante si esegue quando l'unità è
 completa. Nessun credito alla campagna successiva; sigilli, stato probatorio e
 claim invariati.
+
+## REM-0075, iterazione 79 di stima 3, senza limite di iterazioni per decisione del PO
+
+Ciclo di riparazione 0. OpenCode con il modello della rotazione
+`opencode-go/subq-savant-1.4-free` (SUBQ-IMPLEMENTATORE, 2026-12-16;
+fornitore Subquadratic). Base del passo `bc3eb3c7`. Riga 276
+dell'inventario, `rem-0046/build_reverse_index.py`: il trasferimento
+completo delle righe residue, una per iterazione, adottato con l'opzione 1
+di REM-0075-TRANSFER-PERIMETER. Questa iterazione prosegue il
+trasferimento. Scelta della riga: è la prima riga dell'inventario, in
+ordine di tabella, della classe PORT, con sorgente presente in posizione
+originale e digest coincidente, che nessuna sezione precedente del dossier
+ha portato.
+
+### Inventario residuo rimisurato
+
+Comando: lettura delle righe 111–315 di questo dossier, scarto delle sette
+righe `ops`, verifica della presenza di ciascun percorso nella posizione
+originale `~/.ocor-codex/<percorso>` con `os.path.isfile` senza link e
+confronto dello SHA-256 dichiarato.
+
+Esito: 205 righe di tabella, 198 dopo lo scarto delle sette righe `ops`;
+184 presenti nella posizione originale con digest coincidente; 14 assenti,
+nessun digest difforme. Le quattordici assenze sono quelle già registrate:
+tredici coperte dalle fonti alternative dichiarate all'iterazione 10 e la
+riga 133 `rem-0019-r1m/check_evidence.py`, non elencata là, della cui
+assenza do atto senza attribuirle una copia.
+
+### Sorgente
+
+- `rem-0046/build_reverse_index.py`, riga 276 dell'inventario, SHA-256
+  `743d76a504972665e270a7f2d0788e80ab8364a7afec1e272daf58be72756a1b`,
+  4148 byte, file regolare senza link nella posizione originale, con
+  digest coincidente; riscontro
+  `assurance/OCOR-DEV-REM-0046-RCCAD/OCOR-DEV-REM-0046.json:1738`.
+- La classificazione dell'iterazione 10 assegna la riga 276 alla classe
+  PORT: «Costruzione dell'indice inverso di REM-0046 dai dati curati».
+- Il sorgente costruisce
+  `reports/traceability/OCOR_TEST_REVERSE_TRACEABILITY_INDEX.json`
+  (REM-0046, `NCR-PLAN-006`): legge il Register v1.1 dei requisiti, il
+  backlog approvato, ogni file `test_*.py` sotto `ocor-runtime/tests` e
+  `reports/tests`, e i record di assurance delle REM nominati dai file di
+  test. Per ogni file lega i requisiti che il testo nomina, quelli dei task
+  che possiedono il file, quelli dei casi dei record di remediation e, solo
+  se non c'è altro legame, quelli dei task soggetto curati. Un file senza
+  legami è una lacuna: il sorgente stampa le lacune, non scrive l'indice ed
+  esce con codice 2.
+
+### Port
+
+Solo logica pura, senza processi, Git, filesystem, rete o tempo reale.
+Modulo `scripts/evidence_tools/rem0046.py`.
+
+- `register_requirements(register_text)`: le righe di tabella del Register
+  lette con l'espressione del sorgente, ordinati e distinti; un numero
+  diverso da 285 è rifiutato, come l'asserzione del sorgente.
+- `named_requirements(test_source, known)`: gli identificativi noti
+  nominati nel testo, con `\b(?:BR|FR|NFR)-\d{3}\b` e intersezione con il
+  Register.
+- `owning_tasks(path, tasks)`: i task che elencano il percorso in
+  `expected_file_areas`, nell'ordine del backlog, più `OCOR-DEV-NNNN`
+  ricavato dal nome `test_ocor_dev_NNNN.py` quando quel task esiste e non è
+  già elencato.
+- `remediation_bindings(path, known, records)`: per un percorso che nomina
+  una REM, i legami dei record di assurance di quella REM, per percorso del
+  record ordinato e requisito ordinato; `requirement_results` non elenco
+  non produce legami, le voci non oggetto sono ignorate e `requirement_id`
+  è convertito con `str` come nel sorgente.
+- `subject_bindings(path, tasks, curated)`: per un percorso curato, i
+  requisiti dei task soggetto con la motivazione registrata; un task
+  soggetto assente dal backlog è un errore.
+- `build_index(files, register_text, tasks, records, curated)`: compone il
+  ciclo del sorgente e restituisce
+  `{"status", "gaps", "tests", "index"}`; con lacune `status` è `GAPS`,
+  `index` è `None` e il chiamante decide l'uscita `GAP_EXIT` 2, come il
+  sorgente.
+- `render_index(index)`: il testo canonico
+  `json.dumps(index, indent=2, sort_keys=True) + "\n"`.
+- Costanti `REQUIREMENT`, `REGISTER_ROW`, `DEV_TEST`, `REM_TEST`,
+  `EXPECTED_REQUIREMENTS`, `GAP_EXIT`, `TASK_SOURCE`,
+  `REQUIREMENT_REGISTER`, `INDEX_ID`, `SCHEMA_VERSION`, `PRODUCED_BY`,
+  `NATURE` e `BASIS_KINDS`, con i valori del sorgente.
+- Validazione: una struttura che non è un oggetto o un elenco dove il
+  sorgente si aspetta quel tipo, un identificativo di requisito malformato,
+  una chiave non testuale, un task o un file duplicato, un percorso vuoto e
+  un record malformato sollevano `ValueError`, l'errore tipizzato del
+  modulo. Le asserzioni del sorgente diventano rifiuti tipizzati: il
+  Register con un numero diverso di requisiti, il task soggetto assente.
+
+### Test
+
+Dal corpo del sorgente, senza importare codice di produzione
+(`reports/tests/test_rem0075_rem0046.py`, 35 casi):
+
+- `test_register_requirements_reads_every_row`: 285 righe con e senza
+  apici inversi, una riga duplicata assorbita.
+- `test_register_requirements_refuses_a_different_count`: 0, 284 e 286
+  righe distinte.
+- `test_register_requirements_refuses_malformed_text`: 4 valori non
+  testuali.
+- `test_named_requirements_intersects_the_register`: duplicati, ignoto,
+  confine di parola e intersezione vuota.
+- `test_named_requirements_refuses_malformed_input`: 5 casi di sorgente o
+  elenco malformati.
+- `test_owning_tasks_follows_the_backlog_order_and_the_dev_name`: ordine
+  del backlog, aggiunta dal nome del task, nessuna aggiunta per un task
+  inesistente o già elencato, percorso che non termina col nome atteso.
+- `test_owning_tasks_refuses_malformed_tasks`: 6 casi (identificativo,
+  aree, requisiti, duplicato, non elenco, voce non oggetto).
+- `test_remediation_bindings_are_sorted_by_record_path`: percorso del
+  record ordinato, voce non oggetto e `None` ignorati, elenco dei casi non
+  elenco, REM estranea ignorata, percorso senza REM.
+- `test_remediation_bindings_refuses_malformed_records`: 4 casi.
+- `test_subject_bindings_only_for_the_curated_path`: legame curato con
+  motivazione e percorso non curato.
+- `test_subject_bindings_refuse_an_unknown_subject_task`.
+- `test_build_index_matches_the_source_oracle`: il mondo sintetico
+  confrontato con la trascrizione indipendente del ciclo del sorgente; i
+  campi fissi dell'indice; il caso del solo nome nel test.
+- `test_build_index_returns_the_gaps_without_an_index`: lacuna, nessun
+  indice, uscita 2.
+- `test_build_index_refuses_malformed_files`: 5 casi.
+- `test_render_index_is_the_canonical_json`: uguaglianza con
+  `json.dumps(..., indent=2, sort_keys=True) + "\n"` e andata e ritorno.
+- `test_render_index_refuses_malformed_or_unserialisable_input`: 4 casi,
+  compreso un oggetto non serializzabile.
+
+### Limiti
+
+Non esegue il sorgente e non legge il repository: il Register, il backlog,
+i testi dei test e i record sono forniti dal chiamante. Non riproduce la
+stampa né il codice di uscita: restituisce lo stato con le lacune. Il
+sorgente passa dal filesystem e da `pathlib`; il port riceve i percorsi
+relativi già risolti. `requirement_id` non testuale è convertito con `str`
+come nel sorgente. Rollback per revert del passo.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0046.py`.
+Gli SHA-256 delle uscite sono calcolati sul file che raccoglie stdout e stderr.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (modulo ridotto alle costanti, funzioni assenti) | uscita 1, 35 falliti con `AttributeError` | grezza `774a1697f258e596466402aec7b7b169269ad2c5c22abab93e506a9e0fc09adf` |
+| GREEN | uscita 0, 35 PASS | grezza `4ae32d4b44fc6466e40994b34ac502cb93aa0f22a73a6b922c7819980d353b2f` |
+
+- Regressione `ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py`: 1398 PASS, zero skip (uscita grezza `803accb6e218c27e5ce8ec414a0161b73e96f5745e118eaa4343ba799147a3ad`).
+- `ruff 0.13.1` sui due file: PASS. `mypy 2.3.1 --strict` sul modulo: PASS.
+- `validate_language_policy.py`: PASS. `validate_rccad.py`: PASS_LOCAL_PRECHECK.
+- `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension`:
+  PASS, 37 controlli PASS e 2 NOT_EXECUTED (markdownlint e Mermaid esterni).
+  Sono ammessi nell'elenco dei percorsi `reports/tests/test_rem0075_rem0046.py`
+  e `scripts/evidence_tools/rem0046.py`; `OCOR_PLAN_RUN_STATE.json` è assestato
+  dal validatore, non scritto a mano.
+- `validate_evidence_input_drift.py --root .`: PASS. `validate_current_evidence_head.py --root .`: PASS. `sha256sum -c inputs/normative/SHA256SUMS`: 8/8 OK.
+- Guard dell'aggregato `validation-closure`, comando del percorso rapido
+  (`pytest reports/tests -m "not requires_live_stack"` con i cinque
+  `--ignore` degli script di conformità): 3 failed, 3807 passed, 2 skipped, 10 deselected, 3613 subtests passed in
+  450.00s (uscita grezza
+  `d7795e2e3ed516c9677877e4d435084ed0e09b87eca4a2e93b8825ac52e5db56`).
+  I tre fallimenti sono gli stessi registrati alle iterazioni precedenti,
+  preesistenti sul branch e indipendenti da questa modifica:
+  `test_five_ignores_partition_live_stack_from_the_reports_collection`,
+  `test_ncr_plan_006_conforms` e
+  `test_everything_else_is_identical_to_the_0049_task_stage`. Non è PASS.
+- Guard del teardown kind `reports/tests/test_kind_teardown_observation.py`: 74 PASS, 558 sottocasi (uscita grezza
+  `97026f419212f545a24ed0e2fb20c9fc7cd02734d2415c1b0152ae6643f43716`).
+
+Modulo `scripts/evidence_tools/rem0046.py`, SHA-256
+`04c461e8fd0d0130fb020d3d0dccc4847e9150ebed89d4976521599656700c50`; modulo di test SHA-256 `956dee24da749f75c19d201cd7c49aa4af1dc00a47d1dbc05feb9e69eb4a5c21`.
+
+Nessuna campagna in questa iterazione: il perimetro del trasferimento è
+adottato (opzione 1) e la campagna qualificante si esegue quando l'unità è
+completa. Nessun credito alla campagna successiva; sigilli, stato probatorio e
+claim invariati.
