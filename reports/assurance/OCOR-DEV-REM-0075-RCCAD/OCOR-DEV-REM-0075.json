@@ -2,7 +2,7 @@
   "alignment": "NOT_EXECUTED",
   "allowlist_precheck": {
     "authority": "EVIDENCE-PATHS-ALLOWLIST-PRECHECK (2026-11-09)",
-    "head": "be884dfd2c939092158d28982efdb5cc0606213f",
+    "head": "f2b941673cc2f8f987d3b795f7d30cc0659ce24f",
     "note": "Regenerated at iteration 109 from `git diff --name-only 018c0410` at this head: the exact changed paths, once each, without the doubled unit prefix. The plan validator run at this head is PASS (37 PASS, 2 NOT_EXECUTED).",
     "plan": "PASS",
     "proven_paths": [
@@ -103,7 +103,7 @@
   "branch": "governed/ocor-dev-rem-0075-evidence-tools",
   "cell_scan": {
     "command": "ocor-runtime/.venv/bin/python reports/tests/rem0075_record_tools.py --mode cells --record reports/assurance/OCOR-DEV-REM-0075-RCCAD/OCOR-DEV-REM-0075.json",
-    "head": "7d7f8f17a748e6244fa54944e41854f05556c6ae",
+    "head": "f2b941673cc2f8f987d3b795f7d30cc0659ce24f",
     "result": {
       "cell_counts": {
         "N/A": 388,
@@ -128,12 +128,12 @@
     "Verified": 0,
     "runtime_conformance": "NOT_ESTABLISHED"
   },
-  "commit": "7d7f8f17a748e6244fa54944e41854f05556c6ae",
+  "commit": "f2b941673cc2f8f987d3b795f7d30cc0659ce24f",
   "commit_role": "campaign execution commit; the record, dossier and artefacts are committed at the later verification head",
   "contract": "reports/assurance/OCOR-DEV-REM-0075-RCCAD/README.md",
   "contract_sha256": "a0ccc66ec169bcad161251ed0841c19c2200da5b1d98f100a85705ac2c39cdf7",
   "created_at": "2026-12-18T09:45:43Z",
-  "execution_commit": "7d7f8f17a748e6244fa54944e41854f05556c6ae",
+  "execution_commit": "f2b941673cc2f8f987d3b795f7d30cc0659ce24f",
   "execution_input_check": {
     "checked_artifacts": 10,
     "checked_inputs": 50,
@@ -318,7 +318,7 @@
       "NOT_EXECUTED": 2,
       "PASS": 12
     },
-    "head": "be884dfd2c939092158d28982efdb5cc0606213f",
+    "head": "f2b941673cc2f8f987d3b795f7d30cc0659ce24f",
     "note": "Every step was taken from the workflows of this head. A step that a clean shell cannot reproduce is NOT_EXECUTED with its reason and is never counted as passed. The guards aggregate stops on a module that exits at import; the same failure is reproduced on origin/main, so it is pre-existing and outside this unit. The record is committed after this head, as the two-commit model allows.",
     "steps": [
       {
@@ -768,7 +768,7 @@
       }
     ],
     "count": 50,
-    "deposit_commit": "7d7f8f17a748e6244fa54944e41854f05556c6ae",
+    "deposit_commit": "f2b941673cc2f8f987d3b795f7d30cc0659ce24f",
     "dossier_section": "Iterazione 109 (2026-12-18), chiusura delle classi della revisione 492004f6 e campagna a quattro corsie",
     "files": [
       {
@@ -2379,13 +2379,13 @@
   },
   "qualification": {
     "campaign": {
-      "command": "ocor-runtime/.venv/bin/python scripts/run_local_lane_campaign.py --execute ~/.ocor-codex/rem-0075/campaign-7d7f8f17 --expected-head 7d7f8f17a748e6244fa54944e41854f05556c6ae --lanes 4 --tool-bin ~/.ocor-codex/impl-env/rem-0063/bin --tool-bin ~/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
-      "duration_seconds": 2987.54,
-      "head": "7d7f8f17a748e6244fa54944e41854f05556c6ae",
+      "command": "ocor-runtime/.venv/bin/python scripts/run_local_lane_campaign.py --execute ~/.ocor-codex/rem-0075/campaign-f2b94167 --expected-head f2b941673cc2f8f987d3b795f7d30cc0659ce24f --lanes 4 --tool-bin ~/.ocor-codex/impl-env/rem-0063/bin --tool-bin ~/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin",
+      "duration_seconds": 3015.473,
+      "head": "f2b941673cc2f8f987d3b795f7d30cc0659ce24f",
       "lanes": 4,
-      "path": "reports/assurance/OCOR-DEV-REM-0075-RCCAD/artefacts/campaign-result.json",
-      "sha256": "22ac51a83b34a35f9786422329739014e47aa1418191437772d73e03921f3ebe",
-      "status": "PASS",
+      "path": "~/.ocor-codex/rem-0075/campaign-f2b94167/campaign_result.json (diagnostic, not deposited)",
+      "sha256": "b9d534452c518fe71c9fb35622cc709958952a25a0d47a7ee30b7ca5ecb4804c",
+      "status": "FAIL",
       "tests": 60189,
       "union": {
         "collected": 60189,
@@ -2402,11 +2402,11 @@
       }
     },
     "distinct_check": null,
-    "head": "7d7f8f17a748e6244fa54944e41854f05556c6ae",
-    "note": "REM-0075-EVIDENCE-AND-PARITY (2026-12-18) A1: the qualifying campaign ran at this execution commit; its result is deposited here and the record, dossier and artefacts are committed at the later verification head. No separate distinct check is defined for this unit; the campaign exact-union control (no missing, duplicated or unexpected case) covers it.",
-    "status": "PASS"
+    "head": "f2b941673cc2f8f987d3b795f7d30cc0659ce24f",
+    "note": "The four-lane campaign at this head ran the full suite and every lane is PASS (60189 cases, zero failures, zero skips, exact union), but the harness rejected the result with \"candidate has tracked changes\" because the record was edited while it ran: the run is diagnostic and does not qualify. The campaign at 7d7f8f17 is historical and was superseded by the code commits after it. A new campaign on a clean tree is required.",
+    "status": "PENDING"
   },
-  "raw_evidence_location": "~/.ocor-codex/rem-0075/iter94",
+  "raw_evidence_location": "~/.ocor-codex/rem-0075/campaign-f2b94167; originals ~/.ocor-codex/rem-0075/iter109-originals",
   "raw_output_redactions": [
     "reports/assurance/OCOR-DEV-REM-0075-RCCAD/artefacts/campaign-result.json: class home_path, 20 substitution(s) at line:40, line:41, line:42, line:43, line:48, line:89, line:90, line:91, line:92, line:97, line:138, line:139, line:140, line:141, line:146, line:187, line:188, line:189, line:190, line:195",
     "reports/assurance/OCOR-DEV-REM-0075-RCCAD/artefacts/live-spire-positive-once.json: class home_path, 2 substitution(s) at line:3, line:4",
@@ -2434,7 +2434,7 @@
   "resolved_requalifications": [],
   "role_coherence": {
     "command": "ocor-runtime/.venv/bin/python reports/tests/rem0075_record_tools.py --mode roles --record reports/assurance/OCOR-DEV-REM-0075-RCCAD/OCOR-DEV-REM-0075.json",
-    "head": "7d7f8f17a748e6244fa54944e41854f05556c6ae",
+    "head": "f2b941673cc2f8f987d3b795f7d30cc0659ce24f",
     "result": {
       "compared": 9,
       "errors": [],
