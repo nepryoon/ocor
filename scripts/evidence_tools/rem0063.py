@@ -1,4 +1,4 @@
-"""Registry integrity and status headers of the blockers entries.
+"""Registry integrity, self-check cells and status headers of the entries.
 
 Ported from row 290 of the OCOR-DEV-REM-0075 inventory,
 ``rem-0063/cycle13-review-fix-20261120/registry-check.py``, SHA-256
@@ -26,6 +26,19 @@ records as an integrity error through its ``KeyError`` and assertion capture,
 is recorded the same way, with the typed message of the port. A Git accessor
 returns ``None`` when Git cannot answer, as in the other ports of this unit:
 the port records the failure as an integrity error.
+
+The cell scan is ported from row 292, ``rem-0063/cycle9/cell_scan_cycle9.py``,
+SHA-256 ``8117a7e1a599ed05bb5cc3e04bd2746afcde9644bf78130f59b408da282ea305``.
+The source checks the ``input_robustness_self_check`` table of a record: the
+required fields of each row, its cited tests, and the six mandatory checks,
+with the PASS, FIXED and N/A counters and the rules that a FIXED value names a
+class, that an N/A value carries a sentence and that the three NA fields are
+not N/A on a path that rereads stored data; then it collects the cited tests
+with pytest and reports the ones that pytest does not collect, plus the exit
+code and the tail of its output. Only the pure part is transferred: the caller
+supplies the decoded table and the pytest output, and receives the two
+reports. The interpreter path and the subprocess of the source stay in the
+caller.
 """
 
 from __future__ import annotations
@@ -317,3 +330,199 @@ def exit_code(report: object) -> int:
     """The exit status of the source: 1 if an integrity error is present."""
     errors = _sequence(_field(_report(report), "integrity_errors", "report"), "report.integrity_errors")
     return 1 if len(errors) else 0
+
+
+CELL_NA_FIELDS = ("strict_decoding", "types_before_conversions", "finite_numbers")
+CELL_REQUIRED_CHECKS = (
+    "boundary_digests",
+    "complete_normative_records",
+    "finite_numbers",
+    "processes_and_resources",
+    "strict_decoding",
+    "types_before_conversions",
+)
+CELL_ROW_KEYS = ("file", "function", "paths", "tests")
+CELL_DETAIL = 20
+CELL_SCAN_FIELDS = ("rows", "cells", "PASS", "FIXED", "N/A", "errors", "tests")
+CELL_COLLECTION_FIELDS = ("collected", "errors")
+
+
+def _non_negative(value: object, field: str) -> int:
+    number = _integer(value, field)
+    if number < 0:
+        raise ValueError(f"{field}: negative count")
+    return number
+
+
+def _texts(value: object, field: str) -> list[str]:
+    items = _sequence(value, field)
+    return [_string(item, field + "[]") for item in items]
+
+
+def scan_cells(table: object) -> dict[str, object]:
+    """Check the self-check table of a record and return the scan report.
+
+    The table is a sequence of row objects. As in the source, a row problem is
+    recorded in ``errors`` and the scan continues: a missing or empty required
+    field, a test identifier that is not ``path::function``, a check that is
+    missing, is not a string or does not start with PASS, FIXED or N/A, a FIXED
+    value that does not name a class, an N/A value without a sentence, and an
+    N/A of the three NA fields on a path that rereads stored data. The report
+    has the source's counters and the cited tests, deduplicated in order. A
+    table that is not a sequence of objects, or a ``rereads_stored_data`` that
+    is not a boolean, raises ``ValueError``.
+    """
+    rows = _sequence(table, "table")
+    errors: list[str] = []
+    counts = {"PASS": 0, "FIXED": 0, "N/A": 0}
+    cited: list[str] = []
+    for index, raw in enumerate(rows):
+        row = _mapping(raw, f"table[{index}]")
+        if "rereads_stored_data" in row:
+            _boolean(row["rereads_stored_data"], f"table[{index}].rereads_stored_data")
+        for key in CELL_ROW_KEYS:
+            if key not in row or row[key] in ("", [], None):
+                errors.append(f"row {index} missing {key}")
+        tests = row.get("tests")
+        if not isinstance(tests, list) or not tests:
+            errors.append(f"row {index} has no tests")
+        else:
+            for test in tests:
+                if not isinstance(test, str) or "::" not in test:
+                    errors.append(f"row {index} test id is not path::function: {test!r}")
+                else:
+                    cited.append(test)
+        checks = row.get("checks")
+        if not isinstance(checks, Mapping):
+            errors.append(f"row {index} checks are not an object")
+            continue
+        for name in CELL_REQUIRED_CHECKS:
+            if name not in checks:
+                errors.append(f"row {index} missing check {name}")
+                continue
+            value = checks[name]
+            if not isinstance(value, str):
+                errors.append(f"row {index} {name} is not a string")
+                continue
+            if value.startswith("PASS"):
+                counts["PASS"] += 1
+            elif value.startswith("FIXED"):
+                counts["FIXED"] += 1
+                if len(value.split(":", 1)[-1].strip()) < CELL_DETAIL:
+                    errors.append(f"row {index} {name} FIXED does not name a class")
+            elif value.startswith("N/A"):
+                counts["N/A"] += 1
+                if value.strip() in {"N/A", "N/A:"} or len(value.split(":", 1)[-1].strip()) < CELL_DETAIL:
+                    errors.append(f"row {index} {name} N/A has no sentence")
+                if row.get("rereads_stored_data") is True and name in CELL_NA_FIELDS:
+                    errors.append(f"row {index} {name} is N/A on a path that rereads stored data")
+            else:
+                errors.append(f"row {index} {name} does not start with PASS, FIXED or N/A")
+    return {
+        "rows": len(rows),
+        "cells": sum(counts.values()),
+        "PASS": counts["PASS"],
+        "FIXED": counts["FIXED"],
+        "N/A": counts["N/A"],
+        "errors": errors,
+        "tests": list(dict.fromkeys(cited)),
+    }
+
+
+def collected_as(test: object, line: object) -> bool:
+    """Whether a pytest collection line collects a cited test.
+
+    A line collects the test when it is the test or starts with the test and a
+    parametrisation bracket. A test starting with ``ocor-runtime/`` is also
+    matched without that prefix, as in the source.
+    """
+    target = _string(test, "test")
+    text = _string(line, "line")
+    candidates = [target]
+    prefix = "ocor-runtime/"
+    if target.startswith(prefix):
+        candidates.append(target[len(prefix) :])
+    return any(text == candidate or text.startswith(candidate + "[") for candidate in candidates)
+
+
+def collection_report(
+    tests: object, stdout: object, stderr: object, returncode: object
+) -> dict[str, object]:
+    """Interpret the pytest collection output of the source.
+
+    The caller supplies the cited tests (deduplicated here in order), the
+    standard output and error of ``pytest --collect-only -q`` and its exit
+    code. ``collected`` counts the stripped output lines that contain ``::``,
+    as in the source. A cited test that no line collects is an error; a
+    non-zero exit code adds its message and the last 500 characters of the
+    combined output with the line breaks joined by `` | ``.
+    """
+    unique = _texts(tests, "tests")
+    output = _string(stdout, "stdout")
+    error_output = _string(stderr, "stderr")
+    code = _integer(returncode, "returncode")
+    lines = [line.strip() for line in output.splitlines() if "::" in line]
+    errors: list[str] = []
+    for test in dict.fromkeys(unique):
+        if not any(collected_as(test, line) for line in lines):
+            errors.append(f"cited test not collected: {test}")
+    if code != 0:
+        errors.append(f"pytest collect exit {code}")
+        errors.append((output + error_output)[-500:].replace("\n", " | "))
+    return {"collected": len(lines), "errors": errors}
+
+
+def _cell_scan_record(value: object) -> Mapping[str, object]:
+    report = _mapping(value, "scan")
+    if set(report) != set(CELL_SCAN_FIELDS):
+        raise ValueError("scan: wrong fields")
+    for key in ("rows", "cells", "PASS", "FIXED", "N/A"):
+        _non_negative(_field(report, key, "scan"), f"scan.{key}")
+    _texts(_field(report, "errors", "scan"), "scan.errors")
+    _texts(_field(report, "tests", "scan"), "scan.tests")
+    return report
+
+
+def _collection_record(value: object) -> Mapping[str, object]:
+    report = _mapping(value, "collection")
+    if set(report) != set(CELL_COLLECTION_FIELDS):
+        raise ValueError("collection: wrong fields")
+    _non_negative(_field(report, "collected", "collection"), "collection.collected")
+    _texts(_field(report, "errors", "collection"), "collection.errors")
+    return report
+
+
+def render_cell_scan(head: object, scan: object, collection: object) -> str:
+    """The text printed by the source, with a final newline.
+
+    ``head`` is the scanned revision, ``scan`` the report of ``scan_cells``
+    and ``collection`` the report of ``collection_report``; both are validated
+    as closed records.
+    """
+    title = _string(head, "head")
+    table = _cell_scan_record(scan)
+    run = _collection_record(collection)
+    errors = _texts(table["errors"], "scan.errors") + _texts(run["errors"], "collection.errors")
+    lines = [
+        f"head {title}",
+        f"rows {table['rows']}",
+        f"cells {table['cells']}",
+        f"PASS {table['PASS']}",
+        f"FIXED {table['FIXED']}",
+        f"N/A {table['N/A']}",
+        f"errors {len(errors)}",
+        f"tests_cited {len(_texts(table['tests'], 'scan.tests'))}",
+        f"collected {run['collected']}",
+    ]
+    lines.extend(f"ERROR {error}" for error in errors)
+    return "\n".join(lines) + "\n"
+
+
+def cell_scan_exit_code(scan: object, collection: object) -> int:
+    """The exit status of the source: 1 if the scan or the collection errored."""
+    table = _cell_scan_record(scan)
+    run = _collection_record(collection)
+    errors = len(_texts(table["errors"], "scan.errors")) + len(
+        _texts(run["errors"], "collection.errors")
+    )
+    return 1 if errors else 0
