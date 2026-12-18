@@ -1359,6 +1359,7 @@ def main() -> int:
         "reports/tests/test_rem0075_build_0061.py",
         "reports/tests/test_rem0075_check_evidence.py",
         "reports/tests/test_rem0075_dossier_fingerprints.py",
+        "reports/tests/test_rem0075_record_tools.py",
         "reports/tests/test_rem0075_register_control_plane.py",
         "reports/tests/test_rem0075_registration.py",
         "reports/tests/test_rem0075_rem0017.py",
