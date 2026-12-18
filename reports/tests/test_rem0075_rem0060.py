@@ -1004,3 +1004,388 @@ def test_render_and_cell_exit_reject_a_malformed_report(tools: Any, report: Any)
         tools.render_cell_report(report)
     with pytest.raises(ValueError):
         tools.cell_exit_code(report)
+
+
+# ---------------------------------------------------------------------------
+# Coherence scan, row 280 of the inventory: ``rem-0060/iter6/coherence_scan.py``
+# (RECORD-ROLES-COHERENCE-SCAN). The source loop is transcribed below with the
+# Git commands and filesystem reads replaced by plain accessors.
+# ---------------------------------------------------------------------------
+
+ITALIAN = re.compile(
+    r"\b(della|delle|degli|che|una|sono|nella|questo|questa|iterazione|decisione)\b"
+)
+
+
+def _source_coherence(
+    rec: dict[str, Any],
+    show: Any,
+    read_file: Any,
+    is_ancestor: Any,
+    path_exists: Any,
+) -> dict[str, Any]:
+    """The loop of the source, transcribed; accessors replace git and Path."""
+    errors: list[str] = []
+    compared = 0
+    keys = {"agent", "iterations", "model", "provider", "role"}
+    idents: set[tuple[Any, Any, Any]] = set()
+    for imp in rec.get("implementers", []):
+        compared += 1
+        if set(imp) != keys:
+            errors.append(f"implementer keys {sorted(imp)} differ from {sorted(keys)}")
+        idents.add((imp.get("agent"), imp.get("model"), imp.get("provider")))
+    roles = rec.get("roles") or {}
+    for imp in roles.get("implementers", []):
+        compared += 1
+        if (imp.get("agent"), imp.get("model"), imp.get("provider")) not in idents:
+            errors.append(f"roles.implementers {imp} not in implementers")
+    pr = rec.get("preventive_review") or {}
+    if pr and roles.get("preventive_reviewer"):
+        compared += 1
+        a, b = pr.get("reviewer", {}), roles["preventive_reviewer"]
+        for k in ("agent", "model", "provider"):
+            if a.get(k) != b.get(k):
+                errors.append(f"preventive reviewer {k}: {a.get(k)!r} vs roles {b.get(k)!r}")
+        if pr.get("reserve_reviewer") != b.get("reserve_reviewer"):
+            errors.append(
+                "reserve flag of the preventive reviewer differs between preventive_review and roles"
+            )
+    for d in rec.get("decided_requests", []):
+        for commit, digest in (
+            (d["commit"], d["sha256"]),
+            (d["disposition_commit"], d["disposition_sha256"]),
+        ):
+            compared += 1
+            shown = show(commit, d["path"])
+            if shown is None or hashlib.sha256(shown).hexdigest() != digest:
+                errors.append(
+                    f"{d['id']}: {d['path']} at {commit[:12]} does not have sha256 {digest[:12]}"
+                )
+            if len(commit) != 40 or len(digest) != 64:
+                errors.append(f"{d['id']}: abbreviated commit or digest")
+        compared += 1
+        head = read_file(d["path"]) or b""
+        if hashlib.sha256(head).hexdigest() != d["disposition_sha256"]:
+            errors.append(
+                f"{d['id']}: the file on the head is not byte-identical to the disposition commit"
+            )
+    commits = {
+        k: v["commit"]
+        for k, v in rec.get("tdd", {}).items()
+        if isinstance(v, dict) and "commit" in v
+    }
+    sc = rec.get("input_robustness_self_check", {})
+    for k in ("refactor",):
+        if sc.get(k):
+            commits[f"self_check.{k}"] = sc[k]
+    for k in ("red", "green"):
+        for i, c in enumerate(sc.get(k, [])):
+            commits[f"self_check.{k}[{i}]"] = c
+    for k, c in commits.items():
+        compared += 1
+        if not is_ancestor(c):
+            errors.append(f"{k}: commit {c} not in the history of the head")
+    for c in rec.get("requalifications_planned", {}).get("classification", []):
+        compared += 1
+        if not path_exists(c["latest_record"]):
+            errors.append(f"{c['task_id']}: latest record {c['latest_record']} missing")
+
+    def walk(o: Any, path: str) -> None:
+        nonlocal compared
+        if isinstance(o, dict):
+            for k, v in o.items():
+                walk(v, f"{path}.{k}")
+        elif isinstance(o, list):
+            for i, v in enumerate(o):
+                walk(v, f"{path}[{i}]")
+        elif isinstance(o, str) and " " in o:
+            compared += 1
+            if ITALIAN.search(o) and "NCP-" not in o[:0]:
+                errors.append(f"{path}: free text not in the language of the record: {o[:80]!r}")
+
+    walk(
+        {k: v for k, v in rec.items() if k not in ("acceptance_criteria_results",)},
+        "record",
+    )
+    return {"fields_compared": compared, "errors": errors}
+
+
+REQUEST_2 = "reports/development/decision_requests/Y.md"
+HEAD_COMMIT = "c" * 40
+
+
+def _coherence_record() -> dict[str, Any]:
+    content = b"request\n"
+    return {
+        "implementers": [
+            {
+                "agent": "OpenCode",
+                "iterations": "1-2",
+                "model": "subq-savant-1.4-free",
+                "provider": "Subquadratic",
+                "role": "implementer",
+            }
+        ],
+        "roles": {
+            "implementers": [
+                {"agent": "OpenCode", "model": "subq-savant-1.4-free", "provider": "Subquadratic"}
+            ],
+            "preventive_reviewer": {
+                "agent": "Antigravity",
+                "model": "gemini-4-carbon-high",
+                "provider": "Google",
+                "reserve_reviewer": False,
+            },
+        },
+        "preventive_review": {
+            "reviewer": {
+                "agent": "Antigravity",
+                "model": "gemini-4-carbon-high",
+                "provider": "Google",
+            },
+            "reserve_reviewer": False,
+        },
+        "decided_requests": [
+            {
+                "id": "REQ-1",
+                "path": REQUEST,
+                "commit": COMMIT,
+                "sha256": hashlib.sha256(content).hexdigest(),
+                "disposition_commit": OTHER_COMMIT,
+                "disposition_sha256": hashlib.sha256(content).hexdigest(),
+            }
+        ],
+        "tdd": {"red": {"commit": COMMIT}, "green": {"commit": OTHER_COMMIT}},
+        "input_robustness_self_check": {
+            "red": [COMMIT],
+            "green": [OTHER_COMMIT],
+            "refactor": HEAD_COMMIT,
+        },
+        "requalifications_planned": {
+            "classification": [
+                {"task_id": "OCOR-DEV-0005", "latest_record": "reports/evidence/G0/x.json"}
+            ]
+        },
+        "summary": "All checks passed.",
+    }
+
+
+def _coherence_accessors(
+    blobs: dict[str, bytes] | None = None,
+    ancestry: set[str] | None = None,
+    existing: set[str] | None = None,
+) -> tuple[Any, Any, Any, Any]:
+    contents = blobs if blobs is not None else {REQUEST: b"request\n"}
+    known = ancestry if ancestry is not None else {COMMIT, OTHER_COMMIT, HEAD_COMMIT}
+    paths = existing if existing is not None else {"reports/evidence/G0/x.json"}
+    def show(commit: str, path: str) -> bytes | None:
+        return contents.get(path) if commit in known else None
+
+    def read_file(path: str) -> bytes | None:
+        return contents.get(path)
+
+    def is_ancestor(commit: str) -> bool:
+        return commit in known
+
+    def path_exists(path: str) -> bool:
+        return path in paths
+
+    return show, read_file, is_ancestor, path_exists
+
+
+def test_coherence_clean_record_has_no_error(tools: Any) -> None:
+    record = _coherence_record()
+    report = tools.scan_coherence(record, *_coherence_accessors())
+    assert report == _source_coherence(record, *_coherence_accessors())
+    assert report["errors"] == []
+    assert tools.coherence_exit_code(report) == 0
+
+
+def test_coherence_record_requires_exact_implementer_keys(tools: Any) -> None:
+    record = _coherence_record()
+    record["implementers"][0]["vendor"] = "Subquadratic"
+    errors, identities = tools.implementer_errors(record)
+    assert errors == ["implementer keys ['agent', 'iterations', 'model', 'provider', 'role', 'vendor'] "
+                      "differ from ['agent', 'iterations', 'model', 'provider', 'role']"]
+    assert identities == {("OpenCode", "subq-savant-1.4-free", "Subquadratic")}
+
+
+def test_roles_implementers_must_be_declared(tools: Any) -> None:
+    record = _coherence_record()
+    record["roles"]["implementers"][0]["model"] = "other"
+    assert tools.roles_implementer_errors(record, {("OpenCode", "subq-savant-1.4-free", "Subquadratic")}) == [
+        "roles.implementers {'agent': 'OpenCode', 'model': 'other', 'provider': 'Subquadratic'} "
+        "not in implementers"
+    ]
+
+
+@pytest.mark.parametrize(
+    ("review", "roles", "expected"),
+    [
+        ({}, {}, []),
+        ({"reviewer": {}}, {}, []),
+        (
+            {"reviewer": {"agent": "A", "model": "m", "provider": "P"}},
+            {"preventive_reviewer": {"agent": "A", "model": "m", "provider": "P", "reserve_reviewer": False}},
+            ["reserve flag of the preventive reviewer differs between preventive_review and roles"],
+        ),
+        (
+            {"reviewer": {"agent": "A", "model": "m2", "provider": "P"}, "reserve_reviewer": False},
+            {"preventive_reviewer": {"agent": "A", "model": "m", "provider": "P", "reserve_reviewer": False}},
+            ["preventive reviewer model: 'm2' vs roles 'm'"],
+        ),
+        (
+            {"reviewer": {"agent": "A", "model": "m", "provider": "P"}, "reserve_reviewer": True},
+            {"preventive_reviewer": {"agent": "A", "model": "m", "provider": "P", "reserve_reviewer": False}},
+            ["reserve flag of the preventive reviewer differs between preventive_review and roles"],
+        ),
+    ],
+)
+def test_preventive_reviewer_must_match_roles(
+    tools: Any, review: Any, roles: Any, expected: list[str]
+) -> None:
+    assert tools.preventive_review_errors(review, roles) == expected
+
+
+def test_decided_request_commit_and_digest(tools: Any) -> None:
+    record = _coherence_record()
+    request = record["decided_requests"][0]
+    show, read_file, _, _ = _coherence_accessors()
+    assert tools.decided_request_errors(request, show, read_file) == []
+    request["sha256"] = "0" * 64
+    assert tools.decided_request_errors(request, show, read_file) == [
+        f"REQ-1: {REQUEST} at {'a' * 12} does not have sha256 {'0' * 12}"
+    ]
+    request["commit"] = "abc"
+    request["sha256"] = hashlib.sha256(b"request\n").hexdigest()
+    errors = tools.decided_request_errors(request, show, read_file)
+    assert "REQ-1: abbreviated commit or digest" in errors
+    def missing(commit: str, path: str) -> None:
+        return None
+
+    assert len(tools.decided_request_errors(request, missing, read_file)) == 3
+
+    def head(path: str) -> bytes:
+        return b"other"
+
+    fresh = _coherence_record()["decided_requests"][0]
+    assert tools.decided_request_errors(fresh, show, head) == [
+        "REQ-1: the file on the head is not byte-identical to the disposition commit"
+    ]
+
+
+def test_history_commits_must_be_ancestors(tools: Any) -> None:
+    record = _coherence_record()
+    assert tools.history_commit_errors(record, lambda c: True) == []
+    errors = tools.history_commit_errors(record, lambda c: c != OTHER_COMMIT)
+    assert errors == [
+        f"green: commit {OTHER_COMMIT} not in the history of the head",
+        f"self_check.green[0]: commit {OTHER_COMMIT} not in the history of the head",
+    ]
+
+
+def test_requalification_latest_record_must_exist(tools: Any) -> None:
+    record = _coherence_record()
+    assert tools.requalification_missing_errors(record, lambda p: True) == []
+    assert tools.requalification_missing_errors(record, lambda p: False) == [
+        "OCOR-DEV-0005: latest record reports/evidence/G0/x.json missing"
+    ]
+
+
+def test_language_of_free_texts(tools: Any) -> None:
+    errors, compared = tools.language_errors({"field": "Questo record descrive la decisione."})
+    assert compared == 1
+    assert errors == [
+        "record.field: free text not in the language of the record: "
+        "'Questo record descrive la decisione.'"
+    ]
+    assert tools.language_errors({"field": "OneTwo"}) == ([], 0)
+    assert tools.language_errors({"field": "Single"}) == ([], 0)
+    assert tools.language_errors({"nested": [{"ok": "A clean English sentence."}]}) == ([], 1)
+
+
+def test_acceptance_results_are_not_scanned_for_language(tools: Any) -> None:
+    record = _coherence_record()
+    record["acceptance_criteria_results"] = [{"note": "Questo resta fuori dalla scansione."}]
+    show, read_file, is_ancestor, path_exists = _coherence_accessors()
+    assert tools.scan_coherence(record, show, read_file, is_ancestor, path_exists) == _source_coherence(
+        record, show, read_file, is_ancestor, path_exists
+    )
+    record["summary"] = "questo invece si scansiona."
+    report = tools.scan_coherence(record, show, read_file, is_ancestor, path_exists)
+    assert any("record.summary" in error for error in report["errors"])
+    assert tools.coherence_exit_code(report) == 1
+
+
+def test_generated_coherence_records_match_the_source(tools: Any) -> None:
+    generator = random.Random(190082)
+    mutations = [
+        lambda r: r["implementers"][0].pop("role"),
+        lambda r: r["implementers"][0].update(vendor="x"),
+        lambda r: r["roles"]["implementers"][0].update(model="other"),
+        lambda r: (r.get("preventive_review") or {}).get("reviewer", {}).update(model="other"),
+        lambda r: (r.get("preventive_review") or {}).update(reserve_reviewer=True),
+        lambda r: r.pop("preventive_review"),
+        lambda r: r["decided_requests"][0].update(commit="abc"),
+        lambda r: r["decided_requests"][0].update(sha256="0" * 64),
+        lambda r: r["tdd"].update(extra={"commit": HEAD_COMMIT}),
+        lambda r: r["input_robustness_self_check"]["red"].append(HEAD_COMMIT),
+        lambda r: r["requalifications_planned"]["classification"].append(
+            {"task_id": "T", "latest_record": "missing.json"}
+        ),
+        lambda r: r.update(summary="Questo record contiene una frase italiana."),
+    ]
+    for _ in range(60):
+        record = _coherence_record()
+        for mutate in generator.sample(mutations, generator.randint(0, 4)):
+            mutate(record)
+        blobs = {REQUEST: b"request\n", REQUEST_2: b"other\n"}
+        show, read_file, is_ancestor, path_exists = _coherence_accessors(
+            blobs=blobs,
+            ancestry={COMMIT, HEAD_COMMIT},
+            existing={"reports/evidence/G0/x.json"},
+        )
+        assert tools.scan_coherence(
+            record, show, read_file, is_ancestor, path_exists
+        ) == _source_coherence(record, show, read_file, is_ancestor, path_exists)
+
+
+@pytest.mark.parametrize(
+    "record",
+    [
+        "not a record",
+        {"implementers": "x"},
+        {"implementers": [1]},
+        {"roles": "x"},
+        {"roles": {"implementers": [1]}},
+        {"tdd": []},
+        {"input_robustness_self_check": {"red": "x"}},
+        {"decided_requests": [{}]},
+        {"requalifications_planned": {"classification": [{}]}},
+    ],
+)
+def test_scan_coherence_rejects_a_malformed_record(tools: Any, record: Any) -> None:
+    show, read_file, is_ancestor, path_exists = _coherence_accessors()
+    with pytest.raises(ValueError):
+        tools.scan_coherence(record, show, read_file, is_ancestor, path_exists)
+
+
+@pytest.mark.parametrize(
+    "report",
+    [
+        None,
+        {},
+        {"fields_compared": -1, "errors": []},
+        {"fields_compared": True, "errors": []},
+        {"fields_compared": 0, "errors": [1]},
+        {"fields_compared": 0, "errors": [], "extra": 0},
+    ],
+)
+def test_coherence_exit_rejects_a_malformed_report(tools: Any, report: Any) -> None:
+    with pytest.raises(ValueError):
+        tools.coherence_exit_code(report)
+
+
+def test_coherence_exit_code_is_one_only_with_errors(tools: Any) -> None:
+    assert tools.coherence_exit_code({"fields_compared": 0, "errors": []}) == 0
+    assert tools.coherence_exit_code({"fields_compared": 1, "errors": ["x"]}) == 1

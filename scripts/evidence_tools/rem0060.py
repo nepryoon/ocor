@@ -379,3 +379,281 @@ def cell_exit_code(report: object) -> int:
     """The exit status of the cell scan: 1 if the report has an error, else 0."""
     errors = _sequence(_field(_cell_report(report), "errors", "report"), "report.errors")
     return 1 if len(errors) else 0
+
+
+# Coherence scan of a unit record, ported from row 280 of the inventory,
+# ``rem-0060/iter6/coherence_scan.py`` (RECORD-ROLES-COHERENCE-SCAN).
+# Only the pure comparisons are transferred: the caller supplies the record
+# already decoded, a ``show(commit, path)`` accessor for the content at a
+# commit, a ``read_file(path)`` accessor for the file on the head, an
+# ``is_ancestor(commit)`` predicate and a ``path_exists(path)`` predicate.
+
+IMPLEMENTER_KEYS = frozenset({"agent", "iterations", "model", "provider", "role"})
+ITALIAN = re.compile(
+    r"\b(della|delle|degli|che|una|sono|nella|questo|questa|iterazione|decisione)\b"
+)
+
+
+def _identity(entry: Mapping[str, object]) -> tuple[object, object, object]:
+    return (entry.get("agent"), entry.get("model"), entry.get("provider"))
+
+
+def implementer_errors(
+    record: object,
+) -> tuple[list[str], set[tuple[object, object, object]]]:
+    """Key and identity checks on ``implementers``; the identities feed the roles check."""
+    rec = _mapping(record, "record")
+    entries = _sequence(rec.get("implementers", []), "record.implementers")
+    errors: list[str] = []
+    identities: set[tuple[object, object, object]] = set()
+    for item in entries:
+        entry = _mapping(item, "record.implementers[]")
+        if set(entry) != IMPLEMENTER_KEYS:
+            errors.append(
+                f"implementer keys {sorted(entry)} differ from {sorted(IMPLEMENTER_KEYS)}"
+            )
+        identities.add(_identity(entry))
+    return errors, identities
+
+
+def roles_implementer_errors(
+    record: object, identities: set[tuple[object, object, object]]
+) -> list[str]:
+    """Every ``roles.implementers`` identity must be declared in ``implementers``."""
+    rec = _mapping(record, "record")
+    roles = _mapping(rec.get("roles") or {}, "record.roles")
+    entries = _sequence(roles.get("implementers", []), "record.roles.implementers")
+    errors: list[str] = []
+    for item in entries:
+        entry = _mapping(item, "record.roles.implementers[]")
+        if _identity(entry) not in identities:
+            errors.append(f"roles.implementers {dict(entry)} not in implementers")
+    return errors
+
+
+def preventive_review_errors(preventive_review: object, roles: object) -> list[str]:
+    """The preventive reviewer of the review block must match the declared roles."""
+    review = _mapping(preventive_review or {}, "preventive_review")
+    roles_map = _mapping(roles or {}, "roles")
+    reviewer_entry = roles_map.get("preventive_reviewer")
+    if not review or not reviewer_entry:
+        return []
+    reviewer = _mapping(review.get("reviewer", {}), "preventive_review.reviewer")
+    role = _mapping(reviewer_entry, "roles.preventive_reviewer")
+    errors: list[str] = []
+    for key in ("agent", "model", "provider"):
+        if reviewer.get(key) != role.get(key):
+            errors.append(
+                f"preventive reviewer {key}: {reviewer.get(key)!r} vs roles {role.get(key)!r}"
+            )
+    if review.get("reserve_reviewer") != role.get("reserve_reviewer"):
+        errors.append(
+            "reserve flag of the preventive reviewer differs between preventive_review and roles"
+        )
+    return errors
+
+
+def decided_request_errors(
+    request: object,
+    show: Callable[[str, str], bytes | None],
+    read_file: Callable[[str], bytes | None],
+) -> list[str]:
+    """A decided request must have full commit and digest, matching content and head file."""
+    entry = _mapping(request, "decided_request")
+    identifier = _string(_field(entry, "id", "decided_request"), "decided_request.id")
+    path = _string(_field(entry, "path", "decided_request"), "decided_request.path")
+    pairs = (
+        (
+            _field(entry, "commit", "decided_request"),
+            _field(entry, "sha256", "decided_request"),
+        ),
+        (
+            _field(entry, "disposition_commit", "decided_request"),
+            _field(entry, "disposition_sha256", "decided_request"),
+        ),
+    )
+    errors: list[str] = []
+    for raw_commit, raw_digest in pairs:
+        commit = _string(raw_commit, "decided_request.commit")
+        digest = _string(raw_digest, "decided_request.sha256")
+        shown = show(commit, path)
+        if shown is None or hashlib.sha256(shown).hexdigest() != digest:
+            errors.append(
+                f"{identifier}: {path} at {commit[:12]} does not have sha256 {digest[:12]}"
+            )
+        if len(commit) != 40 or len(digest) != 64:
+            errors.append(f"{identifier}: abbreviated commit or digest")
+    head = read_file(path) or b""
+    disposition = _string(
+        _field(entry, "disposition_sha256", "decided_request"),
+        "decided_request.disposition_sha256",
+    )
+    if hashlib.sha256(head).hexdigest() != disposition:
+        errors.append(
+            f"{identifier}: the file on the head is not byte-identical to the disposition commit"
+        )
+    return errors
+
+
+def _history_commits(record: object) -> dict[str, str]:
+    rec = _mapping(record, "record")
+    tdd = _mapping(rec.get("tdd", {}), "record.tdd")
+    commits: dict[str, str] = {}
+    for key, value in tdd.items():
+        if isinstance(value, Mapping) and "commit" in value:
+            commits[_string(key, "record.tdd key")] = _string(
+                value["commit"], f"record.tdd.{key}.commit"
+            )
+    self_check = _mapping(
+        rec.get("input_robustness_self_check", {}),
+        "record.input_robustness_self_check",
+    )
+    refactor = self_check.get("refactor")
+    if refactor:
+        commits["self_check.refactor"] = _string(
+            refactor, "record.input_robustness_self_check.refactor"
+        )
+    for key in ("red", "green"):
+        entries = _sequence(
+            self_check.get(key, []), f"record.input_robustness_self_check.{key}"
+        )
+        for index, commit in enumerate(entries):
+            commits[f"self_check.{key}[{index}]"] = _string(
+                commit, f"record.input_robustness_self_check.{key}[{index}]"
+            )
+    return commits
+
+
+def history_commit_errors(
+    record: object, is_ancestor: Callable[[str], bool]
+) -> list[str]:
+    """Every TDD and self-check commit must be in the history of the head."""
+    errors: list[str] = []
+    for name, commit in _history_commits(record).items():
+        if not is_ancestor(commit):
+            errors.append(f"{name}: commit {commit} not in the history of the head")
+    return errors
+
+
+def requalification_missing_errors(
+    record: object, path_exists: Callable[[str], bool]
+) -> list[str]:
+    """Every planned requalification must name an existing latest record."""
+    rec = _mapping(record, "record")
+    planned = _mapping(
+        rec.get("requalifications_planned", {}), "record.requalifications_planned"
+    )
+    classification = _sequence(
+        planned.get("classification", []),
+        "record.requalifications_planned.classification",
+    )
+    errors: list[str] = []
+    for item in classification:
+        entry = _mapping(item, "record.requalifications_planned.classification[]")
+        task = _string(_field(entry, "task_id", "classification"), "classification.task_id")
+        latest = _string(
+            _field(entry, "latest_record", "classification"), "classification.latest_record"
+        )
+        if not path_exists(latest):
+            errors.append(f"{task}: latest record {latest} missing")
+    return errors
+
+
+def language_errors(value: object, path: str = "record") -> tuple[list[str], int]:
+    """Free texts with a space must be in the language of the record (English)."""
+    errors: list[str] = []
+    compared = 0
+    if isinstance(value, Mapping):
+        for key, item in value.items():
+            item_errors, item_compared = language_errors(item, f"{path}.{key}")
+            errors.extend(item_errors)
+            compared += item_compared
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            item_errors, item_compared = language_errors(item, f"{path}[{index}]")
+            errors.extend(item_errors)
+            compared += item_compared
+    elif isinstance(value, str) and " " in value:
+        compared += 1
+        if ITALIAN.search(value) and "NCP-" not in value[:0]:
+            errors.append(
+                f"{path}: free text not in the language of the record: {value[:80]!r}"
+            )
+    return errors, compared
+
+
+def scan_coherence(
+    record: object,
+    show: Callable[[str, str], bytes | None],
+    read_file: Callable[[str], bytes | None],
+    is_ancestor: Callable[[str], bool],
+    path_exists: Callable[[str], bool],
+) -> dict[str, object]:
+    """The coherence report of the source: fields compared and errors."""
+    rec = _mapping(record, "record")
+    compared = 0
+    errors: list[str] = []
+
+    implementers = _sequence(rec.get("implementers", []), "record.implementers")
+    compared += len(implementers)
+    implementer_problems, identities = implementer_errors(rec)
+    errors.extend(implementer_problems)
+
+    roles = _mapping(rec.get("roles") or {}, "record.roles")
+    roles_implementers = _sequence(
+        roles.get("implementers", []), "record.roles.implementers"
+    )
+    compared += len(roles_implementers)
+    errors.extend(roles_implementer_errors(rec, identities))
+
+    preventive_review = rec.get("preventive_review") or {}
+    if preventive_review and roles.get("preventive_reviewer"):
+        compared += 1
+    errors.extend(preventive_review_errors(preventive_review, roles))
+
+    decided = _sequence(rec.get("decided_requests", []), "record.decided_requests")
+    for request in decided:
+        compared += 3
+        errors.extend(decided_request_errors(request, show, read_file))
+
+    compared += len(_history_commits(rec))
+    errors.extend(history_commit_errors(rec, is_ancestor))
+
+    planned = _mapping(
+        rec.get("requalifications_planned", {}), "record.requalifications_planned"
+    )
+    classification = _sequence(
+        planned.get("classification", []),
+        "record.requalifications_planned.classification",
+    )
+    compared += len(classification)
+    errors.extend(requalification_missing_errors(rec, path_exists))
+
+    language_problems, language_compared = language_errors(
+        {k: v for k, v in rec.items() if k not in ("acceptance_criteria_results",)},
+        "record",
+    )
+    compared += language_compared
+    errors.extend(language_problems)
+
+    return {"fields_compared": compared, "errors": errors}
+
+
+def _coherence_report(value: object) -> Mapping[str, object]:
+    report = _mapping(value, "report")
+    if set(report) != {"fields_compared", "errors"}:
+        raise ValueError(f"report: fields {sorted(report)} differ from the source report")
+    count = _integer(_field(report, "fields_compared", "report"), "report.fields_compared")
+    if count < 0:
+        raise ValueError("report.fields_compared: negative")
+    for error in _sequence(_field(report, "errors", "report"), "report.errors"):
+        _string(error, "report.errors[]")
+    return report
+
+
+def coherence_exit_code(report: object) -> int:
+    """The exit status of the coherence scan: 1 if the report has an error, else 0."""
+    errors = _sequence(
+        _field(_coherence_report(report), "errors", "report"), "report.errors"
+    )
+    return 1 if len(errors) else 0

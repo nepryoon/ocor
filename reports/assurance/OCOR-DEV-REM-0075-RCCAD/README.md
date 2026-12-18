@@ -10696,3 +10696,173 @@ Nessuna campagna in questa iterazione: il perimetro del trasferimento è
 adottato (opzione 1) e la campagna qualificante si esegue quando l'unità è
 completa. Nessun credito alla campagna successiva; sigilli, stato probatorio e
 claim invariati.
+
+## REM-0075, iterazione 83 di stima 3, senza limite di iterazioni per decisione del PO
+
+Ciclo di riparazione 0. OpenCode con il modello della rotazione
+`opencode-go/subq-savant-1.4-free` (SUBQ-IMPLEMENTATORE, 2026-12-16;
+fornitore Subquadratic). Base del passo `9a094158`. Riga 280
+dell'inventario, `rem-0060/iter6/coherence_scan.py`: il trasferimento
+completo delle righe residue, una per iterazione, adottato con l'opzione 1
+di REM-0075-TRANSFER-PERIMETER. Questa iterazione prosegue il
+trasferimento. Scelta della riga: è la prima riga dell'inventario, in
+ordine di tabella, della classe PORT, con sorgente presente in posizione
+originale e digest coincidente, che nessuna sezione precedente del dossier
+ha portato.
+
+### Inventario residuo rimisurato
+
+Comando: lettura delle righe 111–315 di questo dossier, scarto delle sette
+righe `ops`, verifica della presenza di ciascun percorso nella posizione
+originale `~/.ocor-codex/<percorso>` con `os.path.isfile` senza link e
+confronto dello SHA-256 dichiarato.
+
+Esito: 205 righe di tabella, 198 dopo lo scarto delle sette righe `ops`;
+184 presenti nella posizione originale con digest coincidente; 14 assenti,
+nessun digest difforme. Le quattordici assenze sono quelle già registrate:
+tredici coperte dalle fonti alternative dichiarate all'iterazione 10 e la
+riga 133 `rem-0019-r1m/check_evidence.py`, non elencata là, della cui
+assenza do atto senza attribuirle una copia.
+
+### Sorgente
+
+- `rem-0060/iter6/coherence_scan.py`, riga 280 dell'inventario, SHA-256
+  `fa17106063c170651cfe60201342097dbe47fcd69922129de962c3cdb3c498ff`,
+  4162 byte, 72 righe, file regolare senza link nella posizione originale,
+  con digest coincidente; riscontro
+  `assurance/OCOR-DEV-REM-0060-RCCAD/OCOR-DEV-REM-0060.json:3060`.
+- La classificazione dell'iterazione 10 assegna la riga 280 al gruppo
+  «280,284–289,291,293–294,296» della classe PORT: «Confronti di coerenza
+  e ruoli fra record e revisioni, distinguendo riparazioni e riesami».
+  Il port copre il calcolo condiviso; le altre varianti si portano nelle
+  loro iterazioni.
+- Il sorgente applica RECORD-ROLES-COHERENCE-SCAN (2026-11-09) al record
+  dell'unità REM-0060: confronta i campi che riportano lo stesso fatto in
+  sezioni diverse (identità e chiavi degli agenti fra `implementers`,
+  `roles` e revisione preventiva), i commit e i digest delle decision
+  request contro i file a quei commit e sull'head, i commit TDD e
+  dell'autocontrollo nella storia dell'head, gli identificativi delle
+  richieste con i verdetti quando presenti, e la lingua dei testi liberi.
+  Stampa un referto JSON ed esce 1 con almeno un errore.
+
+### Port
+
+Solo logica pura, senza processi, Git, Docker, filesystem, rete o tempo
+reale. Modulo `scripts/evidence_tools/rem0060.py`, che ospita anche il
+controllo del registro e la scansione delle celle; i nomi nuovi sono
+distinti da quelli già presenti.
+
+- `implementer_errors(record)`: chiavi esatte (`IMPLEMENTER_KEYS`) di ogni
+  voce di `implementers` e insieme delle triple (agente, modello,
+  fornitore). Restituisce gli errori e le identità.
+- `roles_implementer_errors(record, identities)`: ogni voce di
+  `roles.implementers` deve comparire fra le identità dichiarate.
+- `preventive_review_errors(preventive_review, roles)`: agente, modello e
+  fornitore del revisore coincidono fra `preventive_review.reviewer` e
+  `roles.preventive_reviewer`, e così il segnale di riserva; si applica
+  solo se entrambe le sezioni sono presenti e non vuote.
+- `decided_request_errors(request, show, read_file)`: per la coppia
+  (`commit`, `sha256`) e per la coppia (`disposition_commit`,
+  `disposition_sha256`) il contenuto al commit deve avere il digest
+  dichiarato, e commit e digest devono essere completi (40 e 64
+  caratteri); il file sull'head deve essere identico in byte al commit
+  della disposition. `show(commit, path)` e `read_file(path)`
+  restituiscono i byte oppure `None` se l'accesso fallisce.
+- `history_commit_errors(record, is_ancestor)`: ogni commit di `tdd` e
+  dell'autocontrollo (`refactor`, `red`, `green`) deve stare nella storia
+  dell'head.
+- `requalification_missing_errors(record, path_exists)`: ogni record
+  pianificato deve esistere.
+- `language_errors(value, path)`: per ogni stringa con uno spazio, in
+  ogni posizione annidata, la lingua deve essere quella del record
+  (inglese); restituisce gli errori e il numero di stringhe confrontate.
+- `scan_coherence(record, show, read_file, is_ancestor, path_exists)`: il
+  referto del sorgente, `fields_compared` ed `errors`, con i campi contati
+  come nel sorgente e `acceptance_criteria_results` escluso dalla
+  scansione della lingua.
+- `coherence_exit_code(report)`: 1 se il referto ha errori, altrimenti 0.
+- Costante `ITALIAN`, con l'espressione regolare del sorgente, e
+  `IMPLEMENTER_KEYS`.
+- Validazione: il record e le sue sezioni devono avere i tipi che il
+  sorgente usa (oggetti con chiavi testuali, elenchi, stringhe, interi mai
+  booleani per i conteggi); un valore malformato solleva `ValueError`,
+  l'errore tipizzato del modulo. Il referto consegnato a
+  `coherence_exit_code` è validato come record chiuso.
+
+### Test
+
+Dal corpo del sorgente, senza importare codice di produzione
+(`reports/tests/test_rem0075_rem0060.py`, 15 funzioni e 30 casi nuovi):
+
+- `test_coherence_clean_record_has_no_error`: il record pulito coincide con
+  la trascrizione indipendente del sorgente, nessun errore, uscita 0.
+- `test_coherence_record_requires_exact_implementer_keys`.
+- `test_roles_implementers_must_be_declared`.
+- `test_preventive_reviewer_must_match_roles`: cinque forme, fra cui la
+  differenza di modello e del segnale di riserva.
+- `test_decided_request_commit_and_digest`: commit e digest buoni, digest
+  errato, commit abbreviato, `show` fallita e file sull'head diverso.
+- `test_history_commits_must_be_ancestors`.
+- `test_requalification_latest_record_must_exist`.
+- `test_language_of_free_texts` e
+  `test_acceptance_results_are_not_scanned_for_language`.
+- `test_generated_coherence_records_match_the_source`: 60 record generati
+  con seme `190082` da un massimo di quattro mutazioni ciascuno,
+  confrontati con la trascrizione indipendente del sorgente.
+- Malformati, tutti rifiutati con `ValueError`:
+  `test_scan_coherence_rejects_a_malformed_record` (9 casi) e
+  `test_coherence_exit_rejects_a_malformed_report` (6).
+- `test_coherence_exit_code_is_one_only_with_errors`.
+
+### Limiti
+
+Non esegue `pytest`, non legge il repository e non invoca Git: il record è
+decodificato dal chiamante e i contenuti arrivano dagli accessori. Il
+comando di raccolta e la radice del progetto restano fuori. I commit
+abbreviati si segnalano dopo il controllo del digest, come nel sorgente;
+un commit abbreviato è comunque rifiutato. Un valore non testuale è
+rifiutato invece di essere convertito. Rollback per revert del passo.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0060.py`.
+Gli SHA-256 delle uscite sono calcolati sul file che raccoglie stdout e stderr.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (modulo al commit precedente, funzioni assenti) | uscita 1, 30 falliti con `AttributeError`, 121 superati | grezza `aa88a5cf8c812d888236337e34cb612988b694b3c965b71c9e6001b5bc4eeb4c` |
+| GREEN | uscita 0, 151 PASS | grezza `6272a1a29d50fe4e969e5664ddcd8a91c7ec11d4f39fae19dc2a6683b59ffe1c` |
+
+- Regressione `ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py`: 1598 PASS, zero skip (uscita grezza `661085b1dc105aabdddac350bfe49ca9b273f3e7f00dadabc8b23134ff9de4a0`).
+- Guard dei sette moduli di CI dell'aggregato: 659 PASS,
+  2 skipped condizionali, 558 sottocasi (uscita grezza
+  `5703b24a884fc08c7a8d26f74b27cfeabe13b7cddb580370d77d2e7a8ec67f2b`).
+- Guard del teardown kind `reports/tests/test_kind_teardown_observation.py`: 74 PASS, 558 sottocasi (uscita grezza
+  `8b6ca8146d5385ecf50c38a03cbf5b13500e55127e2791a25487781b97afa113`).
+- Guard dell'aggregato `validation-closure`, comando del percorso rapido
+  (`pytest reports/tests -m "not requires_live_stack"` con i cinque
+  `--ignore` degli script di conformità): 3 failed, 4007 passed, 2 skipped, 10 deselected, 3613 sottocasi, in 458,70 s
+  (uscita grezza `0c4a7445deebce822f2bf3252abe7a275ef2a23f96088aaa64abe2c997de0733`).
+  I tre fallimenti sono gli stessi registrati alle iterazioni precedenti,
+  preesistenti sul branch e indipendenti da questa modifica:
+  `test_five_ignores_partition_live_stack_from_the_reports_collection`,
+  `test_ncr_plan_006_conforms` e
+  `test_everything_else_is_identical_to_the_0049_task_stage`. Non è PASS.
+- `ruff 0.13.1` sui due file: PASS. `mypy 2.3.1 --strict` sul modulo: PASS.
+- `validate_language_policy.py`: PASS. `validate_rccad.py`: PASS_LOCAL_PRECHECK.
+- `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension`:
+  PASS (37 PASS, 2 NOT_EXECUTED, markdownlint e Mermaid esterni non
+  eseguibili). Sono ammessi nell'elenco dei percorsi
+  `reports/tests/test_rem0075_rem0060.py` e `scripts/evidence_tools/rem0060.py`.
+- `validate_evidence_input_drift.py --root .`: PASS, 75 task e nessuna
+  deriva. `validate_current_evidence_head.py --root .`: PASS.
+  `sha256sum -c inputs/normative/SHA256SUMS`: 8/8 OK.
+
+Modulo `scripts/evidence_tools/rem0060.py`, SHA-256
+`25105f9166a522155651b74472bfb7b12cb8ec802833e240842d8e3dce49f9bc`; modulo di test SHA-256 `95f6b9589b7220aa5029074f00d561780e772c2de6ca5cb156347862f77c495c`.
+
+Nessuna campagna in questa iterazione: il perimetro del trasferimento è
+adottato (opzione 1) e la campagna qualificante si esegue quando l'unità è
+completa. Nessun credito alla campagna successiva; sigilli, stato probatorio e
+claim invariati.
