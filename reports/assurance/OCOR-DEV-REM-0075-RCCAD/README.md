@@ -12372,8 +12372,8 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
    "sha256": "c6f86c1c4ba22e8bc0f45c91bb77adfb394353612f488b0984609332b1380110"
   },
   {
-   "bytes": 16981,
-   "execution_commit": "f11b3367b7a136f9700e7dfd76b265694f958a77",
+   "bytes": 17546,
+   "execution_commit": "ac2518ded3264006b04c38f2a0d7b4c6e36c861c",
    "kind": "test",
    "origins": [],
    "path": "reports/tests/test_rem0075_spire_live_denials.py",
@@ -12382,7 +12382,7 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
     "redactions": 0,
     "result": "PASS"
    },
-   "sha256": "137d5b72505d9ff4933b19d483c7c099e181a5ca543aa7554e58f954b1ec9dd9"
+   "sha256": "462f8229378218a67714f42c4a76e1809e9c1b0aee51cb1fbae6c3e13d212cb0"
   },
   {
    "bytes": 3208,
