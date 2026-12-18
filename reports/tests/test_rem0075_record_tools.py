@@ -1,0 +1,150 @@
+"""REM-0075: the record tooling rejects malformed input with a typed error.
+
+The record tooling reads the self-check inventory, the unit record and Git
+objects. ``SELF-CHECK-CHECKLIST`` and ``SELF-CHECK-CLASS-COVERAGE`` require a
+negative test for every parsing path: non-canonical JSON numbers, isolated
+surrogates, wrong types and malformed record shapes reach a ``ValueError`` (or
+the ``error:`` line of ``main``), never an untyped traceback.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import subprocess
+import sys
+from pathlib import Path
+from types import ModuleType
+from typing import Any
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+TOOL = ROOT / "reports/tests/rem0075_record_tools.py"
+
+
+def _tool() -> ModuleType:
+    spec = importlib.util.spec_from_file_location("rem0075_record_tools", TOOL)
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.mark.parametrize("token", ["NaN", "Infinity", "-Infinity", "1e999", "-1e999"])
+def test_loads_rejects_non_finite_numbers(token: str) -> None:
+    with pytest.raises(ValueError):
+        _tool()._loads('{"value": ' + token + "}")
+
+
+@pytest.mark.parametrize(
+    "document",
+    ['{"value": "\\ud800"}', '{"\\ud800": "value"}', '{"nested": [{"value": "\\udfff"}]}'],
+)
+def test_loads_rejects_isolated_surrogates(document: str) -> None:
+    with pytest.raises(ValueError):
+        _tool()._loads(document)
+
+
+def test_loads_accepts_a_valid_surrogate_pair() -> None:
+    assert _tool()._loads('{"value": "\\ud800\\udc00"}') == {"value": "\U00010000"}
+
+
+def test_load_rejects_a_malformed_inventory(tmp_path: Path) -> None:
+    module = _tool()
+    for payload in ([], {"rows": {}}):
+        path = tmp_path / "inventory.json"
+        path.write_text(json.dumps(payload), encoding="utf-8")
+        with pytest.raises(ValueError):
+            module._load(str(path))
+
+
+def test_build_table_rejects_a_non_object_row(tmp_path: Path) -> None:
+    path = tmp_path / "inventory.json"
+    path.write_text('{"rows": [1]}', encoding="utf-8")
+    with pytest.raises(ValueError):
+        _tool().build_table(str(path))
+
+
+def test_load_rejects_a_non_canonical_number(tmp_path: Path) -> None:
+    path = tmp_path / "inventory.json"
+    path.write_text('{"rows": [], "value": 1e999}', encoding="utf-8")
+    with pytest.raises(ValueError):
+        _tool()._load(str(path))
+
+
+@pytest.mark.parametrize("value", [None, 5, "", [], {}])
+def test_text_rejects_non_strings(value: Any) -> None:
+    with pytest.raises(ValueError):
+        _tool()._text(value, "field")
+
+
+@pytest.mark.parametrize("value", [None, "x", [1], ["x", None], {"x": 1}])
+def test_names_rejects_non_string_lists(value: Any) -> None:
+    with pytest.raises(ValueError):
+        _tool()._names(value, "field")
+
+
+@pytest.mark.parametrize(
+    "document",
+    [
+        {},
+        {"self_check": []},
+        {"self_check": {"table": {}}},
+        {"self_check": {"table": [1]}},
+        {"self_check": {"table": [{"tests": "x", "checks": {}}]}},
+        {"self_check": {"table": [{"tests": [1], "checks": {}}]}},
+        {"self_check": {"table": [{"tests": [], "checks": []}]}},
+        {"self_check": {"table": [{"tests": [], "checks": {"a": 1}}]}},
+    ],
+)
+def test_table_rejects_malformed_rows(document: dict[str, Any]) -> None:
+    with pytest.raises(ValueError):
+        _tool()._table(document)
+
+
+@pytest.mark.parametrize(
+    "document",
+    [
+        {},
+        {"provenance_index": []},
+        {"provenance_index": {"files": {}}},
+        {"provenance_index": {"files": [1]}},
+        {"provenance_index": {"files": [{"path": "x"}]}},
+        {"provenance_index": {"files": [{"path": 5, "execution_commit": "a", "sha256": "b"}]}},
+    ],
+)
+def test_provenance_rejects_malformed_entries(document: dict[str, Any]) -> None:
+    with pytest.raises(ValueError):
+        _tool()._provenance(document)
+
+
+@pytest.mark.parametrize(
+    "row",
+    [
+        {"function": 5, "sources": [], "direct": []},
+        {"function": "f", "sources": "x", "direct": []},
+        {"function": "f", "sources": [], "direct": [1]},
+    ],
+)
+def test_check_row_rejects_untyped_fields(row: dict[str, Any]) -> None:
+    module = _tool()
+    source = module.Module("scripts/evidence_tools/check_evidence.py")
+    with pytest.raises(ValueError):
+        module._check_row(source, row, [])
+
+
+def test_main_reports_a_typed_error_without_a_traceback(tmp_path: Path) -> None:
+    record = tmp_path / "record.json"
+    record.write_text('{"self_check": {"table": [1]}}', encoding="utf-8")
+    completed = subprocess.run(
+        [sys.executable, str(TOOL), "--mode", "roles", "--record", str(record)],
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert completed.returncode == 1
+    assert completed.stdout == ""
+    assert completed.stderr.startswith("error: ")
+    assert "Traceback" not in completed.stderr

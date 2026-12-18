@@ -86,6 +86,14 @@ def candidate(repo: Path, variant: str) -> tuple[str, str]:
         suite = '<testsuite tests="5"/>'
     if variant == "full-errors":
         suite = '<testsuite tests="5" failures="1" errors="2" skipped="1"/>'
+    if variant.startswith("noncanonical-"):
+        form = {
+            "plus": "+1",
+            "underscore": "1_0",
+            "space": " 1",
+            "leading-zero": "01",
+        }[variant.removeprefix("noncanonical-")]
+        suite = f'<testsuite tests="5" failures="{form}"/>'
     full = entry("full-suite-junit", suite)
     rows = [red, task, full]
     commands = [
@@ -198,6 +206,10 @@ def test_counts_from_committed_bytes(tmp_path: Path, variant: str) -> None:
             "full-errors",
             "full-suite counts mismatch {'tests': 5, 'failures': 1, 'errors': 2, 'skipped': 1}",
         ),
+        ("noncanonical-plus", "non-canonical JUnit counter failures: '+1'"),
+        ("noncanonical-underscore", "non-canonical JUnit counter failures: '1_0'"),
+        ("noncanonical-space", "non-canonical JUnit counter failures: ' 1'"),
+        ("noncanonical-leading-zero", "non-canonical JUnit counter failures: '01'"),
     ],
 )
 def test_one_broken_link(tmp_path: Path, variant: str, reason: str) -> None:

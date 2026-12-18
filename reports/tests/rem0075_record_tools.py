@@ -19,10 +19,67 @@ import glob
 import hashlib
 import importlib.util
 import json
+import math
 import subprocess
 import sys
 from pathlib import Path
 from typing import Any
+
+def _reject_non_finite(token: str) -> Any:
+    """Reject NaN and Infinity in JSON input: they are not JSON numbers."""
+    raise ValueError(f"non-finite JSON number: {token}")
+
+
+def _finite_float(token: str) -> float:
+    """Reject a JSON number that overflows to infinity, such as 1e999."""
+    value = float(token)
+    if not math.isfinite(value):
+        raise ValueError(f"non-finite JSON number: {token}")
+    return value
+
+
+def _reject_surrogates(value: Any) -> None:
+    """Reject isolated UTF-16 surrogates produced by JSON escape sequences."""
+    if isinstance(value, str):
+        index = 0
+        while index < len(value):
+            code = ord(value[index])
+            if 0xD800 <= code <= 0xDBFF:
+                if index + 1 >= len(value) or not 0xDC00 <= ord(value[index + 1]) <= 0xDFFF:
+                    raise ValueError("isolated surrogate in JSON string")
+                index += 2
+                continue
+            if 0xDC00 <= code <= 0xDFFF:
+                raise ValueError("isolated surrogate in JSON string")
+            index += 1
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            _reject_surrogates(key)
+            _reject_surrogates(item)
+    elif isinstance(value, list):
+        for item in value:
+            _reject_surrogates(item)
+
+
+def _loads(text: str | bytes, **options: Any) -> Any:
+    value = json.loads(
+        text, parse_constant=_reject_non_finite, parse_float=_finite_float, **options
+    )
+    _reject_surrogates(value)
+    return value
+
+
+def _text(value: Any, name: str) -> str:
+    if not isinstance(value, str) or not value:
+        raise ValueError(f"{name} is not a non-empty string")
+    return value
+
+
+def _names(value: Any, name: str) -> set[str]:
+    if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
+        raise ValueError(f"{name} is not a list of strings")
+    return set(value)
+
 
 MODULES = sorted(glob.glob("scripts/evidence_tools/*.py"))
 TESTS = sorted(glob.glob("reports/tests/test_rem0075_*.py"))
@@ -121,7 +178,7 @@ class TestModule:
 
 
 def _load(inventory: str) -> dict[str, Any]:
-    document = json.loads(Path(inventory).read_text(encoding="utf-8"))
+    document = _loads(Path(inventory).read_text(encoding="utf-8"))
     if not isinstance(document, dict) or not isinstance(document.get("rows"), list):
         raise ValueError("inventory is not the object printed by the inventory script")
     return document
@@ -192,9 +249,9 @@ def _cell(status: str, description: str) -> str:
 
 
 def _check_row(module: Module, row: dict[str, Any], tests: list[str]) -> dict[str, Any]:
-    function = str(row["function"])
-    sources = set(row["sources"])
-    direct = set(row["direct"])
+    function = _text(row.get("function"), "function")
+    sources = _names(row.get("sources"), "sources")
+    direct = _names(row.get("direct"), "direct")
     external = bool(direct & EXTERNAL_BYTES)
     context = module.context(function)
     chosen = _first_test(tests, function)
@@ -334,9 +391,9 @@ def build_table(inventory: str) -> dict[str, Any]:
     for raw in document["rows"]:
         if not isinstance(raw, dict):
             raise ValueError("inventory row is not an object")
-        path = str(raw["file"])
+        path = _text(raw.get("file"), "file")
         module = modules.setdefault(path, Module(path))
-        function = str(raw["function"])
+        function = _text(raw.get("function"), "function")
         covering: list[str] = []
         for test_id, reached, drives in index:
             hit = False
@@ -367,7 +424,7 @@ def build_table(inventory: str) -> dict[str, Any]:
 
 
 def _record(path: str) -> dict[str, Any]:
-    document = json.loads(Path(path).read_text(encoding="utf-8"))
+    document = _loads(Path(path).read_text(encoding="utf-8"))
     if not isinstance(document, dict):
         raise ValueError("the record is not a JSON object")
     return document
@@ -400,27 +457,64 @@ def _collection(node_ids: list[str]) -> bytes:
         command, capture_output=True, check=False, timeout=1800
     )
     if completed.returncode:
+        def message(data: bytes) -> str:
+            try:
+                return data[-2000:].decode("utf-8")
+            except UnicodeDecodeError:
+                return "<undecodable output>"
+
         raise ValueError(
             "collection of the cited tests failed: "
-            f"{completed.stdout[-2000:].decode('utf-8', 'replace')} "
-            f"{completed.stderr[-2000:].decode('utf-8', 'replace')}"
+            f"{message(completed.stdout)} {message(completed.stderr)}"
         )
     return completed.stdout
 
 
-def scan_cells(record_path: str) -> dict[str, Any]:
-    document = _record(record_path)
-    table = document["self_check"]["table"]
+def _table(document: dict[str, Any]) -> list[dict[str, Any]]:
+    self_check = document.get("self_check")
+    if not isinstance(self_check, dict):
+        raise ValueError("self_check is not an object")
+    table = self_check.get("table")
     if not isinstance(table, list):
         raise ValueError("self_check.table is not a list")
-    cited = sorted(
-        {
-            test
-            for row in table
-            if isinstance(row, dict) and isinstance(row.get("tests"), list)
-            for test in row["tests"]
-        }
-    )
+    rows: list[dict[str, Any]] = []
+    for row in table:
+        if not isinstance(row, dict):
+            raise ValueError("a self-check row is not an object")
+        tests = row.get("tests")
+        if not isinstance(tests, list) or not all(isinstance(test, str) for test in tests):
+            raise ValueError("a self-check row has no list of test identifiers")
+        checks = row.get("checks")
+        if not isinstance(checks, dict) or not all(
+            isinstance(key, str) and isinstance(value, str)
+            for key, value in checks.items()
+        ):
+            raise ValueError("a self-check row has no map of cell values")
+        rows.append(row)
+    return rows
+
+
+def _provenance(document: dict[str, Any]) -> list[dict[str, str]]:
+    index = document.get("provenance_index")
+    if not isinstance(index, dict) or not isinstance(index.get("files"), list):
+        raise ValueError("provenance_index.files is not a list")
+    entries: list[dict[str, str]] = []
+    for entry in index["files"]:
+        if not isinstance(entry, dict):
+            raise ValueError("a provenance entry is not an object")
+        entries.append(
+            {
+                key: _text(entry.get(key), f"provenance {key}")
+                for key in ("execution_commit", "path", "sha256")
+            }
+        )
+    return entries
+
+
+def scan_cells(record_path: str) -> dict[str, Any]:
+    document = _record(record_path)
+    table = _table(document)
+    cited = sorted({test for row in table for test in row["tests"]})
     stdout = _collection(cited)
     report: dict[str, Any] = _tool("rem0070").scan_cells(table, lambda item: Path(item).is_file(), stdout)
     return report
@@ -466,7 +560,7 @@ def scan_roles(record_path: str) -> dict[str, Any]:
         if identity(verification["verifier"]) != identity(roles["verifier"]):
             errors.append("the verifier differs from roles.verifier")
 
-    table = document["self_check"]["table"]
+    table = _table(document)
     counts = {"PASS": 0, "FIXED": 0, "N/A": 0}
     for row in table:
         for value in row["checks"].values():
@@ -506,11 +600,12 @@ def scan_digests(record_path: str) -> dict[str, Any]:
     document = _record(record_path)
     errors: list[str] = []
     checked = 0
-    for entry in document["provenance_index"]["files"]:
+    for entry in _provenance(document):
         completed = subprocess.run(
             ["git", "show", f"{entry['execution_commit']}:{entry['path']}"],
             capture_output=True,
             check=False,
+            timeout=60,
         )
         if completed.returncode:
             errors.append(f"git show failed for {entry['path']} at {entry['execution_commit']}")
@@ -519,7 +614,12 @@ def scan_digests(record_path: str) -> dict[str, Any]:
         checked += 1
         if actual != entry["sha256"]:
             errors.append(f"digest differs for {entry['path']}: {actual} != {entry['sha256']}")
-    for path, digest in sorted((document.get("artifact_digests") or {}).items()):
+    artifacts = document.get("artifact_digests") or {}
+    if not isinstance(artifacts, dict) or not all(
+        isinstance(key, str) and isinstance(value, str) for key, value in artifacts.items()
+    ):
+        raise ValueError("artifact_digests is not a map of strings")
+    for path, digest in sorted(artifacts.items()):
         target = Path(path)
         if not target.is_file():
             errors.append(f"artifact is missing: {path}")
@@ -532,6 +632,14 @@ def scan_digests(record_path: str) -> dict[str, Any]:
 
 
 def main() -> int:
+    try:
+        return _main()
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
+
+
+def _main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--mode", choices=("table", "cells", "roles", "digests"), default="table")
     parser.add_argument("--inventory")

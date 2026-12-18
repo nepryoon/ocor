@@ -92,13 +92,38 @@ def _finite(text: str) -> float:
     return number
 
 
+def _reject_surrogates(value: Any) -> None:
+    """Reject isolated UTF-16 surrogates produced by JSON escape sequences."""
+    if isinstance(value, str):
+        index = 0
+        while index < len(value):
+            code = ord(value[index])
+            if 0xD800 <= code <= 0xDBFF:
+                if index + 1 >= len(value) or not 0xDC00 <= ord(value[index + 1]) <= 0xDFFF:
+                    raise ValueError("isolated surrogate in JSON string")
+                index += 2
+                continue
+            if 0xDC00 <= code <= 0xDFFF:
+                raise ValueError("isolated surrogate in JSON string")
+            index += 1
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            _reject_surrogates(key)
+            _reject_surrogates(item)
+    elif isinstance(value, list):
+        for item in value:
+            _reject_surrogates(item)
+
+
 def _json(text: str) -> Any:
     try:
-        return json.loads(
+        value = json.loads(
             text, object_pairs_hook=_unique, parse_float=_finite, parse_constant=_finite
         )
     except RecursionError as exc:
         raise ValueError("JSON depth") from exc
+    _reject_surrogates(value)
+    return value
 
 
 def _object(data: bytes) -> Row:

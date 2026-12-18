@@ -51,7 +51,7 @@ RECEIPT = (
     + "\n"
 )
 DELAYS = [1, 2, 4, 8]
-Step = tuple[str, int, str | int] | int
+Step = tuple[str, int, str | bytes | int] | int
 
 
 def exercise(
@@ -60,6 +60,7 @@ def exercise(
     args: list[str],
     steps: list[Step],
     code: int,
+    error: str | None = None,
 ) -> None:
     pending = iter(steps)
 
@@ -92,11 +93,14 @@ def exercise(
         assert stderr == ""
     elif code == 1:
         assert stdout == ""
-        assert json.loads(stderr)["status"] == "ERROR"
+        report = json.loads(stderr)
+        assert report["status"] == "ERROR"
+        if error is not None:
+            assert report["error"] == error
         assert "Traceback" not in stderr
 
 
-def retries(command: str, limit: int, reply: str | int) -> list[Step]:
+def retries(command: str, limit: int, reply: str | bytes | int) -> list[Step]:
     steps: list[Step] = []
     for delay in DELAYS:
         steps.extend([(command, limit, reply), delay])
@@ -117,6 +121,32 @@ def test_explicit_opt_in(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], args: list[str]
 ) -> None:
     exercise(monkeypatch, capsys, args, [], 2)
+
+
+def test_undecodable_agent_list_is_rejected(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    exercise(
+        monkeypatch,
+        capsys,
+        ["--execute", "--profile", "once"],
+        [(LIST, 30, b"\xff")],
+        1,
+        "UnicodeDecodeError",
+    )
+
+
+def test_undecodable_svid_is_rejected(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    exercise(
+        monkeypatch,
+        capsys,
+        ["--execute", "--profile", "once"],
+        [LIST_OK, CREATE_OK, (FETCH, 15, b"\xff")],
+        1,
+        "UnicodeDecodeError",
+    )
 
 
 CREATE_OK = (CREATE, 30, PRIVATE)

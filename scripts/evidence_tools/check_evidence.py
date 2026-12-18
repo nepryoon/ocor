@@ -10,6 +10,7 @@ import argparse
 import ast
 import hashlib
 import json
+import math
 import re
 import subprocess
 import sys
@@ -26,12 +27,51 @@ def _reject_non_finite(token: str) -> Any:
     raise ValueError(f"non-finite JSON number: {token}")
 
 
+def _finite_float(token: str) -> float:
+    """Reject a JSON number that overflows to infinity, such as 1e999."""
+    value = float(token)
+    if not math.isfinite(value):
+        raise ValueError(f"non-finite JSON number: {token}")
+    return value
+
+
+def _reject_surrogates(value: Any) -> None:
+    """Reject isolated UTF-16 surrogates produced by JSON escape sequences."""
+    if isinstance(value, str):
+        index = 0
+        while index < len(value):
+            code = ord(value[index])
+            if 0xD800 <= code <= 0xDBFF:
+                if index + 1 >= len(value) or not 0xDC00 <= ord(value[index + 1]) <= 0xDFFF:
+                    raise ValueError("isolated surrogate in JSON string")
+                index += 2
+                continue
+            if 0xDC00 <= code <= 0xDFFF:
+                raise ValueError("isolated surrogate in JSON string")
+            index += 1
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            _reject_surrogates(key)
+            _reject_surrogates(item)
+    elif isinstance(value, list):
+        for item in value:
+            _reject_surrogates(item)
+
+
 def _loads(text: str | bytes, **options: Any) -> Any:
-    return json.loads(text, parse_constant=_reject_non_finite, **options)
+    value = json.loads(
+        text, parse_constant=_reject_non_finite, parse_float=_finite_float, **options
+    )
+    _reject_surrogates(value)
+    return value
 
 
 def _load(stream: Any, **options: Any) -> Any:
-    return json.load(stream, parse_constant=_reject_non_finite, **options)
+    value = json.load(
+        stream, parse_constant=_reject_non_finite, parse_float=_finite_float, **options
+    )
+    _reject_surrogates(value)
+    return value
 
 
 LEGACY = "0050-repair1"
@@ -485,6 +525,18 @@ def check_raw(
     return outputs
 
 
+def _junit_counter(suite: ET.Element, key: str, errors: list[str]) -> int:
+    """Read a JUnit counter strictly: canonical decimal, or absent as zero."""
+    text = suite.get(key)
+    if text is None:
+        # The JUnit schema makes the counter attributes optional; absent is zero.
+        return 0
+    if not re.fullmatch(r"(?:0|[1-9][0-9]*)", text):
+        errors.append(f"non-canonical JUnit counter {key}: {text!r}")
+        return 0
+    return int(text)
+
+
 def check_junit(
     repo: Repository,
     head: str,
@@ -543,7 +595,7 @@ def check_junit(
     full = ET.fromstring(outputs["full-suite-junit"])
     suites = [full] if full.tag == "testsuite" else list(full)
     totals = {
-        key: sum(int(suite.get(key, "0")) for suite in suites)
+        key: sum(_junit_counter(suite, key, errors) for suite in suites)
         for key in ("tests", "failures", "errors", "skipped")
     }
     # The 0050 profile compares 'passed' to 'tests' without subtracting failures.

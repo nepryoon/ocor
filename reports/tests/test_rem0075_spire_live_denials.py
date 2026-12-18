@@ -32,6 +32,9 @@ from typing import Any, Iterator
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
+ARTEFACTS = ROOT / "reports/assurance/OCOR-DEV-REM-0075-RCCAD/artefacts"
+# The whole module needs the real disposable stack, Docker and openssl.
+pytestmark = pytest.mark.requires_live_stack
 TOOL = ROOT / "scripts/evidence_tools/register_control_plane.py"
 BOOTSTRAP = ROOT / "scripts/bootstrap_ci_environment.py"
 LOCK = ROOT / "infra/services.lock.json"
@@ -378,29 +381,25 @@ def live() -> Iterator[Live]:
     stack_was_present = bool(shared_containers())
     saved_env: Path | None = None
     harness = Live(work, images)
-    write_ca(harness.ca)
-    if stack_was_present:
-        teardown = command(
-            [sys.executable, str(BOOTSTRAP), "--teardown", "--execute"],
-            timeout=300,
-            check=False,
-        )
-        assert teardown.returncode == 0, teardown.stdout + teardown.stderr
-        if ENV_FILE.exists():
-            saved_env = work / "bootstrap.env.saved"
-            shutil.move(str(ENV_FILE), str(saved_env))
-    for name in (AGENT_TWO, AGENT, SERVER):
-        remove_container(name)
-    remove_network()
-    command(["docker", "network", "create", NETWORK], timeout=60)
+    restored: subprocess.CompletedProcess[str] | None = None
     try:
+        write_ca(harness.ca)
+        if stack_was_present:
+            teardown = command(
+                [sys.executable, str(BOOTSTRAP), "--teardown", "--execute"],
+                timeout=300,
+                check=False,
+            )
+            assert teardown.returncode == 0, teardown.stdout + teardown.stderr
+            if ENV_FILE.exists():
+                saved_env = work / "bootstrap.env.saved"
+                shutil.move(str(ENV_FILE), str(saved_env))
+        for name in (AGENT_TWO, AGENT, SERVER):
+            remove_container(name)
+        remove_network()
+        command(["docker", "network", "create", NETWORK], timeout=60)
         for state in ("positive", *STATES):
             harness.run_state(state, "other.test" if state == "wrong_domain" else "ocor.test")
-        harness.deposit(
-            Path(os.environ["OCOR_REM0075_ARTEFACTS"])
-            if os.environ.get("OCOR_REM0075_ARTEFACTS")
-            else None
-        )
         yield harness
     finally:
         for name in (AGENT_TWO, AGENT, SERVER):
@@ -427,10 +426,16 @@ def live() -> Iterator[Live]:
                 + "\n",
                 encoding="utf-8",
             )
+        harness.deposit(
+            Path(os.environ["OCOR_REM0075_ARTEFACTS"])
+            if os.environ.get("OCOR_REM0075_ARTEFACTS")
+            else ARTEFACTS
+        )
+        shutil.rmtree(work, ignore_errors=True)
+        if restored is not None:
             assert restored.returncode == 0, (
                 "the shared stack was not restarted: " + restored.stdout[-1000:]
             )
-        shutil.rmtree(work, ignore_errors=True)
 
 
 @pytest.mark.parametrize("profile", PROFILES)
