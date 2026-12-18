@@ -2535,6 +2535,10 @@ def main() -> int:
         "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0074.json",
         "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0074.log",
         "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0074.trace",
+        # REM-0074 integration (2026-12-18): the 0075 regression remeasured on the aligned head.
+        "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0074-a5a347a782e6.json",
+        "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0074-a5a347a782e6.log",
+        "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0074-a5a347a782e6.trace",
         "reports/review/OCOR_FABLE52_AUDIT_2026-11-11.md",
         "reports/tests/test_validate_alignment_invariants.py",
         "scripts/validate_alignment_invariants.py",
