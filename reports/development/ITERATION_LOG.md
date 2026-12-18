@@ -22531,3 +22531,26 @@ leggere il verdetto di OCOR-DEV-REM-0073-293dc969b156-0 in ~/.ocor-codex/verdict
   check, change scope). Suite completa NOT_EXECUTED: checkpoint di solo stato, nessuna modifica a
   codice o test.
 - Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-18T21:40:00Z - REM-0075-REDESIGN decisa: A1 e B1; verifica di REM-0075 in attesa del verifier
+
+- Implementatore: OpenCode, modello opencode-go/subq-savant-1.4-free, fornitore Subquadratic
+  (SUBQ-IMPLEMENTATORE, 2026-12-16).
+- Registrate nel registro blockers le dispositioni gia' presenti nel preambolo:
+  REM-0075-REDESIGN (A1, B1), REM-0075-EVIDENCE-AND-PARITY (A1, B1, C1),
+  REM-0075-TRANSFER-PERIMETER (1), REM-0074-INTEGRATION-FORK-REFORMULATION (1) e
+  G6-PRE-CAMPAIGN-ORDER (3, ordine vigente di PERCORSO-G6). G7-QUALIFICATION-PERIMETER
+  resta rinviata per riformulazione e non e' registrata come decisa.
+- OCOR-DEV-REM-0075: la decisione REM-0075-REDESIGN e' attuata dal candidato all'HEAD
+  1792138c5cb6565d8f617feebe6e09b452e93f0c (campagna qualificante al commit
+  43b95364b67fa2511283676e317fb44af12a64c1). La verifica
+  OCOR-DEV-REM-0075-1792138c5cb6-1 e' parcheggiata: verifier OpenCode/Kimi K3.1 Pro
+  (Moonshot AI) senza quota al 2026-12-18 22:07 circa. Il branch
+  governed/ocor-dev-rem-0075-evidence-tools non si modifica durante l'attesa.
+- OCOR-DEV-REM-0074: sbloccata l'integrazione secondo
+  REM-0074-INTEGRATION-FORK-REFORMULATION (2026-12-17), opzione 1; e' il prossimo
+  lavoro eseguibile registrato nello stato.
+- Gate locali di state sync: `scripts/run_state_only_ci_path.py` (base origin/main) uscita 0,
+  tutti i gate del percorso rapido PASS, compresi i cinque programmi tracciati; suite completa
+  NOT_EXECUTED (checkpoint di solo stato, nessuna modifica a codice o test).
+- Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
