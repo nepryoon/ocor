@@ -4009,6 +4009,10 @@ Nessun credito alla campagna successiva; sigilli, stato probatorio e claim invar
 
 ## REM-0075, iterazione 38 di stima 3, senza limite di iterazioni per decisione del PO
 
+Nota di registrazione: nel dossier questa sezione precede quella dell'iterazione
+37. L'ordine è storico e non si riscrive; la numerazione delle sezioni resta quella
+originale (`I-7` della revisione `OCOR-DEV-REM-0075-803ee4035f07-0`).
+
 Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa iterazione;
 i lavori precedenti sono di Codex (OpenAI, `gpt-6.3-astra`).
 Iterazione 38, ciclo 0. Inventario residuo rimisurato e contratto prima del RED
@@ -4561,34 +4565,49 @@ serve prima l'inventario dei percorsi.
 ### Inventario dei percorsi per l'autocontrollo
 
 Regola: `SELF-CHECK-PATH-INVENTORY (2026-11-09)`, punto 1. Comando eseguito
-dalla radice del worktree, senza importare né eseguire i moduli:
+dalla radice del worktree all'HEAD, senza importare né eseguire i moduli:
 
-`ocor-runtime/.venv/bin/python ~/.ocor-codex/rem-0075/iteration42/inventory.py --json`
+`ocor-runtime/.venv/bin/python reports/tests/rem0075_self_check_inventory.py --json`
 
-Lo script analizza con `ast` gli otto moduli di `scripts/evidence_tools/` e i
-sette moduli `reports/tests/test_rem0075_*.py`, segue le chiamate locali fino
-ai punti che leggono dati esterni (file, JSON, processi, elenco di cartelle,
-standard input, argomenti) e associa a ogni percorso i test che ne nominano la
-funzione.
+Lo script analizza con `ast` tutti i 22 moduli di `scripts/evidence_tools/` e
+tutti i 22 moduli `reports/tests/test_rem0075_*.py`, segue le chiamate locali
+fino ai punti che leggono dati esterni (file, JSON, processi, elenco di
+cartelle, standard input, argomenti) e associa a ogni percorso i test che ne
+nominano la funzione, per sottostringa del nome. Il deposito deriva dallo
+script usato all'iterazione 42
+(`~/.ocor-codex/rem-0075/iteration42/inventory.py`, SHA-256
+`89250c1f62c11b65cb35838a26a61c0a411387d78da2498c36a60b99a99e4c7b`); il file
+depositato ha SHA-256
+`9938874f06c050d5512be77c05ddcfd9047c7bd0849d0816e468679109695b7b` perché
+sono cambiati solo la formattazione `ruff` e le annotazioni di tipo richieste da
+`mypy`, come mostra l'uscita JSON identica byte per byte prima e dopo
+(`d24059f6…`); nessuna redazione (`DEPOSITI-REDATTI (2026-12-17)`).
 
 | Misura | Valore |
 | --- | ---: |
-| Funzioni analizzate | 291 |
-| Percorsi che ricevono dati esterni | 87 |
-| Percorsi senza un test che ne nomini la funzione | 46 |
-| File | 21 |
-| JSON | 43 |
-| Processi | 56 |
-| Elenco di cartelle | 5 |
+| Moduli di strumenti analizzati | 22 |
+| Moduli di test analizzati | 22 |
+| Funzioni analizzate | 619 |
+| Percorsi che ricevono dati esterni | 119 |
+| Percorsi senza un test che ne nomini la funzione | 52 |
+| File | 23 |
+| JSON | 53 |
+| Processi | 63 |
+| Elenco di cartelle | 20 |
 | Argomenti della riga di comando | 2 |
 | Standard input | 1 |
 
 Uscita JSON: SHA-256
-`a5d3e63a636d6c9f3ad24586c3587d0ed95ef78c0d059ed3609e009635226892`.
-Percorsi per modulo: `ast_compare.py` 4, `build_0061.py` 7,
-`check_evidence.py` 29, `guard_equivalence.py` 13,
-`register_control_plane.py` 4, `registration.py` 5, `rem0019.py` 21,
-`supply_chain.py` 4.
+`d24059f67cdefe6f69192778a1011173a2ef2897d5246d4d22de09a76e8979f0`,
+riproducibile con lo stesso comando allo stesso HEAD.
+Percorsi per modulo: `ast_compare.py` 9, `build_0061.py` 9,
+`check_evidence.py` 29, `guard_equivalence.py` 14,
+`register_control_plane.py` 4, `registration.py` 5, `rem0017.py` 2,
+`rem0019.py` 25, `rem0054.py` 2, `rem0060.py` 5, `rem0062.py` 1,
+`rem0063.py` 2, `rem0064.py` 2, `rem0068.py` 1, `rem0070.py` 1,
+`repair7.py` 3, `supply_chain.py` 5. I moduli assenti dall'elenco
+(`rem0046.py`, `rem0053.py`, `rem0056.py`, `rem0059.py`, `rem0071.py`) non
+raggiungono alcuna fonte esterna.
 
 ### Limiti
 
@@ -4596,7 +4615,7 @@ L'inventario è un'informazione: non è la tabella dell'autocontrollo e non dà
 credito. La classificazione di ogni percorso (decodifica rigida, tipi prima
 delle conversioni, numeri finiti, processi e risorse, record normativi, testo
 di forma fissata, risposte dei port), con l'esito e il test che lo prova, è il
-passo successivo, prima della richiesta di verifica. I 46 percorsi senza un
+passo successivo, prima della richiesta di verifica. I 52 percorsi senza un
 test che ne nomini la funzione vanno risolti caso per caso: un test indiretto
 del chiamante, un test nuovo, oppure il motivo verificabile per cui il
 controllo non si applica.
@@ -10077,8 +10096,10 @@ Modulo `scripts/evidence_tools/rem0046.py`.
 - `remediation_bindings(path, known, records)`: per un percorso che nomina
   una REM, i legami dei record di assurance di quella REM, per percorso del
   record ordinato e requisito ordinato; `requirement_results` non elenco
-  non produce legami, le voci non oggetto sono ignorate e `requirement_id`
-  è convertito con `str` come nel sorgente.
+  non produce legami, le voci non oggetto sono ignorate e un
+  `requirement_id` nullo o assente non produce legame, perché la sorgente
+  converte `None` in stringa e non lega; un tipo diverso solleva
+  `ValueError` (riparazione VF-001, `ccf1447c`).
 - `subject_bindings(path, tasks, curated)`: per un percorso curato, i
   requisiti dei task soggetto con la motivazione registrata; un task
   soggetto assente dal backlog è un errore.
@@ -10124,6 +10145,8 @@ Dal corpo del sorgente, senza importare codice di produzione
   record ordinato, voce non oggetto e `None` ignorati, elenco dei casi non
   elenco, REM estranea ignorata, percorso senza REM.
 - `test_remediation_bindings_refuses_malformed_records`: 4 casi.
+- `test_remediation_bindings_ignore_a_null_or_absent_requirement_id`: 2
+  casi (nullo, assente); il legame delle altre voci resta.
 - `test_subject_bindings_only_for_the_curated_path`: legame curato con
   motivazione e percorso non curato.
 - `test_subject_bindings_refuse_an_unknown_subject_task`.
@@ -10144,8 +10167,9 @@ Non esegue il sorgente e non legge il repository: il Register, il backlog,
 i testi dei test e i record sono forniti dal chiamante. Non riproduce la
 stampa né il codice di uscita: restituisce lo stato con le lacune. Il
 sorgente passa dal filesystem e da `pathlib`; il port riceve i percorsi
-relativi già risolti. `requirement_id` non testuale è convertito con `str`
-come nel sorgente. Rollback per revert del passo.
+relativi già risolti. Un `requirement_id` nullo o assente non produce
+legame, come nella sorgente; un tipo diverso da stringa e da nullo è
+rifiutato con `ValueError`. Rollback per revert del passo.
 
 ### RED, GREEN e riscontri
 
@@ -11711,7 +11735,7 @@ questa iterazione chiede una revisione nuova sull'HEAD, e la campagna non
 parte nella stessa iterazione. Nessun credito alla campagna successiva;
 sigilli, stato probatorio e claim invariati.
 
-## REM-0075, iterazione 42 di stima 3, senza limite di iterazioni per decisione del PO
+## REM-0075, iterazione 42, chiusura della revisione preventiva, di stima 3, senza limite di iterazioni per decisione del PO
 
 Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa iterazione;
 i lavori precedenti sono di Codex (OpenAI, `gpt-6.3-astra`), di OpenCode con

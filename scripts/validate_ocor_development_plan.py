@@ -1339,6 +1339,7 @@ def main() -> int:
         "reports/assurance/OCOR-DEV-REM-0070-RCCAD/artefacts/pin-inventory.json",
         "reports/assurance/OCOR-DEV-REM-0070-RCCAD/artefacts/pre-campaign-gates.json",
         "reports/assurance/OCOR-DEV-REM-0075-RCCAD/README.md",
+        "reports/tests/rem0075_self_check_inventory.py",
         "reports/tests/test_rem0075_ast_compare.py",
         "reports/tests/test_rem0075_build_0061.py",
         "reports/tests/test_rem0075_check_evidence.py",
