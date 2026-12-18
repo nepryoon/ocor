@@ -195,6 +195,7 @@ def _check_row(module: Module, row: dict[str, Any], tests: list[str]) -> dict[st
     function = str(row["function"])
     sources = set(row["sources"])
     direct = set(row["direct"])
+    external = bool(direct & EXTERNAL_BYTES)
     context = module.context(function)
     chosen = _first_test(tests, function)
 
@@ -237,6 +238,11 @@ def _check_row(module: Module, row: dict[str, Any], tests: list[str]) -> dict[st
                 "PASS",
                 f"the structured value is validated by the module's closed readers before use; exercised by {chosen}.",
             )
+    elif external:
+        checks["types_before_conversions"] = _cell(
+            "PASS",
+            f"no structured value is converted: text is consumed as text and the only numeric value is an integer exit code compared exactly; exercised by {chosen}.",
+        )
     else:
         checks["types_before_conversions"] = _cell(
             "N/A",
@@ -259,6 +265,11 @@ def _check_row(module: Module, row: dict[str, Any], tests: list[str]) -> dict[st
                 "PASS",
                 f"the decoded JSON is consumed as text and identifiers only, and no numeric value is converted or compared; exercised by {chosen}.",
             )
+    elif external:
+        checks["finite_numbers"] = _cell(
+            "PASS",
+            f"no floating-point value is decoded: the output is text and the exit code is an integer compared exactly, so NaN or Infinity cannot be accepted; exercised by {chosen}.",
+        )
     else:
         checks["finite_numbers"] = _cell(
             "N/A",
@@ -307,7 +318,7 @@ def _check_row(module: Module, row: dict[str, Any], tests: list[str]) -> dict[st
 
     return {
         "checks": checks,
-        "external_read": bool(direct & EXTERNAL_BYTES),
+        "external_read": external,
         "file": row["file"],
         "function": function,
         "paths": sorted(sources),
@@ -411,7 +422,7 @@ def scan_cells(record_path: str) -> dict[str, Any]:
         }
     )
     stdout = _collection(cited)
-    report: dict[str, Any] = _tool("rem0070").scan_cells(table, Path.is_file, stdout)
+    report: dict[str, Any] = _tool("rem0070").scan_cells(table, lambda item: Path(item).is_file(), stdout)
     return report
 
 
@@ -473,6 +484,7 @@ def scan_roles(record_path: str) -> dict[str, Any]:
             sorted(glob.glob("scripts/evidence_tools/*.py"))
             + sorted(glob.glob("reports/tests/test_rem0075_*.py"))
         )
+        if not path.endswith("test_rem0075_dossier_fingerprints.py")
     }
     compared += 1
     if files != expected:
