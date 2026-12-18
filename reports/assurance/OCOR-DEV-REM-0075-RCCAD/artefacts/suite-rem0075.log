@@ -1,9 +1,9 @@
 ===== lane 1: post_remediation_runtime.log =====
 ============================= test session starts ==============================
-platform linux -- Python 3.12.11, pytest-9.1.1, pluggy-1.6.0 -- ~/.ocor-codex/rem-0075/campaign-7d7f8f17/lane-1/repo/ocor-runtime/.venv/bin/python
+platform linux -- Python 3.12.11, pytest-9.1.1, pluggy-1.6.0 -- ~/.ocor-codex/rem-0075/campaign-43b95364/lane-1/repo/ocor-runtime/.venv/bin/python
 cachedir: .pytest_cache
 hypothesis profile 'default'
-rootdir: ~/.ocor-codex/rem-0075/campaign-7d7f8f17/lane-1/repo/ocor-runtime
+rootdir: ~/.ocor-codex/rem-0075/campaign-43b95364/lane-1/repo/ocor-runtime
 configfile: pyproject.toml
 plugins: hypothesis-6.170.14, cov-7.1.0
 collecting ... collected 1271 items
@@ -404,15 +404,15 @@ tests/tasks/test_ocor_dev_0050.py::test_the_admission_envelope_is_closed_and_the
 tests/tasks/test_ocor_dev_0050.py::test_prohibited_and_unregistered_content_classes_are_rejected[urn:ocor:memory-content:chain-of-thought:1.0-POLICY_DENIED-PROHIBITED_CONTENT_CLASS] PASSED [ 30%]
 tests/tasks/test_ocor_dev_0050.py::test_prohibited_and_unregistered_content_classes_are_rejected[urn:ocor:memory-content:scratchpad:1.0-POLICY_DENIED-PROHIBITED_CONTENT_CLASS] PASSED [ 31%]
 tests/tasks/test_ocor_dev_0050.py::test_prohibited_and_unregistered_content_classes_are_rejected[urn:ocor:memory-content:credential:1.0-POLICY_DENIED-PROHIBITED_CONTENT_CLASS] PASSED [ 31%]
-tests/tasks/test_ocor_dev_0050.py::test_prohibited_and_unregistered_content_classes_are_rejected[urn:ocor:memory-content:secret:[redacted-credential] PASSED [ 31%]
-tests/tasks/test_ocor_dev_0050.py::test_prohibited_and_unregistered_content_classes_are_rejected[urn:ocor:memory-content:token:[redacted-credential] PASSED [ 31%]
+tests/tasks/test_ocor_dev_0050.py::test_prohibited_and_unregistered_content_classes_are_rejected[urn:ocor:memory-content:secret:1.0-POLICY_DENIED-PROHIBITED_CONTENT_CLASS] PASSED [ 31%]
+tests/tasks/test_ocor_dev_0050.py::test_prohibited_and_unregistered_content_classes_are_rejected[urn:ocor:memory-content:token:1.0-POLICY_DENIED-PROHIBITED_CONTENT_CLASS] PASSED [ 31%]
 tests/tasks/test_ocor_dev_0050.py::test_prohibited_and_unregistered_content_classes_are_rejected[urn:ocor:memory-content:raw-conversation:1.0-POLICY_DENIED-PROHIBITED_CONTENT_CLASS] PASSED [ 31%]
 tests/tasks/test_ocor_dev_0050.py::test_prohibited_and_unregistered_content_classes_are_rejected[urn:ocor:memory-content:unregistered:1.0-MEMORY_SCHEMA_INVALID-CONTENT_SCHEMA_UNKNOWN] PASSED [ 31%]
 tests/tasks/test_ocor_dev_0050.py::test_secrets_credentials_tokens_and_hidden_reasoning_inside_allowed_classes_are_refused[-----BEGIN RSA PRIVATE KEY-----\nMIIB-PRIVATE_KEY] PASSED [ 31%]
 tests/tasks/test_ocor_dev_0050.py::test_secrets_credentials_tokens_and_hidden_reasoning_inside_allowed_classes_are_refused[aws key [redacted-token] leaked-CLOUD_ACCESS_KEY] PASSED [ 31%]
 tests/tasks/test_ocor_dev_0050.py::test_secrets_credentials_tokens_and_hidden_reasoning_inside_allowed_classes_are_refused[Authorization: Bearer abc.def-BEARER_TOKEN] PASSED [ 31%]
 tests/tasks/test_ocor_dev_0050.py::test_secrets_credentials_tokens_and_hidden_reasoning_inside_allowed_classes_are_refused[token eyJhbGciOiJIUzI1.eyJzdWIiOiIxMjM0.SflKxwRJSMeKKF2QT4-JWT] PASSED [ 31%]
-tests/tasks/test_ocor_dev_0050.py::test_secrets_credentials_tokens_and_hidden_reasoning_inside_allowed_classes_are_refused[password = [redacted-credential] PASSED [ 31%]
+tests/tasks/test_ocor_dev_0050.py::test_secrets_credentials_tokens_and_hidden_reasoning_inside_allowed_classes_are_refused[password = hunter2-CREDENTIAL_ASSIGNMENT] PASSED [ 31%]
 tests/tasks/test_ocor_dev_0050.py::test_secrets_credentials_tokens_and_hidden_reasoning_inside_allowed_classes_are_refused[<thinking>step one, then</thinking>-HIDDEN_REASONING] PASSED [ 31%]
 tests/tasks/test_ocor_dev_0050.py::test_content_digest_must_bind_the_payload PASSED [ 32%]
 tests/tasks/test_ocor_dev_0050.py::test_source_evidence_and_provenance_must_resolve_under_the_same_gcs PASSED [ 32%]
@@ -442,7 +442,7 @@ tests/tasks/test_ocor_dev_0050.py::test_policy_is_never_consulted_for_a_candidat
 tests/tasks/test_ocor_dev_0050.py::test_same_idempotency_key_and_digest_returns_the_original_receipt PASSED [ 33%]
 tests/tasks/test_ocor_dev_0050.py::test_same_idempotency_key_revalidates_payload_before_returning_receipt[{"note":"different observation"}-CONTENT_DIGEST_MISMATCH] PASSED [ 34%]
 tests/tasks/test_ocor_dev_0050.py::test_same_idempotency_key_revalidates_payload_before_returning_receipt[-CONTENT_DIGEST_MISMATCH] PASSED [ 34%]
-tests/tasks/test_ocor_dev_0050.py::test_same_idempotency_key_revalidates_payload_before_returning_receipt[password = [redacted-credential] PASSED [ 34%]
+tests/tasks/test_ocor_dev_0050.py::test_same_idempotency_key_revalidates_payload_before_returning_receipt[password = hunter2-CONTENT_DIGEST_MISMATCH] PASSED [ 34%]
 tests/tasks/test_ocor_dev_0050.py::test_same_idempotency_key_revalidates_payload_before_returning_receipt[-----BEGIN RSA PRIVATE KEY-----\nMIIB-CONTENT_DIGEST_MISMATCH] PASSED [ 34%]
 tests/tasks/test_ocor_dev_0050.py::test_same_idempotency_key_revalidates_payload_before_returning_receipt[Authorization: Bearer abc.def-CONTENT_DIGEST_MISMATCH] PASSED [ 34%]
 tests/tasks/test_ocor_dev_0050.py::test_same_idempotency_key_revalidates_payload_before_returning_receipt[<thinking>hidden reasoning</thinking>-CONTENT_DIGEST_MISMATCH] PASSED [ 34%]
@@ -1282,39 +1282,39 @@ tests/test_interpreter_pin.py::test_running_interpreter_is_cpython PASSED [100%]
 
 =============================== warnings summary ===============================
 tests/tasks/test_ocor_dev_rem_0057.py::test_ncr_c7_001_conforms_simulate_intervention_matches_the_interventional_ground_truth
-  ~/.ocor-codex/rem-0075/campaign-7d7f8f17/lane-1/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/graph.py:492: SyntaxWarning: invalid escape sequence '\s'
+  ~/.ocor-codex/rem-0075/campaign-43b95364/lane-1/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/graph.py:492: SyntaxWarning: invalid escape sequence '\s'
     elif re.match(".*graph\s*\[.*\]\s*", graph_str):
 
 tests/tasks/test_ocor_dev_rem_0057.py::test_ncr_c7_001_conforms_simulate_intervention_matches_the_interventional_ground_truth
-  ~/.ocor-codex/rem-0075/campaign-7d7f8f17/lane-1/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/causal_graph.py:101: SyntaxWarning: invalid escape sequence '\s'
+  ~/.ocor-codex/rem-0075/campaign-43b95364/lane-1/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/causal_graph.py:101: SyntaxWarning: invalid escape sequence '\s'
     elif isinstance(graph, str) and re.match(".*graph\s*\[.*\]\s*", graph):
 
 tests/tasks/test_ocor_dev_rem_0057.py::test_ncr_c7_001_conforms_simulate_intervention_matches_the_interventional_ground_truth
-  ~/.ocor-codex/rem-0075/campaign-7d7f8f17/lane-1/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/gcm/divergence.py:110: SyntaxWarning: invalid escape sequence '\i'
+  ~/.ocor-codex/rem-0075/campaign-43b95364/lane-1/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/gcm/divergence.py:110: SyntaxWarning: invalid escape sequence '\i'
     D_f(P || Q) = \int f(p(x)/q(x)) q(x) dx ~= -1/N \sum_x log(p(Y = 1 | x) / (1 - p(Y = 1 | x)))
 
 tests/tasks/test_ocor_dev_rem_0057.py::test_ncr_c7_001_conforms_simulate_intervention_matches_the_interventional_ground_truth
-  ~/.ocor-codex/rem-0075/campaign-7d7f8f17/lane-1/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/gcm/distribution_change_robust.py:233: SyntaxWarning: invalid escape sequence '\i'
+  ~/.ocor-codex/rem-0075/campaign-43b95364/lane-1/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/gcm/distribution_change_robust.py:233: SyntaxWarning: invalid escape sequence '\i'
     alpha_k = (n0,) or (n1,) np.ndarray of alpha_k weights for sample C_{k+1} \in {0,1}
 
 tests/tasks/test_ocor_dev_rem_0057.py::test_ncr_c7_001_conforms_simulate_intervention_matches_the_interventional_ground_truth
-  ~/.ocor-codex/rem-0075/campaign-7d7f8f17/lane-1/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/gcm/model_evaluation.py:711: SyntaxWarning: invalid escape sequence '\i'
+  ~/.ocor-codex/rem-0075/campaign-43b95364/lane-1/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/gcm/model_evaluation.py:711: SyntaxWarning: invalid escape sequence '\i'
     """Estimates \int (F(x) - 1_{x >= y})**2 dx = E[|X - y|] - 1/2 E[|X - X'|]
 
 tests/tasks/test_ocor_dev_rem_0057.py::test_ncr_c7_001_conforms_simulate_intervention_matches_the_interventional_ground_truth
-  ~/.ocor-codex/rem-0075/campaign-7d7f8f17/lane-1/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/gcm/falsify.py:193: SyntaxWarning: invalid escape sequence '\i'
+  ~/.ocor-codex/rem-0075/campaign-43b95364/lane-1/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/gcm/falsify.py:193: SyntaxWarning: invalid escape sequence '\i'
     X _|_G' Y | Z and X _/|_G Y | Z for Y \in ND{X}^G', Z = PA{X}^G
 
 tests/tasks/test_ocor_dev_rem_0057.py::test_ncr_c7_001_conforms_simulate_intervention_matches_the_interventional_ground_truth
-  ~/.ocor-codex/rem-0075/campaign-7d7f8f17/lane-1/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/gcm/equation_parser.py:52: SyntaxWarning: invalid escape sequence '\.'
+  ~/.ocor-codex/rem-0075/campaign-43b95364/lane-1/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/gcm/equation_parser.py:52: SyntaxWarning: invalid escape sequence '\.'
     You can specify any noise function defined in scipy\.stats library.
 
 tests/tasks/test_ocor_dev_rem_0057.py::test_ncr_c7_001_conforms_simulate_intervention_matches_the_interventional_ground_truth
-  ~/.ocor-codex/rem-0075/campaign-7d7f8f17/lane-1/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/utils/cit.py:50: SyntaxWarning: invalid escape sequence '\s'
+  ~/.ocor-codex/rem-0075/campaign-43b95364/lane-1/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/utils/cit.py:50: SyntaxWarning: invalid escape sequence '\s'
     x\sim z, y\sim z
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-- generated xml file: ~/.ocor-codex/rem-0075/campaign-7d7f8f17/lane-1/out/runtime_junit_post_approval.xml -
+- generated xml file: ~/.ocor-codex/rem-0075/campaign-43b95364/lane-1/out/runtime_junit_post_approval.xml -
 ================================ tests coverage ================================
 _______________ coverage: platform linux, python 3.12.11-final-0 _______________
 
@@ -1435,14 +1435,14 @@ src/ocor_runtime/security/control_plane.py            1216    461    62%   99, 1
 src/ocor_runtime/security/ports.py                     326     97    70%   25, 32, 39, 49, 55, 58, 60, 83-84, 86, 90, 98, 117, 121, 126, 147-148, 151, 175, 182, 189, 195, 214, 251-252, 258, 264, 268, 271, 273, 279, 314, 358, 362, 365, 367-376, 390-408, 413-417, 429-436, 452-465, 477, 490-506, 517-522, 525-530
 ----------------------------------------------------------------------------------
 TOTAL                                                26042   8182    69%
-Coverage JSON written to file ~/.ocor-codex/rem-0075/campaign-7d7f8f17/lane-1/out/runtime_coverage_post_approval.json
-================ 1271 passed, 8 warnings in 1285.98s (0:21:25) =================
+Coverage JSON written to file ~/.ocor-codex/rem-0075/campaign-43b95364/lane-1/out/runtime_coverage_post_approval.json
+================ 1271 passed, 8 warnings in 1782.39s (0:29:42) =================
 ===== lane 2: post_remediation_runtime.log =====
 ============================= test session starts ==============================
-platform linux -- Python 3.12.11, pytest-9.1.1, pluggy-1.6.0 -- ~/.ocor-codex/rem-0075/campaign-7d7f8f17/lane-2/repo/ocor-runtime/.venv/bin/python
+platform linux -- Python 3.12.11, pytest-9.1.1, pluggy-1.6.0 -- ~/.ocor-codex/rem-0075/campaign-43b95364/lane-2/repo/ocor-runtime/.venv/bin/python
 cachedir: .pytest_cache
 hypothesis profile 'default'
-rootdir: ~/.ocor-codex/rem-0075/campaign-7d7f8f17/lane-2/repo/ocor-runtime
+rootdir: ~/.ocor-codex/rem-0075/campaign-43b95364/lane-2/repo/ocor-runtime
 configfile: pyproject.toml
 plugins: hypothesis-6.170.14, cov-7.1.0
 collecting ... collected 22174 items
@@ -23630,7 +23630,7 @@ tests/tasks/test_ocor_dev_rem_0020.py::test_f2_policy_denied_items_cost_no_more_
     @pytest.mark.parametrize("denied", [0, 40, 130])
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-- generated xml file: ~/.ocor-codex/rem-0075/campaign-7d7f8f17/lane-2/out/runtime_junit_post_approval.xml -
+- generated xml file: ~/.ocor-codex/rem-0075/campaign-43b95364/lane-2/out/runtime_junit_post_approval.xml -
 ================================ tests coverage ================================
 _______________ coverage: platform linux, python 3.12.11-final-0 _______________
 
@@ -23738,14 +23738,14 @@ src/ocor_runtime/security/control_plane.py         1216    449    63%   99, 112,
 src/ocor_runtime/security/ports.py                  326     40    88%   25, 32, 39, 49, 55, 58, 60, 83-84, 86, 90, 121, 141, 147-148, 182, 189, 214, 218, 251-252, 258, 264, 268, 271, 273, 279, 358, 365, 376, 398, 408, 430, 454, 456, 465, 493, 505, 519, 521
 -------------------------------------------------------------------------------
 TOTAL                                             26204   5888    78%
-Coverage JSON written to file ~/.ocor-codex/rem-0075/campaign-7d7f8f17/lane-2/out/runtime_coverage_post_approval.json
-================ 22174 passed, 3 warnings in 2439.71s (0:40:39) ================
+Coverage JSON written to file ~/.ocor-codex/rem-0075/campaign-43b95364/lane-2/out/runtime_coverage_post_approval.json
+================ 22174 passed, 3 warnings in 2468.46s (0:41:08) ================
 ===== lane 3: post_remediation_runtime.log =====
 ============================= test session starts ==============================
-platform linux -- Python 3.12.11, pytest-9.1.1, pluggy-1.6.0 -- ~/.ocor-codex/rem-0075/campaign-7d7f8f17/lane-3/repo/ocor-runtime/.venv/bin/python
+platform linux -- Python 3.12.11, pytest-9.1.1, pluggy-1.6.0 -- ~/.ocor-codex/rem-0075/campaign-43b95364/lane-3/repo/ocor-runtime/.venv/bin/python
 cachedir: .pytest_cache
 hypothesis profile 'default'
-rootdir: ~/.ocor-codex/rem-0075/campaign-7d7f8f17/lane-3/repo/ocor-runtime
+rootdir: ~/.ocor-codex/rem-0075/campaign-43b95364/lane-3/repo/ocor-runtime
 configfile: pyproject.toml
 plugins: hypothesis-6.170.14, cov-7.1.0
 collecting ... collected 20935 items
@@ -44688,39 +44688,39 @@ tests/tasks/test_ocor_dev_rem_0063_part_5.py::test_cycle10_generated_two_level_e
 
 =============================== warnings summary ===============================
 tests/mission_thread/test_first_governed_slice.py::test_mission_thread_produces_correlated_receipts_across_all_governed_components
-  ~/.ocor-codex/rem-0075/campaign-7d7f8f17/lane-3/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/graph.py:492: SyntaxWarning: invalid escape sequence '\s'
+  ~/.ocor-codex/rem-0075/campaign-43b95364/lane-3/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/graph.py:492: SyntaxWarning: invalid escape sequence '\s'
     elif re.match(".*graph\s*\[.*\]\s*", graph_str):
 
 tests/mission_thread/test_first_governed_slice.py::test_mission_thread_produces_correlated_receipts_across_all_governed_components
-  ~/.ocor-codex/rem-0075/campaign-7d7f8f17/lane-3/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/causal_graph.py:101: SyntaxWarning: invalid escape sequence '\s'
+  ~/.ocor-codex/rem-0075/campaign-43b95364/lane-3/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/causal_graph.py:101: SyntaxWarning: invalid escape sequence '\s'
     elif isinstance(graph, str) and re.match(".*graph\s*\[.*\]\s*", graph):
 
 tests/mission_thread/test_first_governed_slice.py::test_mission_thread_produces_correlated_receipts_across_all_governed_components
-  ~/.ocor-codex/rem-0075/campaign-7d7f8f17/lane-3/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/gcm/divergence.py:110: SyntaxWarning: invalid escape sequence '\i'
+  ~/.ocor-codex/rem-0075/campaign-43b95364/lane-3/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/gcm/divergence.py:110: SyntaxWarning: invalid escape sequence '\i'
     D_f(P || Q) = \int f(p(x)/q(x)) q(x) dx ~= -1/N \sum_x log(p(Y = 1 | x) / (1 - p(Y = 1 | x)))
 
 tests/mission_thread/test_first_governed_slice.py::test_mission_thread_produces_correlated_receipts_across_all_governed_components
-  ~/.ocor-codex/rem-0075/campaign-7d7f8f17/lane-3/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/gcm/distribution_change_robust.py:233: SyntaxWarning: invalid escape sequence '\i'
+  ~/.ocor-codex/rem-0075/campaign-43b95364/lane-3/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/gcm/distribution_change_robust.py:233: SyntaxWarning: invalid escape sequence '\i'
     alpha_k = (n0,) or (n1,) np.ndarray of alpha_k weights for sample C_{k+1} \in {0,1}
 
 tests/mission_thread/test_first_governed_slice.py::test_mission_thread_produces_correlated_receipts_across_all_governed_components
-  ~/.ocor-codex/rem-0075/campaign-7d7f8f17/lane-3/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/gcm/model_evaluation.py:711: SyntaxWarning: invalid escape sequence '\i'
+  ~/.ocor-codex/rem-0075/campaign-43b95364/lane-3/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/gcm/model_evaluation.py:711: SyntaxWarning: invalid escape sequence '\i'
     """Estimates \int (F(x) - 1_{x >= y})**2 dx = E[|X - y|] - 1/2 E[|X - X'|]
 
 tests/mission_thread/test_first_governed_slice.py::test_mission_thread_produces_correlated_receipts_across_all_governed_components
-  ~/.ocor-codex/rem-0075/campaign-7d7f8f17/lane-3/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/gcm/falsify.py:193: SyntaxWarning: invalid escape sequence '\i'
+  ~/.ocor-codex/rem-0075/campaign-43b95364/lane-3/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/gcm/falsify.py:193: SyntaxWarning: invalid escape sequence '\i'
     X _|_G' Y | Z and X _/|_G Y | Z for Y \in ND{X}^G', Z = PA{X}^G
 
 tests/mission_thread/test_first_governed_slice.py::test_mission_thread_produces_correlated_receipts_across_all_governed_components
-  ~/.ocor-codex/rem-0075/campaign-7d7f8f17/lane-3/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/gcm/equation_parser.py:52: SyntaxWarning: invalid escape sequence '\.'
+  ~/.ocor-codex/rem-0075/campaign-43b95364/lane-3/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/gcm/equation_parser.py:52: SyntaxWarning: invalid escape sequence '\.'
     You can specify any noise function defined in scipy\.stats library.
 
 tests/mission_thread/test_first_governed_slice.py::test_mission_thread_produces_correlated_receipts_across_all_governed_components
-  ~/.ocor-codex/rem-0075/campaign-7d7f8f17/lane-3/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/utils/cit.py:50: SyntaxWarning: invalid escape sequence '\s'
+  ~/.ocor-codex/rem-0075/campaign-43b95364/lane-3/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/utils/cit.py:50: SyntaxWarning: invalid escape sequence '\s'
     x\sim z, y\sim z
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-- generated xml file: ~/.ocor-codex/rem-0075/campaign-7d7f8f17/lane-3/out/runtime_junit_post_approval.xml -
+- generated xml file: ~/.ocor-codex/rem-0075/campaign-43b95364/lane-3/out/runtime_junit_post_approval.xml -
 ================================ tests coverage ================================
 _______________ coverage: platform linux, python 3.12.11-final-0 _______________
 
@@ -44836,14 +44836,14 @@ src/ocor_runtime/security/control_plane.py         1216    129    89%   99, 112,
 src/ocor_runtime/security/ports.py                  326     53    84%   25, 32, 39, 49, 55, 58, 60, 83-84, 86, 90, 98, 117, 121, 126, 141, 147-148, 151, 175, 182, 189, 214, 218, 251-252, 258, 264, 273, 279, 365, 392, 398, 402, 408, 416, 430, 454, 456, 465, 505, 517-522, 525-530
 -------------------------------------------------------------------------------
 TOTAL                                             27444   7026    74%
-Coverage JSON written to file ~/.ocor-codex/rem-0075/campaign-7d7f8f17/lane-3/out/runtime_coverage_post_approval.json
-================ 20935 passed, 8 warnings in 2682.59s (0:44:42) ================
+Coverage JSON written to file ~/.ocor-codex/rem-0075/campaign-43b95364/lane-3/out/runtime_coverage_post_approval.json
+================ 20935 passed, 8 warnings in 2719.23s (0:45:19) ================
 ===== lane 4: post_remediation_runtime.log =====
 ============================= test session starts ==============================
-platform linux -- Python 3.12.11, pytest-9.1.1, pluggy-1.6.0 -- ~/.ocor-codex/rem-0075/campaign-7d7f8f17/lane-4/repo/ocor-runtime/.venv/bin/python
+platform linux -- Python 3.12.11, pytest-9.1.1, pluggy-1.6.0 -- ~/.ocor-codex/rem-0075/campaign-43b95364/lane-4/repo/ocor-runtime/.venv/bin/python
 cachedir: .pytest_cache
 hypothesis profile 'default'
-rootdir: ~/.ocor-codex/rem-0075/campaign-7d7f8f17/lane-4/repo/ocor-runtime
+rootdir: ~/.ocor-codex/rem-0075/campaign-43b95364/lane-4/repo/ocor-runtime
 configfile: pyproject.toml
 plugins: hypothesis-6.170.14, cov-7.1.0
 collecting ... collected 15809 items
@@ -60660,39 +60660,39 @@ tests/techniques/test_canonical_kernel_properties.py::test_values_outside_i_json
 
 =============================== warnings summary ===============================
 tests/tasks/test_ocor_dev_0045.py::test_reimplemented_intervention_reproduces_the_sealed_spikes_oracle_bit_for_bit
-  ~/.ocor-codex/rem-0075/campaign-7d7f8f17/lane-4/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/graph.py:492: SyntaxWarning: invalid escape sequence '\s'
+  ~/.ocor-codex/rem-0075/campaign-43b95364/lane-4/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/graph.py:492: SyntaxWarning: invalid escape sequence '\s'
     elif re.match(".*graph\s*\[.*\]\s*", graph_str):
 
 tests/tasks/test_ocor_dev_0045.py::test_reimplemented_intervention_reproduces_the_sealed_spikes_oracle_bit_for_bit
-  ~/.ocor-codex/rem-0075/campaign-7d7f8f17/lane-4/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/causal_graph.py:101: SyntaxWarning: invalid escape sequence '\s'
+  ~/.ocor-codex/rem-0075/campaign-43b95364/lane-4/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/causal_graph.py:101: SyntaxWarning: invalid escape sequence '\s'
     elif isinstance(graph, str) and re.match(".*graph\s*\[.*\]\s*", graph):
 
 tests/tasks/test_ocor_dev_0045.py::test_reimplemented_intervention_reproduces_the_sealed_spikes_oracle_bit_for_bit
-  ~/.ocor-codex/rem-0075/campaign-7d7f8f17/lane-4/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/gcm/divergence.py:110: SyntaxWarning: invalid escape sequence '\i'
+  ~/.ocor-codex/rem-0075/campaign-43b95364/lane-4/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/gcm/divergence.py:110: SyntaxWarning: invalid escape sequence '\i'
     D_f(P || Q) = \int f(p(x)/q(x)) q(x) dx ~= -1/N \sum_x log(p(Y = 1 | x) / (1 - p(Y = 1 | x)))
 
 tests/tasks/test_ocor_dev_0045.py::test_reimplemented_intervention_reproduces_the_sealed_spikes_oracle_bit_for_bit
-  ~/.ocor-codex/rem-0075/campaign-7d7f8f17/lane-4/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/gcm/distribution_change_robust.py:233: SyntaxWarning: invalid escape sequence '\i'
+  ~/.ocor-codex/rem-0075/campaign-43b95364/lane-4/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/gcm/distribution_change_robust.py:233: SyntaxWarning: invalid escape sequence '\i'
     alpha_k = (n0,) or (n1,) np.ndarray of alpha_k weights for sample C_{k+1} \in {0,1}
 
 tests/tasks/test_ocor_dev_0045.py::test_reimplemented_intervention_reproduces_the_sealed_spikes_oracle_bit_for_bit
-  ~/.ocor-codex/rem-0075/campaign-7d7f8f17/lane-4/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/gcm/model_evaluation.py:711: SyntaxWarning: invalid escape sequence '\i'
+  ~/.ocor-codex/rem-0075/campaign-43b95364/lane-4/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/gcm/model_evaluation.py:711: SyntaxWarning: invalid escape sequence '\i'
     """Estimates \int (F(x) - 1_{x >= y})**2 dx = E[|X - y|] - 1/2 E[|X - X'|]
 
 tests/tasks/test_ocor_dev_0045.py::test_reimplemented_intervention_reproduces_the_sealed_spikes_oracle_bit_for_bit
-  ~/.ocor-codex/rem-0075/campaign-7d7f8f17/lane-4/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/gcm/falsify.py:193: SyntaxWarning: invalid escape sequence '\i'
+  ~/.ocor-codex/rem-0075/campaign-43b95364/lane-4/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/gcm/falsify.py:193: SyntaxWarning: invalid escape sequence '\i'
     X _|_G' Y | Z and X _/|_G Y | Z for Y \in ND{X}^G', Z = PA{X}^G
 
 tests/tasks/test_ocor_dev_0045.py::test_reimplemented_intervention_reproduces_the_sealed_spikes_oracle_bit_for_bit
-  ~/.ocor-codex/rem-0075/campaign-7d7f8f17/lane-4/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/gcm/equation_parser.py:52: SyntaxWarning: invalid escape sequence '\.'
+  ~/.ocor-codex/rem-0075/campaign-43b95364/lane-4/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/gcm/equation_parser.py:52: SyntaxWarning: invalid escape sequence '\.'
     You can specify any noise function defined in scipy\.stats library.
 
 tests/tasks/test_ocor_dev_0045.py::test_reimplemented_intervention_reproduces_the_sealed_spikes_oracle_bit_for_bit
-  ~/.ocor-codex/rem-0075/campaign-7d7f8f17/lane-4/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/utils/cit.py:50: SyntaxWarning: invalid escape sequence '\s'
+  ~/.ocor-codex/rem-0075/campaign-43b95364/lane-4/repo/ocor-runtime/.venv/lib/python3.12/site-packages/dowhy/utils/cit.py:50: SyntaxWarning: invalid escape sequence '\s'
     x\sim z, y\sim z
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-- generated xml file: ~/.ocor-codex/rem-0075/campaign-7d7f8f17/lane-4/out/runtime_junit_post_approval.xml -
+- generated xml file: ~/.ocor-codex/rem-0075/campaign-43b95364/lane-4/out/runtime_junit_post_approval.xml -
 ================================ tests coverage ================================
 _______________ coverage: platform linux, python 3.12.11-final-0 _______________
 
@@ -60812,5 +60812,5 @@ src/ocor_runtime/registry/service.py                   480    480     0%   31-81
 src/ocor_runtime/security/ports.py                     326     90    72%   25, 32, 39, 49, 55, 58, 60, 83-84, 86, 90, 98, 121, 139-148, 151, 175, 182, 189, 195, 214, 218, 251-252, 258, 264, 268, 271, 273, 279, 314, 332, 358, 362, 365, 367-376, 392, 398, 402, 408, 416, 429-436, 452-465, 477, 490-506, 517-522, 525-530
 ----------------------------------------------------------------------------------
 TOTAL                                                25760   7163    72%
-Coverage JSON written to file ~/.ocor-codex/rem-0075/campaign-7d7f8f17/lane-4/out/runtime_coverage_post_approval.json
-================ 15809 passed, 8 warnings in 2538.74s (0:42:18) ================
+Coverage JSON written to file ~/.ocor-codex/rem-0075/campaign-43b95364/lane-4/out/runtime_coverage_post_approval.json
+================ 15809 passed, 8 warnings in 2559.20s (0:42:39) ================

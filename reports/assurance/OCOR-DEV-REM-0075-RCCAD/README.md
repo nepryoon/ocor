@@ -13532,3 +13532,57 @@ copia di `reports/tests/test_rem0075_deposit.py` da `2268e609`, `pytest -q -p no
   byte con escape.
 - Prossima azione: gate pre-campagna all'HEAD finale, campagna a quattro corsie,
   rigenerazione del record e richiesta di verifica.
+
+## Iterazione 109 (2026-12-18), esito: classi della revisione `492004f6` chiuse e campagna qualificante all'HEAD `43b95364`
+
+Implementatore: OpenCode con SubQ Savant 1.4 (Subquadratic), `SUBQ-IMPLEMENTATORE (2026-12-16)`.
+Revisore preventivo: OpenCode con DeepSeek V4.1 Flash (DeepSeek). Verifier: da assegnare dal loop.
+
+La sezione precedente, «classificazione degli ingressi e del deposito dopo la revisione
+`492004f6`», è provvisoria: vi si legge `2068 passed`; il numero finale, dopo due commit
+successivi, è `2070 passed`. I due commit aggiungono che un testo già redatto si ri-scansiona
+pulito (il segnaposto `[redacted-credential]` non è esso stesso una credenziale) e che un nome è
+sensibile solo se contiene una parola di credenziale o `KEY` come componente separato da `_`
+(cosi' `sort_keys` non è una credenziale). Il RED dei due casi è compreso nei 13 fallimenti
+registrati; il GREEN finale è 2070 passed della suite REM-0075, con `ruff` e `mypy` strict puliti.
+
+### Campagna
+
+- All'HEAD `7d7f8f17` una campagna a quattro corsie è PASS (60189 casi, unione esatta, zero
+  skip, 2987,54 s, smontaggio pulito, alimentazione da rete): è storica, perche' due commit
+  successivi hanno cambiato file d'ingresso del record.
+- All'HEAD `f2b94167` una campagna ha eseguito la suite intera con tutte e quattro le corsie
+  PASS, ma l'harness l'ha rifiutata («candidate has tracked changes»): durante la corsa il record
+  è stato modificato. La corsa è diagnostica e non qualifica.
+- All'HEAD `43b95364` la campagna qualificante è PASS: quattro corsie, 60189 casi raccolti ed
+  eseguiti, zero fallimenti, zero skip, unione esatta (nessun caso mancante, duplicato o in più),
+  3020,848 s sul tetto di 5400, smontaggio PASS di tutte le corsie, nessun residuo sull'host,
+  alimentazione da rete all'inizio e alla fine. Il risultato è depositato come
+  `artefacts/campaign-result.json` (sha256 `0492b9bc...`).
+
+### Record rigenerato
+
+- Dodici artefatti ri-depositati all'HEAD `43b95364` dagli originali conservati in
+  `~/.ocor-codex/rem-0075/iter109-originals` (i due file `live-spire-positive-*` non erano piu'
+  JSON valido): sette segnaposto SPIFFE, diciotto voci di registro, nessun valore riprodotto.
+- Indice delle impronte del dossier e `provenance_index.files` del record rigenerati insieme:
+  50 file, il commit che ha toccato ciascun file e la sua impronta.
+- `allowlist_precheck` rigenerato dall'`git diff --name-only 018c0410`: 68 percorsi esatti,
+  una volta ciascuno, senza il prefisso dell'unita' ripetuto; validatore PASS (37 PASS,
+  2 NOT_EXECUTED).
+- `pre_campaign_gate` all'HEAD del codice: 12 PASS, 2 NOT_EXECUTED (invocazione di
+  `validate_runtime_evidence.py` che in CI e' per manifest; aggregato dei guard che si ferma
+  all'import su un caso gia' rosso su `origin/main`).
+- Scansioni: ruoli PASS (9 confronti), celle PASS (139 righe, 834 celle: 441 PASS, 393 N/A,
+  nessuna senza motivo), digest PASS (12 artefatti).
+- `self_check.suite`: 2070 casi PASS all'HEAD `43b95364` (JUnit sha256 `7f88ceca...`, log
+  sha256 `a9cdea2e...`).
+- `execution_input_check`: 52 ingressi dichiarati e 12 artefatti, nessun finding, PASS.
+
+### Difetti preesistenti osservati, fuori perimetro
+
+- `reports/tests/test_schema_conformance.py` fallisce su `action-type-contract:1.0`
+  («CANONICAL_COMMIT R1 senza Human Gate» accettato) sia su questo branch sia su `origin/main`.
+- `reports/tests/test_classify_pull_request_ci_route.py::test_five_ignores_partition_live_stack_from_the_reports_collection`
+  fallisce su questo branch (18 nodi live in piu' del modulo `test_rem0071_openbao_transit_initialization.py`)
+  e passa su `origin/main`: divergenza del branch lungo, da risolvere con l'allineamento a `main`.
