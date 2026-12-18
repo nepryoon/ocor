@@ -22467,3 +22467,21 @@ leggere il verdetto di OCOR-DEV-REM-0073-293dc969b156-0 in ~/.ocor-codex/verdict
 - Prossima azione: riprova differenziale di ogni strumento cambiato, indice di provenienza e
   correzioni del dossier; la suite completa attende la decisione.
 - Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-18T10:35:00Z — REM-0075: inventario dell'autocontrollo completo e correzioni del dossier
+
+- Implementatore: OpenCode, modello opencode-go/subq-savant-1.4-free, fornitore Subquadratic
+  (SUBQ-IMPLEMENTATORE, 2026-12-16).
+- OCOR-DEV-REM-0075, branch governed/ocor-dev-rem-0075-evidence-tools, commit 862aa3a6:
+  depositato reports/tests/rem0075_self_check_inventory.py (dall'iterazione 42; solo
+  formattazione e annotazioni di tipo, uscita JSON identica d24059f6); inventario eseguito su
+  22 strumenti e 22 moduli di test: 619 funzioni, 119 percorsi con dati esterni, 52 senza un
+  test che ne nomini la funzione; corrette le affermazioni superate su remediation_bindings,
+  la sezione 42 duplicata e l'ordine storico 38/37; VF-005 non riprodotto; allowlist e file
+  di piano assestati (seconda esecuzione PASS, terza stabile).
+- Suite REM-0075 1813 PASS, zero skip; ruff 0.13.1 e mypy strict PASS; RCCAD
+  PASS_LOCAL_PRECHECK; guard dell'aggregato 659 PASS, 558 sottocasi, 2 skip per Node 20.20.2
+  e tsc assenti dalla shell.
+- Prossima azione: record OCOR-DEV-REM-0075.json con la tabella dell'autocontrollo e le
+  scansioni; campagna e verifica attendono la decisione su REM-0075-EVIDENCE-AND-PARITY.
+- Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
