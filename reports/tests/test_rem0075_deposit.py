@@ -452,6 +452,19 @@ def test_a_deposited_json_with_an_escaped_newline_stays_valid(
     }
 
 
+def test_a_redacted_text_rescans_clean() -> None:
+    module = _module()
+    for text in (
+        SAMPLE,
+        '"API_' + 'KEY": "' + "abcdefgh12345" + '"',
+        'PASSWORD="' + "hunter2hunter2" + '"',
+    ):
+        first = module.scan(text, hostname=FAKE_HOST, file="f")
+        assert first.counts
+        again = module.scan(first.text, hostname=FAKE_HOST, file="f")
+        assert again.counts == {}, again.text
+
+
 def test_the_credential_class_covers_key_names_and_quoted_forms() -> None:
     module = _module()
     value = "abcdefgh12345"
@@ -461,6 +474,9 @@ def test_the_credential_class_covers_key_names_and_quoted_forms() -> None:
         assert value not in result.text
     quoted = module.scan('PASSWORD="' + "hunter2hunter2" + '"', hostname="host", file="f")
     assert quoted.text == 'PASSWORD="[redacted-credential]"'
+    for text in ("sort_" + "keys=True", "MON" + "KEY=abcdefgh12345"):
+        result = module.scan(text, hostname="host", file="f")
+        assert result.counts == {}, text
 
 
 @pytest.mark.parametrize(

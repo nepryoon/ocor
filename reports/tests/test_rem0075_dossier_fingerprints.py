@@ -42,6 +42,8 @@ SCAN_CLASSES = {
     "hostname",
     "private_ipv4",
     "private_key_header",
+    # REM-0075-REDESIGN (2026-12-18) B1 adds agent SPIFFE identifiers to the scan.
+    "spiffe_agent",
 }
 INVENTORY_ROW = re.compile(
     r"^\| ([^|]+) \| `([^`]+)` \| `([0-9a-f]{64})` \|", re.MULTILINE

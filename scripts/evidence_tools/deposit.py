@@ -121,8 +121,7 @@ def _patterns(hostname: str) -> list[tuple[str, re.Pattern[str]]]:
         (
             "credential_assignment",
             re.compile(
-                r"\b([A-Z0-9_]*(?:TOKEN|SECRET|PASSWORD|PASSWD|KEY)[A-Z0-9_]*)\b"
-                r"([\"']?)(\s*[:=]\s*)([\"']?)([^\s\"'#,;]{8,})",
+                r"\b([A-Z0-9_]+)\b([\"']?)(\s*[:=]\s*)([\"']?)([^\s\"'#,;]{8,})",
                 re.IGNORECASE,
             ),
         ),
@@ -143,6 +142,18 @@ def _patterns(hostname: str) -> list[tuple[str, re.Pattern[str]]]:
     ]
 
 
+def _sensitive(name: str) -> bool:
+    """A name is sensitive when it is, or contains, a credential word.
+
+    ``KEY`` counts as a whole underscore-delimited component, so ``API_KEY`` and
+    ``SERVICE_KEY`` are sensitive while ``sort_keys`` and ``MONKEY`` are not.
+    """
+    upper = name.upper()
+    if any(word in upper for word in ("TOKEN", "SECRET", "PASSWORD", "PASSWD", "APIKEY")):
+        return True
+    return "KEY" in upper.split("_")
+
+
 def _candidate(kind: str, match: re.Match[str], text: str) -> Occurrence | None:
     value = match.group()
     if kind == "email" and _noreply(value):
@@ -152,7 +163,9 @@ def _candidate(kind: str, match: re.Match[str], text: str) -> Occurrence | None:
     if kind == "spiffe_agent" and "/agent/" not in value:
         return None
     if kind == "credential_assignment":
-        name, closing, separator, opening = match.group(1, 2, 3, 4)
+        name, closing, separator, opening, value = match.group(1, 2, 3, 4, 5)
+        if not _sensitive(name) or value == "[redacted-credential]":
+            return None
         return Occurrence(
             match.start(),
             match.end(),
