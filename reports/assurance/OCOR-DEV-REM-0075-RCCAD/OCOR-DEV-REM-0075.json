@@ -155,7 +155,7 @@
       "model": "opencode-go/subq-savant-1.4-free",
       "provider": "Subquadratic",
       "role": "primary implementer",
-      "scope": "REM-0075, iterazioni 15, 16"
+      "scope": "REM-0075, iterazioni 15, 16 e le iterazioni del 2026-12-18 (ciclo di riparazione 1)"
     }
   ],
   "independent_verification": {
@@ -300,12 +300,12 @@
   },
   "pre_campaign_gate": {
     "authority": "PRE-CAMPAIGN-GATE (2026-10-26)",
-    "command_logs": "~/.ocor-codex/rem-0075/iter96/gates/",
+    "command_logs": "~/.ocor-codex/rem-0075/iter-final/gates/",
     "counts": {
       "NOT_EXECUTED": 3,
       "PASS": 11
     },
-    "head": "53bea8ed7ea8f8c990eeb8205ed8f2d83c509154",
+    "head": "cab5815b08e05beac704754ad86c573996eda883",
     "note": "Every step was taken from the workflows of this head. A step that a clean shell cannot reproduce is NOT_EXECUTED with its reason and is never counted as passed. The guards aggregate stops on a module that exits at import; the same failure is reproduced on origin/main, so it is pre-existing and outside this unit.",
     "steps": [
       {
@@ -340,7 +340,7 @@
       },
       {
         "exit_code": 0,
-        "log_sha256": "89b6474c01ed5e4ce1c2c8daed8fd28da7c9f4b152522baac2712029b25f899b",
+        "log_sha256": "182206926b043c54165b2c15fc5fb7989c7b8255e9fcba1bca6305f1347bbc71",
         "name": "scope",
         "status": "PASS"
       },
@@ -392,7 +392,7 @@
         "exit_code": 1,
         "log_sha256": "15f1cebd3007f5e4465f565c2707f38f418038703213771faa7947386747b36d",
         "name": "compose",
-        "reason": "the bootstrap environment variables are not loaded in a clean shell",
+        "reason": "docker compose config needs the bootstrap environment variables; the clean shell has none and the verifier standard forbids sourcing bootstrap.env",
         "status": "NOT_EXECUTED"
       }
     ]
@@ -400,12 +400,12 @@
   "preventive_review": {
     "authority": "PRE-CAMPAIGN-REVIEW (2026-10-26)",
     "findings": {
-      "advisory": 8,
-      "blocking": 6,
-      "disposition": "P1, P2, P3 closed by the regenerated index and the committed artefacts; P4, P5, P6 closed by the regenerated table and the record-tool fixes; P7-P14 are advisory and are dispositioned in the dossier section"
+      "advisory": 6,
+      "blocking": 5,
+      "disposition": "P1-P5 are closed in this repair cycle: inputs regenerated at the execution commit with the execution-input check; the deposited artefacts redacted, re-scanned and bound to their provenance; multi-tool test attribution; a per-row oracle field; normalised role-scan identities and counts. P6-P11 are advisory and dispositioned in the dossier: P6, P7, P9, P10 and P11 corrected; P8 corrected with the dossier digest at the registration head."
     },
-    "head": "486acdcd9a83cef0119fdc74d3b62ca590944a5f",
-    "request": "OCOR-DEV-REM-0075-486acdcd9a83-pre",
+    "head": "09b0da7e822788f86310b0288c44e29ba17afc82",
+    "request": "OCOR-DEV-REM-0075-09b0da7e8227-pre",
     "reviewer": {
       "model": "opencode-go/deepseek-v4.1-flash#max",
       "process": "OpenCode",
@@ -889,14 +889,14 @@
   "resolved_requalifications": [],
   "role_coherence": {
     "command": "ocor-runtime/.venv/bin/python reports/tests/rem0075_record_tools.py --mode roles --record reports/assurance/OCOR-DEV-REM-0075-RCCAD/OCOR-DEV-REM-0075.json",
-    "compared": 8,
+    "compared": 9,
     "errors": [],
     "errors_corrected": 0,
     "errors_found": 0,
     "head": "b4e461cf54e3b86c951722a4821901878a6d744c",
     "rule": "RECORD-ROLES-COHERENCE-SCAN (2026-11-09)",
     "status": "PASS",
-    "stdout_sha256": "2bd9690b2cdedf49f1d4371d4aaf04da932829bb8afa925af088509c4b8c0e5e"
+    "stdout_sha256": "6779c046256fdf65e14c8e70c38de24c4619f1084db0c0c57d9a2a4b7e3491a7"
   },
   "roles": {
     "excluded_providers": [
@@ -949,9 +949,9 @@
     "module_wide": "PASS",
     "oracolo": "PASS: every row carries an oracle field; 75 rows name a differential or property test with its collected cases and its JUnit outcome, 60 declare in one sentence that no oracle test covers them",
     "record_roles_coherence_scan": {
-      "compared": 8,
+      "compared": 9,
       "status": "PASS",
-      "stdout_sha256": "2bd9690b2cdedf49f1d4371d4aaf04da932829bb8afa925af088509c4b8c0e5e"
+      "stdout_sha256": "6779c046256fdf65e14c8e70c38de24c4619f1084db0c0c57d9a2a4b7e3491a7"
     },
     "rows": 135,
     "rules": [
