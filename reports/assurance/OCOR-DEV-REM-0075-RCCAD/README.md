@@ -11885,8 +11885,8 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
 {
  "files": [
   {
-   "bytes": 34617,
-   "execution_commit": "f8d1c15819074a2974b34f7dd0e7a6ac26dedb0c",
+   "bytes": 42935,
+   "execution_commit": "e11ff87d5c1a62dc4ef9af7efb802b2e6e77f4c5",
    "kind": "test",
    "origins": [],
    "path": "reports/tests/rem0075_record_tools.py",
@@ -11895,7 +11895,7 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
     "redactions": 0,
     "result": "PASS"
    },
-   "sha256": "366b59c5d04326a599424b96a67f74804b63f38cd1b64c5317a9645990fbe6d5"
+   "sha256": "b4b5a62f56bf3a6c7aaa87836a7ea497fa625abbd642d221a9638307ca60aaea"
   },
   {
    "bytes": 6166,
@@ -11983,8 +11983,8 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
    "sha256": "fa5519e5361ac6cd82e57b69f7a53906fb5c672a756a19dc4d36db6459ee1628"
   },
   {
-   "bytes": 13714,
-   "execution_commit": "2268e609c46e13494545f922e2a06cca141bb892",
+   "bytes": 14734,
+   "execution_commit": "e11ff87d5c1a62dc4ef9af7efb802b2e6e77f4c5",
    "kind": "test",
    "origins": [],
    "path": "reports/tests/test_rem0075_deposit.py",
@@ -11993,20 +11993,22 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
     "redactions": 0,
     "result": "PASS"
    },
-   "sha256": "b6520b69a021eac8b5a29f16887d1bf4a08e73c9fedd880d4087fc534069805d"
+   "sha256": "57806a164fe3cb9229e7f939e0c51ba159ad534714b7901afd7248bc498dc814"
   },
   {
-   "bytes": 12871,
-   "execution_commit": "d92380c2002b0712e8d61a43d397632e15992337",
+   "bytes": 24124,
+   "execution_commit": "e11ff87d5c1a62dc4ef9af7efb802b2e6e77f4c5",
    "kind": "test",
    "origins": [],
    "path": "reports/tests/test_rem0075_record_tools.py",
    "scan": {
-    "classes": [],
+    "classes": [
+     "home_path"
+    ],
     "redactions": 0,
     "result": "PASS"
    },
-   "sha256": "21fcd024ede328a1d8cafc29be7c13318981f9d4afd2b968d7a91df541b3902a"
+   "sha256": "cec3db3f5158a627e5e632ab5b886f85eb50a9207f764d194f12fbb7355b757c"
   },
   {
    "bytes": 7489,
@@ -12587,8 +12589,8 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
    "sha256": "d6b7371fbbd7e32764ce180d4b177372a1c546d6f9367fd9fd553d14a33264be"
   },
   {
-   "bytes": 17254,
-   "execution_commit": "2268e609c46e13494545f922e2a06cca141bb892",
+   "bytes": 18471,
+   "execution_commit": "e11ff87d5c1a62dc4ef9af7efb802b2e6e77f4c5",
    "kind": "tool",
    "origins": [],
    "path": "scripts/evidence_tools/deposit.py",
@@ -12597,7 +12599,7 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
     "redactions": 0,
     "result": "PASS"
    },
-   "sha256": "cc07fafc545c0a6e0f8fb7c9b96f199262efbf3086289a0ee262df7122fe7137"
+   "sha256": "e8fb56968e0f686b053d04fb6e72e8ed8213873b5aef0295c22dbfb5f06e9d7d"
   },
   {
    "bytes": 37879,
@@ -13396,3 +13398,21 @@ Portare il modello dell’indice degli artefatti e `scan_digests` ai criteri 2, 
 di A1: copertura esatta fra file depositati, voci e digest, scansione dei byte depositati, del
 record e del dossier, rifiuto di `original_commit`, e prova positiva per ogni classe. Poi
 ri-depositare gli artefatti con la procedura e rigenerare le impronte del record.
+
+### Deposito esatto e scansione di classe (REM-0075-REDESIGN, A1 criteri 2-9)
+
+Nell'iterazione successiva, sull'HEAD pubblicato del branch, la riparazione ha chiuso:
+- `scan_digests` (`reports/tests/rem0075_record_tools.py`) ora esige copertura esatta in entrambe le direzioni fra i file in `artefacts/`, le voci di `provenance_index.artefacts` e le chiavi di `artifact_digests`; rifiuta voci duplicate, file senza voce, voci senza file, chiavi in più o in meno; ricalcola i digest depositati e legge i byte per cercare ogni classe di `DEPOSITI-REDATTI`; scansiona anche il record e il dossier; esegue un controllo positivo sintetico per ogni classe prima di dichiarare pulito un file; verifica l'impronta dello strumento al commit dichiarato in `provenance_index.deposit_commit`; con `--originals` confronta gli originali conservati, altrimenti dichiara `NOT_EXECUTED`.
+- Il modello della voce dell'indice è quello chiuso della procedura di deposito: `repository_path`, `origin_path` con `~`, `original_sha256`, `deposited_sha256`, `redacted`, conteggi per classe e `scan` con strumento, impronta, classi ed esito. `original_commit` è rifiutato.
+- `scripts/evidence_tools/deposit.py` accetta come indice anche il record dell'unità: scrive la voce, il registro delle sostituzioni, i segnaposto SPIFFE e la chiave di `artifact_digests`, preservando il resto del record.
+- I dodici artefatti sono stati ri-depositati dalla procedura, dagli originali conservati fuori dal repository (`~/.ocor-codex/rem-0075/...`): nove log live, il risultato della campagna, il JUnit e il log della suite. `provenance_index.artefacts` ha dodici voci e `artifact_digests` dodici chiavi.
+- Il produttore SPIRE non scrive più nella directory tracciata quando `OCOR_REM0075_ARTEFACTS` manca, e registra i comandi con percorsi relativi al repository: un test senza Docker lo prova e la matrice live, rieseguita, resta verde (11 casi live PASS).
+- `raw_output_redactions` è rigenerato dal registro delle sostituzioni: file, classe, posizione e conteggio, mai il valore.
+
+Prove: `reports/tests/test_rem0075_record_tools.py` e `reports/tests/test_rem0075_deposit.py` 118 passed; l'intera suite REM-0075 (`reports/tests/test_rem0075_*.py`, matrice live compresa) verde salvo il guard dell'indice delle impronte, che si rigenera all'HEAD finale.
+
+Restano dal criterio 10 di A1: la generazione meccanica di `allowlist_precheck`, l'elenco completo delle revisioni con l'impronta di ogni esito (fatto: sei revisioni nel campo `preventive_review.reviews`) e l'allineamento del campo `pre_campaign_gate` all'HEAD del commit di esecuzione.
+
+### Prossima azione
+
+Rigenerare l'indice delle impronte all'HEAD finale, eseguire i passi rapidi dei workflow e la revisione preventiva, poi la campagna a quattro corsie.
