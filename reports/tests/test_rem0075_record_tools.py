@@ -9,6 +9,7 @@ the ``error:`` line of ``main``), never an untyped traceback.
 
 from __future__ import annotations
 
+import glob
 import importlib.util
 import json
 import subprocess
@@ -128,6 +129,32 @@ def test_provenance_rejects_malformed_entries(document: dict[str, Any]) -> None:
         _tool()._provenance(document)
 
 
+def test_artefacts_rejects_malformed_entries() -> None:
+    module = _tool()
+    base: dict[str, Any] = {
+        "path": "reports/assurance/OCOR-DEV-REM-0075-RCCAD/artefacts/x.json",
+        "original_commit": "a" * 40,
+        "original_sha256": "b" * 64,
+        "deposited_sha256": "c" * 64,
+        "scan": {"command": "grep", "outcome": "0", "tool": "grep", "tool_version": "3.11"},
+        "redacted": True,
+    }
+    assert module._artefacts({"provenance_index": {"artefacts": [base]}}) == [base]
+    changes: list[dict[str, Any]] = [
+        {"path": "/abs.json"},
+        {"path": "reports/evidence/x.json"},
+        {"original_commit": "a"},
+        {"original_sha256": "zz"},
+        {"scan": {}},
+        {"redacted": "yes"},
+        {"redacted": False},
+    ]
+    for change in changes:
+        document = {"provenance_index": {"artefacts": [dict(base, **change)]}}
+        with pytest.raises(ValueError):
+            module._artefacts(document)
+
+
 def test_main_translates_a_subprocess_timeout(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
 ) -> None:
@@ -160,10 +187,129 @@ def test_main_translates_a_subprocess_timeout(
     assert "Traceback" not in captured.err
 
 
-def test_target_comes_only_from_the_declared_tool() -> None:
+def test_targets_come_only_from_the_declared_tools() -> None:
     module = _tool()
-    assert module._target('TOOL = ROOT / "reports/tests/rem0075_record_tools.py"') is None
-    assert module._target('TOOL = ROOT / "scripts/evidence_tools/rem0046.py"') == "rem0046"
+    assert module._targets('TOOL = ROOT / "reports/tests/rem0075_record_tools.py"') == set()
+    assert module._targets('TOOL = ROOT / "scripts/evidence_tools/rem0046.py"') == {"rem0046"}
+    assert module._targets('EQUIVALENCE = TOOL.with_name("guard_equivalence.py")') == {
+        "guard_equivalence"
+    }
+    assert module._targets('MODULES = ("rem0019", "check_evidence")') == {
+        "rem0019",
+        "check_evidence",
+    }
+
+
+def test_oracle_names_a_differential_test_or_its_absence() -> None:
+    module = _tool()
+    absent = module._oracle([], {})
+    assert absent["outcome"] == "NO_ORACLE"
+    assert absent["statement"].startswith("no differential, property or source-equivalence test")
+    test = "reports/tests/test_x.py::test_backup_oracle"
+    assert module._oracle([test], {test: (3, 0)}) == {
+        "cases": 3,
+        "outcome": "PASS",
+        "test": test,
+    }
+    assert module._oracle([test], {test: (3, 1)})["outcome"] == "FAIL"
+    assert module._oracle([test], {})["outcome"] == "NOT_MEASURED"
+
+
+def test_outcomes_counts_cases_and_failures(tmp_path: Path) -> None:
+    junit = tmp_path / "junit.xml"
+    junit.write_text(
+        '<testsuite><testcase classname="reports.tests.test_x" name="test_a[1]"/>'
+        '<testcase classname="reports.tests.test_x" name="test_a[2]"><failure/></testcase>'
+        "</testsuite>",
+        encoding="utf-8",
+    )
+    assert _tool()._outcomes(str(junit)) == {"reports/tests/test_x.py::test_a": (2, 1)}
+
+
+def test_outcomes_rejects_malformed_xml(tmp_path: Path) -> None:
+    junit = tmp_path / "junit.xml"
+    junit.write_text("<testsuite>", encoding="utf-8")
+    with pytest.raises(ValueError):
+        _tool()._outcomes(str(junit))
+
+
+def test_check_row_reads_junit_counters_as_decimal_text() -> None:
+    module = _tool()
+    source = module.Module("scripts/evidence_tools/check_evidence.py")
+    row = {
+        "file": "scripts/evidence_tools/check_evidence.py",
+        "function": "check_junit",
+        "sources": ["process"],
+        "direct": [],
+    }
+    checks = module._check_row(source, row, [])["checks"]
+    assert checks["finite_numbers"].startswith("PASS")
+    assert checks["types_before_conversions"].startswith("PASS")
+
+
+def test_role_scan_normalises_identity_keys_and_zero_counts(tmp_path: Path) -> None:
+    module = _tool()
+    expected = sorted(
+        glob.glob("scripts/evidence_tools/*.py")
+        + [
+            path
+            for path in sorted(glob.glob("reports/tests/test_rem0075_*.py"))
+            if not path.endswith("test_rem0075_dossier_fingerprints.py")
+        ]
+        + [
+            "reports/tests/rem0075_record_tools.py",
+            "reports/tests/rem0075_self_check_inventory.py",
+        ]
+    )
+    record = tmp_path / "record.json"
+    record.write_text(
+        json.dumps(
+            {
+                "implementers": [{"agent": "A", "model": "m", "provider": "V"}],
+                "roles": {
+                    "implementers": [{"process": "A", "model": "m", "vendor": "V"}],
+                    "preventive_reviewer": {"process": "A", "model": "m", "vendor": "V"},
+                    "excluded_providers": ["V"],
+                    "verifier": {"process": "B", "model": "n", "vendor": "W"},
+                },
+                "preventive_review": {"reviewer": {"process": "A", "model": "m", "vendor": "V"}},
+                "independent_verification": {
+                    "verifier": {"process": "B", "model": "n", "vendor": "W"}
+                },
+                "self_check": {
+                    "table": [
+                        {
+                            "tests": [],
+                            "checks": {
+                                key: "PASS. exercised"
+                                for key in (
+                                    "boundary_digests",
+                                    "complete_normative_records",
+                                    "finite_numbers",
+                                    "processes_and_resources",
+                                    "strict_decoding",
+                                    "types_before_conversions",
+                                )
+                            },
+                        }
+                    ],
+                    "counts": {"N/A": 0, "PASS": 6},
+                    "rows": 1,
+                },
+                "provenance_index": {
+                    "files": [
+                        {"path": path, "execution_commit": "a" * 40, "sha256": "b" * 64}
+                        for path in expected
+                    ]
+                },
+                "qualification": {},
+            }
+        ),
+        encoding="utf-8",
+    )
+    report = module.scan_roles(str(record))
+    assert report["errors"] == []
+    assert report["status"] == "PASS"
 
 
 @pytest.mark.parametrize(

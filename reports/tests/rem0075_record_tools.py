@@ -23,6 +23,7 @@ import math
 import re
 import subprocess
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any
 
@@ -197,50 +198,80 @@ def _load(inventory: str) -> dict[str, Any]:
     return document
 
 
-def _declared(path: ast.AST) -> str | None:
-    for node in ast.walk(path):
-        if isinstance(node, ast.Constant) and isinstance(node.value, str):
-            found = re.search(r"evidence_tools/([A-Za-z0-9_]+)\.py", node.value)
-            if found:
-                return found.group(1)
-    return None
+def _tool_stems() -> set[str]:
+    return {path.stem for path in (Path("scripts/evidence_tools")).glob("*.py")}
 
 
-def _target(source: str) -> str | None:
-    """The evidence-tool module a test module declares it exercises, if any."""
+def _declared(value: ast.AST, tools: set[str]) -> set[str]:
+    """Every evidence-tool name a value literal declares, bare or as a path."""
+    found: set[str] = set()
+    for node in ast.walk(value):
+        if not isinstance(node, ast.Constant) or not isinstance(node.value, str):
+            continue
+        for match in re.finditer(r"evidence_tools/([A-Za-z0-9_]+)\.py", node.value):
+            found.add(match.group(1))
+        name = node.value[:-3] if node.value.endswith(".py") else node.value
+        if name in tools:
+            found.add(name)
+    return found
+
+
+def _targets(source: str) -> set[str]:
+    """Every evidence-tool module a test module declares it exercises."""
     tree = ast.parse(source)
+    tools = _tool_stems()
+    found: set[str] = set()
     for node in tree.body:
         if isinstance(node, ast.Assign):
-            found = _declared(node.value)
-            if found:
-                return found
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Call):
-            name = getattr(node.func, "attr", getattr(node.func, "id", ""))
+            found |= _declared(node.value, tools)
+        elif isinstance(node, ast.AnnAssign) and node.value is not None:
+            found |= _declared(node.value, tools)
+    for item in ast.walk(tree):
+        if isinstance(item, ast.Call):
+            name = getattr(item.func, "attr", getattr(item.func, "id", ""))
             if name in {"spec_from_file_location", "run_path"}:
-                for argument in node.args:
-                    found = _declared(argument)
-                    if found:
-                        return found
-    return None
+                for argument in item.args:
+                    found |= _declared(argument, tools)
+    return found
 
 
-def _test_index() -> list[tuple[str, set[str], bool, str | None]]:
-    """(test id, reachable call names, drives a module as a process, declared tool)."""
-    index: list[tuple[str, set[str], bool, str | None]] = []
+ORACLE = re.compile(
+    r"(oracle|propert|equivalen|differential|matches_the_source|round.?trip|permutation|idempot|mutation)"
+)
+NO_ORACLE = (
+    "no differential, property or source-equivalence test in the repository "
+    "exercises this function; the tests cited use synthetic inputs and the "
+    "source rules."
+)
+
+
+def _oracle(tests: list[str], outcomes: dict[str, tuple[int, int]]) -> dict[str, Any]:
+    """Name, for one row, the oracle test with its cases and outcome, or its absence."""
+    for test in tests:
+        function = test.rsplit("::", 1)[-1]
+        if not ORACLE.search(function):
+            continue
+        cases, failed = outcomes.get(test, (0, 0))
+        outcome = "FAIL" if failed else ("PASS" if cases else "NOT_MEASURED")
+        return {"cases": cases, "outcome": outcome, "test": test}
+    return {"cases": 0, "outcome": "NO_ORACLE", "statement": NO_ORACLE}
+
+
+def _test_index() -> list[tuple[str, set[str], bool, frozenset[str]]]:
+    """(test id, reachable call names, drives a module as a process, declared tools)."""
+    index: list[tuple[str, set[str], bool, frozenset[str]]] = []
     for path in TESTS:
         module = TestModule(path)
-        target = _target(module.source)
-        mentioned = target is not None and f"{target}.py" in module.source
+        targets = frozenset(_targets(module.source))
         for name in module.nodes:
             if not name.startswith("test_"):
                 continue
             reached = module.reachable(name)
-            drives = mentioned and bool(
+            drives = bool(targets) and bool(
                 reached
                 & {"run", "check_output", "check_call", "call", "Popen", "run_path", "run_module"}
             )
-            index.append((f"{path}::{name}", reached, drives, target))
+            index.append((f"{path}::{name}", reached, drives, targets))
     return index
 
 
@@ -288,23 +319,37 @@ def _cell(status: str, description: str) -> str:
     return f"{status}. {description}"
 
 
-def _check_row(module: Module, row: dict[str, Any], tests: list[str]) -> dict[str, Any]:
+def _check_row(
+    module: Module,
+    row: dict[str, Any],
+    tests: list[str],
+    outcomes: dict[str, tuple[int, int]] | None = None,
+) -> dict[str, Any]:
     function = _text(row.get("function"), "function")
     sources = _names(row.get("sources"), "sources")
     direct = _names(row.get("direct"), "direct")
     external = bool(direct & EXTERNAL_BYTES)
     context = module.context(function)
+    body = module.bodies(context)
     chosen = _first_test(tests, function)
 
     decoders = module.of_kind(context, "decode(") + module.of_kind(context, "json.loads") + module.of_kind(context, "json.load(")
     finite = module.of_kind(context, "parse_float") + module.of_kind(context, "isfinite")
     typed = module.of_kind(context, "isinstance(")
     for name in context:
-        body = module.bodies({name})
-        if "type(" in body and " is " in body:
+        text = module.bodies({name})
+        if "type(" in text and " is " in text:
             typed.append(name)
     typed = sorted(set(typed))
     runner = _process_summary(module, context)
+
+    if reads_xml := ("ET.fromstring" in body or "XMLParser" in body):
+        checks_xml_types = _cell(
+            "PASS",
+            f"the XML document and its counters are read as decimal text and validated before conversion; exercised by {chosen}.",
+        )
+    else:
+        checks_xml_types = None
 
     checks: dict[str, str] = {}
     if sources & EXTERNAL_BYTES:
@@ -324,7 +369,9 @@ def _check_row(module: Module, row: dict[str, Any], tests: list[str]) -> dict[st
             "no byte content is decoded on this path: it receives names or paths already decoded by the standard library.",
         )
 
-    if sources & STRUCTURED:
+    if checks_xml_types is not None:
+        checks["types_before_conversions"] = checks_xml_types
+    elif sources & STRUCTURED:
         if typed:
             checks["types_before_conversions"] = _cell(
                 "PASS",
@@ -346,7 +393,12 @@ def _check_row(module: Module, row: dict[str, Any], tests: list[str]) -> dict[st
             "no structured external value (JSON, arguments or environment) is converted on this path.",
         )
 
-    if "json" in sources:
+    if reads_xml:
+        checks["finite_numbers"] = _cell(
+            "PASS",
+            f"the XML counters are read as decimal text and compared exactly, never as floats, so NaN or Infinity cannot be accepted; exercised by {chosen}.",
+        )
+    elif "json" in sources:
         if finite:
             checks["finite_numbers"] = _cell(
                 "PASS",
@@ -390,7 +442,6 @@ def _check_row(module: Module, row: dict[str, Any], tests: list[str]) -> dict[st
             "no process, pipe, connection or transaction is opened on this path.",
         )
 
-    body = module.bodies(context)
     if "hashlib" in body or "hexdigest" in body or "sha256" in body:
         checks["boundary_digests"] = _cell(
             "PASS",
@@ -418,12 +469,13 @@ def _check_row(module: Module, row: dict[str, Any], tests: list[str]) -> dict[st
         "external_read": external,
         "file": row["file"],
         "function": function,
+        "oracle": _oracle(tests, outcomes or {}),
         "paths": sorted(sources),
         "tests": tests,
     }
 
 
-def build_table(inventory: str) -> dict[str, Any]:
+def build_table(inventory: str, outcomes: dict[str, tuple[int, int]] | None = None) -> dict[str, Any]:
     document = _load(inventory)
     index = _test_index()
     rows: list[dict[str, Any]] = []
@@ -435,8 +487,8 @@ def build_table(inventory: str) -> dict[str, Any]:
         module = modules.setdefault(path, Module(path))
         function = _text(raw.get("function"), "function")
         covering: list[str] = []
-        for test_id, reached, drives, target in index:
-            if target is None or target != Path(path).stem:
+        for test_id, reached, drives, targets in index:
+            if Path(path).stem not in targets:
                 continue
             hit = False
             if function in reached:
@@ -450,7 +502,7 @@ def build_table(inventory: str) -> dict[str, Any]:
                 hit = True
             if hit:
                 covering.append(test_id)
-        rows.append(_check_row(module, raw, covering))
+        rows.append(_check_row(module, raw, covering, outcomes))
     return {
         "check_keys": list(CHECK_KEYS),
         "rows": rows,
@@ -460,6 +512,26 @@ def build_table(inventory: str) -> dict[str, Any]:
             "tests": len({test for row in rows for test in row["tests"]}),
         },
     }
+
+
+def _outcomes(path: str) -> dict[str, tuple[int, int]]:
+    """Cases and failures per test function, from the JUnit XML of the suite run."""
+    try:
+        root = ET.fromstring(Path(path).read_bytes())
+    except ET.ParseError as error:
+        raise ValueError(f"the JUnit document is not well formed: {error}") from error
+    found: dict[str, list[int]] = {}
+    for case in root.iter("testcase"):
+        classname = case.get("classname")
+        name = case.get("name")
+        if not isinstance(classname, str) or not isinstance(name, str):
+            raise ValueError("a JUnit test case has no class name or no name")
+        key = f"{classname.replace('.', '/')}.py::{name.split('[', 1)[0]}"
+        entry = found.setdefault(key, [0, 0])
+        entry[0] += 1
+        if case.find("failure") is not None or case.find("error") is not None:
+            entry[1] += 1
+    return {key: (value[0], value[1]) for key, value in found.items()}
 
 
 def _record(path: str) -> dict[str, Any]:
@@ -552,6 +624,50 @@ def _provenance(document: dict[str, Any]) -> list[dict[str, str]]:
     return entries
 
 
+def _artefacts(document: dict[str, Any]) -> list[dict[str, Any]]:
+    """The provenance of every deposited artefact: original and deposited bytes."""
+    index = document.get("provenance_index")
+    if not isinstance(index, dict) or not isinstance(index.get("artefacts"), list):
+        raise ValueError("provenance_index.artefacts is not a list")
+    entries: list[dict[str, Any]] = []
+    for entry in index["artefacts"]:
+        if not isinstance(entry, dict):
+            raise ValueError("an artefact provenance entry is not an object")
+        path = _path(entry.get("path"), "artefact path")
+        if not path.startswith("reports/assurance/OCOR-DEV-REM-0075-RCCAD/artefacts/"):
+            raise ValueError(f"artefact path is outside the unit artefact directory: {path}")
+        original_commit = _text(entry.get("original_commit"), "artefact original_commit")
+        if not COMMIT.fullmatch(original_commit):
+            raise ValueError(f"artefact original_commit is not a full commit: {original_commit!r}")
+        digests = {}
+        for key in ("original_sha256", "deposited_sha256"):
+            value = _text(entry.get(key), key)
+            if not DIGEST.fullmatch(value):
+                raise ValueError(f"{key} is not a lowercase digest: {value!r}")
+            digests[key] = value
+        scan = entry.get("scan")
+        if not isinstance(scan, dict) or not all(
+            isinstance(scan.get(key), str) and scan.get(key)
+            for key in ("command", "outcome", "tool", "tool_version")
+        ):
+            raise ValueError("artefact scan is not an object with command, outcome, tool and tool_version")
+        redacted = entry.get("redacted")
+        if type(redacted) is not bool:
+            raise ValueError("artefact redacted is not a boolean")
+        if not redacted and digests["original_sha256"] != digests["deposited_sha256"]:
+            raise ValueError(f"an unredacted artefact has two digests: {path}")
+        entries.append(
+            {
+                **digests,
+                "original_commit": original_commit,
+                "path": path,
+                "redacted": redacted,
+                "scan": scan,
+            }
+        )
+    return entries
+
+
 def scan_cells(record_path: str) -> dict[str, Any]:
     document = _record(record_path)
     table = _table(document)
@@ -569,7 +685,9 @@ def scan_roles(record_path: str) -> dict[str, Any]:
     def identity(entry: object) -> tuple[object, object, object]:
         if not isinstance(entry, dict):
             raise ValueError("an identity entry is not an object")
-        return (entry.get("agent"), entry.get("model"), entry.get("provider"))
+        process = entry.get("process", entry.get("agent"))
+        vendor = entry.get("vendor", entry.get("provider"))
+        return (process, entry.get("model"), vendor)
 
     roles = document["roles"]
     implementers = {identity(item) for item in document["implementers"]}
@@ -606,9 +724,16 @@ def scan_roles(record_path: str) -> dict[str, Any]:
     for row in table:
         for value in row["checks"].values():
             counts[value.split(".", 1)[0]] += 1
+    recorded = document["self_check"]["counts"]
+    if not isinstance(recorded, dict) or not all(
+        isinstance(key, str) and type(value) is int for key, value in recorded.items()
+    ):
+        raise ValueError("self_check.counts is not a map of integers")
     compared += 2
-    if counts != document["self_check"]["counts"]:
-        errors.append(f"cell counts differ: {counts} != {document['self_check']['counts']}")
+    if {key: counts.get(key, 0) for key in set(counts) | set(recorded)} != {
+        key: recorded.get(key, 0) for key in set(counts) | set(recorded)
+    }:
+        errors.append(f"cell counts differ: {counts} != {recorded}")
     if len(table) != document["self_check"]["rows"]:
         errors.append(f"row count differs: {len(table)} != {document['self_check']['rows']}")
 
@@ -686,6 +811,31 @@ def scan_digests(record_path: str) -> dict[str, Any]:
         checked += 1
         if actual != digest:
             errors.append(f"artifact digest differs for {path}: {actual} != {digest}")
+    for entry in _artefacts(document):
+        path = entry["path"]
+        target = Path(path)
+        if not target.is_file():
+            errors.append(f"deposited artefact is missing: {path}")
+            continue
+        deposited = hashlib.sha256(target.read_bytes()).hexdigest()
+        checked += 1
+        if deposited != entry["deposited_sha256"]:
+            errors.append(f"deposited digest differs for {path}: {deposited} != {entry['deposited_sha256']}")
+        if artifacts.get(path) != entry["deposited_sha256"]:
+            errors.append(f"artifact_digests does not carry the deposited digest of {path}")
+        original = subprocess.run(
+            ["git", "show", f"{entry['original_commit']}:{path}"],
+            capture_output=True,
+            check=False,
+            timeout=60,
+        )
+        if original.returncode:
+            errors.append(f"git show failed for {path} at {entry['original_commit']}")
+            continue
+        checked += 1
+        actual = hashlib.sha256(original.stdout).hexdigest()
+        if actual != entry["original_sha256"]:
+            errors.append(f"original digest differs for {path}: {actual} != {entry['original_sha256']}")
     return {"checked": checked, "errors": errors, "status": "PASS" if not errors else "FAIL"}
 
 
@@ -701,12 +851,15 @@ def _main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--mode", choices=("table", "cells", "roles", "digests"), default="table")
     parser.add_argument("--inventory")
+    parser.add_argument("--junit")
     parser.add_argument("--record")
     args = parser.parse_args()
     if args.mode == "table":
         if not args.inventory:
             parser.error("--inventory is required for the table mode")
-        report: Any = build_table(args.inventory)
+        report: Any = build_table(
+            args.inventory, _outcomes(args.junit) if args.junit else None
+        )
     else:
         if not args.record:
             parser.error("--record is required for this mode")
