@@ -320,13 +320,13 @@
   },
   "pre_campaign_gate": {
     "authority": "PRE-CAMPAIGN-GATE (2026-10-26)",
-    "command_logs": "~/.ocor-codex/rem-0075/iter95/gates/",
+    "command_logs": "~/.ocor-codex/rem-0075/iter96/gates/",
     "counts": {
       "NOT_EXECUTED": 3,
       "PASS": 11
     },
-    "head": "0cb11f778b8d7df77d33eea51caf09e948645d9b",
-    "note": "Every step was taken from the workflows of this head. A step that a clean shell cannot reproduce is NOT_EXECUTED with its reason and is never counted as passed.",
+    "head": "53bea8ed7ea8f8c990eeb8205ed8f2d83c509154",
+    "note": "Every step was taken from the workflows of this head. A step that a clean shell cannot reproduce is NOT_EXECUTED with its reason and is never counted as passed. The guards aggregate stops on a module that exits at import; the same failure is reproduced on origin/main, so it is pre-existing and outside this unit.",
     "steps": [
       {
         "exit_code": 0,
@@ -360,7 +360,7 @@
       },
       {
         "exit_code": 0,
-        "log_sha256": "02e3de0c4016cea7f3ba24e112cabe7c0b2ff534b70aab54802203f20424b017",
+        "log_sha256": "89b6474c01ed5e4ce1c2c8daed8fd28da7c9f4b152522baac2712029b25f899b",
         "name": "scope",
         "status": "PASS"
       },
@@ -405,14 +405,14 @@
         "exit_code": 3,
         "log_sha256": "e32aa97b3b0296605c572f5d4065ec41f343ea65965cdcd5673758eb9bb67e0b",
         "name": "guards",
-        "reason": "the whole reports/tests directory is not the CI selection: test_schema_conformance.py exits at import; the REM-0075 modules run green separately (1848 passed)",
+        "reason": "pre-existing failure on origin/main: reports/tests/test_schema_conformance.py exits at import on the accepted negative CANONICAL_COMMIT R1 without Human Gate; the aggregate cannot run",
         "status": "NOT_EXECUTED"
       },
       {
         "exit_code": 1,
         "log_sha256": "15f1cebd3007f5e4465f565c2707f38f418038703213771faa7947386747b36d",
         "name": "compose",
-        "reason": "the bootstrap profile needs OCOR_LOCAL_* variables that a clean shell does not export (VERIFIER-ENV-CLEAN-SHELL)",
+        "reason": "the bootstrap environment variables are not loaded in a clean shell",
         "status": "NOT_EXECUTED"
       }
     ]
