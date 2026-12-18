@@ -198,6 +198,15 @@ def test_unreadable_lock(tree: Path, case: str) -> None:
     )
 
 
+def test_non_utf8_lock_is_a_typed_finding(tree: Path) -> None:
+    put(tree / LOCK, b"\xff\xfe")
+    result = run_tool(tree, tool_environment())
+    assert result.returncode == 1
+    assert result.stderr == b""
+    dependencies = json.loads((tree / "out/typed/dependencies.json").read_bytes())
+    assert [f["rule_id"] for f in dependencies["findings"]] == ["LOCK_UNREADABLE"]
+
+
 def test_packages_and_sbom(tree: Path) -> None:
     valid = "sha256:" + "a" * 64
     other = "sha256:" + "b" * 64
@@ -277,6 +286,29 @@ def test_non_utf8_python_source_is_a_typed_finding(tree: Path) -> None:
 @pytest.mark.parametrize("shape", ['["not-a-table"]', "{a = 1}", '"text"'])
 def test_malformed_package_tables_are_a_typed_finding(tree: Path, shape: str) -> None:
     put(tree / LOCK, f"version = 1\npackage = {shape}\n".encode())
+    result = run_tool(tree, tool_environment())
+    assert result.returncode == 1
+    assert result.stderr == b""
+    dependencies = json.loads((tree / "out/typed/dependencies.json").read_bytes())
+    assert [f["rule_id"] for f in dependencies["findings"]] == ["LOCK_MALFORMED"]
+
+
+@pytest.mark.parametrize(
+    "package",
+    [
+        "[{name = 123}]",
+        "[{version = true}]",
+        '[{license = {id = "MIT"}}]',
+        '[{source = "registry"}]',
+        '[{sdist = "x"}]',
+        "[{wheels = [1]}]",
+        "[{wheels = [{hash = 1}]}]",
+    ],
+)
+def test_malformed_package_fields_are_a_typed_finding(
+    tree: Path, package: str
+) -> None:
+    put(tree / LOCK, f"version = 1\npackage = {package}\n".encode())
     result = run_tool(tree, tool_environment())
     assert result.returncode == 1
     assert result.stderr == b""

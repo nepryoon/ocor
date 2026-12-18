@@ -1587,3 +1587,94 @@ def test_regression_uses_full_node_identities(fault: str) -> None:
         assert errors == ["task: tests not fully mapped: 1"]
     else:
         assert errors == ["task: regression case mismatch task-REGRESSION"]
+
+
+@pytest.mark.parametrize(
+    "probe",
+    [
+        dict(
+            total=10.9,
+            killed=10.9,
+            restored_blob_equals_head=True,
+            worktree_clean_after=True,
+            head="c" * 40,
+            results=[],
+        ),
+        dict(
+            total=True,
+            killed=True,
+            restored_blob_equals_head=True,
+            worktree_clean_after=True,
+            head="c" * 40,
+            results=[],
+        ),
+        dict(
+            total=10,
+            killed=10,
+            restored_blob_equals_head="yes",
+            worktree_clean_after=True,
+            head="c" * 40,
+            results=[],
+        ),
+        dict(
+            total=10,
+            killed=10,
+            restored_blob_equals_head=True,
+            worktree_clean_after=1,
+            head="c" * 40,
+            results=[],
+        ),
+        dict(
+            total=10,
+            killed=10,
+            restored_blob_equals_head=True,
+            worktree_clean_after=True,
+            head=40,
+            results=[],
+        ),
+    ],
+)
+def test_mutation_probe_rejects_malformed_answers(probe: dict[str, Any]) -> None:
+    tool = runpy.run_path(str(TOOL))
+    remediation = tool["Remediation"](
+        pairs={},
+        branch="",
+        minimum_mutants=1,
+        red_count=0,
+        red_head="",
+        red_base="",
+        red_pass=(),
+        unchanged=(),
+    )
+    errors: list[str] = []
+    tool["verify_mutants"](
+        remediation, probe, dict(commit="c" * 40, commands=[]), False, errors
+    )
+    assert errors
+
+
+def test_mutation_probe_rejects_malformed_survivors() -> None:
+    tool = runpy.run_path(str(TOOL))
+    remediation = tool["Remediation"](
+        pairs={},
+        branch="",
+        minimum_mutants=1,
+        red_count=0,
+        red_head="",
+        red_base="",
+        red_pass=(),
+        unchanged=(),
+    )
+    probe = dict(
+        total=1,
+        killed=1,
+        restored_blob_equals_head=True,
+        worktree_clean_after=True,
+        head="c" * 40,
+        results=[None],
+    )
+    errors: list[str] = []
+    tool["verify_mutants"](
+        remediation, probe, dict(commit="c" * 40, commands=[]), True, errors
+    )
+    assert errors

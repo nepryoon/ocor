@@ -4473,7 +4473,14 @@ Il testo dei finding non si copia nel repository.
 | --- | --- | --- |
 | P1 | Gate mypy | Corretto. L'esclusione aggiunta in `pyproject.toml` per `scripts/evidence_tools/guard_equivalence.py` è tolta: il file di configurazione torna identico alla base `018c04106c8b`. Il modulo resta nel gate; le 34 righe che mypy segnalava nel blocco storico copiato ricevono commenti `# type: ignore[codice]` puntuali. Un commento non entra nell'albero sintattico, quindi la prova di identità con il blob fissato resta invariata e superata (`pinned_proofs`, test `test_guard_equality_and_divergence`). `mypy` strict: PASS su 168 file |
 | P2 | Riqualifiche, deriva degli input | Corretto come conseguenza di P1. Con `pyproject.toml` identico alla base, i record correnti di `OCOR-DEV-0004` e `OCOR-DEV-0049` tornano allineati: `validate_evidence_input_drift.py --root .` sull'head `047c6d4a` dà PASS, 980 input, 75 task, nessuna deriva. Nessun record di riqualifica aggiunto |
-| P3 | Redazione della home | Corretto. Alla riga 1671 il percorso `/home/luca/.ocor-codex/rem-0019-marker/red_oracle.py` è scritto `~/.ocor-codex/rem-0019-marker/red_oracle.py`; nessun altro percorso della home resta nel record |
+| P3 | Redazione della home | Corretto. Alla riga 1671 il percorso dello script è scritto con il prefisso della home sostituito da `~`; la sostituzione è registrata nella tabella delle redazioni qui sotto (file, posizione, classe `home`) e nessun altro percorso della home resta nel record |
+
+### Redazioni della home
+
+| File | Posizione | Classe | Esito |
+| --- | --- | --- | --- |
+| `reports/assurance/OCOR-DEV-REM-0075-RCCAD/README.md` | riga 1671 | `home` | prefisso della home sostituito con `~` (U+007E) |
+| `reports/assurance/OCOR-DEV-REM-0075-RCCAD/README.md` | riga 4476, disposition P3 | `home` | prefisso della home sostituito con `~` (U+007E) |
 | P4 | Robustezza degli input | Corretto in `scripts/evidence_tools/supply_chain.py`: lettura `.py` con UTF-8 rigido tradotta in finding tipizzato `PYTHON_ENCODING_ERROR` (e `FILE_UNREADABLE` per gli errori di sistema); le tabelle `package` del lock sono validate da `packages_of`, con finding `LOCK_MALFORMED` per una forma errata; `main` legge la configurazione con `required` e traduce le eccezioni residue in un esito JSON `ERROR` con codice 2, senza traceback. Sette test negativi nuovi: non UTF-8, tre forme errate di `package`, tre variabili d'ambiente mancanti |
 
 ### RED e GREEN delle prove nuove
@@ -11700,3 +11707,58 @@ verifica. L'unica revisione preventiva registrata è quella di
 questa iterazione chiede una revisione nuova sull'HEAD, e la campagna non
 parte nella stessa iterazione. Nessun credito alla campagna successiva;
 sigilli, stato probatorio e claim invariati.
+
+## REM-0075, iterazione 42 di stima 3, senza limite di iterazioni per decisione del PO
+
+Implementatore OpenCode con SubQ Savant 1.4 (Subquadratic) in questa iterazione;
+i lavori precedenti sono di Codex (OpenAI, `gpt-6.3-astra`), di OpenCode con
+SubQ Savant 1.4 e degli altri agenti elencati nelle sezioni precedenti.
+Iterazione 42, ciclo 0. Chiusura dei finding della revisione preventiva
+`OCOR-DEV-REM-0075-f58d11df5cbd-pre` (head revisionato `f58d11df5cbd`,
+esito `BLOCKING_FINDINGS`: 6 bloccanti, 0 consultivi). Revisore: OpenCode con
+`opencode-go/deepseek-v4.1-flash#max` (DeepSeek), di fornitore diverso
+dall'implementatore.
+SHA-256 del file di esito: `285eea770096c964f8fec4f12f773471a72ed1adef289b7f43a932fc2e02be1c`.
+Il testo dei finding non si copia nel repository.
+
+### Disposition dei finding bloccanti
+
+| Finding | Classe | Disposition |
+| --- | --- | --- |
+| P1 | Redazione della home | Corretto. La disposition P3 della revisione `d3c9905d2023-pre` conteneva ancora il percorso reale della home; è riscritta con il prefisso sostituito da `~` (U+007E). La sostituzione è registrata nella tabella «Redazioni della home» di quella sezione (file, posizione, classe `home`), senza riprodurre il valore. `grep -n '/home/'` sul dossier non dà più alcuna riga |
+| P2 | Robustezza degli input, supply chain | Corretto in `scripts/evidence_tools/supply_chain.py`. `packages_of` valida i tipi dei campi interni delle tabelle `package` (`name`, `version`, `license` stringhe; `source` e `sdist` oggetti; `wheels` lista di oggetti; `hash` degli artefatti stringa) e rifiuta con `LOCK_MALFORMED`. `dependencies` legge quei campi con un controllo `isinstance` invece di `str()`: un valore malformato non può più passare come `"123"` o `"True"`, e una licenza non stringa non arriva al confronto con l'insieme delle licenze negate. La lettura del lock traduce anche `UnicodeDecodeError` in `LOCK_UNREADABLE`. Test nuovi: sette forme malformate dei campi interni e un lock non UTF-8 |
+| P3 | Robustezza degli input, revisione preventiva | Corretto in `scripts/evidence_tools/rem0062.py`: i campi `independence_limits` del revisore della revisione, del revisore nei ruoli e del revisore dell'esito si leggono con `_optional_text`, che accetta solo stringa o assenza e solleva `ValueError` per ogni altro tipo. Un valore come una lista non è più convertito in testo e non può soddisfare i controlli sulla riserva. Tre casi negativi aggiunti al test esistente |
+| P4 | Robustezza degli input, verdetto | Corretto in `scripts/evidence_tools/check_evidence.py`: `verify_mutants` valida `total` e `killed` come interi non booleani, `restored_blob_equals_head` e `worktree_clean_after` come booleani, `head` come stringa e `results` come lista di oggetti con `mutant` stringa e `killed` booleano; un valore malformato produce un errore tipizzato e il conteggio 0, senza il troncamento di `int(10.9)` a 10. Test nuovi: cinque forme malformate del probe e una dei sopravvissuti |
+| P5 | Robustezza degli input, conversione | Corretto in `scripts/evidence_tools/build_0061.py`: un unico `_decimal` (solo cifre) legge i contatori JUnit `tests`, `failures`, `errors`, `skipped` e i campioni di memoria; `int('1_0')`, `int('+10')` e un attributo assente o non numerico sono rifiutati con `ValueError`. Test nuovi: tre campioni di memoria non canonici e due difetti del contatore XML (forma con segno, attributo mancante) |
+| P6 | Robustezza degli input, record salvati | Corretto in `scripts/evidence_tools/rem0046.py`: `requirement_id` di ogni voce di `requirement_results` si legge con `_requirement`, che richiede una stringa e la forma esatta di un identificativo del Register; una voce non oggetto o un campo nullo o non testuale solleva `ValueError` invece di essere convertito con `str()` e ignorato. Il fixture `_world` tiene solo voci ben formate (prima conteneva una voce con `requirement_id` nullo e una non oggetto, che il test si aspettava ignorate): la riga cambiata è `"requirement_results": [{"requirement_id": "BR-001"}]`. Quattro record malformati nuovi nel test negativo |
+
+### RED e GREEN delle prove nuove
+
+Comando: `ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_supply_chain.py reports/tests/test_rem0075_rem0062.py reports/tests/test_rem0075_build_0061.py reports/tests/test_rem0075_rem0046.py reports/tests/test_rem0075_check_evidence.py`.
+
+| Passo | Esito |
+| --- | --- |
+| RED (test nuovi, sorgenti al head `f58d11df`) | 21 FAILED, 460 PASSED; log `~/.ocor-codex/rem-0075/iteration42/red.log`, SHA-256 `db417d57edcb5fae26073a54f0fa02b7e6aff325ddfdfc6338a02d883c6b0348` |
+| GREEN (codice di questa iterazione) | 481 PASS, zero skip; log `~/.ocor-codex/rem-0075/iteration42/green.log`, SHA-256 `834e622802f08c847629d826042e554930fa889d4e006a7494f1d149c91d6a4e` |
+
+### Gate sull'head dell'iterazione, tutti verdi
+
+| Passo | Esito |
+| --- | --- |
+| `sha256sum -c inputs/normative/SHA256SUMS` | PASS, 8/8 |
+| suite degli strumenti di evidenza | 1799 PASS, zero skip |
+| guard dell'aggregato `validation-closure` (sette moduli) con Node 20.20.2 e `tsc` del lock nel PATH | 661 PASS, 558 sottocasi, zero skip |
+| `ruff 0.13.1 check .` | PASS |
+| `mypy` strict (configurazione del repository) | PASS, 182 file |
+| `validate_language_policy.py` | PASS |
+| `validate_rccad.py` | `PASS_LOCAL_PRECHECK` |
+| `validate_ocor_change_scope.py` | PASS, 47 percorsi cambiati, superfici immutabili intatte |
+| `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension` | PASS (37 PASS, 2 NOT_EXECUTED: markdownlint e Mermaid esterni); file di piano non riscritti |
+| `validate_evidence_input_drift.py --root .` | PASS, 980 input, 75 task, nessuna deriva |
+| `validate_current_evidence_head.py --root .` | PASS, 75 teste validate |
+| `validate_runtime_evidence.py --non-skipped` sui manifest G0 e `evidence_manifest validate` | PASS, 75 task e manifest |
+| scanner di supply chain del workflow `ocor-supply-chain` (versione 1.1.0) | PASS, zero finding bloccanti, tre finding sospesi del registro autorizzato `REM0034-140`, `-141`, `-175` |
+| `scripts/verify.py --json` | 14 PASS, 0 FAIL, 0 NOT_EXECUTED |
+
+### Campagna qualificante sull'head finale
+

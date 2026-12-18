@@ -148,6 +148,13 @@ def _text(value: object, field: str) -> str:
     return value
 
 
+def _optional_text(mapping: dict[str, Any], key: str, field: str) -> str:
+    value = mapping.get(key)
+    if value is None:
+        return ""
+    return _text(value, field)
+
+
 def _sequence(value: object, field: str) -> list[Any]:
     if not isinstance(value, list):
         raise ValueError(f"{field} is not a list")
@@ -310,8 +317,16 @@ def scan_self_check(
         compared += 1
         if reviewer_provider not in excluded:
             errors.append(f"excluded providers miss preventive reviewer: {reviewer_provider}")
-        limits = str(reviewer.get("independence_limits") or "")
-        role_limits = str(role_reviewer.get("independence_limits") or "")
+        limits = _optional_text(
+            reviewer,
+            "independence_limits",
+            "preventive review reviewer.independence_limits",
+        )
+        role_limits = _optional_text(
+            role_reviewer,
+            "independence_limits",
+            "roles.preventive_reviewer.independence_limits",
+        )
         compared += 2
         if "xAI" not in limits or "reserve" not in limits.lower():
             errors.append(
@@ -333,9 +348,11 @@ def scan_self_check(
             if reviewer.get(key) != value:
                 errors.append(f"preventive reviewer {key} differs from the outcome file")
         compared += 1
-        outcome_reserve = str(outcome_reviewer.get("independence_limits", "")).startswith(
-            "Revisore di riserva"
-        )
+        outcome_reserve = _optional_text(
+            outcome_reviewer,
+            "independence_limits",
+            "outcome.reviewer.independence_limits",
+        ).startswith("Revisore di riserva")
         if reviewer.get("reserve") is not outcome_reserve:
             errors.append("preventive reviewer reserve differs from the outcome file")
         for key, outcome_key in REVIEW_OUTCOME_KEYS:

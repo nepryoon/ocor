@@ -268,6 +268,15 @@ def counts(outcomes: list[str]) -> dict[str, int]:
     )
 
 
+_DECIMAL = re.compile(r"[0-9]+")
+
+
+def _decimal(value: object) -> int:
+    if not isinstance(value, str) or _DECIMAL.fullmatch(value) is None:
+        raise ValueError("not a decimal integer")
+    return int(value)
+
+
 def cases(data: bytes, *, subtests: int = 0) -> list[tuple[str, str]]:
     root = ET.fromstring(data)
     suites = [root] if root.tag == "testsuite" else list(root)
@@ -291,10 +300,10 @@ def cases(data: bytes, *, subtests: int = 0) -> list[tuple[str, str]]:
                 )
             )
         if (
-            int(suite.attrib["tests"]) != actual.total() + subtests
-            or int(suite.attrib["failures"]) != actual["failure"]
-            or int(suite.attrib["errors"]) != actual["error"]
-            or int(suite.attrib["skipped"]) != actual["skipped"]
+            _decimal(suite.attrib.get("tests")) != actual.total() + subtests
+            or _decimal(suite.attrib.get("failures")) != actual["failure"]
+            or _decimal(suite.attrib.get("errors")) != actual["error"]
+            or _decimal(suite.attrib.get("skipped")) != actual["skipped"]
         ):
             raise ValueError
     return result
@@ -1012,8 +1021,8 @@ def rem0051r2_mem_observation(
         if len(sample) < 3:
             raise ValueError("malformed memory sample")
     try:
-        available = [int(sample[2]) for sample in samples]
-        total = int(samples[0][1])
+        available = [_decimal(sample[2]) for sample in samples]
+        total = _decimal(samples[0][1])
     except ValueError as error:
         raise ValueError("non-numeric memory sample") from error
     return {

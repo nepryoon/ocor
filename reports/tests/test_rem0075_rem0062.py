@@ -713,6 +713,20 @@ def test_scan_self_check_rejects_malformed_input(tool: Any) -> None:
     reviewer_record["preventive_review_1"]["reviewer"] = "x"
     with pytest.raises(ValueError):
         tool.scan_self_check(reviewer_record, 0, "", _base_outcome())
+    limits_record = _base_scan_record()
+    limits_record["preventive_review_1"]["reviewer"]["independence_limits"] = [
+        "xAI reserve"
+    ]
+    with pytest.raises(ValueError):
+        tool.scan_self_check(limits_record, 0, "", _base_outcome())
+    role_limits_record = _base_scan_record()
+    role_limits_record["roles"]["preventive_reviewer"]["independence_limits"] = 3
+    with pytest.raises(ValueError):
+        tool.scan_self_check(role_limits_record, 0, "", _base_outcome())
+    bad_limits_outcome = _base_outcome()
+    bad_limits_outcome["reviewer"]["independence_limits"] = ["xAI reserve"]
+    with pytest.raises(ValueError):
+        tool.scan_self_check(record, exit_code, output, bad_limits_outcome)
     for bad_outcome in (None, [], {"reviewer": {}}, {"reviewer": {"process": "Cursor"}}):
         with pytest.raises(ValueError):
             tool.scan_self_check(record, exit_code, output, bad_outcome)

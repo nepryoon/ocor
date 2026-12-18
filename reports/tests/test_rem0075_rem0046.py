@@ -157,11 +157,7 @@ def _world() -> dict[str, Any]:
             {
                 "task_id": "OCOR-DEV-REM-0046",
                 "source": "reports/assurance/OCOR-DEV-REM-0046-RCCAD/z.json",
-                "requirement_results": [
-                    {"requirement_id": "BR-001"},
-                    {"requirement_id": None},
-                    "not a case",
-                ],
+                "requirement_results": [{"requirement_id": "BR-001"}],
             },
             {
                 "task_id": "OCOR-DEV-REM-0046",
@@ -296,6 +292,34 @@ def test_remediation_bindings_are_sorted_by_record_path(tools: Any) -> None:
         [None],
         [{"task_id": None, "source": "a", "requirement_results": []}],
         [{"task_id": "OCOR-DEV-REM-0046", "source": "", "requirement_results": []}],
+        [
+            {
+                "task_id": "OCOR-DEV-REM-0046",
+                "source": "a",
+                "requirement_results": [{"requirement_id": None}],
+            }
+        ],
+        [
+            {
+                "task_id": "OCOR-DEV-REM-0046",
+                "source": "a",
+                "requirement_results": [{"requirement_id": 1}],
+            }
+        ],
+        [
+            {
+                "task_id": "OCOR-DEV-REM-0046",
+                "source": "a",
+                "requirement_results": [{"other": "BR-001"}],
+            }
+        ],
+        [
+            {
+                "task_id": "OCOR-DEV-REM-0046",
+                "source": "a",
+                "requirement_results": ["BR-001"],
+            }
+        ],
     ],
 )
 def test_remediation_bindings_refuses_malformed_records(

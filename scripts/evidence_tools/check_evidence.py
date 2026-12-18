@@ -1214,15 +1214,39 @@ def repair_red(
         )
 
 
+def _as_integer(value: object) -> int | None:
+    return value if isinstance(value, int) and not isinstance(value, bool) else None
+
+
 def verify_mutants(
     h: Remediation, probe: Record, rem: Record, repair: bool, errors: list[str]
 ) -> int:
     if not h.minimum_mutants:
-        if not probe or not all(v["killed"] for v in probe.values()):
+        if not isinstance(probe, dict) or not all(
+            isinstance(v, dict) and v.get("killed") is True for v in probe.values()
+        ):
             errors.append("mutation probe has survivors")
-        return len(probe)
+        return len(probe) if isinstance(probe, dict) else 0
+    total = _as_integer(probe.get("total"))
+    killed = _as_integer(probe.get("killed"))
+    if (
+        total is None
+        or killed is None
+        or not isinstance(probe.get("restored_blob_equals_head"), bool)
+        or not isinstance(probe.get("worktree_clean_after"), bool)
+        or not isinstance(probe.get("head"), str)
+        or not isinstance(probe.get("results"), list)
+        or not all(
+            isinstance(item, dict)
+            and isinstance(item.get("mutant"), str)
+            and isinstance(item.get("killed"), bool)
+            for item in probe["results"]
+        )
+    ):
+        errors.append("mutation probe answers are malformed")
+        return 0
     invalid = (
-        probe["total"] < h.minimum_mutants
+        total < h.minimum_mutants
         or not probe["restored_blob_equals_head"]
         or not probe["worktree_clean_after"]
         or probe["head"] != rem["commit"]
@@ -1236,9 +1260,9 @@ def verify_mutants(
             errors.append(
                 f"mutation probe: survivors {survivors} differ from declared equivalents {declared} / not restored / wrong head"
             )
-    elif invalid or probe["killed"] != probe["total"]:
+    elif invalid or killed != total:
         errors.append("mutation probe not all killed / not restored")
-    return int(probe["total"])
+    return total
 
 
 def check_remediation(repo: Repository, head: str, profile: str) -> Record:

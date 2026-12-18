@@ -247,14 +247,16 @@ def remediation_bindings(path: object, known: object, records: object) -> list[d
         if record["task_id"] != task_id:
             continue
         results = record["requirement_results"]
+        ids: set[str] = set()
         if isinstance(results, list):
-            ids = {
-                str(case.get("requirement_id"))
-                for case in results
-                if isinstance(case, dict)
-            }
-        else:
-            ids = set()
+            for case in results:
+                row = _mapping(case, f"{task_id}: requirement_results")
+                ids.add(
+                    _requirement(
+                        row.get("requirement_id"),
+                        f"{task_id}: requirement_results requirement_id",
+                    )
+                )
         for requirement in sorted(ids & register):
             bindings.append(
                 {

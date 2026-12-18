@@ -116,7 +116,17 @@ def test_outcome_propagates_only_to_related_rows(
 
 @pytest.mark.parametrize(
     "fault",
-    ["missing", "duplicate", "other", "wrong_fixture", "pair", "multiple", "count"],
+    [
+        "missing",
+        "duplicate",
+        "other",
+        "wrong_fixture",
+        "pair",
+        "multiple",
+        "count",
+        "decimal",
+        "missing_count",
+    ],
 )
 def test_bad_identity_or_count(builder: Any, xml: ET.Element, fault: str) -> None:
     source = MODULE.read_bytes()
@@ -138,6 +148,10 @@ def test_bad_identity_or_count(builder: Any, xml: ET.Element, fault: str) -> Non
     elif fault == "multiple":
         ET.SubElement(xml[0][0], "error")
         ET.SubElement(xml[0][0], "skipped")
+    elif fault == "decimal":
+        xml[0].set("tests", "+" + xml[0].attrib["tests"])
+    elif fault == "missing_count":
+        del xml[0].attrib["tests"]
     else:
         xml[0].set("tests", "23")
     with pytest.raises(ValueError):
@@ -755,7 +769,16 @@ def test_rem0051r2_mem_observation_matches_the_source(builder: Any) -> None:
     assert observed["mem_available_min_mib"] == 29296.9
     assert observed["peak_two_lane_occupancy_mib"] == 9765.6
     assert observed["guard_respected"] is True
-    for bad_lines in (None, "t1 1 2", ["t1 67108864"], ["t1 67108864 x"], []):
+    for bad_lines in (
+        None,
+        "t1 1 2",
+        ["t1 67108864"],
+        ["t1 67108864 x"],
+        [],
+        ["t1 67108864 1_0"],
+        ["t1 67108864 +10"],
+        ["t1 6_7 1"],
+    ):
         with pytest.raises(ValueError):
             builder.rem0051r2_mem_observation(bad_lines, digest)
     for bad_digest in (None, "", "sha256:" + digest, ("ab" * 32).upper(), digest[:-1] + "g", 1):

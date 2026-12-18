@@ -287,21 +287,61 @@ def scan_secrets(root: Path, output: Path) -> tuple[list[Finding], list[Finding]
     return findings, suspended
 
 
+def _lock_malformed(findings: list[Finding]) -> None:
+    findings.append(
+        {
+            "path": "ocor-runtime/uv.lock",
+            "rule_id": "LOCK_MALFORMED",
+            "severity": "CRITICAL",
+        }
+    )
+
+
+def _optional_string(item: dict[str, object], key: str) -> bool:
+    return key not in item or isinstance(item[key], str)
+
+
+def _package_shape(package: dict[str, object]) -> bool:
+    """The fields the scanner reads are of the type the lock schema gives them."""
+    if not all(
+        _optional_string(package, key) for key in ("name", "version", "license")
+    ):
+        return False
+    if "source" in package and not isinstance(package["source"], dict):
+        return False
+    artifacts: list[dict[str, object]] = []
+    if "sdist" in package:
+        if not isinstance(package["sdist"], dict):
+            return False
+        artifacts.append(package["sdist"])
+    if "wheels" in package:
+        wheels = package["wheels"]
+        if not isinstance(wheels, list) or not all(
+            isinstance(item, dict) for item in wheels
+        ):
+            return False
+        artifacts.extend(wheels)
+    return all(_optional_string(item, "hash") for item in artifacts)
+
+
+def _string(item: dict[str, object], key: str) -> str:
+    value = item.get(key)
+    return value if isinstance(value, str) else ""
+
+
 def packages_of(lock: dict[str, object], findings: list[Finding]) -> list[dict[str, object]]:
     """The lock's package tables, or a typed finding when the shape is wrong."""
     packages = lock.get("package", [])
     if not isinstance(packages, list) or not all(
         isinstance(item, dict) for item in packages
     ):
-        findings.append(
-            {
-                "path": "ocor-runtime/uv.lock",
-                "rule_id": "LOCK_MALFORMED",
-                "severity": "CRITICAL",
-            }
-        )
+        _lock_malformed(findings)
         return []
-    return [item for item in packages if isinstance(item, dict)]
+    tables = [item for item in packages if isinstance(item, dict)]
+    if not all(_package_shape(item) for item in tables):
+        _lock_malformed(findings)
+        return []
+    return tables
 
 
 def dependencies(lock_path: Path) -> tuple[list[Finding], list[dict[str, object]]]:
@@ -316,7 +356,7 @@ def dependencies(lock_path: Path) -> tuple[list[Finding], list[dict[str, object]
     }
     try:
         lock = tomllib.loads(lock_path.read_text(encoding="utf-8"))
-    except (OSError, tomllib.TOMLDecodeError) as exc:
+    except (OSError, tomllib.TOMLDecodeError, UnicodeDecodeError) as exc:
         dependency_findings.append(
             {
                 "path": "ocor-runtime/uv.lock",
@@ -328,11 +368,11 @@ def dependencies(lock_path: Path) -> tuple[list[Finding], list[dict[str, object]
         lock = {"package": []}
     for package in sorted(
         packages_of(lock, dependency_findings),
-        key=lambda item: (str(item.get("name", "")), str(item.get("version", ""))),
+        key=lambda item: (_string(item, "name"), _string(item, "version")),
     ):
-        name = str(package.get("name", ""))
-        package_version = str(package.get("version", ""))
-        license_name = package.get("license")
+        name = _string(package, "name")
+        package_version = _string(package, "version")
+        license_name = _string(package, "license")
         if not name or not package_version:
             dependency_findings.append(
                 {
@@ -361,7 +401,7 @@ def dependencies(lock_path: Path) -> tuple[list[Finding], list[dict[str, object]
         source = package.get("source", {})
         registry_package = isinstance(source, dict) and "registry" in source
         hashes = sorted(
-            {str(item.get("hash", "")) for item in artifacts if item.get("hash")}
+            {value for item in artifacts if (value := _string(item, "hash"))}
         )
         if registry_package and (
             not hashes
@@ -388,7 +428,7 @@ def dependencies(lock_path: Path) -> tuple[list[Finding], list[dict[str, object]
                 for value in hashes
             ]
         if license_name:
-            component["licenses"] = [{"license": {"id": str(license_name)}}]
+            component["licenses"] = [{"license": {"id": license_name}}]
         components.append(component)
     return dependency_findings, components
 
