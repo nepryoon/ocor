@@ -22485,3 +22485,27 @@ leggere il verdetto di OCOR-DEV-REM-0073-293dc969b156-0 in ~/.ocor-codex/verdict
 - Prossima azione: record OCOR-DEV-REM-0075.json con la tabella dell'autocontrollo e le
   scansioni; campagna e verifica attendono la decisione su REM-0075-EVIDENCE-AND-PARITY.
 - Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-18T15:32:59Z - REM-0075: NO_GO ripetuto nella classe dei depositi; nessun ciclo 2; aperta REM-0075-REDESIGN
+
+- Implementatore: OpenCode, modello opencode-go/subq-savant-1.4-free, fornitore Subquadratic
+  (SUBQ-IMPLEMENTATORE, 2026-12-16). Verifier dei due verdetti: OpenCode con Kimi K3.1 Pro
+  (Moonshot AI). Analisi dopo il NO_GO: Claude Code, claude-fable-5-2, effort max (Anthropic).
+- OCOR-DEV-REM-0075, branch governed/ocor-dev-rem-0075-evidence-tools, HEAD
+  22c7474bf015d08a4ffd023e5f3400591fc6622b: il verdetto OCOR-DEV-REM-0075-22c7474bf015-1 e'
+  NO_GO (un bloccante high, due non bloccanti low). Il bloccante VF-001 e' della stessa classe
+  DEPOSITI-REDATTI del bloccante VF-003 del verdetto OCOR-DEV-REM-0075-803ee4035f07-0: per
+  DECISIONI-AL-PO (2026-11-16), punto 2, non c'e' un ciclo di riparazione 2 e l'unita' torna al
+  progetto. La campagna non si trasferisce.
+- Pubblicata la richiesta REM-0075-REDESIGN, branch governed/decision-request-rem0075-redesign,
+  commit 79b17fc04afad21b9037968b8acd6dad669710c7, sha256
+  248bcdd591bb7a2e0152ac477b78e573eeafd283dc76a81a01ca906ebd5e5ccc, PR #1058. Affianca i
+  finding per classe, riporta la causa comune e propone due opzioni per il quesito A (deposito
+  unico e controllo fail-closed; correzione dei soli casi) e tre per il quesito B (segnaposto
+  stabile per gli identificativi SPIFFE con join token; valori conservati dichiarati non
+  segreti; artefatti non depositati), ciascuna con il contratto, un esempio dal produttore al
+  consumatore e il costo stimato.
+- Registrata in blockers con stato OPEN_PO_NORMATIVE_DECISION_REQUIRED. Nessuna opzione attuata.
+  L'analisi post-NO_GO e' letta per intero; se ne seguono la fermata e la richiesta unica, e non
+  le parti che essa stessa segna come ipotesi non confermate.
+- Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
