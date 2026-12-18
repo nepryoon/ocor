@@ -13416,3 +13416,76 @@ Restano dal criterio 10 di A1: la generazione meccanica di `allowlist_precheck`,
 ### Prossima azione
 
 Rigenerare l'indice delle impronte all'HEAD finale, eseguire i passi rapidi dei workflow e la revisione preventiva, poi la campagna a quattro corsie.
+
+## REM-0075, classificazione degli ingressi e del deposito dopo la revisione `492004f6`
+
+Implementatore di questa iterazione: OpenCode con SubQ Savant 1.4 (Subquadratic);
+`SUBQ-IMPLEMENTATORE (2026-12-16)`. Revisore preventivo della revisione
+`OCOR-DEV-REM-0075-492004f66d98-pre`: OpenCode con
+`opencode-go/deepseek-v4.1-flash#max` (DeepSeek). Esito: `BLOCKING_FINDINGS`,
+otto finding bloccanti (P1–P8) e tre consultivi (P9–P11).
+
+I finding bloccanti di classe di codice si chiudono qui con RED prima del codice e
+GREEN dopo; quelli che riguardano il record si chiudono con la rigenerazione del
+record all'HEAD finale, che richiede la campagna nuova.
+
+### Correzioni di codice (P1–P4, P8)
+
+- **P1, escapi JSON accanto a un identificativo SPIFFE.** La classe `spiffe_agent`
+  escludeva gli spazi e le virgolette ma non la barra rovescia, quindi consumava gli
+  escape JSON adiacenti (`\n`, `\"`) e corrompeva i file depositati; il digest del
+  segnaposto includeva quei byte. Ora la classe esclude anche la barra rovescia: il
+  valore si ferma prima dell'escape, il digest copre il solo identificativo e il
+  testo depositato resta JSON valido. Un test nuovo deposita un JSON con un a capo
+  scritto come escape dopo l'identificativo e verifica che il file depositato sia
+  ancora leggibile e che il segnaposto abbia il digest del solo identificativo.
+- **P2, classe delle credenziali.** Il nome sensibile copre ora ogni nome che
+  contiene `KEY`, non solo `APIKEY`/`API_KEY`/`ACCESS_KEY`/`PRIVATE_KEY`, e il
+  pattern riconosce anche le chiavi fra virgolette (`"API_KEY": "..."`), che sono la
+  forma di tutti gli artefatti JSON. La sostituzione conserva la virgoletta di
+  apertura e quella di chiusura del nome, così `PASSWORD="..."` resta con le
+  virgolette bilanciate. Un controllo positivo sintetico per ciascuna forma.
+- **P3, lettura dell'indice.** `_load_index` legge il JSON in modo rigoroso:
+  rifiuta `NaN`/`Infinity`, i numeri che traboccano a infinito (per esempio `1e999`),
+  i surrogati isolati e le chiavi duplicate. Valida ogni voce di `artefacts`
+  (oggetto con `repository_path` e `deposited_sha256`), i valori di
+  `artifact_digests` e impone che i segnaposto SPIFFE siano numerati da 1 senza
+  salti. `scan` assegna il prossimo suffisso come massimo esistente più uno, così
+  non sovrascrive mai un digest già presente. Sette parametrizzazioni negative per
+  l'indice ostile e un caso di collisione del suffisso.
+- **P4, cifre non ASCII.** I campi di forma fissata (`SPIFFE-AGENT-<n>`,
+  `line:<n>`) ammettono solo le cifre ASCII `[0-9]`, in `deposit.py` e in
+  `rem0075_record_tools.py`. Due casi negativi con la cifra arabo-indiana U+0661.
+- **P8, impronta dello strumento al commit di esecuzione.** `scan_digests` verifica
+  `scan.tool_sha256` contro il blob di `deposit.py` al commit `execution_commit`
+  del record, non più al `deposit_commit` dell'indice. Un test lo dimostra
+  cambiando `deposit_commit` e verificando che l'impronta si legga dal commit di
+  esecuzione.
+
+RED registrato all'HEAD `492004f6`: 13 failed (7 parametrizzazioni dell'indice
+ostile, le due classi di testo, la lettura dei segnaposto, le cifre, l'impronta e
+il test del deposito JSON), 120 deselezionati. GREEN: `test_rem0075_deposit.py` e
+`test_rem0075_record_tools.py` 132 passed, con il solo `test_the_real_record_passes_the_deposit_scan`
+ancora rosso perché il record corrente nomina un `execution_commit` anteriore
+all'esistenza di `deposit.py`: si rigenera con la campagna nuova. Suite REM-0075
+intera: 2068 passed, 1 failed (lo stesso). `ruff 0.13.1` e `mypy` strict puliti sui
+file cambiati.
+
+### P7, traccia del RED riprodotta
+
+Il RED non era registrato nella storia, ma è riproducibile: all'HEAD `22c7474b`
+(precedente a `2268e609`) `scripts/evidence_tools/deposit.py` non esiste, e il file
+di test di `2268e609` eseguito su quell'albero dà `4 failed, 21 errors in 0.30s`.
+Il test è quindi rosso senza lo strumento. Comando: worktree staccato a `22c7474b`,
+copia di `reports/tests/test_rem0075_deposit.py` da `2268e609`, `pytest -q -p no:cacheprovider`.
+
+### Restano (record)
+
+- Indice dei depositi, `allowlist_precheck`, `pre_campaign_gate` e `role_coherence`
+  si rigenerano all'HEAD finale insieme alla campagna nuova; due artefatti
+  depositati (`live-spire-positive-once.json`, `live-spire-positive-wait.json`) non
+  sono più JSON valido e si ri-depositano dagli originali conservati con lo
+  strumento corretto, insieme alla mappa dei segnaposto, che risulta calcolata sui
+  byte con escape.
+- Prossima azione: gate pre-campagna all'HEAD finale, campagna a quattro corsie,
+  rigenerazione del record e richiesta di verifica.
