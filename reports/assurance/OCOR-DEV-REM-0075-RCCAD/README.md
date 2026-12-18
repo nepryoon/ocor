@@ -104,6 +104,28 @@ D04 e D05 seguono la progressione di FABLE52-ALIGNMENT-GUARD-ENFORCEMENT.
 Rollback della fase di inventario mediante abbandono del branch separato.
 Sigilli, gate e claim invariati. Nessun credito di requisito.
 
+### Parita' dei port e tabella delle divergenze volute
+
+Regola adottata con `REM-0075-EVIDENCE-AND-PARITY (2026-12-18)`, opzione C1: un
+port rifiuta con l'errore tipizzato solo dove la sorgente fallisce o il tipo e'
+sbagliato. Ogni forma che la sorgente accetta e che esiste in evidenza sigillata
+conserva l'esito. Ogni divergenza voluta sta nella tabella seguente con il suo
+test. Una differenza che non ha una riga qui e' un difetto, non una divergenza.
+La parita' si misura con il confronto differenziale ripetibile descritto nella
+sezione dell'iterazione della riparazione 1, non con l'impressione che i due
+frammenti si somiglino.
+
+| Port e funzione | Forma | Sorgente | Port | Test |
+| --- | --- | --- | --- | --- |
+| `check_evidence.verify_mutants`, ramo `minimum_mutants == 0` | valore `killed` | accetta qualunque valore vero | rifiuta se `killed` non e' il booleano `True` («mutation probe has survivors») | `test_rem0075_check_evidence.py::test_shared_requalification_rejects_an_empty_mutation_probe` |
+| `check_evidence.verify_mutants`, ramo a soglia | `total`, `killed` | nessun controllo di tipo prima dell'uso | rifiuta se non sono interi non booleani | `test_rem0075_check_evidence.py::test_mutation_probe_rejects_malformed_answers` |
+| `check_evidence.verify_mutants`, ramo a soglia | `restored_blob_equals_head`, `worktree_clean_after`, `head` | nessun controllo di tipo prima dell'uso | rifiuta se i primi due non sono booleani o se `head` non e' testo | `test_rem0075_check_evidence.py::test_mutation_probe_rejects_malformed_answers` |
+| `check_evidence.verify_mutants`, ramo a soglia | probe non oggetto | solleva `AttributeError` | errore tipizzato «mutation probe answers are malformed», valore 0 | `test_rem0075_check_evidence.py::test_threshold_mutation_probe_rejects_a_non_object_without_raising` |
+| `check_evidence.verify_mutants`, ramo di riparazione | `results` | lo legge senza controllarne la forma | rifiuta se non e' una lista di oggetti con `mutant` testo e `killed` booleano | `test_rem0075_check_evidence.py::test_mutation_probe_rejects_malformed_survivors` |
+| `rem0046.remediation_bindings` | `requirement_id` nullo o assente | `str(None)` diventa "None" e non lega alcun requisito | nessun legame | `test_rem0075_rem0046.py::test_remediation_bindings_ignore_a_null_or_absent_requirement_id` |
+| `rem0046.remediation_bindings` | `requirement_id` di tipo diverso da testo e null | `str(value)` e intersezione con il registro | `ValueError` tipizzato | `test_rem0075_rem0046.py::test_remediation_bindings_refuses_malformed_records` |
+| `rem0046.remediation_bindings` | `requirement_id` testuale che non e' un identificativo di requisito | nessun legame, senza errore | `ValueError` tipizzato | `test_rem0075_rem0046.py::test_remediation_bindings_refuse_a_text_that_is_not_a_requirement` |
+
 ## Sorgenti da ricondurre alle prove
 
 | Famiglia | Sorgente | SHA-256 osservato | Riscontro |

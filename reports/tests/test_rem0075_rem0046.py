@@ -315,6 +315,23 @@ def test_remediation_bindings_refuses_malformed_records(
         tools.remediation_bindings("test_rem_0046.py", ["BR-001"], records)
 
 
+def test_remediation_bindings_refuse_a_text_that_is_not_a_requirement(
+    tools: Any,
+) -> None:
+    # The source stringifies the value and intersects it with the register, so
+    # an arbitrary text binds nothing. The port refuses it as a wrong shape:
+    # the divergence is declared in the contract table.
+    records = [
+        {
+            "task_id": "OCOR-DEV-REM-0046",
+            "source": "a",
+            "requirement_results": [{"requirement_id": "not-a-requirement"}],
+        }
+    ]
+    with pytest.raises(ValueError):
+        tools.remediation_bindings("test_rem_0046.py", ["BR-001"], records)
+
+
 @pytest.mark.parametrize("case", [{"requirement_id": None}, {"other": "BR-001"}])
 def test_remediation_bindings_ignore_a_null_or_absent_requirement_id(
     tools: Any, case: dict[str, Any]
