@@ -197,12 +197,31 @@ def _load(inventory: str) -> dict[str, Any]:
     return document
 
 
+def _declared(path: ast.AST) -> str | None:
+    for node in ast.walk(path):
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            found = re.search(r"evidence_tools/([A-Za-z0-9_]+)\.py", node.value)
+            if found:
+                return found.group(1)
+    return None
+
+
 def _target(source: str) -> str | None:
     """The evidence-tool module a test module declares it exercises, if any."""
-    for line in source.splitlines():
-        if re.match(r"TOOL\s*=", line):
-            found = re.search(r"evidence_tools/([A-Za-z0-9_]+)\.py", line)
-            return found.group(1) if found else None
+    tree = ast.parse(source)
+    for node in tree.body:
+        if isinstance(node, ast.Assign):
+            found = _declared(node.value)
+            if found:
+                return found
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call):
+            name = getattr(node.func, "attr", getattr(node.func, "id", ""))
+            if name in {"spec_from_file_location", "run_path"}:
+                for argument in node.args:
+                    found = _declared(argument)
+                    if found:
+                        return found
     return None
 
 
@@ -229,7 +248,7 @@ def _first_test(tests: list[str], function: str) -> str:
     for test in tests:
         if function in test.rsplit("::", 1)[-1]:
             return test
-    return tests[0]
+    return tests[0] if tests else "no test reaches it"
 
 
 def _process_summary(module: Module, names: set[str]) -> str | None:
@@ -599,6 +618,10 @@ def scan_roles(record_path: str) -> dict[str, Any]:
         for path in (
             sorted(glob.glob("scripts/evidence_tools/*.py"))
             + sorted(glob.glob("reports/tests/test_rem0075_*.py"))
+            + [
+                "reports/tests/rem0075_record_tools.py",
+                "reports/tests/rem0075_self_check_inventory.py",
+            ]
         )
         if not path.endswith("test_rem0075_dossier_fingerprints.py")
     }

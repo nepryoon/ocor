@@ -194,3 +194,7 @@ def test_main_reports_a_typed_error_without_a_traceback(tmp_path: Path) -> None:
     assert completed.stdout == ""
     assert completed.stderr.startswith("error: ")
     assert "Traceback" not in completed.stderr
+
+
+def test_first_test_names_the_absence_of_a_covering_test() -> None:
+    assert _tool()._first_test([], "f") == "no test reaches it"
