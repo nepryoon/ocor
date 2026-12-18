@@ -11983,6 +11983,19 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
    "sha256": "fa5519e5361ac6cd82e57b69f7a53906fb5c672a756a19dc4d36db6459ee1628"
   },
   {
+   "bytes": 13714,
+   "execution_commit": "2268e609c46e13494545f922e2a06cca141bb892",
+   "kind": "test",
+   "origins": [],
+   "path": "reports/tests/test_rem0075_deposit.py",
+   "scan": {
+    "classes": [],
+    "redactions": 0,
+    "result": "PASS"
+   },
+   "sha256": "b6520b69a021eac8b5a29f16887d1bf4a08e73c9fedd880d4087fc534069805d"
+  },
+  {
    "bytes": 12871,
    "execution_commit": "d92380c2002b0712e8d61a43d397632e15992337",
    "kind": "test",
@@ -12572,6 +12585,19 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
     "result": "PASS"
    },
    "sha256": "d6b7371fbbd7e32764ce180d4b177372a1c546d6f9367fd9fd553d14a33264be"
+  },
+  {
+   "bytes": 17254,
+   "execution_commit": "2268e609c46e13494545f922e2a06cca141bb892",
+   "kind": "tool",
+   "origins": [],
+   "path": "scripts/evidence_tools/deposit.py",
+   "scan": {
+    "classes": [],
+    "redactions": 0,
+    "result": "PASS"
+   },
+   "sha256": "cc07fafc545c0a6e0f8fb7c9b96f199262efbf3086289a0ee262df7122fe7137"
   },
   {
    "bytes": 37879,
@@ -13303,3 +13329,70 @@ e il diff fra i due commit e' limitato ai percorsi di evidenza dell'unita'.
 
 Sigilli, stato probatorio e claim invariati. E1=0, E2=0, Verified=0, runtime
 NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## Riparazione secondo REM-0075-REDESIGN (2026-12-18) — procedura di deposito e scanner di classe
+
+Implementatore di questa iterazione: OpenCode, modello `opencode-go/subq-savant-1.4-free`,
+fornitore Subquadratic (`SUBQ-IMPLEMENTATORE`, 2026-12-16). Verifier previsto per il ciclo:
+OpenCode con Kimi K3.1 Pro (Moonshot AI); il record del ciclo dichiara tutti gli implementatori
+del task con modello e fornitore.
+
+### Decisione applicata
+
+`REM-0075-REDESIGN (2026-12-18)` ha adottato A1 per il quesito A e B1 per il quesito B.
+Questo passo attua la parte A1 dei criteri 1-6 e la parte B1 del segnaposto stabile:
+- `scripts/evidence_tools/deposit.py` e’ l’unica procedura versionata di deposito: legge la
+  sorgente, la decodifica in UTF-8 rigoroso, la scansiona, redige, scrive il file depositato,
+  la voce dell’indice e il registro delle sostituzioni, in JSON canonico e in modo atomico.
+  Un secondo deposito degli stessi byte e’ idempotente; byte diversi per lo stesso percorso
+  sono rifiutati.
+- La voce dell’indice porta `repository_path`, `origin_path` scritto con `~` quando la
+  sorgente sta nella home, `original_sha256`, `deposited_sha256`, `redacted`, i conteggi per
+  classe e `scan` con lo strumento del repository, la sua impronta al commit di esecuzione,
+  le classi e l’esito. `original_commit` non e’ previsto.
+- Il registro ha una voce per file e classe, con le posizioni `line:<n>` e il conteggio, mai
+  il valore. Un registro con una classe sconosciuta o una posizione malformata e’ rifiutato.
+- Le classi coperte sono: prefisso della home, intestazioni di chiavi private, formati noti di
+  token, assegnazioni a nomi sensibili, indirizzi di posta non `noreply`, indirizzi IPv4
+  privati, nome della postazione e, per B1, identificativi SPIFFE di agente attestato.
+  `--hostname` e `--home` sono iniettabili per le prove; i valori reali non sono scritti.
+- Per B1 ogni valore SPIFFE distinto riceve un segnaposto stabile `SPIFFE-AGENT-<n>`, condiviso
+  fra i file dello stesso indice: due campi uguali hanno lo stesso segnaposto, due diversi ne
+  hanno di diversi. La mappa conserva soltanto lo SHA-256 del valore.
+- `--originals <dir>` confronta gli originali conservati: file assente, impronta diversa o byte
+  diversi sono un errore. Senza l’opzione l’uscita dichiara `NOT_EXECUTED`, mai `PASS`.
+- Indirizzo di rete privata: si redigono le classi RFC 1918 e gli altri intervalli privati;
+  loopback, 0.0.0.0 e indirizzi pubblici restano. Le e-mail `noreply` restano.
+
+### Prove
+
+- `reports/tests/test_rem0075_deposit.py`: 25 casi, con campioni sintetici costruiti per
+  concatenazione, cosi’ che il file di test non contenga esso stesso i valori vietati.
+  Coprono ogni classe con un controllo positivo e un caso negativo sul file reale, la
+  stabilita’ del segnaposto fra file, il registro senza valori, l’idempotenza, `--originals`
+  assente, uguale e alterato, la decodifica rigorosa, gli indici malformati e la forma
+  canonica dell’indice.
+- Esito: 25 passed. `ruff` 0.13.1 e `mypy` strict puliti sui due file.
+- Deviazione dichiarata: i test e lo strumento sono stati scritti nella stessa iterazione, e
+  non c’e’ quindi un RED registrato prima del codice. La prima esecuzione ha dato 1 failed e
+  24 passed (`test_scan_bad_types`, che trattava il testo vuoto come errore: e’ input valido) e
+  tre errori di tipi; corretti, poi 25 passed. Il verifier puo’ misurarne la copertura con i
+  mutanti delle classi.
+
+### Altri controlli
+
+- `scripts/validate_ocor_development_plan.py --base-ref 018c04106c8b0094253072518ef7d9ed6a0d1126
+  --authorized-extension`: PASS, 37 PASS e 2 NOT_EXECUTED, dopo l’ammissione dei due percorsi
+  nuovi (`scripts/evidence_tools/deposit.py`, `reports/tests/test_rem0075_deposit.py`) e
+  l’assestamento dei due file di piano. La base e’ il merge-base del branch con `origin/main`.
+- L’indice di impronta di questo dossier riceve le due voci al commit `2268e609`.
+- Nessun record sigillato cambia; nessun manifest e’ toccato; nessuna riqualifica: l’unita’
+  non da’ credito ad alcun task. `E1=0`, `E2=0`, `Verified=0`, runtime `NOT_ESTABLISHED`,
+  PoC e Production `NO-GO`.
+
+### Prossima azione
+
+Portare il modello dell’indice degli artefatti e `scan_digests` ai criteri 2, 3, 4, 5, 6 e 8
+di A1: copertura esatta fra file depositati, voci e digest, scansione dei byte depositati, del
+record e del dossier, rifiuto di `original_commit`, e prova positiva per ogni classe. Poi
+ri-depositare gli artefatti con la procedura e rigenerare le impronte del record.
