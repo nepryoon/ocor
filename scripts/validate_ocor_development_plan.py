@@ -1353,6 +1353,8 @@ def main() -> int:
         "reports/assurance/OCOR-DEV-REM-0075-RCCAD/artefacts/live-spire-zero_agents-wait.json",
         "reports/assurance/OCOR-DEV-REM-0075-RCCAD/artefacts/precheck.json",
         "reports/assurance/OCOR-DEV-REM-0075-RCCAD/artefacts/precheck.log",
+        "reports/assurance/OCOR-DEV-REM-0075-RCCAD/artefacts/suite-rem0075.junit.xml",
+        "reports/assurance/OCOR-DEV-REM-0075-RCCAD/artefacts/suite-rem0075.log",
         "reports/tests/rem0075_record_tools.py",
         "reports/tests/rem0075_self_check_inventory.py",
         "reports/tests/test_rem0075_ast_compare.py",
