@@ -13179,6 +13179,63 @@ celle (PASS 418, N/A 392), 225 identificativi di test citati, tutti raccolti da
 `pytest --collect-only`; 22 righe non hanno un test che le raggiunga e la scansione
 `cells` le segnala.
 
+### Esiti della revisione preventiva del 486acdcd
+
+La revisione preventiva `OCOR-DEV-REM-0075-486acdcd9a83-pre` (OpenCode,
+`opencode-go/deepseek-v4.1-flash#max`, DeepSeek) si e' chiusa con
+`BLOCKING_FINDINGS`: 6 finding bloccanti e 8 consultivi. Disposition:
+
+- P1 (bloccante, indice di provenienza stantio): corretto. L'indice del dossier e
+  il campo `provenance_index` del record sono rigenerati all'HEAD con
+  `execution_commit = git log -1 --format=%H -- PATH` e `sha256` dei byte
+  depositati; la guardia `test_rem0075_dossier_fingerprints.py` e la scansione
+  `digests` rifiutano ora un commit che non sia l'ultimo del percorso.
+- P2 (bloccante, artefatti live non depositati): corretto. I nove
+  `live-spire-*.json` sono committati sotto `artefacts/` e legati da
+  `artifact_digests`.
+- P3 (bloccante, inventario assente dall'indice): corretto.
+  `rem0075_self_check_inventory.py` e `rem0075_record_tools.py` sono nell'indice
+  (48 file); per entrambi la scansione da' «nessuna redazione».
+- P4 (bloccante, tabella e scansioni stantie): corretto in parte, con il residuo
+  dichiarato. Tabella, conteggi, `inventory_stdout_sha256`, `table_sha256`,
+  `path_inventory` e `scope` sono rigenerati all'HEAD; la scansione `cells` resta
+  `FAIL` per 22 righe senza un test che le raggiunga (14 in
+  `guard_equivalence.py`, 8 helper `_load`), perche' l'attribuzione dei test ora
+  segue il modulo dichiarato da ciascun test e non nomi omonimi. Servono test
+  nuovi per quei percorsi.
+- P5 (bloccante, `TimeoutExpired` non tradotto): corretto. `main()` cattura
+  `SubprocessError`; `git_show` della guardia ha un timeout. Test negativo
+  aggiunto.
+- P6 (bloccante, forma dei campi dell'indice): corretto. `_provenance` rifiuta
+  percorso assoluto o con `..`, newline, commit non esadecimale o di 40
+  caratteri diverso, digest non di 64 esadecimali; casi parametrizzati nei test.
+- P7 (consultivo, numeri del dossier non aggiornati): corretto per le righe
+  citate (661 funzioni, 135 percorsi, 25 moduli di test, 137 casi di
+  `strict_json`, PASS 418/N/A 392, 225 test citati).
+- P8 (consultivo, tabella delle divergenze incompleta): corretto. Aggiunte le
+  righe per `requirement_results` non oggetto di
+  `rem0046.remediation_bindings` e per i numeri non finiti dei lettori JSON.
+- P9 (consultivo, campi di traccia mancanti): corretto per `cell_scan` e
+  `role_coherence`, che ora riportano l'head e i conteggi;
+  `allowlist_precheck` riporta i percorsi provati, l'head e lo sha256 del log del
+  validatore.
+- P10 (consultivo, nessuna traccia RED/GREEN in e471c760): accettato come
+  difetto di processo del passato, non ricostruibile onestamente a posteriori.
+  Le correzioni di questa iterazione hanno il RED registrato (log in
+  `~/.ocor-codex/rem-0075/iter96/`) e il GREEN misurato.
+- P11 (consultivo, attribuzione dei test per solo nome): corretto con P4: ogni
+  test e' attribuito al modulo che dichiara con `TOOL`, con
+  `spec_from_file_location` o con `run_path`.
+- P12 (consultivo, cella N/A su `check_junit`): residuo dichiarato. La
+  classificazione nasce dall'inventario, che mette `process` in `sources` ma non
+  in `direct`; correggerlo cambia molte celle e richiede un'unita' dedicata.
+- P13 (consultivo, directory temporanea non rimossa su errore): corretto; la
+  creazione della directory sta ora dentro il `try` con il `finally` che la
+  rimuove.
+- P14 (consultivo, oracolo non nominato per riga): residuo dichiarato. Le
+  sezioni per strumento nominano oracolo e test; una colonna per riga nella
+  tabella e' un lavoro successivo.
+
 ### Indice di provenienza
 
 L'indice delle impronte copre ora 46 file: i 22 strumenti e i 24 moduli
