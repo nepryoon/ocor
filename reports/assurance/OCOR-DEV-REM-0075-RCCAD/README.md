@@ -11267,3 +11267,136 @@ Modulo `scripts/evidence_tools/rem0053.py`, SHA-256
 Nessuna campagna in questa iterazione: la campagna qualificante si esegue
 quando l'unità è completa. Nessun credito alla campagna successiva; sigilli,
 stato probatorio e claim invariati.
+
+## REM-0075, iterazione 87 di stima 3, senza limite di iterazioni per decisione del PO
+
+Ciclo di riparazione 0. OpenCode con il modello della rotazione
+`opencode-go/subq-savant-1.4-free` (SUBQ-IMPLEMENTATORE, 2026-12-16;
+fornitore Subquadratic). Base del passo `b60b11c2`. Riga 115
+dell'inventario, `rem-0054/iter3/ast_rename_compare.py`: è la prima riga
+residua in ordine di tabella, dopo la riga 111, con classe `PORT`, non
+ancora portata, con sorgente presente in posizione originale e digest
+coincidente. Trasferimento completo adottato con l'opzione 1 di
+REM-0075-TRANSFER-PERIMETER (2026-12-17).
+
+### Inventario residuo rimisurato
+
+Comando: lettura delle righe 111–315 di questo dossier, scarto delle sette
+righe `ops`, verifica della presenza di ciascun percorso nella posizione
+originale `~/.ocor-codex/<percorso>` con `os.path.isfile` senza link e
+confronto dello SHA-256 dichiarato.
+
+Esito: 205 righe di tabella, 198 dopo lo scarto delle sette righe `ops`;
+184 presenti nella posizione originale con digest coincidente; 14 assenti,
+nessun digest difforme. Le quattordici assenze sono quelle già registrate:
+tredici coperte dalle fonti alternative dichiarate all'iterazione 10 e la
+riga 133 `rem-0019-r1m/check_evidence.py`, non elencata là, della cui
+assenza do atto senza attribuirle una copia.
+
+### Sorgente
+
+- `rem-0054/iter3/ast_rename_compare.py`, riga 115 dell'inventario,
+  SHA-256 `d6febcf2680d6cf0f59f819e3cda2515c1519a95f8feb5fed04c3e70f99823fd`,
+  2384 byte, 33 righe, file regolare senza link nella posizione originale,
+  con digest coincidente; riscontro
+  `assurance/OCOR-DEV-REM-0054-RCCAD/OCOR-DEV-REM-0054.json:1415`.
+- Lo script legge la revisione base da Git e i file adattati dal disco e
+  dimostra che le sole differenze dell'albero sintattico sono le
+  sostituzioni biunivoche dei nomi delle classi di rischio (nomi di
+  attributo e costanti di stringa esatte), elenca ogni riga cambiata con
+  valore corrente e valore prescritto, e stampa una riga `RESULT`. La
+  decisione NCP-U08-RISK-CLASS-NAME-ADAPTATION, opzione 1, ne è il
+  contesto; due costanti negative del contesto DR restano invariate.
+
+### Port
+
+Solo logica pura, senza processi, Git, Docker, filesystem, rete o tempo
+reale: i testi dei due file e il percorso arrivano come dati in ingresso.
+Modulo `scripts/evidence_tools/rem0054.py`.
+
+- `renamed_tree(source, path, mapping=..., keep=...)`: l'albero dopo le
+  sostituzioni e il loro numero. Visita prima i figli (`generic_visit`) e
+  poi rinomina gli attributi; rinomina le costanti di stringa esatte salvo
+  quelle elencate in `keep` per percorso e riga.
+- `trees_equal_before_mapping(old, new)`: uguaglianza di `ast.dump`
+  senza sostituzioni.
+- `trees_equal_after_mapping(old, new, path, ...)`: uguaglianza fra
+  l'albero sostituito del vecchio e il nuovo.
+- `legacy_constants_kept(new, mapping=...)`: le costanti di stringa
+  rimaste nella mappa, come coppie (riga, valore) ordinate.
+- `changed_lines(old, new)`: ogni riga cambiata accoppiata dal diff, con
+  numero di riga di entrambi i lati e testo senza spazi ai bordi.
+- `non_one_to_one_hunks(old, new)`: i blocchi del diff con lunghezze
+  diverse fra i due lati.
+- `compare(old, new, path, ...)`: il resoconto, con `result` uguale a
+  `ONLY_IDENTIFIER_SUBSTITUTIONS` solo se l'albero coincide dopo la
+  mappatura e non ci sono blocchi non 1:1.
+- `summary_line(path, report)` e `result_line(report)`: le righe che il
+  sorgente stampa.
+
+Validazione: sorgente non stringa o Python malformato, percorso vuoto o
+non stringa, mappa non dizionario o con chiavi o valori vuoti o non
+stringa, insieme di esclusione con elementi che non sono coppie (percorso
+non vuoto, riga intera positiva) sono rifiutati con `ValueError`.
+
+Differenza dichiarata: dove il sorgente andrebbe in errore su una costante
+non hashable, il port ignora le costanti non stringa. Le costanti negative
+conservate sono le stesse.
+
+### Test
+
+Dal corpo del sorgente, senza importare codice di produzione
+(`reports/tests/test_rem0075_rem0054.py`, 9 funzioni e 9 casi):
+
+- `test_substitutions_match_the_source_transformer`.
+- `test_kept_negative_case_constant_is_not_substituted`.
+- `test_plain_and_mapped_equality`.
+- `test_changed_lines_are_paired_as_in_the_source`.
+- `test_a_non_one_to_one_hunk_is_flagged`.
+- `test_the_report_matches_the_source_output`.
+- `test_nested_attributes_are_visited_inside_out`.
+- `test_an_unequal_hunk_alone_gives_other_differences`.
+- `test_malformed_input_is_refused`.
+
+L'oracolo trascrive il ciclo del sorgente con `ast` e `difflib` della sola
+libreria standard.
+
+### Limiti
+
+Non legge Git, non legge file e non esegue processi: i testi sono forniti
+dal chiamante. Non attesta che i file adattati del branch storico fossero
+quelli misurati. Il risultato è diagnostico, senza credito di qualifica.
+Rollback per revert del passo.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0054.py`.
+Gli SHA-256 delle uscite sono calcolati sul file che raccoglie stdout e stderr.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (modulo assente) | uscita 1, 7 errori | grezza `6d2568534ee7eb1ab0a723c737751b8cc0cd6b5071b9a8f396e18208d30bbd42` |
+| GREEN | uscita 0, 9 PASS | grezza `45abebc3866c7aaabc61d13e6cb2a483a865d3aaa6de60480622f0f782e9cac2` |
+
+- Sonde di mutazione: senza il controllo di `keep` 1 test fallisce; senza
+  `generic_visit` 1; con `ok` che ignora i blocchi non 1:1 1. Il file
+  ripristinato dà 9 PASS.
+- Regressione `ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py`:
+  1746 PASS, zero skip.
+- `ruff 0.13.1` sui due file: PASS. `mypy 2.3.1 --strict` sui due file: PASS.
+- `sha256sum -c inputs/normative/SHA256SUMS`: 8/8 OK.
+- Validatore del piano, `--authorized-extension --base-ref 018c0410…`:
+  prima esecuzione FAIL per l'assestamento degli hash, seconda PASS (37
+  PASS, 2 NOT_EXECUTED), terza con i due file di piano identici.
+  `validate_rccad.py` PASS_LOCAL_PRECHECK; `validate_language_policy.py`
+  PASS; `validate_evidence_input_drift.py --root .` PASS; guard
+  dell'aggregato `reports/tests/test_kind_teardown_observation.py`:
+  74 PASS, 558 sottocasi.
+
+Modulo `scripts/evidence_tools/rem0054.py`, SHA-256
+`6f26caaa2b2481d95031cbbbeceb450266f655aa7547c775968ee6fcb75a9225`; modulo di test SHA-256 `f88d8d2ce153caa84b18861af2b06f237e23db869c1f9baf20e277c3434c7108`.
+
+Nessuna campagna in questa iterazione: la campagna qualificante si esegue
+quando l'unità è completa. Nessun credito alla campagna successiva; sigilli,
+stato probatorio e claim invariati.
