@@ -44317,6 +44317,44 @@
       "title": "REM-0075, perimetro del trasferimento degli strumenti di evidenza",
       "unit_branch": "governed/ocor-dev-rem-0075-evidence-tools",
       "unit_head": "96615f167aa06e7f931fdc0f4484583a6473c448"
+    },
+    {
+      "blocked_tasks": [
+        "OCOR-DEV-REM-0075"
+      ],
+      "created_at": "2026-12-18T07:00:00Z",
+      "decision_level": "NORMATIVE",
+      "evidence": {
+        "branch": "governed/decision-request-rem0075-evidence-and-parity",
+        "commit": "ca603b0d0167d0aeb474e2c9143e1a94e62bfff2",
+        "path": "reports/development/decision_requests/REM-0075-EVIDENCE-AND-PARITY.md",
+        "sha256": "0ff6e18e3e28afe316aaa14aa64dc7dc158dcf3f1dba56a5ef155cab495562b3"
+      },
+      "id": "REM-0075-EVIDENCE-AND-PARITY",
+      "options": [
+        "A1. Modello a due commit con commit di esecuzione dichiarato, diff limitato ai percorsi di evidenza.",
+        "A2. Autorizzazione puntuale del commit documentale 803ee403.",
+        "A3. Nessun cambiamento: campagna solo sull'HEAD esatto, esito fuori dal repository.",
+        "B1. Procedura versionata su stack SPIRE usa e getta per i tre stati, profili once e wait.",
+        "B2. Limite dichiarato e prova live differita alle campagne G6.",
+        "B3. Estensione dello stack standard con fault injection.",
+        "C1. Regola di parita' con tabella delle divergenze e test.",
+        "C2. Rigore mantenuto con eccezioni nominate e test.",
+        "C3. Nessun cambiamento."
+      ],
+      "po_decision": null,
+      "published_by": {
+        "agent": "OpenCode",
+        "model": "opencode-go/subq-savant-1.4-free",
+        "provider": "Subquadratic"
+      },
+      "question": "Come si chiudono i tre quesiti che il verdetto ha lasciato aperti: come la campagna si lega all'HEAD verificato quando registrarla lo sposta, come si provano dal vivo i dinieghi SPIRE su uno stack che non offre quegli stati, e che cosa un port puo' rifiutare in piu' della sorgente quando la sorgente accetta forme presenti nell'evidenza sigillata?",
+      "recommendation": "Option A1 (B1, C1): due commit con commit di esecuzione dichiarato e controllo dei digest; prova live SPIRE su stack usa e getta; parita' dei port con tabella delle divergenze.",
+      "status": "OPEN_PO_NORMATIVE_DECISION_REQUIRED",
+      "summary": "Il NO_GO OCOR-DEV-REM-0075-803ee4035f07-0 ha quattro finding bloccanti: probe di mutazione vuoto accettato, campagna di un HEAD diverso, impronte finali e indice di provenienza mancanti, dinieghi SPIRE solo simulati. La riparazione con RED/GREEN e' avviata (head ccf1447c). La richiesta offre per ciascun quesito le opzioni, fra cui la soluzione completa: modello a due commit con commit di esecuzione dichiarato, procedura live su stack usa e getta, parita' dei port con tabella delle divergenze.",
+      "title": "REM-0075, legame fra campagna e HEAD verificato, prova live dei dinieghi SPIRE e parita' dei port",
+      "unit_branch": "governed/ocor-dev-rem-0075-evidence-tools",
+      "unit_head": "ccf1447c651d73f1285fff54236717a72dc91f42"
     }
   ],
   "checkpoint_before_rem0080_20261213": {
@@ -88852,8 +88890,8 @@
     "verifier_for_reserve_implementer_tasks": "First eligible provider in the verifier order; all implementers and providers declared in evidence/request; actual process/model/provider in the verdict"
   },
   "mandate_phase_status": "NORMATIVE_CONFORMANCE_PLAN_APPROVED_REMEDIATION_UNITS_IN_ORDER_G6_BEHIND_POINT_11",
-  "next_action": "Riprendere OCOR-DEV-REM-0075 da 96615f16 in .ocor/worktrees/rem-0075-evidence-tools, iterazione 37 di stima 3, senza limite di iterazioni per decisione del PO, ciclo 0: ricalcolare l'inventario residuo sulle righe 111-315 del contratto e portare il prossimo script del marker con sorgente presente e digest corrispondente, con RED/GREEN e i gate. Pubblicate le due decision request di ACCELERAZIONE-POC (2026-12-17): REM-0074-INTEGRATION-FORK-REFORMULATION e REM-0075-TRANSFER-PERIMETER. E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
-  "next_executable_action": "Riprendere OCOR-DEV-REM-0075 da 96615f16 in .ocor/worktrees/rem-0075-evidence-tools, iterazione 37 di stima 3, senza limite di iterazioni per decisione del PO, ciclo 0: ricalcolare l'inventario residuo sulle righe 111-315 del contratto e portare il prossimo script del marker con sorgente presente e digest corrispondente, con RED/GREEN e i gate. Pubblicate le due decision request di ACCELERAZIONE-POC (2026-12-17): REM-0074-INTEGRATION-FORK-REFORMULATION e REM-0075-TRANSFER-PERIMETER. E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
+  "next_action": "Riprendere OCOR-DEV-REM-0075 in .ocor/worktrees/rem-0075-evidence-tools, iterazione 38 di stima 3, senza limite di iterazioni per decisione del PO, ciclo di riparazione 1 dopo il NO_GO OCOR-DEV-REM-0075-803ee4035f07-0: pubblicata la decision request REM-0075-EVIDENCE-AND-PARITY (PR #1055), che decide il legame campagna/HEAD, la prova live dei dinieghi SPIRE e la regola di parita' dei port; riparati con RED/GREEN il probe vuoto, il probe reale senza results e il requirement_id nullo (head ccf1447c). Prossimo: riprova differenziale di ogni strumento cambiato, indice di provenienza e correzioni del dossier; la suite completa attende la decisione. E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
+  "next_executable_action": "Riprendere OCOR-DEV-REM-0075 in .ocor/worktrees/rem-0075-evidence-tools, iterazione 38 di stima 3, senza limite di iterazioni per decisione del PO, ciclo di riparazione 1 dopo il NO_GO OCOR-DEV-REM-0075-803ee4035f07-0: pubblicata la decision request REM-0075-EVIDENCE-AND-PARITY (PR #1055), che decide il legame campagna/HEAD, la prova live dei dinieghi SPIRE e la regola di parita' dei port; riparati con RED/GREEN il probe vuoto, il probe reale senza results e il requirement_id nullo (head ccf1447c). Prossimo: riprova differenziale di ogni strumento cambiato, indice di provenienza e correzioni del dossier; la suite completa attende la decisione. E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
   "ocor_dev_0055_status": {
     "branch": "task/OCOR-DEV-0055-retention-expiry-revocation-forgetting-legal-hold",
     "candidate_head": "48705277f453d8574eb6fe66c1b035e2f8a506f1",
@@ -139536,7 +139574,7 @@
       ],
       "estimate_iterations": 3,
       "estimated_remaining_iterations": 16,
-      "head_sha": "cffdea1ed712c9032fcf1800e1d3cfef1f3c9b0d",
+      "head_sha": "ccf1447c651d73f1285fff54236717a72dc91f42",
       "historical_sources": "Richiesta e pattern D04 di Claude Fable 5.2 (Anthropic), PR #599. Riscontri storici xAI nei log di REM-0068/0069. Nessun comando temporaneo eseguito. Port AST di Codex (OpenAI), confronto con le varianti REM-0051 e REM-0053. Sei copie dello scanner supply identiche al corpo del workflow. Port tipizzato di Codex (OpenAI). Nove sorgenti SPIRE ricondotte a due digest. Port tipizzato di Codex (OpenAI).",
       "id": "OCOR-DEV-REM-0075",
       "implementers": [
@@ -139707,7 +139745,7 @@
         "unmeasured_verifier": 21
       },
       "inventory_head": "4c11bf494dfb1bfd98dfa3076512bc05156acf6a",
-      "iteration": 23,
+      "iteration": 38,
       "iteration_10_results": {
         "checksum_passed": 8,
         "ci": "NOT_EXECUTED",
@@ -140374,6 +140412,43 @@
         "test_module_sha256": "fde76ca1d3bb52380b8a71b64f732e801d92ec8bc36a42751217f5ffd654520b",
         "updated_at": "2026-12-17T07:02:42Z"
       },
+      "iteration_38_results": {
+        "combined": {
+          "command": "pytest reports/tests/test_rem0075_*.py",
+          "failed": 0,
+          "passed": 1774,
+          "skipped": 0
+        },
+        "decision_request": {
+          "branch": "governed/decision-request-rem0075-evidence-and-parity",
+          "commit": "ca603b0d0167d0aeb474e2c9143e1a94e62bfff2",
+          "id": "REM-0075-EVIDENCE-AND-PARITY",
+          "path": "reports/development/decision_requests/REM-0075-EVIDENCE-AND-PARITY.md",
+          "pr": 1055,
+          "sha256": "0ff6e18e3e28afe316aaa14aa64dc7dc158dcf3f1dba56a5ef155cab495562b3"
+        },
+        "green": {
+          "command": "pytest reports/tests/test_rem0075_check_evidence.py reports/tests/test_rem0075_rem0046.py",
+          "failed": 0,
+          "passed": 370
+        },
+        "head": "ccf1447c651d73f1285fff54236717a72dc91f42",
+        "implementer": {
+          "agent": "OpenCode",
+          "model": "opencode-go/subq-savant-1.4-free",
+          "provider": "Subquadratic"
+        },
+        "mypy": "PASS (check_evidence.py, rem0046.py)",
+        "next": "Steps 3 and 5 of the repair: differential re-proof of every changed tool, provenance index, dossier corrections. The full suite and the SPIRE live steps wait for the decision.",
+        "no_go_verdict": "OCOR-DEV-REM-0075-803ee4035f07-0",
+        "post_nogo_analysis": "~/.ocor-codex/analisi/OCOR-DEV-REM-0075-803ee4035f07-0-post-nogo.md (Claude Code claude-fable-5-2, effort max, Anthropic)",
+        "red": {
+          "command": "pytest reports/tests/test_rem0075_check_evidence.py reports/tests/test_rem0075_rem0046.py at 803ee403 without the code fix",
+          "failed": 9,
+          "passed": 361
+        },
+        "ruff": "PASS (four changed files)"
+      },
       "iteration_9_results": {
         "accepted_heads": 75,
         "checksum_passed": 8,
@@ -140461,9 +140536,9 @@
         },
         "verify_passed": 14
       },
-      "iteration_note": "iterazione 18 di stima 3, senza limite di iterazioni per decisione del PO. Ciclo di riparazione 0.",
-      "next_action": "Riprendere OCOR-DEV-REM-0075 da 0ca93d35cb11881859fed5c84bdec0dbe5695109 in .ocor/worktrees/rem-0075-evidence-tools, iterazione 19 di stima 3, senza limite di iterazioni per decisione del PO, ciclo 0: portare la composizione dei record del marker (campi comuni, record REM-0019 e riqualifica di 0049) e la redirezione del manifest, poi completare il resto del raw della riga 186. Rimisurare l'inventario dopo l'integrazione di REM-0074. OCOR-DEV-REM-0074 resta in attesa della decisione REM-0074-INTEGRATION-FORK, registrata nei blocker. E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
-      "phase": "HISTORICAL_REM0019_MARKER_TDD",
+      "iteration_note": "iterazione 38 di stima 3, senza limite di iterazioni per decisione del PO. Ciclo di riparazione 1 (NO_GO OCOR-DEV-REM-0075-803ee4035f07-0).",
+      "next_action": "Riprendere OCOR-DEV-REM-0075 in .ocor/worktrees/rem-0075-evidence-tools, iterazione 38 di stima 3, senza limite di iterazioni per decisione del PO, ciclo di riparazione 1 dopo il NO_GO OCOR-DEV-REM-0075-803ee4035f07-0: pubblicata la decision request REM-0075-EVIDENCE-AND-PARITY (PR #1055), che decide il legame campagna/HEAD, la prova live dei dinieghi SPIRE e la regola di parita' dei port; riparati con RED/GREEN il probe vuoto, il probe reale senza results e il requirement_id nullo (head ccf1447c). Prossimo: riprova differenziale di ogni strumento cambiato, indice di provenienza e correzioni del dossier; la suite completa attende la decisione. E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
+      "phase": "REPAIR_1_PARITY_AND_EVIDENCE",
       "prior_status_before_20261213": "BLOCKED_ITERATION_LIMIT_PO_DECISION_REQUIRED",
       "registration": "Disposition Fable gi\u00e0 decisa. Registrazione dopo adozione della PR #599. Rimisurare prima di integrare.",
       "registration_checkpoint": {
@@ -140525,7 +140600,7 @@
         "sha256": "fc9ea28861c4f5427b53915de60220f462eb9304276ca6444866ac7b8c9de8da",
         "tool": "scripts/evidence_tools/rem0019.py"
       },
-      "repair_cycle": 0,
+      "repair_cycle": 1,
       "results": {
         "bootstrap": "PASS",
         "checksum_passed": 8,
@@ -140637,7 +140712,7 @@
       },
       "supply_head": "7b9fa036043900e841011d5db3a8b4556cabef83",
       "title": "Versionamento degli strumenti di evidenza e redazione alla fonte",
-      "updated_at": "2026-12-17T07:02:42Z",
+      "updated_at": "2026-12-18T07:00:00Z",
       "worktree": ".ocor/worktrees/rem-0075-evidence-tools"
     },
     "REM_0076_WORKFLOW_PINNING": {
@@ -158503,7 +158578,7 @@
     "reason": "REM-0072 integrata. Riprende la coda governata.",
     "status": "NOT_TERMINAL"
   },
-  "updated_at": "2026-12-17T11:33:00Z",
+  "updated_at": "2026-12-18T07:00:00Z",
   "verification_queue": [
     {
       "head_sha": "6abdaf37bd5a87fffdaf14652782cf813e7c93ad",

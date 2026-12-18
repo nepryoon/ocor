@@ -22436,3 +22436,34 @@ leggere il verdetto di OCOR-DEV-REM-0073-293dc969b156-0 in ~/.ocor-codex/verdict
 - Le due voci sono registrate in blockers con stato
   OPEN_PO_NORMATIVE_DECISION_REQUIRED. Nessuna opzione e' attuata.
 - Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-18T07:00:00Z - REM-0075 riparazione 1: parita' dei port e decision request
+
+- Implementatore: OpenCode, modello opencode-go/subq-savant-1.4-free, fornitore Subquadratic
+  (SUBQ-IMPLEMENTATORE, 2026-12-16). Verdetto `NO_GO` `OCOR-DEV-REM-0075-803ee4035f07-0`
+  (verifier OpenCode con Kimi K3.1 Pro, Moonshot AI) sull'HEAD 803ee403; analisi successiva di
+  Claude Code, claude-fable-5-2, effort max (Anthropic).
+- Riparati con RED/GREEN, nel worktree .ocor/worktrees/rem-0075-evidence-tools:
+  - `scripts/evidence_tools/check_evidence.py` `verify_mutants`: ripristinato il rifiuto del
+    probe vuoto della sorgente; `results` validato solo nel ramo di riparazione, l'unico in cui
+    la sorgente lo legge; probe non oggetto respinto con l'errore tipizzato invece di
+    AttributeError.
+  - `scripts/evidence_tools/rem0046.py` `remediation_bindings`: `requirement_id` nullo o
+    assente non produce legame, come la sorgente che converte None in stringa; un tipo diverso
+    resta rifiutato. Motivo: i record sigillati di REM-0044 e REM-0045 hanno casi legati a un
+    elemento normativo con identificativo nullo.
+  - Test: `reports/tests/test_rem0075_check_evidence.py` e `reports/tests/test_rem0075_rem0046.py`,
+    con asserzioni esatte al posto di `assert errors`.
+- RED all'HEAD 803ee403 senza la correzione: 9 failed, 361 passed. GREEN: 370 passed.
+  Suite dei test REM-0075: 1774 passed, zero skip. mypy e ruff PASS sui file cambiati.
+- Commit della riparazione: ccf1447c651d73f1285fff54236717a72dc91f42, pubblicato sul branch
+  dell'unita'.
+- Pubblicata la decision request REM-0075-EVIDENCE-AND-PARITY (tre quesiti collegati: legame
+  campagna/HEAD, prova live dei dinieghi SPIRE, regola di parita' dei port), branch
+  governed/decision-request-rem0075-evidence-and-parity, commit
+  ca603b0d0167d0aeb474e2c9143e1a94e62bfff2, sha256
+  0ff6e18e3e28afe316aaa14aa64dc7dc158dcf3f1dba56a5ef155cab495562b3, PR #1055. Registrata
+  in blockers con stato OPEN_PO_NORMATIVE_DECISION_REQUIRED. Nessuna opzione attuata.
+- Prossima azione: riprova differenziale di ogni strumento cambiato, indice di provenienza e
+  correzioni del dossier; la suite completa attende la decisione.
+- Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
