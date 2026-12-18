@@ -9822,3 +9822,182 @@ Nessuna campagna in questa iterazione: il perimetro del trasferimento è
 adottato (opzione 1) e la campagna qualificante si esegue quando l'unità è
 completa. Nessun credito alla campagna successiva; sigilli, stato probatorio e
 claim invariati.
+
+## REM-0075, iterazione 78 di stima 3, senza limite di iterazioni per decisione del PO
+
+Implementatore OpenCode, modello `opencode-go/subq-savant-1.4-free`, fornitore
+Subquadratic (`SUBQ-IMPLEMENTATORE`, 2026-12-16) in questa iterazione; i lavori
+precedenti sono di Codex (OpenAI, `gpt-6.3-astra`) e di OpenCode con SubQ Savant
+1.4. Iterazione 78, ciclo 0. HEAD di partenza `a91252c1`, worktree pulito e
+allineato al remoto.
+
+La decisione `REM-0075-TRANSFER-PERIMETER (2026-12-17)` ha adottato l'opzione
+1, il trasferimento completo delle righe residue, una per iterazione. Questa
+iterazione prosegue il trasferimento. Scelta della riga: la riga 299 è stata
+portata nell'iterazione precedente; la prima riga successiva del gruppo
+`298–300` della classificazione, PORT, con sorgente presente in posizione
+originale e digest coincidente, è la riga 300 `rem-0070/prereview-20261212/scan.py`,
+le scansioni combinate di REM-0070.
+
+### Inventario residuo rimisurato
+
+Comando: lettura delle righe 111–315 di questo dossier, scarto delle sette
+righe `ops`, verifica della presenza di ciascun percorso nella posizione
+originale `~/.ocor-codex/<percorso>` con `os.path.isfile` senza link e
+confronto dello SHA-256 dichiarato.
+
+Esito: 205 righe di tabella, 198 dopo lo scarto delle sette righe `ops`; 184
+presenti nella posizione originale con digest coincidente; 14 assenti, nessun
+digest difforme. Le quattordici assenze sono quelle già registrate: tredici
+coperte dalle fonti alternative dichiarate all'iterazione 10 e la riga 133
+`rem-0019-r1m/check_evidence.py`, non elencata là, della cui assenza do atto
+senza attribuirle una copia.
+
+### Sorgente
+
+- `rem-0070/prereview-20261212/scan.py`, riga 300 dell'inventario, SHA-256
+  `a23565c8f38644127ba61c6685edb0fad2638ae96082b4fd7a42b8c70fbe1f2f`,
+  4339 byte, file regolare senza link nella posizione originale, con digest
+  coincidente; riscontro
+  `assurance/OCOR-DEV-REM-0070-RCCAD/OCOR-DEV-REM-0070.json:1592`.
+- La classificazione dell'iterazione 10 assegna il gruppo `298–300` alla
+  classe PORT: «Scansioni combinate di REM-0068 e REM-0070. Conservare per
+  ciascuna modalità ingressi, conteggi e motivi di rifiuto».
+- Il sorgente ha tre modalità, scelte dal primo argomento. `cells` controlla
+  la tabella dell'autocontrollo del record dell'unità: per ogni riga i campi
+  `file`, `function`, `paths` e `tests`, l'esistenza del file, la forma di ogni
+  identificativo di test, e per ogni cella lo stato `PASS`, `FIXED` o `N/A` con
+  una descrizione di almeno cinque parole; una riga che rilegge dati esterni
+  non può dichiarare `N/A` i controlli di decodifica, tipi e numeri finiti, e
+  una cella `FIXED` nomina la classe del difetto; infine confronta i test citati
+  con quelli raccolti da `pytest --collect-only` e ne riporta il digest.
+  `roles` confronta i fatti che il record ripete in più punti (un solo
+  implementatore OpenAI con processo, modello ed effort, revisione, verifica e
+  campagna non eseguite, commit del gate uguale a quello della suite del task)
+  e chiede a Git se quel commit è antenato del riferimento scansionato, con
+  intervallo di percorsi vuoto. `digests` confronta l'inventario dei percorsi
+  dichiarato nel record con due revisioni dello script validato e con un
+  intervallo fisso di percorsi cambiati, e ricontrolla per SHA-256 i file grezzi
+  archiviati. Ogni modalità stampa un documento JSON ed esce 0 solo senza
+  errori.
+
+### Port
+
+Solo logica pura, senza processi, Git, filesystem, rete o tempo reale.
+Modulo `scripts/evidence_tools/rem0070.py`.
+
+- `scan_cells(rows, file_exists, collection_stdout)`: porta la modalità
+  `cells`. Il chiamante fornisce le righe decodificate, un predicato
+  `file_exists(path) -> bool` e l'uscita grezza della raccolta; il risultato è
+  `{"status", "rows", "cells", "cell_counts", "test_ids",
+  "collection_sha256", "errors"}`, con gli stessi conteggi del sorgente. La
+  decodifica dell'uscita è UTF-8 rigida, gli identificativi raccolti si
+  ricavano dalle righe come nel sorgente (`line.split('[', 1)[0]`) e il digest
+  è quello dei byte grezzi.
+- `scan_roles(record, git_facts)`: porta la modalità `roles`. Il chiamante
+  fornisce il record decodificato e i fatti Git già acquisiti,
+  `{"is_ancestor": bool, "diff": [percorso, …]}`; il risultato è
+  `{"status", "compared", "implementer_providers",
+  "recorded_gate_and_task_suite_commit", "errors"}`. Nel record coerente i
+  confronti sono 9, come nel sorgente.
+- `scan_digests(record, changed, blobs, old_files)`: porta la modalità
+  `digests`. Il chiamante fornisce il record decodificato, i percorsi
+  cambiati, i blob per `<commit>:<percorso>` e i file archiviati per percorso
+  relativo alla directory dell'archivio; il risultato è
+  `{"status", "records", "record_inputs", "raw_files_checked", "errors"}`.
+- Costanti `SCAN_RECORD`, `SCAN_EXTERNAL_CHECKS`, `SCAN_CELL_STATUSES`,
+  `SCAN_TEST_ID` e `SCAN_ROLES_COMPARED`, con i valori del sorgente.
+- Validazione: una struttura che non è un oggetto o un elenco dove il sorgente
+  si aspetta quel tipo, un intero dove è richiesto (un booleano non è un
+  intero), una chiave non testuale, un'uscita non decodificabile in UTF-8, un
+  dato Git mancante e un JSON non valido sollevano `ValueError`, l'errore
+  tipizzato del modulo. Le condizioni che il sorgente verifica con
+  un'asserzione sono raccolte nel campo `errors` senza fermare la scansione,
+  salvo quelle strutturali.
+
+### Test
+
+Dal corpo del sorgente, senza importare codice di produzione
+(`reports/tests/test_rem0075_rem0070.py`, 51 casi):
+
+- `test_scan_cells_accepts_a_coherent_table`: due righe, quattro celle,
+  conteggi per stato, due test raccolti, digest dell'uscita grezza e zero
+  errori.
+- `test_scan_cells_reports_each_invalid_row`: 11 mutazioni, una per ciascuna
+  condizione del sorgente (campo mancante o vuoto, percorso senza file,
+  identificativo malformato, stato non ammesso, separatore assente,
+  descrizione breve, `N/A` su controllo esterno, `FIXED` senza classe).
+- `test_scan_cells_requires_an_exact_collection`: un caso mancante e uno in
+  più producono l'errore di confronto.
+- `test_scan_cells_rejects_malformed_input`: righe non elenco, riga non
+  oggetto, predicato non chiamabile, uscita non bytes o non UTF-8, campi di
+  tipo errato.
+- `test_scan_roles_accepts_a_coherent_record`: 9 confronti, provider
+  dichiarato, commit registrato e zero errori.
+- `test_scan_roles_reports_each_divergence`: 10 mutazioni (secondo
+  implementatore, fornitore, campo identitario, revisione, verifica,
+  campagna, commit, antenato, intervallo).
+- `test_scan_roles_rejects_malformed_input`: record non oggetto, fatto Git
+  mancante o di tipo errato, implementatori non elenco.
+- `test_scan_digests_accepts_the_archived_files`: percorso del record,
+  numero di input dichiarati, file grezzi controllati e zero errori.
+- `test_scan_digests_reports_each_divergence`: 7 mutazioni (percorso sotto
+  `inputs/` o `reports/evidence/`, secondo record di assurance, digest di un
+  input, del log del task, della receipt o di un log della receipt).
+- `test_scan_digests_rejects_malformed_input`: blob mancante, file
+  archiviato mancante, receipt non JSON o senza elenco di passi, input non
+  testuale, percorso non testuale.
+
+### Limiti
+
+Non esegue il sorgente né legge il repository: tutti i dati sono forniti dal
+chiamante. Non riproduce la stampa né il codice di uscita. Il campo `head` di
+alcuni documenti del sorgente non è riprodotto. `raw_files_checked` è
+calcolato sui file davvero controllati (i due archiviati più un log per ogni
+passo `PASS` della receipt); il sorgente stampa il valore letterale 54 per i
+dati storici. Il sorgente si ferma alla prima asserzione fallita, il port le
+raccoglie. Il confronto con l'ambiente `acquisition-c3ab626c` è modellato: il
+chiamante fornisce i byte dei file archiviati, non la directory. Rollback per
+revert del passo.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0070.py`.
+Gli SHA-256 delle uscite sono calcolati sul file che raccoglie stdout e stderr.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (modulo ridotto alle costanti, funzioni assenti) | uscita 1, 51 falliti con `AttributeError` | grezza `87d4e0942cb21ff168a0a0caa2690157f444365b085a4a7fdb8d12cf99917204` |
+| GREEN | uscita 0, 51 PASS | grezza `b1e61cb15c70338ab3850ed28211b1ccca8f01e0f7a3ca762b8f684cd3d41218` |
+
+- Regressione `ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py`: 1363 PASS, zero skip (uscita grezza `4d2c569470f7303e66bd699637ab97bfa6c36a6653bdc086dfb143c5bcdda5bc`).
+- `ruff 0.13.1` sui due file: PASS. `mypy 2.3.1 --strict` sul modulo: PASS.
+- `validate_language_policy.py`: PASS. `validate_rccad.py`: PASS_LOCAL_PRECHECK.
+- `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension`:
+  PASS, 37 controlli PASS e 2 NOT_EXECUTED (markdownlint e Mermaid esterni).
+  Sono ammessi nell'elenco dei percorsi `reports/tests/test_rem0075_rem0070.py`
+  e `scripts/evidence_tools/rem0070.py`; `OCOR_PLAN_RUN_STATE.json` è assestato
+  dal validatore, non scritto a mano.
+- `validate_evidence_input_drift.py --root .`: PASS. `validate_current_evidence_head.py --root .`: PASS. `sha256sum -c inputs/normative/SHA256SUMS`: 8/8 OK.
+- Guard dell'aggregato `validation-closure`, comando del percorso rapido
+  (`pytest reports/tests -m "not requires_live_stack"` con i cinque
+  `--ignore`): 3772 PASS, 3613 sottocasi, 2 skipped condizionali, 3 FAIL
+  (uscita grezza
+  `4a685860f500a671c7bd7f2f1ea6ac4ec91e366509ab58b672160a2e6a357eeb`).
+  I tre fallimenti sono gli stessi registrati alle iterazioni precedenti,
+  preesistenti sul branch e indipendenti da questa modifica:
+  `test_five_ignores_partition_live_stack_from_the_reports_collection`,
+  `test_ncr_plan_006_conforms` e
+  `test_everything_else_is_identical_to_the_0049_task_stage`. Non è PASS.
+- Guard del teardown kind `reports/tests/test_kind_teardown_observation.py`: 74 PASS, 558 sottocasi (uscita grezza `0ec46237c12d6b3bfe6b057878929be9ad115f26e514c1d2d80fc3a8aa868117`).
+
+Modulo `scripts/evidence_tools/rem0070.py`, SHA-256
+`370eff1311d4da1895f109ef1748da2127b73e2a835c14bab7276e779e02ccb1`;
+modulo di test SHA-256
+`3acc97c751482861eb5f30c5417fec4b2a8c3d8aa424141ade09b6e4bd678539`.
+
+Nessuna campagna in questa iterazione: il perimetro del trasferimento è
+adottato (opzione 1) e la campagna qualificante si esegue quando l'unità è
+completa. Nessun credito alla campagna successiva; sigilli, stato probatorio e
+claim invariati.
