@@ -11400,3 +11400,176 @@ Modulo `scripts/evidence_tools/rem0054.py`, SHA-256
 Nessuna campagna in questa iterazione: la campagna qualificante si esegue
 quando l'unità è completa. Nessun credito alla campagna successiva; sigilli,
 stato probatorio e claim invariati.
+
+## REM-0075, iterazione 88 di stima 3, senza limite di iterazioni per decisione del PO
+
+Ciclo di riparazione 0. OpenCode con il modello della rotazione
+`opencode-go/subq-savant-1.4-free` (SUBQ-IMPLEMENTATORE, 2026-12-16;
+fornitore Subquadratic). Base del passo `123c194d`. Riga 176
+dell'inventario, `repair7/check_candidate.py`: è la prima riga residua in
+ordine di tabella, dopo la riga 115, con classe `PORT`, non ancora portata,
+con sorgente presente in posizione originale e digest coincidente.
+Trasferimento completo adottato con l'opzione 1 di
+REM-0075-TRANSFER-PERIMETER (2026-12-17).
+
+### Inventario residuo rimisurato
+
+Comando: lettura delle righe 111–315 di questo dossier, scarto delle sette
+righe `ops`, verifica della presenza di ciascun percorso nella posizione
+originale `~/.ocor-codex/<percorso>` con `os.path.isfile` senza link e
+confronto dello SHA-256 dichiarato.
+
+Esito: 205 righe di tabella, 198 dopo lo scarto delle sette righe `ops`;
+184 presenti nella posizione originale con digest coincidente; 14 assenti,
+nessun digest difforme. Le quattordici assenze sono quelle già registrate:
+tredici coperte dalle fonti alternative dichiarate all'iterazione 10 e la
+riga 133 `rem-0019-r1m/check_evidence.py`, non elencata là, della cui
+assenza do atto senza attribuirle una copia.
+
+### Sorgente
+
+- `repair7/check_candidate.py`, riga 176 dell'inventario, SHA-256
+  `31b1e037d7884d34439af07c9375cecb8a2bbc9d8f15594a8962a0d3495fef47`,
+  4642 byte, 89 righe, file regolare senza link nella posizione originale,
+  con digest coincidente; riscontro
+  `evidence/G4/OCOR-DEV-0048.json:2385`.
+- La classificazione dell'iterazione 10 raggruppa la riga con le righe
+  169–170: «Ricalcolo distinto degli ingressi, log, conteggi e
+  corrispondenze del candidato nei controlli REM-0019 e 0048».
+- Lo script ricalcola dal commit esatto ogni campo derivato del record
+  candidato di OCOR-DEV-0048 e fallisce su ogni differenza: gli ingressi
+  dichiarati, l'antenanza del commit, i percorsi cambiati dopo il commit,
+  l'albero `inputs`, le dichiarazioni d'ambiente, il digest del raw e delle
+  sue righe JSON, i digest dei gate locali, i log RED e GREEN, gli hash del
+  manifest, l'unicità e la copertura dei casi di requisito, i claim e gli
+  altri artefatti. Legge con `git show` e `git rev-parse`, mai l'albero di
+  lavoro. Restano fuori l'esecuzione di Git e l'accesso ai file.
+
+### Port
+
+Solo logica pura, senza processi, Git, Docker, filesystem, rete o tempo
+reale: il record decodificato, il raw, il manifest, i byte del record e i
+fatti Git arrivano come dati in ingresso. Modulo
+`scripts/evidence_tools/repair7.py`.
+
+- `sha256(data)`: il digest dei byte.
+- `raw_entries(raw)`: le righe JSON del raw, ciascuna con `name`, `output`
+  e `sha256` validati.
+- `input_checks(record, inputs_head)`: per ogni ingresso dichiarato il
+  confronto col valore misurato all'head; un valore mancante è un controllo
+  fallito, non un'eccezione.
+- `post_commit_checks(record, facts)`: antenanza del commit, percorsi
+  cambiati entro gli output dell'evidenza, albero `inputs` invariato e
+  identità di ogni ingresso fra commit e head.
+- `environment_checks(record, main_head_is_on_origin_main)`: provenienza
+  dall'head, appartenenza di `main_head` a `origin/main`, coerenza della
+  toolchain col preflight e suo esito.
+- `raw_checks(record, raw)`: il digest dichiarato del raw e quello di ogni
+  riga JSONL.
+- `gate_checks(record, entries)`: ogni gate locale con digest presente fra
+  le righe del raw.
+- `tdd_checks(record, entries)`: i raw RED e GREEN presenti.
+- `manifest_checks(manifest, evidence, raw)`: gli hash del record e del raw.
+- `requirement_checks(record, manifest)`: unicità degli identificativi dei
+  casi e loro elenco nel manifest dello stesso task.
+- `claims_check(record)`: i claim invariati.
+- `other_artifact_checks(manifest, other_artifacts)`: i digest degli
+  artefatti del manifest che non appartengono al task.
+- `check_candidate(record, raw, manifest, evidence, facts)`: il referto
+  completo, nell'ordine del sorgente, con `head`, `status`, `checked`,
+  `failures` e `checks`.
+
+Validazione: i campi usati dal sorgente si controllano per tipo prima di
+ogni conversione o confronto; digest e commit hanno forma esatta; un
+booleano non vale come intero.
+
+Differenze dichiarate: un manifest senza le voci attese, un ingresso senza
+valore misurato e un artefatto senza blob prodotto danno controlli falliti
+invece dell'eccezione del sorgente; un valore del tipo sbagliato è rifiutato
+con `ValueError` invece di essere convertito; il `detail` di ogni controllo
+è una stringa.
+
+### Test
+
+Dal corpo del sorgente, senza importare codice di produzione
+(`reports/tests/test_rem0075_repair7.py`, 22 funzioni e 33 casi):
+
+- `test_clean_world_matches_the_source`.
+- `test_input_digest_mismatch_is_reported` e
+  `test_missing_measured_input_is_reported`.
+- `test_commit_ancestry_and_changed_paths`.
+- `test_inputs_changed_between_commit_and_head`.
+- `test_environment_declarations_are_checked`.
+- `test_raw_hash_and_entries_are_checked`.
+- `test_local_gate_hash_must_be_in_the_jsonl`.
+- `test_tdd_logs_must_be_present`.
+- `test_manifest_hashes_are_checked` e
+  `test_missing_manifest_entries_are_failed_checks`.
+- `test_requirement_ids_are_unique_and_listed`.
+- `test_claims_must_be_unchanged`.
+- `test_other_artifacts_are_checked`.
+- `test_malformed_facts_are_refused`: dieci forme.
+- `test_missing_fact_is_refused`.
+- `test_malformed_raw_is_refused`: sei forme.
+- `test_malformed_record_and_manifest_are_refused`: cinque forme, compreso
+  un digest con carattere non ASCII.
+- `test_generated_worlds_match_the_source`: 40 mondi generati con seme
+  `176176`, ciascuno con una perturbazione casuale di un ramo, confrontati
+  con la trascrizione indipendente del sorgente.
+
+L'oracolo trascrive il ciclo del sorgente con `hashlib` e `json` della sola
+libreria standard.
+
+### Limiti
+
+Non esegue Git, non legge file e non invoca processi: i blob, i commit e i
+fatti di antenanza sono forniti dal chiamante. Non ricostruisce da sé i
+blob del commit né l'appartenenza a `origin/main`; le dichiara il
+chiamante. Il risultato è diagnostico, senza credito di qualifica.
+Rollback per revert del passo.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_repair7.py`.
+Gli SHA-256 delle uscite sono calcolati sul file che raccoglie stdout e stderr.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (modulo assente) | uscita 1, 33 falliti con `FileNotFoundError` | grezza `03562e9687de8d529b20b8dfd48eb61bd9c83fe612b9ed8dc24c810523aa1f6a` |
+| GREEN | uscita 0, 33 PASS | grezza `c20412ac0326dcd43cc74019540c2ba748b2554f647584b091ac8832a0b12fa4` |
+
+- Sonde di mutazione: senza il confronto degli ingressi 2 test falliscono;
+  senza il controllo delle righe del raw 13; senza l'unicità dei casi 2. Il
+  file ripristinato dà 33 PASS.
+- Regressione `ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py`:
+  1779 PASS, zero skip (uscita grezza
+  `1eab0272451ea147acf8093eab5bb7e914cb1fe2856dfbb744f88ee877e5522e`).
+- Guard dei sei moduli di CI dell'aggregato
+  (`test_generate_contracts_reference_resolution.py`,
+  `test_language_migration_benchmark_harness.py`,
+  `test_qualifying_campaign_guard.py`, `test_fuseki_archive_acquisition.py`,
+  `test_ci_fuseki_archive.py`, `test_local_lane_campaign.py`): 585 PASS,
+  2 skipped condizionali (uscita grezza
+  `a74979307e2876161617ef96dfaf1be369df6c8e917b9243d35732aa5daf1811`).
+- Guard del teardown kind `reports/tests/test_kind_teardown_observation.py`:
+  74 PASS, 558 sottocasi (uscita grezza
+  `da147ec9402e0d48d3da8077479a82bcb8c1737368c07db2a866bb82d8f2c5c3`).
+- `ruff 0.13.1` sui due file: PASS. `mypy 2.3.1 --strict` sul modulo: PASS.
+- `validate_language_policy.py`: PASS. `validate_rccad.py`: PASS_LOCAL_PRECHECK.
+- `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension`:
+  prima esecuzione FAIL per l'assestamento degli hash, seconda PASS (37
+  PASS, 2 NOT_EXECUTED, markdownlint e Mermaid esterni non eseguibili),
+  terza con i due file di piano identici. Sono ammessi nell'elenco dei
+  percorsi `reports/tests/test_rem0075_repair7.py` e
+  `scripts/evidence_tools/repair7.py`.
+- `validate_evidence_input_drift.py --root .`: PASS, 75 task, 980 input e
+  nessuna deriva. `validate_current_evidence_head.py --root .`: PASS.
+  `sha256sum -c inputs/normative/SHA256SUMS`: 8/8 OK.
+
+Modulo `scripts/evidence_tools/repair7.py`, SHA-256
+`09f2d1d75de4ddafe60d5bfaf5af08f101ffc3e74dec657d5197d2b2ff17301d`; modulo di test SHA-256 `c6f86c1c4ba22e8bc0f45c91bb77adfb394353612f488b0984609332b1380110`.
+
+Nessuna campagna in questa iterazione: la campagna qualificante si esegue
+quando l'unità è completa. Nessun credito alla campagna successiva; sigilli,
+stato probatorio e claim invariati.
