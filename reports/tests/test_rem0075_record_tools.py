@@ -647,3 +647,22 @@ def test_the_spire_producer_never_writes_the_tracked_directory_by_default() -> N
     assert producer.repository_relative(
         [str(ROOT / "scripts/evidence_tools/register_control_plane.py"), "python"]
     ) == ["scripts/evidence_tools/register_control_plane.py", "python"]
+
+
+def test_scan_digests_fingerprints_the_tool_at_the_execution_commit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    workspace = _workspace(tmp_path, monkeypatch)
+    module = workspace["module"]
+    seen: list[str] = []
+
+    def blob(commit: str, path: str) -> bytes:
+        seen.append(commit)
+        return b"tool\n"
+
+    monkeypatch.setattr(module, "_blob", blob)
+    workspace["record"]["provenance_index"]["deposit_commit"] = "b" * 40
+    _rewrite(workspace)
+    report = module.scan_digests(str(workspace["record_path"]), hostname=HOST)
+    assert report["status"] == "PASS"
+    assert seen == ["a" * 40]

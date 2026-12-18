@@ -426,3 +426,87 @@ def test_the_unit_record_is_the_index(workspace: dict[str, Any]) -> None:
         json.dumps(document, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
     ).encode()
     assert raw == expected
+
+
+def test_a_spiffe_identifier_stops_before_a_json_escape() -> None:
+    module = _module()
+    value = "spiffe://example.org/" + "agent/join-token-abc"
+    found = module.occurrences(value + "\\nX509", hostname="host")
+    assert [(item.kind, item.start, item.end) for item in found] == [
+        ("spiffe_agent", 0, len(value))
+    ]
+
+
+def test_a_deposited_json_with_an_escaped_newline_stays_valid(
+    workspace: dict[str, Any],
+) -> None:
+    value = "spiffe://example.org/" + "agent/join-token-abc"
+    source = json.dumps({"after": "ok", "before": value + "\nX509"}) + "\n"
+    deposit_text(workspace, "live.json", source)
+    deposited = json.loads(
+        (workspace["repository"] / UNIT / "live.json").read_text(encoding="utf-8")
+    )
+    assert deposited == {"after": "ok", "before": "SPIFFE-AGENT-1\nX509"}
+    assert read_index(workspace)["spiffe_placeholders"] == {
+        "SPIFFE-AGENT-1": hashlib.sha256(value.encode()).hexdigest()
+    }
+
+
+def test_the_credential_class_covers_key_names_and_quoted_forms() -> None:
+    module = _module()
+    value = "abcdefgh12345"
+    for text in ("SERVICE_" + "KEY" + "=" + value, '"API_' + 'KEY": "' + value + '"'):
+        result = module.scan(text, hostname="host", file="f")
+        assert result.counts == {"credential_assignment": 1}, text
+        assert value not in result.text
+    quoted = module.scan('PASSWORD="' + "hunter2hunter2" + '"', hostname="host", file="f")
+    assert quoted.text == 'PASSWORD="[redacted-credential]"'
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        '{"artefacts": [null], "redactions": [], "spiffe_placeholders": {}}',
+        '{"artefacts": [], "redactions": [], "spiffe_placeholders": {}, "x": NaN}',
+        '{"artefacts": [], "redactions": [], "spiffe_placeholders": {}, "x": 1e999}',
+        '{"artefacts": [], "redactions": [], "spiffe_placeholders": {}, "x": "\\ud800"}',
+        '{"artefacts": [], "redactions": [], "spiffe_placeholders": {}, "x": 1, "x": 2}',
+        '{"artefacts": [], "redactions": [], "spiffe_placeholders": {"SPIFFE-AGENT-2": "'
+        + "a" * 64
+        + '"}}',
+        '{"artefacts": [{"repository_path": "reports/x.json"}], "redactions": [], '
+        '"spiffe_placeholders": {}}',
+    ],
+)
+def test_a_hostile_index_is_refused(workspace: dict[str, Any], raw: str) -> None:
+    index = workspace["tmp"] / "index.json"
+    index.write_text(raw, encoding="utf-8")
+    source = workspace["home"] / ".ocor-codex" / "campaign.json"
+    source.write_text(SAMPLE, encoding="utf-8")
+    result = invoke(workspace, source, f"{UNIT}/campaign.json", index=index, expect=1)
+    assert b"deposit refused" in result.stderr
+    assert b"Traceback" not in result.stderr
+
+
+def test_a_placeholder_suffix_never_collides() -> None:
+    module = _module()
+    value = "spiffe://example.org/" + "agent/join-token-new"
+    known = {"SPIFFE-AGENT-2": "a" * 64}
+    result = module.scan(value, hostname="host", file="f", known_spiffe=known)
+    assert result.spiffe == {
+        "SPIFFE-AGENT-2": "a" * 64,
+        "SPIFFE-AGENT-3": hashlib.sha256(value.encode()).hexdigest(),
+    }
+    assert result.text == "SPIFFE-AGENT-3"
+
+
+def test_only_ascii_digits_are_accepted() -> None:
+    module = _module()
+    with pytest.raises(module.DepositError):
+        module.validate_registry_entry(
+            {"class": "home_path", "count": 1, "file": "x", "positions": ["line:\u0661"]}
+        )
+    with pytest.raises(module.DepositError):
+        module.scan(
+            "x", hostname="host", file="f", known_spiffe={"SPIFFE-AGENT-\u0661": "a" * 64}
+        )

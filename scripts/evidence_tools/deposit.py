@@ -22,6 +22,7 @@ import argparse
 import hashlib
 import ipaddress
 import json
+import math
 import os
 import re
 import socket
@@ -120,12 +121,12 @@ def _patterns(hostname: str) -> list[tuple[str, re.Pattern[str]]]:
         (
             "credential_assignment",
             re.compile(
-                r"\b([A-Z0-9_]*(?:TOKEN|SECRET|PASSWORD|PASSWD|APIKEY|API_KEY"
-                r"|ACCESS_KEY|PRIVATE_KEY)[A-Z0-9_]*)\b(\s*[:=]\s*)([\"']?)([^\s\"'#,;]{8,})",
+                r"\b([A-Z0-9_]*(?:TOKEN|SECRET|PASSWORD|PASSWD|KEY)[A-Z0-9_]*)\b"
+                r"([\"']?)(\s*[:=]\s*)([\"']?)([^\s\"'#,;]{8,})",
                 re.IGNORECASE,
             ),
         ),
-        ("spiffe_agent", re.compile(r"spiffe://[^\s\"'<>]+")),
+        ("spiffe_agent", re.compile(r"spiffe://[^\s\"'<>\\]+")),
         (
             "email",
             re.compile(r"(?<![\w.!#$%&'*+?^~{|}\x60-])[\w.!#$%&'*+?^~{|}\x60-]+@[\w-]+(?:\.[\w-]+)+"),
@@ -151,9 +152,12 @@ def _candidate(kind: str, match: re.Match[str], text: str) -> Occurrence | None:
     if kind == "spiffe_agent" and "/agent/" not in value:
         return None
     if kind == "credential_assignment":
-        name, separator = match.group(1), match.group(2)
+        name, closing, separator, opening = match.group(1, 2, 3, 4)
         return Occurrence(
-            match.start(), match.end(), kind, f"{name}{separator}[redacted-credential]"
+            match.start(),
+            match.end(),
+            kind,
+            f"{name}{closing}{separator}{opening}[redacted-credential]",
         )
     replacements = {
         "email": "[redacted-email]",
@@ -216,10 +220,12 @@ def scan(
         raise DepositError("scan needs a file name")
     mapping = dict(known_spiffe or {})
     for known_placeholder, known_digest in mapping.items():
-        if not re.fullmatch(r"SPIFFE-AGENT-\d+", known_placeholder):
+        if not re.fullmatch(r"SPIFFE-AGENT-[0-9]+", known_placeholder):
             raise DepositError(f"unknown SPIFFE placeholder: {known_placeholder!r}")
         _digest(known_digest, "SPIFFE placeholder digest")
     by_digest = {digest: placeholder for placeholder, digest in mapping.items()}
+    suffixes = [int(placeholder.rsplit("-", 1)[1]) for placeholder in mapping]
+    next_suffix = max(suffixes, default=0) + 1
     counts: dict[str, int] = {}
     positions: dict[str, list[str]] = {}
     pieces: list[str] = []
@@ -232,7 +238,8 @@ def scan(
             digest = hashlib.sha256(value.encode()).hexdigest()
             placeholder = by_digest.get(digest)
             if placeholder is None:
-                placeholder = PLACEHOLDER.format(len(mapping) + 1)
+                placeholder = PLACEHOLDER.format(next_suffix)
+                next_suffix += 1
                 mapping[placeholder] = digest
                 by_digest[digest] = placeholder
             replacement = placeholder
@@ -247,6 +254,52 @@ def scan(
         for kind in sorted(counts)
     ]
     return Scan("".join(pieces), counts, registry, dict(sorted(mapping.items())))
+
+
+def _reject_constant(token: str) -> Any:
+    """Reject NaN and Infinity: they are not JSON numbers."""
+    raise DepositError(f"index has a non-finite number: {token}")
+
+
+def _finite_float(token: str) -> float:
+    """Reject a JSON number that overflows to infinity, such as 1e999."""
+    value = float(token)
+    if not math.isfinite(value):
+        raise DepositError(f"index has a non-finite number: {token}")
+    return value
+
+
+def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    """Reject a duplicate key instead of silently keeping the last value."""
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise DepositError(f"index has a duplicate key: {key!r}")
+        result[key] = value
+    return result
+
+
+def _reject_surrogates(value: Any) -> None:
+    """Reject isolated UTF-16 surrogates that JSON escapes can produce."""
+    if isinstance(value, str):
+        index = 0
+        while index < len(value):
+            code = ord(value[index])
+            if 0xD800 <= code <= 0xDBFF:
+                if index + 1 >= len(value) or not 0xDC00 <= ord(value[index + 1]) <= 0xDFFF:
+                    raise DepositError("index has an isolated surrogate")
+                index += 2
+                continue
+            if 0xDC00 <= code <= 0xDFFF:
+                raise DepositError("index has an isolated surrogate")
+            index += 1
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            _reject_surrogates(key)
+            _reject_surrogates(item)
+    elif isinstance(value, list):
+        for item in value:
+            _reject_surrogates(item)
 
 
 def _load_index(path: Path) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -264,9 +317,17 @@ def _load_index(path: Path) -> tuple[dict[str, Any], dict[str, Any]]:
         }
         return empty, empty
     try:
-        container = json.loads(decode(path.read_bytes()))
+        container = json.loads(
+            decode(path.read_bytes()),
+            parse_constant=_reject_constant,
+            parse_float=_finite_float,
+            object_pairs_hook=_unique_object,
+        )
+    except DepositError:
+        raise
     except json.JSONDecodeError as error:
         raise DepositError(f"index is not valid JSON: {error.msg}") from error
+    _reject_surrogates(container)
     if not isinstance(container, dict):
         raise DepositError("index is not a JSON object")
     nested = "provenance_index" in container
@@ -286,10 +347,27 @@ def _load_index(path: Path) -> tuple[dict[str, Any], dict[str, Any]]:
         if not isinstance(index.get(key), kind):
             raise DepositError(f"index {key} is not a {kind.__name__}")
     placeholders = index["spiffe_placeholders"]
+    numbered: list[int] = []
     for placeholder, digest in placeholders.items():
-        if not re.fullmatch(r"SPIFFE-AGENT-\d+", placeholder):
+        match = re.fullmatch(r"SPIFFE-AGENT-([0-9]+)", placeholder)
+        if match is None:
             raise DepositError(f"index has an unknown SPIFFE placeholder: {placeholder!r}")
         _digest(digest, "index SPIFFE placeholder digest")
+        numbered.append(int(match.group(1)))
+    if numbered and sorted(numbered) != list(range(1, len(numbered) + 1)):
+        raise DepositError("index SPIFFE placeholders are not numbered from 1 without gaps")
+    for entry in index["artefacts"]:
+        if not isinstance(entry, dict):
+            raise DepositError("index artefact entry is not an object")
+        _text(entry.get("repository_path"), "artefact repository_path")
+        _digest(entry.get("deposited_sha256"), "artefact deposited_sha256")
+    digests = container.get("artifact_digests")
+    if digests is not None:
+        if not isinstance(digests, dict):
+            raise DepositError("record artifact_digests is not an object")
+        for digest_path, digest in digests.items():
+            _text(digest_path, "artifact_digests path")
+            _digest(digest, "artifact_digests digest")
     for entry in index["redactions"]:
         validate_registry_entry(entry)
     return container, index
@@ -309,7 +387,7 @@ def validate_registry_entry(entry: Any) -> None:
         raise DepositError("a redaction registry entry has no position per substitution")
     for position in positions:
         text = _text(position, "registry position")
-        if not re.fullmatch(r"line:\d+", text):
+        if not re.fullmatch(r"line:[0-9]+", text):
             raise DepositError(f"a registry position is malformed: {text!r}")
         if occurrences(text, hostname="x" * 8):
             raise DepositError("a registry position carries a forbidden value")

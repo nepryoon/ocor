@@ -30,7 +30,7 @@ from typing import Any
 
 COMMIT = re.compile(r"[0-9a-f]{40}")
 DIGEST = re.compile(r"[0-9a-f]{64}")
-SPIFFE_PLACEHOLDER = re.compile(r"SPIFFE-AGENT-\d+")
+SPIFFE_PLACEHOLDER = re.compile(r"SPIFFE-AGENT-[0-9]+")
 ARTEFACT_DIRECTORY = Path("reports/assurance/OCOR-DEV-REM-0075-RCCAD/artefacts")
 DOSSIER = Path("reports/assurance/OCOR-DEV-REM-0075-RCCAD/README.md")
 DEPOSIT_TOOL = "scripts/evidence_tools/deposit.py"
@@ -948,12 +948,9 @@ def scan_digests(
         if registered.get(path, {}) != entry["redactions"]:
             errors.append(f"the redaction registry differs from the entry counts of {path}")
 
-    commit = _text(
-        document["provenance_index"].get("deposit_commit"),
-        "provenance_index deposit_commit",
-    )
+    commit = _text(document.get("execution_commit"), "execution_commit")
     if not COMMIT.fullmatch(commit):
-        raise ValueError(f"provenance_index deposit_commit is not a full commit: {commit!r}")
+        raise ValueError(f"execution_commit is not a full commit: {commit!r}")
     tool_sha = hashlib.sha256(_blob(commit, DEPOSIT_TOOL)).hexdigest()
 
     def scan(data: bytes, name: str) -> str:
