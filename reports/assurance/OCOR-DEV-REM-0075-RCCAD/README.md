@@ -11762,3 +11762,25 @@ Comando: `ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports
 
 ### Campagna qualificante sull'head finale
 
+Comando dalla radice del worktree, con l'ambiente del lock e i link degli
+strumenti del lock:
+
+`ocor-runtime/.venv/bin/python scripts/run_local_lane_campaign.py --execute ~/.ocor-codex/rem-0075/campaign-iter42-full --expected-head f90535699cc6a9463e06de4366d9ce4a88fd82a5 --tool-bin ~/.ocor-codex/impl-env/rem-0063/bin --tool-bin ~/.ocor-codex/c5resume/toolchain/node-v20.20.2-linux-x64/bin`
+
+Prima dell'avvio, letto in sola lettura il budget anonimo di Docker Hub:
+`ratelimit-remaining: 100;w=3600` (soglia 95 per la campagna completa,
+`PULL-BUDGET-CORSIE-SOGLIE`). Memoria all'avvio: `MemTotal` 64199652 KiB,
+`MemAvailable` 57188120 KiB, livello `FOUR_LANE` ammesso (soglia 25681,2 MiB).
+
+| Campo | Valore |
+| --- | --- |
+| Head qualificato | `f90535699cc6a9463e06de4366d9ce4a88fd82a5` |
+| Modalità | `FOUR_LANE`, 4 corsie ammesse ed eseguite |
+| Unione JUnit | esatta: 60189 raccolti = 60189 eseguiti, nessuno mancante, in più o duplicato; per corsia 1271, 22174, 20935, 15809 |
+| Esiti per corsia | 4 PASS; zero skip, zero failure, zero error |
+| Durata | 2971,183 s complessivi (49 min 31 s), sotto il tetto di 5400 s e sotto la soglia di notifica di 3600 s; corsie 1811,889 / 2442,179 / 2695,713 / 2523,258 s |
+| Smontaggio | PASS per tutte e quattro le corsie, sandbox trovati e rimossi |
+| Alimentazione | `MAINS` all'inizio (04:20:51Z) e alla fine (05:10:22Z) |
+| Risultato | `campaign_result.json` SHA-256 `cd4a4010ab97b9e01328dd2e2fb93f037a02d205d3c89ad03e17fc6024c7a9a9`, identico al log della campagna |
+
+Nessun credito alla campagna successiva; sigilli, stato probatorio e claim invariati.
