@@ -193,9 +193,9 @@ def test_index_is_complete_and_bound() -> None:
 def test_index_covers_every_tool_and_test() -> None:
     index = parse_index(README.read_text(encoding="utf-8"))
     paths = {entry["path"] for entry in index["files"]}
-    assert len(paths) == 44
+    assert len(paths) == 45
     assert sum(1 for path in paths if path.startswith("scripts/")) == 22
-    assert sum(1 for path in paths if path.startswith("reports/")) == 22
+    assert sum(1 for path in paths if path.startswith("reports/")) == 23
 
 
 def test_missing_and_extra_file_are_rejected() -> None:

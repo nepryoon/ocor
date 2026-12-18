@@ -11858,7 +11858,7 @@ qualifica.
 
 ### Indice di provenienza e impronte finali
 
-Una riga per ciascuno dei 22 strumenti e dei 21 moduli di test `test_rem0075_*.py`.
+Una riga per ciascuno dei 22 strumenti e dei 23 moduli di test `test_rem0075_*.py`.
 `execution_commit` è il commit che ha modificato per ultimo il percorso e `sha256`
 è l'impronta dei suoi byte a quel commit, ricalcolabile con
 `git show <commit>:<percorso> | sha256sum`. `origins` sono le righe della tabella
@@ -12327,6 +12327,19 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
    "sha256": "6528e4295e69ed41c4f5481301572b6e15653876fb49d8e8ba93937231f3c601"
   },
   {
+   "bytes": 2129,
+   "execution_commit": "e3fea3604cc88cc550005062845c91628a5208a9",
+   "kind": "test",
+   "origins": [],
+   "path": "reports/tests/test_rem0075_strict_json.py",
+   "scan": {
+    "classes": [],
+    "redactions": 0,
+    "result": "PASS"
+   },
+   "sha256": "9a57fb7a278e98722897a76967e75ad2f7ac05c8b5a126c8b1462dbe40211ced"
+  },
+  {
    "bytes": 11661,
    "execution_commit": "f90535699cc6a9463e06de4366d9ce4a88fd82a5",
    "kind": "test",
@@ -12374,7 +12387,6 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
    "bytes": 13302,
    "execution_commit": "d541efccc0c13ece8c0fa3952b8913bc86702a04",
    "kind": "tool",
-   "origin_note": "README.md:398-420: REM-0051 profile and the common profile of five rows",
    "origins": [
     {
      "inventory_line": 112,
@@ -12416,8 +12428,8 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
    "sha256": "f111e75a1220abd5c530bbd101d1a3ec5079a5ff5acb23383a888e4ad5b19ba9"
   },
   {
-   "bytes": 48348,
-   "execution_commit": "f90535699cc6a9463e06de4366d9ce4a88fd82a5",
+   "bytes": 48740,
+   "execution_commit": "e3fea3604cc88cc550005062845c91628a5208a9",
    "kind": "tool",
    "origins": [
     {
@@ -12462,13 +12474,12 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
     "redactions": 0,
     "result": "PASS"
    },
-   "sha256": "d708a420dc4a951072a3aa988e1e885758ffbc047580c3f5f11b66b13405f372"
+   "sha256": "b1e16a2e19c2c74ce2126e9b98a9a0465ce0ce542af0242991b8319c9b9f73fd"
   },
   {
-   "bytes": 67357,
-   "execution_commit": "ccf1447c651d73f1285fff54236717a72dc91f42",
+   "bytes": 67681,
+   "execution_commit": "e3fea3604cc88cc550005062845c91628a5208a9",
    "kind": "tool",
-   "origin_note": "README.md:930-1000: the nine check_evidence sources; other profiles read their own records",
    "origins": [
     {
      "inventory_line": 134,
@@ -12517,13 +12528,12 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
     "redactions": 0,
     "result": "PASS"
    },
-   "sha256": "fc1dd8a177faa415443b3114b4a24ef58da74eedeee87cd6d8bc414d3f7facf7"
+   "sha256": "a4c6dbe0d7441751894d7da60bc35638ff8bb94df1cb227a9415dbc1884a9a6f"
   },
   {
    "bytes": 37879,
    "execution_commit": "047c6d4a45e3c520c0fa5121a35ac2b8720ab849",
    "kind": "tool",
-   "origin_note": "README.md:358-420: the REM-0038 guard comparison; the equivalence script is the origin",
    "origins": [
     {
      "inventory_line": 111,
@@ -12540,10 +12550,9 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
    "sha256": "d150bd2ff2d8e9137602b1359a8319239aaab3cd0ac263d460caa8770c858be7"
   },
   {
-   "bytes": 3978,
-   "execution_commit": "98056b58d0b2aad0406bfdf6c346d3fbdb73bc1f",
+   "bytes": 4426,
+   "execution_commit": "e3fea3604cc88cc550005062845c91628a5208a9",
    "kind": "tool",
-   "origin_note": "README.md:548-637: the nine spire rows",
    "origins": [
     {
      "inventory_line": 301,
@@ -12597,13 +12606,12 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
     "redactions": 0,
     "result": "PASS"
    },
-   "sha256": "16daf1e0b97f9272dc28dfe72e769b25f3c3271e52e38e5d60a626d7abae6538"
+   "sha256": "665cef0adab5fac5d64b13787bebb3b81d05301fe79e2b94688cc3c3da17cbb6"
   },
   {
-   "bytes": 6502,
-   "execution_commit": "61f512d78eb4e6163ae601ca073b514c961c05de",
+   "bytes": 6930,
+   "execution_commit": "e3fea3604cc88cc550005062845c91628a5208a9",
    "kind": "tool",
-   "origin_note": "README.md:1041: new tool, it does not derive from an external script",
    "origins": [],
    "path": "scripts/evidence_tools/registration.py",
    "scan": {
@@ -12611,7 +12619,7 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
     "redactions": 0,
     "result": "PASS"
    },
-   "sha256": "ce25b44e805e1674197a0c3b1340793c274ccf058ff9da133b592d7dd741d58a"
+   "sha256": "9bb2b640e8f97b37c06f1a36360ac13de35551217a9e77a2fda68e3c29237984"
   },
   {
    "bytes": 27448,
@@ -12948,8 +12956,8 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
    "sha256": "5f8137c52a6ace3fa63bd997b4f9374b9c02e7c412e2bee4972196fd7471d44d"
   },
   {
-   "bytes": 53658,
-   "execution_commit": "a91252c126247a4dd59005cd2ad312b348a8ff47",
+   "bytes": 54098,
+   "execution_commit": "e3fea3604cc88cc550005062845c91628a5208a9",
    "kind": "tool",
    "origins": [
     {
@@ -12974,11 +12982,11 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
     "redactions": 0,
     "result": "PASS"
    },
-   "sha256": "514f5269cc6cccac836298376a2276815bad71493f9a7fc0467de501d6901973"
+   "sha256": "4096abe293646e25b371633903476510a0c7902ba4575e2c3858ab11850f3999"
   },
   {
-   "bytes": 15805,
-   "execution_commit": "bc3eb3c778f1e24f68a68ccf22a897ea1281aa7d",
+   "bytes": 16257,
+   "execution_commit": "e3fea3604cc88cc550005062845c91628a5208a9",
    "kind": "tool",
    "origins": [
     {
@@ -12993,7 +13001,7 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
     "redactions": 0,
     "result": "PASS"
    },
-   "sha256": "370eff1311d4da1895f109ef1748da2127b73e2a835c14bab7276e779e02ccb1"
+   "sha256": "4bd04915458321cd98d8c654a50a01f24be1c5884a6b5222f19a0f24f1b2b444"
   },
   {
    "bytes": 4945,
@@ -13015,8 +13023,8 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
    "sha256": "708e9727533abd9396d8fabf9ea25da4c42ee481a2b0768e81ec2cd4e3d433be"
   },
   {
-   "bytes": 16197,
-   "execution_commit": "d676d69ec1896589e113446f7178c4daec4cf8ad",
+   "bytes": 16630,
+   "execution_commit": "e3fea3604cc88cc550005062845c91628a5208a9",
    "kind": "tool",
    "origins": [
     {
@@ -13031,13 +13039,12 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
     "redactions": 0,
     "result": "PASS"
    },
-   "sha256": "09f2d1d75de4ddafe60d5bfaf5af08f101ffc3e74dec657d5197d2b2ff17301d"
+   "sha256": "e9ad53db48094da95ac41c5156ad26781baa4f7ad3e3d476ea10cbad1968a614"
   },
   {
-   "bytes": 17883,
-   "execution_commit": "f90535699cc6a9463e06de4366d9ce4a88fd82a5",
+   "bytes": 18308,
+   "execution_commit": "e3fea3604cc88cc550005062845c91628a5208a9",
    "kind": "tool",
-   "origin_note": "README.md:465-560: the workflow body and the six supply files",
    "origins": [
     {
      "inventory_line": 310,
@@ -13076,7 +13083,7 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
     "redactions": 0,
     "result": "PASS"
    },
-   "sha256": "013489e8f12539fe3360b8714b075ffedf04ad4e8af5982a14b5f8ea6d50fa68"
+   "sha256": "db7f3fe0a6573f722167d41ca1113a2e1f392d9afcc68da7dffb62d2e38f446e"
   }
  ],
  "index_id": "REM-0075-FINAL-FINGERPRINTS",
@@ -13086,3 +13093,54 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
 }
 ```
 <!-- /rem0075-fingerprint-index -->
+
+## Riparazione 1, ripresa (2026-12-18) — letture JSON rigorose e strumenti del record
+
+Implementatore di questa iterazione: OpenCode, modello `opencode-go/subq-savant-1.4-free`,
+fornitore Subquadratic (`SUBQ-IMPLEMENTATORE`, 2026-12-16). Verifier previsto per il ciclo:
+OpenCode con Kimi K3.1 Pro (Moonshot AI) secondo `OPENCODE-RUOLI (2026-12-16)`; gli altri
+implementatori del task restano quelli dichiarati nel record.
+
+### Decisione applicata
+
+`REM-0075-EVIDENCE-AND-PARITY (2026-12-18)` ha adottato A1, B1 e C1:
+- A1, modello a due commit: il record dichiara il commit di esecuzione della campagna e
+  gli input a quel commit; il record, il dossier e gli artefatti si committano a un HEAD
+  successivo, e `scripts/check_execution_commit_inputs.py` prova che nessun input
+  dichiarato è cambiato fra i due;
+- B1, prova live dei dinieghi SPIRE: il modulo `reports/tests/test_rem0075_spire_live_denials.py`
+  avvia uno stack usa e getta sotto i nomi fissati, prova i tre stati di diniego e i due
+  profili positivi, conserva i log grezzi e riavvia lo stack condiviso;
+- C1, regola di parità con tabella delle divergenze: il contratto sopra elenca le
+  divergenze volute, ciascuna con il suo test.
+
+### Letture JSON rigorose
+
+Otto strumenti di evidenza (`build_0061.py`, `check_evidence.py`,
+`register_control_plane.py`, `registration.py`, `rem0068.py`, `rem0070.py`,
+`repair7.py`, `supply_chain.py`) decodificano ora ogni documento JSON con una coppia
+locale `_loads`/`_load` che rifiuta con il `ValueError` tipizzato del modulo i valori
+`NaN`, `Infinity` e `-Infinity` (`parse_constant`). `rem0019.py` lo faceva già. Il nuovo
+`reports/tests/test_rem0075_strict_json.py` copre i tre membri della classe per ogni
+modulo, su testo e su flusso, e un caso positivo di controllo: 56 casi.
+
+### Strumenti del record
+
+`reports/tests/rem0075_record_tools.py` costruisce dal deposito
+`reports/tests/rem0075_self_check_inventory.py` la tabella dell'autocontrollo riga per
+percorso e vi esegue sopra le scansioni `cells` (porta `rem0070.scan_cells`), `roles`
+(confronto dei fatti ripetuti nel record) e `digests` (indice di provenienza e
+artefatti). All'HEAD di questa sezione l'inventario dà 619 funzioni, 119 percorsi che
+ricevono dati esterni e 22 moduli di strumenti; la tabella generata ha 135 righe e 810
+celle (PASS 384, N/A 426), 241 identificativi di test citati, tutti raccolti da
+`pytest --collect-only`.
+
+### Indice di provenienza
+
+L'indice delle impronte copre ora 45 file: i 22 strumenti e i 23 moduli
+`reports/tests/test_rem0075_*.py` diversi dalla guardia che lo controlla (prima 44). La
+guardia `reports/tests/test_rem0075_dossier_fingerprints.py` passa con il nuovo
+conteggio; nessun'altra voce è cambiata.
+
+Nessun credito alla campagna successiva; sigilli, stato probatorio e claim invariati.
+E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
