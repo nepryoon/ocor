@@ -1205,7 +1205,7 @@ def remediation_archive(profile: str, fault: str) -> Archive:
         results=[dict(mutant="m", killed=False)],
     )
     if n in ("20", "21"):
-        probe = {"m": dict(killed=fault != "probe")}
+        probe = {} if fault == "empty" else {"m": dict(killed=fault != "probe")}
     raw.append(entry("mutation-probe-result", json.dumps(probe)))
     log = b"".join(json.dumps(r).encode() + b"\n" for r in raw)
     commands = [
@@ -1296,6 +1296,15 @@ def test_shared_requalification(profile: str, fault: str, reason: str) -> None:
     assert (
         any(reason in e for e in report["errors"]) if fault else report["errors"] == []
     )
+
+
+@pytest.mark.parametrize("profile", ["20", "21"])
+def test_shared_requalification_rejects_an_empty_mutation_probe(profile: str) -> None:
+    report = runpy.run_path(str(TOOL))["check"](
+        remediation_archive(profile, "empty"), "candidate", "rem-00" + profile
+    )
+    assert report["status"] == "FAIL"
+    assert report["errors"] == ["mutation probe has survivors"]
 
 
 @pytest.mark.parametrize(
@@ -1650,7 +1659,59 @@ def test_mutation_probe_rejects_malformed_answers(probe: dict[str, Any]) -> None
     tool["verify_mutants"](
         remediation, probe, dict(commit="c" * 40, commands=[]), False, errors
     )
-    assert errors
+    assert errors == ["mutation probe answers are malformed"]
+
+
+def test_mutation_probe_accepts_the_real_non_repair_shape_without_results() -> None:
+    # The sealed probes of the non-repair profiles (for example REM-0024) carry
+    # no ``results`` key: the source reads it only in the repair branch.
+    tool = runpy.run_path(str(TOOL))
+    remediation = tool["Remediation"](
+        pairs={},
+        branch="",
+        minimum_mutants=1,
+        red_count=0,
+        red_head="",
+        red_base="",
+        red_pass=(),
+        unchanged=(),
+    )
+    probe = dict(
+        total=15,
+        killed=15,
+        restored_blob_equals_head=True,
+        worktree_clean_after=True,
+        head="c" * 40,
+    )
+    errors: list[str] = []
+    mutants = tool["verify_mutants"](
+        remediation, probe, dict(commit="c" * 40, commands=[]), False, errors
+    )
+    assert errors == []
+    assert mutants == 15
+
+
+@pytest.mark.parametrize("probe", [[], None, "x", 3])
+def test_threshold_mutation_probe_rejects_a_non_object_without_raising(
+    probe: Any,
+) -> None:
+    tool = runpy.run_path(str(TOOL))
+    remediation = tool["Remediation"](
+        pairs={},
+        branch="",
+        minimum_mutants=1,
+        red_count=0,
+        red_head="",
+        red_base="",
+        red_pass=(),
+        unchanged=(),
+    )
+    errors: list[str] = []
+    mutants = tool["verify_mutants"](
+        remediation, probe, dict(commit="c" * 40, commands=[]), False, errors
+    )
+    assert errors == ["mutation probe answers are malformed"]
+    assert mutants == 0
 
 
 def test_mutation_probe_rejects_malformed_survivors() -> None:
@@ -1677,4 +1738,4 @@ def test_mutation_probe_rejects_malformed_survivors() -> None:
     tool["verify_mutants"](
         remediation, probe, dict(commit="c" * 40, commands=[]), True, errors
     )
-    assert errors
+    assert errors == ["mutation probe answers are malformed"]

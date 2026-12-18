@@ -296,21 +296,7 @@ def test_remediation_bindings_are_sorted_by_record_path(tools: Any) -> None:
             {
                 "task_id": "OCOR-DEV-REM-0046",
                 "source": "a",
-                "requirement_results": [{"requirement_id": None}],
-            }
-        ],
-        [
-            {
-                "task_id": "OCOR-DEV-REM-0046",
-                "source": "a",
                 "requirement_results": [{"requirement_id": 1}],
-            }
-        ],
-        [
-            {
-                "task_id": "OCOR-DEV-REM-0046",
-                "source": "a",
-                "requirement_results": [{"other": "BR-001"}],
             }
         ],
         [
@@ -327,6 +313,31 @@ def test_remediation_bindings_refuses_malformed_records(
 ) -> None:
     with pytest.raises(ValueError):
         tools.remediation_bindings("test_rem_0046.py", ["BR-001"], records)
+
+
+@pytest.mark.parametrize("case", [{"requirement_id": None}, {"other": "BR-001"}])
+def test_remediation_bindings_ignore_a_null_or_absent_requirement_id(
+    tools: Any, case: dict[str, Any]
+) -> None:
+    # The sealed records of REM-0044 and REM-0045 carry cases bound to a
+    # normative element with requirement_id null: the source stringifies None
+    # and binds nothing. Null or absent must not raise and must not hide the
+    # bindings of the other entries.
+    records = [
+        {
+            "task_id": "OCOR-DEV-REM-0046",
+            "source": "a",
+            "requirement_results": [case, {"requirement_id": "BR-001"}],
+        }
+    ]
+    assert tools.remediation_bindings("test_rem_0046.py", ["BR-001"], records) == [
+        {
+            "requirement_id": "BR-001",
+            "kind": "remediation_record",
+            "task_id": "OCOR-DEV-REM-0046",
+            "source": "a",
+        }
+    ]
 
 
 def test_subject_bindings_only_for_the_curated_path(tools: Any) -> None:

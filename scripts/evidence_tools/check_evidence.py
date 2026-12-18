@@ -1221,12 +1221,15 @@ def _as_integer(value: object) -> int | None:
 def verify_mutants(
     h: Remediation, probe: Record, rem: Record, repair: bool, errors: list[str]
 ) -> int:
+    if not isinstance(probe, dict):
+        errors.append("mutation probe answers are malformed")
+        return 0
     if not h.minimum_mutants:
-        if not isinstance(probe, dict) or not all(
+        if not probe or not all(
             isinstance(v, dict) and v.get("killed") is True for v in probe.values()
         ):
             errors.append("mutation probe has survivors")
-        return len(probe) if isinstance(probe, dict) else 0
+        return len(probe)
     total = _as_integer(probe.get("total"))
     killed = _as_integer(probe.get("killed"))
     if (
@@ -1235,16 +1238,19 @@ def verify_mutants(
         or not isinstance(probe.get("restored_blob_equals_head"), bool)
         or not isinstance(probe.get("worktree_clean_after"), bool)
         or not isinstance(probe.get("head"), str)
-        or not isinstance(probe.get("results"), list)
-        or not all(
-            isinstance(item, dict)
-            and isinstance(item.get("mutant"), str)
-            and isinstance(item.get("killed"), bool)
-            for item in probe["results"]
-        )
     ):
         errors.append("mutation probe answers are malformed")
         return 0
+    if repair:
+        results = probe.get("results")
+        if not isinstance(results, list) or not all(
+            isinstance(item, dict)
+            and isinstance(item.get("mutant"), str)
+            and isinstance(item.get("killed"), bool)
+            for item in results
+        ):
+            errors.append("mutation probe answers are malformed")
+            return 0
     invalid = (
         total < h.minimum_mutants
         or not probe["restored_blob_equals_head"]

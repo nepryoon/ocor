@@ -251,9 +251,16 @@ def remediation_bindings(path: object, known: object, records: object) -> list[d
         if isinstance(results, list):
             for case in results:
                 row = _mapping(case, f"{task_id}: requirement_results")
+                value = row.get("requirement_id")
+                # Sealed records bind some cases to a normative element and
+                # leave requirement_id null; the source turns None into the
+                # string "None", which is never a requirement, so it binds
+                # nothing. Keep that outcome without str() conversion.
+                if value is None:
+                    continue
                 ids.add(
                     _requirement(
-                        row.get("requirement_id"),
+                        value,
                         f"{task_id}: requirement_results requirement_id",
                     )
                 )
