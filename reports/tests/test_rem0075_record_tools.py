@@ -428,6 +428,7 @@ def _workspace(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Any
         "execution_commit": "a" * 40,
         "provenance_index": {
             "artefacts": [entry],
+            "deposit_commit": "a" * 40,
             "redactions": scan.registry,
             "spiffe_placeholders": scan.spiffe,
         },
@@ -620,3 +621,29 @@ def test_scan_digests_rejects_originals_that_do_not_match(
     )
     assert report["status"] == "FAIL"
     assert report["originals"] == "FAIL"
+
+
+def test_the_real_record_passes_the_deposit_scan() -> None:
+    record = ROOT / UNIT / "OCOR-DEV-REM-0075.json"
+    report = _tool().scan_digests(str(record))
+    assert report["status"] == "PASS", report["errors"]
+    assert report["checked"] >= 12
+    assert report["originals"] == "NOT_EXECUTED"
+
+
+def test_the_spire_producer_never_writes_the_tracked_directory_by_default() -> None:
+    spec = importlib.util.spec_from_file_location(
+        "rem0075_spire_live_producer",
+        ROOT / "reports/tests/test_rem0075_spire_live_denials.py",
+    )
+    assert spec and spec.loader
+    producer = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = producer
+    spec.loader.exec_module(producer)
+    assert producer.deposit_destination({}) is None
+    assert producer.deposit_destination({"OCOR_REM0075_ARTEFACTS": "/tmp/opencode/out"}) == Path(
+        "/tmp/opencode/out"
+    )
+    assert producer.repository_relative(
+        [str(ROOT / "scripts/evidence_tools/register_control_plane.py"), "python"]
+    ) == ["scripts/evidence_tools/register_control_plane.py", "python"]

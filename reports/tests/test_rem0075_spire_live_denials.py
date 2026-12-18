@@ -11,9 +11,9 @@ with the documented procedure and restarted at the end; when it was absent it
 stays absent.
 
 Raw logs go to a temporary directory. Set ``OCOR_REM0075_ARTEFACTS`` to a
-directory to copy them there as well (the implementing run uses
-``reports/assurance/OCOR-DEV-REM-0075-RCCAD/artefacts``). This module is not
-part of the CI guard selection: it runs when the REM-0075 suite is invoked.
+directory to copy them there as well; without it nothing is written into the
+tracked artefact directory. This module is not part of the CI guard selection:
+it runs when the REM-0075 suite is invoked.
 """
 
 from __future__ import annotations
@@ -111,6 +111,25 @@ def command(
             f"{completed.stderr.strip()[-800:]}"
         )
     return completed
+
+
+def repository_relative(argv: list[str]) -> list[str]:
+    """Paths of the repository are recorded relative to it, never as host paths."""
+    recorded = []
+    for item in argv:
+        path = Path(item)
+        recorded.append(
+            path.relative_to(ROOT).as_posix()
+            if path.is_absolute() and path.is_relative_to(ROOT)
+            else item
+        )
+    return recorded
+
+
+def deposit_destination(environment: dict[str, str]) -> Path | None:
+    """Where the live logs are copied: only an explicitly given directory, never by default."""
+    value = environment.get("OCOR_REM0075_ARTEFACTS")
+    return Path(value) if value else None
 
 
 def pinned_images() -> dict[str, str]:
@@ -319,7 +338,9 @@ class Live:
     ) -> None:
         after = self.entries()
         result = {
-            "command": [sys.executable, str(TOOL), "--execute", "--profile", profile],
+            "command": repository_relative(
+                [sys.executable, str(TOOL), "--execute", "--profile", profile]
+            ),
             "entry_count_before": before.count("Entry ID"),
             "entry_count_after": after.count("Entry ID"),
             "entry_text_before": before,
@@ -427,11 +448,7 @@ def live() -> Iterator[Live]:
                     + "\n",
                     encoding="utf-8",
                 )
-            harness.deposit(
-                Path(os.environ["OCOR_REM0075_ARTEFACTS"])
-                if os.environ.get("OCOR_REM0075_ARTEFACTS")
-                else ARTEFACTS
-            )
+            harness.deposit(deposit_destination(dict(os.environ)))
             if restored is not None:
                 assert restored.returncode == 0, (
                     "the shared stack was not restarted: " + restored.stdout[-1000:]
