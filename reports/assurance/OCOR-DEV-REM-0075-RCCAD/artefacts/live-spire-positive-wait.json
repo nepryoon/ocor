@@ -1,0 +1,34 @@
+{
+  "command": [
+    "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem-0075-evidence-tools/ocor-runtime/.venv/bin/python",
+    "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem-0075-evidence-tools/scripts/evidence_tools/register_control_plane.py",
+    "--execute",
+    "--profile",
+    "wait"
+  ],
+  "entry_count_after": 2,
+  "entry_count_before": 1,
+  "entry_text_after": "Found 2 entries\nEntry ID                : 12d6e9bc-8f9c-4f25-88e7-394983b77a14\nSPIFFE ID               : spiffe://ocor.test/agent/one\nParent ID               : spiffe://ocor.test/spire/agent/join_token/8a80c501-d4c5-45fe-a2f8-bab721e530de\nRevision                : 0\nX509-SVID TTL           : default\nJWT-SVID TTL            : default\nSelector                : spiffe_id:spiffe://ocor.test/spire/agent/join_token/8a80c501-d4c5-45fe-a2f8-bab721e530de\n\nEntry ID                : 9b89bb58-cded-4c52-88c0-d93633f349f7\nSPIFFE ID               : spiffe://ocor.test/ocor/control-plane\nParent ID               : spiffe://ocor.test/spire/agent/join_token/8a80c501-d4c5-45fe-a2f8-bab721e530de\nRevision                : 0\nX509-SVID TTL           : default\nJWT-SVID TTL            : default\nSelector                : unix:uid:0\n\n",
+  "entry_text_before": "Found 1 entry\nEntry ID                : 12d6e9bc-8f9c-4f25-88e7-394983b77a14\nSPIFFE ID               : spiffe://ocor.test/agent/one\nParent ID               : spiffe://ocor.test/spire/agent/join_token/8a80c501-d4c5-45fe-a2f8-bab721e530de\nRevision                : 0\nX509-SVID TTL           : default\nJWT-SVID TTL            : default\nSelector                : spiffe_id:spiffe://ocor.test/spire/agent/join_token/8a80c501-d4c5-45fe-a2f8-bab721e530de\n\n",
+  "entry_text_equal": false,
+  "exit_code": 0,
+  "profile": "wait",
+  "server_agents": [
+    {
+      "agent_version": "1.15.3",
+      "attestation_type": "join_token",
+      "banned": false,
+      "can_reattest": false,
+      "id": {
+        "path": "/spire/agent/join_token/8a80c501-d4c5-45fe-a2f8-bab721e530de",
+        "trust_domain": "ocor.test"
+      },
+      "selectors": [],
+      "x509svid_expires_at": "1797596569",
+      "x509svid_serial_number": "208458173845177716169809983994918561163"
+    }
+  ],
+  "state": "positive",
+  "stderr": "",
+  "stdout": "{\"status\": \"PASS\", \"parent\": \"spiffe://ocor.test/spire/agent/join_token/8a80c501-d4c5-45fe-a2f8-bab721e530de\", \"spiffe_id\": \"spiffe://ocor.test/ocor/control-plane\", \"selector\": \"unix:uid:0\", \"svid_fetched\": true, \"private_material\": \"NOT_LOGGED\"}\n"
+}

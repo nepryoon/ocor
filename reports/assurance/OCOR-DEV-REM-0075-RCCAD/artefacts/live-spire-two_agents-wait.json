@@ -1,0 +1,47 @@
+{
+  "command": [
+    "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem-0075-evidence-tools/ocor-runtime/.venv/bin/python",
+    "/home/luca/projects/ocor-detailed-design/.ocor/worktrees/rem-0075-evidence-tools/scripts/evidence_tools/register_control_plane.py",
+    "--execute",
+    "--profile",
+    "wait"
+  ],
+  "entry_count_after": 2,
+  "entry_count_before": 2,
+  "entry_text_after": "Found 2 entries\nEntry ID                : 4eeb8cd4-2233-45ac-9667-4aa22c2bac25\nSPIFFE ID               : spiffe://ocor.test/agent/one\nParent ID               : spiffe://ocor.test/spire/agent/join_token/088c6cc6-447a-4846-a209-0640c40213ce\nRevision                : 0\nX509-SVID TTL           : default\nJWT-SVID TTL            : default\nSelector                : spiffe_id:spiffe://ocor.test/spire/agent/join_token/088c6cc6-447a-4846-a209-0640c40213ce\n\nEntry ID                : d427ab20-e320-4af1-b168-c9df9671da5f\nSPIFFE ID               : spiffe://ocor.test/agent/two\nParent ID               : spiffe://ocor.test/spire/agent/join_token/18819411-595e-43e4-a413-4a626f463521\nRevision                : 0\nX509-SVID TTL           : default\nJWT-SVID TTL            : default\nSelector                : spiffe_id:spiffe://ocor.test/spire/agent/join_token/18819411-595e-43e4-a413-4a626f463521\n\n",
+  "entry_text_before": "Found 2 entries\nEntry ID                : 4eeb8cd4-2233-45ac-9667-4aa22c2bac25\nSPIFFE ID               : spiffe://ocor.test/agent/one\nParent ID               : spiffe://ocor.test/spire/agent/join_token/088c6cc6-447a-4846-a209-0640c40213ce\nRevision                : 0\nX509-SVID TTL           : default\nJWT-SVID TTL            : default\nSelector                : spiffe_id:spiffe://ocor.test/spire/agent/join_token/088c6cc6-447a-4846-a209-0640c40213ce\n\nEntry ID                : d427ab20-e320-4af1-b168-c9df9671da5f\nSPIFFE ID               : spiffe://ocor.test/agent/two\nParent ID               : spiffe://ocor.test/spire/agent/join_token/18819411-595e-43e4-a413-4a626f463521\nRevision                : 0\nX509-SVID TTL           : default\nJWT-SVID TTL            : default\nSelector                : spiffe_id:spiffe://ocor.test/spire/agent/join_token/18819411-595e-43e4-a413-4a626f463521\n\n",
+  "entry_text_equal": true,
+  "exit_code": 1,
+  "profile": "wait",
+  "server_agents": [
+    {
+      "agent_version": "1.15.3",
+      "attestation_type": "join_token",
+      "banned": false,
+      "can_reattest": false,
+      "id": {
+        "path": "/spire/agent/join_token/088c6cc6-447a-4846-a209-0640c40213ce",
+        "trust_domain": "ocor.test"
+      },
+      "selectors": [],
+      "x509svid_expires_at": "1797596595",
+      "x509svid_serial_number": "203466994465456665810864308027427767650"
+    },
+    {
+      "agent_version": "1.15.3",
+      "attestation_type": "join_token",
+      "banned": false,
+      "can_reattest": false,
+      "id": {
+        "path": "/spire/agent/join_token/18819411-595e-43e4-a413-4a626f463521",
+        "trust_domain": "ocor.test"
+      },
+      "selectors": [],
+      "x509svid_expires_at": "1797596595",
+      "x509svid_serial_number": "31132704137746705996339748937296740339"
+    }
+  ],
+  "state": "two_agents",
+  "stderr": "{\"status\": \"ERROR\", \"stage\": \"agent-list\", \"error\": \"ValueError\"}\n",
+  "stdout": ""
+}
