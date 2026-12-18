@@ -10866,3 +10866,162 @@ Nessuna campagna in questa iterazione: il perimetro del trasferimento è
 adottato (opzione 1) e la campagna qualificante si esegue quando l'unità è
 completa. Nessun credito alla campagna successiva; sigilli, stato probatorio e
 claim invariati.
+
+## REM-0075, iterazione 84 di stima 3, senza limite di iterazioni per decisione del PO
+
+Ciclo di riparazione 0. OpenCode con il modello della rotazione
+`opencode-go/subq-savant-1.4-free` (SUBQ-IMPLEMENTATORE, 2026-12-16;
+fornitore Subquadratic). Base del passo `985f7b63`. Riga 290
+dell'inventario, `rem-0063/cycle13-review-fix-20261120/registry-check.py`: il
+trasferimento completo delle righe residue, una per iterazione, adottato con
+l'opzione 1 di REM-0075-TRANSFER-PERIMETER. Questa iterazione prosegue il
+trasferimento. Scelta della riga: è la prima riga dell'inventario, in ordine
+di tabella, della classe PORT, con sorgente presente in posizione originale e
+digest coincidente, che nessuna sezione precedente del dossier ha portato.
+
+### Inventario residuo rimisurato
+
+Comando: lettura delle righe 111–315 di questo dossier, scarto delle sette
+righe `ops`, verifica della presenza di ciascun percorso nella posizione
+originale `~/.ocor-codex/<percorso>` con `os.path.isfile` senza link e
+confronto dello SHA-256 dichiarato.
+
+Esito: 205 righe di tabella, 198 dopo lo scarto delle sette righe `ops`;
+184 presenti nella posizione originale con digest coincidente; 14 assenti,
+nessun digest difforme. Le quattordici assenze sono quelle già registrate:
+tredici coperte dalle fonti alternative dichiarate all'iterazione 10 e la
+riga 133 `rem-0019-r1m/check_evidence.py`, non elencata là, della cui
+assenza do atto senza attribuirle una copia.
+
+### Sorgente
+
+- `rem-0063/cycle13-review-fix-20261120/registry-check.py`, riga 290
+  dell'inventario, SHA-256
+  `7d5a5aa333740523a5d55557012b247139fc512d7fa40536c4e0e6e473913762`,
+  2720 byte, 49 righe, file regolare senza link nella posizione originale,
+  con digest coincidente; riscontro
+  `assurance/OCOR-DEV-REM-0066-RCCAD/OCOR-DEV-REM-0066.json:1989`.
+- La classificazione dell'iterazione 10 assegna la riga 290 al gruppo
+  «278,290» della classe PORT: «Integrità dei riferimenti al registro e
+  confronto di intestazioni e stati, mantenendo distinte le anomalie
+  storiche». La variante 278 è già stata portata nell'iterazione 81; il
+  gruppo si chiude con questa.
+- Il sorgente legge `EXECUTION_STATE.json`, ricava i task integrati da
+  `completed_evidence_tasks` e dalle righe di `remediation_status` con stato
+  `MERGED` o `INTEGRATED` (esclusi `NOT_MERGED`, `NOT_INTEGRATED`,
+  `AWAITING` e `PENDING`), segnala le anomalie storiche dei blocker chiusi che
+  elencano un task integrato e, per ogni riferimento `evidence` o
+  `po_decision_ref` verso `decision_requests/`, controlla commit, esistenza,
+  discendenza dal branch dichiarato, digest e, per una disposition
+  registrata dopo l'installazione di DR-STATUS-CLOSURE-SYNC, l'intestazione
+  di stato rispetto alla voce del registro. Stampa un referto JSON ed esce 1
+  con almeno un errore d'integrità.
+
+### Port
+
+Solo logica pura, senza processi, Git, Docker, filesystem, rete o tempo
+reale. Modulo nuovo `scripts/evidence_tools/rem0063.py`; i nomi sono
+distinti da quelli dei moduli già presenti.
+
+- `installed_epoch(value)`: il taglio di installazione in secondi Unix, come
+  il sorgente lo calcola da `2026-11-10T00:06:00+01:00`; indipendente dal fuso
+  locale perché l'istante è dichiarato.
+- `integrated_tasks(state)`: task completati più le remediation integrate,
+  in ordine, con le stesse esclusioni del sorgente; le righe non oggetto di
+  `remediation_status` si saltano, come nel sorgente.
+- `scan_registry(state, installed, rev_parse, commit_exists, is_ancestor,
+  show, commit_timestamp)`: il referto del sorgente, con `references`,
+  `headers`, `historical_discrepancies` e `integrity_errors`. Gli accessori
+  restituiscono `None` quando Git non risponde; i fallimenti si registrano
+  fra gli errori d'integrità e la scansione continua.
+- `render(report)`: il testo stampato dal sorgente, chiavi ordinate,
+  indentazione di due e a capo finale.
+- `exit_code(report)`: 1 se il referto ha errori d'integrità, altrimenti 0.
+- Validazione: stato, blocker e riferimenti devono avere i tipi che il
+  sorgente usa; un valore malformato al livello dello stato solleva
+  `ValueError`, l'errore tipizzato del modulo; un riferimento malformato è
+  registrato nel referto come nel sorgente. Il referto consegnato a `render`
+  ed `exit_code` è validato come record chiuso.
+
+### Test
+
+Dal corpo del sorgente, senza importare codice di produzione
+(`reports/tests/test_rem0075_rem0063.py`, 24 funzioni e 47 casi nuovi):
+
+- `test_clean_state_has_no_error`: il record pulito coincide con la
+  trascrizione indipendente del sorgente, nessun errore.
+- `test_both_reference_kinds_are_scanned`.
+- `test_entries_without_a_decision_request_path_are_skipped`.
+- `test_evidence_commit_must_be_full_hex`: quattro forme abbreviate o non
+  esadecimali.
+- `test_abbreviated_disposition_commit_is_resolved_and_noted` e
+  `test_unresolvable_disposition_commit_is_an_integrity_error`.
+- `test_missing_commit_is_an_integrity_error`,
+  `test_commit_off_the_branch_is_an_integrity_error` e
+  `test_evidence_without_a_branch_is_an_integrity_error`.
+- `test_digest_mismatch_is_an_integrity_error` e
+  `test_missing_blob_is_an_integrity_error`.
+- `test_status_header_is_compared_only_after_the_cutoff`.
+- `test_status_header_matching_is_case_insensitive_and_accepts_stato`:
+  quattro forme.
+- `test_status_header_is_searched_in_the_first_twenty_lines`.
+- `test_integrated_tasks_merge_completed_and_remediation_rows` e
+  `test_blocked_tasks_of_a_closed_entry_are_listed_when_integrated`.
+- `test_cutoff_does_not_depend_on_the_local_timezone`.
+- Malformati, tutti rifiutati con `ValueError`:
+  `test_malformed_states_are_refused` (12 casi) e
+  `test_malformed_reports_are_refused` (7 casi);
+  `test_malformed_references_are_recorded` controlla gli errori registrati.
+- `test_non_callable_accessor_is_refused`.
+- `test_render_is_sorted_json_with_a_final_newline` e
+  `test_exit_code_is_one_only_with_errors`.
+- `test_generated_registry_states_match_the_source`: 60 stati generati con
+  seme `190084` e fino a quattro mutazioni ciascuno, confrontati con la
+  trascrizione indipendente del sorgente.
+
+### Limiti
+
+Non esegue Git, non legge il repository e non invoca processi: lo stato è
+decodificato dal chiamante e i contenuti arrivano dagli accessori. Un
+riferimento malformato è registrato invece di fermare la scansione, come nel
+sorgente; lo stato malformato invece è rifiutato. Un commit abbreviato di
+`po_decision_ref` si segnala fra le anomalie storiche dopo la risoluzione.
+Un valore non testuale è rifiutato invece di essere convertito. Rollback per
+revert del passo.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0063.py`.
+Gli SHA-256 delle uscite sono calcolati sul file che raccoglie stdout e stderr.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (modulo ridotto al solo docstring e alla costante, funzioni assenti) | uscita 1, 47 falliti con `AttributeError` | grezza `ea1e58dfd511ded17ee288dc008187cea198fc9a0225539ed0be3113797c2fc3` |
+| GREEN | uscita 0, 47 PASS | grezza `5026791f32670a7c801827dd666303d741fc525b857690cf8d8f6b57acb7bdf4` |
+
+- Regressione `ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py`: 1645 PASS, zero skip (uscita grezza `25e728f8070e5ffd8631c6096a75dd12c45d988679df977a70c69c8fc263ea4a`).
+- Guard dei sei moduli di CI dell'aggregato (`test_generate_contracts_reference_resolution.py`, `test_language_migration_benchmark_harness.py`, `test_qualifying_campaign_guard.py`, `test_fuseki_archive_acquisition.py`, `test_ci_fuseki_archive.py`, `test_local_lane_campaign.py`): 585 PASS, 2 skipped condizionali (uscita grezza `bc4156a36d9e29a68605bef34b435911771d0c71a30b252d01542f03dcc4d6c5`).
+- Guard del teardown kind `reports/tests/test_kind_teardown_observation.py`: 74 PASS, 558 sottocasi (uscita grezza `531acce680d34ef5984fb6ed3d569762eb9f17656ad9af2cba358e53f6dc6b9a`).
+- Guard dell'aggregato `validation-closure`, comando del percorso rapido
+  (`pytest reports/tests -m "not requires_live_stack"` con i cinque
+  `--ignore` degli script di conformità): 3 failed, 4054 passed, 2 skipped,
+  10 deselected, 3613 sottocasi, in 456,13 s (uscita grezza
+  `ff50852221ef0d9f7e5bfcf24a66073bf5129708a5f256591005e28fc10647fe`).
+  I tre fallimenti sono gli stessi registrati alle iterazioni precedenti,
+  preesistenti sul branch e indipendenti da questa modifica:
+  `test_five_ignores_partition_live_stack_from_the_reports_collection`,
+  `test_ncr_plan_006_conforms` e
+  `test_everything_else_is_identical_to_the_0049_task_stage`. Non è PASS.
+- `ruff 0.13.1` sui due file: PASS. `mypy 2.3.1 --strict` sul modulo: PASS.
+- `validate_language_policy.py`: PASS. `validate_rccad.py`: PASS_LOCAL_PRECHECK.
+- `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension`: PASS (37 PASS, 2 NOT_EXECUTED, markdownlint e Mermaid esterni non eseguibili). Sono ammessi nell'elenco dei percorsi `reports/tests/test_rem0075_rem0063.py` e `scripts/evidence_tools/rem0063.py`.
+- `validate_evidence_input_drift.py --root .`: PASS, 75 task e nessuna deriva. `validate_current_evidence_head.py --root .`: PASS. `sha256sum -c inputs/normative/SHA256SUMS`: 8/8 OK.
+
+Modulo `scripts/evidence_tools/rem0063.py`, SHA-256
+`577f5212085b0df9dcf7fad76bc4515c259955c2350ea9938467458e566f2592`; modulo di test SHA-256 `25120e5efe171cc49617767238595045af7d8830681bb519648d6f81e9f1a11c`.
+
+Nessuna campagna in questa iterazione: il perimetro del trasferimento è
+adottato (opzione 1) e la campagna qualificante si esegue quando l'unità è
+completa. Nessun credito alla campagna successiva; sigilli, stato probatorio e
+claim invariati.
