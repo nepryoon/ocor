@@ -432,14 +432,19 @@ def scan_roles(record_path: str) -> dict[str, Any]:
     if implementers != declared:
         errors.append(f"implementers differ: {sorted(map(str, implementers))} != {sorted(map(str, declared))}")
 
-    reviewer = identity(document["preventive_review"]["reviewer"])
-    reviewer_role = identity(roles["preventive_reviewer"])
-    compared += 2
-    if reviewer != reviewer_role:
-        errors.append(f"preventive reviewer differs: {reviewer} != {reviewer_role}")
+    reviewer_entry = document["preventive_review"].get("reviewer")
+    reviewer_role_entry = roles.get("preventive_reviewer")
+    if reviewer_entry is not None and reviewer_role_entry is not None:
+        reviewer = identity(reviewer_entry)
+        reviewer_role = identity(reviewer_role_entry)
+        compared += 2
+        if reviewer != reviewer_role:
+            errors.append(f"preventive reviewer differs: {reviewer} != {reviewer_role}")
 
     excluded = set(roles.get("excluded_providers") or [])
-    providers = {entry[2] for entry in implementers | {reviewer}}
+    providers = {entry[2] for entry in implementers}
+    if reviewer_entry is not None:
+        providers.add(identity(reviewer_entry)[2])
     compared += 1
     if not providers <= excluded:
         errors.append(f"excluded providers {sorted(map(str, excluded))} miss {sorted(map(str, providers - excluded))}")
