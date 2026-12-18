@@ -104,28 +104,6 @@ D04 e D05 seguono la progressione di FABLE52-ALIGNMENT-GUARD-ENFORCEMENT.
 Rollback della fase di inventario mediante abbandono del branch separato.
 Sigilli, gate e claim invariati. Nessun credito di requisito.
 
-### Parita' dei port e tabella delle divergenze volute
-
-Regola adottata con `REM-0075-EVIDENCE-AND-PARITY (2026-12-18)`, opzione C1: un
-port rifiuta con l'errore tipizzato solo dove la sorgente fallisce o il tipo e'
-sbagliato. Ogni forma che la sorgente accetta e che esiste in evidenza sigillata
-conserva l'esito. Ogni divergenza voluta sta nella tabella seguente con il suo
-test. Una differenza che non ha una riga qui e' un difetto, non una divergenza.
-La parita' si misura con il confronto differenziale ripetibile descritto nella
-sezione dell'iterazione della riparazione 1, non con l'impressione che i due
-frammenti si somiglino.
-
-| Port e funzione | Forma | Sorgente | Port | Test |
-| --- | --- | --- | --- | --- |
-| `check_evidence.verify_mutants`, ramo `minimum_mutants == 0` | valore `killed` | accetta qualunque valore vero | rifiuta se `killed` non e' il booleano `True` («mutation probe has survivors») | `test_rem0075_check_evidence.py::test_shared_requalification_rejects_an_empty_mutation_probe` |
-| `check_evidence.verify_mutants`, ramo a soglia | `total`, `killed` | nessun controllo di tipo prima dell'uso | rifiuta se non sono interi non booleani | `test_rem0075_check_evidence.py::test_mutation_probe_rejects_malformed_answers` |
-| `check_evidence.verify_mutants`, ramo a soglia | `restored_blob_equals_head`, `worktree_clean_after`, `head` | nessun controllo di tipo prima dell'uso | rifiuta se i primi due non sono booleani o se `head` non e' testo | `test_rem0075_check_evidence.py::test_mutation_probe_rejects_malformed_answers` |
-| `check_evidence.verify_mutants`, ramo a soglia | probe non oggetto | solleva `AttributeError` | errore tipizzato «mutation probe answers are malformed», valore 0 | `test_rem0075_check_evidence.py::test_threshold_mutation_probe_rejects_a_non_object_without_raising` |
-| `check_evidence.verify_mutants`, ramo di riparazione | `results` | lo legge senza controllarne la forma | rifiuta se non e' una lista di oggetti con `mutant` testo e `killed` booleano | `test_rem0075_check_evidence.py::test_mutation_probe_rejects_malformed_survivors` |
-| `rem0046.remediation_bindings` | `requirement_id` nullo o assente | `str(None)` diventa "None" e non lega alcun requisito | nessun legame | `test_rem0075_rem0046.py::test_remediation_bindings_ignore_a_null_or_absent_requirement_id` |
-| `rem0046.remediation_bindings` | `requirement_id` di tipo diverso da testo e null | `str(value)` e intersezione con il registro | `ValueError` tipizzato | `test_rem0075_rem0046.py::test_remediation_bindings_refuses_malformed_records` |
-| `rem0046.remediation_bindings` | `requirement_id` testuale che non e' un identificativo di requisito | nessun legame, senza errore | `ValueError` tipizzato | `test_rem0075_rem0046.py::test_remediation_bindings_refuse_a_text_that_is_not_a_requirement` |
-
 ## Sorgenti da ricondurre alle prove
 
 | Famiglia | Sorgente | SHA-256 osservato | Riscontro |
@@ -335,6 +313,28 @@ frammenti si somiglino.
 | supply | `rem-0041-overlay/supply_chain.py` | `d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e` | `assurance/OCOR-DEV-REM-0041-RCCAD/scenario-overlay/OCOR-DEV-REM-0041.scenario-overlay.json:1232` |
 | supply | `rem-0041/supply_chain.py` | `d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e` | `assurance/OCOR-DEV-REM-0041-RCCAD/OCOR-DEV-REM-0041.json:1170` |
 | supply | `rem-0042/supply_chain.py` | `d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e` | `assurance/OCOR-DEV-REM-0037-RCCAD/OCOR-DEV-REM-0037.json:2270` |
+
+### Parita' dei port e tabella delle divergenze volute
+
+Regola adottata con `REM-0075-EVIDENCE-AND-PARITY (2026-12-18)`, opzione C1: un
+port rifiuta con l'errore tipizzato solo dove la sorgente fallisce o il tipo e'
+sbagliato. Ogni forma che la sorgente accetta e che esiste in evidenza sigillata
+conserva l'esito. Ogni divergenza voluta sta nella tabella seguente con il suo
+test. Una differenza che non ha una riga qui e' un difetto, non una divergenza.
+La parita' si misura con il confronto differenziale ripetibile descritto nella
+sezione dell'iterazione della riparazione 1, non con l'impressione che i due
+frammenti si somiglino.
+
+| Port e funzione | Forma | Sorgente | Port | Test |
+| --- | --- | --- | --- | --- |
+| `check_evidence.verify_mutants`, ramo `minimum_mutants == 0` | valore `killed` | accetta qualunque valore vero | rifiuta se `killed` non e' il booleano `True` («mutation probe has survivors») | `test_rem0075_check_evidence.py::test_shared_requalification_rejects_an_empty_mutation_probe` |
+| `check_evidence.verify_mutants`, ramo a soglia | `total`, `killed` | nessun controllo di tipo prima dell'uso | rifiuta se non sono interi non booleani | `test_rem0075_check_evidence.py::test_mutation_probe_rejects_malformed_answers` |
+| `check_evidence.verify_mutants`, ramo a soglia | `restored_blob_equals_head`, `worktree_clean_after`, `head` | nessun controllo di tipo prima dell'uso | rifiuta se i primi due non sono booleani o se `head` non e' testo | `test_rem0075_check_evidence.py::test_mutation_probe_rejects_malformed_answers` |
+| `check_evidence.verify_mutants`, ramo a soglia | probe non oggetto | solleva `AttributeError` | errore tipizzato «mutation probe answers are malformed», valore 0 | `test_rem0075_check_evidence.py::test_threshold_mutation_probe_rejects_a_non_object_without_raising` |
+| `check_evidence.verify_mutants`, ramo di riparazione | `results` | lo legge senza controllarne la forma | rifiuta se non e' una lista di oggetti con `mutant` testo e `killed` booleano | `test_rem0075_check_evidence.py::test_mutation_probe_rejects_malformed_survivors` |
+| `rem0046.remediation_bindings` | `requirement_id` nullo o assente | `str(None)` diventa "None" e non lega alcun requisito | nessun legame | `test_rem0075_rem0046.py::test_remediation_bindings_ignore_a_null_or_absent_requirement_id` |
+| `rem0046.remediation_bindings` | `requirement_id` di tipo diverso da testo e null | `str(value)` e intersezione con il registro | `ValueError` tipizzato | `test_rem0075_rem0046.py::test_remediation_bindings_refuses_malformed_records` |
+| `rem0046.remediation_bindings` | `requirement_id` testuale che non e' un identificativo di requisito | nessun legame, senza errore | `ValueError` tipizzato | `test_rem0075_rem0046.py::test_remediation_bindings_refuse_a_text_that_is_not_a_requirement` |
 
 ## Citazioni senza acquisizione dei byte
 
@@ -11883,6 +11883,494 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
 {
  "files": [
   {
+   "bytes": 19305,
+   "execution_commit": "12c72a7c3b6ae1bf2c51eda6d60a5d084089fdd7",
+   "kind": "test",
+   "origins": [],
+   "path": "reports/tests/test_rem0075_ast_compare.py",
+   "scan": {
+    "classes": [
+     "email"
+    ],
+    "redactions": 0,
+    "result": "REVIEW"
+   },
+   "sha256": "e82753c1b4d82b4a40915b8f9e256d2f875c093f5ee1dcf0e1c2df185e7a2438"
+  },
+  {
+   "bytes": 48838,
+   "execution_commit": "f90535699cc6a9463e06de4366d9ce4a88fd82a5",
+   "kind": "test",
+   "origins": [
+    {
+     "inventory_line": 189,
+     "path": "rem-0049-tools/build_evidence.py",
+     "sha256": "01f646046f909ec1d44107cc30e281356b5feb9649427f8178e563542aea2654"
+    },
+    {
+     "inventory_line": 190,
+     "path": "rem-0051-r1-tools/build_evidence.py",
+     "sha256": "0fedf2836c228db987eb3a90a1c6dca2653f97706819802fa1cd0c5cc8a1c82f"
+    },
+    {
+     "inventory_line": 193,
+     "path": "rem-0052-tools/build_evidence.py",
+     "sha256": "6b9385384dc284099fa7a72d15e1f6b5de18bccce17b20e3655ecc74a247d04d"
+    },
+    {
+     "inventory_line": 194,
+     "path": "rem-0053-tools/build_evidence.py",
+     "sha256": "1542cea52cbb948c49b978b742d27e15689573b73add93ec115c688acabdf7d9"
+    },
+    {
+     "inventory_line": 195,
+     "path": "rem-0054-tools/build_evidence.py",
+     "sha256": "a81b92ef2b502d1f63e2585d90de52d5c5d108079fda089a874b519d423edfc4"
+    },
+    {
+     "inventory_line": 196,
+     "path": "rem-0054-tools/build_evidence_cycle1.py",
+     "sha256": "5022d4ba50e42bebc9a420cef3811dd39c51b5403dce47830c93d32ad5423a6c"
+    }
+   ],
+   "path": "reports/tests/test_rem0075_build_0061.py",
+   "scan": {
+    "classes": [],
+    "redactions": 0,
+    "result": "PASS"
+   },
+   "sha256": "97a7bd7fb686aefa9a4631b2f89bd53b87c17423d3df06c65d009e2e8f522edf"
+  },
+  {
+   "bytes": 62955,
+   "execution_commit": "ccf1447c651d73f1285fff54236717a72dc91f42",
+   "kind": "test",
+   "origins": [],
+   "path": "reports/tests/test_rem0075_check_evidence.py",
+   "scan": {
+    "classes": [],
+    "redactions": 0,
+    "result": "PASS"
+   },
+   "sha256": "57b1011409b6637048461de1e3b372633557036f2479ebbd3e72d0e09012c5e4"
+  },
+  {
+   "bytes": 6724,
+   "execution_commit": "98056b58d0b2aad0406bfdf6c346d3fbdb73bc1f",
+   "kind": "test",
+   "origins": [],
+   "path": "reports/tests/test_rem0075_register_control_plane.py",
+   "scan": {
+    "classes": [],
+    "redactions": 0,
+    "result": "PASS"
+   },
+   "sha256": "8e25a4fd51728835e024a98a83b096e511ab4876964a9515c806a72ae8971bd3"
+  },
+  {
+   "bytes": 9902,
+   "execution_commit": "f5ec2e48632266e7b799bbed702be464b8e39272",
+   "kind": "test",
+   "origins": [],
+   "path": "reports/tests/test_rem0075_registration.py",
+   "scan": {
+    "classes": [
+     "email"
+    ],
+    "redactions": 0,
+    "result": "REVIEW"
+   },
+   "sha256": "9b8ceda68a652448b6743d0a0ccd3839d50701758625a27892f3d527dfbe4059"
+  },
+  {
+   "bytes": 28988,
+   "execution_commit": "7d7857f97c82fe93be10adc2a7bf557f1994be72",
+   "kind": "test",
+   "origins": [],
+   "path": "reports/tests/test_rem0075_rem0017.py",
+   "scan": {
+    "classes": [],
+    "redactions": 0,
+    "result": "PASS"
+   },
+   "sha256": "6913baad86e9ee935f70990c0327f0379ef871ff7febc082330d524919e4b9b6"
+  },
+  {
+   "bytes": 331511,
+   "execution_commit": "da223b276224622c80c75aa7bf88894c34ca2ec8",
+   "kind": "test",
+   "origins": [
+    {
+     "inventory_line": 146,
+     "path": "ocor-dev-0051-repair1/campaign/mutation_probe.py",
+     "sha256": "76805faa60ffc7b1fba70528994822b41fd7cc79f1bca717747ba760dd425fce"
+    },
+    {
+     "inventory_line": 151,
+     "path": "ocor-dev-0056/repair1/mutation_probe.py",
+     "sha256": "6adc91b060d2b1f69ab1fa8c7222fe6aeccd62757b21486cbe8a9c9b01d1e67e"
+    },
+    {
+     "inventory_line": 152,
+     "path": "ocor-dev-0058/repair2/mutation_probe.py",
+     "sha256": "a1ca988489126e7cf47e832d2f8c0ac695d7f14bcd77d59bbe8ede977cd2d1b9"
+    },
+    {
+     "inventory_line": 153,
+     "path": "ocor-dev-0059/repair1/mutation_probe.py",
+     "sha256": "0de9938219feaf430e14f5d0f3409e62804206462a95a3b8bfaaa0de21035fee"
+    },
+    {
+     "inventory_line": 154,
+     "path": "ocor-dev-rem-0069/pregate-80a2c854/record_exit_read.py",
+     "sha256": "a75a106f44eec739a18ce9aa8b880b6c495d8dfea1ad1fda875c8d8bb668b7e9"
+    },
+    {
+     "inventory_line": 174,
+     "path": "repair0049c7/resume-20261007T1128/check_local_fuseki_identity.py",
+     "sha256": "8e7181f15726636732a96a14933a6f20cb3d092f74a4e8a8027493fc14ae56df"
+    },
+    {
+     "inventory_line": 175,
+     "path": "repair0049c8/red_probe.py",
+     "sha256": "fe9353cdfc0ebbb5fd89a3a42c92fcabe9fc0ad0880dab7eff5b6b569b6c5d82"
+    },
+    {
+     "inventory_line": 177,
+     "path": "rvw03-audit-20261012/probe.py",
+     "sha256": "350797f5344adf50a23f61c93dc7cace9374a8c66283f9e6797c2571c15593ec"
+    },
+    {
+     "inventory_line": 280,
+     "path": "rem-0060/iter6/coherence_scan.py",
+     "sha256": "fa17106063c170651cfe60201342097dbe47fcd69922129de962c3cdb3c498ff"
+    },
+    {
+     "inventory_line": 284,
+     "path": "rem-0063/cycle10-contract-final/scan_roles.py",
+     "sha256": "0cd2211dab63b4a1b6b51184e7eac9877a1c2debc886957b16f035a039b0cada"
+    },
+    {
+     "inventory_line": 285,
+     "path": "rem-0063/cycle10-phase-a-review2/scan_roles.py",
+     "sha256": "75dde34a23472632846b3636207fb8490e9dc361342e8bbfa59117f081401320"
+    },
+    {
+     "inventory_line": 286,
+     "path": "rem-0063/cycle11/role_scan_cycle11.py",
+     "sha256": "81e7a6fa12c51817d443782a168aa42f66e0910690dbe50b62873d3d3dda7119"
+    },
+    {
+     "inventory_line": 287,
+     "path": "rem-0063/cycle12/role_scan_cycle12.py",
+     "sha256": "fe35ddddbf5ce27a174e2958281c356edaaf6eed2e74ab5670fb406cea184ae1"
+    },
+    {
+     "inventory_line": 288,
+     "path": "rem-0063/cycle12/role_scan_cycle12_review.py",
+     "sha256": "da00cc69e6c8bb8abd4558392267a0d59e7eac1d14a99328cb856e9a825c8db5"
+    },
+    {
+     "inventory_line": 289,
+     "path": "rem-0063/cycle12/role_scan_cycle12c.py",
+     "sha256": "6a0fc24d6d67c3661113da0d58c980da41266ba16a0f28f1ac980ef65b5e4041"
+    },
+    {
+     "inventory_line": 291,
+     "path": "rem-0063/cycle13-review-fix-20261120/role-scan.py",
+     "sha256": "d737d7ff5efa0ded69541d7d266e1a8a74744c0083b24e8c33483edf958803ba"
+    },
+    {
+     "inventory_line": 293,
+     "path": "rem-0063/cycle9/role_scan_cycle9.py",
+     "sha256": "ffaac62a4713f12e9e4fffa0bcdc5243c1045617eab22933262c3b50fcc1da6d"
+    },
+    {
+     "inventory_line": 294,
+     "path": "rem-0063/cycle9/role_scan_cycle9_repair.py",
+     "sha256": "6edcc5e6786e397fd0a1755a34d2265a06a0db734cbf411475d8a579923ba93f"
+    }
+   ],
+   "path": "reports/tests/test_rem0075_rem0019.py",
+   "scan": {
+    "classes": [],
+    "redactions": 0,
+    "result": "PASS"
+   },
+   "sha256": "09085b582ae649774089aaac708e7630e4dc5eda0d85cd7a204024fa12f68ead"
+  },
+  {
+   "bytes": 16027,
+   "execution_commit": "b65016324423e816b5354b3aeb059a9eeb0137eb",
+   "kind": "test",
+   "origins": [],
+   "path": "reports/tests/test_rem0075_rem0046.py",
+   "scan": {
+    "classes": [],
+    "redactions": 0,
+    "result": "PASS"
+   },
+   "sha256": "011834d80d74bf36a8feeb77ebb69342c76a28a77d4357ed003e2caba3a79301"
+  },
+  {
+   "bytes": 4206,
+   "execution_commit": "b60b11c267a4cfd9ab8c94cf156c2527a9b5fa0d",
+   "kind": "test",
+   "origins": [],
+   "path": "reports/tests/test_rem0075_rem0053.py",
+   "scan": {
+    "classes": [],
+    "redactions": 0,
+    "result": "PASS"
+   },
+   "sha256": "1825305355bd81b4dcd01e4f46aaa6a0677fbb56fa389dc256acbaff64bdae74"
+  },
+  {
+   "bytes": 7547,
+   "execution_commit": "123c194df9ccf4cbe878ae3adcb62114f92bfe11",
+   "kind": "test",
+   "origins": [],
+   "path": "reports/tests/test_rem0075_rem0054.py",
+   "scan": {
+    "classes": [],
+    "redactions": 0,
+    "result": "PASS"
+   },
+   "sha256": "f88d8d2ce153caa84b18861af2b06f237e23db869c1f9baf20e277c3434c7108"
+  },
+  {
+   "bytes": 11585,
+   "execution_commit": "ffb79c6a59a4b52a2feabd5baadfce41a7b67464",
+   "kind": "test",
+   "origins": [
+    {
+     "inventory_line": 162,
+     "path": "rem-0056/iter2/ratelimit.py",
+     "sha256": "873678663953c9c25c359e37641466a01e8c064441a843bf04221cd91c3cee85"
+    }
+   ],
+   "path": "reports/tests/test_rem0075_rem0056.py",
+   "scan": {
+    "classes": [],
+    "redactions": 0,
+    "result": "PASS"
+   },
+   "sha256": "e5a94ff4d90ec2aa70650807148b0194348b50bc4a65e808eedcb9addb7b55c2"
+  },
+  {
+   "bytes": 18758,
+   "execution_commit": "e1362d787ad8c640ac40b730ab2785f8b6fd3663",
+   "kind": "test",
+   "origins": [],
+   "path": "reports/tests/test_rem0075_rem0059.py",
+   "scan": {
+    "classes": [],
+    "redactions": 0,
+    "result": "PASS"
+   },
+   "sha256": "7c5d7066e9ba1383253a4123dcd3c943e48b56eac5bbc30daae589e6e90f39e1"
+  },
+  {
+   "bytes": 54226,
+   "execution_commit": "985f7b63e8d8205398328e7df114946b4e1fc17c",
+   "kind": "test",
+   "origins": [
+    {
+     "inventory_line": 279,
+     "path": "rem-0060/iter6/cell_scan.py",
+     "sha256": "9cc2f9a5565016f830ec2a0ad5298b70701ec40c8d09e1b4489ea0979b235eb6"
+    },
+    {
+     "inventory_line": 280,
+     "path": "rem-0060/iter6/coherence_scan.py",
+     "sha256": "fa17106063c170651cfe60201342097dbe47fcd69922129de962c3cdb3c498ff"
+    }
+   ],
+   "path": "reports/tests/test_rem0075_rem0060.py",
+   "scan": {
+    "classes": [],
+    "redactions": 0,
+    "result": "PASS"
+   },
+   "sha256": "95f6b9589b7220aa5029074f00d561780e772c2de6ca5cb156347862f77c495c"
+  },
+  {
+   "bytes": 29622,
+   "execution_commit": "f90535699cc6a9463e06de4366d9ce4a88fd82a5",
+   "kind": "test",
+   "origins": [
+    {
+     "inventory_line": 281,
+     "path": "rem-0062/allowlist_precheck.py",
+     "sha256": "9b9fbf088291742c387d02b8eb7965d5c5fece1afd14b4bbf127115aa3d2f117"
+    },
+    {
+     "inventory_line": 282,
+     "path": "rem-0062/path_inventory.py",
+     "sha256": "ab95dc0fb891189dc8849b2558d69d8f19cb7e614a0618314b2499d005e74f8c"
+    },
+    {
+     "inventory_line": 283,
+     "path": "rem-0062/scan_self_check.py",
+     "sha256": "8b5aa4d11db493a549296409210be83ebe603f765a6cf70e3f7f3ce46ef11a1e"
+    }
+   ],
+   "path": "reports/tests/test_rem0075_rem0062.py",
+   "scan": {
+    "classes": [],
+    "redactions": 0,
+    "result": "PASS"
+   },
+   "sha256": "8a15414767b7f3954ea775238103a7d0fca39e8cf3c60e3fa6abe57555247934"
+  },
+  {
+   "bytes": 41427,
+   "execution_commit": "784f51c598de4720324e88fc37264a3b8aff2fdb",
+   "kind": "test",
+   "origins": [],
+   "path": "reports/tests/test_rem0075_rem0063.py",
+   "scan": {
+    "classes": [],
+    "redactions": 0,
+    "result": "PASS"
+   },
+   "sha256": "aa79ce9ede7070143a4eea01c72a2a5eb303447be9ef63fcb5266d275783a088"
+  },
+  {
+   "bytes": 36535,
+   "execution_commit": "df6a0f8f13d505a87f046479cb5eab3c02a976d6",
+   "kind": "test",
+   "origins": [
+    {
+     "inventory_line": 296,
+     "path": "rem-0064/scan_roles.py",
+     "sha256": "d2ea470d0ad4dc791e65604314abc0f81df0cd5cc76a5934f9164ae145a9d885"
+    }
+   ],
+   "path": "reports/tests/test_rem0075_rem0064.py",
+   "scan": {
+    "classes": [],
+    "redactions": 0,
+    "result": "PASS"
+   },
+   "sha256": "1a2dc754318112ed5631c30e31deaead9e367b4341acf7f4f806a83146b54709"
+  },
+  {
+   "bytes": 39188,
+   "execution_commit": "a91252c126247a4dd59005cd2ad312b348a8ff47",
+   "kind": "test",
+   "origins": [
+    {
+     "inventory_line": 298,
+     "path": "rem-0068-ciclo1/record/scans.py",
+     "sha256": "4f7c9ff7e24c99fc0b2099a6b9ce148a7919f27728102d306591fb6d612f32fd"
+    }
+   ],
+   "path": "reports/tests/test_rem0075_rem0068.py",
+   "scan": {
+    "classes": [],
+    "redactions": 0,
+    "result": "PASS"
+   },
+   "sha256": "40b5a0dd9608360a0aa870d3c783faba220bacc713f5054f02e7725075385263"
+  },
+  {
+   "bytes": 12889,
+   "execution_commit": "bc3eb3c778f1e24f68a68ccf22a897ea1281aa7d",
+   "kind": "test",
+   "origins": [],
+   "path": "reports/tests/test_rem0075_rem0070.py",
+   "scan": {
+    "classes": [],
+    "redactions": 0,
+    "result": "PASS"
+   },
+   "sha256": "3acc97c751482861eb5f30c5417fec4b2a8c3d8aa424141ade09b6e4bd678539"
+  },
+  {
+   "bytes": 7143,
+   "execution_commit": "1e05fd220a68087e26ea590630aab32d3bd3a4f1",
+   "kind": "test",
+   "origins": [],
+   "path": "reports/tests/test_rem0075_rem0071.py",
+   "scan": {
+    "classes": [],
+    "redactions": 0,
+    "result": "PASS"
+   },
+   "sha256": "85d94993de29d3cb978702ee58fcdba4141e49a442d0019fad5c15d5453b8a79"
+  },
+  {
+   "bytes": 18565,
+   "execution_commit": "d676d69ec1896589e113446f7178c4daec4cf8ad",
+   "kind": "test",
+   "origins": [],
+   "path": "reports/tests/test_rem0075_repair7.py",
+   "scan": {
+    "classes": [],
+    "redactions": 0,
+    "result": "PASS"
+   },
+   "sha256": "c6f86c1c4ba22e8bc0f45c91bb77adfb394353612f488b0984609332b1380110"
+  },
+  {
+   "bytes": 16382,
+   "execution_commit": "b65016324423e816b5354b3aeb059a9eeb0137eb",
+   "kind": "test",
+   "origins": [],
+   "path": "reports/tests/test_rem0075_spire_live_denials.py",
+   "scan": {
+    "classes": [],
+    "redactions": 0,
+    "result": "PASS"
+   },
+   "sha256": "6528e4295e69ed41c4f5481301572b6e15653876fb49d8e8ba93937231f3c601"
+  },
+  {
+   "bytes": 11661,
+   "execution_commit": "f90535699cc6a9463e06de4366d9ce4a88fd82a5",
+   "kind": "test",
+   "origins": [
+    {
+     "inventory_line": 310,
+     "path": "ocor-dev-rem-0069/pregate-80a2c854/supply_scan.py",
+     "sha256": "d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e"
+    },
+    {
+     "inventory_line": 311,
+     "path": "ocor-dev-rem-0069/pregate-eaae5f0/supply_scan.py",
+     "sha256": "d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e"
+    },
+    {
+     "inventory_line": 312,
+     "path": "rem-0040/supply_chain.py",
+     "sha256": "d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e"
+    },
+    {
+     "inventory_line": 313,
+     "path": "rem-0041-overlay/supply_chain.py",
+     "sha256": "d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e"
+    },
+    {
+     "inventory_line": 314,
+     "path": "rem-0041/supply_chain.py",
+     "sha256": "d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e"
+    },
+    {
+     "inventory_line": 315,
+     "path": "rem-0042/supply_chain.py",
+     "sha256": "d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e"
+    }
+   ],
+   "path": "reports/tests/test_rem0075_supply_chain.py",
+   "scan": {
+    "classes": [],
+    "redactions": 0,
+    "result": "PASS"
+   },
+   "sha256": "1876edf1798cc716e0e2815bf72f26e14779d6cc4f37531de3d5653b312186d7"
+  },
+  {
    "bytes": 13302,
    "execution_commit": "d541efccc0c13ece8c0fa3952b8913bc86702a04",
    "kind": "tool",
@@ -12589,481 +13077,6 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
     "result": "PASS"
    },
    "sha256": "013489e8f12539fe3360b8714b075ffedf04ad4e8af5982a14b5f8ea6d50fa68"
-  },
-  {
-   "bytes": 19305,
-   "execution_commit": "12c72a7c3b6ae1bf2c51eda6d60a5d084089fdd7",
-   "kind": "test",
-   "origins": [],
-   "path": "reports/tests/test_rem0075_ast_compare.py",
-   "scan": {
-    "classes": [
-     "email"
-    ],
-    "redactions": 0,
-    "result": "REVIEW"
-   },
-   "sha256": "e82753c1b4d82b4a40915b8f9e256d2f875c093f5ee1dcf0e1c2df185e7a2438"
-  },
-  {
-   "bytes": 48838,
-   "execution_commit": "f90535699cc6a9463e06de4366d9ce4a88fd82a5",
-   "kind": "test",
-   "origins": [
-    {
-     "inventory_line": 189,
-     "path": "rem-0049-tools/build_evidence.py",
-     "sha256": "01f646046f909ec1d44107cc30e281356b5feb9649427f8178e563542aea2654"
-    },
-    {
-     "inventory_line": 190,
-     "path": "rem-0051-r1-tools/build_evidence.py",
-     "sha256": "0fedf2836c228db987eb3a90a1c6dca2653f97706819802fa1cd0c5cc8a1c82f"
-    },
-    {
-     "inventory_line": 193,
-     "path": "rem-0052-tools/build_evidence.py",
-     "sha256": "6b9385384dc284099fa7a72d15e1f6b5de18bccce17b20e3655ecc74a247d04d"
-    },
-    {
-     "inventory_line": 194,
-     "path": "rem-0053-tools/build_evidence.py",
-     "sha256": "1542cea52cbb948c49b978b742d27e15689573b73add93ec115c688acabdf7d9"
-    },
-    {
-     "inventory_line": 195,
-     "path": "rem-0054-tools/build_evidence.py",
-     "sha256": "a81b92ef2b502d1f63e2585d90de52d5c5d108079fda089a874b519d423edfc4"
-    },
-    {
-     "inventory_line": 196,
-     "path": "rem-0054-tools/build_evidence_cycle1.py",
-     "sha256": "5022d4ba50e42bebc9a420cef3811dd39c51b5403dce47830c93d32ad5423a6c"
-    }
-   ],
-   "path": "reports/tests/test_rem0075_build_0061.py",
-   "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
-   },
-   "sha256": "97a7bd7fb686aefa9a4631b2f89bd53b87c17423d3df06c65d009e2e8f522edf"
-  },
-  {
-   "bytes": 62955,
-   "execution_commit": "ccf1447c651d73f1285fff54236717a72dc91f42",
-   "kind": "test",
-   "origins": [],
-   "path": "reports/tests/test_rem0075_check_evidence.py",
-   "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
-   },
-   "sha256": "57b1011409b6637048461de1e3b372633557036f2479ebbd3e72d0e09012c5e4"
-  },
-  {
-   "bytes": 6724,
-   "execution_commit": "98056b58d0b2aad0406bfdf6c346d3fbdb73bc1f",
-   "kind": "test",
-   "origins": [],
-   "path": "reports/tests/test_rem0075_register_control_plane.py",
-   "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
-   },
-   "sha256": "8e25a4fd51728835e024a98a83b096e511ab4876964a9515c806a72ae8971bd3"
-  },
-  {
-   "bytes": 9902,
-   "execution_commit": "f5ec2e48632266e7b799bbed702be464b8e39272",
-   "kind": "test",
-   "origins": [],
-   "path": "reports/tests/test_rem0075_registration.py",
-   "scan": {
-    "classes": [
-     "email"
-    ],
-    "redactions": 0,
-    "result": "REVIEW"
-   },
-   "sha256": "9b8ceda68a652448b6743d0a0ccd3839d50701758625a27892f3d527dfbe4059"
-  },
-  {
-   "bytes": 28988,
-   "execution_commit": "7d7857f97c82fe93be10adc2a7bf557f1994be72",
-   "kind": "test",
-   "origins": [],
-   "path": "reports/tests/test_rem0075_rem0017.py",
-   "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
-   },
-   "sha256": "6913baad86e9ee935f70990c0327f0379ef871ff7febc082330d524919e4b9b6"
-  },
-  {
-   "bytes": 331511,
-   "execution_commit": "da223b276224622c80c75aa7bf88894c34ca2ec8",
-   "kind": "test",
-   "origins": [
-    {
-     "inventory_line": 146,
-     "path": "ocor-dev-0051-repair1/campaign/mutation_probe.py",
-     "sha256": "76805faa60ffc7b1fba70528994822b41fd7cc79f1bca717747ba760dd425fce"
-    },
-    {
-     "inventory_line": 151,
-     "path": "ocor-dev-0056/repair1/mutation_probe.py",
-     "sha256": "6adc91b060d2b1f69ab1fa8c7222fe6aeccd62757b21486cbe8a9c9b01d1e67e"
-    },
-    {
-     "inventory_line": 152,
-     "path": "ocor-dev-0058/repair2/mutation_probe.py",
-     "sha256": "a1ca988489126e7cf47e832d2f8c0ac695d7f14bcd77d59bbe8ede977cd2d1b9"
-    },
-    {
-     "inventory_line": 153,
-     "path": "ocor-dev-0059/repair1/mutation_probe.py",
-     "sha256": "0de9938219feaf430e14f5d0f3409e62804206462a95a3b8bfaaa0de21035fee"
-    },
-    {
-     "inventory_line": 154,
-     "path": "ocor-dev-rem-0069/pregate-80a2c854/record_exit_read.py",
-     "sha256": "a75a106f44eec739a18ce9aa8b880b6c495d8dfea1ad1fda875c8d8bb668b7e9"
-    },
-    {
-     "inventory_line": 174,
-     "path": "repair0049c7/resume-20261007T1128/check_local_fuseki_identity.py",
-     "sha256": "8e7181f15726636732a96a14933a6f20cb3d092f74a4e8a8027493fc14ae56df"
-    },
-    {
-     "inventory_line": 175,
-     "path": "repair0049c8/red_probe.py",
-     "sha256": "fe9353cdfc0ebbb5fd89a3a42c92fcabe9fc0ad0880dab7eff5b6b569b6c5d82"
-    },
-    {
-     "inventory_line": 177,
-     "path": "rvw03-audit-20261012/probe.py",
-     "sha256": "350797f5344adf50a23f61c93dc7cace9374a8c66283f9e6797c2571c15593ec"
-    },
-    {
-     "inventory_line": 280,
-     "path": "rem-0060/iter6/coherence_scan.py",
-     "sha256": "fa17106063c170651cfe60201342097dbe47fcd69922129de962c3cdb3c498ff"
-    },
-    {
-     "inventory_line": 284,
-     "path": "rem-0063/cycle10-contract-final/scan_roles.py",
-     "sha256": "0cd2211dab63b4a1b6b51184e7eac9877a1c2debc886957b16f035a039b0cada"
-    },
-    {
-     "inventory_line": 285,
-     "path": "rem-0063/cycle10-phase-a-review2/scan_roles.py",
-     "sha256": "75dde34a23472632846b3636207fb8490e9dc361342e8bbfa59117f081401320"
-    },
-    {
-     "inventory_line": 286,
-     "path": "rem-0063/cycle11/role_scan_cycle11.py",
-     "sha256": "81e7a6fa12c51817d443782a168aa42f66e0910690dbe50b62873d3d3dda7119"
-    },
-    {
-     "inventory_line": 287,
-     "path": "rem-0063/cycle12/role_scan_cycle12.py",
-     "sha256": "fe35ddddbf5ce27a174e2958281c356edaaf6eed2e74ab5670fb406cea184ae1"
-    },
-    {
-     "inventory_line": 288,
-     "path": "rem-0063/cycle12/role_scan_cycle12_review.py",
-     "sha256": "da00cc69e6c8bb8abd4558392267a0d59e7eac1d14a99328cb856e9a825c8db5"
-    },
-    {
-     "inventory_line": 289,
-     "path": "rem-0063/cycle12/role_scan_cycle12c.py",
-     "sha256": "6a0fc24d6d67c3661113da0d58c980da41266ba16a0f28f1ac980ef65b5e4041"
-    },
-    {
-     "inventory_line": 291,
-     "path": "rem-0063/cycle13-review-fix-20261120/role-scan.py",
-     "sha256": "d737d7ff5efa0ded69541d7d266e1a8a74744c0083b24e8c33483edf958803ba"
-    },
-    {
-     "inventory_line": 293,
-     "path": "rem-0063/cycle9/role_scan_cycle9.py",
-     "sha256": "ffaac62a4713f12e9e4fffa0bcdc5243c1045617eab22933262c3b50fcc1da6d"
-    },
-    {
-     "inventory_line": 294,
-     "path": "rem-0063/cycle9/role_scan_cycle9_repair.py",
-     "sha256": "6edcc5e6786e397fd0a1755a34d2265a06a0db734cbf411475d8a579923ba93f"
-    }
-   ],
-   "path": "reports/tests/test_rem0075_rem0019.py",
-   "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
-   },
-   "sha256": "09085b582ae649774089aaac708e7630e4dc5eda0d85cd7a204024fa12f68ead"
-  },
-  {
-   "bytes": 15412,
-   "execution_commit": "ccf1447c651d73f1285fff54236717a72dc91f42",
-   "kind": "test",
-   "origins": [],
-   "path": "reports/tests/test_rem0075_rem0046.py",
-   "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
-   },
-   "sha256": "260198fc7f03df4348d6561f663991f967c1777563a769bd10961a8dc3419d23"
-  },
-  {
-   "bytes": 4206,
-   "execution_commit": "b60b11c267a4cfd9ab8c94cf156c2527a9b5fa0d",
-   "kind": "test",
-   "origins": [],
-   "path": "reports/tests/test_rem0075_rem0053.py",
-   "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
-   },
-   "sha256": "1825305355bd81b4dcd01e4f46aaa6a0677fbb56fa389dc256acbaff64bdae74"
-  },
-  {
-   "bytes": 7547,
-   "execution_commit": "123c194df9ccf4cbe878ae3adcb62114f92bfe11",
-   "kind": "test",
-   "origins": [],
-   "path": "reports/tests/test_rem0075_rem0054.py",
-   "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
-   },
-   "sha256": "f88d8d2ce153caa84b18861af2b06f237e23db869c1f9baf20e277c3434c7108"
-  },
-  {
-   "bytes": 11585,
-   "execution_commit": "ffb79c6a59a4b52a2feabd5baadfce41a7b67464",
-   "kind": "test",
-   "origins": [
-    {
-     "inventory_line": 162,
-     "path": "rem-0056/iter2/ratelimit.py",
-     "sha256": "873678663953c9c25c359e37641466a01e8c064441a843bf04221cd91c3cee85"
-    }
-   ],
-   "path": "reports/tests/test_rem0075_rem0056.py",
-   "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
-   },
-   "sha256": "e5a94ff4d90ec2aa70650807148b0194348b50bc4a65e808eedcb9addb7b55c2"
-  },
-  {
-   "bytes": 18758,
-   "execution_commit": "e1362d787ad8c640ac40b730ab2785f8b6fd3663",
-   "kind": "test",
-   "origins": [],
-   "path": "reports/tests/test_rem0075_rem0059.py",
-   "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
-   },
-   "sha256": "7c5d7066e9ba1383253a4123dcd3c943e48b56eac5bbc30daae589e6e90f39e1"
-  },
-  {
-   "bytes": 54226,
-   "execution_commit": "985f7b63e8d8205398328e7df114946b4e1fc17c",
-   "kind": "test",
-   "origins": [
-    {
-     "inventory_line": 279,
-     "path": "rem-0060/iter6/cell_scan.py",
-     "sha256": "9cc2f9a5565016f830ec2a0ad5298b70701ec40c8d09e1b4489ea0979b235eb6"
-    },
-    {
-     "inventory_line": 280,
-     "path": "rem-0060/iter6/coherence_scan.py",
-     "sha256": "fa17106063c170651cfe60201342097dbe47fcd69922129de962c3cdb3c498ff"
-    }
-   ],
-   "path": "reports/tests/test_rem0075_rem0060.py",
-   "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
-   },
-   "sha256": "95f6b9589b7220aa5029074f00d561780e772c2de6ca5cb156347862f77c495c"
-  },
-  {
-   "bytes": 29622,
-   "execution_commit": "f90535699cc6a9463e06de4366d9ce4a88fd82a5",
-   "kind": "test",
-   "origins": [
-    {
-     "inventory_line": 281,
-     "path": "rem-0062/allowlist_precheck.py",
-     "sha256": "9b9fbf088291742c387d02b8eb7965d5c5fece1afd14b4bbf127115aa3d2f117"
-    },
-    {
-     "inventory_line": 282,
-     "path": "rem-0062/path_inventory.py",
-     "sha256": "ab95dc0fb891189dc8849b2558d69d8f19cb7e614a0618314b2499d005e74f8c"
-    },
-    {
-     "inventory_line": 283,
-     "path": "rem-0062/scan_self_check.py",
-     "sha256": "8b5aa4d11db493a549296409210be83ebe603f765a6cf70e3f7f3ce46ef11a1e"
-    }
-   ],
-   "path": "reports/tests/test_rem0075_rem0062.py",
-   "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
-   },
-   "sha256": "8a15414767b7f3954ea775238103a7d0fca39e8cf3c60e3fa6abe57555247934"
-  },
-  {
-   "bytes": 41427,
-   "execution_commit": "784f51c598de4720324e88fc37264a3b8aff2fdb",
-   "kind": "test",
-   "origins": [],
-   "path": "reports/tests/test_rem0075_rem0063.py",
-   "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
-   },
-   "sha256": "aa79ce9ede7070143a4eea01c72a2a5eb303447be9ef63fcb5266d275783a088"
-  },
-  {
-   "bytes": 36535,
-   "execution_commit": "df6a0f8f13d505a87f046479cb5eab3c02a976d6",
-   "kind": "test",
-   "origins": [
-    {
-     "inventory_line": 296,
-     "path": "rem-0064/scan_roles.py",
-     "sha256": "d2ea470d0ad4dc791e65604314abc0f81df0cd5cc76a5934f9164ae145a9d885"
-    }
-   ],
-   "path": "reports/tests/test_rem0075_rem0064.py",
-   "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
-   },
-   "sha256": "1a2dc754318112ed5631c30e31deaead9e367b4341acf7f4f806a83146b54709"
-  },
-  {
-   "bytes": 39188,
-   "execution_commit": "a91252c126247a4dd59005cd2ad312b348a8ff47",
-   "kind": "test",
-   "origins": [
-    {
-     "inventory_line": 298,
-     "path": "rem-0068-ciclo1/record/scans.py",
-     "sha256": "4f7c9ff7e24c99fc0b2099a6b9ce148a7919f27728102d306591fb6d612f32fd"
-    }
-   ],
-   "path": "reports/tests/test_rem0075_rem0068.py",
-   "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
-   },
-   "sha256": "40b5a0dd9608360a0aa870d3c783faba220bacc713f5054f02e7725075385263"
-  },
-  {
-   "bytes": 12889,
-   "execution_commit": "bc3eb3c778f1e24f68a68ccf22a897ea1281aa7d",
-   "kind": "test",
-   "origins": [],
-   "path": "reports/tests/test_rem0075_rem0070.py",
-   "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
-   },
-   "sha256": "3acc97c751482861eb5f30c5417fec4b2a8c3d8aa424141ade09b6e4bd678539"
-  },
-  {
-   "bytes": 7143,
-   "execution_commit": "1e05fd220a68087e26ea590630aab32d3bd3a4f1",
-   "kind": "test",
-   "origins": [],
-   "path": "reports/tests/test_rem0075_rem0071.py",
-   "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
-   },
-   "sha256": "85d94993de29d3cb978702ee58fcdba4141e49a442d0019fad5c15d5453b8a79"
-  },
-  {
-   "bytes": 18565,
-   "execution_commit": "d676d69ec1896589e113446f7178c4daec4cf8ad",
-   "kind": "test",
-   "origins": [],
-   "path": "reports/tests/test_rem0075_repair7.py",
-   "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
-   },
-   "sha256": "c6f86c1c4ba22e8bc0f45c91bb77adfb394353612f488b0984609332b1380110"
-  },
-  {
-   "bytes": 11661,
-   "execution_commit": "f90535699cc6a9463e06de4366d9ce4a88fd82a5",
-   "kind": "test",
-   "origins": [
-    {
-     "inventory_line": 310,
-     "path": "ocor-dev-rem-0069/pregate-80a2c854/supply_scan.py",
-     "sha256": "d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e"
-    },
-    {
-     "inventory_line": 311,
-     "path": "ocor-dev-rem-0069/pregate-eaae5f0/supply_scan.py",
-     "sha256": "d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e"
-    },
-    {
-     "inventory_line": 312,
-     "path": "rem-0040/supply_chain.py",
-     "sha256": "d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e"
-    },
-    {
-     "inventory_line": 313,
-     "path": "rem-0041-overlay/supply_chain.py",
-     "sha256": "d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e"
-    },
-    {
-     "inventory_line": 314,
-     "path": "rem-0041/supply_chain.py",
-     "sha256": "d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e"
-    },
-    {
-     "inventory_line": 315,
-     "path": "rem-0042/supply_chain.py",
-     "sha256": "d575d51b1c89de9acc99110e07e06e109753d683473d25a240e9eec01b20633e"
-    }
-   ],
-   "path": "reports/tests/test_rem0075_supply_chain.py",
-   "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
-   },
-   "sha256": "1876edf1798cc716e0e2815bf72f26e14779d6cc4f37531de3d5653b312186d7"
   }
  ],
  "index_id": "REM-0075-FINAL-FINGERPRINTS",
