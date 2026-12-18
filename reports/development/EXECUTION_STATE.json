@@ -43,7 +43,7 @@
       "sha256": "07ff4af90ac470712cd8a80681ddde2a270bd315d3032f358c3113a58ba29c0d"
     },
     "boundary_oracles_authority": "OCOR-DEV-REM-0073-BOUNDARY-ORACLES",
-    "branch": "governed/ocor-dev-rem-0073-measured-weights",
+    "branch": "governed/ocor-dev-rem-0075-evidence-tools",
     "campaign": "PASS",
     "candidate_branch": "governed/ocor-dev-rem-0073-measured-weights",
     "candidate_branch_evidence": "governed/ocor-dev-rem-0073-measured-weights",
@@ -27257,7 +27257,7 @@
     "verified_head": null,
     "verify_request_id": null,
     "weights_sha256": "65a2e28fe98172b290b9d4185da295e838e468ce63bb16573ce8e6d2bead2d38",
-    "worktree": ".ocor/worktrees/rem-0073-measured-weights",
+    "worktree": ".ocor/worktrees/rem-0075-evidence-tools",
     "worktree_status": "CLEAN"
   },
   "backlog_escalations": {
@@ -44355,6 +44355,40 @@
       "title": "REM-0075, legame fra campagna e HEAD verificato, prova live dei dinieghi SPIRE e parita' dei port",
       "unit_branch": "governed/ocor-dev-rem-0075-evidence-tools",
       "unit_head": "ccf1447c651d73f1285fff54236717a72dc91f42"
+    },
+    {
+      "blocked_tasks": [
+        "OCOR-DEV-REM-0075"
+      ],
+      "created_at": "2026-12-18T15:32:59Z",
+      "decision_level": "NORMATIVE",
+      "evidence": {
+        "branch": "governed/decision-request-rem0075-redesign",
+        "commit": "79b17fc04afad21b9037968b8acd6dad669710c7",
+        "path": "reports/development/decision_requests/REM-0075-REDESIGN.md",
+        "sha256": "248bcdd591bb7a2e0152ac477b78e573eeafd283dc76a81a01ca906ebd5e5ccc"
+      },
+      "id": "REM-0075-REDESIGN",
+      "options": [
+        "A1. Deposito unico, indice esatto e controllo fail-closed con prova positiva.",
+        "A2. Correzione dei soli casi dei due verdetti.",
+        "B1. Segnaposto stabile per gli identificativi SPIFFE con join token.",
+        "B2. Valori conservati, classe dichiarata non segreta.",
+        "B3. Artefatti non depositati."
+      ],
+      "po_decision": null,
+      "published_by": {
+        "agent": "OpenCode",
+        "model": "opencode-go/subq-savant-1.4-free",
+        "provider": "Subquadratic"
+      },
+      "question": "Come si riprogetta il deposito dell'evidenza di OCOR-DEV-REM-0075, dopo che due verdetti consecutivi hanno trovato un bloccante nella classe DEPOSITI-REDATTI, e come si trattano gli identificativi SPIFFE che incorporano il join token?",
+      "recommendation": "Option A1 (B1): deposito unico con indice esatto e controllo fail-closed; segnaposto stabile per gli identificativi SPIFFE con join token.",
+      "status": "OPEN_PO_NORMATIVE_DECISION_REQUIRED",
+      "summary": "I verdetti OCOR-DEV-REM-0075-803ee4035f07-0 e OCOR-DEV-REM-0075-22c7474bf015-1 hanno un bloccante nella stessa classe DEPOSITI-REDATTI: indice di provenienza incompleto, poi byte non redatti, artefatti senza provenienza e scansione, controllo dei digest che verifica solo le voci presenti. La causa comune e' l'assenza di una procedura di deposito versionata, con un controllo fail-closed e con tracce generate. La richiesta offre due opzioni per il deposito e tre per gli identificativi con join token, ciascuna con contratto, esempio e costo.",
+      "title": "REM-0075, riprogettazione del deposito dell'evidenza e del controllo dell'indice",
+      "unit_branch": "governed/ocor-dev-rem-0075-evidence-tools",
+      "unit_head": "22c7474bf015d08a4ffd023e5f3400591fc6622b"
     }
   ],
   "checkpoint_before_rem0080_20261213": {
@@ -88890,8 +88924,8 @@
     "verifier_for_reserve_implementer_tasks": "First eligible provider in the verifier order; all implementers and providers declared in evidence/request; actual process/model/provider in the verdict"
   },
   "mandate_phase_status": "NORMATIVE_CONFORMANCE_PLAN_APPROVED_REMEDIATION_UNITS_IN_ORDER_G6_BEHIND_POINT_11",
-  "next_action": "Riprendere OCOR-DEV-REM-0075 in .ocor/worktrees/rem-0075-evidence-tools dall'HEAD 862aa3a6, ciclo di riparazione 1: scrivere reports/assurance/OCOR-DEV-REM-0075-RCCAD/OCOR-DEV-REM-0075.json con la tabella dell'autocontrollo riga per percorso (22 strumenti, 22 moduli di test; fonti esterne classificate dall'inventario), le scansioni meccaniche di celle e ruoli con comandi, conteggi, errori corretti e digest, e l'indice di provenienza; ammettere record e artefatti nell'allowlist e assestarne il piano prima della campagna. La campagna completa, il legame campagna/HEAD, la prova live SPIRE e la parita' dei port attendono la decisione sulla richiesta REM-0075-EVIDENCE-AND-PARITY (PR #1055). E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
-  "next_executable_action": "Riprendere OCOR-DEV-REM-0075 in .ocor/worktrees/rem-0075-evidence-tools dall'HEAD 862aa3a6, ciclo di riparazione 1: scrivere reports/assurance/OCOR-DEV-REM-0075-RCCAD/OCOR-DEV-REM-0075.json con la tabella dell'autocontrollo riga per percorso (22 strumenti, 22 moduli di test; fonti esterne classificate dall'inventario), le scansioni meccaniche di celle e ruoli con comandi, conteggi, errori corretti e digest, e l'indice di provenienza; ammettere record e artefatti nell'allowlist e assestarne il piano prima della campagna. La campagna completa, il legame campagna/HEAD, la prova live SPIRE e la parita' dei port attendono la decisione sulla richiesta REM-0075-EVIDENCE-AND-PARITY (PR #1055). E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
+  "next_action": "Attendere la decisione su REM-0075-REDESIGN: il NO_GO OCOR-DEV-REM-0075-22c7474bf015-1 ripete la classe DEPOSITI-REDATTI del NO_GO OCOR-DEV-REM-0075-803ee4035f07-0, e DECISIONI-AL-PO (2026-11-16), punto 2, non ammette un ciclo di riparazione 2. Alla decisione, attuare l'opzione adottata sul branch governed/ocor-dev-rem-0075-evidence-tools da 22c7474bf015d08a4ffd023e5f3400591fc6622b, con campagna nuova sull'HEAD finale. Il resto del lavoro segue PERCORSO-G6 (2026-12-10). E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
+  "next_executable_action": "Attendere la decisione su REM-0075-REDESIGN: il NO_GO OCOR-DEV-REM-0075-22c7474bf015-1 ripete la classe DEPOSITI-REDATTI del NO_GO OCOR-DEV-REM-0075-803ee4035f07-0, e DECISIONI-AL-PO (2026-11-16), punto 2, non ammette un ciclo di riparazione 2. Alla decisione, attuare l'opzione adottata sul branch governed/ocor-dev-rem-0075-evidence-tools da 22c7474bf015d08a4ffd023e5f3400591fc6622b, con campagna nuova sull'HEAD finale. Il resto del lavoro segue PERCORSO-G6 (2026-12-10). E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
   "ocor_dev_0055_status": {
     "branch": "task/OCOR-DEV-0055-retention-expiry-revocation-forgetting-legal-hold",
     "candidate_head": "48705277f453d8574eb6fe66c1b035e2f8a506f1",
@@ -139457,6 +139491,10 @@
       },
       "authority": "FABLE52-EVIDENCE-TOOLS-VERSIONING (2026-12-10), PERCORSO-G6 \u00a73, CONTINUITA-OPERATIVA \u00a71",
       "base_sha": "018c04106c8b0094253072518ef7d9ed6a0d1126",
+      "blocked_by": [
+        "REM-0075-REDESIGN"
+      ],
+      "blocking_decision_request": "REM-0075-REDESIGN",
       "branch": "governed/ocor-dev-rem-0075-evidence-tools",
       "builder_0061": {
         "additional_tests": [
@@ -140536,10 +140574,25 @@
         },
         "verify_passed": 14
       },
-      "iteration_note": "iterazione 38 di stima 3, senza limite di iterazioni per decisione del PO. Ciclo di riparazione 1 (NO_GO OCOR-DEV-REM-0075-803ee4035f07-0).",
-      "next_action": "Riprendere OCOR-DEV-REM-0075 in .ocor/worktrees/rem-0075-evidence-tools, iterazione 38 di stima 3, senza limite di iterazioni per decisione del PO, ciclo di riparazione 1 dopo il NO_GO OCOR-DEV-REM-0075-803ee4035f07-0: pubblicata la decision request REM-0075-EVIDENCE-AND-PARITY (PR #1055), che decide il legame campagna/HEAD, la prova live dei dinieghi SPIRE e la regola di parita' dei port; riparati con RED/GREEN il probe vuoto, il probe reale senza results e il requirement_id nullo (head ccf1447c). Prossimo: riprova differenziale di ogni strumento cambiato, indice di provenienza e correzioni del dossier; la suite completa attende la decisione. E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
+      "iteration_note": "iterazione successiva alla 38 di stima 3, senza limite di iterazioni per decisione del PO. Ciclo di riparazione 1 chiuso con NO_GO OCOR-DEV-REM-0075-22c7474bf015-1; nessun ciclo 2 per DECISIONI-AL-PO (2026-11-16), punto 2; unita' bloccata sulla richiesta REM-0075-REDESIGN.",
+      "next_action": "Attendere la decisione su REM-0075-REDESIGN: il NO_GO OCOR-DEV-REM-0075-22c7474bf015-1 ripete la classe DEPOSITI-REDATTI del NO_GO OCOR-DEV-REM-0075-803ee4035f07-0, e DECISIONI-AL-PO (2026-11-16), punto 2, non ammette un ciclo di riparazione 2. Alla decisione, attuare l'opzione adottata sul branch governed/ocor-dev-rem-0075-evidence-tools da 22c7474bf015d08a4ffd023e5f3400591fc6622b, con campagna nuova sull'HEAD finale. Il resto del lavoro segue PERCORSO-G6 (2026-12-10). E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
       "phase": "REPAIR_1_PARITY_AND_EVIDENCE",
       "prior_status_before_20261213": "BLOCKED_ITERATION_LIMIT_PO_DECISION_REQUIRED",
+      "redesign_decision_request": {
+        "analysis": "~/.ocor-codex/analisi/OCOR-DEV-REM-0075-22c7474bf015-1-post-nogo.md",
+        "no_go_verdicts": [
+          {
+            "head": "803ee4035f07b83a74b4fbfbc236ba2a61f562ec",
+            "request_id": "OCOR-DEV-REM-0075-803ee4035f07-0"
+          },
+          {
+            "head": "22c7474bf015d08a4ffd023e5f3400591fc6622b",
+            "request_id": "OCOR-DEV-REM-0075-22c7474bf015-1"
+          }
+        ],
+        "reason": "Bloccante ripetuto nella classe DEPOSITI-REDATTI: tetto dei cicli di DECISIONI-AL-PO (2026-11-16), punto 2.",
+        "request_id": "REM-0075-REDESIGN"
+      },
       "registration": "Disposition Fable gi\u00e0 decisa. Registrazione dopo adozione della PR #599. Rimisurare prima di integrare.",
       "registration_checkpoint": {
         "distinct_remaining_sha256": 155,
@@ -140694,7 +140747,7 @@
         "tool": "scripts/evidence_tools/register_control_plane.py"
       },
       "spire_head": "a444de822100cb00f307ca4553ca793b04405008",
-      "status": "IN_PROGRESS",
+      "status": "BLOCKED_ON_DECISION_REQUEST",
       "supply_comparison": {
         "limitations": "Profilo storico su checkout pulito. Versione indicata dal chiamante. Nessuna modifica al workflow o al registro REM-0034.",
         "report": "reports/assurance/OCOR-DEV-REM-0075-RCCAD/README.md",
@@ -140712,7 +140765,7 @@
       },
       "supply_head": "7b9fa036043900e841011d5db3a8b4556cabef83",
       "title": "Versionamento degli strumenti di evidenza e redazione alla fonte",
-      "updated_at": "2026-12-18T07:00:00Z",
+      "updated_at": "2026-12-18T15:32:59Z",
       "worktree": ".ocor/worktrees/rem-0075-evidence-tools"
     },
     "REM_0076_WORKFLOW_PINNING": {
@@ -158578,7 +158631,7 @@
     "reason": "REM-0072 integrata. Riprende la coda governata.",
     "status": "NOT_TERMINAL"
   },
-  "updated_at": "2026-12-18T07:00:00Z",
+  "updated_at": "2026-12-18T15:32:59Z",
   "verification_queue": [
     {
       "head_sha": "6abdaf37bd5a87fffdaf14652782cf813e7c93ad",
