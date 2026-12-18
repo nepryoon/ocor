@@ -209,3 +209,173 @@ def exit_code(report: object) -> int:
     """The exit status of the source: 1 if the report has an error, else 0."""
     errors = _sequence(_field(_report(report), "errors", "report"), "report.errors")
     return 1 if len(errors) else 0
+
+
+# The cell scan of the self-check table, from row 279 of the inventory.
+CELL_REREAD_COLUMNS = ("strict_decoding", "types_before_conversions", "finite_numbers")
+CELL_ROW_FIELDS = ("file", "function", "paths", "tests")
+CELL_COUNT_KEYS = ("PASS", "FIXED", "N/A", "OTHER")
+CELL_FIXED = re.compile(r"FIXED \([^)]{10,}")
+CELL_PASS = re.compile(r"PASS \(.{10,}")
+CELL_MIN_REASON_WORDS = 6
+
+
+def _cell_row_field(row: Mapping[str, object], key: str) -> str:
+    """A row field: absent reads as empty, as ``row.get`` does in the source."""
+    return _string(row.get(key, ""), key)
+
+
+def _cell_row_tests(row: Mapping[str, object]) -> list[str]:
+    raw = row.get("tests", [])
+    return [_string(item, "tests[]") for item in _sequence(raw, "tests")]
+
+
+def _cell_row_checks(row: Mapping[str, object]) -> dict[str, str]:
+    raw = _mapping(row.get("checks", {}), "checks")
+    checks: dict[str, str] = {}
+    for column, cell in raw.items():
+        checks[column] = _string(cell, f"checks[{column}]")
+    return checks
+
+
+def normalise_collected(stdout: object) -> set[str]:
+    """The collected identifiers as the cell scan reads them.
+
+    Every line that contains ``::`` keeps its part before the first ``[``; an
+    identifier without the ``ocor-runtime/`` or ``reports/`` prefix is taken
+    as relative to ``ocor-runtime``, where pytest may print it.
+    """
+    text = _string(stdout, "stdout")
+    collected: set[str] = set()
+    for raw in text.splitlines():
+        if "::" not in raw:
+            continue
+        node = raw.split("[")[0]
+        if not node.startswith(("ocor-runtime/", "reports/")):
+            node = "ocor-runtime/" + node
+        collected.add(node)
+    return collected
+
+
+def _cell_errors(
+    number: int,
+    column: str,
+    cell: str,
+    rereads: bool,
+    counts: dict[str, int],
+) -> list[str]:
+    errors: list[str] = []
+    text = cell.strip()
+    if text.startswith("N/A"):
+        counts["N/A"] += 1
+        reason = text[3:].lstrip(":- ").strip()
+        if len(reason.split()) < CELL_MIN_REASON_WORDS or not reason.rstrip(")").strip():
+            errors.append(f"row {number} {column}: N/A without a one-sentence reason")
+        if column in CELL_REREAD_COLUMNS and rereads:
+            errors.append(f"row {number} {column}: N/A on a path that re-reads stored data")
+    elif text.startswith("FIXED"):
+        counts["FIXED"] += 1
+        if CELL_FIXED.match(text) is None:
+            errors.append(f"row {number} {column}: FIXED without the class of the defect")
+    elif text.startswith("PASS"):
+        counts["PASS"] += 1
+        if column in CELL_REREAD_COLUMNS and rereads and CELL_PASS.match(text) is None:
+            errors.append(
+                f"row {number} {column}: PASS on a re-reading path without the reason "
+                "or the line that checks the data"
+            )
+    else:
+        counts["OTHER"] += 1
+        errors.append(f"row {number} {column}: cell does not start with PASS, FIXED or N/A")
+    return errors
+
+
+def scan_cells(record: object, collect_stdout: object, collect_exit: object) -> dict[str, object]:
+    """The report of the cell scan over a decoded record and a collection output.
+
+    ``collect_stdout`` is the text ``pytest --collect-only -q`` printed and
+    ``collect_exit`` its exit code. The report has the same keys, in the same
+    order, and the same values as the one the source prints.
+    """
+    document = _mapping(record, "record")
+    self_check = _mapping(
+        _field(document, "input_robustness_self_check", "record"),
+        "input_robustness_self_check",
+    )
+    columns = [
+        _string(column, "columns[]")
+        for column in _sequence(
+            _field(self_check, "columns", "input_robustness_self_check"), "columns"
+        )
+    ]
+    table = _sequence(_field(self_check, "table", "input_robustness_self_check"), "table")
+    stdout = _string(collect_stdout, "collect_stdout")
+    collect_status = _integer(collect_exit, "collect_exit")
+
+    errors: list[str] = []
+    counts = dict.fromkeys(CELL_COUNT_KEYS, 0)
+    cited: set[str] = set()
+    for number, raw_row in enumerate(table, 1):
+        row = _mapping(raw_row, f"table[{number}]")
+        values = {key: _cell_row_field(row, key) for key in CELL_ROW_FIELDS[:3]}
+        tests = _cell_row_tests(row)
+        for key in CELL_ROW_FIELDS:
+            if not (tests if key == "tests" else values[key]):
+                errors.append(f"row {number}: missing {key}")
+        reads_stored = row.get("reads_stored_data")
+        if type(reads_stored) is not bool:
+            errors.append(f"row {number}: reads_stored_data classification missing")
+            reads_stored = False
+        checks = _cell_row_checks(row)
+        if set(checks) != set(columns):
+            errors.append(
+                f"row {number}: columns {sorted(checks)} differ from {sorted(columns)}"
+            )
+        for column, cell in checks.items():
+            errors.extend(_cell_errors(number, column, cell, reads_stored, counts))
+        for test in tests:
+            if "::" not in test:
+                errors.append(f"row {number}: test cited without its function: {test}")
+            else:
+                cited.add(test)
+
+    collected = normalise_collected(stdout)
+    for test in sorted(cited):
+        if test not in collected:
+            errors.append(f"cited test not collected: {test}")
+    return {
+        "rows": len(table),
+        "cells": sum(counts.values()),
+        "counts": counts,
+        "cited_tests": len(cited),
+        "collected_cited": len(cited & collected),
+        "collect_exit": collect_status,
+        "errors": errors,
+    }
+
+
+def _cell_report(value: object) -> Mapping[str, object]:
+    report = _mapping(value, "report")
+    for key in ("rows", "cells", "cited_tests", "collected_cited", "collect_exit"):
+        count = _integer(_field(report, key, "report"), f"report.{key}")
+        if count < 0:
+            raise ValueError(f"report.{key}: negative")
+    counts = _mapping(_field(report, "counts", "report"), "report.counts")
+    for key in CELL_COUNT_KEYS:
+        count = _integer(_field(counts, key, "report.counts"), f"report.counts.{key}")
+        if count < 0:
+            raise ValueError(f"report.counts.{key}: negative")
+    for error in _sequence(_field(report, "errors", "report"), "report.errors"):
+        _string(error, "report.errors[]")
+    return report
+
+
+def render_cell_report(report: object) -> str:
+    """The printed text of the cell scan: indented JSON and a final newline."""
+    return json.dumps(dict(_cell_report(report)), indent=2) + "\n"
+
+
+def cell_exit_code(report: object) -> int:
+    """The exit status of the cell scan: 1 if the report has an error, else 0."""
+    errors = _sequence(_field(_cell_report(report), "errors", "report"), "report.errors")
+    return 1 if len(errors) else 0

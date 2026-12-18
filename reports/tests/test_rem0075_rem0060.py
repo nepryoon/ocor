@@ -608,3 +608,399 @@ def test_render_and_exit_reject_a_malformed_report(tools: Any, report: Any) -> N
         tools.render(report)
     with pytest.raises(ValueError):
         tools.exit_code(report)
+
+
+# The cell scan, from row 279 of the inventory.
+
+CELL_COLUMNS = (
+    "file",
+    "strict_decoding",
+    "types_before_conversions",
+    "finite_numbers",
+    "runtime_errors",
+)
+REREAD = ("strict_decoding", "types_before_conversions", "finite_numbers")
+
+
+def _source_cell_scan(
+    record: dict[str, Any],
+    collect_stdout: str,
+    collect_exit: int,
+) -> dict[str, Any]:
+    """The loop of ``rem-0060/iter6/cell_scan.py``, transcribed."""
+    sc = record["input_robustness_self_check"]
+    cols = list(sc["columns"])
+    errors: list[str] = []
+    counts = {"PASS": 0, "FIXED": 0, "N/A": 0, "OTHER": 0}
+    cited: set[str] = set()
+    for i, row in enumerate(sc["table"], 1):
+        for key in ("file", "function", "paths", "tests"):
+            if not row.get(key):
+                errors.append(f"row {i}: missing {key}")
+        if not isinstance(row.get("reads_stored_data"), bool):
+            errors.append(f"row {i}: reads_stored_data classification missing")
+        checks = row.get("checks", {})
+        if set(checks) != set(cols):
+            errors.append(f"row {i}: columns {sorted(checks)} differ from {sorted(cols)}")
+        for col, cell in checks.items():
+            text = cell.strip()
+            if text.startswith("N/A"):
+                counts["N/A"] += 1
+                reason = text[3:].lstrip(":- ").strip()
+                if len(reason.split()) < 6 or not reason.rstrip(")").strip():
+                    errors.append(f"row {i} {col}: N/A without a one-sentence reason")
+                if col in REREAD and row.get("reads_stored_data"):
+                    errors.append(f"row {i} {col}: N/A on a path that re-reads stored data")
+            elif text.startswith("FIXED"):
+                counts["FIXED"] += 1
+                if not re.match(r"FIXED \([^)]{10,}", text):
+                    errors.append(f"row {i} {col}: FIXED without the class of the defect")
+            elif text.startswith("PASS"):
+                counts["PASS"] += 1
+                if (
+                    col in REREAD
+                    and row.get("reads_stored_data")
+                    and not re.match(r"PASS \(.{10,}", text)
+                ):
+                    errors.append(
+                        f"row {i} {col}: PASS on a re-reading path without the reason "
+                        "or the line that checks the data"
+                    )
+            else:
+                counts["OTHER"] += 1
+                errors.append(f"row {i} {col}: cell does not start with PASS, FIXED or N/A")
+        for t in row.get("tests", []):
+            if "::" not in t:
+                errors.append(f"row {i}: test cited without its function: {t}")
+            else:
+                cited.add(t)
+    collected: set[str] = set()
+    for line in collect_stdout.splitlines():
+        if "::" in line:
+            node = line.split("[")[0]
+            node = (
+                node
+                if node.startswith(("ocor-runtime/", "reports/"))
+                else "ocor-runtime/" + node
+            )
+            collected.add(node)
+    for t in sorted(cited):
+        if t not in collected:
+            errors.append(f"cited test not collected: {t}")
+    return {
+        "rows": len(sc["table"]),
+        "cells": sum(counts.values()),
+        "counts": counts,
+        "cited_tests": len(cited),
+        "collected_cited": len(cited & collected),
+        "collect_exit": collect_exit,
+        "errors": errors,
+    }
+
+
+def _cell(
+    row: int = 1,
+    *,
+    checks: dict[str, str] | None = None,
+    reads: Any = False,
+    tests: list[str] | None = None,
+    **fields: Any,
+) -> dict[str, Any]:
+    entry: dict[str, Any] = {
+        "file": f"module_{row}.py",
+        "function": f"function_{row}",
+        "paths": f"path_{row}",
+        "tests": tests if tests is not None else ["reports/tests/test_x.py::test_one"],
+        "reads_stored_data": reads,
+        "checks": checks
+        if checks is not None
+        else {column: "PASS" for column in CELL_COLUMNS},
+    }
+    entry.update(fields)
+    return entry
+
+
+def _cell_record(*rows: dict[str, Any], columns: tuple[str, ...] = CELL_COLUMNS) -> dict[str, Any]:
+    return {"input_robustness_self_check": {"columns": list(columns), "table": list(rows)}}
+
+
+COLLECTED = "reports/tests/test_x.py::test_one\n"
+
+
+def test_clean_cell_record_matches_the_source(tools: Any) -> None:
+    record = _cell_record(_cell(1), _cell(2))
+    assert tools.scan_cells(record, COLLECTED, 0) == _source_cell_scan(record, COLLECTED, 0)
+    report = tools.scan_cells(record, COLLECTED, 0)
+    assert report["rows"] == 2
+    assert report["cells"] == 2 * len(CELL_COLUMNS)
+    assert report["counts"] == {"PASS": 10, "FIXED": 0, "N/A": 0, "OTHER": 0}
+    assert report["cited_tests"] == 1
+    assert report["collected_cited"] == 1
+    assert report["errors"] == []
+
+
+@pytest.mark.parametrize("field", ["file", "function", "paths", "tests"])
+def test_missing_cell_row_fields_are_reported(tools: Any, field: str) -> None:
+    row = _cell()
+    row[field] = [] if field == "tests" else ""
+    record = _cell_record(row)
+    report = tools.scan_cells(record, COLLECTED, 0)
+    assert f"row 1: missing {field}" in report["errors"]
+
+
+def test_cell_columns_must_match_the_declared_checks(tools: Any) -> None:
+    record = _cell_record(_cell(checks={"file": "PASS"}))
+    report = tools.scan_cells(record, COLLECTED, 0)
+    assert any(error.startswith("row 1: columns") for error in report["errors"])
+
+
+def test_reads_stored_data_must_be_classified(tools: Any) -> None:
+    for value in (None, 0, 1, "yes"):
+        row = _cell(reads=value)
+        if value is None:
+            del row["reads_stored_data"]
+        record = _cell_record(row)
+        report = tools.scan_cells(record, COLLECTED, 0)
+        assert "row 1: reads_stored_data classification missing" in report["errors"]
+
+
+@pytest.mark.parametrize(
+    ("text", "accepted"),
+    [
+        ("N/A: nothing external is read in this path", True),
+        ("N/A: one two three four five six", True),
+        ("N/A: one two three four five", False),
+        ("N/A )))", False),
+        ("N/A : nothing external is read in this path", True),
+    ],
+)
+def test_na_requires_a_one_sentence_reason(tools: Any, text: str, accepted: bool) -> None:
+    record = _cell_record(_cell(checks={**dict.fromkeys(CELL_COLUMNS, "PASS"), "runtime_errors": text}))
+    report = tools.scan_cells(record, COLLECTED, 0)
+    message = "row 1 runtime_errors: N/A without a one-sentence reason"
+    assert (message not in report["errors"]) is accepted
+
+
+@pytest.mark.parametrize("column", REREAD)
+def test_na_on_a_rereading_path_is_refused(tools: Any, column: str) -> None:
+    checks = dict.fromkeys(CELL_COLUMNS, "PASS")
+    checks[column] = "N/A: this path reads nothing external at all"
+    record = _cell_record(_cell(checks=checks, reads=True))
+    report = tools.scan_cells(record, COLLECTED, 0)
+    assert f"row 1 {column}: N/A on a path that re-reads stored data" in report["errors"]
+    not_stored = _cell_record(_cell(checks=checks, reads=False))
+    assert (
+        f"row 1 {column}: N/A on a path that re-reads stored data"
+        not in tools.scan_cells(not_stored, COLLECTED, 0)["errors"]
+    )
+
+
+def test_na_on_a_non_rereading_column_is_not_checked(tools: Any) -> None:
+    checks = dict.fromkeys(CELL_COLUMNS, "PASS (checked in validate_input)")
+    checks["runtime_errors"] = "N/A: this path reads nothing external at all"
+    report = tools.scan_cells(_cell_record(_cell(checks=checks, reads=True)), COLLECTED, 0)
+    assert report["errors"] == []
+
+
+@pytest.mark.parametrize(
+    ("text", "accepted"),
+    [
+        ("FIXED (decoding class)", True),
+        ("FIXED (short)", False),
+        ("FIXED no parenthesis", False),
+        ("FIXED (unclosed class", True),
+    ],
+)
+def test_fixed_requires_the_class_of_the_defect(tools: Any, text: str, accepted: bool) -> None:
+    checks = dict.fromkeys(CELL_COLUMNS, "PASS")
+    checks["runtime_errors"] = text
+    report = tools.scan_cells(_cell_record(_cell(checks=checks)), COLLECTED, 0)
+    message = "row 1 runtime_errors: FIXED without the class of the defect"
+    assert (message not in report["errors"]) is accepted
+
+
+@pytest.mark.parametrize("column", REREAD)
+def test_pass_on_a_rereading_path_requires_its_reason(tools: Any, column: str) -> None:
+    reasoned = {name: "PASS (checked in validate_input)" for name in CELL_COLUMNS}
+    checks = dict.fromkeys(CELL_COLUMNS, "PASS")
+    checks[column] = "PASS"
+    report = tools.scan_cells(_cell_record(_cell(checks=checks, reads=True)), COLLECTED, 0)
+    assert (
+        f"row 1 {column}: PASS on a re-reading path without the reason "
+        "or the line that checks the data"
+    ) in report["errors"]
+    assert tools.scan_cells(_cell_record(_cell(checks=reasoned, reads=True)), COLLECTED, 0)[
+        "errors"
+    ] == []
+
+
+def test_unknown_cell_prefix_is_other(tools: Any) -> None:
+    checks = dict.fromkeys(CELL_COLUMNS, "PASS")
+    checks["runtime_errors"] = "TODO"
+    report = tools.scan_cells(_cell_record(_cell(checks=checks)), COLLECTED, 0)
+    assert report["counts"]["OTHER"] == 1
+    assert "row 1 runtime_errors: cell does not start with PASS, FIXED or N/A" in report["errors"]
+
+
+def test_a_cell_prefix_is_matched_before_the_rest(tools: Any) -> None:
+    checks = dict.fromkeys(CELL_COLUMNS, "PASS")
+    checks["runtime_errors"] = "PASSING"
+    report = tools.scan_cells(_cell_record(_cell(checks=checks)), COLLECTED, 0)
+    assert report["counts"]["PASS"] == len(CELL_COLUMNS)
+
+
+def test_cited_test_without_its_function_is_an_error(tools: Any) -> None:
+    record = _cell_record(_cell(tests=["reports/tests/test_x.py"]))
+    report = tools.scan_cells(record, COLLECTED, 0)
+    assert "row 1: test cited without its function: reports/tests/test_x.py" in report["errors"]
+    assert report["cited_tests"] == 0
+
+
+def test_every_cited_test_must_be_collected(tools: Any) -> None:
+    record = _cell_record(_cell(tests=["reports/tests/test_x.py::test_one", "reports/tests/test_y.py::test_two"]))
+    report = tools.scan_cells(record, COLLECTED, 0)
+    assert "cited test not collected: reports/tests/test_y.py::test_two" in report["errors"]
+    assert report["cited_tests"] == 2
+    assert report["collected_cited"] == 1
+
+
+def test_collected_normalisation(tools: Any) -> None:
+    stdout = (
+        "ocor-runtime/tests/a.py::test_a[param]\n"
+        "tests/b.py::test_b\n"
+        "reports/tests/c.py::test_c\n"
+        "noise without a node\n"
+    )
+    assert tools.normalise_collected(stdout) == {
+        "ocor-runtime/tests/a.py::test_a",
+        "ocor-runtime/tests/b.py::test_b",
+        "reports/tests/c.py::test_c",
+    }
+    assert tools.normalise_collected("") == set()
+
+
+def test_collect_exit_is_carried_into_the_report(tools: Any) -> None:
+    for exit_status in (0, 1, 5):
+        assert tools.scan_cells(_cell_record(), COLLECTED, exit_status)["collect_exit"] == exit_status
+
+
+def test_cells_count_only_the_checks_cells(tools: Any) -> None:
+    checks = {"file": "PASS", "runtime_errors": "N/A: nothing external is read here"}
+    report = tools.scan_cells(_cell_record(_cell(checks=checks)), COLLECTED, 0)
+    assert report["cells"] == 2
+    assert report["counts"] == {"PASS": 1, "FIXED": 0, "N/A": 1, "OTHER": 0}
+
+
+def test_cell_report_key_order_is_the_source_order(tools: Any) -> None:
+    report = tools.scan_cells(_cell_record(_cell()), COLLECTED, 0)
+    assert list(report) == [
+        "rows",
+        "cells",
+        "counts",
+        "cited_tests",
+        "collected_cited",
+        "collect_exit",
+        "errors",
+    ]
+    assert list(report["counts"]) == ["PASS", "FIXED", "N/A", "OTHER"]
+
+
+def test_render_cell_report_is_the_indented_json_with_a_newline(tools: Any) -> None:
+    report = tools.scan_cells(_cell_record(_cell()), COLLECTED, 0)
+    assert tools.render_cell_report(report) == json.dumps(report, indent=2) + "\n"
+
+
+def test_cell_exit_code_is_one_only_with_errors(tools: Any) -> None:
+    clean = tools.scan_cells(_cell_record(_cell()), COLLECTED, 0)
+    dirty = tools.scan_cells(_cell_record(_cell(checks={})), COLLECTED, 0)
+    assert tools.cell_exit_code(clean) == 0
+    assert tools.cell_exit_code(dirty) == 1
+
+
+def test_generated_cell_records_match_the_source(tools: Any) -> None:
+    generator = random.Random(190081)
+    prefixes = ("PASS", "PASS (checked at line 3)", "FIXED (decoding class)", "FIXED", "N/A: one two three four five six", "N/A: short", "OTHER")
+    for _ in range(60):
+        columns = generator.sample(CELL_COLUMNS, generator.randint(1, len(CELL_COLUMNS)))
+        table = []
+        for row in range(generator.randint(0, 4)):
+            checks = {
+                column: generator.choice(prefixes)
+                for column in columns
+                if generator.random() < 0.9
+            }
+            tests = [
+                generator.choice(
+                    ("reports/tests/test_x.py::test_one", "tests/test_y.py::test_two", "no_function")
+                )
+                for _ in range(generator.randint(0, 2))
+            ]
+            entry: dict[str, Any] = {"checks": checks, "tests": tests}
+            if generator.random() < 0.9:
+                entry["file"] = "module.py"
+            if generator.random() < 0.9:
+                entry["function"] = "function"
+            if generator.random() < 0.9:
+                entry["paths"] = "path"
+            if generator.random() < 0.9:
+                entry["reads_stored_data"] = generator.choice((True, False))
+            table.append(entry)
+        record = {"input_robustness_self_check": {"columns": columns, "table": table}}
+        stdout = generator.choice(
+            ("", COLLECTED, "tests/test_y.py::test_two[1]\nreports/tests/test_x.py::test_one\n")
+        )
+        exit_status = generator.choice((0, 1, 2))
+        assert tools.scan_cells(record, stdout, exit_status) == _source_cell_scan(
+            record, stdout, exit_status
+        )
+
+
+@pytest.mark.parametrize(
+    "record",
+    [
+        {},
+        {"input_robustness_self_check": {}},
+        {"input_robustness_self_check": {"columns": [], "table": {}}},
+        {"input_robustness_self_check": {"columns": [1], "table": []}},
+        {"input_robustness_self_check": {"columns": [], "table": ["row"]}},
+        {"input_robustness_self_check": {"columns": [], "table": [{"checks": []}]}},
+        {"input_robustness_self_check": {"columns": [], "table": [{"checks": {"a": 1}}]}},
+        {"input_robustness_self_check": {"columns": [], "table": [{"checks": {}, "tests": "x"}]}},
+        {"input_robustness_self_check": {"columns": [], "table": [{"checks": {}, "tests": [1]}]}},
+        "not a record",
+    ],
+)
+def test_scan_cells_rejects_a_malformed_record(tools: Any, record: Any) -> None:
+    with pytest.raises(ValueError):
+        tools.scan_cells(record, "", 0)
+
+
+@pytest.mark.parametrize("stdout", [None, 1, b"text", ["line"]])
+def test_normalise_collected_rejects_malformed_input(tools: Any, stdout: Any) -> None:
+    with pytest.raises(ValueError):
+        tools.normalise_collected(stdout)
+
+
+@pytest.mark.parametrize("exit_status", [None, True, False, "0", 1.0])
+def test_scan_cells_rejects_a_malformed_collect_exit(tools: Any, exit_status: Any) -> None:
+    with pytest.raises(ValueError):
+        tools.scan_cells(_cell_record(), "", exit_status)
+
+
+@pytest.mark.parametrize(
+    "report",
+    [
+        None,
+        {},
+        {"rows": -1, "cells": 0, "counts": {}, "cited_tests": 0, "collected_cited": 0, "collect_exit": 0, "errors": []},
+        {"rows": 0, "cells": 0, "counts": {"PASS": 0, "FIXED": 0, "N/A": 0}, "cited_tests": 0, "collected_cited": 0, "collect_exit": 0, "errors": []},
+        {"rows": 0, "cells": 0, "counts": {"PASS": -1, "FIXED": 0, "N/A": 0, "OTHER": 0}, "cited_tests": 0, "collected_cited": 0, "collect_exit": 0, "errors": []},
+        {"rows": 0, "cells": 0, "counts": {"PASS": 0, "FIXED": 0, "N/A": 0, "OTHER": 0}, "cited_tests": 0, "collected_cited": 0, "collect_exit": 0, "errors": [1]},
+        {"rows": True, "cells": 0, "counts": {"PASS": 0, "FIXED": 0, "N/A": 0, "OTHER": 0}, "cited_tests": 0, "collected_cited": 0, "collect_exit": 0, "errors": []},
+    ],
+)
+def test_render_and_cell_exit_reject_a_malformed_report(tools: Any, report: Any) -> None:
+    with pytest.raises(ValueError):
+        tools.render_cell_report(report)
+    with pytest.raises(ValueError):
+        tools.cell_exit_code(report)
