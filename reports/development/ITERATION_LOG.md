@@ -22509,3 +22509,25 @@ leggere il verdetto di OCOR-DEV-REM-0073-293dc969b156-0 in ~/.ocor-codex/verdict
   L'analisi post-NO_GO e' letta per intero; se ne seguono la fermata e la richiesta unica, e non
   le parti che essa stessa segna come ipotesi non confermate.
 - Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-18T16:17:58Z - Pubblicate G6-PRE-CAMPAIGN-ORDER e G7-QUALIFICATION-PERIMETER
+
+- Implementatore: OpenCode, modello opencode-go/subq-savant-1.4-free, fornitore Subquadratic
+  (SUBQ-IMPLEMENTATORE, 2026-12-16).
+- In attuazione di RIORDINO-G6 (2026-12-18) e PERIMETRO-G7 (2026-12-18): pubblicate due
+  decision request. G6-PRE-CAMPAIGN-ORDER, branch governed/decision-request-g6-pre-campaign-order,
+  commit 70b3359280236f94fed52f5633ab41c174ecb12e, sha256
+  2e3ef8e2ab9525cd601b211866734923485492ef0d46f24a1185469d7e3e9ddc. G7-QUALIFICATION-PERIMETER,
+  branch governed/decision-request-g7-qualification-perimeter, commit
+  4247e608bc579a8e963132791427c0f21a1ac82e, sha256
+  1997dcdd203ca51fc1bbde5e8369fb5449d91271f9d9b29d30cd002848a7e5ba.
+- Entrambe registrate nel registro blockers con stato OPEN_PO_NORMATIVE_DECISION_REQUIRED e quattro
+  opzioni numerate, nel formato prescritto; nessuna opzione attuata.
+- Misure: 13 unita' non integrate prima delle campagne di G6, con 54 iterazioni stimate (8 stime
+  senza fonte, dichiarate); 285 requisiti, di cui 192 PoC esatti, 25 misti con PoC e 68 senza PoC,
+  tutti con coppia post-PoC; nessuna campagna di G6 dipende da uno dei 68.
+- Gate locali di state sync sull'HEAD del branch: 16 PASS (inputs 8/8, verify.py, drift, language,
+  ruff, plan, rccad, cinque validazioni runtime evidence, mypy, current evidence head, registry
+  check, change scope). Suite completa NOT_EXECUTED: checkpoint di solo stato, nessuna modifica a
+  codice o test.
+- Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
