@@ -378,64 +378,66 @@ def live() -> Iterator[Live]:
         pytest.fail("openssl is required to create the disposable SPIRE CA")
     images = pinned_images()
     work = Path(tempfile.mkdtemp(prefix="rem0075-spire-live-"))
-    stack_was_present = bool(shared_containers())
-    saved_env: Path | None = None
-    harness = Live(work, images)
-    restored: subprocess.CompletedProcess[str] | None = None
     try:
-        write_ca(harness.ca)
-        if stack_was_present:
-            teardown = command(
-                [sys.executable, str(BOOTSTRAP), "--teardown", "--execute"],
-                timeout=300,
-                check=False,
-            )
-            assert teardown.returncode == 0, teardown.stdout + teardown.stderr
-            if ENV_FILE.exists():
-                saved_env = work / "bootstrap.env.saved"
-                shutil.move(str(ENV_FILE), str(saved_env))
-        for name in (AGENT_TWO, AGENT, SERVER):
-            remove_container(name)
-        remove_network()
-        command(["docker", "network", "create", NETWORK], timeout=60)
-        for state in ("positive", *STATES):
-            harness.run_state(state, "other.test" if state == "wrong_domain" else "ocor.test")
-        yield harness
-    finally:
-        for name in (AGENT_TWO, AGENT, SERVER):
-            remove_container(name)
-        remove_network()
-        if stack_was_present:
-            restored = command(
-                [sys.executable, str(BOOTSTRAP), "--execute", "--timeout", "600"],
-                timeout=900,
-                check=False,
-            )
-            if restored.returncode and saved_env is not None:
-                shutil.move(str(saved_env), str(ENV_FILE))
-            (harness.logs / "live-spire-shared-stack-restart.json").write_text(
-                json.dumps(
-                    {
-                        "exit_code": restored.returncode,
-                        "stderr": restored.stderr[-4000:],
-                        "stdout": restored.stdout[-4000:],
-                    },
-                    indent=2,
-                    sort_keys=True,
+        stack_was_present = bool(shared_containers())
+        saved_env: Path | None = None
+        harness = Live(work, images)
+        restored: subprocess.CompletedProcess[str] | None = None
+        try:
+            write_ca(harness.ca)
+            if stack_was_present:
+                teardown = command(
+                    [sys.executable, str(BOOTSTRAP), "--teardown", "--execute"],
+                    timeout=300,
+                    check=False,
                 )
-                + "\n",
-                encoding="utf-8",
+                assert teardown.returncode == 0, teardown.stdout + teardown.stderr
+                if ENV_FILE.exists():
+                    saved_env = work / "bootstrap.env.saved"
+                    shutil.move(str(ENV_FILE), str(saved_env))
+            for name in (AGENT_TWO, AGENT, SERVER):
+                remove_container(name)
+            remove_network()
+            command(["docker", "network", "create", NETWORK], timeout=60)
+            for state in ("positive", *STATES):
+                harness.run_state(state, "other.test" if state == "wrong_domain" else "ocor.test")
+            yield harness
+        finally:
+            for name in (AGENT_TWO, AGENT, SERVER):
+                remove_container(name)
+            remove_network()
+            if stack_was_present:
+                restored = command(
+                    [sys.executable, str(BOOTSTRAP), "--execute", "--timeout", "600"],
+                    timeout=900,
+                    check=False,
+                )
+                if restored.returncode and saved_env is not None:
+                    shutil.move(str(saved_env), str(ENV_FILE))
+                (harness.logs / "live-spire-shared-stack-restart.json").write_text(
+                    json.dumps(
+                        {
+                            "exit_code": restored.returncode,
+                            "stderr": restored.stderr[-4000:],
+                            "stdout": restored.stdout[-4000:],
+                        },
+                        indent=2,
+                        sort_keys=True,
+                    )
+                    + "\n",
+                    encoding="utf-8",
+                )
+            harness.deposit(
+                Path(os.environ["OCOR_REM0075_ARTEFACTS"])
+                if os.environ.get("OCOR_REM0075_ARTEFACTS")
+                else ARTEFACTS
             )
-        harness.deposit(
-            Path(os.environ["OCOR_REM0075_ARTEFACTS"])
-            if os.environ.get("OCOR_REM0075_ARTEFACTS")
-            else ARTEFACTS
-        )
+            if restored is not None:
+                assert restored.returncode == 0, (
+                    "the shared stack was not restarted: " + restored.stdout[-1000:]
+                )
+    finally:
         shutil.rmtree(work, ignore_errors=True)
-        if restored is not None:
-            assert restored.returncode == 0, (
-                "the shared stack was not restarted: " + restored.stdout[-1000:]
-            )
 
 
 @pytest.mark.parametrize("profile", PROFILES)

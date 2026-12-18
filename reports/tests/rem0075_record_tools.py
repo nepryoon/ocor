@@ -20,10 +20,14 @@ import hashlib
 import importlib.util
 import json
 import math
+import re
 import subprocess
 import sys
 from pathlib import Path
 from typing import Any
+
+COMMIT = re.compile(r"[0-9a-f]{40}")
+DIGEST = re.compile(r"[0-9a-f]{64}")
 
 def _reject_non_finite(token: str) -> Any:
     """Reject NaN and Infinity in JSON input: they are not JSON numbers."""
@@ -73,6 +77,15 @@ def _text(value: Any, name: str) -> str:
     if not isinstance(value, str) or not value:
         raise ValueError(f"{name} is not a non-empty string")
     return value
+
+
+def _path(value: Any, name: str) -> str:
+    text = _text(value, name)
+    if text.startswith("/") or ".." in Path(text).parts or any(
+        character in text for character in "\r\n\0"
+    ):
+        raise ValueError(f"{name} is not a relative repository path")
+    return text
 
 
 def _names(value: Any, name: str) -> set[str]:
@@ -184,14 +197,22 @@ def _load(inventory: str) -> dict[str, Any]:
     return document
 
 
-def _test_index() -> list[tuple[str, set[str], bool]]:
-    """(test id, reachable call names, drives a module as a process)."""
-    index: list[tuple[str, set[str], bool]] = []
+def _target(source: str) -> str | None:
+    """The evidence-tool module a test module declares it exercises, if any."""
+    for line in source.splitlines():
+        if re.match(r"TOOL\s*=", line):
+            found = re.search(r"evidence_tools/([A-Za-z0-9_]+)\.py", line)
+            return found.group(1) if found else None
+    return None
+
+
+def _test_index() -> list[tuple[str, set[str], bool, str | None]]:
+    """(test id, reachable call names, drives a module as a process, declared tool)."""
+    index: list[tuple[str, set[str], bool, str | None]] = []
     for path in TESTS:
         module = TestModule(path)
-        mentioned = any(
-            Path(item).name in module.source for item in MODULES
-        )
+        target = _target(module.source)
+        mentioned = target is not None and f"{target}.py" in module.source
         for name in module.nodes:
             if not name.startswith("test_"):
                 continue
@@ -200,7 +221,7 @@ def _test_index() -> list[tuple[str, set[str], bool]]:
                 reached
                 & {"run", "check_output", "check_call", "call", "Popen", "run_path", "run_module"}
             )
-            index.append((f"{path}::{name}", reached, drives))
+            index.append((f"{path}::{name}", reached, drives, target))
     return index
 
 
@@ -395,20 +416,19 @@ def build_table(inventory: str) -> dict[str, Any]:
         module = modules.setdefault(path, Module(path))
         function = _text(raw.get("function"), "function")
         covering: list[str] = []
-        for test_id, reached, drives in index:
+        for test_id, reached, drives, target in index:
+            if target is None or target != Path(path).stem:
+                continue
             hit = False
             if function in reached:
                 hit = True
             for call in reached:
                 if call in module.nodes and function in module.context(call):
                     hit = True
-            if drives and Path(path).name in next(
-                (Path(item).read_text(encoding="utf-8") for item in TESTS if item in test_id),
-                "",
-            ):
-                main_context = module.context("main") if "main" in module.nodes else set()
-                if function == "main" or function in main_context:
-                    hit = True
+            if drives and function in (
+                module.context("main") if "main" in module.nodes else set()
+            ) | {"main"}:
+                hit = True
             if hit:
                 covering.append(test_id)
         rows.append(_check_row(module, raw, covering))
@@ -502,12 +522,14 @@ def _provenance(document: dict[str, Any]) -> list[dict[str, str]]:
     for entry in index["files"]:
         if not isinstance(entry, dict):
             raise ValueError("a provenance entry is not an object")
-        entries.append(
-            {
-                key: _text(entry.get(key), f"provenance {key}")
-                for key in ("execution_commit", "path", "sha256")
-            }
-        )
+        path = _path(entry.get("path"), "provenance path")
+        commit = _text(entry.get("execution_commit"), "provenance execution_commit")
+        if not COMMIT.fullmatch(commit):
+            raise ValueError(f"provenance execution_commit is not a full commit: {commit!r}")
+        digest = _text(entry.get("sha256"), "provenance sha256")
+        if not DIGEST.fullmatch(digest):
+            raise ValueError(f"provenance sha256 is not a lowercase digest: {digest!r}")
+        entries.append({"execution_commit": commit, "path": path, "sha256": digest})
     return entries
 
 
@@ -614,6 +636,19 @@ def scan_digests(record_path: str) -> dict[str, Any]:
         checked += 1
         if actual != entry["sha256"]:
             errors.append(f"digest differs for {entry['path']}: {actual} != {entry['sha256']}")
+        last = subprocess.run(
+            ["git", "log", "-1", "--format=%H", "--", entry["path"]],
+            capture_output=True,
+            check=False,
+            text=True,
+            timeout=60,
+        )
+        latest = last.stdout.strip()
+        if last.returncode or latest != entry["execution_commit"]:
+            errors.append(
+                f"the index is stale for {entry['path']}: "
+                f"last commit {latest!r} != {entry['execution_commit']}"
+            )
     artifacts = document.get("artifact_digests") or {}
     if not isinstance(artifacts, dict) or not all(
         isinstance(key, str) and isinstance(value, str) for key, value in artifacts.items()
@@ -634,7 +669,7 @@ def scan_digests(record_path: str) -> dict[str, Any]:
 def main() -> int:
     try:
         return _main()
-    except (OSError, ValueError, KeyError, TypeError) as error:
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
 

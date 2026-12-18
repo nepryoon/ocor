@@ -113,11 +113,57 @@ def test_table_rejects_malformed_rows(document: dict[str, Any]) -> None:
         {"provenance_index": {"files": [1]}},
         {"provenance_index": {"files": [{"path": "x"}]}},
         {"provenance_index": {"files": [{"path": 5, "execution_commit": "a", "sha256": "b"}]}},
+        {"provenance_index": {"files": [{"path": "x\n", "execution_commit": "a" * 40, "sha256": "b" * 64}]}},
+        {"provenance_index": {"files": [{"path": "/abs/x", "execution_commit": "a" * 40, "sha256": "b" * 64}]}},
+        {"provenance_index": {"files": [{"path": "a/../x", "execution_commit": "a" * 40, "sha256": "b" * 64}]}},
+        {"provenance_index": {"files": [{"path": "x", "execution_commit": "non-ascii-\u00e8", "sha256": "b" * 64}]}},
+        {"provenance_index": {"files": [{"path": "x", "execution_commit": "a" * 39, "sha256": "b" * 64}]}},
+        {"provenance_index": {"files": [{"path": "x", "execution_commit": "A" * 40, "sha256": "b" * 64}]}},
+        {"provenance_index": {"files": [{"path": "x", "execution_commit": "a" * 40, "sha256": "zz"}]}},
+        {"provenance_index": {"files": [{"path": "x", "execution_commit": "a" * 40, "sha256": "B" * 64}]}},
     ],
 )
 def test_provenance_rejects_malformed_entries(document: dict[str, Any]) -> None:
     with pytest.raises(ValueError):
         _tool()._provenance(document)
+
+
+def test_main_translates_a_subprocess_timeout(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], tmp_path: Path
+) -> None:
+    module = _tool()
+    record = tmp_path / "record.json"
+    record.write_text(
+        json.dumps(
+            {
+                "provenance_index": {
+                    "files": [
+                        {"path": "x.py", "execution_commit": "a" * 40, "sha256": "b" * 64}
+                    ]
+                }
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    def timeout(*args: Any, **kwargs: Any) -> Any:
+        raise subprocess.TimeoutExpired(cmd="git show", timeout=60)
+
+    monkeypatch.setattr(module.subprocess, "run", timeout)
+    monkeypatch.setattr(
+        sys, "argv", ["rem0075_record_tools.py", "--mode", "digests", "--record", str(record)]
+    )
+    assert module.main() == 1
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert captured.err.startswith("error: ")
+    assert "Traceback" not in captured.err
+
+
+def test_target_comes_only_from_the_declared_tool() -> None:
+    module = _tool()
+    assert module._target('TOOL = ROOT / "reports/tests/rem0075_record_tools.py"') is None
+    assert module._target('TOOL = ROOT / "scripts/evidence_tools/rem0046.py"') == "rem0046"
 
 
 @pytest.mark.parametrize(

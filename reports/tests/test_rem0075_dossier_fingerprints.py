@@ -133,6 +133,10 @@ def check_entry(entry: object, show: Callable[[str, str], bytes]) -> None:
 def expected_files() -> list[str]:
     paths = glob.glob(str(ROOT / "scripts/evidence_tools/*.py"))
     paths += glob.glob(str(ROOT / "reports/tests/test_rem0075_*.py"))
+    paths += [
+        str(ROOT / "reports/tests/rem0075_record_tools.py"),
+        str(ROOT / "reports/tests/rem0075_self_check_inventory.py"),
+    ]
     names = sorted(
         Path(path).relative_to(ROOT).as_posix()
         for path in paths
@@ -171,9 +175,23 @@ def git_show(path: str, commit: str) -> bytes:
         cwd=ROOT,
         capture_output=True,
         check=False,
+        timeout=60,
     )
     if result.returncode != 0:
         raise IndexError(f"{path}: git show {commit} failed")
+    last = subprocess.run(
+        ["git", "log", "-1", "--format=%H", "--", path],
+        cwd=ROOT,
+        capture_output=True,
+        check=False,
+        text=True,
+        timeout=60,
+    )
+    if last.returncode != 0 or last.stdout.strip() != commit:
+        raise IndexError(
+            f"{path}: the index is stale, {commit} is not the last commit "
+            f"({last.stdout.strip()!r})"
+        )
     return result.stdout
 
 
@@ -193,9 +211,9 @@ def test_index_is_complete_and_bound() -> None:
 def test_index_covers_every_tool_and_test() -> None:
     index = parse_index(README.read_text(encoding="utf-8"))
     paths = {entry["path"] for entry in index["files"]}
-    assert len(paths) == 46
+    assert len(paths) == 48
     assert sum(1 for path in paths if path.startswith("scripts/")) == 22
-    assert sum(1 for path in paths if path.startswith("reports/")) == 24
+    assert sum(1 for path in paths if path.startswith("reports/")) == 26
 
 
 def test_missing_and_extra_file_are_rejected() -> None:
