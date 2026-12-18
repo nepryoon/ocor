@@ -239,9 +239,8 @@ ORACLE = re.compile(
     r"(oracle|propert|equivalen|differential|matches_the_source|round.?trip|permutation|idempot|mutation)"
 )
 NO_ORACLE = (
-    "no differential, property or source-equivalence test in the repository "
-    "exercises this function; the tests cited use synthetic inputs and the "
-    "source rules."
+    "no differential, property or source-equivalence test covers this function; "
+    "the tests cited exercise it with synthetic inputs and the source rules."
 )
 
 
@@ -254,7 +253,7 @@ def _oracle(tests: list[str], outcomes: dict[str, tuple[int, int]]) -> dict[str,
         cases, failed = outcomes.get(test, (0, 0))
         outcome = "FAIL" if failed else ("PASS" if cases else "NOT_MEASURED")
         return {"cases": cases, "outcome": outcome, "test": test}
-    return {"cases": 0, "outcome": "NO_ORACLE", "statement": NO_ORACLE}
+    return {"outcome": "NO_ORACLE", "statement": NO_ORACLE}
 
 
 def _test_index() -> list[tuple[str, set[str], bool, frozenset[str]]]:
