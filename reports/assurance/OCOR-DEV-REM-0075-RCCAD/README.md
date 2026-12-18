@@ -11858,7 +11858,7 @@ qualifica.
 
 ### Indice di provenienza e impronte finali
 
-Una riga per ciascuno dei 22 strumenti e dei 23 moduli di test `test_rem0075_*.py`.
+Una riga per ciascuno dei 22 strumenti e dei 24 moduli di test `test_rem0075_*.py`.
 `execution_commit` è il commit che ha modificato per ultimo il percorso e `sha256`
 è l'impronta dei suoi byte a quel commit, ricalcolabile con
 `git show <commit>:<percorso> | sha256sum`. `origins` sono le righe della tabella
@@ -11953,6 +11953,19 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
     "result": "PASS"
    },
    "sha256": "57b1011409b6637048461de1e3b372633557036f2479ebbd3e72d0e09012c5e4"
+  },
+  {
+   "bytes": 4996,
+   "execution_commit": "e471c760c7bd690b1244b6917120f2485724483a",
+   "kind": "test",
+   "origins": [],
+   "path": "reports/tests/test_rem0075_record_tools.py",
+   "scan": {
+    "classes": [],
+    "redactions": 0,
+    "result": "PASS"
+   },
+   "sha256": "f5365a75b09b717174e00b2d7ca53f70240209962df74f0610f358f6229dd770"
   },
   {
    "bytes": 6724,
@@ -13137,7 +13150,7 @@ celle (PASS 384, N/A 426), 241 identificativi di test citati, tutti raccolti da
 
 ### Indice di provenienza
 
-L'indice delle impronte copre ora 45 file: i 22 strumenti e i 23 moduli
+L'indice delle impronte copre ora 46 file: i 22 strumenti e i 24 moduli
 `reports/tests/test_rem0075_*.py` diversi dalla guardia che lo controlla (prima 44). La
 guardia `reports/tests/test_rem0075_dossier_fingerprints.py` passa con il nuovo
 conteggio; nessun'altra voce è cambiata.
