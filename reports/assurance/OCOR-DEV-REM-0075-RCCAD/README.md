@@ -11173,3 +11173,97 @@ Nessuna campagna in questa iterazione: il perimetro del trasferimento è
 adottato (opzione 1) e la campagna qualificante si esegue quando l'unità è
 completa. Nessun credito alla campagna successiva; sigilli, stato probatorio e
 claim invariati.
+
+## REM-0075, iterazione 86 di stima 3, senza limite di iterazioni per decisione del PO
+
+Ciclo di riparazione 0. OpenCode con il modello della rotazione
+`opencode-go/subq-savant-1.4-free` (SUBQ-IMPLEMENTATORE, 2026-12-16;
+fornitore Subquadratic). Base del passo `784f51c5`. Riga 111
+dell'inventario, `rem-0053/redgreen.sh`: è la prima riga con classe
+`PORT` nella tabella di classificazione dell'iterazione 10 che nessuna
+sezione precedente ha portato e che ha sorgente presente in posizione
+originale con digest coincidente. Trasferimento completo adottato con
+l'opzione 1 di REM-0075-TRANSFER-PERIMETER (2026-12-17).
+
+### Inventario residuo rimisurato
+
+Comando: lettura delle righe 111–315 di questo dossier, scarto delle sette
+righe `ops`, verifica della presenza di ciascun percorso nella posizione
+originale `~/.ocor-codex/<percorso>` con `os.path.isfile` senza link e
+confronto dello SHA-256 dichiarato.
+
+Esito: 205 righe di tabella, 198 dopo lo scarto delle sette righe `ops`;
+184 presenti nella posizione originale con digest coincidente; 14 assenti,
+nessun digest difforme. Le quattordici assenze sono quelle già registrate:
+tredici coperte dalle fonti alternative dichiarate all'iterazione 10 e la
+riga 133 `rem-0019-r1m/check_evidence.py`, non elencata là, della cui
+assenza do atto senza attribuirle una copia.
+
+### Sorgente
+
+- `rem-0053/redgreen.sh`, riga 111 dell'inventario, SHA-256
+  `4ddb07588bed24ca297d03491fbe2e1c9bed17a241d6c96ab85986cae8c6aae8`,
+  1150 byte, 22 righe, file regolare senza link nella posizione originale,
+  con digest coincidente; riscontro
+  `assurance/OCOR-DEV-REM-0053-RCCAD/OCOR-DEV-REM-0053.json:1695`.
+- Lo script esegue pytest sui backend reali e legge DSN e ambiente dalla
+  workstation. La trasformazione trasferita è soltanto l'impronta del JUnit
+  XML: per ogni `testcase` una riga `classname::name outcome`, con `outcome`
+  in `passed`, `failed`, `error`, `skipped`, righe ordinate, unite con a capo
+  e a capo finale di `print`, poi SHA-256.
+
+### Port
+
+Solo logica pura, senza processi, Git, Docker, filesystem, rete o tempo
+reale. Modulo `scripts/evidence_tools/rem0053.py`.
+
+- `junit_rows(xml)`: le righe ordinate del documento.
+- `junit_document(xml)`: le righe unite con a capo più a capo finale.
+- `fingerprint_of(document)`: SHA-256 del documento.
+- `junit_fingerprint(xml)`: l'impronta del sorgente.
+- Validazione: XML malformato, testo non stringa o vuoto e `testcase`
+  senza `classname` o `name`, o con valore vuoto, sono rifiutati con
+  `ValueError`; il documento da improntare è una stringa non vuota.
+
+### Test
+
+Dal corpo del sorgente, senza importare codice di produzione
+(`reports/tests/test_rem0075_rem0053.py`, 6 funzioni e 6 casi):
+
+- `test_rows_match_the_source_loop`.
+- `test_fingerprint_matches_the_source_pipeline`.
+- `test_the_document_is_the_printed_lines`.
+- `test_the_order_of_the_testcases_does_not_matter`.
+- `test_the_empty_suite_gives_the_hash_of_one_newline`.
+- `test_malformed_input_is_refused`.
+
+### Limiti
+
+Non esegue pytest, non legge il repository e non invoca processi: il JUnit
+XML è fornito dal chiamante. Il sorgente accetterebbe un `testcase` senza
+nome stampando `None::None`, il port lo rifiuta come input malformato. Un
+attributo ripetuto segue il parser della libreria standard. Il risultato è
+diagnostico, senza credito di qualifica. Rollback per revert del passo.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0053.py`.
+Gli SHA-256 delle uscite sono calcolati sul file che raccoglie stdout e stderr.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (modulo assente) | uscita 1, 6 errori `FileNotFoundError` | grezza `15ae3a53b1c15dfd669c0e07b5345804e6e5067b1275e58ab9db3a680602a33b` |
+| GREEN | uscita 0, 6 PASS | grezza `c2c6b596f6326dec34c3110029f10ae752a6b80ef7dd9f3d368c2793a9363a31` |
+
+- Sonde di mutazione: senza `sorted` 4 test falliscono; senza il controllo di `name` 1; con `failure` non mappato a `failed` 3. Il file ripristinato dà 6 PASS.
+- Regressione `ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py`: 1737 PASS, zero skip.
+- `ruff 0.13.1` sui due file: PASS. `mypy 2.3.1 --strict` sui due file: PASS.
+- `sha256sum -c inputs/normative/SHA256SUMS`: 8/8 OK.
+
+Modulo `scripts/evidence_tools/rem0053.py`, SHA-256
+`19b467734bb26126ce7e12612d56e703f283718cc4901369e7c85d62f7ad6121`; modulo di test SHA-256 `1825305355bd81b4dcd01e4f46aaa6a0677fbb56fa389dc256acbaff64bdae74`.
+
+Nessuna campagna in questa iterazione: la campagna qualificante si esegue
+quando l'unità è completa. Nessun credito alla campagna successiva; sigilli,
+stato probatorio e claim invariati.
