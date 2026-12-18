@@ -10177,3 +10177,175 @@ Nessuna campagna in questa iterazione: il perimetro del trasferimento è
 adottato (opzione 1) e la campagna qualificante si esegue quando l'unità è
 completa. Nessun credito alla campagna successiva; sigilli, stato probatorio e
 claim invariati.
+
+## REM-0075, iterazione 80 di stima 3, senza limite di iterazioni per decisione del PO
+
+Ciclo di riparazione 0. OpenCode con il modello della rotazione
+`opencode-go/subq-savant-1.4-free` (SUBQ-IMPLEMENTATORE, 2026-12-16;
+fornitore Subquadratic). Base del passo `12fcba84`. Riga 277
+dell'inventario, `rem-0059/iter9/cell_scan.py`: il trasferimento
+completo delle righe residue, una per iterazione, adottato con l'opzione 1
+di REM-0075-TRANSFER-PERIMETER. Questa iterazione prosegue il
+trasferimento. Scelta della riga: è la prima riga dell'inventario, in
+ordine di tabella, della classe PORT, con sorgente presente in posizione
+originale e digest coincidente, che nessuna sezione precedente del dossier
+ha portato.
+
+### Inventario residuo rimisurato
+
+Comando: lettura delle righe 111–315 di questo dossier, scarto delle sette
+righe `ops`, verifica della presenza di ciascun percorso nella posizione
+originale `~/.ocor-codex/<percorso>` con `os.path.isfile` senza link e
+confronto dello SHA-256 dichiarato.
+
+Esito: 205 righe di tabella, 198 dopo lo scarto delle sette righe `ops`;
+184 presenti nella posizione originale con digest coincidente; 14 assenti,
+nessun digest difforme. Le quattordici assenze sono quelle già registrate:
+tredici coperte dalle fonti alternative dichiarate all'iterazione 10 e la
+riga 133 `rem-0019-r1m/check_evidence.py`, non elencata là, della cui
+assenza do atto senza attribuirle una copia.
+
+### Sorgente
+
+- `rem-0059/iter9/cell_scan.py`, riga 277 dell'inventario, SHA-256
+  `b01b28f56d17bcbd2a1a302c88f27156495bc5cd0939b7817630dc680cc6ce8d`,
+  3563 byte, 62 righe, file regolare senza link nella posizione originale,
+  con digest coincidente; riscontro
+  `assurance/OCOR-DEV-REM-0059-RCCAD/OCOR-DEV-REM-0059.json:1771`.
+- La classificazione dell'iterazione 10 assegna la riga 277 al gruppo
+  «277,279,292» della classe PORT: «Conteggio e rilievi sulle celle dei
+  record di REM-0059, REM-0060 e REM-0063». Il port copre il calcolo
+  condiviso; le altre due varianti si portano nelle loro iterazioni.
+- Il sorgente è la scansione meccanica della tabella
+  `input_robustness_self_check` del record dell'unità REM-0059, prescritta
+  da `SELF-CHECK-CELL-SCAN (2026-11-09)` punti 1–4: campi obbligatori di
+  ogni riga, colonne dichiarate uguali a quelle dei controlli, conteggi di
+  PASS, FIXED, N/A e OTHER, motivi delle celle N/A (in particolare sui
+  percorsi che rileggono dati archiviati), classe del difetto richiesta
+  nelle celle FIXED, e prova con `pytest --collect-only` che ogni test
+  citato è raccolto. Stampa un referto JSON ed esce 1 con almeno un errore.
+
+### Port
+
+Solo logica pura, senza processi, Git, filesystem, rete o tempo reale.
+Modulo `scripts/evidence_tools/rem0059.py`.
+
+- `normalise_collected(stdout)`: gli identificativi raccolti come li
+  normalizza il sorgente. Ogni riga che contiene `::` conserva la parte
+  prima della prima `[`; un identificativo senza il prefisso
+  `ocor-runtime/` o `reports/` si intende relativo a `ocor-runtime`, dove
+  pytest può stamparlo; per ogni identificativo con esattamente due `::` si
+  aggiunge anche la forma appiattita, primo e ultimo segmento.
+- `scan(record, collect_stdout, collect_exit)`: il ciclo del sorgente su un
+  record già decodificato e sull'uscita della raccolta. Restituisce il
+  referto con le stesse chiavi, nello stesso ordine e con gli stessi valori:
+  `rows`, `cells`, `counts` (`PASS`, `FIXED`, `N/A`, `OTHER`),
+  `cited_tests`, `collected_cited`, `collect_exit`, `errors`.
+- `render(report)`: il testo stampato dal sorgente,
+  `json.dumps(report, indent=2)` più un a capo finale.
+- `exit_code(report)`: 1 se il referto ha errori, altrimenti 0.
+- Costanti `REREAD_COLUMNS`, `REREAD_MARKERS` (la stessa espressione
+  regolare del sorgente, senza distinzione di maiuscole), `REVIEWED_NA`
+  con le sei righe riviste a mano, `ROW_FIELDS` e `COUNT_KEYS`.
+- Validazione: record, controllo e righe devono essere oggetti con chiavi
+  testuali; le colonne un elenco di stringhe; la tabella un elenco; i test
+  un elenco di stringhe; i controlli una mappa di stringhe; le celle
+  stringhe; `collect_exit` un intero, mai un booleano; l'uscita della
+  raccolta una stringa. Un valore malformato solleva `ValueError`, l'errore
+  tipizzato del modulo. Il referto consegnato a `render` e `exit_code` è
+  validato come record chiuso.
+
+### Test
+
+Dal corpo del sorgente, senza importare codice di produzione
+(`reports/tests/test_rem0075_rem0059.py`, 25 funzioni e 49 casi):
+
+- `test_clean_record_counts_the_pass_cells`: referto uguale alla
+  trascrizione del sorgente, conteggi, righe, celle, nessun errore, test
+  citati e raccolti.
+- `test_missing_row_fields_are_reported`: i quattro campi obbligatori.
+- `test_columns_must_match_the_checks`.
+- `test_na_requires_a_one_sentence_reason`: quattro forme, con il confine
+  delle quattro parole.
+- `test_na_on_a_reread_path_is_refused`,
+  `test_na_on_a_reread_path_with_an_excluding_reason_is_accepted` (cinque
+  motivi ammessi), `test_na_on_a_non_reread_column_is_not_checked`,
+  `test_reviewed_rows_are_exempt` (le sei righe) e
+  `test_reread_markers_are_case_insensitive`.
+- `test_fixed_requires_the_class_of_the_defect`,
+  `test_unknown_cell_prefix_is_other`,
+  `test_a_cell_prefix_is_matched_before_the_rest`.
+- `test_cited_test_without_its_function_is_an_error_and_not_counted`,
+  `test_every_cited_test_must_be_collected`, `test_collected_normalisation`,
+  `test_collect_exit_is_carried_into_the_report`.
+- `test_cells_count_only_the_checks_cells`,
+  `test_report_key_order_is_the_source_order`,
+  `test_render_is_the_indented_json_with_a_newline`,
+  `test_exit_code_is_one_only_with_errors`.
+- `test_generated_records_match_the_source`: 60 record generati con seme
+  `190079`, confrontati con la trascrizione indipendente del sorgente.
+- Malformati, tutti rifiutati con `ValueError`:
+  `test_scan_rejects_a_malformed_record` (14 casi),
+  `test_scan_rejects_malformed_collection_inputs` (6),
+  `test_normalise_collected_rejects_malformed_input` (4),
+  `test_render_and_exit_reject_a_malformed_report` (4).
+
+### Limiti
+
+Non esegue `pytest` e non legge il repository né il file del record: il
+record è decodificato dal chiamante e gli identificativi raccolti vengono
+dalla sua raccolta. Il comando di raccolta e la radice del progetto
+restano fuori. I valori predefiniti di `row.get` diventano stringa vuota o
+elenco vuoto; un valore non testuale è rifiutato invece di essere
+trattato come assente. `REVIEWED_NA` è fissa come nel sorgente, anche se
+il record per cui è stata rivista cambia. Rollback per revert del passo.
+
+### RED, GREEN e riscontri
+
+Comando dalla radice con Python 3.12.11:
+`ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider reports/tests/test_rem0075_rem0059.py`.
+Gli SHA-256 delle uscite sono calcolati sul file che raccoglie stdout e stderr.
+
+| Passo | Esito | SHA-256 dell'uscita |
+| --- | --- | --- |
+| RED (modulo ridotto alle costanti, funzioni assenti) | uscita 1, 49 falliti con `AttributeError` | grezza `9b05b6a9c07c6502818f8e00a60e26bf7bc5f34fbca80b6f54994c4c8816bdba` |
+| GREEN | uscita 0, 49 PASS | grezza `552b2d3ddd221decc25b20aac5089a6447fa93de444d79a090700c3c3cc58441` |
+
+- Regressione `ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_rem0075_*.py reports/tests/test_rem0034_secret_registry.py`: 1447 PASS, zero skip (uscita grezza `e119723747c53cdade89d1fc60d343729a0b34fd63a08181e2dc4a6ba554414a`).
+- Guard dell'aggregato `validation-closure`, suite completa con
+  `-m "not requires_live_stack"` e i cinque `--ignore` degli script con
+  `sys.exit` a livello di modulo: 3 failed, 3856 passed, 2 skipped,
+  10 deselected, 3613 sottocasi, in 442,67 s (uscita grezza
+  `82e49f273316bc3f3cea33d9e771024fb65510527f9ea4507ced326c947ff3e3`).
+  I tre fallimenti sono gli stessi registrati alle iterazioni precedenti,
+  preesistenti sul branch e indipendenti da questa modifica:
+  `test_five_ignores_partition_live_stack_from_the_reports_collection`,
+  `test_ncr_plan_006_conforms` e
+  `test_everything_else_is_identical_to_the_0049_task_stage`. Non è PASS.
+- Guard dei sette moduli di CI dell'aggregato (`test_generate_contracts_reference_resolution`,
+  `test_language_migration_benchmark_harness`, `test_qualifying_campaign_guard`,
+  `test_fuseki_archive_acquisition`, `test_kind_teardown_observation`,
+  `test_ci_fuseki_archive`, `test_local_lane_campaign`): 659 PASS,
+  2 skipped condizionali, 558 sottocasi (uscita grezza
+  `00ba09b87080802e411b42e418709f45b9567849a6b6621ac520972e608e17a4`).
+- Guard del teardown kind `reports/tests/test_kind_teardown_observation.py`: 74 PASS, 558 sottocasi (uscita grezza
+  `97026f419212f545a24ed0e2fb20c9fc7cd02734d2415c1b0152ae6643f43716`).
+- `ruff 0.13.1` sui due file: PASS. `mypy 2.3.1 --strict` sul modulo: PASS.
+- `validate_language_policy.py`: PASS. `validate_rccad.py`: PASS_LOCAL_PRECHECK.
+- `validate_ocor_development_plan.py --base-ref 018c04106c8b --authorized-extension`:
+  la prima esecuzione esce 1 con verdetto FAIL (36 PASS, 2 NOT_EXECUTED,
+  1 FAIL) perché riscrive i due file di piano; la seconda esce 0 con
+  verdetto PASS (37 PASS, 2 NOT_EXECUTED, markdownlint e Mermaid esterni
+  non eseguibili). Sono ammessi nell'elenco dei percorsi
+  `reports/tests/test_rem0075_rem0059.py` e `scripts/evidence_tools/rem0059.py`;
+  `OCOR_PLAN_RUN_STATE.json` è assestato dal validatore, non scritto a mano.
+- `validate_evidence_input_drift.py --root .`: PASS. `validate_current_evidence_head.py --root .`: PASS. `sha256sum -c inputs/normative/SHA256SUMS`: 8/8 OK.
+
+Modulo `scripts/evidence_tools/rem0059.py`, SHA-256
+`1938d2131bafbe519757f379d34b3931fbeb4833ece5390ad3380276e719e258`; modulo di
+test SHA-256 `7c5d7066e9ba1383253a4123dcd3c943e48b56eac5bbc30daae589e6e90f39e1`.
+
+Nessuna campagna in questa iterazione: il perimetro del trasferimento è
+adottato (opzione 1) e la campagna qualificante si esegue quando l'unità è
+completa. Nessun credito alla campagna successiva; sigilli, stato probatorio e
+claim invariati.
