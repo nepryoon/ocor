@@ -21,6 +21,7 @@ import importlib.util
 import json
 import math
 import re
+import socket
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
@@ -29,6 +30,22 @@ from typing import Any
 
 COMMIT = re.compile(r"[0-9a-f]{40}")
 DIGEST = re.compile(r"[0-9a-f]{64}")
+SPIFFE_PLACEHOLDER = re.compile(r"SPIFFE-AGENT-\d+")
+ARTEFACT_DIRECTORY = Path("reports/assurance/OCOR-DEV-REM-0075-RCCAD/artefacts")
+DOSSIER = Path("reports/assurance/OCOR-DEV-REM-0075-RCCAD/README.md")
+DEPOSIT_TOOL = "scripts/evidence_tools/deposit.py"
+ARTEFACT_KEYS = frozenset(
+    {
+        "deposited_sha256",
+        "origin_path",
+        "original_sha256",
+        "redacted",
+        "redactions",
+        "repository_path",
+        "scan",
+    }
+)
+SCAN_KEYS = frozenset({"classes", "result", "tool", "tool_sha256"})
 
 def _reject_non_finite(token: str) -> Any:
     """Reject NaN and Infinity in JSON input: they are not JSON numbers."""
@@ -623,48 +640,152 @@ def _provenance(document: dict[str, Any]) -> list[dict[str, str]]:
     return entries
 
 
+def _deposit() -> Any:
+    """The versioned deposit procedure: one source of the classes and the scan."""
+    return _tool("deposit")
+
+
 def _artefacts(document: dict[str, Any]) -> list[dict[str, Any]]:
-    """The provenance of every deposited artefact: original and deposited bytes."""
+    """The provenance of every deposited artefact, in the closed deposit model.
+
+    Each entry names the repository path, the origin written with ``~``, the
+    original and deposited digests, whether a redaction happened, the counts per
+    class and the scan with the tool of the repository at the execution commit.
+    ``original_commit`` is refused: the origin is the path, not a commit.
+    """
     index = document.get("provenance_index")
     if not isinstance(index, dict) or not isinstance(index.get("artefacts"), list):
         raise ValueError("provenance_index.artefacts is not a list")
+    classes = set(_deposit().CLASSES)
     entries: list[dict[str, Any]] = []
     for entry in index["artefacts"]:
         if not isinstance(entry, dict):
             raise ValueError("an artefact provenance entry is not an object")
-        path = _path(entry.get("path"), "artefact path")
+        if "original_commit" in entry:
+            raise ValueError("artefact original_commit is refused: the origin is the path")
+        if set(entry) != ARTEFACT_KEYS:
+            raise ValueError(f"an artefact entry has unexpected keys: {sorted(entry)}")
+        path = _path(entry["repository_path"], "artefact repository_path")
         if not path.startswith("reports/assurance/OCOR-DEV-REM-0075-RCCAD/artefacts/"):
             raise ValueError(f"artefact path is outside the unit artefact directory: {path}")
-        original_commit = _text(entry.get("original_commit"), "artefact original_commit")
-        if not COMMIT.fullmatch(original_commit):
-            raise ValueError(f"artefact original_commit is not a full commit: {original_commit!r}")
-        digests = {}
+        origin = _text(entry["origin_path"], "artefact origin_path")
+        if origin.startswith("/home/") or origin.startswith(str(Path.home())):
+            raise ValueError(f"artefact origin_path is not written with ~: {origin!r}")
+        digests: dict[str, str] = {}
         for key in ("original_sha256", "deposited_sha256"):
             value = _text(entry.get(key), key)
             if not DIGEST.fullmatch(value):
                 raise ValueError(f"{key} is not a lowercase digest: {value!r}")
             digests[key] = value
-        scan = entry.get("scan")
-        if not isinstance(scan, dict) or not all(
-            isinstance(scan.get(key), str) and scan.get(key)
-            for key in ("command", "outcome", "tool", "tool_version")
-        ):
-            raise ValueError("artefact scan is not an object with command, outcome, tool and tool_version")
-        redacted = entry.get("redacted")
+        redacted = entry["redacted"]
         if type(redacted) is not bool:
             raise ValueError("artefact redacted is not a boolean")
-        if not redacted and digests["original_sha256"] != digests["deposited_sha256"]:
-            raise ValueError(f"an unredacted artefact has two digests: {path}")
+        counts = entry["redactions"]
+        if not isinstance(counts, dict):
+            raise ValueError("artefact redactions is not a map of counts")
+        for kind, count in counts.items():
+            if kind not in classes:
+                raise ValueError(f"artefact redactions names an unknown class: {kind!r}")
+            if type(count) is not int or count <= 0:
+                raise ValueError("an artefact redaction count is not a positive integer")
+        if redacted is not bool(counts):
+            raise ValueError(f"artefact redacted and redactions disagree: {path}")
+        if redacted is not (digests["original_sha256"] != digests["deposited_sha256"]):
+            raise ValueError(f"artefact redacted and the two digests disagree: {path}")
+        scan = entry["scan"]
+        if not isinstance(scan, dict) or set(scan) != SCAN_KEYS:
+            raise ValueError("artefact scan is not an object with classes, result, tool and tool_sha256")
+        if scan["result"] != "PASS":
+            raise ValueError(f"artefact scan is not PASS: {path}")
+        if scan["tool"] != DEPOSIT_TOOL:
+            raise ValueError(f"artefact scan tool is not the deposit procedure: {scan['tool']!r}")
+        tool_sha = _text(scan["tool_sha256"], "artefact scan tool_sha256")
+        if not DIGEST.fullmatch(tool_sha):
+            raise ValueError("artefact scan tool_sha256 is not a lowercase digest")
+        names = scan["classes"]
+        if not isinstance(names, list) or not all(isinstance(name, str) for name in names):
+            raise ValueError("artefact scan classes is not a list of strings")
+        if set(names) != classes:
+            raise ValueError("artefact scan classes do not match the deposit classes")
+        if not set(counts) <= set(names):
+            raise ValueError(f"an artefact redaction class was not scanned: {path}")
         entries.append(
             {
                 **digests,
-                "original_commit": original_commit,
-                "path": path,
+                "origin_path": origin,
                 "redacted": redacted,
-                "scan": scan,
+                "redactions": dict(counts),
+                "repository_path": path,
+                "scan": dict(scan),
             }
         )
     return entries
+
+
+def _redactions(document: dict[str, Any]) -> list[dict[str, Any]]:
+    """The redaction registry: one entry per file and class, never a value."""
+    index = document.get("provenance_index")
+    if not isinstance(index, dict) or not isinstance(index.get("redactions"), list):
+        raise ValueError("provenance_index.redactions is not a list")
+    validate = _deposit().validate_registry_entry
+    entries: list[dict[str, Any]] = []
+    for entry in index["redactions"]:
+        validate(entry)
+        entries.append(entry)
+    return entries
+
+
+def _placeholders(document: dict[str, Any]) -> dict[str, str]:
+    """The stable SPIFFE placeholder map: placeholder to the SHA-256 of the value."""
+    index = document.get("provenance_index")
+    if not isinstance(index, dict) or not isinstance(index.get("spiffe_placeholders"), dict):
+        raise ValueError("provenance_index.spiffe_placeholders is not an object")
+    mapping: dict[str, str] = {}
+    for placeholder, digest in index["spiffe_placeholders"].items():
+        if not isinstance(placeholder, str) or not SPIFFE_PLACEHOLDER.fullmatch(placeholder):
+            raise ValueError(f"unknown SPIFFE placeholder: {placeholder!r}")
+        text = _text(digest, "SPIFFE placeholder digest")
+        if not DIGEST.fullmatch(text):
+            raise ValueError("a SPIFFE placeholder digest is not a lowercase digest")
+        mapping[placeholder] = text
+    if len(set(mapping.values())) != len(mapping):
+        raise ValueError("two SPIFFE placeholders carry the same digest")
+    return mapping
+
+
+def _blob(commit: str, path: str) -> bytes:
+    """The bytes of a path at a commit, read without replacement objects."""
+    completed = subprocess.run(
+        ["git", "--no-replace-objects", "show", f"{commit}:{path}"],
+        capture_output=True,
+        check=False,
+        timeout=60,
+    )
+    if completed.returncode:
+        raise ValueError(f"git show failed for {path} at {commit}")
+    return completed.stdout
+
+
+def _positive_control(deposit: Any, hostname: str) -> None:
+    """Every scan class is detected on a synthetic sample before a file is called clean.
+
+    The samples are built by concatenation so that this module never contains a
+    forbidden value itself.
+    """
+    samples = {
+        "credential_assignment": "SERVICE_" + "TOKEN" + "=" + "abcdefgh12345",
+        "email": "someone" + "@" + "example.org",
+        "home_path": "/home/" + "sample-user",
+        "hostname": hostname,
+        "private_ipv4": "192.168" + ".10.20",
+        "private_key_header": "-----BEGIN " + "PRIVATE KEY-----\nAA\n-----END PRIVATE KEY-----",
+        "spiffe_agent": "spiffe://" + "example.org/agent/" + "join-token-value",
+        "token": "AKIA" + "A" * 16,
+    }
+    for kind, sample in samples.items():
+        found = {item.kind for item in deposit.occurrences(sample, hostname=hostname)}
+        if kind not in found:
+            raise ValueError(f"the scanner does not detect the {kind} class: no positive control")
 
 
 def scan_cells(record_path: str) -> dict[str, Any]:
@@ -765,77 +886,134 @@ def scan_roles(record_path: str) -> dict[str, Any]:
     return {"compared": compared, "errors": errors, "status": "PASS" if not errors else "FAIL"}
 
 
-def scan_digests(record_path: str) -> dict[str, Any]:
+def scan_digests(
+    record_path: str,
+    *,
+    hostname: str | None = None,
+    originals: Path | None = None,
+) -> dict[str, Any]:
+    """The deposited evidence is complete, redacted and bound to its index.
+
+    Exact coverage in both directions between the files in the artefact
+    directory, the provenance entries and the digest map; the closed entry model
+    of the deposit procedure; the redaction registry; a class-complete scan of the
+    deposited bytes, of the record and of the dossier, with a positive control
+    for every class; and the tool fingerprint at the execution commit.
+    ``--originals`` compares retained originals when a directory is given, and
+    the report says ``NOT_EXECUTED`` otherwise, never ``PASS``.
+    """
     document = _record(record_path)
     errors: list[str] = []
     checked = 0
-    for entry in _provenance(document):
-        completed = subprocess.run(
-            ["git", "show", f"{entry['execution_commit']}:{entry['path']}"],
-            capture_output=True,
-            check=False,
-            timeout=60,
-        )
-        if completed.returncode:
-            errors.append(f"git show failed for {entry['path']} at {entry['execution_commit']}")
-            continue
-        actual = hashlib.sha256(completed.stdout).hexdigest()
-        checked += 1
-        if actual != entry["sha256"]:
-            errors.append(f"digest differs for {entry['path']}: {actual} != {entry['sha256']}")
-        last = subprocess.run(
-            ["git", "log", "-1", "--format=%H", "--", entry["path"]],
-            capture_output=True,
-            check=False,
-            text=True,
-            timeout=60,
-        )
-        latest = last.stdout.strip()
-        if last.returncode or latest != entry["execution_commit"]:
-            errors.append(
-                f"the index is stale for {entry['path']}: "
-                f"last commit {latest!r} != {entry['execution_commit']}"
-            )
-    artifacts = document.get("artifact_digests") or {}
-    if not isinstance(artifacts, dict) or not all(
-        isinstance(key, str) and isinstance(value, str) for key, value in artifacts.items()
+    entries = _artefacts(document)
+    registry = _redactions(document)
+    placeholders = _placeholders(document)
+    deposit = _deposit()
+    host = hostname if hostname is not None else socket.gethostname()
+    _positive_control(deposit, host)
+
+    present = (
+        {str(path) for path in sorted(ARTEFACT_DIRECTORY.iterdir()) if path.is_file()}
+        if ARTEFACT_DIRECTORY.is_dir()
+        else set()
+    )
+    indexed = [entry["repository_path"] for entry in entries]
+    for path in sorted({item for item in indexed if indexed.count(item) > 1}):
+        errors.append(f"duplicate artefact entry: {path}")
+    for path in sorted(present - set(indexed)):
+        errors.append(f"artefact without an entry: {path}")
+    for path in sorted(set(indexed) - present):
+        errors.append(f"entry without an artefact: {path}")
+
+    digests = document.get("artifact_digests") or {}
+    if not isinstance(digests, dict) or not all(
+        isinstance(key, str) and isinstance(value, str) for key, value in digests.items()
     ):
         raise ValueError("artifact_digests is not a map of strings")
-    for path, digest in sorted(artifacts.items()):
-        target = Path(path)
-        if not target.is_file():
-            errors.append(f"artifact is missing: {path}")
-            continue
-        actual = hashlib.sha256(target.read_bytes()).hexdigest()
-        checked += 1
-        if actual != digest:
-            errors.append(f"artifact digest differs for {path}: {actual} != {digest}")
-    for entry in _artefacts(document):
-        path = entry["path"]
+    for path in sorted(present - set(digests)):
+        errors.append(f"artefact without a digest key: {path}")
+    for path in sorted(set(digests) - present):
+        errors.append(f"digest key without an artefact: {path}")
+    by_path = {entry["repository_path"]: entry for entry in entries}
+    for path in sorted(set(digests) & set(by_path)):
+        if digests[path] != by_path[path]["deposited_sha256"]:
+            errors.append(f"artifact_digests does not carry the deposited digest of {path}")
+
+    registered: dict[str, dict[str, int]] = {}
+    for item in registry:
+        registered.setdefault(item["file"], {})[item["class"]] = item["count"]
+    for path in sorted(set(registered) - present):
+        errors.append(f"a redaction registry entry names an absent artefact: {path}")
+    for path, entry in sorted(by_path.items()):
+        if registered.get(path, {}) != entry["redactions"]:
+            errors.append(f"the redaction registry differs from the entry counts of {path}")
+
+    commit = _text(document.get("execution_commit"), "record execution_commit")
+    if not COMMIT.fullmatch(commit):
+        raise ValueError(f"record execution_commit is not a full commit: {commit!r}")
+    tool_sha = hashlib.sha256(_blob(commit, DEPOSIT_TOOL)).hexdigest()
+
+    def scan(data: bytes, name: str) -> str:
+        try:
+            text: str = deposit.decode(data)
+        except deposit.DepositError as error:
+            raise ValueError(f"{name}: {error}") from error
+        for occurrence in deposit.occurrences(text, hostname=host):
+            line = text.count("\n", 0, occurrence.start) + 1
+            errors.append(f"{name}:{line}: forbidden class {occurrence.kind}")
+        return text
+
+    for entry in entries:
+        path = entry["repository_path"]
         target = Path(path)
         if not target.is_file():
             errors.append(f"deposited artefact is missing: {path}")
             continue
-        deposited = hashlib.sha256(target.read_bytes()).hexdigest()
+        data = target.read_bytes()
         checked += 1
-        if deposited != entry["deposited_sha256"]:
-            errors.append(f"deposited digest differs for {path}: {deposited} != {entry['deposited_sha256']}")
-        if artifacts.get(path) != entry["deposited_sha256"]:
-            errors.append(f"artifact_digests does not carry the deposited digest of {path}")
-        original = subprocess.run(
-            ["git", "show", f"{entry['original_commit']}:{path}"],
-            capture_output=True,
-            check=False,
-            timeout=60,
-        )
-        if original.returncode:
-            errors.append(f"git show failed for {path} at {entry['original_commit']}")
-            continue
-        checked += 1
-        actual = hashlib.sha256(original.stdout).hexdigest()
-        if actual != entry["original_sha256"]:
-            errors.append(f"original digest differs for {path}: {actual} != {entry['original_sha256']}")
-    return {"checked": checked, "errors": errors, "status": "PASS" if not errors else "FAIL"}
+        actual = hashlib.sha256(data).hexdigest()
+        if actual != entry["deposited_sha256"]:
+            errors.append(f"deposited digest differs for {path}: {actual} != {entry['deposited_sha256']}")
+        if entry["scan"]["tool_sha256"] != tool_sha:
+            errors.append(f"the scan tool fingerprint differs from the execution commit for {path}")
+        scan(data, path)
+
+    scan(Path(record_path).read_bytes(), record_path)
+    if DOSSIER.is_file():
+        scan(DOSSIER.read_bytes(), str(DOSSIER))
+
+    originals_result = "NOT_EXECUTED"
+    if originals is not None:
+        originals_result = "PASS"
+        for entry in entries:
+            path = entry["repository_path"]
+            candidate = Path(originals) / Path(path).name
+            if not candidate.is_file():
+                errors.append(f"the original is missing: {candidate}")
+                originals_result = "FAIL"
+                continue
+            retained = candidate.read_bytes()
+            checked += 1
+            if hashlib.sha256(retained).hexdigest() != entry["original_sha256"]:
+                errors.append(f"the original digest differs: {candidate}")
+                originals_result = "FAIL"
+                continue
+            try:
+                text = deposit.decode(retained)
+            except deposit.DepositError as error:
+                raise ValueError(f"{candidate}: {error}") from error
+            result = deposit.scan(
+                text, hostname=host, file=path, known_spiffe=placeholders
+            )
+            if result.text.encode() != Path(path).read_bytes():
+                errors.append(f"the redaction differs from the deposit: {path}")
+                originals_result = "FAIL"
+    return {
+        "checked": checked,
+        "errors": errors,
+        "originals": originals_result,
+        "status": "PASS" if not errors else "FAIL",
+    }
 
 
 def main() -> int:

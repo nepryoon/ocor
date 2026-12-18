@@ -129,30 +129,59 @@ def test_provenance_rejects_malformed_entries(document: dict[str, Any]) -> None:
         _tool()._provenance(document)
 
 
-def test_artefacts_rejects_malformed_entries() -> None:
-    module = _tool()
-    base: dict[str, Any] = {
-        "path": "reports/assurance/OCOR-DEV-REM-0075-RCCAD/artefacts/x.json",
-        "original_commit": "a" * 40,
-        "original_sha256": "b" * 64,
+def _valid_artefact(**change: Any) -> dict[str, Any]:
+    entry: dict[str, Any] = {
         "deposited_sha256": "c" * 64,
-        "scan": {"command": "grep", "outcome": "0", "tool": "grep", "tool_version": "3.11"},
+        "origin_path": "~/.ocor-codex/rem-0075/x.json",
+        "original_sha256": "b" * 64,
         "redacted": True,
+        "redactions": {"home_path": 1},
+        "repository_path": "reports/assurance/OCOR-DEV-REM-0075-RCCAD/artefacts/x.json",
+        "scan": {
+            "classes": sorted(_tool()._deposit().CLASSES),
+            "result": "PASS",
+            "tool": "scripts/evidence_tools/deposit.py",
+            "tool_sha256": "d" * 64,
+        },
     }
-    assert module._artefacts({"provenance_index": {"artefacts": [base]}}) == [base]
-    changes: list[dict[str, Any]] = [
-        {"path": "/abs.json"},
-        {"path": "reports/evidence/x.json"},
-        {"original_commit": "a"},
-        {"original_sha256": "zz"},
-        {"scan": {}},
-        {"redacted": "yes"},
-        {"redacted": False},
-    ]
-    for change in changes:
-        document = {"provenance_index": {"artefacts": [dict(base, **change)]}}
-        with pytest.raises(ValueError):
-            module._artefacts(document)
+    entry.update(change)
+    return entry
+
+
+def test_artefacts_accepts_the_closed_deposit_model() -> None:
+    module = _tool()
+    entry = _valid_artefact()
+    assert module._artefacts({"provenance_index": {"artefacts": [entry]}}) == [entry]
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        pytest.param({"original_commit": "a" * 40}, id="original-commit-refused"),
+        pytest.param({"path": "reports/assurance/x.json"}, id="unknown-key"),
+        pytest.param({"repository_path": "/abs.json"}, id="absolute-path"),
+        pytest.param({"repository_path": "reports/evidence/x.json"}, id="outside-directory"),
+        pytest.param({"origin_path": "/home/someone/x.json"}, id="origin-not-tilde"),
+        pytest.param({"origin_path": ""}, id="origin-empty"),
+        pytest.param({"original_sha256": "zz"}, id="original-not-digest"),
+        pytest.param({"deposited_sha256": "C" * 64}, id="deposited-not-lowercase"),
+        pytest.param({"redacted": "yes"}, id="redacted-not-boolean"),
+        pytest.param({"redacted": False}, id="redacted-false-with-counts"),
+        pytest.param({"redactions": {}}, id="no-counts-with-redacted"),
+        pytest.param({"redactions": {"unknown": 1}}, id="unknown-class"),
+        pytest.param({"redactions": {"home_path": 0}}, id="zero-count"),
+        pytest.param({"redactions": {"home_path": True}}, id="boolean-count"),
+        pytest.param({"scan": {}}, id="scan-empty"),
+        pytest.param({"scan": {**_valid_artefact()["scan"], "result": "FAIL"}}, id="scan-not-pass"),
+        pytest.param({"scan": {**_valid_artefact()["scan"], "tool": "grep"}}, id="scan-other-tool"),
+        pytest.param({"scan": {**_valid_artefact()["scan"], "tool_sha256": "x"}}, id="scan-bad-digest"),
+        pytest.param({"scan": {**_valid_artefact()["scan"], "classes": []}}, id="scan-no-classes"),
+    ],
+)
+def test_artefacts_rejects_malformed_entries(change: dict[str, Any]) -> None:
+    with pytest.raises(ValueError):
+        _tool()._artefacts({"provenance_index": {"artefacts": [_valid_artefact(**change)]}})
+
 
 
 def test_main_translates_a_subprocess_timeout(
@@ -344,3 +373,250 @@ def test_main_reports_a_typed_error_without_a_traceback(tmp_path: Path) -> None:
 
 def test_first_test_names_the_absence_of_a_covering_test() -> None:
     assert _tool()._first_test([], "f") == "no test reaches it"
+
+
+# --- the deposited artefacts are complete, redacted and bound --------------
+
+UNIT = "reports/assurance/OCOR-DEV-REM-0075-RCCAD"
+HOST = "testhost"
+
+
+def _sha(data: bytes) -> str:
+    import hashlib
+
+    return hashlib.sha256(data).hexdigest()
+
+
+def _workspace(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
+    """A temporary repository with one deposited artefact and its record."""
+    import shutil
+
+    module = _tool()
+    repo = tmp_path / "repo"
+    unit = repo / UNIT
+    artefacts = unit / "artefacts"
+    artefacts.mkdir(parents=True)
+    (repo / "scripts/evidence_tools").mkdir(parents=True)
+    shutil.copy(Path("scripts/evidence_tools/deposit.py"), repo / "scripts/evidence_tools/deposit.py")
+    (unit / "README.md").write_text("clean dossier\n", encoding="utf-8")
+    monkeypatch.chdir(repo)
+    monkeypatch.setattr(module, "_blob", lambda commit, path: b"tool\n")
+    original = b"path /home/" + b"sample-user/x\n"
+    name = "a.json"
+    path = f"{UNIT}/artefacts/{name}"
+    scan = module._deposit().scan(
+        original.decode(), hostname=HOST, file=path, known_spiffe={}
+    )
+    deposited = scan.text.encode()
+    (artefacts / name).write_bytes(deposited)
+    entry = {
+        "deposited_sha256": _sha(deposited),
+        "origin_path": f"~/.ocor-codex/rem-0075/{name}",
+        "original_sha256": _sha(original),
+        "redacted": True,
+        "redactions": scan.counts,
+        "repository_path": path,
+        "scan": {
+            "classes": sorted(module._deposit().CLASSES),
+            "result": "PASS",
+            "tool": "scripts/evidence_tools/deposit.py",
+            "tool_sha256": _sha(b"tool\n"),
+        },
+    }
+    record = {
+        "artifact_digests": {path: _sha(deposited)},
+        "execution_commit": "a" * 40,
+        "provenance_index": {
+            "artefacts": [entry],
+            "redactions": scan.registry,
+            "spiffe_placeholders": scan.spiffe,
+        },
+    }
+    record_path = unit / "OCOR-DEV-REM-0075.json"
+    record_path.write_text(json.dumps(record), encoding="utf-8")
+    originals = tmp_path / "originals"
+    originals.mkdir()
+    (originals / name).write_bytes(original)
+    return {
+        "artefacts": artefacts,
+        "deposited": deposited,
+        "entry": entry,
+        "module": module,
+        "original": original,
+        "originals": originals,
+        "path": path,
+        "record": record,
+        "record_path": record_path,
+        "unit": unit,
+    }
+
+
+def _rewrite(workspace: dict[str, Any]) -> None:
+    workspace["record_path"].write_text(json.dumps(workspace["record"]), encoding="utf-8")
+
+
+def test_scan_digests_accepts_a_complete_deposit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    workspace = _workspace(tmp_path, monkeypatch)
+    report = workspace["module"].scan_digests(str(workspace["record_path"]), hostname=HOST)
+    assert report == {
+        "checked": 1,
+        "errors": [],
+        "originals": "NOT_EXECUTED",
+        "status": "PASS",
+    }
+
+
+def test_scan_digests_compares_originals_only_when_given(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    workspace = _workspace(tmp_path, monkeypatch)
+    report = workspace["module"].scan_digests(
+        str(workspace["record_path"]), hostname=HOST, originals=workspace["originals"]
+    )
+    assert report["originals"] == "PASS"
+    assert report["status"] == "PASS"
+
+
+def test_scan_digests_rejects_an_unindexed_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    workspace = _workspace(tmp_path, monkeypatch)
+    (workspace["artefacts"] / "b.json").write_bytes(b"extra\n")
+    report = workspace["module"].scan_digests(str(workspace["record_path"]), hostname=HOST)
+    assert report["status"] == "FAIL"
+    assert any("without an entry" in error for error in report["errors"])
+
+
+def test_scan_digests_rejects_an_entry_without_a_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    workspace = _workspace(tmp_path, monkeypatch)
+    (workspace["artefacts"] / "a.json").unlink()
+    report = workspace["module"].scan_digests(str(workspace["record_path"]), hostname=HOST)
+    assert report["status"] == "FAIL"
+    assert any("entry without an artefact" in error for error in report["errors"])
+
+
+def test_scan_digests_rejects_a_duplicate_entry(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    workspace = _workspace(tmp_path, monkeypatch)
+    workspace["record"]["provenance_index"]["artefacts"].append(dict(workspace["entry"]))
+    _rewrite(workspace)
+    report = workspace["module"].scan_digests(str(workspace["record_path"]), hostname=HOST)
+    assert report["status"] == "FAIL"
+    assert any("duplicate artefact entry" in error for error in report["errors"])
+
+
+def test_scan_digests_rejects_a_missing_digest_key(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    workspace = _workspace(tmp_path, monkeypatch)
+    workspace["record"]["artifact_digests"].clear()
+    _rewrite(workspace)
+    report = workspace["module"].scan_digests(str(workspace["record_path"]), hostname=HOST)
+    assert report["status"] == "FAIL"
+    assert any("without a digest key" in error for error in report["errors"])
+
+
+def test_scan_digests_rejects_an_extra_digest_key(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    workspace = _workspace(tmp_path, monkeypatch)
+    workspace["record"]["artifact_digests"]["reports/other.json"] = "a" * 64
+    _rewrite(workspace)
+    report = workspace["module"].scan_digests(str(workspace["record_path"]), hostname=HOST)
+    assert report["status"] == "FAIL"
+    assert any("digest key without an artefact" in error for error in report["errors"])
+
+
+def test_scan_digests_rejects_a_changed_deposited_byte(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    workspace = _workspace(tmp_path, monkeypatch)
+    (workspace["artefacts"] / "a.json").write_bytes(workspace["deposited"] + b" ")
+    report = workspace["module"].scan_digests(str(workspace["record_path"]), hostname=HOST)
+    assert report["status"] == "FAIL"
+    assert any("deposited digest differs" in error for error in report["errors"])
+
+
+def test_scan_digests_rejects_a_forbidden_class_in_the_artefact(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    workspace = _workspace(tmp_path, monkeypatch)
+    leaked = b"path /home/" + b"sample-user/x\n"
+    (workspace["artefacts"] / "a.json").write_bytes(leaked)
+    workspace["record"]["artifact_digests"][workspace["path"]] = _sha(leaked)
+    _rewrite(workspace)
+    report = workspace["module"].scan_digests(str(workspace["record_path"]), hostname=HOST)
+    assert report["status"] == "FAIL"
+    assert any("forbidden class home_path" in error for error in report["errors"])
+
+
+def test_scan_digests_rejects_a_forbidden_class_in_the_record(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    workspace = _workspace(tmp_path, monkeypatch)
+    workspace["record"]["note"] = "/home/" + "sample-user/x"
+    _rewrite(workspace)
+    report = workspace["module"].scan_digests(str(workspace["record_path"]), hostname=HOST)
+    assert report["status"] == "FAIL"
+    assert any("forbidden class home_path" in error for error in report["errors"])
+
+
+def test_scan_digests_rejects_a_forbidden_class_in_the_dossier(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    workspace = _workspace(tmp_path, monkeypatch)
+    (workspace["unit"] / "README.md").write_text("path /home/sample-user/x\n", encoding="utf-8")
+    report = workspace["module"].scan_digests(str(workspace["record_path"]), hostname=HOST)
+    assert report["status"] == "FAIL"
+    assert any("README.md" in error for error in report["errors"])
+
+
+def test_scan_digests_rejects_a_registry_that_differs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    workspace = _workspace(tmp_path, monkeypatch)
+    workspace["record"]["provenance_index"]["redactions"][0]["count"] = 2
+    workspace["record"]["provenance_index"]["redactions"][0]["positions"] = ["line:1", "line:2"]
+    _rewrite(workspace)
+    report = workspace["module"].scan_digests(str(workspace["record_path"]), hostname=HOST)
+    assert report["status"] == "FAIL"
+    assert any("registry differs" in error for error in report["errors"])
+
+
+def test_scan_digests_rejects_a_tool_fingerprint_from_another_commit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    workspace = _workspace(tmp_path, monkeypatch)
+    workspace["entry"]["scan"]["tool_sha256"] = "e" * 64
+    _rewrite(workspace)
+    report = workspace["module"].scan_digests(str(workspace["record_path"]), hostname=HOST)
+    assert report["status"] == "FAIL"
+    assert any("tool fingerprint differs" in error for error in report["errors"])
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        pytest.param(lambda w: (w["originals"] / "a.json").unlink(), id="missing"),
+        pytest.param(lambda w: (w["originals"] / "a.json").write_bytes(b"other\n"), id="altered"),
+        pytest.param(
+            lambda w: (w["artefacts"] / "a.json").write_bytes(b"other\n"),
+            id="different-redaction",
+        ),
+    ],
+)
+def test_scan_digests_rejects_originals_that_do_not_match(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, change: Any
+) -> None:
+    workspace = _workspace(tmp_path, monkeypatch)
+    change(workspace)
+    report = workspace["module"].scan_digests(
+        str(workspace["record_path"]), hostname=HOST, originals=workspace["originals"]
+    )
+    assert report["status"] == "FAIL"
+    assert report["originals"] == "FAIL"

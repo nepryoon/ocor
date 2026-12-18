@@ -249,31 +249,50 @@ def scan(
     return Scan("".join(pieces), counts, registry, dict(sorted(mapping.items())))
 
 
-def _load_index(path: Path) -> dict[str, Any]:
+def _load_index(path: Path) -> tuple[dict[str, Any], dict[str, Any]]:
+    """The index container and its three sections.
+
+    The container is either a standalone index or a unit record: when it has a
+    ``provenance_index`` object the sections live there and the rest of the
+    record is preserved, byte for byte in value.
+    """
     if not path.exists():
-        return {"artefacts": [], "redactions": [], "spiffe_placeholders": {}}
+        empty: dict[str, Any] = {
+            "artefacts": [],
+            "redactions": [],
+            "spiffe_placeholders": {},
+        }
+        return empty, empty
     try:
-        data = json.loads(decode(path.read_bytes()))
+        container = json.loads(decode(path.read_bytes()))
     except json.JSONDecodeError as error:
         raise DepositError(f"index is not valid JSON: {error.msg}") from error
-    if not isinstance(data, dict) or set(data) != {
-        "artefacts",
-        "redactions",
-        "spiffe_placeholders",
-    }:
-        raise DepositError("index has unexpected keys")
-    if not isinstance(data["artefacts"], list) or not isinstance(data["redactions"], list):
-        raise DepositError("index artefacts or redactions is not a list")
-    placeholders = data["spiffe_placeholders"]
-    if not isinstance(placeholders, dict):
-        raise DepositError("index spiffe_placeholders is not an object")
+    if not isinstance(container, dict):
+        raise DepositError("index is not a JSON object")
+    nested = "provenance_index" in container
+    if nested:
+        index = container["provenance_index"]
+        if not isinstance(index, dict):
+            raise DepositError("provenance_index is not an object")
+    else:
+        index = container
+    for key, kind in (
+        ("artefacts", list),
+        ("redactions", list),
+        ("spiffe_placeholders", dict),
+    ):
+        if nested:
+            index.setdefault(key, kind())
+        if not isinstance(index.get(key), kind):
+            raise DepositError(f"index {key} is not a {kind.__name__}")
+    placeholders = index["spiffe_placeholders"]
     for placeholder, digest in placeholders.items():
         if not re.fullmatch(r"SPIFFE-AGENT-\d+", placeholder):
             raise DepositError(f"index has an unknown SPIFFE placeholder: {placeholder!r}")
         _digest(digest, "index SPIFFE placeholder digest")
-    for entry in data["redactions"]:
+    for entry in index["redactions"]:
         validate_registry_entry(entry)
-    return data
+    return container, index
 
 
 def validate_registry_entry(entry: Any) -> None:
@@ -365,7 +384,7 @@ def deposit(
         raise DepositError(f"the source is missing: {source}")
     original = source.read_bytes()
     text = decode(original)
-    index = _load_index(index_path)
+    container, index = _load_index(index_path)
     scan_result = scan(
         text,
         hostname=hostname,
@@ -394,6 +413,12 @@ def deposit(
     if existing:
         if existing[0].get("deposited_sha256") != entry["deposited_sha256"]:
             raise DepositError(f"the artefact is already deposited with other bytes: {repository_path}")
+        if container is not index:
+            digests = container.setdefault("artifact_digests", {})
+            if not isinstance(digests, dict):
+                raise DepositError("record artifact_digests is not an object")
+            digests[repository_path] = entry["deposited_sha256"]
+            _write(index_path, _canonical(container))
         return {"artefact": existing[0], "originals_comparison": comparison, "status": "PASS"}
     _write(Path(repository_path), deposited)
     index["artefacts"] = sorted(
@@ -403,7 +428,12 @@ def deposit(
         item for item in index["redactions"] if item.get("file") != repository_path
     ] + scan_result.registry
     index["spiffe_placeholders"] = scan_result.spiffe
-    _write(index_path, _canonical(index))
+    if container is not index:
+        digests = container.setdefault("artifact_digests", {})
+        if not isinstance(digests, dict):
+            raise DepositError("record artifact_digests is not an object")
+        digests[repository_path] = entry["deposited_sha256"]
+    _write(index_path, _canonical(container))
     return {
         "artefact": entry,
         "originals_comparison": comparison,

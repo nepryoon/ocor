@@ -403,3 +403,26 @@ def test_decode_is_strict() -> None:
     with pytest.raises(module.DepositError):
         module.decode(b"\xff")
     assert module.decode("città\n".encode()) == "città\n"
+
+
+def test_the_unit_record_is_the_index(workspace: dict[str, Any]) -> None:
+    record = workspace["tmp"] / "OCOR-DEV-REM-0075.json"
+    record.write_text(
+        json.dumps({"artifact_digests": {}, "provenance_index": {"count": 1, "files": []}}),
+        encoding="utf-8",
+    )
+    result = deposit_text(workspace, "campaign.json", SAMPLE, index=record)
+    document = json.loads(record.read_text(encoding="utf-8"))
+    assert document["provenance_index"]["count"] == 1
+    assert document["provenance_index"]["files"] == []
+    entries = document["provenance_index"]["artefacts"]
+    assert [entry["repository_path"] for entry in entries] == [f"{UNIT}/campaign.json"]
+    assert document["provenance_index"]["redactions"]
+    assert document["artifact_digests"] == {
+        f"{UNIT}/campaign.json": result["artefact"]["deposited_sha256"]
+    }
+    raw = record.read_bytes()
+    expected = (
+        json.dumps(document, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
+    ).encode()
+    assert raw == expected
