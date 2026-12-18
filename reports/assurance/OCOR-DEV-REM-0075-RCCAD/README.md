@@ -11885,17 +11885,19 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
 {
  "files": [
   {
-   "bytes": 42992,
-   "execution_commit": "b4e44a0813e2ede6e323350744f683712de3011c",
+   "bytes": 42924,
+   "execution_commit": "c8586fc7299f80e777dafc8f5c3957af1d1fc2a2",
    "kind": "test",
    "origins": [],
    "path": "reports/tests/rem0075_record_tools.py",
    "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
+    "classes": [
+     "credential_assignment"
+    ],
+    "redactions": 4,
+    "result": "REVIEW"
    },
-   "sha256": "5ff8543fcf968956583df3dd8b1aea4a8dfc2a889d4b13ce021ba8fcfc8bbbb9"
+   "sha256": "3cdea3cd9f12e4a2b034cc4882c062afd9ce5aaaff22dc6e28f3868eb1c3bfae"
   },
   {
    "bytes": 6166,
@@ -11920,7 +11922,7 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
     "classes": [
      "email"
     ],
-    "redactions": 0,
+    "redactions": 4,
     "result": "REVIEW"
    },
    "sha256": "e82753c1b4d82b4a40915b8f9e256d2f875c093f5ee1dcf0e1c2df185e7a2438"
@@ -11963,9 +11965,11 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
    ],
    "path": "reports/tests/test_rem0075_build_0061.py",
    "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
+    "classes": [
+     "credential_assignment"
+    ],
+    "redactions": 5,
+    "result": "REVIEW"
    },
    "sha256": "97a7bd7fb686aefa9a4631b2f89bd53b87c17423d3df06c65d009e2e8f522edf"
   },
@@ -11976,28 +11980,32 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
    "origins": [],
    "path": "reports/tests/test_rem0075_check_evidence.py",
    "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
+    "classes": [
+     "credential_assignment"
+    ],
+    "redactions": 1,
+    "result": "REVIEW"
    },
    "sha256": "fa5519e5361ac6cd82e57b69f7a53906fb5c672a756a19dc4d36db6459ee1628"
   },
   {
-   "bytes": 14734,
-   "execution_commit": "e11ff87d5c1a62dc4ef9af7efb802b2e6e77f4c5",
+   "bytes": 18890,
+   "execution_commit": "be884dfd2c939092158d28982efdb5cc0606213f",
    "kind": "test",
    "origins": [],
    "path": "reports/tests/test_rem0075_deposit.py",
    "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
+    "classes": [
+     "credential_assignment"
+    ],
+    "redactions": 3,
+    "result": "REVIEW"
    },
-   "sha256": "57806a164fe3cb9229e7f939e0c51ba159ad534714b7901afd7248bc498dc814"
+   "sha256": "a38e0cde9f3fc94793694aedc0f19008387d629d85d9a8e41502b61b0664bcc8"
   },
   {
-   "bytes": 25256,
-   "execution_commit": "ac2518ded3264006b04c38f2a0d7b4c6e36c861c",
+   "bytes": 25891,
+   "execution_commit": "c8586fc7299f80e777dafc8f5c3957af1d1fc2a2",
    "kind": "test",
    "origins": [],
    "path": "reports/tests/test_rem0075_record_tools.py",
@@ -12005,10 +12013,10 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
     "classes": [
      "home_path"
     ],
-    "redactions": 0,
-    "result": "PASS"
+    "redactions": 2,
+    "result": "REVIEW"
    },
-   "sha256": "d4679a3b40448419f28611cfa6decedb38324dfd928a97ddce3714b594d240aa"
+   "sha256": "41653632115925a9c2c8ce9591ae05efa8c3dbf08d1f273439787d74090210f4"
   },
   {
    "bytes": 7489,
@@ -12017,9 +12025,12 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
    "origins": [],
    "path": "reports/tests/test_rem0075_register_control_plane.py",
    "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
+    "classes": [
+     "credential_assignment",
+     "spiffe_agent"
+    ],
+    "redactions": 2,
+    "result": "REVIEW"
    },
    "sha256": "0825731c9d219b3a071dd42ab8d31398449e3d0a3b55d8171f36eae96c6acce6"
   },
@@ -12031,9 +12042,9 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
    "path": "reports/tests/test_rem0075_registration.py",
    "scan": {
     "classes": [
-     "email"
+     "credential_assignment"
     ],
-    "redactions": 0,
+    "redactions": 1,
     "result": "REVIEW"
    },
    "sha256": "9b8ceda68a652448b6743d0a0ccd3839d50701758625a27892f3d527dfbe4059"
@@ -12045,9 +12056,11 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
    "origins": [],
    "path": "reports/tests/test_rem0075_rem0017.py",
    "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
+    "classes": [
+     "credential_assignment"
+    ],
+    "redactions": 1,
+    "result": "REVIEW"
    },
    "sha256": "6913baad86e9ee935f70990c0327f0379ef871ff7febc082330d524919e4b9b6"
   },
@@ -12150,9 +12163,10 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
    "path": "reports/tests/test_rem0075_rem0019.py",
    "scan": {
     "classes": [
-     "private_ipv4"
+     "credential_assignment",
+     "email"
     ],
-    "redactions": 0,
+    "redactions": 14,
     "result": "REVIEW"
    },
    "sha256": "09085b582ae649774089aaac708e7630e4dc5eda0d85cd7a204024fa12f68ead"
@@ -12275,9 +12289,11 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
    ],
    "path": "reports/tests/test_rem0075_rem0062.py",
    "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
+    "classes": [
+     "credential_assignment"
+    ],
+    "redactions": 1,
+    "result": "REVIEW"
    },
    "sha256": "8a15414767b7f3954ea775238103a7d0fca39e8cf3c60e3fa6abe57555247934"
   },
@@ -12307,9 +12323,11 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
    ],
    "path": "reports/tests/test_rem0075_rem0064.py",
    "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
+    "classes": [
+     "credential_assignment"
+    ],
+    "redactions": 1,
+    "result": "REVIEW"
    },
    "sha256": "1a2dc754318112ed5631c30e31deaead9e367b4341acf7f4f806a83146b54709"
   },
@@ -12365,9 +12383,11 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
    "origins": [],
    "path": "reports/tests/test_rem0075_repair7.py",
    "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
+    "classes": [
+     "credential_assignment"
+    ],
+    "redactions": 1,
+    "result": "REVIEW"
    },
    "sha256": "c6f86c1c4ba22e8bc0f45c91bb77adfb394353612f488b0984609332b1380110"
   },
@@ -12378,9 +12398,12 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
    "origins": [],
    "path": "reports/tests/test_rem0075_spire_live_denials.py",
    "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
+    "classes": [
+     "credential_assignment",
+     "spiffe_agent"
+    ],
+    "redactions": 2,
+    "result": "REVIEW"
    },
    "sha256": "462f8229378218a67714f42c4a76e1809e9c1b0aee51cb1fbae6c3e13d212cb0"
   },
@@ -12435,9 +12458,11 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
    ],
    "path": "reports/tests/test_rem0075_supply_chain.py",
    "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
+    "classes": [
+     "credential_assignment"
+    ],
+    "redactions": 1,
+    "result": "REVIEW"
    },
    "sha256": "1876edf1798cc716e0e2815bf72f26e14779d6cc4f37531de3d5653b312186d7"
   },
@@ -12528,9 +12553,11 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
    ],
    "path": "scripts/evidence_tools/build_0061.py",
    "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
+    "classes": [
+     "credential_assignment"
+    ],
+    "redactions": 1,
+    "result": "REVIEW"
    },
    "sha256": "de19ba9438bf4835bb251471f782a20f494d267633d0407671e79765396cb14d"
   },
@@ -12582,24 +12609,28 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
    ],
    "path": "scripts/evidence_tools/check_evidence.py",
    "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
+    "classes": [
+     "credential_assignment"
+    ],
+    "redactions": 2,
+    "result": "REVIEW"
    },
    "sha256": "d6b7371fbbd7e32764ce180d4b177372a1c546d6f9367fd9fd553d14a33264be"
   },
   {
-   "bytes": 18471,
-   "execution_commit": "e11ff87d5c1a62dc4ef9af7efb802b2e6e77f4c5",
+   "bytes": 21985,
+   "execution_commit": "be884dfd2c939092158d28982efdb5cc0606213f",
    "kind": "tool",
    "origins": [],
    "path": "scripts/evidence_tools/deposit.py",
    "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
+    "classes": [
+     "credential_assignment"
+    ],
+    "redactions": 2,
+    "result": "REVIEW"
    },
-   "sha256": "e8fb56968e0f686b053d04fb6e72e8ed8213873b5aef0295c22dbfb5f06e9d7d"
+   "sha256": "b6caaeb33277eb71b30fb3b1e6c2a3e3a852fb5c18d974062015839c9d601ddb"
   },
   {
    "bytes": 37879,
@@ -12804,9 +12835,11 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
    ],
    "path": "scripts/evidence_tools/rem0019.py",
    "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
+    "classes": [
+     "credential_assignment"
+    ],
+    "redactions": 7,
+    "result": "REVIEW"
    },
    "sha256": "90f25312276661c262d65ab40a9bc313a7a9c2eda2d4331cc022cde8d4a38cea"
   },
@@ -12890,9 +12923,11 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
    ],
    "path": "scripts/evidence_tools/rem0056.py",
    "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
+    "classes": [
+     "credential_assignment"
+    ],
+    "redactions": 2,
+    "result": "REVIEW"
    },
    "sha256": "6b3413b9b4c30b24762d066e4c7dc7db26987ca04a7c80386673ac73b1e43b32"
   },
@@ -12909,9 +12944,11 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
    ],
    "path": "scripts/evidence_tools/rem0059.py",
    "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
+    "classes": [
+     "credential_assignment"
+    ],
+    "redactions": 1,
+    "result": "REVIEW"
    },
    "sha256": "1938d2131bafbe519757f379d34b3931fbeb4833ece5390ad3380276e719e258"
   },
@@ -12938,9 +12975,11 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
    ],
    "path": "scripts/evidence_tools/rem0060.py",
    "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
+    "classes": [
+     "credential_assignment"
+    ],
+    "redactions": 1,
+    "result": "REVIEW"
    },
    "sha256": "25105f9166a522155651b74472bfb7b12cb8ec802833e240842d8e3dce49f9bc"
   },
@@ -13049,9 +13088,11 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
    ],
    "path": "scripts/evidence_tools/rem0068.py",
    "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
+    "classes": [
+     "credential_assignment"
+    ],
+    "redactions": 5,
+    "result": "REVIEW"
    },
    "sha256": "ff23923955e245ef833767954f8aa717b5c8402b23eb3a27e104901a6c1e049e"
   },
@@ -13150,9 +13191,11 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
    ],
    "path": "scripts/evidence_tools/supply_chain.py",
    "scan": {
-    "classes": [],
-    "redactions": 0,
-    "result": "PASS"
+    "classes": [
+     "credential_assignment"
+    ],
+    "redactions": 3,
+    "result": "REVIEW"
    },
    "sha256": "b401e0bfb0c2b11e08f24cc473b4be22f4c95790831bbff8e9bf4551ed378886"
   }
