@@ -44389,6 +44389,64 @@
       "title": "REM-0075, riprogettazione del deposito dell'evidenza e del controllo dell'indice",
       "unit_branch": "governed/ocor-dev-rem-0075-evidence-tools",
       "unit_head": "22c7474bf015d08a4ffd023e5f3400591fc6622b"
+    },
+    {
+      "blocked_tasks": [],
+      "created_at": "2026-12-18T16:17:58Z",
+      "decision_level": "NORMATIVE",
+      "evidence": {
+        "branch": "governed/decision-request-g6-pre-campaign-order",
+        "commit": "70b3359280236f94fed52f5633ab41c174ecb12e",
+        "path": "reports/development/decision_requests/G6-PRE-CAMPAIGN-ORDER.md",
+        "sha256": "2e3ef8e2ab9525cd601b211866734923485492ef0d46f24a1185469d7e3e9ddc"
+      },
+      "id": "G6-PRE-CAMPAIGN-ORDER",
+      "options": [
+        "1. (a) D1 e il contratto di B1/C1 in testa, poi le tre unita' di 0062 e il resto di B1/C1; una sola caratterizzazione A1 sul codice finale; 0062 prima campagna.",
+        "2. (b) Come (a), con A1 e la decisione sulle soglie divise per campagna, cosi' 0062 parte appena le sue unita' sono integrate.",
+        "3. (c) L'ordine vigente di PERCORSO-G6 (2026-12-10), senza riordino.",
+        "4. (d) La soluzione completa come la valuta l'implementatore: (a) resa esplicita."
+      ],
+      "po_decision": null,
+      "published_by": {
+        "agent": "OpenCode",
+        "model": "opencode-go/subq-savant-1.4-free",
+        "provider": "Subquadratic"
+      },
+      "question": "In quale ordine eseguire le tredici unita' non ancora integrate prima delle campagne di G6, per anticipare la prima campagna qualificante, a cominciare da OCOR-DEV-0062?",
+      "recommendation": "Option 1: (a), D1 e B1/C1 in testa per anticipare la chiave di firma, le unita' di 0062 subito dopo, A1 per ultima sul codice finale.",
+      "status": "OPEN_PO_NORMATIVE_DECISION_REQUIRED",
+      "summary": "Nessun task G6/G7 nomina le unita' b-g nelle sue hard_dependencies; il registro blocca 0060, 0063, 0064 e 0065 su NCP-U15, 0060, 0063 e 0065 su NCP-U16 e 0063 su NCP-U17. Le tredici unita' hanno stime solo in parte: 2, 5, 5, 8, 4, 8 dal registro o dalle decisioni, le altre dal giudizio dell'implementatore. Poiche' PERCORSO-G6 vieta campagne h prima di tutte le b-g, le opzioni differiscono per il rischio, per le fermate e per quando la chiave di firma puo' essere creata, non per il numero di unita'.",
+      "title": "G6, ordine delle unita' non ancora integrate prima delle campagne"
+    },
+    {
+      "blocked_tasks": [],
+      "created_at": "2026-12-18T16:17:58Z",
+      "decision_level": "NORMATIVE",
+      "evidence": {
+        "branch": "governed/decision-request-g7-qualification-perimeter",
+        "commit": "4247e608bc579a8e963132791427c0f21a1ac82e",
+        "path": "reports/development/decision_requests/G7-QUALIFICATION-PERIMETER.md",
+        "sha256": "1997dcdd203ca51fc1bbde5e8369fb5449d91271f9d9b29d30cd002848a7e5ba"
+      },
+      "id": "G7-QUALIFICATION-PERIMETER",
+      "options": [
+        "1. (a) G7 qualifica i requisiti il cui rilascio comprende il PoC; gli altri restano nel registro con stato esplicito e coppia post-PoC.",
+        "2. (b) Come (a), ma i non PoC gia' implementati e con evidenza esistente si qualificano comunque in G7.",
+        "3. (c) Il perimetro vigente di 285 requisiti qualificati.",
+        "4. (d) La soluzione completa come la valuta l'implementatore: (a) resa esplicita."
+      ],
+      "po_decision": null,
+      "published_by": {
+        "agent": "OpenCode",
+        "model": "opencode-go/subq-savant-1.4-free",
+        "provider": "Subquadratic"
+      },
+      "question": "Quali requisiti deve qualificare G7 per il candidato PoC-GO, rispetto al rilascio che il registro dei requisiti assegna a ciascuno dei 285?",
+      "recommendation": "Option 1: (a), segue il rilascio del Register e BR-012 senza inventare un perimetro nuovo.",
+      "status": "OPEN_PO_NORMATIVE_DECISION_REQUIRED",
+      "summary": "Il backlog chiede a 0067 un registro di 285 righe qualificate e a 0069 285 risultati, mentre il piano parla di requisiti P0/PoC. Nel piano di tracciabilita' 192 requisiti hanno release PoC esatta, 25 un rilascio misto che contiene il PoC e 68 nessun PoC; la regola per classificare i misti non e' scritta. Tutti i 93 non esattamente PoC hanno una coppia post-PoC. Nessuna campagna di G6 dipende da uno dei 68; 65 di essi sono assegnati a 0067.",
+      "title": "G7, perimetro della qualifica rispetto al rilascio dei requisiti"
     }
   ],
   "checkpoint_before_rem0080_20261213": {
@@ -88924,8 +88982,8 @@
     "verifier_for_reserve_implementer_tasks": "First eligible provider in the verifier order; all implementers and providers declared in evidence/request; actual process/model/provider in the verdict"
   },
   "mandate_phase_status": "NORMATIVE_CONFORMANCE_PLAN_APPROVED_REMEDIATION_UNITS_IN_ORDER_G6_BEHIND_POINT_11",
-  "next_action": "Attendere la decisione su REM-0075-REDESIGN: il NO_GO OCOR-DEV-REM-0075-22c7474bf015-1 ripete la classe DEPOSITI-REDATTI del NO_GO OCOR-DEV-REM-0075-803ee4035f07-0, e DECISIONI-AL-PO (2026-11-16), punto 2, non ammette un ciclo di riparazione 2. Alla decisione, attuare l'opzione adottata sul branch governed/ocor-dev-rem-0075-evidence-tools da 22c7474bf015d08a4ffd023e5f3400591fc6622b, con campagna nuova sull'HEAD finale. Il resto del lavoro segue PERCORSO-G6 (2026-12-10). E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
-  "next_executable_action": "Attendere la decisione su REM-0075-REDESIGN: il NO_GO OCOR-DEV-REM-0075-22c7474bf015-1 ripete la classe DEPOSITI-REDATTI del NO_GO OCOR-DEV-REM-0075-803ee4035f07-0, e DECISIONI-AL-PO (2026-11-16), punto 2, non ammette un ciclo di riparazione 2. Alla decisione, attuare l'opzione adottata sul branch governed/ocor-dev-rem-0075-evidence-tools da 22c7474bf015d08a4ffd023e5f3400591fc6622b, con campagna nuova sull'HEAD finale. Il resto del lavoro segue PERCORSO-G6 (2026-12-10). E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
+  "next_action": "Attendere la decisione su REM-0075-REDESIGN: il NO_GO OCOR-DEV-REM-0075-22c7474bf015-1 ripete la classe DEPOSITI-REDATTI del NO_GO OCOR-DEV-REM-0075-803ee4035f07-0, e DECISIONI-AL-PO (2026-11-16), punto 2, non ammette un ciclo di riparazione 2. Alla decisione, attuare l'opzione adottata sul branch governed/ocor-dev-rem-0075-evidence-tools da 22c7474bf015d08a4ffd023e5f3400591fc6622b, con campagna nuova sull'HEAD finale. Il resto del lavoro segue PERCORSO-G6 (2026-12-10). In attesa anche delle decisioni su G6-PRE-CAMPAIGN-ORDER e G7-QUALIFICATION-PERIMETER, pubblicate il 2026-12-18. E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
+  "next_executable_action": "Attendere la decisione su REM-0075-REDESIGN: il NO_GO OCOR-DEV-REM-0075-22c7474bf015-1 ripete la classe DEPOSITI-REDATTI del NO_GO OCOR-DEV-REM-0075-803ee4035f07-0, e DECISIONI-AL-PO (2026-11-16), punto 2, non ammette un ciclo di riparazione 2. Alla decisione, attuare l'opzione adottata sul branch governed/ocor-dev-rem-0075-evidence-tools da 22c7474bf015d08a4ffd023e5f3400591fc6622b, con campagna nuova sull'HEAD finale. Il resto del lavoro segue PERCORSO-G6 (2026-12-10). In attesa anche delle decisioni su G6-PRE-CAMPAIGN-ORDER e G7-QUALIFICATION-PERIMETER, pubblicate il 2026-12-18. E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.",
   "ocor_dev_0055_status": {
     "branch": "task/OCOR-DEV-0055-retention-expiry-revocation-forgetting-legal-hold",
     "candidate_head": "48705277f453d8574eb6fe66c1b035e2f8a506f1",
