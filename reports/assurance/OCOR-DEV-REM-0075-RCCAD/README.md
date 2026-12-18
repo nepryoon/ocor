@@ -11885,8 +11885,8 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
 {
  "files": [
   {
-   "bytes": 34644,
-   "execution_commit": "d92380c2002b0712e8d61a43d397632e15992337",
+   "bytes": 34617,
+   "execution_commit": "f8d1c15819074a2974b34f7dd0e7a6ac26dedb0c",
    "kind": "test",
    "origins": [],
    "path": "reports/tests/rem0075_record_tools.py",
@@ -11895,7 +11895,7 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
     "redactions": 0,
     "result": "PASS"
    },
-   "sha256": "7d9a86b533e2a99bc82c8d0f8f52da4b04ab51d89eba1ba3d5c881fdea642ad9"
+   "sha256": "366b59c5d04326a599424b96a67f74804b63f38cd1b64c5317a9645990fbe6d5"
   },
   {
    "bytes": 6166,
