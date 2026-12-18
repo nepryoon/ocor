@@ -11870,9 +11870,9 @@ provenienza per funzione è nelle sezioni dell'inventario e non è ricostruita q
 La colonna `scan` applica il punto 2 di `DEPOSITI-REDATTI (2026-12-17)` ai byte
 depositati: intestazioni di chiavi private, assegnazioni di credenziali, indirizzi di
 posta diversi dai `noreply`, percorsi della home, indirizzi IPv4 privati e nome della
-postazione. I valori trovati non si riproducono. I due `REVIEW` sono i soli indirizzi
-`users.noreply.github.com` e il dominio riservato `.invalid` nelle fixture dei test,
-senza redazioni.
+postazione. I valori trovati non si riproducono. I tre `REVIEW` sono due indirizzi di
+posta nelle fixture dei test (il dominio riservato `.invalid` e indirizzi `noreply`
+ammessi) e un indirizzo IPv4 privato in una fixture di test, senza redazioni.
 
 Il controllo meccanico è `reports/tests/test_rem0075_dossier_fingerprints.py`: legge il
 blocco qui sotto, ricalcola con Git ogni coppia commit–impronta, confronta le righe di
@@ -11885,8 +11885,8 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
 {
  "files": [
   {
-   "bytes": 27587,
-   "execution_commit": "cd5c1581e2c04daadad69c6f22211190cba3f64e",
+   "bytes": 34644,
+   "execution_commit": "d92380c2002b0712e8d61a43d397632e15992337",
    "kind": "test",
    "origins": [],
    "path": "reports/tests/rem0075_record_tools.py",
@@ -11895,7 +11895,7 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
     "redactions": 0,
     "result": "PASS"
    },
-   "sha256": "9e3e9a991795d6efa2d9491108fbfaba505ab6f04dd2c3e36b5f3f8b452cac43"
+   "sha256": "7d9a86b533e2a99bc82c8d0f8f52da4b04ab51d89eba1ba3d5c881fdea642ad9"
   },
   {
    "bytes": 6166,
@@ -11983,8 +11983,8 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
    "sha256": "fa5519e5361ac6cd82e57b69f7a53906fb5c672a756a19dc4d36db6459ee1628"
   },
   {
-   "bytes": 7290,
-   "execution_commit": "cd5c1581e2c04daadad69c6f22211190cba3f64e",
+   "bytes": 12871,
+   "execution_commit": "d92380c2002b0712e8d61a43d397632e15992337",
    "kind": "test",
    "origins": [],
    "path": "reports/tests/test_rem0075_record_tools.py",
@@ -11993,7 +11993,7 @@ RED prima dell'indice (blocco assente): 4 falliti, 3 superati, primo errore
     "redactions": 0,
     "result": "PASS"
    },
-   "sha256": "aa9f3d562691650580e1bfbb98950c21c365c0e7f8d7201b7d6539257f3934c6"
+   "sha256": "21fcd024ede328a1d8cafc29be7c13318981f9d4afd2b968d7a91df541b3902a"
   },
   {
    "bytes": 7489,
@@ -13196,13 +13196,10 @@ La revisione preventiva `OCOR-DEV-REM-0075-486acdcd9a83-pre` (OpenCode,
 - P3 (bloccante, inventario assente dall'indice): corretto.
   `rem0075_self_check_inventory.py` e `rem0075_record_tools.py` sono nell'indice
   (48 file); per entrambi la scansione da' «nessuna redazione».
-- P4 (bloccante, tabella e scansioni stantie): corretto in parte, con il residuo
-  dichiarato. Tabella, conteggi, `inventory_stdout_sha256`, `table_sha256`,
-  `path_inventory` e `scope` sono rigenerati all'HEAD; la scansione `cells` resta
-  `FAIL` per 22 righe senza un test che le raggiunga (14 in
-  `guard_equivalence.py`, 8 helper `_load`), perche' l'attribuzione dei test ora
-  segue il modulo dichiarato da ciascun test e non nomi omonimi. Servono test
-  nuovi per quei percorsi.
+- P4 (bloccante, tabella e scansioni stantie): corretto. L'attribuzione dei test
+  segue ora tutti i moduli che ciascun test dichiara, anche con piu' moduli per
+  modulo di test (letterali `evidence_tools/<nome>.py`, `<nome>.py` e nomi nudi
+  delle parametrizzazioni); la scansione `cells` e' `PASS` con 0 errori.
 - P5 (bloccante, `TimeoutExpired` non tradotto): corretto. `main()` cattura
   `SubprocessError`; `git_show` della guardia ha un timeout. Test negativo
   aggiunto.
@@ -13226,22 +13223,23 @@ La revisione preventiva `OCOR-DEV-REM-0075-486acdcd9a83-pre` (OpenCode,
 - P11 (consultivo, attribuzione dei test per solo nome): corretto con P4: ogni
   test e' attribuito al modulo che dichiara con `TOOL`, con
   `spec_from_file_location` o con `run_path`.
-- P12 (consultivo, cella N/A su `check_junit`): residuo dichiarato. La
-  classificazione nasce dall'inventario, che mette `process` in `sources` ma non
-  in `direct`; correggerlo cambia molte celle e richiede un'unita' dedicata.
+- P12 (consultivo, cella N/A su `check_junit`): corretto. La riga `check_junit`
+  dichiara `PASS` per tipi e numeri finiti: i contatori JUnit si leggono come testo
+  decimale e si confrontano esattamente, mai come numeri in virgola mobile.
 - P13 (consultivo, directory temporanea non rimossa su errore): corretto; la
   creazione della directory sta ora dentro il `try` con il `finally` che la
   rimuove.
-- P14 (consultivo, oracolo non nominato per riga): residuo dichiarato. Le
-  sezioni per strumento nominano oracolo e test; una colonna per riga nella
-  tabella e' un lavoro successivo.
+- P14 (consultivo, oracolo non nominato per riga): corretto. Ogni riga della
+  tabella porta il campo `oracle`, con il test oracolo, il numero di casi e
+  l'esito, oppure la frase che dichiara l'assenza di un oracolo indipendente.
 
 ### Indice di provenienza
 
-L'indice delle impronte copre ora 46 file: i 22 strumenti e i 24 moduli
-`reports/tests/test_rem0075_*.py` diversi dalla guardia che lo controlla (prima 44). La
-guardia `reports/tests/test_rem0075_dossier_fingerprints.py` passa con il nuovo
-conteggio; nessun'altra voce è cambiata.
+L'indice delle impronte copre ora 48 file: i 22 strumenti e i 26 moduli sotto
+`reports/tests/` (i 24 `test_rem0075_*.py` diversi dalla guardia che lo controlla, più
+`rem0075_record_tools.py` e `rem0075_self_check_inventory.py`). La guardia
+`reports/tests/test_rem0075_dossier_fingerprints.py` passa con il nuovo conteggio;
+nessun'altra voce è cambiata.
 
 Nessun credito alla campagna successiva; sigilli, stato probatorio e claim invariati.
 E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
