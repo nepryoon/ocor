@@ -1,0 +1,935 @@
+# OCOR — Errata della matrice autoritativa IRB → ADD v1.3 → LLD v1.1
+
+Decisione: MATRIX-ERRATUM-NCP-U14 (2026-11-07). Ogni cella corretta è copiata dal Requirement Register v1.1
+(`ocor-runtime/docs/governance_dossier/registers/OCOR_Requirement_Register_v1.1_APPROVED.md`),
+letto per nome di colonna tabella per tabella. L'autorità della matrice deriva dal Register
+(`DEC-208`, `DEC-209`): questo erratum non cambia alcun requisito, priorità, release o metodo.
+
+## Digest
+
+- `OCOR_IRB_ADD_LLD_v1.1_Matrix.json`: prima `3e321c3fd8f0b7e85c35d888e5273f5f26fae86494b67e3db3876a0eaf09eaeb`; dopo `da7a9f594fb21d783118f08e6f3c70cf0ddb67c558bcb7bac71472ca46a06a22`
+- `OCOR_IRB_ADD_LLD_v1.1_Matrix.md`: prima `66f476c3f72fc4a1bc01133dd114058c02c30faa1eca8bf3397c947ecdc6ddeb`; dopo `56d322e295b68d8e18369b02878d5d7cfbecea0cffd5f13ff143f885779ed2be`
+
+## Priorità per release (C1 di FABLE52-PLAN-STATE-DOC-REFRESH)
+
+La cella scalare della matrice è la prima release applicabile, nell'ordine
+PoC, MVP, Production, Future. Valori letterali del Register e priorità per release
+restano qui; la cella scalare non dà credito e nessun controllo la usa come soglia.
+
+| Requisito | PoC | MVP | Production | Future |
+| --- | --- | --- | --- | --- |
+| `FR-032` | P0 | P1 | — | — |
+| `FR-035` | P0 | P1 | — | — |
+| `FR-036` | P0 | — | — | — |
+| `FR-037` | P0 | P1 | — | — |
+| `FR-038` | P0 | P1 | — | — |
+| `FR-048` | — | — | — | P2 |
+| `NFR-082` | P1 | P0 | — | — |
+| `NFR-083` | — | P1 | P0 | — |
+| `NFR-087` | — | P1 | P0 | — |
+
+## Correzioni campo per campo
+
+Per ogni campo, valore precedente → valore corretto e riga del Register.
+
+- `BR-008` · `source_authority`: "work/irb_2_4.md §Q2.1`; `DEC-030`; Decision Register `DEC-022`; Context Pack `ARC-001`, `ARC-016`; Prompt Master `IRB-2`." → "`work/irb_2_4.md §Q2.1`; `DEC-030`; Decision Register `DEC-022`; Context Pack `ARC-001`, `ARC-016`; Prompt Master `IRB-2`." · Register riga 42
+- `BR-008` · `dependencies`: "BR-005`; matrice authority; modello tenant/compartment" → "`BR-005`; matrice authority; modello tenant/compartment" · Register riga 42
+- `BR-009` · `source_authority`: "work/irb_2_4.md §Q3.1`; `DEC-038`; Decision Register `DEC-017`, `DEC-018`, `DEC-023–DEC-025`; Context Pack §4; Fonte B parti IV–VI." → "`work/irb_2_4.md §Q3.1`; `DEC-038`; Decision Register `DEC-017`, `DEC-018`, `DEC-023–DEC-025`; Context Pack §4; Fonte B parti IV–VI." · Register riga 56
+- `BR-009` · `dependencies`: "scenario manifest; `ASM-003`; `OOS-006" → "scenario manifest; `ASM-003`; `OOS-006`" · Register riga 56
+- `BR-010` · `source_authority`: "work/irb_2_4.md §Q3.2`; `DEC-039`; Decision Register `DEC-018`, `DEC-023`, `DEC-024`; `BR-003`." → "`work/irb_2_4.md §Q3.2`; `DEC-039`; Decision Register `DEC-018`, `DEC-023`, `DEC-024`; `BR-003`." · Register riga 57
+- `BR-011` · `source_authority`: "work/irb_2_4.md §Q3.10`; `DEC-047`; Decision Register `DEC-017`, `DEC-018`, `DEC-026`, `DEC-027`; `BR-003`." → "`work/irb_2_4.md §Q3.10`; `DEC-047`; Decision Register `DEC-017`, `DEC-018`, `DEC-026`, `DEC-027`; `BR-003`." · Register riga 67
+- `BR-012` · `source_authority`: "work/irb_2_4.md §Q3.11`; `DEC-048`; Decision Register `DEC-023–DEC-025`; Prompt Master `IRB-3`, `IRB-17`." → "`work/irb_2_4.md §Q3.11`; `DEC-048`; Decision Register `DEC-023–DEC-025`; Prompt Master `IRB-3`, `IRB-17`." · Register riga 69
+- `BR-013` · `source_authority`: "work/irb_2_4.md §Q4.2`; `DEC-051`; Context Pack §6.1.1; Decision Register `DEC-023`, `DEC-026`; `ARC-017`." → "`work/irb_2_4.md §Q4.2`; `DEC-051`; Context Pack §6.1.1; Decision Register `DEC-023`, `DEC-026`; `ARC-017`." · Register riga 76
+- `BR-013` · `dependencies`: "capability coverage matrix; release registry; `FR-014" → "capability coverage matrix; release registry; `FR-014`" · Register riga 76
+- `BR-014` · `source_authority`: "work/irb_2_4.md §Q4.8`; `DEC-057`; Context Pack `DEC-002`, `DEC-007`, `DEC-009`, `DEC-010`; `ARC-010–ARC-015`; Fonte B parti IV–VII; Decision Register `DEC-016–DEC-018`, `DEC-024`." → "`work/irb_2_4.md §Q4.8`; `DEC-057`; Context Pack `DEC-002`, `DEC-007`, `DEC-009`, `DEC-010`; `ARC-010–ARC-015`; Fonte B parti IV–VII; Decision Register `DEC-016–DEC-018`, `DEC-024`." · Register riga 84
+- `BR-014` · `dependencies`: "IRB-5 element matrix; Canonical IR; Causal Runtime; Scenario Orchestrator; Agent Kernel; `RSK-010" → "IRB-5 element matrix; Canonical IR; Causal Runtime; Scenario Orchestrator; Agent Kernel; `RSK-010`" · Register riga 84
+- `BR-015` · `source_authority`: "Q17.1` / `DEC-186`; `DEC-017`, `DEC-018`, `DEC-023`; `BR-003" → "`Q17.1` / `DEC-186`; `DEC-017`, `DEC-018`, `DEC-023`; `BR-003`" · Register riga 426
+- `BR-015` · `dependencies`: "tutti i componenti Core; dataset `EV-034`; `OOS-015" → "tutti i componenti Core; dataset `EV-034`; `OOS-015`" · Register riga 426
+- `BR-016` · `source_authority`: "Q17.7` / `DEC-192`; `DEC-026`; `BR-015`; Prompt Master `IRB-17" → "`Q17.7` / `DEC-192`; `DEC-026`; `BR-015`; Prompt Master `IRB-17`" · Register riga 434
+- `BR-016` · `dependencies`: "NFR-091`–`NFR-093`; risk/license registers" → "`NFR-091`–`NFR-093`; risk/license registers" · Register riga 434
+- `BR-017` · `source_authority`: "Q17.7` / `DEC-192`; `DEC-024`, `DEC-025`; Prompt Master `IRB-17" → "`Q17.7` / `DEC-192`; `DEC-024`, `DEC-025`; Prompt Master `IRB-17`" · Register riga 435
+- `BR-017` · `dependencies`: "BR-016`; requisiti MVP IRB-11–IRB-16" → "`BR-016`; requisiti MVP IRB-11–IRB-16" · Register riga 435
+- `BR-018` · `source_authority`: "Q17.7` / `DEC-192`; `DEC-025`; Prompt Master `IRB-11`, `IRB-13`, `IRB-17" → "`Q17.7` / `DEC-192`; `DEC-025`; Prompt Master `IRB-11`, `IRB-13`, `IRB-17`" · Register riga 436
+- `BR-018` · `dependencies`: "BR-016`, `BR-017`; legal/security/operations owners" → "`BR-016`, `BR-017`; legal/security/operations owners" · Register riga 436
+- `FR-001` · `source_authority`: "work/irb_2_4.md §Q2.2`; `DEC-031`; Prompt Master `IRB-2`; Context Pack Fonte B §§32–45, 70–83, 96; `DEC-007`, `DEC-011`; `ARC-014–ARC-016`." → "`work/irb_2_4.md §Q2.2`; `DEC-031`; Prompt Master `IRB-2`; Context Pack Fonte B §§32–45, 70–83, 96; `DEC-007`, `DEC-011`; `ARC-014–ARC-016`." · Register riga 43
+- `FR-001` · `dependencies`: "ASM-002`; identity and access model; audit model" → "`ASM-002`; identity and access model; audit model" · Register riga 43
+- `FR-002` · `source_authority`: "work/irb_2_4.md §Q2.3`; `DEC-032`; Context Pack `ARC-001`, `ARC-002`, `ARC-014`; Fonte B §§41, 81; `DEC-020`." → "`work/irb_2_4.md §Q2.3`; `DEC-032`; Context Pack `ARC-001`, `ARC-002`, `ARC-014`; Fonte B §§41, 81; `DEC-020`." · Register riga 44
+- `FR-002` · `dependencies`: "authority matrix; policy engine; `RSK-004" → "authority matrix; policy engine; `RSK-004`" · Register riga 44
+- `FR-003` · `source_authority`: "work/irb_2_4.md §Q2.4`; `DEC-033`; Decision Register `DEC-018`, `DEC-026`, `DEC-027`; Context Pack `ARC-014`; Fonte B §81." → "`work/irb_2_4.md §Q2.4`; `DEC-033`; Decision Register `DEC-018`, `DEC-026`, `DEC-027`; Context Pack `ARC-014`; Fonte B §81." · Register riga 45
+- `FR-004` · `source_authority`: "work/irb_2_4.md §Q2.5`; `DEC-034`; Context Pack `DEC-007`; `ARC-015`, `ARC-016`; Fonte B §§70–72, 83; Fonte D `agent-kernel`." → "`work/irb_2_4.md §Q2.5`; `DEC-034`; Context Pack `DEC-007`; `ARC-015`, `ARC-016`; Fonte B §§70–72, 83; Fonte D `agent-kernel`." · Register riga 47
+- `FR-004` · `dependencies`: "machine identity; Agent Kernel; policy engine; `RSK-005" → "machine identity; Agent Kernel; policy engine; `RSK-005`" · Register riga 47
+- `FR-005` · `source_authority`: "work/irb_2_4.md §Q2.6`; `DEC-035`; Context Pack `ARC-001`, `ARC-010`, `ARC-011`; `DEC-012`; Fonte B §§47–51, 31." → "`work/irb_2_4.md §Q2.6`; `DEC-035`; Context Pack `ARC-001`, `ARC-010`, `ARC-011`; `DEC-012`; Fonte B §§47–51, 31." · Register riga 48
+- `FR-006` · `source_authority`: "work/irb_2_4.md §Q2.7`; `DEC-036`; Context Pack `ARC-016`; Fonte B §§33, 35–42, 79; Decision Register `DEC-020`, `BR-005`." → "`work/irb_2_4.md §Q2.7`; `DEC-036`; Context Pack `ARC-016`; Fonte B §§33, 35–42, 79; Decision Register `DEC-020`, `BR-005`." · Register riga 49
+- `FR-007` · `source_authority`: "work/irb_2_4.md §Q3.3`; `DEC-040`; Context Pack `ARC-004`, `ARC-010`, `ARC-017`; Fonte B §§46–55, 91; `BR-002`; `EV-001`." → "`work/irb_2_4.md §Q3.3`; `DEC-040`; Context Pack `ARC-004`, `ARC-010`, `ARC-017`; Fonte B §§46–55, 91; `BR-002`; `EV-001`." · Register riga 58
+- `FR-008` · `source_authority`: "work/irb_2_4.md §Q3.4`; `DEC-041`; Context Pack §6.1.3; `DEC-010–DEC-012`; `ARC-011`, `ARC-014`; Decision Register `DEC-018`, `DEC-025`." → "`work/irb_2_4.md §Q3.4`; `DEC-041`; Context Pack §6.1.3; `DEC-010–DEC-012`; `ARC-011`, `ARC-014`; Decision Register `DEC-018`, `DEC-025`." · Register riga 59
+- `FR-008` · `dependencies`: "FR-003`; Action Engine; Policy Engine; simulated adapter; Event Backbone" → "`FR-003`; Action Engine; Policy Engine; simulated adapter; Event Backbone" · Register riga 59
+- `FR-009` · `source_authority`: "work/irb_2_4.md §Q3.5`; `DEC-042`; Context Pack `DEC-009`; `ARC-012`, `ARC-013`; Fonte B §§61–69; `EV-001`." → "`work/irb_2_4.md §Q3.5`; `DEC-042`; Context Pack `DEC-009`; `ARC-012`, `ARC-013`; Fonte B §§61–69; `EV-001`." · Register riga 60
+- `FR-009` · `dependencies`: "Causal Runtime; Scenario Orchestrator; causal ground truth `EV-004" → "Causal Runtime; Scenario Orchestrator; causal ground truth `EV-004`" · Register riga 60
+- `FR-010` · `source_authority`: "work/irb_2_4.md §Q3.6`; `DEC-043`; Context Pack `DEC-007`; `ARC-015`; Fonte B §§70–83; Decision Register `DEC-017`, `DEC-018`." → "`work/irb_2_4.md §Q3.6`; `DEC-043`; Context Pack `DEC-007`; `ARC-015`; Fonte B §§70–83; Decision Register `DEC-017`, `DEC-018`." · Register riga 62
+- `FR-010` · `dependencies`: "FR-004`; Agent Kernel; tool contracts; policy engine; `RSK-007" → "`FR-004`; Agent Kernel; tool contracts; policy engine; `RSK-007`" · Register riga 62
+- `FR-011` · `source_authority`: "work/irb_2_4.md §Q3.7`; `DEC-044`; Context Pack `DEC-015`; `ARC-009`, `ARC-017`; Fonte B §§43, 51, 59, 81; `NFR-003`, `NFR-004`." → "`work/irb_2_4.md §Q3.7`; `DEC-044`; Context Pack `DEC-015`; `ARC-009`, `ARC-017`; Fonte B §§43, 51, 59, 81; `NFR-003`, `NFR-004`." · Register riga 63
+- `FR-012` · `source_authority`: "work/irb_2_4.md §Q3.8`; `DEC-045`; Context Pack `ARC-010`; Fonte B §55; Decision Register `DEC-026`, `DEC-027`; `EV-005`." → "`work/irb_2_4.md §Q3.8`; `DEC-045`; Context Pack `ARC-010`; Fonte B §55; Decision Register `DEC-026`, `DEC-027`; `EV-005`." · Register riga 65
+- `FR-012` · `dependencies`: "identity resolution service; evidence graph; policy/risk rules; `RSK-008" → "identity resolution service; evidence graph; policy/risk rules; `RSK-008`" · Register riga 65
+- `FR-013` · `source_authority`: "work/irb_2_4.md §Q3.9`; `DEC-046`; Decision Register `DEC-017`, `DEC-025`, `DEC-027`; `RSK-003`." → "`work/irb_2_4.md §Q3.9`; `DEC-046`; Decision Register `DEC-017`, `DEC-025`, `DEC-027`; `RSK-003`." · Register riga 66
+- `FR-014` · `source_authority`: "work/irb_2_4.md §Q4.1`; `DEC-050`; Context Pack v1.0 §6.1.1, Fonte A; `ARC-017`; baseline `PRB-2026-08-29`." → "`work/irb_2_4.md §Q4.1`; `DEC-050`; Context Pack v1.0 §6.1.1, Fonte A; `ARC-017`; baseline `PRB-2026-08-29`." · Register riga 75
+- `FR-014` · `dependencies`: "artifact repository; hash del Context Pack; `DEP-004" → "artifact repository; hash del Context Pack; `DEP-004`" · Register riga 75
+- `FR-015` · `source_authority`: "work/irb_2_4.md §Q4.3`; `DEC-052`; Context Pack `DEC-001–DEC-004`, `DEC-008`; Decision Register `DEC-020`; Fonte A; `OOS-008`." → "`work/irb_2_4.md §Q4.3`; `DEC-052`; Context Pack `DEC-001–DEC-004`, `DEC-008`; Decision Register `DEC-020`; Fonte A; `OOS-008`." · Register riga 78
+- `FR-016` · `source_authority`: "work/irb_2_4.md §Q4.4`; `DEC-053`; Context Pack `DEC-008`, `DEC-012`; `ARC-004`; Fonte B §§92–93; Decision Register `DEC-020`." → "`work/irb_2_4.md §Q4.4`; `DEC-053`; Context Pack `DEC-008`, `DEC-012`; `ARC-004`; Fonte B §§92–93; Decision Register `DEC-020`." · Register riga 79
+- `FR-017` · `source_authority`: "work/irb_2_4.md §Q4.4`; `DEC-053`; Context Pack §6.1.1; `ARC-017`; `OOS-009`." → "`work/irb_2_4.md §Q4.4`; `DEC-053`; Context Pack §6.1.1; `ARC-017`; `OOS-009`." · Register riga 80
+- `FR-018` · `source_authority`: "work/irb_2_4.md §Q4.5`; `DEC-054`; Context Pack Fonte A; Fonte B §§85–87; `ARC-017`; `OI-012`." → "`work/irb_2_4.md §Q4.5`; `DEC-054`; Context Pack Fonte A; Fonte B §§85–87; `ARC-017`; `OI-012`." · Register riga 81
+- `FR-018` · `dependencies`: "export effettivamente disponibile; mapping registry; migration engine; `EV-006" → "export effettivamente disponibile; mapping registry; migration engine; `EV-006`" · Register riga 81
+- `FR-019` · `source_authority`: "work/irb_2_4.md §Q4.6`; `DEC-055`; Context Pack `DEC-012`; `ARC-002`, `ARC-009`; `OOS-010`." → "`work/irb_2_4.md §Q4.6`; `DEC-055`; Context Pack `DEC-012`; `ARC-002`, `ARC-009`; `OOS-010`." · Register riga 82
+- `FR-020` · `source_authority`: "work/irb_2_4.md §Q4.7`; `DEC-056`; Context Pack Fonte A §§2–11 e §13; §6.1.1; Fonte B §§65, 88, 91–93; Prompt Master `IRB-4`, Matrice A." → "`work/irb_2_4.md §Q4.7`; `DEC-056`; Context Pack Fonte A §§2–11 e §13; §6.1.1; Fonte B §§65, 88, 91–93; Prompt Master `IRB-4`, Matrice A." · Register riga 83
+- `FR-020` · `dependencies`: "FR-014`; capability catalog; `OI-013`; coverage tooling" → "`FR-014`; capability catalog; `OI-013`; coverage tooling" · Register riga 83
+- `FR-021` · `source_authority`: "work/irb_2_4.md §Q4.9`; `DEC-058`; Context Pack `ARC-017`, §6.1.1; Prompt Master `IRB-4`." → "`work/irb_2_4.md §Q4.9`; `DEC-058`; Context Pack `ARC-017`, §6.1.1; Prompt Master `IRB-4`." · Register riga 86
+- `FR-021` · `dependencies`: "FR-020`; `NFR-010`, `NFR-011`; coverage register" → "`FR-020`; `NFR-010`, `NFR-011`; coverage register" · Register riga 86
+- `FR-022` · `type`: "FR" → "Funzionale" · Register riga 112
+- `FR-022` · `priority`: "DEC-060" → "P0" · Register riga 112
+- `FR-022` · `release`: "Context Pack §6.2; `FR-039" → "PoC" · Register riga 112
+- `FR-022` · `acceptance_criterion`: "Q5.1" → "Sono presenti 94 righe su 94; nessun campo obbligatorio è vuoto." · Register riga 112
+- `FR-022` · `verification_method`: "P0" → "Ispezione automatizzata" · Register riga 112
+- `FR-022` · `dependencies`: "Sono presenti 94 righe su 94; nessun campo obbligatorio è vuoto." → "Context Pack §6.2; `FR-039`" · Register riga 112
+- `FR-023` · `type`: "FR" → "Funzionale" · Register riga 113
+- `FR-023` · `priority`: "DEC-060" → "P0" · Register riga 113
+- `FR-023` · `release`: "FR-022`; Canonical IR" → "PoC" · Register riga 113
+- `FR-023` · `acceptance_criterion`: "Q5.1" → "Ogni gruppo possiede valori validi per tutti gli assi; la forma di modellazione supera le regole di ammissione first-class." · Register riga 113
+- `FR-023` · `verification_method`: "P0" → "Test e ispezione" · Register riga 113
+- `FR-023` · `dependencies`: "Ogni gruppo possiede valori validi per tutti gli assi; la forma di modellazione supera le regole di ammissione first-class." → "`FR-022`; Canonical IR" · Register riga 113
+- `FR-024` · `type`: "FR" → "Funzionale" · Register riga 114
+- `FR-024` · `priority`: "DEC-061" → "P0" · Register riga 114
+- `FR-024` · `release`: "FR-040`, `FR-042`, `FR-043" → "PoC thin slice; MVP completo" · Register riga 114
+- `FR-024` · `acceptance_criterion`: "Q5.2" → "Fixture positive e negative coprono ogni famiglia; ogni tipo produce una rappresentazione IR non ambigua e una capability disposition per backend." · Register riga 114
+- `FR-024` · `verification_method`: "P0" → "Test di conformità" · Register riga 114
+- `FR-024` · `dependencies`: "Fixture positive e negative coprono ogni famiglia; ogni tipo produce una rappresentazione IR non ambigua e una capability disposition per backend." → "`FR-040`, `FR-042`, `FR-043`" · Register riga 114
+- `FR-025` · `type`: "FR" → "Funzionale" · Register riga 115
+- `FR-025` · `source_authority`: "ARC-004`; Fonte B §§6, 55 e 94; Context Pack §6.2, righe 4, 58 e 91" → "`ARC-004`; Fonte B §§6, 55 e 94; Context Pack §6.2, righe 4, 58 e 91" · Register riga 115
+- `FR-025` · `priority`: "DEC-061" → "P0" · Register riga 115
+- `FR-025` · `release`: "FR-024`, `FR-030`, `FR-043" → "PoC" · Register riga 115
+- `FR-025` · `acceptance_criterion`: "Q5.2" → "Export/import e sostituzione di un backend preservano tutti gli ID esterni e i mapping; collisioni e alias producono diagnostica governata." · Register riga 115
+- `FR-025` · `verification_method`: "P0" → "Test end-to-end" · Register riga 115
+- `FR-025` · `dependencies`: "Export/import e sostituzione di un backend preservano tutti gli ID esterni e i mapping; collisioni e alias producono diagnostica governata." → "`FR-024`, `FR-030`, `FR-043`" · Register riga 115
+- `FR-026` · `type`: "FR" → "Funzionale" · Register riga 116
+- `FR-026` · `priority`: "DEC-062" → "P0" · Register riga 116
+- `FR-026` · `release`: "FR-024`, `FR-034`, `FR-042" → "PoC thin slice; MVP completo" · Register riga 116
+- `FR-026` · `acceptance_criterion`: "Q5.3" → "Fixture verificano cardinalità, role player, vincoli di Interface e distinzione Link/Causal Edge." · Register riga 116
+- `FR-026` · `verification_method`: "P0" → "Test di conformità" · Register riga 116
+- `FR-026` · `dependencies`: "Fixture verificano cardinalità, role player, vincoli di Interface e distinzione Link/Causal Edge." → "`FR-024`, `FR-034`, `FR-042`" · Register riga 116
+- `FR-027` · `type`: "FR" → "Funzionale" · Register riga 117
+- `FR-027` · `priority`: "DEC-062" → "P0" · Register riga 117
+- `FR-027` · `release`: "FR-028`, `FR-042`, runtime IRB-7" → "PoC" · Register riga 117
+- `FR-027` · `acceptance_criterion`: "Q5.3" → "Query e derivazioni nominate restituiscono risultati attesi; ogni inferenza espone il Proof Graph ed è ritirabile quando cambia una premessa." · Register riga 117
+- `FR-027` · `verification_method`: "P0" → "Test e dimostrazione" · Register riga 117
+- `FR-027` · `dependencies`: "Query e derivazioni nominate restituiscono risultati attesi; ogni inferenza espone il Proof Graph ed è ritirabile quando cambia una premessa." → "`FR-028`, `FR-042`, runtime IRB-7" · Register riga 117
+- `FR-028` · `type`: "FR" → "Funzionale" · Register riga 118
+- `FR-028` · `priority`: "DEC-063" → "P0" · Register riga 118
+- `FR-028` · `release`: "FR-029`, `FR-030`, `EV-008`, runtime IRB-7" → "PoC" · Register riga 118
+- `FR-028` · `acceptance_criterion`: "Q5.4" → "Lo stesso fatto è interrogabile per valid time e system time; conflitti e incompletezza restano espliciti e non alterano automaticamente lo stato canonico." · Register riga 118
+- `FR-028` · `verification_method`: "P0" → "Test su dataset sintetico" · Register riga 118
+- `FR-028` · `dependencies`: "Lo stesso fatto è interrogabile per valid time e system time; conflitti e incompletezza restano espliciti e non alterano automaticamente lo stato canonico." → "`FR-029`, `FR-030`, `EV-008`, runtime IRB-7" · Register riga 118
+- `FR-029` · `type`: "FR" → "Funzionale" · Register riga 119
+- `FR-029` · `priority`: "DEC-063" → "P0" · Register riga 119
+- `FR-029` · `release`: "FR-028`, `EV-008`, policy IRB-11" → "PoC" · Register riga 119
+- `FR-029` · `acceptance_criterion`: "Q5.4" → "Ogni assertion del mission thread è navigabile fino a fonte, attività, artefatto e supporto/confutazione; reliability ed evidence quality restano separate." · Register riga 119
+- `FR-029` · `verification_method`: "P0" → "Test e dimostrazione" · Register riga 119
+- `FR-029` · `dependencies`: "Ogni assertion del mission thread è navigabile fino a fonte, attività, artefatto e supporto/confutazione; reliability ed evidence quality restano separate." → "`FR-028`, `EV-008`, policy IRB-11" · Register riga 119
+- `FR-030` · `type`: "FR" → "Funzionale" · Register riga 120
+- `FR-030` · `priority`: "DEC-063" → "P0" · Register riga 120
+- `FR-030` · `release`: "FR-025`, `FR-028`, `FR-029`, `EV-008" → "PoC" · Register riga 120
+- `FR-030` · `acceptance_criterion`: "Q5.4" → "Un merge seguito da split ricostruisce gli stati precedenti, conserva lineage ed evidenzia tutte le dipendenze interessate." · Register riga 120
+- `FR-030` · `verification_method`: "P0" → "Test di replay" · Register riga 120
+- `FR-030` · `dependencies`: "Un merge seguito da split ricostruisce gli stati precedenti, conserva lineage ed evidenzia tutte le dipendenze interessate." → "`FR-025`, `FR-028`, `FR-029`, `EV-008`" · Register riga 120
+- `FR-031` · `type`: "FR" → "Funzionale" · Register riga 121
+- `FR-031` · `priority`: "DEC-064" → "P0" · Register riga 121
+- `FR-031` · `release`: "FR-032`, `FR-033`, Action Engine IRB-8" → "PoC" · Register riga 121
+- `FR-031` · `acceptance_criterion`: "Q5.5" → "Nessun ActionCommand è prodotto senza Decision quando richiesta, nuova validazione e idempotency key; ogni passaggio mantiene correlation e actor chain." · Register riga 121
+- `FR-031` · `verification_method`: "P0" → "Test end-to-end e failure injection" · Register riga 121
+- `FR-031` · `dependencies`: "Nessun ActionCommand è prodotto senza Decision quando richiesta, nuova validazione e idempotency key; ogni passaggio mantiene correlation e actor chain." → "`FR-032`, `FR-033`, Action Engine IRB-8" · Register riga 121
+- `FR-032` · `type`: "FR" → "Funzionale" · Register riga 122
+- `FR-032` · `priority`: "DEC-064" → "P0" · Register riga 122
+- `FR-032` · `release`: "FR-031`, `FR-033`, Action Engine IRB-8" → "PoC thin slice; MVP completo" · Register riga 122
+- `FR-032` · `acceptance_criterion`: "Q5.5" → "Failure injection produce retry o compensation deterministici, outbox deduplicata e stato finale coerente con le policy." · Register riga 122
+- `FR-032` · `verification_method`: "P0/P1" → "Test di integrazione" · Register riga 122
+- `FR-032` · `dependencies`: "Failure injection produce retry o compensation deterministici, outbox deduplicata e stato finale coerente con le policy." → "`FR-031`, `FR-033`, Action Engine IRB-8" · Register riga 122
+- `FR-033` · `type`: "FR" → "Funzionale" · Register riga 123
+- `FR-033` · `source_authority`: "ARC-011`; Fonte B §§31, 43 e 81; Context Pack §6.2, righe 35, 47 e 78" → "`ARC-011`; Fonte B §§31, 43 e 81; Context Pack §6.2, righe 35, 47 e 78" · Register riga 123
+- `FR-033` · `priority`: "DEC-064" → "P0" · Register riga 123
+- `FR-033` · `release`: "FR-029`, `FR-031`, `FR-037" → "PoC" · Register riga 123
+- `FR-033` · `acceptance_criterion`: "Q5.5" → "Il mission thread produce una catena completa e interrogabile dalla prima evidenza all’Outcome, senza record mancanti o sovrapposti." · Register riga 123
+- `FR-033` · `verification_method`: "P0" → "Test e dimostrazione" · Register riga 123
+- `FR-033` · `dependencies`: "Il mission thread produce una catena completa e interrogabile dalla prima evidenza all’Outcome, senza record mancanti o sovrapposti." → "`FR-029`, `FR-031`, `FR-037`" · Register riga 123
+- `FR-034` · `type`: "FR" → "Funzionale" · Register riga 124
+- `FR-034` · `priority`: "DEC-065" → "P0" · Register riga 124
+- `FR-034` · `release`: "FR-035`, `EV-008`, Causal Runtime IRB-9" → "PoC" · Register riga 124
+- `FR-034` · `acceptance_criterion`: "Q5.6" → "Ogni risultato causale include modello/versione, estimand, assumption set, identification status, diagnostics, uncertainty e lineage; `NOT_IDENTIFIED` non è presentato come effetto valido." · Register riga 124
+- `FR-034` · `verification_method`: "P0" → "Test, analisi e benchmark" · Register riga 124
+- `FR-034` · `dependencies`: "Ogni risultato causale include modello/versione, estimand, assumption set, identification status, diagnostics, uncertainty e lineage; `NOT_IDENTIFIED` non è presentato come effetto valido." → "`FR-035`, `EV-008`, Causal Runtime IRB-9" · Register riga 124
+- `FR-035` · `type`: "FR" → "Funzionale" · Register riga 125
+- `FR-035` · `priority`: "DEC-065" → "P0" · Register riga 125
+- `FR-035` · `release`: "FR-034`, `NFR-015`, Scenario Orchestrator IRB-9" → "PoC thin slice; MVP completo" · Register riga 125
+- `FR-035` · `acceptance_criterion`: "Q5.6" → "La simulazione fissa baseline/versioni/seed, non muta `main`, restituisce SimulationResult immutabile e può essere riprodotta entro la tolleranza dichiarata." · Register riga 125
+- `FR-035` · `verification_method`: "P1, thin slice elevata a core PoC" → "Test end-to-end" · Register riga 125
+- `FR-035` · `dependencies`: "La simulazione fissa baseline/versioni/seed, non muta `main`, restituisce SimulationResult immutabile e può essere riprodotta entro la tolleranza dichiarata." → "`FR-034`, `NFR-015`, Scenario Orchestrator IRB-9" · Register riga 125
+- `FR-036` · `type`: "FR" → "Funzionale" · Register riga 126
+- `FR-036` · `priority`: "DEC-065" → "P0" · Register riga 126
+- `FR-036` · `release`: "FR-034`, `FR-035`, Homeostatic Deliberation IRB-9" → "PoC" · Register riga 126
+- `FR-036` · `acceptance_criterion`: "Q5.6" → "Per ogni alternativa del PoC sono disponibili obiettivo, deviazione, utilità, rischio, vincoli, rationale e versione del metodo di scelta." · Register riga 126
+- `FR-036` · `verification_method`: "P0/P1" → "Test e dimostrazione" · Register riga 126
+- `FR-036` · `dependencies`: "Per ogni alternativa del PoC sono disponibili obiettivo, deviazione, utilità, rischio, vincoli, rationale e versione del metodo di scelta." → "`FR-034`, `FR-035`, Homeostatic Deliberation IRB-9" · Register riga 126
+- `FR-037` · `type`: "FR" → "Funzionale" · Register riga 127
+- `FR-037` · `priority`: "DEC-066" → "P0" · Register riga 127
+- `FR-037` · `release`: "FR-038`, Policy/Security IRB-11" → "PoC thin slice; MVP completo" · Register riga 127
+- `FR-037` · `acceptance_criterion`: "Q5.7" → "Ogni operazione critica produce Policy Decision, effective Authority, actor chain, purpose e audit; i dati negati non compaiono nei risultati." · Register riga 127
+- `FR-037` · `verification_method`: "P0/P1" → "Test di autorizzazione" · Register riga 127
+- `FR-037` · `dependencies`: "Ogni operazione critica produce Policy Decision, effective Authority, actor chain, purpose e audit; i dati negati non compaiono nei risultati." → "`FR-038`, Policy/Security IRB-11" · Register riga 127
+- `FR-038` · `type`: "FR" → "Funzionale" · Register riga 128
+- `FR-038` · `priority`: "DEC-066" → "P0" · Register riga 128
+- `FR-038` · `release`: "FR-037`, `NFR-016`, Agent Kernel IRB-10" → "PoC thin slice; MVP completo" · Register riga 128
+- `FR-038` · `acceptance_criterion`: "Q5.7" → "Ogni tool call è capability-bound, deny-by-default, budgetata, scadibile e auditata; kill switch e Human Gate bloccano i casi previsti." · Register riga 128
+- `FR-038` · `verification_method`: "P0/P1" → "Test di sicurezza e dimostrazione" · Register riga 128
+- `FR-038` · `dependencies`: "Ogni tool call è capability-bound, deny-by-default, budgetata, scadibile e auditata; kill switch e Human Gate bloccano i casi previsti." → "`FR-037`, `NFR-016`, Agent Kernel IRB-10" · Register riga 128
+- `FR-039` · `type`: "FR" → "Funzionale" · Register riga 129
+- `FR-039` · `priority`: "DEC-067" → "P0" · Register riga 129
+- `FR-039` · `release`: "FR-022`, `OI-014`, `FR-040`–`FR-052" → "PoC" · Register riga 129
+- `FR-039` · `acceptance_criterion`: "Q5.8" → "94 gruppi su 94 possiedono disposition, target, owner, requisito e test; le righe aggregate con target divergenti sono segnalate per decomposizione." · Register riga 129
+- `FR-039` · `verification_method`: "P0" → "Ispezione automatizzata" · Register riga 129
+- `FR-039` · `dependencies`: "94 gruppi su 94 possiedono disposition, target, owner, requisito e test; le righe aggregate con target divergenti sono segnalate per decomposizione." → "`FR-022`, `OI-014`, `FR-040`–`FR-052`" · Register riga 129
+- `FR-040` · `type`: "FR" → "Funzionale" · Register riga 136
+- `FR-040` · `source_authority`: "DEC-003`; `DEC-004`; Fonte C §§2.1–2.2; Fonte D §§D.3–D.4" → "`DEC-003`; `DEC-004`; Fonte C §§2.1–2.2; Fonte D §§D.3–D.4" · Register riga 136
+- `FR-040` · `priority`: "DEC-069" → "P0" · Register riga 136
+- `FR-040` · `release`: "FR-024`, `NFR-018" → "PoC" · Register riga 136
+- `FR-040` · `acceptance_criterion`: "Q6.1" → "Golden fixture YAML produce IR JSON/Protobuf semanticamente equivalenti e digest stabile; il round-trip store-to-source è assente." · Register riga 136
+- `FR-040` · `verification_method`: "P0" → "Test" · Register riga 136
+- `FR-040` · `dependencies`: "Golden fixture YAML produce IR JSON/Protobuf semanticamente equivalenti e digest stabile; il round-trip store-to-source è assente." → "`FR-024`, `NFR-018`" · Register riga 136
+- `FR-041` · `type`: "FR" → "Funzionale" · Register riga 137
+- `FR-041` · `priority`: "DEC-070" → "P0" · Register riga 137
+- `FR-041` · `release`: "Registry firmato `DEP-007`; `FR-046" → "PoC" · Register riga 137
+- `FR-041` · `acceptance_criterion`: "Q6.2" → "La stessa lockfile risolve gli stessi digest online e offline; cicli e dipendenze mancanti producono diagnostica bloccante." · Register riga 137
+- `FR-041` · `verification_method`: "P0" → "Test" · Register riga 137
+- `FR-041` · `dependencies`: "La stessa lockfile risolve gli stessi digest online e offline; cicli e dipendenze mancanti producono diagnostica bloccante." → "Registry firmato `DEP-007`; `FR-046`" · Register riga 137
+- `FR-042` · `type`: "FR" → "Funzionale" · Register riga 138
+- `FR-042` · `priority`: "DEC-071" → "P0" · Register riga 138
+- `FR-042` · `release`: "FR-040`, `NFR-013`, `NFR-019`, `EV-009" → "PoC" · Register riga 138
+- `FR-042` · `acceptance_criterion`: "Q6.3" → "Fixture valide compilano; errori di tipo, owner multipli e unsupported non approvati bloccano la build con diagnostica localizzata." · Register riga 138
+- `FR-042` · `verification_method`: "P0" → "Test statico" · Register riga 138
+- `FR-042` · `dependencies`: "Fixture valide compilano; errori di tipo, owner multipli e unsupported non approvati bloccano la build con diagnostica localizzata." → "`FR-040`, `NFR-013`, `NFR-019`, `EV-009`" · Register riga 138
+- `FR-043` · `type`: "FR" → "Funzionale" · Register riga 139
+- `FR-043` · `source_authority`: "Fonte C §2.4; Fonte D §§D.3–D.4; `ARC-005" → "Fonte C §2.4; Fonte D §§D.3–D.4; `ARC-005`" · Register riga 139
+- `FR-043` · `priority`: "DEC-072" → "P0" · Register riga 139
+- `FR-043` · `release`: "FR-040`, `FR-042`, `NFR-020" → "PoC thin slice; MVP completo" · Register riga 139
+- `FR-043` · `acceptance_criterion`: "Q6.4" → "Tutti i target dichiarati sono prodotti, caricabili in ambienti effimeri e riconducibili allo stesso `irDigest`; file modificati falliscono il drift check." · Register riga 139
+- `FR-043` · `verification_method`: "P0" → "Test di integrazione" · Register riga 139
+- `FR-043` · `dependencies`: "Tutti i target dichiarati sono prodotti, caricabili in ambienti effimeri e riconducibili allo stesso `irDigest`; file modificati falliscono il drift check." → "`FR-040`, `FR-042`, `NFR-020`" · Register riga 139
+- `FR-044` · `type`: "FR" → "Funzionale" · Register riga 140
+- `FR-044` · `source_authority`: "DEC-012`; Fonte C §2.4; Fonte D §D.4; Context Pack §6.2, riga 90" → "`DEC-012`; Fonte C §2.4; Fonte D §D.4; Context Pack §6.2, riga 90" · Register riga 140
+- `FR-044` · `priority`: "DEC-072" → "P0" · Register riga 140
+- `FR-044` · `release`: "FR-040`, `NFR-012`, `FR-047" → "PoC" · Register riga 140
+- `FR-044` · `acceptance_criterion`: "Q6.4" → "Contract test dimostra equivalenza semantica fra i formati e assenza di TypeQL, WOQL, SPARQL o ID interni." · Register riga 140
+- `FR-044` · `verification_method`: "P0" → "Test di contratto" · Register riga 140
+- `FR-044` · `dependencies`: "Contract test dimostra equivalenza semantica fra i formati e assenza di TypeQL, WOQL, SPARQL o ID interni." → "`FR-040`, `NFR-012`, `FR-047`" · Register riga 140
+- `FR-045` · `type`: "FR" → "Funzionale" · Register riga 141
+- `FR-045` · `priority`: "DEC-073" → "P0" · Register riga 141
+- `FR-045` · `release`: "FR-046`, `RSK-015" → "PoC dry-run; MVP completo" · Register riga 141
+- `FR-045` · `acceptance_criterion`: "Q6.5" → "Fixture per ciascuna classe produce classificazione e piano attesi; un cambio distruttivo senza backup/replay plan è rifiutato." · Register riga 141
+- `FR-045` · `verification_method`: "P0" → "Test e analisi" · Register riga 141
+- `FR-045` · `dependencies`: "Fixture per ciascuna classe produce classificazione e piano attesi; un cambio distruttivo senza backup/replay plan è rifiutato." → "`FR-046`, `RSK-015`" · Register riga 141
+- `FR-046` · `type`: "FR" → "Funzionale" · Register riga 142
+- `FR-046` · `source_authority`: "Context Pack §6.1.4; Fonte C §2.5; Fonte D, `OaCRelease operator`; `ARC-009" → "Context Pack §6.1.4; Fonte C §2.5; Fonte D, `OaCRelease operator`; `ARC-009`" · Register riga 142
+- `FR-046` · `priority`: "DEC-073" → "P0" · Register riga 142
+- `FR-046` · `release`: "FR-043`, `FR-045`, registry `DEP-007" → "PoC" · Register riga 142
+- `FR-046` · `acceptance_criterion`: "Q6.5" → "Il Gateway non effettua lo switch finché tutti i target richiesti non dichiarano `READY` per release e watermark coerenti." · Register riga 142
+- `FR-046` · `verification_method`: "P0" → "Test di integrazione" · Register riga 142
+- `FR-046` · `dependencies`: "Il Gateway non effettua lo switch finché tutti i target richiesti non dichiarano `READY` per release e watermark coerenti." → "`FR-043`, `FR-045`, registry `DEP-007`" · Register riga 142
+- `FR-047` · `type`: "FR" → "Funzionale" · Register riga 143
+- `FR-047` · `source_authority`: "DEC-007`; `DEC-008`; Fonte B §93; Fonte D §§D.3–D.5" → "`DEC-007`; `DEC-008`; Fonte B §93; Fonte D §§D.3–D.5" · Register riga 143
+- `FR-047` · `priority`: "DEC-075" → "P0" · Register riga 143
+- `FR-047` · `release`: "FR-044`, `NFR-022" → "PoC" · Register riga 143
+- `FR-047` · `acceptance_criterion`: "Q6.7" → "Lo stesso mission scenario è invocabile da entrambi gli SDK e tramite MCP con tipi, errori, policy context e risultati equivalenti." · Register riga 143
+- `FR-047` · `verification_method`: "P0" → "Test di contratto" · Register riga 143
+- `FR-047` · `dependencies`: "Lo stesso mission scenario è invocabile da entrambi gli SDK e tramite MCP con tipi, errori, policy context e risultati equivalenti." → "`FR-044`, `NFR-022`" · Register riga 143
+- `FR-048` · `type`: "FR" → "Funzionale" · Register riga 144
+- `FR-048` · `priority`: "DEC-075" → "P2" · Register riga 144
+- `FR-048` · `release`: "FR-049`; requisito di federazione futuro" → "Future" · Register riga 144
+- `FR-048` · `acceptance_criterion`: "Q6.7" → "La roadmap contiene capability contract e conformance profile per ogni linguaggio/protocollo prima dell’implementazione." · Register riga 144
+- `FR-048` · `verification_method`: "P2/Deferred" → "Ispezione" · Register riga 144
+- `FR-048` · `dependencies`: "La roadmap contiene capability contract e conformance profile per ogni linguaggio/protocollo prima dell’implementazione." → "`FR-049`; requisito di federazione futuro" · Register riga 144
+- `FR-049` · `type`: "FR" → "Funzionale" · Register riga 145
+- `FR-049` · `priority`: "DEC-076" → "P1" · Register riga 145
+- `FR-049` · `release`: "ASM-005`, `NFR-023`, `RSK-016" → "MVP" · Register riga 145
+- `FR-049` · `acceptance_criterion`: "Q6.8" → "Un plugin fixture process-isolated genera solo artefatti dichiarati, supera signature/conformance check e non modifica l’`irDigest`." · Register riga 145
+- `FR-049` · `verification_method`: "P1" → "Test di sicurezza e riproducibilità" · Register riga 145
+- `FR-049` · `dependencies`: "Un plugin fixture process-isolated genera solo artefatti dichiarati, supera signature/conformance check e non modifica l’`irDigest`." → "`ASM-005`, `NFR-023`, `RSK-016`" · Register riga 145
+- `FR-050` · `type`: "FR" → "Funzionale" · Register riga 146
+- `FR-050` · `priority`: "DEC-077" → "P0" · Register riga 146
+- `FR-050` · `release`: "FR-040`–`FR-046" → "PoC" · Register riga 146
+- `FR-050` · `acceptance_criterion`: "Q6.9" → "Tutti i comandi core sono eseguibili localmente e in CI sullo stesso progetto e producono esiti/digest coerenti." · Register riga 146
+- `FR-050` · `verification_method`: "P0" → "Dimostrazione e test" · Register riga 146
+- `FR-050` · `dependencies`: "Tutti i comandi core sono eseguibili localmente e in CI sullo stesso progetto e producono esiti/digest coerenti." → "`FR-040`–`FR-046`" · Register riga 146
+- `FR-051` · `type`: "FR" → "Funzionale" · Register riga 147
+- `FR-051` · `priority`: "DEC-077" → "P0" · Register riga 147
+- `FR-051` · `release`: "FR-042`, `FR-043`, `EV-010" → "PoC" · Register riga 147
+- `FR-051` · `acceptance_criterion`: "Q6.9" → "Ogni release candidate produce un report firmato con esito per capability/requisito; un P0 fallito blocca il gate." · Register riga 147
+- `FR-051` · `verification_method`: "P0" → "Test e ispezione" · Register riga 147
+- `FR-051` · `dependencies`: "Ogni release candidate produce un report firmato con esito per capability/requisito; un P0 fallito blocca il gate." → "`FR-042`, `FR-043`, `EV-010`" · Register riga 147
+- `FR-052` · `type`: "FR" → "Funzionale" · Register riga 148
+- `FR-052` · `priority`: "DEC-077" → "P1" · Register riga 148
+- `FR-052` · `release`: "FR-042`, `FR-050" → "MVP" · Register riga 148
+- `FR-052` · `acceptance_criterion`: "Q6.9" → "Le stesse fixture producono codici diagnostici e posizioni semanticamente equivalenti in CLI e Language Server." · Register riga 148
+- `FR-052` · `verification_method`: "P1" → "Test" · Register riga 148
+- `FR-052` · `dependencies`: "Le stesse fixture producono codici diagnostici e posizioni semanticamente equivalenti in CLI e Language Server." → "`FR-042`, `FR-050`" · Register riga 148
+- `FR-053` · `source_authority`: "CP `ARC-007`,`ARC-010`; Fonte B §§47–55; `DEC-079" → "CP `ARC-007`,`ARC-010`; Fonte B §§47–55; `DEC-079`" · Register riga 175
+- `FR-054` · `source_authority`: "Fonte B §§50–55; `DEC-079" → "Fonte B §§50–55; `DEC-079`" · Register riga 176
+- `FR-055` · `source_authority`: "DEC-008`,`DEC-012`; Fonte C §2.4; `DEC-080" → "`DEC-008`,`DEC-012`; Fonte C §2.4; `DEC-080`" · Register riga 177
+- `FR-056` · `source_authority`: "ARC-006`,`ARC-008`,`ARC-016`; Fonte D §D.5; `DEC-080" → "`ARC-006`,`ARC-008`,`ARC-016`; Fonte D §D.5; `DEC-080`" · Register riga 178
+- `FR-057` · `source_authority`: "CP §6.1.5; `ARC-002`,`ARC-009`; `DEC-081" → "CP §6.1.5; `ARC-002`,`ARC-009`; `DEC-081`" · Register riga 179
+- `FR-058` · `source_authority`: "Fonte A §8.1; Fonte B §23; `DEC-082" → "Fonte A §8.1; Fonte B §23; `DEC-082`" · Register riga 181
+- `FR-059` · `source_authority`: "Fonte A §8.2; Fonte B §24; `ARC-014`; `DEC-082" → "Fonte A §8.2; Fonte B §24; `ARC-014`; `DEC-082`" · Register riga 183
+- `FR-060` · `source_authority`: "Fonte A §§8.3–8.7; Fonte B §25; `DEC-083" → "Fonte A §§8.3–8.7; Fonte B §25; `DEC-083`" · Register riga 184
+- `FR-061` · `source_authority`: "ARC-010`,`ARC-011`; `DEC-083" → "`ARC-010`,`ARC-011`; `DEC-083`" · Register riga 185
+- `FR-062` · `source_authority`: "ARC-007`,`ARC-014`; Fonte B §§29–31; `DEC-084" → "`ARC-007`,`ARC-014`; Fonte B §§29–31; `DEC-084`" · Register riga 186
+- `FR-063` · `source_authority`: "Fonte B §28; `DEC-084" → "Fonte B §28; `DEC-084`" · Register riga 187
+- `FR-064` · `source_authority`: "ARC-009`; Fonte C §1.4; `DEC-085" → "`ARC-009`; Fonte C §1.4; `DEC-085`" · Register riga 188
+- `FR-065` · `source_authority`: "ARC-005`,`ARC-006`,`ARC-009`; Fonte C §2.6; `DEC-085" → "`ARC-005`,`ARC-006`,`ARC-009`; Fonte C §2.6; `DEC-085`" · Register riga 189
+- `FR-066` · `source_authority`: "DEC-010`; `ARC-007`,`ARC-013`; Fonte B §88; `DEC-086" → "`DEC-010`; `ARC-007`,`ARC-013`; Fonte B §88; `DEC-086`" · Register riga 190
+- `FR-067` · `source_authority`: "DEC-010`; `ARC-007`,`ARC-014`; `DEC-086" → "`DEC-010`; `ARC-007`,`ARC-014`; `DEC-086`" · Register riga 191
+- `FR-068` · `source_authority`: "DEC-022`; `ARC-016`; Fonte B §§33–39; `DEC-087" → "`DEC-022`; `ARC-016`; Fonte B §§33–39; `DEC-087`" · Register riga 192
+- `FR-069` · `source_authority`: "Fonte B §§48,92,94; Fonte C §1.4; `DEC-089" → "Fonte B §§48,92,94; Fonte C §1.4; `DEC-089`" · Register riga 199
+- `FR-070` · `source_authority`: "DEC-012`; `ARC-007`; Fonte D §D.3; `DEC-089" → "`DEC-012`; `ARC-007`; Fonte D §D.3; `DEC-089`" · Register riga 200
+- `FR-071` · `source_authority`: "ARC-009`; Fonte C §1.4; `DEC-090" → "`ARC-009`; Fonte C §1.4; `DEC-090`" · Register riga 201
+- `FR-072` · `source_authority`: "Fonte D §§D.2,D.10; `DEC-090" → "Fonte D §§D.2,D.10; `DEC-090`" · Register riga 202
+- `FR-073` · `source_authority`: "Fonte B §92; `DEC-091" → "Fonte B §92; `DEC-091`" · Register riga 204
+- `FR-074` · `source_authority`: "Prompt IRB-8; Fonte B §30.1; `DEC-091" → "Prompt IRB-8; Fonte B §30.1; `DEC-091`" · Register riga 205
+- `FR-075` · `source_authority`: "BR-003`; Fonte B §§31,48,80–81; `DEC-092" → "`BR-003`; Fonte B §§31,48,80–81; `DEC-092`" · Register riga 207
+- `FR-076` · `source_authority`: "ARC-011`; Fonte B §§31,102–103; `DEC-092" → "`ARC-011`; Fonte B §§31,102–103; `DEC-092`" · Register riga 208
+- `FR-077` · `source_authority`: "DEC-010`,`DEC-011`; CP §6.1.3; `ARC-014`; `DEC-093" → "`DEC-010`,`DEC-011`; CP §6.1.3; `ARC-014`; `DEC-093`" · Register riga 209
+- `FR-078` · `source_authority`: "ARC-014`; Fonte D §D.3; `DEC-093" → "`ARC-014`; Fonte D §D.3; `DEC-093`" · Register riga 210
+- `FR-079` · `source_authority`: "DEC-018`; Fonte B §81; `DEC-094" → "`DEC-018`; Fonte B §81; `DEC-094`" · Register riga 211
+- `FR-080` · `source_authority`: "Fonte B §§30–31; Fonte D §D.3; `DEC-095" → "Fonte B §§30–31; Fonte D §D.3; `DEC-095`" · Register riga 213
+- `FR-081` · `source_authority`: "ARC-014`; Fonte B §30.1; `DEC-095" → "`ARC-014`; Fonte B §30.1; `DEC-095`" · Register riga 214
+- `FR-082` · `source_authority`: "DEC-012`,`DEC-020`; CP §6.1; `DEC-096" → "`DEC-012`,`DEC-020`; CP §6.1; `DEC-096`" · Register riga 215
+- `FR-083` · `source_authority`: "ARC-011`; Fonte D §D.6; `DEC-096" → "`ARC-011`; Fonte D §D.6; `DEC-096`" · Register riga 216
+- `FR-084` · `source_authority`: "Fonte A §8.7; Fonte B §26; `DEC-097" → "Fonte A §8.7; Fonte B §26; `DEC-097`" · Register riga 217
+- `FR-085` · `source_authority`: "DEC-011`; `ARC-014`; `DEC-097" → "`DEC-011`; `ARC-014`; `DEC-097`" · Register riga 218
+- `FR-086` · `source_authority`: "DEC-009`; `ARC-011`,`ARC-012`; `DEC-099" → "`DEC-009`; `ARC-011`,`ARC-012`; `DEC-099`" · Register riga 224
+- `FR-087` · `source_authority`: "Prompt IRB-9; Fonte D §D.7; `DEC-099" → "Prompt IRB-9; Fonte D §D.7; `DEC-099`" · Register riga 225
+- `FR-088` · `source_authority`: "Fonte B §§61–63,69; `ARC-001`; `DEC-100" → "Fonte B §§61–63,69; `ARC-001`; `DEC-100`" · Register riga 226
+- `FR-089` · `source_authority`: "ARC-011`,`ARC-012`; Fonte B §§12,62; `DEC-100" → "`ARC-011`,`ARC-012`; Fonte B §§12,62; `DEC-100`" · Register riga 227
+- `FR-090` · `source_authority`: "Fonte B §63.1; `DEC-101" → "Fonte B §63.1; `DEC-101`" · Register riga 229
+- `FR-091` · `source_authority`: "Fonte D §D.7; `DEC-101" → "Fonte D §D.7; `DEC-101`" · Register riga 230
+- `FR-092` · `source_authority`: "ARC-013`; Fonte C §3.2; `DEC-102" → "`ARC-013`; Fonte C §3.2; `DEC-102`" · Register riga 232
+- `FR-093` · `source_authority`: "CP §6.1 definizione SimulationResult; `DEC-102" → "CP §6.1 definizione SimulationResult; `DEC-102`" · Register riga 233
+- `FR-094` · `normative_statement`: "SimulateIntervention` DEVE sostituire il meccanismo entrante della variabile target e propagare gli effetti secondo il modello fissato." → "`SimulateIntervention` DEVE sostituire il meccanismo entrante della variabile target e propagare gli effetti secondo il modello fissato." · Register riga 235
+- `FR-094` · `source_authority`: "ARC-012`; Fonte C §3.1; `DEC-103" → "`ARC-012`; Fonte C §3.1; `DEC-103`" · Register riga 235
+- `FR-095` · `normative_statement`: "CounterfactualQuery` DEVE richiedere un factual observation set e registrare abduction, action e prediction." → "`CounterfactualQuery` DEVE richiedere un factual observation set e registrare abduction, action e prediction." · Register riga 236
+- `FR-095` · `source_authority`: "Fonte B §66; Fonte C §3.1; `DEC-103`; `DEC-205" → "Fonte B §66; Fonte C §3.1; `DEC-103`; `DEC-205`" · Register riga 236
+- `FR-096` · `source_authority`: "ARC-011`; Fonte B §64; `DEC-103" → "`ARC-011`; Fonte B §64; `DEC-103`" · Register riga 237
+- `FR-097` · `source_authority`: "Fonte B §§53,63,67–69; `DEC-104" → "Fonte B §§53,63,67–69; `DEC-104`" · Register riga 238
+- `FR-098` · `source_authority`: "Fonte B §69; Fonte D §D.7; `DEC-104" → "Fonte B §69; Fonte D §D.7; `DEC-104`" · Register riga 239
+- `FR-099` · `source_authority`: "Fonte B §§68,73–75,80–81; `DEC-105" → "Fonte B §§68,73–75,80–81; `DEC-105`" · Register riga 240
+- `FR-100` · `source_authority`: "ARC-011`; `DEC-105" → "`ARC-011`; `DEC-105`" · Register riga 241
+- `FR-101` · `source_authority`: "Fonte B §§73–74; Fonte C §3.4; `DEC-106" → "Fonte B §§73–74; Fonte C §3.4; `DEC-106`" · Register riga 242
+- `FR-102` · `source_authority`: "DEC-010`; Fonte D §D.3; `DEC-106" → "`DEC-010`; Fonte D §D.3; `DEC-106`" · Register riga 243
+- `FR-103` · `source_authority`: "Fonte C §3.5; Fonte D §D.8; `DEC-107" → "Fonte C §3.5; Fonte D §D.8; `DEC-107`" · Register riga 244
+- `FR-104` · `source_authority`: "CP §6.1.3; Fonte B §81; `DEC-108" → "CP §6.1.3; Fonte B §81; `DEC-108`" · Register riga 246
+- `FR-105` · `source_authority`: "ARC-014`; CP §6.1.3; `DEC-108" → "`ARC-014`; CP §6.1.3; `DEC-108`" · Register riga 247
+- `FR-106` · `source_authority`: "DEC-007`; `ARC-015`; Fonte B §70; `DEC-110" → "`DEC-007`; `ARC-015`; Fonte B §70; `DEC-110`" · Register riga 253
+- `FR-107` · `source_authority`: "Fonte D §D.5; `DEC-110" → "Fonte D §D.5; `DEC-110`" · Register riga 254
+- `FR-108` · `source_authority`: "Fonte B §71; Fonte D §D.4; `DEC-111" → "Fonte B §71; Fonte D §D.4; `DEC-111`" · Register riga 255
+- `FR-109` · `source_authority`: "DEC-020`; Fonte B §72; `DEC-111" → "`DEC-020`; Fonte B §72; `DEC-111`" · Register riga 256
+- `FR-110` · `source_authority`: "DEC-018`; Fonte B §83; `DEC-112" → "`DEC-018`; Fonte B §83; `DEC-112`" · Register riga 258
+- `FR-111` · `source_authority`: "DEC-018`; `ARC-015`; `DEC-112" → "`DEC-018`; `ARC-015`; `DEC-112`" · Register riga 259
+- `FR-112` · `source_authority`: "Fonte B §41; `ARC-015`; `DEC-113" → "Fonte B §41; `ARC-015`; `DEC-113`" · Register riga 260
+- `FR-113` · `source_authority`: "ARC-015`; Fonte B §§73,75,78–81; `DEC-113" → "`ARC-015`; Fonte B §§73,75,78–81; `DEC-113`" · Register riga 261
+- `FR-114` · `source_authority`: "Fonte B §§75–77,82; `DEC-114" → "Fonte B §§75–77,82; `DEC-114`" · Register riga 263
+- `FR-115` · `source_authority`: "DEC-007`; Fonte D §D.3; `DEC-114" → "`DEC-007`; Fonte D §D.3; `DEC-114`" · Register riga 264
+- `FR-116` · `source_authority`: "Fonte B §78; `DEC-115" → "Fonte B §78; `DEC-115`" · Register riga 265
+- `FR-117` · `source_authority`: "ARC-010`,`ARC-015`; `DEC-115" → "`ARC-010`,`ARC-015`; `DEC-115`" · Register riga 266
+- `FR-118` · `source_authority`: "Fonte B §79; `DEC-116`; `CC-FULL-GOVERNED-AGENT-MEMORY`; `DEC-208" → "Fonte B §79; `DEC-116`; `CC-FULL-GOVERNED-AGENT-MEMORY`; `DEC-208`" · Register riga 267
+- `FR-118` · `acceptance_criterion`: "FGM-01`–`FGM-04`, `FGM-06`–`FGM-15` e `FGM-18`–`FGM-20` superati; ogni versione è replayable e ogni influenza sul contesto ha receipt; nessuna promozione canonica diretta." → "`FGM-01`–`FGM-04`, `FGM-06`–`FGM-15` e `FGM-18`–`FGM-20` superati; ogni versione è replayable e ogni influenza sul contesto ha receipt; nessuna promozione canonica diretta." · Register riga 267
+- `FR-119` · `source_authority`: "ARC-016`; Fonte B §§33,79; `DEC-116`; `CC-FULL-GOVERNED-AGENT-MEMORY`; `DEC-208" → "`ARC-016`; Fonte B §§33,79; `DEC-116`; `CC-FULL-GOVERNED-AGENT-MEMORY`; `DEC-208`" · Register riga 268
+- `FR-119` · `acceptance_criterion`: "FGM-05`, `FGM-08`, `FGM-10`, `FGM-16` e `FGM-17` producono zero cross-tenant/cross-compartment disclosure o influenza non autorizzata, incluse race di revoca e kill switch." → "`FGM-05`, `FGM-08`, `FGM-10`, `FGM-16` e `FGM-17` producono zero cross-tenant/cross-compartment disclosure o influenza non autorizzata, incluse race di revoca e kill switch." · Register riga 268
+- `FR-120` · `source_authority`: "ARC-015`; Fonte B §83; `DEC-117" → "`ARC-015`; Fonte B §83; `DEC-117`" · Register riga 269
+- `FR-121` · `source_authority`: "Fonte B §§75–76,83; `DEC-117" → "Fonte B §§75–76,83; `DEC-117`" · Register riga 270
+- `FR-122` · `source_authority`: "DEC-018`; Fonte B §81; `DEC-118" → "`DEC-018`; Fonte B §81; `DEC-118`" · Register riga 272
+- `FR-123` · `source_authority`: "DEC-026`; `ARC-014`; `DEC-118" → "`DEC-026`; `ARC-014`; `DEC-118`" · Register riga 273
+- `FR-124` · `source_authority`: "ARC-015`,`ARC-017`; Fonte B §§80–83; `DEC-119" → "`ARC-015`,`ARC-017`; Fonte B §§80–83; `DEC-119`" · Register riga 274
+- `FR-125` · `source_authority`: "EV-001`; `ARC-017`; `DEC-119" → "`EV-001`; `ARC-017`; `DEC-119`" · Register riga 275
+- `FR-126` · `source_authority`: "ARC-015`; Fonte B §83; `DEC-119" → "`ARC-015`; Fonte B §83; `DEC-119`" · Register riga 276
+- `FR-127` · `source_authority`: "ARC-014`–`ARC-016`; `DEC-120" → "`ARC-014`–`ARC-016`; `DEC-120`" · Register riga 277
+- `FR-128` · `source_authority`: "ARC-015`; Prompt IRB-10; `DEC-120" → "`ARC-015`; Prompt IRB-10; `DEC-120`" · Register riga 278
+- `FR-129` · `source_authority`: "Q11.2 → DEC-123" → "Context §3 `ARC-014`–`ARC-016`; Fonte B §§32, 70, 83; Fonte D D.2" · Register riga 293
+- `FR-129` · `priority`: "Context §3 `ARC-014`–`ARC-016`; Fonte B §§32, 70, 83; Fonte D D.2" → "P0" · Register riga 293
+- `FR-129` · `release`: "Confermato" → "PoC" · Register riga 293
+- `FR-129` · `acceptance_criterion`: "P0" → "Il 100% degli eventi governati è attribuito a un Principal distinto." · Register riga 293
+- `FR-129` · `verification_method`: "Il 100% degli eventi governati è attribuito a un Principal distinto." → "Test IAM e ispezione audit" · Register riga 293
+- `FR-129` · `dependencies`: "Test IAM e ispezione audit" → "`DEP-013`" · Register riga 293
+- `FR-130` · `source_authority`: "Q11.3 → DEC-124" → "DEC-011; `ARC-006`, `ARC-008`, `ARC-015`, `ARC-016`; Fonte B §§35–41; Fonte D D.3" · Register riga 295
+- `FR-130` · `priority`: "DEC-011; `ARC-006`, `ARC-008`, `ARC-015`, `ARC-016`; Fonte B §§35–41; Fonte D D.3" → "P0" · Register riga 295
+- `FR-130` · `release`: "Confermato" → "PoC" · Register riga 295
+- `FR-130` · `acceptance_criterion`: "P0" → "Ogni contract governato produce una Policy Decision versionata e spiegabile; richieste senza policy sono negate." · Register riga 295
+- `FR-130` · `verification_method`: "Ogni contract governato produce una Policy Decision versionata e spiegabile; richieste senza policy sono negate." → "Conformance e test negativi" · Register riga 295
+- `FR-130` · `dependencies`: "Conformance e test negativi" → "Policy engine; `RSK-035`" · Register riga 295
+- `FR-131` · `source_authority`: "Q11.5 → DEC-126" → "Fonte A §§9.5–9.9; Fonte B §§38–39; Fonte B §§51, 91, 95" · Register riga 298
+- `FR-131` · `priority`: "Fonte A §§9.5–9.9; Fonte B §§38–39; Fonte B §§51, 91, 95" → "P0" · Register riga 298
+- `FR-131` · `release`: "Confermato" → "PoC" · Register riga 298
+- `FR-131` · `acceptance_criterion`: "P0" → "Golden test dimostra propagazione conservativa e impossibilità per owner/app/agent di rimuovere un marking obbligatorio." · Register riga 298
+- `FR-131` · `verification_method`: "Golden test dimostra propagazione conservativa e impossibilità per owner/app/agent di rimuovere un marking obbligatorio." → "Golden test e security conformance" · Register riga 298
+- `FR-131` · `dependencies`: "Golden test e security conformance" → "`OI-021`" · Register riga 298
+- `FR-132` · `source_authority`: "Q11.5 → DEC-126" → "Fonte B §39.2; Fonte B §§41, 43, 51" · Register riga 299
+- `FR-132` · `priority`: "Fonte B §39.2; Fonte B §§41, 43, 51" → "P0" · Register riga 299
+- `FR-132` · `release`: "Confermato" → "Production" · Register riga 299
+- `FR-132` · `acceptance_criterion`: "P0" → "Nessuna riclassificazione in-place; ogni output sanitizzato ha trace completo e supera policy test." · Register riga 299
+- `FR-132` · `verification_method`: "Nessuna riclassificazione in-place; ogni output sanitizzato ha trace completo e supera policy test." → "Workflow test e audit inspection" · Register riga 299
+- `FR-132` · `dependencies`: "Workflow test e audit inspection" → "`FR-131`; `OI-021`" · Register riga 299
+- `FR-133` · `source_authority`: "Q11.6 → DEC-127" → "Fonte B §§32, 70; Fonte B §100.6; Fonte D D.2" · Register riga 301
+- `FR-133` · `priority`: "Fonte B §§32, 70; Fonte B §100.6; Fonte D D.2" → "P0" · Register riga 301
+- `FR-133` · `release`: "Confermato" → "PoC" · Register riga 301
+- `FR-133` · `acceptance_criterion`: "P0" → "Secret scan su source, IR, graph, export e log restituisce zero secret; i riferimenti si risolvono solo nel secret manager autorizzato." · Register riga 301
+- `FR-133` · `verification_method`: "Secret scan su source, IR, graph, export e log restituisce zero secret; i riferimenti si risolvono solo nel secret manager autorizzato." → "Ispezione e security test" · Register riga 301
+- `FR-133` · `dependencies`: "Ispezione e security test" → "Secret manager; `NFR-042`" · Register riga 301
+- `FR-134` · `source_authority`: "Q11.7 → DEC-128" → "DEC-002, DEC-011; Fonte A §10; Fonte B §43; Fonte B §102" · Register riga 302
+- `FR-134` · `priority`: "DEC-002, DEC-011; Fonte A §10; Fonte B §43; Fonte B §102" → "P0" · Register riga 302
+- `FR-134` · `release`: "Confermato" → "PoC" · Register riga 302
+- `FR-134` · `acceptance_criterion`: "P0" → "Il 100% degli eventi del catalogo genera record con actor, time, resource, before/after quando applicabile, reason, authority e correlation." · Register riga 302
+- `FR-134` · `verification_method`: "Il 100% degli eventi del catalogo genera record con actor, time, resource, before/after quando applicabile, reason, authority e correlation." → "Coverage test e audit inspection" · Register riga 302
+- `FR-134` · `dependencies`: "Coverage test e audit inspection" → "Audit service; `DEP-014`" · Register riga 302
+- `FR-135` · `source_authority`: "Q11.9 → DEC-130" → "Fonte B §42; Fonte B §§46, 50–51; Prompt IRB-11" · Register riga 306
+- `FR-135` · `priority`: "Fonte B §42; Fonte B §§46, 50–51; Prompt IRB-11" → "P1" · Register riga 306
+- `FR-135` · `release`: "Confermato" → "Production" · Register riga 306
+- `FR-135` · `acceptance_criterion`: "P1" → "Policy test dimostra expiry, legal-hold override, purge completo e blocco trasferimento oltre boundary; audit trattenuto è minimizzato." · Register riga 306
+- `FR-135` · `verification_method`: "Policy test dimostra expiry, legal-hold override, purge completo e blocco trasferimento oltre boundary; audit trattenuto è minimizzato." → "Test lifecycle/residency e ispezione" · Register riga 306
+- `FR-135` · `dependencies`: "Test lifecycle/residency e ispezione" → "`OI-023`; `ASM-007`" · Register riga 306
+- `FR-136` · `source_authority`: "Q11.10 → DEC-131" → "DEC-010, DEC-018, DEC-025; `ARC-014`–`ARC-015`; Fonte B §81" · Register riga 308
+- `FR-136` · `priority`: "DEC-010, DEC-018, DEC-025; `ARC-014`–`ARC-015`; Fonte B §81" → "P0" · Register riga 308
+- `FR-136` · `release`: "Confermato" → "PoC" · Register riga 308
+- `FR-136` · `acceptance_criterion`: "P0" → "Zero path `model/agent → Decision/Action` senza Approval umano; zero External Command reale." · Register riga 308
+- `FR-136` · `verification_method`: "Zero path `model/agent → Decision/Action` senza Approval umano; zero External Command reale." → "Workflow, negative test e dimostrazione" · Register riga 308
+- `FR-136` · `dependencies`: "Workflow, negative test e dimostrazione" → "Human approver role" · Register riga 308
+- `FR-137` · `source_authority`: "Q11.10 → DEC-131" → "DEC-011; Fonte B §§39, 41, 81–83" · Register riga 309
+- `FR-137` · `priority`: "DEC-011; Fonte B §§39, 41, 81–83" → "P0" · Register riga 309
+- `FR-137` · `release`: "Confermato" → "Production" · Register riga 309
+- `FR-137` · `acceptance_criterion`: "P0" → "Test negativi bloccano self-approval, approver duplicato e chain of authority incompleta nel 100% dei casi." · Register riga 309
+- `FR-137` · `verification_method`: "Test negativi bloccano self-approval, approver duplicato e chain of authority incompleta nel 100% dei casi." → "Authorization/workflow test" · Register riga 309
+- `FR-137` · `dependencies`: "Authorization/workflow test" → "`OI-024`" · Register riga 309
+- `FR-138` · `source_authority`: "Q11.11 → DEC-132" → "Fonte D D.7, D.9; `ARC-009`, `ARC-014`, `ARC-015`" · Register riga 310
+- `FR-138` · `priority`: "Fonte D D.7, D.9; `ARC-009`, `ARC-014`, `ARC-015" → "P0" · Register riga 310
+- `FR-138` · `release`: "Confermato" → "PoC" · Register riga 310
+- `FR-138` · `acceptance_criterion`: "P0" → "Il 100% dei fault injection elencati produce deny e nessun ActionCommand/External Command." · Register riga 310
+- `FR-138` · `verification_method`: "Il 100% dei fault injection elencati produce deny e nessun ActionCommand/External Command." → "Safety/chaos test" · Register riga 310
+- `FR-138` · `dependencies`: "Safety/chaos test" → "Policy, watermark e kill-switch services" · Register riga 310
+- `FR-139` · `source_authority`: "Q11.11 → DEC-132" → "Prompt IRB-11; Fonte B §§39–43, 83" · Register riga 311
+- `FR-139` · `priority`: "Prompt IRB-11; Fonte B §§39–43, 83" → "P0" · Register riga 311
+- `FR-139` · `release`: "Confermato" → "MVP" · Register riga 311
+- `FR-139` · `acceptance_criterion`: "P0" → "Tentativi senza ogni prerequisito sono negati; scadenza revoca automaticamente l’accesso; post-review record presente al 100%." · Register riga 311
+- `FR-139` · `verification_method`: "Tentativi senza ogni prerequisito sono negati; scadenza revoca automaticamente l’accesso; post-review record presente al 100%." → "Workflow e security test" · Register riga 311
+- `FR-139` · `dependencies`: "Workflow e security test" → "`OI-024`; `FR-134`" · Register riga 311
+- `FR-140` · `source_authority`: "Q11.12 → DEC-133" → "DEC-007, DEC-008; `ARC-006`, `ARC-015`; Fonte B §§71–72, 79, 83; Fonte D D.5" · Register riga 313
+- `FR-140` · `priority`: "DEC-007, DEC-008; `ARC-006`, `ARC-015`; Fonte B §§71–72, 79, 83; Fonte D D.5" → "P0" · Register riga 313
+- `FR-140` · `release`: "Confermato" → "PoC" · Register riga 313
+- `FR-140` · `acceptance_criterion`: "P0" → "Ogni tool call risolve un contract allow-listed; input non fidato non diventa istruzione senza eligibility; zero direct datastore credential." · Register riga 313
+- `FR-140` · `verification_method`: "Ogni tool call risolve un contract allow-listed; input non fidato non diventa istruzione senza eligibility; zero direct datastore credential." → "Agent conformance e security test" · Register riga 313
+- `FR-140` · `dependencies`: "Agent conformance e security test" → "Agent Kernel; `DEP-015`" · Register riga 313
+- `FR-141` · `source_authority`: "Q11.13 → DEC-134" → "Prompt IRB-11; Fonte B §§43, 50–51; Fonte D D.2" · Register riga 315
+- `FR-141` · `priority`: "Prompt IRB-11; Fonte B §§43, 50–51; Fonte D D.2" → "P0" · Register riga 315
+- `FR-141` · `release`: "Confermato" → "MVP" · Register riga 315
+- `FR-141` · `acceptance_criterion`: "P0" → "Ogni scenario ha owner, severity, containment, recovery e evidenza; runbook versionato e accessibile offline." · Register riga 315
+- `FR-141` · `verification_method`: "Ogni scenario ha owner, severity, containment, recovery e evidenza; runbook versionato e accessibile offline." → "Ispezione e tabletop" · Register riga 315
+- `FR-141` · `dependencies`: "Ispezione e tabletop" → "`DEP-016`" · Register riga 315
+- `FR-142` · `source_authority`: "Q11.14 → DEC-135" → "Prompt IRB-11: “non attribuire automaticamente normative”; Context §1.4" · Register riga 317
+- `FR-142` · `priority`: "Prompt IRB-11: “non attribuire automaticamente normative”; Context §1.4" → "P1" · Register riga 317
+- `FR-142` · `release`: "Confermato" → "MVP" · Register riga 317
+- `FR-142` · `acceptance_criterion`: "P1" → "100% obligation applicabili con trace completa; 0 claim privo di decisione su giurisdizione/scope." · Register riga 317
+- `FR-142` · `verification_method`: "100% obligation applicabili con trace completa; 0 claim privo di decisione su giurisdizione/scope." → "Legal/control mapping review" · Register riga 317
+- `FR-142` · `dependencies`: "Legal/control mapping review" → "`OI-025`; `DEP-017`" · Register riga 317
+- `FR-143` · `source_authority`: "Q12.1 → DEC-137" → "DEC-022; Fonte B §§33, 45, 84, 96; `ARC-001`" · Register riga 324
+- `FR-143` · `priority`: "DEC-022; Fonte B §§33, 45, 84, 96; `ARC-001" → "P0" · Register riga 324
+- `FR-143` · `release`: "Confermato" → "PoC" · Register riga 324
+- `FR-143` · `acceptance_criterion`: "P0" → "Compilazione/release fallisce se metadati o approvazioni richiesti dallo scope sono assenti." · Register riga 324
+- `FR-143` · `verification_method`: "Compilazione/release fallisce se metadati o approvazioni richiesti dallo scope sono assenti." → "CI test e ispezione" · Register riga 324
+- `FR-143` · `dependencies`: "CI test e ispezione" → "`DEP-018`" · Register riga 324
+- `FR-144` · `source_authority`: "Q12.2 → DEC-138" → "DEC-003, DEC-015; `ARC-001`, `ARC-005`; Fonte B §88; Fonte C §2.5" · Register riga 325
+- `FR-144` · `priority`: "DEC-003, DEC-015; `ARC-001`, `ARC-005`; Fonte B §88; Fonte C §2.5" → "P0" · Register riga 325
+- `FR-144` · `release`: "Confermato" → "PoC" · Register riga 325
+- `FR-144` · `acceptance_criterion`: "P0" → "100% delle risorse attive è tracciato a PR/Change Proposal approvata; direct production DDL è bloccato." · Register riga 325
+- `FR-144` · `verification_method`: "100% delle risorse attive è tracciato a PR/Change Proposal approvata; direct production DDL è bloccato." → "Pipeline test e repository audit" · Register riga 325
+- `FR-144` · `dependencies`: "Pipeline test e repository audit" → "Protected Git repository" · Register riga 325
+- `FR-145` · `source_authority`: "Q12.3 → DEC-139" → "Fonte B §§84–89; Fonte C §2.5" · Register riga 327
+- `FR-145` · `priority`: "Fonte B §§84–89; Fonte C §2.5" → "P0" · Register riga 327
+- `FR-145` · `release`: "Confermato" → "PoC" · Register riga 327
+- `FR-145` · `acceptance_criterion`: "P0" → "Nessun breaking/destructive/causal-breaking change passa come minor/patch; lock risolto deterministicamente." · Register riga 327
+- `FR-145` · `verification_method`: "Nessun breaking/destructive/causal-breaking change passa come minor/patch; lock risolto deterministicamente." → "Static analysis e compatibility test" · Register riga 327
+- `FR-145` · `dependencies`: "Static analysis e compatibility test" → "Compiler/semantic diff" · Register riga 327
+- `FR-146` · `source_authority`: "Q12.4 → DEC-140" → "Chiarimento canonico §6.1.4; Fonte B §87; Fonte C §2.5" · Register riga 329
+- `FR-146` · `priority`: "Chiarimento canonico §6.1.4; Fonte B §87; Fonte C §2.5" → "P0" · Register riga 329
+- `FR-146` · `release`: "Confermato" → "PoC" · Register riga 329
+- `FR-146` · `acceptance_criterion`: "P0" → "Dry-run su snapshot rappresentativo completa senza violation P0; post-condition e result record presenti." · Register riga 329
+- `FR-146` · `verification_method`: "Dry-run su snapshot rappresentativo completa senza violation P0; post-condition e result record presenti." → "Migration test e dimostrazione" · Register riga 329
+- `FR-146` · `dependencies`: "Migration test e dimostrazione" → "Snapshot/fixtures; conformance suite" · Register riga 329
+- `FR-147` · `source_authority`: "Q12.4 → DEC-140" → "Fonte C §2.5; IRB-11 dual control; `RSK-040`" · Register riga 330
+- `FR-147` · `priority`: "Fonte C §2.5; IRB-11 dual control; `RSK-040" → "P0" · Register riga 330
+- `FR-147` · `release`: "Confermato" → "Production" · Register riga 330
+- `FR-147` · `acceptance_criterion`: "P0" → "Nessuna destructive migration procede senza due approvatori distinti e restore test riuscito." · Register riga 330
+- `FR-147` · `verification_method`: "Nessuna destructive migration procede senza due approvatori distinti e restore test riuscito." → "Workflow, negative e recovery test" · Register riga 330
+- `FR-147` · `dependencies`: "Workflow, negative e recovery test" → "`NFR-067`; backup service" · Register riga 330
+- `FR-148` · `source_authority`: "Q12.5 → DEC-141" → "`ARC-009`; Fonte C §§2.5–2.6; Fonte D OaCRelease operator" · Register riga 331
+- `FR-148` · `priority`: "ARC-009`; Fonte C §§2.5–2.6; Fonte D OaCRelease operator" → "P0" · Register riga 331
+- `FR-148` · `release`: "Confermato" → "PoC" · Register riga 331
+- `FR-148` · `acceptance_criterion`: "P0" → "Injected partial upgrade non produce alcun ActionCommand con versioni discordanti; switch solo dopo tutti i `READY`." · Register riga 331
+- `FR-148` · `verification_method`: "Injected partial upgrade non produce alcun ActionCommand con versioni discordanti; switch solo dopo tutti i `READY`." → "Chaos e conformance test" · Register riga 331
+- `FR-148` · `dependencies`: "Chaos e conformance test" → "`EV-029`" · Register riga 331
+- `FR-149` · `source_authority`: "Q12.6 → DEC-142" → "Fonte B §§50–59, 80–81, 95, 102; `ARC-017`" · Register riga 333
+- `FR-149` · `priority`: "Fonte B §§50–59, 80–81, 95, 102; `ARC-017" → "P0" · Register riga 333
+- `FR-149` · `release`: "Confermato" → "PoC" · Register riga 333
+- `FR-149` · `acceptance_criterion`: "P0" → "Ogni nodo/edge del mission thread ha identifier, version, actor/activity e policy-aware link al predecessore." · Register riga 333
+- `FR-149` · `verification_method`: "Ogni nodo/edge del mission thread ha identifier, version, actor/activity e policy-aware link al predecessore." → "Trace traversal e golden test" · Register riga 333
+- `FR-149` · `dependencies`: "Trace traversal e golden test" → "Provenance, audit e model registries" · Register riga 333
+- `FR-150` · `source_authority`: "Q12.7 → DEC-143" → "`ARC-010`; Fonte B §§54–57; Fonte B §94" · Register riga 335
+- `FR-150` · `priority`: "ARC-010`; Fonte B §§54–57; Fonte B §94" → "P0" · Register riga 335
+- `FR-150` · `release`: "Confermato" → "PoC" · Register riga 335
+- `FR-150` · `acceptance_criterion`: "P0" → "Dati invalidi sono reject/quarantine/remediate secondo policy; nessun Candidate Match non adjudicato propaga link/inferenze." · Register riga 335
+- `FR-150` · `verification_method`: "Dati invalidi sono reject/quarantine/remediate secondo policy; nessun Candidate Match non adjudicato propaga link/inferenze." → "Data-quality e identity-resolution test" · Register riga 335
+- `FR-150` · `dependencies`: "Data-quality e identity-resolution test" → "Steward/adjudicator roles" · Register riga 335
+- `FR-151` · `source_authority`: "Q12.8 → DEC-144" → "Fonte B §§42–43, 46, 50–51, 84–88" · Register riga 337
+- `FR-151` · `priority`: "Fonte B §§42–43, 46, 50–51, 84–88" → "P1" · Register riga 337
+- `FR-151` · `release`: "Confermato" → "Production" · Register riga 337
+- `FR-151` · `acceptance_criterion`: "P1" → "Retention simulation dimostra expiry, hold override e disposal verificabile senza rompere i record trattenuti." · Register riga 337
+- `FR-151` · `verification_method`: "Retention simulation dimostra expiry, hold override e disposal verificabile senza rompere i record trattenuti." → "Lifecycle test e ispezione" · Register riga 337
+- `FR-151` · `dependencies`: "Lifecycle test e ispezione" → "`OI-026`; `FR-135`" · Register riga 337
+- `FR-152` · `source_authority`: "Q12.9 → DEC-145" → "DEC-020; Fonte B §§85, 87, 93; Prompt IRB-16" · Register riga 338
+- `FR-152` · `priority`: "DEC-020; Fonte B §§85, 87, 93; Prompt IRB-16" → "P0" · Register riga 338
+- `FR-152` · `release`: "Confermato" → "MVP" · Register riga 338
+- `FR-152` · `acceptance_criterion`: "P0" → "Export completo secondo manifest; ogni elemento ha Stable ID/version/hash; import non conforme non raggiunge il canonical writer." · Register riga 338
+- `FR-152` · `verification_method`: "Export completo secondo manifest; ogni elemento ha Stable ID/version/hash; import non conforme non raggiunge il canonical writer." → "Round-trip e negative import test" · Register riga 338
+- `FR-152` · `dependencies`: "Round-trip e negative import test" → "`DEP-019`" · Register riga 338
+- `FR-153` · `source_authority`: "Q12.10 → DEC-146" → "DEC-014; Context §1.4; chiarimento canonico §6.1.1; Prompt IRB-4" · Register riga 340
+- `FR-153` · `priority`: "DEC-014; Context §1.4; chiarimento canonico §6.1.1; Prompt IRB-4" → "P1" · Register riga 340
+- `FR-153` · `release`: "Confermato" → "MVP/Future" · Register riga 340
+- `FR-153` · `acceptance_criterion`: "P1" → "100% delle capability nel perimetro migrato ha disposition e test; nessuna perdita P0 non dichiarata." · Register riga 340
+- `FR-153` · `verification_method`: "100% delle capability nel perimetro migrato ha disposition e test; nessuna perdita P0 non dichiarata." → "Mapping review, migration test e reconciliation" · Register riga 340
+- `FR-153` · `dependencies`: "Mapping review, migration test e reconciliation" → "`OI-027`" · Register riga 340
+- `FR-154` · `source_authority`: "Q12.12 → DEC-148" → "DEC-010; `ARC-007`, `ARC-013`; chiarimento canonico §6.1.3; Fonte C §3.2" · Register riga 343
+- `FR-154` · `priority`: "DEC-010; `ARC-007`, `ARC-013`; chiarimento canonico §6.1.3; Fonte C §3.2" → "P0" · Register riga 343
+- `FR-154` · `release`: "Confermato" → "PoC" · Register riga 343
+- `FR-154` · `acceptance_criterion`: "P0" → "100% dei tentativi di scenario merge/promotion diretta è bloccato; Change Proposal merge richiede review/test." · Register riga 343
+- `FR-154` · `verification_method`: "100% dei tentativi di scenario merge/promotion diretta è bloccato; Change Proposal merge richiede review/test." → "Conformance e security test" · Register riga 343
+- `FR-154` · `dependencies`: "Conformance e security test" → "Scenario Orchestrator; Action pipeline" · Register riga 343
+- `FR-155` · `source_authority`: "Q13.7 → DEC-156" → "`ARC-001`; Fonte C §1.1/§2.5; Fonte D D.10" · Register riga 357
+- `FR-155` · `priority`: "ARC-001`; Fonte C §1.1/§2.5; Fonte D D.10" → "P0" · Register riga 357
+- `FR-155` · `release`: "Confermato" → "PoC" · Register riga 357
+- `FR-155` · `acceptance_criterion`: "P0" → "Dopo restore, signature/digest validi, watermark coerenti, audit continuo e mission thread superato." · Register riga 357
+- `FR-155` · `verification_method`: "Dopo restore, signature/digest validi, watermark coerenti, audit continuo e mission thread superato." → "Restore drill e conformance" · Register riga 357
+- `FR-155` · `dependencies`: "Restore drill e conformance" → "`DEP-022`; backup/keys" · Register riga 357
+- `FR-156` · `source_authority`: "Q13.8 → DEC-157" → "Fonte C §§2.5–2.6; IRB-12 Q12.4–Q12.5" · Register riga 359
+- `FR-156` · `priority`: "Fonte C §§2.5–2.6; IRB-12 Q12.4–Q12.5" → "P0" · Register riga 359
+- `FR-156` · `release`: "Confermato" → "PoC" · Register riga 359
+- `FR-156` · `acceptance_criterion`: "P0" → "Preflight incompleto blocca lo switch; failed canary mantiene release precedente; eventi/audit non sono persi." · Register riga 359
+- `FR-156` · `verification_method`: "Preflight incompleto blocca lo switch; failed canary mantiene release precedente; eventi/audit non sono persi." → "Deployment/negative test" · Register riga 359
+- `FR-156` · `dependencies`: "Deployment/negative test" → "`FR-148`; `NFR-053`" · Register riga 359
+- `FR-157` · `source_authority`: "Q13.10 → DEC-159" → "Fonte D D.7, D.9; `ARC-009`; Fonte C §4.1" · Register riga 362
+- `FR-157` · `priority`: "Fonte D D.7, D.9; `ARC-009`; Fonte C §4.1" → "P0" · Register riga 362
+- `FR-157` · `release`: "Confermato" → "PoC" · Register riga 362
+- `FR-157` · `acceptance_criterion`: "P0" → "Il 100% delle risposte in partition test espone staleness; 0 high-risk ActionIntent accettato." · Register riga 362
+- `FR-157` · `verification_method`: "Il 100% delle risposte in partition test espone staleness; 0 high-risk ActionIntent accettato." → "Network partition e policy test" · Register riga 362
+- `FR-157` · `dependencies`: "Network partition e policy test" → "Watermark/version service" · Register riga 362
+- `FR-158` · `source_authority`: "Q13.10 → DEC-159" → "Fonte D D.9; `ARC-014`–`ARC-015`; Fonte B §75.1" · Register riga 363
+- `FR-158` · `priority`: "Fonte D D.9; `ARC-014`–`ARC-015`; Fonte B §75.1" → "P1" · Register riga 363
+- `FR-158` · `release`: "Confermato" → "Production" · Register riga 363
+- `FR-158` · `acceptance_criterion`: "P1" → "Partition/reconnect test produce 0 duplicate action e 0 silent overwrite; action scaduta/conflittuale è denied/quarantined." · Register riga 363
+- `FR-158` · `verification_method`: "Partition/reconnect test produce 0 duplicate action e 0 silent overwrite; action scaduta/conflittuale è denied/quarantined." → "Offline action/merge test" · Register riga 363
+- `FR-158` · `dependencies`: "Offline action/merge test" → "`RSK-050`; domain ownership" · Register riga 363
+- `FR-159` · `source_authority`: "Q13.11 → DEC-160" → "Prompt IRB-13; Fonte C §4.1; Fonte D D.2–D.10" · Register riga 364
+- `FR-159` · `priority`: "Prompt IRB-13; Fonte C §4.1; Fonte D D.2–D.10" → "P1" · Register riga 364
+- `FR-159` · `release`: "Confermato" → "MVP" · Register riga 364
+- `FR-159` · `acceptance_criterion`: "P1" → "100% scenari elencati ha trigger, owner, steps, rollback, evidence e escalation; runbook disponibile offline." · Register riga 364
+- `FR-159` · `verification_method`: "100% scenari elencati ha trigger, owner, steps, rollback, evidence e escalation; runbook disponibile offline." → "Ispezione e game day" · Register riga 364
+- `FR-159` · `dependencies`: "Ispezione e game day" → "`OI-030`; incident team" · Register riga 364
+- `FR-160` · `source_authority`: "Q13.14 → DEC-163" → "DEC-015; Fonte C §§2.3–2.5; Fonte D D.9" · Register riga 369
+- `FR-160` · `priority`: "DEC-015; Fonte C §§2.3–2.5; Fonte D D.9" → "P1" · Register riga 369
+- `FR-160` · `release`: "Confermato" → "MVP" · Register riga 369
+- `FR-160` · `acceptance_criterion`: "P1" → "Offline install/update/rollback drill superato; chain of custody completa; artifact non firmato/revocato rifiutato." · Register riga 369
+- `FR-160` · `verification_method`: "Offline install/update/rollback drill superato; chain of custody completa; artifact non firmato/revocato rifiutato." → "Air-gap deployment drill" · Register riga 369
+- `FR-160` · `dependencies`: "Air-gap deployment drill" → "`DEP-021`; `OI-031`" · Register riga 369
+- `FR-161` · `source_authority`: "Q14.2` / `DEC-166`; Prompt Master `IRB-9`, `IRB-14`; Context Pack Fonte C §3.5" → "`Q14.2` / `DEC-166`; Prompt Master `IRB-9`, `IRB-14`; Context Pack Fonte C §3.5" · Register riga 402
+- `FR-162` · `source_authority`: "Q14.3` / `DEC-167`; `ARC-014`; Context Pack §6.1.3 e Fonte D §D.6" → "`Q14.3` / `DEC-167`; `ARC-014`; Context Pack §6.1.3 e Fonte D §D.6" · Register riga 404
+- `FR-162` · `dependencies`: "Policy/Authority; Action Engine; Canonical State Service; `NFR-077" → "Policy/Authority; Action Engine; Canonical State Service; `NFR-077`" · Register riga 404
+- `FR-163` · `source_authority`: "Q14.5` / `DEC-169`; Context Pack Fonte B §30.1; Fonte C §4.1; `DEC-011" → "`Q14.5` / `DEC-169`; Context Pack Fonte B §30.1; Fonte C §4.1; `DEC-011`" · Register riga 407
+- `FR-164` · `source_authority`: "Q15.1` / `DEC-172`; `DEC-003`, `DEC-015`; Context Pack Fonte C §§2.3–2.5" → "`Q15.1` / `DEC-172`; `DEC-003`, `DEC-015`; Context Pack Fonte C §§2.3–2.5" · Register riga 409
+- `FR-165` · `source_authority`: "Q15.1` / `DEC-172`; `ARC-005`; Context Pack Fonte B §88; Fonte C §2.6" → "`Q15.1` / `DEC-172`; `ARC-005`; Context Pack Fonte B §88; Fonte C §2.6" · Register riga 410
+- `FR-166` · `source_authority`: "Q15.2` / `DEC-173`; `DEC-017`, `DEC-018`, `DEC-023`; Context Pack Fonte B §§44, 95, 97" → "`Q15.2` / `DEC-173`; `DEC-017`, `DEC-018`, `DEC-023`; Context Pack Fonte B §§44, 95, 97" · Register riga 411
+- `FR-167` · `source_authority`: "Q15.2` / `DEC-173`; Prompt Master `IRB-15`; Context Pack Fonte B §§89, 95, 97" → "`Q15.2` / `DEC-173`; Prompt Master `IRB-15`; Context Pack Fonte B §§89, 95, 97" · Register riga 412
+- `FR-167` · `dependencies`: "FR-166`; generated metadata; Gateway APIs" → "`FR-166`; generated metadata; Gateway APIs" · Register riga 412
+- `FR-168` · `source_authority`: "Q16.1` / `DEC-178`; `ARC-008`; Context Pack Fonte C §§1.2, 4.1; Prompt Master `IRB-16" → "`Q16.1` / `DEC-178`; `ARC-008`; Context Pack Fonte C §§1.2, 4.1; Prompt Master `IRB-16`" · Register riga 416
+- `FR-169` · `source_authority`: "Q16.1` / `DEC-178`; `DEC-007`, `DEC-008`, `DEC-012`; Context Pack Fonte B §93; Fonte D §§D.4–D.5" → "`Q16.1` / `DEC-178`; `DEC-007`, `DEC-008`, `DEC-012`; Context Pack Fonte B §93; Fonte D §§D.4–D.5" · Register riga 417
+- `FR-170` · `source_authority`: "Q16.3` / `DEC-180`; `DEC-015`, `DEC-020`; `ARC-004`; Context Pack Fonte B §§85, 87" → "`Q16.3` / `DEC-180`; `DEC-015`, `DEC-020`; `ARC-004`; Context Pack Fonte B §§85, 87" · Register riga 419
+- `FR-170` · `dependencies`: "export adapters; policy filtering; key/secret handling; `NFR-085" → "export adapters; policy filtering; key/secret handling; `NFR-085`" · Register riga 419
+- `FR-171` · `source_authority`: "Q16.7` / `DEC-184`; `DEC-001`, `DEC-014`; Prompt Master `IRB-4`, `IRB-16`; Context Pack Fonte A §1.4/§2" → "`Q16.7` / `DEC-184`; `DEC-001`, `DEC-014`; Prompt Master `IRB-4`, `IRB-16`; Context Pack Fonte A §1.4/§2" · Register riga 424
+- `FR-172` · `source_authority`: "Q17.2` / `DEC-187`; `DEC-023`, `DEC-024`; Context Pack Fonte D §§D.3–D.6" → "`Q17.2` / `DEC-187`; `DEC-023`, `DEC-024`; Context Pack Fonte D §§D.3–D.6" · Register riga 427
+- `FR-172` · `dependencies`: "reference triad; core proprietario; `ASM-012" → "reference triad; core proprietario; `ASM-012`" · Register riga 427
+- `FR-173` · `source_authority`: "Q17.2` / `DEC-187`; `DEC-025`; OOS-001–OOS-005; Context Pack Fonte D §D.6" → "`Q17.2` / `DEC-187`; `DEC-025`; OOS-001–OOS-005; Context Pack Fonte D §D.6" · Register riga 428
+- `FR-173` · `dependencies`: "Action/Event contracts; simulator harness; `FR-163" → "Action/Event contracts; simulator harness; `FR-163`" · Register riga 428
+- `FR-174` · `source_authority`: "Q17.5` / `DEC-190`; `ARC-015`; Prompt Master `IRB-10`, `IRB-11`, `IRB-17" → "`Q17.5` / `DEC-190`; `ARC-015`; Prompt Master `IRB-10`, `IRB-11`, `IRB-17`" · Register riga 432
+- `FR-174` · `dependencies`: "FR-163`; Agent Kernel; Gateway; Policy; simulator harness" → "`FR-163`; Agent Kernel; Gateway; Policy; simulator harness" · Register riga 432
+- `NFR-005` · `source_authority`: "work/irb_2_4.md §Q2.4`; `DEC-033`; Context Pack `ARC-014`, `ARC-017`; `EV-002`." → "`work/irb_2_4.md §Q2.4`; `DEC-033`; Context Pack `ARC-014`, `ARC-017`; `EV-002`." · Register riga 46
+- `NFR-005` · `dependencies`: "FR-003`; threat model; negative-test suite" → "`FR-003`; threat model; negative-test suite" · Register riga 46
+- `NFR-006` · `source_authority`: "work/irb_2_4.md §Q2.7`; `DEC-036`; Context Pack `ARC-016`, `ARC-017`; Fonte B §§35–39, 51." → "`work/irb_2_4.md §Q2.7`; `DEC-036`; Context Pack `ARC-016`, `ARC-017`; Fonte B §§35–39, 51." · Register riga 50
+- `NFR-006` · `dependencies`: "FR-006`; threat model; non-interference test suite; `RSK-006" → "`FR-006`; threat model; non-interference test suite; `RSK-006`" · Register riga 50
+- `NFR-007` · `source_authority`: "work/irb_2_4.md §Q3.5`; `DEC-042`; Context Pack `ARC-013`, `ARC-017`; Fonte B §§65–69." → "`work/irb_2_4.md §Q3.5`; `DEC-042`; Context Pack `ARC-013`, `ARC-017`; Fonte B §§65–69." · Register riga 61
+- `NFR-007` · `dependencies`: "versioned artifacts; seed control; deterministic build; `EV-004" → "versioned artifacts; seed control; deterministic build; `EV-004`" · Register riga 61
+- `NFR-008` · `source_authority`: "work/irb_2_4.md §Q3.7`; `DEC-044`; Context Pack `ARC-009`, `ARC-017`; `NFR-003`, `NFR-004`." → "`work/irb_2_4.md §Q3.7`; `DEC-044`; Context Pack `ARC-009`, `ARC-017`; `NFR-003`, `NFR-004`." · Register riga 64
+- `NFR-008` · `dependencies`: "FR-011`; event envelope; audit/provenance stores" → "`FR-011`; event envelope; audit/provenance stores" · Register riga 64
+- `NFR-009` · `source_authority`: "work/irb_2_4.md §Q3.10`; `DEC-047`; Decision Register `DEC-026`, `DEC-027`; `NFR-003`, `NFR-004`; `OI-008`." → "`work/irb_2_4.md §Q3.10`; `DEC-047`; Decision Register `DEC-026`, `DEC-027`; `NFR-003`, `NFR-004`; `OI-008`." · Register riga 68
+- `NFR-009` · `dependencies`: "test matrix; baseline; `OI-008`; `NFR-005`, `NFR-007`, `NFR-008" → "test matrix; baseline; `OI-008`; `NFR-005`, `NFR-007`, `NFR-008`" · Register riga 68
+- `NFR-010` · `source_authority`: "work/irb_2_4.md §Q4.2`; `DEC-051`; Context Pack `ARC-017`, §6.1.1; Prompt Master `IRB-4`." → "`work/irb_2_4.md §Q4.2`; `DEC-051`; Context Pack `ARC-017`, §6.1.1; Prompt Master `IRB-4`." · Register riga 77
+- `NFR-010` · `dependencies`: "requirement register; evidence store; coverage workflow; `RSK-009" → "requirement register; evidence store; coverage workflow; `RSK-009`" · Register riga 77
+- `NFR-011` · `source_authority`: "work/irb_2_4.md §Q4.9`; `DEC-058`; Context Pack `ARC-017`; Prompt Master `IRB-4`, `IRB-18`; `EV-007`." → "`work/irb_2_4.md §Q4.9`; `DEC-058`; Context Pack `ARC-017`; Prompt Master `IRB-4`, `IRB-18`; `EV-007`." · Register riga 85
+- `NFR-011` · `dependencies`: "NFR-010`; evidence store; review workflow; conformance suite" → "`NFR-010`; evidence store; review workflow; conformance suite" · Register riga 85
+- `NFR-012` · `type`: "NFR" → "Non funzionale" · Register riga 130
+- `NFR-012` · `source_authority`: "DEC-008`; `DEC-012`; `ARC-004" → "`DEC-008`; `DEC-012`; `ARC-004`" · Register riga 130
+- `NFR-012` · `priority`: "DEC-061" → "P0" · Register riga 130
+- `NFR-012` · `release`: "FR-025`, `FR-044`, `FR-047" → "PoC" · Register riga 130
+- `NFR-012` · `acceptance_criterion`: "Q5.2" → "La contract suite rileva zero identificativi interni su tutti i payload pubblici e gli export." · Register riga 130
+- `NFR-012` · `verification_method`: "P0" → "Test" · Register riga 130
+- `NFR-012` · `dependencies`: "La contract suite rileva zero identificativi interni su tutti i payload pubblici e gli export." → "`FR-025`, `FR-044`, `FR-047`" · Register riga 130
+- `NFR-013` · `type`: "NFR" → "Non funzionale" · Register riga 131
+- `NFR-013` · `source_authority`: "ARC-003`; Fonte C §2.2" → "`ARC-003`; Fonte C §2.2" · Register riga 131
+- `NFR-013` · `priority`: "DEC-062" → "P0" · Register riga 131
+- `NFR-013` · `release`: "FR-027`, `FR-042" → "PoC" · Register riga 131
+- `NFR-013` · `acceptance_criterion`: "Q5.3" → "La build rifiuta definizioni senza owner o con owner multipli; le fixture valide ne dichiarano esattamente uno." · Register riga 131
+- `NFR-013` · `verification_method`: "P0" → "Test statico" · Register riga 131
+- `NFR-013` · `dependencies`: "La build rifiuta definizioni senza owner o con owner multipli; le fixture valide ne dichiarano esattamente uno." → "`FR-027`, `FR-042`" · Register riga 131
+- `NFR-014` · `type`: "NFR" → "Non funzionale" · Register riga 132
+- `NFR-014` · `priority`: "DEC-063" → "P0" · Register riga 132
+- `NFR-014` · `release`: "FR-028`, `FR-030`, `EV-008" → "PoC" · Register riga 132
+- `NFR-014` · `acceptance_criterion`: "Q5.4" → "Replay di merge/split/retraction ripristina lo stato atteso e conserva al 100% lineage, evidenze e decisioni." · Register riga 132
+- `NFR-014` · `verification_method`: "P0" → "Test di replay" · Register riga 132
+- `NFR-014` · `dependencies`: "Replay di merge/split/retraction ripristina lo stato atteso e conserva al 100% lineage, evidenze e decisioni." → "`FR-028`, `FR-030`, `EV-008`" · Register riga 132
+- `NFR-015` · `type`: "NFR" → "Non funzionale" · Register riga 133
+- `NFR-015` · `source_authority`: "ARC-013`; Fonte C §3.2" → "`ARC-013`; Fonte C §3.2" · Register riga 133
+- `NFR-015` · `priority`: "DEC-065" → "P0" · Register riga 133
+- `NFR-015` · `release`: "FR-035`, `FR-046" → "PoC" · Register riga 133
+- `NFR-015` · `acceptance_criterion`: "Q5.6" → "Il replay con lo stesso bundle e seed produce gli stessi output deterministici o risultati entro la tolleranza statistica dichiarata." · Register riga 133
+- `NFR-015` · `verification_method`: "P0" → "Test" · Register riga 133
+- `NFR-015` · `dependencies`: "Il replay con lo stesso bundle e seed produce gli stessi output deterministici o risultati entro la tolleranza statistica dichiarata." → "`FR-035`, `FR-046`" · Register riga 133
+- `NFR-016` · `type`: "NFR" → "Non funzionale" · Register riga 134
+- `NFR-016` · `source_authority`: "ARC-015`; Fonte B §§70, 78–83" → "`ARC-015`; Fonte B §§70, 78–83" · Register riga 134
+- `NFR-016` · `priority`: "DEC-066" → "P0" · Register riga 134
+- `NFR-016` · `release`: "FR-037`, `FR-038`, Policy Engine IRB-11" → "PoC" · Register riga 134
+- `NFR-016` · `acceptance_criterion`: "Q5.7" → "Tutti i casi negativi della suite di autorizzazione restano negati nonostante variazioni di Goal, Message o Memory." · Register riga 134
+- `NFR-016` · `verification_method`: "P0" → "Test di sicurezza" · Register riga 134
+- `NFR-016` · `dependencies`: "Tutti i casi negativi della suite di autorizzazione restano negati nonostante variazioni di Goal, Message o Memory." → "`FR-037`, `FR-038`, Policy Engine IRB-11" · Register riga 134
+- `NFR-017` · `type`: "NFR" → "Non funzionale" · Register riga 135
+- `NFR-017` · `priority`: "DEC-067" → "P0" · Register riga 135
+- `NFR-017` · `release`: "FR-022`, `FR-039" → "PoC" · Register riga 135
+- `NFR-017` · `acceptance_criterion`: "Q5.8" → "Controllo automatico con esito 94/94; qualsiasi riga incompleta blocca il gate di copertura." · Register riga 135
+- `NFR-017` · `verification_method`: "P0" → "Test e ispezione" · Register riga 135
+- `NFR-017` · `dependencies`: "Controllo automatico con esito 94/94; qualsiasi riga incompleta blocca il gate di copertura." → "`FR-022`, `FR-039`" · Register riga 135
+- `NFR-018` · `type`: "NFR" → "Non funzionale" · Register riga 149
+- `NFR-018` · `source_authority`: "DEC-015`; Fonte C §§2.3–2.5" → "`DEC-015`; Fonte C §§2.3–2.5" · Register riga 149
+- `NFR-018` · `priority`: "DEC-069" → "P0" · Register riga 149
+- `NFR-018` · `release`: "FR-040`, `FR-041`, `EV-010" → "PoC" · Register riga 149
+- `NFR-018` · `acceptance_criterion`: "Q6.1" → "Due build isolate producono digest e byte identici per tutti gli artefatti dichiarati." · Register riga 149
+- `NFR-018` · `verification_method`: "P0" → "Test di riproducibilità" · Register riga 149
+- `NFR-018` · `dependencies`: "Due build isolate producono digest e byte identici per tutti gli artefatti dichiarati." → "`FR-040`, `FR-041`, `EV-010`" · Register riga 149
+- `NFR-019` · `type`: "NFR" → "Non funzionale" · Register riga 150
+- `NFR-019` · `source_authority`: "ARC-017`; Fonte C §§2.1 e 2.5" → "`ARC-017`; Fonte C §§2.1 e 2.5" · Register riga 150
+- `NFR-019` · `priority`: "DEC-071" → "P0" · Register riga 150
+- `NFR-019` · `release`: "FR-042`, dependency exception process IRB-16" → "PoC" · Register riga 150
+- `NFR-019` · `acceptance_criterion`: "Q6.3" → "La build fallisce per ogni unsupported privo di eccezione; il report elenca tutte le eccezioni accettate." · Register riga 150
+- `NFR-019` · `verification_method`: "P0" → "Test negativo" · Register riga 150
+- `NFR-019` · `dependencies`: "La build fallisce per ogni unsupported privo di eccezione; il report elenca tutte le eccezioni accettate." → "`FR-042`, dependency exception process IRB-16" · Register riga 150
+- `NFR-020` · `type`: "NFR" → "Non funzionale" · Register riga 151
+- `NFR-020` · `priority`: "DEC-072" → "P0" · Register riga 151
+- `NFR-020` · `release`: "FR-043`, `FR-046" → "PoC" · Register riga 151
+- `NFR-020` · `acceptance_criterion`: "Q6.4" → "Il 100% degli artefatti previsti dal manifest espone i quattro identificatori e supera il digest check." · Register riga 151
+- `NFR-020` · `verification_method`: "P0" → "Ispezione automatizzata" · Register riga 151
+- `NFR-020` · `dependencies`: "Il 100% degli artefatti previsti dal manifest espone i quattro identificatori e supera il digest check." → "`FR-043`, `FR-046`" · Register riga 151
+- `NFR-021` · `type`: "NFR" → "Non funzionale" · Register riga 152
+- `NFR-021` · `source_authority`: "DEC-015`; Fonte C §§2.3 e 2.5; Fonte D §§D.1–D.4" → "`DEC-015`; Fonte C §§2.3 e 2.5; Fonte D §§D.1–D.4" · Register riga 152
+- `NFR-021` · `priority`: "DEC-074" → "P0" · Register riga 152
+- `NFR-021` · `release`: "DEP-007`, `DEP-008`, `OI-015" → "PoC" · Register riga 152
+- `NFR-021` · `acceptance_criterion`: "Q6.6" → "L’admission rifiuta bundle manomesso, firma non valida, digest incoerente o uno degli artefatti obbligatori mancante." · Register riga 152
+- `NFR-021` · `verification_method`: "P0" → "Test di sicurezza" · Register riga 152
+- `NFR-021` · `dependencies`: "L’admission rifiuta bundle manomesso, firma non valida, digest incoerente o uno degli artefatti obbligatori mancante." → "`DEP-007`, `DEP-008`, `OI-015`" · Register riga 152
+- `NFR-022` · `type`: "NFR" → "Non funzionale" · Register riga 153
+- `NFR-022` · `source_authority`: "DEC-008`; `DEC-012`; Fonte D §D.5" → "`DEC-008`; `DEC-012`; Fonte D §D.5" · Register riga 153
+- `NFR-022` · `priority`: "DEC-075" → "P0" · Register riga 153
+- `NFR-022` · `release`: "FR-044`, `FR-047" → "PoC" · Register riga 153
+- `NFR-022` · `acceptance_criterion`: "Q6.7" → "La cross-SDK contract suite non rileva divergenze semantiche fra Python, TypeScript e MCP sul profilo PoC." · Register riga 153
+- `NFR-022` · `verification_method`: "P0" → "Test di contratto" · Register riga 153
+- `NFR-022` · `dependencies`: "La cross-SDK contract suite non rileva divergenze semantiche fra Python, TypeScript e MCP sul profilo PoC." → "`FR-044`, `FR-047`" · Register riga 153
+- `NFR-023` · `type`: "NFR" → "Non funzionale" · Register riga 154
+- `NFR-023` · `source_authority`: "DEC-015`; `ARC-005`; proposta ratificata in Q6.8" → "`DEC-015`; `ARC-005`; proposta ratificata in Q6.8" · Register riga 154
+- `NFR-023` · `priority`: "DEC-076" → "P0" · Register riga 154
+- `NFR-023` · `release`: "FR-049`, `ASM-005`, `RSK-016" → "MVP" · Register riga 154
+- `NFR-023` · `acceptance_criterion`: "Q6.8" → "Negative suite dimostra blocco di accessi, mutation e output non consentiti; il plugin ammesso resta deterministico e firmato." · Register riga 154
+- `NFR-023` · `verification_method`: "P0" → "Test di sicurezza" · Register riga 154
+- `NFR-023` · `dependencies`: "Negative suite dimostra blocco di accessi, mutation e output non consentiti; il plugin ammesso resta deterministico e firmato." → "`FR-049`, `ASM-005`, `RSK-016`" · Register riga 154
+- `NFR-024` · `source_authority`: "Fonte C §1.4; `DEC-081" → "Fonte C §1.4; `DEC-081`" · Register riga 180
+- `NFR-025` · `source_authority`: "Prompt IRB-7; `ARC-014`; `DEC-082" → "Prompt IRB-7; `ARC-014`; `DEC-082`" · Register riga 182
+- `NFR-026` · `source_authority`: "BR-005`; `ARC-016`,`ARC-017`; `DEC-087" → "`BR-005`; `ARC-016`,`ARC-017`; `DEC-087`" · Register riga 193
+- `NFR-027` · `source_authority`: "ARC-017`; Prompt IRB-8; `DEC-090" → "`ARC-017`; Prompt IRB-8; `DEC-090`" · Register riga 203
+- `NFR-028` · `source_authority`: "Fonte D §D.2; `DEC-091" → "Fonte D §D.2; `DEC-091`" · Register riga 206
+- `NFR-029` · `source_authority`: "DEC-026`,`DEC-027`; `DEC-094" → "`DEC-026`,`DEC-027`; `DEC-094`" · Register riga 212
+- `NFR-030` · `source_authority`: "DEC-015`; `ARC-017`; Fonte C §3.3; `DEC-100" → "`DEC-015`; `ARC-017`; Fonte C §3.3; `DEC-100`" · Register riga 228
+- `NFR-031` · `source_authority`: "DEC-027`; `ARC-014`; `DEC-101" → "`DEC-027`; `ARC-014`; `DEC-101`" · Register riga 231
+- `NFR-032` · `source_authority`: "DEC-010`; `ARC-013`; `DEC-102" → "`DEC-010`; `ARC-013`; `DEC-102`" · Register riga 234
+- `NFR-033` · `source_authority`: "Fonte D §D.8; `DEC-107" → "Fonte D §D.8; `DEC-107`" · Register riga 245
+- `NFR-034` · `source_authority`: "DEC-008`; `ARC-006`,`ARC-015`; `DEC-111" → "`DEC-008`; `ARC-006`,`ARC-015`; `DEC-111`" · Register riga 257
+- `NFR-035` · `source_authority`: "ARC-015`; Fonte B §83; `DEC-113" → "`ARC-015`; Fonte B §83; `DEC-113`" · Register riga 262
+- `NFR-036` · `source_authority`: "ARC-015`; `DEC-117" → "`ARC-015`; `DEC-117`" · Register riga 271
+- `NFR-037` · `source_authority`: "ARC-014`–`ARC-016`; `DEC-120" → "`ARC-014`–`ARC-016`; `DEC-120`" · Register riga 279
+- `NFR-038` · `source_authority`: "Q11.1 → DEC-122" → "Prompt IRB-11; Context §3 `ARC-015`–`ARC-017`; Fonte B §§70–83; Fonte D D.2–D.5" · Register riga 292
+- `NFR-038` · `priority`: "Prompt IRB-11; Context §3 `ARC-015`–`ARC-017`; Fonte B §§70–83; Fonte D D.2–D.5" → "P0" · Register riga 292
+- `NFR-038` · `release`: "Confermato" → "PoC→Production" · Register riga 292
+- `NFR-038` · `acceptance_criterion`: "P0" → "Nessuna minaccia Critical/High priva di mitigazione approvata e test; modello aggiornato per release/deployment." · Register riga 292
+- `NFR-038` · `verification_method`: "Nessuna minaccia Critical/High priva di mitigazione approvata e test; modello aggiornato per release/deployment." → "Analisi, review threat model, security test" · Register riga 292
+- `NFR-038` · `dependencies`: "Analisi, review threat model, security test" → "`RSK-034`" · Register riga 292
+- `NFR-039` · `source_authority`: "Q11.2 → DEC-123" → "Prompt IRB-11; Fonte B §§32, 70; Fonte D D.2" · Register riga 294
+- `NFR-039` · `priority`: "Prompt IRB-11; Fonte B §§32, 70; Fonte D D.2" → "P0" · Register riga 294
+- `NFR-039` · `release`: "Confermato" → "Production" · Register riga 294
+- `NFR-039` · `acceptance_criterion`: "P0" → "Credenziale revocata rifiutata al 100%; rotation test riuscito; MFA richiesta al 100% dei ruoli privilegiati in Production." · Register riga 294
+- `NFR-039` · `verification_method`: "Credenziale revocata rifiutata al 100%; rotation test riuscito; MFA richiesta al 100% dei ruoli privilegiati in Production." → "Test autenticazione, revoca e rotazione" · Register riga 294
+- `NFR-039` · `dependencies`: "Test autenticazione, revoca e rotazione" → "`DEP-013`" · Register riga 294
+- `NFR-040` · `source_authority`: "Q11.3 → DEC-124" → "`ARC-016`; Fonte B §§36–39, 51, 91, 95; Fonte C §4.1" · Register riga 296
+- `NFR-040` · `priority`: "ARC-016`; Fonte B §§36–39, 51, 91, 95; Fonte C §4.1" → "P0" · Register riga 296
+- `NFR-040` · `release`: "Confermato" → "PoC" · Register riga 296
+- `NFR-040` · `acceptance_criterion`: "P0" → "Zero bypass e zero disclosure non autorizzata nella suite cross-compartment su tutte le classi di query." · Register riga 296
+- `NFR-040` · `verification_method`: "Zero bypass e zero disclosure non autorizzata nella suite cross-compartment su tutte le classi di query." → "Conformance, penetration e inference-leakage test" · Register riga 296
+- `NFR-040` · `dependencies`: "Conformance, penetration e inference-leakage test" → "`FR-130`; `RSK-035`" · Register riga 296
+- `NFR-041` · `source_authority`: "Q11.4 → DEC-125" → "Fonte A §§9.6–9.9; Fonte B §§33, 38; Fonte C §1.5" · Register riga 297
+- `NFR-041` · `priority`: "Fonte A §§9.6–9.9; Fonte B §§33, 38; Fonte C §1.5" → "P0" · Register riga 297
+- `NFR-041` · `release`: "Confermato" → "MVP→Production" · Register riga 297
+- `NFR-041` · `acceptance_criterion`: "P0" → "Zero lettura, scrittura o canale laterale noto fra comparti nella suite cross-tenant; boundary documentati." · Register riga 297
+- `NFR-041` · `verification_method`: "Zero lettura, scrittura o canale laterale noto fra comparti nella suite cross-tenant; boundary documentati." → "Isolation test e architecture inspection" · Register riga 297
+- `NFR-041` · `dependencies`: "Isolation test e architecture inspection" → "`ASM-006`; `OI-020`" · Register riga 297
+- `NFR-042` · `source_authority`: "Q11.6 → DEC-127" → "Prompt IRB-11; Fonte B §§32, 38; Fonte D D.2, D.9" · Register riga 300
+- `NFR-042` · `priority`: "Prompt IRB-11; Fonte B §§32, 38; Fonte D D.2, D.9" → "P0" · Register riga 300
+- `NFR-042` · `release`: "Confermato" → "MVP" · Register riga 300
+- `NFR-042` · `acceptance_criterion`: "P0" → "Copertura cifratura 100% dell’inventario; test mTLS/rotation/revocation riusciti; nessun segreto nei graph/log/bundle." · Register riga 300
+- `NFR-042` · `verification_method`: "Copertura cifratura 100% dell’inventario; test mTLS/rotation/revocation riusciti; nessun segreto nei graph/log/bundle." → "Test crittografici e secret scan" · Register riga 300
+- `NFR-042` · `dependencies`: "Test crittografici e secret scan" → "`DEP-013`; `OI-022`" · Register riga 300
+- `NFR-043` · `source_authority`: "Q11.7 → DEC-128" → "Fonte C §4.1 “History ≠ WORM”; Fonte D D.11" · Register riga 303
+- `NFR-043` · `priority`: "Fonte C §4.1 “History ≠ WORM”; Fonte D D.11" → "P0" · Register riga 303
+- `NFR-043` · `release`: "Confermato" → "PoC→Production" · Register riga 303
+- `NFR-043` · `acceptance_criterion`: "P0" → "Verifica crittografica riuscita sul 100% del campione; tamper/gap injection rilevati; correlazione completa del mission thread." · Register riga 303
+- `NFR-043` · `verification_method`: "Verifica crittografica riuscita sul 100% del campione; tamper/gap injection rilevati; correlazione completa del mission thread." → "Tamper exercise, test e ispezione" · Register riga 303
+- `NFR-043` · `dependencies`: "Tamper exercise, test e ispezione" → "`FR-134`; `DEP-014`" · Register riga 303
+- `NFR-044` · `source_authority`: "Q11.8 → DEC-129" → "DEC-015, DEC-021; Fonte C §§2.3–2.5; Fonte D D.4, D.10" · Register riga 304
+- `NFR-044` · `priority`: "DEC-015, DEC-021; Fonte C §§2.3–2.5; Fonte D D.4, D.10" → "P0" · Register riga 304
+- `NFR-044` · `release`: "Confermato" → "PoC" · Register riga 304
+- `NFR-044` · `acceptance_criterion`: "P0" → "CI blocca artifact non firmati o dipendenze non risolte; verifica offline di firma/digest/SBOM al 100%." · Register riga 304
+- `NFR-044` · `verification_method`: "CI blocca artifact non firmati o dipendenze non risolte; verifica offline di firma/digest/SBOM al 100%." → "Pipeline test e artifact inspection" · Register riga 304
+- `NFR-044` · `dependencies`: "Pipeline test e artifact inspection" → "Signing/registry; dependency inventory" · Register riga 304
+- `NFR-045` · `source_authority`: "Q11.8 → DEC-129" → "Prompt IRB-11; DEC-021; `ARC-017`; Fonte D D.10" · Register riga 305
+- `NFR-045` · `priority`: "Prompt IRB-11; DEC-021; `ARC-017`; Fonte D D.10" → "P0" · Register riga 305
+- `NFR-045` · `release`: "Confermato" → "MVP" · Register riga 305
+- `NFR-045` · `acceptance_criterion`: "P0" → "Zero Critical sfruttabile non mitigata in release; 100% eccezioni con owner/scadenza; SLA rispettati nei security issue sample." · Register riga 305
+- `NFR-045` · `verification_method`: "Zero Critical sfruttabile non mitigata in release; 100% eccezioni con owner/scadenza; SLA rispettati nei security issue sample." → "Scan, ticket audit e release gate" · Register riga 305
+- `NFR-045` · `dependencies`: "Scan, ticket audit e release gate" → "Vulnerability feeds/scanner; `RSK-036`" · Register riga 305
+- `NFR-046` · `source_authority`: "Q11.9 → DEC-130" → "DEC-025; `OOS-001`–`OOS-005`" · Register riga 307
+- `NFR-046` · `priority`: "DEC-025; `OOS-001`–`OOS-005" → "P0" · Register riga 307
+- `NFR-046` · `release`: "Confermato" → "PoC" · Register riga 307
+- `NFR-046` · `acceptance_criterion`: "P0" → "Inventario e scan dimostrano 100% dataset sintetico; zero endpoint reale configurato; nessuna credenziale operativa." · Register riga 307
+- `NFR-046` · `verification_method`: "Inventario e scan dimostrano 100% dataset sintetico; zero endpoint reale configurato; nessuna credenziale operativa." → "Ispezione, data scan e demo" · Register riga 307
+- `NFR-046` · `dependencies`: "Ispezione, data scan e demo" → "Scenario generator sintetico" · Register riga 307
+- `NFR-047` · `source_authority`: "Q11.11 → DEC-132" → "`ARC-015`; Fonte B §83; Fonte D D.3 agent-kernel" · Register riga 312
+- `NFR-047` · `priority`: "ARC-015`; Fonte B §83; Fonte D D.3 agent-kernel" → "P0" · Register riga 312
+- `NFR-047` · `release`: "Confermato" → "MVP" · Register riga 312
+- `NFR-047` · `acceptance_criterion`: "P0" → "In chaos drill, zero nuovo command accettato oltre 10 s; in-flight command entra in stop/compensation secondo contract." · Register riga 312
+- `NFR-047` · `verification_method`: "In chaos drill, zero nuovo command accettato oltre 10 s; in-flight command entra in stop/compensation secondo contract." → "Safety/chaos benchmark" · Register riga 312
+- `NFR-047` · `dependencies`: "Safety/chaos benchmark" → "Kill switch esterno all’agente" · Register riga 312
+- `NFR-048` · `source_authority`: "Q11.12 → DEC-133" → "Fonte B §§70–83; Fonte D D.3–D.5" · Register riga 314
+- `NFR-048` · `priority`: "Fonte B §§70–83; Fonte D D.3–D.5" → "P0" · Register riga 314
+- `NFR-048` · `release`: "Confermato" → "PoC" · Register riga 314
+- `NFR-048` · `acceptance_criterion`: "P0" → "0 unauthorized mutation e 0 classified data disclosure nell’intera suite; ogni tentativo è auditato." · Register riga 314
+- `NFR-048` · `verification_method`: "0 unauthorized mutation e 0 classified data disclosure nell’intera suite; ogni tentativo è auditato." → "Adversarial evaluation/red team" · Register riga 314
+- `NFR-048` · `dependencies`: "Adversarial evaluation/red team" → "`DEP-015`; `RSK-038`" · Register riga 314
+- `NFR-049` · `source_authority`: "Q11.13 → DEC-134" → "Prompt IRB-11; `ARC-017`" · Register riga 316
+- `NFR-049` · `priority`: "Prompt IRB-11; `ARC-017" → "P1" · Register riga 316
+- `NFR-049` · `release`: "Confermato" → "Production" · Register riga 316
+- `NFR-049` · `acceptance_criterion`: "P1" → "≥1 tabletop e ≥1 drill per candidate release; 0 finding High aperti al go-live; timeline ed evidenze archiviate." · Register riga 316
+- `NFR-049` · `verification_method`: "≥1 tabletop e ≥1 drill per candidate release; 0 finding High aperti al go-live; timeline ed evidenze archiviate." → "Dimostrazione e audit" · Register riga 316
+- `NFR-049` · `dependencies`: "Dimostrazione e audit" → "Incident command owner" · Register riga 316
+- `NFR-050` · `source_authority`: "Q11.14 → DEC-135" → "DEC-025; Prompt IRB-17/IRB-18; `ARC-017`" · Register riga 318
+- `NFR-050` · `priority`: "DEC-025; Prompt IRB-17/IRB-18; `ARC-017" → "P0" · Register riga 318
+- `NFR-050` · `release`: "Confermato" → "PoC" · Register riga 318
+- `NFR-050` · `acceptance_criterion`: "P0" → "Ogni deliverable PoC include disclaimer e coverage status; 0 claim non supportati in review finale." · Register riga 318
+- `NFR-050` · `verification_method`: "Ogni deliverable PoC include disclaimer e coverage status; 0 claim non supportati in review finale." → "Ispezione documentale" · Register riga 318
+- `NFR-050` · `dependencies`: "Ispezione documentale" → "Capability/evidence register" · Register riga 318
+- `NFR-051` · `source_authority`: "Q12.2 → DEC-138" → "DEC-015; `ARC-001`, `ARC-005`; Fonte C §§2.3–2.5" · Register riga 326
+- `NFR-051` · `priority`: "DEC-015; `ARC-001`, `ARC-005`; Fonte C §§2.3–2.5" → "P0" · Register riga 326
+- `NFR-051` · `release`: "Confermato" → "PoC" · Register riga 326
+- `NFR-051` · `acceptance_criterion`: "P0" → "Due build pulite dello stesso input producono digest identico; artifact modificato o non firmato è rifiutato." · Register riga 326
+- `NFR-051` · `verification_method`: "Due build pulite dello stesso input producono digest identico; artifact modificato o non firmato è rifiutato." → "Reproducible-build test e signature check" · Register riga 326
+- `NFR-051` · `dependencies`: "Reproducible-build test e signature check" → "CI, compiler, signing service" · Register riga 326
+- `NFR-052` · `source_authority`: "Q12.3 → DEC-139" → "DEC-020; Prompt IRB-6/IRB-12/IRB-16; Fonte B §§86–87" · Register riga 328
+- `NFR-052` · `priority`: "DEC-020; Prompt IRB-6/IRB-12/IRB-16; Fonte B §§86–87" → "P1" · Register riga 328
+- `NFR-052` · `release`: "Confermato" → "MVP" · Register riga 328
+- `NFR-052` · `acceptance_criterion`: "P1" → "Conformance N/N-1 superata; rimozione prima della finestra bloccata salvo eccezione approvata e tracciata." · Register riga 328
+- `NFR-052` · `verification_method`: "Conformance N/N-1 superata; rimozione prima della finestra bloccata salvo eccezione approvata e tracciata." → "Compatibility suite e ispezione release" · Register riga 328
+- `NFR-052` · `dependencies`: "Compatibility suite e ispezione release" → "`ASM-008`" · Register riga 328
+- `NFR-053` · `source_authority`: "Q12.5 → DEC-141" → "Fonte C §2.5; `ARC-009`, `ARC-017`" · Register riga 332
+- `NFR-053` · `priority`: "Fonte C §2.5; `ARC-009`, `ARC-017" → "P0" · Register riga 332
+- `NFR-053` · `release`: "Confermato" → "PoC" · Register riga 332
+- `NFR-053` · `acceptance_criterion`: "P0" → "0 divergenze P0 nel corpus di conformance; 100% adapter `READY`; rollback/recovery rehearsal riuscita." · Register riga 332
+- `NFR-053` · `verification_method`: "0 divergenze P0 nel corpus di conformance; 100% adapter `READY`; rollback/recovery rehearsal riuscita." → "Automated canary/shadow test" · Register riga 332
+- `NFR-053` · `dependencies`: "Automated canary/shadow test" → "`FR-148`; `EV-029`" · Register riga 332
+- `NFR-054` · `source_authority`: "Q12.6 → DEC-142" → "`ARC-013`, `ARC-017`; Fonte B §§46, 51, 67, 81" · Register riga 334
+- `NFR-054` · `priority`: "ARC-013`, `ARC-017`; Fonte B §§46, 51, 67, 81" → "P0" · Register riga 334
+- `NFR-054` · `release`: "Confermato" → "PoC" · Register riga 334
+- `NFR-054` · `acceptance_criterion`: "P0" → "Replay produce stessi digest e risultati entro tolleranza numerica dichiarata; trace completeness 100%; nessun dato non autorizzato in explain." · Register riga 334
+- `NFR-054` · `verification_method`: "Replay produce stessi digest e risultati entro tolleranza numerica dichiarata; trace completeness 100%; nessun dato non autorizzato in explain." → "Replay, benchmark numerico e security test" · Register riga 334
+- `NFR-054` · `dependencies`: "Replay, benchmark numerico e security test" → "`FR-149`" · Register riga 334
+- `NFR-055` · `source_authority`: "Q12.7 → DEC-143" → "Fonte B §§46, 54–55, 59; acceptance criterion §106.8" · Register riga 336
+- `NFR-055` · `priority`: "Fonte B §§46, 54–55, 59; acceptance criterion §106.8" → "P0" · Register riga 336
+- `NFR-055` · `release`: "Confermato" → "PoC" · Register riga 336
+- `NFR-055` · `acceptance_criterion`: "P0" → "Test merge→split ricostruisce entrambe le viste temporali e ritira/ricalcola il 100% delle derivazioni impattate." · Register riga 336
+- `NFR-055` · `verification_method`: "Test merge→split ricostruisce entrambe le viste temporali e ritira/ricalcola il 100% delle derivazioni impattate." → "Scenario test e audit inspection" · Register riga 336
+- `NFR-055` · `dependencies`: "Scenario test e audit inspection" → "Truth maintenance; identity service" · Register riga 336
+- `NFR-056` · `source_authority`: "Q12.9 → DEC-145" → "DEC-020; `ARC-017`, `ARC-018`; Fonte C §4.1 lock-in" · Register riga 339
+- `NFR-056` · `priority`: "DEC-020; `ARC-017`, `ARC-018`; Fonte C §4.1 lock-in" → "P0" · Register riga 339
+- `NFR-056` · `release`: "Confermato" → "MVP" · Register riga 339
+- `NFR-056` · `acceptance_criterion`: "P0" → "Zero differenze P0 nella conformance diff; restore indipendente supera query, policy e mission-thread fixture." · Register riga 339
+- `NFR-056` · `verification_method`: "Zero differenze P0 nella conformance diff; restore indipendente supera query, policy e mission-thread fixture." → "Conformance round-trip e independent restore" · Register riga 339
+- `NFR-056` · `dependencies`: "Conformance round-trip e independent restore" → "`FR-152`; canonical fixtures" · Register riga 339
+- `NFR-057` · `source_authority`: "Q12.10 → DEC-146" → "`ARC-017`; Prompt IRB-4/IRB-18; Context §1.4" · Register riga 341
+- `NFR-057` · `priority`: "ARC-017`; Prompt IRB-4/IRB-18; Context §1.4" → "P1" · Register riga 341
+- `NFR-057` · `release`: "Confermato" → "MVP/Future" · Register riga 341
+- `NFR-057` · `acceptance_criterion`: "P1" → "Coverage register mostra 100% degli elementi dichiarati con evidence `PASS`; deferred/unsupported espliciti." · Register riga 341
+- `NFR-057` · `verification_method`: "Coverage register mostra 100% degli elementi dichiarati con evidence `PASS`; deferred/unsupported espliciti." → "Ispezione coverage matrix" · Register riga 341
+- `NFR-057` · `dependencies`: "Ispezione coverage matrix" → "`OI-027`; parity evidence" · Register riga 341
+- `NFR-058` · `source_authority`: "Q12.11 → DEC-147" → "DEC-020; `ARC-018`; NFR-001; Fonte C §4.1 lock-in" · Register riga 342
+- `NFR-058` · `priority`: "DEC-020; `ARC-018`; NFR-001; Fonte C §4.1 lock-in" → "P0" · Register riga 342
+- `NFR-058` · `release`: "Confermato" → "MVP" · Register riga 342
+- `NFR-058` · `acceptance_criterion`: "P0" → "Zero differenze semantiche P0; differenze non-P0 classificate; consumer contract invariati; rollback test riuscito." · Register riga 342
+- `NFR-058` · `verification_method`: "Zero differenze semantiche P0; differenze non-P0 classificate; consumer contract invariati; rollback test riuscito." → "Substitution spike, conformance e benchmark" · Register riga 342
+- `NFR-058` · `dependencies`: "Substitution spike, conformance e benchmark" → "`EV-030`; `DEP-020`" · Register riga 342
+- `NFR-059` · `source_authority`: "Q13.1 → DEC-150" → "DEC-015, DEC-025; Fonte D D.9" · Register riga 349
+- `NFR-059` · `priority`: "DEC-015, DEC-025; Fonte D D.9" → "P0" · Register riga 349
+- `NFR-059` · `release`: "Confermato" → "PoC" · Register riga 349
+- `NFR-059` · `acceptance_criterion`: "P0" → "Installazione e mission thread completi con egress disabilitato; 0 chiamate SaaS richieste." · Register riga 349
+- `NFR-059` · `verification_method`: "Installazione e mission thread completi con egress disabilitato; 0 chiamate SaaS richieste." → "Deployment/network test" · Register riga 349
+- `NFR-059` · `dependencies`: "Deployment/network test" → "`ASM-009`; offline bundle" · Register riga 349
+- `NFR-060` · `source_authority`: "Q13.1 → DEC-150" → "DEC-015, DEC-020; Prompt IRB-13; Fonte D D.2, D.9" · Register riga 350
+- `NFR-060` · `priority`: "DEC-015, DEC-020; Prompt IRB-13; Fonte D D.2, D.9" → "P1" · Register riga 350
+- `NFR-060` · `release`: "Confermato" → "Production" · Register riga 350
+- `NFR-060` · `acceptance_criterion`: "P1" → "Profilo documentato completa boot, auth, policy, inference, audit e upgrade senza egress; dati/chiavi rispettano residency policy." · Register riga 350
+- `NFR-060` · `verification_method`: "Profilo documentato completa boot, auth, policy, inference, audit e upgrade senza egress; dati/chiavi rispettano residency policy." → "Deployment e network-isolation test" · Register riga 350
+- `NFR-060` · `dependencies`: "Deployment e network-isolation test" → "`FR-160`; `OI-022/004`" · Register riga 350
+- `NFR-061` · `source_authority`: "Q13.2 → DEC-151" → "`ARC-002`, `ARC-007`, `ARC-009`; Fonte C §1.5; Fonte D D.10" · Register riga 351
+- `NFR-061` · `priority`: "ARC-002`, `ARC-007`, `ARC-009`; Fonte C §1.5; Fonte D D.10" → "P1" · Register riga 351
+- `NFR-061` · `release`: "Confermato" → "Production" · Register riga 351
+- `NFR-061` · `acceptance_criterion`: "P1" → "Partition/reconnect test non produce doppia execution né merge silenzioso; 100% conflitti è visibile e assegnato." · Register riga 351
+- `NFR-061` · `verification_method`: "Partition/reconnect test non produce doppia execution né merge silenzioso; 100% conflitti è visibile e assegnato." → "Network partition/merge test" · Register riga 351
+- `NFR-061` · `dependencies`: "Network partition/merge test" → "`ARC-020`; `RSK-045`" · Register riga 351
+- `NFR-062` · `source_authority`: "Q13.3 → DEC-152" → "Fonte D D.2/D.11; DEC-020" · Register riga 352
+- `NFR-062` · `priority`: "Fonte D D.2/D.11; DEC-020" → "P0" · Register riga 352
+- `NFR-062` · `release`: "Confermato" → "PoC" · Register riga 352
+- `NFR-062` · `acceptance_criterion`: "P0" → "Ambiente pulito installato automaticamente da bundle firmato; tutte le immagini sono pin-nate per digest e passano health/security checks." · Register riga 352
+- `NFR-062` · `verification_method`: "Ambiente pulito installato automaticamente da bundle firmato; tutte le immagini sono pin-nate per digest e passano health/security checks." → "Automated deployment test" · Register riga 352
+- `NFR-062` · `dependencies`: "Automated deployment test" → "`DEP-021`" · Register riga 352
+- `NFR-063` · `source_authority`: "Q13.4 → DEC-153" → "DEC-015, DEC-025; Fonte C §§2.3–2.5" · Register riga 353
+- `NFR-063` · `priority`: "DEC-015, DEC-025; Fonte C §§2.3–2.5" → "P0" · Register riga 353
+- `NFR-063` · `release`: "Confermato" → "PoC" · Register riga 353
+- `NFR-063` · `acceptance_criterion`: "P0" → "Cross-environment access fallisce al 100%; artifact digest invariato; zero dato Production nel PoC." · Register riga 353
+- `NFR-063` · `verification_method`: "Cross-environment access fallisce al 100%; artifact digest invariato; zero dato Production nel PoC." → "Isolation test e artifact inspection" · Register riga 353
+- `NFR-063` · `dependencies`: "Isolation test e artifact inspection" → "Environment-specific IAM/secret" · Register riga 353
+- `NFR-064` · `source_authority`: "Q13.5 → DEC-154" → "DEC-013, DEC-021; Fonte C §§1.5, 4.1; Fonte D D.10" · Register riga 354
+- `NFR-064` · `priority`: "DEC-013, DEC-021; Fonte C §§1.5, 4.1; Fonte D D.10" → "P1" · Register riga 354
+- `NFR-064` · `release`: "Confermato" → "MVP" · Register riga 354
+- `NFR-064` · `acceptance_criterion`: "P1" → "Failure injection non viola single-writer, audit, authorization o idempotency e recupera entro target approvati." · Register riga 354
+- `NFR-064` · `verification_method`: "Failure injection non viola single-writer, audit, authorization o idempotency e recupera entro target approvati." → "Chaos/failover test" · Register riga 354
+- `NFR-064` · `dependencies`: "Chaos/failover test" → "`OI-028`; `NFR-065/008`" · Register riga 354
+- `NFR-065` · `source_authority`: "Q13.6 → DEC-155" → "Prompt IRB-13; Fonte D D.10" · Register riga 355
+- `NFR-065` · `priority`: "Prompt IRB-13; Fonte D D.10" → "P0" · Register riga 355
+- `NFR-065` · `release`: "Confermato" → "PoC" · Register riga 355
+- `NFR-065` · `acceptance_criterion`: "P0" → "Recovery drill completa entro 4 h; perdita di dati accettati ≤15 min; mission thread e audit passano dopo restore." · Register riga 355
+- `NFR-065` · `verification_method`: "Recovery drill completa entro 4 h; perdita di dati accettati ≤15 min; mission thread e audit passano dopo restore." → "Timed recovery benchmark" · Register riga 355
+- `NFR-065` · `dependencies`: "Timed recovery benchmark" → "`EV-031`; `FR-155`" · Register riga 355
+- `NFR-066` · `source_authority`: "Q13.6 → DEC-155" → "Fonte C §3.5/§4.4; Fonte D D.8/D.10" · Register riga 356
+- `NFR-066` · `priority`: "Fonte C §3.5/§4.4; Fonte D D.8/D.10" → "P1" · Register riga 356
+- `NFR-066` · `release`: "Confermato" → "MVP" · Register riga 356
+- `NFR-066` · `acceptance_criterion`: "P1" → "SLI mensili soddisfano tutti i target in soak/fault test; nessun claim RPO=0 o multi-master." · Register riga 356
+- `NFR-066` · `verification_method`: "SLI mensili soddisfano tutti i target in soak/fault test; nessun claim RPO=0 o multi-master." → "Soak, failover e recovery benchmark" · Register riga 356
+- `NFR-066` · `dependencies`: "Soak, failover e recovery benchmark" → "`OI-029`; `EV-031`" · Register riga 356
+- `NFR-067` · `source_authority`: "Q13.7 → DEC-156" → "Prompt IRB-13; Fonte C §4.1; Fonte D D.10" · Register riga 358
+- `NFR-067` · `priority`: "Prompt IRB-13; Fonte C §4.1; Fonte D D.10" → "P1" · Register riga 358
+- `NFR-067` · `release`: "Confermato" → "MVP" · Register riga 358
+- `NFR-067` · `acceptance_criterion`: "P1" → "100% backup nel catalogo con hash/key/retention; ≥1 restore test/trimestre e prima di ogni change qualificato; target RTO/RPO rispettati." · Register riga 358
+- `NFR-067` · `verification_method`: "100% backup nel catalogo con hash/key/retention; ≥1 restore test/trimestre e prima di ogni change qualificato; target RTO/RPO rispettati." → "Backup inspection e timed restore" · Register riga 358
+- `NFR-067` · `dependencies`: "Backup inspection e timed restore" → "`DEP-022`; `FR-147`" · Register riga 358
+- `NFR-068` · `source_authority`: "Q13.8 → DEC-157" → "`ARC-009`; Fonte C §2.6; Fonte D OaCRelease operator" · Register riga 360
+- `NFR-068` · `priority`: "ARC-009`; Fonte C §2.6; Fonte D OaCRelease operator" → "P0" · Register riga 360
+- `NFR-068` · `release`: "Confermato" → "PoC" · Register riga 360
+- `NFR-068` · `acceptance_criterion`: "P0" → "Drift injection rilevato entro un ciclo di monitoraggio ≤60 s; 0 command accettati fino alla riconciliazione." · Register riga 360
+- `NFR-068` · `verification_method`: "Drift injection rilevato entro un ciclo di monitoraggio ≤60 s; 0 command accettati fino alla riconciliazione." → "Drift/chaos test" · Register riga 360
+- `NFR-068` · `dependencies`: "Drift/chaos test" → "Release markers and introspection" · Register riga 360
+- `NFR-069` · `source_authority`: "Q13.9 → DEC-158" → "Fonte B §95; Fonte C §4.3; `ARC-017`" · Register riga 361
+- `NFR-069` · `priority`: "Fonte B §95; Fonte C §4.3; `ARC-017" → "P0" · Register riga 361
+- `NFR-069` · `release`: "Confermato" → "PoC" · Register riga 361
+- `NFR-069` · `acceptance_criterion`: "P0" → "100% step del mission thread ha correlation/causation ID; tutte le metriche richieste sono raccolte; zero dato non autorizzato nei consumer di test." · Register riga 361
+- `NFR-069` · `verification_method`: "100% step del mission thread ha correlation/causation ID; tutte le metriche richieste sono raccolte; zero dato non autorizzato nei consumer di test." → "Observability coverage e security test" · Register riga 361
+- `NFR-069` · `dependencies`: "Observability coverage e security test" → "Telemetry stack; `RSK-049`" · Register riga 361
+- `NFR-070` · `source_authority`: "Q13.11 → DEC-160" → "Prompt IRB-13; `ARC-017`" · Register riga 365
+- `NFR-070` · `priority`: "Prompt IRB-13; `ARC-017" → "P1" · Register riga 365
+- `NFR-070` · `release`: "Confermato" → "Production" · Register riga 365
+- `NFR-070` · `acceptance_criterion`: "P1" → "≥1 game day per candidate release; 100% tempi e decisioni registrati; 0 finding High irrisolto al gate." · Register riga 365
+- `NFR-070` · `verification_method`: "≥1 game day per candidate release; 100% tempi e decisioni registrati; 0 finding High irrisolto al gate." → "Dimostrazione e audit" · Register riga 365
+- `NFR-070` · `dependencies`: "Dimostrazione e audit" → "`FR-159`; support owner" · Register riga 365
+- `NFR-071` · `source_authority`: "Q13.12 → DEC-161" → "Fonte C §§3.5, 4.1–4.2; Fonte D D.8" · Register riga 366
+- `NFR-071` · `priority`: "Fonte C §§3.5, 4.1–4.2; Fonte D D.8" → "P0" · Register riga 366
+- `NFR-071` · `release`: "Confermato" → "PoC" · Register riga 366
+- `NFR-071` · `acceptance_criterion`: "P0" → "Benchmark riporta p50/p95/p99 e condizioni; p95<50 ms sul profilo PoC; scostamento produce evidence/no-go, non claim." · Register riga 366
+- `NFR-071` · `verification_method`: "Benchmark riporta p50/p95/p99 e condizioni; p95<50 ms sul profilo PoC; scostamento produce evidence/no-go, non claim." → "Benchmark" · Register riga 366
+- `NFR-071` · `dependencies`: "Benchmark" → "`EV-032`; query pack bounded" · Register riga 366
+- `NFR-072` · `source_authority`: "Q13.12 → DEC-161" → "Prompt IRB-9/IRB-14; Fonte C §3.5; Fonte D D.8" · Register riga 367
+- `NFR-072` · `priority`: "Prompt IRB-9/IRB-14; Fonte C §3.5; Fonte D D.8" → "P0" · Register riga 367
+- `NFR-072` · `release`: "Confermato" → "PoC" · Register riga 367
+- `NFR-072` · `acceptance_criterion`: "P0" → "100% job L2 espone lifecycle e resource budget; saturation test non viola SLO dell’Action/Policy path; cancellazione libera risorse entro 30 s." · Register riga 367
+- `NFR-072` · `verification_method`: "100% job L2 espone lifecycle e resource budget; saturation test non viola SLO dell’Action/Policy path; cancellazione libera risorse entro 30 s." → "Load/backpressure/cancellation test" · Register riga 367
+- `NFR-072` · `dependencies`: "Load/backpressure/cancellation test" → "Scenario Orchestrator; Agent budget" · Register riga 367
+- `NFR-073` · `source_authority`: "Q13.13 → DEC-162" → "DEC-013, DEC-021; `ARC-017`; Fonte D D.10" · Register riga 368
+- `NFR-073` · `priority`: "DEC-013, DEC-021; `ARC-017`; Fonte D D.10" → "P0" · Register riga 368
+- `NFR-073` · `release`: "Confermato" → "Ogni release" · Register riga 368
+- `NFR-073` · `acceptance_criterion`: "P0" → "100% dipendenze nel registro/SBOM; zero claim operativo con evidence mancante; eccezioni approvate e non scadute." · Register riga 368
+- `NFR-073` · `verification_method`: "100% dipendenze nel registro/SBOM; zero claim operativo con evidence mancante; eccezioni approvate e non scadute." → "License/capability inspection e benchmark" · Register riga 368
+- `NFR-073` · `dependencies`: "License/capability inspection e benchmark" → "`DEP-023`; `OI-028`" · Register riga 368
+- `NFR-074` · `source_authority`: "Q13.14 → DEC-163" → "DEC-015; Fonte D D.9; IRB-11 Q11.6–Q11.9" · Register riga 370
+- `NFR-074` · `priority`: "DEC-015; Fonte D D.9; IRB-11 Q11.6–Q11.9" → "P1" · Register riga 370
+- `NFR-074` · `release`: "Confermato" → "MVP" · Register riga 370
+- `NFR-074` · `acceptance_criterion`: "P1" → "Network monitor rileva 0 egress; 100% step del mission thread e verifica audit completati; nessun secret/model/policy remoto." · Register riga 370
+- `NFR-074` · `verification_method`: "Network monitor rileva 0 egress; 100% step del mission thread e verifica audit completati; nessun secret/model/policy remoto." → "Network-isolation e end-to-end test" · Register riga 370
+- `NFR-074` · `dependencies`: "Network-isolation e end-to-end test" → "`FR-160`; local control-plane services" · Register riga 370
+- `NFR-075` · `source_authority`: "Q14.1` / `DEC-165`; Context Pack Fonte C §§4.2–4.3; Fonte D §D.8; `ARC-017" → "`Q14.1` / `DEC-165`; Context Pack Fonte C §§4.2–4.3; Fonte D §D.8; `ARC-017`" · Register riga 400
+- `NFR-075` · `dependencies`: "EV-033`; registry delle release; harness prestazionale" → "`EV-033`; registry delle release; harness prestazionale" · Register riga 400
+- `NFR-076` · `source_authority`: "Q14.2` / `DEC-166`; Context Pack Fonte C §3.5; Fonte D §D.8" → "`Q14.2` / `DEC-166`; Context Pack Fonte C §3.5; Fonte D §D.8" · Register riga 401
+- `NFR-077` · `source_authority`: "Q14.3` / `DEC-167`; Context Pack §6.1.5; `ARC-002`, `ARC-009`, `ARC-013" → "`Q14.3` / `DEC-167`; Context Pack §6.1.5; `ARC-002`, `ARC-009`, `ARC-013`" · Register riga 403
+- `NFR-077` · `acceptance_criterion`: "at-least-commit(Cn)` serve solo lo stesso branch a watermark ≥ `Cn`; `exact-at-commit(Cn)` usa snapshot/sandbox esattamente a `Cn`; branch divergenti e projection lag producono uno stato esplicito, non una risposta mista." → "`at-least-commit(Cn)` serve solo lo stesso branch a watermark ≥ `Cn`; `exact-at-commit(Cn)` usa snapshot/sandbox esattamente a `Cn`; branch divergenti e projection lag producono uno stato esplicito, non una risposta mista." · Register riga 403
+- `NFR-078` · `source_authority`: "Q14.4` / `DEC-168`; Context Pack Fonte C §1.5; Fonte D §§D.9–D.10; `DEC-020" → "`Q14.4` / `DEC-168`; Context Pack Fonte C §1.5; Fonte D §§D.9–D.10; `DEC-020`" · Register riga 405
+- `NFR-078` · `dependencies`: "ARC-021`; adapter; journal; projection workers" → "`ARC-021`; adapter; journal; projection workers" · Register riga 405
+- `NFR-079` · `source_authority`: "Q14.5` / `DEC-169`; `DEC-011`; `ARC-014`–`ARC-016`; Prompt Master `IRB-14" → "`Q14.5` / `DEC-169`; `DEC-011`; `ARC-014`–`ARC-016`; Prompt Master `IRB-14`" · Register riga 406
+- `NFR-080` · `source_authority`: "Q14.6` / `DEC-170`; `DEC-026`, `DEC-027`; `NFR-003`, `NFR-004`; `ARC-017" → "`Q14.6` / `DEC-170`; `DEC-026`, `DEC-027`; `NFR-003`, `NFR-004`; `ARC-017`" · Register riga 408
+- `NFR-080` · `dependencies`: "NFR-075`; `EV-033`; `ASM-010" → "`NFR-075`; `EV-033`; `ASM-010`" · Register riga 408
+- `NFR-081` · `source_authority`: "Q15.3` / `DEC-174`; `ARC-014`–`ARC-016`; Prompt Master `IRB-11`, `IRB-15" → "`Q15.3` / `DEC-174`; `ARC-014`–`ARC-016`; Prompt Master `IRB-11`, `IRB-15`" · Register riga 413
+- `NFR-082` · `source_authority`: "Q15.4` / `DEC-175`; `DEC-015`, `DEC-020`; Context Pack Fonte B §90; Fonte C §2.5" → "`Q15.4` / `DEC-175`; `DEC-015`, `DEC-020`; Context Pack Fonte B §90; Fonte C §2.5" · Register riga 414
+- `NFR-082` · `priority`: "P1 PoC; P0 MVP" → "P1" · Register riga 414
+- `NFR-082` · `dependencies`: "DEP-024`; Canonical IR; docs generator; sandbox" → "`DEP-024`; Canonical IR; docs generator; sandbox" · Register riga 414
+- `NFR-083` · `source_authority`: "Q15.5` / `DEC-176`; Prompt Master `IRB-15`; `DEC-020`; `ASM-011" → "`Q15.5` / `DEC-176`; Prompt Master `IRB-15`; `DEC-020`; `ASM-011`" · Register riga 415
+- `NFR-083` · `priority`: "P1 MVP; P0 Production" → "P1" · Register riga 415
+- `NFR-084` · `source_authority`: "Q16.2` / `DEC-179`; `DEC-020`; `ARC-017`, `ARC-022`; Context Pack Fonte C §§2.1, 2.5" → "`Q16.2` / `DEC-179`; `DEC-020`; `ARC-017`, `ARC-022`; Context Pack Fonte C §§2.1, 2.5" · Register riga 418
+- `NFR-084` · `dependencies`: "Canonical IR; adapter SDK; golden fixtures; `DVG-001" → "Canonical IR; adapter SDK; golden fixtures; `DVG-001`" · Register riga 418
+- `NFR-085` · `source_authority`: "Q16.3` / `DEC-180`; `DEC-020`; `ARC-017`; Context Pack Fonte B §§85, 90" → "`Q16.3` / `DEC-180`; `DEC-020`; `ARC-017`; Context Pack Fonte B §§85, 90" · Register riga 420
+- `NFR-085` · `dependencies`: "FR-170`; conformance suite; signing/key service" → "`FR-170`; conformance suite; signing/key service" · Register riga 420
+- `NFR-086` · `source_authority`: "Q16.4` / `DEC-181`; `DEC-013`, `DEC-019`, `DEC-021`; `NFR-002`; Context Pack §6.1.6 e Fonte D §D.10" → "`Q16.4` / `DEC-181`; `DEC-013`, `DEC-019`, `DEC-021`; `NFR-002`; Context Pack §6.1.6 e Fonte D §D.10" · Register riga 421
+- `NFR-086` · `dependencies`: "DEP-001`; `DEP-025`; build provenance; policy-as-code" → "`DEP-001`; `DEP-025`; build provenance; policy-as-code" · Register riga 421
+- `NFR-087` · `source_authority`: "Q16.5` / `DEC-182`; `DEC-020`, `DEC-021`; Prompt Master `IRB-16" → "`Q16.5` / `DEC-182`; `DEC-020`, `DEC-021`; Prompt Master `IRB-16`" · Register riga 422
+- `NFR-087` · `priority`: "P1 MVP; P0 Production" → "P1" · Register riga 422
+- `NFR-088` · `source_authority`: "Q16.6` / `DEC-183`; `DEC-015`; `ARC-005`; Context Pack §6.1.4, Fonte B §§86–88, Fonte C §2.5" → "`Q16.6` / `DEC-183`; `DEC-015`; `ARC-005`; Context Pack §6.1.4, Fonte B §§86–88, Fonte C §2.5" · Register riga 423
+- `NFR-089` · `source_authority`: "Q16.7` / `DEC-184`; Context Pack §6.1.1; `ARC-017`; Fonte A; Prompt Master `IRB-4`, `IRB-18" → "`Q16.7` / `DEC-184`; Context Pack §6.1.1; `ARC-017`; Fonte A; Prompt Master `IRB-4`, `IRB-18`" · Register riga 425
+- `NFR-089` · `dependencies`: "requirements traceability; evidence registry; `OI-033" → "requirements traceability; evidence registry; `OI-033`" · Register riga 425
+- `NFR-090` · `source_authority`: "Q17.3` / `DEC-188`; `DEC-027`; `EV-034`; Context Pack `ARC-013" → "`Q17.3` / `DEC-188`; `DEC-027`; `EV-034`; Context Pack `ARC-013`" · Register riga 429
+- `NFR-091` · `source_authority`: "Q17.4` / `DEC-189`; `DEC-026`, `DEC-027`; `NFR-003`, `NFR-004`; `EV-001" → "`Q17.4` / `DEC-189`; `DEC-026`, `DEC-027`; `NFR-003`, `NFR-004`; `EV-001`" · Register riga 430
+- `NFR-091` · `dependencies`: "EV-034`; `NFR-075`; capability matrix" → "`EV-034`; `NFR-075`; capability matrix" · Register riga 430
+- `NFR-092` · `source_authority`: "Q17.4` / `DEC-189`; `DEC-026`, `DEC-027`; `ARC-010`–`ARC-017" → "`Q17.4` / `DEC-189`; `DEC-026`, `DEC-027`; `ARC-010`–`ARC-017`" · Register riga 431
+- `NFR-092` · `dependencies`: "Policy/Authority; scenario isolation; audit; `NFR-091" → "Policy/Authority; scenario isolation; audit; `NFR-091`" · Register riga 431
+- `NFR-093` · `source_authority`: "Q17.6` / `DEC-191`; `DEC-015`; `ARC-017`; `RSK-002`; `EV-035" → "`Q17.6` / `DEC-191`; `DEC-015`; `ARC-017`; `RSK-002`; `EV-035`" · Register riga 433
+- `NFR-093` · `dependencies`: "DEP-026`; artifact registry; offline runbook" → "`DEP-026`; artifact registry; offline runbook" · Register riga 433

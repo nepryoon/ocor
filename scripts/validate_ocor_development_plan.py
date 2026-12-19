@@ -273,6 +273,11 @@ def main() -> int:
     untracked = subprocess.run(["git", "ls-files", "--others", "--exclude-standard"], cwd=ROOT, check=True, text=True, capture_output=True).stdout.splitlines()
     extension_paths = {
         "reports/assurance/OCOR-DEV-REM-0077-RCCAD/README.md",
+        # MATRIX-ERRATUM-NCP-U14: the corrected matrix, its errata and their generator.
+        "reports/traceability/OCOR_IRB_ADD_LLD_v1.1_Matrix.json",
+        "reports/traceability/OCOR_IRB_ADD_LLD_v1.1_Matrix.md",
+        "reports/traceability/OCOR_IRB_ADD_LLD_v1.1_Matrix_ERRATA.md",
+        "scripts/build_traceability_matrix_erratum.py",
         "reports/assurance/OCOR-DEV-REM-0077-RCCAD/artefacts/g7-planning.json",
         "reports/tests/test_ocor_dev_rem_0077.py",
         "reports/tests/test_traceability_matrix_register_parity.py",
