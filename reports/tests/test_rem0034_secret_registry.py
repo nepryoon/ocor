@@ -163,13 +163,15 @@ def test_original_scanner_rejects_exact_sealed_record(tmp_path: Path) -> None:
 
 
 def test_non_secret_scanners_patterns_selection_and_size_limit_are_unchanged() -> None:
+    from test_kind_teardown_observation import restore_rem0076_pins
+
     baseline = subprocess.check_output(["git", "show", "80a97ba:.github/workflows/ocor-supply-chain.yml"], cwd=ROOT, text=True, timeout=20)
     before = scanner_source(baseline)
-    after = scanner_source()
+    after = scanner_source(restore_rem0076_pins(".github/workflows/ocor-supply-chain.yml", WORKFLOW.read_text()))
     assert before[:before.index("secret_findings: list")] == after[:after.index("# This append-only authority")]
     assert before[before.index("lock_path ="):before.index('(output / "summary.json")')] == after[after.index("lock_path ="):after.index("if suspended_findings:")]
     old_doc = yaml.load(baseline, Loader=yaml.BaseLoader)
-    new_doc = yaml.load(WORKFLOW.read_text(), Loader=yaml.BaseLoader)
+    new_doc = yaml.load(restore_rem0076_pins(".github/workflows/ocor-supply-chain.yml", WORKFLOW.read_text()), Loader=yaml.BaseLoader)
     old_job = old_doc["jobs"]["supply-chain"]
     new_job = new_doc["jobs"]["supply-chain"]
     old_job["env"]["OCOR_SCANNER_VERSION"] = new_job["env"]["OCOR_SCANNER_VERSION"]
@@ -179,10 +181,10 @@ def test_non_secret_scanners_patterns_selection_and_size_limit_are_unchanged() -
 
 @pytest.mark.parametrize("mutation", ["pattern", "selection", "timeout", "secret-check", "summary", "version"])
 def test_historical_guard_rejects_every_other_workflow_edit(mutation: str) -> None:
-    from test_kind_teardown_observation import normalize_rem0034_secret_scanner
+    from test_kind_teardown_observation import normalize_rem0034_secret_scanner, restore_rem0076_pins
 
     baseline = subprocess.check_output(["git", "show", "80a97ba:.github/workflows/ocor-supply-chain.yml"], cwd=ROOT, text=True, timeout=20)
-    current = WORKFLOW.read_text()
+    current = restore_rem0076_pins(".github/workflows/ocor-supply-chain.yml", WORKFLOW.read_text())
     assert normalize_rem0034_secret_scanner(".github/workflows/ocor-supply-chain.yml", baseline, current) == baseline
     old, new = {
         "pattern": ("AKIA[0-9A-Z]{16}", "AKIA[0-9A-Z]{17}"),
@@ -199,6 +201,22 @@ def test_historical_guard_rejects_every_other_workflow_edit(mutation: str) -> No
     except AssertionError:
         return
     assert normalized != baseline
+
+
+@pytest.mark.parametrize("kind", ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8"])
+def test_rem0076_pin_matrix_on_the_historical_comparison(kind: str) -> None:
+    """REM-0076 contract, entry point E4: only the exact pinned file is restored for the
+    REM-0034 historical comparison; every other input class is rejected."""
+    from test_kind_teardown_observation import normalize_rem0034_secret_scanner, rem0076_variant, restore_rem0076_pins
+
+    path = ".github/workflows/ocor-supply-chain.yml"
+    baseline = subprocess.check_output(["git", "show", "80a97ba:" + path], cwd=ROOT, text=True, timeout=20)
+    text = WORKFLOW.read_text() if kind == "C1" else rem0076_variant(path, kind)
+    if kind == "C1":
+        assert normalize_rem0034_secret_scanner(path, baseline, restore_rem0076_pins(path, text)) == baseline
+    else:
+        with pytest.raises(AssertionError):
+            assert normalize_rem0034_secret_scanner(path, baseline, restore_rem0076_pins(path, text)) == baseline
 
 
 def test_fixture_provenance_is_literal_non_operational_test_data() -> None:

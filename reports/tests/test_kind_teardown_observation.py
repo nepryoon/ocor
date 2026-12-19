@@ -770,7 +770,9 @@ def observation_only_proof(overrides=None):
     def source(path, old=False):
         if old:
             return subprocess.check_output(['git', '-C', str(root), 'show', baseline + ':' + path], text=True)
-        return (overrides or {}).get(path, baseline_text(path))
+        if overrides and path in overrides:
+            return restore_rem0076_pins(path, overrides[path])
+        return baseline_text(path)
 
     class DiagnosticsOnly(ast.NodeTransformer):
         def visit_Call(self, node):
@@ -1175,6 +1177,74 @@ def normalize_rem0068_workflow(path, text):
     return replaced
 
 
+REM0076_PATHS = (
+    '.github/workflows/ocor-auto-merge.yml',
+    '.github/workflows/ocor-lld-add-alignment.yml',
+    '.github/workflows/ocor-poc-ci.yml',
+    '.github/workflows/ocor-supply-chain.yml',
+    '.github/workflows/ocor-tooling-bootstrap.yml',
+)
+REM0076_PINNED = {
+    '.github/workflows/ocor-auto-merge.yml': '508229518e6a3589fcc5f931e6ed05ec36919f1506ff571399a4d0cb950247ed',
+    '.github/workflows/ocor-lld-add-alignment.yml': 'e834348cb4be92e7908a18799775330da534d8a872d92eeb074d4498cafda7bd',
+    '.github/workflows/ocor-poc-ci.yml': 'd976be5042156fe0647918b4186d5cd4bdc820b24188744d0442c3b719c3fca8',
+    '.github/workflows/ocor-supply-chain.yml': '38d3c9790ec6566f75d3f756963aacd17d8c6a70898b2368be931439194ac46a',
+    '.github/workflows/ocor-tooling-bootstrap.yml': '4d7544d62fd8c95d1956b08eb43217bd36b5543d7c8e68d108bd3b5d5aac34d9',
+}
+REM0076_ORIGINAL = {
+    '.github/workflows/ocor-auto-merge.yml': 'c3d90ec2b956ce0e859ec8fec61e9d1cf0458b9c6d6977aefc741b2b36b20b06',
+    '.github/workflows/ocor-lld-add-alignment.yml': 'c9adf5ac14aefb944e33c6948cf2238b1f6355d4fb744a1fc23ac26ade44e6dc',
+    '.github/workflows/ocor-poc-ci.yml': '9b209460e757a91f809aa1f68064191a5dfa9f5f730a14b574076b64fd27e553',
+    '.github/workflows/ocor-supply-chain.yml': 'aab635eafb71a3ad705329b8a44d3eba8c06da5688206bd83bb75d2bef34d30d',
+    '.github/workflows/ocor-tooling-bootstrap.yml': '82569251c77873e58fe8e2aa7636ff66cad00e8923bcc15bf6bbf5d3edb5369c',
+}
+REM0076_SUBSTITUTIONS = {
+    '.github/workflows/ocor-auto-merge.yml': [
+        ('runs-on: ubuntu-24.04', 'runs-on: ubuntu-latest', 1),
+    ],
+    '.github/workflows/ocor-lld-add-alignment.yml': [
+        ('runs-on: ubuntu-24.04', 'runs-on: ubuntu-latest', 1),
+        ('uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262', 'uses: actions/checkout@v4', 1),
+        ('uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02', 'uses: actions/upload-artifact@v4', 1),
+    ],
+    '.github/workflows/ocor-poc-ci.yml': [
+        ('uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262', 'uses: actions/checkout@v4', 6),
+        ('uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065', 'uses: actions/setup-python@v5', 6),
+        ('uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e', 'uses: astral-sh/setup-uv@v6', 6),
+    ],
+    '.github/workflows/ocor-supply-chain.yml': [
+        ('uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262', 'uses: actions/checkout@v4', 1),
+        ('uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065', 'uses: actions/setup-python@v5', 1),
+        ('uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02', 'uses: actions/upload-artifact@v4', 1),
+    ],
+    '.github/workflows/ocor-tooling-bootstrap.yml': [
+        ('uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020', 'uses: actions/setup-node@v4', 1),
+    ],
+}
+
+
+def restore_rem0076_pins(path, text):
+    """FABLE52-ALIGNMENT-GUARD-ENFORCEMENT (2026-12-10) point 4 and
+    OCOR-DEV-REM-0076-S05-GUARD-ADMISSION (2026-12-13) option 1: the exact REM-0076 pin delta.
+
+    Only in memory, for the invariance proofs: the pinned working-tree file returns to its
+    pre-pin bytes so that the existing chains still compare against 82b71d0, 9b4d3be, 7cd5f7a
+    and 80a97ba. The two digests per path are the authority; value and count of every
+    substitution are checked explicitly. Any mismatch fails closed and never returns text.
+    """
+    if path not in REM0076_PATHS:
+        return text
+    if not isinstance(text, str) or hashlib.sha256(text.encode()).hexdigest() != REM0076_PINNED[path]:
+        raise AssertionError('REM-0076 pin drift: ' + path)
+    for new, old, count in REM0076_SUBSTITUTIONS[path]:
+        if text.count(new) != count:
+            raise AssertionError('REM-0076 pin drift: ' + path)
+        text = text.replace(new, old)
+    if hashlib.sha256(text.encode()).hexdigest() != REM0076_ORIGINAL[path]:
+        raise AssertionError('REM-0076 pin drift: ' + path)
+    return text
+
+
 def current_baseline_proof(overrides=None):
     """NORMATIVE-CONFORMANCE-PLAN (2026-10-30) point 9, REM-0038-GUARD-BASELINE-CONSOLIDATION option 1.
 
@@ -1212,6 +1282,8 @@ def current_baseline_proof(overrides=None):
     digests = {}
     for path in expected + [CAMPAIGN_PATH]:
         data = current(path)
+        if data is not None and path in REM0076_PATHS:
+            data = restore_rem0076_pins(path, data.decode()).encode()
         if data is not None and path in REM0066_WORKFLOWS:
             data = normalize_rem0066_workflow(path, data.decode()).encode()
         if path == CAMPAIGN_PATH and data is not None:
@@ -1247,6 +1319,103 @@ def current_guard_failures(overrides=None):
     except AssertionError:
         return {CURRENT_PROOF}
     return set()
+
+
+REM0076_BASE = 'a90ad387a584996df75580ea61c553d5817c790e'
+REM0076_PLAN_PATHS = (
+    '.github/workflows/ocor-lld-add-alignment.yml',
+    'reports/assurance/OCOR-DEV-REM-0076-RCCAD/README.md',
+)
+REM0076_CLASSES = ('C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8')
+
+
+def rem0076_pinned(path):
+    return (Path(__file__).resolve().parents[2] / path).read_text()
+
+
+def rem0076_variant(path, kind):
+    """One representative of each non-conforming input class of the REM-0076 matrix."""
+    text = rem0076_pinned(path)
+    new, old, count = REM0076_SUBSTITUTIONS[path][0]
+    if kind == 'C2':
+        return text.replace(new, new[:-1] + ('0' if new[-1] != '0' else '1'), 1)
+    if kind == 'C3':
+        return text.replace(new, '', 1)
+    if kind == 'C4':
+        return text.replace(new, new + '\n' + new, 1)
+    if kind == 'C5':
+        line = new + '\n'
+        assert line in text
+        return text.replace(line, '', 1) + line
+    if kind == 'C6':
+        return None
+    if kind == 'C7':
+        for n, o, c in REM0076_SUBSTITUTIONS[path]:
+            text = text.replace(n, o)
+        return text
+    if kind == 'C8':
+        return text + '\n# unrelated byte\n'
+    raise AssertionError(kind)
+
+
+class Rem0076PinAdmission(unittest.TestCase):
+    """FABLE52-ALIGNMENT-GUARD-ENFORCEMENT (2026-12-10) point 4 and
+    OCOR-DEV-REM-0076-S05-GUARD-ADMISSION (2026-12-13) option 1: the acceptance matrix of the
+    REM-0076 contract. Entry points E1-E4 x input classes C1-C8; E5 is the plan admission of
+    the enumerated paths. Every REJECT is an AssertionError, never a PASS."""
+
+    def test_e1_restore_matrix(self):
+        for path in REM0076_PATHS:
+            with self.subTest(path=path, change='C1'):
+                self.assertEqual(hashlib.sha256(restore_rem0076_pins(path, rem0076_pinned(path)).encode()).hexdigest(),
+                                 REM0076_ORIGINAL[path])
+            for kind in REM0076_CLASSES:
+                with self.subTest(path=path, change=kind):
+                    with self.assertRaises(AssertionError):
+                        restore_rem0076_pins(path, rem0076_variant(path, kind))
+            with self.subTest(path=path, change='not admitted'):
+                self.assertEqual(restore_rem0076_pins('scripts/run_qualifying_campaign.py', 'x'), 'x')
+
+    def test_e2_current_proof_matrix(self):
+        path = REM0076_PATHS[2]
+        proof = current_baseline_proof({path: rem0076_pinned(path)})
+        self.assertIn(path, proof['byte_identical_sha256'])
+        for kind in REM0076_CLASSES:
+            with self.subTest(change=kind):
+                with self.assertRaises(AssertionError):
+                    current_baseline_proof({path: rem0076_variant(path, kind)})
+
+    def test_e3_frozen_history_matrix(self):
+        path = REM0076_PATHS[0]
+        proof = observation_only_proof({path: rem0076_pinned(path)})
+        self.assertIn(path, proof['workflows_unchanged'])
+        for kind in REM0076_CLASSES:
+            with self.subTest(change=kind):
+                with self.assertRaises(AssertionError):
+                    observation_only_proof({path: rem0076_variant(path, kind)})
+
+    def test_e5_plan_admission_matrix(self):
+        tree = ast.parse((Path(__file__).resolve().parents[2] / 'scripts/validate_ocor_development_plan.py').read_text())
+        admitted = set()
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'extension_paths' for t in node.targets):
+                admitted = set(ast.literal_eval(node.value))
+        self.assertTrue(admitted)
+        for path in REM0076_PLAN_PATHS:
+            self.assertIn(path, admitted)
+        self.assertNotIn('.github/workflows/ocor-lld-add-alignment.yml.mutant', admitted)
+        self.assertNotIn('reports/assurance/OCOR-DEV-REM-0076-RCCAD/another.json', admitted)
+
+    def test_the_pin_table_is_recomputed_from_the_base_blobs(self):
+        root = Path(__file__).resolve().parents[2]
+        for path in REM0076_PATHS:
+            with self.subTest(path=path):
+                text = subprocess.check_output(['git', '-C', str(root), 'show', REM0076_BASE + ':' + path], text=True)
+                self.assertEqual(hashlib.sha256(text.encode()).hexdigest(), REM0076_ORIGINAL[path])
+                for new, old, count in REM0076_SUBSTITUTIONS[path]:
+                    self.assertEqual(text.count(old), count)
+                    text = text.replace(old, new)
+                self.assertEqual(hashlib.sha256(text.encode()).hexdigest(), REM0076_PINNED[path])
 
 
 class GuardBaselineConsolidation(unittest.TestCase):
@@ -2534,7 +2703,7 @@ class Rem0068GuardAdmission(unittest.TestCase):
 
     def test_the_exact_delta_is_admitted_and_normalised_to_the_baseline_line(self):
         root = Path(__file__).resolve().parents[2]
-        tooling = (root / self.TOOLING).read_text()
+        tooling = restore_rem0076_pins(self.TOOLING, (root / self.TOOLING).read_text())
         self.assertEqual(tooling.count(REM0068_DRIFT_BLOCK), 1)
         self.assertEqual(tooling.count(REM0068_HEAD_COMMAND), 1)
         normalised = normalize_rem0068_workflow(self.TOOLING, tooling)
