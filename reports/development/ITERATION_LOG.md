@@ -22601,3 +22601,30 @@ leggere il verdetto di OCOR-DEV-REM-0073-293dc969b156-0 in ~/.ocor-codex/verdict
   asserzioni; un solo nuovo tentativo, eseguito riaprendo la PR sullo stesso HEAD (il token non
   consente il rerun dei job), con 13 check obbligatori verdi.
 - Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-19T15:26:32Z - REM-0076: sigillo del GO e integrazione dei pin S05
+
+- Implementatore: OpenCode, modello opencode-go/subq-savant-1.4-free, fornitore Subquadratic
+  (SUBQ-IMPLEMENTATORE, 2026-12-16).
+- OCOR-DEV-REM-0076 (pin di azioni e runner S05, `OCOR-DEV-REM-0076-S05-GUARD-ADMISSION` opzione 1):
+  campagna qualificante a quattro corsie sull'HEAD 6524669d, 60189 casi, unione esatta, zero skip,
+  3616,475 s (16,475 s oltre la soglia di notifica di 3600 s, registrato; 1483,525 s sotto la soglia
+  di decisione), smontaggio delle quattro sandbox senza residui; controllo distinto 128 casi e 1014
+  sottocasi; suite dei guard 2092 casi senza skip. Un primo tentativo di campagna è diagnostico
+  (strumento `ruff` assente dal PATH delle corsie, nessuna asserzione di prodotto) e non conta.
+- Verdetto `OCOR-DEV-REM-0076-3448f54f1473-0`: `GO_FOR_EVIDENCE_SEAL` sull'HEAD
+  3448f54f1473aef6aeda81da11fe6ff8fd78d0a3, zero finding, verifier OpenCode
+  `opencode-go/beam-contributor` (fornitore non dichiarato da OpenCode; indipendenza presunta dal
+  nome del modello, limite accettato da `VERIFIER-GRATUITI` 2026-12-18).
+- Sigillo nel record all'HEAD 2ad5d3102b8f0f84b0aac53b9d21b974d75d159c; PR #1065 integrata con
+  merge e45f951c2d3e65ad8803fdd17495204899a8497d, 13/13 check obbligatori verdi sull'HEAD esatto.
+- Implementatori del task: Codex `gpt-6.3-astra` (OpenAI), iterazione 1 (inventario in sola lettura);
+  OpenCode `subq-savant-1.4-free` (Subquadratic), dall'iterazione 2 (contratto, delta dei pin,
+  funzione condivisa di ripristino, test dei guard, riqualifiche di sola regressione, campagna,
+  record e sigillo).
+- DR-STATUS-CLOSURE-SYNC: confronto meccanico su 238 voci del registro `blockers`: nessuna voce in
+  stato non aperto elenca un task già integrato. Una differenza rinviata: il file
+  `reports/development/decision_requests/OCOR-DEV-REM-0076-S05-GUARD-ADMISSION.md`, sul suo branch
+  `governed/decision-request-rem0076-s05-guard-admission`, riporta `DECIDED_BY_PO` mentre la voce
+  passa a `RESOLVED`; si allinea nel primo branch ammesso, non in questa sincronizzazione di stato.
+- Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
