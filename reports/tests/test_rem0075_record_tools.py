@@ -349,6 +349,7 @@ def test_role_scan_normalises_identity_keys_and_zero_counts(
 ) -> None:
     module = _tool()
     monkeypatch.setattr(module, "_changed_paths", lambda base, head: list(CHANGED))
+    monkeypatch.setattr(module, "_record_commit", lambda path: "e" * 40)
     record = tmp_path / "record.json"
     record.write_text(json.dumps(_role_record_document()), encoding="utf-8")
     report = module.scan_roles(str(record))
@@ -372,6 +373,7 @@ def test_role_scan_rejects_a_trace_that_does_not_describe_the_commit(
 ) -> None:
     module = _tool()
     monkeypatch.setattr(module, "_changed_paths", lambda base, head: list(CHANGED))
+    monkeypatch.setattr(module, "_record_commit", lambda path: "e" * 40)
     document = _role_record_document()
     if mutation == "allowlist-head":
         document["allowlist_precheck"]["head"] = "d" * 40
@@ -401,11 +403,47 @@ def test_role_scan_reports_a_git_failure_without_an_exception(
         raise ValueError("git diff failed")
 
     monkeypatch.setattr(module, "_changed_paths", broken)
+    monkeypatch.setattr(module, "_record_commit", lambda path: "e" * 40)
     record = tmp_path / "record.json"
     record.write_text(json.dumps(_role_record_document()), encoding="utf-8")
     report = module.scan_roles(str(record))
     assert report["status"] == "FAIL"
     assert any("git diff failed" in error for error in report["errors"])
+
+
+def test_role_scan_rejects_an_evidence_path_missing_from_the_precheck(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    module = _tool()
+    after = ["reports/after.json"]
+
+    def changed(base: str, head: str) -> list[str]:
+        return list(CHANGED) if head == EXECUTION else after
+
+    monkeypatch.setattr(module, "_changed_paths", changed)
+    monkeypatch.setattr(module, "_record_commit", lambda path: "e" * 40)
+    record = tmp_path / "record.json"
+    record.write_text(json.dumps(_role_record_document()), encoding="utf-8")
+    report = module.scan_roles(str(record))
+    assert report["status"] == "FAIL"
+    assert any("after the execution commit" in error and "reports/after.json" in error for error in report["errors"])
+
+
+def test_role_scan_reports_an_unmeasurable_evidence_head(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    module = _tool()
+    monkeypatch.setattr(module, "_changed_paths", lambda base, head: list(CHANGED))
+
+    def uncommitted(path: str) -> str:
+        raise ValueError("the record path has no commit")
+
+    monkeypatch.setattr(module, "_record_commit", uncommitted)
+    record = tmp_path / "record.json"
+    record.write_text(json.dumps(_role_record_document()), encoding="utf-8")
+    report = module.scan_roles(str(record))
+    assert report["status"] == "FAIL"
+    assert any("could not be measured" in error for error in report["errors"])
 
 
 def test_main_accepts_originals_for_the_digest_scan(
@@ -828,7 +866,9 @@ def test_allowlist_precheck_is_generated_in_a_temporary_worktree(tmp_path: Path)
     assert trace["base"] == head
     assert trace["plan"] == "PASS"
     assert trace["status"] == "PASS"
-    assert trace["proven_paths"] == planned
+    assert trace["evidence_paths"] == planned
+    assert trace["proven_paths"] == sorted(planned)
+    assert trace["changed_paths_before_execution"] == []
     assert trace["unauthorized"] == []
     assert trace["validator_exit"] == 0
     assert len(trace["stdout_sha256"]) == 64

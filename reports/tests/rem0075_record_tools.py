@@ -768,10 +768,11 @@ def _blob(commit: str, path: str) -> bytes:
     return completed.stdout
 
 
-def _changed_paths(base: str, head: str) -> list[str]:
+def _changed_paths(base: str, head: str, repository: Path | None = None) -> list[str]:
     """The repository paths that differ between two commits, by ``git diff``."""
     completed = subprocess.run(
         ["git", "diff", "--name-only", base, head],
+        cwd=repository,
         capture_output=True,
         check=False,
         timeout=60,
@@ -779,6 +780,23 @@ def _changed_paths(base: str, head: str) -> list[str]:
     if completed.returncode:
         raise ValueError(f"git diff failed for {base}..{head}")
     return [line for line in completed.stdout.decode().splitlines() if line]
+
+
+def _record_commit(record_path: str) -> str:
+    """The commit that last touched the record path: the evidence head."""
+    completed = subprocess.run(
+        ["git", "log", "-1", "--format=%H", "--", record_path],
+        capture_output=True,
+        check=False,
+        text=True,
+        timeout=60,
+    )
+    if completed.returncode:
+        raise ValueError(f"git log failed for the record path {record_path}")
+    commit = completed.stdout.strip()
+    if not COMMIT.fullmatch(commit):
+        raise ValueError(f"the record path has no commit: {record_path}")
+    return commit
 
 
 def _trace_head(
@@ -915,13 +933,19 @@ def generate_allowlist_precheck(
         detail = row["detail"]
         unauthorized = detail if isinstance(detail, list) else ([detail] if detail else [])
         plan = row["status"]
+        try:
+            before = _changed_paths(base, head, root)
+        except (OSError, ValueError, subprocess.SubprocessError) as error:
+            raise ValueError(f"the changed paths before the execution commit could not be measured: {error}") from error
         return {
             "authority": "EVIDENCE-PATHS-ALLOWLIST-PRECHECK (2026-11-09)",
             "base": base,
             "head": head,
             "paths": planned,
+            "evidence_paths": planned,
+            "changed_paths_before_execution": before,
             "plan": plan,
-            "proven_paths": planned if plan == "PASS" else [],
+            "proven_paths": sorted(set(planned) | set(before)) if plan == "PASS" else [],
             "status": plan,
             "unauthorized": unauthorized,
             "validator_exit": completed.returncode,
@@ -930,7 +954,11 @@ def generate_allowlist_precheck(
                 "Generated mechanically: a temporary worktree at the head kept the "
                 "existing draft or wrote a placeholder for every planned evidence "
                 "path, and the plan validator ran there with the authorized "
-                "extension. Only its planning-only diff row is reported."
+                "extension. Only its planning-only diff row is reported. "
+                "proven_paths covers the paths changed before the execution commit "
+                "(what the verifier compares with the candidate) and the planned "
+                "evidence paths (what changes after it); evidence_paths names the "
+                "latter alone."
             ),
         }
     finally:
@@ -1100,6 +1128,20 @@ def scan_roles(record_path: str) -> dict[str, Any]:
                 missing = sorted(set(changed) - set(proven))
                 if missing:
                     errors.append(f"allowlist_precheck misses changed paths: {missing}")
+            try:
+                evidence_head = _record_commit(record_path)
+                changed_after = _changed_paths(execution, evidence_head)
+            except (OSError, ValueError, subprocess.SubprocessError) as error:
+                errors.append(
+                    f"the evidence paths after the execution commit could not be measured: {error}"
+                )
+            else:
+                missing_after = sorted(set(changed_after) - set(proven))
+                if missing_after:
+                    errors.append(
+                        "allowlist_precheck misses evidence paths changed after the "
+                        f"execution commit: {missing_after}"
+                    )
 
     if not isinstance(review_document, dict):
         errors.append("preventive_review is missing or not an object")
