@@ -14,7 +14,7 @@
   "commit_role": "campaign and evidence execution commit; this assurance record is deposited on top of it",
   "contract": "reports/assurance/OCOR-DEV-REM-0076-RCCAD/README.md",
   "contract_sha256": "24b6cb52a21b8f24d4567ce4620e943908ffc34ff3a7a5160bd4d24b5e738870",
-  "created_at": "2026-12-19T14:22:17Z",
+  "created_at": "2026-12-19T14:24:21Z",
   "digest_check": {
     "authority": "AUTOCONTROLLO-DIGEST-COMMIT (2026-11-11)",
     "command": "for every declared input: git show 6524669dd3f1d236d70c813da8aa28db4668f67c:<path> | sha256sum; for every deposited artefact: sha256sum <path>",
@@ -173,7 +173,7 @@
     }
   ],
   "qualification": {
-    "command": "ocor-runtime/.venv/bin/python scripts/run_local_lane_campaign.py --execute ~/.ocor-codex/rem-0076/lanes-2 --expected-head 6524669dd3f1d236d70c813da8aa28db4668f67c --tool-bin <locked toolchain> --tool-bin <ruff bin>",
+    "command": "cd .ocor/worktrees/rem-0076-workflow-pinning && ocor-runtime/.venv/bin/python scripts/run_local_lane_campaign.py --execute ~/.ocor-codex/rem-0076/lanes-2 --expected-head 6524669dd3f1d236d70c813da8aa28db4668f67c --tool-bin ~/.ocor-codex/c5resume/toolchain/bin --tool-bin ~/.ocor-codex/rem-0076/tool-bin",
     "counts": {
       "errors": 0,
       "failures": 0,
@@ -267,7 +267,7 @@
     "result_sha256_original": "8da95c9fd009ecc1fa7c008b6fd9d3bb328f41e048c706d0a0f84c5154b38d76",
     "status": "PASS",
     "suite": {
-      "command": "ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider --junitxml=<artefact> <the eight reports/tests guard modules that validation-closure runs>",
+      "command": "ocor-runtime/.venv/bin/python -m pytest -q -p no:cacheprovider --junitxml=~/.ocor-codex/rem-0076/suite-rem0076.junit.xml reports/tests/test_generate_contracts_reference_resolution.py reports/tests/test_language_migration_benchmark_harness.py reports/tests/test_qualifying_campaign_guard.py reports/tests/test_fuseki_archive_acquisition.py reports/tests/test_kind_teardown_observation.py reports/tests/test_ci_fuseki_archive.py reports/tests/test_local_lane_campaign.py reports/tests/test_rem0034_secret_registry.py, with the locked toolchain first on PATH and the TypeScript SDK built with npm ci and npm run build",
       "duration_seconds": 112.26,
       "execution_commit": "6524669dd3f1d236d70c813da8aa28db4668f67c",
       "exit_code": 0,
