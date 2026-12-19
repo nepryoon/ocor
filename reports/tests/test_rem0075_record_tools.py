@@ -349,7 +349,7 @@ def test_role_scan_normalises_identity_keys_and_zero_counts(
 ) -> None:
     module = _tool()
     monkeypatch.setattr(module, "_changed_paths", lambda base, head: list(CHANGED))
-    monkeypatch.setattr(module, "_record_commit", lambda path: "e" * 40)
+    monkeypatch.setattr(module, "_changed_since", lambda commit: [])
     record = tmp_path / "record.json"
     record.write_text(json.dumps(_role_record_document()), encoding="utf-8")
     report = module.scan_roles(str(record))
@@ -373,7 +373,7 @@ def test_role_scan_rejects_a_trace_that_does_not_describe_the_commit(
 ) -> None:
     module = _tool()
     monkeypatch.setattr(module, "_changed_paths", lambda base, head: list(CHANGED))
-    monkeypatch.setattr(module, "_record_commit", lambda path: "e" * 40)
+    monkeypatch.setattr(module, "_changed_since", lambda commit: [])
     document = _role_record_document()
     if mutation == "allowlist-head":
         document["allowlist_precheck"]["head"] = "d" * 40
@@ -403,7 +403,7 @@ def test_role_scan_reports_a_git_failure_without_an_exception(
         raise ValueError("git diff failed")
 
     monkeypatch.setattr(module, "_changed_paths", broken)
-    monkeypatch.setattr(module, "_record_commit", lambda path: "e" * 40)
+    monkeypatch.setattr(module, "_changed_since", lambda commit: [])
     record = tmp_path / "record.json"
     record.write_text(json.dumps(_role_record_document()), encoding="utf-8")
     report = module.scan_roles(str(record))
@@ -421,7 +421,7 @@ def test_role_scan_rejects_an_evidence_path_missing_from_the_precheck(
         return list(CHANGED) if head == EXECUTION else after
 
     monkeypatch.setattr(module, "_changed_paths", changed)
-    monkeypatch.setattr(module, "_record_commit", lambda path: "e" * 40)
+    monkeypatch.setattr(module, "_changed_since", lambda commit: after)
     record = tmp_path / "record.json"
     record.write_text(json.dumps(_role_record_document()), encoding="utf-8")
     report = module.scan_roles(str(record))
@@ -435,10 +435,10 @@ def test_role_scan_reports_an_unmeasurable_evidence_head(
     module = _tool()
     monkeypatch.setattr(module, "_changed_paths", lambda base, head: list(CHANGED))
 
-    def uncommitted(path: str) -> str:
-        raise ValueError("the record path has no commit")
+    def unmeasurable(commit: str) -> list[str]:
+        raise ValueError("git diff failed for the working tree")
 
-    monkeypatch.setattr(module, "_record_commit", uncommitted)
+    monkeypatch.setattr(module, "_changed_since", unmeasurable)
     record = tmp_path / "record.json"
     record.write_text(json.dumps(_role_record_document()), encoding="utf-8")
     report = module.scan_roles(str(record))

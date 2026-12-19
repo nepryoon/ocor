@@ -782,21 +782,17 @@ def _changed_paths(base: str, head: str, repository: Path | None = None) -> list
     return [line for line in completed.stdout.decode().splitlines() if line]
 
 
-def _record_commit(record_path: str) -> str:
-    """The commit that last touched the record path: the evidence head."""
+def _changed_since(commit: str) -> list[str]:
+    """The repository paths that differ between a commit and the working tree."""
     completed = subprocess.run(
-        ["git", "log", "-1", "--format=%H", "--", record_path],
+        ["git", "diff", "--name-only", commit],
         capture_output=True,
         check=False,
-        text=True,
         timeout=60,
     )
     if completed.returncode:
-        raise ValueError(f"git log failed for the record path {record_path}")
-    commit = completed.stdout.strip()
-    if not COMMIT.fullmatch(commit):
-        raise ValueError(f"the record path has no commit: {record_path}")
-    return commit
+        raise ValueError(f"git diff failed for {commit}")
+    return [line for line in completed.stdout.decode().splitlines() if line]
 
 
 def _trace_head(
@@ -1129,8 +1125,7 @@ def scan_roles(record_path: str) -> dict[str, Any]:
                 if missing:
                     errors.append(f"allowlist_precheck misses changed paths: {missing}")
             try:
-                evidence_head = _record_commit(record_path)
-                changed_after = _changed_paths(execution, evidence_head)
+                changed_after = _changed_since(execution)
             except (OSError, ValueError, subprocess.SubprocessError) as error:
                 errors.append(
                     f"the evidence paths after the execution commit could not be measured: {error}"
