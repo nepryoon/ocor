@@ -18,33 +18,33 @@
     {
       "command": "strace -f -y -qq -s 0 -e trace=open,openat,openat2,stat,lstat,newfstatat,statx,getdents,getdents64,execve,execveat,chdir,fchdir -o /home/luca/.ocor-codex/rem-0077/OCOR-DEV-0075/cmd0.strace python3 scripts/verify_external_services.py --manifest-only",
       "cwd": ".",
-      "duration_seconds": 0.079,
+      "duration_seconds": 0.073,
       "exit_code": 0,
-      "head_sha": "5e3eb1761d858c4859f34d595e41f90fdd671362",
+      "head_sha": "f84c81a2d5ce7deea94a8374ecff517f1b902a78",
       "label": "service manifest",
-      "raw_sha256": "1a97fd2e3fd0c8022b559c8b818a2fb9d30f4b0887765c2537f7d84c9b59fe5b",
+      "raw_sha256": "3275373cfd53ccb328956f7cb1cdfca4d55a60b35049199e9e066a2c46580379",
       "result": null,
       "status": "PASS"
     },
     {
       "command": "strace -f -y -qq -s 0 -e trace=open,openat,openat2,stat,lstat,newfstatat,statx,getdents,getdents64,execve,execveat,chdir,fchdir -o /home/luca/.ocor-codex/rem-0077/OCOR-DEV-0075/cmd1.strace python3 scripts/verify_external_services.py --execute --typed",
       "cwd": ".",
-      "duration_seconds": 3.59,
+      "duration_seconds": 3.488,
       "exit_code": 0,
-      "head_sha": "5e3eb1761d858c4859f34d595e41f90fdd671362",
+      "head_sha": "f84c81a2d5ce7deea94a8374ecff517f1b902a78",
       "label": "typed services",
-      "raw_sha256": "1a97fd2e3fd0c8022b559c8b818a2fb9d30f4b0887765c2537f7d84c9b59fe5b",
+      "raw_sha256": "3275373cfd53ccb328956f7cb1cdfca4d55a60b35049199e9e066a2c46580379",
       "result": null,
       "status": "PASS"
     },
     {
       "command": "strace -f -y -qq -s 0 -e trace=open,openat,openat2,stat,lstat,newfstatat,statx,getdents,getdents64,execve,execveat,chdir,fchdir -o /home/luca/.ocor-codex/rem-0077/OCOR-DEV-0075/cmd2.strace ocor-runtime/.venv/bin/python -m pytest -q reports/tests/test_fuseki_local_identity.py",
       "cwd": ".",
-      "duration_seconds": 0.417,
+      "duration_seconds": 0.427,
       "exit_code": 0,
-      "head_sha": "5e3eb1761d858c4859f34d595e41f90fdd671362",
+      "head_sha": "f84c81a2d5ce7deea94a8374ecff517f1b902a78",
       "label": "fuseki identity",
-      "raw_sha256": "1a97fd2e3fd0c8022b559c8b818a2fb9d30f4b0887765c2537f7d84c9b59fe5b",
+      "raw_sha256": "3275373cfd53ccb328956f7cb1cdfca4d55a60b35049199e9e066a2c46580379",
       "result": {
         "failed": 0,
         "not_executed": 0,
@@ -55,10 +55,12 @@
       "status": "PASS"
     }
   ],
-  "commit": "5e3eb1761d858c4859f34d595e41f90fdd671362",
+  "commit": "f84c81a2d5ce7deea94a8374ecff517f1b902a78",
   "commit_role": "measured regression execution HEAD",
-  "created_at": "2026-12-19T21:16:24.548848+00:00",
-  "drifted_inputs": [],
+  "created_at": "2026-12-19T21:24:48.893343+00:00",
+  "drifted_inputs": [
+    "reports/tests/test_ocor_dev_rem_0077.py"
+  ],
   "environment": {
     "branch": "governed/ocor-dev-rem-0077-g7-criteria-matrix",
     "host": {
@@ -68,7 +70,7 @@
     },
     "platform": "Linux-7.0.0-48-generic-x86_64-with-glibc2.43",
     "pull_budget": {
-      "probe_utc_and_remaining": "2026-12-19T21:16:19+00:00 100;w=3600;w=100;w=3600",
+      "probe_utc_and_remaining": "2026-12-19T21:24:43+00:00 100;w=3600;w=100;w=3600",
       "wait_seconds": 0
     },
     "python": "3.12.11",
@@ -85,7 +87,7 @@
       "UV_OFFLINE": "1",
       "UV_PROJECT_ENVIRONMENT": "$PWD/ocor-runtime/.venv"
     },
-    "execution_commit": "5e3eb1761d858c4859f34d595e41f90fdd671362",
+    "execution_commit": "f84c81a2d5ce7deea94a8374ecff517f1b902a78",
     "exit_code": 0,
     "operation_counts": {
       "EXEC": 0,
@@ -247,7 +249,7 @@
     "reports/tests/test_local_lane_campaign.py": "8080958f98b2fef2ebf6ba760ce13201ed5b2d7218ef6a55594793edd596564a",
     "reports/tests/test_normative_conformance_register.py": "bc83bf914a80973507c3bd63e482a12f8d7f1034140cfee80e7f79d8637c6cf8",
     "reports/tests/test_ocor_dev_rem_0046.py": "9dd9c0ad3bf7d4b7a6d1dc2679939725c97556280a028d959951d979e5de4538",
-    "reports/tests/test_ocor_dev_rem_0077.py": "4a0c6f9e2494bb8bdd9eeb747343510b422ea7d953d0ad73f9407ef8b9b597d8",
+    "reports/tests/test_ocor_dev_rem_0077.py": "16509b91f769c0d5958caa34bdf23a200e6f2ef3256854bd191009467760d53b",
     "reports/tests/test_qualifying_campaign_guard.py": "aedee6e3879e32821c61d4e79ccb03aa25d66fc6d0fecdd6542fd283a7da05ad",
     "reports/tests/test_rccad_methodology.py": "eb80fa989931f447249a1d8880b1abe667aa1ecf144ac6739e62c33f6416fd4c",
     "reports/tests/test_rem0022_case_identity.py": "25606d162d5b7008163c89a7c7d1b3be228f002c5d4bbde949b8bc1378e1c23b",
@@ -326,8 +328,8 @@
   "qualifies_requirements": false,
   "raw_output_path": "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0077.log",
   "raw_output_redactions": [],
-  "raw_output_sha256": "1a97fd2e3fd0c8022b559c8b818a2fb9d30f4b0887765c2537f7d84c9b59fe5b",
-  "record_id": "OCOR-DEV-0075-requalified-rem0077-5e3eb1761d85",
+  "raw_output_sha256": "3275373cfd53ccb328956f7cb1cdfca4d55a60b35049199e9e066a2c46580379",
+  "record_id": "OCOR-DEV-0075-requalified-rem0077-f84c81a2d5ce",
   "regression_run": {
     "case_digests": [
       "7e2b3f4848e3e6590e19eb9530903e0a44db5206835ebe97e7dd8156f17365b9",
