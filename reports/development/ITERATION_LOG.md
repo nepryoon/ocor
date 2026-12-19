@@ -22628,3 +22628,23 @@ leggere il verdetto di OCOR-DEV-REM-0073-293dc969b156-0 in ~/.ocor-codex/verdict
   `governed/decision-request-rem0076-s05-guard-admission`, riporta `DECIDED_BY_PO` mentre la voce
   passa a `RESOLVED`; si allinea nel primo branch ammesso, non in questa sincronizzazione di stato.
 - Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
+
+## 2026-12-19T19:10:00Z - REM-0077: allineamento a origin/main, vincolo CSV dei sedici e inventario rimisurato
+
+- Implementatore: OpenCode, modello opencode-go/subq-savant-1.4-free, fornitore Subquadratic
+  (SUBQ-IMPLEMENTATORE, 2026-12-16).
+- OCOR-DEV-REM-0077, branch governed/ocor-dev-rem-0077-g7-criteria-matrix, HEAD
+  5e3eb1761d858c4859f34d595e41f90fdd671362 nel worktree .ocor/worktrees/rem-0077-g7-criteria-matrix:
+  merge non distruttivo di origin/main 0cb06409 (conflitti nei soli due file di piano, assestati dal
+  validatore), assestamento di reports/planning/OCOR_PLAN_RUN_STATE.json, attuazione di
+  OCOR-DEV-REM-0077-MATRIX-GENERATOR-PARITY A1 (per i sedici requisiti il task implementativo viene dal
+  CSV, con rifiuto di assenza, duplicato e task inesistente; FR-047, FR-150 e NFR-014 restano alle regole
+  esplicite) e inventario dei pin rimisurato nel README del dossier.
+- Gate all'HEAD 5e3eb176: 93 test mirati verdi (test_ocor_dev_rem_0077 35, parita' backlog, parita'
+  matrice, 0001), validatore del piano PASS (37 PASS, 2 NOT_EXECUTED), validate_rccad.py
+  PASS_LOCAL_PRECHECK dopo il vincolo CSV, ruff PASS, lingua PASS, current evidence head PASS. Deriva
+  FAIL: 19 ingressi divergenti in 10 task (0003, 0004, 0005, 0031, 0049, 0050, 0073, 0075, 0079, 0082)
+  per AGENTS.md, ocor-runtime/AGENTS.md, test_ocor_dev_0001.py e pyproject.toml.
+- Prossima azione: le dieci riqualifiche di sola regressione, poi gate pre-campagna, revisione, campagna
+  a quattro corsie e verifica.
+- Claim invariati: E1=0, E2=0, Verified=0, runtime NOT_ESTABLISHED, PoC e Production NO-GO.
