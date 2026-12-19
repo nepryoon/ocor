@@ -110,12 +110,18 @@ def _patterns(hostname: str) -> list[tuple[str, re.Pattern[str]]]:
             ),
         ),
         (
+            "private_key_header",
+            re.compile(r"-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----"),
+        ),
+        (
             "token",
             re.compile(
                 r"AKIA[0-9A-Z]{16}"
                 r"|gh[pousr]_[A-Za-z0-9]{36,}"
                 r"|xox[baprs]-[A-Za-z0-9-]{10,}"
                 r"|sk-[A-Za-z0-9]{20,}"
+                r"|(?i:Bearer)\s+[A-Za-z0-9._~+/=-]{8,}"
+                r"|eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+"
             ),
         ),
         (
@@ -195,10 +201,20 @@ def occurrences(text: str, *, hostname: str) -> list[Occurrence]:
     priority = {kind: order for order, (kind, _) in enumerate(patterns)}
     found: list[Occurrence] = []
     for kind, pattern in patterns:
-        for match in pattern.finditer(text):
+        position = 0
+        while True:
+            match = pattern.search(text, position)
+            if match is None:
+                break
             candidate = _candidate(kind, match, text)
-            if candidate is not None:
-                found.append(candidate)
+            if candidate is None:
+                # A rejected match must not swallow a later occurrence: advance
+                # one character, so a non-sensitive prefix cannot hide a
+                # sensitive assignment that starts inside it.
+                position = match.start() + 1
+                continue
+            found.append(candidate)
+            position = match.end()
     found.sort(key=lambda item: (item.start, priority[item.kind], -(item.end - item.start)))
     kept: list[Occurrence] = []
     end = -1

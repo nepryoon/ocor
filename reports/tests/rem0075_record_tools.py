@@ -766,6 +766,36 @@ def _blob(commit: str, path: str) -> bytes:
     return completed.stdout
 
 
+def _changed_paths(base: str, head: str) -> list[str]:
+    """The repository paths that differ between two commits, by ``git diff``."""
+    completed = subprocess.run(
+        ["git", "diff", "--name-only", base, head],
+        capture_output=True,
+        check=False,
+        timeout=60,
+    )
+    if completed.returncode:
+        raise ValueError(f"git diff failed for {base}..{head}")
+    return [line for line in completed.stdout.decode().splitlines() if line]
+
+
+def _trace_head(
+    document: dict[str, Any], field: str, execution: str, errors: list[str]
+) -> dict[str, Any] | None:
+    """Check that a trace is an object produced at the execution commit."""
+    trace = document.get(field)
+    if not isinstance(trace, dict):
+        errors.append(f"{field} is missing or not an object")
+        return None
+    head = trace.get("head")
+    if not isinstance(head, str) or not COMMIT.fullmatch(head):
+        errors.append(f"{field}.head is not a full commit: {head!r}")
+        return None
+    if head != execution:
+        errors.append(f"{field}.head {head} differs from the execution commit {execution}")
+    return trace
+
+
 def _positive_control(deposit: Any, hostname: str) -> None:
     """Every scan class is detected on a synthetic sample before a file is called clean.
 
@@ -816,7 +846,10 @@ def scan_roles(record_path: str) -> dict[str, Any]:
     if implementers != declared:
         errors.append(f"implementers differ: {sorted(map(str, implementers))} != {sorted(map(str, declared))}")
 
-    reviewer_entry = document["preventive_review"].get("reviewer")
+    review_document = document.get("preventive_review")
+    reviewer_entry = (
+        review_document.get("reviewer") if isinstance(review_document, dict) else None
+    )
     reviewer_role_entry = roles.get("preventive_reviewer")
     if reviewer_entry is not None and reviewer_role_entry is not None:
         reviewer = identity(reviewer_entry)
@@ -882,6 +915,57 @@ def scan_roles(record_path: str) -> dict[str, Any]:
         compared += 1
         if qualification.get("head") != document["execution_commit"]:
             errors.append("the campaign head differs from the execution commit")
+
+    execution = _text(document.get("execution_commit"), "execution_commit")
+    base = _text(document.get("base_sha"), "base_sha")
+    if not COMMIT.fullmatch(execution):
+        raise ValueError(f"execution_commit is not a full commit: {execution!r}")
+    if not COMMIT.fullmatch(base):
+        raise ValueError(f"base_sha is not a full commit: {base!r}")
+    compared += 2
+    precheck = _trace_head(document, "allowlist_precheck", execution, errors)
+    _trace_head(document, "pre_campaign_gate", execution, errors)
+    if precheck is not None:
+        proven = precheck.get("proven_paths")
+        if not isinstance(proven, list) or not all(isinstance(item, str) for item in proven):
+            errors.append("allowlist_precheck.proven_paths is not a list of strings")
+        else:
+            try:
+                changed = _changed_paths(base, execution)
+            except (OSError, ValueError, subprocess.SubprocessError) as error:
+                errors.append(f"the changed paths could not be measured: {error}")
+            else:
+                missing = sorted(set(changed) - set(proven))
+                if missing:
+                    errors.append(f"allowlist_precheck misses changed paths: {missing}")
+
+    if not isinstance(review_document, dict):
+        errors.append("preventive_review is missing or not an object")
+    else:
+        request_id = review_document.get("request")
+        reviews = review_document.get("reviews")
+        if not isinstance(request_id, str) or not request_id:
+            errors.append("preventive_review.request is missing")
+        if not isinstance(reviews, list) or not reviews:
+            errors.append("preventive_review.reviews is missing or empty")
+        else:
+            listed: set[str] = set()
+            for entry in reviews:
+                if not isinstance(entry, dict):
+                    errors.append("a preventive_review entry is not an object")
+                    continue
+                identifier = entry.get("request")
+                outcome = entry.get("outcome_sha256")
+                if not isinstance(identifier, str) or not identifier:
+                    errors.append("a preventive_review entry has no request")
+                else:
+                    listed.add(identifier)
+                if not isinstance(outcome, str) or not DIGEST.fullmatch(outcome):
+                    errors.append(
+                        f"preventive_review outcome for {identifier!r} is not a digest"
+                    )
+            if isinstance(request_id, str) and request_id not in listed:
+                errors.append(f"preventive_review.request {request_id} is not in reviews")
 
     return {"compared": compared, "errors": errors, "status": "PASS" if not errors else "FAIL"}
 
@@ -1029,6 +1113,7 @@ def _main() -> int:
     parser.add_argument("--mode", choices=("table", "cells", "roles", "digests"), default="table")
     parser.add_argument("--inventory")
     parser.add_argument("--junit")
+    parser.add_argument("--originals")
     parser.add_argument("--record")
     args = parser.parse_args()
     if args.mode == "table":
@@ -1040,7 +1125,12 @@ def _main() -> int:
     else:
         if not args.record:
             parser.error("--record is required for this mode")
-        report = {"cells": scan_cells, "roles": scan_roles, "digests": scan_digests}[args.mode](args.record)
+        if args.mode == "digests":
+            report = scan_digests(
+                args.record, originals=Path(args.originals) if args.originals else None
+            )
+        else:
+            report = {"cells": scan_cells, "roles": scan_roles}[args.mode](args.record)
     json.dump(report, sys.stdout, indent=2, sort_keys=True)
     sys.stdout.write("\n")
     return 0 if not isinstance(report, dict) or report.get("status", "PASS") == "PASS" else 1

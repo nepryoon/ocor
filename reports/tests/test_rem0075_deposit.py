@@ -437,6 +437,36 @@ def test_a_spiffe_identifier_stops_before_a_json_escape() -> None:
     ]
 
 
+def test_an_unterminated_private_key_header_is_an_occurrence() -> None:
+    module = _module()
+    header = "-----BEGIN " + "RSA PRIVATE KEY-----"
+    found = module.occurrences(header + "\nAAAA\n", hostname="host")
+    assert [item.kind for item in found] == ["private_key_header"]
+
+
+@pytest.mark.parametrize("prefix", ["tests/x.py::test_a[", 'name="test_a['])
+def test_a_sensitive_assignment_after_a_non_sensitive_pair_is_an_occurrence(
+    prefix: str,
+) -> None:
+    module = _module()
+    text = prefix + "password = " + "hunter2hunter2]"
+    found = module.occurrences(text, hostname="host")
+    assert [item.kind for item in found] == ["credential_assignment"]
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "Bearer " + "abcdefgh12345",
+        "eyJ" + "a" * 10 + "." + "eyJ" + "b" * 10 + "." + "c" * 10,
+    ],
+)
+def test_bearer_and_jwt_shaped_tokens_are_occurrences(value: str) -> None:
+    module = _module()
+    found = module.occurrences(value, hostname="host")
+    assert [item.kind for item in found] == ["token"]
+
+
 def test_a_deposited_json_with_an_escaped_newline_stays_valid(
     workspace: dict[str, Any],
 ) -> None:

@@ -276,8 +276,12 @@ def test_check_row_reads_junit_counters_as_decimal_text() -> None:
     assert checks["types_before_conversions"].startswith("PASS")
 
 
-def test_role_scan_normalises_identity_keys_and_zero_counts(tmp_path: Path) -> None:
-    module = _tool()
+EXECUTION = "a" * 40
+BASE = "b" * 40
+CHANGED = ["reports/x.json"]
+
+
+def _role_record_document() -> dict[str, Any]:
     expected = sorted(
         glob.glob("scripts/evidence_tools/*.py")
         + [
@@ -290,55 +294,140 @@ def test_role_scan_normalises_identity_keys_and_zero_counts(tmp_path: Path) -> N
             "reports/tests/rem0075_self_check_inventory.py",
         ]
     )
+    return {
+        "allowlist_precheck": {"head": EXECUTION, "proven_paths": list(CHANGED)},
+        "base_sha": BASE,
+        "execution_commit": EXECUTION,
+        "implementers": [{"agent": "A", "model": "m", "provider": "V"}],
+        "roles": {
+            "implementers": [{"process": "A", "model": "m", "vendor": "V"}],
+            "preventive_reviewer": {"process": "A", "model": "m", "vendor": "V"},
+            "excluded_providers": ["V"],
+            "verifier": {"process": "B", "model": "n", "vendor": "W"},
+        },
+        "pre_campaign_gate": {"head": EXECUTION},
+        "preventive_review": {
+            "request": "R-pre",
+            "reviewer": {"process": "A", "model": "m", "vendor": "V"},
+            "reviews": [{"outcome_sha256": "c" * 64, "request": "R-pre"}],
+        },
+        "independent_verification": {
+            "verifier": {"process": "B", "model": "n", "vendor": "W"}
+        },
+        "self_check": {
+            "table": [
+                {
+                    "tests": [],
+                    "checks": {
+                        key: "PASS. exercised"
+                        for key in (
+                            "boundary_digests",
+                            "complete_normative_records",
+                            "finite_numbers",
+                            "processes_and_resources",
+                            "strict_decoding",
+                            "types_before_conversions",
+                        )
+                    },
+                }
+            ],
+            "counts": {"N/A": 0, "PASS": 6},
+            "rows": 1,
+        },
+        "provenance_index": {
+            "files": [
+                {"path": path, "execution_commit": EXECUTION, "sha256": "b" * 64}
+                for path in expected
+            ]
+        },
+        "qualification": {},
+    }
+
+
+def test_role_scan_normalises_identity_keys_and_zero_counts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    module = _tool()
+    monkeypatch.setattr(module, "_changed_paths", lambda base, head: list(CHANGED))
     record = tmp_path / "record.json"
-    record.write_text(
-        json.dumps(
-            {
-                "implementers": [{"agent": "A", "model": "m", "provider": "V"}],
-                "roles": {
-                    "implementers": [{"process": "A", "model": "m", "vendor": "V"}],
-                    "preventive_reviewer": {"process": "A", "model": "m", "vendor": "V"},
-                    "excluded_providers": ["V"],
-                    "verifier": {"process": "B", "model": "n", "vendor": "W"},
-                },
-                "preventive_review": {"reviewer": {"process": "A", "model": "m", "vendor": "V"}},
-                "independent_verification": {
-                    "verifier": {"process": "B", "model": "n", "vendor": "W"}
-                },
-                "self_check": {
-                    "table": [
-                        {
-                            "tests": [],
-                            "checks": {
-                                key: "PASS. exercised"
-                                for key in (
-                                    "boundary_digests",
-                                    "complete_normative_records",
-                                    "finite_numbers",
-                                    "processes_and_resources",
-                                    "strict_decoding",
-                                    "types_before_conversions",
-                                )
-                            },
-                        }
-                    ],
-                    "counts": {"N/A": 0, "PASS": 6},
-                    "rows": 1,
-                },
-                "provenance_index": {
-                    "files": [
-                        {"path": path, "execution_commit": "a" * 40, "sha256": "b" * 64}
-                        for path in expected
-                    ]
-                },
-                "qualification": {},
-            }
-        ),
-        encoding="utf-8",
-    )
+    record.write_text(json.dumps(_role_record_document()), encoding="utf-8")
     report = module.scan_roles(str(record))
     assert report["errors"] == []
     assert report["status"] == "PASS"
+
+
+@pytest.mark.parametrize(
+    ("mutation", "expected"),
+    [
+        ("allowlist-head", "allowlist_precheck"),
+        ("gate-head", "pre_campaign_gate"),
+        ("missing-path", "allowlist_precheck"),
+        ("malformed-outcome", "preventive_review"),
+        ("request-not-listed", "preventive_review"),
+        ("missing-trace", "allowlist_precheck"),
+    ],
+)
+def test_role_scan_rejects_a_trace_that_does_not_describe_the_commit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mutation: str, expected: str
+) -> None:
+    module = _tool()
+    monkeypatch.setattr(module, "_changed_paths", lambda base, head: list(CHANGED))
+    document = _role_record_document()
+    if mutation == "allowlist-head":
+        document["allowlist_precheck"]["head"] = "d" * 40
+    elif mutation == "gate-head":
+        document["pre_campaign_gate"]["head"] = "d" * 40
+    elif mutation == "missing-path":
+        document["allowlist_precheck"]["proven_paths"] = []
+    elif mutation == "malformed-outcome":
+        document["preventive_review"]["reviews"][0]["outcome_sha256"] = "not-a-digest"
+    elif mutation == "request-not-listed":
+        document["preventive_review"]["request"] = "R-other-pre"
+    else:
+        del document["allowlist_precheck"]
+    record = tmp_path / "record.json"
+    record.write_text(json.dumps(document), encoding="utf-8")
+    report = module.scan_roles(str(record))
+    assert report["status"] == "FAIL"
+    assert any(expected in error for error in report["errors"])
+
+
+def test_role_scan_reports_a_git_failure_without_an_exception(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    module = _tool()
+
+    def broken(base: str, head: str) -> list[str]:
+        raise ValueError("git diff failed")
+
+    monkeypatch.setattr(module, "_changed_paths", broken)
+    record = tmp_path / "record.json"
+    record.write_text(json.dumps(_role_record_document()), encoding="utf-8")
+    report = module.scan_roles(str(record))
+    assert report["status"] == "FAIL"
+    assert any("git diff failed" in error for error in report["errors"])
+
+
+def test_main_accepts_originals_for_the_digest_scan(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    module = _tool()
+    record = tmp_path / "record.json"
+    record.write_text("{}", encoding="utf-8")
+    seen: dict[str, Any] = {}
+
+    def capture(path: str, **kwargs: Any) -> dict[str, Any]:
+        seen.update(kwargs)
+        return {"status": "PASS"}
+
+    monkeypatch.setattr(module, "scan_digests", capture)
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["tool", "--mode", "digests", "--record", str(record), "--originals", str(tmp_path)],
+    )
+    assert module._main() == 0
+    assert seen == {"originals": tmp_path}
 
 
 @pytest.mark.parametrize(
