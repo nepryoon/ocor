@@ -3114,6 +3114,10 @@ def main() -> int:
         "reports/evidence/G2/OCOR-DEV-REM-0038.requalified-rem0081.json",
         "reports/evidence/G2/OCOR-DEV-REM-0038.requalified-rem0081.log",
         "reports/evidence/G2/OCOR-DEV-REM-0038.requalified-rem0081.trace",
+        "reports/evidence/G2/MANIFEST.json",
+        "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0075.json",
+        "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0075.log",
+        "reports/evidence/G2/OCOR-DEV-0075.requalified-rem0075.trace",
     }
     planning_paths = {
         "docs/development_plan/OCOR_AGENT_CONTEXT_MANIFEST.json",
