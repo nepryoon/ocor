@@ -1,0 +1,29 @@
+import hashlib,json,subprocess,sys
+from pathlib import Path
+p=Path("reports/assurance/OCOR-DEV-REM-0080-RCCAD/OCOR-DEV-REM-0080.json")
+r=json.loads(p.read_bytes())
+def git(*a):return subprocess.check_output(['git',*a]).decode().strip()
+def sha(b):return hashlib.sha256(b).hexdigest()
+head=git('rev-parse','HEAD')
+assert git('merge-base',r['base_sha'],head)==r['base_sha']
+roles=r['roles']
+checks=[roles['implementers']==r['implementers'],roles['excluded_providers']==sorted({x['provider'] for x in r['implementers']}),roles['reviewer']==r['preventive_review']['reviewer']==None,roles['verifier']==r['independent_verification']['verifier']==None,r['preventive_review']['request_id'] is None,r['independent_verification']['request_id'] is None,r['preventive_review']['verdict'] is None,r['independent_verification']['verdict'] is None,r['commit']==r['tests']['green']['commit']==r['trial']['parents'][0],r['branch']==git('branch','--show-current'),r['commit']==git('merge-base',r['commit'],head)]
+assert all(checks)
+rows=r['self_check']['rows']
+counts={'PASS':0,'FIXED':0,'N/A':0}
+nodes=set()
+for row in rows:
+ assert all(row[k] for k in ['file','function','paths','tests','oracle'])
+ assert row['function'] in Path(row['file']).read_text()
+ assert set(row['cells'])==set('utf8 types finite resources normative'.split())
+ for k,v in row['cells'].items():
+  tag,why=v.split(' ',1)
+  assert len(why)>15 and why.endswith('.')
+  if k in ('utf8','types','finite') and row['rereads']:assert tag!='N/A'
+  if tag=='FIXED':assert 'classe' in why
+  counts[tag]+=1
+ nodes.update(row['tests'])
+found=subprocess.check_output([sys.executable,'-m','pytest','--collect-only','-q','-p','no:cacheprovider',*sorted(nodes)],timeout=120).decode().splitlines()
+assert {x for x in found if '::' in x}==nodes
+assert all(sha(Path(path).read_bytes())==d for path,d in r['artifact_digests'].items())
+print(json.dumps(dict(role_checks=len(checks),rows=len(rows),cells=counts,tests=len(nodes),errors=[],table_sha256=sha(json.dumps(rows,sort_keys=True).encode())),sort_keys=True))

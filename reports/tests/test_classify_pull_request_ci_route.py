@@ -1946,6 +1946,22 @@ LIVE_NODE_IDS = (
     "reports/tests/test_rem0075_spire_live_denials.py::test_entry_set_is_identical_before_and_after[two_agents]",
     "reports/tests/test_rem0075_spire_live_denials.py::test_entry_set_is_identical_before_and_after[wrong_domain]",
 )
+# These IDs are independent of pytest's marker assignment, including parameter IDs.
+TRANSIT_FAST_IDS = {
+    _TRANSIT + "test_unavailable_openbao_is_fatal",
+    _TRANSIT + "test_invalid_openbao_http_response_reports_typed_error[error0]",
+    _TRANSIT + "test_invalid_openbao_http_response_reports_typed_error[error1]",
+    _TRANSIT + "test_truncated_openbao_http_response_reports_typed_error_and_closes_response",
+    _TRANSIT + "test_valid_utf8_and_surrogate_pair_are_accepted",
+    *(
+        _TRANSIT + f"test_malformed_openbao_response_is_a_typed_error[{case}]"
+        for case in (
+            r"\xff", "{", "null", "[]", '{"value":NaN}', '{"value":Infinity}',
+            '{"value":-Infinity}', '{"value":1e999}', r'{"data":{"k":"\ud800"}}',
+            r'{"data":{"\udfff":0}}', "json-nesting",
+        )
+    ),
+}
 MIXED_MODULE_REMAINS = _RELAY + "::test_everything_else_is_identical_to_the_0049_task_stage"
 
 
@@ -2073,6 +2089,39 @@ def test_unreadable_source_stays_unmarked_beside_a_marked_neighbour():
     assert _marker_names(orphan) == []
 
 
+def _assert_reports_partition(full, live, rest):
+    assert tuple(live) == LIVE_NODE_IDS
+    assert tuple(node for node in full if node in LIVE_NODE_IDS) == LIVE_NODE_IDS
+    assert MIXED_MODULE_REMAINS in rest
+    assert MIXED_MODULE_REMAINS not in live
+    assert len(TRANSIT_FAST_IDS) == 16
+    assert {node for node in rest if node.startswith(_TRANSIT)} == TRANSIT_FAST_IDS
+    assert set(LIVE_NODE_IDS).isdisjoint(rest)
+    assert set(live).isdisjoint(rest)
+    assert set(live) | set(rest) == set(full)
+    assert len(live) + len(rest) == len(full) == len(set(full))
+
+
+def test_reports_partition_rejects_inventory_changes():
+    live = list(LIVE_NODE_IDS)
+    rest = [MIXED_MODULE_REMAINS, *sorted(TRANSIT_FAST_IDS)]
+    _assert_reports_partition(live + rest, live, rest)
+    for i, node in enumerate(live):
+        missing = live[:i] + live[i + 1:]
+        extra = live[:i] + ["reports/tests/other.py::test_new"] + live[i:]
+        duplicate = live[:i] + [node] + live[i:]
+        moved = missing + [node] if i == 0 else [node] + missing
+        for changed in (missing, extra, duplicate, moved):
+            with pytest.raises(AssertionError):
+                _assert_reports_partition(changed + rest, changed, rest)
+        with pytest.raises(AssertionError):
+            _assert_reports_partition(live + rest, live, rest + [node])
+    for node in rest:
+        reduced = [other for other in rest if other != node]
+        with pytest.raises(AssertionError):
+            _assert_reports_partition(live + reduced, live, reduced)
+
+
 def test_five_ignores_partition_live_stack_from_the_reports_collection():
     code, full, command = _reports_collection(None)
     live_code, live, live_command = _reports_collection("requires_live_stack")
@@ -2090,13 +2139,7 @@ def test_five_ignores_partition_live_stack_from_the_reports_collection():
             if arg.startswith("--ignore=")
         )
     assert (code, live_code, rest_code) == (0, 0, 0)
-    assert tuple(live) == LIVE_NODE_IDS
-    assert MIXED_MODULE_REMAINS in rest
-    assert MIXED_MODULE_REMAINS not in live
-    assert set(LIVE_NODE_IDS).isdisjoint(rest)
-    assert set(live).isdisjoint(rest)
-    assert set(live) | set(rest) == set(full)
-    assert len(live) + len(rest) == len(full) == len(set(full))
+    _assert_reports_partition(full, live, rest)
     root = Path(__file__).resolve().parents[2]
     for path in IMPORT_EXIT_IGNORES:
         assert (root / path).is_file()

@@ -1,0 +1,144 @@
+..................                  [100%]
+=================================== FAILURES ===================================
+_ RiskMapRefreshTests.test_malformed_role_maps_cannot_masquerade_as_absent (value='None') _
+reports/tests/test_agentic_risk_inventory.py:336: in test_malformed_role_maps_cannot_masquerade_as_absent
+    with self.subTest(value=value), self.assertRaises(SystemExit):
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: SystemExit not raised
+_ RiskMapRefreshTests.test_malformed_role_maps_cannot_masquerade_as_absent (value="{AgentRole.UNKNOWN: ('a',)}") _
+reports/tests/test_agentic_risk_inventory.py:336: in test_malformed_role_maps_cannot_masquerade_as_absent
+    with self.subTest(value=value), self.assertRaises(SystemExit):
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: SystemExit not raised
+_ RiskMapRefreshTests.test_malformed_role_maps_cannot_masquerade_as_absent (value='{AgentRole.POLICY: (1,)}') _
+reports/tests/test_agentic_risk_inventory.py:336: in test_malformed_role_maps_cannot_masquerade_as_absent
+    with self.subTest(value=value), self.assertRaises(SystemExit):
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: SystemExit not raised
+_ RiskMapRefreshTests.test_malformed_role_maps_cannot_masquerade_as_absent (value="{AgentRole.POLICY: ('a',), AgentRole.POLICY: ()}") _
+reports/tests/test_agentic_risk_inventory.py:336: in test_malformed_role_maps_cannot_masquerade_as_absent
+    with self.subTest(value=value), self.assertRaises(SystemExit):
+                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: SystemExit not raised
+_ RiskMapRefreshTests.test_strict_json_is_shared_by_the_task_and_tool_readers (path='EXECUTION_STATE.json', value=b'NaN') _
+reports/tests/test_agentic_risk_inventory.py:325: in test_strict_json_is_shared_by_the_task_and_tool_readers
+    with self.assertRaises(SystemExit):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: SystemExit not raised
+_ RiskMapRefreshTests.test_strict_json_is_shared_by_the_task_and_tool_readers (path='tools.json', value=b'NaN') _
+reports/tests/test_agentic_risk_inventory.py:325: in test_strict_json_is_shared_by_the_task_and_tool_readers
+    with self.assertRaises(SystemExit):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: SystemExit not raised
+_ RiskMapRefreshTests.test_strict_json_is_shared_by_the_task_and_tool_readers (path='EXECUTION_STATE.json', value=b'Infinity') _
+reports/tests/test_agentic_risk_inventory.py:325: in test_strict_json_is_shared_by_the_task_and_tool_readers
+    with self.assertRaises(SystemExit):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: SystemExit not raised
+_ RiskMapRefreshTests.test_strict_json_is_shared_by_the_task_and_tool_readers (path='tools.json', value=b'Infinity') _
+reports/tests/test_agentic_risk_inventory.py:325: in test_strict_json_is_shared_by_the_task_and_tool_readers
+    with self.assertRaises(SystemExit):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: SystemExit not raised
+_ RiskMapRefreshTests.test_strict_json_is_shared_by_the_task_and_tool_readers (path='EXECUTION_STATE.json', value=b'-Infinity') _
+reports/tests/test_agentic_risk_inventory.py:325: in test_strict_json_is_shared_by_the_task_and_tool_readers
+    with self.assertRaises(SystemExit):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: SystemExit not raised
+_ RiskMapRefreshTests.test_strict_json_is_shared_by_the_task_and_tool_readers (path='tools.json', value=b'-Infinity') _
+reports/tests/test_agentic_risk_inventory.py:325: in test_strict_json_is_shared_by_the_task_and_tool_readers
+    with self.assertRaises(SystemExit):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: SystemExit not raised
+_ RiskMapRefreshTests.test_strict_json_is_shared_by_the_task_and_tool_readers (path='EXECUTION_STATE.json', value=b'1e400') _
+reports/tests/test_agentic_risk_inventory.py:325: in test_strict_json_is_shared_by_the_task_and_tool_readers
+    with self.assertRaises(SystemExit):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: SystemExit not raised
+_ RiskMapRefreshTests.test_strict_json_is_shared_by_the_task_and_tool_readers (path='tools.json', value=b'1e400') _
+reports/tests/test_agentic_risk_inventory.py:325: in test_strict_json_is_shared_by_the_task_and_tool_readers
+    with self.assertRaises(SystemExit):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: SystemExit not raised
+_ RiskMapRefreshTests.test_strict_json_is_shared_by_the_task_and_tool_readers (path='EXECUTION_STATE.json', value=b'{"a":1,"a":2}') _
+reports/tests/test_agentic_risk_inventory.py:325: in test_strict_json_is_shared_by_the_task_and_tool_readers
+    with self.assertRaises(SystemExit):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: SystemExit not raised
+_ RiskMapRefreshTests.test_strict_json_is_shared_by_the_task_and_tool_readers (path='tools.json', value=b'{"a":1,"a":2}') _
+reports/tests/test_agentic_risk_inventory.py:325: in test_strict_json_is_shared_by_the_task_and_tool_readers
+    with self.assertRaises(SystemExit):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: SystemExit not raised
+_ RiskMapRefreshTests.test_strict_json_is_shared_by_the_task_and_tool_readers (path='EXECUTION_STATE.json', value=b'"\xff"') _
+reports/tests/test_agentic_risk_inventory.py:326: in test_strict_json_is_shared_by_the_task_and_tool_readers
+    reader(self.root)
+scripts/generate_agentic_risk_inventory.py:345: in _completed
+    payload = json.loads(_text(root / STATE))
+                         ^^^^^^^^^^^^^^^^^^^
+scripts/generate_agentic_risk_inventory.py:97: in _text
+    return path.read_text(encoding="utf-8")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/pathlib.py:1028: in read_text
+    return f.read()
+           ^^^^^^^^
+<frozen codecs>:322: in decode
+    ???
+E   UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 39: invalid start byte
+_ RiskMapRefreshTests.test_strict_json_is_shared_by_the_task_and_tool_readers (path='tools.json', value=b'"\xff"') _
+reports/tests/test_agentic_risk_inventory.py:326: in test_strict_json_is_shared_by_the_task_and_tool_readers
+    reader(self.root)
+scripts/generate_agentic_risk_inventory.py:296: in scan_tools
+    payload = json.loads(_text(path))
+                         ^^^^^^^^^^^
+scripts/generate_agentic_risk_inventory.py:97: in _text
+    return path.read_text(encoding="utf-8")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/pathlib.py:1028: in read_text
+    return f.read()
+           ^^^^^^^^
+<frozen codecs>:322: in decode
+    ???
+E   UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 39: invalid start byte
+_ RiskMapRefreshTests.test_tool_binding_cannot_override_or_erase_the_approval (changes={'approval': {}}, side=0) _
+reports/tests/test_agentic_risk_inventory.py:394: in test_tool_binding_cannot_override_or_erase_the_approval
+    with self.assertRaises(SystemExit):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: SystemExit not raised
+_ RiskMapRefreshTests.test_tool_binding_cannot_override_or_erase_the_approval (changes={'approval': {'mode': True}}, side=0) _
+reports/tests/test_agentic_risk_inventory.py:394: in test_tool_binding_cannot_override_or_erase_the_approval
+    with self.assertRaises(SystemExit):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: SystemExit not raised
+_ RiskMapRefreshTests.test_tool_binding_cannot_override_or_erase_the_approval (changes={'risk_class': 'unknown'}, side=0) _
+reports/tests/test_agentic_risk_inventory.py:394: in test_tool_binding_cannot_override_or_erase_the_approval
+    with self.assertRaises(SystemExit):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: SystemExit not raised
+_ RiskMapRefreshTests.test_tool_binding_cannot_override_or_erase_the_approval (changes={'effect_class': ''}, side=0) _
+reports/tests/test_agentic_risk_inventory.py:394: in test_tool_binding_cannot_override_or_erase_the_approval
+    with self.assertRaises(SystemExit):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: SystemExit not raised
+=========================== short test summary info ============================
+SUBFAILED(value='None') reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_malformed_role_maps_cannot_masquerade_as_absent
+SUBFAILED(value="{AgentRole.UNKNOWN: ('a',)}") reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_malformed_role_maps_cannot_masquerade_as_absent
+SUBFAILED(value='{AgentRole.POLICY: (1,)}') reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_malformed_role_maps_cannot_masquerade_as_absent
+SUBFAILED(value="{AgentRole.POLICY: ('a',), AgentRole.POLICY: ()}") reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_malformed_role_maps_cannot_masquerade_as_absent
+SUBFAILED(path='EXECUTION_STATE.json', value=b'NaN') reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_strict_json_is_shared_by_the_task_and_tool_readers
+SUBFAILED(path='tools.json', value=b'NaN') reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_strict_json_is_shared_by_the_task_and_tool_readers
+SUBFAILED(path='EXECUTION_STATE.json', value=b'Infinity') reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_strict_json_is_shared_by_the_task_and_tool_readers
+SUBFAILED(path='tools.json', value=b'Infinity') reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_strict_json_is_shared_by_the_task_and_tool_readers
+SUBFAILED(path='EXECUTION_STATE.json', value=b'-Infinity') reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_strict_json_is_shared_by_the_task_and_tool_readers
+SUBFAILED(path='tools.json', value=b'-Infinity') reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_strict_json_is_shared_by_the_task_and_tool_readers
+SUBFAILED(path='EXECUTION_STATE.json', value=b'1e400') reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_strict_json_is_shared_by_the_task_and_tool_readers
+SUBFAILED(path='tools.json', value=b'1e400') reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_strict_json_is_shared_by_the_task_and_tool_readers
+SUBFAILED(path='EXECUTION_STATE.json', value=b'{"a":1,"a":2}') reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_strict_json_is_shared_by_the_task_and_tool_readers
+SUBFAILED(path='tools.json', value=b'{"a":1,"a":2}') reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_strict_json_is_shared_by_the_task_and_tool_readers
+SUBFAILED(path='EXECUTION_STATE.json', value=b'"\xff"') reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_strict_json_is_shared_by_the_task_and_tool_readers
+SUBFAILED(path='tools.json', value=b'"\xff"') reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_strict_json_is_shared_by_the_task_and_tool_readers
+SUBFAILED(changes={'approval': {}}, side=0) reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_tool_binding_cannot_override_or_erase_the_approval
+SUBFAILED(changes={'approval': {'mode': True}}, side=0) reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_tool_binding_cannot_override_or_erase_the_approval
+SUBFAILED(changes={'risk_class': 'unknown'}, side=0) reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_tool_binding_cannot_override_or_erase_the_approval
+SUBFAILED(changes={'effect_class': ''}, side=0) reports/tests/test_agentic_risk_inventory.py::RiskMapRefreshTests::test_tool_binding_cannot_override_or_erase_the_approval
+20 failed, 18 passed, 17 subtests passed in 0.64s

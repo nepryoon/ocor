@@ -1,0 +1,836 @@
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF.FFFFFFFFFF..FFFFFFF [ 60%]
+FFFFFFFFFFFFFF.FFFFFFFFFFFFFFFFFFF...FFF.FFFFFFF                         [100%]
+=================================== FAILURES ===================================
+________________ test_ownership_inventory_rows[null-containers] ________________
+reports/tests/test_qualifying_campaign_guard.py:3469: in test_ownership_inventory_rows
+    with pytest.raises(ci.BootstrapError, match="inventory"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+_________________ test_ownership_inventory_rows[null-networks] _________________
+reports/tests/test_qualifying_campaign_guard.py:3469: in test_ownership_inventory_rows
+    with pytest.raises(ci.BootstrapError, match="inventory"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+_______________ test_ownership_inventory_rows[false-containers] ________________
+reports/tests/test_qualifying_campaign_guard.py:3469: in test_ownership_inventory_rows
+    with pytest.raises(ci.BootstrapError, match="inventory"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+________________ test_ownership_inventory_rows[false-networks] _________________
+reports/tests/test_qualifying_campaign_guard.py:3469: in test_ownership_inventory_rows
+    with pytest.raises(ci.BootstrapError, match="inventory"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+_________________ test_ownership_inventory_rows[[]-containers] _________________
+reports/tests/test_qualifying_campaign_guard.py:3469: in test_ownership_inventory_rows
+    with pytest.raises(ci.BootstrapError, match="inventory"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+__________________ test_ownership_inventory_rows[[]-networks] __________________
+reports/tests/test_qualifying_campaign_guard.py:3469: in test_ownership_inventory_rows
+    with pytest.raises(ci.BootstrapError, match="inventory"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+_________________ test_ownership_inventory_rows[{}-containers] _________________
+reports/tests/test_qualifying_campaign_guard.py:3469: in test_ownership_inventory_rows
+    with pytest.raises(ci.BootstrapError, match="inventory"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+__________________ test_ownership_inventory_rows[{}-networks] __________________
+reports/tests/test_qualifying_campaign_guard.py:3469: in test_ownership_inventory_rows
+    with pytest.raises(ci.BootstrapError, match="inventory"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+_________________ test_ownership_inventory_rows[0-containers] __________________
+reports/tests/test_qualifying_campaign_guard.py:3469: in test_ownership_inventory_rows
+    with pytest.raises(ci.BootstrapError, match="inventory"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+__________________ test_ownership_inventory_rows[0-networks] ___________________
+reports/tests/test_qualifying_campaign_guard.py:3469: in test_ownership_inventory_rows
+    with pytest.raises(ci.BootstrapError, match="inventory"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+_________________ test_ownership_inventory_rows[1-containers] __________________
+reports/tests/test_qualifying_campaign_guard.py:3470: in test_ownership_inventory_rows
+    ci.session_inventory(tmp_path)
+scripts/bootstrap_ci_environment.py:128: in session_inventory
+    return {"containers": {row["ID"]: row["Names"] for line in containers.splitlines() if (row := json.loads(line))},
+                           ^^^^^^^^^
+E   TypeError: 'int' object is not subscriptable
+__________________ test_ownership_inventory_rows[1-networks] ___________________
+reports/tests/test_qualifying_campaign_guard.py:3470: in test_ownership_inventory_rows
+    ci.session_inventory(tmp_path)
+scripts/bootstrap_ci_environment.py:130: in session_inventory
+    "networks": {row["ID"]: row["Name"] for line in execute(repository, ["docker", "network", "ls", "--no-trunc", "--format", "{{json .}}"], "session network inventory", 10).splitlines() if (row := json.loads(line))}}
+                 ^^^^^^^^^
+E   TypeError: 'int' object is not subscriptable
+_________________ test_ownership_inventory_rows[\n-containers] _________________
+reports/tests/test_qualifying_campaign_guard.py:3470: in test_ownership_inventory_rows
+    ci.session_inventory(tmp_path)
+scripts/bootstrap_ci_environment.py:128: in session_inventory
+    return {"containers": {row["ID"]: row["Names"] for line in containers.splitlines() if (row := json.loads(line))},
+                                                                                                  ^^^^^^^^^^^^^^^^
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/json/__init__.py:346: in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/json/decoder.py:338: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/json/decoder.py:356: in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+E   json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+__________________ test_ownership_inventory_rows[\n-networks] __________________
+reports/tests/test_qualifying_campaign_guard.py:3470: in test_ownership_inventory_rows
+    ci.session_inventory(tmp_path)
+scripts/bootstrap_ci_environment.py:130: in session_inventory
+    "networks": {row["ID"]: row["Name"] for line in execute(repository, ["docker", "network", "ls", "--no-trunc", "--format", "{{json .}}"], "session network inventory", 10).splitlines() if (row := json.loads(line))}}
+                                                                                                                                                                                                      ^^^^^^^^^^^^^^^^
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/json/__init__.py:346: in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/json/decoder.py:338: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/json/decoder.py:356: in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+E   json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+_____________ test_ownership_inventory_rows[{"ID":"a"}-containers] _____________
+reports/tests/test_qualifying_campaign_guard.py:3470: in test_ownership_inventory_rows
+    ci.session_inventory(tmp_path)
+scripts/bootstrap_ci_environment.py:128: in session_inventory
+    return {"containers": {row["ID"]: row["Names"] for line in containers.splitlines() if (row := json.loads(line))},
+                                      ^^^^^^^^^^^^
+E   KeyError: 'Names'
+______________ test_ownership_inventory_rows[{"ID":"a"}-networks] ______________
+reports/tests/test_qualifying_campaign_guard.py:3470: in test_ownership_inventory_rows
+    ci.session_inventory(tmp_path)
+scripts/bootstrap_ci_environment.py:130: in session_inventory
+    "networks": {row["ID"]: row["Name"] for line in execute(repository, ["docker", "network", "ls", "--no-trunc", "--format", "{{json .}}"], "session network inventory", 10).splitlines() if (row := json.loads(line))}}
+                            ^^^^^^^^^^^
+E   KeyError: 'Name'
+______ test_ownership_inventory_rows[{"ID":"a","NAME":false}-containers] _______
+reports/tests/test_qualifying_campaign_guard.py:3469: in test_ownership_inventory_rows
+    with pytest.raises(ci.BootstrapError, match="inventory"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+_______ test_ownership_inventory_rows[{"ID":"a","NAME":false}-networks] ________
+reports/tests/test_qualifying_campaign_guard.py:3469: in test_ownership_inventory_rows
+    with pytest.raises(ci.BootstrapError, match="inventory"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+_______ test_ownership_inventory_rows[{"ID":true,"NAME":"x"}-containers] _______
+reports/tests/test_qualifying_campaign_guard.py:3469: in test_ownership_inventory_rows
+    with pytest.raises(ci.BootstrapError, match="inventory"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+________ test_ownership_inventory_rows[{"ID":true,"NAME":"x"}-networks] ________
+reports/tests/test_qualifying_campaign_guard.py:3469: in test_ownership_inventory_rows
+    with pytest.raises(ci.BootstrapError, match="inventory"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+________ test_ownership_inventory_rows[{"ID":"","NAME":"x"}-containers] ________
+reports/tests/test_qualifying_campaign_guard.py:3469: in test_ownership_inventory_rows
+    with pytest.raises(ci.BootstrapError, match="inventory"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+_________ test_ownership_inventory_rows[{"ID":"","NAME":"x"}-networks] _________
+reports/tests/test_qualifying_campaign_guard.py:3469: in test_ownership_inventory_rows
+    with pytest.raises(ci.BootstrapError, match="inventory"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+_______ test_ownership_inventory_rows[{"ID":"-f","NAME":"x"}-containers] _______
+reports/tests/test_qualifying_campaign_guard.py:3469: in test_ownership_inventory_rows
+    with pytest.raises(ci.BootstrapError, match="inventory"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+________ test_ownership_inventory_rows[{"ID":"-f","NAME":"x"}-networks] ________
+reports/tests/test_qualifying_campaign_guard.py:3469: in test_ownership_inventory_rows
+    with pytest.raises(ci.BootstrapError, match="inventory"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+_______ test_ownership_inventory_rows[{"ID":"a","NAME":" "}-containers] ________
+reports/tests/test_qualifying_campaign_guard.py:3469: in test_ownership_inventory_rows
+    with pytest.raises(ci.BootstrapError, match="inventory"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+________ test_ownership_inventory_rows[{"ID":"a","NAME":" "}-networks] _________
+reports/tests/test_qualifying_campaign_guard.py:3469: in test_ownership_inventory_rows
+    with pytest.raises(ci.BootstrapError, match="inventory"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+___ test_ownership_inventory_rows[{"ID":"a","ID":"b","NAME":"x"}-containers] ___
+reports/tests/test_qualifying_campaign_guard.py:3469: in test_ownership_inventory_rows
+    with pytest.raises(ci.BootstrapError, match="inventory"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+____ test_ownership_inventory_rows[{"ID":"a","ID":"b","NAME":"x"}-networks] ____
+reports/tests/test_qualifying_campaign_guard.py:3469: in test_ownership_inventory_rows
+    with pytest.raises(ci.BootstrapError, match="inventory"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+_ test_ownership_inventory_rows[{"ID":"a","NAME":"x","info":{"a":1,"a":2}}-containers] _
+reports/tests/test_qualifying_campaign_guard.py:3469: in test_ownership_inventory_rows
+    with pytest.raises(ci.BootstrapError, match="inventory"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+_ test_ownership_inventory_rows[{"ID":"a","NAME":"x","info":{"a":1,"a":2}}-networks] _
+reports/tests/test_qualifying_campaign_guard.py:3469: in test_ownership_inventory_rows
+    with pytest.raises(ci.BootstrapError, match="inventory"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+_ test_ownership_inventory_rows[{"ID":"a","NAME":"x","info":[NaN]}-containers] _
+reports/tests/test_qualifying_campaign_guard.py:3469: in test_ownership_inventory_rows
+    with pytest.raises(ci.BootstrapError, match="inventory"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+__ test_ownership_inventory_rows[{"ID":"a","NAME":"x","info":[NaN]}-networks] __
+reports/tests/test_qualifying_campaign_guard.py:3469: in test_ownership_inventory_rows
+    with pytest.raises(ci.BootstrapError, match="inventory"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+_ test_ownership_inventory_rows[{"ID":"a","NAME":"x","info":[1e999]}-containers] _
+reports/tests/test_qualifying_campaign_guard.py:3469: in test_ownership_inventory_rows
+    with pytest.raises(ci.BootstrapError, match="inventory"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+_ test_ownership_inventory_rows[{"ID":"a","NAME":"x","info":[1e999]}-networks] _
+reports/tests/test_qualifying_campaign_guard.py:3469: in test_ownership_inventory_rows
+    with pytest.raises(ci.BootstrapError, match="inventory"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+_ test_ownership_inventory_rows[{"ID":"a","NAME":"x","info":-Infinity}-containers] _
+reports/tests/test_qualifying_campaign_guard.py:3469: in test_ownership_inventory_rows
+    with pytest.raises(ci.BootstrapError, match="inventory"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+_ test_ownership_inventory_rows[{"ID":"a","NAME":"x","info":-Infinity}-networks] _
+reports/tests/test_qualifying_campaign_guard.py:3469: in test_ownership_inventory_rows
+    with pytest.raises(ci.BootstrapError, match="inventory"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+_ test_ownership_inventory_rows[{"ID":"a","NAME":"x"}\n{"ID":"a","NAME":"y"}-containers] _
+reports/tests/test_qualifying_campaign_guard.py:3469: in test_ownership_inventory_rows
+    with pytest.raises(ci.BootstrapError, match="inventory"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+_ test_ownership_inventory_rows[{"ID":"a","NAME":"x"}\n{"ID":"a","NAME":"y"}-networks] _
+reports/tests/test_qualifying_campaign_guard.py:3469: in test_ownership_inventory_rows
+    with pytest.raises(ci.BootstrapError, match="inventory"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+_ test_ownership_inventory_rows[{"ID":"a","NAME":"x"}\n{"ID":"b","NAME":"x"}-containers] _
+reports/tests/test_qualifying_campaign_guard.py:3469: in test_ownership_inventory_rows
+    with pytest.raises(ci.BootstrapError, match="inventory"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+_ test_ownership_inventory_rows[{"ID":"a","NAME":"x"}\n{"ID":"b","NAME":"x"}-networks] _
+reports/tests/test_qualifying_campaign_guard.py:3469: in test_ownership_inventory_rows
+    with pytest.raises(ci.BootstrapError, match="inventory"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+________________ test_ownership_inventory_volume_names[v\nv\n] _________________
+reports/tests/test_qualifying_campaign_guard.py:3478: in test_ownership_inventory_volume_names
+    with pytest.raises(ci.BootstrapError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+__________________ test_ownership_inventory_volume_names[a b] __________________
+reports/tests/test_qualifying_campaign_guard.py:3478: in test_ownership_inventory_volume_names
+    with pytest.raises(ci.BootstrapError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+_______________ test_ownership_inventory_volume_names[ --force] ________________
+reports/tests/test_qualifying_campaign_guard.py:3478: in test_ownership_inventory_volume_names
+    with pytest.raises(ci.BootstrapError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+__________________ test_ownership_inventory_volume_names[\n] ___________________
+reports/tests/test_qualifying_campaign_guard.py:3478: in test_ownership_inventory_volume_names
+    with pytest.raises(ci.BootstrapError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+_________________ test_ownership_inventory_volume_names[v\n\n] _________________
+reports/tests/test_qualifying_campaign_guard.py:3478: in test_ownership_inventory_volume_names
+    with pytest.raises(ci.BootstrapError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+________________ test_ownership_inventory_volume_names[v/other] ________________
+reports/tests/test_qualifying_campaign_guard.py:3478: in test_ownership_inventory_volume_names
+    with pytest.raises(ci.BootstrapError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+___________ test_ownership_inventory_extensions_and_command_failure ____________
+reports/tests/test_qualifying_campaign_guard.py:3493: in test_ownership_inventory_extensions_and_command_failure
+    ci.session_inventory(tmp_path)
+scripts/bootstrap_ci_environment.py:127: in session_inventory
+    containers = execute(repository, ["docker", "ps", "-a", "--no-trunc", "--format", "{{json .}}"], "session container inventory", 10)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+reports/tests/test_qualifying_campaign_guard.py:3489: in fault
+    raise UnicodeDecodeError("utf-8", b"\xff", 0, 1, "private-marker")
+E   UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 0: private-marker
+_________ test_ownership_invalid_before_any_removal[duplicate-before] __________
+reports/tests/test_qualifying_campaign_guard.py:3565: in test_ownership_invalid_before_any_removal
+    assert not calls
+E   AssertionError: assert not [['docker', 'rm', '--force', '--volumes', 'c'], ['docker', 'volume', 'rm', 'v'], ['docker', 'network', 'rm', 'n']]
+----------------------------- Captured stdout call -----------------------------
+{"operation": "session resource residual", "residual": {"containers": ["c"], "volumes": ["v"], "networks": ["n"]}, "errors": [], "status": "FAIL"}
+_________ test_ownership_invalid_before_any_removal[duplicate-capture] _________
+reports/tests/test_qualifying_campaign_guard.py:3565: in test_ownership_invalid_before_any_removal
+    assert not calls
+E   AssertionError: assert not [['docker', 'rm', '--force', '--volumes', 'c'], ['docker', 'volume', 'rm', 'v'], ['docker', 'network', 'rm', 'n']]
+----------------------------- Captured stdout call -----------------------------
+{"operation": "session resource residual", "residual": {"containers": ["c"], "volumes": ["v"], "networks": ["n"]}, "errors": [], "status": "FAIL"}
+___________ test_ownership_invalid_before_any_removal[duplicate-id] ____________
+reports/tests/test_qualifying_campaign_guard.py:3565: in test_ownership_invalid_before_any_removal
+    assert not calls
+E   AssertionError: assert not [['docker', 'rm', '--force', '--volumes', 'c'], ['docker', 'volume', 'rm', 'v'], ['docker', 'network', 'rm', 'n']]
+----------------------------- Captured stdout call -----------------------------
+{"operation": "session resource residual", "residual": {"containers": ["c"], "volumes": ["v"], "networks": ["n"]}, "errors": [], "status": "FAIL"}
+___________ test_ownership_invalid_before_any_removal[invalid-bytes] ___________
+reports/tests/test_qualifying_campaign_guard.py:3564: in test_ownership_invalid_before_any_removal
+    ci.cleanup_session_resources(tmp_path)
+scripts/bootstrap_ci_environment.py:344: in cleanup_session_resources
+    record = json.loads(path.read_text())
+                        ^^^^^^^^^^^^^^^^
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/pathlib.py:1028: in read_text
+    return f.read()
+           ^^^^^^^^
+<frozen codecs>:322: in decode
+    ???
+E   UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 293: invalid start byte
+_____________ test_ownership_invalid_before_any_removal[nonfinite] _____________
+reports/tests/test_qualifying_campaign_guard.py:3565: in test_ownership_invalid_before_any_removal
+    assert not calls
+E   AssertionError: assert not [['docker', 'rm', '--force', '--volumes', 'c'], ['docker', 'volume', 'rm', 'v'], ['docker', 'network', 'rm', 'n']]
+----------------------------- Captured stdout call -----------------------------
+{"operation": "session resource residual", "residual": {"containers": ["c"], "volumes": ["v"], "networks": ["n"]}, "errors": [Infinity], "status": "FAIL"}
+_______________ test_ownership_invalid_before_any_removal[extra] _______________
+reports/tests/test_qualifying_campaign_guard.py:3565: in test_ownership_invalid_before_any_removal
+    assert not calls
+E   AssertionError: assert not [['docker', 'rm', '--force', '--volumes', 'c'], ['docker', 'volume', 'rm', 'v'], ['docker', 'network', 'rm', 'n']]
+----------------------------- Captured stdout call -----------------------------
+{"operation": "session resource residual", "residual": {"containers": ["c"], "volumes": ["v"], "networks": ["n"]}, "errors": [], "status": "FAIL"}
+________ test_ownership_invalid_before_any_removal[no-capture-partial] _________
+reports/tests/test_qualifying_campaign_guard.py:3565: in test_ownership_invalid_before_any_removal
+    assert not calls
+E   AssertionError: assert not [['docker', 'rm', '--force', '--volumes', 'c'], ['docker', 'volume', 'rm', 'v'], ['docker', 'network', 'rm', 'n']]
+----------------------------- Captured stdout call -----------------------------
+{"operation": "session resource residual", "residual": {"containers": ["c"], "volumes": ["v"], "networks": ["n"]}, "errors": [], "status": "FAIL"}
+_______ test_ownership_invalid_before_any_removal[short-with-container] ________
+reports/tests/test_qualifying_campaign_guard.py:3565: in test_ownership_invalid_before_any_removal
+    assert not calls
+E   AssertionError: assert not [['docker', 'rm', '--force', '--volumes', 'c'], ['docker', 'volume', 'rm', 'v']]
+----------------------------- Captured stdout call -----------------------------
+{"operation": "session resource residual", "residual": {"containers": ["c"], "volumes": ["v"], "networks": []}, "errors": [], "status": "FAIL"}
+_________ test_ownership_invalid_before_any_removal[short-with-extra] __________
+reports/tests/test_qualifying_campaign_guard.py:3565: in test_ownership_invalid_before_any_removal
+    assert not calls
+E   AssertionError: assert not [['docker', 'volume', 'rm', 'v']]
+----------------------------- Captured stdout call -----------------------------
+{"operation": "session resource residual", "residual": {"containers": [], "volumes": ["v"], "networks": []}, "errors": [], "status": "FAIL"}
+___________ test_ownership_invalid_before_any_removal[no-repository] ___________
+reports/tests/test_qualifying_campaign_guard.py:3564: in test_ownership_invalid_before_any_removal
+    ci.cleanup_session_resources(tmp_path)
+scripts/bootstrap_ci_environment.py:349: in cleanup_session_resources
+    if record["repository"] != str(repository.resolve()):
+       ^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'repository'
+___________ test_ownership_invalid_before_any_removal[no-resources] ____________
+reports/tests/test_qualifying_campaign_guard.py:3564: in test_ownership_invalid_before_any_removal
+    ci.cleanup_session_resources(tmp_path)
+scripts/bootstrap_ci_environment.py:351: in cleanup_session_resources
+    resources = record["resources"]
+                ^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'resources'
+_____________ test_ownership_invalid_before_any_removal[no-errors] _____________
+reports/tests/test_qualifying_campaign_guard.py:3565: in test_ownership_invalid_before_any_removal
+    assert not calls
+E   AssertionError: assert not [['docker', 'rm', '--force', '--volumes', 'c'], ['docker', 'volume', 'rm', 'v'], ['docker', 'network', 'rm', 'n']]
+----------------------------- Captured stdout call -----------------------------
+{"operation": "session resource residual", "residual": {"containers": ["c"], "volumes": ["v"], "networks": ["n"]}, "errors": [], "status": "FAIL"}
+_______ test_ownership_invalid_before_any_removal[no-before_containers] ________
+reports/tests/test_qualifying_campaign_guard.py:3565: in test_ownership_invalid_before_any_removal
+    assert not calls
+E   AssertionError: assert not [['docker', 'rm', '--force', '--volumes', 'c'], ['docker', 'volume', 'rm', 'v'], ['docker', 'network', 'rm', 'n']]
+----------------------------- Captured stdout call -----------------------------
+{"operation": "session resource residual", "residual": {"containers": ["c"], "volumes": ["v"], "networks": ["n"]}, "errors": [], "status": "FAIL"}
+_________ test_ownership_invalid_before_any_removal[no-before_volumes] _________
+reports/tests/test_qualifying_campaign_guard.py:3564: in test_ownership_invalid_before_any_removal
+    ci.cleanup_session_resources(tmp_path)
+scripts/bootstrap_ci_environment.py:364: in cleanup_session_resources
+    volumes = set(resources["volumes"]) - set(record["before_volumes"])
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'before_volumes'
+________ test_ownership_invalid_before_any_removal[no-before_networks] _________
+reports/tests/test_qualifying_campaign_guard.py:3565: in test_ownership_invalid_before_any_removal
+    assert not calls
+E   AssertionError: assert not [['docker', 'rm', '--force', '--volumes', 'c'], ['docker', 'volume', 'rm', 'v'], ['docker', 'network', 'rm', 'n']]
+----------------------------- Captured stdout call -----------------------------
+{"operation": "session resource residual", "residual": {"containers": ["c"], "volumes": ["v"], "networks": ["n"]}, "errors": [], "status": "FAIL"}
+_________ test_ownership_invalid_before_any_removal[not-started-owned] _________
+reports/tests/test_qualifying_campaign_guard.py:3565: in test_ownership_invalid_before_any_removal
+    assert not calls
+E   AssertionError: assert not [['docker', 'rm', '--force', '--volumes', 'c'], ['docker', 'volume', 'rm', 'v'], ['docker', 'network', 'rm', 'n']]
+----------------------------- Captured stdout call -----------------------------
+{"operation": "session resource residual", "residual": {"containers": ["c"], "volumes": ["v"], "networks": ["n"]}, "errors": ["startup: OSError"], "status": "FAIL"}
+__________ test_ownership_invalid_before_any_removal[complete-errors] __________
+reports/tests/test_qualifying_campaign_guard.py:3565: in test_ownership_invalid_before_any_removal
+    assert not calls
+E   AssertionError: assert not [['docker', 'rm', '--force', '--volumes', 'c'], ['docker', 'volume', 'rm', 'v'], ['docker', 'network', 'rm', 'n']]
+----------------------------- Captured stdout call -----------------------------
+{"operation": "session resource residual", "residual": {"containers": ["c"], "volumes": ["v"], "networks": ["n"]}, "errors": ["event: ValueError"], "status": "FAIL"}
+____________ test_ownership_invalid_before_any_removal[bad-errors] _____________
+reports/tests/test_qualifying_campaign_guard.py:3565: in test_ownership_invalid_before_any_removal
+    assert not calls
+E   AssertionError: assert not [['docker', 'rm', '--force', '--volumes', 'c'], ['docker', 'volume', 'rm', 'v'], ['docker', 'network', 'rm', 'n']]
+----------------------------- Captured stdout call -----------------------------
+{"operation": "session resource residual", "residual": {"containers": ["c"], "volumes": ["v"], "networks": ["n"]}, "errors": [], "status": "FAIL"}
+____________ test_ownership_invalid_before_any_removal[empty-error] ____________
+reports/tests/test_qualifying_campaign_guard.py:3565: in test_ownership_invalid_before_any_removal
+    assert not calls
+E   AssertionError: assert not [['docker', 'rm', '--force', '--volumes', 'c'], ['docker', 'volume', 'rm', 'v'], ['docker', 'network', 'rm', 'n']]
+----------------------------- Captured stdout call -----------------------------
+{"operation": "session resource residual", "residual": {"containers": ["c"], "volumes": ["v"], "networks": ["n"]}, "errors": [""], "status": "FAIL"}
+___________ test_ownership_invalid_before_any_removal[object-error] ____________
+reports/tests/test_qualifying_campaign_guard.py:3565: in test_ownership_invalid_before_any_removal
+    assert not calls
+E   AssertionError: assert not [['docker', 'rm', '--force', '--volumes', 'c'], ['docker', 'volume', 'rm', 'v'], ['docker', 'network', 'rm', 'n']]
+----------------------------- Captured stdout call -----------------------------
+{"operation": "session resource residual", "residual": {"containers": ["c"], "volumes": ["v"], "networks": ["n"]}, "errors": [{}], "status": "FAIL"}
+___________ test_ownership_invalid_before_any_removal[untyped-error] ___________
+reports/tests/test_qualifying_campaign_guard.py:3565: in test_ownership_invalid_before_any_removal
+    assert not calls
+E   AssertionError: assert not [['docker', 'rm', '--force', '--volumes', 'c'], ['docker', 'volume', 'rm', 'v'], ['docker', 'network', 'rm', 'n']]
+----------------------------- Captured stdout call -----------------------------
+{"operation": "session resource residual", "residual": {"containers": ["c"], "volumes": ["v"], "networks": ["n"]}, "errors": ["private-marker"], "status": "FAIL"}
+___________ test_ownership_invalid_before_any_removal[before-string] ___________
+reports/tests/test_qualifying_campaign_guard.py:3565: in test_ownership_invalid_before_any_removal
+    assert not calls
+E   AssertionError: assert not [['docker', 'rm', '--force', '--volumes', 'c'], ['docker', 'network', 'rm', 'n']]
+----------------------------- Captured stdout call -----------------------------
+{"operation": "session resource residual", "residual": {"containers": ["c"], "volumes": [], "networks": ["n"]}, "errors": [], "status": "FAIL"}
+___________ test_ownership_invalid_before_any_removal[before-number] ___________
+reports/tests/test_qualifying_campaign_guard.py:3565: in test_ownership_invalid_before_any_removal
+    assert not calls
+E   AssertionError: assert not [['docker', 'rm', '--force', '--volumes', 'c'], ['docker', 'volume', 'rm', 'v'], ['docker', 'network', 'rm', 'n']]
+----------------------------- Captured stdout call -----------------------------
+{"operation": "session resource residual", "residual": {"containers": ["c"], "volumes": ["v"], "networks": ["n"]}, "errors": [], "status": "FAIL"}
+___________ test_ownership_invalid_before_any_removal[before-repeat] ___________
+reports/tests/test_qualifying_campaign_guard.py:3565: in test_ownership_invalid_before_any_removal
+    assert not calls
+E   AssertionError: assert not [['docker', 'volume', 'rm', 'v'], ['docker', 'network', 'rm', 'n']]
+----------------------------- Captured stdout call -----------------------------
+{"operation": "session resource residual", "residual": {"containers": [], "volumes": ["v"], "networks": ["n"]}, "errors": [], "status": "FAIL"}
+__________ test_ownership_invalid_before_any_removal[resources-list] ___________
+reports/tests/test_qualifying_campaign_guard.py:3564: in test_ownership_invalid_before_any_removal
+    ci.cleanup_session_resources(tmp_path)
+scripts/bootstrap_ci_environment.py:353: in cleanup_session_resources
+    containers = {identity: name for identity, name in resources["containers"].items()
+                                                       ^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: list indices must be integers or slices, not str
+_________ test_ownership_invalid_before_any_removal[missing-networks] __________
+reports/tests/test_qualifying_campaign_guard.py:3565: in test_ownership_invalid_before_any_removal
+    assert not calls
+E   AssertionError: assert not [['docker', 'rm', '--force', '--volumes', 'c'], ['docker', 'volume', 'rm', 'v']]
+----------------------------- Captured stdout call -----------------------------
+{"operation": "session resource residual", "residual": {"containers": ["c"], "volumes": ["v"], "networks": []}, "errors": [], "status": "FAIL"}
+__________ test_ownership_invalid_before_any_removal[extra-resources] __________
+reports/tests/test_qualifying_campaign_guard.py:3565: in test_ownership_invalid_before_any_removal
+    assert not calls
+E   AssertionError: assert not [['docker', 'rm', '--force', '--volumes', 'c'], ['docker', 'volume', 'rm', 'v'], ['docker', 'network', 'rm', 'n']]
+----------------------------- Captured stdout call -----------------------------
+{"operation": "session resource residual", "residual": {"containers": ["c"], "volumes": ["v"], "networks": ["n"]}, "errors": [], "status": "FAIL"}
+__________ test_ownership_invalid_before_any_removal[bad-containers] ___________
+reports/tests/test_qualifying_campaign_guard.py:3564: in test_ownership_invalid_before_any_removal
+    ci.cleanup_session_resources(tmp_path)
+scripts/bootstrap_ci_environment.py:353: in cleanup_session_resources
+    containers = {identity: name for identity, name in resources["containers"].items()
+                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'list' object has no attribute 'items'
+____________ test_ownership_invalid_before_any_removal[bad-volumes] ____________
+reports/tests/test_qualifying_campaign_guard.py:3564: in test_ownership_invalid_before_any_removal
+    ci.cleanup_session_resources(tmp_path)
+scripts/bootstrap_ci_environment.py:364: in cleanup_session_resources
+    volumes = set(resources["volumes"]) - set(record["before_volumes"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: 'NoneType' object is not iterable
+___________ test_ownership_invalid_before_any_removal[repeat-volume] ___________
+reports/tests/test_qualifying_campaign_guard.py:3565: in test_ownership_invalid_before_any_removal
+    assert not calls
+E   AssertionError: assert not [['docker', 'rm', '--force', '--volumes', 'c'], ['docker', 'volume', 'rm', 'v'], ['docker', 'network', 'rm', 'n']]
+----------------------------- Captured stdout call -----------------------------
+{"operation": "session resource residual", "residual": {"containers": ["c"], "volumes": ["v"], "networks": ["n"]}, "errors": [], "status": "FAIL"}
+___________ test_ownership_invalid_before_any_removal[volume-option] ___________
+reports/tests/test_qualifying_campaign_guard.py:3565: in test_ownership_invalid_before_any_removal
+    assert not calls
+E   AssertionError: assert not [['docker', 'rm', '--force', '--volumes', 'c'], ['docker', 'network', 'rm', 'n']]
+----------------------------- Captured stdout call -----------------------------
+{"operation": "session resource residual", "residual": {"containers": ["c"], "volumes": [], "networks": ["n"]}, "errors": [], "status": "FAIL"}
+___________ test_ownership_invalid_before_any_removal[bad-networks] ____________
+reports/tests/test_qualifying_campaign_guard.py:3564: in test_ownership_invalid_before_any_removal
+    ci.cleanup_session_resources(tmp_path)
+scripts/bootstrap_ci_environment.py:371: in cleanup_session_resources
+    networks = {identity: name for identity, name in resources.get("networks", {}).items()
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: 'bool' object has no attribute 'items'
+_____________ test_ownership_invalid_before_any_removal[bad-name] ______________
+reports/tests/test_qualifying_campaign_guard.py:3564: in test_ownership_invalid_before_any_removal
+    ci.cleanup_session_resources(tmp_path)
+scripts/bootstrap_ci_environment.py:373: in cleanup_session_resources
+    if any(not (owned_test_name(name) or name == "kind") or current["networks"][identity] != name for identity, name in networks.items()):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+scripts/bootstrap_ci_environment.py:373: in <genexpr>
+    if any(not (owned_test_name(name) or name == "kind") or current["networks"][identity] != name for identity, name in networks.items()):
+                ^^^^^^^^^^^^^^^^^^^^^
+scripts/bootstrap_ci_environment.py:134: in owned_test_name
+    return bool(re.fullmatch(r"ocor-(?:spike|poc|c5-backbone)-[A-Za-z0-9_.-]+", name))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+~/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/re/__init__.py:172: in fullmatch
+    return _compile(pattern, flags).fullmatch(string)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: expected string or bytes-like object, got 'bool'
+______________ test_ownership_invalid_before_any_removal[foreign] ______________
+reports/tests/test_qualifying_campaign_guard.py:3565: in test_ownership_invalid_before_any_removal
+    assert not calls
+E   AssertionError: assert not [['docker', 'rm', '--force', '--volumes', 'c'], ['docker', 'volume', 'rm', 'v']]
+----------------------------- Captured stdout call -----------------------------
+{"operation": "session resource residual", "residual": {"containers": ["c"], "volumes": ["v"], "networks": []}, "errors": [], "status": "FAIL"}
+___________ test_ownership_invalid_before_any_removal[unbound-kind] ____________
+reports/tests/test_qualifying_campaign_guard.py:3565: in test_ownership_invalid_before_any_removal
+    assert not calls
+E   AssertionError: assert not [['docker', 'rm', '--force', '--volumes', 'c'], ['docker', 'volume', 'rm', 'v']]
+----------------------------- Captured stdout call -----------------------------
+{"operation": "session resource residual", "residual": {"containers": ["c"], "volumes": ["v"], "networks": []}, "errors": [], "status": "FAIL"}
+_________ test_ownership_invalid_before_any_removal[network-mismatch] __________
+reports/tests/test_qualifying_campaign_guard.py:3565: in test_ownership_invalid_before_any_removal
+    assert not calls
+E   AssertionError: assert not [['docker', 'rm', '--force', '--volumes', 'c'], ['docker', 'volume', 'rm', 'v']]
+_____________ test_ownership_invalid_before_any_removal[empty-id] ______________
+reports/tests/test_qualifying_campaign_guard.py:3565: in test_ownership_invalid_before_any_removal
+    assert not calls
+E   AssertionError: assert not [['docker', 'rm', '--force', '--volumes', 'c'], ['docker', 'volume', 'rm', 'v']]
+----------------------------- Captured stdout call -----------------------------
+{"operation": "session resource residual", "residual": {"containers": ["c"], "volumes": ["v"], "networks": []}, "errors": [], "status": "FAIL"}
+______________ test_ownership_invalid_before_any_removal[bad-id] _______________
+reports/tests/test_qualifying_campaign_guard.py:3565: in test_ownership_invalid_before_any_removal
+    assert not calls
+E   AssertionError: assert not [['docker', 'rm', '--force', '--volumes', 'c'], ['docker', 'volume', 'rm', 'v']]
+----------------------------- Captured stdout call -----------------------------
+{"operation": "session resource residual", "residual": {"containers": ["c"], "volumes": ["v"], "networks": []}, "errors": [], "status": "FAIL"}
+___________ test_ownership_invalid_before_any_removal[empty-volume] ____________
+reports/tests/test_qualifying_campaign_guard.py:3565: in test_ownership_invalid_before_any_removal
+    assert not calls
+E   AssertionError: assert not [['docker', 'rm', '--force', '--volumes', 'c'], ['docker', 'network', 'rm', 'n']]
+----------------------------- Captured stdout call -----------------------------
+{"operation": "session resource residual", "residual": {"containers": ["c"], "volumes": [], "networks": ["n"]}, "errors": [], "status": "FAIL"}
+______ test_ownership_invalid_before_any_removal[duplicate-name-current] _______
+reports/tests/test_qualifying_campaign_guard.py:3565: in test_ownership_invalid_before_any_removal
+    assert not calls
+E   AssertionError: assert not [['docker', 'rm', '--force', '--volumes', 'c'], ['docker', 'volume', 'rm', 'v'], ['docker', 'network', 'rm', 'n']]
+----------------------------- Captured stdout call -----------------------------
+{"operation": "session resource residual", "residual": {"containers": ["c"], "volumes": ["v"], "networks": ["n"]}, "errors": [], "status": "FAIL"}
+______________ test_ownership_observation_stops_at_fault[shape-0] ______________
+reports/tests/test_qualifying_campaign_guard.py:3594: in test_ownership_observation_stops_at_fault
+    with pytest.raises(ci.BootstrapError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+----------------------------- Captured stdout call -----------------------------
+{"operation": "session resource residual", "residual": {"containers": [], "volumes": [], "networks": []}, "errors": [], "status": "PASS"}
+{"operation": "teardown residual", "residual": {}, "errors": [], "status": "PASS"}
+______________ test_ownership_observation_stops_at_fault[shape-1] ______________
+reports/tests/test_qualifying_campaign_guard.py:3595: in test_ownership_observation_stops_at_fault
+    ci.teardown(tmp_path)
+scripts/bootstrap_ci_environment.py:395: in teardown
+    cleanup_session_resources(repository)
+scripts/bootstrap_ci_environment.py:365: in cleanup_session_resources
+    for volume in sorted(volumes & set(current["volumes"])):
+                                   ^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: 'NoneType' object is not iterable
+______________ test_ownership_observation_stops_at_fault[shape-2] ______________
+reports/tests/test_qualifying_campaign_guard.py:3594: in test_ownership_observation_stops_at_fault
+    with pytest.raises(ci.BootstrapError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+----------------------------- Captured stdout call -----------------------------
+{"operation": "session resource residual", "residual": {"containers": [], "volumes": [], "networks": []}, "errors": [], "status": "PASS"}
+{"operation": "teardown residual", "residual": {}, "errors": [], "status": "PASS"}
+______________ test_ownership_observation_stops_at_fault[shape-3] ______________
+reports/tests/test_qualifying_campaign_guard.py:3595: in test_ownership_observation_stops_at_fault
+    ci.teardown(tmp_path)
+scripts/bootstrap_ci_environment.py:395: in teardown
+    cleanup_session_resources(repository)
+scripts/bootstrap_ci_environment.py:382: in cleanup_session_resources
+    "volumes": sorted(volumes & set(current["volumes"])),
+                                ^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: 'NoneType' object is not iterable
+_______________ test_ownership_observation_stops_at_fault[io-0] ________________
+reports/tests/test_qualifying_campaign_guard.py:3598: in test_ownership_observation_stops_at_fault
+    assert "private-marker" not in out + str(raised.value)
+E   assert 'private-marker' not in '{"operation...ivate-marker'
+E
+E     'private-marker' is contained here:
+E       rrors": ["private-marker"], "status": "FAIL"}
+E     ?           ++++++++++++++
+E       teardown credentials absent but owned resources remain; private-marker
+_______________ test_ownership_observation_stops_at_fault[io-1] ________________
+reports/tests/test_qualifying_campaign_guard.py:3596: in test_ownership_observation_stops_at_fault
+    assert calls == _OWNERSHIP_COMMANDS[:phase]
+E   AssertionError: assert [['docker', '...olumes', 'c']] == [['docker', '...-force', 'c']]
+E
+E     At index 0 diff: ['docker', 'rm', '--force', '--volumes', 'c'] != ['docker', 'rm', '--force', 'c']
+E     Use -v to get more diff
+----------------------------- Captured stdout call -----------------------------
+{"operation": "teardown residual", "residual": {}, "errors": ["private-marker"], "status": "FAIL"}
+_______________ test_ownership_observation_stops_at_fault[io-2] ________________
+reports/tests/test_qualifying_campaign_guard.py:3596: in test_ownership_observation_stops_at_fault
+    assert calls == _OWNERSHIP_COMMANDS[:phase]
+E   AssertionError: assert [['docker', '...', 'rm', 'v']] == [['docker', '...', 'rm', 'v']]
+E
+E     At index 0 diff: ['docker', 'rm', '--force', '--volumes', 'c'] != ['docker', 'rm', '--force', 'c']
+E     Use -v to get more diff
+----------------------------- Captured stdout call -----------------------------
+{"operation": "teardown residual", "residual": {}, "errors": ["private-marker"], "status": "FAIL"}
+_______________ test_ownership_observation_stops_at_fault[io-3] ________________
+reports/tests/test_qualifying_campaign_guard.py:3596: in test_ownership_observation_stops_at_fault
+    assert calls == _OWNERSHIP_COMMANDS[:phase]
+E   AssertionError: assert [['docker', '...', 'rm', 'n']] == [['docker', '...', 'rm', 'n']]
+E
+E     At index 0 diff: ['docker', 'rm', '--force', '--volumes', 'c'] != ['docker', 'rm', '--force', 'c']
+E     Use -v to get more diff
+----------------------------- Captured stdout call -----------------------------
+{"operation": "teardown residual", "residual": {}, "errors": ["private-marker"], "status": "FAIL"}
+____________ test_ownership_observation_stops_at_fault[collision-0] ____________
+reports/tests/test_qualifying_campaign_guard.py:3594: in test_ownership_observation_stops_at_fault
+    with pytest.raises(ci.BootstrapError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+----------------------------- Captured stdout call -----------------------------
+{"operation": "session resource residual", "residual": {"containers": [], "volumes": [], "networks": []}, "errors": [], "status": "PASS"}
+{"operation": "teardown residual", "residual": {}, "errors": [], "status": "PASS"}
+____________ test_ownership_observation_stops_at_fault[collision-1] ____________
+reports/tests/test_qualifying_campaign_guard.py:3594: in test_ownership_observation_stops_at_fault
+    with pytest.raises(ci.BootstrapError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+----------------------------- Captured stdout call -----------------------------
+{"operation": "session resource residual", "residual": {"containers": [], "volumes": [], "networks": []}, "errors": [], "status": "PASS"}
+{"operation": "teardown residual", "residual": {}, "errors": [], "status": "PASS"}
+____________ test_ownership_observation_stops_at_fault[collision-2] ____________
+reports/tests/test_qualifying_campaign_guard.py:3594: in test_ownership_observation_stops_at_fault
+    with pytest.raises(ci.BootstrapError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+----------------------------- Captured stdout call -----------------------------
+{"operation": "session resource residual", "residual": {"containers": [], "volumes": [], "networks": []}, "errors": [], "status": "PASS"}
+{"operation": "teardown residual", "residual": {}, "errors": [], "status": "PASS"}
+____________ test_ownership_observation_stops_at_fault[collision-3] ____________
+reports/tests/test_qualifying_campaign_guard.py:3594: in test_ownership_observation_stops_at_fault
+    with pytest.raises(ci.BootstrapError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+----------------------------- Captured stdout call -----------------------------
+{"operation": "session resource residual", "residual": {"containers": [], "volumes": [], "networks": []}, "errors": [], "status": "PASS"}
+{"operation": "teardown residual", "residual": {}, "errors": [], "status": "PASS"}
+___________________ test_ownership_allowed_commands[current] ___________________
+reports/tests/test_qualifying_campaign_guard.py:3640: in test_ownership_allowed_commands
+    assert calls == expected
+E   AssertionError: assert [['docker', '...', 'rm', 'n']] == [['docker', '...', 'rm', 'n']]
+E
+E     At index 0 diff: ['docker', 'rm', '--force', '--volumes', 'c'] != ['docker', 'rm', '--force', 'c']
+E     Use -v to get more diff
+----------------------------- Captured stdout call -----------------------------
+{"operation": "session resource residual", "residual": {"containers": [], "volumes": [], "networks": []}, "errors": [], "status": "PASS"}
+_________________ test_ownership_allowed_commands[historical] __________________
+reports/tests/test_qualifying_campaign_guard.py:3640: in test_ownership_allowed_commands
+    assert calls == expected
+E   AssertionError: assert [['docker', '...', 'rm', 'n']] == [['docker', '...', 'rm', 'n']]
+E
+E     At index 0 diff: ['docker', 'rm', '--force', '--volumes', 'c'] != ['docker', 'rm', '--force', 'c']
+E     Use -v to get more diff
+----------------------------- Captured stdout call -----------------------------
+{"operation": "session resource residual", "residual": {"containers": [], "volumes": [], "networks": []}, "errors": [], "status": "PASS"}
+_________________ test_ownership_allowed_commands[interrupted] _________________
+reports/tests/test_qualifying_campaign_guard.py:3640: in test_ownership_allowed_commands
+    assert calls == expected
+E   AssertionError: assert [['docker', '...', 'rm', 'n']] == [['docker', '...', 'rm', 'n']]
+E
+E     At index 0 diff: ['docker', 'rm', '--force', '--volumes', 'c'] != ['docker', 'rm', '--force', 'c']
+E     Use -v to get more diff
+----------------------------- Captured stdout call -----------------------------
+{"operation": "session resource residual", "residual": {"containers": [], "volumes": [], "networks": []}, "errors": ["event: ValueError"], "status": "FAIL"}
+________________ test_ownership_allowed_commands[late-network] _________________
+reports/tests/test_qualifying_campaign_guard.py:3640: in test_ownership_allowed_commands
+    assert calls == expected
+E   AssertionError: assert [['docker', '...', 'rm', 'v']] == [['docker', '...', 'rm', 'v']]
+E
+E     At index 0 diff: ['docker', 'rm', '--force', '--volumes', 'c'] != ['docker', 'rm', '--force', 'c']
+E     Use -v to get more diff
+__________________ test_ownership_allowed_commands[appeared] ___________________
+reports/tests/test_qualifying_campaign_guard.py:3635: in test_ownership_allowed_commands
+    with pytest.raises(ci.BootstrapError) as raised:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+----------------------------- Captured stdout call -----------------------------
+{"operation": "session resource residual", "residual": {"containers": [], "volumes": [], "networks": []}, "errors": [], "status": "PASS"}
+__________________ test_ownership_allowed_commands[residual] ___________________
+reports/tests/test_qualifying_campaign_guard.py:3640: in test_ownership_allowed_commands
+    assert calls == expected
+E   AssertionError: assert [['docker', '...', 'rm', 'n']] == [['docker', '...', 'rm', 'n']]
+E
+E     At index 0 diff: ['docker', 'rm', '--force', '--volumes', 'c'] != ['docker', 'rm', '--force', 'c']
+E     Use -v to get more diff
+----------------------------- Captured stdout call -----------------------------
+{"operation": "session resource residual", "residual": {"containers": ["c"], "volumes": [], "networks": []}, "errors": [], "status": "FAIL"}
+______________ test_ownership_allowed_commands[historical-error] _______________
+reports/tests/test_qualifying_campaign_guard.py:3640: in test_ownership_allowed_commands
+    assert calls == expected
+E   AssertionError: assert [['docker', '...', 'rm', 'n']] == [['docker', '...', 'rm', 'n']]
+E
+E     At index 0 diff: ['docker', 'rm', '--force', '--volumes', 'c'] != ['docker', 'rm', '--force', 'c']
+E     Use -v to get more diff
+----------------------------- Captured stdout call -----------------------------
+{"operation": "session resource residual", "residual": {"containers": [], "volumes": [], "networks": []}, "errors": ["private-marker"], "status": "FAIL"}
+__ test_ownership_event_rejected_before_deposit[{"Type":"image","x":[1e999]}] __
+reports/tests/test_qualifying_campaign_guard.py:3652: in test_ownership_event_rejected_before_deposit
+    with pytest.raises(ci.BootstrapError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+____ test_ownership_event_rejected_before_deposit[{"Type":"image","x":NaN}] ____
+reports/tests/test_qualifying_campaign_guard.py:3652: in test_ownership_event_rejected_before_deposit
+    with pytest.raises(ci.BootstrapError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+_ test_ownership_event_rejected_before_deposit[{"Type":"volume","Action":"mount","Actor":{"ID":"v","Attributes":{"container":" "}}}] _
+reports/tests/test_qualifying_campaign_guard.py:3652: in test_ownership_event_rejected_before_deposit
+    with pytest.raises(ci.BootstrapError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+_ test_ownership_event_rejected_before_deposit[{"Type":"container","Action":"create","Actor":{"ID":"--force","Attributes":{"name":"ocor-poc-demo"}}}] _
+reports/tests/test_qualifying_campaign_guard.py:3652: in test_ownership_event_rejected_before_deposit
+    with pytest.raises(ci.BootstrapError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+___________________ test_ownership_event_binding[container] ____________________
+reports/tests/test_qualifying_campaign_guard.py:3673: in test_ownership_event_binding
+    with pytest.raises(ci.BootstrapError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+____________________ test_ownership_event_binding[network] _____________________
+reports/tests/test_qualifying_campaign_guard.py:3673: in test_ownership_event_binding
+    with pytest.raises(ci.BootstrapError):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE BootstrapError
+=========================== short test summary info ============================
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_rows[null-containers]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_rows[null-networks]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_rows[false-containers]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_rows[false-networks]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_rows[[]-containers]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_rows[[]-networks]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_rows[{}-containers]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_rows[{}-networks]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_rows[0-containers]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_rows[0-networks]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_rows[1-containers]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_rows[1-networks]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_rows[\n-containers]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_rows[\n-networks]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_rows[{"ID":"a"}-containers]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_rows[{"ID":"a"}-networks]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_rows[{"ID":"a","NAME":false}-containers]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_rows[{"ID":"a","NAME":false}-networks]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_rows[{"ID":true,"NAME":"x"}-containers]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_rows[{"ID":true,"NAME":"x"}-networks]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_rows[{"ID":"","NAME":"x"}-containers]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_rows[{"ID":"","NAME":"x"}-networks]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_rows[{"ID":"-f","NAME":"x"}-containers]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_rows[{"ID":"-f","NAME":"x"}-networks]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_rows[{"ID":"a","NAME":" "}-containers]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_rows[{"ID":"a","NAME":" "}-networks]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_rows[{"ID":"a","ID":"b","NAME":"x"}-containers]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_rows[{"ID":"a","ID":"b","NAME":"x"}-networks]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_rows[{"ID":"a","NAME":"x","info":{"a":1,"a":2}}-containers]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_rows[{"ID":"a","NAME":"x","info":{"a":1,"a":2}}-networks]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_rows[{"ID":"a","NAME":"x","info":[NaN]}-containers]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_rows[{"ID":"a","NAME":"x","info":[NaN]}-networks]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_rows[{"ID":"a","NAME":"x","info":[1e999]}-containers]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_rows[{"ID":"a","NAME":"x","info":[1e999]}-networks]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_rows[{"ID":"a","NAME":"x","info":-Infinity}-containers]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_rows[{"ID":"a","NAME":"x","info":-Infinity}-networks]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_rows[{"ID":"a","NAME":"x"}\n{"ID":"a","NAME":"y"}-containers]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_rows[{"ID":"a","NAME":"x"}\n{"ID":"a","NAME":"y"}-networks]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_rows[{"ID":"a","NAME":"x"}\n{"ID":"b","NAME":"x"}-containers]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_rows[{"ID":"a","NAME":"x"}\n{"ID":"b","NAME":"x"}-networks]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_volume_names[v\nv\n]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_volume_names[a b]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_volume_names[ --force]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_volume_names[\n]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_volume_names[v\n\n]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_volume_names[v/other]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_inventory_extensions_and_command_failure
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_invalid_before_any_removal[duplicate-before]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_invalid_before_any_removal[duplicate-capture]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_invalid_before_any_removal[duplicate-id]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_invalid_before_any_removal[invalid-bytes]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_invalid_before_any_removal[nonfinite]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_invalid_before_any_removal[extra]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_invalid_before_any_removal[no-capture-partial]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_invalid_before_any_removal[short-with-container]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_invalid_before_any_removal[short-with-extra]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_invalid_before_any_removal[no-repository]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_invalid_before_any_removal[no-resources]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_invalid_before_any_removal[no-errors]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_invalid_before_any_removal[no-before_containers]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_invalid_before_any_removal[no-before_volumes]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_invalid_before_any_removal[no-before_networks]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_invalid_before_any_removal[not-started-owned]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_invalid_before_any_removal[complete-errors]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_invalid_before_any_removal[bad-errors]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_invalid_before_any_removal[empty-error]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_invalid_before_any_removal[object-error]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_invalid_before_any_removal[untyped-error]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_invalid_before_any_removal[before-string]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_invalid_before_any_removal[before-number]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_invalid_before_any_removal[before-repeat]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_invalid_before_any_removal[resources-list]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_invalid_before_any_removal[missing-networks]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_invalid_before_any_removal[extra-resources]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_invalid_before_any_removal[bad-containers]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_invalid_before_any_removal[bad-volumes]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_invalid_before_any_removal[repeat-volume]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_invalid_before_any_removal[volume-option]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_invalid_before_any_removal[bad-networks]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_invalid_before_any_removal[bad-name]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_invalid_before_any_removal[foreign]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_invalid_before_any_removal[unbound-kind]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_invalid_before_any_removal[network-mismatch]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_invalid_before_any_removal[empty-id]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_invalid_before_any_removal[bad-id]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_invalid_before_any_removal[empty-volume]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_invalid_before_any_removal[duplicate-name-current]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_observation_stops_at_fault[shape-0]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_observation_stops_at_fault[shape-1]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_observation_stops_at_fault[shape-2]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_observation_stops_at_fault[shape-3]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_observation_stops_at_fault[io-0]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_observation_stops_at_fault[io-1]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_observation_stops_at_fault[io-2]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_observation_stops_at_fault[io-3]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_observation_stops_at_fault[collision-0]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_observation_stops_at_fault[collision-1]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_observation_stops_at_fault[collision-2]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_observation_stops_at_fault[collision-3]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_allowed_commands[current]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_allowed_commands[historical]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_allowed_commands[interrupted]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_allowed_commands[late-network]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_allowed_commands[appeared]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_allowed_commands[residual]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_allowed_commands[historical-error]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_event_rejected_before_deposit[{"Type":"image","x":[1e999]}]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_event_rejected_before_deposit[{"Type":"image","x":NaN}]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_event_rejected_before_deposit[{"Type":"volume","Action":"mount","Actor":{"ID":"v","Attributes":{"container":" "}}}]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_event_rejected_before_deposit[{"Type":"container","Action":"create","Actor":{"ID":"--force","Attributes":{"name":"ocor-poc-demo"}}}]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_event_binding[container]
+FAILED reports/tests/test_qualifying_campaign_guard.py::test_ownership_event_binding[network]
+112 failed, 8 passed, 697 deselected in 4.00s
