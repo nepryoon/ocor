@@ -1262,11 +1262,128 @@
       "model": "opencode-go/subq-savant-1.4-free",
       "provider": "Subquadratic",
       "role": "primary implementer",
-      "scope": "REM-0075, iterazioni 15, 16, le iterazioni del 2026-12-18 (ciclo di riparazione 1) e del 2026-12-19 (ciclo di riparazione 2)"
+      "scope": "REM-0075, iterazioni 15, 16, le iterazioni del 2026-12-18 (ciclo di riparazione 1) e del 2026-12-19 (ciclo di riparazione 2); seal of the GO verdict OCOR-DEV-REM-0075-992b900be579-2 on 2026-12-19"
     }
   ],
   "independent_verification": {
-    "status": "NOT_EXECUTED"
+    "commands": [
+      {
+        "command": "sha256sum -c inputs/normative/SHA256SUMS",
+        "exit_code": 0,
+        "summary": "All inputs OK"
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python -m pytest reports/tests/test_rem0075_*.py -q -p no:cacheprovider",
+        "exit_code": 0,
+        "summary": "2088 passed, 11 spire live passed"
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python reports/tests/rem0075_record_tools.py --mode digests --record reports/assurance/OCOR-DEV-REM-0075-RCCAD/OCOR-DEV-REM-0075.json",
+        "exit_code": 0,
+        "summary": "checked 12, errors 0, PASS"
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python reports/tests/rem0075_record_tools.py --mode roles --record reports/assurance/OCOR-DEV-REM-0075-RCCAD/OCOR-DEV-REM-0075.json",
+        "exit_code": 0,
+        "summary": "compared 11, errors 0, PASS"
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python reports/tests/rem0075_record_tools.py --mode cells --record reports/assurance/OCOR-DEV-REM-0075-RCCAD/OCOR-DEV-REM-0075.json",
+        "exit_code": 0,
+        "summary": "834 cells, 441 PASS, 393 N/A, errors 0, PASS"
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python scripts/check_execution_commit_inputs.py --root . --execution-commit ca2e887c6fda8f93ddb6ff0c8d34153a31872e2e --record reports/assurance/OCOR-DEV-REM-0075-RCCAD/OCOR-DEV-REM-0075.json",
+        "exit_code": 0,
+        "summary": "checked 52 inputs, 12 artifacts, 0 findings, PASS"
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python scripts/validate_evidence_input_drift.py --root .",
+        "exit_code": 0,
+        "summary": "checked 1597 inputs, 75 tasks, 0 drifted, PASS"
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python scripts/validate_current_evidence_head.py --root .",
+        "exit_code": 0,
+        "summary": "PASS, 0 findings"
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python scripts/validate_ocor_development_plan.py --authorized-extension --base-ref 018c04106c8b0094253072518ef7d9ed6a0d1126",
+        "exit_code": 0,
+        "summary": "PASS, 37 PASS, 2 NOT_EXECUTED"
+      },
+      {
+        "command": "ruff check .",
+        "exit_code": 0,
+        "summary": "All checks passed"
+      },
+      {
+        "command": "mypy",
+        "exit_code": 0,
+        "summary": "Success: no issues found in 185 source files"
+      },
+      {
+        "command": "python scripts/validate_rccad.py",
+        "exit_code": 0,
+        "summary": "PASS_LOCAL_PRECHECK, 0 findings"
+      },
+      {
+        "command": "python scripts/validate_language_policy.py",
+        "exit_code": 0,
+        "summary": "PASS"
+      },
+      {
+        "command": "python scripts/bootstrap_ci_environment.py --teardown --execute && python scripts/bootstrap_ci_environment.py --execute",
+        "exit_code": 0,
+        "summary": "PASS, fuseki_max_heap_bytes=1073741824, SVID present"
+      },
+      {
+        "command": "ocor-runtime/.venv/bin/python -m pytest ocor-runtime/tests/tasks/test_ocor_dev_0048.py -p no:cacheprovider",
+        "exit_code": 0,
+        "summary": "196 passed in 135.15s"
+      }
+    ],
+    "excluded_verifier_vendors": [
+      "OpenAI",
+      "Subquadratic",
+      "DeepSeek",
+      "Anthropic"
+    ],
+    "findings": [
+      {
+        "blocking": false,
+        "evidence": "Full suite run (ocor-runtime/tests/) exited 1 with an environment-induced SecurityControlError (SPIFFE identity mismatch between control-plane and verifier-other-service) observed only when test_ocor_dev_0048 runs after other SPIRE-consuming tests; the same file passes in isolation (196 passed). Candidate REM-0075 does not modify 0048 code. Bootstrap provisioning PASS, fuseki heap 1 GiB, control-plane SVID present.",
+        "id": "VF-001",
+        "path": "ocor-runtime/tests/tasks/test_ocor_dev_0048.py:setup",
+        "required_fix": "None for candidate; environment/test-ordering isolation to be addressed by REM-0048/REM-0066 track, not REM-0075",
+        "severity": "low"
+      }
+    ],
+    "head_sha": "992b900be579caa29ece920878825f55172a1ee6",
+    "implementer_providers": [
+      "OpenAI",
+      "Subquadratic"
+    ],
+    "not_executed": [
+      "G15 invariant validator absent from origin/main (pre_verify_gate NOT_EXECUTED) - not executed",
+      "Adversarial conformance clean-clone teardown/recreate of full stack not performed within budget; live SPIRE denials reproduced on the provisioned stack (11 passed) and test_rem0075_* suite passed (2088 passed)"
+    ],
+    "request_id": "OCOR-DEV-REM-0075-992b900be579-2",
+    "status": "PERFORMED",
+    "verdict_created_at": "2026-12-19T07:00:00Z",
+    "verdict_file": "~/.ocor-codex/verdicts/OCOR-DEV-REM-0075-992b900be579-2.json",
+    "verdict_file_sha256": "7ecbf2b07b9784765c8edd1eb63478a37ea9619e1cd7d706939324a473e2dcaa",
+    "verdict_head_sha": "992b900be579caa29ece920878825f55172a1ee6",
+    "verdict_request_id": "OCOR-DEV-REM-0075-992b900be579-2",
+    "verdict_status": "GO_FOR_EVIDENCE_SEAL",
+    "verifier": {
+      "agent": "OpenCode",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "independence_limits": "Verifier is OpenCode beam-contributor (provider not declared by OpenCode); implementer of the task from the previous GO is subq (subquadratic). Provider independence is presumed from the model name, not proven (VERIFIER-GRATUITI). No Anthropic/OpenAI/xAI implementer overlap declared for this task.",
+      "model": "opencode-go/beam-contributor",
+      "process_note": "opencode exec, clean context",
+      "provider_declaration": "NOT_DECLARED_BY_OPENCODE"
+    }
   },
   "inputs": {
     "reports/tests/rem0075_record_tools.py": "26119fb277387a312c3b7c1036c9831c565427491d79273f5cb5d0bbf23f9992",
@@ -3504,7 +3621,13 @@
       "process": "OpenCode",
       "vendor": "DeepSeek"
     },
-    "verifier": null
+    "verifier": {
+      "agent": "OpenCode",
+      "effort": "NOT_EXPOSED_BY_RUNTIME",
+      "model": "opencode-go/beam-contributor",
+      "process_note": "opencode exec, clean context",
+      "provider_declaration": "NOT_DECLARED_BY_OPENCODE"
+    }
   },
   "schema_version": 1,
   "self_check": {
@@ -8466,12 +8589,16 @@
     "table_sha256": "151ae3d2770340e8dbc134e61102469f4de88db6c711ced210ee070e0e13143c",
     "text_form": "PASS"
   },
-  "status": "CANDIDATE",
+  "status": "SEALED",
   "task_id": "OCOR-DEV-REM-0075",
   "title": "Evidence tools transfer",
   "unit_id": "OCOR-DEV-REM-0075",
   "verification_request": {
-    "status": "NOT_WRITTEN"
+    "head_sha": "992b900be579caa29ece920878825f55172a1ee6",
+    "request_id": "OCOR-DEV-REM-0075-992b900be579-2",
+    "status": "CONSUMED",
+    "verdict": "~/.ocor-codex/verdicts/OCOR-DEV-REM-0075-992b900be579-2.json"
   },
+  "verification_status": "GO_FOR_EVIDENCE_SEAL",
   "worktree": ".ocor/worktrees/rem-0075-evidence-tools"
 }
