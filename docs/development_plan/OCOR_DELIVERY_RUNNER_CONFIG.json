@@ -9,13 +9,24 @@
   "max_retries": 2,
   "max_parallel": 4,
   "mandatory_check_contexts": [
+    "contract",
+    "unit",
+    "integration-postgresql",
+    "backend-compatibility-not-ba-evidence",
+    "evidence",
+    "mandatory-gates",
+    "rccad-methodology",
     "delivery-activation",
-    "validation-closure"
+    "validation-closure",
+    "supply-chain",
+    "type-and-lint-gate",
+    "tooling-policy",
+    "fgm-contract-readiness-not-runtime-evidence"
   ],
-  "require_branch_protection_for_merge": false,
+  "require_branch_protection_for_merge": true,
   "compensating_protection": {
-    "enabled": true,
-    "status": "EXTERNAL_CONTROL_PENDING",
+    "enabled": false,
+    "status": "RESOLVED_SERVER_SIDE",
     "server_side_equivalent": false,
     "inputs_tree_sha": "60a73de8e47b38e94aeb0e2b8dedc689fab6eb35",
     "coordinator_branch_pattern": "^governed/[a-z0-9][a-z0-9._/-]*$"

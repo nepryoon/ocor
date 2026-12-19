@@ -273,6 +273,9 @@ def main() -> int:
     untracked = subprocess.run(["git", "ls-files", "--others", "--exclude-standard"], cwd=ROOT, check=True, text=True, capture_output=True).stdout.splitlines()
     extension_paths = {
         "reports/assurance/OCOR-DEV-REM-0077-RCCAD/README.md",
+        # OCOR-DEV-REM-0077-RUNNER-PROTECTION: runner configuration and its mode record.
+        "docs/development_plan/OCOR_DELIVERY_RUNNER_CONFIG.json",
+        "reports/planning/OCOR_COMPENSATING_PROTECTION_MODE.md",
         # MATRIX-ERRATUM-NCP-U14: the corrected matrix, its errata and their generator.
         "reports/traceability/OCOR_IRB_ADD_LLD_v1.1_Matrix.json",
         "reports/traceability/OCOR_IRB_ADD_LLD_v1.1_Matrix.md",

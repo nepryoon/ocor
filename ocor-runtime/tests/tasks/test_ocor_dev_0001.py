@@ -394,9 +394,10 @@ def test_validation_launchers_are_deterministic(monkeypatch):
 
 def test_compensating_mode_is_explicitly_not_server_side_equivalent(plan):
     compensation = plan.config["compensating_protection"]
+    assert plan.config["require_branch_protection_for_merge"] is True
     assert compensation == {
-        "enabled": True,
-        "status": "EXTERNAL_CONTROL_PENDING",
+        "enabled": False,
+        "status": "RESOLVED_SERVER_SIDE",
         "server_side_equivalent": False,
         "inputs_tree_sha": "60a73de8e47b38e94aeb0e2b8dedc689fab6eb35",
         "coordinator_branch_pattern": "^governed/[a-z0-9][a-z0-9._/-]*$",
